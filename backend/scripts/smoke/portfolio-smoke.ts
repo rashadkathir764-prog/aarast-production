@@ -245,7 +245,7 @@ async function main(): Promise<void> {
     const refusedNotice = await prisma.notification.findFirstOrThrow({
       where: { userId: providerUser.id, type: "PORTFOLIO_REVIEWED", entityId: itemC.id },
     });
-    assert.equal(refusedNotice.body, "صورتك في «الدرون» ما تظهر. السبب: الصورة مأخوذة من حساب ثاني");
+    assert.equal(refusedNotice.body, "صورتك في «الدرون» لن تظهر. السبب: الصورة مأخوذة من حساب ثاني");
     console.log("PASS - a refusal needs its reason, is final, deletes the image and tells him why");
 
     assert.deepEqual(

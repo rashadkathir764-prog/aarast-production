@@ -1323,7 +1323,7 @@ async function main() {
       ownerNotices.length === 1 &&
         ownerNotices[0].weddingPlanId === clientPlans[0].id &&
         ownerNotices[0].body ===
-          'انحذف حساب DELETION وما عاد في خطتك. اللي انسجّل في الخطة باقي، وطلبات العروض والحجوزات اللي انطلبت من هذا الحساب صارت باسمك.',
+          'حُذف حساب DELETION ولم يعد في خطتك. ما سُجّل في الخطة باقٍ، وطلبات العروض والحجوزات التي طُلبت من هذا الحساب صارت باسمك.',
       "Q-22: the plan's owner is told once that the member's account is gone and what stays",
     );
     // The booking stayed, as it should. The provider's own erasure further

@@ -554,7 +554,7 @@ async function main(): Promise<void> {
     where: { userId: customer.id, dedupeKey: `${customer.id}:quote-request-expired:${sharedQuote.id}` },
   });
   assert.equal(told.length, 1);
-  assert.equal(told[0].title, "ما رد ضيافة الأصالة خلال 7 أيام");
+  assert.equal(told[0].title, "لم يرد ضيافة الأصالة خلال 7 أيام");
   const customerEnded = expect(
     await call("GET", `/api/v1/quote-requests/${sharedQuote.id}`, customerToken),
     200,
@@ -572,7 +572,7 @@ async function main(): Promise<void> {
     "QUOTE_REQUEST_EXPIRED",
   );
   expect(await request(futureDay(59, smokeNow), true), 201, "asking the same again after it ended");
-  pass("past seven days the job ends the request once, the customer is told «ما رد … خلال 7 أيام», and may ask again");
+  pass("past seven days the job ends the request once, the customer is told «لم يرد … خلال 7 أيام», and may ask again");
 
   // A request whose deadline passed long before the job reached it (the
   // first run after B-04 shipped) ends without telling the customer.

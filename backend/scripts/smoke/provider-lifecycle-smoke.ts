@@ -756,7 +756,7 @@ async function main(): Promise<void> {
   assert.equal(refusedClaim.claim.note, "اتصلنا بالرقم وما رد.");
   assert.ok(
     await prisma.notification.findFirst({
-      where: { userId: claimant.id, title: "ما قبلنا الاستلام" },
+      where: { userId: claimant.id, title: "لم نقبل الاستلام" },
     }),
   );
   pass("a refused claim tells the claimant why");

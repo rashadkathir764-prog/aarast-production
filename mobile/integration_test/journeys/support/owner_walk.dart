@@ -518,8 +518,9 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     if (walk.sees('بمال عرسك')) {
       await walk.tapText(p.loanSource, last: true, wait: 3);
     }
-    if (!walk.expectSee('سُلفة ${p.loanSource}', why: 'شاشة السلفة c13'))
+    if (!walk.expectSee('سُلفة ${p.loanSource}', why: 'شاشة السلفة c13')) {
       return;
+    }
     walk.expectSee('150,000', why: 'قسط السداد 150 ألف');
     walk.expectSee('1 فبراير', why: 'السداد يبدأ فبراير');
     walk.expectSee('مايو', why: 'أربع أقساط تخلص في مايو');

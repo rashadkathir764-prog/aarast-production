@@ -234,7 +234,7 @@ async function run() {
     const brideAloneText = lastUserText();
     check(
       'without the owner\'s consent the partner\'s question carries no money figures',
-      brideAlone.status === 200 && !brideAloneText.includes('الميزانية الإجمالية') && brideAloneText.includes('صاحب الخطة ما وافق يرسل أرقام المال'),
+      brideAlone.status === 200 && !brideAloneText.includes('الميزانية الإجمالية') && brideAloneText.includes('صاحب الخطة لم يوافق على إرسال أرقام المال'),
     );
     await request('PUT', `${path}/consent`, null, owner.token);
 

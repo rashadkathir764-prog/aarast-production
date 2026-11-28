@@ -245,8 +245,8 @@ async function main(): Promise<void> {
   const startNotice = await prisma.notification.findFirst({
     where: { userId: ownerA.id, entityId: granted.id },
   });
-  assert.equal(startNotice?.title, "تفعّل ظهورك المميز");
-  assert.ok(startNotice?.body.includes("يطلع مع المميزين أول"), "the provider is told what is true");
+  assert.equal(startNotice?.title, "فُعّل ظهورك المميز");
+  assert.ok(startNotice?.body.includes("يظهر ملفك أولًا مع المميزين"), "the provider is told what is true");
   assert.equal(startNotice?.body.includes("قسمك ومدينتك"), false);
   pass("a recorded month is audited, keeps no amount, and tells the provider it started");
 
@@ -299,7 +299,7 @@ async function main(): Promise<void> {
   });
   assert.ok(bookedNotice?.body.includes("يبدأ"), "the provider is told the renewal is booked");
   const cancelledNotice = await prisma.notification.findFirst({
-    where: { userId: ownerA.id, entityId: renewal.id, title: "لغينا ظهورك المميز" },
+    where: { userId: ownerA.id, entityId: renewal.id, title: "ألغينا ظهورك المميز" },
   });
   assert.ok(cancelledNotice, "the provider is told the renewal was cancelled");
   pass("placements never overlap; a renewal is booked after one and can be cancelled before it starts");
@@ -387,9 +387,9 @@ async function main(): Promise<void> {
   assert.ok(firstRun.ended >= 1 && firstRun.warned >= 1);
   const secondRun = await notices.run();
   assert.equal(secondRun.started + secondRun.ended + secondRun.warned, 0, "the job tells nobody twice");
-  const endedNotices = await prisma.notification.count({ where: { userId: ownerA.id, title: "خلص ظهورك المميز" } });
-  const warnings = await prisma.notification.count({ where: { userId: ownerRace.id, entityId: racedPeriod.id, title: "ظهورك المميز ينتهي قريب" } });
-  const shortWarnings = await prisma.notification.count({ where: { userId: ownerB.id, entityId: short.id, title: "ظهورك المميز ينتهي قريب" } });
+  const endedNotices = await prisma.notification.count({ where: { userId: ownerA.id, title: "انتهى ظهورك المميز" } });
+  const warnings = await prisma.notification.count({ where: { userId: ownerRace.id, entityId: racedPeriod.id, title: "ظهورك المميز ينتهي قريبًا" } });
+  const shortWarnings = await prisma.notification.count({ where: { userId: ownerB.id, entityId: short.id, title: "ظهورك المميز ينتهي قريبًا" } });
   assert.equal(endedNotices, 1);
   assert.equal(warnings, 1);
   assert.equal(shortWarnings, 0, "a three-day placement is not warned about as it starts");
@@ -408,7 +408,7 @@ async function main(): Promise<void> {
   assert.equal((await notices.run()).started, 0);
   const started = await prisma.notification.findMany({ where: { userId: ownerA.id, entityId: booked.id, title: "بدأ ظهورك المميز" } });
   assert.equal(started.length, 1);
-  assert.ok(started[0]!.body.includes("يطلع مع المميزين أول"));
+  assert.ok(started[0]!.body.includes("يظهر ملفك أولًا مع المميزين"));
   pass("the hourly job tells a booked start once, warns a long placement once in its last week, and its end once");
 
   // ------------------------------------------------------------ stop early and the summary
@@ -438,10 +438,10 @@ async function main(): Promise<void> {
   assert.equal(stopped.endNote, "طلب يوقفها");
   assert.equal(stopped.endedBy?.id, operations.id);
   const stopNotice = await prisma.notification.findFirst({
-    where: { userId: ownerB.id, entityId: short.id, title: "وقّفنا ظهورك المميز" },
+    where: { userId: ownerB.id, entityId: short.id, title: "أوقفنا ظهورك المميز" },
   });
   // The note is added to the standard sentence, never instead of it.
-  assert.equal(stopNotice?.body, "من اليوم ملفك يظهر عادي. لو عندك سؤال كلّم فريق اعّرست.\nملاحظة الفريق: طلب يوقفها");
+  assert.equal(stopNotice?.body, "من اليوم يظهر ملفك ظهورًا عاديًا. إن كان عندك سؤال فتواصل مع فريق اعّرست.\nملاحظة الفريق: طلب يوقفها");
   const afterStop = expect(await list(), 200, "the list after stopping");
   // Only A's placement (booked, now started) still runs.
   assert.deepEqual(

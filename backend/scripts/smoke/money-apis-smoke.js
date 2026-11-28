@@ -278,7 +278,7 @@ async function run() {
     check('D112 Q-25: an amount with a fraction is refused, in Arabic, by its own code',
       fractionalReminder.status === 400
         && fractionalReminder.body?.code === 'MONEY_AMOUNT_NOT_WHOLE'
-        && fractionalReminder.body?.message === 'المبلغ رقم صحيح، بدون كسور.');
+        && fractionalReminder.body?.message === 'المبلغ رقم صحيح، بلا كسور.');
     // RA-BE-25: a reminder the person cancelled by hand is not brought back.
     const reminderDropped = await request(
       'POST',
@@ -767,7 +767,7 @@ async function run() {
     check('D112 Q-4: a save from an older read is refused in Arabic and changes nothing',
       secondPhone.status === 409
         && secondPhone.body?.code === 'BUDGET_CHANGED_ELSEWHERE'
-        && secondPhone.body?.message === 'الميزانية تغيّرت من جهاز ثاني. حدّث الشاشة وعدّل من جديد.'
+        && secondPhone.body?.message === 'تغيّرت الميزانية من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.'
         && afterStale.body?.budgetVersion === firstPhone.body?.summary?.budgetVersion
         && afterStale.body?.categories?.find((item) => item.categoryId === cat('car'))?.allocatedAmount === '100');
     // Put the car back as it was, for the checks below.

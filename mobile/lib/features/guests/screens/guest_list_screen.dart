@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/contacts/contact_picker_service.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/forms/aarast_form_draft_store.dart';
 import '../../../core/forms/aarast_form_success.dart';
 import '../../../core/offline/offline_sync_service.dart';
@@ -182,6 +183,10 @@ class _GuestListScreenState extends State<GuestListScreen> {
         JourneyListState(
           phase: JourneyListPhase.error,
           section: JourneySection.guests,
+          errorTitle: context.text.sectionLoadFailed(
+            JourneySection.guests.labelOf(context),
+          ),
+          errorMessage: provider.loadErrorMessage,
           onRetry: _load,
         ),
       ]);

@@ -65,7 +65,7 @@ void main() {
         errorMessage: 'الخادم أقدم من التطبيق.',
       ),
     );
-    expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+    expect(find.text('لم نتمكن من التحميل'), findsOneWidget);
     expect(find.text('الخادم أقدم من التطبيق.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -80,7 +80,7 @@ void main() {
         onRetry: () => retried++,
       ),
     );
-    expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+    expect(find.text('لم نتمكن من التحميل'), findsOneWidget);
     await tester.tap(find.text('أعد المحاولة'));
     expect(retried, 1);
     expect(tester.takeException(), isNull);

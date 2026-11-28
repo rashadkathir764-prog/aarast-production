@@ -32,6 +32,17 @@ $generated = @(
   'linux\flutter\generated_plugin_registrant.cc',
   'linux\flutter\generated_plugin_registrant.h'
 )
+# A run that was killed (not stopped) never reaches `finally`, so the two
+# Windows files stay stripped, and the next run's snapshot kept them stripped
+# for good (2026-11-28). A file already stripped is taken back from git
+# before the snapshot, so the run ends with the files as committed.
+foreach ($f in 'windows\flutter\generated_plugins.cmake', 'windows\flutter\generated_plugin_registrant.cc') {
+  $path = Join-Path $mobile $f
+  if ((Test-Path $path) -and -not (Select-String -Path $path -Pattern 'flutter_secure_storage_windows' -SimpleMatch -Quiet)) {
+    "restoring $f, left stripped by a run that did not finish"
+    git -C $mobile checkout -- ($f -replace '\\', '/')
+  }
+}
 $snapshot = @{}
 foreach ($f in $generated) {
   $path = Join-Path $mobile $f

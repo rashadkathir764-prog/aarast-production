@@ -1616,6 +1616,18 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'بأسبوع'**
   String get timingWeek;
+
+  /// Title of a list's failed-read state (core/experience_v3/aarast_journey_states.dart, JourneyListState) when the screen does not name what it reads. «تحميلها» pointed at nothing on the screen. Read by anyone: a groom, a bride, a participant or a provider; the measured cause, when known, is the line under it.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من التحميل'**
+  String get listLoadFailed;
+
+  /// Title of a tab's failed-read state when nothing of the tab was read yet: the money, tasks or guests tab names itself («لم نتمكن من تحميل المال»). The tab's own name in the open plan's words (JourneySection.labelOf).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من تحميل {section}'**
+  String sectionLoadFailed(String section);
 }
 
 class _AppTextDelegate extends LocalizationsDelegate<AppText> {

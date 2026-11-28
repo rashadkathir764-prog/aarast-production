@@ -85,7 +85,7 @@ void main() {
 
       await walk.step('o07_pending', 'التغيير ينتظر الخادم', () async {
         await walk.tab('الرئيسية');
-        walk.expectSee('تنحفظ في جوالك', why: 'اللافتة تقول إن التغيير محفوظ');
+        walk.expectSee('تُحفظ في جوالك', why: 'اللافتة تقول إن التغيير محفوظ');
       });
       await walk.finish();
     },

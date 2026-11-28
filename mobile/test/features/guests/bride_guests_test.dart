@@ -53,6 +53,7 @@ Future<void> _pumpList(
   WidgetTester tester,
   JourneyProfile profile, {
   List<Guest>? guests,
+  bool readFails = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(384, 1200);
@@ -72,6 +73,7 @@ Future<void> _pumpList(
           _guest('g1', 'عبير الحمدي', 'CONFIRMED'),
           _guest('g2', 'هدى السنيدار', 'INVITED'),
         ],
+    readFails: readFails,
   );
   await tester.pumpWidget(
     MultiProvider(
@@ -243,6 +245,20 @@ void main() {
     );
   });
 
+  // «لم نتمكن من تحميلها» named nothing: the tab says what it could not
+  // read, in the plan's words, and why.
+  testWidgets('a failed first read names the list in the plan\'s words', (
+    tester,
+  ) async {
+    await _pumpList(tester, JourneyProfile.bride, readFails: true);
+    expect(find.text('لم نتمكن من تحميل الضيفات'), findsOneWidget);
+    expect(find.text('لا اتصال الآن.'), findsOneWidget);
+
+    await _pumpList(tester, JourneyProfile.groom, readFails: true);
+    expect(find.text('لم نتمكن من تحميل الضيوف'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the groom keeps «الضيوف» and «أكدوا»', (tester) async {
     await _pumpList(tester, JourneyProfile.groom);
 
@@ -252,12 +268,20 @@ void main() {
 }
 
 class _Api extends GuestsApi {
-  _Api(super.apiClient, this.guests);
+  _Api(super.apiClient, this.guests, {this.readFails = false});
 
   final List<Guest> guests;
 
+  /// The server answers the list with a failure, nothing kept on the phone.
+  final bool readFails;
+
   @override
-  Future<List<Guest>> getGuests(String weddingPlanId) async => guests;
+  Future<List<Guest>> getGuests(String weddingPlanId) async {
+    if (readFails) {
+      throw const ApiException('لا اتصال الآن.', isNetworkFailure: true);
+    }
+    return guests;
+  }
 
   @override
   Future<List<GuestGroup>> getGroups(String weddingPlanId) async => const [];

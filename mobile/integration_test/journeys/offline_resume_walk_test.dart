@@ -40,7 +40,7 @@ void main() {
                 .byKey(const ValueKey('aarast-sync-status'))
                 .evaluate()
                 .isNotEmpty &&
-            walk.sees('تنحفظ في جوالك')) {
+            walk.sees('تُحفظ في جوالك')) {
           walk.fail('ما زال التطبيق يقول إن التغيير ينتظر بعد رجوع الخادم');
         }
       });

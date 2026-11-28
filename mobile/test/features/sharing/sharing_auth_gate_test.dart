@@ -239,7 +239,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+      expect(find.text('لم نتمكن من التحميل'), findsOneWidget);
       expect(fakeApi.getSharedMembersCalls, 0);
       expect(fakeApi.getPlanInvitesCalls, 0);
 
@@ -250,7 +250,7 @@ void main() {
       expect(fakeApi.getSharedMembersCalls, 1);
       expect(fakeApi.getPlanInvitesCalls, 1);
       expect(find.text('أمينة'), findsOneWidget);
-      expect(find.text('لم نتمكن من تحميلها'), findsNothing);
+      expect(find.text('لم نتمكن من التحميل'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

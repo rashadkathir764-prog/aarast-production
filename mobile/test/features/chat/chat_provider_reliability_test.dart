@@ -940,7 +940,7 @@ void main() {
     await tester.pumpWidget(_chatApp(chat));
     await tester.pumpAndSettle();
 
-    expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+    expect(find.text('لم نتمكن من التحميل'), findsOneWidget);
     expect(find.text('أعد المحاولة'), findsOneWidget);
 
     await tester.tap(find.text('أعد المحاولة'));

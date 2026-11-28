@@ -838,12 +838,12 @@ void main() {
       addTearDown(harness.dispose);
       await _pumpProduct(tester, harness.app);
 
-      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+      expect(find.text('لم نتمكن من تحميل المال'), findsOneWidget);
       expect(find.text('لا بنود بعد'), findsNothing);
       await tester.tap(find.text('أعد المحاولة'));
       await tester.pumpAndSettle();
 
-      expect(find.text('لم نتمكن من تحميلها'), findsNothing);
+      expect(find.text('لم نتمكن من تحميل المال'), findsNothing);
       expect(find.text('لا بنود بعد'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

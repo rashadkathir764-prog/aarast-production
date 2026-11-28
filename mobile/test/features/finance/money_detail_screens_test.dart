@@ -56,7 +56,7 @@ void main() {
                   weddingPlanId: 'plan-1',
                   costId: 'cost-1',
                 ),
-                errorTitle: 'لم نتمكن من تحميلها',
+                errorTitle: 'لم نتمكن من التحميل',
                 absentTitle: 'هذا الاتفاق لم يعد موجودًا',
               ),
               (
@@ -64,7 +64,7 @@ void main() {
                   weddingPlanId: 'plan-1',
                   costId: 'cost-1',
                 ),
-                errorTitle: 'لم نتمكن من تحميلها',
+                errorTitle: 'لم نتمكن من التحميل',
                 absentTitle: 'هذا الاتفاق لم يعد موجودًا',
               ),
               (
@@ -73,7 +73,7 @@ void main() {
                   paymentId: 'payment-1',
                   costId: 'cost-1',
                 ),
-                errorTitle: 'لم نتمكن من تحميلها',
+                errorTitle: 'لم نتمكن من التحميل',
                 absentTitle: 'هذه الدفعة لم تعد موجودة',
               ),
               (
@@ -82,7 +82,7 @@ void main() {
                   costId: 'cost-1',
                   scheduleId: 'schedule-1',
                 ),
-                errorTitle: 'لم نتمكن من تحميلها',
+                errorTitle: 'لم نتمكن من التحميل',
                 absentTitle: 'هذا الموعد لم يعد موجودًا',
               ),
             ];

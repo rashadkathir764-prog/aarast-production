@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/root_tab_back_scope.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/currency_label.dart';
 import '../../../core/utils/keep_currency_on_line.dart';
@@ -130,6 +131,10 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
         child: JourneyListState(
           phase: JourneyListPhase.error,
           section: JourneySection.money,
+          errorTitle: context.text.sectionLoadFailed(
+            JourneySection.money.labelOf(context),
+          ),
+          errorMessage: provider.loadErrorMessage,
           onRetry: _load,
         ),
       );

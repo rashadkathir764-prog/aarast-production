@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import '../l10n/aarast_text.dart';
 import 'aarast_journey.dart';
 import 'aarast_journey_profile.dart';
 import 'aarast_v3_foundations.dart';
@@ -24,9 +25,14 @@ class JourneyListState extends StatelessWidget {
     this.onEmptyAction,
     this.onRetry,
     this.emptyIcon,
+    this.errorTitle,
     this.errorMessage,
     super.key,
   });
+
+  /// What could not be read, when the screen knows it («لم نتمكن من تحميل
+  /// المال»); otherwise «لم نتمكن من التحميل». «تحميلها» named nothing.
+  final String? errorTitle;
 
   /// D88: why it could not be read, as measured (D84), under the title.
   final String? errorMessage;
@@ -79,7 +85,7 @@ class JourneyListState extends StatelessWidget {
         LucideIcons.alertTriangle,
         AarastV3Color.danger,
         AarastV3Color.dangerSoft,
-        'لم نتمكن من تحميلها',
+        errorTitle ?? context.text.listLoadFailed,
         onRetry == null ? null : context.say('أعد المحاولة', 'أعيدي المحاولة'),
         onRetry,
       ),

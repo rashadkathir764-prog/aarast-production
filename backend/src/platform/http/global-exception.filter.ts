@@ -36,6 +36,24 @@ export function safeExceptionType(exception: unknown): string {
   return typeof exception;
 }
 
+/** A known Prisma error's code («P2024»), shaped so it can only be a code. */
+export function safePrismaCode(exception: unknown): string | null {
+  if (!(exception instanceof Prisma.PrismaClientKnownRequestError)) return null;
+  return /^P\d{4}$/.test(exception.code) ? exception.code : null;
+}
+
+/**
+ * The database was momentarily out of reach or busy: no free connection
+ * (P2024), a transaction that could not start in time (P2028), or one
+ * PostgreSQL aborted to keep it serializable (P2034). Nothing is wrong with
+ * the request; asked again it goes through, so it is a 503, not a 500.
+ */
+const TRANSIENT_PRISMA_CODES: ReadonlySet<string> = new Set([
+  'P2024',
+  'P2028',
+  'P2034',
+]);
+
 export function safeTelemetryException(
   status: number,
   exception: unknown,
@@ -70,11 +88,25 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     if (shouldReportHttpException(route, mapped.status)) {
       const exceptionType = safeExceptionType(exception);
-      this.logger.error(`${route} -> ${mapped.status} type=${exceptionType}`);
+      // A walk's 500 said «type=PrismaClientKnownRequestError» and no more,
+      // so its cause could not be told. Prisma's code names the kind of
+      // failure (P2024: no free connection), never a value.
+      const prismaCode = safePrismaCode(exception);
+      this.logger.error(
+        `${route} -> ${mapped.status} type=${exceptionType}` +
+          (prismaCode ? ` code=${prismaCode}` : ''),
+      );
       // No-op unless Sentry.init ran at bootstrap (SENTRY_DSN set).
       Sentry.captureException(
         safeTelemetryException(mapped.status, exception),
-        { tags: { route, exceptionType, status: String(mapped.status) } },
+        {
+          tags: {
+            route,
+            exceptionType,
+            status: String(mapped.status),
+            ...(prismaCode ? { prismaCode } : {}),
+          },
+        },
       );
     } else if (mapped.status < 500) {
       this.logger.warn(
@@ -101,6 +133,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
 
     if (exception instanceof Prisma.PrismaClientKnownRequestError) {
+      if (TRANSIENT_PRISMA_CODES.has(exception.code)) {
+        return this.simple(
+          HttpStatus.SERVICE_UNAVAILABLE,
+          'The service is busy; try again shortly',
+        );
+      }
       // Known data-layer failures become meaningful client errors instead
       // of opaque 500s.
       switch (exception.code) {

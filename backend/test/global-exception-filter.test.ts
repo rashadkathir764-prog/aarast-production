@@ -49,6 +49,46 @@ test("an explicit duplicate refusal carries the same code", () => {
   assert.equal(response.message, "Catalog item key exists");
 });
 
+// A walk saw GET /contexts answer 500 while a plan was being imported, and
+// the log said only «type=PrismaClientKnownRequestError». A database that is
+// momentarily busy is «not now» (503), and the log names Prisma's code.
+test("a busy database is a 503, and its Prisma code is logged", () => {
+  const { GlobalExceptionFilter, safePrismaCode } = exceptionFilter;
+  for (const code of ["P2024", "P2028", "P2034"]) {
+    let status = 0;
+    let body: any;
+    const host: any = {
+      switchToHttp: () => ({
+        getResponse: () => ({
+          status(value: number) {
+            status = value;
+            return this;
+          },
+          json(value: unknown) {
+            body = value;
+          },
+        }),
+        getRequest: () => ({ method: "GET", url: "/api/v1/contexts" }),
+      }),
+    };
+    const failure = new Prisma.PrismaClientKnownRequestError("busy", {
+      code,
+      clientVersion: "test",
+    });
+    const filter = new GlobalExceptionFilter();
+    const lines: string[] = [];
+    (filter as any).logger = { error: (line: string) => lines.push(line), warn: () => {} };
+    filter.catch(failure, host);
+    assert.equal(status, 503, code);
+    assert.equal(body.statusCode, 503);
+    assert.match(lines[0] ?? "", new RegExp(`code=${code}$`));
+    assert.equal(safePrismaCode(failure), code);
+  }
+  // Any other failure has no code to log, and a known one that is not
+  // transient keeps its own status.
+  assert.equal(safePrismaCode(new Error("boom")), null);
+});
+
 test("other server failures remain logged and reported", () => {
   assert.equal(shouldReportHttpException?.("GET /api/v1/users/me", 500), true);
   assert.equal(shouldReportHttpException?.("GET /ready", 500), true);

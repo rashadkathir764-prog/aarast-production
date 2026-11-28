@@ -930,6 +930,9 @@ void main() {
       _FixedTaskProvider(harness.api, const [], loadError: 'ما وصلنا للخادم.'),
     );
     expect(find.byKey(starter), findsNothing);
+    // The tab says what it could not read, and why (D88).
+    expect(find.text('لم نتمكن من تحميل المهام'), findsOneWidget);
+    expect(find.text('ما وصلنا للخادم.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

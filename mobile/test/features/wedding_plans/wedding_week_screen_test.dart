@@ -176,7 +176,7 @@ void main() {
 
     api.fails = false;
     final reads = api.reads;
-    expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+    expect(find.text('لم نتمكن من التحميل'), findsOneWidget);
     await tester.tap(find.text('أعد المحاولة'));
     await tester.pumpAndSettle();
     expect(api.reads, greaterThan(reads));

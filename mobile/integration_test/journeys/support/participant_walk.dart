@@ -46,7 +46,7 @@ const viewerFather = ParticipantPersona(
   journey: 'participant_father',
   phone: '777000104',
   name: 'الوالد',
-  // One name per role everywhere: the viewer is «يشوف بس».
+  // One name per role everywhere: the viewer is «مشاهد».
   roleLine: 'أنت تشاهد فقط',
   managesTasks: false,
   managesGuests: false,
@@ -116,9 +116,9 @@ Future<void> runParticipantWalk(
       walk.fail('ما ظهر عدّاد الأيام');
     }
     // A kin word is not a name (greetingName): «الوالد» is greeted
-    // «أهلًا فيك», not «أهلًا الوالد».
+    // «أهلًا بك», not «أهلًا الوالد».
     final first = greetingName(p.name);
-    walk.expectSee(first.isEmpty ? 'أهلًا فيك' : 'أهلًا $first');
+    walk.expectSee(first.isEmpty ? 'أهلًا بك' : 'أهلًا $first');
     walk.expectSee('عرس محمد');
     walk.expectSee(p.roleLine, why: 'وصف دوره بعربي صحيح');
     walk.expectSee('21 يناير');
@@ -133,7 +133,7 @@ Future<void> runParticipantWalk(
       walk.expectSee('حدد موعد عقد القران', why: 'أقرب مهمة مفتوحة في الخطة');
       walk.expectSee('مهام الخطة');
       walk.expectSee('أُنجز 12 من 20', why: 'تقدّم الخطة الحقيقي');
-      walk.expectNotSee('أنت يشوف بس', why: 'عربي مكسور');
+      walk.expectNotSee('أنت يشاهد فقط', why: 'عربي مكسور');
     }
   });
 
@@ -153,8 +153,8 @@ Future<void> runParticipantWalk(
       walk.expectNotSee('حدد موعد عقد القران', why: 'مهمة العريس مش عليه');
     } else {
       walk.expectNotSee(
-        'ما عندك صلاحية على المهام',
-        why: 'الدور اسمه «يشوف بس» ومع ذلك المهام مقفولة كلها (D52)',
+        'ليست عندك صلاحية',
+        why: 'الدور اسمه «مشاهد» ومع ذلك المهام مقفولة كلها (D52)',
       );
       // D52: all the plan's tasks, read only.
       walk.expectSee('أُنجز 12 من 20', why: 'المهام 12 من 20');
@@ -201,7 +201,7 @@ Future<void> runParticipantWalk(
       }
     } else {
       // D52: the plan's guests by name and reply, never their phones.
-      walk.expectNotSee('ما عندك صلاحية');
+      walk.expectNotSee('ليست عندك صلاحية');
       walk.expectSee('124 ضيف', why: 'عدد الضيوف كله');
       walk.expectSee('أكدوا من 124');
       walk.expectSee('كل الضيوف');

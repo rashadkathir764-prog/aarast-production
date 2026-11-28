@@ -125,7 +125,7 @@ void main() {
       await _pumpEditScreen(tester, provider);
       await tester.pumpAndSettle();
 
-      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+      expect(find.text('لم نتمكن من التحميل'), findsOneWidget);
       expect(find.text('عضو قديم'), findsNothing);
       expect(find.text('احفظ'), findsNothing);
       expect(find.text('أعد المحاولة'), findsOneWidget);

@@ -76,7 +76,7 @@ void main() {
         await fillNth(0, '5000000');
         await walk.tapText('التالي');
         walk.expectSee(
-          'اتفقتوا على المهر',
+          'هل اتفقتم على المهر؟',
           why: 'المدينة والميزانية وصّلتا للمهر',
         );
       });
@@ -117,13 +117,22 @@ void main() {
           }
           // Five wrong codes use the code up on the server; the right one
           // then fails too, and the screen must say so, not «غلط» (J1-03).
+          // The field is disabled while a code is being checked, and a code
+          // typed then is dropped: a slow answer once let the fifth wrong
+          // code fall, so the right one passed after only four. Each code
+          // waits for the field to take input again.
+          final codeFieldReady = find.byWidgetPredicate(
+            (widget) => widget is EditableText && !widget.readOnly,
+          );
           for (var attempt = 0; attempt < 5; attempt++) {
+            await walk.waitFor(codeFieldReady, seconds: 15);
             await tester.enterText(
               find.byType(EditableText).first,
               '00000$attempt',
             );
             await walk.settle(seconds: 2.5);
           }
+          await walk.waitFor(codeFieldReady, seconds: 15);
           await tester.enterText(find.byType(EditableText).first, devOtpCode);
           await walk.settle(seconds: 3);
           walk.note(walk.visibleTexts().take(12).join(' · '));
@@ -156,7 +165,10 @@ void main() {
         await tester.tap(field, warnIfMissed: false);
         await walk.settle(seconds: 1);
         await tester.enterText(field, devOtpCode);
-        await walk.settle(seconds: 8);
+        // The plan saves into the account under «نحفظ … في حسابك», then the
+        // home opens. A cold server took 17 s where a warm one takes 6, so
+        // the walk waits for the home itself, not a fixed time.
+        await walk.waitFor(find.textContaining('أهلًا'), seconds: 40);
       });
 
       await walk.step('b01_home', 'الرئيسية بعد الحفظ', () async {

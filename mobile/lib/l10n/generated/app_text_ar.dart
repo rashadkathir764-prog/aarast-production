@@ -1244,4 +1244,12 @@ class AppTextAr extends AppText {
 
   @override
   String get timingWeek => 'بأسبوع';
+
+  @override
+  String get listLoadFailed => 'لم نتمكن من التحميل';
+
+  @override
+  String sectionLoadFailed(String section) {
+    return 'لم نتمكن من تحميل $section';
+  }
 }

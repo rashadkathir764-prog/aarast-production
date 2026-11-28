@@ -637,7 +637,7 @@ class JourneyWalk {
   // ------------------------------------------------------------ sign in
 
   /// Signs in by phone and password as a person does, then picks [context]
-  /// (a visible text on the «خطة مين؟» card) when the account holds several.
+  /// (a visible text on the «أين تدخل؟» card) when the account holds several.
   /// The sign-in itself (inside the current step): welcome → «عندي حساب» →
   /// phone and password → the dev OTP when asked.
   Future<void> signInOnly(String phone) async {
@@ -684,7 +684,7 @@ class JourneyWalk {
       await signInOnly(phone);
       if (pickContext != null) {
         if (await waitFor(text(pickContext), seconds: 8)) {
-          if (sees('أين تدخل؟') || sees('أين تدخلين؟') || sees('خطة مين')) {
+          if (sees('أين تدخل؟') || sees('أين تدخلين؟')) {
             await tapText(pickContext, wait: 4);
           }
         }

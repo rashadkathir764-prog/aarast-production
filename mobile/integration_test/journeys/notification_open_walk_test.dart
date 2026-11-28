@@ -18,7 +18,7 @@ void main() {
       await walk.boot();
       await walk.signIn('+967777000101', pickContext: 'عرس محمد');
       await walk.step('notices', 'فتح التنبيهات والرجوع بينها', () async {
-        await walk.tapTooltip('التنبيهات', wait: 3);
+        await walk.tapTooltip('الإشعارات', wait: 3);
         final home = walk.currentLocation();
         if (home == null) throw StateError('No notifications route');
         await walk.openEachNotice(keyPrefix: 'notification-', home: home);

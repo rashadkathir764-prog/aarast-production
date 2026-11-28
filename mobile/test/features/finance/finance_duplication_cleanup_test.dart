@@ -74,7 +74,9 @@ void main() {
       await tester.pumpWidget(_wrap(_FakeFinanceApi.failing()));
       await tester.pumpAndSettle();
 
-      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+      expect(find.text('لم نتمكن من تحميل المال'), findsOneWidget);
+      // The cause as measured, under the title (D88).
+      expect(find.text('تعذر الاتصال بالخادم.'), findsOneWidget);
       expect(find.text('أعد المحاولة'), findsOneWidget);
       expect(find.text('ابدأ تنظيم مال الزفاف'), findsNothing);
       expect(find.text('مواعيد الدفع'), findsNothing);
@@ -664,7 +666,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+      expect(find.text('لم نتمكن من تحميل المال'), findsOneWidget);
+      expect(
+        find.text('ليس عندك صلاحية رؤية المال في هذه الخطة.'),
+        findsOneWidget,
+      );
       expect(find.text('تكلفة 4'), findsNothing);
       expect(find.text('إعداد الميزانية'), findsNothing);
       expect(tester.takeException(), isNull);

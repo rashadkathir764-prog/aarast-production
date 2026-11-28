@@ -1591,5 +1591,19 @@
   "timingWeek": "بأسبوع",
   "@timingWeek": {
     "description": "After «قبل موعدها»: seven days before (timingDays for other counts)."
+  },
+  "listLoadFailed": "لم نتمكن من التحميل",
+  "@listLoadFailed": {
+    "description": "Title of a list's failed-read state (core/experience_v3/aarast_journey_states.dart, JourneyListState) when the screen does not name what it reads. «تحميلها» pointed at nothing on the screen. Read by anyone: a groom, a bride, a participant or a provider; the measured cause, when known, is the line under it."
+  },
+  "sectionLoadFailed": "لم نتمكن من تحميل {section}",
+  "@sectionLoadFailed": {
+    "description": "Title of a tab's failed-read state when nothing of the tab was read yet: the money, tasks or guests tab names itself («لم نتمكن من تحميل المال»). The tab's own name in the open plan's words (JourneySection.labelOf).",
+    "placeholders": {
+      "section": {
+        "type": "String",
+        "description": "The tab's name: «المال»، «المهام»، «الضيوف» or «الضيفات»."
+      }
+    }
   }
 }

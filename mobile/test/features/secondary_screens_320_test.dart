@@ -89,7 +89,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+      expect(find.text('لم نتمكن من التحميل'), findsOneWidget);
       expect(find.text('أعد المحاولة'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

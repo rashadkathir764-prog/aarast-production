@@ -27,6 +27,7 @@ import {
   grouped,
 } from '../../design_system/Desk';
 import { AdminPermission, hasAdminPermission, useAuth } from '../auth/api';
+import { countWords } from '../../platform/i18n/countWords';
 import { whenShort } from '../../platform/i18n/deskTime';
 
 function money(amount: string | null, currency: string): string | null {
@@ -34,12 +35,11 @@ function money(amount: string | null, currency: string): string | null {
   return `${grouped(amount)} ${currency === 'YER' ? 'ر.ي' : currency}`;
 }
 
+const PHOTOS = { one: 'صورة واحدة', two: 'صورتان', few: 'صور', many: 'صورة', hundred: 'صورة' };
+
 function photoCount(count: number): string {
   if (count === 0) return 'لا صور';
-  if (count === 1) return 'صورة واحدة';
-  if (count === 2) return 'صورتان';
-  if (count <= 10) return `${count} صور`;
-  return `${count} صورة`;
+  return countWords(count, PHOTOS);
 }
 
 /** Q-59 (D127): approval needs this many work photos the team has not refused. */
@@ -81,10 +81,11 @@ function photoState(photo: WorkPhoto): string {
   return photo.forWomen ? `${state} · للعرائس فقط` : state;
 }
 
+/** After «في» the dual is the genitive one. */
+const FIELDS = { one: 'حقل', two: 'حقلين', few: 'حقول', many: 'حقلًا', hundred: 'حقل' };
+
 function fieldCount(count: number): string {
-  if (count === 1) return 'في حقل';
-  if (count === 2) return 'في حقلين';
-  return `في ${count} حقول`;
+  return `في ${countWords(count, FIELDS)}`;
 }
 
 function serviceLine(service: ProviderServiceProjection): string {

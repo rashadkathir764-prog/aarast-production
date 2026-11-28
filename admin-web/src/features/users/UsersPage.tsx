@@ -3,7 +3,9 @@
 // search («ابحث برقم أو اسم…») lands here as ?search= until n05 «ابحث برقم»
 // exists (A-14). A row opens a13, where an account is disabled or enabled
 // with what that does; the list itself changes nothing.
-import { type FormEvent, useCallback, useEffect, useState } from 'react';import { useNavigate, useSearchParams } from 'react-router-dom';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { countWords } from '../../platform/i18n/countWords';
 import { getUsers, type AdminUserRecord } from './api';
 import {
   DeskButton,
@@ -33,6 +35,8 @@ const ROLE_TAGS: Record<string, { label: string; tone: 'teal' | 'sky' | 'muted' 
   PROVIDER: { label: 'مزوّد', tone: 'sky' },
   USER: { label: 'مستخدم', tone: 'muted' },
 };
+
+const ACCOUNTS = { one: 'حساب واحد', two: 'حسابان', few: 'حسابات', many: 'حسابًا', hundred: 'حساب' };
 
 export function UsersPage() {
   const navigate = useNavigate();
@@ -85,7 +89,13 @@ export function UsersPage() {
     <section>
       <DeskHeader
         title="المستخدمون"
-        sub={result ? `${grouped(result.total)} حساب${search ? ` يطابق «${search}»` : ''}` : undefined}
+        sub={
+          result
+            ? search
+              ? `يطابق «${search}»: ${countWords(result.total, ACCOUNTS, grouped(result.total))}`
+              : countWords(result.total, ACCOUNTS, grouped(result.total))
+            : undefined
+        }
       />
       <Panel>
         <form className="desk-row" onSubmit={submit} role="search" style={{ alignItems: 'flex-end' }}>

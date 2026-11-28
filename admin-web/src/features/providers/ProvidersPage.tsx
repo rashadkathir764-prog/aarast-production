@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Upload } from 'lucide-react';
+import { countWords } from '../../platform/i18n/countWords';
 import {
   getProviders,
   type CityProjection,
@@ -50,6 +51,8 @@ function rating(provider: ProviderApplication): string {
   if (!provider.ratingCount) return '—';
   return `${Number(provider.ratingAverage).toFixed(1)} · ${provider.ratingCount}`;
 }
+
+const PROVIDERS = { one: 'مزوّد واحد', two: 'مزوّدان', few: 'مزوّدين', many: 'مزوّدًا', hundred: 'مزوّد' };
 
 export function ProvidersPage({ getCities, getCategories, getStats }: ProvidersPageProps) {
   const navigate = useNavigate();
@@ -104,7 +107,7 @@ export function ProvidersPage({ getCities, getCategories, getStats }: ProvidersP
         title="دليل المزوّدين"
         sub={
           counts
-            ? `${counts.approvedProviders + (counts.suspendedProviders ?? 0)} مزوّد · ${counts.approvedProviders} نشط`
+            ? `${countWords(counts.approvedProviders + (counts.suspendedProviders ?? 0), PROVIDERS)} · النشطون ${counts.approvedProviders}`
             : undefined
         }
         actions={

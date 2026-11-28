@@ -10,14 +10,22 @@ import {
   type ProviderFieldNote,
 } from './api';
 
+const NOTED_FIELDS = {
+  one: 'الحقل',
+  two: 'الحقلين',
+  few: 'حقول',
+  many: 'حقلًا',
+  hundred: 'حقل',
+};
+
 function fieldNotesWord(count: number): string {
-  if (count === 1) return 'ملاحظتك على الحقل';
-  if (count === 2) return 'ملاحظاتك على الحقلين';
-  return `ملاحظاتك على ${count} حقول`;
+  const word = count === 1 ? 'ملاحظتك' : 'ملاحظاتك';
+  return `${word} على ${countWords(count, NOTED_FIELDS)}`;
 }
 import { ConfirmDialog } from '../../design_system/ConfirmDialog';
 import { DeskButton, Tag } from '../../design_system/Desk';
 import { ApiError } from '../../platform/api/client';
+import { countWords } from '../../platform/i18n/countWords';
 import { AdminPermission, Can } from '../auth/api';
 
 /**

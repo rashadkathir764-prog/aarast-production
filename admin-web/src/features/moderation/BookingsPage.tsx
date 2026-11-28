@@ -18,7 +18,16 @@ import {
   TwoLine,
 } from '../../design_system/Desk';
 import { everyPage } from '../../platform/api/query';
+import { countWords } from '../../platform/i18n/countWords';
 import { dayMonth } from '../../platform/i18n/deskTime';
+
+const GUESTS = {
+  one: 'ضيف واحد',
+  two: 'ضيفان',
+  few: 'ضيوف',
+  many: 'ضيفًا',
+  hundred: 'ضيف',
+};
 
 type Page = {
   items: AdminBooking[];
@@ -205,7 +214,7 @@ export function BookingsPage() {
             main={`${open.provider.businessName} مع ${open.customer.name ?? 'العميل'}`}
             sub={[
               dayMonth(`${open.eventDate}T12:00:00Z`),
-              ...(open.guestCount ? [`${open.guestCount} ضيف تقريبًا`] : []),
+              ...(open.guestCount ? [`${countWords(open.guestCount, GUESTS)} تقريبًا`] : []),
               `طلبه ${dayMonth(open.requestedAt)}`,
               ...(open.confirmedAt ? [`أكّده المزوّد ${dayMonth(open.confirmedAt)}`] : []),
             ].join(' · ')}

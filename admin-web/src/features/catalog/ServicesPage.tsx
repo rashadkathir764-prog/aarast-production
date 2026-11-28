@@ -7,6 +7,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
+import { countWords } from '../../platform/i18n/countWords';
 import {
   type City,
   createService,
@@ -54,6 +55,8 @@ function price(service: ProviderService) {
   const amount = grouped(service.basePrice);
   return service.currency && service.currency !== 'YER' ? `${amount} ${service.currency}` : amount;
 }
+
+const SERVICES = { one: 'خدمة واحدة', two: 'خدمتان', few: 'خدمات', many: 'خدمة', hundred: 'خدمة' };
 
 export function ServicesPage() {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
@@ -110,7 +113,11 @@ export function ServicesPage() {
     <section>
       <DeskHeader
         title="الخدمات"
-        sub={result ? `${grouped(result.total)} خدمة${filtered ? ' تطابق البحث' : ''}` : undefined}
+        sub={
+          result
+            ? `${filtered ? 'تطابق البحث: ' : ''}${countWords(result.total, SERVICES, grouped(result.total))}`
+            : undefined
+        }
         actions={
           <Can permission={AdminPermission.SERVICES_WRITE}>
             <DeskButton icon={Plus} onClick={() => setAdding(true)}>

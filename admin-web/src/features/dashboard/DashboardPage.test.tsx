@@ -386,7 +386,7 @@ describe('DashboardPage (n01 الصندوق)', () => {
     const answer = screen.getByText('الإجابة غلط في المهر').closest('tr');
     expect(answer).toHaveTextContent('بلاغ على إجابة المساعد');
     const review = screen.getByText('تقييم على «قاعة الريان»').closest('tr');
-    expect(review).toHaveTextContent('2 بلاغ · كلام مسيء');
+    expect(review).toHaveTextContent('بلاغان · كلام مسيء');
     expect(review).toHaveTextContent('بعد المهلة');
     expect(screen.queryByText('علي')).not.toBeInTheDocument();
     expect(screen.getByText('كل عمل اللوحة في مكان واحد · 4 مفتوح · 2 تجاوز المهلة')).toBeVisible();

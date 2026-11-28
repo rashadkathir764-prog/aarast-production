@@ -22,7 +22,11 @@ import {
   TwoLine,
   phoneSpaced,
 } from '../../design_system/Desk';
+import { countWords } from '../../platform/i18n/countWords';
 import { PROMISE, spanWords } from '../../platform/i18n/deskTime';
+
+/** After «أُعيد إرساله» the dual is accusative («مرتين»); the count is above 1. */
+const TIMES = { one: 'مرة واحدة', two: 'مرتين', few: 'مرات', many: 'مرة', hundred: 'مرة' };
 import { everyPage } from '../../platform/api/query';
 
 type Queue = 'NEW' | 'RESUBMITTED' | 'NEEDS_CHANGES' | 'REJECTED';
@@ -66,7 +70,7 @@ export function resubmittedLine(
   provider: Pick<ProviderApplication, 'resubmitCount' | 'latestDecision'>,
 ): string {
   const sent = provider.resubmitCount > 1
-    ? `أُعيد إرساله ${provider.resubmitCount} مرات`
+    ? `أُعيد إرساله ${countWords(provider.resubmitCount, TIMES)}`
     : 'أُعيد إرساله';
   return `${sent} · ${sentBackAfterRefusal(provider) ? 'كان مرفوضًا' : 'كان يحتاج إلى تعديل'}`;
 }

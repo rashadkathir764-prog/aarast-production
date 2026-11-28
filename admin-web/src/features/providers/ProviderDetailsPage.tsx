@@ -14,7 +14,16 @@ import {
   StatRow,
   grouped,
 } from '../../design_system/Desk';
+import { countWords } from '../../platform/i18n/countWords';
 import { monthName } from '../../platform/i18n/deskTime';
+
+const REVIEWS = {
+  one: 'تقييم واحد',
+  two: 'تقييمان',
+  few: 'تقييمات',
+  many: 'تقييمًا',
+  hundred: 'تقييم',
+};
 
 export function ProviderDetailsPage() {
   const { id = '' } = useParams();
@@ -64,7 +73,7 @@ export function ProviderDetailsPage() {
         <Stat
           value={provider.ratingCount ? Number(provider.ratingAverage).toFixed(1) : '—'}
           label="التقييم"
-          sub={provider.ratingCount ? `${provider.ratingCount} تقييم` : undefined}
+          sub={provider.ratingCount ? countWords(provider.ratingCount, REVIEWS) : undefined}
         />
       </StatRow>
     </section>

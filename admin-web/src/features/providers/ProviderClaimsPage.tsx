@@ -28,12 +28,22 @@ import {
   phoneSpaced,
 } from '../../design_system/Desk';
 import { AdminPermission, Can } from '../auth/api';
+import { countWords } from '../../platform/i18n/countWords';
 import { agoWords, whenShort } from '../../platform/i18n/deskTime';
 import { pageToShow } from '../../platform/api/query';
 
 type Queue = ProviderClaimRequest['status'];
 
 const LIMIT = 50;
+
+/** The verb agrees with the count: «طلبان ينتظران», «3 طلبات تنتظر». */
+const WAITING_CLAIMS = {
+  one: 'طلب واحد ينتظر',
+  two: 'طلبان ينتظران',
+  few: 'طلبات تنتظر',
+  many: 'طلبًا ينتظر',
+  hundred: 'طلب ينتظر',
+};
 
 const QUEUES: Array<{ status: Queue; label: string }> = [
   { status: 'PENDING', label: 'ينتظر' },
@@ -92,7 +102,7 @@ export function ProviderClaimsPage() {
   }
 
   const sub = result && queue === 'PENDING'
-    ? `يستلمها صاحبها برقمه بعد أن نراجعها · ${result.total} طلب ينتظر`
+    ? `يستلمها صاحبها برقمه بعد أن نراجعها · ${countWords(result.total, WAITING_CLAIMS)}`
     : 'يستلمها صاحبها برقمه بعد أن نراجعها';
 
   return (

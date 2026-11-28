@@ -225,7 +225,7 @@ describe('a03 طلبات الانضمام', () => {
     expect(rows[0]).toHaveTextContent('استوديو ضوء صنعاء');
     expect(rows[0]).toHaveTextContent('أُعيد إرساله · كان يحتاج إلى تعديل');
     expect(within(rows[0]).getByText('يومين')).toHaveClass('desk-ink--coral');
-    expect(rows[1]).toHaveTextContent('أُعيد إرساله 2 مرات · كان مرفوضًا');
+    expect(rows[1]).toHaveTextContent('أُعيد إرساله مرتين · كان مرفوضًا');
     expect(getProviderApplications).toHaveBeenLastCalledWith({
       status: 'PENDING',
       resubmitted: true,
@@ -247,7 +247,7 @@ describe('a03 طلبات الانضمام', () => {
           latestDecision: { id: 'd3', kind: 'CHANGES_REQUESTED', at: ago(50) },
         }),
       ),
-    ).toBe('أُعيد إرساله 2 مرات · كان يحتاج إلى تعديل');
+    ).toBe('أُعيد إرساله مرتين · كان يحتاج إلى تعديل');
     expect(
       resubmittedLine(
         provider({
@@ -651,7 +651,7 @@ describe('a05 دليل المزودين', () => {
     expect(screen.getByRole('row', { name: 'افتح مصور س' })).toHaveTextContent('موقوف');
     // RA-AD-15: the directory lists the active and the suspended, so it
     // counts those (388 + 6); «412» counted every status, the defect itself.
-    expect(await screen.findByText('394 مزوّد · 388 نشط')).toBeVisible();
+    expect(await screen.findByText('394 مزوّدًا · النشطون 388')).toBeVisible();
     expect(screen.queryByText('الحجوزات')).not.toBeInTheDocument();
     expect(getProviders).toHaveBeenCalledWith({ page: 1, limit: 20 });
   });
@@ -712,7 +712,7 @@ describe('a07 ملفات بلا حساب (B-12)', () => {
     expect(row).toHaveTextContent('عبدالله الحارثي');
     expect(row).toHaveTextContent('ينتظر المراجعة');
     expect(row).toHaveTextContent('التصوير');
-    expect(screen.getByText('يستلمها صاحبها برقمه بعد أن نراجعها · 1 طلب ينتظر')).toBeVisible();
+    expect(screen.getByText('يستلمها صاحبها برقمه بعد أن نراجعها · طلب واحد ينتظر')).toBeVisible();
     expect(getProviderClaims).toHaveBeenCalledWith({ status: 'PENDING', page: 1, limit: 50 });
     // D41: no WhatsApp claim link, and a listing takes no requests.
     expect(screen.queryByText('رابط الاستلام')).not.toBeInTheDocument();
@@ -839,7 +839,7 @@ describe('a06 تفاصيل مزود', () => {
 
     expect(await screen.findByText('التصوير · عدن · نشط من مارس')).toBeVisible();
     expect(screen.getByText('طلبات العروض')).toBeVisible();
-    expect(screen.getByText('21 تقييم')).toBeVisible();
+    expect(screen.getByText('21 تقييمًا')).toBeVisible();
     expect(screen.queryByText('حجوزات جاية')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'إلغاء التوثيق' })).toBeVisible();
 

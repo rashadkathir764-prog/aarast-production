@@ -93,7 +93,7 @@ describe('UsersPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('لم نتمكن من الاتصال بالخادم');
     expect(screen.queryByText('علي الشامي')).not.toBeInTheDocument();
-    expect(screen.queryByText(/حساب يطابق «777»/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/يطابق «777»:/)).not.toBeInTheDocument();
   });
 
   it('says in Arabic when the list cannot load and tries again', async () => {

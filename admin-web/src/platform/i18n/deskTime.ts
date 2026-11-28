@@ -2,6 +2,8 @@
 // Sana'a days («18 أكتوبر», «اليوم 10:02», «أمس»), and counted units with
 // the Arabic dual («يومين», «ساعتين», «3 أيام»).
 
+import { countWords, type CountForms } from './countWords';
+
 const MONTHS = [
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
   'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
@@ -79,7 +81,7 @@ export function whenClock(value: string | Date, now: Date = new Date()): string 
 
 type Unit = 'minute' | 'hour' | 'day';
 
-const UNIT_WORDS: Record<Unit, { one: string; two: string; few: string; many: string; hundred: string }> = {
+const UNIT_WORDS: Record<Unit, CountForms> = {
   minute: { one: 'دقيقة', two: 'دقيقتين', few: 'دقائق', many: 'دقيقة', hundred: 'دقيقة' },
   hour: { one: 'ساعة', two: 'ساعتين', few: 'ساعات', many: 'ساعة', hundred: 'ساعة' },
   day: { one: 'يوم', two: 'يومين', few: 'أيام', many: 'يومًا', hundred: 'يوم' },
@@ -87,14 +89,7 @@ const UNIT_WORDS: Record<Unit, { one: string; two: string; few: string; many: st
 
 /** «يوم», «يومين», «3 أيام», «11 يومًا», «100 يوم», «103 أيام». */
 export function countUnit(count: number, unit: Unit): string {
-  const words = UNIT_WORDS[unit];
-  if (count === 1) return words.one;
-  if (count === 2) return words.two;
-  // LANGUAGE.md §4.6: past 99 the word follows the last two digits.
-  const rest = count >= 100 ? count % 100 : count;
-  if (count >= 100 && rest <= 2) return `${count} ${words.hundred}`;
-  if (rest >= 3 && rest <= 10) return `${count} ${words.few}`;
-  return `${count} ${words.many}`;
+  return countWords(count, UNIT_WORDS[unit]);
 }
 
 const MINUTE = 60_000;

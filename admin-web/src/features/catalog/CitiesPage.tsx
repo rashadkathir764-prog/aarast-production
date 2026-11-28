@@ -4,6 +4,7 @@
 // disabled city with «فعّلها», and disabling from the edit window.
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
+import { countWords } from '../../platform/i18n/countWords';
 import { type City, createCity, deleteCity, getCities, updateCity } from './api';
 import { CatalogTabs } from './CatalogTabs';
 import { AdminPermission, Can, hasAdminPermission, useAuth } from '../auth/api';
@@ -34,6 +35,8 @@ function draftOf(city: City): Draft {
     sortOrder: String(city.sortOrder),
   };
 }
+
+const CITIES = { one: 'مدينة واحدة', two: 'مدينتان', few: 'مدن', many: 'مدينة', hundred: 'مدينة' };
 
 export function CitiesPage() {
   const { user } = useAuth();
@@ -93,7 +96,7 @@ export function CitiesPage() {
     <section>
       <DeskHeader
         title="المدن"
-        sub={items ? `${items.length} مدينة · ${active} نشطة` : undefined}
+        sub={items ? `${countWords(items.length, CITIES)} · النشطة ${active}` : undefined}
         actions={
           <Can permission={AdminPermission.CATALOG_WRITE}>
             <DeskButton icon={Plus} onClick={() => open('new')}>

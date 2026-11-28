@@ -26,7 +26,16 @@ import {
   Tag,
   TwoLine,
 } from '../../design_system/Desk';
+import { countWords } from '../../platform/i18n/countWords';
 import { agoWords, deadline, PROMISE } from '../../platform/i18n/deskTime';
+
+const REPORTS = {
+  one: 'بلاغ واحد',
+  two: 'بلاغان',
+  few: 'بلاغات',
+  many: 'بلاغًا',
+  hundred: 'بلاغ',
+};
 import { everyPage } from '../../platform/api/query';
 
 /** The slice of a conversation report the inbox reads. */
@@ -219,7 +228,7 @@ function reviewItem(review: InboxReview): InboxItem[] {
       key: `review-${review.id}`,
       kind: 'review',
       title: `تقييم على «${review.provider?.businessName ?? 'مزوّد'}»`,
-      sub: `${review.openReportCount ?? reports.length} بلاغ · ${reports[0].reason}`,
+      sub: `${countWords(review.openReportCount ?? reports.length, REPORTS)} · ${reports[0].reason}`,
       start: oldest.createdAt,
       to: '/reviews',
     },

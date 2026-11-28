@@ -1,5 +1,6 @@
 import { ChangeEvent, useState } from 'react';
 import { DeskButton, DeskNote } from '../../design_system/Desk';
+import { countWords } from '../../platform/i18n/countWords';
 import { listedProviderErrorMessage } from './AddListedProviderCard';
 import {
   createListedProvider,
@@ -19,7 +20,32 @@ type ImportProvidersCardProps = {
   onImported: () => void | Promise<void>;
 };
 
-type RowOutcome = { line: number; ok: boolean; message: string };
+const READY_ROWS = {
+  one: 'صف واحد جاهز',
+  two: 'صفان جاهزان',
+  few: 'صفوف جاهزة',
+  many: 'صفًا جاهزًا',
+  hundred: 'صف جاهز',
+};
+
+const FAULTY_ROWS = {
+  one: 'صف واحد فيه مشاكل لن يُستورد',
+  two: 'صفان فيهما مشاكل لن يُستوردا',
+  few: 'صفوف فيها مشاكل لن تُستورد',
+  many: 'صفًا فيه مشاكل لن يُستورد',
+  hundred: 'صف فيه مشاكل لن يُستورد',
+};
+
+/** After «استيراد», so the dual is the accusative one. */
+const IMPORTED_PROVIDERS = {
+  one: 'مزوّد واحد',
+  two: 'مزوّدين',
+  few: 'مزوّدين',
+  many: 'مزوّدًا',
+  hundred: 'مزوّد',
+};
+
+type RowOutcome ={ line: number; ok: boolean; message: string };
 
 /**
  * Imports providers from a CSV saved by Excel or Google Sheets (V1
@@ -96,7 +122,8 @@ export function ImportProvidersCard({
       {rows.length > 0 ? (
         <>
           <p className="desk-note" role="status">
-            {valid} صف جاهز{invalid > 0 ? `، و${invalid} فيها مشاكل لن تُستورد` : ''}.
+            {countWords(valid, READY_ROWS)}
+            {invalid > 0 ? `، و${countWords(invalid, FAULTY_ROWS)}` : ''}.
           </p>
           {invalid > 0 ? (
             <ul className="desk-note" aria-label="صفوف فيها مشاكل">
@@ -111,7 +138,7 @@ export function ImportProvidersCard({
           ) : null}
           <div className="desk-dialog__actions">
             <DeskButton onClick={importRows} disabled={importing || valid === 0}>
-              {importing ? 'لحظة، نستورد…' : `استيراد ${valid} مزوّد`}
+              {importing ? 'لحظة، نستورد…' : `استيراد ${countWords(valid, IMPORTED_PROVIDERS)}`}
             </DeskButton>
           </div>
         </>

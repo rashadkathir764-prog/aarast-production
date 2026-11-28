@@ -33,10 +33,10 @@ describe('ImportProvidersCard', () => {
     const file = new File([csv], 'providers.csv', { type: 'text/csv' });
     fireEvent.change(screen.getByLabelText('ملف المزوّدين'), { target: { files: [file] } });
 
-    expect(await screen.findByText(/2 صف جاهز، و1 فيها مشاكل/)).toBeTruthy();
+    expect(await screen.findByText(/صفان جاهزان، وصف واحد فيه مشاكل لن يُستورد/)).toBeTruthy();
     expect(screen.getByText(/الصف 4: المدينة "عدن" غير موجودة/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'استيراد 2 مزوّد' }));
+    fireEvent.click(screen.getByRole('button', { name: 'استيراد مزوّدين' }));
 
     await waitFor(() => expect(onImported).toHaveBeenCalled());
     expect(providersApi.createListedProvider).toHaveBeenCalledTimes(2);

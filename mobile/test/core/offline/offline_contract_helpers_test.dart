@@ -297,7 +297,7 @@ void main() {
           isA<ApiException>().having(
             (error) => error.message,
             'message',
-            contains('السلفة لسا ما وصلت حسابك'),
+            contains('لم تصل السُّلفة حسابك بعد'),
           ),
         ),
       );

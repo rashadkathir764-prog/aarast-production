@@ -39,22 +39,22 @@ class _TaskLinkSheet extends StatelessWidget {
     // RA-MO-200: with nothing to link to, the sheet was an empty box.
     if (items.isEmpty && payments.isEmpty && !linked) {
       return JourneySheetBody(
-        title: 'فين تنتهي المهمة؟',
+        title: 'أين تنتهي المهمة؟',
         children: [
           JourneyNote(
             key: const ValueKey('task-link-nothing'),
             icon: LucideIcons.tags,
             text: context.say(
-              'ما فيه بنود ولا دفعات في المال بعد. لما تضيف بند، تقدر تربط المهمة فيه وتنتهي لحالها لما ينحجز.',
-              'ما فيه بنود ولا دفعات في المال بعد. لما تضيفين بند، تقدرين تربطين المهمة فيه وتنتهي لحالها لما ينحجز.',
+              'لا بنود ولا دفعات في المال بعد. حين تضيف بندًا، يمكنك ربط المهمة به فتنتهي وحدها حين يُحجز.',
+              'لا بنود ولا دفعات في المال بعد. حين تضيفين بندًا، يمكنكِ ربط المهمة به فتنتهي وحدها حين يُحجز.',
             ),
           ),
         ],
       );
     }
     return JourneySheetBody(
-      title: 'فين تنتهي المهمة؟',
-      subtitle: 'تنتهي لحالها لما ينحجز البند أو تنسجّل الدفعة',
+      title: 'أين تنتهي المهمة؟',
+      subtitle: 'تنتهي وحدها حين يُحجز البند أو تُسجَّل الدفعة',
       children: [
         JourneyBox(
           padding: EdgeInsets.zero,
@@ -67,7 +67,7 @@ class _TaskLinkSheet extends StatelessWidget {
                   color: AarastV3Color.textMuted,
                   soft: AarastV3Color.line,
                   title: 'بدون ربط',
-                  subtitle: 'تبقى المهمة لحالها',
+                  subtitle: 'تبقى المهمة وحدها',
                   onTap: () =>
                       choose((budgetCategoryId: null, scheduleId: null)),
                 ),

@@ -77,7 +77,7 @@ export function ImportProvidersCard({
   return (
     <div className="desk-form">
       <DeskNote>
-        ملف CSV (احفظه من Excel بصيغة CSV UTF-8). كل صف يصير مزود بلا حساب يستلمه صاحبه برقمه.
+        ملف CSV (احفظه من Excel بصيغة CSV UTF-8). كل صف يصبح مزوّدًا بلا حساب يستلمه صاحبه برقمه.
       </DeskNote>
       <div className="desk-actions">
         <a
@@ -119,7 +119,7 @@ export function ImportProvidersCard({
       {outcomes.length > 0 ? (
         <>
           <p className="desk-note" role="status">
-            أُضيف {added} من {outcomes.length}. أضف لكل مزوّد خدمة شغّالة ليظهر في الدليل.
+            أُضيف {added} من {outcomes.length}. أضف لكل مزوّد خدمة مفعّلة ليظهر في الدليل.
           </p>
           <ul className="desk-note" aria-label="نتيجة الاستيراد">
             {outcomes.map((outcome) => (

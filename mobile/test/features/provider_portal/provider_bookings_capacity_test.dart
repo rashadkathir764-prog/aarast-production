@@ -98,7 +98,7 @@ void main() {
       expect(
         bookingErrorMessage('BOOKING_DAY_FULL'),
         // RA-MO-262 (2026-11-13): no fixed «اختر» to the bride.
-        'المزوّد محجوز كامل في هذا اليوم.',
+        'المزوّد محجوز بالكامل في هذا اليوم.',
       );
     });
   });
@@ -158,9 +158,9 @@ void main() {
 
       // Changed on purpose (critique ب5): what the couples recorded, which
       // the provider does not correct.
-      expect(find.text('اللي سجّله العرسان لك'), findsOneWidget);
+      expect(find.text('ما سجّله العرسان لك'), findsOneWidget);
       expect(find.text('وصلك'), findsOneWidget);
-      expect(find.text('باقي لك'), findsOneWidget);
+      expect(find.text('الباقي لك'), findsOneWidget);
       expect(find.textContaining('100,000'), findsOneWidget);
       expect(find.textContaining('450,000'), findsWidgets);
       expect(find.text('محمد الحمدي'), findsOneWidget);

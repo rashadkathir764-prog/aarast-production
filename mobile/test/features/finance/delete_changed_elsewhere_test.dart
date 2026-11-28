@@ -70,7 +70,7 @@ void main() {
     expect(deleted, isFalse);
     expect(api.summaryCalls, greaterThan(reads), reason: 'read again');
     expect(money.errorMessage, contains('سبق الحذف'));
-    expect(money.errorMessage, contains('فما انحذف'));
+    expect(money.errorMessage, contains('فلم يُحذف'));
     expect(money.errorMessage, isNot(contains('تعديلك')));
   });
 

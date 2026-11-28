@@ -679,7 +679,7 @@ class RouterErrorScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('router-error-boundary'),
-      appBar: AppBar(title: const Text('ما قدرنا نفتح الصفحة')),
+      appBar: AppBar(title: const Text('لم نتمكن من فتح الصفحة')),
       body: Directionality(
         textDirection: TextDirection.rtl,
         child: Center(
@@ -694,7 +694,7 @@ class RouterErrorScreen extends StatelessWidget {
                 // link; it says what happened in plain words, to anyone,
                 // without the address a programmer reads.
                 const Text(
-                  'هذا الرابط ما يفتح صفحة عندنا.',
+                  'هذا الرابط لا يفتح صفحة عندنا.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: JourneyType.pageTitle,
@@ -703,7 +703,7 @@ class RouterErrorScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AarastV3Space.x2),
                 const Text(
-                  'يمكن انقطع وهو ينرسل. ما تغيّر شي في حسابك، والبداية من هنا.',
+                  'ربما انقطع أثناء إرساله. لم يتغيّر شيء في حسابك، والبداية من هنا.',
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AarastV3Space.x5),

@@ -70,7 +70,7 @@ class ProviderClaimScreen extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    'لقينا ملف بنفس رقمك',
+                    'وجدنا ملفًا برقمك نفسه',
                     textAlign: TextAlign.center,
                     style: JourneyType.of(
                       JourneyType.pageTitle,
@@ -80,7 +80,7 @@ class ProviderClaimScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AarastV3Space.x1),
                 Text(
-                  'فريق اعّرست أضافه من الدليل. استلمه وكمّله.',
+                  'فريق اعّرست أضافه من الدليل. استلمه وأكمله.',
                   textAlign: TextAlign.center,
                   style: JourneyType.of(
                     JourneyType.body,
@@ -92,8 +92,8 @@ class ProviderClaimScreen extends StatelessWidget {
                   JourneyNote(
                     key: const Key('provider-claim-refusal'),
                     text: refusal.trim().isEmpty
-                        ? 'ما قبلنا طلب الاستلام اللي قبل، وإرساله من جديد ممكن.'
-                        : 'ما قبلنا الاستلام: ${refusal.trim()}',
+                        ? 'لم نقبل طلب الاستلام السابق، ويمكنك إرساله من جديد.'
+                        : 'لم نقبل الاستلام: ${refusal.trim()}',
                     icon: LucideIcons.messageSquare,
                     color: AarastV3Color.danger,
                     soft: AarastV3Color.dangerSoft,
@@ -111,8 +111,7 @@ class ProviderClaimScreen extends StatelessWidget {
                       const ProviderFactRow(
                         key: Key('provider-claim-edit-now'),
                         icon: LucideIcons.pencil,
-                        text:
-                            'بعد ما تستلمه: النبذة والرقم والأسعار تتغير على طول',
+                        text: 'بعد استلامه: النبذة والرقم والأسعار تتغير فورًا',
                       ),
                       const ProviderFactRow(
                         key: Key('provider-claim-edit-reviewed'),
@@ -126,7 +125,7 @@ class ProviderClaimScreen extends StatelessWidget {
                 const SizedBox(height: AarastV3Space.x3),
                 JourneyButton(
                   key: const Key('provider-claim-support'),
-                  label: 'مش أنا؟ تواصل مع الدعم',
+                  label: 'ليس ملفي؟ تواصل مع الدعم',
                   background: AarastV3Color.paper,
                   foreground: AarastV3Color.textMuted,
                   expand: true,
@@ -149,7 +148,7 @@ class ProviderClaimScreen extends StatelessWidget {
             padding: AarastV3Density.actionInsets,
             child: JourneyButton(
               key: const Key('provider-claim-confirm'),
-              label: 'إيه، هذا ملفي',
+              label: 'نعم، هذا ملفي',
               icon: LucideIcons.check,
               expand: true,
               large: true,
@@ -222,11 +221,11 @@ class ProviderClaimPendingScreen extends StatelessWidget {
                       children: [
                         ProviderFactRow(
                           icon: LucideIcons.eyeOff,
-                          text: 'الملف ما يستقبل طلبات لين نسلّمك إياه',
+                          text: 'الملف لا يستقبل طلبات حتى نسلّمك إياه',
                         ),
                         ProviderFactRow(
                           icon: LucideIcons.phone,
-                          text: 'ممكن يتصل بك فريق اعّرست يتأكد إنك صاحبه',
+                          text: 'قد يتصل بك فريق اعّرست ليتأكد أنك صاحبه',
                         ),
                       ],
                     ),

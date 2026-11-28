@@ -59,8 +59,8 @@ extension _CostFormSave on _CostFormScreenState {
     final estimatePart = !_expense && _coversPart && coverPart > 0
         ? '${coverPart.round()}'
         : null;
-    final savedWord = _expense ? 'انحفظ المصروف' : 'انحفظ الاتفاق';
-    final failedWord = _expense ? 'ما انحفظ المصروف' : 'ما انحفظ الاتفاق';
+    final savedWord = _expense ? 'حُفظ المصروف' : 'حُفظ الاتفاق';
+    final failedWord = _expense ? 'لم يُحفظ المصروف' : 'لم يُحفظ الاتفاق';
 
     if (cost != null) {
       final ok = await provider.updateCost(
@@ -136,7 +136,7 @@ extension _CostFormSave on _CostFormScreenState {
     if (missed > 0) {
       AarastToast.showWarning(
         context,
-        'انحفظ الاتفاق، بس $missed من مواعيد الدفع ما انحفظت. ${context.say('أضفها', 'أضيفيها')} من تفاصيله.',
+        'حُفظ الاتفاق، لكن $missed من مواعيد الدفع لم تُحفظ. ${context.say('أضفها', 'أضيفيها')} من تفاصيله.',
       );
     } else {
       AarastFormSuccess.show(

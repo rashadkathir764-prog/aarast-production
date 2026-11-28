@@ -9,10 +9,10 @@ import 'provider_board_view.dart' show providerServiceIcon;
 
 /// B-05: a provider's decline reason in the customer's words.
 String? providerDeclineReasonWords(String? reason) => switch (reason) {
-  'BUSY_THAT_DAY' => 'مشغولين ذاك اليوم',
+  'BUSY_THAT_DAY' => 'مشغولون في ذلك اليوم',
   'OUT_OF_AREA' => 'المكان خارج منطقتهم',
-  'NOT_MY_SERVICE' => 'ما يقدّمون هذي الخدمة',
-  'OTHER' => 'لسبب ثاني',
+  'NOT_MY_SERVICE' => 'لا يقدّمون هذه الخدمة',
+  'OTHER' => 'لسبب آخر',
   _ => null,
 };
 
@@ -143,7 +143,7 @@ class ProviderHardCaseCard extends StatelessWidget {
         AarastV3Color.dangerSoft,
       ),
       ProviderHardCaseKind.seenNoReply => (
-        'شاف وما رد',
+        'رآه ولم يردّ',
         AarastV3Color.amber,
         AarastV3Color.amberSoft,
       ),
@@ -153,7 +153,7 @@ class ProviderHardCaseCard extends StatelessWidget {
         AarastV3Color.canvas,
       ),
       ProviderHardCaseKind.expired => (
-        'انتهى بدون رد',
+        'انتهى بلا رد',
         AarastV3Color.textMuted,
         AarastV3Color.canvas,
       ),
@@ -216,25 +216,25 @@ class ProviderHardCaseCard extends StatelessWidget {
         final why = providerDeclineReasonWords(quote.declineReason);
         return why == null ? '$base.' : '$base: $why.';
       case ProviderHardCaseKind.seenNoReply:
-        return 'فتح طلبك ${_dayWord(quote.updatedAt!, now)}، وما رد بعد.';
+        return 'فتح طلبك ${_dayWord(quote.updatedAt!, now)}، ولم يردّ بعد.';
       case ProviderHardCaseKind.withdrawn:
         // x09: «عرض 480 ألف ما عاد متاح. باقي عندك عرض ضوء صنعاء 550 ألف.»
         final withdrawn = quote.withdrawnOffer!;
         final amount = _money(withdrawn.amount, withdrawn.currency);
         final gone = amount == null
-            ? 'عرضهم ما عاد متاح.'
-            : 'عرض $amount ما عاد متاح.';
+            ? 'عرضهم لم يعد متاحًا.'
+            : 'عرض $amount لم يعد متاحًا.';
         final other = hardCase.other;
         final otherOffer = other?.pendingOffer;
         if (other == null || otherOffer == null) return gone;
         final rest = [
-          'باقي عندك عرض',
+          'ما زال عندك عرض',
           ?other.provider?.businessName,
           ?_money(otherOffer.amount, otherOffer.currency),
         ].join(' ');
         return '$gone $rest.';
       case ProviderHardCaseKind.expired:
-        return 'ما ردوا خلال 7 أيام، وانتهى الطلب.';
+        return 'لم يردّوا خلال 7 أيام، وانتهى الطلب.';
     }
   }
 
@@ -246,14 +246,14 @@ class ProviderHardCaseCard extends StatelessWidget {
         return [
           JourneyButton(
             key: ValueKey('provider-hard-case-others-${quote.id}'),
-            label: context.say('شوف البدائل', 'شوفي البدائل'),
+            label: context.say('اعرض البدائل', 'اعرضي البدائل'),
             background: context.accent.primary,
             onPressed: onFindOthers,
           ),
           if (onAnotherDay != null)
             JourneyButton.quiet(
               key: ValueKey('provider-hard-case-day-${quote.id}'),
-              label: context.say('اطلب يوم ثاني', 'اطلبي يوم ثاني'),
+              label: context.say('اطلب يومًا آخر', 'اطلبي يومًا آخر'),
               onPressed: onAnotherDay,
             ),
         ];
@@ -270,14 +270,14 @@ class ProviderHardCaseCard extends StatelessWidget {
           if (hardCase.other != null && onOpenOther != null)
             JourneyButton(
               key: ValueKey('provider-hard-case-other-${quote.id}'),
-              label: context.say('افتح العرض الثاني', 'افتحي العرض الثاني'),
+              label: context.say('افتح العرض الآخر', 'افتحي العرض الآخر'),
               background: context.accent.primary,
               onPressed: onOpenOther,
             ),
           if (onAsk != null)
             JourneyButton.quiet(
               key: ValueKey('provider-hard-case-ask-${quote.id}'),
-              label: context.say('اسألهم ليش', 'اسأليهم ليش'),
+              label: context.say('اسألهم لماذا', 'اسأليهم لماذا'),
               onPressed: onAsk,
             ),
         ];

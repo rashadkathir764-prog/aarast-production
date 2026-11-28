@@ -102,7 +102,7 @@ export class PlanDeletionService {
         throw new ConflictException({
           statusCode: 409,
           code: "PLAN_DELETION_NOT_PENDING",
-          message: "الخطة ما هي في طريقها للحذف.",
+          message: "الخطة ليست في طريقها إلى الحذف.",
         });
       }
       // RA-OP-32: a plan erased before a backup was restored waits to be
@@ -111,7 +111,7 @@ export class PlanDeletionService {
         throw new ConflictException({
           statusCode: 409,
           code: "PLAN_ERASED",
-          message: "الخطة هذي انحذفت قبل، وما تنرجع.",
+          message: "حُذفت هذه الخطة من قبل، ولا يمكن استعادتها.",
         });
       }
       await clearPlanDeletionRequest(tx, plan.id);
@@ -147,7 +147,7 @@ export class PlanDeletionService {
       throw new ForbiddenException({
         statusCode: 403,
         code: "PLAN_DELETE_OWNER_ONLY",
-        message: "حذف الخطة لصاحبها بس.",
+        message: "حذف الخطة لصاحبها فقط.",
       });
     }
     return context.plan;

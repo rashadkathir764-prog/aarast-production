@@ -158,7 +158,7 @@ export function ConfirmDialog({
           ? describeError(value)
           : value instanceof Error
             ? value.message
-            : 'تعذر تنفيذ الإجراء الإداري.',
+            : 'لم نتمكن من تنفيذ الطلب.',
       );
     } finally {
       setIsSubmitting(false);

@@ -29,8 +29,8 @@ type RecoveryStep = 'phone' | 'code' | 'password' | null;
 
 function neutralRecoveryNotice(deliveryStatus: OtpDeliveryStatus): string {
   return deliveryStatus === 'DELIVERED'
-    ? 'إذا كان الرقم مرتبطًا بحساب إدارة نشط، فقد تم تسليم رمز الاستعادة إلى واتساب.'
-    : 'تم قبول طلب الاستعادة، لكن لم نتأكد من وصول الرمز إلى واتساب بعد.';
+    ? 'إذا كان الرقم مرتبطًا بحساب إدارة نشط، فقد سُلّم رمز الاستعادة إلى واتساب.'
+    : 'قُبل طلب الاستعادة، لكن لم نتأكد من وصول الرمز إلى واتساب بعد.';
 }
 
 // The application rule (RA-BE-149): any letters or digits, 8 or more; only a
@@ -40,7 +40,7 @@ function neutralRecoveryNotice(deliveryStatus: OtpDeliveryStatus): string {
 function passwordProblem(value: string): string | null {
   if (value.length < 8) return 'كلمة المرور يجب أن تكون 8 خانات على الأقل.';
   if (new TextEncoder().encode(value).length > 72) {
-    return 'كلمة المرور طويلة: 72 حرفًا إنجليزيًا أو 36 عربيًا بالكثير.';
+    return 'كلمة المرور طويلة: 72 حرفًا إنجليزيًا أو 36 عربيًا على الأكثر.';
   }
   return null;
 }
@@ -136,7 +136,7 @@ export function LoginPage() {
       setRecoveryStep('code');
     } catch (err) {
       setRecoveryError(
-        err instanceof Error ? err.message : 'تعذر بدء استعادة كلمة المرور.',
+        err instanceof Error ? err.message : 'لم نتمكن من بدء استعادة كلمة المرور.',
       );
     } finally {
       setIsRecoveryLoading(false);
@@ -154,11 +154,11 @@ export function LoginPage() {
       await verifyAdminPasswordReset(recoveryChallengeToken, recoveryCode);
       setRecoveryCode('');
       setRetryRemaining(0);
-      setRecoveryNotice('تم التحقق من الرمز. اختر كلمة المرور الجديدة.');
+      setRecoveryNotice('تحققنا من الرمز. اختر كلمة المرور الجديدة.');
       setRecoveryStep('password');
     } catch (err) {
       setRecoveryError(
-        err instanceof Error ? err.message : 'تعذر التحقق من الرمز.',
+        err instanceof Error ? err.message : 'لم نتمكن من التحقق من الرمز.',
       );
     } finally {
       setIsRecoveryLoading(false);
@@ -189,11 +189,11 @@ export function LoginPage() {
       setPhone(restoredPhone);
       setPassword('');
       setLoginNotice(
-        'تم تغيير كلمة المرور وإلغاء الجلسات السابقة. سجل الدخول بكلمة المرور الجديدة.',
+        'تغيّرت كلمة المرور وأُلغيت الجلسات السابقة. سجّل الدخول بكلمة المرور الجديدة.',
       );
     } catch (err) {
       setRecoveryError(
-        err instanceof Error ? err.message : 'تعذر تغيير كلمة المرور.',
+        err instanceof Error ? err.message : 'لم نتمكن من تغيير كلمة المرور.',
       );
     } finally {
       setIsRecoveryLoading(false);
@@ -241,22 +241,22 @@ export function LoginPage() {
         ? 'أدخل رمز الاستعادة'
         : recoveryStep === 'password'
           ? 'تعيين كلمة مرور جديدة'
-          : 'مرحباً بك';
+          : 'مرحبًا بك';
   const description = challenge
     ? challenge.deliveryStatus === 'DELIVERED'
-      ? 'تم تسليم الرمز إلى واتساب المسؤول. أدخله لإكمال الجلسة الآمنة.'
+      ? 'سُلّم الرمز إلى واتساب المسؤول. أدخله لإكمال الجلسة الآمنة.'
       : 'طُلب إرسال الرمز، لكن لم نتأكد من وصوله بعد. أدخله إذا وصلك.'
     : recoveryStep === 'phone'
       ? 'أدخل رقم هاتف المسؤول. لن نكشف ما إذا كان الرقم مرتبطًا بحساب.'
       : recoveryStep === 'code'
         ? recoveryDeliveryStatus === 'DELIVERED'
-          ? 'أدخل الرمز الذي تم تسليمه إلى واتساب.'
+          ? 'أدخل الرمز الذي سُلّم إلى واتساب.'
           : 'أدخل الرمز إذا وصلك عبر واتساب.'
         : recoveryStep === 'password'
           ? 'اختر كلمة المرور الجديدة. لديك 15 دقيقة.'
           : 'أدخل كلمة المرور، ثم أكمل رمز التحقق للوصول إلى لوحة الإدارة.';
   const primaryLabel = isBusy
-    ? 'جاري التحقق...'
+    ? 'جارٍ التحقق…'
     : challenge
       ? 'تحقق وافتح اللوحة'
       : recoveryStep === 'phone'

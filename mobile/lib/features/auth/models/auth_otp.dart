@@ -9,13 +9,13 @@ typedef CodeRequestMark = ({String phone, String purpose, DateTime at});
 /// The request left the phone and no answer came back: the code may be in
 /// WhatsApp. Said alike to a man and a woman.
 const otpLostAnswerNotice =
-    'ما وصلنا رد، بس الرمز يمكن وصلك على واتساب. لو وصلك، هنا مكانه.';
+    'لم يصلنا رد، وقد يكون الرمز وصلك على واتساب. إن وصلك فهنا مكانه.';
 
 /// A code asked again within the minute was refused, and the one this phone
 /// asked for a moment ago is still good (RA-MO-109).
 const otpEarlierCodeStillLiveNotice =
-    'الرمز اللي طلبناه على هذا الرقم قبل أقل من دقيقة لسا شغال، '
-    'وهنا مكانه لو وصلك.';
+    'الرمز الذي طلبناه لهذا الرقم قبل أقل من دقيقة ما زال صالحًا، '
+    'وهنا مكانه إن وصلك.';
 
 class OtpRequestResult {
   const OtpRequestResult({
@@ -68,10 +68,10 @@ class OtpRequestResult {
         return normalized;
       }
       return ReaderVoice.say(
-        'طلبنا نرسل الرمز على واتساب، بس ما تأكدنا إنه وصل. '
-            'اكتبه لو وصلك، أو اطلبه مرة ثانية لما يخلص الوقت.',
-        'طلبنا نرسل الرمز على واتساب، بس ما تأكدنا إنه وصل. '
-            'اكتبيه لو وصلك، أو اطلبيه مرة ثانية لما يخلص الوقت.',
+        'طلبنا إرسال الرمز على واتساب، ولم نتأكد من وصوله. '
+            'اكتبه إن وصلك، أو اطلبه مجددًا حين ينتهي الوقت.',
+        'طلبنا إرسال الرمز على واتساب، ولم نتأكد من وصوله. '
+            'اكتبيه إن وصلك، أو اطلبيه مجددًا حين ينتهي الوقت.',
       );
     }
     if (normalized != null && normalized.isNotEmpty) return normalized;

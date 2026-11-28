@@ -42,8 +42,8 @@ export function memberRightsChangedNotice(args: {
     type: NotificationType.SHARING_UPDATED,
     priority: NotificationPriority.NORMAL,
     title: gendered(
-      `${who} ${changed} اللي تشوفه في ${args.planTitle}`,
-      `${who} ${changed} اللي تشوفيه في ${args.planTitle}`,
+      `${who} ${changed} ما تراه في ${args.planTitle}`,
+      `${who} ${changed} ما ترينه في ${args.planTitle}`,
     ),
     body: gendered(
       "افتح الخطة واطّلع على ما يخصك فيها الآن.",
@@ -80,12 +80,12 @@ export function memberRemovedNotice(args: {
     type: NotificationType.SHARING_UPDATED,
     priority: NotificationPriority.HIGH,
     title: gendered(
-      `${who} ${feminine ? "شالتك" : "شالك"} من ${args.planTitle}`,
-      `${who} ${feminine ? "شالتِك" : "شالكِ"} من ${args.planTitle}`,
+      `${who} ${feminine ? "أخرجتك" : "أخرجك"} من ${args.planTitle}`,
+      `${who} ${feminine ? "أخرجتِك" : "أخرجكِ"} من ${args.planTitle}`,
     ),
     body: gendered(
-      "ما عاد تشوف الخطة، واللي سوّيته فيها باقي.",
-      "ما عاد تشوفي الخطة، واللي سوّيتيه فيها باقي.",
+      "لم تعد ترى الخطة، وما فعلته فيها باقٍ.",
+      "لم تعودي تري الخطة، وما فعلتِه فيها باقٍ.",
     ),
     entityType: "shared_member",
     entityId: args.sharedMemberId,

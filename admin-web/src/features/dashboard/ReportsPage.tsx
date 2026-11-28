@@ -45,16 +45,16 @@ export function successReportCsv(report: AdminSuccessReport): string {
   const lines: Array<Array<string | number | null>> = [
     ['المؤشر', 'القيمة'],
     ['مستخدمون نشطون هذا الأسبوع', `${report.activeUsers.active} من ${report.activeUsers.total}`],
-    ['تكاليف مسجلة لكل خطة', report.costs.perPlan],
+    ['اتفاقات مسجلة لكل خطة', report.costs.perPlan],
     [
-      'طلبات عروض صارت حجز',
+      'طلبات عروض أصبحت حجزًا',
       report.conversion.rate === null
         ? null
         : `${report.conversion.rate}٪ (${report.conversion.confirmedBookings} من ${report.conversion.quoteRequests})`,
     ],
-    ['مزودون يراهم العرسان', report.visibleProviders],
+    ['مزوّدون يراهم العرسان', report.visibleProviders],
     [],
-    ['المدينة', 'القسم', 'المزودون', 'أقل سعر', 'الوسيط', 'أعلى سعر', 'العملة'],
+    ['المدينة', 'القسم', 'المزوّدون', 'أقل سعر', 'الوسيط', 'أعلى سعر', 'العملة'],
     ...report.prices.map((row) => [
       row.cityName,
       row.categoryName,
@@ -100,7 +100,7 @@ export function ReportsPage() {
     try {
       setReport(await getSuccessReport());
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل التقارير.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل التقارير.');
     }
   }, []);
 
@@ -117,7 +117,7 @@ export function ReportsPage() {
     <section>
       <DeskHeader
         title="التقارير"
-        sub={start && end ? `من ${dayMonth(start, end)} لين ${dayMonth(end, end)}` : undefined}
+        sub={start && end ? `من ${dayMonth(start, end)} إلى ${dayMonth(end, end)}` : undefined}
         actions={
           report ? (
             <DeskButton tone="soft" icon={Download} onClick={() => save(report)}>
@@ -137,18 +137,18 @@ export function ReportsPage() {
             />
             <Stat
               value={report.costs.perPlan === null ? '—' : grouped(report.costs.perPlan)}
-              label="تكاليف مسجلة لكل خطة"
+              label="اتفاقات مسجلة لكل خطة"
             />
             <Stat
               value={report.conversion.rate === null ? '—' : `${report.conversion.rate}٪`}
-              label="طلبات عروض صارت حجز"
+              label="طلبات عروض أصبحت حجزًا"
               sub={`${grouped(report.conversion.confirmedBookings)} من ${grouped(report.conversion.quoteRequests)}`}
             />
-            <Stat value={grouped(report.visibleProviders)} label="مزودون يراهم العرسان" />
+            <Stat value={grouped(report.visibleProviders)} label="مزوّدون يراهم العرسان" />
           </StatRow>
           {report.prices.length === 0 ? (
             <Panel>
-              <DeskNote>ما عندنا أسعار كافية بعد.</DeskNote>
+              <DeskNote>لا أسعار كافية بعد.</DeskNote>
             </Panel>
           ) : (
             <DeskTable<PriceRow>
@@ -156,7 +156,7 @@ export function ReportsPage() {
               columns={[
                 { label: 'المدينة', flex: 2 },
                 { label: 'القسم', flex: 2 },
-                { label: 'المزودون', flex: 1 },
+                { label: 'المزوّدون', flex: 1 },
                 { label: 'أقل سعر', flex: 2 },
                 { label: 'الوسيط', flex: 2 },
                 { label: 'أعلى سعر', flex: 2 },
@@ -173,10 +173,10 @@ export function ReportsPage() {
               ]}
             />
           )}
-          <DeskNote>السعر يظهر لما يكون عندنا 3 مزودين على الأقل. وكل مدينة بعملتها.</DeskNote>
+          <DeskNote>يظهر السعر حين يكون لدينا 3 مزوّدين على الأقل. وكل مدينة بعملتها.</DeskNote>
           {report.spending && report.spending.groups.length > 0 ? (
             <DeskTable<SpendingRow>
-              caption="اللي اتفق عليه العرسان فعلًا"
+              caption="ما اتفق عليه العرسان فعلًا"
               columns={[
                 { label: 'المدينة', flex: 2 },
                 { label: 'البند', flex: 2 },
@@ -199,8 +199,8 @@ export function ReportsPage() {
           ) : null}
           {report.spending ? (
             <DeskNote>
-              مجهول الهوية: البند يظهر لما يكون فيه {report.spending.minPlans} خطط على الأقل،
-              بدون الاتفاقات الملغية والخاصة والمهر.
+              مجهول الهوية: يظهر البند حين تكون فيه {report.spending.minPlans} خطط على الأقل،
+              دون الاتفاقات الملغاة والخاصة والمهر.
             </DeskNote>
           ) : null}
         </>

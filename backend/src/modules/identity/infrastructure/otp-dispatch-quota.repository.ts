@@ -93,7 +93,7 @@ export function consumeOtpDispatchQuotaAttempt(
                   message: said.message,
                   retryAfterSeconds,
                 }
-              : 'طلبات رمز التحقق كثيرة. حاول لاحقًا.',
+              : 'طلبات رمز التحقق كثيرة. المحاولة لاحقًا تكفي.',
             HttpStatus.TOO_MANY_REQUESTS,
           );
         }

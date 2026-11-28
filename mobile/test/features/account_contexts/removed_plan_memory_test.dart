@@ -20,9 +20,9 @@ import 'account_context_test_data.dart';
 
 // p17: said as where the reader stands, not «العروسة شالتك من خطتها».
 const _removedText =
-    'ما عدت مشارك في خطة العروسة، واللي سجّلته محفوظ باسمك. '
-    'ارجع للرئيسية واختر خطة ثانية.';
-const _genericText = 'ما عادت ضمن خططك. ارجع للرئيسية واختر خطة ثانية.';
+    'لم تعد مشاركًا في خطة العروس، وما سجّلته محفوظ باسمك. '
+    'عد إلى الرئيسية واختر خطة أخرى.';
+const _genericText = 'لم تعد ضمن خططك. عد إلى الرئيسية واختر خطة أخرى.';
 
 SafeUser _user(String id) =>
     SafeUser.fromJson({'id': id, 'name': 'علي', 'phone': '+967700000000'});

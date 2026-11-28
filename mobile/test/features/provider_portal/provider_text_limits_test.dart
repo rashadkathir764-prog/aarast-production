@@ -23,11 +23,11 @@ void main() {
   test('more features, or a longer one, are stopped with what to change', () {
     expect(
       providerPackageItemsError(List.filled(51, 'ميزة').join('\n')),
-      'خلّ المميزات 50 سطر أو أقل.',
+      'المميزات 50 سطرًا على الأكثر.',
     );
     expect(
       providerPackageItemsError('ا' * (providerPackageItemMax + 1)),
-      'خلّ كل ميزة 200 حرف أو أقل.',
+      'كل ميزة 200 حرف على الأكثر.',
     );
   });
 }

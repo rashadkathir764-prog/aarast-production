@@ -56,7 +56,7 @@ AarastDashboardFocus resolveDashboardFocus(
   final backendItem = summary.importantItems.firstOrNull;
   if (backendItem != null) {
     return AarastDashboardFocus(
-      eyebrow: _isUrgent(backendItem) ? 'يحتاج انتباهك' : 'الأولوية الحين',
+      eyebrow: _isUrgent(backendItem) ? 'يحتاج انتباهك' : 'الأولوية الآن',
       title: _safeText(
         backendItem.title,
         fallback: say('راجع الخطوة التالية', 'راجعي الخطوة التالية'),
@@ -64,8 +64,8 @@ AarastDashboardFocus resolveDashboardFocus(
       reason: _safeText(
         backendItem.subtitle,
         fallback: say(
-          'شوف التفاصيل قبل لا تقرر.',
-          'شوفي التفاصيل قبل لا تقررين.',
+          'اطّلع على التفاصيل قبل أن تقرر.',
+          'اطّلعي على التفاصيل قبل أن تقرري.',
         ),
       ),
       actionLabel: _safeText(
@@ -85,9 +85,9 @@ AarastDashboardFocus resolveDashboardFocus(
       eyebrow: 'يحتاج انتباهك',
       title: count == 1 ? 'موعد دفع قريب' : 'مواعيد دفع قريبة',
       reason:
-          'عندك ${arabicCount(count, one: 'موعد دفع واحد', two: 'موعدين دفع', few: 'مواعيد دفع', many: 'موعد دفع')}، '
-          // Critique ر2: «موعد» is masculine; one date is «شوفه … وقته».
-          '${count == 1 ? say('شوفه قبل لا يجي وقته.', 'شوفيه قبل لا يجي وقته.') : say('شوفها قبل لا يجي وقتها.', 'شوفيها قبل لا يجي وقتها.')}',
+          // No pronoun points back at the dates, so one, two («موعدا دفع»)
+          // and many read alike (critique ر2 was a pronoun in the wrong form).
+          'عندك ${arabicCount(count, one: 'موعد دفع واحد', two: 'موعدا دفع', few: 'مواعيد دفع', many: 'موعد دفع')}، ${say('فراجع المال مبكرًا.', 'فراجعي المال مبكرًا.')}',
       actionLabel: say('افتح المال', 'افتحي المال'),
       icon: LucideIcons.calendarClock,
       tone: AarastDashboardFocusTone.urgent,
@@ -98,11 +98,12 @@ AarastDashboardFocus resolveDashboardFocus(
   if (summary.overdueTasks > 0) {
     return AarastDashboardFocus(
       eyebrow: 'يحتاج انتباهك',
+      // Two take the dual in the noun and in what describes it.
       title:
-          '${arabicCount(summary.overdueTasks, one: 'مهمة وحدة', two: 'مهمتين', few: 'مهام', many: 'مهمة')} متأخرة',
+          '${arabicCount(summary.overdueTasks, one: 'مهمة واحدة', two: 'مهمتان', few: 'مهام', many: 'مهمة')} ${summary.overdueTasks == 2 ? 'متأخرتان' : 'متأخرة'}',
       reason: say(
-        'رتّب المتأخر أول، وبعدها الباقي يمشي.',
-        'رتّبي المتأخر أول، وبعدها الباقي يمشي.',
+        'ابدأ بالمتأخر، ثم يسهل الباقي.',
+        'ابدئي بالمتأخر، ثم يسهل الباقي.',
       ),
       actionLabel: say('رتّب المهام', 'رتّبي المهام'),
       icon: LucideIcons.alarmClock,
@@ -116,12 +117,12 @@ AarastDashboardFocus resolveDashboardFocus(
       eyebrow: 'قرار ينتظرك',
       title: summary.receivedQuotes == 1
           ? 'وصلك عرض سعر جديد'
-          : 'وصلتك ${arabicCount(summary.receivedQuotes, one: 'عرض', two: 'عرضين', few: 'عروض', many: 'عرض')}',
+          : 'وصلك ${arabicCount(summary.receivedQuotes, one: 'عرض واحد', two: 'عرضان', few: 'عروض', many: 'عرضًا')}',
       reason: say(
-        'قارن بهدوء قبل لا تختار المزود.',
-        'قارني بهدوء قبل لا تختارين المزود.',
+        'قارن بهدوء قبل أن تختار المزوّد.',
+        'قارني بهدوء قبل أن تختاري المزوّد.',
       ),
-      actionLabel: say('شوف العروض', 'شوفي العروض'),
+      actionLabel: say('افتح العروض', 'افتحي العروض'),
       icon: LucideIcons.inbox,
       tone: AarastDashboardFocusTone.positive,
       target: AarastDashboardFocusTarget.providers,
@@ -145,8 +146,8 @@ AarastDashboardFocus resolveDashboardFocus(
       eyebrow: say('ابدأ من الأساس', 'ابدئي من الأساس'),
       title: say('حدّد ميزانية تقريبية', 'حدّدي ميزانية تقريبية'),
       reason: say(
-        'ابدأ برقم تقريبي، وتقدر تعدّله بعدين.',
-        'ابدئي برقم تقريبي، وتقدرين تعدّلينه بعدين.',
+        'ابدأ برقم تقريبي، ويمكنك تعديله لاحقًا.',
+        'ابدئي برقم تقريبي، ويمكنكِ تعديله لاحقًا.',
       ),
       actionLabel: say('حدّد الميزانية', 'حدّدي الميزانية'),
       icon: LucideIcons.wallet,
@@ -168,10 +169,10 @@ AarastDashboardFocus resolveDashboardFocus(
   };
   if (phoneChain && noAgreementYet && summary.permissions.canManageMoney) {
     return AarastDashboardFocus(
-      eyebrow: 'خطوتك الجاية',
+      eyebrow: 'خطوتك التالية',
       title: say('سجّل أول اتفاق', 'سجّلي أول اتفاق'),
-      reason: 'القاعة أو الذهب أو الكسوة: أول رقم يخلي الباقي يبان',
-      actionLabel: say('أضف اتفاق', 'أضيفي اتفاق'),
+      reason: 'القاعة أو الذهب أو الكسوة: أول رقم يوضّح الباقي',
+      actionLabel: say('أضف اتفاقًا', 'أضيفي اتفاقًا'),
       icon: LucideIcons.wallet,
       tone: AarastDashboardFocusTone.calm,
       target: AarastDashboardFocusTarget.money,
@@ -182,7 +183,7 @@ AarastDashboardFocus resolveDashboardFocus(
       summary.guestCount == 0 &&
       summary.permissions.canManageGuests) {
     return AarastDashboardFocus(
-      eyebrow: 'خطوتك الجاية',
+      eyebrow: 'خطوتك التالية',
       title: say('أضف أول ضيف', 'أضيفي أول ضيفة'),
       reason: say(
         'من جهات الاتصال بضغطة، وعددهم يوضّح احتياج القاعة والضيافة.',
@@ -198,18 +199,18 @@ AarastDashboardFocus resolveDashboardFocus(
   if (summary.incompleteGuestsCount > 0 &&
       summary.permissions.canManageGuests) {
     return AarastDashboardFocus(
-      eyebrow: 'بيانات تحتاج إكمالاً',
+      eyebrow: 'بيانات تحتاج إكمالًا',
       title: summary.incompleteGuestsCount == 1
-          ? say('ضيف واحد ناقص البيانات', 'ضيفة وحدة ناقصة البيانات')
+          ? say('ضيف واحد بياناته ناقصة', 'ضيفة واحدة بياناتها ناقصة')
           : say(
-              '${arabicCount(summary.incompleteGuestsCount, one: 'ضيف', two: 'ضيفين', few: 'ضيوف', many: 'ضيف')} ناقصة بياناتهم',
-              '${arabicCount(summary.incompleteGuestsCount, one: 'ضيفة', two: 'ضيفتين', few: 'ضيفات', many: 'ضيفة')} ناقصة بياناتهن',
+              '${arabicCount(summary.incompleteGuestsCount, one: 'ضيف واحد', two: 'ضيفان', few: 'ضيوف', many: 'ضيفًا')} ${summary.incompleteGuestsCount == 2 ? 'بياناتهما ناقصة' : 'بياناتهم ناقصة'}',
+              '${arabicCount(summary.incompleteGuestsCount, one: 'ضيفة واحدة', two: 'ضيفتان', few: 'ضيفات', many: 'ضيفة')} ${summary.incompleteGuestsCount == 2 ? 'بياناتهما ناقصة' : 'بياناتهن ناقصة'}',
             ),
       reason: say(
-        'كمّل الأسماء والأرقام قبل لا تعتمد القائمة.',
-        'كمّلي الأسماء والأرقام قبل لا تعتمدين القائمة.',
+        'أكمل الأسماء والأرقام قبل أن تعتمد القائمة.',
+        'أكملي الأسماء والأرقام قبل أن تعتمدي القائمة.',
       ),
-      actionLabel: say('كمّل البيانات', 'كمّلي البيانات'),
+      actionLabel: say('أكمل البيانات', 'أكملي البيانات'),
       icon: LucideIcons.userCog,
       tone: AarastDashboardFocusTone.attention,
       target: AarastDashboardFocusTarget.guests,
@@ -220,16 +221,16 @@ AarastDashboardFocus resolveDashboardFocus(
     return AarastDashboardFocus(
       eyebrow: 'بانتظار الرد',
       title: summary.pendingGuests == 1
-          ? say('ضيف واحد ما ردّ', 'ضيفة وحدة ما ردّت')
+          ? say('ضيف واحد لم يردّ', 'ضيفة واحدة لم تردّ')
           : say(
-              '${arabicCount(summary.pendingGuests, one: 'ضيف', two: 'ضيفين', few: 'ضيوف', many: 'ضيف')} ما ردّوا',
-              '${arabicCount(summary.pendingGuests, one: 'ضيفة', two: 'ضيفتين', few: 'ضيفات', many: 'ضيفة')} ما ردّن',
+              '${arabicCount(summary.pendingGuests, one: 'ضيف واحد', two: 'ضيفان', few: 'ضيوف', many: 'ضيفًا')} ${summary.pendingGuests == 2 ? 'لم يردّا' : 'لم يردّوا'}',
+              '${arabicCount(summary.pendingGuests, one: 'ضيفة واحدة', two: 'ضيفتان', few: 'ضيفات', many: 'ضيفة')} ${summary.pendingGuests == 2 ? 'لم تردّا' : 'لم يرددن'}',
             ),
       reason: say(
-        'حدّث ردودهم أول بأول عشان يبقى العدد صح.',
-        'حدّثي ردودهن أول بأول عشان يبقى العدد صح.',
+        'حدّث ردودهم أولًا بأول ليبقى العدد صحيحًا.',
+        'حدّثي ردودهن أولًا بأول ليبقى العدد صحيحًا.',
       ),
-      actionLabel: say('شوف الضيوف', 'شوفي الضيفات'),
+      actionLabel: say('افتح الضيوف', 'افتحي الضيفات'),
       icon: LucideIcons.userCheck,
       tone: AarastDashboardFocusTone.attention,
       target: AarastDashboardFocusTarget.guests,
@@ -240,10 +241,10 @@ AarastDashboardFocus resolveDashboardFocus(
     return AarastDashboardFocus(
       eyebrow: 'خطوة اليوم',
       title:
-          'عندك ${arabicCount(summary.todayTasks, one: 'مهمة وحدة', two: 'مهمتين', few: 'مهام', many: 'مهمة')} اليوم',
+          'عندك ${arabicCount(summary.todayTasks, one: 'مهمة واحدة', two: 'مهمتان', few: 'مهام', many: 'مهمة')} اليوم',
       reason: say(
-        'ابدأ بالأقرب، وكمّل يومك على راحتك.',
-        'ابدئي بالأقرب، وكمّلي يومك على راحتك.',
+        'ابدأ بالأقرب، وأكمل يومك على مهلك.',
+        'ابدئي بالأقرب، وأكملي يومك على مهلك.',
       ),
       actionLabel: say('افتح مهام اليوم', 'افتحي مهام اليوم'),
       icon: LucideIcons.listChecks,
@@ -261,12 +262,12 @@ AarastDashboardFocus resolveDashboardFocus(
   // moment's path still read «البداية».
   return AarastDashboardFocus(
     eyebrow: AarastV3Copy.calmEyebrow,
-    title: 'ما فيه شي مستعجل',
+    title: 'لا شيء مستعجل',
     reason: say(
-      'لا متأخر ولا موعد دفع قريب. تقدر تراجع خطتك أو تكمّل اللي يناسبك.',
-      'لا متأخر ولا موعد دفع قريب. تقدرين تراجعين خطتك أو تكمّلين اللي يناسبك.',
+      'لا متأخر ولا موعد دفع قريب. يمكنك مراجعة خطتك أو إكمال ما يناسبك.',
+      'لا متأخر ولا موعد دفع قريب. يمكنكِ مراجعة خطتك أو إكمال ما يناسبك.',
     ),
-    actionLabel: say('شوف الخطة', 'شوفي الخطة'),
+    actionLabel: say('اعرض الخطة', 'اعرضي الخطة'),
     icon: LucideIcons.checkCircle2,
     tone: AarastDashboardFocusTone.calm,
     target: AarastDashboardFocusTarget.plan,

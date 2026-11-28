@@ -244,7 +244,7 @@ function assertPlanWritableForProvider(plan: WeddingPlan): void {
     throw new ConflictException({
       statusCode: 409,
       code: 'QUOTE_REQUEST_CLOSED',
-      message: 'الطلب مقفل.',
+      message: 'الطلب مغلق.',
     });
   }
   assertWeddingPlanWritable(plan);
@@ -565,7 +565,7 @@ export class ProviderDashboardService {
         type: NotificationType.PROVIDER_IN_REVIEW,
         priority: NotificationPriority.NORMAL,
         title: 'وصلنا تعديلك',
-        body: `نراجع ملف ${resubmitted.businessName} من جديد ونبلغك هنا.`,
+        body: `نراجع ملف ${resubmitted.businessName} من جديد، وسنخبرك هنا.`,
         entityType: 'Provider',
         entityId: provider.id,
         routeTarget: noticeRoutes.providerPortal(),
@@ -1335,7 +1335,7 @@ export class ProviderDashboardService {
       } else if (dto.declineReason || dto.declineMessage || dto.blockDay) {
         throw new BadRequestException({
           code: 'QUOTE_DECLINE_REASON_WITHOUT_DECLINE',
-          message: 'سبب الاعتذار يكون مع الاعتذار بس.',
+          message: 'سبب الاعتذار يكون مع الاعتذار فقط.',
         });
       }
       const declineMessage = this.optionalText(dto.declineMessage) ?? null;
@@ -1345,7 +1345,7 @@ export class ProviderDashboardService {
       if (dto.blockDay && (declineReason !== 'BUSY_THAT_DAY' || !existing.eventDate)) {
         throw new BadRequestException({
           code: 'QUOTE_DECLINE_BLOCK_DAY_INVALID',
-          message: 'قفل اليوم يكون مع «مشغول ذاك اليوم» على طلب فيه تاريخ.',
+          message: 'إغلاق اليوم يكون مع «مشغول ذلك اليوم» على طلب له تاريخ.',
         });
       }
 
@@ -1451,7 +1451,7 @@ export class ProviderDashboardService {
       const askedDay = requestedBookableDay(quote.eventDate);
       if (askedDay && (await providerDayUnavailable(tx, provider.id, askedDay))) {
         throw providerDayUnavailableError(
-          'يومك هذا مقفل أو مليان، ما تقدر ترسل عرض لهذا اليوم. اعتذر عن الطلب.',
+          'هذا اليوم مغلق عندك أو ممتلئ، فلا يُرسل عرض له. اعتذر عن الطلب.',
         );
       }
       const existingOffer = await dashboardStore.findExistingQuoteOffer(tx, quoteRequestId);
@@ -1716,8 +1716,8 @@ export class ProviderDashboardService {
             code: 'QUOTE_OFFER_NOT_WITHDRAWABLE',
             message:
               existing.status === QuoteOfferStatus.ACCEPTED
-                ? 'العرض انقبل، فما تقدر تسحبه. لو ما تقدر توفي، تكلّم معه في المحادثة.'
-                : 'العرض انتهى أمره، فما فيه شي تسحبه.',
+                ? 'قُبل العرض، فلا يمكن سحبه. إن لم تستطع الوفاء به فتحدّث معه في المحادثة.'
+                : 'انتهى أمر هذا العرض، فلا شيء لسحبه.',
           });
         }
         assertQuoteRequestTransition(
@@ -1891,7 +1891,7 @@ export class ProviderDashboardService {
     if (await this.lifecycle.isConversationBlockedInTransaction(tx, conversationId)) {
       throw new ConflictException({
         code: 'CONVERSATION_BLOCKED',
-        message: 'المراسلة في هذي المحادثة موقوفة، فما ينفع ترسل عرض أو تعدّله.',
+        message: 'المراسلة في هذه المحادثة موقوفة، فلا يمكن إرسال عرض أو تعديله.',
       });
     }
   }

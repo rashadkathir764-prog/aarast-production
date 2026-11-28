@@ -29,9 +29,9 @@ void main() {
     // by a forgotten password, the way to a new account, and never whether
     // the number has an account.
     expect(harness.controller.errorMessage, contains('نسيت كلمة المرور'));
-    expect(harness.controller.errorMessage, contains('حساب جديد'));
+    expect(harness.controller.errorMessage, contains('حسابًا جديدًا'));
     expect(harness.controller.errorMessage, isNot(contains('لا يوجد حساب')));
-    expect(harness.controller.errorMessage, isNot(contains('ما عليه حساب')));
+    expect(harness.controller.errorMessage, isNot(contains('ليس له حساب')));
   });
 
   test(
@@ -75,7 +75,7 @@ void main() {
     expect(harness.controller.errorCode, 'OTP_DELIVERY_UNAVAILABLE');
     expect(
       harness.controller.errorMessage,
-      'ما قدرنا نرسل الرمز على واتساب. لازم الرقم يكون صحيح وعليه واتساب، ومرة ثانية غالبًا تمشي.',
+      'لم نتمكن من إرسال الرمز على واتساب. يجب أن يكون الرقم صحيحًا وعليه واتساب، والمحاولة مجددًا تنجح غالبًا.',
     );
     expect(harness.controller.errorMessage, isNot(contains('كلمة المرور')));
   });
@@ -98,7 +98,10 @@ void main() {
 
       expect(success, isFalse);
       expect(harness.controller.errorCode, 'ACCOUNT_ALREADY_EXISTS');
-      expect(harness.controller.errorMessage, contains('عليه حساب من قبل'));
+      expect(
+        harness.controller.errorMessage,
+        contains('لهذا الرقم حساب من قبل'),
+      );
       expect(harness.controller.errorMessage, isNot(contains('Phone')));
     },
   );
@@ -170,7 +173,7 @@ void main() {
         missingHarness.controller.errorMessage,
         contains('تأكدنا من رقمك'),
       );
-      expect(missingHarness.controller.errorMessage, contains('حساب جديد'));
+      expect(missingHarness.controller.errorMessage, contains('حسابًا جديدًا'));
     },
   );
 }

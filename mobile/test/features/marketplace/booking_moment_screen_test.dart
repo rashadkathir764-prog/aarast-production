@@ -123,7 +123,7 @@ void main() {
   testWidgets('says who booked the night and what it costs', (tester) async {
     await _pump(tester);
 
-    expect(find.text('طلب الحجز انقبل'), findsOneWidget);
+    expect(find.text('قُبل طلب الحجز'), findsOneWidget);
     expect(find.text('ليلتك محجوزة\nعند فرقة الأفراح'), findsOneWidget);
     expect(find.text('الخميس 21 يناير · بعد المغرب'), findsOneWidget);
     expect(find.text('الفنان والفرقة'), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
     // No needed-providers list exists to count «4 من 6» against (C25).
     expect(find.textContaining('من 6'), findsNothing);
     // Without a cost to pay into, the moment just closes.
-    expect(find.text('تمام'), findsOneWidget);
+    expect(find.text('حسنًا'), findsOneWidget);
   });
 
   testWidgets('with the deposit scheduled, it records that payment', (
@@ -161,8 +161,8 @@ void main() {
     await _pump(tester, marketplace: _Marketplace(const []));
 
     expect(find.textContaining('ليلتك محجوزة'), findsNothing);
-    expect(find.text('طلب الحجز انقبل'), findsNothing);
-    expect(find.text('ما لقينا هذا الحجز'), findsOneWidget);
+    expect(find.text('قُبل طلب الحجز'), findsNothing);
+    expect(find.text('لم نجد هذا الحجز'), findsOneWidget);
   });
 
   testWidgets('a booking cancelled since says so, and leads to the bookings', (
@@ -189,9 +189,9 @@ void main() {
     final opened = await _pump(tester, marketplace: _Marketplace([cancelled]));
 
     expect(find.textContaining('ليلتك محجوزة'), findsNothing);
-    expect(find.text('الحجز عند فرقة الأفراح\nما عاد مؤكد'), findsOneWidget);
+    expect(find.text('الحجز عند فرقة الأفراح\nلم يعد مؤكدًا'), findsOneWidget);
     expect(find.text('ألغاه المزوّد'), findsOneWidget);
-    await tester.tap(find.text('شوف الحجوزات'));
+    await tester.tap(find.text('اعرض الحجوزات'));
     await tester.pumpAndSettle();
     expect(opened, ['/wedding-plans/plan-1/providers/bookings']);
   });
@@ -206,7 +206,7 @@ void main() {
 
     expect(find.text('ليلتك محجوزة\nعند فرقة الأفراح'), findsOneWidget);
     expect(find.text('سجّل العربون'), findsNothing);
-    expect(find.text('تمام'), findsOneWidget);
+    expect(find.text('حسنًا'), findsOneWidget);
   });
 
   testWidgets('«أخفِ المبالغ» hides the price and the deposit', (tester) async {

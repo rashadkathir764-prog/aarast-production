@@ -50,7 +50,7 @@ void main() {
 
       expect(offlineApi.deletes, 0);
       expect(offline.groups, hasLength(1));
-      expect(offline.groupsErrorMessage, contains('ما وصلت بعد وفيها ضيوف'));
+      expect(offline.groupsErrorMessage, contains('لم تصل بعد وفيها ضيوف'));
     });
 
     test('a rejected change keeps the groups and says why', () async {
@@ -125,13 +125,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(renamed, ['family:أهل العريس']);
 
-      await tester.tap(find.byTooltip('شيل مجموعة الأهل'));
+      await tester.tap(find.byTooltip('احذف مجموعة الأهل'));
       await tester.pumpAndSettle();
       expect(
         find.text('ضيوفها (3) يبقون في قائمتك بدون مجموعة.'),
         findsOneWidget,
       );
-      await tester.tap(find.text('شيل المجموعة'));
+      await tester.tap(find.text('احذف المجموعة'));
       await tester.pumpAndSettle();
       expect(deleted, ['family']);
       expect(tester.takeException(), isNull);
@@ -165,8 +165,8 @@ void main() {
 
     await pressSpoken(
       tester,
-      find.byTooltip('شيل مجموعة الأهل'),
-      tooltip: 'شيل مجموعة الأهل',
+      find.byTooltip('احذف مجموعة الأهل'),
+      tooltip: 'احذف مجموعة الأهل',
     );
     expect(
       find.text('ضيوفها (3) يبقون في قائمتك بدون مجموعة.'),

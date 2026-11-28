@@ -199,7 +199,7 @@ void main() {
     expect(api.settled, [('send-a', true), ('send-b', false)]);
 
     expect(find.byKey(const ValueKey('queue-done')), findsOneWidget);
-    expect(find.text('انرسلت لـ 1 من 2'), findsOneWidget);
+    expect(find.text('أُرسلت إلى 1 من 2'), findsOneWidget);
     await _tap(tester, 'queue-close');
     expect(results, [1]);
     expect(tester.takeException(), isNull);
@@ -228,7 +228,7 @@ void main() {
     expect(find.byKey(const ValueKey('queue-earlier')), findsOneWidget);
     expect(find.byKey(const ValueKey('queue-open-text')), findsNothing);
 
-    // «انرسلت»: the earlier send is settled and the guest is done.
+    // «أُرسلت»: the earlier send is settled and the guest is done.
     await _tap(tester, 'queue-earlier-sent');
     expect(api.settled, [('old-a', true)]);
     expect(api.links, isEmpty, reason: 'nothing more is prepared for them');

@@ -3,7 +3,8 @@ import 'package:flutter/widgets.dart' show StringCharacters;
 /// Words that name a person by their place in the family: the article is
 /// theirs, not the person's («الوالد» و).
 const _kin = {
-  'الوالد', 'الوالدة', 'الأب', 'الأم', 'العريس', 'العروسة', 'الأهل', //
+  'الوالد', 'الوالدة', 'الأب', 'الأم', 'العريس', 'العروس', 'العروسة', //
+  'الأهل',
   'الأخ', 'الأخت', 'العم', 'العمة', 'الخال', 'الخالة', 'الجد', 'الجدة',
 };
 
@@ -32,7 +33,7 @@ String nameLetter(String name, {String empty = '؟'}) {
 /// The name a greeting says («أهلًا محمد»): the first word of [name], or
 /// nothing when that word names a role or kinship, not the person
 /// (RA-MO-335: «أهلًا العريس», from a start whose «ايش اسمك؟» was answered
-/// «العريس»). The greeting then says «أهلًا فيك», as with no name.
+/// «العريس»). The greeting then says «أهلًا بك», as with no name.
 String greetingName(String name) {
   final first = name.trim().split(RegExp(r'\s+')).first;
   return _kin.contains(first) ? '' : first;

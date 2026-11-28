@@ -13,8 +13,8 @@ import '../../support/app_text_scale.dart';
 // card grows with it.
 
 const _reason =
-    'القاعة أو الذهب أو الكسوة: أول رقم يخلي الباقي يبان، وبعدها تعرف كم '
-    'يبقى لك من الميزانية قبل لا تتفق مع أي مزود ثاني';
+    'القاعة أو الذهب أو الكسوة: بأول رقم يتضح الباقي، وبعدها تعرف كم '
+    'يبقى لك من الميزانية قبل أن تتفق مع أي مزوّد آخر';
 
 DashboardSummary _plan() => DashboardSummary.fromJson({
   'planId': 'plan-1',

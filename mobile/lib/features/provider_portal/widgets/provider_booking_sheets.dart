@@ -60,7 +60,7 @@ class ProviderConfirmNeedsNetwork extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'تأكيد الحجز يحتاج نت',
+            'تأكيد الحجز يحتاج إلى الإنترنت',
             style: JourneyType.of(
               JourneyType.body,
               weight: JourneyType.bold,
@@ -68,7 +68,7 @@ class ProviderConfirmNeedsNetwork extends StatelessWidget {
             ),
           ),
           Text(
-            'لازم نتأكد إن اليوم ما انحجز من غيرك في نفس اللحظة.',
+            'يجب أن نتأكد أن اليوم لم يُحجز في اللحظة نفسها.',
             style: JourneyType.of(
               JourneyType.small,
               height: AarastV3Line.reading,
@@ -118,13 +118,13 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
       return JourneySheetBody(
         // Critique ب3, ب4: no verb to the provider, the customer as «لهم».
         title: 'اعتذار من $first؟',
-        subtitle: 'يوصلهم إن $day ما يناسبك.',
+        subtitle: 'يصلهم أن $day لا يناسبك.',
         children: [
           JourneyTextField(
             key: const Key('provider-booking-reason'),
             label: 'السبب (اختياري)',
-            hint: 'مثلًا: عندنا ارتباط ذاك اليوم',
-            helper: 'يوصل ل$first مع الاعتذار.',
+            hint: 'مثلًا: عندنا ارتباط ذلك اليوم',
+            helper: 'يصل إلى $first مع الاعتذار.',
             controller: _reason,
             maxLength: 500,
             minLines: 2,
@@ -183,7 +183,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
         const JourneyNote(
           icon: LucideIcons.shieldCheck,
           text:
-              'نتأكد إن اليوم فاضي لحظة ما تضغط. لو انحجز في نفس الثانية، نقولك.',
+              'نتأكد أن اليوم متاح لحظة ضغطك. إن حُجز في الثانية نفسها أخبرناك.',
         ),
         if (_offline) ...[
           const SizedBox(height: AarastV3Space.x2),
@@ -206,7 +206,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
         Center(
           child: JourneyTextAction(
             key: Key('provider-booking-decline-${booking.id}'),
-            label: 'ما أقدر، اعتذر',
+            label: 'لا أستطيع، أعتذر',
             onPressed: _busy
                 ? null
                 : () => setState(() {
@@ -240,20 +240,18 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
         _offline = dashboard.lastChangeOffline && action == 'confirm';
         _error = switch (dashboard.errorCode) {
           'BOOKING_DATE_UNAVAILABLE' =>
-            'يوم $day ما عاد فاضي عندك، فما تأكد الحجز.',
+            'يوم $day لم يعد متاحًا عندك، فلم يتأكد الحجز.',
           // B-20: the day already has as many weddings as he takes.
           'BOOKING_DAY_FULL' =>
-            'يوم $day مليان عندك، فما تأكد الحجز. عدد الأعراس في اليوم يرتفع من «ملفي».',
-          _ =>
-            dashboard.errorMessage ??
-                'ما قدرنا نحفظ قرارك. مرة ثانية غالبًا تمشي.',
+            'يوم $day ممتلئ عندك، فلم يتأكد الحجز. ارفع عدد الأعراس في اليوم من «ملفي».',
+          _ => dashboard.errorMessage ?? 'لم نتمكن من حفظ قرارك. أعد المحاولة.',
         };
       });
       return;
     }
     AarastToast.showSuccess(
       context,
-      action == 'confirm' ? 'تأكد الحجز، ووصلهم خبر.' : 'وصلهم اعتذارك.',
+      action == 'confirm' ? 'تأكد الحجز، وأُبلغوا بذلك.' : 'وصلهم اعتذارك.',
     );
     Navigator.of(context).pop();
   }
@@ -287,8 +285,8 @@ class _CancelSheetState extends State<_CancelSheet> {
     final error = _error;
     final service = widget.quote?.service?.title.trim() ?? '';
     return JourneySheetBody(
-      title: 'تلغي حجز $first؟',
-      subtitle: 'يوصلهم إن حجز $day انلغى، ويرجع اليوم فاضي في تقويمك.',
+      title: 'إلغاء حجز $first؟',
+      subtitle: 'يصلهم أن حجز $day أُلغي، ويعود اليوم متاحًا في تقويمك.',
       children: [
         // PROVIDER_JOURNEY §4 «يلغي بسبب مع تحذير»: a confirmed booking is
         // a wedding day counting on him.
@@ -300,16 +298,16 @@ class _CancelSheetState extends State<_CancelSheet> {
             color: AarastV3Color.danger,
             soft: AarastV3Color.dangerSoft,
             text: service.isEmpty
-                ? 'عرسهم يوم $day يبقى بدونك، وممكن ما يلقون غيرك في هذا الوقت.'
-                : 'عرسهم يوم $day يبقى بدون $service، وممكن ما يلقون غيرك في هذا الوقت.',
+                ? 'عرسهم يوم $day يبقى بدونك، وقد لا يجدون غيرك في هذا الوقت.'
+                : 'عرسهم يوم $day يبقى بدون $service، وقد لا يجدون غيرك في هذا الوقت.',
           ),
           const SizedBox(height: AarastV3Space.x3),
         ],
         JourneyTextField(
           key: const Key('provider-booking-reason'),
           label: 'السبب (اختياري)',
-          hint: 'مثلًا: صار عندنا ظرف',
-          helper: 'يوصل ل$first مع الإلغاء.',
+          hint: 'مثلًا: طرأ عندنا ظرف',
+          helper: 'يصل إلى $first مع الإلغاء.',
           controller: _reason,
           maxLength: 500,
           minLines: 2,
@@ -354,7 +352,7 @@ class _CancelSheetState extends State<_CancelSheet> {
     if (!ok) {
       setState(() {
         _busy = false;
-        _error = dashboard.errorMessage ?? 'ما قدرنا نلغي الحجز.';
+        _error = dashboard.errorMessage ?? 'لم نتمكن من إلغاء الحجز.';
       });
       return;
     }

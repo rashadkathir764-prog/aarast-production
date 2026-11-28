@@ -250,10 +250,10 @@ void main() {
     );
     expect(find.byKey(const Key('old-provider-dashboard')), findsNothing);
     expect(find.byKey(const Key('deletion-pending-screen')), findsOneWidget);
-    expect(find.text('حسابك ينحذف بعد 30 يومًا'), findsOneWidget);
+    expect(find.text('حسابك يُحذف بعد 30 يومًا'), findsOneWidget);
   });
 
-  testWidgets('w06 «تراجعت، رجّع حسابي» brings the account back', (
+  testWidgets('w06 «تراجعت، أعيدوا حسابي» brings the account back', (
     tester,
   ) async {
     final harness = await _Harness.create();

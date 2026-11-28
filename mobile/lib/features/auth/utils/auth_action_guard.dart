@@ -21,24 +21,19 @@ class AuthActionGuard {
       'تسجيل الدخول يتيح لك دعوة العائلة وتحديد الصلاحيات ومزامنة الخطة.';
   static const sessionExpiredTitle = 'انتهى دخولك';
   static String get sharingSessionExpiredBody => ReaderVoice.say(
-    'سجّل دخول مرة ثانية عشان تكمل مشاركة الخطة.',
-    'سجّلي دخول مرة ثانية عشان تكملين مشاركة الخطة.',
+    'سجّل الدخول مجددًا لتكمل مشاركة الخطة.',
+    'سجّلي الدخول مجددًا لتكملي مشاركة الخطة.',
   );
   // RA-MO-256: «لحفظ هذا الإجراء… ومزامنته» was formal and a programmer's
   // word; said as the app says things.
   static String get protectedActionMessage => ReaderVoice.say(
-    'هذا ينحفظ في حسابك. سجّل دخول عشان تكمل.',
-    'هذا ينحفظ في حسابك. سجّلي دخول عشان تكملين.',
+    'هذا يُحفظ في حسابك. سجّل الدخول لتكمل.',
+    'هذا يُحفظ في حسابك. سجّلي الدخول لتكملي.',
   );
   static String get quoteSubmitMessage => ReaderVoice.say(
     'سجّل الدخول لإرسال طلب عرض ومتابعة الردود',
     'سجّلي الدخول لإرسال طلب عرض ومتابعة الردود',
   );
-  static String get localPlanningSaveMessage => ReaderVoice.say(
-    'انحفظ على جوالك. سجّل دخول بعدين عشان تنحفظ خطتك في حسابك.',
-    'انحفظ على جوالك. سجّلي دخول بعدين عشان تنحفظ خطتك في حسابك.',
-  );
-
   static bool isLocalGuestPlanId(String? planId) => isLocalPlanId(planId);
 
   static Future<bool> hasAccount(BuildContext context) async {
@@ -76,7 +71,7 @@ class AuthActionGuard {
     await showJourneySheet<void>(
       context: context,
       builder: (sheetContext) => JourneySheetBody(
-        title: 'هذي تحتاج حساب',
+        title: 'هذه تحتاج حسابًا',
         subtitle: reason,
         children: [
           JourneyButton(

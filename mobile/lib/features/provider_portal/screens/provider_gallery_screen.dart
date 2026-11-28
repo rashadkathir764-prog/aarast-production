@@ -70,15 +70,15 @@ class _ProviderGalleryScreenState extends State<ProviderGalleryScreen> {
           padding: AarastV3Density.pageInsets,
           children: [
             JourneySubHeader(
-              title: 'معرض الشغل',
+              title: 'معرض الأعمال',
               subtitle: shown == null
                   ? null
                   : shown == 0
-                  ? 'ما فيه صور لسا'
+                  ? 'لا صور بعد'
                   : arabicCount(
                       shown,
-                      one: 'صورة وحدة',
-                      two: 'صورتين',
+                      one: 'صورة واحدة',
+                      two: 'صورتان',
                       few: 'صور',
                       many: 'صورة',
                     ),
@@ -173,14 +173,14 @@ class _ProviderGalleryScreenState extends State<ProviderGalleryScreen> {
       ] else if (selected != null && selected == portfolio.womenAlbum) ...[
         JourneyNote(
           icon: LucideIcons.image,
-          text: 'ما فيه صور في «${portfolio.womenAlbum}» لسا.',
+          text: 'لا صور في «${portfolio.womenAlbum}» بعد.',
         ),
         const SizedBox(height: AarastV3Space.x3),
       ],
       if (portfolio.items.length < portfolio.maxItems)
         JourneyButton(
           key: const Key('provider-gallery-add'),
-          label: _busy ? 'نرفع الصور…' : 'أضف صور',
+          label: _busy ? 'نرفع الصور…' : 'أضف صورًا',
           icon: LucideIcons.imagePlus,
           background: AarastV3Color.primarySoft,
           foreground: AarastV3Color.primary,
@@ -195,9 +195,8 @@ class _ProviderGalleryScreenState extends State<ProviderGalleryScreen> {
         color: AarastV3Color.danger,
         soft: AarastV3Color.dangerSoft,
         text: portfolio.servesWomen
-            ? 'ألبوم «${portfolio.womenAlbum}» يظهر للعرائس بس، وبدون وجوه. '
-                  'كل صورة جديدة نراجعها قبل ما تظهر.'
-            : 'كل صورة جديدة نراجعها قبل ما تظهر.',
+            ? 'ألبوم «${portfolio.womenAlbum}» يظهر للعرائس فقط، وبلا وجوه. كل صورة جديدة نراجعها قبل أن تظهر.'
+            : 'كل صورة جديدة نراجعها قبل أن تظهر.',
       ),
       const SizedBox(height: AarastV3Space.x3),
       JourneyBox(
@@ -225,7 +224,7 @@ class _ProviderGalleryScreenState extends State<ProviderGalleryScreen> {
                   ),
                   Text(
                     linked.isEmpty
-                        ? 'يظهر كمعرض شغلك، بدون ما ترفع كل شيء'
+                        ? 'يظهر معرضًا لأعمالك، دون أن ترفع كل شيء'
                         : 'مربوط: ${linked.join('، ')}',
                     style: JourneyType.of(
                       JourneyType.small,
@@ -273,7 +272,7 @@ class _ProviderGalleryScreenState extends State<ProviderGalleryScreen> {
     } else {
       AarastToast.showError(
         context,
-        dashboard.portfolioError ?? 'ما انحفظ معرضك، ومرة ثانية غالبًا تمشي.',
+        dashboard.portfolioError ?? 'لم يُحفظ معرضك. أعد المحاولة.',
       );
     }
   }
@@ -286,7 +285,7 @@ class _ProviderGalleryScreenState extends State<ProviderGalleryScreen> {
     final remove = await showJourneySheet<bool>(
       context: context,
       builder: (sheetContext) => JourneySheetBody(
-        title: photo.album ?? 'معرض الشغل',
+        title: photo.album ?? 'معرض الأعمال',
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(AarastV3Radius.card),
@@ -309,11 +308,11 @@ class _ProviderGalleryScreenState extends State<ProviderGalleryScreen> {
             color: photo.isRejected ? AarastV3Color.danger : null,
             soft: photo.isRejected ? AarastV3Color.dangerSoft : null,
             text: photo.isRejected
-                ? 'ما انقبلت: ${photo.rejectionReason ?? ''}'
+                ? 'لم تُقبل: ${photo.rejectionReason ?? ''}'
                 : photo.isPending
-                ? 'نراجعها، وما تظهر للعرسان لين نقبلها.'
+                ? 'نراجعها، ولا تظهر للعرسان حتى نقبلها.'
                 : photo.forWomen
-                ? 'تظهر للعرائس بس.'
+                ? 'تظهر للعرائس فقط.'
                 : 'تظهر في ملفك للعرسان.',
           ),
           const SizedBox(height: AarastV3Space.x3),
@@ -334,7 +333,7 @@ class _ProviderGalleryScreenState extends State<ProviderGalleryScreen> {
     try {
       await _save(
         _itemsOf(portfolio.items.where((item) => item.id != photo.id)),
-        success: 'انحذفت الصورة.',
+        success: 'حُذفت الصورة.',
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -375,8 +374,8 @@ class _ProviderGalleryScreenState extends State<ProviderGalleryScreen> {
             {'key': key, 'album': place.album, 'noFaces': place.noFaces},
         ],
         success: uploads.complete
-            ? 'وصلتنا ${arabicCount(keys.length, one: 'صورة وحدة', two: 'صورتين', few: 'صور', many: 'صورة')}، نراجعها قبل ما تظهر.'
-            : 'وصلتنا ${keys.length} من ${uploads.asked} صور، نراجعها قبل ما تظهر.',
+            ? 'وصلتنا ${arabicCount(keys.length, one: 'صورة واحدة', two: 'صورتان', few: 'صور', many: 'صورة')}، نراجعها قبل أن تظهر.'
+            : 'وصلنا من الصور ${keys.length} من ${uploads.asked}، نراجعها قبل أن تظهر.',
       );
       if (mounted) setState(() => _album = place.album);
     } finally {
@@ -396,7 +395,7 @@ class _ProviderGalleryScreenState extends State<ProviderGalleryScreen> {
       await _save(
         _itemsOf(portfolio.items),
         socialLinks: links,
-        success: 'انحفظت روابطك.',
+        success: 'حُفظت روابطك.',
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -440,7 +439,7 @@ class _AlbumSheetState extends State<_AlbumSheet> {
     final forWomen = chosen == widget.womenAlbum;
     final ready = chosen != null && (!forWomen || _noFaces);
     return JourneySheetBody(
-      title: 'فين تحط الصور؟',
+      title: 'أين تضع الصور؟',
       children: [
         if (widget.albums.isNotEmpty) ...[
           Wrap(
@@ -476,7 +475,7 @@ class _AlbumSheetState extends State<_AlbumSheet> {
             icon: LucideIcons.eyeOff,
             color: AarastV3Color.danger,
             soft: AarastV3Color.dangerSoft,
-            title: 'أأكد إن الصور بدون وجوه',
+            title: 'أؤكد أن الصور بلا وجوه',
             subtitle: 'الكوشة، والزينة، والنقش، والفستان من الخلف',
             // RA-MO-361: the switch is heard with its state.
             trailingIsAction: true,
@@ -484,7 +483,7 @@ class _AlbumSheetState extends State<_AlbumSheet> {
               value: _noFaces,
               onChanged: (value) => setState(() => _noFaces = value),
               color: AarastV3Color.danger,
-              semanticLabel: 'الصور بدون وجوه',
+              semanticLabel: 'الصور بلا وجوه',
             ),
             onTap: () => setState(() => _noFaces = !_noFaces),
           ),
@@ -533,7 +532,7 @@ class _LinksSheetState extends State<_LinksSheet> {
   @override
   Widget build(BuildContext context) {
     return JourneySheetBody(
-      title: 'روابط شغلك',
+      title: 'روابط أعمالك',
       subtitle: 'رابط حسابك، يبدأ بـ https',
       children: [
         for (final network in portfolioSocialNetworks) ...[
@@ -576,7 +575,7 @@ class _Photo extends StatelessWidget {
     return AarastPressable(
       onTap: onTap,
       semanticLabel: photo.isRejected
-          ? 'صورة ما انقبلت'
+          ? 'صورة لم تُقبل'
           : photo.isPending
           ? 'صورة نراجعها'
           : 'صورة',
@@ -604,7 +603,7 @@ class _Photo extends StatelessWidget {
                           soft: AarastV3Color.brandAccentSoft,
                         )
                       : const JourneyTag(
-                          label: 'ما انقبلت',
+                          label: 'لم تُقبل',
                           color: AarastV3Color.danger,
                           soft: AarastV3Color.dangerSoft,
                         ),

@@ -47,7 +47,7 @@ class _ProviderPerformanceScreenState extends State<ProviderPerformanceScreen> {
             _Metric(
               key: const Key('provider-performance-views'),
               value: '${stats.profileViews}',
-              label: 'مشاهدة لملفك',
+              label: 'مشاهدات ملفك',
             ),
             _Metric(
               key: const Key('provider-performance-requests'),
@@ -71,7 +71,7 @@ class _ProviderPerformanceScreenState extends State<ProviderPerformanceScreen> {
               label: 'قبلوا عرضك',
               note: stats.acceptanceRate == null
                   ? null
-                  : '${stats.acceptanceRate}% من اللي قرروا',
+                  : '${stats.acceptanceRate}% ممن قرروا',
             ),
           ];
     return AarastScreenFrame(
@@ -122,8 +122,8 @@ class _ProviderPerformanceScreenState extends State<ProviderPerformanceScreen> {
                 padding: const EdgeInsets.all(AarastV3Space.x3),
                 child: Text(
                   stats.upcomingBookings == 0
-                      ? 'ما عندك حجز مؤكد جاي.'
-                      : 'عندك ${arabicCount(stats.upcomingBookings, one: 'حجز مؤكد جاي', two: 'حجزين مؤكدين جاية', few: 'حجوزات مؤكدة جاية', many: 'حجز مؤكد جاي')}.',
+                      ? 'لا حجز مؤكد قادم عندك.'
+                      : 'عندك ${arabicCount(stats.upcomingBookings, one: 'حجز مؤكد قادم', two: 'حجزان مؤكدان قادمان', few: 'حجوزات مؤكدة قادمة', many: 'حجزًا مؤكدًا قادمًا', other: 'حجز مؤكد قادم')}.',
                   style: JourneyType.of(
                     JourneyType.body,
                     weight: JourneyType.bold,
@@ -137,8 +137,8 @@ class _ProviderPerformanceScreenState extends State<ProviderPerformanceScreen> {
                 ),
                 child: Text(
                   hours == null
-                      ? 'الأرقام من طلباتك أنت بس. ما نقارنك بغيرك.'
-                      : 'الأرقام من طلباتك أنت بس، ووقت ردك من آخر 6 شهور. ما نقارنك بغيرك.',
+                      ? 'الأرقام من طلباتك أنت فقط. لا نقارنك بغيرك.'
+                      : 'الأرقام من طلباتك أنت فقط، ووقت ردك من آخر 6 أشهر. لا نقارنك بغيرك.',
                   style: JourneyType.of(
                     JourneyType.small,
                     color: AarastV3Color.textMuted,

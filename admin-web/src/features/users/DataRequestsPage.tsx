@@ -36,11 +36,11 @@ export function deletionState(item: PendingDeletion): {
   tone: 'saffron' | 'coral';
 } {
   if (item.purgeFailure === 'PROVIDER_HAS_UPCOMING_BOOKINGS') {
-    return { label: 'موقوف: عنده حجوزات جاية', tone: 'coral' };
+    return { label: 'موقوف: عنده حجوزات قادمة', tone: 'coral' };
   }
-  if (item.purgeFailure) return { label: 'موقوف: تعذّر الحذف', tone: 'coral' };
-  if (item.daysLeft <= 0) return { label: 'ينحذف اليوم', tone: 'saffron' };
-  return { label: `مهلة: باقي ${countUnit(item.daysLeft, 'day')}`, tone: 'saffron' };
+  if (item.purgeFailure) return { label: 'موقوف: لم يكتمل الحذف', tone: 'coral' };
+  if (item.daysLeft <= 0) return { label: 'يُحذف اليوم', tone: 'saffron' };
+  return { label: `يُحذف بعد ${countUnit(item.daysLeft, 'day')}`, tone: 'saffron' };
 }
 
 /** The download's state as the desk says it. */
@@ -69,7 +69,7 @@ export function DataRequestsPage() {
     try {
       setRequests(await getDataRequests());
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الطلبات.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الطلبات.');
     }
   }, []);
 
@@ -84,7 +84,7 @@ export function DataRequestsPage() {
       await restoreAccountDeletion(item.userId);
       await load();
     } catch (value) {
-      setActionError(value instanceof Error ? value.message : 'ما قدرنا نرجّع الحساب.');
+      setActionError(value instanceof Error ? value.message : 'لم نتمكن من إعادة الحساب.');
     } finally {
       setRestoring(null);
     }
@@ -105,14 +105,14 @@ export function DataRequestsPage() {
     <section>
       <DeskHeader
         title="طلبات البيانات"
-        sub="نزّلوا بياناتهم وطلبوا حذف حساباتهم · الحساب ينحذف بعد 30 يوم"
+        sub="نزّلوا بياناتهم وطلبوا حذف حساباتهم · يُحذف الحساب بعد 30 يومًا"
       />
       {actionError ? <DeskNote tone="coral">{actionError}</DeskNote> : null}
       {error ? <DeskRetry message={error} onRetry={() => void load()} /> : null}
       {requests === null && !error ? <DeskNote>لحظة، نحمّل الطلبات…</DeskNote> : null}
       {requests && rows.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه طلب الحين.</DeskNote>
+          <DeskNote>لا طلبات الآن.</DeskNote>
         </Panel>
       ) : null}
       {rows.length > 0 ? (
@@ -143,7 +143,7 @@ export function DataRequestsPage() {
             const state = deletionState(row.item);
             return [
               phoneSpaced(row.item.phone),
-              row.item.kind === 'PROVIDER_ACCOUNT_DELETION' ? 'حذف حساب مزود' : 'حذف الحساب',
+              row.item.kind === 'PROVIDER_ACCOUNT_DELETION' ? 'حذف حساب مزوّد' : 'حذف الحساب',
               dayMonth(row.item.requestedAt),
               <Tag key="s" tone={state.tone}>
                 {state.label}
@@ -152,13 +152,13 @@ export function DataRequestsPage() {
               <Can key="a" permission={AdminPermission.USERS_WRITE}>
                 <SoftAction
                   disabled={restoring !== null}
-                  aria-label={`رجّع حساب ${row.item.name} بطلبه`}
+                  aria-label={`أعد حساب ${row.item.name} بطلبه`}
                   onClick={(event) => {
                     event.stopPropagation();
                     void restore(row.item);
                   }}
                 >
-                  {restoring === row.item.userId ? 'لحظة…' : 'رجّعه بطلبه'}
+                  {restoring === row.item.userId ? 'لحظة…' : 'أعِده بطلبه'}
                 </SoftAction>
               </Can>,
             ];
@@ -166,7 +166,7 @@ export function DataRequestsPage() {
         />
       ) : null}
       <DeskNote>
-        حذف حساب المزود ما يكمل وعنده حجوزات جاية، لين يسلّمها أو يلغيها والعرسان يتبلّغون.
+        لا يكتمل حذف حساب المزوّد وعنده حجوزات قادمة، حتى يسلّمها أو يلغيها ويُبلَّغ العرسان.
       </DeskNote>
     </section>
   );

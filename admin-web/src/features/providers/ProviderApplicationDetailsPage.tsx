@@ -35,9 +35,9 @@ function money(amount: string | null, currency: string): string | null {
 }
 
 function photoCount(count: number): string {
-  if (count === 0) return 'ما فيه صور';
-  if (count === 1) return 'صورة وحدة';
-  if (count === 2) return 'صورتين';
+  if (count === 0) return 'لا صور';
+  if (count === 1) return 'صورة واحدة';
+  if (count === 2) return 'صورتان';
   if (count <= 10) return `${count} صور`;
   return `${count} صورة`;
 }
@@ -48,8 +48,8 @@ const APPLICATION_MIN_PHOTOS = 3;
 type WorkPhoto = NonNullable<ProviderApplication['portfolio']>[number];
 
 function howMany(count: number): string {
-  if (count === 1) return 'وحدة';
-  if (count === 2) return 'ثنتين';
+  if (count === 1) return 'واحدة';
+  if (count === 2) return 'اثنتان';
   return String(count);
 }
 
@@ -59,8 +59,9 @@ function photosLine(photos: readonly WorkPhoto[]): string {
   const refused = photos.filter((photo) => photo.status === 'REJECTED').length;
   return [
     photoCount(photos.length),
-    pending > 0 ? `${howMany(pending)} تنتظر المراجعة` : null,
-    refused > 0 ? `${howMany(refused)} انشالت` : null,
+    // The verb agrees with a pair («اثنتان تنتظران»).
+    pending > 0 ? `${howMany(pending)} ${pending === 2 ? 'تنتظران' : 'تنتظر'} المراجعة` : null,
+    refused > 0 ? `${howMany(refused)} ${refused === 2 ? 'حُذفتا' : 'حُذفت'}` : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -69,15 +70,15 @@ function photosLine(photos: readonly WorkPhoto[]): string {
 const PHOTO_STATE: Record<WorkPhoto['status'], string> = {
   PENDING: 'تنتظر المراجعة',
   APPROVED: 'سليمة',
-  REJECTED: 'انشالت',
+  REJECTED: 'حُذفت',
 };
 
 function photoState(photo: WorkPhoto): string {
   const state =
     photo.status === 'REJECTED' && photo.rejectionReason
-      ? `انشالت: ${photo.rejectionReason}`
+      ? `حُذفت: ${photo.rejectionReason}`
       : PHOTO_STATE[photo.status];
-  return photo.forWomen ? `${state} · للعرائس بس` : state;
+  return photo.forWomen ? `${state} · للعرائس فقط` : state;
 }
 
 function fieldCount(count: number): string {
@@ -89,7 +90,7 @@ function fieldCount(count: number): string {
 function serviceLine(service: ProviderServiceProjection): string {
   return [money(service.basePrice, service.currency), service.description]
     .filter(Boolean)
-    .join(' · ') || 'بدون سعر';
+    .join(' · ') || 'بلا سعر';
 }
 
 function packageLine(item: ProviderPackageProjection): string {
@@ -98,7 +99,7 @@ function packageLine(item: ProviderPackageProjection): string {
     : '';
   return [money(item.price, item.currency), included || item.description]
     .filter(Boolean)
-    .join(' · ') || 'بدون سعر';
+    .join(' · ') || 'بلا سعر';
 }
 
 /** One step of the review line, in the design's words (a04 «خط المراجعة»). */
@@ -116,11 +117,11 @@ export function reviewStepLine(event: ProviderReviewEvent): string {
     case 'SUSPENDED':
       return `${who} أوقف الملف`;
     case 'ACTIVATED':
-      return `${who} رجّع الملف`;
+      return `${who} أعاد تفعيل الملف`;
     case 'RESUBMITTED':
-      return 'المزود أرسل التعديل';
+      return 'أرسل المزوّد التعديل';
     case 'REOPENED':
-      return 'المزود قدّم من جديد بعد الرفض';
+      return 'قدّم المزوّد من جديد بعد الرفض';
   }
 }
 
@@ -202,7 +203,7 @@ function Field({ label, value, field, current, draft, canNote, onDraft, children
         ) : null}
       </div>
       {children}
-      {current && !open ? <p className="desk-field-card__note">للمزود: {current}</p> : null}
+      {current && !open ? <p className="desk-field-card__note">للمزوّد: {current}</p> : null}
       {field && open ? (
         <label className="desk-field-card__editor">
           <span>ملاحظتك على {label}</span>
@@ -237,7 +238,7 @@ export function ProviderApplicationDetailsPage() {
       setHistory(steps.events);
       setDrafts({});
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الطلب.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الطلب.');
     }
   }, [id]);
 
@@ -300,11 +301,11 @@ export function ProviderApplicationDetailsPage() {
           />
           <Field
             label={FIELD_LABELS.DESCRIPTION}
-            value={provider.description ?? 'ما كتب نبذة'}
+            value={provider.description ?? 'لم يكتب نبذة'}
             {...fieldProps('DESCRIPTION')}
           />
           {services.length === 0 ? (
-            <Field label={FIELD_LABELS.SERVICE} value="ما أضاف خدمة" {...fieldProps('SERVICE')} />
+            <Field label={FIELD_LABELS.SERVICE} value="لم يضف خدمة" {...fieldProps('SERVICE')} />
           ) : null}
           {services.map((service, index) => (
             <Field
@@ -314,12 +315,12 @@ export function ProviderApplicationDetailsPage() {
               {...(index === 0 ? fieldProps('SERVICE') : { canNote: false, onDraft })}
             />
           ))}
-          <Field label="صور الشغل" value={photosLine(photos)} canNote={false} onDraft={onDraft}>
+          <Field label="صور العمل" value={photosLine(photos)} canNote={false} onDraft={onDraft}>
             {photos.length > 0 ? (
-              <ul className="desk-photos desk-photos--small" aria-label="صور الشغل">
+              <ul className="desk-photos desk-photos--small" aria-label="صور العمل">
                 {photos.map((photo) => (
                   <li key={photo.id} className="desk-photo">
-                    <DeskPhotoImage src={photo.imageUrl} alt={`صورة من شغل ${provider.businessName}`} />
+                    <DeskPhotoImage src={photo.imageUrl} alt={`صورة من عمل ${provider.businessName}`} />
                     <small className={photo.status === 'REJECTED' ? 'desk-photo__flag' : undefined}>
                       {photoState(photo)}
                     </small>
@@ -329,7 +330,7 @@ export function ProviderApplicationDetailsPage() {
             ) : null}
             {tooFewToApprove ? (
               <p className="desk-field-card__more">
-                ما تكفي للاعتماد: لازم {APPLICATION_MIN_PHOTOS} صور ما انشالت.
+                لا تكفي للاعتماد: يلزم {APPLICATION_MIN_PHOTOS} صور لم تُحذف.
               </p>
             ) : null}
             {waiting ? (
@@ -368,7 +369,7 @@ export function ProviderApplicationDetailsPage() {
                     <span>{whenShort(event.at)}</span>
                     <span>
                       {reviewStepLine(event)}
-                      {note ? <strong className="desk-timeline__note">للمزود: {note}</strong> : null}
+                      {note ? <strong className="desk-timeline__note">للمزوّد: {note}</strong> : null}
                       {fieldNotesOf(event).map((fieldNote) => (
                         <strong key={fieldNote.field} className="desk-timeline__note">
                           {FIELD_LABELS[fieldNote.field]}: {fieldNote.note}
@@ -380,7 +381,7 @@ export function ProviderApplicationDetailsPage() {
               })}
             </ol>
             {canNote ? (
-              <p className="desk-field-card__more">ملاحظتك تظهر للمزود جنب الحقل نفسه.</p>
+              <p className="desk-field-card__more">تظهر ملاحظتك للمزوّد بجانب الحقل نفسه.</p>
             ) : null}
           </Panel>
         </div>

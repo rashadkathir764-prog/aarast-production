@@ -175,7 +175,7 @@ class _LocalGuestDashboardScreenState extends State<LocalGuestDashboardScreen> {
   Future<bool> _requireAccountForQuote(BuildContext context) {
     return AuthActionGuard.requireAccount(
       context,
-      reason: 'طلب عرض السعر يحتاج حساب، عشان نربطه بخطتك ونحفظ ردود المزودين.',
+      reason: 'طلب عرض السعر يحتاج حسابًا، لنربطه بخطتك ونحفظ ردود المزوّدين.',
     );
   }
 
@@ -303,8 +303,8 @@ class _LocalGuestDashboardScreenState extends State<LocalGuestDashboardScreen> {
     return AuthActionGuard.requireAccount(
       context,
       reason: context.say(
-        'الحفظ والمشاركة يحتاجون حساب، عشان خطتك ما تضيع وتحدد مين يشوف ايش.',
-        'الحفظ والمشاركة يحتاجون حساب، عشان خطتك ما تضيع وتحددين مين يشوف ايش.',
+        'الحفظ والمشاركة يحتاجان حسابًا، حتى لا تضيع خطتك وتحدد من يرى ماذا.',
+        'الحفظ والمشاركة يحتاجان حسابًا، حتى لا تضيع خطتك وتحددي من يرى ماذا.',
       ),
     );
   }
@@ -312,7 +312,7 @@ class _LocalGuestDashboardScreenState extends State<LocalGuestDashboardScreen> {
   Future<bool> _requireAccountForNotifications(BuildContext context) {
     return AuthActionGuard.requireAccount(
       context,
-      reason: 'التنبيهات تحتاج حساب، عشان نربطها بخطتك.',
+      reason: 'الإشعارات تحتاج حسابًا، لنربطها بخطتك.',
     );
   }
 
@@ -350,16 +350,13 @@ class _LocalSyncNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final action = signedIn
-        ? context.say('احفظها الحين', 'احفظيها الحين')
+        ? context.say('احفظها الآن', 'احفظيها الآن')
         : context.say('احفظها برقمك', 'احفظيها برقمك');
     return Center(
       child: AarastPressable(
         key: const Key('aarast-local-sync-action'),
         semanticLabel: signedIn
-            ? context.say(
-                'احفظ خطتك في حسابك الحين',
-                'احفظي خطتك في حسابك الحين',
-              )
+            ? context.say('احفظ خطتك في حسابك الآن', 'احفظي خطتك في حسابك الآن')
             : context.say('احفظ خطتك برقم جوالك', 'احفظي خطتك برقم جوالك'),
         onTap: onSync,
         // RA-MO-27: the pill keeps its drawing, touched in a 48 band.
@@ -390,7 +387,7 @@ class _LocalSyncNotice extends StatelessWidget {
                   Flexible(
                     // In the words of the screen that made the plan (a08).
                     child: Text(
-                      signedIn ? 'ما انحفظت في حسابك بعد' : 'خطتك على جوالك بس',
+                      signedIn ? 'لم تُحفظ في حسابك بعد' : 'خطتك على جوالك فقط',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: JourneyType.of(

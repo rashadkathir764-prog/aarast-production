@@ -65,7 +65,7 @@ void main() {
       }
       final exception = failure! as ApiException;
       expect(exception.isNetworkFailure, isTrue);
-      expect(exception.message, contains('يوصل المزود'));
+      expect(exception.message, contains('يصل إلى المزوّد'));
     },
   );
 }

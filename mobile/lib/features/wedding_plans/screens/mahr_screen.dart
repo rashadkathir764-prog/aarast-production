@@ -86,7 +86,7 @@ class _MahrScreenState extends State<MahrScreen> {
     setState(() {
       _error = null;
       _totalError = total <= 0
-          ? context.say('اكتب كم المهر', 'اكتبي كم المهر')
+          ? context.say('اكتب مبلغ المهر', 'اكتبي مبلغ المهر')
           : null;
       _settledError = settled > total ? 'أكثر من المهر نفسه' : null;
     });
@@ -136,8 +136,8 @@ class _MahrScreenState extends State<MahrScreen> {
     if (!saved) {
       setState(
         () => _error ??= context.say(
-          'ما قدرنا نحفظ المهر. جرّب مرة ثانية.',
-          'ما قدرنا نحفظ المهر. جرّبي مرة ثانية.',
+          'لم نتمكن من حفظ المهر. أعد المحاولة.',
+          'لم نتمكن من حفظ المهر. أعيدي المحاولة.',
         ),
       );
       return;
@@ -151,28 +151,28 @@ class _MahrScreenState extends State<MahrScreen> {
     final pays = !context.journeyProfile.isBride;
     // D114: in the home step's own words.
     final where = _inside(context)
-        ? 'نحسبه من ميزانيتك، مثل ما اخترت.'
-        : 'نحسبه لحاله، برا ميزانية العرس.';
+        ? 'نحسبه من ميزانيتك، كما اخترت.'
+        : 'نحسبه وحده، خارج ميزانية العرس.';
     return AarastScreenFrame(
       backgroundColor: AarastV3Color.canvas,
       child: JourneyQuestionPage(
         step: 0,
         total: 1,
-        question: 'اتفقتوا على المهر؟',
+        question: 'هل اتفقتم على المهر؟',
         help: pays
             ? context.say(
-                'اللي بتسلّمه لأهل العروسة. $where ونذكرك بموعد تسليمه.',
-                'اللي بتسلّمينه لأهل العروسة. $where ونذكرك بموعد تسليمه.',
+                'ما تسلّمه لأهل العروس. $where ونذكّرك بموعد تسليمه.',
+                'ما تسلّمينه لأهل العروس. $where ونذكّركِ بموعد تسليمه.',
               )
             : context.say(
-                'اللي بتستلمه من العريس. نحسبه لحاله ونذكرك بموعد استلامه.',
-                'اللي بتستلمينه من العريس. نحسبه لحاله ونذكرك بموعد استلامه.',
+                'ما تستلمه من العريس. نحسبه وحده ونذكّرك بموعد استلامه.',
+                'ما تستلمينه من العريس. نحسبه وحده ونذكّركِ بموعد استلامه.',
               ),
         primaryLabel: 'حفظ المهر',
         loading: _saving,
         onPrimary: _saving ? null : _save,
         onBack: () => context.popOrGo(AppRouter.home),
-        skipLabel: 'ما اتفقنا بعد',
+        skipLabel: 'لم نتفق بعد',
         onSkip: () => context.popOrGo(AppRouter.home),
         children: [
           MahrFields(

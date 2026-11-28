@@ -83,7 +83,7 @@ class _CostAgreementCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        left > 0 ? 'باقي' : 'خالص',
+                        left > 0 ? 'المتبقي' : 'خالص',
                         style: JourneyType.of(
                           JourneyType.small,
                           color: AarastV3Color.textMuted,
@@ -338,7 +338,7 @@ class _CostFacts extends StatelessWidget {
               color: AarastV3Color.cobalt,
               soft: AarastV3Color.cobaltSoft,
               title: party,
-              subtitle: cost.providerId == null ? 'الجهة' : 'المزود',
+              subtitle: cost.providerId == null ? 'الجهة' : 'المزوّد',
               trailing: cost.providerId == null
                   ? null
                   : const Icon(
@@ -441,7 +441,7 @@ class _CostMoreMenu extends StatelessWidget {
               const SizedBox(width: AarastV3Space.x2),
               Flexible(
                 child: Text(
-                  context.say('شيل الاتفاق', 'شيلي الاتفاق'),
+                  context.say('أزل الاتفاق', 'أزيلي الاتفاق'),
                   style: const TextStyle(color: AarastV3Color.danger),
                 ),
               ),
@@ -481,10 +481,10 @@ class _RemoveCostSheetState extends State<_RemoveCostSheet> {
         ? [
             (
               _RemoveCostChoice.reverseFirst,
-              context.say('اعكس الدفعة أول', 'اعكسي الدفعة أول'),
+              context.say('اعكس الدفعة أولًا', 'اعكسي الدفعة أولًا'),
               context.say(
-                'لو سجلتها غلط. بعدها تقدر تشيله',
-                'لو سجلتيها غلط. بعدها تقدرين تشيلينه',
+                'إن سجّلتها خطأً. بعدها يمكنك إزالته',
+                'إن سجّلتِها خطأً. بعدها يمكنكِ إزالته',
               ),
               LucideIcons.undo2,
             ),
@@ -493,23 +493,23 @@ class _RemoveCostSheetState extends State<_RemoveCostSheet> {
             (
               _RemoveCostChoice.cancel,
               context.say('ألغِه', 'ألغيه'),
-              'يبقى في السجل ملغي، وتنلغي مواعيد دفعه',
+              'يبقى في السجل ملغيًّا، وتُلغى مواعيد دفعه',
               LucideIcons.circleSlash2,
             ),
             (
               _RemoveCostChoice.delete,
               context.say('احذفه نهائيًا', 'احذفيه نهائيًا'),
-              'ينمسح من خطتك',
+              'يُحذف من خطتك',
               LucideIcons.trash2,
             ),
           ];
     return JourneySheetBody(
       title: locked
-          ? '${context.say('ما تقدر تشيل', 'ما تقدرين تشيلين')} ${widget.title}'
-          : '${context.say('تشيل', 'تشيلين')} ${widget.title}؟',
+          ? '${context.say('لا يمكنك إزالة', 'لا يمكنكِ إزالة')} ${widget.title}'
+          : '${context.say('تزيل', 'تزيلين')} ${widget.title}؟',
       subtitle: locked
-          ? 'عليه دفعات بـ ${widget.paid}. الاتفاق اللي عليه دفعات يبقى عشان سجلك يبقى صادق.'
-          : 'ما عليه دفعات',
+          ? 'عليه دفعات بـ ${widget.paid}. الاتفاق الذي عليه دفعات يبقى ليظل سجلك صادقًا.'
+          : 'لا دفعات عليه',
       children: [
         for (final (choice, title, line, icon) in options) ...[
           JourneyChoiceCard(

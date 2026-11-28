@@ -28,7 +28,7 @@ void main() {
 
     expect(find.text('استقبال طلبات العرسان'), findsOneWidget);
     expect(
-      find.text('مكان لنشاطك في اعّرست، توصل منه طلبات عروض الأسعار.'),
+      find.text('مكان لنشاطك في اعّرست، تصلك منه طلبات عروض الأسعار.'),
       findsOneWidget,
     );
     expect(find.text('الاسم'), findsOneWidget);

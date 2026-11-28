@@ -284,14 +284,14 @@ void main() {
     expect(_said(tester, hero), contains('1.2\u00a0مليون'));
     // In 1,800,000; out of it, 400,000 on the hall and 200,000 paid back.
     expect(_said(tester, hero), contains('وصلك 1.8\u00a0مليون'));
-    expect(_said(tester, hero), contains('منها 600,000'));
+    expect(_said(tester, hero), contains('منه 600,000'));
     // The photographer is the father's: only the hall is on him.
     expect(_said(tester, hero), contains('من العرس 800,000'));
-    expect(_said(tester, hero), contains('سلف ترجعها 200,000'));
+    expect(_said(tester, hero), contains('سُلف تردّها 200,000'));
     // The card gives the verdict as the summary does (D113); its sentences
     // are in «كيف حسبناها؟» (Rashad 2026-11-17).
-    expect(_said(tester, hero), contains('تكفي'));
-    expect(_said(tester, hero), isNot(contains('وعد خالي')));
+    expect(_said(tester, hero), contains('يكفي'));
+    expect(_said(tester, hero), isNot(contains('موعود خالي')));
     tester
         .widget<JourneyTextAction>(
           find.byKey(const ValueKey('money-sources-how-counted')),
@@ -301,10 +301,10 @@ void main() {
     final sheet = _said(tester, find.byType(JourneySheetBody));
     // 900 after the late 300; 400 after the hall's 500; 200 after the
     // repayment: covered without the promises, with the loan.
-    expect(sheet, contains('يكفي دفعاتك وسداد السلفة بمواعيدها'));
+    expect(sheet, contains('يكفي دفعاتك وسداد السُّلفة في مواعيدها'));
     expect(sheet, contains('ويبقى 200,000'));
     // The uncle's gift has no day: left out, and said.
-    expect(sheet, contains('وعد خالي'));
+    expect(sheet, contains('موعود خالي'));
     expect(tester.takeException(), isNull);
   });
 
@@ -333,9 +333,9 @@ void main() {
 
     final promise = find.byKey(const ValueKey('money-source-f-promise'));
     await _show(tester, promise);
-    expect(_said(tester, promise), contains('موعدها'));
+    expect(_said(tester, promise), contains('موعده'));
     final uncle = find.byKey(const ValueKey('money-source-f-uncle'));
-    expect(_said(tester, uncle), contains('ما تحدد موعدها'));
+    expect(_said(tester, uncle), contains('لم يُحدد موعده'));
 
     await tester.tap(
       find.byKey(const ValueKey('money-pledge-arrived-f-promise')),
@@ -365,7 +365,7 @@ void main() {
     expect(said, contains('أبوي'));
     expect(said, contains('وصلك 500,000'));
     expect(said, contains('مدفوع للمحلات 100,000'));
-    expect(said, contains('باقي 250,000'));
+    expect(said, contains('المتبقي 250,000'));
     expect(said, contains('موعود 300,000'));
     expect(said, contains('600,000')); // 500,000 + 100,000 to date
     // The uncle only promised: that is his figure, not «0».
@@ -380,8 +380,8 @@ void main() {
 
     final loan = find.byKey(const ValueKey('money-loan-track-f-loan'));
     await _show(tester, loan);
-    expect(_said(tester, loan), contains('باقي 200,000'));
-    expect(_said(tester, loan), contains('الجاية'));
+    expect(_said(tester, loan), contains('المتبقي 200,000'));
+    expect(_said(tester, loan), contains('القادمة'));
     expect(_said(tester, loan), contains('✓'));
   });
 
@@ -423,13 +423,13 @@ void main() {
     expect(find.byKey(const ValueKey('funding-person-0')), findsNothing);
   });
 
-  // RA-MO-71: the bride, owner of her plan, read «سلف ترجعها».
+  // RA-MO-71: the bride, owner of her plan, read «سُلف تردّها».
   testWidgets('the bride\'s loans speak to her', (tester) async {
     final providers = await tester.runAsync(() => _plan(persona: 'BRIDE'));
     await _open(tester, providers!, personaCode: 'bride');
 
     final hero = find.byKey(const ValueKey('money-cash-hero'));
-    expect(_said(tester, hero), contains('سلف ترجعينها 200,000'));
+    expect(_said(tester, hero), contains('سُلف تردّينها 200,000'));
   });
 
   // RA-MO-361: «وصلت؟» on a promise was hidden in the row's one label; a
@@ -444,7 +444,7 @@ void main() {
     await _show(tester, arrived);
     expectEveryButtonActs();
 
-    await pressSpoken(tester, arrived, label: 'وصلت؟');
+    await pressSpoken(tester, arrived, label: 'وصل؟');
     expect(
       find.byKey(const ValueKey('money-pledge-arrived-yes')),
       findsOneWidget,

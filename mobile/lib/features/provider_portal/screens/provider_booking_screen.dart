@@ -150,7 +150,7 @@ class ProviderBookingScreen extends StatelessWidget {
                   const SizedBox(width: AarastV3Space.x2),
                   Expanded(
                     child: Text(
-                      'نذكّرك أنت و$first قبل بأسبوع وبيوم',
+                      'نذكّرك أنت و$first قبله بأسبوع وبيوم',
                       style: JourneyType.of(JourneyType.small),
                     ),
                   ),
@@ -201,7 +201,7 @@ class ProviderBookingScreen extends StatelessWidget {
       booking: booking,
     );
     if (!cancelled || !context.mounted) return;
-    AarastToast.showSuccess(context, 'انلغى الحجز، ووصلهم خبر.');
+    AarastToast.showSuccess(context, 'أُلغي الحجز، وأُبلغوا بذلك.');
   }
 }
 
@@ -271,8 +271,8 @@ class ProviderBookingEndedScreen extends StatelessWidget {
     final headline = declined
         ? 'اعتذرت عن الحجز'
         : byHim
-        ? 'لغيت الحجز'
-        : '$first لغوا الحجز';
+        ? 'ألغيت الحجز'
+        : '$first ألغوا الحجز';
     final at = declined ? booking.declinedAt : booking.cancelledAt;
     final service = quote.service?.title.trim() ?? '';
     final line = [
@@ -347,7 +347,7 @@ class ProviderBookingEndedScreen extends StatelessWidget {
                   const SizedBox(width: AarastV3Space.x2),
                   Expanded(
                     child: Text(
-                      'رجع اليوم فاضي في تقويمك',
+                      'عاد اليوم متاحًا في تقويمك',
                       style: JourneyType.of(
                         JourneyType.body,
                         weight: JourneyType.bold,

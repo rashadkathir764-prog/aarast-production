@@ -17,7 +17,7 @@ import 'copy_sources.dart';
 /// D134 (Rashad, 2026-11-27): the approved home stays in its own voice until
 /// its turn in D129's migration; 1757 counted the rejected home, which had
 /// been rewritten in MSA.
-const _dialectLeftInCode = 1882;
+const _dialectLeftInCode = 6;
 
 void main() {
   test('no arb part carries a dialect word', () {

@@ -597,7 +597,7 @@ class JourneyKeptPlanStrip extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'على هذا الجوال الحين',
+                  'على هذا الجوال الآن',
                   style: JourneyType.of(JourneyType.small, color: dark),
                 ),
                 Text(
@@ -673,25 +673,25 @@ class _CodeHelpSheetState extends State<JourneyCodeHelpSheet> {
     final onLater = widget.onLater;
     final onPassword = widget.onPassword;
     return JourneySheetBody(
-      title: 'الرمز ما وصل؟',
+      title: 'لم يصل الرمز؟',
       children: [
         JourneyNote(
           text: context.say(
-            'تأكد إن الرقم عليه واتساب.',
-            'تأكدي إن الرقم عليه واتساب.',
+            'تأكد أن على الرقم واتساب.',
+            'تأكدي أن على الرقم واتساب.',
           ),
           icon: LucideIcons.messageCircle,
           tone: JourneyNoteTone.bare,
         ),
         JourneyNote(
-          text: context.say('تأكد إن النت شغّال.', 'تأكدي إن النت شغّال.'),
+          text: context.say('تأكد أن الاتصال يعمل.', 'تأكدي أن الاتصال يعمل.'),
           icon: LucideIcons.wifi,
           tone: JourneyNoteTone.bare,
         ),
         const SizedBox(height: AarastV3Space.x2),
         _HelpRow(
           icon: LucideIcons.refreshCw,
-          label: ReaderVoice.say('أرسله مرة ثانية', 'أرسليه مرة ثانية'),
+          label: ReaderVoice.say('أرسله مجددًا', 'أرسليه مجددًا'),
           sub: seconds > 0 ? 'بعد ${journeyClock(seconds)}' : null,
           onTap: seconds > 0 ? null : widget.onResend,
         ),
@@ -703,10 +703,10 @@ class _CodeHelpSheetState extends State<JourneyCodeHelpSheet> {
         if (onLater != null)
           _HelpRow(
             icon: LucideIcons.clock,
-            label: context.say('بعدين، خلني أشوف أول', 'بعدين، خليني أشوف أول'),
+            label: context.say('لاحقًا، سأتصفح أولًا', 'لاحقًا، سأتصفح أولًا'),
             sub: context.say(
-              'الخطة على هذا الجوال، وتحفظها برقمك أي وقت',
-              'الخطة على هذا الجوال، وتحفظينها برقمك أي وقت',
+              'الخطة على هذا الجوال، وتحفظها برقمك في أي وقت',
+              'الخطة على هذا الجوال، وتحفظينها برقمك في أي وقت',
             ),
             onTap: onLater,
           )
@@ -829,7 +829,7 @@ class JourneyCodeResendRow extends StatelessWidget {
         Expanded(
           child: seconds > 0
               ? Text(
-                  'نرسله مرة ثانية بعد ${journeyClock(seconds)}',
+                  'نرسله مجددًا بعد ${journeyClock(seconds)}',
                   key: const ValueKey('otp-resend-button'),
                   style: JourneyType.of(
                     JourneyType.body,
@@ -840,10 +840,7 @@ class JourneyCodeResendRow extends StatelessWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: JourneyTextAction(
                     key: const ValueKey('otp-resend-button'),
-                    label: ReaderVoice.say(
-                      'أرسله مرة ثانية',
-                      'أرسليه مرة ثانية',
-                    ),
+                    label: ReaderVoice.say('أرسله مجددًا', 'أرسليه مجددًا'),
                     color: dark,
                     onPressed: onResend,
                   ),
@@ -852,7 +849,7 @@ class JourneyCodeResendRow extends StatelessWidget {
         if (onHelp != null)
           JourneyTextAction(
             key: const ValueKey('otp-code-help'),
-            label: 'ما وصلني الرمز',
+            label: 'لم يصلني الرمز',
             color: dark,
             onPressed: onHelp,
           ),

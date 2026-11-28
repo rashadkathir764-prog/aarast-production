@@ -143,7 +143,7 @@ export function createQuoteRequestInTransaction(
         throw new ConflictException({
           statusCode: 409,
           code: "PROVIDER_LEAVING",
-          message: "هذا المزود يقفل حسابه وما يستقبل طلبات جديدة.",
+          message: "هذا المزوّد يغلق حسابه، ولا يستقبل طلبات جديدة.",
         });
       }
       // RA-BE-150 (Q-36): a day he closed or filled is told before the
@@ -151,7 +151,7 @@ export function createQuoteRequestInTransaction(
       // written (the provider's row is locked here, so the count is exact).
       const askedDay = requestedBookableDay(eventDate);
       if (askedDay && (await providerDayUnavailable(tx, providerId, askedDay))) {
-        throw providerDayUnavailableError("المزود مش متاح في هذا اليوم.");
+        throw providerDayUnavailableError("المزوّد غير متاح في هذا اليوم.");
       }
       if (serviceId) {
         await lockActiveProviderService(tx, serviceId, providerId);
@@ -195,7 +195,7 @@ export function createQuoteRequestInTransaction(
       throw new ConflictException({
         code: "ACTIVE_QUOTE_REQUEST_EXISTS",
         message:
-          "يوجد طلب عرض سعر نشط مطابق. تابع الطلب الحالي بدل إنشاء نسخة جديدة.",
+          "يوجد طلب عرض مفتوح مطابق، ومتابعته تغني عن طلب جديد.",
         quoteRequestId: existing.id,
       });
     }

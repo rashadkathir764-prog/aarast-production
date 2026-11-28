@@ -182,10 +182,10 @@ class _PlanSwitcherState extends State<_PlanSwitcher> {
         JourneyNote(
           tone: JourneyNoteTone.bare,
           text: context.say(
-            'تقدر تفتح أكثر من خطة، مثلًا لعرس أخوك. وكل خطة بمشاركينها '
-                'وفلوسها.',
-            'تقدرين تفتحين أكثر من خطة، مثلًا لعرس أخوك. وكل خطة '
-                'بمشاركينها وفلوسها.',
+            'يمكنك فتح أكثر من خطة، لعرس أخيك مثلًا. ولكل خطة مشاركوها '
+                'ومالها.',
+            'يمكنكِ فتح أكثر من خطة، لعرس أخيكِ مثلًا. ولكل خطة '
+                'مشاركوها ومالها.',
           ),
         ),
       ],
@@ -239,7 +239,7 @@ class _PlanSwitcherState extends State<_PlanSwitcher> {
       AarastToast.showError(
         context,
         accounts.errorMessage ??
-            'ما قدرنا نفتح الخطة. ${context.say('جرّب', 'جرّبي')} مرة ثانية.',
+            'لم نتمكن من فتح الخطة. ${context.say('أعد', 'أعيدي')} المحاولة.',
       );
       return;
     }
@@ -274,7 +274,7 @@ class _PlanSwitcherState extends State<_PlanSwitcher> {
     if (!opened) {
       AarastToast.showError(
         context,
-        'ما قدرنا نفتح الخطة. ${context.say('جرّب', 'جرّبي')} مرة ثانية.',
+        'لم نتمكن من فتح الخطة. ${context.say('أعد', 'أعيدي')} المحاولة.',
       );
       return;
     }
@@ -404,6 +404,7 @@ class _PlanCard extends StatelessWidget {
     final left = daysUntilPlanDay(day);
     if (left < 0) return 'خطتك · مرّ العرس';
     if (left == 0) return 'خطتك · اليوم';
-    return 'خطتك · ${arabicDays(left)}';
+    // The count stands as a subject here, so two days are «يومان».
+    return 'خطتك · ${left == 2 ? 'يومان' : arabicDays(left)}';
   }
 }

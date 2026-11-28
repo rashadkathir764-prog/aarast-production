@@ -373,10 +373,10 @@ class _GuestFormSheetState extends State<GuestFormSheet> {
         if (_hasSoftNameDuplicate)
           Text(
             // RA-MO-236: the verb is the reader's, the guest is the
-            // plan's side («هو» in his, «هي» in hers).
-            'فيه اسم مشابه بدون رقم؛ '
-            '${context.say('كمّل', 'كمّلي')} لو '
-            '${context.planWord('هو شخص ثاني', 'هي وحدة ثانية')}.',
+            // plan's side («كان» in his, «كانت» in hers).
+            'يوجد اسم مشابه بدون رقم؛ '
+            '${context.say('أكمل', 'أكملي')} إن '
+            '${context.planWord('كان شخصًا آخر', 'كانت ضيفة أخرى')}.',
             style: JourneyType.of(
               JourneyType.small,
               weight: JourneyType.bold,
@@ -421,7 +421,7 @@ class _GuestFormSheetState extends State<GuestFormSheet> {
               JourneyChip(
                 key: ValueKey('guest-form-companions-$count'),
                 label: count == 0
-                    ? context.planWord('لحاله', 'لحالها')
+                    ? context.planWord('وحده', 'وحدها')
                     : PhoneNumberUtils.isolateLtr('+$count'),
                 selected: _companionsCount == count,
                 selectedColor: context.accent.primary,
@@ -446,7 +446,7 @@ class _GuestFormSheetState extends State<GuestFormSheet> {
         // D116: the wedding is every guest's; the other occasions are
         // chosen here, and one not made yet is made from here.
         if (widget.events.isNotEmpty || widget.onAddEvent != null) ...[
-          _label(context.planWord('يحضر كمان', 'تحضر كمان')),
+          _label(context.planWord('يحضر أيضًا', 'تحضر أيضًا')),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -513,7 +513,7 @@ class _GuestFormSheetState extends State<GuestFormSheet> {
             runSpacing: 8,
             children: [
               for (final (status, label) in [
-                ('INVITED', context.planWord('ما ردّ', 'ما ردّت')),
+                ('INVITED', context.planWord('لم يردّ', 'لم تردّ')),
                 ('CONFIRMED', context.planWord('أكّد', 'أكّدت')),
                 ('DECLINED', context.planWord('اعتذر', 'اعتذرت')),
               ])

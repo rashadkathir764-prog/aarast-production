@@ -220,7 +220,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
               ),
               child: JourneySubHeader(
                 title: widget.handOver
-                    ? context.say('لمين تحوّلها؟', 'لمين تحوّلينها؟')
+                    ? context.say('إلى من تحوّلها؟', 'إلى من تحوّلينها؟')
                     : _isEditMode
                     ? 'تعديل المهمة'
                     : 'مهمة جديدة',
@@ -233,7 +233,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                 children: [
                   JourneyTextField(
                     key: const ValueKey('task-title'),
-                    label: 'ايش المهمة؟',
+                    label: 'ما المهمة؟',
                     hint: context.say(
                       'مثلًا: تذوّق الضيافة مع صالح',
                       'مثلًا: تذوّق الضيافة مع نورة',
@@ -320,8 +320,8 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                       key: const ValueKey('task-note'),
                       label: 'ملاحظة',
                       hint: context.say(
-                        'ايش لازم تتذكر وقت تسويها؟',
-                        'ايش لازم تتذكرين وقت تسوينها؟',
+                        'ماذا تريد أن تتذكر حين تنجزها؟',
+                        'ماذا تريدين أن تتذكري حين تنجزينها؟',
                       ),
                       controller: _descriptionController,
                       maxLength: 1000,
@@ -408,9 +408,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
 
   Future<void> _submit() async {
     if (_titleController.text.trim().isEmpty) {
-      setState(
-        () => _titleError = context.say('اكتب ايش المهمة', 'اكتبي ايش المهمة'),
-      );
+      setState(() => _titleError = context.say('اكتب المهمة', 'اكتبي المهمة'));
       return;
     }
     if (await AuthActionGuard.blockCloudSubmitForNonLocalPlanning(
@@ -436,8 +434,8 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
       AarastToast.showError(
         context,
         context.say(
-          'المهمة الخاصة تبقى لك وحدك. خلّها لك، أو شاركها مع الخطة أول.',
-          'المهمة الخاصة تبقى لك وحدك. خلّيها لك، أو شاركيها مع الخطة أول.',
+          'المهمة الخاصة تبقى لك وحدك. أبقِها لك، أو شاركها مع الخطة أولًا.',
+          'المهمة الخاصة تبقى لكِ وحدك. أبقيها لكِ، أو شاركيها مع الخطة أولًا.',
         ),
       );
       return;
@@ -445,7 +443,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
     final description = _descriptionController.text.trim();
     final task = _editingTask(provider);
     if (_isEditMode && task == null) {
-      AarastToast.showError(context, 'ما قدرنا نفتح المهمة للتعديل');
+      AarastToast.showError(context, 'لم نتمكن من فتح المهمة للتعديل');
       return;
     }
     if (_saveError != null) setState(() => _saveError = null);
@@ -490,8 +488,8 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
         () => _saveError =
             provider.errorMessage ??
             context.say(
-              'ما قدرنا نحفظ المهمة. جرّب مرة ثانية.',
-              'ما قدرنا نحفظ المهمة. جرّبي مرة ثانية.',
+              'لم نتمكن من حفظ المهمة. أعد المحاولة.',
+              'لم نتمكن من حفظ المهمة. أعيدي المحاولة.',
             ),
       );
       return;
@@ -530,7 +528,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
   Future<void> _inviteResponsibleAsParticipant() async {
     final allowed = await AuthActionGuard.requireAccount(
       context,
-      reason: 'دعوة المسؤول عن المهمة كمشارك في خطتك تحتاج حساب.',
+      reason: 'دعوة المسؤول عن المهمة مشاركًا في خطتك تحتاج حسابًا.',
     );
     if (!allowed || !mounted) return;
     context.push(AppRouter.addSharedMember(widget.weddingPlanId));

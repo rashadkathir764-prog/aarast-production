@@ -30,7 +30,7 @@ type Page = {
 
 const ROLE_TAGS: Record<string, { label: string; tone: 'teal' | 'sky' | 'muted' }> = {
   ADMIN: { label: 'إدارة', tone: 'teal' },
-  PROVIDER: { label: 'مزود', tone: 'sky' },
+  PROVIDER: { label: 'مزوّد', tone: 'sky' },
   USER: { label: 'مستخدم', tone: 'muted' },
 };
 
@@ -65,7 +65,7 @@ export function UsersPage() {
         else setResult(next as Page);
       },
       (value: unknown) => {
-        if (current) setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل المستخدمين.');
+        if (current) setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل المستخدمين.');
       },
     );
     return () => {
@@ -101,7 +101,7 @@ export function UsersPage() {
       {result === null && !error ? <DeskNote>لحظة، نحمّل المستخدمين…</DeskNote> : null}
       {result && result.items.length === 0 ? (
         <Panel>
-          <DeskNote>{search ? `ما فيه حساب يطابق «${search}».` : 'ما فيه حسابات بعد.'}</DeskNote>
+          <DeskNote>{search ? `لا حساب يطابق «${search}».` : 'لا حسابات بعد.'}</DeskNote>
         </Panel>
       ) : null}
       {result && result.items.length > 0 ? (
@@ -111,7 +111,7 @@ export function UsersPage() {
             columns={[
               { label: 'الحساب', flex: 3 },
               { label: 'النوع', flex: 2 },
-              { label: 'ملف المزود', flex: 3 },
+              { label: 'ملف المزوّد', flex: 3 },
               { label: 'الحالة', flex: 2 },
               { label: 'من', flex: 2 },
             ]}

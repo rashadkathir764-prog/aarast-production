@@ -100,13 +100,13 @@ class _AddProviderServiceScreenState extends State<AddProviderServiceScreen> {
                 else
                   AarastEmptyState(
                     icon: LucideIcons.fileClock,
-                    title: 'الخدمات تنضاف بعد الموافقة',
+                    title: 'تُضاف الخدمات بعد الموافقة',
                     message:
-                        'فريق اعّرست يراجع ملفك أول، وبعد ما نوافق تضيف خدماتك من هنا.',
+                        'فريق اعّرست يراجع ملفك أولًا، وبعد الموافقة تضيف خدماتك من هنا.',
                     action: FilledButton.icon(
                       onPressed: () => context.go(AppRouter.providerDashboard),
                       icon: const Icon(LucideIcons.layoutDashboard),
-                      label: const Text('ارجع للرئيسية'),
+                      label: const Text('ارجع إلى الرئيسية'),
                     ),
                   ),
               ],
@@ -123,9 +123,9 @@ class _AddProviderServiceScreenState extends State<AddProviderServiceScreen> {
                   // «القسم»), and what a service is (finding 11).
                   const AarastV3FocusPrompt(
                     eyebrow: 'الخدمة',
-                    question: 'ايش الخدمة اللي يلقاها العرسان عندك؟',
+                    question: 'ما الخدمة التي يجدها العرسان عندك؟',
                     supportingText:
-                        'شغلك وسعره من كم، وبها يظهر ملفك في قسمه في الدليل.',
+                        'عملك والسعر الذي يبدأ منه، وبها يظهر ملفك في قسمه في الدليل.',
                     icon: LucideIcons.wand,
                   ),
                   if (_draft != null) ...[
@@ -189,7 +189,7 @@ class _AddProviderServiceScreenState extends State<AddProviderServiceScreen> {
                   const SizedBox(height: AarastV3Space.x2),
                   AarastDisclosureCard(
                     title: 'تفاصيل تساعد العرسان',
-                    subtitle: 'المدينة وايش يشمل وملاحظة السعر',
+                    subtitle: 'المدينة وما تشمله وملاحظة السعر',
                     icon: LucideIcons.fileText,
                     initiallyExpanded:
                         _cityId != null ||
@@ -201,7 +201,7 @@ class _AddProviderServiceScreenState extends State<AddProviderServiceScreen> {
                           label: 'مدينة الخدمة',
                           icon: LucideIcons.mapPin,
                           choices: [
-                            const JourneyChoice(null, 'نفس مدينة ملفك'),
+                            const JourneyChoice(null, 'مدينة ملفك نفسها'),
                             for (final city in marketplace.cities)
                               JourneyChoice(city.id, city.nameAr),
                           ],
@@ -216,7 +216,7 @@ class _AddProviderServiceScreenState extends State<AddProviderServiceScreen> {
                           minLines: 2,
                           maxLines: 3,
                           maxLength: 280,
-                          label: 'ايش يشمل',
+                          label: 'ما تشمله',
                           icon: LucideIcons.fileText,
                         ),
                         const SizedBox(height: AarastV3Field.gap),
@@ -329,8 +329,8 @@ class _AddProviderServiceScreenState extends State<AddProviderServiceScreen> {
       final router = GoRouter.of(context);
       AarastFormSuccess.show(
         context,
-        message: 'انضافت الخدمة.',
-        nextLabel: 'أضف خدمة ثانية',
+        message: 'أُضيفت الخدمة.',
+        nextLabel: 'أضف خدمة أخرى',
         onNext: () => router.push(AppRouter.providerServiceNew),
       );
       context.go(AppRouter.providerDashboard);

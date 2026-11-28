@@ -37,7 +37,7 @@ void main() {
 
       expect(find.byKey(const ValueKey('money-starter-submit')), findsNothing);
       expect(find.byKey(const ValueKey('money-starter-manual')), findsNothing);
-      expect(find.text('ما في بنود بعد'), findsOneWidget);
+      expect(find.text('لا بنود بعد'), findsOneWidget);
       expect(find.text('أضف أول بند'), findsOneWidget);
       expect(find.byKey(const ValueKey('money-settings-menu')), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -74,8 +74,8 @@ void main() {
       await tester.pumpWidget(_wrap(_FakeFinanceApi.failing()));
       await tester.pumpAndSettle();
 
-      expect(find.text('ما قدرنا نجيبها'), findsOneWidget);
-      expect(find.text('جرّب مرة ثانية'), findsOneWidget);
+      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+      expect(find.text('أعد المحاولة'), findsOneWidget);
       expect(find.text('ابدأ تنظيم مال الزفاف'), findsNothing);
       expect(find.text('مواعيد الدفع'), findsNothing);
       expect(find.text('التصنيفات'), findsNothing);
@@ -163,7 +163,7 @@ void main() {
       // c02: a budget item with no agreement yet waits at its estimate,
       // with the way to add more under it, and no second empty list.
       expect(find.text('الصالة'), findsOneWidget);
-      expect(find.text('ما اتفقت عليها بعد'), findsOneWidget);
+      expect(find.text('لم تتفق عليها بعد'), findsOneWidget);
       // Changed on purpose (Rashad 2026-11-17): one line that asks for the
       // estimate, not «—» over «بدون تقدير».
       final item = find.byKey(const ValueKey('money-item-category-category-1'));
@@ -172,12 +172,12 @@ void main() {
         findsOneWidget,
       );
       await tester.scrollUntilVisible(
-        find.text('أضف بند'),
+        find.text('أضف بندًا'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('أضف بند'), findsOneWidget);
-      expect(find.text('ما في بنود بعد'), findsNothing);
+      expect(find.text('أضف بندًا'), findsOneWidget);
+      expect(find.text('لا بنود بعد'), findsNothing);
       expect(find.text('مواعيد الدفع'), findsNothing);
       expect(find.byKey(const ValueKey('money-settings-menu')), findsOneWidget);
       expect(find.text('تنظيم إضافي'), findsNothing);
@@ -275,7 +275,7 @@ void main() {
         findsOneWidget,
       );
       // D114: the mahr's dates are among them.
-      expect(find.text('الدفعات الجاية'), findsOneWidget);
+      expect(find.text('الدفعات القادمة'), findsOneWidget);
       expect(find.byKey(const ValueKey('money-late-due')), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -351,7 +351,7 @@ void main() {
       }
 
       await openPayments([schedule('late', -5), schedule('soon', 10)]);
-      expect(find.textContaining('دفعتين · منها متأخر 1,000'), findsOneWidget);
+      expect(find.textContaining('دفعتان · منها متأخر 1,000'), findsOneWidget);
       // The late one in its own section; the coming one under its month.
       expect(
         find.descendant(
@@ -371,7 +371,7 @@ void main() {
 
       await openPayments([schedule('late', -5)]);
       expect(
-        find.textContaining('دفعة وحدة · منها متأخر 1,000'),
+        find.textContaining('دفعة واحدة · منها متأخر 1,000'),
         findsOneWidget,
       );
 
@@ -502,7 +502,7 @@ void main() {
 
       // D104: what he holds now, then each source under its state.
       expect(find.byKey(const ValueKey('money-cash-hero')), findsOneWidget);
-      expect(find.text('معك الحين'), findsOneWidget);
+      expect(find.text('معك الآن'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('money-sources-received')),
@@ -664,7 +664,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('ما قدرنا نجيبها'), findsOneWidget);
+      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
       expect(find.text('تكلفة 4'), findsNothing);
       expect(find.text('إعداد الميزانية'), findsNothing);
       expect(tester.takeException(), isNull);

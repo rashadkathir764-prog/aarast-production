@@ -258,8 +258,8 @@ void main() {
 
     expect(deleted, isFalse);
     expect(provider.guests.single.name, 'خالد الحمدي');
-    expect(provider.errorMessage, contains('الضيف تغيّر من جهاز ثاني'));
-    expect(provider.errorMessage, contains('فما انحذف'));
+    expect(provider.errorMessage, contains('تغيّر الضيف من جهاز آخر'));
+    expect(provider.errorMessage, contains('فلم يُحذف'));
   });
 
   test('a task\'s delete carries what the phone read of the task', () async {
@@ -386,7 +386,7 @@ void main() {
 
     expect(deleted, isFalse);
     expect(provider.errorMessage, contains('قبل الحذف'));
-    expect(provider.errorMessage, contains('فما انحذف'));
+    expect(provider.errorMessage, contains('فلم تُحذف'));
     expect(server.bodies['DELETE /api/v1/tasks/t1'], hasLength(1));
   });
 

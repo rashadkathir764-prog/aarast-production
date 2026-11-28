@@ -93,11 +93,11 @@ void main() {
       _booked('hall', 'قاعة سبأ', 'القاعة', 'COMPLETED'),
     ]);
 
-    expect(find.text('قيّم مزودينك'), findsOneWidget);
-    expect(find.text('0 من 2 · تقييمك يساعد العرسان الجايين'), findsOneWidget);
+    expect(find.text('قيّم مزوّديك'), findsOneWidget);
+    expect(find.text('0 من 2 · تقييمك يساعد العرسان القادمين'), findsOneWidget);
     expect(find.text('استوديو ضوء صنعاء'), findsOneWidget);
     // The server shows the account's name as it is, not a first name.
-    expect(find.text('يطلع باسمك: محمد'), findsOneWidget);
+    expect(find.text('يظهر باسمك: محمد'), findsOneWidget);
     // No quick tags: nothing keeps them.
     expect(find.text('ايش عجبك؟'), findsNothing);
 
@@ -116,12 +116,12 @@ void main() {
     ]);
     expect(find.text('تقييمك'), findsOneWidget);
     expect(find.text('وصل تقييمك عن استوديو ضوء صنعاء'), findsOneWidget);
-    expect(find.text('انشر الحين'), findsOneWidget);
-    expect(find.text('باقي تقيّم'), findsOneWidget);
+    expect(find.text('يُنشر الآن'), findsOneWidget);
+    expect(find.text('بقي أن تقيّم'), findsOneWidget);
 
     await tester.tap(find.text('قيّم قاعة سبأ'));
     await tester.pumpAndSettle();
-    expect(find.text('1 من 2 · تقييمك يساعد العرسان الجايين'), findsOneWidget);
+    expect(find.text('1 من 2 · تقييمك يساعد العرسان القادمين'), findsOneWidget);
     expect(find.text('قيّمتهم'), findsOneWidget);
     expect(find.text('أرسل التقييم'), findsOneWidget);
   });
@@ -143,7 +143,7 @@ void main() {
 
     expect(find.text('قيّمتهم'), findsOneWidget);
     expect(find.text('قيّمته من قبل'), findsOneWidget);
-    expect(find.text('1 من 1 · تقييمك يساعد العرسان الجايين'), findsOneWidget);
+    expect(find.text('1 من 1 · تقييمك يساعد العرسان القادمين'), findsOneWidget);
   });
 
   testWidgets('a provider rated before is not asked again', (tester) async {
@@ -173,7 +173,7 @@ void main() {
     );
 
     // The hall was rated by this account; the studio was not.
-    expect(find.text('1 من 2 · تقييمك يساعد العرسان الجايين'), findsOneWidget);
+    expect(find.text('1 من 2 · تقييمك يساعد العرسان القادمين'), findsOneWidget);
     expect(find.text('قيّمتهم'), findsOneWidget);
     expect(find.text('استوديو ضوء صنعاء'), findsOneWidget);
   });
@@ -189,11 +189,11 @@ void main() {
     expect(find.text('التقييم بعد العرس'), findsOneWidget);
     expect(
       find.text(
-        'تقيّم المزود بعد يوم الحجز بس، عشان كل تقييم يكون من تجربة حقيقية.',
+        'تقيّم المزوّد بعد يوم الحجز فقط، لكي يكون كل تقييم من تجربة حقيقية.',
       ),
       findsOneWidget,
     );
-    expect(find.text('التقييم يطلع باسمك: محمد.'), findsOneWidget);
+    expect(find.text('التقييم يظهر باسمك: محمد.'), findsOneWidget);
     // No reminder is scheduled, so none is promised.
     expect(find.textContaining('نذكّرك'), findsNothing);
   });

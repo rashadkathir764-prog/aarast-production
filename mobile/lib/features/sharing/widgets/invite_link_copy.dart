@@ -8,13 +8,13 @@ import '../models/shared_member.dart';
 /// What the owner sends after a reissue: the link is new and the old one
 /// stops working (C31).
 String newInviteLinkMessage(PlanInvite invite) =>
-    'هذا رابطك الجديد، والقديم ما عاد يشتغل:\n'
+    'هذا رابطك الجديد، والقديم لم يعد يعمل:\n'
     '${InviteShareContent.fromInvite(invite).inviteLink}';
 
 /// Aarast delivered a reissued link (C31): said of anyone, and the new link
 /// keeps the invite's 7 days (J2-13, J2-20).
 const newLinkDeliveredMessage =
-    'وصل رابط جديد على واتساب، والقديم ما عاد يشتغل. الرابط الجديد له 7 أيام.';
+    'وصل رابط جديد على واتساب، والقديم لم يعد يعمل. الرابط الجديد صالح 7 أيام.';
 
 /// Copies [text] and returns true. When the clipboard fails, the text is
 /// shown to copy by hand, since the link is not shown again.
@@ -35,10 +35,10 @@ Future<void> _showManualCopy(BuildContext context, String text) {
     builder: (sheetContext) => JourneySheetBody(
       title: context.say('انسخ الرابط بنفسك', 'انسخي الرابط بنفسك'),
       subtitle: context.say(
-        'ما قدرنا ننسخه. اضغط عليه مطوّل وانسخه قبل ما تقفل، لأنه ما '
-            'يظهر مرة ثانية.',
-        'ما قدرنا ننسخه. اضغطي عليه مطوّل وانسخيه قبل ما تقفلين، لأنه ما '
-            'يظهر مرة ثانية.',
+        'لم نتمكن من نسخه. اضغط عليه مطوّلًا وانسخه قبل أن تغلق، لأنه لا '
+            'يظهر مجددًا.',
+        'لم نتمكن من نسخه. اضغطي عليه مطوّلًا وانسخيه قبل أن تغلقي، لأنه لا '
+            'يظهر مجددًا.',
       ),
       children: [
         JourneyBox(

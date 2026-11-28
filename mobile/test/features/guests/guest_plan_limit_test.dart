@@ -17,7 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // whole list, so it stops an add past the limit itself, in the server's own
 // words; and a queued add the server refuses says the server's reason.
 
-const _full = 'الخطة تشيل 5000 اسم بالكثير، وفيها الحين 5000.';
+const _full = 'تتسع الخطة لـ 5000 اسم على الأكثر، وفيها الآن 5000.';
 
 List<Guest> _guests(String planId, int count) => [
   for (var i = 0; i < count; i++)
@@ -168,7 +168,7 @@ void main() {
     );
     expect(
       provider.errorMessage,
-      'الخطة تشيل 5000 اسم بالكثير، وفيها الحين 4999.',
+      'تتسع الخطة لـ 5000 اسم على الأكثر، وفيها الآن 4999.',
     );
     expect(api.adds, 0);
 

@@ -69,7 +69,7 @@ describe('services', () => {
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: 'أوقفها' }));
     const dialog = await screen.findByRole('dialog', { name: 'إيقاف «حجز القاعة»' });
-    expect(dialog).toHaveTextContent('المزود نفسه ما يظهر للعرسان');
+    expect(dialog).toHaveTextContent('فلن يظهر المزوّد نفسه للعرسان');
     expect(updateService).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole('button', { name: 'أوقفها' }));
     await waitFor(() => expect(updateService).toHaveBeenCalledWith('service-1', { isActive: false }));
@@ -81,7 +81,7 @@ describe('services', () => {
     renderPage();
     expect(await screen.findByText('حجز القاعة')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'أوقفها' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'أضف خدمة لمزود' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'أضف خدمة لمزوّد' })).not.toBeInTheDocument();
   });
 
   // RA-AD-16: the server takes a price as Latin digits with at most two
@@ -100,9 +100,9 @@ describe('services', () => {
     });
     vi.mocked(createService).mockResolvedValue(service);
     renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: 'أضف خدمة لمزود' }));
-    const dialog = await screen.findByRole('dialog', { name: 'أضف خدمة لمزود' });
-    fireEvent.change(within(dialog).getByLabelText('المزود'), { target: { value: 'السعادة' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'أضف خدمة لمزوّد' }));
+    const dialog = await screen.findByRole('dialog', { name: 'أضف خدمة لمزوّد' });
+    fireEvent.change(within(dialog).getByLabelText('المزوّد'), { target: { value: 'السعادة' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'ابحث' }));
     fireEvent.click(await within(dialog).findByRole('button', { name: 'قاعة السعادة' }));
     fireEvent.change(within(dialog).getByLabelText('القسم'), { target: { value: 'cat-1' } });
@@ -111,7 +111,7 @@ describe('services', () => {
     const add = within(dialog).getByRole('button', { name: 'أضف الخدمة' });
 
     fireEvent.change(price, { target: { value: 'ثلاثمية' } });
-    expect(within(dialog).getByText('السعر أرقام فقط، وبعد الفاصلة خانتين بالكثير.')).toBeVisible();
+    expect(within(dialog).getByText('السعر أرقام فقط، وبعد الفاصلة خانتان على الأكثر.')).toBeVisible();
     expect(add).toBeDisabled();
 
     fireEvent.change(price, { target: { value: '١٥٠٬٠٠٠٫٥' } });
@@ -122,9 +122,9 @@ describe('services', () => {
     );
 
     vi.mocked(createService).mockClear();
-    fireEvent.click(await screen.findByRole('button', { name: 'أضف خدمة لمزود' }));
-    const again = await screen.findByRole('dialog', { name: 'أضف خدمة لمزود' });
-    fireEvent.change(within(again).getByLabelText('المزود'), { target: { value: 'السعادة' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'أضف خدمة لمزوّد' }));
+    const again = await screen.findByRole('dialog', { name: 'أضف خدمة لمزوّد' });
+    fireEvent.change(within(again).getByLabelText('المزوّد'), { target: { value: 'السعادة' } });
     fireEvent.click(within(again).getByRole('button', { name: 'ابحث' }));
     fireEvent.click(await within(again).findByRole('button', { name: 'قاعة السعادة' }));
     fireEvent.change(within(again).getByLabelText('القسم'), { target: { value: 'cat-1' } });
@@ -138,12 +138,12 @@ describe('services', () => {
 
   it('says in Arabic when the list cannot load and tries again', async () => {
     vi.mocked(getServices)
-      .mockRejectedValueOnce(new Error('تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة ثانية.'))
+      .mockRejectedValueOnce(new Error('لم نتمكن من الاتصال بالخادم. تأكد من الإنترنت ثم أعد المحاولة.'))
       .mockResolvedValueOnce({ items: [], page: 1, limit: 20, total: 0, totalPages: 1 });
     renderPage();
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('تعذر الاتصال بالخادم');
-    fireEvent.click(within(alert).getByRole('button', { name: 'حاول مرة ثانية' }));
-    expect(await screen.findByText('ما فيه خدمات بعد.')).toBeVisible();
+    expect(alert).toHaveTextContent('لم نتمكن من الاتصال بالخادم');
+    fireEvent.click(within(alert).getByRole('button', { name: 'أعد المحاولة' }));
+    expect(await screen.findByText('لا خدمات بعد.')).toBeVisible();
   });
 });

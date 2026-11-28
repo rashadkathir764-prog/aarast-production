@@ -24,11 +24,11 @@ String payerLabel(
   final named = name != null && name.isNotEmpty;
   return switch (payer) {
     'GROOM' => owner && !bridePlan ? 'أنا' : 'العريس',
-    'BRIDE' => owner && bridePlan ? 'أنا' : 'العروسة',
+    'BRIDE' => owner && bridePlan ? 'أنا' : 'العروس',
     'FAMILY' => named ? name : 'الأهل',
     'SHARED' => 'المشترك',
-    'OTHER' => named ? name : 'شخص ثاني',
-    _ => 'ما تحدد',
+    'OTHER' => named ? name : 'شخص آخر',
+    _ => 'لم يُحدَّد',
   };
 }
 
@@ -46,7 +46,7 @@ bool payerIsOwner(String? payer, {required bool bridePlan}) =>
 /// someone else's by the name written with it («على الوالد»).
 String restOnWhom(String? payer, String? payerName, JourneyProfile profile) =>
     payerIsOwner(payer, bridePlan: profile.isBride)
-    ? profile.ownerDid('عليك', 'عليك', groom: 'عليه', bride: 'عليها')
+    ? profile.ownerDid('عليك', 'عليكِ', groom: 'عليه', bride: 'عليها')
     : 'على ${payerLabel(payer, payerName, bridePlan: profile.isBride, owner: profile.readerIsOwner)}';
 
 /// w20's line over a payer's total, its verb agreeing with who paid
@@ -58,7 +58,7 @@ String payerPaidLine(String? payer, String label, JourneyProfile profile) {
     'BRIDE' => '$label دفعت',
     'FAMILY' when label == 'الأهل' => 'الأهل دفعوا',
     'SHARED' => 'المدفوع المشترك',
-    null => 'ما تحدد مين دفع',
+    null => 'لم يُحدَّد من دفع',
     _ => '$label دفع',
   };
 }
@@ -88,6 +88,6 @@ String paidForOwnerPhrase(
     owner: profile.readerIsOwner,
   );
   final verb = group.payer == 'BRIDE' ? 'دفعت' : 'دفع';
-  final forWhom = profile.ownerDid('عنك', 'عنك', groom: 'عنه', bride: 'عنها');
+  final forWhom = profile.ownerDid('عنك', 'عنكِ', groom: 'عنه', bride: 'عنها');
   return '$verb $forWhom $label $amount';
 }

@@ -46,7 +46,7 @@ void main() {
         currency: 'YER',
         own: false,
       ),
-      'مدّدوا العرض لين 7 نوفمبر',
+      'مدّدوا العرض حتى 7 نوفمبر',
     );
     expect(
       quoteOfferChangeLine(changes: const [], currency: 'YER', own: false),

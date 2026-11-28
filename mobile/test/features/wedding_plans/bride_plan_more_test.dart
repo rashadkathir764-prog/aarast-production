@@ -68,10 +68,10 @@ void main() {
     expect(find.text('غيّري الموعد'), findsOneWidget);
     // RA-MO-159: one name for the state, «الذكريات» (it was «الأرشيف»
     // here, «مؤرشفة» on the card and «في الذكريات» under it).
-    expect(find.text('حطي الخطة في الذكريات'), findsOneWidget);
+    expect(find.text('انقلي الخطة إلى الذكريات'), findsOneWidget);
     expect(
       find.text(
-        'لو غيّرتِ الموعد، المهام تنتقل معه، والدفعات تبقى على مواعيدها.',
+        'إن غيّرتِ الموعد انتقلت المهام معه، وبقيت الدفعات على مواعيدها.',
       ),
       findsOneWidget,
     );
@@ -82,7 +82,7 @@ void main() {
     await _pump(tester, JourneyProfile.groom, _details());
 
     expect(find.text('غيّر الموعد'), findsOneWidget);
-    expect(find.text('حط الخطة في الذكريات'), findsOneWidget);
+    expect(find.text('انقل الخطة إلى الذكريات'), findsOneWidget);
   });
 
   testWidgets('g06: her sharing levels are in rose and spoken to her', (
@@ -93,7 +93,7 @@ void main() {
     final icon = tester.widget<Icon>(find.byIcon(LucideIcons.listChecks));
     expect(icon.color, JourneyAccent.bride.primary);
     // D80: what every participant reads, spoken to her.
-    expect(find.textContaining('القسم اللي تفتحينه له'), findsOneWidget);
+    expect(find.textContaining('القسم الذي تفتحينه له'), findsOneWidget);
     expect(find.text('الضيفات'), findsOneWidget);
   });
 
@@ -102,7 +102,7 @@ void main() {
 
     final icon = tester.widget<Icon>(find.byIcon(LucideIcons.listChecks));
     expect(icon.color, JourneyAccent.groom.primary);
-    expect(find.textContaining('القسم اللي تفتحه له'), findsOneWidget);
+    expect(find.textContaining('القسم الذي تفتحه له'), findsOneWidget);
   });
 
   test('f02: an old price asks her to check it', () {
@@ -110,8 +110,8 @@ void main() {
     final old = now.subtract(const Duration(days: 120));
     expect(
       priceAgeLine(old, now, profile: JourneyProfile.bride),
-      endsWith('تأكدي منه لما تطلبين العرض'),
+      endsWith('تأكدي منه حين تطلبين العرض'),
     );
-    expect(priceAgeLine(old, now), endsWith('تأكد منه لما تطلب العرض'));
+    expect(priceAgeLine(old, now), endsWith('تأكد منه حين تطلب العرض'));
   });
 }

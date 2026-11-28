@@ -59,9 +59,9 @@ class ProviderChatsTab extends StatelessWidget {
               phase: JourneyListPhase.empty,
               section: JourneySection.home,
               emptyIcon: LucideIcons.messageCircle,
-              emptyTitle: 'ما فيه محادثات لسا',
+              emptyTitle: 'لا محادثات بعد',
               emptyMessage:
-                  'أول ما يوصلك طلب عرض من عريس أو عروسة، تبدأ محادثتكم هنا.',
+                  'حين يصلك طلب عرض من عريس أو عروس، تبدأ محادثتكما هنا.',
             )
           else
             JourneyList(
@@ -86,7 +86,7 @@ class ProviderChatsTab extends StatelessWidget {
           if (chat.canLoadMoreConversations)
             Center(
               child: JourneyTextAction(
-                label: 'اعرض أكثر',
+                label: 'اعرض المزيد',
                 icon: LucideIcons.chevronDown,
                 color: AarastV3Color.primary,
                 onPressed: chat.isLoadingMoreConversations
@@ -165,7 +165,7 @@ class ProviderChatRow extends StatelessWidget {
         ? body
         : service.isNotEmpty
         ? 'طلب: $service'
-        : 'ما فيه رسائل لسا';
+        : 'لا رسائل بعد';
     final state = quote == null
         ? null
         : providerCaseOf(quote, providerBookingOf(quote, dashboard));
@@ -175,7 +175,7 @@ class ProviderChatRow extends StatelessWidget {
         name,
         ?state?.tag.$1,
         last,
-        if (unread > 0) '$unread ما قريتها',
+        if (unread > 0) 'غير مقروءة: $unread',
       ].join('، '),
       child: Padding(
         padding: const EdgeInsets.all(AarastV3Space.x3),

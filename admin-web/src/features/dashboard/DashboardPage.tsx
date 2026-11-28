@@ -106,17 +106,17 @@ const PROMISES: Record<
   // (D94, D95), so it takes the report's promise.
   answer: { label: 'بلاغ إجابة', words: '4 ساعات', ms: 4 * PROMISE.HOUR, tag: 'بلاغ', tone: 'coral' },
   review: { label: 'بلاغ تقييم', words: '4 ساعات', ms: 4 * PROMISE.HOUR, tag: 'تقييم', tone: 'coral' },
-  join: { label: 'انضمام', words: 'يومين', ms: 2 * PROMISE.DAY, tag: 'انضمام', tone: 'sky' },
+  join: { label: 'انضمام', words: 'يومان', ms: 2 * PROMISE.DAY, tag: 'انضمام', tone: 'sky' },
   // Not drawn in n01: a claim (B-12) is a joining by another door, so it
   // takes the joining's promise.
-  claim: { label: 'استلام ملف', words: 'يومين', ms: 2 * PROMISE.DAY, tag: 'استلام', tone: 'sky' },
+  claim: { label: 'استلام ملف', words: 'يومان', ms: 2 * PROMISE.DAY, tag: 'استلام', tone: 'sky' },
   // RA-AD-27: not drawn in n01; a provider's change of his listing is
   // reviewed as his joining was, so it takes the joining's promise.
-  change: { label: 'تعديل ملف', words: 'يومين', ms: 2 * PROMISE.DAY, tag: 'تعديل ملف', tone: 'sky' },
+  change: { label: 'تعديل ملف', words: 'يومان', ms: 2 * PROMISE.DAY, tag: 'تعديل ملف', tone: 'sky' },
   // n07 draws two hours for a photo.
-  photo: { label: 'صورة معرض', words: 'ساعتين', ms: 2 * PROMISE.HOUR, tag: 'صورة', tone: 'saffron' },
+  photo: { label: 'صورة معرض', words: 'ساعتان', ms: 2 * PROMISE.HOUR, tag: 'صورة', tone: 'saffron' },
   // A deletion fails on the day it was due (D63), so it is late from then.
-  failure: { label: 'حذف ما كمل', words: 'فورًا', ms: 0, tag: 'فشل', tone: 'coral' },
+  failure: { label: 'حذف لم يكتمل', words: 'فورًا', ms: 0, tag: 'فشل', tone: 'coral' },
 };
 
 
@@ -218,7 +218,7 @@ function reviewItem(review: InboxReview): InboxItem[] {
     {
       key: `review-${review.id}`,
       kind: 'review',
-      title: `تقييم على «${review.provider?.businessName ?? 'مزود'}»`,
+      title: `تقييم على «${review.provider?.businessName ?? 'مزوّد'}»`,
       sub: `${review.openReportCount ?? reports.length} بلاغ · ${reports[0].reason}`,
       start: oldest.createdAt,
       to: '/reviews',
@@ -231,7 +231,7 @@ function failureItem(deletion: InboxDeletion): InboxItem {
     key: `failure-${deletion.userId}`,
     kind: 'failure',
     title: deletion.name,
-    sub: 'الحذف ما كمل في موعده',
+    sub: 'لم يكتمل الحذف في موعده',
     start: deletion.scheduledFor,
     to: '/data-requests',
   };
@@ -322,7 +322,7 @@ export function DashboardPage({
       );
       setItems(next);
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الصندوق.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الصندوق.');
     }
   }, [
     actsOnJoins,
@@ -354,8 +354,8 @@ export function DashboardPage({
   const late = items?.filter((item) => deadline(item.start, PROMISES[item.kind].ms, now).overdue).length ?? 0;
   const sub = items
     ? // Past the cap the late count is of the rows read: at least that.
-      `كل شغل اللوحة في مكان واحد · ${open} مفتوح · ${late}${open > items.length ? '+' : ''} تعدّت الوقت`
-    : 'كل شغل اللوحة في مكان واحد';
+      `كل عمل اللوحة في مكان واحد · ${open} مفتوح · ${late}${open > items.length ? '+' : ''} تجاوز المهلة`
+    : 'كل عمل اللوحة في مكان واحد';
 
   return (
     <section className="desk-fill-page">
@@ -366,7 +366,7 @@ export function DashboardPage({
           {items === null && !error ? <DeskNote>لحظة، نجمع البنود…</DeskNote> : null}
           {items && items.length === 0 ? (
             <Panel>
-              <DeskNote>ما فيه شي ينتظر الآن.</DeskNote>
+              <DeskNote>لا شيء ينتظر الآن.</DeskNote>
             </Panel>
           ) : null}
           {items && items.length > 0 ? (

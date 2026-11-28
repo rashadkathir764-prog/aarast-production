@@ -52,7 +52,7 @@ Future<ProviderPhotoUploads?> pickAndUploadProviderPhotos(
     if (context.mounted) {
       AarastToast.showError(
         context,
-        'ما قدرنا نفتح الصور. يمكن إذن الصور مقفول في الجوال.',
+        'لم نتمكن من فتح الصور. قد يكون إذن الصور مغلقًا في الجوال.',
       );
     }
     return null;
@@ -76,14 +76,14 @@ Future<ProviderPhotoUploads?> pickAndUploadProviderPhotos(
       lastError = error.message;
       if (error.statusCode != null && error.statusCode! >= 500) break;
     } catch (_) {
-      lastError = 'ما قدرنا نرفع صورة منها.';
+      lastError = 'لم نتمكن من رفع إحدى الصور.';
     }
     if (!context.mounted) return null;
   }
   if (tickets.isEmpty) {
     AarastToast.showError(
       context,
-      lastError ?? 'ما قدرنا نرفع الصور، ومرة ثانية غالبًا تمشي.',
+      lastError ?? 'لم نتمكن من رفع الصور. أعد المحاولة.',
     );
     return null;
   }

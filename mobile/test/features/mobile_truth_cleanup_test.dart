@@ -157,7 +157,7 @@ void main() {
           'AppRouter.providerDashboard',
           'AppRouter.providerServiceNew',
           'AppRouter.providerPackageNew',
-          'طلب الانضمام كمزود',
+          'طلب الانضمام كمزوّد',
           'إنشاء حساب كمزود',
         ];
 
@@ -322,7 +322,9 @@ void main() {
 /// (newlines kept, so line numbers stay true).
 String _withoutProfileSayCalls(String source) {
   final out = StringBuffer();
-  final call = RegExp(r'\bsay\(');
+  // ownerDid(masculine, feminine, groom:, bride:) speaks to the owner through
+  // the same say(masculine, feminine), so its feminine form is hers too.
+  final call = RegExp(r'\b(?:say|ownerDid)\(');
   var index = 0;
   for (final match in call.allMatches(source)) {
     if (match.start < index) continue;

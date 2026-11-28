@@ -51,7 +51,7 @@ Future<MoneyCostActionSelection?> showMoneyCostActionPicker(
       title: intent == MoneyCostActionIntent.payment
           ? 'الدفعة على أي اتفاق؟'
           : 'موعد الدفع لأي اتفاق؟',
-      subtitle: open.isEmpty ? null : 'نعرض الاتفاقات اللي باقي عليها مبلغ.',
+      subtitle: open.isEmpty ? null : 'نعرض الاتفاقات التي بقي عليها مبلغ.',
       children: [
         if (open.isEmpty)
           JourneyListState(
@@ -59,10 +59,13 @@ Future<MoneyCostActionSelection?> showMoneyCostActionPicker(
             phase: JourneyListPhase.empty,
             section: JourneySection.money,
             emptyIcon: LucideIcons.receipt,
-            emptyTitle: context.say('سجّل اتفاق أول', 'سجّلي اتفاق أول'),
+            emptyTitle: context.say(
+              'سجّل اتفاقًا أولًا',
+              'سجّلي اتفاقًا أولًا',
+            ),
             emptyMessage: intent == MoneyCostActionIntent.payment
-                ? 'الدفعة تنسجل على اتفاق، عشان تبقى أرقامك صادقة.'
-                : 'موعد الدفع ينربط باتفاق ومبلغ واضحين.',
+                ? 'الدفعة تُسجَّل على اتفاق، لتبقى أرقامك صادقة.'
+                : 'موعد الدفع يرتبط باتفاق ومبلغ واضحين.',
             emptyAction: 'إضافة اتفاق',
             onEmptyAction: () => Navigator.of(
               sheetContext,
@@ -79,8 +82,8 @@ Future<MoneyCostActionSelection?> showMoneyCostActionPicker(
                   soft: context.accent.primarySoft,
                   title: cost.title,
                   subtitle: hideAmounts
-                      ? 'باقي عليه مبلغ'
-                      : 'باقي ${fullMoneyParts(moneyValue(cost.remainingAmount), currencyCode: currency).plainText}',
+                      ? 'بقي عليه مبلغ'
+                      : 'المتبقي ${fullMoneyParts(moneyValue(cost.remainingAmount), currencyCode: currency).plainText}',
                   trailing: const Icon(
                     LucideIcons.chevronLeft,
                     size: AarastV3Icon.md,
@@ -116,7 +119,7 @@ Future<bool> openMoneyCostAction(
   if (!finance.hasLoadedMoney) {
     AarastToast.showError(
       context,
-      finance.loadErrorMessage ?? 'ما قدرنا نجيب اتفاقاتك',
+      finance.loadErrorMessage ?? 'لم نتمكن من تحميل اتفاقاتك',
     );
     return false;
   }

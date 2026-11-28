@@ -25,7 +25,7 @@ void main() {
   ) async {
     final harness = await _pump(tester, role: AccountContextRole.contributor);
 
-    expect(find.text('التنبيهات'), findsOneWidget);
+    expect(find.text('الإشعارات'), findsOneWidget);
     expect(find.text('من عرس محمد'), findsOneWidget);
     expect(find.text('رتّب سيارات الزفة · قبل 15 يناير'), findsOneWidget);
     expect(find.text('ذكّر آل الحمدي اللي ما ردّوا'), findsOneWidget);
@@ -42,9 +42,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text(
-        'توصلك بس الأشياء اللي تخصك، وعلى شاشة القفل تطلع بدون أسماء ولا مبالغ.',
-      ),
+      find.text('يصلك ما يخصك فقط، وعلى شاشة القفل تظهر بلا أسماء ولا مبالغ.'),
       findsOneWidget,
     );
     expect(harness.api.planIds, [_planId]);

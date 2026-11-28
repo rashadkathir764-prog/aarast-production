@@ -46,7 +46,7 @@ String priceAgeLine(
 }) {
   final line = 'آخر تحديث للسعر ${_ago(updatedAt, now)}';
   return now.difference(updatedAt) > providerPriceStaleAfter
-      ? '$line · ${profile.say('تأكد منه لما تطلب العرض', 'تأكدي منه لما تطلبين العرض')}'
+      ? '$line · ${profile.say('تأكد منه حين تطلب العرض', 'تأكدي منه حين تطلبين العرض')}'
       : line;
 }
 
@@ -61,7 +61,7 @@ String _ago(DateTime then, DateTime now) {
   }
   if (days >= 365) return 'قبل أكثر من سنة';
   final months = days ~/ 30;
-  return 'قبل ${arabicCount(months, one: 'شهر', two: 'شهرين', few: 'شهور', many: 'شهر')}';
+  return 'قبل ${arabicCount(months, one: 'شهر', two: 'شهرين', few: 'أشهر', many: 'شهرًا')}';
 }
 
 /// The same «يرد عادة …» line for a screen that only knows the provider's

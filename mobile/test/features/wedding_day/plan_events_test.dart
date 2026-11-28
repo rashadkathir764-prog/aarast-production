@@ -309,7 +309,7 @@ void main() {
 
     expect(find.text('مناسبات عرسك'), findsOneWidget);
     expect(
-      find.text('اللي في آخر أسبوع قبل العرس تطلع في برنامجه'),
+      find.text('ما كان في آخر أسبوع قبل العرس يظهر في برنامجه'),
       findsOneWidget,
     );
     expect(find.text('السمرة'), findsOneWidget);
@@ -320,7 +320,7 @@ void main() {
     expect(find.text('المناسبة الرئيسية'), findsOneWidget);
     expect(find.text('اقتراحات'), findsOneWidget);
     expect(find.text('عقد القران'), findsOneWidget);
-    expect(find.text('مناسبة ثانية'), findsOneWidget);
+    expect(find.text('مناسبة أخرى'), findsOneWidget);
     expect(find.byTooltip('تعديل السمرة'), findsOneWidget);
   });
 
@@ -369,7 +369,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('آخر نسخة محفوظة · تغييراتك تنحفظ في جوالك'),
+      find.text('آخر نسخة محفوظة · تغييراتك تُحفظ في جوالك'),
       findsOneWidget,
     );
   });
@@ -400,7 +400,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('plan-event-save')));
     await tester.pumpAndSettle();
 
-    expect(find.text('ما انحفظت المناسبة. جرّب مرة ثانية.'), findsOneWidget);
+    expect(find.text('لم تُحفظ المناسبة. أعد المحاولة.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -412,7 +412,7 @@ void main() {
     await tester.tap(find.byTooltip('تعديل المقيل'));
     await tester.pumpAndSettle();
     // Changed on purpose (D116): «يظهر في برنامج الأسبوع ويوم العرس» → the sheet says its day and place reach its guests.
-    expect(find.text('موعدها ومكانها يوصلون ضيوفها مع الدعوة'), findsOneWidget);
+    expect(find.text('موعدها ومكانها يصلان ضيوفها مع الدعوة'), findsOneWidget);
     expect(find.text('الأربعاء 20'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('plan-event-slot-AFTER_ASR')));
@@ -464,7 +464,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.removed, isEmpty);
     expect(
-      find.text('تنحذف بمكانها وملاحظتها. اضغط ثاني للتأكيد'),
+      find.text('تُحذف بمكانها وملاحظتها. اضغط مرة أخرى للتأكيد'),
       findsOneWidget,
     );
 
@@ -482,7 +482,7 @@ void main() {
 
     await tester.tap(find.byTooltip('تعديل الزفاف'));
     await tester.pumpAndSettle();
-    expect(find.text('يتغير من «أجّل العرس»'), findsOneWidget);
+    expect(find.text('يتغير من «تأجيل العرس»'), findsOneWidget);
     expect(find.text('احذف المناسبة'), findsNothing);
   });
 
@@ -496,8 +496,8 @@ void main() {
 
     await tester.tap(find.byTooltip('تعديل الزفاف'));
     await tester.pumpAndSettle();
-    expect(find.text('يتحدد من «بيانات الخطة»'), findsOneWidget);
-    expect(find.text('يتغير من «أجّل العرس»'), findsNothing);
+    expect(find.text('يُحدَّد من «بيانات الخطة»'), findsOneWidget);
+    expect(find.text('يتغير من «تأجيل العرس»'), findsNothing);
   });
 
   testWidgets('the wedding day opens «أجّل العرس», and the list follows it', (

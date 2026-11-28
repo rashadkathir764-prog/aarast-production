@@ -397,7 +397,7 @@ void main() {
     // The partly paid date says so.
     final next = find.byKey(const ValueKey('money-due-s-next'));
     await _show(tester, next);
-    expect(_said(tester, next), contains('اندفع 100,000'));
+    expect(_said(tester, next), contains('دُفع 100,000'));
     expect(_said(tester, next), contains('من 500,000'));
 
     final undated = find.byKey(const ValueKey('money-due-undated'));
@@ -410,7 +410,7 @@ void main() {
     await _show(tester, loan);
     expect(
       find.text(
-        'دين عليك، مش من تكاليف العرس: ما يدخل في «دفعات العرس» ولا في تكلفته.',
+        'دين عليك، وليس من تكاليف العرس: لا يدخل في «دفعات العرس» ولا في تكلفته.',
       ),
       findsOneWidget,
     );
@@ -463,7 +463,7 @@ void main() {
       find.byKey(const ValueKey('money-pay-who-FAMILY|أبوي')),
       findsNothing,
     );
-    expect(find.textContaining('ما في دفعات عرس على'), findsNothing);
+    expect(find.textContaining('لا دفعات عرس على'), findsNothing);
     expect(find.byKey(const ValueKey('money-due-s-late')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -507,7 +507,9 @@ void main() {
     );
     await tester.pump();
     expect(
-      find.text('تنسجل جزء من الموعد، ويبقى عليه 200,000\u00a0ر.ي بنفس اليوم'),
+      find.text(
+        'تُسجَّل جزءًا من الموعد، ويبقى عليه 200,000\u00a0ر.ي في اليوم نفسه',
+      ),
       findsOneWidget,
     );
     await tester.ensureVisible(find.byKey(const ValueKey('payment-save')));
@@ -554,11 +556,11 @@ void main() {
     await _open(tester, provider!);
     await _payments(tester);
     // RA-MO-172 (D59): every payment is listed, others' too, so the owner
-    // reads «اللي اندفع», not «اللي دفعتها».
+    // reads «المدفوع», not «اللي دفعتها».
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('money-pay-done')),
-        matching: find.text('اللي اندفع'),
+        matching: find.text('المدفوع'),
       ),
       findsOneWidget,
     );
@@ -571,7 +573,7 @@ void main() {
     expect(find.byKey(const ValueKey('money-paid-p-rev')), findsNothing);
     final old = find.byKey(const ValueKey('money-paid-p-old'));
     await _show(tester, old);
-    expect(_said(tester, old), contains('انعكست'));
+    expect(_said(tester, old), contains('عُكست'));
     final p2 = tester
         .getTopLeft(find.byKey(const ValueKey('money-paid-p-2')))
         .dy;

@@ -260,10 +260,10 @@ export function budgetCategoryExceededRow(
     weddingPlanId: category.weddingPlanId,
     type: NotificationType.BUDGET_CATEGORY_EXCEEDED,
     priority: NotificationPriority.HIGH,
-    title: `بند ${category.name} فات المخطط له`,
+    title: `بند ${category.name} تجاوز المخطط له`,
     body: category.committedAmount.gt(category.allocatedAmount)
-      ? "اتفاقاته صارت أكثر من المخطط."
-      : "تكلفته المتوقعة صارت أكثر من المخصص له.",
+      ? "صارت اتفاقاته أكثر من المخطط."
+      : "صارت تكلفته المتوقعة أكثر من المخصص له.",
     data: {
       budgetCategoryId: category.id,
       weddingPlanId: category.weddingPlanId,
@@ -404,10 +404,10 @@ export function weddingCountdownRow(
 function countdownTitle(daysUntil: number): string {
   if (daysUntil === 0) return "اليوم يوم العرس";
   if (daysUntil === 1) return "العرس غدًا";
-  return `باقي ${dayCountWords(daysUntil)} على العرس`;
+  return `العرس بعد ${dayCountWords(daysUntil)}`;
 }
 
 function countdownBody(daysUntil: number, weddingDate: Date): AddressedText {
   if (daysUntil === 0) return "ألف مبروك!";
-  return `يوم ${weekdayDayMonthWords(weddingDate)}. اللي باقي قبله في الخطة.`;
+  return `يوم ${weekdayDayMonthWords(weddingDate)}. وما بقي قبله في الخطة.`;
 }

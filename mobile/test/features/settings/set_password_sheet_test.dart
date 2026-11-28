@@ -76,7 +76,7 @@ void main() {
       find.byKey(const ValueKey('set-password-new')),
       'abcdefgh',
     );
-    expect(find.text('أرسل رمز لرقمك'), findsOneWidget);
+    expect(find.text('أرسل رمزًا إلى رقمك'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('set-password-save')));
     await tester.pumpAndSettle();
     expect(codeRequests, 1);
@@ -104,7 +104,7 @@ void main() {
     final saved = await pump(
       tester,
       hasPassword: true,
-      error: 'كلمة المرور الحالية غلط.',
+      error: 'كلمة المرور الحالية غير صحيحة.',
     );
     expect(find.text('تغيير كلمة المرور'), findsOneWidget);
     await tester.enterText(
@@ -122,6 +122,6 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('set-password-save')));
     await tester.pumpAndSettle();
     expect(saved, [('abcdefgh', 'old-one', null)]);
-    expect(find.text('كلمة المرور الحالية غلط.'), findsOneWidget);
+    expect(find.text('كلمة المرور الحالية غير صحيحة.'), findsOneWidget);
   });
 }

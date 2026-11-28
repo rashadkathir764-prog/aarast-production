@@ -232,8 +232,8 @@ class ChatProvider extends ChangeNotifier with SessionScopedNotifier {
       return conversation;
     } on TimeoutException {
       _errorMessage = ReaderVoice.say(
-        'فتح المحادثة طوّل أكثر من اللازم. جرّب مرة ثانية.',
-        'فتح المحادثة طوّل أكثر من اللازم. جرّبي مرة ثانية.',
+        'تأخر فتح المحادثة أكثر من اللازم. أعد المحاولة.',
+        'تأخر فتح المحادثة أكثر من اللازم. أعيدي المحاولة.',
       );
     } on ApiException catch (error) {
       _errorMessage = error.message;
@@ -343,10 +343,10 @@ class ChatProvider extends ChangeNotifier with SessionScopedNotifier {
     final conversation = _conversation(conversationId);
     if (conversation?.canSend != true) {
       _errorMessage = conversation?.providerJoined == false
-          ? 'المزود ما دخل المحادثة لسا'
+          ? 'لم يدخل المزوّد المحادثة بعد'
           : ReaderVoice.say(
-              'ما تقدر ترسل رسائل في هذي المحادثة الحين.',
-              'ما تقدرين ترسلين رسائل في هذي المحادثة الحين.',
+              'لا يمكنك إرسال رسائل في هذه المحادثة الآن.',
+              'لا يمكنكِ إرسال رسائل في هذه المحادثة الآن.',
             );
       notifyListeners();
       return false;
@@ -535,7 +535,7 @@ class ChatProvider extends ChangeNotifier with SessionScopedNotifier {
             continue;
           }
           _removeTimelineMessage(item.conversationId, item.localId);
-          _errorMessage = 'رسالة ما وصلت: ${error.message}';
+          _errorMessage = 'رسالة لم تصل: ${error.message}';
           await outbox.write(userId, [
             for (final left in outbox.read(userId))
               left.localId == item.localId ? left.refused(error.message) : left,
@@ -724,7 +724,7 @@ class ChatProvider extends ChangeNotifier with SessionScopedNotifier {
     _counterpartReadAt.remove(conversationId);
     _conversationLoadErrors.add(conversationId);
     if (_activeConversationId == conversationId) {
-      _errorMessage = 'انشالت صلاحيتك على هذي المحادثة.';
+      _errorMessage = 'أُزيلت صلاحيتك على هذه المحادثة.';
     }
     notifyListeners();
   }

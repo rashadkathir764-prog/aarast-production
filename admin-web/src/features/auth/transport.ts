@@ -87,7 +87,7 @@ export async function startAdminLogin(
       !/^[a-f0-9]{64}$/.test(response.challengeToken) ||
       !isOtpDeliveryStatus(response.deliveryStatus)
     ) {
-      throw new Error('تعذر بدء التحقق بخطوتين');
+      throw new Error('لم نتمكن من بدء التحقق بخطوتين');
     }
     return response;
   } catch (error) {
@@ -135,7 +135,7 @@ export async function requestAdminPasswordReset(
       response.retryAfterSeconds < 0 ||
       !isOtpDeliveryStatus(response.deliveryStatus)
     ) {
-      throw new Error('تعذر بدء استعادة كلمة المرور');
+      throw new Error('لم نتمكن من بدء استعادة كلمة المرور');
     }
     return response;
   } catch (error) {
@@ -167,7 +167,7 @@ export async function verifyAdminPasswordReset(
       },
     );
     if (response.verified !== true) {
-      throw new Error('تعذر التحقق من الرمز');
+      throw new Error('لم نتمكن من التحقق من الرمز');
     }
   } catch (error) {
     throw mapPasswordResetVerifyError(error);
@@ -189,7 +189,7 @@ export async function confirmAdminPasswordReset(
       },
     );
     if (response.reset !== true) {
-      throw new Error('تعذر تغيير كلمة المرور');
+      throw new Error('لم نتمكن من تغيير كلمة المرور');
     }
     clearAdminAccessToken();
   } catch (error) {
@@ -224,7 +224,7 @@ function acceptAdminSession(response: AdminSession): AdminUser {
   }
   if (!response.accessToken) {
     clearAdminAccessToken();
-    throw new Error('تعذر الاتصال بالخادم');
+    throw new Error('لم نتمكن من الاتصال بالخادم');
   }
   setAdminAccessToken(response.accessToken);
   return response.user;
@@ -241,14 +241,14 @@ function mapLoginError(error: unknown): Error {
     if (error.status === 429) {
       // The admin route answers 429 for repeated wrong passwords and also
       // while the one-minute gap between two WhatsApp codes is running.
-      return new Error('انتظر دقيقة ثم حاول مرة أخرى.');
+      return new Error('انتظر دقيقة ثم أعد المحاولة.');
     }
-    return new Error('حدث خطأ في الخادم. حاول مرة أخرى بعد قليل.');
+    return new Error('لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.');
   }
-  if (error instanceof Error && error.message === 'تعذر بدء التحقق بخطوتين') {
+  if (error instanceof Error && error.message === 'لم نتمكن من بدء التحقق بخطوتين') {
     return error;
   }
-  return new Error('تعذر الاتصال بالخادم');
+  return new Error('لم نتمكن من الاتصال بالخادم');
 }
 
 function mapMfaError(error: unknown): Error {
@@ -259,9 +259,9 @@ function mapMfaError(error: unknown): Error {
     return new Error('رمز التحقق غير صحيح أو انتهت صلاحيته');
   }
   if (error instanceof ApiError && error.status === 429) {
-    return new Error('محاولات تحقق كثيرة. انتظر قليلًا ثم حاول مرة أخرى.');
+    return new Error('محاولات تحقق كثيرة. انتظر قليلًا ثم أعد المحاولة.');
   }
-  return new Error('تعذر إكمال التحقق. حاول مرة أخرى.');
+  return new Error('لم نتمكن من إكمال التحقق. أعد المحاولة.');
 }
 
 function mapPasswordResetRequestError(error: unknown): Error {
@@ -269,21 +269,21 @@ function mapPasswordResetRequestError(error: unknown): Error {
     return new Error(otpDeliveryUnavailableMessage);
   }
   if (error instanceof ApiError && error.status === 429) {
-    return new Error('طلبات استعادة كثيرة. انتظر قليلًا ثم حاول مرة أخرى.');
+    return new Error('طلبات استعادة كثيرة. انتظر قليلًا ثم أعد المحاولة.');
   }
   if (error instanceof ApiError && error.status === 400) {
-    return new Error('تحقق من رقم الهاتف ثم حاول مرة أخرى.');
+    return new Error('تحقق من رقم الهاتف ثم أعد المحاولة.');
   }
   if (error instanceof ApiError) {
-    return new Error('حدث خطأ في الخادم. حاول مرة أخرى بعد قليل.');
+    return new Error('لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.');
   }
   if (
     error instanceof Error &&
-    error.message === 'تعذر بدء استعادة كلمة المرور'
+    error.message === 'لم نتمكن من بدء استعادة كلمة المرور'
   ) {
     return error;
   }
-  return new Error('تعذر الاتصال بالخادم');
+  return new Error('لم نتمكن من الاتصال بالخادم');
 }
 
 function mapPasswordResetVerifyError(error: unknown): Error {
@@ -297,12 +297,12 @@ function mapPasswordResetVerifyError(error: unknown): Error {
     return new Error('محاولات تحقق كثيرة. انتظر قليلًا ثم ابدأ طلبًا جديدًا.');
   }
   if (error instanceof ApiError) {
-    return new Error('حدث خطأ في الخادم. حاول مرة أخرى بعد قليل.');
+    return new Error('لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.');
   }
-  if (error instanceof Error && error.message === 'تعذر التحقق من الرمز') {
+  if (error instanceof Error && error.message === 'لم نتمكن من التحقق من الرمز') {
     return error;
   }
-  return new Error('تعذر الاتصال بالخادم');
+  return new Error('لم نتمكن من الاتصال بالخادم');
 }
 
 function mapPasswordResetConfirmError(error: unknown): Error {
@@ -316,19 +316,19 @@ function mapPasswordResetConfirmError(error: unknown): Error {
     return new Error('محاولات تحقق كثيرة. انتظر قليلًا ثم ابدأ طلبًا جديدًا.');
   }
   if (error instanceof ApiError) {
-    return new Error('حدث خطأ في الخادم. حاول مرة أخرى بعد قليل.');
+    return new Error('لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.');
   }
   if (
     error instanceof Error &&
-    error.message === 'تعذر تغيير كلمة المرور'
+    error.message === 'لم نتمكن من تغيير كلمة المرور'
   ) {
     return error;
   }
-  return new Error('تعذر الاتصال بالخادم');
+  return new Error('لم نتمكن من الاتصال بالخادم');
 }
 
 const otpDeliveryUnavailableMessage =
-  'خدمة رمز التحقق غير متاحة حاليًا. حاول بعد قليل.';
+  'خدمة رمز التحقق غير متاحة الآن. أعد المحاولة بعد قليل.';
 
 function isOtpDeliveryUnavailable(error: ApiError): boolean {
   return error.code === 'OTP_DELIVERY_UNAVAILABLE';

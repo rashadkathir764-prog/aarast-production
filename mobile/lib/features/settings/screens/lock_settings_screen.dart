@@ -48,8 +48,8 @@ class _LockSettingsScreenState extends State<LockSettingsScreen> {
     if (controller == null || controller.userId == null) {
       body = Text(
         context.say(
-          'ادخل حسابك أول عشان تقفل التطبيق برمز.',
-          'ادخلي حسابك أول عشان تقفلين التطبيق برمز.',
+          'ادخل حسابك أولًا لتقفل التطبيق برمز.',
+          'ادخلي حسابك أولًا لتقفلي التطبيق برمز.',
         ),
         textAlign: TextAlign.center,
         style: JourneyType.of(JourneyType.lead, color: AarastV3Color.onPrimary),
@@ -72,14 +72,14 @@ class _LockSettingsScreenState extends State<LockSettingsScreen> {
           Text(
             wait > Duration.zero
                 ? context.say(
-                    'جرّب بعد ${wait.inSeconds + 1} ثانية.',
-                    'جرّبي بعد ${wait.inSeconds + 1} ثانية.',
+                    'أعد المحاولة بعد ${wait.inSeconds + 1} ثانية.',
+                    'أعيدي المحاولة بعد ${wait.inSeconds + 1} ثانية.',
                   )
                 : _wrongCode
-                ? 'الرمز غلط.'
+                ? 'الرمز غير صحيح.'
                 : action == _AfterCode.turnOff
-                ? 'عشان نتأكد إنك صاحب الجوال قبل ما نشيل القفل.'
-                : 'عشان نتأكد إنك صاحب الجوال قبل ما نغيّره.',
+                ? 'لنتأكد أنك صاحب الجوال قبل إزالة القفل.'
+                : 'لنتأكد أنك صاحب الجوال قبل تغييره.',
             key: const Key('lock-confirm-line'),
             textAlign: TextAlign.center,
             style: JourneyType.of(
@@ -112,12 +112,15 @@ class _LockSettingsScreenState extends State<LockSettingsScreen> {
           Text(
             _mismatch
                 ? context.say(
-                    'الرمزين مختلفين، ابدأ من جديد',
-                    'الرمزين مختلفين، ابدئي من جديد',
+                    'الرمزان مختلفان، ابدأ من جديد',
+                    'الرمزان مختلفان، ابدئي من جديد',
                   )
                 : _first == null
-                ? context.say('اختر رمز من 4 أرقام', 'اختاري رمز من 4 أرقام')
-                : context.say('اكتبه مرة ثانية', 'اكتبيه مرة ثانية'),
+                ? context.say(
+                    'اختر رمزًا من 4 أرقام',
+                    'اختاري رمزًا من 4 أرقام',
+                  )
+                : context.say('اكتبه مجددًا', 'اكتبيه مجددًا'),
             textAlign: TextAlign.center,
             style: JourneyType.of(
               JourneyType.lead,
@@ -128,9 +131,9 @@ class _LockSettingsScreenState extends State<LockSettingsScreen> {
           const SizedBox(height: AarastV3Space.x1),
           Text(
             context.say(
-              'لا تستخدم تاريخ ميلاد أو رقم يعرفه غيرك.',
+              'لا تستخدم تاريخ ميلاد أو رقمًا يعرفه غيرك.',
               // «لا» forbids: the jussive, «لا تستخدمي».
-              'لا تستخدمي تاريخ ميلاد أو رقم يعرفه غيرك.',
+              'لا تستخدمي تاريخ ميلاد أو رقمًا يعرفه غيرك.',
             ),
             textAlign: TextAlign.center,
             style: JourneyType.of(
@@ -158,7 +161,7 @@ class _LockSettingsScreenState extends State<LockSettingsScreen> {
           ),
           const SizedBox(height: AarastV3Space.x3),
           Text(
-            'التطبيق مقفول برمزك',
+            'التطبيق مقفل برمزك',
             textAlign: TextAlign.center,
             style: JourneyType.of(
               JourneyType.lead,
@@ -169,8 +172,8 @@ class _LockSettingsScreenState extends State<LockSettingsScreen> {
           const SizedBox(height: AarastV3Space.x1),
           Text(
             context.say(
-              'نطلبه لما تفتح التطبيق، وبعد دقيقة برّاه.',
-              'نطلبه لما تفتحين التطبيق، وبعد دقيقة برّاه.',
+              'نطلبه حين تفتح التطبيق، وبعد دقيقة خارجه.',
+              'نطلبه حين تفتحين التطبيق، وبعد دقيقة خارجه.',
             ),
             textAlign: TextAlign.center,
             style: JourneyType.of(
@@ -194,7 +197,7 @@ class _LockSettingsScreenState extends State<LockSettingsScreen> {
           Center(
             child: JourneyTextAction(
               key: const Key('lock-turn-off'),
-              label: context.say('شيل القفل', 'شيلي القفل'),
+              label: context.say('أزل القفل', 'أزيلي القفل'),
               color: AarastV3Color.onPrimary,
               onPressed: () => setState(() {
                 _confirming = _AfterCode.turnOff;
@@ -256,7 +259,7 @@ class _LockSettingsScreenState extends State<LockSettingsScreen> {
       _choosing = false;
       _first = null;
     });
-    AarastToast.showSuccess(context, 'انقفل التطبيق برمزك.');
+    AarastToast.showSuccess(context, 'قُفل التطبيق برمزك.');
   }
 
   Future<void> _confirmed(
@@ -289,7 +292,7 @@ class _LockSettingsScreenState extends State<LockSettingsScreen> {
   Future<void> _turnOff(AppLockController lock) async {
     await lock.disable();
     if (!mounted) return;
-    AarastToast.showInfo(context, 'شلنا قفل التطبيق.');
+    AarastToast.showInfo(context, 'أزلنا قفل التطبيق.');
     _close();
   }
 

@@ -128,31 +128,31 @@ describe('a17 featured placements', () => {
     expect(hall).toHaveTextContent('31 ديسمبر');
     expect(hall).toHaveTextContent('كاش · 3 شهور');
     expect(hall).toHaveTextContent('سجّلها نادية');
-    expect(hall).toHaveTextContent('شغّال');
+    expect(hall).toHaveTextContent('جارٍ');
     const studio = screen.getByText('استوديو ضوء صنعاء').closest('tr') as HTMLElement;
-    expect(studio).toHaveTextContent('خلص');
+    expect(studio).toHaveTextContent('انتهى');
     expect(studio).not.toHaveTextContent('ذكّره');
     expect(screen.getByText('361')).toBeVisible();
     expect(screen.getByText('ظهور عادي')).toBeVisible();
-    expect(screen.getByText('فوق في القسم والمدينة')).toBeVisible();
+    expect(screen.getByText('في الأعلى في القسم والمدينة')).toBeVisible();
     expect(screen.getByText('تنتهي هذا الأسبوع')).toBeVisible();
     expect(screen.queryByText('احترافي')).not.toBeInTheDocument();
     expect(screen.queryByText('ينتظر الدفع')).not.toBeInTheDocument();
-    expect(screen.getByText(/التطبيق ما يستلم فلوس/)).toBeVisible();
+    expect(screen.getByText(/التطبيق لا يستلم أموالًا. كل تفعيل/)).toBeVisible();
     // The table lists what runs or is booked, under a title that says so.
     expect(getFeaturedPeriods).toHaveBeenCalledWith({ state: 'CURRENT', page: 1, limit: 50 });
-    expect(screen.getByRole('table', { name: 'الشغّالة والمحجوزة' })).toBeVisible();
+    expect(screen.getByRole('table', { name: 'الجارية والمحجوزة' })).toBeVisible();
   });
 
   it('lists the finished placements behind their own filter', async () => {
     renderPage();
     await screen.findByText('قاعة سبأ');
-    fireEvent.click(screen.getByRole('button', { name: 'اللي خلصت' }));
+    fireEvent.click(screen.getByRole('button', { name: 'المنتهية' }));
     await waitFor(() =>
       expect(getFeaturedPeriods).toHaveBeenLastCalledWith({ state: 'FINISHED', page: 1, limit: 50 }),
     );
-    expect(await screen.findByRole('table', { name: 'اللي خلصت' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'اللي خلصت' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByRole('table', { name: 'المنتهية' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'المنتهية' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('says «مو ظاهر للعرسان» instead of «شغّال» when customers cannot find the provider', async () => {
@@ -165,8 +165,8 @@ describe('a17 featured placements', () => {
     });
     renderPage();
     const hall = (await screen.findByText('قاعة سبأ')).closest('tr') as HTMLElement;
-    expect(hall).toHaveTextContent('مو ظاهر للعرسان');
-    expect(hall).not.toHaveTextContent('شغّال');
+    expect(hall).toHaveTextContent('لا يظهر للعرسان');
+    expect(hall).not.toHaveTextContent('جارٍ');
   });
 
   it('records a placement for an active provider from today to the chosen last day', async () => {
@@ -180,7 +180,7 @@ describe('a17 featured placements', () => {
     vi.mocked(grantFeaturedPeriod).mockResolvedValue(period({ id: 'p3' }));
     renderPage();
     await screen.findByText('قاعة سبأ');
-    fireEvent.click(screen.getByRole('button', { name: 'فعّل باقة لمزود' }));
+    fireEvent.click(screen.getByRole('button', { name: 'فعّل باقة لمزوّد' }));
     const dialog = screen.getByRole('dialog', { name: 'فعّل باقة «مميز»' });
     fireEvent.change(within(dialog).getByPlaceholderText('ابحث باسم النشاط أو الرقم'), {
       target: { value: 'سبأ' },
@@ -188,13 +188,13 @@ describe('a17 featured placements', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'ابحث' }));
     fireEvent.click(await within(dialog).findByRole('button', { name: 'قاعة سبأ' }));
     expect(getProviders).toHaveBeenCalledWith({ status: 'ACTIVE', search: 'سبأ', limit: 8 });
-    expect(within(dialog).getByText(/التطبيق ما يستلم فلوس، ولا يسجّل مبلغ/)).toBeVisible();
+    expect(within(dialog).getByText(/التطبيق لا يستلم أموالًا، ولا يسجّل مبلغًا/)).toBeVisible();
     fireEvent.change(within(dialog).getByLabelText('آخر يوم'), { target: { value: '2026-12-31' } });
-    fireEvent.change(within(dialog).getByLabelText('كيف دفع برا التطبيق (اختياري)'), {
+    fireEvent.change(within(dialog).getByLabelText('كيف دفع خارج التطبيق (اختياري)'), {
       target: { value: 'كاش · 3 شهور' },
     });
     // The truth: he comes up with the featured, not «أول في قسمه ومدينته».
-    expect(within(dialog).getByText(/من 25 أكتوبر لين 31 ديسمبر يطلع مع المميزين أول/)).toBeVisible();
+    expect(within(dialog).getByText(/من 25 أكتوبر إلى 31 ديسمبر يظهر أولًا مع المميزين/)).toBeVisible();
     expect(within(dialog).queryByText(/قسمه ومدينته/)).not.toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('button', { name: 'فعّل' }));
     await waitFor(() =>
@@ -215,7 +215,7 @@ describe('a17 featured placements', () => {
     });
     renderPage();
     await screen.findByText('قاعة سبأ');
-    fireEvent.click(screen.getByRole('button', { name: 'فعّل باقة لمزود' }));
+    fireEvent.click(screen.getByRole('button', { name: 'فعّل باقة لمزوّد' }));
     const dialog = screen.getByRole('dialog', { name: 'فعّل باقة «مميز»' });
     fireEvent.change(within(dialog).getByPlaceholderText('ابحث باسم النشاط أو الرقم'), {
       target: { value: 'سبأ' },
@@ -225,7 +225,7 @@ describe('a17 featured placements', () => {
     fireEvent.change(within(dialog).getByLabelText('آخر يوم'), { target: { value: '' } });
     expect(screen.getByRole('dialog', { name: 'فعّل باقة «مميز»' })).toBeVisible();
     expect(within(dialog).getByRole('button', { name: 'فعّل' })).toBeDisabled();
-    fireEvent.click(within(dialog).getByLabelText('يبدأ يوم ثاني'));
+    fireEvent.click(within(dialog).getByLabelText('يبدأ في يوم آخر'));
     fireEvent.change(within(dialog).getByLabelText('آخر يوم'), { target: { value: '2026-12-31' } });
     fireEvent.change(within(dialog).getByLabelText('أول يوم'), { target: { value: '' } });
     expect(screen.getByRole('dialog', { name: 'فعّل باقة «مميز»' })).toBeVisible();
@@ -246,7 +246,7 @@ describe('a17 featured placements', () => {
       expect(grantFeaturedPeriod).toHaveBeenCalledWith('hall', { endsOn: '2027-01-31', startsOn: '2027-01-01' }),
     );
     expect(
-      await within(dialog).findByText('عنده ظهور مميز في نفس الأيام. خلّ الجديد يبدأ بعد آخر يوم في الحالي.'),
+      await within(dialog).findByText('عنده ظهور مميز في الأيام نفسها. اجعل الجديد يبدأ بعد آخر يوم في الحالي.'),
     ).toBeVisible();
   });
 
@@ -259,18 +259,18 @@ describe('a17 featured placements', () => {
     fireEvent.click(within(hall).getByRole('button', { name: 'جدّد' }));
     const dialog = screen.getByRole('dialog', { name: 'فعّل باقة «مميز»' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'فعّل' }));
-    expect(await within(dialog).findByText(/المزود مو ظاهر للعرسان: ما عنده خدمة شغّالة/)).toBeVisible();
+    expect(await within(dialog).findByText(/المزوّد لا يظهر للعرسان: ليست له خدمة مفعّلة/)).toBeVisible();
   });
 
   it('stops an active placement with a note the provider reads', async () => {
     vi.mocked(endFeaturedPeriod).mockResolvedValue(period({ id: 'p1', state: 'ENDED' }));
     renderPage();
     const hall = (await screen.findByText('قاعة سبأ')).closest('tr') as HTMLElement;
-    fireEvent.click(within(hall).getByRole('button', { name: 'وقّفه' }));
+    fireEvent.click(within(hall).getByRole('button', { name: 'أوقفه' }));
     const dialog = screen.getByRole('dialog', { name: 'نوقّف ظهور «قاعة سبأ» المميز؟' });
-    expect(dialog).toHaveTextContent('التطبيق ما يرجّع فلوس');
+    expect(dialog).toHaveTextContent('التطبيق لا يعيد أموالًا');
     fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'طلب يوقفها' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'وقّفه' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'أوقفه' }));
     await waitFor(() => expect(endFeaturedPeriod).toHaveBeenCalledWith('p1', 'طلب يوقفها'));
   });
 
@@ -278,8 +278,8 @@ describe('a17 featured placements', () => {
     authState.adminPermissions = [AdminPermission.PROVIDERS_READ];
     renderPage();
     await screen.findByText('قاعة سبأ');
-    expect(screen.queryByRole('button', { name: 'فعّل باقة لمزود' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'وقّفه' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'فعّل باقة لمزوّد' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'أوقفه' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'جدّد' })).not.toBeInTheDocument();
   });
 

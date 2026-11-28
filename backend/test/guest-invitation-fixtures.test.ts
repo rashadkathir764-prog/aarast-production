@@ -329,7 +329,7 @@ test("the cases mean what they are named for", () => {
   assert.match(texts[2], /تتشرف أم رضوان بدعوتكن لحضور/);
   assert.match(texts[3], /لحضور الغداء في عرس رضوان\./);
   // A change asks «من جديد» only of who confirmed before it.
-  assert.match(texts[5], /نرجو تأكيد حضورك من الرابط:/);
-  assert.match(texts[6], /نرجو تأكيد حضورك من جديد من الرابط:/);
+  assert.match(texts[5], /ننتظر تأكيد حضورك من الرابط:/);
+  assert.match(texts[6], /ننتظر تأكيد حضورك من جديد من الرابط:/);
   assert.doesNotMatch(texts[9], /maps\.app/);
 });

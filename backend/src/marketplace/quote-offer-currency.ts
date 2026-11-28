@@ -37,8 +37,8 @@ export function quoteOfferCurrencyMismatch(
         : textFor(
             form,
             gendered(
-              `هذا العرض بعملة غير عملة خطتك (${name}). اطلب من المزود يرسله بـ${name}.`,
-              `هذا العرض بعملة غير عملة خطتك (${name}). اطلبي من المزود يرسله بـ${name}.`,
+              `هذا العرض بعملة غير عملة خطتك (${name}). اطلب من المزوّد أن يرسله بـ${name}.`,
+              `هذا العرض بعملة غير عملة خطتك (${name}). اطلبي من المزوّد أن يرسله بـ${name}.`,
             ),
           ),
     planCurrency: planCurrency.trim().toUpperCase(),

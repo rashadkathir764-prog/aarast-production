@@ -81,7 +81,9 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
               ? null
               : JourneyNote(
                   key: const Key('provider-register-error'),
-                  text: offline ? 'ما قدرنا نرسل الرمز، النت ما وصل.' : error,
+                  text: offline
+                      ? 'لم نتمكن من إرسال الرمز، فلا اتصال الآن.'
+                      : error,
                   icon: offline ? LucideIcons.wifiOff : LucideIcons.alertCircle,
                   color: AarastV3Color.danger,
                   soft: AarastV3Color.dangerSoft,
@@ -92,7 +94,7 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
             label: auth.phoneProofFor(_phoneController.text) != null
                 ? 'إنشاء الحساب'
                 : offline
-                ? context.say('أرسل الرمز مرة ثانية', 'أرسلي الرمز مرة ثانية')
+                ? context.say('أرسل الرمز مجددًا', 'أرسلي الرمز مجددًا')
                 : context.say('أرسل الرمز', 'أرسلي الرمز'),
             expand: true,
             large: true,
@@ -110,7 +112,7 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
           JourneyStepBar(onBack: _back),
           const JourneyEntryQuestion(
             question: 'استقبال طلبات العرسان',
-            help: 'مكان لنشاطك في اعّرست، توصل منه طلبات عروض الأسعار.',
+            help: 'مكان لنشاطك في اعّرست، تصلك منه طلبات عروض الأسعار.',
           ),
           const SizedBox(height: AarastV3Space.x5),
           JourneyTextField(
@@ -120,7 +122,7 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
             controller: _nameController,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.name],
-            helper: 'اسم النشاط في الخطوة الجاية',
+            helper: 'اسم النشاط في الخطوة التالية',
             helperColor: AarastV3Color.textMuted,
             errorText: _nameError,
             onChanged: _edited,

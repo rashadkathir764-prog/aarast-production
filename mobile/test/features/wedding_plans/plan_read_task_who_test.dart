@@ -23,7 +23,7 @@ void main() {
     );
     expect(
       task({'kind': 'YOU', 'firstName': 'صالح'}).whoLine(ownerWord: 'محمد'),
-      'هذي المهمة عليك',
+      'هذه المهمة عليك',
     );
   });
 

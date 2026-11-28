@@ -96,8 +96,8 @@ Future<PlanQuickAddKind?> showPlanQuickAddSheet(
     context: context,
     useRootNavigator: true,
     builder: (sheetContext) => JourneySheetBody(
-      title: context.say('ايش تضيف؟', 'ايش تضيفين؟'),
-      subtitle: 'الأنسب لخطتك الحين أول وحدة.',
+      title: context.say('ماذا تضيف؟', 'ماذا تضيفين؟'),
+      subtitle: 'الأنسب لخطتك الآن في أول القائمة.',
       children: [
         JourneyList(
           children: [
@@ -113,7 +113,7 @@ Future<PlanQuickAddKind?> showPlanQuickAddSheet(
                 ),
                 trailing: action.recommended
                     ? JourneyTag(
-                        label: 'الأنسب الحين',
+                        label: 'الأنسب الآن',
                         color: action.kind.section.colorOf(context),
                         soft: action.kind.section.softOf(context),
                       )

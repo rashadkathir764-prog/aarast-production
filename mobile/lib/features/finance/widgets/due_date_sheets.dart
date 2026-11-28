@@ -80,13 +80,13 @@ class _MoveDueDateSheetState extends State<MoveDueDateSheet> {
     ];
     final party = widget.party?.trim();
     return JourneySheetBody(
-      title: 'اتفقتوا على موعد ثاني؟',
+      title: 'اتفقتم على موعد آخر؟',
       subtitle:
-          '${widget.title} · موعدها الحين ${formatArabicWeekdayDayMonth(due)}. '
-          '${context.say('غيّره', 'غيّريه')} بس لما ${context.say('تتفق', 'تتفقين')}'
-          '${party == null || party.isEmpty ? '' : ' مع «$party»'} على يوم ثاني: '
-          'الدفعة ما تعتبر متأخرة لين الموعد الجديد. '
-          '${context.say('ولو تشتي', 'ولو تشتين')} بس نذكّرك في يوم ثاني، غيّر التذكير.',
+          '${widget.title} · موعدها الآن ${formatArabicWeekdayDayMonth(due)}. '
+          '${context.say('غيّره', 'غيّريه')} فقط حين ${context.say('تتفق', 'تتفقين')}'
+          '${party == null || party.isEmpty ? '' : ' مع «$party»'} على يوم آخر: '
+          'لا تُعدّ الدفعة متأخرة حتى الموعد الجديد. '
+          '${context.say('وإن أردت', 'وإن أردتِ')} تذكيرًا في يوم آخر فقط، فتغيير التذكير يكفي.',
       children: [
         Wrap(
           spacing: AarastV3Space.x2,
@@ -101,7 +101,7 @@ class _MoveDueDateSheetState extends State<MoveDueDateSheet> {
               ),
             JourneyChip(
               key: const ValueKey('money-move-other'),
-              label: 'تاريخ ثاني',
+              label: 'تاريخ آخر',
               icon: LucideIcons.calendarDays,
               selected:
                   _day != null &&
@@ -123,7 +123,7 @@ class _MoveDueDateSheetState extends State<MoveDueDateSheet> {
         const SizedBox(height: AarastV3Space.x4),
         JourneyButton(
           key: const ValueKey('money-move-save'),
-          label: 'اتفقنا على هالموعد',
+          label: 'اتفقنا على هذا الموعد',
           loading: _saving,
           onPressed: _day == null || _saving ? null : _save,
         ),
@@ -207,7 +207,7 @@ class _DueReminderSheetState extends State<DueReminderSheet> {
           children: [
             JourneyChip(
               key: const ValueKey('money-remind-usual'),
-              label: 'مثل العادة',
+              label: 'كالمعتاد',
               selected: _day == null,
               onTap: () => setState(() => _day = null),
             ),
@@ -221,7 +221,7 @@ class _DueReminderSheetState extends State<DueReminderSheet> {
             if (!due.isBefore(today))
               JourneyChip(
                 key: const ValueKey('money-remind-other'),
-                label: 'يوم ثاني',
+                label: 'يوم آخر',
                 icon: LucideIcons.calendarDays,
                 selected:
                     _day != null &&
@@ -235,7 +235,7 @@ class _DueReminderSheetState extends State<DueReminderSheet> {
         const SizedBox(height: AarastV3Space.x2),
         Text(
           _day == null
-              ? 'نذكّرك قبل موعدها بأيام، مثل كل الدفعات.'
+              ? 'نذكّرك قبل موعدها بأيام، ككل الدفعات.'
               : 'نذكّرك ${formatArabicWeekdayDayMonth(_day!)}.',
           key: const ValueKey('money-remind-chosen'),
           style: JourneyType.of(

@@ -54,7 +54,7 @@ class QuoteRequestScreen extends StatefulWidget {
 
 /// The times of day a request can name; it reaches the provider in the
 /// message, since a request has no time of its own.
-const _periods = ['الصبح', 'الظهر', 'الليل · بعد المغرب'];
+const _periods = ['الصباح', 'الظهر', 'الليل · بعد المغرب'];
 
 class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
   final _guestCountController = TextEditingController();
@@ -229,17 +229,20 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
               phase: JourneyListPhase.empty,
               section: JourneySection.providers,
               emptyIcon: LucideIcons.logIn,
-              emptyTitle: context.say('ادخل حسابك أول', 'ادخلي حسابك أول'),
+              emptyTitle: context.say(
+                'ادخل إلى حسابك أولًا',
+                'ادخلي إلى حسابك أولًا',
+              ),
               emptyMessage: context.say(
-                'الطلب يوصل المزود من حسابك، وتتابعه منه.',
-                'الطلب يوصل المزود من حسابك، وتتابعينه منه.',
+                'الطلب يصل إلى المزوّد من حسابك، وتتابعه منه.',
+                'الطلب يصل إلى المزوّد من حسابك، وتتابعينه منه.',
               ),
               emptyAction: context.say('ادخل', 'ادخلي'),
               onEmptyAction: () => context.go(AppRouter.login),
             )
           else ...[
             if (services.isNotEmpty) ...[
-              _Label(context.say('ايش تحتاج؟', 'ايش تحتاجين؟')),
+              _Label(context.say('ماذا تحتاج؟', 'ماذا تحتاجين؟')),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -319,7 +322,7 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
               key: const Key('quote-message'),
               label: 'كلمة لهم (اختياري)',
               controller: _messageController,
-              hint: 'أي تفصيل يهمّك يعرفوه',
+              hint: 'أي تفصيل يهمّك أن يعرفوه',
               maxLength: 250,
               minLines: 1,
               maxLines: 3,
@@ -342,7 +345,7 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
                       title:
                           '${context.say('شاركهم', 'شاركيهم')} بندك: '
                           '${_shownAmount(_amountLabel(budget.allocatedValue, plans, selectedPlanId))}',
-                      subtitle: 'يساعدهم يعطونك عرض على قدّك',
+                      subtitle: 'يساعدهم أن يقدّموا لك عرضًا ضمن بندك',
                       value: _shareBudget,
                       onChanged: (value) {
                         setState(() => _shareBudget = value);
@@ -352,7 +355,7 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
                   _ShareRow(
                     toggleKey: const Key('quote-share-contact'),
                     title: '${context.say('شاركهم', 'شاركيهم')} رقمك',
-                    subtitle: 'غير كذا يكلمونك من الرسائل بس',
+                    subtitle: 'وإلا يكلمونك في المحادثات فقط',
                     value: _shareContact,
                     onChanged: (value) {
                       setState(() => _shareContactChoice = value);
@@ -368,21 +371,21 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
               text: context.journeyProfile.isBride
                   ? (budget != null
                         ? context.say(
-                            'بندك يوصلهم وتقدر تطفّيه، ورقمك ما يوصلهم إلا لو شغّلته. والطلب ينتهي لو ما ردوا خلال 7 أيام.',
-                            'بندك يوصلهم وتقدرين تطفّينه، ورقمك ما يوصلهم إلا لو شغّلتيه. والطلب ينتهي لو ما ردوا خلال 7 أيام.',
+                            'بندك يصلهم ويمكنك إيقافه، ورقمك لا يصلهم إلا إن فعّلته. والطلب ينتهي إن لم يردّوا خلال 7 أيام.',
+                            'بندك يصلهم ويمكنكِ إيقافه، ورقمك لا يصلهم إلا إن فعّلتِه. والطلب ينتهي إن لم يردّوا خلال 7 أيام.',
                           )
                         : context.say(
-                            'رقمك ما يوصلهم إلا لو شغّلته. والطلب ينتهي لو ما ردوا خلال 7 أيام.',
-                            'رقمك ما يوصلهم إلا لو شغّلتيه. والطلب ينتهي لو ما ردوا خلال 7 أيام.',
+                            'رقمك لا يصلهم إلا إن فعّلته. والطلب ينتهي إن لم يردّوا خلال 7 أيام.',
+                            'رقمك لا يصلهم إلا إن فعّلتِه. والطلب ينتهي إن لم يردّوا خلال 7 أيام.',
                           ))
                   : budget != null
                   ? context.say(
-                      'بندك ورقمك يوصلونهم، وتقدر تطفّي أي واحد قبل ما ترسل. والطلب ينتهي لو ما ردوا خلال 7 أيام.',
-                      'بندك ورقمك يوصلونهم، وتقدرين تطفّين أي واحد قبل ما ترسلين. والطلب ينتهي لو ما ردوا خلال 7 أيام.',
+                      'بندك ورقمك يصلانهم، ويمكنك إيقاف أيٍّ منهما قبل أن ترسل. والطلب ينتهي إن لم يردّوا خلال 7 أيام.',
+                      'بندك ورقمك يصلانهم، ويمكنكِ إيقاف أيٍّ منهما قبل أن ترسلي. والطلب ينتهي إن لم يردّوا خلال 7 أيام.',
                     )
                   : context.say(
-                      'رقمك يوصلهم، وتقدر تطفّيه قبل ما ترسل. والطلب ينتهي لو ما ردوا خلال 7 أيام.',
-                      'رقمك يوصلهم، وتقدرين تطفّينه قبل ما ترسلين. والطلب ينتهي لو ما ردوا خلال 7 أيام.',
+                      'رقمك يصلهم، ويمكنك إيقافه قبل أن ترسل. والطلب ينتهي إن لم يردّوا خلال 7 أيام.',
+                      'رقمك يصلهم، ويمكنكِ إيقافه قبل أن ترسلي. والطلب ينتهي إن لم يردّوا خلال 7 أيام.',
                     ),
               icon: LucideIcons.lock,
               color: context.accent.primary,
@@ -403,7 +406,7 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
                 Center(
                   child: JourneyTextAction(
                     key: const Key('continue-active-quote'),
-                    label: context.say('كمّل طلبك الحالي', 'كمّلي طلبك الحالي'),
+                    label: context.say('أكمل طلبك الحالي', 'أكملي طلبك الحالي'),
                     icon: LucideIcons.messageCircle,
                     color: context.accent.primary,
                     onPressed: () =>
@@ -724,8 +727,8 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
       AarastToast.showError(
         context,
         context.say(
-          'افتح خطتك أول، وبعدين اطلب العرض.',
-          'افتحي خطتك أول، وبعدين اطلبي العرض.',
+          'افتح خطتك أولًا، ثم اطلب العرض.',
+          'افتحي خطتك أولًا، ثم اطلبي العرض.',
         ),
       );
       return;
@@ -761,13 +764,13 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
       if (!mounted) return;
       final createdQuote = marketplace.lastCreatedQuote;
       final responsePlanId = createdQuote?.weddingPlanId?.trim();
-      AarastFormSuccess.show(context, message: 'وصل طلبك للمزود.');
+      AarastFormSuccess.show(context, message: 'وصل طلبك إلى المزوّد.');
       if (responsePlanId != null &&
           responsePlanId.isNotEmpty &&
           responsePlanId != selectedPlanId) {
         AarastToast.showError(
           context,
-          'ما قدرنا نتأكد إن الطلب في خطتك المفتوحة.',
+          'لم نتمكن من التأكد أن الطلب في خطتك المفتوحة.',
         );
         return;
       }
@@ -845,7 +848,7 @@ class _GuestsSheetState extends State<_GuestsSheet> {
       title: null,
       children: [
         JourneyTextField(
-          label: context.say('كم ضيف تقريبًا؟', 'كم ضيفة تقريبًا؟'),
+          label: context.say('كم ضيفًا تقريبًا؟', 'كم ضيفة تقريبًا؟'),
           controller: _controller,
           keyboardType: TextInputType.number,
           inputFormatters: [LatinDigitsFormatter()],
@@ -853,7 +856,7 @@ class _GuestsSheetState extends State<_GuestsSheet> {
         ),
         const SizedBox(height: AarastV3Space.x3),
         JourneyButton(
-          label: 'تمام',
+          label: 'حسنًا',
           background: context.accent.primary,
           large: true,
           expand: true,
@@ -967,7 +970,7 @@ class _PlanRow extends StatelessWidget {
     return AarastPressable(
       onTap: onEdit,
       semanticLabel:
-          '$label، ${value ?? context.say('ما حددت', 'ما حددتِ')}، ${context.say('غيّر', 'غيّري')}',
+          '$label، ${value ?? context.say('لم تحدد', 'لم تحددي')}، ${context.say('غيّر', 'غيّري')}',
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AarastV3Space.x4,
@@ -989,7 +992,7 @@ class _PlanRow extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                value ?? context.say('ما حددت', 'ما حددتِ'),
+                value ?? context.say('لم تحدد', 'لم تحددي'),
                 style: JourneyType.of(
                   JourneyType.body,
                   weight: value == null ? FontWeight.w400 : JourneyType.bold,

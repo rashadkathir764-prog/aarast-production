@@ -116,13 +116,13 @@ class _PlanCenterScreenState extends State<PlanCenterScreen>
           .loadGuestPlan();
       if (!mounted) return;
       if (draft == null) {
-        setState(() => _localError = 'ما لقينا خطتك على هذا الجوال.');
+        setState(() => _localError = 'لم نجد خطتك على هذا الجوال.');
         return;
       }
       setState(() => _localPlan = _weddingPlanFromDraft(draft));
     } on Object {
       if (mounted) {
-        setState(() => _localError = 'ما قدرنا نقرأ خطتك من الجوال.');
+        setState(() => _localError = 'لم نتمكن من قراءة خطتك من الجوال.');
       }
     } finally {
       if (mounted) setState(() => _localLoading = false);
@@ -303,8 +303,8 @@ class _ManagementLoadError extends StatelessWidget {
       padding: const EdgeInsets.all(AarastV3Space.x4),
       children: [
         AarastErrorState(
-          title: 'ما قدرنا نفتح بيانات الخطة',
-          message: message ?? 'ما لقينا الخطة.',
+          title: 'لم نتمكن من فتح بيانات الخطة',
+          message: message ?? 'لم نجد الخطة.',
           onRetry: onRetry,
         ),
       ],

@@ -68,8 +68,8 @@ void main() {
     expect(find.textContaining('نسخة تطوير'), findsOneWidget);
     // Changed on purpose (Q-32, critique ع3): the app's name, not «الخادم».
     expect(find.textContaining('عنوان اعّرست: 127.0.0.1'), findsOneWidget);
-    expect(find.textContaining('الرد تأخر'), findsOneWidget);
-    expect(find.text('افحص الحين'), findsOneWidget);
+    expect(find.textContaining('تأخر الرد'), findsOneWidget);
+    expect(find.text('افحص الآن'), findsOneWidget);
   });
 
   testWidgets('a probe that reaches the server says so', (tester) async {
@@ -80,7 +80,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.probes, 1);
-    expect(find.textContaining('اعّرست رد الحين'), findsOneWidget);
+    expect(find.textContaining('اعّرست ردّ الآن'), findsOneWidget);
   });
 
   testWidgets('a probe that fails names the measured cause', (tester) async {
@@ -95,8 +95,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('connection-probe')));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('ما فيه نت في الجوال الحين'), findsOneWidget);
-    expect(find.textContaining('لما يرجع النت'), findsOneWidget);
+    expect(find.textContaining('لا اتصال في الجوال الآن'), findsOneWidget);
+    expect(find.textContaining('حين يعود الاتصال'), findsOneWidget);
   });
 
   testWidgets('the report is copied as text with the cause code', (

@@ -88,7 +88,7 @@ function wholeAmount(money: Money, field: string): string {
     throw new BadRequestException({
       statusCode: 400,
       code: 'MONEY_AMOUNT_NOT_WHOLE',
-      message: 'المبلغ رقم صحيح، بدون كسور.',
+      message: 'المبلغ رقم صحيح، بلا كسور.',
       field,
     });
   }

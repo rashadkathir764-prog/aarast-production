@@ -148,8 +148,8 @@ class _PostponeSheetState extends State<_PostponeSheet> {
         _saving = false;
         _error =
             plans.errorMessage ??
-            'ما قدرنا نغيّر الموعد. '
-                '${context.say('جرّب', 'جرّبي')} مرة ثانية.';
+            'لم نتمكن من تغيير الموعد. '
+                '${context.say('أعد', 'أعيدي')} المحاولة.';
       });
       return;
     }
@@ -179,8 +179,8 @@ class _PostponeSheetState extends State<_PostponeSheet> {
         _saving = false;
         _error =
             plans.errorMessage ??
-            'ما قدرنا نشيل الموعد. '
-                '${context.say('جرّب', 'جرّبي')} مرة ثانية.';
+            'لم نتمكن من حذف الموعد. '
+                '${context.say('أعد', 'أعيدي')} المحاولة.';
       });
       return;
     }
@@ -188,7 +188,7 @@ class _PostponeSheetState extends State<_PostponeSheet> {
     if (!mounted) return;
     AarastToast.showSuccess(
       context,
-      'شلنا موعد العرس. لما يتحدد ${context.say('حطه', 'حطيه')} من «عرسي».',
+      'حذفنا موعد العرس. حين يتحدّد ${context.say('أضفه', 'أضيفيه')} من «عرسي».',
     );
     Navigator.of(context).pop(true);
   }
@@ -251,11 +251,10 @@ class _PostponeSheetState extends State<_PostponeSheet> {
                     icon: LucideIcons.listChecks,
                     color: AarastV3Color.amber,
                     title: _openDatedTasks == 0
-                        ? 'ما فيه مهام تنتقل'
-                        : '${arabicCount(_openDatedTasks!, one: 'مهمة واحدة', two: 'مهمتين', few: 'مهام', many: 'مهمة')} '
-                              'تنتقل '
+                        ? 'لا مهام تنتقل'
+                        : '${arabicCount(_openDatedTasks!, one: 'مهمة واحدة تنتقل', two: 'مهمتان تنتقلان', few: 'مهام تنتقل', many: 'مهمة تنتقل')} '
                               '${arabicDays(days.abs())}',
-                    subtitle: 'المنجز ما يتغير',
+                    subtitle: 'المنجز لا يتغير',
                   ),
                 if (_oldDayBookings.isNotEmpty)
                   _ImpactRow(
@@ -263,11 +262,11 @@ class _PostponeSheetState extends State<_PostponeSheet> {
                     icon: LucideIcons.building2,
                     color: context.accent.primary,
                     title:
-                        '${arabicCount(_oldDayBookings.length, one: 'حجز واحد', two: 'حجزين', few: 'حجوزات', many: 'حجز')} '
+                        '${arabicCount(_oldDayBookings.length, one: 'حجز واحد', two: 'حجزان', few: 'حجوزات', many: 'حجزًا')} '
                         'على اليوم القديم',
                     subtitle: context.say(
-                      'كلّم المزودين على اليوم الجديد',
-                      'كلّمي المزودين على اليوم الجديد',
+                      'كلّم المزوّدين عن اليوم الجديد',
+                      'كلّمي المزوّدين عن اليوم الجديد',
                     ),
                     onTap: () {
                       final router = GoRouter.of(context);
@@ -279,7 +278,7 @@ class _PostponeSheetState extends State<_PostponeSheet> {
                   icon: LucideIcons.wallet,
                   color: context.accent.primary,
                   title: 'الدفعات تبقى على مواعيدها',
-                  subtitle: 'لأنها اتفاق مع المزود',
+                  subtitle: 'لأنها اتفاق مع المزوّد',
                 ),
               ],
             ),
@@ -311,7 +310,7 @@ class _PostponeSheetState extends State<_PostponeSheet> {
           Center(
             child: JourneyTextAction(
               key: const ValueKey('postpone-no-date'),
-              label: 'تأجل وما حددنا موعد',
+              label: 'تأجّل ولم نحدّد موعدًا',
               color: AarastV3Color.textMuted,
               onPressed: _saving ? null : _clearDay,
             ),

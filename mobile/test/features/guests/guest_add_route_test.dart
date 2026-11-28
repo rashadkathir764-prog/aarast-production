@@ -16,10 +16,10 @@ const _planId = 'guest-plan-add-route';
 
 /// RA-MO-26: the plan's «+» adds a guest on /guests/add, which goes back to
 /// the list as soon as the guest is saved. Its receipt still offered «أضف
-/// ثاني», bound to the screen that had just closed: tapping it threw and
+/// آخر», bound to the screen that had just closed: tapping it threw and
 /// opened nothing (the groom walk, e06).
 void main() {
-  testWidgets('«أضف ثاني» after the add route closes opens the form again', (
+  testWidgets('«أضف آخر» after the add route closes opens the form again', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -79,7 +79,7 @@ void main() {
     expect(router.state.uri.path, '/wedding-plans/$_planId/guests');
     expect(find.text('ضيف جديد'), findsNothing);
 
-    await tester.tap(find.text('أضف ثاني'));
+    await tester.tap(find.text('أضف آخر'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);

@@ -404,7 +404,7 @@ export class TasksService {
       assertFieldsUnchangedSince(
         dto.expected,
         checkableFields(current, TASK_CHECKABLE_FIELDS),
-        "المهمة تغيّرت من جهاز ثاني. حدّث الشاشة وعدّل من جديد.",
+        "تغيّرت المهمة من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.",
       );
       // V1 checklist 4.10: privacy is chosen when the task is created; a
       // shared task never becomes private (it would vanish from the other
@@ -855,7 +855,7 @@ export class TasksService {
       assertFieldsUnchangedSince(
         expected,
         checkableFields(current, TASK_CHECKABLE_FIELDS),
-        "المهمة تغيّرت من جهاز ثاني قبل الحذف، فما انحذفت.",
+        "تغيّرت المهمة من جهاز آخر قبل الحذف، فلم تُحذف.",
       );
       await this.recordTaskContribution(tx, context, current, {
         action: ContributionAction.DELETED,
@@ -947,7 +947,7 @@ export class TasksService {
       throw new BadRequestException({
         statusCode: 400,
         code: "TASK_ASSIGNEE_NOT_IN_PLAN",
-        message: "هذا المشارك ما عاد في الخطة.",
+        message: "لم يعد هذا المشارك في الخطة.",
       });
     }
     if (!member.canManageTasks) {
@@ -955,7 +955,7 @@ export class TasksService {
         statusCode: 400,
         code: "TASK_ASSIGNEE_NO_TASKS_RIGHT",
         message:
-          "هذا المشارك ما عنده صلاحية المهام. تنفتح له من «المشاركين».",
+          "ليست عند هذا المشارك صلاحية المهام. تُمنح له من «المشاركين».",
       });
     }
     return { receiveNotifications: member.receiveNotifications, member };
@@ -1316,7 +1316,7 @@ export class TasksService {
       statusCode: 400,
       code: "TASK_LINK_NOT_IN_PLAN",
       // RA-MO-197: it had a code and an English sentence only.
-      message: "البند أو الدفعة مو من هذي الخطة.",
+      message: "البند أو الدفعة ليس من هذه الخطة.",
     });
   }
 

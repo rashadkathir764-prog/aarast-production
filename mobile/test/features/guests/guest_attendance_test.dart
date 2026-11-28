@@ -15,7 +15,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../support/app_route_table.dart';
 
-/// w38 «كم بيحضر؟»: the real answers from the guests summary, no guess.
+/// w38 «كم سيحضر؟»: the real answers from the guests summary, no guess.
 void main() {
   testWidgets('shows the real counts, the no-guess note and the reminder', (
     tester,
@@ -25,17 +25,17 @@ void main() {
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
     expect(api.summaryCalls, ['plan-1']);
-    expect(find.text('كم بيحضر؟'), findsOneWidget);
+    expect(find.text('كم سيحضر؟'), findsOneWidget);
     expect(find.text('من ردود ضيوفك'), findsOneWidget);
     expect(find.text('62 أكدوا من 124'), findsOneWidget);
-    expect(find.text('62 لسا ما ردّوا'), findsOneWidget);
+    expect(find.text('62 لم يردّوا بعد'), findsOneWidget);
     expect(
-      find.text('الأرقام هنا من ردود ضيوفك بس. ما نخمّن كم بيحضر من عندنا.'),
+      find.text('الأرقام هنا من ردود ضيوفك فقط. لا نخمّن عدد الحضور من عندنا.'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('ذكّر اللي ما ردّوا'));
+    await tester.tap(find.text('ذكّر من لم يردّوا'));
     await tester.pumpAndSettle();
     // Changed on purpose (D116): the invite screen's ?mode=remind → the send screen's audience=remind.
     expect(find.text('send plan-1 remind'), findsOneWidget);
@@ -50,12 +50,12 @@ void main() {
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
     expect(find.text('80 أكدوا من 124'), findsOneWidget);
-    expect(find.text('30 لسا ما ردّوا · 14 اعتذروا'), findsOneWidget);
+    expect(find.text('30 لم يردّوا بعد · 14 اعتذروا'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('guest-attendance-no-guess')),
       findsNothing,
     );
-    expect(find.text('ذكّر اللي ما ردّوا'), findsOneWidget);
+    expect(find.text('ذكّر من لم يردّوا'), findsOneWidget);
   });
 
   // R17: nobody can be reminded of an invitation that never went out.
@@ -66,14 +66,14 @@ void main() {
       ..guests = [_guest('g1', 'INVITED')];
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
-    expect(find.text('ذكّر اللي ما ردّوا'), findsNothing);
+    expect(find.text('ذكّر من لم يردّوا'), findsNothing);
     await tester.tap(find.text('أرسل الدعوة على واتساب'));
     await tester.pumpAndSettle();
     // Changed on purpose (D116): the invite screen → the send screen for those never told.
     expect(find.text('send plan-1 new'), findsOneWidget);
   });
 
-  // D116: «لسا ما ردّوا» is who was told and is silent; a guest no
+  // D116: «لم يردّوا بعد» is who was told and is silent; a guest no
   // invitation reached is said apart, and a reminder goes only to a number.
   testWidgets('never-invited guests are said apart from the silent ones', (
     tester,
@@ -88,8 +88,8 @@ void main() {
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
     // Changed on purpose (critique ض1, review 2026-11-23): the verb agrees
-    // with its count, «1 لسا ما ردّ».
-    expect(find.text('1 لسا ما ردّ · 2 بلا دعوة'), findsOneWidget);
+    // with its count, «1 لم يردّ بعد».
+    expect(find.text('1 لم يردّ بعد · 2 بلا دعوة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -103,7 +103,7 @@ void main() {
       ..guests = [_guest('g1', 'INVITED', invitation: 'SENT')];
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
-    await tester.tap(find.text('ذكّر اللي ما ردّوا'));
+    await tester.tap(find.text('ذكّر من لم يردّوا'));
     await tester.pumpAndSettle();
     expect(find.text('send plan-1 remind'), findsOneWidget);
     expect(api.summaryCalls, ['plan-1']);
@@ -124,7 +124,7 @@ void main() {
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
     // The verb agrees with its count (as above).
-    expect(find.text('1 لسا ما ردّ · 1 بلا دعوة'), findsOneWidget);
+    expect(find.text('1 لم يردّ بعد · 1 بلا دعوة'), findsOneWidget);
     expect(find.byKey(const ValueKey('guest-attendance-remind')), findsNothing);
     expect(
       find.byKey(const ValueKey('guest-attendance-invite')),
@@ -135,7 +135,7 @@ void main() {
   // D83: each event beyond the wedding counts its own replies.
   // D116: the lunch is counted as the guests tab counts it, from the guests
   // and what each was told (it was the server's per-event figures, which
-  // said «لسا ما ردّوا» of a guest the lunch's invitation never reached).
+  // said «لم يردّوا بعد» of a guest the lunch's invitation never reached).
   testWidgets('the lunch counts its own invited and replies', (tester) async {
     final told = GuestToldOccasion(
       planEventId: 'event-lunch',
@@ -181,7 +181,7 @@ void main() {
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
     expect(find.text('كل ضيوفك ردّوا · 4 اعتذروا'), findsOneWidget);
-    expect(find.text('ذكّر اللي ما ردّوا'), findsNothing);
+    expect(find.text('ذكّر من لم يردّوا'), findsNothing);
   });
 
   testWidgets('a plan kept on the phone has no reminder to send', (
@@ -191,7 +191,7 @@ void main() {
     await _pump(tester, api, '/wedding-plans/local-guest-1/guests/attendance');
 
     expect(find.text('2 أكدوا من 10'), findsOneWidget);
-    expect(find.text('ذكّر اللي ما ردّوا'), findsNothing);
+    expect(find.text('ذكّر من لم يردّوا'), findsNothing);
   });
 
   testWidgets('a failed load can be tried again', (tester) async {
@@ -201,7 +201,7 @@ void main() {
 
     expect(find.text('62 أكدوا من 124'), findsNothing);
     api.fails = false;
-    await tester.tap(find.text('جرّب مرة ثانية'));
+    await tester.tap(find.text('أعد المحاولة'));
     await tester.pumpAndSettle();
     expect(find.text('62 أكدوا من 124'), findsOneWidget);
   });
@@ -218,7 +218,7 @@ void main() {
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
     expect(find.text('2 أكدوا من 2'), findsOneWidget);
-    expect(find.text('يعني شخصين مع المرافقين'), findsOneWidget);
+    expect(find.text('مع المرافقين: شخصان'), findsOneWidget);
   });
 
   testWidgets('the guests summary card opens it', (tester) async {

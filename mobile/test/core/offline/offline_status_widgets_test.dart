@@ -70,12 +70,15 @@ void main() {
       // w41: the refused change is named and says why in plain words.
       // Changed on purpose (UX critique, home_sync_blocked): a refused change
       // does not wait for the network, so the sheet does not say it does.
-      expect(find.text('تغيير واحد ما انقبل'), findsOneWidget);
+      expect(find.text('تغيير واحد لم يُقبل'), findsOneWidget);
       expect(find.text('تغيير واحد ينتظر'), findsNothing);
       expect(find.textContaining('أول ما يرجع النت'), findsNothing);
       expect(find.text('إضافة مهمة'), findsOneWidget);
       // Changed on purpose (Q-32): «ما انقبل», without «الخادم».
-      expect(find.textContaining('ما انقبل، ويحتاج مراجعة'), findsOneWidget);
+      expect(
+        find.textContaining('لم يُقبل، ويحتاج إلى مراجعة'),
+        findsOneWidget,
+      );
       expect(find.textContaining('title should'), findsNothing);
       expect(find.byKey(const Key('sync-issues-retry')), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -124,7 +127,7 @@ void main() {
 
     expect(find.text('تغيير واحد ينتظر'), findsOneWidget);
     expect(find.text('مهمة: احجز القاعة'), findsOneWidget);
-    expect(find.textContaining('ما انقبل'), findsNothing);
+    expect(find.textContaining('لم يُقبل'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -191,7 +194,7 @@ void main() {
       payload: {'title': 'احجز القاعة'},
       planId: 'plan-1',
     );
-    await database.markSyncItemBlocked(item.id, 'ما انقبل، ويحتاج مراجعة');
+    await database.markSyncItemBlocked(item.id, 'لم يُقبل، ويحتاج إلى مراجعة');
     final service = OfflineSyncService(
       database: database,
       apiClient: ApiClient(tokenProvider: () async => null),
@@ -213,15 +216,15 @@ void main() {
 
     // The reason is read whole, not cut at one line.
     final reason = tester.widget<Text>(
-      find.textContaining('ما انقبل، ويحتاج مراجعة'),
+      find.textContaining('لم يُقبل، ويحتاج إلى مراجعة'),
     );
     expect(reason.maxLines, greaterThanOrEqualTo(2));
 
     await tester.tap(find.byKey(ValueKey('sync-discard-${item.id}')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('sync-discard-confirm')), findsOneWidget);
-    expect(find.text('تمسح «مهمة: احجز القاعة» من جوالك؟'), findsOneWidget);
-    expect(find.text('ما يرجع بعدها.'), findsOneWidget);
+    expect(find.text('تحذف «مهمة: احجز القاعة» من جوالك؟'), findsOneWidget);
+    expect(find.text('لا يمكن استرجاعه بعدها.'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('sync-discard-no')));
     await tester.pumpAndSettle();
@@ -269,7 +272,10 @@ void main() {
         planId: 'plan-1',
         localEntityId: localEntityId,
       );
-      await database.markSyncItemBlocked(item.id, 'ما انقبل، ويحتاج مراجعة');
+      await database.markSyncItemBlocked(
+        item.id,
+        'لم يُقبل، ويحتاج إلى مراجعة',
+      );
       return item.id;
     }
 

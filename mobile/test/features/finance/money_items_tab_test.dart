@@ -363,14 +363,14 @@ void main() {
       final hall = find.byKey(const ValueKey('money-item-c-hall'));
       await _show(tester, hall);
       expect(_said(tester, hall), contains('قاعة الريان'));
-      expect(_said(tester, hall), contains('باقي'));
+      expect(_said(tester, hall), contains('المتبقي'));
       expect(_said(tester, hall), contains('800,000'));
       expect(_said(tester, hall), contains('متأخرة'));
       expect(_said(tester, hall), contains('أقل من تقديرك بـ100,000'));
 
       final photo = find.byKey(const ValueKey('money-item-c-photo'));
       await _show(tester, photo);
-      expect(_said(tester, photo), contains('الجاية'));
+      expect(_said(tester, photo), contains('القادمة'));
       expect(_said(tester, photo), contains('أقل من تقديرك بـ150,000'));
 
       final gold = find.byKey(const ValueKey('money-item-category-c-gold'));
@@ -507,7 +507,7 @@ void main() {
     });
 
     // D127 (Q-72): with a share of the budget the item says the share
-    // alone, and «حط تقدير» is not offered beside it.
+    // alone, and «ضع تقديرًا» is not offered beside it.
     testWidgets('a share of the budget: said alone, no estimate offered', (
       tester,
     ) async {
@@ -524,7 +524,7 @@ void main() {
         contains('600,000'),
       );
       expect(find.byKey(const ValueKey('item-estimate')), findsNothing);
-      expect(find.text('حط تقدير'), findsNothing);
+      expect(find.text('ضع تقديرًا'), findsNothing);
       expect(find.text('تقديرك'), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -612,7 +612,7 @@ void main() {
       // The mahr has its own way, never an expense (C1).
       expect(find.text('المهر'), findsNothing);
       // Paid in full the day it is recorded: no plan.
-      expect(find.text('كيف بتدفع؟'), findsNothing);
+      expect(find.text('كيف ستدفع؟'), findsNothing);
 
       await _show(tester, find.byKey(const Key('cost-total-amount')));
       await tester.enterText(
@@ -631,7 +631,7 @@ void main() {
       await _settle(tester);
       expect(provider.costs.where((cost) => cost.isExpense), isEmpty);
       expect(
-        find.textContaining('جاوب على السؤال اللي تحت المبلغ أول'),
+        find.textContaining('أجب عن السؤال الذي تحت المبلغ أولًا'),
         findsOneWidget,
       );
 

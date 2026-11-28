@@ -104,12 +104,12 @@ class _MahrMomentScreenState extends State<MahrMomentScreen> {
     return AarastScreenFrame(
       backgroundColor: context.accent.primary,
       child: JourneyMoment(
-        eyebrow: receives ? 'الاتفاق مع العريس' : 'الاتفاق مع أهل العروسة',
-        title: receives ? 'استلمتِ المهر كامل' : 'سلّمت المهر كامل',
+        eyebrow: receives ? 'الاتفاق مع العريس' : 'الاتفاق مع أهل العروس',
+        title: receives ? 'استلمتِ المهر كاملًا' : 'سلّمت المهر كاملًا',
         subtitle: [
           if (total > 0 && finance?.amountsHidden != true)
             '${amountInWords(total.round())}، وصلت كلها.',
-          'هذا الجزء من عرسك خلص، ألف مبروك.',
+          'اكتمل هذا الجزء من عرسك، ألف مبروك.',
         ].join('\n'),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,8 +118,8 @@ class _MahrMomentScreenState extends State<MahrMomentScreen> {
             const SizedBox(height: AarastV3Space.x4),
             Text(
               context.say(
-                'نخفي بطاقة المهر من الرئيسية، وتلقاها في المال.',
-                'نخفي بطاقة المهر من الرئيسية، وتلقينها في المال.',
+                'نخفي بطاقة المهر من الرئيسية، وتجدها في المال.',
+                'نخفي بطاقة المهر من الرئيسية، وتجدينها في المال.',
               ),
               textAlign: TextAlign.center,
               style: JourneyType.of(
@@ -129,7 +129,7 @@ class _MahrMomentScreenState extends State<MahrMomentScreen> {
             ),
           ],
         ),
-        action: 'تمام',
+        action: 'حسنًا',
         onAction: () => context.popOrGo(
           AppRouter.weddingPlanDashboard(widget.weddingPlanId),
         ),

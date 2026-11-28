@@ -253,7 +253,7 @@ class _ProviderOfferScreenState extends State<ProviderOfferScreen> {
                 const SizedBox(height: AarastV3Space.x3),
                 JourneyTextField(
                   key: const Key('provider-offer-message'),
-                  label: 'ايش يشمل وايش ما يشمل',
+                  label: 'ما يشمله وما لا يشمله',
                   controller: _message,
                   minLines: 4,
                   maxLines: 8,
@@ -330,7 +330,7 @@ class _ProviderOfferScreenState extends State<ProviderOfferScreen> {
             padding: AarastV3Density.actionInsets,
             child: JourneyButton(
               key: const Key('provider-offer-preview'),
-              label: 'شوف العرض قبل ما يوصلهم',
+              label: 'راجع العرض قبل أن يصلهم',
               icon: LucideIcons.eye,
               expand: true,
               large: true,
@@ -354,7 +354,7 @@ class _ProviderOfferScreenState extends State<ProviderOfferScreen> {
     if (!(_linesKey.currentState?.addTyped() ?? true)) return;
     final amountError = validateProviderOfferAmount(_amount.text);
     final messageError = _message.text.trim().isEmpty
-        ? 'اكتب ايش يشمل العرض.'
+        ? 'اكتب ما يشمله العرض.'
         : null;
     if (amountError != null || messageError != null) {
       setState(() {
@@ -460,7 +460,7 @@ class _OfferPreviewSheetState extends State<_OfferPreviewSheet> {
     final currency = providerOfferCurrency(quote);
     final until = widget.validUntil;
     return JourneySheetBody(
-      title: 'كذا يوصل $first',
+      title: 'هكذا يصل إلى $first',
       children: [
         JourneyBox(
           child: Column(
@@ -499,7 +499,7 @@ class _OfferPreviewSheetState extends State<_OfferPreviewSheet> {
                   child: Text(
                     [
                       line.isExcluded
-                          ? 'ما يشمل: ${line.label}'
+                          ? 'لا يشمل: ${line.label}'
                           : line.isExtra
                           ? 'إضافة: ${line.label}'
                           : line.label,
@@ -530,7 +530,7 @@ class _OfferPreviewSheetState extends State<_OfferPreviewSheet> {
                     const SizedBox(width: AarastV3Space.x2),
                     Expanded(
                       child: Text(
-                        'صالح لين ${formatArabicDayMonth(until.toLocal())}',
+                        'صالح حتى ${formatArabicDayMonth(until.toLocal())}',
                         style: JourneyType.of(JourneyType.small),
                       ),
                     ),
@@ -607,8 +607,7 @@ class _OfferPreviewSheetState extends State<_OfferPreviewSheet> {
       setState(() {
         _busy = false;
         _error =
-            dashboard.errorMessage ??
-            'ما قدرنا نحفظ العرض. مرة ثانية غالبًا تمشي.';
+            dashboard.errorMessage ?? 'لم نتمكن من حفظ العرض. أعد المحاولة.';
       });
       return;
     }
@@ -617,10 +616,10 @@ class _OfferPreviewSheetState extends State<_OfferPreviewSheet> {
       result == ProviderOfferSend.queued
           ? providerQueuedOfferToast
           : renewing
-          ? 'تجدّد العرض، ورجع مفتوح له.'
+          ? 'تجدّد العرض، وعاد مفتوحًا لهم.'
           : existing == null
           ? 'وصل عرضك.'
-          : 'تعدّل العرض.',
+          : 'عُدّل العرض.',
     );
     Navigator.of(context).pop(true);
   }
@@ -632,12 +631,12 @@ String? validateProviderOfferAmount(String? value) {
   if (normalized.isEmpty) return 'اكتب سعر العرض.';
   // D112 (Q-25): whole riyals; the server refuses a fraction.
   if (RegExp(r'^\d{1,12}\.\d+$').hasMatch(normalized)) {
-    return 'السعر رقم صحيح، بدون كسور.';
+    return 'السعر رقم صحيح، بلا كسور.';
   }
   if (!RegExp(r'^\d{1,12}$').hasMatch(normalized)) {
-    return 'اكتب السعر أرقام بس.';
+    return 'اكتب السعر بالأرقام فقط.';
   }
   final parsed = num.tryParse(normalized);
-  if (parsed == null || parsed <= 0) return 'السعر لازم يكون أكبر من صفر.';
+  if (parsed == null || parsed <= 0) return 'السعر يجب أن يكون أكبر من صفر.';
   return null;
 }

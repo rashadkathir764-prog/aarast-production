@@ -51,7 +51,10 @@ void main() {
     final saved = await dashboard.savePortfolio(items: const []);
 
     expect(saved, isFalse);
-    expect(dashboard.portfolioError, 'صور «حفلات النساء» لازم تكون بدون وجوه.');
+    expect(
+      dashboard.portfolioError,
+      'صور «حفلات النساء» يجب أن تكون بلا وجوه.',
+    );
   });
 
   test('the portfolio and the profile line read what the server sends', () {

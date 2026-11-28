@@ -106,6 +106,6 @@ describe('provider profile changes waiting for review (RA-BE-152)', () => {
   it('says when nothing waits', async () => {
     vi.mocked(getProfileChanges).mockResolvedValue(page([]) as never);
     renderPage();
-    expect(await screen.findByText('ما فيه تعديلات تنتظر المراجعة.')).toBeInTheDocument();
+    expect(await screen.findByText('لا تعديلات تنتظر المراجعة.')).toBeInTheDocument();
   });
 });

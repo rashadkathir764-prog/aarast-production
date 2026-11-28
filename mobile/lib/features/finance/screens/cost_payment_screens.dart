@@ -87,7 +87,7 @@ class _RecordCostPaymentScreenState extends State<RecordCostPaymentScreen> {
         phase: JourneyListPhase.empty,
         section: JourneySection.money,
         emptyIcon: LucideIcons.receipt,
-        emptyTitle: 'هذا الاتفاق ما عاد موجود',
+        emptyTitle: 'هذا الاتفاق لم يعد موجودًا',
         emptyAction: context.say('ارجع', 'ارجعي'),
         onEmptyAction: () =>
             context.popOrGo(AppRouter.money(widget.weddingPlanId)),
@@ -117,7 +117,7 @@ class _RecordCostPaymentScreenState extends State<RecordCostPaymentScreen> {
             if (result != null && context.mounted) {
               AarastFormSuccess.show(
                 context,
-                message: finance.savedMessage('انحفظت الدفعة'),
+                message: finance.savedMessage('حُفظت الدفعة'),
               );
             }
             return result;
@@ -175,7 +175,7 @@ class _PayPaymentScheduleScreenState extends State<PayPaymentScheduleScreen> {
     if (mounted) setState(() => _isLoadingDetails = false);
   }
 
-  /// D106 «اتفقتوا على موعد ثاني؟».
+  /// D106 «اتفقتم على موعد آخر؟».
   Future<void> _move(PaymentSchedule schedule, WeddingCost cost) async {
     final provider = context.read<FinanceProvider>();
     final summary = context.read<DashboardSummaryProvider?>()?.summary;
@@ -192,7 +192,7 @@ class _PayPaymentScheduleScreenState extends State<PayPaymentScheduleScreen> {
         weddingDate: wedding,
         onSave: (day) => _saved(
           provider.moveSchedule(schedule: schedule, cost: cost, dueDate: day),
-          'ما انحفظ الموعد',
+          'لم يُحفظ الموعد',
         ),
       ),
     );
@@ -216,12 +216,12 @@ class _PayPaymentScheduleScreenState extends State<PayPaymentScheduleScreen> {
             cost: cost,
             remindAt: day,
           ),
-          'ما انحفظ التذكير',
+          'لم يُحفظ التذكير',
         ),
       ),
     );
     if (saved == true && mounted) {
-      AarastToast.showSuccess(context, provider.savedMessage('انحفظ التذكير'));
+      AarastToast.showSuccess(context, provider.savedMessage('حُفظ التذكير'));
     }
   }
 
@@ -261,7 +261,7 @@ class _PayPaymentScheduleScreenState extends State<PayPaymentScheduleScreen> {
         phase: JourneyListPhase.empty,
         section: JourneySection.money,
         emptyIcon: LucideIcons.calendarX,
-        emptyTitle: 'هذا الموعد ما عاد موجود',
+        emptyTitle: 'هذا الموعد لم يعد موجودًا',
         emptyAction: context.say('ارجع', 'ارجعي'),
         onEmptyAction: () =>
             context.popOrGo(AppRouter.money(widget.weddingPlanId)),
@@ -270,7 +270,7 @@ class _PayPaymentScheduleScreenState extends State<PayPaymentScheduleScreen> {
       body = JourneyNote(text: refusal, icon: LucideIcons.info);
     } else if (!schedule.isPending) {
       body = const JourneyNote(
-        text: 'هذا الموعد ما ينتظر دفع.',
+        text: 'هذا الموعد لا ينتظر دفعًا.',
         icon: LucideIcons.info,
       );
     } else {
@@ -298,7 +298,7 @@ class _PayPaymentScheduleScreenState extends State<PayPaymentScheduleScreen> {
           dateActions: [
             JourneyTextAction(
               key: const ValueKey('payment-move'),
-              label: 'اتفقتوا على موعد ثاني؟',
+              label: 'اتفقتم على موعد آخر؟',
               icon: LucideIcons.calendarClock,
               color: context.accent.primary,
               onPressed: () => _move(schedule, cost),
@@ -333,7 +333,7 @@ class _PayPaymentScheduleScreenState extends State<PayPaymentScheduleScreen> {
             if (result != null && context.mounted) {
               AarastFormSuccess.show(
                 context,
-                message: finance.savedMessage('انحفظت الدفعة'),
+                message: finance.savedMessage('حُفظت الدفعة'),
               );
             }
             return result;
@@ -358,14 +358,14 @@ String? paymentRefusal(
   WeddingCost cost,
 ) {
   if (!provider.canSettleMoney) return 'تسجيل الدفعات لمدير المال.';
-  if (cost.isCancelled) return 'هذا الاتفاق ملغي، ما تنسجل عليه دفعات.';
+  if (cost.isCancelled) return 'هذا الاتفاق ملغي، فلا تُسجَّل عليه دفعات.';
   if (cost.isPaid || moneyValue(cost.remainingAmount) <= 0) {
     // D59: «عليك» is the owner's; a helper reads whose it is.
     final left = context.ownerDid(
-      'ما بقي عليك شي',
-      'ما بقي عليك شي',
-      groom: 'ما بقي عليه شي',
-      bride: 'ما بقي عليها شي',
+      'لم يبقَ عليك شيء',
+      'لم يبقَ عليكِ شيء',
+      groom: 'لم يبقَ عليه شيء',
+      bride: 'لم يبقَ عليها شيء',
     );
     return 'هذا الاتفاق خالص، $left.';
   }
@@ -410,7 +410,7 @@ Widget paymentEntryFrame(
                     ?cost.partyLabel,
                     // J1-17, D59: whose the rest is, as «الملخص» says it.
                     if (moneyValue(cost.remainingAmount) > 0)
-                      'باقي ${restOnWhom(cost.payer, cost.payerName, context.journeyProfile)} $left',
+                      'المتبقي ${restOnWhom(cost.payer, cost.payerName, context.journeyProfile)} $left',
                   ].join(' · '),
             onBack: () => context.popOrGo(AppRouter.money(planId)),
           ),

@@ -73,13 +73,13 @@ void main() {
     final focus = resolveDashboardFocus(
       _summary(hasBudget: false, budgetItems: 0),
     );
-    expect(focus.title, 'ما فيه شي مستعجل');
+    expect(focus.title, 'لا شيء مستعجل');
     expect(focus.target, AarastDashboardFocusTarget.plan);
   });
 
   test('the next step counts in Arabic and names its action', () {
     final two = resolveDashboardFocus(_summary(overdueTasks: 2));
-    expect(two.title, 'مهمتين متأخرة');
+    expect(two.title, 'مهمتان متأخرتان');
     expect(two.actionLabel, 'رتّب المهام');
 
     final eleven = resolveDashboardFocus(_summary(overdueTasks: 11));

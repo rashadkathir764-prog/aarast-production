@@ -62,15 +62,15 @@ class ProviderPendingScreen extends StatelessWidget {
                       children: [
                         ProviderFactRow(
                           icon: LucideIcons.eyeOff,
-                          text: 'ملفك مخفي عن العرسان لين نوافق',
+                          text: 'ملفك مخفي عن العرسان حتى نوافق',
                         ),
                         ProviderFactRow(
                           icon: LucideIcons.pencil,
-                          text: 'بيانات ملفك تتعدّل حتى وقت الانتظار',
+                          text: 'يمكنك تعديل بيانات ملفك حتى أثناء الانتظار',
                         ),
                         ProviderFactRow(
                           icon: LucideIcons.phone,
-                          text: 'ممكن يتصل بك فريق اعّرست يتأكد من البيانات',
+                          text: 'قد يتصل بك فريق اعّرست ليتأكد من البيانات',
                         ),
                       ],
                     ),
@@ -78,7 +78,7 @@ class ProviderPendingScreen extends StatelessWidget {
                   const SizedBox(height: AarastV3Space.x2),
                   JourneyButton(
                     key: const Key('provider-pending-preview'),
-                    label: 'شوف ملفك مثل العرسان',
+                    label: 'اعرض ملفك كما يراه العرسان',
                     icon: LucideIcons.eye,
                     background: AarastV3Color.paper,
                     foreground: AarastV3Color.primary,
@@ -112,7 +112,7 @@ class ProviderPendingScreen extends StatelessWidget {
     return showJourneySheet<void>(
       context: context,
       builder: (_) => JourneySheetBody(
-        title: 'كذا بيشوفك العرسان',
+        title: 'هكذا سيراك العرسان',
         subtitle: 'بعد الموافقة',
         children: [ProviderPreviewCard(name: profile.businessName, kind: kind)],
       ),

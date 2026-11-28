@@ -236,7 +236,7 @@ test("the B2 notices say what happened and keep money out", () => {
   // B5: the notice reads in the customer's own form, never with an amount.
   assert.doesNotMatch(textFor("MASCULINE", revised.body), /\d/u);
   assert.doesNotMatch(textFor("FEMININE", revised.body), /\d/u);
-  assert.match(textFor("FEMININE", revised.body), /افتحي الطلب وشوفي/u);
+  assert.match(textFor("FEMININE", revised.body), /افتحي الطلب واطّلعي/u);
   // One notice per version: a retried edit does not notify twice.
   assert.equal(revised.dedupeKey, "u1:quote-offer:o1:v2");
 
@@ -264,7 +264,7 @@ test("the B2 notices say what happened and keep money out", () => {
     providerName: "مقوّت الروضة",
     answerDays: 7,
   });
-  assert.equal(expired.title, "ما رد مقوّت الروضة خلال 7 أيام");
+  assert.equal(expired.title, "لم يرد مقوّت الروضة خلال 7 أيام");
   assert.match(textFor("MASCULINE", expired.body), /اطلب من غيره/u);
   assert.match(textFor("FEMININE", expired.body), /اطلبي من غيره/u);
   assert.equal(expired.dedupeKey, "u1:quote-request-expired:q1");

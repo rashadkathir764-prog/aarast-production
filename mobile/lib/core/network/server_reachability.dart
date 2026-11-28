@@ -128,29 +128,29 @@ ReachabilityCause? _classifyError(Object? error) {
 
 /// What happened, in the reader's words.
 String reachabilityCauseLabel(ReachabilityCause cause) => switch (cause) {
-  ReachabilityCause.noNetwork => 'ما فيه نت في الجوال الحين',
+  ReachabilityCause.noNetwork => 'لا اتصال في الجوال الآن',
   // Q-32, critique ع3: the app's name, never «الخادم».
-  ReachabilityCause.dns => 'ما لقينا عنوان اعّرست على هذي الشبكة',
-  ReachabilityCause.tls => 'الاتصال الآمن ما اكتمل',
-  ReachabilityCause.refused => 'اعّرست ما يرد الحين',
-  ReachabilityCause.timeout => 'الرد تأخر',
-  ReachabilityCause.interrupted => 'الاتصال انقطع قبل ما يكمل',
-  ReachabilityCause.serverError => 'صار خطأ عندنا',
-  ReachabilityCause.unknown => 'ما قدرنا نوصل لاعّرست',
+  ReachabilityCause.dns => 'لم نجد عنوان اعّرست على هذه الشبكة',
+  ReachabilityCause.tls => 'لم يكتمل الاتصال الآمن',
+  ReachabilityCause.refused => 'اعّرست لا يرد الآن',
+  ReachabilityCause.timeout => 'تأخر الرد',
+  ReachabilityCause.interrupted => 'انقطع الاتصال قبل أن يكتمل',
+  ReachabilityCause.serverError => 'الخلل من عندنا',
+  ReachabilityCause.unknown => 'لم نتمكن من الوصول إلى اعّرست',
 };
 
 /// What to do about it.
 // Critique ط2: the network layer does not know who reads, so the step is
 // said without a verb to a man or a woman.
 String reachabilityCauseAdvice(ReachabilityCause cause) => switch (cause) {
-  ReachabilityCause.noNetwork => 'لما يرجع النت تمشي.',
-  ReachabilityCause.dns => 'شبكة ثانية أو بعد شوي تمشي غالبًا.',
-  ReachabilityCause.tls => 'تحديث التطبيق أو شبكة ثانية يحلّها غالبًا.',
+  ReachabilityCause.noNetwork => 'المحاولة تنجح حين يعود الاتصال.',
+  ReachabilityCause.dns => 'شبكة أخرى أو المحاولة بعد قليل تحلّها غالبًا.',
+  ReachabilityCause.tls => 'تحديث التطبيق أو شبكة أخرى يحلّها غالبًا.',
   ReachabilityCause.refused ||
   ReachabilityCause.timeout ||
   ReachabilityCause.interrupted ||
-  ReachabilityCause.serverError => 'بعد شوي تمشي.',
-  ReachabilityCause.unknown => 'لما يرجع النت تمشي.',
+  ReachabilityCause.serverError => 'المحاولة بعد قليل تنجح غالبًا.',
+  ReachabilityCause.unknown => 'المحاولة تنجح حين يعود الاتصال.',
 };
 
 /// The one place that knows whether the server answered last. Every

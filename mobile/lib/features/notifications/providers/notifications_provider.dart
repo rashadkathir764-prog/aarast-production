@@ -108,9 +108,7 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
   /// on and never an error: the open goes on whatever the answer.
   void markOpened(String id) {
     if (!_noticeId.hasMatch(id)) return;
-    unawaited(
-      _api.markOpened(id).then<void>((_) {}, onError: (Object _) {}),
-    );
+    unawaited(_api.markOpened(id).then<void>((_) {}, onError: (Object _) {}));
   }
 
   bool _isLoading = false;
@@ -165,8 +163,9 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
         _errorMessage = error;
         notifyListeners();
       },
-      describe: (error) =>
-          error is ApiException ? error.message : 'ما قدرنا نجيب التنبيهات.',
+      describe: (error) => error is ApiException
+          ? error.message
+          : 'لم نتمكن من تحميل الإشعارات.',
     );
   }
 
@@ -191,7 +190,7 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
     } on ApiException catch (error) {
       _errorMessage = error.message;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نجيب تنبيهات أكثر.';
+      _errorMessage = 'لم نتمكن من تحميل إشعارات أخرى.';
     } finally {
       _isLoadingMore = false;
       notifyListeners();
@@ -234,7 +233,7 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = error.message;
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نحدّث التنبيه.';
+      _errorMessage = 'لم نتمكن من تحديث الإشعار.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -260,7 +259,7 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = error.message;
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نعلّم كل التنبيهات مقروءة.';
+      _errorMessage = 'لم نتمكن من تعليم كل الإشعارات مقروءة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -284,7 +283,7 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = error.message;
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نحذف التنبيه.';
+      _errorMessage = 'لم نتمكن من حذف الإشعار.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -308,7 +307,7 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = error.message;
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نأرشف التنبيه.';
+      _errorMessage = 'لم نتمكن من أرشفة الإشعار.';
       return false;
     } finally {
       _isSubmitting = false;

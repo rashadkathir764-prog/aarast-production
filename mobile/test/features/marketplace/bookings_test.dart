@@ -72,7 +72,7 @@ void main() {
     expect(
       bookingErrorMessage('BOOKING_DATE_UNAVAILABLE'),
       // RA-MO-262 (2026-11-13): no fixed «اختر» to the bride.
-      'المزوّد مش متاح في هذا اليوم.',
+      'المزوّد غير متاح في هذا اليوم.',
     );
     expect(bookingErrorMessage('SOMETHING_ELSE'), isNull);
   });
@@ -107,7 +107,7 @@ void main() {
     expect(
       dashboard.errorMessage,
       // Changed on purpose (critique ب3): said for any provider.
-      'هذا اليوم مقفول عندك. يتفتح من التقويم أول.',
+      'هذا اليوم مغلق عندك. افتحه من التقويم أولًا.',
     );
   });
 
@@ -154,7 +154,7 @@ void main() {
     await tester.tap(find.text('افتح'));
     await tester.pumpAndSettle();
 
-    expect(find.text('ما أقدر، اعتذر'), findsOneWidget);
+    expect(find.text('لا أستطيع، أعتذر'), findsOneWidget);
     await tester.tap(
       find.byKey(const Key('provider-booking-confirm-booking-1')),
     );
@@ -186,7 +186,7 @@ void main() {
       );
 
       expect(find.text('خدمة بسعرها'), findsOneWidget);
-      expect(find.text('ملفك ما يظهر في الدليل قبل أول خدمة'), findsOneWidget);
+      expect(find.text('ملفك لا يظهر في الدليل قبل أول خدمة'), findsOneWidget);
     },
   );
 }

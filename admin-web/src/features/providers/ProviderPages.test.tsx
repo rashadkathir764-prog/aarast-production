@@ -158,7 +158,7 @@ describe('a03 طلبات الانضمام', () => {
     expect(await screen.findByRole('button', { name: 'جديد 8' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'أُعيد إرسالها 4' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'يحتاج تعديل 6' })).toBeVisible();
-    expect(screen.getByText('الأقدم أول · نوعد المزود برد خلال يومين')).toBeVisible();
+    expect(screen.getByText('الأقدم أولًا · نعد المزوّد بالرد خلال يومين')).toBeVisible();
   });
 
   // RA-AD-07: «الأقدم أول» was sorted inside one page while the server lists
@@ -190,7 +190,7 @@ describe('a03 طلبات الانضمام', () => {
   it('lists the profiles sent back after changes, waiting from when they came back (B-01, B-02)', async () => {
     vi.mocked(getProviderApplications).mockResolvedValue(paged([], 100));
     renderAt('/a', '/a', <ProviderApplicationsPage getStats={getStats} />);
-    await screen.findByText('ما فيه طلبات هنا.');
+    await screen.findByText('لا طلبات هنا.');
 
     vi.mocked(getProviderApplications).mockResolvedValue(
       paged(
@@ -223,9 +223,9 @@ describe('a03 طلبات الانضمام', () => {
     const table = await screen.findByRole('table', { name: 'طلبات الانضمام' });
     const rows = within(table).getAllByRole('row').slice(1);
     expect(rows[0]).toHaveTextContent('استوديو ضوء صنعاء');
-    expect(rows[0]).toHaveTextContent('أُعيد إرساله · كان يحتاج تعديل');
+    expect(rows[0]).toHaveTextContent('أُعيد إرساله · كان يحتاج إلى تعديل');
     expect(within(rows[0]).getByText('يومين')).toHaveClass('desk-ink--coral');
-    expect(rows[1]).toHaveTextContent('أُعيد إرساله 2 مرات · كان مرفوض');
+    expect(rows[1]).toHaveTextContent('أُعيد إرساله 2 مرات · كان مرفوضًا');
     expect(getProviderApplications).toHaveBeenLastCalledWith({
       status: 'PENDING',
       resubmitted: true,
@@ -247,7 +247,7 @@ describe('a03 طلبات الانضمام', () => {
           latestDecision: { id: 'd3', kind: 'CHANGES_REQUESTED', at: ago(50) },
         }),
       ),
-    ).toBe('أُعيد إرساله 2 مرات · كان يحتاج تعديل');
+    ).toBe('أُعيد إرساله 2 مرات · كان يحتاج إلى تعديل');
     expect(
       resubmittedLine(
         provider({
@@ -258,13 +258,13 @@ describe('a03 طلبات الانضمام', () => {
           latestDecision: { id: 'd4', kind: 'REJECTED', at: ago(20) },
         }),
       ),
-    ).toBe('أُعيد إرساله · كان مرفوض');
+    ).toBe('أُعيد إرساله · كان مرفوضًا');
   });
 
   it('switches to the ones that need changes and shows the admin note', async () => {
     vi.mocked(getProviderApplications).mockResolvedValue(paged([], 100));
     renderAt('/a', '/a', <ProviderApplicationsPage getStats={getStats} />);
-    await screen.findByText('ما فيه طلبات هنا.');
+    await screen.findByText('لا طلبات هنا.');
 
     vi.mocked(getProviderApplications).mockResolvedValue(
       paged([provider({ id: 'n', businessName: 'فرقة الأمجاد', status: 'NEEDS_CHANGES', reviewNote: 'أضف أسعارك', reviewedAt: ago(24) })], 100),
@@ -316,17 +316,17 @@ describe('a04 مراجعة طلب', () => {
     expect(await screen.findByRole('heading', { name: 'استوديو ضوء صنعاء' })).toBeVisible();
     expect(screen.getByText('التصوير · صنعاء · قدّم 18 أكتوبر')).toBeVisible();
     // Q-59: «صور الشغل» are the application's photos, not the service's images.
-    expect(screen.getByText('ما فيه صور')).toBeVisible();
+    expect(screen.getByText('لا صور')).toBeVisible();
     expect(screen.getByText('550,000 ر.ي · مصوّرين، 300 صورة')).toBeVisible();
     expect(screen.getByText('صنعاء · كل صنعاء')).toBeVisible();
     expect(screen.getByText('قدّم الطلب')).toBeVisible();
     expect(screen.queryByText('فحص سريع')).not.toBeInTheDocument();
-    expect(screen.getByText('ملاحظتك تظهر للمزود جنب الحقل نفسه.')).toBeVisible();
+    expect(screen.getByText('تظهر ملاحظتك للمزوّد بجانب الحقل نفسه.')).toBeVisible();
     expect(screen.getByRole('button', { name: 'اعتماد' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'رفض' })).toBeVisible();
     // B-01: a note on each field the provider can fix, none on the photos.
     expect(screen.getByRole('button', { name: 'ملاحظة على باقة صور وفيديو' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'ملاحظة على صور الشغل' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'ملاحظة على صور العمل' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'ملاحظة على باقة صور وفيديو' }));
     fireEvent.change(screen.getByLabelText('ملاحظتك على باقة صور وفيديو'), {
@@ -339,7 +339,7 @@ describe('a04 مراجعة طلب', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'اطلب تعديل' }));
     const dialog = screen.getByRole('dialog', { name: 'اطلب تعديل من استوديو ضوء صنعاء' });
-    expect(dialog).toHaveTextContent('ملاحظاتك على الحقلين تظهر له جنب الحقل نفسه.');
+    expect(dialog).toHaveTextContent('ملاحظاتك على الحقلين تظهر له بجانب الحقل نفسه.');
     const send = within(dialog).getByRole('button', { name: 'أرسل الملاحظات' });
     // The field notes are enough; the general note is optional with them.
     expect(send).toBeEnabled();
@@ -365,7 +365,7 @@ describe('a04 مراجعة طلب', () => {
     const dialog = screen.getByRole('dialog', { name: 'اطلب تعديل من استوديو ضوء صنعاء' });
     const send = within(dialog).getByRole('button', { name: 'أرسل الملاحظات' });
     expect(send).toBeDisabled();
-    fireEvent.change(within(dialog).getByLabelText('ملاحظة عامة (توصل المزود)'), {
+    fireEvent.change(within(dialog).getByLabelText('ملاحظة عامة (تصل إلى المزوّد)'), {
       target: { value: 'أضف خدمة بسعرها' },
     });
     fireEvent.click(send);
@@ -427,11 +427,11 @@ describe('a04 مراجعة طلب', () => {
     });
     renderAt('/r/p2', '/r/:id', <ProviderApplicationDetailsPage />);
     expect(await screen.findByText('رشاد رفض الطلب')).toBeVisible();
-    expect(screen.getByText('للمزود: الصور منقولة')).toBeVisible();
-    expect(screen.getByText('المزود قدّم من جديد بعد الرفض')).toBeVisible();
+    expect(screen.getByText('للمزوّد: الصور منقولة')).toBeVisible();
+    expect(screen.getByText('قدّم المزوّد من جديد بعد الرفض')).toBeVisible();
     expect(screen.getByText('رشاد طلب تعديل في حقلين')).toBeVisible();
     // The note he reads now sits under its field.
-    expect(screen.getByText('للمزود: حدد سعر الليلة')).toBeVisible();
+    expect(screen.getByText('للمزوّد: حدد سعر الليلة')).toBeVisible();
     expect(screen.getByRole('button', { name: 'اطلب تعديل' })).toBeVisible();
     // Opening the note starts from the current one, to rewrite it.
     fireEvent.click(screen.getByRole('button', { name: 'ملاحظة على برع الزفة' }));
@@ -462,7 +462,7 @@ describe('a04 مراجعة طلب', () => {
     });
     renderAt('/r/p4', '/r/:id', <ProviderApplicationDetailsPage />);
     expect(await screen.findByText('رشاد طلب تعديل في حقلين')).toBeVisible();
-    expect(screen.getByText('للمزود: ملفك قريب')).toBeVisible();
+    expect(screen.getByText('للمزوّد: ملفك قريب')).toBeVisible();
     expect(screen.getByText('الخدمة وسعرها: حدد سعر الليلة')).toBeVisible();
     expect(screen.getByText('المناطق: حدد الأحياء')).toBeVisible();
   });
@@ -495,8 +495,8 @@ describe('a04 مراجعة طلب', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'اطلب تعديل' }));
     const dialog = screen.getByRole('dialog', { name: 'اطلب تعديل من فرقة الأمجاد' });
-    expect(within(dialog).getByLabelText('ملاحظة عامة (توصل المزود)')).toHaveValue('ملفك قريب');
-    expect(dialog).toHaveTextContent('ملاحظاتك على 3 حقول تظهر له جنب الحقل نفسه.');
+    expect(within(dialog).getByLabelText('ملاحظة عامة (تصل إلى المزوّد)')).toHaveValue('ملفك قريب');
+    expect(dialog).toHaveTextContent('ملاحظاتك على 3 حقول تظهر له بجانب الحقل نفسه.');
     fireEvent.click(within(dialog).getByRole('button', { name: 'أرسل الملاحظات' }));
     await waitFor(() =>
       expect(requestProviderChanges).toHaveBeenCalledWith('p5', {
@@ -537,20 +537,20 @@ describe('a04 مراجعة طلب', () => {
     );
     renderAt('/r/p7', '/r/:id', <ProviderApplicationDetailsPage />);
 
-    expect(await screen.findByText('3 صور · وحدة تنتظر المراجعة · وحدة انشالت')).toBeVisible();
-    const photos = within(screen.getByRole('list', { name: 'صور الشغل' })).getAllByRole('listitem');
+    expect(await screen.findByText('3 صور · واحدة تنتظر المراجعة · واحدة حُذفت')).toBeVisible();
+    const photos = within(screen.getByRole('list', { name: 'صور العمل' })).getAllByRole('listitem');
     expect(photos).toHaveLength(3);
-    expect(within(photos[0]).getByRole('img', { name: 'صورة من شغل كوافيرة الريم' })).toHaveAttribute(
+    expect(within(photos[0]).getByRole('img', { name: 'صورة من عمل كوافيرة الريم' })).toHaveAttribute(
       'src',
       'https://media.test/w1.webp',
     );
     expect(photos[0]).toHaveTextContent('سليمة');
-    expect(photos[1]).toHaveTextContent('تنتظر المراجعة · للعرائس بس');
+    expect(photos[1]).toHaveTextContent('تنتظر المراجعة · للعرائس فقط');
     // A refused photo's image is deleted: its place and its reason stay.
     expect(within(photos[2]).queryByRole('img')).not.toBeInTheDocument();
-    expect(photos[2]).toHaveTextContent('انشالت: الصورة مو من شغلك');
+    expect(photos[2]).toHaveTextContent('حُذفت: الصورة مو من شغلك');
     // Two not refused: too few to approve.
-    expect(screen.getByText('ما تكفي للاعتماد: لازم 3 صور ما انشالت.')).toBeVisible();
+    expect(screen.getByText('لا تكفي للاعتماد: يلزم 3 صور لم تُحذف.')).toBeVisible();
     expect(screen.getByRole('link', { name: 'راجعها في «صور تحتاج مراجعة»' })).toHaveAttribute('href', '/photos');
   });
 
@@ -575,7 +575,7 @@ describe('a04 مراجعة طلب', () => {
     );
     renderAt('/r/p8', '/r/:id', <ProviderApplicationDetailsPage />);
     expect(await screen.findByText('3 صور')).toBeVisible();
-    expect(screen.queryByText('ما تكفي للاعتماد: لازم 3 صور ما انشالت.')).not.toBeInTheDocument();
+    expect(screen.queryByText('لا تكفي للاعتماد: يلزم 3 صور لم تُحذف.')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'راجعها في «صور تحتاج مراجعة»' })).not.toBeInTheDocument();
   });
 
@@ -591,7 +591,7 @@ describe('a04 مراجعة طلب', () => {
     const dialog = screen.getByRole('dialog', { name: 'اعتماد استوديو الضحى' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'اعتمد' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'ما عنده 3 صور من شغله ما انشالت. اطلب منه تعديل يضيف صور، وبعدها اعتمده.',
+      'ليست له 3 صور من عمله لم تُحذف. اطلب منه تعديلًا يضيف صورًا، ثم اعتمده.',
     );
   });
 
@@ -607,7 +607,7 @@ describe('a04 مراجعة طلب', () => {
     const dialog = screen.getByRole('dialog', { name: 'اعتماد محلات قديمة' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'اعتمد' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'ما عنده خدمة نشطة بسعرها. اطلب منه تعديل يضيف خدمته وسعرها، وبعدها اعتمده.',
+      'ليست له خدمة نشطة بسعرها. اطلب منه تعديلًا يضيف خدمته وسعرها، ثم اعتمده.',
     );
   });
 
@@ -651,7 +651,7 @@ describe('a05 دليل المزودين', () => {
     expect(screen.getByRole('row', { name: 'افتح مصور س' })).toHaveTextContent('موقوف');
     // RA-AD-15: the directory lists the active and the suspended, so it
     // counts those (388 + 6); «412» counted every status, the defect itself.
-    expect(await screen.findByText('394 مزود · 388 نشط')).toBeVisible();
+    expect(await screen.findByText('394 مزوّد · 388 نشط')).toBeVisible();
     expect(screen.queryByText('الحجوزات')).not.toBeInTheDocument();
     expect(getProviders).toHaveBeenCalledWith({ page: 1, limit: 20 });
   });
@@ -668,8 +668,8 @@ describe('a05 دليل المزودين', () => {
         getStats={vi.fn().mockResolvedValue({ totalProviders: 0, approvedProviders: 0 })}
       />,
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'أضف مزود بلا حساب' }));
-    expect(screen.getByRole('dialog', { name: 'أضف مزود بلا حساب' })).toBeVisible();
+    fireEvent.click(await screen.findByRole('button', { name: 'أضف مزوّدًا بلا حساب' }));
+    expect(screen.getByRole('dialog', { name: 'أضف مزوّدًا بلا حساب' })).toBeVisible();
     await waitFor(() => expect(getCities).toHaveBeenCalled());
   });
 });
@@ -712,7 +712,7 @@ describe('a07 ملفات بلا حساب (B-12)', () => {
     expect(row).toHaveTextContent('عبدالله الحارثي');
     expect(row).toHaveTextContent('ينتظر المراجعة');
     expect(row).toHaveTextContent('التصوير');
-    expect(screen.getByText('يستلمها صاحبها برقمه بعد ما نراجع · 1 طلب ينتظر')).toBeVisible();
+    expect(screen.getByText('يستلمها صاحبها برقمه بعد أن نراجعها · 1 طلب ينتظر')).toBeVisible();
     expect(getProviderClaims).toHaveBeenCalledWith({ status: 'PENDING', page: 1, limit: 50 });
     // D41: no WhatsApp claim link, and a listing takes no requests.
     expect(screen.queryByText('رابط الاستلام')).not.toBeInTheDocument();
@@ -735,11 +735,11 @@ describe('a07 ملفات بلا حساب (B-12)', () => {
     const cases: Array<[string, string]> = [
       [
         'PROVIDER_CLAIM_PHONE_CHANGED',
-        'رقم صاحب الطلب تغيّر وما عاد نفس رقم الملف. ارفض الطلب، ويقدر يطلبه من جديد من رقم الملف.',
+        'تغيّر رقم صاحب الطلب ولم يعد رقم الملف نفسه. ارفض الطلب، ويمكنه أن يطلبه من جديد من رقم الملف.',
       ],
-      ['PROVIDER_CLAIM_LISTING_TAKEN', 'الملف صار له صاحب أو ما عاد نشط. ارفض الطلب.'],
+      ['PROVIDER_CLAIM_LISTING_TAKEN', 'صار للملف صاحب، أو لم يعد نشطًا. ارفض الطلب.'],
       ['PROVIDER_CLAIM_ACCOUNT_INACTIVE', 'حساب صاحب الطلب موقوف. ارفض الطلب.'],
-      ['PROVIDER_CLAIM_ACCOUNT_HAS_PROVIDER', 'صاحب الطلب عنده ملف مزود ثاني. ارفض الطلب.'],
+      ['PROVIDER_CLAIM_ACCOUNT_HAS_PROVIDER', 'لصاحب الطلب ملف مزوّد آخر. ارفض الطلب.'],
     ];
     renderAt('/l', '/l', <ProviderClaimsPage />);
     const row = (await screen.findByText('مصور الحارة')).closest('tr') as HTMLElement;
@@ -768,10 +768,10 @@ describe('a07 ملفات بلا حساب (B-12)', () => {
 
     const row = (await screen.findByText('مصور الحارة')).closest('tr') as HTMLElement;
     fireEvent.click(within(row).getByRole('button', { name: 'ارفض' }));
-    const dialog = screen.getByRole('dialog', { name: 'ما نقبل استلام «مصور الحارة»' });
+    const dialog = screen.getByRole('dialog', { name: 'رفض استلام «مصور الحارة»' });
     const refuse = within(dialog).getByRole('button', { name: 'ارفض' });
     expect(refuse).toBeDisabled();
-    fireEvent.change(within(dialog).getByLabelText('السبب (يوصل صاحب الطلب)'), {
+    fireEvent.change(within(dialog).getByLabelText('السبب (يصل إلى صاحب الطلب)'), {
       target: { value: 'اتصلنا بالرقم وما رد' },
     });
     fireEvent.click(refuse);
@@ -846,10 +846,10 @@ describe('a06 تفاصيل مزود', () => {
     fireEvent.click(screen.getByRole('button', { name: 'إيقاف' }));
     const dialog = screen.getByRole('dialog', { name: 'إيقاف مصور س' });
     expect(within(dialog).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'يختفي من الدليل وما توصله طلبات جديدة.',
-      'يوصله السبب، ويقدر يتواصل مع الدعم.',
+      'يختفي من الدليل ولا تصله طلبات جديدة.',
+      'يصله السبب، ويمكنه التواصل مع الدعم.',
     ]);
-    fireEvent.change(within(dialog).getByLabelText('السبب (يوصل المزود)'), {
+    fireEvent.change(within(dialog).getByLabelText('السبب (يصل إلى المزوّد)'), {
       target: { value: '3 بلاغات تأخير تسليم خلال شهرين' },
     });
     expect(within(dialog).getByRole('button', { name: 'تراجع' })).toBeVisible();

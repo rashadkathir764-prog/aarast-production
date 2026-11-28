@@ -138,7 +138,7 @@ mixin _FinanceBudgetApi on _FinanceApiCore {
       'allocatedAmount': _nullableTrimmed(allocatedAmount),
     };
     if (payload['name']!.isEmpty) {
-      throw const ApiException('البند يحتاج اسم.');
+      throw const ApiException('البند يحتاج اسمًا.');
     }
     final mutation = _mutation(
       'POST',
@@ -182,7 +182,7 @@ mixin _FinanceBudgetApi on _FinanceApiCore {
       'allocatedAmount': _nullableTrimmed(allocatedAmount),
     };
     if (payload['name']!.isEmpty) {
-      throw const ApiException('البند يحتاج اسم.');
+      throw const ApiException('البند يحتاج اسمًا.');
     }
     final mutation = _mutation(
       'PATCH',
@@ -302,7 +302,7 @@ mixin _FinanceBudgetApi on _FinanceApiCore {
     // RA-MO-158 (D85): the home's suggestions are worked out by the server,
     // so the answer does not wait on the phone; offline it says why.
     await OfflineWrites(_apiClient, _offline).serverOnly(
-      reason: 'الاقتراحات نرتبها عندنا، فجوابك يحتاج النت.',
+      reason: 'الاقتراحات نرتبها عندنا، فجوابك يحتاج اتصالًا.',
       method: 'PUT',
       path: '/api/v1/budget-categories/$categoryId/suggestion',
       body: {'choice': choice},
@@ -313,7 +313,7 @@ mixin _FinanceBudgetApi on _FinanceApiCore {
   Future<void> deleteBudgetCategory(BudgetCategory category) async {
     if (category.costsCount > 0 || await _local.categoryHasCosts(category.id)) {
       throw const ApiException(
-        'هذا البند عليه اتفاقات، فما ينحذف قبل ما تنتقل أو تنحذف.',
+        'على هذا البند اتفاقات، فلا يُحذف قبل نقلها أو حذفها.',
       );
     }
     final mutation = _mutation(
@@ -513,7 +513,7 @@ mixin _FinanceBudgetApi on _FinanceApiCore {
     final totalRaw = _nullableTrimmed(payload['totalBudget']?.toString());
     final total = totalRaw == null
         ? null
-        : FinanceMoneyRules.assertPositive(totalRaw, 'الميزانية');
+        : FinanceMoneyRules.assertPositive(totalRaw, 'مبلغ الميزانية');
     final categories = _listOfMaps(payload['categories']);
     final names = <String>{};
     var allocated = 0.0;
@@ -522,19 +522,19 @@ mixin _FinanceBudgetApi on _FinanceApiCore {
       final clientId = _nullableTrimmed(category['clientId']?.toString());
       if ((id == null) == (clientId == null)) {
         throw const ApiException(
-          'ما قدرنا نحفظ البنود الحين، والغلط من عندنا.',
+          'لم نتمكن من حفظ البنود الآن، والخلل من عندنا.',
         );
       }
       if (clientId != null && !_uuidV4Pattern.hasMatch(clientId)) {
-        throw const ApiException('ما قدرنا نحفظ البند الجديد الحين.');
+        throw const ApiException('لم نتمكن من حفظ البند الجديد الآن.');
       }
       final name = category['name']?.toString().trim() ?? '';
-      if (name.isEmpty) throw const ApiException('البند يحتاج اسم.');
+      if (name.isEmpty) throw const ApiException('البند يحتاج اسمًا.');
       // D86: the server compares names with their spaces collapsed; so
       // does the phone, before a budget waits to be refused.
       final folded = name.replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
       if (!names.add(folded)) {
-        throw const ApiException('فيه بند بنفس الاسم.');
+        throw const ApiException('يوجد بند بالاسم نفسه.');
       }
       allocated += FinanceMoneyRules.assertOptionalNonNegative(
         category['allocatedAmount'],
@@ -543,7 +543,7 @@ mixin _FinanceBudgetApi on _FinanceApiCore {
     }
     if (total == null && allocated > 0) {
       throw const ApiException(
-        'الميزانية لازم تتحدد قبل ما تتوزع مبالغ على البنود.',
+        'تُحدَّد الميزانية أولًا، ثم تُوزَّع المبالغ على البنود.',
       );
     }
     if (total != null && allocated > total) {

@@ -188,12 +188,12 @@ class _GuestSendScreenState extends State<GuestSendScreen> {
                   JourneyOption(
                     key: const ValueKey('send-unified'),
                     title: profile.plan(
-                      'دعوة وحدة فيها كل مناسباته',
-                      'دعوة وحدة فيها كل مناسباتها',
+                      'دعوة واحدة فيها كل مناسباته',
+                      'دعوة واحدة فيها كل مناسباتها',
                     ),
                     subtitle: profile.plan(
-                      'كل ضيف يوصله نص واحد ورابط واحد، والرد لكل مناسبة',
-                      'كل ضيفة يوصلها نص واحد ورابط واحد، والرد لكل مناسبة',
+                      'يصل كل ضيف نص واحد ورابط واحد، والرد لكل مناسبة',
+                      'يصل كل ضيفة نص واحد ورابط واحد، والرد لكل مناسبة',
                     ),
                     selected: !_separate,
                     onTap: () => setState(() {
@@ -203,10 +203,10 @@ class _GuestSendScreenState extends State<GuestSendScreen> {
                   const SizedBox(height: AarastV3Space.x2),
                   JourneyOption(
                     key: const ValueKey('send-separate'),
-                    title: 'دعوة لكل مناسبة لحالها',
+                    title: 'دعوة لكل مناسبة وحدها',
                     subtitle: profile.plan(
-                      'نص يخص المناسبة، بنفس رابط الضيف',
-                      'نص يخص المناسبة، بنفس رابط الضيفة',
+                      'نص يخص المناسبة، برابط الضيف نفسه',
+                      'نص يخص المناسبة، برابط الضيفة نفسه',
                     ),
                     selected: _separate,
                     onTap: () => setState(() {
@@ -248,7 +248,7 @@ class _GuestSendScreenState extends State<GuestSendScreen> {
                   ),
                   const SizedBox(height: AarastV3Space.x4),
                 ],
-                JourneySectionTitle('لمين؟'),
+                JourneySectionTitle('لمن؟'),
                 Wrap(
                   spacing: AarastV3Space.x2,
                   runSpacing: AarastV3Space.x2,
@@ -300,11 +300,10 @@ class _GuestSendScreenState extends State<GuestSendScreen> {
                             ? words.noneAdded
                             : '${words.allGuests} هنا '
                                   '${words.profile.plan('وصلتهم', 'وصلتهن')} الدعوة.',
-                      SendAudience.changed =>
-                        'ما فيه أحد عنده موعد أو مكان قديم.',
+                      SendAudience.changed => 'لا أحد عنده موعد أو مكان قديم.',
                       SendAudience.silent => words.profile.plan(
-                        'ما فيه أحد وصلته وما ردّ.',
-                        'ما فيه وحدة وصلتها وما ردّت.',
+                        'لا أحد وصلته ولم يردّ.',
+                        'لا ضيفة وصلتها ولم تردّ.',
                       ),
                     },
                     icon: LucideIcons.checkCircle2,
@@ -312,10 +311,7 @@ class _GuestSendScreenState extends State<GuestSendScreen> {
                 else ...[
                   if (reachable.isNotEmpty) ...[
                     JourneySectionTitle(
-                      context.planWord(
-                        'اللي يوصل أول واحد',
-                        'اللي يوصل أول وحدة',
-                      ),
+                      context.planWord('ما يصل أول ضيف', 'ما يصل أول ضيفة'),
                     ),
                     _MessagePreview(
                       text: _previewText(
@@ -339,7 +335,7 @@ class _GuestSendScreenState extends State<GuestSendScreen> {
                     ),
                     const SizedBox(height: AarastV3Space.x4),
                     JourneySectionTitle(
-                      'تروح لـ${words.count(reachable.length)}',
+                      'تُرسل إلى ${words.count(reachable.length, governed: true)}',
                     ),
                     Text(
                       reachable.map((guest) => guest.name).join('، '),
@@ -381,13 +377,13 @@ class _GuestSendScreenState extends State<GuestSendScreen> {
                 // screen sends nothing either.
                 label: keptOnPhone
                     ? context.say(
-                        'الإرسال يشتغل لما تحفظ خطتك برقمك',
-                        'الإرسال يشتغل لما تحفظين خطتك برقمك',
+                        'يعمل الإرسال حين تحفظ خطتك برقمك',
+                        'يعمل الإرسال حين تحفظين خطتك برقمك',
                       )
                     : offline
-                    ? 'الإرسال يحتاج نت'
+                    ? 'الإرسال يحتاج إلى الإنترنت'
                     : turns.isEmpty
-                    ? context.say('ما فيه أحد ترسل له', 'ما فيه أحد ترسلين له')
+                    ? context.say('لا أحد ترسل له', 'لا أحد ترسلين له')
                     : '${context.say('ابدأ', 'ابدئي')} الإرسال · ${words.count(turns.length)}',
                 icon: LucideIcons.send,
                 large: true,
@@ -414,11 +410,11 @@ class _GuestSendScreenState extends State<GuestSendScreen> {
     if (!_cardLoaded) return '';
     final card = _card;
     if (card?.isReadyCard == true && card?.photoUrl != null) {
-      return 'وبعد النص تروح بطاقتك الجاهزة صورة.';
+      return 'وبعد النص تُرسل بطاقتك الجاهزة صورة.';
     }
     return context.planWord(
-      'وبعد النص تروح البطاقة صورة، باسم الضيف ومناسباته.',
-      'وبعد النص تروح البطاقة صورة، باسم الضيفة ومناسباتها.',
+      'وبعد النص تُرسل البطاقة صورة، باسم الضيف ومناسباته.',
+      'وبعد النص تُرسل البطاقة صورة، باسم الضيفة ومناسباتها.',
     );
   }
 
@@ -489,9 +485,9 @@ class _GuestSendScreenState extends State<GuestSendScreen> {
 // D14: the guests are the plan's side («وصلتهم» / «وصلتهن»).
 String _audienceWords(BuildContext context, SendAudience audience) =>
     switch (audience) {
-      SendAudience.notTold => context.planWord('ما وصلتهم', 'ما وصلتهن'),
+      SendAudience.notTold => context.planWord('لم تصلهم', 'لم تصلهن'),
       SendAudience.changed => context.planWord('تغيّر عليهم', 'تغيّر عليهن'),
-      SendAudience.silent => context.planWord('ما ردّوا', 'ما ردّن'),
+      SendAudience.silent => context.planWord('لم يردّوا', 'لم يرددن'),
     };
 
 String _audienceMeaning(
@@ -499,16 +495,16 @@ String _audienceMeaning(
   SendAudience audience,
 ) => switch (audience) {
   SendAudience.notTold => context.planWord(
-    'ما انرسلت لهم دعوة بعد، أو فيه مناسبة انضافت لهم بعد ما وصلتهم.',
-    'ما انرسلت لهن دعوة بعد، أو فيه مناسبة انضافت لهن بعد ما وصلتهن.',
+    'لم تُرسل لهم دعوة بعد، أو أُضيفت لهم مناسبة بعد أن وصلتهم.',
+    'لم تُرسل لهن دعوة بعد، أو أُضيفت لهن مناسبة بعد أن وصلتهن.',
   ),
   SendAudience.changed => context.planWord(
-    'وصلهم موعد أو مكان تغيّر بعدها؛ يوصلهم الجديد، ومن أكّد يؤكّد من جديد.',
-    'وصلهن موعد أو مكان تغيّر بعدها؛ يوصلهن الجديد، واللي أكّدت تؤكّد من جديد.',
+    'وصلهم موعد أو مكان تغيّر بعدها؛ يصلهم الجديد، ومن أكّد يؤكّد من جديد.',
+    'وصلهن موعد أو مكان تغيّر بعدها؛ يصلهن الجديد، ومن أكّدت تؤكّد من جديد.',
   ),
   SendAudience.silent => context.planWord(
-    'وصلتهم الدعوة وما ردّوا؛ يوصلهم تذكير برابطهم.',
-    'وصلتهن الدعوة وما ردّن؛ يوصلهن تذكير برابطهن.',
+    'وصلتهم الدعوة ولم يردّوا؛ يصلهم تذكير برابطهم.',
+    'وصلتهن الدعوة ولم يرددن؛ يصلهن تذكير برابطهن.',
   ),
 };
 

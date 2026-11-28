@@ -59,7 +59,7 @@ describe('a12 bookings (B-40)', () => {
     expect(await screen.findByText('محمد الحمدي')).toBeInTheDocument();
     const table = screen.getByRole('table');
     expect(within(table).getByText('مؤكد')).toBeInTheDocument();
-    expect(within(table).getAllByText(/ألغاه المزود/).length).toBe(2);
+    expect(within(table).getAllByText(/ألغاه المزوّد/).length).toBe(2);
     // Read only: no amount and no action that changes a booking.
     expect(screen.queryByText(/ر\.ي|ريال|دفعة/)).toBeNull();
     expect(screen.queryByRole('button', { name: /ألغ|أكّد|انحلّت/ })).toBeNull();
@@ -143,7 +143,7 @@ describe('a12 bookings (B-40)', () => {
         <BookingsPage />
       </MemoryRouter>,
     );
-    const filter = screen.getByLabelText('المزود');
+    const filter = screen.getByLabelText('المزوّد');
     expect(await within(filter).findByRole('option', { name: 'قاعة الندى (موقوف)' })).toBeInTheDocument();
     expect(within(filter).getByRole('option', { name: 'مزود 99' })).toBeInTheDocument();
     expect(getProviders).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'ACTIVE' }));
@@ -166,8 +166,8 @@ describe('a12 bookings (B-40)', () => {
     const asked = vi.mocked(getBookings).mock.calls.length;
 
     fireEvent.change(screen.getByLabelText('من يوم'), { target: { value: '2027-02-01' } });
-    expect(await screen.findByText('«من يوم» بعد «إلى يوم»: بدّل واحد منهم.')).toBeVisible();
-    expect(screen.queryByText(/تعذّر الحفظ/)).toBeNull();
+    expect(await screen.findByText('«من يوم» بعد «إلى يوم»: غيّر أحدهما.')).toBeVisible();
+    expect(screen.queryByText(/لم يُحفظ التغيير/)).toBeNull();
     expect(getBookings).toHaveBeenCalledTimes(asked);
   });
 });

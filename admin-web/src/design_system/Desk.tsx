@@ -285,7 +285,7 @@ export function DeskRetry({ message, onRetry }: { message: string; onRetry: () =
   return (
     <div className="desk-retry" role="alert">
       <span>{message}</span>
-      <SoftAction onClick={onRetry}>حاول مرة ثانية</SoftAction>
+      <SoftAction onClick={onRetry}>أعد المحاولة</SoftAction>
     </div>
   );
 }

@@ -419,7 +419,7 @@ class DashboardSummary {
   bool get isLocalOnly => !accountBacked || dataScope == 'LOCAL';
 
   String get dataStateLabel {
-    if (isLocalOnly) return 'محفوظ محلياً';
+    if (isLocalOnly) return 'محفوظ محليًّا';
     if (dataScope == 'SYNCED') return 'متزامن';
     return 'حساب محفوظ';
   }

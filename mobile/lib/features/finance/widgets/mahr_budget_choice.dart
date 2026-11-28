@@ -51,10 +51,7 @@ class MahrBudgetChoice extends StatelessWidget {
         if (asksBeforeGoingOn) ...[
           const SizedBox(height: AarastV3Space.x1),
           Text(
-            context.say(
-              'اختر واحد منهم، بعدها كمّل.',
-              'اختاري واحد منهم، بعدها كمّلي.',
-            ),
+            context.say('اختر أحدهما، ثم أكمل.', 'اختاري أحدهما، ثم أكملي.'),
             key: const ValueKey('mahr-budget-choice-prompt'),
             style: JourneyType.of(
               JourneyType.small,
@@ -66,7 +63,7 @@ class MahrBudgetChoice extends StatelessWidget {
         const SizedBox(height: AarastV3Space.x2),
         JourneyOption(
           key: const ValueKey('mahr-budget-outside'),
-          title: 'لا، المهر لحاله',
+          title: 'لا، المهر وحده',
           subtitle: words.outside,
           selected: !inside,
           onTap: onChanged == null ? null : () => onChanged(false),
@@ -149,15 +146,15 @@ void revealMahrChoice(GlobalKey key, {GlobalKey? near}) {
   final hasMahr = mahr != null && mahr > 0;
   if (!hasBudget) {
     return (
-      outside: 'الميزانية للعرس بس، والمهر نحسبه برّاها',
-      inside: 'المهر ينحسب من الميزانية مع العرس',
+      outside: 'الميزانية للعرس فقط، والمهر نحسبه خارجها',
+      inside: 'المهر يُحسب من الميزانية مع العرس',
     );
   }
   final total = mahrWords(budget, currency);
   if (!hasMahr) {
     return (
-      outside: 'الميزانية $total كلها للعرس، والمهر برّاها',
-      inside: 'المهر ينحسب من الميزانية $total',
+      outside: 'الميزانية $total كلها للعرس، والمهر خارجها',
+      inside: 'المهر يُحسب من الميزانية $total',
     );
   }
   final ofMahr = mahrWords(mahr, currency);
@@ -169,7 +166,7 @@ void revealMahrChoice(GlobalKey key, {GlobalKey? near}) {
         // 320 phone with the keyboard up.
         ? 'من الميزانية $total: $ofMahr للمهر، و${mahrWords(left, currency)} للعرس'
         : left == 0
-        ? 'المهر $ofMahr ياخذ الميزانية كلها'
+        ? 'المهر $ofMahr يأخذ الميزانية كلها'
         : 'المهر $ofMahr أكثر من الميزانية بـ${mahrWords(-left, currency)}',
   );
 }

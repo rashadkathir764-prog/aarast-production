@@ -148,8 +148,8 @@ class _ChangePhoneSheetState extends State<_ChangePhoneSheet> {
     final codeError = RegExp(r'^[0-9]{4,8}$').hasMatch(code)
         ? null
         : context.say(
-            'اكتب الرمز اللي وصلك على واتساب',
-            'اكتبي الرمز اللي وصلك على واتساب',
+            'اكتب الرمز الذي وصلك على واتساب',
+            'اكتبي الرمز الذي وصلك على واتساب',
           );
     final proofError = widget.hasPassword
         ? (proof.isEmpty
@@ -158,8 +158,8 @@ class _ChangePhoneSheetState extends State<_ChangePhoneSheet> {
         : (RegExp(r'^[0-9]{4,8}$').hasMatch(proof.trim())
               ? null
               : context.say(
-                  'اكتب الرمز اللي وصل لرقمك الحالي',
-                  'اكتبي الرمز اللي وصل لرقمك الحالي',
+                  'اكتب الرمز الذي وصل إلى رقمك الحالي',
+                  'اكتبي الرمز الذي وصل إلى رقمك الحالي',
                 ));
     if (codeError != null || proofError != null) {
       setState(() {
@@ -199,7 +199,7 @@ class _ChangePhoneSheetState extends State<_ChangePhoneSheet> {
       title: 'تغيير رقم الجوال',
       subtitle: sentTo == null
           ? null
-          : _notice ?? 'أرسلنا لك رمز على واتساب على $sentTo',
+          : _notice ?? 'أرسلنا لك رمزًا على واتساب إلى $sentTo',
       bottom: JourneyButton(
         key: const ValueKey('change-phone-submit'),
         label: sentTo == null
@@ -243,8 +243,8 @@ class _ChangePhoneSheetState extends State<_ChangePhoneSheet> {
           JourneyNote(
             icon: LucideIcons.shieldCheck,
             text: context.say(
-              'خطتك ومشاركينك يبقون مثل ما هم. بنطلعك من كل الأجهزة وتدخل من جديد بالرقم الجديد.',
-              'خطتك ومشاركينك يبقون مثل ما هم. بنطلعك من كل الأجهزة وتدخلين من جديد بالرقم الجديد.',
+              'خطتك ومشاركوك يبقون كما هم. سنخرجك من كل الأجهزة وتدخل من جديد بالرقم الجديد.',
+              'خطتك ومشاركوك يبقون كما هم. سنخرجك من كل الأجهزة وتدخلين من جديد بالرقم الجديد.',
             ),
           ),
         ] else ...[
@@ -284,7 +284,7 @@ class _ChangePhoneSheetState extends State<_ChangePhoneSheet> {
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.right,
               inputFormatters: [LatinDigitsFormatter()],
-              helper: _proofNote ?? 'أرسلناه على واتساب على $current',
+              helper: _proofNote ?? 'أرسلناه على واتساب إلى $current',
               helperColor: AarastV3Color.textMuted,
               errorText: _proofError,
               textInputAction: TextInputAction.done,

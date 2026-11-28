@@ -7,7 +7,7 @@ String _reminderWords(DateTime at) {
   final minute = local.minute.toString().padLeft(2, '0');
   // RA-MO-187: 12:30 at noon was said «12:30 المساء».
   final half = local.hour < 12
-      ? 'الصبح'
+      ? 'الصباح'
       : local.hour < 15
       ? 'الظهر'
       : local.hour < 18
@@ -25,11 +25,11 @@ extension _TaskReminder on _TaskDetailsScreenState {
     final ok = await provider.setTaskReminder(widget.weddingPlanId, task, null);
     if (!mounted) return;
     if (ok) {
-      AarastToast.showSuccess(context, 'انشال التذكير');
+      AarastToast.showSuccess(context, 'أُزيل التذكير');
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نشيل التذكير',
+        provider.errorMessage ?? 'لم نتمكن من إزالة التذكير',
       );
     }
   }
@@ -53,20 +53,23 @@ extension _TaskReminder on _TaskDetailsScreenState {
     if (!at.isAfter(appNow())) {
       AarastToast.showError(
         context,
-        context.say('اختر وقت جاي، مش فات', 'اختاري وقت جاي، مش فات'),
+        context.say(
+          'اختر وقتًا قادمًا، لا ماضيًا',
+          'اختاري وقتًا قادمًا، لا ماضيًا',
+        ),
       );
       return;
     }
     final ok = await provider.setTaskReminder(widget.weddingPlanId, task, at);
     if (!mounted) return;
     if (ok) {
-      AarastToast.showSuccess(context, 'بنذكّرك ${_reminderWords(at)}');
+      AarastToast.showSuccess(context, 'سنذكّرك ${_reminderWords(at)}');
       // RA-MO-360: a reminder is the reason to say what the alerts are for.
       context.reachPushPermissionMoment();
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نحفظ التذكير',
+        provider.errorMessage ?? 'لم نتمكن من حفظ التذكير',
       );
     }
   }

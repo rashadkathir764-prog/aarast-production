@@ -168,7 +168,7 @@ void main() {
       expect(api.summaryCalls, readsBefore + 1);
       expect(
         provider.errorMessage,
-        'الميزانية تغيّرت من جهاز ثاني وما انحفظ تعديلك. هذي هي الحين، عدّل عليها.',
+        'تغيّرت الميزانية من جهاز آخر ولم يُحفظ تعديلك. هذه هي الآن، عدّل عليها.',
       );
       // The next save is made from the budget just read.
       await provider.setTotalBudget(planId: 'plan-owner', totalBudget: '20000');
@@ -189,9 +189,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('ما في بنود بعد'), findsOneWidget);
+    expect(find.text('لا بنود بعد'), findsOneWidget);
     expect(find.text('أضف أول بند'), findsNothing);
-    expect(find.text('أضف بند'), findsNothing);
+    expect(find.text('أضف بندًا'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -220,7 +220,7 @@ void main() {
         .read<FinanceProvider>();
     expect(provider.summary.hasBudget, isTrue);
     expect(provider.categories, isEmpty);
-    expect(find.text('ما في بنود بعد'), findsOneWidget);
+    expect(find.text('لا بنود بعد'), findsOneWidget);
     expect(find.text('أضف أول بند'), findsOneWidget);
     expect(find.textContaining('جهّز'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -301,7 +301,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الصالة'), findsWidgets);
-    expect(find.text('أضف بند'), findsNothing);
+    expect(find.text('أضف بندًا'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -320,7 +320,7 @@ void main() {
     expect(
       // RA-MO-182: the right is named once, as its level reads.
       find.textContaining(
-        'للقراءة بس. التعديل والدفع لمن عنده صلاحية تعديل المال.',
+        'للقراءة فقط. التعديل والدفع لمن عنده صلاحية تعديل المال.',
       ),
       findsOneWidget,
     );
@@ -339,15 +339,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('للقراءة بس'), findsOneWidget);
+    expect(find.text('للقراءة فقط'), findsOneWidget);
     expect(find.text('حفظ الاتفاق'), findsNothing);
     // p16: not a dead end; it says who edits and leads back to the money.
     expect(find.textContaining('والتعديل عند العريس'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('money-read-only-back')),
-      findsOneWidget,
-    );
-    expect(find.text('ارجع للمال'), findsOneWidget);
+    expect(find.byKey(const ValueKey('money-read-only-back')), findsOneWidget);
+    expect(find.text('ارجع إلى المال'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

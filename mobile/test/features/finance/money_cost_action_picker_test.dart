@@ -50,7 +50,7 @@ void main() {
     expect(find.byType(JourneySheetBody), findsOneWidget);
     expect(find.text('الدفعة على أي اتفاق؟'), findsOneWidget);
     expect(find.text(_payableCost.title), findsOneWidget);
-    expect(find.textContaining('باقي 750'), findsOneWidget);
+    expect(find.textContaining('المتبقي 750'), findsOneWidget);
     expect(find.text(_paidCost.title), findsNothing);
     expect(find.text(_cancelledCost.title), findsNothing);
 
@@ -83,7 +83,7 @@ void main() {
 
     await tester.tap(find.text('فتح'));
     await tester.pumpAndSettle();
-    expect(find.text('باقي عليه مبلغ'), findsOneWidget);
+    expect(find.text('بقي عليه مبلغ'), findsOneWidget);
     expect(find.textContaining('750'), findsNothing);
   });
 
@@ -127,8 +127,8 @@ void main() {
       await tester.tap(find.text('فتح'));
       await tester.pumpAndSettle();
       expect(find.text('موعد الدفع لأي اتفاق؟'), findsOneWidget);
-      expect(find.text('سجّل اتفاق أول'), findsOneWidget);
-      expect(find.textContaining('موعد الدفع ينربط'), findsOneWidget);
+      expect(find.text('سجّل اتفاقًا أولًا'), findsOneWidget);
+      expect(find.textContaining('موعد الدفع يرتبط'), findsOneWidget);
       await tester.tap(find.text('إضافة اتفاق'));
       await tester.pumpAndSettle();
       expect(selection?.createCost, isTrue);

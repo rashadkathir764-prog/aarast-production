@@ -229,7 +229,7 @@ test('G22: the HTTP error carries the code, the Arabic reason and the rule', () 
       return (
         error.getStatus() === 409 &&
         body.code === 'FINANCE_COST_FULLY_PAID' &&
-        body.message === 'الاتفاق مدفوع كامل.' &&
+        body.message === 'الاتفاق مدفوع كاملًا.' &&
         body.detail === 'Cost is already fully paid'
       );
     },

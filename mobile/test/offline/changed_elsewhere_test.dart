@@ -196,7 +196,7 @@ void main() {
 
     expect(saved, isFalse);
     expect(provider.guests.single.name, 'خالد الحمدي');
-    expect(provider.errorMessage, contains('الضيف تغيّر من جهاز ثاني'));
+    expect(provider.errorMessage, contains('تغيّر الضيف من جهاز آخر'));
     expect(provider.errorMessage, isNot(contains('مضاف')));
   });
 

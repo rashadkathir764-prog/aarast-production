@@ -146,7 +146,7 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
             .where((name) => name.isNotEmpty)
             .firstOrNull;
     final hallWhere = [
-      if (hallIntent?.hasBudget == true) 'على قد بندك',
+      if (hallIntent?.hasBudget == true) 'ضمن بندك',
       if (city != null) 'في $city',
     ].join(' ');
 
@@ -167,8 +167,8 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
           title: context.planWord('نبدأ بالقاعة', 'نبدأ بالصالة'),
           // The plan's words, not the reader's: a helper reads this too.
           message: context.planWord(
-            'لأنها تحدد يوم العرس وعدد الضيوف،\nوالقاعات تنحجز قبل بشهرين.',
-            'لأنها تحدد يوم العرس وعدد الضيفات،\nوالصالات تنحجز قبل بشهرين.',
+            'لأنها تحدد يوم العرس وعدد الضيوف،\nوالقاعات تُحجز قبل العرس بشهرين.',
+            'لأنها تحدد يوم العرس وعدد الضيفات،\nوالصالات تُحجز قبل العرس بشهرين.',
           ),
           ways: [
             JourneyStartWay(
@@ -194,10 +194,10 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
               JourneyStartWay(
                 key: const ValueKey('providers-first-outside'),
                 icon: LucideIcons.checkCircle2,
-                title: context.say('حجزت برا اعّرست', 'حجزتِ برا اعّرست'),
+                title: context.say('حجزت خارج اعّرست', 'حجزتِ خارج اعّرست'),
                 subtitle: context.say(
-                  'سجّله هنا عشان يدخل خطتك',
-                  'سجّليه هنا عشان يدخل خطتك',
+                  'سجّله هنا ليدخل خطتك',
+                  'سجّليه هنا ليدخل خطتك',
                 ),
                 onTap: () => _pushOnce(
                   AppRouter.moneyCostCreate(planId),
@@ -283,8 +283,8 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
             JourneyNote(
               key: const ValueKey('participant-own-requests-empty'),
               text: context.say(
-                'اللي تطلب منهم عروض يطلعون هنا. دوّر عليهم في «الدليل».',
-                'اللي تطلبين منهم عروض يطلعون هنا. دوّري عليهم في «الدليل».',
+                'من تطلب منهم عروضًا يظهرون هنا. ابحث عنهم في «الدليل».',
+                'من تطلبين منهم عروضًا يظهرون هنا. ابحثي عنهم في «الدليل».',
               ),
               icon: LucideIcons.search,
               color: context.accent.primary,

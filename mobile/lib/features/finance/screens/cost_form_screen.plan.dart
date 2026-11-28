@@ -9,8 +9,8 @@ enum _PayPlan { later, full, depositRest, instalments }
 
 extension on _PayPlan {
   String labelFor(JourneyProfile profile) => switch (this) {
-    _PayPlan.later => 'بعدين',
-    _PayPlan.full => profile.say('دفعتها كاملة', 'دفعتيها كاملة'),
+    _PayPlan.later => 'لاحقًا',
+    _PayPlan.full => profile.say('دفعتها كاملة', 'دفعتِها كاملة'),
     _PayPlan.depositRest => 'عربون والباقي يوم العرس',
     _PayPlan.instalments => 'على دفعات',
   };
@@ -142,7 +142,7 @@ class _PlanSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _FieldLabel(context.say('كيف بتدفع؟', 'كيف بتدفعين؟')),
+        _FieldLabel(context.say('كيف ستدفع؟', 'كيف ستدفعين؟')),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -162,8 +162,8 @@ class _PlanSection extends StatelessWidget {
             key: const ValueKey('cost-plan-deposit'),
             label: plan == _PayPlan.instalments
                 ? context.say(
-                    'العربون (لو دفعت شي اليوم)',
-                    'العربون (لو دفعتِ شي اليوم)',
+                    'العربون (إن دفعت شيئًا اليوم)',
+                    'العربون (إن دفعتِ شيئًا اليوم)',
                   )
                 : 'العربون',
             controller: depositController,

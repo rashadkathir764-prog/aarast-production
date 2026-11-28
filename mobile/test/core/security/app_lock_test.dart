@@ -217,8 +217,8 @@ void main() {
       await tester.pump();
     }
     await tester.pumpAndSettle();
-    // w08: a wrong code turns the title into «الرمز غلط».
-    expect(find.text('الرمز غلط'), findsOneWidget);
+    // w08: a wrong code turns the title into «الرمز غير صحيح».
+    expect(find.text('الرمز غير صحيح'), findsOneWidget);
 
     for (final digit in ['2', '5', '8', '0']) {
       await tester.tap(find.byKey(Key('app-lock-key-$digit')));
@@ -252,7 +252,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('app-lock-forgot')));
     await tester.tap(find.byKey(const Key('app-lock-forgot')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('اطلع وشيل الرمز'));
+    await tester.tap(find.text('اخرج وأزل الرمز'));
     await tester.pumpAndSettle();
 
     expect(signedOut, isTrue);
@@ -287,14 +287,14 @@ void main() {
       await tester.pump();
     }
 
-    expect(find.text('الرمز غلط 5 مرات'), findsOneWidget);
-    expect(find.textContaining('جرّب مرة ثانية بعد'), findsOneWidget);
+    expect(find.text('الرمز غير صحيح، المحاولات: 5'), findsOneWidget);
+    expect(find.textContaining('أعد المحاولة بعد'), findsOneWidget);
     // The note replaces the separate «نسيت الرمز؟» link while the pad waits.
     expect(find.text('نسيت الرمز؟'), findsNothing);
     await tester.ensureVisible(find.byKey(const Key('app-lock-forgot')));
     await tester.tap(find.byKey(const Key('app-lock-forgot')));
     await tester.pump();
-    expect(find.text('اطلع وشيل الرمز'), findsOneWidget);
+    expect(find.text('اخرج وأزل الرمز'), findsOneWidget);
   });
 
   testWidgets('g08 chooses a code twice, then can take the lock off', (
@@ -316,13 +316,13 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('اختر رمز من 4 أرقام'), findsOneWidget);
+    expect(find.text('اختر رمزًا من 4 أرقام'), findsOneWidget);
     for (final digit in ['1', '9', '7', '3']) {
       await tester.tap(find.byKey(Key('app-lock-key-$digit')));
       await tester.pump();
     }
     await tester.pumpAndSettle();
-    expect(find.text('اكتبه مرة ثانية'), findsOneWidget);
+    expect(find.text('اكتبه مجددًا'), findsOneWidget);
     for (final digit in ['1', '9', '7', '3']) {
       await tester.tap(find.byKey(Key('app-lock-key-$digit')));
       await tester.pump();
@@ -330,7 +330,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(lock.isEnabled, isTrue);
-    expect(find.text('التطبيق مقفول برمزك'), findsOneWidget);
+    expect(find.text('التطبيق مقفل برمزك'), findsOneWidget);
 
     // RA-MO-156 (2026-11-13): taking the lock off asks the code first; a
     // single tap took it off for whoever held the unlocked phone.
@@ -342,7 +342,7 @@ void main() {
       await tester.pump();
     }
     await tester.pumpAndSettle();
-    expect(find.text('الرمز غلط.'), findsOneWidget);
+    expect(find.text('الرمز غير صحيح.'), findsOneWidget);
     expect(lock.isEnabled, isTrue);
 
     for (final digit in ['1', '9', '7', '3']) {
@@ -370,14 +370,14 @@ void main() {
     await tester.tap(find.byKey(const Key('lock-change-code')));
     await tester.pumpAndSettle();
     expect(find.text('اكتب رمزك الحالي'), findsOneWidget);
-    expect(find.text('اختر رمز من 4 أرقام'), findsNothing);
+    expect(find.text('اختر رمزًا من 4 أرقام'), findsNothing);
 
     for (final digit in ['2', '5', '8', '0']) {
       await tester.tap(find.byKey(Key('app-lock-key-$digit')));
       await tester.pump();
     }
     await tester.pumpAndSettle();
-    expect(find.text('اختر رمز من 4 أرقام'), findsOneWidget);
+    expect(find.text('اختر رمزًا من 4 أرقام'), findsOneWidget);
   });
 
   test('wrong codes asked before a change count and wait too', () async {
@@ -412,7 +412,7 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    expect(find.text('الرمزين مختلفين، ابدأ من جديد'), findsOneWidget);
+    expect(find.text('الرمزان مختلفان، ابدأ من جديد'), findsOneWidget);
     expect(lock.isEnabled, isFalse);
   });
 }

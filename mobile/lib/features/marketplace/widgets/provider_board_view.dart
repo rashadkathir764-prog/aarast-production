@@ -31,14 +31,14 @@ class ProviderBoardView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'ما في خدمات في خطتك بعد',
+              'لا خدمات في خطتك بعد',
               style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
             ),
             const SizedBox(height: AarastV3Space.x1),
             Text(
               context.say(
-                'أضف بنود عرسك في المال (القاعة، الضيافة، التصوير…) وتظهر هنا، أو دوّر في «الدليل».',
-                'أضيفي بنود عرسك في المال (الصالة، الضيافة، التصوير…) وتظهر هنا، أو دوّري في «الدليل».',
+                'أضف بنود عرسك في المال (القاعة، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».',
+                'أضيفي بنود عرسك في المال (الصالة، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».',
               ),
               style: JourneyType.of(
                 JourneyType.body,
@@ -50,7 +50,7 @@ class ProviderBoardView extends StatelessWidget {
               const SizedBox(height: AarastV3Space.x3),
               JourneyButton(
                 key: const ValueKey('provider-board-empty-explore'),
-                label: context.say('دوّر في الدليل', 'دوّري في الدليل'),
+                label: context.say('ابحث في الدليل', 'ابحثي في الدليل'),
                 icon: LucideIcons.search,
                 background: context.accent.primary,
                 expand: true,
@@ -194,7 +194,7 @@ class _BoardRow extends StatelessWidget {
       );
     } else if (row.waitingOffers == 1) {
       trailing = _SoftAction(
-        label: context.say('شوف العرض', 'شوفي العرض'),
+        label: context.say('افتح العرض', 'افتحي العرض'),
         onTap: onOpen,
       );
     } else {
@@ -263,7 +263,7 @@ class _StageBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const labels = ['ما بدأت', 'طلب', 'عرض', 'طلب حجز', 'محجوز'];
+    const labels = ['لم يبدأ', 'طلب', 'عرض', 'طلب حجز', 'محجوز'];
     return Semantics(
       label: labels[stage],
       excludeSemantics: true,

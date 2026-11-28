@@ -38,9 +38,9 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <main dir="rtl" className="desk-gate" role="alert">
           <section className="desk-panel desk-gate__card">
-            <h1 className="desk-gate__title">حدث خطأ غير متوقع</h1>
+            <h1 className="desk-gate__title">لم تظهر الصفحة كما ينبغي</h1>
             <p className="desk-note">
-              ما قدرنا نعرض هذه الصفحة، وانسجل الخطأ. ارجع للصندوق وجرّب مرة ثانية.
+              لم نتمكن من عرض هذه الصفحة، وسجّلنا الخطأ. ارجع للصندوق وأعد المحاولة.
             </p>
             <button
               type="button"

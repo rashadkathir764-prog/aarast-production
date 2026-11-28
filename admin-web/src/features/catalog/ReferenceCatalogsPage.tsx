@@ -64,7 +64,7 @@ const TASK_CATEGORIES: ReadonlyArray<readonly [string, string]> = [
   ['VENUE', 'القاعة'],
   ['GUESTS', 'الضيوف'],
   ['MONEY', 'المال'],
-  ['PROVIDERS', 'المزودين'],
+  ['PROVIDERS', 'المزوّدون'],
   ['ATTIRE', 'الملابس'],
   ['PHOTOGRAPHY', 'التصوير'],
   ['CATERING', 'الضيافة'],
@@ -94,9 +94,9 @@ function daysWords(days: number | null): string {
 }
 
 function audience(revision: ReferenceCatalogRevision): string {
-  if (revision.showForGroom && revision.showForBride) return 'العريس والعروسة';
+  if (revision.showForGroom && revision.showForBride) return 'العريس والعروس';
   if (revision.showForGroom) return 'العريس';
-  if (revision.showForBride) return 'العروسة';
+  if (revision.showForBride) return 'العروس';
   return '—';
 }
 
@@ -160,7 +160,7 @@ export function ReferenceCatalogsPage() {
         return (next.items.find((item) => item.hasUnpublishedChanges) ?? next.items[0])?.id ?? null;
       });
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الكتالوج.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الكتالوج.');
     }
   }, []);
 
@@ -172,7 +172,7 @@ export function ReferenceCatalogsPage() {
       const first = list.find((summary) => summary.key === TASKS) ?? list[0];
       if (first) await open(first.key);
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الكتالوجات.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الكتالوجات.');
     }
   }, [open]);
 
@@ -193,7 +193,7 @@ export function ReferenceCatalogsPage() {
         if (live) setSections(list.filter((section) => section.isActive));
       })
       .catch((value: unknown) => {
-        if (live) setSectionsError(value instanceof Error ? value.message : 'ما قدرنا نحمّل أقسام المزودين.');
+        if (live) setSectionsError(value instanceof Error ? value.message : 'لم نتمكن من تحميل أقسام المزوّدين.');
       });
     return () => {
       live = false;
@@ -209,7 +209,7 @@ export function ReferenceCatalogsPage() {
       await publishReferenceCatalogItem(catalog.key, item.id);
       await open(catalog.key);
     } catch (value) {
-      setActionError(value instanceof Error ? value.message : 'ما قدرنا ننشر المسودة.');
+      setActionError(value instanceof Error ? value.message : 'لم نتمكن من نشر المسودة.');
     } finally {
       setBusy(false);
     }
@@ -285,7 +285,7 @@ export function ReferenceCatalogsPage() {
       setEditing(null);
       await open(catalog.key);
     } catch (value) {
-      setActionError(value instanceof Error ? value.message : 'ما قدرنا نحفظ.');
+      setActionError(value instanceof Error ? value.message : 'لم نتمكن من الحفظ.');
     } finally {
       setBusy(false);
     }
@@ -296,12 +296,12 @@ export function ReferenceCatalogsPage() {
     ? [
         { label: 'المهمة', flex: 4 },
         { label: 'قبل العرس', flex: 2 },
-        { label: 'لمين', flex: 2 },
+        { label: 'لمن', flex: 2 },
         { label: 'الحالة', flex: 2 },
       ]
     : [
         { label: 'البند', flex: 4 },
-        { label: 'لمين', flex: 2 },
+        { label: 'لمن', flex: 2 },
         { label: 'الحالة', flex: 2 },
       ];
 
@@ -329,7 +329,7 @@ export function ReferenceCatalogsPage() {
           <div className="desk-split__main" style={{ flex: 3 }}>
             {catalog.items.length === 0 ? (
               <Panel>
-                <DeskNote>ما فيه عناصر بعد.</DeskNote>
+                <DeskNote>لا عناصر بعد.</DeskNote>
               </Panel>
             ) : (
               <DeskTable
@@ -375,12 +375,12 @@ export function ReferenceCatalogsPage() {
                     </div>
                   </Can>
                   {actionError && editing === null ? <DeskNote tone="coral">{actionError}</DeskNote> : null}
-                  <DeskNote>النشر يوصل الخطط الجديدة بس، والخطط القائمة ما تتغير.</DeskNote>
+                  <DeskNote>النشر يصل إلى الخطط الجديدة فقط، والخطط القائمة لا تتغير.</DeskNote>
                 </>
               ) : null}
               <Can permission={AdminPermission.CATALOG_WRITE}>
                 <div className="desk-report__actions">
-                  <SoftAction onClick={() => edit('new')}>{isTasks ? 'أضف مهمة' : 'أضف بند'}</SoftAction>
+                  <SoftAction onClick={() => edit('new')}>{isTasks ? 'أضف مهمة' : 'أضف بندًا'}</SoftAction>
                 </div>
               </Can>
             </Panel>
@@ -476,7 +476,7 @@ export function ReferenceCatalogsPage() {
           </div>
           {isMoney ? (
             <div className="desk-field" role="group" aria-labelledby="money-sections-label">
-              <span id="money-sections-label">أقسام المزودين</span>
+              <span id="money-sections-label">أقسام المزوّدين</span>
               {sectionsError ? <DeskNote tone="coral">{sectionsError}</DeskNote> : null}
               {sections === null && !sectionsError ? <DeskNote>لحظة، نحمّل الأقسام…</DeskNote> : null}
               {sections?.map((section) => (
@@ -496,7 +496,7 @@ export function ReferenceCatalogsPage() {
                   {section.nameAr}
                 </label>
               ))}
-              <DeskNote>«ابحث» في البند يدور على هذي الأقسام، والعرض المقبول منها ينحسب عليه. بدون قسم، التطبيق يربطه من اسمه.</DeskNote>
+              <DeskNote>«ابحث» في البند يبحث في هذه الأقسام، والعرض المقبول منها يُحسب عليه. وبلا قسم، يربطه التطبيق باسمه.</DeskNote>
             </div>
           ) : null}
           {editing === 'new' ? (
@@ -525,7 +525,7 @@ export function ReferenceCatalogsPage() {
                 checked={draft.showForBride}
                 onChange={(event) => setDraft({ ...draft, showForBride: event.target.checked })}
               />
-              العروسة
+              العروس
             </label>
             <label className="desk-check">
               <input
@@ -536,7 +536,7 @@ export function ReferenceCatalogsPage() {
               مقترح من البداية
             </label>
           </div>
-          <DeskNote>التعديل ينحفظ مسودة، وما يوصل التطبيق إلا لما تنشره.</DeskNote>
+          <DeskNote>يُحفظ التعديل مسودة، ولا يصل إلى التطبيق إلا حين تنشره.</DeskNote>
           {actionError ? <DeskNote tone="coral">{actionError}</DeskNote> : null}
           <div className="desk-dialog__actions">
             <DeskButton type="submit" disabled={busy || !draft.nameAr.trim()}>
@@ -544,7 +544,7 @@ export function ReferenceCatalogsPage() {
             </DeskButton>
             {catalog && editing && editing !== 'new' && editing.current.isActive ? (
               <ConfirmDialog                title={`إيقاف ${editing.current.nameAr}`}
-                effects={['يختفي من الخطط الجديدة على طول بدون مسودة.', 'الخطط القائمة ما تتغير.']}
+                effects={['يختفي من الخطط الجديدة فورًا دون مسودة.', 'الخطط القائمة لا تتغير.']}
                 confirmLabel="أوقفه"
                 confirmTone="coral"
                 trigger={<DeskButton tone="white-coral">أوقف</DeskButton>}
@@ -558,14 +558,14 @@ export function ReferenceCatalogsPage() {
             {/* RA-AD-14: the reverse of «أوقف», the same way: active and
                 published at once. */}
             {catalog && editing && editing !== 'new' && !editing.current.isActive ? (
-              <ConfirmDialog                title={`تشغيل ${editing.current.nameAr}`}
+              <ConfirmDialog                title={`تفعيل ${editing.current.nameAr}`}
                 effects={[
-                  'يرجع للخطط الجديدة على طول.',
-                  'أي تعديل محفوظ مسودة ينزل معه.',
-                  'الخطط القائمة ما تتغير.',
+                  'يعود إلى الخطط الجديدة فورًا.',
+                  'أي تعديل محفوظ مسودةً يُنشر معه.',
+                  'الخطط القائمة لا تتغير.',
                 ]}
-                confirmLabel="شغّله"
-                trigger={<DeskButton tone="soft">شغّل</DeskButton>}
+                confirmLabel="فعّله"
+                trigger={<DeskButton tone="soft">فعّل</DeskButton>}
                 onConfirm={async () => {
                   await updateReferenceCatalogItem(catalog.key, editing.id, { isActive: true });
                   await publishReferenceCatalogItem(catalog.key, editing.id);
@@ -596,7 +596,7 @@ function Compare({ item, isTasks }: { item: ReferenceCatalogItem; isTasks: boole
   }
   lines.push([before?.groupNameAr ?? '—', after.groupNameAr ?? '—']);
   if ((before?.isActive ?? true) !== after.isActive) {
-    lines.push([before?.isActive ? 'شغّال' : 'موقوف', after.isActive ? 'شغّال' : 'موقوف']);
+    lines.push([before?.isActive ? 'مفعّل' : 'موقوف', after.isActive ? 'مفعّل' : 'موقوف']);
   }
   return (
     <table className="desk-compare">

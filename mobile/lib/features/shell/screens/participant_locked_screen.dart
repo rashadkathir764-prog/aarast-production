@@ -39,21 +39,21 @@ class ParticipantLockedScreen extends StatelessWidget {
       JourneySection.money => (
         'المال خاص ب$owner',
         context.say(
-          'ما عندك صلاحية تشوف المال في هذي الخطة. $opener',
-          'ما عندك صلاحية تشوفين المال في هذي الخطة. $opener',
+          'ليست عندك صلاحية رؤية المال في هذه الخطة. $opener',
+          'ليست عندكِ صلاحية رؤية المال في هذه الخطة. $opener',
         ),
       ),
       JourneySection.providers => (
-        'المزودين عند $owner',
+        'المزوّدون عند $owner',
         'الطلبات والعروض خاصة ب$owner. $opener',
       ),
       JourneySection.tasks => (
         'المهام عند $owner',
-        'ما عندك صلاحية على المهام في هذي الخطة. $opener',
+        'ليست عندك صلاحية على المهام في هذه الخطة. $opener',
       ),
       JourneySection.guests => (
         'الضيوف عند $owner',
-        'ما عندك صلاحية على الضيوف في هذي الخطة. $opener',
+        'ليست عندك صلاحية على الضيوف في هذه الخطة. $opener',
       ),
       JourneySection.home => ('', ''),
     };

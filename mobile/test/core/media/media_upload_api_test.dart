@@ -68,7 +68,7 @@ void main() {
         isA<ApiException>().having(
           (error) => error.message,
           'message',
-          'رفع الصور مش متاح الحين. جرّب بعد شوي.',
+          'رفع الصور غير متاح الآن. أعد المحاولة بعد قليل.',
         ),
       ),
     );

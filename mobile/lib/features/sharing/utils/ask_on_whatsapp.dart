@@ -20,5 +20,5 @@ Future<void> askOnWhatsApp(BuildContext context, String message) async {
   if (opened || !context.mounted) return;
   await Clipboard.setData(ClipboardData(text: message));
   if (!context.mounted) return;
-  AarastToast.showInfo(context, 'نسخنا لك الرسالة، أرسلها بأي طريقة.');
+  AarastToast.showInfo(context, 'نسخنا لك الرسالة، وتُرسل بأي طريقة.');
 }

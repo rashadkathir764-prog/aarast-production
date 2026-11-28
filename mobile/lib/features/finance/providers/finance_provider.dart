@@ -33,8 +33,8 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
   final DevicePreferences? _preferences;
 
   static String get savedButStaleMessage => ReaderVoice.say(
-    'انحفظ، بس ما قدرنا نحدّث شاشة المال الحين. اسحب للتحديث.',
-    'انحفظ، بس ما قدرنا نحدّث شاشة المال الحين. اسحبي للتحديث.',
+    'حُفظ، لكن لم نتمكن من تحديث شاشة المال الآن. اسحب للتحديث.',
+    'حُفظ، لكن لم نتمكن من تحديث شاشة المال الآن. اسحبي للتحديث.',
   );
 
   final FinanceApi _api;
@@ -228,8 +228,8 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
       if (!access.canViewMoney) {
         _clear(planId);
         _loadErrorMessage = ReaderVoice.say(
-          'ما عندك صلاحية تشوف المال في هذي الخطة.',
-          'ما عندك صلاحية تشوفين المال في هذي الخطة.',
+          'ليس عندك صلاحية رؤية المال في هذه الخطة.',
+          'ليس عندكِ صلاحية رؤية المال في هذه الخطة.',
         );
         _isLoading = false;
         notifyListeners();
@@ -239,7 +239,7 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
       if (!_isCurrent(generation)) return;
       _clear(planId);
       _loadErrorMessage = _isPrivateAccessFailure(error)
-          ? 'ما عاد عندك وصول للمال في هذي الخطة.'
+          ? 'لم يعد لك وصول إلى المال في هذه الخطة.'
           : error.message;
       _isLoading = false;
       notifyListeners();
@@ -248,8 +248,8 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
       if (!_isCurrent(generation)) return;
       _clear(planId);
       _loadErrorMessage = ReaderVoice.say(
-        'ما قدرنا نجيب المال الحين. جرّب مرة ثانية.',
-        'ما قدرنا نجيب المال الحين. جرّبي مرة ثانية.',
+        'لم نتمكن من تحميل المال الآن. أعد المحاولة.',
+        'لم نتمكن من تحميل المال الآن. أعيدي المحاولة.',
       );
       _isLoading = false;
       notifyListeners();
@@ -312,13 +312,13 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
         if (error is ApiException) {
           if (_isPrivateAccessFailure(error)) {
             _clear(planId);
-            return 'ما عاد عندك وصول للمال في هذي الخطة.';
+            return 'لم يعد لك وصول إلى المال في هذه الخطة.';
           }
           return error.message;
         }
         return ReaderVoice.say(
-          'ما قدرنا نجيب المال الحين. جرّب مرة ثانية.',
-          'ما قدرنا نجيب المال الحين. جرّبي مرة ثانية.',
+          'لم نتمكن من تحميل المال الآن. أعد المحاولة.',
+          'لم نتمكن من تحميل المال الآن. أعيدي المحاولة.',
         );
       },
     );
@@ -417,7 +417,7 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
       if (!_isCurrent(generation) || _loadedPlanId != planId) return;
       if (_isPrivateAccessFailure(error)) {
         _clear(planId);
-        _loadErrorMessage = 'ما عاد عندك وصول للمال في هذي الخطة.';
+        _loadErrorMessage = 'لم يعد لك وصول إلى المال في هذه الخطة.';
       } else {
         _loadErrorMessage = error.message;
       }
@@ -661,7 +661,7 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
     return _submit(category.weddingPlanId, () async {
       if (category.costsCount > 0) {
         throw const ApiException(
-          'هذا البند عليه اتفاقات، فما ينحذف قبل ما تنتقل أو تنحذف.',
+          'على هذا البند اتفاقات، فلا يُحذف قبل نقلها أو حذفها.',
         );
       }
       await _replaceBudget(
@@ -1026,8 +1026,8 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
     if (!allowed && !_isLocalPlan(planId)) {
       // RA-MO-182: one name for the right, as its level reads («يعدّل»).
       _errorMessage = ReaderVoice.say(
-        'ما عندك صلاحية تعدّل المال في هذي الخطة.',
-        'ما عندك صلاحية تعدّلين المال في هذي الخطة.',
+        'ليس عندك صلاحية تعديل المال في هذه الخطة.',
+        'ليس عندكِ صلاحية تعديل المال في هذه الخطة.',
       );
       notifyListeners();
       return false;
@@ -1058,25 +1058,25 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
               ? error.message
               : budget
               ? ReaderVoice.say(
-                  'الميزانية تغيّرت من جهاز ثاني وما انحفظ تعديلك. '
-                      'هذي هي الحين، عدّل عليها.',
-                  'الميزانية تغيّرت من جهاز ثاني وما انحفظ تعديلك. '
-                      'هذي هي الحين، عدّلي عليها.',
+                  'تغيّرت الميزانية من جهاز آخر ولم يُحفظ تعديلك. '
+                      'هذه هي الآن، عدّل عليها.',
+                  'تغيّرت الميزانية من جهاز آخر ولم يُحفظ تعديلك. '
+                      'هذه هي الآن، عدّلي عليها.',
                 )
               // Said to either reader, with no verb to a man or a woman.
               : deleting
-              ? 'فيه تعديل من جهاز ثاني سبق الحذف، فما انحذف. '
-                    'اللي قدامك الحين هو الجديد.'
-              : 'فيه تعديل من جهاز ثاني سبق تعديلك، فما انحفظ. '
-                    'اللي قدامك الحين هو الجديد.';
+              ? 'هناك تعديل من جهاز آخر سبق الحذف، فلم يُحذف. '
+                    'ما أمامك الآن هو الجديد.'
+              : 'هناك تعديل من جهاز آخر سبق تعديلك، فلم يُحفظ. '
+                    'ما أمامك الآن هو الجديد.';
           return false;
         }
         _errorMessage = error.message;
         return false;
       } catch (_) {
         _errorMessage = ReaderVoice.say(
-          'ما انحفظ التغيير الحين. جرّب مرة ثانية.',
-          'ما انحفظ التغيير الحين. جرّبي مرة ثانية.',
+          'لم يُحفظ التغيير الآن. أعد المحاولة.',
+          'لم يُحفظ التغيير الآن. أعيدي المحاولة.',
         );
         return false;
       }
@@ -1211,8 +1211,8 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
     if (!_hasLoadedMoney || _loadedPlanId != planId) {
       throw ApiException(
         ReaderVoice.say(
-          'ما قدرنا نقرأ ميزانيتك الحين، فما غيّرناها. تأكد من النت وجرّب مرة ثانية.',
-          'ما قدرنا نقرأ ميزانيتك الحين، فما غيّرناها. تأكدي من النت وجرّبي مرة ثانية.',
+          'لم نتمكن من قراءة ميزانيتك الآن، فلم نغيّرها. تحقّق من الاتصال ثم أعد المحاولة.',
+          'لم نتمكن من قراءة ميزانيتك الآن، فلم نغيّرها. تحقّقي من الاتصال ثم أعيدي المحاولة.',
         ),
       );
     }

@@ -26,7 +26,7 @@ String? offerAmountLabel(QuoteOffer? offer) {
 String quoteProviderName(QuoteRequest quote) =>
     quote.provider?.businessName.trim().isNotEmpty == true
     ? quote.provider!.businessName.trim()
-    : 'المزود';
+    : 'المزوّد';
 
 /// «الخميس 21 يناير · 13 شعبان»; the Hijri part only while g02 shows it.
 String bookingDayLabel(DateTime day, {bool showHijri = true}) {
@@ -168,7 +168,7 @@ class _BookingRequestSheetState extends State<BookingRequestSheet> {
                   key: const ValueKey('booking-other-day'),
                   label: day == null
                       ? context.say('اختر اليوم', 'اختاري اليوم')
-                      : 'يوم ثاني',
+                      : 'يوم آخر',
                   icon: LucideIcons.calendarPlus,
                   color: context.accent.primary,
                   onPressed: _changeDay,
@@ -178,9 +178,9 @@ class _BookingRequestSheetState extends State<BookingRequestSheet> {
           ),
         ),
         const SizedBox(height: AarastV3Space.x3),
-        step('1', 'يوصلهم طلب الحجز الحين'),
-        step('2', 'يأكّدون إن اليوم فاضي، وتوصلك رسالة'),
-        step('3', 'يصير «محجوز»، ونذكّركم قبل بأسبوع وبيوم'),
+        step('1', 'يصلهم طلب الحجز الآن'),
+        step('2', 'يؤكدون أن اليوم متاح عندهم، وتصلك رسالة'),
+        step('3', 'يظهر «محجوز»، ونذكّركم قبله بأسبوع وبيوم'),
         // Q-55 (أ), D127: asking for the booking is what puts the offer in
         // the money; said only while it is not there yet.
         if (addsAgreement) ...[
@@ -196,8 +196,8 @@ class _BookingRequestSheetState extends State<BookingRequestSheet> {
               Expanded(
                 child: Text(
                   amount == null
-                      ? 'ينضاف سعرهم لمالك كاتفاق'
-                      : 'ينضاف $amount لمالك كاتفاق',
+                      ? 'يُضاف سعرهم إلى مالك اتفاقًا'
+                      : 'يُضاف $amount إلى مالك اتفاقًا',
                   style: JourneyType.of(
                     JourneyType.body,
                     weight: JourneyType.bold,
@@ -212,8 +212,8 @@ class _BookingRequestSheetState extends State<BookingRequestSheet> {
         JourneyNote(
           key: const ValueKey('booking-no-payment'),
           text: context.say(
-            'ما فيه دفع داخل اعّرست. الدفعة المقدمة تتفق عليها معهم مباشرة وتسجلها في المال.',
-            'ما فيه دفع داخل اعّرست. الدفعة المقدمة تتفقين عليها معهم مباشرة وتسجلينها في المال.',
+            'لا دفع داخل اعّرست. العربون تتفق عليه معهم مباشرة وتسجّله في المال.',
+            'لا دفع داخل اعّرست. العربون تتفقين عليه معهم مباشرة وتسجّلينه في المال.',
           ),
           icon: LucideIcons.info,
           color: AarastV3Color.brandAccentStrong,
@@ -260,8 +260,8 @@ class _DeclineOfferSheetState extends State<DeclineOfferSheet> {
   static const _reasons = [
     ('السعر فوق بندي', 'السعر فوق بندي'),
     ('اخترت غيرهم', 'اخترتِ غيرهم'),
-    ('الموعد ما يناسب', 'الموعد ما يناسب'),
-    ('بدون سبب', 'بدون سبب'),
+    ('الموعد لا يناسب', 'الموعد لا يناسب'),
+    ('بلا سبب', 'بلا سبب'),
   ];
 
   /// B-11: the server's code for each reason, in the same order.
@@ -286,10 +286,10 @@ class _DeclineOfferSheetState extends State<DeclineOfferSheet> {
 
   String _template(int reason) => switch (reason) {
     0 =>
-      'الله يعطيكم العافية. شكرًا على العرض، السعر هذي المرة فوق اللي أقدر عليه. إذا عندكم باقة أخف نتشرف.',
-    1 => 'الله يعطيكم العافية. شكرًا على العرض، اخترنا مزود ثاني هذي المرة.',
-    2 => 'الله يعطيكم العافية. شكرًا على العرض، الموعد ما يناسبنا هذي المرة.',
-    _ => 'الله يعطيكم العافية. شكرًا على العرض، ما نقدر نكمل معكم هذي المرة.',
+      'شكرًا على العرض. السعر هذه المرة فوق ما أقدر عليه، وإن كانت عندكم باقة أخف فيسعدنا ذلك.',
+    1 => 'شكرًا على العرض. اخترنا مزوّدًا آخر هذه المرة.',
+    2 => 'شكرًا على العرض. الموعد لا يناسبنا هذه المرة.',
+    _ => 'شكرًا على العرض. لا نستطيع أن نكمل معكم هذه المرة.',
   };
 
   Future<void> _send() async {
@@ -324,7 +324,7 @@ class _DeclineOfferSheetState extends State<DeclineOfferSheet> {
   Widget build(BuildContext context) {
     final offer = widget.quote.pendingOffer;
     return JourneySheetBody(
-      title: 'ما يناسبك العرض؟',
+      title: 'لا يناسبك العرض؟',
       children: [
         Text(
           [
@@ -338,7 +338,7 @@ class _DeclineOfferSheetState extends State<DeclineOfferSheet> {
         ),
         const SizedBox(height: AarastV3Space.x3),
         Text(
-          'ليش؟',
+          'لماذا؟',
           style: JourneyType.of(
             JourneyType.body,
             weight: JourneyType.bold,
@@ -365,7 +365,7 @@ class _DeclineOfferSheetState extends State<DeclineOfferSheet> {
         ),
         const SizedBox(height: AarastV3Space.x3),
         Text(
-          'يوصلهم كذا:',
+          'يصلهم هكذا:',
           style: JourneyType.of(
             JourneyType.body,
             weight: JourneyType.bold,
@@ -402,7 +402,7 @@ class _DeclineOfferSheetState extends State<DeclineOfferSheet> {
               ),
             const Spacer(),
             Text(
-              'بندك ما ينذكر',
+              'بندك لا يُذكر',
               style: JourneyType.of(
                 JourneyType.small,
                 color: AarastV3Color.textMuted,

@@ -37,7 +37,7 @@ class ProviderFirstSteps extends StatelessWidget {
       _Step(
         key: const Key('provider-first-photos'),
         icon: LucideIcons.image,
-        title: 'صور من شغلك',
+        title: 'صور من أعمالك',
         subtitle: providerPhotosStepLine(photos),
         action: 'إضافة',
         onTap: () => context.push(AppRouter.providerGallery),
@@ -47,7 +47,7 @@ class ProviderFirstSteps extends StatelessWidget {
           key: const Key('provider-first-service'),
           icon: LucideIcons.package,
           title: 'خدمة بسعرها',
-          subtitle: 'ملفك ما يظهر في الدليل قبل أول خدمة',
+          subtitle: 'ملفك لا يظهر في الدليل قبل أول خدمة',
           action: 'إضافة',
           onTap: () => context.push(AppRouter.providerServiceNew),
         ),
@@ -56,7 +56,7 @@ class ProviderFirstSteps extends StatelessWidget {
           key: const Key('provider-first-logo'),
           icon: LucideIcons.store,
           title: 'شعارك',
-          subtitle: 'يطلع جنب اسمك للعرسان',
+          subtitle: 'يظهر بجانب اسمك للعرسان',
           action: 'إضافة',
           onTap: onOpenProfile,
         ),
@@ -64,7 +64,7 @@ class ProviderFirstSteps extends StatelessWidget {
         _Step(
           key: const Key('provider-first-about'),
           icon: LucideIcons.fileEdit,
-          title: 'نبذة عن شغلك',
+          title: 'نبذة عن عملك',
           subtitle: 'تظهر في ملفك للعرسان',
           action: 'كتابة',
           onTap: () => context.push(AppRouter.providerProfileEdit),
@@ -87,7 +87,7 @@ class ProviderFirstSteps extends StatelessWidget {
         ),
         const SizedBox(height: AarastV3Space.x3),
         Text(
-          'ما وصلك طلب لسا',
+          'لم يصلك طلب بعد',
           textAlign: TextAlign.center,
           style: JourneyType.of(
             JourneyType.pageTitle,
@@ -97,8 +97,8 @@ class ProviderFirstSteps extends StatelessWidget {
         const SizedBox(height: AarastV3Space.x1),
         Text(
           steps.isEmpty
-              ? 'أول ما يوصلك طلب عرض من عريس أو عروسة، يطلع هنا.'
-              : 'هذا اللي يكمّل ملفك قدام العرسان:',
+              ? 'حين يصلك طلب عرض من عريس أو عروس، يظهر هنا.'
+              : 'هذا ما يكمّل ملفك أمام العرسان:',
           textAlign: TextAlign.center,
           style: JourneyType.of(
             JourneyType.body,
@@ -125,8 +125,8 @@ class ProviderFirstSteps extends StatelessWidget {
                 Expanded(
                   child: Text(
                     views == 0
-                        ? 'ما انفتح ملفك في آخر 30 يومًا'
-                        : 'انفتح ملفك ${arabicCount(views, one: 'مرة وحدة', two: 'مرتين', few: 'مرات', many: 'مرة')} في آخر 30 يومًا',
+                        ? 'لم يُفتح ملفك في آخر 30 يومًا'
+                        : 'فُتح ملفك ${arabicCount(views, one: 'مرة واحدة', two: 'مرتين', few: 'مرات', many: 'مرة')} في آخر 30 يومًا',
                     style: JourneyType.of(
                       JourneyType.body,
                       weight: JourneyType.bold,
@@ -149,16 +149,16 @@ const providerPhotosWanted = 6;
 /// why the photos matter and how many, until he has that many.
 String providerPhotosStepLine(int photos) {
   const why = 'العرسان يختارون من صورك';
-  if (photos <= 0) return '$why. حط $providerPhotosWanted صور على الأقل.';
+  if (photos <= 0) return '$why. أضف $providerPhotosWanted صور على الأقل.';
   final has = arabicCount(
     photos,
-    one: 'صورة وحدة',
-    two: 'صورتين',
+    one: 'صورة واحدة',
+    two: 'صورتان',
     few: 'صور',
     many: 'صورة',
   );
   if (photos < providerPhotosWanted) {
-    return 'عندك $has. $why، حط $providerPhotosWanted على الأقل.';
+    return 'عندك $has. $why، فأضف $providerPhotosWanted على الأقل.';
   }
   return 'عندك $has في ملفك.';
 }

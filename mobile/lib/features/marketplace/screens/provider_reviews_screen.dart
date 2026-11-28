@@ -165,7 +165,7 @@ class _ProviderReviewsScreenState extends State<ProviderReviewsScreen> {
       footer = JourneyButton(
         key: const ValueKey('reviews-next'),
         label: next == null
-            ? 'تمام'
+            ? 'حسنًا'
             : '${context.say('قيّم', 'قيّمي')} ${next.name}',
         background: AarastV3Color.brandAccentStrong,
         expand: true,
@@ -195,8 +195,8 @@ class _ProviderReviewsScreenState extends State<ProviderReviewsScreen> {
               section: JourneySection.providers,
               emptyIcon: LucideIcons.star,
               emptyTitle: context.say(
-                'ما في مزودين تقيّمهم بعد',
-                'ما في مزودين تقيّمينهم بعد',
+                'لا مزوّدين تقيّمهم بعد',
+                'لا مزوّدين تقيّمينهم بعد',
               ),
             )
           : _RatedList(done: done, mine: _mine);
@@ -239,10 +239,10 @@ class _ProviderReviewsScreenState extends State<ProviderReviewsScreen> {
                       ? 'تقييمك'
                       : locked
                       ? body.provider.name
-                      : context.say('قيّم مزودينك', 'قيّمي مزودينك'),
+                      : context.say('قيّم مزوّديك', 'قيّمي مزوّديك'),
                   subtitle: _sent != null || locked || done.isEmpty
                       ? null
-                      : '${_mine.length} من ${done.length} · ${context.say('تقييمك يساعد العرسان الجايين', 'تقييمك يساعد العرايس الجايات')}',
+                      : '${_mine.length} من ${done.length} · ${context.say('تقييمك يساعد العرسان القادمين', 'تقييمك يساعد العرائس القادمات')}',
                   onBack: _close,
                 ),
                 body,
@@ -321,7 +321,7 @@ class _ProviderReviewsScreenState extends State<ProviderReviewsScreen> {
   }
 }
 
-const _ratingWords = ['ما كان زين', 'مقبول', 'زين', 'ممتاز', 'ممتاز جدًا'];
+const _ratingWords = ['ضعيف', 'مقبول', 'جيد', 'ممتاز', 'ممتاز جدًا'];
 
 class _Stars extends StatelessWidget {
   const _Stars({
@@ -393,8 +393,8 @@ class _Rate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final commentFor = context.say(
-      'كلمة للعرسان الجايين',
-      'كلمة للعرايس الجايات',
+      'كلمة للعرسان القادمين',
+      'كلمة للعرائس القادمات',
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -478,7 +478,7 @@ class _Rate extends StatelessWidget {
                     const SizedBox(width: AarastV3Space.x1),
                     Expanded(
                       child: Text(
-                        'يطلع باسمك: $name',
+                        'يظهر باسمك: $name',
                         style: JourneyType.of(
                           JourneyType.small,
                           color: AarastV3Color.textMuted,
@@ -521,7 +521,7 @@ class _RatedList extends StatelessWidget {
             AarastV3Space.x2,
           ),
           child: Text(
-            context.say('قيّمتهم', 'قيّمتيهم'),
+            context.say('قيّمتهم', 'قيّمتِهم'),
             style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
           ),
         ),
@@ -610,8 +610,8 @@ class _Sent extends StatelessWidget {
         const SizedBox(height: AarastV3Space.x1),
         Text(
           context.say(
-            'شكرًا، العرسان الجايين بيستفيدون منه',
-            'شكرًا، العرايس الجايات بيستفيدن منه',
+            'شكرًا، سيستفيد منه العرسان القادمون',
+            'شكرًا، ستستفيد منه العرائس القادمات',
           ),
           textAlign: TextAlign.center,
           style: JourneyType.of(
@@ -627,8 +627,8 @@ class _Sent extends StatelessWidget {
           ),
           child: Column(
             children: [
-              step('انرسل', when: 'الحين'),
-              step(context.say('انشر الحين', 'انشري الحين')),
+              step('أُرسل', when: 'الآن'),
+              step('يُنشر الآن'),
             ],
           ),
         ),
@@ -638,8 +638,8 @@ class _Sent extends StatelessWidget {
           color: AarastV3Color.brandAccentStrong,
           soft: AarastV3Color.brandAccentSoft,
           text: name.isEmpty
-              ? 'لو فيه كلام جارح أو أرقام جوال نخفيه.'
-              : 'ينشر باسمك: $name. لو فيه كلام جارح أو أرقام جوال نخفيه.',
+              ? 'نخفي منه أي كلام جارح أو رقم جوال.'
+              : 'يُنشر باسمك: $name. ونخفي منه أي كلام جارح أو رقم جوال.',
         ),
         if (left.isNotEmpty) ...[
           const SizedBox(height: AarastV3Space.x4),
@@ -651,7 +651,7 @@ class _Sent extends StatelessWidget {
               AarastV3Space.x2,
             ),
             child: Text(
-              context.say('باقي تقيّم', 'باقي تقيّمين'),
+              context.say('بقي أن تقيّم', 'بقي أن تقيّمي'),
               style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
             ),
           ),
@@ -706,8 +706,8 @@ class _Locked extends StatelessWidget {
         const SizedBox(height: AarastV3Space.x1),
         Text(
           context.say(
-            'تقيّم المزود بعد يوم الحجز بس، عشان كل تقييم يكون من تجربة حقيقية.',
-            'تقيّمين المزود بعد يوم الحجز بس، عشان كل تقييم يكون من تجربة حقيقية.',
+            'تقيّم المزوّد بعد يوم الحجز فقط، لكي يكون كل تقييم من تجربة حقيقية.',
+            'تقيّمين المزوّد بعد يوم الحجز فقط، لكي يكون كل تقييم من تجربة حقيقية.',
           ),
           textAlign: TextAlign.center,
           style: JourneyType.of(
@@ -717,7 +717,7 @@ class _Locked extends StatelessWidget {
         ),
         if (name.isNotEmpty) ...[
           const SizedBox(height: AarastV3Space.x4),
-          JourneyNote(text: 'التقييم يطلع باسمك: $name.'),
+          JourneyNote(text: 'التقييم يظهر باسمك: $name.'),
         ],
       ],
     );

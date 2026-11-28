@@ -61,7 +61,7 @@ class _WeekCard extends StatelessWidget {
           : null;
       line = view.canEdit
           ? context.say('سجّل مناسبات أسبوعك', 'سجّلي مناسبات أسبوعك')
-          : 'ما فيه مناسبات مسجلة';
+          : 'لا مناسبات مسجّلة';
     } else if (days > weddingWeekDays) {
       tag = 'بعد ${arabicDays(days - weddingWeekDays)}';
       final first = week.first;
@@ -72,7 +72,7 @@ class _WeekCard extends StatelessWidget {
       // thing and called it the first of them (the real app's own data).
       line = week.length == 1
           ? firstLine
-          : '${arabicCount(week.length, one: 'مناسبة واحدة', two: 'مناسبتين', few: 'مناسبات', many: 'مناسبة')}'
+          : '${arabicCount(week.length, one: 'مناسبة واحدة', two: 'مناسبتان', few: 'مناسبات', many: 'مناسبة')}'
                 ' · أولها $firstLine';
     } else if (tonight != null) {
       // As the program's own row says it: the wedding itself is a day.
@@ -83,7 +83,7 @@ class _WeekCard extends StatelessWidget {
       tag = formatArabicWeekday(coming.date!);
       line = named(coming);
     } else {
-      line = 'خلصت مناسبات الأسبوع';
+      line = 'انتهت مناسبات الأسبوع';
     }
 
     return JourneyBox(

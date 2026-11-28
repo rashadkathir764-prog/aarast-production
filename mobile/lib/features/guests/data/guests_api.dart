@@ -343,7 +343,7 @@ class GuestsApi {
     String? channel,
   }) async {
     final json = await _writes.serverOnly(
-      reason: 'الدعوة تحتاج نت عشان تتجهّز.',
+      reason: 'تجهيز الدعوة يحتاج إلى الإنترنت.',
       method: 'POST',
       path: '/api/v1/guests/$guestId/invitation-link',
       body: {
@@ -364,7 +364,7 @@ class GuestsApi {
     String? channel,
   }) async {
     await _writes.serverOnly(
-      reason: 'تسجيل الإرسال يحتاج نت.',
+      reason: 'تسجيل الإرسال يحتاج إلى الإنترنت.',
       method: 'POST',
       path: '/api/v1/guests/invitation-sends/$sendId/settle',
       body: {'sent': sent, 'channel': ?channel},
@@ -376,7 +376,7 @@ class GuestsApi {
   /// one stops opening.
   Future<String> replaceInvitationLink(String guestId) async {
     final json = await _writes.serverOnly(
-      reason: 'الرابط الجديد يحتاج نت.',
+      reason: 'الرابط الجديد يحتاج إلى الإنترنت.',
       method: 'POST',
       path: '/api/v1/guests/$guestId/invitation-link/replace',
     );

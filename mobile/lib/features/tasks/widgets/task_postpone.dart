@@ -49,13 +49,13 @@ class TaskPostponeSheet extends StatelessWidget {
     // today or was already late; a later task moves a day from its own.
     final options = [
       from == today
-          ? ('بكرة', addPlanDays(today, 1))
+          ? ('غدًا', addPlanDays(today, 1))
           : ('بعد يوم', addPlanDays(from, 1)),
       ('بعد ثلاثة أيام', addPlanDays(from, 3)),
       ('بعد أسبوع', addPlanDays(from, 7)),
     ];
     return JourneySheetBody(
-      title: context.say('لمتى تأجلها؟', 'لمتى تأجلينها؟'),
+      title: context.say('إلى متى تؤجلها؟', 'إلى متى تؤجلينها؟'),
       children: [
         JourneyBox(
           padding: EdgeInsets.zero,
@@ -76,7 +76,7 @@ class TaskPostponeSheet extends StatelessWidget {
                 icon: LucideIcons.calendarDays,
                 color: context.accent.primary,
                 soft: context.accent.primarySoft,
-                title: context.say('اختر يوم', 'اختاري يوم'),
+                title: context.say('اختر يومًا', 'اختاري يومًا'),
                 subtitle: 'من التقويم',
                 onTap: () async {
                   final date = await pickTaskDate(

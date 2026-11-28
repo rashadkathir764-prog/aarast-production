@@ -68,13 +68,13 @@ void main() {
 
     expect(find.text('آخر 30 يومًا'), findsOneWidget);
     expect(find.text('42'), findsOneWidget);
-    expect(find.text('مشاهدة لملفك'), findsOneWidget);
+    expect(find.text('مشاهدات ملفك'), findsOneWidget);
     expect(find.text('6'), findsOneWidget);
     expect(find.text('قبلوا عرضك'), findsOneWidget);
-    expect(find.text('50% من اللي قرروا'), findsOneWidget);
+    expect(find.text('50% ممن قرروا'), findsOneWidget);
     expect(find.text('3 ساعات'), findsOneWidget);
     expect(find.text('عادة ترد خلالها'), findsOneWidget);
-    expect(find.text('عندك حجز مؤكد جاي.'), findsOneWidget);
+    expect(find.text('عندك حجز مؤكد قادم.'), findsOneWidget);
     expect(find.textContaining('%+'), findsNothing);
     expect(find.text('ليش ما اختاروك'), findsNothing);
   });

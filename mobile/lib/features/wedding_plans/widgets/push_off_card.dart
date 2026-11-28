@@ -10,7 +10,7 @@ import '../../../core/push/push_notifications_controller.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/widgets/aarast_toast.dart';
 
-/// w39 «التنبيهات مقفلة»: the phone has this app's notifications off, so
+/// w39 «الإشعارات مغلقة»: the phone has this app's notifications off, so
 /// payment reminders and providers' answers would never arrive. Shown on
 /// the home until they are on again or «لاحقًا» puts it away for a week.
 ///
@@ -68,7 +68,7 @@ class _PushOffCardState extends State<PushOffCard> with WidgetsBindingObserver {
       _sentToSettings = false;
       await push?.turnedOnInPhoneSettings();
       if (!mounted) return;
-      AarastToast.showSuccess(context, 'انفتحت التنبيهات.');
+      AarastToast.showSuccess(context, 'فُعّلت إشعارات الجوال.');
     }
     if (off != _off) setState(() => _off = off);
   }
@@ -81,7 +81,7 @@ class _PushOffCardState extends State<PushOffCard> with WidgetsBindingObserver {
     } else {
       AarastToast.showInfo(
         context,
-        '${context.say('افتحها', 'افتحيها')} من إعدادات الجوال › التطبيقات › '
+        '${context.say('فعّلها', 'فعّليها')} من إعدادات الجوال › التطبيقات › '
         'اعّرست › الإشعارات.',
       );
     }
@@ -119,8 +119,8 @@ class _PushOffCardState extends State<PushOffCard> with WidgetsBindingObserver {
               children: [
                 Text(
                   unavailable
-                      ? 'تنبيهات الجوال ما تشتغل هنا'
-                      : 'التنبيهات مقفلة',
+                      ? 'إشعارات الجوال لا تعمل هنا'
+                      : 'الإشعارات مغلقة',
                   style: JourneyType.of(
                     JourneyType.lead,
                     weight: JourneyType.bold,
@@ -129,10 +129,10 @@ class _PushOffCardState extends State<PushOffCard> with WidgetsBindingObserver {
                 const SizedBox(height: AarastV3Space.half),
                 Text(
                   unavailable
-                      ? 'جوالك ما يدعم تنبيهات الجوال (خدمات جوجل)، '
-                            'فتنبيهاتك تظهر داخل اعّرست.'
-                      : 'ما راح يوصلك موعد دفعة ولا رد مزود. '
-                            '${context.say('افتحها', 'افتحيها')} من إعدادات الجوال.',
+                      ? 'جوالك لا يدعم إشعارات الجوال (خدمات جوجل)، '
+                            'فإشعاراتك تظهر داخل اعّرست.'
+                      : 'لن يصلك موعد دفعة ولا ردّ مزوّد. '
+                            '${context.say('فعّلها', 'فعّليها')} من إعدادات الجوال.',
                   style: JourneyType.of(
                     JourneyType.body,
                     color: AarastV3Color.textMuted,

@@ -69,7 +69,7 @@ export function AddListedProviderCard({
   return (
     <form className="desk-form" onSubmit={submit}>
       <DeskNote>
-        يظهر في الدليل بعد ما تضيف له خدمة شغّالة، ويستلمه صاحبه من التطبيق لما يسجّل بنفس الرقم.
+        يظهر في الدليل بعد أن تضيف له خدمة مفعّلة، ويستلمه صاحبه من التطبيق حين يسجّل بالرقم نفسه.
       </DeskNote>
       <label className="desk-field">
         اسم النشاط
@@ -166,5 +166,5 @@ export function AddListedProviderCard({
 }
 
 export function listedProviderErrorMessage(error: unknown): string {
-  return providerErrorMessage(error, 'تعذر إضافة المزوّد.');
+  return providerErrorMessage(error, 'لم نتمكن من إضافة المزوّد.');
 }

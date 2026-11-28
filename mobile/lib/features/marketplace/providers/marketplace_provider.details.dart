@@ -99,8 +99,8 @@ mixin _MarketplaceProviderDetails on _MarketplaceProviderCore {
         _detailSectionsErrors.remove(providerId);
       } else {
         _detailSectionsErrors[providerId] = ReaderVoice.say(
-          'ما قدرنا نحدّث ${failedSections.join('، ')}. جرّب مرة ثانية.',
-          'ما قدرنا نحدّث ${failedSections.join('، ')}. جرّبي مرة ثانية.',
+          'لم نتمكن من تحديث ${failedSections.join('، ')}. أعد المحاولة.',
+          'لم نتمكن من تحديث ${failedSections.join('، ')}. أعيدي المحاولة.',
         );
       }
       if (canLoadPlanQuotes) {
@@ -140,8 +140,8 @@ mixin _MarketplaceProviderDetails on _MarketplaceProviderCore {
       return marketplaceErrorMessage(error.message);
     } catch (_) {
       return ReaderVoice.say(
-        'ما قدرنا نرسل البلاغ. جرّب مرة ثانية.',
-        'ما قدرنا نرسل البلاغ. جرّبي مرة ثانية.',
+        'لم نتمكن من إرسال البلاغ. أعد المحاولة.',
+        'لم نتمكن من إرسال البلاغ. أعيدي المحاولة.',
       );
     }
   }
@@ -184,7 +184,7 @@ mixin _MarketplaceProviderDetails on _MarketplaceProviderCore {
     } on ApiException catch (error) {
       failure = marketplaceErrorMessage(error.message);
     } catch (_) {
-      failure = 'ما قدرنا نحفظ المفضلة';
+      failure = 'لم نتمكن من حفظ المفضلة';
     } finally {
       _favoriteTogglesInFlight.remove(providerId);
       _isSubmitting = false;

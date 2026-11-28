@@ -143,7 +143,7 @@ void main() {
     // app's words; the open request itself is [existingActiveQuote].
     expect(
       provider.quoteSubmitErrorMessage,
-      'فيه طلب مفتوح عند هذا المزوّد لنفس الشي.',
+      'يوجد طلب مفتوح عند هذا المزوّد للشيء نفسه.',
     );
   });
 

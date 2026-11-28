@@ -424,8 +424,8 @@ String marketplaceErrorMessage(String message) {
     'location governorate and cityOrDistrict are required for structured location',
   )) {
     return ReaderVoice.say(
-      'كمّل موقع العرس: المحافظة والمدينة أو المديرية، قبل ما ترسل الطلب.',
-      'كمّلي موقع العرس: المحافظة والمدينة أو المديرية، قبل ما ترسلين الطلب.',
+      'أكمل موقع العرس: المحافظة والمدينة أو المديرية، قبل أن ترسل الطلب.',
+      'أكملي موقع العرس: المحافظة والمدينة أو المديرية، قبل أن ترسلي الطلب.',
     );
   }
   // D88: a route the server does not know is an older server, not a
@@ -441,7 +441,7 @@ String marketplaceErrorMessage(String message) {
   }
   if (normalized.contains('انتهت الجلسة') ||
       normalized.contains('بيانات الدخول')) {
-    return ReaderVoice.say('سجّل دخول عشان تكمل.', 'سجّلي دخول عشان تكملين.');
+    return ReaderVoice.say('سجّل الدخول لتكمل.', 'سجّلي الدخول لتكملي.');
   }
   return normalized;
 }
@@ -453,17 +453,18 @@ String providerDirectoryErrorMessage(Object error) {
   return providerDirectoryGenericErrorMessage;
 }
 
-const providerReferenceDataErrorMessage = 'ما قدرنا نجيب المدن والأقسام الحين.';
+const providerReferenceDataErrorMessage =
+    'لم نتمكن من تحميل المدن والأقسام الآن.';
 
 /// The server's 409 on a second review of one provider (RA-MO-263: the
 /// reviews page moves the provider to «قيّمتهم» on it).
 const alreadyReviewedMessage = 'قيّمت هذا المزوّد من قبل.';
 String get providerDirectoryGenericErrorMessage => ReaderVoice.say(
-  'ما قدرنا نجيب المزودين الحين. جرّب مرة ثانية.',
-  'ما قدرنا نجيب المزودين الحين. جرّبي مرة ثانية.',
+  'لم نتمكن من تحميل المزوّدين الآن. أعد المحاولة.',
+  'لم نتمكن من تحميل المزوّدين الآن. أعيدي المحاولة.',
 );
 const providerDetailsStaleErrorMessage =
-    'ما قدرنا نحدّث بيانات المزود. نعرض لك آخر نسخة محفوظة.';
+    'لم نتمكن من تحديث بيانات المزوّد. نعرض لك آخر نسخة محفوظة.';
 
 typedef _DirectoryQuery = ({
   String search,

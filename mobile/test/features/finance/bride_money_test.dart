@@ -60,9 +60,9 @@ void main() {
     );
 
     expect(_tabFill(tester, 0), AarastV3Color.rose);
-    // D114: «باقي عليكِ», no longer «من العرس».
-    expect(find.text('باقي عليكِ'), findsOneWidget);
-    expect(find.text('باقي عليك'), findsNothing);
+    // D114: «المتبقي عليكِ», no longer «من العرس».
+    expect(find.text('المتبقي عليكِ'), findsOneWidget);
+    expect(find.text('المتبقي عليك'), findsNothing);
     expect(
       find.byKey(const ValueKey('money-cover-unknown')),
       findsOneWidget,
@@ -72,7 +72,7 @@ void main() {
     // do; the line is the way to know, in her words. The three steps under
     // it are the start only, so the request lives here.
     // Since the home's hero (2026-11-17) it is the hero's tag.
-    expect(find.text('تكفي فلوسك؟'), findsOneWidget);
+    expect(find.text('هل يكفي مالك؟'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -153,11 +153,11 @@ void main() {
       ),
     );
 
-    // Changed on purpose (Rashad, 2026-11-17): «تكفي» in the card, the
+    // Changed on purpose (Rashad, 2026-11-17): «يكفي» in the card, the
     // sentence with until when in «كيف حسبناها؟».
     final cover = find.byKey(const ValueKey('money-cover'));
     expect(
-      find.descendant(of: cover, matching: find.text('تكفي')),
+      find.descendant(of: cover, matching: find.text('يكفي')),
       findsOneWidget,
     );
     expect(find.textContaining('ينقصك'), findsNothing);
@@ -165,7 +165,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'معك 2,500\u00a0ر.ي يكفي دفعاتك بمواعيدها لين 1 ديسمبر، ويبقى 1,000\u00a0ر.ي',
+        'معك 2,500\u00a0ر.ي يكفي دفعاتك في مواعيدها حتى 1 ديسمبر، ويبقى 1,000\u00a0ر.ي',
       ),
       findsOneWidget,
     );
@@ -195,12 +195,12 @@ void main() {
       findsOneWidget,
     );
     await tester.scrollUntilVisible(
-      find.text('أضيفي بند'),
+      find.text('أضيفي بندًا'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('أضيفي بند'), findsOneWidget);
-    expect(find.text('أضف بند'), findsNothing);
+    expect(find.text('أضيفي بندًا'), findsOneWidget);
+    expect(find.text('أضف بندًا'), findsNothing);
   });
 
   testWidgets('the groom keeps his teal and his words', (tester) async {
@@ -211,8 +211,8 @@ void main() {
     );
 
     expect(_tabFill(tester, 0), AarastV3Color.primary);
-    expect(find.text('باقي عليك'), findsOneWidget);
-    expect(find.text('تكفي فلوسك؟'), findsOneWidget);
+    expect(find.text('المتبقي عليك'), findsOneWidget);
+    expect(find.text('هل يكفي مالك؟'), findsOneWidget);
   });
 
   // RA-MO-42: the plan's money summary is its owner's to send.

@@ -363,12 +363,12 @@ class _CostFormScreenState extends State<CostFormScreen> {
                   ? widget.cost!.title
                   : _expense
                   ? context.say(
-                      'شي دفعته كامل مرة وحدة وما كان عليه اتفاق. يتسجل في بنده خالص.',
-                      'شي دفعتيه كامل مرة وحدة وما كان عليه اتفاق. يتسجل في بنده خالص.',
+                      'شيء دفعته كاملًا مرة واحدة ولم يكن عليه اتفاق. يُسجَّل في بنده خالصًا.',
+                      'شيء دفعتِه كاملًا مرة واحدة ولم يكن عليه اتفاق. يُسجَّل في بنده خالصًا.',
                     )
                   : context.say(
-                      'مع مين اتفقت، وبكم، وكيف بتدفع',
-                      'مع مين اتفقتِ، وبكم، وكيف بتدفعين',
+                      'مع من اتفقت، وبكم، وكيف ستدفع',
+                      'مع من اتفقتِ، وبكم، وكيف ستدفعين',
                     ),
               onBack: () =>
                   context.popOrGo(AppRouter.money(widget.weddingPlanId), false),
@@ -381,8 +381,8 @@ class _CostFormScreenState extends State<CostFormScreen> {
                 if (widget.intent?.cameFromAcceptedQuote == true) ...[
                   JourneyNote(
                     text: context.say(
-                      'عبّينا هذي من العرض اللي وافقت عليه. ما ينحفظ شي لين تضغط حفظ الاتفاق.',
-                      'عبّينا هذي من العرض اللي وافقتِ عليه. ما ينحفظ شي لين تضغطين حفظ الاتفاق.',
+                      'ملأنا هذه من العرض الذي وافقت عليه. لا يُحفظ شيء حتى تضغط «حفظ الاتفاق».',
+                      'ملأنا هذه من العرض الذي وافقتِ عليه. لا يُحفظ شيء حتى تضغطي «حفظ الاتفاق».',
                     ),
                   ),
                   const SizedBox(height: AarastV3Space.x3),
@@ -441,8 +441,8 @@ class _CostFormScreenState extends State<CostFormScreen> {
                     currency: currency,
                     label: context.say('كم دفعت؟', 'كم دفعتِ؟'),
                     why: context.say(
-                      'مبلغ المصروف هو اللي دفعته. لو غلطت فيه، تراجع عن دفعته وسجّله من جديد.',
-                      'مبلغ المصروف هو اللي دفعتيه. لو غلطتِ فيه، تراجعي عن دفعته وسجّليه من جديد.',
+                      'مبلغ المصروف هو ما دفعته. إن أخطأت فيه، فتراجع عن دفعته وسجّله من جديد.',
+                      'مبلغ المصروف هو ما دفعتِه. إن أخطأتِ فيه، فتراجعي عن دفعته وسجّليه من جديد.',
                     ),
                   )
                 else
@@ -484,10 +484,10 @@ class _CostFormScreenState extends State<CostFormScreen> {
                 JourneyTextField(
                   key: const ValueKey('cost-title'),
                   label: _expense
-                      ? 'ايش هو؟'
+                      ? 'ما هو؟'
                       : context.say(
-                          'اسم الاتفاق (لو تشتي)',
-                          'اسم الاتفاق (لو تشتين)',
+                          'اسم الاتفاق (إن أردت)',
+                          'اسم الاتفاق (إن أردتِ)',
                         ),
                   hint:
                       _titleFallback(
@@ -627,7 +627,7 @@ class _CostFormScreenState extends State<CostFormScreen> {
   Future<void> _pickProvider() async {
     final marketplace = context.read<ProviderMarketplaceProvider?>();
     if (marketplace == null) {
-      AarastToast.showError(context, 'سوق المزودين مش متاح الحين.');
+      AarastToast.showError(context, 'الدليل غير متاح الآن.');
       return;
     }
     final selected = await showJourneySheet<MarketplaceProvider>(
@@ -682,7 +682,7 @@ class _CostFormScreenState extends State<CostFormScreen> {
     _mutateDraft(() {
       _quoteOfferId = null;
       _quoteCurrencyWarning =
-          'العرض بعملة ${currencySpokenLabelAr(quoteCurrency)}، وخطتك بعملة ${currencySpokenLabelAr(canonicalPlanCurrency)}. ${context.say('اكتب المبلغ بعد ما تحوّله', 'اكتبي المبلغ بعد ما تحوّلينه')} لعملة خطتك؛ الاتفاق يبقى مع المزود بس ما ينربط بعرض بعملة ثانية.';
+          'العرض بعملة ${currencySpokenLabelAr(quoteCurrency)}، وخطتك بعملة ${currencySpokenLabelAr(canonicalPlanCurrency)}. ${context.say('اكتب المبلغ بعد تحويله', 'اكتبي المبلغ بعد تحويله')} إلى عملة خطتك؛ الاتفاق يبقى مع المزوّد لكنه لا يرتبط بعرض بعملة أخرى.';
     });
   }
 
@@ -695,8 +695,8 @@ class _CostFormScreenState extends State<CostFormScreen> {
           : null;
       _partyError = switch (_partyKind) {
         _PartyKind.provider when _providerId == null => context.say(
-          'اختر المزود',
-          'اختاري المزود',
+          'اختر المزوّد',
+          'اختاري المزوّد',
         ),
         _PartyKind.external when _partyNameController.text.trim().isEmpty =>
           context.say('اكتب اسمه', 'اكتبي اسمه'),
@@ -707,7 +707,7 @@ class _CostFormScreenState extends State<CostFormScreen> {
                 ? context.say('اكتب كم دفعت', 'اكتبي كم دفعتِ')
                 : context.say('اكتب بكم اتفقت', 'اكتبي بكم اتفقتِ')
           : _editing && _total < paid
-          ? '${context.say('ما يصير أقل من اللي دفعته', 'ما يصير أقل من اللي دفعتيه')} (${fullMoneyParts(paid, currencyCode: context.read<FinanceProvider>().summary.currency).plainText})'
+          ? '${context.say('لا يكون أقل مما دفعته', 'لا يكون أقل مما دفعتِه')} (${fullMoneyParts(paid, currencyCode: context.read<FinanceProvider>().summary.currency).plainText})'
           : null;
       _depositError = _editing
           ? null
@@ -719,8 +719,8 @@ class _CostFormScreenState extends State<CostFormScreen> {
       AarastToast.showInfo(
         context,
         context.say(
-          'كمّل كيف بتدفع، أو اختر بعدين.',
-          'كمّلي كيف بتدفعين، أو اختاري بعدين.',
+          'أكمل طريقة الدفع، أو اختر «لاحقًا».',
+          'أكملي طريقة الدفع، أو اختاري «لاحقًا».',
         ),
       );
     }
@@ -742,8 +742,8 @@ class _CostFormScreenState extends State<CostFormScreen> {
       AarastToast.showInfo(
         context,
         context.say(
-          'جاوب على السؤال اللي تحت المبلغ أول، عشان ما ينحسب مرتين.',
-          'جاوبي على السؤال اللي تحت المبلغ أول، عشان ما ينحسب مرتين.',
+          'أجب عن السؤال الذي تحت المبلغ أولًا، حتى لا يُحسب مرتين.',
+          'أجيبي عن السؤال الذي تحت المبلغ أولًا، حتى لا يُحسب مرتين.',
         ),
       );
       final guards = _guardsKey.currentContext;
@@ -802,8 +802,8 @@ class _CostFormScreenState extends State<CostFormScreen> {
         _GuardNote(
           key: const ValueKey('cost-guard-open-agreement'),
           text:
-              '${open.map((cost) => 'عندك اتفاق مع «${cost.partyLabel ?? cost.title}» في هالبند، باقي عليه ${money(cost.remainingAmount)}').join('، ')}. '
-              '${context.say('لو هذا المبلغ دفعة له، سجّله على الاتفاق عشان ما ينحسب مرتين.', 'لو هذا المبلغ دفعة له، سجّليه على الاتفاق عشان ما ينحسب مرتين.')}',
+              '${open.map((cost) => 'عندك اتفاق مع «${cost.partyLabel ?? cost.title}» في هذا البند، المتبقي عليه ${money(cost.remainingAmount)}').join('، ')}. '
+              '${context.say('إن كان هذا المبلغ دفعة له، فسجّله على الاتفاق حتى لا يُحسب مرتين.', 'إن كان هذا المبلغ دفعة له، فسجّليه على الاتفاق حتى لا يُحسب مرتين.')}',
           actions: [
             (
               key: 'cost-guard-pay-agreement',
@@ -816,7 +816,7 @@ class _CostFormScreenState extends State<CostFormScreen> {
             ),
             (
               key: 'cost-guard-separate',
-              label: 'لا، هذا مصروف ثاني',
+              label: 'لا، هذا مصروف آخر',
               chosen: _separateFromAgreement,
               onTap: () => setState(
                 () => _separateFromAgreement = !_separateFromAgreement,
@@ -828,13 +828,13 @@ class _CostFormScreenState extends State<CostFormScreen> {
         _GuardNote(
           key: const ValueKey('cost-guard-same-today'),
           text: context.say(
-            'سجّلت اليوم نفس المبلغ في نفس البند. متأكد إنه مش نفس الشي؟',
-            'سجّلتِ اليوم نفس المبلغ في نفس البند. متأكدة إنه مش نفس الشي؟',
+            'سجّلت اليوم المبلغ نفسه في البند نفسه. هل أنت متأكد أنه شيء آخر؟',
+            'سجّلتِ اليوم المبلغ نفسه في البند نفسه. هل أنتِ متأكدة أنه شيء آخر؟',
           ),
           actions: [
             (
               key: 'cost-guard-again',
-              label: 'إيه، شي ثاني',
+              label: 'نعم، شيء آخر',
               chosen: _notTheSameAgain,
               onTap: () => setState(() => _notTheSameAgain = !_notTheSameAgain),
             ),
@@ -894,7 +894,7 @@ class _CostFormScreenState extends State<CostFormScreen> {
         children: [
           JourneyChip(
             key: const ValueKey('cost-cover-whole'),
-            label: 'إيه، البند كله',
+            label: 'نعم، البند كله',
             selected: !_coversPart,
             onTap: () => _mutateDraft(() => _coversPart = false),
           ),
@@ -909,9 +909,9 @@ class _CostFormScreenState extends State<CostFormScreen> {
       const SizedBox(height: AarastV3Space.x1),
       Text(
         !_coversPart
-            ? 'الاتفاق ياخذ مكان التقدير، والتقدير يسقط.'
+            ? 'الاتفاق يأخذ مكان التقدير، والتقدير يسقط.'
             : rest > 0
-            ? 'يبقى من التقدير ${money(rest)} محسوب في تكلفة العرس، لين ${context.say('تتفق', 'تتفقين')} على الباقي.'
+            ? 'يبقى من التقدير ${money(rest)} محسوبًا في تكلفة العرس، حتى ${context.say('تتفق', 'تتفقي')} على الباقي.'
             : 'يغطي التقدير كله.',
         key: const ValueKey('cost-cover-means'),
         style: JourneyType.of(
@@ -924,7 +924,7 @@ class _CostFormScreenState extends State<CostFormScreen> {
         JourneyTextField(
           key: const ValueKey('cost-cover-part-amount'),
           label: 'كم من التقدير يغطي؟',
-          hint: _total > 0 ? 'لو تتركه: ${money(_total)}' : null,
+          hint: _total > 0 ? 'إن تُرك فارغًا: ${money(_total)}' : null,
           controller: _coverPartController,
           keyboardType: TextInputType.number,
           inputFormatters: [MoneyInputFormatter()],

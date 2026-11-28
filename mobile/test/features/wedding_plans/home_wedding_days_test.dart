@@ -343,8 +343,8 @@ void main() {
   // RA-MO-324 (D55): an empty week asks for the plan's own occasions, said to
   // the reader in her own form: not the men's «السمرة والمقيل» to a bride.
   for (final (profile, line) in [
-    (JourneyProfile.groom, 'سجّل السمرة والمقيل والزفاف، وتطلع هنا بأيامها.'),
-    (JourneyProfile.bride, 'سجّلي الحفلة والغداء والزفة، وتطلع هنا بأيامها.'),
+    (JourneyProfile.groom, 'سجّل السمرة والمقيل والزفاف، فتظهر هنا بأيامها.'),
+    (JourneyProfile.bride, 'سجّلي الحفلة والغداء والزفة، فتظهر هنا بأيامها.'),
   ]) {
     testWidgets('an empty wedding week asks for ${profile.plan('his', 'her')} '
         'occasions', (tester) async {
@@ -382,7 +382,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: _rowOf('الزفاف'), matching: find.text('الحين')),
+      find.descendant(of: _rowOf('الزفاف'), matching: find.text('الآن')),
       findsOneWidget,
     );
   });

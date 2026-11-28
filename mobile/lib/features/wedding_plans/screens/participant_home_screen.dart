@@ -122,7 +122,7 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
     if (!ok) {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نقفل المهمة',
+        provider.errorMessage ?? 'لم نتمكن من إنجاز المهمة',
       );
       return;
     }
@@ -131,7 +131,7 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
       weddingPlanId: widget.weddingPlanId,
       summary: provider.summary,
     );
-    AarastToast.showSuccess(context, 'خلصت ${task.title}');
+    AarastToast.showSuccess(context, 'أُنجزت ${task.title}');
   }
 
   /// D52, x06 without its controls: for whoever only follows the plan, the
@@ -161,8 +161,8 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
         JourneyNote(
           key: const ValueKey('participant-plan-all-done'),
           text: view.tasksTotal == 0
-              ? 'ما فيه مهام في الخطة بعد.'
-              : 'خلصت كل مهام الخطة.',
+              ? 'لا مهام في الخطة بعد.'
+              : 'أُنجزت كل مهام الخطة.',
           icon: LucideIcons.listChecks,
           color: AarastV3Color.brandAccentStrong,
           soft: AarastV3Color.brandAccentSoft,
@@ -181,12 +181,12 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
       const SizedBox(height: AarastV3Space.x3),
       _NextTaskCard(
         task: next.toTask(),
-        heading: doer == null ? null : 'الخطوة الجاية عند $doer',
+        heading: doer == null ? null : 'الخطوة التالية عند $doer',
         who: doer == null ? who : null,
       ),
       JourneySectionTitle(
         'مهام الخطة',
-        action: 'خلصت ${view.tasksDone} من ${view.tasksTotal}',
+        action: 'أُنجز ${view.tasksDone} من ${view.tasksTotal}',
         actionColor: voice.accent,
       ),
       if (rest.isNotEmpty)
@@ -356,13 +356,13 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
                     task: task,
                     trailing: task.isDone
                         ? const JourneyTag(
-                            label: 'خلصت',
+                            label: 'منجزة',
                             color: AarastV3Color.mint,
                             soft: AarastV3Color.mintSoft,
                           )
                         : JourneyButton(
                             key: ValueKey('participant-today-done-${task.id}'),
-                            label: 'خلصت',
+                            label: context.say('أنجزتها', 'أنجزتِها'),
                             background: voice.soft,
                             foreground: voice.accent,
                             onPressed: taskProvider!.isSubmitting
@@ -383,7 +383,7 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
           _NextTaskCard(
             task: next,
             who: next.assigneeUserId != null && next.assigneeUserId == user?.id
-                ? 'هذي المهمة عليك'
+                ? 'هذه المهمة عليك'
                 : null,
             busy: taskProvider!.isSubmitting,
             onDone: () => _finish(taskProvider, next),
@@ -393,7 +393,7 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
             // p09: «مهامك 3» stood over two rows, the third being the step
             // above; the count is what the section lists.
             JourneySectionTitle(
-              'باقي مهامك',
+              'بقية مهامك',
               action: '${rest.length}',
               actionColor: voice.accent,
             ),
@@ -417,7 +417,7 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
           const SizedBox(height: AarastV3Space.x3),
           const JourneyNote(
             key: ValueKey('participant-no-tasks'),
-            text: 'ما عليك مهام الحين. لما يعطونك مهمة تطلع هنا.',
+            text: 'لا مهام عليك الآن. حين تُسند إليك مهمة تظهر هنا.',
             icon: LucideIcons.listChecks,
             color: AarastV3Color.brandAccentStrong,
             soft: AarastV3Color.brandAccentSoft,
@@ -499,8 +499,8 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
                 subtitle: unpaid == null
                     ? context.say('افتح المال', 'افتحي المال')
                     : hidden
-                    ? 'باقي ما اندفع ••••'
-                    : 'باقي ما اندفع ${compactMoneyParts(unpaid, currencyCode: summary.currency).plainText}',
+                    ? 'المتبقي للدفع ••••'
+                    : 'المتبقي للدفع ${compactMoneyParts(unpaid, currencyCode: summary.currency).plainText}',
                 trailing: const Icon(
                   LucideIcons.chevronLeft,
                   size: AarastV3Icon.md,
@@ -532,8 +532,8 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
       );
       final switchHint = ownPlan
           ? context.say(
-              'تقدر تبدّل لخطتك من «حسابي».',
-              'تقدرين تبدّلين لخطتكِ من «حسابي».',
+              'يمكنك التبديل إلى خطتك من «حسابي».',
+              'يمكنكِ التبديل إلى خطتكِ من «حسابي».',
             )
           : '';
       final note = [

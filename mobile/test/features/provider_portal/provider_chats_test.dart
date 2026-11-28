@@ -289,7 +289,7 @@ void main() {
       expect(find.text('الرسائل'), findsOneWidget);
       expect(find.text('مع العرسان'), findsOneWidget);
       expect(find.text('محمد الحمدي'), findsOneWidget);
-      expect(find.text('ردّيت'), findsOneWidget);
+      expect(find.text('رددت'), findsOneWidget);
       expect(find.text('سلمى السقاف'), findsOneWidget);
       expect(find.text('جديد'), findsOneWidget);
       expect(find.text('صور وفيديو · 21 يناير'), findsNWidgets(2));
@@ -311,7 +311,7 @@ void main() {
         home: () => const Scaffold(body: ProviderChatsTab()),
       );
       expect(find.byKey(const Key('provider-chats-empty')), findsOneWidget);
-      expect(find.text('ما فيه محادثات لسا'), findsOneWidget);
+      expect(find.text('لا محادثات بعد'), findsOneWidget);
     });
   });
 
@@ -329,10 +329,10 @@ void main() {
       expect(find.text('الخميس 21 يناير · صور وفيديو'), findsOneWidget);
       expect(find.byKey(const Key('provider-chat-strip')), findsOneWidget);
       expect(
-        find.text('عرضك: صور وفيديو · 550,000 · باقي 8 أيام'),
+        find.text('عرضك: صور وفيديو · 550,000 · بقي 8 أيام'),
         findsOneWidget,
       );
-      expect(find.text('ردّيت'), findsOneWidget);
+      expect(find.text('رددت'), findsOneWidget);
       expect(find.byIcon(LucideIcons.mic), findsNothing);
       expect(find.byKey(const Key('chat-composer-bar')), findsOneWidget);
 

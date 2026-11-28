@@ -38,7 +38,7 @@ enum _ClosedReason { notForThisNumber, signInFirst }
 /// The message that asks the plan's owner for a new invite, when this one
 /// does not open with the proven number.
 const _askNewInviteMessage =
-    'هلا، دعوة اعّرست ما فتحت معي. ممكن ترسلوا لي دعوة جديدة على رقمي؟';
+    'مرحبًا، دعوة اعّرست لم تُفتح معي. هل ترسلون لي دعوة جديدة على رقمي؟';
 
 /// The private token a WhatsApp link carries; anything else in the route is
 /// an invite's id, from the in-app notice (`/invites/<inviteId>`).
@@ -148,7 +148,7 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
     final phone = _phoneController.text.trim();
     final phoneError = yemeniPhoneInputError(
       phone,
-      empty: 'الرقم اللي وصلت عليه الدعوة مطلوب',
+      empty: 'الرقم الذي وصلت عليه الدعوة مطلوب',
     );
     if (phoneError != null) {
       setState(() => _phoneError = phoneError);
@@ -361,8 +361,8 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
       builder: (sheetContext) => JourneySheetBody(
         title: 'رفض الدعوة؟',
         subtitle: owner.say(
-          'ما فيه انضمام للخطة، وصاحبها يقدر يرسل دعوة جديدة بعدين.',
-          'ما فيه انضمام للخطة، وصاحبتها تقدر ترسل دعوة جديدة بعدين.',
+          'لا انضمام إلى الخطة، وصاحبها يستطيع إرسال دعوة جديدة لاحقًا.',
+          'لا انضمام إلى الخطة، وصاحبتها تستطيع إرسال دعوة جديدة لاحقًا.',
         ),
         children: [
           JourneyButton(
@@ -403,7 +403,7 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
         ? expected
         : null;
     if (contextKey == null) {
-      AarastToast.showError(context, 'ما لقينا مكانك في هذي الخطة.');
+      AarastToast.showError(context, 'لم نجد مكانك في هذه الخطة.');
       return;
     }
     setState(() => _openingPlan = true);
@@ -421,16 +421,14 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
       AarastToast.showError(
         context,
         accountContexts.errorMessage ??
-            'ما قدرنا نفتح الخطة. المحاولة من جديد من «فتح الخطة».',
+            'لم نتمكن من فتح الخطة. المحاولة من جديد من «فتح الخطة».',
       );
       context.reachPushPermissionMoment(
         reason: PushPermissionReason.participant,
       );
       return;
     }
-    context.reachPushPermissionMoment(
-      reason: PushPermissionReason.participant,
-    );
+    context.reachPushPermissionMoment(reason: PushPermissionReason.participant);
     router.go(AppRouter.home);
   }
 
@@ -528,7 +526,7 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
     return [
       const JourneyEntryQuestion(
         question: 'دعوة للمشاركة',
-        help: 'نفس الرقم اللي وصلته الدعوة عليه.',
+        help: 'الرقم نفسه الذي وصلته الدعوة.',
       ),
       const SizedBox(height: AarastV3Space.x5),
       JourneyPhoneField(
@@ -566,7 +564,7 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
         const SizedBox(height: AarastV3Space.x3),
         JourneyNote(
           text: auth.failedOffline
-              ? 'ما قدرنا نرسل الرمز، النت ما وصل.'
+              ? 'لم نتمكن من إرسال الرمز، فلا اتصال الآن.'
               : error,
           icon: LucideIcons.alertCircle,
           color: AarastV3Color.danger,
@@ -584,8 +582,8 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
     return [
       JourneyEntryQuestion(
         question: _otpDeliveryConfirmed
-            ? 'أرسلنا لك رمز على واتساب'
-            : 'طلبنا لك رمز على واتساب',
+            ? 'أرسلنا لك رمزًا على واتساب'
+            : 'طلبنا لك رمزًا على واتساب',
         help: PhoneNumberUtils.directionalDisplay(phone) ?? phone,
       ),
       Align(
@@ -605,8 +603,8 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
           child: JourneyNote(
             key: const ValueKey('invite-otp-wait-note'),
             text: context.say(
-              'لو ما وصلك خلال دقيقة، اضغط «أرسله مرة ثانية».',
-              'لو ما وصلك خلال دقيقة، اضغطي «أرسليه مرة ثانية».',
+              'إن لم يصلك خلال دقيقة، اضغط «أرسله مجددًا».',
+              'إن لم يصلك خلال دقيقة، اضغطي «أرسليه مجددًا».',
             ),
             icon: LucideIcons.messageCircle,
             tone: JourneyNoteTone.paper,
@@ -637,8 +635,8 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
         // The invite speaks to whoever was invited, so no gendered verb.
         Text(
           context.say(
-            'الرمز غلط أو انتهى وقته. الرمز الجديد من «أرسله مرة ثانية».',
-            'الرمز غلط أو انتهى وقته. الرمز الجديد من «أرسليه مرة ثانية».',
+            'الرمز غير صحيح أو انتهى وقته. الرمز الجديد من «أرسله مجددًا».',
+            'الرمز غير صحيح أو انتهى وقته. الرمز الجديد من «أرسليه مجددًا».',
           ),
           textAlign: TextAlign.center,
           style: JourneyType.of(
@@ -673,15 +671,15 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
     if (_closedReason == _ClosedReason.signInFirst) {
       return [
         JourneyEntryQuestion(
-          question: 'هذي الدعوة لحسابك',
-          help: 'تفتح بعد الدخول بالحساب اللي انرسلت له الدعوة.',
+          question: 'هذه الدعوة لحسابك',
+          help: 'تُفتح بعد الدخول بالحساب الذي أُرسلت إليه الدعوة.',
         ),
         SizedBox(height: AarastV3Space.x5),
         JourneyNote(
           key: Key('invite-closed'),
           text: context.say(
-            'بعد الدخول ترجع هنا على نفس الدعوة.',
-            'بعد الدخول ترجعين هنا على نفس الدعوة.',
+            'بعد الدخول تعود هنا إلى الدعوة نفسها.',
+            'بعد الدخول تعودين هنا إلى الدعوة نفسها.',
           ),
           icon: LucideIcons.logIn,
           tone: JourneyNoteTone.paper,
@@ -690,8 +688,8 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
     }
     return const [
       JourneyEntryQuestion(
-        question: 'الدعوة ما تفتح بهذا الرقم',
-        help: 'يمكن انتهت، أو وصلت لرقم ثاني، أو صاحبها أرسل رابط جديد.',
+        question: 'الدعوة لا تُفتح بهذا الرقم',
+        help: 'ربما انتهت، أو وصلت إلى رقم آخر، أو أرسل صاحبها رابطًا جديدًا.',
       ),
       SizedBox(height: AarastV3Space.x5),
       JourneyNote(
@@ -770,8 +768,8 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
         JourneyNote(
           key: const Key('invite-membership-ended'),
           text: _ownerOf(invite).say(
-            'هذي الدعوة انقبلت من قبل، بس ما عاد فيه وصول للخطة. الحل دعوة جديدة من صاحب الخطة.',
-            'هذي الدعوة انقبلت من قبل، بس ما عاد فيه وصول للخطة. الحل دعوة جديدة من صاحبة الخطة.',
+            'هذه الدعوة قُبلت من قبل، لكن لم يعد هناك وصول إلى الخطة. الحل دعوة جديدة من صاحب الخطة.',
+            'هذه الدعوة قُبلت من قبل، لكن لم يعد هناك وصول إلى الخطة. الحل دعوة جديدة من صاحبة الخطة.',
           ),
           icon: LucideIcons.userX,
           color: AarastV3Color.textMuted,
@@ -809,7 +807,7 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
         const SizedBox(height: AarastV3Space.x3),
         JourneyNote(
           key: const Key('invite-plan-archived'),
-          text: sharing.errorMessage ?? 'الخطة في الذكريات، ما تنعدل',
+          text: sharing.errorMessage ?? 'الخطة في الذكريات، ولا تُعدَّل',
           icon: LucideIcons.archive,
           color: AarastV3Color.textMuted,
           tone: JourneyNoteTone.paper,

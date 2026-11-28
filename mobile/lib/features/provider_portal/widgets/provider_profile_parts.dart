@@ -40,11 +40,11 @@ String providerAgoLabel(DateTime then, {DateTime? now}) {
   }
   if (days < 30) {
     final weeks = days ~/ 7;
-    return 'قبل ${arabicCount(weeks, one: 'أسبوع', two: 'أسبوعين', few: 'أسابيع', many: 'أسبوع')}';
+    return 'قبل ${arabicCount(weeks, one: 'أسبوع', two: 'أسبوعين', few: 'أسابيع', many: 'أسبوعًا')}';
   }
   if (days >= 365) return 'قبل أكثر من سنة';
   final months = days ~/ 30;
-  return 'قبل ${arabicCount(months, one: 'شهر', two: 'شهرين', few: 'شهور', many: 'شهر')}';
+  return 'قبل ${arabicCount(months, one: 'شهر', two: 'شهرين', few: 'أشهر', many: 'شهرًا')}';
 }
 
 /// p35's «الظهور المميز» line (B-43): «مميز لين 31 ديسمبر» while the team's
@@ -68,9 +68,9 @@ String? providerFeaturedLine({
     _sanaaDay(endsAt.subtract(const Duration(milliseconds: 1))),
   );
   if (startsAt.isAfter(clock)) {
-    return 'يبدأ ${formatArabicDayMonth(_sanaaDay(startsAt))} · لين $lastDay';
+    return 'يبدأ ${formatArabicDayMonth(_sanaaDay(startsAt))} · حتى $lastDay';
   }
-  return 'مميز لين $lastDay';
+  return 'مميز حتى $lastDay';
 }
 
 DateTime _sanaaDay(DateTime at) {
@@ -95,7 +95,7 @@ String providerHoursLabel(int hours) {
 
 /// «4.7 · 38 تقييم».
 String providerRatingLabel(double average, int count) =>
-    '${average.toStringAsFixed(1)} · ${arabicCount(count, one: 'تقييم واحد', two: 'تقييمين', few: 'تقييمات', many: 'تقييم')}';
+    '${average.toStringAsFixed(1)} · ${arabicCount(count, one: 'تقييم واحد', two: 'تقييمان', few: 'تقييمات', many: 'تقييمًا', other: 'تقييم')}';
 
 /// p35 «معرض الشغل» (B-16): «18 صورة · تيك توك مربوط», the photos he keeps
 /// (refused ones aside) and the networks he linked.
@@ -103,11 +103,11 @@ String providerGalleryLine(ProviderDashboardProfile profile) {
   final photos = profile.portfolioPhotos;
   final parts = [
     photos == 0
-        ? 'ما فيه صور لسا'
+        ? 'لا صور بعد'
         : arabicCount(
             photos,
-            one: 'صورة وحدة',
-            two: 'صورتين',
+            one: 'صورة واحدة',
+            two: 'صورتان',
             few: 'صور',
             many: 'صورة',
           ),
@@ -141,16 +141,16 @@ String providerServicesLine(
     if (services.isNotEmpty)
       arabicCount(
         services.length,
-        one: 'خدمة',
-        two: 'خدمتين',
+        one: 'خدمة واحدة',
+        two: 'خدمتان',
         few: 'خدمات',
         many: 'خدمة',
       ),
     if (packages.isNotEmpty)
       arabicCount(
         packages.length,
-        one: 'باقة',
-        two: 'باقتين',
+        one: 'باقة واحدة',
+        two: 'باقتان',
         few: 'باقات',
         many: 'باقة',
       ),
@@ -198,18 +198,18 @@ class ProviderReviewsSheet extends StatelessWidget {
       title: 'التقييمات',
       subtitle: [
         reviews.isEmpty
-            ? 'ما فيه تقييم منشور لسا'
-            : '${arabicCount(reviews.length, one: 'تقييم واحد', two: 'تقييمين', few: 'تقييمات', many: 'تقييم')} في ملفك',
+            ? 'لا تقييم منشور بعد'
+            : '${arabicCount(reviews.length, one: 'تقييم واحد', two: 'تقييمان', few: 'تقييمات', many: 'تقييمًا', other: 'تقييم')} في ملفك',
         // Hidden by the admin or waiting for review (D35).
-        if (hidden == 1) 'وتقييم ما يظهر للعرسان',
+        if (hidden == 1) 'وتقييم لا يظهر للعرسان',
         if (hidden > 1)
-          'و${arabicCount(hidden, one: '', two: 'تقييمين', few: 'تقييمات', many: 'تقييم')} ما تظهر للعرسان',
+          'و${arabicCount(hidden, one: '', two: 'تقييمان لا يظهران', few: 'تقييمات لا تظهر', many: 'تقييمًا لا تظهر')} للعرسان',
       ].join('، '),
       children: [
         if (reviews.isEmpty)
           const JourneyNote(
             icon: LucideIcons.star,
-            text: 'التقييمات توصل من العرسان بعد أعراسهم، وتظهر هنا وفي ملفك.',
+            text: 'التقييمات تصل من العرسان بعد أعراسهم، وتظهر هنا وفي ملفك.',
           )
         else
           for (final review in reviews) ...[
@@ -329,8 +329,8 @@ class ProviderReviewReplyBox extends StatelessWidget {
         children: [
           Text(
             reply.isHidden
-                ? 'ردك · فريق اعّرست أخفاه، فما يشوفه العرسان'
-                : 'ردك · يشوفه الكل تحت التقييم',
+                ? 'ردك · فريق اعّرست أخفاه، فلا يراه العرسان'
+                : 'ردك · يراه الجميع تحت التقييم',
             style: JourneyType.of(
               JourneyType.small,
               color: reply.isHidden
@@ -390,8 +390,8 @@ class _ProviderCapacitySheetState extends State<ProviderCapacitySheet> {
   @override
   Widget build(BuildContext context) {
     return JourneySheetBody(
-      title: 'كم عرس تاخذ في اليوم',
-      subtitle: 'اليوم يمتلي لما توصل حجوزاته المؤكدة هذا العدد.',
+      title: 'كم عرسًا تقبل في اليوم',
+      subtitle: 'يمتلئ اليوم حين تبلغ حجوزاته المؤكدة هذا العدد.',
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -430,7 +430,7 @@ class _ProviderCapacitySheetState extends State<ProviderCapacitySheet> {
           const SizedBox(height: AarastV3Space.x2),
           const JourneyNote(
             text:
-                'الحجوزات المؤكدة تبقى، بس اليوم المليان ما ينأكد فيه حجز زيادة.',
+                'الحجوزات المؤكدة تبقى، لكن اليوم الممتلئ لا يُؤكَّد فيه حجز إضافي.',
           ),
         ],
         const SizedBox(height: AarastV3Space.x3),
@@ -451,7 +451,7 @@ class _ProviderCapacitySheetState extends State<ProviderCapacitySheet> {
 String providerImageSavedLine({required bool logo, required bool waits}) {
   final word = logo ? 'شعارك' : 'غلافك';
   return waits
-      ? 'وصل $word الجديد، ويظهر للعرسان بعد ما نراجعه.'
+      ? 'وصل $word الجديد، ويظهر للعرسان بعد مراجعتنا.'
       : 'تغيّر $word.';
 }
 
@@ -500,7 +500,7 @@ class ProviderPendingChangeCard extends StatelessWidget {
           Text(lines.join(' · '), style: JourneyType.of(JourneyType.body)),
           const SizedBox(height: AarastV3Space.x1),
           Text(
-            'العرسان يشوفون ملفك الحالي لين نوافق على التعديل.',
+            'العرسان يرون ملفك الحالي حتى نوافق على التعديل.',
             style: JourneyType.of(
               JourneyType.small,
               color: AarastV3Color.textMuted,

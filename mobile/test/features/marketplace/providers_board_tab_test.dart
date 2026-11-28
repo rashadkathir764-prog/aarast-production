@@ -163,7 +163,7 @@ void main() {
     expect(find.text('وصلك عرض'), findsOneWidget);
     expect(find.text('عرض ينتظرك'), findsOneWidget);
 
-    await tester.tap(find.text('شوف العرض'));
+    await tester.tap(find.text('افتح العرض'));
     await tester.pumpAndSettle();
     expect(
       find.textContaining('requests /wedding-plans/plan-1/providers/requests'),
@@ -258,12 +258,12 @@ void main() {
 
       expect(find.text('اعتذر'), findsOneWidget);
       expect(find.text('اعتذروا عن طلبك أمس.'), findsOneWidget);
-      expect(find.text('شوف البدائل'), findsOneWidget);
-      expect(find.text('اطلب يوم ثاني'), findsOneWidget);
+      expect(find.text('اعرض البدائل'), findsOneWidget);
+      expect(find.text('اطلب يومًا آخر'), findsOneWidget);
       // Dropped: nothing behind «ذكّره» or «فاضيين يومك».
       expect(find.text('ذكّره'), findsNothing);
 
-      await tester.tap(find.text('شوف البدائل'));
+      await tester.tap(find.text('اعرض البدائل'));
       await tester.pumpAndSettle();
       final tabs = tester.widget<JourneyTabSwitch>(
         find.byKey(const ValueKey('providers-tabs')),
@@ -290,8 +290,8 @@ void main() {
         ),
       );
 
-      expect(find.text('شاف وما رد'), findsOneWidget);
-      expect(find.text('فتح طلبك قبل يومين، وما رد بعد.'), findsOneWidget);
+      expect(find.text('رآه ولم يردّ'), findsOneWidget);
+      expect(find.text('فتح طلبك قبل يومين، ولم يردّ بعد.'), findsOneWidget);
       expect(find.text('اطلب من غيره'), findsOneWidget);
     });
 
@@ -358,14 +358,14 @@ void main() {
           (widget) =>
               widget is Text &&
               stripMoneyDirectionalityMarks(widget.data ?? '') ==
-                  'عرض 480,000 ر.ي ما عاد متاح. باقي عندك عرض ضوء صنعاء 550,000 ر.ي.',
+                  'عرض 480,000 ر.ي لم يعد متاحًا. ما زال عندك عرض ضوء صنعاء 550,000 ر.ي.',
         ),
         findsOneWidget,
       );
-      expect(find.text('افتح العرض الثاني'), findsOneWidget);
-      expect(find.text('اسألهم ليش'), findsOneWidget);
-      // A withdrawn request is not «شاف وما رد».
-      expect(find.text('شاف وما رد'), findsNothing);
+      expect(find.text('افتح العرض الآخر'), findsOneWidget);
+      expect(find.text('اسألهم لماذا'), findsOneWidget);
+      // A withdrawn request is not «رآه ولم يردّ».
+      expect(find.text('رآه ولم يردّ'), findsNothing);
     });
 
     testWidgets('a request unanswered for seven days ends with «اطلب من '
@@ -378,8 +378,8 @@ void main() {
         ),
       );
 
-      expect(find.text('انتهى بدون رد'), findsOneWidget);
-      expect(find.text('ما ردوا خلال 7 أيام، وانتهى الطلب.'), findsOneWidget);
+      expect(find.text('انتهى بلا رد'), findsOneWidget);
+      expect(find.text('لم يردّوا خلال 7 أيام، وانتهى الطلب.'), findsOneWidget);
       expect(find.text('اطلب من غيره'), findsOneWidget);
     });
   });
@@ -406,7 +406,7 @@ void main() {
       find.byKey(const ValueKey('journey-list-notice-offline')),
       findsOneWidget,
     );
-    expect(find.text('آخر نسخة محفوظة · تشوف بس'), findsOneWidget);
+    expect(find.text('آخر نسخة محفوظة · للاطلاع فقط'), findsOneWidget);
   });
 
   testWidgets('y09 a booking confirmed since the last look opens its moment', (
@@ -546,13 +546,13 @@ void main() {
     // The wedding's day and guests, read alike by the owner and a helper.
     expect(
       find.text(
-        'لأنها تحدد يوم العرس وعدد الضيوف،\nوالقاعات تنحجز قبل بشهرين.',
+        'لأنها تحدد يوم العرس وعدد الضيوف،\nوالقاعات تُحجز قبل العرس بشهرين.',
       ),
       findsOneWidget,
     );
     expect(find.text('قاعات لعرسك'), findsOneWidget);
-    expect(find.text('على قد بندك في صنعاء'), findsOneWidget);
-    expect(find.text('حجزت برا اعّرست'), findsOneWidget);
+    expect(find.text('ضمن بندك في صنعاء'), findsOneWidget);
+    expect(find.text('حجزت خارج اعّرست'), findsOneWidget);
     // 2026-11-26: «استكشف» is «الدليل».
     expect(find.text('تصفّح الدليل'), findsOneWidget);
     // Nothing knows which halls are free on a day, and an empty board or
@@ -598,8 +598,8 @@ void main() {
 
     expect(finance.loads, [_phonePlanId]);
     expect(find.text('نبدأ بالقاعة'), findsOneWidget);
-    expect(find.text('حجزت برا اعّرست'), findsOneWidget);
-    expect(find.textContaining('على قد بندك'), findsOneWidget);
+    expect(find.text('حجزت خارج اعّرست'), findsOneWidget);
+    expect(find.textContaining('ضمن بندك'), findsOneWidget);
   });
 
   testWidgets('x22 «حجزت برا اعّرست» opens the agreement on someone outside', (
@@ -612,7 +612,7 @@ void main() {
       finance: _LoadedFinance(),
     );
 
-    await tester.tap(find.text('حجزت برا اعّرست'));
+    await tester.tap(find.text('حجزت خارج اعّرست'));
     await tester.pumpAndSettle();
     expect(find.text('cost outside true'), findsOneWidget);
   });

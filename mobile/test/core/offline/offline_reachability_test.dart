@@ -83,10 +83,10 @@ void main() {
     // Changed on purpose (UX critique): the guests are kept too, so the
     // line no longer names only the money and the tasks.
     expect(
-      find.text('ما نقدر نوصل الحين. اللي تسوّيه ينحفظ في جوالك'),
+      find.text('لا نستطيع الوصول الآن. ما تفعله يُحفظ في جوالك'),
       findsOneWidget,
     );
-    expect(find.text('الرد تأخر · اضغط للفحص'), findsOneWidget);
+    expect(find.text('تأخر الرد · اضغط للفحص'), findsOneWidget);
   });
 
   testWidgets('the provider is told what his phone keeps: his offers', (
@@ -104,7 +104,7 @@ void main() {
     await _pumpBanner(tester, service, audience: OfflineAudience.provider);
 
     expect(
-      find.text('ما نقدر نوصل الحين. عروضك تنحفظ في جوالك'),
+      find.text('لا نستطيع الوصول الآن. عروضك تُحفظ في جوالك'),
       findsOneWidget,
     );
   });
@@ -127,7 +127,7 @@ void main() {
     // with the app's font is test/prototype/now_home (home_offline.png),
     // which shows the sentence whole on two lines.
     final sentence = tester.widget<Text>(
-      find.text('ما نقدر نوصل الحين. اللي تسوّيه ينحفظ في جوالك'),
+      find.text('لا نستطيع الوصول الآن. ما تفعله يُحفظ في جوالك'),
     );
     expect(sentence.maxLines, greaterThanOrEqualTo(2));
   });
@@ -163,9 +163,9 @@ void main() {
     await _pumpBanner(tester, service);
 
     expect(
-      find.text('بدون نت. اللي تسوّيه ينحفظ في جوالك لين يرجع النت'),
+      find.text('بلا اتصال. ما تفعله يُحفظ في جوالك حتى يعود'),
       findsOneWidget,
     );
-    expect(find.text('ما فيه نت في الجوال الحين · اضغط للفحص'), findsOneWidget);
+    expect(find.text('لا اتصال في الجوال الآن · اضغط للفحص'), findsOneWidget);
   });
 }

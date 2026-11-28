@@ -38,12 +38,12 @@ class _ProviderDaySheet extends StatelessWidget {
     final hijri = showHijri ? HijriDate.fromGregorian(day) : null;
     final stateLine = switch (info.state) {
       ProviderDayState.booked =>
-        info.capacity > 1 ? 'اليوم مليان' : 'عندك حجز مؤكد',
+        info.capacity > 1 ? 'اليوم ممتلئ' : 'عندك حجز مؤكد',
       ProviderDayState.room => 'باقي ${info.left} من ${info.capacity}',
       ProviderDayState.waiting =>
         info.asked.length == 1 ? 'طلب ينتظر تأكيدك' : 'طلبات تنتظر تأكيدك',
-      ProviderDayState.closed => 'قفلته في تقويمك',
-      ProviderDayState.free => 'فاضي',
+      ProviderDayState.closed => 'أغلقته في تقويمك',
+      ProviderDayState.free => 'متاح',
     };
     final bookings = [...info.confirmed, ...info.asked];
     // A confirmed booking holds the day: the server refuses to close it.
@@ -76,7 +76,7 @@ class _ProviderDaySheet extends StatelessWidget {
         else if (canClose)
           JourneyButton(
             key: const Key('provider-day-close'),
-            label: 'أقفل اليوم',
+            label: 'أغلق اليوم',
             icon: LucideIcons.calendarX,
             background: AarastV3Color.paper,
             foreground: AarastV3Color.primary,
@@ -139,7 +139,7 @@ class _ProviderDaySheet extends StatelessWidget {
       AarastToast.showError(
         context,
         dashboard.errorMessage ??
-            (close ? 'ما قدرنا نقفل اليوم.' : 'ما قدرنا نفتح اليوم.'),
+            (close ? 'لم نتمكن من إغلاق اليوم.' : 'لم نتمكن من فتح اليوم.'),
       );
       return;
     }

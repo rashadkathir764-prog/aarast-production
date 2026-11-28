@@ -191,8 +191,8 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
       AarastToast.showSuccess(
         context,
         offline
-            ? 'انحفظت البطاقة في جوالك، وتوصل لما يرجع النت'
-            : 'انحفظت البطاقة',
+            ? 'حُفظت البطاقة في جوالك، وتصل حين يعود الاتصال'
+            : 'حُفظت البطاقة',
       );
     } on Object catch (error) {
       if (mounted) {
@@ -200,8 +200,8 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
           () => _saveError = error is ApiException
               ? error.message
               : context.say(
-                  'ما انحفظت البطاقة. اللي كتبته باقي، جرّب مرة ثانية.',
-                  'ما انحفظت البطاقة. اللي كتبتيه باقي، جرّبي مرة ثانية.',
+                  'لم تُحفظ البطاقة. ما كتبته باقٍ، أعد المحاولة.',
+                  'لم تُحفظ البطاقة. ما كتبتِه باقٍ، أعيدي المحاولة.',
                 ),
         );
       }
@@ -302,7 +302,7 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
               ),
               child: JourneySubHeader(
                 title: 'بطاقة الدعوة',
-                subtitle: 'شكلها وكلامها، وما فيها شي لازم',
+                subtitle: 'شكلها ونصها، ولا شيء فيها إلزامي',
                 onBack: () => _backAsked(dirty),
               ),
             ),
@@ -319,8 +319,8 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
                       JourneyNote(
                         key: const ValueKey('invite-offline'),
                         text: context.say(
-                          'بدون نت: اللي تغيّره ينحفظ في جوالك ويوصل لما يرجع النت. الإرسال يحتاج نت.',
-                          'بدون نت: اللي تغيّرينه ينحفظ في جوالك ويوصل لما يرجع النت. الإرسال يحتاج نت.',
+                          'بلا اتصال: ما تغيّره يُحفظ في جوالك ويصل حين يعود الاتصال. الإرسال يحتاج إلى الإنترنت.',
+                          'بلا اتصال: ما تغيّرينه يُحفظ في جوالك ويصل حين يعود الاتصال. الإرسال يحتاج إلى الإنترنت.',
                         ),
                         icon: LucideIcons.wifiOff,
                         color: AarastV3Color.textMuted,
@@ -346,17 +346,17 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
                         (
                           _Picture.none,
                           'بدون صورة',
-                          'بطاقة أنيقة بالكلام والمواعيد، بلون خطتك',
+                          'بطاقة أنيقة بالنص والمواعيد، بلون خطتك',
                         ),
                         (
                           _Picture.photo,
                           'صورة داخل البطاقة',
-                          'صورة العريس أو صورة تحبها، فوق الكلام',
+                          'صورة العريس أو صورة أخرى، فوق النص',
                         ),
                         (
                           _Picture.readyCard,
                           'بطاقة جاهزة',
-                          'بطاقة مصممة عندك، تنرسل كاملة زي ما هي',
+                          'بطاقة مصممة عندك، تُرسل كاملة كما هي',
                         ),
                       ]) ...[
                         JourneyOption(
@@ -390,8 +390,8 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
                             child: JourneyTextAction(
                               key: const ValueKey('invite-photo-retry'),
                               label: context.say(
-                                'جرّب مرة ثانية',
-                                'جرّبي مرة ثانية',
+                                'أعد المحاولة',
+                                'أعيدي المحاولة',
                               ),
                               icon: LucideIcons.refreshCw,
                               color: context.accent.primary,
@@ -402,15 +402,15 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
                       const SizedBox(height: AarastV3Space.x2),
                       JourneySectionTitle(
                         context.planWord(
-                          'الكلام اللي يقرأه الضيف',
-                          'الكلام اللي تقرأه الضيفة',
+                          'النص الذي يقرؤه الضيف',
+                          'النص الذي تقرؤه الضيفة',
                         ),
                       ),
                       if (picture == _Picture.readyCard) ...[
                         JourneyNote(
                           text: context.say(
-                            'بطاقتك فيها الكلام. اللي تكتبه هنا يطلع في نص الرسالة بس، وتقدر تخليه فاضي.',
-                            'بطاقتك فيها الكلام. اللي تكتبينه هنا يطلع في نص الرسالة بس، وتقدرين تخلينه فاضي.',
+                            'بطاقتك تحمل النص. ما تكتبه هنا يظهر في نص الرسالة فقط، ويمكنك تركه فارغًا.',
+                            'بطاقتك تحمل النص. ما تكتبينه هنا يظهر في نص الرسالة فقط، ويمكنك تركه فارغًا.',
                           ),
                           icon: LucideIcons.info,
                           tone: JourneyNoteTone.bare,
@@ -420,16 +420,16 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
                       JourneyTextField(
                         key: const ValueKey('invite-host'),
                         label: context.say(
-                          'باسم مين الدعوة؟ (لو تشتي)',
-                          'باسم مين الدعوة؟ (لو تشتين)',
+                          'باسم من الدعوة؟ (إن أردت)',
+                          'باسم من الدعوة؟ (إن أردتِ)',
                         ),
                         hint: context.planWord(
                           'مثلًا: عبدالرحمن الحمدي',
                           'مثلًا: أم سلمى',
                         ),
                         helper: context.planWord(
-                          'يطلع: «يتشرف … بدعوتكم لحضور»',
-                          'يطلع: «تتشرف … بدعوتكن لحضور»',
+                          'يظهر: «يتشرف … بدعوتكم لحضور»',
+                          'يظهر: «تتشرف … بدعوتكن لحضور»',
                         ),
                         controller: _host,
                         icon: LucideIcons.user,
@@ -439,8 +439,8 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
                       JourneyTextField(
                         key: const ValueKey('invite-free-text'),
                         label: context.say(
-                          'كلمة أو بيت شعر (لو تشتي)',
-                          'كلمة أو بيت شعر (لو تشتين)',
+                          'كلمة أو بيت شعر (إن أردت)',
+                          'كلمة أو بيت شعر (إن أردتِ)',
                         ),
                         hint: 'مثلًا: يا مرحبا بالحاضرين',
                         controller: _freeText,
@@ -468,7 +468,7 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
                               context.push(AppRouter.planEvents(_planId)),
                         ),
                       ),
-                      const JourneySectionTitle('اللي يوصل الضيف'),
+                      const JourneySectionTitle('ما يصل الضيف'),
                       _GuestPreview(
                         view: _view,
                         onView: (view) => setState(() => _view = view),
@@ -596,12 +596,12 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
           context,
           source == ImageSource.camera
               ? context.say(
-                  'ما قدرنا نفتح الكاميرا. شوف إذنها في إعدادات الجوال.',
-                  'ما قدرنا نفتح الكاميرا. شوفي إذنها في إعدادات الجوال.',
+                  'لم نتمكن من فتح الكاميرا. راجع إذنها في إعدادات الجوال.',
+                  'لم نتمكن من فتح الكاميرا. راجعي إذنها في إعدادات الجوال.',
                 )
               : context.say(
-                  'ما قدرنا نفتح الصور. شوف إذنها في إعدادات الجوال.',
-                  'ما قدرنا نفتح الصور. شوفي إذنها في إعدادات الجوال.',
+                  'لم نتمكن من فتح الصور. راجع إذنها في إعدادات الجوال.',
+                  'لم نتمكن من فتح الصور. راجعي إذنها في إعدادات الجوال.',
                 ),
         );
       }
@@ -618,7 +618,7 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
     if (file == null) return;
     if (uploads == null) {
       // D29 of the closing round: a photo picked never vanishes unsaid.
-      setState(() => _photoError = 'رفع الصور ما يشتغل الحين.');
+      setState(() => _photoError = 'رفع الصور لا يعمل الآن.');
       return;
     }
     setState(() {
@@ -641,15 +641,15 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
       if (mounted) {
         setState(
           () => _photoError = error.isNetworkFailure
-              ? 'ما ارتفعت الصورة: رفعها يحتاج نت.'
+              ? 'لم تُرفع الصورة: رفعها يحتاج إلى الإنترنت.'
               : context.say(
-                  'ما ارتفعت الصورة. جرّب مرة ثانية بعد شوي.',
-                  'ما ارتفعت الصورة. جرّبي مرة ثانية بعد شوي.',
+                  'لم تُرفع الصورة. أعد المحاولة بعد قليل.',
+                  'لم تُرفع الصورة. أعيدي المحاولة بعد قليل.',
                 ),
         );
       }
     } catch (_) {
-      if (mounted) setState(() => _photoError = 'ما قدرنا نرفع الصورة.');
+      if (mounted) setState(() => _photoError = 'لم نتمكن من رفع الصورة.');
     } finally {
       if (mounted) setState(() => _uploading = false);
     }

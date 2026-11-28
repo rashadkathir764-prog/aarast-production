@@ -32,9 +32,9 @@ class PhoneNumberUtils {
 
   static const invalidMessage = 'أدخل رقم جوال صحيح.';
   static const internationalWarningMessage =
-      'ما قدرنا نتأكد من بلد الرقم، وخلّيناه زي ما كتبته.';
+      'لم نتمكن من التأكد من بلد الرقم، فأبقيناه كما كُتب.';
   // Said to a man or a woman alike, in the app's own words.
-  static const optionalPhoneMessage = 'الرقم ينضاف بعدين من شاشة الضيف.';
+  static const optionalPhoneMessage = 'يُضاف الرقم لاحقًا من شاشة الضيف.';
 
   static PhoneNumberAnalysis analyze(
     String? input, {
@@ -75,7 +75,7 @@ class PhoneNumberUtils {
         message: _sameCompactPhone(compact, normalizedPhone)
             ? null
             // RA-MO-236: in the app's voice, not the formal «تم تنسيق».
-            : 'رتّبنا الرقم كذا: ${isolateLtr(displayPhone)}',
+            : 'رتّبنا الرقم هكذا: ${isolateLtr(displayPhone)}',
         isYemeniMobile: true,
       );
     }

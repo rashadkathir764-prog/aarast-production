@@ -137,7 +137,7 @@ void main() {
       tester.widget(find.byKey(const Key('provider-auth-gate-login'))),
       isA<JourneyButton>(),
     );
-    expect(find.text('ادخل أول'), findsOneWidget);
+    expect(find.text('ادخل أولًا'), findsOneWidget);
     expect(find.text('أنت في وضع تجربة محلية'), findsNothing);
     expect(find.text('login'), findsNothing);
   });

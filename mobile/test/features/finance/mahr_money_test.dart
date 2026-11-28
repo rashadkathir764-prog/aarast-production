@@ -104,10 +104,10 @@ void main() {
 
       expect(find.byKey(const ValueKey('money-mahr-card')), findsNothing);
       // D114: his share holds the mahr, never called the wedding's.
-      expect(find.text('باقي عليك'), findsOneWidget);
+      expect(find.text('المتبقي عليك'), findsOneWidget);
       // All that is left on him is the mahr: said once, not its figure
       // under the same figure.
-      expect(find.text('كله باقي المهر'), findsOneWidget);
+      expect(find.text('كله للمهر'), findsOneWidget);
       expect(find.byKey(const ValueKey('money-whole-budget')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -123,9 +123,9 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('money-mahr-card')), findsNothing);
-      expect(find.text('باقي عليكِ'), findsOneWidget);
+      expect(find.text('المتبقي عليكِ'), findsOneWidget);
       // Her mahr is money coming in: not a part of what is on her.
-      expect(find.textContaining('باقي المهر'), findsNothing);
+      expect(find.textContaining('للمهر'), findsNothing);
       // D59: what is left on the hall is her father's, said as his.
       expect(
         find.descendant(
@@ -134,7 +134,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('الاتفاق مع أهل العروسة'), findsNothing);
+      expect(find.text('الاتفاق مع أهل العروس'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -190,10 +190,10 @@ void main() {
       );
 
       // D114: everything left, the mahr with it: not «العرس».
-      expect(find.text('باقي يندفع'), findsOneWidget);
+      expect(find.text('المتبقي للدفع'), findsOneWidget);
       expect(find.textContaining('على العريس'), findsWidgets);
       expect(find.textContaining('على الوالد'), findsWidgets);
-      expect(find.text('باقي عليكِ'), findsNothing);
+      expect(find.text('المتبقي عليكِ'), findsNothing);
       expect(find.textContaining('دفعتِ'), findsNothing);
       // Only the owner records the mahr.
       expect(find.byKey(const ValueKey('money-record-mahr')), findsNothing);
@@ -243,7 +243,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('باقي المهر'), findsOneWidget);
+      expect(find.textContaining('للمهر'), findsOneWidget);
     });
 
     testWidgets(
@@ -282,7 +282,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('باقي المهر'), findsNothing);
+      expect(find.textContaining('للمهر'), findsNothing);
     });
 
     testWidgets('D79: the bride\'s mahr comes in, so it is not in her cost', (
@@ -301,7 +301,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('باقي المهر'), findsNothing);
+      expect(find.textContaining('للمهر'), findsNothing);
     });
 
     testWidgets('no mahr from the server, no mahr cards', (tester) async {
@@ -329,7 +329,7 @@ void main() {
 
       final section = find.byKey(const ValueKey('money-mahr-section'));
       expect(section, findsOneWidget);
-      expect(find.text('الاتفاق مع أهل العروسة'), findsOneWidget);
+      expect(find.text('الاتفاق مع أهل العروس'), findsOneWidget);
       expect(
         find.descendant(of: section, matching: find.text('المهر')),
         findsOneWidget,
@@ -342,11 +342,11 @@ void main() {
       expect(
         find.descendant(
           of: section,
-          matching: find.textContaining('الباقي 15 نوفمبر'),
+          matching: find.textContaining('المتبقي 15 نوفمبر'),
         ),
         findsOneWidget,
       );
-      expect(find.text('برا الميزانية'), findsOneWidget);
+      expect(find.text('خارج الميزانية'), findsOneWidget);
       // The mahr item is not one of the wedding's rows, which come first.
       expect(
         find.descendant(of: section, matching: find.text('القاعة')),
@@ -372,7 +372,7 @@ void main() {
       await tester.tap(find.text('البنود'));
       await tester.pumpAndSettle();
 
-      expect(find.text('المهر يوصلك من العريس'), findsOneWidget);
+      expect(find.text('المهر يصلك من العريس'), findsOneWidget);
       final row = find.byKey(const ValueKey('money-item-mahr-received'));
       expect(row, findsOneWidget);
       expect(
@@ -382,7 +382,7 @@ void main() {
       expect(
         find.descendant(
           of: row,
-          matching: find.textContaining('الباقي 15 نوفمبر'),
+          matching: find.textContaining('المتبقي 15 نوفمبر'),
         ),
         findsOneWidget,
       );
@@ -409,7 +409,7 @@ void main() {
         ),
       ],
     );
-    await tester.tap(find.text('من فين'));
+    await tester.tap(find.text('من أين'));
     await tester.pumpAndSettle();
 
     expect(find.text('المهر من العريس'), findsOneWidget);
@@ -463,13 +463,13 @@ void main() {
         source('mahr-rest', 'MAHR', 'باقي المهر', received: false),
       ],
     );
-    await tester.tap(find.text('من فين'));
+    await tester.tap(find.text('من أين'));
     await tester.pumpAndSettle();
 
     // Her voice: what she spent of what reached her.
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('money-cash-how'))).data,
-      contains('صرفتِ منها 1.2\u00a0مليون'),
+      contains('صرفتِ منه 1.2\u00a0مليون'),
     );
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('money-cash-figure'))).data,
@@ -484,7 +484,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('money-source-friend')),
-        matching: find.text('تأخرت عن موعدها'),
+        matching: find.text('تأخر عن موعده'),
       ),
       findsOneWidget,
     );
@@ -497,8 +497,8 @@ void main() {
     ) async {
       final api = await _pumpMahr(tester, JourneyProfile.groom);
 
-      expect(find.text('اتفقتوا على المهر؟'), findsOneWidget);
-      expect(find.textContaining('اللي بتسلّمه لأهل العروسة'), findsOneWidget);
+      expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
+      expect(find.textContaining('ما تسلّمه لأهل العروس'), findsOneWidget);
       expect(find.text('سلّمت منه'), findsOneWidget);
 
       await tester.enterText(
@@ -517,8 +517,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       // D75: the amount in words and the rest share one row.
-      expect(find.text('باقي 1 مليون'), findsOneWidget);
-      expect(find.text('موعد تسليم الباقي'), findsOneWidget);
+      expect(find.text('المتبقي 1 مليون'), findsOneWidget);
+      expect(find.text('موعد تسليم المتبقي'), findsOneWidget);
 
       await tester.tap(find.text('حفظ المهر'));
       await tester.pumpAndSettle();
@@ -580,7 +580,7 @@ void main() {
       await tester.tap(find.text('حفظ المهر'));
       await tester.pumpAndSettle();
 
-      expect(find.text('اكتب كم المهر'), findsOneWidget);
+      expect(find.text('اكتب مبلغ المهر'), findsOneWidget);
       expect(api.recorded, isEmpty);
     });
 
@@ -590,8 +590,8 @@ void main() {
 
       expect(
         find.text(
-          'اللي بتسلّمه لأهل العروسة. نحسبه لحاله، برا ميزانية العرس. '
-          'ونذكرك بموعد تسليمه.',
+          'ما تسلّمه لأهل العروس. نحسبه وحده، خارج ميزانية العرس. '
+          'ونذكّرك بموعد تسليمه.',
         ),
         findsOneWidget,
       );
@@ -608,12 +608,12 @@ void main() {
 
       expect(
         find.text(
-          'اللي بتسلّمه لأهل العروسة. نحسبه من ميزانيتك، مثل ما اخترت. '
-          'ونذكرك بموعد تسليمه.',
+          'ما تسلّمه لأهل العروس. نحسبه من ميزانيتك، كما اخترت. '
+          'ونذكّرك بموعد تسليمه.',
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('لحاله'), findsNothing);
+      expect(find.textContaining('وحده'), findsNothing);
     });
 
     // From the second review of the field-notes branch: on a plan kept on
@@ -637,8 +637,8 @@ void main() {
 
       expect(
         find.text(
-          'اللي بتسلّمه لأهل العروسة. نحسبه من ميزانيتك، مثل ما اخترت. '
-          'ونذكرك بموعد تسليمه.',
+          'ما تسلّمه لأهل العروس. نحسبه من ميزانيتك، كما اخترت. '
+          'ونذكّرك بموعد تسليمه.',
         ),
         findsOneWidget,
       );
@@ -647,11 +647,11 @@ void main() {
     testWidgets('the bride receives it, in her words', (tester) async {
       await _pumpMahr(tester, JourneyProfile.bride);
 
-      expect(find.textContaining('اللي بتستلمينه من العريس'), findsOneWidget);
+      expect(find.textContaining('ما تستلمينه من العريس'), findsOneWidget);
       expect(find.text('استلمتِ منه'), findsOneWidget);
       // D75: she receives the rest, so its day is «استلام», never «تسليم».
-      expect(find.text('موعد استلام الباقي'), findsOneWidget);
-      expect(find.text('موعد تسليم الباقي'), findsNothing);
+      expect(find.text('موعد استلام المتبقي'), findsOneWidget);
+      expect(find.text('موعد تسليم المتبقي'), findsNothing);
       // The «whose wedding» note left the mahr fields.
       expect(find.textContaining('عرس النساء'), findsNothing);
     });
@@ -661,7 +661,7 @@ void main() {
     ) async {
       await _pumpMahr(tester, JourneyProfile.bride.readBy(feminine: false));
 
-      expect(find.textContaining('اللي بتستلمه من العريس'), findsOneWidget);
+      expect(find.textContaining('ما تستلمه من العريس'), findsOneWidget);
       expect(find.text('استلمت منه'), findsOneWidget);
     });
   });
@@ -670,13 +670,13 @@ void main() {
     testWidgets('each payer\'s total and only their payments', (tester) async {
       await _pumpPayers(tester);
 
-      expect(find.text('مين دفع ايش'), findsOneWidget);
+      expect(find.text('من دفع ماذا'), findsOneWidget);
       expect(find.text('الكل'), findsOneWidget);
       expect(find.text('الوالد'), findsWidgets);
       expect(find.text('العريس'), findsWidgets);
       // Changed on purpose (Rashad 2026-11-17): «اللي انحسب دفعه» was hard
       // to read, beside a «ك» that meant nothing.
-      expect(find.text('اندفع كله'), findsOneWidget);
+      expect(find.text('المدفوع كله'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('payer-payment-hall-paid')),
         findsOneWidget,
@@ -704,7 +704,7 @@ void main() {
     testWidgets('«أخفِ المبالغ» hides every payer figure', (tester) async {
       await _pumpPayers(tester, hideAmounts: true);
 
-      expect(find.text('مين دفع ايش'), findsOneWidget);
+      expect(find.text('من دفع ماذا'), findsOneWidget);
       expect(find.textContaining('••••'), findsWidgets);
       expect(find.textContaining('ر.ي'), findsNothing);
     });
@@ -721,7 +721,10 @@ void main() {
         'خالي أحمد',
       );
       expect(payerLabel('FAMILY', ' ', bridePlan: false, owner: true), 'الأهل');
-      expect(payerLabel(null, null, bridePlan: false, owner: true), 'ما تحدد');
+      expect(
+        payerLabel(null, null, bridePlan: false, owner: true),
+        'لم يُحدَّد',
+      );
     });
 
     // J1-17, D59 (backend `paidFromOwnerMoney`): the rest of an agreement
@@ -737,7 +740,7 @@ void main() {
       expect(restOnWhom('SHARED', null, groom), 'عليك');
       expect(restOnWhom('GROOM', null, groom), 'عليك');
       expect(restOnWhom('FAMILY', 'الوالد', groom), 'على الوالد');
-      expect(restOnWhom('BRIDE', null, groom), 'على العروسة');
+      expect(restOnWhom('BRIDE', null, groom), 'على العروس');
       expect(restOnWhom('BRIDE', null, helper), 'عليها');
       expect(restOnWhom('FAMILY', '', helper), 'على الأهل');
     });
@@ -746,7 +749,7 @@ void main() {
       'D59: the verb agrees with who paid; the avatar drops the article',
       () {
         const groom = JourneyProfile.groom;
-        expect(payerPaidLine('BRIDE', 'العروسة', groom), 'العروسة دفعت');
+        expect(payerPaidLine('BRIDE', 'العروس', groom), 'العروس دفعت');
         expect(payerPaidLine('FAMILY', 'الأهل', groom), 'الأهل دفعوا');
         expect(payerPaidLine('FAMILY', 'الوالد', groom), 'الوالد دفع');
         expect(payerPaidLine('GROOM', 'العريس', groom), 'العريس دفع');
@@ -761,7 +764,7 @@ void main() {
           'المشترك',
         );
         expect(payerAvatarLetter('الوالد'), 'و');
-        expect(payerAvatarLetter('العروسة'), 'ع');
+        expect(payerAvatarLetter('العروس'), 'ع');
         expect(payerAvatarLetter('خالي أحمد'), 'خ');
         expect(payerAvatarLetter('أنا'), 'أ');
       },

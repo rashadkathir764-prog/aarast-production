@@ -29,12 +29,12 @@ void main() {
     await _pump(tester);
 
     expect(find.text('معك رابط دعوة؟'), findsOneWidget);
-    expect(find.text('يوصل على واتساب من صاحب خطة العرس.'), findsOneWidget);
+    expect(find.text('يصل على واتساب من صاحب خطة العرس.'), findsOneWidget);
     expect(find.text('رابط الدعوة'), findsOneWidget);
     expect(find.byKey(const ValueKey('from-family-paste')), findsOneWidget);
     expect(find.text('لصق'), findsOneWidget);
-    expect(find.text('الدخول بنفس الرقم اللي وصلته الدعوة.'), findsOneWidget);
-    expect(find.text('ما في رابط؟'), findsOneWidget);
+    expect(find.text('الدخول بالرقم نفسه الذي وصلته الدعوة.'), findsOneWidget);
+    expect(find.text('ليس معك رابط؟'), findsOneWidget);
     expect(
       find.text('رسالة واتساب جاهزة لطلب الدعوة من صاحب الخطة.'),
       findsOneWidget,
@@ -75,9 +75,7 @@ void main() {
 
     // J2-20: said to a man or a woman alike, no imperative.
     expect(
-      find.text(
-        'هذا مش رابط دعوة. الرابط الكامل موجود في رسالة الدعوة على واتساب.',
-      ),
+      find.text('هذا ليس رابط دعوة. الرابط الكامل في رسالة الدعوة على واتساب.'),
       findsOneWidget,
     );
     expect(find.textContaining('انسخ'), findsNothing);
@@ -139,7 +137,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('from-family-paste')));
     await tester.pumpAndSettle();
     expect(
-      find.text('ما في شي منسوخ. الرابط موجود في رسالة الدعوة على واتساب.'),
+      find.text('لا شيء منسوخ. الرابط في رسالة الدعوة على واتساب.'),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('invite-route')), findsNothing);

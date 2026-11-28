@@ -146,11 +146,11 @@ class ProviderRequestCard extends StatelessWidget {
     },
     ProviderCaseState.bookingAsked => 'أكّد الحجز: طلب حجز',
     ProviderCaseState.replied => switch (quote.pendingOffer?.validUntil) {
-      final until? => 'عرضك صالح لين ${formatArabicDayMonth(until.toLocal())}',
-      null => 'عرضك وصل',
+      final until? => 'عرضك صالح حتى ${formatArabicDayMonth(until.toLocal())}',
+      null => 'وصل عرضك',
     },
     // The customer may be the bride: «them».
-    ProviderCaseState.waitingBooking => 'قبلوا عرضك، وما طلبوا الحجز لسا',
+    ProviderCaseState.waitingBooking => 'قبلوا عرضك، ولم يطلبوا الحجز بعد',
     ProviderCaseState.booked => 'الحجز مؤكد',
     ProviderCaseState.done => 'تم',
     _ => state.tag.$1,
@@ -159,9 +159,9 @@ class ProviderRequestCard extends StatelessWidget {
 
 /// B-11: the customer's reason in the provider's words.
 String? _rejectReasonWords(String? reason) => switch (reason) {
-  'PRICE' => 'السبب: السعر فوق اللي حاسبين له',
-  'CHOSE_OTHER' => 'السبب: اختاروا مزود ثاني',
-  'DATE' => 'السبب: الموعد ما يناسبهم',
+  'PRICE' => 'السبب: السعر فوق ما قدّروه',
+  'CHOSE_OTHER' => 'السبب: اختاروا مزوّدًا آخر',
+  'DATE' => 'السبب: الموعد لا يناسبهم',
   _ => null,
 };
 
@@ -196,11 +196,11 @@ class ProviderEndedCard extends StatelessWidget {
         LucideIcons.clock,
         AarastV3Color.textMuted,
         AarastV3Color.line,
-        'عرضك ل$name انتهى',
+        'انتهى عرضك ل$name',
         switch (quote.expiredOffer?.validUntil) {
           final until? =>
-            'ما جا رد قبل ${formatArabicDayMonth(until.toLocal())}. التجديد بنفس السعر أو بسعر جديد.',
-          null => 'ما جا رد قبل ما ينتهي. التجديد بنفس السعر أو بسعر جديد.',
+            'لم يصل رد قبل ${formatArabicDayMonth(until.toLocal())}. جدّده بالسعر نفسه أو بسعر جديد.',
+          null => 'لم يصل رد قبل انتهائه. جدّده بالسعر نفسه أو بسعر جديد.',
         },
       ),
       ProviderCaseState.notChosen => (
@@ -212,7 +212,7 @@ class ProviderEndedCard extends StatelessWidget {
             // Critique ب4: the customer may be the bride; said of «them»,
             // as the couple's side says of a provider.
             ? '$name اختاروا غيرك'
-            : '$name ما قبلوا عرضك',
+            : '$name لم يقبلوا عرضك',
         // B-11: his reason, when he gave one; never his budget.
         '${[changed == null ? 'رفضوا عرضك' : 'رفضوا عرضك ${providerDayLabel(changed)}', ?_rejectReasonWords(quote.customerRejectReason)].join('. ')}.',
       ),
@@ -222,23 +222,23 @@ class ProviderEndedCard extends StatelessWidget {
         AarastV3Color.line,
         'اعتذرت من $name',
         (quote.rejectedAt ?? changed) == null
-            ? 'ما أرسلت لهم عرض.'
+            ? 'لم ترسل لهم عرضًا.'
             : 'اعتذرت ${providerDayLabel((quote.rejectedAt ?? changed)!)}.',
       ),
       ProviderCaseState.cancelled => (
         LucideIcons.ban,
         AarastV3Color.textMuted,
         AarastV3Color.line,
-        '$name لغوا الطلب',
-        'قبل ما ترد. ما عليك شيء.',
+        '$name ألغوا الطلب',
+        'قبل أن ترد. لا شيء عليك.',
       ),
       // p20, B-04: an unanswered request counts against the reply rate.
       ProviderCaseState.unanswered => (
         LucideIcons.timerOff,
         AarastV3Color.danger,
         AarastV3Color.dangerSoft,
-        'طلب $name انتهى بدون رد',
-        '7 أيام بلا رد منك، وهذا ينحسب في سرعة ردك.',
+        'انتهى طلب $name بلا رد',
+        '7 أيام بلا رد منك، وهذا يُحسب في سرعة ردك.',
       ),
       ProviderCaseState.bookingDeclined => (
         LucideIcons.calendarX,
@@ -252,8 +252,8 @@ class ProviderEndedCard extends StatelessWidget {
         AarastV3Color.textMuted,
         AarastV3Color.line,
         booking?.cancelledBy == 'PROVIDER'
-            ? 'لغيت حجز $name'
-            : '$name لغوا الحجز',
+            ? 'ألغيت حجز $name'
+            : '$name ألغوا الحجز',
         dayText,
       ),
     };

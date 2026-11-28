@@ -154,8 +154,8 @@ extension _CreateTaskWho on _CreateTaskScreenState {
           AarastToast.showError(
             context,
             context.say(
-              'ما قدرنا نلقى حسابك. جرّب مرة ثانية.',
-              'ما قدرنا نلقى حسابك. جرّبي مرة ثانية.',
+              'لم نجد حسابك. أعد المحاولة.',
+              'لم نجد حسابك. أعيدي المحاولة.',
             ),
           );
           return null;

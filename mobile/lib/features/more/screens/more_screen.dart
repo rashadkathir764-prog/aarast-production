@@ -136,7 +136,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 _Row(
                   key: const ValueKey('account-participants'),
                   icon: LucideIcons.users,
-                  title: 'المشاركين',
+                  title: 'المشاركون',
                   value: plan == null || plan.otherParticipants == 0
                       ? null
                       : '${plan.otherParticipants}',
@@ -169,7 +169,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 _Row(
                   key: const ValueKey('account-hijri'),
                   icon: LucideIcons.moon,
-                  title: 'التاريخ الهجري جنب الميلادي',
+                  title: 'التاريخ الهجري بجانب الميلادي',
                   switchValue: preferences.showHijri,
                   onSwitch: preferences.setShowHijri,
                 ),
@@ -207,7 +207,7 @@ class _MoreScreenState extends State<MoreScreen> {
                   key: const ValueKey('account-app-lock'),
                   icon: LucideIcons.lock,
                   title: 'قفل التطبيق',
-                  value: lock.isEnabled ? 'رمز' : 'مطفي',
+                  value: lock.isEnabled ? 'رمز' : 'غير مفعّل',
                   onTap: () => context.push(AppRouter.lockSettings),
                 ),
               if (hasAccount)
@@ -236,7 +236,7 @@ class _MoreScreenState extends State<MoreScreen> {
                   icon: LucideIcons.keyRound,
                   title: 'كلمة المرور',
                   // Critique ح5: «ما فيه» left the reader guessing.
-                  value: user.hasPassword ? 'موجودة' : 'ما انحددت بعد',
+                  value: user.hasPassword ? 'موجودة' : 'لم تُحدَّد بعد',
                   onTap: () => showSetPasswordSheet(
                     context,
                     hasPassword: user.hasPassword,
@@ -272,7 +272,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 _Row(
                   key: const ValueKey('account-notifications'),
                   icon: LucideIcons.bell,
-                  title: 'التنبيهات',
+                  title: 'الإشعارات',
                   onTap: () => context.push(AppRouter.settings),
                 ),
               // A participant's plans are listed above (q10).
@@ -318,7 +318,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 _Row(
                   key: const ValueKey('account-logout'),
                   icon: LucideIcons.logOut,
-                  title: context.say('اطلع من حسابك', 'اطلعي من حسابك'),
+                  title: context.say('اخرج من حسابك', 'اخرجي من حسابك'),
                   color: AarastV3Color.danger,
                   onTap: () => _logout(context),
                 ),
@@ -352,8 +352,8 @@ class _MoreScreenState extends State<MoreScreen> {
     if (!await AuthActionGuard.requireAccount(
       context,
       reason: context.say(
-        'ادخل حسابك أول عشان تغيّر صورتك.',
-        'ادخلي حسابك أول عشان تغيّرين صورتك.',
+        'ادخل حسابك أولًا لتغيّر صورتك.',
+        'ادخلي حسابك أولًا لتغيّري صورتك.',
       ),
     )) {
       return;
@@ -401,7 +401,7 @@ class _MoreScreenState extends State<MoreScreen> {
     final size = await file.length();
     if (!context.mounted) return;
     if (size > _avatarMaxBytes) {
-      AarastToast.showError(context, 'الصورة أكبر من 5 ميجا.');
+      AarastToast.showError(context, 'الصورة أكبر من 5 ميغابايت.');
       return;
     }
     final contentType = _avatarContentType(file);
@@ -430,7 +430,7 @@ class _MoreScreenState extends State<MoreScreen> {
     } else {
       AarastToast.showError(
         context,
-        auth.errorMessage ?? 'ما قدرنا نغيّر الصورة.',
+        auth.errorMessage ?? 'لم نتمكن من تغيير الصورة.',
       );
     }
   }

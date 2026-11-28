@@ -5,7 +5,7 @@ import 'package:aarast_mobile/features/sharing/providers/sharing_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // RA-MO-271 (batch 8): cancelling an invite that was accepted a moment ago
-// said «ما قدرنا نلغي الدعوة.» with no reason, and the row stayed under
+// said «لم نتمكن من إلغاء الدعوة.» with no reason, and the row stayed under
 // «ينتظرون». The owner was never told the person is now a participant.
 void main() {
   test(
@@ -29,7 +29,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(cancelled, isFalse);
-      expect(provider.errorMessage, contains('ما عادت تنتظر'));
+      expect(provider.errorMessage, contains('لم تعد تنتظر'));
       expect(provider.invites, isEmpty);
       expect(provider.members.single.user?.name, 'خالد');
     },

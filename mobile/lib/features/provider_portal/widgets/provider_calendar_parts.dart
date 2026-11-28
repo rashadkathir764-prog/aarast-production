@@ -170,7 +170,7 @@ String? providerDayWord(ProviderDayState state, {int left = 0}) =>
       ProviderDayState.booked => 'محجوز',
       ProviderDayState.room => 'باقي $left',
       ProviderDayState.waiting => 'ينتظرك',
-      ProviderDayState.closed => 'مقفول',
+      ProviderDayState.closed => 'مغلق',
       ProviderDayState.free => null,
     };
 
@@ -278,7 +278,7 @@ class _DayCell extends StatelessWidget {
     var word = providerDayWord(state, left: day.left);
     if (selected) {
       (fg, bg) = (AarastV3Color.onPrimary, AarastV3Color.primary);
-      word = 'تقفله';
+      word = 'تغلقه';
     } else if (past) {
       fg = AarastV3Color.textFaint;
     }
@@ -355,9 +355,9 @@ class ProviderCalendarLegend extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       if (capacity > 1) ('فيه مكان', ProviderDayState.room),
-      (capacity > 1 ? 'مليان' : 'محجوز', ProviderDayState.booked),
+      (capacity > 1 ? 'ممتلئ' : 'محجوز', ProviderDayState.booked),
       ('طلب ينتظرك', ProviderDayState.waiting),
-      ('مقفول', ProviderDayState.closed),
+      ('مغلق', ProviderDayState.closed),
     ];
     return Wrap(
       spacing: 12,

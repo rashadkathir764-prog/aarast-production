@@ -164,7 +164,7 @@ extension _LocalMoneyWrites on FinanceLocalDataSource {
         remind.compareTo(today) < 0 ||
         remind.compareTo(due) > 0) {
       throw const ApiException(
-        'يوم التذكير لازم يكون من اليوم لين يوم الموعد.',
+        'يوم التذكير يجب أن يكون بين اليوم ويوم الموعد.',
       );
     }
   }

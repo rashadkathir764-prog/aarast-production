@@ -77,7 +77,7 @@ class _OccasionInviteesSheetState extends State<OccasionInviteesSheet> {
           _saving = false;
           _error =
               widget.provider.errorMessage ??
-              'ما انحفظ ${guest.name}. اللي قبله انحفظ.';
+              'لم نحفظ ${guest.name}، وحفظنا ما سبق.';
         });
         return;
       }
@@ -102,7 +102,7 @@ class _OccasionInviteesSheetState extends State<OccasionInviteesSheet> {
     ]..removeWhere((group) => group.members.isEmpty);
     final changed = _changed.length;
     return JourneySheetBody(
-      title: 'مدعوين ${widget.label}',
+      title: '${words.profile.plan('ضيوف', 'ضيفات')} ${widget.label}',
       subtitle: '${words.count(_chosen.length)} من ${_guests.length}',
       // A failed save is said over its button, in view, not at the end of
       // a long list.
@@ -127,8 +127,8 @@ class _OccasionInviteesSheetState extends State<OccasionInviteesSheet> {
             label: _saving
                 ? 'نحفظ $_done من $changed'
                 : changed == 0
-                ? 'ما تغيّر شي'
-                : 'حفظ المدعوين (${words.count(changed)})',
+                ? 'لم يتغيّر شيء'
+                : 'حفظ ${words.guests} (${words.count(changed)})',
             expand: true,
             large: true,
             loading: _saving,
@@ -184,8 +184,8 @@ class _OccasionInviteesSheetState extends State<OccasionInviteesSheet> {
         if (_guests.isEmpty)
           JourneyNote(
             text: context.say(
-              'ما فيه ${words.guests} بعد. أضفهم من «+» في الضيوف.',
-              'ما فيه ${words.guests} بعد. أضيفيهم من «+» في الضيوف.',
+              'لا أحد في القائمة بعد. أضف من «+» في ${words.guests}.',
+              'لا أحد في القائمة بعد. أضيفي من «+» في ${words.guests}.',
             ),
             icon: LucideIcons.userPlus,
           ),

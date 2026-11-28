@@ -461,17 +461,17 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
   /// «مو خطتك؟»: the phone keeps one plan, so a new one takes its place,
   /// once the person said the other is dropped from this phone.
   Future<void> _replacePhonePlan() async {
-    final title = _phonePlanTitle ?? 'الخطة اللي على الجوال';
+    final title = _phonePlanTitle ?? 'الخطة التي على هذا الجوال';
     final confirmed = await showJourneySheet<bool>(
       context: context,
       profile: JourneyProfile.groom,
       builder: (sheetContext) => JourneySheetBody(
-        title: 'تبدأ خطة جديدة بدل $title؟',
-        subtitle: '$title تنمسح من هذا الجوال وما ترجع.',
+        title: 'بدء خطة جديدة مكان $title؟',
+        subtitle: 'ستُحذف $title من هذا الجوال، ولا يمكن استرجاعها.',
         children: [
           JourneyButton(
             key: const ValueKey('door-replace-confirm'),
-            label: context.say('إيه، ابدأ من جديد', 'إيه، ابدئي من جديد'),
+            label: context.say('نعم، ابدأ من جديد', 'نعم، ابدئي من جديد'),
             background: AarastV3Color.danger,
             expand: true,
             large: true,
@@ -479,7 +479,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
           ),
           const SizedBox(height: AarastV3Space.x2),
           JourneyButton.quiet(
-            label: context.say('لا، خلّها', 'لا، خلّيها'),
+            label: context.say('لا، أبقِها', 'لا، أبقيها'),
             expand: true,
             onPressed: () => Navigator.of(sheetContext).pop(false),
           ),
@@ -607,8 +607,10 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
     final plan = invite.weddingPlanTitle?.trim() ?? '';
     return (
       id: invite.id,
-      line: [if (from.isNotEmpty) 'من $from', if (plan.isNotEmpty) plan]
-          .join(' · '),
+      line: [
+        if (from.isNotEmpty) 'من $from',
+        if (plan.isNotEmpty) plan,
+      ].join(' · '),
     );
   }
 
@@ -680,8 +682,8 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
       setState(() {
         _saving = false;
         _error = _profile.say(
-          'ما قدرنا نحفظ الخطة على جوالك. جرّب مرة ثانية.',
-          'ما قدرنا نحفظ الخطة على جوالك. جرّبي مرة ثانية.',
+          'لم نتمكن من حفظ الخطة على جوالك. أعد المحاولة.',
+          'لم نتمكن من حفظ الخطة على جوالك. أعيدي المحاولة.',
         );
       });
       return false;
@@ -719,8 +721,8 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
     if (plans == null) {
       setState(
         () => _error = _profile.say(
-          'ما قدرنا نسوي الخطة. جرّب مرة ثانية.',
-          'ما قدرنا نسوي الخطة. جرّبي مرة ثانية.',
+          'لم نتمكن من إنشاء الخطة. أعد المحاولة.',
+          'لم نتمكن من إنشاء الخطة. أعيدي المحاولة.',
         ),
       );
       return;
@@ -757,8 +759,8 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
         _error =
             plans.errorMessage ??
             _profile.say(
-              'ما قدرنا نسوي الخطة. تأكد من النت وجرّب مرة ثانية.',
-              'ما قدرنا نسوي الخطة. تأكدي من النت وجرّبي مرة ثانية.',
+              'لم نتمكن من إنشاء الخطة. تحقّق من الاتصال ثم أعد المحاولة.',
+              'لم نتمكن من إنشاء الخطة. تحقّقي من الاتصال ثم أعيدي المحاولة.',
             );
       });
       return;
@@ -821,10 +823,10 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
         resumeLine: _resumeStep == null
             ? null
             : _name.isEmpty
-            ? _profile.say('من حيث وقفت', 'من حيث وقفتي')
+            ? _profile.say('من حيث توقفت', 'من حيث توقفتِ')
             : _profile.say(
-                '$_planTitle، من حيث وقفت',
-                '$_planTitle، من حيث وقفتي',
+                '$_planTitle، من حيث توقفت',
+                '$_planTitle، من حيث توقفتِ',
               ),
         onPlan: () => _phonePlanTitle != null
             ? context.go(AppRouter.home)
@@ -850,7 +852,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
         controller: _nameController,
         date: _date,
         nameError: _nameMissing
-            ? context.say('اكتب اسمك أول', 'اكتبي اسمك أول')
+            ? context.say('اكتب اسمك أولًا', 'اكتبي اسمك أولًا')
             : null,
         onNameChanged: () => setState(() => _nameMissing = false),
         onPickMonth: _pickDayInMonth,
@@ -876,7 +878,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
         city: _city,
         budgetController: _budgetController,
         cityError: _cityMissing
-            ? context.say('اختر المدينة أول', 'اختاري المدينة أول')
+            ? context.say('اختر المدينة أولًا', 'اختاري المدينة أولًا')
             : null,
         onCity: (city) => setState(() {
           _city = city;
@@ -971,7 +973,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
     if (budget != null) {
       parts.add(
         _budgetIncludesMahr == true
-            ? 'الميزانية ${mahrWords(budget)}، فيها المهر'
+            ? 'الميزانية ${mahrWords(budget)}، تشمل المهر'
             : 'الميزانية ${mahrWords(budget)}',
       );
     }
@@ -980,7 +982,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
       final rest = _mahrRemaining;
       parts.add(
         rest > 0
-            ? 'المهر ${mahrWords(mahr)}، باقي ${mahrWords(rest)}'
+            ? 'المهر ${mahrWords(mahr)}، الباقي ${mahrWords(rest)}'
             : 'المهر ${mahrWords(mahr)}',
       );
     }

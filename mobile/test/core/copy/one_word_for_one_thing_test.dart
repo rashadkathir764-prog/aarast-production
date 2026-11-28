@@ -18,7 +18,7 @@ final _alertWord = <String, RegExp>{'تنبيه': RegExp('تنبيه')};
 ///
 /// D134 (Rashad, 2026-11-27): the approved home stays in its own words until
 /// its turn in D129's migration; 39 counted the rejected home.
-const _alertWordLeftInCode = 44;
+const _alertWordLeftInCode = 0;
 
 void main() {
   test('the phone is «الجوال» in every string the person reads', () {

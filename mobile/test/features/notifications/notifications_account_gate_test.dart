@@ -18,7 +18,7 @@ void main() {
     await _pumpNotifications(tester, fakeApi, const NotificationsScreen());
 
     expect(find.byKey(const Key('sharing-auth-gate')), findsOneWidget);
-    expect(find.text('سجّل الدخول لعرض التنبيهات'), findsOneWidget);
+    expect(find.text('سجّل الدخول لعرض الإشعارات'), findsOneWidget);
     expect(find.text(AarastV3Copy.quietNotificationsTitle), findsNothing);
     expect(fakeApi.getNotificationsCalls, 0);
     expect(fakeApi.getUnreadCountCalls, 0);
@@ -36,7 +36,7 @@ void main() {
     );
 
     expect(find.byKey(const Key('sharing-auth-gate')), findsNothing);
-    expect(find.text('تنبيهات الخطة المحفوظة'), findsOneWidget);
+    expect(find.text('إشعارات الخطة المحفوظة'), findsOneWidget);
     expect(find.text(AarastV3Copy.quietNotificationsTitle), findsOneWidget);
     expect(fakeApi.getNotificationsCalls, 0);
     expect(fakeApi.getUnreadCountCalls, 0);
@@ -52,7 +52,7 @@ void main() {
 
     await _pumpNotifications(tester, fakeApi, const NotificationsScreen());
 
-    expect(find.text('سجّل الدخول لعرض التنبيهات'), findsOneWidget);
+    expect(find.text('سجّل الدخول لعرض الإشعارات'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -206,7 +206,7 @@ class _NoPhoneNote extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ما عندنا رقم لـ$name، فما نقدر نرسل المهمة.',
+            'ليس عندنا رقم لـ$name، فلا يمكن إرسال المهمة.',
             style: JourneyType.of(
               JourneyType.small,
               color: AarastV3Color.textMuted,
@@ -245,10 +245,10 @@ class _TaskLinkRow extends StatelessWidget {
       soft: context.accent.primarySoft,
       title: payment ? 'الدفعة في المال' : itemName ?? 'البند في المال',
       subtitle: switch ((payment, task.closedByLink)) {
-        (true, true) => 'انتهت لما انسجّلت الدفعة',
-        (true, false) => 'تنتهي لحالها لما تنسجّل الدفعة',
-        (false, true) => 'انتهت لما انحجز البند',
-        (false, false) => 'تنتهي لحالها لما ينحجز البند',
+        (true, true) => 'انتهت حين سُجّلت الدفعة',
+        (true, false) => 'تنتهي وحدها حين تُسجَّل الدفعة',
+        (false, true) => 'انتهت حين حُجز البند',
+        (false, false) => 'تنتهي وحدها حين يُحجز البند',
       },
       trailing: const Icon(
         LucideIcons.chevronLeft,
@@ -321,7 +321,7 @@ class _TaskMenu extends StatelessWidget {
           item(
             _TaskAction.handOver,
             LucideIcons.userPlus,
-            context.say('حوّلها لأحد ثاني', 'حوّليها لأحد ثاني'),
+            context.say('حوّلها إلى شخص آخر', 'حوّليها إلى شخص آخر'),
           ),
           item(
             _TaskAction.moveDate,
@@ -347,7 +347,7 @@ class _TaskMenu extends StatelessWidget {
             context.say('أعد فتحها', 'أعيدي فتحها'),
           )
         else
-          item(_TaskAction.cancel, LucideIcons.x, 'ما نحتاجها', danger: true),
+          item(_TaskAction.cancel, LucideIcons.x, 'لا نحتاجها', danger: true),
         item(
           _TaskAction.delete,
           LucideIcons.trash2,
@@ -373,10 +373,10 @@ class _DeleteSheet extends StatelessWidget {
     return JourneySheetBody(
       title: '${context.say('تحذف', 'تحذفين')} «$title»؟',
       subtitle: !open
-          ? 'تنمسح هي وخطواتها، وما ترجع.'
+          ? 'تُحذف هي وخطواتها، ولا يمكن استرجاعها.'
           : context.say(
-              'تنمسح هي وخطواتها. لو بس ما تحتاجها، «ما نحتاجها» تخليها في السجل.',
-              'تنمسح هي وخطواتها. لو بس ما تحتاجينها، «ما نحتاجها» تخليها في السجل.',
+              'تُحذف هي وخطواتها. إن كنت لا تحتاجها فقط، فـ«لا نحتاجها» تبقيها في السجل.',
+              'تُحذف هي وخطواتها. إن كنتِ لا تحتاجينها فقط، فـ«لا نحتاجها» تبقيها في السجل.',
             ),
       children: [
         JourneyButton(

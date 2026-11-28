@@ -65,7 +65,7 @@ class _ApplyPhoto extends StatelessWidget {
           end: 0,
           child: IconButton(
             key: Key('provider-apply-photo-remove-${photo.key}'),
-            tooltip: 'شيل الصورة',
+            tooltip: 'حذف الصورة',
             onPressed: onRemove,
             icon: const DecoratedBox(
               decoration: BoxDecoration(

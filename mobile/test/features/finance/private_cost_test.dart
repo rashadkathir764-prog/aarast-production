@@ -103,7 +103,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('money-item-category-1')), findsNothing);
-      expect(find.text('ما اتفقت عليها بعد'), findsOneWidget);
+      expect(find.text('لم تتفق عليها بعد'), findsOneWidget);
       // The cancelled agreements stay reachable, folded.
       expect(find.text('الملغية · 2'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -142,8 +142,8 @@ void main() {
   });
 
   // The old «كل التكاليف» page is gone: when a later page could not be read
-  // with the money, «باقي الاتفاقات» reads it into «البنود» itself.
-  testWidgets('«باقي الاتفاقات» loads the next agreements into the list', (
+  // with the money, «بقية الاتفاقات» reads it into «البنود» itself.
+  testWidgets('«بقية الاتفاقات» loads the next agreements into the list', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 1400);

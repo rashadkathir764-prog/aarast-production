@@ -52,21 +52,21 @@ export function toAdminPortfolioResponse(row: AdminPortfolioRow) {
 
 /** The sentence the provider reads (the portal speaks to the business in the masculine, D55). */
 export function portfolioDecisionNotice(row: AdminPortfolioRow) {
-  const where = row.album ? `في «${row.album}»` : 'في معرض الشغل';
+  const where = row.album ? `في «${row.album}»` : 'في معرض الأعمال';
   if (row.status === PortfolioItemStatus.APPROVED) {
     const readers = row.forWomen ? 'للعرائس' : 'للعرسان';
     return {
-      title: 'انقبلت صورة من معرضك',
+      title: 'قُبلت صورة من معرضك',
       // Q-59 (D127): his application's photos are reviewed before his
       // profile is approved, and show only once it is.
       body: isProviderAwaitingApproval(row.provider)
-        ? `صورتك ${where} تظهر ${readers} لما نعتمد ملفك.`
+        ? `ستظهر صورتك ${where} ${readers} حين نعتمد ملفك.`
         : `صورتك ${where} تظهر الآن ${readers}.`,
     };
   }
   return {
-    title: 'ما قبلنا صورة من معرضك',
-    body: `صورتك ${where} ما تظهر. السبب: ${row.rejectionReason ?? ''}`,
+    title: 'لم نقبل صورة من معرضك',
+    body: `صورتك ${where} لن تظهر. السبب: ${row.rejectionReason ?? ''}`,
   };
 }
 

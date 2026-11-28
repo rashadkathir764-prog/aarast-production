@@ -51,13 +51,16 @@ void main() {
       expect(find.byType(ProviderPendingScreen), findsOneWidget);
       expect(find.text('طلبك قيد المراجعة'), findsOneWidget);
       expect(
-        find.text('أرسلته اليوم 10 الصبح. يوصلك تنبيه على جوالك لما نقرر.'),
+        find.text('أرسلته اليوم 10 صباحًا. يصلك إشعار على جوالك حين نقرر.'),
         findsOneWidget,
       );
       expect(find.text('استوديو ضوء صنعاء'), findsOneWidget);
       expect(find.text('التصوير · صنعاء'), findsOneWidget);
-      expect(find.text('ملفك مخفي عن العرسان لين نوافق'), findsOneWidget);
-      expect(find.text('بيانات ملفك تتعدّل حتى وقت الانتظار'), findsOneWidget);
+      expect(find.text('ملفك مخفي عن العرسان حتى نوافق'), findsOneWidget);
+      expect(
+        find.text('يمكنك تعديل بيانات ملفك حتى أثناء الانتظار'),
+        findsOneWidget,
+      );
       // No WhatsApp, no review time, no photos before approval (F2).
       expect(find.textContaining('واتساب'), findsNothing);
       expect(find.textContaining('يومين'), findsNothing);
@@ -75,7 +78,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('provider-pending-preview')));
       await tester.pumpAndSettle();
-      expect(find.text('كذا بيشوفك العرسان'), findsOneWidget);
+      expect(find.text('هكذا سيراك العرسان'), findsOneWidget);
       expect(find.byType(ProviderPreviewCard), findsOneWidget);
       await tester.tapAt(const Offset(20, 20));
       await tester.pumpAndSettle();
@@ -83,7 +86,7 @@ void main() {
       // «عدّل طلبك» asks which part: his profile's details or his service.
       await tester.tap(find.byKey(const Key('provider-pending-edit')));
       await tester.pumpAndSettle();
-      expect(find.text('ايش يتعدّل؟'), findsOneWidget);
+      expect(find.text('ماذا تعدّل؟'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey('provider-pending-edit-option-profile')),
       );
@@ -121,7 +124,7 @@ void main() {
       );
       await _pumpPortal(tester, api);
       expect(
-        find.text('أرسلته اليوم 9 الصبح. يوصلك تنبيه على جوالك لما نقرر.'),
+        find.text('أرسلته اليوم 9 صباحًا. يصلك إشعار على جوالك حين نقرر.'),
         findsOneWidget,
       );
     });
@@ -167,8 +170,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ProviderApprovedScreen), findsOneWidget);
-      expect(find.text('مبروك، صرت في اعّرست'), findsOneWidget);
-      expect(find.text('العرسان في صنعاء يشوفونك من الحين.'), findsOneWidget);
+      expect(find.text('مبروك، أصبحت في اعّرست'), findsOneWidget);
+      expect(find.text('العرسان في صنعاء يرونك من الآن.'), findsOneWidget);
       // The photos are the first step: a profile went live with none.
       expect(find.text('أربع خطوات أولى'), findsOneWidget);
       expect(
@@ -182,12 +185,12 @@ void main() {
         ),
       );
       expect(
-        find.text('العرسان يختارون من صورك. حط 6 صور على الأقل.'),
+        find.text('العرسان يختارون من صورك. أضف 6 صور على الأقل.'),
         findsOneWidget,
       );
       expect(find.text('تحديث تقويمك'), findsOneWidget);
       expect(find.text('خدماتك وأسعارك'), findsOneWidget);
-      expect(find.text('شغّل التنبيهات'), findsOneWidget);
+      expect(find.text('فعّل الإشعارات'), findsOneWidget);
       // No verification request and no visibility promise (F17).
       expect(find.text('وثّق ملفك'), findsNothing);
       expect(find.textContaining('تزيد الطلبات'), findsNothing);
@@ -258,9 +261,9 @@ void main() {
       await _pumpPortal(tester, api);
 
       expect(find.byType(ProviderChangesScreen), findsOneWidget);
-      expect(find.text('يحتاج تعديل بسيط'), findsOneWidget);
+      expect(find.text('يحتاج إلى تعديل بسيط'), findsOneWidget);
       expect(
-        find.text('ملفك قريب. باقي تعديل الملاحظتين تحت، ونراجعه أول بأول.'),
+        find.text('ملفك قريب. بقي تعديل الملاحظتين أدناه، ونراجعه أولًا بأول.'),
         findsOneWidget,
       );
       expect(find.byKey(const Key('provider-changes-note')), findsNothing);
@@ -295,7 +298,7 @@ void main() {
       await tester.tap(find.byKey(const Key('provider-changes-resubmit')));
       await tester.pumpAndSettle();
       expect(
-        find.text('ما عدّلت اسم النشاط والخدمة. نرسل الملف كذا؟'),
+        find.text('لم تعدّل اسم النشاط والخدمة. أنرسل الملف كما هو؟'),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const Key('provider-changes-keep-editing')));
@@ -311,7 +314,7 @@ void main() {
       // Back to review: p08 shows, and the confirmation says so.
       expect(find.byType(ProviderPendingScreen), findsOneWidget);
       expect(
-        find.text('وصلنا تعديلك. يوصلك تنبيه على جوالك لما نقرر.'),
+        find.text('وصلنا تعديلك. يصلك إشعار على جوالك حين نقرر.'),
         findsOneWidget,
       );
     });
@@ -386,7 +389,7 @@ void main() {
       expect(find.byKey(const Key('provider-changes-note')), findsOneWidget);
       expect(find.text('وضّحي الخدمة.'), findsOneWidget);
       expect(
-        find.text('ملفك قريب. باقي تعديل اللي في الملاحظة، ونراجعه أول بأول.'),
+        find.text('ملفك قريب. بقي تعديل ما في الملاحظة، ونراجعه أولًا بأول.'),
         findsOneWidget,
       );
       // A profile from before B-10 adds its service here.
@@ -440,14 +443,16 @@ void main() {
         ),
       );
 
-      expect(find.text('صور من شغلك'), findsOneWidget);
+      expect(find.text('صور من أعمالك'), findsOneWidget);
       expect(find.text('1 من 3'), findsOneWidget);
-      expect(find.text('المراجعة تحتاج 3 صور على الأقل.'), findsOneWidget);
+      expect(find.text('المراجعة تحتاج إلى 3 صور على الأقل.'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('provider-changes-resubmit')));
       await tester.pumpAndSettle();
       expect(
-        find.text('المراجعة تحتاج 3 صور من شغلك على الأقل. أضفها وبعدها أرسل.'),
+        find.text(
+          'المراجعة تحتاج إلى 3 صور من أعمالك على الأقل. أضفها ثم أرسل.',
+        ),
         findsOneWidget,
       );
       expect(find.byType(ProviderChangesScreen), findsOneWidget);
@@ -460,7 +465,7 @@ void main() {
         'provider-portfolio/u/b.jpg',
       ]);
       expect(find.text('3 من 3'), findsOneWidget);
-      expect(find.text('المراجعة تحتاج 3 صور على الأقل.'), findsNothing);
+      expect(find.text('المراجعة تحتاج إلى 3 صور على الأقل.'), findsNothing);
     });
 
     testWidgets('«أرسل للمراجعة» names the notes he read; notes rewritten '
@@ -488,7 +493,7 @@ void main() {
       expect(find.text('حدد سعر الليلة.'), findsNothing);
       expect(
         find.text(
-          'فريق المراجعة غيّر ملاحظاته قبل ما يوصلهم تعديلك. الملاحظات الجديدة تحت، والإرسال بعد تعديلها.',
+          'غيّر فريق المراجعة ملاحظاته قبل أن يصله تعديلك. الملاحظات الجديدة في الأسفل، والإرسال بعد تعديلها.',
         ),
         findsOneWidget,
       );
@@ -496,7 +501,10 @@ void main() {
       // The new note is about a field not changed since: it asks first.
       await tester.tap(find.byKey(const Key('provider-changes-resubmit')));
       await tester.pumpAndSettle();
-      expect(find.text('ما عدّلت اسم النشاط. نرسل الملف كذا؟'), findsOneWidget);
+      expect(
+        find.text('لم تعدّل اسم النشاط. أنرسل الملف كما هو؟'),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const Key('provider-changes-send-anyway')));
       await tester.pumpAndSettle();
       expect(api.resubmittedWith, ['decision-read', 'decision-rewritten']);
@@ -561,7 +569,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ProviderChangesScreen), findsOneWidget);
       expect(
-        find.text('أضف خدمة وحدة بسعرها قبل ما ترسل ملفك.'),
+        find.text('أضف خدمة واحدة بسعرها قبل إرسال ملفك.'),
         findsOneWidget,
       );
     });
@@ -573,7 +581,7 @@ void main() {
 
       expect(find.byKey(const Key('provider-changes-note')), findsNothing);
       expect(
-        find.text('ملفك قريب. باقي تعديل بياناته، ونراجعه أول بأول.'),
+        find.text('ملفك قريب. بقي تعديل بياناته، ونراجعه أولًا بأول.'),
         findsOneWidget,
       );
       expect(find.byKey(const Key('provider-changes-about')), findsNothing);
@@ -604,9 +612,9 @@ void main() {
       await _pumpPortal(tester, api);
 
       expect(find.byType(ProviderRejectedScreen), findsOneWidget);
-      expect(find.text('ما قدرنا نوافق الحين'), findsOneWidget);
+      expect(find.text('لم نتمكن من الموافقة الآن'), findsOneWidget);
       expect(
-        find.text('مش نهاية الطريق. بعد التعديل يرجع الطلب للمراجعة.'),
+        find.text('ليست نهاية الطريق. بعد التعديل يعود الطلب إلى المراجعة.'),
         findsOneWidget,
       );
       // No gender is kept for a provider, so these never address one.
@@ -680,14 +688,14 @@ void main() {
       expect(find.byType(ProviderSuspendedScreen), findsOneWidget);
       expect(find.text('حسابك موقوف مؤقتًا'), findsOneWidget);
       expect(
-        find.text('من أمس. ما توصلك طلبات جديدة لين ينحل الموضوع.'),
+        find.text('منذ أمس. لا تصلك طلبات جديدة حتى يُحل الأمر.'),
         findsOneWidget,
       );
       expect(find.text('السبب'), findsOneWidget);
       expect(find.text('3 بلاغات عن تأخير تسليم الصور.'), findsOneWidget);
       expect(find.text('حجوزاتك المؤكدة مستمرة'), findsOneWidget);
       expect(
-        find.text('عرسين جايين. العرسان معتمدين عليك، كمّلها.'),
+        find.text('عرسان قادمان. العرسان يعتمدون عليك، فأكملها.'),
         findsOneWidget,
       );
       expect(api.bookingLoads, 1);
@@ -698,7 +706,7 @@ void main() {
         find.byKey(const Key('provider-suspended-open-bookings')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('حجوزاتك الجاية'), findsOneWidget);
+      expect(find.text('حجوزاتك القادمة'), findsOneWidget);
       final first = find.byKey(
         const Key('provider-suspended-booking-booking-1'),
       );
@@ -735,7 +743,7 @@ void main() {
     testWidgets('an unread bookings list shows no number', (tester) async {
       await _pumpPortal(tester, _Api(status: 'SUSPENDED', failBookings: true));
       expect(find.text('حجوزاتك المؤكدة مستمرة'), findsOneWidget);
-      expect(find.text('العرسان معتمدين عليك، كمّلها.'), findsOneWidget);
+      expect(find.text('العرسان يعتمدون عليك، فأكملها.'), findsOneWidget);
       // Nothing read, nothing to open.
       expect(
         find.byKey(const Key('provider-suspended-open-bookings')),
@@ -776,15 +784,15 @@ void main() {
       final now = DateTime(2026, 10, 24, 15);
       expect(
         providerMomentLabel(DateTime(2026, 10, 24, 10), now: now),
-        'اليوم 10 الصبح',
+        'اليوم 10 صباحًا',
       );
       expect(
         providerMomentLabel(DateTime(2026, 10, 23, 16, 30), now: now),
-        'أمس 4:30 العصر',
+        'أمس 4:30 عصرًا',
       );
       expect(
         providerMomentLabel(DateTime(2026, 10, 1, 20), now: now),
-        '1 أكتوبر 8 المسا',
+        '1 أكتوبر 8 مساءً',
       );
       expect(providerDayLabel(DateTime(2026, 10, 23), now: now), 'أمس');
     });

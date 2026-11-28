@@ -115,7 +115,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('نحفظ المسودة على جوالك وأنت تكتب'), findsOneWidget);
     expect(find.text('المسودة محفوظة على جوالك'), findsOneWidget);
-    expect(find.text('ما قدرنا نحفظ المسودة على جوالك'), findsOneWidget);
+    expect(find.text('لم نتمكن من حفظ المسودة على جوالك'), findsOneWidget);
     expect(find.textContaining('تلقائيًا'), findsNothing);
     final failure = tester.widget<Icon>(find.byIcon(LucideIcons.alertCircle));
     expect(failure.color, AarastV3Color.danger);

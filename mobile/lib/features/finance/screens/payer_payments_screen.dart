@@ -114,7 +114,7 @@ class _PayerPaymentsScreenState extends State<PayerPaymentsScreen> {
           children: [
             JourneySubHeader(
               title: 'الدفعات',
-              subtitle: 'مين دفع ايش',
+              subtitle: 'من دفع ماذا',
               onBack: () =>
                   context.popOrGo(AppRouter.money(widget.weddingPlanId)),
             ),
@@ -184,7 +184,7 @@ class _PayerPaymentsScreenState extends State<PayerPaymentsScreen> {
                     Expanded(
                       child: Text(
                         chosen == null
-                            ? 'اندفع كله'
+                            ? 'المدفوع كله'
                             : payerPaidLine(
                                 chosen.payer,
                                 label(chosen),
@@ -219,7 +219,7 @@ class _PayerPaymentsScreenState extends State<PayerPaymentsScreen> {
                   phase: JourneyListPhase.empty,
                   section: JourneySection.money,
                   emptyIcon: LucideIcons.receipt,
-                  emptyTitle: 'ما فيه دفعات بعد',
+                  emptyTitle: 'لا دفعات بعد',
                 )
               else ...[
                 JourneyBox(
@@ -265,7 +265,7 @@ class _PayerPaymentsScreenState extends State<PayerPaymentsScreen> {
                   const SizedBox(height: AarastV3Space.x3),
                   const JourneyNote(
                     key: ValueKey('payer-list-more'),
-                    text: 'باقي الدفعات جاية.',
+                    text: 'نحمّل بقية الدفعات.',
                     icon: LucideIcons.loader,
                   ),
                 ],

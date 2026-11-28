@@ -85,9 +85,9 @@ class _GuestPreview extends StatelessWidget {
         const SizedBox(height: AarastV3Space.x3),
         Text(
           view == 0
-              ? 'مثال: اللي يوصل $guestName'
+              ? 'مثال: ما يصل $guestName'
               : 'مثال: صفحة $guestName '
-                    '${context.planWord('لما يفتح الرابط', 'لما تفتح الرابط')}',
+                    '${context.planWord('حين يفتح الرابط', 'حين تفتح الرابط')}',
           style: muted,
         ),
         const SizedBox(height: AarastV3Space.x2),
@@ -102,8 +102,8 @@ class _GuestPreview extends StatelessWidget {
           const SizedBox(height: AarastV3Space.x2),
           JourneyNote(
             text: context.planWord(
-              'تنرسل على خطوتين من واتساب جوالك: النص لرقم الضيف، وبعده البطاقة صورة. وكل ضيف يوصله اسمه ومناسباته ورابطه.',
-              'تنرسل على خطوتين من واتساب جوالك: النص لرقم الضيفة، وبعده البطاقة صورة. وكل ضيفة يوصلها اسمها ومناسباتها ورابطها.',
+              'تُرسل على خطوتين من واتساب جوالك: النص إلى رقم الضيف، وبعده البطاقة صورة. ويصل كل ضيف اسمه ومناسباته ورابطه.',
+              'تُرسل على خطوتين من واتساب جوالك: النص إلى رقم الضيفة، وبعده البطاقة صورة. ويصل كل ضيفة اسمها ومناسباتها ورابطها.',
             ),
             icon: LucideIcons.send,
             tone: JourneyNoteTone.bare,
@@ -245,7 +245,7 @@ class _PhotoSlot extends StatelessWidget {
         aspectRatio: AarastV3Media.slimBand,
         child: Center(
           child: Text(
-            'ما قدرنا نعرض الصورة الحين',
+            'لم نتمكن من عرض الصورة الآن',
             style: JourneyType.of(
               JourneyType.small,
               color: AarastV3Color.textMuted,
@@ -299,8 +299,8 @@ Future<_PhotoChoice?> _showPhotoSheet(
     builder: (sheetContext) => JourneySheetBody(
       title: readyCard ? 'البطاقة الجاهزة' : 'صورة الدعوة',
       subtitle: readyCard
-          ? 'تنرسل كاملة زي ما هي، بدون قص'
-          : 'تطلع فوق البطاقة اللي تنرسل، وفي صفحة الدعوة',
+          ? 'تُرسل كاملة كما هي، بلا قص'
+          : 'تظهر أعلى البطاقة المرسلة، وفي صفحة الدعوة',
       children: [
         JourneyList(
           children: [
@@ -328,8 +328,8 @@ Future<_PhotoChoice?> _showPhotoSheet(
                 icon: LucideIcons.trash2,
                 color: AarastV3Color.danger,
                 soft: AarastV3Color.dangerSoft,
-                title: context.say('شيل الصورة', 'شيلي الصورة'),
-                subtitle: 'تنرسل البطاقة اللي يرسمها اعّرست بدون صورة',
+                title: context.say('احذف الصورة', 'احذفي الصورة'),
+                subtitle: 'تُرسل البطاقة التي يرسمها اعّرست بلا صورة',
                 onTap: () =>
                     Navigator.of(sheetContext).pop(_PhotoChoice.remove),
               ),

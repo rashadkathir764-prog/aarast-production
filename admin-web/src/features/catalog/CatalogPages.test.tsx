@@ -64,7 +64,7 @@ describe('CategoriesPage (a08)', () => {
     const row = (await screen.findByRole('button', { name: 'عدّل المزمار والبرع' })).closest('tr') as HTMLElement;
     const cells = within(row).getAllByRole('cell');
     expect(cells[1]).toHaveTextContent('المزمار والبرع');
-    expect(cells[2]).toHaveTextContent('ما يظهر');
+    expect(cells[2]).toHaveTextContent('لا يظهر');
     expect(cells[3]).toHaveTextContent('نشط');
     expect(screen.queryByText('الطريقة المقترحة')).not.toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'صفحات الكتالوج' })).toBeVisible();
@@ -88,7 +88,7 @@ describe('CategoriesPage (a08)', () => {
     expect(within(photo).getAllByRole('cell')[2]).toHaveTextContent('في المال: التصوير');
     const cleaning = screen.getByRole('button', { name: 'عدّل تنظيف' }).closest('tr') as HTMLElement;
     const warning = within(within(cleaning).getAllByRole('cell')[1]).getByText(
-      'في المال: «أخرى»، ما فيه بند يناسبه',
+      'في المال: «أخرى»، لا بند يناسبه',
     );
     expect(warning).toHaveClass('desk-ink--coral');
   });
@@ -108,7 +108,7 @@ describe('CategoriesPage (a08)', () => {
 
     expect(
       await screen.findByText(
-        'تكاليف «تنظيف» تروح «أخرى» عند العريس والخطة المشتركة: ما فيه بند في المال يناسب اسمه.',
+        'تكاليف «تنظيف» تذهب إلى «أخرى» عند العريس والخطة المشتركة: لا بند في المال يناسب اسمه.',
       ),
     ).toBeVisible();
   });
@@ -139,10 +139,10 @@ describe('CategoriesPage (a08)', () => {
     const form = screen.getByRole('dialog', { name: 'قسم جديد' });
     fireEvent.change(within(form).getByLabelText('الاسم العربي'), { target: { value: 'الكوش' } });
     fireEvent.click(within(form).getByLabelText('يظهر عند العريس'));
-    fireEvent.click(within(form).getByLabelText('يظهر عند العروسة'));
-    expect(within(form).getByText('اختر مسار واحد على الأقل.')).toBeVisible();
+    fireEvent.click(within(form).getByLabelText('يظهر عند العروس'));
+    expect(within(form).getByText('اختر مسارًا واحدًا على الأقل.')).toBeVisible();
     expect(within(form).getByRole('button', { name: 'احفظ' })).toBeDisabled();
-    fireEvent.click(within(form).getByLabelText('يظهر عند العروسة'));
+    fireEvent.click(within(form).getByLabelText('يظهر عند العروس'));
     fireEvent.click(within(form).getByRole('button', { name: 'احفظ' }));
 
     await waitFor(() =>
@@ -219,8 +219,8 @@ describe('ReferenceCatalogsPage (a09)', () => {
     renderCatalogs();
 
     const hallRow = await screen.findByRole('row', { name: 'اقرأ احجز القاعة' });
-    expect(hallRow).toHaveTextContent('120 يوم');
-    expect(hallRow).toHaveTextContent('العريس والعروسة');
+    expect(hallRow).toHaveTextContent('120 يومًا');
+    expect(hallRow).toHaveTextContent('العريس والعروس');
     expect(hallRow).toHaveTextContent('منشورة');
     const papersRow = screen.getByRole('row', { name: 'اقرأ أوراق العقد عند الأمين الشرعي' });
     expect(papersRow).toHaveTextContent('مسودة');
@@ -230,10 +230,10 @@ describe('ReferenceCatalogsPage (a09)', () => {
     expect(screen.getByRole('button', { name: 'تصنيفات الميزانية' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'أوراق العقد عند الأمين الشرعي · مسودة' })).toBeVisible();
     const compare = screen.getByRole('table', { name: 'المنشور والمسودة' });
-    expect(compare).toHaveTextContent('قبل 21 يوم');
-    expect(within(compare).getByText('قبل 30 يوم')).toHaveClass('is-changed');
+    expect(compare).toHaveTextContent('قبل 21 يومًا');
+    expect(within(compare).getByText('قبل 30 يومًا')).toHaveClass('is-changed');
     expect(screen.queryByRole('button', { name: 'ارجع للمنشور' })).not.toBeInTheDocument();
-    expect(screen.getByText('النشر يوصل الخطط الجديدة بس، والخطط القائمة ما تتغير.')).toBeVisible();
+    expect(screen.getByText('النشر يصل إلى الخطط الجديدة فقط، والخطط القائمة لا تتغير.')).toBeVisible();
   });
 
   // RA-AD-14: «أوقف» stops an item at once (a revision published inactive);
@@ -252,8 +252,8 @@ describe('ReferenceCatalogsPage (a09)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'عدّل' }));
     const form = screen.getByRole('dialog', { name: 'تعديل تذكرة الفستان' });
     expect(within(form).queryByRole('button', { name: 'أوقف' })).not.toBeInTheDocument();
-    fireEvent.click(within(form).getByRole('button', { name: 'شغّل' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'شغّله' }));
+    fireEvent.click(within(form).getByRole('button', { name: 'فعّل' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'فعّله' }));
     await waitFor(() =>
       expect(updateReferenceCatalogItem).toHaveBeenCalledWith('tasks.starter', 'dress', { isActive: true }),
     );
@@ -344,7 +344,7 @@ describe('ReferenceCatalogsPage (a09)', () => {
 
     it('links an item to provider sections, beside the rest of its metadata', async () => {
       const form = await editMoneyItem('ترتيب البيت بعد العرس');
-      const sections = within(form).getByRole('group', { name: 'أقسام المزودين' });
+      const sections = within(form).getByRole('group', { name: 'أقسام المزوّدين' });
       const cleaningBox = await within(sections).findByLabelText('خدمات التنظيف');
       expect(cleaningBox).not.toBeChecked();
       // Only the active sections are offered.

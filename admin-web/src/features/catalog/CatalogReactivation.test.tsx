@@ -80,13 +80,13 @@ describe('catalog reactivation', () => {
     fireEvent.click(within(rowOf('تصوير')).getByRole('button', { name: 'عدّل تصوير' }));
     const editor = screen.getByRole('dialog', { name: 'تعديل تصوير' });
     expect(within(editor).getByRole('button', { name: 'عطّل القسم' })).toBeInTheDocument();
-    fireEvent.click(within(editor).getByRole('button', { name: 'سكّر' }));
+    fireEvent.click(within(editor).getByRole('button', { name: 'أغلق' }));
 
     const disabledRow = rowOf('زفة');
     expect(within(disabledRow).getByText('معطّل')).toBeInTheDocument();
     fireEvent.click(within(disabledRow).getByRole('button', { name: 'عدّل زفة' }));
     expect(screen.queryByRole('button', { name: 'عطّل القسم' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'سكّر' }));
+    fireEvent.click(screen.getByRole('button', { name: 'أغلق' }));
 
     fireEvent.click(within(disabledRow).getByRole('button', { name: 'فعّله' }));
     const dialog = await screen.findByRole('dialog', { name: 'تفعيل زفة' });
@@ -114,13 +114,13 @@ describe('catalog reactivation', () => {
     fireEvent.click(within(rowOf('صنعاء')).getByRole('button', { name: 'عدّل صنعاء' }));
     const editor = screen.getByRole('dialog', { name: 'تعديل صنعاء' });
     expect(within(editor).getByRole('button', { name: 'عطّل المدينة' })).toBeInTheDocument();
-    fireEvent.click(within(editor).getByRole('button', { name: 'سكّر' }));
+    fireEvent.click(within(editor).getByRole('button', { name: 'أغلق' }));
 
     const disabledRow = rowOf('عدن');
     expect(within(disabledRow).getByText('معطّلة')).toBeInTheDocument();
     fireEvent.click(within(disabledRow).getByRole('button', { name: 'عدّل عدن' }));
     expect(screen.queryByRole('button', { name: 'عطّل المدينة' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'سكّر' }));
+    fireEvent.click(screen.getByRole('button', { name: 'أغلق' }));
 
     fireEvent.click(within(disabledRow).getByRole('button', { name: 'فعّلها' }));
     const dialog = await screen.findByRole('dialog', { name: 'تفعيل عدن' });

@@ -11,7 +11,7 @@ void main() {
   test('a booking refusal is said to the provider, not the customer', () {
     expect(
       providerBookingErrorMessage('BOOKING_DAY_FULL'),
-      'يومك هذا مليان بحجوزات مؤكدة على قد طاقتك.',
+      'يومك هذا ممتلئ بحجوزات مؤكدة بقدر طاقتك.',
     );
     for (final code in [
       'BOOKING_DATE_UNAVAILABLE',
@@ -33,7 +33,7 @@ void main() {
       await dashboard.createService(title: 'زفة', categoryId: 'photo'),
       isFalse,
     );
-    expect(dashboard.errorMessage, 'هذا يصير لما يكون ملفك نشط.');
+    expect(dashboard.errorMessage, 'يتاح هذا حين يكون ملفك نشطًا.');
   });
 
   test('a reply that went before its answer was lost is the reply', () async {
@@ -58,7 +58,7 @@ void main() {
         isFalse,
       );
       expect(api.bookingReads, readsBefore + 1);
-      expect(dashboard.errorMessage, 'الحجز تغيّر. هذا حاله الحين.');
+      expect(dashboard.errorMessage, 'تغيّر الحجز. هذه حاله الآن.');
     },
   );
 

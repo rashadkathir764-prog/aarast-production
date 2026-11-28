@@ -32,7 +32,7 @@ class PhonePlanKeptStrip extends StatelessWidget {
         if (kept == null) return const SizedBox.shrink();
         final bride = kept.ownerPersona == GuestPersona.bride;
         final words = bride
-            ? 'على هذا الجوال خطة العروسة. تحفظها هي برقمها.'
+            ? 'على هذا الجوال خطة العروس. تحفظها هي برقمها.'
             : 'على هذا الجوال خطة العريس. يحفظها هو برقمه.';
         return Padding(
           key: const ValueKey('phone-plan-kept-strip'),

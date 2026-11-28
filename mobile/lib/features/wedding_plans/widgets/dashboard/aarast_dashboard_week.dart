@@ -12,7 +12,7 @@ const _weekDayLabelWidth = 84.0;
 /// left (RA-MO-24: «باقي يومين يا محمد» sat over «يومين على عرسك», one count
 /// said twice), so the week greets as every other day does.
 String? _weddingDayGreeting(BuildContext context, {required int days}) =>
-    days <= 0 ? context.planWord('مبروك يا عريس', 'مبروك يا عروسة') : null;
+    days <= 0 ? context.planWord('مبروك يا عريس', 'مبروك يا عروس') : null;
 
 /// «أسبوع العرس»'s hero: the real fireworks photo of the opening
 /// ([JourneyCelebrationSky]), melting into the plan's colour, with the
@@ -375,16 +375,16 @@ class _ProgramEmpty extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ما فيه مناسبات مسجلة',
+            'لا مناسبات مسجّلة',
             style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
           ),
           Text(
             onAdd == null
-                ? 'لما تتسجل مناسبات العرس تطلع هنا.'
+                ? 'حين تُسجَّل مناسبات العرس تظهر هنا.'
                 // D55: the plan's own occasions (her «الحفلة» and «الزفة»).
                 : '${context.say('سجّل', 'سجّلي')} '
                       '${context.planWord('السمرة والمقيل والزفاف', 'الحفلة والغداء والزفة')}'
-                      '، وتطلع هنا بأيامها.',
+                      '، فتظهر هنا بأيامها.',
             style: JourneyType.of(
               JourneyType.small,
               color: AarastV3Color.textMuted,
@@ -616,7 +616,7 @@ class _DayRow extends StatelessWidget {
           ),
           if (now)
             const JourneyTag(
-              label: 'الحين',
+              label: 'الآن',
               color: AarastV3Color.brandAccentStrong,
               soft: AarastV3Color.brandAccentSoft,
             ),

@@ -34,7 +34,7 @@ export function authError(
 // The WhatsApp channel cannot tell a number without WhatsApp from a channel
 // outage, so the message names both causes the user can act on.
 export const OTP_DELIVERY_UNAVAILABLE_MESSAGE =
-  'تعذر إرسال رمز التحقق عبر واتساب. تأكد أن الرقم صحيح وعليه واتساب، ثم حاول مرة أخرى.';
+  'لم نتمكن من إرسال الرمز على واتساب. يجب أن يكون الرقم صحيحًا وعليه واتساب، والمحاولة مجددًا تنجح غالبًا.';
 
 export function otpDeliveryUnavailableError(): HttpException {
   return authError(

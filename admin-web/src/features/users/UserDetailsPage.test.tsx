@@ -72,10 +72,10 @@ describe('UserDetailsPage (a13)', () => {
     expect(disableUser).not.toHaveBeenCalled();
     const dialog = screen.getByRole('dialog', { name: 'تعطيل حساب محمد الحمدي' });
     expect(within(dialog).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'يطلع من كل أجهزته الآن.',
-      'الدعوات اللي أرسلها للمشاركين تنلغي.',
-      'خطته تبقى، والمشاركين معه يكملون.',
-      'ما تقدر تشوف مال خطته ولا ضيوفه.',
+      'يخرج من كل أجهزته الآن.',
+      'تُلغى الدعوات التي أرسلها للمشاركين.',
+      'تبقى خطته، ويكمل المشاركون معه.',
+      'لا يمكنك رؤية مال خطته ولا ضيوفه.',
     ]);
     // RA-AD-23: the reason is asked for and sent, so the audit log keeps it.
     // (This called disableUser('user-1') with no reason, the defect itself.)
@@ -113,17 +113,17 @@ describe('UserDetailsPage (a13)', () => {
     expect(within(plans).getByText('عرس محمد ونورة')).toBeVisible();
     expect(within(plans).getByText(/صاحب الخطة · العرس 20 ديسمبر/)).toBeVisible();
     expect(within(plans).getByText('مشارك فيها')).toBeVisible();
-    const business = screen.getByRole('region', { name: 'المزود' });
+    const business = screen.getByRole('region', { name: 'المزوّد' });
     expect(within(business).getByRole('link', { name: 'استوديو ضوء' })).toHaveAttribute('href', '/providers/prov-1');
     expect(within(business).getByText('التصوير · صنعاء')).toBeVisible();
     const reports = screen.getByRole('region', { name: 'البلاغات' });
     expect(within(reports).getByText('بلاغ عليه من قاعة الريان · أمس')).toBeVisible();
     expect(within(reports).getByText(/بلاغ منه على فرقة الأفراح · /)).toBeVisible();
-    expect(within(reports).getByText(/تمت المراجعة/)).toBeVisible();
+    expect(within(reports).getByText(/عولج/)).toBeVisible();
     // Q-50 (أ): the reason it was closed with, as its reporter was told.
     expect(within(reports).getByText('السبب: نبهنا الفرقة')).toBeVisible();
     const sessions = screen.getByRole('region', { name: 'الدخول' });
-    expect(sessions).toHaveTextContent('أجهزة داخل منها التطبيق2');
+    expect(sessions).toHaveTextContent('أجهزة دخل منها التطبيق2');
     expect(sessions).toHaveTextContent('آخر دخول9:10');
     expect(sessions).not.toHaveTextContent('اللوحة');
   });
@@ -132,10 +132,10 @@ describe('UserDetailsPage (a13)', () => {
     vi.mocked(getUser).mockResolvedValue(account({ provider: null }));
     renderUser();
 
-    expect(await screen.findByText('ما عنده خطة ولا هو مشارك في خطة.')).toBeVisible();
-    expect(screen.getByText('ما عنده ملف مزود.')).toBeVisible();
-    expect(screen.getByText('ما فيه بلاغ منه ولا عليه.')).toBeVisible();
-    expect(screen.getByRole('region', { name: 'الدخول' })).toHaveTextContent('آخر دخولما دخل بعد');
+    expect(await screen.findByText('ليست له خطة، وليس مشاركًا في خطة.')).toBeVisible();
+    expect(screen.getByText('ليس له ملف مزوّد.')).toBeVisible();
+    expect(screen.getByText('لا بلاغ منه ولا عليه.')).toBeVisible();
+    expect(screen.getByRole('region', { name: 'الدخول' })).toHaveTextContent('آخر دخوللم يدخل بعد');
   });
 
   it('turns a disabled account back on after asking', async () => {

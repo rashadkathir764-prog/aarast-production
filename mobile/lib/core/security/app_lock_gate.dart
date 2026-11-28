@@ -118,12 +118,12 @@ class _AppLockScreenState extends State<AppLockScreen> {
     final String? line;
     if (waiting) {
       title = failures >= AppLockController.freeAttempts
-          ? 'الرمز غلط $failures مرات'
-          : 'الرمز غلط';
-      line = '${context.say('جرّب', 'جرّبي')} مرة ثانية بعد ${_clock(wait)}';
+          ? 'الرمز غير صحيح، المحاولات: $failures'
+          : 'الرمز غير صحيح';
+      line = '${context.say('أعد', 'أعيدي')} المحاولة بعد ${_clock(wait)}';
     } else if (_wrong) {
-      title = 'الرمز غلط';
-      line = '${context.say('جرّب', 'جرّبي')} مرة ثانية';
+      title = 'الرمز غير صحيح';
+      line = '${context.say('أعد', 'أعيدي')} المحاولة';
     } else {
       title = context.say('أدخل رمز القفل', 'أدخلي رمز القفل');
       line = null;
@@ -201,10 +201,10 @@ class _AppLockScreenState extends State<AppLockScreen> {
                       child: JourneyNote(
                         icon: LucideIcons.keyRound,
                         text: context.say(
-                          'نسيت الرمز؟ ادخل برقم جوالك ورمز واتساب، والقفل '
-                              'ينشال وتختار رمز جديد.',
-                          'نسيتِ الرمز؟ ادخلي برقم جوالك ورمز واتساب، والقفل '
-                              'ينشال وتختارين رمز جديد.',
+                          'نسيت الرمز؟ ادخل برقم جوالك ورمز واتساب، فيُزال '
+                              'القفل وتختار رمزًا جديدًا.',
+                          'نسيتِ الرمز؟ ادخلي برقم جوالك ورمز واتساب، فيُزال '
+                              'القفل وتختارين رمزًا جديدًا.',
                         ),
                       ),
                     )
@@ -245,7 +245,7 @@ class _ForgotConfirm extends StatelessWidget {
           ),
           const SizedBox(height: AarastV3Space.x1),
           Text(
-            'نطلعك من الحساب وينشال الرمز. '
+            'نخرجك من الحساب ونزيل الرمز. '
             '${context.say('ادخل', 'ادخلي')} من جديد برقم جوالك '
             'ورمز واتساب، وبياناتك محفوظة في حسابك.',
             style: JourneyType.of(
@@ -256,7 +256,7 @@ class _ForgotConfirm extends StatelessWidget {
           const SizedBox(height: AarastV3Space.x4),
           JourneyButton(
             key: const Key('app-lock-forgot-confirm'),
-            label: ReaderVoice.say('اطلع وشيل الرمز', 'اطلعي وشيلي الرمز'),
+            label: ReaderVoice.say('اخرج وأزل الرمز', 'اخرجي وأزيلي الرمز'),
             expand: true,
             onPressed: onForget,
           ),

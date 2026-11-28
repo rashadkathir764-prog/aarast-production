@@ -37,7 +37,10 @@ void main() {
     final marketplace = ProviderMarketplaceProvider(api);
 
     expect(await marketplace.rejectQuote(_quote('PENDING')), isFalse);
-    expect(marketplace.errorMessage, 'العرض ما عاد ينتظر ردك، شوف حاله الحين.');
+    expect(
+      marketplace.errorMessage,
+      'لم يعد العرض ينتظر ردك، فاطّلع على حاله الآن.',
+    );
     // What it is now is on the screen.
     expect(marketplace.quoteRequests.single.offers.single.status, 'WITHDRAWN');
   });

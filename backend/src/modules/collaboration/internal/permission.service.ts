@@ -710,7 +710,7 @@ function taskPermissionRevoked(): ForbiddenException {
 
 const SECTION_PERMISSION_MISSING = "SECTION_PERMISSION_MISSING";
 const SECTION_PERMISSION_MISSING_MESSAGE =
-  "ما عندك صلاحية تعدّل في هذا القسم. صاحب الخطة يقدر يفتحها لك.";
+  "ليست عندك صلاحية التعديل في هذا القسم. يمكن لصاحب الخطة أن يمنحك إياها.";
 
 /**
  * RA-BE-40: a write refused in a section the reader may not edit. A member

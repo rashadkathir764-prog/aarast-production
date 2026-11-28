@@ -3,8 +3,8 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../experience_v3/aarast_v3.dart';
 
-/// «شي ثاني»: the last reason, which asks for the reader's own words.
-const reportOtherReason = 'شي ثاني';
+/// «سبب آخر»: the last reason, which asks for the reader's own words.
+const reportOtherReason = 'سبب آخر';
 
 /// The one sheet that asks why something is reported to the team: a review
 /// (RA-ST-05, D94) or an assistant answer (RA-ST-04, D95). The reader picks
@@ -115,7 +115,7 @@ class _ReportReasonSheetState extends State<_ReportReasonSheet> {
             const SizedBox(height: AarastV3Space.x3),
             JourneyTextField(
               key: ValueKey('$prefix-words'),
-              label: 'وش المشكلة؟',
+              label: 'ما المشكلة؟',
               controller: _words,
               maxLines: 3,
               maxLength: 500,

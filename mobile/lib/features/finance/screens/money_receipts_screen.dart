@@ -188,8 +188,8 @@ class _MoneyReceiptsScreenState extends State<MoneyReceiptsScreen> {
         section: JourneySection.money,
         emptyIcon: LucideIcons.receipt,
         emptyTitle: context.say(
-          'الإيصالات تنحفظ مع حسابك، سجّل دخولك أول',
-          'الإيصالات تنحفظ مع حسابك، سجّلي دخولك أول',
+          'الإيصالات تُحفظ مع حسابك، سجّل الدخول أولًا',
+          'الإيصالات تُحفظ مع حسابك، سجّلي الدخول أولًا',
         ),
       );
     } else if (_loading && _receiptsByCost.isEmpty) {
@@ -208,7 +208,7 @@ class _MoneyReceiptsScreenState extends State<MoneyReceiptsScreen> {
         phase: JourneyListPhase.empty,
         section: JourneySection.money,
         emptyIcon: LucideIcons.receipt,
-        emptyTitle: context.say('ما سجلت دفعات بعد', 'ما سجلتِ دفعات بعد'),
+        emptyTitle: context.say('لم تسجّل دفعات بعد', 'لم تسجّلي دفعات بعد'),
       );
     } else {
       body = Column(
@@ -252,12 +252,12 @@ class _MoneyReceiptsScreenState extends State<MoneyReceiptsScreen> {
           JourneyNote(
             text: canManage
                 ? context.say(
-                    'افتح أي إيصال تبدله أو تشيله. الدفعة تبقى حتى لو شلت الإيصال.',
-                    'افتحي أي إيصال تبدلينه أو تشيلينه. الدفعة تبقى حتى لو شلتِ الإيصال.',
+                    'افتح أي إيصال لتبدّله أو تحذفه. الدفعة تبقى حتى إن حذفت الإيصال.',
+                    'افتحي أي إيصال لتبدّليه أو تحذفيه. الدفعة تبقى حتى إن حذفتِ الإيصال.',
                   )
                 : context.say(
-                    'تقدر تشوف الإيصالات، والإضافة لمدير المال.',
-                    'تقدرين تشوفين الإيصالات، والإضافة لمدير المال.',
+                    'يمكنك رؤية الإيصالات، والإضافة لمدير المال.',
+                    'يمكنكِ رؤية الإيصالات، والإضافة لمدير المال.',
                   ),
           ),
         ],

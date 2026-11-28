@@ -105,7 +105,7 @@ void main() {
           event(PlanEventType.maqeel),
           event(PlanEventType.custom),
         ]),
-        ['الزفة', 'الحفلة', 'النسمة', 'مناسبة ثانية'],
+        ['الزفة', 'الحفلة', 'النسمة', 'مناسبة أخرى'],
       );
     });
 

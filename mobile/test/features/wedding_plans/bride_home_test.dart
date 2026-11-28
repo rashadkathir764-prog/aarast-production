@@ -275,7 +275,7 @@ void main() {
     expect(_heroColor(tester), AarastV3Color.rose);
     expect(find.text('الضيفات'), findsOneWidget);
     expect(find.text('أكدن من 124'), findsOneWidget);
-    expect(find.text('20 ما ردّن'), findsOneWidget);
+    expect(find.text('20 لم يرددن'), findsOneWidget);
   });
 
   testWidgets('the groom keeps his teal and his words', (tester) async {
@@ -381,8 +381,8 @@ void main() {
       ),
     );
 
-    // D114: «باقي عليكِ», no longer «من العرس».
-    expect(find.text('باقي عليكِ'), findsOneWidget);
+    // D114: «المتبقي عليكِ», no longer «من العرس».
+    expect(find.text('المتبقي عليكِ'), findsOneWidget);
     expect(find.text('ينقصك 300 ألف'), findsOneWidget);
     expect(find.text('ومع الموعود ناقصك'), findsNothing);
     // V-01: every far-side figure with its unit.
@@ -418,15 +418,15 @@ void main() {
 
     // Changed on purpose (D127, Q-53): the lead is only what is left on her
     // (the money tab's read, the owner's); every agreement left, her
-    // father's share in it, no longer stands in as «باقي على العروسة».
-    expect(find.textContaining('باقي على العروسة'), findsNothing);
+    // father's share in it, no longer stands in as «المتبقي على العروس».
+    expect(find.textContaining('المتبقي على العروس'), findsNothing);
     // Changed on purpose (D113, Rashad 2026-11-27): the home's card is one
     // height and keeps one row of two figures, here the budget and what she
     // agreed (this plan's summary names no free part); what she paid and
     // what her father paid for her (D59) are said on the money tab, in the
     // same words (money_budget_words), not on the home.
     expect(find.textContaining('الميزانية'), findsOneWidget);
-    expect(find.textContaining('اتفقت العروسة على 4.5'), findsOneWidget);
+    expect(find.textContaining('اتفقت العروس على 4.5'), findsOneWidget);
     expect(find.textContaining('العروسة دفعت'), findsNothing);
     expect(find.textContaining('دفع عنها'), findsNothing);
     expect(find.textContaining('باقي تدفع'), findsNothing);
@@ -461,10 +461,10 @@ void main() {
     expect(find.text('معك 5 ملايين'), findsOneWidget);
   });
 
-  testWidgets('a failed load asks her «جرّبي مرة ثانية»', (tester) async {
+  testWidgets('a failed load asks her «أعيدي المحاولة»', (tester) async {
     for (final (profile, words) in [
-      (JourneyProfile.bride, 'جرّبي مرة ثانية'),
-      (JourneyProfile.groom, 'جرّب مرة ثانية'),
+      (JourneyProfile.bride, 'أعيدي المحاولة'),
+      (JourneyProfile.groom, 'أعد المحاولة'),
     ]) {
       await tester.pumpWidget(
         MaterialApp(

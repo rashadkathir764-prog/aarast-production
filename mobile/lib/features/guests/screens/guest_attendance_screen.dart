@@ -98,7 +98,7 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
             padding: AarastV3Density.pageInsets,
             children: [
               JourneySubHeader(
-                title: 'كم بيحضر؟',
+                title: 'كم سيحضر؟',
                 onBack: () =>
                     context.popOrGo(AppRouter.guestList(widget.weddingPlanId)),
               ),
@@ -172,8 +172,8 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
       ),
       // The reader reminds; the guests are the plan's.
       label: reminds
-          ? '${say('ذكّر', 'ذكّري')} اللي '
-                '${words.profile.plan('ما ردّوا', 'ما ردّن')}'
+          ? '${say('ذكّر', 'ذكّري')} من '
+                '${words.profile.plan('لم يردّوا', 'لم يرددن')}'
           : '${say('أرسل', 'أرسلي')} الدعوة على واتساب',
       icon: LucideIcons.send,
       background: context.accent.primary,
@@ -200,7 +200,7 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
     final answered = summary.confirmed + summary.declined;
     final words = GuestWords.of(context);
     // D2 of the closing round: a guest no invitation reached has not been
-    // asked yet; «لسا ما ردّوا» counted them, as the guests tab does not.
+    // asked yet; «لم يردّوا بعد» counted them, as the guests tab does not.
     final notSent = _guests
         .where((guest) => guest.isPending && !guest.everTold)
         .length
@@ -208,9 +208,9 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
     final unanswered = summary.pending - notSent;
     final waiting = [
       summary.pending == 0
-          ? 'كل ${words.yourGuests} ${words.profile.plan('ردّوا', 'ردّن')}'
+          ? 'كل ${words.yourGuests} ${words.profile.plan('ردّوا', 'رددن')}'
           : unanswered > 0
-          ? '$unanswered لسا ${words.pendingOf(unanswered)}'
+          ? '$unanswered ${words.pendingOf(unanswered)} بعد'
           : null,
       if (notSent > 0) '$notSent ${words.noInvitation}',
       if (summary.declined > 0)
@@ -247,7 +247,7 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
             if (summary.confirmed > 0 && _people != null) ...[
               const SizedBox(height: AarastV3Space.x1),
               Text(
-                'يعني ${arabicCount(_people!, one: 'شخص واحد', two: 'شخصين', few: 'أشخاص', many: 'شخص')} مع المرافقين',
+                '${words.withCompanions}: ${arabicCount(_people!, one: 'شخص واحد', two: 'شخصان', few: 'أشخاص', many: 'شخصًا', other: 'شخص')}',
                 key: const ValueKey('guest-attendance-people'),
                 style: JourneyType.of(
                   JourneyType.body,
@@ -270,7 +270,7 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
       // D83: each event beyond the wedding counts its own invited and replies.
       // D116: counted as the guests tab counts it (occasionCountsOf), so a
       // guest the lunch's invitation never reached is «بلا دعوة» here too,
-      // not «لسا ما ردّوا».
+      // not «لم يردّوا بعد».
       for (final event in _otherOccasions(context)) ...[
         const SizedBox(height: AarastV3Space.x3),
         JourneyBox(
@@ -296,9 +296,9 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
               Text(
                 [
                   if (event.counts.unanswered == 0 && event.counts.notTold == 0)
-                    words.profile.plan('كلهم ردّوا', 'كلهن ردّن')
+                    words.profile.plan('كلهم ردّوا', 'كلهن رددن')
                   else if (event.counts.unanswered > 0)
-                    '${event.counts.unanswered} لسا ${words.pendingOf(event.counts.unanswered)}',
+                    '${event.counts.unanswered} ${words.pendingOf(event.counts.unanswered)} بعد',
                   if (event.counts.notTold > 0)
                     '${event.counts.notTold} ${words.noInvitation}',
                   if (event.counts.declined > 0)
@@ -320,7 +320,7 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
         JourneyNote(
           key: const ValueKey('guest-attendance-no-guess'),
           text:
-              'الأرقام هنا من ردود ${words.yourGuests} بس. ما نخمّن كم بيحضر من عندنا.',
+              'الأرقام هنا من ردود ${words.yourGuests} فقط. لا نخمّن عدد الحضور من عندنا.',
           icon: LucideIcons.barChart3,
           color: AarastV3Color.textMuted,
           soft: AarastV3Color.line,

@@ -28,7 +28,7 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = context.watch<AccountContextController>().selectedContext;
     if (selected == null || !selected.opens) {
-      return const _InvalidShellContext(message: 'ما في مساحة مفتوحة نعرضها.');
+      return const _InvalidShellContext(message: 'لا مساحة مفتوحة نعرضها.');
     }
     // D112 (Q-21): the owner reads a plan in the memories through the
     // reading pages. The owner's own shell offers «+», the money buttons
@@ -51,7 +51,7 @@ class MainShell extends StatelessWidget {
         accountContext: selected,
       ),
       AccountContextRole.provider => const _InvalidShellContext(
-        message: 'مساحة المزود لها شاشاتها، ما تنفتح من هنا.',
+        message: 'لمساحة المزوّد شاشاتها، ولا تُفتح من هنا.',
       ),
     };
   }
@@ -148,7 +148,7 @@ class _OwnerMainShellState extends State<_OwnerMainShell> {
         selected?.role != AccountContextRole.owner ||
         selected?.weddingPlanId != widget.weddingPlanId) {
       return const _InvalidShellContext(
-        message: 'تغيّر حساب صاحب الخطة قبل ما تجهز الشاشة.',
+        message: 'تغيّر حساب صاحب الخطة قبل أن تجهز الشاشة.',
       );
     }
     final selectedPlanId = widget.weddingPlanId;
@@ -332,7 +332,7 @@ class _ContributorMainShellState extends State<_ContributorMainShell> {
         selected?.readsThroughParticipantPages != true ||
         selected?.weddingPlanId != accountContext.weddingPlanId) {
       return const _InvalidShellContext(
-        message: 'تغيّر حساب المشارك قبل ما تجهز الشاشة.',
+        message: 'تغيّر حساب المشارك قبل أن تجهز الشاشة.',
       );
     }
 
@@ -355,7 +355,7 @@ class _InvalidShellContext extends StatelessWidget {
         child: AarastEmptyState(
           key: const ValueKey('invalid-shell-context'),
           icon: LucideIcons.shieldAlert,
-          title: 'ما قدرنا نفتح مساحة الحساب',
+          title: 'لم نتمكن من فتح مساحة الحساب',
           message: message,
         ),
       ),

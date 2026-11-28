@@ -41,12 +41,12 @@ class _JourneyNextStep extends StatelessWidget {
           : days == 2
           ? 'بعد يومين'
           : days == 1
-          ? 'بكرة'
+          ? 'غدًا'
           : days == 0
           ? 'اليوم'
           : 'متأخرة ${arabicDays(-days)}';
       if (days > 2) daysLeft = days;
-      eyebrow = when == null ? 'الخطوة الجاية' : 'الخطوة الجاية · $when';
+      eyebrow = when == null ? 'الخطوة التالية' : 'الخطوة التالية · $when';
       title = due.title;
       final value = dashboardAmount(due.amount);
       dueAmount = amountsHidden || value == null
@@ -58,7 +58,7 @@ class _JourneyNextStep extends StatelessWidget {
       action = context.say('سجّل الدفعة', 'سجّلي الدفعة');
       icon = LucideIcons.calendarClock;
     } else {
-      eyebrow = 'الخطوة الجاية';
+      eyebrow = 'الخطوة التالية';
       title = focus.title;
       final value = dashboardAmount(focus.item?.amount);
       dueAmount = amountsHidden || value == null
@@ -140,9 +140,7 @@ class _JourneyNextStep extends StatelessWidget {
       button: true,
       // The days drawn in the tile are heard here (the tile is skipped).
       label: [
-        days == null
-            ? eyebrow
-            : '$eyebrow · بعد ${arabicDays(days)}',
+        days == null ? eyebrow : '$eyebrow · بعد ${arabicDays(days)}',
         title,
         ?dueAmount,
         reason,

@@ -8,6 +8,7 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../../core/utils/app_clock.dart';
+import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/money_formatters.dart';
 import '../../../core/utils/offer_changes.dart';
@@ -194,10 +195,10 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
     String shown(num value) => money.shownAmount(
       fullMoneyParts(value, currencyCode: currency).plainText,
     );
-    if (left <= 0) return 'مدفوع كله';
+    if (left <= 0) return 'مدفوع كاملًا';
     return [
-      paid > 0 ? 'مدفوع ${shown(paid)}' : 'ما اندفع شي بعد',
-      'باقي ${shown(left)}',
+      paid > 0 ? 'مدفوع ${shown(paid)}' : 'لم يُدفع شيء بعد',
+      'المتبقي ${shown(left)}',
     ].join(' · ');
   }
 
@@ -291,7 +292,7 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
                       JourneyBox(
                         key: const ValueKey('requests-empty'),
                         child: Text(
-                          'ما في طلبات لهذي الخدمة الحين.',
+                          'لا طلبات لهذه الخدمة الآن.',
                           style: JourneyType.of(
                             JourneyType.body,
                             color: AarastV3Color.textMuted,
@@ -324,8 +325,8 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
                         JourneyNote(
                           key: const ValueKey('requests-choose-note'),
                           text: context.say(
-                            'لما تختار، تطلب منهم حجز يوم عرسك، ولما تطلب الحجز يدخل السعر في المال.',
-                            'لما تختارين، تطلبين منهم حجز يوم عرسك، ولما تطلبين الحجز يدخل السعر في المال.',
+                            'حين تختار، تطلب منهم حجز يوم عرسك، وحين تطلب الحجز يدخل السعر في المال.',
+                            'حين تختارين، تطلبين منهم حجز يوم عرسك، وحين تطلبين الحجز يدخل السعر في المال.',
                           ),
                           icon: LucideIcons.wallet,
                         )
@@ -333,7 +334,7 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
                         const JourneyNote(
                           key: ValueKey('requests-choose-by-money'),
                           text:
-                              'اختيار العرض وطلب الحجز يضيفون اتفاق في المال، فهم عند اللي يدير مال الخطة.',
+                              'اختيار العرض وطلب الحجز يضيفان اتفاقًا في المال، فهما عند من يدير مال الخطة.',
                           icon: LucideIcons.lock,
                         ),
                     ],
@@ -415,8 +416,8 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
                                   ),
                                 'REJECTED' => 'اعتذروا عن الطلب',
                                 // B-04.
-                                'EXPIRED' => 'ما ردوا خلال 7 أيام',
-                                _ => 'انلغى الطلب',
+                                'EXPIRED' => 'لم يردّوا خلال 7 أيام',
+                                _ => 'أُلغي الطلب',
                               },
                               onTap: () => _openChat(quote),
                             ),
@@ -436,7 +437,7 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
   /// Acting on another plan's request is refused, whatever the UI shows.
   bool _ownQuote(QuoteRequest quote) {
     if (quote.weddingPlanId == widget.weddingPlanId) return true;
-    AarastToast.showError(context, 'هذا الطلب مش من خطتك الحالية.');
+    AarastToast.showError(context, 'هذا الطلب ليس من خطتك الحالية.');
     return false;
   }
 
@@ -461,7 +462,7 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
     if (!ok) {
       AarastToast.showError(
         context,
-        marketplace.errorMessage ?? 'ما قدرنا نختار العرض.',
+        marketplace.errorMessage ?? 'لم نتمكن من اختيار العرض.',
       );
       return;
     }
@@ -488,8 +489,8 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
       builder: (sheetContext) => JourneySheetBody(
         title: question,
         subtitle: context.say(
-          'السعر يدخل في المال لما تطلب الحجز، وما تقدر تختار عرض ثاني لهذي الخدمة.',
-          'السعر يدخل في المال لما تطلبين الحجز، وما تقدرين تختارين عرض ثاني لهذي الخدمة.',
+          'السعر يدخل في المال حين تطلب الحجز، ولا يمكنك اختيار عرض آخر لهذه الخدمة.',
+          'السعر يدخل في المال حين تطلبين الحجز، ولا يمكنكِ اختيار عرض آخر لهذه الخدمة.',
         ),
         children: [
           JourneyButton(
@@ -536,14 +537,14 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
       // Q-55: the request put the offer's agreement in the money.
       await context.read<FinanceProvider?>()?.loadMoney(widget.weddingPlanId);
       if (!mounted) return;
-      AarastToast.showSuccess(context, 'وصلهم طلب الحجز. نخبرك لما يأكّدون.');
+      AarastToast.showSuccess(context, 'وصلهم طلب الحجز. سنخبرك حين يؤكدون.');
     } else {
       AarastToast.showError(
         context,
         marketplace.errorMessage ??
             context.say(
-              'ما وصل طلب الحجز. جرّب مرة ثانية.',
-              'ما وصل طلب الحجز. جرّبي مرة ثانية.',
+              'لم يصل طلب الحجز. أعد المحاولة.',
+              'لم يصل طلب الحجز. أعيدي المحاولة.',
             ),
       );
     }
@@ -558,8 +559,8 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
     final chat = context.read<ChatApi>();
     final marketplace = context.read<ProviderMarketplaceProvider>();
     final failedToSend = context.say(
-      'ما وصلت رسالتك. جرّب مرة ثانية.',
-      'ما وصلت رسالتك. جرّبي مرة ثانية.',
+      'لم تصل رسالتك. أعد المحاولة.',
+      'لم تصل رسالتك. أعيدي المحاولة.',
     );
     // Once the message arrived, a retry only records the decline, even
     // from the sheet opened again: the provider never gets the polite
@@ -591,7 +592,7 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
           return ok
               ? null
               : (marketplace.errorMessage ??
-                    'وصلت رسالتك، بس ما قدرنا نسجّل الاعتذار.');
+                    'وصلت رسالتك، لكن لم نتمكن من تسجيل الاعتذار.');
         },
       ),
     );
@@ -627,15 +628,15 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
     if (ok) {
       AarastToast.showSuccess(
         context,
-        'وصلهم طلبك يوم ${formatArabicDayMonth(day)}. الحجز باقي لين يردون.',
+        'وصلهم طلبك ليوم ${formatArabicDayMonth(day)}. يبقى الحجز كما هو حتى يردّوا.',
       );
     } else {
       AarastToast.showError(
         context,
         marketplace.errorMessage ??
             context.say(
-              'ما وصل طلبك. جرّب مرة ثانية.',
-              'ما وصل طلبك. جرّبي مرة ثانية.',
+              'لم يصل طلبك. أعد المحاولة.',
+              'لم يصل طلبك. أعيدي المحاولة.',
             ),
       );
     }
@@ -651,8 +652,8 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
       AarastToast.showSuccess(
         context,
         context.say(
-          'انسجّل إنك استلمت. ما يبقى إلا تقييمهم.',
-          'انسجّل إنك استلمتِ. ما يبقى إلا تقييمهم.',
+          'سُجّل أنك استلمت. لم يبقَ إلا تقييمهم.',
+          'سُجّل أنكِ استلمتِ. لم يبقَ إلا تقييمهم.',
         ),
       );
     } else {
@@ -660,8 +661,8 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
         context,
         marketplace.errorMessage ??
             context.say(
-              'ما قدرنا نسجّل. جرّب مرة ثانية.',
-              'ما قدرنا نسجّل. جرّبي مرة ثانية.',
+              'لم نتمكن من التسجيل. أعد المحاولة.',
+              'لم نتمكن من التسجيل. أعيدي المحاولة.',
             ),
       );
     }
@@ -704,7 +705,7 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
     if (!ok) {
       AarastToast.showError(
         context,
-        marketplace.errorMessage ?? 'ما قدرنا نلغي الحجز.',
+        marketplace.errorMessage ?? 'لم نتمكن من إلغاء الحجز.',
       );
       return;
     }
@@ -716,23 +717,23 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
       if (!removed) {
         AarastToast.showError(
           context,
-          'انلغى الحجز، بس الاتفاق باقي في المال: ${money.errorMessage ?? 'ما قدرنا نشيله.'}',
+          'أُلغي الحجز، لكن الاتفاق باقٍ في المال: ${money.errorMessage ?? 'لم نتمكن من حذفه.'}',
         );
         return;
       }
       AarastToast.showSuccess(
         context,
-        'انلغى الحجز ووصلهم الخبر، وانشال الاتفاق من المال.',
+        'أُلغي الحجز ووصلهم الخبر، وحُذف الاتفاق من المال.',
       );
       return;
     }
-    AarastToast.showSuccess(context, 'انلغى الحجز ووصلهم الخبر.');
+    AarastToast.showSuccess(context, 'أُلغي الحجز ووصلهم الخبر.');
   }
 
   void _viewCost(QuoteRequest quote) {
     final costId = quote.costSuggestion?.costId?.trim();
     if (costId == null || costId.isEmpty) {
-      AarastToast.showError(context, 'ما لقينا البند في المال.');
+      AarastToast.showError(context, 'لم نجد البند في المال.');
       return;
     }
     context.push(AppRouter.moneyCostDetails(widget.weddingPlanId, costId));

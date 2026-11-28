@@ -50,7 +50,7 @@ void main() {
     // RA-MO-148: the server's count is the members and the owner
     // (`participantMembersCount + 1`); the row counts the people the owner
     // brought in. It used to read «4 مشاركين» for three.
-    expect(find.text('3 مشاركين · دعوتين تنتظر الرد'), findsOneWidget);
+    expect(find.text('3 مشاركين · دعوتان تنتظران الرد'), findsOneWidget);
 
     await tester.tap(sharing);
     await tester.pump();
@@ -94,7 +94,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('لسا ما أضفت أحد'), findsOneWidget);
+    expect(find.text('لم تضف أحدًا بعد'), findsOneWidget);
     expect(find.text('مشارك واحد'), findsNothing);
   });
 
@@ -431,7 +431,7 @@ void main() {
     expect(find.text('الغداء'), findsOneWidget);
     expect(find.text('الزفاف'), findsOneWidget);
     expect(find.text('السمرة'), findsNothing);
-    expect(find.text('الحين'), findsOneWidget);
+    expect(find.text('الآن'), findsOneWidget);
     await tester.tap(find.text('تعديل'));
     expect(opens, 1);
     expect(tester.takeException(), isNull);

@@ -54,7 +54,7 @@ void main() {
       expect(
         // RA-MO-182: what stops it, without an order to one reader.
         costReceiptErrorMessage('COST_HAS_RECEIPTS'),
-        contains('قبل ما تنحذف إيصالاته'),
+        contains('قبل حذف إيصالاته'),
       );
       expect(costReceiptErrorMessage('OTHER'), isNull);
     },
@@ -71,8 +71,8 @@ void main() {
 
     expect(find.byKey(const Key('cost-receipt-r1')), findsOneWidget);
     expect(find.byKey(const Key('cost-receipt-r2')), findsOneWidget);
-    expect(find.text('ما يشوفها إلا اللي يشوف هذا الاتفاق'), findsOneWidget);
-    expect(find.text('أضف إيصال'), findsOneWidget);
+    expect(find.text('لا يراها إلا من يرى هذا الاتفاق'), findsOneWidget);
+    expect(find.text('أضف إيصالًا'), findsOneWidget);
   });
 
   testWidgets('a reader without money rights sees receipts but cannot add', (
@@ -85,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('cost-receipt-r1')), findsOneWidget);
-    expect(find.text('أضف إيصال'), findsNothing);
+    expect(find.text('أضف إيصالًا'), findsNothing);
   });
 
   testWidgets('deleting from the opened receipt removes it', (tester) async {
@@ -130,7 +130,7 @@ void main() {
       expect(find.byKey(const Key('cost-receipt-r1')), findsOneWidget);
       expect(find.byKey(const Key('cost-receipt-r2')), findsNothing);
       expect(find.byKey(const Key('cost-receipt-r3')), findsNothing);
-      expect(find.text('أضف إيصال'), findsOneWidget);
+      expect(find.text('أضف إيصالًا'), findsOneWidget);
 
       // Ten receipts on the cost, none on this payment: no room left.
       api.receipts = [for (var i = 0; i < 10; i++) _receipt('c$i')];
@@ -146,8 +146,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('أضف إيصال'), findsNothing);
-      expect(find.text('ما في إيصال محفوظ'), findsOneWidget);
+      expect(find.text('أضف إيصالًا'), findsNothing);
+      expect(find.text('لا إيصال محفوظ'), findsOneWidget);
     },
   );
 

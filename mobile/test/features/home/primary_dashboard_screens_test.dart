@@ -119,14 +119,14 @@ void main() {
     );
     await _pumpState(tester, frames: 12);
 
-    expect(find.text('ما قدرنا نحفظها في حسابك'), findsOneWidget);
-    expect(find.textContaining('ما فيه نت الحين'), findsOneWidget);
+    expect(find.text('لم نتمكن من حفظها في حسابك'), findsOneWidget);
+    expect(find.textContaining('لا اتصال الآن'), findsOneWidget);
     final openOnPhone = find.byKey(const ValueKey('local-plan-open-on-phone'));
     await tester.ensureVisible(openOnPhone);
     await tester.tap(openOnPhone);
     await _pumpState(tester, frames: 12);
     expect(find.byType(LocalGuestDashboardScreen), findsOneWidget);
-    expect(find.text('ما انحفظت في حسابك بعد'), findsOneWidget);
+    expect(find.text('لم تُحفظ في حسابك بعد'), findsOneWidget);
 
     // Away and back home: the same session opens it on the phone again.
     router.go('/elsewhere');
@@ -135,7 +135,7 @@ void main() {
     router.go('/');
     await _pumpState(tester, frames: 12);
     expect(find.byType(LocalGuestDashboardScreen), findsOneWidget);
-    expect(find.text('ما قدرنا نحفظها في حسابك'), findsNothing);
+    expect(find.text('لم نتمكن من حفظها في حسابك'), findsNothing);
     // It was tried again quietly on the way in.
     expect(plansApi.listCalls, 2);
     expect(await guestStorage.loadGuestPlan(), isNotNull);

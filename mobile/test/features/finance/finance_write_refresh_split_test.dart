@@ -77,7 +77,7 @@ void main() {
   });
 
   // RA-MO-177: with no network the write waits on the phone; it said
-  // «انحفظت الدفعة» as if it had reached the server.
+  // «حُفظت الدفعة» as if it had reached the server.
   test('a save made with no network says it waits on the phone', () async {
     api.readsFromCopy = true;
 
@@ -85,7 +85,7 @@ void main() {
 
     expect(provider.noticeMessage, CachePolicy.offlineWriteMessage);
     expect(
-      provider.savedMessage('انحفظت الدفعة'),
+      provider.savedMessage('حُفظت الدفعة'),
       CachePolicy.offlineWriteMessage,
     );
   });

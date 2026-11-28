@@ -39,7 +39,7 @@ class ProviderSuspendedScreen extends StatelessWidget {
     showJourneySheet<void>(
       context: context,
       builder: (_) => JourneySheetBody(
-        title: 'حجوزاتك الجاية',
+        title: 'حجوزاتك القادمة',
         children: [
           JourneyList(
             children: [
@@ -55,7 +55,7 @@ class ProviderSuspendedScreen extends StatelessWidget {
                   subtitle: [
                     formatArabicWeekdayDayMonth(booking.eventDate),
                     if (booking.guestCount case final guests? when guests > 0)
-                      '${arabicCount(guests, one: 'ضيف واحد', two: 'ضيفين', few: 'ضيوف', many: 'ضيف')} تقريبًا',
+                      '${arabicCount(guests, one: 'ضيف واحد', two: 'ضيفان', few: 'ضيوف', many: 'ضيفًا', other: 'ضيف')} تقريبًا',
                   ].join(' · '),
                 ),
             ],
@@ -74,7 +74,7 @@ class ProviderSuspendedScreen extends StatelessWidget {
     final since = profile.reviewedAt;
     final reason = profile.reviewNote?.trim() ?? '';
     final showBookings = !bookingsKnown || upcomingBookings > 0;
-    const keep = 'العرسان معتمدين عليك، كمّلها.';
+    const keep = 'العرسان يعتمدون عليك، فأكملها.';
     return AarastScreenFrame(
       backgroundColor: AarastV3Color.canvas,
       child: Column(
@@ -98,8 +98,8 @@ class ProviderSuspendedScreen extends StatelessWidget {
                     soft: AarastV3Color.dangerSoft,
                     title: 'حسابك موقوف مؤقتًا',
                     message: since == null
-                        ? 'ما توصلك طلبات جديدة لين ينحل الموضوع.'
-                        : 'من ${providerDayLabel(since)}. ما توصلك طلبات جديدة لين ينحل الموضوع.',
+                        ? 'لا تصلك طلبات جديدة حتى يُحل الأمر.'
+                        : 'منذ ${providerDayLabel(since)}. لا تصلك طلبات جديدة حتى يُحل الأمر.',
                     trailing: ProviderAccountButton(onPressed: onAccount),
                   ),
                   if (reason.isNotEmpty) ...[
@@ -195,8 +195,9 @@ class ProviderSuspendedScreen extends StatelessWidget {
 /// «5 أعراس جاية».
 String _weddings(int count) => arabicCount(
   count,
-  one: 'عرس واحد جاي',
-  two: 'عرسين جايين',
-  few: 'أعراس جاية',
-  many: 'عرس جاي',
+  one: 'عرس واحد قادم',
+  two: 'عرسان قادمان',
+  few: 'أعراس قادمة',
+  many: 'عرسًا قادمًا',
+  other: 'عرس قادم',
 );

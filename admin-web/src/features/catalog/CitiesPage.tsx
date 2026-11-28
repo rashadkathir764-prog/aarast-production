@@ -50,7 +50,7 @@ export function CitiesPage() {
     try {
       setItems(await getCities());
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل المدن.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل المدن.');
     }
   }, []);
 
@@ -81,7 +81,7 @@ export function CitiesPage() {
       setEditing(null);
       await load();
     } catch (value) {
-      setFormError(value instanceof Error ? value.message : 'ما قدرنا نحفظ المدينة.');
+      setFormError(value instanceof Error ? value.message : 'لم نتمكن من حفظ المدينة.');
     } finally {
       setSaving(false);
     }
@@ -107,7 +107,7 @@ export function CitiesPage() {
       {items === null && !error ? <DeskNote>لحظة، نحمّل المدن…</DeskNote> : null}
       {items && items.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه مدن بعد.</DeskNote>
+          <DeskNote>لا مدن بعد.</DeskNote>
         </Panel>
       ) : null}
       {items && items.length > 0 ? (
@@ -115,7 +115,7 @@ export function CitiesPage() {
           caption="المدن"
           columns={[
             { label: 'المدينة', flex: 3 },
-            { label: 'المزودين', flex: 2 },
+            { label: 'المزوّدون', flex: 2 },
             { label: 'الخدمات', flex: 2 },
             { label: 'الترتيب', flex: 1 },
             { label: 'الحالة', flex: 2 },
@@ -146,7 +146,7 @@ export function CitiesPage() {
                 <Tag tone="muted">معطّلة</Tag>
                 <Can permission={AdminPermission.CATALOG_WRITE}>
                   <ConfirmDialog                    title={`تفعيل ${city.nameAr}`}
-                    effects={['ترجع في قوائم المدن، ويقدر العرسان والمزودين يختارونها.']}
+                    effects={['تعود إلى قوائم المدن، ويمكن للعرسان والمزوّدين اختيارها.']}
                     confirmLabel="فعّلها"
                     trigger={<SoftAction>فعّلها</SoftAction>}
                     onConfirm={async () => {
@@ -216,8 +216,8 @@ export function CitiesPage() {
             {editing && editing !== 'new' && editing.isActive ? (
               <ConfirmDialog                title={`تعطيل ${editing.nameAr}`}
                 effects={[
-                  'تختفي من قوائم المدن عند العرسان والمزودين.',
-                  'ما تنحذف، وتقدر ترجّعها بـ«فعّلها».',
+                  'تختفي من قوائم المدن عند العرسان والمزوّدين.',
+                  'لا تُحذف، ويمكنك إعادتها بـ«فعّلها».',
                 ]}
                 confirmLabel="عطّلها"
                 confirmTone="coral"

@@ -287,9 +287,9 @@ test("invite delivery delegates the exact phone and message to the Identity port
       text: [
         "السلام عليكم 👋",
         "وصلتك دعوة من رشاد للمشاركة في عرس سارة على اعّرست.",
-        "الدعوة تنفتح من الرابط، بعد ما نتأكد من رقم جوالك:",
+        "الدعوة تُفتح من الرابط، بعد أن نتأكد من رقم جوالك:",
         `https://aarast.shadowgardn.com/invites/${TEST_INVITE_TOKEN}`,
-        "الرابط خاص بجوالك بس.",
+        "الرابط خاص بجوالك فقط.",
       ].join("\n"),
     },
   ]);

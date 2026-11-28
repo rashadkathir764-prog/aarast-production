@@ -198,8 +198,8 @@ class AuthRepository implements SessionAuthTeardownPort {
     if (json['accountSetupRequired'] is! bool) {
       throw ApiException(
         ReaderVoice.say(
-          'صار خطأ عندنا. جرّب مرة ثانية.',
-          'صار خطأ عندنا. جرّبي مرة ثانية.',
+          'الخلل من عندنا. أعد المحاولة.',
+          'الخلل من عندنا. أعيدي المحاولة.',
         ),
       );
     }
@@ -227,8 +227,8 @@ class AuthRepository implements SessionAuthTeardownPort {
         if (!response.hasDurableSession) {
           throw ApiException(
             ReaderVoice.say(
-              'ما قدرنا نكمل دخولك، وما حفظنا شي ناقص على الجوال. جرّب مرة ثانية.',
-              'ما قدرنا نكمل دخولك، وما حفظنا شي ناقص على الجوال. جرّبي مرة ثانية.',
+              'لم نتمكن من إكمال دخولك، ولم نحفظ شيئًا ناقصًا على الجوال. أعد المحاولة.',
+              'لم نتمكن من إكمال دخولك، ولم نحفظ شيئًا ناقصًا على الجوال. أعيدي المحاولة.',
             ),
           );
         }
@@ -240,8 +240,8 @@ class AuthRepository implements SessionAuthTeardownPort {
         if (!saved) {
           throw ApiException(
             ReaderVoice.say(
-              'تغيّر الدخول قبل ما نحفظه. جرّب مرة ثانية.',
-              'تغيّر الدخول قبل ما نحفظه. جرّبي مرة ثانية.',
+              'تغيّر الدخول قبل أن نحفظه. أعد المحاولة.',
+              'تغيّر الدخول قبل أن نحفظه. أعيدي المحاولة.',
             ),
           );
         }
@@ -289,8 +289,8 @@ class AuthRepository implements SessionAuthTeardownPort {
       if (!response.hasDurableSession) {
         throw ApiException(
           ReaderVoice.say(
-            'ما قدرنا نكمل دخولك للخطة، وما حفظنا شي ناقص على الجوال. جرّب مرة ثانية.',
-            'ما قدرنا نكمل دخولك للخطة، وما حفظنا شي ناقص على الجوال. جرّبي مرة ثانية.',
+            'لم نتمكن من إكمال دخولك إلى الخطة، ولم نحفظ شيئًا ناقصًا على الجوال. أعد المحاولة.',
+            'لم نتمكن من إكمال دخولك إلى الخطة، ولم نحفظ شيئًا ناقصًا على الجوال. أعيدي المحاولة.',
           ),
         );
       }
@@ -302,8 +302,8 @@ class AuthRepository implements SessionAuthTeardownPort {
       if (!saved) {
         throw ApiException(
           ReaderVoice.say(
-            'تغيّر الدخول قبل ما نحفظه. جرّب مرة ثانية.',
-            'تغيّر الدخول قبل ما نحفظه. جرّبي مرة ثانية.',
+            'تغيّر الدخول قبل أن نحفظه. أعد المحاولة.',
+            'تغيّر الدخول قبل أن نحفظه. أعيدي المحاولة.',
           ),
         );
       }
@@ -467,7 +467,7 @@ class AuthRepository implements SessionAuthTeardownPort {
       final uploadUrl = ticket['uploadUrl']?.toString() ?? '';
       final key = ticket['key']?.toString() ?? '';
       if (uploadUrl.isEmpty || key.isEmpty) {
-        throw const ApiException('ما قدرنا نجهّز الصورة للرفع.');
+        throw const ApiException('لم نتمكن من تجهيز الصورة للرفع.');
       }
       await _apiClient.putBytes(uploadUrl, bytes, contentType: contentType);
       final verified = await _apiClient.postJson(
@@ -476,7 +476,7 @@ class AuthRepository implements SessionAuthTeardownPort {
       );
       final publicUrl = verified['publicUrl']?.toString() ?? '';
       if (publicUrl.isEmpty) {
-        throw const ApiException('ما قدرنا نتأكد من الصورة اللي رفعتها.');
+        throw const ApiException('لم نتمكن من التحقق من الصورة المرفوعة.');
       }
       final user = SafeUser.fromJson(
         await _apiClient.patchJson('/api/v1/users/me', {
@@ -490,8 +490,8 @@ class AuthRepository implements SessionAuthTeardownPort {
           error.message.toLowerCase().contains('media storage')) {
         throw ApiException(
           ReaderVoice.say(
-            'رفع الصور مش متاح الحين. جرّب بعد شوي.',
-            'رفع الصور مش متاح الحين. جرّبي بعد شوي.',
+            'رفع الصور غير متاح الآن. أعد المحاولة بعد قليل.',
+            'رفع الصور غير متاح الآن. أعيدي المحاولة بعد قليل.',
           ),
           statusCode: 503,
         );
@@ -662,8 +662,8 @@ class AuthRepository implements SessionAuthTeardownPort {
       );
       throw ApiException(
         ReaderVoice.say(
-          'ما قدرنا نقرأ رد الدخول. جرّب مرة ثانية.',
-          'ما قدرنا نقرأ رد الدخول. جرّبي مرة ثانية.',
+          'لم نتمكن من قراءة رد الدخول. أعد المحاولة.',
+          'لم نتمكن من قراءة رد الدخول. أعيدي المحاولة.',
         ),
       );
     }

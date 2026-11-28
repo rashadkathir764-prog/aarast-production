@@ -140,9 +140,9 @@ class _PaymentScheduleSheetState extends State<_PaymentScheduleSheet> {
     setState(() {
       _error = null;
       _amountError = amount == null || amount <= 0
-          ? context.say('اكتب كم المبلغ', 'اكتبي كم المبلغ')
+          ? context.say('اكتب المبلغ', 'اكتبي المبلغ')
           : amount > _available
-          ? 'أكثر من الباقي ${_onWhom()} (${_plain(_available)})'
+          ? 'أكثر من المتبقي ${_onWhom()} (${_plain(_available)})'
           : null;
       _dateError = _dueDate == null
           ? context.say('اختر يوم الدفعة', 'اختاري يوم الدفعة')
@@ -170,12 +170,12 @@ class _PaymentScheduleSheetState extends State<_PaymentScheduleSheet> {
           );
     if (!mounted) return;
     if (!ok) {
-      setState(() => _error = provider.errorMessage ?? 'ما انحفظ الموعد.');
+      setState(() => _error = provider.errorMessage ?? 'لم يُحفظ الموعد.');
       return;
     }
     await _draft?.clear();
     if (!mounted) return;
-    AarastToast.showSuccess(context, provider.savedMessage('انحفظ الموعد'));
+    AarastToast.showSuccess(context, provider.savedMessage('حُفظ الموعد'));
     Navigator.of(context).pop(true);
   }
 
@@ -185,12 +185,12 @@ class _PaymentScheduleSheetState extends State<_PaymentScheduleSheet> {
       context: context,
       builder: (sheetContext) => JourneySheetBody(
         title:
-            '${context.say('تشيل', 'تشيلين')} موعد ${formatArabicDayMonth(schedule.dueDate)}؟',
-        subtitle: 'ينحذف من جدول الدفعات، والاتفاق يبقى مثل ما هو.',
+            '${context.say('تحذف', 'تحذفين')} موعد ${formatArabicDayMonth(schedule.dueDate)}؟',
+        subtitle: 'يُحذف من جدول الدفعات، والاتفاق يبقى كما هو.',
         children: [
           JourneyButton(
             key: const ValueKey('payment-schedule-remove-confirm'),
-            label: context.say('شيله', 'شيليه'),
+            label: context.say('احذفه', 'احذفيه'),
             background: AarastV3Color.danger,
             expand: true,
             large: true,
@@ -213,12 +213,12 @@ class _PaymentScheduleSheetState extends State<_PaymentScheduleSheet> {
     );
     if (!mounted) return;
     if (!ok) {
-      setState(() => _error = provider.errorMessage ?? 'ما انشال الموعد.');
+      setState(() => _error = provider.errorMessage ?? 'لم يُحذف الموعد.');
       return;
     }
     await _draft?.clear();
     if (!mounted) return;
-    AarastToast.showSuccess(context, provider.savedMessage('انشال الموعد'));
+    AarastToast.showSuccess(context, provider.savedMessage('حُذف الموعد'));
     Navigator.of(context).pop(true);
   }
 
@@ -234,7 +234,7 @@ class _PaymentScheduleSheetState extends State<_PaymentScheduleSheet> {
         widget.cost.title,
         // D59: the owner reads what is left to them, a helper reads it as
         // the owner's, and the family's rest is theirs.
-        if (_available > 0) 'باقي ${_onWhom()} ${_plain(_available)}',
+        if (_available > 0) 'المتبقي ${_onWhom()} ${_plain(_available)}',
       ].join(' · '),
       bottom: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,7 +251,7 @@ class _PaymentScheduleSheetState extends State<_PaymentScheduleSheet> {
             Center(
               child: JourneyTextAction(
                 key: const ValueKey('payment-schedule-remove'),
-                label: context.say('شيل الموعد', 'شيلي الموعد'),
+                label: context.say('احذف الموعد', 'احذفي الموعد'),
                 color: AarastV3Color.danger,
                 onPressed: submitting ? null : _remove,
               ),

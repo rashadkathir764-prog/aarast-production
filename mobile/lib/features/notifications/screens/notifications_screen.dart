@@ -141,15 +141,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               0,
             ),
             child: JourneySubHeader(
-              title: 'التنبيهات',
+              title: 'الإشعارات',
               // The count of unread matters more than a fixed description.
               subtitle: participantPlan != null
                   ? 'من $participantPlan'
                   : unreadInList > 0
                   ? '$unreadInList غير مقروءة'
                   : widget.weddingPlanId == null
-                  ? 'كل تنبيهات الحساب المحفوظة'
-                  : 'تنبيهات الخطة المحفوظة',
+                  ? 'كل إشعارات الحساب المحفوظة'
+                  : 'إشعارات الخطة المحفوظة',
               trailing: participantPlan == null && unreadInList > 0
                   ? JourneyTextAction(
                       label: 'قراءة الكل',
@@ -201,11 +201,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (!_isLocalPlanNotifications && _showLoginGate) {
       return AuthGatePanel(
         title: context.say(
-          'سجّل الدخول لعرض التنبيهات',
-          'سجّلي الدخول لعرض التنبيهات',
+          'سجّل الدخول لعرض الإشعارات',
+          'سجّلي الدخول لعرض الإشعارات',
         ),
         body:
-            'التنبيهات مرتبطة بحسابك وخططك المحفوظة، لذلك نعرضها بعد تسجيل الدخول.',
+            'الإشعارات مرتبطة بحسابك وخططك المحفوظة، لذلك نعرضها بعد تسجيل الدخول.',
         icon: LucideIcons.bell,
       );
     }
@@ -302,8 +302,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           // chosen by type and marked private (push-delivery.service.ts).
           const JourneyNote(
             key: ValueKey('participant-notifications-note'),
-            text:
-                'توصلك بس الأشياء اللي تخصك، وعلى شاشة القفل تطلع بدون أسماء ولا مبالغ.',
+            text: 'يصلك ما يخصك فقط، وعلى شاشة القفل تظهر بلا أسماء ولا مبالغ.',
             icon: LucideIcons.bellRing,
           ),
         ],
@@ -350,7 +349,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         // True: the push copy is chosen by type only and marked private
         // (push-delivery.service.ts), so names and amounts never show there.
         const JourneyNote(
-          text: 'على شاشة القفل تطلع بدون أسماء ولا مبالغ.',
+          text: 'على شاشة القفل تظهر بلا أسماء ولا مبالغ.',
           icon: LucideIcons.lock,
         ),
       ],
@@ -449,11 +448,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
     if (!mounted) return;
     if (marked) {
-      AarastToast.showSuccess(context, 'تمت قراءة كل التنبيهات.');
+      AarastToast.showSuccess(context, 'قُرئت كل الإشعارات.');
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نعلّم كل التنبيهات مقروءة.',
+        provider.errorMessage ?? 'لم نتمكن من تعليم كل الإشعارات مقروءة.',
       );
     }
   }
@@ -524,7 +523,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (controller == null || path == null) {
       AarastToast.showError(
         context,
-        'هذا التنبيه لخطة ما عاد توصل لها من هذا الحساب.',
+        'هذا الإشعار لخطة لم يعد هذا الحساب يصل إليها.',
       );
       return;
     }
@@ -543,8 +542,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           context,
           controller.errorMessage ??
               context.say(
-                'ما قدرنا نفتح الخطة. جرّب مرة ثانية.',
-                'ما قدرنا نفتح الخطة. جرّبي مرة ثانية.',
+                'لم نتمكن من فتح الخطة. أعد المحاولة.',
+                'لم نتمكن من فتح الخطة. أعيدي المحاولة.',
               ),
         );
       }
@@ -599,7 +598,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (archived || !mounted) return;
     AarastToast.showError(
       context,
-      provider.errorMessage ?? 'ما قدرنا نشيل التنبيه',
+      provider.errorMessage ?? 'لم نتمكن من حذف الإشعار',
     );
   }
 
@@ -648,7 +647,7 @@ List<(String, List<AarastNotification>)> groupNotificationsByTime(
 String notificationWhenLabel(DateTime at, DateTime now) {
   final local = at.toLocal();
   final minutes = now.difference(local).inMinutes;
-  if (minutes < 1) return 'الحين';
+  if (minutes < 1) return 'الآن';
   if (minutes < 60) {
     return 'قبل ${arabicCount(minutes, one: 'دقيقة', two: 'دقيقتين', few: 'دقائق', many: 'دقيقة')}';
   }
@@ -659,9 +658,11 @@ String notificationWhenLabel(DateTime at, DateTime now) {
   // By the calendar, as the groups above count: last Friday's evening is
   // under seven times 24 hours old on a Friday afternoon, and «الجمعة»
   // then read as today.
-  final days = DateTime.utc(now.year, now.month, now.day)
-      .difference(DateTime.utc(local.year, local.month, local.day))
-      .inDays;
+  final days = DateTime.utc(
+    now.year,
+    now.month,
+    now.day,
+  ).difference(DateTime.utc(local.year, local.month, local.day)).inDays;
   if (days <= 6) return formatArabicWeekday(local);
   return formatArabicCompactDate(local);
 }
@@ -716,7 +717,7 @@ class _NotificationRow extends StatelessWidget {
       ].join('، '),
       onTap: onTap,
       customSemanticsActions: {
-        const CustomSemanticsAction(label: 'أرشفة التنبيه'): onArchive,
+        const CustomSemanticsAction(label: 'أرشفة الإشعار'): onArchive,
       },
       // Critique ت3: a swipe archives it, as a task or a payment is finished,
       // instead of a small archive icon on every row. The row leaves when

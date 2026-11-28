@@ -27,7 +27,7 @@ function changedLines(change: ProfileChange): string[] {
     asked.businessName !== null ? `الاسم: ${provider.businessName} ← ${asked.businessName}` : null,
     asked.city !== null ? `المدينة: ${named(provider.city)} ← ${named(asked.city)}` : null,
     asked.primaryCategory !== null
-      ? `الفئة: ${named(provider.primaryCategory)} ← ${named(asked.primaryCategory)}`
+      ? `القسم: ${named(provider.primaryCategory)} ← ${named(asked.primaryCategory)}`
       : null,
   ].filter((line): line is string => line !== null);
 }
@@ -48,7 +48,7 @@ function Images({ change, image }: { change: ProfileChange; image: 'logo' | 'cov
             <img src={now} alt={`${word} الحالي لـ ${name}`} width={32} height={32} loading="lazy" />
           </>
         ) : (
-          `ما عنده ${word} الحين`
+          `ليس له ${word} الآن`
         )}
       </small>
     </>
@@ -74,7 +74,7 @@ export function ProfileChangesPage() {
       }
       setResult(next);
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل التعديلات.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل التعديلات.');
     }
   }, [page]);
 
@@ -89,7 +89,7 @@ export function ProfileChangesPage() {
       await decideProfileChange(change.id, { decision: 'APPROVE' });
       await load();
     } catch (value) {
-      setActionError(value instanceof Error ? value.message : 'ما قدرنا نوافق على التعديل.');
+      setActionError(value instanceof Error ? value.message : 'لم نتمكن من الموافقة على التعديل.');
     } finally {
       setBusyId(null);
     }
@@ -103,7 +103,7 @@ export function ProfileChangesPage() {
 
   return (
     <section>
-      <DeskHeader title="تعديلات الملفات" sub="اسم أو شعار أو غلاف أو مدينة أو فئة غيّرها مزود معتمد · الأقدم أول" />
+      <DeskHeader title="تعديلات الملفات" sub="اسم أو شعار أو غلاف أو مدينة أو قسم غيّره مزوّد معتمد · الأقدم أولًا" />
       {error ? <DeskRetry message={error} onRetry={() => void load()} /> : null}
       {actionError ? (
         // RA-AD-18: trying again starts clean.
@@ -118,7 +118,7 @@ export function ProfileChangesPage() {
       {result === null && !error ? <DeskNote>لحظة، نحمّل التعديلات…</DeskNote> : null}
       {result && result.items.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه تعديلات تنتظر المراجعة.</DeskNote>
+          <DeskNote>لا تعديلات تنتظر المراجعة.</DeskNote>
         </Panel>
       ) : null}
       {result && result.items.length > 0 ? (
@@ -137,13 +137,13 @@ export function ProfileChangesPage() {
                     <ConfirmDialog
                       title={`ارفض تعديل ${change.provider.businessName}`}
                       effects={[
-                        'ملفه يبقى مثل ما هو عند العرسان.',
-                        'الصور اللي رفعها للتعديل تنحذف من التخزين.',
-                        'المزود يوصله إن التعديل ما نزل والسبب اللي تكتبه.',
+                        'يبقى ملفه كما هو عند العرسان.',
+                        'تُحذف من التخزين الصور التي رفعها للتعديل.',
+                        'يصل إلى المزوّد أن التعديل لم يُعتمد، مع السبب الذي تكتبه.',
                       ]}
                       needsNote
                       noteMaxLength={400} // AdminProfileChangeDecisionDto.reason
-                      noteLabel="ليش ما نزل؟ (يقرأه المزود)"
+                      noteLabel="لماذا لم يُعتمد؟ (يقرؤه المزوّد)"
                       confirmLabel="ارفض"
                       confirmTone="coral"
                       trigger={<SoftAction tone="coral">ارفض</SoftAction>}
@@ -170,7 +170,7 @@ export function ProfileChangesPage() {
           />
         </>
       ) : null}
-      <DeskNote>العرسان يشوفون الملف القديم لين توافق. والمزود يوصله القرار.</DeskNote>
+      <DeskNote>يرى العرسان الملف القديم حتى توافق. ويصل القرار إلى المزوّد.</DeskNote>
     </section>
   );
 }

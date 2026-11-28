@@ -57,16 +57,16 @@ class _ProviderServicesScreenState extends State<ProviderServicesScreen> {
       if (services.isNotEmpty)
         arabicCount(
           services.length,
-          one: 'خدمة',
-          two: 'خدمتين',
+          one: 'خدمة واحدة',
+          two: 'خدمتان',
           few: 'خدمات',
           many: 'خدمة',
         ),
       if (packages.isNotEmpty)
         arabicCount(
           packages.length,
-          one: 'باقة',
-          two: 'باقتين',
+          one: 'باقة واحدة',
+          two: 'باقتان',
           few: 'باقات',
           many: 'باقة',
         ),
@@ -97,7 +97,8 @@ class _ProviderServicesScreenState extends State<ProviderServicesScreen> {
             // What each list is, in one line: the two read alike.
             const _Meaning(
               key: Key('provider-services-meaning'),
-              text: 'الخدمة شغلك وسعره من كم، وبها يظهر ملفك في الدليل.',
+              text:
+                  'الخدمة عملك والسعر الذي يبدأ منه، وبها يظهر ملفك في الدليل.',
             ),
             if (services.isEmpty && dashboard.isLoading)
               const JourneyListState(
@@ -113,7 +114,7 @@ class _ProviderServicesScreenState extends State<ProviderServicesScreen> {
             else if (services.isEmpty)
               const _Empty(
                 key: Key('provider-services-empty'),
-                text: 'ما عندك خدمة لسا. ملفك ما يظهر في الدليل قبل أول خدمة.',
+                text: 'لا خدمة عندك بعد. ملفك لا يظهر في الدليل قبل أول خدمة.',
               )
             else
               for (final service in services)
@@ -133,12 +134,12 @@ class _ProviderServicesScreenState extends State<ProviderServicesScreen> {
             ),
             const _Meaning(
               key: Key('provider-packages-meaning'),
-              text: 'الباقة تجمع خدماتك بسعر واحد، وتطلع لك في العرض السريع.',
+              text: 'الباقة تجمع خدماتك بسعر واحد، وتظهر لك في العرض السريع.',
             ),
             if (packages.isEmpty)
               const _Empty(
                 key: Key('provider-packages-empty'),
-                text: 'ما عندك باقة لسا.',
+                text: 'لا باقة عندك بعد.',
               )
             else
               for (final package in packages)
@@ -185,7 +186,7 @@ class _ProviderServicesScreenState extends State<ProviderServicesScreen> {
     if (saved == true && context.mounted) {
       AarastToast.showSuccess(
         context,
-        service != null ? 'انحفظت الخدمة.' : 'انحفظت الباقة.',
+        service != null ? 'حُفظت الخدمة.' : 'حُفظت الباقة.',
       );
     }
   }
@@ -276,7 +277,7 @@ class _ListingCard extends StatelessWidget {
               if (!active) ...[
                 const SizedBox(height: AarastV3Space.x1),
                 const JourneyTag(
-                  label: 'موقوفة، ما يشوفها العرسان',
+                  label: 'موقوفة، لا يراها العرسان',
                   color: AarastV3Color.textMuted,
                   soft: AarastV3Color.line,
                 ),

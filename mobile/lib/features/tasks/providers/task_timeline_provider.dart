@@ -121,7 +121,7 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
     if (error is ApiException) {
       return error.message;
     }
-    return 'ما قدرنا نجيب المهام الحين.';
+    return 'لم نتمكن من تحميل المهام الآن.';
   }
 
   Future<bool> createTask({
@@ -182,8 +182,8 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
       _tasks = [task, ..._tasks.where((item) => item.id != task.id)];
       final name = assigneeName?.trim();
       _noticeMessage =
-          'انضافت المهمة، وما انعطت '
-          '${name == null || name.isEmpty ? 'للعضو' : arabicFor(name)}: '
+          'أُضيفت المهمة، ولم تُسند '
+          '${name == null || name.isEmpty ? 'للمشارك' : arabicFor(name)}: '
           '${refused.reason}';
       await _refreshTaskData(weddingPlanId);
       return true;
@@ -191,7 +191,7 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = error.message;
       return false;
     } catch (_) {
-      _errorMessage = 'ما انحفظت المهمة الحين.';
+      _errorMessage = 'لم تُحفظ المهمة الآن.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -218,8 +218,8 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
         .toList(growable: false);
     if (pending.isEmpty) {
       _noticeMessage = ReaderVoice.say(
-        'كل المهام اللي اخترتها موجودة في الخطة من قبل.',
-        'كل المهام اللي اخترتيها موجودة في الخطة من قبل.',
+        'كل المهام التي اخترتها موجودة في الخطة من قبل.',
+        'كل المهام التي اخترتِها موجودة في الخطة من قبل.',
       );
       notifyListeners();
       return 0;
@@ -259,7 +259,7 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
           failure = error.message;
           break;
         } catch (_) {
-          failure = 'ما قدرنا نحفظ المهمة.';
+          failure = 'لم نتمكن من حفظ المهمة.';
           break;
         }
       }
@@ -268,9 +268,9 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
       if (failure != null) {
         _errorMessage = added == 0
             ? failure
-            : 'انضافت $added من ${pending.length} '
+            : 'أُضيف $added من ${pending.length} '
                   '${arabicCountWord(pending.length, one: 'مهمة', two: 'مهمة', few: 'مهام', many: 'مهمة')}'
-                  '، وما قدرنا نحفظ الباقي: $failure';
+                  '، ولم نتمكن من حفظ الباقي: $failure';
       } else if (_isLocalGuestPlanId(weddingPlanId)) {
         _noticeMessage = CachePolicy.localPlanningSaveMessage;
       } else if (queuedOffline) {
@@ -306,7 +306,7 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = await _saveFailure(weddingPlanId, error);
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نشارك المهمة الحين.';
+      _errorMessage = 'لم نتمكن من مشاركة المهمة الآن.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -337,7 +337,7 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = error.message;
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نربط المهمة الحين.';
+      _errorMessage = 'لم نتمكن من ربط المهمة الآن.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -389,7 +389,7 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
       return false;
     } catch (_) {
       if (_isCurrentStatusMutation(task.id, mutationVersion)) {
-        _errorMessage = 'ما انحفظ التغيير الحين.';
+        _errorMessage = 'لم يُحفظ التغيير الآن.';
       }
       return false;
     } finally {
@@ -531,9 +531,9 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
           _replaceTask(fieldsSaved);
           final reason = error is ApiException
               ? error.message
-              : 'ما قدرنا نغيّر المسؤول.';
+              : 'لم نتمكن من تغيير المسؤول.';
           await _refreshTaskData(weddingPlanId);
-          _errorMessage = 'انحفظت تفاصيل المهمة، بس المسؤول ما تغيّر: $reason';
+          _errorMessage = 'حُفظت تفاصيل المهمة، لكن المسؤول لم يتغيّر: $reason';
           return false;
         }
       }
@@ -551,7 +551,7 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
       return false;
     } catch (_) {
       _replaceTask(previousTask);
-      _errorMessage = 'ما انحفظ التغيير الحين.';
+      _errorMessage = 'لم يُحفظ التغيير الآن.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -583,7 +583,7 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = error.message;
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نحفظ التذكير';
+      _errorMessage = 'لم نتمكن من حفظ التذكير';
       return false;
     } finally {
       _isSubmitting = false;
@@ -633,7 +633,7 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = await _saveFailure(weddingPlanId, error, deleting: true);
       return false;
     } catch (_) {
-      _errorMessage = 'ما انحذفت المهمة الحين.';
+      _errorMessage = 'لم تُحذف المهمة الآن.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -704,7 +704,7 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
     } catch (_) {
       _checklistError = (
         taskId: task.id,
-        message: 'ما انحفظت الخطوة، ما تغيّر شي',
+        message: 'لم تُحفظ الخطوة، ولم يتغيّر شيء',
       );
       return false;
     } finally {
@@ -755,10 +755,10 @@ class TaskTimelineProvider extends ChangeNotifier with SessionScopedNotifier {
     return _loadErrorMessage == null
         // Said to either reader, with no verb to a man or a woman.
         ? deleting
-              ? 'المهمة تغيّرت من جهاز ثاني قبل الحذف، فما انحذفت. '
-                    'اللي قدامك الحين هو الجديد.'
-              : 'المهمة تغيّرت من جهاز ثاني قبل تعديلك، فما انحفظ. '
-                    'اللي قدامك الحين هو الجديد.'
+              ? 'تغيّرت المهمة من جهاز آخر قبل الحذف، فلم تُحذف. '
+                    'المعروض الآن هو الجديد.'
+              : 'تغيّرت المهمة من جهاز آخر قبل تعديلك، فلم يُحفظ. '
+                    'المعروض الآن هو الجديد.'
         : error.message;
   }
 

@@ -70,7 +70,7 @@ class WeddingPlanContextGate extends StatelessWidget {
     }
     if (!controller.isRefreshing && controller.errorMessage != null) {
       return _MismatchedPlanContext(
-        title: 'ما قدرنا نتأكد من الخطة',
+        title: 'لم نتمكن من التحقق من الخطة',
         message: controller.errorMessage!,
       );
     }
@@ -137,17 +137,17 @@ class WeddingPlanContextGate extends StatelessWidget {
     final closed = samePlan ? _closedSection(selected!, requiredAccess) : null;
     return _MismatchedPlanContext(
       title: samePlan
-          ? (closed == null ? 'هذا القسم مش مفتوح لك' : closed.title)
-          : 'هذي الخطة ما عادت لك',
+          ? (closed == null ? 'هذا القسم غير مفتوح لك' : closed.title)
+          : 'هذه الخطة لم تعد لك',
       message: samePlan
-          ? (closed?.message ?? 'صلاحيتك في هذي الخطة ما تفتح هذا القسم.')
+          ? (closed?.message ?? 'صلاحيتك في هذه الخطة لا تفتح هذا القسم.')
           : removed == null
           ? null
           : context.say(
-              'ما عدت مشارك في خطة $removed، واللي سجّلته محفوظ باسمك. '
-                  'ارجع للرئيسية واختر خطة ثانية.',
-              'ما عدتِ مشاركة في خطة $removed، واللي سجّلتيه محفوظ باسمك. '
-                  'ارجعي للرئيسية واختاري خطة ثانية.',
+              'لم تعد مشاركًا في خطة $removed، وما سجّلته محفوظ باسمك. '
+                  'عد إلى الرئيسية واختر خطة أخرى.',
+              'لم تعودي مشاركة في خطة $removed، وما سجّلتِه محفوظ باسمك. '
+                  'عودي إلى الرئيسية واختاري خطة أخرى.',
             ),
     );
   }
@@ -168,7 +168,7 @@ class WeddingPlanContextGate extends StatelessWidget {
     WeddingPlanRouteAccess.settleMoney => 'التسجيل في المال',
     WeddingPlanRouteAccess.manageTasks => 'تعديل المهام',
     WeddingPlanRouteAccess.manageGuests => 'تعديل الضيوف',
-    WeddingPlanRouteAccess.manageProviders => 'تعديل المزودين',
+    WeddingPlanRouteAccess.manageProviders => 'تعديل المزوّدين',
     WeddingPlanRouteAccess.inviteMembers => 'دعوة المشاركين',
     _ => null,
   };
@@ -178,7 +178,7 @@ class WeddingPlanContextGate extends StatelessWidget {
       ? 'تفتحه'
       : 'يفتحه';
   return (
-    title: '$section مش مفتوح لك',
+    title: '$section غير مفتوح لك',
     message: '$section عند $owner. $opens لك من «المشاركين».',
   );
 }
@@ -296,7 +296,7 @@ class SelectedWeddingPlanContextGate extends StatelessWidget {
     }
     if (!controller.isRefreshing && controller.errorMessage != null) {
       return _MismatchedPlanContext(
-        title: 'ما قدرنا نتأكد من الخطة',
+        title: 'لم نتمكن من التحقق من الخطة',
         message: controller.errorMessage!,
       );
     }
@@ -354,10 +354,10 @@ class _LoginRequiredPlanContext extends StatelessWidget {
         phase: JourneyListPhase.empty,
         section: JourneySection.home,
         emptyIcon: LucideIcons.lock,
-        emptyTitle: context.say('ادخل أول', 'ادخلي أول'),
+        emptyTitle: context.say('ادخل أولًا', 'ادخلي أولًا'),
         emptyMessage: context.say(
-          'ادخل بحسابك عشان نفتح لك هذي الخطة.',
-          'ادخلي بحسابك عشان نفتح لك هذي الخطة.',
+          'ادخل بحسابك لنفتح لك هذه الخطة.',
+          'ادخلي بحسابك لنفتح لك هذه الخطة.',
         ),
         emptyAction: 'تسجيل الدخول',
         onEmptyAction: () {
@@ -376,7 +376,7 @@ class _LoginRequiredPlanContext extends StatelessWidget {
 
 class _MismatchedPlanContext extends StatelessWidget {
   const _MismatchedPlanContext({
-    this.title = 'هذي الخطة ما عادت لك',
+    this.title = 'هذه الخطة لم تعد لك',
     this.message,
   });
 
@@ -397,8 +397,8 @@ class _MismatchedPlanContext extends StatelessWidget {
         emptyMessage:
             message ??
             context.say(
-              'ما عادت ضمن خططك. ارجع للرئيسية واختر خطة ثانية.',
-              'ما عادت ضمن خططك. ارجعي للرئيسية واختاري خطة ثانية.',
+              'لم تعد ضمن خططك. عد إلى الرئيسية واختر خطة أخرى.',
+              'لم تعد ضمن خططك. عودي إلى الرئيسية واختاري خطة أخرى.',
             ),
         // The page says «ارجع للرئيسية» and has no bar of its own; without
         // this a person who opened a stale link stays shut in.

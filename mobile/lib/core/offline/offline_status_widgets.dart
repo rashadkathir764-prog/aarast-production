@@ -55,16 +55,16 @@ class OfflineStatusBanner extends StatelessWidget {
     // change to the plan (D85): «المال والمهام» left the guests out, which
     // are kept too.
     final kept = audience == OfflineAudience.provider
-        ? 'عروضك تنحفظ'
-        : ReaderVoice.say('اللي تسوّيه ينحفظ', 'اللي تسوّينه ينحفظ');
+        ? 'عروضك تُحفظ'
+        : ReaderVoice.say('ما تفعله يُحفظ', 'ما تفعلينه يُحفظ');
     final label = switch (state) {
       SyncState.offline =>
         phoneOffline
-            ? 'بدون نت. $kept في جوالك لين يرجع النت'
-            : 'ما نقدر نوصل الحين. $kept في جوالك',
+            ? 'بلا اتصال. $kept في جوالك حتى يعود'
+            : 'لا نستطيع الوصول الآن. $kept في جوالك',
       SyncState.syncing => 'نرسل آخر تغييراتك',
-      SyncState.syncError => 'ما قدرنا نرسل تغييراتك',
-      _ => 'تغييراتك تنرسل لما يرجع النت',
+      SyncState.syncError => 'لم نتمكن من إرسال تغييراتك',
+      _ => 'تغييراتك تُرسل حين يعود الاتصال',
     };
     // RA-MO-23: a cause that only repeats the line above («ما قدرنا نوصل
     // للخادم» under «ما نقدر نوصل للخادم الحين») is not said again.
@@ -186,13 +186,10 @@ class OfflineStatusBanner extends StatelessWidget {
                             : service.syncPendingChanges,
                         tooltip: hasWaiting
                             ? ReaderVoice.say(
-                                'شوف التغييرات اللي تنتظر',
-                                'شوفي التغييرات اللي تنتظر',
+                                'اعرض التغييرات المنتظرة',
+                                'اعرضي التغييرات المنتظرة',
                               )
-                            : ReaderVoice.say(
-                                'حاول ترسل مرة ثانية',
-                                'حاولي ترسلين مرة ثانية',
-                              ),
+                            : ReaderVoice.say('أعد الإرسال', 'أعيدي الإرسال'),
                         icon: Icon(
                           hasBlockedIssues
                               ? LucideIcons.alertCircle
@@ -250,7 +247,7 @@ class OfflinePendingBadge extends StatelessWidget {
           ),
           const SizedBox(width: AarastV3Space.x1),
           Text(
-            'ينتظر النت',
+            'ينتظر الاتصال',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: context.accent.primary,
               fontWeight: FontWeight.w900,
@@ -290,8 +287,8 @@ class OfflineSyncNowTile extends StatelessWidget {
       ),
       title: Text(
         service.blockedCount > 0
-            ? 'تغييرات ما وصلت'
-            : ReaderVoice.say('أرسل التغييرات الحين', 'أرسلي التغييرات الحين'),
+            ? 'تغييرات لم تصل'
+            : ReaderVoice.say('أرسل التغييرات الآن', 'أرسلي التغييرات الآن'),
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
           color: AppTheme.textPrimary,
           fontWeight: FontWeight.w900,
@@ -299,9 +296,9 @@ class OfflineSyncNowTile extends StatelessWidget {
       ),
       subtitle: Text(
         service.blockedCount > 0
-            ? '${service.blockedCount} ما انقبلت، تحتاج مراجعة'
+            ? '${service.blockedCount} لم تُقبل، وتحتاج إلى مراجعة'
             : service.pendingCount > 0
-            ? '${service.pendingCount} تنتظر النت'
+            ? '${service.pendingCount} تنتظر الاتصال'
             : 'كل تغييراتك وصلت',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
           color: AppTheme.textSecondary,
@@ -362,29 +359,32 @@ class _PendingChangesSheet extends StatelessWidget {
               : refused > 0
               ? arabicCount(
                   refused,
-                  one: 'تغيير واحد ما انقبل',
-                  two: 'تغييرين ما انقبلوا',
-                  few: 'تغييرات ما انقبلت',
-                  many: 'تغيير ما انقبل',
+                  one: 'تغيير واحد لم يُقبل',
+                  two: 'تغييران لم يُقبلا',
+                  few: 'تغييرات لم تُقبل',
+                  many: 'تغييرًا لم يُقبل',
                 )
               : arabicCount(
                   changes.length,
                   one: 'تغيير واحد ينتظر',
-                  two: 'تغييرين ينتظرون',
+                  two: 'تغييران ينتظران',
                   few: 'تغييرات تنتظر',
-                  many: 'تغيير ينتظر',
+                  many: 'تغييرًا ينتظر',
                 ),
           subtitle: refused == 0
-              ? 'محفوظة على جوالك، وتنرسل أول ما يرجع النت'
+              ? 'محفوظة على جوالك، وتُرسل حين يعود الاتصال'
               : waiting == 0
               ? 'السبب تحت كل واحد'
-              : 'السبب تحت كل واحد. والباقي محفوظ على جوالك، وينرسل أول ما يرجع النت',
+              : 'السبب تحت كل واحد. والباقي محفوظ على جوالك، ويُرسل حين يعود الاتصال',
           // The list scrolls; the retry stays in reach under it.
           bottom: changes.isNotEmpty && !canRetry
               ? null
               : JourneyButton(
                   key: const Key('sync-issues-retry'),
-                  label: ReaderVoice.say('حاول الحين', 'حاولي الحين'),
+                  label: ReaderVoice.say(
+                    'أعد المحاولة الآن',
+                    'أعيدي المحاولة الآن',
+                  ),
                   icon: LucideIcons.refreshCw,
                   expand: true,
                   large: true,
@@ -413,7 +413,7 @@ class _PendingChangesSheet extends StatelessWidget {
               )
             else if (snapshot.hasError)
               Text(
-                'ما قدرنا نقرأ التغييرات.',
+                'لم نتمكن من قراءة التغييرات.',
                 style: JourneyType.of(JourneyType.body),
               )
             else if (changes.isNotEmpty)
@@ -469,14 +469,14 @@ Future<bool> _confirmDiscard(BuildContext context, String title) async {
     builder: (sheetContext) => JourneySheetBody(
       key: const Key('sync-discard-confirm'),
       title: ReaderVoice.say(
-        'تمسح «$title» من جوالك؟',
-        'تمسحين «$title» من جوالك؟',
+        'تحذف «$title» من جوالك؟',
+        'تحذفين «$title» من جوالك؟',
       ),
-      subtitle: 'ما يرجع بعدها.',
+      subtitle: 'لا يمكن استرجاعه بعدها.',
       children: [
         JourneyButton(
           key: const Key('sync-discard-yes'),
-          label: ReaderVoice.say('امسحه', 'امسحيه'),
+          label: ReaderVoice.say('احذفه', 'احذفيه'),
           background: AarastV3Color.danger,
           expand: true,
           large: true,
@@ -578,7 +578,7 @@ class _PendingChangeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final minutes = now.difference(change.createdAt.toLocal()).inMinutes;
     final when = minutes < 1
-        ? 'الحين'
+        ? 'الآن'
         : minutes < 60
         ? 'قبل ${arabicCount(minutes, one: 'دقيقة', two: 'دقيقتين', few: 'دقائق', many: 'دقيقة')}'
         : minutes < 60 * 24

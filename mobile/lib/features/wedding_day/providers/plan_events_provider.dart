@@ -48,7 +48,7 @@ class PlanEventsProvider extends ChangeNotifier with SessionScopedNotifier {
         notifyListeners();
       },
       describe: (error) =>
-          error is ApiException ? error.message : 'ما قدرنا نجيب مناسباتك.',
+          error is ApiException ? error.message : 'لم نتمكن من تحميل مناسباتك.',
     );
   }
 

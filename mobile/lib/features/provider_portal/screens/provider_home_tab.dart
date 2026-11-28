@@ -53,7 +53,7 @@ class ProviderHomeTab extends StatelessWidget {
                     phase: JourneyListPhase.empty,
                     section: JourneySection.home,
                     emptyIcon: LucideIcons.store,
-                    emptyTitle: 'كمّل طلب الانضمام',
+                    emptyTitle: 'أكمل طلب الانضمام',
                     emptyMessage: 'بعد الموافقة تستقبل طلبات العرسان هنا.',
                     emptyAction: 'طلب الانضمام',
                     onEmptyAction: () => context.push(AppRouter.providerApply),
@@ -69,7 +69,7 @@ class ProviderHomeTab extends StatelessWidget {
               trailing: JourneyRoundButton(
                 key: const Key('provider-home-notifications'),
                 icon: LucideIcons.bell,
-                tooltip: 'التنبيهات',
+                tooltip: 'الإشعارات',
                 onPressed: () => context.push(AppRouter.providerNotifications),
               ),
             ),
@@ -138,7 +138,7 @@ class ProviderHomeTab extends StatelessWidget {
         JourneyBox(
           padding: const EdgeInsets.all(AarastV3Space.x3),
           child: Text(
-            'ما عندك عرس مؤكد هذا الأسبوع.',
+            'لا عرس مؤكد عندك هذا الأسبوع.',
             style: JourneyType.of(
               JourneyType.body,
               color: AarastV3Color.textMuted,
@@ -205,7 +205,7 @@ class _WaitingHero extends StatelessWidget {
       return const ProviderWaitingHero(
         key: Key('provider-home-none-waiting'),
         waiting: 0,
-        subtitle: 'الطلبات الجديدة توصلك هنا.',
+        subtitle: 'الطلبات الجديدة تصلك هنا.',
       );
     }
     final dates = [for (final quote in waiting) ?quote.createdAt]..sort();
@@ -225,7 +225,7 @@ class _WaitingHero extends StatelessWidget {
       subtitle: since.isEmpty ? null : since,
       tag: JourneyHeroTag(
         key: const Key('provider-home-answer'),
-        label: 'الرد الحين',
+        label: 'الرد الآن',
         icon: LucideIcons.arrowLeft,
         onTap: onAnswer,
       ),
@@ -307,8 +307,8 @@ class _ProviderLifecycleNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Critique ب6, ب9: people's words, said for any provider.
-    const title = 'حسابك كمزود موقوف الحين';
-    const message = 'السحب لتحت يحدّث حالة حسابك.';
+    const title = 'حسابك كمزوّد موقوف الآن';
+    const message = 'اسحب للأسفل لتحديث حالة حسابك.';
     return JourneyBox(
       key: const Key('provider-lifecycle-notice'),
       child: Column(

@@ -250,7 +250,7 @@ void main() {
     // The owner's guest is not this reader's to send to.
     expect(find.textContaining('خالد'), findsNothing);
     expect(_start(tester).onPressed, isNotNull);
-    expect(_start(tester).label, contains('ضيفين'));
+    expect(_start(tester).label, contains('ضيفان'));
     expect(tester.takeException(), isNull);
   });
 
@@ -354,7 +354,7 @@ void main() {
     await _pump(tester, offline: offline);
 
     expect(_start(tester).onPressed, isNull);
-    expect(_start(tester).label, 'الإرسال يحتاج نت');
+    expect(_start(tester).label, 'الإرسال يحتاج إلى الإنترنت');
   });
 
   // A plan kept on the phone has no links on the server to send: its guests

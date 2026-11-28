@@ -40,9 +40,9 @@ String moneyIfEstimatesWords(
   final basis = pledges.isEmpty
       ? ''
       : after >= 0
-      ? ' لو وصل $pledges في موعده'
-      : ' حتى لو وصل $pledges في موعده';
-  return '${context.say('ولو اتفقت', 'ولو اتفقتِ')} على البنود الباقية '
+      ? ' إن وصل $pledges في موعده'
+      : ' حتى إن وصل $pledges في موعده';
+  return '${context.say('وإن اتفقت', 'وإن اتفقتِ')} على البنود المتبقية '
       'بتقديراتك (${money(coverage.estimatesLeft)})، $result$basis.';
 }
 
@@ -71,9 +71,9 @@ MoneyCoverTag moneyCoverTag(
   switch (coverage.verdict) {
     case MoneyCoverageVerdict.nothingDue:
     case MoneyCoverageVerdict.covered:
-      return (ok: true, conditional: false, words: 'تكفي');
+      return (ok: true, conditional: false, words: 'يكفي');
     case MoneyCoverageVerdict.coveredIfPledges:
-      return (ok: true, conditional: true, words: 'تكفي بشرط الموعود');
+      return (ok: true, conditional: true, words: 'يكفي إن وصل الموعود');
     case MoneyCoverageVerdict.short:
       final run = coverage.withPledges;
       final deepest = run.deepest ?? run.firstShort!;
@@ -97,17 +97,17 @@ MoneyCoverWords moneyCoverWords(
 ) {
   final tail = <String>[
     for (final pledge in coverage.pledgesIgnored)
-      'وعد ${pledge.sourceName} (${money(pledge.amount)}) '
-          '${pledge.leftOut == MoneyPledgeLeftOut.late ? 'تأخر' : 'ما له موعد'}، فما حسبناه.',
+      'موعود ${pledge.sourceName} (${money(pledge.amount)}) '
+          '${pledge.leftOut == MoneyPledgeLeftOut.late ? 'تأخر عن موعده' : 'بلا موعد'}، فلم نحسبه.',
     if (moneyValue(coverage.undated) > 0)
-      '${money(coverage.undated)} عليك بدون موعد، حسبناها في الآخر.',
+      '${money(coverage.undated)} عليك بدون موعد، حسبناها في النهاية.',
   ];
-  final loan = coverage.hasLoan ? ' وسداد السلفة' : '';
+  final loan = coverage.hasLoan ? ' وسداد السُّلفة' : '';
   final until = coverage.lastDate == null
       ? ''
-      : ' لين ${formatArabicDayMonth(coverage.lastDate!)}';
+      : ' حتى ${formatArabicDayMonth(coverage.lastDate!)}';
   String when(MoneyCoverageShort short) => short.date == null
-      ? 'في الآخر'
+      ? 'في النهاية'
       : 'يوم ${formatArabicDayMonth(short.date!)}';
   // D103: what is missing is the deepest the money falls (what pays
   // everything on its day, the home's and the assistant's figure), said
@@ -126,14 +126,14 @@ MoneyCoverWords moneyCoverWords(
       return (
         ok: true,
         main:
-            'ما عليك شي باقي${moneyValue(coverage.cash) > 0 ? '، ومعك ${money(coverage.cash)}' : ''}',
+            'لا شيء عليك${moneyValue(coverage.cash) > 0 ? '، ومعك ${money(coverage.cash)}' : ''}',
         sub: '',
       );
     case MoneyCoverageVerdict.covered:
       return (
         ok: true,
         main:
-            'معك ${money(coverage.cash)} يكفي دفعاتك$loan بمواعيدها$until، ويبقى ${money(coverage.withoutPledges.end)}',
+            'معك ${money(coverage.cash)} يكفي دفعاتك$loan في مواعيدها$until، ويبقى ${money(coverage.withoutPledges.end)}',
         sub: tail.join(' '),
       );
     case MoneyCoverageVerdict.coveredIfPledges:
@@ -141,7 +141,7 @@ MoneyCoverWords moneyCoverWords(
       final without = coverage.withoutPledges;
       return (
         ok: true,
-        main: 'يكفي بشرط يوصل موعود $names في موعده',
+        main: 'يكفي إن وصل موعود $names في موعده',
         sub: [
           if (without.firstShort != null) 'بدونه ينقصك ${shortWords(without)}.',
           ...tail,
@@ -159,7 +159,7 @@ MoneyCoverWords moneyCoverWords(
           if (pledge.expectedAt != null &&
               short.date != null &&
               pledge.expectedAt!.isAfter(short.date!))
-            '${pledge.sourceName} يوصل ${formatArabicDayMonth(pledge.expectedAt!)}',
+            '${pledge.sourceName} يصل ${formatArabicDayMonth(pledge.expectedAt!)}',
       ];
       final totalCovers =
           moneyValue(coverage.cash) + promised >= moneyValue(coverage.total);

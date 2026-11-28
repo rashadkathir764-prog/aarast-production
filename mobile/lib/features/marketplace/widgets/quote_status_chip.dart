@@ -110,7 +110,7 @@ QuoteStatusPresentation quoteStatusPresentation(
     case 'SENT':
     case 'VIEWED':
       return const QuoteStatusPresentation(
-        label: 'بانتظار رد المزود',
+        label: 'بانتظار رد المزوّد',
         icon: LucideIcons.hourglass,
         color: AppTheme.textPrimary,
       );

@@ -548,7 +548,7 @@ export class WeddingCostsService {
         assertFieldsUnchangedSince(
           dto.expected,
           checkableFields(snapshot, COST_CHECKABLE_FIELDS),
-          "التكلفة تغيّرت من جهاز ثاني. حدّث الشاشة وعدّل من جديد.",
+          "تغيّر الاتفاق من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.",
         );
         // V1 checklist 4.10: privacy is chosen when the cost is recorded; a
         // shared cost never becomes private (it would vanish from the other
@@ -748,7 +748,7 @@ export class WeddingCostsService {
       assertFieldsUnchangedSince(
         expected,
         checkableFields(locked, COST_CHECKABLE_FIELDS),
-        "التكلفة تغيّرت من جهاز ثاني قبل الحذف، فما انحذفت.",
+        "تغيّر الاتفاق من جهاز آخر قبل الحذف، فلم يُحذف.",
       );
       const paymentsCount = await countCostPayments(tx, {
         where: { weddingCostId: id },
@@ -1355,7 +1355,7 @@ export class WeddingCostsService {
       assertFieldsUnchangedSince(
         dto.expected,
         checkableFields(schedule, SCHEDULE_CHECKABLE_FIELDS),
-        "موعد الدفع تغيّر من جهاز ثاني. حدّث الشاشة وعدّل من جديد.",
+        "تغيّر موعد الدفعة من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.",
       );
       if (schedule.status !== PaymentScheduleStatus.PENDING) {
         throw financeConflict("Only pending payment schedules can be edited");
@@ -1463,7 +1463,7 @@ export class WeddingCostsService {
       assertFieldsUnchangedSince(
         expected,
         checkableFields(schedule, SCHEDULE_CHECKABLE_FIELDS),
-        "موعد الدفع تغيّر من جهاز ثاني قبل الحذف، فما انحذف.",
+        "تغيّر موعد الدفعة من جهاز آخر قبل الحذف، فلم يُحذف.",
       );
       if (schedule.status !== PaymentScheduleStatus.PENDING) {
         throw financeConflict("Only pending payment schedules can be deleted");

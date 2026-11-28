@@ -145,10 +145,10 @@ void main() {
     await tester.tap(find.text('أحمد العريس'));
     await tester.pumpAndSettle();
     expect(find.text('احظر العميل'), findsOneWidget);
-    expect(find.text('احظر المزود'), findsNothing);
+    expect(find.text('احظر المزوّد'), findsNothing);
     expect(
       find.text(
-        'الحظر ما يلغي حجز العميل المؤكد. ألغه من «حجوزاتك» في الرئيسية لو تشتي.',
+        'الحظر لا يلغي حجز العميل المؤكد. ألغه من «حجوزاتك» في الرئيسية إن أردت.',
       ),
       findsOneWidget,
     );

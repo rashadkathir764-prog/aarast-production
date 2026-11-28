@@ -132,7 +132,7 @@ describe('admin login surface', () => {
 
     // Sign-in is one desk panel (D56): the desk's wordmark and heading, no
     // slogan panel and none of the old maroon frame.
-    expect(screen.getByRole('heading', { name: 'مرحباً بك', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'مرحبًا بك', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('لوحة الإدارة')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'دخول' })).toHaveClass('desk-btn');
     expect(screen.queryByText('قرارات واضحة، وبيانات مصونة.')).not.toBeInTheDocument();
@@ -196,11 +196,11 @@ describe('admin password recovery', () => {
     expect(mocks.requestReset).toHaveBeenCalledWith('777123456');
     expect(
       screen.getByText(
-        'إذا كان الرقم مرتبطًا بحساب إدارة نشط، فقد تم تسليم رمز الاستعادة إلى واتساب.',
+        'إذا كان الرقم مرتبطًا بحساب إدارة نشط، فقد سُلّم رمز الاستعادة إلى واتساب.',
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('أدخل الرمز الذي تم تسليمه إلى واتساب.'),
+      screen.getByText('أدخل الرمز الذي سُلّم إلى واتساب.'),
     ).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('رمز الاستعادة'), {
@@ -218,7 +218,7 @@ describe('admin password recovery', () => {
     );
     expect(
       await screen.findByText(
-        'تم تغيير كلمة المرور وإلغاء الجلسات السابقة. سجل الدخول بكلمة المرور الجديدة.',
+        'تغيّرت كلمة المرور وأُلغيت الجلسات السابقة. سجّل الدخول بكلمة المرور الجديدة.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('رقم الهاتف')).toHaveValue('777123456');
@@ -239,11 +239,11 @@ describe('admin password recovery', () => {
 
     expect(
       screen.getByText(
-        'تم قبول طلب الاستعادة، لكن لم نتأكد من وصول الرمز إلى واتساب بعد.',
+        'قُبل طلب الاستعادة، لكن لم نتأكد من وصول الرمز إلى واتساب بعد.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('أدخل الرمز إذا وصلك عبر واتساب.')).toBeInTheDocument();
-    expect(screen.queryByText(/تم تسليم رمز الاستعادة/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/سُلّم رمز الاستعادة/)).not.toBeInTheDocument();
   });
 
   // RA-BE-149: a new password is 8 or more (NIST); signing in checks no length.
@@ -277,7 +277,7 @@ describe('admin password recovery', () => {
     await openRecoveryPassword();
     choosePassword('كلمة'.repeat(10));
     expect(
-      await screen.findByText('كلمة المرور طويلة: 72 حرفًا إنجليزيًا أو 36 عربيًا بالكثير.'),
+      await screen.findByText('كلمة المرور طويلة: 72 حرفًا إنجليزيًا أو 36 عربيًا على الأكثر.'),
     ).toBeInTheDocument();
     expect(mocks.confirmReset).not.toHaveBeenCalled();
   });

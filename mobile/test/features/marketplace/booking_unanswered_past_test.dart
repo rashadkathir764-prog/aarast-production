@@ -21,10 +21,10 @@ void main() {
     expect(past.isUnansweredPast, isTrue);
     expect(past.isOpen, isFalse);
     expect(past.canRequestAgain, isTrue);
-    expect(bookingStatusLabel(past), 'مرّ يومه وما ردّ المزوّد');
+    expect(bookingStatusLabel(past), 'مرّ يومه ولم يردّ المزوّد');
     expect(
       bookingStatusLabel(past, forProvider: true),
-      'مرّ يومه وما رديت عليه',
+      'مرّ يومه ولم تردّ عليه',
     );
 
     final waiting = _booking('REQUESTED');

@@ -17,11 +17,11 @@ String taskMessageText({
   final details = note?.trim() ?? '';
   return [
     sender.isEmpty ? 'السلام عليكم.' : 'السلام عليكم، معك $sender.',
-    plan.isEmpty ? 'هذي مهمتك:' : 'هذي مهمتك في «$plan»:',
+    plan.isEmpty ? 'هذه مهمتك:' : 'هذه مهمتك في «$plan»:',
     title.trim(),
     if (dueDate != null) 'الموعد: ${formatArabicWeekdayDayMonth(dueDate)}',
     if (details.isNotEmpty) 'ملاحظة: $details',
     '',
-    'الله يعطيك العافية',
+    'شكرًا لك',
   ].join('\n');
 }

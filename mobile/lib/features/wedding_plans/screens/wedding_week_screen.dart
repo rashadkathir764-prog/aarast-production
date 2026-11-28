@@ -154,7 +154,7 @@ class _WeddingWeekScreenState extends State<WeddingWeekScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'الموعد لسا ما ثبت',
+                      'الموعد لم يُحدَّد بعد',
                       style: JourneyType.of(
                         JourneyType.body,
                         weight: JourneyType.bold,
@@ -170,7 +170,7 @@ class _WeddingWeekScreenState extends State<WeddingWeekScreen> {
                     if (view.canEdit) ...[
                       const SizedBox(height: AarastV3Space.x3),
                       JourneyButton(
-                        label: context.say('ثبّت الموعد', 'ثبّتي الموعد'),
+                        label: context.say('حدّد الموعد', 'حدّدي الموعد'),
                         onPressed: () =>
                             context.push(AppRouter.planCenter(planId)),
                       ),

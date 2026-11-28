@@ -58,14 +58,14 @@ class MediaUploadApi {
           });
       final ticket = MediaUploadTicket.fromJson(ticketJson);
       if (ticket.key.isEmpty || ticket.uploadUrl.isEmpty) {
-        throw const ApiException('ما قدرنا نجهّز الصورة للرفع.');
+        throw const ApiException('لم نتمكن من تجهيز الصورة للرفع.');
       }
       final bytes = await file.readAsBytes();
       if (bytes.length != ticket.byteSize) {
         throw ApiException(
           ReaderVoice.say(
-            'تغيّر حجم الصورة وإحنا نجهّزها. اختر الصورة مرة ثانية.',
-            'تغيّر حجم الصورة وإحنا نجهّزها. اختاري الصورة مرة ثانية.',
+            'تغيّر حجم الصورة أثناء تجهيزها. اختر الصورة مجددًا.',
+            'تغيّر حجم الصورة أثناء تجهيزها. اختاري الصورة مجددًا.',
           ),
         );
       }
@@ -88,7 +88,7 @@ class MediaUploadApi {
           ? verifiedTicket.attachmentRef.isNotEmpty
           : verifiedTicket.publicUrl.isNotEmpty;
       if (!hasVerifiedReference) {
-        throw const ApiException('ما قدرنا نتأكد من الصورة اللي رفعتها.');
+        throw const ApiException('لم نتمكن من التحقق من الصورة المرفوعة.');
       }
       return verifiedTicket;
     } on ApiException catch (error) {
@@ -96,8 +96,8 @@ class MediaUploadApi {
           error.message.toLowerCase().contains('media storage')) {
         throw ApiException(
           ReaderVoice.say(
-            'رفع الصور مش متاح الحين. جرّب بعد شوي.',
-            'رفع الصور مش متاح الحين. جرّبي بعد شوي.',
+            'رفع الصور غير متاح الآن. أعد المحاولة بعد قليل.',
+            'رفع الصور غير متاح الآن. أعيدي المحاولة بعد قليل.',
           ),
           statusCode: 503,
         );

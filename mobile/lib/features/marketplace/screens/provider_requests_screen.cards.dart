@@ -124,7 +124,7 @@ class _OfferCard extends StatelessWidget {
           // amount the server kept from this reader.
           if (amount == null && amountHidden)
             Text(
-              'السعر عند اللي يدير المال',
+              'السعر عند من يدير المال',
               key: ValueKey('requests-offer-amount-hidden-${quote.id}'),
               style: JourneyType.of(
                 JourneyType.body,
@@ -134,7 +134,7 @@ class _OfferCard extends StatelessWidget {
             )
           else
             Text(
-              amount ?? 'بدون مبلغ',
+              amount ?? 'بلا مبلغ',
               style: JourneyType.of(
                 JourneyType.pageTitle,
                 weight: JourneyType.bold,
@@ -202,7 +202,7 @@ class _OfferCard extends StatelessWidget {
                       child: Text(
                         [
                           line.isExcluded
-                              ? 'ما يشمل: ${line.label}'
+                              ? 'لا يشمل: ${line.label}'
                               : line.isExtra
                               ? 'إضافة: ${line.label}'
                               : line.label,
@@ -219,7 +219,7 @@ class _OfferCard extends StatelessWidget {
           ],
           if (offer.deliveryDays case final days?)
             Text(
-              'التسليم خلال $days يوم بعد العرس',
+              'التسليم خلال ${arabicDays(days)} بعد العرس',
               key: ValueKey('requests-offer-delivery-${quote.id}'),
               style: JourneyType.of(
                 JourneyType.small,
@@ -270,7 +270,7 @@ class _OfferCard extends StatelessWidget {
             children: [
               JourneyTextAction(
                 key: ValueKey('requests-decline-${quote.id}'),
-                label: 'ما يناسبني',
+                label: 'لا يناسبني',
                 color: AarastV3Color.textMuted,
                 onPressed: busy ? null : onDecline,
               ),
@@ -335,11 +335,11 @@ class _ChosenCard extends StatelessWidget {
     final change = booking?.change;
     final (String label, Color color, Color soft) = switch (booking?.status) {
       _ when notHappened => (
-        'ما صار',
+        'لم يتمّ',
         AarastV3Color.textMuted,
         AarastV3Color.canvas,
       ),
-      _ when completed => ('تم', AarastV3Color.mint, AarastV3Color.mintSoft),
+      _ when completed => ('تمّ', AarastV3Color.mint, AarastV3Color.mintSoft),
       // RA-MO-263: its day passed unanswered; it is over.
       _ when booking?.isUnansweredPast == true => (
         'انتهى',
@@ -353,14 +353,14 @@ class _ChosenCard extends StatelessWidget {
         AarastV3Color.brandAccentSoft,
       ),
       'DECLINED' => (
-        'اعتذر المزود',
+        'اعتذر المزوّد',
         AarastV3Color.danger,
         AarastV3Color.dangerSoft,
       ),
       'CANCELLED' => ('ملغي', AarastV3Color.textMuted, AarastV3Color.canvas),
       'EXPIRED' => ('انتهى', AarastV3Color.textMuted, AarastV3Color.canvas),
       _ => (
-        context.say('اخترته', 'اخترتيه'),
+        context.say('اخترته', 'اخترتِه'),
         context.accent.primary,
         context.accent.primarySoft,
       ),
@@ -369,37 +369,38 @@ class _ChosenCard extends StatelessWidget {
       // RA-BE-46: their own absence leaves the review open.
       _ when notHappened && booking!.notHappenedReason == 'WE_DID_NOT_ATTEND' =>
         context.say(
-          'قالوا إنهم ما حضروا. قيّمهم يستفيد غيرك.',
-          'قالوا إنهم ما حضروا. قيّميهم يستفيد غيرك.',
+          'قالوا إنهم لم يحضروا. قيّمهم ليستفيد غيرك.',
+          'قالوا إنهم لم يحضروا. قيّميهم ليستفيد غيركِ.',
         ),
-      _ when notHappened => 'سجّلوا إن الحجز ما تم. لو عندك ملاحظة كلّم الدعم.',
+      _ when notHappened =>
+        'سجّلوا أن الحجز لم يتمّ. إن كانت عندك ملاحظة فكلّم الدعم.',
       // B-23: the delivery, then its confirmation.
       _ when completed && booking!.canConfirmDelivery =>
-        'سلّموك${booking.deliveryLink == null ? '' : ' · الرابط في المحادثة وتحت'}',
+        'سلّموك${booking.deliveryLink == null ? '' : ' · الرابط في المحادثة وفي الأسفل'}',
       _ when completed => context.say(
-        'مرّ يوم الحجز. قيّمهم يستفيد غيرك.',
-        'مرّ يوم الحجز. قيّميهم يستفيد غيرك.',
+        'مرّ يوم الحجز. قيّمهم ليستفيد غيرك.',
+        'مرّ يوم الحجز. قيّميهم ليستفيد غيركِ.',
       ),
       'CONFIRMED' when change != null && change.isPending =>
         '${context.say('طلبت', 'طلبتِ')} نقله إلى ${formatArabicDayMonth(change.toDate)} · ينتظر ردهم',
       'CONFIRMED' when change != null && change.isDeclined =>
-        'ما قدروا على ${formatArabicDayMonth(change.toDate)}${change.declineReason == null ? '' : ': ${change.declineReason}'} · الحجز باقي ${formatArabicDayMonth(booking!.eventDate)}',
+        'لا يناسبهم ${formatArabicDayMonth(change.toDate)}${change.declineReason == null ? '' : ': ${change.declineReason}'} · الحجز باقٍ في ${formatArabicDayMonth(booking!.eventDate)}',
       'CONFIRMED' =>
-        'أكدوا ${formatArabicDayMonth(booking!.eventDate)} · نذكّركم قبل بأسبوع وبيوم',
+        'أكدوا ${formatArabicDayMonth(booking!.eventDate)} · نذكّركم قبله بأسبوع وبيوم',
       _ when booking?.isUnansweredPast == true =>
-        'مرّ يوم الحجز وما ردّوا، فانتهى الطلب',
+        'مرّ يوم الحجز ولم يردّوا، فانتهى الطلب',
       'REQUESTED' =>
         '${context.say('طلبت', 'طلبتِ')} ${formatArabicDayMonth(booking!.eventDate)} · ينتظر ردهم',
       'DECLINED' =>
         booking!.note?.trim().isNotEmpty == true
             ? 'اعتذروا: ${booking.note!.trim()}'
             : 'اعتذروا عن ${formatArabicDayMonth(booking.eventDate)}',
-      'CANCELLED' => 'انلغى الحجز',
+      'CANCELLED' => 'أُلغي الحجز',
       // B-42: the request waited while his account was stopped.
-      'EXPIRED' => 'انتهى طلب الحجز، المزود موقوف مؤقتًا',
+      'EXPIRED' => 'انتهى طلب الحجز، المزوّد موقوف مؤقتًا',
       _ => context.say(
-        'باقي تطلب منهم حجز يوم عرسك',
-        'باقي تطلبين منهم حجز يوم عرسك',
+        'بقي أن تطلب منهم حجز يوم عرسك',
+        'بقي أن تطلبي منهم حجز يوم عرسك',
       ),
     };
     final amount = offerAmountLabel(quote.acceptedOffer);
@@ -482,7 +483,7 @@ class _ChosenCard extends StatelessWidget {
             const JourneyNote(
               key: ValueKey('requests-book-by-money'),
               text:
-                  'طلب الحجز يضيف اتفاقه في المال، فهو عند صاحب الخطة أو اللي يدير مالها.',
+                  'طلب الحجز يضيف اتفاقه في المال، فهو عند صاحب الخطة أو من يدير مالها.',
               icon: LucideIcons.lock,
             )
           else if (booking == null || booking.canRequestAgain)
@@ -490,7 +491,7 @@ class _ChosenCard extends StatelessWidget {
               key: ValueKey('requests-book-${quote.id}'),
               label: booking == null
                   ? context.say('اطلب الحجز', 'اطلبي الحجز')
-                  : context.say('اطلب حجز مرة ثانية', 'اطلبي حجز مرة ثانية'),
+                  : context.say('اطلب الحجز مجددًا', 'اطلبي الحجز مجددًا'),
               icon: LucideIcons.calendarCheck,
               background: context.accent.primary,
               expand: true,
@@ -503,8 +504,8 @@ class _ChosenCard extends StatelessWidget {
                 JourneyTextAction(
                   key: ValueKey('requests-view-cost-${quote.id}'),
                   label: context.say(
-                    'شوف البند في المال',
-                    'شوفي البند في المال',
+                    'اعرض البند في المال',
+                    'اعرضي البند في المال',
                   ),
                   icon: LucideIcons.wallet,
                   color: context.accent.primary,
@@ -612,7 +613,7 @@ class _ExpiredCard extends StatelessWidget {
         const SizedBox(height: AarastV3Space.x2),
         JourneyButton(
           key: ValueKey('requests-new-${quote.id}'),
-          label: context.say('اطلب عرض جديد', 'اطلبي عرض جديد'),
+          label: context.say('اطلب عرضًا جديدًا', 'اطلبي عرضًا جديدًا'),
           icon: LucideIcons.refreshCw,
           background: context.accent.primary,
           expand: true,
@@ -620,7 +621,7 @@ class _ExpiredCard extends StatelessWidget {
         ),
         const SizedBox(height: AarastV3Space.x1),
         Text(
-          'السعر ممكن يتغير في العرض الجديد.',
+          'قد يتغير السعر في العرض الجديد.',
           style: JourneyType.of(
             JourneyType.small,
             color: AarastV3Color.textMuted,
@@ -682,11 +683,11 @@ class _CancelBookingSheetState extends State<_CancelBookingSheet> {
   String? _agreementLine(BuildContext context) {
     if (widget.agreement == _AgreementState.none) return null;
     if (widget.agreement == _AgreementState.unread || !widget.managesMoney) {
-      return 'الاتفاق يبقى في المال، واللي يدير المال يقدر يشيله.';
+      return 'الاتفاق يبقى في المال، ومن يدير المال يستطيع حذفه.';
     }
     return context.say(
-      'الاتفاق يبقى في المال لأن عليه دفعات مسجّلة. لو رجّعوا لك شي، سجّله من هناك.',
-      'الاتفاق يبقى في المال لأن عليه دفعات مسجّلة. لو رجّعوا لك شي، سجّليه من هناك.',
+      'الاتفاق يبقى في المال لأن عليه دفعات مسجّلة. إن أعادوا لك شيئًا، فسجّله من هناك.',
+      'الاتفاق يبقى في المال لأن عليه دفعات مسجّلة. إن أعادوا لكِ شيئًا، فسجّليه من هناك.',
     );
   }
 
@@ -710,17 +711,14 @@ class _CancelBookingSheetState extends State<_CancelBookingSheet> {
       title: confirmed
           ? 'إلغاء حجز ${quoteProviderName(quote)}'
           : 'إلغاء طلب الحجز',
-      subtitle: context.say(
-        'قبل ما تلغي، هذا اللي بيصير',
-        'قبل ما تلغين، هذا اللي بيصير',
-      ),
+      subtitle: 'قبل أن تُلغي، هذا ما سيحدث',
       children: [
         JourneyBox(
           padding: AarastV3Density.tagInsets,
           child: Column(
             children: [
-              effect(LucideIcons.bellRing, 'يوصلهم إن الحجز انلغى'),
-              effect(LucideIcons.calendarX, 'اليوم يرجع فاضي عندهم'),
+              effect(LucideIcons.bellRing, 'يصلهم خبر الإلغاء'),
+              effect(LucideIcons.calendarX, 'يعود اليوم فارغًا في جدولهم'),
               if (line != null) effect(LucideIcons.wallet, line),
             ],
           ),
@@ -728,23 +726,26 @@ class _CancelBookingSheetState extends State<_CancelBookingSheet> {
         if (asks) ...[
           const SizedBox(height: AarastV3Space.x4),
           Text(
-            'والاتفاق اللي في مالك؟',
+            'والاتفاق الذي في مالك؟',
             style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
           ),
           const SizedBox(height: AarastV3Space.x2),
           JourneyOption(
             key: const ValueKey('requests-cancel-agreement-remove'),
-            title: context.say('شيل الاتفاق من المال', 'شيلي الاتفاق من المال'),
+            title: context.say(
+              'احذف الاتفاق من المال',
+              'احذفي الاتفاق من المال',
+            ),
             selected: _choice == _AgreementAfterCancel.remove,
             onTap: () => setState(() => _choice = _AgreementAfterCancel.remove),
           ),
           const SizedBox(height: AarastV3Space.x2),
           JourneyOption(
             key: const ValueKey('requests-cancel-agreement-keep'),
-            title: context.say('خلّه', 'خليه'),
+            title: context.say('أبقِه', 'أبقيه'),
             subtitle: context.say(
-              'دفعت عربون أو تشتي تتابعه',
-              'دفعتِ عربون أو تشتين تتابعينه',
+              'دفعت عربونًا أو تريد متابعته',
+              'دفعتِ عربونًا أو تريدين متابعته',
             ),
             selected: _choice == _AgreementAfterCancel.keep,
             onTap: () => setState(() => _choice = _AgreementAfterCancel.keep),

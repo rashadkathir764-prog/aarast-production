@@ -71,11 +71,11 @@ void main() {
 
     final opened = await _pump(tester, finance);
 
-    expect(find.text('الاتفاق مع أهل العروسة'), findsOneWidget);
-    expect(find.text('سلّمت المهر كامل'), findsOneWidget);
+    expect(find.text('الاتفاق مع أهل العروس'), findsOneWidget);
+    expect(find.text('سلّمت المهر كاملًا'), findsOneWidget);
     expect(
       find.text(
-        'ثلاثة ملايين ريال، وصلت كلها.\nهذا الجزء من عرسك خلص، ألف مبروك.',
+        'ثلاثة ملايين ريال، وصلت كلها.\nاكتمل هذا الجزء من عرسك، ألف مبروك.',
       ),
       findsOneWidget,
     );
@@ -86,11 +86,11 @@ void main() {
     // A reversed payment is not part of what was handed over.
     expect(find.text('500,000'), findsNothing);
     expect(
-      find.text('نخفي بطاقة المهر من الرئيسية، وتلقاها في المال.'),
+      find.text('نخفي بطاقة المهر من الرئيسية، وتجدها في المال.'),
       findsOneWidget,
     );
 
-    await tester.tap(find.text('تمام'));
+    await tester.tap(find.text('حسنًا'));
     await tester.pumpAndSettle();
     // Opened straight from the home's push, «تمام» goes back to the home.
     expect(opened, ['/wedding-plans/plan-1/dashboard']);
@@ -109,7 +109,7 @@ void main() {
     expect(find.text('••••'), findsNWidgets(2));
     expect(find.textContaining('مليون'), findsNothing);
     expect(find.textContaining('ملايين'), findsNothing);
-    expect(find.text('هذا الجزء من عرسك خلص، ألف مبروك.'), findsOneWidget);
+    expect(find.text('اكتمل هذا الجزء من عرسك، ألف مبروك.'), findsOneWidget);
   });
 }
 

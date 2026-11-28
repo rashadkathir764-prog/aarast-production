@@ -71,7 +71,7 @@ test('Q-25: an amount a person sends is whole; a fraction is refused by its own 
           assert.deepEqual(error.getResponse(), {
             statusCode: 400,
             code: 'MONEY_AMOUNT_NOT_WHOLE',
-            message: 'المبلغ رقم صحيح، بدون كسور.',
+            message: 'المبلغ رقم صحيح، بلا كسور.',
             field: 'amount',
           });
           return true;

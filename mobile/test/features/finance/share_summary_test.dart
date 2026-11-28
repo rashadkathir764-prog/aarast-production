@@ -99,14 +99,16 @@ void main() {
       expect(text, contains('الميزانية: 5\u00a0ملايين'));
       expect(text, contains('• تكلفة العرس المتوقعة: 3.2\u00a0مليون'));
       expect(text, contains('(64٪ من الميزانية)'));
-      expect(text, contains('• باقي من الميزانية: 1.8\u00a0مليون'));
+      expect(text, contains('• المتبقي من الميزانية: 1.8\u00a0مليون'));
       expect(text, contains('• الذهب: 1.7\u00a0مليون'));
       expect(text.indexOf('الذهب'), lessThan(text.indexOf('القاعة')));
       expect(text, isNot(contains('شهر العسل')));
       expect(text, contains('⚠ فوق المخصص لها: الذهب'));
-      // In the app's voice (RA-MO-42).
-      for (final formal in ['الملتزم به', 'المتبقي للدفع', 'المدفوع']) {
-        expect(text, isNot(contains(formal)), reason: formal);
+      // In the app's voice (RA-MO-42), which D129 made MSA: the money
+      // dictionary's words («المدفوع», MONEY_TERMS.md), never the old
+      // officialese nor the dialect it replaced.
+      for (final foreign in ['الملتزم به', 'اندفع', 'انسلّم', 'باقي ']) {
+        expect(text, isNot(contains(foreign)), reason: foreign);
       }
       expect(text, isNot(contains('777')));
       expect(text, isNot(contains('9\u00a0ملايين')));
@@ -121,7 +123,7 @@ void main() {
     );
 
     expect(text, contains('التكلفة المتوقعة 64٪ من الميزانية'));
-    expect(text, contains('اندفع 31٪ من الاتفاقات'));
+    expect(text, contains('دُفع 31٪ من الاتفاقات'));
     expect(text, contains('• الذهب'));
     expect(text, isNot(contains('مليون')));
     expect(text, isNot(contains('ملايين')));
@@ -189,13 +191,19 @@ void main() {
         ),
       );
       expect(text, isNot(contains('7.9')));
-      expect(text, contains('• اندفع: 2.6\u00a0مليون\u00a0ر.ي'));
-      expect(text, contains('• منه دفعه غير العريس: 1.3\u00a0مليون\u00a0ر.ي'));
-      expect(text, contains('• باقي على الاتفاقات: 2.3\u00a0مليون\u00a0ر.ي'));
+      expect(text, contains('• المدفوع: 2.6\u00a0مليون\u00a0ر.ي'));
+      expect(
+        text,
+        contains('• منه ما دفعه غير العريس: 1.3\u00a0مليون\u00a0ر.ي'),
+      );
+      expect(
+        text,
+        contains('• المتبقي على الاتفاقات: 2.3\u00a0مليون\u00a0ر.ي'),
+      );
       expect(
         text,
         contains(
-          '• المهر (برا الميزانية): 3\u{00a0}ملايين\u{00a0}ر.ي، انسلّم منه 2\u{00a0}مليون\u{00a0}ر.ي',
+          '• المهر (خارج الميزانية): 3\u{00a0}ملايين\u{00a0}ر.ي، سُلّم منه 2\u{00a0}مليون\u{00a0}ر.ي',
         ),
       );
       // D129: the count follows the number shown.
@@ -203,7 +211,7 @@ void main() {
         text,
         isNot(
           contains(
-            '• المهر (برا الميزانية): 3\u00a0مليون\u00a0ر.ي، انسلّم منه 2\u00a0مليون\u00a0ر.ي',
+            '• المهر (خارج الميزانية): 3\u00a0مليون\u00a0ر.ي، سُلّم منه 2\u00a0مليون\u00a0ر.ي',
           ),
         ),
       );
@@ -219,7 +227,7 @@ void main() {
         hideAmounts: true,
       );
       expect(hidden, contains('التكلفة المتوقعة 70٪ من الميزانية'));
-      expect(hidden, contains('انسلّم 67٪ منه'));
+      expect(hidden, contains('سُلّم 67٪ منه'));
     },
   );
 
@@ -258,15 +266,16 @@ void main() {
       today: DateTime(2026, 10, 15),
     );
 
-    expect(text, contains('خلصنا 1 من 4'));
+    expect(text, contains('أنجزنا 1 من 4'));
     expect(text, contains('متأخرة: 1'));
     // In the app's words: the day and the month by name, never «1/10».
     expect(
       text.indexOf('شراء الذهب (1 أكتوبر)'),
       lessThan(text.indexOf('دعوة الضيوف (5 نوفمبر)')),
     );
-    expect(text, isNot(contains('أُنجز')));
-    expect(text, isNot(contains('القادم')));
+    // D129: in the app's one voice, not the dialect it replaced.
+    expect(text, isNot(contains('خلصنا')));
+    expect(text, isNot(contains('الجاي')));
     expect(text.indexOf('دعوة الضيوف'), lessThan(text.indexOf('بلا موعد')));
     expect(text, isNot(contains('ملغاة')));
     expect(text, isNot(contains('وصف خاص')));
@@ -285,7 +294,7 @@ void main() {
       today: DateTime(2026, 10, 15),
     );
     expect(text, isNot(contains('هدية العروسة')));
-    expect(text, contains('خلصنا 1 من 2'));
+    expect(text, contains('أنجزنا 1 من 2'));
   });
 
   test('the WhatsApp link carries the text for any chat', () {
@@ -329,7 +338,7 @@ void main() {
     expect(preview(), isNot(contains('مليون')));
     expect(preview(), isNot(contains('ملايين')));
     // RA-MO-206: in the reader's own words, not «إرسال عبر».
-    expect(find.text('أرسل بالواتساب'), findsOneWidget);
+    expect(find.text('أرسل على واتساب'), findsOneWidget);
   });
 
   // D105: the cost shared is the expected cost, and the budget is held
@@ -368,6 +377,6 @@ void main() {
     expect(text, contains('• منها اتفاقات: 1,550,000'));
     expect(text, contains('• فوق الميزانية بـ 250,000'));
     // Never «1.45 million left» from the agreements alone.
-    expect(text, isNot(contains('باقي من الميزانية')));
+    expect(text, isNot(contains('المتبقي من الميزانية')));
   });
 }

@@ -42,7 +42,7 @@ String moneyShareText(
       ? 'التكلفة المتوقعة مع المهر'
       : 'تكلفة العرس المتوقعة';
   final left = summary.expected?.budgetLeft ?? budget.remaining;
-  final owner = bridePlan ? 'العروسة' : 'العريس';
+  final owner = bridePlan ? 'العروس' : 'العريس';
   final lines = <String>['ملخص ميزانية «${planTitle.trim()}»', ''];
 
   if (hideAmounts) {
@@ -54,7 +54,7 @@ String moneyShareText(
       );
     }
     if (committed > 0) {
-      lines.add('• اندفع ${_percent(paid, committed)}٪ من الاتفاقات');
+      lines.add('• دُفع ${_percent(paid, committed)}٪ من الاتفاقات');
     }
     lines.add('• عدد الاتفاقات: ${budget.count}');
   } else {
@@ -73,16 +73,16 @@ String moneyShareText(
     if (expected != committed) {
       lines.add('• منها اتفاقات: ${money(committed)}');
     }
-    lines.add('• اندفع: ${money(budget.paid)}');
+    lines.add('• المدفوع: ${money(budget.paid)}');
     if (moneyValue(budget.paidByOthers) > 0) {
-      lines.add('• منه دفعه غير $owner: ${money(budget.paidByOthers)}');
+      lines.add('• منه ما دفعه غير $owner: ${money(budget.paidByOthers)}');
     }
-    lines.add('• باقي على الاتفاقات: ${money(budget.outstanding)}');
+    lines.add('• المتبقي على الاتفاقات: ${money(budget.outstanding)}');
     if (summary.hasBudget && left != null) {
       lines.add(
         moneyValue(left) < 0
             ? '• فوق الميزانية بـ ${money(-moneyValue(left))}'
-            : '• باقي من الميزانية: ${money(left)}',
+            : '• المتبقي من الميزانية: ${money(left)}',
       );
     }
   }
@@ -91,11 +91,11 @@ String moneyShareText(
   // the bride's is money coming to her, private like every source.
   final mahr = summary.mahr;
   if (mahr != null && mahr.side == MahrSide.pays) {
-    final where = inside ? 'من الميزانية' : 'برا الميزانية';
+    final where = inside ? 'من الميزانية' : 'خارج الميزانية';
     lines.add(
       hideAmounts
-          ? '• المهر ($where): انسلّم ${_percent(moneyValue(mahr.settled), moneyValue(mahr.total))}٪ منه'
-          : '• المهر ($where): ${money(mahr.total)}، انسلّم منه ${money(mahr.settled)}',
+          ? '• المهر ($where): سُلّم ${_percent(moneyValue(mahr.settled), moneyValue(mahr.total))}٪ منه'
+          : '• المهر ($where): ${money(mahr.total)}، سُلّم منه ${money(mahr.settled)}',
     );
   }
 
@@ -114,7 +114,7 @@ String moneyShareText(
       lines.add(
         hideAmounts
             ? '• ${category.name}'
-            : '• ${category.name}: ${money(category.confirmedCost)} (اندفع ${money(category.paid)})',
+            : '• ${category.name}: ${money(category.confirmedCost)} (دُفع ${money(category.paid)})',
       );
     }
   }

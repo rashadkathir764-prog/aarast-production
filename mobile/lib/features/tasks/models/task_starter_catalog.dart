@@ -101,7 +101,7 @@ List<TaskStarterGroup> taskStarterGroupsFor(
       key,
       () => (
         item.groupNameAr ?? 'مهام إضافية',
-        item.groupSubtitleAr ?? 'اللي يناسب خطتك منها.',
+        item.groupSubtitleAr ?? 'ما يناسب خطتك منها.',
       ),
     );
     grouped
@@ -260,7 +260,7 @@ const _fallbackGroups = [
   TaskStarterGroup(
     key: 'shared-tasks',
     title: 'مهام مشتركة',
-    subtitle: 'الأساسيات اللي يتفقون عليها.',
+    subtitle: 'الأساسيات التي يتفقان عليها.',
     templates: [
       TaskStarterTemplate(
         key: 'task-shared-date',
@@ -368,7 +368,7 @@ const _fallbackGroups = [
   ),
   TaskStarterGroup(
     key: 'bride-tasks',
-    title: 'مهام العروسة',
+    title: 'مهام العروس',
     subtitle: 'التجهيز ومناسبة النساء.',
     templates: [
       TaskStarterTemplate(

@@ -34,7 +34,7 @@ final _dialectFailures = <String, RegExp>{
 ///
 /// D134 (Rashad, 2026-11-27): the approved home stays in its own voice until
 /// its turn in D129's migration; 533 counted the rejected home.
-const _dialectFailuresLeftInCode = 553;
+const _dialectFailuresLeftInCode = 0;
 
 void main() {
   test('no string the person reads speaks in officialese', () {

@@ -76,10 +76,10 @@ String? _moneyStatusLine(MoneySummary summary, JourneyProfile profile) {
   }
   if (summary.costs.count == 0) {
     return profile.ownerDid(
-      'ما سجلت اتفاقات بعد',
-      'ما سجلتِ اتفاقات بعد',
-      groom: 'ما انسجلت اتفاقات بعد',
-      bride: 'ما انسجلت اتفاقات بعد',
+      'لم تسجّل اتفاقات بعد',
+      'لم تسجّلي اتفاقات بعد',
+      groom: 'لم تُسجَّل اتفاقات بعد',
+      bride: 'لم تُسجَّل اتفاقات بعد',
     );
   }
   final funding = summary.funding;
@@ -90,8 +90,8 @@ String? _moneyStatusLine(MoneySummary summary, JourneyProfile profile) {
   final over = moneyValue(left) < 0;
   // RA-MO-182: the shortfall counts the mahr and the loans' repayments too,
   // not the agreements alone; neutral for a participant who reads it.
-  if (over && short) return 'فوق الميزانية، والفلوس ما تكفي اللي باقي يندفع';
-  if (short) return 'الفلوس ما تكفي اللي باقي يندفع';
+  if (over && short) return 'فوق الميزانية، والمال لا يكفي المتبقي للدفع';
+  if (short) return 'المال لا يكفي المتبقي للدفع';
   if (over) return 'فوق الميزانية';
   // Rashad 2026-11-17: «في حدود الميزانية» with 11 of 13 items unpriced
   // reassured on nothing. It is said once most of the items are counted.
@@ -129,9 +129,9 @@ class _RecordMahrEntry extends StatelessWidget {
         title: context.say('سجّل المهر', 'سجّلي المهر'),
         subtitle: pays
             ? (inside
-                  ? 'اتفاقك مع أهل العروسة، نحسبه من ميزانيتك'
-                  : 'اتفاقك مع أهل العروسة، برّا ميزانية العرس')
-            : 'المهر يوصلك من العريس، ونحسبه من فلوسك',
+                  ? 'اتفاقك مع أهل العروس، نحسبه من ميزانيتك'
+                  : 'اتفاقك مع أهل العروس، خارج ميزانية العرس')
+            : 'المهر يصلك من العريس، ونحسبه من مالك',
         trailing: const Icon(
           LucideIcons.chevronLeft,
           size: AarastV3Icon.md,

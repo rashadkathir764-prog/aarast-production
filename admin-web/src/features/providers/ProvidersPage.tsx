@@ -67,7 +67,7 @@ export function ProvidersPage({ getCities, getCategories, getStats }: ProvidersP
       // No status: the server answers with active and suspended providers.
       setResult(await getProviders({ page, limit: 20 }));
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الدليل.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الدليل.');
     }
   }, [page]);
 
@@ -87,7 +87,7 @@ export function ProvidersPage({ getCities, getCategories, getStats }: ProvidersP
         setCities(nextCities.filter((city) => city.isActive));
         setCategories(nextCategories.filter((category) => category.isActive));
       } catch (value) {
-        setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل المدن والأقسام.');
+        setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل المدن والأقسام.');
       }
     }
   }
@@ -101,16 +101,16 @@ export function ProvidersPage({ getCities, getCategories, getStats }: ProvidersP
   return (
     <section>
       <DeskHeader
-        title="دليل المزودين"
+        title="دليل المزوّدين"
         sub={
           counts
-            ? `${counts.approvedProviders + (counts.suspendedProviders ?? 0)} مزود · ${counts.approvedProviders} نشط`
+            ? `${counts.approvedProviders + (counts.suspendedProviders ?? 0)} مزوّد · ${counts.approvedProviders} نشط`
             : undefined
         }
         actions={
           <Can permission={AdminPermission.PROVIDERS_WRITE}>
             <DeskButton tone="soft" icon={Plus} onClick={() => void open('add')}>
-              أضف مزود بلا حساب
+              أضف مزوّدًا بلا حساب
             </DeskButton>
             <DeskButton tone="soft" icon={Upload} onClick={() => void open('import')}>
               استيراد ملف
@@ -122,15 +122,15 @@ export function ProvidersPage({ getCities, getCategories, getStats }: ProvidersP
       {result === null && !error ? <DeskNote>لحظة، نحمّل الدليل…</DeskNote> : null}
       {result && result.items.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه مزودين بعد.</DeskNote>
+          <DeskNote>لا مزوّدين بعد.</DeskNote>
         </Panel>
       ) : null}
       {result && result.items.length > 0 ? (
         <>
           <DeskTable
-            caption="دليل المزودين"
+            caption="دليل المزوّدين"
             columns={[
-              { label: 'المزود', flex: 4 },
+              { label: 'المزوّد', flex: 4 },
               { label: 'الحالة', flex: 2 },
               { label: 'المدينة', flex: 2 },
               { label: 'علامات', flex: 4 },
@@ -166,7 +166,7 @@ export function ProvidersPage({ getCities, getCategories, getStats }: ProvidersP
         </>
       ) : null}
 
-      <DeskModal title="أضف مزود بلا حساب" open={form === 'add'} onClose={() => setForm(null)} wide>
+      <DeskModal title="أضف مزوّدًا بلا حساب" open={form === 'add'} onClose={() => setForm(null)} wide>
         <AddListedProviderCard cities={cities} categories={categories} onCreated={changed} />
       </DeskModal>
       <DeskModal title="استيراد ملف" open={form === 'import'} onClose={() => setForm(null)} wide>

@@ -41,7 +41,7 @@ class ProviderBookingAftercare extends StatelessWidget {
             children: [
               Text(
                 // Critique ب4: the customer may be the bride.
-                'موعد عرس $customerFirstName تغيّر',
+                'تغيّر موعد عرس $customerFirstName',
                 style: JourneyType.of(
                   JourneyType.body,
                   weight: JourneyType.bold,
@@ -69,7 +69,7 @@ class ProviderBookingAftercare extends StatelessWidget {
                   Expanded(
                     child: JourneyButton(
                       key: const Key('provider-booking-change-decline'),
-                      label: 'ما أقدر',
+                      label: 'لا أستطيع',
                       background: AarastV3Color.paper,
                       foreground: AarastV3Color.danger,
                       expand: true,
@@ -95,7 +95,7 @@ class ProviderBookingAftercare extends StatelessWidget {
                 ),
               ),
               Text(
-                'لو ما قلت شي خلال يومين ينحسب تم.',
+                'إن لم تُجب خلال يومين يُسجَّل أنه تم.',
                 style: JourneyType.of(
                   JourneyType.small,
                   color: AarastV3Color.textMuted,
@@ -117,7 +117,7 @@ class ProviderBookingAftercare extends StatelessWidget {
                   Expanded(
                     child: JourneyButton(
                       key: const Key('provider-booking-not-happened'),
-                      label: 'ما صار',
+                      label: 'لم يتم',
                       background: AarastV3Color.paper,
                       foreground: AarastV3Color.ink,
                       expand: true,
@@ -133,7 +133,7 @@ class ProviderBookingAftercare extends StatelessWidget {
         JourneyNote(
           key: const Key('provider-booking-not-happened-note'),
           text:
-              'سجّلت إن العرس ما صار: '
+              'سجّلت أن العرس لم يتم: '
               '${_notHappenedWords[booking.notHappenedReason] ?? ''}',
           icon: LucideIcons.calendarX,
         ),
@@ -152,7 +152,7 @@ class ProviderBookingAftercare extends StatelessWidget {
               ),
               if (booking.deliveryDueAt case final due?)
                 Text(
-                  'وعدت تسلّم قبل ${formatArabicDayMonth(due.toLocal())}',
+                  'وعدت بالتسليم قبل ${formatArabicDayMonth(due.toLocal())}',
                   style: JourneyType.of(
                     JourneyType.small,
                     color: due.isBefore(today)
@@ -176,9 +176,8 @@ class ProviderBookingAftercare extends StatelessWidget {
           key: const Key('provider-booking-delivered'),
           text: booking.deliveryConfirmedAt != null
               // The customer may be the bride: «them» (critique ب4).
-              ? '$customerFirstName أكّدوا إنهم استلموا.'
-              : 'سلّمت ${formatArabicDayMonth(delivered.toLocal())}، '
-                    'وننتظر $customerFirstName يأكّدون.',
+              ? '$customerFirstName أكّدوا أنهم استلموا.'
+              : 'سلّمت ${formatArabicDayMonth(delivered.toLocal())}، وننتظر تأكيد $customerFirstName.',
           icon: LucideIcons.packageCheck,
           color: AarastV3Color.mint,
           soft: AarastV3Color.mintSoft,
@@ -206,8 +205,8 @@ class ProviderBookingAftercare extends StatelessWidget {
     if (!accept) {
       reason = await _askText(
         context,
-        title: 'ليش ما تقدر؟',
-        hint: 'مثل: عندنا عرس ذاك اليوم',
+        title: 'لماذا لا تستطيع؟',
+        hint: 'مثل: عندنا عرس ذلك اليوم',
       );
       if (reason == null || !context.mounted) return;
     }
@@ -221,7 +220,9 @@ class ProviderBookingAftercare extends StatelessWidget {
     _finish(
       context,
       done,
-      accept ? 'ثبّتنا الموعد الجديد، ووصلهم خبر.' : 'وصلهم ردك، والحجز باقي.',
+      accept
+          ? 'ثبّتنا الموعد الجديد، وأُبلغوا بذلك.'
+          : 'وصلهم ردك، والحجز باقٍ.',
       dashboard.errorMessage,
     );
   }
@@ -232,7 +233,7 @@ class ProviderBookingAftercare extends StatelessWidget {
       reason = await showJourneySheet<String>(
         context: context,
         builder: (sheetContext) => JourneySheetBody(
-          title: 'ليش ما صار؟',
+          title: 'لماذا لم يتم؟',
           children: [
             for (final entry in _notHappenedWords.entries) ...[
               JourneyOption(
@@ -257,7 +258,7 @@ class ProviderBookingAftercare extends StatelessWidget {
     _finish(
       context,
       done,
-      happened ? 'ألف مبروك! انسجّل إن العرس تم.' : 'انسجّل، ووصلهم خبر.',
+      happened ? 'ألف مبروك! سُجّل أن العرس تم.' : 'سُجّل، وأُبلغوا بذلك.',
       dashboard.errorMessage,
     );
   }
@@ -266,7 +267,7 @@ class ProviderBookingAftercare extends StatelessWidget {
     final link = await _askText(
       context,
       title: 'رابط التسليم',
-      hint: 'رابط التحميل لو عندك',
+      hint: 'رابط التحميل إن وُجد',
       optional: true,
     );
     if (link == null || !context.mounted) return;
@@ -276,7 +277,7 @@ class ProviderBookingAftercare extends StatelessWidget {
       link: link.isEmpty ? null : link,
     );
     if (!context.mounted) return;
-    _finish(context, done, 'وصله إنك سلّمت.', dashboard.errorMessage);
+    _finish(context, done, 'أُبلغوا بأنك سلّمت.', dashboard.errorMessage);
   }
 
   void _finish(BuildContext context, bool done, String success, String? error) {
@@ -286,7 +287,7 @@ class ProviderBookingAftercare extends StatelessWidget {
     } else {
       AarastToast.showError(
         context,
-        error ?? 'ما قدرنا نحفظ. مرة ثانية غالبًا تمشي.',
+        error ?? 'لم نتمكن من الحفظ. أعد المحاولة.',
       );
     }
   }
@@ -294,8 +295,8 @@ class ProviderBookingAftercare extends StatelessWidget {
 
 /// B-22: «ما صار» and why, in the provider's words.
 const _notHappenedWords = {
-  'CUSTOMER_NO_SHOW': 'العرس ما صار في موعده',
-  'WE_DID_NOT_ATTEND': 'ما قدرنا نحضر',
+  'CUSTOMER_NO_SHOW': 'العرس لم يتم في موعده',
+  'WE_DID_NOT_ATTEND': 'لم نتمكن من الحضور',
   'FORCE_MAJEURE': 'ظرف قاهر',
   'OFFICIAL_DECISION': 'قرار رسمي',
 };

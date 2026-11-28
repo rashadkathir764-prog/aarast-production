@@ -24,7 +24,7 @@ Future<void> showAarastShareSheet({
     builder: (_) => _ShareSheet(
       // Worded for the reader of the screen that opened it: the sheet's own
       // route sits above that screen's plan voice.
-      sendLabel: context.say('أرسل بالواتساب', 'أرسلي بالواتساب'),
+      sendLabel: context.say('أرسل على واتساب', 'أرسلي على واتساب'),
       title: title,
       buildText: buildText,
       switchLabel: switchLabel,
@@ -61,7 +61,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     if (opened) {
       Navigator.of(context).pop();
     } else {
-      AarastToast.showError(context, 'ما قدرنا نفتح واتساب على هذا الجوال.');
+      AarastToast.showError(context, 'لم نتمكن من فتح واتساب على هذا الجوال.');
     }
   }
 

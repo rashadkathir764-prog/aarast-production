@@ -33,7 +33,7 @@ Future<XFile?> pickReceiptImage(BuildContext context) async {
                 color: context.accent.primary,
                 soft: context.accent.primarySoft,
                 title: context.say('صوّر الإيصال', 'صوّري الإيصال'),
-                subtitle: 'بالكاميرا الحين',
+                subtitle: 'بالكاميرا الآن',
                 onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
               ),
               JourneyListRow(
@@ -93,7 +93,7 @@ Future<bool> saveReceiptImage(
     return false;
   } catch (_) {
     if (context.mounted) {
-      AarastToast.showError(context, 'ما قدرنا نحفظ الإيصال الحين');
+      AarastToast.showError(context, 'لم نتمكن من حفظ الإيصال الآن');
     }
     return false;
   }
@@ -104,7 +104,7 @@ Future<bool> saveReceiptImage(
       if (context.mounted) AarastToast.showError(context, error.message);
     }
   }
-  if (context.mounted) AarastToast.showSuccess(context, 'انحفظ الإيصال');
+  if (context.mounted) AarastToast.showSuccess(context, 'حُفظ الإيصال');
   return true;
 }
 
@@ -113,8 +113,8 @@ Future<bool> confirmRemoveReceipt(BuildContext context) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AarastDialog(
-      title: Text(context.say('تشيل الإيصال؟', 'تشيلين الإيصال؟')),
-      content: const Text('الصورة تنحذف، والدفعة تبقى.'),
+      title: Text(context.say('تحذف الإيصال؟', 'تحذفين الإيصال؟')),
+      content: const Text('تُحذف الصورة، والدفعة تبقى.'),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -124,7 +124,7 @@ Future<bool> confirmRemoveReceipt(BuildContext context) async {
           key: const ValueKey('receipt-remove-confirm'),
           style: FilledButton.styleFrom(backgroundColor: AarastV3Color.danger),
           onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(context.say('شيله', 'شيليه')),
+          child: Text(context.say('احذفه', 'احذفيه')),
         ),
       ],
     ),
@@ -176,8 +176,8 @@ Future<ReceiptViewerAction?> showReceiptViewer(
             padding: const EdgeInsets.all(AarastV3Space.x4),
             child: Text(
               context.say(
-                'انتهى الرابط. سكّر وافتح الإيصال مرة ثانية.',
-                'انتهى الرابط. سكّري وافتحي الإيصال مرة ثانية.',
+                'انتهى الرابط. أغلق وافتح الإيصال مجددًا.',
+                'انتهى الرابط. أغلقي وافتحي الإيصال مجددًا.',
               ),
             ),
           ),
@@ -190,7 +190,7 @@ Future<ReceiptViewerAction?> showReceiptViewer(
             onPressed: () =>
                 Navigator.of(dialogContext).pop(ReceiptViewerAction.remove),
             child: Text(
-              context.say('شيله', 'شيليه'),
+              context.say('احذفه', 'احذفيه'),
               style: const TextStyle(color: AarastV3Color.danger),
             ),
           ),
@@ -203,7 +203,7 @@ Future<ReceiptViewerAction?> showReceiptViewer(
         ],
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(context.say('سكّر', 'سكّري')),
+          child: Text(context.say('أغلق', 'أغلقي')),
         ),
       ],
     ),
@@ -272,7 +272,7 @@ class ReceiptThumb extends StatelessWidget {
     return Semantics(
       button: true,
       label: receipt == null
-          ? context.say('أضف إيصال', 'أضيفي إيصال')
+          ? context.say('أضف إيصالًا', 'أضيفي إيصالًا')
           : context.say('افتح الإيصال', 'افتحي الإيصال'),
       onTap: onTap,
       excludeSemantics: true,

@@ -850,7 +850,7 @@ export class MarketplaceService {
           throw new ConflictException({
             statusCode: 409,
             code: "REVIEW_HIDDEN",
-            message: "تقييمك مخفي بقرار فريق اعّرست، فما ينحذف ولا يظهر لأحد.",
+            message: "تقييمك مخفي بقرار فريق اعّرست، فلا يُحذف ولا يظهر لأحد.",
           });
         }
         await core.deleteProviderReview(tx, id);

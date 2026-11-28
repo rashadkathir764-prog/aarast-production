@@ -161,7 +161,7 @@ void main() {
     expect(Uri.parse(launched.single).path, '/967777000222');
     expect(text, startsWith('السلام عليكم، معك رشاد.'));
     // No chosen plan here, so its name is left out, not guessed.
-    expect(text, contains('هذي مهمتك:\nحجز القاعة'));
+    expect(text, contains('هذه مهمتك:\nحجز القاعة'));
 
     // «أنا» on an account plan is the reader's own account.
     final again = await _pumpAccount(tester);

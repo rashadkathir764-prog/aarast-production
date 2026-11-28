@@ -46,7 +46,7 @@ enum PlanEventType {
     dinner => 'العشاء',
     henna => 'الحناء',
     subhiya => 'الصبحية',
-    custom => 'مناسبة ثانية',
+    custom => 'مناسبة أخرى',
   };
 
   /// The kind's own word where the plan's words (D55) turned it into

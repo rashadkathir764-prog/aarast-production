@@ -94,13 +94,13 @@ class _AddProviderPackageScreenState extends State<AddProviderPackageScreen> {
                 else
                   AarastEmptyState(
                     icon: LucideIcons.fileClock,
-                    title: 'الباقات تنضاف بعد الموافقة',
+                    title: 'تُضاف الباقات بعد الموافقة',
                     message:
-                        'فريق اعّرست يراجع ملفك أول، وبعد ما نوافق تضيف باقاتك من هنا.',
+                        'فريق اعّرست يراجع ملفك أولًا، وبعد الموافقة تضيف باقاتك من هنا.',
                     action: FilledButton.icon(
                       onPressed: () => context.go(AppRouter.providerDashboard),
                       icon: const Icon(LucideIcons.layoutDashboard),
-                      label: const Text('ارجع للرئيسية'),
+                      label: const Text('ارجع إلى الرئيسية'),
                     ),
                   ),
               ],
@@ -118,9 +118,9 @@ class _AddProviderPackageScreenState extends State<AddProviderPackageScreen> {
                   // and «الباقات» read alike (finding 11).
                   const AarastV3FocusPrompt(
                     eyebrow: 'الباقة',
-                    question: 'ايش تجمع هذي الباقة؟',
+                    question: 'ماذا تجمع هذه الباقة؟',
                     supportingText:
-                        'الباقة تجمع خدماتك بسعر واحد، وتطلع لك في العرض السريع.',
+                        'الباقة تجمع خدماتك بسعر واحد، وتظهر لك في العرض السريع.',
                     icon: LucideIcons.package,
                   ),
                   if (_draft != null) ...[
@@ -162,7 +162,7 @@ class _AddProviderPackageScreenState extends State<AddProviderPackageScreen> {
                   const SizedBox(height: AarastV3Space.x2),
                   AarastDisclosureCard(
                     title: 'محتوى الباقة',
-                    subtitle: 'الخدمة اللي تتبعها، وايش يشمل',
+                    subtitle: 'الخدمة التي تتبعها، وما تشمله',
                     icon: LucideIcons.listChecks,
                     initiallyExpanded:
                         _serviceId != null ||
@@ -268,8 +268,8 @@ class _AddProviderPackageScreenState extends State<AddProviderPackageScreen> {
       final router = GoRouter.of(context);
       AarastFormSuccess.show(
         context,
-        message: 'انضافت الباقة.',
-        nextLabel: 'أضف باقة ثانية',
+        message: 'أُضيفت الباقة.',
+        nextLabel: 'أضف باقة أخرى',
         onNext: () => router.push(AppRouter.providerPackageNew),
       );
       context.go(AppRouter.providerDashboard);

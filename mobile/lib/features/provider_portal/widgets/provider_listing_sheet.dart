@@ -33,8 +33,8 @@ String? providerListingPriceError(String value) {
   if (normalized.isEmpty) return null;
   if (RegExp(r'^\d{1,12}$').hasMatch(normalized)) return null;
   return RegExp(r'^\d{1,12}\.\d+$').hasMatch(normalized)
-      ? 'المبلغ رقم صحيح، بدون كسور.'
-      : 'اكتب المبلغ أرقام بس.';
+      ? 'المبلغ رقم صحيح، بلا كسور.'
+      : 'اكتب المبلغ بالأرقام فقط.';
 }
 
 class _ListingSheet extends StatefulWidget {
@@ -104,9 +104,7 @@ class _ListingSheetState extends State<_ListingSheet> {
       if (ok) {
         _active = value;
       } else {
-        _error =
-            dashboard.errorMessage ??
-            'ما قدرنا نغيّرها، ومرة ثانية غالبًا تمشي.';
+        _error = dashboard.errorMessage ?? 'لم نتمكن من تغييرها. أعد المحاولة.';
       }
     });
   }
@@ -149,8 +147,7 @@ class _ListingSheetState extends State<_ListingSheet> {
     }
     setState(() {
       _saving = false;
-      _error =
-          dashboard.errorMessage ?? 'ما قدرنا نحفظ، ومرة ثانية غالبًا تمشي.';
+      _error = dashboard.errorMessage ?? 'لم نتمكن من الحفظ. أعد المحاولة.';
     });
   }
 
@@ -188,7 +185,7 @@ class _ListingSheetState extends State<_ListingSheet> {
           const SizedBox(height: AarastV3Space.x2),
           JourneyTextField(
             key: const Key('provider-listing-includes'),
-            label: 'ايش يشمل',
+            label: 'ما تشمله',
             controller: _includes,
             minLines: 2,
             maxLines: 4,
@@ -197,7 +194,7 @@ class _ListingSheetState extends State<_ListingSheet> {
           const SizedBox(height: AarastV3Space.x2),
           JourneyTextField(
             key: const Key('provider-listing-extra'),
-            label: _isService ? 'ملاحظة السعر' : 'المميزات · كل وحدة في سطر',
+            label: _isService ? 'ملاحظة السعر' : 'المميزات · كل واحدة في سطر',
             controller: _extra,
             minLines: _isService ? 1 : 2,
             maxLines: _isService ? 1 : 5,
@@ -216,8 +213,8 @@ class _ListingSheetState extends State<_ListingSheet> {
                 soft: _active ? AarastV3Color.primarySoft : AarastV3Color.line,
                 title: 'تظهر للعرسان',
                 subtitle: _active
-                    ? 'لو وقفتها ما تنحذف، وترجعها متى ما تشتي'
-                    : 'موقوفة، ما يشوفها أحد لين ترجعها',
+                    ? 'إن أوقفتها لا تُحذف، وتعيدها متى أردت'
+                    : 'موقوفة، لا يراها أحد حتى تعيدها',
                 onTap: _switching || _saving
                     ? null
                     : () => _setActive(!_active),

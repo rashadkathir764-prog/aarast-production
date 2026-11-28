@@ -43,7 +43,7 @@ void main() {
 
       expect(find.text('عندك خطة على هذا الجوال'), findsOneWidget);
       expect(
-        find.text('سويتها قبل ما تدخل. وحسابك فيه خطة من قبل.'),
+        find.text('أعددتها قبل أن تدخل. وفي حسابك خطة من قبل.'),
         findsOneWidget,
       );
       // D75: each plan by the name and city the person gave it.
@@ -57,7 +57,7 @@ void main() {
       // RA-MO-327: each side says the same facts, its name and its counts;
       // the phone's was a name against the account's counts.
       expect(find.text('5 بنود · 8 مهام'), findsOneWidget);
-      expect(find.text('14 بند · 23 مهمة'), findsOneWidget);
+      expect(find.text('14 بندًا · 23 مهمة'), findsOneWidget);
       // RA-MO-327: saving it is the sheet's action; dropping it is the quiet
       // way out, not a choice of the same weight («تجاهلها» beside it).
       expect(
@@ -69,7 +69,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('احفظها خطة ثانية'), findsOneWidget);
-      expect(find.text('مثلًا لو هي لعرس أخوك'), findsOneWidget);
+      expect(find.text('مثلًا إن كانت لعرس أخيك'), findsOneWidget);
       expect(find.text('تجاهلها'), findsNothing);
       expect(
         find.byWidgetPredicate(
@@ -79,7 +79,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('امسحها من الجوال'), findsOneWidget);
+      expect(find.text('احذفها من الجوال'), findsOneWidget);
       // Nothing is done for the person.
       expect(harness.plans.importCalls, 0);
       expect(find.text('عندك خطة على هذا الجوال'), findsOneWidget);
@@ -133,7 +133,7 @@ void main() {
         find.byKey(const ValueKey('local-plan-keep-for-owner')),
         findsOneWidget,
       );
-      expect(find.text('سويتها قبل ما تدخل.'), findsOneWidget);
+      expect(find.text('أعددتها قبل أن تدخل.'), findsOneWidget);
     },
   );
 
@@ -148,7 +148,7 @@ void main() {
     );
 
     expect(find.text('5 بنود · 8 مهام'), findsOneWidget);
-    expect(find.text('14 بند · 23 مهمة'), findsOneWidget);
+    expect(find.text('14 بندًا · 23 مهمة'), findsOneWidget);
     expect(harness.plans.summaryPlanIds, ['plan-open']);
   });
 
@@ -196,23 +196,23 @@ void main() {
   ) async {
     final harness = await _Harness.create(tester);
 
-    await tester.tap(find.text('امسحها من الجوال'));
+    await tester.tap(find.text('احذفها من الجوال'));
     await _settle(tester);
 
     // First confirmation was the choice; the second is asked.
-    expect(find.text('تمسح الخطة اللي على الجوال؟'), findsOneWidget);
+    expect(find.text('تحذف الخطة التي على الجوال؟'), findsOneWidget);
     expect(await harness.storage.loadGuestPlan(), isNotNull);
 
-    await tester.tap(find.text('لا، خلّها'));
+    await tester.tap(find.text('لا، أبقِها'));
     await _settle(tester);
-    expect(find.text('تمسح الخطة اللي على الجوال؟'), findsNothing);
+    expect(find.text('تحذف الخطة التي على الجوال؟'), findsNothing);
     expect(find.text('عندك خطة على هذا الجوال'), findsOneWidget);
     expect(await harness.storage.loadGuestPlan(), isNotNull);
     expect(harness.finished, isEmpty);
 
-    await tester.tap(find.text('امسحها من الجوال'));
+    await tester.tap(find.text('احذفها من الجوال'));
     await _settle(tester);
-    await tester.tap(find.text('إيه، امسحها'));
+    await tester.tap(find.text('نعم، احذفها'));
     await _settle(tester);
 
     expect(harness.finished, [null]);
@@ -306,21 +306,23 @@ void main() {
     final harness = await _Harness.create(tester, listFails: true);
     await _settle(tester);
 
-    expect(find.text('ما قدرنا نحفظها في حسابك'), findsOneWidget);
+    expect(find.text('لم نتمكن من حفظها في حسابك'), findsOneWidget);
     expect(
-      find.textContaining('ما قدرنا نشوف حسابك. تأكد من النت وجرّب مرة ثانية.'),
+      find.textContaining(
+        'لم نتمكن من قراءة حسابك. تحقّق من الاتصال ثم أعد المحاولة.',
+      ),
       findsOneWidget,
     );
     expect(find.textContaining('خطتك باقية على هذا الجوال'), findsOneWidget);
-    // RA-MO-327: «امسحها من الجوال» is offered under it, so it does not
+    // RA-MO-327: «احذفها من الجوال» is offered under it, so it does not
     // say the plan is never deleted until it is saved.
-    expect(find.textContaining('ما تنحذف إلا باختيارك'), findsOneWidget);
+    expect(find.textContaining('ولا تُحذف إلا باختيارك'), findsOneWidget);
     expect(find.textContaining('ما تنحذف لين'), findsNothing);
     expect(harness.plans.importCalls, 0);
     expect(await harness.storage.loadGuestPlan(), isNotNull);
 
     harness.plans.listFails = false;
-    await tester.tap(find.text('جرّب مرة ثانية'));
+    await tester.tap(find.text('أعد المحاولة'));
     await _settle(tester);
     expect(find.text('عندك خطة على هذا الجوال'), findsOneWidget);
   });
@@ -336,24 +338,24 @@ void main() {
       onImport: () => Future.error(_offline),
     );
 
-    expect(find.text('ما قدرنا نحفظها في حسابك'), findsOneWidget);
+    expect(find.text('لم نتمكن من حفظها في حسابك'), findsOneWidget);
     // The real cause, not «check the internet» in general.
-    expect(find.textContaining('ما فيه نت الحين'), findsOneWidget);
-    expect(find.text('جرّب مرة ثانية'), findsOneWidget);
-    expect(find.text('امسحها من الجوال'), findsOneWidget);
-    expect(find.text('افتح خطتك على الجوال الحين'), findsOneWidget);
+    expect(find.textContaining('لا اتصال الآن'), findsOneWidget);
+    expect(find.text('أعد المحاولة'), findsOneWidget);
+    expect(find.text('احذفها من الجوال'), findsOneWidget);
+    expect(find.text('افتح خطتك على الجوال الآن'), findsOneWidget);
     expect(harness.finished, isEmpty);
   });
 
   testWidgets('J1-01: offline, the account lookup says so too', (tester) async {
     await _Harness.create(tester, listFails: true, listError: _offline);
 
-    expect(find.textContaining('ما فيه نت الحين'), findsOneWidget);
-    expect(find.text('افتح خطتك على الجوال الحين'), findsOneWidget);
+    expect(find.textContaining('لا اتصال الآن'), findsOneWidget);
+    expect(find.text('افتح خطتك على الجوال الآن'), findsOneWidget);
   });
 
   testWidgets(
-    'J1-01: the plan opens on the phone with «ما انحفظت في حسابك بعد»',
+    'J1-01: the plan opens on the phone with «لم تُحفظ في حسابك بعد»',
     (tester) async {
       final harness = await _Harness.create(
         tester,
@@ -361,13 +363,13 @@ void main() {
         onImport: () => Future.error(_offline),
       );
 
-      await tester.tap(find.text('افتح خطتك على الجوال الحين'));
+      await tester.tap(find.text('افتح خطتك على الجوال الآن'));
       await _settle(tester);
 
       expect(find.byType(LocalGuestDashboardScreen), findsOneWidget);
-      expect(find.text('ما قدرنا نحفظها في حسابك'), findsNothing);
-      expect(find.text('ما انحفظت في حسابك بعد'), findsOneWidget);
-      expect(find.text('احفظها الحين'), findsOneWidget);
+      expect(find.text('لم نتمكن من حفظها في حسابك'), findsNothing);
+      expect(find.text('لم تُحفظ في حسابك بعد'), findsOneWidget);
+      expect(find.text('احفظها الآن'), findsOneWidget);
       // Remembered for this session, so the next home does not lock again.
       expect(harness.openedLocally, 1);
       expect(harness.finished, isEmpty);
@@ -375,13 +377,13 @@ void main() {
     },
   );
 
-  testWidgets('J1-01: «احفظها الحين» tries the account again', (tester) async {
+  testWidgets('J1-01: «احفظها الآن» tries the account again', (tester) async {
     final harness = await _Harness.create(
       tester,
       plans: const [],
       onImport: () => Future.error(_offline),
     );
-    await tester.tap(find.text('افتح خطتك على الجوال الحين'));
+    await tester.tap(find.text('افتح خطتك على الجوال الآن'));
     await _settle(tester);
     expect(harness.plans.importCalls, 1);
 
@@ -389,7 +391,7 @@ void main() {
 
     expect(harness.plans.importCalls, 2);
     // Still offline: the same three ways out, nothing lost.
-    expect(find.text('افتح خطتك على الجوال الحين'), findsOneWidget);
+    expect(find.text('افتح خطتك على الجوال الآن'), findsOneWidget);
     expect(await harness.storage.loadGuestPlan(), isNotNull);
   });
 
@@ -401,7 +403,7 @@ void main() {
       plans: const [],
       onImport: () => Future.error(_offline),
     );
-    await tester.tap(find.text('افتح خطتك على الجوال الحين'));
+    await tester.tap(find.text('افتح خطتك على الجوال الآن'));
     await _settle(tester);
     harness.plans.onImport = () async => _response('plan-new');
 
@@ -422,7 +424,7 @@ void main() {
 
       expect(harness.plans.importCalls, 1);
       expect(harness.finished, ['plan-new']);
-      expect(find.text('ما قدرنا نحفظها في حسابك'), findsNothing);
+      expect(find.text('لم نتمكن من حفظها في حسابك'), findsNothing);
     },
   );
 
@@ -437,8 +439,8 @@ void main() {
     );
 
     expect(find.byType(LocalGuestDashboardScreen), findsOneWidget);
-    expect(find.text('ما انحفظت في حسابك بعد'), findsOneWidget);
-    expect(find.text('ما قدرنا نحفظها في حسابك'), findsNothing);
+    expect(find.text('لم تُحفظ في حسابك بعد'), findsOneWidget);
+    expect(find.text('لم نتمكن من حفظها في حسابك'), findsNothing);
     expect(harness.finished, isEmpty);
   });
 
@@ -464,12 +466,9 @@ void main() {
       ),
     );
 
-    expect(
-      find.textContaining('فيه شي في خطتك ما قبله الحساب'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('في خطتك شيء لم يقبله الحساب'), findsOneWidget);
     expect(find.textContaining('راجع اللي كتبته'), findsNothing);
-    expect(find.text('افتح خطتك على الجوال الحين'), findsOneWidget);
+    expect(find.text('افتح خطتك على الجوال الآن'), findsOneWidget);
   });
 
   // RA-BE-65: the screen sends the plan as it is now, not as it was when
@@ -484,7 +483,7 @@ void main() {
       withDatabase: true,
       onImport: () => Future.error(_offline),
     );
-    await tester.tap(find.text('افتح خطتك على الجوال الحين'));
+    await tester.tap(find.text('افتح خطتك على الجوال الآن'));
     await _settle(tester);
 
     await harness.database!.saveCachedItem(
@@ -521,8 +520,8 @@ void main() {
 
       expect(find.text('خطتك في حسابك من قبل'), findsOneWidget);
       expect(find.textContaining('من محاولة قبل'), findsOneWidget);
-      expect(find.textContaining('ما ينحذف إلا باختيارك'), findsOneWidget);
-      expect(find.text('احفظ اللي على الجوال كخطة ثانية'), findsOneWidget);
+      expect(find.textContaining('ولا يُحذف إلا باختيارك'), findsOneWidget);
+      expect(find.text('احفظ خطة الجوال خطةً ثانية'), findsOneWidget);
       // Nothing left the phone, and nothing was decided for the person.
       expect(harness.finished, isEmpty);
       expect(await harness.storage.loadGuestPlan(), isNotNull);
@@ -548,7 +547,7 @@ const _offline = ApiException(
   isNetworkFailure: true,
 );
 
-/// «احفظها الحين» on the phone plan's home.
+/// «احفظها الآن» on the phone plan's home.
 Future<void> _tapStrip(WidgetTester tester) async {
   final strip = find.byKey(const Key('aarast-local-sync-action'));
   await tester.ensureVisible(strip);

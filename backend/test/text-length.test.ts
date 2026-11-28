@@ -87,6 +87,6 @@ test("an offer's line counts as the phone does", () => {
   );
   assert.throws(
     () => parseQuoteOfferLines([{ label: `${label}ا`, kind: 'INCLUDED' }]),
-    /120 حرف أو أقل/u,
+    /120 حرفًا أو أقل/u,
   );
 });

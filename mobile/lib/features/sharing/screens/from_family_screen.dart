@@ -13,7 +13,7 @@ import '../../auth/auth_api.dart' show AuthController, AuthStatus;
 
 /// The message the participant sends the groom or the bride to be added.
 const fromFamilyAskMessage =
-    'هلا، أشتي أساعد في ترتيب العرس. ممكن تضيفوني في اعّرست من «المشاركين» وترسلوا لي رابط الدعوة؟';
+    'مرحبًا، أريد المساعدة في ترتيب العرس. هل تضيفونني في اعّرست من «المشاركين» وترسلون لي رابط الدعوة؟';
 
 /// The private token inside an invite link, or the token itself when only it
 /// was pasted; null when the text holds no invite.
@@ -73,8 +73,7 @@ class _FromFamilyScreenState extends State<FromFamilyScreen> {
     if (!mounted) return;
     if (text.trim().isEmpty) {
       setState(
-        () =>
-            _error = 'ما في شي منسوخ. الرابط موجود في رسالة الدعوة على واتساب.',
+        () => _error = 'لا شيء منسوخ. الرابط في رسالة الدعوة على واتساب.',
       );
       return;
     }
@@ -86,7 +85,7 @@ class _FromFamilyScreenState extends State<FromFamilyScreen> {
     if (found == null) {
       setState(
         () => _error =
-            'هذا مش رابط دعوة. الرابط الكامل موجود في رسالة الدعوة على واتساب.',
+            'هذا ليس رابط دعوة. الرابط الكامل في رسالة الدعوة على واتساب.',
       );
       return;
     }
@@ -127,7 +126,7 @@ class _FromFamilyScreenState extends State<FromFamilyScreen> {
           JourneyStepBar(onBack: () => context.popOrGo(AppRouter.welcome)),
           const JourneyEntryQuestion(
             question: 'معك رابط دعوة؟',
-            help: 'يوصل على واتساب من صاحب خطة العرس.',
+            help: 'يصل على واتساب من صاحب خطة العرس.',
           ),
           const SizedBox(height: AarastV3Space.x5),
           JourneyTextField(
@@ -147,7 +146,7 @@ class _FromFamilyScreenState extends State<FromFamilyScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x1),
             child: Text(
-              'الدخول بنفس الرقم اللي وصلته الدعوة.',
+              'الدخول بالرقم نفسه الذي وصلته الدعوة.',
               style: JourneyType.of(
                 JourneyType.small,
                 color: AarastV3Color.textMuted,
@@ -160,7 +159,7 @@ class _FromFamilyScreenState extends State<FromFamilyScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ما في رابط؟',
+                  'ليس معك رابط؟',
                   style: JourneyType.of(
                     JourneyType.lead,
                     weight: JourneyType.bold,

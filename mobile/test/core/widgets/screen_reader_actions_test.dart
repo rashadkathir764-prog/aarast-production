@@ -170,7 +170,7 @@ void main() {
           .label,
       // D129: the shared money tool counts by Arabic's forms.
       'المال، ميزانيتك 8 ملايين ريال يمني، '
-      'لسا ما سجلت اتفاقات. أول ما تتفق مع مزود، سجّله ونقول لك كم باقي.',
+      'لم تسجّل اتفاقات بعد. حين تتفق مع مزوّد سجّله، فنخبرك بالمتبقي.',
     );
     expectEveryButtonActs();
     semantics.dispose();
@@ -182,7 +182,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     final home = await _pumpHome(tester);
 
-    await _press(tester, 'مرحلتك البداية. شوف المراحل');
+    await _press(tester, 'مرحلتك البداية. اعرض المراحل');
     expect(
       find.byKey(const ValueKey('aarast-dashboard-moments-sheet')),
       findsOneWidget,
@@ -197,17 +197,17 @@ void main() {
     final semantics = tester.ensureSemantics();
     final home = await _pumpHome(tester);
 
-    await _press(tester, 'القاعة، ما اتفقت مع أحد بعد');
+    await _press(tester, 'القاعة، لم تتفق مع أحد بعد');
     expect(home.suggestion, 1);
 
     await _press(tester, 'خيارات القاعة');
     expect(home.suggestion, 1);
     expectEveryButtonActs();
-    await _press(tester, 'ما أحتاج القاعة');
+    await _press(tester, 'لا أحتاج القاعة');
     expect(home.answers, ['NOT_NEEDED']);
 
     await _press(tester, 'خيارات القاعة');
-    await _press(tester, 'القاعة بعدين');
+    await _press(tester, 'القاعة لاحقًا');
     expect(home.answers, ['NOT_NEEDED', 'LATER']);
     semantics.dispose();
   });

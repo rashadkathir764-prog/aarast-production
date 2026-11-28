@@ -110,7 +110,7 @@ class _BudgetCategoryDetailsScreenState
             : JourneyListPhase.error,
         section: JourneySection.money,
         emptyIcon: LucideIcons.tag,
-        emptyTitle: 'هذا البند ما عاد موجود',
+        emptyTitle: 'هذا البند لم يعد موجودًا',
         emptyAction: context.say('ارجع', 'ارجعي'),
         onEmptyAction: () =>
             context.popOrGo(AppRouter.money(widget.weddingPlanId)),
@@ -186,7 +186,7 @@ class _BudgetCategoryDetailsScreenState
           ],
           if (over > 0 && provider.canManageBudget) ...[
             const SizedBox(height: AarastV3Space.x2),
-            JourneySectionTitle(context.say('ايش تسوي؟', 'ايش تسوين؟')),
+            JourneySectionTitle(context.say('ماذا تفعل؟', 'ماذا تفعلين؟')),
             _OverChoices(
               over: over,
               overLabel: _plain(over, currency),
@@ -239,7 +239,7 @@ class _BudgetCategoryDetailsScreenState
           ],
           // Before any agreement: where its offers are, or where to find one.
           if (costs.isEmpty && market != null) ...[
-            const JourneySectionTitle('من السوق'),
+            const JourneySectionTitle('من المزوّدين'),
             _ItemMarketRow(
               row: market,
               itemName: category.name,
@@ -254,11 +254,11 @@ class _BudgetCategoryDetailsScreenState
           if (costs.isNotEmpty) ...[
             JourneySectionTitle(
               category.isMahr
-                  ? 'الاتفاق مع أهل العروسة'
+                  ? 'الاتفاق مع أهل العروس'
                   : costs.length > 1
                   ? 'الاتفاقات'
                   : 'الاتفاق',
-              action: canManage && !category.isMahr ? 'اتفاق ثاني' : null,
+              action: canManage && !category.isMahr ? 'اتفاق آخر' : null,
               onAction: canManage && !category.isMahr
                   ? () => _addCost(category)
                   : null,
@@ -286,7 +286,7 @@ class _BudgetCategoryDetailsScreenState
           ],
           if (dues.isNotEmpty) ...[
             JourneySectionTitle(
-              'الجاي عليه',
+              'المستحق عليه',
               action: money(
                 dues.fold<num>(0, (sum, line) => sum + moneyValue(line.amount)),
               ),
@@ -312,12 +312,12 @@ class _BudgetCategoryDetailsScreenState
             JourneySectionTitle(
               category.isMahr
                   ? context.ownerDid(
-                      'اللي سلّمته',
-                      'اللي سلّمتيه',
-                      groom: 'اللي انسلّم',
-                      bride: 'اللي انسلّم',
+                      'ما سلّمته',
+                      'ما سلّمتِه',
+                      groom: 'ما سُلّم',
+                      bride: 'ما سُلّم',
                     )
-                  : 'اللي اندفع',
+                  : 'المدفوع',
               action: money(item?.paid ?? category.paid),
               actionColor: AarastV3Color.textMuted,
             ),
@@ -367,20 +367,20 @@ class _BudgetCategoryDetailsScreenState
                   // D114: where the groom put it.
                   ? (summary.budget.includesMahr
                         ? 'من الميزانية'
-                        : 'برا الميزانية')
+                        : 'خارج الميزانية')
                   : costs.isEmpty
                   ? context.ownerDid(
-                      'ما اتفقت بعد',
-                      'ما اتفقتِ بعد',
+                      'لم تتفق بعد',
+                      'لم تتفقي بعد',
                       groom: 'بدون اتفاق بعد',
                       bride: 'بدون اتفاق بعد',
                     )
                   : arabicCount(
                       costs.length,
                       one: 'اتفاق واحد',
-                      two: 'اتفاقين',
+                      two: 'اتفاقان',
                       few: 'اتفاقات',
-                      many: 'اتفاق',
+                      many: 'اتفاقًا',
                     ),
               onBack: () =>
                   context.popOrGo(AppRouter.money(widget.weddingPlanId)),
@@ -480,7 +480,7 @@ class _BudgetCategoryDetailsScreenState
       ),
     );
     if (saved == true && mounted) {
-      AarastToast.showSuccess(context, provider.savedMessage('انحفظ التقدير'));
+      AarastToast.showSuccess(context, provider.savedMessage('حُفظ التقدير'));
     }
   }
 
@@ -551,7 +551,7 @@ class _BudgetCategoryDetailsScreenState
     switch (choice) {
       case _RemoveChoice.remove:
         if (await provider.deleteCategory(category) && mounted) {
-          AarastToast.showSuccess(context, 'انشال البند');
+          AarastToast.showSuccess(context, 'حُذف البند');
           context.pop(true);
         }
       case _RemoveChoice.keepWithoutAmount:

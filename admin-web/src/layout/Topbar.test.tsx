@@ -42,7 +42,7 @@ describe('Topbar', () => {
     renderTopbar('/providers/applications');
 
     expect(screen.getByRole('navigation', { name: 'مسار الصفحة' })).toHaveTextContent(
-      'لوحة الإدارة / المزودين',
+      'لوحة الإدارة / المزوّدون',
     );
   });
 
@@ -50,9 +50,9 @@ describe('Topbar', () => {
     renderTopbar('/providers/applications/provider-1');
 
     expect(screen.getByRole('navigation', { name: 'مسار الصفحة' })).toHaveTextContent(
-      'لوحة الإدارة / المزودين / تفاصيل طلب',
+      'لوحة الإدارة / المزوّدون / تفاصيل طلب',
     );
-    expect(screen.getByRole('link', { name: 'المزودين' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'المزوّدون' })).toHaveAttribute(
       'href',
       '/providers/applications',
     );

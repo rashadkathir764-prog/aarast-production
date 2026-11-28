@@ -61,17 +61,17 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('متأكد يا محمد؟'), findsOneWidget);
-      expect(find.text('خطتك ومالك ومهامك وضيوفك تنحذف كلها'), findsOneWidget);
+      expect(find.text('تُحذف خطتك ومالك ومهامك وضيوفك كلها'), findsOneWidget);
       expect(
-        find.text('صالح والوالد يطلعون من الخطة، ويوصلهم تنبيه'),
+        find.text('صالح والوالد يخرجون من الخطة، ويصلهم إشعار'),
         findsOneWidget,
       );
       expect(
-        find.text('الحجوزات المؤكدة تنلغي، ونبلّغ المزودين'),
+        find.text('الحجوزات المؤكدة تُلغى، ونبلّغ المزوّدين'),
         findsOneWidget,
       );
       expect(
-        find.text('عندك 30 يومًا ترجع فيها لو غيّرت رأيك'),
+        find.text('يمكنك التراجع خلال 30 يومًا إن غيّرت رأيك'),
         findsOneWidget,
       );
 
@@ -120,12 +120,12 @@ void main() {
     await tester.pumpWidget(world.app(const DeleteAccountScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('حسابك وبياناتك تنحذف كلها'), findsOneWidget);
+    expect(find.text('يُحذف حسابك وبياناتك كلها'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('delete-account-blocked')),
       findsOneWidget,
     );
-    expect(find.textContaining('3 حجوزات جاية'), findsOneWidget);
+    expect(find.textContaining('3 حجوزات في الأيام القادمة'), findsOneWidget);
 
     await tester.enterText(
       find.descendant(
@@ -140,7 +140,7 @@ void main() {
     expect(world.repository.requestCalls, 0);
   });
 
-  // RA-MO-160: unread, the switch said «الاسم الأول بس» as if known.
+  // RA-MO-160: unread, the switch said «الاسم الأول فقط» as if known.
   testWidgets('w40 says when the review name could not be read', (
     tester,
   ) async {
@@ -150,8 +150,8 @@ void main() {
     await tester.pumpWidget(world.app(const PrivacyScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('ما قدرنا نقرأ اختيارك الحين'), findsOneWidget);
-    expect(find.text('الاسم الأول بس'), findsNothing);
+    expect(find.text('لم نتمكن من قراءة اختيارك الآن'), findsOneWidget);
+    expect(find.text('الاسم الأول فقط'), findsNothing);
     await tester.pump(const Duration(seconds: 5));
   });
 
@@ -174,7 +174,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('أرسل تقارير الأعطال'), findsOneWidget);
-      expect(find.text('اسمك كامل'), findsOneWidget);
+      expect(find.text('اسمك كاملًا'), findsOneWidget);
       // No open plan here: the assistant's row waits for one.
       expect(find.byKey(const ValueKey('privacy-assistant')), findsNothing);
 
@@ -186,7 +186,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(world.settings.savedReviewFirstNameOnly, [true]);
-      expect(find.text('الاسم الأول بس'), findsOneWidget);
+      expect(find.text('الاسم الأول فقط'), findsOneWidget);
 
       await tester.tap(
         find.descendant(
@@ -310,16 +310,16 @@ void _pendingScreenTests() {
     await tester.pumpWidget(world.app(const DeletionPendingScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('حسابك ينحذف بعد 27 يومًا'), findsOneWidget);
+    expect(find.text('حسابك يُحذف بعد 27 يومًا'), findsOneWidget);
     expect(
       find.text(
-        'طلبت الحذف 19 أكتوبر. لين 18 نوفمبر تقدر ترجع وكل شيء كما هو.',
+        'طلبت الحذف 19 أكتوبر. حتى 18 نوفمبر يمكنك التراجع وكل شيء كما هو.',
       ),
       findsOneWidget,
     );
-    expect(find.text('تراجعت، رجّع حسابي'), findsOneWidget);
+    expect(find.text('تراجعت، أعيدوا حسابي'), findsOneWidget);
     expect(
-      find.text('ما أحد يقدر يدخل خطتك خلال هذي المدة، ولا توصلك تذكيرات.'),
+      find.text('لا أحد يستطيع دخول خطتك خلال هذه المدة، ولا تصلك تذكيرات.'),
       findsOneWidget,
     );
   });
@@ -348,7 +348,7 @@ void _pendingScreenTests() {
     await tester.tap(find.byKey(const Key('deletion-pending-sign-out')));
     await tester.pumpAndSettle();
     expect(
-      find.text('تغييرين على جوالك ما انرسل، ويضيع لو طلعت الحين.'),
+      find.text('تغييران على جوالك لم يُرسل، ويضيع إن خرجت الآن.'),
       findsOneWidget,
     );
     await tester.tap(find.text('رجوع'));

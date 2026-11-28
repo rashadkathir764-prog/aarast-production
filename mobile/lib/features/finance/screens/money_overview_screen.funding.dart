@@ -48,19 +48,19 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
     final yes = await showJourneySheet<bool>(
       context: context,
       builder: (sheet) => JourneySheetBody(
-        title: 'وصلت ${source.sourceName}؟',
+        title: 'وصل موعود ${source.sourceName}؟',
         subtitle:
-            '${_figure(sheet, source.amount, currency)} تنحسب في «معك» من اليوم.',
+            '${_figure(sheet, source.amount, currency)} تُحسب في «معك» من اليوم.',
         children: [
           JourneyButton(
             key: const ValueKey('money-pledge-arrived-yes'),
-            label: 'إيه، وصلت',
+            label: 'نعم، وصل',
             onPressed: () => Navigator.of(sheet).pop(true),
           ),
           const SizedBox(height: AarastV3Space.x2),
           Center(
             child: JourneyTextAction(
-              label: 'لا، لسّا',
+              label: 'لا، ليس بعد',
               color: AarastV3Color.textMuted,
               onPressed: () => Navigator.of(sheet).pop(false),
             ),
@@ -77,8 +77,8 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
         context,
         funding.errorMessage ??
             context.say(
-              'ما انحفظت. جرّب مرة ثانية.',
-              'ما انحفظت. جرّبي مرة ثانية.',
+              'لم يُحفظ التغيير. أعد المحاولة.',
+              'لم يُحفظ التغيير. أعيدي المحاولة.',
             ),
       );
       return;
@@ -135,12 +135,12 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
               section: JourneySection.money,
               emptyIcon: LucideIcons.piggyBank,
               emptyTitle: context.say(
-                'من فين بتجيب فلوس العرس؟',
-                'من فين بتجيبين فلوس العرس؟',
+                'من أين ستأتي بمال العرس؟',
+                'من أين ستأتين بمال العرس؟',
               ),
               // Why record it, said before asking (Rashad 2026-11-17).
               emptyMessage:
-                  'مدخرات، دعم الأهل، سلفة أو وعد. منها نقول لك إذا تكفي دفعاتك في مواعيدها.',
+                  'مدخرات، دعم الأهل، سُلفة أو مال موعود. منها نخبرك إن كانت تكفي دفعاتك في مواعيدها.',
               emptyAction: context.say('سجّل أول مصدر', 'سجّلي أول مصدر'),
               onEmptyAction: _openSources,
               onRetry: () => provider?.load(widget.planId),
@@ -169,7 +169,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'معك الحين',
+                'معك الآن',
                 style: JourneyType.of(
                   JourneyType.small,
                   color: AarastV3Color.textMuted,
@@ -185,7 +185,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
                 ),
               ),
               Text(
-                'وصلك ${money(receivedTotal)} − ${context.say('صرفت', 'صرفتِ')} منها ${money(out)}',
+                'وصلك ${money(receivedTotal)} − ${context.say('صرفت', 'صرفتِ')} منه ${money(out)}',
                 key: const ValueKey('money-cash-how'),
                 style: JourneyType.of(
                   JourneyType.small,
@@ -211,7 +211,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
                   ),
                   if (moneyValue(funding.loanOutstanding) > 0)
                     Text(
-                      '${context.ownerDid('سلف ترجعها', 'سلف ترجعينها', groom: 'سلف يرجعها العريس', bride: 'سلف ترجعها العروسة')} ${money(funding.loanOutstanding)}',
+                      '${context.ownerDid('سُلف تردّها', 'سُلف تردّينها', groom: 'سُلف يردّها العريس', bride: 'سُلف تردّها العروس')} ${money(funding.loanOutstanding)}',
                       style: JourneyType.of(
                         JourneyType.small,
                         weight: JourneyType.bold,
@@ -276,7 +276,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
                           source.sourceName.trim())
                         fundingKindChoice(source.kind, context.journeyProfile),
                       if (source.isLoan)
-                        context.say('ترجعها', 'ترجعينها')
+                        context.say('تردّها', 'تردّينها')
                       else if (source.note?.trim().isNotEmpty == true)
                         source.note!.trim(),
                     ].join(' · '),
@@ -320,7 +320,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
         ..._family(context, family, currency),
         if (loans.isNotEmpty) ...[
           JourneySectionTitle(
-            'ديون السلف',
+            'المتبقي من السُّلف',
             action: money(funding.loanOutstanding),
             actionColor: AarastV3Color.textMuted,
           ),
@@ -338,7 +338,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
         Center(
           child: JourneyTextAction(
             key: const ValueKey('money-sources-add'),
-            label: context.say('أضف مصدر', 'أضيفي مصدر'),
+            label: context.say('أضف مصدرًا', 'أضيفي مصدرًا'),
             icon: LucideIcons.plus,
             color: context.accent.primary,
             onPressed: _openSources,
@@ -362,7 +362,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
     final facts = [
       if (moneyValue(person.gave) > 0) 'وصلك ${money(person.gave)}',
       if (moneyValue(person.paid) > 0) 'مدفوع للمحلات ${money(person.paid)}',
-      if (moneyValue(person.left) > 0) 'باقي ${money(person.left)}',
+      if (moneyValue(person.left) > 0) 'المتبقي ${money(person.left)}',
       if (promised > 0 && done > 0) 'موعود ${money(promised)}',
     ];
     return JourneyListRow(
@@ -378,7 +378,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
             bridePlan: profile.isBride,
             owner: profile.readerIsOwner,
           ),
-      subtitle: facts.isEmpty ? 'ما وصل شي بعد' : facts.join(' · '),
+      subtitle: facts.isEmpty ? 'لم يصل شيء بعد' : facts.join(' · '),
       subtitleMaxLines: 2,
       trailing: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -389,7 +389,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
             style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
           ),
           Text(
-            done > 0 ? 'لين الحين' : 'موعود',
+            done > 0 ? 'حتى الآن' : 'موعود',
             style: JourneyType.of(
               JourneyType.caption,
               color: AarastV3Color.textMuted,
@@ -425,7 +425,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
       Padding(
         padding: const EdgeInsets.only(top: AarastV3Space.x2),
         child: Text(
-          'اللي وصلك منهم داخل في «وصلك». واللي دفعوه للمحلات مباشرة ما مر من جيبك، فما ينحسب فيه.',
+          'ما وصلك منهم داخل في «وصلك». وما دفعوه للمحلات مباشرة لم يمرّ بيدك، فلا يُحسب فيه.',
           style: JourneyType.of(
             JourneyType.small,
             color: AarastV3Color.textMuted,
@@ -465,11 +465,11 @@ class _PledgeRow extends StatelessWidget {
       title: source.sourceName,
       subtitle: late
           ? (day == null
-                ? 'تأخرت عن موعدها'
-                : 'موعدها كان ${formatArabicDayMonth(day)}')
+                ? 'تأخر عن موعده'
+                : 'كان موعده ${formatArabicDayMonth(day)}')
           : day == null
-          ? 'ما تحدد موعدها'
-          : 'موعدها ${formatArabicDayMonth(day)}',
+          ? 'لم يُحدد موعده'
+          : 'موعده ${formatArabicDayMonth(day)}',
       subtitleMaxLines: 2,
       // RA-MO-361: «وصلت؟» is its own button beside the row's, and the
       // amount is heard with it.
@@ -485,7 +485,7 @@ class _PledgeRow extends StatelessWidget {
           ),
           JourneyTextAction(
             key: ValueKey('money-pledge-arrived-${source.id}'),
-            label: 'وصلت؟',
+            label: 'وصل؟',
             color: context.accent.primary,
             onPressed: onArrived,
           ),
@@ -531,7 +531,7 @@ class _LoanTrack extends StatelessWidget {
     final left = loan.loanLeft;
     return AarastPressable(
       onTap: onTap,
-      semanticLabel: '${loan.sourceName}، باقي ${money(left)}',
+      semanticLabel: '${loan.sourceName}، المتبقي ${money(left)}',
       child: JourneyBox(
         padding: const EdgeInsets.all(AarastV3Space.x3),
         child: Column(
@@ -551,7 +551,7 @@ class _LoanTrack extends StatelessWidget {
                 const SizedBox(width: AarastV3Space.x2),
                 Flexible(
                   child: Text(
-                    'باقي ${money(left)}',
+                    'المتبقي ${money(left)}',
                     textAlign: TextAlign.end,
                     style: JourneyType.of(
                       JourneyType.body,
@@ -564,16 +564,16 @@ class _LoanTrack extends StatelessWidget {
             Text(
               repayments.isEmpty
                   ? context.say(
-                      'ما حطيت لها مواعيد سداد',
-                      'ما حطيتِ لها مواعيد سداد',
+                      'لم تحدد لها مواعيد سداد',
+                      'لم تحددي لها مواعيد سداد',
                     )
                   : next == null
-                  ? context.say('خلّصتها', 'خلّصتيها')
+                  ? context.say('سدّدتها', 'سدّدتِها')
                   : [
                       if (next.dueDate case final day?)
-                        'الجاية ${formatArabicDayMonth(day)}',
+                        'القادمة ${formatArabicDayMonth(day)}',
                       if (last?.dueDate case final day?)
-                        'تخلص في ${arabicMonthName(day.month)}',
+                        'تنتهي في ${arabicMonthName(day.month)}',
                     ].join(' · '),
               style: JourneyType.of(
                 JourneyType.small,

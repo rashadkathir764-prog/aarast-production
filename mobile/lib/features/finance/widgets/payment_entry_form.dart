@@ -169,7 +169,7 @@ class _PaymentEntryFormState extends State<PaymentEntryForm> {
     }
     if (amount > _remaining) {
       final cost = widget.cost;
-      return 'أكثر من الباقي ${restOnWhom(cost.payer, cost.payerName, context.journeyProfile)} (${_plain(_remaining)})';
+      return 'أكثر من المتبقي ${restOnWhom(cost.payer, cost.payerName, context.journeyProfile)} (${_plain(_remaining)})';
     }
     return null;
   }
@@ -233,8 +233,8 @@ class _PaymentEntryFormState extends State<PaymentEntryForm> {
         context,
         context.read<FinanceProvider?>()?.errorMessage ??
             context.say(
-              'ما انحفظت الدفعة. جرّب مرة ثانية.',
-              'ما انحفظت الدفعة. جرّبي مرة ثانية.',
+              'لم تُحفظ الدفعة. أعد المحاولة.',
+              'لم تُحفظ الدفعة. أعيدي المحاولة.',
             ),
       );
       return;
@@ -256,7 +256,7 @@ class _PaymentEntryFormState extends State<PaymentEntryForm> {
         context,
         // One wording for both readers: nothing in it is addressed to a
         // person, so say() only promised a difference that is not there.
-        'الدفعة انحفظت في جوالك. الإيصال ينضاف من تفاصيلها لما يرجع النت.',
+        'حُفظت الدفعة في جوالك. يُضاف الإيصال من تفاصيلها حين يعود الاتصال.',
       );
       return;
     }
@@ -305,10 +305,10 @@ class _PaymentEntryFormState extends State<PaymentEntryForm> {
                   helper: typed == null || typed <= 0 || typed > _remaining
                       ? null
                       : typed < due
-                      ? 'تنسجل جزء من الموعد، ويبقى عليه ${_plain(due - typed)} بنفس اليوم'
+                      ? 'تُسجَّل جزءًا من الموعد، ويبقى عليه ${_plain(due - typed)} في اليوم نفسه'
                       : typed == due
-                      ? 'يندفع الموعد كامل'
-                      : 'يندفع الموعد كامل، و${_plain(typed - due)} زيادة تنحسب من باقي الاتفاق',
+                      ? 'يُدفع الموعد كاملًا'
+                      : 'يُدفع الموعد كاملًا، و${_plain(typed - due)} زيادة تُحسب من المتبقي على الاتفاق',
                   onChanged: (_) => setState(() => _amountError = null),
                 ),
                 const SizedBox(height: AarastV3Space.x2),
@@ -331,7 +331,7 @@ class _PaymentEntryFormState extends State<PaymentEntryForm> {
                     if (_remaining > due)
                       JourneyChip(
                         key: const ValueKey('payment-amount-remaining'),
-                        label: 'الباقي كامل · ${_plain(_remaining)}',
+                        label: 'المتبقي كاملًا · ${_plain(_remaining)}',
                         selected: typed == _remaining.round(),
                         onTap: () {
                           _amountController.text = formatMoneyInputValue(
@@ -382,7 +382,7 @@ class _PaymentEntryFormState extends State<PaymentEntryForm> {
                   children: [
                     JourneyChip(
                       key: const ValueKey('payment-amount-remaining'),
-                      label: 'الباقي كامل · ${_plain(_remaining)}',
+                      label: 'المتبقي كاملًا · ${_plain(_remaining)}',
                       selected: typed == _remaining.round(),
                       onTap: () {
                         _amountController.text = formatMoneyInputValue(
@@ -498,12 +498,12 @@ class _ReceiptPick extends StatelessWidget {
         const SizedBox(width: AarastV3Space.x2),
         Expanded(
           child: Text(
-            'الإيصال جاهز، ينحفظ مع الدفعة',
+            'الإيصال جاهز، يُحفظ مع الدفعة',
             style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
           ),
         ),
         JourneyTextAction(
-          label: context.say('شيله', 'شيليه'),
+          label: context.say('أزله', 'أزيليه'),
           color: AarastV3Color.danger,
           onPressed: onClear,
         ),

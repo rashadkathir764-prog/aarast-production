@@ -158,7 +158,7 @@ class _AddParticipantSheetState extends State<_AddParticipantSheet> {
     return JourneySheetBody(
       title: _fromContact && name.isNotEmpty
           ? '${context.say('أضف', 'أضيفي')} $name'
-          : context.say('أضف مشارك', 'أضيفي مشارك'),
+          : context.say('أضف مشاركًا', 'أضيفي مشاركًا'),
       // The number reads left to right inside the Arabic line (g06).
       subtitle: _fromContact && phone != null
           ? PhoneNumberUtils.isolateLtr(phone)
@@ -267,24 +267,24 @@ class _AddParticipantSheetState extends State<_AddParticipantSheet> {
     final to = toPerson(_inviteeName(invite));
     final note = switch (invite.deliveryStatus) {
       'UNCERTAIN' => context.say(
-        'ما تأكدنا إنها وصلت $to على واتساب. انسخ الرابط وأرسله بنفسك.',
-        'ما تأكدنا إنها وصلت $to على واتساب. انسخي الرابط وأرسليه بنفسك.',
+        'لم نتأكد من وصولها $to على واتساب. انسخ الرابط وأرسله بنفسك.',
+        'لم نتأكد من وصولها $to على واتساب. انسخي الرابط وأرسليه بنفسك.',
       ),
       'PENDING' => context.say(
-        'نرسلها $to على واتساب الحين. وتقدر تنسخ الرابط وترسله بنفسك.',
-        'نرسلها $to على واتساب الحين. وتقدرين تنسخين الرابط وترسلينه بنفسك.',
+        'نرسلها $to على واتساب الآن. ويمكنك نسخ الرابط وإرساله بنفسك.',
+        'نرسلها $to على واتساب الآن. ويمكنكِ نسخ الرابط وإرساله بنفسك.',
       ),
       _ => context.say(
-        'ما قدرنا نرسلها على واتساب. انسخ الرابط وأرسله $to بأي طريقة.',
-        'ما قدرنا نرسلها على واتساب. انسخي الرابط وأرسليه $to بأي طريقة.',
+        'لم نتمكن من إرسالها على واتساب. انسخ الرابط وأرسله $to بأي طريقة.',
+        'لم نتمكن من إرسالها على واتساب. انسخي الرابط وأرسليه $to بأي طريقة.',
       ),
     };
     return JourneySheetBody(
       key: const ValueKey('invite-created-view'),
       title: 'الدعوة جاهزة',
       subtitle: context.say(
-        'الدخول بالرقم اللي كتبته، والرابط يشتغل 7 أيام',
-        'الدخول بالرقم اللي كتبتيه، والرابط يشتغل 7 أيام',
+        'الدخول بالرقم الذي كتبته، والرابط يعمل 7 أيام',
+        'الدخول بالرقم الذي كتبتِه، والرابط يعمل 7 أيام',
       ),
       children: [
         JourneyNote(
@@ -382,7 +382,10 @@ class _AddParticipantSheetState extends State<_AddParticipantSheet> {
     final gender = _gender;
     if (gender == null) {
       setState(() {
-        _genderError = context.say('اختر ذكر أو أنثى', 'اختاري ذكر أو أنثى');
+        _genderError = context.say(
+          'اختر ذكرًا أو أنثى',
+          'اختاري ذكرًا أو أنثى',
+        );
         _error = null;
       });
       return;
@@ -404,9 +407,9 @@ class _AddParticipantSheetState extends State<_AddParticipantSheet> {
       setState(() {
         _sending = false;
         _error =
-            '${her ? 'دعوتها' : 'دعوته'} محفوظة وأرسلناها قبل شوي. '
-            '${context.say('تقدر ترسل', 'تقدرين ترسلين')} '
-            '${her ? 'لها' : 'له'} رابط جديد بعد '
+            '${her ? 'دعوتها' : 'دعوته'} محفوظة وأرسلناها قبل قليل. '
+            '${context.say('يمكنك أن ترسل', 'يمكنكِ أن ترسلي')} '
+            '${her ? 'لها' : 'له'} رابطًا جديدًا بعد '
             '${waiting.deliveryRetryRemainingSeconds} ثانية.';
       });
       return;
@@ -446,8 +449,8 @@ class _AddParticipantSheetState extends State<_AddParticipantSheet> {
         _error =
             provider.errorMessage ??
             context.say(
-              'ما قدرنا نرسل الدعوة. جرّب مرة ثانية.',
-              'ما قدرنا نرسل الدعوة. جرّبي مرة ثانية.',
+              'لم نتمكن من إرسال الدعوة. أعد المحاولة.',
+              'لم نتمكن من إرسال الدعوة. أعيدي المحاولة.',
             );
       });
       return;

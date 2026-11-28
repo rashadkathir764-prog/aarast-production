@@ -58,7 +58,7 @@ class ProviderShareScreen extends StatelessWidget {
                       horizontal: AarastV3Space.x1,
                     ),
                     child: Text(
-                      'البطاقة تنحط في حالتك صورة، أو كلامها ينرسل في واتساب.',
+                      'ضع البطاقة صورةً في حالتك، أو أرسل نصها في واتساب.',
                       style: JourneyType.of(
                         JourneyType.small,
                         color: AarastV3Color.textMuted,
@@ -98,7 +98,7 @@ class ProviderShareScreen extends StatelessWidget {
   ) async {
     final opened = await (share ?? shareOnWhatsApp)(providerShareText(profile));
     if (!opened && context.mounted) {
-      AarastToast.showError(context, 'ما قدرنا نفتح واتساب في جوالك.');
+      AarastToast.showError(context, 'لم نتمكن من فتح واتساب في جوالك.');
     }
   }
 }

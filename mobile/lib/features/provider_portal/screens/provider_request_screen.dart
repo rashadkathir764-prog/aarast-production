@@ -216,7 +216,7 @@ class _NewRequest extends StatelessWidget {
                     key: const Key('provider-request-ask'),
                     // D55: the customer's gender is not known to the
                     // provider's words, so p16's «اسأله» names no one.
-                    label: 'اسأل قبل ما ترد',
+                    label: 'اسأل قبل أن ترد',
                     color: AarastV3Color.primary,
                     onPressed: () =>
                         context.push(AppRouter.quoteConversation(quote.id)),
@@ -262,7 +262,7 @@ class _NewRequest extends StatelessWidget {
     final until = expiresAt == null
         ? ''
         : ' قبل ${formatArabicDayMonth(expiresAt.toLocal())}';
-    return 'انسحب عرضك$when. الباب مفتوح لعرض جديد أو اعتذار$until.';
+    return 'سُحب عرضك$when. الباب مفتوح لعرض جديد أو اعتذار$until.';
   }
 
   /// The line under p16's facts, naming only what he does not have.
@@ -270,9 +270,9 @@ class _NewRequest extends StatelessWidget {
     return switch ((quote.shareBudget, quote.shareContact)) {
       // The customer may be a bride: «them», as the apology says.
       (false, false) =>
-        'ميزانيتهم ورقمهم ما يوصلونك إلا إذا شاركوهم. الكلام معهم من «اسأل».',
-      (true, false) => 'رقمهم ما يوصلك إلا إذا شاركوه. الكلام معهم من «اسأل».',
-      (false, true) => 'ميزانيتهم ما توصلك إلا إذا شاركوها.',
+        'ميزانيتهم ورقمهم لا يصلانك إلا إذا شاركوهما. تحدّث معهم من «اسأل».',
+      (true, false) => 'رقمهم لا يصلك إلا إذا شاركوه. تحدّث معهم من «اسأل».',
+      (false, true) => 'ميزانيتهم لا تصلك إلا إذا شاركوها.',
       (true, true) => null,
     };
   }
@@ -428,8 +428,7 @@ class _Answered extends StatelessWidget {
             const SizedBox(height: AarastV3Space.x3),
             JourneyNote(
               text:
-                  'التعديل يوصلهم نسخة ${offer!.versionNo + 1} فيها «ايش تغيّر». '
-                  'والسحب يقفل العرض ويوصلهم سطر هادي.',
+                  'التعديل يصلهم نسخة ${offer!.versionNo + 1} تبيّن ما تغيّر. والسحب يغلق العرض ويبلغهم بسطر هادئ.',
             ),
           ],
           if (booking != null && state == ProviderCaseState.bookingAsked) ...[
@@ -467,6 +466,6 @@ class _Answered extends StatelessWidget {
   static String _validityLine(DateTime until, bool expired) {
     final day = formatArabicDayMonth(until);
     if (expired) return 'انتهى في $day';
-    return 'صالح لين $day · ${providerDaysLeftLabel(until)}';
+    return 'صالح حتى $day · ${providerDaysLeftLabel(until)}';
   }
 }

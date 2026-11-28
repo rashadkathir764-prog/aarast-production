@@ -65,7 +65,7 @@ void main() {
         errorMessage: 'الخادم أقدم من التطبيق.',
       ),
     );
-    expect(find.text('ما قدرنا نجيبها'), findsOneWidget);
+    expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
     expect(find.text('الخادم أقدم من التطبيق.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -80,8 +80,8 @@ void main() {
         onRetry: () => retried++,
       ),
     );
-    expect(find.text('ما قدرنا نجيبها'), findsOneWidget);
-    await tester.tap(find.text('جرّب مرة ثانية'));
+    expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+    await tester.tap(find.text('أعد المحاولة'));
     expect(retried, 1);
     expect(tester.takeException(), isNull);
   });
@@ -96,7 +96,7 @@ void main() {
         section: JourneySection.guests,
       ),
     );
-    expect(find.text('ما في نت، وما عندك نسخة محفوظة'), findsOneWidget);
+    expect(find.text('لا اتصال، وليست عندك نسخة محفوظة'), findsOneWidget);
     expect(find.byType(JourneyButton), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -113,15 +113,15 @@ void main() {
         ],
       ),
     );
-    expect(find.text('ما قدرنا نحدّثها، وهذي آخر نسخة'), findsOneWidget);
+    expect(find.text('لم نتمكن من تحديثها، وهذه آخر نسخة'), findsOneWidget);
     expect(find.text('ضيف محفوظ'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('offline over kept rows reads as view only', (tester) async {
     await _pump(tester, const JourneyListNotice(offline: true));
-    expect(find.text('آخر نسخة محفوظة · تشوف بس'), findsOneWidget);
-    expect(find.text('جرّب مرة ثانية'), findsNothing);
+    expect(find.text('آخر نسخة محفوظة · للاطلاع فقط'), findsOneWidget);
+    expect(find.text('أعد المحاولة'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

@@ -65,12 +65,12 @@ class _NameDateStep extends StatelessWidget {
     return JourneyQuestionPage(
       step: 0,
       total: _questionCount,
-      question: 'ايش اسمك، ومتى العرس؟',
-      help: 'نناديك باسمك، ونرتب المهام والدفعات على الموعد.',
+      question: 'ما اسمك، ومتى العرس؟',
+      help: 'نناديك باسمك، ونرتّب المهام والدفعات بحسب الموعد.',
       primaryLabel: 'التالي',
       onPrimary: onNext,
       onBack: onBack,
-      skipLabel: 'ما حددنا الموعد بعد',
+      skipLabel: 'لم نحدد الموعد بعد',
       onSkip: onSkipDate,
       children: [
         JourneyTextField(
@@ -97,7 +97,7 @@ class _NameDateStep extends StatelessWidget {
                 Expanded(
                   child: Text.rich(
                     TextSpan(
-                      text: 'خطتك بتكون: ',
+                      text: 'اسم خطتك: ',
                       style: JourneyType.of(
                         JourneyType.body,
                         color: AarastV3Color.textMuted,
@@ -233,7 +233,7 @@ class _NameDateStep extends StatelessWidget {
     final days = ramadan.$1.difference(day).inDays;
     if (days > 60) return null;
     return 'عرسك قبل رمضان بـ${arabicDays(days)}، والحجوزات تكثر قبله. '
-        '${profile.say('احجز', 'احجزي')} القاعة بدري.';
+        '${profile.say('احجز', 'احجزي')} القاعة مبكرًا.';
   }
 }
 
@@ -489,8 +489,8 @@ class _PlaceBudgetStep extends StatelessWidget {
     return JourneyQuestionPage(
       step: 1,
       total: _questionCount,
-      question: 'فين العرس، وكم ميزانيتك تقريبًا؟',
-      help: 'نعرض لك مزودين مدينتك، ونقول لك كم باقي من الميزانية.',
+      question: 'أين العرس، وكم ميزانيتك تقريبًا؟',
+      help: 'نعرض لك مزوّدي مدينتك، ونخبرك بما بقي من الميزانية.',
       primaryLabel: 'التالي',
       onPrimary: onNext,
       onBack: onBack,
@@ -518,7 +518,7 @@ class _PlaceBudgetStep extends StatelessWidget {
                 onTap: () => onCity(name),
               ),
             JourneyChip(
-              label: 'مدينة ثانية',
+              label: 'مدينة أخرى',
               icon: LucideIcons.plus,
               fontSize: JourneyType.body,
               large: true,
@@ -564,12 +564,12 @@ class _PlaceBudgetStep extends StatelessWidget {
           // her budget (C1).
           text: context.journeyProfile.isBride
               ? context.say(
-                  'الميزانية لعرسك بس، والمهر مش منها. وتقدر تغيّرها بعدين من صفحة المال.',
-                  'الميزانية لعرسك بس، والمهر مش منها. وتقدرين تغيّرينها بعدين من صفحة المال.',
+                  'الميزانية لعرسك فقط، والمهر ليس منها. ويمكنك تغييرها لاحقًا من صفحة المال.',
+                  'الميزانية لعرسك فقط، والمهر ليس منها. ويمكنكِ تغييرها لاحقًا من صفحة المال.',
                 )
               : context.say(
-                  'بعدها نسألك عن المهر، وتختار هل هو من الميزانية. وتقدر تغيّرها بعدين من صفحة المال.',
-                  'بعدها نسألك عن المهر، وتختارين هل هو من الميزانية. وتقدرين تغيّرينها بعدين من صفحة المال.',
+                  'بعدها نسألك عن المهر، وتختار هل هو من الميزانية. ويمكنك تغييرها لاحقًا من صفحة المال.',
+                  'بعدها نسألك عن المهر، وتختارين هل هو من الميزانية. ويمكنكِ تغييرها لاحقًا من صفحة المال.',
                 ),
           icon: LucideIcons.info,
           tone: JourneyNoteTone.paper,
@@ -700,7 +700,7 @@ class _ReadyStep extends StatelessWidget {
                             color: context.accent.primary,
                             soft: context.accent.primarySoft,
                             title:
-                                '${arabicCount(items.length, one: 'بند واحد', two: 'بندين', few: 'بنود', many: 'بند')} لعرسك',
+                                '${arabicCount(items.length, one: 'بند واحد', two: 'بندان', few: 'بنود', many: 'بندًا', other: 'بند')} لعرسك',
                             subtitle: itemsLine,
                             subtitleMaxLines: 3,
                           ),
@@ -710,18 +710,18 @@ class _ReadyStep extends StatelessWidget {
                               color: context.accent.primary,
                               soft: context.accent.primarySoft,
                               title:
-                                  '${arabicCount(catalogs.taskCount, one: 'مهمة واحدة', two: 'مهمتين', few: 'مهام', many: 'مهمة')} مقترحة${hasDate ? ' على موعدك' : ''}',
+                                  '${arabicCount(catalogs.taskCount, one: 'مهمة واحدة', two: 'مهمتان', few: 'مهام', many: 'مهمة')} مقترحة${hasDate ? ' بحسب موعدك' : ''}',
                               // RA-MO-115: suggested, not made. They wait
                               // in «المهام», and the home counts only the
                               // ones chosen, so it says «0» first.
                               subtitle: hasDate
                                   ? context.say(
-                                      'تلقاها في المهام، وتختار منها اللي يناسبك',
-                                      'تلقينها في المهام، وتختارين منها اللي يناسبك',
+                                      'تجدها في المهام، وتختار منها ما يناسبك',
+                                      'تجدينها في المهام، وتختارين منها ما يناسبك',
                                     )
                                   : context.say(
-                                      'تلقاها في المهام، تختار منها اللي يناسبك وترتبها لما تحدد الموعد',
-                                      'تلقينها في المهام، تختارين منها اللي يناسبك وترتبينها لما تحددين الموعد',
+                                      'تجدها في المهام، تختار منها ما يناسبك وترتّبها حين تحدد الموعد',
+                                      'تجدينها في المهام، تختارين منها ما يناسبك وترتّبينها حين تحددين الموعد',
                                     ),
                               subtitleMaxLines: 3,
                             ),
@@ -730,17 +730,17 @@ class _ReadyStep extends StatelessWidget {
                             color: context.accent.primary,
                             soft: context.accent.primarySoft,
                             title: count != null && count > 0
-                                ? '${arabicCount(count, one: 'مزود واحد', two: 'مزودين', few: 'مزودين', many: 'مزود')} في $city'
-                                : 'مزودين $city',
+                                ? '${arabicCount(count, one: 'مزوّد واحد', two: 'مزوّدان', few: 'مزوّدين', many: 'مزوّدًا', other: 'مزوّد')} في $city'
+                                : 'مزوّدو $city',
                             // Only what the directory said: a number, or
                             // none; nothing is promised when it is unknown.
                             subtitle: count == null
-                                ? 'نعرف كم مزود في $city أول ما يرجع النت'
+                                ? 'نعرف عدد المزوّدين في $city حين يعود الاتصال'
                                 : count == 0
-                                ? 'ما في مزودين في $city بعد. نضيفهم أول ما ينضمون.'
+                                ? 'لا مزوّدين في $city بعد. نضيفهم حين ينضمون.'
                                 : context.say(
-                                    'قاعات ومصورين ومنشدين',
-                                    'صالات ومصورات ومنشدات',
+                                    'قاعات ومصوّرون ومنشدون',
+                                    'صالات ومصوّرات ومنشدات',
                                   ),
                             subtitleMaxLines: 3,
                           ),
@@ -750,8 +750,8 @@ class _ReadyStep extends StatelessWidget {
                         const SizedBox(height: AarastV3Space.x4),
                         JourneyNote(
                           text: context.say(
-                            'خطتك الحين على هذا الجوال بس: لو حذفت التطبيق أو ضاع الجوال تضيع. وطلب العروض ودعوة الأهل تحتاج رقمك.',
-                            'خطتك الحين على هذا الجوال بس: لو حذفتي التطبيق أو ضاع الجوال تضيع. وطلب العروض ودعوة الأهل تحتاج رقمك.',
+                            'خطتك الآن على هذا الجوال فقط: إن حذفت التطبيق أو ضاع الجوال ضاعت. وطلب العروض ودعوة الأهل يحتاجان رقمك.',
+                            'خطتك الآن على هذا الجوال فقط: إن حذفتِ التطبيق أو ضاع الجوال ضاعت. وطلب العروض ودعوة الأهل يحتاجان رقمك.',
                           ),
                           icon: LucideIcons.smartphone,
                           tone: JourneyNoteTone.paper,
@@ -804,8 +804,8 @@ class _ReadyStep extends StatelessWidget {
                     : JourneyTextAction(
                         key: const ValueKey('ready-later'),
                         label: context.say(
-                          'بعدين، خلني أشوف أول',
-                          'بعدين، خليني أشوف أول',
+                          'لاحقًا، سأتصفح أولًا',
+                          'لاحقًا، سأتصفح أولًا',
                         ),
                         onPressed: saving ? null : onLookFirst,
                       ),
@@ -867,8 +867,8 @@ class _CitySheetState extends State<_CitySheet> {
         const SizedBox(height: AarastV3Space.x4),
         JourneyTextField(
           label: context.say(
-            'مدينتك مش في القائمة؟ اكتبها',
-            'مدينتك مش في القائمة؟ اكتبيها',
+            'مدينتك ليست في القائمة؟ اكتبها',
+            'مدينتكِ ليست في القائمة؟ اكتبيها',
           ),
           controller: _typed,
           hint: 'ذمار',
@@ -880,7 +880,7 @@ class _CitySheetState extends State<_CitySheet> {
         ),
         const SizedBox(height: AarastV3Space.x3),
         JourneyButton(
-          label: context.say('اختر هذي المدينة', 'اختاري هذي المدينة'),
+          label: context.say('اختر هذه المدينة', 'اختاري هذه المدينة'),
           onPressed: _typed.text.trim().isEmpty ? null : _useTyped,
           expand: true,
         ),

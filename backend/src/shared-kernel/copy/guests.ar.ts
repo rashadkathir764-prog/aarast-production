@@ -1,0 +1,18 @@
+import { countedWords } from '../voice/count-words';
+
+/**
+ * D129 (docs/project/LANGUAGE.md): the guests' refusals a count is said in,
+ * one catalog. The count passes `countedWords` (LANGUAGE §4.6): «5000 ضيف»,
+ * «150 ضيفًا», «3 ضيوف».
+ */
+export const GUEST_COPY = {
+  /** D99: the plan holds [max] guests and already has [count]. */
+  planFull: (max: number, count: number): string =>
+    `تتسع الخطة لـ${countedWords(max, {
+      one: 'ضيف واحد',
+      two: 'ضيفين',
+      few: 'ضيوف',
+      many: 'ضيفًا',
+      other: 'ضيف',
+    })} على الأكثر، وفيها الآن ${count}.`,
+} as const;

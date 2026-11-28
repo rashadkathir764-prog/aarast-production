@@ -39,60 +39,60 @@ class SupportScreen extends StatelessWidget {
             const SizedBox(height: AarastV3Space.x1),
             _WhatsAppCard(uri: whatsApp),
           ],
-          const JourneySectionTitle('أسئلة كثير يسألونها'),
+          const JourneySectionTitle('أسئلة شائعة'),
           JourneyList(
             dividers: false,
             children: [
               _Question(
                 question: context.say(
-                  'كيف أضيف العروسة أو أخوي مشارك؟',
+                  'كيف أضيف العروس أو أخي مشاركًا؟',
                   'كيف أضيف العريس أو أختي مشاركة؟',
                 ),
                 answer: context.say(
-                  'من حسابي › المشاركين › أضف مشارك. يوصله رابط على '
-                      'واتساب، يدخل برقمه ويوافق، وأنت تختار ايش يشوف.',
-                  'من حسابي › المشاركين › أضف مشارك. يوصله رابط على '
-                      'واتساب، يدخل برقمه ويوافق، وأنتِ تختارين ايش يشوف.',
+                  'من حسابي › المشاركين › أضف مشاركًا. يصله رابط على '
+                      'واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.',
+                  'من حسابي › المشاركين › أضف مشاركًا. يصله رابط على '
+                      'واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.',
                 ),
               ),
               _Question(
                 question: context.say(
-                  'ايش يصير لو أجّلت العرس؟',
-                  'ايش يصير لو أجّلتِ العرس؟',
+                  'ماذا يحدث إن أجّلت العرس؟',
+                  'ماذا يحدث إن أجّلتِ العرس؟',
                 ),
                 answer: context.say(
                   'غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، '
-                      'والعد يمشي على الموعد الجديد، وتقدر تبلّغ المزودين '
-                      'اللي حجزتهم من محادثاتهم.',
+                      'والعدّ يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين '
+                      'الذين حجزتهم من محادثاتهم.',
                   'غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، '
-                      'والعد يمشي على الموعد الجديد، وتقدرين تبلّغين المزودين '
-                      'اللي حجزتيهم من محادثاتهم.',
+                      'والعدّ يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين '
+                      'الذين حجزتِهم من محادثاتهم.',
                 ),
               ),
               _Question(
-                question: 'هل اعّرست يحوّل فلوس؟',
+                question: 'هل يحوّل اعّرست المال؟',
                 answer: context.say(
-                  'لا. اعّرست يسجّل اللي دفعته واللي باقي عليك بس، '
-                      'والفلوس تدفعها أنت للمزود مباشرة.',
-                  'لا. اعّرست يسجّل اللي دفعتيه واللي باقي عليك بس، '
-                      'والفلوس تدفعينها أنتِ للمزود مباشرة.',
+                  'لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، '
+                      'والمال تدفعه أنت للمزوّد مباشرة.',
+                  'لا. اعّرست يسجّل ما دفعتِه وما بقي عليك فقط، '
+                      'والمال تدفعينه أنتِ للمزوّد مباشرة.',
                 ),
               ),
               _Question(
-                question: 'مين يشوف أرقامي؟',
+                question: 'من يرى أرقامي؟',
                 answer: context.say(
-                  'أنت بس. المشارك ما يشوف المبالغ إلا إذا أعطيته صلاحية '
-                      'المال، وتقدر تسحبها منه متى ما تشتي.',
-                  'أنتِ بس. المشارك ما يشوف المبالغ إلا إذا أعطيتيه صلاحية '
-                      'المال، وتقدرين تسحبينها منه متى ما تشتين.',
+                  'أنت فقط. المشارك لا يرى المبالغ إلا إن أعطيته صلاحية '
+                      'المال، ويمكنك سحبها منه متى أردت.',
+                  'أنتِ فقط. المشارك لا يرى المبالغ إلا إن أعطيتِه صلاحية '
+                      'المال، ويمكنكِ سحبها منه متى أردتِ.',
                 ),
               ),
               _Question(
-                question: 'كيف أطلب عرض سعر من مزود؟',
+                question: 'كيف أطلب عرض سعر من مزوّد؟',
                 answer: context.say(
-                  'افتح صفحة المزود واضغط «اطلب عرض». يوصله طلبك مع موعد '
+                  'افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد '
                       'عرسك، ويرد عليك بعرض في المحادثة.',
-                  'افتحي صفحة المزود واضغطي «اطلب عرض». يوصله طلبك مع موعد '
+                  'افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد '
                       'عرسك، ويرد عليك بعرض في المحادثة.',
                 ),
               ),
@@ -138,7 +138,7 @@ class _WhatsAppCard extends StatelessWidget {
       key: const Key('support-whatsapp'),
       onTap: () => _open(context, uri),
       borderRadius: BorderRadius.circular(AarastV3Radius.feature),
-      semanticLabel: 'كلّمنا على واتساب',
+      semanticLabel: 'راسلنا على واتساب',
       child: JourneyBox(
         color: AarastV3Color.mintSoft,
         radius: 24,
@@ -158,7 +158,7 @@ class _WhatsAppCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'كلّمنا على واتساب',
+                    'راسلنا على واتساب',
                     style: JourneyType.of(
                       JourneyType.lead,
                       weight: JourneyType.bold,
@@ -319,7 +319,7 @@ class _PageChip extends StatelessWidget {
 Future<void> _open(BuildContext context, Uri uri) async {
   final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
   if (!opened && context.mounted) {
-    AarastToast.showError(context, 'ما قدرنا نفتحها على هذا الجوال.');
+    AarastToast.showError(context, 'لم نتمكن من فتحها على هذا الجوال.');
   }
 }
 
@@ -374,10 +374,10 @@ class _DiagnosticReportActionState extends State<_DiagnosticReportAction> {
         key: const Key('diagnostic-report-consent-dialog'),
         title: Text(context.say('ترسل تقرير عطل؟', 'ترسلين تقرير عطل؟')),
         content: const Text(
-          'فيه آخر 15 دقيقة من عمل التطبيق، 300 حدث بالكثير: أسماء '
+          'فيه آخر 15 دقيقة من عمل التطبيق، 300 حدث على الأكثر: أسماء '
           'العمليات ونتائجها ومساراتها ومددها.\n\n'
-          'ما فيه اسمك ولا رقمك ولا رمز الدخول ولا محتوى خطتك. يروح '
-          'لنظام متابعة الأعطال، وما ينحفظ ملف في جوالك.',
+          'ليس فيه اسمك ولا رقمك ولا رمز الدخول ولا محتوى خطتك. يذهب '
+          'إلى نظام متابعة الأعطال، ولا يُحفظ ملف في جوالك.',
           textAlign: TextAlign.right,
         ),
         actions: [
@@ -404,13 +404,13 @@ class _DiagnosticReportActionState extends State<_DiagnosticReportAction> {
       case DiagnosticReportSendResult.sent:
         AarastToast.showSuccess(context, 'وصل التقرير، شكرًا لك.');
       case DiagnosticReportSendResult.empty:
-        AarastToast.showInfo(context, 'ما فيه شيء جديد يستاهل نرسله.');
+        AarastToast.showInfo(context, 'لا جديد يستحق الإرسال.');
       case DiagnosticReportSendResult.failed:
         AarastToast.showError(
           context,
           context.say(
-            'ما وصل التقرير، وما انحفظ. جرّب لما يتحسن النت.',
-            'ما وصل التقرير، وما انحفظ. جرّبي لما يتحسن النت.',
+            'لم يصل التقرير، ولم يُحفظ. أعد المحاولة حين يتحسن الاتصال.',
+            'لم يصل التقرير، ولم يُحفظ. أعيدي المحاولة حين يتحسن الاتصال.',
           ),
         );
     }

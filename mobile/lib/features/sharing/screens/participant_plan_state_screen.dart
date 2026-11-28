@@ -82,7 +82,7 @@ class _ParticipantPlanStateScreenState
         children: [
           JourneySubHeader(
             title: known?.displayName ?? 'الخطة',
-            subtitle: 'لما الخطة تتغير',
+            subtitle: 'حين تتغير الخطة',
             onBack: () => context.popOrGo(AppRouter.more),
           ),
           if (!_refreshed)
@@ -95,7 +95,7 @@ class _ParticipantPlanStateScreenState
               key: const ValueKey('participant-plan-state-unasked'),
               phase: JourneyListPhase.error,
               section: JourneySection.home,
-              errorMessage: 'ما قدرنا نتأكد من حال الخطة الحين.',
+              errorMessage: 'لم نتمكن من التحقق من حال الخطة الآن.',
               onRetry: _ask,
             )
           else if (archivedPath != null)
@@ -113,24 +113,24 @@ class _ParticipantPlanStateScreenState
             _StateCard(
               key: const ValueKey('participant-plan-removed'),
               icon: LucideIcons.userX,
-              title: 'ما عاد لك مكان في الخطة',
+              title: 'لم يعد لك مكان في الخطة',
               // p17: «العريس شالك من خطته» read as a blame; the line says
               // where the reader stands and that their work is kept.
               message: [
                 known == null
-                    ? 'ما عاد لك مكان في هذي الخطة. اللي سجّلته قبل يبقى باسمك.'
+                    ? 'لم يعد لك مكان في هذه الخطة. ما سجّلته من قبل يبقى باسمك.'
                     : context.say(
-                        'ما عدت مشارك في ${known.displayName}. '
-                            'اللي سجّلته محفوظ باسمك.',
-                        'ما عدتِ مشاركة في ${known.displayName}. '
-                            'اللي سجّلتيه محفوظ باسمك.',
+                        'لم تعد مشاركًا في ${known.displayName}. '
+                            'ما سجّلته محفوظ باسمك.',
+                        'لم تعودي مشاركة في ${known.displayName}. '
+                            'ما سجّلتِه محفوظ باسمك.',
                       ),
                 // RA-MO-275: what had not reached the plan went with it.
                 if (controller.unsentDroppedOnRemoval(widget.weddingPlanId)
                     case final dropped when dropped > 0)
                   dropped == 1
-                      ? 'تغيير واحد ما وصل قبلها، وانحذف من جوالك.'
-                      : '${arabicCount(dropped, one: 'تغيير', two: 'تغييرين', few: 'تغييرات', many: 'تغيير')} ما وصلت قبلها، وانحذفت من جوالك.',
+                      ? 'تغيير واحد لم يصل قبلها، وحُذف من جوالك.'
+                      : '${arabicCount(dropped, one: 'تغيير', two: 'تغييران', few: 'تغييرات', many: 'تغييرًا')} لم تصل قبلها، وحُذفت من جوالك.',
               ].join(' '),
             )
           else
@@ -139,7 +139,7 @@ class _ParticipantPlanStateScreenState
               phase: JourneyListPhase.empty,
               section: JourneySection.home,
               emptyIcon: LucideIcons.layers,
-              emptyTitle: 'ما فيه تغيير على هذي الخطة',
+              emptyTitle: 'لا تغيير على هذه الخطة',
               emptyMessage: 'الخطة مفتوحة لك. تفتحها من «حسابي».',
               emptyAction: context.say('افتح «حسابي»', 'افتحي «حسابي»'),
               onEmptyAction: () => context.go(AppRouter.more),

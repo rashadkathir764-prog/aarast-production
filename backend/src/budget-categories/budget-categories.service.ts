@@ -226,7 +226,7 @@ export class BudgetCategoriesService {
           // (D114), which is why the words do not say «خارج الميزانية».
           throw new BadRequestException({
             code: "MAHR_OUTSIDE_BUDGET",
-            message: "المهر مبلغه من اتفاقه، فما ينحط له مخصص من الميزانية.",
+            message: "مبلغ المهر من اتفاقه، فلا يُخصَّص له مبلغ من الميزانية.",
           });
         }
         await this.assertAllocationFits(

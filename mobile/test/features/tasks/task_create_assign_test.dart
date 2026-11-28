@@ -128,7 +128,7 @@ void main() {
     expect(provider.tasks.map((task) => task.id), contains('task-1'));
     expect(provider.tasks.single.assigneeUserId, isNull);
     expect(provider.errorMessage, isNull);
-    expect(provider.noticeMessage, contains('ما انعطت لليلى'));
+    expect(provider.noticeMessage, contains('لم تُسند لليلى'));
     expect(provider.noticeMessage, contains('هذا العضو مش في الخطة.'));
     final queued = await offline.database.pendingSyncItems();
     expect(queued, isEmpty, reason: 'nothing waits: the server said no');

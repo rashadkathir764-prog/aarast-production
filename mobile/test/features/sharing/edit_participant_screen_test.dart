@@ -35,13 +35,13 @@ void main() {
     final money = tester.widget<JourneyLevelSwitch>(
       find.byKey(const ValueKey('participant-level-المال')),
     );
-    expect(money.options, ['لا', 'يشوف', 'يعدّل']);
+    expect(money.options, ['لا', 'يرى', 'يعدّل']);
     expect(money.selected, 1);
     final tasks = tester.widget<JourneyLevelSwitch>(
       find.byKey(const ValueKey('participant-level-المهام')),
     );
     // D80: every participant reads the tasks, so «لا» would lie.
-    expect(tasks.options, ['يشوف', 'يعدّل']);
+    expect(tasks.options, ['يرى', 'يعدّل']);
     expect(tasks.selected, 1);
     expect(find.text('العروسة'), findsNothing);
     expect(find.text('الرفد'), findsNothing);
@@ -86,7 +86,7 @@ void main() {
     final api = _Api(_member(role: 'FAMILY'));
     await _pump(tester, api);
 
-    expect(find.text('ذكر ولا أنثى؟'), findsOneWidget);
+    expect(find.text('ذكر أم أنثى؟'), findsOneWidget);
     final female = find.byKey(const ValueKey('participant-gender-FEMALE'));
     expect(tester.widget<JourneyChip>(female).selected, isFalse);
     await tester.ensureVisible(female);
@@ -117,7 +117,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(const ValueKey('participant-level-المال')),
-        matching: find.text('يشوف'),
+        matching: find.text('يرى'),
       ),
     );
     await tester.pump();
@@ -193,7 +193,7 @@ void main() {
 
     expect(api.accessPlanIds, ['plan-1']);
     expect(find.text('صالح'), findsOneWidget);
-    expect(find.text('ما لقينا هذا المشارك'), findsNothing);
+    expect(find.text('لم نجد هذا المشارك'), findsNothing);
     expect(find.byKey(const ValueKey('member-save')), findsOneWidget);
   });
 
@@ -204,7 +204,7 @@ void main() {
     await _pump(tester, api, withCache: false, routePlanId: 'plan-1');
 
     expect(
-      find.text('العريس هو اللي يغيّر ايش يشوف كل واحد أو يشيله.'),
+      find.text('العريس هو من يغيّر ما يراه كل مشارك أو يزيله.'),
       findsOneWidget,
     );
   });
@@ -219,7 +219,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(const ValueKey('participant-level-المال')),
-        matching: find.text('يشوف'),
+        matching: find.text('يرى'),
       ),
     );
     await tester.pump();
@@ -256,7 +256,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('member-remove')));
     await tester.tap(find.byKey(const ValueKey('member-remove')));
     await tester.pumpAndSettle();
-    expect(find.text('تشيل صالح من الخطة؟'), findsOneWidget);
+    expect(find.text('تزيل صالح من الخطة؟'), findsOneWidget);
     expect(api.deleted, 0);
 
     await tester.tap(find.byKey(const ValueKey('member-remove-confirm')));

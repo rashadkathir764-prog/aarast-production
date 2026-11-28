@@ -32,8 +32,7 @@ class CostReceipt {
 /// Server codes for receipts, as Arabic actions.
 String? costReceiptErrorMessage(String? code) => switch (code) {
   'COST_RECEIPT_LIMIT' =>
-    'الاتفاق وصل حدّه، 10 إيصالات. ينحذف إيصال قديم قبل ما ينضاف جديد.',
-  'COST_HAS_RECEIPTS' =>
-    'الاتفاق عليه إيصالات، فما ينحذف قبل ما تنحذف إيصالاته.',
+    'وصل الاتفاق حدّه، 10 إيصالات. يُحذف إيصال قديم قبل إضافة جديد.',
+  'COST_HAS_RECEIPTS' => 'على الاتفاق إيصالات، فلا يُحذف قبل حذف إيصالاته.',
   _ => null,
 };

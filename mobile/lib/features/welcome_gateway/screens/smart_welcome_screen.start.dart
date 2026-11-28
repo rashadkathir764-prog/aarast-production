@@ -70,7 +70,7 @@ class _StartStep extends StatelessWidget {
                       Semantics(
                         header: true,
                         child: Text(
-                          'أهلًا فيك، من فين نبدأ؟',
+                          'أهلًا بك، من أين نبدأ؟',
                           style: JourneyType.of(
                             JourneyType.pageTitle,
                             weight: JourneyType.bold,
@@ -81,17 +81,17 @@ class _StartStep extends StatelessWidget {
                       JourneyDoor(
                         key: const ValueKey('door-plan'),
                         icon: LucideIcons.checkSquare,
-                        // The doors are the reader's own words («أسوّي خطة
+                        // The doors are the reader's own words («أبدأ خطة
                         // عرسي», «معي رابط دعوة», «أقدّم خدمة»): «افتحي
                         // خطتي» spoke to her and for her at once.
                         title: phonePlanTitle != null
                             ? 'أفتح خطتي'
                             : resumeLine != null
-                            ? 'أكمّل خطتي'
-                            : 'أسوّي خطة عرسي',
+                            ? 'أكمل خطتي'
+                            : 'أبدأ خطة عرسي',
                         subtitle: phonePlanTitle != null
                             ? '$phonePlanTitle، على هذا الجوال'
-                            : resumeLine ?? 'للعريس أو للعروسة',
+                            : resumeLine ?? 'للعريس أو للعروس',
                         onTap: onPlan,
                       ),
                       if (phonePlanTitle != null)
@@ -100,8 +100,8 @@ class _StartStep extends StatelessWidget {
                           child: JourneyTextAction(
                             key: const ValueKey('door-replace-plan'),
                             label: context.say(
-                              'مش خطتك؟ ابدأ خطة جديدة بدلها',
-                              'مش خطتك؟ ابدئي خطة جديدة بدلها',
+                              'ليست خطتك؟ ابدأ خطة جديدة مكانها',
+                              'ليست خطتكِ؟ ابدئي خطة جديدة مكانها',
                             ),
                             onPressed: onReplacePlan,
                           ),
@@ -169,15 +169,15 @@ class _WhoseStep extends StatelessWidget {
       children: [
         JourneyStepBar(onBack: onBack),
         const JourneyEntryQuestion(
-          question: 'أنت العريس ولا العروسة؟',
-          help: 'نرتب لك بنود عرسك والمهر من جهتك.',
+          question: 'هل أنت العريس أم العروس؟',
+          help: 'نرتّب لك بنود عرسك والمهر بحسب جهتك.',
         ),
         const SizedBox(height: AarastV3Space.x6),
         JourneyPersonaCard(
           key: const ValueKey('persona-groom'),
           accent: JourneyAccent.groom,
           title: 'العريس',
-          subtitle: 'عرس الرجال، والمهر اللي تسلّمه',
+          subtitle: 'عرس الرجال، والمهر الذي تسلّمه',
           picture: Image.asset(
             'assets/images/journey/groom.jpg',
             fit: BoxFit.cover,
@@ -190,8 +190,8 @@ class _WhoseStep extends StatelessWidget {
         JourneyPersonaCard(
           key: const ValueKey('persona-bride'),
           accent: JourneyAccent.bride,
-          title: 'العروسة',
-          subtitle: 'عرس النساء، والمهر اللي تستلمينه',
+          title: 'العروس',
+          subtitle: 'عرس النساء، والمهر الذي تستلمينه',
           picture: Image.asset(
             'assets/images/journey/bride.jpg',
             fit: BoxFit.cover,
@@ -201,7 +201,7 @@ class _WhoseStep extends StatelessWidget {
         ),
         const SizedBox(height: AarastV3Space.x4),
         const JourneyNote(
-          text: 'العريس والعروسة كل واحد له خطته، والأهل يدخلون بدعوة.',
+          text: 'للعريس خطته وللعروس خطتها، والأهل ينضمون بدعوة.',
           icon: LucideIcons.users,
           tone: JourneyNoteTone.bare,
           color: AarastV3Color.primary,

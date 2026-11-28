@@ -202,7 +202,7 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
   static bool _isOffline(Object error) =>
       error is ApiException && error.isNetworkFailure;
 
-  String get _offlineMessage => 'ما فيه نت الحين، فما قدرنا نوصل لحسابك.';
+  String get _offlineMessage => 'لا اتصال الآن، فلم نتمكن من الوصول إلى حسابك.';
 
   Future<void> _start() async {
     if (widget.autoSave) return _saveDirectly();
@@ -220,8 +220,8 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
         _error = _isOffline(error)
             ? _offlineMessage
             : _owner.say(
-                'ما قدرنا نشوف حسابك. تأكد من النت وجرّب مرة ثانية.',
-                'ما قدرنا نشوف حسابك. تأكدي من النت وجرّبي مرة ثانية.',
+                'لم نتمكن من قراءة حسابك. تحقّق من الاتصال ثم أعد المحاولة.',
+                'لم نتمكن من قراءة حسابك. تحقّقي من الاتصال ثم أعيدي المحاولة.',
               );
         _retry = _start;
       });
@@ -374,16 +374,14 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
       // the time it is here) said no; trying again will not change that.
       final refused = error.statusCode == 400 || error.statusCode == 422;
       if (refused && error.serverCode == null) {
-        throw const _SaveFailure(
-          'فيه شي في خطتك ما قبله الحساب، فما انحفظت فيه.',
-        );
+        throw const _SaveFailure('في خطتك شيء لم يقبله الحساب، فلم تُحفظ فيه.');
       }
       throw _SaveFailure(error.message);
     } on Object {
       throw _SaveFailure(
         _owner.say(
-          'تأكد من النت وجرّب مرة ثانية.',
-          'تأكدي من النت وجرّبي مرة ثانية.',
+          'تحقّق من الاتصال ثم أعد المحاولة.',
+          'تحقّقي من الاتصال ثم أعيدي المحاولة.',
         ),
       );
     }
@@ -415,16 +413,16 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
       profile: _owner,
       builder: (sheetContext) => JourneySheetBody(
         title: _owner.say(
-          'تمسح الخطة اللي على الجوال؟',
-          'تمسحين الخطة اللي على الجوال؟',
+          'تحذف الخطة التي على الجوال؟',
+          'تحذفين الخطة التي على الجوال؟',
         ),
         subtitle: _account == null
-            ? 'تنحذف من هذا الجوال وما ترجع.'
-            : 'تنحذف من هذا الجوال وما ترجع. خطتك اللي في حسابك ما تتأثر.',
+            ? 'تُحذف من هذا الجوال، ولا يمكن استرجاعها.'
+            : 'تُحذف من هذا الجوال، ولا يمكن استرجاعها. خطتك التي في حسابك لا تتأثر.',
         children: [
           JourneyButton(
             key: const ValueKey('local-plan-drop-confirm'),
-            label: _owner.say('إيه، امسحها', 'إيه، امسحيها'),
+            label: _owner.say('نعم، احذفها', 'نعم، احذفيها'),
             background: AarastV3Color.danger,
             expand: true,
             large: true,
@@ -432,7 +430,7 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
           ),
           const SizedBox(height: AarastV3Space.x2),
           JourneyButton.quiet(
-            label: _owner.say('لا، خلّها', 'لا، خلّيها'),
+            label: _owner.say('لا، أبقِها', 'لا، أبقيها'),
             expand: true,
             onPressed: () => Navigator.of(sheetContext).pop(false),
           ),
@@ -481,10 +479,10 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
       key: _savedBefore ? const ValueKey('local-plan-save-second') : null,
       label: _savedBefore
           ? context.say(
-              'احفظ اللي على الجوال كخطة ثانية',
-              'احفظي اللي على الجوال كخطة ثانية',
+              'احفظ خطة الجوال خطةً ثانية',
+              'احفظي خطة الجوال خطةً ثانية',
             )
-          : context.say('جرّب مرة ثانية', 'جرّبي مرة ثانية'),
+          : context.say('أعد المحاولة', 'أعيدي المحاولة'),
       expand: true,
       large: true,
       onPressed: _busy ? null : _retry,
@@ -505,8 +503,8 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
                           JourneyButton.outline(
                             key: const ValueKey('local-plan-open-on-phone'),
                             label: context.say(
-                              'افتح خطتك على الجوال الحين',
-                              'افتحي خطتك على الجوال الحين',
+                              'افتح خطتك على الجوال الآن',
+                              'افتحي خطتك على الجوال الآن',
                             ),
                             expand: true,
                             large: true,
@@ -515,7 +513,7 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
                         ],
                       ),
                 secondary: JourneyTextAction(
-                  label: context.say('امسحها من الجوال', 'امسحيها من الجوال'),
+                  label: context.say('احذفها من الجوال', 'احذفيها من الجوال'),
                   onPressed: _busy ? null : _dropFromFailure,
                 ),
               )
@@ -548,13 +546,13 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
               ),
               title: _savedBefore
                   ? 'خطتك في حسابك من قبل'
-                  : 'ما قدرنا نحفظها في حسابك',
+                  : 'لم نتمكن من حفظها في حسابك',
               body: _savedBefore
                   ? '${_error ?? ''}\n'
-                        'اللي تغيّر بعدها باقي على هذا الجوال، ما ينحذف إلا باختيارك.'
-                  : '${_error ?? context.say('تأكد من النت وجرّب مرة ثانية.', 'تأكدي من النت وجرّبي مرة ثانية.')}\n'
+                        'ما تغيّر بعدها باقٍ على هذا الجوال، ولا يُحذف إلا باختيارك.'
+                  : '${_error ?? context.say('تحقّق من الاتصال ثم أعد المحاولة.', 'تحقّقي من الاتصال ثم أعيدي المحاولة.')}\n'
                         // RA-MO-327: «امسحها من الجوال» is under it.
-                        'خطتك باقية على هذا الجوال، ما تنحذف إلا باختيارك.',
+                        'خطتك باقية على هذا الجوال، ولا تُحذف إلا باختيارك.',
             )
           else
             _Outcome(
@@ -567,8 +565,8 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
                   : 'نفتح حسابك',
               body: _phase == _Phase.saving
                   ? context.say(
-                      'البنود والمهر والموعد، كما سويتها.',
-                      'البنود والمهر والموعد، كما سويتيها.',
+                      'البنود والمهر والموعد، كما أعددتها.',
+                      'البنود والمهر والموعد، كما أعددتِها.',
                     )
                   : null,
             ),
@@ -624,14 +622,14 @@ String _counts(int items, int tasks) {
   final itemsLine = arabicCount(
     items,
     one: 'بند واحد',
-    two: 'بندين',
+    two: 'بندان',
     few: 'بنود',
-    many: 'بند',
+    many: 'بندًا',
   );
   final tasksLine = arabicCount(
     tasks,
     one: 'مهمة واحدة',
-    two: 'مهمتين',
+    two: 'مهمتان',
     few: 'مهام',
     many: 'مهمة',
   );
@@ -648,7 +646,7 @@ typedef _ChoiceOutcome = ({
 });
 
 /// The account side of the sheet when the account holds no plan yet.
-const _noAccountPlan = 'ما فيه خطة بعد';
+const _noAccountPlan = 'لا خطة بعد';
 
 /// The w09 sheet: both plans by their name and counts, saving the phone's
 /// plan (or keeping it for the other side) as its action, and dropping it as
@@ -736,10 +734,10 @@ class _LocalPlanChoiceSheetState extends State<_LocalPlanChoiceSheet> {
         title: 'عندك خطة على هذا الجوال',
         subtitle: widget.accountHasPlan
             ? context.say(
-                'سويتها قبل ما تدخل. وحسابك فيه خطة من قبل.',
-                'سويتيها قبل ما تدخلين. وحسابك فيه خطة من قبل.',
+                'أعددتها قبل أن تدخل. وفي حسابك خطة من قبل.',
+                'أعددتِها قبل أن تدخلي. وفي حسابك خطة من قبل.',
               )
-            : context.say('سويتها قبل ما تدخل.', 'سويتيها قبل ما تدخلين.'),
+            : context.say('أعددتها قبل أن تدخل.', 'أعددتِها قبل أن تدخلي.'),
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -759,10 +757,10 @@ class _LocalPlanChoiceSheetState extends State<_LocalPlanChoiceSheet> {
           Text(
             widget.otherSide
                 ? context.say(
-                    'هذي خطة العروسة: تحفظها هي برقمها',
-                    'هذي خطة العريس: يحفظها هو برقمه',
+                    'هذه خطة العروس: تحفظها هي برقمها',
+                    'هذه خطة العريس: يحفظها هو برقمه',
                   )
-                : 'مثلًا لو هي لعرس أخوك',
+                : 'مثلًا إن كانت لعرس أخيك',
             textAlign: TextAlign.center,
             style: JourneyType.of(
               JourneyType.small,
@@ -783,8 +781,8 @@ class _LocalPlanChoiceSheetState extends State<_LocalPlanChoiceSheet> {
             JourneyButton(
               key: const ValueKey('local-plan-keep-for-owner'),
               label: context.say(
-                'خلّها على الجوال لصاحبتها',
-                'خلّيها على الجوال لصاحبها',
+                'أبقِها على الجوال لصاحبتها',
+                'أبقيها على الجوال لصاحبها',
               ),
               expand: true,
               large: true,
@@ -803,8 +801,8 @@ class _LocalPlanChoiceSheetState extends State<_LocalPlanChoiceSheet> {
           Center(
             child: JourneyTextAction(
               key: const ValueKey('local-plan-drop'),
-              label: context.say('امسحها من الجوال', 'امسحيها من الجوال'),
-              sub: 'تنحذف من الجوال بس',
+              label: context.say('احذفها من الجوال', 'احذفيها من الجوال'),
+              sub: 'تُحذف من الجوال فقط',
               onPressed: _busy ? null : _drop,
             ),
           ),

@@ -122,11 +122,11 @@ void main() {
     expect(
       find.text(
         // Changed on purpose (Q-32): without «الخادم».
-        'ما قدرنا نرسل الرمز، النت ما وصل. خطتك محفوظة على هذا الجوال.',
+        'لم نتمكن من إرسال الرمز، فلا اتصال الآن. خطتك محفوظة على هذا الجوال.',
       ),
       findsOneWidget,
     );
-    expect(find.text('أرسل الرمز مرة ثانية'), findsOneWidget);
+    expect(find.text('أرسل الرمز مجددًا'), findsOneWidget);
     // The server's own words are not repeated over the warning.
     expect(find.text('offline'), findsNothing);
     expect(tester.takeException(), isNull);

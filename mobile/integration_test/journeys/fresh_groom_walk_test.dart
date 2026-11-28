@@ -31,7 +31,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
       }
 
-      await walk.step('a01_start', 'أول شاشة: أسوّي خطة عرسي', () async {
+      await walk.step('a01_start', 'أول شاشة: أبدأ خطة عرسي', () async {
         await walk.tapKey('door-plan');
       });
 
@@ -47,7 +47,7 @@ void main() {
 
       await walk.step('a03_name_date', 'الاسم والشهر', () async {
         await fillNth(0, 'سامي');
-        walk.expectSee('خطتك بتكون', why: 'الاسم يرسم عنوان الخطة');
+        walk.expectSee('اسم خطتك', why: 'الاسم يرسم عنوان الخطة');
         await walk.tapText(arabicMonthName(weddingMonth.month));
         // The month opens its calendar; a person picks the day. Each day
         // names itself for the screen reader, so the Hijri captions are
@@ -68,7 +68,7 @@ void main() {
           why: 'اليوم المختار يظهر قبل «التالي»',
         );
         await walk.tapText('التالي');
-        walk.expectSee('فين العرس', why: 'الاسم والموعد وصّلا للسؤال الثاني');
+        walk.expectSee('أين العرس', why: 'الاسم والموعد وصّلا للسؤال الثاني');
       });
 
       await walk.step('a05_place_budget', 'المدينة والميزانية', () async {
@@ -86,7 +86,7 @@ void main() {
         await fillNth(0, '2000000');
         // D114: the mahr screen asks whether the budget holds the mahr, and
         // «التالي» waits for the answer. This plan keeps them apart.
-        await walk.tapText('لا، المهر لحاله', wait: 1);
+        await walk.tapText('لا، المهر وحده', wait: 1);
         await walk.tapText('التالي');
         walk.expectSee('خطتك جاهزة', why: 'المهر وصّل لشاشة «جاهزة»');
         walk.expectSee('5 ملايين', why: 'الميزانية التي كُتبت تظهر');
@@ -111,7 +111,7 @@ void main() {
         'a09_code_burned',
         'رمز غلط خمس مرات ثم الصحيح',
         () async {
-          if (!walk.sees('ما وصلني الرمز')) {
+          if (!walk.sees('لم يصلني الرمز')) {
             walk.fail('ما طلب رمز واتساب');
             return;
           }
@@ -134,10 +134,10 @@ void main() {
         },
       );
 
-      await walk.step('a09_resend', 'أرسله مرة ثانية بعد العدّاد', () async {
-        final resend = find.text('أرسله مرة ثانية');
+      await walk.step('a09_resend', 'أرسله مجددًا بعد العدّاد', () async {
+        final resend = find.text('أرسله مجددًا');
         if (!await walk.waitFor(resend, seconds: 75)) {
-          walk.fail('زر «أرسله مرة ثانية» ما ظهر بعد انتهاء العدّاد');
+          walk.fail('زر «أرسله مجددًا» ما ظهر بعد انتهاء العدّاد');
           return;
         }
         await tester.tap(resend.first, warnIfMissed: false);
@@ -146,7 +146,7 @@ void main() {
       });
 
       await walk.step('a09_otp', 'رمز التحقق', () async {
-        if (!walk.sees('ما وصلني الرمز')) {
+        if (!walk.sees('لم يصلني الرمز')) {
           walk.fail('ما طلب رمز واتساب');
           return;
         }
@@ -238,7 +238,7 @@ void main() {
         await walk.tapText('الملخص', required: false);
         walk.note(walk.visibleTexts().take(24).join(' · '));
         // D59: what is left on him is the agreement less what he paid.
-        walk.expectSee('باقي عليك');
+        walk.expectSee('المتبقي عليك');
         walk.expectSee('750,000', why: 'الباقي عليه نزل بالدفعة كاملة');
       });
 
@@ -291,9 +291,10 @@ void main() {
         // the mahr's 2 millions and the hall's 750 thousand after the 250.
         walk.expectSee(
           '2,750,000',
-          why: 'الرئيسية تعرف الاتفاق والدفعة: مهر 2 مليون وباقي القاعة 750 ألف',
+          why:
+              'الرئيسية تعرف الاتفاق والدفعة: مهر 2 مليون وباقي القاعة 750 ألف',
         );
-        walk.expectSee('فاضي منها 4', why: 'الاتفاق نزل من الميزانية (R1)');
+        walk.expectSee('متاح منها 4', why: 'الاتفاق نزل من الميزانية (R1)');
         // The lead says it holds the mahr («منها المهر»), as it does with
         // the budget holding it (2026-11-18).
         walk.expectSee('منها المهر', why: 'المجموع يقول إنه مع المهر (D79)');

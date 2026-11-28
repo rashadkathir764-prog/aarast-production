@@ -71,7 +71,7 @@ describe('Sidebar', () => {
     expect(groups).toEqual([
       'اليوم',
       'السوق',
-      'المزودين',
+      'المزوّدون',
       'الناس',
       'الرقابة',
       'النظام',
@@ -89,7 +89,7 @@ describe('Sidebar', () => {
     const currentLinks = screen.getAllByRole('link', { current: 'page' });
     expect(currentLinks).toHaveLength(1);
     expect(currentLinks[0]).toHaveTextContent('طلبات الانضمام');
-    expect(screen.getByRole('link', { name: 'دليل المزودين' })).not.toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'دليل المزوّدين' })).not.toHaveAttribute(
       'aria-current',
     );
   });
@@ -99,7 +99,7 @@ describe('Sidebar', () => {
 
     const currentLinks = screen.getAllByRole('link', { current: 'page' });
     expect(currentLinks).toHaveLength(1);
-    expect(currentLinks[0]).toHaveTextContent('دليل المزودين');
+    expect(currentLinks[0]).toHaveTextContent('دليل المزوّدين');
   });
 
   it('keeps the catalog link current on every catalog page', () => {
@@ -134,7 +134,7 @@ describe('Sidebar', () => {
     expect(
       screen.queryByRole('link', { name: 'طلبات الانضمام' }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText('المزودين')).not.toBeInTheDocument();
+    expect(screen.queryByText('المزوّدون')).not.toBeInTheDocument();
   });
 
   it('shows the queue counts the server gives, coral for the hot ones', () => {

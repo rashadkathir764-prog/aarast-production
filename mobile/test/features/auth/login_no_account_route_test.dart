@@ -13,7 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
 
-// D75: «ما عندك حساب؟ ابدأ من هنا» never loses what the person came for: a
+// D75: «ليس عندك حساب؟ ابدأ من هنا» never loses what the person came for: a
 // provider page goes to the provider's own sign-up and back, and a plan on
 // this phone is saved with a number instead of starting over.
 

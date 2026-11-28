@@ -42,7 +42,7 @@ class AarastErrorState extends StatelessWidget {
                 ),
               ),
               child: Text(
-                retryLabel ?? context.say('جرّب مرة ثانية', 'جرّبي مرة ثانية'),
+                retryLabel ?? context.say('أعد المحاولة', 'أعيدي المحاولة'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

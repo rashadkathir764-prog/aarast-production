@@ -156,8 +156,8 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
     if (map.isNotEmpty && !(Uri.tryParse(map)?.isScheme('https') ?? false)) {
       setState(
         () => _mapError = context.say(
-          'الرابط لازم يبدأ بـ https://. انسخه من «مشاركة» في تطبيق الخرائط.',
-          'الرابط لازم يبدأ بـ https://. انسخيه من «مشاركة» في تطبيق الخرائط.',
+          'الرابط يجب أن يبدأ بـ https://. انسخه من «مشاركة» في تطبيق الخرائط.',
+          'الرابط يجب أن يبدأ بـ https://. انسخيه من «مشاركة» في تطبيق الخرائط.',
         ),
       );
       return;
@@ -200,8 +200,8 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
         setState(() {
           _saving = false;
           _error = context.say(
-            'ما انحفظت المناسبة. جرّب مرة ثانية.',
-            'ما انحفظت المناسبة. جرّبي مرة ثانية.',
+            'لم تُحفظ المناسبة. أعد المحاولة.',
+            'لم تُحفظ المناسبة. أعيدي المحاولة.',
           );
         });
       }
@@ -240,8 +240,8 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
         setState(() {
           _saving = false;
           _error = context.say(
-            'ما انحذفت المناسبة. جرّب مرة ثانية.',
-            'ما انحذفت المناسبة. جرّبي مرة ثانية.',
+            'لم تُحذف المناسبة. أعد المحاولة.',
+            'لم تُحذف المناسبة. أعيدي المحاولة.',
           );
         });
       }
@@ -252,7 +252,7 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
   Widget build(BuildContext context) {
     final profile = context.journeyProfile;
     final name = _isCustom
-        ? (_title.text.trim().isEmpty ? 'مناسبة ثانية' : _title.text.trim())
+        ? (_title.text.trim().isEmpty ? 'مناسبة أخرى' : _title.text.trim())
         : _kindEvent.nameIn(
             profile,
             widget.provider.viewOf(widget.weddingPlanId)?.items ?? const [],
@@ -265,8 +265,8 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
       // week's program and on the day, which only the last week's do; it now
       // says what reaches the guests. D14: the guests are the plan's side.
       subtitle: profile.plan(
-        'موعدها ومكانها يوصلون ضيوفها مع الدعوة',
-        'موعدها ومكانها يوصلون ضيفاتها مع الدعوة',
+        'موعدها ومكانها يصلان ضيوفها مع الدعوة',
+        'موعدها ومكانها يصلان ضيفاتها مع الدعوة',
       ),
       bottom: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -294,8 +294,8 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
               key: const ValueKey('plan-event-remove'),
               label: _askedToRemove
                   ? context.say(
-                      'تنحذف بمكانها وملاحظتها. اضغط ثاني للتأكيد',
-                      'تنحذف بمكانها وملاحظتها. اضغطي ثاني للتأكيد',
+                      'تُحذف بمكانها وملاحظتها. اضغط مرة أخرى للتأكيد',
+                      'تُحذف بمكانها وملاحظتها. اضغطي مرة أخرى للتأكيد',
                     )
                   : context.say('احذف المناسبة', 'احذفي المناسبة'),
               icon: LucideIcons.trash2,
@@ -329,8 +329,8 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
                       // RA-MO-196: a plan with no day yet sets its first
                       // in «بيانات الخطة»; «أجّل العرس» moves a day it has.
                       helper: date == null
-                          ? 'يتحدد من «بيانات الخطة»'
-                          : 'يتغير من «أجّل العرس»',
+                          ? 'يُحدَّد من «بيانات الخطة»'
+                          : 'يتغير من «تأجيل العرس»',
                       onTap: widget.onMoveDay == null ? null : _moveDay,
                     )
                   : JourneyPickerField(
@@ -400,7 +400,7 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
           label: 'رابط الموقع على الخريطة (اختياري)',
           hint: 'https://maps.app.goo.gl/…',
           helper: _mapError == null
-              ? 'من «مشاركة» في تطبيق الخرائط. يوصل الضيوف مع الدعوة.'
+              ? 'من «مشاركة» في تطبيق الخرائط. يصل الضيوف مع الدعوة.'
               : null,
           errorText: _mapError,
           controller: _mapUrl,
@@ -420,10 +420,10 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
         ),
         const SizedBox(height: AarastV3Space.x2),
         JourneyTextField(
-          label: 'مين مسؤول؟',
+          label: 'من المسؤول؟',
           controller: _person,
           icon: LucideIcons.user,
-          hint: 'صالح أخوي',
+          hint: 'أخي صالح',
           maxLength: 60,
         ),
         const SizedBox(height: AarastV3Space.x2),

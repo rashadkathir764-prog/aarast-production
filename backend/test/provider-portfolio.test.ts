@@ -137,7 +137,7 @@ test('B-16: the provider reads the decision and the reason, in the portal\'s voi
     provider: { id: 'v', businessName: 'استوديو', userId: 'u', status: 'ACTIVE' },
   } as any;
   assert.deepEqual(portfolioDecisionNotice({ ...base, status: PortfolioItemStatus.APPROVED }), {
-    title: 'انقبلت صورة من معرضك',
+    title: 'قُبلت صورة من معرضك',
     body: 'صورتك في «الزفة» تظهر الآن للعرسان.',
   });
   assert.equal(
@@ -146,7 +146,7 @@ test('B-16: the provider reads the decision and the reason, in the portal\'s voi
   );
   assert.deepEqual(
     portfolioDecisionNotice({ ...base, album: null, status: PortfolioItemStatus.REJECTED, rejectionReason: 'فيها وجه واضح' }),
-    { title: 'ما قبلنا صورة من معرضك', body: 'صورتك في معرض الشغل ما تظهر. السبب: فيها وجه واضح' },
+    { title: 'لم نقبل صورة من معرضك', body: 'صورتك في معرض الأعمال لن تظهر. السبب: فيها وجه واضح' },
   );
 });
 
@@ -165,8 +165,8 @@ test('Q-59: a photo approved before the profile is says it shows once the profil
     assert.deepEqual(
       portfolioDecisionNotice({ ...base, provider: { ...base.provider, status } }),
       {
-        title: 'انقبلت صورة من معرضك',
-        body: 'صورتك في معرض الشغل تظهر للعرسان لما نعتمد ملفك.',
+        title: 'قُبلت صورة من معرضك',
+        body: 'ستظهر صورتك في معرض الأعمال للعرسان حين نعتمد ملفك.',
       },
       status,
     );

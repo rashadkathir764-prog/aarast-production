@@ -46,7 +46,7 @@ void main() {
     );
 
     expect(
-      find.bySemanticsLabel('الرسائل، تنبيهات غير مقروءة: 12'),
+      find.bySemanticsLabel('الرسائل، إشعارات غير مقروءة: 12'),
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('الرسائل'), findsNothing);
@@ -348,8 +348,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(JourneySheetBody), findsOneWidget);
-      expect(find.text('ايش تضيف؟'), findsOneWidget);
-      expect(find.text('الأنسب الحين'), findsOneWidget);
+      expect(find.text('ماذا تضيف؟'), findsOneWidget);
+      expect(find.text('الأنسب الآن'), findsOneWidget);
       final last = find.text('إضافة بند');
       expect(last.hitTestable(), findsNothing);
 

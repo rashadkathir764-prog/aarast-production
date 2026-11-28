@@ -70,16 +70,20 @@ String? _quoteCategoryId(QuoteRequest quote) =>
 String _providerName(QuoteRequest quote) =>
     quote.provider?.businessName.trim().isNotEmpty == true
     ? quote.provider!.businessName.trim()
-    : quote.costSuggestion?.providerName ?? 'المزود';
+    : quote.costSuggestion?.providerName ?? 'المزوّد';
 
-String _requestCount(int count) =>
-    arabicCount(count, one: 'واحد', two: 'اثنين', few: 'مزودين', many: 'مزود');
+String _requestCount(int count) => arabicCount(
+  count,
+  one: 'واحد',
+  two: 'اثنين',
+  few: 'مزوّدين',
+  many: 'مزوّدًا',
+);
 
-String _offerCount(int count) => switch (count) {
-  1 => 'وصلك عرض',
-  2 => 'عرضين وصلوا',
-  _ => '$count عروض وصلت',
-};
+// «11 عروض» was written by hand past ten; the counted word follows the
+// number's own rule.
+String _offerCount(int count) =>
+    'وصلك ${arabicCount(count, one: 'عرض', two: 'عرضان', few: 'عروض', many: 'عرضًا')}';
 
 /// Builds the board from the plan's money items, its recorded costs, and its
 /// quote requests. Items providers are searched for (the server lists their
@@ -270,7 +274,7 @@ ProviderBoardRow _row({
       '${reader.say('طلبت', 'طلبتِ')} من ${_requestCount(asked)} · ينتظر الرد',
     );
   }
-  return make(0, reader.say('ما بدأت', 'ما بدأتِ'));
+  return make(0, reader.say('لم تبدأ', 'لم تبدئي'));
 }
 
 /// A request still in play: not declined, cancelled, or ended unanswered
@@ -315,9 +319,9 @@ String participantBoardStatus(
       arabicCount(
         offers,
         one: 'عرض ينتظرك',
-        two: 'عرضين ينتظرونك',
+        two: 'عرضان ينتظرانك',
         few: 'عروض تنتظرك',
-        many: 'عرض ينتظرك',
+        many: 'عرضًا ينتظرك',
       ),
   ].join(' · ');
 }
@@ -337,15 +341,15 @@ String providerBoardStatus(
       arabicCount(
         waiting,
         one: 'عرض ينتظرك',
-        two: 'عرضين ينتظرونك',
+        two: 'عرضان ينتظرانك',
         few: 'عروض تنتظرك',
-        many: 'عرض ينتظرك',
+        many: 'عرضًا ينتظرك',
       ),
   ];
   if (parts.isEmpty) {
     return rows.isEmpty
-        ? reader.say('اختر مزوديك', 'اختاري مزوديك')
-        : reader.say('ما حجزت شي بعد', 'ما حجزتِ شي بعد');
+        ? reader.say('اختر مزوّديك', 'اختاري مزوّديك')
+        : reader.say('لم تحجز شيئًا بعد', 'لم تحجزي شيئًا بعد');
   }
   return parts.join(' · ');
 }

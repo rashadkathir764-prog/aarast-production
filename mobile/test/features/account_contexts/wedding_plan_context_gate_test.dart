@@ -131,7 +131,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('owner-dashboard-content'), findsNothing);
-    expect(find.text('هذا القسم مش مفتوح لك'), findsOneWidget);
+    expect(find.text('هذا القسم غير مفتوح لك'), findsOneWidget);
     expect(harness.controller.selectedContext, contributor);
     expect(tester.takeException(), isNull);
   });
@@ -142,14 +142,14 @@ void main() {
     (
       WeddingPlanRouteAccess.viewMoney,
       AccountContextPersona.groom,
-      'المال مش مفتوح لك',
+      'المال غير مفتوح لك',
       'المال عند العريس. يفتحه لك من «المشاركين».',
     ),
     (
       WeddingPlanRouteAccess.manageProviders,
       AccountContextPersona.bride,
-      'تعديل المزودين مش مفتوح لك',
-      'تعديل المزودين عند العروسة. تفتحه لك من «المشاركين».',
+      'تعديل المزوّدين غير مفتوح لك',
+      'تعديل المزوّدين عند العروس. تفتحه لك من «المشاركين».',
     ),
   ]) {
     testWidgets('a closed section is named with who opens it: $title', (
@@ -295,8 +295,8 @@ void main() {
     // p17: where he stands and that his work is kept, not «شالتك».
     expect(
       find.text(
-        'ما عدت مشارك في خطة العروسة، واللي سجّلته محفوظ باسمك. '
-        'ارجع للرئيسية واختر خطة ثانية.',
+        'لم تعد مشاركًا في خطة العروس، وما سجّلته محفوظ باسمك. '
+        'عد إلى الرئيسية واختر خطة أخرى.',
       ),
       findsOneWidget,
     );

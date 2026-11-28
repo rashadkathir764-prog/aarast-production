@@ -46,8 +46,8 @@ const LIMIT = 50;
 
 /** The table lists what runs or is booked; the ones that are over sit behind their own filter. */
 const VIEWS = [
-  { state: 'CURRENT', label: 'الشغّالة والمحجوزة', empty: 'ما فيه ظهور مميز شغّال أو محجوز. كل المزودين على الظهور العادي.' },
-  { state: 'FINISHED', label: 'اللي خلصت', empty: 'ما فيه ظهور مميز خلص أو انوقف.' },
+  { state: 'CURRENT', label: 'الجارية والمحجوزة', empty: 'لا ظهور مميزًا جاريًا أو محجوزًا. كل المزوّدين على الظهور العادي.' },
+  { state: 'FINISHED', label: 'المنتهية', empty: 'لا ظهور مميزًا انتهى أو أُوقف.' },
 ] as const;
 
 type View = (typeof VIEWS)[number]['state'];
@@ -81,13 +81,13 @@ function dayLabel(day: string): string {
 export function featuredStateTag(period: Pick<FeaturedPeriod, 'state' | 'startsOn' | 'providerShown'>) {
   switch (period.state) {
     case 'ACTIVE':
-      return period.providerShown ? <Tag tone="green">شغّال</Tag> : <Tag tone="coral">مو ظاهر للعرسان</Tag>;
+      return period.providerShown ? <Tag tone="green">جارٍ</Tag> : <Tag tone="coral">لا يظهر للعرسان</Tag>;
     case 'SCHEDULED':
       return <Tag tone="sky">يبدأ {dayLabel(period.startsOn)}</Tag>;
     case 'EXPIRED':
-      return <Tag tone="coral">خلص</Tag>;
+      return <Tag tone="coral">انتهى</Tag>;
     case 'ENDED':
-      return <Tag tone="muted">انوقف</Tag>;
+      return <Tag tone="muted">أُوقف</Tag>;
   }
 }
 
@@ -127,7 +127,7 @@ export function FeaturedPlacementsPage() {
       setResult(list);
       setSummary(counts);
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الباقات.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الباقات.');
     }
   }, [view, page]);
 
@@ -157,7 +157,7 @@ export function FeaturedPlacementsPage() {
     <section>
       <DeskHeader
         title="الباقات والظهور المميز"
-        sub="المزود يدفع لكم برا التطبيق، وأنتم تفعّلون الباقة من هنا"
+        sub="المزوّد يدفع لكم خارج التطبيق، وأنتم تفعّلون الباقة من هنا"
         actions={
           <>
             {VIEWS.map((item) => (
@@ -172,7 +172,7 @@ export function FeaturedPlacementsPage() {
             ))}
             <Can permission={AdminPermission.PROVIDERS_WRITE}>
               <DeskButton icon={Crown} onClick={() => setGranting('pick')}>
-                فعّل باقة لمزود
+                فعّل باقة لمزوّد
               </DeskButton>
             </Can>
           </>
@@ -182,7 +182,7 @@ export function FeaturedPlacementsPage() {
       {summary ? (
         <StatRow>
           <Stat value={summary.free} label="مجاني" sub="ظهور عادي" />
-          <Stat value={summary.featured} label="مميز" sub="فوق في القسم والمدينة" />
+          <Stat value={summary.featured} label="مميز" sub="في الأعلى في القسم والمدينة" />
           <Stat value={summary.endingThisWeek} label="تنتهي هذا الأسبوع" tone="saffron" />
         </StatRow>
       ) : null}
@@ -197,10 +197,10 @@ export function FeaturedPlacementsPage() {
           <DeskTable
             caption={current.label}
             columns={[
-              { label: 'المزود', flex: 4 },
+              { label: 'المزوّد', flex: 4 },
               { label: 'الباقة', flex: 2 },
               { label: 'من', flex: 2 },
-              { label: 'لين', flex: 2 },
+              { label: 'إلى', flex: 2 },
               { label: 'الدفع', flex: 3 },
               { label: '', flex: 3 },
             ]}
@@ -230,23 +230,23 @@ export function FeaturedPlacementsPage() {
                       <ConfirmDialog                        title={
                           period.state === 'ACTIVE'
                             ? `نوقّف ظهور «${period.provider.businessName}» المميز؟`
-                            : `نلغي ظهور «${period.provider.businessName}» اللي يبدأ ${dayLabel(period.startsOn)}؟`
+                            : `نلغي ظهور «${period.provider.businessName}» الذي يبدأ ${dayLabel(period.startsOn)}؟`
                         }
                         effects={[
                           period.state === 'ACTIVE'
-                            ? 'من الحين يظهر عادي، بدون «مميز» وبدون ما يطلع أول.'
-                            : 'ما يبدأ ظهوره المميز.',
-                          'يوصله تنبيه، وفيه ملاحظتك لو كتبت.',
-                          'التطبيق ما يرجّع فلوس. لو فيه شي يرجع له، رتّبوه معه برا التطبيق.',
+                            ? 'من الآن يظهر ظهورًا عاديًا، بلا «مميز» ولا يتصدّر.'
+                            : 'لا يبدأ ظهوره المميز.',
+                          'يصله إشعار، وفيه ملاحظتك إن كتبتها.',
+                          'التطبيق لا يعيد أموالًا. إن كان له مبلغ يُعاد، فرتّبوه معه خارج التطبيق.',
                         ]}
                         needsNote
                         noteMaxLength={500} // AdminEndFeaturedPeriodDto.note
                         noteRequired={false}
-                        noteLabel="ملاحظة توصله (اختياري)"
-                        confirmLabel={period.state === 'ACTIVE' ? 'وقّفه' : 'ألغه'}
+                        noteLabel="ملاحظة تصله (اختياري)"
+                        confirmLabel={period.state === 'ACTIVE' ? 'أوقفه' : 'ألغه'}
                         confirmTone="coral"
                         trigger={
-                          <SoftAction tone="coral">{period.state === 'ACTIVE' ? 'وقّفه' : 'ألغه'}</SoftAction>
+                          <SoftAction tone="coral">{period.state === 'ACTIVE' ? 'أوقفه' : 'ألغه'}</SoftAction>
                         }
                         describeError={(value) => providerErrorMessage(value)}
                         onConfirm={async (note) => {
@@ -271,8 +271,8 @@ export function FeaturedPlacementsPage() {
       ) : null}
       <Panel tone="soft">
         <DeskNote>
-          التطبيق ما يستلم فلوس. كل تفعيل ينكتب في سجل العمليات باسم اللي فعّله، والمزود يوصله إشعار
-          ببداية ونهاية باقته. والعرسان يشوفون «مميز» بوضوح، عشان ما يحسبونه ترشيحًا من اعّرست.
+          التطبيق لا يستلم أموالًا. كل تفعيل يُكتب في سجل العمليات باسم من فعّله، ويصل المزوّد إشعار
+          ببداية باقته ونهايتها. والعرسان يرون «مميز» بوضوح، حتى لا يحسبوه ترشيحًا من اعّرست.
         </DeskNote>
       </Panel>
       <GrantDialog
@@ -330,7 +330,7 @@ function GrantDialog({
       const page = await getProviders({ status: 'ACTIVE', search: search.trim(), limit: 8 });
       setFound(page.items);
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نبحث.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من البحث.');
     }
   }
 
@@ -347,7 +347,7 @@ function GrantDialog({
       });
       await onGranted();
     } catch (value) {
-      setError(providerErrorMessage(value, 'ما قدرنا نفعّل الباقة.'));
+      setError(providerErrorMessage(value, 'لم نتمكن من تفعيل الباقة.'));
     } finally {
       setSaving(false);
     }
@@ -362,11 +362,11 @@ function GrantDialog({
           <div className="desk-row">
             <label className="desk-check">
               <input type="radio" checked={!startsLater} onChange={() => setStartsLater(false)} />
-              يبدأ من الحين
+              يبدأ من الآن
             </label>
             <label className="desk-check">
               <input type="radio" checked={startsLater} onChange={() => setStartsLater(true)} />
-              يبدأ يوم ثاني
+              يبدأ في يوم آخر
             </label>
           </div>
           <div className="desk-row">
@@ -382,18 +382,18 @@ function GrantDialog({
             </label>
           </div>
           <label className="desk-field">
-            كيف دفع برا التطبيق (اختياري)
-            <input value={note} maxLength={500} placeholder="كاش · 3 شهور" onChange={(event) => setNote(event.target.value)} />
+            كيف دفع خارج التطبيق (اختياري)
+            <input value={note} maxLength={500} placeholder="نقدًا · 3 أشهر" onChange={(event) => setNote(event.target.value)} />
           </label>
           <ul className="desk-dialog__effects">
             <li>
               {/* RA-AD-03: a cleared date is '', never a day to name. */}
               {from && endsOn
-                ? `من ${dayLabel(from)} لين ${dayLabel(endsOn)} يطلع مع المميزين أول، وعليه «مميز» عند العرسان.`
-                : 'اختر الأيام: يطلع فيها مع المميزين أول، وعليه «مميز» عند العرسان.'}
+                ? `من ${dayLabel(from)} إلى ${dayLabel(endsOn)} يظهر أولًا مع المميزين، وعليه «مميز» عند العرسان.`
+                : 'اختر الأيام: يظهر فيها أولًا مع المميزين، وعليه «مميز» عند العرسان.'}
             </li>
-            <li>يوصله تنبيه الحين، وقبل النهاية بأسبوع، ولما تخلص.</li>
-            <li>التطبيق ما يستلم فلوس، ولا يسجّل مبلغ.</li>
+            <li>يصله إشعار الآن، وقبل النهاية بأسبوع، وحين تنتهي.</li>
+            <li>التطبيق لا يستلم أموالًا، ولا يسجّل مبلغًا.</li>
           </ul>
           {error ? <DeskNote tone="coral">{error}</DeskNote> : null}
           <div className="desk-dialog__actions">
@@ -402,7 +402,7 @@ function GrantDialog({
             </DeskButton>
             {target === 'pick' ? (
               <DeskButton tone="soft" onClick={() => setProvider(null)}>
-                مزود ثاني
+                مزوّد آخر
               </DeskButton>
             ) : null}
           </div>
@@ -410,7 +410,7 @@ function GrantDialog({
       ) : (
         <form className="desk-form" onSubmit={find}>
           <label className="desk-field">
-            المزود
+            المزوّد
             <input
               value={search}
               placeholder="ابحث باسم النشاط أو الرقم"
@@ -421,13 +421,13 @@ function GrantDialog({
           <div className="desk-dialog__actions">
             <DeskButton type="submit">ابحث</DeskButton>
           </div>
-          {found && found.length === 0 ? <DeskNote>ما لقينا مزود نشط بهذا الاسم أو الرقم.</DeskNote> : null}
+          {found && found.length === 0 ? <DeskNote>لم نجد مزوّدًا نشطًا بهذا الاسم أو الرقم.</DeskNote> : null}
           {found && found.length > 0 ? (
             <div className="desk-actions">
               {found.map((item) => (
                 <SoftAction key={item.id} onClick={() => setProvider(item)}>
                   {item.businessName}
-                  {item.isFeatured ? ' · مميز الحين' : ''}
+                  {item.isFeatured ? ' · مميز الآن' : ''}
                 </SoftAction>
               ))}
             </div>

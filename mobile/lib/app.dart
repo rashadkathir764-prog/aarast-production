@@ -381,7 +381,7 @@ class AarastSessionTransitionGate extends StatelessWidget {
     if (status == AuthStatus.terminating) {
       return const _SessionWait(
         key: Key('session-terminating-screen'),
-        text: 'لحظة، نطلّعك بأمان…',
+        text: 'لحظة، نخرجك بأمان…',
       );
     }
 
@@ -408,7 +408,7 @@ class AarastSessionTransitionGate extends StatelessWidget {
                   ),
                   const SizedBox(height: AarastV3Space.x4),
                   Text(
-                    'ما قدرنا نطلّعك من هذا الجوال',
+                    'لم نتمكن من إخراجك من هذا الجوال',
                     textAlign: TextAlign.center,
                     style: JourneyType.of(
                       JourneyType.pageTitle,
@@ -418,7 +418,7 @@ class AarastSessionTransitionGate extends StatelessWidget {
                   const SizedBox(height: AarastV3Space.x2),
                   Text(
                     failure.$2 ??
-                        'ما نعرض حساب قديم ولا شاشة الدخول قبل ما ننظّف بيانات هذا الجوال.',
+                        'لا نعرض حسابًا قديمًا ولا شاشة الدخول قبل تنظيف بيانات هذا الجوال.',
                     key: const Key('session-termination-failure-message'),
                     textAlign: TextAlign.center,
                     style: JourneyType.of(
@@ -429,7 +429,7 @@ class AarastSessionTransitionGate extends StatelessWidget {
                   const SizedBox(height: AarastV3Space.x5),
                   JourneyButton(
                     key: const Key('session-termination-retry'),
-                    label: ReaderVoice.say('جرّب مرة ثانية', 'جرّبي مرة ثانية'),
+                    label: ReaderVoice.say('أعد المحاولة', 'أعيدي المحاولة'),
                     icon: LucideIcons.refreshCw,
                     large: true,
                     onPressed: () {
@@ -644,7 +644,7 @@ class AarastBuildErrorScreen extends StatelessWidget {
                 const Icon(LucideIcons.alertTriangle, size: AarastV3Icon.hero),
                 const SizedBox(height: AarastV3Space.x4),
                 const Text(
-                  'ما قدرنا نعرض الصفحة',
+                  'لم نتمكن من عرض الصفحة',
                   style: TextStyle(
                     fontSize: JourneyType.pageTitle,
                     fontWeight: FontWeight.w700,
@@ -653,8 +653,8 @@ class AarastBuildErrorScreen extends StatelessWidget {
                 const SizedBox(height: AarastV3Space.x2),
                 Text(
                   ReaderVoice.say(
-                    'صار خطأ ما توقعناه. ارجع للبداية وكمّل من هناك.',
-                    'صار خطأ ما توقعناه. ارجعي للبداية وكمّلي من هناك.',
+                    'وقع خلل لم نتوقعه. عد إلى البداية وأكمل من هناك.',
+                    'وقع خلل لم نتوقعه. عودي إلى البداية وأكملي من هناك.',
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -761,12 +761,12 @@ class _AarastAuthFlowRedirectorState extends State<AarastAuthFlowRedirector> {
     final name = auth.signUpFoundAccountName;
     final message = name == null
         ? context.say(
-            'هذا الرقم عليه حساب، دخلناك عليه.',
-            'هذا الرقم عليه حساب، دخلناكِ عليه.',
+            'لهذا الرقم حساب، فأدخلناك إليه.',
+            'لهذا الرقم حساب، فأدخلناكِ إليه.',
           )
         : context.say(
-            'هذا الرقم عليه حساب باسم $name، دخلناك عليه.',
-            'هذا الرقم عليه حساب باسم $name، دخلناكِ عليه.',
+            'لهذا الرقم حساب باسم $name، فأدخلناك إليه.',
+            'لهذا الرقم حساب باسم $name، فأدخلناكِ إليه.',
           );
     // This widget sits above the router's navigator, so the toast takes
     // that navigator's overlay, as the push bridge does.

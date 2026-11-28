@@ -726,7 +726,7 @@ test("RA-BE-174: a merged notice rewrites the one under its key, unread, without
     weddingPlanId: "plan-1",
     type: NotificationType.GUEST_RESPONDED,
     title,
-    body: "الرد وصل من رابط الدعوة.",
+    body: "وصل الرد من رابط الدعوة.",
     entityType: "guest",
     entityId: "guest-1",
     dedupeKey: "owner-1:guest-responded:guest-1:hour-1",

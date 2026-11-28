@@ -109,13 +109,13 @@ class _ConversationListViewState extends State<ConversationListView> {
               phase: JourneyListPhase.empty,
               section: JourneySection.providers,
               emptyIcon: LucideIcons.messageCircle,
-              emptyTitle: 'ما في محادثات بعد',
+              emptyTitle: 'لا محادثات بعد',
               emptyMessage: context.say(
-                'أول ما تطلب عرض من مزود، تبدأ محادثتكم هنا.',
-                'أول ما تطلبين عرض من مزود، تبدأ محادثتكم هنا.',
+                'حين تطلب عرضًا من مزوّد، تبدأ محادثتكما هنا.',
+                'حين تطلبين عرضًا من مزوّد، تبدأ محادثتكما هنا.',
               ),
               // An empty list names where to start, with the way there.
-              emptyAction: context.say('دوّر في الدليل', 'دوّري في الدليل'),
+              emptyAction: context.say('ابحث في الدليل', 'ابحثي في الدليل'),
               onEmptyAction:
                   widget.onExplore ??
                   () => context.go(AppRouter.providerMarketplace),
@@ -217,12 +217,12 @@ class _ConversationRow extends StatelessWidget {
     // request it is, so the owner tells it from his own.
     final through = conversation.throughHelper?.label;
     final last = !conversation.providerJoined
-        ? 'المزود ما دخل المحادثة بعد'
+        ? 'لم يدخل المزوّد المحادثة بعد'
         : conversation.lastMessage?.body.trim().isNotEmpty == true
         ? conversation.lastMessage!.body.trim()
         : service != null && service.isNotEmpty
         ? '${conversation.viewerIsProvider ? 'طلب' : 'طلبت'}: $service'
-        : 'ما في رسائل بعد';
+        : 'لا رسائل بعد';
     return AarastPressable(
       onTap: onTap,
       semanticLabel: [

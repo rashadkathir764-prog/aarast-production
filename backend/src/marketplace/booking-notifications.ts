@@ -48,8 +48,8 @@ export function bookingProviderNotification(
           body: `يوم ${day}. أكّد الحجز أو اعتذر.`,
         }
       : {
-          title: who ? `انلغى حجز ${who}` : "انلغى حجز",
-          body: `يوم ${day} رجع فاضي في تقويمك.`,
+          title: who ? `أُلغي حجز ${who}` : "أُلغي حجز",
+          body: `عاد يوم ${day} خاليًا في تقويمك.`,
         };
   return {
     userId: args.providerUserId,
@@ -91,30 +91,30 @@ export function bookingCustomerNotification(
   const withItem = (body: AddressedText): AddressedText =>
     args.itemKept
       ? gendered(
-          `${textFor("MASCULINE", body)} وبنده باقي في «اتفقت على»، احذفه من المال لو ما عاد تحتاجه.`,
-          `${textFor("FEMININE", body)} وبنده باقي في «اتفقت على»، احذفيه من المال لو ما عاد تحتاجينه.`,
+          `${textFor("MASCULINE", body)} وبنده ما زال في «اتفقت على»، فاحذفه من المال إن لم تعد تحتاجه.`,
+          `${textFor("FEMININE", body)} وبنده ما زال في «اتفقت على»، فاحذفيه من المال إن لم تعودي تحتاجينه.`,
         )
       : body;
   const copies: Record<typeof event, { title: string; body: AddressedText }> = {
     CONFIRMED: {
-      title: `تأكد حجزك مع ${args.providerName}`,
-      body: `يوم ${day} · بدون أي دفع داخل التطبيق.`,
+      title: `تأكّد حجزك مع ${args.providerName}`,
+      body: `يوم ${day} · بلا أي دفع داخل التطبيق.`,
     },
     DECLINED: {
       title: `اعتذر ${args.providerName} عن يوم ${day}`,
       body: withItem(
         gendered(
-          "تقدر تطلب يوم ثاني أو تختار مزود غيره.",
-          "تقدرين تطلبين يوم ثاني أو تختارين مزود غيره.",
+          "اطلب يومًا آخر أو اختر مزوّدًا غيره.",
+          "اطلبي يومًا آخر أو اختاري مزوّدًا غيره.",
         ),
       ),
     },
     CANCELLED: {
-      title: `انلغى حجزك مع ${args.providerName}`,
+      title: `أُلغي حجزك مع ${args.providerName}`,
       body: withItem(
         gendered(
-          `كان يوم ${day}. تقدر تكلمه أو تختار مزود غيره.`,
-          `كان يوم ${day}. تقدرين تكلمينه أو تختارين مزود غيره.`,
+          `كان يوم ${day}. تواصل معه أو اختر مزوّدًا غيره.`,
+          `كان يوم ${day}. تواصلي معه أو اختاري مزوّدًا غيره.`,
         ),
       ),
     },
@@ -167,10 +167,10 @@ export function providerSuspendedCustomerNotification(
 ): CreateNotificationInput {
   const day = weekdayDayMonthWords(args.eventDate);
   const body: AddressedText = args.confirmed
-    ? `حجزك المؤكد يوم ${day} باقي.`
+    ? `حجزك المؤكد يوم ${day} باقٍ.`
     : gendered(
-        `انتهى طلب حجز يوم ${day}. تقدر تطلبه مرة ثانية لما يرجع، أو تختار مزود غيره.`,
-        `انتهى طلب حجز يوم ${day}. تقدرين تطلبينه مرة ثانية لما يرجع، أو تختارين مزود غيره.`,
+        `انتهى طلب حجز يوم ${day}. اطلبه مرة أخرى حين يعود، أو اختر مزوّدًا غيره.`,
+        `انتهى طلب حجز يوم ${day}. اطلبيه مرة أخرى حين يعود، أو اختاري مزوّدًا غيره.`,
       );
   return {
     userId: args.customerUserId,
@@ -219,8 +219,8 @@ export function providerClosedCustomerNotification(
     priority: NotificationPriority.HIGH,
     title: `${args.providerName} أغلق حسابه`,
     body: gendered(
-      "طلبك معه انتهى. تقدر تختار مزود غيره.",
-      "طلبك معه انتهى. تقدرين تختارين مزود غيره.",
+      "انتهى طلبك معه. اختر مزوّدًا غيره.",
+      "انتهى طلبك معه. اختاري مزوّدًا غيره.",
     ),
     entityType: "provider_closed",
     entityId: null,
@@ -264,12 +264,12 @@ export function customerClosedProviderNotification(
     title: args.closed === "PLAN" ? `${who} حذف خطة العرس` : `${who} حذف حسابه`,
     body: args.confirmedDay
       ? gendered(
-          `حجز ${weekdayDayMonthWords(args.confirmedDay)} انلغى، واليوم رجع لك فاضي.`,
-          `حجز ${weekdayDayMonthWords(args.confirmedDay)} انلغى، واليوم رجع لكِ فاضي.`,
+          `أُلغي حجز ${weekdayDayMonthWords(args.confirmedDay)}، وعاد اليوم خاليًا لك.`,
+          `أُلغي حجز ${weekdayDayMonthWords(args.confirmedDay)}، وعاد اليوم خاليًا لكِ.`,
         )
       : args.closed === "PLAN"
-        ? "طلبه انتهى مع الخطة."
-        : "طلبه انتهى مع حسابه.",
+        ? "انتهى طلبه مع الخطة."
+        : "انتهى طلبه مع حسابه.",
     entityType: "customer_closed",
     entityId: null,
     routeTarget: noticeRoutes.providerRequests(),
@@ -395,8 +395,8 @@ export type BookingAftercareEvent =
 
 /** B-22: «ما صار», as the customer reads why. */
 const NOT_HAPPENED_WORDS: Readonly<Record<string, string>> = {
-  CUSTOMER_NO_SHOW: "قال إن العرس ما صار في موعده",
-  WE_DID_NOT_ATTEND: "قال إنه ما حضر",
+  CUSTOMER_NO_SHOW: "قال إن العرس لم يُقم في موعده",
+  WE_DID_NOT_ATTEND: "قال إنه لم يحضر",
   FORCE_MAJEURE: "ظرف قاهر",
   OFFICIAL_DECISION: "قرار رسمي",
 };
@@ -419,32 +419,32 @@ export function bookingAftercareCustomerNotification(
     COMPLETED: {
       title: `ألف مبروك! كيف كان ${args.providerName}؟`,
       body: gendered(
-        "قيّمه بنجمة إلى خمس، تقييمك يساعد غيرك.",
-        "قيّميه بنجمة إلى خمس، تقييمك يساعد غيرك.",
+        "قيّمه من نجمة إلى خمس، فتقييمك يساعد غيرك.",
+        "قيّميه من نجمة إلى خمس، فتقييمك يساعد غيرك.",
       ),
     },
     NOT_HAPPENED: {
-      title: `${args.providerName}: الحجز ما تم`,
+      title: `${args.providerName}: لم يُنفّذ الحجز`,
       body: args.reason && NOT_HAPPENED_WORDS[args.reason]
-        ? `السبب: ${NOT_HAPPENED_WORDS[args.reason]}. لو عندك ملاحظة كلّم الدعم.`
-        : "لو عندك ملاحظة كلّم الدعم.",
+        ? `السبب: ${NOT_HAPPENED_WORDS[args.reason]}. إن كانت عندك ملاحظة فيمكنك التواصل مع الدعم.`
+        : "إن كانت عندك ملاحظة فيمكنك التواصل مع الدعم.",
     },
     DELIVERED: {
       title: `سلّمك ${args.providerName}`,
       body: gendered(
-        "افتح الحجز وأكّد إنك استلمت.",
-        "افتحي الحجز وأكّدي إنك استلمتِ.",
+        "افتح الحجز وأكّد أنك استلمت.",
+        "افتحي الحجز وأكّدي أنك استلمتِ.",
       ),
     },
     CHANGE_ACCEPTED: {
       title: `${args.providerName} ثبّت الموعد الجديد`,
-      body: `الحجز صار يوم ${day}.`,
+      body: `صار الحجز يوم ${day}.`,
     },
     CHANGE_DECLINED: {
-      title: `${args.providerName} ما يقدر على الموعد الجديد`,
+      title: `${args.providerName} لا يستطيع الالتزام بالموعد الجديد`,
       body: args.reason
-        ? `«${args.reason}». الحجز باقي على موعده.`
-        : "الحجز باقي على موعده. تقدر تكلمه في المحادثة.",
+        ? `«${args.reason}». الحجز باقٍ على موعده.`
+        : "الحجز باقٍ على موعده. يمكنك التحدث معه في المحادثة.",
     },
   };
   const copy = copies[event];
@@ -482,7 +482,7 @@ export function bookingAftercareProviderNotification(
   const who = customerNameForProvider(args.customerName) ?? "العميل";
   const copy =
     event === "DELIVERY_CONFIRMED"
-      ? { title: `${who} استلم التسليم`, body: "التسليم مأكد. شكرًا على شغلك." }
+      ? { title: `${who} استلم التسليم`, body: "تأكّد التسليم. شكرًا على عملك." }
       : {
           title: `${who} غيّر موعد العرس`,
           body: `من ${weekdayDayMonthWords(args.eventDate)} إلى ${weekdayDayMonthWords(

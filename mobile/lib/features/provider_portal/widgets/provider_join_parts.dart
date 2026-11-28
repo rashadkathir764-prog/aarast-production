@@ -323,7 +323,7 @@ class ProviderAccountButton extends StatelessWidget {
 /// How the review's answer reaches him: the server sends it to the phone as
 /// a push (`PROVIDER_APPROVED` and the other status notices), not only to
 /// the in-app list. No review time is promised: the server keeps none.
-const providerDecisionNoticeLine = 'يوصلك تنبيه على جوالك لما نقرر.';
+const providerDecisionNoticeLine = 'يصلك إشعار على جوالك حين نقرر.';
 
 /// «أرسلته اليوم 10 الصبح»: a day, then the hour and its part of the day.
 String providerMomentLabel(DateTime at, {DateTime? now}) {
@@ -339,11 +339,11 @@ String providerMomentLabel(DateTime at, {DateTime? now}) {
   };
   final hour = local.hour;
   final part = switch (hour) {
-    < 4 => 'الليل',
-    < 12 => 'الصبح',
-    < 15 => 'الظهر',
-    < 18 => 'العصر',
-    _ => 'المسا',
+    < 4 => 'ليلًا',
+    < 12 => 'صباحًا',
+    < 15 => 'ظهرًا',
+    < 18 => 'عصرًا',
+    _ => 'مساءً',
   };
   final twelve = hour % 12 == 0 ? 12 : hour % 12;
   final minute = local.minute == 0

@@ -178,14 +178,14 @@ test("a refused assignment says why: the member left, or holds no tasks right", 
   assert.deepEqual(await refusalFor(null), {
     statusCode: 400,
     code: "TASK_ASSIGNEE_NOT_IN_PLAN",
-    message: "هذا المشارك ما عاد في الخطة.",
+    message: "لم يعد هذا المشارك في الخطة.",
   });
   assert.deepEqual(
     await refusalFor({ userId: "user-9", canManageTasks: false }),
     {
       statusCode: 400,
       code: "TASK_ASSIGNEE_NO_TASKS_RIGHT",
-      message: "هذا المشارك ما عنده صلاحية المهام. تنفتح له من «المشاركين».",
+      message: "ليست عند هذا المشارك صلاحية المهام. تُمنح له من «المشاركين».",
     },
   );
 });

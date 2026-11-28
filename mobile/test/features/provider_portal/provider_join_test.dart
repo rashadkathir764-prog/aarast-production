@@ -65,7 +65,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('اكتب اسم نشاطك'), findsOneWidget);
     expect(find.text('اختر قسمك'), findsOneWidget);
-    expect(find.text('فين تشتغل؟'), findsNothing);
+    expect(find.text('أين تعمل؟'), findsNothing);
   });
 
   testWidgets('the steps are sent together from p07 as one application', (
@@ -74,39 +74,39 @@ void main() {
     final harness = await _Harness.pump(tester);
 
     await _business(tester);
-    expect(find.text('فين تشتغل؟'), findsOneWidget);
+    expect(find.text('أين تعمل؟'), findsOneWidget);
     // p04 keeps the city and the shop; districts and travel are dropped.
     expect(find.text('المناطق اللي تغطيها'), findsNothing);
     expect(find.text('تسافر لمحافظة ثانية؟'), findsNothing);
     await _where(tester, address: 'شارع الزبيري، جنب جولة كنتاكي');
 
     // p05 (Q-59): three work photos go with the application.
-    expect(find.text('صور من شغلك'), findsOneWidget);
+    expect(find.text('صور من أعمالك'), findsOneWidget);
     await _photos(tester);
 
     // p06 as D41 keeps it: one service with its price, no teams.
     expect(find.text('خدمتك وسعرها'), findsOneWidget);
     expect(
       find.text(
-        'خدمة وحدة بسعرها تكفي للمراجعة. الخدمات الثانية تضيفها بعد الموافقة.',
+        'خدمة واحدة بسعرها تكفي للمراجعة. الخدمات الأخرى تضيفها بعد الموافقة.',
       ),
       findsOneWidget,
     );
     expect(find.textContaining('فريق'), findsNothing);
     await _service(tester, about: '300 صورة معدّلة وفيلم 10 دقايق');
 
-    expect(find.text('كذا بيشوفك العرسان'), findsOneWidget);
+    expect(find.text('هكذا سيراك العرسان'), findsOneWidget);
     expect(find.text('استوديو ضوء صنعاء'), findsOneWidget);
     expect(find.text('التصوير · صنعاء'), findsOneWidget);
     expect(find.text('من 550,000\u00a0ر.ي'), findsOneWidget);
     expect(find.text('نشاطك ومدينتك'), findsOneWidget);
     expect(find.text('مكان المحل'), findsOneWidget);
-    expect(find.text('3 صور من شغلك'), findsOneWidget);
+    expect(find.text('3 صور من أعمالك'), findsOneWidget);
     expect(find.text('صور وفيديو للزفاف'), findsOneWidget);
-    expect(find.text('الخدمات الثانية تضيفها بعد الموافقة'), findsOneWidget);
+    expect(find.text('الخدمات الأخرى تضيفها بعد الموافقة'), findsOneWidget);
     expect(find.textContaining('الصور والخدمات الثانية'), findsNothing);
     expect(
-      find.text('نراجع طلبك، ويوصلك تنبيه على جوالك لما نقرر.'),
+      find.text('نراجع طلبك، ويصلك إشعار على جوالك حين نقرر.'),
       findsOneWidget,
     );
     // No promise or figure the server does not keep.
@@ -144,7 +144,7 @@ void main() {
 
     await _business(tester);
     await _where(tester);
-    expect(find.text('صور من شغلك'), findsOneWidget);
+    expect(find.text('صور من أعمالك'), findsOneWidget);
     expect(find.text('0 من 3'), findsOneWidget);
     // Nothing promised the server does not keep: no review duration.
     expect(find.textContaining('يومين'), findsNothing);
@@ -152,14 +152,14 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('provider-apply-next')));
     await tester.pumpAndSettle();
-    expect(find.text('باقي 3 صور'), findsOneWidget);
+    expect(find.text('المتبقي: 3 صور'), findsOneWidget);
     expect(find.text('خدمتك وسعرها'), findsNothing);
 
     harness.picks.add(2);
     await tester.tap(find.byKey(const Key('provider-apply-photos-add')));
     await tester.pumpAndSettle();
     expect(find.text('2 من 3'), findsOneWidget);
-    expect(find.text('باقي صورة وحدة'), findsOneWidget);
+    expect(find.text('المتبقي: صورة واحدة'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('provider-apply-next')));
     await tester.pumpAndSettle();
     expect(find.text('خدمتك وسعرها'), findsNothing);
@@ -169,7 +169,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('4 صور'), findsOneWidget);
     await tester.tap(
-      find.byKey(const Key('provider-apply-photo-remove-provider-portfolio/user-1/1.jpg')),
+      find.byKey(
+        const Key(
+          'provider-apply-photo-remove-provider-portfolio/user-1/1.jpg',
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('3 من 3'), findsOneWidget);
@@ -204,7 +208,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('المراجعة تحتاج 3 صور من شغلك على الأقل. أضفها وبعدها أرسل.'),
+      find.text('المراجعة تحتاج إلى 3 صور من أعمالك على الأقل. أضفها ثم أرسل.'),
       findsOneWidget,
     );
     expect(harness.contexts.selectedContext, isNull);
@@ -222,7 +226,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('اكتب اسم خدمتك'), findsOneWidget);
       expect(find.text('اكتب سعر خدمتك'), findsOneWidget);
-      expect(find.text('كذا بيشوفك العرسان'), findsNothing);
+      expect(find.text('هكذا سيراك العرسان'), findsNothing);
     },
   );
 
@@ -298,7 +302,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('provider-apply-error')), findsOneWidget);
-    expect(find.text('كذا بيشوفك العرسان'), findsOneWidget);
+    expect(find.text('هكذا سيراك العرسان'), findsOneWidget);
     expect(harness.contexts.selectedContext, isNull);
   });
 
@@ -321,14 +325,14 @@ void main() {
     final harness = await _Harness.pump(tester, referenceFails: true);
 
     expect(
-      find.text('ما قدرنا نجيب المدن والأقسام. يمكن النت مقطوع.'),
+      find.text('لم نتمكن من تحميل المدن والأقسام. قد يكون الاتصال مقطوعًا.'),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const Key('provider-apply-retry')));
     await tester.pumpAndSettle();
     expect(harness.market.loads, 2);
     expect(
-      find.text('ما قدرنا نجيب المدن والأقسام. يمكن النت مقطوع.'),
+      find.text('لم نتمكن من تحميل المدن والأقسام. قد يكون الاتصال مقطوعًا.'),
       findsNothing,
     );
   });
@@ -338,9 +342,9 @@ void main() {
   ) async {
     final harness = await _Harness.pump(tester, claimable: true);
 
-    expect(find.text('لقينا ملف بنفس رقمك'), findsOneWidget);
+    expect(find.text('وجدنا ملفًا برقمك نفسه'), findsOneWidget);
     expect(
-      find.text('فريق اعّرست أضافه من الدليل. استلمه وكمّله.'),
+      find.text('فريق اعّرست أضافه من الدليل. استلمه وأكمله.'),
       findsOneWidget,
     );
     expect(find.text('الفنان علي'), findsOneWidget);
@@ -349,7 +353,7 @@ void main() {
     // What he can change once it is his, not «كل شيء» (RA-BE-152).
     expect(find.textContaining('تعدّل كل شيء'), findsNothing);
     expect(
-      find.text('بعد ما تستلمه: النبذة والرقم والأسعار تتغير على طول'),
+      find.text('بعد استلامه: النبذة والرقم والأسعار تتغير فورًا'),
       findsOneWidget,
     );
     expect(
@@ -377,7 +381,7 @@ void main() {
     // B-12: the team decides; the account is no provider meanwhile.
     expect(harness.api.claims, ['listing-1']);
     expect(find.text('طلب الاستلام قيد المراجعة'), findsOneWidget);
-    expect(find.text('الملف ما يستقبل طلبات لين نسلّمك إياه'), findsOneWidget);
+    expect(find.text('الملف لا يستقبل طلبات حتى نسلّمك إياه'), findsOneWidget);
     expect(harness.contexts.selectedContext, isNull);
     expect(find.text('بوابة المزود'), findsNothing);
 
@@ -413,7 +417,7 @@ void main() {
     await harness.dashboard.loadClaim();
     await tester.pumpAndSettle();
     expect(
-      find.text('ما قبلنا الاستلام: اتصلنا بالرقم وما رد.'),
+      find.text('لم نقبل الاستلام: اتصلنا بالرقم وما رد.'),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const Key('provider-claim-confirm')));
@@ -447,7 +451,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(harness.api.applications, isEmpty);
-    expect(find.text('لقينا ملف بنفس رقمك'), findsOneWidget);
+    expect(find.text('وجدنا ملفًا برقمك نفسه'), findsOneWidget);
   });
 
   testWidgets('an account that already applied is sent to its portal', (

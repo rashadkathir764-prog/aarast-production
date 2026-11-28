@@ -152,7 +152,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ? context.say('احفظ خطتك', 'احفظي خطتك')
                       : 'إنشاء الحساب')
                 : offline
-                ? context.say('أرسل الرمز مرة ثانية', 'أرسلي الرمز مرة ثانية')
+                ? context.say('أرسل الرمز مجددًا', 'أرسلي الرمز مجددًا')
                 : context.say('أرسل الرمز', 'أرسلي الرمز'),
             expand: true,
             large: true,
@@ -162,8 +162,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
           secondary: offline && keptPlan != null
               ? JourneyTextAction(
                   label: context.say(
-                    'بعدين، خلني أشوف أول',
-                    'بعدين، خليني أشوف أول',
+                    'لاحقًا، سأتصفح أولًا',
+                    'لاحقًا، سأتصفح أولًا',
                   ),
                   onPressed: () => context.go(AppRouter.home),
                 )
@@ -173,8 +173,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   sub: keptPlan == null
                       ? null
                       : context.say(
-                          'ولو حسابك فيه خطة، تختار فين تكون هذي',
-                          'ولو حسابك فيه خطة، تختارين فين تكون هذي',
+                          'وإن كان في حسابك خطة، تختار أين تكون هذه',
+                          'وإن كان في حسابك خطة، تختارين أين تكون هذه',
                         ),
                   onPressed: auth.isSubmitting ? null : _login,
                   color: context.accent.primaryDark,
@@ -188,12 +188,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
               key: const ValueKey('register-offline'),
               text: _creatingWithProof
                   ? context.say(
-                      'ما قدرنا ننشئ حسابك الحين، تأكد من النت وجرّب.',
-                      'ما قدرنا ننشئ حسابك الحين، تأكدي من النت وجرّبي.',
+                      'لم نتمكن من إنشاء حسابك الآن. تحقّق من الاتصال ثم أعد المحاولة.',
+                      'لم نتمكن من إنشاء حسابك الآن. تحقّقي من الاتصال ثم أعيدي المحاولة.',
                     )
                   : keptPlan == null
-                  ? 'ما قدرنا نرسل الرمز، النت ما وصل.'
-                  : 'ما قدرنا نرسل الرمز، النت ما وصل. خطتك محفوظة على هذا الجوال.',
+                  ? 'لم نتمكن من إرسال الرمز، فلا اتصال الآن.'
+                  : 'لم نتمكن من إرسال الرمز، فلا اتصال الآن. خطتك محفوظة على هذا الجوال.',
               icon: LucideIcons.wifiOff,
               tone: JourneyNoteTone.warn,
             ),
@@ -204,8 +204,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 : 'حساب جديد',
             help: keptPlan != null
                 ? context.say(
-                    'بحسابك ما تضيع، وتفتحها من أي جوال.',
-                    'بحسابك ما تضيع، وتفتحينها من أي جوال.',
+                    'بحسابك لا تضيع، وتفتحها من أي جوال.',
+                    'بحسابك لا تضيع، وتفتحينها من أي جوال.',
                   )
                 : 'برقم جوالك ورمز على واتساب.',
           ),
@@ -233,10 +233,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
           const SizedBox(height: AarastV3Space.x3),
           JourneyNote(
             text: proven
-                ? 'تأكدنا من هذا الرقم قبل شوي، فما نحتاج رمز ثاني.'
+                ? 'تأكدنا من هذا الرقم قبل قليل، فلا نحتاج رمزًا آخر.'
                 : context.say(
-                    'نرسل لك رمز على واتساب. تأكد إن الرقم عليه واتساب.',
-                    'نرسل لك رمز على واتساب. تأكدي إن الرقم عليه واتساب.',
+                    'نرسل لك رمزًا على واتساب. تأكد أن على الرقم واتساب.',
+                    'نرسل لك رمزًا على واتساب. تأكدي أن على الرقم واتساب.',
                   ),
             icon: LucideIcons.messageCircle,
             tone: JourneyNoteTone.paper,
@@ -256,9 +256,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         arabicCount(
           items,
           one: 'بند واحد',
-          two: 'بندين',
+          two: 'بندان',
           few: 'بنود',
-          many: 'بند',
+          many: 'بندًا',
         ),
     ].where((part) => part.isNotEmpty).join(' · ');
   }

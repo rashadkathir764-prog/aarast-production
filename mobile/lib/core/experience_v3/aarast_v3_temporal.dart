@@ -5,7 +5,7 @@ enum AarastTemporalSection { now, today, week, later, completed }
 
 extension AarastTemporalSectionLabel on AarastTemporalSection {
   String get label => switch (this) {
-    AarastTemporalSection.now => 'الحين',
+    AarastTemporalSection.now => 'الآن',
     AarastTemporalSection.today => 'اليوم',
     AarastTemporalSection.week => 'هذا الأسبوع',
     AarastTemporalSection.later => 'لاحقًا',

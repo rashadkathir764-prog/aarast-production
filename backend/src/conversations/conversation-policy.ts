@@ -37,7 +37,7 @@ export function messageRateLimited(): HttpException {
     {
       statusCode: HttpStatus.TOO_MANY_REQUESTS,
       code: 'MESSAGE_RATE_LIMITED',
-      message: 'رسائل كثيرة في دقيقة وحدة. الرسالة تنرسل بعد شوي.',
+      message: 'رسائل كثيرة في دقيقة واحدة. ستُرسل الرسالة بعد قليل.',
       retryAfterSeconds: 60,
     },
     HttpStatus.TOO_MANY_REQUESTS,
@@ -138,7 +138,7 @@ export function customerSideBlockWrite(
       {
         statusCode: HttpStatus.FORBIDDEN,
         code: 'CONVERSATION_BLOCKED_BY_OTHER',
-        message: 'الحظر حطّه غيرك في الخطة، وهو بس يقدر يرفعه.',
+        message: 'وضع الحظرَ مشاركٌ آخر في الخطة، ولا يرفعه إلا هو.',
       },
       HttpStatus.FORBIDDEN,
     );

@@ -38,7 +38,7 @@ void main() {
 
     expect(find.text('اطلب عرض سعر'), findsOneWidget);
     expect(find.text('إلى فرقة الأفراح'), findsOneWidget);
-    expect(find.text('ايش تحتاج؟'), findsOneWidget);
+    expect(find.text('ماذا تحتاج؟'), findsOneWidget);
     expect(find.text('فرقة كاملة'), findsOneWidget);
     expect(find.text('فنان بس'), findsOneWidget);
     expect(find.text('من خطتك'), findsOneWidget);
@@ -49,10 +49,10 @@ void main() {
     // B-08 (D50, replacing C46): the phone has its own switch, and B-04
     // ends an unanswered request after seven days, as f07 draws them.
     expect(find.text('شاركهم رقمك'), findsOneWidget);
-    expect(find.text('غير كذا يكلمونك من الرسائل بس'), findsOneWidget);
+    expect(find.text('وإلا يكلمونك في المحادثات فقط'), findsOneWidget);
     expect(
       find.text(
-        'بندك ورقمك يوصلونهم، وتقدر تطفّي أي واحد قبل ما ترسل. والطلب ينتهي لو ما ردوا خلال 7 أيام.',
+        'بندك ورقمك يصلانهم، ويمكنك إيقاف أيٍّ منهما قبل أن ترسل. والطلب ينتهي إن لم يردّوا خلال 7 أيام.',
       ),
       findsOneWidget,
     );
@@ -150,7 +150,7 @@ void main() {
     );
     expect(
       find.text(
-        'بندك يوصلهم وتقدرين تطفّينه، ورقمك ما يوصلهم إلا لو شغّلتيه. والطلب ينتهي لو ما ردوا خلال 7 أيام.',
+        'بندك يصلهم ويمكنكِ إيقافه، ورقمك لا يصلهم إلا إن فعّلتِه. والطلب ينتهي إن لم يردّوا خلال 7 أيام.',
       ),
       findsOneWidget,
     );
@@ -192,7 +192,7 @@ void main() {
     await tester.tap(find.byKey(const Key('quote-guests')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, '124');
-    await tester.tap(find.text('تمام'));
+    await tester.tap(find.text('حسنًا'));
     await tester.pumpAndSettle();
 
     expect(find.text('124 تقريبًا'), findsOneWidget);
@@ -241,7 +241,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(marketplace.sent, hasLength(1));
-    expect(find.text('وصل طلبك للمزود.'), findsOneWidget);
+    expect(find.text('وصل طلبك إلى المزوّد.'), findsOneWidget);
     expect(
       find.text('sent /wedding-plans/plan-1/providers?quoteId=quote-9'),
       findsOneWidget,
@@ -267,7 +267,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('ما قدرنا نتأكد إن الطلب في خطتك المفتوحة.'),
+      find.text('لم نتمكن من التأكد أن الطلب في خطتك المفتوحة.'),
       findsOneWidget,
     );
     expect(find.textContaining('sent /wedding-plans'), findsNothing);

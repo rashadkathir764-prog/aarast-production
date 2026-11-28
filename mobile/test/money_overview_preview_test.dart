@@ -101,7 +101,7 @@ void main() {
     // owner. (The old root's «دفعة متأخرة» card is gone with it.)
     expect(find.text('الملخص'), findsOneWidget);
     // D114: his share holds the mahr; never called the wedding's.
-    expect(find.text('باقي عليك'), findsOneWidget);
+    expect(find.text('المتبقي عليك'), findsOneWidget);
     await expectLater(
       find.byType(MoneyOverviewScreen),
       matchesGoldenFile('goldens/money_overview.png'),

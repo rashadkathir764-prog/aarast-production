@@ -53,7 +53,7 @@ export function parseQuoteOfferLines(input: unknown): QuoteOfferLine[] | null | 
   const invalid = (message: string) =>
     new BadRequestException({ code: "QUOTE_OFFER_LINES_INVALID", message });
   if (!Array.isArray(input) || input.length > MAX_LINES) {
-    throw invalid(`محتوى العرض قائمة، وأقصاها ${MAX_LINES} سطر.`);
+    throw invalid(`محتوى العرض قائمة، وأقصاها ${MAX_LINES} سطرًا.`);
   }
   const lines = input.map((entry) => {
     if (!entry || typeof entry !== "object") throw invalid("سطر غير صحيح في محتوى العرض.");
@@ -61,14 +61,14 @@ export function parseQuoteOfferLines(input: unknown): QuoteOfferLine[] | null | 
     const text = typeof label === "string" ? label.trim().replace(/\s+/g, " ") : "";
     // RA-BE-16: counted as the phone counts the field (text-length.ts).
     if (!text || !withinCharacters(text, 120)) {
-      throw invalid("كل سطر يحتاج نص قصير (120 حرف أو أقل).");
+      throw invalid("كل سطر يحتاج نصًّا قصيرًا (120 حرفًا أو أقل).");
     }
     if (!LINE_KINDS.includes(kind as QuoteOfferLine["kind"])) {
-      throw invalid("نوع السطر: يشمل أو ما يشمل أو إضافة.");
+      throw invalid("نوع السطر: يشمل أو لا يشمل أو إضافة.");
     }
     let price: string | null = null;
     if (amount !== undefined && amount !== null && amount !== "") {
-      if (kind !== "EXTRA") throw invalid("السعر يكون على «إضافة» بس.");
+      if (kind !== "EXTRA") throw invalid("السعر يكون على «إضافة» فقط.");
       const raw = String(amount).trim();
       if (!/^\d{1,12}(\.\d{1,2})?$/.test(raw) || Number(raw) <= 0) {
         throw invalid("سعر الإضافة رقم أكبر من صفر.");
@@ -105,7 +105,7 @@ export function readQuoteOfferLines(
 function linesText(value: Prisma.JsonValue | null | undefined): string | null {
   const lines = readQuoteOfferLines(value);
   if (lines.length === 0) return null;
-  const word = { INCLUDED: "يشمل", EXCLUDED: "ما يشمل", EXTRA: "إضافة" } as const;
+  const word = { INCLUDED: "يشمل", EXCLUDED: "لا يشمل", EXTRA: "إضافة" } as const;
   return lines
     .map((line) => `${word[line.kind]}: ${line.label}${line.amount ? ` (${line.amount})` : ""}`)
     .join(" · ");
@@ -233,10 +233,10 @@ export function quoteOfferVersionView(
 export function quoteOfferLocked(status: QuoteOfferStatus): ConflictException {
   const message =
     status === QuoteOfferStatus.ACCEPTED
-      ? "العرض انقبل، فما يتعدّل. لو تغيّر شي، تكلّم معه في المحادثة."
+      ? "قُبل العرض، فلا يمكن تعديله. إن تغيّر شيء فتحدّث معه في المحادثة."
       : status === QuoteOfferStatus.WITHDRAWN
-        ? "سحبت هذا العرض. أرسل عرض جديد بدله."
-        : "العرض انتهى أمره، فما يتعدّل. أرسل عرض جديد لو فتح طلب ثاني.";
+        ? "سحبت هذا العرض. أرسل عرضًا جديدًا بدلًا منه."
+        : "انتهى أمر هذا العرض، فلا يمكن تعديله. أرسل عرضًا جديدًا إن فُتح طلب آخر.";
   return new ConflictException({ code: "QUOTE_OFFER_LOCKED", message });
 }
 
@@ -255,7 +255,7 @@ export function quoteOfferEditFromOldVersion(
   }
   return new ConflictException({
     code: "QUOTE_OFFER_CHANGED",
-    message: "تعدّل العرض من جهاز ثاني. افتحه من جديد وعدّل على آخر نسخة.",
+    message: "عُدّل العرض من جهاز آخر. افتحه من جديد وعدّل آخر نسخة منه.",
   });
 }
 

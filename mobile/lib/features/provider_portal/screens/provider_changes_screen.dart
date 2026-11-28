@@ -68,13 +68,13 @@ class ProviderChangesScreen extends StatefulWidget {
   /// kept for a provider, so this asks without addressing one.
   static String leadLine(int fieldNotes, {required bool general}) {
     final what = switch (fieldNotes) {
-      0 when general => 'تعديل اللي في الملاحظة',
+      0 when general => 'تعديل ما في الملاحظة',
       0 => 'تعديل بياناته',
-      1 => 'تعديل الملاحظة تحت',
-      2 => 'تعديل الملاحظتين تحت',
-      _ => 'تعديل الملاحظات تحت',
+      1 => 'تعديل الملاحظة أدناه',
+      2 => 'تعديل الملاحظتين أدناه',
+      _ => 'تعديل الملاحظات أدناه',
     };
-    return 'ملفك قريب. باقي $what، ونراجعه أول بأول.';
+    return 'ملفك قريب. بقي $what، ونراجعه أولًا بأول.';
   }
 
   /// «ما عدّلت اسم النشاط والخدمة. نرسل الملف كذا؟»
@@ -84,7 +84,7 @@ class ProviderChangesScreen extends StatefulWidget {
       1 => fields.single,
       _ => '${fields.sublist(0, fields.length - 1).join('، ')} و${fields.last}',
     };
-    return 'ما عدّلت $named. نرسل الملف كذا؟';
+    return 'لم تعدّل $named. أنرسل الملف كما هو؟';
   }
 
   @override
@@ -185,18 +185,18 @@ class _ProviderChangesScreenState extends State<ProviderChangesScreen> {
         context: context,
         builder: (sheetContext) => JourneySheetBody(
           title: ProviderChangesScreen.unchangedQuestion(unchanged),
-          subtitle: 'فريق المراجعة طلب تعديلها قبل ما نوافق.',
+          subtitle: 'فريق المراجعة طلب تعديلها قبل الموافقة.',
           children: [
             JourneyButton(
               key: const Key('provider-changes-send-anyway'),
-              label: 'أرسل كذا',
+              label: 'أرسل كما هو',
               expand: true,
               onPressed: () => Navigator.of(sheetContext).pop(true),
             ),
             const SizedBox(height: AarastV3Space.x2),
             JourneyButton(
               key: const Key('provider-changes-keep-editing'),
-              label: 'أعدّل أول',
+              label: 'أعدّل أولًا',
               background: AarastV3Color.paper,
               foreground: AarastV3Color.ink,
               expand: true,
@@ -255,7 +255,7 @@ class _ProviderChangesScreenState extends State<ProviderChangesScreen> {
                           child: Semantics(
                             header: true,
                             child: Text(
-                              'يحتاج تعديل بسيط',
+                              'يحتاج إلى تعديل بسيط',
                               style: JourneyType.of(
                                 JourneyType.pageTitle,
                                 weight: JourneyType.bold,
@@ -359,7 +359,7 @@ class _ProviderChangesScreenState extends State<ProviderChangesScreen> {
                   const SizedBox(height: AarastV3Space.x2),
                   JourneyPickerField(
                     key: const Key('provider-changes-photos'),
-                    label: 'صور من شغلك',
+                    label: 'صور من أعمالك',
                     value: widget.addingPhotos
                         ? 'نرفع الصور…'
                         : profile.portfolioPhotos <=
@@ -367,15 +367,14 @@ class _ProviderChangesScreenState extends State<ProviderChangesScreen> {
                         ? '${profile.portfolioPhotos} من $providerApplicationMinPhotos'
                         : arabicCount(
                             profile.portfolioPhotos,
-                            one: 'صورة وحدة',
-                            two: 'صورتين',
+                            one: 'صورة واحدة',
+                            two: 'صورتان',
                             few: 'صور',
                             many: 'صورة',
                           ),
                     icon: LucideIcons.imagePlus,
-                    note:
-                        profile.portfolioPhotos < providerApplicationMinPhotos
-                        ? 'المراجعة تحتاج $providerApplicationMinPhotos صور على الأقل.'
+                    note: profile.portfolioPhotos < providerApplicationMinPhotos
+                        ? 'المراجعة تحتاج إلى $providerApplicationMinPhotos صور على الأقل.'
                         : null,
                     onTap: widget.addingPhotos ? null : widget.onAddPhotos,
                   ),

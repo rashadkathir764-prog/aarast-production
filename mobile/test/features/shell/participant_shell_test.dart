@@ -86,11 +86,11 @@ void main() {
       expect(find.text('96'), findsOneWidget);
       expect(find.text('يومًا على العرس'), findsOneWidget);
       // The next step is the nearest open task, finished from here.
-      expect(find.textContaining('الخطوة الجاية'), findsOneWidget);
+      expect(find.textContaining('الخطوة التالية'), findsOneWidget);
       expect(find.text('رتّب الغداء مع أبو علي'), findsOneWidget);
-      expect(find.text('هذي المهمة عليك'), findsOneWidget);
+      expect(find.text('هذه المهمة عليك'), findsOneWidget);
       // p09: the count is the rows under it, not the step above too.
-      expect(find.text('باقي مهامك'), findsOneWidget);
+      expect(find.text('بقية مهامك'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
       expect(find.text('3'), findsNothing);
       expect(find.text('ذكّر آل الحمدي اللي ما ردّوا'), findsOneWidget);
@@ -152,7 +152,7 @@ void main() {
       // name (J2-18).
       expect(
         find.text(
-          'ما عندك صلاحية تشوف المال في هذي الخطة. '
+          'ليست عندك صلاحية رؤية المال في هذه الخطة. '
           'يفتحها لك العريس من «المشاركين».',
         ),
         findsOneWidget,
@@ -167,9 +167,9 @@ void main() {
       await _openTab(tester, 'المزوّدون');
       expect(find.byType(ParticipantProvidersScreen), findsOneWidget);
       expect(find.byType(ParticipantLockedScreen), findsNothing);
-      expect(find.text('عرس محمد · تشوف بس'), findsOneWidget);
+      expect(find.text('عرس محمد · للاطلاع فقط'), findsOneWidget);
       expect(
-        find.text('المواعيد ومين محجوز. الأسعار والعروض عند العريس.'),
+        find.text('المواعيد ومن حُجز. الأسعار والعروض عند العريس.'),
         findsOneWidget,
       );
       expect(find.text('قاعة سبأ'), findsOneWidget);
@@ -200,14 +200,14 @@ void main() {
     // Changed on purpose (Rashad 2026-11-18): the owner's tasks hero says
     // it; the header names the plan.
     expect(find.text('عرس محمد'), findsOneWidget);
-    expect(find.text('مهمة وحدة باقية'), findsOneWidget);
+    expect(find.text('مهمة واحدة باقية'), findsOneWidget);
     expect(find.text('لي'), findsOneWidget);
     expect(find.text('كل مهام الخطة'), findsOneWidget);
     expect(find.text('لك'), findsOneWidget);
     expect(find.text('استلم البدلة'), findsOneWidget);
     expect(
       find.text(
-        'المهام اللي ما هي لك تشوفها في «كل مهام الخطة»، وما تقدر تعدّلها.',
+        'المهام التي ليست لك تراها في «كل مهام الخطة»، ولا يمكنك تعديلها.',
       ),
       findsOneWidget,
     );
@@ -226,10 +226,10 @@ void main() {
     expect(harness.wedding.readViewCalls, greaterThan(0));
     // Changed on purpose (Rashad 2026-11-18): the owner's tasks hero says
     // it, not a number beside the chips.
-    expect(find.text('خلصت 1 من 4 مهام'), findsOneWidget);
+    expect(find.text('أُنجز 1 من 4 مهام'), findsOneWidget);
     expect(find.text('حدد موعد عقد القران'), findsOneWidget);
     expect(find.text('متأخرة'), findsOneWidget);
-    expect(find.text('خلصت'), findsWidgets);
+    expect(find.text('منجزة'), findsWidgets);
     expect(
       find.byKey(const ValueKey('participant-plan-task-p1')),
       findsOneWidget,
@@ -255,17 +255,17 @@ void main() {
 
       // x06 without its controls: the plan's next step and who does it.
       // RA-MO-335: «الوالد» is a place in the family, not a name; the
-      // greeting says «أهلًا فيك», as it does with no name at all.
-      expect(find.text('أهلًا فيك'), findsOneWidget);
+      // greeting says «أهلًا بك», as it does with no name at all.
+      expect(find.text('أهلًا بك'), findsOneWidget);
       expect(find.text('أهلًا الوالد'), findsNothing);
-      expect(find.text('أنت تشوف بس'), findsOneWidget);
-      expect(find.text('أنت يشوف بس'), findsNothing);
+      expect(find.text('أنت تشاهد فقط'), findsOneWidget);
+      expect(find.text('أنت يشاهد فقط'), findsNothing);
       // p10: the step is said as whose it is, not as an order to him.
-      expect(find.textContaining('الخطوة الجاية عند محمد'), findsOneWidget);
+      expect(find.textContaining('الخطوة التالية عند محمد'), findsOneWidget);
       expect(find.text('حدد موعد عقد القران'), findsOneWidget);
       expect(find.text('على محمد'), findsNothing);
       expect(find.text('مهام الخطة'), findsOneWidget);
-      expect(find.text('خلصت 1 من 4'), findsOneWidget);
+      expect(find.text('أُنجز 1 من 4'), findsOneWidget);
       expect(find.byKey(const ValueKey('participant-next-done')), findsNothing);
       expect(find.text('المال عند العريس.'), findsOneWidget);
       expect(harness.tasksApi.listCalls, 0);
@@ -275,9 +275,9 @@ void main() {
       // Changed on purpose (Rashad 2026-11-18): the plan's counts are the
       // owner's tasks hero; the header names the plan.
       expect(find.text('عرس محمد'), findsOneWidget);
-      expect(find.text('خلصت 1 من 4 مهام'), findsOneWidget);
+      expect(find.text('أُنجز 1 من 4 مهام'), findsOneWidget);
       expect(
-        find.text('تتابع المهام فين وصلت. الإضافة والتعديل عند العريس.'),
+        find.text('تتابع إلى أين وصلت المهام. الإضافة والتعديل عند العريس.'),
         findsOneWidget,
       );
       expect(find.text('رتّب الغداء'), findsOneWidget);
@@ -293,21 +293,21 @@ void main() {
       await _openTab(tester, 'الضيوف');
       expect(find.byType(ParticipantGuestsScreen), findsOneWidget);
       // Changed on purpose (D116, D3 of the closing round): the reader does
-      // not see who an invitation reached, so no reply is «ما أكّد بعد»,
-      // never «ما ردّ» of a guest nobody asked yet.
+      // not see who an invitation reached, so no reply is «لم يؤكد بعد»,
+      // never «لم يردّ» of a guest nobody asked yet.
       // Changed on purpose (critique ض1): each word agrees with its count.
       // Changed on purpose (Rashad 2026-11-18): the header counts the
       // guests; the owner's guests hero says who confirmed, once.
       expect(find.text('3 ضيوف'), findsOneWidget);
       expect(find.text('أكد من 3'), findsOneWidget);
-      expect(find.text('1 ما أكد بعد · 1 اعتذر'), findsOneWidget);
+      expect(find.text('1 لم يؤكد بعد · 1 اعتذر'), findsOneWidget);
       expect(find.text('عبدالله الحمدي'), findsOneWidget);
       expect(find.text('أكّد'), findsOneWidget);
       expect(find.text('اعتذر'), findsOneWidget);
-      expect(find.text('ما أكّد بعد'), findsOneWidget);
+      expect(find.text('لم يؤكد بعد'), findsOneWidget);
       expect(
         find.text(
-          'تشوف الأسماء والردود. أرقام الجوالات والإضافة والتعديل عند العريس.',
+          'ترى الأسماء والردود. أرقام الجوالات والإضافة والتعديل عند العريس.',
         ),
         findsOneWidget,
       );
@@ -390,12 +390,12 @@ void main() {
     );
     await harness.pump(tester);
 
-    expect(find.text('أنتِ تشوفين بس'), findsOneWidget);
+    expect(find.text('أنتِ تشاهدين فقط'), findsOneWidget);
     expect(find.text('على العروسة'), findsNothing);
 
     await _openTab(tester, 'المهام');
     expect(
-      find.text('تتابعين المهام فين وصلت. الإضافة والتعديل عند العروسة.'),
+      find.text('تتابعين إلى أين وصلت المهام. الإضافة والتعديل عند العروس.'),
       findsOneWidget,
     );
 
@@ -403,7 +403,7 @@ void main() {
     expect(find.text('أكّدت'), findsOneWidget);
 
     await _openTab(tester, 'المزوّدون');
-    expect(find.text('عرس سلمى · تشوفين بس'), findsOneWidget);
+    expect(find.text('عرس سلمى · للاطلاع فقط'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -434,7 +434,7 @@ void main() {
     expect(hero.color, AarastV3Color.rose);
 
     await _openTab(tester, 'المال');
-    expect(find.text('المال خاص بالعروسة'), findsOneWidget);
+    expect(find.text('المال خاص بالعروس'), findsOneWidget);
     expect(find.text('عرس سلمى · أنتِ مساعدة'), findsOneWidget);
   });
 
@@ -452,8 +452,8 @@ void main() {
     );
     await harness.pump(tester);
 
-    expect(find.text('أنت تشوف بس'), findsOneWidget);
-    expect(find.text('أنتِ تشوفين بس'), findsNothing);
+    expect(find.text('أنت تشاهد فقط'), findsOneWidget);
+    expect(find.text('أنتِ تشاهدين فقط'), findsNothing);
     final hero = tester.widget<JourneyBox>(
       find
           .descendant(
@@ -465,7 +465,7 @@ void main() {
     expect(hero.color, AarastV3Color.rose);
     // He has a plan of his own, so the way to it is said.
     expect(
-      find.text('الخطة بألوان صاحبتها. تقدر تبدّل لخطتك من «حسابي».'),
+      find.text('الخطة بألوان صاحبتها. يمكنك التبديل إلى خطتك من «حسابي».'),
       findsOneWidget,
     );
 
@@ -474,7 +474,7 @@ void main() {
     expect(find.text('أكّدت'), findsOneWidget);
 
     await _openTab(tester, 'المزوّدون');
-    expect(find.text('عرس سلمى · تشوف بس'), findsOneWidget);
+    expect(find.text('عرس سلمى · للاطلاع فقط'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -678,7 +678,7 @@ void main() {
 
       expect(find.text('العريس فتح لك المال'), findsOneWidget);
       expect(
-        find.text('تقدر الحين تشوف المال. المصادر والسلف تبقى خاصة فيه.'),
+        find.text('يمكنك الآن عرض المال. المصادر والسُّلف تبقى خاصة به.'),
         findsOneWidget,
       );
       // Taken by the home: it is told once.
@@ -736,10 +736,10 @@ void main() {
     await harness.pump(tester);
 
     expect(
-      find.text('تقدرين الحين تشوفين المال. المصادر والسلف تبقى خاصة فيه.'),
+      find.text('يمكنكِ الآن عرض المال. المصادر والسُّلف تبقى خاصة به.'),
       findsOneWidget,
     );
-    expect(find.textContaining('تقدر الحين'), findsNothing);
+    expect(find.textContaining('يمكنك الآن'), findsNothing);
   });
 
   testWidgets('q12: the same rights tell nothing', (tester) async {
@@ -852,7 +852,7 @@ void main() {
     await pressSpoken(
       tester,
       find.byKey(const ValueKey('participant-task-toggle-t1')),
-      label: 'خلّص رتّب الغداء مع أبو علي',
+      label: 'أنجز رتّب الغداء مع أبو علي',
     );
     expect(harness.tasksApi.updates, [
       {'status': 'DONE'},

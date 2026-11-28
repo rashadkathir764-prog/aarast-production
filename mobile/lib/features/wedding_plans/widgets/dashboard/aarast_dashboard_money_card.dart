@@ -188,10 +188,10 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
     // money tab's read it stood as «باقي تدفع», every agreement left whoever
     // pays, and the figure changed under the reader's eyes once it came.
     final ownerLeftLabel = context.ownerDid(
-      'باقي عليك',
-      'باقي عليكِ',
-      groom: 'باقي على العريس',
-      bride: 'باقي على العروسة',
+      'المتبقي عليك',
+      'المتبقي عليكِ',
+      groom: 'المتبقي على العريس',
+      bride: 'المتبقي على العروس',
     );
     // What of it is the mahr (the groom's, which pays): on him whether the
     // budget holds it or not (D114), said under the figure.
@@ -228,8 +228,8 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
       );
     } else if (!agreedAny) {
       final noAgreement = context.say(
-        'لسا ما سجلت اتفاقات. أول ما تتفق مع مزود، سجّله ونقول لك كم باقي.',
-        'لسا ما سجلتِ اتفاقات. أول ما تتفقين مع مزود، سجّليه ونقول لك كم باقي.',
+        'لم تسجّل اتفاقات بعد. حين تتفق مع مزوّد سجّله، فنخبرك بالمتبقي.',
+        'لم تسجّلي اتفاقات بعد. حين تتفقين مع مزوّد سجّليه، فنخبركِ بالمتبقي.',
       );
       // The card's label says what this lead draws: its words are kept from
       // the screen reader with the rest (RA-MO-361).

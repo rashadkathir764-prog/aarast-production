@@ -218,7 +218,7 @@ mixin _FinanceSchedulesApi on _FinanceApiCore {
 
   Future<void> deleteSchedule(PaymentSchedule schedule) async {
     if (!schedule.isPending) {
-      throw const ApiException('الموعد المدفوع أو الملغي ما ينحذف.');
+      throw const ApiException('الموعد المدفوع أو الملغي لا يُحذف.');
     }
     // RA-MO-344: what the delete was made from, as an edit's (a date the
     // server has not named, or one whose change still waits, reads nothing).
@@ -283,7 +283,7 @@ mixin _FinanceSchedulesApi on _FinanceApiCore {
   Future<PaymentSchedule> cancelSchedule(PaymentSchedule schedule) async {
     if (schedule.isCancelled) return schedule;
     if (!schedule.isPending) {
-      throw const ApiException('اعكس الدفعة أولًا قبل إلغاء موعد الدفع.');
+      throw const ApiException('تُعكس الدفعة أولًا قبل إلغاء موعد الدفع.');
     }
     final mutation = _mutation(
       'POST',

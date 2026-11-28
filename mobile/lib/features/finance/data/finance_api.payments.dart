@@ -79,7 +79,7 @@ mixin _FinancePaymentsApi on _FinanceApiCore {
         id: paymentId,
       );
       if (cached == null) {
-        throw const ApiException('ما لقينا الدفعة.');
+        throw const ApiException('لم نجد الدفعة.');
       }
       return CostPayment.fromJson(cached);
     }

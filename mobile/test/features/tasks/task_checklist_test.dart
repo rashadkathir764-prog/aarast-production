@@ -57,7 +57,7 @@ void main() {
           isA<ApiException>().having(
             (error) => error.message,
             'message',
-            'المهمة لسا ما وصلت. الخطوات تنضاف لما توصل.',
+            'المهمة لم تصل بعد. تُضاف الخطوات حين تصل.',
           ),
         ),
       );
@@ -70,7 +70,7 @@ void main() {
           isA<ApiException>().having(
             (error) => error.message,
             'message',
-            contains('الخطة هذي لسا في الجوال'),
+            contains('هذه الخطة ما زالت في الجوال'),
           ),
         ),
       );
@@ -206,7 +206,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(renamed, ['a:الاتصال بالقاعة']);
 
-    await tester.tap(find.byTooltip('شيل الخطوة الاتصال'));
+    await tester.tap(find.byTooltip('احذف الخطوة الاتصال'));
     expect(removed, ['a']);
   });
 }

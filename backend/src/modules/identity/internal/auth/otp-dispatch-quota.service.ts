@@ -245,7 +245,7 @@ export class OtpDispatchQuotaService {
         // count itself is not theirs to know.
         refusal: otpLimitRefusal(
           'OTP_LIMIT_SERVICE_DAY',
-          'رموز اليوم خلصت عندنا لكل الناس.',
+          'نفدت رموز اليوم عندنا للجميع.',
         ),
       },
     ];
@@ -274,7 +274,7 @@ export class OtpDispatchQuotaService {
     if (ip) {
       const network = otpLimitRefusal(
         'OTP_LIMIT_NETWORK',
-        'طلبات رموز كثيرة من هذي الشبكة.',
+        'طلبات رموز كثيرة من هذه الشبكة.',
       );
       if (device) {
         const atAddressDevice = `${ip}|${device}`;

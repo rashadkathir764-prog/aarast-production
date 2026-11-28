@@ -25,7 +25,7 @@ void main() {
       final provider = SharingProvider(api);
       await _pumpScreen(tester, provider: provider);
 
-      expect(find.text('أضف مشارك'), findsWidgets);
+      expect(find.text('أضف مشاركًا'), findsWidgets);
       await _fill(tester, name: 'صالح', phone: '771554220');
       await tester.tap(find.byKey(const ValueKey('participant-send')));
       await tester.tap(
@@ -116,18 +116,18 @@ void main() {
     // D80: every participant reads tasks, guests and providers; only the
     // money can be closed.
     for (final section in ['المهام', 'الضيوف', 'المزوّدون']) {
-      expect(level(section, 'يشوف'), findsOneWidget, reason: section);
+      expect(level(section, 'يرى'), findsOneWidget, reason: section);
       expect(level(section, 'يعدّل'), findsOneWidget, reason: section);
       expect(level(section, 'لا'), findsNothing, reason: section);
     }
     expect(level('المال', 'لا'), findsOneWidget);
-    expect(level('المال', 'يشوف'), findsOneWidget);
+    expect(level('المال', 'يرى'), findsOneWidget);
     expect(level('المال', 'يعدّل'), findsOneWidget);
 
     // «يشوف» shows money without changing it; tasks off.
-    await tester.tap(level('المال', 'يشوف'));
+    await tester.tap(level('المال', 'يرى'));
     await tester.pump();
-    await tester.tap(level('المهام', 'يشوف'));
+    await tester.tap(level('المهام', 'يرى'));
     await tester.pump();
     await _fill(tester, name: 'صالح', phone: '777123456');
     await tester.tap(find.byKey(const ValueKey('participant-send')));
@@ -202,9 +202,9 @@ void main() {
       find.descendant(
         of: find.byKey(const ValueKey('participant-access-note')),
         matching: find.text(
-          'كل مشارك يشوف أسماء الضيوف والمهام والحجوزات، ويعدّل بس في '
-          'القسم اللي تفتحه له. أرقام جوالات الضيوف لك ولمن أضافهم، '
-          'ومصادر فلوسك وسلفك تبقى لك.',
+          'كل مشارك يرى أسماء الضيوف والمهام والحجوزات، ويعدّل فقط في '
+          'القسم الذي تفتحه له. أرقام جوالات الضيوف لك ولمن أضافهم، '
+          'ومصادر مالك وسُلفك تبقى لك.',
         ),
       ),
       findsOneWidget,
@@ -241,11 +241,14 @@ void main() {
     expect(api.createCalls, 1);
     expect(find.byKey(const ValueKey('invite-created-view')), findsOneWidget);
     expect(find.text('الدعوة جاهزة'), findsOneWidget);
-    expect(find.textContaining('ما قدرنا نرسلها على واتساب'), findsOneWidget);
+    expect(
+      find.textContaining('لم نتمكن من إرسالها على واتساب'),
+      findsOneWidget,
+    );
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('invite-created-view')),
-        matching: find.textContaining('الرابط يشتغل 7 أيام'),
+        matching: find.textContaining('الرابط يعمل 7 أيام'),
       ),
       findsOneWidget,
     );
@@ -273,7 +276,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('invite-created-view')), findsOneWidget);
     // Named, not «وصلته», which made «أمينة» a man.
-    expect(find.textContaining('ما تأكدنا إنها وصلت لـأمينة'), findsOneWidget);
+    expect(find.textContaining('لم نتأكد من وصولها لـأمينة'), findsOneWidget);
     expect(find.textContaining('وصلته الدعوة'), findsNothing);
     expect(find.byKey(const ValueKey('invite-copy-link')), findsOneWidget);
   });
@@ -303,7 +306,7 @@ void main() {
       expect(api.reissueCalls, 1);
       expect(api.lastReissueRole, 'FAMILY');
       expect(api.lastReissueCanManageTasks, isTrue);
-      expect(find.textContaining('والقديم ما عاد يشتغل'), findsOneWidget);
+      expect(find.textContaining('والقديم لم يعد يعمل'), findsOneWidget);
       await _settleToast(tester);
     },
   );
@@ -330,7 +333,10 @@ void main() {
 
     expect(api.createCalls, 0);
     expect(api.reissueCalls, 0);
-    expect(find.textContaining('تقدر ترسل له رابط جديد بعد'), findsOneWidget);
+    expect(
+      find.textContaining('يمكنك أن ترسل له رابطًا جديدًا بعد'),
+      findsOneWidget,
+    );
     await tester.pump(const Duration(seconds: 61));
   });
 
@@ -377,13 +383,13 @@ void main() {
   // Q-67 (أ, D127): the history spoke of a mother or a sister as «سجّل»,
   // because only the partner role told a participant's gender. The sheet
   // asks it, and the invite carries it to the server.
-  testWidgets('Q-67: the sheet asks «ذكر ولا أنثى؟» and sends the answer', (
+  testWidgets('Q-67: the sheet asks «ذكر أم أنثى؟» and sends the answer', (
     tester,
   ) async {
     final api = _FakeSharingApi(createDeliveryStatus: 'DELIVERED');
     await _pumpScreen(tester, provider: SharingProvider(api));
 
-    expect(find.text('ذكر ولا أنثى؟'), findsOneWidget);
+    expect(find.text('ذكر أم أنثى؟'), findsOneWidget);
     await _fill(tester, name: 'أم سلمى', phone: '777123456', gender: 'FEMALE');
     await tester.tap(find.byKey(const ValueKey('participant-send')));
     await tester.pumpAndSettle();
@@ -406,11 +412,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.createCalls, 0);
-    expect(find.text('اختر ذكر أو أنثى'), findsOneWidget);
+    expect(find.text('اختر ذكرًا أو أنثى'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('participant-gender-MALE')));
     await tester.pump();
-    expect(find.text('اختر ذكر أو أنثى'), findsNothing);
+    expect(find.text('اختر ذكرًا أو أنثى'), findsNothing);
     await tester.ensureVisible(find.byKey(const ValueKey('participant-send')));
     await tester.tap(find.byKey(const ValueKey('participant-send')));
     await tester.pumpAndSettle();
@@ -465,7 +471,7 @@ Future<void> _fill(
   WidgetTester tester, {
   required String name,
   required String phone,
-  // Q-67: the sheet asks «ذكر ولا أنثى؟» before it sends.
+  // Q-67: the sheet asks «ذكر أم أنثى؟» before it sends.
   String? gender = 'MALE',
 }) async {
   if (gender != null) {

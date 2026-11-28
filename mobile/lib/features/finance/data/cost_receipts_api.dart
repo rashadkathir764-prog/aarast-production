@@ -31,7 +31,7 @@ class CostReceiptsApi {
     String? costPaymentId,
   }) async {
     final json = await _writes.serverOnly(
-      reason: 'حفظ الصورة يحتاج النت.',
+      reason: 'حفظ الصورة يحتاج اتصالًا.',
       method: 'POST',
       path: '/api/v1/costs/$costId/receipts',
       body: {'attachmentRef': attachmentRef, 'costPaymentId': ?costPaymentId},
@@ -41,7 +41,7 @@ class CostReceiptsApi {
 
   Future<void> delete(String costId, String receiptId) async {
     await _writes.serverOnly(
-      reason: 'فتح الصورة يحتاج النت.',
+      reason: 'فتح الصورة يحتاج اتصالًا.',
       method: 'DELETE',
       path: '/api/v1/costs/$costId/receipts/$receiptId',
     );

@@ -76,7 +76,7 @@ export function DeskModal({
       >
         <div className="desk-dialog__head">
           <h2 id={titleId}>{title}</h2>
-          <button className="desk-dialog__close" type="button" aria-label="سكّر" onClick={onClose}>
+          <button className="desk-dialog__close" type="button" aria-label="أغلق" onClick={onClose}>
             <X size={20} aria-hidden="true" />
           </button>
         </div>

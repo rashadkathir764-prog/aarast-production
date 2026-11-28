@@ -97,7 +97,7 @@ class MahrFields extends StatelessWidget {
                 ),
                 if (remaining != null && remaining > 0)
                   Text(
-                    'باقي ${mahrWords(remaining, currency)}',
+                    'المتبقي ${mahrWords(remaining, currency)}',
                     key: const ValueKey('mahr-remaining'),
                     style: JourneyType.of(
                       JourneyType.small,
@@ -130,7 +130,7 @@ class MahrFields extends StatelessWidget {
           JourneyPickerField(
             key: const ValueKey('mahr-due-date'),
             // The groom hands the rest over, the bride receives it.
-            label: pays ? 'موعد تسليم الباقي' : 'موعد استلام الباقي',
+            label: pays ? 'موعد تسليم المتبقي' : 'موعد استلام المتبقي',
             value: dueDate == null
                 ? null
                 : '${formatArabicWeekdayDayMonth(dueDate!)} ${dueDate!.year}',

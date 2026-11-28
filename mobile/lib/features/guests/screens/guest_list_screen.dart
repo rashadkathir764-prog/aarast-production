@@ -200,7 +200,7 @@ class _GuestListScreenState extends State<GuestListScreen> {
       body = _guestRows(
         derived.search(query),
         duplicates,
-        empty: 'ما لقينا أحد بهذا الاسم أو الرقم',
+        empty: 'لم نجد أحدًا بهذا الاسم أو الرقم',
       );
     } else if (_openGroup != null) {
       body = _groupView(provider, derived);
@@ -259,8 +259,8 @@ class _GuestListScreenState extends State<GuestListScreen> {
                                 ? LucideIcons.x
                                 : LucideIcons.search,
                             tooltip: _searching
-                                ? context.say('سكّر البحث', 'سكّري البحث')
-                                : '${context.say('دوّر', 'دوّري')} على '
+                                ? context.say('أغلق البحث', 'أغلقي البحث')
+                                : '${context.say('ابحث', 'ابحثي')} عن '
                                       '${context.planWord('ضيف', 'ضيفة')}',
                             onPressed: () => setState(() {
                               _searching = !_searching;
@@ -288,8 +288,8 @@ class _GuestListScreenState extends State<GuestListScreen> {
                           // D85: the copy is the phone's; the invitations need the
                           // server because their links are its.
                           context.say(
-                            'تشوف آخر نسخة محفوظة، واللي تضيفه ينحفظ في جوالك ويوصل لما يرجع النت. الدعوات تحتاج نت.',
-                            'تشوفين آخر نسخة محفوظة، واللي تضيفينه ينحفظ في جوالك ويوصل لما يرجع النت. الدعوات تحتاج نت.',
+                            'ترى آخر نسخة محفوظة، وما تضيفه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
+                            'ترين آخر نسخة محفوظة، وما تضيفينه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
                           ),
                           if (sync?.lastSyncedAt case final at?)
                             _lastUpdate(at),
@@ -309,8 +309,8 @@ class _GuestListScreenState extends State<GuestListScreen> {
                       JourneyNote(
                         key: const ValueKey('guests-helper-note'),
                         text: context.say(
-                          'تشوف كل ${words.guests}. تعدّل اللي من إضافتك، وأرقام البقية عند $owner.',
-                          'تشوفين كل ${words.guests}. تعدّلين اللي من إضافتك، وأرقام البقية عند $owner.',
+                          'ترى كل ${words.guests}. تعدّل ما كان من إضافتك، وأرقام البقية عند $owner.',
+                          'ترين كل ${words.guests}. تعدّلين ما كان من إضافتك، وأرقام البقية عند $owner.',
                         ),
                         icon: LucideIcons.eye,
                         color: AarastV3Color.textMuted,
@@ -464,12 +464,12 @@ class _GuestListScreenState extends State<GuestListScreen> {
               : switch (due.audience) {
                   SendAudience.notTold =>
                     noNumber.isEmpty
-                        ? '${context.say('أرسل', 'أرسلي')} الدعوة لـ${words.count(due.count)}'
-                        : '${context.say('أرسل', 'أرسلي')} لـ${words.count(due.count)}$noNumber',
+                        ? '${context.say('أرسل', 'أرسلي')} الدعوة لـ${words.count(due.count, governed: true)}'
+                        : '${context.say('أرسل', 'أرسلي')} لـ${words.count(due.count, governed: true)}$noNumber',
                   SendAudience.changed =>
-                    '${context.say('بلّغ', 'بلّغي')} ${words.count(due.count)} بالتغيير$noNumber',
+                    '${context.say('بلّغ', 'بلّغي')} ${words.count(due.count, governed: true)} بالتغيير$noNumber',
                   SendAudience.silent =>
-                    '${context.say('ذكّر', 'ذكّري')} ${words.count(due.count)}$noNumber',
+                    '${context.say('ذكّر', 'ذكّري')} ${words.count(due.count, governed: true)}$noNumber',
                 },
           onSend: due == null ? null : () => openSend(due.audience),
           allOptions: _isLocalPlan || invited.every((guest) => !guest.editable)
@@ -491,7 +491,7 @@ class _GuestListScreenState extends State<GuestListScreen> {
             child: JourneyTextAction(
               key: const ValueKey('guests-occasion-invitees'),
               label:
-                  '${context.say('اختر', 'اختاري')} مدعوين ${selected.nameIn(context.journeyProfile, occasions)}',
+                  '${context.say('اختر', 'اختاري')} ${context.planWord('ضيوف', 'ضيفات')} ${selected.nameIn(context.journeyProfile, occasions)}',
               icon: LucideIcons.userCheck,
               color: context.accent.primary,
               onPressed: provider.isSubmitting
@@ -629,11 +629,11 @@ class _GuestListScreenState extends State<GuestListScreen> {
         const SizedBox(height: AarastV3Space.x3),
       ],
       empty: _reply == _ReplyFilter.all
-          ? 'ما فيه أحد هنا'
-          : 'ما فيه أحد تحت «${_reply.labelFor(words)}» في $title',
+          ? 'لا أحد هنا'
+          : 'لا أحد تحت «${_reply.labelFor(words)}» في $title',
       emptyAction: _reply == _ReplyFilter.all
           ? null
-          : context.say('شوف الكل', 'شوفي الكل'),
+          : context.say('اعرض الكل', 'اعرضي الكل'),
       onEmptyAction: _reply == _ReplyFilter.all
           ? null
           : () => setState(() => _reply = _ReplyFilter.all),
@@ -853,7 +853,7 @@ class _GuestListScreenState extends State<GuestListScreen> {
         provider: provider,
         saveError:
             provider.errorMessage ??
-            context.planWord('ما قدرنا نحفظ الضيف', 'ما قدرنا نحفظ الضيفة'),
+            context.planWord('لم نتمكن من حفظ الضيف', 'لم نتمكن من حفظ الضيفة'),
       );
       return;
     }
@@ -865,7 +865,7 @@ class _GuestListScreenState extends State<GuestListScreen> {
     await context.read<AarastFormDraftStore?>()?.clear(scope);
     if (!mounted) return;
     if (result.addAnother) {
-      AarastToast.showSuccess(context, 'انضاف ${result.name}');
+      AarastToast.showSuccess(context, 'أضفنا ${result.name}');
       await _showGuestSheet(provider: provider);
       return;
     }
@@ -879,10 +879,10 @@ class _GuestListScreenState extends State<GuestListScreen> {
       context,
       message:
           provider.noticeMessage ??
-          context.planWord('انضاف الضيف', 'انضافت الضيفة'),
-      // The verb is the reader's, «ثاني/ثانية» the plan's guest.
+          context.planWord('أُضيف الضيف', 'أُضيفت الضيفة'),
+      // The verb is the reader's, «آخر/أخرى» the plan's guest.
       nextLabel:
-          '${context.say('أضف', 'أضيفي')} ${context.planWord('ثاني', 'ثانية')}',
+          '${context.say('أضف', 'أضيفي')} ${context.planWord('آخر', 'أخرى')}',
       onNext: () {
         if (mounted) {
           _showGuestSheet(provider: provider);
@@ -907,7 +907,7 @@ class _GuestListScreenState extends State<GuestListScreen> {
       if (mounted) {
         AarastToast.showError(
           context,
-          provider.groupsErrorMessage ?? 'ما قدرنا نضيف المجموعة',
+          provider.groupsErrorMessage ?? 'لم نتمكن من إضافة المجموعة',
         );
       }
       return null;

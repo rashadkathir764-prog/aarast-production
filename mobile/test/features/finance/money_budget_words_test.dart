@@ -38,12 +38,13 @@ void main() {
     return result;
   }
 
-  testWidgets('what of the budget is free is «فاضي منها», not «باقي»', (
+  testWidgets('what of the budget is free is «متاح منها», not «المتبقي»', (
     tester,
   ) async {
     final all = await cells(tester, budget: 7000000);
     final labels = [for (final cell in all) cell.label];
-    expect(labels, contains('فاضي منها'));
+    expect(labels, contains('متاح منها'));
+    expect(labels.any((label) => label.startsWith('المتبقي')), isFalse);
     expect(labels.any((label) => label.startsWith('باقي')), isFalse);
   });
 
@@ -57,12 +58,10 @@ void main() {
       mahrInBudget: false,
     );
     final notes = [for (final cell in all) ?cell.note];
-    expect(notes, contains('منها المهر 2000000، برّا الميزانية'));
+    expect(notes, contains('منها المهر 2000000، خارج الميزانية'));
   });
 
-  testWidgets('the mahr the budget holds is only «منها المهر»', (
-    tester,
-  ) async {
+  testWidgets('the mahr the budget holds is only «منها المهر»', (tester) async {
     final all = await cells(tester, budget: 7000000, mahrInside: 2000000);
     final notes = [for (final cell in all) ?cell.note];
     expect(notes, contains('منها المهر 2000000'));

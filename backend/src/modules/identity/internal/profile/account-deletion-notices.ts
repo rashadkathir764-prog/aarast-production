@@ -25,7 +25,7 @@ function ownerWords(owner: PlanOwnerVoice) {
     who,
     asked: feminine ? "طلبت حذف حسابها" : "طلب حذف حسابه",
     tookBack: feminine ? "تراجعت عن حذف حسابها" : "تراجع عن حذف حسابه",
-    ifNot: feminine ? "لو ما تراجعت" : "لو ما تراجع",
+    ifNot: feminine ? "إن لم تتراجع" : "إن لم يتراجع",
     erased: feminine ? "حذفت حسابها" : "حذف حسابه",
   };
 }
@@ -46,7 +46,7 @@ export function planClosedForDeletionNotice(args: {
     type: NotificationType.PLAN_UPDATED,
     priority: NotificationPriority.HIGH,
     title: `خطة ${words.who} متوقفة`,
-    body: `${words.who} ${words.asked}. ${words.ifNot} لين ${dayMonthWords(args.scheduledFor)}، تنحذف الخطة.`,
+    body: `${words.who} ${words.asked}. ${words.ifNot} حتى ${dayMonthWords(args.scheduledFor)}، تُحذف الخطة.`,
     entityType: "plan_owner_deletion",
     entityId: null,
     routeTarget: noticeRoutes.home(),
@@ -68,8 +68,8 @@ export function planReopenedNotice(args: {
     weddingPlanId: args.weddingPlanId,
     type: NotificationType.PLAN_UPDATED,
     priority: NotificationPriority.NORMAL,
-    title: `رجعت خطة ${words.who}`,
-    body: `${words.who} ${words.tookBack}، والخطة رجعت كما هي.`,
+    title: `عادت خطة ${words.who}`,
+    body: `${words.who} ${words.tookBack}، وعادت الخطة كما كانت.`,
     entityType: "plan_owner_deletion",
     entityId: null,
     routeTarget: noticeRoutes.planHome(args.weddingPlanId),
@@ -94,12 +94,12 @@ export function planMemberErasedNotice(args: {
 }): CreateNotificationInput {
   const who = firstName(args.memberName);
   const gone = who
-    ? `انحذف حساب ${who} وما عاد في خطتك.`
-    : "انحذف حساب أحد المشاركين وما عاد في خطتك.";
+    ? `حُذف حساب ${who} ولم يعد في خطتك.`
+    : "حُذف حساب أحد المشاركين ولم يعد في خطتك.";
   const kept =
     args.handedOverRequests > 0
-      ? " اللي انسجّل في الخطة باقي، وطلبات العروض والحجوزات اللي انطلبت من هذا الحساب صارت باسمك."
-      : " اللي انسجّل في الخطة باقي.";
+      ? " ما سُجّل في الخطة باقٍ، وطلبات العروض والحجوزات التي طُلبت من هذا الحساب صارت باسمك."
+      : " ما سُجّل في الخطة باقٍ.";
   return {
     userId: args.ownerUserId,
     weddingPlanId: args.weddingPlanId,
@@ -108,7 +108,7 @@ export function planMemberErasedNotice(args: {
       args.handedOverRequests > 0
         ? NotificationPriority.HIGH
         : NotificationPriority.NORMAL,
-    title: who ? `انحذف حساب ${who}` : "انحذف حساب مشارك",
+    title: who ? `حُذف حساب ${who}` : "حُذف حساب مشارك",
     body: `${gone}${kept}`,
     entityType: "plan_member_deletion",
     entityId: null,
@@ -135,8 +135,8 @@ export function planErasedNotice(args: {
     weddingPlanId: null,
     type: NotificationType.PLAN_UPDATED,
     priority: NotificationPriority.HIGH,
-    title: `انحذفت خطة ${words.who}`,
-    body: `${words.who} ${words.erased}، فانحذفت الخطة وطلعت منها.`,
+    title: `حُذفت خطة ${words.who}`,
+    body: `${words.who} ${words.erased}، فحُذفت الخطة أيضًا.`,
     entityType: "plan_owner_deletion",
     entityId: null,
     routeTarget: noticeRoutes.home(),

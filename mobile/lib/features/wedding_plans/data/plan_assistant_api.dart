@@ -22,8 +22,9 @@ class PlanAssistantApi {
   static String _statusKey(String weddingPlanId) =>
       'plan-assistant-status:$weddingPlanId';
 
-  static const _reportReachesTeam = 'البلاغ يوصل فريق اعّرست، فيحتاج النت.';
-  static const _consentIsKept = 'الموافقة تنحفظ عند اعّرست، فتحتاج النت.';
+  static const _reportReachesTeam =
+      'البلاغ يصل إلى فريق اعّرست، فيحتاج اتصالًا.';
+  static const _consentIsKept = 'الموافقة تُحفظ عند اعّرست، فتحتاج اتصالًا.';
 
   static String _consentPath(String weddingPlanId) =>
       '/api/v1/wedding-plans/$weddingPlanId/assistant/consent';
@@ -45,8 +46,8 @@ class PlanAssistantApi {
     if (at == null) {
       throw ApiException(
         ReaderVoice.say(
-          'ما انحفظت الموافقة. جرّب مرة ثانية.',
-          'ما انحفظت الموافقة. جرّبي مرة ثانية.',
+          'لم تُحفظ الموافقة. أعد المحاولة.',
+          'لم تُحفظ الموافقة. أعيدي المحاولة.',
         ),
       );
     }

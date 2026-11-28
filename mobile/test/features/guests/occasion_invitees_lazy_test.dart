@@ -73,7 +73,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('مدعوين الغداء'), findsOneWidget);
+    expect(find.text('ضيوف الغداء'), findsOneWidget);
     final built = find.byType(CheckboxListTile).evaluate().length;
     expect(built, greaterThan(0));
     expect(
@@ -91,7 +91,7 @@ void main() {
     expect(last, findsOneWidget);
     await tester.tap(last);
     await tester.pump();
-    expect(find.text('حفظ المدعوين (ضيف واحد)'), findsOneWidget);
+    expect(find.text('حفظ الضيوف (ضيف واحد)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

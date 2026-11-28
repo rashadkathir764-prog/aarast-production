@@ -184,7 +184,7 @@ void main() {
     // Changed on purpose (critique ط2): said for any reader.
     expect(
       restartedService.lastError,
-      contains('فيه شي في المكتوب يحتاج تعديل'),
+      contains('في المكتوب شيء يحتاج إلى تعديل'),
     );
     expect(
       restartedService.lastError,
@@ -217,7 +217,7 @@ void main() {
       expect(issues.single.entityLabel, 'مهمة');
       expect(issues.single.operationLabel, 'إضافة');
       // Changed on purpose (Q-32): without «الخادم».
-      expect(issues.single.message, contains('ما انقبل التغيير'));
+      expect(issues.single.message, contains('لم يُقبل التغيير'));
       expect(issues.single.message, isNot(contains('title should')));
       expect(issues.single.message, isNot(contains('/api/')));
       expect(issues.single.canRetry, isTrue);

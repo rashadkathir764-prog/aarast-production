@@ -71,7 +71,7 @@ export function ReviewsPage() {
       }
       setResult(next);
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل التقييمات.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل التقييمات.');
     }
   }, [tab, page]);
 
@@ -93,7 +93,7 @@ export function ReviewsPage() {
       await updateReviewStatus(review.id, 'PUBLISHED');
       await load();
     } catch (value) {
-      setActionError(value instanceof Error ? value.message : 'ما قدرنا نغيّر التقييم.');
+      setActionError(value instanceof Error ? value.message : 'لم نتمكن من تغيير التقييم.');
     } finally {
       setBusyId(null);
     }
@@ -112,7 +112,7 @@ export function ReviewsPage() {
       await updateReviewReplyStatus(review.id, status);
       await load();
     } catch (value) {
-      setActionError(value instanceof Error ? value.message : 'ما قدرنا نغيّر الرد.');
+      setActionError(value instanceof Error ? value.message : 'لم نتمكن من تغيير الرد.');
     } finally {
       setBusyId(null);
     }
@@ -122,7 +122,7 @@ export function ReviewsPage() {
     <section>
       <DeskHeader
         title="التقييمات"
-        sub="تنشر على طول · المخالف ينخفي"
+        sub="تُنشر فورًا · المخالف يُخفى"
         actions={(
           [
             ['ALL', 'الكل'],
@@ -156,10 +156,10 @@ export function ReviewsPage() {
         <Panel>
           <DeskNote>
             {tab === 'HIDDEN'
-              ? 'ما فيه تقييم مخفي.'
+              ? 'لا تقييم مخفي.'
               : tab === 'REPORTED'
-                ? 'ما فيه تقييم مبلّغ عنه ينتظر.'
-                : 'ما فيه تقييمات بعد.'}
+                ? 'لا تقييم مبلّغ عنه ينتظر.'
+                : 'لا تقييمات بعد.'}
           </DeskNote>
         </Panel>
       ) : null}
@@ -169,7 +169,7 @@ export function ReviewsPage() {
             caption="التقييمات"
             columns={[
               { label: 'التقييم', flex: 6 },
-              { label: 'المزود', flex: 2 },
+              { label: 'المزوّد', flex: 2 },
               { label: '', flex: 3 },
             ]}
             rows={result.items}
@@ -182,7 +182,7 @@ export function ReviewsPage() {
                     <span className="desk-stars" aria-label={`${review.rating} من 5`}>
                       {stars(review.rating)}
                     </span>{' '}
-                    {review.comment ? `«${review.comment}»` : 'بدون تعليق'}
+                    {review.comment ? `«${review.comment}»` : 'بلا تعليق'}
                   </>
                 }
                 sub={[
@@ -190,7 +190,7 @@ export function ReviewsPage() {
                   dayMonth(review.createdAt),
                   ...(review.reply
                     ? [
-                        `${review.reply.status === 'HIDDEN' ? 'رد المزود (مخفي)' : 'رد المزود'}: «${review.reply.body}»`,
+                        `${review.reply.status === 'HIDDEN' ? 'رد المزوّد (مخفي)' : 'رد المزوّد'}: «${review.reply.body}»`,
                       ]
                     : []),
                   ...(openReportCount(review)
@@ -212,14 +212,14 @@ export function ReviewsPage() {
                   ) : null}
                   {review.status === 'PUBLISHED' && openReportCount(review) ? (
                     <SoftAction disabled={busyId === review.id} onClick={() => void publish(review)}>
-                      خلّه
+                      أبقِه
                     </SoftAction>
                   ) : null}
                   {review.status !== 'HIDDEN' ? (
                     <ConfirmDialog                      title={`إخفاء تقييم ${review.user.name}`}
                       effects={[
-                        `ما يظهر في ملف ${review.provider?.businessName ?? 'المزود'} ولا يدخل في تقييمه.`,
-                        'تقدر ترجّعه من «مخفية».',
+                        `لا يظهر في ملف ${review.provider?.businessName ?? 'المزوّد'} ولا يدخل في تقييمه.`,
+                        'يمكنك إعادته من «مخفية».',
                       ]}
                       confirmLabel="أخفِ"
                       confirmTone="coral"
@@ -236,11 +236,11 @@ export function ReviewsPage() {
                     </SoftAction>
                   ) : null}
                   {review.reply?.status === 'PUBLISHED' ? (
-                    <ConfirmDialog                      title={`إخفاء رد ${review.provider?.businessName ?? 'المزود'}`}
+                    <ConfirmDialog                      title={`إخفاء رد ${review.provider?.businessName ?? 'المزوّد'}`}
                       effects={[
-                        'الرد ما يظهر للعرسان تحت التقييم، والتقييم يبقى كما هو.',
-                        'المزود يشوف إن رده مخفي، وما يقدر يكتب رد ثاني.',
-                        'تقدر ترجّعه من «أظهر الرد».',
+                        'لا يظهر الرد للعرسان تحت التقييم، ويبقى التقييم كما هو.',
+                        'يرى المزوّد أن رده مخفي، ولا يمكنه كتابة رد آخر.',
+                        'يمكنك إعادته من «أظهر الرد».',
                       ]}
                       confirmLabel="أخفِ الرد"
                       confirmTone="coral"
@@ -261,7 +261,7 @@ export function ReviewsPage() {
           />
         </>
       ) : null}
-      <DeskNote>التقييم بعد حجز «تم» ما ينحذف بسبب إن المزود ما عجبه.</DeskNote>
+      <DeskNote>التقييم بعد حجز «اكتمل» لا يُحذف لأنه لم يعجب المزوّد.</DeskNote>
     </section>
   );
 }

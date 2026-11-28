@@ -9,7 +9,7 @@ import '../models/guest.dart';
 String guestSideLabel(String side) {
   return switch (side) {
     'GROOM' => 'أهل العريس',
-    'BRIDE' => 'أهل العروسة',
+    'BRIDE' => 'أهل العروس',
     _ => 'غير محدد',
   };
 }
@@ -48,12 +48,12 @@ class GuestWords {
   /// «أكدوا» / «أكدن».
   String get confirmed => _say('أكدوا', 'أكدن');
 
-  /// «ما ردّوا» / «ما ردّن».
-  String get pending => _say('ما ردّوا', 'ما ردّن');
+  /// «لم يردّوا» / «لم يرددن».
+  String get pending => _say('لم يردّوا', 'لم يرددن');
 
-  /// «ما أكدوا بعد» / «ما أكدن بعد»: who has not confirmed, invited yet or
-  /// not (RA-MO-219: «ما ردّوا» said it of guests never asked).
-  String get notYetConfirmed => _say('ما أكدوا بعد', 'ما أكدن بعد');
+  /// «لم يؤكدوا بعد» / «لم يؤكدن بعد»: who has not confirmed, invited yet or
+  /// not (RA-MO-219: «لم يردّوا» said it of guests never asked).
+  String get notYetConfirmed => _say('لم يؤكدوا بعد', 'لم يؤكدن بعد');
 
   /// «بلا دعوة»: no invitation went to them yet.
   String get noInvitation => 'بلا دعوة';
@@ -64,8 +64,8 @@ class GuestWords {
   /// «مع المرافقين» / «مع المرافقات» (the server's own words for her plan).
   String get withCompanions => _say('مع المرافقين', 'مع المرافقات');
 
-  /// «ما أضفت أحد بعد» / «ما أضفتِ أحد بعد»: said to the reader.
-  String get noneAdded => profile.say('ما أضفت أحد بعد', 'ما أضفتِ أحد بعد');
+  /// «لم تضف أحدًا بعد» / «لم تضيفي أحدًا بعد»: said to the reader.
+  String get noneAdded => profile.say('لم تضف أحدًا بعد', 'لم تضيفي أحدًا بعد');
 
   /// Critique ض1: the word after a count agrees with it. One guest
   /// «أكد», more «أكدوا» (the plan's side for her guests).
@@ -75,26 +75,30 @@ class GuestWords {
   String declinedOf(int count) =>
       count == 1 ? _say('اعتذر', 'اعتذرت') : declined;
 
-  /// «ما ردّ» for one, «ما ردّوا» for more.
+  /// «لم يردّ» for one, «لم يردّوا» for more.
   String pendingOf(int count) =>
-      count == 1 ? _say('ما ردّ', 'ما ردّت') : pending;
+      count == 1 ? _say('لم يردّ', 'لم تردّ') : pending;
 
-  /// «ما أكد بعد» for one, «ما أكدوا بعد» for more.
+  /// «لم يؤكد بعد» for one, «لم يؤكدوا بعد» for more.
   String notYetConfirmedOf(int count) =>
-      count == 1 ? _say('ما أكد بعد', 'ما أكدت بعد') : notYetConfirmed;
+      count == 1 ? _say('لم يؤكد بعد', 'لم تؤكد بعد') : notYetConfirmed;
 
-  /// «ضيف واحد», «ضيفين», «12 ضيف» or their feminine forms.
-  String count(int count) => arabicCount(
+  /// «ضيف واحد», «ضيفان», «3 ضيوف», «12 ضيفًا», «200 ضيف» or their feminine
+  /// forms. [governed]: the count comes after a preposition or as a verb's
+  /// object («لضيفين», «ذكّر ضيفين»), where the two are «ضيفين»; alone or as
+  /// the subject they are «ضيفان» (LANGUAGE.md §4.6).
+  String count(int count, {bool governed = false}) => arabicCount(
     count,
-    one: _say('ضيف واحد', 'ضيفة وحدة'),
-    two: _say('ضيفين', 'ضيفتين'),
+    one: _say('ضيف واحد', 'ضيفة واحدة'),
+    two: governed ? _say('ضيفين', 'ضيفتين') : _say('ضيفان', 'ضيفتان'),
     few: _say('ضيوف', 'ضيفات'),
-    many: _say('ضيف', 'ضيفة'),
+    many: _say('ضيفًا', 'ضيفة'),
+    other: _say('ضيف', 'ضيفة'),
   );
 }
 
 /// The guest's answer the way the family says it: «أكّد مع 2», «اعتذر»,
-/// «ما ردّ», or «ما وصلته دعوة» before any was sent; a bride's guest in
+/// «لم يردّ», or «لم تصله دعوة» before any was sent; a bride's guest in
 /// the feminine («أكّدت»، «اعتذرت»).
 String guestReplyLabel(Guest guest, JourneyProfile profile) {
   // The guest's own gender: the plan's guests.
@@ -108,13 +112,13 @@ String guestReplyLabel(Guest guest, JourneyProfile profile) {
   return guestNoAnswerLabel(guest, profile);
 }
 
-/// A guest with no answer: «ما ردّ» once an invitation reached them, «ما
-/// وصلته دعوة» before. D22 of the closing round: the tag and the choice on
+/// A guest with no answer: «لم يردّ» once an invitation reached them, «لم
+/// تصله دعوة» before. D22 of the closing round: the tag and the choice on
 /// the guest's page say the same of the same guest.
 String guestNoAnswerLabel(Guest guest, JourneyProfile profile) =>
     !guest.everTold
-    ? profile.plan('ما وصلته دعوة', 'ما وصلتها دعوة')
-    : profile.plan('ما ردّ', 'ما ردّت');
+    ? profile.plan('لم تصله دعوة', 'لم تصلها دعوة')
+    : profile.plan('لم يردّ', 'لم تردّ');
 
 /// The tag colours for [guestReplyLabel]: (text, background).
 (Color, Color) guestReplyColors(Guest guest) {

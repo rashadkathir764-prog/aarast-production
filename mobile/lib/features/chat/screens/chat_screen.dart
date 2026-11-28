@@ -141,7 +141,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!mounted || refused == null) return;
     final typed = _controller.text.trim();
     _controller.text = typed.isEmpty ? refused.text : '$typed\n${refused.text}';
-    _showError('رسالة ما وصلت ورجعت لك: ${refused.reason}');
+    _showError('رسالة لم تصل وعادت إليك: ${refused.reason}');
   }
 
   @override
@@ -220,7 +220,7 @@ class _ChatScreenState extends State<ChatScreen> {
         phase: JourneyListPhase.empty,
         section: JourneySection.providers,
         emptyIcon: LucideIcons.messageCircle,
-        emptyTitle: 'ما في رسائل بعد',
+        emptyTitle: 'لا رسائل بعد',
       );
     } else {
       body = ListView.builder(
@@ -264,7 +264,7 @@ class _ChatScreenState extends State<ChatScreen> {
               text: imageOnly ? '' : message.body,
               imageLabel: imageOnly ? _imageOnlyBody : null,
               time: message.queued
-                  ? 'ينتظر النت'
+                  ? 'ينتظر الاتصال'
                   : message.pending
                   ? 'يرسل…'
                   : _clock(message.createdAt),
@@ -367,19 +367,19 @@ class _ChatScreenState extends State<ChatScreen> {
               text: conversation?.blockedByMe == true
                   // RA-MO-262: said to the reader as who they are.
                   ? context.say(
-                      'حظرته. ترفع الحظر من اسمه فوق.',
-                      'حظرتيه. ترفعين الحظر من اسمه فوق.',
+                      'حظرته. ترفع الحظر من اسمه في الأعلى.',
+                      'حظرتِه. ترفعين الحظر من اسمه في الأعلى.',
                     )
                   : context.say(
-                      'ما تقدر ترسل في هذي المحادثة الحين.',
-                      'ما تقدرين ترسلين في هذي المحادثة الحين.',
+                      'لا يمكنك الإرسال في هذه المحادثة الآن.',
+                      'لا يمكنكِ الإرسال في هذه المحادثة الآن.',
                     ),
               color: AarastV3Color.danger,
               soft: AarastV3Color.dangerSoft,
             )
           else if (conversation?.providerJoined == false)
             const _Notice(
-              text: 'ما يقدر يرد لين يستلم صاحبه ملفه.',
+              text: 'لا يستطيع الرد حتى يستلم صاحبه ملفه.',
               color: AarastV3Color.amber,
               soft: AarastV3Color.amberSoft,
             )
@@ -396,8 +396,8 @@ class _ChatScreenState extends State<ChatScreen> {
           else if (conversation != null)
             _Notice(
               text: context.say(
-                'ما تقدر ترسل في هذي المحادثة الحين.',
-                'ما تقدرين ترسلين في هذي المحادثة الحين.',
+                'لا يمكنك الإرسال في هذه المحادثة الآن.',
+                'لا يمكنكِ الإرسال في هذه المحادثة الآن.',
               ),
               color: AarastV3Color.textMuted,
               soft: AarastV3Color.line,
@@ -485,7 +485,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final ok = await chat.report(conversation, reason);
       if (!mounted) return;
       if (ok) {
-        AarastToast.showSuccess(context, 'وصلنا بلاغك، بنراجعه.');
+        AarastToast.showSuccess(context, 'وصلنا بلاغك، وسنراجعه.');
       } else {
         _showError(chat.errorMessage);
       }
@@ -519,8 +519,8 @@ class _ChatScreenState extends State<ChatScreen> {
         AarastToast.showError(
           context,
           context.say(
-            'ما قدرنا نرفع الصورة، جرّب مرة ثانية.',
-            'ما قدرنا نرفع الصورة، جرّبي مرة ثانية.',
+            'لم نتمكن من رفع الصورة. أعد المحاولة.',
+            'لم نتمكن من رفع الصورة. أعيدي المحاولة.',
           ),
         );
       }
@@ -746,11 +746,11 @@ class _EventView extends StatelessWidget {
     }
     final label = switch (event.type) {
       'QUOTE_OFFER_RECEIVED' => 'أرسلت عرضك',
-      'QUOTE_REQUEST_CANCELLED' => 'تسكّر الطلب',
+      'QUOTE_REQUEST_CANCELLED' => 'أُغلق الطلب',
       'QUOTE_REQUEST_REJECTED' =>
         customerSide ? 'اعتذروا عن الطلب' : 'اعتذرت عن الطلب',
-      'QUOTE_OFFER_REJECTED' => 'انرفض العرض',
-      'QUOTE_OFFER_ACCEPTED' => 'انقبل العرض',
+      'QUOTE_OFFER_REJECTED' => 'رُفض العرض',
+      'QUOTE_OFFER_ACCEPTED' => 'قُبل العرض',
       'QUOTE_OFFER_EXPIRED' => 'انتهت مدة العرض',
       // B-06, B-03, B-04.
       'QUOTE_OFFER_REVISED' => customerSide ? 'عدّلوا العرض' : 'عدّلت عرضك',
@@ -758,8 +758,8 @@ class _EventView extends StatelessWidget {
       'QUOTE_REQUEST_EXPIRED' =>
         customerSide
             ? 'انتهى الطلب بدون رد'
-            : 'انتهى الطلب: ما رديت خلال 7 أيام',
-      _ => 'تغيّر شي في الطلب',
+            : 'انتهى الطلب: لم ترد خلال 7 أيام',
+      _ => 'تغيّر شيء في الطلب',
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: AarastV3Space.x2),
@@ -836,11 +836,11 @@ class _OfferCard extends StatelessWidget {
     final expired = validUntil != null && ends == null;
     final open = known && status == 'PENDING' && !expired;
     final (tag, tagColor, tagSoft) = switch (status) {
-      'ACCEPTED' => ('انقبل', AarastV3Color.mint, AarastV3Color.mintSoft),
-      'REJECTED' => ('انرفض', AarastV3Color.textMuted, AarastV3Color.line),
+      'ACCEPTED' => ('قُبل', AarastV3Color.mint, AarastV3Color.mintSoft),
+      'REJECTED' => ('رُفض', AarastV3Color.textMuted, AarastV3Color.line),
       'WITHDRAWN' => ('سحبوه', AarastV3Color.textMuted, AarastV3Color.line),
       _ when !known => (
-        requestLoaded ? 'العرض ما ظهر' : 'يتحمّل العرض…',
+        requestLoaded ? 'لم يظهر العرض' : 'نحمّل العرض…',
         AarastV3Color.textMuted,
         AarastV3Color.line,
       ),
@@ -1003,7 +1003,7 @@ class _OptionsSheet extends StatelessWidget {
               color: AarastV3Color.ink,
               soft: AarastV3Color.canvas,
               title: 'كتم المحادثة',
-              subtitle: 'الرسائل توصل بدون تنبيه',
+              subtitle: 'الرسائل تصل بلا إشعار',
               trailing: JourneyToggle(
                 value: current.muted,
                 color: context.accent.primary,
@@ -1036,10 +1036,10 @@ class _OptionsSheet extends StatelessWidget {
                   ? context.say('ارفع الحظر', 'ارفعي الحظر')
                   : provider
                   ? 'احظر العميل'
-                  : 'احظر المزود',
+                  : 'احظر المزوّد',
               subtitle: current.blockedByMe
-                  ? 'يقدر يراسلك من جديد'
-                  : 'ما يقدر يراسلك',
+                  ? 'يستطيع مراسلتك من جديد'
+                  : 'لا يستطيع مراسلتك',
               onTap: () => Navigator.of(context).pop('block'),
             ),
           ],
@@ -1048,12 +1048,12 @@ class _OptionsSheet extends StatelessWidget {
         JourneyNote(
           text: provider
               ? context.say(
-                  'الحظر ما يلغي حجز العميل المؤكد. ألغه من «حجوزاتك» في الرئيسية لو تشتي.',
-                  'الحظر ما يلغي حجز العميل المؤكد. ألغيه من «حجوزاتك» في الرئيسية لو تشتين.',
+                  'الحظر لا يلغي حجز العميل المؤكد. ألغه من «حجوزاتك» في الرئيسية إن أردت.',
+                  'الحظر لا يلغي حجز العميل المؤكد. ألغيه من «حجوزاتك» في الرئيسية إن أردتِ.',
                 )
               : context.say(
-                  'الحظر ما يلغي الحجز المؤكد. ألغه من «الحجوزات» لو تشتي.',
-                  'الحظر ما يلغي الحجز المؤكد. ألغيه من «الحجوزات» لو تشتين.',
+                  'الحظر لا يلغي الحجز المؤكد. ألغه من «الحجوزات» إن أردت.',
+                  'الحظر لا يلغي الحجز المؤكد. ألغيه من «الحجوزات» إن أردتِ.',
                 ),
           color: AarastV3Color.danger,
           soft: AarastV3Color.dangerSoft,
@@ -1072,7 +1072,7 @@ class _ReportSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return JourneySheetBody(
-      title: 'ايش المشكلة؟',
+      title: 'ما المشكلة؟',
       children: [
         for (final reason in _reasons) ...[
           JourneyChoiceCard(

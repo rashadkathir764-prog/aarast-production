@@ -108,19 +108,19 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
             AarastSkeleton.form(fields: 4, inline: true)
           else if (profile == null && dashboard.errorMessage != null)
             AarastErrorState(
-              title: 'ما قدرنا نجيب ملف المزود',
+              title: 'لم نتمكن من تحميل ملف المزوّد',
               message: dashboard.errorMessage!,
               onRetry: dashboard.loadDashboard,
             )
           else if (profile == null)
             AarastEmptyState(
               icon: LucideIcons.store,
-              title: 'ما في ملف مزود',
-              message: 'تعديل بيانات المزود يصير بعد إرسال طلب الانضمام.',
+              title: 'لا ملف مزوّد',
+              message: 'تعديل بيانات المزوّد يتاح بعد إرسال طلب الانضمام.',
               action: FilledButton.icon(
                 onPressed: () => context.go(AppRouter.providerApply),
                 icon: const Icon(LucideIcons.contact),
-                label: const Text('طلب الانضمام كمزود'),
+                label: const Text('طلب الانضمام كمزوّد'),
               ),
             )
           else ...[
@@ -131,9 +131,9 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
             // RA-MO-303: in the app's words, not formal.
             const AarastV3FocusPrompt(
               eyebrow: 'ملفك',
-              question: 'ايش يشوف العرسان في ملفك؟',
+              question: 'ماذا يرى العرسان في ملفك؟',
               supportingText:
-                  'الاسم والرقم والمدينة أول، والنبذة تقدر تضيفها بعدين.',
+                  'الاسم والرقم والمدينة أولًا، والنبذة يمكنك إضافتها لاحقًا.',
               icon: LucideIcons.store,
             ),
             if (_draft != null) ...[
@@ -144,7 +144,7 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
             Form(
               key: _formKey,
               child: AarastV3FormSurface(
-                title: 'اللي يشوفه العرسان',
+                title: 'ما يراه العرسان',
                 children: [
                   JourneyTextField(
                     controller: _businessNameController,
@@ -189,7 +189,7 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
                   AarastDisclosureCard(
                     title: 'نبذة النشاط',
                     subtitle: _descriptionController.text.trim().isEmpty
-                        ? 'تقدر تضيفها بعدين'
+                        ? 'يمكنك إضافتها لاحقًا'
                         : 'افتحها وعدّلها',
                     icon: LucideIcons.fileText,
                     child: JourneyTextField(
@@ -197,7 +197,7 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
                       minLines: 2,
                       maxLines: 3,
                       maxLength: 280,
-                      label: 'ايش يميز شغلك؟',
+                      label: 'ما الذي يميّز عملك؟',
                       icon: LucideIcons.fileText,
                     ),
                   ),
@@ -297,8 +297,8 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
       AarastFormSuccess.show(
         context,
         message: waits
-            ? 'انحفظ ملفك. اللي قيد المراجعة يظهر للعرسان بعد ما نوافق عليه.'
-            : 'انحفظ ملفك.',
+            ? 'حُفظ ملفك. ما هو قيد المراجعة يظهر للعرسان بعد موافقتنا عليه.'
+            : 'حُفظ ملفك.',
       );
       context.go(AppRouter.providerDashboard);
     }
@@ -313,8 +313,7 @@ class _ProfileEditNotice extends StatelessWidget {
   /// RA-BE-152 (Q-39): once approved, these wait for the team; the rest of
   /// the profile changes at once.
   static const reviewedLine =
-      'الاسم والمدينة والشعار والغلاف تتغير للعرسان بعد موافقتنا. '
-      'النبذة والرقم والأسعار تتغير على طول.';
+      'الاسم والمدينة والشعار والغلاف تتغير للعرسان بعد موافقتنا. النبذة والرقم والأسعار تتغير فورًا.';
 
   @override
   Widget build(BuildContext context) {
@@ -327,8 +326,7 @@ class _ProfileEditNotice extends StatelessWidget {
           ? reviewedLine
           // Before approval the whole profile is under review; editing it
           // is not an approval.
-          : 'حالة ملفك: ${_providerStatusLabel(profile.status)}. '
-                'التعديل ما يعني إننا وافقنا.',
+          : 'حالة ملفك: ${_providerStatusLabel(profile.status)}. التعديل لا يعني أننا وافقنا.',
     );
   }
 }
@@ -357,8 +355,8 @@ class _UnderReviewLine extends StatelessWidget {
           Expanded(
             child: Text(
               shown == null || shown.isEmpty
-                  ? 'قيد المراجعة. يظهر للعرسان لما نوافق.'
-                  : 'قيد المراجعة. العرسان يشوفون «$shown» لين نوافق.',
+                  ? 'قيد المراجعة. يظهر للعرسان حين نوافق.'
+                  : 'قيد المراجعة. العرسان يرون «$shown» حتى نوافق.',
               style: JourneyType.of(
                 JourneyType.small,
                 color: AarastV3Color.textMuted,
@@ -381,7 +379,7 @@ class _LockedCategoryNote extends StatelessWidget {
   Widget build(BuildContext context) {
     return JourneyNote(
       icon: LucideIcons.lock,
-      text: 'قسمك: $categoryName. تغيير القسم عن طريق الدعم، مش من هنا.',
+      text: 'قسمك: $categoryName. تغيير القسم عن طريق الدعم، لا من هنا.',
     );
   }
 }
@@ -394,7 +392,7 @@ class _ReferenceDataWarning extends StatelessWidget {
     return const AarastCard(
       color: AppTheme.brandMuted,
       child: Text(
-        'ما قدرنا نجيب المدن. مرة ثانية غالبًا تمشي.',
+        'لم نتمكن من تحميل المدن. أعد المحاولة.',
         textAlign: TextAlign.center,
         style: TextStyle(color: AppTheme.danger, fontWeight: FontWeight.w800),
       ),
@@ -428,7 +426,7 @@ String _providerStatusLabel(String status) {
   return switch (status) {
     'ACTIVE' => 'نشط',
     'PENDING' => 'قيد المراجعة',
-    'NEEDS_CHANGES' => 'يحتاج تعديل',
+    'NEEDS_CHANGES' => 'يحتاج إلى تعديل',
     'REJECTED' => 'مرفوض',
     'SUSPENDED' => 'موقوف',
     _ => 'قيد المراجعة',

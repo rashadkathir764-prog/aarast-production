@@ -393,7 +393,7 @@ test('B-38: days read the app way', () => {
   assert.equal(weekdayDayMonthWords(new Date('2027-01-20T21:00:00.000Z')), 'الخميس 21 يناير');
   assert.equal(daysBetween(today, new Date('2026-10-30T00:00:00.000Z')), 5);
   assert.deepEqual([0, 1, 2, 5, 11].map(whenWords), ['اليوم', 'غدًا', 'بعد يومين', 'بعد 5 أيام', 'بعد 11 يومًا']);
-  assert.deepEqual([1, 2, 4].map(starsWords), ['نجمة وحدة', 'نجمتين', '4 نجوم']);
+  assert.deepEqual([1, 2, 4].map(starsWords), ['نجمة واحدة', 'نجمتان', '4 نجوم']);
 });
 
 test('B-09: customers read a published reply only; the provider and the team read it in any state', () => {

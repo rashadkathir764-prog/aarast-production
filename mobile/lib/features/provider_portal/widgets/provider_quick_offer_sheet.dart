@@ -133,7 +133,7 @@ class _ProviderQuickOfferSheetState extends State<_ProviderQuickOfferSheet> {
         ),
         const SizedBox(height: AarastV3Space.x2),
         Text(
-          'العرض صالح $providerQuickOfferDays أيام، وتقدر تعدّله من الطلب.',
+          'العرض صالح $providerQuickOfferDays أيام، ويمكنك تعديله من الطلب.',
           style: JourneyType.of(
             JourneyType.small,
             color: AarastV3Color.textMuted,
@@ -146,7 +146,7 @@ class _ProviderQuickOfferSheetState extends State<_ProviderQuickOfferSheet> {
   Future<void> _send() async {
     final message = _message.text.trim();
     if (message.isEmpty) {
-      setState(() => _error = 'اكتب سطر مع العرض.');
+      setState(() => _error = 'اكتب سطرًا مع العرض.');
       return;
     }
     final dashboard = context.read<ProviderDashboardProvider>();
@@ -167,8 +167,7 @@ class _ProviderQuickOfferSheetState extends State<_ProviderQuickOfferSheet> {
       setState(() {
         _busy = false;
         _error =
-            dashboard.errorMessage ??
-            'ما قدرنا نرسل العرض. مرة ثانية غالبًا تمشي.';
+            dashboard.errorMessage ?? 'لم نتمكن من إرسال العرض. أعد المحاولة.';
       });
       return;
     }

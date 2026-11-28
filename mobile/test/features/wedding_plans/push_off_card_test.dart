@@ -68,7 +68,7 @@ void main() {
   ) async {
     await _pump(tester);
 
-    expect(find.text('التنبيهات مقفلة'), findsOneWidget);
+    expect(find.text('الإشعارات مغلقة'), findsOneWidget);
     expect(find.text('افتح الإعدادات'), findsOneWidget);
     expect(find.textContaining('أقساط'), findsNothing);
   });
@@ -86,11 +86,11 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('push-off-card')), findsOneWidget);
-    expect(find.text('تنبيهات الجوال ما تشتغل هنا'), findsOneWidget);
-    expect(find.textContaining('جوالك ما يدعم تنبيهات الجوال'), findsOneWidget);
+    expect(find.text('إشعارات الجوال لا تعمل هنا'), findsOneWidget);
+    expect(find.textContaining('جوالك لا يدعم إشعارات الجوال'), findsOneWidget);
     expect(find.textContaining('داخل اعّرست'), findsOneWidget);
     expect(find.byKey(const ValueKey('push-off-open')), findsNothing);
-    expect(find.text('التنبيهات مقفلة'), findsNothing);
+    expect(find.text('الإشعارات مغلقة'), findsNothing);
     // «لاحقًا» puts it away like the other card.
     expect(find.byKey(const ValueKey('push-off-later')), findsOneWidget);
   });
@@ -104,7 +104,7 @@ void main() {
     await _pump(tester, askedBefore: false);
 
     expect(find.byKey(const ValueKey('push-off-card')), findsNothing);
-    expect(find.text('التنبيهات مقفلة'), findsNothing);
+    expect(find.text('الإشعارات مغلقة'), findsNothing);
   });
 
   testWidgets('allowed notifications show nothing', (tester) async {
@@ -148,7 +148,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('push-off-card')), findsNothing);
-    expect(find.text('انفتحت التنبيهات.'), findsOneWidget);
+    expect(find.text('فُعّلت إشعارات الجوال.'), findsOneWidget);
     expect(
       gateway.registered,
       greaterThan(registeredWhileOff),
@@ -167,7 +167,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('push-off-card')), findsOneWidget);
-    expect(find.text('انفتحت التنبيهات.'), findsNothing);
+    expect(find.text('فُعّلت إشعارات الجوال.'), findsNothing);
   });
 
   testWidgets('a phone that will not open its settings is told the way', (

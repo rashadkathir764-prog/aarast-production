@@ -110,11 +110,11 @@ class _PlanBookingsScreenState extends State<PlanBookingsScreen> {
               section: JourneySection.providers,
               emptyIcon: LucideIcons.calendarCheck,
               emptyTitle: context.say(
-                'ما حجزت عند أحد بعد',
-                'ما حجزتِ عند أحد بعد',
+                'لم تحجز عند أحد بعد',
+                'لم تحجزي عند أحد بعد',
               ),
               // Critique ط5: where a booking starts.
-              emptyAction: context.say('شوف المزودين', 'شوفي المزودين'),
+              emptyAction: context.say('اعرض المزوّدين', 'اعرضي المزوّدين'),
               onEmptyAction: () =>
                   context.go(AppRouter.planProviders(widget.weddingPlanId)),
               onRetry: marketplace.loadScopedQuoteRequests,
@@ -243,14 +243,18 @@ class _BookingCard extends StatelessWidget {
         AarastV3Color.amberSoft,
       ),
       'DECLINED' => (
-        'اعتذر المزود',
+        'اعتذر المزوّد',
         AarastV3Color.danger,
         AarastV3Color.dangerSoft,
       ),
       'COMPLETED' => ('تمّ', AarastV3Color.textMuted, AarastV3Color.line),
-      // RA-MO-247: these two fell under «ملغي · لغيته أنت», which the
+      // RA-MO-247: these two fell under «ملغي · ألغيته أنت», which the
       // person never did.
-      'NOT_HAPPENED' => ('ما صار', AarastV3Color.textMuted, AarastV3Color.line),
+      'NOT_HAPPENED' => (
+        'لم يتمّ',
+        AarastV3Color.textMuted,
+        AarastV3Color.line,
+      ),
       'EXPIRED' => ('انتهى', AarastV3Color.textMuted, AarastV3Color.line),
       _ => ('ملغي', AarastV3Color.textMuted, AarastV3Color.line),
     };
@@ -266,13 +270,13 @@ class _BookingCard extends StatelessWidget {
       // open (RA-BE-46).
       'NOT_HAPPENED' =>
         booking.notHappenedReason == 'WE_DID_NOT_ATTEND'
-            ? 'قالوا إنهم ما حضروا'
-            : 'المزود سجّل إن الحجز ما تمّ',
+            ? 'قالوا إنهم لم يحضروا'
+            : 'سجّل المزوّد أن الحجز لم يتمّ',
       // RA-MO-263: its day passed with no answer.
       'EXPIRED' when booking.isUnansweredPast =>
-        'مرّ يوم الحجز وما ردّوا، فانتهى الطلب',
+        'مرّ يوم الحجز ولم يردّوا، فانتهى الطلب',
       // B-42: the request waited while his account was stopped.
-      'EXPIRED' => 'انتهى الطلب، المزود موقوف مؤقتًا',
+      'EXPIRED' => 'انتهى الطلب، المزوّد موقوف مؤقتًا',
       _ => _cancelledLine(booking, context.journeyProfile),
     };
     final mayAskAgain =
@@ -331,7 +335,7 @@ class _BookingCard extends StatelessWidget {
               JourneyNote(
                 key: ValueKey('booking-ask-again-by-money-${booking.id}'),
                 text:
-                    'طلب الحجز يضيف اتفاقه في المال، فهو عند صاحب الخطة أو اللي يدير مالها.',
+                    'طلب الحجز يضيف اتفاقه في المال، فهو عند صاحب الخطة أو من يدير مالها.',
                 icon: LucideIcons.lock,
               ),
             ],
@@ -344,8 +348,8 @@ class _BookingCard extends StatelessWidget {
                       : 'booking-ask-again-${booking.id}',
                 ),
                 label: findOthers
-                    ? context.say('شوف غيرهم', 'شوفي غيرهم')
-                    : context.say('اطلب حجز مرة ثانية', 'اطلبي حجز مرة ثانية'),
+                    ? context.say('ابحث عن غيرهم', 'ابحثي عن غيرهم')
+                    : context.say('اطلب الحجز مجددًا', 'اطلبي الحجز مجددًا'),
                 icon: findOthers
                     ? providerServiceIcon(_serviceName(quote))
                     : null,
@@ -372,9 +376,9 @@ class _BookingCard extends StatelessWidget {
       day.day,
     ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
     final reminder = daysLeft > 7
-        ? 'نذكّركم قبل بأسبوع وبيوم'
+        ? 'نذكّركم قبله بأسبوع وبيوم'
         : daysLeft > 1
-        ? 'نذكّركم قبل بيوم'
+        ? 'نذكّركم قبله بيوم'
         : null;
     final confirmed = booking.confirmedAt == null
         ? 'أكدوا'
@@ -387,8 +391,8 @@ class _BookingCard extends StatelessWidget {
         ? null
         : _dayWord(booking.cancelledAt!, now);
     final who = booking.cancelledBy == 'PROVIDER'
-        ? 'لغاه المزود'
-        : profile.say('لغيته أنت', 'لغيتيه أنتِ');
+        ? 'ألغاه المزوّد'
+        : profile.say('ألغيته أنت', 'ألغيتِه أنتِ');
     final reason = booking.note;
     return [
       [who, ?when].join(' '),

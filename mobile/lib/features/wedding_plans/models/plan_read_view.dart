@@ -125,11 +125,11 @@ class PlanReadTask {
         : null,
   );
 
-  /// «هذي المهمة عليك», «على صالح», «على العريس»: who does it, said to the
+  /// «هذه المهمة عليك», «على صالح», «على العريس»: who does it, said to the
   /// reader. A task nobody was named for is the owner's (D52), so it reads
   /// «على محمد»; only a named kind without a name says nothing.
   String? whoLine({required String ownerWord}) => switch (assignee) {
-    PlanReadAssignee.you => 'هذي المهمة عليك',
+    PlanReadAssignee.you => 'هذه المهمة عليك',
     PlanReadAssignee.owner => 'على ${assigneeFirstName ?? ownerWord}',
     PlanReadAssignee.member || PlanReadAssignee.person =>
       assigneeFirstName == null ? null : 'على $assigneeFirstName',

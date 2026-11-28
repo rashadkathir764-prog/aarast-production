@@ -56,7 +56,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
           children: [
             JourneyChip(
               key: const ValueKey('money-pay-upcoming'),
-              label: 'الجاية',
+              label: 'القادمة',
               selected: _segment == _PaySegment.upcoming,
               onTap: () => setState(() => _segment = _PaySegment.upcoming),
             ),
@@ -64,7 +64,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
               key: const ValueKey('money-pay-done'),
               // RA-MO-172 (D59): the list holds every payment, the
               // father's too, so «اللي دفعتها» said more than was true.
-              label: 'اللي اندفع',
+              label: 'المدفوع',
               selected: _segment == _PaySegment.done,
               onTap: () => setState(() => _segment = _PaySegment.done),
             ),
@@ -73,7 +73,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
             if (summary.payers.isNotEmpty)
               JourneyChip(
                 key: const ValueKey('money-payers'),
-                label: 'مين دفع',
+                label: 'من دفع',
                 icon: LucideIcons.users,
                 selected: false,
                 onTap: () => context.push(AppRouter.moneyPayers(widget.planId)),
@@ -108,14 +108,14 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
           section: JourneySection.money,
           emptyIcon: LucideIcons.calendarCheck,
           emptyTitle: context.ownerDid(
-            'ما عليك دفعات',
-            'ما عليكِ دفعات',
-            groom: 'ما في دفعات',
-            bride: 'ما في دفعات',
+            'لا دفعات عليك',
+            'لا دفعات عليكِ',
+            groom: 'لا دفعات',
+            bride: 'لا دفعات',
           ),
           emptyAction: widget.onAgreement == null
               ? null
-              : context.say('سجّل اتفاق', 'سجّلي اتفاق'),
+              : context.say('سجّل اتفاقًا', 'سجّلي اتفاقًا'),
           onEmptyAction: widget.onAgreement,
         ),
       ];
@@ -257,7 +257,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
             JourneyChip(
               key: const ValueKey('money-pay-who-owner'),
               label:
-                  '${context.ownerDid('عليك', 'عليكِ', groom: 'على العريس', bride: 'على العروسة')} ${money(ownerAmount)}',
+                  '${context.ownerDid('عليك', 'عليكِ', groom: 'على العريس', bride: 'على العروس')} ${money(ownerAmount)}',
               selected: who == '',
               onTap: () => setState(() => _who = ''),
             ),
@@ -285,7 +285,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'باقي من دفعات العرس',
+                'المتبقي من دفعات العرس',
                 style: JourneyType.of(
                   JourneyType.small,
                   color: AarastV3Color.textMuted,
@@ -304,8 +304,8 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
                 [
                   arabicCount(
                     shown.length,
-                    one: 'دفعة وحدة',
-                    two: 'دفعتين',
+                    one: 'دفعة واحدة',
+                    two: 'دفعتان',
                     few: 'دفعات',
                     many: 'دفعة',
                   ),
@@ -334,7 +334,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
       ] else if (shown.isEmpty && wedding.isNotEmpty)
         JourneyNote(
           text:
-              'ما في دفعات عرس ${who == '' ? context.ownerDid('عليك', 'عليكِ', groom: 'على العريس', bride: 'على العروسة') : 'على ${others[who]?.label ?? ''}'}.',
+              'لا دفعات عرس ${who == '' ? context.ownerDid('عليك', 'عليكِ', groom: 'على العريس', bride: 'على العروس') : 'على ${others[who]?.label ?? ''}'}.',
         ),
       if (late.isNotEmpty) ...[
         title('متأخرة', sum(late), colour: AarastV3Color.danger),
@@ -409,7 +409,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
                       ? 'بدون موعد سداد'
                       : 'دفعة سداد',
                   subtitle: line.dueDate == null
-                      ? '${context.say('حدد', 'حددي')} متى ${context.ownerDid('ترجعه', 'ترجعينه', groom: 'يرجعه العريس', bride: 'ترجعه العروسة')}'
+                      ? '${context.say('حدد', 'حددي')} متى ${context.ownerDid('تردّه', 'تردّينه', groom: 'يردّه العريس', bride: 'تردّه العروس')}'
                       : '${formatArabicDayMonth(line.dueDate!)} · ${_whenWords(line.dueDate!)}',
                   subtitleMaxLines: 2,
                   trailing: Text(
@@ -437,10 +437,10 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
         padding: const EdgeInsets.only(top: AarastV3Space.x2),
         child: Text(
           context.ownerDid(
-            'دين عليك، مش من تكاليف العرس: ما يدخل في «دفعات العرس» ولا في تكلفته.',
-            'دين عليكِ، مش من تكاليف العرس: ما يدخل في «دفعات العرس» ولا في تكلفته.',
-            groom: 'دين على العريس، مش من تكاليف العرس.',
-            bride: 'دين على العروسة، مش من تكاليف العرس.',
+            'دين عليك، وليس من تكاليف العرس: لا يدخل في «دفعات العرس» ولا في تكلفته.',
+            'دين عليكِ، وليس من تكاليف العرس: لا يدخل في «دفعات العرس» ولا في تكلفته.',
+            groom: 'دين على العريس، وليس من تكاليف العرس.',
+            bride: 'دين على العروس، وليس من تكاليف العرس.',
           ),
           style: JourneyType.of(
             JourneyType.small,
@@ -465,10 +465,10 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
           section: JourneySection.money,
           emptyIcon: LucideIcons.receipt,
           emptyTitle: context.ownerDid(
-            'ما سجلت دفعات بعد',
-            'ما سجلتِ دفعات بعد',
-            groom: 'ما انسجلت دفعات بعد',
-            bride: 'ما انسجلت دفعات بعد',
+            'لم تسجّل دفعات بعد',
+            'لم تسجّلي دفعات بعد',
+            groom: 'لم تُسجَّل دفعات بعد',
+            bride: 'لم تُسجَّل دفعات بعد',
           ),
         ),
       ];
@@ -479,7 +479,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
     return [
       JourneySectionTitle(
         key: const ValueKey('money-paid-total'),
-        'اللي اندفع',
+        'المدفوع',
         // One payment: its row says the figure (2026-11-17).
         action: payments.length > 1 || provider.hasMorePayments
             ? money(total)
@@ -512,7 +512,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
                   if (payment.method?.trim().isNotEmpty == true)
                     payment.method!.trim(),
                   if (payment.lowersScheduleId != null) 'من موعد',
-                  if (payment.isReversed) 'انعكست',
+                  if (payment.isReversed) 'عُكست',
                 ].join(' · '),
                 subtitleMaxLines: 2,
                 trailing: Text(
@@ -694,7 +694,7 @@ class _DueLine extends StatelessWidget {
     ];
     final notes = [
       if (line.isPartlyPaid)
-        'اندفع ${money(line.paidTowards)} من ${money(line.scheduledAmount)}',
+        'دُفع ${money(line.paidTowards)} من ${money(line.scheduledAmount)}',
       if (line.rescheduledFrom case final first?)
         'كانت ${formatArabicDayMonth(first)}',
       if (reminderDayToCome(line.remindAt) case final remind?)
@@ -826,7 +826,7 @@ class _DueLine extends StatelessWidget {
             const Icon(LucideIcons.check, color: AarastV3Color.onPrimary),
             const SizedBox(width: AarastV3Space.x2),
             Text(
-              context.say('دفعتها', 'دفعتيها'),
+              context.say('دفعتها', 'دفعتِها'),
               style: JourneyType.of(
                 JourneyType.lead,
                 weight: JourneyType.bold,

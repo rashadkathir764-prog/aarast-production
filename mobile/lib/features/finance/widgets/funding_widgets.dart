@@ -61,7 +61,7 @@ String fundingKindChoice(String kind, JourneyProfile profile) => switch (kind) {
   FundingKind.savings => 'مدخراتي',
   FundingKind.familySupport => 'دعم من الأهل',
   FundingKind.gift => profile.plan('رفد ونقوط', 'هدايا ونقوط'),
-  FundingKind.loan => 'سلفة',
+  FundingKind.loan => 'سُلفة',
   FundingKind.mahr => 'المهر',
   _ => 'غيره',
 };
@@ -98,7 +98,7 @@ Widget fundingStateTag(FundingSource source) {
   if (source.isMahr && source.expectedAt == null) {
     return const JourneyTag(
       key: ValueKey('funding-not-arrived'),
-      label: 'ما وصل',
+      label: 'لم يصل',
       color: AarastV3Color.danger,
       soft: AarastV3Color.dangerSoft,
     );
@@ -243,10 +243,10 @@ class _FundingSourceFormSheetState extends State<FundingSourceFormSheet> {
     if (_saving) return;
     setState(() {
       _nameError = _name.text.trim().isEmpty
-          ? context.say('اكتب من مين', 'اكتبي من مين')
+          ? context.say('اكتب الاسم', 'اكتبي الاسم')
           : null;
       _amountError = _typedAmount <= 0
-          ? context.say('اكتب كم', 'اكتبي كم')
+          ? context.say('اكتب المبلغ', 'اكتبي المبلغ')
           : null;
     });
     if (_nameError != null || _amountError != null) return;
@@ -291,10 +291,10 @@ class _FundingSourceFormSheetState extends State<FundingSourceFormSheet> {
     final currencyLabel = currencyLabelAr(widget.currency);
     final repayments = _repayments;
     return JourneySheetBody(
-      title: _editing ? 'تعديل المصدر' : 'مصدر فلوس',
+      title: _editing ? 'تعديل المصدر' : 'مصدر مال',
       subtitle: context.say(
-        'من فين بتجيب فلوس عرسك',
-        'من فين بتجيبين فلوس عرسك',
+        'من أين ستأتي بمال عرسك',
+        'من أين ستأتين بمال عرسك',
       ),
       children: [
         Wrap(
@@ -319,7 +319,7 @@ class _FundingSourceFormSheetState extends State<FundingSourceFormSheet> {
         const SizedBox(height: AarastV3Space.x3),
         JourneyTextField(
           key: const ValueKey('funding-name'),
-          label: _kind == FundingKind.savings ? 'اسمها' : 'من مين؟',
+          label: _kind == FundingKind.savings ? 'اسمها' : 'ممّن؟',
           hint: switch (_kind) {
             FundingKind.savings => 'مثلًا: مدخراتي',
             FundingKind.loan => 'مثلًا: خالي أحمد',
@@ -368,13 +368,13 @@ class _FundingSourceFormSheetState extends State<FundingSourceFormSheet> {
         ),
         if (!_isLoan) ...[
           const SizedBox(height: AarastV3Space.x3),
-          _label('وصلت ولا موعود؟'),
+          _label('وصل أم موعود؟'),
           Row(
             children: [
               Expanded(
                 child: JourneyChip(
                   key: const ValueKey('funding-received'),
-                  label: 'وصلت',
+                  label: 'وصل',
                   selected: !_pledged,
                   onTap: () => setState(() => _pledged = false),
                 ),
@@ -396,19 +396,19 @@ class _FundingSourceFormSheetState extends State<FundingSourceFormSheet> {
             // on the day, and it reads «متأخر» once the day passes.
             JourneyPickerField(
               key: const ValueKey('funding-expected-at'),
-              label: 'متى توصل؟',
+              label: 'متى يصل؟',
               value: _expectedAt == null
-                  ? 'ما تحدد'
+                  ? 'لم يُحدَّد'
                   : formatArabicDayMonth(_expectedAt!),
               icon: LucideIcons.calendarDays,
-              helper: 'نذكّرك قبلها بيوم ويومها',
+              helper: 'نذكّرك قبله بيوم وفي يومه',
               onTap: _pickExpectedAt,
             ),
           ],
         ],
         if (_isLoan && !_editing) ...[
           const SizedBox(height: AarastV3Space.x3),
-          _label(context.say('كيف بترجعها؟', 'كيف بترجعينها؟')),
+          _label(context.say('كيف ستردّها؟', 'كيف ستردّينها؟')),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -417,11 +417,11 @@ class _FundingSourceFormSheetState extends State<FundingSourceFormSheet> {
                 JourneyChip(
                   key: ValueKey('funding-repayments-$count'),
                   label: count == 0
-                      ? 'بعدين'
+                      ? 'لاحقًا'
                       : arabicCount(
                           count,
-                          one: 'دفعة وحدة',
-                          two: 'دفعتين',
+                          one: 'دفعة واحدة',
+                          two: 'دفعتان',
                           few: 'دفعات',
                           many: 'دفعة',
                         ),
@@ -435,7 +435,7 @@ class _FundingSourceFormSheetState extends State<FundingSourceFormSheet> {
             JourneyPickerField(
               key: const ValueKey('funding-first-repayment'),
               label: _repaymentCount == 1
-                  ? context.say('متى ترجعها؟', 'متى ترجعينها؟')
+                  ? context.say('متى تردّها؟', 'متى تردّينها؟')
                   : 'أول دفعة',
               value: formatArabicDayMonth(_firstRepayment),
               icon: LucideIcons.calendarDays,
@@ -449,7 +449,7 @@ class _FundingSourceFormSheetState extends State<FundingSourceFormSheet> {
               key: const ValueKey('funding-repayment-summary'),
               padding: const EdgeInsets.all(AarastV3Space.x3),
               child: Text(
-                '${_plain(int.parse(repayments.first.amount))} كل شهر · تبدأ ${arabicMonthName(_firstRepayment.month)}',
+                '${_plain(int.parse(repayments.first.amount))} كل شهر · تبدأ في ${arabicMonthName(_firstRepayment.month)}',
                 style: JourneyType.of(
                   JourneyType.body,
                   weight: JourneyType.bold,
@@ -470,7 +470,7 @@ class _FundingSourceFormSheetState extends State<FundingSourceFormSheet> {
         ),
         if (_showMore) ...[
           JourneyTextField(
-            label: context.say('رقمه (لو تشتي)', 'رقمه (لو تشتين)'),
+            label: context.say('رقمه (إن أردت)', 'رقمه (إن أردتِ)'),
             controller: _phone,
             icon: LucideIcons.phone,
             keyboardType: TextInputType.phone,
@@ -503,7 +503,7 @@ class _FundingSourceFormSheetState extends State<FundingSourceFormSheet> {
           Center(
             child: JourneyTextAction(
               key: const ValueKey('funding-delete'),
-              label: context.say('شيل المصدر', 'شيلي المصدر'),
+              label: context.say('احذف المصدر', 'احذفي المصدر'),
               color: AarastV3Color.danger,
               onPressed: () =>
                   Navigator.pop(context, const FundingFormResult.delete()),

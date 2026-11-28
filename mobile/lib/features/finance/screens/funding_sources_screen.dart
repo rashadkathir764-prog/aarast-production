@@ -143,12 +143,12 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
         section: JourneySection.money,
         emptyIcon: LucideIcons.piggyBank,
         emptyTitle: context.say(
-          'ما سجلت من فين بتجيب الفلوس',
-          'ما سجلتِ من فين بتجيبين الفلوس',
+          'لم تسجّل من أين ستأتي بالمال',
+          'لم تسجّلي من أين ستأتين بالمال',
         ),
         // Why, before the add button under it (as «من وين»'s empty tab).
         emptyMessage:
-            'مدخرات، دعم الأهل، سلفة أو وعد. منها نقول لك إذا تكفي دفعاتك في مواعيدها.',
+            'مدخرات، دعم الأهل، سُلفة أو مال موعود. منها نخبرك إن كانت تكفي دفعاتك في مواعيدها.',
         onRetry: _load,
       );
     } else {
@@ -168,7 +168,7 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
                     : context.accent.primarySoft,
                 title: source.sourceName,
                 subtitle: source.isLoan
-                    ? 'سلفة · باقي ${_plain(source.loanLeft)}'
+                    ? 'سُلفة · المتبقي ${_plain(source.loanLeft)}'
                     : FundingKind.label(source.kind, context.journeyProfile),
                 trailing: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -205,10 +205,10 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
               0,
             ),
             child: JourneySubHeader(
-              title: 'من فين',
+              title: 'من أين',
               subtitle: context.say(
-                'من فين بتجيب فلوس عرسك',
-                'من فين بتجيبين فلوس عرسك',
+                'من أين ستأتي بمال عرسك',
+                'من أين ستأتين بمال عرسك',
               ),
               onBack: () => context.canPop()
                   ? context.pop()
@@ -245,7 +245,7 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
                           _TotalRow(label: 'موعود لك', value: _plain(pledged)),
                           if (owed > 0)
                             _TotalRow(
-                              label: 'باقي عليك من السلف',
+                              label: 'المتبقي عليك من السُّلف',
                               value: _plain(owed),
                             ),
                         ],
@@ -271,7 +271,7 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
                   )
                 : JourneyButton(
                     key: const ValueKey('funding-add'),
-                    label: context.say('أضف مصدر', 'أضيفي مصدر'),
+                    label: context.say('أضف مصدرًا', 'أضيفي مصدرًا'),
                     icon: LucideIcons.plus,
                     expand: true,
                     large: true,
@@ -293,8 +293,8 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
       AarastToast.showError(
         context,
         context.say(
-          'السلفة عليها سداد مدفوع. رجّع الدفعات «غير مدفوعة» أول.',
-          'السلفة عليها سداد مدفوع. رجّعي الدفعات «غير مدفوعة» أول.',
+          'على السُّلفة سداد مدفوع. أعد الدفعات «غير مدفوعة» أولًا.',
+          'على السُّلفة سداد مدفوع. أعيدي الدفعات «غير مدفوعة» أولًا.',
         ),
       );
       return false;
@@ -305,14 +305,14 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
       builder: (dialogContext) => AarastDialog(
         title: Text(
           context.say(
-            'تشيل «${source.sourceName}»؟',
-            'تشيلين «${source.sourceName}»؟',
+            'تحذف «${source.sourceName}»؟',
+            'تحذفين «${source.sourceName}»؟',
           ),
         ),
         content: Text(
           planned > 0
-              ? 'المصدر ينشال ومعه $planned من مواعيد السداد.'
-              : 'المصدر ينشال من «من فين».',
+              ? 'يُحذف المصدر ومعه $planned من مواعيد السداد.'
+              : 'يُحذف المصدر من «من أين».',
         ),
         actions: [
           TextButton(
@@ -325,7 +325,7 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
               backgroundColor: AarastV3Color.danger,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(context.say('شيله', 'شيليه')),
+            child: Text(context.say('احذفه', 'احذفيه')),
           ),
         ],
       ),
@@ -393,7 +393,7 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
                 );
           return saved
               ? null
-              : (funding.errorMessage ?? 'ما قدرنا نحفظ التغيير');
+              : (funding.errorMessage ?? 'لم نتمكن من حفظ التغيير');
         },
       ),
     );
@@ -416,15 +416,12 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
     }
     if (!mounted) return;
     if (ok) {
-      AarastToast.showSuccess(
-        context,
-        result.delete ? 'انشال المصدر' : 'انحفظ',
-      );
+      AarastToast.showSuccess(context, result.delete ? 'حُذف المصدر' : 'حُفظ');
       unawaited(_refreshMoneySummary());
     } else {
       AarastToast.showError(
         context,
-        funding.errorMessage ?? 'ما قدرنا نحفظ التغيير',
+        funding.errorMessage ?? 'لم نتمكن من حفظ التغيير',
       );
     }
   }
@@ -451,10 +448,10 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
     if (missed > 0) {
       AarastToast.showWarning(
         context,
-        'انحفظت السلفة، بس $missed من دفعات السداد ما انحفظت. ${context.say('أضفها', 'أضيفيها')} منها.',
+        'حُفظت السُّلفة، لكن $missed من دفعات السداد لم تُحفظ. ${context.say('أضفها', 'أضيفيها')} منها.',
       );
     } else {
-      AarastToast.showSuccess(context, 'انحفظت السلفة ودفعاتها');
+      AarastToast.showSuccess(context, 'حُفظت السُّلفة ودفعاتها');
     }
     unawaited(_refreshMoneySummary());
   }
@@ -517,16 +514,16 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
       AarastToast.showSuccess(
         context,
         answer == PledgeAnswer.arrived
-            ? 'صارت معك'
+            ? 'صار معك'
             : source.isMahr
             ? 'بقي من مهرك، بدون موعد'
-            : 'انشالت من الموعود',
+            : 'حُذف من الموعود',
       );
       unawaited(_refreshMoneySummary());
     } else {
       AarastToast.showError(
         context,
-        funding.errorMessage ?? 'ما قدرنا نحفظ التغيير',
+        funding.errorMessage ?? 'لم نتمكن من حفظ التغيير',
       );
     }
   }

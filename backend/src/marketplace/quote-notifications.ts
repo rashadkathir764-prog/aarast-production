@@ -1,6 +1,7 @@
 import { NotificationPriority, NotificationType } from "@prisma/client";
 import type { CreateNotificationInput } from "../modules/notifications/public/notifications.port";
 import { gendered } from "../shared-kernel/voice/address-form";
+import { dayCountWords } from "../shared-kernel/voice/day-words";
 import { noticeRoutes } from "../shared-kernel/routes/notification-routes";
 import { customerNameForProvider } from "../shared-kernel/privacy/provider-customer-name";
 
@@ -38,7 +39,7 @@ export function quoteSubmittedRequesterNotification(args: {
     type: NotificationType.QUOTE_REQUEST_SUBMITTED,
     priority: NotificationPriority.NORMAL,
     title: `وصل طلبك لـ${args.providerName}`,
-    body: "نبلغك هنا أول ما يرد بعرضه.",
+    body: "سنخبرك هنا حين يرد بعرضه.",
     entityType: "quote_request",
     entityId: args.quoteId,
     routeTarget: requesterQuoteRoute(args.weddingPlanId, args.quoteId),
@@ -92,9 +93,9 @@ export function offerAcceptedRequesterNotification(args: {
     weddingPlanId: args.weddingPlanId,
     type: NotificationType.QUOTE_ACCEPTED,
     priority: NotificationPriority.HIGH,
-    title: `انقبل عرض ${args.providerName}`,
+    title: `قُبل عرض ${args.providerName}`,
     // Q-55 (أ), D127: choosing adds nothing to the money; the booking does.
-    body: "الحجز ينطلب من صفحة الطلب، ولما ينطلب ينضاف اتفاقه في المال.",
+    body: "يُطلب الحجز من صفحة الطلب، وحين يُطلب يُضاف اتفاقه إلى المال.",
     entityType: "quote_request",
     entityId: args.quoteRequestId,
     routeTarget: requesterQuoteRoute(args.weddingPlanId, args.quoteRequestId),
@@ -110,17 +111,17 @@ export function offerAcceptedRequesterNotification(args: {
 
 /** B-11: the customer's reasons as the provider reads them. */
 export const QUOTE_REJECT_REASON_WORDS: Readonly<Record<string, string>> = {
-  PRICE: "السعر فوق اللي حاسب له",
-  CHOSE_OTHER: "اختار مزود ثاني",
-  DATE: "الموعد ما يناسب",
-  NONE: "ما ذكر سبب",
+  PRICE: "السعر أعلى مما قدّره",
+  CHOSE_OTHER: "اختار مزوّدًا آخر",
+  DATE: "الموعد لا يناسبه",
+  NONE: "لم يذكر سببًا",
 };
 
 /** B-05: the decline reasons as the customer reads them. */
 export const QUOTE_DECLINE_REASON_WORDS: Readonly<Record<string, string>> = {
-  BUSY_THAT_DAY: "مشغول ذاك اليوم",
+  BUSY_THAT_DAY: "مشغول ذلك اليوم",
   OUT_OF_AREA: "خارج منطقته",
-  NOT_MY_SERVICE: "ما يقدّم هذي الخدمة",
+  NOT_MY_SERVICE: "لا يقدّم هذه الخدمة",
   OTHER: "سبب آخر",
 };
 
@@ -143,8 +144,8 @@ export function providerRejectedRequestNotification(args: {
       ? `اعتذر ${args.providerName}: ${why}`
       : `اعتذر ${args.providerName} عن طلبك`,
     body: gendered(
-      "تقدر تطلب من مزود غيره.",
-      "تقدرين تطلبين من مزود غيره.",
+      "اطلب من مزوّد غيره.",
+      "اطلبي من مزوّد غيره.",
     ),
     entityType: "quote_request",
     entityId: args.quoteRequestId,
@@ -173,8 +174,8 @@ export function requesterRejectedOfferNotification(args: {
     userId: args.providerUserId,
     type: NotificationType.QUOTE_REJECTED,
     priority: NotificationPriority.NORMAL,
-    title: "عرضك ما انقبل",
-    body: why ? `السبب: ${why}` : "الطلب انقفل بدون عرضك.",
+    title: "لم يُقبل عرضك",
+    body: why ? `السبب: ${why}` : "أُغلق الطلب دون عرضك.",
     entityType: "quote_request",
     entityId: args.quoteRequestId,
     routeTarget: providerRequestRoute(args.quoteRequestId),
@@ -204,8 +205,8 @@ export function quoteOfferReceivedNotification(args: {
     priority: NotificationPriority.HIGH,
     title: `وصلك عرض من ${args.providerName}`,
     body: gendered(
-      "افتح الطلب وشوف التفاصيل.",
-      "افتحي الطلب وشوفي التفاصيل.",
+      "افتح الطلب واطّلع على التفاصيل.",
+      "افتحي الطلب واطّلعي على التفاصيل.",
     ),
     entityType: "quote_request",
     entityId: args.quoteRequestId,
@@ -232,10 +233,10 @@ export function offerAcceptedProviderNotification(args: {
     userId: args.providerUserId,
     type: NotificationType.QUOTE_ACCEPTED,
     priority: NotificationPriority.HIGH,
-    title: "انقبل عرضك",
+    title: "قُبل عرضك",
     body: who
-      ? `عرضك لطلب ${who} انقبل. الحجز يوصلك طلبه هنا.`
-      : "الحجز يوصلك طلبه هنا.",
+      ? `قُبل عرضك لطلب ${who}. سيصلك طلب الحجز هنا.`
+      : "سيصلك طلب الحجز هنا.",
     entityType: "quote_request",
     entityId: args.quoteRequestId,
     routeTarget: providerRequestRoute(args.quoteRequestId),
@@ -265,8 +266,8 @@ export function quoteOfferWithdrawnNotification(args: {
     priority: NotificationPriority.NORMAL,
     title: `سحب ${args.providerName} عرضه`,
     body: gendered(
-      "عرضه ما عاد متاح. تقدر تسأله ليش في المحادثة، أو تنتظر عرضه الجديد.",
-      "عرضه ما عاد متاح. تقدرين تسأليه ليش في المحادثة، أو تنتظرين عرضه الجديد.",
+      "لم يعد عرضه متاحًا. اسأله عن السبب في المحادثة، أو انتظر عرضه الجديد.",
+      "لم يعد عرضه متاحًا. اسأليه عن السبب في المحادثة، أو انتظري عرضه الجديد.",
     ),
     entityType: "quote_request",
     entityId: args.quoteRequestId,
@@ -321,8 +322,8 @@ export function quoteOfferRevisedNotification(args: {
     priority: NotificationPriority.HIGH,
     title: `عدّل ${args.providerName} عرضه`,
     body: gendered(
-      "وصلتك نسخة جديدة من العرض. افتح الطلب وشوف ايش تغيّر.",
-      "وصلتك نسخة جديدة من العرض. افتحي الطلب وشوفي ايش تغيّر.",
+      "وصلتك نسخة جديدة من العرض. افتح الطلب واطّلع على ما تغيّر.",
+      "وصلتك نسخة جديدة من العرض. افتحي الطلب واطّلعي على ما تغيّر.",
     ),
     entityType: "quote_request",
     entityId: args.quoteRequestId,
@@ -352,7 +353,7 @@ export function quoteRequestExpiringProviderNotification(args: {
     type: NotificationType.QUOTE_REQUEST_EXPIRING,
     priority: NotificationPriority.HIGH,
     title: who ? `طلب ${who} ينتهي غدًا` : "أحد طلباتك ينتهي غدًا",
-    body: "ما رديت عليه للحين. أرسل عرضك أو اعتذر قبل ما ينتهي.",
+    body: "لم ترد عليه بعد. أرسل عرضك أو اعتذر قبل أن ينتهي.",
     entityType: "quote_request",
     entityId: args.quoteRequestId,
     routeTarget: providerRequestRoute(args.quoteRequestId),
@@ -380,10 +381,10 @@ export function quoteRequestExpiredRequesterNotification(args: {
     weddingPlanId: args.weddingPlanId,
     type: NotificationType.QUOTE_REJECTED,
     priority: NotificationPriority.NORMAL,
-    title: `ما رد ${args.providerName} خلال ${args.answerDays} أيام`,
+    title: `لم يرد ${args.providerName} خلال ${dayCountWords(args.answerDays)}`,
     body: gendered(
-      "انتهى طلبك بدون رد. اطلب من غيره من المزودين.",
-      "انتهى طلبك بدون رد. اطلبي من غيره من المزودين.",
+      "انتهى طلبك دون رد. اطلب من غيره من المزوّدين.",
+      "انتهى طلبك دون رد. اطلبي من غيره من المزوّدين.",
     ),
     entityType: "quote_request",
     entityId: args.quoteRequestId,

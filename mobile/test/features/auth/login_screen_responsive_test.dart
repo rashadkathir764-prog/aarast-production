@@ -32,7 +32,10 @@ void main() {
 
     await _pumpLogin(tester);
 
-    expect(find.text('بنفس رقم جوالك، ونرسل رمز على واتساب.'), findsOneWidget);
+    expect(
+      find.text('برقم جوالك نفسه، ونرسل رمزًا على واتساب.'),
+      findsOneWidget,
+    );
     expect(find.byType(TextField), findsOneWidget);
     expect(find.byKey(const ValueKey('login-password')), findsNothing);
     expect(
@@ -60,7 +63,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('ما عندك حساب؟ ابدأ من هنا'), findsOneWidget);
+    expect(find.text('ليس عندك حساب؟ ابدأ من هنا'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('login-mode')));
     await tester.pumpAndSettle();
@@ -141,8 +144,8 @@ void main() {
       pendingChanges: 3,
     );
 
-    expect(find.text('ادخل مرة ثانية'), findsOneWidget);
-    expect(find.textContaining('3 أشياء سجّلتها بدون نت'), findsOneWidget);
+    expect(find.text('ادخل مجددًا'), findsOneWidget);
+    expect(find.textContaining('3 أشياء سجّلتها بلا اتصال'), findsOneWidget);
     expect(find.text('أهلًا من جديد'), findsNothing);
     expect(tester.takeException(), isNull);
   });

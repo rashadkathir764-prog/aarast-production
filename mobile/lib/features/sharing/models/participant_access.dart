@@ -5,9 +5,9 @@ import 'plan_role_permissions.dart';
 /// «العروسة» and «كاتب الرفد» are not offered: the partner role sees money
 /// and the rafd book is not built.
 enum ParticipantPreset {
-  helper('HELPER', 'مساعد', 'المهام والضيوف والمزودين'),
-  family('FAMILY', 'أهل', 'المهام والضيوف، ويشوف المال إذا سمحت'),
-  viewer('VIEWER', 'يشوف بس', 'يشوف الخطة، وما يعدّل شي');
+  helper('HELPER', 'مساعد', 'المهام والضيوف والمزوّدون'),
+  family('FAMILY', 'أهل', 'المهام والضيوف، ويرى المال إن سمحت'),
+  viewer('VIEWER', 'مشاهد', 'يرى الخطة، ولا يعدّل شيئًا');
 
   const ParticipantPreset(this.role, this.label, this.description);
 
@@ -65,7 +65,7 @@ String participantSummary(PlanRolePermissions permissions) {
   final sections = [
     if (permissions.canManageTasks) 'المهام',
     if (permissions.canManageGuests) 'الضيوف',
-    if (permissions.canManageProviders) 'المزودين',
+    if (permissions.canManageProviders) 'المزوّدون',
   ];
   final money = switch (permissions.moneyLevel) {
     MoneyLevel.manage => 'تسجيل في المال',
@@ -125,7 +125,7 @@ String participantRoleTag(String? role, {bool feminine = false}) =>
 /// name for «يشوف بس».
 String participantOwnRoleWord(String? role, {bool feminine = false}) =>
     switch (role) {
-      'VIEWER' => feminine ? 'تشوفين بس' : 'تشوف بس',
+      'VIEWER' => feminine ? 'تشاهدين فقط' : 'تشاهد فقط',
       'FAMILY' => 'من الأهل',
       'HELPER' => feminine ? 'مساعدة' : 'مساعد',
       'CONTRIBUTOR' => feminine ? 'مساهمة' : 'مساهم',

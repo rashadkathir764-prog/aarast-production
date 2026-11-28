@@ -121,11 +121,11 @@ void main() {
 
     // e01: one confirmed guest, with his two companions counted once.
     // RA-MO-219 (2026-11-13): no invitation went to Laila yet, so she is not
-    // counted as «ما ردّوا».
+    // counted as «لم يردّوا».
     // Changed on purpose (critique ض1): each word agrees with its count.
     // Changed on purpose (critique ض2, 2026-11-17): the line says how many;
     // the card says who confirmed and who no invitation reached.
-    expect(find.text('ضيفين'), findsOneWidget);
+    expect(find.text('ضيفان'), findsOneWidget);
     // One confirmed: «أكد», the verb agreeing with one (2026-11-17).
     expect(find.text('أكد من 2'), findsOneWidget);
     // RA-MO-59: the occasion's card keeps the seats with companions.
@@ -208,7 +208,7 @@ void main() {
     expect(find.text('محمد علي'), findsOneWidget);
     expect(find.text('ليلى سالم'), findsOneWidget);
     expect(find.text('أكّد مع 1'), findsOneWidget);
-    expect(find.text('ما وصلته دعوة'), findsOneWidget);
+    expect(find.text('لم تصله دعوة'), findsOneWidget);
     expect(find.text('طلب عرض سعر'), findsNothing);
     expect(tester.takeException(), isNull);
   });

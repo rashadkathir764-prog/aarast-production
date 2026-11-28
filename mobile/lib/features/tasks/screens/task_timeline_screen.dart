@@ -172,7 +172,7 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
             phase: JourneyListPhase.empty,
             section: JourneySection.tasks,
             emptyIcon: LucideIcons.listChecks,
-            emptyTitle: 'ما فيه مهام بعد',
+            emptyTitle: 'لا مهام بعد',
             // No add button of its own: the header's «+» (or the shell's
             // floating one) is the one add, and «ابدأ بمهام جاهزة» above is
             // the other way in. Two buttons did the same (UX critique t01).
@@ -214,8 +214,8 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
                     child: JourneyTextAction(
                       key: const ValueKey('tasks-toggle-done'),
                       label: _showDone
-                          ? 'خبّي اللي خلصت'
-                          : 'اللي خلصت · ${finished.length}',
+                          ? 'إخفاء المنجزة'
+                          : 'المنجزة · ${finished.length}',
                       icon: _showDone
                           ? LucideIcons.chevronUp
                           : LucideIcons.chevronDown,
@@ -236,7 +236,7 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
                     child: JourneyTextAction(
                       key: const ValueKey('tasks-toggle-cancelled'),
                       label: _showCancelled
-                          ? 'خبّي الملغية'
+                          ? 'إخفاء الملغية'
                           : 'الملغية · ${cancelled.length}',
                       icon: _showCancelled
                           ? LucideIcons.chevronUp
@@ -316,7 +316,7 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
                           color: AarastV3Color.textMuted,
                           soft: AarastV3Color.paper,
                           text:
-                              'ما قدرنا نجيب أسماء المشاركين، فاللي عليهم مهام يطلعون '
+                              'لم نتمكن من تحميل أسماء المشاركين، فمن عليهم مهام يظهرون '
                               '«عضو مشارك». المهام ومواعيدها صحيحة.',
                         ),
                         Align(
@@ -324,8 +324,8 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
                           child: JourneyTextAction(
                             key: const ValueKey('tasks-members-retry'),
                             label: context.say(
-                              'جرّب مرة ثانية',
-                              'جرّبي مرة ثانية',
+                              'أعد المحاولة',
+                              'أعيدي المحاولة',
                             ),
                             icon: LucideIcons.refreshCw,
                             color: context.accent.primary,
@@ -467,7 +467,7 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
             const Icon(LucideIcons.check, color: AarastV3Color.onPrimary),
             const SizedBox(width: AarastV3Space.x2),
             Text(
-              'خلصت',
+              'أنجزتها',
               style: JourneyType.of(
                 JourneyType.lead,
                 weight: JourneyType.bold,
@@ -499,7 +499,7 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نغيّر الموعد',
+        provider.errorMessage ?? 'لم نتمكن من تغيير الموعد',
       );
     }
   }
@@ -518,8 +518,8 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
         today: sanaaToday(),
         scope: switch (person) {
           _everyone => null,
-          _mine => 'اللي عليّ',
-          _ => 'اللي على $person',
+          _mine => 'ما عليّ',
+          _ => 'ما على $person',
         },
       ),
     );
@@ -532,7 +532,7 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
     if (!ok) {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نقفل المهمة',
+        provider.errorMessage ?? 'لم نتمكن من إنجاز المهمة',
       );
       return;
     }
@@ -543,7 +543,7 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
     );
     AarastToast.showSuccess(
       context,
-      'خلصت ${task.title}',
+      'أُنجزت ${task.title}',
       action: SnackBarAction(
         label: 'تراجع',
         textColor: AarastV3Color.onPrimary,
@@ -576,7 +576,7 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
     }
     AarastToast.showError(
       context,
-      provider.errorMessage ?? 'ما قدرنا نرجّع المهمة. لسا مقفولة.',
+      provider.errorMessage ?? 'لم نتمكن من إعادة فتح المهمة. ما زالت منجزة.',
     );
   }
 
@@ -592,7 +592,7 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نفتح المهمة',
+        provider.errorMessage ?? 'لم نتمكن من فتح المهمة',
       );
     }
   }

@@ -29,8 +29,9 @@ const BANNED = [
  * from the catalog (`next-steps.ar.ts`). 1028 to 954 the same day: every
  * word of the home's summary (the next steps, the setup chain, the money
  * warnings) moved to `next-steps.ar.ts` and `money-warnings.ar.ts`.
+ * 954 to 953 on 2026-11-28: the plan's guest limit moved to `guests.ar.ts`.
  */
-const LITERALS_LEFT = 954;
+const LITERALS_LEFT = 953;
 
 /**
  * A sample argument for each kind a catalog line takes: a day's words, and

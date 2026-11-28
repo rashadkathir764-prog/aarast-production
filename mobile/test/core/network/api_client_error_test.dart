@@ -17,7 +17,7 @@ void main() {
       // Changed on purpose (Q-32, critique ط2/ع3, 2026-11-16): no «الخادم»,
       // and no verb to a man or a woman from a layer that does not know who
       // reads.
-      expect(exception.message, 'ما وصلنا. لما يرجع النت تمشي.');
+      expect(exception.message, 'لا اتصال الآن. المحاولة تنجح حين يعود.');
       expect(exception.isNetworkFailure, isTrue);
       expect(exception.isAmbiguousMutationFailure, isTrue);
     });
@@ -150,7 +150,7 @@ void main() {
       }
 
       // Changed on purpose (critique ط2): said for any reader.
-      const generic = 'طلبات كثيرة ورا بعض. بعد شوي تمشي.';
+      const generic = 'طلبات كثيرة متتالية. المحاولة بعد قليل تنجح.';
       expect(
         refused(const {
           'statusCode': 429,
@@ -188,7 +188,7 @@ void main() {
 
       expect(exception.statusCode, 401);
       expect(exception.serverCode, 'INVALID_CREDENTIALS');
-      expect(exception.message, 'الرقم أو كلمة المرور غلط.');
+      expect(exception.message, 'الرقم أو كلمة المرور غير صحيحة.');
       expect(exception.message, isNot(contains('Invalid')));
     });
 
@@ -236,7 +236,7 @@ void main() {
       expect(exception.statusCode, 503);
       expect(
         exception.message,
-        'ما قدرنا نرسل الرمز على واتساب. لازم الرقم يكون صحيح وعليه واتساب، ومرة ثانية غالبًا تمشي.',
+        'لم نتمكن من إرسال الرمز على واتساب. يجب أن يكون الرقم صحيحًا وعليه واتساب، والمحاولة مجددًا تنجح غالبًا.',
       );
       expect(exception.message, isNot(contains('OTP delivery')));
     });
@@ -266,7 +266,7 @@ void main() {
       expect(exception.serverCode, 'OTP_DELIVERY_UNAVAILABLE');
       expect(
         exception.message,
-        'ما قدرنا نرسل الرمز على واتساب. لازم الرقم يكون صحيح وعليه واتساب، ومرة ثانية غالبًا تمشي.',
+        'لم نتمكن من إرسال الرمز على واتساب. يجب أن يكون الرقم صحيحًا وعليه واتساب، والمحاولة مجددًا تنجح غالبًا.',
       );
     });
 
@@ -286,7 +286,7 @@ void main() {
 
       expect(exception.statusCode, 401);
       expect(exception.serverCode, isNull);
-      expect(exception.message, 'بيانات الدخول غلط أو انتهى دخولك.');
+      expect(exception.message, 'بيانات الدخول غير صحيحة أو انتهى دخولك.');
       expect(exception.message, isNot(contains('Invalid')));
     });
 
@@ -313,7 +313,7 @@ void main() {
       expect(exception.statusCode, 400);
       // In the app's dialect (RA-MO-116): asks to check what was typed.
       // Changed on purpose (critique ط2): said for any reader.
-      expect(exception.message, contains('فيه شي في المكتوب يحتاج تعديل'));
+      expect(exception.message, contains('في المكتوب شيء يحتاج إلى تعديل'));
       expect(exception.message, isNot(contains('newPassword')));
       expect(exception.message, isNot(contains('characters')));
     });
@@ -341,8 +341,8 @@ void main() {
       expect(exception.serverCode, 'ACCOUNT_NOT_FOUND_AFTER_PHONE_PROOF');
       // In the app's dialect (RA-MO-117): no account on the number, and the
       // way to a new one.
-      expect(exception.message, contains('ما عليه حساب في التطبيق'));
-      expect(exception.message, contains('حساب جديد'));
+      expect(exception.message, contains('ليس له حساب في التطبيق'));
+      expect(exception.message, contains('حسابًا جديدًا'));
       expect(exception.message, isNot(contains('No account')));
     });
 
@@ -387,7 +387,7 @@ void main() {
 
       expect(exception.statusCode, 403);
       expect(exception.serverCode, 'TASK_PERMISSION_REVOKED');
-      expect(exception.message, 'ما عاد عندك صلاحية على هذي المهمة');
+      expect(exception.message, 'لم تعد عندك صلاحية على هذه المهمة');
       expect(exception.message, isNot(contains('permission')));
     });
 
@@ -411,12 +411,12 @@ void main() {
       // Changed on purpose (critique ط2, Q-32): each still names its next
       // step, said for any reader and without «الخادم».
       final cases = <int, String>{
-        400: 'فيه شي في المكتوب يحتاج تعديل',
+        400: 'في المكتوب شيء يحتاج إلى تعديل',
         403: 'صلاحية من صاحب الخطة',
-        404: 'ما عاد موجود',
+        404: 'لم يعد موجودًا',
         409: 'بعد تحديث الشاشة',
-        429: 'بعد شوي',
-        500: 'ما وصلنا رد سليم',
+        429: 'بعد قليل',
+        500: 'لم يصلنا رد سليم',
       };
       for (final entry in cases.entries) {
         final exception = failure(entry.key, const {
@@ -449,16 +449,16 @@ void main() {
         'ALREADY_A_MEMBER': (409, 'هذا الرقم مشارك في الخطة من قبل'),
         'INVITE_ALREADY_PENDING': (
           409,
-          'الدعوة مرسلة لهذا الرقم من قبل. التذكير يكفي بدل دعوة ثانية',
+          'الدعوة مرسلة إلى هذا الرقم من قبل. التذكير يكفي بدل دعوة أخرى',
         ),
-        'PLAN_ARCHIVED_READ_ONLY': (409, 'الخطة في الذكريات، ما تنعدل'),
+        'PLAN_ARCHIVED_READ_ONLY': (409, 'الخطة في الذكريات، ولا تُعدَّل'),
         'VIEWER_CANNOT_EDIT': (
           400,
-          '«يشوف بس» ما يعدّل شي. الدور الثاني هو اللي يعدّل',
+          '«مشاهد» لا يعدّل شيئًا. الدور الآخر هو الذي يعدّل',
         ),
         'MEMBERSHIP_CHANGED_SINCE_LEAVE_REQUEST': (
           409,
-          'تغيّرت صلاحياتك قبل شوي، حدّثنا الخطة. جرّب الخروج مرة ثانية.',
+          'تغيّرت صلاحياتك قبل قليل، وحدّثنا الخطة. حاول الخروج مجددًا.',
         ),
       };
       for (final MapEntry(key: code, value: (status, message))
@@ -478,8 +478,9 @@ void main() {
     // why, in the app's words, whatever the server wrote.
     test('a provider who takes no new request is said so plainly', () {
       const cases = <String, String>{
-        'PROVIDER_NOT_ACTIVE': 'المزود موقوف الحين، ما يستقبل رسائل ولا طلبات.',
-        'PROVIDER_LEAVING': 'هذا المزود يقفل حسابه وما يستقبل طلبات جديدة.',
+        'PROVIDER_NOT_ACTIVE':
+            'المزوّد موقوف الآن، ولا يستقبل رسائل ولا طلبات.',
+        'PROVIDER_LEAVING': 'هذا المزوّد يغلق حسابه، ولا يستقبل طلبات جديدة.',
       };
       for (final MapEntry(key: code, value: message) in cases.entries) {
         final exception = failure(409, {

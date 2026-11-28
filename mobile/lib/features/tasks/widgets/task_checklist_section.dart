@@ -85,8 +85,8 @@ class _TaskChecklistSectionState extends State<TaskChecklistSection> {
                   ),
                   child: Text(
                     context.say(
-                      'قسّمها على خطوات صغيرة تخلصها وحدة وحدة.',
-                      'قسّميها على خطوات صغيرة تخلصينها وحدة وحدة.',
+                      'قسّمها إلى خطوات صغيرة تنجزها واحدة واحدة.',
+                      'قسّميها إلى خطوات صغيرة تنجزينها واحدة واحدة.',
                     ),
                     style: JourneyType.of(
                       JourneyType.small,
@@ -132,7 +132,7 @@ class _TaskChecklistSectionState extends State<TaskChecklistSection> {
                     ),
                     IconButton(
                       tooltip:
-                          '${context.say('شيل', 'شيلي')} الخطوة ${item.title}',
+                          '${context.say('احذف', 'احذفي')} الخطوة ${item.title}',
                       onPressed: widget.saving
                           ? null
                           : () => widget.onRemove(item),
@@ -153,8 +153,8 @@ class _TaskChecklistSectionState extends State<TaskChecklistSection> {
                       key: const ValueKey('task-checklist-new-item'),
                       label: context.say('أضف خطوة', 'أضيفي خطوة'),
                       hint: context.say(
-                        'مثلًا: كلّم القاعة',
-                        'مثلًا: كلّمي الصالة',
+                        'مثلًا: اتصل بالقاعة',
+                        'مثلًا: اتصلي بالصالة',
                       ),
                       controller: _controller,
                       textInputAction: TextInputAction.done,

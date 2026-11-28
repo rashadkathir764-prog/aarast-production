@@ -26,7 +26,7 @@ export function ProviderDetailsPage() {
     try {
       setProvider(await getProvider(id));
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل المزود.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل المزوّد.');
     }
   }, [id]);
 
@@ -35,7 +35,7 @@ export function ProviderDetailsPage() {
   }, [load]);
 
   if (!provider) {
-    return error ? <DeskRetry message={error} onRetry={() => void load()} /> : <DeskNote>لحظة، نحمّل المزود…</DeskNote>;
+    return error ? <DeskRetry message={error} onRetry={() => void load()} /> : <DeskNote>لحظة، نحمّل المزوّد…</DeskNote>;
   }
 
   const since = provider.reviewedAt ?? provider.createdAt;

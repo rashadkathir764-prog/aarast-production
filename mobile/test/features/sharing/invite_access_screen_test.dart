@@ -171,7 +171,7 @@ void main() {
       expect(find.text('دعوة للمشاركة'), findsOneWidget);
       expect(find.text('رقم جوالك'), findsOneWidget);
       expect(find.byKey(const Key('invite-phone-field')), findsOneWidget);
-      expect(find.text('نفس الرقم اللي وصلته الدعوة عليه.'), findsOneWidget);
+      expect(find.text('الرقم نفسه الذي وصلته الدعوة.'), findsOneWidget);
       // D75: a first visit's name is asked on this page, but only once the
       // server says the number has no account (p02); no password.
       expect(
@@ -182,7 +182,7 @@ void main() {
       expect(find.text('أرسل الرمز'), findsOneWidget);
       // Nothing of the plan or the inviter is read before the code (C35).
       expect(find.byKey(const ValueKey('invite-inviter-card')), findsNothing);
-      expect(find.textContaining('يشتيك معه'), findsNothing);
+      expect(find.textContaining('يريدك معه'), findsNothing);
       expect(find.text('إنشاء خطة'), findsNothing);
     },
   );
@@ -194,20 +194,20 @@ void main() {
 
     expect(find.byKey(const Key('invite-otp-field')), findsOneWidget);
     expect(harness.repository.requestCalls, 1);
-    expect(find.text('نرسله مرة ثانية بعد 1:00'), findsOneWidget);
+    expect(find.text('نرسله مجددًا بعد 1:00'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('otp-resend-button')));
     await tester.pump();
     expect(harness.repository.requestCalls, 1);
 
     await tester.pump(const Duration(seconds: 59));
-    expect(find.text('نرسله مرة ثانية بعد 0:01'), findsOneWidget);
+    expect(find.text('نرسله مجددًا بعد 0:01'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('أرسله مرة ثانية'), findsOneWidget);
+    expect(find.text('أرسله مجددًا'), findsOneWidget);
     await _tapVisible(tester, find.byKey(const ValueKey('otp-resend-button')));
     await tester.pump();
     expect(harness.repository.requestCalls, 2);
-    expect(find.text('نرسله مرة ثانية بعد 1:00'), findsOneWidget);
+    expect(find.text('نرسله مجددًا بعد 1:00'), findsOneWidget);
   });
 
   for (final status in ['PENDING', 'UNCERTAIN']) {
@@ -219,11 +219,11 @@ void main() {
       await _pumpGuestInvite(tester, harness);
       await _openOtpStep(tester);
 
-      expect(find.text('طلبنا لك رمز على واتساب'), findsOneWidget);
-      expect(find.text('أرسلنا لك رمز على واتساب'), findsNothing);
+      expect(find.text('طلبنا لك رمزًا على واتساب'), findsOneWidget);
+      expect(find.text('أرسلنا لك رمزًا على واتساب'), findsNothing);
       // p04: «طلبنا» once, and what to do rather than «ما تأكدنا إنه وصل».
       expect(
-        find.text('لو ما وصلك خلال دقيقة، اضغط «أرسله مرة ثانية».'),
+        find.text('إن لم يصلك خلال دقيقة، اضغط «أرسله مجددًا».'),
         findsOneWidget,
       );
       expect(find.textContaining('ما تأكدنا إنه وصل'), findsNothing);
@@ -237,8 +237,8 @@ void main() {
     await _pumpGuestInvite(tester, harness);
     await _openOtpStep(tester);
 
-    expect(find.text('أرسلنا لك رمز على واتساب'), findsOneWidget);
-    expect(find.text('طلبنا لك رمز على واتساب'), findsNothing);
+    expect(find.text('أرسلنا لك رمزًا على واتساب'), findsOneWidget);
+    expect(find.text('طلبنا لك رمزًا على واتساب'), findsNothing);
   });
 
   testWidgets('a new attempt clears the last code error', (tester) async {
@@ -269,7 +269,7 @@ void main() {
 
     // The server refuses a wrong, an expired and a used-up code with one
     // answer, so the screen never says «غلط» alone.
-    expect(find.textContaining('الرمز غلط أو انتهى وقته'), findsOneWidget);
+    expect(find.textContaining('الرمز غير صحيح أو انتهى وقته'), findsOneWidget);
     expect(find.text('الرمز غلط، جرّب مرة ثانية.'), findsNothing);
   });
 
@@ -351,7 +351,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('invite-inviter-card')),
-          matching: find.text('رشاد يشتيك معه في عرسه'),
+          matching: find.text('رشاد يريدك معه في عرسه'),
         ),
         findsOneWidget,
       );
@@ -362,7 +362,7 @@ void main() {
       expect(find.text('دورك: مساعد'), findsOneWidget);
       expect(find.text('موعد العرس'), findsOneWidget);
       // C27: a participant adds tasks and finishes their own.
-      expect(find.text('المهام: إضافة مهام وإنهاء اللي عليك'), findsOneWidget);
+      expect(find.text('المهام: إضافة مهام وإنجاز ما عليك'), findsOneWidget);
       expect(find.text('الضيوف: إضافة وترتيب'), findsOneWidget);
       // Money stays closed without its right.
       expect(
@@ -376,7 +376,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(
-            const ValueKey('invite-right-المزودين: مشاهدة الحجوزات'),
+            const ValueKey('invite-right-المزوّدون: مشاهدة الحجوزات'),
           ),
           matching: find.byIcon(LucideIcons.check),
         ),
@@ -394,8 +394,8 @@ void main() {
   );
 
   for (final (persona, owner, title) in [
-    ('BRIDE', true, 'سلمى تشتيك معها في عرسها'),
-    ('GROOM', true, 'سلمى يشتيك معه في عرسه'),
+    ('BRIDE', true, 'سلمى تريدك معها في عرسها'),
+    ('GROOM', true, 'سلمى يريدك معه في عرسه'),
     ('BRIDE', false, 'دعوة من سلمى للمشاركة في عرس سلمى'),
   ]) {
     testWidgets('D75: the invite speaks of the owner in their words ($title)', (
@@ -451,9 +451,9 @@ void main() {
     await _openVerifiedInvite(tester);
 
     for (final reading in [
-      'المهام: مشاهدة بس',
+      'المهام: مشاهدة فقط',
       'الضيوف: مشاهدة الأسماء',
-      'المزودين: مشاهدة الحجوزات',
+      'المزوّدون: مشاهدة الحجوزات',
     ]) {
       expect(
         find.descendant(
@@ -487,7 +487,7 @@ void main() {
       ),
     );
     await _openVerifiedInvite(tester);
-    expect(find.text('المال: مشاهدة بس'), findsOneWidget);
+    expect(find.text('المال: مشاهدة فقط'), findsOneWidget);
     expect(find.text('المال: مشاهدة وتسجيل'), findsNothing);
   });
 
@@ -592,7 +592,7 @@ void main() {
       expect(sharingApi.inviteLookupUserIds, contains('invitee-1'));
       expect(sharingApi.acceptUserIds, isEmpty);
       expect(sharingApi.acceptCalls, 0);
-      expect(find.text('رشاد يشتيك معه في عرسه'), findsOneWidget);
+      expect(find.text('رشاد يريدك معه في عرسه'), findsOneWidget);
       expect(find.byKey(const Key('invite-accept-button')), findsOneWidget);
       expect(find.byKey(const Key('invite-decline-button')), findsOneWidget);
       expect(find.byKey(const Key('participant-home')), findsNothing);
@@ -673,7 +673,7 @@ void main() {
     await _openVerifiedInvite(tester);
 
     expect(find.byKey(const Key('invite-membership-ended')), findsOneWidget);
-    expect(find.textContaining('ما عاد فيه وصول للخطة'), findsOneWidget);
+    expect(find.textContaining('لم يعد هناك وصول إلى الخطة'), findsOneWidget);
     expect(find.byKey(const ValueKey('invite-rights')), findsNothing);
     expect(find.byKey(const Key('invite-open-plan-button')), findsNothing);
     expect(find.byKey(const Key('invite-accept-button')), findsNothing);
@@ -779,19 +779,21 @@ void main() {
       // another number: the server tells them apart to no one, so the
       // closed step says all of it once, with the two ways on.
       expect(find.byKey(const Key('invite-phone-field')), findsNothing);
-      expect(find.text('الدعوة ما تفتح بهذا الرقم'), findsOneWidget);
+      expect(find.text('الدعوة لا تُفتح بهذا الرقم'), findsOneWidget);
       expect(
-        find.text('يمكن انتهت، أو وصلت لرقم ثاني، أو صاحبها أرسل رابط جديد.'),
+        find.text(
+          'ربما انتهت، أو وصلت إلى رقم آخر، أو أرسل صاحبها رابطًا جديدًا.',
+        ),
         findsOneWidget,
       );
       expect(find.byKey(const Key('invite-closed')), findsOneWidget);
       expect(find.byKey(const Key('invite-ask-new')), findsOneWidget);
-      expect(find.textContaining('ما في دعوة شغالة'), findsNothing);
+      expect(find.textContaining('لا دعوة سارية'), findsNothing);
 
       await _tapVisible(tester, find.text('تغيير الرقم'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('invite-phone-field')), findsOneWidget);
-      expect(find.textContaining('ما في دعوة شغالة'), findsNothing);
+      expect(find.textContaining('لا دعوة سارية'), findsNothing);
     },
   );
 
@@ -928,7 +930,7 @@ void main() {
       harness.repository.authenticateOnVerify = true;
       final sharingApi = _FakeSharingApi(invites: [_invite(token: token)])
         ..acceptFailure = const ApiException(
-          'الخطة في الذكريات، ما تنعدل',
+          'الخطة في الذكريات، ولا تُعدَّل',
           statusCode: 409,
           serverCode: 'PLAN_ARCHIVED_READ_ONLY',
         );
@@ -944,7 +946,7 @@ void main() {
 
       expect(sharingApi.acceptCalls, 1);
       expect(find.byKey(const Key('invite-plan-archived')), findsOneWidget);
-      expect(find.text('الخطة في الذكريات، ما تنعدل'), findsOneWidget);
+      expect(find.text('الخطة في الذكريات، ولا تُعدَّل'), findsOneWidget);
       expect(find.byKey(const Key('invite-accept-button')), findsNothing);
       expect(find.byKey(const Key('participant-home')), findsNothing);
       expect(tester.takeException(), isNull);
@@ -970,7 +972,7 @@ void main() {
       find.byKey(const Key('invite-request-otp-button')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('الرقم اللي وصلت عليه الدعوة مطلوب'), findsOneWidget);
+    expect(find.text('الرقم الذي وصلت عليه الدعوة مطلوب'), findsOneWidget);
 
     await _openOtpStep(tester);
     expect(
@@ -1064,7 +1066,7 @@ void main() {
       await _openVerifiedInvite(tester);
 
       expect(harness.repository.verifyCalls, 1);
-      expect(find.text('الدعوة ما تفتح بهذا الرقم'), findsOneWidget);
+      expect(find.text('الدعوة لا تُفتح بهذا الرقم'), findsOneWidget);
       expect(find.byKey(const Key('invite-closed')), findsOneWidget);
       expect(find.byKey(const Key('invite-ask-new')), findsOneWidget);
       expect(find.byKey(const ValueKey('invite-inviter-card')), findsNothing);
@@ -1102,7 +1104,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(sharingApi.declineCalls, 1);
-    expect(find.text('هذي الدعوة انرفضت.'), findsOneWidget);
+    expect(find.text('هذه الدعوة رُفضت.'), findsOneWidget);
     expect(find.byKey(const Key('invite-accept-button')), findsNothing);
     expect(find.byKey(const Key('participant-home')), findsNothing);
   });
@@ -1140,7 +1142,7 @@ void main() {
     await _openVerifiedInvite(tester);
 
     expect(find.text('المال: مشاهدة وتسجيل'), findsOneWidget);
-    expect(find.text('المشاركين: إضافة ناس للخطة'), findsOneWidget);
+    expect(find.text('المشاركون: إضافة مشاركين إلى الخطة'), findsOneWidget);
     expect(find.byKey(const Key('invite-accept-button')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

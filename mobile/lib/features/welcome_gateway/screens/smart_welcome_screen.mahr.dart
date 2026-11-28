@@ -63,13 +63,13 @@ class _MahrStep extends StatelessWidget {
     return JourneyQuestionPage(
       step: 2,
       total: _questionCount,
-      question: 'اتفقتوا على المهر؟',
+      question: 'هل اتفقتم على المهر؟',
       // D114: where the groom's mahr counts is his answer below.
       help: bride
           // Her mahr is money coming in (D114): «كم باقي» is what is still
           // to reach her, not what is left of her budget.
-          ? 'اللي بتستلمينه من العريس. نحسبه لحاله برّا ميزانية عرسك، ونقول لك كم باقي يوصلك منه.'
-          : 'اللي بتسلّمه لأهل العروسة. نتابع كم سلّمت وكم باقي.',
+          ? 'ما تستلمينه من العريس. نحسبه وحده خارج ميزانية عرسك، ونخبرك بما بقي لك منه.'
+          : 'ما تسلّمه لأهل العروس. نتابع ما سلّمته وما بقي.',
       primaryLabel: 'التالي',
       // J1-18, as the two steps before it: «التالي» waits, greyed, and a
       // quiet line says what it waits for. This step alone kept it live
@@ -80,13 +80,13 @@ class _MahrStep extends StatelessWidget {
       // no mahr yet.
       onPrimary: totalMissing ? null : onNext,
       onBack: onBack,
-      skipLabel: 'ما اتفقنا بعد',
+      skipLabel: 'لم نتفق بعد',
       onSkip: onSkip,
       children: [
         JourneyNote(
           text: context.say(
-            'أرقام المهر ما يشوفها غيرك، إلا اللي تسمح له يشوف المال.',
-            'أرقام المهر ما يشوفها غيرك، إلا اللي تسمحين له يشوف المال.',
+            'أرقام المهر لا يراها غيرك، إلا من تسمح له برؤية المال.',
+            'أرقام المهر لا يراها غيركِ، إلا من تسمحين له برؤية المال.',
           ),
           icon: LucideIcons.lock,
           tone: JourneyNoteTone.bare,
@@ -113,8 +113,8 @@ class _MahrStep extends StatelessWidget {
             text: signedIn
                 ? 'نذكّرك قبل الموعد.'
                 : context.say(
-                    'لو حفظت خطتك برقمك، نذكّرك قبل الموعد.',
-                    'لو حفظتي خطتك برقمك، نذكّرك قبل الموعد.',
+                    'إن حفظت خطتك برقمك نذكّرك قبل الموعد.',
+                    'إن حفظتِ خطتك برقمك نذكّرك قبل الموعد.',
                   ),
             icon: LucideIcons.bell,
             tone: JourneyNoteTone.bare,
@@ -132,7 +132,9 @@ class _MahrStep extends StatelessWidget {
           ),
         ],
         ..._missingLine(
-          totalMissing ? context.say('اكتب كم المهر', 'اكتبي كم المهر') : null,
+          totalMissing
+              ? context.say('اكتب مبلغ المهر', 'اكتبي مبلغ المهر')
+              : null,
         ),
       ],
     );

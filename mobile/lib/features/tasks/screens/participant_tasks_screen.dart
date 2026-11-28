@@ -91,7 +91,7 @@ class _ParticipantTasksScreenState extends State<ParticipantTasksScreen> {
     if (!ok) {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نحدّث المهمة',
+        provider.errorMessage ?? 'لم نتمكن من تحديث المهمة',
       );
       return;
     }
@@ -246,10 +246,10 @@ class _ParticipantTasksScreenState extends State<ParticipantTasksScreen> {
           phase: JourneyListPhase.empty,
           section: JourneySection.tasks,
           emptyIcon: LucideIcons.listChecks,
-          emptyTitle: 'ما عليك مهام الحين',
+          emptyTitle: 'لا مهام عليك الآن',
           emptyMessage: context.say(
-            'لما يعطونك مهمة أو تضيف وحدة، تطلع هنا.',
-            'لما يعطونك مهمة أو تضيفين وحدة، تطلع هنا.',
+            'حين تُسند إليك مهمة أو تضيف واحدة، تظهر هنا.',
+            'حين تُسند إليكِ مهمة أو تضيفين واحدة، تظهر هنا.',
           ),
           emptyAction: context.say('أضف مهمة', 'أضيفي مهمة'),
           onEmptyAction: _add,
@@ -291,8 +291,8 @@ class _ParticipantTasksScreenState extends State<ParticipantTasksScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x1),
         child: Text(
           context.say(
-            'المهام اللي ما هي لك تشوفها في «كل مهام الخطة»، وما تقدر تعدّلها.',
-            'المهام اللي ما هي لك تشوفينها في «كل مهام الخطة»، وما تقدرين تعدّلينها.',
+            'المهام التي ليست لك تراها في «كل مهام الخطة»، ولا يمكنك تعديلها.',
+            'المهام التي ليست لكِ ترينها في «كل مهام الخطة»، ولا يمكنكِ تعديلها.',
           ),
           style: JourneyType.of(
             JourneyType.small,
@@ -383,7 +383,7 @@ class _MineRow extends StatelessWidget {
     final late = isTaskLate(task);
     final steps = task.checklist.isEmpty
         ? null
-        : '${task.checklistDoneCount} من ${task.checklist.length}';
+        : 'الخطوات ${task.checklistDoneCount} من ${task.checklist.length}';
     final meta = [taskWhenLabel(task), ?steps].join(' · ');
     // RA-MO-361: the row's words join the pressable's own node, and the
     // circle stays a button of its own; the row's one label had hidden it.
@@ -404,10 +404,7 @@ class _MineRow extends StatelessWidget {
                         'افتح ${task.title} من جديد',
                         'افتحي ${task.title} من جديد',
                       )
-                    : context.say(
-                        'خلّص ${task.title}',
-                        'خلّصي ${task.title}',
-                      ),
+                    : context.say('أنجز ${task.title}', 'أنجزي ${task.title}'),
                 onTap: busy ? null : onToggle,
                 excludeSemantics: true,
                 child: AarastPressable(

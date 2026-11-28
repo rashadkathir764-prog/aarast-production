@@ -225,7 +225,7 @@ test("a delayed leave request cannot delete a newly accepted membership", async 
       assert.deepEqual(error.getResponse(), {
         statusCode: 409,
         code: "MEMBERSHIP_CHANGED_SINCE_LEAVE_REQUEST",
-        message: "تغيّرت عضويتك في الخطة. حدّث المسارات ثم أعد محاولة المغادرة.",
+        message: "تغيّرت عضويتك في الخطة. بعد تحديث الخطة يمكن الخروج مجددًا.",
       });
       return true;
     },

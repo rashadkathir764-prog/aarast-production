@@ -86,8 +86,9 @@ class WeddingPlansProvider extends ChangeNotifier with SessionScopedNotifier {
         _errorMessage = error;
         notifyListeners();
       },
-      describe: (error) =>
-          error is ApiException ? error.message : 'ما قدرنا نجيب خطتك الحالية.',
+      describe: (error) => error is ApiException
+          ? error.message
+          : 'لم نتمكن من تحميل خطتك الحالية.',
     );
   }
 
@@ -105,8 +106,9 @@ class WeddingPlansProvider extends ChangeNotifier with SessionScopedNotifier {
         _errorMessage = error;
         notifyListeners();
       },
-      describe: (error) =>
-          error is ApiException ? error.message : 'ما قدرنا نجيب خطط العرس.',
+      describe: (error) => error is ApiException
+          ? error.message
+          : 'لم نتمكن من تحميل خطط العرس.',
     );
   }
 
@@ -126,8 +128,9 @@ class WeddingPlansProvider extends ChangeNotifier with SessionScopedNotifier {
         _errorMessage = error;
         notifyListeners();
       },
-      describe: (error) =>
-          error is ApiException ? error.message : 'ما قدرنا نجيب خطة العرس.',
+      describe: (error) => error is ApiException
+          ? error.message
+          : 'لم نتمكن من تحميل خطة العرس.',
     );
   }
 
@@ -164,7 +167,7 @@ class WeddingPlansProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = error.message;
       return null;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نسوي خطة العرس.';
+      _errorMessage = 'لم نتمكن من إنشاء خطة العرس.';
       return null;
     } finally {
       _isSubmitting = false;
@@ -194,7 +197,7 @@ class WeddingPlansProvider extends ChangeNotifier with SessionScopedNotifier {
       return null;
     } catch (_) {
       if (generation == _selectionGeneration && !isSessionDisposed) {
-        _errorMessage = 'ما قدرنا نفتح الخطة اللي اخترتها.';
+        _errorMessage = 'لم نتمكن من فتح الخطة التي اخترتها.';
       }
       return null;
     } finally {
@@ -228,7 +231,7 @@ class WeddingPlansProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = error.message;
       return null;
     } catch (_) {
-      _errorMessage = 'ما انحفظت خطتك، يمكن النت ضعيف.';
+      _errorMessage = 'لم تُحفظ خطتك، قد يكون الاتصال ضعيفًا.';
       return null;
     } finally {
       _isSubmitting = false;
@@ -260,7 +263,7 @@ class WeddingPlansProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = error.message;
       return null;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نحدّث خطة العرس.';
+      _errorMessage = 'لم نتمكن من تحديث خطة العرس.';
       return null;
     } finally {
       _isSubmitting = false;
@@ -286,7 +289,7 @@ class WeddingPlansProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = error.message;
       return null;
     } catch (_) {
-      _errorMessage = 'ما قدرنا ننقل الخطة للذكريات.';
+      _errorMessage = 'لم نتمكن من نقل الخطة إلى الذكريات.';
       return null;
     } finally {
       _isSubmitting = false;
@@ -319,8 +322,8 @@ class WeddingPlansProvider extends ChangeNotifier with SessionScopedNotifier {
       return null;
     } catch (_) {
       _errorMessage = restore
-          ? 'ما قدرنا نرجّع الخطة.'
-          : 'ما قدرنا نحذف الخطة.';
+          ? 'لم نتمكن من استرجاع الخطة.'
+          : 'لم نتمكن من حذف الخطة.';
       return null;
     } finally {
       _isSubmitting = false;

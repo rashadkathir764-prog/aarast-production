@@ -53,7 +53,7 @@ class CreateTaskResponsibleSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: AarastV3Space.x2),
           child: Text(
-            'لمين؟',
+            'لمن؟',
             style: JourneyType.of(
               JourneyType.small,
               weight: JourneyType.bold,
@@ -78,7 +78,7 @@ class CreateTaskResponsibleSection extends StatelessWidget {
             if (!locked)
               JourneyChip(
                 key: const ValueKey('task-who-other'),
-                label: 'شخص ثاني',
+                label: 'شخص آخر',
                 icon: LucideIcons.plus,
                 selected: selected == createTaskOtherPerson,
                 selectedColor: context.accent.primary,
@@ -115,7 +115,7 @@ class CreateTaskResponsibleSection extends StatelessWidget {
             key: const ValueKey('task-other-phone'),
             phoneController: otherPhoneController,
             nameController: otherNameController,
-            label: context.say('رقمه (لو تشتي)', 'رقمه (لو تشتين)'),
+            label: context.say('رقمه (إن أردت)', 'رقمه (إن أردتِ)'),
             // The one hint every phone field shows (JourneyPhoneField).
             hintText: '7XX XXX XXX',
             onDraftChanged: onDraftChanged,
@@ -126,8 +126,8 @@ class CreateTaskResponsibleSection extends StatelessWidget {
               child: JourneyTextAction(
                 key: const ValueKey('task-invite-responsible'),
                 label: context.say(
-                  'ادعه يشارك في الخطة',
-                  'ادعيه يشارك في الخطة',
+                  'ادعه ليشارك في الخطة',
+                  'ادعيه ليشارك في الخطة',
                 ),
                 icon: LucideIcons.userPlus,
                 color: context.accent.primary,

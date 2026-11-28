@@ -114,7 +114,7 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
         children: [
           JourneySubHeader(
             title: 'فحص الاتصال',
-            subtitle: 'اللي قسناه، مش اللي خمّناه',
+            subtitle: 'ما قسناه، لا ما خمّنّاه',
             onBack: () => context.popOrGo(AppRouter.more),
           ),
           JourneyBox(
@@ -142,7 +142,7 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
             JourneyNote(
               key: const ValueKey('connection-last-failure'),
               text:
-                  'آخر مرة ما وصلنا (${_time(last.at)}): ${reachabilityCauseLabel(last.cause)}. ${reachabilityCauseAdvice(last.cause)}',
+                  'آخر مرة لم نصل (${_time(last.at)}): ${reachabilityCauseLabel(last.cause)}. ${reachabilityCauseAdvice(last.cause)}',
               icon: LucideIcons.alertTriangle,
               color: AarastV3Color.brandAccentStrong,
               soft: AarastV3Color.brandAccentSoft,
@@ -151,9 +151,7 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
           ],
           JourneyButton(
             key: const ValueKey('connection-probe'),
-            label: _probing
-                ? 'نفحص…'
-                : context.say('افحص الحين', 'افحصي الحين'),
+            label: _probing ? 'نفحص…' : context.say('افحص الآن', 'افحصي الآن'),
             icon: LucideIcons.activity,
             background: context.accent.primary,
             expand: true,
@@ -166,7 +164,7 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
             JourneyNote(
               key: const ValueKey('connection-probe-result'),
               text: _probeFailure == null
-                  ? 'اعّرست رد الحين (${_time(_probedAt!)}). لو لافتة «بدون نت» باقية، أغلق التطبيق وافتحه.'
+                  ? 'اعّرست ردّ الآن (${_time(_probedAt!)}). إن بقيت لافتة «بلا اتصال»، فإغلاق التطبيق وفتحه يزيلها.'
                   : '${reachabilityCauseLabel(_probeFailure!.cause)}. ${reachabilityCauseAdvice(_probeFailure!.cause)}',
               icon: _probeFailure == null
                   ? LucideIcons.checkCircle2
@@ -181,7 +179,7 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
           ],
           if (failures.isNotEmpty) ...[
             const SizedBox(height: AarastV3Space.x4),
-            const JourneySectionTitle('آخر الطلبات اللي فشلت'),
+            const JourneySectionTitle('آخر الطلبات التي فشلت'),
             JourneyBox(
               key: const ValueKey('connection-failures'),
               padding: const EdgeInsets.all(AarastV3Space.x3),
@@ -216,7 +214,7 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
           ),
           const SizedBox(height: AarastV3Space.x2),
           Text(
-            'التقرير فيه النسخة والعنوان وأسباب الفشل بس، بدون أرقام أو أسماء.',
+            'التقرير فيه النسخة والعنوان وأسباب الفشل فقط، بلا أرقام أو أسماء.',
             textAlign: TextAlign.center,
             style: JourneyType.of(
               JourneyType.small,
@@ -262,7 +260,7 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
     if (status is int && status > 0) return 'HTTP $status';
     return switch (attributes['errorType']) {
       'connectionTimeout' || 'receiveTimeout' || 'sendTimeout' => 'الرد تأخر',
-      'connectionError' => 'ما وصلنا',
+      'connectionError' => 'لم نصل إليه',
       'badCertificate' => 'الاتصال الآمن',
       final other => other?.toString() ?? '',
     };

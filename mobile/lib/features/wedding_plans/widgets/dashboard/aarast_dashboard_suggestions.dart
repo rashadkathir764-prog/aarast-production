@@ -54,7 +54,7 @@ class _JourneySuggestions extends StatelessWidget {
       children: [
         // Not «اقتراحات»: these are the wedding's own items still open.
         JourneySectionTitle(
-          context.say('ما اتفقت عليه بعد', 'ما اتفقتِ عليه بعد'),
+          context.say('ما لم تتفق عليه بعد', 'ما لم تتفقي عليه بعد'),
         ),
         JourneyBox(
           padding: EdgeInsets.zero,
@@ -68,8 +68,8 @@ class _JourneySuggestions extends StatelessWidget {
                   soft: context.accent.primarySoft,
                   title: _title(context, item.key),
                   subtitle: context.say(
-                    'ما اتفقت مع أحد بعد',
-                    'ما اتفقتِ مع أحد بعد',
+                    'لم تتفق مع أحد بعد',
+                    'لم تتفقي مع أحد بعد',
                   ),
                   // RA-MO-361: «⋯» is a button of its own beside the row's,
                   // with its own tap: the row's one label hid it, and its
@@ -114,21 +114,21 @@ class _JourneySuggestions extends StatelessWidget {
         return JourneySheetBody(
           title: title,
           subtitle: context.say(
-            'تشيلها من الرئيسية، وترجع من بنود المال.',
-            'تشيلينها من الرئيسية، وترجع من بنود المال.',
+            'تزيله من الرئيسية، وتعيده من بنود المال.',
+            'تزيلينه من الرئيسية، وتعيدينه من بنود المال.',
           ),
           children: [
             // RA-MO-164: each answer names the item it answers.
             Semantics(
               button: true,
-              label: 'ما أحتاج $title',
+              label: 'لا أحتاج $title',
               onTap: notNeeded,
               excludeSemantics: true,
               child: JourneyButton(
                 key: ValueKey(
                   'aarast-dashboard-suggestion-${item.key}-not-needed',
                 ),
-                label: 'ما أحتاجها',
+                label: 'لا أحتاجه',
                 expand: true,
                 onPressed: notNeeded,
               ),
@@ -136,12 +136,12 @@ class _JourneySuggestions extends StatelessWidget {
             const SizedBox(height: AarastV3Space.x2),
             Semantics(
               button: true,
-              label: '$title بعدين',
+              label: '$title لاحقًا',
               onTap: later,
               excludeSemantics: true,
               child: JourneyButton(
                 key: ValueKey('aarast-dashboard-suggestion-${item.key}-later'),
-                label: 'بعدين (أسبوع)',
+                label: 'لاحقًا (أسبوع)',
                 expand: true,
                 background: AarastV3Color.paperQuiet,
                 foreground: AarastV3Color.ink,

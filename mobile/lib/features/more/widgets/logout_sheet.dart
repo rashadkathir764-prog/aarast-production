@@ -35,7 +35,7 @@ class LogoutSheet extends StatelessWidget {
     final sending = service?.state == SyncState.syncing;
     final offline = service?.state == SyncState.offline;
     return JourneySheetBody(
-      title: context.say('تطلع من حسابك؟', 'تطلعين من حسابك؟'),
+      title: context.say('تخرج من حسابك؟', 'تخرجين من حسابك؟'),
       children: [
         if (unsent > 0) ...[
           JourneyNote(
@@ -44,14 +44,14 @@ class LogoutSheet extends StatelessWidget {
             color: AarastV3Color.amber,
             soft: AarastV3Color.amberSoft,
             text:
-                'عندك ${arabicCount(unsent, one: 'تغيير واحد', two: 'تغييرين', few: 'تغييرات', many: 'تغيير')} '
-                'ما وصل لحسابك. ${context.say('لو طلعت', 'لو طلعتِ')} الحين يضيع من هذا الجوال.',
+                'عندك ${arabicCount(unsent, one: 'تغيير واحد', two: 'تغييران', few: 'تغييرات', many: 'تغييرًا')} '
+                'لم يصل إلى حسابك. ${context.say('إن خرجت', 'إن خرجتِ')} الآن يضيع من هذا الجوال.',
           ),
           if (!offline && service != null) ...[
             const SizedBox(height: AarastV3Space.x2),
             JourneyButton(
               key: const ValueKey('account-logout-send'),
-              label: context.say('أرسلها الحين', 'أرسليها الحين'),
+              label: context.say('أرسلها الآن', 'أرسليها الآن'),
               expand: true,
               loading: sending,
               onPressed: sending ? null : service.syncPendingChanges,
@@ -89,10 +89,10 @@ class LogoutSheet extends StatelessWidget {
                       ),
                       Text(
                         unsent > 0
-                            ? 'خطتك تبقى، بس اللي ما وصل يضيع'
+                            ? 'خطتك تبقى، لكن ما لم يصل يضيع'
                             : context.say(
-                                'خطتك تبقى، وترجع لها برقمك',
-                                'خطتك تبقى، وترجعين لها برقمك',
+                                'خطتك تبقى، وتعود إليها برقمك',
+                                'خطتك تبقى، وتعودين إليها برقمك',
                               ),
                         style: JourneyType.of(
                           JourneyType.small,

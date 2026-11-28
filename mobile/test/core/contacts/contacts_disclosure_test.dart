@@ -75,7 +75,7 @@ void main() {
 
     expect(find.byKey(const Key('contacts-disclosure')), findsOneWidget);
     expect(find.textContaining('الأسماء والأرقام'), findsOneWidget);
-    expect(find.textContaining('ما يطلع من جوالك'), findsOneWidget);
+    expect(find.textContaining('لا يخرج من جوالك'), findsOneWidget);
     // Android is not asked before the person answers.
     expect(calls, ['permissions.check']);
 

@@ -107,7 +107,7 @@ void main() {
       find.text('«الصور رهيبة، بس الفيلم تأخر أسبوعين عن الموعد.»'),
       findsOne,
     );
-    expect(find.text('ردك (مرة وحدة، يشوفه الكل)'), findsOne);
+    expect(find.text('ردك (مرة واحدة، يراه الجميع)'), findsOne);
     // RA-ST-05 (D94): p27's report line is offered on a published review.
     expect(find.text('فيه كلام مسيء أو كذب؟ بلّغ عنه'), findsOne);
 
@@ -127,7 +127,7 @@ void main() {
     expect(api.sent, ['review-1:شكرًا يا محمد، ونعتذر عن التأخير.']);
     // Once: the box is gone and his words read as customers read them.
     expect(find.byKey(const Key('provider-review-reply-field')), findsNothing);
-    expect(find.text('ردك · يشوفه الكل تحت التقييم'), findsOne);
+    expect(find.text('ردك · يراه الجميع تحت التقييم'), findsOne);
     expect(find.text('شكرًا يا محمد، ونعتذر عن التأخير.'), findsOne);
   });
 
@@ -141,7 +141,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('بلّغ عن التقييم'), findsOne);
     expect(
-      find.text('فريق اعّرست يراجعه. التقييم يبقى ظاهر لين يقرر.'),
+      find.text('فريق اعّرست يراجعه. التقييم يبقى ظاهرًا حتى يقرر.'),
       findsOne,
     );
 
@@ -153,7 +153,7 @@ void main() {
 
     // «شي ثاني» asks for his own words before it sends.
     await tester.tap(
-      find.byKey(const ValueKey('review-report-reason-شي ثاني')),
+      find.byKey(const ValueKey('review-report-reason-سبب آخر')),
     );
     await tester.pump();
     await tester.tap(send);
@@ -168,7 +168,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(reportApi.reports, ['review-1:ما اشتغلنا معه أصلًا']);
-    expect(find.text('وصل بلاغك، وفريق اعّرست بيراجعه.'), findsOne);
+    expect(find.text('وصل بلاغك، وسيراجعه فريق اعّرست.'), findsOne);
     expect(find.text('بلّغ عن التقييم'), findsNothing);
   });
 
@@ -187,7 +187,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(reportApi.reports, isEmpty);
-    expect(find.text('وصل بلاغك، وفريق اعّرست بيراجعه.'), findsNothing);
+    expect(find.text('وصل بلاغك، وسيراجعه فريق اعّرست.'), findsNothing);
     expect(find.textContaining('ما تقدر تبلّغ'), findsOne);
   });
 
@@ -222,7 +222,7 @@ void main() {
       ),
     ]);
     expect(find.text('التقييم'), findsOne);
-    expect(find.text('ردك · فريق اعّرست أخفاه، فما يشوفه العرسان'), findsOne);
+    expect(find.text('ردك · فريق اعّرست أخفاه، فلا يراه العرسان'), findsOne);
     expect(find.byKey(const Key('provider-review-reply-field')), findsNothing);
   });
 }

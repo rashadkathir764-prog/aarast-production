@@ -82,7 +82,7 @@ class _PlanEventsScreenState extends State<PlanEventsScreen> {
             title: 'مناسبات عرسك',
             // RA-MO-209: only the last week's events make its program; an
             // earlier one (a ملكة a month before) is kept here alone.
-            subtitle: 'اللي في آخر أسبوع قبل العرس تطلع في برنامجه',
+            subtitle: 'ما كان في آخر أسبوع قبل العرس يظهر في برنامجه',
             onBack: () => context.popOrGo(
               AppRouter.weddingPlanDashboard(widget.weddingPlanId),
             ),
@@ -164,7 +164,7 @@ class _EventCard extends StatelessWidget {
     final (color, soft) = event.type.colors(context.accent);
     final date = event.date;
     final when = [
-      date == null ? 'اليوم ما تحدد' : formatArabicWeekdayDayMonth(date),
+      date == null ? 'اليوم لم يُحدَّد' : formatArabicWeekdayDayMonth(date),
       ?event.timeLabel,
     ].join(' · ');
     final tag = event.isMain ? 'المناسبة الرئيسية' : event.note;

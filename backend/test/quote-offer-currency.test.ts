@@ -21,7 +21,7 @@ test("a currency refusal names the plan's currency to the provider and the custo
   assert.equal(customer.code, "QUOTE_OFFER_CURRENCY_MISMATCH");
   assert.equal(
     customer.message,
-    "هذا العرض بعملة غير عملة خطتك (الريال السعودي). اطلب من المزود يرسله بـالريال السعودي.",
+    "هذا العرض بعملة غير عملة خطتك (الريال السعودي). اطلب من المزوّد أن يرسله بـالريال السعودي.",
   );
   assert.equal(currencyNameAr("usd"), "الدولار");
   assert.equal(currencyNameAr("EUR"), "EUR");

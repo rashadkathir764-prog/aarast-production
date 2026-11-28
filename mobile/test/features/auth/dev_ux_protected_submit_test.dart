@@ -55,7 +55,7 @@ void main() {
 
       expect(
         // RA-MO-256 (2026-11-13): the same refusal in plain words.
-        find.text('هذا ينحفظ في حسابك. سجّل دخول عشان تكمل.'),
+        find.text('هذا يُحفظ في حسابك. سجّل الدخول لتكمل.'),
         findsOneWidget,
       );
       expect(taskProvider.tasks, isEmpty);
@@ -103,7 +103,7 @@ void main() {
 
       // f07 wording (D15).
       expect(find.text('اطلب عرض سعر'), findsOneWidget);
-      expect(find.text('ادخل حسابك أول'), findsOneWidget);
+      expect(find.text('ادخل إلى حسابك أولًا'), findsOneWidget);
       expect(find.text('كلمة لهم (اختياري)'), findsNothing);
       expect(find.text('أنت في وضع تجربة محلية'), findsNothing);
       expect(marketplaceProvider.createQuoteAttempted, isFalse);

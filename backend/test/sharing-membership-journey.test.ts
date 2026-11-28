@@ -307,8 +307,8 @@ test("J2-07: a rights change tells the member once, in their form, and opens the
   assert.equal(notice.routeTarget, `/wedding-plans/${plan.id}/dashboard`);
   assert.equal(notice.data.change, "RIGHTS");
   // The owner is a bride: she «غيّرت»; the reader is spoken to in their form.
-  assert.equal(textFor("MASCULINE", notice.title), "سلمى غيّرت اللي تشوفه في عرس سلمى");
-  assert.equal(textFor("FEMININE", notice.title), "سلمى غيّرت اللي تشوفيه في عرس سلمى");
+  assert.equal(textFor("MASCULINE", notice.title), "سلمى غيّرت ما تراه في عرس سلمى");
+  assert.equal(textFor("FEMININE", notice.title), "سلمى غيّرت ما ترينه في عرس سلمى");
   for (const form of ["MASCULINE", "FEMININE"] as const) {
     assert.doesNotMatch(textFor(form, notice.title), /[A-Za-z]/u);
     assert.doesNotMatch(textFor(form, notice.body), /[A-Za-z]/u);
@@ -384,8 +384,8 @@ test("J2-07 + J2-08: removal releases the member's open tasks in that plan and t
     sharedMemberId: "member-1",
     change: "REMOVED",
   });
-  assert.equal(textFor("MASCULINE", notice.title), "سلمى شالتك من عرس سلمى");
-  assert.equal(textFor("FEMININE", notice.title), "سلمى شالتِك من عرس سلمى");
+  assert.equal(textFor("MASCULINE", notice.title), "سلمى أخرجتك من عرس سلمى");
+  assert.equal(textFor("FEMININE", notice.title), "سلمى أخرجتِك من عرس سلمى");
 });
 
 test("J2-08: leaving releases your open tasks in that plan and tells no one", async () => {

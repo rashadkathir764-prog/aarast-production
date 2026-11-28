@@ -37,11 +37,11 @@ void main() {
     // agreed, paid and left; its one agreement, and a second one away.
     expect(find.text('المخصص له'), findsOneWidget);
     expect(find.text('اتفقت'), findsOneWidget);
-    expect(find.text('اندفع'), findsOneWidget);
-    expect(find.text('باقي'), findsOneWidget);
+    expect(find.text('المدفوع'), findsOneWidget);
+    expect(find.text('المتبقي'), findsOneWidget);
     expect(find.text('الاتفاق'), findsOneWidget);
     expect(find.text('حجز الصالة'), findsWidgets);
-    expect(find.text('اتفاق ثاني'), findsOneWidget);
+    expect(find.text('اتفاق آخر'), findsOneWidget);
     expect(find.byKey(const ValueKey('item-pay')), findsOneWidget);
     final overflow = find.byKey(const ValueKey('money-category-overflow'));
     expect(overflow, findsOneWidget);
@@ -57,7 +57,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('money-category-remove')));
     await tester.pumpAndSettle();
-    expect(find.text('ما تقدر تشيل الصالة'), findsOneWidget);
+    expect(find.text('لا يمكنك حذف الصالة'), findsOneWidget);
     expect(find.byKey(const ValueKey('category-remove-delete')), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -87,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('category-over')), findsOneWidget);
-    expect(find.textContaining('عن المحطوط'), findsOneWidget);
+    expect(find.textContaining('تجاوز المخصص له بـ'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('category-over-grow')));
     await tester.pumpAndSettle();
 

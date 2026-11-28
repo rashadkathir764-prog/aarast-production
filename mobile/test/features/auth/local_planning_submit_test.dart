@@ -1,4 +1,5 @@
 import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/offline/cache_policy.dart';
 import 'package:aarast_mobile/core/offline/local_database_json.dart';
 import 'package:aarast_mobile/core/offline/offline_sync_service.dart';
 import 'package:aarast_mobile/core/storage/auth_storage.dart';
@@ -26,7 +27,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   const localPlanId = 'guest-plan-qa';
-  final localMessage = AuthActionGuard.localPlanningSaveMessage;
+  final localMessage = CachePolicy.localPlanningSaveMessage;
   final cloudMessage = AuthActionGuard.protectedActionMessage;
 
   testWidgets('guest/local can add guest without login', (tester) async {

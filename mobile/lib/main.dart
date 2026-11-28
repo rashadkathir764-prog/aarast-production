@@ -493,7 +493,7 @@ class _SecureOfflineStorageFailureApp extends StatelessWidget {
                     Icon(LucideIcons.shieldCheck, size: AarastV3Icon.hero),
                     SizedBox(height: AarastV3Space.x5),
                     Text(
-                      'ما قدرنا نفتح التطبيق بأمان',
+                      'لم نتمكن من فتح التطبيق بأمان',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: JourneyType.pageTitle,
@@ -502,7 +502,7 @@ class _SecureOfflineStorageFailureApp extends StatelessWidget {
                     ),
                     SizedBox(height: AarastV3Space.x3),
                     Text(
-                      'ما حفظنا أي شي بدون حماية. سكّر التطبيق وافتحه مرة ثانية، وتأكد إن قفل الشاشة شغّال في الجوال.',
+                      'لم نحفظ شيئًا بلا حماية. أغلق التطبيق وافتحه مجددًا، وتأكد أن قفل الشاشة مفعّل في الجوال.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: JourneyType.lead,
@@ -875,7 +875,7 @@ class _AarastSessionProviders extends StatelessWidget {
         final active = await plans.setActiveWeddingPlan(planId);
         if (active == null) {
           throw const ApiException(
-            'ما قدرنا نتأكد من الخطة المفتوحة.',
+            'لم نتمكن من التحقق من الخطة المفتوحة.',
             isNetworkFailure: true,
           );
         }

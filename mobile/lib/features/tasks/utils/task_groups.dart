@@ -13,9 +13,9 @@ extension TaskGroupLabel on TaskGroup {
     // next Thursday is «خلال أسبوع» whatever day of the week it is read on.
     TaskGroup.week => 'خلال أسبوع',
     TaskGroup.month => 'خلال شهر',
-    TaskGroup.later => 'بعدين',
+    TaskGroup.later => 'لاحقًا',
     TaskGroup.undated => 'بدون موعد',
-    TaskGroup.done => 'خلصت',
+    TaskGroup.done => 'منجزة',
     TaskGroup.cancelled => 'ملغية',
   };
 }

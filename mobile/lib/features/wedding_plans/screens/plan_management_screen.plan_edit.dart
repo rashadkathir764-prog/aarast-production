@@ -27,8 +27,8 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
         _showError(
           provider.errorMessage ??
               context.say(
-                'ما قدرنا نحفظ. جرّب مرة ثانية.',
-                'ما قدرنا نحفظ. جرّبي مرة ثانية.',
+                'لم نتمكن من الحفظ. أعد المحاولة.',
+                'لم نتمكن من الحفظ. أعيدي المحاولة.',
               ),
         );
         return false;
@@ -49,8 +49,8 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
         _showError(
           finance.errorMessage ??
               context.say(
-                'ما قدرنا نحفظ الميزانية. جرّب مرة ثانية.',
-                'ما قدرنا نحفظ الميزانية. جرّبي مرة ثانية.',
+                'لم نتمكن من حفظ الميزانية. أعد المحاولة.',
+                'لم نتمكن من حفظ الميزانية. أعيدي المحاولة.',
               ),
         );
         return false;
@@ -83,11 +83,11 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
       if (!saved) {
         final reason =
             finance.errorMessage ??
-            context.say('جرّب مرة ثانية بعد شوي.', 'جرّبي مرة ثانية بعد شوي.');
+            context.say('أعد المحاولة بعد قليل.', 'أعيدي المحاولة بعد قليل.');
         _showError(
           budgetTotal != null
-              ? 'انحفظت الميزانية، بس ما انحفظ مكان المهر منها. $reason'
-              : 'ما انحفظ مكان المهر من الميزانية. $reason',
+              ? 'حُفظت الميزانية، لكن لم يُحفظ مكان المهر منها. $reason'
+              : 'لم يُحفظ مكان المهر من الميزانية. $reason',
         );
         return false;
       }
@@ -98,7 +98,7 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
         sharedMember: widget.sharedMember,
       );
     }
-    if (mounted) _showSuccess('انحفظت بيانات الخطة.');
+    if (mounted) _showSuccess('حُفظت بيانات الخطة.');
     return true;
   }
 
@@ -106,7 +106,7 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
     final storage = context.read<GuestOnboardingStorage>();
     final draft = await storage.loadGuestPlan();
     if (draft == null) {
-      if (mounted) _showError('ما لقينا الخطة على هذا الجوال.');
+      if (mounted) _showError('لم نجد الخطة على هذا الجوال.');
       return false;
     }
     await storage.saveDraft(
@@ -157,28 +157,28 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
         : 0;
     // In the reader's words; the amount follows «أخفِ المبالغ» (G17).
     final owedLine = !moneyKnown
-        ? '\n\nما قدرنا نقرأ مالك الحين، فما نعرف إذا باقي عليك شي. '
-              'التذكير بمواعيد الدفعات والسلف يستمر بعدها.'
+        ? '\n\nلم نتمكن من قراءة مالك الآن، فلا نعرف هل بقي عليك شيء. '
+              'التذكير بمواعيد الدفعات والسُّلف يستمر بعدها.'
         : owed > 0
-        ? '\n\nباقي عليك ${finance.shownAmount(formatFullMoney(owed, currencyCode: money.currency))} من '
-              'الاتفاقات والسلف. التذكير بمواعيدها يستمر بعدها، '
-              '${context.say('والأفضل تخليها مفتوحة لين تسدّد.', 'والأفضل تخلّينها مفتوحة لين تسدّدين.')}'
+        ? '\n\nالمتبقي عليك ${finance.shownAmount(formatFullMoney(owed, currencyCode: money.currency))} من '
+              'الاتفاقات والسُّلف. التذكير بمواعيدها يستمر بعدها، '
+              '${context.say('والأفضل أن تبقيها مفتوحة حتى تسدّد.', 'والأفضل أن تبقيها مفتوحة حتى تسدّدي.')}'
         : '';
     final confirmed = await showJourneySheet<bool>(
       context: context,
       builder: (sheetContext) => JourneySheetBody(
         title: context.say(
-          'تحط الخطة في الذكريات؟',
-          'تحطين الخطة في الذكريات؟',
+          'تنقل الخطة إلى الذكريات؟',
+          'تنقلين الخطة إلى الذكريات؟',
         ),
         subtitle:
-            '«${plan.title}» تنتقل للذكريات: تبقى محفوظة و'
-            '${context.say('تقدر تقرأها', 'تقدرين تقرئينها')} من «خططك»، '
-            'بس ما تنعدل بعدها.$owedLine',
+            '«${plan.title}» تنتقل إلى الذكريات: تبقى محفوظة و'
+            '${context.say('يمكنك قراءتها', 'يمكنكِ قراءتها')} من «خططك»، '
+            'لكنها لا تُعدَّل بعدها.$owedLine',
         children: [
           JourneyButton(
             key: const ValueKey('plan-archive-confirm'),
-            label: context.say('حطها في الذكريات', 'حطيها في الذكريات'),
+            label: context.say('انقلها إلى الذكريات', 'انقليها إلى الذكريات'),
             icon: LucideIcons.archive,
             background: AarastV3Color.danger,
             large: true,
@@ -202,7 +202,9 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
     final archived = await provider.archiveWeddingPlan(plan.id);
     if (!mounted) return;
     if (archived == null) {
-      _showError(provider.errorMessage ?? 'ما قدرنا ننقل الخطة للذكريات.');
+      _showError(
+        provider.errorMessage ?? 'لم نتمكن من نقل الخطة إلى الذكريات.',
+      );
       return;
     }
     // RA-MO-143: the account's paths are read again, so the plan is a
@@ -222,14 +224,14 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
       builder: (sheetContext) => JourneySheetBody(
         title: context.say('تحذف الخطة؟', 'تحذفين الخطة؟'),
         subtitle:
-            '«${plan.title}» تنقفل من الحين عندك وعند المشاركين، وبعد 30 يومًا '
-            'تنحذف كلها: الضيوف والدعوات والمهام والمواعيد والمال والمحادثات '
-            'والتنبيهات. لين ذاك اليوم '
-            '${context.say('تقدر ترجعها', 'تقدرين ترجعينها')} من هنا.',
+            '«${plan.title}» تُغلق من الآن عندك وعند المشاركين، وبعد 30 يومًا '
+            'تُحذف كلها: الضيوف والدعوات والمهام والمواعيد والمال والمحادثات '
+            'والإشعارات. وحتى ذلك اليوم '
+            '${context.say('يمكنك استرجاعها', 'يمكنكِ استرجاعها')} من هنا.',
         children: [
           JourneyButton(
             key: const ValueKey('plan-delete-next'),
-            label: context.say('كمّل', 'كمّلي'),
+            label: context.say('تابع', 'تابعي'),
             icon: LucideIcons.trash2,
             background: AarastV3Color.danger,
             large: true,
@@ -252,11 +254,11 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
       context: context,
       builder: (sheetContext) => JourneySheetBody(
         title: context.say('متأكد؟', 'متأكدة؟'),
-        subtitle: 'بعد 30 يومًا ما نقدر نرجّع منها شي أبدًا.',
+        subtitle: 'بعد 30 يومًا لا يمكن استرجاع شيء منها أبدًا.',
         children: [
           JourneyButton(
             key: const ValueKey('plan-delete-confirm'),
-            label: context.say('إيوه، احذفها', 'إيوه، احذفيها'),
+            label: context.say('نعم، احذفها', 'نعم، احذفيها'),
             background: AarastV3Color.danger,
             large: true,
             expand: true,
@@ -265,7 +267,7 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
           const SizedBox(height: AarastV3Space.x2),
           JourneyButton(
             key: const ValueKey('plan-delete-keep'),
-            label: context.say('لا، خلّها', 'لا، خلّيها'),
+            label: context.say('لا، أبقِها', 'لا، أبقيها'),
             background: AarastV3Color.paper,
             foreground: AarastV3Color.ink,
             expand: true,
@@ -287,7 +289,7 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
     if (updated == null) {
       _showError(
         provider.errorMessage ??
-            (restore ? 'ما قدرنا نرجّع الخطة.' : 'ما قدرنا نحذف الخطة.'),
+            (restore ? 'لم نتمكن من استرجاع الخطة.' : 'لم نتمكن من حذف الخطة.'),
       );
       return;
     }
@@ -295,8 +297,8 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
     if (!mounted) return;
     _showSuccess(
       restore
-          ? 'رجعت الخطة كما كانت.'
-          : 'الخطة بتنحذف بعد 30 يومًا، و${context.say('تقدر ترجعها', 'تقدرين ترجعينها')} قبلها.',
+          ? 'عادت الخطة كما كانت.'
+          : 'ستُحذف الخطة بعد 30 يومًا، و${context.say('يمكنك استرجاعها', 'يمكنكِ استرجاعها')} قبلها.',
     );
     await _load();
   }

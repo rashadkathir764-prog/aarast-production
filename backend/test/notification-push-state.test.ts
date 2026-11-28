@@ -574,7 +574,7 @@ test("the guests' replies push at most once every three hours per plan; a reply 
     weddingPlanId: "plan-1",
     type: NotificationType.GUEST_RESPONDED,
     title: "وصلتك ردود جديدة من الضيوف",
-    body: "الرد وصل من رابط الدعوة.",
+    body: "وصل الرد من رابط الدعوة.",
     dedupeKey: `owner-1:guest-responded:plan-1:hour-${hour}`,
     mergeIntoExisting: true,
   });

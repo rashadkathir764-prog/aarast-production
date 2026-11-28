@@ -196,7 +196,8 @@ class _PlanDetailsViewState extends State<PlanDetailsView> {
     final title = _title.text.trim();
     if (title.isEmpty) {
       setState(
-        () => _titleError = context.say('اكتب اسم للخطة', 'اكتبي اسم للخطة'),
+        () =>
+            _titleError = context.say('اكتب اسمًا للخطة', 'اكتبي اسمًا للخطة'),
       );
       return;
     }
@@ -327,8 +328,8 @@ class _PlanDetailsViewState extends State<PlanDetailsView> {
                 JourneyNote(
                   icon: LucideIcons.calendarClock,
                   text:
-                      'لو ${context.say('غيّرت', 'غيّرتِ')} الموعد، المهام '
-                      'تنتقل معه، والدفعات تبقى على مواعيدها.',
+                      'إن ${context.say('غيّرت', 'غيّرتِ')} الموعد انتقلت المهام '
+                      'معه، وبقيت الدفعات على مواعيدها.',
                 ),
               ],
               if (plan.deletionScheduledFor case final day?) ...[
@@ -338,14 +339,14 @@ class _PlanDetailsViewState extends State<PlanDetailsView> {
                   icon: LucideIcons.trash2,
                   tone: JourneyNoteTone.warn,
                   text:
-                      'الخطة بتنحذف كلها يوم ${formatArabicDayMonth(day.toLocal())}. '
-                      'لين ذاك اليوم ${context.say('تقدر ترجعها', 'تقدرين ترجعينها')} كما كانت.',
+                      'ستُحذف الخطة كلها يوم ${formatArabicDayMonth(day.toLocal())}. '
+                      'وحتى ذلك اليوم ${context.say('يمكنك استرجاعها', 'يمكنكِ استرجاعها')} كما كانت.',
                 ),
                 if (widget.onRestore != null) ...[
                   const SizedBox(height: AarastV3Space.x3),
                   JourneyButton(
                     key: const ValueKey('plan-details-restore'),
-                    label: context.say('رجّع الخطة', 'رجّعي الخطة'),
+                    label: context.say('استرجع الخطة', 'استرجعي الخطة'),
                     icon: LucideIcons.rotateCcw,
                     expand: true,
                     onPressed: widget.onRestore,
@@ -359,8 +360,8 @@ class _PlanDetailsViewState extends State<PlanDetailsView> {
                   child: JourneyTextAction(
                     key: const ValueKey('plan-details-archive'),
                     label: context.say(
-                      'حط الخطة في الذكريات',
-                      'حطي الخطة في الذكريات',
+                      'انقل الخطة إلى الذكريات',
+                      'انقلي الخطة إلى الذكريات',
                     ),
                     color: AarastV3Color.textMuted,
                     onPressed: widget.onArchive,

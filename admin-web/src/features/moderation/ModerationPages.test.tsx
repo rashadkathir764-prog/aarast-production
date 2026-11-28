@@ -158,7 +158,7 @@ describe('ConversationReportsPage (a11)', () => {
     fireEvent.click(second);
 
     expect(screen.getByRole('heading', { name: 'إزعاج' })).toBeVisible();
-    const who = screen.getByText(/المزود نفسه/);
+    const who = screen.getByText(/المزوّد نفسه/);
     expect(within(who).getByRole('link', { name: 'نبيل الوصابي' })).toHaveAttribute('href', '/users/customer-9');
     expect(who).toHaveTextContent('777 000 999');
     expect(screen.getByRole('link', { name: 'افتح حسابه' })).toHaveAttribute('href', '/users/customer-9');
@@ -192,10 +192,10 @@ describe('ConversationReportsPage (a11)', () => {
     renderReports();
     await screen.findByRole('heading', { name: 'كلام غير لائق' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'ما فيه شيء' }));
-    const nothing = screen.getByRole('dialog', { name: 'ما فيه شيء في البلاغ' });
-    expect(nothing).toHaveTextContent('يوصل المبلّغ السبب في تنبيه.');
-    const confirmNothing = within(nothing).getByRole('button', { name: 'اقفل البلاغ' });
+    fireEvent.click(screen.getByRole('button', { name: 'لا مخالفة' }));
+    const nothing = screen.getByRole('dialog', { name: 'لا مخالفة في البلاغ' });
+    expect(nothing).toHaveTextContent('يصل السبب إلى المبلّغ في إشعار.');
+    const confirmNothing = within(nothing).getByRole('button', { name: 'أغلق البلاغ' });
     // No reason, no closing.
     expect(confirmNothing).toBeDisabled();
     fireEvent.change(within(nothing).getByRole('textbox'), { target: { value: 'ما لقينا مخالفة في المحادثة' } });
@@ -205,10 +205,10 @@ describe('ConversationReportsPage (a11)', () => {
     fireEvent.click(within(nothing).getByRole('button', { name: 'تراجع' }));
 
     vi.mocked(updateConversationReportStatus).mockResolvedValue({} as ConversationReport);
-    fireEvent.click(screen.getByRole('button', { name: 'تمت المراجعة' }));
-    const handled = screen.getByRole('dialog', { name: 'تمت مراجعة البلاغ' });
+    fireEvent.click(screen.getByRole('button', { name: 'عولج' }));
+    const handled = screen.getByRole('dialog', { name: 'عولج البلاغ' });
     fireEvent.change(within(handled).getByRole('textbox'), { target: { value: 'نبهنا المزود' } });
-    fireEvent.click(within(handled).getByRole('button', { name: 'اقفل البلاغ' }));
+    fireEvent.click(within(handled).getByRole('button', { name: 'أغلق البلاغ' }));
     await waitFor(() =>
       expect(updateConversationReportStatus).toHaveBeenLastCalledWith('r1', 'REVIEWED', 'نبهنا المزود'),
     );
@@ -244,8 +244,8 @@ describe('ConversationReportsPage (a11)', () => {
     const first = await screen.findByRole('row', { name: 'اقرأ بلاغ معلومة غلط أو تضر' });
     expect(getAssistantReports).toHaveBeenCalledWith({ status: 'OPEN', page: 1, limit: 20 });
     // A ready-made request reads as the app names it.
-    expect(first).toHaveTextContent('ايش نسيت؟ · أمس');
-    expect(screen.getByText('السؤال: ايش نسيت؟')).toBeVisible();
+    expect(first).toHaveTextContent('ماذا نسيت؟ · أمس');
+    expect(screen.getByText('السؤال: ماذا نسيت؟')).toBeVisible();
     expect(screen.getByText(/نسيت تحجز القاعة/)).toBeVisible();
 
     fireEvent.click(screen.getByRole('row', { name: 'اقرأ بلاغ كلام مسيء' }));
@@ -259,14 +259,14 @@ describe('ConversationReportsPage (a11)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'إجابات المساعد' }));
     await screen.findByRole('heading', { name: 'معلومة غلط أو تضر' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'تمت المراجعة' }));
+    fireEvent.click(screen.getByRole('button', { name: 'عولج' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('تعذر التحديث الآن.');
     expect(resolveAssistantReport).toHaveBeenCalledWith('a1');
 
     vi.mocked(resolveAssistantReport).mockResolvedValue(answerReport('a1', { status: 'RESOLVED' }));
     vi.mocked(getAssistantReports).mockResolvedValue(page([]));
-    fireEvent.click(screen.getByRole('button', { name: 'تمت المراجعة' }));
-    expect(await screen.findByText('ما فيه إجابة مبلّغ عنها.')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'عولج' }));
+    expect(await screen.findByText('لا إجابة مبلّغ عنها.')).toBeVisible();
   });
 });
 
@@ -289,11 +289,11 @@ describe('ReviewsPage (a10)', () => {
     expect(row).toHaveTextContent('★★☆☆☆ «ما جوا أصلًا»');
     expect(row).toHaveTextContent('عادل · 20 يناير');
     expect(row).toHaveTextContent('فرقة الأفراح');
-    expect(screen.getByText('تنشر على طول · المخالف ينخفي')).toBeVisible();
+    expect(screen.getByText('تُنشر فورًا · المخالف يُخفى')).toBeVisible();
     // RA-ST-05: the reported ones have their own tab; a review nobody
     // reported has no «خلّه».
     expect(screen.getByRole('button', { name: 'مبلّغ عنها' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'خلّه' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'أبقِه' })).not.toBeInTheDocument();
   });
 
   // RA-ST-05: a reported review shows its reports; «خلّه» keeps it, which
@@ -321,7 +321,7 @@ describe('ReviewsPage (a10)', () => {
     const row = (await screen.findByText(/ما جوا أصلًا/)).closest('tr') as HTMLElement;
     expect(row).toHaveTextContent('بلاغات (2): «كلام مسيء»، «ما حجز عندهم أصلًا»');
 
-    fireEvent.click(within(row).getByRole('button', { name: 'خلّه' }));
+    fireEvent.click(within(row).getByRole('button', { name: 'أبقِه' }));
     await waitFor(() => expect(updateReviewStatus).toHaveBeenCalledWith('review-1', 'PUBLISHED'));
   });
 
@@ -385,7 +385,7 @@ describe('ReviewsPage (a10)', () => {
     vi.mocked(updateReviewReplyStatus).mockResolvedValue(review('PUBLISHED'));
     renderReviews();
     const row = (await screen.findByText(/ما جوا أصلًا/)).closest('tr') as HTMLElement;
-    expect(row).toHaveTextContent('عادل · 20 يناير · رد المزود: «العريس لغى قبل يوم»');
+    expect(row).toHaveTextContent('عادل · 20 يناير · رد المزوّد: «العريس لغى قبل يوم»');
 
     fireEvent.click(within(row).getByRole('button', { name: 'أخفِ الرد' }));
     expect(updateReviewReplyStatus).not.toHaveBeenCalled();
@@ -406,7 +406,7 @@ describe('ReviewsPage (a10)', () => {
     vi.mocked(updateReviewReplyStatus).mockResolvedValue(review('PUBLISHED'));
     renderReviews();
     const row = (await screen.findByText(/ما جوا أصلًا/)).closest('tr') as HTMLElement;
-    expect(row).toHaveTextContent('رد المزود (مخفي): «العريس لغى قبل يوم»');
+    expect(row).toHaveTextContent('رد المزوّد (مخفي): «العريس لغى قبل يوم»');
     expect(within(row).queryByRole('button', { name: 'أخفِ الرد' })).not.toBeInTheDocument();
     fireEvent.click(within(row).getByRole('button', { name: 'أظهر الرد' }));
     await waitFor(() => expect(updateReviewReplyStatus).toHaveBeenCalledWith('review-1', 'PUBLISHED'));

@@ -94,7 +94,7 @@ describe('AuthProvider session expiry', () => {
       return <span>{auth.user?.name ?? 'signed-out'}</span>;
     }
     vi.mocked(authApi.logoutAdmin).mockRejectedValueOnce(
-      new Error('تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة ثانية.'),
+      new Error('لم نتمكن من الاتصال بالخادم. تأكد من الإنترنت ثم أعد المحاولة.'),
     );
     render(
       <AuthProvider>
@@ -104,7 +104,7 @@ describe('AuthProvider session expiry', () => {
     await waitFor(() => expect(screen.getByText('Admin')).toBeInTheDocument());
 
     await act(async () => {
-      await expect(logout?.()).rejects.toThrow('تعذر الاتصال بالخادم');
+      await expect(logout?.()).rejects.toThrow('لم نتمكن من الاتصال بالخادم');
     });
     expect(screen.getByText('Admin')).toBeInTheDocument();
   });
@@ -113,7 +113,7 @@ describe('AuthProvider session expiry', () => {
   // not a session that ended.
   it('says the server was not reached when the session cannot be restored', async () => {
     vi.mocked(authApi.restoreAdminSession).mockRejectedValueOnce(
-      new Error('تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة ثانية.'),
+      new Error('لم نتمكن من الاتصال بالخادم. تأكد من الإنترنت ثم أعد المحاولة.'),
     );
     render(
       <AuthProvider>
@@ -125,7 +125,7 @@ describe('AuthProvider session expiry', () => {
     // refused restore had settled: the test failed once in three full runs.
     // It waits for the message itself.
     expect(
-      await screen.findByText('تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة ثانية.'),
+      await screen.findByText('لم نتمكن من الاتصال بالخادم. تأكد من الإنترنت ثم أعد المحاولة.'),
     ).toBeInTheDocument();
     expect(screen.getByText('signed-out')).toBeInTheDocument();
   });

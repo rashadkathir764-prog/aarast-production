@@ -283,17 +283,17 @@ const ownerCannotLeaveCode = "PLAN_OWNER_CANNOT_LEAVE";
 const ownerCannotLeaveMessage = "لا يمكن لمالك الخطة مغادرة خطته";
 // J2-11: the refusals the owner's app tells apart by their stable code.
 const cannotInviteSelfCode = "CANNOT_INVITE_SELF";
-const cannotInviteSelfMessage = "الدعوة لنفسك ما تنفع.";
+const cannotInviteSelfMessage = "هذا رقمك، والدعوة لغيرك.";
 const alreadyAMemberCode = "ALREADY_A_MEMBER";
-const alreadyAMemberMessage = "هذا الشخص معك في الخطة من قبل.";
+const alreadyAMemberMessage = "هذا الرقم مشارك في الخطة من قبل.";
 const inviteAlreadyPendingCode = "INVITE_ALREADY_PENDING";
 const inviteAlreadyPendingMessage =
-  "فيه دعوة لهذا الرقم من قبل، لسّا ما انردّ عليها.";
+  "الدعوة مرسلة إلى هذا الرقم من قبل، ولم يُرد عليها بعد.";
 // J2-05, D52: «يشوف بس» reads the plan and edits nothing in it. RA-BE-157
 // (Q-38): inviting someone into the plan is a write, so it is not theirs.
 const viewerCannotEditCode = "VIEWER_CANNOT_EDIT";
 const viewerCannotEditMessage =
-  "«يشوف بس» ما يعدّل شي في الخطة، والتعديل يحتاج دور ثاني.";
+  "«مشاهد» لا يعدّل شيئًا في الخطة، والتعديل يحتاج الدور الآخر.";
 const viewerEditingRights = [
   "canEditPlan",
   "canManageTasks",
@@ -1062,7 +1062,7 @@ export class SharingService {
           weddingPlanId: invite.weddingPlanId,
           type: NotificationType.SHARING_INVITE_ACCEPTED,
           priority: NotificationPriority.HIGH,
-          title: "الدعوة انقبلت",
+          title: "قُبلت الدعوة",
           // RA-BE-41: named as the app shows the account (an admin's app name).
           body: `${this.actorVoice(currentUser).name} معك في الخطة الآن.`,
           entityType: "plan_invite",
@@ -1178,9 +1178,9 @@ export class SharingService {
           userId: currentInvite.inviterUserId,
           weddingPlanId: currentInvite.weddingPlanId,
           type: NotificationType.SHARING_INVITE_DECLINED,
-          title: "الدعوة ما انقبلت",
+          title: "لم تُقبل الدعوة",
           // RA-BE-41: named as the app shows the account.
-          body: `دعوتك لـ${this.actorVoice(currentUser).name} انرفضت.`,
+          body: `رُفضت دعوتك لـ${this.actorVoice(currentUser).name}.`,
           entityType: "plan_invite",
           entityId: currentInvite.id,
           routeTarget: noticeRoutes.sharing(currentInvite.weddingPlanId),
@@ -1590,7 +1590,7 @@ export class SharingService {
             statusCode: HttpStatus.CONFLICT,
             code: "MEMBERSHIP_CHANGED_SINCE_LEAVE_REQUEST",
             message:
-              "تغيّرت عضويتك في الخطة. حدّث المسارات ثم أعد محاولة المغادرة.",
+              "تغيّرت عضويتك في الخطة. بعد تحديث الخطة يمكن الخروج مجددًا.",
           },
           HttpStatus.CONFLICT,
         );
@@ -1726,7 +1726,7 @@ export class SharingService {
       throw new BadRequestException({
         statusCode: 400,
         code: "INVITE_BY_PHONE",
-        message: "الدعوة تنرسل برقم الجوال.",
+        message: "تُرسل الدعوة برقم الجوال.",
       });
     }
 
@@ -1805,7 +1805,7 @@ export class SharingService {
             // RA-BE-38: the invite was made; someone acted on it while its
             // message went. Said in Arabic, so the phone shows it as is.
             message:
-              "الدعوة تغيّرت وهي تنرسل: انقبلت أو انلغت أو انرسل لها تذكير. حالتها الحالية في قائمة الدعوات.",
+              "تغيّرت الدعوة أثناء إرسالها: قُبلت أو أُلغيت أو أُرسل لها تذكير. حالتها الآن في قائمة الدعوات.",
           },
           HttpStatus.CONFLICT,
         );

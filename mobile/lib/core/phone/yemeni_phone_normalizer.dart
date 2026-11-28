@@ -50,6 +50,6 @@ String yemeniPhoneRefusal(String input) {
   ).replaceAll(RegExp(r'[\s\-\(\)]'), '');
   final abroad = RegExp(r'^(?:\+|00)(\d{8,15})$').firstMatch(compact);
   return abroad != null && !abroad.group(1)!.startsWith('967')
-      ? 'نقبل الأرقام اليمنية بس حاليًا.'
+      ? 'نقبل الأرقام اليمنية فقط حاليًا.'
       : 'رقم الجوال غير صحيح';
 }

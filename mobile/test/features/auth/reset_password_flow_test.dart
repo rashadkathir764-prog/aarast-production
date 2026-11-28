@@ -184,7 +184,7 @@ void main() {
     await _sendCode(tester);
 
     expect(repository.requestCalls, 1);
-    expect(find.text('أرسلنا لك رمز على واتساب'), findsOneWidget);
+    expect(find.text('أرسلنا لك رمزًا على واتساب'), findsOneWidget);
     expect(
       find.text('رمز التحقق مؤقت للتجربة المحلية: 123456'),
       findsOneWidget,
@@ -193,7 +193,7 @@ void main() {
     await _typeCode(tester, '123456');
     expect(find.text('اختر كلمة مرور جديدة'), findsOneWidget);
     expect(find.text('8 أحرف أو أكثر'), findsOneWidget);
-    expect(find.textContaining('بنطلعك من كل الأجهزة'), findsOneWidget);
+    expect(find.textContaining('سنخرجك من كل الأجهزة'), findsOneWidget);
 
     await _savePassword(tester, 'new-secret');
 
@@ -214,7 +214,7 @@ void main() {
     await _typeCode(tester, '123456');
     await _savePassword(tester, 'new-secret', again: 'different');
 
-    expect(find.text('ما تطابقت مع الكلمة الجديدة'), findsOneWidget);
+    expect(find.text('لا تطابق الكلمة الجديدة'), findsOneWidget);
     expect(repository.lastConfirmPassword, isNull);
   });
 
@@ -229,7 +229,7 @@ void main() {
     await _typeCode(tester, '123456');
     await _savePassword(tester, 'secret7');
 
-    expect(find.text('قصيرة. خلّها 8 أحرف أو أكثر'), findsOneWidget);
+    expect(find.text('قصيرة. اجعلها 8 أحرف أو أكثر'), findsOneWidget);
     expect(repository.lastConfirmPassword, isNull);
   });
 
@@ -242,7 +242,7 @@ void main() {
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
 
-    expect(find.text('اكتب الرمز كامل'), findsOneWidget);
+    expect(find.text('اكتب الرمز كاملًا'), findsOneWidget);
     expect(find.byKey(const Key('reset-otp-field')), findsOneWidget);
     expect(find.text('اختر كلمة مرور جديدة'), findsNothing);
   });
@@ -284,7 +284,7 @@ void main() {
       find.byKey(const ValueKey('reset-create-account-action')),
       findsOneWidget,
     );
-    expect(find.text('أنشئ حساب جديد بهذا الرقم'), findsOneWidget);
+    expect(find.text('أنشئ حسابًا جديدًا بهذا الرقم'), findsOneWidget);
     expect(find.textContaining('No account'), findsNothing);
   });
 
@@ -299,10 +299,12 @@ void main() {
 
     expect(repository.requestCalls, 1);
     expect(
-      find.text('ما قدرنا نرسل رمز الاسترجاع. تأكد من النت وجرّب مرة ثانية.'),
+      find.text(
+        'لم نتمكن من إرسال رمز الاسترجاع. تحقّق من الاتصال ثم أعد المحاولة.',
+      ),
       findsOneWidget,
     );
-    expect(find.textContaining('ما قدرنا نسجّل دخولك'), findsNothing);
+    expect(find.textContaining('لم نتمكن من تسجيل دخولك'), findsNothing);
   });
 
   testWidgets('reset request reports unavailable OTP as a service failure', (
@@ -310,7 +312,7 @@ void main() {
   ) async {
     final repository = await _fakeRepository()
       ..requestFailure = const ApiException(
-        'ما قدرنا نرسل الرمز على واتساب. لازم الرقم يكون صحيح وعليه واتساب، ومرة ثانية غالبًا تمشي.',
+        'لم نتمكن من إرسال الرمز على واتساب. يجب أن يكون الرقم صحيحًا وعليه واتساب، والمحاولة مجددًا تنجح غالبًا.',
         statusCode: 503,
         serverCode: 'OTP_DELIVERY_UNAVAILABLE',
       );
@@ -321,7 +323,7 @@ void main() {
     expect(repository.requestCalls, 1);
     expect(
       find.text(
-        'ما قدرنا نرسل الرمز على واتساب. لازم الرقم يكون صحيح وعليه واتساب، ومرة ثانية غالبًا تمشي.',
+        'لم نتمكن من إرسال الرمز على واتساب. يجب أن يكون الرقم صحيحًا وعليه واتساب، والمحاولة مجددًا تنجح غالبًا.',
       ),
       findsOneWidget,
     );
@@ -365,22 +367,22 @@ void main() {
         )
         .onTap;
     expect(repository.requestCalls, 1);
-    expect(find.text('ما وصلك؟ نعيد الإرسال بعد 1:00'), findsOneWidget);
+    expect(find.text('لم يصلك؟ نعيد الإرسال بعد 1:00'), findsOneWidget);
     expect(onTap(), isNull);
 
     await tester.pump(const Duration(seconds: 59));
-    expect(find.text('ما وصلك؟ نعيد الإرسال بعد 0:01'), findsOneWidget);
+    expect(find.text('لم يصلك؟ نعيد الإرسال بعد 0:01'), findsOneWidget);
     expect(onTap(), isNull);
 
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('ما وصلك؟ أرسل رمز جديد'), findsOneWidget);
+    expect(find.text('لم يصلك؟ أرسل رمزًا جديدًا'), findsOneWidget);
     expect(onTap(), isNotNull);
 
     await tester.ensureVisible(resend);
     await tester.tap(resend);
     await tester.pump();
     expect(repository.requestCalls, 2);
-    expect(find.text('ما وصلك؟ نعيد الإرسال بعد 1:00'), findsOneWidget);
+    expect(find.text('لم يصلك؟ نعيد الإرسال بعد 1:00'), findsOneWidget);
   });
 
   testWidgets('reset confirmation is overflow-free at 320px and 1.3 scale', (
@@ -416,7 +418,7 @@ void main() {
       await _typeCode(tester, '123456');
       await _savePassword(tester, 'ك' * 37);
 
-      expect(find.textContaining('كلمة المرور طويلة زيادة'), findsOneWidget);
+      expect(find.textContaining('كلمة المرور طويلة جدًّا'), findsOneWidget);
       expect(repository.lastConfirmPassword, isNull);
       expect(tester.takeException(), isNull);
     },
@@ -535,7 +537,7 @@ void main() {
 
     expect(repository.requestCalls, 1);
     expect(find.byKey(const Key('reset-otp-field')), findsOneWidget);
-    expect(find.textContaining('ما وصلنا رد'), findsOneWidget);
+    expect(find.textContaining('لم يصلنا رد'), findsOneWidget);
     expect(find.textContaining('الخادم'), findsNothing);
     expect(repository.recalledCodeRequest()?.purpose, 'RESET_PASSWORD');
   });
@@ -561,7 +563,9 @@ void main() {
     await _sendCode(tester);
     expect(find.byKey(const Key('reset-otp-field')), findsNothing);
     expect(
-      find.text('ما قدرنا نرسل رمز الاسترجاع. تأكد من النت وجرّب مرة ثانية.'),
+      find.text(
+        'لم نتمكن من إرسال رمز الاسترجاع. تحقّق من الاتصال ثم أعد المحاولة.',
+      ),
       findsOneWidget,
     );
 
@@ -569,7 +573,7 @@ void main() {
 
     expect(repository.requestCalls, 2);
     expect(find.byKey(const Key('reset-otp-field')), findsOneWidget);
-    expect(find.textContaining('لسا شغال'), findsOneWidget);
+    expect(find.textContaining('ما زال صالحًا'), findsOneWidget);
     expect(find.text('يتاح رمز جديد بعد دقيقة.'), findsNothing);
   });
 

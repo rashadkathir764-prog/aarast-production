@@ -77,7 +77,7 @@ class _ReserveBox extends StatelessWidget {
         if (reserve == null)
           context.say('حدد ميزانية عرسك', 'حددي ميزانية عرسك')
         else
-          '${over ? 'زايد عن الميزانية' : 'احتياط'} $reserve',
+          '${over ? 'زائد على الميزانية' : 'احتياط'} $reserve',
       ].join('، '),
       borderRadius: BorderRadius.circular(AarastV3Radius.card),
       child: JourneyBox(
@@ -94,7 +94,7 @@ class _ReserveBox extends StatelessWidget {
               )
             else
               cell(
-                over ? 'زايد عن الميزانية' : 'احتياط',
+                over ? 'زائد على الميزانية' : 'احتياط',
                 reserve,
                 over ? AarastV3Color.danger : context.accent.primary,
               ),

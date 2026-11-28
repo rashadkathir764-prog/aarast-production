@@ -54,7 +54,7 @@ describe('ReportsPage (a02)', () => {
     vi.mocked(getSuccessReport).mockResolvedValue(withSpending);
     render(<ReportsPage />);
     const row = within(
-      await screen.findByRole('table', { name: 'اللي اتفق عليه العرسان فعلًا' }),
+      await screen.findByRole('table', { name: 'ما اتفق عليه العرسان فعلًا' }),
     ).getAllByRole('row')[1];
     expect(row).toHaveTextContent('قاعة');
     expect(row).toHaveTextContent('7');
@@ -72,7 +72,7 @@ describe('ReportsPage (a02)', () => {
     expect(screen.getByText('28٪')).toBeVisible();
     expect(screen.getByText('1,102 من 3,910')).toBeVisible();
     expect(screen.getByText('388')).toBeVisible();
-    expect(screen.getByText('من 31 أغسطس لين 30 سبتمبر')).toBeVisible();
+    expect(screen.getByText('من 31 أغسطس إلى 30 سبتمبر')).toBeVisible();
 
     const row = within(screen.getByRole('table', { name: 'تقرير أسعار السوق' }))
       .getAllByRole('row')[1];
@@ -91,14 +91,14 @@ describe('ReportsPage (a02)', () => {
     });
     render(<ReportsPage />);
 
-    expect(await screen.findByText('ما عندنا أسعار كافية بعد.')).toBeVisible();
+    expect(await screen.findByText('لا أسعار كافية بعد.')).toBeVisible();
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
   });
 
   it('writes the same numbers into the download', () => {
     const csv = successReportCsv(report);
     expect(csv).toContain('مستخدمون نشطون هذا الأسبوع,4120 من 18402');
-    expect(csv).toContain('طلبات عروض صارت حجز,28٪ (1102 من 3910)');
+    expect(csv).toContain('طلبات عروض أصبحت حجزًا,28٪ (1102 من 3910)');
     expect(csv).toContain('صنعاء,التصوير,24,180000.00,350000.00,900000.00,YER');
   });
 

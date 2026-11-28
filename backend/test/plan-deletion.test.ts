@@ -199,8 +199,8 @@ test("Q-45: the owner deletes a plan; it waits 30 days, closed to its members", 
   assert.equal(notices.length, 1);
   assert.equal(notices[0].userId, MEMBER.id);
   assert.equal(notices[0].weddingPlanId, null);
-  assert.equal(notices[0].title, "خطة محمد بتنحذف");
-  assert.match(notices[0].body, /^محمد طلب حذف الخطة\. لو ما تراجع لين .+، تنحذف الخطة كلها\.$/u);
+  assert.equal(notices[0].title, "خطة محمد ستُحذف");
+  assert.match(notices[0].body, /^محمد طلب حذف الخطة\. إن لم يتراجع حتى .+، تُحذف الخطة كلها\.$/u);
 
   // Asking again answers the same request.
   const requestedAt = store.row.deletionRequestedAt;
@@ -277,7 +277,7 @@ test("Q-45: the 30 days are real: a plan taken back is as it was and never erase
   await service.cancel(OWNER, "plan-1");
   assert.equal(store.row.deletionRequestedAt, null);
   assert.equal(store.row.deletionScheduledFor, null);
-  assert.equal(notices[notices.length - 1].title, "رجعت خطة محمد");
+  assert.equal(notices[notices.length - 1].title, "عادت خطة محمد");
   assert.equal(notices[notices.length - 1].weddingPlanId, "plan-1");
 
   // Day 31: nothing is due any more.

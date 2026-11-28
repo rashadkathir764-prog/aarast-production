@@ -43,8 +43,8 @@ test("an over-budget category alerts the owner once per allocation", () => {
   assert.equal(row.entityType, "budget_category");
   // B-19: the item itself; B-38: by how much it is over travels in data.
   assert.equal(row.routeTarget, "/wedding-plans/plan-1/money/categories/category-1");
-  assert.equal(row.title, "بند القاعة فات المخطط له");
-  assert.equal(row.body, "اتفاقاته صارت أكثر من المخطط.");
+  assert.equal(row.title, "بند القاعة تجاوز المخطط له");
+  assert.equal(row.body, "صارت اتفاقاته أكثر من المخطط.");
   assert.equal((row.data as Record<string, unknown>).amount, "150000");
   assert.equal((row.data as Record<string, unknown>).currency, "YER");
 
@@ -70,7 +70,7 @@ test("D105: an item expected over its allocation alerts before its agreements pa
     committedAmount: new Prisma.Decimal("300000"),
     expectedAmount: new Prisma.Decimal("650000"),
   }, "YER");
-  assert.equal(row.body, "تكلفته المتوقعة صارت أكثر من المخصص له.");
+  assert.equal(row.body, "صارت تكلفته المتوقعة أكثر من المخصص له.");
   assert.equal((row.data as Record<string, unknown>).amount, "150000");
   assert.equal((row.data as Record<string, unknown>).expectedAmount, "650000");
 });
@@ -176,8 +176,8 @@ test("the wedding countdown reminds a month, a week, a day before and on the day
   assert.equal(row.type, NotificationType.WEDDING_COUNTDOWN);
   // B-38/D55: the day in words and no command in one gender to everyone.
   // D129: the count's own rule, «30 يومًا».
-  assert.equal(row.title, "باقي 30 يومًا على العرس");
-  assert.equal(row.body, "يوم الثلاثاء 10 نوفمبر. اللي باقي قبله في الخطة.");
+  assert.equal(row.title, "العرس بعد 30 يومًا");
+  assert.equal(row.body, "يوم الثلاثاء 10 نوفمبر. وما بقي قبله في الخطة.");
   assert.equal(row.routeTarget, "/wedding-plans/plan-1/dashboard");
 
   const tomorrow = weddingCountdownRow(

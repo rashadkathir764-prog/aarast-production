@@ -29,7 +29,7 @@ const BRIDE_MAHR_REST = 'باقي المهر';
 export function mahrNotForPlan(): ConflictException {
   return new ConflictException({
     code: 'MAHR_NOT_FOR_PLAN',
-    message: 'المهر يتسجّل في خطة العريس أو العروسة.',
+    message: 'يُسجَّل المهر في خطة العريس أو العروس.',
   });
 }
 
@@ -38,7 +38,7 @@ export function mahrNotForPlan(): ConflictException {
 function mahrAlreadyRecorded(): ConflictException {
   return new ConflictException({
     code: 'MAHR_ALREADY_RECORDED',
-    message: 'المهر مسجّل في هذي الخطة، وتعديله يكون من المال.',
+    message: 'المهر مسجّل في هذه الخطة، وتعديله يكون من المال.',
   });
 }
 
@@ -197,6 +197,6 @@ export function mahrKeptItemAgreements(): ConflictException {
   return new ConflictException({
     code: 'MAHR_ITEM_HAS_AGREEMENTS',
     message:
-      'في الخطة بند «المهر» وعليه اتفاق من قبل، فانحسب هو المهر وما انسجّل المبلغ المكتوب. لو المبلغ غير، يتعدّل من المال.',
+      'في الخطة بند «المهر» وعليه اتفاق من قبل، فحُسب هو المهر ولم يُسجَّل المبلغ المكتوب. وإن كان المبلغ مختلفًا فتعديله من المال.',
   });
 }

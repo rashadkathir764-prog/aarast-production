@@ -294,9 +294,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('فهمناها كذا'), findsOneWidget);
+    expect(find.text('فهمناها هكذا'), findsOneWidget);
     expect(find.text('بدون رقم'), findsOneWidget);
-    expect(find.text('موجود من قبل · ما نضيفه مرتين'), findsOneWidget);
+    expect(find.text('موجود من قبل · لا نضيفه مرتين'), findsOneWidget);
     expect(find.text('أضف ضيفين'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('import-group-g-hara')));
@@ -328,15 +328,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('الاسم هذا في القائمة · اضغط لو هو شخص ثاني'),
+      find.text('هذا الاسم في القائمة · اضغط إن كان شخصًا آخر'),
       findsOneWidget,
     );
-    expect(find.text('موجود من قبل · ما نضيفه مرتين'), findsNothing);
+    expect(find.text('موجود من قبل · لا نضيفه مرتين'), findsNothing);
     expect(find.text('أضف ضيف واحد'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('import-line-0')));
     await tester.pumpAndSettle();
-    expect(find.text('شخص ثاني بنفس الاسم · بينضاف'), findsOneWidget);
+    expect(find.text('شخص آخر بالاسم نفسه · سيُضاف'), findsOneWidget);
     expect(find.text('أضف ضيفين'), findsOneWidget);
 
     await _tapAdd(tester);
@@ -346,7 +346,7 @@ void main() {
     ]);
   });
 
-  // RA-MO-34: one refused line said «ما قدرنا نضيف الضيوف» over the guests it
+  // RA-MO-34: one refused line said «لم نتمكن من إضافة الضيوف» over the guests it
   // had added, and adding again added them twice. The added ones stay, the
   // page says what did not go and why, and a retry sends only that one.
   testWidgets(
@@ -364,9 +364,9 @@ void main() {
       await tester.pumpAndSettle();
       await _tapAdd(tester);
 
-      expect(find.textContaining('انضاف 1، وما انضاف 1'), findsOneWidget);
+      expect(find.textContaining('أُضيف 1، ولم يُضف 1'), findsOneWidget);
       expect(find.text('قائمة الضيوف'), findsNothing);
-      expect(find.text('موجود من قبل · ما نضيفه مرتين'), findsOneWidget);
+      expect(find.text('موجود من قبل · لا نضيفه مرتين'), findsOneWidget);
 
       api.sent.clear();
       await _tapAdd(tester);
@@ -392,7 +392,7 @@ void main() {
     );
 
     expect(find.text('آل الحمدي · 3 من جهاتك'), findsOneWidget);
-    expect(find.text('الباقين'), findsOneWidget);
+    expect(find.text('الباقون'), findsOneWidget);
     expect(find.text('أضف'), findsOneWidget);
 
     await tester.tap(find.text('اختر الكل').first);
@@ -432,13 +432,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('أضف ضيف واحد'), findsOneWidget);
     expect(
-      find.text('الاسم هذا في القائمة · اضغط لو هو شخص ثاني'),
+      find.text('هذا الاسم في القائمة · اضغط إن كان شخصًا آخر'),
       findsOneWidget,
     );
 
     await tester.tap(find.byKey(const ValueKey('import-contact-0')));
     await tester.pumpAndSettle();
-    expect(find.text('شخص ثاني بنفس الاسم · بينضاف'), findsOneWidget);
+    expect(find.text('شخص آخر بالاسم نفسه · سيُضاف'), findsOneWidget);
     expect(find.text('أضف ضيفين'), findsOneWidget);
 
     await _tapAdd(tester);
@@ -470,13 +470,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('import-error')), findsOneWidget);
-    expect(find.text('ما قدرنا نقرأ جهات الاتصال'), findsOneWidget);
+    expect(find.text('لم نتمكن من قراءة جهات الاتصال'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('import-retry')));
     await tester.pumpAndSettle();
     expect(calls, 2);
   });
 
-  // RA-MO-224: refused for good, «جرّب مرة ثانية» asked again for nothing;
+  // RA-MO-224: refused for good, «أعد المحاولة» asked again for nothing;
   // the page opens the phone's settings, and reads again after.
   testWidgets('e03 sends a lasting refusal to the phone\'s settings', (
     tester,
@@ -499,7 +499,7 @@ void main() {
             loadContacts: () async {
               reads++;
               throw const ContactPickerException(
-                'إذن جهات الاتصال مقفول في جوالك. تفتحه من إعدادات الجوال.',
+                'إذن جهات الاتصال مغلق في جوالك. يُفتح من إعدادات الجوال.',
                 needsSettings: true,
               );
             },
@@ -546,7 +546,7 @@ void main() {
     expect(reads, 0);
     // Changed on purpose (D116): «تقدر تضيف الأسماء…» → said without a verb to the reader, right for a groom or a bride.
     expect(
-      find.text('ما قرأنا جهات الاتصال. الأسماء تنضاف بالكتابة أو اللصق.'),
+      find.text('لم نقرأ جهات الاتصال. تُضاف الأسماء بالكتابة أو اللصق.'),
       findsOneWidget,
     );
 

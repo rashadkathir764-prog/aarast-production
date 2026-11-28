@@ -124,7 +124,7 @@ describe('apiRequest', () => {
       .mockResolvedValueOnce(response(401, '{"message":"expired"}'))
       .mockRejectedValueOnce(new TypeError('Failed to fetch'));
 
-    await expect(apiRequest('/admin/users')).rejects.toThrow('تعذر الاتصال بالخادم');
+    await expect(apiRequest('/admin/users')).rejects.toThrow('لم نتمكن من الاتصال بالخادم');
     expect(onExpired).not.toHaveBeenCalled();
     expect(getAdminAccessToken()).toBe('expired');
   });
@@ -237,7 +237,7 @@ describe('apiRequest', () => {
     await expect(apiRequest('/admin/cities', { method: 'POST', body: {} })).rejects.toMatchObject({
       status: 409,
       code: 'DUPLICATE_VALUE',
-      message: 'فيه واحد بنفس الاسم أو الرمز من قبل. غيّره ثم احفظ.',
+      message: 'يوجد عنصر بالاسم أو الرمز نفسه. غيّره ثم احفظ.',
     });
   });
 
@@ -383,7 +383,7 @@ describe('apiRequest', () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     const error = (await apiRequest('/admin/users').catch((caught: unknown) => caught)) as Error;
     expect(error).not.toBeInstanceOf(ApiError);
-    expect(error.message).toBe('تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة ثانية.');
+    expect(error.message).toBe('لم نتمكن من الاتصال بالخادم. تأكد من الإنترنت ثم أعد المحاولة.');
     expect(error.message).not.toContain('fetch');
   });
 });

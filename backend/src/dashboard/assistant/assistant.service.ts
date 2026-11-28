@@ -337,7 +337,7 @@ export class AssistantService {
     const truncated = reply.stopReason === 'max_tokens';
     const declined = reply.stopReason === 'refusal' || (reply.text.length === 0 && !truncated);
     const answer = declined
-      ? 'لا أستطيع المساعدة في هذا الطلب. جرّب سؤالًا آخر عن تخطيط عرسك.'
+      ? 'لا أستطيع المساعدة في هذا الطلب. يسعدني سؤال آخر عن تخطيط عرسك.'
       : reply.text;
     const used = await this.quota.questionsOn(currentUser.id, day);
     return {

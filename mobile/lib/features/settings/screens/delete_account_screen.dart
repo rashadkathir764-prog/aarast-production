@@ -157,8 +157,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 color: AarastV3Color.danger,
                 soft: AarastV3Color.dangerSoft,
                 text: context.say(
-                  'عندك ${_bookings(impact.provider?.upcomingBookings ?? 0)} جاية كمزود. سلّمها أو ألغها قبل ما تحذف حسابك.',
-                  'عندك ${_bookings(impact.provider?.upcomingBookings ?? 0)} جاية كمزودة. سلّميها أو ألغيها قبل ما تحذفين حسابك.',
+                  'عندك ${_bookings(impact.provider?.upcomingBookings ?? 0)} في الأيام القادمة بصفتك مزوّدًا. سلّمها أو ألغها قبل أن تحذف حسابك.',
+                  'عندك ${_bookings(impact.provider?.upcomingBookings ?? 0)} في الأيام القادمة بصفتك مزوّدة. سلّميها أو ألغيها قبل أن تحذفي حسابك.',
                 ),
               ),
             ],
@@ -216,9 +216,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   static String _bookings(int count) => arabicCount(
     count,
     one: 'حجز واحد',
-    two: 'حجزين',
+    two: 'حجزان',
     few: 'حجوزات',
-    many: 'حجز',
+    many: 'حجزًا',
   );
 }
 
@@ -238,32 +238,32 @@ class _Effects extends StatelessWidget {
           _Effect(
             icon: LucideIcons.trash2,
             text: impact.ownedPlans.isEmpty
-                ? 'حسابك وبياناتك تنحذف كلها'
-                : 'خطتك ومالك ومهامك وضيوفك تنحذف كلها',
+                ? 'يُحذف حسابك وبياناتك كلها'
+                : 'تُحذف خطتك ومالك ومهامك وضيوفك كلها',
           ),
           if (names.isNotEmpty)
             _Effect(
               icon: LucideIcons.users,
               text: names.length == 1
-                  ? '${names.single} يطلع من الخطة، ويوصله تنبيه'
-                  : '${_joined(names)} يطلعون من الخطة، ويوصلهم تنبيه',
+                  ? '${names.single} يخرج من الخطة، ويصله إشعار'
+                  : '${_joined(names)} يخرجون من الخطة، ويصلهم إشعار',
             ),
           if (impact.upcomingBookings > 0)
             const _Effect(
               icon: LucideIcons.store,
-              text: 'الحجوزات المؤكدة تنلغي، ونبلّغ المزودين',
+              text: 'الحجوزات المؤكدة تُلغى، ونبلّغ المزوّدين',
             ),
           if (impact.provider != null && !impact.blockedByUpcomingBookings)
             const _Effect(
               icon: LucideIcons.briefcase,
-              text: 'ملفك كمزود ينحذف، ونبلّغ اللي طلبوا منك',
+              text: 'يُحذف ملفك في الدليل، ونبلّغ من طلبوا منك',
             ),
           _Effect(
             icon: LucideIcons.clock,
             color: context.accent.primary,
             text: context.say(
-              'عندك ${arabicDays(impact.graceDays)} ترجع فيها لو غيّرت رأيك',
-              'عندك ${arabicDays(impact.graceDays)} ترجعين فيها لو غيّرتِ رأيك',
+              'يمكنك التراجع خلال ${arabicDays(impact.graceDays)} إن غيّرت رأيك',
+              'يمكنكِ التراجع خلال ${arabicDays(impact.graceDays)} إن غيّرتِ رأيك',
             ),
           ),
         ],
@@ -362,7 +362,7 @@ class _LoadFailed extends StatelessWidget {
         const SizedBox(height: AarastV3Space.x2),
         JourneyButton(
           key: const ValueKey('delete-account-retry'),
-          label: context.say('جرّب مرة ثانية', 'جرّبي مرة ثانية'),
+          label: context.say('أعد المحاولة', 'أعيدي المحاولة'),
           icon: LucideIcons.refreshCw,
           expand: true,
           onPressed: onRetry,

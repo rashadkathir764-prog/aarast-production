@@ -63,11 +63,11 @@ class _ProviderReviewScreenState extends State<ProviderReviewScreen> {
     final ok = await dashboard.replyToReview(widget.reviewId, _reply.text);
     if (!mounted) return;
     if (ok) {
-      AarastToast.showSuccess(context, 'نشرنا ردك، ويشوفه الكل تحت التقييم.');
+      AarastToast.showSuccess(context, 'نشرنا ردك، ويراه الجميع تحت التقييم.');
     } else {
       AarastToast.showError(
         context,
-        dashboard.errorMessage ?? 'ما قدرنا ننشر ردك. مرة ثانية غالبًا تمشي.',
+        dashboard.errorMessage ?? 'لم نتمكن من نشر ردك. أعد المحاولة.',
       );
     }
   }
@@ -90,8 +90,8 @@ class _ProviderReviewScreenState extends State<ProviderReviewScreen> {
                   : JourneyListPhase.empty,
               section: JourneySection.home,
               emptyIcon: LucideIcons.star,
-              emptyTitle: 'ما لقينا التقييم',
-              emptyMessage: 'يمكن انحذف أو أخفاه فريق اعّرست.',
+              emptyTitle: 'لم نجد التقييم',
+              emptyMessage: 'ربما حُذف أو أخفاه فريق اعّرست.',
               onRetry: _ensureLoaded,
             )
           else ...[
@@ -115,12 +115,12 @@ class _ProviderReviewScreenState extends State<ProviderReviewScreen> {
               const JourneyNote(
                 key: Key('provider-review-hidden'),
                 icon: LucideIcons.eyeOff,
-                text: 'هذا التقييم ما يظهر للعرسان، فما يحتاج رد.',
+                text: 'هذا التقييم لا يظهر للعرسان، فلا يحتاج إلى رد.',
               )
             else ...[
               JourneyTextField(
                 key: const Key('provider-review-reply-field'),
-                label: 'ردك (مرة وحدة، يشوفه الكل)',
+                label: 'ردك (مرة واحدة، يراه الجميع)',
                 controller: _reply,
                 minLines: 2,
                 maxLines: 6,

@@ -31,7 +31,7 @@ String taskShareText(
     'مهام «${planTitle.trim()}»',
     ?scope,
     '',
-    '• خلصنا $done من ${active.length}',
+    '• أنجزنا $done من ${active.length}',
   ];
   final overdue = open
       .where((task) => task.dueDate != null && task.dueDate!.isBefore(day))
@@ -40,7 +40,7 @@ String taskShareText(
   if (open.isNotEmpty) {
     lines
       ..add('')
-      ..add('الجاي:');
+      ..add('القادم:');
     for (final task in open.take(5)) {
       final due = task.dueDate;
       lines.add(

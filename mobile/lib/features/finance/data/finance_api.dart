@@ -148,7 +148,7 @@ class FinanceApi extends _FinanceApiCore
     // not wait on the phone; without the network the failure says why
     // (RA-MO-173, D85).
     final json = await OfflineWrites(_apiClient, _offline).serverOnly(
-      reason: 'المهر ينحسب مع مالك كله، فيحتاج النت.',
+      reason: 'المهر يُحسب مع مالك كله، فيحتاج اتصالًا.',
       method: 'POST',
       path: '/api/v1/wedding-plans/$planId/mahr',
       body: {
@@ -448,7 +448,7 @@ String _localCategoryId(String? clientId) {
   final value = _nullableTrimmed(clientId);
   if (value == null || !_uuidV4Pattern.hasMatch(value)) {
     throw const ApiException(
-      'ما قدرنا نحفظ البند الجديد الحين، والغلط من عندنا.',
+      'لم نتمكن من حفظ البند الجديد الآن، والخلل من عندنا.',
     );
   }
   return '$_localCategoryPrefix$value';

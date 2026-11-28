@@ -98,6 +98,6 @@ void main() {
 
     final exception = failure! as ApiException;
     expect(exception.isNetworkFailure, isTrue);
-    expect(exception.message, contains('المهر ينحسب مع مالك كله'));
+    expect(exception.message, contains('المهر يُحسب مع مالك كله'));
   });
 }

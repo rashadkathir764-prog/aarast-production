@@ -74,19 +74,19 @@ describe('AdminLayout logout', () => {
   // this browser; the panel stays and says so, with a way to try again.
   it('stays and says the session is still open when the logout fails', async () => {
     authState.logout.mockRejectedValueOnce(
-      new Error('تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة ثانية.'),
+      new Error('لم نتمكن من الاتصال بالخادم. تأكد من الإنترنت ثم أعد المحاولة.'),
     );
     renderLayout();
     fireEvent.click(screen.getByRole('button', { name: 'تسجيل الخروج' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'ما سجّلنا خروجك، والجلسة ما زالت مفتوحة على هذا المتصفح.',
+      'لم نسجّل خروجك، والجلسة ما زالت مفتوحة على هذا المتصفح.',
     );
     expect(screen.getByText('محتوى الصفحة')).toBeInTheDocument();
     expect(screen.queryByText('صفحة الدخول')).not.toBeInTheDocument();
 
     authState.logout.mockResolvedValueOnce();
-    fireEvent.click(screen.getByRole('button', { name: 'حاول مرة ثانية' }));
+    fireEvent.click(screen.getByRole('button', { name: 'أعد المحاولة' }));
     expect(await screen.findByText('صفحة الدخول')).toBeInTheDocument();
   });
 

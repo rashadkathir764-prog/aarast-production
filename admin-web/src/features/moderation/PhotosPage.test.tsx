@@ -54,7 +54,7 @@ describe('n07 photos waiting for review (B-16)', () => {
 
     expect(await screen.findByText('استوديو ضوء صنعاء · الزفة')).toBeInTheDocument();
     expect(getPortfolioPhotos).toHaveBeenCalledWith({ status: 'PENDING', page: 1, limit: 24 });
-    expect(screen.getByText('للعرائس بس · المزود أكّد: بدون وجوه')).toBeInTheDocument();
+    expect(screen.getByText('للعرائس فقط · أكّد المزوّد: بلا وجوه')).toBeInTheDocument();
 
     const first = screen.getByText('استوديو ضوء صنعاء · الزفة').closest('li')!;
     fireEvent.click(within(first).getByRole('button', { name: 'سليمة' }));
@@ -84,21 +84,21 @@ describe('n07 photos waiting for review (B-16)', () => {
     fireEvent.click(within(last).getByRole('button', { name: 'سليمة' }));
 
     expect(await screen.findByText('استوديو ضوء صنعاء · ألبوم 0')).toBeInTheDocument();
-    expect(screen.queryByText('ما فيه صور تنتظر المراجعة.')).not.toBeInTheDocument();
+    expect(screen.queryByText('لا صور تنتظر المراجعة.')).not.toBeInTheDocument();
   });
 
   // RA-AD-18: «حاول مرة ثانية» after a failed decision reloaded the list and
   // left the red line of the failure.
   it('clears a failed decision’s error when the list is tried again', async () => {
     vi.mocked(getPortfolioPhotos).mockResolvedValue(page([photo()]) as never);
-    vi.mocked(decidePortfolioPhoto).mockRejectedValueOnce(new Error('حدث خطأ في الخادم. حاول بعد قليل.'));
+    vi.mocked(decidePortfolioPhoto).mockRejectedValueOnce(new Error('لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.'));
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: 'سليمة' }));
-    expect(await screen.findByText('حدث خطأ في الخادم. حاول بعد قليل.')).toBeInTheDocument();
+    expect(await screen.findByText('لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'حاول مرة ثانية' }));
+    fireEvent.click(screen.getByRole('button', { name: 'أعد المحاولة' }));
     await waitFor(() =>
-      expect(screen.queryByText('حدث خطأ في الخادم. حاول بعد قليل.')).not.toBeInTheDocument(),
+      expect(screen.queryByText('لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.')).not.toBeInTheDocument(),
     );
   });
 
@@ -109,7 +109,7 @@ describe('n07 photos waiting for review (B-16)', () => {
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: 'سليمة' }));
     expect(decidePortfolioPhoto).not.toHaveBeenCalled();
-    fireEvent.click(await screen.findByRole('button', { name: 'سليمة، ما فيها وجوه' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'سليمة، بلا وجوه' }));
     await waitFor(() =>
       expect(decidePortfolioPhoto).toHaveBeenCalledWith('photo-2', { decision: 'APPROVE', noFacesChecked: true }),
     );
@@ -118,10 +118,10 @@ describe('n07 photos waiting for review (B-16)', () => {
   it('refuses a photo with the reason the provider reads', async () => {
     vi.mocked(getPortfolioPhotos).mockResolvedValue(page([photo()]) as never);
     renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: 'شِل' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'احذف' }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'الصورة مأخوذة من حساب ثاني' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'شِل' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'احذف' }));
     await waitFor(() =>
       expect(decidePortfolioPhoto).toHaveBeenCalledWith('photo-1', {
         decision: 'REJECT',
@@ -136,12 +136,12 @@ describe('n07 photos waiting for review (B-16)', () => {
     renderPage();
     expect(await screen.findByText('استوديو ضوء صنعاء · الزفة')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'سليمة' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'شِل' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'احذف' })).not.toBeInTheDocument();
   });
 
   it('says when nothing waits', async () => {
     vi.mocked(getPortfolioPhotos).mockResolvedValue(page([]) as never);
     renderPage();
-    expect(await screen.findByText('ما فيه صور تنتظر المراجعة.')).toBeInTheDocument();
+    expect(await screen.findByText('لا صور تنتظر المراجعة.')).toBeInTheDocument();
   });
 });

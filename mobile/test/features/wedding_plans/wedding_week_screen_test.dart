@@ -160,7 +160,7 @@ void main() {
     await _pump(tester, _Api(_view(weddingDay: null)));
 
     expect(find.byKey(const ValueKey('wedding-week-no-date')), findsOneWidget);
-    expect(find.text('ثبّت الموعد'), findsOneWidget);
+    expect(find.text('حدّد الموعد'), findsOneWidget);
     expect(find.byKey(const ValueKey('wedding-week-view')), findsNothing);
   });
 
@@ -176,8 +176,8 @@ void main() {
 
     api.fails = false;
     final reads = api.reads;
-    expect(find.text('ما قدرنا نجيبها'), findsOneWidget);
-    await tester.tap(find.text('جرّب مرة ثانية'));
+    expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+    await tester.tap(find.text('أعد المحاولة'));
     await tester.pumpAndSettle();
     expect(api.reads, greaterThan(reads));
     expect(find.text('السمرة'), findsOneWidget);

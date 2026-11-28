@@ -110,7 +110,7 @@ test("registration accepts no password, but a given one still follows the rule",
 // RA-BE-149 (NIST SP 800-63B): a password chosen from now on is 8 characters
 // or more, and the refusal says so in the app's words. A password set before
 // keeps signing in until its owner changes it: sign-in checks no length.
-const SHORT_PASSWORD_MESSAGE = "كلمة المرور لازم تكون 8 أحرف أو أكثر";
+const SHORT_PASSWORD_MESSAGE = "كلمة المرور يجب أن تكون 8 أحرف أو أكثر";
 
 test("RA-BE-149: every new password is 8 characters or more, refused in the dialect", async () => {
   const cases: Array<[string, new () => object, object, string]> = [

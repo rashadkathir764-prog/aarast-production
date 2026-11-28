@@ -123,7 +123,7 @@ void main() {
 
       expect(
         find.text(
-          'هذا الرقم عليه حساب من قبل. الدخول له برمز واتساب من «تسجيل الدخول».',
+          'لهذا الرقم حساب من قبل. الدخول إليه برمز واتساب من «تسجيل الدخول».',
         ),
         findsOneWidget,
       );
@@ -164,7 +164,7 @@ void main() {
       );
       await tester.pump();
       expect(find.text('بعد الرمز ندخلك حسابك.'), findsOneWidget);
-      expect(find.textContaining('ينحفظ حسابك'), findsNothing);
+      expect(find.textContaining('يُحفظ حسابك'), findsNothing);
 
       await tester.enterText(find.byKey(const Key('otp-code-field')), '123456');
       await tester.pump();
@@ -198,15 +198,12 @@ void main() {
     await _pump(tester, controller: controller, router: router);
 
     final registerCopy = find.text(
-      'أول ما تكتمل الأرقام الستة ينحفظ حسابك.',
+      'حين تكتمل الأرقام الستة يُحفظ حسابك.',
       skipOffstage: false,
     );
     await tester.ensureVisible(registerCopy);
     await tester.pump();
-    expect(
-      find.text('أول ما تكتمل الأرقام الستة ينحفظ حسابك.'),
-      findsOneWidget,
-    );
+    expect(find.text('حين تكتمل الأرقام الستة يُحفظ حسابك.'), findsOneWidget);
     await _scrollToTop(tester);
     await tester.tap(find.byTooltip('رجوع'));
     await tester.pump(const Duration(milliseconds: 100));
@@ -332,7 +329,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(
-      find.textContaining('هذا الرقم ما عليه حساب في اعّرست'),
+      find.textContaining('ليس لهذا الرقم حساب في اعّرست'),
       findsOneWidget,
     );
     expect(find.text('ابدأ من هنا'), findsOneWidget);

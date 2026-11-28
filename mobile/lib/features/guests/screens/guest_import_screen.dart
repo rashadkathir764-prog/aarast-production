@@ -109,7 +109,7 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
         if (mounted) {
           setState(
             () => _contactsError =
-                'ما قرأنا جهات الاتصال. الأسماء تنضاف بالكتابة أو اللصق.',
+                'لم نقرأ جهات الاتصال. تُضاف الأسماء بالكتابة أو اللصق.',
           );
         }
         return;
@@ -125,7 +125,7 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _contactsError = 'ما قدرنا نقرأ جهات الاتصال');
+        setState(() => _contactsError = 'لم نتمكن من قراءة جهات الاتصال');
       }
     }
   }
@@ -175,7 +175,7 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
     final toAdd = _toAdd(candidates);
     final words = GuestWords.of(context);
     final say = words.profile.say;
-    final count = words.count(toAdd.length);
+    final count = words.count(toAdd.length, governed: true);
     // D10 of the closing round: who is already on the list is marked only
     // once the list is read; until then nothing is added, or a guest already
     // invited would be added again. A list that could not be read at all
@@ -206,8 +206,8 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
                         '${words.profile.plan('ضيوف', 'ضيفات')}',
               subtitle: _fromContacts
                   ? say(
-                      'اختر مين تعزم، والمكرر نعلّمه لك',
-                      'اختاري مين تعزمين، والمكرر نعلّمه لك',
+                      'اختر من تدعو، ونعلّم لك المكرر',
+                      'اختاري من تدعين، ونعلّم لك المكرر',
                     )
                   : say('الصق قائمة، ونفهمها لك', 'الصقي قائمة، ونفهمها لك'),
               onBack: () =>
@@ -256,7 +256,7 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
           // The reader pastes; the names are the plan's guests.
           label:
               '${context.say('الصق', 'الصقي')} قائمة: اسم في كل سطر، '
-              '${context.planWord('ورقمه', 'ورقمها')} لو عندك',
+              '${context.planWord('ورقمه', 'ورقمها')} إن كان عندك',
           hint: context.planWord(
             'عبدالله الحمدي 771234567\nيحيى السنيدار',
             'عبير الحمدي 771234567\nهدى السنيدار',
@@ -277,14 +277,14 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
               icon: LucideIcons.alertCircle,
               color: AarastV3Color.brandAccentStrong,
               text:
-                  '${arabicCount(unnamed, one: 'سطر واحد', two: 'سطرين', few: 'أسطر', many: 'سطر')} '
-                  'فيها رقم بلا اسم، ما ${unnamed == 1 ? 'ينضاف' : 'تنضاف'}. '
-                  '${context.say('اكتب', 'اكتبي')} الاسم جنب الرقم.',
+                  '${arabicCount(unnamed, one: 'سطر واحد', two: 'سطران', few: 'أسطر', many: 'سطرًا', other: 'سطر')} '
+                  'برقم بلا اسم، ولا يُضاف رقم بلا اسم. '
+                  '${context.say('اكتب', 'اكتبي')} الاسم بجانب الرقم.',
             ),
           ),
         if (candidates.isNotEmpty) ...[
           const SizedBox(height: AarastV3Space.x2),
-          const JourneySectionTitle('فهمناها كذا'),
+          const JourneySectionTitle('فهمناها هكذا'),
           JourneyBox(
             padding: EdgeInsets.zero,
             child: JourneyList(
@@ -345,7 +345,7 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
             else
               JourneyButton(
                 key: const ValueKey('import-retry'),
-                label: context.say('جرّب مرة ثانية', 'جرّبي مرة ثانية'),
+                label: context.say('أعد المحاولة', 'أعيدي المحاولة'),
                 icon: LucideIcons.refreshCw,
                 onPressed: _loadContacts,
               ),
@@ -362,7 +362,7 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
     if (contacts.isEmpty) {
       return Center(
         child: Text(
-          'ما في جهات اتصال لها رقم.',
+          'لا جهات اتصال لها رقم.',
           style: JourneyType.of(
             JourneyType.body,
             color: AarastV3Color.textMuted,
@@ -409,12 +409,12 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
       items.add(
         JourneySectionTitle(
           family == null
-              ? context.say('الباقين', 'الباقيات')
+              ? context.say('الباقون', 'الباقيات')
               : '$family · ${section.members.length} من جهاتك',
           action: open.isEmpty
               ? null
               : (allPicked
-                    ? context.say('شيل الكل', 'شيلي الكل')
+                    ? context.say('ألغِ الكل', 'ألغي الكل')
                     : context.say('اختر الكل', 'اختاري الكل')),
           onAction: open.isEmpty
               ? null
@@ -521,7 +521,10 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
       AarastToast.showError(
         context,
         provider.errorMessage ??
-            context.planWord('ما قدرنا نضيف الضيوف', 'ما قدرنا نضيف الضيفات'),
+            context.planWord(
+              'لم نتمكن من إضافة الضيوف',
+              'لم نتمكن من إضافة الضيفات',
+            ),
       );
       return;
     }
@@ -537,14 +540,14 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
       AarastToast.showError(
         context,
         provider.errorMessage ??
-            '${context.planWord('ما انضاف بعضهم.', 'ما انضاف بعضهن.')} '
-                '${context.say('جرّب مرة ثانية.', 'جرّبي مرة ثانية.')}',
+            '${context.planWord('لم يُضف بعضهم.', 'لم يُضف بعضهن.')} '
+                '${context.say('أعد المحاولة.', 'أعيدي المحاولة.')}',
       );
       return;
     }
     AarastToast.showSuccess(
       context,
-      'انضاف ${GuestWords.of(context).count(added)}',
+      'أضفنا ${GuestWords.of(context).count(added, governed: true)}',
     );
     context.popOrGo(AppRouter.guestList(widget.weddingPlanId));
   }
@@ -577,14 +580,14 @@ class _CandidateRow extends StatelessWidget {
     final duplicate = candidate.isDuplicate || (maybeSame && !anotherPerson);
     final phone = candidate.phone;
     final detail = candidate.isDuplicate
-        ? 'موجود من قبل · ما نضيفه مرتين'
+        ? 'موجود من قبل · لا نضيفه مرتين'
         : maybeSame && !anotherPerson
         ? context.say(
-            'الاسم هذا في القائمة · اضغط لو هو شخص ثاني',
-            'الاسم هذا في القائمة · اضغطي لو هو شخص ثاني',
+            'هذا الاسم في القائمة · اضغط إن كان شخصًا آخر',
+            'هذا الاسم في القائمة · اضغطي إن كان شخصًا آخر',
           )
         : maybeSame
-        ? 'شخص ثاني بنفس الاسم · بينضاف'
+        ? 'شخص آخر بالاسم نفسه · سيُضاف'
         : candidate.badPhone != null
         ? 'الرقم غير صحيح · نضيفه بدون رقم'
         : phone == null

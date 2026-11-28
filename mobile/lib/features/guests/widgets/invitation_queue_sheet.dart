@@ -113,8 +113,8 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
       if (mounted) {
         setState(
           () => _error = context.say(
-            'ما قدرنا نسجّلها. تأكد من النت وجرّب مرة ثانية.',
-            'ما قدرنا نسجّلها. تأكدي من النت وجرّبي مرة ثانية.',
+            'لم نتمكن من تسجيلها. تحقّق من الاتصال ثم أعد المحاولة.',
+            'لم نتمكن من تسجيلها. تحقّقي من الاتصال ثم أعيدي المحاولة.',
           ),
         );
       }
@@ -171,7 +171,7 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
       );
       if (!mounted) return;
       if (!opened) {
-        setState(() => _error = 'ما قدرنا نفتح واتساب في هذا الجوال');
+        setState(() => _error = 'لم نتمكن من فتح واتساب في هذا الجوال');
         return;
       }
       setState(() => _phase = _Phase.textOpened);
@@ -179,7 +179,7 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'ما قدرنا نجهّز دعوة ${turn.guest.name}');
+        setState(() => _error = 'لم نتمكن من تجهيز دعوة ${turn.guest.name}');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -198,7 +198,7 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
           : await captureCard(_cardKey);
       if (!mounted) return;
       if (bytes == null) {
-        setState(() => _error = 'ما قدرنا نجهّز صورة البطاقة');
+        setState(() => _error = 'لم نتمكن من تجهيز صورة البطاقة');
         return;
       }
       final result = await InvitationShare.shareImage(bytes);
@@ -206,7 +206,7 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
       setState(() {
         _imageHanded = result == 'opened';
         if (result != 'opened') {
-          _error = 'ما قدرنا نفتح واتساب للصورة. النص يكفي ويوصله كل شي.';
+          _error = 'لم نتمكن من فتح واتساب للصورة. النص يكفي، وفيه كل شيء.';
         }
       });
     } finally {
@@ -228,7 +228,7 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
     return JourneySheetBody(
       title: widget.title,
       subtitle: _done
-          ? 'انرسلت لـ $_sent من $total'
+          ? 'أُرسلت إلى $_sent من $total'
           : 'التالي ${_index + 1} من $total',
       children: [
         JourneyBar(
@@ -245,15 +245,15 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
     JourneyNote(
       key: const ValueKey('queue-done'),
       text: context.say(
-        'خلصت. كل واحد يرد من رابطه، ويتحدث ردّه في قائمتك.',
-        'خلصت. كل واحد يرد من رابطه، ويتحدث ردّه في قائمتك.',
+        'انتهى الإرسال. كل واحد يرد من رابطه، ويتحدّث ردّه في قائمتك.',
+        'انتهى الإرسال. كل واحد يرد من رابطه، ويتحدّث ردّه في قائمتك.',
       ),
       icon: LucideIcons.checkCircle2,
     ),
     const SizedBox(height: AarastV3Space.x4),
     JourneyButton(
       key: const ValueKey('queue-close'),
-      label: 'تمام',
+      label: 'حسنًا',
       expand: true,
       onPressed: () => Navigator.of(context).pop(_sent),
     ),
@@ -264,7 +264,7 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
     final guest = turn.guest;
     final kindWords = switch (turn.kind) {
       InvitationSendKind.invitation => 'دعوة',
-      InvitationSendKind.addition => 'مناسبة زيادة',
+      InvitationSendKind.addition => 'مناسبة إضافية',
       InvitationSendKind.change => 'تغيير في الموعد أو المكان',
       InvitationSendKind.reminder => 'تذكير',
     };
@@ -286,15 +286,15 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
         JourneyNote(
           key: const ValueKey('queue-earlier'),
           text: context.say(
-            'جهّزنا دعوة لـ${guest.name} قبل، وما قلت إنها انرسلت. انرسلت؟',
-            'جهّزنا دعوة لـ${guest.name} قبل، وما قلتِ إنها انرسلت. انرسلت؟',
+            'جهّزنا دعوة لـ${guest.name} من قبل، ولم تقل إنها أُرسلت. هل أُرسلت؟',
+            'جهّزنا دعوة لـ${guest.name} من قبل، ولم تقولي إنها أُرسلت. هل أُرسلت؟',
           ),
           icon: LucideIcons.helpCircle,
         ),
         const SizedBox(height: AarastV3Space.x3),
         JourneyButton(
           key: const ValueKey('queue-earlier-sent'),
-          label: 'أيوه، انرسلت',
+          label: 'نعم، أُرسلت',
           expand: true,
           loading: _busy,
           onPressed: _busy ? null : () => _answerEarlier(sent: true),
@@ -302,7 +302,7 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
         const SizedBox(height: AarastV3Space.x2),
         JourneyButton.outline(
           key: const ValueKey('queue-earlier-not-sent'),
-          label: 'لا، ما انرسلت',
+          label: 'لا، لم تُرسل',
           expand: true,
           onPressed: _busy ? null : () => _answerEarlier(sent: false),
         ),
@@ -314,7 +314,7 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
           child: _phase == _Phase.textOpened
               ? JourneyButton.outline(
                   key: const ValueKey('queue-open-text'),
-                  label: context.say('افتحه مرة ثانية', 'افتحيه مرة ثانية'),
+                  label: context.say('افتحه مرة أخرى', 'افتحيه مرة أخرى'),
                   icon: LucideIcons.messageCircle,
                   expand: true,
                   onPressed: _busy ? null : _openText,
@@ -363,8 +363,8 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
                 const SizedBox(height: AarastV3Space.x1),
                 Text(
                   context.say(
-                    'واتساب بيسألك لمين: اختر محادثة ${guest.name}، هي أول وحدة.',
-                    'واتساب بيسألك لمين: اختاري محادثة ${guest.name}، هي أول وحدة.',
+                    'سيسألك واتساب لمن: اختر محادثة ${guest.name}، وهي الأولى.',
+                    'سيسألك واتساب لمن: اختاري محادثة ${guest.name}، وهي الأولى.',
                   ),
                   style: JourneyType.of(
                     JourneyType.small,
@@ -392,7 +392,7 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
           const SizedBox(height: AarastV3Space.x2),
           JourneyButton.outline(
             key: const ValueKey('queue-not-sent'),
-            label: 'ما أرسلتها',
+            label: 'لم أرسلها',
             expand: true,
             onPressed: _busy ? null : () => _answerThis(sent: false),
           ),
@@ -422,7 +422,7 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
               child: JourneyTextAction(
                 key: const ValueKey('queue-skip'),
                 label:
-                    '${context.say('تخطّا', 'تخطّي')}${context.planWord('ه', 'ها')}',
+                    '${context.say('تجاوز', 'تجاوزي')}${context.planWord('ه', 'ها')}',
                 color: AarastV3Color.textMuted,
                 onPressed: _busy ? null : () => _next(sent: false),
               ),
@@ -430,7 +430,7 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
           Expanded(
             child: JourneyTextAction(
               key: const ValueKey('queue-stop'),
-              label: context.say('وقّف هنا', 'وقّفي هنا'),
+              label: context.say('توقّف هنا', 'توقّفي هنا'),
               color: AarastV3Color.textMuted,
               onPressed: _busy ? null : () => Navigator.of(context).pop(_sent),
             ),

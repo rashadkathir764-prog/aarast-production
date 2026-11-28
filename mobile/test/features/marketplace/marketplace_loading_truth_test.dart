@@ -96,7 +96,7 @@ void main() {
     // shared error the quote form and the directory showed.
     expect(
       marketplace.detailSectionsErrorFor('provider-1'),
-      'ما قدرنا نحدّث الصور. جرّب مرة ثانية.',
+      'لم نتمكن من تحديث الصور. أعد المحاولة.',
     );
     expect(marketplace.errorMessage, isNull);
   });
@@ -172,10 +172,7 @@ void main() {
     tester,
   ) async {
     final api = _MarketplaceLoadingTruthApi()
-      ..providerError = const ApiException(
-        'ما فيه نت',
-        isNetworkFailure: true,
-      );
+      ..providerError = const ApiException('ما فيه نت', isNetworkFailure: true);
     final marketplace = ProviderMarketplaceProvider(api);
 
     await tester.pumpWidget(
@@ -287,13 +284,13 @@ void main() {
       providerDirectoryErrorMessage(
         const ApiException('Internal server error', statusCode: 500),
       ),
-      'ما قدرنا نجيب المزودين الحين. جرّب مرة ثانية.',
+      'لم نتمكن من تحميل المزوّدين الآن. أعد المحاولة.',
     );
     expect(
       providerDirectoryErrorMessage(
         const ApiException('Provider not found', statusCode: 404),
       ),
-      'ما قدرنا نجيب المزودين الحين. جرّب مرة ثانية.',
+      'لم نتمكن من تحميل المزوّدين الآن. أعد المحاولة.',
     );
     expect(
       providerDirectoryErrorMessage(

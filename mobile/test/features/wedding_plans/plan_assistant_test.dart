@@ -72,10 +72,10 @@ void main() {
     await tester.pumpAndSettle();
     // b11: the header and the three drawn questions.
     expect(find.text('اسأل اعّرست'), findsOneWidget);
-    expect(find.text('ايش نسيت؟'), findsOneWidget);
-    expect(find.text('فين أوفر؟'), findsOneWidget);
+    expect(find.text('ماذا نسيت؟'), findsOneWidget);
+    expect(find.text('أين أوفّر؟'), findsOneWidget);
     expect(find.text('اكتب رسالة تفاوض'), findsOneWidget);
-    expect(find.text('باقي لك اليوم سؤالين'), findsOneWidget);
+    expect(find.text('بقي لك اليوم سؤالان'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('assistant-kind-CHEAPER')));
     await tester.pumpAndSettle();
@@ -86,7 +86,7 @@ void main() {
     // RA-BE-160: the sheet says what the server sends and keeps.
     expect(
       find.text(
-        'سؤالك وملخص خطتك يروحون لخدمة Claude من Anthropic تفهمه: المدينة والموعد، والميزانية وبنودها، والعروض، وعدد الضيوف والمهام',
+        'سؤالك وملخص خطتك يُرسلان إلى خدمة Claude من Anthropic لتفهمه: المدينة والموعد، والميزانية وبنودها، والعروض، وعدد الضيوف والمهام',
       ),
       findsOneWidget,
     );
@@ -94,26 +94,26 @@ void main() {
     // not true.
     expect(
       find.text(
-        'ما نرسل أسماء الأشخاص، وأسماء البنود تروح كما كتبتها. ولا رقم جوال، ولا اسم الخطة ولا مهامها',
+        'لا نرسل أسماء الأشخاص، وأسماء البنود تُرسل كما كتبتها. ولا نرسل رقم جوال، ولا اسم الخطة ولا مهامها',
       ),
       findsOneWidget,
     );
     expect(find.textContaining('أي اسم'), findsNothing);
     expect(
       find.text(
-        'أرقام مال الخطة ما تروح مع سؤال الشريك إلا بموافقة صاحب الخطة',
+        'أرقام مال الخطة لا تُرسل مع سؤال الشريك إلا بموافقة صاحب الخطة',
       ),
       findsOneWidget,
     );
     expect(
       find.text(
-        'ما نحفظ أسئلتك ولا الإجابات، بس تاريخ موافقتك، وما يتغيّر شيء في خطتك',
+        'لا نحفظ أسئلتك ولا الإجابات، بل تاريخ موافقتك فقط، ولا يتغيّر شيء في خطتك',
       ),
       findsOneWidget,
     );
     expect(
       find.text(
-        'عند Anthropic تنحفظ حسب سياسة خدمتها، وما تدرّب عليها نماذجها',
+        'عند Anthropic تُحفظ حسب سياسة خدمتها، ولا تُدرَّب عليها نماذجها',
       ),
       findsOneWidget,
     );
@@ -134,7 +134,7 @@ void main() {
     expect(find.text('من خطتك'), findsOneWidget);
     expect(find.text('اقتراح، والقرار لك.'), findsOneWidget);
     expect(find.byKey(const ValueKey('assistant-no-market')), findsOneWidget);
-    expect(find.text('باقي لك اليوم سؤال واحد'), findsOneWidget);
+    expect(find.text('بقي لك اليوم سؤال واحد'), findsOneWidget);
 
     // Consent is remembered: the next question goes straight out.
     await tester.tap(find.byKey(const ValueKey('assistant-kind-FORGOTTEN')));
@@ -152,7 +152,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('assistant-kind-FORGOTTEN')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('مش الحين'));
+    await tester.tap(find.text('ليس الآن'));
     await tester.pumpAndSettle();
     expect(api.asked, isEmpty);
     expect(api.consentsRecorded, isEmpty);
@@ -165,7 +165,7 @@ void main() {
       'question and says why', (tester) async {
     final api = _FakeAssistantApi(
       consentFailure: const ApiException(
-        'تعذر الاتصال. الموافقة تنحفظ عند اعّرست، فتحتاج النت.',
+        'تعذر الاتصال. الموافقة تُحفظ عند اعّرست، فتحتاج اتصالًا.',
         isNetworkFailure: true,
       ),
     );
@@ -185,7 +185,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.asked, isEmpty);
     expect(
-      find.text('تعذر الاتصال. الموافقة تنحفظ عند اعّرست، فتحتاج النت.'),
+      find.text('تعذر الاتصال. الموافقة تُحفظ عند اعّرست، فتحتاج اتصالًا.'),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('assistant-answer')), findsNothing);
@@ -324,7 +324,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('assistant-report')));
     await tester.tap(find.byKey(const ValueKey('assistant-report')));
     await tester.pumpAndSettle();
-    expect(find.text('بلّغ عن الإجابة'), findsWidgets);
+    expect(find.text('الإبلاغ عن الإجابة'), findsWidgets);
     expect(
       find.text('فريق اعّرست يقرأ الإجابة وسببك، ويحسّن المساعد.'),
       findsOneWidget,
@@ -337,7 +337,9 @@ void main() {
     expect(api.reports, isEmpty);
 
     await tester.tap(
-      find.byKey(const ValueKey('assistant-report-reason-معلومة غلط أو تضر')),
+      find.byKey(
+        const ValueKey('assistant-report-reason-معلومة خاطئة أو مضرّة'),
+      ),
     );
     await tester.pump();
     await tester.tap(send);
@@ -348,10 +350,10 @@ void main() {
         'QUESTION',
         'كم أخصص للتصوير؟',
         'وزّع 40% للقاعة',
-        'معلومة غلط أو تضر',
+        'معلومة خاطئة أو مضرّة',
       ],
     ]);
-    expect(find.text('وصل بلاغك، وفريق اعّرست بيراجعه.'), findsOneWidget);
+    expect(find.text('وصل بلاغك، وسيراجعه فريق اعّرست.'), findsOneWidget);
     // Once per answer: the action becomes the fact.
     expect(find.byKey(const ValueKey('assistant-report')), findsNothing);
     expect(find.byKey(const ValueKey('assistant-reported')), findsOneWidget);
@@ -364,7 +366,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('assistant-report')));
     await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(const ValueKey('assistant-report-reason-شي ثاني')),
+      find.byKey(const ValueKey('assistant-report-reason-سبب آخر')),
     );
     await tester.pump();
     await tester.enterText(
@@ -404,7 +406,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.reports, isEmpty);
     expect(
-      find.text('عندك بلاغات كثير ما راجعها الفريق بعد. جرّب بعدين.'),
+      find.text('عندك بلاغات كثيرة لم يراجعها الفريق بعد. حاول لاحقًا.'),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('assistant-report')), findsOneWidget);
@@ -473,7 +475,7 @@ void main() {
     );
     expect(find.text('وزّع 40% للقاعة'), findsOneWidget);
     expect(find.byKey(const ValueKey('assistant-truncated')), findsOneWidget);
-    expect(find.text('الجواب طويل، اسأل بشكل أضيق'), findsOneWidget);
+    expect(find.text('الإجابة طويلة، حدّد سؤالك أكثر'), findsOneWidget);
   });
 
   testWidgets('RA-BE-163: a whole answer has no such note', (tester) async {
@@ -516,7 +518,7 @@ void main() {
       ),
     );
     expect(exception.serverCode, 'ASSISTANT_USER_MONTHLY_LIMIT');
-    expect(exception.message, 'خلصت أسئلتك هذا الشهر، ترجع أول الشهر');
+    expect(exception.message, 'انتهت أسئلتك هذا الشهر، وتعود أول الشهر');
   });
 
   testWidgets('RA-BE-165: the monthly cap shows its message on the screen', (
@@ -527,13 +529,16 @@ void main() {
       api: _FakeAssistantApi(
         consented: true,
         failure: const ApiException(
-          'خلصت أسئلتك هذا الشهر، ترجع أول الشهر',
+          'انتهت أسئلتك هذا الشهر، وتعود أول الشهر',
           statusCode: 429,
           serverCode: 'ASSISTANT_USER_MONTHLY_LIMIT',
         ),
       ),
     );
-    expect(find.text('خلصت أسئلتك هذا الشهر، ترجع أول الشهر'), findsOneWidget);
+    expect(
+      find.text('انتهت أسئلتك هذا الشهر، وتعود أول الشهر'),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('assistant-answer')), findsNothing);
   });
 
@@ -594,7 +599,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('assistant-kind-CHEAPER')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('مش الحين'));
+    await tester.tap(find.text('ليس الآن'));
     await tester.pumpAndSettle();
     expect(api.asked, isEmpty);
     expect(api.consentsRecorded, isEmpty);
@@ -624,7 +629,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('assistant-kind-CHEAPER')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('assistant-limit')), findsOneWidget);
-    expect(find.text('خلصت أسئلة اليوم'), findsOneWidget);
+    expect(find.text('انتهت أسئلة اليوم'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('assistant-question-bubble')),
       findsNothing,
@@ -648,7 +653,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('assistant-kind-CHEAPER')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('assistant-offline')), findsOneWidget);
-    expect(find.text('المساعد يحتاج نت'), findsOneWidget);
+    expect(find.text('المساعد يحتاج اتصالًا'), findsOneWidget);
   });
 
   testWidgets('a relative or a switched-off service sees why, not the tools', (

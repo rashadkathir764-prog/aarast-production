@@ -397,14 +397,14 @@ String _composeMessage({
     case InvitationSendKind.reminder:
       opening = ['أهلًا $name', 'نذكرك ب$of.'];
       ask = confirmed
-          ? 'ننتظرك. ولو تغيّر شي، هذا رابطك:'
+          ? 'ننتظرك. وإن تغيّر شيء فهذا رابطك:'
           : 'هذا رابطك للرد بضغطة:';
     case InvitationSendKind.addition:
       opening = [
         'أهلًا $name 🌸',
         'ويسعدنا حضورك أيضًا في $labels، ضمن $planTitle.',
       ];
-      ask = 'نرجو تأكيد حضورك من الرابط:';
+      ask = 'ننتظر تأكيد حضورك من الرابط:';
     case InvitationSendKind.change:
       opening = [
         'أهلًا $name 🌸',
@@ -412,8 +412,8 @@ String _composeMessage({
       ];
       // «من جديد» only to who confirmed before the change.
       ask = confirmed
-          ? 'نرجو تأكيد حضورك من جديد من الرابط:'
-          : 'نرجو تأكيد حضورك من الرابط:';
+          ? 'ننتظر تأكيد حضورك من جديد من الرابط:'
+          : 'ننتظر تأكيد حضورك من الرابط:';
     case InvitationSendKind.invitation:
       final host = invitationHostPhrase(hostLine, bride: bride);
       final words = freeText?.trim() ?? '';
@@ -423,8 +423,8 @@ String _composeMessage({
         if (freeText != null && words.isNotEmpty) freeText,
       ];
       ask = many
-          ? 'نرجو تأكيد حضورك لكل مناسبة من الرابط:'
-          : 'نرجو تأكيد حضورك من الرابط:';
+          ? 'ننتظر تأكيد حضورك لكل مناسبة من الرابط:'
+          : 'ننتظر تأكيد حضورك من الرابط:';
   }
   return [
     ...opening,

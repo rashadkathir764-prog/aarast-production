@@ -132,7 +132,7 @@ void main() {
       );
       // RA-MO-303 (2026-11-13): the customer may be a bride.
       expect(find.text('طلب حجز صور وفيديو · الخميس 21 يناير'), findsOne);
-      expect(find.textContaining('نتأكد إن اليوم فاضي'), findsOne);
+      expect(find.textContaining('نتأكد أن اليوم متاح'), findsOne);
       expect(find.textContaining('فريق'), findsNothing);
 
       await tester.tap(
@@ -182,7 +182,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text('يوم الخميس ما عاد فاضي عندك، فما تأكد الحجز.'),
+        find.text('يوم الخميس لم يعد متاحًا عندك، فلم يتأكد الحجز.'),
         findsOne,
       );
       expect(find.byType(ProviderBookingScreen), findsNothing);
@@ -198,7 +198,7 @@ void main() {
         find.byKey(const Key('provider-booking-confirm-booking-1')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('تأكيد الحجز يحتاج نت'), findsOne);
+      expect(find.text('تأكيد الحجز يحتاج إلى الإنترنت'), findsOne);
     });
   });
 
@@ -214,7 +214,7 @@ void main() {
       expect(find.text('الاتفاق'), findsOne);
       expect(find.textContaining('صور وفيديو · 550,000'), findsOne);
       expect(find.text('تصوير ليلة كاملة'), findsOne);
-      expect(find.text('نذكّرك أنت ومحمد قبل بأسبوع وبيوم'), findsOne);
+      expect(find.text('نذكّرك أنت ومحمد قبله بأسبوع وبيوم'), findsOne);
       for (final dropped in [
         'نسخة',
         'الفريق',
@@ -237,11 +237,11 @@ void main() {
         find.byKey(const Key('provider-booking-cancel-booking-1')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('تلغي حجز محمد؟'), findsOne);
+      expect(find.text('إلغاء حجز محمد؟'), findsOne);
       // A confirmed booking: the wedding day loses its provider, said.
       expect(
         find.text(
-          'عرسهم يوم الخميس 21 يناير يبقى بدون صور وفيديو، وممكن ما يلقون غيرك في هذا الوقت.',
+          'عرسهم يوم الخميس 21 يناير يبقى بدون صور وفيديو، وقد لا يجدون غيرك في هذا الوقت.',
         ),
         findsOne,
       );
@@ -254,7 +254,7 @@ void main() {
       await tester.tap(find.byKey(const Key('provider-booking-cancel-send')));
       await tester.pumpAndSettle();
       expect(api.decisions, ['booking-1:cancel:تعطلت المعدات']);
-      expect(find.text('لغيت الحجز'), findsOne);
+      expect(find.text('ألغيت الحجز'), findsOne);
     });
 
     testWidgets('the chat opens from the booking', (tester) async {
@@ -284,13 +284,13 @@ void main() {
       await _open(tester, _ended());
       expect(find.text('حجز محمد الحمدي'), findsOne);
       expect(find.text('ملغي'), findsOne);
-      expect(find.text('محمد لغوا الحجز'), findsOne);
+      expect(find.text('محمد ألغوا الحجز'), findsOne);
       expect(
         find.textContaining('صور وفيديو · الخميس 21 يناير · أمس'),
         findsOne,
       );
       expect(find.text('السبب: «العرس تأجل للصيف»'), findsOne);
-      expect(find.text('رجع اليوم فاضي في تقويمك'), findsOne);
+      expect(find.text('عاد اليوم متاحًا في تقويمك'), findsOne);
       expect(find.textContaining('الدفعة'), findsNothing);
       expect(find.textContaining('فريق'), findsNothing);
       expect(find.text('سجّل'), findsNothing);
@@ -304,7 +304,7 @@ void main() {
     testWidgets('a day he closed since is not called free', (tester) async {
       final api = _ended()..blocked.add(DateTime(2027, 1, 21));
       await _open(tester, api);
-      expect(find.text('رجع اليوم فاضي في تقويمك'), findsNothing);
+      expect(find.text('عاد اليوم متاحًا في تقويمك'), findsNothing);
     });
   });
 }

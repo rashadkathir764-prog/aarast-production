@@ -146,8 +146,8 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
               phase: JourneyListPhase.empty,
               section: JourneySection.tasks,
               emptyIcon: LucideIcons.lock,
-              emptyTitle: 'المهام ما عادت مفتوحة لك',
-              emptyMessage: 'تغيّرت صلاحيتك في هذي الخطة.',
+              emptyTitle: 'المهام لم تعد مفتوحة لك',
+              emptyMessage: 'تغيّرت صلاحيتك في هذه الخطة.',
               emptyAction: context.say('ارجع', 'ارجعي'),
               onEmptyAction: _back,
             )
@@ -162,7 +162,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
             : JourneyListPhase.error,
         section: JourneySection.tasks,
         emptyIcon: LucideIcons.listChecks,
-        emptyTitle: 'هذي المهمة ما عاد موجودة',
+        emptyTitle: 'هذه المهمة لم تعد موجودة',
         emptyAction: context.say('ارجع', 'ارجعي'),
         onEmptyAction: _back,
         onRetry: () => provider.load(widget.weddingPlanId),
@@ -218,7 +218,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                         Expanded(
                           child: JourneyButton(
                             key: const ValueKey('task-detail-done'),
-                            label: 'خلصت',
+                            label: 'أنجزتها',
                             icon: LucideIcons.check,
                             background: AarastV3Color.mint,
                             expand: true,
@@ -294,14 +294,13 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
               )
             else if (task.isDone)
               const JourneyTag(
-                label: 'خلصت',
+                label: 'منجزة',
                 color: AarastV3Color.mint,
                 soft: AarastV3Color.mintSoft,
               )
             else if (late)
               JourneyTag(
-                label:
-                    'متأخرة ${arabicDays(lateDays)}',
+                label: 'متأخرة ${arabicDays(lateDays)}',
                 color: AarastV3Color.danger,
                 soft: AarastV3Color.dangerSoft,
               ),
@@ -312,7 +311,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
             ),
             if (task.isPrivate)
               const JourneyTag(
-                label: 'ما يشوفها غيرك',
+                label: 'لا يراها غيرك',
                 color: AarastV3Color.textMuted,
                 soft: AarastV3Color.line,
               ),
@@ -337,7 +336,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
               ),
               _Fact(
                 icon: LucideIcons.user,
-                label: 'مين',
+                label: 'المسؤول',
                 value: mine
                     ? context.say('أنت', 'أنتِ')
                     : task.directionalResponsibleLabel,
@@ -369,7 +368,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                 JourneyTextAction(
                   key: const ValueKey('task-detail-reminder'),
                   label: task.reminderAt == null
-                      ? context.say('ذكّرني بوقت', 'ذكّريني بوقت')
+                      ? context.say('ذكّرني في وقت', 'ذكّرني في وقت')
                       : context.say('غيّر التذكير', 'غيّري التذكير'),
                   onPressed: provider.isSubmitting
                       ? null
@@ -381,7 +380,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                 if (task.reminderAt != null)
                   JourneyTextAction(
                     key: const ValueKey('task-detail-reminder-remove'),
-                    label: context.say('شيل التذكير', 'شيلي التذكير'),
+                    label: context.say('أزل التذكير', 'أزيلي التذكير'),
                     color: AarastV3Color.textMuted,
                     onPressed: provider.isSubmitting
                         ? null
@@ -401,7 +400,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                 Expanded(
                   child: Text(
                     task.checklistDoneCount == steps.length
-                        ? 'كل الخطوات خلصت'
+                        ? 'كل الخطوات منجزة'
                         : '${task.checklistDoneCount} من ${steps.length} جاهزة',
                     style: JourneyType.of(
                       JourneyType.lead,
@@ -436,8 +435,8 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           const JourneyNote(
             key: ValueKey('task-fireworks-safety'),
             text:
-                'واحد بس يشعّلها، والأطفال بعيد. انتبهوا للعيون والأيدي، '
-                'فرحتك ما تستاهل إصابة.',
+                'واحد فقط يشعلها، والأطفال بعيدون. انتبهوا للعيون والأيدي، '
+                'ففرحتك لا تستحق إصابة.',
             icon: LucideIcons.shieldAlert,
             color: AarastV3Color.danger,
             soft: AarastV3Color.dangerSoft,
@@ -499,12 +498,12 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     if (!ok) {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نقفل المهمة',
+        provider.errorMessage ?? 'لم نتمكن من إنجاز المهمة',
       );
       return;
     }
     _pulse(provider);
-    AarastToast.showSuccess(context, 'خلصت ${task.title}');
+    AarastToast.showSuccess(context, 'أُنجزت ${task.title}');
     _back();
   }
 
@@ -524,7 +523,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نحفظ التغيير',
+        provider.errorMessage ?? 'لم نتمكن من حفظ التغيير',
       );
     }
   }
@@ -545,7 +544,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نغيّر الموعد',
+        provider.errorMessage ?? 'لم نتمكن من تغيير الموعد',
       );
     }
   }
@@ -589,7 +588,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     if (finance.loadedPlanId != widget.weddingPlanId) {
       AarastToast.showError(
         context,
-        finance.loadErrorMessage ?? 'ما قدرنا نقرأ بنود المال الحين',
+        finance.loadErrorMessage ?? 'لم نتمكن من قراءة بنود المال الآن',
       );
       return;
     }
@@ -615,13 +614,13 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
       if (wasOpen && now.isNotEmpty && now.first.isDone) {
         AarastToast.showSuccess(
           context,
-          'البند محجوز من قبل، فخلصت المهمة على طول',
+          'البند محجوز من قبل، فأُنجزت المهمة فورًا',
         );
       }
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نربط المهمة',
+        provider.errorMessage ?? 'لم نتمكن من ربط المهمة',
       );
     }
   }
@@ -664,12 +663,12 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
         if (!deleted) {
           AarastToast.showError(
             context,
-            provider.errorMessage ?? 'ما قدرنا نحذف المهمة',
+            provider.errorMessage ?? 'لم نتمكن من حذف المهمة',
           );
           return;
         }
         _pulse(provider);
-        AarastToast.showSuccess(context, 'انحذفت المهمة');
+        AarastToast.showSuccess(context, 'حُذفت المهمة');
         _back();
     }
   }

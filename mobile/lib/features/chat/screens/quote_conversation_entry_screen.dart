@@ -90,8 +90,8 @@ class _QuoteConversationEntryScreenState
               phase: JourneyListPhase.empty,
               section: JourneySection.providers,
               emptyIcon: LucideIcons.messageCircle,
-              emptyTitle: 'هذي المحادثة ما عادت مفتوحة',
-              emptyMessage: 'الطلب انشال، أو هو لخطة ثانية غير المفتوحة الحين.',
+              emptyTitle: 'هذه المحادثة لم تعد مفتوحة',
+              emptyMessage: 'حُذف الطلب، أو هو لخطة أخرى غير المفتوحة الآن.',
             )
           else
             JourneyListState(

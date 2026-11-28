@@ -30,7 +30,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('guest-group-all')));
     await tester.pumpAndSettle();
-    expect(find.text('كل الضيوف · 120 ضيف'), findsOneWidget);
+    expect(find.text('كل الضيوف · 120 ضيفًا'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('ياسين آخر واحد'),
@@ -70,7 +70,7 @@ void main() {
       find.byKey(const ValueKey('guest-group-back')).hitTestable(),
       findsOneWidget,
     );
-    expect(find.text('كل الضيوف · 60 ضيف'), findsOneWidget);
+    expect(find.text('كل الضيوف · 60 ضيفًا'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('guest-filter-all')).hitTestable(),
       findsOneWidget,

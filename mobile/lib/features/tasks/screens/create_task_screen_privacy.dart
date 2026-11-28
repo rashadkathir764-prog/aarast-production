@@ -13,8 +13,8 @@ extension _CreateTaskPrivacy on _CreateTaskScreenState {
           key: const ValueKey('task-private-banner'),
           // The partner is the plan's other side: the bride in the groom's.
           text: context.planWord(
-            'ما يشوفها غيرك، حتى شريكتك، ولا تدخل في أرقامها.',
-            'ما يشوفها غيرك، حتى شريكك، ولا تدخل في أرقامه.',
+            'لا يراها غيرك، حتى شريكتك، ولا تدخل في أرقامها.',
+            'لا يراها غيركِ، حتى شريكك، ولا تدخل في أرقامه.',
           ),
           icon: LucideIcons.lock,
         ),
@@ -51,7 +51,7 @@ extension _CreateTaskPrivacy on _CreateTaskScreenState {
             style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
           ),
           subtitle: Text(
-            'ما يشوفها غيرك، حتى المشاركين',
+            'لا يراها غيرك، حتى المشاركون',
             style: JourneyType.of(
               JourneyType.small,
               color: AarastV3Color.textMuted,
@@ -89,8 +89,8 @@ extension _CreateTaskPrivacy on _CreateTaskScreenState {
         title: Text(context.say('تشاركها مع الخطة؟', 'تشاركينها مع الخطة؟')),
         content: Text(
           context.planWord(
-            'بتشوفها شريكتك وتدخل في مهام الخطة، وما ترجع خاصة بعدها.',
-            'بيشوفها شريكك وتدخل في مهام الخطة، وما ترجع خاصة بعدها.',
+            'ستراها شريكتك وتدخل في مهام الخطة، ولا تعود خاصة بعدها.',
+            'سيراها شريكك وتدخل في مهام الخطة، ولا تعود خاصة بعدها.',
           ),
         ),
         actions: [
@@ -114,7 +114,7 @@ extension _CreateTaskPrivacy on _CreateTaskScreenState {
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نشاركها',
+        provider.errorMessage ?? 'لم نتمكن من مشاركتها',
       );
     }
   }

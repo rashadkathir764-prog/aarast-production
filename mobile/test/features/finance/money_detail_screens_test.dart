@@ -56,16 +56,16 @@ void main() {
                   weddingPlanId: 'plan-1',
                   costId: 'cost-1',
                 ),
-                errorTitle: 'ما قدرنا نجيبها',
-                absentTitle: 'هذا الاتفاق ما عاد موجود',
+                errorTitle: 'لم نتمكن من تحميلها',
+                absentTitle: 'هذا الاتفاق لم يعد موجودًا',
               ),
               (
                 screen: const RecordCostPaymentScreen(
                   weddingPlanId: 'plan-1',
                   costId: 'cost-1',
                 ),
-                errorTitle: 'ما قدرنا نجيبها',
-                absentTitle: 'هذا الاتفاق ما عاد موجود',
+                errorTitle: 'لم نتمكن من تحميلها',
+                absentTitle: 'هذا الاتفاق لم يعد موجودًا',
               ),
               (
                 screen: const CostPaymentDetailsScreen(
@@ -73,8 +73,8 @@ void main() {
                   paymentId: 'payment-1',
                   costId: 'cost-1',
                 ),
-                errorTitle: 'ما قدرنا نجيبها',
-                absentTitle: 'هذي الدفعة ما عاد موجودة',
+                errorTitle: 'لم نتمكن من تحميلها',
+                absentTitle: 'هذه الدفعة لم تعد موجودة',
               ),
               (
                 screen: const PayPaymentScheduleScreen(
@@ -82,8 +82,8 @@ void main() {
                   costId: 'cost-1',
                   scheduleId: 'schedule-1',
                 ),
-                errorTitle: 'ما قدرنا نجيبها',
-                absentTitle: 'هذا الموعد ما عاد موجود',
+                errorTitle: 'لم نتمكن من تحميلها',
+                absentTitle: 'هذا الموعد لم يعد موجودًا',
               ),
             ];
 
@@ -95,7 +95,7 @@ void main() {
           );
           expect(find.text(item.errorTitle), findsOneWidget, reason: '$item');
           expect(find.text(item.absentTitle), findsNothing, reason: '$item');
-          expect(find.text('جرّب مرة ثانية'), findsOneWidget, reason: '$item');
+          expect(find.text('أعد المحاولة'), findsOneWidget, reason: '$item');
           expect(tester.takeException(), isNull, reason: '$item');
         }
       },
@@ -120,13 +120,13 @@ void main() {
         await tester.tap(find.byTooltip('المزيد'));
         await tester.pumpAndSettle();
         expect(find.text('تعديل الاتفاق'), findsOneWidget);
-        expect(find.text('شيل الاتفاق'), findsOneWidget);
+        expect(find.text('أزل الاتفاق'), findsOneWidget);
         await tester.tapAt(const Offset(8, 8));
         await tester.pumpAndSettle();
 
         await tester.scrollUntilVisible(find.text('جدول الدفعات'), 240);
         expect(find.text('جدول الدفعات'), findsOneWidget);
-        expect(find.text('أضف موعد'), findsOneWidget);
+        expect(find.text('أضف موعدًا'), findsOneWidget);
 
         await tester.scrollUntilVisible(find.text('التفاصيل'), 240);
         expect(find.text('التفاصيل'), findsOneWidget);
@@ -147,7 +147,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('cost-remove')));
       await tester.pumpAndSettle();
 
-      expect(find.text('ما تقدر تشيل قاعة الحفل'), findsOneWidget);
+      expect(find.text('لا يمكنك إزالة قاعة الحفل'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('cost-remove-reverseFirst')),
         findsOneWidget,
@@ -158,7 +158,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('cost-remove-confirm')),
-          matching: find.text('اعكس الدفعة أول'),
+          matching: find.text('اعكس الدفعة أولًا'),
         ),
         findsOneWidget,
       );
@@ -191,7 +191,7 @@ void main() {
       final empty = find.byKey(const ValueKey('cost-schedules-empty'));
       await tester.ensureVisible(empty);
       expect(
-        find.descendant(of: empty, matching: find.text('أضف موعد')),
+        find.descendant(of: empty, matching: find.text('أضف موعدًا')),
         findsOneWidget,
       );
     });
@@ -220,7 +220,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('لمين'), findsOneWidget);
+      expect(find.text('لمن'), findsOneWidget);
       expect(find.text('تحويل'), findsOneWidget);
 
       final reverse = find.byKey(const ValueKey('payment-reverse'));
@@ -238,7 +238,7 @@ void main() {
       expect(find.text('تعكس الدفعة؟'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('payment-reverse-confirm')));
       await tester.pumpAndSettle();
-      expect(find.text('اكتب ليش تعكسها'), findsOneWidget);
+      expect(find.text('اكتب سبب عكسها'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -256,8 +256,8 @@ void main() {
       );
 
       // x14: struck through, why, and nothing left to reverse.
-      expect(find.text('انعكست'), findsWidgets);
-      expect(find.text('ما تنحسب في أي رقم'), findsOneWidget);
+      expect(find.text('عُكست'), findsWidgets);
+      expect(find.text('لا تُحسب في أي رقم'), findsOneWidget);
       expect(find.text('سجلتها على الاتفاق الغلط'), findsOneWidget);
       expect(find.byKey(const ValueKey('payment-reverse')), findsNothing);
       expect(
@@ -394,7 +394,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('payment-schedule-remove')));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('تشيل موعد'), findsOneWidget);
+      expect(find.textContaining('تحذف موعد'), findsOneWidget);
       expect(api.deleted, isEmpty);
       await tester.tap(
         find.byKey(const ValueKey('payment-schedule-remove-confirm')),
@@ -420,7 +420,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('journey-sheet-handle')), findsNothing);
-      expect(find.text('أضف موعد'), findsNothing);
+      expect(find.text('أضف موعدًا'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -514,7 +514,7 @@ void main() {
         provider: finance,
       );
 
-      expect(find.textContaining('باقي عليك ••••'), findsOneWidget);
+      expect(find.textContaining('المتبقي عليك ••••'), findsOneWidget);
     });
 
     // J1-17: the payment screen says whose the rest is, as «الملخص» does.
@@ -532,8 +532,8 @@ void main() {
           readerIsOwner: false,
         ),
       );
-      expect(find.textContaining('باقي عليه '), findsOneWidget);
-      expect(find.textContaining('باقي عليك'), findsNothing);
+      expect(find.textContaining('المتبقي عليه '), findsOneWidget);
+      expect(find.textContaining('المتبقي عليك'), findsNothing);
     });
 
     testWidgets('a helper who pays too much is told it is more than the '
@@ -554,8 +554,8 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('payment-save')));
       await tester.tap(find.byKey(const ValueKey('payment-save')));
       await tester.pumpAndSettle();
-      expect(find.textContaining('أكثر من الباقي عليه'), findsOneWidget);
-      expect(find.textContaining('الباقي عليك'), findsNothing);
+      expect(find.textContaining('أكثر من المتبقي عليه'), findsOneWidget);
+      expect(find.textContaining('المتبقي عليك'), findsNothing);
     });
 
     // The design critique's blocker م1 (2026-11-14): the form said «باقي 1.3
@@ -579,12 +579,12 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('payment-save')));
       await tester.tap(find.byKey(const ValueKey('payment-save')));
       await tester.pumpAndSettle();
-      expect(find.textContaining('أكثر من الباقي'), findsOneWidget);
+      expect(find.textContaining('أكثر من المتبقي'), findsOneWidget);
       expect(find.textContaining('(1,250,000'), findsOneWidget);
       expect(find.textContaining('1.3'), findsNothing);
     });
 
-    testWidgets('a helper in the bride\'s plan reads «باقي عليها»', (
+    testWidgets('a helper in the bride\'s plan reads «المتبقي عليها»', (
       tester,
     ) async {
       await _pumpMoneyScreen(
@@ -599,7 +599,7 @@ void main() {
           readerIsOwner: false,
         ),
       );
-      expect(find.textContaining('باقي عليها '), findsOneWidget);
+      expect(find.textContaining('المتبقي عليها '), findsOneWidget);
     });
 
     // D59: an agreement the family pays is not the owner's to owe.
@@ -618,11 +618,11 @@ void main() {
           readerIsOwner: true,
         ),
       );
-      expect(find.textContaining('باقي على الوالد '), findsOneWidget);
-      expect(find.textContaining('باقي عليك'), findsNothing);
+      expect(find.textContaining('المتبقي على الوالد '), findsOneWidget);
+      expect(find.textContaining('المتبقي عليك'), findsNothing);
     });
 
-    testWidgets('the owner reads «باقي عليك» on the payment screen', (
+    testWidgets('the owner reads «المتبقي عليك» on the payment screen', (
       tester,
     ) async {
       await _pumpMoneyScreen(
@@ -633,7 +633,7 @@ void main() {
         ),
         profile: JourneyProfile.bride,
       );
-      expect(find.textContaining('باقي عليك '), findsOneWidget);
+      expect(find.textContaining('المتبقي عليكِ '), findsOneWidget);
     });
 
     testWidgets('«أخفِ المبالغ» hides what the payment form offers', (
@@ -651,7 +651,7 @@ void main() {
         provider: finance,
       );
 
-      expect(find.text('الباقي كامل · ••••'), findsOneWidget);
+      expect(find.text('المتبقي كاملًا · ••••'), findsOneWidget);
       // No figure is spelled; only the typed field keeps its currency label.
       expect(
         find.textContaining(RegExp(r'\d[\d,.]* *(ألف|مليون)? *ر\.ي')),
@@ -802,14 +802,14 @@ void main() {
         await tester.enterText(find.byType(EditableText).first, '900');
         await tester.tap(save);
         await tester.pump();
-        expect(find.textContaining('أكثر من الباقي عليك'), findsOneWidget);
+        expect(find.textContaining('أكثر من المتبقي عليك'), findsOneWidget);
 
         await tester.enterText(find.byType(EditableText).first, '500');
         await tester.pump();
         expect(find.textContaining('خمسمئة'), findsOneWidget);
-        expect(find.textContaining('أكثر من الباقي'), findsNothing);
+        expect(find.textContaining('أكثر من المتبقي'), findsNothing);
 
-        // «الباقي كامل» fills the whole remainder.
+        // «المتبقي كاملًا» fills the whole remainder.
         await tester.tap(
           find.byKey(const ValueKey('payment-amount-remaining')),
         );
@@ -847,7 +847,7 @@ void main() {
       await _pumpMoneyRouter(tester, router, api: api);
       router.push('/money/pay');
       await tester.pumpAndSettle();
-      expect(find.text('يندفع الموعد كامل'), findsOneWidget);
+      expect(find.text('يُدفع الموعد كاملًا'), findsOneWidget);
       final save = find.byKey(const ValueKey('payment-save'));
       await tester.ensureVisible(save);
       await tester.tap(save);
@@ -874,7 +874,7 @@ void main() {
         expect(amount, findsOneWidget);
         expect(find.text('400'), findsOneWidget);
         expect(find.textContaining('المتفق في موعد'), findsOneWidget);
-        expect(find.text('يندفع الموعد كامل'), findsOneWidget);
+        expect(find.text('يُدفع الموعد كاملًا'), findsOneWidget);
         for (final key in [
           'payment-move',
           'payment-remind',
@@ -887,20 +887,23 @@ void main() {
         await tester.enterText(amount, '100');
         await tester.pump();
         expect(
-          find.textContaining('تنسجل جزء من الموعد، ويبقى عليه 300'),
+          find.textContaining('تُسجَّل جزءًا من الموعد، ويبقى عليه 300'),
           findsOneWidget,
         );
         // More (within the 800 left): the date, and 200 off the rest.
         await tester.enterText(amount, '600');
         await tester.pump();
-        expect(find.textContaining('يندفع الموعد كامل، و200'), findsOneWidget);
+        expect(
+          find.textContaining('يُدفع الموعد كاملًا، و200'),
+          findsOneWidget,
+        );
         expect(find.byKey(const ValueKey('payment-save')), findsOneWidget);
 
-        // «اتفقتوا على موعد ثاني؟» opens the new-day sheet over it.
+        // «اتفقتم على موعد آخر؟» opens the new-day sheet over it.
         await tester.ensureVisible(find.byKey(const ValueKey('payment-move')));
         await tester.tap(find.byKey(const ValueKey('payment-move')));
         await tester.pumpAndSettle();
-        expect(find.text('اتفقتوا على موعد ثاني؟'), findsWidgets);
+        expect(find.text('اتفقتم على موعد آخر؟'), findsWidgets);
         expect(find.byKey(const ValueKey('money-move-save')), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
@@ -915,8 +918,8 @@ void main() {
           const CostDetailsScreen(weddingPlanId: 'plan-1', costId: 'cost-1'),
           api: api,
         );
-        await tester.scrollUntilVisible(find.text('أضف موعد'), 240);
-        await tester.tap(find.text('أضف موعد'));
+        await tester.scrollUntilVisible(find.text('أضف موعدًا'), 240);
+        await tester.tap(find.text('أضف موعدًا'));
         await tester.pumpAndSettle();
 
         final amount = find.byKey(const ValueKey('payment-schedule-amount'));
@@ -925,13 +928,13 @@ void main() {
         expect(find.text('ر.ي'), findsOneWidget);
         expect(find.text('YER'), findsNothing);
         // The sheet says what is left on the agreement.
-        expect(find.textContaining('باقي عليك'), findsOneWidget);
+        expect(find.textContaining('المتبقي عليك'), findsOneWidget);
 
         // 900 is more than the 800 left.
         await tester.enterText(amount, '900');
         await tester.tap(save);
         await tester.pumpAndSettle();
-        expect(find.textContaining('أكثر من الباقي عليك'), findsOneWidget);
+        expect(find.textContaining('أكثر من المتبقي عليك'), findsOneWidget);
         expect(find.text('اختر يوم الدفعة'), findsOneWidget);
         expect(api.created, isEmpty);
 
@@ -940,7 +943,7 @@ void main() {
         await tester.enterText(amount, '700');
         await tester.tap(save);
         await tester.pumpAndSettle();
-        expect(find.textContaining('أكثر من الباقي عليك'), findsNothing);
+        expect(find.textContaining('أكثر من المتبقي عليك'), findsNothing);
         expect(find.text('اختر يوم الدفعة'), findsOneWidget);
         expect(api.created, isEmpty);
         expect(tester.takeException(), isNull);
@@ -988,8 +991,8 @@ void main() {
         api: _FailingMoneyDetailsApi(),
       );
 
-      expect(find.text('ما سجلت دفعات بعد'), findsNothing);
-      expect(find.textContaining('مرة ثانية'), findsWidgets);
+      expect(find.text('لم تسجّل دفعات بعد'), findsNothing);
+      expect(find.textContaining('أعد المحاولة'), findsWidgets);
     });
 
     testWidgets('an item that fails to save says why and keeps the form', (
@@ -1013,7 +1016,7 @@ void main() {
       expect(find.text(_RefusedCategoryApi.refusal), findsOneWidget);
       expect(find.text('الذهب'), findsOneWidget);
       // A refused save is not a page that failed to refresh.
-      expect(find.text('ما قدرنا نحدّثها، وهذي آخر نسخة'), findsNothing);
+      expect(find.text('لم نتمكن من تحديثها، وهذه آخر نسخة'), findsNothing);
       await tester.pump(const Duration(seconds: 5));
     });
 

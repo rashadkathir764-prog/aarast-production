@@ -14,14 +14,14 @@ import '../utils/task_display.dart';
 /// «15 نوفمبر», or «كان موعدها 10 أكتوبر» once it is late.
 String taskWhenLabel(WeddingTask task, {DateTime? now}) {
   if (task.status == 'CANCELLED') return 'ملغية';
-  if (task.isDone) return 'خلصت';
+  if (task.isDone) return 'منجزة';
   final due = task.dueDate;
   if (due == null) return 'بدون موعد';
   // D11, RA-MO-25: whole days from today in Sana'a.
   final days = daysUntilPlanDay(due, now: now);
   if (days < 0) return 'كان موعدها ${formatArabicDayMonth(due)}';
   if (days == 0) return 'اليوم';
-  if (days == 1) return 'بكرة';
+  if (days == 1) return 'غدًا';
   if (days < 7) return formatArabicWeekday(due);
   return formatArabicDayMonth(due);
 }
@@ -72,7 +72,8 @@ class TaskRow extends StatelessWidget {
     final mine = task.isMineFor(selfUserId);
     final steps = task.checklist.isEmpty
         ? null
-        : '${task.checklistDoneCount} من ${task.checklist.length}';
+        // Critique مه1: a bare «1 من 3» said nothing of what was counted.
+        : 'الخطوات ${task.checklistDoneCount} من ${task.checklist.length}';
     final meta = [
       taskWhenLabel(task),
       if (showResponsible && !mine) responsible,
@@ -91,7 +92,7 @@ class TaskRow extends StatelessWidget {
               CustomSemanticsAction(
                 label: inactive
                     ? context.say('أعد فتحها', 'أعيدي فتحها')
-                    : 'خلصت',
+                    : 'أنجزتها',
               ): onToggle!,
             },
       child: AarastPressable(
@@ -171,7 +172,7 @@ class TaskRow extends StatelessWidget {
                             if (onToggle != null)
                               JourneyChip(
                                 key: ValueKey('task-finish-${task.id}'),
-                                label: context.say('خلصتها', 'خلصتيها'),
+                                label: context.say('أنجزتها', 'أنجزتِها'),
                                 icon: LucideIcons.check,
                                 selected: false,
                                 onTap: busy ? null : onToggle,

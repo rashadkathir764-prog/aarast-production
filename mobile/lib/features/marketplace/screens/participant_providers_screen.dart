@@ -74,8 +74,8 @@ class _ParticipantProvidersScreenState
               title: 'المزوّدون',
               status: [
                 if (title.isNotEmpty) title,
-                // B5: said to the reader as who they are.
-                context.say('تشوف بس', 'تشوفين بس'),
+                // B5: one neutral line, alike to him and her.
+                'للاطلاع فقط',
               ].join(' · '),
             ),
             const SizedBox(height: AarastV3Space.x3),
@@ -83,7 +83,7 @@ class _ParticipantProvidersScreenState
               key: const ValueKey('participant-providers-read-only'),
               text:
                   widget.memoryNote ??
-                  'المواعيد ومين محجوز. الأسعار والعروض عند ${widget.ownerWord}.',
+                  'المواعيد ومن حُجز. الأسعار والعروض عند ${widget.ownerWord}.',
               icon: LucideIcons.eye,
               color: AarastV3Color.textMuted,
               soft: AarastV3Color.paper,
@@ -108,8 +108,8 @@ class _ParticipantProvidersScreenState
                 phase: JourneyListPhase.empty,
                 section: JourneySection.providers,
                 emptyIcon: LucideIcons.store,
-                emptyTitle: 'ما فيه مزود محجوز بعد',
-                emptyMessage: 'لما ينحجز مزود يطلع هنا بيومه.',
+                emptyTitle: 'لا مزوّد محجوز بعد',
+                emptyMessage: 'حين يُحجز مزوّد يظهر هنا بيومه.',
               )
             else
               PlanReadBookingsCard(bookings: view.bookings),

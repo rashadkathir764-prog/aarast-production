@@ -156,7 +156,7 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
     if (kind == PlanAssistantKind.question && typed.isEmpty) {
       AarastToast.showError(
         context,
-        context.say('اكتب سؤالك أول.', 'اكتبي سؤالك أول.'),
+        context.say('اكتب سؤالك أولًا.', 'اكتبي سؤالك أولًا.'),
       );
       return;
     }
@@ -231,8 +231,8 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
       setState(() {
         _exchanges.remove(exchange);
         _askError = context.say(
-          'ما وصلتنا إجابة. جرّب مرة ثانية.',
-          'ما وصلتنا إجابة. جرّبي مرة ثانية.',
+          'لم تصلنا إجابة. أعد المحاولة.',
+          'لم تصلنا إجابة. أعيدي المحاولة.',
         );
       });
     } finally {
@@ -247,9 +247,9 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
     if (answer == null || exchange.reported) return;
     final reason = await showReportReasonSheet(
       context,
-      title: 'بلّغ عن الإجابة',
+      title: 'الإبلاغ عن الإجابة',
       note: 'فريق اعّرست يقرأ الإجابة وسببك، ويحسّن المساعد.',
-      reasons: const ['كلام مسيء', 'معلومة غلط أو تضر'],
+      reasons: const ['كلام مسيء', 'معلومة خاطئة أو مضرّة'],
       keyPrefix: 'assistant-report',
     );
     if (reason == null || !mounted) return;
@@ -264,15 +264,15 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
       );
       if (!mounted) return;
       setState(() => exchange.reported = true);
-      AarastToast.showSuccess(context, 'وصل بلاغك، وفريق اعّرست بيراجعه.');
+      AarastToast.showSuccess(context, 'وصل بلاغك، وسيراجعه فريق اعّرست.');
     } on ApiException catch (error) {
       if (!mounted) return;
       AarastToast.showError(
         context,
         error.serverCode == 'ASSISTANT_REPORT_LIMIT'
             ? context.say(
-                'عندك بلاغات كثير ما راجعها الفريق بعد. جرّب بعدين.',
-                'عندك بلاغات كثير ما راجعها الفريق بعد. جرّبي بعدين.',
+                'عندك بلاغات كثيرة لم يراجعها الفريق بعد. حاول لاحقًا.',
+                'عندك بلاغات كثيرة لم يراجعها الفريق بعد. حاولي لاحقًا.',
               )
             : error.message,
       );
@@ -281,8 +281,8 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
         AarastToast.showError(
           context,
           context.say(
-            'ما قدرنا نرسل البلاغ. جرّب مرة ثانية.',
-            'ما قدرنا نرسل البلاغ. جرّبي مرة ثانية.',
+            'لم نتمكن من إرسال البلاغ. أعد المحاولة.',
+            'لم نتمكن من إرسال البلاغ. أعيدي المحاولة.',
           ),
         );
       }
@@ -291,7 +291,7 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
 
   Future<void> _copy(String text) async {
     await Clipboard.setData(ClipboardData(text: text));
-    if (mounted) AarastToast.showSuccess(context, 'انسخت الإجابة');
+    if (mounted) AarastToast.showSuccess(context, 'نُسخت الإجابة');
   }
 
   void _goBack() {
@@ -318,8 +318,8 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
                 JourneySubHeader(
                   title: context.say('اسأل اعّرست', 'اسألي اعّرست'),
                   subtitle: context.say(
-                    'يجاوبك من خطتك أنت، وما يخترع أسعار',
-                    'يجاوبك من خطتك أنتِ، وما يخترع أسعار',
+                    'يجيبك من خطتك أنت، ولا يخترع أسعارًا',
+                    'يجيبكِ من خطتك أنتِ، ولا يخترع أسعارًا',
                   ),
                   onBack: _goBack,
                 ),
@@ -368,7 +368,7 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
       return const [
         JourneyNote(
           key: ValueKey('assistant-off'),
-          text: 'المساعد مش شغّال في هذي النسخة بعد.',
+          text: 'المساعد غير مفعّل في هذه النسخة بعد.',
           icon: LucideIcons.info,
         ),
       ];
@@ -377,7 +377,7 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
       return const [
         JourneyNote(
           key: ValueKey('assistant-not-allowed'),
-          text: 'المساعد لصاحب الخطة وشريكه بس.',
+          text: 'المساعد لصاحب الخطة وشريكه فقط.',
           icon: LucideIcons.lock,
         ),
       ];
@@ -420,7 +420,7 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
             const SizedBox(width: AarastV3Space.x2),
             Expanded(
               child: Text(
-                'يفكّر… ممكن ياخذ دقيقة',
+                'يفكّر… قد يستغرق دقيقة',
                 style: JourneyType.of(
                   JourneyType.body,
                   color: AarastV3Color.textMuted,
@@ -443,8 +443,8 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
           icon: LucideIcons.wifiOff,
           color: AarastV3Color.textMuted,
           soft: AarastV3Color.line,
-          title: 'المساعد يحتاج نت',
-          line: 'كل شيء ثاني شغّال بدون نت.',
+          title: 'المساعد يحتاج اتصالًا',
+          line: 'كل ما عداه يعمل بلا اتصال.',
         ),
       if (_stop == _Stop.limit || exhausted)
         _StopCard(
@@ -452,17 +452,17 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
           icon: LucideIcons.gauge,
           color: AarastV3Color.brandAccentStrong,
           soft: AarastV3Color.brandAccentSoft,
-          title: 'خلصت أسئلة اليوم',
+          title: 'انتهت أسئلة اليوم',
           line:
               '${context.say('استخدمت', 'استخدمتِ')} الـ${status.dailyLimit}. '
-              '${context.say('ترجع', 'ترجعين')} بكرة الساعة 12 الليل.',
+              '${context.say('عُد', 'عودي')} بعد منتصف الليل.',
         ),
       if (!exhausted && _stop != _Stop.limit)
         Row(
           children: [
             Expanded(
               child: Text(
-                'باقي لك اليوم ${arabicCount(status.remainingToday, one: 'سؤال واحد', two: 'سؤالين', few: 'أسئلة', many: 'سؤال')}',
+                'بقي لك اليوم ${arabicCount(status.remainingToday, one: 'سؤال واحد', two: 'سؤالان', few: 'أسئلة', many: 'سؤالًا')}',
                 key: const ValueKey('assistant-remaining'),
                 style: JourneyType.of(
                   JourneyType.small,
@@ -604,8 +604,8 @@ class _AnswerCard extends StatelessWidget {
             const SizedBox(height: AarastV3Space.x2),
             Text(
               context.say(
-                'الجواب طويل، اسأل بشكل أضيق',
-                'الجواب طويل، اسألي بشكل أضيق',
+                'الإجابة طويلة، حدّد سؤالك أكثر',
+                'الإجابة طويلة، حدّدي سؤالك أكثر',
               ),
               key: const ValueKey('assistant-truncated'),
               style: JourneyType.of(
@@ -618,7 +618,7 @@ class _AnswerCard extends StatelessWidget {
           if (!answer.declined && !answer.marketDataAvailable) ...[
             const SizedBox(height: AarastV3Space.x2),
             Text(
-              'ما عندنا أسعار سوق لمدينتك بعد، فالأرقام هنا من خطتك بس.',
+              'ليس عندنا أسعار سوق لمدينتك بعد، فالأرقام هنا من خطتك فقط.',
               key: const ValueKey('assistant-no-market'),
               style: JourneyType.of(
                 JourneyType.small,
@@ -642,7 +642,7 @@ class _AnswerCard extends StatelessWidget {
                       key: const ValueKey('assistant-reported'),
                       padding: const EdgeInsets.only(top: AarastV3Space.x2),
                       child: Text(
-                        'بلّغت عنها، والفريق بيراجعها.',
+                        'بلّغت عنها، وسيراجعها الفريق.',
                         style: JourneyType.of(
                           JourneyType.small,
                           color: AarastV3Color.textMuted,
@@ -651,7 +651,7 @@ class _AnswerCard extends StatelessWidget {
                     )
                   : JourneyTextAction(
                       key: const ValueKey('assistant-report'),
-                      label: 'بلّغ عن الإجابة',
+                      label: 'الإبلاغ عن الإجابة',
                       icon: LucideIcons.flag,
                       color: AarastV3Color.textMuted,
                       onPressed: onReport,
@@ -848,7 +848,7 @@ class _ConsentSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return JourneySheetBody(
       title: 'المساعد الذكي',
-      subtitle: 'يفهم سؤالك ويجاوبك من خطتك',
+      subtitle: 'يفهم سؤالك ويجيبك من خطتك',
       children: [
         JourneyBox(
           padding: const EdgeInsets.symmetric(
@@ -860,29 +860,29 @@ class _ConsentSheet extends StatelessWidget {
               _row(
                 context,
                 LucideIcons.send,
-                'سؤالك وملخص خطتك يروحون لخدمة Claude من Anthropic تفهمه: المدينة والموعد، والميزانية وبنودها، والعروض، وعدد الضيوف والمهام',
+                'سؤالك وملخص خطتك يُرسلان إلى خدمة Claude من Anthropic لتفهمه: المدينة والموعد، والميزانية وبنودها، والعروض، وعدد الضيوف والمهام',
               ),
               // Item 8: item names go as written, so «no name at all»
               // was not true.
               _row(
                 context,
                 LucideIcons.eyeOff,
-                'ما نرسل أسماء الأشخاص، وأسماء البنود تروح كما كتبتها. ولا رقم جوال، ولا اسم الخطة ولا مهامها',
+                'لا نرسل أسماء الأشخاص، وأسماء البنود تُرسل كما كتبتها. ولا نرسل رقم جوال، ولا اسم الخطة ولا مهامها',
               ),
               _row(
                 context,
                 LucideIcons.users,
-                'أرقام مال الخطة ما تروح مع سؤال الشريك إلا بموافقة صاحب الخطة',
+                'أرقام مال الخطة لا تُرسل مع سؤال الشريك إلا بموافقة صاحب الخطة',
               ),
               _row(
                 context,
                 LucideIcons.checkCircle2,
-                'ما نحفظ أسئلتك ولا الإجابات، بس تاريخ موافقتك، وما يتغيّر شيء في خطتك',
+                'لا نحفظ أسئلتك ولا الإجابات، بل تاريخ موافقتك فقط، ولا يتغيّر شيء في خطتك',
               ),
               _row(
                 context,
                 LucideIcons.clock,
-                'عند Anthropic تنحفظ حسب سياسة خدمتها، وما تدرّب عليها نماذجها',
+                'عند Anthropic تُحفظ حسب سياسة خدمتها، ولا تُدرَّب عليها نماذجها',
               ),
               _row(
                 context,
@@ -890,9 +890,9 @@ class _ConsentSheet extends StatelessWidget {
                 arabicCount(
                   dailyLimit,
                   one: 'سؤال واحد في اليوم',
-                  two: 'سؤالين في اليوم',
+                  two: 'سؤالان في اليوم',
                   few: 'أسئلة في اليوم',
-                  many: 'سؤال في اليوم',
+                  many: 'سؤالًا في اليوم',
                 ),
               ),
             ],
@@ -901,7 +901,7 @@ class _ConsentSheet extends StatelessWidget {
         const SizedBox(height: AarastV3Space.x4),
         JourneyButton(
           key: const ValueKey('assistant-consent-agree'),
-          label: context.say('شغّل المساعد', 'شغّلي المساعد'),
+          label: context.say('فعّل المساعد', 'فعّلي المساعد'),
           icon: LucideIcons.sparkles,
           expand: true,
           large: true,
@@ -910,7 +910,7 @@ class _ConsentSheet extends StatelessWidget {
         const SizedBox(height: AarastV3Space.x1),
         Center(
           child: JourneyTextAction(
-            label: 'مش الحين',
+            label: 'ليس الآن',
             onPressed: () => Navigator.of(context).pop(false),
           ),
         ),

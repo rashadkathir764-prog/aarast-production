@@ -22,7 +22,7 @@ class SharingApi {
   final OfflineReads _reads;
   final OfflineWrites _writes;
 
-  static const _reachesSomeone = 'هذا يوصل لشخص ثاني، فيحتاج النت.';
+  static const _reachesSomeone = 'هذا يصل إلى شخص آخر، فيحتاج اتصالًا.';
 
   Future<PlanAccessPermissions> getMyPlanPermissions(
     String weddingPlanId,
@@ -87,7 +87,7 @@ class SharingApi {
   }) async {
     final normalizedPhone = _normalizePhone(phone);
     final json = await _writes.serverOnly(
-      reason: 'الدعوة تُرسل من رقم اعّرست، فتحتاج النت.',
+      reason: 'الدعوة تُرسل من رقم اعّرست، فتحتاج اتصالًا.',
       method: 'POST',
       path: '/api/v1/wedding-plans/$weddingPlanId/invites',
       body: {
@@ -135,7 +135,7 @@ class SharingApi {
     ParticipantGender? gender,
   }) async {
     final json = await _writes.serverOnly(
-      reason: 'التذكير يُرسل من رقم اعّرست، فيحتاج النت.',
+      reason: 'التذكير يُرسل من رقم اعّرست، فيحتاج اتصالًا.',
       method: 'POST',
       path: '/api/v1/wedding-plans/$weddingPlanId/invites/$inviteId/reissue',
       body: {
@@ -156,7 +156,7 @@ class SharingApi {
 
   Future<PlanInvite> getInvite(String token) async {
     final json = await _writes.serverOnly(
-      reason: 'قراءة الدعوة تحتاج النت.',
+      reason: 'قراءة الدعوة تحتاج اتصالًا.',
       method: 'GET',
       path: '/api/v1/invites/$token',
     );
@@ -173,7 +173,7 @@ class SharingApi {
 
   Future<AcceptedPlanInvite> acceptInvite(String token) async {
     final json = await _writes.serverOnly(
-      reason: 'القبول يسجّلك في الخطة، فيحتاج النت.',
+      reason: 'القبول يسجّلك في الخطة، فيحتاج اتصالًا.',
       method: 'POST',
       path: '/api/v1/invites/$token/accept',
     );
@@ -245,7 +245,7 @@ class SharingApi {
     required String clientRequestId,
   }) async {
     await _writes.serverOnly(
-      reason: 'الخروج من الخطة يحتاج النت.',
+      reason: 'الخروج من الخطة يحتاج اتصالًا.',
       method: 'DELETE',
       path: '/api/v1/wedding-plans/$weddingPlanId/members/me',
       body: {

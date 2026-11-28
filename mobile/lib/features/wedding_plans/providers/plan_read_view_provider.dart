@@ -48,7 +48,7 @@ class PlanReadViewProvider extends ChangeNotifier with SessionScopedNotifier {
       }
     } catch (_) {
       if (generation == _loadGeneration && !isSessionDisposed) {
-        _errorMessage = 'ما قدرنا نجيب الخطة.';
+        _errorMessage = 'لم نتمكن من تحميل الخطة.';
       }
     } finally {
       if (generation == _loadGeneration && !isSessionDisposed) {

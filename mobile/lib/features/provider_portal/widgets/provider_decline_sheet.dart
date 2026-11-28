@@ -14,10 +14,10 @@ import 'provider_request_parts.dart';
 /// tells the customer «اعتذر … مشغول ذاك اليوم»; it also picks the polite
 /// line the customer reads in the chat.
 enum ProviderDeclineReason {
-  busy('مشغول ذاك اليوم', 'BUSY_THAT_DAY'),
+  busy('مشغول ذلك اليوم', 'BUSY_THAT_DAY'),
   area('خارج منطقتي', 'OUT_OF_AREA'),
-  service('ما أقدم هذي الخدمة', 'NOT_MY_SERVICE'),
-  other('سبب ثاني', 'OTHER');
+  service('لا أقدّم هذه الخدمة', 'NOT_MY_SERVICE'),
+  other('سبب آخر', 'OTHER');
 
   const ProviderDeclineReason(this.label, this.code);
 
@@ -29,16 +29,17 @@ enum ProviderDeclineReason {
 
 /// The line the customer reads in the chat for [reason].
 String providerDeclineMessage(ProviderDeclineReason reason, DateTime? day) {
-  const blessing = 'الله يتمم لك على خير.';
+  const blessing = 'أتمّ الله لكم على خير.';
   return switch (reason) {
     ProviderDeclineReason.busy =>
       day == null
-          ? 'نعتذر، ما نقدر ذاك اليوم. $blessing'
-          : 'نعتذر، ما نقدر ليلة ${formatArabicDayMonth(day)}. $blessing',
+          ? 'نعتذر، لا نستطيع في ذلك اليوم. $blessing'
+          : 'نعتذر، لا نستطيع ليلة ${formatArabicDayMonth(day)}. $blessing',
     ProviderDeclineReason.area =>
-      'نعتذر، مكان العرس خارج منطقة شغلنا. $blessing',
-    ProviderDeclineReason.service => 'نعتذر، ما نقدم هذي الخدمة. $blessing',
-    ProviderDeclineReason.other => 'نعتذر، ما نقدر نخدمك هذي المرة. $blessing',
+      'نعتذر، مكان العرس خارج منطقة عملنا. $blessing',
+    ProviderDeclineReason.service => 'نعتذر، لا نقدّم هذه الخدمة. $blessing',
+    ProviderDeclineReason.other =>
+      'نعتذر، لا نستطيع خدمتكم هذه المرة. $blessing',
   };
 }
 
@@ -104,7 +105,7 @@ class _ProviderDeclineSheetState extends State<_ProviderDeclineSheet> {
             key: Key('provider-decline-${option.name}'),
             title: option.label,
             subtitle: option == ProviderDeclineReason.busy && canClose
-                ? 'ونقفل ليلة ${formatArabicWeekday(_day!)} في تقويمك'
+                ? 'ونغلق ليلة ${formatArabicWeekday(_day!)} في تقويمك'
                 : null,
             selected: option == reason,
             onTap: _busy ? null : () => setState(() => _reason = option),
@@ -119,7 +120,7 @@ class _ProviderDeclineSheetState extends State<_ProviderDeclineSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'اللي يوصل $first',
+                  'ما يصل إلى $first',
                   style: JourneyType.of(
                     JourneyType.small,
                     color: AarastV3Color.textMuted,
@@ -179,8 +180,7 @@ class _ProviderDeclineSheetState extends State<_ProviderDeclineSheet> {
         setState(() {
           _busy = false;
           _error =
-              chat.errorMessage ??
-              'ما قدرنا نرسل الاعتذار. مرة ثانية غالبًا تمشي.';
+              chat.errorMessage ?? 'لم نتمكن من إرسال الاعتذار. أعد المحاولة.';
         });
         return;
       }
@@ -199,8 +199,7 @@ class _ProviderDeclineSheetState extends State<_ProviderDeclineSheet> {
       setState(() {
         _busy = false;
         _error =
-            dashboard.errorMessage ??
-            'ما قدرنا نقفل الطلب. مرة ثانية غالبًا تمشي.';
+            dashboard.errorMessage ?? 'لم نتمكن من إغلاق الطلب. أعد المحاولة.';
       });
       return;
     }
@@ -213,7 +212,7 @@ class _ProviderDeclineSheetState extends State<_ProviderDeclineSheet> {
       // holds it, so the calendar would refuse to close it too.
       AarastToast.showInfo(
         context,
-        'وصل اعتذارك. اليوم ما انقفل، عندك فيه حجز مؤكد.',
+        'وصل اعتذارك. لم يُغلق اليوم، فعندك فيه حجز مؤكد.',
       );
     }
     Navigator.of(context).pop(true);

@@ -23,8 +23,8 @@ const KIND_LABELS: Record<string, string> = {
   PLAN: 'خطة عمل حتى يوم العرس',
   BUDGET_SPLIT: 'وزّع لي الميزانية',
   COMPARE_QUOTES: 'قارن عروض الأسعار',
-  CHEAPER: 'وين أوفر؟',
-  FORGOTTEN: 'ايش نسيت؟',
+  CHEAPER: 'أين أوفّر؟',
+  FORGOTTEN: 'ماذا نسيت؟',
   NEGOTIATION: 'اكتب رسالة تفاوض',
   QUESTION: 'سؤال آخر',
 };
@@ -65,7 +65,7 @@ export function AssistantReportsPanel() {
         next.items.some((report) => report.id === current) ? current : next.items[0]?.id ?? null,
       );
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل بلاغات المساعد.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل بلاغات المساعد.');
     }
   }, [page]);
 
@@ -82,7 +82,7 @@ export function AssistantReportsPanel() {
       await resolveAssistantReport(report.id);
       await load();
     } catch (value) {
-      setActionError(value instanceof Error ? value.message : 'ما قدرنا نقفل البلاغ.');
+      setActionError(value instanceof Error ? value.message : 'لم نتمكن من إغلاق البلاغ.');
     } finally {
       setBusy(false);
     }
@@ -94,7 +94,7 @@ export function AssistantReportsPanel() {
       {result === null && !error ? <DeskNote>لحظة، نحمّل بلاغات المساعد…</DeskNote> : null}
       {result && result.items.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه إجابة مبلّغ عنها.</DeskNote>
+          <DeskNote>لا إجابة مبلّغ عنها.</DeskNote>
         </Panel>
       ) : null}
       {result && result.items.length > 0 ? (
@@ -136,7 +136,7 @@ export function AssistantReportsPanel() {
                 <Can permission={AdminPermission.CONVERSATION_REPORTS_WRITE}>
                   <div className="desk-report__actions">
                     <DeskButton disabled={busy} onClick={() => void resolve(selected)}>
-                      تمت المراجعة
+                      عولج
                     </DeskButton>
                   </div>
                 </Can>

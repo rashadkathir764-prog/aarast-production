@@ -179,7 +179,7 @@ export function assertWeddingPlanWritable(plan: WritablePlanFields): void {
   if (isPlanDeletionPending(plan)) {
     throw new ConflictException({
       code: PLAN_DELETION_PENDING,
-      message: 'الخطة بتنحذف، ما تنعدل. صاحبها يقدر يرجّعها من بيانات الخطة.',
+      message: 'الخطة ستُحذف، ولا تُعدَّل. يمكن لصاحبها أن يعيدها من بيانات الخطة.',
     });
   }
   if (!isWeddingPlanWritable(plan)) {

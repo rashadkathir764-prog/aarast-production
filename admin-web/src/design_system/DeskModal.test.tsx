@@ -94,7 +94,7 @@ describe('DeskModal', () => {
     const opener = openEditor();
     expect(document.activeElement).not.toBe(opener);
     fireEvent.change(screen.getByLabelText('الاسم'), { target: { value: 'تعز' } });
-    fireEvent.click(screen.getByRole('button', { name: 'سكّر' }));
+    fireEvent.click(screen.getByRole('button', { name: 'أغلق' }));
     expect(document.activeElement).toBe(opener);
   });
 });

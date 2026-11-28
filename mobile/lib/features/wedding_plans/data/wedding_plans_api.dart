@@ -345,7 +345,8 @@ class WeddingPlansApi {
   /// cannot wait on the phone (D85).
   Future<WeddingPlan> requestPlanDeletion(String id) => _savePlan(
     OfflineWrites(_apiClient, _offline).serverOnly(
-      reason: 'حذف الخطة يقفلها عن المشاركين ويلغي دعواتها فورًا، فيحتاج النت.',
+      reason:
+          'حذف الخطة يغلقها عن المشاركين ويلغي دعواتها فورًا، فيحتاج اتصالًا.',
       method: 'POST',
       path: '/api/v1/wedding-plans/$id/deletion',
     ),
@@ -355,7 +356,7 @@ class WeddingPlansApi {
   /// to its members again now.
   Future<WeddingPlan> cancelPlanDeletion(String id) => _savePlan(
     OfflineWrites(_apiClient, _offline).serverOnly(
-      reason: 'ترجيع الخطة يفتحها للمشاركين فورًا، فيحتاج النت.',
+      reason: 'استرجاع الخطة يفتحها للمشاركين فورًا، فيحتاج اتصالًا.',
       method: 'DELETE',
       path: '/api/v1/wedding-plans/$id/deletion',
     ),
@@ -383,8 +384,8 @@ class WeddingPlansApi {
     if (data is Map) return Map<String, dynamic>.from(data);
     throw ApiException(
       ReaderVoice.say(
-        'ما قدرنا نجيب البيانات. جرّب مرة ثانية.',
-        'ما قدرنا نجيب البيانات. جرّبي مرة ثانية.',
+        'لم نتمكن من تحميل البيانات. أعد المحاولة.',
+        'لم نتمكن من تحميل البيانات. أعيدي المحاولة.',
       ),
     );
   }

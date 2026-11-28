@@ -149,7 +149,7 @@ class _CostReceiptsSectionState extends State<CostReceiptsSection> {
         JourneySectionTitle(
           forPayment ? 'الإيصال' : 'الإيصالات',
           action: canAdd && _receipts.isNotEmpty
-              ? context.say('أضف إيصال', 'أضيفي إيصال')
+              ? context.say('أضف إيصالًا', 'أضيفي إيصالًا')
               : null,
           onAction: canAdd && _receipts.isNotEmpty ? _add : null,
         ),
@@ -183,7 +183,7 @@ class _CostReceiptsSectionState extends State<CostReceiptsSection> {
           ),
           const SizedBox(height: AarastV3Space.x2),
           Text(
-            'ما يشوفها إلا اللي يشوف هذا الاتفاق',
+            'لا يراها إلا من يرى هذا الاتفاق',
             style: JourneyType.of(
               JourneyType.caption,
               color: AarastV3Color.textMuted,
@@ -216,11 +216,11 @@ class _MissingReceipt extends StatelessWidget {
         Expanded(
           child: Text(
             onAdd == null
-                ? 'ما في إيصال محفوظ'
+                ? 'لا إيصال محفوظ'
                 : forPayment
                 ? context.say(
-                    'صوّر إيصال هذي الدفعة واحفظه معها',
-                    'صوّري إيصال هذي الدفعة واحفظيه معها',
+                    'صوّر إيصال هذه الدفعة واحفظه معها',
+                    'صوّري إيصال هذه الدفعة واحفظيه معها',
                   )
                 : context.say(
                     'صوّر إيصالات الدفع واحفظها مع الاتفاق',

@@ -70,7 +70,7 @@ void main() {
       expect(otp!.phone, _phone);
       expect(otp.purpose, 'LOGIN');
       expect(otp.expiresAt, first!.expiresAt);
-      expect(otp.noticeMessage, contains('لسا شغال'));
+      expect(otp.noticeMessage, contains('ما زال صالحًا'));
       expect(auth.otpRequest, same(otp));
       expect(auth.errorMessage, isNull);
       expect(auth.errorCode, isNull);

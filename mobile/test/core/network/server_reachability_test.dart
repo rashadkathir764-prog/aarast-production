@@ -114,7 +114,7 @@ void main() {
       expect(exception.isNetworkFailure, isTrue);
       expect(exception.transportCause, ReachabilityCause.timeout);
       // Changed on purpose (Q-32, critique ط2, 2026-11-16).
-      expect(exception.message, 'الرد تأخر. بعد شوي تمشي.');
+      expect(exception.message, 'تأخر الرد. المحاولة بعد قليل تنجح غالبًا.');
     });
 
     test('no network says so', () {
@@ -130,7 +130,7 @@ void main() {
       expect(exception.transportCause, ReachabilityCause.noNetwork);
       expect(
         exception.message,
-        'ما فيه نت في الجوال الحين. لما يرجع النت تمشي.',
+        'لا اتصال في الجوال الآن. المحاولة تنجح حين يعود الاتصال.',
       );
     });
 
@@ -142,7 +142,7 @@ void main() {
         ),
       );
       expect(exception.transportCause, ReachabilityCause.unknown);
-      expect(exception.message, 'ما وصلنا. لما يرجع النت تمشي.');
+      expect(exception.message, 'لا اتصال الآن. المحاولة تنجح حين يعود.');
     });
   });
 

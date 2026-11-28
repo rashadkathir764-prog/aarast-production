@@ -310,7 +310,7 @@ class FirebasePushMessagingGateway implements PushMessagingGateway {
         ? android!.tag!.trim()
         : message.collapseKey?.trim();
     return PushForegroundNotification(
-      title: title.isEmpty ? 'تنبيه جديد' : title,
+      title: title.isEmpty ? 'إشعار جديد' : title,
       message: body.isEmpty ? 'لديك تحديث جديد في اعّرست.' : body,
       notificationId: id == null || id.isEmpty ? null : id,
       type: message.data['type']?.toString(),

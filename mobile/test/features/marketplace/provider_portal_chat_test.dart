@@ -380,7 +380,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الإعدادات'), findsOneWidget);
-    expect(find.text('التنبيهات والحساب'), findsOneWidget);
+    expect(find.text('الإشعارات والحساب'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     expect(

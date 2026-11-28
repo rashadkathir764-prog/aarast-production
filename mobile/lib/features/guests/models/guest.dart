@@ -9,7 +9,7 @@ const planGuestsMax = 5000;
 /// Why an add past [planGuestsMax] is refused, in the server's own words
 /// (PLAN_GUESTS_LIMIT); [count] is how many guests the plan has now.
 String planGuestsFullMessage(int count) =>
-    'الخطة تشيل $planGuestsMax اسم بالكثير، وفيها الحين $count.';
+    'تتسع الخطة لـ $planGuestsMax اسم على الأكثر، وفيها الآن $count.';
 
 /// D83: the guest's reply to one of the plan's events beyond the wedding
 /// (the lunch, the aqd...). Their reply to the wedding itself is the guest's

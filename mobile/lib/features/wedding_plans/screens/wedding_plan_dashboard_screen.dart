@@ -193,7 +193,7 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
     }
   }
 
-  /// D72: «ما أحتاجها» or «بعدين» on a suggestion, saved on its item; the
+  /// D72: «لا أحتاجه» or «لاحقًا» on a suggestion, saved on its item; the
   /// home reads the plan again, so the suggestion leaves for every device.
   Future<void> _answerSuggestion(DashboardEssential item, String choice) async {
     final categoryId = item.budgetCategoryId;
@@ -213,8 +213,8 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
           error.isNetworkFailure
               ? error.message
               : context.say(
-                  'ما انحفظ جوابك، جرّب مرة ثانية',
-                  'ما انحفظ جوابك، جرّبي مرة ثانية',
+                  'لم يُحفظ ردّك. أعد المحاولة.',
+                  'لم يُحفظ ردّكِ. أعيدي المحاولة.',
                 ),
         );
       }
@@ -224,8 +224,8 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
         AarastToast.showError(
           context,
           context.say(
-            'ما انحفظ جوابك، جرّب مرة ثانية',
-            'ما انحفظ جوابك، جرّبي مرة ثانية',
+            'لم يُحفظ ردّك. أعد المحاولة.',
+            'لم يُحفظ ردّكِ. أعيدي المحاولة.',
           ),
         );
       }
@@ -239,10 +239,10 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
       choice == 'LATER'
           // The item hides a week and is suggested here again; no notice
           // is sent (RA-MO-63: «بنذكّرك» promised one).
-          ? 'تمام، تطلع لك هنا مرة ثانية بعد أسبوع'
+          ? 'ستقترحه الرئيسية مرة أخرى بعد أسبوع.'
           : context.say(
-              'تمام، ترجع لها من بنود المال لو احتجتها',
-              'تمام، ترجعين لها من بنود المال لو احتجتيها',
+              'يمكنك إرجاعه من بنود المال متى احتجته.',
+              'يمكنكِ إرجاعه من بنود المال متى احتجتِه.',
             ),
     );
     await _load();
@@ -307,7 +307,7 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _localErrorMessage = 'ما قدرنا نقرأ خطتك من الجوال.';
+        _localErrorMessage = 'لم نتمكن من قراءة خطتك من الجوال.';
       });
     } finally {
       if (mounted) {
@@ -562,9 +562,9 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
           child: AarastDashboardState(
             bottomPadding: bottomPadding,
             icon: LucideIcons.cloudOff,
-            title: 'ما قدرنا نجيب خطتك',
+            title: 'لم نتمكن من تحميل خطتك',
             message: errorMessage,
-            actionLabel: context.say('جرّب مرة ثانية', 'جرّبي مرة ثانية'),
+            actionLabel: context.say('أعد المحاولة', 'أعيدي المحاولة'),
             onAction: _load,
           ),
         ),
@@ -583,7 +583,7 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
           child: AarastDashboardState(
             bottomPadding: bottomPadding,
             icon: LucideIcons.sparkles,
-            title: 'ما عندك خطة بعد',
+            title: 'ليس عندك خطة بعد',
             message: context.say(
               'أنشئ خطة عرسك، ونرتب لك كل خطوة على موعدك.',
               'أنشئي خطة عرسك، ونرتب لك كل خطوة على موعدك.',
@@ -600,12 +600,12 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
       return AarastDashboardState(
         bottomPadding: bottomPadding,
         icon: LucideIcons.shieldAlert,
-        title: 'هذي مش الخطة المفتوحة',
+        title: 'هذه ليست الخطة المفتوحة',
         message: context.say(
-          'البيانات وصلت لخطة غير اللي فاتحها. ارجع واختر الخطة من جديد.',
-          'البيانات وصلت لخطة غير اللي فاتحها. ارجعي واختاري الخطة من جديد.',
+          'وصلت بيانات خطة غير التي فتحتها. ارجع واختر الخطة من جديد.',
+          'وصلت بيانات خطة غير التي فتحتِها. ارجعي واختاري الخطة من جديد.',
         ),
-        actionLabel: context.say('ارجع للرئيسية', 'ارجعي للرئيسية'),
+        actionLabel: context.say('ارجع إلى الرئيسية', 'ارجعي إلى الرئيسية'),
         actionIcon: LucideIcons.home,
         onAction: () => context.go(AppRouter.home),
         danger: true,
@@ -750,7 +750,7 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
     return AuthActionGuard.requireAccount(
       context,
       reason:
-          'المشاركة تحتاج حساباً حتى نحفظ الصلاحيات والدعوات ونربطها بخطتك بأمان.',
+          'المشاركة تحتاج حسابًا حتى نحفظ الصلاحيات والدعوات ونربطها بخطتك بأمان.',
     );
   }
 

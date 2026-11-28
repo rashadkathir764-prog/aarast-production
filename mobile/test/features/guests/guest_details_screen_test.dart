@@ -223,7 +223,7 @@ void main() {
       expect(find.text('ليلى سالم'), findsOneWidget);
       expect(find.byKey(const ValueKey('guest-menu')), findsNothing);
       expect(find.byKey(const ValueKey('guest-send-invitation')), findsNothing);
-      expect(find.textContaining('عشان توصله'), findsNothing);
+      expect(find.textContaining('رقمه لتصله'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('guest-reply-CONFIRMED')));
       await tester.pumpAndSettle();
       expect(api.updates, isEmpty);
@@ -236,13 +236,13 @@ void main() {
     await _pump(tester, _guest(side: 'OTHER'));
     expect(find.textContaining('غير محدد'), findsNothing);
     await _pump(tester, _guest());
-    expect(find.textContaining('أهل العروسة'), findsOneWidget);
+    expect(find.textContaining('أهل العروس'), findsOneWidget);
   });
 
   testWidgets('a guest who has not answered can be marked by hand', (
     tester,
   ) async {
-    // D116: «ما ردّ» is of a guest an invitation reached (the send log).
+    // D116: «لم يردّ» is of a guest an invitation reached (the send log).
     final api = await _pump(
       tester,
       _guest(invitationStatus: 'SENT', told: _toldWedding),
@@ -251,7 +251,7 @@ void main() {
     expect(find.text('ليلى سالم'), findsOneWidget);
     // Changed on purpose (UX critique): the answer is said once, on its
     // chip in «الرد»; the tag over the page said it a second time.
-    expect(find.text('ما ردّ'), findsOneWidget);
+    expect(find.text('لم يردّ'), findsOneWidget);
     expect(find.byKey(const ValueKey('guest-reply-tag')), findsNothing);
     expect(find.byKey(const ValueKey('guest-call')), findsOneWidget);
     expect(find.byKey(const ValueKey('guest-whatsapp')), findsOneWidget);
@@ -268,7 +268,7 @@ void main() {
   ) async {
     await _pump(tester, _guest());
     // Changed on purpose (D116): «ما انرسلت له دعوة» / «أرسلها» → what was told, from the record of sends, and «أرسل».
-    expect(find.text('ما وصلته دعوة بعد'), findsOneWidget);
+    expect(find.text('لم تصله دعوة بعد'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('guest-send-invitation')),
@@ -297,7 +297,7 @@ void main() {
   });
 
   // RA-MO-230: added with no network, the guest is not on the server yet;
-  // «أرسلها» answered «ما عاد موجود».
+  // «أرسلها» answered «لم يعد موجودًا».
   testWidgets('a guest not sent yet waits for the network to be invited', (
     tester,
   ) async {
@@ -322,7 +322,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('guest-send-invitation')),
-        matching: find.text('أرسلها مرة ثانية'),
+        matching: find.text('أرسلها مرة أخرى'),
       ),
       findsOneWidget,
     );
@@ -333,7 +333,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('guest-replace-link-yes')));
     await tester.pumpAndSettle();
     expect(api.replaced, ['guest-1']);
-    expect(find.text('تجهّز رابط جديد، والقديم ما عاد يفتح'), findsOneWidget);
+    expect(
+      find.text('الرابط الجديد جاهز، والقديم لم يعد يفتح'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -343,7 +346,7 @@ void main() {
     final api = await _pump(tester, _guest(told: _toldWedding));
     await tester.tap(find.byKey(const ValueKey('guest-replace-link')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('لا، خله'));
+    await tester.tap(find.text('لا، أبقِه'));
     await tester.pumpAndSettle();
     expect(api.replaced, isEmpty);
   });
@@ -364,7 +367,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('guest-event-lunch')), findsOneWidget);
     expect(find.text('الغداء'), findsOneWidget);
-    expect(find.text('ما وصلته بعد'), findsOneWidget);
+    expect(find.text('لم تصله بعد'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('guest-event-lunch-CONFIRMED')));
     await tester.pumpAndSettle();
 
@@ -391,7 +394,7 @@ void main() {
   // RA-MO-212 (batch 6): «عدّل بياناته» sent the guest's reply and their
   // companions with every save, as this phone had last read them. A guest
   // who answered from the link after that read lost the answer when their
-  // name or number was corrected: back to «ما ردّ», with nothing said. A
+  // name or number was corrected: back to «لم يردّ», with nothing said. A
   // save sends what the person changed.
   testWidgets('correcting a guest\'s name sends the name and not their reply', (
     tester,
@@ -425,7 +428,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('guest-menu')));
     await tester.pumpAndSettle();
     expect(find.text('عدّل بياناته'), findsOneWidget);
-    expect(find.text('شيله من القائمة'), findsOneWidget);
+    expect(find.text('احذفه من القائمة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

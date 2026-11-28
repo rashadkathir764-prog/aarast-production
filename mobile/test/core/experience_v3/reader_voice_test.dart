@@ -1,8 +1,7 @@
 import 'package:aarast_mobile/app.dart' show AarastPlanProfileScope;
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
-import 'package:aarast_mobile/features/auth/auth_api.dart'
-    show AuthActionGuard;
+import 'package:aarast_mobile/features/auth/auth_api.dart' show AuthActionGuard;
 import 'package:aarast_mobile/features/finance/data/finance_api.dart';
 import 'package:aarast_mobile/features/finance/providers/finance_provider.dart';
 import 'package:aarast_mobile/features/onboarding/data/guest_onboarding_storage.dart';
@@ -65,9 +64,7 @@ Future<void> _pumpKeptPlan(WidgetTester tester, GuestPersona persona) async {
   await tester.pumpWidget(
     Provider<GuestOnboardingStorage>.value(
       value: storage,
-      child: const MaterialApp(
-        home: AarastPlanProfileScope(child: SizedBox()),
-      ),
+      child: const MaterialApp(home: AarastPlanProfileScope(child: SizedBox())),
     ),
   );
   await tester.pump();
@@ -93,7 +90,7 @@ void main() {
     await provider.loadMoney('plan-a');
     expect(
       provider.loadErrorMessage,
-      'ما عندك صلاحية تشوفين المال في هذي الخطة.',
+      'ليس عندكِ صلاحية رؤية المال في هذه الخطة.',
     );
 
     ReaderVoice.speakTo(feminine: false);
@@ -102,10 +99,7 @@ void main() {
       permissionsApi: _NoMoneySharingApi(),
     );
     await again.loadMoney('plan-a');
-    expect(
-      again.loadErrorMessage,
-      'ما عندك صلاحية تشوف المال في هذي الخطة.',
-    );
+    expect(again.loadErrorMessage, 'ليس عندك صلاحية رؤية المال في هذه الخطة.');
   });
 
   testWidgets('the app root hands a kept bride plan\'s reader form to the '

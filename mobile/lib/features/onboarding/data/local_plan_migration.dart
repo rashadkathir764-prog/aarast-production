@@ -207,16 +207,16 @@ class LocalPlanMigrationService {
   static String? tooLargeReason(Map<String, dynamic> payload) {
     int count(String key) => (payload[key] as List?)?.length ?? 0;
     if (count('guests') > maxImportGuests) {
-      return 'خطتك فيها أكثر من $maxImportGuests ضيف، والحساب يشيل $maxImportGuests بالكثير.';
+      return 'في خطتك أكثر من $maxImportGuests ضيف، والحساب يتسع لـ$maxImportGuests على الأكثر.';
     }
     if (count('tasks') > maxImportTasks) {
-      return 'خطتك فيها أكثر من $maxImportTasks مهمة، والحساب ياخذ $maxImportTasks بالكثير مرة وحدة.';
+      return 'في خطتك أكثر من $maxImportTasks مهمة، والحساب يقبل $maxImportTasks على الأكثر في المرة الواحدة.';
     }
     if (count('costs') > maxImportCosts) {
-      return 'خطتك فيها أكثر من $maxImportCosts اتفاق، والحساب ياخذ $maxImportCosts بالكثير مرة وحدة.';
+      return 'في خطتك أكثر من $maxImportCosts اتفاق، والحساب يقبل $maxImportCosts على الأكثر في المرة الواحدة.';
     }
     if (utf8.encode(jsonEncode(payload)).length > maxImportBytes) {
-      return 'خطتك أكبر من اللي ينحفظ مرة وحدة. خفّف الملاحظات الطويلة وجرّب.';
+      return 'خطتك أكبر مما يُحفظ في مرة واحدة. اختصار الملاحظات الطويلة يحلّ ذلك.';
     }
     return null;
   }

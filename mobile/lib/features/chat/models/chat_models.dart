@@ -384,7 +384,7 @@ class ChatConversation {
         weddingPlan: _map(json['weddingPlan'], ChatWeddingPlan.fromJson),
         provider:
             _map(json['provider'], ChatProviderSummary.fromJson) ??
-            const ChatProviderSummary(id: '', businessName: 'مزود'),
+            const ChatProviderSummary(id: '', businessName: 'مزوّد'),
         counterpart: _map(json['counterpart'], ChatUser.fromJson),
         throughHelper: _map(json['throughHelper'], ChatThroughHelper.fromJson),
         quoteRequestCount: _int(json['quoteRequestCount']),

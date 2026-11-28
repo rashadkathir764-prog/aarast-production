@@ -183,7 +183,7 @@ abstract final class FundingKind {
     savings => 'مدخرات',
     familySupport => 'دعم الأهل',
     gift => profile.plan('رفد ونقوط', 'هدايا ونقوط'),
-    loan => 'سلفة (دين)',
+    loan => 'سُلفة',
     mahr => 'المهر',
     _ => 'مصدر آخر',
   };
@@ -204,7 +204,7 @@ abstract final class RepaymentStatus {
 abstract final class CostPayerOption {
   static const values = <(String, String)>[
     ('GROOM', 'العريس'),
-    ('BRIDE', 'العروسة'),
+    ('BRIDE', 'العروس'),
     ('FAMILY', 'الأهل'),
     ('SHARED', 'مشترك'),
     ('OTHER', 'آخر'),

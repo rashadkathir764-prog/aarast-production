@@ -177,13 +177,13 @@ class OfflineSyncService extends ChangeNotifier with WidgetsBindingObserver {
             entityLabel: entityLabel,
             operationLabel: _syncOperationLabel(item.operation),
             message: ownershipQuarantined
-                ? 'ما قدرنا نتأكد إن هذا التغيير لخطتك، فما راح نرسله من نفسنا عشان نحمي بياناتك.'
+                ? 'لم نتمكن من التأكد أن هذا التغيير لخطتك، فلن نرسله من تلقاء أنفسنا حمايةً لبياناتك.'
                 : item.retryCount >= SyncQueueItem.maxAutoRetries
                 ? ReaderVoice.say(
-                    'ما قدرنا نرسل التغيير بعد كم محاولة. جرّب مرة ثانية.',
-                    'ما قدرنا نرسل التغيير بعد كم محاولة. جرّبي مرة ثانية.',
+                    'لم نتمكن من إرسال التغيير بعد عدة محاولات. أعد المحاولة.',
+                    'لم نتمكن من إرسال التغيير بعد عدة محاولات. أعيدي المحاولة.',
                   )
-                : 'ما انقبل التغيير، فبيانات $entityLabel تحتاج مراجعة قبل ما ينرسل مرة ثانية.',
+                : 'لم يُقبل التغيير، فبيانات $entityLabel تحتاج إلى مراجعة قبل إرساله مجددًا.',
             retryCount: item.retryCount,
             canRetry: canRetry,
           );
@@ -210,7 +210,7 @@ class OfflineSyncService extends ChangeNotifier with WidgetsBindingObserver {
         changedElsewhere: item.refusedAsChangedElsewhere,
         reason: refused
             ? isSyncQueueOwnershipQuarantineError(item.lastError)
-                  ? 'ما قدرنا نتأكد إنه من خطتك، فما بنرسله'
+                  ? 'لم نتمكن من التأكد أنه من خطتك، فلن نرسله'
                   : _refusalReason(item.lastError)
             // D86: a child of a change that has not gone yet waits for it.
             : _waitsForAnotherChange(item, everything)
@@ -1339,8 +1339,8 @@ String _pendingChangeTitle(SyncQueueItem item) {
 String _refusalReason(String? lastError) {
   final reason = lastError?.trim() ?? '';
   return ApiException.hasArabic(reason)
-      ? 'ما انقبل: $reason'
-      : 'ما انقبل، ويحتاج مراجعة قبل ما ينرسل مرة ثانية';
+      ? 'لم يُقبل: $reason'
+      : 'لم يُقبل، ويحتاج إلى مراجعة قبل إرساله مجددًا';
 }
 
 String _syncEntityLabel(String entityType) {

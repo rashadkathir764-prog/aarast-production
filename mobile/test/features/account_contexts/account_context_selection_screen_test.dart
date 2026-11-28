@@ -48,10 +48,10 @@ void main() {
         findsOneWidget,
       );
       // Changed on purpose (critique ب6): no «المسار» to the reader.
-      expect(find.text('فين تدخل؟'), findsOneWidget);
+      expect(find.text('أين تدخل؟'), findsOneWidget);
       expect(find.textContaining('عريس'), findsOneWidget);
       expect(find.textContaining('خطة زفاف طويلة'), findsOneWidget);
-      expect(find.text('مزود'), findsOneWidget);
+      expect(find.text('مزوّد'), findsOneWidget);
       expect(find.textContaining('مزود خدمات احتفالات'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -98,9 +98,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('فين تدخل؟'), findsOneWidget);
+    expect(find.text('أين تدخل؟'), findsOneWidget);
     expect(
-      find.text('ايش تفتح الحين؟ ما نطلب منك دخول مرة ثانية.'),
+      find.text('ماذا تفتح الآن؟ لن نطلب منك الدخول مجددًا.'),
       findsOneWidget,
     );
     expect(find.byType(JourneyWordmark), findsOneWidget);
@@ -114,7 +114,7 @@ void main() {
     expect(find.text('عريس'), findsOneWidget);
     // The letter is the name after «عرس».
     expect(find.text('م'), findsOneWidget);
-    expect(find.text('تقدر تبدّل بينهم من حسابي'), findsOneWidget);
+    expect(find.text('يمكنك التبديل بينها من حسابي'), findsOneWidget);
     // No relation and no rafd role: the server sends neither.
     expect(find.text('أخوك · الخميس 21 يناير'), findsNothing);
     expect(find.text('كاتب الرفد'), findsNothing);
@@ -161,8 +161,8 @@ void main() {
     expect(find.text('تساعدين فيها'), findsOneWidget);
     expect(find.text('مشاركة'), findsOneWidget);
     expect(find.text('خطتكِ'), findsOneWidget);
-    expect(find.text('عروسة'), findsOneWidget);
-    expect(find.text('تقدرين تبدّلين بينهم من حسابي'), findsOneWidget);
+    expect(find.text('عروس'), findsOneWidget);
+    expect(find.text('يمكنكِ التبديل بينها من حسابي'), findsOneWidget);
     expect(find.text('تساعد فيها'), findsNothing);
   });
 

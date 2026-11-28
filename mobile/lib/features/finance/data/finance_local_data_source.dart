@@ -234,7 +234,7 @@ class FinanceLocalDataSource {
     final cached = await _read(OfflineTables.cachedCosts, cost.id);
     // D86: a cancelled agreement is not edited; the server refuses (409).
     if ((cached?['status'] ?? cost.status) == 'CANCELLED') {
-      throw const ApiException('الاتفاق ملغي، ما يتعدّل.');
+      throw const ApiException('الاتفاق ملغي، فلا يُعدَّل.');
     }
     final total = FinanceMoneyRules.assertPositive(
       payload['totalAmount'],
@@ -244,7 +244,7 @@ class FinanceLocalDataSource {
       cached?['paidAmount'] ?? cost.paidAmount,
     );
     if (total < paid) {
-      throw const ApiException('إجمالي الاتفاق ما ينقص عن المدفوع.');
+      throw const ApiException('إجمالي الاتفاق لا ينقص عن المدفوع.');
     }
     final current = cached == null ? cost : WeddingCost.fromJson(cached);
     // D107: an expense's amount is its payment.
@@ -252,7 +252,7 @@ class FinanceLocalDataSource {
         paid > 0 &&
         total != FinanceMoneyRules.value(current.totalAmount)) {
       throw const ApiException(
-        'مبلغ المصروف هو اللي اندفع. لو فيه غلط، تتراجع دفعته وينسجل من جديد.',
+        'مبلغ المصروف هو ما دُفع. إن كان فيه خطأ، يُتراجع عن دفعته ويُسجَّل من جديد.',
       );
     }
     final json = <String, dynamic>{
@@ -298,7 +298,7 @@ class FinanceLocalDataSource {
     final cached = await _read(OfflineTables.cachedCosts, cost.id);
     final current = cached == null ? cost : WeddingCost.fromJson(cached);
     if (current.hasActivePayments) {
-      throw const ApiException('الاتفاق عليه دفعات، فما ينلغي قبل ما تنعكس.');
+      throw const ApiException('على الاتفاق دفعات، فلا يُلغى قبل عكسها.');
     }
     final json = <String, dynamic>{
       ...?cached,
@@ -341,7 +341,7 @@ class FinanceLocalDataSource {
     required String reason,
   }) async {
     if (!payment.reversible || payment.isReversal || payment.isReversed) {
-      throw const ApiException('هذي الدفعة ما تنعكس.');
+      throw const ApiException('هذه الدفعة لا تُعكس.');
     }
     final currentCost = await _currentCost(cost);
     final now = appNow();
@@ -379,7 +379,7 @@ class FinanceLocalDataSource {
   }) async {
     final currentCost = await _currentCost(cost);
     if (currentCost.isCancelled || currentCost.isPaid) {
-      throw const ApiException('الاتفاق خالص أو ملغي، ما يحتاج موعد دفع.');
+      throw const ApiException('الاتفاق خالص أو ملغي، فلا يحتاج موعد دفع.');
     }
     final amount = FinanceMoneyRules.assertPositive(
       payload['amount'],
@@ -412,10 +412,10 @@ class FinanceLocalDataSource {
     required Map<String, dynamic> payload,
   }) async {
     if (!schedule.isPending) {
-      throw const ApiException('الموعد مدفوع أو ملغي، ما يتعدّل.');
+      throw const ApiException('الموعد مدفوع أو ملغي، فلا يُعدَّل.');
     }
     if (schedule.paidAt != null) {
-      throw const ApiException('هذا الموعد اندفع من قبل، ما يتعدّل.');
+      throw const ApiException('هذا الموعد دُفع من قبل، فلا يُعدَّل.');
     }
     final currentCost = await _currentCost(cost);
     final cached = await _read(
@@ -473,7 +473,7 @@ class FinanceLocalDataSource {
     required Map<String, dynamic> payload,
   }) async {
     if (!schedule.isPending) {
-      throw const ApiException('هذا الموعد ما يندفع الحين.');
+      throw const ApiException('هذا الموعد لا يُدفع الآن.');
     }
     final currentCost = await _currentCost(cost);
     final cached = await _read(
@@ -490,7 +490,7 @@ class FinanceLocalDataSource {
       current.withRemaining(currentCost.remainingAmount).dueAmount,
     );
     if (due <= 0) {
-      throw const ApiException('هذا الاتفاق مدفوع كله، فما فيه شي يندفع.');
+      throw const ApiException('هذا الاتفاق مدفوع كله، فلا شيء يُدفع.');
     }
     // D106: what was paid, when it is not what the date asks for; never
     // more than what is left on the agreement.

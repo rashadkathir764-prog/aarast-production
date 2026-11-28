@@ -39,20 +39,20 @@ export function bookingStateLabel(booking: AdminBooking): {
 } {
   switch (booking.lifecycleStatus) {
     case 'REQUESTED':
-      return { label: 'ينتظر المزود', tone: 'saffron' };
+      return { label: 'ينتظر المزوّد', tone: 'saffron' };
     case 'CONFIRMED':
       return { label: 'مؤكد', tone: 'green' };
     case 'COMPLETED':
-      return { label: 'تم', tone: 'teal' };
+      return { label: 'اكتمل', tone: 'teal' };
     case 'DECLINED':
-      return { label: 'اعتذر المزود', tone: 'muted' };
+      return { label: 'اعتذر المزوّد', tone: 'muted' };
     case 'CANCELLED':
       return {
-        label: booking.cancelledBy === 'PROVIDER' ? 'ألغاه المزود' : 'ألغاه العميل',
+        label: booking.cancelledBy === 'PROVIDER' ? 'ألغاه المزوّد' : 'ألغاه العميل',
         tone: 'coral',
       };
     case 'EXPIRED':
-      return { label: 'انتهى مع إيقاف المزود', tone: 'muted' };
+      return { label: 'انتهى مع إيقاف المزوّد', tone: 'muted' };
   }
 }
 
@@ -61,11 +61,11 @@ function endedLine(booking: AdminBooking): string | null {
   if (!at) return null;
   const who =
     booking.status === 'DECLINED'
-      ? 'اعتذر المزود'
+      ? 'اعتذر المزوّد'
       : booking.status === 'EXPIRED'
-        ? 'انتهى لما انوقف المزود'
+        ? 'انتهى حين أُوقف المزوّد'
         : booking.cancelledBy === 'PROVIDER'
-          ? 'ألغاه المزود'
+          ? 'ألغاه المزوّد'
           : 'ألغاه العميل';
   return `${who} ${dayMonth(at)}`;
 }
@@ -100,7 +100,7 @@ export function BookingsPage() {
         }),
       );
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الحجوزات.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الحجوزات.');
     }
   }, [filters, page]);
 
@@ -131,7 +131,7 @@ export function BookingsPage() {
     try {
       setOpen(await getBooking(booking.id));
     } catch (value) {
-      setOpenError(value instanceof Error ? value.message : 'ما قدرنا نقرأ الحجز.');
+      setOpenError(value instanceof Error ? value.message : 'لم نتمكن من قراءة الحجز.');
     }
   }
 
@@ -139,7 +139,7 @@ export function BookingsPage() {
     <section>
       <DeskHeader
         title="الحجوزات"
-        sub="اعّرست ما يمسك فلوس: نشوف الحجز ومين أنهاه وليش، بدون مبالغ"
+        sub="اعّرست لا يمسك أموالًا: نرى الحجز ومن أنهاه ولماذا، دون مبالغ"
         actions={
           filtered ? (
             <DeskButton tone="soft" onClick={() => filter(NO_FILTERS)}>
@@ -150,13 +150,13 @@ export function BookingsPage() {
       />
       <div className="desk-row" role="search" style={{ alignItems: 'flex-end' }}>
         <label className="desk-field">
-          المزود
+          المزوّد
           <select
-            aria-label="المزود"
+            aria-label="المزوّد"
             value={filters.providerId}
             onChange={(event) => filter({ providerId: event.target.value })}
           >
-            <option value="">كل المزودين</option>
+            <option value="">كل المزوّدين</option>
             {providers.map((provider) => (
               <option key={provider.id} value={provider.id}>
                 {provider.status === 'SUSPENDED' ? `${provider.businessName} (موقوف)` : provider.businessName}
@@ -172,11 +172,11 @@ export function BookingsPage() {
             onChange={(event) => filter({ status: event.target.value })}
           >
             <option value="">الكل</option>
-            <option value="REQUESTED">ينتظر المزود</option>
+            <option value="REQUESTED">ينتظر المزوّد</option>
             <option value="CONFIRMED">مؤكد</option>
-            <option value="DECLINED">اعتذر المزود</option>
-            <option value="CANCELLED">ملغي</option>
-            <option value="EXPIRED">انتهى مع إيقاف المزود</option>
+            <option value="DECLINED">اعتذر المزوّد</option>
+            <option value="CANCELLED">ملغى</option>
+            <option value="EXPIRED">انتهى مع إيقاف المزوّد</option>
           </select>
         </label>
         <label className="desk-field">
@@ -207,7 +207,7 @@ export function BookingsPage() {
               dayMonth(`${open.eventDate}T12:00:00Z`),
               ...(open.guestCount ? [`${open.guestCount} ضيف تقريبًا`] : []),
               `طلبه ${dayMonth(open.requestedAt)}`,
-              ...(open.confirmedAt ? [`أكّده المزود ${dayMonth(open.confirmedAt)}`] : []),
+              ...(open.confirmedAt ? [`أكّده المزوّد ${dayMonth(open.confirmedAt)}`] : []),
             ].join(' · ')}
           />
           <p>
@@ -217,16 +217,16 @@ export function BookingsPage() {
           {open.note ? <p>السبب: «{open.note}»</p> : null}
           {openError ? <DeskNote tone="coral">{openError}</DeskNote> : null}
           <DeskButton tone="soft" onClick={() => setOpen(null)}>
-            سكّر
+            أغلق
           </DeskButton>
         </Panel>
       ) : null}
-      {backwards ? <DeskNote tone="coral">«من يوم» بعد «إلى يوم»: بدّل واحد منهم.</DeskNote> : null}
+      {backwards ? <DeskNote tone="coral">«من يوم» بعد «إلى يوم»: غيّر أحدهما.</DeskNote> : null}
       {error ? <DeskRetry message={error} onRetry={() => void load()} /> : null}
       {result === null && !error && !backwards ? <DeskNote>لحظة، نحمّل الحجوزات…</DeskNote> : null}
       {result && result.items.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه حجز بهذي الفلاتر.</DeskNote>
+          <DeskNote>لا حجز بهذه التصفية.</DeskNote>
         </Panel>
       ) : null}
       {result && result.items.length > 0 ? (
@@ -235,7 +235,7 @@ export function BookingsPage() {
             caption="الحجوزات"
             columns={[
               { label: 'الحجز', flex: 4 },
-              { label: 'المزود', flex: 3 },
+              { label: 'المزوّد', flex: 3 },
               { label: 'اليوم', flex: 2 },
               { label: 'الحالة', flex: 2 },
             ]}

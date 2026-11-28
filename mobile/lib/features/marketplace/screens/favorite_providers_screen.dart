@@ -86,12 +86,12 @@ class _FavoriteProvidersScreenState extends State<FavoriteProvidersScreen> {
               key: const ValueKey('compare-not-same-kind'),
               phase: JourneyListPhase.empty,
               section: JourneySection.providers,
-              emptyTitle: 'المقارنة تكون بين اثنين من نفس الخدمة',
+              emptyTitle: 'المقارنة بين اثنين من الخدمة نفسها',
               emptyMessage: context.say(
-                'اختر من المفضلة اثنين من نفس الخدمة، مثل قاعتين أو مصورين.',
-                'اختاري من المفضلة اثنين من نفس الخدمة، مثل صالتين أو مصورتين.',
+                'اختر من المفضلة اثنين من الخدمة نفسها، مثل قاعتين أو مصورين.',
+                'اختاري من المفضلة اثنين من الخدمة نفسها، مثل صالتين أو مصورتين.',
               ),
-              emptyAction: context.say('ارجع للمفضلة', 'ارجعي للمفضلة'),
+              emptyAction: context.say('ارجع إلى المفضلة', 'ارجعي إلى المفضلة'),
               onEmptyAction: () => context.canPop()
                   ? context.pop()
                   : context.go(AppRouter.providerMarketplace),
@@ -140,10 +140,10 @@ class _FavoriteProvidersScreenState extends State<FavoriteProvidersScreen> {
               key: const ValueKey('compare-no-same-kind'),
               phase: JourneyListPhase.empty,
               section: JourneySection.providers,
-              emptyTitle: 'المقارنة تكون بين اثنين من نفس الخدمة',
+              emptyTitle: 'المقارنة بين اثنين من الخدمة نفسها',
               emptyMessage: context.say(
-                'احفظ مزود ثاني من نفس خدمة واحد من مفضلتك، وقارن بينهم.',
-                'احفظي مزود ثاني من نفس خدمة واحد من مفضلتك، وقارني بينهم.',
+                'احفظ مزوّدًا آخر يقدّم خدمة أحد من في مفضلتك، وقارن بينهما.',
+                'احفظي مزوّدًا آخر يقدّم خدمة أحد من في مفضلتك، وقارني بينهما.',
               ),
               emptyAction: context.say('افتح الدليل', 'افتحي الدليل'),
               onEmptyAction: () => context.go(AppRouter.providerMarketplace),
@@ -153,12 +153,12 @@ class _FavoriteProvidersScreenState extends State<FavoriteProvidersScreen> {
               phase: JourneyListPhase.empty,
               section: JourneySection.providers,
               emptyTitle: context.say(
-                'احفظ مزودين تقارن بينهم',
-                'احفظي مزودين تقارنين بينهم',
+                'احفظ مزوّدين تقارن بينهم',
+                'احفظي مزوّدين تقارنين بينهم',
               ),
               emptyMessage: context.say(
-                'اضغط القلب على مزودين في «الدليل»، ويجون هنا.',
-                'اضغطي القلب على مزودين في «الدليل»، ويجون هنا.',
+                'اضغط القلب على مزوّدين في «الدليل»، فيظهرون هنا.',
+                'اضغطي القلب على مزوّدين في «الدليل»، فيظهرون هنا.',
               ),
               // Critique ط5: the way to «الدليل» it names.
               emptyAction: context.say('افتح الدليل', 'افتحي الدليل'),

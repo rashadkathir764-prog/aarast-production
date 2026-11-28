@@ -165,7 +165,7 @@ void main() {
 
     expect(find.text('حسابي'), findsOneWidget);
     expect(find.text('مساهم · 777\u00a0123\u00a0456'), findsOneWidget);
-    expect(find.text('الخطط اللي أشارك فيها'), findsOneWidget);
+    expect(find.text('الخطط التي أشارك فيها'), findsOneWidget);
     expect(
       find.byKey(
         const ValueKey('participant-plan-plan:shared-plan:contributor'),
@@ -181,11 +181,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('في عرس المشارك'), findsOneWidget);
-    expect(find.text('اللي سجّلته'), findsOneWidget);
+    expect(find.text('ما سجّلته'), findsOneWidget);
     // The real app (the father's walk, 2026-11-28) read «0 شي · تبقى باسمك»
     // to a viewer who recorded nothing: a zero is not counted as kept.
     expect(find.textContaining('0 شي'), findsNothing);
-    expect(find.text('اطلع من الخطة'), findsOneWidget);
+    expect(find.text('اخرج من الخطة'), findsOneWidget);
     // The owner's profile card and «عرسي» are not the participant's.
     expect(find.byTooltip('تعديل صورة الحساب'), findsNothing);
     expect(find.text('عرسي'), findsNothing);
@@ -194,7 +194,7 @@ void main() {
     // C4: deleting the account waits for its 30-day grace, as for the owner.
     // p13: the account's way out is named apart from leaving the plan.
     await tester.scrollUntilVisible(
-      find.text('اطلع من حسابك'),
+      find.text('اخرج من حسابك'),
       320,
       scrollable: find.byType(Scrollable).first,
     );
@@ -253,9 +253,9 @@ void main() {
     await harness.pump(tester);
 
     // p13: the last offer, asked, not the first line of a father's menu.
-    expect(find.text('عندك عرس ثاني؟ ابدأ خطة'), findsOneWidget);
+    expect(find.text('عندك عرس آخر؟ ابدأ خطة'), findsOneWidget);
     expect(find.text('ابدأ خطة عرسك'), findsNothing);
-    expect(find.text('بنفس حسابك'), findsOneWidget);
+    expect(find.text('بحسابك نفسه'), findsOneWidget);
     expect(
       tester
           .getTopLeft(find.byKey(const ValueKey('participant-start-own-plan')))
@@ -309,7 +309,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('عرس قديم'), findsOneWidget);
-    expect(find.text('لما الخطة تتغير'), findsOneWidget);
+    expect(find.text('حين تتغير الخطة'), findsOneWidget);
     expect(find.text('الخطة في الذكريات'), findsOneWidget);
     // J2-20: the owner by the plan's word; the wedding is not assumed done.
     expect(find.text('الخطة في الذكريات: العريس حفظها هناك.'), findsOneWidget);
@@ -326,7 +326,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // RA-MO-273: with no network the page said «ما فيه تغيير على هذي الخطة»,
+  // RA-MO-273: with no network the page said «لا تغيير على هذه الخطة»,
   // which it had not asked.
   testWidgets('q19: an ask that failed says so, and asks again', (
     tester,
@@ -343,12 +343,12 @@ void main() {
       find.byKey(const ValueKey('participant-plan-state-unasked')),
       findsOneWidget,
     );
-    expect(find.text('ما قدرنا نتأكد من حال الخطة الحين.'), findsOneWidget);
-    expect(find.text('ما فيه تغيير على هذي الخطة'), findsNothing);
+    expect(find.text('لم نتمكن من التحقق من حال الخطة الآن.'), findsOneWidget);
+    expect(find.text('لا تغيير على هذه الخطة'), findsNothing);
 
-    await tester.tap(find.text('جرّب مرة ثانية'));
+    await tester.tap(find.text('أعد المحاولة'));
     await tester.pumpAndSettle();
-    expect(find.text('ما فيه تغيير على هذي الخطة'), findsOneWidget);
+    expect(find.text('لا تغيير على هذه الخطة'), findsOneWidget);
     expect(find.text('افتح «حسابي»'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -391,8 +391,8 @@ void main() {
 
     expect(
       find.text(
-        'ما عدت مشارك في عرس المشارك. اللي سجّلته محفوظ باسمك. '
-        'تغييرين ما وصلت قبلها، وانحذفت من جوالك.',
+        'لم تعد مشاركًا في عرس المشارك. ما سجّلته محفوظ باسمك. '
+        'تغييران لم تصل قبلها، وحُذفت من جوالك.',
       ),
       findsOneWidget,
     );
@@ -423,10 +423,10 @@ void main() {
     );
     expect(
       // p17: where he stands, not «العريس شالك».
-      find.text('ما عدت مشارك في عرس المشارك. اللي سجّلته محفوظ باسمك.'),
+      find.text('لم تعد مشاركًا في عرس المشارك. ما سجّلته محفوظ باسمك.'),
       findsOneWidget,
     );
-    expect(find.text('ما فيه تغيير على هذي الخطة'), findsNothing);
+    expect(find.text('لا تغيير على هذه الخطة'), findsNothing);
     // The path is gone from the phone too.
     expect(harness.contexts.selectedContext, isNull);
     expect(tester.takeException(), isNull);
@@ -447,7 +447,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('ما عاد لك مكان في هذي الخطة. اللي سجّلته قبل يبقى باسمك.'),
+        find.text('لم يعد لك مكان في هذه الخطة. ما سجّلته من قبل يبقى باسمك.'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -479,7 +479,7 @@ void main() {
       );
       expect(find.byKey(const Key('path-choice-destination')), findsOneWidget);
       expect(harness.contexts.selectedContext, isNull);
-      expect(find.text('طلعت من عرس المشارك'), findsOneWidget);
+      expect(find.text('خرجت من عرس المشارك'), findsOneWidget);
       await tester.pump(const Duration(seconds: 6));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -505,7 +505,7 @@ void main() {
         find.descendant(
           of: find.byKey(const ValueKey('participant-leave-error')),
           matching: find.text(
-            'تغيّرت صلاحياتك قبل شوي، حدّثنا الخطة. جرّب الخروج مرة ثانية.',
+            'تغيّرت صلاحياتك قبل قليل، وحدّثنا الخطة. حاول الخروج مجددًا.',
           ),
         ),
         findsOneWidget,
@@ -601,13 +601,13 @@ void main() {
 
       await _openLeave(tester);
       expect(find.byType(JourneySheetBody), findsOneWidget);
-      expect(find.text('تطلع من عرس المشارك؟'), findsOneWidget);
+      expect(find.text('تخرج من عرس المشارك؟'), findsOneWidget);
       // RA-MO-278: «لو أرسل لك» took the plan's owner for a man.
-      expect(find.text('تقدر ترجع لو وصلتك دعوة ثانية'), findsOneWidget);
+      expect(find.text('يمكنك العودة إن وصلتك دعوة أخرى'), findsOneWidget);
       // p14: what happens to his work is said before he leaves.
       expect(
         find.textContaining(
-          'مهامك اللي ما خلصت ترجع للعريس، واللي سجّلته يبقى باسمك.',
+          'مهامك غير المنجزة تعود للعريس، وما سجّلته يبقى باسمك.',
         ),
         findsOneWidget,
       );
@@ -805,7 +805,7 @@ void main() {
       find.byKey(const ValueKey('participant-leave-unsent')),
       findsOneWidget,
     );
-    expect(find.textContaining('باقي على جوالك تغييرين'), findsOneWidget);
+    expect(find.textContaining('بقي على جوالك تغييران'), findsOneWidget);
   });
 
   testWidgets('with nothing unsent, leaving says nothing about changes', (
@@ -843,9 +843,9 @@ void main() {
       expect(find.byKey(const Key('path-choice-destination')), findsOneWidget);
       // RA-MO-265: the server never answered, so «طلعت» is not said; the
       // leave is owed and the person is told when it completes.
-      expect(find.text('طلعت من عرس المشارك'), findsNothing);
+      expect(find.text('خرجت من عرس المشارك'), findsNothing);
       expect(
-        find.text('ما في نت الحين. خروجك من عرس المشارك يكتمل أول ما يرجع.'),
+        find.text('لا اتصال الآن. خروجك من عرس المشارك يكتمل حين يعود.'),
         findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 6));
@@ -886,7 +886,7 @@ void main() {
 }
 
 const _membershipChanged = ApiException(
-  'تغيّرت صلاحياتك قبل شوي، حدّثنا الخطة. جرّب الخروج مرة ثانية.',
+  'تغيّرت صلاحياتك قبل قليل، وحدّثنا الخطة. حاول الخروج مجددًا.',
   statusCode: 409,
   serverCode: 'MEMBERSHIP_CHANGED_SINCE_LEAVE_REQUEST',
 );

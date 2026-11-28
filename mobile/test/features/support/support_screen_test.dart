@@ -17,18 +17,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('المساعدة'), findsOneWidget);
-    expect(find.text('كلّمنا على واتساب'), findsOneWidget);
+    expect(find.text('راسلنا على واتساب'), findsOneWidget);
     expect(find.textContaining('777 000 111'), findsOneWidget);
-    expect(find.text('أسئلة كثير يسألونها'), findsOneWidget);
+    expect(find.text('أسئلة شائعة'), findsOneWidget);
     // V1 checklist 6.3: the published policy and terms are one tap away.
     expect(find.byKey(const Key('support-privacy-link')), findsOneWidget);
     expect(find.byKey(const Key('support-terms-link')), findsOneWidget);
     expect(find.textContaining('قناة الدعم ستظهر هنا'), findsNothing);
 
-    expect(find.textContaining('يسجّل اللي دفعته'), findsNothing);
-    await tester.tap(find.text('هل اعّرست يحوّل فلوس؟'));
+    expect(find.textContaining('يسجّل ما دفعته'), findsNothing);
+    await tester.tap(find.text('هل يحوّل اعّرست المال؟'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('يسجّل اللي دفعته'), findsOneWidget);
+    expect(find.textContaining('يسجّل ما دفعته'), findsOneWidget);
     expect(find.textContaining('أقساط'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -43,7 +43,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('support-whatsapp')), findsNothing);
-    expect(find.text('أسئلة كثير يسألونها'), findsOneWidget);
+    expect(find.text('أسئلة شائعة'), findsOneWidget);
   });
 
   testWidgets('diagnostic report requires fresh explicit consent per send', (

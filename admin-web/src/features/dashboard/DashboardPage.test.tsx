@@ -134,19 +134,19 @@ describe('DashboardPage (n01 الصندوق)', () => {
     const table = await screen.findByRole('table', { name: 'بنود الصندوق' });
     const rows = within(table).getAllByRole('row').slice(1);
     expect(rows[0]).toHaveTextContent('ضيافة الأصالة');
-    expect(rows[0]).toHaveTextContent('تعدّى بيوم');
+    expect(rows[0]).toHaveTextContent('بعد المهلة بيوم');
     expect(rows[0]).toHaveClass('is-hi');
     expect(rows[1]).toHaveTextContent('استوديو ضوء صنعاء');
     expect(rows[1]).toHaveTextContent('التصوير · صنعاء · قبل يوم');
-    expect(rows[1]).toHaveTextContent('باقي يوم');
+    expect(rows[1]).toHaveTextContent('خلال يوم');
     expect(rows[1]).not.toHaveClass('is-hi');
     expect(within(table).getAllByText('انضمام')).toHaveLength(2);
     expect(
-      screen.getByText('كل شغل اللوحة في مكان واحد · 2 مفتوح · 1 تعدّت الوقت'),
+      screen.getByText('كل عمل اللوحة في مكان واحد · 2 مفتوح · 1 تجاوز المهلة'),
     ).toBeVisible();
     expect(getProviderApplications).toHaveBeenCalledWith({ status: 'PENDING', page: 1, limit: 100 });
     expect(getOpenReports).not.toHaveBeenCalled();
-    expect(screen.getByText('الوعد لكل نوع').parentElement).toHaveTextContent('انضماميومين');
+    expect(screen.getByText('الوعد لكل نوع').parentElement).toHaveTextContent('انضماميومان');
     expect(screen.queryByText('مسؤول')).not.toBeInTheDocument();
     expect(screen.queryByText('ضغط الفريق')).not.toBeInTheDocument();
   });
@@ -177,7 +177,7 @@ describe('DashboardPage (n01 الصندوق)', () => {
     expect(rows).toHaveLength(130);
     expect(rows[0]).toHaveTextContent('قديم');
     expect(
-      screen.getByText('كل شغل اللوحة في مكان واحد · 130 مفتوح · 30 تعدّت الوقت'),
+      screen.getByText('كل عمل اللوحة في مكان واحد · 130 مفتوح · 30 تجاوز المهلة'),
     ).toBeVisible();
     expect(getProviderApplications).toHaveBeenCalledWith({ status: 'PENDING', page: 2, limit: 100 });
   });
@@ -229,7 +229,7 @@ describe('DashboardPage (n01 الصندوق)', () => {
 
     const back = (await screen.findByText('استوديو ضوء صنعاء')).closest('tr');
     expect(back).toHaveTextContent('أُعيد إرساله بعد التعديل');
-    expect(back).toHaveTextContent('باقي يوم');
+    expect(back).toHaveTextContent('خلال يوم');
     expect(screen.getByText('كوافيرة أم ريان').closest('tr')).toHaveTextContent(
       'قدّم من جديد بعد الرفض',
     );
@@ -272,9 +272,9 @@ describe('DashboardPage (n01 الصندوق)', () => {
     expect(row).toHaveTextContent('قاعة سبأ');
     expect(row).toHaveTextContent('يطلب تعديل ملفه');
     expect(row).toHaveTextContent('تعديل ملف');
-    expect(row).toHaveTextContent('تعدّى بيوم');
+    expect(row).toHaveTextContent('بعد المهلة بيوم');
     expect(getProfileChanges).toHaveBeenCalledWith({ status: 'PENDING', page: 1, limit: 100 });
-    expect(screen.getByText('كل شغل اللوحة في مكان واحد · 1 مفتوح · 1 تعدّت الوقت')).toBeVisible();
+    expect(screen.getByText('كل عمل اللوحة في مكان واحد · 1 مفتوح · 1 تجاوز المهلة')).toBeVisible();
   });
 
   it('lists open reports with the four-hour promise and names who reported whom', async () => {
@@ -286,7 +286,7 @@ describe('DashboardPage (n01 الصندوق)', () => {
     const row = (await screen.findByText(report.reason)).closest('tr');
     expect(row).toHaveTextContent('محمد بلّغ عن «مصور مجهول»');
     expect(row).toHaveTextContent('بلاغ');
-    expect(row).toHaveTextContent('باقي ساعة');
+    expect(row).toHaveTextContent('خلال ساعة');
     expect(row?.querySelector('.desk-sla')).toHaveClass('is-late');
     expect(getProviderApplications).not.toHaveBeenCalled();
     expect(getProviderClaims).not.toHaveBeenCalled();
@@ -319,7 +319,7 @@ describe('DashboardPage (n01 الصندوق)', () => {
 
     renderInbox();
 
-    expect(await screen.findByText('ما فيه شي ينتظر الآن.')).toBeVisible();
+    expect(await screen.findByText('لا شيء ينتظر الآن.')).toBeVisible();
   });
 
   it('keeps the page and offers a retry when loading fails', async () => {
@@ -378,24 +378,24 @@ describe('DashboardPage (n01 الصندوق)', () => {
     expect(rows).toHaveLength(4);
     // The failed deletion was due when it failed: it leads, overdue.
     expect(rows[0]).toHaveTextContent('سالم');
-    expect(rows[0]).toHaveTextContent('الحذف ما كمل في موعده');
+    expect(rows[0]).toHaveTextContent('لم يكتمل الحذف في موعده');
     expect(rows[0]).toHaveClass('is-hi');
     const photo = screen.getByText('صورة جديدة في معرض «استوديو ضوء»').closest('tr');
     expect(photo).toHaveTextContent('صورة');
-    expect(photo).toHaveTextContent('باقي ساعة');
+    expect(photo).toHaveTextContent('خلال ساعة');
     const answer = screen.getByText('الإجابة غلط في المهر').closest('tr');
     expect(answer).toHaveTextContent('بلاغ على إجابة المساعد');
     const review = screen.getByText('تقييم على «قاعة الريان»').closest('tr');
     expect(review).toHaveTextContent('2 بلاغ · كلام مسيء');
-    expect(review).toHaveTextContent('تعدّى');
+    expect(review).toHaveTextContent('بعد المهلة');
     expect(screen.queryByText('علي')).not.toBeInTheDocument();
-    expect(screen.getByText('كل شغل اللوحة في مكان واحد · 4 مفتوح · 2 تعدّت الوقت')).toBeVisible();
+    expect(screen.getByText('كل عمل اللوحة في مكان واحد · 4 مفتوح · 2 تجاوز المهلة')).toBeVisible();
     expect(getPendingPhotos).toHaveBeenCalledWith({ status: 'PENDING', page: 1, limit: 100 });
     expect(getOpenAssistantReports).toHaveBeenCalledWith({ status: 'OPEN', page: 1, limit: 100 });
     expect(getReportedReviews).toHaveBeenCalledWith({ reported: 'true', page: 1, limit: 100 });
     const promises = screen.getByText('الوعد لكل نوع').parentElement;
-    expect(promises).toHaveTextContent('صورة معرضساعتين');
-    expect(promises).toHaveTextContent('حذف ما كملفورًا');
+    expect(promises).toHaveTextContent('صورة معرضساعتان');
+    expect(promises).toHaveTextContent('حذف لم يكتملفورًا');
   });
 
   it('asks for none of those queues from an admin who cannot act on them', async () => {
@@ -410,7 +410,7 @@ describe('DashboardPage (n01 الصندوق)', () => {
 
     renderInbox();
 
-    expect(await screen.findByText('ما فيه شي ينتظر الآن.')).toBeVisible();
+    expect(await screen.findByText('لا شيء ينتظر الآن.')).toBeVisible();
     expect(getPendingPhotos).not.toHaveBeenCalled();
     expect(getOpenAssistantReports).not.toHaveBeenCalled();
     expect(getReportedReviews).not.toHaveBeenCalled();

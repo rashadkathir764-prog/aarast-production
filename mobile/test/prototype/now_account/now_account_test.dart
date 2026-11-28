@@ -318,7 +318,7 @@ void main() {
       const LockSettingsScreen(),
       providers: await settingsProviders(lockOn: true),
     );
-    expect(find.text('التطبيق مقفول برمزك'), findsOneWidget);
+    expect(find.text('التطبيق مقفل برمزك'), findsOneWidget);
   });
 
   testWidgets('a07 lock choose code', (tester) async {
@@ -328,7 +328,7 @@ void main() {
       const LockSettingsScreen(),
       providers: await settingsProviders(),
     );
-    expect(find.text('اختر رمز من 4 أرقام'), findsOneWidget);
+    expect(find.text('اختر رمزًا من 4 أرقام'), findsOneWidget);
   });
 
   // The change-phone sheet is opened from g02 now, not from settings.
@@ -478,7 +478,7 @@ void main() {
       },
     );
     // RA-MO-159: one name, «الذكريات»; D112 (Q-21): it stays readable.
-    expect(find.text('تحط الخطة في الذكريات؟'), findsOneWidget);
+    expect(find.text('تنقل الخطة إلى الذكريات؟'), findsOneWidget);
     expect(find.textContaining('من «خططك»'), findsOneWidget);
     expect(find.textContaining('تفتحها'), findsNothing);
   });
@@ -515,7 +515,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // The first answer is not the last: «لا، خلّها» keeps the plan.
+    // The first answer is not the last: «لا، أبقِها» keeps the plan.
     await tapKey('plan-details-delete');
     expect(find.text('تحذف الخطة؟'), findsOneWidget);
     expect(find.textContaining('بعد 30 يومًا'), findsOneWidget);

@@ -72,7 +72,7 @@ void main() {
     await _pump(tester, 'العريس');
     await tester.pumpAndSettle();
     expect(find.text('أهلًا العريس'), findsNothing);
-    expect(find.text('أهلًا فيك'), findsOneWidget);
+    expect(find.text('أهلًا بك'), findsOneWidget);
 
     await _pump(tester, 'محمد علي');
     await tester.pumpAndSettle();

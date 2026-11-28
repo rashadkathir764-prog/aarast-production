@@ -155,7 +155,7 @@ void main() {
       expect(
         find.descendant(
           of: row,
-          matching: find.text('انلغى حجز «استوديو النور» وبنده باقي'),
+          matching: find.text('أُلغي حجز «استوديو النور» وبنده باقٍ'),
         ),
         findsOneWidget,
       );

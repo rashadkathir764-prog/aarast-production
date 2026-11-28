@@ -89,8 +89,8 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
         phase: JourneyListPhase.empty,
         section: JourneySection.money,
         emptyIcon: LucideIcons.receipt,
-        emptyTitle: 'هذا الاتفاق ما عاد موجود',
-        emptyAction: context.say('ارجع للبنود', 'ارجعي للبنود'),
+        emptyTitle: 'هذا الاتفاق لم يعد موجودًا',
+        emptyAction: context.say('ارجع إلى البنود', 'ارجعي إلى البنود'),
         onEmptyAction: _goBack,
       );
     } else {
@@ -238,7 +238,7 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
       for (final payment in payments)
         _TimelineEntry(
           title: payment.isReversed
-              ? 'دفعة انعكست'
+              ? 'دفعة معكوسة'
               : 'الدفعة ${arabicOrdinal(number++)}',
           line: [
             formatArabicDayMonth(payment.paidAt),
@@ -295,8 +295,8 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
           JourneyNote(
             key: const ValueKey('cost-private-banner'),
             text: context.planWord(
-              'ما يشوفه غيرك، حتى شريكتك، ولا يدخل في أرقامها.',
-              'ما يشوفه غيرك، حتى شريكك، ولا يدخل في أرقامه.',
+              'لا يراه غيرك، حتى شريكتك، ولا يدخل في أرقامها.',
+              'لا يراه غيرك، حتى شريكك، ولا يدخل في أرقامه.',
             ),
             icon: LucideIcons.lock,
           ),
@@ -315,7 +315,7 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
         if (!canManage) ...[
           const SizedBox(height: AarastV3Space.x3),
           const JourneyNote(
-            text: 'للقراءة بس. التعديل والدفع لمن عنده صلاحية تعديل المال.',
+            text: 'للقراءة فقط. التعديل والدفع لمن عنده صلاحية تعديل المال.',
             icon: LucideIcons.eye,
           ),
         ],
@@ -324,7 +324,9 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
           key: _paymentsKey,
           child: JourneySectionTitle(
             'جدول الدفعات',
-            action: canSchedule ? context.say('أضف موعد', 'أضيفي موعد') : null,
+            action: canSchedule
+                ? context.say('أضف موعدًا', 'أضيفي موعدًا')
+                : null,
             onAction: canSchedule
                 ? () => _openSchedule(cost, currency, null)
                 : null,
@@ -337,9 +339,9 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
             phase: JourneyListPhase.empty,
             section: JourneySection.money,
             emptyIcon: LucideIcons.calendarPlus,
-            emptyTitle: 'ما في دفعات ولا مواعيد بعد',
+            emptyTitle: 'لا دفعات ولا مواعيد بعد',
             emptyAction: canSchedule
-                ? context.say('أضف موعد', 'أضيفي موعد')
+                ? context.say('أضف موعدًا', 'أضيفي موعدًا')
                 : null,
             onEmptyAction: canSchedule
                 ? () => _openSchedule(cost, currency, null)
@@ -354,9 +356,9 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
           JourneyNote(
             key: const ValueKey('cost-schedules-over-remaining'),
             text:
-                'مواعيد الدفع مجموعها أكثر من الباقي بـ '
+                'مجموع مواعيد الدفع أكثر من المتبقي بـ '
                 '${_plainAmount(context, over, currency)}. '
-                '${context.say('عدّل', 'عدّلي')} المواعيد لين تساوي الباقي.',
+                '${context.say('عدّل', 'عدّلي')} المواعيد حتى تساوي المتبقي.',
             icon: LucideIcons.alertTriangle,
             color: AarastV3Color.danger,
             soft: AarastV3Color.dangerSoft,
@@ -392,7 +394,7 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
     // D11, RA-MO-25: from today in Sana'a, as isOverdueAt counts.
     final days = daysUntilPlanDay(schedule.dueDate, now: now);
     if (days <= 0) return 'اليوم · $date';
-    if (days == 1) return 'بكرة · $date';
+    if (days == 1) return 'غدًا · $date';
     if (days <= 30) {
       return 'بعد ${arabicDays(days)} · $date';
     }
@@ -413,7 +415,7 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
       context: context,
       builder: (sheetContext) => JourneySheetBody(
         title: context.say('تشاركها مع الخطة؟', 'تشاركينها مع الخطة؟'),
-        subtitle: 'بيشوفها شريكك وتدخل في أرقام الخطة، وما ترجع خاصة بعدها.',
+        subtitle: 'سيراها شريكك وتدخل في أرقام الخطة، ولا تعود خاصة بعدها.',
         children: [
           JourneyButton(
             key: const ValueKey('cost-share-confirm'),
@@ -450,12 +452,12 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
     );
     if (!mounted) return;
     if (ok) {
-      AarastToast.showSuccess(context, 'صار الاتفاق مشترك مع الخطة.');
+      AarastToast.showSuccess(context, 'صار الاتفاق مشتركًا مع الخطة.');
       await _load(refreshMoney: true);
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نشارك الاتفاق.',
+        provider.errorMessage ?? 'لم نتمكن من مشاركة الاتفاق.',
       );
     }
   }
@@ -530,7 +532,7 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
         if (await provider.cancelCost(cost) && mounted) {
           AarastToast.showSuccess(
             context,
-            provider.savedMessage('انلغى الاتفاق'),
+            provider.savedMessage('أُلغي الاتفاق'),
           );
           await _load(refreshMoney: true);
         }
@@ -538,7 +540,7 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
         if (await provider.deleteCost(cost) && mounted) {
           AarastToast.showSuccess(
             context,
-            provider.savedMessage('انحذف الاتفاق'),
+            provider.savedMessage('حُذف الاتفاق'),
           );
           _goBack();
           return;

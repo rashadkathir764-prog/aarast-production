@@ -35,7 +35,7 @@ const refusedAsChangedElsewhere = (message: string) => (error: unknown) => {
 };
 
 const guestFields = ["name", "phone", "notes", "attendanceStatus"] as const;
-const guestWords = "الضيف تغيّر من جهاز ثاني. حدّث الشاشة وعدّل من جديد.";
+const guestWords = "تغيّر الضيف من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.";
 const guestRead = {
   name: "خلد",
   phone: "+967777123456",
@@ -107,7 +107,7 @@ test(
   "a task that closed itself still takes a title edit; a status edit " +
     "from before it closed is refused",
   () => {
-    const words = "المهمة تغيّرت من جهاز ثاني. حدّث الشاشة وعدّل من جديد.";
+    const words = "تغيّرت المهمة من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.";
     const fields = ["title", "status", "dueDate"] as const;
     const now = {
       title: "حجز القاعة",
@@ -138,7 +138,7 @@ test(
   "a cost's amount: the same figure in another writing passes; a figure " +
     "changed since is refused; a payment on it refuses nothing",
   () => {
-    const words = "التكلفة تغيّرت من جهاز ثاني. حدّث الشاشة وعدّل من جديد.";
+    const words = "تغيّر الاتفاق من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.";
     const fields = ["title", "totalAmount"] as const;
     const now = {
       title: "القاعة",

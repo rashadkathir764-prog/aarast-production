@@ -140,7 +140,7 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
         'البنود',
         'الدفعات',
         // «من وين» is the owner's: only the owner receives funding.
-        if (hasFunding) 'من فين',
+        if (hasFunding) 'من أين',
       ];
       _settleOpeningTab(provider);
       final tab = (_tab ?? _opening ?? 0).clamp(0, tabs.length - 1);
@@ -235,7 +235,7 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
                 key: const ValueKey('money-pending-changes'),
                 text:
                     // Critique م9: people's words, not «الخادم» or «تغييران».
-                    '${arabicCount(provider.pendingMoneyChanges, one: 'تغيير واحد', two: 'تغييرين', few: 'تغييرات', many: 'تغيير')} في المال ${provider.pendingMoneyChanges == 1 ? 'ينتظر' : 'تنتظر'} النت. الأرقام فوق من آخر مرة وصلنا فيها.',
+                    '${arabicCount(provider.pendingMoneyChanges, one: 'تغيير واحد', two: 'تغييران', few: 'تغييرات', many: 'تغييرًا')} في المال بانتظار الاتصال. الأرقام أعلاه من آخر اتصال.',
                 icon: LucideIcons.clock,
                 color: AarastV3Color.brandAccentStrong,
                 soft: AarastV3Color.brandAccentSoft,
@@ -483,11 +483,11 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
             icon: LucideIcons.hourglass,
             color: AarastV3Color.lilac,
             soft: AarastV3Color.lilacSoft,
-            title: 'وعد ${pledge.sourceName} تأخر',
+            title: 'موعود ${pledge.sourceName} تأخر',
             sub: [
               if (pledge.expectedAt case final day?)
                 'كان موعده ${_dayWords(day)}',
-              '${money(pledge.amount)} · وصلت؟',
+              '${money(pledge.amount)} · وصل؟',
             ].join(' · '),
             onTap: () => _openTab(3),
           ),
@@ -523,7 +523,7 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
             color: AarastV3Color.amber,
             soft: AarastV3Color.amberSoft,
             title: '${line.title}: ${money(line.amount)} بدون موعد',
-            sub: context.say('حدد له موعد', 'حددي له موعد'),
+            sub: context.say('حدد له موعدًا', 'حددي له موعدًا'),
             onTap: () => _openDue(line),
           ),
       // RA-BE-138 (Q-34 (ب)): the provider declined or cancelled; the
@@ -534,7 +534,7 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
           icon: LucideIcons.calendarOff,
           color: AarastV3Color.danger,
           soft: AarastV3Color.dangerSoft,
-          title: 'انلغى حجز «${item.title}» وبنده باقي',
+          title: 'أُلغي حجز «${item.title}» وبنده باقٍ',
           sub:
               '${money(item.amount)} في «اتفقت على» · ${context.say('احذف البند؟', 'احذفي البند؟')}',
           onTap: () => context.push(
@@ -550,7 +550,7 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
           icon: LucideIcons.wallet,
           color: context.accent.primary,
           soft: context.accent.primarySoft,
-          title: context.say('ما حطيت ميزانية', 'ما حطيتِ ميزانية'),
+          title: context.say('لم تحدد ميزانية', 'لم تحددي ميزانية'),
           sub: 'نقارن بها التكلفة المتوقعة',
           onTap: () =>
               context.push(AppRouter.moneyBudget(widget.weddingPlanId)),
@@ -562,8 +562,8 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
           color: AarastV3Color.amber,
           soft: AarastV3Color.amberSoft,
           title:
-              '${arabicCount(expected!.wedding.unknownCount, one: 'بند واحد', two: 'بندين', few: 'بنود', many: 'بند')} بدون تقدير',
-          sub: 'فالتكلفة المسجّلة مش نهائية',
+              '${arabicCount(expected!.wedding.unknownCount, one: 'بند واحد', two: 'بندان', few: 'بنود', many: 'بندًا')} بدون تقدير',
+          sub: 'فالتكلفة المسجّلة ليست نهائية',
           onTap: () => _openTab(1),
         ),
     ];
@@ -581,13 +581,13 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
     // «يحتاج صلاحية إضافية». It is theirs to read, and to settle.
     if (context.read<FinanceProvider>().ownerReadsOnly) {
       return context.say(
-        'الخطة في الذكريات: المال للقراءة، وتقدر تسجّل سداد الباقي عليك.',
-        'الخطة في الذكريات: المال للقراءة، وتقدرين تسجّلين سداد الباقي عليك.',
+        'الخطة في الذكريات: المال للقراءة، ويمكنك تسجيل سداد المتبقي عليك.',
+        'الخطة في الذكريات: المال للقراءة، ويمكنكِ تسجيل سداد المتبقي عليكِ.',
       );
     }
     final who = context.journeyProfile.readerIsOwner
         ? 'يحتاج صلاحية إضافية'
-        : 'عند ${context.planWord('العريس', 'العروسة')}';
+        : 'عند ${context.planWord('العريس', 'العروس')}';
     return 'المال هنا للقراءة. التسجيل والتعديل $who.';
   }
 
@@ -665,7 +665,7 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
       if (mounted) {
         AarastToast.showError(
           context,
-          provider.loadErrorMessage ?? 'ما قدرنا نجيب هذا الموعد',
+          provider.loadErrorMessage ?? 'لم نتمكن من تحميل هذا الموعد',
         );
       }
       return null;
@@ -700,7 +700,7 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
           if (!ok && mounted) {
             AarastToast.showError(
               context,
-              provider.errorMessage ?? 'ما انحفظ الموعد',
+              provider.errorMessage ?? 'لم يُحفظ الموعد',
             );
           }
           return ok;

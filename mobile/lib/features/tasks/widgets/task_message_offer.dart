@@ -18,7 +18,7 @@ Future<void> openFromPhone(BuildContext context, Uri? uri) async {
     opened = false;
   }
   if (!opened && context.mounted) {
-    AarastToast.showError(context, 'ما قدرنا نفتحه من جوالك');
+    AarastToast.showError(context, 'لم نتمكن من فتحه من جوالك');
   }
 }
 
@@ -72,8 +72,8 @@ class _TaskMessageSheet extends StatelessWidget {
       key: const ValueKey('task-message-sheet'),
       title: context.say('ترسل المهمة لـ$name؟', 'ترسلين المهمة لـ$name؟'),
       subtitle: context.say(
-        'الرسالة جاهزة فيها المهمة وموعدها، وترسلها أنت من جوالك.',
-        'الرسالة جاهزة فيها المهمة وموعدها، وترسلينها أنتِ من جوالك.',
+        'الرسالة جاهزة وفيها المهمة وموعدها، وترسلها أنت من جوالك.',
+        'الرسالة جاهزة وفيها المهمة وموعدها، وترسلينها أنتِ من جوالك.',
       ),
       children: [
         if (whatsApp != null) ...[
@@ -101,7 +101,7 @@ class _TaskMessageSheet extends StatelessWidget {
         Center(
           child: JourneyTextAction(
             key: const ValueKey('task-message-later'),
-            label: 'مش الحين',
+            label: 'ليس الآن',
             onPressed: () => Navigator.pop(context),
           ),
         ),

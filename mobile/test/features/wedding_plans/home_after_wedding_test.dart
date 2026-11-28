@@ -103,10 +103,10 @@ void main() {
 
     expect(find.text('ألف مبروك يا رشاد'), findsOneWidget);
     expect(find.text('1.9'), findsOneWidget);
-    expect(find.text('مليون باقي عليك'), findsOneWidget);
+    expect(find.text('مليون ما زال عليك'), findsOneWidget);
     expect(find.text('بعد العرس'), findsOneWidget);
     expect(
-      find.text('سددت 2.3\u00a0مليون\u00a0ر.ي من 4.2\u00a0مليون\u00a0ر.ي'),
+      find.text('سدّدت 2.3\u00a0مليون\u00a0ر.ي من 4.2\u00a0مليون\u00a0ر.ي'),
       findsOneWidget,
     );
     // No payoff date is planned anywhere, so none is promised.
@@ -147,7 +147,7 @@ void main() {
       find.byKey(const ValueKey('aarast-home-money-unread-married')),
       findsOneWidget,
     );
-    expect(find.text('جرّب مرة ثانية'), findsOneWidget);
+    expect(find.text('أعد المحاولة'), findsOneWidget);
   });
 
   testWidgets('after the day with nothing owed, the hero congratulates', (
@@ -166,11 +166,11 @@ void main() {
       find.byKey(const ValueKey('aarast-dashboard-plan-moment')),
       findsOneWidget,
     );
-    expect(find.text('قيّم مزودينك'), findsOneWidget);
+    expect(find.text('قيّم مزوّديك'), findsOneWidget);
     // RA-MO-132: and it says the debt is done, where the home used to be
     // the date strip over an empty page.
     expect(
-      find.text('ما عاد عليك شي من العرس. كل اللي اتفقت عليه مدفوع.'),
+      find.text('لم يعد عليك شيء من العرس. كل ما اتفقت عليه مدفوع.'),
       findsOneWidget,
     );
   });
@@ -260,7 +260,7 @@ void main() {
     await _pump(tester, weddingDate: DateTime(2027, 3, 1));
 
     expect(find.text('أهلًا رشاد'), findsOneWidget);
-    expect(find.text('قيّم مزودينك'), findsNothing);
+    expect(find.text('قيّم مزوّديك'), findsNothing);
     expect(
       find.byKey(const ValueKey('aarast-dashboard-money-card')),
       findsOneWidget,

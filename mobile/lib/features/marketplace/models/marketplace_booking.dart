@@ -360,7 +360,7 @@ String bookingStatusLabel(
           : (forProvider ? 'ألغاه العميل' : 'ألغيته'),
     // RA-MO-263: its day passed with no answer.
     'EXPIRED' when booking.isUnansweredPast =>
-      forProvider ? 'مرّ يومه وما رديت عليه' : 'مرّ يومه وما ردّ المزوّد',
+      forProvider ? 'مرّ يومه ولم تردّ عليه' : 'مرّ يومه ولم يردّ المزوّد',
     // B-42: his account was stopped while the request waited.
     'EXPIRED' =>
       forProvider ? 'انتهى مع إيقاف حسابك' : 'انتهى، المزوّد موقوف مؤقتًا',
@@ -373,17 +373,18 @@ String? bookingErrorMessage(String? code) {
   return switch (code) {
     // RA-MO-262: no fixed «اختر» to a reader who may be the bride; what
     // the day is, and the picker stays open for another.
-    'BOOKING_DATE_UNAVAILABLE' => 'المزوّد مش متاح في هذا اليوم.',
-    'BOOKING_DAY_FULL' => 'المزوّد محجوز كامل في هذا اليوم.',
+    'BOOKING_DATE_UNAVAILABLE' => 'المزوّد غير متاح في هذا اليوم.',
+    'BOOKING_DAY_FULL' => 'المزوّد محجوز بالكامل في هذا اليوم.',
     'BOOKING_DATE_HAS_BOOKING' => 'عندك حجز مؤكد في هذا اليوم.',
-    'BOOKING_DATE_IN_PAST' => 'هذا اليوم مضى، الحجز ليوم جاي.',
-    'BOOKING_INVALID_DATE' => 'يوم العرس لازم يتحدد أول.',
+    'BOOKING_DATE_IN_PAST' => 'هذا اليوم مضى، والحجز ليوم قادم.',
+    'BOOKING_INVALID_DATE' => 'يجب تحديد يوم العرس أولًا.',
     'BOOKING_ALREADY_OPEN' => 'عندك طلب حجز مفتوح مع هذا المزوّد.',
     'BOOKING_QUOTE_NOT_ACCEPTED' => 'الحجز يُطلب بعد قبول عرض السعر.',
-    'BOOKING_NOT_ALLOWED' => 'تغيّر الحجز، وحاله الجديد يطلع لما تتحدث الصفحة.',
+    'BOOKING_NOT_ALLOWED' =>
+      'تغيّر الحجز، وحاله الجديد يظهر حين تُحدَّث الصفحة.',
     // Q-65 (أ), D127: the request puts the agreement in the money.
     'BOOKING_NEEDS_MONEY_RIGHT' =>
-      'طلب الحجز يضيف اتفاقه في المال، فهو عند صاحب الخطة أو اللي يدير مالها.',
+      'طلب الحجز يضيف اتفاقه في المال، فهو لصاحب الخطة أو لمن يدير مالها.',
     _ => null,
   };
 }

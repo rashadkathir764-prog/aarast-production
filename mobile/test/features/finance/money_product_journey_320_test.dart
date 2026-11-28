@@ -194,7 +194,7 @@ void main() {
 
       expect(find.byKey(const ValueKey('money-starter-setup')), findsNothing);
       expect(find.text('جهّز ميزانية عرسك'), findsNothing);
-      expect(find.text('ما في بنود بعد'), findsOneWidget);
+      expect(find.text('لا بنود بعد'), findsOneWidget);
       expect(find.text('أضف أول بند'), findsOneWidget);
       expect(find.text('فستان العروسة'), findsNothing);
       expect(find.byKey(const ValueKey('money-budget-setup')), findsNothing);
@@ -226,13 +226,13 @@ void main() {
         addTearDown(harness.dispose);
         await _pumpProduct(tester, harness.app);
 
-        expect(find.text('ما قدرنا نتأكد من صلاحيتك'), findsOneWidget);
+        expect(find.text('لم نتمكن من التحقق من صلاحيتك'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('money-budget-reserve')),
           findsNothing,
         );
 
-        await tester.tap(find.text('جرّب مرة ثانية'));
+        await tester.tap(find.text('أعد المحاولة'));
         await tester.pumpAndSettle();
 
         // The budget lives behind the «موزّع / احتياط» box (w19).
@@ -283,7 +283,7 @@ void main() {
         '2500000',
       );
       // D114: at 320 with the text at 1.3 the groom's choice of the mahr's
-      // place is below the field; the first «تمام» brings it into view
+      // place is below the field; the first «تم» brings it into view
       // (it is seen once), the second closes the sheet.
       final done = find.byKey(const ValueKey('money-budget-total-done'));
       await tester.tap(done);
@@ -315,7 +315,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('money-budget-save')));
       await tester.pump();
 
-      final noOpError = find.text('حدد ميزانية أو أضف بند قبل الحفظ');
+      final noOpError = find.text('حدد ميزانية أو أضف بندًا قبل الحفظ');
       await tester.scrollUntilVisible(
         noOpError,
         240,
@@ -432,8 +432,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(addCategory, findsOneWidget);
-      expect(find.text('أضف بند'), findsOneWidget);
-      // «أضف بند» sits under the items it adds to.
+      expect(find.text('أضف بندًا'), findsOneWidget);
+      // «أضف بندًا» sits under the items it adds to.
       expect(
         tester.getTopLeft(addCategory).dy,
         greaterThan(
@@ -516,15 +516,15 @@ void main() {
       expect(find.byType(CostFormScreen), findsOneWidget);
       expect(find.text('اتفاق جديد'), findsOneWidget);
       expect(find.text('البند'), findsOneWidget);
-      expect(find.text('مع مين؟'), findsOneWidget);
+      expect(find.text('مع من؟'), findsOneWidget);
       expect(find.text('بكم اتفقت؟'), findsOneWidget);
       expect(find.text('حفظ الاتفاق'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('كيف بتدفع؟'),
+        find.text('كيف ستدفع؟'),
         240,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('كيف بتدفع؟'), findsOneWidget);
+      expect(find.text('كيف ستدفع؟'), findsOneWidget);
       _expectRtl(tester, find.byType(CostFormScreen));
       expect(tester.takeException(), isNull);
 
@@ -534,7 +534,7 @@ void main() {
       // c09: the item's name and roughly what it gets.
       expect(find.text('بند جديد'), findsOneWidget);
       expect(find.text('اسم البند'), findsOneWidget);
-      expect(find.text('كم تتوقع يكلف؟'), findsOneWidget);
+      expect(find.text('كم تتوقع أن يكلّف؟'), findsOneWidget);
       expect(find.text('أضف البند'), findsOneWidget);
       _expectRtl(tester, find.byType(BudgetCategoryFormScreen));
       expect(tester.takeException(), isNull);
@@ -807,9 +807,9 @@ void main() {
         );
         await _pumpProduct(tester, harness.app);
 
-        expect(find.text('ما قدرنا نتأكد من صلاحيتك'), findsOneWidget);
+        expect(find.text('لم نتمكن من التحقق من صلاحيتك'), findsOneWidget);
         expect(find.textContaining('العرض بعملة'), findsNothing);
-        await tester.tap(find.text('جرّب مرة ثانية'));
+        await tester.tap(find.text('أعد المحاولة'));
         await tester.pumpAndSettle();
 
         // Same currency once loaded: the quote's amount stays agreed.
@@ -838,13 +838,13 @@ void main() {
       addTearDown(harness.dispose);
       await _pumpProduct(tester, harness.app);
 
-      expect(find.text('ما قدرنا نجيبها'), findsOneWidget);
-      expect(find.text('ما في بنود بعد'), findsNothing);
-      await tester.tap(find.text('جرّب مرة ثانية'));
+      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+      expect(find.text('لا بنود بعد'), findsNothing);
+      await tester.tap(find.text('أعد المحاولة'));
       await tester.pumpAndSettle();
 
-      expect(find.text('ما قدرنا نجيبها'), findsNothing);
-      expect(find.text('ما في بنود بعد'), findsOneWidget);
+      expect(find.text('لم نتمكن من تحميلها'), findsNothing);
+      expect(find.text('لا بنود بعد'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -928,7 +928,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('250,000 ر.ي'), findsOneWidget);
-      expect(find.text('مثبت من العرض اللي وافقت عليه'), findsOneWidget);
+      expect(find.text('مثبت من العرض الذي وافقت عليه'), findsOneWidget);
       expect(find.byKey(const Key('cost-total-amount')), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -1062,14 +1062,14 @@ void main() {
         harness.router.go(AppRouter.moneyBudget(_planId));
         await tester.pumpAndSettle();
         expect(find.byType(MoneyBudgetScreen), findsOneWidget);
-        expect(find.text('للقراءة بس'), findsOneWidget);
+        expect(find.text('للقراءة فقط'), findsOneWidget);
         expect(find.text('حفظ الميزانية'), findsNothing);
         expect(tester.takeException(), isNull);
 
         harness.router.go(AppRouter.moneyCostCreate(_planId));
         await tester.pumpAndSettle();
         expect(find.byType(CostFormScreen), findsOneWidget);
-        expect(find.text('للقراءة بس'), findsOneWidget);
+        expect(find.text('للقراءة فقط'), findsOneWidget);
         expect(find.text('حفظ الاتفاق'), findsNothing);
         expect(tester.takeException(), isNull);
       },

@@ -16,7 +16,7 @@ Future<void> reportProviderReview(BuildContext context, String reviewId) async {
       .reportReview(reviewId, reason);
   if (!context.mounted) return;
   if (failure == null) {
-    AarastToast.showSuccess(context, 'وصل بلاغك، وفريق اعّرست بيراجعه.');
+    AarastToast.showSuccess(context, 'وصل بلاغك، وسيراجعه فريق اعّرست.');
   } else {
     AarastToast.showError(context, failure);
   }
@@ -30,7 +30,7 @@ Future<String?> showReviewReportSheet(BuildContext context) {
   return showReportReasonSheet(
     context,
     title: 'بلّغ عن التقييم',
-    note: 'فريق اعّرست يراجعه. التقييم يبقى ظاهر لين يقرر.',
+    note: 'فريق اعّرست يراجعه. التقييم يبقى ظاهرًا حتى يقرر.',
     reasons: const ['كلام مسيء', 'كلام كاذب'],
     keyPrefix: 'review-report',
   );

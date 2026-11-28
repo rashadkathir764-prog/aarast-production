@@ -294,8 +294,8 @@ class _SharingScreenState extends State<SharingScreen>
     AarastToast.showSuccess(
       context,
       context.say(
-        'نسخنا رابط جديد، أرسله $to. القديم ما عاد يشتغل.',
-        'نسخنا رابط جديد، أرسليه $to. القديم ما عاد يشتغل.',
+        'نسخنا رابطًا جديدًا، أرسله $to. القديم لم يعد يعمل.',
+        'نسخنا رابطًا جديدًا، أرسليه $to. القديم لم يعد يعمل.',
       ),
     );
   }
@@ -321,10 +321,10 @@ class _SharingScreenState extends State<SharingScreen>
       builder: (sheetContext) => JourneySheetBody(
         title: '${context.say('تلغي', 'تلغين')} دعوة ${_inviteName(invite)}؟',
         subtitle: context.say(
-          'الرابط اللي عند ${_inviteName(invite)} ما عاد يشتغل، '
-              'وتقدر ترسل دعوة جديدة بعدين.',
-          'الرابط اللي عند ${_inviteName(invite)} ما عاد يشتغل، '
-              'وتقدرين ترسلين دعوة جديدة بعدين.',
+          'الرابط الذي عند ${_inviteName(invite)} لم يعد يعمل، '
+              'ويمكنك إرسال دعوة جديدة لاحقًا.',
+          'الرابط الذي عند ${_inviteName(invite)} لم يعد يعمل، '
+              'ويمكنكِ إرسال دعوة جديدة لاحقًا.',
         ),
         children: [
           JourneyButton(
@@ -348,7 +348,7 @@ class _SharingScreenState extends State<SharingScreen>
       invite,
     );
     if (cancelled && mounted) {
-      AarastToast.showSuccess(context, 'لغينا الدعوة.');
+      AarastToast.showSuccess(context, 'ألغينا الدعوة.');
     }
   }
 
@@ -372,16 +372,16 @@ class _SharingScreenState extends State<SharingScreen>
         provider.authGateKind == null;
 
     final header = JourneySubHeader(
-      title: 'المشاركين',
+      title: 'المشاركون',
       subtitle: ready && pending.isNotEmpty
-          ? 'مين معك، ومين لسا'
-          : 'مين يساعدك في عرسك',
+          ? 'من معك، ومن لم ينضم بعد'
+          : 'من يساعدك في عرسك',
       onBack: () =>
           context.canPop() ? context.pop() : context.go(AppRouter.more),
       trailing: ready
           ? JourneyRoundButton(
               icon: LucideIcons.history,
-              tooltip: 'ايش سوّى المشاركين',
+              tooltip: 'ما فعله المشاركون',
               onPressed: () => context.push(
                 AppRouter.contributionHistory(widget.weddingPlanId),
               ),
@@ -470,10 +470,10 @@ class _SharingScreenState extends State<SharingScreen>
           phase: JourneyListPhase.empty,
           section: JourneySection.home,
           emptyIcon: LucideIcons.lock,
-          emptyTitle: 'المشاركين يديرهم صاحب الخطة',
+          emptyTitle: 'المشاركون يديرهم صاحب الخطة',
           emptyMessage: context.planWord(
-            'العريس هو اللي يضيفهم ويحدد ايش يشوف كل واحد.',
-            'العروسة هي اللي تضيفهم وتحدد ايش يشوف كل واحد.',
+            'العريس هو من يضيفهم ويحدد ما يراه كل مشارك.',
+            'العروس هي من تضيفهم وتحدد ما يراه كل مشارك.',
           ),
         ),
       ];
@@ -571,7 +571,7 @@ class _SharingScreenState extends State<SharingScreen>
         ),
       ],
       if (closed.isNotEmpty) ...[
-        const JourneySectionTitle('ما اكتملت'),
+        const JourneySectionTitle('لم تكتمل'),
         JourneyList(
           children: [
             for (final invite in closed)
@@ -591,10 +591,10 @@ class _SharingScreenState extends State<SharingScreen>
           phase: JourneyListPhase.empty,
           section: JourneySection.home,
           emptyIcon: LucideIcons.users,
-          emptyTitle: context.say('لسا ما أضفت أحد', 'لسا ما أضفتِ أحد'),
+          emptyTitle: context.say('لم تضف أحدًا بعد', 'لم تضيفي أحدًا بعد'),
           emptyMessage: context.say(
-            'اختر دور من تحت، والرابط يوصل على واتساب.',
-            'اختاري دور من تحت، والرابط يوصل على واتساب.',
+            'اختر دورًا من الأسفل، والرابط يصل على واتساب.',
+            'اختاري دورًا من الأسفل، والرابط يصل على واتساب.',
           ),
         ),
       const SizedBox(height: AarastV3Space.x2),
@@ -603,13 +603,13 @@ class _SharingScreenState extends State<SharingScreen>
         text: pending.isNotEmpty
             // RA-MO-282: a reminder sends a new link and its seven days
             // start again (`reissueInvite`); «من يوم الدعوة» was untrue.
-            ? 'الرابط يشتغل 7 أيام من آخر ما انرسل. '
-                  '${context.say('لما ترسل', 'لما ترسلين')} له رابط جديد، '
-                  'القديم ما عاد يشتغل.'
+            ? 'الرابط يعمل 7 أيام من آخر إرسال. '
+                  '${context.say('حين ترسل', 'حين ترسلين')} له رابطًا جديدًا، '
+                  'يتوقف القديم.'
             : participantReadingNote(context),
       ),
       JourneySectionTitle(
-        context.say('أضف مشارك', 'أضيفي مشارك'),
+        context.say('أضف مشاركًا', 'أضيفي مشاركًا'),
         action: ContactPickerService.isAvailable ? 'من جهات الاتصال' : null,
         onAction: ContactPickerService.isAvailable ? _addFromContacts : null,
       ),
@@ -866,7 +866,7 @@ class _PendingInviteRowState extends State<_PendingInviteRow> {
                           AarastV3Radius.surface,
                         ),
                         semanticLabel: remind
-                            ? context.say('أرسل تذكير', 'أرسلي تذكير')
+                            ? context.say('أرسل تذكيرًا', 'أرسلي تذكيرًا')
                             : context.say('انسخ الرابط', 'انسخي الرابط'),
                         // The small pill keeps its look in a 48 target, so a near
                         // miss does not land on the row's cancel sheet.
@@ -890,7 +890,10 @@ class _PendingInviteRowState extends State<_PendingInviteRow> {
                               child: Text(
                                 remind
                                     // «ذكّره» made every invitee a man.
-                                    ? context.say('أرسل تذكير', 'أرسلي تذكير')
+                                    ? context.say(
+                                        'أرسل تذكيرًا',
+                                        'أرسلي تذكيرًا',
+                                      )
                                     : context.say(
                                         'انسخ الرابط',
                                         'انسخي الرابط',
@@ -925,10 +928,10 @@ class _PendingInviteRowState extends State<_PendingInviteRow> {
 String _deliveryLine(PlanInvite invite, JourneyProfile profile) {
   final send = profile.say('أرسل الرابط بأي طريقة', 'أرسلي الرابط بأي طريقة');
   return switch (invite.deliveryStatus) {
-    'DELIVERED' => 'الدعوة وصلت ${_dayWord(invite.deliveryAttemptedAt)}',
+    'DELIVERED' => 'وصلت الدعوة ${_dayWord(invite.deliveryAttemptedAt)}',
     'PENDING' => 'نرسل الدعوة على واتساب',
-    'UNCERTAIN' => 'ما تأكدنا إنها وصلت · $send',
-    'UNAVAILABLE' => 'ما وصلت على واتساب · $send',
+    'UNCERTAIN' => 'لم نتأكد من وصولها · $send',
+    'UNAVAILABLE' => 'لم تصل على واتساب · $send',
     _ => 'الدعوة محفوظة · $send',
   };
 }

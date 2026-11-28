@@ -411,9 +411,9 @@ void main() {
       // a tag over the same words, v15).
       expect(find.byKey(const Key('provider-me-rating')), findsNothing);
       final reviews = find.byKey(const Key('provider-me-reviews'));
-      expect(find.text('4.7 · 38 تقييم'), findsOneWidget);
+      expect(find.text('4.7 · 38 تقييمًا'), findsOneWidget);
       expect(
-        find.descendant(of: reviews, matching: find.text('4.7 · 38 تقييم')),
+        find.descendant(of: reviews, matching: find.text('4.7 · 38 تقييمًا')),
         findsOneWidget,
       );
       expect(
@@ -422,12 +422,12 @@ void main() {
       );
       // D129: the response line is MSA now, with its shadda (providers.arb).
       expect(find.text('يردّ عادة خلال 3 ساعات'), findsOneWidget);
-      expect(find.text('كيف يشوفك العرسان'), findsOneWidget);
+      expect(find.text('كيف يراك العرسان'), findsOneWidget);
       expect(find.text('خدماتك وباقاتك'), findsOneWidget);
-      expect(find.text('خدمة · باقة · من 550,000'), findsOneWidget);
-      expect(find.text('صورتين'), findsOneWidget);
+      expect(find.text('خدمة واحدة · باقة واحدة · من 550,000'), findsOneWidget);
+      expect(find.text('صورتان'), findsOneWidget);
       expect(find.text('التغطية'), findsOneWidget);
-      expect(find.text('موثّق من أسبوعين'), findsOneWidget);
+      expect(find.text('موثّق منذ أسبوعين'), findsOneWidget);
       expect(find.text('آخر 30 يومًا'), findsOneWidget);
       expect(find.textContaining('تيك توك'), findsNothing);
       expect(find.textContaining('فرق'), findsNothing);
@@ -489,11 +489,11 @@ void main() {
       expect(providerImageSavedLine(logo: true, waits: false), 'تغيّر شعارك.');
       expect(
         providerImageSavedLine(logo: true, waits: true),
-        'وصل شعارك الجديد، ويظهر للعرسان بعد ما نراجعه.',
+        'وصل شعارك الجديد، ويظهر للعرسان بعد مراجعتنا.',
       );
       expect(
         providerImageSavedLine(logo: false, waits: true),
-        'وصل غلافك الجديد، ويظهر للعرسان بعد ما نراجعه.',
+        'وصل غلافك الجديد، ويظهر للعرسان بعد مراجعتنا.',
       );
     });
 
@@ -504,7 +504,7 @@ void main() {
       expect(find.byKey(const Key('provider-me-verification')), findsNothing);
       expect(find.byKey(const Key('provider-me-responds')), findsNothing);
       expect(find.textContaining('★'), findsNothing);
-      expect(find.text('ما فيه تقييم لسا'), findsOneWidget);
+      expect(find.text('لا تقييمات بعد'), findsOneWidget);
     });
 
     testWidgets('a rejected profile keeps only what still applies', (
@@ -536,7 +536,7 @@ void main() {
         () => ProviderProfileTab(now: DateTime.utc(2026, 10, 25, 9)),
       );
       expect(find.text('الظهور المميز'), findsOneWidget);
-      expect(find.text('مميز لين 31 ديسمبر'), findsOneWidget);
+      expect(find.text('مميز حتى 31 ديسمبر'), findsOneWidget);
       final opened = pumped.opened.length;
       await tester.tap(find.byKey(const Key('provider-me-featured')));
       await tester.pumpAndSettle();
@@ -564,7 +564,7 @@ void main() {
           endsAt: DateTime.utc(2027, 3, 31, 21),
           now: now,
         ),
-        'يبدأ 1 يناير · لين 31 مارس',
+        'يبدأ 1 يناير · حتى 31 مارس',
       );
       expect(
         providerFeaturedLine(
@@ -572,7 +572,7 @@ void main() {
           endsAt: DateTime.utc(2026, 10, 31, 21),
           now: now,
         ),
-        'مميز لين 31 أكتوبر',
+        'مميز حتى 31 أكتوبر',
       );
       // Read against the clock when shown: a profile loaded before the end
       // does not keep saying «مميز» after it.
@@ -661,12 +661,12 @@ void main() {
       );
 
       expect(find.text('خدماتك'), findsOneWidget);
-      expect(find.text('تصوير · خدمة · باقة'), findsOneWidget);
+      expect(find.text('تصوير · خدمة واحدة · باقة واحدة'), findsOneWidget);
       expect(find.text('صور وفيديو'), findsOneWidget);
       expect(find.text('550,000'), findsOneWidget);
       expect(find.text('يشمل: مصوّرين، 300 صورة، فيلم 10 دقايق'), findsOne);
       expect(find.text('صور فقط'), findsOneWidget);
-      expect(find.text('موقوفة، ما يشوفها العرسان'), findsOneWidget);
+      expect(find.text('موقوفة، لا يراها العرسان'), findsOneWidget);
       expect(find.byKey(const Key('provider-services-footer')), findsOneWidget);
       expect(find.text('الأسعار بريال يمني'), findsOneWidget);
       expect(find.textContaining('الموسم'), findsNothing);
@@ -681,7 +681,7 @@ void main() {
       await _pump(tester, api, () => ProviderServicesScreen(now: _now));
 
       expect(find.byKey(const Key('provider-services-empty')), findsNothing);
-      expect(find.text('جرّب مرة ثانية'), findsOneWidget);
+      expect(find.text('أعد المحاولة'), findsOneWidget);
     });
 
     testWidgets('a package opens its edit; showing it applies at once and '
@@ -706,7 +706,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('provider-listing-save')));
       await tester.pumpAndSettle();
-      expect(find.text('اكتب المبلغ أرقام بس.'), findsOneWidget);
+      expect(find.text('اكتب المبلغ بالأرقام فقط.'), findsOneWidget);
       expect(api.updated, isEmpty);
 
       await tester.enterText(
@@ -732,8 +732,8 @@ void main() {
       final api = ProfileApi();
       await _pump(tester, api, ProviderGalleryScreen.new);
 
-      expect(find.text('معرض الشغل'), findsOneWidget);
-      expect(find.text('صورتين'), findsOneWidget);
+      expect(find.text('معرض الأعمال'), findsOneWidget);
+      expect(find.text('صورتان'), findsOneWidget);
       for (final album in ['الزفة', 'الدرون', 'حفلات النساء']) {
         expect(find.byKey(Key('provider-gallery-album-$album')), findsOne);
       }
@@ -741,8 +741,8 @@ void main() {
       expect(find.text('نراجعها'), findsOneWidget);
       expect(
         find.text(
-          'ألبوم «حفلات النساء» يظهر للعرائس بس، وبدون وجوه. '
-          'كل صورة جديدة نراجعها قبل ما تظهر.',
+          'ألبوم «حفلات النساء» يظهر للعرائس فقط، وبلا وجوه. '
+          'كل صورة جديدة نراجعها قبل أن تظهر.',
         ),
         findsOneWidget,
       );
@@ -752,13 +752,10 @@ void main() {
 
       await tester.tap(find.byKey(const Key('provider-gallery-album-الدرون')));
       await tester.pumpAndSettle();
-      expect(find.text('ما انقبلت'), findsOneWidget);
+      expect(find.text('لم تُقبل'), findsOneWidget);
       await tester.tap(find.byKey(const Key('provider-gallery-photo-photo-3')));
       await tester.pumpAndSettle();
-      expect(
-        find.text('ما انقبلت: الصورة مأخوذة من حساب ثاني'),
-        findsOneWidget,
-      );
+      expect(find.text('لم تُقبل: الصورة مأخوذة من حساب ثاني'), findsOneWidget);
       await tester.tap(find.byKey(const Key('provider-gallery-photo-delete')));
       await tester.pumpAndSettle();
       expect(api.savedPortfolios.single.map((item) => item['key']), [
@@ -924,7 +921,7 @@ void main() {
       expect(find.textContaining('★'), findsNothing);
       final rating = find.byKey(const Key('provider-share-rating'));
       expect(
-        find.descendant(of: rating, matching: find.text('4.7 · 38 تقييم')),
+        find.descendant(of: rating, matching: find.text('4.7 · 38 تقييمًا')),
         findsOneWidget,
       );
       expect(
@@ -961,11 +958,11 @@ void main() {
         () => ProviderHomeTab(onOpenTab: opened.add),
       );
 
-      expect(find.text('ما وصلك طلب لسا'), findsOneWidget);
-      expect(find.text('هذا اللي يكمّل ملفك قدام العرسان:'), findsOneWidget);
+      expect(find.text('لم يصلك طلب بعد'), findsOneWidget);
+      expect(find.text('هذا ما يكمّل ملفك أمام العرسان:'), findsOneWidget);
       // The photos show before any service exists, and first: a profile
       // went live with none.
-      expect(find.text('صور من شغلك'), findsOneWidget);
+      expect(find.text('صور من أعمالك'), findsOneWidget);
       expect(
         tester.getTopLeft(find.byKey(const Key('provider-first-photos'))).dy,
         lessThan(
@@ -976,8 +973,8 @@ void main() {
       expect(find.text('شعارك'), findsOneWidget);
       // Changed on purpose (critique ب3): the steps named, said for any
       // provider.
-      expect(find.text('نبذة عن شغلك'), findsOneWidget);
-      expect(find.text('انفتح ملفك 14 مرة في آخر 30 يومًا'), findsOneWidget);
+      expect(find.text('نبذة عن عملك'), findsOneWidget);
+      expect(find.text('فُتح ملفك 14 مرة في آخر 30 يومًا'), findsOneWidget);
       expect(find.textContaining('وثّق'), findsNothing);
       expect(find.textContaining('شارك'), findsNothing);
       expect(find.textContaining('تجيها طلبات'), findsNothing);
@@ -990,11 +987,11 @@ void main() {
     test('the photos step says why and how many until he has them', () {
       expect(
         providerPhotosStepLine(0),
-        'العرسان يختارون من صورك. حط 6 صور على الأقل.',
+        'العرسان يختارون من صورك. أضف 6 صور على الأقل.',
       );
       expect(
         providerPhotosStepLine(2),
-        'عندك صورتين. العرسان يختارون من صورك، حط 6 على الأقل.',
+        'عندك صورتان. العرسان يختارون من صورك، فأضف 6 على الأقل.',
       );
       expect(providerPhotosStepLine(8), 'عندك 8 صور في ملفك.');
     });
@@ -1076,7 +1073,7 @@ void main() {
         matching: find.byType(JourneyToggle),
       );
       expect(tester.widget<JourneyToggle>(toggle).value, isFalse);
-      await pressSpoken(tester, toggle, label: 'الصور بدون وجوه');
+      await pressSpoken(tester, toggle, label: 'الصور بلا وجوه');
       expect(tester.widget<JourneyToggle>(toggle).value, isTrue);
       semantics.dispose();
     });

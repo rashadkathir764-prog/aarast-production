@@ -65,7 +65,7 @@ void main() {
       expect(dashboard.packages, isEmpty);
       expect(dashboard.reviews, isEmpty);
       expect(dashboard.quoteRequests, isEmpty);
-      expect(dashboard.errorMessage, contains('صلاحيتك كمزود'));
+      expect(dashboard.errorMessage, contains('صلاحيتك كمزوّد'));
 
       api.denyOperationalAccess = false;
       await dashboard.loadDashboard();
@@ -100,10 +100,7 @@ void main() {
     // D112 (Q-25), the owner's word: whole riyals everywhere, a provider's
     // offer included. The server refuses a fraction now, so the field says
     // it before sending («1250.50» used to pass here).
-    expect(
-      validateProviderOfferAmount('1250.50'),
-      'السعر رقم صحيح، بدون كسور.',
-    );
+    expect(validateProviderOfferAmount('1250.50'), 'السعر رقم صحيح، بلا كسور.');
     expect(validateProviderOfferAmount('1250'), isNull);
     expect(validateProviderOfferAmount('1,250,000'), isNull);
   });
@@ -111,11 +108,8 @@ void main() {
   test('Q-25: a listing price is whole, or empty', () {
     expect(providerListingPriceError(''), isNull);
     expect(providerListingPriceError('400,000'), isNull);
-    expect(
-      providerListingPriceError('400000.5'),
-      'المبلغ رقم صحيح، بدون كسور.',
-    );
-    expect(providerListingPriceError('12,5x'), 'اكتب المبلغ أرقام بس.');
+    expect(providerListingPriceError('400000.5'), 'المبلغ رقم صحيح، بلا كسور.');
+    expect(providerListingPriceError('12,5x'), 'اكتب المبلغ بالأرقام فقط.');
   });
 
   // RA-MO-301 (batch 9): a price typed on an Arabic keyboard was refused.
@@ -125,7 +119,7 @@ void main() {
     expect(typedAmount(' ٤٠٠٬٠٠٠ '), '400000');
     expect(typedAmount('400,000'), '400000');
     // A mistake is still named, not hidden.
-    expect(providerListingPriceError('٤٠٠x'), 'اكتب المبلغ أرقام بس.');
+    expect(providerListingPriceError('٤٠٠x'), 'اكتب المبلغ بالأرقام فقط.');
   });
 }
 

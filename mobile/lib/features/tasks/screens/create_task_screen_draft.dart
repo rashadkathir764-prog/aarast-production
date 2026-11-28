@@ -34,8 +34,8 @@ extension _CreateTaskDraftPersistence on _CreateTaskScreenState {
       context,
       message:
           provider.noticeMessage ??
-          (_isEditMode ? 'انحفظت المهمة' : 'انضافت المهمة'),
-      nextLabel: _isEditMode ? null : context.say('أضف ثانية', 'أضيفي ثانية'),
+          (_isEditMode ? 'حُفظت المهمة' : 'أُضيفت المهمة'),
+      nextLabel: _isEditMode ? null : context.say('أضف أخرى', 'أضيفي أخرى'),
       onNext: _isEditMode
           ? null
           : () => router.push(AppRouter.createTask(widget.weddingPlanId)),

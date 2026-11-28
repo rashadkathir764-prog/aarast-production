@@ -40,7 +40,7 @@ export function clientContractGate(minimum: number) {
     response.status(UPGRADE_REQUIRED_STATUS).json({
       statusCode: UPGRADE_REQUIRED_STATUS,
       code: APP_UPDATE_REQUIRED,
-      message: 'نسخة التطبيق قديمة. حدّثه من المتجر عشان تكمل.',
+      message: 'نسخة التطبيق قديمة. تحديث التطبيق من المتجر يحلّ ذلك.',
     });
   };
 }

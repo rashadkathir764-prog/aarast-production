@@ -5,15 +5,14 @@ class CachePolicy {
   const CachePolicy._();
 
   static String get offlineReadMessage => ReaderVoice.say(
-    'أنت بدون نت الحين، نعرض لك آخر نسخة محفوظة',
-    'أنتِ بدون نت الحين، نعرض لك آخر نسخة محفوظة',
+    'أنت بلا اتصال الآن، ونعرض لك آخر نسخة محفوظة',
+    'أنتِ بلا اتصال الآن، ونعرض لك آخر نسخة محفوظة',
   );
-  static const offlineWriteMessage = 'انحفظ على الجوال، ونرسله لما يرجع النت';
+  static const offlineWriteMessage = 'حُفظ على الجوال، ونرسله حين يعود الاتصال';
   static String get localPlanningSaveMessage => ReaderVoice.say(
-    'انحفظ على جوالك. سجّل دخول بعدين عشان تنحفظ خطتك في حسابك.',
-    'انحفظ على جوالك. سجّلي دخول بعدين عشان تنحفظ خطتك في حسابك.',
+    'حُفظ على جوالك. سجّل الدخول لاحقًا لتُحفظ خطتك في حسابك.',
+    'حُفظ على جوالك. سجّلي الدخول لاحقًا لتُحفظ خطتك في حسابك.',
   );
-  static const firstLoginNeedsInternet = 'أول دخول يحتاج نت';
 
   static bool shouldUseCache(Object error) {
     return error is ApiException && error.isNetworkFailure;

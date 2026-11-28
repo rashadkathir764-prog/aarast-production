@@ -106,7 +106,7 @@ test('hidden money and missing market prices are said, never guessed', () => {
   // RA-BE-161: the owner has not agreed to send his money; it is said so.
   assert.match(
     renderPlanData(facts({ moneyWithheld: 'OWNER_NO_CONSENT' })),
-    /صاحب الخطة ما وافق يرسل أرقام المال للمساعد/,
+    /صاحب الخطة لم يوافق على إرسال أرقام المال للمساعد/,
   );
   const withMoney = renderPlanData(
     facts({
@@ -403,7 +403,7 @@ test('the assistant reads the money the app shows: the budget is the wedding\'s,
   assert.doesNotMatch(text, /7900000/, 'the mahr is not in the wedding budget');
   // RA-BE-160: the mahr is one total, never what was handed over, what is
   // left or when.
-  assert.match(text, /المهر \(اتفاق العريس مع أهل العروسة، خارج ميزانية العرس\): 3000000.00\n/);
+  assert.match(text, /المهر \(اتفاق العريس مع أهل العروس، خارج ميزانية العرس\): 3000000.00\n/);
   assert.doesNotMatch(text, /سلّم منه|الباقي|1000000.00|2026-11-15/);
   assert.doesNotMatch(text, /بند المهر/, 'the mahr item is not one of the budget items');
   // The budget items: their name, allocation, agreements and payments.
@@ -460,7 +460,7 @@ test('the assistant says the mahr is inside the budget when the plan counts it t
   const text = calls.asked[0];
   assert.match(text, /الميزانية الإجمالية \(المهر داخلها باختيار صاحب الخطة\): 7000000.00/);
   assert.match(text, /الملتزم به من الميزانية \(والمهر منه\): 2000000.00، المدفوع منه: 500000.00/);
-  assert.match(text, /المهر \(اتفاق العريس مع أهل العروسة، محسوب من الميزانية\): 2000000.00\n/);
+  assert.match(text, /المهر \(اتفاق العريس مع أهل العروس، محسوب من الميزانية\): 2000000.00\n/);
   assert.doesNotMatch(text, /1500000/, 'RA-BE-160: the mahr is one total');
   assert.doesNotMatch(text, /خارج/);
 });
@@ -612,9 +612,9 @@ test('RA-BE-161: a partner sends the plan\'s money only with the owner\'s stored
   const text = without.calls.asked[0];
   assert.deepEqual(without.calls.consentReads, ['user-1', 'owner-1']);
   assert.equal(without.calls.moneyQueries.length, 0, 'the owner\'s money is not even read');
-  assert.match(text, /صاحب الخطة ما وافق يرسل أرقام المال للمساعد/);
+  assert.match(text, /صاحب الخطة لم يوافق على إرسال أرقام المال للمساعد/);
   assert.doesNotMatch(text, /الميزانية الإجمالية|800000/);
-  assert.match(text, /الفئة قاعات، السعر يشوفه من له صلاحية المال وموافقة صاحب الخطة، الحالة SENT/);
+  assert.match(text, /الفئة قاعات، السعر يراه من له صلاحية المال وموافقة صاحب الخطة، الحالة SENT/);
 
   const withOwner = serviceFor(partner);
   await withOwner.service.ask(user, 'plan-1', { kind: 'COMPARE_QUOTES', question: null });
@@ -678,7 +678,7 @@ test('quote prices reach the model only for a reader who may see money', async (
   });
   await hidden.service.ask(user, 'plan-1', compare);
   assert.doesNotMatch(hidden.calls.asked[0], /800000/u);
-  assert.match(hidden.calls.asked[0], /السعر يشوفه من له صلاحية المال/u);
+  assert.match(hidden.calls.asked[0], /السعر يراه من له صلاحية المال/u);
 
   const shown = serviceFor({ canViewMoney: true, offers: [offer] });
   await shown.service.ask(user, 'plan-1', compare);

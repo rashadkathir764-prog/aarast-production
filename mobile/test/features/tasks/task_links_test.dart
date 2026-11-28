@@ -43,7 +43,7 @@ void main() {
     final opened = await _pump(tester, _task(item: 'item-photo'));
 
     expect(find.text('التصوير'), findsOneWidget);
-    expect(find.text('تنتهي لحالها لما ينحجز البند'), findsOneWidget);
+    expect(find.text('تنتهي وحدها حين يُحجز البند'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('task-link')));
     await tester.pumpAndSettle();
@@ -58,7 +58,7 @@ void main() {
     );
 
     expect(find.text('الدفعة في المال'), findsOneWidget);
-    expect(find.text('تنتهي لحالها لما تنسجّل الدفعة'), findsOneWidget);
+    expect(find.text('تنتهي وحدها حين تُسجَّل الدفعة'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('task-link')));
     await tester.pumpAndSettle();
@@ -76,7 +76,7 @@ void main() {
       ),
     );
 
-    expect(find.text('انتهت لما انحجز البند'), findsOneWidget);
+    expect(find.text('انتهت حين حُجز البند'), findsOneWidget);
   });
 
   testWidgets('a task without a link shows no link', (tester) async {
@@ -125,7 +125,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('البند محجوز من قبل، فخلصت المهمة على طول'),
+      find.text('البند محجوز من قبل، فأُنجزت المهمة فورًا'),
       findsOneWidget,
     );
     await tester.pump(const Duration(seconds: 5));

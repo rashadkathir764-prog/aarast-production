@@ -40,7 +40,7 @@ export class BookingDeliveryDto {
   @IsOptional()
   @IsString()
   @MaxLength(1000)
-  @Matches(/^https?:\/\/\S+$/i, { message: 'الرابط يبدأ بـ http' })
+  @Matches(/^https?:\/\/\S+$/i, { message: 'الرابط يجب أن يبدأ بـ http' })
   link?: string | null;
 
   @IsOptional()

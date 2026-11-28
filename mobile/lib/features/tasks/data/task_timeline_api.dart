@@ -35,9 +35,9 @@ class TaskTimelineApi {
   /// server's to keep (their ids and members live there); the task itself
   /// stays on the phone (D85).
   static const _stepsNeedServer =
-      'الخطوات تحتاج نت عشان تنحفظ، والمهمة نفسها محفوظة في جوالك.';
+      'الخطوات تحتاج اتصالًا لتُحفظ، والمهمة نفسها محفوظة في جوالك.';
   static const _assignNeedsServer =
-      'إعطاء المهمة لعضو يحتاج نت، عشان نتأكد إنه للحين في الخطة.';
+      'إسناد المهمة إلى مشارك يحتاج اتصالًا، لنتأكد أنه ما زال في الخطة.';
 
   /// RA-BE-15: the server's TASK_PERSON_NAME_MAX. A name picked from the
   /// contacts is set from code and can pass the field's limit.
@@ -315,7 +315,9 @@ class TaskTimelineApi {
           // only the giving failed. Saving again would make it twice.
           throw TaskAssignRefused(
             WeddingTask.fromJson(taskJson),
-            error is ApiException ? error.message : 'ما قدرنا نعطيها له الحين.',
+            error is ApiException
+                ? error.message
+                : 'لم نتمكن من إسنادها إليه الآن.',
           );
         }
         taskJson = {
@@ -966,11 +968,11 @@ class TaskTimelineApi {
   void _assertChecklistAvailable(WeddingTask task) {
     if (_isLocalGuestPlanId(task.weddingPlanId)) {
       throw const ApiException(
-        'الخطوات تنحفظ في الحساب، والخطة هذي لسا في الجوال بس.',
+        'الخطوات تُحفظ في الحساب، وهذه الخطة ما زالت في الجوال فقط.',
       );
     }
     if (task.id.startsWith('local-')) {
-      throw const ApiException('المهمة لسا ما وصلت. الخطوات تنضاف لما توصل.');
+      throw const ApiException('المهمة لم تصل بعد. تُضاف الخطوات حين تصل.');
     }
   }
 

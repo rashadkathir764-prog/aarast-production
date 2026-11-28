@@ -114,7 +114,7 @@ test('B-05 and B-11: each side reads the other\'s reason in its words', () => {
     providerName: 'استوديو الفن',
     declineReason: 'BUSY_THAT_DAY',
   });
-  assert.equal(declined.title, 'اعتذر استوديو الفن: مشغول ذاك اليوم');
+  assert.equal(declined.title, 'اعتذر استوديو الفن: مشغول ذلك اليوم');
   const rejected = requesterRejectedOfferNotification({
     providerUserId: 'pu1',
     quoteRequestId: 'q1',
@@ -122,5 +122,5 @@ test('B-05 and B-11: each side reads the other\'s reason in its words', () => {
     providerId: 'pr1',
     reason: 'PRICE',
   });
-  assert.equal(rejected.body, 'السبب: السعر فوق اللي حاسب له');
+  assert.equal(rejected.body, 'السبب: السعر أعلى مما قدّره');
 });

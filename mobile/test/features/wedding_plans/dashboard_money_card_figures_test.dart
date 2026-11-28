@@ -125,7 +125,7 @@ void main() {
     expect(find.text('ميزانيتك'), findsOneWidget);
     expect(
       find.text(
-        'لسا ما سجلت اتفاقات. أول ما تتفق مع مزود، سجّله ونقول لك كم باقي.',
+        'لم تسجّل اتفاقات بعد. حين تتفق مع مزوّد سجّله، فنخبرك بالمتبقي.',
       ),
       findsOneWidget,
     );
@@ -148,7 +148,7 @@ void main() {
       // D113: with a budget, the one row is the budget's; what was agreed
       // and paid are the money tab's then.
       expect(find.text('الميزانية 8$_nbspملايين'), findsOneWidget);
-      expect(find.text('فاضي منها 5$_nbspملايين'), findsOneWidget);
+      expect(find.text('متاح منها 5$_nbspملايين'), findsOneWidget);
       expect(find.textContaining('اتفقت على'), findsNothing);
       expect(find.textContaining('دفعت'), findsNothing);
       // Never a bare number beside a full figure.
@@ -192,7 +192,7 @@ void main() {
 
       // Changed on purpose (D127, Q-53): what is left is the lead, «باقي
       // عليك», never a second «باقي تدفع» on the far side.
-      expect(find.text('باقي عليك'), findsOneWidget);
+      expect(find.text('المتبقي عليك'), findsOneWidget);
       expect(find.textContaining('باقي تدفع'), findsNothing);
       expect(find.text('معك 1.9$_nbspمليون'), findsOneWidget);
       expect(find.text('موعود 250$_nbspألفًا'), findsOneWidget);
@@ -218,7 +218,7 @@ void main() {
 
       // D114: his share holds the mahr, so it is never called the
       // wedding's («عليك من العرس» before).
-      expect(find.text('باقي عليك'), findsOneWidget);
+      expect(find.text('المتبقي عليك'), findsOneWidget);
       expect(find.textContaining('من العرس'), findsNothing);
       expect(
         find.byKey(const ValueKey('dashboard-money-verdict')),
@@ -240,7 +240,7 @@ void main() {
       );
 
       expect(find.text('الميزانية ••••'), findsOneWidget);
-      expect(find.text('فاضي منها ••••'), findsOneWidget);
+      expect(find.text('متاح منها ••••'), findsOneWidget);
       expect(find.textContaining('ملايين'), findsNothing);
       expect(find.textContaining('مليون'), findsNothing);
       expect(find.textContaining('ألف'), findsNothing);
@@ -265,7 +265,7 @@ void main() {
       expect(find.textContaining('اتفقت على'), findsNothing);
       expect(find.textContaining('برّا الميزانية'), findsNothing);
       // Rashad 2026-11-17: the mahr's own card, while it is not settled.
-      expect(find.text('الاتفاق مع أهل العروسة'), findsOneWidget);
+      expect(find.text('الاتفاق مع أهل العروس'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -418,12 +418,12 @@ void main() {
         'what he agreed', (tester) async {
       await _pump(tester, plan(inside: true), mahr: mahr, funding: funding);
 
-      expect(inCard('باقي عليك'), findsOneWidget);
+      expect(inCard('المتبقي عليك'), findsOneWidget);
       expect(inCard('1.5\u00a0مليون\u00a0ر.ي'), findsOneWidget);
       expect(inCard('الميزانية 7$_nbspملايين'), findsOneWidget);
       // Changed on purpose (UX critique): the budget's free part is «فاضي
       // منها»; «باقي» is what is left to pay, the card's lead.
-      expect(inCard('فاضي منها 5$_nbspملايين'), findsOneWidget);
+      expect(inCard('متاح منها 5$_nbspملايين'), findsOneWidget);
       // D113: one row; what was agreed and paid are the money tab's.
       expect(
         find.descendant(of: card, matching: find.textContaining('اتفقت على')),
@@ -444,7 +444,7 @@ void main() {
       expect(find.textContaining('برّا الميزانية'), findsNothing);
       final label = tester.getSemantics(card).label;
       expect(label, contains('الميزانية 7$_nbspملايين'));
-      expect(label, contains('فاضي منها 5$_nbspملايين'));
+      expect(label, contains('متاح منها 5$_nbspملايين'));
       // The label says what the card draws, and no more.
       expect(label, isNot(contains('اتفقت على')));
       expect(tester.takeException(), isNull);
@@ -455,10 +455,10 @@ void main() {
     ) async {
       await _pump(tester, plan(inside: false), mahr: mahr, funding: funding);
 
-      expect(inCard('باقي عليك'), findsOneWidget);
+      expect(inCard('المتبقي عليك'), findsOneWidget);
       expect(inCard('1.5\u00a0مليون\u00a0ر.ي'), findsOneWidget);
       expect(inCard('الميزانية 7$_nbspملايين'), findsOneWidget);
-      expect(inCard('فاضي منها 7$_nbspملايين'), findsOneWidget);
+      expect(inCard('متاح منها 7$_nbspملايين'), findsOneWidget);
       // Changed on purpose (D113, 2026-11-27): the agreed figure and its
       // «منها المهر …، برّا الميزانية» (Q-54) left the home with the rows
       // that made the card grow; the budget's row says it is all free, and
@@ -545,7 +545,7 @@ void main() {
       );
 
       expect(inCard('فوق الميزانية بـ300$_nbspألف'), findsOneWidget);
-      expect(find.textContaining('فاضي منها'), findsNothing);
+      expect(find.textContaining('متاح منها'), findsNothing);
     });
 
     testWidgets('a bride\'s plan: her mahr comes in, no line for it', (
@@ -580,7 +580,7 @@ void main() {
       );
 
       expect(inCard('الميزانية ••••'), findsOneWidget);
-      expect(inCard('فاضي منها ••••'), findsOneWidget);
+      expect(inCard('متاح منها ••••'), findsOneWidget);
       expect(
         find.descendant(of: card, matching: find.textContaining('مليون')),
         findsNothing,
@@ -627,12 +627,12 @@ void main() {
       );
 
       expect(find.text('سلّمت 2 من 3 ملايين'), findsOneWidget);
-      expect(find.text('الباقي 3 ديسمبر'), findsOneWidget);
+      expect(find.text('المتبقي في 3 ديسمبر'), findsOneWidget);
       expect(find.textContaining(' · الباقي'), findsNothing);
       // The reader still hears it as one sentence.
       expect(
         find.bySemanticsLabel(
-          'الاتفاق مع أهل العروسة، سلّمت 2 من 3 ملايين · الباقي 3 ديسمبر',
+          'الاتفاق مع أهل العروس، سلّمت 2 من 3 ملايين · المتبقي في 3 ديسمبر',
         ),
         findsOneWidget,
       );
@@ -663,7 +663,7 @@ void main() {
       );
       // The date is not an amount.
       expect(
-        find.descendant(of: card, matching: find.text('الباقي 3 ديسمبر')),
+        find.descendant(of: card, matching: find.text('المتبقي في 3 ديسمبر')),
         findsOneWidget,
       );
       expect(find.bySemanticsLabel(RegExp('من 3 ملايين')), findsNothing);
@@ -684,7 +684,7 @@ void main() {
       );
 
       expect(
-        find.text('سلّمت 2 من 3 ملايين · الباقي 3 ديسمبر'),
+        find.text('سلّمت 2 من 3 ملايين · المتبقي في 3 ديسمبر'),
         findsOneWidget,
       );
     });
@@ -803,7 +803,7 @@ void main() {
           ),
         );
         final reason = 'sources: $sources';
-        expect(inCard('باقي عليك'), findsOneWidget, reason: reason);
+        expect(inCard('المتبقي عليك'), findsOneWidget, reason: reason);
         expect(inCard('3,350,000$_nbspر.ي'), findsOneWidget, reason: reason);
         expect(
           inCard('منها المهر 350$_nbspألفًا'),
@@ -813,7 +813,7 @@ void main() {
         expect(find.textContaining('باقي تدفع'), findsNothing, reason: reason);
         expect(find.textContaining('3$_nbspملايين'), findsNothing);
         final label = tester.getSemantics(card).label;
-        expect(label, contains('باقي عليك 3,350,000'), reason: reason);
+        expect(label, contains('المتبقي عليك 3,350,000'), reason: reason);
         expect(label, contains('منها المهر 350$_nbspألفًا'), reason: reason);
         expect(tester.takeException(), isNull, reason: reason);
       }
@@ -826,7 +826,7 @@ void main() {
 
       expect(find.byKey(const ValueKey('dashboard-money-lead')), findsNothing);
       expect(find.textContaining('باقي تدفع'), findsNothing);
-      expect(find.textContaining('باقي عليك'), findsNothing);
+      expect(find.textContaining('المتبقي عليك'), findsNothing);
       expect(inCard('المال'), findsOneWidget);
       // D113: the card's one row still says itself, the budget's here.
       expect(
@@ -855,7 +855,7 @@ void main() {
         ),
       );
 
-      expect(inCard('باقي عليك'), findsOneWidget);
+      expect(inCard('المتبقي عليك'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('dashboard-money-lead-mahr')),
         findsNothing,
@@ -884,7 +884,7 @@ void main() {
         ),
         funding: funding,
       );
-      expect(inCard('باقي عليكِ'), findsOneWidget);
+      expect(inCard('المتبقي عليكِ'), findsOneWidget);
       // Her mahr comes in: it is no part of what is on her.
       expect(
         find.byKey(const ValueKey('dashboard-money-lead-mahr')),
@@ -902,7 +902,7 @@ void main() {
         mahr: mahr,
         funding: funding,
       );
-      expect(inCard('باقي على العريس'), findsOneWidget);
+      expect(inCard('المتبقي على العريس'), findsOneWidget);
       expect(inCard('منها المهر 350$_nbspألفًا'), findsOneWidget);
     });
 

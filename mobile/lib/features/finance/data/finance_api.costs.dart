@@ -114,7 +114,7 @@ mixin _FinanceCostsApi on _FinanceApiCore {
         id: costId,
       );
       if (cached == null) {
-        throw const ApiException('ما لقينا الاتفاق.');
+        throw const ApiException('لم نجد الاتفاق.');
       }
       return WeddingCost.fromJson(cached);
     }
@@ -195,7 +195,7 @@ mixin _FinanceCostsApi on _FinanceApiCore {
     try {
       if (waitsForItem) {
         throw const ApiException(
-          'البند لسا ما وصل، ينتظر النت',
+          'لم يصل البند بعد، ينتظر الاتصال',
           isNetworkFailure: true,
         );
       }
@@ -322,7 +322,7 @@ mixin _FinanceCostsApi on _FinanceApiCore {
   Future<void> deleteCost(WeddingCost cost) async {
     if (!cost.canDelete) {
       throw const ApiException(
-        'اتفاق عليه دفعات ما ينحذف. ألغِه عشان يبقى السجل صحيح.',
+        'الاتفاق الذي عليه دفعات لا يُحذف، بل يُلغى ليبقى السجل صحيحًا.',
       );
     }
     // RA-MO-344: what the delete was made from, as an edit's (a cost the
@@ -373,7 +373,7 @@ mixin _FinanceCostsApi on _FinanceApiCore {
 
   Future<WeddingCost> cancelCost(WeddingCost cost) async {
     if (cost.hasActivePayments) {
-      throw const ApiException('الاتفاق عليه دفعات، فما ينلغي قبل ما تنعكس.');
+      throw const ApiException('على الاتفاق دفعات، فلا يُلغى قبل عكسها.');
     }
     final mutation = _mutation(
       'POST',
@@ -482,10 +482,10 @@ mixin _FinanceCostsApi on _FinanceApiCore {
     String? note,
   }) {
     if (budgetCategoryId.trim().isEmpty) {
-      throw const ApiException('الاتفاق يحتاج بند.');
+      throw const ApiException('الاتفاق يحتاج بندًا.');
     }
     if (title.trim().isEmpty) {
-      throw const ApiException('الاتفاق يحتاج اسم.');
+      throw const ApiException('الاتفاق يحتاج اسمًا.');
     }
     return {
       'budgetCategoryId': budgetCategoryId.trim(),
@@ -514,8 +514,8 @@ mixin _FinanceCostsApi on _FinanceApiCore {
         _nullableTrimmed(partyName) != null) {
       throw ApiException(
         ReaderVoice.say(
-          'اختر مزودًا من اعّرست أو جهة خارجية، وليس كليهما.',
-          'اختاري مزودًا من اعّرست أو جهة خارجية، وليس كليهما.',
+          'اختر مزوّدًا من اعّرست أو جهة خارجية، وليس كليهما.',
+          'اختاري مزوّدًا من اعّرست أو جهة خارجية، وليس كليهما.',
         ),
       );
     }

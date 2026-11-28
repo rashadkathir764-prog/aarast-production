@@ -44,7 +44,9 @@ void main() {
 
       expect(find.byKey(const ValueKey('otp-wrong')), findsOneWidget);
       expect(
-        find.text('الرمز غلط أو انتهى وقته. اكتبه مرة ثانية أو اطلب رمز جديد.'),
+        find.text(
+          'الرمز غير صحيح أو انتهى وقته. اكتبه مجددًا أو اطلب رمزًا جديدًا.',
+        ),
         findsOneWidget,
       );
       expect(find.text('الرمز غلط، جرّب مرة ثانية.'), findsNothing);
@@ -63,7 +65,7 @@ void main() {
 
       expect(
         find.text(
-          'الرمز غلط أو انتهى وقته. اكتبيه مرة ثانية أو اطلبي رمز جديد.',
+          'الرمز غير صحيح أو انتهى وقته. اكتبيه مجددًا أو اطلبي رمزًا جديدًا.',
         ),
         findsOneWidget,
       );
@@ -93,7 +95,7 @@ void main() {
       final newCode = find.byKey(const ValueKey('otp-request-new-code'));
       expect(newCode, findsOneWidget);
       expect(
-        find.descendant(of: newCode, matching: find.text('اطلب رمز جديد')),
+        find.descendant(of: newCode, matching: find.text('اطلب رمزًا جديدًا')),
         findsOneWidget,
       );
 
@@ -144,7 +146,7 @@ void main() {
         purpose: 'LOGIN',
         code: '123456',
       );
-      const proven = 'تأكدنا من هذا الرقم قبل شوي، فما نحتاج رمز ثاني.';
+      const proven = 'تأكدنا من هذا الرقم قبل قليل، فلا نحتاج رمزًا آخر.';
 
       await _pumpScreen(
         tester,
@@ -370,7 +372,7 @@ void main() {
 
       expect(router.routeInformationProvider.value.uri.path, '/home');
       expect(
-        find.text('هذا الرقم عليه حساب باسم سالم، دخلناك عليه.'),
+        find.text('لهذا الرقم حساب باسم سالم، فأدخلناك إليه.'),
         findsOneWidget,
       );
       await _drain(tester);
@@ -398,7 +400,7 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.text('هذا الرقم عليه حساب، دخلناكِ عليه.'), findsOneWidget);
+      expect(find.text('لهذا الرقم حساب، فأدخلناكِ إليه.'), findsOneWidget);
       await _drain(tester);
     });
 
@@ -437,7 +439,7 @@ void main() {
       expect(auth.failedOffline, isTrue);
       expect(
         auth.errorMessage,
-        'ما قدرنا ننشئ حسابك الحين، تأكد من النت وجرّب.',
+        'لم نتمكن من إنشاء حسابك الآن. تحقّق من الاتصال ثم أعد المحاولة.',
       );
     });
 
@@ -459,10 +461,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(
-        find.text('ما قدرنا ننشئ حسابك الحين، تأكدي من النت وجرّبي.'),
+        find.text(
+          'لم نتمكن من إنشاء حسابك الآن. تحقّقي من الاتصال ثم أعيدي المحاولة.',
+        ),
         findsOneWidget,
       );
-      expect(find.textContaining('ما قدرنا نسجّل دخولك'), findsNothing);
+      expect(find.textContaining('لم نتمكن من تسجيل دخولك'), findsNothing);
       await _drain(tester);
     });
 
@@ -499,10 +503,12 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('ما قدرنا ننشئ حسابك الحين، تأكد من النت وجرّب.'),
+          find.text(
+            'لم نتمكن من إنشاء حسابك الآن. تحقّق من الاتصال ثم أعد المحاولة.',
+          ),
           findsOneWidget,
         );
-        expect(find.textContaining('ما قدرنا نرسل الرمز'), findsNothing);
+        expect(find.textContaining('لم نتمكن من إرسال الرمز'), findsNothing);
       },
     );
 
@@ -529,7 +535,7 @@ void main() {
         // The app cannot tell a cut line from a server it cannot reach, so
         // it never claims the net is down.
         // Changed on purpose (Q-32): without «الخادم».
-        find.text('ما قدرنا نوصل. تأكدي من النت وجرّبي مرة ثانية.'),
+        find.text('لم نتمكن من الاتصال. تحقّقي منه ثم أعيدي المحاولة.'),
         findsOneWidget,
       );
     });

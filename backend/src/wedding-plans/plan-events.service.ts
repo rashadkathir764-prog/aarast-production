@@ -275,7 +275,7 @@ export class PlanEventsService {
     if (data.mapUrl && !isAcceptableEventMapUrl(data.mapUrl)) {
       throw new PlanEventRuleViolation(
         "EVENT_MAP_URL_INVALID",
-        "رابط الخريطة لازم يكون رابط كامل يبدأ بـ https.",
+        "رابط الخريطة يجب أن يكون رابطًا كاملًا يبدأ بـ https.",
       );
     }
     return data;

@@ -20,7 +20,7 @@ void main() {
         'بيانات الدخول غلط أو انتهى دخولك.',
       );
 
-      expect(message, 'سجّل دخول عشان تكمل.');
+      expect(message, 'سجّل الدخول لتكمل.');
       expect(message, isNot(contains('تحتاجين')));
     });
     test('structured location errors are shown as Arabic user guidance', () {
@@ -28,7 +28,7 @@ void main() {
         'location governorate and cityOrDistrict are required for structured location',
       );
 
-      expect(message, contains('كمّل موقع العرس'));
+      expect(message, contains('أكمل موقع العرس'));
       expect(message, isNot(contains('governorate')));
       expect(message, isNot(contains('cityOrDistrict')));
     });

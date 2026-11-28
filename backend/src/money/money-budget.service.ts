@@ -156,7 +156,7 @@ export class MoneyBudgetService {
           throw new ConflictException({
             statusCode: 409,
             code: BUDGET_CHANGED_ELSEWHERE,
-            message: "الميزانية تغيّرت من جهاز ثاني. حدّث الشاشة وعدّل من جديد.",
+            message: "تغيّرت الميزانية من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.",
           });
         }
         // D114: the mahr inside the budget is the groom's choice only, and

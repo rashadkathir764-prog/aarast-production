@@ -48,7 +48,7 @@ class _JourneyHomeHeader extends StatelessWidget {
                   greeting ??
                       (married
                           ? (name.isEmpty ? 'ألف مبروك' : 'ألف مبروك يا $name')
-                          : (name.isEmpty ? 'أهلًا فيك' : 'أهلًا $name')),
+                          : (name.isEmpty ? 'أهلًا بك' : 'أهلًا $name')),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: JourneyType.of(
@@ -76,7 +76,7 @@ class _JourneyHomeHeader extends StatelessWidget {
           children: [
             JourneyRoundButton(
               icon: LucideIcons.bell,
-              tooltip: unread > 0 ? 'التنبيهات، $unread جديدة' : 'التنبيهات',
+              tooltip: unread > 0 ? 'الإشعارات، $unread جديدة' : 'الإشعارات',
               onPressed: onNotifications,
             ),
             if (unread > 0)
@@ -122,7 +122,7 @@ class _JourneyHomeHeader extends StatelessWidget {
   }
 }
 
-/// The countdown (b01, b02), or «الموعد لسا ما ثبت» (x01).
+/// The countdown (b01, b02), or «الموعد لم يُحدَّد بعد» (x01).
 class _JourneyHomeHero extends StatelessWidget {
   const _JourneyHomeHero({
     required this.summary,
@@ -168,8 +168,8 @@ class _JourneyHomeHero extends StatelessWidget {
           ? AarastPressable(
               onTap: onTap,
               semanticLabel: context.say(
-                'الموعد لسا ما ثبت. ثبّت الموعد',
-                'الموعد لسا ما ثبت. ثبّتي الموعد',
+                'الموعد لم يُحدَّد بعد. حدّد الموعد',
+                'الموعد لم يُحدَّد بعد. حدّدي الموعد',
               ),
               borderRadius: BorderRadius.circular(AarastV3Radius.feature),
               child: JourneyBox(
@@ -218,8 +218,8 @@ class _JourneyHomeHero extends StatelessWidget {
         label: _homeMoments[moment],
         icon: LucideIcons.info,
         semanticLabel: context.say(
-          'مرحلتك ${_homeMoments[moment]}. شوف المراحل',
-          'مرحلتك ${_homeMoments[moment]}. شوفي المراحل',
+          'مرحلتك ${_homeMoments[moment]}. اعرض المراحل',
+          'مرحلتك ${_homeMoments[moment]}. اعرضي المراحل',
         ),
         onTap: () => _showMoments(context, moment),
       ),
@@ -241,7 +241,7 @@ class _JourneyHomeHero extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'الموعد لسا ما ثبت',
+                'الموعد لم يُحدَّد بعد',
                 style: JourneyType.of(
                   JourneyType.lead,
                   weight: JourneyType.bold,
@@ -250,8 +250,8 @@ class _JourneyHomeHero extends StatelessWidget {
               ),
               Text(
                 context.say(
-                  'ثبّته ونرتب لك المهام والدفعات عليه',
-                  'ثبّتيه ونرتب لك المهام والدفعات عليه',
+                  'حدّده لنرتّب لك المهام والدفعات عليه',
+                  'حدّديه لنرتّب لكِ المهام والدفعات عليه',
                 ),
                 style: JourneyType.of(
                   JourneyType.small,
@@ -316,8 +316,8 @@ class _AfterWeddingHero extends StatelessWidget {
       key: const ValueKey('aarast-dashboard-after-hero'),
       onTap: onTap,
       semanticLabel: hidden
-          ? 'باقي عليك. المبالغ مخفية'
-          : '${left.semanticText} باقي عليك. ${context.say('سددت', 'سدّدتِ')} ${paid.semanticText} من ${total.semanticText}',
+          ? 'المتبقي عليك. المبالغ مخفية'
+          : 'المتبقي عليك ${left.semanticText}. ${context.say('سدّدت', 'سدّدتِ')} ${paid.semanticText} من ${total.semanticText}',
       borderRadius: BorderRadius.circular(AarastV3Radius.feature),
       child: JourneyBox(
         color: context.accent.primary,
@@ -367,8 +367,8 @@ class _AfterWeddingHero extends StatelessWidget {
                         Expanded(
                           child: Text(
                             hidden
-                                ? 'باقي عليك'
-                                : '${left.millionUnit ?? left.currency} باقي عليك${debt.loansLeft > 0 ? ' مع السلف' : ''}',
+                                ? 'المتبقي عليك'
+                                : '${left.millionUnit ?? left.currency} ما زال عليك${debt.loansLeft > 0 ? ' مع السُّلف' : ''}',
                             style: JourneyType.of(
                               JourneyType.lead,
                               weight: JourneyType.bold,
@@ -409,7 +409,7 @@ class _AfterWeddingHero extends StatelessWidget {
                   Text(
                     hidden
                         ? 'المبالغ مخفية'
-                        : '${context.say('سددت', 'سدّدتِ')} ${paid.plainText} من ${total.plainText}',
+                        : '${context.say('سدّدت', 'سدّدتِ')} ${paid.plainText} من ${total.plainText}',
                     style: JourneyType.of(
                       JourneyType.small,
                       color: context.accent.onPrimaryMuted,
@@ -450,7 +450,7 @@ class _RateProvidersCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.say('قيّم مزودينك', 'قيّمي مزودينك'),
+                  context.say('قيّم مزوّديك', 'قيّمي مزوّديكِ'),
                   style: JourneyType.of(
                     JourneyType.lead,
                     weight: JourneyType.bold,
@@ -458,8 +458,8 @@ class _RateProvidersCard extends StatelessWidget {
                 ),
                 Text(
                   context.say(
-                    'تقييمك يساعد العرسان الجايين',
-                    'تقييمك يساعد العرايس الجايات',
+                    'تقييمك يساعد العرسان القادمين',
+                    'تقييمك يساعد العرائس القادمات',
                   ),
                   style: JourneyType.of(
                     JourneyType.small,

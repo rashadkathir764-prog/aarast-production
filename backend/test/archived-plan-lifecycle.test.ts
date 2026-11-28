@@ -592,7 +592,7 @@ test('a provider is told the request is closed when its plan is pending deletion
       assert.ok(error instanceof ConflictException);
       const response = error.getResponse() as { code?: string; message?: string };
       assert.equal(response.code, 'QUOTE_REQUEST_CLOSED');
-      assert.equal(response.message, 'الطلب مقفل.');
+      assert.equal(response.message, 'الطلب مغلق.');
       assert.doesNotMatch(String(response.message), /تنحذف|صاحبها|بيانات الخطة/);
       return true;
     },

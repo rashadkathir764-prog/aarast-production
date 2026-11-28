@@ -88,8 +88,8 @@ class _ParticipantGuestsScreenState extends State<ParticipantGuestsScreen> {
           text:
               widget.memoryNote ??
               voice.say(
-                'تشوف الأسماء والردود. أرقام الجوالات والإضافة والتعديل عند ${widget.ownerWord}.',
-                'تشوفين الأسماء والردود. أرقام الجوالات والإضافة والتعديل عند ${widget.ownerWord}.',
+                'ترى الأسماء والردود. أرقام الجوالات والإضافة والتعديل عند ${widget.ownerWord}.',
+                'ترين الأسماء والردود. أرقام الجوالات والإضافة والتعديل عند ${widget.ownerWord}.',
               ),
           icon: LucideIcons.eye,
           color: AarastV3Color.textMuted,
@@ -103,7 +103,7 @@ class _ParticipantGuestsScreenState extends State<ParticipantGuestsScreen> {
               phase: JourneyListPhase.empty,
               section: JourneySection.guests,
               emptyIcon: LucideIcons.users,
-              emptyTitle: 'ما فيه ${words.guests} في القائمة بعد',
+              emptyTitle: 'لا أحد في قائمة ${words.guests} بعد',
             ),
           )
         else ...[
@@ -140,8 +140,8 @@ class _ParticipantGuestsScreenState extends State<ParticipantGuestsScreen> {
             JourneyTabHeader(
               title: words.guests,
               // D3 of the closing round: the reader does not see who an
-              // invitation reached, so a guest with no reply is «ما أكّد
-              // بعد» (as the figures say), never «ما ردّ» of a guest nobody
+              // invitation reached, so a guest with no reply is «لم يؤكد
+              // بعد» (as the figures say), never «لم يردّ» of a guest nobody
               // asked yet.
               // Rashad 2026-11-18 («كل المسارات»): the count of guests only;
               // the hero under it says who confirmed, 0 included, as the
@@ -163,10 +163,10 @@ class _ParticipantGuestsScreenState extends State<ParticipantGuestsScreen> {
 }
 
 /// The owner's guests hero for a reader (Rashad 2026-11-18): the confirmed
-/// as the big figure of all the guests, «كم بيحضر؟», who has not confirmed
+/// as the big figure of all the guests, «كم سيحضر؟», who has not confirmed
 /// and who declined, and the share confirmed as the bar. D3 of the closing
 /// round: the reader does not see who an invitation reached, so a guest
-/// with no reply is «ما أكّد بعد», never «ما ردّ».
+/// with no reply is «لم يؤكد بعد», never «لم يردّ».
 class _ReadGuestsHero extends StatelessWidget {
   const _ReadGuestsHero({required this.view, required this.words});
 
@@ -187,7 +187,7 @@ class _ReadGuestsHero extends StatelessWidget {
       key: const ValueKey('participant-guests-hero'),
       figure: '$confirmed',
       title: '${words.confirmedOf(confirmed)} من $total',
-      subtitle: 'كم بيحضر؟',
+      subtitle: 'كم سيحضر؟',
       semanticLabel: [
         '$confirmed ${words.confirmedOf(confirmed)} من $total',
         ...parts,
@@ -288,10 +288,10 @@ class _GuestLine extends StatelessWidget {
         AarastV3Color.textMuted,
         AarastV3Color.paper,
       ),
-      // D3: «ما أكّد بعد» holds both the invited who did not answer and
+      // D3: «لم يؤكد بعد» holds both the invited who did not answer and
       // the guest no invitation reached yet, which the reader cannot tell.
       _ => (
-        voice.plan('ما أكّد بعد', 'ما أكّدت بعد'),
+        voice.plan('لم يؤكد بعد', 'لم تؤكد بعد'),
         AarastV3Color.brandAccentStrong,
         AarastV3Color.brandAccentSoft,
       ),

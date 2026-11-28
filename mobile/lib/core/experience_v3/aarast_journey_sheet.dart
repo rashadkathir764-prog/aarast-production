@@ -56,11 +56,8 @@ Future<bool> confirmLeaveUnsaved(
   final leave = await showJourneySheet<bool>(
     context: context,
     builder: (sheetContext) => JourneySheetBody(
-      title: context.say(
-        'تطلع بدون ما تحفظ التعديل؟',
-        'تطلعين بدون ما تحفظين التعديل؟',
-      ),
-      subtitle: 'اللي غيّرته هنا ما ينحفظ.',
+      title: context.say('تخرج دون حفظ التعديل؟', 'تخرجين دون حفظ التعديل؟'),
+      subtitle: 'ما غيّرته هنا لن يُحفظ.',
       children: [
         JourneyButton(
           key: ValueKey('$keyPrefix-leave'),
@@ -72,7 +69,7 @@ Future<bool> confirmLeaveUnsaved(
         const SizedBox(height: AarastV3Space.x2),
         JourneyButton(
           key: ValueKey('$keyPrefix-stay'),
-          label: context.say('كمّل التعديل', 'كمّلي التعديل'),
+          label: context.say('أكمل التعديل', 'أكملي التعديل'),
           background: AarastV3Color.paper,
           foreground: AarastV3Color.ink,
           expand: true,

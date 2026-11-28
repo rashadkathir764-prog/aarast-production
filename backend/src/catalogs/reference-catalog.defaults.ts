@@ -367,7 +367,7 @@ export const systemCatalogs: readonly SystemCatalogDefinition[] = [
   {
     key: MONEY_STARTER_CATALOG_KEY,
     nameAr: 'تصنيفات بداية الميزانية',
-    description: 'التصنيفات المقترحة للعريس والعروسة قبل تحديد الميزانية.',
+    description: 'التصنيفات المقترحة للعريس والعروس قبل تحديد الميزانية.',
     items: moneyStarterDefaults,
   },
   {

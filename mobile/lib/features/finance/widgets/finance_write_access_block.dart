@@ -26,7 +26,7 @@ Widget? financeWriteAccessBlock({
     return AarastScreenFrame(
       child: Center(
         child: AarastErrorState(
-          title: 'ما قدرنا نتأكد من صلاحيتك',
+          title: 'لم نتمكن من التحقق من صلاحيتك',
           message: error,
           onRetry: () => provider.loadMoney(weddingPlanId),
         ),
@@ -37,14 +37,14 @@ Widget? financeWriteAccessBlock({
     // p16: the page was a dead end that named no one. It says who edits
     // and leads back to the money he reads; the owner reading a memory is
     // told why instead (D112, Q-21).
-    final owner = context.planWord('العريس', 'العروسة');
+    final owner = context.planWord('العريس', 'العروس');
     return _ReadOnlyMoney(
       weddingPlanId: weddingPlanId,
       message: provider.ownerReadsOnly
-          ? 'الخطة في الذكريات، ومالها للقراءة بس.'
+          ? 'الخطة في الذكريات، ومالها للقراءة فقط.'
           : context.say(
-              'تقدر تشوف المال بس، والتعديل عند $owner.',
-              'تقدرين تشوفين المال بس، والتعديل عند $owner.',
+              'يمكنك رؤية المال فقط، والتعديل عند $owner.',
+              'يمكنكِ رؤية المال فقط، والتعديل عند $owner.',
             ),
     );
   }
@@ -78,12 +78,12 @@ class _ReadOnlyMoney extends StatelessWidget {
           padding: AarastV3Density.pageInsets,
           child: AarastEmptyState(
             key: const ValueKey('money-read-only'),
-            title: 'للقراءة بس',
+            title: 'للقراءة فقط',
             message: message,
             icon: LucideIcons.lock,
             action: JourneyButton(
               key: const ValueKey('money-read-only-back'),
-              label: context.say('ارجع للمال', 'ارجعي للمال'),
+              label: context.say('ارجع إلى المال', 'ارجعي إلى المال'),
               icon: LucideIcons.wallet,
               onPressed: () => context.go(AppRouter.money(weddingPlanId)),
             ),

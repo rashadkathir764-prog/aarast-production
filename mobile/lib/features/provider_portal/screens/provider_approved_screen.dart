@@ -48,10 +48,10 @@ class ProviderApprovedScreen extends StatelessWidget {
                   icon: LucideIcons.partyPopper,
                   color: AarastV3Color.mint,
                   soft: AarastV3Color.mintSoft,
-                  title: 'مبروك، صرت في اعّرست',
+                  title: 'مبروك، أصبحت في اعّرست',
                   message: city.isEmpty
-                      ? 'العرسان يشوفونك من الحين.'
-                      : 'العرسان في $city يشوفونك من الحين.',
+                      ? 'العرسان يرونك من الآن.'
+                      : 'العرسان في $city يرونك من الآن.',
                 ),
                 const JourneySectionTitle('أربع خطوات أولى'),
                 JourneyList(
@@ -63,7 +63,7 @@ class ProviderApprovedScreen extends StatelessWidget {
                       icon: LucideIcons.image,
                       color: AarastV3Color.primary,
                       soft: AarastV3Color.primarySoft,
-                      title: 'صور من شغلك',
+                      title: 'صور من أعمالك',
                       subtitle: providerPhotosStepLine(profile.portfolioPhotos),
                       onTap: () => onStep(ProviderFirstStep.photos),
                     ),
@@ -74,7 +74,7 @@ class ProviderApprovedScreen extends StatelessWidget {
                       soft: AarastV3Color.primarySoft,
                       title: 'تحديث تقويمك',
                       subtitle:
-                          'الليالي المحجوزة من برا، عشان ما ينحجز يوم مرتين',
+                          'الليالي المحجوزة خارج اعّرست، لئلا يُحجز يوم مرتين',
                       onTap: () => onStep(ProviderFirstStep.calendar),
                     ),
                     JourneyListRow(
@@ -91,8 +91,8 @@ class ProviderApprovedScreen extends StatelessWidget {
                       icon: LucideIcons.bell,
                       color: AarastV3Color.primary,
                       soft: AarastV3Color.primarySoft,
-                      title: 'شغّل التنبيهات',
-                      subtitle: 'تختار ايش يوصلك من التنبيهات',
+                      title: 'فعّل الإشعارات',
+                      subtitle: 'تختار ما يصلك من الإشعارات',
                       onTap: () => onStep(ProviderFirstStep.notifications),
                     ),
                   ],
@@ -104,7 +104,7 @@ class ProviderApprovedScreen extends StatelessWidget {
             padding: AarastV3Density.actionInsets,
             child: JourneyButton(
               key: const Key('provider-approved-start'),
-              label: 'يلا نبدأ',
+              label: 'لنبدأ',
               expand: true,
               large: true,
               onPressed: onStart,

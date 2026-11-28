@@ -176,11 +176,11 @@ void main() {
     expect(find.byKey(const Key('provider-offline-bar')), findsOne);
     expect(
       find.text(
-        'بدون نت. العرض اللي ترسله ينحفظ في جوالك ويوصل لما يرجع النت.',
+        'بلا اتصال. العرض الذي ترسله يُحفظ في جوالك ويصل حين يعود الاتصال.',
       ),
       findsOne,
     );
-    expect(find.text('تأكيد الحجز يحتاج نت'), findsOne);
+    expect(find.text('تأكيد الحجز يحتاج إلى الإنترنت'), findsOne);
     expect(find.text('آخر تحديث قبل لحظات'), findsOne);
     // The lists read before are still there.
     expect(find.text('عادل الريمي'), findsOne);
@@ -223,7 +223,7 @@ void main() {
       dashboard.errorMessage,
       // Changed on purpose (Q-32, critique ب3/ب6): no «الخادم», nothing
       // said to a man or a woman.
-      'ما قدرنا نوصل الحين. ردك يحتاج النت، ويمشي لما يرجع.',
+      'لا اتصال الآن. ردك يحتاج إلى الإنترنت، فأعد المحاولة حين يعود.',
     );
     await _done(tester, dashboard);
   });
@@ -245,8 +245,8 @@ void main() {
     expect(api.created, isEmpty);
 
     await _pumpTab(tester, dashboard);
-    expect(find.text('عرضك لعادل ينتظر النت'), findsOne);
-    expect(find.text('محفوظ على جوالك، وينرسل أول ما يرجع النت'), findsOne);
+    expect(find.text('عرضك لعادل ينتظر الاتصال'), findsOne);
+    expect(find.text('محفوظ في جوالك، ويُرسل حين يعود الاتصال'), findsOne);
 
     // It is kept on the phone, not only in memory.
     expect(
@@ -419,7 +419,7 @@ void main() {
     await _pumpTab(tester, dashboard);
     expect(
       // Critique ب4: the customer may be the bride.
-      find.text('ما أرسلنا عرضك المحفوظ لعادل: لغوا الطلب'),
+      find.text('لم نرسل عرضك المحفوظ لعادل: ألغوا الطلب'),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const Key('provider-dropped-offers-dismiss')));

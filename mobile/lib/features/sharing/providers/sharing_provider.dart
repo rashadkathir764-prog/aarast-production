@@ -141,9 +141,9 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
       describe: (error) {
         if (error is ApiException) {
           _handleApiError(error);
-          return _errorMessage ?? 'ما قدرنا نجيب المشاركين.';
+          return _errorMessage ?? 'لم نتمكن من تحميل المشاركين.';
         }
-        return 'ما قدرنا نجيب المشاركين.';
+        return 'لم نتمكن من تحميل المشاركين.';
       },
     );
   }
@@ -213,7 +213,7 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
     } on ApiException catch (error) {
       _handleApiError(error);
     } catch (_) {
-      _errorMessage = 'ما قدرنا نجيب الخطط المشتركة.';
+      _errorMessage = 'لم نتمكن من تحميل الخطط المشتركة.';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -274,7 +274,7 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
       _handleApiError(error);
       return null;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نرسل الدعوة.';
+      _errorMessage = 'لم نتمكن من إرسال الدعوة.';
       return null;
     } finally {
       _isSubmitting = false;
@@ -311,18 +311,18 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
           loadMembers(invite.weddingPlanId, preserveCurrentState: true),
         );
         _errorMessage =
-            'الدعوة ما عادت تنتظر: انقبلت أو انردّت قبل شوي. حدّثنا القائمة.';
+            'الدعوة لم تعد تنتظر: قُبلت أو رُفضت قبل قليل. حدّثنا القائمة.';
         _errorCode = error.serverCode;
       } else {
         // The measured reason when the server was not reached.
         _errorMessage = error.isNetworkFailure
             ? error.message
-            : 'ما قدرنا نلغي الدعوة.';
+            : 'لم نتمكن من إلغاء الدعوة.';
         _errorCode = error.serverCode;
       }
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نلغي الدعوة.';
+      _errorMessage = 'لم نتمكن من إلغاء الدعوة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -400,7 +400,7 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
       _handleApiError(error);
       return null;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نطلّع رابط جديد.';
+      _errorMessage = 'لم نتمكن من إنشاء رابط جديد.';
       return null;
     } finally {
       _isSubmitting = false;
@@ -420,7 +420,7 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = _sharingErrorMessage(error);
       _errorCode = error.serverCode;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نجيب الدعوة.';
+      _errorMessage = 'لم نتمكن من تحميل الدعوة.';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -456,7 +456,7 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorCode = error.serverCode;
     } catch (_) {
       if (!_isCurrentMyInvitesLoad(generation)) return;
-      _errorMessage = 'ما قدرنا نجيب الدعوة.';
+      _errorMessage = 'لم نتمكن من تحميل الدعوة.';
     } finally {
       if (_isCurrentMyInvitesLoad(generation)) {
         _isLoading = false;
@@ -534,8 +534,8 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
         return true;
       }
       _errorMessage = accept
-          ? 'ما تأكدنا إن الدعوة انقبلت.'
-          : 'ما قدرنا نرفض الدعوة.';
+          ? 'لم نتأكد من قبول الدعوة.'
+          : 'لم نتمكن من رفض الدعوة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -690,7 +690,7 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
       _handleApiError(error);
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نحفظ اللي يشوفه.';
+      _errorMessage = 'لم نتمكن من حفظ صلاحياته.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -716,7 +716,7 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
       _handleApiError(error);
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نشيله من الخطة.';
+      _errorMessage = 'لم نتمكن من إزالته من الخطة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -753,15 +753,15 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
     if (error.serverCode == 'INVITE_REISSUE_COOLDOWN') {
       final retryAfterSeconds = error.retryAfterSeconds;
       _errorMessage = retryAfterSeconds == null
-          ? 'أرسلنا الدعوة قبل شوي. الرابط الجديد يطلع بعد دقيقة.'
-          : 'أرسلنا الدعوة قبل شوي. الرابط الجديد يطلع بعد '
+          ? 'أرسلنا الدعوة قبل قليل. الرابط الجديد يتاح بعد دقيقة.'
+          : 'أرسلنا الدعوة قبل قليل. الرابط الجديد يتاح بعد '
                 '$retryAfterSeconds ثانية.';
       return;
     }
     _errorMessage = _sharingErrorMessage(error);
   }
 
-  static const _accessCheckFailed = 'ما قدرنا نتأكد مين يدير المشاركين.';
+  static const _accessCheckFailed = 'لم نتمكن من التحقق ممن يدير المشاركين.';
 }
 
 /// J2-11: the network boundary already turns every server answer into
@@ -769,7 +769,7 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
 /// happened), so the message is said as it is.
 String _sharingErrorMessage(
   ApiException error, {
-  String fallback = 'ما قدرنا نكمّل طلب المشاركة.',
+  String fallback = 'لم نتمكن من إكمال طلب المشاركة.',
 }) {
   final message = error.message.trim();
   return message.isEmpty ? fallback : message;

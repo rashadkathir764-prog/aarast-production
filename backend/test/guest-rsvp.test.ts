@@ -467,7 +467,7 @@ test("D116: a changed occasion is told to the guests who hold the old one, and a
   assert.equal(change.kind, "CHANGE");
   assert.deepEqual(change.events, [{ planEventId: "event-lunch", version: 2 }]);
   assert.match(change.message, /تغيّر موعد أو مكان الغداء في عرس أحمد/);
-  assert.match(change.message, /نرجو تأكيد حضورك من جديد من الرابط:/);
+  assert.match(change.message, /ننتظر تأكيد حضورك من جديد من الرابط:/);
   assert.match(change.message, /بعد العصر/);
 
   // Confirming again, with the same figures, is news to the owner (a day
@@ -977,7 +977,7 @@ test("the invitation link comes before every map link in the message", async () 
   ]);
   // The details follow the link.
   assert.ok(link.message.indexOf(link.url) < link.message.indexOf("قاعة سبأ"));
-  assert.match(link.message, /نرجو تأكيد حضورك لكل مناسبة من الرابط:\n/);
+  assert.match(link.message, /ننتظر تأكيد حضورك لكل مناسبة من الرابط:\n/);
 });
 
 test("D116: a text too long for WhatsApp drops its map links, and says they are behind the link", () => {
@@ -1115,7 +1115,7 @@ test("a reminder to a guest who confirmed says the occasion and keeps the link, 
   const confirmed = buildRsvpMessage({ ...base, confirmed: true });
   assert.equal(
     confirmed,
-    "أهلًا مراد\nنذكرك بعرس أحمد.\nننتظرك. ولو تغيّر شي، هذا رابطك:\nhttps://x/rsvp/t\n\nالموعد: 18/2/2027",
+    "أهلًا مراد\nنذكرك بعرس أحمد.\nننتظرك. وإن تغيّر شيء فهذا رابطك:\nhttps://x/rsvp/t\n\nالموعد: 18/2/2027",
   );
   assert.doesNotMatch(confirmed, /للرد/);
 
@@ -1142,7 +1142,7 @@ test("a crawler gets this invitation's head; an unknown, replaced or archived li
   // RA-OP-29 (Q-44): the message keeps the preview after the link is
   // archived, so it holds the names and اعّرست's mark and nothing else: not
   // the card's photo, not the day, not the place.
-  assert.equal(preview.description, "نرجو تأكيد حضورك من الرابط.");
+  assert.equal(preview.description, "ننتظر تأكيد حضورك من الرابط.");
   assert.doesNotMatch(preview.description, /18\/2\/2027|قاعة سبأ/);
   assert.deepEqual(preview.image, {
     url: "https://3.121.198.183/rsvp-preview.png",

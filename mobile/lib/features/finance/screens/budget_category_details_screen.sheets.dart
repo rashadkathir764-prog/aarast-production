@@ -38,7 +38,7 @@ class _OverCard extends StatelessWidget {
               const SizedBox(width: AarastV3Space.x2),
               Expanded(
                 child: Text(
-                  'زادت $over عن المحطوط',
+                  'تجاوز المخصص له بـ$over',
                   style: JourneyType.of(
                     JourneyType.lead,
                     weight: JourneyType.bold,
@@ -128,10 +128,10 @@ class _OverChoices extends StatelessWidget {
         JourneyChoiceCard(
           key: const ValueKey('category-over-move'),
           choosable: false,
-          title: context.say('خذها من بند ثاني', 'خذيها من بند ثاني'),
+          title: context.say('خذها من بند آخر', 'خذيها من بند آخر'),
           subtitle: context.say(
-            'تنقص من بند ما احتاج كل اللي حطيته له',
-            'تنقص من بند ما احتاج كل اللي حطيتيه له',
+            'تنقص من بند لم يحتج كل ما خصصته له',
+            'تنقص من بند لم يحتج كل ما خصصتِه له',
           ),
           leading: Icon(
             LucideIcons.arrowLeftRight,
@@ -142,7 +142,7 @@ class _OverChoices extends StatelessWidget {
         const SizedBox(height: AarastV3Space.x2),
         Text(
           totalOver == null
-              ? '${context.say('لو خليتها', 'لو خليتيها')} كذا، يبقى البند فوق المخصص له، ومجموع العرس تحت الميزانية.'
+              ? '${context.say('إن تركتها', 'إن تركتِها')} هكذا، يبقى البند فوق المخصص له، ومجموع العرس تحت الميزانية.'
               : 'مجموع العرس فوق الميزانية بـ$totalOver.',
           style: JourneyType.of(
             JourneyType.small,
@@ -191,7 +191,7 @@ class _CategoryMenu extends StatelessWidget {
               const SizedBox(width: AarastV3Space.x2),
               Flexible(
                 child: Text(
-                  context.say('شيل البند', 'شيلي البند'),
+                  context.say('احذف البند', 'احذفي البند'),
                   style: const TextStyle(color: AarastV3Color.danger),
                 ),
               ),
@@ -205,7 +205,7 @@ class _CategoryMenu extends StatelessWidget {
 
 enum _RemoveChoice { remove, keepWithoutAmount }
 
-/// x15 «تشيل بند …؟». Removing is a hard delete today («ينحذف البند»), and
+/// x15 «تحذف بند …؟». Removing is a hard delete today («يُحذف البند»), and
 /// its share goes back to the reserve (C15), not out of the budget.
 class _RemoveCategorySheet extends StatefulWidget {
   const _RemoveCategorySheet({
@@ -232,13 +232,13 @@ class _RemoveCategorySheetState extends State<_RemoveCategorySheet> {
     final blocked = widget.agreements > 0;
     return JourneySheetBody(
       title: blocked
-          ? '${context.say('ما تقدر تشيل', 'ما تقدرين تشيلين')} ${widget.name}'
-          : '${context.say('تشيل', 'تشيلين')} بند ${widget.name}؟',
+          ? '${context.say('لا يمكنك حذف', 'لا يمكنكِ حذف')} ${widget.name}'
+          : '${context.say('تحذف', 'تحذفين')} بند ${widget.name}؟',
       subtitle: blocked
-          ? 'عليه ${arabicCount(widget.agreements, one: 'اتفاق واحد', two: 'اتفاقين', few: 'اتفاقات', many: 'اتفاق')}. ${context.say('شيلها أو انقلها', 'شيليها أو انقليها')} لبند ثاني أول.'
+          ? 'عليه ${arabicCount(widget.agreements, one: 'اتفاق واحد', two: 'اتفاقان', few: 'اتفاقات', many: 'اتفاقًا')}. ${context.say('احذفها أو انقلها', 'احذفيها أو انقليها')} إلى بند آخر أولًا.'
           : widget.allocated == null
-          ? context.say('ما حطيت له مبلغ', 'ما حطيتِ له مبلغ')
-          : '${context.say('حطيت', 'حطيتِ')} له ${widget.allocated}، وما عليه اتفاقات',
+          ? context.say('لم تخصص له مبلغًا', 'لم تخصصي له مبلغًا')
+          : '${context.say('خصصت', 'خصصتِ')} له ${widget.allocated}، ولا اتفاقات عليه',
       children: [
         if (!blocked) ...[
           if (widget.allocated != null) ...[
@@ -268,8 +268,8 @@ class _RemoveCategorySheetState extends State<_RemoveCategorySheet> {
           ],
           JourneyChoiceCard(
             key: const ValueKey('category-remove-delete'),
-            title: context.say('شيله', 'شيليه'),
-            subtitle: 'ينحذف البند',
+            title: context.say('احذفه', 'احذفيه'),
+            subtitle: 'يُحذف البند',
             leading: const Icon(
               LucideIcons.trash2,
               color: AarastV3Color.danger,
@@ -281,8 +281,11 @@ class _RemoveCategorySheetState extends State<_RemoveCategorySheet> {
             const SizedBox(height: AarastV3Space.x2),
             JourneyChoiceCard(
               key: const ValueKey('category-remove-keep'),
-              title: context.say('خلّه، بس بدون مبلغ', 'خلّيه، بس بدون مبلغ'),
-              subtitle: 'لو بتتكفل فيه العائلة مثلًا',
+              title: context.say(
+                'أبقِه، لكن بدون مبلغ',
+                'أبقيه، لكن بدون مبلغ',
+              ),
+              subtitle: 'إن كانت العائلة ستتكفل به مثلًا',
               leading: Icon(
                 LucideIcons.minusCircle,
                 color: context.accent.primary,
@@ -297,10 +300,10 @@ class _RemoveCategorySheetState extends State<_RemoveCategorySheet> {
         JourneyButton(
           key: const ValueKey('category-remove-confirm'),
           label: blocked
-              ? 'تمام'
+              ? 'حسنًا'
               : _choice == _RemoveChoice.remove
-              ? context.say('شيل البند', 'شيلي البند')
-              : context.say('خلّه بدون مبلغ', 'خلّيه بدون مبلغ'),
+              ? context.say('احذف البند', 'احذفي البند')
+              : context.say('أبقِه بدون مبلغ', 'أبقيه بدون مبلغ'),
           background: !blocked && _choice == _RemoveChoice.remove
               ? AarastV3Color.danger
               : context.accent.primary,

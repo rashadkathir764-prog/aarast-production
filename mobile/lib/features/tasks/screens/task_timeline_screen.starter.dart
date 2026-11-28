@@ -87,7 +87,7 @@ Future<void> _openTaskStarterSheet(
   } else {
     AarastToast.showSuccess(
       context,
-      provider.noticeMessage ?? 'انضافت المهام للخطة',
+      provider.noticeMessage ?? 'أُضيفت المهام إلى الخطة',
     );
   }
 }
@@ -132,8 +132,8 @@ class _StarterTasksCard extends StatelessWidget {
                     ),
                     Text(
                       context.say(
-                        'القاعة والشبكة والكسوة وغيرها، مرتبة على موعد عرسك.',
-                        'الصالة والفستان والكوافير وغيرها، مرتبة على موعد عرسك.',
+                        'القاعة والشبكة والكسوة وغيرها، مرتبة بحسب موعد عرسك.',
+                        'الصالة والفستان والكوافير وغيرها، مرتبة بحسب موعد عرسك.',
                       ),
                       style: JourneyType.of(
                         JourneyType.small,

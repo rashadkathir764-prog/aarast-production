@@ -388,7 +388,7 @@ void main() {
 
     expect(chat.conversations, isEmpty);
     expect(chat.timelineFor('conversation-1'), isEmpty);
-    expect(chat.errorMessage, 'انشالت صلاحيتك على هذي المحادثة.');
+    expect(chat.errorMessage, 'أُزيلت صلاحيتك على هذه المحادثة.');
     chat.dispose();
   });
 
@@ -693,8 +693,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('ما في محادثات بعد'), findsOneWidget);
-    await tester.tap(find.text('دوّر في الدليل'));
+    expect(find.text('لا محادثات بعد'), findsOneWidget);
+    await tester.tap(find.text('ابحث في الدليل'));
     expect(explored, 1);
   });
 
@@ -824,7 +824,7 @@ void main() {
     await tester.pumpWidget(_chatApp(chat));
     await tester.pumpAndSettle();
 
-    expect(find.text('ما يقدر يرد لين يستلم صاحبه ملفه.'), findsOneWidget);
+    expect(find.text('لا يستطيع الرد حتى يستلم صاحبه ملفه.'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     chat.dispose();
   });
@@ -852,7 +852,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ChatScreen), findsOneWidget);
-      expect(find.text('ما يقدر يرد لين يستلم صاحبه ملفه.'), findsOneWidget);
+      expect(find.text('لا يستطيع الرد حتى يستلم صاحبه ملفه.'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
       expect(api.conversationForQuoteCalls, 1);
       expect(api.timelineCalls, 1);
@@ -887,7 +887,7 @@ void main() {
       find.byKey(const ValueKey('quote-conversation-gone')),
       findsOneWidget,
     );
-    expect(find.text('هذي المحادثة ما عادت مفتوحة'), findsOneWidget);
+    expect(find.text('هذه المحادثة لم تعد مفتوحة'), findsOneWidget);
     expect(find.byKey(const ValueKey('journey-list-error')), findsNothing);
     chat.dispose();
   });
@@ -940,10 +940,10 @@ void main() {
     await tester.pumpWidget(_chatApp(chat));
     await tester.pumpAndSettle();
 
-    expect(find.text('ما قدرنا نجيبها'), findsOneWidget);
-    expect(find.text('جرّب مرة ثانية'), findsOneWidget);
+    expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+    expect(find.text('أعد المحاولة'), findsOneWidget);
 
-    await tester.tap(find.text('جرّب مرة ثانية'));
+    await tester.tap(find.text('أعد المحاولة'));
     await tester.pumpAndSettle();
 
     expect(find.text('طلبت عرض سعر'), findsOneWidget);
@@ -967,11 +967,11 @@ void main() {
     await tester.pumpWidget(_chatApp(chat));
 
     expect(find.byKey(const ValueKey('journey-list-loading')), findsOneWidget);
-    expect(find.text('ما في رسائل بعد'), findsNothing);
+    expect(find.text('لا رسائل بعد'), findsNothing);
 
     gate.complete();
     await tester.pumpAndSettle();
-    expect(find.text('ما في رسائل بعد'), findsOneWidget);
+    expect(find.text('لا رسائل بعد'), findsOneWidget);
     chat.dispose();
   });
 
@@ -1009,7 +1009,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('بعد اختيار الخطة'), findsOneWidget);
-    expect(find.text('ما في رسائل بعد'), findsNothing);
+    expect(find.text('لا رسائل بعد'), findsNothing);
     expect(find.text('قاعة السعادة'), findsOneWidget);
     first.dispose();
     second.dispose();
@@ -1382,13 +1382,13 @@ void main() {
 
         expect(find.text('اقبل العرض'), findsNothing);
         expect(find.text('قارن'), findsNothing);
-        expect(find.text('العرض ما ظهر'), findsOneWidget);
+        expect(find.text('لم يظهر العرض'), findsOneWidget);
         chat.dispose();
       });
 
       // UX critique (chat.png): the conversation's requests were read, but
       // the offer's request was not among them, and the card said
-      // «يتحمّل العرض…» for ever. Read is read: it says the offer did not
+      // «نحمّل العرض…» for ever. Read is read: it says the offer did not
       // show, and still names what the event carries.
       testWidgets('an offer whose request is not among those read does not '
           'load for ever', (tester) async {
@@ -1396,8 +1396,8 @@ void main() {
         await tester.pumpWidget(_chatApp(chat));
         await tester.pumpAndSettle();
 
-        expect(find.text('يتحمّل العرض…'), findsNothing);
-        expect(find.text('العرض ما ظهر'), findsOneWidget);
+        expect(find.text('نحمّل العرض…'), findsNothing);
+        expect(find.text('لم يظهر العرض'), findsOneWidget);
         expect(find.textContaining('عرض التصوير'), findsOneWidget);
         expect(find.text('اقبل العرض'), findsNothing);
         chat.dispose();
@@ -1449,7 +1449,7 @@ void main() {
         await tester.pumpWidget(_chatApp(chat));
         await tester.pumpAndSettle();
 
-        expect(find.text('انقبل'), findsOneWidget);
+        expect(find.text('قُبل'), findsOneWidget);
         expect(find.text('اقبل العرض'), findsNothing);
         chat.dispose();
       });
@@ -1618,16 +1618,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('كتم المحادثة'), findsOneWidget);
-      expect(find.text('الرسائل توصل بدون تنبيه'), findsOneWidget);
+      expect(find.text('الرسائل تصل بلا إشعار'), findsOneWidget);
       // Changed on purpose (critique د1): said without a verb to a man or a
       // woman, the couple's and the provider's menu alike.
       expect(find.text('الإبلاغ عن مشكلة'), findsOneWidget);
       expect(find.text('تأخير، كلام غير لائق، احتيال'), findsOneWidget);
-      expect(find.text('احظر المزود'), findsOneWidget);
-      expect(find.text('ما يقدر يراسلك'), findsOneWidget);
+      expect(find.text('احظر المزوّد'), findsOneWidget);
+      expect(find.text('لا يستطيع مراسلتك'), findsOneWidget);
       expect(
         // Changed on purpose (UX critique): Arabic quotes, not English ones.
-        find.text('الحظر ما يلغي الحجز المؤكد. ألغه من «الحجوزات» لو تشتي.'),
+        find.text('الحظر لا يلغي الحجز المؤكد. ألغه من «الحجوزات» إن أردت.'),
         findsOneWidget,
       );
 

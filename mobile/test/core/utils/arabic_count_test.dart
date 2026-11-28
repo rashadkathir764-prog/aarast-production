@@ -91,7 +91,7 @@ void main() {
       expect(homeCountdownWords(days).spoken, '$days يومًا على عرسك');
     }
     expect(homeCountdownWords(100).drawn, 'يوم على عرسك');
-    expect(homeCountdownWords(2).drawn, 'يومين على عرسك');
+    expect(homeCountdownWords(2).drawn, 'يومان على عرسك');
     expect(homeCountdownWords(1).drawn, 'يوم واحد على عرسك');
   });
 

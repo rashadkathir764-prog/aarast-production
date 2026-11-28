@@ -68,8 +68,8 @@ void main() {
     expect(find.text('+967 777 123 456'), findsOneWidget);
     expect(find.byType(JourneyTextField), findsOneWidget);
     expect(find.text('الرقم الجديد'), findsOneWidget);
-    expect(find.textContaining('خطتك ومشاركينك يبقون'), findsOneWidget);
-    expect(find.textContaining('بنطلعك من كل الأجهزة'), findsOneWidget);
+    expect(find.textContaining('خطتك ومشاركوك يبقون'), findsOneWidget);
+    expect(find.textContaining('سنخرجك من كل الأجهزة'), findsOneWidget);
     expect(find.text('أرسل الرمز للرقم الجديد'), findsOneWidget);
     // No Material field or old button is left.
     expect(find.byType(TextFormField), findsNothing);
@@ -114,7 +114,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(requested, ['771234567']);
       expect(
-        find.textContaining('رمز على واتساب على 771234567'),
+        find.textContaining('رمزًا على واتساب إلى 771234567'),
         findsOneWidget,
       );
 
@@ -270,7 +270,7 @@ void main() {
     expect(currentCodes, 1);
     expect(find.byKey(const Key('change-phone-password')), findsNothing);
     expect(find.text('رمز رقمك الحالي'), findsOneWidget);
-    expect(find.textContaining('على +967 777 123 456'), findsOneWidget);
+    expect(find.textContaining('إلى +967 777 123 456'), findsOneWidget);
     await tester.enterText(
       find.byKey(const Key('change-phone-code')),
       '123456',
@@ -288,9 +288,12 @@ void main() {
   test('the proof refusals read as Arabic actions', () {
     expect(
       phoneChangeErrorMessage('CURRENT_PHONE_CODE_INVALID'),
-      'رمز رقمك الحالي غلط أو انتهى.',
+      'رمز رقمك الحالي غير صحيح أو انتهى وقته.',
     );
-    expect(phoneChangeErrorMessage('INVALID_CREDENTIALS'), 'كلمة المرور غلط.');
+    expect(
+      phoneChangeErrorMessage('INVALID_CREDENTIALS'),
+      'كلمة المرور غير صحيحة.',
+    );
     expect(
       phoneChangeErrorMessage('PHONE_CHANGE_PROOF_REQUIRED'),
       contains('رمز رقمك الحالي'),

@@ -157,7 +157,7 @@ void main() {
       const SmartWelcomeScreen(),
       providers: await gateway(),
       act: () async {
-        // D75: «أسوّي خطة عرسي» → «خطة مين؟» → العريس.
+        // D75: «أبدأ خطة عرسي» → «خطة مين؟» → العريس.
         await tester.tap(find.byKey(const ValueKey('door-plan')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('persona-groom')));
@@ -193,7 +193,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'سامي');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ما حددنا الموعد بعد'));
+    await tester.tap(find.text('لم نحدد الموعد بعد'));
     await tester.pumpAndSettle();
   }
 
@@ -240,7 +240,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, name);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ما حددنا الموعد بعد'));
+    await tester.tap(find.text('لم نحدد الموعد بعد'));
     await tester.pumpAndSettle();
   }
 
@@ -266,7 +266,7 @@ void main() {
     required String name,
   }) async {
     await toMahrAs(tester, persona: persona, name: name);
-    await tester.tap(find.text('ما اتفقنا بعد'));
+    await tester.tap(find.text('لم نتفق بعد'));
     await tester.pumpAndSettle();
   }
 
@@ -311,7 +311,7 @@ void main() {
       providers: await gateway(),
       act: () async {
         await toMahrAs(tester, persona: 'persona-bride', name: 'سلمى');
-        expect(find.text('اتفقتوا على المهر؟'), findsOneWidget);
+        expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
       },
     );
   });
@@ -448,7 +448,7 @@ void main() {
               onPressed: () => AuthActionGuard.requireAccount(
                 context,
                 reason:
-                    'الحفظ والمشاركة يحتاجون حساب، عشان خطتك ما تضيع وتحدد مين يشوف ايش.',
+                    'الحفظ والمشاركة يحتاجان حسابًا، حتى لا تضيع خطتك وتحدد من يرى ماذا.',
               ),
             ),
           ),
@@ -497,7 +497,7 @@ void main() {
         migrationService: _Migration(GuestOnboardingStorage(prefs)),
         // RA-TS-19: the app always passes the plan's home on the phone
         // (D77, `dashboard_entry_screen.dart`), and the third way out
-        // «افتح خطتك على الجوال الحين» comes with it. Without it this
+        // «افتح خطتك على الجوال الآن» comes with it. Without it this
         // picture showed a failure the app never draws.
         localPlan: (context, saveNow) =>
             const Center(child: Text('خطتك على هذا الجوال')),
@@ -511,7 +511,7 @@ void main() {
           find.byKey(const ValueKey('local-plan-open-on-phone')),
           findsOneWidget,
         );
-        expect(find.text('ما قدرنا نحفظها في حسابك'), findsOneWidget);
+        expect(find.text('لم نتمكن من حفظها في حسابك'), findsOneWidget);
       },
     );
   });

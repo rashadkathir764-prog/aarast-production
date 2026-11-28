@@ -71,7 +71,7 @@ void main() {
         const NotificationsScreen(weddingPlanId: localPlanId),
       );
 
-      expect(find.text('التنبيهات'), findsOneWidget);
+      expect(find.text('الإشعارات'), findsOneWidget);
       expect(find.text(AarastV3Copy.quietNotificationsTitle), findsOneWidget);
       expect(find.text('أنت في وضع تجربة محلية'), findsNothing);
       expect(find.text('وضع تجربة التصميم'), findsNothing);

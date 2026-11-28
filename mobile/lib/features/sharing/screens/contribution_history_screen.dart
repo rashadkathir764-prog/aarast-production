@@ -135,10 +135,10 @@ class _ContributionHistoryScreenState extends State<ContributionHistoryScreen> {
           padding: AarastV3Density.pageInsets,
           children: [
             JourneySubHeader(
-              title: owner ? 'ايش سوّى المشاركين' : 'اللي سجّلته',
+              title: owner ? 'ما فعله المشاركون' : 'ما سجّلته',
               subtitle: owner
-                  ? 'كل اللي سوّاه المشاركين في خطتك'
-                  : 'كل اللي سوّيته في الخطة، يبقى باسمك',
+                  ? 'كل ما فعله المشاركون في خطتك'
+                  : 'كل ما سجّلته في الخطة يبقى باسمك',
               onBack: () =>
                   context.canPop() ? context.pop() : context.go(AppRouter.home),
             ),
@@ -204,12 +204,12 @@ class _ContributionHistoryScreenState extends State<ContributionHistoryScreen> {
           phase: JourneyListPhase.empty,
           section: JourneySection.home,
           emptyIcon: LucideIcons.history,
-          emptyTitle: owner ? 'ما سوّى أحد شي بعد' : 'ما سجّلت شي بعد',
+          emptyTitle: owner ? 'لم يفعل أحد شيئًا بعد' : 'لم تسجّل شيئًا بعد',
           emptyMessage: owner
-              ? 'لما يضيف مشارك مهمة أو ضيف أو دفعة، تشوفها هنا باسمه.'
+              ? 'حين يضيف مشارك مهمة أو ضيفًا أو دفعة، تظهر هنا باسمه.'
               : context.say(
-                  'لما تضيف مهمة أو ضيف أو دفعة، تبقى هنا باسمك.',
-                  'لما تضيفين مهمة أو ضيف أو دفعة، تبقى هنا باسمك.',
+                  'حين تضيف مهمة أو ضيفًا أو دفعة، تبقى هنا باسمك.',
+                  'حين تضيفين مهمة أو ضيفًا أو دفعة، تبقى هنا باسمك.',
                 ),
         ),
       ];
@@ -258,7 +258,7 @@ class _ContributionHistoryScreenState extends State<ContributionHistoryScreen> {
           key: const Key('contribution-history-load-more'),
           label: history.requiresReload
               ? context.say('حدّث من البداية', 'حدّثي من البداية')
-              : 'اللي قبلها',
+              : 'ما قبلها',
           icon: history.requiresReload
               ? LucideIcons.refreshCw
               : LucideIcons.chevronsDown,
@@ -307,10 +307,10 @@ String historyClock(DateTime at) {
   final hour = at.hour;
   final part = switch (hour) {
     < 4 => 'الليل',
-    < 12 => 'الصبح',
+    < 12 => 'الصباح',
     < 15 => 'الظهر',
     < 18 => 'العصر',
-    _ => 'المسا',
+    _ => 'المساء',
   };
   final twelve = hour % 12 == 0 ? 12 : hour % 12;
   final minute = at.minute.toString().padLeft(2, '0');
@@ -466,7 +466,7 @@ String activityLine(
     'WEDDING_COST' || 'MONEY_ITEM' => 'تكلفة',
     'BUDGET_CATEGORY' => 'بند ميزانية',
     'QUOTE_REQUEST' => 'طلب عرض من',
-    'PROVIDER_ITEM' || 'PLAN_PROVIDER_LINK' => 'المزود',
+    'PROVIDER_ITEM' || 'PLAN_PROVIDER_LINK' => 'المزوّد',
     'PLAN_INVITE' || 'MEMBER_ITEM' => 'مشارك',
     _ => null,
   };
@@ -482,33 +482,33 @@ String activityLine(
 
   return switch (event.action) {
     'COMPLETED' when shownTitle != null =>
-      '${verb('خلّص', 'خلّصت', 'خلّصت')} $shownTitle',
-    'COMPLETED' => withTitle(verb('خلّص', 'خلّصت', 'خلّصت')),
+      '${verb('أنجز', 'أنجزت', 'أنجزت')} $shownTitle',
+    'COMPLETED' => withTitle(verb('أنجز', 'أنجزت', 'أنجزت')),
     'CREATED' => withTitle(verb('أضاف', 'أضافت', 'أضفت')),
     'UPDATED' => withTitle(verb('عدّل', 'عدّلت', 'عدّلت')),
-    'DELETED' => withTitle(verb('شال', 'شالت', 'شلت')),
+    'DELETED' => withTitle(verb('حذف', 'حذفت', 'حذفت')),
     // «تكلّف بـ مهمة» read as a form; the task is now on them.
     'ASSIGNED' => [
-      verb('صار عليه', 'صار عليها', 'صار عليك'),
+      verb('أُسندت إليه', 'أُسندت إليها', 'أُسندت إليك'),
       shownTitle ?? noun ?? 'مهمة',
     ].join(' '),
     'UNASSIGNED' => withTitle(verb('ترك', 'تركت', 'تركت')),
-    'REOPENED' => withTitle(verb('رجّع', 'رجّعت', 'رجّعت')),
+    'REOPENED' => withTitle(verb('أعاد فتح', 'أعادت فتح', 'أعدت فتح')),
     'STATUS_CHANGED' => withTitle(
       verb('غيّر حالة', 'غيّرت حالة', 'غيّرت حالة'),
     ),
     'PAYMENT_RECORDED' => withTitle(verb('سجّل', 'سجّلت', 'سجّلت')),
     'PAYMENT_REVERSED' => withTitle(verb('عكس', 'عكست', 'عكست')),
-    'INVITED' => withTitle(verb('دعا', 'دعت', 'دعيت')),
-    'MEMBER_LEFT' => verb('طلع من الخطة', 'طلعت من الخطة', 'طلعت من الخطة'),
+    'INVITED' => withTitle(verb('دعا', 'دعت', 'دعوت')),
+    'MEMBER_LEFT' => verb('خرج من الخطة', 'خرجت من الخطة', 'خرجت من الخطة'),
     // RA-MO-272: the owner took a right away. The entry stands under the
     // participant, who did nothing, and it read as a bare «أنت سجّلت». The
     // line says what changed, in words that fit a man or a woman.
     'SECTION_REVOKED' => switch (event.section) {
-      'TASKS' => 'بدون صلاحية المهام من الحين',
-      'GUESTS' => 'بدون صلاحية الضيوف من الحين',
-      'PROVIDERS' => 'بدون صلاحية المزودين من الحين',
-      'MONEY' => 'بدون صلاحية المال من الحين',
+      'TASKS' => 'بلا صلاحية المهام من الآن',
+      'GUESTS' => 'بلا صلاحية الضيوف من الآن',
+      'PROVIDERS' => 'بلا صلاحية المزوّدين من الآن',
+      'MONEY' => 'بلا صلاحية المال من الآن',
       _ => 'تغيّرت الصلاحيات',
     },
     _ => withTitle(verb('سجّل', 'سجّلت', 'سجّلت')),

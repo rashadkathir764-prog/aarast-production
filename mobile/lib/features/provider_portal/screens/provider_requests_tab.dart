@@ -97,21 +97,22 @@ class _ProviderRequestsTabState extends State<ProviderRequestsTab> {
           JourneyTabHeader(
             title: 'الطلبات',
             status: _tab == ProviderRequestTab.ended
-                ? 'اللي ما كمّل، وليش'
+                ? 'ما لم يكتمل، ولماذا'
                 // Not «ما وصلك طلب» before the list is read, or after it
                 // could not be: the line says which.
                 : !known
                 ? (dashboard.isLoading
                       ? 'لحظة، نقرأ الطلبات'
-                      : 'ما قدرنا نقرأ الطلبات')
+                      : 'لم نتمكن من قراءة الطلبات')
                 : cases.isEmpty
-                ? 'ما وصلك طلب لسا'
+                ? 'لم يصلك طلب بعد'
                 : arabicCount(
                     cases.length,
                     one: 'طلب واحد',
-                    two: 'طلبين',
+                    two: 'طلبان',
                     few: 'طلبات',
-                    many: 'طلب',
+                    many: 'طلبًا',
+                    other: 'طلب',
                   ),
           ),
           // Not before the list is read: «ما فيه طلب ينتظر ردك» while it
@@ -214,13 +215,13 @@ class _ProviderRequestsTabState extends State<ProviderRequestsTab> {
               section: JourneySection.home,
               emptyIcon: JourneySection.home.icon,
               emptyTitle: switch (_tab) {
-                ProviderRequestTab.fresh => 'ما فيه طلب جديد',
-                ProviderRequestTab.replied => 'ما فيه عرض ينتظر رد',
-                ProviderRequestTab.booked => 'ما عندك حجز لسا',
-                ProviderRequestTab.ended => 'ما فيه شيء انتهى',
+                ProviderRequestTab.fresh => 'لا طلب جديد',
+                ProviderRequestTab.replied => 'لا عرض ينتظر ردًّا',
+                ProviderRequestTab.booked => 'لا حجز عندك بعد',
+                ProviderRequestTab.ended => 'لم ينتهِ شيء بعد',
               },
               emptyMessage: _tab == ProviderRequestTab.fresh
-                  ? 'الطلبات الجديدة توصلك هنا.'
+                  ? 'الطلبات الجديدة تصلك هنا.'
                   : null,
               onRetry: dashboard.loadDashboard,
             )
@@ -280,7 +281,7 @@ class _ProviderRequestsTabState extends State<ProviderRequestsTab> {
   /// ones arrive.
   static String? _heroLine(ProviderDashboardProvider dashboard, int waiting) {
     // Not the other lists' counts: the chips right under the hero say them.
-    if (waiting == 0) return 'الطلبات الجديدة توصلك هنا.';
+    if (waiting == 0) return 'الطلبات الجديدة تصلك هنا.';
     final dates = [
       for (final quote in dashboard.quoteRequests)
         if (const {'SENT', 'VIEWED'}.contains(quote.status)) ?quote.createdAt,

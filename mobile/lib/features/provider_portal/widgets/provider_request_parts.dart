@@ -73,7 +73,7 @@ enum ProviderCaseState {
 /// The four lists of p15.
 enum ProviderRequestTab {
   fresh('جديد'),
-  replied('ردّيت'),
+  replied('رددت'),
   booked('محجوز'),
   ended('انتهى');
 
@@ -106,7 +106,7 @@ extension ProviderCaseStateTab on ProviderCaseState {
       AarastV3Color.brandAccentSoft,
     ),
     ProviderCaseState.replied => (
-      'ردّيت',
+      'رددت',
       AarastV3Color.cobalt,
       AarastV3Color.cobaltSoft,
     ),
@@ -121,7 +121,7 @@ extension ProviderCaseStateTab on ProviderCaseState {
       AarastV3Color.mintSoft,
     ),
     ProviderCaseState.notHappened => (
-      'ما صار',
+      'لم يتم',
       AarastV3Color.textMuted,
       AarastV3Color.line,
     ),
@@ -247,7 +247,7 @@ String? providerBudgetLabel(QuoteRequest quote) {
   final max = providerGroupedAmount(quote.budgetMax);
   final currency = currencyLabelAr(quote.weddingPlanCurrency);
   if (min != null && max != null && min != max) {
-    return keepCurrencyOnLine('$min لين $max $currency');
+    return keepCurrencyOnLine('$min إلى $max $currency');
   }
   final one = max ?? min;
   return one == null ? null : keepCurrencyOnLine('$one $currency');
@@ -308,11 +308,11 @@ String providerDaysLeftLabel(DateTime until, {DateTime? now}) {
     until.day,
   ).difference(DateTime(clock.year, clock.month, clock.day)).inDays;
   return switch (days) {
-    <= 0 => 'آخر يوم اليوم',
-    1 => 'باقي يوم',
-    2 => 'باقي يومين',
+    <= 0 => 'اليوم آخر يوم',
+    1 => 'بقي يوم',
+    2 => 'بقي يومان',
     // The one counting rule: «3 أيام», «14 يومًا», «103 أيام».
-    _ => 'باقي ${arabicDays(days)}',
+    _ => 'بقي ${arabicDays(days)}',
   };
 }
 
@@ -356,9 +356,10 @@ String providerRequestFactsLine(QuoteRequest quote) => [
     arabicCount(
       guests,
       one: 'ضيف واحد',
-      two: 'ضيفين',
+      two: 'ضيفان',
       few: 'ضيوف',
-      many: 'ضيف',
+      many: 'ضيفًا',
+      other: 'ضيف',
     ),
 ].join(' · ');
 
@@ -386,7 +387,7 @@ class ProviderOfflineBar extends StatelessWidget {
           const SizedBox(width: AarastV3Space.x2),
           Expanded(
             child: Text(
-              'بدون نت. العرض اللي ترسله ينحفظ في جوالك ويوصل لما يرجع النت.',
+              'بلا اتصال. العرض الذي ترسله يُحفظ في جوالك ويصل حين يعود الاتصال.',
               style: JourneyType.of(
                 JourneyType.small,
                 color: AarastV3Color.onPrimary,
@@ -448,7 +449,7 @@ String providerUpdatedLabel(DateTime at, {DateTime? now}) {
 
 /// Said when an offer waits on the phone for the network (p43).
 const providerQueuedOfferToast =
-    'بدون نت. عرضك محفوظ على جوالك، وينرسل أول ما يرجع النت.';
+    'بلا اتصال. عرضك محفوظ في جوالك، ويُرسل حين يعود الاتصال.';
 
 /// p43's line for an offer kept on the phone: «عرضك لعادل ينتظر النت».
 class ProviderQueuedOfferBox extends StatelessWidget {
@@ -474,7 +475,7 @@ class ProviderQueuedOfferBox extends StatelessWidget {
               const SizedBox(width: AarastV3Space.x2),
               Expanded(
                 child: Text(
-                  'عرضك ل$name ينتظر النت',
+                  'عرضك ل$name ينتظر الاتصال',
                   style: JourneyType.of(
                     JourneyType.body,
                     weight: JourneyType.bold,
@@ -484,7 +485,7 @@ class ProviderQueuedOfferBox extends StatelessWidget {
             ],
           ),
           Text(
-            'محفوظ على جوالك، وينرسل أول ما يرجع النت',
+            'محفوظ في جوالك، ويُرسل حين يعود الاتصال',
             style: JourneyType.of(
               JourneyType.small,
               color: AarastV3Color.textMuted,
@@ -500,19 +501,19 @@ class ProviderQueuedOfferBox extends StatelessWidget {
 /// عرضك المحفوظ لعادل: انتهت مدة الرد قبل ما يرجع النت».
 String providerDroppedOfferLine(ProviderDroppedOffer dropped, String name) {
   final why = switch (dropped.reason) {
-    ProviderOfferDropReason.requestGone => 'الطلب ما عاد في قائمتك',
-    ProviderOfferDropReason.alreadyAnswered => 'الطلب عليه عرض منك من قبل',
-    ProviderOfferDropReason.expired => 'انتهت مدة الرد قبل ما يرجع النت',
-    ProviderOfferDropReason.cancelled => 'لغوا الطلب',
+    ProviderOfferDropReason.requestGone => 'الطلب لم يعد في قائمتك',
+    ProviderOfferDropReason.alreadyAnswered => 'على الطلب عرض منك من قبل',
+    ProviderOfferDropReason.expired => 'انتهت مدة الرد قبل أن يعود الاتصال',
+    ProviderOfferDropReason.cancelled => 'ألغوا الطلب',
     ProviderOfferDropReason.declined => 'اعتذرت عن الطلب',
-    ProviderOfferDropReason.closed => 'الطلب ما عاد ينتظر ردك',
+    ProviderOfferDropReason.closed => 'الطلب لم يعد ينتظر ردك',
     ProviderOfferDropReason.refused =>
       dropped.serverMessage?.trim().isNotEmpty == true
           ? dropped.serverMessage!.trim()
           // RA-MO-303: «النظام» is a programmer's word.
-          : 'ما انقبل',
+          : 'لم يُقبل',
   };
-  return 'ما أرسلنا عرضك المحفوظ ل$name: $why';
+  return 'لم نرسل عرضك المحفوظ ل$name: $why';
 }
 
 /// p43's companion to the waiting offer (undrawn): the kept offers that did
@@ -546,8 +547,8 @@ class ProviderDroppedOffersBox extends StatelessWidget {
               Expanded(
                 child: Text(
                   lines.length == 1
-                      ? 'عرض محفوظ ما انرسل'
-                      : 'عروض محفوظة ما انرسلت',
+                      ? 'عرض محفوظ لم يُرسل'
+                      : 'عروض محفوظة لم تُرسل',
                   style: JourneyType.of(
                     JourneyType.body,
                     weight: JourneyType.bold,
@@ -556,7 +557,7 @@ class ProviderDroppedOffersBox extends StatelessWidget {
               ),
               JourneyTextAction(
                 key: const Key('provider-dropped-offers-dismiss'),
-                label: 'تمام',
+                label: 'حسنًا',
                 onPressed: onDismiss,
                 color: AarastV3Color.primary,
               ),
@@ -629,13 +630,13 @@ class ProviderDayStatus extends StatelessWidget {
           )
         : closed
         ? (
-            'يوم $weekday قفلته في تقويمك',
+            'يوم $weekday أغلقته في تقويمك',
             LucideIcons.calendarX,
             AarastV3Color.danger,
             AarastV3Color.dangerSoft,
           )
         : (
-            'يوم $weekday فاضي عندك',
+            'يوم $weekday متاح عندك',
             LucideIcons.calendarCheck,
             AarastV3Color.mint,
             AarastV3Color.mintSoft,
@@ -697,7 +698,7 @@ class ProviderRequestFacts extends StatelessWidget {
       if (place.isNotEmpty) ('المكان', place),
       if (guests != null && guests > 0) ('الضيوف', '$guests تقريبًا'),
       // The customer may be a bride: the labels name no «him».
-      if (wants.isNotEmpty) ('يشتون', wants),
+      if (wants.isNotEmpty) ('يريدون', wants),
       // B-08: only what the customer chose to share reaches the provider.
       if (quote.shareBudget)
         if (providerBudgetLabel(quote) case final budget?)

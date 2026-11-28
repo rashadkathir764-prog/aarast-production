@@ -97,26 +97,45 @@ void main() {
 
   // RA-MO-325: the bride's tasks had no women's photographer, no kosha and
   // no hospitality, the three her money items hold (as the server seeds).
-  test('the bride is offered her photographer, her kosha and her hospitality', () {
-    final bride = {
-      for (final group in taskStarterGroupsFor(null, TaskStarterPersona.bride))
-        for (final item in group.templates) item.key: item,
-    };
-    expect(bride['task-bride-photographer']?.title, 'حجز المصورة النسائية');
-    expect(bride['task-bride-photographer']?.taskCategory, 'PHOTOGRAPHY');
-    expect(bride['task-bride-kosha']?.title, 'الاتفاق على الكوشة وديكور الصالة');
-    expect(bride['task-bride-kosha']?.taskCategory, 'PROVIDERS');
-    expect(bride['task-bride-hospitality']?.title, 'الاتفاق على الضيافة والحلويات');
-    expect(bride['task-bride-hospitality']?.taskCategory, 'CATERING');
-    for (final key in ['task-bride-photographer', 'task-bride-kosha', 'task-bride-hospitality']) {
-      expect(bride[key]?.recommended, isTrue, reason: key);
-    }
-    final groom = {
-      for (final group in taskStarterGroupsFor(null, TaskStarterPersona.groom))
-        for (final item in group.templates) item.key,
-    };
-    expect(groom, isNot(contains('task-bride-kosha')));
-  });
+  test(
+    'the bride is offered her photographer, her kosha and her hospitality',
+    () {
+      final bride = {
+        for (final group in taskStarterGroupsFor(
+          null,
+          TaskStarterPersona.bride,
+        ))
+          for (final item in group.templates) item.key: item,
+      };
+      expect(bride['task-bride-photographer']?.title, 'حجز المصورة النسائية');
+      expect(bride['task-bride-photographer']?.taskCategory, 'PHOTOGRAPHY');
+      expect(
+        bride['task-bride-kosha']?.title,
+        'الاتفاق على الكوشة وديكور الصالة',
+      );
+      expect(bride['task-bride-kosha']?.taskCategory, 'PROVIDERS');
+      expect(
+        bride['task-bride-hospitality']?.title,
+        'الاتفاق على الضيافة والحلويات',
+      );
+      expect(bride['task-bride-hospitality']?.taskCategory, 'CATERING');
+      for (final key in [
+        'task-bride-photographer',
+        'task-bride-kosha',
+        'task-bride-hospitality',
+      ]) {
+        expect(bride[key]?.recommended, isTrue, reason: key);
+      }
+      final groom = {
+        for (final group in taskStarterGroupsFor(
+          null,
+          TaskStarterPersona.groom,
+        ))
+          for (final item in group.templates) item.key,
+      };
+      expect(groom, isNot(contains('task-bride-kosha')));
+    },
+  );
 
   // UX critique: a bride's plan offered the shared «حجز المصور» beside her
   // own «حجز المصورة النسائية», the same task twice.
@@ -281,7 +300,7 @@ void main() {
     expect(added, 1);
     expect(
       provider.errorMessage,
-      'انضافت 1 من 3 مهام، وما قدرنا نحفظ الباقي: انقطع الاتصال.',
+      'أُضيف 1 من 3 مهام، ولم نتمكن من حفظ الباقي: انقطع الاتصال.',
     );
   });
 
@@ -302,7 +321,7 @@ void main() {
 
     expect(
       provider.errorMessage,
-      'انضافت 1 من 12 مهمة، وما قدرنا نحفظ الباقي: انقطع الاتصال.',
+      'أُضيف 1 من 12 مهمة، ولم نتمكن من حفظ الباقي: انقطع الاتصال.',
     );
   });
 
@@ -353,7 +372,7 @@ void main() {
     );
 
     expect(find.text('في خطتك'), findsOneWidget);
-    expect(find.text('أضف مهمة وحدة لخطتي'), findsOneWidget);
+    expect(find.text('أضف مهمة واحدة إلى خطتي'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('task-starter-o')));
     await tester.pump();

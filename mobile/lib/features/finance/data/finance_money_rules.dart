@@ -7,7 +7,7 @@ abstract final class FinanceMoneyRules {
   static final RegExp serverAmount = RegExp(r'^\d{1,12}(\.\d{1,2})?$');
 
   static const _shapeMessage =
-      'أرقام بس، بحد أقصى 12 رقمًا وخانتين بعد الفاصلة.';
+      'أرقام فقط، بحد أقصى 12 رقمًا وخانتين بعد الفاصلة.';
 
   static num value(Object? value) {
     return num.tryParse(value?.toString().replaceAll(',', '').trim() ?? '') ??
@@ -18,7 +18,7 @@ abstract final class FinanceMoneyRules {
     final raw = value?.toString().replaceAll(',', '').trim() ?? '';
     final parsed = num.tryParse(raw);
     if (parsed == null || parsed <= 0) {
-      throw ApiException('$label لازم يكون أكبر من صفر.');
+      throw ApiException('$label يجب أن يكون أكبر من صفر.');
     }
     if (!serverAmount.hasMatch(raw)) {
       throw ApiException('$label: $_shapeMessage');
@@ -31,7 +31,7 @@ abstract final class FinanceMoneyRules {
     if (raw.isEmpty) return 0;
     final parsed = num.tryParse(raw);
     if (parsed == null || parsed < 0) {
-      throw ApiException('$label مش صحيح.');
+      throw ApiException('$label غير صحيح.');
     }
     if (!serverAmount.hasMatch(raw)) {
       throw ApiException('$label: $_shapeMessage');
@@ -46,10 +46,10 @@ abstract final class FinanceMoneyRules {
     final total = assertPositive(totalAmount, 'مبلغ الاتفاق');
     final paid = assertOptionalNonNegative(
       initialPaymentAmount,
-      'الدفعة الأولى',
+      'مبلغ الدفعة الأولى',
     );
     if (paid > total) {
-      throw const ApiException('الدفعة الأولى ما تزيد عن الاتفاق.');
+      throw const ApiException('الدفعة الأولى لا تزيد على الاتفاق.');
     }
   }
 
@@ -58,13 +58,13 @@ abstract final class FinanceMoneyRules {
     required num amount,
   }) {
     if (cost['status']?.toString() == 'CANCELLED') {
-      throw const ApiException('الاتفاق ملغي، ما تنسجّل عليه دفعة.');
+      throw const ApiException('الاتفاق ملغي، فلا تُسجَّل عليه دفعة.');
     }
     final total = value(cost['totalAmount']);
     final paid = value(cost['paidAmount']);
     final remaining = (total - paid).clamp(0, total);
     if (amount > remaining) {
-      throw const ApiException('المبلغ أكثر من الباقي على الاتفاق.');
+      throw const ApiException('المبلغ أكثر من المتبقي على الاتفاق.');
     }
   }
 
@@ -73,7 +73,7 @@ abstract final class FinanceMoneyRules {
     required num remainingAmount,
   }) {
     if (amount > remainingAmount) {
-      throw const ApiException('مبلغ الموعد أكثر من الباقي على الاتفاق.');
+      throw const ApiException('مبلغ الموعد أكثر من المتبقي على الاتفاق.');
     }
   }
 

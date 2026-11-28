@@ -179,7 +179,7 @@ void main() {
       expect(find.textContaining(summary.seed.title), findsAtLeastNWidgets(1));
       // الترويسة ترحّب بدور المستخدم وتعرض أولوية الخطة دون أرقام وهمية.
       // The home greets by name, never by role; this title holds no name.
-      expect(find.text('أهلًا فيك'), findsOneWidget);
+      expect(find.text('أهلًا بك'), findsOneWidget);
       expect(find.textContaining('العريس'), findsNothing);
       expect(find.text('وضع تجربة التصميم'), findsNothing);
 
@@ -205,7 +205,7 @@ void main() {
       // person has none yet); signing in is the second way.
       expect(
         find.text(
-          'الحفظ والمشاركة يحتاجون حساب، عشان خطتك ما تضيع وتحدد مين يشوف ايش.',
+          'الحفظ والمشاركة يحتاجان حسابًا، حتى لا تضيع خطتك وتحدد من يرى ماذا.',
         ),
         findsOneWidget,
       );
@@ -284,7 +284,7 @@ void main() {
     ) async {
       await pumpHome(tester, inside: true);
 
-      expect(find.text('الاتفاق مع أهل العروسة'), findsOneWidget);
+      expect(find.text('الاتفاق مع أهل العروس'), findsOneWidget);
       // D127 (Q-53): «باقي عليك» says the mahr left in it. Changed on
       // purpose (D113, 2026-11-27): the card is one height, so the agreed
       // figure and the line under it are the money tab's.
@@ -299,7 +299,7 @@ void main() {
     testWidgets('on its own: its card, said once', (tester) async {
       await pumpHome(tester, inside: false);
 
-      expect(find.text('الاتفاق مع أهل العروسة'), findsOneWidget);
+      expect(find.text('الاتفاق مع أهل العروس'), findsOneWidget);
       // Changed on purpose (D113, Rashad 2026-11-27): the card is one
       // height. «اتفقت على» and its «منها المهر …، برّا الميزانية» (Q-54)
       // are the money tab's; the home says the budget's row, the mahr on
@@ -354,9 +354,9 @@ void main() {
 
     expect(find.text('بعد العرس'), findsOneWidget);
     expect(find.text('1.9'), findsOneWidget);
-    expect(find.text('مليون باقي عليك'), findsOneWidget);
+    expect(find.text('مليون ما زال عليك'), findsOneWidget);
     expect(
-      find.text('سددت 2.3\u00a0مليون\u00a0ر.ي من 4.2\u00a0مليون\u00a0ر.ي'),
+      find.text('سدّدت 2.3\u00a0مليون\u00a0ر.ي من 4.2\u00a0مليون\u00a0ر.ي'),
       findsOneWidget,
     );
     // No bookings without an account, so no providers to rate.
@@ -570,7 +570,7 @@ void main() {
     }
 
     expect(find.text('guests-opened'), findsOneWidget);
-    expect(find.text('هذي تحتاج حساب'), findsNothing);
+    expect(find.text('هذه تحتاج حسابًا'), findsNothing);
   });
 
   testWidgets('guest «+» opens the guest form without a login blocker', (
@@ -617,7 +617,7 @@ void main() {
     }
 
     expect(find.text('guest-add-opened'), findsOneWidget);
-    expect(find.text('هذي تحتاج حساب'), findsNothing);
+    expect(find.text('هذه تحتاج حسابًا'), findsNothing);
   });
 
   testWidgets('guest «+» quote request remains account-gated', (tester) async {
@@ -643,7 +643,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 80));
     }
 
-    expect(find.text('هذي تحتاج حساب'), findsOneWidget);
+    expect(find.text('هذه تحتاج حسابًا'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('account-needed-register')),
       findsOneWidget,

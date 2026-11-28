@@ -264,7 +264,7 @@ void main() {
       expect(sent, isNull);
       expect(harness.repository.inviteOtpRequestCalls, 0);
       expect(harness.controller.errorCode, 'INVITE_SWITCH_WOULD_DROP_UNSENT');
-      expect(harness.controller.errorMessage, contains('لسا ما انرسلت'));
+      expect(harness.controller.errorMessage, contains('لم تُرسل بعد'));
 
       final verified = await harness.controller.verifyOtp(
         phone: '+967700000009',
@@ -293,7 +293,7 @@ void main() {
       expect(sent, isNull);
       expect(harness.repository.inviteOtpRequestCalls, 0);
       expect(harness.controller.errorCode, 'INVITE_NEEDS_SIGN_OUT');
-      expect(harness.controller.errorMessage, contains('اطلع من الحساب'));
+      expect(harness.controller.errorMessage, contains('اخرج من الحساب'));
 
       final verified = await harness.controller.verifyOtp(
         phone: '+967700000009',

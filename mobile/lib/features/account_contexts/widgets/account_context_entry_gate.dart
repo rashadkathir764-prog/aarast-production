@@ -92,7 +92,7 @@ class _AccountContextEntryGateState extends State<AccountContextEntryGate> {
   /// What the person waits for, once the first read failed.
   Widget _loading() => AarastScaffold(
     child: AarastScreenLoading(
-      label: _automaticRetries > 0 ? 'نحاول مرة ثانية' : null,
+      label: _automaticRetries > 0 ? 'نحاول مجددًا' : null,
     ),
   );
 
@@ -111,7 +111,7 @@ class _AccountContextEntryGateState extends State<AccountContextEntryGate> {
           child: Align(
             alignment: Alignment.topCenter,
             child: AarastErrorState(
-              title: 'ما قدرنا نفتح حسابك',
+              title: 'لم نتمكن من فتح حسابك',
               message: controller.errorMessage!,
               onRetry: controller.refresh,
             ),

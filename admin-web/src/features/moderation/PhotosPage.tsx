@@ -47,7 +47,7 @@ export function PhotosPage() {
       }
       setResult(next);
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الصور.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الصور.');
     }
   }, [page]);
 
@@ -62,7 +62,7 @@ export function PhotosPage() {
       await decidePortfolioPhoto(photo.id, { decision: 'APPROVE' });
       await load();
     } catch (value) {
-      setActionError(value instanceof Error ? value.message : 'ما قدرنا نقبل الصورة.');
+      setActionError(value instanceof Error ? value.message : 'لم نتمكن من قبول الصورة.');
     } finally {
       setBusyId(null);
     }
@@ -76,7 +76,7 @@ export function PhotosPage() {
 
   return (
     <section>
-      <DeskHeader title="صور تحتاج مراجعة" sub="كل صورة جديدة في معارض المزودين · الأقدم أول" />
+      <DeskHeader title="صور تحتاج مراجعة" sub="كل صورة جديدة في معارض المزوّدين · الأقدم أولًا" />
       {error ? <DeskRetry message={error} onRetry={() => void load()} /> : null}
       {actionError ? (
         // RA-AD-18: trying again starts clean.
@@ -91,7 +91,7 @@ export function PhotosPage() {
       {result === null && !error ? <DeskNote>لحظة، نحمّل الصور…</DeskNote> : null}
       {result && result.items.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه صور تنتظر المراجعة.</DeskNote>
+          <DeskNote>لا صور تنتظر المراجعة.</DeskNote>
         </Panel>
       ) : null}
       {result && result.items.length > 0 ? (
@@ -104,30 +104,30 @@ export function PhotosPage() {
                   {photo.album ? `${photo.provider.businessName} · ${photo.album}` : photo.provider.businessName}
                 </strong>
                 <small className={photo.forWomen ? 'desk-photo__flag' : undefined}>
-                  {photo.forWomen ? 'للعرائس بس · المزود أكّد: بدون وجوه' : 'للعرسان والعرائس'}
+                  {photo.forWomen ? 'للعرائس فقط · أكّد المزوّد: بلا وجوه' : 'للعرسان والعرائس'}
                 </small>
                 <Can permission={AdminPermission.REVIEWS_WRITE}>
                   <span className="desk-actions">
-                    <ConfirmDialog                      title={`شيل صورة من معرض ${photo.provider.businessName}`}
+                    <ConfirmDialog                      title={`حذف صورة من معرض ${photo.provider.businessName}`}
                       effects={[
-                        'الصورة ما تظهر لأحد، وتنحذف من التخزين.',
-                        'المزود يوصله إنها انشالت والسبب اللي تكتبه.',
+                        'لا تظهر الصورة لأحد، وتُحذف من التخزين.',
+                        'يصل إلى المزوّد أنها حُذفت، مع السبب الذي تكتبه.',
                       ]}
                       needsNote
                       noteMaxLength={400} // AdminPortfolioDecisionDto.reason
-                      noteLabel="ليش انشالت؟ (يقرأه المزود)"
-                      confirmLabel="شِل"
+                      noteLabel="لماذا حُذفت؟ (يقرؤه المزوّد)"
+                      confirmLabel="احذف"
                       confirmTone="coral"
-                      trigger={<SoftAction tone="coral">شِل</SoftAction>}
+                      trigger={<SoftAction tone="coral">احذف</SoftAction>}
                       onConfirm={(reason) => decide(photo, { decision: 'REJECT', reason })}
                     />
                     {photo.forWomen ? (
                       <ConfirmDialog                        title="صورة من «حفلات النساء»"
                         effects={[
-                          'تأكدت إن ما فيها أي وجه، ولا انعكاس وجه.',
-                          'تظهر للعرائس بس.',
+                          'تأكدت أنها بلا أي وجه، ولا انعكاس وجه.',
+                          'تظهر للعرائس فقط.',
                         ]}
-                        confirmLabel="سليمة، ما فيها وجوه"
+                        confirmLabel="سليمة، بلا وجوه"
                         confirmTone="green"
                         trigger={<SoftAction tone="green">سليمة</SoftAction>}
                         onConfirm={() => decide(photo, { decision: 'APPROVE', noFacesChecked: true })}
@@ -155,7 +155,7 @@ export function PhotosPage() {
           />
         </>
       ) : null}
-      <DeskNote>الصورة ما تظهر للعرسان لين تتراجع. والمزود يوصله ليش انشالت.</DeskNote>
+      <DeskNote>لا تظهر الصورة للعرسان حتى تُراجَع. ويصل إلى المزوّد سبب حذفها.</DeskNote>
     </section>
   );
 }

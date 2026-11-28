@@ -88,7 +88,7 @@ class _TaskStarterSheetState extends State<TaskStarterSheet> {
       longestDaysBefore: longest,
     );
     if (date == null) return null;
-    return date.isAtSameMomentAs(today) ? 'الحين' : formatArabicDayMonth(date);
+    return date.isAtSameMomentAs(today) ? 'الآن' : formatArabicDayMonth(date);
   }
 
   @override
@@ -98,21 +98,21 @@ class _TaskStarterSheetState extends State<TaskStarterSheet> {
       title: 'مهام جاهزة لعرسك',
       subtitle: widget.hasWeddingDate
           ? context.say(
-              'مرتبة على موعدك · شيل اللي ما يخصك',
-              'مرتبة على موعدك · شيلي اللي ما يخصك',
+              'مرتبة بحسب موعدك · احذف ما لا يخصك',
+              'مرتبة بحسب موعدك · احذفي ما لا يخصك',
             )
           : context.say(
-              'شيل اللي ما يخصك · ثبّت موعد العرس وتترتب المواعيد',
-              'شيلي اللي ما يخصك · ثبّتي موعد العرس وتترتب المواعيد',
+              'احذف ما لا يخصك · حدّد موعد العرس فتترتب المواعيد',
+              'احذفي ما لا يخصك · حدّدي موعد العرس فتترتب المواعيد',
             ),
       bottom: JourneyButton(
         key: const Key('task-starter-submit'),
         label: count == 0
             ? context.say(
-                'اختر مهمة وحدة على الأقل',
-                'اختاري مهمة وحدة على الأقل',
+                'اختر مهمة واحدة على الأقل',
+                'اختاري مهمة واحدة على الأقل',
               )
-            : '${context.say('أضف', 'أضيفي')} ${arabicCount(count, one: 'مهمة وحدة', two: 'مهمتين', few: 'مهام', many: 'مهمة')} لخطتي',
+            : '${context.say('أضف', 'أضيفي')} ${arabicCount(count, one: 'مهمة واحدة', two: 'مهمتين', few: 'مهام', many: 'مهمة')} إلى خطتي',
         icon: LucideIcons.listPlus,
         background: context.accent.primary,
         expand: true,

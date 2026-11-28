@@ -143,7 +143,7 @@ test("a save made from an older read of the budget is refused, and writes nothin
       assert.deepEqual(error.getResponse(), {
         statusCode: 409,
         code: "BUDGET_CHANGED_ELSEWHERE",
-        message: "الميزانية تغيّرت من جهاز ثاني. حدّث الشاشة وعدّل من جديد.",
+        message: "تغيّرت الميزانية من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.",
       });
       return true;
     },

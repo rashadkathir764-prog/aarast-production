@@ -82,7 +82,7 @@ void main() {
         isA<ApiException>().having(
           (error) => error.message,
           'message',
-          'رفع الصور مش متاح الحين. جرّب بعد شوي.',
+          'رفع الصور غير متاح الآن. أعد المحاولة بعد قليل.',
         ),
       ),
     );
@@ -159,10 +159,10 @@ void main() {
       pickedPath = file.path;
       final harness = await open(tester);
 
-      await pickFromGallery(tester, find.text('الصورة أكبر من 5 ميجا.'));
+      await pickFromGallery(tester, find.text('الصورة أكبر من 5 ميغابايت.'));
 
       expect(harness.repository.uploads, isEmpty);
-      expect(find.text('الصورة أكبر من 5 ميجا.'), findsOneWidget);
+      expect(find.text('الصورة أكبر من 5 ميغابايت.'), findsOneWidget);
       expect(harness.controller.user?.avatarUrl, isNull);
       await tester.pump(const Duration(seconds: 5));
     });

@@ -20,7 +20,7 @@ class ChatApi {
   final OfflineReads _reads;
   final OfflineWrites _writes;
 
-  static const _sendReason = 'الرسالة تحتاج النت عشان توصل للطرف الثاني.';
+  static const _sendReason = 'الرسالة تحتاج اتصالًا لتصل إلى الطرف الآخر.';
 
   Future<ChatConversationPage> listConversations({String? cursor}) async {
     if (cursor == null) {
@@ -31,7 +31,7 @@ class ChatApi {
     final suffix = '?cursor=${Uri.encodeQueryComponent(cursor)}';
     return ChatConversationPage.fromJson(
       await _writes.serverOnly(
-        reason: 'الصفحات التالية تحتاج النت.',
+        reason: 'الصفحات التالية تحتاج اتصالًا.',
         method: 'GET',
         path: '/api/v1/conversations$suffix',
       ),
@@ -77,7 +77,7 @@ class ChatApi {
     final suffix = '?cursor=${Uri.encodeQueryComponent(cursor)}';
     return ChatTimelinePage.fromJson(
       await _writes.serverOnly(
-        reason: 'الرسائل الأقدم تحتاج النت.',
+        reason: 'الرسائل الأقدم تحتاج اتصالًا.',
         method: 'GET',
         path: '/api/v1/conversations/$conversationId/timeline$suffix',
       ),
@@ -142,7 +142,7 @@ class ChatApi {
     String attachmentId,
   ) async {
     final json = await _writes.serverOnly(
-      reason: 'فتح الملف يحتاج النت.',
+      reason: 'فتح الملف يحتاج اتصالًا.',
       method: 'GET',
       path:
           '/api/v1/conversations/$conversationId/attachments/$attachmentId/download',
@@ -185,7 +185,7 @@ class ChatApi {
     bool enabled,
   ) async {
     final json = await _writes.serverOnly(
-      reason: 'الحظر يحتاج النت.',
+      reason: 'الحظر يحتاج اتصالًا.',
       method: 'PATCH',
       path: '/api/v1/conversations/$conversationId/block',
       body: {'enabled': enabled},
@@ -198,7 +198,7 @@ class ChatApi {
 
   Future<void> report(String conversationId, String reason) async {
     await _writes.serverOnly(
-      reason: 'البلاغ يوصل فريق اعّرست، فيحتاج النت.',
+      reason: 'البلاغ يصل فريق اعّرست، فيحتاج اتصالًا.',
       method: 'POST',
       path: '/api/v1/conversations/$conversationId/report',
       body: {'reason': reason},

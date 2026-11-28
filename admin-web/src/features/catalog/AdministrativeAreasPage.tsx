@@ -128,7 +128,7 @@ export function AdministrativeAreasPage() {
       setDistrictId(nextDistrictId);
       setLocalities(nextLocalities);
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل المحافظات والمديريات.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل المحافظات والمديريات.');
     }
   }, []);
 
@@ -172,7 +172,7 @@ export function AdministrativeAreasPage() {
       setSaved(true);
       await reload();
     } catch (value) {
-      setFormError(value instanceof Error ? value.message : 'ما قدرنا نحفظ.');
+      setFormError(value instanceof Error ? value.message : 'لم نتمكن من الحفظ.');
     } finally {
       setSaving(false);
     }
@@ -228,10 +228,10 @@ export function AdministrativeAreasPage() {
       <CatalogTabs />
       {error ? <DeskRetry message={error} onRetry={() => void reload()} /> : null}
       {governorates === null && !error ? <DeskNote>لحظة، نحمّل المحافظات…</DeskNote> : null}
-      {saved ? <DeskNote>انحفظ، ويوصل الجوالات مع المزامنة الجاية.</DeskNote> : null}
+      {saved ? <DeskNote>حُفظ، ويصل إلى الجوالات مع المزامنة القادمة.</DeskNote> : null}
       {governorates && governorates.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه محافظات بعد.</DeskNote>
+          <DeskNote>لا محافظات بعد.</DeskNote>
         </Panel>
       ) : null}
       {governorates && governorates.length > 0 ? (
@@ -256,7 +256,7 @@ export function AdministrativeAreasPage() {
                   onChange={(event) => void pickDistrict(event.target.value)}
                   disabled={districts.length === 0}
                 >
-                  {districts.length === 0 ? <option value="">ما فيه مديريات</option> : null}
+                  {districts.length === 0 ? <option value="">لا مديريات</option> : null}
                   {districts.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.nameAr}
@@ -285,7 +285,7 @@ export function AdministrativeAreasPage() {
           {localities.length === 0 ? (
             <Panel>
               <DeskNote>
-                {district ? `ما فيه مناطق في ${district.nameAr} بعد.` : 'اختر مديرية تشوف مناطقها.'}
+                {district ? `لا مناطق في ${district.nameAr} بعد.` : 'اختر مديرية لترى مناطقها.'}
               </DeskNote>
             </Panel>
           ) : (
@@ -351,7 +351,7 @@ export function AdministrativeAreasPage() {
               <DeskNote>الرمز الثابت: {editor.code}</DeskNote>
             ) : (
               <label className="desk-field">
-                الرمز الثابت (اختياري، ينعمل لحاله لو تركته)
+                الرمز الثابت (اختياري، يُنشأ وحده إن تركته)
                 <input
                   value={editor.code}
                   maxLength={40}
@@ -431,7 +431,7 @@ export function AdministrativeAreasPage() {
                 checked={editor.isActive}
                 onChange={(event) => setEditor({ ...editor, isActive: event.target.checked })}
               />
-              نشطة وتطلع في الاقتراحات
+              نشطة وتظهر في الاقتراحات
             </label>
             {formError ? <DeskNote tone="coral">{formError}</DeskNote> : null}
             <div className="desk-dialog__actions">
@@ -442,7 +442,7 @@ export function AdministrativeAreasPage() {
                 <ConfirmDialog                  title={`إيقاف ${editor.nameAr}`}
                   effects={[
                     'تختفي من الاقتراحات الجديدة في الجوال.',
-                    'ما تنحذف، والبيانات القديمة المرتبطة فيها تبقى.',
+                    'لا تُحذف، والبيانات القديمة المرتبطة بها تبقى.',
                   ]}
                   confirmLabel="أوقفها"
                   confirmTone="coral"

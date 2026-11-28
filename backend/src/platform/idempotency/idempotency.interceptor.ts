@@ -295,7 +295,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
             statusCode: 409,
             code: IDEMPOTENCY_OUTCOME_UNKNOWN,
             message:
-              'ما ندري إذا انحفظ هذا التعديل. شيك وإذا ما انحفظ سوّه من جديد',
+              'لا نعرف إن كان هذا التعديل قد حُفظ. يلزم التحقق منه، وإعادته إن لم يُحفظ.',
           });
         }
         await this.delay(REPLAY_POLL_INTERVAL_MS);

@@ -54,8 +54,8 @@ class _PlanTasks extends StatelessWidget {
             text:
                 memoryNote ??
                 context.say(
-                  'تتابع المهام فين وصلت. الإضافة والتعديل عند $ownerWord.',
-                  'تتابعين المهام فين وصلت. الإضافة والتعديل عند $ownerWord.',
+                  'تتابع إلى أين وصلت المهام. الإضافة والتعديل عند $ownerWord.',
+                  'تتابعين إلى أين وصلت المهام. الإضافة والتعديل عند $ownerWord.',
                 ),
             icon: LucideIcons.eye,
             color: AarastV3Color.textMuted,
@@ -78,7 +78,7 @@ class _PlanTasks extends StatelessWidget {
               phase: JourneyListPhase.empty,
               section: JourneySection.tasks,
               emptyIcon: LucideIcons.listChecks,
-              emptyTitle: 'ما فيه مهام في الخطة بعد',
+              emptyTitle: 'لا مهام في الخطة بعد',
             ),
           ),
         for (final entry in groups.entries) ...[

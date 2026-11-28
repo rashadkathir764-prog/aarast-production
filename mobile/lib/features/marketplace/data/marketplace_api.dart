@@ -33,12 +33,14 @@ class MarketplaceApi {
 
   /// D90: these reach the provider the moment they are sent, so they
   /// cannot wait on the phone; the failure says so with the measured cause.
-  static const _reachesProvider = 'قرارك يوصل المزود فورًا، فيحتاج النت.';
+  static const _reachesProvider =
+      'قرارك يصل إلى المزوّد فورًا، فيحتاج إلى الاتصال.';
   static const _bookingReachesProvider =
-      'طلب الحجز يوصل المزود فورًا، فيحتاج النت.';
+      'طلب الحجز يصل إلى المزوّد فورًا، فيحتاج إلى الاتصال.';
   static const _reviewReachesProvider =
-      'تقييمك ينشر عند المزود فورًا، فيحتاج النت.';
-  static const _reportReachesTeam = 'البلاغ يوصل فريق اعّرست، فيحتاج النت.';
+      'تقييمك يُنشر عند المزوّد فورًا، فيحتاج إلى الاتصال.';
+  static const _reportReachesTeam =
+      'البلاغ يصل إلى فريق اعّرست، فيحتاج إلى الاتصال.';
 
   /// RA-ST-05 (D94): reports a published review to the moderation team.
   Future<void> reportReview(String reviewId, String reason) async {
@@ -1378,7 +1380,7 @@ class ProviderDashboardApi {
   /// change waiting for the team; returns the profile as it stays.
   Future<ProviderDashboardProfile> withdrawProfileChange() async {
     final json = await _writes.serverOnly(
-      reason: 'سحب التعديل يوصل فريق اعّرست، فيحتاج النت.',
+      reason: 'سحب التعديل يصل إلى فريق اعّرست، فيحتاج إلى الاتصال.',
       method: 'DELETE',
       path: '/api/v1/provider/me/profile/pending-change',
     );

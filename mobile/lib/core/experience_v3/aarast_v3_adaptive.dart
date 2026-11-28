@@ -83,7 +83,7 @@ abstract final class AarastV3ScreenCatalog {
   static const startup = AarastV3ScreenContract(
     id: 'startup',
     location: 'فتح اعّرست',
-    purpose: 'نرجّع الدخول والمكان اللي كنت فيه بأمان',
+    purpose: 'نعيد الدخول والمكان الذي كنت فيه بأمان',
     archetype: AarastV3ScreenArchetype.utility,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.personal,
@@ -93,7 +93,7 @@ abstract final class AarastV3ScreenCatalog {
   static const welcome = AarastV3ScreenContract(
     id: 'welcome',
     location: 'البداية',
-    purpose: 'من فين يبدأ، وفتح خطة حقيقية',
+    purpose: 'من أين يبدأ، وفتح خطة حقيقية',
     archetype: AarastV3ScreenArchetype.root,
     states: _standardStates,
     supportsOffline: true,
@@ -111,7 +111,7 @@ abstract final class AarastV3ScreenCatalog {
   static const contextSelection = AarastV3ScreenContract(
     id: 'context-selection',
     location: 'اختيار الحساب',
-    purpose: 'فتح المساحة الصح بلا تخمين',
+    purpose: 'فتح المساحة الصحيحة بلا تخمين',
     archetype: AarastV3ScreenArchetype.list,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.personal,
@@ -120,7 +120,7 @@ abstract final class AarastV3ScreenCatalog {
   static const home = AarastV3ScreenContract(
     id: 'home',
     location: 'الرئيسية',
-    purpose: 'أهم قرار حقيقي في الخطة الحين',
+    purpose: 'أهم قرار حقيقي في الخطة الآن',
     archetype: AarastV3ScreenArchetype.root,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.personal,
@@ -130,7 +130,7 @@ abstract final class AarastV3ScreenCatalog {
   static const money = AarastV3ScreenContract(
     id: 'money',
     location: 'المال',
-    purpose: 'الميزانية واللي عليك، وبعدها القرار الأقرب',
+    purpose: 'الميزانية وما عليك، وبعدها القرار الأقرب',
     archetype: AarastV3ScreenArchetype.root,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.sensitive,
@@ -140,7 +140,7 @@ abstract final class AarastV3ScreenCatalog {
   static const moneyDetail = AarastV3ScreenContract(
     id: 'money-detail',
     location: 'تفاصيل مالية',
-    purpose: 'المبلغ وحاله والخطوة الجاية فيه',
+    purpose: 'المبلغ وحاله والخطوة التالية فيه',
     archetype: AarastV3ScreenArchetype.detail,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.sensitive,
@@ -170,7 +170,7 @@ abstract final class AarastV3ScreenCatalog {
   static const taskForm = AarastV3ScreenContract(
     id: 'task-form',
     location: 'المهمة',
-    purpose: 'قرار واحد يصير مهمة تنعمل',
+    purpose: 'قرار واحد يصير مهمة تُنجز',
     archetype: AarastV3ScreenArchetype.form,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.personal,
@@ -180,7 +180,7 @@ abstract final class AarastV3ScreenCatalog {
   static const guests = AarastV3ScreenContract(
     id: 'guests',
     location: 'الضيوف',
-    purpose: 'مين جاي، والرد أو البيانات الأهم',
+    purpose: 'من سيحضر، والرد أو البيانات الأهم',
     archetype: AarastV3ScreenArchetype.list,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.sensitive,
@@ -190,7 +190,7 @@ abstract final class AarastV3ScreenCatalog {
   static const guestForm = AarastV3ScreenContract(
     id: 'guest-form',
     location: 'إضافة ضيف',
-    purpose: 'أقل بيانات تنحفظ الحين، والباقي بعدين',
+    purpose: 'أقل بيانات تُحفظ الآن، والباقي لاحقًا',
     archetype: AarastV3ScreenArchetype.form,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.sensitive,
@@ -200,7 +200,7 @@ abstract final class AarastV3ScreenCatalog {
   static const providers = AarastV3ScreenContract(
     id: 'providers',
     location: 'المزوّدون',
-    purpose: 'تلاقي مزود مناسب وتقارن، بلا حجز ما صار',
+    purpose: 'تجد مزوّدًا مناسبًا وتقارن، بلا حجز لم يتم',
     archetype: AarastV3ScreenArchetype.root,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.personal,
@@ -236,7 +236,7 @@ abstract final class AarastV3ScreenCatalog {
   static const conversations = AarastV3ScreenContract(
     id: 'conversations',
     location: 'المحادثات',
-    purpose: 'المحادثات اللي على طلبات عروض حقيقية',
+    purpose: 'المحادثات التي على طلبات عروض حقيقية',
     archetype: AarastV3ScreenArchetype.list,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.sensitive,
@@ -253,8 +253,8 @@ abstract final class AarastV3ScreenCatalog {
 
   static const notifications = AarastV3ScreenContract(
     id: 'notifications',
-    location: 'التنبيهات',
-    purpose: 'اللي يحتاج انتباه، بلا تفاصيل حساسة',
+    location: 'الإشعارات',
+    purpose: 'ما يحتاج إلى انتباه، بلا تفاصيل حساسة',
     archetype: AarastV3ScreenArchetype.list,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.personal,
@@ -283,7 +283,7 @@ abstract final class AarastV3ScreenCatalog {
   static const planForm = AarastV3ScreenContract(
     id: 'plan-form',
     location: 'خطة جديدة',
-    purpose: 'خطة جديدة بأقل تفاصيل، وتنعدل بعدين',
+    purpose: 'خطة جديدة بأقل تفاصيل، وتُعدَّل لاحقًا',
     archetype: AarastV3ScreenArchetype.form,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.personal,
@@ -293,7 +293,7 @@ abstract final class AarastV3ScreenCatalog {
   static const sharing = AarastV3ScreenContract(
     id: 'sharing',
     location: 'المشاركة',
-    purpose: 'المشاركين وصلاحياتهم بوضوح وخصوصية',
+    purpose: 'المشاركون وصلاحياتهم بوضوح وخصوصية',
     archetype: AarastV3ScreenArchetype.list,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.sensitive,
@@ -302,7 +302,7 @@ abstract final class AarastV3ScreenCatalog {
   static const sharingForm = AarastV3ScreenContract(
     id: 'sharing-form',
     location: 'صلاحيات المشاركة',
-    purpose: 'الصلاحيات المقصودة بس قبل الإرسال',
+    purpose: 'الصلاحيات المقصودة فقط قبل الإرسال',
     archetype: AarastV3ScreenArchetype.form,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.sensitive,
@@ -311,7 +311,7 @@ abstract final class AarastV3ScreenCatalog {
   static const contributionHistory = AarastV3ScreenContract(
     id: 'contribution-history',
     location: 'سجل المساهمات',
-    purpose: 'سجل ثابت، بلا فتح بيانات ما هي مسموحة',
+    purpose: 'سجل ثابت، بلا فتح بيانات غير مسموحة',
     archetype: AarastV3ScreenArchetype.list,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.sensitive,
@@ -323,7 +323,7 @@ abstract final class AarastV3ScreenCatalog {
   static const planEvents = AarastV3ScreenContract(
     id: 'plan-events',
     location: 'مناسبات عرسك',
-    purpose: 'ترتيب مناسبات العرس اللي يتبنى منها أسبوع العرس ويومه',
+    purpose: 'ترتيب مناسبات العرس التي يُبنى منها أسبوع العرس ويومه',
     archetype: AarastV3ScreenArchetype.list,
     states: _protectedStates,
     privacy: AarastV3PrivacyLevel.personal,
@@ -343,7 +343,7 @@ abstract final class AarastV3ScreenCatalog {
   static const unmapped = AarastV3ScreenContract(
     id: 'unmapped',
     location: 'اعّرست',
-    purpose: 'مكان ما له تصنيف، يحتاج مراجعة قبل الإطلاق',
+    purpose: 'مكان بلا تصنيف، يحتاج إلى مراجعة قبل الإطلاق',
     archetype: AarastV3ScreenArchetype.utility,
     states: _protectedStates,
   );

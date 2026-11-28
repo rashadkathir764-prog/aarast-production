@@ -9,9 +9,9 @@ import '../models/shared_member.dart' show ParticipantGender;
 /// D80, said to the plan's owner: what every participant reads, where they
 /// edit, and what stays the owner's.
 String participantReadingNote(BuildContext context) =>
-    'كل مشارك يشوف أسماء الضيوف والمهام والحجوزات، ويعدّل بس في القسم اللي '
+    'كل مشارك يرى أسماء الضيوف والمهام والحجوزات، ويعدّل فقط في القسم الذي '
     '${context.say('تفتحه', 'تفتحينه')} له. أرقام جوالات الضيوف لك ولمن '
-    'أضافهم، ومصادر فلوسك وسلفك تبقى لك.';
+    'أضافهم، ومصادر مالك وسُلفك تبقى لك.';
 
 /// g06's ready roles and per-section levels, shared by adding a participant
 /// and editing one. Tasks, guests and providers are «يشوف / يعدّل»: every
@@ -86,7 +86,7 @@ class ParticipantAccessEditor extends StatelessWidget {
               _LevelRow(
                 icon: LucideIcons.wallet,
                 label: 'المال',
-                options: const ['لا', 'يشوف', 'يعدّل'],
+                options: const ['لا', 'يرى', 'يعدّل'],
                 selected: p.moneyLevel.index,
                 onChanged: enabled
                     ? (i) => onChanged(p.withMoneyLevel(MoneyLevel.values[i]))
@@ -100,9 +100,9 @@ class ParticipantAccessEditor extends StatelessWidget {
           key: const ValueKey('participant-access-note'),
           icon: LucideIcons.lock,
           text: role == 'GROOM' || role == 'BRIDE'
-              ? 'الشريك يشوف الخطة كلها في الأقسام اللي '
+              ? 'الشريك يرى الخطة كلها في الأقسام التي '
                     '${context.say('تفتحها', 'تفتحينها')} له، إلا مصادر '
-                    'فلوسك وسلفك تبقى لك.'
+                    'مالك وسُلفك تبقى لك.'
               : participantReadingNote(context),
         ),
       ],
@@ -116,7 +116,7 @@ class _LevelRow extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onChanged,
-    this.options = const ['يشوف', 'يعدّل'],
+    this.options = const ['يرى', 'يعدّل'],
   });
 
   final IconData icon;
@@ -194,7 +194,7 @@ class ParticipantGenderChoice extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const JourneyFieldLabel('ذكر ولا أنثى؟'),
+        const JourneyFieldLabel('ذكر أم أنثى؟'),
         const SizedBox(height: AarastV3Space.x1),
         Wrap(
           spacing: AarastV3Space.x2,

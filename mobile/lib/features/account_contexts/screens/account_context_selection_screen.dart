@@ -69,7 +69,7 @@ class _AccountContextSelectionScreenState
             child: Semantics(
               header: true,
               child: Text(
-                context.say('فين تدخل؟', 'فين تدخلين؟'),
+                context.say('أين تدخل؟', 'أين تدخلين؟'),
                 style: JourneyType.of(
                   JourneyType.hero,
                   weight: JourneyType.bold,
@@ -81,8 +81,8 @@ class _AccountContextSelectionScreenState
             padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x1),
             child: Text(
               context.say(
-                'ايش تفتح الحين؟ ما نطلب منك دخول مرة ثانية.',
-                'ايش تفتحين الحين؟ ما نطلب منك دخول مرة ثانية.',
+                'ماذا تفتح الآن؟ لن نطلب منك الدخول مجددًا.',
+                'ماذا تفتحين الآن؟ لن نطلب منكِ الدخول مجددًا.',
               ),
               style: JourneyType.of(
                 JourneyType.body,
@@ -118,8 +118,8 @@ class _AccountContextSelectionScreenState
           Center(
             child: Text(
               context.say(
-                'تقدر تبدّل بينهم من حسابي',
-                'تقدرين تبدّلين بينهم من حسابي',
+                'يمكنك التبديل بينها من حسابي',
+                'يمكنكِ التبديل بينها من حسابي',
               ),
               style: JourneyType.of(
                 JourneyType.small,
@@ -166,7 +166,7 @@ class _PathCard extends StatelessWidget {
     final (Color color, String tag, String line) = switch (path.role) {
       AccountContextRole.owner => (
         AarastV3Color.brandAccentStrong,
-        bride ? 'عروسة' : 'عريس',
+        bride ? 'عروس' : 'عريس',
         context.say('خطتك', 'خطتكِ'),
       ),
       AccountContextRole.contributor => (
@@ -178,8 +178,8 @@ class _PathCard extends StatelessWidget {
       ),
       AccountContextRole.provider => (
         AarastV3Color.cobalt,
-        'مزود',
-        'حساب المزود',
+        'مزوّد',
+        'حساب المزوّد',
       ),
     };
     final name = path.displayName.trim();

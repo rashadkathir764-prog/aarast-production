@@ -148,9 +148,9 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
               arabicCount(
                 count,
                 one: 'اتفاق واحد',
-                two: 'اتفاقين',
+                two: 'اتفاقان',
                 few: 'اتفاقات',
-                many: 'اتفاق',
+                many: 'اتفاقًا',
               ),
               null,
             ),
@@ -164,11 +164,11 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
             ? const [('خالص', AarastV3Color.mint)]
             : [
                 // Joined: «باقي» never wraps away from its figure.
-                ('باقي\u00A0${money(outstanding)}', AarastV3Color.ink),
+                ('المتبقي\u00A0${money(outstanding)}', AarastV3Color.ink),
                 if (dated.isNotEmpty)
                   dated.first.isOverdue
                       ? ('متأخرة', AarastV3Color.danger)
-                      : ('الجاية ${_dayWords(dated.first.dueDate!)}', null)
+                      : ('القادمة ${_dayWords(dated.first.dueDate!)}', null)
                 else if (lines.any(
                   (line) => line.kind == MoneyObligationKind.undated,
                 ))
@@ -212,10 +212,10 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
           else if (market && manage && !unpriced)
             (
               context.ownerDid(
-                'ما طلبت عروض بعد',
-                'ما طلبتِ عروض بعد',
-                groom: 'ما في عروض بعد',
-                bride: 'ما في عروض بعد',
+                'لم تطلب عروضًا بعد',
+                'لم تطلبي عروضًا بعد',
+                groom: 'لا عروض بعد',
+                bride: 'لا عروض بعد',
               ),
               null,
             ),
@@ -234,7 +234,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
     }
 
     String? mahrDue(DateTime? day) =>
-        day == null ? null : 'الباقي ${formatArabicDayMonth(day)}';
+        day == null ? null : 'المتبقي ${formatArabicDayMonth(day)}';
     final mahrRows = <Widget>[
       for (final cost in mahrCosts)
         _MoneyItemRow(
@@ -247,14 +247,14 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
               : moneyValue(cost.paidAmount) / moneyValue(cost.totalAmount),
           paidLine: moneyValue(cost.paidAmount) <= 0
               ? context.ownerDid(
-                  'ما سلّمت شي',
-                  'ما سلّمتِ شي',
-                  groom: 'العريس ما سلّم شي',
-                  bride: 'العروسة ما سلّمت شي',
+                  'لم تسلّم شيئًا',
+                  'لم تسلّمي شيئًا',
+                  groom: 'لم يسلّم العريس شيئًا',
+                  bride: 'لم تسلّم العروس شيئًا',
                 )
               : moneyValue(cost.paidAmount) >= moneyValue(cost.totalAmount)
-              ? 'سُلّم كامل'
-              : '${context.ownerDid('سلّمت', 'سلّمتِ', groom: 'العريس سلّم', bride: 'العروسة سلّمت')} ${_fullFigure(context, cost.paidAmount, currency)}',
+              ? 'سُلّم كاملًا'
+              : '${context.ownerDid('سلّمت', 'سلّمتِ', groom: 'سلّم العريس', bride: 'سلّمت العروس')} ${_fullFigure(context, cost.paidAmount, currency)}',
           note: switch (mahrDue(_nextDueDay(provider, cost))) {
             final due? => (due, AarastV3Color.brandAccentStrong),
             null => null,
@@ -312,7 +312,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
           JourneyListState(
             phase: JourneyListPhase.empty,
             section: JourneySection.money,
-            emptyTitle: 'ما في بنود بعد',
+            emptyTitle: 'لا بنود بعد',
             emptyAction: manageBudget
                 ? context.say('أضف أول بند', 'أضيفي أول بند')
                 : null,
@@ -333,7 +333,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
             alignment: AlignmentDirectional.centerStart,
             child: JourneyTextAction(
               key: const ValueKey('money-items-explain'),
-              label: 'ايش الفرق بين التقدير والاتفاق والمصروف؟',
+              label: 'ما الفرق بين التقدير والاتفاق والمصروف؟',
               icon: LucideIcons.helpCircle,
               color: context.accent.primary,
               onPressed: () => showJourneySheet<void>(
@@ -353,9 +353,9 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
               action: arabicCount(
                 agreed.length,
                 one: 'بند واحد',
-                two: 'بندين',
+                two: 'بندان',
                 few: 'بنود',
-                many: 'بند',
+                many: 'بندًا',
               ),
               actionColor: AarastV3Color.textMuted,
             ),
@@ -367,12 +367,12 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
             JourneySectionTitle(
               // Its row is «المهر»: the title says whose agreement it is.
               brideMahr != null
-                  ? 'المهر يوصلك من العريس'
-                  : 'الاتفاق مع أهل العروسة',
+                  ? 'المهر يصلك من العريس'
+                  : 'الاتفاق مع أهل العروس',
               // D114: where the groom put it.
               action: brideMahr == null && summary.budget.includesMahr
                   ? 'من الميزانية'
-                  : 'برا الميزانية',
+                  : 'خارج الميزانية',
               actionColor: AarastV3Color.textMuted,
             ),
             JourneyBox(
@@ -384,17 +384,17 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
           if (showOpen && open.isNotEmpty) ...[
             JourneySectionTitle(
               context.ownerDid(
-                'ما اتفقت عليها بعد',
-                'ما اتفقتِ عليها بعد',
+                'لم تتفق عليها بعد',
+                'لم تتفقي عليها بعد',
                 groom: 'بدون اتفاق بعد',
                 bride: 'بدون اتفاق بعد',
               ),
               action: arabicCount(
                 open.length,
                 one: 'بند واحد',
-                two: 'بندين',
+                two: 'بندان',
                 few: 'بنود',
-                many: 'بند',
+                many: 'بندًا',
               ),
               actionColor: AarastV3Color.textMuted,
             ),
@@ -402,8 +402,8 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
             if (unknown > 0) ...[
               Text(
                 key: const ValueKey('money-items-cost-note'),
-                '${arabicCount(unknown, one: 'بند واحد', two: 'بندين', few: 'بنود', many: 'بند')} بدون تقدير، '
-                '${context.say('قدّرها ونقول لك فين أنت من الميزانية', 'قدّريها ونقول لك فين أنتِ من الميزانية')}',
+                '${arabicCount(unknown, one: 'بند واحد', two: 'بندان', few: 'بنود', many: 'بندًا')} بدون تقدير، '
+                '${context.say('قدّرها لنخبرك أين أنت من الميزانية', 'قدّريها لنخبرك أين أنتِ من الميزانية')}',
                 style: JourneyType.of(
                   JourneyType.small,
                   color: AarastV3Color.textMuted,
@@ -421,7 +421,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
             child: JourneyTextAction(
               key: const ValueKey('money-items-toggle-cancelled'),
               label: _showCancelled
-                  ? 'خبّي الملغية'
+                  ? 'إخفاء الملغية'
                   : 'الملغية · ${cancelled.length}',
               icon: _showCancelled
                   ? LucideIcons.chevronUp
@@ -458,7 +458,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
           Center(
             child: JourneyTextAction(
               key: const ValueKey('money-items-more'),
-              label: provider.isLoadingMoreCosts ? 'يحمّل…' : 'باقي الاتفاقات',
+              label: provider.isLoadingMoreCosts ? 'يحمّل…' : 'بقية الاتفاقات',
               color: context.accent.primary,
               onPressed: provider.isLoadingMoreCosts
                   ? null
@@ -474,7 +474,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  context.say('أضف بند', 'أضيفي بند'),
+                  context.say('أضف بندًا', 'أضيفي بندًا'),
                   style: JourneyType.of(
                     JourneyType.lead,
                     weight: JourneyType.bold,
@@ -497,7 +497,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
                       ),
                     JourneyChip(
                       key: const ValueKey('money-empty-add-cost'),
-                      label: 'بند ثاني',
+                      label: 'بند آخر',
                       icon: LucideIcons.plus,
                       selected: false,
                       onTap: () =>

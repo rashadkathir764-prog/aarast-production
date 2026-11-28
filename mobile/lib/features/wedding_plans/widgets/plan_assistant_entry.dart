@@ -100,8 +100,8 @@ class _PlanAssistantEntryState extends State<PlanAssistantEntry> {
         key: const ValueKey('assistant-entry'),
         button: true,
         label: context.say(
-          '$label، يجاوبك من خطتك أنت، وما يخترع أسعار',
-          '$label، يجاوبك من خطتك أنتِ، وما يخترع أسعار',
+          '$label، يجيبك من خطتك أنت، ولا يخترع أسعارًا',
+          '$label، يجيبكِ من خطتك أنتِ، ولا يخترع أسعارًا',
         ),
         onTap: open,
         excludeSemantics: true,

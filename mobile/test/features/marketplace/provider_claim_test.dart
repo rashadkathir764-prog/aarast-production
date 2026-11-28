@@ -71,9 +71,9 @@ void main() {
       ),
     );
 
-    expect(find.text('لقينا ملف بنفس رقمك'), findsOneWidget);
+    expect(find.text('وجدنا ملفًا برقمك نفسه'), findsOneWidget);
     expect(find.text('الفنان علي'), findsOneWidget);
-    expect(find.text('إيه، هذا ملفي'), findsOneWidget);
+    expect(find.text('نعم، هذا ملفي'), findsOneWidget);
     expect(find.byKey(const Key('provider-claim-refusal')), findsNothing);
     await tester.tap(find.byKey(const Key('provider-claim-confirm')));
     await tester.tap(find.byKey(const Key('provider-claim-support')));
@@ -98,10 +98,10 @@ void main() {
       ),
     );
     expect(
-      find.text('ما قبلنا الاستلام: اتصلنا بالرقم وما رد.'),
+      find.text('لم نقبل الاستلام: اتصلنا بالرقم وما رد.'),
       findsOneWidget,
     );
-    expect(find.text('إيه، هذا ملفي'), findsOneWidget);
+    expect(find.text('نعم، هذا ملفي'), findsOneWidget);
   });
 
   testWidgets('p08 for a claim: waiting for the team, no requests meanwhile', (
@@ -123,10 +123,10 @@ void main() {
     );
     expect(find.text('طلب الاستلام قيد المراجعة'), findsOneWidget);
     expect(
-      find.textContaining('يوصلك تنبيه على جوالك لما نقرر.'),
+      find.textContaining('يصلك إشعار على جوالك حين نقرر.'),
       findsOneWidget,
     );
-    expect(find.text('الملف ما يستقبل طلبات لين نسلّمك إياه'), findsOneWidget);
+    expect(find.text('الملف لا يستقبل طلبات حتى نسلّمك إياه'), findsOneWidget);
     await tester.tap(find.byKey(const Key('provider-claim-pending-back')));
     await tester.tap(find.byKey(const Key('provider-claim-pending-support')));
     expect(backs, 1);

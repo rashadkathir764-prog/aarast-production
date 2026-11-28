@@ -261,10 +261,10 @@ class _ItemsBudgetBox extends StatelessWidget {
           children: [
             Text(
               context.ownerDid(
-                'ما حطيت ميزانية',
-                'ما حطيتِ ميزانية',
-                groom: 'ما في ميزانية بعد',
-                bride: 'ما في ميزانية بعد',
+                'لم تحدد ميزانية',
+                'لم تحددي ميزانية',
+                groom: 'لا ميزانية بعد',
+                bride: 'لا ميزانية بعد',
               ),
               style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
             ),
@@ -273,10 +273,10 @@ class _ItemsBudgetBox extends StatelessWidget {
               [
                 if (agreed > 0) 'الاتفاقات ${money(agreed)} بدون المهر.',
                 onBudget == null
-                    ? 'ما في ميزانية نقارن بها البنود.'
+                    ? 'لا ميزانية نقارن بها البنود.'
                     : context.say(
-                        'حط ميزانية ونقول لك فين أنت منها.',
-                        'حطي ميزانية ونقول لك فين أنتِ منها.',
+                        'حدد ميزانية لنخبرك أين أنت منها.',
+                        'حددي ميزانية لنخبرك أين أنتِ منها.',
                       ),
               ].join(' '),
               style: JourneyType.of(
@@ -288,7 +288,7 @@ class _ItemsBudgetBox extends StatelessWidget {
               const SizedBox(height: AarastV3Space.x3),
               JourneyButton.outline(
                 key: const ValueKey('money-items-set-budget'),
-                label: context.say('حط ميزانية', 'حطي ميزانية'),
+                label: context.say('حدد ميزانية', 'حددي ميزانية'),
                 onPressed: onBudget,
               ),
             ],
@@ -312,26 +312,26 @@ class _ItemsBudgetBox extends StatelessWidget {
             if (itemsExpected > 0)
               'وبنود العرس ${money(itemsExpected)}'
             else
-              'والبنود ما لها تقدير بعد',
+              'والبنود لا تقدير لها بعد',
             if (over > 0)
               'فوق الميزانية بـ${money(over)}'
             else if (over < 0)
-              'فاضي منها ${money(-over)}'
+              'متاح منها ${money(-over)}'
             else
-              'على قد الميزانية',
+              'بقدر الميزانية',
           ].join('، ')
         : expected <= 0
         ? context.ownerDid(
-            'ما قدّرت البنود بعد، فما نعرف فين أنت من الميزانية',
-            'ما قدّرتِ البنود بعد، فما نعرف فين أنتِ من الميزانية',
-            groom: 'البنود ما لها تقدير بعد، فما نعرف فين العرس من الميزانية',
-            bride: 'البنود ما لها تقدير بعد، فما نعرف فين العرس من الميزانية',
+            'لم تقدّر البنود بعد، فلا نعرف أين أنت من الميزانية',
+            'لم تقدّري البنود بعد، فلا نعرف أين أنتِ من الميزانية',
+            groom: 'البنود لا تقدير لها بعد، فلا نعرف أين العرس من الميزانية',
+            bride: 'البنود لا تقدير لها بعد، فلا نعرف أين العرس من الميزانية',
           )
         : over > 0
         ? 'بنود العرس ${money(expected)}، فوق الميزانية بـ${money(over)}'
         : over < 0
         ? 'بنود العرس ${money(expected)}، تحت الميزانية بـ${money(-over)}'
-        : 'بنود العرس ${money(expected)}، على قد الميزانية';
+        : 'بنود العرس ${money(expected)}، بقدر الميزانية';
     final agreedColour = context.accent.primary;
     final mahrColour = context.accent.primaryDark;
     final estimateColour = context.accent.primary.withValues(alpha: 0.35);
@@ -441,8 +441,8 @@ class _ItemsExplainSheet extends StatelessWidget {
           subtitleMaxLines: 4,
         );
     return JourneySheetBody(
-      title: 'ايش الفرق؟',
-      subtitle: 'أربع كلمات في المال، وكل وحدة لها معنى واحد.',
+      title: 'ما الفرق؟',
+      subtitle: 'أربع كلمات في المال، ولكل واحدة معنى واحد.',
       children: [
         JourneyList(
           children: [
@@ -455,16 +455,16 @@ class _ItemsExplainSheet extends StatelessWidget {
               LucideIcons.pencil,
               'التقدير',
               context.say(
-                'كم تتوقع يكلف البند قبل ما تتفق. رقم تقريبي، وما ينحسب عليك.',
-                'كم تتوقعين يكلف البند قبل ما تتفقين. رقم تقريبي، وما ينحسب عليكِ.',
+                'ما تتوقع أن يكلّفه البند قبل أن تتفق. رقم تقريبي، ولا يُحسب عليك.',
+                'ما تتوقعين أن يكلّفه البند قبل أن تتفقي. رقم تقريبي، ولا يُحسب عليكِ.',
               ),
             ),
             word(
               LucideIcons.fileSignature,
               'الاتفاق',
               context.say(
-                'مبلغ اتفقت عليه مع أحد. ينحسب عليك، وتدفعه بدفعات أو مرة وحدة.',
-                'مبلغ اتفقتِ عليه مع أحد. ينحسب عليكِ، وتدفعينه بدفعات أو مرة وحدة.',
+                'مبلغ اتفقت عليه مع أحد. يُحسب عليك، وتدفعه على دفعات أو مرة واحدة.',
+                'مبلغ اتفقتِ عليه مع أحد. يُحسب عليكِ، وتدفعينه على دفعات أو مرة واحدة.',
               ),
             ),
             word(
@@ -472,8 +472,8 @@ class _ItemsExplainSheet extends StatelessWidget {
               'المصروف',
               // D55: the example is the plan's own (her hospitality, not his qat).
               context.say(
-                'شي دفعته كامل مرة وحدة، مثل ${context.planWord('قات المقيل', 'حلويات الضيافة')}. يتسجل اتفاق خالص.',
-                'شي دفعتيه كامل مرة وحدة، مثل ${context.planWord('قات المقيل', 'حلويات الضيافة')}. يتسجل اتفاق خالص.',
+                'شيء دفعته كاملًا مرة واحدة، مثل ${context.planWord('قات المقيل', 'حلويات الضيافة')}. يُسجَّل اتفاقًا خالصًا.',
+                'شيء دفعتِه كاملًا مرة واحدة، مثل ${context.planWord('قات المقيل', 'حلويات الضيافة')}. يُسجَّل اتفاقًا خالصًا.',
               ),
             ),
           ],
@@ -485,7 +485,7 @@ class _ItemsExplainSheet extends StatelessWidget {
           soft: AarastV3Color.paperQuiet,
           // D114: whether the budget holds the mahr is the groom's choice.
           text:
-              'الميزانية حدّ لبنود العرس، ويدخل فيها المهر لو اخترت كذا. والتكلفة المسجّلة هي بنود العرس ومعها المهر.',
+              'الميزانية حدّ لبنود العرس، ويدخل فيها المهر إن اخترت ذلك. والتكلفة المسجّلة هي بنود العرس ومعها المهر.',
         ),
         const SizedBox(height: AarastV3Space.x4),
         JourneyButton(

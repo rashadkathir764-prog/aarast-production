@@ -102,7 +102,7 @@ class _Derived {
   }
 }
 
-/// «124 ضيف». A helper (D80) starts the plan's list, not their own.
+/// «124 ضيفًا». A helper (D80) starts the plan's list, not their own.
 /// Critique ض2 (Rashad 2026-11-17): who confirmed, who has not answered and
 /// who no invitation reached are the card's, right under this line; here
 /// only how many there are, the word agreeing with its count (ض1).
@@ -119,14 +119,14 @@ String _statusLine(
 }
 
 /// The empty plan said to a helper (D80): the list is the plan's, so it does
-/// not say «ما أضفت أحد».
+/// not say «لم تضف أحدًا».
 String _emptyPlanLine(BuildContext context) =>
-    'ما فيه ${context.planWord('ضيوف', 'ضيفات')} في القائمة بعد';
+    'لا ${context.planWord('ضيوف', 'ضيفات')} في القائمة بعد';
 
 /// «آخر تحديث قبل 20 دقيقة».
 String _lastUpdate(DateTime at) {
   final minutes = appNow().difference(at).inMinutes;
-  if (minutes < 1) return 'آخر تحديث الحين';
+  if (minutes < 1) return 'آخر تحديث الآن';
   if (minutes < 60) {
     return 'آخر تحديث قبل ${arabicCount(minutes, one: 'دقيقة', two: 'دقيقتين', few: 'دقائق', many: 'دقيقة')}';
   }
@@ -228,7 +228,7 @@ class _GroupRow extends StatelessWidget {
   }
 }
 
-/// x21 «مين بتعزم؟»: the first guests from the contacts, a pasted list, or
+/// x21 «من ستدعو؟»: the first guests from the contacts, a pasted list, or
 /// one by one.
 class _FirstGuests extends StatelessWidget {
   const _FirstGuests({
@@ -238,7 +238,7 @@ class _FirstGuests extends StatelessWidget {
     required this.onOne,
   });
 
-  /// «ما أضفت أحد بعد» on the owner's list, the plan's empty list to a
+  /// «لم تضف أحدًا بعد» on the owner's list, the plan's empty list to a
   /// helper.
   final String emptyLine;
 
@@ -264,7 +264,7 @@ class _FirstGuests extends StatelessWidget {
       children: [
         const SizedBox(height: AarastV3Space.x2),
         Text(
-          context.say(AarastV3Copy.firstGuestTitle, 'مين بتعزمين؟'),
+          context.say(AarastV3Copy.firstGuestTitle, 'من ستدعين؟'),
           style: JourneyType.of(
             JourneyType.pageTitle,
             weight: JourneyType.bold,
@@ -285,8 +285,8 @@ class _FirstGuests extends StatelessWidget {
             choosable: false,
             title: 'من جهات الاتصال',
             subtitle: context.say(
-              'تختار مين تعزم، والمكرر نعلّمه لك',
-              'تختارين مين تعزمين، والمكرر نعلّمه لك',
+              'تختار من تدعو، ونعلّم لك المكرر',
+              'تختارين من تدعين، ونعلّم لك المكرر',
             ),
             leading: icon(LucideIcons.contact),
             onTap: contacts,
@@ -298,8 +298,8 @@ class _FirstGuests extends StatelessWidget {
           choosable: false,
           title: context.say('الصق قائمة', 'الصقي قائمة'),
           subtitle: context.planWord(
-            'اسم في كل سطر، ورقمه لو عندك',
-            'اسم في كل سطر، ورقمها لو عندك',
+            'اسم في كل سطر، ورقمه إن كان عندك',
+            'اسم في كل سطر، ورقمها إن كان عندك',
           ),
           leading: icon(LucideIcons.clipboardList),
           onTap: onPaste,
@@ -308,10 +308,10 @@ class _FirstGuests extends StatelessWidget {
         JourneyChoiceCard(
           key: const ValueKey('guests-first-one'),
           choosable: false,
-          title: context.planWord('ضيف واحد', 'ضيفة وحدة'),
+          title: context.planWord('ضيف واحد', 'ضيفة واحدة'),
           subtitle: context.planWord(
-            'اسمه ورقمه وكم معه',
-            'اسمها ورقمها وكم معها',
+            'اسمه ورقمه وعدد مرافقيه',
+            'اسمها ورقمها وعدد مرافقاتها',
           ),
           leading: icon(LucideIcons.userPlus),
           onTap: onOne,

@@ -17,9 +17,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('router-error-boundary')), findsOneWidget);
-    expect(find.text('ما قدرنا نفتح الصفحة'), findsOneWidget);
+    expect(find.text('لم نتمكن من فتح الصفحة'), findsOneWidget);
     // RA-MO-123: plain words, no address a programmer reads.
-    expect(find.text('هذا الرابط ما يفتح صفحة عندنا.'), findsOneWidget);
+    expect(find.text('هذا الرابط لا يفتح صفحة عندنا.'), findsOneWidget);
     expect(find.textContaining('المسار'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -44,7 +44,7 @@ void main() {
 
     expect(tester.takeException(), isA<StateError>());
     expect(find.byKey(const Key('app-build-error-boundary')), findsOneWidget);
-    expect(find.text('ما قدرنا نعرض الصفحة'), findsOneWidget);
+    expect(find.text('لم نتمكن من عرض الصفحة'), findsOneWidget);
   });
 
   test('router error location never exposes identifiers or query values', () {

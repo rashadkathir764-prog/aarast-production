@@ -940,7 +940,7 @@ export class ConversationsService {
     if (conversation.closedAt) {
       throw new ConflictException({
         code: 'CONVERSATION_CLOSED',
-        message: 'هذي المحادثة انقفلت، ما تستقبل رسائل.',
+        message: 'أُغلقت هذه المحادثة، ولا تستقبل رسائل.',
       });
     }
     if (
@@ -952,13 +952,13 @@ export class ConversationsService {
     ) {
       throw new ConflictException({
         code: 'PROVIDER_NOT_JOINED',
-        message: 'المزود ما دخل المحادثة لسا.',
+        message: 'لم يدخل المزوّد المحادثة بعد.',
       });
     }
     if (this.isBlocked(conversation)) {
       throw new ConflictException({
         code: 'CONVERSATION_BLOCKED',
-        message: 'المراسلة في هذي المحادثة موقوفة.',
+        message: 'المراسلة في هذه المحادثة موقوفة.',
       });
     }
   }

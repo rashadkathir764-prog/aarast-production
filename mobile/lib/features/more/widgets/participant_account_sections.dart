@@ -148,8 +148,8 @@ class _ParticipantAccountSectionsState
       AarastToast.showInfo(
         navigator.context,
         answered
-            ? reader.say('طلعت من $planTitle', 'طلعتِ من $planTitle')
-            : 'ما في نت الحين. خروجك من $planTitle يكتمل أول ما يرجع.',
+            ? reader.say('خرجت من $planTitle', 'خرجتِ من $planTitle')
+            : 'لا اتصال الآن. خروجك من $planTitle يكتمل حين يعود.',
         overlay: navigator.overlay,
       );
     }
@@ -174,7 +174,7 @@ class _ParticipantAccountSectionsState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const JourneySectionTitle('الخطط اللي أشارك فيها'),
+        const JourneySectionTitle('الخطط التي أشارك فيها'),
         JourneyList(
           children: [
             for (final path in helped)
@@ -201,7 +201,7 @@ class _ParticipantAccountSectionsState
                   path: path,
                   line: reader.say('خطتك', 'خطتكِ'),
                   tag: path.persona == AccountContextPersona.bride
-                      ? 'عروسة'
+                      ? 'عروس'
                       : 'عريس',
                   onTap: () => _open(path),
                 ),
@@ -216,7 +216,7 @@ class _ParticipantAccountSectionsState
               icon: LucideIcons.history,
               color: AarastV3Color.textMuted,
               soft: AarastV3Color.canvas,
-              title: 'اللي سجّلته',
+              title: 'ما سجّلته',
               subtitle: count == null
                   ? 'يبقى باسمك'
                   // Nothing recorded yet is said as that: «0 شي · تبقى
@@ -226,7 +226,7 @@ class _ParticipantAccountSectionsState
                   // RA-MO-280: the server counts the things recorded (a
                   // task edited three times is one), the page lists each
                   // change; «حركة» said the page's count, which it was not.
-                  : '${arabicCount(count, one: 'شي واحد', two: 'شيئين', few: 'أشياء', many: 'شي')} · تبقى باسمك',
+                  : '${arabicCount(count, one: 'شيء واحد', two: 'شيئان', few: 'أشياء', many: 'شيئًا')} · تبقى باسمك',
               onTap: () => context.push(AppRouter.contributionHistory(planId)),
             ),
             if (current.permissions.canInviteMembers)
@@ -235,8 +235,11 @@ class _ParticipantAccountSectionsState
                 icon: LucideIcons.users,
                 color: AarastV3Color.primary,
                 soft: AarastV3Color.primarySoft,
-                title: 'المشاركين',
-                subtitle: reader.say('تضيف ناس للخطة', 'تضيفين ناس للخطة'),
+                title: 'المشاركون',
+                subtitle: reader.say(
+                  'تضيف مشاركين إلى الخطة',
+                  'تضيفين مشاركين إلى الخطة',
+                ),
                 onTap: () => context.push(AppRouter.sharing(planId)),
               ),
             // p13: not the account's door (logOut is «اطلع من حسابك»):
@@ -247,11 +250,11 @@ class _ParticipantAccountSectionsState
               icon: LucideIcons.userMinus,
               color: AarastV3Color.danger,
               soft: AarastV3Color.dangerSoft,
-              title: reader.say('اطلع من الخطة', 'اطلعي من الخطة'),
+              title: reader.say('اخرج من الخطة', 'اخرجي من الخطة'),
               // «لو أرسل لك» took the plan's owner for a man (RA-MO-278).
               subtitle: reader.say(
-                'تقدر ترجع لو وصلتك دعوة ثانية',
-                'تقدرين ترجعين لو وصلتك دعوة ثانية',
+                'يمكنك العودة إن وصلتك دعوة أخرى',
+                'يمكنكِ العودة إن وصلتكِ دعوة أخرى',
               ),
               onTap: _leave,
             ),
@@ -270,10 +273,10 @@ class _ParticipantAccountSectionsState
                 color: AarastV3Color.brandAccentStrong,
                 soft: AarastV3Color.brandAccentSoft,
                 title: reader.say(
-                  'عندك عرس ثاني؟ ابدأ خطة',
-                  'عندك عرس ثاني؟ ابدئي خطة',
+                  'عندك عرس آخر؟ ابدأ خطة',
+                  'عندك عرس آخر؟ ابدئي خطة',
                 ),
-                subtitle: 'بنفس حسابك',
+                subtitle: 'بحسابك نفسه',
                 onTap: () => context.push(AppRouter.createWeddingPlan),
               ),
             ],
@@ -292,14 +295,14 @@ String _helpedLine(AccountContext path, JourneyProfile reader) {
   final sections = _openSections(path.permissions);
   // One name for the viewer: «يشوف بس», said to him («تتابع» was a second).
   return sections.isEmpty
-      ? reader.say('تشوف الخطة بس', 'تشوفين الخطة بس')
+      ? reader.say('ترى الخطة فقط', 'ترين الخطة فقط')
       : sections.join(' و');
 }
 
 List<String> _openSections(AccountContextPermissions permissions) => [
   if (permissions.canManageTasks) 'المهام',
   if (permissions.canManageGuests) 'الضيوف',
-  if (permissions.canManageProviders) 'المزودين',
+  if (permissions.canManageProviders) 'المزوّدون',
   if (permissions.canViewMoney) 'المال',
 ];
 
@@ -439,8 +442,8 @@ class _LeaveSheetState extends State<_LeaveSheet> {
     if (error is ApiException) {
       if (error.serverCode == _membershipChangedCode) {
         return say(
-          'تغيّرت صلاحياتك قبل شوي، حدّثنا الخطة. جرّب الخروج مرة ثانية.',
-          'تغيّرت صلاحياتك قبل شوي، حدّثنا الخطة. جرّبي الخروج مرة ثانية.',
+          'تغيّرت صلاحياتك قبل قليل، وحدّثنا الخطة. حاول الخروج مجددًا.',
+          'تغيّرت صلاحياتك قبل قليل، وحدّثنا الخطة. حاولي الخروج مجددًا.',
         );
       }
       final status = error.statusCode;
@@ -449,8 +452,8 @@ class _LeaveSheetState extends State<_LeaveSheet> {
       }
     }
     return say(
-      'ما قدرنا نطلعك من الخطة. تأكد من النت وجرّب مرة ثانية.',
-      'ما قدرنا نطلعك من الخطة. تأكدي من النت وجرّبي مرة ثانية.',
+      'لم نتمكن من إخراجك من الخطة. تحقّق من الاتصال ثم أعد المحاولة.',
+      'لم نتمكن من إخراجك من الخطة. تحقّقي من الاتصال ثم أعيدي المحاولة.',
     );
   }
 
@@ -459,22 +462,22 @@ class _LeaveSheetState extends State<_LeaveSheet> {
     final say = widget.reader.say;
     return JourneySheetBody(
       title: say(
-        'تطلع من ${widget.planTitle}؟',
-        'تطلعين من ${widget.planTitle}؟',
+        'تخرج من ${widget.planTitle}؟',
+        'تخرجين من ${widget.planTitle}؟',
       ),
       // p14: what happens to his work, as the server does it (J2-08): the
       // open tasks lose their assignee, the history keeps his name.
       subtitle:
-          'مهامك اللي ما خلصت ترجع ${_toOwner(widget.owner)}، واللي سجّلته '
-          'يبقى باسمك. ${say('تقدر ترجع لو وصلتك دعوة ثانية.', 'تقدرين ترجعين لو وصلتك دعوة ثانية.')}',
+          'مهامك غير المنجزة تعود ${_toOwner(widget.owner)}، وما سجّلته '
+          'يبقى باسمك. ${say('يمكنك العودة إن وصلتك دعوة أخرى.', 'يمكنكِ العودة إن وصلتكِ دعوة أخرى.')}',
       children: [
         if (widget.unsent > 0) ...[
           JourneyNote(
             key: const ValueKey('participant-leave-unsent'),
             text:
-                'باقي على جوالك ${arabicCount(widget.unsent, one: 'تغيير واحد', two: 'تغييرين', few: 'تغييرات', many: 'تغيير')} '
-                'لهذي الخطة ما انرسل بعد. '
-                '${say('لو طلعت الحين', 'لو طلعتِ الحين')} ينحذف وما يوصل.',
+                'بقي على جوالك ${arabicCount(widget.unsent, one: 'تغيير واحد', two: 'تغييران', few: 'تغييرات', many: 'تغييرًا')} '
+                'لهذه الخطة لم يُرسل بعد. '
+                '${say('إن خرجت الآن', 'إن خرجتِ الآن')} يُحذف ولا يصل.',
             icon: LucideIcons.cloudOff,
             color: AarastV3Color.danger,
             soft: AarastV3Color.dangerSoft,
@@ -493,7 +496,7 @@ class _LeaveSheetState extends State<_LeaveSheet> {
         ],
         JourneyButton(
           key: const ValueKey('participant-leave-confirm'),
-          label: say('اطلع من الخطة', 'اطلعي من الخطة'),
+          label: say('اخرج من الخطة', 'اخرجي من الخطة'),
           background: AarastV3Color.danger,
           expand: true,
           large: true,

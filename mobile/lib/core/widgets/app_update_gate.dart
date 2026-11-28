@@ -60,8 +60,8 @@ class AppUpdateRequiredScreen extends StatelessWidget {
           ),
           const SizedBox(height: AarastV3Space.x1),
           Text(
-            'النسخة اللي عندك صارت قديمة، والتحديث من المتجر يرجّعها تشتغل. '
-            'اللي محفوظ في جوالك يبقى وينرسل بعد التحديث.',
+            'النسخة التي عندك قديمة، والتحديث من المتجر يعيدها إلى العمل. '
+            'ما حُفظ في جوالك يبقى ويُرسل بعد التحديث.',
             textAlign: TextAlign.center,
             style: JourneyType.of(
               JourneyType.body,

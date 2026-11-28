@@ -24,5 +24,5 @@ bool guestChatCanOpen(String? phone) => guestWhatsAppUri(phone, '') != null;
 /// Said without a verb to the reader or a pronoun for the guest, so it is
 /// right for a groom or a bride reading, about a man or a woman.
 String guestNumberWithoutCountry(String guestName) =>
-    'رقم $guestName ما فيه مفتاح الدولة، فما نقدر نفتح المحادثة. '
-    'الرقم ينكتب كامل من القائمة، مثل +966…';
+    'رقم $guestName بلا مفتاح الدولة، فلا يمكننا فتح المحادثة. '
+    'يُكتب الرقم كاملًا من القائمة، مثل +966…';

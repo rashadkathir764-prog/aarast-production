@@ -135,7 +135,7 @@ class SharedMember {
     if (canViewMoney) labels.add('يمكنه مشاهدة المال');
     if (canManageTasks) labels.add('يمكنه إدارة المهام');
     if (canManageGuests) labels.add('يمكنه إدارة الضيوف');
-    if (canManageProviders) labels.add('يمكنه إدارة المزودين والعروض');
+    if (canManageProviders) labels.add('يمكنه إدارة المزوّدين والعروض');
     if (canEditPlan) labels.add('يمكنه تعديل الخطة');
     if (canInviteMembers) labels.add('يمكنه دعوة المشاركين');
     if (canManageMoney) labels.add('يمكنه إدارة المال');
@@ -313,9 +313,9 @@ class PlanInvite {
   bool get hasUnknownDelivery => deliveryStatus == 'UNKNOWN';
 
   String? get deliverySummaryLabel => switch (deliveryStatus) {
-    'DELIVERED' => 'تم تسليم الرابط',
+    'DELIVERED' => 'سُلّم الرابط',
     'UNCERTAIN' => 'الوصول غير مؤكد',
-    'UNAVAILABLE' => 'ما قدرنا نرسل',
+    'UNAVAILABLE' => 'لم نتمكن من الإرسال',
     'PENDING' => 'جارٍ تثبيت التسليم',
     'UNKNOWN' => 'حالة الإرسال غير معروفة',
     _ => null,

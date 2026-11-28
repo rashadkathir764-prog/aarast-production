@@ -125,7 +125,7 @@ mixin _MarketplaceQuotes on _MarketplaceProviderCore {
       if (error.serverCode == 'ACTIVE_QUOTE_REQUEST_EXISTS') {
         // RA-MO-262: the server's sentence is formal («يوجد طلب عرض سعر
         // نشط مطابق»); the open request shows under it.
-        _quoteSubmitErrorMessage = 'فيه طلب مفتوح عند هذا المزوّد لنفس الشي.';
+        _quoteSubmitErrorMessage = 'يوجد طلب مفتوح عند هذا المزوّد للشيء نفسه.';
         final refreshed = await _safeQuoteRequests(
           weddingPlanId: weddingPlanId,
         );
@@ -144,8 +144,8 @@ mixin _MarketplaceQuotes on _MarketplaceProviderCore {
       return false;
     } catch (_) {
       _quoteSubmitErrorMessage = ReaderVoice.say(
-        'ما انرسل طلب عرض السعر الحين. جرّب مرة ثانية.',
-        'ما انرسل طلب عرض السعر الحين. جرّبي مرة ثانية.',
+        'لم يُرسل طلب عرض السعر. أعد المحاولة.',
+        'لم يُرسل طلب عرض السعر. أعيدي المحاولة.',
       );
       return false;
     } finally {
@@ -214,7 +214,7 @@ mixin _MarketplaceQuotes on _MarketplaceProviderCore {
       final expectedPlanId = _normalizedOrNull(expectedWeddingPlanId);
       if (expectedPlanId == null ||
           _normalizedOrNull(quote.weddingPlanId) != expectedPlanId) {
-        _quoteRequestsErrorMessage = 'هذا الطلب لخطة ثانية غير المفتوحة الحين.';
+        _quoteRequestsErrorMessage = 'هذا الطلب لخطة أخرى غير المفتوحة الآن.';
         return false;
       }
       _quoteRequests = [
@@ -279,8 +279,8 @@ mixin _MarketplaceQuotes on _MarketplaceProviderCore {
         _replaceQuote(now);
         throw ApiException(
           ReaderVoice.say(
-            'العرض ما عاد ينتظر ردك، شوف حاله الحين.',
-            'العرض ما عاد ينتظر ردك، شوفي حاله الحين.',
+            'لم يعد العرض ينتظر ردك، فاطّلع على حاله الآن.',
+            'لم يعد العرض ينتظر ردك، فاطّلعي على حاله الآن.',
           ),
           statusCode: 409,
         );
@@ -308,15 +308,15 @@ mixin _MarketplaceQuotes on _MarketplaceProviderCore {
       if (error.statusCode == 409) return alreadyReviewedMessage;
       if (error.serverCode == 'REVIEW_REQUIRES_COMPLETED_BOOKING') {
         return ReaderVoice.say(
-          'تقدر تقيّم بعد يوم الحجز.',
-          'تقدرين تقيّمين بعد يوم الحجز.',
+          'يمكنك أن تقيّم بعد يوم الحجز.',
+          'يمكنك أن تقيّمي بعد يوم الحجز.',
         );
       }
       return marketplaceErrorMessage(error.message);
     } catch (_) {
       return ReaderVoice.say(
-        'ما قدرنا نرسل التقييم. جرّب مرة ثانية.',
-        'ما قدرنا نرسل التقييم. جرّبي مرة ثانية.',
+        'لم نتمكن من إرسال التقييم. أعد المحاولة.',
+        'لم نتمكن من إرسال التقييم. أعيدي المحاولة.',
       );
     }
   }
@@ -397,8 +397,8 @@ mixin _MarketplaceQuotes on _MarketplaceProviderCore {
       return false;
     } catch (_) {
       _errorMessage = ReaderVoice.say(
-        'ما انحفظ قرارك الحين. جرّب مرة ثانية.',
-        'ما انحفظ قرارك الحين. جرّبي مرة ثانية.',
+        'لم يُحفظ قرارك. أعد المحاولة.',
+        'لم يُحفظ قرارك. أعيدي المحاولة.',
       );
       return false;
     } finally {

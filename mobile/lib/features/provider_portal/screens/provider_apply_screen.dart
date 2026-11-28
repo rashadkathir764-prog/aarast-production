@@ -60,7 +60,7 @@ class ProviderApplyScreen extends StatefulWidget {
 }
 
 class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
-  static const _steps = ['نشاطك', 'فين', 'صورك', 'خدمتك', 'أرسل'];
+  static const _steps = ['نشاطك', 'أين', 'صورك', 'خدمتك', 'أرسل'];
 
   /// The photos one application takes; more go to «معرض الشغل» after
   /// approval.
@@ -217,7 +217,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
                     const JourneyNote(
                       key: ValueKey('provider-apply-existing-account'),
                       text:
-                          'هذا الرقم عليه حساب في اعّرست. الدخول تم بنفس الحساب، وطلب الانضمام كمزود يكمل منه.',
+                          'لهذا الرقم حساب في اعّرست. دخلت بالحساب نفسه، وطلب الانضمام كمزوّد يُكمَل منه.',
                       icon: LucideIcons.info,
                       tone: JourneyNoteTone.paper,
                     ),
@@ -291,7 +291,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
 
   List<Widget> _whereStep(ProviderMarketplaceProvider marketplace) {
     return [
-      const _StepTitle('فين تشتغل؟'),
+      const _StepTitle('أين تعمل؟'),
       const SizedBox(height: AarastV3Space.x3),
       JourneyPickerField(
         key: const Key('provider-apply-city'),
@@ -329,9 +329,9 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
         .any((category) => category.showForBride);
     return [
       const _StepTitle(
-        'صور من شغلك',
+        'صور من أعمالك',
         sub:
-            'ثلاث صور على الأقل من أعراس اشتغلتها. نراجعها مع طلبك، وما يشوفها العرسان قبل ما نوافق.',
+            'ثلاث صور على الأقل من أعراس عملت فيها. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.',
       ),
       const SizedBox(height: AarastV3Space.x3),
       Text(
@@ -363,7 +363,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       if (count < _photosMax)
         JourneyButton(
           key: const Key('provider-apply-photos-add'),
-          label: _uploading ? 'نرفع الصور…' : 'أضف صور',
+          label: _uploading ? 'نرفع الصور…' : 'أضف صورًا',
           icon: LucideIcons.imagePlus,
           background: AarastV3Color.primarySoft,
           foreground: AarastV3Color.primary,
@@ -372,12 +372,12 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
           onPressed: _addPhotos,
         ),
       if (_attempted && missing > 0)
-        _FieldError('باقي ${_photoCount(missing)}'),
+        _FieldError('المتبقي: ${_photoCount(missing)}'),
       if (servesWomen) ...[
         const SizedBox(height: AarastV3Space.x3),
         const JourneyNote(
           icon: LucideIcons.eyeOff,
-          text: 'صور حفلات النساء تكون بدون وجوه.',
+          text: 'صور حفلات النساء تكون بلا وجوه.',
         ),
       ],
     ];
@@ -385,8 +385,8 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
 
   static String _photoCount(int count) => arabicCount(
     count,
-    one: 'صورة وحدة',
-    two: 'صورتين',
+    one: 'صورة واحدة',
+    two: 'صورتان',
     few: 'صور',
     many: 'صورة',
   );
@@ -406,7 +406,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       if (!uploads.complete) {
         AarastToast.showInfo(
           context,
-          'رفعنا ${uploads.tickets.length} من ${uploads.asked} صور، وتقدر تضيف الباقي.',
+          'رفعنا من الصور ${uploads.tickets.length} من ${uploads.asked}، ويمكنك إضافة الباقي.',
         );
       }
     } finally {
@@ -430,7 +430,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       const _StepTitle(
         'خدمتك وسعرها',
         sub:
-            'خدمة وحدة بسعرها تكفي للمراجعة. الخدمات الثانية تضيفها بعد الموافقة.',
+            'خدمة واحدة بسعرها تكفي للمراجعة. الخدمات الأخرى تضيفها بعد الموافقة.',
       ),
       const SizedBox(height: AarastV3Space.x3),
       JourneyTextField(
@@ -463,8 +463,8 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       const SizedBox(height: AarastV3Space.x2),
       JourneyTextField(
         key: const Key('provider-apply-service-about'),
-        label: 'ايش تشمل (اختياري)',
-        hint: 'مثلًا: 300 صورة معدّلة وفيلم 10 دقايق',
+        label: 'ما تشمله (اختياري)',
+        hint: 'مثلًا: 300 صورة معدّلة وفيلم 10 دقائق',
         controller: _serviceAboutController,
         textInputAction: TextInputAction.done,
         minLines: 2,
@@ -491,7 +491,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
     final hasAddress = _addressController.text.trim().isNotEmpty;
     final error = _sendError;
     return [
-      const _StepTitle('كذا بيشوفك العرسان'),
+      const _StepTitle('هكذا سيراك العرسان'),
       const SizedBox(height: AarastV3Space.x3),
       ProviderPreviewCard(
         name: _nameController.text.trim(),
@@ -518,7 +518,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
               ),
             ProviderFactRow(
               icon: LucideIcons.checkCircle2,
-              text: '${_photoCount(_photos.length)} من شغلك',
+              text: '${_photoCount(_photos.length)} من أعمالك',
               color: AarastV3Color.mint,
             ),
             ProviderFactRow(
@@ -528,7 +528,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
             ),
             const ProviderFactRow(
               icon: LucideIcons.circle,
-              text: 'الخدمات الثانية تضيفها بعد الموافقة',
+              text: 'الخدمات الأخرى تضيفها بعد الموافقة',
               color: AarastV3Color.textFaint,
             ),
           ],
@@ -568,7 +568,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
     return [
       const SizedBox(height: AarastV3Space.x2),
       const JourneyNote(
-        text: 'ما قدرنا نجيب المدن والأقسام. يمكن النت مقطوع.',
+        text: 'لم نتمكن من تحميل المدن والأقسام. قد يكون الاتصال مقطوعًا.',
         icon: LucideIcons.wifiOff,
         color: AarastV3Color.danger,
         soft: AarastV3Color.dangerSoft,
@@ -577,7 +577,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
         alignment: AlignmentDirectional.centerStart,
         child: JourneyTextAction(
           key: const Key('provider-apply-retry'),
-          label: 'جرّب مرة ثانية',
+          label: 'أعد المحاولة',
           color: AarastV3Color.primary,
           onPressed: marketplace.loadReferenceData,
         ),
@@ -683,7 +683,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
     if (!mounted) return;
     final phone = context.read<AuthController>().user?.phone?.trim() ?? '';
     if (phone.isEmpty) {
-      setState(() => _sendError = 'ما لقينا رقم حسابك. الدخول من جديد يحلّها.');
+      setState(() => _sendError = 'لم نجد رقم حسابك. سجّل الدخول من جديد.');
       return;
     }
     _joining = true;
@@ -704,8 +704,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
         setState(() {
           _joining = false;
           _sendError =
-              dashboard.errorMessage ??
-              'ما قدرنا نرسل طلبك. مرة ثانية غالبًا تمشي.';
+              dashboard.errorMessage ?? 'لم نتمكن من إرسال طلبك. أعد المحاولة.';
         });
       case ProviderJoinResult.listingClaimable:
         setState(() => _joining = false);
@@ -719,7 +718,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
           AarastToast.showInfo(
             context,
             // The button's own words (critique ب3 made them «تعديل طلبك»).
-            'انرسل طلبك، بس مكان المحل ما انحفظ. تضيفه من «تعديل طلبك».',
+            'أُرسل طلبك، لكن مكان المحل لم يُحفظ. أضفه من «تعديل طلبك».',
           );
         }
         await _enterPortal(explainAlerts: true);
@@ -737,7 +736,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       setState(() {
         _claimError =
             dashboard.errorMessage ??
-            'ما قدرنا نرسل طلب الاستلام. مرة ثانية غالبًا تمشي.';
+            'لم نتمكن من إرسال طلب الاستلام. أعد المحاولة.';
       });
       return;
     }
@@ -780,9 +779,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       if (!mounted) return;
     }
     if (explainAlerts) {
-      context.reachPushPermissionMoment(
-        reason: PushPermissionReason.provider,
-      );
+      context.reachPushPermissionMoment(reason: PushPermissionReason.provider);
     }
     context.go(AppRouter.providerDashboard);
   }

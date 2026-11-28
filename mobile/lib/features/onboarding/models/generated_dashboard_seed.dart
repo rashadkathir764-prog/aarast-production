@@ -4,7 +4,7 @@ import 'guest_onboarding_draft.dart';
 import 'persona_copy.dart';
 
 /// The place of a plan whose place was not given (Q-35 (أ): Sana'ani).
-const _noPlace = 'المكان ما تحدد';
+const _noPlace = 'المكان لم يُحدَّد';
 
 class GeneratedDashboardSeed {
   const GeneratedDashboardSeed({
@@ -55,7 +55,7 @@ class GeneratedDashboardSeed {
       weddingDateLabel: _weddingDateLabel(draft),
       estimatedBudgetLabel: hasBudget
           ? '${draft.estimatedBudget} ${draft.currency ?? 'YER'}'
-          : 'الميزانية ما تحددت بعد',
+          : 'الميزانية لم تُحدَّد بعد',
       selectedPriorities: List.unmodifiable(draft.priorities),
       selectedCategories: List.unmodifiable(draft.selectedCategoryKeys),
       nextBestAction: _nextBestAction(
@@ -80,9 +80,9 @@ class GeneratedDashboardSeed {
   }
 
   static String _weddingDateLabel(GuestOnboardingDraft draft) {
-    if (draft.weddingDateUnknown) return 'الموعد ما ندريه الحين';
+    if (draft.weddingDateUnknown) return 'الموعد غير معروف الآن';
     final weddingDate = draft.weddingDate;
-    if (weddingDate == null) return 'الموعد ما تحدد بعد';
+    if (weddingDate == null) return 'الموعد لم يُحدَّد بعد';
     return formatArabicCompactDate(weddingDate);
   }
 

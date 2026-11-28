@@ -22,26 +22,26 @@ void main() {
         walk.expectSee('عرس محمد', why: 'الخطة من نسخة الجوال بلا خادم');
         walk.expectSee(
           // The banner speaks people's words (no «الخادم», critique ب6).
-          'ما نقدر نوصل الحين',
-          why: 'اللافتة تقول السبب المقيس لا «بدون نت»',
+          'لا نستطيع الوصول الآن',
+          why: 'اللافتة تقول السبب المقيس لا «بلا اتصال»',
         );
         walk.expectNotSee(
-          'بدون نت.',
+          'بلا اتصال.',
           why: 'الجوال متصل؛ الخادم هو اللي ما يرد',
         );
         walk.expectNotSee('أعد المحاولة');
-        walk.expectNotSee('جرّب مرة ثانية');
+        walk.expectNotSee('أعد المحاولة');
       });
 
       await walk.step('o02_money', 'المال من نسخة الجوال', () async {
         await walk.tab('المال');
         // The summary's first figure, read from the phone's copy.
-        walk.expectSee('باقي عليك', why: 'الملخص من نسخة الجوال');
+        walk.expectSee('المتبقي عليك', why: 'الملخص من نسخة الجوال');
         // A prior booking walk changes the seed's 1.6. Preserve the exact
         // figure AND unit that offline_prime actually displayed online.
         await walk.expectRememberedMoneyHero();
         walk.expectNotSee('أعد المحاولة');
-        walk.expectNotSee('جرّب مرة ثانية');
+        walk.expectNotSee('أعد المحاولة');
       });
 
       await walk.step('o03_tasks', 'المهام من نسخة الجوال', () async {
@@ -51,7 +51,7 @@ void main() {
           why: 'مهام البيانات التجريبية من نسخة الجوال',
         );
         walk.expectNotSee('أعد المحاولة');
-        walk.expectNotSee('جرّب مرة ثانية');
+        walk.expectNotSee('أعد المحاولة');
       });
 
       await walk.step('o04_guests', 'الضيوف: القائمة والزر موجودان', () async {
@@ -68,7 +68,7 @@ void main() {
         // The receipt (4.2s, shown once the save and the way back are done)
         // sits over the header's search until it goes.
         await walk.tapKey('guest-form-save', wait: 7);
-        walk.expectNotSee('ما قدرنا نحفظ', why: 'الحفظ على الجوال لا يفشل');
+        walk.expectNotSee('لم نتمكن من حفظ', why: 'الحفظ على الجوال لا يفشل');
         // Found the way a person finds one name among a hundred: «دوّر».
         if (!await walk.searchGuest('ضيف بدون نت')) {
           walk.fail('ما يظهر «ضيف بدون نت» (الضيف محفوظ على الجوال وظاهر)');
@@ -80,7 +80,7 @@ void main() {
         await walk.tab('المزوّدون');
         walk.expectSee('قاعة سبأ', why: 'طلبات الخطة من نسخة الجوال');
         walk.expectNotSee('أعد المحاولة');
-        walk.expectNotSee('جرّب مرة ثانية');
+        walk.expectNotSee('أعد المحاولة');
       });
 
       await walk.step('o07_pending', 'التغيير ينتظر الخادم', () async {

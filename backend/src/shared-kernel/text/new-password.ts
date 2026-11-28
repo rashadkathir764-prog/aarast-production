@@ -10,6 +10,6 @@ export const NEW_PASSWORD_MIN_LENGTH = 8;
 
 export function NewPasswordLength(): PropertyDecorator {
   return MinLength(NEW_PASSWORD_MIN_LENGTH, {
-    message: `كلمة المرور لازم تكون ${NEW_PASSWORD_MIN_LENGTH} أحرف أو أكثر`,
+    message: `كلمة المرور يجب أن تكون ${NEW_PASSWORD_MIN_LENGTH} أحرف أو أكثر`,
   });
 }

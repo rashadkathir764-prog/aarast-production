@@ -431,7 +431,7 @@ test("the provider confirms, the customer is told, and the day is taken", async 
   const confirmed = await bookings.decideAsProvider(providerUser, first.id, "CONFIRM", {});
   assert.equal(confirmed.status, "CONFIRMED");
   assert.equal(db.notifications.slice(-1)[0].userId, "customer-1");
-  assert.match(db.notifications.slice(-1)[0].title, /^تأكد حجزك مع /);
+  assert.match(db.notifications.slice(-1)[0].title, /^تأكّد حجزك مع /);
 
   // B-20: one wedding a day by default; another customer cannot even ask
   // for the day once it is full.
@@ -805,7 +805,7 @@ test("RA-BE-138: a provider's decline keeps the item, marks it and says so; aski
   assert.equal(marks[1][0], offerId);
   assert.ok(marks[1][1] instanceof Date);
   const notice = db.notifications.slice(-1)[0];
-  assert.match(notice.body.masculine, /بنده باقي في «اتفقت على»/);
+  assert.match(notice.body.masculine, /بنده ما زال في «اتفقت على»/);
   assert.match(notice.body.feminine, /احذفيه/);
 
   await bookings.requestBooking(customer, "quote-1", { eventDate: "2027-02-19" });
@@ -814,7 +814,7 @@ test("RA-BE-138: a provider's decline keeps the item, marks it and says so; aski
   assert.deepEqual(marks[3], [offerId, null]);
   await bookings.decideAsProvider(providerUser, first.id, "CANCEL", {});
   assert.ok(marks[4][1] instanceof Date, "a provider's cancel marks it too");
-  assert.match(db.notifications.slice(-1)[0].body.masculine, /بنده باقي/);
+  assert.match(db.notifications.slice(-1)[0].body.masculine, /بنده ما زال/);
 });
 
 test("RA-BE-138: a decline with no item left says nothing of money", async () => {

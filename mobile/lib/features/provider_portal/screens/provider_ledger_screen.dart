@@ -62,7 +62,7 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
             JourneySubHeader(
               // Critique ب5: what the couples recorded for him, which he does
               // not correct; «حساباتك» claimed it was his own account.
-              title: 'اللي سجّله العرسان لك',
+              title: 'ما سجّله العرسان لك',
               subtitle:
                   '${arabicMonthName(_month.month)} ${_month.year} · من حجوزاتك المؤكدة',
             ),
@@ -71,13 +71,13 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
               children: [
                 IconButton(
                   key: const Key('provider-ledger-previous'),
-                  tooltip: 'الشهر اللي قبل',
+                  tooltip: 'الشهر السابق',
                   icon: const Icon(LucideIcons.chevronRight),
                   onPressed: () => _move(-1),
                 ),
                 IconButton(
                   key: const Key('provider-ledger-next'),
-                  tooltip: 'الشهر اللي بعد',
+                  tooltip: 'الشهر التالي',
                   icon: const Icon(LucideIcons.chevronLeft),
                   onPressed: () => _move(1),
                 ),
@@ -99,7 +99,7 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
               JourneyBox(
                 key: const Key('provider-ledger-empty'),
                 child: Text(
-                  'ما عندك حجز مؤكد في هذا الشهر.',
+                  'لا حجز مؤكد عندك في هذا الشهر.',
                   style: JourneyType.of(JourneyType.body),
                 ),
               )
@@ -119,7 +119,7 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
                       ),
                       Expanded(
                         child: _Figure(
-                          label: 'باقي لك',
+                          label: 'الباقي لك',
                           value: providerMoneyLabel(total.left, total.currency),
                           color: AarastV3Color.brandAccentSoft,
                         ),
@@ -131,7 +131,7 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
               ],
               if (ledger.totals.length > 1)
                 Text(
-                  'كل عملة لحالها.',
+                  'كل عملة على حدة.',
                   style: JourneyType.of(
                     JourneyType.caption,
                     color: AarastV3Color.textMuted,
@@ -153,7 +153,7 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
                         if (booking.money case final money?)
                           'الباقي ${providerMoneyLabel(money.left, money.currency)}'
                         else
-                          'ما في اتفاق مسجّل',
+                          'لا اتفاق مسجّل',
                       ].join(' · '),
                       onTap: () => context.push(
                         AppRouter.providerRequest(booking.quoteRequestId),
@@ -166,7 +166,7 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
             const JourneyNote(
               key: Key('provider-ledger-note'),
               text:
-                  'هذا اللي سجّله العرسان في حساباتهم. التطبيق ما يستلم ولا يحوّل فلوس.',
+                  'هذا ما سجّله العرسان في حساباتهم. التطبيق لا يستلم مالًا ولا يحوّله.',
               icon: LucideIcons.bookOpen,
             ),
           ],

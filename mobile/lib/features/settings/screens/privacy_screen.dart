@@ -174,7 +174,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                       'أرسل تقارير الأعطال',
                       'أرسلي تقارير الأعطال',
                     ),
-                    subtitle: 'بدون أسماء ولا مبالغ. تساعدنا نصلّح',
+                    subtitle: 'بلا أسماء ولا مبالغ. تساعدنا على الإصلاح',
                     value: preferences.crashReports,
                     onChanged: preferences.setCrashReports,
                   ),
@@ -183,7 +183,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                     key: const ValueKey('privacy-assistant'),
                     title: 'المساعد الذكي',
                     subtitle:
-                        '${arabicCount(assistantLimit, one: 'سؤال واحد', two: 'سؤالين', few: 'أسئلة', many: 'سؤال')} في اليوم',
+                        '${arabicCount(assistantLimit, one: 'سؤال واحد', two: 'سؤالان', few: 'أسئلة', many: 'سؤالًا')} في اليوم',
                     value: _assistantConsent!,
                     // With no plan it can only be taken back.
                     onChanged:
@@ -198,11 +198,11 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   // بس» as if known.
                   subtitle: reviewFirstOnly == null
                       ? (_reviewReadFailed
-                            ? 'ما قدرنا نقرأ اختيارك الحين'
+                            ? 'لم نتمكن من قراءة اختيارك الآن'
                             : 'نقرأ اختيارك…')
                       : reviewFirstOnly
-                      ? 'الاسم الأول بس'
-                      : 'اسمك كامل',
+                      ? 'الاسم الأول فقط'
+                      : 'اسمك كاملًا',
                   value: reviewFirstOnly ?? true,
                   onChanged: reviewFirstOnly == null || _reviewSaving
                       ? null

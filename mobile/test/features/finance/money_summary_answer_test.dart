@@ -549,7 +549,7 @@ void main() {
       await _scrollTo(tester, loans);
 
       // Changed on purpose (Rashad 2026-11-17): all of it is on him, so the
-      // row «باقي على الاتفاقات كلها» would be the green card's figure a
+      // row «المتبقي على الاتفاقات كلها» would be the green card's figure a
       // second time; it is left out.
       expect(find.byKey(const ValueKey('money-whole-left')), findsNothing);
       expect(
@@ -584,19 +584,19 @@ void main() {
       final both = await tester.runAsync(twoDips);
       await _open(tester, both!);
       // Mahr 800,000; hall 800,000 left + photo 350,000: 1,150,000.
-      expect(find.textContaining('باقي المهر 800,000'), findsOneWidget);
+      expect(find.textContaining('للمهر 800,000'), findsOneWidget);
       // Changed on purpose (critique م2, review 2026-11-23): the parts add
       // up to the lead, so a part the tenths of a million would round is
       // written whole; «1.2 مليون» was a rounded part («1.5» and «2» stood
       // under a lead of «3.4»).
-      expect(find.textContaining('اتفاقاتك 1,150,000'), findsOneWidget);
+      expect(find.textContaining('لاتفاقاتك 1,150,000'), findsOneWidget);
 
       final hallOnly = await tester.runAsync(
         () => _plan(costs: _hallCost, payments: _hallPaid, dates: _hallDates),
       );
       await _open(tester, hallOnly!);
-      expect(find.textContaining('باقي المهر'), findsNothing);
-      expect(find.textContaining('اتفاقاتك'), findsNothing);
+      expect(find.textContaining('للمهر'), findsNothing);
+      expect(find.textContaining('لاتفاقاتك'), findsNothing);
     });
 
     // The loan is the owner's debt: «عليك» to him, «على العريس» to anyone
@@ -672,7 +672,7 @@ void main() {
       // «من وين» keeps the «if» on its card only as a shortfall; the
       // sentence itself is always in «كيف حسبناها؟» (Rashad 2026-11-17).
       Future<String> ifLine() async {
-        await tester.tap(find.text('من فين'));
+        await tester.tap(find.text('من أين'));
         await tester.pumpAndSettle();
         final link = find.byKey(const ValueKey('money-sources-how-counted'));
         await _scrollTo(tester, link);
@@ -686,7 +686,7 @@ void main() {
               ),
             )
             .map((text) => text.data ?? '')
-            .firstWhere((data) => data.contains('لو وصل'));
+            .firstWhere((data) => data.contains('إن وصل'));
         Navigator.of(tester.element(find.byType(JourneySheetBody))).pop();
         await tester.pumpAndSettle();
         return line;
@@ -694,19 +694,19 @@ void main() {
 
       // The photographer at 500,000: 900,000 − 500,000.
       await _open(tester, (await tester.runAsync(() => plan('500000')))!);
-      // The card says «تكفي»; «ويبقى 300,000» is the sentence in «كيف
+      // The card says «يكفي»; «ويبقى 300,000» is the sentence in «كيف
       // حسبناها؟» (Rashad, 2026-11-17).
-      expect(find.text('تكفي'), findsOneWidget);
+      expect(find.text('يكفي'), findsOneWidget);
       var words = await ifLine();
       expect(words, contains('يبقى معك 400,000'));
-      expect(words, contains('لو وصل أبوي ('));
+      expect(words, contains('إن وصل أبوي ('));
       expect(words, contains('في موعده'));
 
       // At 1,000,000: short by 100,000 even with the promise.
       await _open(tester, (await tester.runAsync(() => plan('1000000')))!);
       words = await ifLine();
       expect(words, contains('ينقصك 100,000'));
-      expect(words, contains('حتى لو وصل أبوي ('));
+      expect(words, contains('حتى إن وصل أبوي ('));
     });
 
     // RA-BE-115: the money in hand covers everything, so no «ينقصك» is
@@ -775,7 +775,7 @@ void main() {
       await _open(tester, apis!);
 
       final cover = await _coverText(tester);
-      expect(cover, contains('يكفي بشرط يوصل موعود أبوي'));
+      expect(cover, contains('يكفي إن وصل موعود أبوي'));
       expect(cover, contains('بدونه ينقصك 300,000'));
       expect(cover, contains('(قاعة الريان)'));
     });
@@ -795,7 +795,7 @@ void main() {
       // «معك» 1,600,000 (2,000,000 in, 400,000 paid), less 300,000 and
       // 500,000.
       expect(cover, contains('معك 1.6\u00a0مليون'));
-      expect(cover, contains('يكفي دفعاتك بمواعيدها'));
+      expect(cover, contains('يكفي دفعاتك في مواعيدها'));
       expect(cover, contains('ويبقى 800,000'));
       expect(find.byKey(const ValueKey('money-late-due')), findsOneWidget);
     });
@@ -814,10 +814,7 @@ void main() {
       );
       await _open(tester, apis!);
 
-      expect(
-        await _coverText(tester),
-        contains('ما عليك شي باقي، ومعك 300,000'),
-      );
+      expect(await _coverText(tester), contains('لا شيء عليك، ومعك 300,000'));
       expect(find.byKey(const ValueKey('money-late-due')), findsNothing);
       expect(find.byKey(const ValueKey('money-coming-dues')), findsNothing);
     });

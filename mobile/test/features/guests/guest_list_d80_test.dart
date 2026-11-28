@@ -210,10 +210,10 @@ void main() {
     await _pumpList(tester, guests: const [], groups: const []);
 
     expect(find.text('ابدأ بقائمة ضيوفك'), findsNothing);
-    expect(find.textContaining('ما أضفت أحد بعد'), findsNothing);
+    expect(find.textContaining('لم تضف أحدًا بعد'), findsNothing);
     expect(find.text('ابدأ بقائمة الضيوف'), findsOneWidget);
-    expect(find.text('ما فيه الضيوف في القائمة بعد.'), findsNothing);
-    expect(find.text('ما فيه ضيوف في القائمة بعد.'), findsOneWidget);
+    expect(find.text('لا الضيوف في القائمة بعد.'), findsNothing);
+    expect(find.text('لا ضيوف في القائمة بعد.'), findsOneWidget);
     // The ways to add stay.
     expect(find.byKey(const ValueKey('guests-first-one')), findsOneWidget);
   });
@@ -227,7 +227,7 @@ void main() {
     );
 
     expect(find.text('ابدأ بقائمة ضيوفك'), findsOneWidget);
-    expect(find.text('ما أضفت أحد بعد.'), findsOneWidget);
+    expect(find.text('لم تضف أحدًا بعد.'), findsOneWidget);
   });
 
   testWidgets(
@@ -248,8 +248,8 @@ void main() {
         ),
       );
 
-      expect(find.byTooltip('شيل مجموعة أصحابي'), findsOneWidget);
-      expect(find.byTooltip('شيل مجموعة أهل العريس'), findsNothing);
+      expect(find.byTooltip('احذف مجموعة أصحابي'), findsOneWidget);
+      expect(find.byTooltip('احذف مجموعة أهل العريس'), findsNothing);
 
       await tester.tap(find.text('أهل العريس'));
       await tester.pumpAndSettle();

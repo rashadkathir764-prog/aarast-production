@@ -11,18 +11,18 @@ class _DashboardTeamStrip extends StatelessWidget {
     // The row counts the people the owner brought in, not the owner.
     final others = summary.otherParticipants;
     final people = others == 0
-        ? context.say('لسا ما أضفت أحد', 'لسا ما أضفتِ أحد')
+        ? context.say('لم تضف أحدًا بعد', 'لم تضيفي أحدًا بعد')
         : arabicCount(
             others,
             one: 'مشارك واحد',
-            two: 'مشاركَين',
+            two: 'مشاركان',
             few: 'مشاركين',
-            many: 'مشارك',
+            many: 'مشاركًا',
           );
     final invites = arabicCount(
       summary.pendingInvites,
       one: 'دعوة تنتظر الرد',
-      two: 'دعوتين تنتظر الرد',
+      two: 'دعوتان تنتظران الرد',
       few: 'دعوات تنتظر الرد',
       many: 'دعوة تنتظر الرد',
     );

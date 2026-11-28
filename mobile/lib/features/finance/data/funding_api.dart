@@ -302,12 +302,12 @@ class FundingApi {
     // and nothing is shown that will not last.
     if (OfflineWrites.isLocalId(loan.id)) {
       throw const ApiException(
-        'السلفة لسا ما وصلت حسابك. سدادها يتسجل بعد ما يرجع النت وتنحفظ.',
+        'لم تصل السُّلفة حسابك بعد. يُسجَّل سدادها بعد أن يعود الاتصال وتُحفظ.',
       );
     }
     if (queueKey != null && OfflineWrites.isLocalId(queueKey)) {
       throw const ApiException(
-        'هذا السداد لسا ما وصل حسابك. يتغيّر بعد ما يرجع النت وينحفظ.',
+        'لم يصل هذا السداد حسابك بعد. يمكن تغييره بعد أن يعود الاتصال ويُحفظ.',
       );
     }
     return _writes.queued(
@@ -332,8 +332,8 @@ class FundingApi {
     if (cached != null) return cached;
     throw ApiException(
       ReaderVoice.say(
-        'ما لقينا القرض على الجوال. افتح المال مرة ثانية.',
-        'ما لقينا القرض على الجوال. افتحي المال مرة ثانية.',
+        'لم نجد السُّلفة في الجوال. افتح المال مجددًا.',
+        'لم نجد السُّلفة في الجوال. افتحي المال مجددًا.',
       ),
     );
   }

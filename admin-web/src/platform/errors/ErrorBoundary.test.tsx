@@ -29,7 +29,7 @@ describe('ErrorBoundary', () => {
     );
 
     expect(screen.getByRole('alert')).toBeInTheDocument();
-    expect(screen.getByText('حدث خطأ غير متوقع')).toBeInTheDocument();
+    expect(screen.getByText('لم تظهر الصفحة كما ينبغي')).toBeInTheDocument();
     // The desk's home is «الصندوق» (n01); «لوحة التحكم» was retired.
     expect(screen.getByRole('button', { name: 'ارجع للصندوق' })).toBeInTheDocument();
 

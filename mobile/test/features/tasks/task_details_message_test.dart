@@ -98,7 +98,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('task-contact')), findsNothing);
     expect(find.byKey(const ValueKey('task-contact-no-phone')), findsOneWidget);
-    expect(find.textContaining('ما عندنا رقم لـمحمد'), findsOneWidget);
+    expect(find.textContaining('ليس عندنا رقم لـمحمد'), findsOneWidget);
 
     final add = find.byKey(const ValueKey('task-contact-add-phone'));
     await tester.ensureVisible(add);

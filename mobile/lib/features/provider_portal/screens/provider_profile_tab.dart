@@ -164,7 +164,7 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
         const SizedBox(height: AarastV3Space.x3),
         JourneyButton(
           key: const Key('provider-me-preview'),
-          label: 'كيف يشوفك العرسان',
+          label: 'كيف يراك العرسان',
           icon: LucideIcons.eye,
           background: AarastV3Color.primarySoft,
           foreground: AarastV3Color.primary,
@@ -194,7 +194,7 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
               icon: LucideIcons.image,
               color: AarastV3Color.primary,
               soft: AarastV3Color.primarySoft,
-              title: 'معرض الشغل',
+              title: 'معرض الأعمال',
               subtitle: providerGalleryLine(profile),
               onTap: () => context.push(AppRouter.providerGallery),
             ),
@@ -228,7 +228,7 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
               soft: AarastV3Color.primarySoft,
               title: 'التقييمات',
               subtitle: published == 0
-                  ? 'ما فيه تقييم لسا'
+                  ? 'لا تقييمات بعد'
                   : profile.ratingCount > 0
                   ? providerRatingLabel(
                       profile.ratingAverage,
@@ -237,9 +237,10 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
                   : arabicCount(
                       published,
                       one: 'تقييم واحد',
-                      two: 'تقييمين',
+                      two: 'تقييمان',
                       few: 'تقييمات',
-                      many: 'تقييم',
+                      many: 'تقييمًا',
+                      other: 'تقييم',
                     ),
               onTap: () => showJourneySheet<void>(
                 context: context,
@@ -261,8 +262,8 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
               icon: LucideIcons.wallet,
               color: AarastV3Color.primary,
               soft: AarastV3Color.primarySoft,
-              title: 'اللي سجّله العرسان لك',
-              subtitle: 'وصلك وباقي لك، كما سجّلوه في خططهم',
+              title: 'ما سجّله العرسان لك',
+              subtitle: 'ما وصلك والباقي لك، كما سجّلوه في خططهم',
               onTap: () => context.push(AppRouter.providerLedger),
             ),
             // B-20: how many weddings he takes on one day; not drawn on
@@ -272,15 +273,15 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
               icon: LucideIcons.calendarDays,
               color: AarastV3Color.primary,
               soft: AarastV3Color.primarySoft,
-              title: 'كم عرس تاخذ في اليوم',
+              title: 'كم عرسًا تقبل في اليوم',
               subtitle: profile.dailyBookingCapacity == 1
                   ? 'عرس واحد'
                   : arabicCount(
                       profile.dailyBookingCapacity,
                       one: 'عرس واحد',
-                      two: 'عرسين',
+                      two: 'عرسان',
                       few: 'أعراس',
-                      many: 'عرس',
+                      many: 'عرسًا',
                     ),
               onTap: () => showJourneySheet<void>(
                 context: context,
@@ -290,7 +291,7 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
                       await dashboard.updateDailyCapacity(value)
                       ? null
                       : dashboard.errorMessage ??
-                            'ما قدرنا نحفظ العدد. مرة ثانية غالبًا تمشي.',
+                            'لم نتمكن من حفظ العدد. أعد المحاولة.',
                 ),
               ),
             ),
@@ -328,7 +329,7 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
             color: AarastV3Color.primary,
             soft: AarastV3Color.primarySoft,
             title: 'الإعدادات',
-            subtitle: 'التنبيهات والحساب',
+            subtitle: 'الإشعارات والحساب',
             onTap: () => context.push(AppRouter.providerSettings),
           ),
         ],
@@ -343,11 +344,11 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
     final withdrawn = await dashboard.withdrawProfileChange();
     if (!context.mounted) return;
     if (withdrawn) {
-      AarastToast.showSuccess(context, 'سحبت التعديل، وملفك باقي مثل ما كان.');
+      AarastToast.showSuccess(context, 'سحبت التعديل، وبقي ملفك كما كان.');
     } else {
       AarastToast.showError(
         context,
-        dashboard.errorMessage ?? 'ما انسحب التعديل الحين.',
+        dashboard.errorMessage ?? 'لم يُسحب التعديل.',
       );
     }
   }
@@ -357,8 +358,8 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
     final ago = providerAgoLabel(at, now: widget.now);
     return switch (ago) {
       'اليوم' => 'اليوم',
-      'أمس' => 'من أمس',
-      _ => 'من ${ago.replaceFirst('قبل ', '')}',
+      'أمس' => 'منذ أمس',
+      _ => 'منذ ${ago.replaceFirst('قبل ', '')}',
     };
   }
 
@@ -386,7 +387,7 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
                 color: AarastV3Color.primary,
                 soft: AarastV3Color.primarySoft,
                 title: 'الشعار',
-                subtitle: 'الصورة اللي جنب اسمك',
+                subtitle: 'الصورة التي بجانب اسمك',
                 onTap: () => Navigator.of(sheetContext).pop('provider-logo'),
               ),
               JourneyListRow(
@@ -395,7 +396,7 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
                 color: AarastV3Color.primary,
                 soft: AarastV3Color.primarySoft,
                 title: 'الغلاف',
-                subtitle: 'الصورة العريضة فوق ملفك',
+                subtitle: 'الصورة العريضة أعلى ملفك',
                 onTap: () => Navigator.of(sheetContext).pop('provider-cover'),
               ),
             ],
@@ -434,7 +435,7 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
       if (!saved) {
         AarastToast.showError(
           context,
-          dashboard.errorMessage ?? 'ما قدرنا نحفظ الصورة في ملفك.',
+          dashboard.errorMessage ?? 'لم نتمكن من حفظ الصورة في ملفك.',
         );
         return;
       }
@@ -451,10 +452,7 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
       if (mounted) AarastToast.showError(context, error.message);
     } catch (_) {
       if (mounted) {
-        AarastToast.showError(
-          context,
-          'ما قدرنا نرفع الصورة، ومرة ثانية غالبًا تمشي.',
-        );
+        AarastToast.showError(context, 'لم نتمكن من رفع الصورة. أعد المحاولة.');
       }
     } finally {
       if (mounted) setState(() => _busy = false);

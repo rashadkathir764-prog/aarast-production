@@ -22,7 +22,7 @@ void main() {
   // country was told «رقم الجوال غير صحيح», which it is not. It is told
   // what the app takes.
   test('Q-12: a number of another country is told what the app takes', () {
-    const yemenOnly = 'نقبل الأرقام اليمنية بس حاليًا.';
+    const yemenOnly = 'نقبل الأرقام اليمنية فقط حاليًا.';
     for (final abroad in [
       '+966501234567',
       '00966 50 123 4567',

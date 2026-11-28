@@ -92,7 +92,7 @@ class _LoanRepaymentsSheetState extends State<LoanRepaymentsSheet> {
   String _line(LoanRepayment repayment, DateTime today) {
     if (repayment.isPaid) {
       final paidAt = repayment.paidAt;
-      final paid = context.say('دفعتها', 'دفعتيها');
+      final paid = context.say('دفعتها', 'دفعتِها');
       return paidAt == null ? paid : '${formatArabicDayMonth(paidAt)} · $paid';
     }
     final due = repayment.dueDate;
@@ -131,11 +131,11 @@ class _LoanRepaymentsSheetState extends State<LoanRepaymentsSheet> {
     final promised = loan.isPledged;
 
     return JourneySheetBody(
-      title: 'سلفة ${loan.sourceName}',
-      subtitle: 'ما يشوفها غيرك',
+      title: 'سُلفة ${loan.sourceName}',
+      subtitle: 'لا يراها غيرك',
       trailing: JourneyRoundButton(
         icon: LucideIcons.pencil,
-        tooltip: 'تعديل السلفة',
+        tooltip: 'تعديل السُّلفة',
         onPressed: widget.onEdit,
       ),
       children: [
@@ -148,10 +148,10 @@ class _LoanRepaymentsSheetState extends State<LoanRepaymentsSheet> {
             children: [
               Text(
                 promised
-                    ? context.say('لسا ما وصلتك', 'لسا ما وصلتكِ')
+                    ? context.say('لم تصلك بعد', 'لم تصلكِ بعد')
                     : owed > 0
-                    ? context.say('باقي عليك', 'باقي عليكِ')
-                    : context.say('خلصت منها', 'خلصتِ منها'),
+                    ? context.say('المتبقي عليك', 'المتبقي عليكِ')
+                    : context.say('سددتها كلها', 'سددتِها كلها'),
                 style: JourneyType.of(
                   JourneyType.small,
                   color: context.accent.onPrimaryMuted,
@@ -186,7 +186,7 @@ class _LoanRepaymentsSheetState extends State<LoanRepaymentsSheet> {
               if (allDated && owed > 0) ...[
                 const SizedBox(height: AarastV3Space.x2),
                 Text(
-                  '${context.say('تخلص', 'تخلصين')} منها في ${arabicMonthName(dueDates.last.month)} إن شاء الله',
+                  '${context.say('تنهي', 'تنهين')} سدادها في ${arabicMonthName(dueDates.last.month)} إن شاء الله',
                   style: JourneyType.of(
                     JourneyType.body,
                     weight: JourneyType.bold,
@@ -202,8 +202,8 @@ class _LoanRepaymentsSheetState extends State<LoanRepaymentsSheet> {
         if (repayments.isEmpty)
           Text(
             context.say(
-              'قسّم السداد على دفعات بمواعيد، ونذكّرك فيها.',
-              'قسّمي السداد على دفعات بمواعيد، ونذكّرك فيها.',
+              'قسّم السداد على دفعات بمواعيد، ونذكّرك بها.',
+              'قسّمي السداد على دفعات بمواعيد، ونذكّركِ بها.',
             ),
             style: JourneyType.of(
               JourneyType.body,
@@ -308,8 +308,8 @@ class _LoanRepaymentsSheetState extends State<LoanRepaymentsSheet> {
           JourneyNote(
             key: const ValueKey('loan-not-arrived'),
             text: context.say(
-              'السلفة لسا ما وصلت. لما توصل علّمها «وصلت» من القلم فوق، وبعدها يتسجل سدادها.',
-              'السلفة لسا ما وصلت. لما توصل علّميها «وصلت» من القلم فوق، وبعدها يتسجل سدادها.',
+              'لم تصل السُّلفة بعد. حين تصل علّمها «وصل» من القلم أعلاه، ثم يُسجَّل سدادها.',
+              'لم تصل السُّلفة بعد. حين تصل علّميها «وصل» من القلم أعلاه، ثم يُسجَّل سدادها.',
             ),
           ),
         ] else if (nextIndex >= 0) ...[
@@ -423,7 +423,7 @@ class _RepaymentRow extends StatelessWidget {
                 )
               else if (onDelete != null)
                 IconButton(
-                  tooltip: context.say('شيل دفعة السداد', 'شيلي دفعة السداد'),
+                  tooltip: context.say('احذف دفعة السداد', 'احذفي دفعة السداد'),
                   onPressed: onDelete,
                   icon: const Icon(
                     LucideIcons.trash2,
@@ -479,21 +479,21 @@ class _PledgeCheckSheetState extends State<PledgeCheckSheet> {
         ? null
         : moneyValue(widget.availableCash);
     return JourneySheetBody(
-      title: 'وصلت فلوس ${source.sourceName}؟',
+      title: 'وصل موعود ${source.sourceName}؟',
       subtitle: 'وعدك بـ ${_plain(amount)}',
       children: [
         for (final (answer, title, line, icon, color) in [
           (
             PledgeAnswer.arrived,
-            'وصلت كلها',
-            'تنتقل من موعود إلى معك',
+            'وصل كله',
+            'ينتقل من الموعود إلى ما معك',
             LucideIcons.checkCircle2,
             AarastV3Color.mint,
           ),
           (
             PledgeAnswer.notYet,
-            'لسا',
-            'تبقى موعودة',
+            'ليس بعد',
+            'يبقى موعودًا',
             LucideIcons.clock,
             AarastV3Color.brandAccentStrong,
           ),
@@ -503,7 +503,7 @@ class _PledgeCheckSheetState extends State<PledgeCheckSheet> {
           if (source.isMahr)
             (
               PledgeAnswer.notComing,
-              'ما وصل',
+              'لم يصل',
               'يبقى من مهرك، بدون موعد',
               LucideIcons.clock,
               AarastV3Color.danger,
@@ -511,8 +511,8 @@ class _PledgeCheckSheetState extends State<PledgeCheckSheet> {
           else
             (
               PledgeAnswer.notComing,
-              'ما بتوصل',
-              'تنشال من الموعود',
+              'لن يصل',
+              'يُحذف من الموعود',
               LucideIcons.xCircle,
               AarastV3Color.danger,
             ),
@@ -536,7 +536,7 @@ class _PledgeCheckSheetState extends State<PledgeCheckSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'معك يصير',
+                    'يصبح معك',
                     style: JourneyType.of(
                       JourneyType.body,
                       color: context.accent.primary,
@@ -588,7 +588,7 @@ class _PledgeCheckSheetState extends State<PledgeCheckSheet> {
         const SizedBox(height: AarastV3Space.x2),
         JourneyButton(
           key: const ValueKey('pledge-confirm'),
-          label: 'تمام',
+          label: 'حسنًا',
           expand: true,
           large: true,
           onPressed: () => Navigator.pop(context, _answer),

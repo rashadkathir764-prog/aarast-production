@@ -36,8 +36,8 @@ class WeddingPlanStageState {
 ///
 /// The engine is deliberately deterministic and offline-safe. It does not
 /// invent readiness from task counts, providers, or an AI score; those remain
-/// separate real signals on each product surface. Its words are Sana'ani, in
-/// the reader's form (`ReaderVoice`, Q-35 (أ)).
+/// separate real signals on each product surface. Its words are plain MSA
+/// (D129), in the reader's form (`ReaderVoice`).
 WeddingPlanStageState resolveWeddingPlanStage(
   DateTime? weddingDate, {
   DateTime? now,
@@ -63,15 +63,12 @@ WeddingPlanStageState resolveWeddingPlanStage(
     return WeddingPlanStageState(
       stage: WeddingPlanStage.wrapUp,
       daysUntilWedding: days,
-      label: 'قفلة الخطة',
+      label: 'ختام الخطة',
       compactLabel: 'ما بعد العرس',
-      headline: ReaderVoice.say(
-        'اقفل اللي باقي على راحتك',
-        'اقفلي اللي باقي على راحتك',
-      ),
+      headline: ReaderVoice.say('أنهِ ما بقي على مهلك', 'أنهي ما بقي على مهلك'),
       guidance: ReaderVoice.say(
-        'راجع اللي عليك والمهام المفتوحة، وما نحسبها خلصت وهي ما خلصت.',
-        'راجعي اللي عليك والمهام المفتوحة، وما نحسبها خلصت وهي ما خلصت.',
+        'راجع ما عليك والمهام المفتوحة، ولا نعدّها منجزة قبل إنجازها.',
+        'راجعي ما عليك والمهام المفتوحة، ولا نعدّها منجزة قبل إنجازها.',
       ),
     );
   }
@@ -81,7 +78,7 @@ WeddingPlanStageState resolveWeddingPlanStage(
       daysUntilWedding: 0,
       label: 'يوم العرس',
       compactLabel: 'اليوم الكبير',
-      headline: 'كل اللي يهمك اليوم قدامك',
+      headline: 'كل ما يهمّك اليوم أمامك',
       guidance: 'الوقت والمكان والمهام الحرجة وأرقام التواصل في مكان واحد.',
     );
   }
@@ -96,8 +93,8 @@ WeddingPlanStageState resolveWeddingPlanStage(
         'ركّزي على التأكيدات الأخيرة',
       ),
       guidance: ReaderVoice.say(
-        'تابع المهام الحرجة وردود الضيوف والمزودين بس.',
-        'تابعي المهام الحرجة وردود الضيوف والمزودين بس.',
+        'تابع المهام الحرجة وردود الضيوف والمزوّدين فقط.',
+        'تابعي المهام الحرجة وردود الضيوف والمزوّدين فقط.',
       ),
     );
   }
@@ -112,8 +109,8 @@ WeddingPlanStageState resolveWeddingPlanStage(
         'ثبّتي القرارات المفتوحة',
       ),
       guidance: ReaderVoice.say(
-        'كمّل ردود الضيوف والمزودين وراجع الدفعات الجاية.',
-        'كمّلي ردود الضيوف والمزودين وراجعي الدفعات الجاية.',
+        'أكمل ردود الضيوف والمزوّدين وراجع الدفعات القادمة.',
+        'أكملي ردود الضيوف والمزوّدين وراجعي الدفعات القادمة.',
       ),
     );
   }
@@ -128,8 +125,8 @@ WeddingPlanStageState resolveWeddingPlanStage(
         'احسمي القرارات الكبيرة',
       ),
       guidance: ReaderVoice.say(
-        'رتّب الأولويات قبل لا تصير القرارات مستعجلة.',
-        'رتّبي الأولويات قبل لا تصير القرارات مستعجلة.',
+        'رتّب الأولويات قبل أن تصير القرارات مستعجلة.',
+        'رتّبي الأولويات قبل أن تصير القرارات مستعجلة.',
       ),
     );
   }
@@ -140,8 +137,8 @@ WeddingPlanStageState resolveWeddingPlanStage(
     compactLabel: 'البداية',
     headline: ReaderVoice.say('ابنِ الخطة على مهل', 'ابني الخطة على مهل'),
     guidance: ReaderVoice.say(
-      'ثبّت الأساس، وبعدها وزّع المهام والضيوف والمزودين شوية شوية.',
-      'ثبّتي الأساس، وبعدها وزّعي المهام والضيوف والمزودين شوية شوية.',
+      'ثبّت الأساس، ثم وزّع المهام والضيوف والمزوّدين شيئًا فشيئًا.',
+      'ثبّتي الأساس، ثم وزّعي المهام والضيوف والمزوّدين شيئًا فشيئًا.',
     ),
   );
 }

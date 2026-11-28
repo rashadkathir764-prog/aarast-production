@@ -251,7 +251,7 @@ JourneyButton _button(WidgetTester tester, String label) =>
 JourneyTextAction _link(WidgetTester tester, String label) => tester
     .widget<JourneyTextAction>(find.widgetWithText(JourneyTextAction, label));
 
-/// The door, «أنت العريس ولا العروسة؟» (one tap), and the name with no
+/// The door, «هل أنت العريس أم العروس؟» (one tap), and the name with no
 /// date yet: the city and budget step is open.
 Future<void> _answerUpToPlace(
   WidgetTester tester, {
@@ -262,8 +262,8 @@ Future<void> _answerUpToPlace(
   await _tapKey(tester, persona);
   await tester.enterText(find.byType(TextField).first, name);
   await tester.pumpAndSettle();
-  // «ما حددنا الموعد بعد» advances at once.
-  await _tap(tester, 'ما حددنا الموعد بعد');
+  // «لم نحدد الموعد بعد» advances at once.
+  await _tap(tester, 'لم نحدد الموعد بعد');
 }
 
 Future<void> _answerUpToReady(WidgetTester tester) async {
@@ -273,7 +273,7 @@ Future<void> _answerUpToReady(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await _tap(tester, 'التالي');
   // a06: the mahr, not agreed yet.
-  await _tap(tester, 'ما اتفقنا بعد');
+  await _tap(tester, 'لم نتفق بعد');
 }
 
 void main() {
@@ -284,8 +284,8 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    expect(find.text('أهلًا فيك، من فين نبدأ؟'), findsOneWidget);
-    expect(find.text('أسوّي خطة عرسي'), findsOneWidget);
+    expect(find.text('أهلًا بك، من أين نبدأ؟'), findsOneWidget);
+    expect(find.text('أبدأ خطة عرسي'), findsOneWidget);
     expect(find.text('معي رابط دعوة'), findsOneWidget);
     expect(find.text('أقدّم خدمة للأعراس'), findsOneWidget);
     for (final key in ['door-plan', 'door-invite', 'door-provider']) {
@@ -325,10 +325,10 @@ void main() {
     expect(find.text('أفتح خطتي'), findsOneWidget);
     expect(find.text('عرس أمل، على هذا الجوال'), findsOneWidget);
     await _tapKey(tester, 'door-replace-plan');
-    expect(find.text('تبدأ خطة جديدة بدل عرس أمل؟'), findsOneWidget);
+    expect(find.text('بدء خطة جديدة مكان عرس أمل؟'), findsOneWidget);
     await _tapKey(tester, 'door-replace-confirm');
 
-    expect(find.text('أنت العريس ولا العروسة؟'), findsOneWidget);
+    expect(find.text('هل أنت العريس أم العروس؟'), findsOneWidget);
     expect(await storage.loadDraft(), isNull);
   });
 
@@ -404,14 +404,14 @@ void main() {
   ) async {
     await _pump(tester);
     await _tapKey(tester, 'door-plan');
-    expect(find.text('أنت العريس ولا العروسة؟'), findsOneWidget);
+    expect(find.text('هل أنت العريس أم العروس؟'), findsOneWidget);
     expect(find.text('العريس'), findsOneWidget);
-    expect(find.text('العروسة'), findsOneWidget);
+    expect(find.text('العروس'), findsOneWidget);
     // Nothing is chosen for the person, and nothing waits for «التالي».
     expect(find.text('التالي'), findsNothing);
 
     await _tapKey(tester, 'persona-bride');
-    expect(find.text('ايش اسمك، ومتى العرس؟'), findsOneWidget);
+    expect(find.text('ما اسمك، ومتى العرس؟'), findsOneWidget);
     // The plan already speaks in the bride's words.
     expect(find.text('سلمى'), findsOneWidget);
   });
@@ -422,28 +422,25 @@ void main() {
     await _pump(tester);
     await _tapKey(tester, 'door-plan');
     await _tapKey(tester, 'persona-groom');
-    expect(find.text('ايش اسمك، ومتى العرس؟'), findsOneWidget);
+    expect(find.text('ما اسمك، ومتى العرس؟'), findsOneWidget);
     expect(_progress('السؤال 1 من 3'), findsOneWidget);
     expect(find.text('1 من 3'), findsNothing);
 
     // No name: «التالي» waits; the link says what is missing and stays.
     expect(_button(tester, 'التالي').onPressed, isNull);
-    await _tap(tester, 'ما حددنا الموعد بعد');
-    expect(find.text('اكتب اسمك أول'), findsOneWidget);
-    expect(find.text('ايش اسمك، ومتى العرس؟'), findsOneWidget);
+    await _tap(tester, 'لم نحدد الموعد بعد');
+    expect(find.text('اكتب اسمك أولًا'), findsOneWidget);
+    expect(find.text('ما اسمك، ومتى العرس؟'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'محمد');
     await tester.pumpAndSettle();
-    expect(
-      find.text('خطتك بتكون: عرس محمد', findRichText: true),
-      findsOneWidget,
-    );
+    expect(find.text('اسم خطتك: عرس محمد', findRichText: true), findsOneWidget);
     // A name without a day: «التالي» still waits for the day.
     expect(_button(tester, 'التالي').onPressed, isNull);
-    expect(_link(tester, 'ما حددنا الموعد بعد').onPressed, isNotNull);
+    expect(_link(tester, 'لم نحدد الموعد بعد').onPressed, isNotNull);
 
-    await _tap(tester, 'ما حددنا الموعد بعد');
-    expect(find.text('فين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
+    await _tap(tester, 'لم نحدد الموعد بعد');
+    expect(find.text('أين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
     expect(_progress('السؤال 2 من 3'), findsOneWidget);
   });
 
@@ -456,7 +453,7 @@ void main() {
     // the mahr question next; never said here as a fact.
     expect(
       find.text(
-        'بعدها نسألك عن المهر، وتختار هل هو من الميزانية. وتقدر تغيّرها بعدين من صفحة المال.',
+        'بعدها نسألك عن المهر، وتختار هل هو من الميزانية. ويمكنك تغييرها لاحقًا من صفحة المال.',
       ),
       findsOneWidget,
     );
@@ -467,13 +464,13 @@ void main() {
     // No city: «التالي» waits; the link says what is missing and stays.
     expect(_button(tester, 'التالي').onPressed, isNull);
     await _tap(tester, 'أكمل بدون ميزانية');
-    expect(find.text('اختر المدينة أول'), findsOneWidget);
-    expect(find.text('فين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
+    expect(find.text('اختر المدينة أولًا'), findsOneWidget);
+    expect(find.text('أين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
 
     await _tap(tester, 'صنعاء');
     await _tap(tester, 'التالي');
-    expect(find.text('اتفقتوا على المهر؟'), findsOneWidget);
-    await _tap(tester, 'ما اتفقنا بعد');
+    expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
+    await _tap(tester, 'لم نتفق بعد');
     expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
   });
 
@@ -488,8 +485,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await _tap(tester, 'أكمل بدون ميزانية');
-    expect(find.text('اتفقتوا على المهر؟'), findsOneWidget);
-    await _tap(tester, 'ما اتفقنا بعد');
+    expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
+    await _tap(tester, 'لم نتفق بعد');
     await _tapKey(tester, 'ready-later');
 
     final draft = await storage.loadDraft();
@@ -510,19 +507,19 @@ void main() {
     await _tap(tester, 'التالي');
 
     expect(_progress('السؤال 3 من 3'), findsOneWidget);
-    expect(find.text('اتفقتوا على المهر؟'), findsOneWidget);
+    expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
     // D114: where it counts is his answer below, not a fact said here.
     expect(
-      find.text('اللي بتسلّمه لأهل العروسة. نتابع كم سلّمت وكم باقي.'),
+      find.text('ما تسلّمه لأهل العروس. نتابع ما سلّمته وما بقي.'),
       findsOneWidget,
     );
     expect(
-      find.text('أرقام المهر ما يشوفها غيرك، إلا اللي تسمح له يشوف المال.'),
+      find.text('أرقام المهر لا يراها غيرك، إلا من تسمح له برؤية المال.'),
       findsOneWidget,
     );
     // Nothing typed: «التالي» asks for the mahr.
     await _tap(tester, 'التالي');
-    expect(find.text('اكتب كم المهر'), findsOneWidget);
+    expect(find.text('اكتب مبلغ المهر'), findsOneWidget);
 
     await tester.enterText(
       find.descendant(
@@ -541,11 +538,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ثلاثة ملايين ر.ي'), findsOneWidget);
     expect(find.text('سلّمت منه'), findsOneWidget);
-    expect(find.text('باقي 1 مليون'), findsOneWidget);
-    expect(find.text('موعد تسليم الباقي'), findsOneWidget);
+    expect(find.text('المتبقي 1 مليون'), findsOneWidget);
+    expect(find.text('موعد تسليم المتبقي'), findsOneWidget);
     await _tap(tester, 'التالي');
     expect(
-      find.text('الميزانية 7 ملايين · المهر 3 ملايين، باقي 1 مليون'),
+      find.text('الميزانية 7 ملايين · المهر 3 ملايين، الباقي 1 مليون'),
       findsOneWidget,
     );
     await _tap(tester, 'افتح خطتك');
@@ -608,7 +605,7 @@ void main() {
 
       expect(
         find.text(
-          'الميزانية 7 ملايين، فيها المهر · المهر 2 مليون، باقي 1.5 مليون',
+          'الميزانية 7 ملايين، تشمل المهر · المهر 2 مليون، الباقي 1.5 مليون',
         ),
         findsOneWidget,
       );
@@ -624,7 +621,7 @@ void main() {
       await _tap(tester, 'التالي');
 
       expect(
-        find.text('الميزانية 7 ملايين · المهر 2 مليون، باقي 1.5 مليون'),
+        find.text('الميزانية 7 ملايين · المهر 2 مليون، الباقي 1.5 مليون'),
         findsOneWidget,
       );
       await _tap(tester, 'افتح خطتك');
@@ -779,7 +776,7 @@ void main() {
       find.text(
         // Changed on purpose (UX critique): her mahr comes in; «كم باقي»
         // is what is still to reach her.
-        'اللي بتستلمينه من العريس. نحسبه لحاله برّا ميزانية عرسك، ونقول لك كم باقي يوصلك منه.',
+        'ما تستلمينه من العريس. نحسبه وحده خارج ميزانية عرسك، ونخبرك بما بقي لك منه.',
       ),
       findsOneWidget,
     );
@@ -794,9 +791,9 @@ void main() {
       '3000000',
     );
     await tester.pumpAndSettle();
-    expect(find.text('موعد استلام الباقي'), findsOneWidget);
+    expect(find.text('موعد استلام المتبقي'), findsOneWidget);
     await _tap(tester, 'التالي');
-    await _tap(tester, 'بعدين، خليني أشوف أول');
+    await _tap(tester, 'لاحقًا، سأتصفح أولًا');
 
     final draft = await storage.loadDraft();
     expect(draft!.mahr?.total, '3000000');
@@ -810,10 +807,10 @@ void main() {
     await _answerUpToPlace(tester, persona: 'persona-bride', name: 'سلمى');
     await _tap(tester, 'صنعاء');
     await _tap(tester, 'أكملي بدون ميزانية');
-    expect(find.text('اتفقتوا على المهر؟'), findsOneWidget);
+    expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
 
     expect(
-      find.text('أرقام المهر ما يشوفها غيرك، إلا اللي تسمحين له يشوف المال.'),
+      find.text('أرقام المهر لا يراها غيركِ، إلا من تسمحين له برؤية المال.'),
       findsOneWidget,
     );
     expect(find.textContaining('تسمح له'), findsNothing);
@@ -851,15 +848,15 @@ void main() {
     await _pump(tester);
     await _answerUpToPlace(tester);
 
-    await _tap(tester, 'مدينة ثانية');
+    await _tap(tester, 'مدينة أخرى');
     expect(find.text('اختر المدينة'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, '  ذمار ');
     await tester.pumpAndSettle();
-    await _tap(tester, 'اختر هذي المدينة');
+    await _tap(tester, 'اختر هذه المدينة');
 
     expect(find.text('اختر المدينة'), findsNothing);
     await _tap(tester, 'أكمل بدون ميزانية');
-    await _tap(tester, 'ما اتفقنا بعد');
+    await _tap(tester, 'لم نتفق بعد');
     expect(find.text('عرس محمد · ذمار'), findsOneWidget);
   });
 
@@ -885,7 +882,7 @@ void main() {
 
     _expectDayField(tester, day);
     await _tap(tester, 'التالي');
-    expect(find.text('فين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
+    expect(find.text('أين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
   });
 
   testWidgets('a03 «موعدنا بعد» opens the eighteen later months', (
@@ -941,15 +938,15 @@ void main() {
     expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
     expect(find.text('عرس محمد · صنعاء'), findsOneWidget);
     expect(find.text('الميزانية 7 ملايين'), findsOneWidget);
-    expect(find.textContaining('بند لعرسك'), findsOneWidget);
+    expect(find.textContaining('بندًا لعرسك'), findsOneWidget);
     // This plan has no date yet (x01), so nothing claims to sit on one.
     expect(find.textContaining('مقترحة'), findsOneWidget);
-    expect(find.textContaining('على موعدك'), findsNothing);
-    expect(find.textContaining('ترتبها لما تحدد الموعد'), findsOneWidget);
+    expect(find.textContaining('بحسب موعدك'), findsNothing);
+    expect(find.textContaining('ترتّبها حين تحدد الموعد'), findsOneWidget);
     // No directory to ask: the city without a number.
-    expect(find.text('مزودين صنعاء'), findsOneWidget);
+    expect(find.text('مزوّدو صنعاء'), findsOneWidget);
     // Looking first says what it risks.
-    expect(find.textContaining('خطتك الحين على هذا الجوال بس'), findsOneWidget);
+    expect(find.textContaining('خطتك الآن على هذا الجوال فقط'), findsOneWidget);
     // Changed on purpose (UX critique): the app speaks to the reader, as
     // the home's own «احفظ خطتك برقم جوالك» does.
     expect(find.text('احفظ خطتك برقم جوالك'), findsOneWidget);
@@ -983,7 +980,7 @@ void main() {
     await _pump(tester, marketplace: marketplace);
     await _answerUpToReady(tester);
 
-    expect(find.text('12 مزود في صنعاء'), findsOneWidget);
+    expect(find.text('12 مزوّدًا في صنعاء'), findsOneWidget);
     expect(marketplace.askedCityIds, ['city-sanaa']);
   });
 
@@ -993,20 +990,20 @@ void main() {
     final marketplace = _CountingMarketplace(total: 12);
     await _pump(tester, marketplace: marketplace);
     await _answerUpToPlace(tester);
-    await _tap(tester, 'مدينة ثانية');
+    await _tap(tester, 'مدينة أخرى');
     await tester.enterText(find.byType(TextField).last, 'ذمار');
     await tester.pumpAndSettle();
-    await _tap(tester, 'اختر هذي المدينة');
+    await _tap(tester, 'اختر هذه المدينة');
     await _tap(tester, 'أكمل بدون ميزانية');
-    await _tap(tester, 'ما اتفقنا بعد');
+    await _tap(tester, 'لم نتفق بعد');
 
     // The directory answered and has no such city: a real «none yet», not
     // a promise for when the internet is back.
     expect(
-      find.text('ما في مزودين في ذمار بعد. نضيفهم أول ما ينضمون.'),
+      find.text('لا مزوّدين في ذمار بعد. نضيفهم حين ينضمون.'),
       findsOneWidget,
     );
-    expect(find.textContaining('أول ما يرجع النت'), findsNothing);
+    expect(find.textContaining('حين يعود الاتصال'), findsNothing);
     expect(marketplace.askedCityIds, isEmpty);
   });
 
@@ -1014,9 +1011,9 @@ void main() {
     await _pump(tester, marketplace: _CountingMarketplace(total: 0));
     await _answerUpToReady(tester);
 
-    expect(find.text('مزودين صنعاء'), findsOneWidget);
+    expect(find.text('مزوّدو صنعاء'), findsOneWidget);
     expect(
-      find.text('ما في مزودين في صنعاء بعد. نضيفهم أول ما ينضمون.'),
+      find.text('لا مزوّدين في صنعاء بعد. نضيفهم حين ينضمون.'),
       findsOneWidget,
     );
   });
@@ -1031,7 +1028,7 @@ void main() {
 
     expect(find.text('opened:/home'), findsNothing);
     expect(
-      find.text('ما قدرنا نحفظ الخطة على جوالك. جرّب مرة ثانية.'),
+      find.text('لم نتمكن من حفظ الخطة على جوالك. أعد المحاولة.'),
       findsOneWidget,
     );
     expect(await storage.loadDraft(), isNull);
@@ -1146,7 +1143,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '7000000');
     await tester.pumpAndSettle();
     await _tap(tester, 'التالي');
-    await _tap(tester, 'ما اتفقنا بعد');
+    await _tap(tester, 'لم نتفق بعد');
     await _tap(tester, 'افتح خطتك');
 
     final sent = plans.request!.weddingDate;
@@ -1169,7 +1166,7 @@ void main() {
   });
 
   // w11 «خطة جديدة» makes another plan with the designed steps, from
-  // «أنت العريس ولا العروسة؟»: the door offers signing in and the provider
+  // «هل أنت العريس أم العروس؟»: the door offers signing in and the provider
   // path.
   testWidgets('a new plan starts at the groom or the bride and is made on the '
       'server', (tester) async {
@@ -1179,24 +1176,24 @@ void main() {
       signedInPlans: plans,
       initialLocation: '/wedding-plans/create',
     );
-    expect(find.text('أهلًا فيك، من فين نبدأ؟'), findsNothing);
+    expect(find.text('أهلًا بك، من أين نبدأ؟'), findsNothing);
     expect(find.byKey(const ValueKey('door-login')), findsNothing);
-    expect(find.text('أنت العريس ولا العروسة؟'), findsOneWidget);
+    expect(find.text('هل أنت العريس أم العروس؟'), findsOneWidget);
 
     await _tapKey(tester, 'persona-groom');
     await tester.enterText(find.byType(TextField).first, 'محمد');
     await tester.pumpAndSettle();
-    await _tap(tester, 'ما حددنا الموعد بعد');
+    await _tap(tester, 'لم نحدد الموعد بعد');
     await _tap(tester, 'صنعاء');
     await tester.enterText(find.byType(TextField).first, '7000000');
     await tester.pumpAndSettle();
     await _tap(tester, 'التالي');
-    await _tap(tester, 'ما اتفقنا بعد');
+    await _tap(tester, 'لم نتفق بعد');
     await _tap(tester, 'افتح خطتك');
 
     expect(find.text('opened:/home'), findsOneWidget);
     expect(plans.request!.title, 'عرس محمد');
-    // «ما اتفقنا بعد»: the plan goes without a mahr.
+    // «لم نتفق بعد»: the plan goes without a mahr.
     expect(plans.request!.mahr, isNull);
   });
 
@@ -1218,17 +1215,17 @@ void main() {
   ) async {
     await _pump(tester);
     await _answerUpToReady(tester);
-    expect(find.text('ايش اسمك، ومتى العرس؟'), findsNothing);
+    expect(find.text('ما اسمك، ومتى العرس؟'), findsNothing);
 
     // a08 → a06 → a05 → a03, the same path as the arrow.
     for (var i = 0; i < 2; i++) {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
     }
-    expect(find.text('فين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
+    expect(find.text('أين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('ايش اسمك، ومتى العرس؟'), findsOneWidget);
+    expect(find.text('ما اسمك، ومتى العرس؟'), findsOneWidget);
     // The name typed on a03 is still there.
     expect(find.text('محمد'), findsWidgets);
   });
@@ -1242,11 +1239,11 @@ void main() {
       initialLocation: '/wedding-plans/create',
     );
     await _tapKey(tester, 'persona-groom');
-    expect(find.text('ايش اسمك، ومتى العرس؟'), findsOneWidget);
+    expect(find.text('ما اسمك، ومتى العرس؟'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('أنت العريس ولا العروسة؟'), findsOneWidget);
+    expect(find.text('هل أنت العريس أم العروس؟'), findsOneWidget);
     expect(find.text('opened:/home'), findsNothing);
   });
 
@@ -1259,13 +1256,13 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'عبدالرحمن');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await _tap(tester, 'ما حددنا الموعد بعد');
+    await _tap(tester, 'لم نحدد الموعد بعد');
     expect(tester.takeException(), isNull);
     await _tap(tester, 'صنعاء');
     await _tap(tester, 'أكمل بدون ميزانية');
-    expect(find.text('اتفقتوا على المهر؟'), findsOneWidget);
+    expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await _tap(tester, 'ما اتفقنا بعد');
+    await _tap(tester, 'لم نتفق بعد');
     expect(find.text('خطتك جاهزة يا عبدالرحمن'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -1286,22 +1283,22 @@ void main() {
     final day = DateTime(month.year, month.month, 15);
     await _pickDay(tester, day);
     await _tap(tester, 'التالي');
-    expect(find.text('فين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
+    expect(find.text('أين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
 
     // The app closes and opens again on the same phone.
     await tester.pumpWidget(const SizedBox.shrink());
     await _pump(tester);
 
-    expect(find.text('أكمّل خطتي'), findsOneWidget);
-    expect(find.text('عرس سلمى، من حيث وقفتي'), findsOneWidget);
+    expect(find.text('أكمل خطتي'), findsOneWidget);
+    expect(find.text('عرس سلمى، من حيث توقفتِ'), findsOneWidget);
     await _tapKey(tester, 'door-plan');
-    expect(find.text('فين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
+    expect(find.text('أين العرس، وكم ميزانيتك تقريبًا؟'), findsOneWidget);
     // Still her plan, in her words.
     expect(find.text('أكملي بدون ميزانية'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('ايش اسمك، ومتى العرس؟'), findsOneWidget);
+    expect(find.text('ما اسمك، ومتى العرس؟'), findsOneWidget);
     expect(
       tester.widget<TextField>(find.byType(TextField).first).controller!.text,
       'سلمى',
@@ -1316,8 +1313,8 @@ void main() {
     final storage = await _pump(tester, finance: finance);
     await _answerUpToReady(tester);
 
-    // No button tapped: the note «خطتك الحين على هذا الجوال» is already true.
-    expect(find.textContaining('خطتك الحين على هذا الجوال بس'), findsOneWidget);
+    // No button tapped: the note «خطتك الآن على هذا الجوال» is already true.
+    expect(find.textContaining('خطتك الآن على هذا الجوال فقط'), findsOneWidget);
     final draft = await storage.loadDraft();
     expect(draft?.isCompleteGuestPlan, isTrue);
     expect(draft!.planName, 'عرس محمد');
@@ -1368,27 +1365,27 @@ void main() {
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('اتفقتوا على المهر؟'), findsOneWidget);
-    await _tap(tester, 'ما اتفقنا بعد');
+    expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
+    await _tap(tester, 'لم نتفق بعد');
     expect(finance.planIds, [kept, kept]);
     expect((await storage.loadDraft())!.guestPlanId, kept);
   });
 
-  testWidgets('J1-14: a city picked from «مدينة ثانية» clears the warning', (
+  testWidgets('J1-14: a city picked from «مدينة أخرى» clears the warning', (
     tester,
   ) async {
     await _pump(tester);
     await _answerUpToPlace(tester);
     await _tap(tester, 'أكمل بدون ميزانية');
-    expect(find.text('اختر المدينة أول'), findsOneWidget);
+    expect(find.text('اختر المدينة أولًا'), findsOneWidget);
 
-    await _tap(tester, 'مدينة ثانية');
+    await _tap(tester, 'مدينة أخرى');
     await tester.enterText(find.byType(TextField).last, 'ذمار');
     await tester.pumpAndSettle();
-    await _tap(tester, 'اختر هذي المدينة');
+    await _tap(tester, 'اختر هذه المدينة');
 
     expect(find.text('ذمار'), findsOneWidget);
-    expect(find.text('اختر المدينة أول'), findsNothing);
+    expect(find.text('اختر المدينة أولًا'), findsNothing);
   });
 
   testWidgets('J1-18: a waiting «التالي» says what it waits for', (
@@ -1431,7 +1428,7 @@ void main() {
     expect(find.text('اكتبي اسمك واختاري الشهر'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'سلمى');
     await tester.pumpAndSettle();
-    await _tap(tester, 'ما حددنا الموعد بعد');
+    await _tap(tester, 'لم نحدد الموعد بعد');
     expect(find.text('اختاري المدينة واكتبي الميزانية'), findsOneWidget);
   });
 
@@ -1457,16 +1454,16 @@ void main() {
     );
     await _pump(tester);
 
-    expect(find.text('أكمّل خطتي'), findsOneWidget);
+    expect(find.text('أكمل خطتي'), findsOneWidget);
     await _tapKey(tester, 'door-plan');
 
     // Back at the name and the day, with the name kept and no day chosen.
-    expect(find.text('ايش اسمك، ومتى العرس؟'), findsOneWidget);
+    expect(find.text('ما اسمك، ومتى العرس؟'), findsOneWidget);
     expect(
       tester.widget<TextField>(find.byType(TextField).first).controller!.text,
       'سامي',
     );
-    expect(find.text('اتفقتوا على المهر؟'), findsNothing);
+    expect(find.text('هل اتفقتم على المهر؟'), findsNothing);
   });
 
   // J1-16: only the groom's rest of the mahr becomes a payment the server
@@ -1495,7 +1492,7 @@ void main() {
       );
       await _pump(tester);
       await _tapKey(tester, 'door-plan');
-      expect(find.text('اتفقتوا على المهر؟'), findsOneWidget);
+      expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
     }
 
     await openMahr(GuestPersona.bride);

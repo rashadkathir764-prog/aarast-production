@@ -864,12 +864,12 @@ test("Q-22: a member's request in another person's plan passes to that plan's ow
       [
         "owner-7",
         "plan-of-owner-7",
-        "انحذف حساب سلمان وما عاد في خطتك. اللي انسجّل في الخطة باقي، وطلبات العروض والحجوزات اللي انطلبت من هذا الحساب صارت باسمك.",
+        "حُذف حساب سلمان ولم يعد في خطتك. ما سُجّل في الخطة باقٍ، وطلبات العروض والحجوزات التي طُلبت من هذا الحساب صارت باسمك.",
       ],
       [
         "owner-9",
         "plan-of-owner-9",
-        "انحذف حساب سلمان وما عاد في خطتك. اللي انسجّل في الخطة باقي.",
+        "حُذف حساب سلمان ولم يعد في خطتك. ما سُجّل في الخطة باقٍ.",
       ],
     ],
   );
@@ -1009,7 +1009,7 @@ test("D63: after the purge the members of its plans and the providers of its req
   const members = notices.filter((notice) => notice.type === "PLAN_UPDATED");
   assert.deepEqual(members.map((notice) => notice.userId).sort(), ["member-1", "member-2"]);
   for (const notice of members) {
-    assert.equal(notice.title, "انحذفت خطة سلمان");
+    assert.equal(notice.title, "حُذفت خطة سلمان");
     assert.equal(notice.routeTarget, "/home");
     // The plan is gone: the notice names none.
     assert.equal(notice.weddingPlanId, null);
@@ -1022,7 +1022,7 @@ test("D63: after the purge the members of its plans and the providers of its req
   const booked = providers.find((notice) => notice.userId === "provider-user-1");
   // RA-BE-168: a provider reads the first name and the family's initial.
   assert.equal(booked.title, "سلمان م. حذف حسابه");
-  assert.match(String(booked.body.masculine ?? booked.body), /انلغى/u);
+  assert.match(String(booked.body.masculine ?? booked.body), /أُلغي/u);
   assert.equal(booked.routeTarget, "/provider/dashboard?tab=requests");
   // Built while the memberships existed; written after the purge.
   assert.ok(calls.indexOf("listPlanMembers") < calls.indexOf("sharedMember"));

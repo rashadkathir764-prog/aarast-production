@@ -286,7 +286,7 @@ Finder _button(String key) => find.byKey(ValueKey(key));
 void main() {
   // From the code review of the field-notes branch: the photo just picked
   // was drawn from its stored address, which the bucket keeps private, so
-  // the slot made to show the guest's view said «ما قدرنا نعرض الصورة».
+  // the slot made to show the guest's view said «لم نتمكن من عرض الصورة».
   // It is drawn from the picked file itself.
   testWidgets('a photo just picked is drawn in the preview', (tester) async {
     await _pump(
@@ -306,7 +306,7 @@ void main() {
       find.byKey(const ValueKey('invite-card-photo')),
     );
     expect(photo.image, isA<MemoryImage>());
-    expect(find.text('ما قدرنا نعرض الصورة الحين'), findsNothing);
+    expect(find.text('لم نتمكن من عرض الصورة الآن'), findsNothing);
     expect(_button('invite-save'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -404,7 +404,7 @@ void main() {
       {'freeText': 'حياكم الله'},
     ]);
     expect(_button('invite-go-send'), findsOneWidget);
-    expect(find.text('انحفظت البطاقة'), findsOneWidget);
+    expect(find.text('حُفظت البطاقة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -578,7 +578,7 @@ void main() {
     expect(go.onPressed, isNull, reason: 'nothing to send from yet');
     api.cardFails = false;
     api.card = const InvitationCard(hostLine: 'أم سلمى');
-    await tester.tap(find.text('جرّب مرة ثانية'));
+    await tester.tap(find.text('أعد المحاولة'));
     await tester.pumpAndSettle();
     expect(find.text('أم سلمى'), findsWidgets);
   });
@@ -617,7 +617,7 @@ void main() {
       {'hostLine': 'أبو محمد'},
     ]);
     expect(
-      find.text('انحفظت البطاقة في جوالك، وتوصل لما يرجع النت'),
+      find.text('حُفظت البطاقة في جوالك، وتصل حين يعود الاتصال'),
       findsOneWidget,
     );
   });
@@ -663,13 +663,13 @@ void main() {
       message,
       contains('*المقيل*\nالموعد: بعد العصر\nالمكان: بيت العريس'),
     );
-    expect(message, contains('نرجو تأكيد حضورك لكل مناسبة من الرابط:'));
+    expect(message, contains('ننتظر تأكيد حضورك لكل مناسبة من الرابط:'));
     expect(message, isNot(contains('الغداء')));
 
     // The page the link opens lists them too.
     await tester.tap(find.text('صفحة الدعوة'));
     await tester.pumpAndSettle();
-    expect(find.text('مثال: صفحة ياسر لما يفتح الرابط'), findsOneWidget);
+    expect(find.text('مثال: صفحة ياسر حين يفتح الرابط'), findsOneWidget);
     expect(find.text('بيت العريس'), findsWidgets);
     expect(find.textContaining('الغداء'), findsNothing);
   });

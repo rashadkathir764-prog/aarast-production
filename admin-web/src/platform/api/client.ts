@@ -199,8 +199,8 @@ function send(
   });
 }
 
-const connectionError = 'تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة ثانية.';
-const duplicateMessage = 'فيه واحد بنفس الاسم أو الرمز من قبل. غيّره ثم احفظ.';
+const connectionError = 'لم نتمكن من الاتصال بالخادم. تأكد من الإنترنت ثم أعد المحاولة.';
+const duplicateMessage = 'يوجد عنصر بالاسم أو الرمز نفسه. غيّره ثم احفظ.';
 
 async function parseResponse<T>(response: Response): Promise<T> {
   const payload = await readJson(response);
@@ -260,13 +260,13 @@ export const serverOlderMessage =
 function arabicMessage(message: string, status: number): string {
   if (arabicLetter.test(message)) return message;
   if (unknownRoute.test(message.trim())) return serverOlderMessage;
-  if (status === 400 || status === 422) return 'تعذّر الحفظ: راجع البيانات المدخلة ثم حاول مرة أخرى.';
+  if (status === 400 || status === 422) return 'لم يُحفظ التغيير. راجع البيانات المدخلة ثم أعد المحاولة.';
   if (status === 401) return 'انتهت الجلسة أو بيانات الدخول غير صحيحة. سجّل الدخول من جديد.';
   if (status === 403) return 'لا تملك صلاحية لهذا الإجراء.';
   if (status === 404) return 'العنصر غير موجود أو لم يعد متاحًا. حدّث الصفحة.';
-  if (status === 409) return 'تغيّرت البيانات قبل الحفظ. حدّث الصفحة ثم حاول مرة أخرى.';
-  if (status === 429) return 'طلبات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.';
-  if (status >= 500) return 'حدث خطأ في الخادم. حاول بعد قليل.';
+  if (status === 409) return 'تغيّرت البيانات قبل الحفظ. حدّث الصفحة ثم أعد المحاولة.';
+  if (status === 429) return 'طلبات كثيرة في وقت قصير. انتظر قليلًا ثم أعد المحاولة.';
+  if (status >= 500) return 'لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.';
   return fallbackError;
 }
 
@@ -284,4 +284,4 @@ function extractErrorCode(payload: unknown): string | undefined {
     : undefined;
 }
 
-const fallbackError = 'تعذر تنفيذ الطلب. تأكد من تشغيل الخادم ثم حاول مرة أخرى.';
+const fallbackError = 'لم نتمكن من تنفيذ الطلب. تأكد من تشغيل الخادم ثم أعد المحاولة.';

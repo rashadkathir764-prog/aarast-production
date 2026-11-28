@@ -156,15 +156,15 @@ void main() {
     expect(find.text('الحجوزات'), findsOneWidget);
     expect(find.text('محجوز'), findsOneWidget);
     expect(
-      find.text('أكدوا 15 أكتوبر · نذكّركم قبل بأسبوع وبيوم'),
+      find.text('أكدوا 15 أكتوبر · نذكّركم قبله بأسبوع وبيوم'),
       findsOneWidget,
     );
     expect(find.text('ينتظر تأكيدهم'), findsOneWidget);
     expect(find.text('طلبت أمس'), findsOneWidget);
-    expect(find.text('اعتذر المزود'), findsOneWidget);
+    expect(find.text('اعتذر المزوّد'), findsOneWidget);
     expect(find.text('اعتذر: مشغول ذاك اليوم'), findsOneWidget);
     expect(find.text('ملغي'), findsOneWidget);
-    expect(find.text('لغيته أنت أمس'), findsOneWidget);
+    expect(find.text('ألغيته أنت أمس'), findsOneWidget);
     // «ذكّرهم» is dropped: the provider has nothing to receive it.
     expect(find.text('ذكّرهم'), findsNothing);
 
@@ -199,7 +199,7 @@ void main() {
   ) async {
     final (marketplace, _) = await _pump(tester);
 
-    await tester.tap(find.text('اطلب حجز مرة ثانية'));
+    await tester.tap(find.text('اطلب الحجز مجددًا'));
     await tester.pumpAndSettle();
     expect(find.text('نطلب الحجز؟'), findsOneWidget);
     expect(marketplace.asked, isEmpty);
@@ -218,7 +218,7 @@ void main() {
       'offered and the card says who can', (tester) async {
     await _pump(tester, summary: _Summary(managesMoney: false));
 
-    expect(find.text('اطلب حجز مرة ثانية'), findsNothing);
+    expect(find.text('اطلب الحجز مجددًا'), findsNothing);
     expect(
       find.byKey(const ValueKey('booking-ask-again-by-money-booking-cancel')),
       findsOneWidget,
@@ -230,7 +230,7 @@ void main() {
   ) async {
     await _pump(tester, summary: _Summary(managesMoney: true));
 
-    expect(find.text('اطلب حجز مرة ثانية'), findsOneWidget);
+    expect(find.text('اطلب الحجز مجددًا'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('booking-ask-again-by-money-booking-cancel')),
       findsNothing,
@@ -256,17 +256,17 @@ void main() {
       ],
     );
 
-    expect(find.textContaining('لغيته أنت'), findsNothing);
+    expect(find.textContaining('ألغيته أنت'), findsNothing);
     expect(find.text('ملغي'), findsNothing);
-    expect(find.text('ما صار'), findsOneWidget);
-    expect(find.text('قالوا إنهم ما حضروا'), findsOneWidget);
+    expect(find.text('لم يتمّ'), findsOneWidget);
+    expect(find.text('قالوا إنهم لم يحضروا'), findsOneWidget);
     // Their own absence leaves the review open (RA-BE-46).
     expect(
       find.byKey(const ValueKey('booking-rate-booking-absent')),
       findsOneWidget,
     );
     expect(find.text('انتهى'), findsOneWidget);
-    expect(find.text('انتهى الطلب، المزود موقوف مؤقتًا'), findsOneWidget);
+    expect(find.text('انتهى الطلب، المزوّد موقوف مؤقتًا'), findsOneWidget);
     // B-42: it may be asked again once he is back.
     expect(
       find.byKey(const ValueKey('booking-ask-again-booking-stopped')),
@@ -311,7 +311,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('ما حجزت عند أحد بعد'), findsOneWidget);
+    expect(find.text('لم تحجز عند أحد بعد'), findsOneWidget);
   });
 
   // RA-MO-260 (D87): a copy on the phone was shown as if it were current.
@@ -352,7 +352,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('ما حجزت عند أحد بعد'), findsNothing);
+    expect(find.text('لم تحجز عند أحد بعد'), findsNothing);
     expect(find.byKey(const ValueKey('journey-list-loading')), findsOneWidget);
   });
 }

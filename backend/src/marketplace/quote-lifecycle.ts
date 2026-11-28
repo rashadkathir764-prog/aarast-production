@@ -1,6 +1,7 @@
 import { ConflictException } from '@nestjs/common';
 import { Prisma, QuoteRequestStatus } from '@prisma/client';
 import type { ConversationLifecyclePort } from '../modules/messaging/public/conversation-lifecycle.port';
+import { dayCountWords } from '../shared-kernel/voice/day-words';
 import {
   findQuoteOfferConversation,
   findQuoteRequestConversation,
@@ -166,7 +167,7 @@ export function assertQuoteRequestAnswerable(
 function quoteRequestExpired(): ConflictException {
   return new ConflictException({
     code: 'QUOTE_REQUEST_EXPIRED',
-    message: `انتهى هذا الطلب: مرت ${QUOTE_REQUEST_ANSWER_DAYS} أيام بدون رد.`,
+    message: `انتهى هذا الطلب بعد ${dayCountWords(QUOTE_REQUEST_ANSWER_DAYS)} دون رد.`,
   });
 }
 

@@ -73,7 +73,7 @@ class _GuestGroupsSheetState extends State<GuestGroupsSheet> {
         title: Text('حذف مجموعة «${group.name}»؟'),
         content: Text(
           count == 0
-              ? context.planWord('ما فيها ضيوف.', 'ما فيها ضيفات.')
+              ? context.planWord('لا ضيوف فيها.', 'لا ضيفات فيها.')
               : context.planWord(
                   'ضيوفها ($count) يبقون في قائمتك بدون مجموعة.',
                   'ضيفاتها ($count) يبقين في قائمتك بدون مجموعة.',
@@ -89,7 +89,7 @@ class _GuestGroupsSheetState extends State<GuestGroupsSheet> {
               backgroundColor: AarastV3Color.danger,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(context.say('شيل المجموعة', 'شيلي المجموعة')),
+            child: Text(context.say('احذف المجموعة', 'احذفي المجموعة')),
           ),
         ],
       ),
@@ -105,7 +105,7 @@ class _GuestGroupsSheetState extends State<GuestGroupsSheet> {
       subtitle:
           '${context.say('رتّب', 'رتّبي')} '
           '${GuestWords.of(context).yourGuests}: '
-          '${context.planWord('الأهل، الأصحاب، زملاء الشغل…', 'الأهل، الصاحبات، زميلات الشغل…')}',
+          '${context.planWord('الأهل، الأصدقاء، زملاء العمل…', 'الأهل، الصديقات، زميلات العمل…')}',
       children: [
         JourneyBox(
           padding: EdgeInsets.zero,
@@ -128,7 +128,7 @@ class _GuestGroupsSheetState extends State<GuestGroupsSheet> {
                   trailing: group.editable
                       ? IconButton(
                           tooltip:
-                              '${context.say('شيل', 'شيلي')} مجموعة ${group.name}',
+                              '${context.say('احذف', 'احذفي')} مجموعة ${group.name}',
                           onPressed: widget.saving
                               ? null
                               : () => _delete(group),
@@ -179,9 +179,9 @@ class _GuestGroupsSheetState extends State<GuestGroupsSheet> {
         Text(
           // D14 of the closing round: the guests are the plan's side, the
           // tap is the reader's.
-          '${context.planWord('شيل المجموعة ما يشيل ضيوفها، ينقلهم', 'شيل المجموعة ما يشيل ضيفاتها، ينقلهن')} '
+          '${context.planWord('حذف المجموعة لا يحذف ضيوفها، بل ينقلهم إلى', 'حذف المجموعة لا يحذف ضيفاتها، بل ينقلهن إلى')} '
           '«بدون مجموعة». '
-          '${context.say('اضغط على مجموعة تغيّر اسمها.', 'اضغطي على مجموعة تغيّرين اسمها.')}',
+          '${context.say('اضغط على مجموعة لتغيّر اسمها.', 'اضغطي على مجموعة لتغيّري اسمها.')}',
           style: JourneyType.of(
             JourneyType.small,
             color: AarastV3Color.textMuted,

@@ -90,7 +90,7 @@ void main() {
     expect(otp!.phone, _phone);
     expect(otp.purpose, purpose);
     expect(otp.isDeliveryConfirmed, isFalse);
-    expect(otp.noticeMessage, contains('ما وصلنا رد'));
+    expect(otp.noticeMessage, contains('لم يصلنا رد'));
     expect(otp.noticeMessage, isNot(contains('الخادم')));
     expect(auth.otpRequest, same(otp));
     expect(auth.errorMessage, isNull);
@@ -105,7 +105,7 @@ void main() {
   }) {
     expect(otp, isNotNull, reason: 'the code already sent is reopened');
     expect(otp!.purpose, purpose);
-    expect(otp.noticeMessage, contains('لسا شغال'));
+    expect(otp.noticeMessage, contains('ما زال صالحًا'));
     expect(auth.errorMessage, isNull);
     expect(auth.errorCode, isNull);
   }
@@ -149,7 +149,7 @@ void main() {
         expect(auth.failedOffline, isTrue);
         expect(
           auth.errorMessage,
-          'ما قدرنا نرسل الرمز. تأكد من النت وجرّب مرة ثانية.',
+          'لم نتمكن من إرسال الرمز. تحقّق من الاتصال ثم أعد المحاولة.',
         );
         expect(storage.recalledCodeRequest(), isNull);
       },
@@ -261,7 +261,7 @@ void main() {
       final asked = await auth.requestPhoneChange(_phone);
 
       expect(asked.error, isNull);
-      expect(asked.notice, contains('ما وصلنا رد'));
+      expect(asked.notice, contains('لم يصلنا رد'));
     });
 
     test('a new number\'s code refused within the minute reopens the '
@@ -274,7 +274,7 @@ void main() {
       final second = await auth.requestPhoneChange(_phone);
 
       expect(second.error, isNull);
-      expect(second.notice, contains('لسا شغال'));
+      expect(second.notice, contains('ما زال صالحًا'));
     });
 
     test('a new number\'s code with no connection stays on the number '

@@ -1381,7 +1381,7 @@ test("C-1: a committed 5xx resent after the in-flight window is a coded 409 the 
   assert.equal(answer.code, "IDEMPOTENCY_OUTCOME_UNKNOWN");
   assert.equal(
     answer.message,
-    "ما ندري إذا انحفظ هذا التعديل. شيك وإذا ما انحفظ سوّه من جديد",
+    "لا نعرف إن كان هذا التعديل قد حُفظ. يلزم التحقق منه، وإعادته إن لم يُحفظ.",
   );
   assert.equal(executions.count, 1, "the resend did not run the work again");
   assert.equal(

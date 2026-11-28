@@ -93,7 +93,7 @@ function ChatReports() {
         next.items.some((report) => report.id === current) ? current : next.items[0]?.id ?? null,
       );
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل البلاغات.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل البلاغات.');
     }
   }, [page]);
 
@@ -144,7 +144,7 @@ function ChatReports() {
       {result === null && !error ? <DeskNote>لحظة، نحمّل البلاغات…</DeskNote> : null}
       {result && result.items.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه بلاغ مفتوح.</DeskNote>
+          <DeskNote>لا بلاغ مفتوح.</DeskNote>
         </Panel>
       ) : null}
       {result && result.items.length > 0 ? (
@@ -183,7 +183,7 @@ function ChatReports() {
                       <Link to={`/providers/${selected.conversation.provider.id}`}>
                         {selected.conversation.provider.businessName}
                       </Link>{' '}
-                      (المزود نفسه) · المبلّغ عنه:{' '}
+                      (المزوّد نفسه) · المبلّغ عنه:{' '}
                       {selected.reported.user ? (
                         <>
                           {customerLink(selected.reported.user)}
@@ -213,12 +213,12 @@ function ChatReports() {
                       <ConfirmDialog
                         title={`إيقاف ${reportedProvider.businessName}`}
                         effects={[
-                          'يختفي من الدليل وما توصله طلبات جديدة.',
-                          'يوصله السبب، ويقدر يتواصل مع الدعم.',
+                          'يختفي من الدليل ولا تصله طلبات جديدة.',
+                          'يصله السبب، ويمكنه التواصل مع الدعم.',
                         ]}
                         needsNote
                         noteMaxLength={2000} // AdminReviewActionDto.reason
-                        noteLabel="السبب (يوصل المزود)"
+                        noteLabel="السبب (يصل إلى المزوّد)"
                         confirmLabel="أوقف"
                         confirmTone="coral"
                         trigger={<DeskButton tone="coral">إيقاف</DeskButton>}
@@ -241,18 +241,18 @@ function ChatReports() {
                   <div className="desk-report__actions">
                     {(
                       [
-                        ['REVIEWED', 'تمت المراجعة', 'تمت مراجعة البلاغ', 'teal'],
-                        ['DISMISSED', 'ما فيه شيء', 'ما فيه شيء في البلاغ', 'soft'],
+                        ['REVIEWED', 'عولج', 'عولج البلاغ', 'teal'],
+                        ['DISMISSED', 'لا مخالفة', 'لا مخالفة في البلاغ', 'soft'],
                       ] as const
                     ).map(([status, label, title, tone]) => (
                       <ConfirmDialog
                         key={status}
                         title={title}
-                        effects={['يتقفل البلاغ ويطلع من المفتوحة.', 'يوصل المبلّغ السبب في تنبيه.']}
+                        effects={['يُغلق البلاغ ويخرج من المفتوحة.', 'يصل السبب إلى المبلّغ في إشعار.']}
                         needsNote
                         noteMaxLength={500} // CONVERSATION_REPORT_CLOSING_NOTE_MAX_LENGTH
-                        noteLabel="السبب (يوصل المبلّغ)"
-                        confirmLabel="اقفل البلاغ"
+                        noteLabel="السبب (يصل إلى المبلّغ)"
+                        confirmLabel="أغلق البلاغ"
                         trigger={<DeskButton tone={tone}>{label}</DeskButton>}
                         onConfirm={(note) => close(selected, status, note)}
                       />

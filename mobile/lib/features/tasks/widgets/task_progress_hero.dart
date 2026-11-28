@@ -28,15 +28,15 @@ class TaskProgressHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // One and two are said in their word, without the figure, as the home
-    // says «يومين على عرسك».
+    // says «يومان على عرسك».
     final word = switch (open) {
-      0 => 'ما فيه مهام باقية',
-      1 => 'مهمة وحدة باقية',
-      2 => 'مهمتين باقية',
+      0 => 'لا مهام باقية',
+      1 => 'مهمة واحدة باقية',
+      2 => 'مهمتان باقيتان',
       _ => arabicCountWord(
         open,
         one: 'مهمة باقية',
-        two: 'مهمتين باقية',
+        two: 'مهمتان باقيتان',
         few: 'مهام باقية',
         many: 'مهمة باقية',
       ),
@@ -46,7 +46,7 @@ class TaskProgressHero extends StatelessWidget {
         : arabicCount(
             late,
             one: 'واحدة متأخرة',
-            two: 'ثنتين متأخرة',
+            two: 'اثنتان متأخرتان',
             few: 'متأخرة',
             many: 'متأخرة',
           );
@@ -54,24 +54,23 @@ class TaskProgressHero extends StatelessWidget {
       key: const ValueKey('tasks-hero'),
       figure: open > 2 ? '$open' : null,
       title: word,
-      subtitle: 'خلصت $done من ${taskCountLabel(total)}',
+      subtitle: 'أُنجز $done من ${taskCountLabel(total)}',
       tag: lateLabel == null
           ? null
           : JourneyHeroTag(
               key: const ValueKey('tasks-hero-late'),
               label: lateLabel,
             ),
-      semanticLabel:
-          '${open == 0 ? word : '${taskCountLabel(open)} باقية'}، خلصت $done من $total',
+      semanticLabel: '${open > 2 ? '$open ' : ''}$word، أُنجز $done من $total',
       footer: JourneyHeroBar(value: total == 0 ? 0 : done / total),
     );
   }
 }
 
-/// «مهمة وحدة», «مهمتين», «5 مهام», «12 مهمة».
+/// «مهمة واحدة», «مهمتين», «5 مهام», «12 مهمة»: the form after «من».
 String taskCountLabel(int count) => arabicCount(
   count,
-  one: 'مهمة وحدة',
+  one: 'مهمة واحدة',
   two: 'مهمتين',
   few: 'مهام',
   many: 'مهمة',

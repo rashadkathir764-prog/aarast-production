@@ -47,7 +47,7 @@ const viewerFather = ParticipantPersona(
   phone: '777000104',
   name: 'الوالد',
   // One name per role everywhere: the viewer is «يشوف بس».
-  roleLine: 'أنت تشوف بس',
+  roleLine: 'أنت تشاهد فقط',
   managesTasks: false,
   managesGuests: false,
   managesProviders: false,
@@ -129,17 +129,17 @@ Future<void> runParticipantWalk(
       walk.expectSee('رتّب الغداء', why: 'مهمته المتأخرة');
     } else {
       // D52: x06 without its controls, from the plan's own tasks.
-      walk.expectSee('الخطوة الجاية', why: 'خطوة الخطة الجاية');
+      walk.expectSee('الخطوة التالية', why: 'خطوة الخطة الجاية');
       walk.expectSee('حدد موعد عقد القران', why: 'أقرب مهمة مفتوحة في الخطة');
       walk.expectSee('مهام الخطة');
-      walk.expectSee('خلصت 12 من 20', why: 'تقدّم الخطة الحقيقي');
+      walk.expectSee('أُنجز 12 من 20', why: 'تقدّم الخطة الحقيقي');
       walk.expectNotSee('أنت يشوف بس', why: 'عربي مكسور');
     }
   });
 
   await walk.step('q07_money_locked', 'المال: مقفول', () async {
     await walk.tab('المال');
-    walk.expectSee('ما عندك صلاحية تشوف المال');
+    walk.expectSee('ليست عندك صلاحية رؤية المال');
     noPrivateMoney();
   });
 
@@ -157,7 +157,7 @@ Future<void> runParticipantWalk(
         why: 'الدور اسمه «يشوف بس» ومع ذلك المهام مقفولة كلها (D52)',
       );
       // D52: all the plan's tasks, read only.
-      walk.expectSee('خلصت 12 من 20', why: 'المهام 12 من 20');
+      walk.expectSee('أُنجز 12 من 20', why: 'المهام 12 من 20');
       walk.expectSee('حدد موعد عقد القران');
       walk.expectSee('متأخرة', why: 'مهمة متأخرة وحدة');
       walk.expectSee('التعديل عند العريس', why: 'يقال له إنه يتابع بس');
@@ -231,7 +231,7 @@ Future<void> runParticipantWalk(
     } else {
       // q16: the plan's bookings by day and status, no price.
       walk.expectNotSee('الطلبات والعروض خاصة');
-      walk.expectSee('تشوف بس');
+      walk.expectSee('للاطلاع فقط');
       walk.expectSee('الأسعار والعروض عند العريس');
       walk.expectSee('قاعة سبأ', why: 'القاعة المحجوزة');
       walk.expectSee('محجوز');

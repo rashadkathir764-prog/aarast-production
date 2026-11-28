@@ -39,7 +39,7 @@ class _Greeting extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    first.isEmpty ? 'أهلًا فيك' : 'أهلًا $first',
+                    first.isEmpty ? 'أهلًا بك' : 'أهلًا $first',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: JourneyType.of(
@@ -80,7 +80,7 @@ class _Greeting extends StatelessWidget {
               JourneyRoundButton(
                 key: const ValueKey('participant-notifications'),
                 icon: LucideIcons.bell,
-                tooltip: unread > 0 ? 'التنبيهات، $unread جديدة' : 'التنبيهات',
+                tooltip: unread > 0 ? 'الإشعارات، $unread جديدة' : 'الإشعارات',
                 onPressed: onNotifications,
               ),
               if (unread > 0)
@@ -147,7 +147,7 @@ class _CountHero extends StatelessWidget {
     final String line;
     final String? figure;
     if (day == null || count == null) {
-      line = 'الموعد لسا ما ثبت';
+      line = 'الموعد لم يُحدَّد بعد';
       figure = null;
     } else if (count > 2) {
       // «7 أيام», «11 يومًا», «105 أيام»: the app's one counting rule
@@ -155,17 +155,17 @@ class _CountHero extends StatelessWidget {
       line = '${arabicDayWord(count)} على العرس';
       figure = '$count';
     } else if (count == 2) {
-      line = 'يومين على العرس';
+      line = 'يومان على العرس';
       figure = null;
     } else if (count == 1) {
-      line = 'العرس بكرة';
+      line = 'العرس غدًا';
       figure = null;
     } else {
       line = 'العرس تم، ألف مبروك';
       figure = null;
     }
     final detail = day == null
-        ? 'لما يثبّته ${voice.owner} يطلع هنا'
+        ? '${voice.verb('حين يحدّده', 'حين تحدّده')} ${voice.owner} يظهر هنا'
         : formatArabicWeekdayDayMonth(day);
     // Rashad 2026-11-18 («كل المسارات»): the owner's hero, the same look
     // and size, in the plan's own colour; it was a flat box with a smaller
@@ -346,7 +346,7 @@ class _NextTaskCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${heading ?? 'الخطوة الجاية'} · ${taskWhenLabel(task)}',
+                        '${heading ?? 'الخطوة التالية'} · ${taskWhenLabel(task)}',
                         style: JourneyType.of(
                           JourneyType.small,
                           weight: JourneyType.bold,
@@ -383,7 +383,7 @@ class _NextTaskCard extends StatelessWidget {
               children: [
                 JourneyButton(
                   key: const ValueKey('participant-next-done'),
-                  label: 'خلصت',
+                  label: context.say('أنجزتها', 'أنجزتِها'),
                   loading: busy,
                   onPressed: done,
                 ),
@@ -455,7 +455,7 @@ class _ChangeCard extends StatelessWidget {
         'تسجيل المال',
       if (!before.canManageTasks && after.canManageTasks) 'المهام',
       if (!before.canManageGuests && after.canManageGuests) 'الضيوف',
-      if (!before.canManageProviders && after.canManageProviders) 'المزودين',
+      if (!before.canManageProviders && after.canManageProviders) 'المزوّدين',
       if (!before.canInviteMembers && after.canInviteMembers) 'إضافة المشاركين',
       if (!before.canEditPlan && after.canEditPlan) 'تعديل بيانات الخطة',
     ];
@@ -466,41 +466,42 @@ class _ChangeCard extends StatelessWidget {
         'تسجيل المال',
       if (before.canManageTasks && !after.canManageTasks) 'المهام',
       if (before.canManageGuests && !after.canManageGuests) 'الضيوف',
-      if (before.canManageProviders && !after.canManageProviders) 'المزودين',
+      if (before.canManageProviders && !after.canManageProviders) 'المزوّدين',
       if (before.canInviteMembers && !after.canInviteMembers) 'إضافة المشاركين',
       if (before.canEditPlan && !after.canEditPlan) 'تعديل بيانات الخطة',
     ];
     final owner = voice.owner;
     // J2-20: said to the reader as who they are.
     final say = context.say;
-    final private = 'المصادر والسلف تبقى خاصة ${voice.bride ? 'فيها' : 'فيه'}.';
+    final private = 'المصادر والسُّلف تبقى خاصة ${voice.bride ? 'بها' : 'به'}.';
     final String title;
     final String body;
     if (opened.length == 1 && closed.isEmpty) {
       title = '$owner ${voice.verb('فتح', 'فتحت')} لك ${opened.single}';
       body = switch (opened.single) {
         'المال' when after.canManageMoney => say(
-          'تقدر الحين تشوف المال وتسجّل الدفعات. $private',
-          'تقدرين الحين تشوفين المال وتسجّلين الدفعات. $private',
+          'يمكنك الآن عرض المال وتسجيل الدفعات. $private',
+          'يمكنكِ الآن عرض المال وتسجيل الدفعات. $private',
         ),
         'المال' => say(
-          'تقدر الحين تشوف المال. $private',
-          'تقدرين الحين تشوفين المال. $private',
+          'يمكنك الآن عرض المال. $private',
+          'يمكنكِ الآن عرض المال. $private',
         ),
         'تسجيل المال' => say(
-          'تقدر الحين تسجّل الدفعات. $private',
-          'تقدرين الحين تسجّلين الدفعات. $private',
+          'يمكنك الآن تسجيل الدفعات. $private',
+          'يمكنكِ الآن تسجيل الدفعات. $private',
         ),
         final section => _open(section, say),
       };
     } else if (closed.length == 1 && opened.isEmpty) {
-      title = '$owner ${voice.verb('قفل', 'قفلت')} عنك ${closed.single}';
-      body = 'اللي سجّلته قبل يبقى باسمك.';
+      title = '$owner ${voice.verb('أغلق', 'أغلقت')} عنك ${closed.single}';
+      body = 'ما سجّلته من قبل يبقى باسمك.';
     } else {
       title = '$owner ${voice.verb('غيّر', 'غيّرت')} صلاحياتك';
+      // After «صلاحية» each name is in the genitive («صلاحية المزوّدين»).
       body = [
-        if (opened.isNotEmpty) 'صار مفتوح لك: ${opened.join('، ')}.',
-        if (closed.isNotEmpty) 'وما عاد مفتوح: ${closed.join('، ')}.',
+        if (opened.isNotEmpty) 'صارت لك صلاحية: ${opened.join('، ')}.',
+        if (closed.isNotEmpty) 'ولم تعد لك صلاحية: ${closed.join('، ')}.',
       ].join(' ');
     }
     return JourneyBox(
@@ -549,16 +550,16 @@ class _ChangeCard extends StatelessWidget {
     String Function(String masculine, String feminine) say,
   ) => switch (section) {
     'إضافة المشاركين' => say(
-      'تقدر الحين تضيف ناس للخطة من «حسابي».',
-      'تقدرين الحين تضيفين ناس للخطة من «حسابي».',
+      'يمكنك الآن إضافة مشاركين إلى الخطة من «حسابي».',
+      'يمكنكِ الآن إضافة مشاركين إلى الخطة من «حسابي».',
     ),
     'تعديل بيانات الخطة' => say(
-      'تقدر الحين تعدّل بيانات الخطة.',
-      'تقدرين الحين تعدّلين بيانات الخطة.',
+      'يمكنك الآن تعديل بيانات الخطة.',
+      'يمكنكِ الآن تعديل بيانات الخطة.',
     ),
     final name => say(
-      'تقدر الحين تشتغل على $name، تلقاها في التبويبات تحت.',
-      'تقدرين الحين تشتغلين على $name، تلقينها في التبويبات تحت.',
+      'يمكنك الآن العمل على $name، وتجدها في التبويبات أسفل الشاشة.',
+      'يمكنكِ الآن العمل على $name، وتجدينها في التبويبات أسفل الشاشة.',
     ),
   };
 }

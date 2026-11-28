@@ -145,8 +145,8 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
                         ? '${_plain(total)} · فيها المهر'
                         : 'الميزانية فيها المهر')
                   : total > 0
-                  ? '${_plain(total)} لعرسك · المهر لحاله'
-                  : 'المهر لحاله، برا الميزانية',
+                  ? '${_plain(total)} لعرسك · المهر وحده'
+                  : 'المهر وحده، خارج الميزانية',
               onBack: () => _close(false),
             ),
           ),
@@ -171,7 +171,7 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
                   reserve: total <= 0
                       ? null
                       : reserve == 0
-                      ? 'ما فيه'
+                      ? 'لا شيء'
                       : _plain(reserve.abs()),
                   over: total > 0 && reserve < 0,
                   onTap: _editTotal,
@@ -195,8 +195,8 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
                     phase: JourneyListPhase.empty,
                     section: JourneySection.money,
                     emptyIcon: LucideIcons.tags,
-                    emptyTitle: 'ما فيه بنود بعد',
-                    emptyAction: context.say('أضف بند', 'أضيفي بند'),
+                    emptyTitle: 'لا بنود بعد',
+                    emptyAction: context.say('أضف بندًا', 'أضيفي بندًا'),
                     onEmptyAction: () async {
                       await context.push<Object?>(
                         AppRouter.moneyCategoryCreate(widget.weddingPlanId),
@@ -225,8 +225,8 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
                 if (_rows.isNotEmpty)
                   Text(
                     context.say(
-                      'اضغط أي بند وغيّر رقمه، والاحتياط يتعدل لحاله.',
-                      'اضغطي أي بند وغيّري رقمه، والاحتياط يتعدل لحاله.',
+                      'اضغط أي بند وغيّر رقمه، والاحتياط يتعدّل وحده.',
+                      'اضغطي أي بند وغيّري رقمه، والاحتياط يتعدّل وحده.',
                     ),
                     style: JourneyType.of(
                       JourneyType.small,
@@ -237,7 +237,7 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
                   alignment: AlignmentDirectional.centerStart,
                   child: JourneyTextAction(
                     key: const ValueKey('money-budget-add-category'),
-                    label: context.say('أضف بند', 'أضيفي بند'),
+                    label: context.say('أضف بندًا', 'أضيفي بندًا'),
                     icon: LucideIcons.plus,
                     color: context.accent.primary,
                     onPressed: _openCategoryCreate,
@@ -299,12 +299,12 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
             title: 'ميزانيتك',
             subtitle: _asked
                 ? 'كم تقريبًا، وهل فيها المهر'
-                : 'المهر لحاله، برا الميزانية',
+                : 'المهر وحده، خارج الميزانية',
             // Pinned under what scrolls: with the mahr's question the sheet
-            // is taller than a 320 phone at 1.3, and «تمام» fell off it.
+            // is taller than a 320 phone at 1.3, and «تم» fell off it.
             bottom: JourneyButton(
               key: const ValueKey('money-budget-total-done'),
-              label: 'تمام',
+              label: 'تم',
               expand: true,
               large: true,
               onPressed: () {
@@ -348,7 +348,7 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
               if (currencyLocked)
                 Text(
                   // RA-BE-23: an agreement or a source (the mahr) fixes it.
-                  'العملة ${currencySpokenLabelAr(_currency)}، ثابتة بعد ما يتسجّل فيها مال',
+                  'العملة ${currencySpokenLabelAr(_currency)}، ثابتة بعد أن سُجّل بها مال',
                   key: const ValueKey('money-budget-currency-locked'),
                   style: JourneyType.of(
                     JourneyType.small,
@@ -411,8 +411,8 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
           return JourneySheetBody(
             title: row.name,
             subtitle: context.say(
-              'كم تحط له من ميزانية عرسك؟',
-              'كم تحطين له من ميزانية عرسك؟',
+              'كم تخصص له من ميزانية عرسك؟',
+              'كم تخصصين له من ميزانية عرسك؟',
             ),
             children: [
               JourneyTextField(
@@ -439,7 +439,7 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
               const SizedBox(height: AarastV3Space.x4),
               JourneyButton(
                 key: const ValueKey('money-budget-share-done'),
-                label: 'تمام',
+                label: 'تم',
                 expand: true,
                 large: true,
                 onPressed: () => Navigator.of(sheetContext).pop(),
@@ -549,20 +549,20 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
     }
     if (total <= 0 && _rows.isEmpty) {
       return context.say(
-        'حدد ميزانية أو أضف بند قبل الحفظ',
-        'حددي ميزانية أو أضيفي بند قبل الحفظ',
+        'حدد ميزانية أو أضف بندًا قبل الحفظ',
+        'حددي ميزانية أو أضيفي بندًا قبل الحفظ',
       );
     }
     final names = <String>{};
     for (final row in _rows) {
       if (!names.add(_normalizedCategoryName(row.name))) {
-        return 'فيه بندين بنفس الاسم';
+        return 'هناك بندان بالاسم نفسه';
       }
     }
     if (total <= 0 && allocated > 0) {
       return context.say(
-        'حدد ميزانية عرسك أول، بعدين وزّعها على البنود',
-        'حددي ميزانية عرسك أول، بعدين وزّعيها على البنود',
+        'حدد ميزانية عرسك أولًا، ثم وزّعها على البنود',
+        'حددي ميزانية عرسك أولًا، ثم وزّعيها على البنود',
       );
     }
     if (total > 0 && allocated > total) {
@@ -575,7 +575,7 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
     if (total > 0 &&
         allocated > room &&
         allocated > moneyValue(provider.summary.budget.allocated)) {
-      return 'المهر ${_plain(_mahrTaken(provider))} من الميزانية، و${context.say('وزّعت', 'وزّعتِ')} ${_plain(allocated)}، أكثر من اللي يبقى بعده بـ ${_plain(allocated - room)}';
+      return 'المهر ${_plain(_mahrTaken(provider))} من الميزانية، و${context.say('وزّعت', 'وزّعتِ')} ${_plain(allocated)}، أكثر مما يبقى بعده بـ ${_plain(allocated - room)}';
     }
     return null;
   }
@@ -618,13 +618,13 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
     if (!ok) {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما انحفظ التوزيع',
+        provider.errorMessage ?? 'لم يُحفظ التوزيع',
       );
       return;
     }
     await _draft?.clear();
     if (!mounted) return;
-    AarastFormSuccess.show(context, message: 'انحفظ التوزيع');
+    AarastFormSuccess.show(context, message: 'حُفظ التوزيع');
     _close(true);
   }
 

@@ -23,7 +23,7 @@ type ActionWords = { label: string; target: Kind };
 
 /** The route templates the audit interceptor records, in the designs' words. */
 const ACTIONS: Array<[string, RegExp, ActionWords]> = [
-  ['POST', /^\/admin\/providers$/, { label: 'أضاف مزود بلا حساب', target: '—' }],
+  ['POST', /^\/admin\/providers$/, { label: 'أضاف مزوّدًا بلا حساب', target: '—' }],
   ['PATCH', /^\/admin\/providers\/:id\/approve$/, { label: 'اعتمد', target: 'provider' }],
   ['PATCH', /^\/admin\/providers\/:id\/reject$/, { label: 'رفض', target: 'provider' }],
   ['PATCH', /^\/admin\/providers\/:id\/request-changes$/, { label: 'طلب تعديل', target: 'provider' }],
@@ -35,19 +35,19 @@ const ACTIONS: Array<[string, RegExp, ActionWords]> = [
   ['PATCH', /^\/admin\/services\/:id$/, { label: 'عدّل خدمة', target: 'خدمة' }],
   ['DELETE', /^\/admin\/services\/:id$/, { label: 'أوقف خدمة', target: 'خدمة' }],
   ['PATCH', /^\/admin\/reviews\/:id\/status$/, { label: 'غيّر حالة تقييم', target: 'تقييم' }],
-  ['DELETE', /^\/admin\/reviews\/:id$/, { label: 'أخفى تقييم', target: 'تقييم' }],
-  ['PATCH', /^\/admin\/conversation-reports\/:id\/status$/, { label: 'قفل بلاغ', target: 'بلاغ' }],
-  ['PATCH', /^\/admin\/notifications\/:id\/read$/, { label: 'علّم إشعار مقروء', target: 'إشعار' }],
-  ['PATCH', /^\/admin\/notifications\/:id\/archive$/, { label: 'أرشف إشعار', target: 'إشعار' }],
-  ['DELETE', /^\/admin\/notifications\/:id$/, { label: 'حذف إشعار', target: 'إشعار' }],
-  ['POST', /^\/admin\/provider-categories$/, { label: 'أضاف قسم', target: '—' }],
-  ['PATCH', /^\/admin\/provider-categories\/:id$/, { label: 'عدّل قسم', target: 'قسم' }],
-  ['DELETE', /^\/admin\/provider-categories\/:id$/, { label: 'عطّل قسم', target: 'قسم' }],
+  ['DELETE', /^\/admin\/reviews\/:id$/, { label: 'أخفى تقييمًا', target: 'تقييم' }],
+  ['PATCH', /^\/admin\/conversation-reports\/:id\/status$/, { label: 'أغلق بلاغًا', target: 'بلاغ' }],
+  ['PATCH', /^\/admin\/notifications\/:id\/read$/, { label: 'علّم إشعارًا مقروءًا', target: 'إشعار' }],
+  ['PATCH', /^\/admin\/notifications\/:id\/archive$/, { label: 'أرشف إشعارًا', target: 'إشعار' }],
+  ['DELETE', /^\/admin\/notifications\/:id$/, { label: 'حذف إشعارًا', target: 'إشعار' }],
+  ['POST', /^\/admin\/provider-categories$/, { label: 'أضاف قسمًا', target: '—' }],
+  ['PATCH', /^\/admin\/provider-categories\/:id$/, { label: 'عدّل قسمًا', target: 'قسم' }],
+  ['DELETE', /^\/admin\/provider-categories\/:id$/, { label: 'عطّل قسمًا', target: 'قسم' }],
   ['POST', /^\/admin\/cities$/, { label: 'أضاف مدينة', target: '—' }],
   ['PATCH', /^\/admin\/cities\/:id$/, { label: 'عدّل مدينة', target: 'مدينة' }],
   ['DELETE', /^\/admin\/cities\/:id$/, { label: 'عطّل مدينة', target: 'مدينة' }],
-  ['PATCH', /^\/admin\/users\/:id\/activate$/, { label: 'فعّل حساب', target: 'user' }],
-  ['PATCH', /^\/admin\/users\/:id\/disable$/, { label: 'عطّل حساب', target: 'user' }],
+  ['PATCH', /^\/admin\/users\/:id\/activate$/, { label: 'فعّل حسابًا', target: 'user' }],
+  ['PATCH', /^\/admin\/users\/:id\/disable$/, { label: 'عطّل حسابًا', target: 'user' }],
   ['POST', /^\/admin\/reference-catalogs\/:catalogKey\/items$/, { label: 'أضاف عنصر كتالوج', target: '—' }],
   ['PATCH', /^\/admin\/reference-catalogs\/:catalogKey\/items\/:id$/, { label: 'عدّل عنصر كتالوج', target: 'عنصر كتالوج' }],
   ['POST', /^\/admin\/reference-catalogs\/:catalogKey\/items\/:id\/publish$/, { label: 'نشر عنصر كتالوج', target: 'عنصر كتالوج' }],
@@ -68,8 +68,8 @@ const ACTIONS: Array<[string, RegExp, ActionWords]> = [
   ['POST', /^\/admin\/featured-periods\/:id\/end$/, { label: 'أنهى باقة مميز', target: 'باقة مميز' }],
   ['PATCH', /^\/admin\/portfolio-items\/:id\/decision$/, { label: 'قرّر في صورة معرض', target: 'صورة معرض' }],
   ['PATCH', /^\/admin\/reviews\/:id\/reply-status$/, { label: 'غيّر حالة رد على تقييم', target: 'تقييم' }],
-  ['PATCH', /^\/admin\/assistant-reports\/:id\/resolve$/, { label: 'قفل بلاغ إجابة المساعد', target: 'بلاغ' }],
-  ['POST', /^\/admin\/data-requests\/:id\/restore$/, { label: 'رجّع حساب بطلبه', target: 'user' }],
+  ['PATCH', /^\/admin\/assistant-reports\/:id\/resolve$/, { label: 'أغلق بلاغًا على إجابة المساعد', target: 'بلاغ' }],
+  ['POST', /^\/admin\/data-requests\/:id\/restore$/, { label: 'أعاد حسابًا بطلبه', target: 'user' }],
   // RA-BE-152 (Q-39): the team's answer to a provider's profile change.
   ['PATCH', /^\/admin\/provider-profile-changes\/:id\/decision$/, { label: 'قرّر في تعديل ملف', target: 'تعديل ملف' }],
 ];
@@ -95,14 +95,14 @@ const STATE_WORDS: Record<string, Record<string, string>> = {
     PUBLISHED: 'ظاهر',
     HIDDEN: 'مخفي',
     OPEN: 'مفتوح',
-    REVIEWED: 'تمت المراجعة',
-    DISMISSED: 'ما فيه شيء',
+    REVIEWED: 'عولج',
+    DISMISSED: 'لا مخالفة',
     APPROVED: 'مقبول',
   },
   replyStatus: { PUBLISHED: 'الرد ظاهر', HIDDEN: 'الرد مخفي' },
   verified: { true: 'موثّق', false: 'غير موثّق' },
-  resolved: { true: 'مقفول', false: 'مفتوح' },
-  deletion: { PENDING: 'ينتظر الحذف', NONE: 'رجع' },
+  resolved: { true: 'مغلق', false: 'مفتوح' },
+  deletion: { PENDING: 'ينتظر الحذف', NONE: 'عاد' },
 };
 
 /** «من نشط إلى موقوف» for each recorded field, or null when nothing was recorded. */
@@ -127,7 +127,7 @@ const ROLE_SHORT: Record<AdminAuditLog['actorAdminRole'], string> = {
 const RESULTS: Record<AdminAuditPhase, { label: string; Icon: typeof CheckCircle2; tone: string }> = {
   SUCCEEDED: { label: 'نجح', Icon: CheckCircle2, tone: 'desk-ink--green' },
   FAILED: { label: 'فشل', Icon: XCircle, tone: 'desk-ink--coral' },
-  ATTEMPT: { label: 'بدون نتيجة', Icon: Clock, tone: 'desk-ink--muted' },
+  ATTEMPT: { label: 'بلا نتيجة', Icon: Clock, tone: 'desk-ink--muted' },
 };
 
 type AuditLogsPageProps = {
@@ -177,7 +177,7 @@ export function AuditLogsPage({ getUserName, getProviderName }: AuditLogsPagePro
       setNames(found);
       setResult(next);
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل السجل.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل السجل.');
     }
   }, [page, getUserName, getProviderName]);
 
@@ -188,7 +188,7 @@ export function AuditLogsPage({ getUserName, getProviderName }: AuditLogsPagePro
   function target(log: AdminAuditLog): string {
     const kind = auditActionWords(log.method, log.route).target;
     if (!log.targetId || kind === '—') return '—';
-    if (kind === 'provider') return names.get(`provider:${log.targetId}`) ?? 'مزود';
+    if (kind === 'provider') return names.get(`provider:${log.targetId}`) ?? 'مزوّد';
     if (kind === 'user') return names.get(`user:${log.targetId}`) ?? 'حساب';
     return kind;
   }
@@ -205,7 +205,7 @@ export function AuditLogsPage({ getUserName, getProviderName }: AuditLogsPagePro
       {result === null && !error ? <DeskNote>لحظة، نحمّل السجل…</DeskNote> : null}
       {result && rows.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه إجراءات بعد.</DeskNote>
+          <DeskNote>لا إجراءات بعد.</DeskNote>
         </Panel>
       ) : null}
       {result && rows.length > 0 ? (
@@ -214,8 +214,8 @@ export function AuditLogsPage({ getUserName, getProviderName }: AuditLogsPagePro
             caption="سجل التدقيق"
             columns={[
               { label: 'متى', flex: 2 },
-              { label: 'مين', flex: 2 },
-              { label: 'ايش سوى', flex: 4 },
+              { label: 'من', flex: 2 },
+              { label: 'ماذا فعل', flex: 4 },
               { label: 'على', flex: 3 },
               { label: 'السبب', flex: 3 },
               { label: 'النتيجة', flex: 1 },

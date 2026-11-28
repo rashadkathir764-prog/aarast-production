@@ -183,8 +183,8 @@ void main() {
     expect(find.text('المهام'), findsOneWidget);
     // Changed on purpose (Rashad 2026-11-17): the hero says how many are
     // left; the header line says the week only.
-    expect(find.text('مهمة وحدة خلال أسبوع'), findsOneWidget);
-    expect(find.text('مهمة وحدة باقية'), findsOneWidget);
+    expect(find.text('مهمة واحدة خلال أسبوع'), findsOneWidget);
+    expect(find.text('مهمة واحدة باقية'), findsOneWidget);
     expect(find.byKey(const ValueKey('task-group-week')), findsOneWidget);
     expect(find.text('تأكيد القاعة'), findsOneWidget);
     expect(find.text('اليوم · محمد'), findsOneWidget);
@@ -250,12 +250,12 @@ void main() {
 
     await _pumpTasksScreen(tester, harness);
 
-    // Changed on purpose (Rashad 2026-11-17): the hero says «مهمتين باقية»
+    // Changed on purpose (Rashad 2026-11-17): the hero says «مهمتان باقيتان»
     // with the late one as its saffron tag.
-    expect(find.text('مهمتين باقية'), findsOneWidget);
+    expect(find.text('مهمتان باقيتان'), findsOneWidget);
     // RA-MO-335: beside a late task the line does not say there are none; it
     // says none are coming this week.
-    expect(find.text('ما فيه مهام جاية خلال أسبوع'), findsOneWidget);
+    expect(find.text('لا مهام قادمة خلال أسبوع'), findsOneWidget);
     expect(find.text('ما فيه مهام خلال أسبوع'), findsNothing);
     expect(
       find.descendant(
@@ -295,10 +295,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('خلصت كل المهام'), findsOneWidget);
+    expect(find.text('أُنجزت كل المهام'), findsOneWidget);
     // Changed on purpose (critique مه1): no «1 من 1» beside the chips; the
-    // folded «اللي خلصت · 1» says it.
-    expect(find.text('اللي خلصت · 1'), findsOneWidget);
+    // folded «المنجزة · 1» says it.
+    expect(find.text('المنجزة · 1'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tasks-toggle-done')));
     await tester.pumpAndSettle();
     expect(find.text('حجز القاعة'), findsOneWidget);
@@ -325,14 +325,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // Changed on purpose (critique مه1): the done count is «اللي خلصت · N»
+    // Changed on purpose (critique مه1): the done count is «المنجزة ·N»
     // under the list, and it follows the filter as «1 من 2» did.
-    expect(find.text('اللي خلصت · 1'), findsOneWidget);
+    expect(find.text('المنجزة · 1'), findsOneWidget);
 
     // «لي»: only the owner's own task, already done.
     await tester.tap(find.byKey(const ValueKey('task-person-me')));
     await tester.pumpAndSettle();
-    expect(find.text('اللي خلصت · 1'), findsOneWidget);
+    expect(find.text('المنجزة · 1'), findsOneWidget);
 
     // صالح's one task, still open: nothing done to fold.
     await tester.tap(find.byKey(const ValueKey('task-person-صالح')));
@@ -345,8 +345,8 @@ void main() {
     final shared = tester
         .widget<Text>(find.byKey(const Key('share-sheet-preview')))
         .data!;
-    expect(shared, contains('اللي على صالح'));
-    expect(shared, contains('خلصنا 0 من 1'));
+    expect(shared, contains('ما على صالح'));
+    expect(shared, contains('أنجزنا 0 من 1'));
   });
 
   testWidgets('finishing a task moves it to «خلصت» (d01)', (tester) async {
@@ -372,8 +372,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 80));
     }
 
-    expect(find.text('خلصت كل المهام'), findsOneWidget);
-    expect(find.text('اللي خلصت · 1'), findsOneWidget);
+    expect(find.text('أُنجزت كل المهام'), findsOneWidget);
+    expect(find.text('المنجزة · 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -403,7 +403,7 @@ void main() {
       find.byKey(ValueKey('task-month-${now.year}-${now.month}')),
       findsOneWidget,
     );
-    expect(find.textContaining('· الحين'), findsOneWidget);
+    expect(find.textContaining('· الآن'), findsOneWidget);
     expect(find.byKey(const ValueKey('task-month-undated')), findsOneWidget);
     expect(find.text('أرسل الدعوات'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -518,7 +518,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // d02: what, when and «لمين؟», «أنا» chosen until changed.
-    expect(find.text('لمين؟'), findsOneWidget);
+    expect(find.text('لمن؟'), findsOneWidget);
     expect(find.text('أنا'), findsWidgets);
     await tester.enterText(
       find.byKey(const ValueKey('task-title')),
@@ -634,9 +634,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Titled for handing over, not «تعديل المهمة», and «لمين؟» in sight.
-    expect(find.text('لمين تحوّلها؟'), findsOneWidget);
+    expect(find.text('إلى من تحوّلها؟'), findsOneWidget);
     expect(find.text('تعديل المهمة'), findsNothing);
-    expect(find.text('لمين؟').hitTestable(), findsOneWidget);
+    expect(find.text('لمن؟').hitTestable(), findsOneWidget);
   });
 
   testWidgets('Add Task selects an existing participant as responsible', (
@@ -786,7 +786,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // RA-MO-108: the sheet in the app's own words, a new account first.
-    expect(find.text('هذي تحتاج حساب'), findsOneWidget);
+    expect(find.text('هذه تحتاج حسابًا'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('account-needed-register')),
       findsOneWidget,
@@ -918,7 +918,7 @@ void main() {
     // UX critique (t01): one add. The header's «+» adds; the empty list has
     // no «أضف مهمة» of its own doing the same.
     expect(find.byKey(const Key('tasks-add')), findsOneWidget);
-    expect(find.text('ما فيه مهام بعد'), findsOneWidget);
+    expect(find.text('لا مهام بعد'), findsOneWidget);
     expect(find.text('أضف مهمة'), findsNothing);
 
     // Still being read: the list is empty only because it has not arrived.
@@ -960,8 +960,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 80));
     }
 
-    expect(find.text('خلصت كل المهام'), findsNothing);
-    expect(find.text('ما فيه مهام مفتوحة'), findsOneWidget);
+    expect(find.text('أُنجزت كل المهام'), findsNothing);
+    expect(find.text('لا مهام مفتوحة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

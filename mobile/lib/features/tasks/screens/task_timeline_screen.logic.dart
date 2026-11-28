@@ -32,7 +32,7 @@ String _statusLine(
 }) {
   if (tasks.isEmpty) {
     return filtered
-        ? 'ما فيه مهام لهذا الاختيار'
+        ? 'لا مهام لهذا الاختيار'
         : profile.say('ابدأ بأول مهمة', 'ابدئي بأول مهمة');
   }
   final open = tasks
@@ -42,8 +42,8 @@ String _statusLine(
   // cancelled («ما نحتاجها») and none done.
   if (open.isEmpty) {
     return tasks.any((task) => task.isDone)
-        ? 'خلصت كل المهام'
-        : 'ما فيه مهام مفتوحة';
+        ? 'أُنجزت كل المهام'
+        : 'لا مهام مفتوحة';
   }
   final week = open
       .where((task) => taskGroupOf(task, today) == TaskGroup.week)
@@ -51,7 +51,7 @@ String _statusLine(
   // Rashad 2026-11-17: the hero under this line says how many are left and
   // carries the late ones as its tag; the line says the week only.
   return week == 0
-      ? 'ما فيه مهام جاية خلال أسبوع'
+      ? 'لا مهام قادمة خلال أسبوع'
       : '${_taskCountLabel(week)} خلال أسبوع';
 }
 

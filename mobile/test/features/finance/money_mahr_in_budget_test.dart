@@ -270,7 +270,7 @@ void main() {
         'it', (tester) async {
       await _pump(tester, inside: true);
 
-      expect(inHero(tester, 'باقي عليك'), findsOneWidget);
+      expect(inHero(tester, 'المتبقي عليك'), findsOneWidget);
       expect(
         tester
             .widget<Text>(find.byKey(const ValueKey('money-share-figure')))
@@ -278,9 +278,10 @@ void main() {
         startsWith('1.5'),
       );
       expect(inBudget(tester, 'الميزانية 7'), findsOneWidget);
-      // Changed on purpose (UX critique): «باقي» is what is left to pay;
-      // what of the budget is not set against yet is «فاضي منها».
-      expect(inBudget(tester, 'فاضي منها 5'), findsOneWidget);
+      // Changed on purpose (UX critique): «المتبقي» is what is left to pay;
+      // what of the budget is not set against yet is «متاح منها».
+      expect(inBudget(tester, 'متاح منها 5'), findsOneWidget);
+      expect(inBudget(tester, 'المتبقي منها'), findsNothing);
       expect(inBudget(tester, 'باقي منها'), findsNothing);
       // «منها المهر» is the note under «اتفقت على»'s figure.
       // D136: the digits lead, «2 مليون», right after «على» too.
@@ -288,6 +289,7 @@ void main() {
       expect(inBudget(tester, 'منها المهر 2 مليون'), findsOneWidget);
       expect(inBudget(tester, 'دفعت 500'), findsOneWidget);
       expect(inBudget(tester, 'برّا الميزانية'), findsNothing);
+      expect(inBudget(tester, 'خارج الميزانية'), findsNothing);
       // No figure that is all mahr is called the wedding's.
       expect(inHero(tester, 'العرس'), findsNothing);
       expect(inBudget(tester, 'العرس'), findsNothing);
@@ -299,9 +301,9 @@ void main() {
     ) async {
       await _pump(tester, inside: false);
 
-      expect(inHero(tester, 'باقي عليك'), findsOneWidget);
+      expect(inHero(tester, 'المتبقي عليك'), findsOneWidget);
       expect(inBudget(tester, 'الميزانية 7'), findsOneWidget);
-      expect(inBudget(tester, 'فاضي منها 7'), findsOneWidget);
+      expect(inBudget(tester, 'متاح منها 7'), findsOneWidget);
       expect(inBudget(tester, 'اتفقت على 2 مليون'), findsOneWidget);
       expect(inBudget(tester, 'منها المهر'), findsNothing);
       // The mahr's line says where it is counted; what is left of it is
@@ -309,9 +311,9 @@ void main() {
       final line = find.byKey(const ValueKey('money-share-mahr-line'));
       expect(line, findsOneWidget);
       final words = tester.widget<Text>(line).data!;
-      expect(words, contains('برّا الميزانية'));
-      // All that is left on him is the mahr here: «كله باقي المهر».
-      expect(inHero(tester, 'كله باقي المهر'), findsOneWidget);
+      expect(words, contains('خارج الميزانية'));
+      // All that is left on him is the mahr here: «كله للمهر».
+      expect(inHero(tester, 'كله للمهر'), findsOneWidget);
       expect(inHero(tester, 'العرس'), findsNothing);
     });
 
@@ -342,12 +344,12 @@ void main() {
   ) async {
     await _pump(tester, inside: false);
 
-    expect(find.text('الدفعات الجاية'), findsOneWidget);
-    expect(find.text('دفعات العرس الجاية'), findsNothing);
+    expect(find.text('الدفعات القادمة'), findsOneWidget);
+    expect(find.text('دفعات العرس القادمة'), findsNothing);
     // Changed on purpose (Rashad 2026-11-17): all of it is on him, so
-    // «باقي على الاتفاقات كلها» would be the green card's figure again; and
+    // «المتبقي على الاتفاقات كلها» would be the green card's figure again; and
     // with no estimate the cost is «اتفقت على» in the budget box.
-    expect(find.text('باقي على الاتفاقات كلها'), findsNothing);
+    expect(find.text('المتبقي على الاتفاقات كلها'), findsNothing);
     expect(find.text('باقي على العرس كله'), findsNothing);
     expect(find.text('التكلفة المتوقعة'), findsNothing);
     expect(find.text('تكلفة العرس المسجّلة'), findsNothing);
@@ -383,12 +385,12 @@ void main() {
           .widget<Text>(find.byKey(const ValueKey('money-items-budget-status')))
           .data!;
       expect(status, contains('المهر 2 مليون'));
-      expect(status, contains('فاضي منها 5'));
+      expect(status, contains('متاح منها 5'));
       expect(find.text('من الميزانية'), findsOneWidget);
-      expect(find.text('برا الميزانية'), findsNothing);
+      expect(find.text('خارج الميزانية'), findsNothing);
       // Changed on purpose (Rashad 2026-11-17): the recorded-cost card that
       // said «والمهر 2 …» again is gone; the box and the section say it.
-      expect(find.textContaining('وهو برا الميزانية'), findsNothing);
+      expect(find.textContaining('وهو خارج الميزانية'), findsNothing);
       expect(find.textContaining('والمهر 2 مليون'), findsNothing);
       expect(find.textContaining('والمهر 2 مليون'), findsNothing);
     });
@@ -398,8 +400,8 @@ void main() {
 
       expect(find.text('ميزانية العرس'), findsOneWidget);
       // The mahr's section says where it is counted, once.
-      expect(find.text('برا الميزانية'), findsOneWidget);
-      expect(find.textContaining('وهو برا الميزانية'), findsNothing);
+      expect(find.text('خارج الميزانية'), findsOneWidget);
+      expect(find.textContaining('وهو خارج الميزانية'), findsNothing);
     });
   });
 
@@ -447,7 +449,7 @@ void main() {
       await pumpBudget(tester, inside: true);
 
       expect(find.textContaining('فيها المهر'), findsWidgets);
-      expect(find.textContaining('المهر لحاله'), findsNothing);
+      expect(find.textContaining('المهر وحده'), findsNothing);
       // 7 million less the 2 million mahr: 5 million to give the items.
       final box = find.byKey(const ValueKey('money-budget-reserve'));
       expect(
@@ -464,7 +466,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('money-budget-reserve')));
       await tester.pumpAndSettle();
-      expect(find.text('المهر لحاله، برا الميزانية'), findsNothing);
+      expect(find.text('المهر وحده، خارج الميزانية'), findsNothing);
       expect(find.text('المهر من الميزانية؟'), findsOneWidget);
       expect(
         find.text('من الميزانية 7 ملايين: 2 مليون للمهر، و5 ملايين للعرس'),
@@ -481,8 +483,8 @@ void main() {
     });
 
     // The keyboard up on a 320 phone hides the choice under the budget:
-    // the first «تمام» brings it into view, the next closes the sheet.
-    testWidgets('the keyboard up: the first «تمام» shows the choice', (
+    // the first «تم» brings it into view, the next closes the sheet.
+    testWidgets('the keyboard up: the first «تم» shows the choice', (
       tester,
     ) async {
       await pumpBudget(tester, inside: false);
@@ -535,9 +537,9 @@ void main() {
       expect(done, findsNothing);
     });
 
-    // From the review of this branch: «تمام» was spent on showing the
+    // From the review of this branch: «تم» was spent on showing the
     // choice even when the total was not touched, and nothing said so.
-    testWidgets('the total as it was: «تمام» closes at the first press', (
+    testWidgets('the total as it was: «تم» closes at the first press', (
       tester,
     ) async {
       await pumpBudget(tester, inside: false);
@@ -612,14 +614,17 @@ void main() {
         hideAmounts: false,
       );
       expect(text, contains('• الميزانية: 7\u00a0ملايين\u00a0ر.ي، فيها المهر'));
-      expect(text, contains('• باقي من الميزانية: 5\u00a0ملايين\u00a0ر.ي'));
-      expect(text, contains('• المهر (من الميزانية): 2\u{00a0}مليون\u{00a0}ر.ي'));
+      expect(text, contains('• المتبقي من الميزانية: 5\u00a0ملايين\u00a0ر.ي'));
+      expect(
+        text,
+        contains('• المهر (من الميزانية): 2\u{00a0}مليون\u{00a0}ر.ي'),
+      );
       // Two millions are a word, never «2» beside a plural (D129).
       expect(
         text,
         isNot(contains('• المهر (من الميزانية): 2\u00a0ملايين\u00a0ر.ي')),
       );
-      expect(text, isNot(contains('برا الميزانية')));
+      expect(text, isNot(contains('خارج الميزانية')));
     });
 
     test('on its own: the mahr outside, the budget untouched', () {
@@ -630,16 +635,19 @@ void main() {
       );
       expect(text, contains('• الميزانية: 7\u00a0ملايين\u00a0ر.ي'));
       expect(text, isNot(contains('فيها المهر')));
-      expect(text, contains('• باقي من الميزانية: 7\u00a0ملايين\u00a0ر.ي'));
-      expect(text, contains('• المهر (برا الميزانية): 2\u{00a0}مليون\u{00a0}ر.ي'));
+      expect(text, contains('• المتبقي من الميزانية: 7\u00a0ملايين\u00a0ر.ي'));
       expect(
         text,
-        isNot(contains('• المهر (برا الميزانية): 2\u00a0ملايين\u00a0ر.ي')),
+        contains('• المهر (خارج الميزانية): 2\u{00a0}مليون\u{00a0}ر.ي'),
+      );
+      expect(
+        text,
+        isNot(contains('• المهر (خارج الميزانية): 2\u00a0ملايين\u00a0ر.ي')),
       );
     });
   });
 
-  // The mahr item's own page said «برا الميزانية» whatever the plan chose.
+  // The mahr item's own page said «خارج الميزانية» whatever the plan chose.
   group('the mahr item\'s page says where the mahr is counted', () {
     Future<void> openMahrItem(WidgetTester tester, {required bool inside}) {
       tester.view.physicalSize = const Size(390, 1600);
@@ -666,14 +674,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('من الميزانية'), findsOneWidget);
-      expect(find.text('برا الميزانية'), findsNothing);
+      expect(find.text('خارج الميزانية'), findsNothing);
     });
 
     testWidgets('on its own', (tester) async {
       await openMahrItem(tester, inside: false);
       await tester.pumpAndSettle();
 
-      expect(find.text('برا الميزانية'), findsOneWidget);
+      expect(find.text('خارج الميزانية'), findsOneWidget);
       expect(find.text('من الميزانية'), findsNothing);
     });
   });

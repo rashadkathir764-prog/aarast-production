@@ -71,7 +71,7 @@ class JourneyListState extends StatelessWidget {
         emptyIcon ?? section.icon,
         section.colorOf(context),
         section.softOf(context),
-        emptyTitle ?? 'ما في شي بعد',
+        emptyTitle ?? 'لا شيء بعد',
         emptyAction,
         onEmptyAction,
       ),
@@ -79,17 +79,15 @@ class JourneyListState extends StatelessWidget {
         LucideIcons.alertTriangle,
         AarastV3Color.danger,
         AarastV3Color.dangerSoft,
-        'ما قدرنا نجيبها',
-        onRetry == null
-            ? null
-            : context.say('جرّب مرة ثانية', 'جرّبي مرة ثانية'),
+        'لم نتمكن من تحميلها',
+        onRetry == null ? null : context.say('أعد المحاولة', 'أعيدي المحاولة'),
         onRetry,
       ),
       _ => (
         LucideIcons.wifiOff,
         AarastV3Color.textMuted,
         AarastV3Color.line,
-        'ما في نت، وما عندك نسخة محفوظة',
+        'لا اتصال، وليست عندك نسخة محفوظة',
         null,
         null,
       ),
@@ -199,13 +197,13 @@ class JourneyListNotice extends StatelessWidget {
                     offline
                         ? context.say(
                             keepsChanges
-                                ? 'آخر نسخة محفوظة · تغييراتك تنحفظ في جوالك'
-                                : 'آخر نسخة محفوظة · تشوف بس',
+                                ? 'آخر نسخة محفوظة · تغييراتك تُحفظ في جوالك'
+                                : 'آخر نسخة محفوظة · للاطلاع فقط',
                             keepsChanges
-                                ? 'آخر نسخة محفوظة · تغييراتك تنحفظ في جوالك'
-                                : 'آخر نسخة محفوظة · تشوفين بس',
+                                ? 'آخر نسخة محفوظة · تغييراتك تُحفظ في جوالك'
+                                : 'آخر نسخة محفوظة · للاطلاع فقط',
                           )
-                        : 'ما قدرنا نحدّثها، وهذي آخر نسخة',
+                        : 'لم نتمكن من تحديثها، وهذه آخر نسخة',
                     style: JourneyType.of(
                       JourneyType.small,
                       weight: JourneyType.bold,
@@ -217,7 +215,7 @@ class JourneyListNotice extends StatelessWidget {
             ),
             if (onRetry != null && !offline)
               JourneyTextAction(
-                label: context.say('جرّب مرة ثانية', 'جرّبي مرة ثانية'),
+                label: context.say('أعد المحاولة', 'أعيدي المحاولة'),
                 color: color,
                 onPressed: onRetry,
               ),

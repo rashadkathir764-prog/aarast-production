@@ -32,8 +32,8 @@ type AdminUserReport = AdminUserDetail['reports'][number];
 
 const REPORT_STATUS: Record<AdminUserReport['status'], string | null> = {
   OPEN: null,
-  REVIEWED: 'تمت المراجعة',
-  DISMISSED: 'ما فيه شيء',
+  REVIEWED: 'عولج',
+  DISMISSED: 'لا مخالفة',
 };
 
 /** One card of the page, named by its title for the reader and for tests. */
@@ -71,7 +71,7 @@ export function UserDetailsPage() {
     try {
       setUser(await getUser(id));
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الحساب.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الحساب.');
     }
   }, [id]);
 
@@ -102,10 +102,10 @@ export function UserDetailsPage() {
     <ConfirmDialog
       title={`تعطيل حساب ${user.name}`}
       effects={[
-        'يطلع من كل أجهزته الآن.',
-        'الدعوات اللي أرسلها للمشاركين تنلغي.',
-        'خطته تبقى، والمشاركين معه يكملون.',
-        'ما تقدر تشوف مال خطته ولا ضيوفه.',
+        'يخرج من كل أجهزته الآن.',
+        'تُلغى الدعوات التي أرسلها للمشاركين.',
+        'تبقى خطته، ويكمل المشاركون معه.',
+        'لا يمكنك رؤية مال خطته ولا ضيوفه.',
       ]}
       needsNote
       noteMaxLength={DISABLE_REASON_MAX_LENGTH}
@@ -121,7 +121,7 @@ export function UserDetailsPage() {
   ) : (
     <ConfirmDialog
       title={`تفعيل حساب ${user.name}`}
-      effects={['يقدر يدخل من جديد برقمه.']}
+      effects={['يمكنه الدخول من جديد برقمه.']}
       confirmLabel="فعّل"
       trigger={<DeskButton>تفعيل الحساب</DeskButton>}
       onConfirm={async () => {
@@ -142,7 +142,7 @@ export function UserDetailsPage() {
       {error ? <DeskRetry message={error} onRetry={() => void load()} /> : null}
       <Card title="الخطط">
         {user.plans.length === 0 ? (
-          <DeskNote>ما عنده خطة ولا هو مشارك في خطة.</DeskNote>
+          <DeskNote>ليست له خطة، وليس مشاركًا في خطة.</DeskNote>
         ) : (
           <ul className="desk-list">
             {user.plans.map((plan) => (
@@ -161,19 +161,19 @@ export function UserDetailsPage() {
           </ul>
         )}
       </Card>
-      <Card title="المزود">
+      <Card title="المزوّد">
         {provider ? (
           <TwoLine
             main={<Link to={`/providers/${provider.id}`}>{provider.businessName}</Link>}
             sub={where || undefined}
           />
         ) : (
-          <DeskNote>ما عنده ملف مزود.</DeskNote>
+          <DeskNote>ليس له ملف مزوّد.</DeskNote>
         )}
       </Card>
       <Card title="البلاغات">
         {user.reports.length === 0 ? (
-          <DeskNote>ما فيه بلاغ منه ولا عليه.</DeskNote>
+          <DeskNote>لا بلاغ منه ولا عليه.</DeskNote>
         ) : (
           <ul className="desk-list">
             {user.reports.map((report) => (
@@ -188,7 +188,7 @@ export function UserDetailsPage() {
       <Card title="الدخول">
         <dl className="desk-pairs">
           <div>
-            <dt>أجهزة داخل منها التطبيق</dt>
+            <dt>أجهزة دخل منها التطبيق</dt>
             <dd>{user.sessions.application}</dd>
           </div>
           {user.role === 'ADMIN' ? (
@@ -199,7 +199,7 @@ export function UserDetailsPage() {
           ) : null}
           <div>
             <dt>آخر دخول</dt>
-            <dd>{user.sessions.lastLoginAt ? whenClock(user.sessions.lastLoginAt) : 'ما دخل بعد'}</dd>
+            <dd>{user.sessions.lastLoginAt ? whenClock(user.sessions.lastLoginAt) : 'لم يدخل بعد'}</dd>
           </div>
         </dl>
       </Card>

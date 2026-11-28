@@ -15,7 +15,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // The bride's guests (bride_profile/out e01, e04, e07): her guests are
-// women, so «الضيفات», «مدعوة», «أكدن», «ما ردّن», and her invitation is
+// women, so «الضيفات», «مدعوة», «أكدن», «لم يرددن», and her invitation is
 // sent by a woman to her women guests (JOURNEY_PROFILE.md).
 
 Guest _guest(
@@ -99,14 +99,14 @@ void main() {
     const his = GuestWords(JourneyProfile.groom);
     expect(her.guests, 'الضيفات');
     expect(her.confirmed, 'أكدن');
-    expect(her.pending, 'ما ردّن');
-    expect(her.count(1), 'ضيفة وحدة');
+    expect(her.pending, 'لم يرددن');
+    expect(her.count(1), 'ضيفة واحدة');
     expect(his.guests, 'الضيوف');
     expect(his.confirmed, 'أكدوا');
     expect(his.count(1), 'ضيف واحد');
     final pending = _guest('g', 'هدى', 'INVITED');
-    expect(guestReplyLabel(pending, JourneyProfile.bride), 'ما ردّت');
-    expect(guestReplyLabel(pending, JourneyProfile.groom), 'ما ردّ');
+    expect(guestReplyLabel(pending, JourneyProfile.bride), 'لم تردّ');
+    expect(guestReplyLabel(pending, JourneyProfile.groom), 'لم يردّ');
   });
 
   // e04: her invitation text («تتشرف أم سلمى بدعوتكن») is the server's
@@ -125,7 +125,7 @@ void main() {
     expect(invitationHostPhrase('  ', bride: true), isNull);
   });
 
-  testWidgets('e01: her list is «الضيفات» with «مدعوة · أكدن · ما ردّن»', (
+  testWidgets('e01: her list is «الضيفات» with «مدعوة · أكدن · لم يرددن»', (
     tester,
   ) async {
     await _pumpList(tester, JourneyProfile.bride);
@@ -134,7 +134,7 @@ void main() {
     // Changed on purpose (critique ض1): each word agrees with its count.
     // Changed on purpose (critique ض2, 2026-11-17): the line says how many;
     // who confirmed is the card's under it.
-    expect(find.text('ضيفتين'), findsOneWidget);
+    expect(find.text('ضيفتان'), findsOneWidget);
     // One confirmed: «أكدت», the verb agreeing with one (2026-11-17).
     expect(find.text('أكدت من 2'), findsOneWidget);
     expect(find.text('الضيوف'), findsNothing);
@@ -153,7 +153,7 @@ void main() {
     // Changed on purpose (D116): guests-invite-now «أرسلي الدعوة على واتساب» → the summary's one send action guests-send-new.
     expect(find.byKey(const ValueKey('guests-send-remind')), findsNothing);
     expect(find.byKey(const ValueKey('guests-send-new')), findsOneWidget);
-    expect(find.text('أرسلي الدعوة لـضيفة وحدة'), findsOneWidget);
+    expect(find.text('أرسلي الدعوة لـضيفة واحدة'), findsOneWidget);
   });
 
   testWidgets('the reminder counts only who was invited', (tester) async {
@@ -169,7 +169,7 @@ void main() {
     );
 
     // Changed on purpose (D116): «ذكّري الـ 2 على واتساب» → the send due first: the one never told is invited before anyone is reminded.
-    expect(find.text('أرسلي الدعوة لـضيفة وحدة'), findsOneWidget);
+    expect(find.text('أرسلي الدعوة لـضيفة واحدة'), findsOneWidget);
     expect(find.byKey(const ValueKey('guests-send-remind')), findsNothing);
   });
 
@@ -209,7 +209,7 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('guests-send-new')), findsOneWidget);
-    expect(find.text('أرسلي لـضيفة وحدة · 2 بدون رقم'), findsOneWidget);
+    expect(find.text('أرسلي لـضيفة واحدة · 2 بدون رقم'), findsOneWidget);
   });
 
   testWidgets('e01: the reminder sits in the summary card, the bar is drawn', (
@@ -220,7 +220,7 @@ void main() {
     // Changed on purpose (Rashad 2026-11-17): the summary is the home's hero
     // (JourneyPlanHero), its send the hero's tag.
     final card = find.byKey(const ValueKey('guests-summary'));
-    // Changed on purpose (D116): guests-remind «ذكّري ضيفة وحدة على واتساب» → the card's one send action guests-send-remind.
+    // Changed on purpose (D116): guests-remind «ذكّري ضيفة واحدة على واتساب» → the card's one send action guests-send-remind.
     expect(
       find.descendant(
         of: card.first,
@@ -228,7 +228,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('ذكّري ضيفة وحدة'), findsOneWidget);
+    expect(find.text('ذكّري ضيفة واحدة'), findsOneWidget);
     // Changed on purpose (D116): the two-colour guests-summary-bar → one bar of who confirmed of who is invited.
     final bar = tester.widget<JourneyBar>(
       find.descendant(
@@ -247,7 +247,7 @@ void main() {
     await _pumpList(tester, JourneyProfile.groom);
 
     expect(find.text('الضيوف'), findsOneWidget);
-    expect(find.text('ضيفين'), findsOneWidget);
+    expect(find.text('ضيفان'), findsOneWidget);
   });
 }
 

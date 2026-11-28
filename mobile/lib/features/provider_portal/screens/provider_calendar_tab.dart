@@ -60,19 +60,19 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                 JourneyTabHeader(
                   title: 'التقويم',
                   status: picking != null
-                      ? 'اختر الأيام اللي تقفلها'
+                      ? 'اختر الأيام التي تغلقها'
                       : [providerMonthLabel(_month), ?hijri].join(' · '),
                   actions: [
                     JourneyRoundButton(
                       key: const Key('provider-calendar-previous'),
                       icon: LucideIcons.chevronRight,
-                      tooltip: 'الشهر اللي قبل',
+                      tooltip: 'الشهر السابق',
                       onPressed: _month.isAfter(first) ? () => _move(-1) : null,
                     ),
                     JourneyRoundButton(
                       key: const Key('provider-calendar-next'),
                       icon: LucideIcons.chevronLeft,
-                      tooltip: 'الشهر الجاي',
+                      tooltip: 'الشهر التالي',
                       onPressed: _month.isBefore(last) ? () => _move(1) : null,
                     ),
                   ],
@@ -140,7 +140,7 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
           child: picking == null
               ? JourneyButton(
                   key: const Key('provider-calendar-close-days'),
-                  label: 'أقفل أيام',
+                  label: 'أغلق أيامًا',
                   background: AarastV3Color.paper,
                   foreground: AarastV3Color.primary,
                   expand: true,
@@ -152,8 +152,8 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                       child: JourneyButton(
                         key: const Key('provider-calendar-close-picked'),
                         label: picking.isEmpty
-                            ? 'أقفل'
-                            : 'أقفل ${arabicDays(picking.length)}',
+                            ? 'أغلق'
+                            : 'أغلق ${arabicDays(picking.length)}',
                         icon: LucideIcons.calendarX,
                         expand: true,
                         loading: _closing,
@@ -218,14 +218,11 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
       _picking = closed == days.length ? null : {...days.skip(closed)};
     });
     if (closed == days.length) {
-      AarastToast.showSuccess(
-        context,
-        'قفلت ${arabicDays(closed)}.',
-      );
+      AarastToast.showSuccess(context, 'أغلقت ${arabicDays(closed)}.');
     } else {
       AarastToast.showError(
         context,
-        dashboard.errorMessage ?? 'ما قدرنا نقفل كل الأيام.',
+        dashboard.errorMessage ?? 'لم نتمكن من إغلاق كل الأيام.',
       );
     }
   }
@@ -261,25 +258,26 @@ class _MonthHero extends StatelessWidget {
       if (!day.isBefore(today) && info.state == ProviderDayState.free) free++;
     }
     final title = switch (weddings) {
-      0 => 'ما فيه عرس مؤكد',
+      0 => 'لا عرس مؤكد',
       1 => 'عرس واحد مؤكد',
-      2 => 'عرسين مؤكدة',
+      2 => 'عرسان مؤكدان',
       _ => arabicCountWord(
         weddings,
         one: 'عرس مؤكد',
-        two: 'عرسين مؤكدة',
+        two: 'عرسان مؤكدان',
         few: 'أعراس مؤكدة',
-        many: 'عرس مؤكد',
+        many: 'عرسًا مؤكدًا',
+        other: 'عرس مؤكد',
       ),
     };
     // Not «باقي»: the drawn «باقي N» is a day's capacity left, which the
     // server does not hold (D-2), and the calendar never says it.
     final subtitle = switch (free) {
-      0 => 'ما فيه يوم فاضي قدامك',
-      1 => 'يوم واحد فاضي قدامك',
-      2 => 'يومين فاضية قدامك',
+      0 => 'لا يوم متاح أمامك',
+      1 => 'يوم واحد متاح أمامك',
+      2 => 'يومان متاحان أمامك',
       _ =>
-        '${arabicCount(free, one: 'يوم فاضي', two: 'يومين فاضية', few: 'أيام فاضية', many: 'يوم فاضي')} قدامك',
+        '${arabicCount(free, one: 'يوم متاح', two: 'يومان متاحان', few: 'أيام متاحة', many: 'يومًا متاحًا')} أمامك',
     };
     return JourneyPlanHero(
       key: const Key('provider-calendar-hero'),
@@ -293,14 +291,14 @@ class _MonthHero extends StatelessWidget {
               key: const Key('provider-calendar-hero-asked'),
               label: switch (asked) {
                 1 => 'حجز ينتظر تأكيدك',
-                2 => 'حجزين ينتظرون تأكيدك',
+                2 => 'حجزان ينتظران تأكيدك',
                 // Review 2026-11-18: the counted word, as for one and two.
                 _ => arabicCount(
                   asked,
                   one: 'حجز ينتظر تأكيدك',
-                  two: 'حجزين ينتظرون تأكيدك',
+                  two: 'حجزان ينتظران تأكيدك',
                   few: 'حجوزات تنتظر تأكيدك',
-                  many: 'حجز ينتظر تأكيدك',
+                  many: 'حجزًا ينتظر تأكيدك',
                 ),
               },
             ),

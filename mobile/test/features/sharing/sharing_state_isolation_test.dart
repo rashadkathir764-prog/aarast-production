@@ -33,7 +33,7 @@ void main() {
       expect(provider.members, isEmpty);
       expect(provider.invites, isEmpty);
       // J2-20: the sharing messages are Yemeni.
-      expect(provider.errorMessage, 'ما قدرنا نجيب المشاركين.');
+      expect(provider.errorMessage, 'لم نتمكن من تحميل المشاركين.');
     });
 
     test('ignores a late result after a newer plan has loaded', () async {
@@ -102,10 +102,10 @@ void main() {
       await _pumpEditScreen(tester, provider);
       await tester.pumpAndSettle();
 
-      expect(find.text('المشاركين يديرهم صاحب الخطة'), findsOneWidget);
+      expect(find.text('المشاركون يديرهم صاحب الخطة'), findsOneWidget);
       expect(find.text('عضو قديم'), findsNothing);
       expect(find.text('احفظ'), findsNothing);
-      expect(find.text('شيل من الخطة'), findsNothing);
+      expect(find.text('أزل من الخطة'), findsNothing);
       expect(api.getSharedMembersCalls, 0);
       expect(tester.takeException(), isNull);
     });
@@ -125,10 +125,10 @@ void main() {
       await _pumpEditScreen(tester, provider);
       await tester.pumpAndSettle();
 
-      expect(find.text('ما قدرنا نجيبها'), findsOneWidget);
+      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
       expect(find.text('عضو قديم'), findsNothing);
       expect(find.text('احفظ'), findsNothing);
-      expect(find.text('جرّب مرة ثانية'), findsOneWidget);
+      expect(find.text('أعد المحاولة'), findsOneWidget);
       expect(api.getSharedMembersCalls, 0);
       expect(tester.takeException(), isNull);
     });

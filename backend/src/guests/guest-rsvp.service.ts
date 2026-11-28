@@ -423,7 +423,7 @@ function composeMessage(input: RsvpMessageInput, withMaps: boolean): string {
     case "REMINDER":
       opening = [`أهلًا ${name}`, `نذكرك ب${of}.`];
       ask = input.confirmed
-        ? "ننتظرك. ولو تغيّر شي، هذا رابطك:"
+        ? "ننتظرك. وإن تغيّر شيء فهذا رابطك:"
         : "هذا رابطك للرد بضغطة:";
       break;
     case "ADDITION":
@@ -431,7 +431,7 @@ function composeMessage(input: RsvpMessageInput, withMaps: boolean): string {
         `أهلًا ${name} 🌸`,
         `ويسعدنا حضورك أيضًا في ${labels}، ضمن ${input.planTitle}.`,
       ];
-      ask = "نرجو تأكيد حضورك من الرابط:";
+      ask = "ننتظر تأكيد حضورك من الرابط:";
       break;
     case "CHANGE":
       opening = [
@@ -440,8 +440,8 @@ function composeMessage(input: RsvpMessageInput, withMaps: boolean): string {
       ];
       // «من جديد» only to who confirmed before the change.
       ask = input.confirmed
-        ? "نرجو تأكيد حضورك من جديد من الرابط:"
-        : "نرجو تأكيد حضورك من الرابط:";
+        ? "ننتظر تأكيد حضورك من جديد من الرابط:"
+        : "ننتظر تأكيد حضورك من الرابط:";
       break;
     default: {
       const host = hostPhrase(input.card?.hostLine, input.persona);
@@ -451,8 +451,8 @@ function composeMessage(input: RsvpMessageInput, withMaps: boolean): string {
         ...(input.card?.freeText ? [input.card.freeText] : []),
       ];
       ask = many
-        ? "نرجو تأكيد حضورك لكل مناسبة من الرابط:"
-        : "نرجو تأكيد حضورك من الرابط:";
+        ? "ننتظر تأكيد حضورك لكل مناسبة من الرابط:"
+        : "ننتظر تأكيد حضورك من الرابط:";
     }
   }
   return [
@@ -540,7 +540,7 @@ export class GuestRsvpService {
         throw new ConflictException({
           statusCode: 409,
           code: "GUEST_EVENT_NOT_INVITED",
-          message: "الضيف مش مدعو لهذي المناسبة.",
+          message: "الضيف غير مدعو لهذه المناسبة.",
         });
       }
       const sends = await listGuestInvitationSends(tx, [guest.id]);
@@ -722,7 +722,7 @@ export class GuestRsvpService {
         hostPhrase(context.card?.hostLine, plan.persona),
         plan.title,
       ),
-      description: "نرجو تأكيد حضورك من الرابط.",
+      description: "ننتظر تأكيد حضورك من الرابط.",
       url: new URL(`/rsvp/${token}`, rsvpPublicOrigin()).toString(),
       image: {
         url: new URL(RSVP_PREVIEW_LOGO_PATH, rsvpPublicOrigin()).toString(),
@@ -828,7 +828,7 @@ export class GuestRsvpService {
         throw new BadRequestException({
           statusCode: 400,
           code: "INVITATION_CARD_MAP_URL_INVALID",
-          message: "رابط الخريطة لازم يكون رابط كامل يبدأ بـ https.",
+          message: "رابط الخريطة يجب أن يكون رابطًا كاملًا يبدأ بـ https.",
         });
       }
       await this.plans.setWeddingEventPlace(tx, weddingPlanId, {
@@ -950,7 +950,7 @@ export class GuestRsvpService {
       throw new ConflictException({
         statusCode: 409,
         code: "RSVP_EVENT_NOT_INVITED",
-        message: "هذي المناسبة ما عادت في دعوتك.",
+        message: "لم تعد هذه المناسبة ضمن دعوتك.",
       });
     }
     const reply = {
@@ -1241,7 +1241,7 @@ export class GuestRsvpService {
       await this.notifications.createNotificationInTransaction(tx, {
         ...base,
         title: "وصلتك ردود جديدة من الضيوف",
-        body: gendered("شوف كم بيحضر.", "شوفي كم بيحضر."),
+        body: gendered("اطّلع على عدد الحاضرين.", "اطّلعي على عدد الحاضرين."),
         entityType: "wedding_plan",
         entityId: plan.id,
         routeTarget: noticeRoutes.guestAttendance(plan.id),
@@ -1275,7 +1275,7 @@ export class GuestRsvpService {
       body:
         confirmed && companions > 0
           ? gendered(`ومعه ${companions} من المرافقين.`, `ومعها ${companions} من المرافقات.`)
-          : "الرد وصل من رابط الدعوة.",
+          : "وصل الرد من رابط الدعوة.",
       entityType: "guest",
       entityId: guest.id,
       routeTarget: noticeRoutes.guest(plan.id, guest.id),
@@ -1318,7 +1318,7 @@ export class GuestRsvpService {
       throw new GoneException({
         statusCode: 410,
         code: "RSVP_LINK_EXPIRED",
-        message: "العرس فات، والرابط انتهى.",
+        message: "مضى موعد العرس، وانتهى الرابط.",
       });
     }
     return plan;

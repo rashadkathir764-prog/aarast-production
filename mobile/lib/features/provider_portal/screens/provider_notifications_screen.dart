@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
+import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
@@ -164,8 +165,8 @@ class _ProviderNotificationsScreenState
           padding: AarastV3Density.pageInsets,
           children: [
             const JourneySubHeader(
-              title: 'التنبيهات',
-              subtitle: 'كل واحد يفتح طلبه',
+              title: 'الإشعارات',
+              subtitle: 'كل إشعار يفتح طلبه',
             ),
             if (mine.isEmpty)
               JourneyListState(
@@ -176,8 +177,8 @@ class _ProviderNotificationsScreenState
                     : JourneyListPhase.empty,
                 section: JourneySection.home,
                 emptyIcon: LucideIcons.bell,
-                emptyTitle: 'ما وصلك تنبيه لسا',
-                emptyMessage: 'الطلبات والحجوزات الجديدة توصلك هنا.',
+                emptyTitle: 'لم يصلك إشعار بعد',
+                emptyMessage: 'الطلبات والحجوزات الجديدة تصلك هنا.',
                 onRetry: _load,
               )
             else
@@ -192,7 +193,7 @@ class _ProviderNotificationsScreenState
               Center(
                 child: JourneyTextAction(
                   key: const Key('provider-notifications-more'),
-                  label: 'اللي قبلها',
+                  label: 'ما قبلها',
                   color: AarastV3Color.primary,
                   onPressed: notices.isLoadingMore ? null : notices.loadMore,
                 ),
@@ -364,7 +365,7 @@ ProviderNoticeLook providerNoticeLook(
         title: '$first قبلوا عرضك',
         subtitle: switch (state) {
           ProviderCaseState.bookingAsked => 'أكّد الحجز',
-          ProviderCaseState.waitingBooking => 'ما طلبوا الحجز لسا',
+          ProviderCaseState.waitingBooking => 'لم يطلبوا الحجز بعد',
           ProviderCaseState.booked => 'الحجز مؤكد',
           _ => requestLine,
         },
@@ -374,7 +375,7 @@ ProviderNoticeLook providerNoticeLook(
         icon: LucideIcons.xCircle,
         color: AarastV3Color.textMuted,
         soft: AarastV3Color.line,
-        title: '$first ما اختاروا عرضك',
+        title: '$first لم يختاروا عرضك',
         subtitle: requestLine,
       );
     // B-19: a booking request is its own type.
@@ -397,10 +398,10 @@ ProviderNoticeLook providerNoticeLook(
           color: AarastV3Color.primary,
           soft: AarastV3Color.primarySoft,
           title: switch (daysUntil) {
-            1 => 'عرس $first بكرة',
+            1 => 'عرس $first غدًا',
             7 => 'عرس $first بعد أسبوع',
             2 => 'عرس $first بعد يومين',
-            _ => 'عرس $first بعد $daysUntil أيام',
+            _ => 'عرس $first بعد ${arabicDays(daysUntil)}',
           },
           subtitle: requestLine,
         );
@@ -410,8 +411,8 @@ ProviderNoticeLook providerNoticeLook(
           icon: LucideIcons.calendarX,
           color: AarastV3Color.cobalt,
           soft: AarastV3Color.cobaltSoft,
-          title: '$first لغوا الحجز',
-          subtitle: dayLine.isEmpty ? 'الحجز انلغى' : '$dayLine · الحجز انلغى',
+          title: '$first ألغوا الحجز',
+          subtitle: dayLine.isEmpty ? 'أُلغي الحجز' : '$dayLine · أُلغي الحجز',
         );
       }
       return server(

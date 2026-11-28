@@ -80,7 +80,7 @@ class _CostPaymentDetailsScreenState extends State<CostPaymentDetailsScreen> {
         phase: JourneyListPhase.empty,
         section: JourneySection.money,
         emptyIcon: LucideIcons.banknote,
-        emptyTitle: 'هذي الدفعة ما عاد موجودة',
+        emptyTitle: 'هذه الدفعة لم تعد موجودة',
         emptyAction: context.say('ارجع', 'ارجعي'),
         onEmptyAction: _goBack,
       );
@@ -129,7 +129,7 @@ class _CostPaymentDetailsScreenState extends State<CostPaymentDetailsScreen> {
   /// still count, oldest first.
   String _paymentLabel(FinanceProvider provider, CostPayment payment) {
     if (payment.isReversal) return 'قيد عكس';
-    if (payment.isReversed) return 'انعكست';
+    if (payment.isReversed) return 'عُكست';
     final counted =
         provider
             .paymentsForCost(payment.costId)
@@ -184,7 +184,7 @@ class _CostPaymentDetailsScreenState extends State<CostPaymentDetailsScreen> {
             children: [
               if (cost != null)
                 _PaymentFact(
-                  label: 'لمين',
+                  label: 'لمن',
                   value: cost.partyLabel ?? cost.title,
                   onTap: () => context.push(
                     AppRouter.moneyCostDetails(widget.weddingPlanId, cost.id),
@@ -198,16 +198,16 @@ class _CostPaymentDetailsScreenState extends State<CostPaymentDetailsScreen> {
                 _PaymentFact(label: 'كيف', value: payment.method!.trim()),
               if (payment.isReversed && reversal != null) ...[
                 if ((reversal.note ?? '').trim().isNotEmpty)
-                  _PaymentFact(label: 'ليش', value: reversal.note!.trim()),
+                  _PaymentFact(label: 'السبب', value: reversal.note!.trim()),
                 _PaymentFact(
-                  label: 'انعكست',
+                  label: 'عُكست',
                   value: formatArabicWeekdayDayMonth(
                     reversal.createdAt ?? reversal.paidAt,
                   ),
                 ),
               ] else if ((payment.note ?? '').trim().isNotEmpty)
                 _PaymentFact(
-                  label: payment.isReversal ? 'ليش' : 'ملاحظة',
+                  label: payment.isReversal ? 'السبب' : 'ملاحظة',
                   value: payment.note!.trim(),
                 ),
             ],
@@ -217,7 +217,7 @@ class _CostPaymentDetailsScreenState extends State<CostPaymentDetailsScreen> {
           const SizedBox(height: AarastV3Space.x3),
           const JourneyNote(
             text:
-                'الدفعة ما تنمسح، تبقى مشطوبة عشان السجل يبقى صادق ومشاركينك يعرفون ايش صار.',
+                'الدفعة لا تُحذف، بل تبقى مشطوبة ليبقى السجل صادقًا ويعرف المشاركون معك ما حدث.',
             icon: LucideIcons.fileText,
             color: AarastV3Color.textMuted,
             soft: AarastV3Color.paper,
@@ -236,8 +236,8 @@ class _CostPaymentDetailsScreenState extends State<CostPaymentDetailsScreen> {
                 Expanded(
                   child: Text(
                     context.say(
-                      'تسجّلها على اتفاق ثاني؟',
-                      'تسجّلينها على اتفاق ثاني؟',
+                      'تسجّلها على اتفاق آخر؟',
+                      'تسجّلينها على اتفاق آخر؟',
                     ),
                     style: JourneyType.of(
                       JourneyType.body,
@@ -274,8 +274,8 @@ class _CostPaymentDetailsScreenState extends State<CostPaymentDetailsScreen> {
             child: JourneyTextAction(
               key: const ValueKey('payment-reverse'),
               label: context.say(
-                'سجلتها بالغلط؟ اعكس الدفعة',
-                'سجلتيها بالغلط؟ اعكسي الدفعة',
+                'سجّلتها خطأً؟ اعكس الدفعة',
+                'سجّلتِها خطأً؟ اعكسي الدفعة',
               ),
               color: AarastV3Color.danger,
               onPressed: provider.isSubmitting
@@ -285,7 +285,7 @@ class _CostPaymentDetailsScreenState extends State<CostPaymentDetailsScreen> {
           )
         else if (!provider.canSettleMoney)
           const JourneyNote(
-            text: 'هذي الدفعة للعرض فقط. التعديل لمدير المال.',
+            text: 'هذه الدفعة للعرض فقط. التعديل لمدير المال.',
             icon: LucideIcons.eye,
           ),
       ],
@@ -305,14 +305,14 @@ class _CostPaymentDetailsScreenState extends State<CostPaymentDetailsScreen> {
             cost: cost,
             reason: reason,
           );
-          return ok ? null : (provider.errorMessage ?? 'ما انعكست الدفعة');
+          return ok ? null : (provider.errorMessage ?? 'لم تُعكس الدفعة');
         },
       ),
     );
     if (reversed != true || !mounted) return;
     AarastToast.showSuccess(
       context,
-      context.read<FinanceProvider>().savedMessage('انعكست الدفعة'),
+      context.read<FinanceProvider>().savedMessage('عُكست الدفعة'),
     );
     await _load(refreshMoney: true);
   }
@@ -365,7 +365,7 @@ class _PaymentAmountCard extends StatelessWidget {
                   Text(
                     payment.isReversal
                         ? 'يلغي دفعة سابقة'
-                        : 'ما تنحسب في أي رقم',
+                        : 'لا تُحسب في أي رقم',
                     style: JourneyType.of(
                       JourneyType.small,
                       color: AarastV3Color.textMuted,
@@ -376,7 +376,7 @@ class _PaymentAmountCard extends StatelessWidget {
             ),
             const SizedBox(width: AarastV3Space.x2),
             JourneyTag(
-              label: payment.isReversal ? 'قيد عكس' : 'انعكست',
+              label: payment.isReversal ? 'قيد عكس' : 'عُكست',
               color: AarastV3Color.danger,
               soft: AarastV3Color.dangerSoft,
             ),
@@ -511,9 +511,7 @@ class _ReverseSheetState extends State<_ReverseSheet> {
     if (_saving) return;
     final reason = _controller.text.trim();
     if (reason.isEmpty) {
-      setState(
-        () => _error = context.say('اكتب ليش تعكسها', 'اكتبي ليش تعكسينها'),
-      );
+      setState(() => _error = context.say('اكتب سبب عكسها', 'اكتبي سبب عكسها'));
       return;
     }
     setState(() {
@@ -536,14 +534,14 @@ class _ReverseSheetState extends State<_ReverseSheet> {
   Widget build(BuildContext context) {
     return JourneySheetBody(
       title: context.say('تعكس الدفعة؟', 'تعكسين الدفعة؟'),
-      subtitle: 'ما تنمسح: تبقى مشطوبة في السجل، ويرجع مبلغها للباقي.',
+      subtitle: 'لا تُحذف: تبقى مشطوبة في السجل، ويعود مبلغها إلى المتبقي.',
       children: [
         JourneyTextField(
           key: const ValueKey('payment-reverse-reason'),
-          label: 'ليش؟',
+          label: 'لماذا؟',
           hint: context.say(
-            'مثلًا: سجلتها على الاتفاق الغلط',
-            'مثلًا: سجلتيها على الاتفاق الغلط',
+            'مثلًا: سجّلتها على الاتفاق الخطأ',
+            'مثلًا: سجّلتِها على الاتفاق الخطأ',
           ),
           controller: _controller,
           autofocus: true,

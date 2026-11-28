@@ -147,7 +147,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
     final provider = context.watch<GuestsProvider>();
     final guest = _guest(provider);
 
-    // D1 of the closing round: «ما عاد موجود» only once the plan's list was
+    // D1 of the closing round: «لم يعد موجودًا» only once the plan's list was
     // read and the guest is not in it; before, it flashed on every open.
     final notReadYet =
         !provider.hasRead(widget.weddingPlanId) &&
@@ -166,8 +166,8 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
         section: JourneySection.guests,
         emptyIcon: LucideIcons.userX,
         emptyTitle: context.planWord(
-          'هذا الضيف ما عاد موجود',
-          'هذي الضيفة ما عادت موجودة',
+          'هذا الضيف لم يعد موجودًا',
+          'هذه الضيفة لم تعد موجودة',
         ),
         emptyAction: context.say('ارجع', 'ارجعي'),
         onEmptyAction: _back,
@@ -220,8 +220,8 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
                           key: const ValueKey('guest-menu-delete'),
                           value: false,
                           child: Text(
-                            // «شيله», «شيلها», «شيليه», «شيليها».
-                            '${context.say('شيل', 'شيلي')}'
+                            // «احذفه», «احذفها», «احذفيه», «احذفيها».
+                            '${context.say('احذف', 'احذفي')}'
                             '${context.planWord('ه', 'ها')} من القائمة',
                             style: const TextStyle(color: AarastV3Color.danger),
                           ),
@@ -290,7 +290,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
           ),
         ),
         // The answer is said once, in «الرد» below, where it is also changed
-        // («ما ردّ» stood here and on the chip under it: UX critique).
+        // («لم يردّ» stood here and on the chip under it: UX critique).
         if (guest.hasPhone) ...[
           const SizedBox(height: AarastV3Space.x4),
           Row(
@@ -383,7 +383,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
           JourneyBox(
             padding: const EdgeInsets.all(AarastV3Space.x3),
             // The send wraps under the line when both do not fit beside
-            // each other («أرسلها مرة ثانية» at 320 and a large text).
+            // each other («أرسلها مرة أخرى» at 320 and a large text).
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -425,7 +425,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
                   ],
                 ),
                 // RA-MO-230: a guest added with no network has no invitation
-                // on the server yet; «أرسلها» answered «ما عاد موجود».
+                // on the server yet; «أرسلها» answered «لم يعد موجودًا».
                 if (guest.hasPhone &&
                     guest.editable &&
                     !OfflineWrites.isLocalId(guest.id))
@@ -433,7 +433,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
                     key: const ValueKey('guest-send-invitation'),
                     // Once it reached the guest, the same tap sends it again.
                     label: guest.everTold
-                        ? context.say('أرسلها مرة ثانية', 'أرسليها مرة ثانية')
+                        ? context.say('أرسلها مرة أخرى', 'أرسليها مرة أخرى')
                         : context.say('أرسل', 'أرسلي'),
                     background: context.accent.primary,
                     onPressed: () => _sendInvitation(guest),
@@ -460,9 +460,9 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
               padding: const EdgeInsets.only(top: AarastV3Space.x1),
               child: Text(
                 // The guest is the plan's side; the verb is the reader's.
-                '${context.planWord('انحفظ', 'انحفظت')} على الجوال، ولما '
-                'يرجع النت ${context.planWord('ويوصل', 'وتوصل')} '
-                '${context.say('تقدر ترسل', 'تقدرين ترسلين')} '
+                '${context.planWord('حُفظ', 'حُفظت')} على الجوال، وحين '
+                'يعود الاتصال ${context.planWord('ويصل', 'وتصل')} '
+                '${context.say('يمكنك أن ترسل', 'يمكنك أن ترسلي')} '
                 '${context.planWord('له', 'لها')} الدعوة.',
                 style: JourneyType.of(
                   JourneyType.small,
@@ -476,7 +476,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
               child: Text(
                 // The reader adds; the guest is the plan's.
                 '${context.say('أضف', 'أضيفي')} '
-                '${context.planWord('رقمه عشان توصله', 'رقمها عشان توصلها')} '
+                '${context.planWord('رقمه لتصله', 'رقمها لتصلها')} '
                 'الدعوة على واتساب.',
                 style: JourneyType.of(
                   JourneyType.small,
@@ -503,7 +503,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
     if (uri == null) return;
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!opened && mounted) {
-      AarastToast.showError(context, 'ما قدرنا نفتحه من جوالك');
+      AarastToast.showError(context, 'لم نتمكن من فتحه من جوالك');
     }
   }
 
@@ -531,7 +531,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نحفظ الرد',
+        provider.errorMessage ?? 'لم نتمكن من حفظ الرد',
       );
     }
   }
@@ -551,10 +551,10 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
   List<PlanEvent> _planOccasions({bool listen = true}) =>
       planOccasionsOf(context, widget.weddingPlanId, listen: listen);
 
-  /// «ما وصلته الدعوة بعد», «وصلته الدعوة، آخرها 3 ديسمبر».
+  /// «لم تصله دعوة بعد», «وصلته الدعوة، آخرها 3 ديسمبر».
   String _invitationLine(BuildContext context, Guest guest) {
     if (!guest.everTold) {
-      return context.planWord('ما وصلته دعوة بعد', 'ما وصلتها دعوة بعد');
+      return context.planWord('لم تصله دعوة بعد', 'لم تصلها دعوة بعد');
     }
     final last = guest.told
         .map((entry) => entry.at)
@@ -572,13 +572,13 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
     return switch (entry.standing) {
       OccasionStanding.confirmed => '${plan('أكّد', 'أكّدت')}$with_',
       OccasionStanding.confirmedOld =>
-        '${plan('أكّد', 'أكّدت')} قبل ما يتغيّر الموعد أو المكان$with_',
+        '${plan('أكّد', 'أكّدت')} قبل تغيّر الموعد أو المكان$with_',
       OccasionStanding.declined => plan('اعتذر', 'اعتذرت'),
       OccasionStanding.waiting =>
-        '${plan('وصلته', 'وصلتها')} وما ${plan('ردّ', 'ردّت')}',
+        '${plan('وصلته', 'وصلتها')} ولم ${plan('يردّ', 'تردّ')}',
       OccasionStanding.toldOld =>
         '${plan('وصله', 'وصلها')} الموعد أو المكان القديم',
-      OccasionStanding.notTold => plan('ما وصلته بعد', 'ما وصلتها بعد'),
+      OccasionStanding.notTold => plan('لم تصله بعد', 'لم تصلها بعد'),
     };
   }
 
@@ -606,7 +606,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
     } else {
       AarastToast.showError(
         context,
-        provider.errorMessage ?? 'ما قدرنا نحفظ الرد',
+        provider.errorMessage ?? 'لم نتمكن من حفظ الرد',
       );
     }
   }
@@ -647,20 +647,20 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
       builder: (sheetContext) => JourneySheetBody(
         title: 'رابط جديد بدل القديم؟',
         subtitle: context.planWord(
-          'الرابط اللي وصله يوقف، ويوصله الجديد مع الإرسال الجاي. استخدمه لو انرسل الرابط لرقم غلط.',
-          'الرابط اللي وصلها يوقف، ويوصلها الجديد مع الإرسال الجاي. استخدميه لو انرسل الرابط لرقم غلط.',
+          'يتوقف الرابط الذي وصله، ويصله الجديد مع الإرسال القادم. يفيد إن أُرسل الرابط إلى رقم خاطئ.',
+          'يتوقف الرابط الذي وصلها، ويصلها الجديد مع الإرسال القادم. يفيد إن أُرسل الرابط إلى رقم خاطئ.',
         ),
         children: [
           JourneyButton(
             key: const ValueKey('guest-replace-link-yes'),
-            label: 'أيوه، رابط جديد',
+            label: 'نعم، رابط جديد',
             background: AarastV3Color.danger,
             expand: true,
             onPressed: () => Navigator.of(sheetContext).pop(true),
           ),
           const SizedBox(height: AarastV3Space.x2),
           JourneyButton.outline(
-            label: 'لا، خله',
+            label: 'لا، أبقِه',
             expand: true,
             onPressed: () => Navigator.of(sheetContext).pop(false),
           ),
@@ -674,7 +674,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
       if (mounted) {
         AarastToast.showSuccess(
           context,
-          'تجهّز رابط جديد، والقديم ما عاد يفتح',
+          'الرابط الجديد جاهز، والقديم لم يعد يفتح',
         );
       }
     } on ApiException catch (error) {
@@ -684,7 +684,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
     }
   }
 
-  /// «الغداء: أكّد» or «الغداء: ما ردّ»; the event by its plan name.
+  /// «الغداء: أكّد» or «الغداء: لم يردّ»; the event by its plan name.
   Future<void> _edit(GuestsProvider provider, Guest guest) async {
     final scope = 'guest:${widget.weddingPlanId}:${guest.id}';
     final events = _isLocalPlan
@@ -724,7 +724,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
     // go as this phone had last read the guest, the reply and the
     // companions with them: a guest who answered from the link after that
     // read lost the answer when their name or number was corrected (back
-    // to «ما ردّ», with nothing said), and an edit kept without a
+    // to «لم يردّ», with nothing said), and an edit kept without a
     // connection did the same when it was sent.
     String? changed(String? now, String? before) =>
         (now ?? '').trim() == (before ?? '').trim() ? null : now ?? '';
@@ -762,12 +762,12 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
     if (ok) {
       _pulse(provider);
       await context.read<AarastFormDraftStore?>()?.clear(scope);
-      if (mounted) AarastToast.showSuccess(context, 'انحفظ');
+      if (mounted) AarastToast.showSuccess(context, 'حُفظ');
     } else {
       AarastToast.showError(
         context,
         provider.errorMessage ??
-            context.planWord('ما قدرنا نحفظ الضيف', 'ما قدرنا نحفظ الضيفة'),
+            context.planWord('لم نتمكن من حفظ الضيف', 'لم نتمكن من حفظ الضيفة'),
       );
     }
   }
@@ -777,16 +777,16 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
     final confirmed = await showJourneySheet<bool>(
       context: context,
       builder: (sheetContext) => JourneySheetBody(
-        title: '${context.say('تشيل', 'تشيلين')} ${guest.name}؟',
+        title: '${context.say('تحذف', 'تحذفين')} ${guest.name}؟',
         subtitle: context.planWord(
-          'ينشال من قائمة الضيوف ورابطه ما يعود يشتغل.',
-          'تنشال من قائمة الضيفات ورابطها ما يعود يشتغل.',
+          'سيُحذف من قائمة الضيوف ولن يعمل رابطه.',
+          'ستُحذف من قائمة الضيفات ولن يعمل رابطها.',
         ),
         children: [
           JourneyButton(
             key: const ValueKey('guest-delete-confirm'),
             label:
-                '${context.say('شيل', 'شيلي')}${context.planWord('ه', 'ها')}',
+                '${context.say('احذف', 'احذفي')}${context.planWord('ه', 'ها')}',
             background: AarastV3Color.danger,
             expand: true,
             large: true,
@@ -802,14 +802,14 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
       _pulse(provider);
       AarastToast.showSuccess(
         context,
-        context.planWord('انشال الضيف', 'انشالت الضيفة'),
+        context.planWord('حُذف الضيف', 'حُذفت الضيفة'),
       );
       _back();
     } else {
       AarastToast.showError(
         context,
         provider.errorMessage ??
-            context.planWord('ما قدرنا نشيله', 'ما قدرنا نشيلها'),
+            context.planWord('لم نتمكن من حذفه', 'لم نتمكن من حذفها'),
       );
     }
   }

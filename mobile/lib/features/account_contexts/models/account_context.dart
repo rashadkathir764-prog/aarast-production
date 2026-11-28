@@ -247,7 +247,7 @@ class AccountContext {
   /// How a plan names its owner to a participant («العريس», «العروسة»):
   /// the server sends the plan's persona, not the owner's name.
   String get planOwnerWord => switch (persona) {
-    AccountContextPersona.bride => 'العروسة',
+    AccountContextPersona.bride => 'العروس',
     AccountContextPersona.groom => 'العريس',
     _ => 'صاحب العرس',
   };

@@ -27,6 +27,7 @@ import { AuthenticatedUser } from "../modules/identity/public/identity-session.t
 import { duplicateValueConflict } from "../platform/http/duplicate-value";
 import { ListQueryDto } from "../platform/http/list-query.dto";
 import { PhoneNormalizer } from "../shared-kernel/phone/phone-normalizer";
+import { GUEST_COPY } from "../shared-kernel/copy/guests.ar";
 import {
   runRetryableTransaction,
   runSerializableTransaction,
@@ -109,8 +110,8 @@ import {
  * nobody in particular, so it holds for the groom, the bride and a helper.
  */
 const NAME_REQUIRED = {
-  GUEST_NAME_REQUIRED: "الاسم ما ينفع يكون فاضي.",
-  GUEST_GROUP_NAME_REQUIRED: "اسم المجموعة ما ينفع يكون فاضي.",
+  GUEST_NAME_REQUIRED: "الاسم لا يمكن أن يكون فارغًا.",
+  GUEST_GROUP_NAME_REQUIRED: "اسم المجموعة لا يمكن أن يكون فارغًا.",
 } as const;
 
 /**
@@ -481,7 +482,7 @@ export class GuestsService {
         assertFieldsUnchangedSince(
           dto.expected,
           checkableFields(current, GUEST_CHECKABLE_FIELDS),
-          "الضيف تغيّر من جهاز ثاني. حدّث الشاشة وعدّل من جديد.",
+          "تغيّر الضيف من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.",
         );
         const name =
           dto.name !== undefined
@@ -577,7 +578,7 @@ export class GuestsService {
               throw new BadRequestException({
                 statusCode: 400,
                 code: "GUEST_EVENT_NOT_INVITED",
-                message: "الضيف مش مدعو لهذي المناسبة.",
+                message: "الضيف غير مدعو لهذه المناسبة.",
               });
             }
             await recordGuestEventAnswer(tx, current.id, reply.planEventId, {
@@ -633,7 +634,7 @@ export class GuestsService {
       assertFieldsUnchangedSince(
         expected,
         checkableFields(current, GUEST_CHECKABLE_FIELDS),
-        "الضيف تغيّر من جهاز ثاني قبل الحذف، فما انحذف.",
+        "تغيّر الضيف من جهاز آخر قبل الحذف، فلم يُحذف.",
       );
       await this.recordGuestContribution(
         tx,
@@ -929,7 +930,7 @@ export class GuestsService {
       throw new BadRequestException({
         statusCode: 400,
         code: "GUEST_EVENT_UNKNOWN",
-        message: "المناسبة مش من مناسبات الخطة.",
+        message: "المناسبة ليست من مناسبات الخطة.",
       });
     }
     return wanted;
@@ -1393,7 +1394,7 @@ export class GuestsService {
     throw new UnprocessableEntityException({
       statusCode: 422,
       code: "PLAN_GUESTS_LIMIT",
-      message: `تتسع الخطة لـ${PLAN_GUESTS_MAX} ضيف على الأكثر، وفيها الآن ${count}.`,
+      message: GUEST_COPY.planFull(PLAN_GUESTS_MAX, count),
     });
   }
 
@@ -1464,7 +1465,7 @@ export class GuestsService {
       throw new BadRequestException({
         statusCode: 400,
         code: "GUEST_GROUP_NOT_IN_PLAN",
-        message: "المجموعة مش من مجموعات الخطة.",
+        message: "المجموعة ليست من مجموعات الخطة.",
       });
     }
   }
@@ -1525,7 +1526,7 @@ export class GuestsService {
         error.code === "P2002"
       ) {
         // RA-BE-82: a taken name, said as such (a bare 409 reads «refresh»).
-        throw duplicateValueConflict("فيه مجموعة بنفس الاسم في الخطة.");
+        throw duplicateValueConflict("توجد في الخطة مجموعة بالاسم نفسه.");
       }
       throw error;
     }

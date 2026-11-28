@@ -54,13 +54,13 @@ class ContactPickerService {
         key: const Key('contacts-disclosure'),
         title: 'نقرأ جهات الاتصال من جوالك',
         subtitle:
-            'عشان تنضاف الأسماء من جوالك بدل كتابتها. نقرأ الأسماء والأرقام '
-            'على الجوال نفسه، وما ينحفظ في الخطة إلا من يُختار منها. دفتر '
-            'الأسماء ما يطلع من جوالك.',
+            'لتُضاف الأسماء من جوالك بدل كتابتها. نقرأ الأسماء والأرقام '
+            'على الجوال نفسه، ولا يُحفظ في الخطة إلا من يُختار منها. ودفتر '
+            'الأسماء لا يخرج من جوالك.',
         children: [
           JourneyButton(
             key: const Key('contacts-disclosure-agree'),
-            label: ReaderVoice.say('موافق، كمّل', 'موافق، كمّلي'),
+            label: ReaderVoice.say('موافق، أكمل', 'موافقة، أكملي'),
             icon: LucideIcons.contact,
             large: true,
             expand: true,
@@ -69,7 +69,7 @@ class ContactPickerService {
           const SizedBox(height: AarastV3Space.x2),
           JourneyButton(
             key: const Key('contacts-disclosure-decline'),
-            label: 'مش الحين',
+            label: 'ليس الآن',
             background: AarastV3Color.paper,
             foreground: AarastV3Color.ink,
             expand: true,
@@ -97,7 +97,7 @@ class ContactPickerService {
 
     final phones = _phoneNumbers(contact);
     if (phones.isEmpty) {
-      throw const ContactPickerException('ما في رقم جوال لهذا الاسم');
+      throw const ContactPickerException('لا رقم جوال لهذا الاسم');
     }
 
     String? selectedPhone;
@@ -207,10 +207,10 @@ class ContactPickerService {
         status == PermissionStatus.restricted;
     return forGood
         ? const ContactPickerException(
-            'إذن جهات الاتصال مقفول في جوالك. تفتحه من إعدادات الجوال.',
+            'إذن جهات الاتصال مغلق في جوالك. يُفتح من إعدادات الجوال.',
             needsSettings: true,
           )
-        : const ContactPickerException('ما سمحت لنا نشوف جهات الاتصال');
+        : const ContactPickerException('لم يُسمح لنا برؤية جهات الاتصال');
   }
 
   /// The phone's settings page for this app (RA-MO-224).
@@ -235,7 +235,7 @@ class ContactPickerService {
 String contactPickerErrorMessage(Object error) {
   if (error is ContactPickerException) return error.message;
   if (error is PlatformException) {
-    return 'ما قدرنا نفتح جهات الاتصال';
+    return 'لم نتمكن من فتح جهات الاتصال';
   }
-  return 'ما قدرنا ناخذ رقم من جهات الاتصال';
+  return 'لم نتمكن من أخذ رقم من جهات الاتصال';
 }

@@ -257,15 +257,15 @@ class AarastDashboardView extends StatelessWidget {
                         color: AarastV3Color.brandAccentStrong,
                         soft: AarastV3Color.brandAccentSoft,
                         text:
-                            'ما قدرنا نقرأ فلوسك الحين، فما نعرف كم باقي عليك.',
+                            'لم نتمكن من قراءة مالك الآن، فلا نعرف المتبقي عليك.',
                       ),
                       if (onRetryMoney case final retry?)
                         Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: JourneyTextAction(
                             label: context.say(
-                              'جرّب مرة ثانية',
-                              'جرّبي مرة ثانية',
+                              'أعد المحاولة',
+                              'أعيدي المحاولة',
                             ),
                             onPressed: retry,
                           ),
@@ -283,8 +283,8 @@ class AarastDashboardView extends StatelessWidget {
                         color: AarastV3Color.mint,
                         soft: AarastV3Color.mintSoft,
                         text: context.say(
-                          'ما عاد عليك شي من العرس. كل اللي اتفقت عليه مدفوع.',
-                          'ما عاد عليكِ شي من العرس. كل اللي اتفقتِ عليه مدفوع.',
+                          'لم يعد عليك شيء من العرس. كل ما اتفقت عليه مدفوع.',
+                          'لم يعد عليكِ شيء من العرس. كل ما اتفقتِ عليه مدفوع.',
                         ),
                       ),
                     ],
@@ -333,10 +333,10 @@ class AarastDashboardView extends StatelessWidget {
                             color: AarastV3Color.textMuted,
                             soft: AarastV3Color.paperQuiet,
                             title: context.say(
-                              'حط الخطة في الذكريات',
-                              'حطي الخطة في الذكريات',
+                              'انقل الخطة إلى الذكريات',
+                              'انقلي الخطة إلى الذكريات',
                             ),
-                            subtitle: 'تبقى محفوظة للقراءة، وما تنعدل بعدها.',
+                            subtitle: 'تبقى محفوظة للقراءة، ولا تُعدَّل بعدها.',
                             subtitleMaxLines: 2,
                             onTap: archive,
                           ),
@@ -402,8 +402,8 @@ class AarastDashboardView extends StatelessWidget {
                           color: AarastV3Color.brandAccentStrong,
                           soft: AarastV3Color.brandAccentSoft,
                           text:
-                              'ما قدرنا نقرأ «معك» و«الموعود» والمهر. '
-                              'الأرقام فوق من ملخص خطتك.',
+                              'لم نتمكن من قراءة «معك» و«الموعود» والمهر. '
+                              'الأرقام أعلاه من ملخص خطتك.',
                         ),
                         if (onRetryMoney case final retry?)
                           Align(
@@ -413,8 +413,8 @@ class AarastDashboardView extends StatelessWidget {
                                 'aarast-home-money-unread-retry',
                               ),
                               label: context.say(
-                                'جرّب مرة ثانية',
-                                'جرّبي مرة ثانية',
+                                'أعد المحاولة',
+                                'أعيدي المحاولة',
                               ),
                               icon: LucideIcons.refreshCw,
                               color: AarastV3Color.brandAccentStrong,

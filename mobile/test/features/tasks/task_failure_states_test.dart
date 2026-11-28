@@ -74,7 +74,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('آخر نسخة محفوظة · تغييراتك تنحفظ في جوالك'),
+      find.text('آخر نسخة محفوظة · تغييراتك تُحفظ في جوالك'),
       findsOneWidget,
     );
     expect(find.text('احجز القاعة'), findsWidgets);
@@ -97,7 +97,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('task-menu-delete')));
     await tester.pumpAndSettle();
 
-    expect(find.text('تنمسح هي وخطواتها، وما ترجع.'), findsOneWidget);
+    expect(find.text('تُحذف هي وخطواتها، ولا يمكن استرجاعها.'), findsOneWidget);
     expect(find.textContaining('«ما نحتاجها» تخليها'), findsNothing);
     await tester.pump(const Duration(seconds: 5));
   });
@@ -145,7 +145,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(gateway.reads, 2);
-    expect(find.text('المهام ما عادت مفتوحة لك'), findsOneWidget);
+    expect(find.text('المهام لم تعد مفتوحة لك'), findsOneWidget);
     expect(find.text('هذي المهمة ما عاد موجودة'), findsNothing);
   });
 
@@ -165,7 +165,7 @@ void main() {
     expect(find.text('ما قدرنا نحذفها الحين'), findsOneWidget);
     expect(find.text('احجز القاعة'), findsWidgets);
     // An action is not a page that failed to refresh.
-    expect(find.text('ما قدرنا نحدّثها، وهذي آخر نسخة'), findsNothing);
+    expect(find.text('لم نتمكن من تحديثها، وهذه آخر نسخة'), findsNothing);
     await tester.pump(const Duration(seconds: 5));
   });
 

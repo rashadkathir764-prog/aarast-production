@@ -78,7 +78,7 @@ export function ServicesPage() {
         else setResult(next);
       },
       (value: unknown) => {
-        if (current) setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الخدمات.');
+        if (current) setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الخدمات.');
       },
     );
     return () => {
@@ -114,7 +114,7 @@ export function ServicesPage() {
         actions={
           <Can permission={AdminPermission.SERVICES_WRITE}>
             <DeskButton icon={Plus} onClick={() => setAdding(true)}>
-              أضف خدمة لمزود
+              أضف خدمة لمزوّد
             </DeskButton>
           </Can>
         }
@@ -122,14 +122,14 @@ export function ServicesPage() {
       <Panel>
         <form className="desk-row" onSubmit={submitSearch} role="search" style={{ alignItems: 'flex-end' }}>
           <label className="desk-field">
-            ابحث بالخدمة أو المزود
+            ابحث بالخدمة أو المزوّد
             <input value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} />
           </label>
           <label className="desk-field">
             الحالة
             <select value={filters.status} onChange={(event) => filter({ status: event.target.value })}>
               <option value="">الكل</option>
-              <option value="ACTIVE">شغّالة</option>
+              <option value="ACTIVE">مفعّلة</option>
               <option value="DISABLED">موقوفة</option>
             </select>
           </label>
@@ -163,7 +163,7 @@ export function ServicesPage() {
       {result === null && !error ? <DeskNote>لحظة، نحمّل الخدمات…</DeskNote> : null}
       {result && result.items.length === 0 ? (
         <Panel>
-          <DeskNote>{filtered ? 'ما فيه خدمة تطابق البحث.' : 'ما فيه خدمات بعد.'}</DeskNote>
+          <DeskNote>{filtered ? 'لا خدمة تطابق البحث.' : 'لا خدمات بعد.'}</DeskNote>
         </Panel>
       ) : null}
       {result && result.items.length > 0 ? (
@@ -172,7 +172,7 @@ export function ServicesPage() {
             caption="الخدمات"
             columns={[
               { label: 'الخدمة', flex: 3 },
-              { label: 'المزود', flex: 3 },
+              { label: 'المزوّد', flex: 3 },
               { label: 'القسم', flex: 2 },
               { label: 'المدينة', flex: 2 },
               { label: 'السعر', flex: 2 },
@@ -225,20 +225,20 @@ function ServiceState({ service, onChanged }: { service: ProviderService; onChan
   const running = service.isActive;
   return (
     <span className="desk-actions">
-      {running ? <Tag tone="green">شغّالة</Tag> : <Tag tone="muted">موقوفة</Tag>}
+      {running ? <Tag tone="green">مفعّلة</Tag> : <Tag tone="muted">موقوفة</Tag>}
       <Can permission={AdminPermission.SERVICES_WRITE}>
-        <ConfirmDialog          title={`${running ? 'إيقاف' : 'تشغيل'} «${service.title}»`}
+        <ConfirmDialog          title={`${running ? 'إيقاف' : 'تفعيل'} «${service.title}»`}
           effects={
             running
               ? [
-                  'ما تظهر للعرسان، ولا تنطلب عليها عروض جديدة.',
-                  'لو كانت آخر خدمة شغّالة عند المزود، المزود نفسه ما يظهر للعرسان.',
+                  'لا تظهر للعرسان، ولا تُطلب عليها عروض جديدة.',
+                  'إن كانت آخر خدمة مفعّلة عند المزوّد، فلن يظهر المزوّد نفسه للعرسان.',
                 ]
-              : ['ترجع تظهر للعرسان مع ملف المزود.']
+              : ['تعود للظهور للعرسان مع ملف المزوّد.']
           }
-          confirmLabel={running ? 'أوقفها' : 'شغّلها'}
+          confirmLabel={running ? 'أوقفها' : 'فعّلها'}
           confirmTone={running ? 'coral' : 'teal'}
-          trigger={<SoftAction tone={running ? 'coral' : 'soft'}>{running ? 'أوقفها' : 'شغّلها'}</SoftAction>}
+          trigger={<SoftAction tone={running ? 'coral' : 'soft'}>{running ? 'أوقفها' : 'فعّلها'}</SoftAction>}
           onConfirm={async () => {
             await updateService(service.id, { isActive: !running });
             onChanged();
@@ -293,7 +293,7 @@ function AddServiceWindow({
         if (current) setFound(page.items);
       },
       (value: unknown) => {
-        if (current) setError(value instanceof Error ? value.message : 'ما قدرنا ندوّر على المزود.');
+        if (current) setError(value instanceof Error ? value.message : 'لم نتمكن من البحث عن المزوّد.');
       },
     );
     return () => {
@@ -325,19 +325,19 @@ function AddServiceWindow({
       });
       onAdded();
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحفظ الخدمة.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من حفظ الخدمة.');
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <DeskModal title="أضف خدمة لمزود" open={open} onClose={onClose}>
+    <DeskModal title="أضف خدمة لمزوّد" open={open} onClose={onClose}>
       {provider ? (
         <form className="desk-form" onSubmit={submit}>
           <div className="desk-actions">
             <strong>{provider.businessName}</strong>
-            <SoftAction onClick={() => setProvider(null)}>غيّر المزود</SoftAction>
+            <SoftAction onClick={() => setProvider(null)}>غيّر المزوّد</SoftAction>
           </div>
           <label className="desk-field">
             القسم
@@ -373,7 +373,7 @@ function AddServiceWindow({
             />
           </label>
           {basePrice === null ? (
-            <DeskNote tone="coral">السعر أرقام فقط، وبعد الفاصلة خانتين بالكثير.</DeskNote>
+            <DeskNote tone="coral">السعر أرقام فقط، وبعد الفاصلة خانتان على الأكثر.</DeskNote>
           ) : null}
           {error ? <DeskNote tone="coral">{error}</DeskNote> : null}
           <div className="desk-dialog__actions">
@@ -388,7 +388,7 @@ function AddServiceWindow({
       ) : (
         <form className="desk-form" onSubmit={find}>
           <label className="desk-field">
-            المزود
+            المزوّد
             <input
               value={providerSearch}
               placeholder="ابحث باسم النشاط أو الرقم"
@@ -399,7 +399,7 @@ function AddServiceWindow({
           <div className="desk-dialog__actions">
             <DeskButton type="submit">ابحث</DeskButton>
           </div>
-          {found && found.length === 0 ? <DeskNote>ما لقينا مزود بهذا الاسم أو الرقم.</DeskNote> : null}
+          {found && found.length === 0 ? <DeskNote>لم نجد مزوّدًا بهذا الاسم أو الرقم.</DeskNote> : null}
           {found && found.length > 0 ? (
             <div className="desk-actions">
               {found.map((item) => (

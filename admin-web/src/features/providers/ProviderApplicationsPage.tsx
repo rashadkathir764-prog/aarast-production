@@ -68,7 +68,7 @@ export function resubmittedLine(
   const sent = provider.resubmitCount > 1
     ? `أُعيد إرساله ${provider.resubmitCount} مرات`
     : 'أُعيد إرساله';
-  return `${sent} · ${sentBackAfterRefusal(provider) ? 'كان مرفوض' : 'كان يحتاج تعديل'}`;
+  return `${sent} · ${sentBackAfterRefusal(provider) ? 'كان مرفوضًا' : 'كان يحتاج إلى تعديل'}`;
 }
 
 /** The team's note a row shows: the whole-profile note, or the first field note. */
@@ -97,7 +97,7 @@ export function ProviderApplicationsPage({ getStats }: ProviderApplicationsPageP
         new Date(provider.resubmittedAt ?? provider.createdAt).getTime();
       setQueueRows({ items: [...all.items].sort((a, b) => since(a) - since(b)), total: all.total });
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الطلبات.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الطلبات.');
     }
   }, [queue]);
 
@@ -151,7 +151,7 @@ export function ProviderApplicationsPage({ getStats }: ProviderApplicationsPageP
     <section>
       <DeskHeader
         title="طلبات الانضمام"
-        sub="الأقدم أول · نوعد المزود برد خلال يومين"
+        sub="الأقدم أولًا · نعد المزوّد بالرد خلال يومين"
         actions={tabs.map((tab) => (
           <DeskButton
             key={tab.queue}
@@ -167,7 +167,7 @@ export function ProviderApplicationsPage({ getStats }: ProviderApplicationsPageP
       {result === null && !error ? <DeskNote>لحظة، نحمّل الطلبات…</DeskNote> : null}
       {result && result.items.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه طلبات هنا.</DeskNote>
+          <DeskNote>لا طلبات هنا.</DeskNote>
         </Panel>
       ) : null}
       {result && result.items.length > 0 ? (
@@ -175,7 +175,7 @@ export function ProviderApplicationsPage({ getStats }: ProviderApplicationsPageP
           <DeskTable
             caption="طلبات الانضمام"
             columns={[
-              { label: 'المزود', flex: 4 },
+              { label: 'المزوّد', flex: 4 },
               { label: 'القسم', flex: 3 },
               { label: 'المدينة', flex: 2 },
               { label: 'ينتظر', flex: 2 },

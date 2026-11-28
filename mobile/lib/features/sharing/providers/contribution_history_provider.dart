@@ -164,8 +164,8 @@ class ContributionHistoryProvider extends ChangeNotifier
     } on Object {
       if (_isCurrent(generation, weddingPlanId)) {
         _errorMessage = ReaderVoice.say(
-          'ما قدرنا نجيب السجل. جرّب مرة ثانية.',
-          'ما قدرنا نجيب السجل. جرّبي مرة ثانية.',
+          'لم نتمكن من تحميل السجل. أعد المحاولة.',
+          'لم نتمكن من تحميل السجل. أعيدي المحاولة.',
         );
       }
     } finally {
@@ -215,8 +215,8 @@ class ContributionHistoryProvider extends ChangeNotifier
       if (_isCurrent(generation, weddingPlanId)) {
         _requiresReload = true;
         _loadMoreError = ReaderVoice.say(
-          'تغيّر السجل وأنت تقلّب فيه. حدّث السجل من البداية عشان ما يفوتك شي.',
-          'تغيّر السجل وأنتِ تقلّب فيه. حدّثي السجل من البداية عشان ما يفوتك شي.',
+          'تغيّر السجل وأنت تتصفحه. حدّث السجل من البداية حتى لا يفوتك شيء.',
+          'تغيّر السجل وأنتِ تتصفحينه. حدّثي السجل من البداية حتى لا يفوتك شيء.',
         );
       }
     } on ApiException catch (error) {
@@ -226,8 +226,8 @@ class ContributionHistoryProvider extends ChangeNotifier
     } on Object {
       if (_isCurrent(generation, weddingPlanId)) {
         _loadMoreError = ReaderVoice.say(
-          'ما قدرنا نجيب الباقي. جرّب مرة ثانية.',
-          'ما قدرنا نجيب الباقي. جرّبي مرة ثانية.',
+          'لم نتمكن من تحميل الباقي. أعد المحاولة.',
+          'لم نتمكن من تحميل الباقي. أعيدي المحاولة.',
         );
       }
     } finally {

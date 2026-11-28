@@ -87,7 +87,7 @@ class _SetPasswordSheetState extends State<_SetPasswordSheet> {
     // RA-BE-149: the server takes 8 or more.
     if (value.length < 8) return '8 أحرف أو أكثر';
     if (!isApplicationPasswordWithinByteLimit(value)) {
-      return context.say('طويلة، خلّها أقصر', 'طويلة، خلّيها أقصر');
+      return context.say('طويلة، اجعلها أقصر', 'طويلة، اجعليها أقصر');
     }
     return null;
   }
@@ -97,8 +97,8 @@ class _SetPasswordSheetState extends State<_SetPasswordSheet> {
     return RegExp(r'^[0-9]{4,8}$').hasMatch(_code.text.trim())
         ? null
         : context.say(
-            'اكتب الرمز اللي وصلك على واتساب',
-            'اكتبي الرمز اللي وصلك على واتساب',
+            'اكتب الرمز الذي وصلك على واتساب',
+            'اكتبي الرمز الذي وصلك على واتساب',
           );
   }
 
@@ -147,10 +147,10 @@ class _SetPasswordSheetState extends State<_SetPasswordSheet> {
     return JourneySheetBody(
       title: widget.hasPassword ? 'تغيير كلمة المرور' : 'إضافة كلمة مرور',
       subtitle: widget.hasPassword
-          ? 'أجهزتك الثانية تطلع من الحساب بعد التغيير.'
+          ? 'أجهزتك الأخرى تخرج من الحساب بعد التغيير.'
           : _codeSent
-          ? _codeNotice ?? 'أرسلنا لك رمز على واتساب على رقمك.'
-          : 'طريق ثاني للدخول، لو الرمز ما وصل على واتساب.',
+          ? _codeNotice ?? 'أرسلنا لك رمزًا على واتساب إلى رقمك.'
+          : 'طريق آخر للدخول، إن لم يصل الرمز على واتساب.',
       children: [
         if (widget.hasPassword) ...[
           JourneyTextField(
@@ -207,7 +207,7 @@ class _SetPasswordSheetState extends State<_SetPasswordSheet> {
           key: const ValueKey('set-password-save'),
           label: widget.hasPassword || _codeSent
               ? 'حفظ كلمة المرور'
-              : context.say('أرسل رمز لرقمك', 'أرسلي رمز لرقمك'),
+              : context.say('أرسل رمزًا إلى رقمك', 'أرسلي رمزًا إلى رقمك'),
           expand: true,
           large: true,
           loading: _busy,

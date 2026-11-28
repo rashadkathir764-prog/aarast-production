@@ -306,7 +306,7 @@ class LocalGuestDashboardSummary {
       subtitle: 'خطة على الجوال',
       icon: 'calendar',
       tone: 'info',
-      actionLabel: ReaderVoice.say('كمّل', 'كمّلي'),
+      actionLabel: ReaderVoice.say('أكمل', 'أكملي'),
       data: {
         'source': 'guest_local',
         'selectedCategories': seed.selectedCategories.join(','),
@@ -591,8 +591,8 @@ class LocalDashboardMetrics {
           type: 'MISSING_LOCATION',
           severity: 'WARNING',
           message: ReaderVoice.say(
-            'أضف مكان العرس عشان تكون الخطة أوضح للمشاركين.',
-            'أضيفي مكان العرس عشان تكون الخطة أوضح للمشاركين.',
+            'أضف مكان العرس لتكون الخطة أوضح للمشاركين.',
+            'أضيفي مكان العرس لتكون الخطة أوضح للمشاركين.',
           ),
         ),
       );
@@ -603,8 +603,8 @@ class LocalDashboardMetrics {
           type: 'MISSING_BUDGET',
           severity: 'WARNING',
           message: ReaderVoice.say(
-            'أضف الميزانية المتوقعة عشان نوريك الباقي صح.',
-            'أضيفي الميزانية المتوقعة عشان نوريك الباقي صح.',
+            'أضف الميزانية المتوقعة لنعرض لك المتبقي بدقة.',
+            'أضيفي الميزانية المتوقعة لنعرض لك المتبقي بدقة.',
           ),
         ),
       );
@@ -613,7 +613,7 @@ class LocalDashboardMetrics {
         DashboardFinancialWarning(
           type: 'BUDGET_EXCEEDED',
           severity: 'DANGER',
-          message: 'الاتفاقات فاتت الميزانية.',
+          message: 'الاتفاقات تجاوزت الميزانية.',
           amount: _amountString(over),
         ),
       );
@@ -643,7 +643,7 @@ class LocalDashboardMetrics {
         DashboardFinancialWarning(
           type: 'PAYMENT_SCHEDULE_DUE_SOON',
           severity: 'WARNING',
-          message: 'عندك مواعيد دفع في الأسبوع الجاي.',
+          message: 'عندك مواعيد دفع في الأسبوع القادم.',
           count: dueSoonPaymentSchedulesCount,
         ),
       );
@@ -653,7 +653,7 @@ class LocalDashboardMetrics {
         DashboardFinancialWarning(
           type: 'INCOMPLETE_GUESTS',
           severity: 'WARNING',
-          message: 'فيه ضيوف ناقصهم رقم جوال أو طريقة تواصل.',
+          message: 'ضيوف ينقصهم رقم جوال أو طريقة تواصل.',
           count: incompleteGuestCount,
         ),
       );
@@ -709,7 +709,7 @@ List<DashboardImportantItem> _localPriorityItems({
         icon: 'wallet',
         tone: overdue ? 'danger' : 'warning',
         priority: overdue ? 'URGENT' : 'HIGH',
-        actionLabel: ReaderVoice.say('شوف موعد الدفع', 'شوفي موعد الدفع'),
+        actionLabel: ReaderVoice.say('اعرض موعد الدفع', 'اعرضي موعد الدفع'),
         dueDate: dueDate,
         amount: _amountString(_moneyValue(nextPaymentSchedule['amount'])),
         entityId: nextPaymentSchedule['id']?.toString(),
@@ -729,12 +729,12 @@ List<DashboardImportantItem> _localPriorityItems({
         id: incompleteGuest['id']?.toString() ?? 'local-incomplete-guest',
         type: 'GUEST_INCOMPLETE',
         title:
-            'ضيف ناقصه رقم جوال: ${_textValue(incompleteGuest['name'], fallback: 'ضيف')}',
+            'ضيف ينقصه رقم جوال: ${_textValue(incompleteGuest['name'], fallback: 'ضيف')}',
         subtitle: 'بيانات ضيف ناقصة',
         icon: 'people',
         tone: 'info',
         priority: 'NORMAL',
-        actionLabel: ReaderVoice.say('شوف الضيوف', 'شوفي الضيوف'),
+        actionLabel: ReaderVoice.say('اعرض الضيوف', 'اعرضي الضيوف'),
         data: const {'source': 'guest_local'},
       ),
     );
@@ -754,20 +754,20 @@ List<DashboardImportantItem> _localActivityItems({
         json: task,
         type: 'LOCAL_TASK',
         title: 'مهمة محفوظة: ${_textValue(task['title'], fallback: 'مهمة')}',
-        subtitle: 'انحفظت في الجوال',
+        subtitle: 'حُفظت في الجوال',
         icon: 'task',
         tone: 'info',
-        actionLabel: ReaderVoice.say('شوف المهام', 'شوفي المهام'),
+        actionLabel: ReaderVoice.say('اعرض المهام', 'اعرضي المهام'),
       ),
     for (final cost in costs)
       _LocalActivityRow(
         json: cost,
         type: 'LOCAL_MONEY_COST',
         title: 'اتفاق محفوظ: ${_textValue(cost['title'], fallback: 'اتفاق')}',
-        subtitle: 'انحفظ في الجوال',
+        subtitle: 'حُفظ في الجوال',
         icon: 'wallet',
         tone: 'warning',
-        actionLabel: ReaderVoice.say('شوف الاتفاق', 'شوفي الاتفاق'),
+        actionLabel: ReaderVoice.say('اعرض الاتفاق', 'اعرضي الاتفاق'),
         amount: _amountString(_moneyValue(cost['totalAmount'])),
       ),
     for (final guest in guests)
@@ -775,10 +775,10 @@ List<DashboardImportantItem> _localActivityItems({
         json: guest,
         type: 'LOCAL_GUEST',
         title: 'ضيف محفوظ: ${_textValue(guest['name'], fallback: 'ضيف')}',
-        subtitle: 'انحفظ في الجوال',
+        subtitle: 'حُفظ في الجوال',
         icon: 'people',
         tone: 'success',
-        actionLabel: ReaderVoice.say('شوف الضيوف', 'شوفي الضيوف'),
+        actionLabel: ReaderVoice.say('اعرض الضيوف', 'اعرضي الضيوف'),
       ),
   ]..sort((a, b) => b.timestamp.compareTo(a.timestamp));
 

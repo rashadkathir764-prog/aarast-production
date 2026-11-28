@@ -23,7 +23,7 @@ String _whenWords(DateTime day) {
   final days = daysUntilPlanDay(day);
   if (days < 0) return 'متأخرة ${arabicDays(-days)}';
   if (days == 0) return 'اليوم';
-  if (days == 1) return 'بكرة';
+  if (days == 1) return 'غدًا';
   return 'بعد ${arabicDays(days)}';
 }
 
@@ -32,7 +32,7 @@ String _payerOf(BuildContext context, MoneyObligation line) {
   if (line.ownerMoney) {
     return profile.readerIsOwner
         ? context.say('عليك', 'عليكِ')
-        : 'على ${context.planWord('العريس', 'العروسة')}';
+        : 'على ${context.planWord('العريس', 'العروس')}';
   }
   final label = payerLabel(
     line.payer,
@@ -85,7 +85,7 @@ class _LateDueCard extends StatelessWidget {
               const SizedBox(width: AarastV3Space.x1),
               Flexible(
                 child: Text(
-                  '${_whenWords(due)}${others > 0 ? ' · و${arabicCount(others, one: 'وحدة غيرها', two: 'ثنتين غيرها', few: 'غيرها', many: 'غيرها')}' : ''}',
+                  '${_whenWords(due)}${others > 0 ? ' · و${arabicCount(others, one: 'واحدة غيرها', two: 'اثنتان غيرها', few: 'غيرها', many: 'غيرها')}' : ''}',
                   style: JourneyType.of(
                     JourneyType.small,
                     weight: JourneyType.bold,
@@ -157,8 +157,8 @@ class _LateDueCard extends StatelessWidget {
                   JourneyButton.outline(
                     key: const ValueKey('money-late-move'),
                     label: context.say(
-                      'اتفقتوا على موعد ثاني؟',
-                      'اتفقتوا على موعد ثاني؟',
+                      'اتفقتم على موعد آخر؟',
+                      'اتفقتم على موعد آخر؟',
                     ),
                     onPressed: onMove,
                   ),
@@ -205,14 +205,14 @@ class _ShareHero extends StatelessWidget {
     final chips = <String>[
       if (owner && outstanding != null) ...[
         if (ownerMahr > 0 && ownerAgreements > 0) ...[
-          'باقي المهر ${_exactFigure(context, outstanding.ownerMahr, currency)}',
-          'اتفاقاتك ${_exactFigure(context, ownerAgreements, currency)}',
+          'للمهر ${_exactFigure(context, outstanding.ownerMahr, currency)}',
+          'لاتفاقاتك ${_exactFigure(context, ownerAgreements, currency)}',
         ] else if (ownerMahr > 0)
-          'كله باقي المهر',
+          'كله للمهر',
       ] else
         for (final group in summary.payers)
           if (moneyValue(group.outstanding) > 0)
-            '${group.ownerMoney ? 'على ${profile.plan('العريس', 'العروسة')}' : 'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: false)}'} ${_exactFigure(context, group.outstanding, currency)}',
+            '${group.ownerMoney ? 'على ${profile.plan('العريس', 'العروس')}' : 'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: false)}'} ${_exactFigure(context, group.outstanding, currency)}',
     ];
     final coverage = summary.coverage;
     // Rashad 2026-11-17: the home's hero, its look and size exactly
@@ -225,7 +225,9 @@ class _ShareHero extends StatelessWidget {
     );
     final parts = compactMoneyParts(moneyValue(lead), currencyCode: currency);
     // D114: his share holds the mahr, so it is never «من العرس».
-    final whose = owner ? context.say('باقي عليك', 'باقي عليكِ') : 'باقي يندفع';
+    final whose = owner
+        ? context.say('المتبقي عليك', 'المتبقي عليكِ')
+        : 'المتبقي للدفع';
     final unit = [?parts.millionUnit, parts.currency].join(' ');
     final agreed = headline.agreed;
     final paid = headline.paid;
@@ -236,11 +238,11 @@ class _ShareHero extends StatelessWidget {
       // «لسا ما نعرف» said nothing to do; the tag is the way to know.
       tag = JourneyHeroTag(
         key: const ValueKey('money-cover-unknown'),
-        label: onSources == null ? 'ما نعرف إذا تكفي' : 'تكفي فلوسك؟',
+        label: onSources == null ? 'لا نعرف إن كان يكفي' : 'هل يكفي مالك؟',
         icon: onSources == null ? null : LucideIcons.piggyBank,
         semanticLabel: context.say(
-          'سجّل من فين فلوسك ونقول لك إذا تكفي',
-          'سجّلي من فين فلوسك ونقول لك إذا تكفي',
+          'سجّل من أين مالك لنعرف إن كان يكفي',
+          'سجّلي من أين مالك لنعرف إن كان يكفي',
         ),
         onTap: onSources,
       );
@@ -293,7 +295,7 @@ class _ShareHero extends StatelessWidget {
             Text(
               hidden
                   ? 'دفعت ••••'
-                  : '${context.ownerDid('دفعت', 'دفعتِ', groom: 'دفع العريس', bride: 'دفعت العروسة')} ${_exactFigure(context, paid, currency)} من ${_exactFigure(context, agreed, currency)}',
+                  : '${context.ownerDid('دفعت', 'دفعتِ', groom: 'دفع العريس', bride: 'دفعت العروس')} ${_exactFigure(context, paid, currency)} من ${_exactFigure(context, agreed, currency)}',
               key: const ValueKey('money-share-paid'),
               style: JourneyType.of(JourneyType.caption, color: soft),
             ),
@@ -406,8 +408,8 @@ class _FirstSteps extends StatelessWidget {
       (
         done: agreed,
         title: context.say('سجّل أول اتفاق', 'سجّلي أول اتفاق'),
-        sub: 'القاعة غالبًا أول شي يتفقوا عليه',
-        action: context.say('سجّل اتفاق', 'سجّلي اتفاق'),
+        sub: 'القاعة غالبًا أول ما يُتفق عليه',
+        action: context.say('سجّل اتفاقًا', 'سجّلي اتفاقًا'),
         onTap: onAgreement,
       ),
     ];
@@ -415,7 +417,7 @@ class _FirstSteps extends StatelessWidget {
       key: const ValueKey('money-first-steps'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const JourneySectionTitle('خطوتين وترتب فلوس عرسك'),
+        const JourneySectionTitle('خطوتان ويترتب مال عرسك'),
         JourneyList(
           children: [
             for (final (index, step) in steps.indexed)
@@ -473,7 +475,7 @@ class _ComingDues extends StatelessWidget {
         // 2026-11-17), is gone by his word on 2026-11-27 («ما له داعي»):
         // the verdict above says when the money runs short, and the list
         // says each due.
-        JourneySectionTitle('الدفعات الجاية', action: 'كلها', onAction: onAll),
+        JourneySectionTitle('الدفعات القادمة', action: 'كلها', onAction: onAll),
         JourneyList(
           children: [
             for (final line in lines)
@@ -491,7 +493,7 @@ class _ComingDues extends StatelessWidget {
                 subtitle: [
                   _whenWords(line.dueDate!),
                   if (line.isPartlyPaid)
-                    'اندفع ${_fullFigure(context, line.paidTowards, currency)} من ${_fullFigure(context, line.scheduledAmount, currency)}'
+                    'دُفع ${_fullFigure(context, line.paidTowards, currency)} من ${_fullFigure(context, line.scheduledAmount, currency)}'
                   else
                     ?line.note,
                   _payerOf(context, line),
@@ -670,12 +672,12 @@ class _WholePicture extends StatelessWidget {
                   color: context.accent.primary,
                   soft: context.accent.primarySoft,
                   // D114: every agreement, the mahr's with them.
-                  title: 'باقي على الاتفاقات كلها',
+                  title: 'المتبقي على الاتفاقات كلها',
                   // Who it is on; all of it on him is said, not its figure
                   // again (the row's own figure, and the card's above).
                   subtitleMaxLines: 2,
                   subtitle: moneyValue(total) <= 0
-                      ? 'ما في اتفاقات عليها باقي'
+                      ? 'لم يبقَ شيء على الاتفاقات'
                       : others.isEmpty && profile.readerIsOwner
                       ? context.say('كله عليك', 'كله عليكِ')
                       : [
@@ -696,15 +698,15 @@ class _WholePicture extends StatelessWidget {
                   soft: AarastV3Color.lilacSoft,
                   // RA-MO-71: the owner's debt, in the reader's words.
                   title: context.ownerDid(
-                    'سلف ترجعها',
-                    'سلف ترجعينها',
-                    groom: 'سلف يرجعها العريس',
-                    bride: 'سلف ترجعها العروسة',
+                    'سُلف تردّها',
+                    'سُلف تردّينها',
+                    groom: 'سُلف يردّها العريس',
+                    bride: 'سُلف تردّها العروس',
                   ),
                   subtitleMaxLines: 2,
                   // The owner's debt, said to the reader as «الدفعات» says it.
                   subtitle:
-                      '${context.ownerDid('دين عليك', 'دين عليكِ', groom: 'دين على العريس', bride: 'دين على العروسة')}، ${repayments.isEmpty ? 'بدون مواعيد سداد' : 'من ${_dayWords(repayments.first)} لين ${_dayWords(repayments.last)}'}',
+                      '${context.ownerDid('دين عليك', 'دين عليكِ', groom: 'دين على العريس', bride: 'دين على العروس')}، ${repayments.isEmpty ? 'بدون مواعيد سداد' : 'من ${_dayWords(repayments.first)} إلى ${_dayWords(repayments.last)}'}',
                   trailing: end(money(loanLeft)),
                   onTap: onSources,
                 ),
@@ -725,7 +727,7 @@ class _WholePicture extends StatelessWidget {
                       ? end(money(summary.costs.total))
                       : end(
                           money(expected.total),
-                          unknown > 0 ? 'مش نهائية' : 'لين الحين',
+                          unknown > 0 ? 'غير نهائية' : 'حتى الآن',
                         ),
                   onTap: onItems,
                 ),
@@ -765,15 +767,15 @@ class _HowWeCountedSheet extends StatelessWidget {
     ];
     final estimates = moneyValue(coverage.estimatesLeft);
     String kindWord(MoneyCoverageStep step) => switch (step.kind) {
-      MoneyCoverageStepKind.pledge => 'موعود يوصل',
+      MoneyCoverageStepKind.pledge => 'موعود يصل',
       MoneyCoverageStepKind.loanRepayment ||
-      MoneyCoverageStepKind.loanUnplanned => 'سداد دين',
+      MoneyCoverageStepKind.loanUnplanned => 'سداد سُلفة',
       MoneyCoverageStepKind.mahr => 'المهر',
       _ => 'دفعة اتفاق',
     };
     return JourneySheetBody(
       title: 'كيف حسبناها؟',
-      subtitle: 'بدأنا من اللي معك الحين، ومشينا على اللي عليك بمواعيده.',
+      subtitle: 'بدأنا مما معك الآن، ثم مررنا على ما عليك بمواعيده.',
       children: [
         JourneyBox(
           color: AarastV3Color.paperQuiet,
@@ -781,7 +783,7 @@ class _HowWeCountedSheet extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'معك الحين',
+                  'معك الآن',
                   style: JourneyType.of(JourneyType.body),
                 ),
               ),
@@ -860,16 +862,16 @@ class _HowWeCountedSheet extends StatelessWidget {
         ),
         const SizedBox(height: AarastV3Space.x3),
         Text(
-          'ايش ما حسبناه:',
+          'ما لم نحسبه:',
           style: JourneyType.of(JourneyType.small, weight: JourneyType.bold),
         ),
         const SizedBox(height: AarastV3Space.x1),
         for (final line in [
-          if (others.isNotEmpty) 'اللي على ${others.join(' و')}، لأنه مش عليك.',
+          if (others.isNotEmpty) 'ما على ${others.join(' و')}، لأنه ليس عليك.',
           for (final pledge in coverage.pledgesIgnored)
-            'وعد ${pledge.sourceName} (${record(pledge.amount)})، لأنه ${pledge.leftOut == MoneyPledgeLeftOut.late ? 'تأخر عن موعده' : 'ما له موعد'}.',
+            'موعود ${pledge.sourceName} (${record(pledge.amount)})، لأنه ${pledge.leftOut == MoneyPledgeLeftOut.late ? 'تأخر عن موعده' : 'بلا موعد'}.',
           if (estimates > 0)
-            'التقديرات، لأنها مش اتفاقات. ${moneyIfEstimatesWords(context, coverage, money)}',
+            'التقديرات، لأنها ليست اتفاقات. ${moneyIfEstimatesWords(context, coverage, money)}',
         ])
           Padding(
             padding: const EdgeInsets.only(bottom: AarastV3Space.x1),

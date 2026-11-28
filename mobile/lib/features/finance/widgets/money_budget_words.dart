@@ -41,9 +41,9 @@ List<MoneyBudgetCell> moneyBudgetCells(
   final mahrNote = mahrInside == null
       ? null
       : budget > 0 && !mahrInBudget
-      ? 'منها المهر ${figure(mahrInside)}، برّا الميزانية'
+      ? 'منها المهر ${figure(mahrInside)}، خارج الميزانية'
       : 'منها المهر ${figure(mahrInside)}';
-  final paidFor = context.ownerDid('عنك', 'عنك', groom: 'عنه', bride: 'عنها');
+  final paidFor = context.ownerDid('عنك', 'عنكِ', groom: 'عنه', bride: 'عنها');
   return [
     if (budget > 0) ...[
       (
@@ -66,7 +66,7 @@ List<MoneyBudgetCell> moneyBudgetCells(
         // What of the budget nothing is set against yet. «باقي» is what is
         // left to pay on the same card: one word for one meaning.
         (
-          label: 'فاضي منها',
+          label: 'متاح منها',
           value: budgetLeft,
           note: null,
           danger: false,
@@ -78,7 +78,7 @@ List<MoneyBudgetCell> moneyBudgetCells(
         'اتفقت على',
         'اتفقتِ على',
         groom: 'اتفق العريس على',
-        bride: 'اتفقت العروسة على',
+        bride: 'اتفقت العروس على',
       ),
       value: agreed,
       note: mahrNote,
@@ -90,17 +90,19 @@ List<MoneyBudgetCell> moneyBudgetCells(
         label: context.ownerDid(
           'دفعت',
           'دفعتِ',
-          groom: 'العريس دفع',
-          bride: 'العروسة دفعت',
+          groom: 'دفع العريس',
+          bride: 'دفعت العروس',
         ),
         value: paidByOwner,
-        note: paidByOthers > 0 ? 'ودفع $paidFor ${figure(paidByOthers)}' : null,
+        note: paidByOthers > 0
+            ? 'ودُفع $paidFor ${figure(paidByOthers)}'
+            : null,
         danger: false,
         joined: false,
       )
     else
       (
-        label: 'دفع $paidFor',
+        label: 'دُفع $paidFor',
         value: paidByOthers,
         note: null,
         danger: false,
@@ -121,17 +123,17 @@ String mahrOnItsOwnWords(
   required String Function(num) figure,
 }) {
   final where = hasBudget
-      ? 'المهر ${figure(total)}، برّا الميزانية.'
+      ? 'المهر ${figure(total)}، خارج الميزانية.'
       : 'المهر ${figure(total)}.';
   if (settled <= 0) {
-    return '$where ${context.ownerDid('ما سلّمت منه شي بعد', 'ما سلّمتِ منه شي بعد', groom: 'العريس ما سلّم منه شي بعد', bride: 'العروسة ما سلّمت منه شي بعد')}.';
+    return '$where ${context.ownerDid('لم تسلّم منه شيئًا بعد', 'لم تسلّمي منه شيئًا بعد', groom: 'لم يسلّم العريس منه شيئًا بعد', bride: 'لم تسلّم العروس منه شيئًا بعد')}.';
   }
   final handed = context.ownerDid(
     'سلّمت',
     'سلّمتِ',
-    groom: 'العريس سلّم',
-    bride: 'العروسة سلّمت',
+    groom: 'سلّم العريس',
+    bride: 'سلّمت العروس',
   );
   if (left <= 0) return '$where $handed كله.';
-  return '$where $handed ${figure(settled)} وباقي ${figure(left)}.';
+  return '$where $handed ${figure(settled)} والمتبقي ${figure(left)}.';
 }

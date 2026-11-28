@@ -23,34 +23,34 @@ export function switchProviderStatusNotification(
         type: NotificationType.PROVIDER_APPROVED,
         title: 'اعتمدنا ملفك',
         body: withTeamNote(
-          `${profile} صار ظاهر للعرسان، وتقدر تستقبل طلباتهم.`,
+          `صار ${profile} ظاهرًا للعرسان، ويمكنك استقبال طلباتهم.`,
           reviewNote,
         ),
       };
     case ProviderStatus.NEEDS_CHANGES:
       return {
         type: NotificationType.PROVIDER_NEEDS_CHANGES,
-        title: 'ملفك يحتاج تعديل',
+        title: 'ملفك يحتاج تعديلًا',
         body: withTeamNote(
-          `صلّح ${profile} على ملاحظات فريق اعّرست، وبعدها أرسل التعديل.`,
+          `عدّل ${profile} وفق ملاحظات فريق اعّرست، ثم أرسل التعديل.`,
           reviewNote,
         ),
       };
     case ProviderStatus.REJECTED:
       return {
         type: NotificationType.PROVIDER_REJECTED,
-        title: 'ما اعتمدنا ملفك',
+        title: 'لم نعتمد ملفك',
         body: withTeamNote(
-          `صلّح ${profile} وقدّم من جديد من حسابك.`,
+          `عدّل ${profile} وقدّمه من جديد من حسابك.`,
           reviewNote,
         ),
       };
     case ProviderStatus.SUSPENDED:
       return {
         type: NotificationType.PROVIDER_SUSPENDED,
-        title: 'وقّفنا ملفك',
+        title: 'أوقفنا ملفك',
         body: withTeamNote(
-          `${profile} ما يظهر للعرسان ولا يستقبل طلبات، والحجوزات المؤكدة ما تنلغى. لو عندك سؤال كلّم فريق اعّرست.`,
+          `لا يظهر ${profile} للعرسان ولا يستقبل طلبات، ولا تُلغى الحجوزات المؤكدة. إن كان عندك سؤال فتواصل مع فريق اعّرست.`,
           reviewNote,
         ),
       };

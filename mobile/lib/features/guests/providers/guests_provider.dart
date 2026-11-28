@@ -120,7 +120,7 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
       },
       describe: (error) => error is ApiException
           ? _guestErrorMessage(error)
-          : 'ما قدرنا نجيب قائمة الضيوف.',
+          : 'لم نتمكن من تحميل قائمة الضيوف.',
     );
   }
 
@@ -167,7 +167,7 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = _guestErrorMessage(error, savingGuest: true);
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نضيف الضيف.';
+      _errorMessage = 'لم نتمكن من إضافة الضيف.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -223,7 +223,7 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
       if (refused.isNotEmpty) {
         _errorMessage = created.isEmpty
             ? reason
-            : 'انضاف ${created.length}، وما انضاف ${refused.length}: '
+            : 'أُضيف ${created.length}، ولم يُضف ${refused.length}: '
                   // D19: said without a verb to the reader (no voice here).
                   '${reason ?? 'إعادة الإضافة تكمّل الباقي'}';
       } else if (_isLocalGuestPlanId(weddingPlanId)) {
@@ -234,7 +234,7 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
       _errorMessage = _guestErrorMessage(error, savingGuest: true);
       return 0;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نضيف الضيوف';
+      _errorMessage = 'لم نتمكن من إضافة الضيوف';
       return 0;
     } finally {
       _isSubmitting = false;
@@ -297,7 +297,7 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
           : _guestErrorMessage(error, savingGuest: true);
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نحدّث الضيف.';
+      _errorMessage = 'لم نتمكن من تحديث الضيف.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -318,10 +318,10 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
     return _loadErrorMessage == null
         // Said to either reader, with no verb to a man or a woman.
         ? deleting
-              ? 'الضيف تغيّر من جهاز ثاني قبل الحذف، فما انحذف. '
-                    'اللي قدامك الحين هو الجديد.'
-              : 'الضيف تغيّر من جهاز ثاني قبل تعديلك، فما انحفظ. '
-                    'اللي قدامك الحين هو الجديد.'
+              ? 'تغيّر الضيف من جهاز آخر قبل الحذف، فلم يُحذف. '
+                    'المعروض الآن هو الجديد.'
+              : 'تغيّر الضيف من جهاز آخر قبل تعديلك، فلم يُحفظ. '
+                    'المعروض الآن هو الجديد.'
         : error.message;
   }
 
@@ -358,7 +358,7 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
           : _guestErrorMessage(error);
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نحذف الضيف.';
+      _errorMessage = 'لم نتمكن من حذف الضيف.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -401,8 +401,7 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
     if (OfflineWrites.isLocalId(group.id) &&
         _guests.any((guest) => guest.groupId == group.id)) {
       _groupsErrorMessage =
-          'هذي المجموعة ما وصلت بعد وفيها ضيوف. انقلهم لمجموعة ثانية، '
-          'أو احذفها لما يرجع النت.';
+          'هذه المجموعة لم تصل بعد وفيها ضيوف. يلزم نقلهم إلى مجموعة أخرى، أو حذفها حين يعود الاتصال.';
       notifyListeners();
       return Future.value(false);
     }
@@ -437,7 +436,7 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
       _groupsErrorMessage = _guestErrorMessage(error);
       return false;
     } catch (_) {
-      _groupsErrorMessage = 'ما قدرنا نحفظ المجموعة الحين.';
+      _groupsErrorMessage = 'لم نتمكن من حفظ المجموعة الآن.';
       return false;
     } finally {
       _isSavingGroups = false;
@@ -497,11 +496,11 @@ String _guestErrorMessage(ApiException error, {bool savingGuest = false}) {
       normalized.contains('duplicate')) {
     // The server knows a guest twice by the number (RA-MO-61: «هذا الضيف
     // مضاف مسبقًا» was formal and a man for the bride's guests).
-    return 'الرقم هذا مضاف في القائمة من قبل';
+    return 'هذا الرقم مضاف إلى القائمة من قبل';
   }
   if (normalized.contains('valid Yemeni phone') ||
       normalized.contains('phone must')) {
     return 'رقم الجوال غير صحيح';
   }
-  return normalized.isEmpty ? 'ما قدرنا نكمل طلب الضيوف.' : normalized;
+  return normalized.isEmpty ? 'لم نتمكن من إكمال طلب الضيوف.' : normalized;
 }

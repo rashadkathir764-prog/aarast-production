@@ -29,31 +29,31 @@ import { AdminPermission, Can } from '../auth/api';
 const PROVIDER_ERROR_MESSAGES: Record<string, string> = {
   PROVIDER_PHONE_TAKEN: 'هذا الرقم مسجّل لمزوّد آخر. ابحث عنه في القائمة بدل إضافته من جديد.',
   // B-12: a claim that can no longer be honoured.
-  PROVIDER_CLAIM_LISTING_TAKEN: 'الملف صار له صاحب أو ما عاد نشط. ارفض الطلب.',
+  PROVIDER_CLAIM_LISTING_TAKEN: 'صار للملف صاحب، أو لم يعد نشطًا. ارفض الطلب.',
   PROVIDER_CLAIM_ACCOUNT_INACTIVE: 'حساب صاحب الطلب موقوف. ارفض الطلب.',
-  PROVIDER_CLAIM_ACCOUNT_HAS_PROVIDER: 'صاحب الطلب عنده ملف مزود ثاني. ارفض الطلب.',
+  PROVIDER_CLAIM_ACCOUNT_HAS_PROVIDER: 'لصاحب الطلب ملف مزوّد آخر. ارفض الطلب.',
   PROVIDER_CLAIM_PHONE_CHANGED:
-    'رقم صاحب الطلب تغيّر وما عاد نفس رقم الملف. ارفض الطلب، ويقدر يطلبه من جديد من رقم الملف.',
-  PROVIDER_CLAIM_NOT_PENDING: 'انحسم هذا الطلب قبل. حدّث الصفحة.',
+    'تغيّر رقم صاحب الطلب ولم يعد رقم الملف نفسه. ارفض الطلب، ويمكنه أن يطلبه من جديد من رقم الملف.',
+  PROVIDER_CLAIM_NOT_PENDING: 'حُسم هذا الطلب من قبل. حدّث الصفحة.',
   // D41 (B-10): approval needs an active service with its price.
   PROVIDER_SERVICE_REQUIRED:
-    'ما عنده خدمة نشطة بسعرها. اطلب منه تعديل يضيف خدمته وسعرها، وبعدها اعتمده.',
+    'ليست له خدمة نشطة بسعرها. اطلب منه تعديلًا يضيف خدمته وسعرها، ثم اعتمده.',
   // Q-59 (D127): and three work photos the team has not refused.
   PROVIDER_PHOTOS_REQUIRED:
-    'ما عنده 3 صور من شغله ما انشالت. اطلب منه تعديل يضيف صور، وبعدها اعتمده.',
+    'ليست له 3 صور من عمله لم تُحذف. اطلب منه تعديلًا يضيف صورًا، ثم اعتمده.',
   // B-43: what a featured placement may cover.
-  FEATURED_PROVIDER_UNCLAIMED: 'هذا الملف ما استلمه صاحبه، فما يستقبل طلبات. ما نميّزه لين يستلمه.',
-  FEATURED_PROVIDER_NOT_ACTIVE: 'المزود مو نشط الحين. ما نميّز إلا مزود نشط.',
+  FEATURED_PROVIDER_UNCLAIMED: 'لم يستلم صاحبه هذا الملف، فلا يستقبل طلبات. لا نميّزه حتى يستلمه.',
+  FEATURED_PROVIDER_NOT_ACTIVE: 'المزوّد غير نشط الآن. لا نميّز إلا مزوّدًا نشطًا.',
   FEATURED_PROVIDER_NOT_LISTED:
-    'المزود مو ظاهر للعرسان: ما عنده خدمة شغّالة. خلّه يشغّل خدمة، وبعدها فعّل له الظهور المميز.',
-  FEATURED_PERIOD_OVERLAP: 'عنده ظهور مميز في نفس الأيام. خلّ الجديد يبدأ بعد آخر يوم في الحالي.',
-  FEATURED_PERIOD_START_PAST: 'ما نسجّل ظهور بتاريخ فات. خلّه يبدأ اليوم أو بعده.',
-  FEATURED_PERIOD_TOO_LONG: 'الظهور المميز سنة بالكثير. سجّل سنة، وجدّدها بعدين.',
-  FEATURED_PERIOD_INVALID: 'آخر يوم لازم يكون بعد يوم البداية، وما يكون فات.',
-  FEATURED_PERIOD_FINISHED: 'هذا الظهور خلص أو انوقف قبل. حدّث الصفحة.',
+    'المزوّد لا يظهر للعرسان: ليست له خدمة مفعّلة. بعد أن يفعّل خدمة، فعّل له الظهور المميز.',
+  FEATURED_PERIOD_OVERLAP: 'عنده ظهور مميز في الأيام نفسها. اجعل الجديد يبدأ بعد آخر يوم في الحالي.',
+  FEATURED_PERIOD_START_PAST: 'لا نسجّل ظهورًا بتاريخ مضى. اجعله يبدأ اليوم أو بعده.',
+  FEATURED_PERIOD_TOO_LONG: 'الظهور المميز سنة على الأكثر. سجّل سنة، وجدّدها لاحقًا.',
+  FEATURED_PERIOD_INVALID: 'يجب أن يكون آخر يوم بعد يوم البداية، وألا يكون قد مضى.',
+  FEATURED_PERIOD_FINISHED: 'انتهى هذا الظهور أو أُوقف من قبل. حدّث الصفحة.',
 };
 
-export function providerErrorMessage(error: unknown, fallback = 'ما قدرنا ننفذ الطلب.'): string {
+export function providerErrorMessage(error: unknown, fallback = 'لم نتمكن من تنفيذ الطلب.'): string {
   if (error instanceof ApiError && error.code) {
     const known = PROVIDER_ERROR_MESSAGES[error.code];
     if (known) return known;
@@ -144,18 +144,18 @@ export function ProviderDecisions({
       dialog: (trigger) => (
         <ConfirmDialog          title={`اطلب تعديل من ${name}`}
           effects={[
-            'يبقى مخفي عن العرسان لين يعدّل.',
+            'يبقى مخفيًا عن العرسان حتى يعدّل.',
             fieldNotes.length > 0
-              ? `${fieldNotesWord(fieldNotes.length)} تظهر له جنب الحقل نفسه.`
-              : 'اكتب ملاحظة عامة هنا، أو اضغط «ملاحظة» على الحقل اللي يحتاج تعديل.',
+              ? `${fieldNotesWord(fieldNotes.length)} تظهر له بجانب الحقل نفسه.`
+              : 'اكتب ملاحظة عامة هنا، أو اضغط «ملاحظة» على الحقل الذي يحتاج إلى تعديل.',
             provider.status === 'NEEDS_CHANGES'
-              ? 'اللي ترسله الحين يحل محل كل ملاحظاته: الملاحظة العامة هنا، وملاحظات الحقول جنب كل حقل. اللي تمسحه ما يوصله.'
-              : 'لما يصلّح ويرسل التعديل، يرجع لقائمة «أُعيد إرسالها».',
+              ? 'ما ترسله الآن يحل محل كل ملاحظاته: الملاحظة العامة هنا، وملاحظات الحقول بجانب كل حقل. ما تحذفه لا يصله.'
+              : 'حين يصلح ما طُلب ويرسل التعديل، يعود إلى قائمة «أُعيد إرسالها».',
           ]}
           needsNote
           noteMaxLength={2000} // AdminRequestChangesDto.note
           noteRequired={fieldNotes.length === 0}
-          noteLabel="ملاحظة عامة (توصل المزود)"
+          noteLabel="ملاحظة عامة (تصل إلى المزوّد)"
           // While he fixes, the box opens with the note he reads now, so
           // sending replaces what the reviewer sees (B-01).
           initialNote={provider.status === 'NEEDS_CHANGES' ? (provider.reviewNote ?? '') : ''}
@@ -177,8 +177,8 @@ export function ProviderDecisions({
       dialog: (trigger) => (
         <ConfirmDialog          title={`اعتماد ${name}`}
           effects={[
-            'يظهر للعرسان في الدليل لما تكون عنده خدمة نشطة.',
-            'يوصله تنبيه إن طلبه انقبل.',
+            'يظهر للعرسان في الدليل حين تكون عنده خدمة نشطة.',
+            'يصله إشعار بأن طلبه قُبل.',
           ]}
           confirmLabel="اعتمد"
           confirmTone="green"
@@ -195,10 +195,10 @@ export function ProviderDecisions({
       button: <DeskButton tone="white-coral">رفض</DeskButton>,
       dialog: (trigger) => (
         <ConfirmDialog          title={`رفض ${name}`}
-          effects={['ما يظهر للعرسان.', 'السبب يوصله في تنبيه.']}
+          effects={['لا يظهر للعرسان.', 'يصله السبب في إشعار.']}
           needsNote
           noteMaxLength={2000} // AdminReviewActionDto.reason
-          noteLabel="السبب (يوصل المزود)"
+          noteLabel="السبب (يصل إلى المزوّد)"
           confirmLabel="ارفض"
           confirmTone="coral"
           trigger={trigger}
@@ -214,12 +214,12 @@ export function ProviderDecisions({
       dialog: (trigger) => (
         <ConfirmDialog          title={`إيقاف ${name}`}
           effects={[
-            'يختفي من الدليل وما توصله طلبات جديدة.',
-            'يوصله السبب، ويقدر يتواصل مع الدعم.',
+            'يختفي من الدليل ولا تصله طلبات جديدة.',
+            'يصله السبب، ويمكنه التواصل مع الدعم.',
           ]}
           needsNote
           noteMaxLength={2000} // AdminReviewActionDto.reason
-          noteLabel="السبب (يوصل المزود)"
+          noteLabel="السبب (يصل إلى المزوّد)"
           confirmLabel="أوقف"
           confirmTone="coral"
           trigger={trigger}
@@ -234,7 +234,7 @@ export function ProviderDecisions({
       button: <DeskButton tone="teal">تفعيل</DeskButton>,
       dialog: (trigger) => (
         <ConfirmDialog          title={`تفعيل ${name}`}
-          effects={['يرجع للدليل ويستقبل طلبات.', 'يوصله تنبيه إن حسابه رجع.']}
+          effects={['يعود إلى الدليل ويستقبل طلبات.', 'يصله إشعار بأن حسابه عاد.']}
           confirmLabel="فعّله"
           trigger={trigger}
           onConfirm={() => run(() => activateProvider(provider.id))}
@@ -249,7 +249,7 @@ export function ProviderDecisions({
       dialog: (trigger) => (
         <ConfirmDialog          title={`توثيق ${name}`}
           effects={[
-            'تأكد إنك راجعت السجل التجاري أو الهوية.',
+            'تأكد أنك راجعت السجل التجاري أو الهوية.',
             'تظهر علامة «موثّق» للعرسان.',
           ]}
           confirmLabel="وثّقه"

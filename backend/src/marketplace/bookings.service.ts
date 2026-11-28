@@ -107,18 +107,18 @@ type Tx = Prisma.TransactionClient;
 
 /** G25: each aftercare refusal in the app's words. */
 const aftercareWords: Record<AftercareViolation, string> = {
-  NOT_CONFIRMED: "الحجز مو مؤكد.",
-  TOO_EARLY: "تقدر تسجّل «تم» من يوم العرس.",
-  TOO_LATE: "فات يومين على يوم العرس، والحجز انحسب تم.",
-  ALREADY_DECIDED: "انسجّل قبل إن الحجز تم أو ما صار.",
-  NOT_COMPLETED: "التسليم يكون بعد ما يتم العرس.",
-  ALREADY_DELIVERED: "انسجّل التسليم من قبل.",
-  NOT_DELIVERED: "المزود ما سلّم بعد.",
-  ALREADY_CONFIRMED: "أكّدت الاستلام من قبل.",
-  DAY_PASSED: "يوم الحجز فات.",
-  SAME_DAY: "هذا نفس يوم الحجز.",
-  CHANGE_PENDING: "فيه طلب تغيير ينتظر رد المزود.",
-  NEW_DAY_PASSED: "اليوم المطلوب فات. اعتذر عن الطلب، والعميل يقدر يطلب يوم ثاني.",
+  NOT_CONFIRMED: "الحجز غير مؤكد.",
+  TOO_EARLY: "تسجيل «تم» يكون من يوم العرس.",
+  TOO_LATE: "مضى يومان على يوم العرس، وحُسب الحجز «تم».",
+  ALREADY_DECIDED: "سُجّل من قبل أن الحجز تم أو لم يتم.",
+  NOT_COMPLETED: "التسليم يكون بعد أن يتم العرس.",
+  ALREADY_DELIVERED: "سُجّل التسليم من قبل.",
+  NOT_DELIVERED: "لم يسلّم المزوّد بعد.",
+  ALREADY_CONFIRMED: "أُكّد الاستلام من قبل.",
+  DAY_PASSED: "مضى يوم الحجز.",
+  SAME_DAY: "هذا هو يوم الحجز نفسه.",
+  CHANGE_PENDING: "يوجد طلب تغيير ينتظر رد المزوّد.",
+  NEW_DAY_PASSED: "مضى اليوم المطلوب. اعتذر عن الطلب، ويمكن للعميل أن يطلب يومًا آخر.",
 };
 
 function bookingError(
@@ -193,7 +193,7 @@ export class BookingsService {
         throw new ForbiddenException({
           statusCode: 403,
           code: "BOOKING_NEEDS_MONEY_RIGHT",
-          message: "طلب الحجز يضيف اتفاقه في المال، فهو عند صاحب الخطة أو اللي يدير مالها.",
+          message: "طلب الحجز يضيف اتفاقه في المال، فهو لصاحب الخطة أو لمن يدير مالها.",
         });
       }
       if (quote.status !== QuoteRequestStatus.ACCEPTED || !quote.offers[0]) {
@@ -760,7 +760,7 @@ export class BookingsService {
       await this.assertCustomerAccess(tx, booking.quoteRequest, currentUser);
       const day = parseBookingDate(dto.eventDate, null);
       if (typeof day === "string") {
-        bookingError("BAD_REQUEST", "BOOKING_INVALID_DATE", "اختر يوم من اليوم وطالع.");
+        bookingError("BAD_REQUEST", "BOOKING_INVALID_DATE", "يُختار يوم من اليوم فما بعده.");
       }
       const pending = await bookings.findPendingBookingChange(tx, booking.id);
       const violation = changeViolation(booking, day, pending !== null);
@@ -810,7 +810,7 @@ export class BookingsService {
         throw new NotFoundException("Booking change not found");
       }
       if (change.status !== "PENDING") {
-        bookingError("CONFLICT", "BOOKING_CHANGE_DECIDED", "الطلب انحسم من قبل.");
+        bookingError("CONFLICT", "BOOKING_CHANGE_DECIDED", "حُسم الطلب من قبل.");
       }
       const provider = await lockMarketplaceProvider(tx, owned.id, "UPDATE");
       if (accept) {
@@ -827,7 +827,7 @@ export class BookingsService {
         declineReason: accept ? null : optionalNote(dto.reason),
       });
       if (decided.count !== 1) {
-        bookingError("CONFLICT", "BOOKING_CHANGE_DECIDED", "الطلب انحسم من قبل.");
+        bookingError("CONFLICT", "BOOKING_CHANGE_DECIDED", "حُسم الطلب من قبل.");
       }
       const updated = await bookings.requireBooking(tx, booking.id);
       await this.notifications.createProviderUpdateNotificationsInTransaction(
@@ -969,7 +969,7 @@ export class BookingsService {
       bookingError(
         "CONFLICT",
         "BOOKING_PLAN_ARCHIVED",
-        "خطة هذا العرس انأرشفت، فما ينفع تأكيد الحجز. اعتذر عن الطلب.",
+        "أُرشفت خطة هذا العرس، فلا يمكن تأكيد الحجز. اعتذر عن الطلب.",
       );
     }
   }

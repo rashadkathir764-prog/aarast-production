@@ -24,7 +24,7 @@ void main() {
       expect(analysis.displayPhone, '+967 777 758 200');
       expect(
         analysis.message,
-        'رتّبنا الرقم كذا: '
+        'رتّبنا الرقم هكذا: '
         '\u2066+967 777 758 200\u2069',
       );
       expect(analysis.isValid, isTrue);

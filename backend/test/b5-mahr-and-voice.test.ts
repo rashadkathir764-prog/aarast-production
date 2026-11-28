@@ -197,7 +197,7 @@ test('B5: notices to the customer come in both forms; to the provider they name 
     providerId: 'pr1',
     providerName: 'صالة الياسمين',
   });
-  assert.match(textFor('FEMININE', withdrawn.body), /تقدرين تسأليه/u);
+  assert.match(textFor('FEMININE', withdrawn.body), /اسأليه عن السبب/u);
 
   const booking = {
     bookingId: 'b1',
@@ -214,8 +214,8 @@ test('B5: notices to the customer come in both forms; to the provider they name 
     itemKept: false,
   });
   // B-38: the day in words; still her form.
-  assert.match(textFor('FEMININE', cancelled.body), /تقدرين تكلمينه أو تختارين/u);
-  assert.match(textFor('MASCULINE', cancelled.body), /تقدر تكلمه أو تختار/u);
+  assert.match(textFor('FEMININE', cancelled.body), /تواصلي معه أو اختاري/u);
+  assert.match(textFor('MASCULINE', cancelled.body), /تواصل معه أو اختر/u);
 
   const requested = bookingProviderNotification('REQUESTED', {
     ...booking,
@@ -266,7 +266,7 @@ test('B5: the lock screen tells without an imperative in either gender', () => {
 test('B5: a currency refusal speaks to the customer in her form', () => {
   const error = quoteOfferCurrencyMismatch('YER', 'customer', 'FEMININE');
   const body = error.getResponse() as { message: string };
-  assert.match(body.message, /اطلبي من المزود/u);
+  assert.match(body.message, /اطلبي من المزوّد/u);
   const provider = quoteOfferCurrencyMismatch('YER', 'provider').getResponse() as {
     message: string;
   };

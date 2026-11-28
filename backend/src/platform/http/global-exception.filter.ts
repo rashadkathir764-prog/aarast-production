@@ -162,11 +162,11 @@ const REQUEST_BODY_FAILURES: Record<number, { code: string; message: string }> =
   },
   [HttpStatus.BAD_REQUEST]: {
     code: 'REQUEST_BODY_INVALID',
-    message: 'البيانات المرسلة ما انقرت. حدّث التطبيق وجرّب مرة ثانية.',
+    message: 'لم نتمكن من قراءة البيانات المرسلة. تحديث التطبيق ثم المحاولة مجددًا يكفي.',
   },
   [HttpStatus.UNSUPPORTED_MEDIA_TYPE]: {
     code: 'REQUEST_BODY_INVALID',
-    message: 'البيانات المرسلة ما انقرت. حدّث التطبيق وجرّب مرة ثانية.',
+    message: 'لم نتمكن من قراءة البيانات المرسلة. تحديث التطبيق ثم المحاولة مجددًا يكفي.',
   },
 };
 

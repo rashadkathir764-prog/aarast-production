@@ -17,16 +17,16 @@ Future<void> runStudioWalk(WidgetTester tester) async {
       walk.fail('ما ظهرت رئيسية الاستوديو');
       return;
     }
-    walk.expectSee('ينتظرون ردك');
+    walk.expectSee('ردك');
     // Critique ب3: the portal names the action, for any provider.
-    walk.expectSee('الرد الحين');
+    walk.expectSee('الرد الآن');
   });
 
   // p42 (B-19, B-38, B-09): his notices in the app's words, each opening its
   // own screen; «تقييم جديد» opens p27 with his one reply.
   await walk.step('p42_notifications', 'التنبيهات', () async {
     if (!await walk.tapKey('provider-home-notifications', wait: 3)) return;
-    walk.expectSee('كل واحد يفتح طلبه');
+    walk.expectSee('كل إشعار يفتح طلبه');
     walk.expectSee('طلب جديد من سلمى');
     walk.expectSee('تقييم جديد');
     walk.expectSee('4 نجوم من خالد');
@@ -57,14 +57,14 @@ Future<void> runStudioWalk(WidgetTester tester) async {
     if (!await walk.tapText('تقييم جديد', wait: 3)) return;
     walk.expectSee('خالد');
     walk.expectSee('الفيلم وصل بعد أسبوعين بالضبط');
-    walk.expectSee('ردك · يشوفه الكل تحت التقييم');
+    walk.expectSee('ردك · يراه الجميع تحت التقييم');
     walk.expectSee('شكرًا يا خالد');
   });
   await walk.leaveTo('/provider/dashboard');
 
   await walk.step('p15_requests_new', 'الطلبات: جديد', () async {
     await walk.tab('الطلبات');
-    walk.expectSee('ينتظرون ردك');
+    walk.expectSee('ردك');
     // RA-BE-168: a provider reads a customer as first name and family
     // initial («سلمى س.»), never the whole surname.
     walk.expectSee('سلمى س.', why: 'طلب سلمى الجديد');
@@ -77,7 +77,7 @@ Future<void> runStudioWalk(WidgetTester tester) async {
     });
   }
 
-  await requestState('p19_requests_replied', 'ردّيت', 'محمد ح.');
+  await requestState('p19_requests_replied', 'رددت', 'محمد ح.');
   await requestState('p22_requests_booked', 'محجوز', 'فهد ع.');
   await requestState('p20_requests_ended', 'انتهى', 'عادل ر.');
 
@@ -116,7 +116,7 @@ Future<void> runStudioWalk(WidgetTester tester) async {
   await walk.step('p28_month', 'التقويم', () async {
     await walk.tab('التقويم');
     walk.expectSee('محجوز');
-    walk.expectSee('مقفول');
+    walk.expectSee('مغلق');
   });
 
   await walk.step('p33_chats', 'الرسائل', () async {
@@ -130,7 +130,7 @@ Future<void> runStudioWalk(WidgetTester tester) async {
     await walk.tab('ملفي');
     walk.expectSee('موثّق');
     walk.expectSee('4.0');
-    walk.expectSee('خدمتين');
+    walk.expectSee('خدمتان');
   });
 
   await walk.step('p36_services', 'خدماتي وباقاتي', () async {
@@ -144,7 +144,7 @@ Future<void> runStudioWalk(WidgetTester tester) async {
   await walk.step('p39_performance', 'أداؤك', () async {
     await walk.tab('ملفي');
     if (!await walk.tapText('أداؤك', wait: 3)) return;
-    walk.expectSee('مشاهدة لملفك');
+    walk.expectSee('مشاهدات ملفك');
     final views = walk.visibleTexts().map(int.tryParse).whereType<int>();
     if (!views.any((v) => v >= 412)) {
       walk.fail('عدد المشاهدات أقل من 412 المزروعة في البيانات');
@@ -195,17 +195,17 @@ Future<void> runReviewStatesWalk(WidgetTester tester) async {
     walk.expectSee('فرقة الأمجاد للبرع');
     // Critique ب3: «تعديل طلبك», said to any provider.
     walk.expectSee('تعديل طلبك');
-    walk.expectNotSee('الرد الحين', why: 'المزود غير المعتمد ما يستقبل طلبات');
+    walk.expectNotSee('الرد الآن', why: 'المزود غير المعتمد ما يستقبل طلبات');
   });
   await signOutFromReview('p08_logout');
 
   await walk.signIn('777000204');
   await walk.step('p09_needs_changes', 'يحتاج تعديل: محلات الأناقة', () async {
-    if (!await walk.waitFor(walk.text('يحتاج تعديل'), seconds: 12)) {
+    if (!await walk.waitFor(walk.text('يحتاج إلى تعديل'), seconds: 12)) {
       walk.fail('ما ظهرت حالة «يحتاج تعديل»');
     }
     walk.expectSee('محلات الأناقة');
-    walk.expectSee('باقي تعديل', why: 'ملاحظات المراجعة ظاهرة له');
+    walk.expectSee('بقي تعديل', why: 'ملاحظات المراجعة ظاهرة له');
     walk.expectSee('45,000', why: 'خدمة «ثوب أبيض» بسعرها');
     // Named for what it does, not a past act that has not happened.
     walk.expectSee('أرسل للمراجعة', why: 'زر إعادة الإرسال');

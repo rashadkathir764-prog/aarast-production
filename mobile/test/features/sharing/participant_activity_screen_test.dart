@@ -21,14 +21,14 @@ void main() {
       final api = _Api(owner: true);
       await _pump(tester, api);
 
-      expect(find.text('ايش سوّى المشاركين'), findsOneWidget);
-      expect(find.text('كل اللي سوّاه المشاركين في خطتك'), findsOneWidget);
+      expect(find.text('ما فعله المشاركون'), findsOneWidget);
+      expect(find.text('كل ما فعله المشاركون في خطتك'), findsOneWidget);
       // One request per participant, asked by id.
       expect(api.requests.map((r) => r.contributorUserId).toSet(), {
         'user-saleh',
         'user-father',
       });
-      expect(find.textContaining('خلّص «استلم البدلة»'), findsOneWidget);
+      expect(find.textContaining('أنجز «استلم البدلة»'), findsOneWidget);
       expect(find.textContaining('أضاف الضيف آل السقاف'), findsOneWidget);
       // The owner's actions are not recorded, so no «أنت» row.
       expect(find.textContaining('أنت'), findsNothing);
@@ -55,10 +55,10 @@ void main() {
     final api = _Api(owner: false);
     await _pump(tester, api);
 
-    expect(find.text('اللي سجّلته'), findsOneWidget);
+    expect(find.text('ما سجّلته'), findsOneWidget);
     expect(api.membersCalls, 0);
     expect(api.requests.single.contributorUserId, isNull);
-    expect(find.textContaining('خلّصت'), findsWidgets);
+    expect(find.textContaining('أنجزت'), findsWidgets);
     // RA-MO-279: a reader without the money has no «المال» filter (the
     // server shows them no money in the history).
     expect(find.byKey(const ValueKey('history-filter-MONEY')), findsNothing);
@@ -136,25 +136,25 @@ void main() {
       action: 'ASSIGNED',
       snapshot: {'title': 'استلم البدلة'},
     );
-    expect(activityLine(assigned, self: false), 'صار عليه «استلم البدلة»');
+    expect(activityLine(assigned, self: false), 'أُسندت إليه «استلم البدلة»');
     expect(
       activityLine(assigned, self: false, feminine: true),
-      'صار عليها «استلم البدلة»',
+      'أُسندت إليها «استلم البدلة»',
     );
-    expect(activityLine(assigned, self: true), 'صار عليك «استلم البدلة»');
+    expect(activityLine(assigned, self: true), 'أُسندت إليك «استلم البدلة»');
   });
 
   test('the hour is said in one set of spoken words', () {
-    expect(historyClock(DateTime(2026, 8, 2, 10, 20)), '10:20 الصبح');
+    expect(historyClock(DateTime(2026, 8, 2, 10, 20)), '10:20 الصباح');
     expect(historyClock(DateTime(2026, 8, 2, 16)), '4:00 العصر');
-    expect(historyClock(DateTime(2026, 8, 2, 19, 45)), '7:45 المسا');
+    expect(historyClock(DateTime(2026, 8, 2, 19, 45)), '7:45 المساء');
   });
 
   testWidgets('a partner bride\'s rows read in the feminine', (tester) async {
     final api = _Api(owner: true, partnerBride: true);
     await _pump(tester, api);
 
-    expect(find.textContaining('خلّصت «استلم البدلة»'), findsOneWidget);
+    expect(find.textContaining('أنجزت «استلم البدلة»'), findsOneWidget);
   });
 
   // Q-67 (أ, D127): only the partner bride was known to be a woman, so the
@@ -165,7 +165,7 @@ void main() {
     final api = _Api(owner: true, salehGender: ParticipantGender.female);
     await _pump(tester, api);
 
-    expect(find.textContaining('خلّصت «استلم البدلة»'), findsOneWidget);
+    expect(find.textContaining('أنجزت «استلم البدلة»'), findsOneWidget);
   });
 
   testWidgets('Q-67: a man said so reads in the masculine, a partner too', (
@@ -178,7 +178,7 @@ void main() {
     );
     await _pump(tester, api);
 
-    expect(find.textContaining('خلّص «استلم البدلة»'), findsOneWidget);
+    expect(find.textContaining('أنجز «استلم البدلة»'), findsOneWidget);
   });
 
   testWidgets('the reader\'s own rows carry no repeated letter', (
@@ -226,8 +226,8 @@ void main() {
       action: 'SECTION_REVOKED',
       snapshot: {'status': 'REVOKED'},
     );
-    expect(activityLine(revoked, self: true), 'بدون صلاحية المال من الحين');
-    expect(activityLine(revoked, self: false), 'بدون صلاحية المال من الحين');
+    expect(activityLine(revoked, self: true), 'بلا صلاحية المال من الآن');
+    expect(activityLine(revoked, self: false), 'بلا صلاحية المال من الآن');
   });
 
   test('merged lists hold back rows older than a list still paging', () async {

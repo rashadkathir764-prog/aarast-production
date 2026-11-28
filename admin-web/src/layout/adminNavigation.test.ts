@@ -45,7 +45,7 @@ describe('admin navigation', () => {
 
   it('keeps the claims page (a07) apart from the provider directory', () => {
     expect(resolveAdminLocation('/providers/listed')).toMatchObject({
-      group: 'المزودين',
+      group: 'المزوّدون',
       title: 'ملفات بلا حساب',
       route: '/providers/listed',
       isDetail: false,
@@ -54,10 +54,10 @@ describe('admin navigation', () => {
 
   it('puts the plans page (a17) under the providers, as drawn', () => {
     expect(resolveAdminLocation('/featured')).toMatchObject({
-      group: 'المزودين',
+      group: 'المزوّدون',
       title: 'الباقات والظهور المميز',
       route: '/featured',
-      crumb: ['المزودين'],
+      crumb: ['المزوّدون'],
       isDetail: false,
     });
     expect(itemFor('/providers').isActive('/featured')).toBe(false);
@@ -67,7 +67,7 @@ describe('admin navigation', () => {
   // category changes wait for the team on their own page.
   it('puts the profile changes page under the providers', () => {
     expect(resolveAdminLocation('/profile-changes')).toMatchObject({
-      group: 'المزودين',
+      group: 'المزوّدون',
       title: 'تعديلات الملفات',
       route: '/profile-changes',
       isDetail: false,
@@ -112,15 +112,15 @@ describe('admin navigation', () => {
       crumb: ['اليوم'],
     });
     expect(resolveAdminLocation('/providers/applications')).toMatchObject({
-      group: 'المزودين',
+      group: 'المزوّدون',
       title: 'طلبات الانضمام',
       route: '/providers/applications',
-      crumb: ['المزودين'],
+      crumb: ['المزوّدون'],
     });
     expect(resolveAdminLocation('/providers/applications/provider-1')).toMatchObject({
       title: 'تفاصيل طلب',
       route: '/providers/applications',
-      crumb: ['المزودين', 'تفاصيل طلب'],
+      crumb: ['المزوّدون', 'تفاصيل طلب'],
     });
     expect(resolveAdminLocation('/users/user-1')).toMatchObject({
       group: 'الناس',
@@ -128,10 +128,10 @@ describe('admin navigation', () => {
       route: '/users',
     });
     expect(resolveAdminLocation('/providers/provider-1/')).toMatchObject({
-      title: 'تفاصيل مزود',
+      title: 'تفاصيل مزوّد',
       route: '/providers',
       isDetail: true,
-      crumb: ['المزودين', 'تفاصيل مزود'],
+      crumb: ['المزوّدون', 'تفاصيل مزوّد'],
     });
     expect(resolveAdminLocation('/categories')).toMatchObject({
       crumb: ['النظام', 'الكتالوج'],

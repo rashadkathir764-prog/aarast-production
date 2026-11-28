@@ -327,7 +327,7 @@ test("RA-BE-152: approving puts the new logo in place of the old one, tells the 
   assert.equal(notices[0].type, "PROVIDER_PROFILE_CHANGE_REVIEWED");
   assert.equal(notices[0].userId, "u1");
   assert.equal(notices[0].routeTarget, "/provider/dashboard?tab=profile");
-  assert.equal(notices[0].body, "تعديل الاسم والشعار صار ظاهر للعرسان.");
+  assert.equal(notices[0].body, "صار تعديل الاسم والشعار ظاهرًا للعرسان.");
   assert.deepEqual(audit.before, {
     status: "PENDING",
     businessNameChanged: true,
@@ -346,7 +346,7 @@ test("RA-BE-152: a refusal needs its reason, deletes the held image, and the pro
   assert.deepEqual(calls[0], ["delete", "PROVIDER_PROFILE_CHANGE_LOGO:change-1"]);
   assert.equal((calls[1][1] as any).status, "REJECTED");
   assert.equal((calls[1][1] as any).reason, "الشعار فيه رقم جوال");
-  assert.match(notices[0].body, /ما نزل، وملفك باقي مثل ما كان\. السبب: الشعار فيه رقم جوال$/);
+  assert.match(notices[0].body, /لم يُنشر تعديل .+، وبقي ملفك كما كان\. السبب: الشعار فيه رقم جوال$/);
 });
 
 test("RA-BE-152: a team member does not decide on his own listing, nor twice", async () => {

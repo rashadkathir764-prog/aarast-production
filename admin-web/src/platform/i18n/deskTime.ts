@@ -79,18 +79,21 @@ export function whenClock(value: string | Date, now: Date = new Date()): string 
 
 type Unit = 'minute' | 'hour' | 'day';
 
-const UNIT_WORDS: Record<Unit, { one: string; two: string; few: string; many: string }> = {
-  minute: { one: 'دقيقة', two: 'دقيقتين', few: 'دقايق', many: 'دقيقة' },
-  hour: { one: 'ساعة', two: 'ساعتين', few: 'ساعات', many: 'ساعة' },
-  day: { one: 'يوم', two: 'يومين', few: 'أيام', many: 'يوم' },
+const UNIT_WORDS: Record<Unit, { one: string; two: string; few: string; many: string; hundred: string }> = {
+  minute: { one: 'دقيقة', two: 'دقيقتين', few: 'دقائق', many: 'دقيقة', hundred: 'دقيقة' },
+  hour: { one: 'ساعة', two: 'ساعتين', few: 'ساعات', many: 'ساعة', hundred: 'ساعة' },
+  day: { one: 'يوم', two: 'يومين', few: 'أيام', many: 'يومًا', hundred: 'يوم' },
 };
 
-/** «يوم», «يومين», «3 أيام», «11 يوم». */
+/** «يوم», «يومين», «3 أيام», «11 يومًا», «100 يوم», «103 أيام». */
 export function countUnit(count: number, unit: Unit): string {
   const words = UNIT_WORDS[unit];
   if (count === 1) return words.one;
   if (count === 2) return words.two;
-  if (count >= 3 && count <= 10) return `${count} ${words.few}`;
+  // LANGUAGE.md §4.6: past 99 the word follows the last two digits.
+  const rest = count >= 100 ? count % 100 : count;
+  if (count >= 100 && rest <= 2) return `${count} ${words.hundred}`;
+  if (rest >= 3 && rest <= 10) return `${count} ${words.few}`;
   return `${count} ${words.many}`;
 }
 
@@ -122,9 +125,9 @@ export function deadline(start: string | Date, promiseMs: number, now: Date = ne
   if (remainingMs <= 0) {
     const words = spanWords(-remainingMs);
     const by = /^\d/.test(words) ? 'بـ' : 'ب';
-    return { label: `تعدّى ${by}${words}`, late: true, overdue: true, remainingMs };
+    return { label: `بعد المهلة ${by}${words}`, late: true, overdue: true, remainingMs };
   }
-  return { label: `باقي ${spanWords(remainingMs)}`, late: remainingMs <= HOUR, overdue: false, remainingMs };
+  return { label: `خلال ${spanWords(remainingMs)}`, late: remainingMs <= HOUR, overdue: false, remainingMs };
 }
 
 export const PROMISE = { HOUR, DAY } as const;

@@ -384,7 +384,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('ما صار'), findsWidgets);
+    expect(find.text('لم يتم'), findsWidgets);
     expect(find.text('محجوز'), findsNothing);
     expect(
       find.byKey(const Key('provider-booking-cancel-booking-1')),
@@ -463,7 +463,7 @@ void main() {
       expect(find.text('«تصوير رائع»'), findsOneWidget);
       expect(find.textContaining('تعليق مخفي'), findsNothing);
       expect(
-        find.text('تقييم واحد في ملفك، وتقييم ما يظهر للعرسان'),
+        find.text('تقييم واحد في ملفك، وتقييم لا يظهر للعرسان'),
         findsOneWidget,
       );
     });
@@ -498,8 +498,8 @@ void main() {
       await _pumpPortal(tester, api, initialTab: 'requests');
 
       // Changed on purpose (critique ب6): people's words.
-      expect(find.text('حسابك كمزود مش متاح الحين'), findsOneWidget);
-      expect(find.text('السحب لتحت يحدّث حالة حسابك.'), findsOneWidget);
+      expect(find.text('حسابك كمزوّد غير متاح الآن'), findsOneWidget);
+      expect(find.text('اسحب للأسفل لتحديث حالة حسابك.'), findsOneWidget);
       expect(
         find.byKey(const Key('provider-operations-support')),
         findsOneWidget,
@@ -543,7 +543,7 @@ void main() {
     // are pumped for a provider who was asked for changes and for one under
     // review, and what they say is read.
     for (final (status, label) in [
-      ('NEEDS_CHANGES', 'يحتاج تعديل'),
+      ('NEEDS_CHANGES', 'يحتاج إلى تعديل'),
       ('PENDING', 'قيد المراجعة'),
       ('REJECTED', 'مرفوض'),
       ('SUSPENDED', 'موقوف'),

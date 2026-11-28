@@ -34,7 +34,7 @@ class NotificationsApi {
     final json = page == 1
         ? await _reads.blob(path, metaKey: _pageKey(weddingPlanId))
         : await _writes.serverOnly(
-            reason: 'الصفحات التالية تحتاج النت.',
+            reason: 'الصفحات التالية تحتاج اتصالًا.',
             method: 'GET',
             path: path,
           );
@@ -66,7 +66,7 @@ class NotificationsApi {
   /// not block the phone's queue, and an open is told once or not at all.
   Future<void> markOpened(String id) async {
     await _writes.serverOnly(
-      reason: 'تسجيل فتح التنبيه يحتاج اتصالًا.',
+      reason: 'تسجيل فتح الإشعار يحتاج اتصالًا.',
       method: 'PATCH',
       path: '/api/v1/notifications/$id/opened',
     );

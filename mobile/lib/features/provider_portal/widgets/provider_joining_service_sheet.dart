@@ -111,7 +111,7 @@ class _JoiningServiceSheetState extends State<_JoiningServiceSheet> {
     final note = widget.note;
     return JourneySheetBody(
       title: 'خدمتك وسعرها',
-      subtitle: 'تقدر تعدّل اسمها وسعرها وايش تشمل لين نوافق.',
+      subtitle: 'يمكنك تعديل اسمها وسعرها وما تشمله حتى نوافق.',
       children: [
         if (note != null) ...[
           JourneyNote(
@@ -154,7 +154,7 @@ class _JoiningServiceSheetState extends State<_JoiningServiceSheet> {
         const SizedBox(height: AarastV3Space.x2),
         JourneyTextField(
           key: const Key('provider-service-sheet-about'),
-          label: 'ايش تشمل (اختياري)',
+          label: 'ما تشمله (اختياري)',
           controller: _about,
           textInputAction: TextInputAction.done,
           minLines: 2,

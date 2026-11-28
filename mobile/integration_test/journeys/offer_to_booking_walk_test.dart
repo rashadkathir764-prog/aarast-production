@@ -20,7 +20,7 @@ void main() {
 
       await walk.step('f01_board', 'المزودين: طلباتي', () async {
         await walk.tab('المزوّدون');
-        walk.expectSee('عرضين وصلوا');
+        walk.expectSee('وصلك عرضان');
       });
 
       await walk.step('f04_compare', 'قارن العرضين', () async {
@@ -42,7 +42,7 @@ void main() {
       });
 
       await walk.step('f05_cost', 'البند ظهر في المال', () async {
-        await walk.tapText('شوف البند في المال', wait: 3.5);
+        await walk.tapText('اعرض البند في المال', wait: 3.5);
         walk.note(walk.visibleTexts().take(20).join(' · '));
       });
 

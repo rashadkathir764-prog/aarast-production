@@ -74,9 +74,9 @@ describe('n06 data requests (A-15, D63)', () => {
     expect(within(table).getByText('نسخة من بياناته')).toBeInTheDocument();
     expect(within(table).getByText('نزّلها')).toBeInTheDocument();
     expect(within(table).getByText('حذف الحساب')).toBeInTheDocument();
-    expect(within(table).getByText('مهلة: باقي 27 يوم')).toBeInTheDocument();
-    expect(within(table).getByText('حذف حساب مزود')).toBeInTheDocument();
-    expect(within(table).getByText('موقوف: عنده حجوزات جاية')).toBeInTheDocument();
+    expect(within(table).getByText('يُحذف بعد 27 يومًا')).toBeInTheDocument();
+    expect(within(table).getByText('حذف حساب مزوّد')).toBeInTheDocument();
+    expect(within(table).getByText('موقوف: عنده حجوزات قادمة')).toBeInTheDocument();
     // The link is the account's alone.
     expect(screen.queryByText(/data-exports|أرسل الرابط/)).toBeNull();
   });
@@ -91,7 +91,7 @@ describe('n06 data requests (A-15, D63)', () => {
     );
 
     const restore = await screen.findByRole('button', {
-      name: 'رجّع حساب سلمان المنصور بطلبه',
+      name: 'أعد حساب سلمان المنصور بطلبه',
     });
     const readsBefore = vi.mocked(getDataRequests).mock.calls.length;
     fireEvent.click(restore);
@@ -113,9 +113,9 @@ describe('n06 data requests (A-15, D63)', () => {
       </MemoryRouter>,
     );
     const table = await screen.findByRole('table');
-    expect(within(table).getByText('مهلة: باقي 27 يوم')).toBeInTheDocument();
+    expect(within(table).getByText('يُحذف بعد 27 يومًا')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'رجّع حساب سلمان المنصور بطلبه' }),
+      screen.queryByRole('button', { name: 'أعد حساب سلمان المنصور بطلبه' }),
     ).not.toBeInTheDocument();
   });
 
@@ -126,6 +126,6 @@ describe('n06 data requests (A-15, D63)', () => {
         <DataRequestsPage />
       </MemoryRouter>,
     );
-    expect(await screen.findByText('ما فيه طلب الحين.')).toBeInTheDocument();
+    expect(await screen.findByText('لا طلبات الآن.')).toBeInTheDocument();
   });
 });

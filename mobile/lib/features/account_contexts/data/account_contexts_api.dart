@@ -46,7 +46,7 @@ class AccountContextsApi implements AccountContextsGateway {
       );
     }
     final payload = await _writes.serverOnly(
-      reason: 'التحقق من الحساب يحتاج النت.',
+      reason: 'التحقق من الحساب يحتاج اتصالًا.',
       method: 'POST',
       path: '/api/v1/contexts/validate',
       body: {'contextKey': contextKey},

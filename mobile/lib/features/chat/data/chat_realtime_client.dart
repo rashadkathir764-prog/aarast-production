@@ -275,7 +275,7 @@ class ChatRealtimeClient with WidgetsBindingObserver {
     });
     socket.onConnectError((error) {
       if (!ready.isCompleted) {
-        ready.completeError(error ?? 'ما وصلنا');
+        ready.completeError(error ?? 'لم نصل');
       }
       if (identical(_socket, socket)) _scheduleReconnect();
     });

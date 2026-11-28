@@ -248,8 +248,8 @@ mixin _AuthSession on _AuthControllerCore {
     _status = AuthStatus.terminating;
     _errorMessage = markSessionExpired
         ? ReaderVoice.say(
-            'انتهى دخولك. سجّل دخول مرة ثانية عشان تكمل.',
-            'انتهى دخولك. سجّلي دخول مرة ثانية عشان تكملين.',
+            'انتهى دخولك. سجّل الدخول مجددًا لتكمل.',
+            'انتهى دخولك. سجّلي الدخول مجددًا لتكملي.',
           )
         : null;
     _errorCode = null;
@@ -259,8 +259,8 @@ mixin _AuthSession on _AuthControllerCore {
       if (!_isCurrentSessionOperation(operation)) return;
       _status = AuthStatus.terminationFailed;
       _errorMessage = ReaderVoice.say(
-        'ما قدرنا نمسح بيانات حسابك من الجوال. جرّب تخرج مرة ثانية.',
-        'ما قدرنا نمسح بيانات حسابك من الجوال. جرّبي تخرجين مرة ثانية.',
+        'لم نتمكن من مسح بيانات حسابك من الجوال. حاول الخروج مجددًا.',
+        'لم نتمكن من مسح بيانات حسابك من الجوال. حاولي الخروج مجددًا.',
       );
       _errorCode = 'LOCAL_SESSION_TEARDOWN_FAILED';
       appLogEvent(
@@ -301,8 +301,8 @@ mixin _AuthSession on _AuthControllerCore {
       if (!_isCurrentSessionOperation(operation)) return;
       _status = AuthStatus.terminationFailed;
       _errorMessage = ReaderVoice.say(
-        'ما قدرنا نمسح بيانات حسابك من الجوال. جرّب تخرج مرة ثانية.',
-        'ما قدرنا نمسح بيانات حسابك من الجوال. جرّبي تخرجين مرة ثانية.',
+        'لم نتمكن من مسح بيانات حسابك من الجوال. حاول الخروج مجددًا.',
+        'لم نتمكن من مسح بيانات حسابك من الجوال. حاولي الخروج مجددًا.',
       );
       _errorCode = 'LOCAL_SESSION_TEARDOWN_FAILED';
       appLogEvent(
@@ -370,14 +370,14 @@ mixin _AuthSession on _AuthControllerCore {
       );
     } on ApiException catch (error) {
       if (error.serverCode == 'INVALID_CREDENTIALS') {
-        return 'كلمة المرور الحالية غلط.';
+        return 'كلمة المرور الحالية غير صحيحة.';
       }
       final proof = phoneChangeErrorMessage(error.serverCode);
       if (proof != null) return proof;
       // A failed connection is not proof the net is down: the server, or
       // its name, may be the one out of reach. Say what is known.
       return error.isNetworkFailure
-          ? 'ما قدرنا نوصل. لما يرجع النت تمشي.'
+          ? 'لا اتصال الآن. المحاولة تنجح حين يعود.'
           : error.message;
     }
     await refreshCurrentUser();
@@ -485,8 +485,8 @@ mixin _AuthSession on _AuthControllerCore {
     final user = _user;
     if (_status != AuthStatus.authenticated || user == null || _isSubmitting) {
       return ReaderVoice.say(
-        'ما قدرنا الحين. جرّب مرة ثانية.',
-        'ما قدرنا الحين. جرّبي مرة ثانية.',
+        'لم نتمكن الآن. أعد المحاولة.',
+        'لم نتمكن الآن. أعيدي المحاولة.',
       );
     }
     final operation = _sessionOperationGeneration;
@@ -540,8 +540,8 @@ mixin _AuthSession on _AuthControllerCore {
       return error.message;
     } on FormatException {
       return ReaderVoice.say(
-        'ما قدرنا نتأكد من الطلب. جرّب مرة ثانية.',
-        'ما قدرنا نتأكد من الطلب. جرّبي مرة ثانية.',
+        'لم نتمكن من التحقق من الطلب. أعد المحاولة.',
+        'لم نتمكن من التحقق من الطلب. أعيدي المحاولة.',
       );
     } finally {
       _isSubmitting = false;
@@ -558,8 +558,8 @@ String? phoneChangeErrorMessage(String? code) => switch (code) {
   ),
   'PHONE_UNCHANGED' => 'هذا هو رقمك الحالي.',
   // RA-BE-141: the proof that the account's holder asks the change.
-  'INVALID_CREDENTIALS' => 'كلمة المرور غلط.',
-  'CURRENT_PHONE_CODE_INVALID' => 'رمز رقمك الحالي غلط أو انتهى.',
+  'INVALID_CREDENTIALS' => 'كلمة المرور غير صحيحة.',
+  'CURRENT_PHONE_CODE_INVALID' => 'رمز رقمك الحالي غير صحيح أو انتهى وقته.',
   'CURRENT_PHONE_CODE_REQUIRED' ||
   'PHONE_CHANGE_PROOF_REQUIRED' => 'نحتاج رمز رقمك الحالي أو كلمة المرور.',
   _ => null,

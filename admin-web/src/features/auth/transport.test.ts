@@ -99,7 +99,7 @@ describe('secure admin browser session', () => {
 
     await expect(
       startAdminLogin('+967700000000', 'secret'),
-    ).rejects.toThrow('تعذر بدء التحقق بخطوتين');
+    ).rejects.toThrow('لم نتمكن من بدء التحقق بخطوتين');
   });
 
   it('stores the MFA-completed access token in memory only', async () => {
@@ -195,7 +195,7 @@ describe('secure admin browser session', () => {
     setAdminAccessToken('active-token');
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
 
-    await expect(logoutAdmin()).rejects.toThrow('تعذر الاتصال بالخادم');
+    await expect(logoutAdmin()).rejects.toThrow('لم نتمكن من الاتصال بالخادم');
     expect(getAdminAccessToken()).toBe('active-token');
   });
 
@@ -229,7 +229,7 @@ describe('secure admin browser session', () => {
     );
 
     await expect(startAdminLogin('+967700000002', 'secret')).rejects.toThrow(
-      'انتظر دقيقة ثم حاول مرة أخرى.',
+      'انتظر دقيقة ثم أعد المحاولة.',
     );
   });
 
@@ -242,7 +242,7 @@ describe('secure admin browser session', () => {
     );
 
     await expect(startAdminLogin('+967700000002', 'secret')).rejects.toThrow(
-      'خدمة رمز التحقق غير متاحة حاليًا. حاول بعد قليل.',
+      'خدمة رمز التحقق غير متاحة الآن. أعد المحاولة بعد قليل.',
     );
   });
 
@@ -252,7 +252,7 @@ describe('secure admin browser session', () => {
     );
 
     await expect(startAdminLogin('+967700000002', 'secret')).rejects.toThrow(
-      'حدث خطأ في الخادم. حاول مرة أخرى بعد قليل.',
+      'لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.',
     );
   });
 
@@ -265,7 +265,7 @@ describe('secure admin browser session', () => {
     );
 
     await expect(startAdminLogin('+967700000002', 'secret')).rejects.toThrow(
-      'خدمة رمز التحقق غير متاحة حاليًا. حاول بعد قليل.',
+      'خدمة رمز التحقق غير متاحة الآن. أعد المحاولة بعد قليل.',
     );
   });
 
@@ -278,7 +278,7 @@ describe('secure admin browser session', () => {
     );
 
     await expect(requestAdminPasswordReset('+967700000003')).rejects.toThrow(
-      'خدمة رمز التحقق غير متاحة حاليًا. حاول بعد قليل.',
+      'خدمة رمز التحقق غير متاحة الآن. أعد المحاولة بعد قليل.',
     );
   });
 
@@ -292,14 +292,14 @@ describe('secure admin browser session', () => {
 
     await expect(
       completeAdminLogin('a'.repeat(64), '123456'),
-    ).rejects.toThrow('خدمة رمز التحقق غير متاحة حاليًا. حاول بعد قليل.');
+    ).rejects.toThrow('خدمة رمز التحقق غير متاحة الآن. أعد المحاولة بعد قليل.');
   });
 
   it('keeps an actual fetch failure as a connection error', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
 
     await expect(startAdminLogin('+967700000002', 'secret')).rejects.toThrow(
-      'تعذر الاتصال بالخادم',
+      'لم نتمكن من الاتصال بالخادم',
     );
   });
 
@@ -337,7 +337,7 @@ describe('secure admin browser session', () => {
     );
 
     await expect(requestAdminPasswordReset('+967700000003')).rejects.toThrow(
-      'تعذر بدء استعادة كلمة المرور',
+      'لم نتمكن من بدء استعادة كلمة المرور',
     );
   });
 

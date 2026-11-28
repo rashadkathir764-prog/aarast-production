@@ -58,9 +58,9 @@ class ProviderRejectedScreen extends StatelessWidget {
                     icon: LucideIcons.fileX,
                     color: AarastV3Color.danger,
                     soft: AarastV3Color.dangerSoft,
-                    title: 'ما قدرنا نوافق الحين',
+                    title: 'لم نتمكن من الموافقة الآن',
                     message:
-                        'مش نهاية الطريق. بعد التعديل يرجع الطلب للمراجعة.',
+                        'ليست نهاية الطريق. بعد التعديل يعود الطلب إلى المراجعة.',
                     trailing: ProviderAccountButton(onPressed: onAccount),
                   ),
                   if (reason.isNotEmpty) ...[

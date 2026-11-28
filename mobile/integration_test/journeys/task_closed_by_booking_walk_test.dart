@@ -18,13 +18,13 @@ void main() {
       await walk.step('t02_done', 'المهام: اللي خلصت', () async {
         await walk.tab('المهام');
         await walk.settle(seconds: 3);
-        if (!await walk.tapText('اللي خلصت', wait: 3)) return;
+        if (!await walk.tapText('المنجزة', wait: 3)) return;
         walk.expectSee('اختر المصور', why: 'المهمة انتهت مع الحجز');
       });
 
       await walk.step('t05_open', 'تفاصيل المهمة', () async {
         if (!await walk.tapText('اختر المصور', wait: 3)) return;
-        walk.expectSee('انتهت لما انحجز البند', why: 'تقول سبب انتهائها');
+        walk.expectSee('انتهت حين حُجز البند', why: 'تقول سبب انتهائها');
       });
 
       await walk.finish();

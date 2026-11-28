@@ -34,17 +34,17 @@ export '../data/provider_offer_queue.dart' show ProviderQueuedOffer;
 /// The server's portfolio refusals in his words (B-16).
 String portfolioErrorMessage(ApiException error) => switch (error.serverCode) {
   'PORTFOLIO_SOCIAL_LINK_INVALID' =>
-    'الرابط لازم يكون رابط حسابك في تيك توك أو إنستغرام أو فيسبوك، ويبدأ بـ https.',
-  'PORTFOLIO_TOO_MANY_ITEMS' => 'المعرض ياخذ 60 صورة بالكثير.',
+    'الرابط يجب أن يكون رابط حسابك في تيك توك أو إنستغرام أو فيسبوك، ويبدأ بـ https.',
+  'PORTFOLIO_TOO_MANY_ITEMS' => 'المعرض يتسع لـ60 صورة على الأكثر.',
   'PORTFOLIO_WOMEN_PHOTO_NEEDS_NO_FACES' =>
-    'صور «حفلات النساء» لازم تكون بدون وجوه.',
+    'صور «حفلات النساء» يجب أن تكون بلا وجوه.',
   'PORTFOLIO_WOMEN_ALBUM_NOT_SERVED' =>
     'ألبوم «حفلات النساء» لمن عنده قسم يخدم العرائس.',
-  'PORTFOLIO_CHANGED' => 'معرضك تغيّر من جهاز ثاني، وبعد التحديث تمشي.',
-  'PROVIDER_NOT_ACTIVE' => 'الصور تنضاف بعد ما ينقبل ملفك.',
+  'PORTFOLIO_CHANGED' => 'تغيّر معرضك من جهاز آخر. حدّثه ثم أعد المحاولة.',
+  'PROVIDER_NOT_ACTIVE' => 'تُضاف الصور بعد قبول ملفك.',
   // Q-59: while the team reviews his profile, three photos stay.
   'PROVIDER_PHOTOS_REQUIRED' =>
-    'ملفك تحت المراجعة بـ3 صور على الأقل. أضف صورة قبل ما تحذف.',
+    'ملفك قيد المراجعة بـ3 صور على الأقل. أضف صورة قبل أن تحذف.',
   _ => marketplaceErrorMessage(error.message),
 };
 
@@ -215,10 +215,10 @@ class ProviderDashboardProvider extends ChangeNotifier
         await loadClaim();
         return _claim?.isPending ?? false;
       }
-      _errorMessage = _said(error, 'طلب الاستلام يحتاج النت');
+      _errorMessage = _said(error, 'طلب الاستلام يحتاج إلى الإنترنت');
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نرسل طلب الاستلام. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم نتمكن من إرسال طلب الاستلام. أعد المحاولة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -233,21 +233,21 @@ class ProviderDashboardProvider extends ChangeNotifier
   Future<bool> resubmitApplication() => _lifecycleStep(
     () =>
         _api.resubmitApplication(latestDecisionId: _profile?.latestDecisionId),
-    fallback: 'ما قدرنا نرسل التعديل. مرة ثانية غالبًا تمشي.',
+    fallback: 'لم نتمكن من إرسال التعديل. أعد المحاولة.',
   );
 
   /// «تعديل الملف وإعادة التقديم» (B-02): the refused profile opens for fixing,
   /// with the refusal's reason as its note.
   Future<bool> reopenApplication() => _lifecycleStep(
     _api.reopenApplication,
-    fallback: 'ما قدرنا نفتح ملفك للتعديل. مرة ثانية غالبًا تمشي.',
+    fallback: 'لم نتمكن من فتح ملفك للتعديل. أعد المحاولة.',
   );
 
   /// Moves the profile to another category before approval (B-01); the
   /// service he joined with follows it.
   Future<bool> updateProfileCategory(String categoryId) => _lifecycleStep(
     () => _api.updateProfileCategory(categoryId),
-    fallback: 'ما قدرنا نغيّر القسم. مرة ثانية غالبًا تمشي.',
+    fallback: 'لم نتمكن من تغيير القسم. أعد المحاولة.',
   );
 
   Future<bool> _lifecycleStep(
@@ -266,9 +266,9 @@ class ProviderDashboardProvider extends ChangeNotifier
       return true;
     } on ApiException catch (error) {
       final message = switch (error.serverCode) {
-        'PROVIDER_SERVICE_REQUIRED' => 'أضف خدمة وحدة بسعرها قبل ما ترسل ملفك.',
+        'PROVIDER_SERVICE_REQUIRED' => 'أضف خدمة واحدة بسعرها قبل إرسال ملفك.',
         'PROVIDER_PHOTOS_REQUIRED' => _photosRequired,
-        _ => _said(error, 'ملفك يحتاج النت'),
+        _ => _said(error, 'ملفك يحتاج إلى الإنترنت'),
       };
       // The state changed elsewhere (the team decided, or rewrote its
       // notes, meanwhile): read it, then say why; reading it clears the
@@ -312,7 +312,7 @@ class ProviderDashboardProvider extends ChangeNotifier
       if (joiningService == null && !_joiningServicesRead) {
         await _loadJoiningServices();
         if (!_joiningServicesRead) {
-          _errorMessage = 'ما قدرنا نقرأ خدمتك الحين. مرة ثانية غالبًا تمشي.';
+          _errorMessage = 'لم نتمكن من قراءة خدمتك الآن. أعد المحاولة.';
           return false;
         }
       }
@@ -347,10 +347,10 @@ class ProviderDashboardProvider extends ChangeNotifier
       return true;
     } on ApiException catch (error) {
       _endAttemptIfFinal('joining-service', error);
-      _errorMessage = _said(error, 'خدمتك تحتاج النت');
+      _errorMessage = _said(error, 'خدمتك تحتاج إلى الإنترنت');
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نحفظ خدمتك. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم نتمكن من حفظ خدمتك. أعد المحاولة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -555,7 +555,7 @@ class ProviderDashboardProvider extends ChangeNotifier
         } catch (_) {
           // Keep the last safe profile shell while operational data stays clear.
         }
-        _errorMessage = 'تغيّرت صلاحيتك كمزود. السحب لتحت يحدّث الصفحة.';
+        _errorMessage = 'تغيّرت صلاحيتك كمزوّد. اسحب للأسفل لتحديث الصفحة.';
         return;
       }
       final summary = results[0];
@@ -582,8 +582,8 @@ class ProviderDashboardProvider extends ChangeNotifier
       if (sectionErrors.isNotEmpty) {
         final names = sectionErrors.join('، ');
         _errorMessage = _offline
-            ? 'ما قدرنا نوصل، و$names ما لها نسخة في جوالك بعد.'
-            : 'ما قدرنا نجيب $names. السحب لتحت يحدّث الصفحة.';
+            ? 'لا اتصال، و$names لا نسخة لها في جوالك بعد.'
+            : 'لم نتمكن من تحميل $names. اسحب للأسفل لتحديث الصفحة.';
       }
     } on ApiException catch (error) {
       // What was read before stays on screen, with its time (p43).
@@ -802,7 +802,7 @@ class ProviderDashboardProvider extends ChangeNotifier
 
   /// The server's `PROVIDER_PHOTOS_REQUIRED` (Q-59), in his words.
   static const _photosRequired =
-      'المراجعة تحتاج 3 صور من شغلك على الأقل. أضفها وبعدها أرسل.';
+      'المراجعة تحتاج إلى 3 صور من أعمالك على الأقل. أضفها ثم أرسل.';
 
   /// Sends the joining (p07) with the service he joins with and its price
   /// (p06, B-10) and his work photos, by their upload keys (p05, Q-59): the
@@ -848,13 +848,13 @@ class ProviderDashboardProvider extends ChangeNotifier
         return ProviderJoinResult.alreadyApplied;
       }
       _errorMessage = switch (error.serverCode) {
-        'PROVIDER_SERVICE_REQUIRED' => 'اكتب خدمتك وسعرها قبل ما ترسل.',
+        'PROVIDER_SERVICE_REQUIRED' => 'اكتب خدمتك وسعرها قبل الإرسال.',
         'PROVIDER_PHOTOS_REQUIRED' => _photosRequired,
-        _ => _said(error, 'طلبك يحتاج النت'),
+        _ => _said(error, 'طلبك يحتاج إلى الإنترنت'),
       };
       return ProviderJoinResult.failed;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نرسل طلبك. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم نتمكن من إرسال طلبك. أعد المحاولة.';
       return ProviderJoinResult.failed;
     } finally {
       _isSubmitting = false;
@@ -922,10 +922,10 @@ class ProviderDashboardProvider extends ChangeNotifier
       _hasProviderProfile = true;
       return true;
     } on ApiException catch (error) {
-      _errorMessage = _said(error, 'ملفك يحتاج النت');
+      _errorMessage = _said(error, 'ملفك يحتاج إلى الإنترنت');
       return false;
     } catch (_) {
-      _errorMessage = 'ما انحفظ ملفك الحين. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم يُحفظ ملفك. أعد المحاولة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -946,10 +946,10 @@ class ProviderDashboardProvider extends ChangeNotifier
       _hasProviderProfile = true;
       return true;
     } on ApiException catch (error) {
-      _errorMessage = _said(error, 'صورة ملفك تحتاج النت');
+      _errorMessage = _said(error, 'صورة ملفك تحتاج إلى الإنترنت');
       return false;
     } catch (_) {
-      _errorMessage = 'ما انحفظت الصورة الحين. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم تُحفظ الصورة. أعد المحاولة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -968,10 +968,10 @@ class ProviderDashboardProvider extends ChangeNotifier
       _profile = await _api.withdrawProfileChange();
       return true;
     } on ApiException catch (error) {
-      _errorMessage = _said(error, 'سحب التعديل يحتاج النت');
+      _errorMessage = _said(error, 'سحب التعديل يحتاج إلى الإنترنت');
       return false;
     } catch (_) {
-      _errorMessage = 'ما انسحب التعديل الحين. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم يُسحب التعديل. أعد المحاولة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -995,7 +995,7 @@ class ProviderDashboardProvider extends ChangeNotifier
     } on ApiException catch (error) {
       _portfolioError = portfolioErrorMessage(error);
     } catch (_) {
-      _portfolioError = 'ما قدرنا نقرأ معرضك، ومرة ثانية غالبًا تمشي.';
+      _portfolioError = 'لم نتمكن من قراءة معرضك. أعد المحاولة.';
     } finally {
       notifyListeners();
     }
@@ -1029,7 +1029,7 @@ class ProviderDashboardProvider extends ChangeNotifier
       _portfolioError = portfolioErrorMessage(error);
       return false;
     } catch (_) {
-      _portfolioError = 'ما انحفظ معرضك، ومرة ثانية غالبًا تمشي.';
+      _portfolioError = 'لم يُحفظ معرضك. أعد المحاولة.';
       return false;
     } finally {
       notifyListeners();
@@ -1093,10 +1093,10 @@ class ProviderDashboardProvider extends ChangeNotifier
       return true;
     } on ApiException catch (error) {
       _endAttemptIfFinal('service', error);
-      _errorMessage = _said(error, 'الخدمة الجديدة تحتاج النت');
+      _errorMessage = _said(error, 'الخدمة الجديدة تحتاج إلى الإنترنت');
       return false;
     } catch (_) {
-      _errorMessage = 'ما انضافت الخدمة الحين. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم تُضف الخدمة. أعد المحاولة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -1173,11 +1173,11 @@ class ProviderDashboardProvider extends ChangeNotifier
       notifyListeners();
       return true;
     } on ApiException catch (error) {
-      _errorMessage = _said(error, 'تعديل الخدمة يحتاج النت');
+      _errorMessage = _said(error, 'تعديل الخدمة يحتاج إلى الإنترنت');
       notifyListeners();
       return false;
     } catch (_) {
-      _errorMessage = 'ما اتعدّلت الخدمة الحين. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم تُعدَّل الخدمة. أعد المحاولة.';
       notifyListeners();
       return false;
     }
@@ -1221,10 +1221,10 @@ class ProviderDashboardProvider extends ChangeNotifier
       return true;
     } on ApiException catch (error) {
       _endAttemptIfFinal('package', error);
-      _errorMessage = _said(error, 'الباقة الجديدة تحتاج النت');
+      _errorMessage = _said(error, 'الباقة الجديدة تحتاج إلى الإنترنت');
       return false;
     } catch (_) {
-      _errorMessage = 'ما انضافت الباقة الحين. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم تُضف الباقة. أعد المحاولة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -1302,11 +1302,11 @@ class ProviderDashboardProvider extends ChangeNotifier
       notifyListeners();
       return true;
     } on ApiException catch (error) {
-      _errorMessage = _said(error, 'تعديل الباقة يحتاج النت');
+      _errorMessage = _said(error, 'تعديل الباقة يحتاج إلى الإنترنت');
       notifyListeners();
       return false;
     } catch (_) {
-      _errorMessage = 'ما اتعدّلت الباقة الحين. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم تُعدَّل الباقة. أعد المحاولة.';
       notifyListeners();
       return false;
     }
@@ -1360,10 +1360,10 @@ class ProviderDashboardProvider extends ChangeNotifier
       ];
       return true;
     } on ApiException catch (error) {
-      _errorMessage = _said(error, 'حالة الطلب تحتاج النت');
+      _errorMessage = _said(error, 'حالة الطلب تحتاج إلى الإنترنت');
       return false;
     } catch (_) {
-      _errorMessage = 'ما اتغيّرت حالة الطلب الحين. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم تتغيّر حالة الطلب. أعد المحاولة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -1448,10 +1448,10 @@ class ProviderDashboardProvider extends ChangeNotifier
           )) {
         return ProviderOfferSend.queued;
       }
-      _errorMessage = _said(error, 'عرضك يحتاج النت');
+      _errorMessage = _said(error, 'عرضك يحتاج إلى الإنترنت');
       return ProviderOfferSend.failed;
     } catch (_) {
-      _errorMessage = 'ما انرسل عرضك الحين. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم يُرسل عرضك. أعد المحاولة.';
       return ProviderOfferSend.failed;
     } finally {
       _isSubmitting = false;
@@ -1489,14 +1489,14 @@ class ProviderDashboardProvider extends ChangeNotifier
       await loadDashboard();
       return true;
     } on ApiException catch (error) {
-      final refusal = _said(error, 'تعديل العرض يحتاج النت');
+      final refusal = _said(error, 'تعديل العرض يحتاج إلى الإنترنت');
       // RA-MO-289: changed from his other phone: the newer offer is read,
       // and the refusal stays said.
       if (error.serverCode == 'QUOTE_OFFER_CHANGED') await loadDashboard();
       _errorMessage = refusal;
       return false;
     } catch (_) {
-      _errorMessage = 'ما اتعدّل العرض الحين. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم يُعدَّل العرض. أعد المحاولة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -1516,10 +1516,10 @@ class ProviderDashboardProvider extends ChangeNotifier
       await loadDashboard();
       return true;
     } on ApiException catch (error) {
-      _errorMessage = _said(error, 'سحب العرض يحتاج النت');
+      _errorMessage = _said(error, 'سحب العرض يحتاج إلى الإنترنت');
       return false;
     } catch (_) {
-      _errorMessage = 'ما قدرنا نسحب العرض. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم نتمكن من سحب العرض. أعد المحاولة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -1552,13 +1552,13 @@ class ProviderDashboardProvider extends ChangeNotifier
         } on Object catch (readError) {
           appDebugNote('Reviews not read again: $readError');
         }
-        _errorMessage = 'رديت على هذا التقييم من قبل.';
+        _errorMessage = 'رددت على هذا التقييم من قبل.';
         return false;
       }
-      _errorMessage = _said(error, 'ردك يحتاج النت');
+      _errorMessage = _said(error, 'ردك يحتاج إلى الإنترنت');
       return false;
     } catch (_) {
-      _errorMessage = 'ما انرسل ردك الحين. مرة ثانية غالبًا تمشي.';
+      _errorMessage = 'لم يُرسل ردك. أعد المحاولة.';
       return false;
     } finally {
       _isSubmitting = false;
@@ -1577,7 +1577,7 @@ class ProviderDashboardProvider extends ChangeNotifier
     return _bookingMutation(
       () =>
           _api.decideBooking(bookingId: bookingId, action: action, note: note),
-      fallback: 'ما اتحدّث الحجز الحين. مرة ثانية غالبًا تمشي.',
+      fallback: 'لم يُحدَّث الحجز. أعد المحاولة.',
     );
   }
 
@@ -1612,7 +1612,7 @@ class ProviderDashboardProvider extends ChangeNotifier
         happened: happened,
         reason: reason,
       ),
-      fallback: 'ما قدرنا نسجّل. مرة ثانية غالبًا تمشي.',
+      fallback: 'لم نتمكن من التسجيل. أعد المحاولة.',
     );
   }
 
@@ -1624,7 +1624,7 @@ class ProviderDashboardProvider extends ChangeNotifier
   }) async {
     return _bookingMutation(
       () => _api.deliverBooking(bookingId: bookingId, link: link, note: note),
-      fallback: 'ما قدرنا نسجّل التسليم. مرة ثانية غالبًا تمشي.',
+      fallback: 'لم نتمكن من تسجيل التسليم. أعد المحاولة.',
     );
   }
 
@@ -1640,7 +1640,7 @@ class ProviderDashboardProvider extends ChangeNotifier
         accept: accept,
         reason: reason,
       ),
-      fallback: 'ما قدرنا نحفظ ردك. مرة ثانية غالبًا تمشي.',
+      fallback: 'لم نتمكن من حفظ ردك. أعد المحاولة.',
     );
   }
 
@@ -1648,7 +1648,7 @@ class ProviderDashboardProvider extends ChangeNotifier
   /// keeps the bookings he has; the calendar reads it at once.
   Future<bool> updateDailyCapacity(int capacity) => _lifecycleStep(
     () => _api.updateDailyBookingCapacity(capacity),
-    fallback: 'ما قدرنا نحفظ العدد. مرة ثانية غالبًا تمشي.',
+    fallback: 'لم نتمكن من حفظ العدد. أعد المحاولة.',
   );
 
   /// p47 (B-18): the month he reads, by `YYYY-MM`, once loaded.
@@ -1664,9 +1664,9 @@ class ProviderDashboardProvider extends ChangeNotifier
     try {
       _ledgers[_monthKey(month)] = await _api.getLedger(month);
     } on ApiException catch (error) {
-      _ledgerError = _said(error, 'حساباتك تحتاج النت');
+      _ledgerError = _said(error, 'حساباتك تحتاج إلى الإنترنت');
     } catch (_) {
-      _ledgerError = 'ما قدرنا نقرأ حساباتك. مرة ثانية غالبًا تمشي.';
+      _ledgerError = 'لم نتمكن من قراءة حساباتك. أعد المحاولة.';
     }
     notifyListeners();
   }
@@ -1675,14 +1675,14 @@ class ProviderDashboardProvider extends ChangeNotifier
     return _calendarMutation(() async {
       await _api.blockDate(day);
       _blockedDates = await _api.getBlockedDates();
-    }, fallback: 'ما انقفل اليوم الحين. مرة ثانية غالبًا تمشي.');
+    }, fallback: 'لم يُغلق اليوم. أعد المحاولة.');
   }
 
   Future<bool> unblockDate(DateTime day) {
     return _calendarMutation(() async {
       await _api.unblockDate(day);
       _blockedDates = await _api.getBlockedDates();
-    }, fallback: 'ما انفتح اليوم الحين. مرة ثانية غالبًا تمشي.');
+    }, fallback: 'لم يُفتح اليوم. أعد المحاولة.');
   }
 
   Future<bool> _calendarMutation(
@@ -1703,7 +1703,7 @@ class ProviderDashboardProvider extends ChangeNotifier
       _lastChangeOffline = error.isNetworkFailure;
       _errorMessage =
           providerBookingErrorMessage(error.serverCode) ??
-          _said(error, 'التغيير يحتاج النت');
+          _said(error, 'التغيير يحتاج إلى الإنترنت');
       return false;
     } catch (_) {
       _errorMessage = fallback;
@@ -1723,22 +1723,22 @@ class ProviderDashboardProvider extends ChangeNotifier
 /// D87: a failure said as measured (D84): the server out of reach is not
 /// the server refusing; [needs] names what waits («ردك يحتاج الخادم»).
 String _said(ApiException error, String needs) => error.isNetworkFailure
-    ? 'ما قدرنا نوصل الحين. $needs، ويمشي لما يرجع.'
+    ? 'لا اتصال الآن. $needs، فأعد المحاولة حين يعود.'
     // RA-MO-297: the shared sentence is the customer's («المزود موقوف»);
     // to a provider waiting for approval it was untrue.
     : error.serverCode == 'PROVIDER_NOT_ACTIVE'
-    ? 'هذا يصير لما يكون ملفك نشط.'
+    ? 'يتاح هذا حين يكون ملفك نشطًا.'
     : marketplaceErrorMessage(error.message);
 
 /// A booking refusal as the provider reads it (RA-MO-297): the customer's
 /// sentences («المزوّد محجوز… اختر يوم ثاني») were said to the provider
 /// taking a new day. Null leaves the refusal to [_said].
 String? providerBookingErrorMessage(String? code) => switch (code) {
-  'BOOKING_DATE_UNAVAILABLE' => 'هذا اليوم مقفول عندك. يتفتح من التقويم أول.',
-  'BOOKING_DAY_FULL' => 'يومك هذا مليان بحجوزات مؤكدة على قد طاقتك.',
+  'BOOKING_DATE_UNAVAILABLE' => 'هذا اليوم مغلق عندك. افتحه من التقويم أولًا.',
+  'BOOKING_DAY_FULL' => 'يومك هذا ممتلئ بحجوزات مؤكدة بقدر طاقتك.',
   'BOOKING_DATE_HAS_BOOKING' => 'عندك حجز مؤكد في هذا اليوم.',
   'BOOKING_DATE_IN_PAST' => 'هذا اليوم مضى.',
-  'BOOKING_NOT_ALLOWED' => 'الحجز تغيّر. هذا حاله الحين.',
+  'BOOKING_NOT_ALLOWED' => 'تغيّر الحجز. هذه حاله الآن.',
   _ => null,
 };
 

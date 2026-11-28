@@ -105,8 +105,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   key: const ValueKey('login-error'),
                   text: auth.failedOffline
                       ? context.say(
-                          'ما قدرنا نوصل. تأكد من النت وجرّب مرة ثانية.',
-                          'ما قدرنا نوصل. تأكدي من النت وجرّبي مرة ثانية.',
+                          'لم نتمكن من الاتصال. تحقّق منه ثم أعد المحاولة.',
+                          'لم نتمكن من الاتصال. تحقّقي منه ثم أعيدي المحاولة.',
                         )
                       : error,
                   icon: auth.failedOffline
@@ -128,8 +128,8 @@ class _LoginScreenState extends State<LoginScreen> {
           secondary: JourneyTextAction(
             key: const ValueKey('login-register-action'),
             label: context.say(
-              'ما عندك حساب؟ ابدأ من هنا',
-              'ما عندك حساب؟ ابدئي من هنا',
+              'ليس عندك حساب؟ ابدأ من هنا',
+              'ليس عندك حساب؟ ابدئي من هنا',
             ),
             onPressed: auth.isSubmitting ? null : _start,
             color: context.accent.primaryDark,
@@ -143,25 +143,25 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           JourneyEntryQuestion(
             question: widget.sessionExpired
-                ? context.say('ادخل مرة ثانية', 'ادخلي مرة ثانية')
+                ? context.say('ادخل مجددًا', 'ادخلي مجددًا')
                 : 'تسجيل الدخول',
             help: widget.sessionExpired
                 ? context.say(
-                    'طال الغياب، فقفلنا الدخول للأمان. بعد الدخول ترجع مكانك.',
-                    'طال الغياب، فقفلنا الدخول للأمان. بعد الدخول ترجعين مكانك.',
+                    'طال الغياب، فأغلقنا الدخول للأمان. بعد الدخول تعود إلى مكانك.',
+                    'طال الغياب، فأغلقنا الدخول للأمان. بعد الدخول تعودين إلى مكانك.',
                   )
                 : _withPassword
                 ? 'برقم جوالك وكلمة المرور.'
-                : 'بنفس رقم جوالك، ونرسل رمز على واتساب.',
+                : 'برقم جوالك نفسه، ونرسل رمزًا على واتساب.',
           ),
           if (pending > 0) ...[
             const SizedBox(height: AarastV3Space.x4),
             JourneyNote(
               text: context.say(
-                '${arabicCount(pending, one: 'شي واحد سجّلته بدون نت', two: 'شيئين سجّلتها بدون نت', few: 'أشياء سجّلتها بدون نت', many: 'شي سجّلته بدون نت')}: '
-                    'محفوظة في جوالك، وتوصل أول ما تدخل بنفس الحساب.',
-                '${arabicCount(pending, one: 'شي واحد سجّلته بدون نت', two: 'شيئين سجّلتها بدون نت', few: 'أشياء سجّلتها بدون نت', many: 'شي سجّلته بدون نت')}: '
-                    'محفوظة في جوالك، وتوصل أول ما تدخلين بنفس الحساب.',
+                '${arabicCount(pending, one: 'شيء واحد سجّلته بلا اتصال', two: 'شيئان سجّلتهما بلا اتصال', few: 'أشياء سجّلتها بلا اتصال', many: 'شيئًا سجّلته بلا اتصال')}: '
+                    'محفوظة في جوالك، وتُرسل حين تدخل بالحساب نفسه.',
+                '${arabicCount(pending, one: 'شيء واحد سجّلتِه بلا اتصال', two: 'شيئان سجّلتِهما بلا اتصال', few: 'أشياء سجّلتِها بلا اتصال', many: 'شيئًا سجّلتِه بلا اتصال')}: '
+                    'محفوظة في جوالك، وتُرسل حين تدخلين بالحساب نفسه.',
               ),
               icon: LucideIcons.cloudOff,
               tone: JourneyNoteTone.warn,

@@ -237,18 +237,18 @@ void main() {
       ),
     ]);
 
-    expect(find.text('التنبيهات'), findsOne);
-    expect(find.text('كل واحد يفتح طلبه'), findsOne);
+    expect(find.text('الإشعارات'), findsOne);
+    expect(find.text('كل إشعار يفتح طلبه'), findsOne);
     expect(find.text('طلب جديد من سلمى'), findsOne);
     expect(find.text('صور وفيديو · 21 يناير'), findsWidgets);
     // RA-MO-303 (2026-11-13): the customer may be a bride.
     expect(find.text('طلب حجز من محمد'), findsOne);
     expect(find.text('أكّد الحجز'), findsWidgets);
     // Critique ب4: the customer may be the bride, «them».
-    expect(find.text('فهد لغوا الحجز'), findsOne);
-    expect(find.text('4 فبراير · الحجز انلغى'), findsOne);
+    expect(find.text('فهد ألغوا الحجز'), findsOne);
+    expect(find.text('4 فبراير · أُلغي الحجز'), findsOne);
     expect(find.text('محمد قبلوا عرضك'), findsOne);
-    expect(find.text('عرس محمد بكرة'), findsOne);
+    expect(find.text('عرس محمد غدًا'), findsOne);
     // The customer's notice stays on his own list.
     expect(find.text('وصل عرض سعر'), findsNothing);
     // Unread ones carry the dot.
@@ -425,6 +425,6 @@ void main() {
 
   testWidgets('with no notice, it says so', (tester) async {
     await _pump(tester, []);
-    expect(find.text('ما وصلك تنبيه لسا'), findsOne);
+    expect(find.text('لم يصلك إشعار بعد'), findsOne);
   });
 }

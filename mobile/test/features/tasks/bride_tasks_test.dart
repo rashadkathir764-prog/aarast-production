@@ -54,8 +54,8 @@ void main() {
   ) async {
     await _pump(tester, JourneyProfile.bride, TaskPostponeSheet(task: _task));
 
-    expect(find.text('لمتى تأجلينها؟'), findsOneWidget);
-    expect(find.text('اختاري يوم'), findsOneWidget);
+    expect(find.text('إلى متى تؤجلينها؟'), findsOneWidget);
+    expect(find.text('اختاري يومًا'), findsOneWidget);
     final pick = tester.widget<JourneyListRow>(
       find.byKey(const ValueKey('task-postpone-pick')),
     );
@@ -67,7 +67,7 @@ void main() {
 
     expect(find.text('أضيفي خطوة'), findsOneWidget);
     expect(
-      find.text('قسّميها على خطوات صغيرة تخلصينها وحدة وحدة.'),
+      find.text('قسّميها إلى خطوات صغيرة تنجزينها واحدة واحدة.'),
       findsOneWidget,
     );
   });
@@ -79,7 +79,7 @@ void main() {
     final later = _task.copyWith(dueDate: today.add(const Duration(days: 14)));
     await _pump(tester, JourneyProfile.groom, TaskPostponeSheet(task: later));
 
-    expect(find.text('بكرة'), findsNothing);
+    expect(find.text('غدًا'), findsNothing);
     final first = tester.widget<JourneyListRow>(
       find.byKey(const ValueKey('task-postpone-بعد يوم')),
     );
@@ -92,7 +92,7 @@ void main() {
   testWidgets('the groom keeps his words and his teal', (tester) async {
     await _pump(tester, JourneyProfile.groom, TaskPostponeSheet(task: _task));
 
-    expect(find.text('لمتى تأجلها؟'), findsOneWidget);
+    expect(find.text('إلى متى تؤجلها؟'), findsOneWidget);
     final pick = tester.widget<JourneyListRow>(
       find.byKey(const ValueKey('task-postpone-pick')),
     );

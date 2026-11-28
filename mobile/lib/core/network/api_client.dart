@@ -16,18 +16,18 @@ typedef TokenProvider = Future<String?> Function();
 typedef SessionRefresher = Future<bool> Function();
 
 const aarastBackendConnectionErrorMessage =
-    'ما قدرنا نجيب البيانات. مرة ثانية غالبًا تمشي.';
+    'لم نتمكن من تحميل البيانات. المحاولة مجددًا تنجح غالبًا.';
 
 /// D88: the server answered that it does not know the route («Cannot GET
 /// …»): the app is newer than the server. Retrying changes nothing; the
 /// server must be updated, and the screen says so instead of «حاول».
 const aarastServerOlderMessage =
-    'هذي الشاشة تشتغل بعد تحديث عندنا، وما يحتاج منك شي.';
+    'هذه الشاشة تعمل بعد تحديث عندنا، ولا يلزمك شيء.';
 const aarastServerOlderCode = 'SERVER_OLDER_THAN_APP';
 // A number without WhatsApp and a channel outage look the same to the server
 // (field test Q07), so the message names what the user can check.
 const aarastOtpDeliveryUnavailableMessage =
-    'ما قدرنا نرسل الرمز على واتساب. لازم الرقم يكون صحيح وعليه واتساب، ومرة ثانية غالبًا تمشي.';
+    'لم نتمكن من إرسال الرمز على واتساب. يجب أن يكون الرقم صحيحًا وعليه واتساب، والمحاولة مجددًا تنجح غالبًا.';
 const _requestSessionGenerationKey = 'aarast_request_session_generation';
 const _requestContextGenerationKey = 'aarast_request_context_generation';
 const _requestClientIdKey = 'aarast_client_request_id';
@@ -853,7 +853,7 @@ class ApiException implements Exception {
 
     if (statusCode == 401) {
       return ApiException(
-        'بيانات الدخول غلط أو انتهى دخولك.',
+        'بيانات الدخول غير صحيحة أو انتهى دخولك.',
         statusCode: 401,
         serverCode: serverCode,
         retryAfterSeconds: retryAfterSeconds,
@@ -867,7 +867,7 @@ class ApiException implements Exception {
     if (transportCause != null) {
       return ApiException(
         transportCause == ReachabilityCause.unknown
-            ? 'ما وصلنا. لما يرجع النت تمشي.'
+            ? 'لا اتصال الآن. المحاولة تنجح حين يعود.'
             : '${reachabilityCauseLabel(transportCause)}. '
                   '${reachabilityCauseAdvice(transportCause)}',
         isNetworkFailure: true,
@@ -985,14 +985,15 @@ class ApiException implements Exception {
   /// the step without a verb to a man or a woman, and without «الخادم» (Q-32).
   static String _arabicMessageForStatus(int? statusCode) {
     return switch (statusCode) {
-      400 || 422 => 'ما انحفظ: فيه شي في المكتوب يحتاج تعديل.',
-      403 => 'هذي تحتاج صلاحية من صاحب الخطة.',
-      404 => 'هذا ما عاد موجود. تحديث الشاشة يجيب الجديد.',
-      409 => 'تغيّر شي قبل ما نحفظ، فما انحفظ. بعد تحديث الشاشة تمشي.',
-      413 => 'الملف أكبر من المسموح، والأصغر منه يمشي.',
-      429 => 'طلبات كثيرة ورا بعض. بعد شوي تمشي.',
-      final code? when code >= 500 => 'ما وصلنا رد سليم. بعد شوي تمشي.',
-      _ => 'صار خطأ عندنا. مرة ثانية غالبًا تمشي.',
+      400 || 422 => 'لم يُحفظ: في المكتوب شيء يحتاج إلى تعديل.',
+      403 => 'هذه تحتاج صلاحية من صاحب الخطة.',
+      404 => 'هذا لم يعد موجودًا. تحديث الشاشة يعرض الجديد.',
+      409 => 'تغيّر شيء قبل الحفظ، فلم يُحفظ. بعد تحديث الشاشة تنجح المحاولة.',
+      413 => 'الملف أكبر من المسموح، وملف أصغر منه يصلح.',
+      429 => 'طلبات كثيرة متتالية. المحاولة بعد قليل تنجح.',
+      final code? when code >= 500 =>
+        'لم يصلنا رد سليم. المحاولة بعد قليل تنجح.',
+      _ => 'الخلل من عندنا. المحاولة مجددًا تنجح غالبًا.',
     };
   }
 
@@ -1056,74 +1057,76 @@ class ApiException implements Exception {
 
   static String? _localizedServerMessage(String? code) {
     return switch (code) {
-      'TASK_PERMISSION_REVOKED' => 'ما عاد عندك صلاحية على هذي المهمة',
+      'TASK_PERMISSION_REVOKED' => 'لم تعد عندك صلاحية على هذه المهمة',
       // B-01, B-02, B-10, B-12: the provider lifecycle.
-      'PROVIDER_SERVICE_REQUIRED' => 'اكتب خدمتك وسعرها قبل ما ترسل.',
+      'PROVIDER_SERVICE_REQUIRED' => 'اكتب خدمتك وسعرها قبل الإرسال.',
       'PROVIDER_NOT_AWAITING_CHANGES' =>
-        'ملفك وصل فريق المراجعة. اسحب الصفحة عشان تتحدّث حالته.',
-      'PROVIDER_NOT_REJECTED' => 'تغيّرت حالة ملفك. اسحب الصفحة عشان تتحدّث.',
+        'وصل ملفك إلى فريق المراجعة. اسحب الصفحة لتتحدّث حالته.',
+      'PROVIDER_NOT_REJECTED' => 'تغيّرت حالة ملفك. اسحب الصفحة لتتحدّث.',
       'PROVIDER_JOINING_SERVICE_ONLY' =>
-        'قبل الموافقة تعدّل اسم خدمتك وسعرها بس. الخدمات الثانية بعد الموافقة.',
+        'قبل الموافقة تعدّل اسم خدمتك وسعرها فقط. الخدمات الأخرى بعد الموافقة.',
       'PROVIDER_CATEGORY_LOCKED' =>
-        'القسم يتغير قبل الموافقة بس. كلّم الدعم لو تحتاج تغيّره.',
-      'PROVIDER_CLAIM_PENDING' => 'طلب استلام هذا الملف وصل الإدارة وينتظر.',
+        'القسم يتغير قبل الموافقة فقط. تواصل مع الدعم إن احتجت إلى تغييره.',
+      'PROVIDER_CLAIM_PENDING' =>
+        'طلب استلام هذا الملف وصل إلى الإدارة وينتظر.',
       // B-33: a provider hands over or cancels his coming weddings first.
       'PROVIDER_HAS_UPCOMING_BOOKINGS' =>
-        'عندك حجوزات مؤكدة جاية. الغها أو سلّمها قبل ما تحذف حسابك.',
+        'عندك حجوزات مؤكدة قادمة. ألغها أو سلّمها قبل أن تحذف حسابك.',
       // D63: the 30 days before an account is erased, and its data download.
       'ACCOUNT_DELETION_PENDING' => ReaderVoice.say(
-        'حسابك ينتظر الحذف. تراجع عنه عشان تكمل.',
-        'حسابك ينتظر الحذف. تراجعي عنه عشان تكملي.',
+        'حسابك ينتظر الحذف. تراجع عنه لتكمل.',
+        'حسابك ينتظر الحذف. تراجعي عنه لتكملي.',
       ),
       // RA-BE-95: said for what it is, not as a missing permission.
-      'PROVIDER_NOT_ACTIVE' => 'المزود موقوف الحين، ما يستقبل رسائل ولا طلبات.',
+      'PROVIDER_NOT_ACTIVE' =>
+        'المزوّد موقوف الآن، ولا يستقبل رسائل ولا طلبات.',
       // RA-BE-26: the provider's owner is waiting out the account's deletion.
-      'PROVIDER_LEAVING' => 'هذا المزود يقفل حسابه وما يستقبل طلبات جديدة.',
+      'PROVIDER_LEAVING' => 'هذا المزوّد يغلق حسابه، ولا يستقبل طلبات جديدة.',
       // RA-MO-263: it came in English.
       'PROVIDER_NOT_CLAIMED' =>
-        'هذا المزوّد ما فعّل حسابه بعد، فما يستقبل طلبات.',
+        'هذا المزوّد لم يفعّل حسابه بعد، فلا يستقبل طلبات.',
       // RA-MO-297: said as «اطلبها من صاحب الخطة», the 403 for a plan.
-      'PROVIDER_PROFILE_READ_ONLY' => 'ملفك ما يتعدّل وهو موقوف أو مرفوض.',
-      'CONVERSATION_CLOSED' => 'هذي المحادثة انقفلت، ما تستقبل رسائل.',
-      'CONVERSATION_BLOCKED' => 'المراسلة في هذي المحادثة موقوفة.',
+      'PROVIDER_PROFILE_READ_ONLY' => 'لا يُعدَّل ملفك وهو موقوف أو مرفوض.',
+      'CONVERSATION_CLOSED' => 'أُغلقت هذه المحادثة، ولا تستقبل رسائل.',
+      'CONVERSATION_BLOCKED' => 'المراسلة في هذه المحادثة موقوفة.',
       'CONFIRM_WORD_MISMATCH' => ReaderVoice.say(
         'اكتب «حذف» كما هي للتأكيد.',
         'اكتبي «حذف» كما هي للتأكيد.',
       ),
-      'DELETION_NOT_PENDING' => 'حسابك ما ينتظر الحذف.',
+      'DELETION_NOT_PENDING' => 'حسابك لا ينتظر الحذف.',
       'EXPORT_RATE_LIMITED' => ReaderVoice.say(
-        'نزّلت بياناتك كثير اليوم. جرّب بكرة.',
-        'نزّلت بياناتك كثير اليوم. جرّبي بكرة.',
+        'نزّلت بياناتك مرات كثيرة اليوم. أعد المحاولة غدًا.',
+        'نزّلتِ بياناتك مرات كثيرة اليوم. أعيدي المحاولة غدًا.',
       ),
       'PROVIDER_REVIEW_CHANGED' =>
-        'فريق المراجعة غيّر ملاحظاته قبل ما يوصلهم تعديلك. الملاحظات الجديدة تحت، والإرسال بعد تعديلها.',
+        'غيّر فريق المراجعة ملاحظاته قبل أن يصله تعديلك. الملاحظات الجديدة في الأسفل، والإرسال بعد تعديلها.',
       'PROVIDER_JOINING_CURRENCY' => 'سعر خدمتك يكون بالريال اليمني.',
       // V1 checklist 4.10: private costs and tasks.
       'COST_PRIVACY_NOT_ALLOWED' =>
         'التكلفة الخاصة متاحة لصاحب الخطة والشريك فقط.',
       'COST_PRIVACY_AT_CREATION_ONLY' => ReaderVoice.say(
-        'التكلفة المشتركة ما تصير خاصة. اختر "تكلفة خاصة بي" وأنت تضيفها.',
-        'التكلفة المشتركة ما تصير خاصة. اختاري "تكلفة خاصة بي" وأنتِ تضيفها.',
+        'التكلفة المشتركة لا تصير خاصة. اختر "تكلفة خاصة بي" حين تضيفها.',
+        'التكلفة المشتركة لا تصير خاصة. اختاري "تكلفة خاصة بي" حين تضيفينها.',
       ),
       'TASK_PRIVACY_NOT_ALLOWED' =>
         'المهمة الخاصة متاحة لصاحب الخطة والشريك فقط.',
       'TASK_PRIVACY_AT_CREATION_ONLY' => ReaderVoice.say(
-        'المهمة المشتركة ما تصير خاصة. اختر "مهمة خاصة بي" وأنت تضيفها.',
-        'المهمة المشتركة ما تصير خاصة. اختاري "مهمة خاصة بي" وأنتِ تضيفها.',
+        'المهمة المشتركة لا تصير خاصة. اختر "مهمة خاصة بي" حين تضيفها.',
+        'المهمة المشتركة لا تصير خاصة. اختاري "مهمة خاصة بي" حين تضيفينها.',
       ),
       'TASK_PRIVATE_ASSIGNMENT' => ReaderVoice.say(
         'المهمة الخاصة تبقى لك وحدك. شاركها مع الخطة أولًا ثم اختر المسؤول.',
         'المهمة الخاصة تبقى لك وحدك. شاركيها مع الخطة أولًا ثم اختاري المسؤول.',
       ),
       // D65: the wedding's events.
-      'EVENT_TYPE_EXISTS' => 'هذي المناسبة موجودة في خطتك.',
+      'EVENT_TYPE_EXISTS' => 'هذه المناسبة موجودة في خطتك.',
       'EVENT_CUSTOM_TITLE_REQUIRED' => ReaderVoice.say(
         'اكتب اسم المناسبة.',
         'اكتبي اسم المناسبة.',
       ),
       'EVENT_WEDDING_DATE_IS_PLAN_DATE' =>
-        'يوم العرس يتغير من «أجّل العرس» في الخطة.',
-      'EVENT_IS_MAIN' => 'العرس نفسه ما ينحذف. موعده يتغير من الخطة.',
+        'يوم العرس يتغير من «تأجيل العرس» في الخطة.',
+      'EVENT_IS_MAIN' => 'العرس نفسه لا يُحذف. موعده يتغير من الخطة.',
       'EVENT_EXACT_TIME_REQUIRED' || 'EVENT_EXACT_TIME_INVALID' =>
         ReaderVoice.say('اختر الساعة.', 'اختاري الساعة.'),
       'EVENT_DATE_INVALID' => ReaderVoice.say(
@@ -1131,8 +1134,8 @@ class ApiException implements Exception {
         'اختاري يوم المناسبة.',
       ),
       'EVENT_LIMIT_REACHED' => ReaderVoice.say(
-        'خطتك فيها مناسبات كثيرة. احذف وحدة قبل.',
-        'خطتك فيها مناسبات كثيرة. احذفي وحدة قبل.',
+        'في خطتك مناسبات كثيرة. احذف واحدة أولًا.',
+        'في خطتك مناسبات كثيرة. احذفي واحدة أولًا.',
       ),
       // V1 checklist 4.12: the planning assistant.
       'ASSISTANT_CONSENT_REQUIRED' => ReaderVoice.say(
@@ -1142,58 +1145,58 @@ class ApiException implements Exception {
       'ASSISTANT_OWNER_OR_PARTNER_ONLY' =>
         'المساعد متاح لصاحب الخطة وشريكه فقط.',
       'ASSISTANT_DAILY_LIMIT' => ReaderVoice.say(
-        'خلصت أسئلة اليوم. ارجع بكرة.',
-        'خلصت أسئلة اليوم. ارجعي بكرة.',
+        'انتهت أسئلة اليوم. عد غدًا.',
+        'انتهت أسئلة اليوم. عودي غدًا.',
       ),
       // RA-BE-165: the account's own monthly cap; the others go on.
       'ASSISTANT_USER_MONTHLY_LIMIT' => ReaderVoice.say(
-        'خلصت أسئلتك هذا الشهر، ترجع أول الشهر',
-        'خلصت أسئلتك هذا الشهر، ترجعين أول الشهر',
+        'انتهت أسئلتك هذا الشهر، وتعود أول الشهر',
+        'انتهت أسئلتك هذا الشهر، وتعود أول الشهر',
       ),
-      'ASSISTANT_DISABLED' => 'المساعد ما اشتغل لسا.',
+      'ASSISTANT_DISABLED' => 'المساعد لم يُفعَّل بعد.',
       'ASSISTANT_BUDGET_EXHAUSTED' => ReaderVoice.say(
-        'المساعد واقف هذا الشهر. جرّب الشهر الجاي.',
-        'المساعد واقف هذا الشهر. جرّبي الشهر الجاي.',
+        'المساعد متوقف هذا الشهر. أعد المحاولة الشهر القادم.',
+        'المساعد متوقف هذا الشهر. أعيدي المحاولة الشهر القادم.',
       ),
       'ASSISTANT_BUSY' => ReaderVoice.say(
-        'المساعد مشغول الحين. جرّب بعد شوي.',
-        'المساعد مشغول الحين. جرّبي بعد شوي.',
+        'المساعد مشغول الآن. أعد المحاولة بعد قليل.',
+        'المساعد مشغول الآن. أعيدي المحاولة بعد قليل.',
       ),
       'ASSISTANT_UNAVAILABLE' => ReaderVoice.say(
-        'المساعد مش متاح الحين. جرّب بعدين، ولو تكرر كلّم الدعم.',
-        'المساعد مش متاح الحين. جرّبي بعدين، ولو تكرر كلّمي الدعم.',
+        'المساعد غير متاح الآن. أعد المحاولة لاحقًا، وإن تكرر فتواصل مع الدعم.',
+        'المساعد غير متاح الآن. أعيدي المحاولة لاحقًا، وإن تكرر فتواصلي مع الدعم.',
       ),
       // RA-MO-116, 117: the app's dialect, no technical word.
-      'INVALID_CREDENTIALS' => 'الرقم أو كلمة المرور غلط.',
+      'INVALID_CREDENTIALS' => 'الرقم أو كلمة المرور غير صحيحة.',
       'OTP_DELIVERY_UNAVAILABLE' => aarastOtpDeliveryUnavailableMessage,
       'PHONE_VERIFICATION_REQUIRED' => 'حساب التطبيق يحتاج تأكيد رقم الجوال.',
       'ACCOUNT_ALREADY_EXISTS' => ReaderVoice.say(
-        'هذا الرقم عليه حساب من قبل. سجّل دخول، أو استرجع كلمة المرور.',
-        'هذا الرقم عليه حساب من قبل. سجّلي دخول، أو استرجعي كلمة المرور.',
+        'لهذا الرقم حساب من قبل. سجّل الدخول، أو استرجع كلمة المرور.',
+        'لهذا الرقم حساب من قبل. سجّلي الدخول، أو استرجعي كلمة المرور.',
       ),
       'ADMIN_APP_PASSWORD_ALREADY_SET' => ReaderVoice.say(
-        'حساب التطبيق لهذا الرقم جاهز من قبل. سجّل دخول، أو استرجع كلمة مرور التطبيق.',
-        'حساب التطبيق لهذا الرقم جاهز من قبل. سجّلي دخول، أو استرجعي كلمة مرور التطبيق.',
+        'حساب التطبيق لهذا الرقم جاهز من قبل. سجّل الدخول، أو استرجع كلمة مرور التطبيق.',
+        'حساب التطبيق لهذا الرقم جاهز من قبل. سجّلي الدخول، أو استرجعي كلمة مرور التطبيق.',
       ),
       'OTP_INVALID_OR_EXPIRED' => ReaderVoice.say(
-        'الرمز غلط أو انتهى وقته. اكتبه مرة ثانية أو اطلب رمز جديد.',
-        'الرمز غلط أو انتهى وقته. اكتبيه مرة ثانية أو اطلبي رمز جديد.',
+        'الرمز غير صحيح أو انتهى وقته. اكتبه مجددًا أو اطلب رمزًا جديدًا.',
+        'الرمز غير صحيح أو انتهى وقته. اكتبيه مجددًا أو اطلبي رمزًا جديدًا.',
       ),
       'ACCOUNT_NOT_FOUND_AFTER_PHONE_PROOF' => ReaderVoice.say(
-        'تأكدنا من رقمك، وما عليه حساب في التطبيق. سوّ حساب جديد وكمّل.',
-        'تأكدنا من رقمك، وما عليه حساب في التطبيق. سوّي حساب جديد وكمّلي.',
+        'تأكدنا من رقمك، وليس له حساب في التطبيق. أنشئ حسابًا جديدًا وأكمل.',
+        'تأكدنا من رقمك، وليس له حساب في التطبيق. أنشئي حسابًا جديدًا وأكملي.',
       ),
       'ACCOUNT_DISABLED_AFTER_PHONE_PROOF' => ReaderVoice.say(
-        'تأكدنا من رقمك، لكن الحساب موقوف الحين. تواصل مع الدعم.',
-        'تأكدنا من رقمك، لكن الحساب موقوف الحين. تواصلي مع الدعم.',
+        'تأكدنا من رقمك، لكن الحساب موقوف الآن. تواصل مع الدعم.',
+        'تأكدنا من رقمك، لكن الحساب موقوف الآن. تواصلي مع الدعم.',
       ),
       'INVITE_NOT_FOUND_FOR_PHONE' => ReaderVoice.say(
-        'ما في دعوة شغالة على هذا الرقم. تأكد من الرقم، أو اطلب دعوة جديدة.',
-        'ما في دعوة شغالة على هذا الرقم. تأكدي من الرقم، أو اطلبي دعوة جديدة.',
+        'لا دعوة سارية لهذا الرقم. تحقّق من الرقم، أو اطلب دعوة جديدة.',
+        'لا دعوة سارية لهذا الرقم. تحقّقي من الرقم، أو اطلبي دعوة جديدة.',
       ),
       'INVITE_ACCOUNT_SETUP_REQUIRED' => ReaderVoice.say(
-        'أول مرة تدخل اعّرست: اكتب اسمك، ونفس الرمز يسوي لك حساب.',
-        'أول مرة تدخلين اعّرست: اكتبي اسمك، ونفس الرمز يسوي لك حساب.',
+        'هذه أول مرة تدخل اعّرست: اكتب اسمك، والرمز نفسه ينشئ حسابك.',
+        'هذه أول مرة تدخلين اعّرست: اكتبي اسمك، والرمز نفسه ينشئ حسابك.',
       ),
       'ADMIN_APP_PASSWORD_REQUIRED' => adminAppPasswordRequiredMessage,
       // J2-11: sharing refusals, each said as what happened.
@@ -1203,17 +1206,17 @@ class ApiException implements Exception {
       ),
       'ALREADY_A_MEMBER' => 'هذا الرقم مشارك في الخطة من قبل',
       'INVITE_ALREADY_PENDING' =>
-        'الدعوة مرسلة لهذا الرقم من قبل. التذكير يكفي بدل دعوة ثانية',
-      'PLAN_ARCHIVED_READ_ONLY' => 'الخطة في الذكريات، ما تنعدل',
+        'الدعوة مرسلة إلى هذا الرقم من قبل. التذكير يكفي بدل دعوة أخرى',
+      'PLAN_ARCHIVED_READ_ONLY' => 'الخطة في الذكريات، ولا تُعدَّل',
       // Q-45 (D124): the plan waits out its deletion.
       'PLAN_DELETION_PENDING' =>
-        'الخطة بتنحذف، ما تنعدل. رجّعها من بيانات الخطة أول',
+        'الخطة ستُحذف، ولا تُعدَّل. أعدها من بيانات الخطة أولًا',
       'VIEWER_CANNOT_EDIT' =>
-        '«يشوف بس» ما يعدّل شي. الدور الثاني هو اللي يعدّل',
+        '«مشاهد» لا يعدّل شيئًا. الدور الآخر هو الذي يعدّل',
       // J2-10: the rights changed between opening the sheet and leaving.
       'MEMBERSHIP_CHANGED_SINCE_LEAVE_REQUEST' => ReaderVoice.say(
-        'تغيّرت صلاحياتك قبل شوي، حدّثنا الخطة. جرّب الخروج مرة ثانية.',
-        'تغيّرت صلاحياتك قبل شوي، حدّثنا الخطة. جرّبي الخروج مرة ثانية.',
+        'تغيّرت صلاحياتك قبل قليل، وحدّثنا الخطة. حاول الخروج مجددًا.',
+        'تغيّرت صلاحياتك قبل قليل، وحدّثنا الخطة. حاولي الخروج مجددًا.',
       ),
       _ => null,
     };
@@ -1227,15 +1230,15 @@ class ApiException implements Exception {
     // RA-MO-116: «المصادقة» is the developer's word. Said as what happened.
     // Critique ط2: said for any reader, without «الخادم».
     if (statusCode == 400 || statusCode == 422) {
-      return 'ما كمل الطلب: فيه شي في المكتوب يحتاج تعديل.';
+      return 'لم يكتمل الطلب: في المكتوب شيء يحتاج إلى تعديل.';
     }
     if (statusCode == 429) {
-      return 'طلبات كثيرة ورا بعض. بعد شوي تمشي.';
+      return 'طلبات كثيرة متتالية. المحاولة بعد قليل تنجح.';
     }
     if (statusCode != null && statusCode >= 500) {
-      return 'ما وصلنا رد سليم. بعد شوي تمشي.';
+      return 'لم يصلنا رد سليم. المحاولة بعد قليل تنجح.';
     }
-    return 'ما كمل الطلب. مرة ثانية غالبًا تمشي.';
+    return 'لم يكتمل الطلب. المحاولة مجددًا تنجح غالبًا.';
   }
 }
 
@@ -1243,4 +1246,4 @@ class ApiException implements Exception {
 /// by number and code (its app account needs a password, which no screen
 /// takes), so a sign-up or an invite stops here and says what is left.
 const adminAppPasswordRequiredMessage =
-    'هذا الرقم لحساب إدارة في اعّرست، وما يتسوى له حساب في التطبيق من هنا. الحل رقم ثاني، أو التواصل مع الدعم.';
+    'هذا الرقم لحساب إدارة في اعّرست، ولا يُنشأ له حساب في التطبيق من هنا. الحل رقم آخر، أو التواصل مع الدعم.';

@@ -56,7 +56,7 @@ String? quoteOfferChangeLine({
   final day = DateTime.tryParse(until?.to ?? '');
   if (day != null) {
     final label = formatArabicDayMonth(day.toLocal());
-    return own ? 'مدّدت العرض لين $label' : 'مدّدوا العرض لين $label';
+    return own ? 'مدّدت العرض حتى $label' : 'مدّدوا العرض حتى $label';
   }
   // B-07/B-23: the delivery promise.
   final delivery = find('deliveryDays');

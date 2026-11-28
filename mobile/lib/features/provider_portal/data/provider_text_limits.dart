@@ -37,10 +37,10 @@ List<String> providerPackageItems(String value) => value
 String? providerPackageItemsError(String value) {
   final items = providerPackageItems(value);
   if (items.length > providerPackageItemsMax) {
-    return 'خلّ المميزات $providerPackageItemsMax سطر أو أقل.';
+    return 'المميزات $providerPackageItemsMax سطرًا على الأكثر.';
   }
   if (items.any((item) => item.characters.length > providerPackageItemMax)) {
-    return 'خلّ كل ميزة $providerPackageItemMax حرف أو أقل.';
+    return 'كل ميزة $providerPackageItemMax حرف على الأكثر.';
   }
   return null;
 }

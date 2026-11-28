@@ -145,11 +145,11 @@ class _OtpScreenState extends State<OtpScreen> {
     // Critique بد16: the app's own words, not the formal register, and
     // nothing said to a man or a woman (the reader is not known yet).
     if (result.isDeliveryConfirmed) {
-      AarastToast.showSuccess(context, 'الرمز وصل واتساب');
+      AarastToast.showSuccess(context, 'وصل الرمز على واتساب');
     } else {
       AarastToast.showInfo(
         context,
-        'طلبنا رمز جديد، وما تأكدنا للحين إنه وصل.',
+        'طلبنا رمزًا جديدًا، ولم نتأكد بعد من وصوله.',
       );
     }
   }
@@ -172,7 +172,7 @@ class _OtpScreenState extends State<OtpScreen> {
     final purpose =
         widget.purpose ?? auth.otpRequest?.purpose ?? 'VERIFY_PHONE';
     if (phone == null || phone.isEmpty) {
-      AarastToast.showInfo(context, 'نحتاج رمز جديد عشان نكمل.');
+      AarastToast.showInfo(context, 'نحتاج رمزًا جديدًا لنكمل.');
       return;
     }
 
@@ -384,8 +384,8 @@ class _OtpScreenState extends State<OtpScreen> {
     final heading = auth.otpRequest?.isLocalDev == true
         ? 'أدخل رمز التجربة'
         : delivered
-        ? 'أرسلنا لك رمز على واتساب'
-        : 'طلبنا لك رمز على واتساب';
+        ? 'أرسلنا لك رمزًا على واتساب'
+        : 'طلبنا لك رمزًا على واتساب';
     // An admin's number without an app password has no way in here: only
     // another number helps, so it is not offered a sign-in.
     final adminOnly = auth.errorCode == 'ADMIN_APP_PASSWORD_REQUIRED';
@@ -412,13 +412,13 @@ class _OtpScreenState extends State<OtpScreen> {
               ? 'بعد الرمز: طلب الانضمام بأربع خطوات.'
               : _keptPlan != null
               ? context.say(
-                  'أول ما تكمل الأرقام الستة ندخل ونحفظ خطتك.',
-                  'أول ما تكملين الأرقام الستة ندخل ونحفظ خطتك.',
+                  'حين تكمل الأرقام الستة ندخل ونحفظ خطتك.',
+                  'حين تكملين الأرقام الستة ندخل ونحفظ خطتك.',
                 )
-              : 'أول ما تكتمل الأرقام الستة ينحفظ حسابك.'
+              : 'حين تكتمل الأرقام الستة يُحفظ حسابك.'
         : purpose == 'LOGIN'
         ? _keptPlan != null
-              ? 'بعد الرمز ندخلك حسابك. ولو على هذا الجوال خطة وحسابك فيه خطة، نسأل فين تكون.'
+              ? 'بعد الرمز ندخلك حسابك. وإن كان على هذا الجوال خطة وفي حسابك خطة، نسألك أين تكون.'
               : 'بعد الرمز ندخلك حسابك.'
         : null;
 
@@ -431,7 +431,10 @@ class _OtpScreenState extends State<OtpScreen> {
                   ? JourneyEntryActions(
                       primary: JourneyButton(
                         key: const ValueKey('otp-request-new-code'),
-                        label: context.say('اطلب رمز جديد', 'اطلبي رمز جديد'),
+                        label: context.say(
+                          'اطلب رمزًا جديدًا',
+                          'اطلبي رمزًا جديدًا',
+                        ),
                         expand: true,
                         large: true,
                         loading: auth.isSubmitting,
@@ -565,8 +568,8 @@ class _OtpScreenState extends State<OtpScreen> {
             const SizedBox(height: AarastV3Space.x3),
             Text(
               context.say(
-                'الرمز غلط أو انتهى وقته. اكتبه مرة ثانية أو اطلب رمز جديد.',
-                'الرمز غلط أو انتهى وقته. اكتبيه مرة ثانية أو اطلبي رمز جديد.',
+                'الرمز غير صحيح أو انتهى وقته. اكتبه مجددًا أو اطلب رمزًا جديدًا.',
+                'الرمز غير صحيح أو انتهى وقته. اكتبيه مجددًا أو اطلبي رمزًا جديدًا.',
               ),
               key: const ValueKey('otp-wrong'),
               textAlign: TextAlign.center,
@@ -582,18 +585,18 @@ class _OtpScreenState extends State<OtpScreen> {
               text: existingAccount
                   ? auth.errorMessage ??
                         context.say(
-                          'هذا الرقم عليه حساب من قبل. ادخل عليه برمز واتساب من «تسجيل الدخول».',
-                          'هذا الرقم عليه حساب من قبل. ادخلي عليه برمز واتساب من «تسجيل الدخول».',
+                          'لهذا الرقم حساب من قبل. ادخل إليه برمز واتساب من «تسجيل الدخول».',
+                          'لهذا الرقم حساب من قبل. ادخلي إليه برمز واتساب من «تسجيل الدخول».',
                         )
                   : missingAccountAfterProof
                   ? _keptPlan != null
                         ? context.say(
-                            'هذا الرقم ما عليه حساب في اعّرست. احفظ خطتك اللي على الجوال بهذا الرقم.',
-                            'هذا الرقم ما عليه حساب في اعّرست. احفظي خطتك اللي على الجوال بهذا الرقم.',
+                            'ليس لهذا الرقم حساب في اعّرست. احفظ خطتك التي على الجوال بهذا الرقم.',
+                            'ليس لهذا الرقم حساب في اعّرست. احفظي خطتك التي على الجوال بهذا الرقم.',
                           )
                         : context.say(
-                            'هذا الرقم ما عليه حساب في اعّرست. ابدأ من البداية، وتسوي خطتك أو تقدم خدمتك.',
-                            'هذا الرقم ما عليه حساب في اعّرست. ابدئي من البداية، وتسوين خطتك أو تقدمين خدمتك.',
+                            'ليس لهذا الرقم حساب في اعّرست. ابدأ من البداية: أنشئ خطتك أو قدّم خدمتك.',
+                            'ليس لهذا الرقم حساب في اعّرست. ابدئي من البداية: أنشئي خطتك أو قدّمي خدمتك.',
                           )
                   : auth.errorMessage ?? 'هذا الحساب موقوف.',
               icon: LucideIcons.info,
@@ -604,8 +607,8 @@ class _OtpScreenState extends State<OtpScreen> {
             JourneyNote(
               text: _signUpFailedOffline && auth.failedOffline
                   ? context.say(
-                      'ما قدرنا ننشئ حسابك الحين، تأكد من النت وجرّب.',
-                      'ما قدرنا ننشئ حسابك الحين، تأكدي من النت وجرّبي.',
+                      'لم نتمكن من إنشاء حسابك الآن. تحقّق من الاتصال ثم أعد المحاولة.',
+                      'لم نتمكن من إنشاء حسابك الآن. تحقّقي من الاتصال ثم أعيدي المحاولة.',
                     )
                   : auth.errorMessage!,
               icon: LucideIcons.alertCircle,
@@ -618,7 +621,7 @@ class _OtpScreenState extends State<OtpScreen> {
                 alignment: AlignmentDirectional.centerStart,
                 child: JourneyTextAction(
                   key: const ValueKey('otp-retry-verify'),
-                  label: context.say('جرّب مرة ثانية', 'جرّبي مرة ثانية'),
+                  label: context.say('أعد المحاولة', 'أعيدي المحاولة'),
                   icon: LucideIcons.refreshCw,
                   onPressed: _isVerifying ? null : _verifyOtp,
                 ),

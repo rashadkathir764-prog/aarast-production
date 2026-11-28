@@ -1046,7 +1046,7 @@ void main() {
       ],
     );
     // The participant reads their own record, kept under their name.
-    expect(find.text('اللي سجّلته'), findsOneWidget);
+    expect(find.text('ما سجّلته'), findsOneWidget);
   });
 
   testWidgets('p20 plan notifications', (tester) async {

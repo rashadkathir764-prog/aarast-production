@@ -85,14 +85,15 @@ class _BookingMomentScreenState extends State<BookingMomentScreen> {
       return _framed(
         JourneyMoment(
           color: context.accent.primary,
-          eyebrow: failed == null ? 'الحجز' : 'ما وصلنا',
-          title: failed == null ? 'ما لقينا هذا الحجز' : 'ما قدرنا نقرأ الحجز',
-          subtitle:
-              failed ?? 'يمكن انلغى، أو هو لخطة ثانية غير المفتوحة الحين.',
+          eyebrow: failed == null ? 'الحجز' : 'لم يصل',
+          title: failed == null
+              ? 'لم نجد هذا الحجز'
+              : 'لم نتمكن من قراءة الحجز',
+          subtitle: failed ?? 'ربما أُلغي، أو هو لخطة أخرى غير المفتوحة الآن.',
           body: const SizedBox.shrink(),
           action: failed == null
-              ? 'تمام'
-              : context.say('حاول مرة ثانية', 'حاولي مرة ثانية'),
+              ? 'حسنًا'
+              : context.say('أعد المحاولة', 'أعيدي المحاولة'),
           onAction: failed == null
               ? _close
               : () {
@@ -111,11 +112,11 @@ class _BookingMomentScreenState extends State<BookingMomentScreen> {
           color: context.accent.primary,
           eyebrow: 'تغيّر الحجز',
           title: who.isEmpty
-              ? 'هذا الحجز ما عاد مؤكد'
-              : 'الحجز عند $who\nما عاد مؤكد',
+              ? 'هذا الحجز لم يعد مؤكدًا'
+              : 'الحجز عند $who\nلم يعد مؤكدًا',
           subtitle: bookingStatusLabel(booking),
           body: const SizedBox.shrink(),
-          action: context.say('شوف الحجوزات', 'شوفي الحجوزات'),
+          action: context.say('اعرض الحجوزات', 'اعرضي الحجوزات'),
           onAction: () => _go(AppRouter.planBookings(widget.weddingPlanId)),
         ),
       );
@@ -156,7 +157,7 @@ class _BookingMomentScreenState extends State<BookingMomentScreen> {
     // money was sent to a page that says «هذا القسم مو مفتوح لك».
     final records = money?.canSettleMoney ?? false;
     final (String action, VoidCallback onAction) = !records
-        ? ('تمام', _close)
+        ? ('حسنًا', _close)
         : schedule != null
         ? (
             '${context.say('سجّل', 'سجّلي')} $scheduleName',
@@ -175,12 +176,12 @@ class _BookingMomentScreenState extends State<BookingMomentScreen> {
               AppRouter.moneyPaymentCreate(widget.weddingPlanId, cost.id),
             ),
           )
-        : ('تمام', _close);
+        : ('حسنًا', _close);
 
     return _framed(
       JourneyMoment(
         color: context.accent.primary,
-        eyebrow: 'طلب الحجز انقبل',
+        eyebrow: 'قُبل طلب الحجز',
         title: 'ليلتك محجوزة\nعند $name',
         subtitle: [
           formatArabicWeekdayDayMonth(booking.eventDate),

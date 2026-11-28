@@ -67,7 +67,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ChatScreen), findsOneWidget);
-      expect(find.text('ما في رسائل بعد'), findsOneWidget);
+      expect(find.text('لا رسائل بعد'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -89,8 +89,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('ما قدرنا نجيبها'), findsOneWidget);
-      expect(find.text('جرّب مرة ثانية'), findsOneWidget);
+      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
+      expect(find.text('أعد المحاولة'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -108,7 +108,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(EditProviderProfileScreen), findsOneWidget);
-      expect(find.text('ما في ملف مزود'), findsNothing);
+      expect(find.text('لا ملف مزوّد'), findsNothing);
       expect(tester.takeException(), isNull);
 
       await _pumpProviderProfile(
@@ -117,8 +117,8 @@ void main() {
         dashboard: _FakeProviderDashboardProvider(),
       );
       await tester.pumpAndSettle();
-      expect(find.text('ما في ملف مزود'), findsOneWidget);
-      expect(find.text('طلب الانضمام كمزود'), findsOneWidget);
+      expect(find.text('لا ملف مزوّد'), findsOneWidget);
+      expect(find.text('طلب الانضمام كمزوّد'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -135,10 +135,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('ما قدرنا نجيب ملف المزود'), findsOneWidget);
+        expect(find.text('لم نتمكن من تحميل ملف المزوّد'), findsOneWidget);
         expect(find.text('ما قدرنا نجيب ملف المزود.'), findsOneWidget);
-        expect(find.text('ما في ملف مزود'), findsNothing);
-        await tester.tap(find.text('جرّب مرة ثانية'));
+        expect(find.text('لا ملف مزوّد'), findsNothing);
+        await tester.tap(find.text('أعد المحاولة'));
         await tester.pump();
         expect(dashboard.loadCalls, 2);
         expect(tester.takeException(), isNull);
@@ -163,7 +163,7 @@ void main() {
         expect(
           find.text(
             'الاسم والمدينة والشعار والغلاف تتغير للعرسان بعد موافقتنا. '
-            'النبذة والرقم والأسعار تتغير على طول.',
+            'النبذة والرقم والأسعار تتغير فورًا.',
           ),
           findsOneWidget,
         );
@@ -229,11 +229,11 @@ void main() {
       );
       expect(nameField.controller?.text, 'استديو ضوء الجديد');
       expect(
-        find.text('قيد المراجعة. العرسان يشوفون «استديو ضوء» لين نوافق.'),
+        find.text('قيد المراجعة. العرسان يرون «استديو ضوء» حتى نوافق.'),
         findsOneWidget,
       );
       expect(
-        find.text('قيد المراجعة. العرسان يشوفون «أمانة العاصمة» لين نوافق.'),
+        find.text('قيد المراجعة. العرسان يرون «أمانة العاصمة» حتى نوافق.'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -272,7 +272,7 @@ void main() {
           find.text('خطة زفاف طويلة الاسم محفوظة على هذا الجهاز بأمان · صنعاء'),
           findsOneWidget,
         );
-        expect(find.text('14 بند · 23 مهمة'), findsOneWidget);
+        expect(find.text('14 بندًا · 23 مهمة'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         await tester.scrollUntilVisible(
@@ -284,7 +284,7 @@ void main() {
         await tester.tap(find.text('احفظها خطة ثانية'));
         await tester.pump();
         expect(service.migrateCalls, 1);
-        expect(find.text('امسحها من الجوال'), findsOneWidget);
+        expect(find.text('احذفها من الجوال'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         gate.completeError(const ApiException('تعذر استيراد الخطة المحلية.'));
@@ -331,13 +331,13 @@ void main() {
       gate.completeError(const ApiException('تعذر استيراد الخطة المحلية.'));
       await tester.pumpAndSettle();
 
-      expect(find.text('ما قدرنا نحفظها في حسابك'), findsOneWidget);
+      expect(find.text('لم نتمكن من حفظها في حسابك'), findsOneWidget);
       expect(
         find.textContaining('تعذر استيراد الخطة المحلية.'),
         findsOneWidget,
       );
-      expect(find.text('جرّب مرة ثانية'), findsOneWidget);
-      expect(find.text('امسحها من الجوال'), findsOneWidget);
+      expect(find.text('أعد المحاولة'), findsOneWidget);
+      expect(find.text('احذفها من الجوال'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -354,7 +354,7 @@ void main() {
         child: const EditSharedMemberScreen(sharedMemberId: 'missing'),
       );
 
-      expect(find.text('ما لقينا هذا المشارك'), findsOneWidget);
+      expect(find.text('لم نجد هذا المشارك'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

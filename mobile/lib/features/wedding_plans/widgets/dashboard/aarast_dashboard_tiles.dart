@@ -25,7 +25,7 @@ class _JourneyHomeTiles extends StatelessWidget {
             arabicCount(
               s.overdueTasks,
               one: 'واحدة متأخرة',
-              two: 'ثنتين متأخرة',
+              two: 'اثنتان متأخرتان',
               few: 'متأخرة',
               many: 'متأخرة',
             ),
@@ -35,8 +35,8 @@ class _JourneyHomeTiles extends StatelessWidget {
         ? (
             arabicCount(
               s.todayTasks,
-              one: 'وحدة اليوم',
-              two: 'ثنتين اليوم',
+              one: 'واحدة اليوم',
+              two: 'اثنتان اليوم',
               few: 'اليوم',
               many: 'اليوم',
             ),
@@ -45,7 +45,7 @@ class _JourneyHomeTiles extends StatelessWidget {
         : null;
     final guestsNote = s.pendingGuests > 0
         ? (
-            '${s.pendingGuests} ${context.say('ما ردّوا', 'ما ردّن')}',
+            '${s.pendingGuests} ${context.say('لم يردّوا', 'لم يرددن')}',
             context.accent.primary,
           )
         : null;
@@ -54,9 +54,9 @@ class _JourneyHomeTiles extends StatelessWidget {
             arabicCount(
               s.receivedQuotes,
               one: 'عرض ينتظرك',
-              two: 'عرضين ينتظرونك',
+              two: 'عرضان ينتظرانك',
               few: 'عروض تنتظرك',
-              many: 'عرض ينتظرك',
+              many: 'عرضًا تنتظرك',
             ),
             context.accent.primary,
           )
@@ -86,8 +86,8 @@ class _JourneyHomeTiles extends StatelessWidget {
                 soft: context.accent.primarySoft,
                 value: s.completedTasks,
                 of: s.totalTasks == 0
-                    ? 'ما في مهام بعد'
-                    : 'من ${arabicCount(s.totalTasks, one: 'مهمة وحدة', two: 'مهمتين', few: 'مهام', many: 'مهمة')}',
+                    ? 'لا مهام بعد'
+                    : 'من ${arabicCount(s.totalTasks, one: 'مهمة واحدة', two: 'مهمتين', few: 'مهام', many: 'مهمة')}',
                 note: tasksNote,
                 progress: s.totalTasks == 0
                     ? null
@@ -105,7 +105,7 @@ class _JourneyHomeTiles extends StatelessWidget {
                 soft: context.accent.primarySoft,
                 value: s.confirmedGuests,
                 of: s.guestCount == 0
-                    ? context.planWord('ما في ضيوف بعد', 'ما في ضيفات بعد')
+                    ? context.planWord('لا ضيوف بعد', 'لا ضيفات بعد')
                     : '${context.say('أكدوا', 'أكدن')} من ${s.guestCount}',
                 note: guestsNote,
                 progress: s.guestCount == 0
@@ -124,11 +124,11 @@ class _JourneyHomeTiles extends StatelessWidget {
                 soft: context.accent.primarySoft,
                 // D60: the server's one count, the board's «محجوز N» too.
                 value: s.bookedServices.count,
-                // Its two neighbours say «ما في مهام بعد» and «ما في ضيوف
-                // بعد» at zero; this one left a bare «0 محجوز», a number
-                // that looks like data and tells nothing.
+                // Its two neighbours say «لا مهام بعد» and «لا ضيوف بعد» at
+                // zero; this one left a bare «0 محجوز», a number that looks
+                // like data and tells nothing.
                 of: s.bookedServices.count == 0
-                    ? context.say('ما حجزت أحد بعد', 'ما حجزتِ أحد بعد')
+                    ? context.say('لم تحجز أحدًا بعد', 'لم تحجزي أحدًا بعد')
                     : 'محجوز',
                 note: providersNote,
                 progress: null,

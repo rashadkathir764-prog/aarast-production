@@ -38,7 +38,7 @@ const LIMIT = 50;
 const QUEUES: Array<{ status: Queue; label: string }> = [
   { status: 'PENDING', label: 'ينتظر' },
   { status: 'APPROVED', label: 'استلمه' },
-  { status: 'REJECTED', label: 'ما قبلناه' },
+  { status: 'REJECTED', label: 'لم نقبله' },
 ];
 
 /** The claim's state as a07 tags it. */
@@ -49,7 +49,7 @@ export function claimTag(claim: Pick<ProviderClaimRequest, 'status'>) {
     case 'APPROVED':
       return <Tag tone="green">استلمه</Tag>;
     case 'REJECTED':
-      return <Tag tone="coral">ما قبلناه</Tag>;
+      return <Tag tone="coral">لم نقبله</Tag>;
   }
 }
 
@@ -77,7 +77,7 @@ export function ProviderClaimsPage() {
       }
       setResult(next);
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل طلبات الاستلام.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل طلبات الاستلام.');
     }
   }, [queue, page]);
 
@@ -92,8 +92,8 @@ export function ProviderClaimsPage() {
   }
 
   const sub = result && queue === 'PENDING'
-    ? `يستلمها صاحبها برقمه بعد ما نراجع · ${result.total} طلب ينتظر`
-    : 'يستلمها صاحبها برقمه بعد ما نراجع';
+    ? `يستلمها صاحبها برقمه بعد أن نراجعها · ${result.total} طلب ينتظر`
+    : 'يستلمها صاحبها برقمه بعد أن نراجعها';
 
   return (
     <section>
@@ -115,7 +115,7 @@ export function ProviderClaimsPage() {
       {result === null && !error ? <DeskNote>لحظة، نحمّل طلبات الاستلام…</DeskNote> : null}
       {result && result.items.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه طلبات استلام هنا.</DeskNote>
+          <DeskNote>لا طلبات استلام هنا.</DeskNote>
         </Panel>
       ) : null}
       {result && result.items.length > 0 ? (
@@ -162,9 +162,9 @@ export function ProviderClaimsPage() {
                   <span className="desk-actions">
                     <ConfirmDialog                      title={`سلّم «${claim.provider.businessName}» لصاحب الطلب`}
                       effects={[
-                        `يصير الملف لحساب ${claim.claimant?.name ?? 'صاحب الطلب'} برقمه ${phoneSpaced(claim.claimant?.phone ?? '')}.`,
-                        'يبدأ يستقبل طلبات العرسان.',
-                        'يوصله تنبيه إن استلامه انقبل.',
+                        `يصبح الملف لحساب ${claim.claimant?.name ?? 'صاحب الطلب'} برقمه ${phoneSpaced(claim.claimant?.phone ?? '')}.`,
+                        'يبدأ في استقبال طلبات العرسان.',
+                        'يصله إشعار بأن استلامه قُبل.',
                       ]}
                       confirmLabel="سلّمه الملف"
                       confirmTone="green"
@@ -175,11 +175,11 @@ export function ProviderClaimsPage() {
                         await load();
                       }}
                     />
-                    <ConfirmDialog                      title={`ما نقبل استلام «${claim.provider.businessName}»`}
-                      effects={['الملف يبقى بلا حساب وما يستقبل طلبات.', 'السبب يوصل صاحب الطلب في تنبيه.']}
+                    <ConfirmDialog                      title={`رفض استلام «${claim.provider.businessName}»`}
+                      effects={['يبقى الملف بلا حساب ولا يستقبل طلبات.', 'يصل السبب إلى صاحب الطلب في إشعار.']}
                       needsNote
                       noteMaxLength={1000} // AdminClaimDecisionDto.note
-                      noteLabel="السبب (يوصل صاحب الطلب)"
+                      noteLabel="السبب (يصل إلى صاحب الطلب)"
                       confirmLabel="ارفض"
                       confirmTone="coral"
                       trigger={<SoftAction tone="coral">ارفض</SoftAction>}

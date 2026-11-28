@@ -58,7 +58,7 @@ describe('UsersPage', () => {
   it('lists the accounts on the desk and changes none of them', async () => {
     renderAt('/users');
     const row = (await screen.findByText('علي الشامي')).closest('tr') as HTMLElement;
-    expect(within(row).getByText('مزود')).toBeVisible();
+    expect(within(row).getByText('مزوّد')).toBeVisible();
     expect(within(row).getByText('استوديو ضوء صنعاء')).toBeVisible();
     expect(within(row).getByText('معطّل')).toBeVisible();
     expect(screen.getByText('777 000 101')).toBeVisible();
@@ -75,7 +75,7 @@ describe('UsersPage', () => {
   it('searches from the top bar term and says when nothing matches', async () => {
     vi.mocked(getUsers).mockResolvedValue({ items: [], page: 1, limit: 20, total: 0, totalPages: 1 });
     renderAt('/users?search=777');
-    expect(await screen.findByText('ما فيه حساب يطابق «777».')).toBeVisible();
+    expect(await screen.findByText('لا حساب يطابق «777».')).toBeVisible();
     expect(getUsers).toHaveBeenCalledWith({ search: '777', page: 1, limit: 20 });
     expect(screen.getByLabelText('ابحث بالاسم أو الرقم')).toHaveValue('777');
   });
@@ -86,24 +86,24 @@ describe('UsersPage', () => {
     renderAt('/users');
     expect(await screen.findByText('علي الشامي')).toBeVisible();
     vi.mocked(getUsers).mockRejectedValueOnce(
-      new Error('تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة ثانية.'),
+      new Error('لم نتمكن من الاتصال بالخادم. تأكد من الإنترنت ثم أعد المحاولة.'),
     );
     fireEvent.change(screen.getByLabelText('ابحث بالاسم أو الرقم'), { target: { value: '777' } });
     fireEvent.submit(screen.getByRole('search'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('تعذر الاتصال بالخادم');
+    expect(await screen.findByRole('alert')).toHaveTextContent('لم نتمكن من الاتصال بالخادم');
     expect(screen.queryByText('علي الشامي')).not.toBeInTheDocument();
     expect(screen.queryByText(/حساب يطابق «777»/)).not.toBeInTheDocument();
   });
 
   it('says in Arabic when the list cannot load and tries again', async () => {
     vi.mocked(getUsers).mockRejectedValueOnce(
-      new Error('تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة ثانية.'),
+      new Error('لم نتمكن من الاتصال بالخادم. تأكد من الإنترنت ثم أعد المحاولة.'),
     );
     renderAt('/users');
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('تعذر الاتصال بالخادم');
-    fireEvent.click(within(alert).getByRole('button', { name: 'حاول مرة ثانية' }));
+    expect(alert).toHaveTextContent('لم نتمكن من الاتصال بالخادم');
+    fireEvent.click(within(alert).getByRole('button', { name: 'أعد المحاولة' }));
     await waitFor(() => expect(screen.getByText('محمد الحمدي')).toBeVisible());
   });
 });

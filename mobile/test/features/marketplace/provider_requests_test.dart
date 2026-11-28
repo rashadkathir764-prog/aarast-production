@@ -197,14 +197,14 @@ void main() {
       expect(rows[0].stage, 4);
       expect(rows[0].detail, 'قاعة سبأ · خارج اعّرست');
       expect(rows[1].stage, 2);
-      expect(rows[1].detail, 'عرضين وصلوا');
+      expect(rows[1].detail, 'وصلك عرضان');
       expect(rows[1].waitingOffers, 2);
       expect(rows[2].stage, 0);
-      expect(rows[2].detail, 'ما بدأت');
+      expect(rows[2].detail, 'لم تبدأ');
       // المهر is not a service: no row.
       // Changed on purpose (Rashad 2026-11-18): booked of the plan's three
       // services, so the line says what is left.
-      expect(providerBoardStatus(rows), 'محجوز 1 من 3 · عرضين ينتظرونك');
+      expect(providerBoardStatus(rows), 'محجوز 1 من 3 · عرضان ينتظرانك');
     });
 
     // RA-MO-338 (Q-51 (أ), D80): a participant who works on the plan's
@@ -226,7 +226,7 @@ void main() {
         );
         expect(
           participantBoardStatus(rows, planBooked: 3, planWaiting: 1),
-          'محجوز 3 · ينتظر 1 · عرضين ينتظرونك',
+          'محجوز 3 · ينتظر 1 · عرضان ينتظرانك',
         );
         // Without the plan's bookings read yet, his own line stays.
         expect(
@@ -251,10 +251,10 @@ void main() {
         started.firstWhere((row) => row.key == 'photo').detail,
         'طلبتِ من اثنين · ينتظر الرد',
       );
-      expect(started.firstWhere((row) => row.key == 'hall').detail, 'ما بدأتِ');
-      expect(providerBoardStatus(started, reader: bride), 'ما حجزتِ شي بعد');
-      expect(providerBoardStatus(const [], reader: bride), 'اختاري مزوديك');
-      expect(providerBoardStatus(const []), 'اختر مزوديك');
+      expect(started.firstWhere((row) => row.key == 'hall').detail, 'لم تبدئي');
+      expect(providerBoardStatus(started, reader: bride), 'لم تحجزي شيئًا بعد');
+      expect(providerBoardStatus(const [], reader: bride), 'اختاري مزوّديك');
+      expect(providerBoardStatus(const []), 'اختر مزوّديك');
     });
 
     test('an accepted offer files under the item its cost went to', () {
@@ -286,10 +286,7 @@ void main() {
         quotes: [_accepted(booking: _booking('CONFIRMED'))],
         reader: JourneyProfile.bride,
       );
-      expect(
-        hers.firstWhere((row) => row.key == 'photo').detail,
-        photo.detail,
-      );
+      expect(hers.firstWhere((row) => row.key == 'photo').detail, photo.detail);
       // A request whose service matches no item gets its own row; here the
       // photo service matched, so the waiting one joined the photo row.
       expect(rows.where((row) => row.key.startsWith('category:')), isEmpty);
@@ -343,11 +340,11 @@ void main() {
     expect(find.textContaining('تختار ضوء صنعاء بـ550,000'), findsOneWidget);
     expect(
       find.text(
-        'السعر يدخل في المال لما تطلب الحجز، وما تقدر تختار عرض ثاني لهذي الخدمة.',
+        'السعر يدخل في المال حين تطلب الحجز، ولا يمكنك اختيار عرض آخر لهذه الخدمة.',
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('ينضاف لمالك'), findsNothing);
+    expect(find.textContaining('يُضاف إلى مالك'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('requests-choose-confirm')));
     await tester.pumpAndSettle();
 
@@ -359,7 +356,9 @@ void main() {
     expect(find.byKey(const ValueKey('booking-no-payment')), findsOneWidget);
     // The amount keeps its currency on its line (no-break joins).
     expect(
-      find.textContaining(RegExp(r'^ينضاف 550,000\s*\S*ر\.ي\S* لمالك كاتفاق$')),
+      find.textContaining(
+        RegExp(r'^يُضاف 550,000\s*\S*ر\.ي\S* إلى مالك اتفاقًا$'),
+      ),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('booking-request')));
@@ -385,7 +384,7 @@ void main() {
     expect(find.textContaining('تختارين عدسة سبأ بـ480,000'), findsOneWidget);
     expect(
       find.text(
-        'السعر يدخل في المال لما تطلبين الحجز، وما تقدرين تختارين عرض ثاني لهذي الخدمة.',
+        'السعر يدخل في المال حين تطلبين الحجز، ولا يمكنكِ اختيار عرض آخر لهذه الخدمة.',
       ),
       findsOneWidget,
     );
@@ -420,7 +419,7 @@ void main() {
     await tester.pump();
     expect(h.marketplace.confirmedDeliveries, ['q1']);
     expect(
-      find.text('انسجّل إنك استلمتِ. ما يبقى إلا تقييمهم.'),
+      find.text('سُجّل أنكِ استلمتِ. لم يبقَ إلا تقييمهم.'),
       findsOneWidget,
     );
     await tester.pumpAndSettle(const Duration(seconds: 5));
@@ -449,14 +448,14 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('requests-decline-q1')));
     await tester.pumpAndSettle();
-    expect(find.text('ما يناسبك العرض؟'), findsOneWidget);
-    expect(find.text('بندك ما ينذكر'), findsOneWidget);
+    expect(find.text('لا يناسبك العرض؟'), findsOneWidget);
+    expect(find.text('بندك لا يُذكر'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('decline-reason-1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('decline-send')));
     await tester.pumpAndSettle();
 
-    expect(h.chat.sent.single, contains('اخترنا مزود ثاني'));
+    expect(h.chat.sent.single, contains('اخترنا مزوّدًا آخر'));
     expect(h.marketplace.rejectedQuoteIds, ['q1']);
   });
 
@@ -473,7 +472,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(h.marketplace.rejectedQuoteIds, isEmpty);
-    expect(find.text('ما وصلت رسالتك. جرّب مرة ثانية.'), findsOneWidget);
+    expect(find.text('لم تصل رسالتك. أعد المحاولة.'), findsOneWidget);
   });
 
   testWidgets('x10 a refused decline keeps the words and sends them once', (
@@ -501,7 +500,7 @@ void main() {
     // groom's own words.
     expect(h.chat.sent, ['شكرًا لكم، لقينا قاعة أقرب']);
     expect(h.marketplace.rejectedQuoteIds, isEmpty);
-    expect(find.text('ما يناسبك العرض؟'), findsOneWidget);
+    expect(find.text('لا يناسبك العرض؟'), findsOneWidget);
     expect(find.text('شكرًا لكم، لقينا قاعة أقرب'), findsOneWidget);
 
     // Trying again records the decline without a second message.
@@ -509,7 +508,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(h.chat.sent, hasLength(1));
     expect(h.marketplace.rejectedQuoteIds, ['q1']);
-    expect(find.text('ما يناسبك العرض؟'), findsNothing);
+    expect(find.text('لا يناسبك العرض؟'), findsNothing);
   });
 
   // RA-MO-257: closing the sheet forgot that the message arrived, so the
@@ -530,7 +529,7 @@ void main() {
 
     tester.state<NavigatorState>(find.byType(Navigator).last).pop();
     await tester.pumpAndSettle();
-    expect(find.text('ما يناسبك العرض؟'), findsNothing);
+    expect(find.text('لا يناسبك العرض؟'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('requests-decline-q1')));
     await tester.pumpAndSettle();
@@ -609,7 +608,7 @@ void main() {
     expect(line('q5', 'اعتذرت عن عرضهم'), findsOneWidget);
     expect(line('q6', 'اعتذروا عن الطلب'), findsOneWidget);
     // Past its deadline the server takes no answer: ended, not waiting.
-    expect(line('q7', 'ما ردوا خلال 7 أيام'), findsOneWidget);
+    expect(line('q7', 'لم يردّوا خلال 7 أيام'), findsOneWidget);
     expect(find.byKey(const ValueKey('requests-waiting-q7')), findsNothing);
   });
 
@@ -630,14 +629,14 @@ void main() {
       await _pump(tester, [
         _accepted(booking: notHappened('WE_DID_NOT_ATTEND')),
       ]);
-      expect(find.textContaining('قالوا إنهم ما حضروا'), findsOneWidget);
+      expect(find.textContaining('قالوا إنهم لم يحضروا'), findsOneWidget);
       expect(find.textContaining('كلّم الدعم'), findsNothing);
 
       await _pump(tester, [
         _accepted(booking: notHappened('CUSTOMER_NO_SHOW')),
       ]);
       expect(
-        find.text('سجّلوا إن الحجز ما تم. لو عندك ملاحظة كلّم الدعم.'),
+        find.text('سجّلوا أن الحجز لم يتمّ. إن كانت عندك ملاحظة فكلّم الدعم.'),
         findsOneWidget,
       );
     },
@@ -648,14 +647,14 @@ void main() {
   ) async {
     final h = await _pump(tester, [_accepted()]);
 
-    expect(find.text('باقي تطلب منهم حجز يوم عرسك'), findsOneWidget);
+    expect(find.text('بقي أن تطلب منهم حجز يوم عرسك'), findsOneWidget);
     // UX critique: the price alone; what is paid and left of its agreement
     // in the money is said under it.
     final paid = find.byKey(const ValueKey('requests-chosen-paid-q1'));
     expect(paid, findsOneWidget);
     expect(
       tester.widget<Text>(paid).data,
-      startsWith('ما اندفع شي بعد · باقي 550,000'),
+      startsWith('لم يُدفع شيء بعد · المتبقي 550,000'),
     );
     await tester.tap(find.byKey(const ValueKey('requests-book-q1')));
     await tester.pumpAndSettle();
@@ -694,12 +693,12 @@ void main() {
         find.byKey(const ValueKey('requests-cancel-booking-q1')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('يوصلهم إن الحجز انلغى'), findsOneWidget);
+      expect(find.text('يصلهم خبر الإلغاء'), findsOneWidget);
       // Q-56 (أ), D127: the same sheet asks what happens to the agreement;
       // nothing goes before an answer.
-      expect(find.text('شيل الاتفاق من المال'), findsOneWidget);
-      expect(find.text('خلّه'), findsOneWidget);
-      expect(find.text('دفعت عربون أو تشتي تتابعه'), findsOneWidget);
+      expect(find.text('احذف الاتفاق من المال'), findsOneWidget);
+      expect(find.text('أبقِه'), findsOneWidget);
+      expect(find.text('دفعت عربونًا أو تريد متابعته'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey('requests-cancel-booking-confirm')),
       );
@@ -730,9 +729,9 @@ void main() {
         find.byKey(const ValueKey('requests-cancel-booking-q1')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('شيلي الاتفاق من المال'), findsOneWidget);
-      expect(find.text('خليه'), findsOneWidget);
-      expect(find.text('دفعتِ عربون أو تشتين تتابعينه'), findsOneWidget);
+      expect(find.text('احذفي الاتفاق من المال'), findsOneWidget);
+      expect(find.text('أبقيه'), findsOneWidget);
+      expect(find.text('دفعتِ عربونًا أو تريدين متابعته'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey('requests-cancel-agreement-remove')),
       );
@@ -761,7 +760,7 @@ void main() {
     );
     expect(
       find.text(
-        'الاتفاق يبقى في المال لأن عليه دفعات مسجّلة. لو رجّعوا لك شي، سجّله من هناك.',
+        'الاتفاق يبقى في المال لأن عليه دفعات مسجّلة. إن أعادوا لك شيئًا، فسجّله من هناك.',
       ),
       findsOneWidget,
     );
@@ -784,7 +783,7 @@ void main() {
       expect(find.byKey(const ValueKey('requests-book-q1')), findsNothing);
       expect(
         find.text(
-          'طلب الحجز يضيف اتفاقه في المال، فهو عند صاحب الخطة أو اللي يدير مالها.',
+          'طلب الحجز يضيف اتفاقه في المال، فهو عند صاحب الخطة أو من يدير مالها.',
         ),
         findsOneWidget,
       );
@@ -826,7 +825,7 @@ void main() {
       ),
     ]);
 
-    expect(find.textContaining('قالوا إنهم ما حضروا'), findsOneWidget);
+    expect(find.textContaining('قالوا إنهم لم يحضروا'), findsOneWidget);
     expect(find.byKey(const ValueKey('requests-rate-q1')), findsOneWidget);
     // The day has passed: the server would refuse a cancel.
     expect(
@@ -884,7 +883,7 @@ void main() {
       managesMoney: false,
     );
 
-    expect(find.text('بدون مبلغ'), findsNothing);
+    expect(find.text('بلا مبلغ'), findsNothing);
     expect(
       find.byKey(const ValueKey('requests-offer-amount-hidden-q1')),
       findsOneWidget,
@@ -960,7 +959,7 @@ void main() {
     );
     expect(find.byKey(const ValueKey('requests-empty')), findsNothing);
 
-    await tester.tap(find.text('جرّب مرة ثانية'));
+    await tester.tap(find.text('أعد المحاولة'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('requests-offer-q1')), findsOneWidget);
   });

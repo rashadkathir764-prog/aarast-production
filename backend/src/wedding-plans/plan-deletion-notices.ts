@@ -19,7 +19,7 @@ function ownerWords(owner: PlanDeletionOwner) {
   return {
     who: first ?? (feminine ? "صاحبة الخطة" : "صاحب الخطة"),
     asked: feminine ? "طلبت حذف الخطة" : "طلب حذف الخطة",
-    ifNot: feminine ? "لو ما تراجعت" : "لو ما تراجع",
+    ifNot: feminine ? "إن لم تتراجع" : "إن لم يتراجع",
     tookBack: feminine ? "تراجعت عن حذف الخطة" : "تراجع عن حذف الخطة",
   };
 }
@@ -39,8 +39,8 @@ export function planDeletionRequestedNotice(args: {
     weddingPlanId: null,
     type: NotificationType.PLAN_UPDATED,
     priority: NotificationPriority.HIGH,
-    title: `خطة ${words.who} بتنحذف`,
-    body: `${words.who} ${words.asked}. ${words.ifNot} لين ${dayMonthWords(args.scheduledFor)}، تنحذف الخطة كلها.`,
+    title: `خطة ${words.who} ستُحذف`,
+    body: `${words.who} ${words.asked}. ${words.ifNot} حتى ${dayMonthWords(args.scheduledFor)}، تُحذف الخطة كلها.`,
     entityType: "plan_deletion",
     entityId: null,
     routeTarget: noticeRoutes.home(),
@@ -62,8 +62,8 @@ export function planDeletionCancelledNotice(args: {
     weddingPlanId: args.weddingPlanId,
     type: NotificationType.PLAN_UPDATED,
     priority: NotificationPriority.NORMAL,
-    title: `رجعت خطة ${words.who}`,
-    body: `${words.who} ${words.tookBack}، والخطة رجعت كما هي.`,
+    title: `عادت خطة ${words.who}`,
+    body: `${words.who} ${words.tookBack}، وعادت الخطة كما كانت.`,
     entityType: "plan_deletion",
     entityId: null,
     routeTarget: noticeRoutes.planHome(args.weddingPlanId),

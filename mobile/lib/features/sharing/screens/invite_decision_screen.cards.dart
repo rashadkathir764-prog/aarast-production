@@ -15,28 +15,24 @@ class _InviteRights extends StatelessWidget {
     final money = invite.canManageMoney
         ? 'المال: مشاهدة وتسجيل'
         : invite.canViewMoney
-        ? 'المال: مشاهدة بس'
+        ? 'المال: مشاهدة فقط'
         : null;
     // A bride's guests are «الضيفات» (B5).
     final guests = context.say('الضيوف', 'الضيفات');
     final rows = <(IconData, String, bool)>[
       (LucideIcons.calendarDays, 'موعد العرس', true),
       invite.canManageTasks
-          ? (
-              LucideIcons.listChecks,
-              'المهام: إضافة مهام وإنهاء اللي عليك',
-              true,
-            )
-          : (LucideIcons.listChecks, 'المهام: مشاهدة بس', true),
+          ? (LucideIcons.listChecks, 'المهام: إضافة مهام وإنجاز ما عليك', true)
+          : (LucideIcons.listChecks, 'المهام: مشاهدة فقط', true),
       invite.canManageGuests
           ? (LucideIcons.users, '$guests: إضافة وترتيب', true)
           : (LucideIcons.users, '$guests: مشاهدة الأسماء', true),
       (LucideIcons.wallet, money ?? 'المال', money != null),
       invite.canManageProviders
-          ? (LucideIcons.store, 'المزودين: طلب عروض ومتابعتها', true)
-          : (LucideIcons.store, 'المزودين: مشاهدة الحجوزات', true),
+          ? (LucideIcons.store, 'المزوّدون: طلب عروض ومتابعتها', true)
+          : (LucideIcons.store, 'المزوّدون: مشاهدة الحجوزات', true),
       if (invite.canInviteMembers)
-        (LucideIcons.userPlus, 'المشاركين: إضافة ناس للخطة', true),
+        (LucideIcons.userPlus, 'المشاركون: إضافة مشاركين إلى الخطة', true),
       if (invite.canEditPlan)
         (LucideIcons.pencil, 'بيانات الخطة: تعديلها', true),
     ];
@@ -83,16 +79,16 @@ class _InviteRights extends StatelessWidget {
 
 String _closedInviteMessage(String status, JourneyProfile owner) =>
     switch (status) {
-      'DECLINED' => 'هذي الدعوة انرفضت.',
+      'DECLINED' => 'هذه الدعوة رُفضت.',
       'EXPIRED' => owner.say(
         'انتهت مدة الدعوة. الحل دعوة جديدة من صاحب الخطة.',
         'انتهت مدة الدعوة. الحل دعوة جديدة من صاحبة الخطة.',
       ),
       'CANCELLED' => owner.say(
-        'صاحب الخطة لغى هذي الدعوة.',
-        'صاحبة الخطة لغت هذي الدعوة.',
+        'صاحب الخطة ألغى هذه الدعوة.',
+        'صاحبة الخطة ألغت هذه الدعوة.',
       ),
-      _ => 'هذي الدعوة ما عادت مفتوحة.',
+      _ => 'هذه الدعوة لم تعد مفتوحة.',
     };
 
 /// The plan's side: the invite's colour and how its owner is named
@@ -112,6 +108,6 @@ String _inviteTitle(PlanInvite invite, String inviter, String planTitle) {
         : 'دعوة من $inviter للمشاركة في $planTitle';
   }
   return invite.planPersona == 'BRIDE'
-      ? '$inviter تشتيك معها في عرسها'
-      : '$inviter يشتيك معه في عرسه';
+      ? '$inviter تريدك معها في عرسها'
+      : '$inviter يريدك معه في عرسه';
 }

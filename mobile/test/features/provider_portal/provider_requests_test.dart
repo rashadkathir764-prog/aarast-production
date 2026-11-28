@@ -239,8 +239,8 @@ void main() {
       // «ما وصلك طلب لسا» on a list that failed to load was untrue; the
       // hero under it was already held back, the header line was not.
       await pumpHarness(tester, _UnreadRequestsApi());
-      expect(find.text('ما وصلك طلب لسا'), findsNothing);
-      expect(find.text('ما قدرنا نقرأ الطلبات'), findsOneWidget);
+      expect(find.text('لم يصلك طلب بعد'), findsNothing);
+      expect(find.text('لم نتمكن من قراءة الطلبات'), findsOneWidget);
       expect(find.byKey(const Key('provider-requests-hero')), findsNothing);
     });
 
@@ -251,7 +251,7 @@ void main() {
 
       // Changed on purpose (Rashad 2026-11-17): the hero says who waits,
       // and the header line names the whole.
-      expect(find.text('طلبين ينتظرون ردك'), findsOneWidget);
+      expect(find.text('طلبان ينتظران ردك'), findsOneWidget);
       expect(find.text('8 طلبات'), findsOneWidget);
       // Not the chips' counts again: since when the oldest waits.
       expect(find.textContaining('أقدمها من'), findsOneWidget);
@@ -269,7 +269,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('ردّيت 1'), findsOneWidget);
+      expect(find.text('رددت 1'), findsOneWidget);
       expect(find.text('محجوز 1'), findsOneWidget);
       expect(find.text('انتهى'), findsOneWidget);
       expect(find.text('محمد الحمدي'), findsOneWidget);
@@ -278,25 +278,25 @@ void main() {
       expect(find.text('أكّد الحجز: طلب حجز'), findsOneWidget);
       expect(find.text('قبلوا عرضك'), findsOneWidget);
       // B-04: each new request counts its seven days, as p15 draws it.
-      expect(find.text('ردّ: باقي 6 أيام'), findsNWidgets(2));
+      expect(find.text('ردّ: بقي 6 أيام'), findsNWidgets(2));
       // When it arrived, said as such: not a bare date beside the wedding's.
       expect(find.text('وصل أمس'), findsWidgets);
 
       await tester.tap(find.byKey(const Key('provider-requests-tab-replied')));
       await tester.pumpAndSettle();
       expect(find.text('خالد'), findsOneWidget);
-      expect(find.textContaining('عرضك صالح لين'), findsOneWidget);
+      expect(find.textContaining('عرضك صالح حتى'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('provider-requests-tab-ended')));
       await tester.pumpAndSettle();
-      expect(find.text('اللي ما كمّل، وليش'), findsOneWidget);
-      expect(find.text('عرضك لعادل انتهى'), findsOneWidget);
+      expect(find.text('ما لم يكتمل، ولماذا'), findsOneWidget);
+      expect(find.text('انتهى عرضك لعادل'), findsOneWidget);
       // Critique ب4: the customer may be the bride.
       expect(find.text('فهد اختاروا غيرك'), findsOneWidget);
-      expect(find.text('خالد المطري لغوا الطلب'), findsOneWidget);
-      expect(find.text('قبل ما ترد. ما عليك شيء.'), findsOneWidget);
+      expect(find.text('خالد المطري ألغوا الطلب'), findsOneWidget);
+      expect(find.text('قبل أن ترد. لا شيء عليك.'), findsOneWidget);
       expect(find.textContaining('السبب'), findsNothing);
-      expect(find.textContaining('بدون رد'), findsNothing);
+      expect(find.textContaining('بلا رد'), findsNothing);
 
       await tester.tap(find.byKey(const Key('provider-offer-renew-quote-7')));
       await tester.pumpAndSettle();
@@ -351,7 +351,7 @@ void main() {
       expect(find.text('124 تقريبًا'), findsOneWidget);
       expect(find.text('صور وفيديو'), findsOneWidget);
       expect(find.text('«نشتي تصوير الزفة من دخول العريس»'), findsOneWidget);
-      expect(find.text('يوم الخميس فاضي عندك'), findsOneWidget);
+      expect(find.text('يوم الخميس متاح عندك'), findsOneWidget);
       expect(find.textContaining('777123456'), findsNothing);
       expect(find.textContaining('300'), findsNothing);
       expect(find.text('المناسبة'), findsNothing);
@@ -387,7 +387,7 @@ void main() {
       await tester.tap(find.byKey(const Key('provider-quote-decline-quote-1')));
       await tester.pumpAndSettle();
       expect(find.text('اعتذار من محمد؟'), findsOneWidget);
-      expect(find.text('ونقفل ليلة الخميس في تقويمك'), findsOneWidget);
+      expect(find.text('ونغلق ليلة الخميس في تقويمك'), findsOneWidget);
 
       // Nothing is sent before a reason is picked.
       await tester.tap(find.byKey(const Key('provider-quote-decline-confirm')));
@@ -397,14 +397,14 @@ void main() {
       await tester.tap(find.byKey(const Key('provider-decline-busy')));
       await tester.pumpAndSettle();
       expect(
-        find.text('«نعتذر، ما نقدر ليلة 21 يناير. الله يتمم لك على خير.»'),
+        find.text('«نعتذر، لا نستطيع ليلة 21 يناير. أتمّ الله لكم على خير.»'),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const Key('provider-quote-decline-confirm')));
       await tester.pumpAndSettle();
 
       expect(chat.sent, [
-        'quote-1:نعتذر، ما نقدر ليلة 21 يناير. الله يتمم لك على خير.',
+        'quote-1:نعتذر، لا نستطيع ليلة 21 يناير. أتمّ الله لكم على خير.',
       ]);
       expect(api.statusUpdates, ['quote-1:VIEWED', 'quote-1:REJECTED']);
       expect(api.blocked, [DateTime(2027, 1, 21)]);
@@ -428,7 +428,7 @@ void main() {
       await tester.tap(find.byKey(const Key('provider-quote-decline-confirm')));
       await tester.pumpAndSettle();
 
-      expect(chat.sent.single, contains('خارج منطقة شغلنا'));
+      expect(chat.sent.single, contains('خارج منطقة عملنا'));
       expect(api.blocked, isEmpty);
       await tester.pump(const Duration(seconds: 5));
     });
@@ -473,7 +473,7 @@ void main() {
       expect(find.text('باقة بالريال السعودي'), findsNothing);
 
       // The request's facts in one line above the form.
-      expect(find.text('الخميس 21 يناير · صنعاء · 124 ضيف'), findsOneWidget);
+      expect(find.text('الخميس 21 يناير · صنعاء · 124 ضيفًا'), findsOneWidget);
       // Why the currency does not change.
       expect(find.text('السعر بعملة خطة العرس: ريال يمني.'), findsOneWidget);
 
@@ -493,7 +493,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('provider-offer-preview')));
       await tester.pumpAndSettle();
-      expect(find.text('كذا يوصل محمد'), findsOneWidget);
+      expect(find.text('هكذا يصل إلى محمد'), findsOneWidget);
       expect(find.text('550,000\u00a0ر.ي'), findsOneWidget);
 
       final before = appNow();
@@ -563,8 +563,8 @@ void main() {
       await tester.tap(find.byKey(const Key('provider-offer-preview')));
       await tester.pumpAndSettle();
       expect(find.text('اكتب سعر العرض.'), findsOneWidget);
-      expect(find.text('اكتب ايش يشمل العرض.'), findsOneWidget);
-      expect(find.text('كذا يوصل محمد'), findsNothing);
+      expect(find.text('اكتب ما يشمله العرض.'), findsOneWidget);
+      expect(find.text('هكذا يصل إلى محمد'), findsNothing);
       expect(api.created, isEmpty);
     });
   });
@@ -581,16 +581,16 @@ void main() {
 
       expect(find.text('محمد الحمدي'), findsOneWidget);
       expect(find.text('الخميس 21 يناير · صور وفيديو'), findsOneWidget);
-      expect(find.text('ردّيت'), findsOneWidget);
+      expect(find.text('رددت'), findsOneWidget);
       // B-06: p19 «550,000 ر.ي · نسخة 1».
       expect(find.text('550,000\u00a0ر.ي · نسخة 1'), findsOneWidget);
-      expect(find.textContaining('صالح لين'), findsOneWidget);
-      expect(find.textContaining('باقي 8 أيام'), findsOneWidget);
+      expect(find.textContaining('صالح حتى'), findsOneWidget);
+      expect(find.textContaining('بقي 8 أيام'), findsOneWidget);
       expect(find.text('تعديل العرض'), findsOneWidget);
       expect(find.text('سحب العرض'), findsOneWidget);
       expect(
         find.text(
-          'التعديل يوصلهم نسخة 2 فيها «ايش تغيّر». والسحب يقفل العرض ويوصلهم سطر هادي.',
+          'التعديل يصلهم نسخة 2 تبيّن ما تغيّر. والسحب يغلق العرض ويبلغهم بسطر هادئ.',
         ),
         findsOneWidget,
       );
@@ -615,7 +615,7 @@ void main() {
         find.byKey(const Key('provider-offer-withdraw-quote-1')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('تسحب عرضك لمحمد؟'), findsOneWidget);
+      expect(find.text('سحب عرضك لمحمد؟'), findsOneWidget);
       await tester.tap(find.byKey(const Key('provider-offer-withdraw-keep')));
       await tester.pumpAndSettle();
       expect(api.withdrawn, isEmpty);
@@ -635,7 +635,7 @@ void main() {
         find.byKey(const Key('provider-request-withdrawn')),
         findsOneWidget,
       );
-      expect(find.textContaining('انسحب عرضك اليوم.'), findsOneWidget);
+      expect(find.textContaining('سُحب عرضك اليوم.'), findsOneWidget);
     });
   });
 
@@ -650,12 +650,12 @@ void main() {
       );
       await pumpHarness(tester, api);
 
-      expect(find.text('ردّ: باقي 6 أيام'), findsOneWidget);
+      expect(find.text('ردّ: بقي 6 أيام'), findsOneWidget);
       await tester.tap(find.text('انتهى').first);
       await tester.pumpAndSettle();
-      expect(find.text('طلب يحيى السنيدار انتهى بدون رد'), findsOneWidget);
+      expect(find.text('انتهى طلب يحيى السنيدار بلا رد'), findsOneWidget);
       expect(
-        find.text('7 أيام بلا رد منك، وهذا ينحسب في سرعة ردك.'),
+        find.text('7 أيام بلا رد منك، وهذا يُحسب في سرعة ردك.'),
         findsOneWidget,
       );
     });
@@ -673,7 +673,7 @@ void main() {
       expect(
         // The customer may be the bride: «them», as the apology says.
         find.text(
-          'ميزانيتهم ورقمهم ما يوصلونك إلا إذا شاركوهم. الكلام معهم من «اسأل».',
+          'ميزانيتهم ورقمهم لا يصلانك إلا إذا شاركوهما. تحدّث معهم من «اسأل».',
         ),
         findsOneWidget,
       );
@@ -684,7 +684,7 @@ void main() {
       );
       await pumpHarness(tester, shared, initial: '/provider/requests/quote-2');
       expect(
-        find.text('300,000\u00a0لين\u00a0600,000\u00a0ر.ي'),
+        find.text('300,000\u00a0إلى\u00a0600,000\u00a0ر.ي'),
         findsOneWidget,
       );
       expect(find.text('777123456'), findsOneWidget);
@@ -699,13 +699,13 @@ void main() {
       await pumpHarness(tester, api);
 
       // B-04: the quick line keeps the days left of the request.
-      expect(find.text('ردّ سريع: باقي 6 أيام'), findsOneWidget);
+      expect(find.text('ردّ سريع: بقي 6 أيام'), findsOneWidget);
       await tester.tap(find.byKey(const Key('provider-quick-offer-quote-1')));
       await tester.pumpAndSettle();
       expect(find.text('رد سريع'), findsOneWidget);
       // The request in sight before its price: its facts and its words.
       expect(
-        find.text('محمد الحمدي · الخميس 21 يناير · صنعاء · 124 ضيف'),
+        find.text('محمد الحمدي · الخميس 21 يناير · صنعاء · 124 ضيفًا'),
         findsOneWidget,
       );
       expect(
@@ -750,7 +750,7 @@ void main() {
         ..blocked.add(DateTime(2027, 1, 21));
       await pumpHarness(tester, api);
 
-      expect(find.text('ردّ: باقي 6 أيام'), findsOneWidget);
+      expect(find.text('ردّ: بقي 6 أيام'), findsOneWidget);
       expect(
         find.byKey(const Key('provider-quick-offer-quote-1')),
         findsNothing,
@@ -799,7 +799,7 @@ void main() {
       tester,
     ) async {
       await pumpHarness(tester, RequestsApi(quotes: [quoteJson()]));
-      expect(find.text('ردّ: باقي 6 أيام'), findsOneWidget);
+      expect(find.text('ردّ: بقي 6 أيام'), findsOneWidget);
       expect(
         find.byKey(const Key('provider-quick-offer-quote-1')),
         findsNothing,

@@ -202,10 +202,10 @@ class _EditSharedMemberScreenState extends State<EditSharedMemberScreen> {
           phase: JourneyListPhase.empty,
           section: JourneySection.home,
           emptyIcon: LucideIcons.lock,
-          emptyTitle: 'المشاركين يديرهم صاحب الخطة',
+          emptyTitle: 'المشاركون يديرهم صاحب الخطة',
           emptyMessage: context.planWord(
-            'العريس هو اللي يغيّر ايش يشوف كل واحد أو يشيله.',
-            'العروسة هي اللي تغيّر ايش يشوف كل واحد أو تشيله.',
+            'العريس هو من يغيّر ما يراه كل مشارك أو يزيله.',
+            'العروس هي من تغيّر ما يراه كل مشارك أو تزيله.',
           ),
         ),
       ];
@@ -216,10 +216,10 @@ class _EditSharedMemberScreenState extends State<EditSharedMemberScreen> {
           phase: JourneyListPhase.empty,
           section: JourneySection.home,
           emptyIcon: LucideIcons.users,
-          emptyTitle: 'ما لقينا هذا المشارك',
+          emptyTitle: 'لم نجد هذا المشارك',
           // «افتحه من المشاركين» sent the owner to a list he is no longer
           // in (RA-MO-284).
-          emptyMessage: 'يمكن طلع من الخطة أو انشال منها.',
+          emptyMessage: 'ربما خرج من الخطة أو أُزيل منها.',
         ),
       ];
     }
@@ -271,7 +271,7 @@ class _EditSharedMemberScreenState extends State<EditSharedMemberScreen> {
           key: const ValueKey('member-remove'),
           // «شيله» made every participant a man; the page is under their
           // name already.
-          label: context.say('شيل من الخطة', 'شيلي من الخطة'),
+          label: context.say('أزل من الخطة', 'أزيلي من الخطة'),
           icon: LucideIcons.userMinus,
           color: AarastV3Color.danger,
           onPressed: provider.isSubmitting
@@ -391,7 +391,7 @@ class _EditSharedMemberScreenState extends State<EditSharedMemberScreen> {
       gender: _gender,
     );
     if (!mounted || !updated) return;
-    AarastToast.showSuccess(context, 'حفظنا اللي يشوفه.');
+    AarastToast.showSuccess(context, 'حفظنا صلاحياته.');
     _leavingDone = true;
     _leave();
   }
@@ -407,14 +407,14 @@ class _EditSharedMemberScreenState extends State<EditSharedMemberScreen> {
     final confirmed = await showJourneySheet<bool>(
       context: context,
       builder: (sheetContext) => JourneySheetBody(
-        title: '${context.say('تشيل', 'تشيلين')} $who من الخطة؟',
+        title: '${context.say('تزيل', 'تزيلين')} $who من الخطة؟',
         subtitle:
-            'الخطة تنقفل عن $who على طول. المهام اللي ما خلصت ترجع لك، '
-            'وكل شي انسجّل باسم $who يبقى.',
+            'تُغلق الخطة عن $who فورًا. المهام غير المنجزة تعود إليك، '
+            'وكل ما سُجّل باسم $who يبقى.',
         children: [
           JourneyButton(
             key: const ValueKey('member-remove-confirm'),
-            label: context.say('شيل من الخطة', 'شيلي من الخطة'),
+            label: context.say('أزل من الخطة', 'أزيلي من الخطة'),
             background: AarastV3Color.danger,
             large: true,
             expand: true,
@@ -434,7 +434,7 @@ class _EditSharedMemberScreenState extends State<EditSharedMemberScreen> {
       member.id,
     );
     if (!mounted || !removed) return;
-    AarastToast.showSuccess(context, 'شلنا $who من الخطة.');
+    AarastToast.showSuccess(context, 'أزلنا $who من الخطة.');
     _leavingDone = true;
     _leave();
   }

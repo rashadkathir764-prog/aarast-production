@@ -75,7 +75,7 @@ class _OccasionPicker extends StatelessWidget {
 
 /// One occasion's figures: who confirmed of who is invited, who did not
 /// answer, who declined, who was never told; and the one send it is due,
-/// inside the same card. Pressing the figures opens «كم بيحضر؟».
+/// inside the same card. Pressing the figures opens «كم سيحضر؟».
 class _OccasionSummaryCard extends StatelessWidget {
   const _OccasionSummaryCard({
     required this.label,
@@ -108,7 +108,7 @@ class _OccasionSummaryCard extends StatelessWidget {
     final words = GuestWords.of(context);
     final unanswered = counts.unanswered;
     final parts = [
-      // The verb agrees with its count: «1 ما ردّ», not «1 ما ردّوا».
+      // The verb agrees with its count: «1 لم يردّ», not «1 لم يردّوا».
       if (unanswered > 0) '$unanswered ${words.pendingOf(unanswered)}',
       if (counts.declined > 0)
         '${counts.declined} ${words.declinedOf(counts.declined)}',
@@ -119,7 +119,7 @@ class _OccasionSummaryCard extends StatelessWidget {
     // Rashad 2026-11-17: the home's hero, its look and size exactly
     // (JourneyPlanHero): who confirmed the big figure, of whom beside it,
     // the rest under it, the send due as the saffron tag, the share
-    // confirmed as the bar. Pressing it opens «كم بيحضر؟».
+    // confirmed as the bar. Pressing it opens «كم سيحضر؟».
     final send = sendLabel;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -129,10 +129,10 @@ class _OccasionSummaryCard extends StatelessWidget {
           figure: '${counts.confirmed}',
           // «1 أكد من 4», the verb agreeing with its count.
           title: '${words.confirmedOf(counts.confirmed)} من $invited',
-          subtitle: showLabel ? label : 'كم بيحضر؟',
+          subtitle: showLabel ? label : 'كم سيحضر؟',
           onTap: onTap,
           semanticLabel:
-              'كم بيحضر؟ ${showLabel ? '$label، ' : ''}'
+              'كم سيحضر؟ ${showLabel ? '$label، ' : ''}'
               '${counts.confirmed} ${words.confirmedOf(counts.confirmed)} من $invited'
               '${parts.isEmpty ? '' : '، ${parts.join('، ')}'}',
           tag: send == null
@@ -151,7 +151,7 @@ class _OccasionSummaryCard extends StatelessWidget {
                   parts.join(' · '),
                   key: const ValueKey('guests-summary-parts'),
                   // Rashad's phone 2026-11-17: in bold it spoke louder
-                  // than «كم بيحضر؟» beside the figure.
+                  // than «كم سيحضر؟» beside the figure.
                   style: JourneyType.of(
                     JourneyType.small,
                     color: AarastV3Color.onPrimary,
@@ -172,7 +172,7 @@ class _OccasionSummaryCard extends StatelessWidget {
               if (counts.confirmedOld > 0) ...[
                 Text(
                   '${counts.confirmedOld} ${words.profile.plan('أكدوا', 'أكّدن')} '
-                  'قبل ما يتغيّر الموعد أو المكان',
+                  'قبل تغيّر الموعد أو المكان',
                   key: const ValueKey('guests-summary-old'),
                   style: JourneyType.of(JourneyType.small, color: soft),
                 ),
@@ -211,8 +211,8 @@ class _InvitationDoors extends StatelessWidget {
       return JourneyNote(
         key: const ValueKey('guests-doors-local'),
         text: context.say(
-          'بطاقة الدعوة والمناسبات والإرسال تشتغل لما تحفظ خطتك برقمك.',
-          'بطاقة الدعوة والمناسبات والإرسال تشتغل لما تحفظين خطتك برقمك.',
+          'بطاقة الدعوة والمناسبات والإرسال تعمل حين تحفظ خطتك برقمك.',
+          'بطاقة الدعوة والمناسبات والإرسال تعمل حين تحفظين خطتك برقمك.',
         ),
         icon: LucideIcons.mail,
         color: AarastV3Color.textMuted,
@@ -229,7 +229,7 @@ class _InvitationDoors extends StatelessWidget {
             icon: LucideIcons.mail,
             title: 'بطاقة الدعوة',
             subtitle:
-                'شكل الدعوة وكلامها، ${context.say('وشوف', 'وشوفي')} ايش يوصل ${GuestWords.of(context).profile.plan('الضيف', 'الضيفة')}',
+                'شكل الدعوة ونصها، ${context.say('واعرض', 'واعرضي')} ما يصل ${GuestWords.of(context).profile.plan('الضيف', 'الضيفة')}',
             onTap: () => context.push(AppRouter.guestInvite(weddingPlanId)),
           ),
           _DoorRow(
@@ -237,8 +237,8 @@ class _InvitationDoors extends StatelessWidget {
             icon: LucideIcons.calendarHeart,
             title: 'المناسبات',
             subtitle: others <= 0
-                ? 'العرس بس. ${context.say('أضف', 'أضيفي')} ${context.planWord('غداء أو سمرة', 'غداء أو حفلة')}'
-                : 'العرس و${arabicCount(others, one: 'مناسبة ثانية', two: 'مناسبتين ثانيتين', few: 'مناسبات ثانية', many: 'مناسبة ثانية')}، كل وحدة بموعدها ومكانها',
+                ? 'العرس فقط. ${context.say('أضف', 'أضيفي')} ${context.planWord('غداء أو سمرة', 'غداء أو حفلة')}'
+                : 'العرس و${arabicCount(others, one: 'مناسبة أخرى', two: 'مناسبتان أخريان', few: 'مناسبات أخرى', many: 'مناسبة أخرى')}، كل واحدة بموعدها ومكانها',
             onTap: () => context.push(AppRouter.planEvents(weddingPlanId)),
           ),
         ],
@@ -329,7 +329,7 @@ Future<_AddChoice?> _showAddMenu(
   return showJourneySheet<_AddChoice>(
     context: context,
     builder: (sheetContext) => JourneySheetBody(
-      title: context.say('ايش تضيف؟', 'ايش تضيفين؟'),
+      title: context.say('ماذا تضيف؟', 'ماذا تضيفين؟'),
       children: [
         for (final (choice, icon, label) in [
           (_AddChoice.guest, LucideIcons.userPlus, words.newGuest),
@@ -351,7 +351,7 @@ Future<_AddChoice?> _showAddMenu(
             title: label,
             subtitle: switch (choice) {
               _AddChoice.guest => 'اسم ورقم، ومناسباته',
-              _AddChoice.contacts => 'أكثر من اسم مرة وحدة',
+              _AddChoice.contacts => 'أكثر من اسم مرة واحدة',
               _AddChoice.paste => 'كل سطر اسم',
               _AddChoice.occasion =>
                 '${context.planWord('غداء، سمرة', 'غداء، حفلة')}، أو أي مناسبة، بموعدها ومكانها',

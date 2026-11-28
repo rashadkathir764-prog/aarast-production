@@ -117,7 +117,7 @@ export const adminNavigationGroups: AdminNavigationGroup[] = [
     ],
   },
   {
-    label: 'المزودين',
+    label: 'المزوّدون',
     links: [
       {
         route: '/providers/applications',
@@ -129,7 +129,7 @@ export const adminNavigationGroups: AdminNavigationGroup[] = [
       },
       {
         route: '/providers',
-        label: 'دليل المزودين',
+        label: 'دليل المزوّدين',
         permission: AdminPermission.PROVIDERS_READ,
         icon: Store,
         isActive: providerDirectoryRoute,
@@ -267,7 +267,7 @@ const detailLocations = [
   },
   {
     route: '/providers',
-    title: 'تفاصيل مزود',
+    title: 'تفاصيل مزوّد',
     matches: (pathname: string) =>
       /^\/providers\/(?!applications(?:\/|$)|new$|listed$)[^/]+$/.test(pathname),
   },

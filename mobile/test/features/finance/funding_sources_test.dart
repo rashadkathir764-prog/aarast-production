@@ -320,7 +320,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('funding-row-source-0')));
     await tester.pumpAndSettle();
-    expect(find.text('وصلت فلوس الوالد؟'), findsOneWidget);
+    expect(find.text('وصل موعود الوالد؟'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('pledge-confirm')));
     await tester.pumpAndSettle();
 
@@ -370,7 +370,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('funding-pledged')));
     await tester.pump();
     expect(find.byKey(const ValueKey('funding-expected-at')), findsOneWidget);
-    expect(find.text('ما تحدد'), findsOneWidget);
+    expect(find.text('لم يُحدَّد'), findsOneWidget);
     // Close it (a fresh app below, not the same navigator).
     await tester.pumpWidget(const SizedBox.shrink());
 
@@ -510,8 +510,8 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('funding-row-mahr-rest')));
     await tester.pumpAndSettle();
-    // The mahr is not offered «ما بتوصل · تنشال من الموعود».
-    expect(find.text('تنشال من الموعود'), findsNothing);
+    // The mahr is not offered «لن يصل · يُحذف من الموعود».
+    expect(find.text('يُحذف من الموعود'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('pledge-notComing')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('pledge-confirm')));
@@ -565,7 +565,7 @@ void main() {
     // c13: the loan opens with what is owed and pays the next one.
     await tester.tap(find.byKey(ValueKey('funding-row-${loan.id}')));
     await tester.pumpAndSettle();
-    expect(find.text('سلفة خالي أحمد'), findsOneWidget);
+    expect(find.text('سُلفة خالي أحمد'), findsOneWidget);
     expect(find.byKey(const ValueKey('loan-owed')), findsOneWidget);
     final payNext = find.byKey(const ValueKey('loan-pay-next'));
     await tester.ensureVisible(payNext);

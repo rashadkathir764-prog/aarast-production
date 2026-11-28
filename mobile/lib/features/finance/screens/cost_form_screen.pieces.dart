@@ -130,7 +130,7 @@ class _PartySection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _FieldLabel('مع مين؟'),
+        const _FieldLabel('مع من؟'),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -138,9 +138,9 @@ class _PartySection extends StatelessWidget {
             // Each chip says who the agreement is with, under «مع مين؟»:
             // «من اعّرست / برا اعّرست / بدون» named a place, not a party.
             for (final (value, label) in const [
-              (_PartyKind.provider, 'مزود من التطبيق'),
-              (_PartyKind.external, 'مزود من برّا'),
-              (_PartyKind.none, 'ما في مزود'),
+              (_PartyKind.provider, 'مزوّد من التطبيق'),
+              (_PartyKind.external, 'مزوّد من خارجه'),
+              (_PartyKind.none, 'بلا مزوّد'),
             ])
               JourneyChip(
                 key: ValueKey('cost-party-${value.name}'),
@@ -160,8 +160,8 @@ class _PartySection extends StatelessWidget {
               color: AarastV3Color.cobalt,
               soft: AarastV3Color.cobaltSoft,
               title:
-                  providerName ?? context.say('اختر المزود', 'اختاري المزود'),
-              subtitle: providerName == null ? 'من سوق اعّرست' : 'من اعّرست',
+                  providerName ?? context.say('اختر المزوّد', 'اختاري المزوّد'),
+              subtitle: providerName == null ? 'من دليل اعّرست' : 'من اعّرست',
               trailing: Text(
                 providerName == null ? context.say('اختر', 'اختاري') : 'تغيير',
                 style: JourneyType.of(
@@ -189,7 +189,7 @@ class _PartySection extends StatelessWidget {
           const SizedBox(height: AarastV3Space.x2),
           JourneyTextField(
             key: const ValueKey('cost-party-phone'),
-            label: context.say('رقمه (لو تشتي)', 'رقمه (لو تشتين)'),
+            label: context.say('رقمه (إن أردت)', 'رقمه (إن أردتِ)'),
             controller: phoneController,
             icon: LucideIcons.phone,
             keyboardType: TextInputType.phone,
@@ -263,8 +263,8 @@ class _QuoteTotal extends StatelessWidget {
           Text(
             why ??
                 context.say(
-                  'مثبت من العرض اللي وافقت عليه',
-                  'مثبت من العرض اللي وافقتِ عليه',
+                  'مثبت من العرض الذي وافقت عليه',
+                  'مثبت من العرض الذي وافقتِ عليه',
                 ),
             style: JourneyType.of(
               JourneyType.small,
@@ -294,7 +294,7 @@ class _BudgetLine extends StatelessWidget {
       padding: const EdgeInsets.only(top: AarastV3Space.x1),
       child: Text(
         left == 0
-            ? 'بقد بندك بالضبط'
+            ? 'يساوي بندك بالضبط'
             : over
             ? 'أكثر من بندك بـ $amount'
             : 'أقل من بندك بـ $amount',
@@ -415,7 +415,7 @@ class _ProviderPickerState extends State<_ProviderPicker> {
         phase: JourneyListPhase.empty,
         section: JourneySection.providers,
         emptyIcon: LucideIcons.store,
-        emptyTitle: 'ما لقينا أحد بهذا الاسم',
+        emptyTitle: 'لم نجد أحدًا بهذا الاسم',
       );
     } else {
       list = JourneyBox(
@@ -437,7 +437,7 @@ class _ProviderPickerState extends State<_ProviderPicker> {
       );
     }
     return JourneySheetBody(
-      title: context.say('مع مين اتفقت؟', 'مع مين اتفقتِ؟'),
+      title: context.say('مع من اتفقت؟', 'مع من اتفقتِ؟'),
       children: [
         JourneyTextField(
           key: const ValueKey('cost-provider-search'),
@@ -452,7 +452,7 @@ class _ProviderPickerState extends State<_ProviderPicker> {
         if (_hasMore && _providers.isNotEmpty && !_isLoading)
           Center(
             child: JourneyTextAction(
-              label: _isLoadingMore ? 'نجيب أكثر…' : 'مزودين أكثر',
+              label: _isLoadingMore ? 'نحمّل المزيد…' : 'المزيد من المزوّدين',
               color: context.accent.primary,
               onPressed: _isLoadingMore ? null : () => _load(reset: false),
             ),
@@ -493,7 +493,7 @@ class _MoreDetails extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: AarastV3Space.x2),
-        const _FieldLabel('مين يدفعه؟'),
+        const _FieldLabel('من يدفعه؟'),
         Wrap(
           key: const ValueKey('cost-payer'),
           spacing: 8,
@@ -510,7 +510,7 @@ class _MoreDetails extends StatelessWidget {
         if (payer == 'FAMILY' || payer == 'OTHER') ...[
           const SizedBox(height: AarastV3Space.x2),
           JourneyTextField(
-            label: 'مين بالضبط؟',
+            label: 'من بالضبط؟',
             hint: context.planWord('مثلًا: الوالد', 'مثلًا: الوالدة'),
             controller: payerNameController,
             icon: LucideIcons.user,
@@ -526,7 +526,7 @@ class _MoreDetails extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             secondary: const Icon(LucideIcons.lock),
             title: const Text('خاص بي'),
-            subtitle: const Text('ما يشوفه شريكك ولا يدخل في أرقامه.'),
+            subtitle: const Text('لا يراه شريكك ولا يدخل في أرقامه.'),
             value: isPrivate,
             onChanged: onPrivate,
           ),
@@ -534,7 +534,7 @@ class _MoreDetails extends StatelessWidget {
         const SizedBox(height: AarastV3Space.x3),
         JourneyPickerField(
           key: const ValueKey('cost-agreement-date'),
-          label: 'متى اتفقتوا؟',
+          label: 'متى اتفقتم؟',
           value: agreementDate == null
               ? null
               : formatArabicWeekdayDayMonth(agreementDate!),

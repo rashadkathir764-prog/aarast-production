@@ -30,8 +30,10 @@ const R7_NORMALIZED_INVITATION_DELIVERY_HASH =
 // RA-BE-156 (Q-37, D124): the owner opened the locked invitation text to name
 // the inviter and the wedding. The live file is the same transport with that
 // text, so its identity is this hash; the historical R7 one stays as it was.
+// D129 (2026-11-28): the same text in plain Arabic («تُفتح»، «فقط»), its
+// transport untouched.
 const R7_LIVE_NORMALIZED_INVITATION_DELIVERY_HASH =
-  '024f13aa436ce1843469cf1625e6eb9af3d81e03250f7c1ab8fe7c1df892a2cc';
+  '4bc5df8d9daf29fb7d4eed9a8ca25df35f592ca5d7da1680cca49e4dfa92f56d';
 const R7_INVITATION_DELIVERY_FROM =
   'backend/src/sharing/invitation-delivery.service.ts';
 const R7_INVITATION_DELIVERY_TO =

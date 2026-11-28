@@ -8,9 +8,10 @@ part of 'aarast_dashboard_view.dart';
 ({String drawn, String spoken}) homeCountdownWords(int? days) {
   if (days == null) return (drawn: '', spoken: '');
   if (days > 0) {
-    // One and two are words alone («يوم واحد», «يومين»); from three on the
-    // screen draws the digits and this carries the word beside them.
-    final spoken = '${arabicDays(days)} على عرسك';
+    // One and two are words alone («يوم واحد», «يومان»: the count is the
+    // subject here, so the dual is raised); from three on the screen draws
+    // the digits and this carries the word beside them.
+    final spoken = '${days == 2 ? 'يومان' : arabicDays(days)} على عرسك';
     return (
       drawn: days <= 2 ? spoken : '${arabicDayWord(days)} على عرسك',
       spoken: spoken,
@@ -48,13 +49,13 @@ int _homeMoment(WeddingPlanStage stage, {required bool startingOut}) {
 /// `weddingWeekDays`).
 List<String> get _homeMomentWhy => [
   ReaderVoice.say(
-    'لين تحط الميزانية وأول بند وأول مهمة وأول ضيف',
-    'لين تحطين الميزانية وأول بند وأول مهمة وأول ضيف',
+    'حتى تضع الميزانية وأول بند وأول مهمة وأول ضيف',
+    'حتى تضعي الميزانية وأول بند وأول مهمة وأول ضيف',
   ),
-  'بعد الأساسيات، لين يبقى أسبوع على العرس',
+  'بعد الأساسيات، حتى يبقى أسبوع على العرس',
   'الأيام السبعة قبل العرس',
   'يوم العرس نفسه',
-  'بعده: الباقي من الدفعات، وتقييم المزودين',
+  'بعده: المتبقي من الدفعات، وتقييم المزوّدين',
 ];
 
 /// The five moments named, the plan's own marked (critique ر4).
@@ -64,7 +65,7 @@ void _showMoments(BuildContext context, int current) {
     builder: (sheetContext) => JourneySheetBody(
       key: const ValueKey('aarast-dashboard-moments-sheet'),
       title: 'مراحل العرس',
-      subtitle: 'تنتقل بينها لحالها، بالأيام وبما تسجّله.',
+      subtitle: 'تنتقل الخطة بينها وحدها، بالأيام وبما يُسجَّل فيها.',
       children: [
         JourneyList(
           children: [
@@ -196,8 +197,8 @@ class _TodayDue extends StatelessWidget {
             title: 'مهام اليوم',
             subtitle: arabicCount(
               tasks,
-              one: 'مهمة وحدة',
-              two: 'مهمتين',
+              one: 'مهمة واحدة',
+              two: 'مهمتان',
               few: 'مهام',
               many: 'مهمة',
             ),
@@ -208,13 +209,13 @@ class _TodayDue extends StatelessWidget {
   }
 }
 
-/// «دفعة اليوم», «دفعة بكرة», «دفعة بعد 3 أيام», «دفعة متأخرة 3 أيام».
+/// «دفعة اليوم», «دفعة غدًا», «دفعة بعد 3 أيام», «دفعة متأخرة 3 أيام».
 String _paymentWhen(int days) {
   String count(int n) => arabicDays(n);
   if (days < 0) return 'دفعة متأخرة ${count(-days)}';
   return switch (days) {
     0 => 'دفعة اليوم',
-    1 => 'دفعة بكرة',
+    1 => 'دفعة غدًا',
     2 => 'دفعة بعد يومين',
     _ => 'دفعة بعد ${count(days)}',
   };

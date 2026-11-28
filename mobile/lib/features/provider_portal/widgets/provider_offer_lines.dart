@@ -26,7 +26,7 @@ class ProviderOfferLinesEditor extends StatefulWidget {
 
 const _kindWords = {
   'INCLUDED': 'يشمل',
-  'EXCLUDED': 'ما يشمل',
+  'EXCLUDED': 'لا يشمل',
   'EXTRA': 'إضافة',
 };
 

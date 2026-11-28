@@ -14,7 +14,7 @@ export function NotFoundPage() {
           <span>لوحة الإدارة</span>
         </div>
         <h1 className="desk-gate__title">الصفحة غير موجودة</h1>
-        <p className="desk-note">ما فيه صفحة بهذا العنوان في لوحة الإدارة.</p>
+        <p className="desk-note">لا صفحة بهذا العنوان في لوحة الإدارة.</p>
         <Link className="desk-btn desk-btn--teal desk-btn--full" to="/">
           ارجع للصندوق
         </Link>

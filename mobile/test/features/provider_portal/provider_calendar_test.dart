@@ -127,7 +127,7 @@ void main() {
     ) async {
       await _pump(tester, _api());
       expect(find.text('التقويم'), findsOneWidget);
-      expect(find.text('أقفل أيام'), findsOneWidget);
+      expect(find.text('أغلق أيامًا'), findsOneWidget);
       expect(find.text('حجز من برا'), findsNothing);
       expect(find.textContaining('باقي'), findsNothing);
       expect(find.textContaining('حدّثته'), findsNothing);
@@ -145,7 +145,7 @@ void main() {
         findsOne,
       );
       expect(
-        find.descendant(of: _cell(14), matching: find.text('مقفول')),
+        find.descendant(of: _cell(14), matching: find.text('مغلق')),
         findsOne,
       );
       expect(
@@ -171,7 +171,7 @@ void main() {
       await _toNextMonth(tester);
       await tester.tap(find.byKey(const Key('provider-calendar-close-days')));
       await tester.pumpAndSettle();
-      expect(find.text('اختر الأيام اللي تقفلها'), findsOneWidget);
+      expect(find.text('اختر الأيام التي تغلقها'), findsOneWidget);
 
       // A booked or closed day cannot be picked.
       await tester.tap(_cell(10));
@@ -179,7 +179,7 @@ void main() {
       await tester.tap(_cell(20));
       await tester.tap(_cell(21));
       await tester.pumpAndSettle();
-      expect(find.text('أقفل يومين'), findsOneWidget);
+      expect(find.text('أغلق يومين'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('provider-calendar-close-picked')));
       await tester.pumpAndSettle();
@@ -187,9 +187,9 @@ void main() {
         api.blocked.where((day) => day.month == _next.month).map((d) => d.day),
         unorderedEquals([14, 20, 21]),
       );
-      expect(find.text('أقفل أيام'), findsOneWidget);
+      expect(find.text('أغلق أيامًا'), findsOneWidget);
       expect(
-        find.descendant(of: _cell(20), matching: find.text('مقفول')),
+        find.descendant(of: _cell(20), matching: find.text('مغلق')),
         findsOne,
       );
     });
@@ -202,7 +202,7 @@ void main() {
       await _toNextMonth(tester);
       await tester.tap(_cell(15));
       await tester.pumpAndSettle();
-      expect(find.textContaining('· فاضي'), findsOneWidget);
+      expect(find.textContaining('· متاح'), findsOneWidget);
       await tester.tap(find.byKey(const Key('provider-day-close')));
       await tester.pumpAndSettle();
       expect(api.blocked.any((d) => providerSameDay(d, _nextDay(15))), isTrue);
@@ -215,12 +215,12 @@ void main() {
       await _toNextMonth(tester);
       await tester.tap(_cell(14));
       await tester.pumpAndSettle();
-      expect(find.textContaining('قفلته في تقويمك'), findsOneWidget);
+      expect(find.textContaining('أغلقته في تقويمك'), findsOneWidget);
       await tester.tap(find.byKey(const Key('provider-day-open')));
       await tester.pumpAndSettle();
       expect(api.unblocked.single, _nextDay(14));
       expect(
-        find.descendant(of: _cell(14), matching: find.text('مقفول')),
+        find.descendant(of: _cell(14), matching: find.text('مغلق')),
         findsNothing,
       );
     });

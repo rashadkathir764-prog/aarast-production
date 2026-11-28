@@ -62,11 +62,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('المشاركين'), findsOneWidget);
-      expect(find.text('مين معك، ومين لسا'), findsOneWidget);
+      expect(find.text('المشاركون'), findsOneWidget);
+      expect(find.text('من معك، ومن لم ينضم بعد'), findsOneWidget);
       expect(find.text('أمينة'), findsOneWidget);
       // The line is built from the stored flags: no section, money seen.
-      expect(find.text('يشوف بس'), findsWidgets);
+      expect(find.text('مشاهد'), findsWidgets);
       // Changed on purpose (critique ش1): said without a verb, right under a
       // man's name or a woman's.
       expect(find.text('مع المال'), findsOneWidget);
@@ -80,7 +80,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('انسخ الرابط'), findsOneWidget);
-      expect(find.textContaining('الرابط يشتغل 7 أيام'), findsOneWidget);
+      expect(find.textContaining('الرابط يعمل 7 أيام'), findsOneWidget);
       // The ready roles of today only (C63); nothing the build cannot do.
       expect(find.text('مساعد'), findsOneWidget);
       expect(find.text('أهل'), findsOneWidget);
@@ -323,8 +323,8 @@ void main() {
         // J2-13: the new link has the same life; J2-20: said of anyone.
         expect(
           find.text(
-            'وصل رابط جديد على واتساب، والقديم ما عاد يشتغل. '
-            'الرابط الجديد له 7 أيام.',
+            'وصل رابط جديد على واتساب، والقديم لم يعد يعمل. '
+            'الرابط الجديد صالح 7 أيام.',
           ),
           findsOneWidget,
         );
@@ -451,14 +451,14 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('ما وصلت على واتساب · أرسل الرابط بأي طريقة'),
+          find.text('لم تصل على واتساب · أرسل الرابط بأي طريقة'),
           findsOneWidget,
         );
         await tester.tap(find.text('انسخ الرابط'));
         await tester.pumpAndSettle();
 
         expect(api.reissueCalls, 1);
-        expect(copied, startsWith('هذا رابطك الجديد، والقديم ما عاد يشتغل'));
+        expect(copied, startsWith('هذا رابطك الجديد، والقديم لم يعد يعمل'));
         expect(copied, contains('abcdefghijklmnopqrstuvwxyzABCDEFGH123456789'));
         await tester.pump(const Duration(seconds: 6));
       },
@@ -483,8 +483,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('الدعوة وصلت اليوم'), findsOneWidget);
-      expect(find.text('أرسل تذكير'), findsOneWidget);
+      expect(find.text('وصلت الدعوة اليوم'), findsOneWidget);
+      expect(find.text('أرسل تذكيرًا'), findsOneWidget);
       expect(find.text('ذكّره'), findsNothing);
     });
 
@@ -547,16 +547,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('مين يساعدك في عرسك'), findsOneWidget);
+      expect(find.text('من يساعدك في عرسك'), findsOneWidget);
       expect(find.text('المهام والضيوف · بدون المال'), findsOneWidget);
       expect(find.text('معك'), findsNothing);
       expect(find.text('ينتظرون'), findsNothing);
       // D80: what every participant reads, and what stays the owner's.
       expect(
         find.text(
-          'كل مشارك يشوف أسماء الضيوف والمهام والحجوزات، ويعدّل بس في '
-          'القسم اللي تفتحه له. أرقام جوالات الضيوف لك ولمن أضافهم، '
-          'ومصادر فلوسك وسلفك تبقى لك.',
+          'كل مشارك يرى أسماء الضيوف والمهام والحجوزات، ويعدّل فقط في '
+          'القسم الذي تفتحه له. أرقام جوالات الضيوف لك ولمن أضافهم، '
+          'ومصادر مالك وسُلفك تبقى لك.',
         ),
         findsOneWidget,
       );
@@ -647,7 +647,7 @@ void main() {
           findsNothing,
         );
         // Under it, the closed ones with their state word.
-        expect(find.text('ما اكتملت'), findsOneWidget);
+        expect(find.text('لم تكتمل'), findsOneWidget);
         for (final (id, word) in [
           ('invite-2', 'انتهت'),
           ('invite-3', 'رُفضت'),
@@ -710,10 +710,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('العريس هو اللي يضيفهم ويحدد ايش يشوف كل واحد.'),
+        find.text('العريس هو من يضيفهم ويحدد ما يراه كل مشارك.'),
         findsOneWidget,
       );
-      expect(find.textContaining('هو اللي يضيفهم ويحدد'), findsOneWidget);
+      expect(find.textContaining('هو من يضيفهم ويحدد'), findsOneWidget);
     });
   });
 

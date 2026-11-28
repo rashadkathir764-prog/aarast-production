@@ -243,8 +243,8 @@ void main() {
     expect(find.byKey(const ValueKey('guests-occasions')), findsOneWidget);
     expect(find.text('أكد من 3'), findsOneWidget);
     // Changed on purpose (critique ض1, review 2026-11-23): the verb agrees
-    // with its count, «1 ما ردّ», as «اعتذر» and «أكد» already did.
-    expect(_parts(tester), '1 ما ردّ · 1 بلا دعوة');
+    // with its count, «1 لم يردّ», as «اعتذر» and «أكد» already did.
+    expect(_parts(tester), '1 لم يردّ · 1 بلا دعوة');
     // Who was never told comes first.
     expect(find.byKey(const ValueKey('guests-send-new')), findsOneWidget);
     expect(find.text('أرسل الدعوة لـضيف واحد'), findsOneWidget);
@@ -259,7 +259,7 @@ void main() {
     await _tap(tester, 'guests-occasion-lunch');
     expect(find.text('أكدوا من 1'), findsOneWidget);
     // The verb agrees with its count (see above).
-    expect(_parts(tester), '1 ما ردّ');
+    expect(_parts(tester), '1 لم يردّ');
     expect(find.byKey(const ValueKey('guests-send-new')), findsNothing);
     expect(find.byKey(const ValueKey('guests-send-remind')), findsOneWidget);
     expect(find.text('ذكّر ضيف واحد'), findsOneWidget);
@@ -299,7 +299,7 @@ void main() {
     // The doors never hide.
     expect(find.byKey(const ValueKey('guests-invite-card')), findsOneWidget);
     expect(find.byKey(const ValueKey('guests-occasions-door')), findsOneWidget);
-    expect(find.text('العرس بس. أضف غداء أو سمرة'), findsOneWidget);
+    expect(find.text('العرس فقط. أضف غداء أو سمرة'), findsOneWidget);
   });
 
   // RA-MO-324 (D55): the plan's own words, and the reader's own form. In her
@@ -307,10 +307,10 @@ void main() {
   testWidgets("a bride's doors speak her words and her form", (tester) async {
     await _pump(tester, withEvents: false, profile: JourneyProfile.bride);
 
-    expect(find.text('العرس بس. أضيفي غداء أو حفلة'), findsOneWidget);
+    expect(find.text('العرس فقط. أضيفي غداء أو حفلة'), findsOneWidget);
     expect(
-      // Changed on purpose (UX critique): «ايش», the one dialect.
-      find.text('شكل الدعوة وكلامها، وشوفي ايش يوصل الضيفة'),
+      // Changed on purpose (D129): the written language, no longer «ايش».
+      find.text('شكل الدعوة ونصها، واعرضي ما يصل الضيفة'),
       findsOneWidget,
     );
     expect(find.textContaining('سمرة'), findsNothing);
@@ -320,7 +320,7 @@ void main() {
     await _pump(tester);
 
     expect(
-      find.text('العرس ومناسبة ثانية، كل وحدة بموعدها ومكانها'),
+      find.text('العرس ومناسبة أخرى، كل واحدة بموعدها ومكانها'),
       findsOneWidget,
     );
     await _tap(tester, 'guests-invite-card');
@@ -347,13 +347,13 @@ void main() {
       location: '/wedding-plans/$_plan/guests?add=1',
       onRouter: (value) => router = value,
     );
-    expect(find.text('ايش تضيف؟'), findsOneWidget);
+    expect(find.text('ماذا تضيف؟'), findsOneWidget);
 
     await _tap(tester, 'guests-add-paste');
     expect(find.textContaining('import '), findsOneWidget);
     router.pop();
     await tester.pumpAndSettle();
-    expect(find.text('ايش تضيف؟'), findsNothing);
+    expect(find.text('ماذا تضيف؟'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -361,7 +361,7 @@ void main() {
     Future<void> openMenu(WidgetTester tester) async {
       await _pump(tester);
       await _tap(tester, 'guests-add');
-      expect(find.text('ايش تضيف؟'), findsOneWidget);
+      expect(find.text('ماذا تضيف؟'), findsOneWidget);
     }
 
     testWidgets('one guest opens the guest form', (tester) async {
@@ -414,21 +414,21 @@ void main() {
     await _tap(tester, 'guests-occasion-lunch');
     await _tap(tester, 'guests-occasion-invitees');
 
-    expect(find.text('مدعوين الغداء'), findsOneWidget);
+    expect(find.text('ضيوف الغداء'), findsOneWidget);
     expect(find.text('العائلة 1/2'), findsOneWidget);
-    expect(find.text('ما تغيّر شي'), findsOneWidget);
+    expect(find.text('لم يتغيّر شيء'), findsOneWidget);
 
     // The family: Yasser was in, Murad joins; Fahd stays out.
     await _tap(tester, 'invitees-group-العائلة');
     expect(find.text('العائلة 2/2'), findsOneWidget);
     // Critique ع1: «حفظ + الاسم», the same for any reader.
-    expect(find.text('حفظ المدعوين (ضيف واحد)'), findsOneWidget);
+    expect(find.text('حفظ الضيوف (ضيف واحد)'), findsOneWidget);
     await _tap(tester, 'invitees-save');
 
     expect(api.updates, {
       'b': ['lunch'],
     });
-    expect(find.text('مدعوين الغداء'), findsNothing);
+    expect(find.text('ضيوف الغداء'), findsNothing);
     // The lunch now counts both.
     expect(find.text('أكدوا من 2'), findsOneWidget);
     expect(_inFamily('0/2'), findsOneWidget);

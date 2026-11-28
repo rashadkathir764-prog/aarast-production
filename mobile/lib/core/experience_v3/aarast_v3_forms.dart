@@ -28,7 +28,7 @@ class AarastV3DraftStatusLine extends StatelessWidget {
       ),
       AarastFormDraftStatus.failed => (
         LucideIcons.alertCircle,
-        'ما قدرنا نحفظ المسودة على جوالك',
+        'لم نتمكن من حفظ المسودة على جوالك',
         AarastV3Color.danger,
       ),
       AarastFormDraftStatus.idle => (

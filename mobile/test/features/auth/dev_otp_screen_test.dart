@@ -76,7 +76,7 @@ void main() {
     );
 
     // D7 wording: «طلبنا», never «أرسلنا» or «وصل» while unconfirmed.
-    expect(find.text('طلبنا لك رمز على واتساب'), findsOneWidget);
+    expect(find.text('طلبنا لك رمزًا على واتساب'), findsOneWidget);
     expect(find.textContaining('أرسلنا'), findsNothing);
     expect(find.text('وصل إلى الرقم'), findsNothing);
   });
@@ -98,7 +98,7 @@ void main() {
       ),
     );
 
-    expect(find.text('أرسلنا لك رمز على واتساب'), findsOneWidget);
+    expect(find.text('أرسلنا لك رمزًا على واتساب'), findsOneWidget);
     expect(find.textContaining('طلبنا'), findsNothing);
   });
 
@@ -160,16 +160,16 @@ void main() {
     );
     await tester.ensureVisible(footer);
     await tester.pump();
-    expect(find.text('نرسله مرة ثانية بعد 1:00'), findsOneWidget);
+    expect(find.text('نرسله مجددًا بعد 1:00'), findsOneWidget);
     expect(
       find.descendant(of: footer, matching: find.byType(AarastPressable)),
       findsNothing,
     );
 
     await tester.pump(const Duration(seconds: 59));
-    expect(find.text('نرسله مرة ثانية بعد 0:01'), findsOneWidget);
+    expect(find.text('نرسله مجددًا بعد 0:01'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('أرسله مرة ثانية'), findsOneWidget);
+    expect(find.text('أرسله مجددًا'), findsOneWidget);
     expect(
       tester
           .widget<AarastPressable>(

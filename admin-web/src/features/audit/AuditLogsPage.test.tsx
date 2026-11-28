@@ -44,7 +44,7 @@ describe('audit words', () => {
     expect(auditActionWords('PATCH', '/admin/providers/:id/verify').label).toBe('وثّق');
     expect(auditActionWords('PATCH', '/admin/users/:id/disable').target).toBe('user');
     expect(auditActionWords('DELETE', '/admin/provider-categories/:id')).toEqual({
-      label: 'عطّل قسم',
+      label: 'عطّل قسمًا',
       target: 'قسم',
     });
     expect(auditActionWords('PUT', '/admin/unknown').label).toBe('إجراء آخر');
@@ -56,7 +56,7 @@ describe('audit words', () => {
     expect(auditActionWords('POST', '/admin/provider-claims/:id/approve').label).toBe('قبل استلام ملف');
     expect(auditActionWords('POST', '/admin/providers/:id/featured-periods').target).toBe('provider');
     expect(auditActionWords('POST', '/admin/data-requests/:id/restore')).toEqual({
-      label: 'رجّع حساب بطلبه',
+      label: 'أعاد حسابًا بطلبه',
       target: 'user',
     });
   });
@@ -152,7 +152,7 @@ describe('AuditLogsPage (a15)', () => {
     const table = await screen.findByRole('table', { name: 'سجل التدقيق' });
     expect(within(table).getByText('السبب')).toBeInTheDocument();
     const rows = within(table).getAllByRole('row').slice(1);
-    expect(rows[0]).toHaveTextContent('عطّل حساب');
+    expect(rows[0]).toHaveTextContent('عطّل حسابًا');
     expect(rows[0]).toHaveTextContent('من نشط إلى معطّل');
     expect(rows[0]).toHaveTextContent('يحتال على المزودين');
     expect(rows[1]).toHaveTextContent('من غير موثّق إلى موثّق');

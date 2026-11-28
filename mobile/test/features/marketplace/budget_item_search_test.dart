@@ -109,7 +109,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('دوّري في الدليل'));
+    await tester.tap(find.text('ابحثي في الدليل'));
     expect(explored, 1);
   });
 

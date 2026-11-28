@@ -69,7 +69,7 @@ String taskCategoryLabel(String? category) {
     'VENUE' => 'القاعة',
     'GUESTS' => 'الضيوف',
     'MONEY' => 'المال',
-    'PROVIDERS' => 'المزودين',
+    'PROVIDERS' => 'المزوّدون',
     'ATTIRE' => 'الملابس',
     'PHOTOGRAPHY' => 'التصوير',
     'CATERING' => 'الضيافة',

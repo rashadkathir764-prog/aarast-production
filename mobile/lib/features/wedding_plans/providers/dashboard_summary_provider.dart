@@ -163,8 +163,9 @@ class DashboardSummaryProvider extends ChangeNotifier
         _errorMessage = error;
         notifyListeners();
       },
-      describe: (error) =>
-          error is ApiException ? error.message : 'ما قدرنا نجيب خطتك الحين.',
+      describe: (error) => error is ApiException
+          ? error.message
+          : 'لم نتمكن من تحميل خطتك الآن.',
     );
   }
 }

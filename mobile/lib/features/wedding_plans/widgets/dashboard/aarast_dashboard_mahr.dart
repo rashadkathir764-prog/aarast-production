@@ -128,13 +128,13 @@ class _MahrAgreementCard extends StatelessWidget {
         ? '$verb ••••'
         : '$verb ${mahrSettledNumber(mahr.settled, mahr.total)} '
               'من ${mahrHomeWords(mahr.total)}';
-    final rest = due == null ? null : 'الباقي ${formatArabicDayMonth(due)}';
+    final rest = due == null ? null : 'المتبقي في ${formatArabicDayMonth(due)}';
     final line = rest == null ? settled : '$settled · $rest';
     final lineStyle = JourneyType.of(
       JourneyType.body,
       weight: JourneyType.bold,
     );
-    final label = pays ? 'الاتفاق مع أهل العروسة' : 'الاتفاق مع العريس';
+    final label = pays ? 'الاتفاق مع أهل العروس' : 'الاتفاق مع العريس';
     final ratio = mahr.total <= 0
         ? 0.0
         : (mahr.settled / mahr.total).clamp(0.0, 1.0).toDouble();

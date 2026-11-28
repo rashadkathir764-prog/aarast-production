@@ -138,8 +138,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       AuthHeading(
         title: context.say('اكتب رقمك', 'اكتبي رقمك'),
         subtitle: context.say(
-          'نرسل لك رمز على واتساب، وبعده تختار كلمة مرور جديدة.',
-          'نرسل لك رمز على واتساب، وبعده تختارين كلمة مرور جديدة.',
+          'نرسل لك رمزًا على واتساب، وبعده تختار كلمة مرور جديدة.',
+          'نرسل لك رمزًا على واتساب، وبعده تختارين كلمة مرور جديدة.',
         ),
       ),
       const SizedBox(height: AarastV3Space.x4),
@@ -172,7 +172,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final phone = _normalizedPhone;
     final waiting = _resendSeconds > 0;
     return [
-      const AuthHeading(title: 'أرسلنا لك رمز على واتساب'),
+      const AuthHeading(title: 'أرسلنا لك رمزًا على واتساب'),
       if (phone != null) ...[
         const SizedBox(height: AarastV3Space.x1),
         Wrap(
@@ -238,10 +238,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       Center(
         child: AuthFooterLink(
           key: const ValueKey('reset-otp-resend-button'),
-          prefix: 'ما وصلك؟',
+          prefix: 'لم يصلك؟',
           action: waiting
               ? 'نعيد الإرسال بعد ${_clock(_resendSeconds)}'
-              : context.say('أرسل رمز جديد', 'أرسلي رمز جديد'),
+              : context.say('أرسل رمزًا جديدًا', 'أرسلي رمزًا جديدًا'),
           onTap: waiting || _isSubmitting ? null : _requestCodeAgain,
         ),
       ),
@@ -283,12 +283,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 // RA-BE-149: the server takes 8 or more.
                 if (value.length < 8) {
                   return context.say(
-                    'قصيرة. خلّها 8 أحرف أو أكثر',
-                    'قصيرة. خلّيها 8 أحرف أو أكثر',
+                    'قصيرة. اجعلها 8 أحرف أو أكثر',
+                    'قصيرة. اجعليها 8 أحرف أو أكثر',
                   );
                 }
                 if (!isApplicationPasswordWithinByteLimit(value)) {
-                  return 'كلمة المرور طويلة زيادة. اختصرها وجرّب مرة ثانية';
+                  return 'كلمة المرور طويلة جدًّا، وتحتاج إلى اختصار';
                 }
                 return null;
               },
@@ -302,7 +302,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               onSubmitted: (_) => _confirmReset(),
               validator: (value) {
                 if (value != _passwordController.text) {
-                  return 'ما تطابقت مع الكلمة الجديدة';
+                  return 'لا تطابق الكلمة الجديدة';
                 }
                 return null;
               },
@@ -322,8 +322,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           child: JourneyTextAction(
             key: const ValueKey('reset-create-account-action'),
             label: context.say(
-              'أنشئ حساب جديد بهذا الرقم',
-              'أنشئي حساب جديد بهذا الرقم',
+              'أنشئ حسابًا جديدًا بهذا الرقم',
+              'أنشئي حسابًا جديدًا بهذا الرقم',
             ),
             icon: LucideIcons.userPlus,
             color: context.accent.primary,
@@ -336,7 +336,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       const JourneyNote(
         icon: LucideIcons.shieldCheck,
         text:
-            'بنطلعك من كل الأجهزة، احتياط لو أحد عرف كلمتك القديمة، وندخّلك هنا بالجديدة.',
+            'سنخرجك من كل الأجهزة احتياطًا إن عرف أحد كلمتك القديمة، وندخلك هنا بالجديدة.',
       ),
     ];
   }
@@ -368,10 +368,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       const SizedBox(height: AarastV3Space.x1),
       Text(
         _signingIn
-            ? 'وطلعناك من كل الأجهزة لحمايتك. ندخّلك الحين بكلمة المرور الجديدة.'
+            ? 'وأخرجناك من كل الأجهزة لحمايتك. ندخلك الآن بكلمة المرور الجديدة.'
             : context.say(
-                'وطلعناك من كل الأجهزة لحمايتك. ادخل بكلمة المرور الجديدة.',
-                'وطلعناك من كل الأجهزة لحمايتك. ادخلي بكلمة المرور الجديدة.',
+                'وأخرجناك من كل الأجهزة لحمايتك. ادخل بكلمة المرور الجديدة.',
+                'وأخرجناك من كل الأجهزة لحمايتك. ادخلي بكلمة المرور الجديدة.',
               ),
         textAlign: TextAlign.center,
         style: JourneyType.of(JourneyType.body, color: AarastV3Color.textMuted),
@@ -468,13 +468,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         setState(() {
           _errorMessage = switch (error) {
             ApiException(isNetworkFailure: true) => context.say(
-              'ما قدرنا نرسل رمز الاسترجاع. تأكد من النت وجرّب مرة ثانية.',
-              'ما قدرنا نرسل رمز الاسترجاع. تأكدي من النت وجرّبي مرة ثانية.',
+              'لم نتمكن من إرسال رمز الاسترجاع. تحقّق من الاتصال ثم أعد المحاولة.',
+              'لم نتمكن من إرسال رمز الاسترجاع. تحقّقي من الاتصال ثم أعيدي المحاولة.',
             ),
             ApiException(:final message) => message,
             _ => context.say(
-              'ما قدرنا نرسل الرمز. جرّب مرة ثانية.',
-              'ما قدرنا نرسل الرمز. جرّبي مرة ثانية.',
+              'لم نتمكن من إرسال الرمز. أعد المحاولة.',
+              'لم نتمكن من إرسال الرمز. أعيدي المحاولة.',
             ),
           };
           _errorCode = error is ApiException ? error.serverCode : null;
@@ -495,7 +495,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     if (_codeController.text.trim().length < _codeLength) {
       setState(() {
         _codeFieldState = AarastOtpFieldState.error;
-        _errorMessage = context.say('اكتب الرمز كامل', 'اكتبي الرمز كامل');
+        _errorMessage = context.say('اكتب الرمز كاملًا', 'اكتبي الرمز كاملًا');
       });
       return;
     }
@@ -540,8 +540,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       if (!mounted) return;
       setState(() {
         _errorMessage = context.say(
-          'ما قدرنا نغيّر كلمة المرور. جرّب مرة ثانية.',
-          'ما قدرنا نغيّر كلمة المرور. جرّبي مرة ثانية.',
+          'لم نتمكن من تغيير كلمة المرور. أعد المحاولة.',
+          'لم نتمكن من تغيير كلمة المرور. أعيدي المحاولة.',
         );
       });
     } finally {

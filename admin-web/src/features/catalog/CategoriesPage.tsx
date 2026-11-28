@@ -72,7 +72,7 @@ function budgetLine(item: string | null | undefined, key: string) {
   if (item === undefined) return null;
   return item === null ? (
     <small key={key} className="desk-ink--coral" style={{ display: 'block' }}>
-      في المال: «أخرى»، ما فيه بند يناسبه
+      في المال: «أخرى»، لا بند يناسبه
     </small>
   ) : (
     <small key={key} className="desk-ink--muted" style={{ display: 'block' }}>
@@ -82,7 +82,7 @@ function budgetLine(item: string | null | undefined, key: string) {
 }
 
 function side(category: ProviderCategory, shown: boolean, item: string | null | undefined) {
-  if (!shown) return <span className="desk-ink--muted">ما يظهر</span>;
+  if (!shown) return <span className="desk-ink--muted">لا يظهر</span>;
   return (
     <span>
       {category.nameAr}
@@ -91,7 +91,7 @@ function side(category: ProviderCategory, shown: boolean, item: string | null | 
   );
 }
 
-const SIDE_NAMES = { groom: 'العريس', bride: 'العروسة', shared: 'الخطة المشتركة' } as const;
+const SIDE_NAMES = { groom: 'العريس', bride: 'العروس', shared: 'الخطة المشتركة' } as const;
 
 /** After a save: the sides where the section's costs would go to «أخرى». */
 function otherSides(category: ProviderCategory): string[] {
@@ -118,7 +118,7 @@ export function CategoriesPage() {
     try {
       setItems(await getCategories());
     } catch (value) {
-      setError(value instanceof Error ? value.message : 'ما قدرنا نحمّل الأقسام.');
+      setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الأقسام.');
     }
   }, []);
 
@@ -157,7 +157,7 @@ export function CategoriesPage() {
       setEditing(null);
       await load();
     } catch (value) {
-      setFormError(value instanceof Error ? value.message : 'ما قدرنا نحفظ القسم.');
+      setFormError(value instanceof Error ? value.message : 'لم نتمكن من حفظ القسم.');
     } finally {
       setSaving(false);
     }
@@ -169,7 +169,7 @@ export function CategoriesPage() {
     <section>
       <DeskHeader
         title="الأقسام"
-        sub="قسم واحد للعريس والعروسة"
+        sub="قسم واحد للعريس والعروس"
         actions={
           <Can permission={AdminPermission.CATALOG_WRITE}>
             <DeskButton icon={Plus} onClick={() => open('new')}>
@@ -181,14 +181,14 @@ export function CategoriesPage() {
       <CatalogTabs />
       {saved && otherSides(saved).length > 0 ? (
         <DeskNote tone="coral">
-          {`تكاليف «${saved.nameAr}» تروح «أخرى» عند ${otherSides(saved).join(' و')}: ما فيه بند في المال يناسب اسمه.`}
+          {`تكاليف «${saved.nameAr}» تذهب إلى «أخرى» عند ${otherSides(saved).join(' و')}: لا بند في المال يناسب اسمه.`}
         </DeskNote>
       ) : null}
       {error ? <DeskRetry message={error} onRetry={() => void load()} /> : null}
       {items === null && !error ? <DeskNote>لحظة، نحمّل الأقسام…</DeskNote> : null}
       {items && items.length === 0 ? (
         <Panel>
-          <DeskNote>ما فيه أقسام بعد.</DeskNote>
+          <DeskNote>لا أقسام بعد.</DeskNote>
         </Panel>
       ) : null}
       {items && items.length > 0 ? (
@@ -197,7 +197,7 @@ export function CategoriesPage() {
           columns={[
             { label: 'القسم', flex: 3 },
             { label: 'عند العريس', flex: 2 },
-            { label: 'عند العروسة', flex: 2 },
+            { label: 'عند العروس', flex: 2 },
             { label: 'الحالة', flex: 2 },
           ]}
           rows={items}
@@ -225,7 +225,7 @@ export function CategoriesPage() {
                 <Tag tone="muted">معطّل</Tag>
                 <Can permission={AdminPermission.CATALOG_WRITE}>
                   <ConfirmDialog                    title={`تفعيل ${category.nameAr}`}
-                    effects={['يرجع يظهر في الأقسام للعرسان والمزودين حسب مساره.']}
+                    effects={['يعود إلى الأقسام عند العرسان والمزوّدين حسب مساره.']}
                     confirmLabel="فعّله"
                     trigger={<SoftAction>فعّله</SoftAction>}
                     onConfirm={async () => {
@@ -313,10 +313,10 @@ export function CategoriesPage() {
                 checked={draft.showForBride}
                 onChange={(event) => setDraft({ ...draft, showForBride: event.target.checked })}
               />
-              يظهر عند العروسة
+              يظهر عند العروس
             </label>
           </div>
-          {noAudience ? <DeskNote tone="coral">اختر مسار واحد على الأقل.</DeskNote> : null}
+          {noAudience ? <DeskNote tone="coral">اختر مسارًا واحدًا على الأقل.</DeskNote> : null}
           {formError ? <DeskNote tone="coral">{formError}</DeskNote> : null}
           <div className="desk-dialog__actions">
             <DeskButton type="submit" disabled={saving || noAudience || !draft.nameAr.trim()}>
@@ -324,7 +324,7 @@ export function CategoriesPage() {
             </DeskButton>
             {editing && editing !== 'new' && editing.isActive ? (
               <ConfirmDialog                title={`تعطيل ${editing.nameAr}`}
-                effects={['يختفي من الأقسام عند العرسان والمزودين.', 'ما ينحذف، وتقدر ترجّعه بـ«فعّله».']}
+                effects={['يختفي من الأقسام عند العرسان والمزوّدين.', 'لا يُحذف، ويمكنك إعادته بـ«فعّله».']}
                 confirmLabel="عطّله"
                 confirmTone="coral"
                 trigger={<DeskButton tone="white-coral">عطّل القسم</DeskButton>}

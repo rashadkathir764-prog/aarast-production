@@ -207,7 +207,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('المشاركين يديرهم صاحب الخطة'), findsOneWidget);
+      expect(find.text('المشاركون يديرهم صاحب الخطة'), findsOneWidget);
       expect(fakeApi.getMyPlanPermissionsCalls, 1);
       expect(fakeApi.getSharedMembersCalls, 0);
       expect(fakeApi.getPlanInvitesCalls, 0);
@@ -239,18 +239,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('ما قدرنا نجيبها'), findsOneWidget);
+      expect(find.text('لم نتمكن من تحميلها'), findsOneWidget);
       expect(fakeApi.getSharedMembersCalls, 0);
       expect(fakeApi.getPlanInvitesCalls, 0);
 
-      await tester.tap(find.text('جرّب مرة ثانية'));
+      await tester.tap(find.text('أعد المحاولة'));
       await tester.pumpAndSettle();
 
       expect(fakeApi.getMyPlanPermissionsCalls, 2);
       expect(fakeApi.getSharedMembersCalls, 1);
       expect(fakeApi.getPlanInvitesCalls, 1);
       expect(find.text('أمينة'), findsOneWidget);
-      expect(find.text('ما قدرنا نجيبها'), findsNothing);
+      expect(find.text('لم نتمكن من تحميلها'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

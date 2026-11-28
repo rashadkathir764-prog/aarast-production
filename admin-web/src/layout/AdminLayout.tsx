@@ -65,7 +65,7 @@ export function AdminLayout() {
       // RA-AD-06: the session is still open on this browser; it is said, and
       // the panel stays until a logout goes through.
       const reason = error instanceof Error ? error.message : '';
-      setLogoutError(`ما سجّلنا خروجك، والجلسة ما زالت مفتوحة على هذا المتصفح. ${reason}`.trim());
+      setLogoutError(`لم نسجّل خروجك، والجلسة ما زالت مفتوحة على هذا المتصفح. ${reason}`.trim());
       closeSidebar();
       return;
     }

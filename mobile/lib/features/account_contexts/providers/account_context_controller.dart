@@ -54,17 +54,17 @@ class AccountContextController extends ChangeNotifier {
   }
 
   static const _contextChangedNotice =
-      'تغيّر اللي مفتوح لك، وحدّثناه عشان نحمي بياناتك.';
+      'تغيّر ما هو مفتوح لك، وحدّثناه لنحمي بياناتك.';
   // Critique ط2, ب6: for any reader, without «المسار».
   static const _genericLoadFailure =
-      'ما قدرنا نفتح حسابك. مرة ثانية غالبًا تمشي.';
+      'لم نتمكن من فتح حسابك. المحاولة مجددًا تنجح غالبًا.';
   static const _genericSelectionFailure =
-      'ما قدرنا نفتح اللي اخترته. مرة ثانية غالبًا تمشي.';
+      'لم نتمكن من فتح ما اخترته. المحاولة مجددًا تنجح غالبًا.';
   static String get _offlineNotice => ReaderVoice.say(
-    'أنت بدون نت الحين. نعرض آخر نسخة عندك، ونحدّثها لما يرجع النت.',
-    'أنتِ بدون نت الحين. نعرض آخر نسخة عندك، ونحدّثها لما يرجع النت.',
+    'أنت بلا اتصال الآن. نعرض آخر نسخة عندك، ونحدّثها حين يعود الاتصال.',
+    'أنتِ بلا اتصال الآن. نعرض آخر نسخة عندك، ونحدّثها حين يعود الاتصال.',
   );
-  static const _offlineLoadFailure = 'ما وصلنا. لما يرجع النت تمشي.';
+  static const _offlineLoadFailure = 'لا اتصال الآن. المحاولة تنجح حين يعود.';
 
   final AccountContextsGateway _contextsApi;
   final AuthStorage _authStorage;

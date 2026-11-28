@@ -134,7 +134,7 @@ class _OneTask extends TaskTimelineApi {
 
   @override
   Future<WeddingTask> updateTask(String id, Map<String, dynamic> data) async {
-    if (!saves) throw const ApiException('ما قدرنا نحفظ التذكير');
+    if (!saves) throw const ApiException('لم نتمكن من حفظ التذكير');
     return task.copyWith(
       reminderAt: DateTime.parse(data['reminderAt'] as String),
     );

@@ -16,7 +16,7 @@ void main() {
       );
 
       expect(seed.cityLabel, 'Aden');
-      expect(seed.estimatedBudgetLabel, 'الميزانية ما تحددت بعد');
+      expect(seed.estimatedBudgetLabel, 'الميزانية لم تُحدَّد بعد');
       // Batch 5: the bride is spoken to as herself (it said «أضف»).
       expect(seed.nextBestAction, 'أضيفي ميزانية تقريبية');
     });
@@ -34,7 +34,7 @@ void main() {
         ),
       );
 
-      expect(seed.weddingDateLabel, 'الموعد ما ندريه الحين');
+      expect(seed.weddingDateLabel, 'الموعد غير معروف الآن');
       expect(seed.nextBestAction, 'حدد موعد العرس');
     });
 
@@ -69,7 +69,7 @@ void main() {
       );
 
       expect(seed.title, 'عرسنا');
-      expect(seed.shortLocationLabel, 'المكان ما تحدد');
+      expect(seed.shortLocationLabel, 'المكان لم يُحدَّد');
     });
 
     test('builds structured location labels from legacy guest fields', () {

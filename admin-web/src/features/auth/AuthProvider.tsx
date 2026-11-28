@@ -86,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setChallenge(next);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'تعذر تسجيل الدخول.');
+      setError(err instanceof Error ? err.message : 'لم نتمكن من تسجيل الدخول.');
       throw err;
     } finally {
       setIsLoading(false);
@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(loggedInUser);
       setChallenge(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'تعذر التحقق بخطوتين.');
+      setError(err instanceof Error ? err.message : 'لم نتمكن من التحقق بخطوتين.');
       throw err;
     } finally {
       setIsLoading(false);

@@ -81,7 +81,7 @@ void main() {
         expect(controller.errorMessage, isNull);
         expect(controller.selectedContext?.contextKey, owner.contextKey);
         expect(controller.hasLoadedContexts, isTrue);
-        expect(controller.noticeMessage, contains('أنت بدون نت'));
+        expect(controller.noticeMessage, contains('أنت بلا اتصال'));
       },
     );
 
@@ -93,7 +93,7 @@ void main() {
 
       expect(controller.selectedContext, isNull);
       // Changed on purpose (Q-32): «ما وصلنا», without «الخادم».
-      expect(controller.errorMessage, contains('ما وصلنا'));
+      expect(controller.errorMessage, contains('لا اتصال الآن'));
       expect(controller.errorMessage, isNot(contains('الخادم')));
     });
 
@@ -117,7 +117,7 @@ void main() {
 
       expect(controller.selectedContext?.contextKey, contributor.contextKey);
       expect(controller.errorMessage, isNull);
-      expect(controller.noticeMessage, contains('أنت بدون نت'));
+      expect(controller.noticeMessage, contains('أنت بلا اتصال'));
     });
 
     test('a provider portal is still not opened offline', () async {
@@ -417,7 +417,7 @@ void main() {
         expect(harness.controller.contexts, [owner]);
         expect(harness.controller.selectedContext, owner);
         expect(harness.controller.errorMessage, isNull);
-        expect(harness.controller.noticeMessage, contains('أنت بدون نت'));
+        expect(harness.controller.noticeMessage, contains('أنت بلا اتصال'));
       },
     );
 
@@ -440,7 +440,7 @@ void main() {
         harness.controller.selectedContext?.contextKey,
         contributor.contextKey,
       );
-      expect(harness.controller.noticeMessage, contains('أنت بدون نت'));
+      expect(harness.controller.noticeMessage, contains('أنت بلا اتصال'));
     });
 
     test('a refusal that is not the network still closes a participant '

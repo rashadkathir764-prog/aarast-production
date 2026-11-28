@@ -53,7 +53,7 @@ export function reviewAlreadyReplied(): ConflictException {
   return new ConflictException({
     statusCode: 409,
     code: 'REVIEW_ALREADY_REPLIED',
-    message: 'رديت على هذا التقييم قبل، والرد يكون مرة وحدة.',
+    message: 'رددت على هذا التقييم من قبل، والرد مرة واحدة فقط.',
   });
 }
 
@@ -61,7 +61,7 @@ export function reviewHasReply(): ConflictException {
   return new ConflictException({
     statusCode: 409,
     code: 'REVIEW_HAS_REPLY',
-    message: 'المزود رد على هذا التقييم، فما يتعدّل. يقدر ينحذف.',
+    message: 'ردّ المزوّد على هذا التقييم، فلا يمكن تعديله. يمكن حذفه.',
   });
 }
 
@@ -69,9 +69,9 @@ export function reviewNotFound(): NotFoundException {
   return new NotFoundException('Review not found');
 }
 
-/** «4 نجوم», «نجمتين», «نجمة وحدة», the way p42 counts stars. */
+/** «4 نجوم», «نجمتان», «نجمة واحدة», the way p42 counts stars (said alone, nominative). */
 export function starsWords(rating: number): string {
-  if (rating === 1) return 'نجمة وحدة';
-  if (rating === 2) return 'نجمتين';
+  if (rating === 1) return 'نجمة واحدة';
+  if (rating === 2) return 'نجمتان';
   return `${rating} نجوم`;
 }

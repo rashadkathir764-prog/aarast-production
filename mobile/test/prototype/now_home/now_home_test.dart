@@ -183,18 +183,18 @@ const _freshSteps = [
     'id': 'setup:ADD_FIRST_COST',
     'type': 'ADD_FIRST_COST',
     'title': 'سجّل أول اتفاق',
-    'subtitle': 'القاعة أو الذهب أو الكسوة: أول رقم يخلي الباقي يبان',
+    'subtitle': 'القاعة أو الذهب أو الكسوة: بأول رقم يتضح الباقي.',
     'icon': 'wallet',
     'tone': 'info',
     'priority': 'NORMAL',
-    'actionLabel': 'أضف اتفاق',
+    'actionLabel': 'أضف اتفاقًا',
     'routeTarget': '/wedding-plans/$_planId/money/costs/create',
   },
   {
     'id': 'setup:ADD_GUESTS',
     'type': 'ADD_GUESTS',
     'title': 'ابدأ قائمة الضيوف',
-    'subtitle': 'العدد يحدد حجم القاعة وتكلفة الضيافة',
+    'subtitle': 'العدد يحدد حجم القاعة وتكلفة الضيافة.',
     'icon': 'people',
     'tone': 'info',
     'priority': 'NORMAL',
@@ -205,11 +205,11 @@ const _freshSteps = [
     'id': 'setup:REQUEST_QUOTE',
     'type': 'REQUEST_QUOTE',
     'title': 'اطلب أول عرض سعر',
-    'subtitle': 'الليالي تنحجز بدري، والعرض يعطيك سعر حقيقي بدل التخمين',
+    'subtitle': 'الليالي تُحجز مبكرًا، والعرض يعطيك سعرًا حقيقيًا بدل التخمين.',
     'icon': 'provider',
     'tone': 'info',
     'priority': 'NORMAL',
-    'actionLabel': 'شوف المزودين',
+    'actionLabel': 'افتح الدليل',
     'routeTarget': '/wedding-plans/$_planId/providers',
   },
 ];
@@ -641,9 +641,9 @@ void main() {
       ),
       h: 1000,
     );
-    // RA-MO-24: the hero says how many days are left («يومين على عرسك»);
+    // RA-MO-24: the hero says how many days are left («يومان على عرسك»);
     // the greeting above it does not say it again.
-    expect(find.textContaining('يومين'), findsOneWidget);
+    expect(find.textContaining('يومان'), findsOneWidget);
     expect(find.text('أهلًا محمد'), findsOneWidget);
   });
 
@@ -796,9 +796,9 @@ void main() {
           // The screen's own words and colour (wedding_plan_dashboard_screen
           // `aarast-home-error`); this shot used to draw a red state with
           // words the app never shows (RA-TS-16).
-          title: 'ما قدرنا نجيب خطتك',
+          title: 'لم نتمكن من تحميل خطتك',
           message: aarastBackendConnectionErrorMessage,
-          actionLabel: 'جرّب مرة ثانية',
+          actionLabel: 'أعد المحاولة',
           onAction: () {},
         ),
       ),
@@ -876,7 +876,7 @@ void main() {
       shell(dash(_active, now), top: const OfflineStatusBanner()),
       providers: await syncProviders(SyncState.syncError, 2, 1),
       act: () async {
-        await tester.tap(find.byTooltip('شوف التغييرات اللي تنتظر'));
+        await tester.tap(find.byTooltip('اعرض التغييرات المنتظرة'));
         await tester.pump(const Duration(milliseconds: 500));
         await tester.pump(const Duration(milliseconds: 500));
         // The rows are the queue's own words (RA-TS-19): money and tasks.

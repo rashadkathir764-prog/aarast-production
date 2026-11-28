@@ -130,7 +130,7 @@ void main() {
       // RA-MO-149: the bell's dot is the summary's unread count, and reading
       // the notices is not a write that rereads the summary: back from the
       // list the dot stayed red until the next pull to refresh.
-      final bell = find.byTooltip('التنبيهات');
+      final bell = find.byTooltip('الإشعارات');
       await tester.ensureVisible(bell);
       await tester.pumpAndSettle();
       await tester.tap(bell);

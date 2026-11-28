@@ -80,7 +80,7 @@ class FundingProvider extends ChangeNotifier with SessionScopedNotifier {
       },
       describe: (error) => error is ApiException
           ? error.message
-          : 'ما قدرنا نجيب مصادر الفلوس الحين.',
+          : 'لم نتمكن من تحميل مصادر المال الآن.',
     );
   }
 
@@ -229,8 +229,8 @@ class FundingProvider extends ChangeNotifier with SessionScopedNotifier {
       return false;
     } catch (_) {
       _errorMessage = ReaderVoice.say(
-        'ما انحفظ التغيير الحين. جرّب مرة ثانية.',
-        'ما انحفظ التغيير الحين. جرّبي مرة ثانية.',
+        'لم يُحفظ التغيير الآن. أعد المحاولة.',
+        'لم يُحفظ التغيير الآن. أعيدي المحاولة.',
       );
       return false;
     } finally {

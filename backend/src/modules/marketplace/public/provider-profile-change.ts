@@ -104,11 +104,11 @@ export function profileChangeDecisionNotice(
   if (decision === 'APPROVED') {
     return {
       title: 'وافقنا على تعديل ملفك',
-      body: `تعديل ${subject} صار ظاهر للعرسان.`,
+      body: `صار تعديل ${subject} ظاهرًا للعرسان.`,
     };
   }
   return {
-    title: 'ما وافقنا على تعديل ملفك',
-    body: `تعديل ${subject} ما نزل، وملفك باقي مثل ما كان. السبب: ${reason ?? ''}`,
+    title: 'لم نوافق على تعديل ملفك',
+    body: `لم يُنشر تعديل ${subject}، وبقي ملفك كما كان. السبب: ${reason ?? ''}`,
   };
 }

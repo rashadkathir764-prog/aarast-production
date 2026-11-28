@@ -50,7 +50,7 @@ class _BookingLine extends StatelessWidget {
     final line = booking.confirmed
         ? (day == null ? 'محجوز' : formatArabicWeekdayDayMonth(day))
         : 'ينتظر تأكيدهم';
-    final name = booking.businessName.isEmpty ? 'مزود' : booking.businessName;
+    final name = booking.businessName.isEmpty ? 'مزوّد' : booking.businessName;
     final service = booking.serviceTitle ?? booking.categoryName ?? name;
     return Semantics(
       label: '$name، $line، ${booking.confirmed ? 'محجوز' : 'ينتظر'}',

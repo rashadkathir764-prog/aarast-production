@@ -78,7 +78,7 @@ void main() {
   ) async {
     final gateway = _CountingGateway(failures: 1, holdAfterFailures: true);
     final controller = await failedOnce(tester, gateway);
-    expect(find.text('نحاول مرة ثانية'), findsOneWidget);
+    expect(find.text('نحاول مجددًا'), findsOneWidget);
 
     unawaited(controller.refresh());
     await tester.pump();
@@ -125,12 +125,12 @@ void main() {
     await tester.pump();
     expect(gateway.calls, 3);
     expect(find.byType(AarastErrorState), findsOneWidget);
-    expect(find.text('جرّب مرة ثانية'), findsOneWidget);
+    expect(find.text('أعد المحاولة'), findsOneWidget);
 
     // Nothing more is tried by itself; the button still tries.
     await tester.pump(const Duration(seconds: 10));
     expect(gateway.calls, 3);
-    await tester.tap(find.text('جرّب مرة ثانية'));
+    await tester.tap(find.text('أعد المحاولة'));
     await tester.pump();
     await tester.pump();
     expect(gateway.calls, 4);

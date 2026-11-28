@@ -169,11 +169,11 @@ class _BudgetCategoryFormScreenState extends State<BudgetCategoryFormScreen> {
                 const SizedBox(height: AarastV3Space.x3),
                 JourneyTextField(
                   key: const ValueKey('money-category-form-amount'),
-                  label: context.say('كم تتوقع يكلف؟', 'كم تتوقعين يكلف؟'),
-                  hint: context.say(
-                    'تقدر تتركه لبعدين',
-                    'تقدرين تتركينه لبعدين',
+                  label: context.say(
+                    'كم تتوقع أن يكلّف؟',
+                    'كم تتوقعين أن يكلّف؟',
                   ),
+                  hint: context.say('يمكنك تأجيله', 'يمكنكِ تأجيله'),
                   controller: _amountController,
                   large: true,
                   keyboardType: TextInputType.number,
@@ -196,8 +196,8 @@ class _BudgetCategoryFormScreenState extends State<BudgetCategoryFormScreen> {
                   const SizedBox(height: AarastV3Space.x3),
                   JourneyNote(
                     text: context.say(
-                      'الذهب ما يظهر في خطتك إلا لأنك أضفته.',
-                      'الذهب ما يظهر في خطتك إلا لأنك أضفتيه.',
+                      'الذهب لا يظهر في خطتك إلا لأنك أضفته.',
+                      'الذهب لا يظهر في خطتك إلا لأنكِ أضفتِه.',
                     ),
                     icon: LucideIcons.gem,
                     color: AarastV3Color.brandAccentStrong,
@@ -245,7 +245,7 @@ class _BudgetCategoryFormScreenState extends State<BudgetCategoryFormScreen> {
           ? 'عندك بند بهذا الاسم'
           : null;
       _amountError = _amountController.text.trim().isNotEmpty && _amount == null
-          ? 'المبلغ مش صحيح'
+          ? 'المبلغ غير صحيح'
           : null;
     });
     return _nameError == null && _amountError == null;
@@ -267,7 +267,7 @@ class _BudgetCategoryFormScreenState extends State<BudgetCategoryFormScreen> {
       if (createdId == null) {
         AarastToast.showError(
           context,
-          provider.errorMessage ?? 'ما انضاف البند',
+          provider.errorMessage ?? 'لم يُضف البند',
         );
         return;
       }
@@ -282,7 +282,7 @@ class _BudgetCategoryFormScreenState extends State<BudgetCategoryFormScreen> {
         if (!estimated) {
           AarastToast.showError(
             context,
-            'انضاف البند، وما انحفظ التقدير. ${provider.errorMessage ?? ''}'
+            'أُضيف البند، ولم يُحفظ التقدير. ${provider.errorMessage ?? ''}'
                 .trim(),
           );
         }
@@ -316,7 +316,7 @@ class _BudgetCategoryFormScreenState extends State<BudgetCategoryFormScreen> {
     }
     if (!mounted) return;
     if (!saved) {
-      AarastToast.showError(context, provider.errorMessage ?? 'ما انحفظ البند');
+      AarastToast.showError(context, provider.errorMessage ?? 'لم يُحفظ البند');
       return;
     }
     await _draft?.clear();

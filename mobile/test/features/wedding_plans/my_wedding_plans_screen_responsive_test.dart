@@ -67,7 +67,7 @@ void main() {
     // shared-plans link and the empty-state card are gone.
     expect(find.text('خططك'), findsOneWidget);
     expect(find.text('خطة جديدة'), findsOneWidget);
-    expect(find.textContaining('تقدر تفتح أكثر من خطة'), findsOneWidget);
+    expect(find.textContaining('يمكنك فتح أكثر من خطة'), findsOneWidget);
     final exception = tester.takeException();
     expect(
       exception,

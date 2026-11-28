@@ -6,7 +6,7 @@ import '../../../core/utils/arabic_count.dart';
 /// Rashad 2026-11-17: the provider's path wears the plan's hero, the
 /// home's own look and size (JourneyPlanHero). The new requests waiting for
 /// his answer are the big figure; one and two are said in their word, as
-/// the home says «يومين على عرسك». Said for a provider of any gender
+/// the home says «يومان على عرسك». Said for a provider of any gender
 /// (critique ب3). The home and the requests tab give their own [subtitle]
 /// and [tag].
 class ProviderWaitingHero extends StatelessWidget {
@@ -43,14 +43,15 @@ class ProviderWaitingHero extends StatelessWidget {
 /// ردك», «طلبين ينتظرون ردك», «طلبات تنتظر ردك» after 3 to 10, «طلب ينتظر
 /// ردك» after 11 and on.
 String providerWaitingWords(int waiting) => switch (waiting) {
-  0 => 'ما فيه طلب ينتظر ردك',
+  0 => 'لا طلب ينتظر ردك',
   1 => 'طلب ينتظر ردك',
-  2 => 'طلبين ينتظرون ردك',
+  2 => 'طلبان ينتظران ردك',
   _ => arabicCountWord(
     waiting,
     one: 'طلب ينتظر ردك',
-    two: 'طلبين ينتظرون ردك',
+    two: 'طلبان ينتظران ردك',
     few: 'طلبات تنتظر ردك',
-    many: 'طلب ينتظر ردك',
+    many: 'طلبًا ينتظر ردك',
+    other: 'طلب ينتظر ردك',
   ),
 };

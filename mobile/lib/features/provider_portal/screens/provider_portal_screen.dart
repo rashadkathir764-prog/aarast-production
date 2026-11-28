@@ -281,7 +281,7 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
   Future<void> _resubmit() async {
     final sent = await _step(
       (dashboard) => dashboard.resubmitApplication(),
-      fallback: 'ما قدرنا نرسل التعديل. مرة ثانية غالبًا تمشي.',
+      fallback: 'لم نتمكن من إرسال التعديل. أعد المحاولة.',
     );
     if (!mounted || !sent) return;
     AarastToast.showSuccess(
@@ -317,7 +317,7 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
       } else {
         AarastToast.showError(
           context,
-          dashboard.portfolioError ?? 'ما انحفظت الصور، ومرة ثانية غالبًا تمشي.',
+          dashboard.portfolioError ?? 'لم تُحفظ الصور. أعد المحاولة.',
         );
       }
     } finally {
@@ -330,7 +330,7 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
     unawaited(
       _step(
         (dashboard) => dashboard.reopenApplication(),
-        fallback: 'ما قدرنا نفتح ملفك للتعديل. مرة ثانية غالبًا تمشي.',
+        fallback: 'لم نتمكن من فتح ملفك للتعديل. أعد المحاولة.',
       ),
     );
   }
@@ -366,7 +366,7 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
     final service = context.read<ProviderDashboardProvider>().joiningService;
     final picked = await providerPickOption(
       context,
-      title: 'ايش يتعدّل؟',
+      title: 'ماذا تعدّل؟',
       keyPrefix: 'provider-pending-edit-option',
       options: [
         ('profile', 'بيانات ملفك'),
@@ -406,7 +406,7 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
     if (picked == null || picked == current || !mounted) return;
     await _step(
       (dashboard) => dashboard.updateProfileCategory(picked),
-      fallback: 'ما قدرنا نغيّر القسم. مرة ثانية غالبًا تمشي.',
+      fallback: 'لم نتمكن من تغيير القسم. أعد المحاولة.',
     );
   }
 
@@ -428,8 +428,7 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
         );
         return saved
             ? null
-            : dashboard.errorMessage ??
-                  'ما قدرنا نحفظ خدمتك. مرة ثانية غالبًا تمشي.';
+            : dashboard.errorMessage ?? 'لم نتمكن من حفظ خدمتك. أعد المحاولة.';
       },
     );
   }
@@ -459,7 +458,10 @@ class _ProviderOperationsUnavailable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const copy = ('حسابك كمزود مش متاح الحين', 'السحب لتحت يحدّث حالة حسابك.');
+    const copy = (
+      'حسابك كمزوّد غير متاح الآن',
+      'اسحب للأسفل لتحديث حالة حسابك.',
+    );
     return RefreshIndicator(
       color: AarastV3Color.primary,
       onRefresh: context.read<ProviderDashboardProvider>().loadDashboard,

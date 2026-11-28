@@ -41,11 +41,10 @@ class _ProviderWithdrawSheetState extends State<_ProviderWithdrawSheet> {
   Widget build(BuildContext context) {
     final first = providerFirstName(providerCustomerName(widget.quote));
     return JourneySheetBody(
-      title: 'تسحب عرضك ل$first؟',
+      title: 'سحب عرضك ل$first؟',
       children: [
         Text(
-          'يقفل العرض ويوصل $first سطر هادي إنه ما عاد متاح. '
-          'ويرجع الطلب عندك في «جديد»، و7 أيام لعرض جديد أو اعتذار.',
+          'يُغلق العرض ويصل $first سطر هادئ بأنه لم يعد متاحًا. ويعود الطلب عندك إلى «جديد»، ولك 7 أيام لعرض جديد أو اعتذار.',
           style: JourneyType.of(JourneyType.body, height: AarastV3Line.reading),
         ),
         if (_error case final error?) ...[
@@ -70,7 +69,7 @@ class _ProviderWithdrawSheetState extends State<_ProviderWithdrawSheet> {
         const SizedBox(height: AarastV3Space.x2),
         JourneyButton.quiet(
           key: const Key('provider-offer-withdraw-keep'),
-          label: 'لا، خلّه',
+          label: 'لا، أبقِه',
           expand: true,
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
         ),
@@ -90,12 +89,11 @@ class _ProviderWithdrawSheetState extends State<_ProviderWithdrawSheet> {
       setState(() {
         _busy = false;
         _error =
-            dashboard.errorMessage ??
-            'ما قدرنا نسحب العرض. مرة ثانية غالبًا تمشي.';
+            dashboard.errorMessage ?? 'لم نتمكن من سحب العرض. أعد المحاولة.';
       });
       return;
     }
-    AarastToast.showSuccess(context, 'انسحب العرض.');
+    AarastToast.showSuccess(context, 'سُحب العرض.');
     Navigator.of(context).pop(true);
   }
 }

@@ -135,7 +135,7 @@ class _BudgetFigures extends StatelessWidget {
         if (mahr != null && !inside && hasBudget) ...[
           const SizedBox(height: AarastV3Space.x3),
           Text(
-            'المهر ${money(mahr.total)}، برّا الميزانية',
+            'المهر ${money(mahr.total)}، خارج الميزانية',
             key: const ValueKey('money-share-mahr-line'),
             style: JourneyType.of(
               JourneyType.small,

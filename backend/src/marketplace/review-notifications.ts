@@ -49,8 +49,8 @@ export function reviewRepliedNotification(args: {
     priority: NotificationPriority.NORMAL,
     title: `رد ${args.providerName} على تقييمك`,
     body: gendered(
-      "رده تحت تقييمك في صفحته، وتقدر تشوفه هناك.",
-      "رده تحت تقييمك في صفحته، وتقدرين تشوفينه هناك.",
+      "رده تحت تقييمك في صفحته، ويمكنك الاطلاع عليه هناك.",
+      "رده تحت تقييمك في صفحته، ويمكنك الاطلاع عليه هناك.",
     ),
     entityType: "provider_review",
     entityId: args.reviewId,

@@ -329,7 +329,7 @@ export class WeddingPlansService {
         throw new ForbiddenException({
           statusCode: 403,
           code: "PLAN_PERSONA_OWNER_ONLY",
-          message: "صاحب الخطة بس يغيّر هذا.",
+          message: "يغيّر هذا صاحب الخطة فقط.",
         });
       }
       // D112 (Q-1): the persona decides which side of the mahr the plan
@@ -345,7 +345,7 @@ export class WeddingPlansService {
           statusCode: 409,
           code: "PLAN_PERSONA_LOCKED",
           message:
-            "ما يتغير عريس أو عروسة بعد ما يتسجّل في الخطة مال أو مهر.",
+            "لا تتغير الخطة بين عريس وعروس بعد أن يُسجَّل فيها مال أو مهر.",
         });
       }
       const location =
@@ -463,7 +463,7 @@ export class WeddingPlansService {
         throw new ForbiddenException({
           statusCode: 403,
           code: "PLAN_ARCHIVE_OWNER_ONLY",
-          message: "أرشفة الخطة لصاحبها بس.",
+          message: "أرشفة الخطة لصاحبها فقط.",
         });
       }
       const archivedAt = new Date();
@@ -877,7 +877,7 @@ export class WeddingPlansService {
       const sharedNote =
         sharesWith === undefined
           ? null
-          : `رقمه نفس رقم ${sharesWith}: ${givenPhone}`;
+          : `رقمه مطابق لرقم ${sharesWith}: ${givenPhone}`;
       const keptNotes =
         sharedNote === null
           ? notes
@@ -1107,7 +1107,7 @@ export class WeddingPlansService {
         message:
           plan.importPayloadHash === null
             ? "حُفظت خطتك في حسابك من محاولة سابقة، ولا يمكننا التأكد أنها مطابقة لما على الجوال الآن."
-            : "خطتك انحفظت في حسابك من محاولة قبل، وتغيّرت على الجوال بعدها.",
+            : "حُفظت خطتك في حسابك من محاولة سابقة، وتغيّرت على الجوال بعدها.",
       });
     }
     return this.buildImportResponse(plan, currentUser, true);
@@ -1233,7 +1233,7 @@ export class WeddingPlansService {
       throw new BadRequestException({
         statusCode: 400,
         code: "WEDDING_DATE_IN_PAST",
-        message: "يوم العرس ما يكون قبل اليوم.",
+        message: "يوم العرس لا يكون قبل اليوم.",
       });
     }
     return day;

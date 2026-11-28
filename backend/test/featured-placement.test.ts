@@ -289,9 +289,9 @@ test('a recorded placement keeps who and the note, no amount, and tells the prov
   assert.equal('amount' in response, false);
   assert.equal(notices.length, 1);
   assert.equal(notices[0].userId, 'owner-1');
-  assert.equal(notices[0].title, 'تفعّل ظهورك المميز');
+  assert.equal(notices[0].title, 'فُعّل ظهورك المميز');
   // The truth: he comes up with the featured, not «أول في قسمك ومدينتك».
-  assert.ok(notices[0].body.includes('يطلع مع المميزين أول'));
+  assert.ok(notices[0].body.includes('يظهر ملفك أولًا مع المميزين'));
   assert.equal(notices[0].body.includes('قسمك ومدينتك'), false);
   assert.equal(notices[0].data.recipientAudience, 'PROVIDER');
   assert.equal(notices[0].dedupeKey, 'featured-period:period-1:granted');
@@ -445,7 +445,7 @@ test('the hourly job tells a booked start once, warns only a run longer than a w
     notices.map((notice) => [notice.entityId, notice.title]),
     [
       ['booked', 'بدأ ظهورك المميز'],
-      ['alone', 'ظهورك المميز ينتهي قريب'],
+      ['alone', 'ظهورك المميز ينتهي قريبًا'],
     ],
   );
   assert.deepEqual([first.started, first.warned, first.ended], [1, 1, 0]);
@@ -464,8 +464,8 @@ test('the hourly job tells a booked start once, warns only a run longer than a w
   assert.equal(notices.some((notice) => notice.entityId === 'first' || notice.entityId === 'renewal'), false);
   // The hidden one ended: told the truth, not «يظهر عادي».
   const hiddenEnd = notices.find((notice) => notice.entityId === 'hidden');
-  assert.equal(hiddenEnd?.title, 'خلص ظهورك المميز');
-  assert.equal(hiddenEnd?.body.includes('يظهر عادي'), false);
+  assert.equal(hiddenEnd?.title, 'انتهى ظهورك المميز');
+  assert.equal(hiddenEnd?.body.includes('ظهورًا عاديًا'), false);
 });
 
 test('the provider reads where his run of renewals really ends', async () => {
@@ -554,7 +554,7 @@ test('the list never badges a row of the regular group (an unclaimed listing wit
 test('what the hourly job says is true for where the provider stands', () => {
   const started = noticeMessage('started', '2026-12-31', true)!;
   assert.equal(started.title, 'بدأ ظهورك المميز');
-  assert.ok(started.body.includes('يطلع مع المميزين أول'));
+  assert.ok(started.body.includes('يظهر ملفك أولًا مع المميزين'));
   assert.ok(noticeMessage('started', '2026-12-31', false)!.body.includes('لا يظهر للعرسان'));
   // RA-BE-32 (D96): this asked the ending notice to say «لو تبي تجدده كلّم
   // فريق اعّرست», a sale outside Google Play's billing, and the ended one
@@ -566,10 +566,10 @@ test('what the hourly job says is true for where the provider stands', () => {
   // Not in the customers' list: nothing to say.
   assert.equal(noticeMessage('ending', '2026-12-31', false), null);
   const endedShown = noticeMessage('ended', '2026-12-31', true)!;
-  assert.ok(endedShown.body.includes('يظهر عادي'));
+  assert.ok(endedShown.body.includes('ظهورًا عاديًا'));
   assert.equal(/تجدده|جدّده|ترجع مميز/.test(endedShown.body), false);
   const endedHidden = noticeMessage('ended', '2026-12-31', false)!;
-  assert.equal(endedHidden.body.includes('يظهر عادي'), false);
+  assert.equal(endedHidden.body.includes('ظهورًا عاديًا'), false);
   assert.equal(endedHidden.body.includes('ترجع مميز'), false);
 });
 
@@ -594,11 +594,11 @@ test('an administrator stops an active placement or cancels a booked one; one th
   const stopped = await active.service.end(admin, 'period-1', { note: 'طلب يوقفها' });
   assert.equal(stopped.state, 'ENDED');
   assert.equal(active.ended[0].endedById, admin.id);
-  assert.equal(active.notices[0].title, 'وقّفنا ظهورك المميز');
+  assert.equal(active.notices[0].title, 'أوقفنا ظهورك المميز');
   // The note is added to the standard sentence, never instead of it.
   assert.equal(
     active.notices[0].body,
-    'من اليوم ملفك يظهر عادي. لو عندك سؤال كلّم فريق اعّرست.\nملاحظة الفريق: طلب يوقفها',
+    'من اليوم يظهر ملفك ظهورًا عاديًا. إن كان عندك سؤال فتواصل مع فريق اعّرست.\nملاحظة الفريق: طلب يوقفها',
   );
   assert.equal(stopped.providerShown, true);
 
@@ -606,8 +606,8 @@ test('an administrator stops an active placement or cancels a booked one; one th
     period: { ...base, startsAt: new Date(Date.now() + 5 * day), endsAt: new Date(Date.now() + 9 * day) },
   });
   await booked.service.end(admin, 'period-1', {});
-  assert.equal(booked.notices[0].title, 'لغينا ظهورك المميز');
-  assert.ok(booked.notices[0].body.includes('انلغى'));
+  assert.equal(booked.notices[0].title, 'ألغينا ظهورك المميز');
+  assert.ok(booked.notices[0].body.includes('أُلغي'));
   assert.equal(booked.notices[0].body.includes('ملاحظة الفريق'), false);
 
   // Stopped while he is not in the customers' list: «يظهر عادي» would be untrue.
@@ -616,7 +616,7 @@ test('an administrator stops an active placement or cancels a booked one; one th
     period: { ...base, startsAt: new Date(Date.now() - day), endsAt: new Date(Date.now() + 9 * day) },
   });
   const hiddenStop = await hidden.service.end(admin, 'period-1', {});
-  assert.equal(hidden.notices[0].body.includes('يظهر عادي'), false);
+  assert.equal(hidden.notices[0].body.includes('ظهورًا عاديًا'), false);
   assert.equal(hiddenStop.providerShown, false);
 
   const over = placements({

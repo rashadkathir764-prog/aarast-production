@@ -182,7 +182,7 @@ void main() {
     expect(find.text('حدّد ميزانية تقريبية'), findsNothing);
     expect(find.text('أضف أول بند'), findsNothing);
     expect(find.text('أضف أول مهمة'), findsNothing);
-    expect(find.text('ما فيه شي مستعجل'), findsOneWidget);
+    expect(find.text('لا شيء مستعجل'), findsOneWidget);
   });
 
   testWidgets('a phone plan with its budget asks for the first agreement', (
@@ -247,7 +247,7 @@ void main() {
     expect(listed, 0);
   });
 
-  testWidgets('a suggestion is answered «ما أحتاجها» or «بعدين»', (
+  testWidgets('a suggestion is answered «لا أحتاجه» or «لاحقًا»', (
     tester,
   ) async {
     final answers = <String>[];
@@ -267,7 +267,7 @@ void main() {
 
     // Changed on purpose (Rashad 2026-11-17): the open items are one card,
     // a row each; the two answers sit behind the row's «⋯».
-    expect(find.text('ما اتفقت عليه بعد'), findsOneWidget);
+    expect(find.text('ما لم تتفق عليه بعد'), findsOneWidget);
     await _tapVisible(
       tester,
       find.byKey(const ValueKey('aarast-dashboard-suggestion-VENUE-more')),
@@ -283,8 +283,8 @@ void main() {
       find.byKey(const ValueKey('aarast-dashboard-suggestion-PHOTO-more')),
     );
     // RA-MO-164: each answer is heard with the item it answers.
-    expect(find.bySemanticsLabel('ما أحتاج التصوير'), findsOneWidget);
-    expect(find.bySemanticsLabel('التصوير بعدين'), findsOneWidget);
+    expect(find.bySemanticsLabel('لا أحتاج التصوير'), findsOneWidget);
+    expect(find.bySemanticsLabel('التصوير لاحقًا'), findsOneWidget);
     await _tapVisible(
       tester,
       find.byKey(const ValueKey('aarast-dashboard-suggestion-PHOTO-later')),
@@ -356,7 +356,7 @@ void main() {
     expect(find.text('الصالة'), findsOneWidget);
     expect(find.text('الفستان'), findsOneWidget);
     expect(find.text('القاعة'), findsNothing);
-    expect(find.text('ما اتفقتِ مع أحد بعد'), findsWidgets);
+    expect(find.text('لم تتفقي مع أحد بعد'), findsWidgets);
     // The row carries the key now that the items share one card.
     final row = tester.widget<JourneyListRow>(
       find.byKey(const ValueKey('aarast-dashboard-suggestion-VENUE')),

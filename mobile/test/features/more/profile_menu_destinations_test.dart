@@ -28,7 +28,7 @@ void main() {
 
     expect(find.text('حسابي'), findsOneWidget);
     expect(find.text('شكل التطبيق'), findsOneWidget);
-    expect(find.text('التاريخ الهجري جنب الميلادي'), findsOneWidget);
+    expect(find.text('التاريخ الهجري بجانب الميلادي'), findsOneWidget);
     expect(find.text('خط كبير'), findsOneWidget);
     expect(find.text('توفير البيانات'), findsOneWidget);
     expect(find.text('أخفِ المبالغ'), findsOneWidget);
@@ -42,7 +42,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('تسجيل الدخول'), findsOneWidget);
-    expect(find.text('اطلع من حسابك'), findsNothing);
+    expect(find.text('اخرج من حسابك'), findsNothing);
     expect(find.byTooltip('تعديل صورة الحساب'), findsNothing);
   });
 
@@ -72,21 +72,21 @@ void main() {
     expect(find.text('تغيير رقم الجوال'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('اطلع من حسابك'),
+      find.text('اخرج من حسابك'),
       320,
       scrollable: find.byType(Scrollable).first,
     );
     // w40 «الخصوصية» (D63, L8) in the account's group.
     expect(find.byKey(const ValueKey('account-privacy')), findsOneWidget);
-    await tester.ensureVisible(find.text('اطلع من حسابك'));
+    await tester.ensureVisible(find.text('اخرج من حسابك'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('اطلع من حسابك'));
+    await tester.tap(find.text('اخرج من حسابك'));
     await tester.pumpAndSettle();
     // g11 (D26): out of this phone, and «رجوع». The account's deletion is not
     // here (RA-MO-329): leaving a phone and erasing an account sat in one
     // sheet, «نهائيًا» beside «تقدر تتراجع»; it lives under «الخصوصية».
     expect(find.text('اخرج من هذا الجوال'), findsOneWidget);
-    expect(find.text('خطتك تبقى، وترجع لها برقمك'), findsOneWidget);
+    expect(find.text('خطتك تبقى، وتعود إليها برقمك'), findsOneWidget);
     expect(find.text('احذف حسابي نهائيًا'), findsNothing);
     expect(find.byKey(const ValueKey('account-delete-account')), findsNothing);
     expect(find.byKey(const ValueKey('account-logout-unsent')), findsNothing);
@@ -99,18 +99,18 @@ void main() {
     await tester.pumpWidget(harness.widget);
     await _settleEntry(tester);
     await tester.scrollUntilVisible(
-      find.text('اطلع من حسابك'),
+      find.text('اخرج من حسابك'),
       320,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.ensureVisible(find.text('اطلع من حسابك'));
+    await tester.ensureVisible(find.text('اخرج من حسابك'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('اطلع من حسابك'));
+    await tester.tap(find.text('اخرج من حسابك'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('account-logout-unsent')), findsOneWidget);
     expect(find.textContaining('تغيير واحد'), findsOneWidget);
-    expect(find.text('خطتك تبقى، بس اللي ما وصل يضيع'), findsOneWidget);
+    expect(find.text('خطتك تبقى، لكن ما لم يصل يضيع'), findsOneWidget);
   });
 
   testWidgets('the look switches are kept on the phone', (tester) async {

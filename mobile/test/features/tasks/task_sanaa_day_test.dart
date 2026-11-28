@@ -42,7 +42,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final tomorrow = tester.widget<JourneyListRow>(
-      find.byKey(const ValueKey('task-postpone-بكرة')),
+      find.byKey(const ValueKey('task-postpone-غدًا')),
     );
     expect(
       tomorrow.subtitle,

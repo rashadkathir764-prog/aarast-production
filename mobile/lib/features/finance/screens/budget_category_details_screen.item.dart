@@ -102,7 +102,7 @@ class _ItemGlance extends StatelessWidget {
       );
       final rest = moneyValue(item?.estimateLeft);
       if (gap == 0) {
-        against = 'على قد $word';
+        against = 'يطابق $word';
       } else if (gap > 0) {
         against = 'أكثر من $word بـ${money(gap)}';
         againstColour = AarastV3Color.danger;
@@ -110,7 +110,7 @@ class _ItemGlance extends StatelessWidget {
         against = [
           'أقل من $word بـ${money(-gap)}.',
           if (rest > 0)
-            'باقي التقدير (${money(rest)}) محسوب في تكلفة العرس، ${context.ownerDid('ولو خلص البند عدّل التقدير.', 'ولو خلص البند عدّلي التقدير.', groom: 'لين يخلص البند.', bride: 'لين يخلص البند.')}',
+            'باقي التقدير (${money(rest)}) محسوب في تكلفة العرس، ${context.ownerDid('وإن اكتمل البند فعدّل التقدير.', 'وإن اكتمل البند فعدّلي التقدير.', groom: 'حتى يكتمل البند.', bride: 'حتى يكتمل البند.')}',
         ].join(' ');
       }
     }
@@ -118,7 +118,7 @@ class _ItemGlance extends StatelessWidget {
         ? JourneyButton(
             key: const ValueKey('item-pay'),
             label: mahr
-                ? context.say('سلّم من الباقي', 'سلّمي من الباقي')
+                ? context.say('سلّم من المتبقي', 'سلّمي من المتبقي')
                 : context.say('سجّل دفعة', 'سجّلي دفعة'),
             onPressed: onPay,
           )
@@ -131,7 +131,7 @@ class _ItemGlance extends StatelessWidget {
         : agreements == 0 && onAgreement != null
         ? JourneyButton(
             key: const ValueKey('item-agreement'),
-            label: context.say('سجّل اتفاق', 'سجّلي اتفاق'),
+            label: context.say('سجّل اتفاقًا', 'سجّلي اتفاقًا'),
             onPressed: onAgreement,
           )
         : null;
@@ -139,7 +139,7 @@ class _ItemGlance extends StatelessWidget {
       if (agreements == 0 && onOffers != null && onAgreement != null)
         JourneyTextAction(
           key: const ValueKey('item-agreement'),
-          label: context.say('سجّل اتفاق', 'سجّلي اتفاق'),
+          label: context.say('سجّل اتفاقًا', 'سجّلي اتفاقًا'),
           icon: LucideIcons.plus,
           color: context.accent.primary,
           onPressed: onAgreement,
@@ -147,7 +147,7 @@ class _ItemGlance extends StatelessWidget {
       if (onExpense != null)
         JourneyTextAction(
           key: const ValueKey('item-expense'),
-          label: context.say('مصروف دفعته', 'مصروف دفعتيه'),
+          label: context.say('مصروف دفعته', 'مصروف دفعتِه'),
           icon: LucideIcons.plus,
           color: context.accent.primary,
           onPressed: onExpense,
@@ -157,7 +157,7 @@ class _ItemGlance extends StatelessWidget {
           key: const ValueKey('item-estimate'),
           label: own
               ? context.say('عدّل التقدير', 'عدّلي التقدير')
-              : context.say('حط تقدير', 'حطي تقدير'),
+              : context.say('ضع تقديرًا', 'ضعي تقديرًا'),
           icon: LucideIcons.pencil,
           color: context.accent.primary,
           onPressed: onEstimate,
@@ -183,8 +183,8 @@ class _ItemGlance extends StatelessWidget {
                       context.ownerDid(
                         'سلّمت',
                         'سلّمتِ',
-                        groom: 'انسلّم',
-                        bride: 'انسلّم',
+                        groom: 'سُلّم',
+                        bride: 'سُلّم',
                       ),
                       money(paid),
                     )
@@ -201,12 +201,12 @@ class _ItemGlance extends StatelessWidget {
             const SizedBox(height: AarastV3Space.x3),
             pair(
               mahr
-                  ? stat('باقي', money(left), strong: true)
-                  : stat('اندفع', money(paid)),
+                  ? stat('المتبقي', money(left), strong: true)
+                  : stat('المدفوع', money(paid)),
               mahr
                   ? const SizedBox.shrink()
                   : stat(
-                      'باقي',
+                      'المتبقي',
                       money(left),
                       key: const ValueKey('item-left'),
                       strong: true,
@@ -246,20 +246,20 @@ class _ItemGlance extends StatelessWidget {
             Text(
               estimate == null
                   ? context.ownerDid(
-                      'ما اتفقت مع أحد بعد، وما له تقدير، فما دخل في تكلفة العرس.',
-                      'ما اتفقتِ مع أحد بعد، وما له تقدير، فما دخل في تكلفة العرس.',
+                      'لم تتفق مع أحد بعد، ولا تقدير له، فلم يدخل في تكلفة العرس.',
+                      'لم تتفقي مع أحد بعد، ولا تقدير له، فلم يدخل في تكلفة العرس.',
                       groom:
-                          'ما في اتفاق بعد، وما له تقدير، فما دخل في تكلفة العرس.',
+                          'لا اتفاق بعد، ولا تقدير له، فلم يدخل في تكلفة العرس.',
                       bride:
-                          'ما في اتفاق بعد، وما له تقدير، فما دخل في تكلفة العرس.',
+                          'لا اتفاق بعد، ولا تقدير له، فلم يدخل في تكلفة العرس.',
                     )
                   : context.ownerDid(
-                      'ما اتفقت مع أحد بعد. التقدير يدخل في تكلفة العرس ومقابل الميزانية، وما ينحسب عليك.',
-                      'ما اتفقتِ مع أحد بعد. التقدير يدخل في تكلفة العرس ومقابل الميزانية، وما ينحسب عليكِ.',
+                      'لم تتفق مع أحد بعد. التقدير يدخل في تكلفة العرس ويُقارن بالميزانية، ولا يُحسب عليك.',
+                      'لم تتفقي مع أحد بعد. التقدير يدخل في تكلفة العرس ويُقارن بالميزانية، ولا يُحسب عليكِ.',
                       groom:
-                          'ما في اتفاق بعد. التقدير يدخل في تكلفة العرس ومقابل الميزانية.',
+                          'لا اتفاق بعد. التقدير يدخل في تكلفة العرس ويُقارن بالميزانية.',
                       bride:
-                          'ما في اتفاق بعد. التقدير يدخل في تكلفة العرس ومقابل الميزانية.',
+                          'لا اتفاق بعد. التقدير يدخل في تكلفة العرس ويُقارن بالميزانية.',
                     ),
               style: JourneyType.of(
                 JourneyType.small,
@@ -321,10 +321,10 @@ class _AgreementRow extends StatelessWidget {
         if (cost.isPrivate) 'خاص بك',
         if (cost.isExpense) 'مصروف',
         if (cost.agreementDate case final day?)
-          '${cost.isExpense ? 'اندفع' : 'من'} ${formatArabicDayMonth(day)}',
+          '${cost.isExpense ? 'دُفع' : 'من'} ${formatArabicDayMonth(day)}',
         if (group != null && !group.ownerMoney)
           'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: profile.readerIsOwner)}',
-        left <= 0 ? 'خالص' : 'باقي ${money(left)}',
+        left <= 0 ? 'خالص' : 'المتبقي ${money(left)}',
       ].join(' · '),
       subtitleMaxLines: 2,
       trailing: Text(
@@ -362,7 +362,7 @@ class _DueRow extends StatelessWidget {
         : days == 0
         ? 'اليوم'
         : days == 1
-        ? 'بكرة'
+        ? 'غدًا'
         : '${formatArabicDayMonth(day)} · بعد ${arabicDays(days!)}';
     return JourneyListRow(
       icon: day == null ? LucideIcons.calendarX : LucideIcons.calendarClock,
@@ -380,7 +380,7 @@ class _DueRow extends StatelessWidget {
       subtitle: [
         when,
         if (line.isPartlyPaid)
-          'اندفع ${money(line.paidTowards)} من ${money(line.scheduledAmount)}',
+          'دُفع ${money(line.paidTowards)} من ${money(line.scheduledAmount)}',
       ].join(' · '),
       subtitleMaxLines: 2,
       trailing: Text(
@@ -423,7 +423,7 @@ class _PaidRow extends StatelessWidget {
       subtitle: [
         formatArabicDayMonth(payment.paidAt),
         ?payment.costTitle,
-        if (reversed) 'انعكست',
+        if (reversed) 'عُكست',
       ].join(' · '),
       trailing: Text(
         money(payment.amount),
@@ -468,7 +468,7 @@ class _ItemMarketRow extends StatelessWidget {
             : context.accent.primarySoft,
         title: started
             ? row.detail
-            : context.say('دوّر على مزود', 'دوّري على مزود'),
+            : context.say('ابحث عن مزوّد', 'ابحثي عن مزوّد'),
         subtitle: started
             ? context.say('افتح الطلبات والعروض', 'افتحي الطلبات والعروض')
             : context.say(
@@ -509,7 +509,7 @@ class _PickAgreementSheet extends StatelessWidget {
                 color: context.accent.primary,
                 soft: context.accent.primarySoft,
                 title: cost.partyLabel ?? cost.title,
-                subtitle: 'باقي ${money(cost.remainingAmount)}',
+                subtitle: 'المتبقي ${money(cost.remainingAmount)}',
                 trailing: const Icon(
                   LucideIcons.chevronLeft,
                   size: AarastV3Icon.md,
@@ -589,8 +589,8 @@ class _EstimateSheetState extends State<_EstimateSheet> {
       _error =
           widget.errorOf() ??
           context.say(
-            'ما انحفظ التقدير. جرّب مرة ثانية.',
-            'ما انحفظ التقدير. جرّبي مرة ثانية.',
+            'لم يُحفظ التقدير. أعد المحاولة.',
+            'لم يُحفظ التقدير. أعيدي المحاولة.',
           );
     });
   }
@@ -611,8 +611,8 @@ class _EstimateSheetState extends State<_EstimateSheet> {
     return JourneySheetBody(
       title: 'تقدير ${widget.name}',
       subtitle: context.say(
-        'كم تتوقع يكلف؟ يدخل في التكلفة المتوقعة لين تتفق.',
-        'كم تتوقعين يكلف؟ يدخل في التكلفة المتوقعة لين تتفقين.',
+        'كم تتوقع أن يكلّف؟ يدخل في التكلفة المتوقعة حتى تتفق.',
+        'كم تتوقعين أن يكلّف؟ يدخل في التكلفة المتوقعة حتى تتفقي.',
       ),
       children: [
         JourneyTextField(
@@ -624,7 +624,7 @@ class _EstimateSheetState extends State<_EstimateSheet> {
           keyboardType: TextInputType.number,
           inputFormatters: [MoneyInputFormatter()],
           suffix: currency,
-          errorText: typed && value == null ? 'المبلغ مش صحيح' : _error,
+          errorText: typed && value == null ? 'المبلغ غير صحيح' : _error,
           helper: over > 0
               ? 'بهذا التقدير تصير بنود العرس فوق الميزانية بـ${plain(over)}'
               : value != null && value > 0
@@ -646,7 +646,7 @@ class _EstimateSheetState extends State<_EstimateSheet> {
           Center(
             child: JourneyTextAction(
               key: const ValueKey('item-estimate-clear'),
-              label: context.say('شيل التقدير', 'شيلي التقدير'),
+              label: context.say('احذف التقدير', 'احذفي التقدير'),
               color: AarastV3Color.textMuted,
               onPressed: _saving ? null : () => _save(null),
             ),

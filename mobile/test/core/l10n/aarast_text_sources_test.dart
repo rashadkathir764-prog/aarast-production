@@ -43,7 +43,7 @@ const _dataFiles = {
 /// the arb parts). Still under the committed 7517. The home moves into the
 /// arb parts when its turn comes (D129), and this goes down with it.
 /// 2026-11-28: the day counts moved to the one tool (`arabicDays`).
-const _literalsLeft = 7307;
+const _literalsLeft = 7294;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

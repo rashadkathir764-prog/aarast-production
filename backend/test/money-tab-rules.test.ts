@@ -391,6 +391,40 @@ test("D103: the deepest dip is what is needed, not the first one", () => {
   assert.equal(s(c.withPledges.end), "-1500000");
 });
 
+// TEST-07: a date that falls today is due today: neither late nor overdue.
+// No date in these tests was today, so «<» against «<=» went unseen.
+test("D102, D103: a payment due today is not overdue and not late; yesterday's is both", () => {
+  const lines = listObligations({
+    today: TODAY,
+    zero: ZERO,
+    costs: [cost({ id: "hall", totalAmount: d("900"), paid: d("0") })],
+    schedules: [
+      schedule({ id: "today", weddingCostId: "hall", amount: d("300"), dueDate: TODAY }),
+      schedule({ id: "yesterday", weddingCostId: "hall", amount: d("300"), dueDate: day("2026-11-08") }),
+    ],
+    sources: null,
+  });
+  const byId = new Map(lines.map((line) => [line.id, line]));
+  assert.equal(byId.get("today")?.isOverdue, false);
+  assert.equal(byId.get("yesterday")?.isOverdue, true);
+
+  const c = coverageOf({
+    cash: d("1000"),
+    today: TODAY,
+    obligations: [
+      ob({ id: "today", amount: d("300"), dueDate: TODAY }),
+      ob({ id: "yesterday", amount: d("300"), dueDate: day("2026-11-08") }),
+    ],
+    sources: [],
+  });
+  const steps = new Map(c.withPledges.steps.map((step) => [step.id, step]));
+  assert.equal(steps.get("today")?.late, false);
+  assert.equal(steps.get("yesterday")?.late, true);
+  // A late line is counted on today, as is today's own.
+  assert.equal(riyadhDay(steps.get("yesterday")?.date as Date), "2026-11-09");
+  assert.equal(riyadhDay(steps.get("today")?.date as Date), "2026-11-09");
+});
+
 test("D103: a pledge on time covers; without it the day it falls short is named", () => {
   const c = coverageOf({
     cash: d("1000000"),

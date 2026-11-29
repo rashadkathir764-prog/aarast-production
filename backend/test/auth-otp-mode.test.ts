@@ -462,6 +462,49 @@ test('OpenWA mode consumes the durable quota before delivering a code', async ()
   );
 });
 
+// The thirty planted faults (mutant 15): only OpenWA's and the development
+// mode's quota were tested, so a quota kept for OpenWA alone let the official
+// WhatsApp channel send codes with no allowance at all.
+test('Meta WhatsApp mode consumes the durable quota before delivering a code', async () => {
+  const originalFetch = globalThis.fetch;
+  const consumed: Array<{ phone: string; ip?: string | null }> = [];
+  await withEnv(
+    {
+      AUTH_OTP_MODE: 'whatsapp',
+      WHATSAPP_GRAPH_API_VERSION: 'v23.0',
+      WHATSAPP_PHONE_NUMBER_ID: '123456789',
+      WHATSAPP_ACCESS_TOKEN: 'a-secure-meta-access-token-for-tests-only',
+      WHATSAPP_OTP_TEMPLATE_NAME: 'aarast_authentication_code',
+      WHATSAPP_OTP_TEMPLATE_LANGUAGE: 'ar',
+      NODE_ENV: 'test',
+    },
+    async () => {
+      globalThis.fetch = async () =>
+        new Response(JSON.stringify({ messages: [{ id: 'wamid.test' }] }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      const service = createService({
+        consume: async (phone: string, context: { ip?: string | null }) => {
+          consumed.push({ phone, ip: context.ip });
+        },
+      });
+
+      try {
+        const response = await service.requestOtp(
+          { phone: '777123456', purpose: OtpPurpose.REGISTER },
+          { ip: '203.0.113.11' },
+        );
+        assert.equal(response.delivery, 'WHATSAPP');
+        assert.equal(response.code, undefined);
+        assert.deepEqual(consumed, [{ phone: '+967777123456', ip: '203.0.113.11' }]);
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
+    },
+  );
+});
+
 test('OpenWA uncertain delivery keeps the OTP active and returns a safe notice', async () => {
   const originalFetch = globalThis.fetch;
   await withEnv(

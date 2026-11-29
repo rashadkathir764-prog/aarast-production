@@ -587,6 +587,20 @@ async function assertEmailAccountSessionsWithoutPhone(): Promise<void> {
   const phone = '+967777394068';
   const phoneChallenge = await authService.requestFirstPhoneCode(returningActor, phone, {});
   assert.ok(phoneChallenge.code);
+  // TEST-03 (planted fault 13): a wrong code on the first number's link is
+  // refused and counted, the count kept; four leave the right code its last try.
+  const wrongCode = phoneChallenge.code === '000000' ? '111111' : '000000';
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    await assert.rejects(
+      authService.linkFirstPhone(returningActor, phone, wrongCode),
+      (error: any) => error?.getStatus?.() === 400,
+    );
+  }
+  const linkCode = await prisma.otpCode.findFirstOrThrow({
+    where: { phone, purpose: OtpPurpose.VERIFY_PHONE, consumedAt: null },
+    select: { attempts: true },
+  });
+  assert.equal(linkCode.attempts, 4, 'wrong codes on the first number are counted');
   await authService.linkFirstPhone(returningActor, phone, phoneChallenge.code!);
   const linked = await prisma.user.findUniqueOrThrow({ where: { id: first.user.id } });
   assert.equal(linked.phone, phone);

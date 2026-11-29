@@ -17,6 +17,7 @@ import {
   hashRefreshToken,
   REFRESH_REUSE_GRACE_MS,
 } from "../../src/modules/identity/internal/auth/refresh-token-policy";
+import { OtpDispatchQuotaService } from "../../src/modules/identity/internal/auth/otp-dispatch-quota.service";
 import { InviteAccessService } from "../../src/modules/collaboration/internal/invite-access.service";
 import { PermissionService } from "../../src/modules/collaboration/internal/permission.service";
 import { ownerPorts } from "./support/owner-ports";
@@ -791,8 +792,66 @@ async function assertDeletionWinsBeforeInviteOtp(): Promise<void> {
   );
 }
 
+/**
+ * CODE-08: every code a sign-in sends counts on one row, the app's day. Its
+ * count was taken in a serializable transaction, so two sign-ins at the same
+ * moment failed each other's write and, after three tries, the person was
+ * told codes could not be sent. Twenty at once must all be counted.
+ */
+async function assertConcurrentCodeRequestsAllCount(): Promise<void> {
+  const quota = new OtpDispatchQuotaService(prisma as any);
+  const tag = Date.now().toString().slice(-6);
+  const results = await Promise.allSettled(
+    Array.from({ length: 20 }, (_, index) =>
+      quota.consume(`+9677${tag}${String(index).padStart(2, "0")}`, {
+        ip: `198.51.100.${index + 1}`,
+        device: `device-${tag}-${index}`,
+      }),
+    ),
+  );
+  const refused = results.flatMap((result) =>
+    result.status === "rejected" ? [String(result.reason?.message ?? result.reason)] : [],
+  );
+  assert.deepEqual(refused, [], "concurrent sign-in codes were refused");
+  const day = await prisma.otpDispatchQuota.findUnique({
+    where: {
+      scope_subjectHash: {
+        scope: "GLOBAL_DAY",
+        subjectHash: OtpDispatchQuotaService.subjectHash("GLOBAL_DAY", "aarast-otp"),
+      },
+    },
+  });
+  assert.equal(day?.count, 20, "the app's day counts every code once");
+
+  // The limits still hold at the same moment: twenty asks for one number
+  // from one address send one code, the minute between two codes refusing
+  // the rest, and the refused leave no count behind.
+  const samePhone = `+9677${tag}99`;
+  const burst = await Promise.allSettled(
+    Array.from({ length: 20 }, () =>
+      quota.consume(samePhone, { ip: "203.0.113.7", device: `device-${tag}-same` }),
+    ),
+  );
+  assert.equal(burst.filter((result) => result.status === "fulfilled").length, 1);
+  for (const result of burst) {
+    if (result.status === "rejected") {
+      assert.equal(result.reason?.getStatus?.(), 429, String(result.reason?.message));
+    }
+  }
+  const afterBurst = await prisma.otpDispatchQuota.findUnique({
+    where: {
+      scope_subjectHash: {
+        scope: "GLOBAL_DAY",
+        subjectHash: OtpDispatchQuotaService.subjectHash("GLOBAL_DAY", "aarast-otp"),
+      },
+    },
+  });
+  assert.equal(afterBurst?.count, 21, "only the code that was sent is counted");
+}
+
 async function main(): Promise<void> {
   try {
+    await assertConcurrentCodeRequestsAllCount();
     await assertResetWinsBeforeOldPasswordLogin();
     await assertDisableWinsBeforeLogin();
     await assertDisableWinsBeforeRefresh();

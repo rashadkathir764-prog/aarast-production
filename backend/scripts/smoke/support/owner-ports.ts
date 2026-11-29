@@ -65,6 +65,7 @@ export const planningOwnerPorts = [
 export const messagingParticipation = new MessagingParticipationService(
   ownerPorts.providers,
   ownerPorts.plans,
+  ownerPorts.quotes,
 );
 
 /** The history service over the smoke's client; the live re-check runs through the given permission service. */

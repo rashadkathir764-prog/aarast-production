@@ -99,6 +99,13 @@ export function consumeOtpDispatchQuotaAttempt(
         }
       }
     },
-    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    // CODE-08: each count is one atomic upsert that returns the row as it
+    // now stands, and a refusal rolls back the counts before it; nothing is
+    // read and then written. Read committed makes concurrent upserts of the
+    // app's day row wait for each other and count on the newest value.
+    // Serializable failed them against each other instead: of twenty
+    // sign-ins at one moment, thirteen were told the code could not be sent
+    // (phase2-auth-lifecycle-concurrency smoke).
+    { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
   );
 }

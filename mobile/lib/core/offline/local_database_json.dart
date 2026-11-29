@@ -433,6 +433,23 @@ class JsonLocalDatabase implements LocalDatabase {
   }
 
   @override
+  Future<int> recoverInterruptedSyncItems() async {
+    final rows = _readList(_tableKey(OfflineTables.syncQueue));
+    final now = appNow().toIso8601String();
+    var recovered = 0;
+    for (final row in rows) {
+      if (row['status'] != SyncQueueItem.sent) continue;
+      row['status'] = SyncQueueItem.failed;
+      row['updatedAt'] = now;
+      recovered++;
+    }
+    if (recovered > 0) {
+      await _writeList(_tableKey(OfflineTables.syncQueue), rows);
+    }
+    return recovered;
+  }
+
+  @override
   Future<bool> rewriteUnsentSyncItem({
     required String entityType,
     required String operation,

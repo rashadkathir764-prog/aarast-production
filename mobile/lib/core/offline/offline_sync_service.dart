@@ -557,6 +557,18 @@ class OfflineSyncService extends ChangeNotifier with WidgetsBindingObserver {
           !_isCurrentSession(sessionGeneration, cacheOwnerUserId)) {
         return;
       }
+      // No other pass is sending (the guard above): a row still marked sent
+      // is left by a pass that never finished, and goes again from here.
+      final recovered = await database.recoverInterruptedSyncItems();
+      if (recovered > 0) {
+        appLogEvent(
+          'SYNC_INTERRUPTED_SENDS_RECOVERED',
+          category: AppLogCategory.database,
+          userId: cacheOwnerUserId,
+          reason: '$recovered',
+          source: 'OfflineSyncService.syncPendingChanges',
+        );
+      }
       final items = await database.pendingSyncItems();
       final pendingCleanupStore = _pendingPlanCleanupStore;
       if (pendingCleanupStore != null) {

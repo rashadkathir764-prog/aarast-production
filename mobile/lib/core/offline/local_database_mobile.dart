@@ -512,6 +512,19 @@ class SqliteLocalDatabase implements LocalDatabase {
     return changed > 0;
   }
 
+  @override
+  Future<int> recoverInterruptedSyncItems() {
+    return _db.update(
+      OfflineTables.syncQueue,
+      {
+        'status': SyncQueueItem.failed,
+        'updatedAt': appNow().toIso8601String(),
+      },
+      where: 'status = ?',
+      whereArgs: [SyncQueueItem.sent],
+    );
+  }
+
   // RA-MO-30: the SQL of SyncQueueItem.mayBeOnServer being false, for a row
   // still waiting: never sent, or refused on its only attempt.
   static const _unsentWhere = '(status = ? OR (status = ? AND retryCount = 0))';

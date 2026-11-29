@@ -128,6 +128,16 @@ abstract class LocalDatabase {
   /// caller skips it. One statement.
   Future<bool> markSyncItemSending(String id);
 
+  /// A [SyncQueueItem.sent] row left by a pass that never finished (the app
+  /// killed mid-request, the session changed, the server asked for an
+  /// update) is otherwise never sent again, refused or dropped. Called before
+  /// a pass reads the queue, when no other pass can be sending: every such
+  /// row becomes [SyncQueueItem.failed]. It stays "may be on server"
+  /// (RA-MO-30), is resent under the same request id so the server replays
+  /// its first answer, and its retry budget is not spent. Answers how many
+  /// rows came back. One statement.
+  Future<int> recoverInterruptedSyncItems();
+
   /// RA-MO-30: rewrites the waiting [operation] item of [localEntityId] in
   /// place (same request id, same place in the queue) only when the server
   /// cannot have it (`!mayBeOnServer`): never sent, or refused on its only

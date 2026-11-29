@@ -208,16 +208,77 @@ void main() {
       },
     );
   });
+
+  // A pass marks a change sent just before it goes on the wire. When the
+  // pass never finishes (the app killed mid-request, the session changed,
+  // the server asked for an update), the change must still reach the
+  // server once on a later pass: never wait forever, never arrive twice.
+  group('a change left on the wire when the app stopped', () {
+    test('killed before the add left: sent once on the next start', () async {
+      final h = await _Harness.create();
+      await h.addGuest('ناصر');
+      final item = (await h.database.pendingSyncItems()).single;
+      expect(await h.database.markSyncItemSending(item.id), isTrue);
+
+      final relaunched = await h.relaunch();
+      h.server.online = true;
+      await relaunched.syncPendingChanges();
+
+      expect(h.server.guests.values.map((g) => g['name']), ['ناصر']);
+      expect(await h.database.pendingSyncItems(), isEmpty);
+      expect(relaunched.blockedCount, 0);
+    });
+
+    test('killed after the server kept the add: still one guest', () async {
+      final h = await _Harness.create();
+      await h.addGuest('ياسر');
+      final item = (await h.database.pendingSyncItems()).single;
+      expect(await h.database.markSyncItemSending(item.id), isTrue);
+      h.server.online = true;
+      // The request reached the server; its answer died with the app.
+      await h.client.dio.request<Object?>(
+        item.endpoint,
+        data: item.payload,
+        options: Options(
+          method: item.method,
+          headers: {ApiClient.clientRequestIdHeader: item.id},
+        ),
+      );
+
+      final relaunched = await h.relaunch();
+      await relaunched.syncPendingChanges();
+
+      expect(h.server.guests.values.map((g) => g['name']), ['ياسر']);
+      expect(await h.database.pendingSyncItems(), isEmpty);
+      expect(relaunched.blockedCount, 0);
+    });
+  });
 }
 
 class _Harness {
-  _Harness(this.database, this.offline, this.guests, this.tasks, this.server);
+  _Harness(
+    this.database,
+    this.offline,
+    this.guests,
+    this.tasks,
+    this.server,
+    this.client,
+  );
 
   final JsonLocalDatabase database;
   final OfflineSyncService offline;
   final GuestsApi guests;
   final TaskTimelineApi tasks;
   final _Server server;
+  final ApiClient client;
+
+  /// The app started again on the same phone: a new sync service over the
+  /// same stored queue.
+  Future<OfflineSyncService> relaunch() async {
+    final service = OfflineSyncService(database: database, apiClient: client);
+    await service.ensureCacheOwner('user-1');
+    return service;
+  }
 
   static Future<_Harness> create() async {
     final preferences = await SharedPreferences.getInstance();
@@ -234,6 +295,7 @@ class _Harness {
       GuestsApi(client, offline: offline),
       TaskTimelineApi(client, offline: offline),
       server,
+      client,
     );
   }
 

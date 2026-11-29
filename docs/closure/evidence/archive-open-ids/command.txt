@@ -1,0 +1,121 @@
+# Archive open ids: one automated pass over the status tables of docs/archive/*.md
+# Base: branch phase/audit-remediation-2026-11-29 at 50b2a9b1a (files are read-only archive records).
+# Command (the script text is below; it reads each table by its header row, never by column position):
+#   python -I -X utf8 archive_open.py D:/projects/aarast > docs/closure/evidence/archive-open-ids/result.txt
+#   (result.txt is stored with LF line endings; 127 ids, 542 other ids were judged closed)
+# Closed patterns (a status is closed only when the first marker in its text is one of these and no remainder marker follows):
+#   أُصلح / أُصلحت / أصلح, مغلق / أُغلق / أُغلقت, نُفّذ / نُفّذت, closed, fixed, مُصلَح, وُجد مُصلَحًا
+#   synonyms added: ليس عيبًا, ليس خللًا, ولا تغيير, لم يثبت (checked and not a defect), سقط (dropped)
+# Open (never closed): a partial fix (أُصلح جزئيًا, نصفه, أغلبها, الأول ...), مفتوحة, ينتظر قرارًا, لم يُنفَّذ, لم يبدأ,
+#   a remainder marker (الباقي مفتوح, **باقٍ), and any status with no closed word (اكتُشفت, مراجع, empty, —).
+# Not collected: ids that appear only in tables with no status column (the open-question tables of DESIGN_STATUS.md, Q-28 to Q-74,
+#   and the "what was / what became" fix tables). J<n>-<nn> ids appear only inside text, never as a row id with a status.
+# Scope of a table: its header row; a row shorter than the header takes its last cell as status when the status column is the last one.
+# The last row for an id (files in alphabetical order, then line order) decides.
+#
+# ---- archive_open.py ----
+#!/usr/bin/env python3
+# Lists the ids (RA-*, J<n>-<nn>, Q-<n>) in docs/archive/*.md whose LAST status is not closed.
+# Each markdown table is read by its header row; the status column is the one whose header starts with «الحال».
+# A row shorter than its header takes its last cell as the status when the status column is the header's last.
+# Run:  python -I -X utf8 archive_open.py <repo-root>            prints the open ids, one per line
+#       python -I -X utf8 archive_open.py <repo-root> --detail   prints id<TAB>file:line<TAB>decision<TAB>status
+import glob
+import os
+import re
+import sys
+
+BS = chr(92)
+ID_RE = re.compile(r'(?<![A-Za-z0-9-])(?:RA-[A-Z]+-\d+|J\d+-\d+|Q-\d+)(?![A-Za-z0-9-])')
+# The first marker found in the status text decides (leftmost wins; on a tie the earlier alternative wins).
+FIXWORD = '(?:أُصلح[ت]?|أصلح[ت]?|نُفّذ[ت]?|أُغلق[ت]?)'
+PARTIAL_FIX = FIXWORD + r'\s*\**\s*(?:جزئيًا|نصف|أغلب|الأول|الأولان|اثنان|أربع|ثلاث|منه|منها|بما ثبت|الطريق)'
+PARTIAL_WORDS = '|'.join([
+    r'الخطوة الأولى', r'ينتظر قرارًا', r'لم يُنفَّذ', r'لم يبدأ', r'لم تُصلح', r'لم يُصلح',
+    r'\*\*مفتوحة', r'مفتوحة[؛:*]', r'^مفتوحة', r'^مفتوح:', r'لم أتحقق بعد', r'نصفها قائم', r'نصفه قائم',
+])
+CLOSED_WORDS = '|'.join([
+    FIXWORD, 'مغلق', 'closed', 'fixed', 'مُصلَح', 'وُجد مُصلَحًا', 'ليس عيبًا', 'ليس خللًا', 'ولا تغيير', 'لم يثبت', 'سقط',
+])
+MARKER_RE = re.compile('(?P<partial>' + PARTIAL_FIX + '|' + PARTIAL_WORDS + ')|(?P<closed>' + CLOSED_WORDS + ')', re.I)
+# a closed verdict is still open when a later marker says the rest remains
+REMAINDER_RE = re.compile(r'الباقي مفتوح|\*\*باقٍ|المخرج لم يُبنَ|ونصفه سؤال')
+
+
+def cells(line):
+    s = line.strip()[1:]
+    if s.endswith('|'):
+        s = s[:-1]
+    out, cur = [], ''
+    for p in s.split('|'):
+        cur = cur + '|' + p if cur else p
+        if cur.endswith(BS):
+            cur = cur[:-1]
+            continue
+        out.append(cur.strip())
+        cur = ''
+    if cur:
+        out.append(cur.strip())
+    return out
+
+
+def is_sep(c):
+    return all(re.match(r'^:?-+:?$', x) for x in c if x)
+
+
+def is_closed(status):
+    m = MARKER_RE.search(status)
+    if not m or m.group('partial'):
+        return False
+    return not REMAINDER_RE.search(status)
+
+
+def collect(root):
+    recs = {}  # id -> list of (file, line, status, header, row)
+    for path in sorted(glob.glob(os.path.join(root, 'docs', 'archive', '*.md'))):
+        name = os.path.basename(path)
+        lines = open(path, encoding='utf-8').read().split('\n')
+        hdr = None
+        for i, line in enumerate(lines):
+            if not line.startswith('|'):
+                continue
+            c = cells(line)
+            if i == 0 or not lines[i - 1].startswith('|'):
+                nxt = cells(lines[i + 1]) if i + 1 < len(lines) and lines[i + 1].startswith('|') else []
+                if nxt and is_sep(nxt):
+                    hdr = c
+                    continue
+            if is_sep(c) or hdr is None:
+                continue
+            sc = [j for j, h in enumerate(hdr) if h.startswith('الحال')]
+            if not sc:
+                continue
+            j = sc[0]
+            if j < len(c):
+                status = c[j]
+            elif j == len(hdr) - 1:
+                status = c[-1]
+            else:
+                continue
+            for id_ in ID_RE.findall(c[0]):
+                recs.setdefault(id_, []).append((name, i + 1, status, hdr, c))
+    return recs
+
+
+def main(argv):
+    root = argv[0]
+    recs = collect(root)
+    open_ids = []
+    for id_ in sorted(recs):
+        name, ln, status, _h, _c = recs[id_][-1]
+        closed = is_closed(status)
+        if '--detail' in argv:
+            print(f'{id_}\t{name}:{ln}\t{"closed" if closed else "open"}\t{status[:80]}')
+        elif not closed:
+            open_ids.append(id_)
+    for id_ in open_ids:
+        print(id_)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

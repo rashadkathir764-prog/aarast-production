@@ -451,7 +451,7 @@ export function verifyCommits(items, { exists }) {
   return problems;
 }
 
-const gitHas = (cwd) => (sha) => spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd, stdio: 'ignore' }).status === 0;
+export const gitHas = (cwd) => (sha) => spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd, stdio: 'ignore' }).status === 0;
 
 // ---------- archive ids: re-run the stored script ----------
 
@@ -518,11 +518,14 @@ function main(argv) {
   const closureDir = dirIdx >= 0 ? path.resolve(argv[dirIdx + 1]) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const problems = [];
 
-  if (argv.includes('--recheck-archive')) {
-    problems.push(...recheckArchive(closureDir, { log: (m) => console.log(m) }));
-  } else if (argv.includes('--sources')) {
-    problems.push(...scanClosure(closureDir));
-  } else {
+  // Every requested mode runs and their problems are merged. The item check runs when no scan mode is
+  // asked for, or when --require-all / --verify-commits needs it.
+  const wantSources = argv.includes('--sources');
+  const wantRecheck = argv.includes('--recheck-archive');
+  const wantItems = (!wantSources && !wantRecheck) || argv.includes('--require-all') || argv.includes('--verify-commits');
+  if (wantRecheck) problems.push(...recheckArchive(closureDir, { log: (m) => console.log(m) }));
+  if (wantSources) problems.push(...scanClosure(closureDir));
+  if (wantItems) {
     const c = loadClosure(closureDir);
     const requireAll = argv.includes('--require-all');
     for (const m of c.missing) {

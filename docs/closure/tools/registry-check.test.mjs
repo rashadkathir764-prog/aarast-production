@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   parseItems,
@@ -17,6 +18,7 @@ import {
   commitTokens,
   verifyCommits,
   recheckArchive,
+  gitHas,
 } from './registry-check.mjs';
 
 // Leak samples are built at run time so this file passes its own --sources scan.
@@ -595,6 +597,30 @@ test('NEW and UI ids count only where defined, not when mentioned in prose', () 
   const { ids } = collectSources(dir);
   for (const id of ['NEW-12', 'UI-03', 'NEW-13', 'NEW-14']) assert.ok(ids.has(id), id);
   for (const id of ['NEW-101', 'NEW-102', 'NEW-103']) assert.ok(!ids.has(id), id);
+});
+
+test('a NEW id defined only in a plan and absent from the registry is missing', () => {
+  const dir = tmp();
+  put(dir, 'plans/p.md', '| NEW-77 | x |\n');
+  put(dir, 'registry/mob.md', reg('MOB-01'));
+  assert.ok(has(checkItems(loadClosure(dir)), 'missing NEW-77'));
+});
+
+test('gitHas reports an unknown commit as not found', () => {
+  assert.equal(gitHas(here)('0000000'), false);
+});
+
+test('CLI runs every requested mode and merges the problems', () => {
+  const dir = tmp();
+  put(dir, 'registry/mob.md', reg('MOB-01', {
+    'الحالة': 'أُصلحت وتحقق إصلاحها', 'حالة الإنتاج': 'مُصلحة في الإنتاج', 'الدليل': 'x (abcdef1, 2026-11-30)',
+  }));
+  put(dir, 'sources/leak.txt', `host ${IP1}\n`);
+  const r = spawnSync(process.execPath, [path.join(here, 'registry-check.mjs'), '--dir', dir, '--verify-commits', '--sources', '--recheck-archive'], { encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.ok(r.stderr.includes('MOB-01: commit abcdef1 not found'), r.stderr);
+  assert.ok(r.stderr.includes('sources/leak.txt:1: ip address'), r.stderr);
+  assert.ok(r.stderr.includes('not reproducible'), r.stderr);
 });
 
 test('recheckArchive names the missing interpreter', () => {

@@ -81,6 +81,11 @@ const gates = [
   // The 19 phase suites (`smoke:phase*`) ran in no gate, and 14 had rotted
   // unseen by 2026-11-29: they run here and in CI, after smoke:all.
   { area: 'backend', name: 'backend smoke:phases', cwd: 'backend', cmd: 'npm', args: ['run', 'smoke:phases'], full: true, needs: ['docker'] },
+  // The migrations replayed against the schema (the constraints the code
+  // relies on exist in them), the reference catalog and two data migrations
+  // ran in no gate (audit TEST-05). Each is its own managed run.
+  ...['smoke:schema-equivalence', 'smoke:reference-catalog', 'smoke:contributor-history-migration', 'smoke:guest-phone-migration']
+    .map((script) => ({ area: 'backend', name: `backend ${script}`, cwd: 'backend', cmd: 'npm', args: ['run', script], full: true, needs: ['docker'] })),
   { area: 'backend', name: 'backend npm audit', cwd: 'backend', cmd: 'npm', args: ['audit', '--audit-level=high'], full: true },
 
   // Repository root

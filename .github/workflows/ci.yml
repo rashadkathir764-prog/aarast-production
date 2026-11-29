@@ -101,6 +101,13 @@ jobs:
         run: npm run smoke:all
       - name: Run the managed phase suites
         run: npm run smoke:phases
+      - name: Replay the migrations against the schema
+        run: npm run smoke:schema-equivalence
+      - name: Run the reference catalog and data migration suites
+        run: |
+          npm run smoke:reference-catalog
+          npm run smoke:contributor-history-migration
+          npm run smoke:guest-phone-migration
       - name: Run managed admin runtime smoke
         working-directory: admin-web
         run: npm run smoke:admin-runtime

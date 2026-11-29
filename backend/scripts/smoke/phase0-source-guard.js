@@ -109,6 +109,8 @@ const managedCommandArguments = new Map([
   ['smoke:sharing', 'sharing-smoke.js'],
   ['smoke:sharing-roles', 'sharing-roles-smoke.js'],
   ['smoke:sharing-security', 'sharing-security-smoke.js'],
+  // Audit TEST-05: its 28 checks ran in no gate; smoke:all runs it now.
+  ['smoke:contributor-history', 'contributor-history-smoke.js'],
   ['smoke:notifications', 'notifications-smoke.js'],
   ['smoke:notifications-apis', 'notifications-apis-smoke.js'],
   ['smoke:guests', 'guests-smoke.js'],

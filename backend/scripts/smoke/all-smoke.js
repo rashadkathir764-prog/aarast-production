@@ -24,6 +24,8 @@ const smokeScripts = [
   ['smoke:sharing', 'sharing-smoke.js'],
   ['smoke:sharing-roles', 'sharing-roles-smoke.js'],
   ['smoke:sharing-security', 'sharing-security-smoke.js'],
+  // Its 28 checks (money in the history, RA-BE-39) ran in no gate.
+  ['smoke:contributor-history', 'contributor-history-smoke.js'],
   ['smoke:notifications', 'notifications-smoke.js'],
   ['smoke:notifications-apis', 'notifications-apis-smoke.js'],
   ['smoke:guests', 'guests-smoke.js'],

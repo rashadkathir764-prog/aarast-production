@@ -47,6 +47,49 @@ void main() {
     expect(find.text('لم نتمكن من عرض الصفحة'), findsOneWidget);
   });
 
+  // Audit MOB-03: the boundary lives in the session subtree, keyed by the
+  // account. A sign-in or sign-out builds the new boundary before the old
+  // one is disposed, and the old one's dispose put Flutter's default back:
+  // a later build error showed a grey box with no way back.
+  testWidgets('the build-error screen survives a session switch', (
+    tester,
+  ) async {
+    final defaultBuilder = ErrorWidget.builder;
+    final session = ValueNotifier<String>('account-1');
+    addTearDown(session.dispose);
+    final breakIt = ValueNotifier<bool>(false);
+    addTearDown(breakIt.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ValueListenableBuilder<String>(
+          valueListenable: session,
+          builder: (context, account, _) => AarastBuildErrorBoundary(
+            key: ValueKey(account),
+            child: ValueListenableBuilder<bool>(
+              valueListenable: breakIt,
+              builder: (context, broken, _) =>
+                  broken ? const _ThrowingRoute() : const Text('home'),
+            ),
+          ),
+        ),
+      ),
+    );
+    session.value = 'account-2';
+    await tester.pump();
+    expect(find.text('home'), findsOneWidget);
+
+    breakIt.value = true;
+    await tester.pump();
+
+    expect(tester.takeException(), isA<StateError>());
+    expect(find.byKey(const Key('app-build-error-boundary')), findsOneWidget);
+
+    // The last boundary gone puts Flutter's own builder back.
+    await tester.pumpWidget(const SizedBox());
+    expect(ErrorWidget.builder, same(defaultBuilder));
+  });
+
   test('router error location never exposes identifiers or query values', () {
     final location = safeRouterErrorLocation(
       Uri.parse('/invites/private-token?resume=%2Fwedding-plans%2Fsecret'),

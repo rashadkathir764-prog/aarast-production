@@ -10,6 +10,8 @@ import '../diagnostics/app_logger.dart';
 import '../network/api_client.dart';
 import '../network/server_reachability.dart';
 import '../utils/app_clock.dart';
+import '../l10n/aarast_text.dart' show aarastText;
+import '../utils/money_formatters.dart' show formatMoneyNumber;
 import 'cache_policy.dart';
 import 'local_database.dart';
 import 'offline_tables.dart';
@@ -349,18 +351,55 @@ class OfflineSyncService extends ChangeNotifier with WidgetsBindingObserver {
     final blocked = await database.blockedSyncItems();
     final item = blocked.where((candidate) => candidate.id == id).firstOrNull;
     if (item == null) return;
+    await _dropChange(item, [
+      ...blocked,
+      ...await database.pendingSyncItems(),
+    ], <String>{});
+    await refreshStatus();
+  }
+
+  /// Audit MOB-04: a dropped create takes with it every change that names
+  /// its local id (a payment on a cost never sent, a schedule of it) and
+  /// their rows, or they went out with that id and were refused in turn. A
+  /// dropped edit or delete leaves its row as the server last had it, clean,
+  /// so the next read puts the server's copy back (or drops a row gone
+  /// there) instead of keeping the phone's version for ever.
+  Future<void> _dropChange(
+    SyncQueueItem item,
+    List<SyncQueueItem> queue,
+    Set<String> dropped,
+  ) async {
+    if (!dropped.add(item.id)) return;
     final table = OfflineTables.tableForEntityType(item.entityType);
     final localEntityId = item.localEntityId;
     if (item.operation == 'create' && table != null && localEntityId != null) {
+      final dependents = queue.where(
+        (other) =>
+            !dropped.contains(other.id) &&
+            other.localEntityId != localEntityId &&
+            (other.endpoint.contains(localEntityId) ||
+                other.payloadJson.contains(localEntityId)),
+      );
       await database.discardLocalEntity(
         table: table,
         entityType: item.entityType,
         entityId: localEntityId,
       );
-    } else {
-      await database.markSyncItemSynced(item.id);
+      for (final dependent in dependents.toList()) {
+        await _dropChange(dependent, queue, dropped);
+      }
+      return;
     }
-    await refreshStatus();
+    await database.markSyncItemSynced(item.id);
+    final stillChanged = queue.any(
+      (other) =>
+          !dropped.contains(other.id) &&
+          other.entityType == item.entityType &&
+          other.localEntityId == localEntityId,
+    );
+    if (table != null && localEntityId != null && !stillChanged) {
+      await database.markCachedItemClean(table: table, id: localEntityId);
+    }
   }
 
   static final _localIdPattern = RegExp(r'(?:local|queued)-[A-Za-z0-9_-]+');
@@ -1345,14 +1384,10 @@ String _pendingChangeTitle(SyncQueueItem item) {
       .trim();
   final entity = _syncEntityLabel(item.entityType);
   if (name.isNotEmpty) return '$entity: $name';
-  if (amount != null && amount.isNotEmpty) {
-    final digits = amount.replaceAll(RegExp(r'[^0-9]'), '');
-    final grouped = digits.replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (_) => ',',
-    );
-    if (grouped.isNotEmpty) return '$entity: $grouped';
-  }
+  // The money's one number writer: stripping every non-digit read «1500.50»
+  // as 150,050 (audit MOB-16).
+  final value = num.tryParse(amount?.replaceAll(',', '').trim() ?? '');
+  if (value != null) return '$entity: ${formatMoneyNumber(value)}';
   return '${_syncOperationLabel(item.operation)} $entity';
 }
 
@@ -1367,19 +1402,10 @@ String _refusalReason(String? lastError) {
       : 'لم يُقبل، ويحتاج إلى مراجعة قبل إرساله مجددًا';
 }
 
-String _syncEntityLabel(String entityType) {
-  return switch (entityType) {
-    'wedding_plan' => 'خطة العرس',
-    'money_budget' => 'الميزانية',
-    'budget_category' => 'تصنيف الميزانية',
-    'cost' => 'التكلفة',
-    'cost_payment' => 'الدفعة',
-    'payment_schedule' => 'موعد الدفع',
-    'task' => 'مهمة',
-    'favorite_provider' => 'مزوّد مفضّل',
-    _ => 'التغيير المحلي',
-  };
-}
+// D129: the name of every kind of change the queue carries comes from the
+// one source of words (`pendingChangeKind`, lib/l10n/parts/states.arb).
+String _syncEntityLabel(String entityType) =>
+    aarastText.pendingChangeKind(entityType);
 
 String _syncOperationLabel(String operation) {
   return switch (operation) {

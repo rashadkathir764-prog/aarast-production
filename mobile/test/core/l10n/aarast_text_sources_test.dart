@@ -44,7 +44,9 @@ const _dataFiles = {
 /// arb parts when its turn comes (D129), and this goes down with it.
 /// 2026-11-28: the day counts moved to the one tool (`arabicDays`).
 /// 2026-11-29: the sign-in's words (D139) moved to parts/sign_in.arb.
-const _literalsLeft = 7282;
+/// 2026-11-29: the names of the queue's kinds of change moved to
+/// parts/states.arb (`pendingChangeKind`, audit MOB-16).
+const _literalsLeft = 7273;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {
@@ -66,10 +68,10 @@ void main() {
       if (entry.key.startsWith('@')) continue;
       final value = entry.value as String;
       // The ICU frame (select/plural names, each case's label: `female{`,
-      // `masculine{`, `=1{`) is not the user's text.
+      // `masculine{`, `=1{`, `cost_payment{`) is not the user's text.
       final words = value
           .replaceAll(RegExp(r'\{\s*\w+\s*,\s*(select|plural)\s*,'), '')
-          .replaceAll(RegExp(r'(=\d+|\b[A-Za-z]+)\{'), '');
+          .replaceAll(RegExp(r'(=\d+|\b[A-Za-z][A-Za-z_]*)\{'), '');
       for (final word in _banned) {
         if (RegExp('(^|[^؀-ۿ])$word(\$|[^؀-ۿ])').hasMatch(words)) {
           problems.add('${entry.key}: «$word»');

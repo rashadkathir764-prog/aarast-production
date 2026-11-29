@@ -160,6 +160,77 @@ void main() {
     expect(router.goCalls, ['/provider/notifications']);
   });
 
+  // Audit MOB-07: the tap that opens a killed app is claimed on the first
+  // frame after the account is known, before its contexts are read: a
+  // provider's tap opened the couple's inbox.
+  testWidgets('a provider tap waits for the account\'s contexts', (
+    tester,
+  ) async {
+    final push = await _createPushController()
+      ..markNotificationsOpenPending();
+    final router = _RecordingRouter();
+    final contexts = ValueNotifier<bool?>(null);
+    addTearDown(push.close);
+    addTearDown(router.dispose);
+    addTearDown(contexts.dispose);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<PushNotificationsController>.value(
+        value: push,
+        child: MaterialApp(
+          home: AarastPushLifecycleBridge(
+            router: router,
+            authenticatedUserId: 'user-A',
+            isProviderAccount: () => contexts.value,
+            accountChanges: contexts,
+            child: const SizedBox(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(router.goCalls, isEmpty);
+    expect(push.notificationsOpenClaims, 0);
+
+    contexts.value = true;
+    await tester.pump();
+    await tester.pump();
+
+    expect(router.goCalls, ['/provider/notifications']);
+    expect(push.notificationsOpenClaims, 1);
+  });
+
+  testWidgets('a tap whose contexts never come opens the inbox in the end', (
+    tester,
+  ) async {
+    final push = await _createPushController()
+      ..markNotificationsOpenPending();
+    final router = _RecordingRouter();
+    addTearDown(push.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<PushNotificationsController>.value(
+        value: push,
+        child: MaterialApp(
+          home: AarastPushLifecycleBridge(
+            router: router,
+            authenticatedUserId: 'user-A',
+            isProviderAccount: () => null,
+            child: const SizedBox(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(router.goCalls, isEmpty);
+
+    await tester.pump(AarastPushLifecycleBridge.accountWait);
+    await tester.pump();
+
+    expect(router.goCalls, ['/notifications']);
+  });
+
   testWidgets('resume while user-A refreshes the existing binding once', (
     tester,
   ) async {

@@ -32,6 +32,7 @@ class AarastPushLifecycleBridge extends StatefulWidget {
     required this.router,
     required this.authenticatedUserId,
     this.isProviderAccount,
+    this.accountChanges,
     required this.child,
     super.key,
   });
@@ -41,9 +42,18 @@ class AarastPushLifecycleBridge extends StatefulWidget {
 
   /// D87: a provider's notifications live in his portal, not the account
   /// inbox the couple reads. Asked at the tap, so the root never rebuilds
-  /// on a context change.
-  final bool Function()? isProviderAccount;
+  /// on a context change. Null while the account's contexts are not read
+  /// yet: a tap that opened the app waits for them ([accountChanges]),
+  /// or a provider's first tap landed in the couple's inbox (audit MOB-07).
+  final bool? Function()? isProviderAccount;
+
+  /// Tells the bridge the answer of [isProviderAccount] may have changed.
+  final Listenable? accountChanges;
   final Widget child;
+
+  /// How long a tap waits for the account's contexts before it opens the
+  /// inbox it can tell (the couple's), so it never waits for ever.
+  static const accountWait = Duration(seconds: 5);
 
   @override
   State<AarastPushLifecycleBridge> createState() =>
@@ -56,11 +66,28 @@ class _AarastPushLifecycleBridgeState extends State<AarastPushLifecycleBridge>
   bool _explanationScheduled = false;
   bool _navigationScheduled = false;
   StreamSubscription<PushForegroundNotification>? _foregroundSubscription;
+  bool _waitingForAccount = false;
+  bool _accountWaitOver = false;
+  Timer? _accountWaitTimer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.accountChanges?.addListener(_accountChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant AarastPushLifecycleBridge oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.accountChanges != widget.accountChanges) {
+      oldWidget.accountChanges?.removeListener(_accountChanged);
+      widget.accountChanges?.addListener(_accountChanged);
+    }
+  }
+
+  void _accountChanged() {
+    if (mounted && _waitingForAccount) setState(() {});
   }
 
   @override
@@ -137,6 +164,23 @@ class _AarastPushLifecycleBridgeState extends State<AarastPushLifecycleBridge>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _navigationScheduled = false;
         if (!mounted) return;
+        var provider = widget.isProviderAccount?.call();
+        if (provider == null &&
+            widget.isProviderAccount != null &&
+            !_accountWaitOver) {
+          // Asked again when the contexts arrive, or once the wait is over.
+          _waitingForAccount = true;
+          _accountWaitTimer ??= Timer(AarastPushLifecycleBridge.accountWait, () {
+            _accountWaitOver = true;
+            if (mounted) setState(() {});
+          });
+          return;
+        }
+        _waitingForAccount = false;
+        _accountWaitOver = false;
+        _accountWaitTimer?.cancel();
+        _accountWaitTimer = null;
+        provider ??= false;
         final push = context.read<PushNotificationsController>();
         final tap = push.claimNotificationsOpen();
         if (tap != null) {
@@ -146,7 +190,7 @@ class _AarastPushLifecycleBridgeState extends State<AarastPushLifecycleBridge>
           // it stays on the inbox.
           widget.router.go(
             _inboxLocation(
-              provider: widget.isProviderAccount?.call() ?? false,
+              provider: provider,
               notificationId: tap.notificationId,
             ),
           );
@@ -173,6 +217,8 @@ class _AarastPushLifecycleBridgeState extends State<AarastPushLifecycleBridge>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.accountChanges?.removeListener(_accountChanged);
+    _accountWaitTimer?.cancel();
     unawaited(_foregroundSubscription?.cancel());
     super.dispose();
   }

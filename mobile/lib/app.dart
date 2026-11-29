@@ -75,15 +75,23 @@ class _AarastAppState extends State<AarastApp> {
 
   /// D87: read when a notification is tapped, never as a dependency of the
   /// root builder (a rebuild of the whole app on every context change).
-  static bool _providerAccount(BuildContext context) {
+  /// Null until the account's contexts are read: a tap that opened the app
+  /// waits for them (audit MOB-07).
+  static bool? _providerAccount(BuildContext context) {
     try {
-      return context
-              .read<AccountContextController>()
-              .selectedContext
-              ?.isProvider ??
-          false;
+      final contexts = context.read<AccountContextController>();
+      if (!contexts.hasLoadedContexts) return null;
+      return contexts.selectedContext?.isProvider ?? false;
     } on ProviderNotFoundException {
       return false;
+    }
+  }
+
+  static Listenable? _accountChanges(BuildContext context) {
+    try {
+      return context.read<AccountContextController>();
+    } on ProviderNotFoundException {
+      return null;
     }
   }
 
@@ -164,6 +172,7 @@ class _AarastAppState extends State<AarastApp> {
                     router: _router,
                     authenticatedUserId: authenticatedUserId,
                     isProviderAccount: () => _providerAccount(context),
+                    accountChanges: _accountChanges(context),
                     child: AarastV3AdaptiveExperienceShell(
                       routeListenable: _router.routeInformationProvider,
                       readLocation: () =>
@@ -270,10 +279,21 @@ class AarastPlanProfileScope extends StatefulWidget {
 }
 
 class _AarastPlanProfileScopeState extends State<AarastPlanProfileScope> {
+  // An account switch builds the new session's scope before the old one is
+  // disposed: only the last scope gone resets the voice, or the old one's
+  // dispose undid the reader form the new one had set (audit MOB-03).
+  static int _mounted = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _mounted++;
+  }
+
   @override
   void dispose() {
     // The layers speak to no one once the app root is gone.
-    ReaderVoice.speakTo(feminine: false);
+    if (--_mounted == 0) ReaderVoice.speakTo(feminine: false);
     super.dispose();
   }
 
@@ -605,18 +625,30 @@ class AarastBuildErrorBoundary extends StatefulWidget {
 }
 
 class _AarastBuildErrorBoundaryState extends State<AarastBuildErrorBoundary> {
-  late final ErrorWidgetBuilder _previousBuilder;
+  // The boundary sits inside the session subtree, which an account switch
+  // rebuilds: the new boundary's initState runs before the old one's
+  // dispose. The builder is set by the first boundary mounted and put back
+  // by the last one gone; a per-boundary restore left Flutter's grey box
+  // for the rest of the session after the first sign-in or sign-out
+  // (audit MOB-03).
+  static int _mounted = 0;
+  static ErrorWidgetBuilder? _previousBuilder;
 
   @override
   void initState() {
     super.initState();
-    _previousBuilder = ErrorWidget.builder;
-    ErrorWidget.builder = (details) => const AarastBuildErrorScreen();
+    if (_mounted++ == 0) {
+      _previousBuilder = ErrorWidget.builder;
+      ErrorWidget.builder = (details) => const AarastBuildErrorScreen();
+    }
   }
 
   @override
   void dispose() {
-    ErrorWidget.builder = _previousBuilder;
+    if (--_mounted == 0) {
+      ErrorWidget.builder = _previousBuilder ?? ErrorWidget.builder;
+      _previousBuilder = null;
+    }
     super.dispose();
   }
 

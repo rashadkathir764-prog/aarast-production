@@ -407,6 +407,35 @@ class OfflineWrites {
     if (!const {'POST', 'PATCH', 'PUT', 'DELETE'}.contains(method)) {
       throw ArgumentError.value(method, 'method');
     }
+    // Audit MOB-08: an older change of this row still waits (refused by a
+    // server error, waiting for the network, or in a pass). Sent now, this
+    // one went first and the older one replayed after it and won. It waits
+    // behind the older one instead (merged into it while that one was never
+    // sent), so the queue sends them in the order they were made.
+    final entityId = localEntityId ?? id;
+    if (database != null && operation != 'create' && entityId.isNotEmpty) {
+      final pending = await database.pendingSyncItems();
+      final behind = pending.any(
+        (item) =>
+            item.entityType == entityType && item.localEntityId == entityId,
+      );
+      if (behind) {
+        return _keepOnPhone(
+          database: database,
+          entityType: entityType,
+          operation: operation,
+          method: method,
+          endpoint: endpoint,
+          payload: payload,
+          table: table,
+          metaKey: metaKey,
+          localJson: localJson,
+          planId: planId,
+          localEntityId: entityId,
+          replacePendingForEntity: true,
+        );
+      }
+    }
     // RA-MO-86: one request id from this first try to the queue's resend.
     // A try that fails in transport (a timeout after the server wrote, a
     // reset) may have reached the server, which tells a resend from a new

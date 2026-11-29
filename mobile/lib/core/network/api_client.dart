@@ -37,6 +37,17 @@ const _requestAttemptFailureLoggedKey = 'aarast_request_attempt_failure_logged';
 const _requestResponseLoggedKey = 'aarast_request_response_logged';
 const _requestFinalFailureLoggedKey = 'aarast_request_final_failure_logged';
 
+/// How long an upload of [byteCount] bytes may take to send (dio's
+/// `sendTimeout` bounds the whole body): half a minute to start, then as
+/// long as the size needs at 16 KB a second (a weak 3G link), at most ten
+/// minutes. Without it a stalled upload on a dead link spun until the
+/// system gave up (audit MOB-06).
+Duration uploadSendTimeout(int byteCount) {
+  const floorBytesPerSecond = 16 * 1024;
+  final seconds = 30 + (byteCount / floorBytesPerSecond).ceil();
+  return Duration(seconds: seconds > 600 ? 600 : seconds);
+}
+
 class ApiClient {
   ApiClient({
     required TokenProvider tokenProvider,
@@ -778,6 +789,7 @@ class ApiClient {
         url,
         data: Stream<List<int>>.value(bytes),
         options: Options(
+          sendTimeout: uploadSendTimeout(bytes.length),
           headers: {
             Headers.contentTypeHeader: contentType,
             Headers.contentLengthHeader: bytes.length,

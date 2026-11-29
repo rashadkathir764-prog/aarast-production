@@ -221,4 +221,48 @@ void main() {
     await offline.syncPendingChanges();
     expect(await offline.database.pendingSyncCount(), 0);
   });
+
+  // Audit MOB-08: while an older change of a row waited (a 5xx, the
+  // network), a newer change of it was sent at once when the server
+  // answered; the older one then replayed after it and won.
+  test('a change of a row whose older change waits goes after it', () async {
+    final (api, offline, server, _) = await _setUp({
+      'PATCH /api/v1/funding-sources/f1': {
+        'id': 'f1',
+        'weddingPlanId': 'p1',
+        'sourceName': 'مدخراتي',
+      },
+    });
+    final writes = OfflineWrites(api, offline);
+    Future<void> rename(String name) => writes.queued(
+      entityType: 'funding_source',
+      operation: 'update',
+      method: 'PATCH',
+      endpoint: '/api/v1/funding-sources/f1',
+      payload: {'sourceName': name},
+      table: OfflineTables.cachedFundingSources,
+      localJson: {'id': 'f1', 'weddingPlanId': 'p1', 'sourceName': name},
+      planId: 'p1',
+      localEntityId: 'f1',
+    );
+
+    server.failsWith = 503;
+    await rename('مدخرات قديمة');
+    expect(await offline.database.pendingSyncCount(), 1);
+
+    server.failsWith = null;
+    await rename('مدخرات جديدة');
+    // Not sent ahead of the change that waits: it joins it (RA-MO-31), one
+    // change with the newest value, in the older one's place.
+    expect(server.writes['PATCH /api/v1/funding-sources/f1'], hasLength(1));
+    final queue = await offline.database.pendingSyncItems();
+    expect(queue, hasLength(1));
+    expect(queue.single.payload['sourceName'], 'مدخرات جديدة');
+
+    await offline.syncPendingChanges();
+
+    final sent = server.writes['PATCH /api/v1/funding-sources/f1']!;
+    expect(await offline.database.pendingSyncCount(), 0);
+    expect(sent.last, queue.single.id);
+  });
 }

@@ -2242,6 +2242,16 @@
   "@listLoadFailed": {
     "description": "Title of a list's failed-read state (core/experience_v3/aarast_journey_states.dart, JourneyListState) when the screen does not name what it reads. «تحميلها» pointed at nothing on the screen. Read by anyone: a groom, a bride, a participant or a provider; the measured cause, when known, is the line under it."
   },
+  "pendingChangeKind": "{kind, select, wedding_plan{خطة العرس} money_budget{الميزانية} budget_category{تصنيف الميزانية} cost{التكلفة} cost_payment{الدفعة} payment_schedule{موعد الدفع} task{مهمة} favorite_provider{مزوّد مفضّل} guest{ضيف} guest_group{مجموعة ضيوف} guest_invitation_card{بطاقة الدعوة} plan_event{مناسبة} funding_source{مصدر المال} notification{إشعار} conversation{محادثة} user_settings{الإعدادات} user_privacy{الخصوصية} other{التغيير المحلي}}",
+  "@pendingChangeKind": {
+    "description": "What a change still on the phone is about, in the list of changes waiting to be sent or refused (w41, core/offline/offline_sync_service.dart): «مهمة: احجز القاعة», «الدفعة: 150,000». One name for each kind of change the queue carries (audit MOB-16: nine of them read «التغيير المحلي»).",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "description": "The queue's entity type, such as task or cost_payment."
+      }
+    }
+  },
   "sectionLoadFailed": "لم نتمكن من تحميل {section}",
   "@sectionLoadFailed": {
     "description": "Title of a tab's failed-read state when nothing of the tab was read yet: the money, tasks or guests tab names itself («لم نتمكن من تحميل المال»). The tab's own name in the open plan's words (JourneySection.labelOf).",

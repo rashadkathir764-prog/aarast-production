@@ -193,6 +193,69 @@ void main() {
     expect(rows, isEmpty);
   });
 
+  // Audit MOB-04: dropping a refused create deleted only that row and its
+  // own changes. A payment queued on the cost's local id then went out with
+  // it and was refused too, for a cost the person had already dropped.
+  test('a dropped create takes the changes made on it with it', () async {
+    final (database, offline, _, server) = await _setUp({
+      'POST /api/v1/wedding-plans/plan-a/costs': (400, {'message': 'no'}),
+    });
+    await database.saveCachedItem(
+      table: OfflineTables.cachedCosts,
+      json: {'id': 'local-cost-1', 'weddingPlanId': 'plan-a', 'title': 'القاعة'},
+      dirty: true,
+    );
+    await database.enqueueSync(
+      entityType: 'cost',
+      operation: 'create',
+      endpoint: '/api/v1/wedding-plans/plan-a/costs',
+      method: 'POST',
+      payload: {'title': 'القاعة'},
+      planId: 'plan-a',
+      localEntityId: 'local-cost-1',
+    );
+    await database.saveCachedItem(
+      table: OfflineTables.cachedCostPayments,
+      json: {
+        'id': 'local-payment-1',
+        'weddingPlanId': 'plan-a',
+        'costId': 'local-cost-1',
+        'amount': '1000',
+      },
+      dirty: true,
+    );
+    await database.enqueueSync(
+      entityType: 'cost_payment',
+      operation: 'create',
+      endpoint: '/api/v1/costs/local-cost-1/payments',
+      method: 'POST',
+      payload: {'amount': '1000'},
+      planId: 'plan-a',
+      localEntityId: 'local-payment-1',
+    );
+    await offline.syncPendingChanges();
+    final refused = (await offline.loadPendingChanges())
+        .where((change) => change.blocked)
+        .single;
+
+    await offline.discardBlockedChange(refused.id);
+    await offline.syncPendingChanges();
+
+    expect(await database.pendingSyncCount(), 0);
+    expect(await database.blockedSyncItems(), isEmpty);
+    expect(
+      server.calls.where((call) => call.contains('/payments')),
+      isEmpty,
+      reason: 'no payment goes out for a dropped cost',
+    );
+    final payments = await database.readCachedList(
+      table: OfflineTables.cachedCostPayments,
+      parentColumn: 'planId',
+      parentId: 'plan-a',
+    );
+    expect(payments, isEmpty);
+  });
+
   test(
     'the money picture without the server is the server\'s last answer',
     () async {

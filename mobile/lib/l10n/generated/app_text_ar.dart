@@ -1803,6 +1803,31 @@ class AppTextAr extends AppText {
   String get listLoadFailed => 'لم نتمكن من التحميل';
 
   @override
+  String pendingChangeKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'wedding_plan': 'خطة العرس',
+      'money_budget': 'الميزانية',
+      'budget_category': 'تصنيف الميزانية',
+      'cost': 'التكلفة',
+      'cost_payment': 'الدفعة',
+      'payment_schedule': 'موعد الدفع',
+      'task': 'مهمة',
+      'favorite_provider': 'مزوّد مفضّل',
+      'guest': 'ضيف',
+      'guest_group': 'مجموعة ضيوف',
+      'guest_invitation_card': 'بطاقة الدعوة',
+      'plan_event': 'مناسبة',
+      'funding_source': 'مصدر المال',
+      'notification': 'إشعار',
+      'conversation': 'محادثة',
+      'user_settings': 'الإعدادات',
+      'user_privacy': 'الخصوصية',
+      'other': 'التغيير المحلي',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String sectionLoadFailed(String section) {
     return 'لم نتمكن من تحميل $section';
   }

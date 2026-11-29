@@ -1,0 +1,27 @@
+== release artifact of 7f05dd2d6 (live before a3e6fe82d)
+{"expired":false,"expires_at":"2026-12-13T01:16:45Z","name":"release-images-7f05dd2d6f30f7de78a6b5fae5a2616f87677447","size_in_bytes":236391849}
+
+== release artifact of a3e6fe82d (built 2026-11-29 11:32Z; the live release, though STATUS.md does not record it)
+{"expired":false,"expires_at":"2026-12-13T11:34:50Z","name":"release-images-a3e6fe82da7f20f54b38192b12210c52e412132f","size_in_bytes":236928371}
+
+== all live artifacts
+live_count=450 live_MB=463.5
+
+== cache usage
+{"full_name":"[owner]/aarast-production","active_caches_size_in_bytes":2487882155,"active_caches_count":15}
+
+== upload-artifact steps
+.github/workflows/ci.yml:72: sbom-${{ github.sha }} (no retention-days: the repository default applies)
+.github/workflows/release-images.yml: release-images-${{ github.sha }}, retention-days: 14
+
+# Reading (sizes in MiB): the two release artifacts are 225.4 and 226.0 MiB (451.4 MiB
+# together); all live artifacts of this repository are 463.5 MiB. GitHub Free gives
+# "500 MB" of Actions and Packages storage for the whole account (about 477 to 500 MiB,
+# depending on how GitHub counts). GitHub Packages and other repositories of the
+# account were NOT read. A new release artifact is about 226 MiB, so a Release images
+# run before 2026-12-13 may be refused for storage unless an old artifact is deleted.
+# Not tested (that would need a write on GitHub). The cache (2.3 GiB) is not counted
+# against that storage.
+# The a3e6fe82d artifact is the LIVE release's (17-live-release-markers); the
+# 7f05dd2d6 artifact is the release before it, the one to delete if space is
+# needed (rollback.sh uses the images kept on the host, not the artifact).

@@ -1,0 +1,59 @@
+== git log --oneline 7f05dd2d6..05b3ca83c  (26 commits, 0 merges)
+05b3ca83c docs(status): the release carries three migrations and needs a new app build
+48701da0c test(smoke): the pay-versus-total race reads RA-BE-53's second order
+91390f802 test(backend): the planted faults on due dates and codes fail a test
+cb11c1ac2 test(mobile): the planted faults on the money verdict and the offline contract fail a test
+3d109ffa5 test(smoke): a wrong code counts on every phone path, not only the sign-in
+038424eae fix(backend): sign-ins at the same moment no longer refuse each other's code
+f0fab894b fix(mobile): waiting chat messages and offers are sealed on the phone
+ae7815d4e fix(backend): the five-minute reminder scan locks only plans with a reminder due
+f3de39a3d fix(backend): a demoted partner leaves the live rooms they no longer read
+4cca54b76 docs(status): the audit branch merged into main after the full gate, CI and the seventeen walks
+2b8f600f9 docs(status): the audit's fixes, the full gate green, and what waits for the owner
+4c402c0a6 test(gates): five suites that ran nowhere run in the full gate and CI
+f8c3155d8 fix(backend): five rules the audit found unheld
+d433b4998 fix(mobile): a lost database key no longer shuts the app on that phone
+c15095df4 fix(mobile): six defects the audit found in the app's plumbing
+32707c9f8 fix(money): «متاح منها» and «منها المهر» say the server's one figure on every screen
+6b6da09d6 fix(privacy): an agreement's party number goes to who manages the money only
+0d7826445 fix(money): booking an offer again brings its cancelled agreement back
+0043ffd3a fix(privacy): an erased plan's contribution history goes with it
+4fca1c205 fix(deploy): every documented setting reaches the server, and a new team can configure it
+e565fd2d2 fix(mobile): a change left on the wire is sent again, never stuck forever
+6ddc5fa58 fix(marketplace): rejecting an offer no longer returns its price to a member without the money
+a3e6fe82d docs(status): sign-in merged, OpenWA back, the release is next
+8c31453c6 test(deploy): the image guard's archive folder is compared sorted
+a7e43372d feat(auth): sign in with the phone, Google, Apple or email (D139)
+73bade1b3 fix(deploy): release.ps1 tells gh its repository, so go-live runs from any folder
+
+== audit ids per commit (oldest first; author time +0300)
+73bade1b3 11-29T04:27+0300 fix(deploy): release.ps1 tells gh its repository, so go-live runs from | none
+a7e43372d 11-29T08:24+0300 feat(auth): sign in with the phone, Google, Apple or email (D139) | none
+8c31453c6 11-29T13:43+0300 test(deploy): the image guard's archive folder is compared sorted | none
+a3e6fe82d 11-29T14:08+0300 docs(status): sign-in merged, OpenWA back, the release is next | none
+6ddc5fa58 11-29T16:07+0300 fix(marketplace): rejecting an offer no longer returns its price to a  | MONEY-01 TEST-02
+e565fd2d2 11-29T16:13+0300 fix(mobile): a change left on the wire is sent again, never stuck fore | MOB-01
+4fca1c205 11-29T17:03+0300 fix(deploy): every documented setting reaches the server, and a new te | DOC-01 DOC-02 DOC-04 DOC-05 REL-03 REL-05 REL-06
+0043ffd3a 11-29T17:03+0300 fix(privacy): an erased plan's contribution history goes with it | SEC-02 SEC-03
+0d7826445 11-29T17:03+0300 fix(money): booking an offer again brings its cancelled agreement back | MONEY-02 TEST-08
+6b6da09d6 11-29T17:05+0300 fix(privacy): an agreement's party number goes to who manages the mone | SEC-04
+32707c9f8 11-29T17:09+0300 fix(money): «متاح منها» and «منها المهر» say the  | CODE-03 MONEY-03 MONEY-04 TEST-01 TEST-04
+c15095df4 11-29T17:09+0300 fix(mobile): six defects the audit found in the app's plumbing | MOB-03 MOB-04 MOB-06 MOB-07 MOB-08 MOB-16
+d433b4998 11-29T17:25+0300 fix(mobile): a lost database key no longer shuts the app on that phone | MOB-01 MOB-02 TEST-06
+f8c3155d8 11-29T17:36+0300 fix(backend): five rules the audit found unheld | CODE-04 MONEY-10 MONEY-12 SEC-01 SEC-07 SEC-13
+4c402c0a6 11-29T17:36+0300 test(gates): five suites that ran nowhere run in the full gate and CI | DOC-07 DOC-30 TEST-05
+2b8f600f9 11-29T17:58+0300 docs(status): the audit's fixes, the full gate green, and what waits f | none
+4cca54b76 11-29T18:41+0300 docs(status): the audit branch merged into main after the full gate, C | none
+f3de39a3d 11-29T19:01+0300 fix(backend): a demoted partner leaves the live rooms they no longer r | CODE-09 CODE-11 SEC-05
+ae7815d4e 11-29T19:14+0300 fix(backend): the five-minute reminder scan locks only plans with a re | CODE-01
+f0fab894b 11-29T19:20+0300 fix(mobile): waiting chat messages and offers are sealed on the phone | MOB-05
+038424eae 11-29T19:30+0300 fix(backend): sign-ins at the same moment no longer refuse each other' | CODE-08
+3d109ffa5 11-29T19:32+0300 test(smoke): a wrong code counts on every phone path, not only the sig | TEST-03
+cb11c1ac2 11-29T22:44+0300 test(mobile): the planted faults on the money verdict and the offline  | none
+91390f802 11-29T22:44+0300 test(backend): the planted faults on due dates and codes fail a test | none
+48701da0c 11-29T22:56+0300 test(smoke): the pay-versus-total race reads RA-BE-53's second order | none
+05b3ca83c 11-29T23:24+0300 docs(status): the release carries three migrations and needs a new app | none
+
+# SEC-13 is named as an alias of MONEY-10 in f8c3155d8 ("MONEY-10 (SEC-13)").
+# c15095df4 lists six ids for six bullets; which id names which bullet is not
+# stated in the message.

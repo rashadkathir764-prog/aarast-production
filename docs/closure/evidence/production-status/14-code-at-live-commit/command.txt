@@ -1,0 +1,40 @@
+# Run 2026-11-29 ~22:25Z (UTC), Git Bash, read-only. L=7f05dd2d6 (the live commit).
+# Each flaw is read at L with `git show $L:<path> | grep -n "<the line the fix changes>"`,
+# and each fix's absence with `git grep -c "<symbol the fix adds>" $L -- <dir>`.
+L=7f05dd2d6
+git show $L:backend/src/marketplace/marketplace.service.ts | grep -n "async rejectQuoteOffer\|await this.findAccessibleQuoteOfferOrThrow(currentUser, id);\|return MarketplacePresenter.toQuoteOfferResponse(rejected);"
+git show $L:backend/src/marketplace/marketplace.presenter.ts | grep -n "static toQuoteOfferResponse(offer: QuoteOffer, showFinancials = true)"
+git show $L:backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts | grep -n "async markPlansDeletedInTransaction\|status: ContributionScopeStatus.DELETED"
+git ls-tree -r --name-only $L backend/prisma/migrations | grep -c contribution_history_erasure
+git show $L:backend/src/modules/marketplace/infrastructure/marketplace-erasure.service.ts | grep -n "await tx.quoteRequest.updateMany\|contactNormalizedPhone: heir.contactPhone\|shareContact"
+git show $L:backend/src/provider-dashboard/provider-dashboard.service.ts | grep -n "contactPhone: quote.shareContact ? quote.contactPhone : null"
+git show $L:backend/src/marketplace/quote-offer-acceptance.ts | grep -n "const existing = await finance.findCostForAcceptedOffer\|if (existing) return { cost: existing, created: false, currency: null };"
+git show $L:backend/src/modules/finance/public/wedding-cost.presenter.ts | grep -n "partyPhone: cost.partyPhone"
+git show $L:backend/src/wedding-costs/wedding-costs.service.ts | grep -n "items: await this.presentCosts(tx, costs),\|return this.presentCost(tx, cost);"
+git show $L:backend/src/modules/identity/internal/auth/auth.service.ts | grep -n "private async issueOtp\|await this.otpDispatchQuota.consume(phone, context);\|OtpPurpose.ADMIN_LOGIN"
+git show $L:backend/src/modules/identity/internal/auth/auth.service.ts | sed -n 583,596p
+git show $L:backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts | grep -n "scope: GLOBAL_SCOPE\|limit: this.globalDailyLimit()\|ADMIN_SIGN_IN"
+git show $L:backend/src/platform/config/runtime-environment.ts | grep -n "OTP_GLOBAL_DAILY_LIMIT ?? 150"
+git show $L:backend/src/modules/collaboration/internal/permission.service.ts | grep -n "if (!options?.settlement) assertWeddingPlanWritable(context.plan);"
+git show $L:backend/src/dashboard/assistant/assistant.service.ts | grep -n ": reply.text;"
+git show $L:backend/src/modules/finance/infrastructure/money-picture.ts | grep -n "const dueSoonEnd = new Date(today.getTime() + 7 \* 24"
+git show $L:backend/src/guests/guest-rsvp.service.ts | grep -n "await this.permissions.assertGuestManageableInTransaction(\|await this.plans.setWeddingEventPlace(tx, weddingPlanId, {"
+git show $L:backend/src/modules/guests/domain/invitation-card.ts | grep -n "return new URL(value).protocol === 'https:';"
+git show $L:backend/src/modules/collaboration/internal/sharing.service.ts | grep -n "if (hadProviderConversationAccess && !keepsProviderConversationAccess) {\|} else if (gainsProviderConversationAccess) {"
+git grep -c "listPartnerOnlyConversationIdsInTransaction" $L -- backend/src
+git show $L:backend/src/notifications/notifications.controller.ts | grep -n '@Query("type") type?: NotificationType'
+git show $L:backend/src/notifications/notifications.service.ts | grep -n "const plans = await this.plansWithNotifiedMembers(\|await this.plans.listPlansInStatus(tx, \["
+git show $L:backend/src/modules/identity/infrastructure/otp-dispatch-quota.repository.ts | grep -n "isolationLevel: Prisma.TransactionIsolationLevel.Serializable"
+git show $L:backend/prisma/schema/collaboration.prisma | grep -n "@@index(\[userId\])"
+git show $L:deploy/aws/compose.yml | grep -c "MIN_CLIENT_CONTRACT"
+git show $L:backend/src/platform/http/client-contract.ts | grep -n "const minimum = raw ? Number(raw) : 0;"
+git show $L:mobile/lib/features/finance/screens/money_overview_screen.items_view.dart | grep -n "final free = total > expected ? total - expected : 0;"
+git show $L:mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart | grep -n "remainingBudgetForDisplay\|final mahrLeft = withMahr ? mahr.total - mahr.settled : 0.0;"
+git show $L:backend/src/dashboard/dashboard.contracts.ts | grep -c "budgetLeft"
+git show $L:mobile/lib/core/offline/offline_sync_service.dart | grep -n "final items = await database.pendingSyncItems();"
+git grep -c "recoverInterruptedSyncItems" $L -- mobile/lib
+git show $L:mobile/lib/features/chat/data/chat_outbox.dart | grep -n "final SharedPreferences _preferences;\|return _preferences.setString("
+git show $L:mobile/android/app/src/main/AndroidManifest.xml | grep -n "allowBackup"
+git grep -c "file is not a database" $L -- mobile/lib/core/offline/local_database_mobile.dart
+git show $L:mobile/lib/core/network/api_contract.dart | grep -n "const int apiContractVersion"
+git show 05b3ca83c:mobile/lib/core/network/api_contract.dart | grep -n "const int apiContractVersion"

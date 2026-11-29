@@ -1,0 +1,4 @@
+# Run 2026-11-29 ~22:42Z (UTC), Git Bash, read-only (traffic data of the last 14 days, as GitHub keeps it).
+MSYS_NO_PATHCONV=1 gh api repos/[owner]/aarast-production --jq '{forks_count, stargazers_count, watchers_count, subscribers_count}'
+MSYS_NO_PATHCONV=1 gh api repos/[owner]/aarast-production/traffic/clones
+MSYS_NO_PATHCONV=1 gh api repos/[owner]/aarast-production/traffic/views

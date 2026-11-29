@@ -1,0 +1,42 @@
+# Run 2026-11-29 ~23:20Z (UTC), Git Bash, read-only. L=a3e6fe82d (the live release, 17-live-release-markers).
+# The same readings as 14-code-at-live-commit, at the live release; each line is printed with its path.
+L=a3e6fe82d
+g() { local p=$1; shift; git show $L:$p | grep -n "$@" | sed "s|^|$p:|"; }
+c() { git grep -c "$1" $L -- $2 | wc -l; }
+g backend/src/marketplace/marketplace.service.ts "async rejectQuoteOffer\|await this.findAccessibleQuoteOfferOrThrow(currentUser, id);\|return MarketplacePresenter.toQuoteOfferResponse(rejected);\|await this.permissions.assertMoneyManageable(weddingPlanId, currentUser);"
+g backend/src/marketplace/marketplace.presenter.ts "static toQuoteOfferResponse(offer: QuoteOffer, showFinancials = true)"
+g backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts "async markPlansDeletedInTransaction\|status: ContributionScopeStatus.DELETED"
+g backend/src/modules/identity/internal/profile/erasure-graph.ts "markPlansDeletedInTransaction"
+git grep -n "ContributionScopeStatus.DELETED" $L -- backend/src
+g backend/src/modules/marketplace/infrastructure/marketplace-erasure.service.ts "await tx.quoteRequest.updateMany\|contactNormalizedPhone: heir.contactPhone\|shareContact"
+g backend/src/provider-dashboard/provider-dashboard.service.ts "contactPhone: quote.shareContact ? quote.contactPhone : null"
+g backend/src/marketplace/quote-offer-acceptance.ts "const existing = await finance.findCostForAcceptedOffer\|if (existing) return { cost: existing, created: false, currency: null };"
+g backend/src/modules/finance/public/wedding-cost.presenter.ts "partyPhone: cost.partyPhone"
+g backend/src/wedding-costs/wedding-costs.service.ts "items: await this.presentCosts(tx, costs),\|return this.presentCost(tx, cost);"
+g backend/src/modules/identity/internal/auth/auth.service.ts "^  async login(\|return this.completeTrustedAdminLogin(user, device.id);\|return this.startAdminLoginChallenge(user, context);\|^      OtpPurpose.ADMIN_LOGIN,\|private async issueOtp\|await this.otpDispatchQuota.consume(phone, context);\|otpDispatchQuota.consumeEmail"
+g backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts "const GLOBAL_WINDOW_MS\|scope: GLOBAL_SCOPE\|limit: this.globalDailyLimit()\|ADMIN_SIGN_IN"
+g backend/src/modules/identity/infrastructure/otp-dispatch-quota.repository.ts "windowStartedAt\" <= \$4 THEN \$3\|isolationLevel: Prisma.TransactionIsolationLevel.Serializable"
+g backend/src/platform/config/runtime-environment.ts "OTP_GLOBAL_DAILY_LIMIT ?? 150"
+g deploy/aws/compose.yml "OTP_GLOBAL_DAILY_LIMIT\|MIN_CLIENT_CONTRACT"
+g backend/src/modules/collaboration/internal/permission.service.ts "if (!options?.settlement) assertWeddingPlanWritable(context.plan);"
+g backend/src/dashboard/assistant/assistant.service.ts ": reply.text;"
+g backend/src/modules/finance/infrastructure/money-picture.ts "const dueSoonEnd = new Date(today.getTime() + 7 \* 24"
+g backend/src/guests/guest-rsvp.service.ts "await this.permissions.assertGuestManageableInTransaction(\|await this.plans.setWeddingEventPlace(tx, weddingPlanId, {"
+g backend/src/modules/guests/domain/invitation-card.ts "return new URL(value).protocol === 'https:';"
+g backend/src/modules/collaboration/internal/sharing.service.ts "if (hadProviderConversationAccess && !keepsProviderConversationAccess) {\|} else if (gainsProviderConversationAccess) {"
+c listPartnerOnlyConversationIdsInTransaction backend/src
+g backend/src/notifications/notifications.controller.ts '@Query("type") type?: NotificationType'
+g backend/src/notifications/notifications.service.ts "const plans = await this.plansWithNotifiedMembers(\|await this.plans.listPlansInStatus(tx, \["
+git show $L:backend/prisma/schema/collaboration.prisma | grep -c '@@index(\[userId\])'
+g backend/src/platform/http/client-contract.ts "const minimum = raw ? Number(raw) : 0;"
+g mobile/lib/features/finance/screens/money_overview_screen.items_view.dart "final free = total > expected ? total - expected : 0;"
+g mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart "remainingBudgetForDisplay\|final mahrLeft = withMahr ? mahr.total - mahr.settled : 0.0;"
+git show $L:backend/src/dashboard/dashboard.contracts.ts | grep -c budgetLeft
+g mobile/lib/core/offline/offline_sync_service.dart "final items = await database.pendingSyncItems();\|D86: a change the server refused is dropped by the person\|^String _pendingChangeTitle"
+c recoverInterruptedSyncItems mobile/lib
+g mobile/lib/features/chat/data/chat_outbox.dart "final SharedPreferences _preferences;\|return _preferences.setString("
+g mobile/android/app/src/main/AndroidManifest.xml "allowBackup"
+c "file is not a database" mobile/lib/core/offline/local_database_mobile.dart
+g mobile/lib/core/network/api_contract.dart "const int apiContractVersion"
+git diff --stat a3e6fe82d 05b3ca83c -- backend/src/modules/identity
+git log --oneline a3e6fe82d..05b3ca83c -- backend/src/modules/identity

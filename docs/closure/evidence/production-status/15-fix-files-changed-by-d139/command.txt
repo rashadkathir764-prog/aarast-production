@@ -1,0 +1,12 @@
+# Run 2026-11-29 ~22:15Z (UTC), Git Bash, read-only.
+# For each backend/deploy file a fix commit touches: did D139 (7f05dd2d6..a3e6fe82d) already change it?
+# A file D139 changed is where a cherry-pick of the fix onto 7f05dd2d6 may conflict.
+for c in 6ddc5fa58 0043ffd3a 0d7826445 6b6da09d6 32707c9f8 4fca1c205 f8c3155d8 f3de39a3d ae7815d4e 038424eae; do
+  echo "=== $c"
+  for f in $(git show --name-only --format='' $c | grep -E '^(backend/src|backend/prisma|deploy/)'); do
+    n=$(git diff --numstat 7f05dd2d6 a3e6fe82d -- "$f" | awk '{print $1"+/"$2"-"}')
+    echo "  $f  pre-change-by-D139: ${n:-none}"
+  done
+done
+git diff --stat 7f05dd2d6 a3e6fe82d -- backend/src | tail -1
+git diff --stat 7f05dd2d6 05b3ca83c -- backend/src | tail -1

@@ -1,0 +1,19 @@
+# Run 2026-11-29 ~23:25Z (UTC), Git Bash, read-only in the repository.
+git diff --name-status a3e6fe82d 05b3ca83c -- backend/prisma/migrations
+python -I deploy/aws/host/migration-breaks-older-code.py \
+  20261129130000_contribution_history_erasure=<scratch>/mig/20261129130000_contribution_history_erasure.sql \
+  20261129140000_shared_member_user_index=<scratch>/mig/20261129140000_shared_member_user_index.sql \
+  20261129150000_task_reminder_time_index=<scratch>/mig/20261129150000_task_reminder_time_index.sql
+sed -n 1,48p deploy/aws/host/restore.sh; sed -n 97,108p deploy/aws/host/restore.sh
+grep -n -A3 "^release_current()" deploy/aws/host/release-lib.sh
+sed -n 1,14p deploy/aws/host/rollback.sh; sed -n 36,50p deploy/aws/host/rollback.sh
+sed -n 137,167p deploy/aws/compose.yml
+sed -n 96,101p docs/handover/OPERATIONS.md
+grep -n "DISABLE TRIGGER\|ENABLE TRIGGER\|BEGIN;\|COMMIT;" backend/prisma/migrations/20261125070000_contribution_snapshots_without_names/migration.sql
+git merge-base --is-ancestor $(git log --format=%h -1 -- backend/prisma/migrations/20261125070000_contribution_snapshots_without_names) 7f05dd2d6 && echo "in the live release: yes"
+sed -n 55,60p deploy/dokploy/postgres/least-privilege.sql; sed -n 233,236p deploy/dokploy/postgres/least-privilege.sql
+sed -n 1,30p deploy/aws/host/restore-drill.sh
+sed -n 171,191p deploy/aws/server.yaml
+# fix round 2:
+sed -n 1,45p deploy/aws/host/deploy.sh
+sed -n 25p deploy/aws/host/rollback.sh

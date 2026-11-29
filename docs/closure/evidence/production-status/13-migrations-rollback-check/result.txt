@@ -1,0 +1,39 @@
+== migrations on main and not on 7f05dd2d6 (six; three from the live release a3e6fe82d's point of view)
+A	backend/prisma/migrations/20261127010000_account_sign_in_methods/migration.sql     (D139, a7e43372d)
+A	backend/prisma/migrations/20261128231000_admin_account_methods/migration.sql       (D139, a7e43372d)
+A	backend/prisma/migrations/20261129120000_account_method_proof/migration.sql        (D139, a7e43372d)
+A	backend/prisma/migrations/20261129130000_contribution_history_erasure/migration.sql (SEC-02, 0043ffd3a)
+A	backend/prisma/migrations/20261129140000_shared_member_user_index/migration.sql    (CODE-09, f3de39a3d)
+A	backend/prisma/migrations/20261129150000_task_reminder_time_index/migration.sql    (CODE-01, ae7815d4e)
+
+== statements
+20261127010000_account_sign_in_methods: ALTER TABLE "User" (new columns); 3 unique indexes on User; ALTER TABLE "RefreshToken" ADD COLUMN "authenticatedAt"; CREATE TABLE "EmailAuthChallenge" + index
+20261128231000_admin_account_methods: ALTER TYPE "OtpPurpose" ADD VALUE 'ADMIN_ACCOUNT_METHOD'; ALTER TABLE "User" (new columns); 3 unique indexes on User
+20261129120000_account_method_proof: ALTER TYPE "OtpPurpose" ADD VALUE 'ACCOUNT_METHOD'; ALTER TYPE "NotificationType" ADD VALUE 'ACCOUNT_SIGN_IN_CHANGED'; DELETE FROM "OutboxEvent" WHERE "type" = 'FIREBASE_GOOGLE_IDENTITY_ERASURE_REQUESTED' (a type no live build ever queued: absent from backend/src at 7f05dd2d6)
+20261129130000_contribution_history_erasure: BEGIN; CREATE FUNCTION aarast_erase_contribution_scope (SECURITY DEFINER); REVOKE ALL ... FROM PUBLIC; CREATE OR REPLACE FUNCTION reject_contribution_event_mutation; ALTER TABLE "ContributionEvent" DISABLE TRIGGER; DELETE FROM "ContributionEvent" of every scope whose status is DELETED; ENABLE TRIGGER; COMMIT
+20261129140000_shared_member_user_index: CREATE INDEX "SharedMember_userId_idx"
+20261129150000_task_reminder_time_index: CREATE INDEX "WeddingTask_reminderAt_idx"
+
+== migration-breaks-older-code.py on the six
+20261128231000_admin_account_methods: adds an enum value an older release cannot read
+20261129120000_account_method_proof: adds an enum value an older release cannot read
+exit 1
+
+== deploy.sh
+deploy/aws/host/deploy.sh:35: release_backup_before "before-$release" "$ops_bucket"
+
+# SUPERSEDED (fix round 1): this compared main with 7f05dd2d6. The live release
+# is a3e6fe82d (17-live-release-markers), which already holds the three D139
+# migrations, so a deploy of main runs three migrations, and 19-recovery-paths
+# replaces the reading below.
+# Reading, valid only if 7f05dd2d6 were live:
+#  - After main is deployed, rollback.sh would refuse to return the code to
+#    7f05dd2d6 (two D139 migrations add enum values). restore.sh is NOT a way
+#    back: it restores under the current release and migrates forward again
+#    (restore.sh:39-47, :104). Returning to older code would be manual and
+#    unrehearsed.
+#  - The three audit migrations alone are not flagged by the guard.
+#  - The DELETE in 20261129130000 cannot be undone except from that dump or a
+#    backup; the guard does not look at deleted rows.
+#  - CREATE INDEX (not CONCURRENTLY) locks writes on SharedMember and WeddingTask
+#    while it builds; short on a small table, not measured on production.

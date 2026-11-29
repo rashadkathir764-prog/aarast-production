@@ -1,0 +1,6 @@
+files at 05b3ca83c naming the production address: 13
+files at 05b3ca83c naming its sslip host: 12
+first commit adding the address to deploy/aws/DIRECT_IP_API.md: 2026-10-28
+
+# Reading: while the repository was public (to 2026-11-30), the server's
+# address was public with it, beside the code it runs.

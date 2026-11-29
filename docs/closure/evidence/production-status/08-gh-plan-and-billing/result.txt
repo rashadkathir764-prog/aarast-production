@@ -1,0 +1,14 @@
+== gh api user --jq '.plan'
+(empty: the token has no "user" scope, so the plan is not returned)
+
+== users/[owner]/settings/billing/usage
+{"message":"Not Found","status":"404"}
+gh: This API operation needs the "user" scope. To request it, run:  gh auth refresh -h github.com -s user
+
+== users/[owner]/settings/billing/actions
+{"message":"Not Found","status":"404"}
+gh: This API operation needs the "user" scope. To request it, run:  gh auth refresh -h github.com -s user
+
+# Not worked around (no scope refresh). Minutes used this cycle: not verified.
+# The plan is read indirectly from 05-gh-repo-visibility: "Upgrade to GitHub Pro"
+# means GitHub Free.

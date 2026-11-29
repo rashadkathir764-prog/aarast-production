@@ -1,0 +1,16 @@
+# Run 2026-11-29 ~22:40Z (UTC), Git Bash, read-only.
+# Billed minutes per job = job duration rounded up to the whole minute (all jobs run on ubuntu-latest, multiplier 1).
+for r in 46306342318 46303731389; do
+  gh run view $r --repo [owner]/aarast-production --json jobs --jq '.jobs[] | [.name, .startedAt, .completedAt] | @tsv' \
+  | python -I -c "
+import sys,datetime,math
+tot=0
+for l in sys.stdin:
+    n,s,e=l.rstrip('\n').split('\t')
+    f=lambda x: datetime.datetime.strptime(x,'%Y-%m-%dT%H:%M:%SZ')
+    d=(f(e)-f(s)).total_seconds(); b=math.ceil(d/60); tot+=b
+    print(f'{n}\t{int(d)}s\t{b} min')
+print('billed_minutes_total', tot)"
+done
+grep -n "runs-on" .github/workflows/ci.yml .github/workflows/release-images.yml
+gh run view 46210233327 --repo [owner]/aarast-production --json jobs --jq '.jobs[]|[.name,.startedAt,.completedAt]|@tsv'

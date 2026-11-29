@@ -1,0 +1,8 @@
+# Run 2026-11-29 ~22:30Z (UTC), Git Bash, in D:\projects\aarast. Read-only.
+git log --oneline 7f05dd2d6..05b3ca83c
+git rev-list --merges 7f05dd2d6..05b3ca83c | wc -l
+# The audit ids each commit message names:
+for c in $(git rev-list --reverse 7f05dd2d6..05b3ca83c); do
+  ids=$(git show -s --format=%B $c | grep -oE '\b(MONEY|SEC|MOB|CODE|TEST|REL|DOC)-[0-9]+\b' | sort -u | tr '\n' ' ')
+  printf "%s %s | %s\n" "$(git show -s --format='%h %ad' --date=format:'%m-%dT%H:%M%z' $c)" "$(git show -s --format=%s $c | cut -c1-70)" "${ids:-none}"
+done

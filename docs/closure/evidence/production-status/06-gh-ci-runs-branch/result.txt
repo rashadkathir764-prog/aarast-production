@@ -1,0 +1,12 @@
+== branch phase/audit-remediation-2026-11-29, last 3
+[{"conclusion":"success","createdAt":"2026-11-29T20:24:36Z","databaseId":46306342318,"event":"push","headSha":"05b3ca83c971e92d7b63d78769df9ad6a2433d62","name":"CI","status":"completed","updatedAt":"2026-11-29T20:49:33Z"},
+ {"conclusion":"success","createdAt":"2026-11-29T19:57:10Z","databaseId":46303731389,"event":"push","headSha":"48701da0c37639791dab3f7ddfd75a72eb88f8f6","name":"CI","status":"completed","updatedAt":"2026-11-29T20:22:49Z"},
+ {"conclusion":"failure","createdAt":"2026-11-29T16:33:04Z","databaseId":46284640623,"event":"push","headSha":"3d109ffa5a6fdc089c40ced777dca24b0f8575df","name":"CI","status":"completed","updatedAt":"2026-11-29T17:05:50Z"}]
+
+== branch main, last 3
+46306348482	05b3ca83c	success	2026-11-29T20:24:40Z	push
+46306235589	48701da0c	success	2026-11-29T20:23:28Z	push
+46279876251	4cca54b76	success	2026-11-29T15:42:03Z	push
+
+# CI has passed on main for 05b3ca83c, which release-images.yml requires
+# before it builds a release from that commit.

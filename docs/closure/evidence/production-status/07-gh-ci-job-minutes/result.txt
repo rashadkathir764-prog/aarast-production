@@ -1,0 +1,41 @@
+== CI run 46306342318 (05b3ca83c, branch)
+dependency-audit	11s	1 min
+backend-e2e	757s	13 min
+mobile (Asia/Aden)	537s	9 min
+secrets-scan	22s	1 min
+mobile (America/Los_Angeles)	575s	10 min
+android-release-guard	60s	1 min
+backend	1494s	25 min
+admin-web	70s	2 min
+staging-config	9s	1 min
+backend-image	142s	3 min
+mobile (UTC)	589s	10 min
+deploy-contracts	15s	1 min
+docs	14s	1 min
+billed_minutes_total 78
+
+== CI run 46303731389 (48701da0c, branch)
+deploy-contracts	19s	1 min
+mobile (Asia/Aden)	495s	9 min
+mobile (America/Los_Angeles)	568s	10 min
+backend	1535s	26 min
+secrets-scan	16s	1 min
+android-release-guard	74s	2 min
+backend-e2e	635s	11 min
+mobile (UTC)	543s	10 min
+admin-web	54s	1 min
+staging-config	14s	1 min
+backend-image	138s	3 min
+docs	16s	1 min
+dependency-audit	10s	1 min
+billed_minutes_total 77
+
+== runs-on
+.github/workflows/ci.yml: 11 jobs, all "runs-on: ubuntu-latest" (mobile is a matrix of 3 time zones)
+.github/workflows/release-images.yml:28: runs-on: ubuntu-latest
+
+== Release images run 46210233327 (7f05dd2d6)
+images	2026-11-29T01:14:30Z	2026-11-29T01:16:53Z   (about 2.4 min, 3 billed)
+
+# CI triggers (ci.yml): push to main, phase/**, staging/**, and every pull_request.
+# A change pushed to the branch and then to main runs CI twice: about 155 billed minutes.

@@ -1,0 +1,4 @@
+# Run 2026-11-29 ~22:40Z (UTC), Git Bash, read-only.
+MSYS_NO_PATHCONV=1 gh api user --jq '.plan'
+MSYS_NO_PATHCONV=1 gh api users/[owner]/settings/billing/usage
+MSYS_NO_PATHCONV=1 gh api users/[owner]/settings/billing/actions

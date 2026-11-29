@@ -1,0 +1,73 @@
+== migrations on main and not in the live release a3e6fe82d (three)
+A	backend/prisma/migrations/20261129130000_contribution_history_erasure/migration.sql
+A	backend/prisma/migrations/20261129140000_shared_member_user_index/migration.sql
+A	backend/prisma/migrations/20261129150000_task_reminder_time_index/migration.sql
+(the three D139 migrations are in a3e6fe82d, so production applied them when it went live)
+
+== rollback guard on those three
+(no line printed)
+exit 0
+-> after main is deployed, rollback.sh's guard lets the code return to a3e6fe82d.
+
+== restore.sh
+restore.sh:39:  current=$(release_current)
+restore.sh:47:  cd "/opt/aarast/releases/$current/deploy/aws"
+restore.sh:104: if ! dc run --rm --quiet-pull migrate >/dev/null; then
+restore.sh:126: dc up -d --quiet-pull backend
+release-lib.sh:216-218: release_current = basename of the /opt/aarast/current link
+-> restore.sh loads the backup under whatever release is current and migrates it up to that
+   release. After main is live, a pre-deploy dump restored this way is migrated forward again
+   (including 20261129130000's DELETE) and main's backend starts. It is not a way back to older code.
+
+== rollback.sh
+rollback.sh:12-13 (header): "A refused rollback is answered by a fix on top of the newer release,
+   or by restore.sh with the pre-deploy dump deploy.sh took"
+rollback.sh:42: release_rollback_check (the guard), then :46 dc up, :47 ln -sfn "$tree" /opt/aarast/current
+-> to return to old code AND old data: rollback.sh first (it re-points current), then restore.sh
+   with the pre-deploy dump. That sequence is not described anywhere and has not been run.
+
+== docs/handover/OPERATIONS.md
+:98-99: "العلاج عند الرفض: نسخة جديدة فوقها تصلح المشكلة، أو استعادة نسخة ما قبل النشر (`restore.sh`) وتضيع الكتابات بعدها."
+:101:   "تجربة `rollback.sh` كاملًا على الخادم لم تُعَد بعد هذا التغيير."
+-> the restore half of :98-99 and of rollback.sh:12-13 is wrong (restore migrates forward). NEW-501.
+
+== compose.yml (migrate before backend)
+compose.yml:137-153: migrate runs `prisma migrate deploy` as AARAST_DB_MIGRATOR_USER, after postgres-roles
+compose.yml:157-166: backend depends on migrate: service_completed_successfully
+-> if a migration fails, Prisma records it as failed and the backend does not start; my reading
+   (not run) is that `prisma migrate deploy` of the older release then refuses too until the
+   failed record is resolved by hand (`prisma migrate resolve --rolled-back <name>`).
+   20261129130000 is one transaction (BEGIN ... COMMIT), so a failure leaves the data unchanged.
+
+== deploy.sh when migrate fails (fix round 2)
+deploy.sh:6   set -euo pipefail
+deploy.sh:34-38 previous=$(release_current); dump; previous-release <- a3e6fe82d
+deploy.sh:39  dc up -d --remove-orphans --quiet-pull
+deploy.sh:40  ln -sfn "$tree" /opt/aarast/current
+rollback.sh:25 [ "$target" != "$current" ] || { echo "FAIL: $target is already live" ...; exit 1; }
+-> a failing migrate makes `dc up` fail, set -e exits before :40, and current stays a3e6fe82d.
+   UNKNOWN, not run: whether the a3e6fe82d backend keeps running. To my knowledge docker
+   compose recreates a changed service's container before it waits for a dependency's
+   service_completed_successfully, so the old backend is likely already stopped: an outage
+   until manual repair. rollback.sh then answers "already live" (previous-release = current).
+
+== precedent for DISABLE TRIGGER on ContributionEvent under production's roles
+20261125070000_contribution_snapshots_without_names/migration.sql:19 BEGIN; :61 DISABLE TRIGGER "ContributionEvent_append_only"; :98 ENABLE TRIGGER; :103 COMMIT;
+in the live release: yes
+-> the same statement on the same table already ran as production's migrator (the live backend
+   could not have started otherwise).
+
+== least-privilege.sql
+:55-102 the database, the public schema, every table, sequence, view, type and routine are owned by the migrator role
+:233-236 ALTER DEFAULT PRIVILEGES FOR ROLE <migrator> ... GRANT EXECUTE ON FUNCTIONS TO <runtime>
+-> a superuser run on a laptop does not reproduce these roles; a faithful rehearsal runs
+   postgres -> postgres-roles -> migrate as AARAST_DB_MIGRATOR_USER.
+
+== restore-drill.sh
+:2-8 loads the newest daily backup into the scratch database aarast_restore_drill next to the live one, checks it, and drops it at exit (trap cleanup).
+-> to migrate that copy forward, the drill needs a manual step before its cleanup (owner's approval; no data leaves AWS).
+
+== server.yaml (security group)
+:171-191 HostSecurityGroup ingress: tcp 80 and 443 from every IPv4 and every IPv6 address (the "any" ranges)
+-> a security group only allows; it cannot deny one address. A deny needs the subnet's network ACL
+   or a client-address match in Caddy.

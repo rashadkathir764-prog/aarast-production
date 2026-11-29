@@ -1,0 +1,15 @@
+== GET /live
+{"status":"ok","service":"aarast-backend"}
+HTTP 200 time 2.294401s
+
+== GET /ready/core
+{"status":"ready","service":"aarast-backend","checks":{"database":{"status":"up","latencyMs":7},"redis":{"status":"up","latencyMs":12},"media":{"status":"up","latencyMs":42}}}
+HTTP 200 time 0.655786s
+
+== GET /ready
+{"status":"ready","service":"aarast-backend","checks":{"database":{"status":"up","latencyMs":9},"redis":{"status":"up","latencyMs":12},"media":{"status":"up","latencyMs":31},"openwa":{"status":"up","latencyMs":95}}}
+HTTP 200 time 1.208262s
+
+# Note: none of these endpoints names the release commit. The live release was
+# read from other public markers instead: see 17-live-release-markers
+# (a3e6fe82d, not 7f05dd2d6).

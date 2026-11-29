@@ -1,0 +1,4 @@
+# Run 2026-11-29 ~22:45Z (UTC), Git Bash, read-only. The address itself is not written here: [ip], and [ip-dashed] for its sslip form.
+git grep -l -F "[ip]" 05b3ca83c | wc -l
+git grep -l -F "[ip-dashed]" 05b3ca83c | wc -l
+git log --diff-filter=A --format='%ad' --date=short -S"[ip]" -- deploy/aws/DIRECT_IP_API.md | tail -1

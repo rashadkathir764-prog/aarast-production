@@ -1,0 +1,6 @@
+# Run 2026-11-29 ~22:36Z (UTC), PowerShell tool, read-only.
+aws ec2 describe-instances --region eu-central-1 --query Reservations[].Instances[].InstanceType --output json
+aws sns list-topics --region eu-central-1 --output json
+aws s3 ls
+# (sns list-subscriptions-by-topic and s3 ls of the backup bucket need the topic
+# and bucket names from the two calls above, which were refused.)

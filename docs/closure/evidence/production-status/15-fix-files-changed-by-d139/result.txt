@@ -1,0 +1,62 @@
+=== 6ddc5fa58 (MONEY-01)
+  backend/src/marketplace/marketplace.presenter.ts  pre-change-by-D139: none
+  backend/src/marketplace/marketplace.service.ts  pre-change-by-D139: 5+/0-
+=== 0043ffd3a (SEC-02, SEC-03)
+  backend/prisma/migrations/20261129130000_contribution_history_erasure/migration.sql  pre-change-by-D139: none
+  backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts  pre-change-by-D139: none
+  backend/src/modules/marketplace/infrastructure/marketplace-erasure.service.ts  pre-change-by-D139: none
+=== 0d7826445 (MONEY-02)
+  backend/src/marketplace/quote-offer-acceptance.ts  pre-change-by-D139: none
+  backend/src/modules/finance/infrastructure/finance-port.service.ts  pre-change-by-D139: none
+  backend/src/modules/finance/public/finance.port.ts  pre-change-by-D139: none
+=== 6b6da09d6 (SEC-04)
+  backend/src/marketplace/marketplace.service.ts  pre-change-by-D139: 5+/0-
+  backend/src/modules/finance/public/wedding-cost.presenter.ts  pre-change-by-D139: none
+  backend/src/wedding-costs/wedding-costs.service.ts  pre-change-by-D139: none
+=== 32707c9f8 (MONEY-03, MONEY-04)
+  backend/src/dashboard/dashboard.contracts.ts  pre-change-by-D139: none
+  backend/src/dashboard/dashboard.service.ts  pre-change-by-D139: none
+=== 4fca1c205 (REL-03)
+  deploy/aws/compose.yml  pre-change-by-D139: 15+/0-
+  deploy/aws/release-contract.test.mjs  pre-change-by-D139: 114+/1-
+=== f8c3155d8 (SEC-01, MONEY-10, MONEY-12, CODE-04, SEC-07)
+  backend/src/dashboard/assistant/assistant.service.ts  pre-change-by-D139: none
+  backend/src/dashboard/dashboard.service.ts  pre-change-by-D139: none
+  backend/src/guests/guest-rsvp.service.ts  pre-change-by-D139: none
+  backend/src/modules/collaboration/internal/permission.service.ts  pre-change-by-D139: none
+  backend/src/modules/finance/infrastructure/money-picture.ts  pre-change-by-D139: none
+  backend/src/modules/identity/internal/auth/auth.service.ts  pre-change-by-D139: 752+/9-
+  backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts  pre-change-by-D139: 102+/1-
+  backend/src/shared-kernel/copy/banned-words.ar.ts  pre-change-by-D139: none
+  backend/src/shared-kernel/copy/guests.ar.ts  pre-change-by-D139: none
+  backend/src/shared-kernel/copy/otp.ar.ts  pre-change-by-D139: none
+  backend/src/shared-kernel/time/business-day.ts  pre-change-by-D139: none
+=== f3de39a3d (SEC-05, CODE-09, CODE-11)
+  backend/prisma/migrations/20261129140000_shared_member_user_index/migration.sql  pre-change-by-D139: none
+  backend/prisma/schema/collaboration.prisma  pre-change-by-D139: none
+  backend/src/modules/collaboration/internal/sharing.service.ts  pre-change-by-D139: 4+/0-
+  backend/src/modules/messaging/infrastructure/messaging-participation.service.ts  pre-change-by-D139: none
+  backend/src/modules/messaging/internal/messaging-ports.internal.module.ts  pre-change-by-D139: none
+  backend/src/modules/messaging/public/messaging-participation.port.ts  pre-change-by-D139: none
+  backend/src/notifications/notifications.controller.ts  pre-change-by-D139: none
+  backend/src/notifications/notifications.service.ts  pre-change-by-D139: none
+=== ae7815d4e (CODE-01)
+  backend/prisma/migrations/20261129150000_task_reminder_time_index/migration.sql  pre-change-by-D139: none
+  backend/prisma/schema/tasks.prisma  pre-change-by-D139: none
+  backend/src/modules/tasks/infrastructure/tasks-port.service.ts  pre-change-by-D139: none
+  backend/src/modules/tasks/public/tasks.port.ts  pre-change-by-D139: none
+  backend/src/notifications/notifications.service.ts  pre-change-by-D139: none
+=== 038424eae (CODE-08)
+  backend/src/modules/identity/infrastructure/otp-dispatch-quota.repository.ts  pre-change-by-D139: none
+
+== size
+D139 and the commits before the audit (7f05dd2d6..a3e6fe82d), backend/src: 36 files changed, 1978 insertions(+), 44 deletions(-)
+whole range (7f05dd2d6..05b3ca83c), backend/src: 62 files changed, 2407 insertions(+), 135 deletions(-)
+
+# SUPERSEDED (fix round 1): D139 is already live (a3e6fe82d, 17-live-release-markers),
+# so a deploy "without D139" no longer exists: a3e6fe82d plus the fixes is main.
+# Reading at the time: a cherry-pick was not attempted (that needs a worktree, outside this
+# task's write set). SEC-01's fix lands in the two auth files D139 rewrote most,
+# so it is the likeliest to conflict; the other fixes touch files D139 left alone
+# or changed by a few lines. The fix commits' own tests were also written on top
+# of D139 and may need changes.

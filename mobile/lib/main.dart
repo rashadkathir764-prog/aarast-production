@@ -211,6 +211,13 @@ Future<void> _bootstrapApplication(ObservabilityConfig observability) async {
   // RA-MO-364: the images kept on the phone are listed beside both; until
   // then an image comes from the network.
   unawaited(AarastImageDiskCache.instance.open());
+  // MOB-05: the chat's and the offers' waiting writes are in the secure
+  // store, read once here beside the offline database's open.
+  final chatOutboxOpening = ChatOutbox.open(sensitiveValueVault, preferences);
+  final providerOfferQueueOpening = ProviderOfferQueue.open(
+    sensitiveValueVault,
+    preferences,
+  );
   late final LocalDatabase localDatabase;
   try {
     localDatabase = await createLocalDatabase(preferences);
@@ -230,6 +237,8 @@ Future<void> _bootstrapApplication(ObservabilityConfig observability) async {
     runApp(const _SecureOfflineStorageFailureApp());
     return;
   }
+  final chatOutbox = await chatOutboxOpening;
+  final providerOfferQueue = await providerOfferQueueOpening;
   final pendingPlanCleanupStore = PendingPlanCleanupStore(preferences);
   final offlineSyncService = OfflineSyncService(
     database: localDatabase,
@@ -258,8 +267,8 @@ Future<void> _bootstrapApplication(ObservabilityConfig observability) async {
     reachability: serverReachability,
   );
   // RA-MO-101: «الخروج» names these waiting writes with the rest.
-  SideOutboxes.register(() => ChatOutbox.countAll(preferences));
-  SideOutboxes.register(() => ProviderOfferQueue.countAll(preferences));
+  SideOutboxes.register(chatOutbox.countAll);
+  SideOutboxes.register(providerOfferQueue.countAll);
   final sessionTeardownCoordinator = SessionTeardownCoordinator(
     auth: authRepository,
     push: pushNotificationsController,
@@ -268,8 +277,8 @@ Future<void> _bootstrapApplication(ObservabilityConfig observability) async {
       await formDraftStore.clearAll();
       // RA-MO-101: the chat's and the offers' waiting writes go with the
       // rest of the account's data; they stayed and went at the next sign-in.
-      await ChatOutbox.clearAll(preferences);
-      await ProviderOfferQueue.clearAll(preferences);
+      await chatOutbox.clearAll();
+      await providerOfferQueue.clearAll();
     },
     clearLocalAccountDataKeepingUnsent: () async {
       await offlineSyncService.clearLocalData(keepUnsentChanges: true);
@@ -436,8 +445,8 @@ Future<void> _bootstrapApplication(ObservabilityConfig observability) async {
         planLeaveCoordinator: planLeaveCoordinator,
         marketplaceApi: marketplaceApi,
         providerDashboardApi: providerDashboardApi,
-        providerOfferQueue: ProviderOfferQueue(preferences),
-        chatOutbox: ChatOutbox(preferences),
+        providerOfferQueue: providerOfferQueue,
+        chatOutbox: chatOutbox,
         chatApi: chatApi,
         chatRealtimeClient: chatRealtimeClient,
         noticeArrivals: noticeArrivals,

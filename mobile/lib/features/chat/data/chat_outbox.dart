@@ -1,6 +1,7 @@
-import 'dart:convert';
-
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/storage/sealed_queue_store.dart';
+import '../../../core/storage/sensitive_value_vault.dart';
 import '../../../core/utils/app_clock.dart';
 
 /// G38: a text message written with no network, kept on this phone until it
@@ -62,58 +63,42 @@ class ChatOutboxMessage {
   };
 }
 
-/// The waiting messages of one account, in the order written.
+/// The waiting messages of each account, in the order written, kept in the
+/// phone's secure store (MOB-05: they were in plain preferences).
 class ChatOutbox {
-  const ChatOutbox(this._preferences);
+  const ChatOutbox(this._store);
 
-  final SharedPreferences _preferences;
+  final SealedQueueStore _store;
 
-  static const _prefix = 'aarast_chat_outbox:';
+  static const vaultKey = 'aarast_chat_outbox';
 
-  static String _key(String userId) => '$_prefix$userId';
+  /// Where an older version kept them, one plain key per account.
+  static const legacyPrefix = 'aarast_chat_outbox:';
+
+  static Future<ChatOutbox> open(
+    SensitiveValueVault vault,
+    SharedPreferences preferences,
+  ) async => ChatOutbox(
+    await SealedQueueStore.open(
+      vault: vault,
+      vaultKey: vaultKey,
+      legacyPreferences: preferences,
+      legacyPrefix: legacyPrefix,
+    ),
+  );
 
   /// RA-MO-101: a sign-out the person chose takes every waiting message
   /// off the phone, as it takes the rest of the account's data; they stayed
-  /// in plain storage and went out at the next sign-in.
-  static Future<void> clearAll(SharedPreferences preferences) async {
-    for (final key in preferences.getKeys().toList()) {
-      if (key.startsWith(_prefix)) await preferences.remove(key);
-    }
-  }
+  /// and went out at the next sign-in.
+  Future<void> clearAll() => _store.clearAll();
 
   /// How many messages wait on this phone, for the sign-out's warning.
-  static int countAll(SharedPreferences preferences) {
-    var count = 0;
-    for (final key in preferences.getKeys()) {
-      if (!key.startsWith(_prefix)) continue;
-      count += ChatOutbox(
-        preferences,
-      ).read(key.substring(_prefix.length)).length;
-    }
-    return count;
-  }
+  int countAll() => _store.countAll();
 
-  List<ChatOutboxMessage> read(String userId) {
-    final raw = _preferences.getString(_key(userId));
-    if (raw == null || raw.isEmpty) return const [];
-    try {
-      final list = jsonDecode(raw);
-      if (list is! List) return const [];
-      return [
-        for (final item in list)
-          if (item is Map)
-            ChatOutboxMessage.fromJson(Map<String, dynamic>.from(item)),
-      ];
-    } on FormatException {
-      return const [];
-    }
-  }
+  List<ChatOutboxMessage> read(String userId) => [
+    for (final item in _store.read(userId)) ChatOutboxMessage.fromJson(item),
+  ];
 
-  Future<void> write(String userId, List<ChatOutboxMessage> messages) {
-    if (messages.isEmpty) return _preferences.remove(_key(userId));
-    return _preferences.setString(
-      _key(userId),
-      jsonEncode([for (final message in messages) message.toJson()]),
-    );
-  }
+  Future<void> write(String userId, List<ChatOutboxMessage> messages) =>
+      _store.write(userId, [for (final message in messages) message.toJson()]);
 }

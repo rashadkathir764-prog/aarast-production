@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/memory_sensitive_value_vault.dart';
+
 import 'provider_requests_test.dart'
     show RequestsApi, bookingJson, offerJson, quoteJson;
 
@@ -142,8 +144,10 @@ Future<void> _pumpTab(
 }
 
 late SharedPreferences _preferences;
+late MemorySensitiveValueVault _vault;
 
-Future<ProviderOfferQueue> _queue() async => ProviderOfferQueue(_preferences);
+Future<ProviderOfferQueue> _queue() =>
+    ProviderOfferQueue.open(_vault, _preferences);
 
 /// Unmounts the tab and stops the dashboard's retry.
 Future<void> _done(
@@ -158,6 +162,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     _preferences = await SharedPreferences.getInstance();
+    _vault = MemorySensitiveValueVault();
   });
 
   testWidgets('without the network the lists stay, with the time they were '
@@ -248,11 +253,18 @@ void main() {
     expect(find.text('عرضك لعادل ينتظر الاتصال'), findsOne);
     expect(find.text('محفوظ في جوالك، ويُرسل حين يعود الاتصال'), findsOne);
 
-    // It is kept on the phone, not only in memory.
+    // It is kept on the phone, not only in memory, and sealed (MOB-05):
+    // its price is never in plain preferences.
+    expect(_vault.values[ProviderOfferQueue.vaultKey], contains('quote-1'));
     expect(
-      _preferences.getString('aarast_provider_offer_queue:provider-1'),
-      contains('quote-1'),
+      _preferences.getKeys().where(
+        (key) => key.startsWith(ProviderOfferQueue.legacyPrefix),
+      ),
+      isEmpty,
     );
+    // A new start reads it back from the sealed copy.
+    final reopened = await tester.runAsync(_queue);
+    expect(reopened!.read('provider-1').single.quoteRequestId, 'quote-1');
     await _done(tester, dashboard);
   });
 

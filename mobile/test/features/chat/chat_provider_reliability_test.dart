@@ -4,6 +4,7 @@ import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:aarast_mobile/core/media/media_upload_api.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/storage/auth_storage.dart';
+import 'package:aarast_mobile/core/storage/sealed_queue_store.dart';
 import 'package:aarast_mobile/core/theme/app_theme.dart';
 import 'package:aarast_mobile/core/session/safe_user.dart';
 import 'package:aarast_mobile/core/utils/app_clock.dart';
@@ -31,8 +32,7 @@ void main() {
   test(
     'G38: a text written with no network waits, then goes with the same request id',
     () async {
-      final preferences = await SharedPreferences.getInstance();
-      final outbox = ChatOutbox(preferences);
+      final outbox = ChatOutbox(SealedQueueStore.inMemory());
       final api = _OfflineChatApi();
       final chat = ChatProvider(
         api: api,
@@ -60,7 +60,6 @@ void main() {
   test(
     'RA-BE-81: a text the server asks to wait (429) waits, then goes with the same request id',
     () async {
-      final preferences = await SharedPreferences.getInstance();
       final clock = _Clock(DateTime.utc(2026, 7, 7, 13));
       final api = _OfflineChatApi()
         ..online = true
@@ -69,7 +68,7 @@ void main() {
         api: api,
         realtime: _FakeRealtimeClient(storage),
         authStorage: storage,
-        outbox: ChatOutbox(preferences),
+        outbox: ChatOutbox(SealedQueueStore.inMemory()),
         now: clock.call,
       );
       await chat.openConversation('conversation-1');
@@ -93,13 +92,12 @@ void main() {
   test(
     'RA-BE-95: a waiting text the server refuses is kept and handed back with its reason',
     () async {
-      final preferences = await SharedPreferences.getInstance();
       final api = _OfflineChatApi();
       final chat = ChatProvider(
         api: api,
         realtime: _FakeRealtimeClient(storage),
         authStorage: storage,
-        outbox: ChatOutbox(preferences),
+        outbox: ChatOutbox(SealedQueueStore.inMemory()),
       );
       await chat.openConversation('conversation-1');
       expect(await chat.send('conversation-1', 'نبغى نعدل الموعد'), isTrue);
@@ -322,14 +320,13 @@ void main() {
   // still waiting to go. They vanished from view while still queued, so
   // the person typed them again and they went twice.
   test('a waiting text stays in view when the other side is active', () async {
-    final preferences = await SharedPreferences.getInstance();
     final realtime = _FakeRealtimeClient(storage);
     final api = _OfflineChatApi()..rateLimited = true;
     final chat = ChatProvider(
       api: api,
       realtime: realtime,
       authStorage: storage,
-      outbox: ChatOutbox(preferences),
+      outbox: ChatOutbox(SealedQueueStore.inMemory()),
     );
     await chat.initialize();
     await chat.openConversation('conversation-1');
@@ -1068,8 +1065,7 @@ void main() {
     Future<(ChatProvider, _RoutedSendApi, ChatOutbox, _Clock)> outboxOf(
       List<ChatOutboxMessage> messages,
     ) async {
-      final preferences = await SharedPreferences.getInstance();
-      final outbox = ChatOutbox(preferences);
+      final outbox = ChatOutbox(SealedQueueStore.inMemory());
       await outbox.write('user-1', messages);
       final api = _RoutedSendApi();
       final clock = _Clock(DateTime.utc(2026, 7, 7, 13));

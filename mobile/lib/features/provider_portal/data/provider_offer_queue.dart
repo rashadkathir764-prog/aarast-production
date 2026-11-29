@@ -1,7 +1,7 @@
-import 'dart:convert';
-
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/storage/sealed_queue_store.dart';
+import '../../../core/storage/sensitive_value_vault.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../marketplace/marketplace_api.dart' show QuoteOfferLine;
 
@@ -108,58 +108,43 @@ class ProviderDroppedOffer {
   final String? serverMessage;
 }
 
-/// The offers waiting on this phone, per provider. Only offers wait: every
-/// other write needs the server's answer at once (B-34).
+/// The offers waiting on this phone, per provider, kept in the phone's
+/// secure store (MOB-05: their prices were in plain preferences). Only
+/// offers wait: every other write needs the server's answer at once (B-34).
 class ProviderOfferQueue {
-  const ProviderOfferQueue(this._preferences);
+  const ProviderOfferQueue(this._store);
 
-  final SharedPreferences _preferences;
+  final SealedQueueStore _store;
 
-  static const _prefix = 'aarast_provider_offer_queue:';
+  static const vaultKey = 'aarast_provider_offer_queue';
 
-  static String _key(String providerId) => '$_prefix$providerId';
+  /// Where an older version kept them, one plain key per provider.
+  static const legacyPrefix = 'aarast_provider_offer_queue:';
+
+  static Future<ProviderOfferQueue> open(
+    SensitiveValueVault vault,
+    SharedPreferences preferences,
+  ) async => ProviderOfferQueue(
+    await SealedQueueStore.open(
+      vault: vault,
+      vaultKey: vaultKey,
+      legacyPreferences: preferences,
+      legacyPrefix: legacyPrefix,
+    ),
+  );
 
   /// RA-MO-101: a sign-out the person chose takes the waiting offers off
   /// the phone with the rest of the account's data.
-  static Future<void> clearAll(SharedPreferences preferences) async {
-    for (final key in preferences.getKeys().toList()) {
-      if (key.startsWith(_prefix)) await preferences.remove(key);
-    }
-  }
+  Future<void> clearAll() => _store.clearAll();
 
   /// How many offers wait on this phone, for the sign-out's warning.
-  static int countAll(SharedPreferences preferences) {
-    var count = 0;
-    for (final key in preferences.getKeys()) {
-      if (!key.startsWith(_prefix)) continue;
-      count += ProviderOfferQueue(
-        preferences,
-      ).read(key.substring(_prefix.length)).length;
-    }
-    return count;
-  }
+  int countAll() => _store.countAll();
 
-  List<ProviderQueuedOffer> read(String providerId) {
-    final raw = _preferences.getString(_key(providerId));
-    if (raw == null || raw.isEmpty) return const [];
-    try {
-      final list = jsonDecode(raw);
-      if (list is! List) return const [];
-      return [
-        for (final item in list)
-          if (item is Map)
-            ProviderQueuedOffer.fromJson(Map<String, dynamic>.from(item)),
-      ];
-    } on FormatException {
-      return const [];
-    }
-  }
+  List<ProviderQueuedOffer> read(String providerId) => [
+    for (final item in _store.read(providerId))
+      ProviderQueuedOffer.fromJson(item),
+  ];
 
-  Future<void> write(String providerId, List<ProviderQueuedOffer> offers) {
-    if (offers.isEmpty) return _preferences.remove(_key(providerId));
-    return _preferences.setString(
-      _key(providerId),
-      jsonEncode([for (final offer in offers) offer.toJson()]),
-    );
-  }
+  Future<void> write(String providerId, List<ProviderQueuedOffer> offers) =>
+      _store.write(providerId, [for (final offer in offers) offer.toJson()]);
 }

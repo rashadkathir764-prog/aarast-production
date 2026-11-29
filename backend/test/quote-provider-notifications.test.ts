@@ -1115,6 +1115,92 @@ test("rejecting an offer succeeds when the provider has no linked user", async (
   assert.equal(sent.length, 0);
 });
 
+test("rejecting an offer as a member who does not read the money answers without its price", async () => {
+  // D112 (Q-7): the provider's price is read by who reads the plan's money.
+  // Rejecting needs only the providers section, so the answer to it must
+  // hide the price as every read of the same offer does.
+  const { notifications } = capture();
+  const pricedOffer = {
+    id: OFFER_ID,
+    quoteRequestId: QUOTE_ID,
+    providerId: PROVIDER_ID,
+    title: "باقة القاعة",
+    message: "offer",
+    amount: new Prisma.Decimal("750000"),
+    currency: "YER",
+    validUntil: null,
+    status: "PENDING",
+    currentVersionNo: 2,
+    versionChanges: [{ field: "amount", from: "800000", to: "750000" }],
+    lines: [{ label: "تصوير", kind: "EXTRA", amount: "50000" }],
+    revisedAt: null,
+    withdrawnAt: null,
+    withdrawnReason: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    provider: providerRow(PROVIDER_USER_ID),
+    quoteRequest: {
+      id: QUOTE_ID,
+      userId: "helper-1",
+      weddingPlanId: PLAN_ID,
+      conversationId: "conversation-1",
+      status: "RESPONDED",
+      weddingPlan: { ownerUserId: requester.id },
+    },
+  };
+  const tx = {
+    ...eventTxFields(),
+    $queryRaw: async (query: unknown) =>
+      rawSqlText(query).includes('FROM "User"')
+        ? [
+            { id: "helper-1", status: "ACTIVE" },
+            { id: PROVIDER_USER_ID, status: "ACTIVE" },
+          ]
+        : [{ id: OFFER_ID, quoteRequestId: QUOTE_ID }],
+    quoteOffer: {
+      findUnique: async () => pricedOffer,
+      updateMany: async () => ({ count: 1 }),
+      findUniqueOrThrow: async () => ({ ...pricedOffer, status: "REJECTED" }),
+    },
+    quoteRequest: { updateMany: async () => ({ count: 1 }), count: async () => 0 },
+    provider: { findUnique: async () => providerRow(PROVIDER_USER_ID) },
+  };
+  const helperContext = {
+    isOwner: false,
+    sharedMember: {
+      userId: "helper-1",
+      role: "GROOM",
+      canManageProviders: true,
+      canViewMoney: false,
+    },
+  };
+  const service = marketplaceService(
+    {
+      quoteOffer: { findUnique: async () => pricedOffer },
+      $transaction: async (fn: any) => fn(tx),
+    } as any,
+    {
+      assertPlanReadable: async () => helperContext,
+      canManageProviders: () => true,
+      canViewMoney: () => false,
+      assertProviderManageable: async () => ({}),
+      assertProviderManageableInTransaction: async () => helperContext,
+    } as any,
+    notifications as any, lifecycle, new FinancePortService(catalogWithoutMoneyLinks),
+  );
+
+  const result = await service.rejectQuoteOffer({ ...requester, id: "helper-1" }, OFFER_ID);
+
+  assert.equal(result.status, "REJECTED");
+  assert.equal(result.amount, null);
+  assert.equal(result.currency, null);
+  assert.deepEqual(result.lines, [{ label: "تصوير", kind: "EXTRA", amount: null }]);
+  assert.equal(
+    JSON.stringify(result.changes).includes("750000") || JSON.stringify(result.changes).includes("800000"),
+    false,
+  );
+});
+
 test("a received provider offer opens its exact marketplace quote", async () => {
   const { sent, notifications } = capture();
   const provider = providerRow(PROVIDER_USER_ID);

@@ -200,8 +200,12 @@ test("marketplace service keeps Prisma orchestration outside pure presenters", (
   // the read it guards (the single statement it had replaced did): +3
   // import lines and the transaction wrappers of the plan quote list and the
   // plan quote lookup (+13 net): 1,014 lines, 1,015 with the trailing
-  // newline. The budget moves by exactly those approved deltas.
-  assert.ok(service.split("\n").length <= 1015);
+  // newline. The 2026-11-29 audit (MONEY-01) then made the offer lookup say
+  // whether the reader sees the price, so rejecting no longer hands a price
+  // to a member without the money, and every quote answer names its
+  // visibility: +9 lines (1,024). The budget moves by exactly those
+  // approved deltas.
+  assert.ok(service.split("\n").length <= 1024);
   assert.match(service, /MarketplacePresenter\.toQuoteResponse/);
   assert.match(service, /this\.prisma\.\$transaction/);
   assert.doesNotMatch(service, /private toQuoteResponse/);
@@ -405,4 +409,91 @@ test("Yemen administrative presenters preserve stable codes and coordinates", ()
       sortOrder: 10,
     },
   );
+});
+
+test("Q-7: a quote read without the money carries no budget, price, line price or price change", () => {
+  // D112 (Q-7): the request's budget and the provider's price are read by
+  // who reads the plan's money. The visibility object alone proves nothing;
+  // this holds the presenter to it field by field.
+  const city = { id: "city-1", nameAr: "صنعاء", nameEn: "Sanaa", countryCode: "YE", isActive: true, sortOrder: 1 };
+  const category = { id: "cat-1", nameAr: "القاعات", nameEn: "Venues", slug: "venues", icon: null, showForGroom: true, showForBride: true, isActive: true, sortOrder: 1 };
+  const offer = (status: string) => ({
+    id: `offer-${status}`,
+    quoteRequestId: "quote-1",
+    providerId: "provider-1",
+    title: "باقة",
+    message: null,
+    amount: new Prisma.Decimal("750000"),
+    currency: "YER",
+    validUntil: null,
+    status,
+    currentVersionNo: 2,
+    versionChanges: [{ field: "amount", from: "800000", to: "750000" }],
+    lines: [{ label: "تصوير", kind: "EXTRA", amount: "50000" }],
+    revisedAt: null,
+    withdrawnAt: null,
+    withdrawnReason: null,
+    deliveryDays: null,
+    rejectReason: null,
+    rejectMessage: null,
+    weddingCosts: [{ id: "cost-1" }],
+    createdAt: new Date("2026-11-01T00:00:00.000Z"),
+    updatedAt: new Date("2026-11-01T00:00:00.000Z"),
+  });
+  const quote = {
+    id: "quote-1",
+    userId: "helper-1",
+    weddingPlanId: "plan-1",
+    providerId: "provider-1",
+    provider: {
+      id: "provider-1",
+      businessName: "قاعة الفرح",
+      phone: null,
+      whatsapp: null,
+      logoUrl: null,
+      logoThumbUrl: null,
+      status: "ACTIVE",
+      ratingAverage: new Prisma.Decimal("4.5"),
+      ratingCount: 3,
+      city,
+      primaryCategory: category,
+    },
+    serviceId: null,
+    service: null,
+    eventDate: null,
+    location: null,
+    cityId: "city-1",
+    city,
+    guestCount: 300,
+    contactName: "المساعد",
+    contactPhone: "777000000",
+    contactNormalizedPhone: "967777000000",
+    message: null,
+    budgetMin: new Prisma.Decimal("500000"),
+    budgetMax: new Prisma.Decimal("900000"),
+    shareBudget: true,
+    shareContact: false,
+    status: "ACCEPTED",
+    offers: [offer("ACCEPTED"), offer("PENDING")],
+    providerLinks: [],
+    booking: null,
+  } as any;
+
+  const hidden = MarketplacePresenter.toQuoteResponse(quote, { budget: false, contact: true });
+  assert.equal(hidden.budgetMin, null);
+  assert.equal(hidden.budgetMax, null);
+  assert.equal(hidden.costSuggestion.quotedAmount, null);
+  assert.equal(hidden.costSuggestion.currency, null);
+  for (const read of hidden.offers) {
+    assert.equal(read.amount, null);
+    assert.equal(read.currency, null);
+    assert.deepEqual(read.lines, [{ label: "تصوير", kind: "EXTRA", amount: null }]);
+    assert.equal(/750000|800000/.test(JSON.stringify(read.changes)), false);
+  }
+
+  const shown = MarketplacePresenter.toQuoteResponse(quote, { budget: true, contact: true });
+  assert.equal(shown.budgetMin, "500000");
+  assert.equal(shown.offers[0].amount, "750000");
+  assert.equal(shown.offers[0].lines[0].amount, "50000");
+  assert.equal(shown.costSuggestion.quotedAmount, "750000");
 });

@@ -498,7 +498,8 @@ export class MarketplaceService {
       },
     );
 
-    return MarketplacePresenter.toQuoteResponse(quote);
+    // The new request holds only what its requester typed, and no offer yet.
+    return MarketplacePresenter.toQuoteResponse(quote, FULL_QUOTE_VISIBILITY);
   }
 
   async createPlanQuoteRequest(
@@ -606,7 +607,10 @@ export class MarketplaceService {
     id: string,
     versionNo?: number,
   ) {
-    const offer = await this.findAccessibleQuoteOfferOrThrow(currentUser, id);
+    const { offer, showFinancials } = await this.findAccessibleQuoteOfferOrThrow(
+      currentUser,
+      id,
+    );
     if (!offer.quoteRequest.weddingPlanId) {
       throw new BadRequestException(
         "Quote offer is not linked to a wedding plan",
@@ -635,7 +639,7 @@ export class MarketplaceService {
     );
 
     return {
-      offer: MarketplacePresenter.toQuoteOfferResponse(result.offer),
+      offer: MarketplacePresenter.toQuoteOfferResponse(result.offer, showFinancials),
       planProviderLink: {
         id: result.link.id,
         weddingPlanId: result.link.weddingPlanId,
@@ -678,7 +682,10 @@ export class MarketplaceService {
     id: string,
     dto: { reason?: string; message?: string } = {},
   ) {
-    await this.findAccessibleQuoteOfferOrThrow(currentUser, id);
+    const { showFinancials } = await this.findAccessibleQuoteOfferOrThrow(
+      currentUser,
+      id,
+    );
 
     const rejected = await rejectQuoteOfferInTransaction(
       this.prisma,
@@ -695,7 +702,8 @@ export class MarketplaceService {
       this.contributionHistory,
     );
 
-    return MarketplacePresenter.toQuoteOfferResponse(rejected);
+    // Rejecting needs only the providers section: the price is not the reader's by right.
+    return MarketplacePresenter.toQuoteOfferResponse(rejected, showFinancials);
   }
 
   async findMyQuoteRequests(currentUser: AuthenticatedUser) {
@@ -971,10 +979,15 @@ export class MarketplaceService {
     return { quote, visibility: FULL_QUOTE_VISIBILITY };
   }
 
+  // The offer the user may act on, and whether they read its price: a plan's
+  // offer for who reads the plan's money (D112, Q-7), a personal one for its requester.
   private async findAccessibleQuoteOfferOrThrow(
     currentUser: AuthenticatedUser,
     id: string,
-  ): Promise<QuoteOffer & { quoteRequest: QuoteRequest }> {
+  ): Promise<{
+    offer: QuoteOffer & { quoteRequest: QuoteRequest };
+    showFinancials: boolean;
+  }> {
     MarketplaceQuery.assertUuid(id, "quoteOfferId");
     const offer = await core.findQuoteOfferWithRequest(this.prisma, id);
     if (!offer) {
@@ -998,11 +1011,13 @@ export class MarketplaceService {
       ) {
         throw new NotFoundException("Quote offer not found");
       }
-    } else if (offer.quoteRequest.userId !== currentUser.id) {
+      return { offer, showFinancials: this.permissions.canViewMoney(context) };
+    }
+    if (offer.quoteRequest.userId !== currentUser.id) {
       throw new NotFoundException("Quote offer not found");
     }
 
-    return offer;
+    return { offer, showFinancials: true };
   }
 
 }

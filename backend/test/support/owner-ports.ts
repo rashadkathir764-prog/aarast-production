@@ -207,6 +207,9 @@ export function completePermissions<T extends object>(fake: T, client: unknown):
   const live = new PermissionService(client as any, ownerPorts.plans);
   const owned = {} as Record<string, unknown>;
   for (const method of [
+    // The money right is the owner's pure rule on the context: a fixture
+    // that does not model it gets the real one, never a default «yes».
+    'canViewMoney',
     'liveAuthorizationFilter',
     'getMembership',
     'listMemberships',

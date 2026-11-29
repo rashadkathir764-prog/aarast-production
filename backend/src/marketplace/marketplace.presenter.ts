@@ -27,7 +27,6 @@ import { arabicSearchKey } from "../shared-kernel/text/arabic-search";
 import { weddingLocationResponse } from "../modules/planning/public/wedding-location";
 import {
   FavoriteWithProvider,
-  FULL_QUOTE_VISIBILITY,
   MarketplacePagination,
   PackageWithService,
   PaginatedResponse,
@@ -488,10 +487,7 @@ export class MarketplacePresenter {
     };
   }
 
-  static toQuoteResponse(
-    quote: QuoteWithRelations,
-    visibility: QuoteVisibility = FULL_QUOTE_VISIBILITY,
-  ) {
+  static toQuoteResponse(quote: QuoteWithRelations, visibility: QuoteVisibility) {
     return {
       id: quote.id,
       userId: quote.userId,
@@ -551,7 +547,7 @@ export class MarketplacePresenter {
     };
   }
 
-  static toQuoteOfferResponse(offer: QuoteOffer, showFinancials = true) {
+  static toQuoteOfferResponse(offer: QuoteOffer, showFinancials: boolean) {
     const isExpired = isQuoteOfferExpired(offer);
     return {
       id: offer.id,
@@ -572,10 +568,7 @@ export class MarketplacePresenter {
     };
   }
 
-  private static quoteCostSuggestion(
-    quote: QuoteWithRelations,
-    showFinancials = true,
-  ) {
+  private static quoteCostSuggestion(quote: QuoteWithRelations, showFinancials: boolean) {
     const acceptedOffer = showFinancials
       ? quote.offers?.find(
           (offer) => offer.status === QuoteOfferStatus.ACCEPTED,

@@ -161,6 +161,9 @@ export function authService(
   realtime: unknown,
   // RA-BE-141: the WhatsApp notice to the old number; by default it goes nowhere.
   transientDelivery: unknown = { send: async () => undefined },
+  // D139 (5): the notices of sign-in methods linked or removed; by default
+  // they are kept in `signInNotices` for the test to read.
+  notifications: unknown = signInNotices,
 ): AuthService {
   return new AuthService(
     prisma as any,
@@ -170,8 +173,18 @@ export function authService(
     realtime as any,
     realPermissions,
     transientDelivery as any,
+    notifications as any,
   );
 }
+
+/** What `AuthService` wrote through the notifications port (D139 (5)), for assertions. */
+export const signInNotices = {
+  written: [] as Array<{ tx: unknown; input: Record<string, unknown> }>,
+  async createNotificationInTransaction(tx: unknown, input: Record<string, unknown>) {
+    signInNotices.written.push({ tx, input });
+    return null;
+  },
+};
 
 // ---------------------------------------------------------------------------
 // Collaboration services: the same rule — the fixture's argument list stays,

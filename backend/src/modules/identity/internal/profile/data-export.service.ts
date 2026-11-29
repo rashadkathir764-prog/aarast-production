@@ -230,6 +230,16 @@ export class DataExportService {
         assistantConsentAt: profile.assistantConsentAt,
         createdAt: profile.createdAt,
         deletionScheduledFor: profile.deletionScheduledFor,
+        // D139: the ways into the account, by name and the mailbox, never
+        // a provider's id or a credential.
+        signInMethods: [
+          ...(profile.phone && profile.phoneVerifiedAt
+            ? [{ method: "phone", phone: profile.phone }]
+            : []),
+          ...(profile.googleSubject ? [{ method: "google" }] : []),
+          ...(profile.appleSubject ? [{ method: "apple" }] : []),
+          ...(profile.loginEmail ? [{ method: "email", email: profile.loginEmail }] : []),
+        ],
       },
       plans,
       memberOfPlans: memberships.map((membership) => ({

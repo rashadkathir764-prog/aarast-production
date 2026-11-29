@@ -24,6 +24,7 @@ release_load_images "$images_dir" "$release"
 echo "images loaded for $release"
 
 release_push_env
+release_sign_in_env
 
 cd "$tree/deploy/aws"
 export AARAST_RELEASE=$release

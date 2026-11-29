@@ -111,16 +111,17 @@ test('the base file contains only generator and datasource while owner declarati
   // RA-AD-26: + AdminTrustedDevice (remembered admin browsers, kept by the server).
   // RA-OP-32: + ErasedAccount. RA-BE-152: + ProviderProfileChange and its status.
   // RA-OP-32: + ErasedPlan.
-  assert.equal(actualModels.length, 77);
-  assert.equal(new Set(actualModels).size, 77);
+  assert.equal(actualModels.length, 78);
+  assert.equal(new Set(actualModels).size, 78);
   // B5: + BudgetCategoryKind (the groom's mahr item, C1).
   // Home guidance: + BudgetItemSuggestion («ما أحتاجها» / «بعدين»).
   // D105: + EstimateCover. D107: + CostEntryKind.
   // Q-67 (D127): + ParticipantGender (how the plan speaks of a participant).
-  // + PushDeliveryState (what became of a notification's push, honestly).
+  // + PushDeliveryState (what became of a notification's push, honestly);
+  // + EmailAuthChallenge (an email sign-in code, D139).
   assert.equal(actualEnums.length, 65);
   assert.equal(new Set(actualEnums).size, 65);
-  assert.equal(manifest.modelOrder.length, 77);
+  assert.equal(manifest.modelOrder.length, 78);
   assert.deepEqual([...manifest.modelOrder].sort(), [...actualModels].sort());
   assert.deepEqual(
     Object.keys(registry.owners).filter((owner) => registry.owners[owner].length > 0).sort(),
@@ -158,7 +159,7 @@ test('the canonical loader agrees with the exact manifest and combined current s
 
   assert.deepEqual(loaded.files.map((entry) => entry.file), [manifest.baseFile, ...manifest.owners.map((entry) => entry.file)]);
   assert.deepEqual(loaded.modelOrder, manifest.modelOrder);
-  assert.equal(declarations(loaded.combinedText, 'model').length, 77);
+  assert.equal(declarations(loaded.combinedText, 'model').length, 78);
   assert.equal(declarations(loaded.combinedText, 'enum').length, 65);
 });
 

@@ -69,7 +69,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('phone-plan-kept-strip')), findsOneWidget);
     expect(
-      find.text('على هذا الجوال خطة العروس. تحفظها هي برقمها.'),
+      find.text('على هذا الجوال خطة العروس. تحفظها هي بحسابها.'),
       findsOneWidget,
     );
 

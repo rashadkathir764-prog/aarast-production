@@ -201,11 +201,14 @@ async function cleanupQuoteFixtureGraph(prisma, fixture) {
       where: { weddingPlanId: fixture.plan.id, providerId: fixture.provider.id },
     });
     // RA-BE-180: the append-only ledger opens only to the database's eraser,
-    // for a plan whose deletion is due; the fixture's plan is made so first.
+    // for a plan whose deletion is due; the fixture's plan is made so first,
+    // as Q-45 makes one: asked 30 days before its day, and the day has come
+    // (`WeddingPlan_deletion_check` wants the day after the request).
     const due = new Date(Date.now() - 60_000);
+    const requested = new Date(due.getTime() - 30 * 24 * 60 * 60_000);
     await tx.weddingPlan.update({
       where: { id: fixture.plan.id },
-      data: { deletionRequestedAt: due, deletionScheduledFor: due },
+      data: { deletionRequestedAt: requested, deletionScheduledFor: due },
     });
     await tx.$queryRaw`
       SELECT "aarast_erase_cost_ledger"("id") AS "removed"

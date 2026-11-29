@@ -731,14 +731,48 @@ class _AarastAuthFlowRedirectorState extends State<AarastAuthFlowRedirector> {
       auth = null;
     }
     if (identical(auth, _auth)) return;
-    _auth?.removeListener(_noteExpiredSessionLocation);
+    _releaseAuth();
     _auth = auth?..addListener(_noteExpiredSessionLocation);
+    auth?.unsentChangesPrompt = _askBeforeDroppingUnsent;
+    auth?.phoneLinkPrompt = _askToLinkPhone;
   }
 
   @override
   void dispose() {
-    _auth?.removeListener(_noteExpiredSessionLocation);
+    _releaseAuth();
     super.dispose();
+  }
+
+  void _releaseAuth() {
+    final auth = _auth;
+    if (auth == null) return;
+    auth.removeListener(_noteExpiredSessionLocation);
+    if (auth.unsentChangesPrompt == _askBeforeDroppingUnsent) {
+      auth.unsentChangesPrompt = null;
+    }
+    if (auth.phoneLinkPrompt == _askToLinkPhone) auth.phoneLinkPrompt = null;
+  }
+
+  /// The page on top, to ask over. This widget sits above the router's
+  /// navigator, so a question takes that navigator, as the toast below does.
+  BuildContext? get _page {
+    final navigator = router.routerDelegate.navigatorKey.currentContext;
+    return navigator != null && navigator.mounted ? navigator : null;
+  }
+
+  /// D139 (6): asked over whatever page the sign-in is on. With no page to
+  /// ask on, nothing is wiped.
+  Future<bool> _askBeforeDroppingUnsent(int unsent) async {
+    final page = _page;
+    if (page == null) return false;
+    return AuthActionGuard.askBeforeDroppingUnsentChanges(page, unsent);
+  }
+
+  /// D139 (4): a first number for an action that needs one.
+  Future<bool> _askToLinkPhone(String reason) async {
+    final page = _page;
+    if (page == null) return false;
+    return AuthActionGuard.linkPhone(page, reason: reason);
   }
 
   /// The moment a session expires, this router still shows the page it was

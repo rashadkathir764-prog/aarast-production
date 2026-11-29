@@ -26,8 +26,8 @@ const EXACT = Object.freeze({
   // Re-pinned 2026-10-26: the a12 bookings page BookingsPage (B-40).
   // Re-pinned 2026-10-26: the n07 photos page PhotosPage (B-16).
   // Re-pinned 2026-10-28: the n06 data requests page DataRequestsPage (A-15, D63).
-  // Re-pinned 2026-11-24: the profile changes page ProfileChangesPage (RA-BE-152, Q-39).
-  appScreenAllowlist: '0e54a19c4ad6d8bafb7bfc6803f06935001114d99d6a7207114552a6cc1ff770',
+  // D134: account methods management belongs to the auth feature.
+  appScreenAllowlist: '8d45899145e890de713c86865bb78746610ef50643867086ddb7a71a880c4cf5',
   publicSurfaceFirstTask: '84cf74e0a2242688515d08b8c9809596267b16b1d45acd9c8de382499254f2cf',
   // Re-pinned 2026-10-11: providers gained setProviderVerified (V1 checklist 4.11).
   // Re-pinned 2026-10-15: providers gained createListedProvider (V1 checklist 4.18).
@@ -212,8 +212,7 @@ export function validateR10Manifest(value) {
     // 20 -> 21 (2026-10-26): the a12 bookings page (B-40).
     // 21 -> 22 (2026-10-26): the n07 photos page (B-16).
     // 22 -> 23 (2026-10-28): the n06 data requests page (A-15, D63).
-    // 23 -> 24 (2026-11-24): the profile changes page (RA-BE-152, Q-39).
-    || value.appScreenAllowlist.length !== 24
+    || value.appScreenAllowlist.length !== 25
     || JSON.stringify(value.appScreenAllowlist) !== JSON.stringify(uniqueSorted(value.appScreenAllowlist))
   ) throw new Error('screen allowlist invalid');
   for (const fate of value.sourceFates) {

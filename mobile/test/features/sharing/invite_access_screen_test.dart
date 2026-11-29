@@ -17,6 +17,7 @@ import 'package:aarast_mobile/features/auth/models/auth_otp.dart';
 import 'package:aarast_mobile/features/auth/models/auth_response.dart';
 import 'package:aarast_mobile/core/session/safe_user.dart';
 import 'package:aarast_mobile/features/auth/providers/auth_controller.dart';
+import 'package:aarast_mobile/features/auth/utils/auth_action_guard.dart';
 import 'package:aarast_mobile/features/sharing/data/sharing_api.dart';
 import 'package:aarast_mobile/features/sharing/models/shared_member.dart';
 import 'package:aarast_mobile/features/sharing/providers/sharing_provider.dart';
@@ -603,6 +604,65 @@ void main() {
 
       expect(sharingApi.acceptUserIds, ['invitee-1']);
       expect(sharingApi.acceptCalls, 1);
+      expect(find.byKey(const Key('participant-home')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'D139: PHONE_REQUIRED ties a number by its code, then accepts again',
+    (tester) async {
+      final token = _testInviteToken();
+      final harness = await _authHarness();
+      harness.repository.authenticateOnVerify = true;
+      final sharingApi = _FakeSharingApi(
+        invites: [_invite(token: token)],
+        currentUserId: () => harness.controller.user?.id,
+      )..phoneRequiredOnce = true;
+
+      await _pumpBoundaryLinkedInviteScreen(
+        tester,
+        harness,
+        token: token,
+        sharingApi: sharingApi,
+        startGuestAtInvite: true,
+      );
+      await _openOtpStep(tester);
+      await tester.enterText(
+        find.byKey(const Key('invite-otp-field')),
+        '123456',
+      );
+      await tester.pump(const Duration(milliseconds: 1100));
+      await tester.pumpAndSettle();
+      // As the app root does (AarastAuthFlowRedirector).
+      harness.controller.phoneLinkPrompt = (reason) =>
+          AuthActionGuard.linkPhone(
+            tester.element(find.byType(InviteDecisionScreen)),
+            reason: reason,
+          );
+
+      await _tapVisible(tester, find.byKey(const Key('invite-accept-button')));
+      await tester.pumpAndSettle();
+
+      expect(sharingApi.acceptCalls, 1);
+      expect(find.text('إضافة رقم الجوال'), findsOneWidget);
+      expect(find.textContaining('قبول الدعوة يحتاج رقم جوال'), findsWidgets);
+      await tester.enterText(
+        find.byKey(const ValueKey('account-code-phone')),
+        '777123456',
+      );
+      await tester.tap(find.byKey(const ValueKey('account-code-submit')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('account-code-field')),
+        '246810',
+      );
+      await tester.tap(find.byKey(const ValueKey('account-code-submit')));
+      await tester.pumpAndSettle();
+
+      expect(harness.repository.linkedPhones, [('777 123 456', '246810')]);
+      // The same acceptance, sent again by itself.
+      expect(sharingApi.acceptCalls, 2);
       expect(find.byKey(const Key('participant-home')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -1525,6 +1585,7 @@ class _FakeAuthRepository extends AuthRepository {
     required String phone,
     String? otpCode,
     String? phoneProof,
+    SessionAdmission? admit,
   }) async {
     if (!authenticateOnRegister) {
       throw const ApiException('Unexpected registration');
@@ -1565,6 +1626,7 @@ class _FakeAuthRepository extends AuthRepository {
     required String code,
     String? name,
     String? password,
+    SessionAdmission? admit,
   }) {
     lastVerifiedInviteToken = token;
     lastAccountName = name;
@@ -1602,6 +1664,7 @@ class _FakeAuthRepository extends AuthRepository {
     required String phone,
     required String purpose,
     required String code,
+    SessionAdmission? admit,
   }) async {
     verifyCalls += 1;
     await verifyGate?.future;
@@ -1642,6 +1705,31 @@ class _FakeAuthRepository extends AuthRepository {
 
   @override
   Future<void> logout() async {}
+
+  /// D139 (4): the first number of an account without one.
+  final List<(String, String)> linkedPhones = [];
+
+  @override
+  Future<OtpRequestResult> requestFirstPhoneCode(String phone) async =>
+      OtpRequestResult(
+        phone: phone,
+        purpose: 'VERIFY_PHONE',
+        expiresAt: appNow().add(const Duration(minutes: 5)),
+        delivery: 'WHATSAPP',
+        deliveryStatus: 'DELIVERED',
+      );
+
+  @override
+  Future<SafeUser> linkFirstPhone(String phone, String code) async {
+    linkedPhones.add((phone, code));
+    return const SafeUser(
+      id: 'invitee-1',
+      name: 'أحمد',
+      phone: '+967777123456',
+      role: 'USER',
+      status: 'ACTIVE',
+    );
+  }
 }
 
 class _FakeSharingApi extends SharingApi {
@@ -1653,6 +1741,10 @@ class _FakeSharingApi extends SharingApi {
   int acceptCalls = 0;
   int declineCalls = 0;
   ApiException? acceptFailure;
+
+  /// The server refuses the first acceptance for an account without a
+  /// number (D139 (4)), then takes it.
+  bool phoneRequiredOnce = false;
   final List<String?> inviteLookupUserIds = [];
   final List<String> inviteLookups = [];
   final List<String?> acceptUserIds = [];
@@ -1680,6 +1772,14 @@ class _FakeSharingApi extends SharingApi {
     acceptCalls += 1;
     acceptUserIds.add(currentUserId?.call());
     acceptKeys.add(token);
+    if (phoneRequiredOnce) {
+      phoneRequiredOnce = false;
+      throw const ApiException(
+        'قبول الدعوة يحتاج رقم جوال مؤكدًا في حسابك.',
+        statusCode: 409,
+        serverCode: 'PHONE_REQUIRED',
+      );
+    }
     if (acceptFailure case final failure?) throw failure;
     final invite = _withStatus(_find(token), 'ACCEPTED');
     final now = DateTime(2026);

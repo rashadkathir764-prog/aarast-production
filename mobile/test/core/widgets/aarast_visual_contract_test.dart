@@ -314,6 +314,8 @@ void main() {
         'lib/features/auth/screens/provider_register_screen.dart',
         'lib/features/auth/screens/otp_screen.dart',
         'lib/features/auth/screens/reset_password_screen.dart',
+        // D139: the email code that signs in or makes the account.
+        'lib/features/auth/screens/email_sign_in_screen.dart',
         'lib/features/chat/screens/chat_screen.dart',
         'lib/features/chat/screens/quote_conversation_entry_screen.dart',
         'lib/features/home/screens/dashboard_entry_screen.dart',

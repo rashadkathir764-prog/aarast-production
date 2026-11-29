@@ -33,7 +33,7 @@ const LONG_NUMBER = new RegExp(`\\+?${DIGIT}(?:[\\s,.\\-()٫٬]*${DIGIT}){3,}`, 
 const PERSONAL_FIELD_WORDS = new Set([
   'name', 'names', 'title', 'phone', 'phones', 'mobile', 'msisdn', 'whatsapp',
   'email', 'address', 'token', 'tokens', 'password', 'secret', 'otp', 'pin',
-  'authorization', 'cookie', 'cookies', 'amount', 'amounts', 'price', 'budget',
+  'authorization', 'credential', 'cookie', 'cookies', 'amount', 'amounts', 'price', 'budget',
   'total', 'paid', 'balance', 'cost', 'mahr', 'salary',
 ]);
 

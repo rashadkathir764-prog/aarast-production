@@ -15,15 +15,24 @@ import '../../../core/phone/yemeni_phone_normalizer.dart';
 import '../../../core/session/session_teardown_coordinator.dart';
 import '../../../core/storage/auth_storage.dart';
 import '../../../core/utils/app_clock.dart';
+import '../models/account_methods.dart';
 import '../models/auth_otp.dart';
 import '../models/auth_response.dart';
+import 'native_account_provider.dart';
 import '../../../core/session/safe_user.dart';
+
+export '../models/account_methods.dart'
+    show LinkedAccountMethods, SessionAdmission, SessionDeclined;
 
 /// w05: the word typed to confirm the deletion.
 const accountDeletionConfirmWord = 'حذف';
 
 class AuthRepository implements SessionAuthTeardownPort {
-  const AuthRepository(this._apiClient, this._authStorage);
+  const AuthRepository(
+    this._apiClient,
+    this._authStorage, [
+    this._native = const NativeAccountProvider(),
+  ]);
 
   static const _otpDeliveryReceiveTimeout = Duration(seconds: 25);
 
@@ -32,34 +41,257 @@ class AuthRepository implements SessionAuthTeardownPort {
 
   final ApiClient _apiClient;
   final AuthStorage _authStorage;
+  final NativeAccountProvider _native;
 
   void bindClientSession(String? userId) {
     _apiClient.bindSessionIdentity(userId);
   }
 
-  Future<AuthResponse> login({
-    required String phone,
-    required String password,
+  /// D139: the methods the server has on, as this phone shows them
+  /// ([NativeAccountProvider.visible]).
+  Future<AccountOptions> accountSignInOptions() async {
+    final options = await _apiClient.getJson('/api/v1/auth/methods');
+    return _native.visible((
+      google: options['google'] == true,
+      apple: options['apple'] == true,
+      email: options['email'] == true,
+    ));
+  }
+
+  /// A code to [email]: to sign in with it, or with [link] to add it to the
+  /// signed-in account. True when the mail server took the message; false
+  /// when it could not say (the code may still arrive).
+  Future<bool> requestAccountEmailCode(
+    String email, {
+    bool link = false,
+  }) async {
+    final response = await _apiClient.postJsonWithReceiveTimeout(
+      link ? '/api/v1/auth/methods/email/code' : '/api/v1/auth/email/code',
+      {'email': email.trim()},
+      receiveTimeout: _otpDeliveryReceiveTimeout,
+    );
+    return response['deliveryStatus'] == 'ACCEPTED';
+  }
+
+  Future<AuthResponse> signInWithAccountEmail(
+    String email,
+    String code, {
+    SessionAdmission? admit,
+  }) => _establishSession(
+    path: '/api/v1/auth/email/verify',
+    body: {'email': email.trim(), 'code': code},
+    method: 'email',
+    admit: admit,
+  );
+
+  /// Opens Google's or Apple's own sign-in, then signs in with what it
+  /// handed over. Null when the person closed it.
+  Future<AuthResponse?> signInWithAccountProvider(
+    String provider, {
+    SessionAdmission? admit,
+    void Function(AccountCredential proof)? chosen,
+  }) async {
+    final proof = await _native.choose(provider);
+    if (proof == null) return null;
+    chosen?.call(proof);
+    return signInWithAccountCredential(proof, admit: admit);
+  }
+
+  /// A Google account this phone already gave this app, come back without
+  /// a chooser ([NativeAccountProvider.chooseReturningGoogle]); null when
+  /// none did.
+  Future<AccountCredential?> returningGoogle() =>
+      _native.chooseReturningGoogle();
+
+  /// Signs in with what Google or Apple handed over, as the button does.
+  Future<AuthResponse> signInWithAccountCredential(
+    AccountCredential proof, {
+    SessionAdmission? admit,
+  }) {
+    return _establishSession(
+      path: '/api/v1/auth/provider',
+      body: _providerBody(proof),
+      method: proof.provider,
+      admit: admit,
+    );
+  }
+
+  /// D139 (5): the sign-in methods tied to the signed-in account.
+  Future<LinkedAccountMethods> linkedAccountMethods() async {
+    return LinkedAccountMethods.fromJson(
+      await _apiClient.getJson('/api/v1/auth/methods/linked'),
+    );
+  }
+
+  /// D139 (5): a WhatsApp code to the account's own number, the proof a
+  /// change to its sign-in methods needs when it has a number.
+  Future<OtpRequestResult> requestAccountMethodProof() async {
+    final json = await _apiClient.postJsonWithReceiveTimeout(
+      '/api/v1/auth/methods/proof/code',
+      const {},
+      receiveTimeout: _otpDeliveryReceiveTimeout,
+    );
+    return OtpRequestResult.fromJson(json);
+  }
+
+  /// Ties Google or Apple to the signed-in account. False when the person
+  /// closed Google's or Apple's window.
+  Future<bool> linkAccountProvider(String provider, {String? phoneCode}) async {
+    final proof = await _native.choose(provider);
+    if (proof == null) return false;
+    await _apiClient.postJson('/api/v1/auth/methods/provider', {
+      ..._providerBody(proof),
+      'phoneCode': ?phoneCode,
+    });
+    return true;
+  }
+
+  Future<void> linkAccountEmail(
+    String email,
+    String code, {
+    String? phoneCode,
+  }) async {
+    await _apiClient.postJson('/api/v1/auth/methods/email/verify', {
+      'email': email.trim(),
+      'code': code,
+      'phoneCode': ?phoneCode,
+    });
+  }
+
+  /// D139 (5): confirms the signed-in account is its holder's with one of its
+  /// own ways in (Google or Apple here), when a change to its ways in asked
+  /// for it (`ACCOUNT_SIGN_IN_AGAIN`). The server freshens this session in
+  /// place: no new session, nothing to save. False when the window closed.
+  Future<bool> confirmAccountWithProvider(String provider) async {
+    final proof = await _native.choose(provider);
+    if (proof == null) return false;
+    await _apiClient.postJson(
+      '/api/v1/auth/methods/confirm',
+      _providerBody(proof),
+    );
+    return true;
+  }
+
+  /// As [confirmAccountWithProvider], with a code sent to the account's own
+  /// email by `POST /api/v1/auth/email/code`.
+  Future<void> confirmAccountByEmail(String email, String code) async {
+    await _apiClient.postJson('/api/v1/auth/methods/confirm', {
+      'email': email.trim(),
+      'code': code,
+    });
+  }
+
+  /// Unties [method] (`google`, `apple` or `email`); the server ends the
+  /// account's other sessions and keeps this one.
+  Future<void> removeAccountMethod(String method, {String? phoneCode}) async {
+    await _apiClient.postJson('/api/v1/auth/methods/remove', {
+      'method': method,
+      'phoneCode': ?phoneCode,
+    });
+  }
+
+  Future<OtpRequestResult> requestFirstPhoneCode(String phone) async {
+    final json = await _apiClient.postJsonWithReceiveTimeout(
+      '/api/v1/auth/methods/phone/code',
+      {'phone': normalizeYemeniPhone(phone)},
+      receiveTimeout: _otpDeliveryReceiveTimeout,
+    );
+    return OtpRequestResult.fromJson(json);
+  }
+
+  Future<SafeUser> linkFirstPhone(String phone, String code) async {
+    await _apiClient.postJson('/api/v1/auth/methods/phone/verify', {
+      'phone': normalizeYemeniPhone(phone),
+      'code': code,
+    });
+    return me();
+  }
+
+  /// How the last sign-in on this phone was made ([AuthStorage]).
+  String? lastSignInMethod() => _authStorage.readSignInMethod();
+
+  Map<String, dynamic> _providerBody(AccountCredential proof) => {
+    'provider': proof.provider,
+    'credential': proof.credential,
+    'name': ?proof.name,
+  };
+
+  /// One sign-in that answers with a session ([AuthResponse]): asked with
+  /// [admit] before the session is saved, then saved and remembered as made
+  /// by [method].
+  Future<AuthResponse> _establishSession({
+    required String path,
+    required Map<String, dynamic> body,
+    required String method,
+    required SessionAdmission? admit,
   }) async {
     final sessionEpoch = _authStorage.beginSessionEstablishment();
     try {
-      final normalizedPhone = normalizeYemeniPhone(phone);
-      final json = await _apiClient.postJson('/api/v1/auth/login', {
-        'phone': normalizedPhone,
-        'password': password,
-      });
-      final response = _parseAuthResponse(json, operation: 'login');
+      final json = await _apiClient.postJson(path, body);
+      final response = _parseAuthResponse(json, operation: '$method sign-in');
+      await _admit(
+        admit,
+        response.user,
+        accessToken: response.accessToken,
+        refreshToken: response.refreshToken,
+      );
       await _authStorage.saveSessionAtEpoch(
         expectedEpoch: sessionEpoch,
         accessToken: response.accessToken,
         refreshToken: response.refreshToken,
         user: response.user,
       );
+      unawaited(_authStorage.rememberSignInMethod(method));
       return response;
     } on Object {
       await _clearFailedSessionIntent(sessionEpoch);
       rethrow;
     }
+  }
+
+  /// D139 (6): the account a sign-in reached is put to [admit] before its
+  /// session touches the phone. Refused, the session the server just opened
+  /// is closed on the server too (best effort, as a sign-out's), and
+  /// [SessionDeclined] ends the sign-in with nothing saved.
+  Future<void> _admit(
+    SessionAdmission? admit,
+    SafeUser account, {
+    required String accessToken,
+    required String? refreshToken,
+  }) async {
+    if (admit == null || await admit(account)) return;
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      final cancelToken = CancelToken();
+      try {
+        await _apiClient
+            .postJsonWithBearer(
+              '/api/v1/auth/logout',
+              {'refreshToken': refreshToken},
+              bearerToken: accessToken,
+              cancelToken: cancelToken,
+            )
+            .timeout(const Duration(seconds: 2));
+      } on TimeoutException {
+        cancelToken.cancel('Declined sign-in teardown deadline reached');
+      } on Object {
+        // Unsaved on the phone either way; the server's session ends with
+        // its own expiry.
+      }
+    }
+    throw const SessionDeclined();
+  }
+
+  Future<AuthResponse> login({
+    required String phone,
+    required String password,
+    SessionAdmission? admit,
+  }) {
+    return _establishSession(
+      path: '/api/v1/auth/login',
+      body: {'phone': normalizeYemeniPhone(phone), 'password': password},
+      method: 'phone',
+      admit: admit,
+    );
   }
 
   Future<OtpRequestResult> startRegistration({
@@ -99,30 +331,21 @@ class AuthRepository implements SessionAuthTeardownPort {
     required String phone,
     String? otpCode,
     String? phoneProof,
-  }) async {
-    final sessionEpoch = _authStorage.beginSessionEstablishment();
-    try {
-      final normalizedPhone = normalizeYemeniPhone(phone);
-      final json = await _apiClient.postJson('/api/v1/auth/register/complete', {
+    SessionAdmission? admit,
+  }) {
+    return _establishSession(
+      path: '/api/v1/auth/register/complete',
+      body: {
         'name': name,
-        'phone': normalizedPhone,
+        'phone': normalizeYemeniPhone(phone),
         if (phoneProof != null)
           'phoneProof': phoneProof
         else
           'otpCode': otpCode,
-      });
-      final response = _parseAuthResponse(json, operation: 'register');
-      await _authStorage.saveSessionAtEpoch(
-        expectedEpoch: sessionEpoch,
-        accessToken: response.accessToken,
-        refreshToken: response.refreshToken,
-        user: response.user,
-      );
-      return response;
-    } on Object {
-      await _clearFailedSessionIntent(sessionEpoch);
-      rethrow;
-    }
+      },
+      method: 'phone',
+      admit: admit,
+    );
   }
 
   Future<SafeUser> me() async {
@@ -210,6 +433,7 @@ class AuthRepository implements SessionAuthTeardownPort {
     required String phone,
     required String purpose,
     required String code,
+    SessionAdmission? admit,
   }) async {
     final establishesSession = purpose == 'LOGIN';
     final sessionEpoch = establishesSession
@@ -232,11 +456,18 @@ class AuthRepository implements SessionAuthTeardownPort {
             ),
           );
         }
+        await _admit(
+          admit,
+          response.user!,
+          accessToken: response.accessToken!,
+          refreshToken: response.refreshToken,
+        );
         final saved = await _saveOtpSession(
           response,
           expectedEpoch: sessionEpoch,
           reservedEpoch: true,
         );
+        if (saved) unawaited(_authStorage.rememberSignInMethod('phone'));
         if (!saved) {
           throw ApiException(
             ReaderVoice.say(
@@ -272,6 +503,7 @@ class AuthRepository implements SessionAuthTeardownPort {
     required String code,
     String? name,
     String? password,
+    SessionAdmission? admit,
   }) async {
     final sessionEpoch = _authStorage.beginSessionEstablishment();
     try {
@@ -294,11 +526,18 @@ class AuthRepository implements SessionAuthTeardownPort {
           ),
         );
       }
+      await _admit(
+        admit,
+        response.user!,
+        accessToken: response.accessToken!,
+        refreshToken: response.refreshToken,
+      );
       final saved = await _saveOtpSession(
         response,
         expectedEpoch: sessionEpoch,
         reservedEpoch: true,
       );
+      if (saved) unawaited(_authStorage.rememberSignInMethod('phone'));
       if (!saved) {
         throw ApiException(
           ReaderVoice.say(

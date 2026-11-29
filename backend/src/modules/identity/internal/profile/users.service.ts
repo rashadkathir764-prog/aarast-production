@@ -27,6 +27,8 @@ import {
   MEDIA_STORAGE_PORT,
   MediaStoragePort,
 } from "../../../media/public/media-storage.port";
+import { requestAppleRevocationInTransaction } from "../auth/apple-revocation";
+import { accountEmailChallengeKeys, emailCodeSecret } from "../auth/account-sign-in-policy";
 import { enqueueUserSessionsRevoked } from "../../../../platform/outbox/realtime-revocation";
 import {
   type ErasureGraphPorts,
@@ -92,12 +94,14 @@ import {
   clearAdministratorApplicationIdentity,
   createAccountDeletionReceipt,
   deleteAccountUser,
+  deleteAccountEmailChallenges,
   deleteApplicationOtpCodesByPhone,
   deleteApplicationRefreshTokens,
   deleteOtpCodesByPhone,
   findPlanOwnerContacts,
   recordErasedAccount,
   lockUserForAccountDeletion,
+  type AccountDeletionRow,
 } from '../../infrastructure/account-erasure.repository';
 import {
   planErasedNotice,
@@ -581,11 +585,7 @@ export class UsersService {
         );
 
         if (preservesAdministratorIdentity) {
-          await this.eraseAdministratorApplicationIdentity(
-            tx,
-            userId,
-            account.phone,
-          );
+          await this.eraseAdministratorApplicationIdentity(tx, account);
         }
 
         // The anonymous receipt commits atomically with erasure. It is the
@@ -612,6 +612,7 @@ export class UsersService {
           // SetNulls actor/creator fields in other owners' contexts. Historical
           // tenures were closed above and their immutable events are retained.
           await enqueueUserSessionsRevoked(tx, userId);
+          await this.eraseSignInMethodsInTransaction(tx, userId, account);
           await deleteAccountUser(tx, userId);
         }
         return "ERASED";
@@ -643,11 +644,32 @@ export class UsersService {
     };
   }
 
-  private async eraseAdministratorApplicationIdentity(
+  /**
+   * D139: what the account's sign-in methods leave outside its row: the
+   * email challenges of its mailbox, and Apple's access, revoked by the
+   * outbox. Google keeps nothing of ours to erase (its sign-in is verified
+   * directly).
+   */
+  private async eraseSignInMethodsInTransaction(
     tx: Prisma.TransactionClient,
     userId: string,
-    phone: string | null,
+    account: Pick<AccountDeletionRow, "loginEmail" | "appleRevocationCredential">,
   ): Promise<void> {
+    if (account.loginEmail) {
+      await deleteAccountEmailChallenges(
+        tx,
+        accountEmailChallengeKeys(emailCodeSecret(), account.loginEmail, userId),
+      );
+    }
+    await requestAppleRevocationInTransaction(tx, account.appleRevocationCredential);
+  }
+
+  private async eraseAdministratorApplicationIdentity(
+    tx: Prisma.TransactionClient,
+    account: AccountDeletionRow,
+  ): Promise<void> {
+    const userId = account.id;
+    const phone = account.phone;
     // These are the explicit equivalents of User cascades/SetNull relations.
     // The User row itself is retained because it is also the administrator
     // identity; admin review/audit relations and admin challenges stay linked.
@@ -666,6 +688,7 @@ export class UsersService {
       await deleteApplicationOtpCodesByPhone(tx, phone);
     }
     await enqueueUserSessionsRevoked(tx, userId);
+    await this.eraseSignInMethodsInTransaction(tx, userId, account);
     await clearAdministratorApplicationIdentity(tx, userId);
   }
 

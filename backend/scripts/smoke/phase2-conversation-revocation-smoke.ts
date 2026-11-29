@@ -49,6 +49,23 @@ const outbox = new OutboxService();
 const permissions = new PermissionService(prisma as any, ownerPorts.plans);
 const history = contributionHistoryService(prisma, permissions);
 const notifications = notificationsService(prisma, permissions, outbox);
+/**
+ * RA-BE-139 (Q-33 (أ)): a member who manages the providers and is not a
+ * partner reads the provider conversations of his own requests only. The
+ * suites below race his revocation against his access, so the fixture's
+ * request is his: a helper who asked the provider himself. This suite
+ * predates RA-BE-139; with the owner's request the helper had no access to
+ * lose and every send was refused before its race.
+ */
+async function createMemberRequestFixture(environment: NodeJS.ProcessEnv) {
+  const fixture = await createPermissionRevocationFixture(prisma, environment);
+  await prisma.quoteRequest.update({
+    where: { id: fixture.quoteRequest.id },
+    data: { userId: fixture.member.id },
+  });
+  return fixture;
+}
+
 const repetitions = Number(
   process.env.PHASE2_CHAT_RACE_REPETITIONS ?? "1",
 );
@@ -298,8 +315,7 @@ function conversationsService(
 
 async function assertRevocationWinsBeforeMessage(): Promise<void> {
   await withFixture(
-    (environment) =>
-      createPermissionRevocationFixture(prisma, environment),
+    createMemberRequestFixture,
     async (fixture) => {
       await prisma.conversationParticipant.createMany({
         data: [
@@ -778,8 +794,7 @@ async function assertMemberRevocationWinsEveryPersonalMutation(): Promise<void> 
 
   for (const scenario of scenarios) {
     await withFixture(
-      (environment) =>
-        createPermissionRevocationFixture(prisma, environment),
+      createMemberRequestFixture,
       async (fixture) => {
         await prisma.conversationParticipant.createMany({
           data: [
@@ -854,8 +869,7 @@ async function assertMemberRevocationWinsEveryPersonalMutation(): Promise<void> 
 
 async function assertRecipientRevocationSuppressesNotification(): Promise<void> {
   await withFixture(
-    (environment) =>
-      createPermissionRevocationFixture(prisma, environment),
+    createMemberRequestFixture,
     async (fixture) => {
       await prisma.conversationParticipant.createMany({
         data: [

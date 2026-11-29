@@ -8,6 +8,7 @@ import {
 } from '../observability/metrics';
 import { isQuietHour, quietHoursEnd } from '../../shared-kernel/time/quiet-hours';
 import { PrismaService } from '../database/prisma.service';
+import { CREDENTIAL_OUTBOX_EVENT_TYPES, OutboxEventTypes } from './outbox.constants';
 import { OutboxDispatcher } from './outbox.dispatcher';
 import { OutboxRetryWithProgress } from './outbox-retry';
 
@@ -106,11 +107,13 @@ export class OutboxWorker {
           lockedAt: null,
           lockedBy: null,
           lastError: null,
+          // D139: a credential leaves the row once it has done its work.
+          ...(CREDENTIAL_OUTBOX_EVENT_TYPES.has(event.type) ? { payload: {} } : {}),
         },
       });
       outboxDispatchTotal.inc({ event_type: event.type, outcome: 'processed' });
     } catch (error) {
-      const terminal = event.attemptCount >= maxAttempts;
+      const terminal = event.attemptCount >= outboxMaxAttempts(event.type);
       await this.prisma.outboxEvent.updateMany({
         where: {
           id: event.id,
@@ -129,6 +132,9 @@ export class OutboxWorker {
                 } as Prisma.InputJsonObject,
               }
             : {}),
+          // D139: given up on, the credential leaves the row as well: a
+          // failed event is kept 30 days for diagnosis, its credential not.
+          ...(terminal && CREDENTIAL_OUTBOX_EVENT_TYPES.has(event.type) ? { payload: {} } : {}),
           lockedAt: null,
           lockedBy: null,
           lastError: outboxFailureCode(error),
@@ -162,7 +168,7 @@ export class OutboxWorker {
  */
 export function outboxNextAttemptAt(event: OutboxEvent, failedAt: Date): Date {
   const next = new Date(
-    failedAt.getTime() + outboxRetryDelayMs(event.attemptCount),
+    failedAt.getTime() + outboxRetryDelayMs(event.attemptCount, event.type),
   );
   return heldThroughQuietHours(event) && isQuietHour(next)
     ? quietHoursEnd(next)
@@ -185,7 +191,26 @@ function heldThroughQuietHours(event: OutboxEvent): boolean {
   );
 }
 
-export function outboxRetryDelayMs(attemptCount: number): number {
+/**
+ * D139: Apple's revocation outlasts an outage of Apple's service, not only
+ * a passing error: a minute after the first failure, doubling to six hours,
+ * 16 tries in all, about 44 hours from the first. Everything else is a
+ * live delivery: 8 tries within five minutes.
+ */
+const credentialRevocationMaxAttempts = 16;
+const credentialRevocationMaxDelayMs = 6 * 60 * 60_000;
+
+export function outboxMaxAttempts(type: string): number {
+  return type === OutboxEventTypes.appleCredentialRevocationRequested
+    ? credentialRevocationMaxAttempts
+    : maxAttempts;
+}
+
+export function outboxRetryDelayMs(attemptCount: number, type?: string): number {
+  if (type === OutboxEventTypes.appleCredentialRevocationRequested) {
+    const safeAttempt = Math.max(1, Math.min(attemptCount, credentialRevocationMaxAttempts));
+    return Math.min(credentialRevocationMaxDelayMs, 60_000 * 2 ** (safeAttempt - 1));
+  }
   const safeAttempt = Math.max(1, Math.min(attemptCount, maxAttempts));
   return Math.min(5 * 60_000, 1_000 * 2 ** (safeAttempt - 1));
 }

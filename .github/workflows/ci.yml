@@ -18,6 +18,7 @@ jobs:
           node-version: 22
       - run: docker compose --env-file deploy/staging/.env.example -f deploy/staging/docker-compose.yml -f deploy/staging/docker-compose.build.yml config --quiet
       - run: node --test deploy/staging/staging-contract.test.mjs deploy/staging/public-site/build.test.mjs admin-web/scripts/staging-build-origin.contract.mjs
+      - run: python3 -m unittest discover -s deploy/staging -p '*_test.py' -v
 
   backend:
     runs-on: ubuntu-latest
@@ -98,6 +99,8 @@ jobs:
           docker compose run --rm --no-deps media-init
       - name: Run all managed smoke suites
         run: npm run smoke:all
+      - name: Run the managed phase suites
+        run: npm run smoke:phases
       - name: Run managed admin runtime smoke
         working-directory: admin-web
         run: npm run smoke:admin-runtime

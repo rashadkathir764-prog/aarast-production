@@ -6,6 +6,12 @@ services:
       PUSH_NOTIFICATIONS_ENABLED: "true"
       FIREBASE_PROJECT_ID: ${STAGING_FIREBASE_PROJECT_ID:?dedicated Staging Firebase project required}
       GOOGLE_APPLICATION_CREDENTIALS: /run/aarast-firebase/service-account.json
+      AUTH_GOOGLE_CLIENT_IDS: ${STAGING_AUTH_GOOGLE_CLIENT_IDS:-}
+      # D139 (8): one value for the panel's Firebase project, here and below.
+      AUTH_ADMIN_FIREBASE_PROJECT_ID: ${STAGING_ADMIN_FIREBASE_PROJECT_ID:-}
+      AUTH_ADMIN_FIREBASE_WEB_API_KEY: ${STAGING_AUTH_ADMIN_FIREBASE_WEB_API_KEY:-}
+      AUTH_ADMIN_FIREBASE_APP_ID: ${STAGING_AUTH_ADMIN_FIREBASE_APP_ID:-}
+      AUTH_ADMIN_FIREBASE_PROVIDERS: ${STAGING_AUTH_ADMIN_FIREBASE_PROVIDERS:-}
       AUTH_OTP_MODE: openwa
       OPENWA_BASE_URL: ${STAGING_OPENWA_BASE_URL:?dedicated Staging OpenWA endpoint required}
       OPENWA_CREDENTIAL_FILE: /run/aarast-openwa-staging/openwa.env
@@ -19,3 +25,6 @@ services:
         source: ${STAGING_OPENWA_CREDENTIAL_DIR:?dedicated Staging OpenWA credential directory required}
         target: /run/aarast-openwa-staging
         read_only: true
+  admin-web:
+    environment:
+      ADMIN_FIREBASE_PROJECT_ID: ${STAGING_ADMIN_FIREBASE_PROJECT_ID:-}

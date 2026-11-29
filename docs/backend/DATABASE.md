@@ -549,15 +549,16 @@ rewrite as permission to restore a removed live model.
 | `IdempotencyKey` | 10 | `id`, `userId`, `completedAt`, `expiresAt`, `createdAt` |
 | `AccountDeletionReceipt` | 2 | `deletedAt` |
 | `ErasedAccount` | 2 | `userId`, `erasedAt` |
-| `User` | 73 | `id`, `appAccountActivatedAt`, `phoneVerifiedAt`, `lastLoginAt`, `activeWeddingPlanId`, `onboardingCompletedAt`, `deletionRequestedAt`, `deletionPurgeFailedAt` |
+| `User` | 80 | `id`, `appAccountActivatedAt`, `phoneVerifiedAt`, `lastLoginAt`, `activeWeddingPlanId`, `onboardingCompletedAt`, `deletionRequestedAt`, `deletionPurgeFailedAt` |
 | `DataExport` | 7 | `id`, `userId`, `createdAt`, `expiresAt`, `downloadedAt` |
 | `MediaUploadTicket` | 16 | `userId`, `expiresAt`, `verifiedAt`, `consumedAt`, `consumedById`, `deletedAt`, `createdAt`, `updatedAt` |
 | `AdminLoginChallenge` | 9 | `id`, `userId`, `otpId`, `expiresAt`, `consumedAt`, `createdAt` |
 | `AdminTrustedDevice` | 9 | `id`, `userId`, `expiresAt`, `revokedAt`, `lastUsedAt`, `createdAt` |
 | `AdminPasswordResetChallenge` | 13 | `id`, `userId`, `otpId`, `expiresAt`, `consumedAt`, `verifiedAt`, `createdAt` |
 | `AdminAuditLog` | 16 | `id`, `eventId`, `actorUserId`, `targetId`, `requestId`, `createdAt` |
-| `RefreshToken` | 9 | `id`, `userId`, `expiresAt`, `revokedAt`, `replacedById`, `createdAt` |
+| `RefreshToken` | 10 | `id`, `userId`, `expiresAt`, `revokedAt`, `replacedById`, `authenticatedAt`, `createdAt` |
 | `LoginThrottle` | 5 | `windowStartedAt`, `updatedAt` |
+| `EmailAuthChallenge` | 6 | `issuedAt`, `expiresAt`, `consumedAt` |
 | `OtpDispatchQuota` | 5 | `windowStartedAt`, `updatedAt` |
 | `AssistantUsageDay` | 8 | `userId`, `updatedAt` |
 | `AssistantAnswerReport` | 10 | `id`, `answerId`, `reporterUserId`, `resolvedAt`, `createdAt` |
@@ -624,5 +625,5 @@ rewrite as permission to restore a removed live model.
 | `ChatAttachment` | 7 | `id`, `messageId`, `createdAt` |
 | `ConversationReport` | 11 | `id`, `conversationId`, `reporterUserId`, `closedAt`, `createdAt`, `updatedAt` |
 
-Total models: 77
+Total models: 78
 <!-- DOCS-SYNC:END -->

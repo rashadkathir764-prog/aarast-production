@@ -69,6 +69,7 @@ mixin _MarketplaceQuotes on _MarketplaceProviderCore {
     _isSubmitting = true;
     _errorMessage = null;
     _quoteSubmitErrorMessage = null;
+    _quoteSubmitErrorCode = null;
     _noticeMessage = null;
     _lastCreatedQuote = null;
     notifyListeners();
@@ -122,6 +123,7 @@ mixin _MarketplaceQuotes on _MarketplaceProviderCore {
       return true;
     } on ApiException catch (error) {
       _quoteSubmitErrorMessage = marketplaceErrorMessage(error.message);
+      _quoteSubmitErrorCode = error.serverCode;
       if (error.serverCode == 'ACTIVE_QUOTE_REQUEST_EXISTS') {
         // RA-MO-262: the server's sentence is formal («يوجد طلب عرض سعر
         // نشط مطابق»); the open request shows under it.

@@ -345,6 +345,10 @@
   "@coverageFeatured": {
     "description": "Coverage phrase after «تصلك دائمًا:», on the provider's page: LISTING_PLAN_CHANGED (a featured period starts or ends)."
   },
+  "coverageSignInMethods": "ربط طريقة دخول بحسابك أو فكّها",
+  "@coverageSignInMethods": {
+    "description": "Coverage phrase after «تصلك دائمًا:», on the couple's and the provider's pages: ACCOUNT_SIGN_IN_CHANGED (D139 (5): Google, Apple, the email or a number tied to the account or untied, sent to its owner whatever the switches say)."
+  },
   "coverageAppNews": "أخبار اعّرست",
   "@coverageAppNews": {
     "description": "Words of SYNC_REQUIRED and GENERAL, types no server writer makes today; kept so every type has words, and not shown."

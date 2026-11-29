@@ -600,6 +600,7 @@ class _RecoveryRepository extends AuthRepository {
     required String phone,
     String? otpCode,
     String? phoneProof,
+    SessionAdmission? admit,
   }) async {
     if (registrationSucceeds) {
       return AuthResponse(
@@ -627,6 +628,7 @@ class _RecoveryRepository extends AuthRepository {
     required String phone,
     required String purpose,
     required String code,
+    SessionAdmission? admit,
   }) async {
     if (verifyOffline) {
       throw const ApiException('ما وصلنا', isNetworkFailure: true);

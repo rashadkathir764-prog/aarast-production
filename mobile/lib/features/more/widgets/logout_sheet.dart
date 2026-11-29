@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/offline/offline_sync_service.dart';
 import '../../../core/offline/side_outboxes.dart';
 import '../../../core/offline/sync_status.dart';
@@ -13,9 +14,10 @@ import '../../../core/widgets/aarast_ui.dart';
 /// account's deletion (w05, D63) is not here: leaving a phone and erasing an
 /// account are not one sheet's choice (RA-MO-329); it is under «الخصوصية».
 class LogoutSheet extends StatelessWidget {
-  const LogoutSheet({required this.sync, super.key});
+  const LogoutSheet({required this.sync, this.hasPhone = true, super.key});
 
   final OfflineSyncService? sync;
+  final bool hasPhone;
 
   @override
   Widget build(BuildContext context) {
@@ -90,9 +92,13 @@ class LogoutSheet extends StatelessWidget {
                       Text(
                         unsent > 0
                             ? 'خطتك تبقى، لكن ما لم يصل يضيع'
-                            : context.say(
+                            : hasPhone
+                            ? context.say(
                                 'خطتك تبقى، وتعود إليها برقمك',
                                 'خطتك تبقى، وتعودين إليها برقمك',
+                              )
+                            : context.text.logoutPlanStaysAccount(
+                                context.gender,
                               ),
                         style: JourneyType.of(
                           JourneyType.small,

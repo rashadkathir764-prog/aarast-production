@@ -467,6 +467,95 @@ test('RA-BE-140: one phone has its own allowance across numbers and addresses', 
   );
 });
 
+// D139: email codes. Each use of a mailbox has its own day, an address its
+// own, and the service's day of mail is far above what ten addresses spend.
+const emailRefusal = (fragment: string | null) => (error: unknown) => {
+  const body = refusal(error);
+  return body.code === 'AUTH_EMAIL_CODE_LIMIT' &&
+    (fragment === null ? body.message.startsWith('يتاح رمز جديد') : body.message.startsWith(fragment));
+};
+
+/** The count kept under [scope], whatever its subject. */
+function quotaCounts(rows: Map<string, StoredQuota>, scope: string): number[] {
+  return [...rows].filter(([key]) => key.startsWith(`${scope}:`)).map(([, row]) => row.count);
+}
+
+test('D139: a mailbox has its day per use, so deletion codes asked for an address never close its sign-in', async () => {
+  await withEnvironment({ NODE_ENV: 'test' }, async () => {
+    const harness = createHarness();
+    const mailbox = 'owner@example.test';
+    for (let index = 0; index < OtpDispatchQuotaService.emailPurposeDailyLimit.delete; index += 1) {
+      await harness.service.consumeEmail(mailbox, 'delete', { ip: `198.51.100.${index + 1}` });
+      harness.advance(61_000);
+    }
+    await assert.rejects(
+      harness.service.consumeEmail(mailbox, 'delete', { ip: '198.51.100.50' }),
+      emailRefusal('طلبات رموز كثيرة لهذا البريد.'),
+    );
+    // The owner's own sign-in is untouched.
+    await harness.service.consumeEmail(mailbox, 'login', { ip: '203.0.113.7' });
+    // And within the minute the same use waits, said as a minute.
+    await assert.rejects(
+      harness.service.consumeEmail(mailbox, 'login', { ip: '203.0.113.7' }),
+      emailRefusal(null),
+    );
+  });
+});
+
+test('D139: ten addresses spending their whole day leave the service\'s mail open for everyone', async () => {
+  await withEnvironment({ NODE_ENV: 'test' }, async () => {
+    const harness = createHarness();
+    for (let network = 0; network < 10; network += 1) {
+      for (let index = 0; index < OtpDispatchQuotaService.emailAddressDailyLimit; index += 1) {
+        await harness.service.consumeEmail(`target-${network}-${index}@example.test`, 'login', {
+          ip: `198.51.${network}.1`,
+        });
+        harness.advance(61_000);
+      }
+      await assert.rejects(
+        harness.service.consumeEmail(`target-${network}-last@example.test`, 'login', { ip: `198.51.${network}.1` }),
+        emailRefusal('طلبات رموز كثيرة من هذه الشبكة.'),
+      );
+    }
+    assert.deepEqual(quotaCounts(harness.rows, 'EMAIL_GLOBAL_DAY'), [500]);
+    assert.ok(500 * 4 <= OtpDispatchQuotaService.emailServiceDailyLimit);
+    // Someone else, on another network, still gets a code.
+    await harness.service.consumeEmail('bride@example.test', 'login', { ip: '203.0.113.20' });
+  });
+});
+
+test('D139: an administration sign-in request spends no mail of the service until a mail is sent', async () => {
+  await withEnvironment({ NODE_ENV: 'test' }, async () => {
+    const harness = createHarness();
+    // Someone types an application user's address into the administration sign-in.
+    await harness.service.consumeEmailRequest('user@gmail.com', 'admin-login', { ip: '198.51.100.9' });
+    assert.deepEqual(quotaCounts(harness.rows, 'EMAIL_GLOBAL_DAY'), []);
+    // Nothing of that user's own sign-in was spent.
+    for (let index = 0; index < OtpDispatchQuotaService.emailPurposeDailyLimit.login; index += 1) {
+      await harness.service.consumeEmail('user@gmail.com', 'login', { ip: `203.0.113.${index + 1}` });
+      harness.advance(61_000);
+    }
+    await harness.service.consumeEmailSend();
+    assert.deepEqual(
+      quotaCounts(harness.rows, 'EMAIL_GLOBAL_DAY'),
+      [OtpDispatchQuotaService.emailPurposeDailyLimit.login + 1],
+    );
+  });
+});
+
+test('D139: the service\'s day of mail refuses once it is spent, for everyone', async () => {
+  await withEnvironment({ NODE_ENV: 'test' }, async () => {
+    const harness = createHarness();
+    for (let index = 0; index < OtpDispatchQuotaService.emailServiceDailyLimit; index += 1) {
+      await harness.service.consumeEmailSend();
+    }
+    await assert.rejects(
+      harness.service.consumeEmail('late@example.test', 'login', { ip: '203.0.113.30' }),
+      emailRefusal('نفدت رموز البريد اليوم عندنا للجميع.'),
+    );
+  });
+});
+
 test('RA-BE-140: the app-wide daily cap stays 150 by D92, and configurable', () => {
   assert.equal(otpGlobalDailyLimit({}), 150);
   assert.equal(otpGlobalDailyLimit({ OTP_GLOBAL_DAILY_LIMIT: '500' }), 500);

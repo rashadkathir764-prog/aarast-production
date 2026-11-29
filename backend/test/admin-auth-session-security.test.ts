@@ -11,6 +11,8 @@ import { AdminGuard } from "../src/modules/backoffice/public/admin.guard";
 import { authService } from "./support/owner-ports";
 import { JwtAuthGuard } from "../src/modules/identity/public/jwt-auth.guard";
 import { resolveJwtSessionScope } from "../src/modules/identity/public/access-token-scope";
+import { Auth } from "firebase-admin/auth";
+import { AuthService } from "../src/modules/identity/internal/auth/auth.service";
 import {
   createOpaqueTokenValue,
   hashRefreshToken,
@@ -18,6 +20,47 @@ import {
 
 const root = join(__dirname, "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
+
+test("a verified Google identity opens the MFA challenge of an explicitly linked administrator only", async (t) => {
+  const environment = {
+    AUTH_ADMIN_FIREBASE_PROJECT_ID: "aarast-admin-auth-test",
+    AUTH_ADMIN_FIREBASE_WEB_API_KEY: "test-browser-key",
+    AUTH_ADMIN_FIREBASE_APP_ID: "1:123:web:fixture",
+    AUTH_ADMIN_FIREBASE_PROVIDERS: "google",
+  };
+  for (const [key, value] of Object.entries(environment)) {
+    const previous = process.env[key];
+    process.env[key] = value;
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+  }
+  t.mock.method(Auth.prototype, "verifyIdToken", async () => ({
+    auth_time: Math.floor(Date.now() / 1000),
+    firebase: { sign_in_provider: "google.com", identities: { "google.com": ["google-fixture"] } },
+  }));
+  const linked = { id: "staff", role: "ADMIN", status: "ACTIVE", phone: "+967777000000", phoneVerifiedAt: new Date() };
+  let owner: object | null = null;
+  const challenge = { mfaRequired: true, challengeToken: "challenge-fixture" };
+  const beginChallenge = t.mock.fn(async () => challenge);
+  const service = Object.assign(Object.create(AuthService.prototype), {
+    accountMethods: { findAdminAccount: async (_client: unknown, key: string, proof: string) => {
+      assert.equal(key, "adminGoogleSubject");
+      assert.equal(proof, "google-fixture");
+      return owner;
+    } },
+    startAdminLoginChallenge: beginChallenge,
+  }) as AuthService;
+  const begin = () => service.startAdminProviderLogin({ provider: "google", credential: "fixture-id-token" });
+  await assert.rejects(begin, { status: 401 });
+  owner = { ...linked, role: "USER" };
+  await assert.rejects(begin, { status: 401 });
+  assert.equal(beginChallenge.mock.callCount(), 0);
+  owner = linked;
+  assert.equal(await begin(), challenge);
+  assert.equal(beginChallenge.mock.callCount(), 1);
+});
 
 test("admin login requires a persisted password-bound MFA challenge", () => {
   const schema = readLivePrismaSchema();

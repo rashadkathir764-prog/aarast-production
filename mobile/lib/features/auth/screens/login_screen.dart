@@ -11,7 +11,10 @@ import '../../../core/utils/arabic_count.dart';
 import '../../../core/routing/app_router.dart';
 import '../../onboarding/onboarding_api.dart'
     show GuestOnboardingDraft, GuestOnboardingStorage;
+import '../data/native_account_provider.dart';
 import '../providers/auth_controller.dart';
+import '../widgets/keep_visible_while_typing.dart';
+import '../widgets/sign_in_alternatives.dart';
 import 'otp_screen.dart';
 
 /// «تسجيل الدخول» (D75): the same number and a WhatsApp code, in words
@@ -45,18 +48,47 @@ class _LoginScreenState extends State<LoginScreen> {
   /// After a submit showed errors, fields re-check as they are edited.
   bool _submitAttempted = false;
 
+  /// D139: the other ways in, read once for this screen.
+  late final Future<AccountOptions> _options =
+      context.read<AuthController>().accountSignInOptions()..ignore();
+
+  /// D139: the way this phone last signed in with, for «آخر دخول»: the
+  /// expired session's, or else the last one noted on this phone.
+  late final String? _lastUsed = widget.sessionExpired
+      ? context.read<AuthController>().expiredSessionMethod
+      : context.read<AuthController>().lastSignInMethod;
+
   @override
   void initState() {
     super.initState();
     _phoneController.value = journeyPhoneInitialValue(widget.initialPhone);
-    // Someone already signed in has no sign-in to do here (J1-15): the app
-    // takes them where they were heading, as after any sign-in.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final auth = context.read<AuthController>();
-      if (auth.status != AuthStatus.authenticated) return;
-      auth.requestAuthenticatedEntry(_safeResumeLocation(context));
+      // Someone already signed in has no sign-in to do here (J1-15): the app
+      // takes them where they were heading, as after any sign-in.
+      if (auth.status == AuthStatus.authenticated) {
+        auth.requestAuthenticatedEntry(_safeResumeLocation(context));
+        return;
+      }
+      _offerReturningGoogle(auth);
     });
+  }
+
+  /// Google's recommendation on Android, once per opening of this screen and
+  /// only when the server has Google on: a Google account this phone already
+  /// gave this app signs in by itself, by the Google button's path.
+  Future<void> _offerReturningGoogle(AuthController auth) async {
+    final AccountOptions options;
+    try {
+      options = await _options;
+    } on Object {
+      return;
+    }
+    if (!mounted || !options.google) return;
+    await auth.signInWithReturningGoogle(
+      successLocation: _safeResumeLocation(context),
+    );
   }
 
   @override
@@ -98,34 +130,10 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: AarastV3Color.canvas,
       resizeToAvoidBottomInset: true,
       child: JourneyPage(
-        bottom: JourneyEntryActions(
-          above: error == null
-              ? null
-              : JourneyNote(
-                  key: const ValueKey('login-error'),
-                  text: auth.failedOffline
-                      ? context.say(
-                          'لم نتمكن من الاتصال. تحقّق منه ثم أعد المحاولة.',
-                          'لم نتمكن من الاتصال. تحقّقي منه ثم أعيدي المحاولة.',
-                        )
-                      : error,
-                  icon: auth.failedOffline
-                      ? LucideIcons.wifiOff
-                      : LucideIcons.alertCircle,
-                  color: AarastV3Color.danger,
-                  soft: AarastV3Color.dangerSoft,
-                ),
-          primary: JourneyButton(
-            key: const ValueKey('login-submit'),
-            label: _withPassword
-                ? 'تسجيل الدخول'
-                : context.say('أرسل الرمز', 'أرسلي الرمز'),
-            expand: true,
-            large: true,
-            loading: auth.isSubmitting,
-            onPressed: _withPassword ? _submit : _requestLoginOtp,
-          ),
-          secondary: JourneyTextAction(
+        // D139 (layout C): the main button sits under the field; only the
+        // way for someone with no account stays at the bottom.
+        bottom: Center(
+          child: JourneyTextAction(
             key: const ValueKey('login-register-action'),
             label: context.say(
               'ليس عندك حساب؟ ابدأ من هنا',
@@ -168,6 +176,9 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ],
           const SizedBox(height: AarastV3Space.x5),
+          // The number is the first way in and always in sight, so it takes
+          // no «آخر دخول»: the chip marks the other ways only (and on the
+          // field it sat over the field's own label at 320 ×1.3).
           JourneyPhoneField(
             key: const ValueKey('login-phone'),
             controller: _phoneController,
@@ -207,6 +218,41 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: _openResetPassword,
                 ),
             ],
+          ),
+          const SizedBox(height: AarastV3Space.x3),
+          if (error != null) ...[
+            SignInErrorNote(
+              key: const ValueKey('login-error'),
+              message: auth.failedOffline
+                  ? context.say(
+                      'لم نتمكن من الاتصال. تحقّق منه ثم أعد المحاولة.',
+                      'لم نتمكن من الاتصال. تحقّقي منه ثم أعيدي المحاولة.',
+                    )
+                  : error,
+              icon: auth.failedOffline
+                  ? LucideIcons.wifiOff
+                  : LucideIcons.alertCircle,
+              successLocation: _safeResumeLocation(context),
+            ),
+            const SizedBox(height: AarastV3Space.x3),
+          ],
+          KeepVisibleWhileTyping(
+            child: JourneyButton(
+              key: const ValueKey('login-submit'),
+              label: _withPassword
+                  ? 'تسجيل الدخول'
+                  : context.say('أرسل الرمز', 'أرسلي الرمز'),
+              expand: true,
+              large: true,
+              loading: auth.isSubmitting,
+              onPressed: _withPassword ? _submit : _requestLoginOtp,
+            ),
+          ),
+          SignInAlternatives(
+            options: _options,
+            lastUsed: _lastUsed,
+            lastUsedFirst: widget.sessionExpired,
+            successLocation: _safeResumeLocation(context),
           ),
         ],
       ),
@@ -325,6 +371,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   String? _safeResumeLocation(BuildContext context) {
+    // A screen shown outside the app's router (a test, a picture) has none.
+    if (GoRouter.maybeOf(context) == null) return null;
     final resume = GoRouterState.of(context).uri.queryParameters['resume'];
     if (resume == null || resume.trim().isEmpty) return null;
     if (!resume.startsWith('/') || resume.startsWith('//')) return null;

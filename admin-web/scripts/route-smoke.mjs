@@ -7,6 +7,7 @@ const baseUrl = `http://${host}:${port}`;
 const routes = [
   '/',
   '/login',
+  '/account/sign-in',
   '/users',
   '/users/example-user-id',
   '/providers',

@@ -7,6 +7,7 @@ import 'package:aarast_mobile/features/account_contexts/models/account_context.d
 import 'package:aarast_mobile/features/account_contexts/providers/account_context_controller.dart';
 import 'package:aarast_mobile/features/auth/data/auth_repository.dart';
 import 'package:aarast_mobile/features/auth/providers/auth_controller.dart';
+import 'package:aarast_mobile/features/auth/utils/auth_action_guard.dart';
 import 'package:aarast_mobile/features/finance/data/finance_api.dart';
 import 'package:aarast_mobile/features/finance/models/budget_category.dart';
 import 'package:aarast_mobile/features/finance/providers/finance_provider.dart';
@@ -26,6 +27,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../account_contexts/account_context_test_data.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/sign_in_harness.dart'
+    show FakeNativeAccounts, ScriptedServer, accountJson, methodsOn;
 
 // f07 «اطلب عرض سعر» on the prototype's own request: فرقة الأفراح, the
 // wedding of 21 January in صنعاء.
@@ -274,6 +277,163 @@ void main() {
     expect(find.text('اطلب عرض سعر'), findsOneWidget);
   });
 
+  testWidgets('D139: PHONE_REQUIRED ties a number by its code, then sends '
+      'the same request with it', (tester) async {
+    final server = ScriptedServer({
+      'POST /api/v1/auth/methods/phone/code': (_) => (
+        200,
+        {
+          'phone': '+967777394068',
+          'purpose': 'VERIFY_PHONE',
+          'deliveryStatus': 'DELIVERED',
+          'expiresAt': '2027-01-01T00:00:00.000Z',
+        },
+      ),
+      'POST /api/v1/auth/methods/phone/verify': (_) => (200, {'linked': true}),
+      'GET /api/v1/auth/me': (_) =>
+          (200, accountJson('user-1', name: 'محمد', phone: '+967777394068')),
+    });
+    final marketplace = _Marketplace(
+      kind: 'فنانين وفرق',
+      phoneRequiredOnce: true,
+      created: const QuoteRequest(
+        id: 'quote-9',
+        providerId: 'p-afrah',
+        status: 'PENDING',
+        lifecycleStatus: 'PENDING',
+        weddingPlanId: 'plan-1',
+      ),
+    );
+    await _pump(
+      tester,
+      marketplace,
+      server: server,
+      width: 320,
+      textScale: 1.3,
+    );
+
+    await tester.ensureVisible(find.byKey(const ValueKey('quote-send')));
+    await tester.tap(find.byKey(const ValueKey('quote-send')));
+    await tester.pumpAndSettle();
+
+    expect(marketplace.sent, isEmpty);
+    expect(find.text('إضافة رقم الجوال'), findsOneWidget);
+    expect(find.textContaining('طلب العرض يحتاج رقم جوال'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('account-code-phone')),
+      '777394068',
+    );
+    await tester.tap(find.byKey(const ValueKey('account-code-submit')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('account-code-field')),
+      '135790',
+    );
+    await tester.tap(find.byKey(const ValueKey('account-code-submit')));
+    await tester.pumpAndSettle();
+
+    expect(server.last('/api/v1/auth/methods/phone/verify')!.body, {
+      'phone': '+967777394068',
+      'code': '135790',
+    });
+    expect(marketplace.sent, hasLength(1));
+    expect(marketplace.sent.single['contactPhone'], '+967777394068');
+    expect(
+      find.text('sent /wedding-plans/plan-1/providers?quoteId=quote-9'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('D139: an old session without a number confirms the account '
+      'with Google in place, ties the number, and the request goes', (
+    tester,
+  ) async {
+    var codeRequests = 0;
+    final server = ScriptedServer({
+      'GET /api/v1/auth/methods': (_) => methodsOn(apple: false),
+      'GET /api/v1/auth/methods/linked': (_) =>
+          (200, {'phone': null, 'google': true, 'apple': false, 'email': null}),
+      'POST /api/v1/auth/methods/phone/code': (_) {
+        codeRequests += 1;
+        return codeRequests == 1
+            ? (403, {'code': 'ACCOUNT_SIGN_IN_AGAIN', 'message': 'confirm'})
+            : (
+                200,
+                {
+                  'phone': '+967777394068',
+                  'purpose': 'VERIFY_PHONE',
+                  'deliveryStatus': 'DELIVERED',
+                  'expiresAt': '2027-01-01T00:00:00.000Z',
+                },
+              );
+      },
+      'POST /api/v1/auth/methods/confirm': (_) => (200, {'confirmed': true}),
+      'POST /api/v1/auth/methods/phone/verify': (_) => (200, {'linked': true}),
+      'GET /api/v1/auth/me': (_) =>
+          (200, accountJson('user-1', name: 'محمد', phone: '+967777394068')),
+    });
+    final native = FakeNativeAccounts();
+    final marketplace = _Marketplace(
+      kind: 'فنانين وفرق',
+      phoneRequiredOnce: true,
+      created: const QuoteRequest(
+        id: 'quote-9',
+        providerId: 'p-afrah',
+        status: 'PENDING',
+        lifecycleStatus: 'PENDING',
+        weddingPlanId: 'plan-1',
+      ),
+    );
+    await _pump(
+      tester,
+      marketplace,
+      server: server,
+      native: native,
+      width: 320,
+      textScale: 1.3,
+    );
+
+    await tester.ensureVisible(find.byKey(const ValueKey('quote-send')));
+    await tester.tap(find.byKey(const ValueKey('quote-send')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('account-code-phone')),
+      '777394068',
+    );
+    await tester.tap(find.byKey(const ValueKey('account-code-submit')));
+    await tester.pumpAndSettle();
+
+    // Asked to confirm, in the same sheet; never to sign out.
+    expect(find.byKey(const ValueKey('account-confirm-step')), findsOneWidget);
+    expect(find.textContaining('اخرج'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('account-confirm-google')));
+    await tester.pumpAndSettle();
+
+    expect(native.opened, ['google']);
+    expect(
+      server.last('/api/v1/auth/methods/confirm')!.body['credential'],
+      'google-credential-0123456789',
+    );
+    // The same number, asked again by itself.
+    expect(codeRequests, 2);
+    await tester.enterText(
+      find.byKey(const ValueKey('account-code-field')),
+      '135790',
+    );
+    await tester.tap(find.byKey(const ValueKey('account-code-submit')));
+    await tester.pumpAndSettle();
+
+    expect(server.paths, isNot(contains('/api/v1/auth/logout')));
+    expect(marketplace.sent, hasLength(1));
+    expect(marketplace.sent.single['contactPhone'], '+967777394068');
+    expect(
+      find.text('sent /wedding-plans/plan-1/providers?quoteId=quote-9'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('f07 stays readable at 320px and 1.3 text', (tester) async {
     await _pump(
       tester,
@@ -296,6 +456,8 @@ Future<void> _pump(
   double width = 384,
   double textScale = 1,
   JourneyProfile? profile,
+  ScriptedServer? server,
+  FakeNativeAccounts? native,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 1200);
@@ -319,7 +481,10 @@ Future<void> _pump(
     ),
   );
   final apiClient = ApiClient(tokenProvider: authStorage.readAccessToken);
-  final authRepository = AuthRepository(apiClient, authStorage);
+  if (server != null) apiClient.dio.httpClientAdapter = server;
+  final authRepository = native == null
+      ? AuthRepository(apiClient, authStorage)
+      : AuthRepository(apiClient, authStorage, native);
   final auth = _SignedIn(authRepository);
   final selected = accountContext(
     role: AccountContextRole.owner,
@@ -376,6 +541,11 @@ Future<void> _pump(
                   JourneyProfileScope(profile: profile, child: child!),
       ),
     ),
+  );
+  // As the app root does (AarastAuthFlowRedirector, D139 (4)).
+  auth.phoneLinkPrompt = (reason) => AuthActionGuard.linkPhone(
+    router.routerDelegate.navigatorKey.currentContext!,
+    reason: reason,
   );
   await tester.pumpAndSettle();
 }
@@ -449,8 +619,20 @@ class _Money extends FinanceProvider {
 }
 
 class _Marketplace extends ProviderMarketplaceProvider {
-  _Marketplace({required this.kind, this.slug, this.created})
-    : super(MarketplaceApi(ApiClient(tokenProvider: () async => null)));
+  _Marketplace({
+    required this.kind,
+    this.slug,
+    this.created,
+    this.phoneRequiredOnce = false,
+  }) : super(MarketplaceApi(ApiClient(tokenProvider: () async => null)));
+
+  /// The server refuses the first request of an account without a number
+  /// (D139 (4): 409 PHONE_REQUIRED), then takes it.
+  bool phoneRequiredOnce;
+  String? _code;
+
+  @override
+  String? get quoteSubmitErrorCode => _code;
 
   /// What the server answers a sent request with.
   final QuoteRequest? created;
@@ -529,7 +711,14 @@ class _Marketplace extends ProviderMarketplaceProvider {
     bool shareBudget = false,
     bool shareContact = false,
   }) async {
+    _code = null;
+    if (phoneRequiredOnce) {
+      phoneRequiredOnce = false;
+      _code = 'PHONE_REQUIRED';
+      return false;
+    }
     sent.add({
+      'contactPhone': contactPhone,
       'serviceId': serviceId,
       'eventDate': eventDate,
       'guestCount': guestCount,

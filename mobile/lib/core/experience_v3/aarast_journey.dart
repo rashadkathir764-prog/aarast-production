@@ -195,7 +195,8 @@ class JourneyButton extends StatelessWidget {
     this.large = false,
     this.loading = false,
     super.key,
-  }) : outline = false;
+  }) : outline = false,
+       leading = null;
 
   /// A way in that is not the main one (the door's «تسجيل الدخول»): white,
   /// a hairline, the words in the plan's deep colour.
@@ -203,6 +204,7 @@ class JourneyButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.leading,
     this.expand = false,
     this.large = false,
     this.loading = false,
@@ -222,7 +224,8 @@ class JourneyButton extends StatelessWidget {
     super.key,
   }) : background = AarastV3Color.canvas,
        foreground = AarastV3Color.textMuted,
-       outline = false;
+       outline = false,
+       leading = null;
 
   final String label;
   final VoidCallback? onPressed;
@@ -231,6 +234,7 @@ class JourneyButton extends StatelessWidget {
   final Color? background;
   final Color foreground;
   final IconData? icon;
+  final Widget? leading;
   final bool expand;
   final bool large;
   final bool loading;
@@ -256,8 +260,8 @@ class JourneyButton extends StatelessWidget {
         if (loading) ...[
           AarastInlineSpinner(color: fg),
           const SizedBox(width: AarastV3Space.x2),
-        ] else if (icon != null) ...[
-          Icon(icon, size: AarastV3Icon.md, color: fg),
+        ] else if (leading != null || icon != null) ...[
+          leading ?? Icon(icon, size: AarastV3Icon.md, color: fg),
           const SizedBox(width: AarastV3Space.x2),
         ],
         // A button's words keep the reader's text size: in a narrow button

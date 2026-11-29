@@ -280,6 +280,12 @@ const detailLocations = [
 
 export function resolveAdminLocation(pathname: string): AdminLocation {
   const normalizedPathname = normalizePathname(pathname);
+  if (normalizedPathname === '/account/sign-in') {
+    return {
+      group: 'لوحة الإدارة', title: 'طرق الدخول', parentTitle: 'طرق الدخول',
+      route: normalizedPathname, isDetail: false, crumb: ['طرق الدخول'],
+    };
+  }
   const detail = detailLocations.find((location) =>
     location.matches(normalizedPathname),
   );

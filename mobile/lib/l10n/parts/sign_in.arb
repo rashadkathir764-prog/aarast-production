@@ -1,0 +1,644 @@
+{
+  "signInOr": "أو",
+  "@signInOr": {
+    "description": "The divider under the phone sign-in (features/auth/widgets/sign_in_alternatives.dart) before the Google and Apple circles and the email link (D139). Read by anyone signing in or saving a plan: a groom, a bride, a relative, a provider."
+  },
+  "signInWithProvider": "المتابعة باستخدام {provider}",
+  "@signInWithProvider": {
+    "description": "The screen reader's label of the round Google and Apple buttons under the phone sign-in (D139; Apple on iOS only), and the label of the wide button when an expired session was a Google or Apple one. One button both signs in and makes the account.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "description": "Google or Apple, written as the brand writes it (its owner's guidelines forbid translating it)."
+      }
+    }
+  },
+  "signInLastUsed": "آخر دخول",
+  "@signInLastUsed": {
+    "description": "Small caption beside the arrow of the Google, Apple or email button on the sign-in after an expired session: the way that session signed in with, put first (D139)."
+  },
+  "signInWithEmail": "الدخول بالبريد الإلكتروني",
+  "@signInWithEmail": {
+    "description": "The text link under the Google and Apple circles (D139): opens the email code screen. Also the title of that screen (features/auth/screens/email_sign_in_screen.dart)."
+  },
+  "signInRetry": "{gender, select, female{أعيدي المحاولة} other{أعد المحاولة}}",
+  "@signInRetry": {
+    "description": "The retry action under methodsLoadFailed in «طرق الدخول».",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "emailSignInHelp": "{gender, select, female{نرسل رمزًا من ستة أرقام إلى بريدك، وبه تدخلين حسابك أو تنشئينه.} other{نرسل رمزًا من ستة أرقام إلى بريدك، وبه تدخل حسابك أو تنشئه.}}",
+  "@emailSignInHelp": {
+    "description": "The line under the email sign-in screen's title: one code both signs in and makes the account.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "emailLinkTitle": "ربط البريد الإلكتروني",
+  "@emailLinkTitle": {
+    "description": "Title of the email step in «حسابي ← طرق الدخول», where a signed-in account adds its email as a way in."
+  },
+  "emailFieldLabel": "البريد الإلكتروني",
+  "@emailFieldLabel": {
+    "description": "The email field's label on the email sign-in screen and in the email link step."
+  },
+  "emailInvalid": "{gender, select, female{البريد غير مكتمل. تحقّقي منه.} other{البريد غير مكتمل. تحقّق منه.}}",
+  "@emailInvalid": {
+    "description": "Under the email field when what was typed is not a whole address; nothing was sent.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "codeSend": "{gender, select, female{أرسلي الرمز} other{أرسل الرمز}}",
+  "@codeSend": {
+    "description": "The main button of the email code screen and of the WhatsApp code steps in «طرق الدخول» before a code is asked for.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "emailCodeSent": "أرسلنا رمزًا إلى {email}",
+  "@emailCodeSent": {
+    "description": "Over the code field once the mail server took the code. {email} is the address as typed.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "description": "The address the code went to."
+      }
+    }
+  },
+  "emailCodeUncertain": "{gender, select, female{لم يؤكد البريد وصول الرمز بعد. افتحي بريدك، والرسائل غير المرغوبة أيضًا، قبل أن تطلبي رمزًا جديدًا.} other{لم يؤكد البريد وصول الرمز بعد. افتح بريدك، والرسائل غير المرغوبة أيضًا، قبل أن تطلب رمزًا جديدًا.}}",
+  "@emailCodeUncertain": {
+    "description": "Over the code field when the mail server did not confirm it took the code (it may still arrive).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "phoneCodeSent": "أرسلنا رمزًا على واتساب إلى {phone}",
+  "@phoneCodeSent": {
+    "description": "Over the code field in «طرق الدخول» once WhatsApp took the code: to add a first number, or to the account's own number before a change to its ways in.",
+    "placeholders": {
+      "phone": {
+        "type": "String",
+        "description": "The number, written left to right."
+      }
+    }
+  },
+  "phoneCodeUncertain": "{gender, select, female{لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبيه هنا، وإلا فاطلبي رمزًا جديدًا بعد دقيقة.} other{لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبه هنا، وإلا فاطلب رمزًا جديدًا بعد دقيقة.}}",
+  "@phoneCodeUncertain": {
+    "description": "Over the code field when WhatsApp did not confirm the code arrived.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "codeFieldLabel": "رمز التحقق",
+  "@codeFieldLabel": {
+    "description": "The six-digit code field of the email code screen and of the WhatsApp code steps in «طرق الدخول»."
+  },
+  "codeLength": "الرمز ستة أرقام.",
+  "@codeLength": {
+    "description": "Under the code field when fewer or more than six digits were typed."
+  },
+  "codeConfirm": "تأكيد الرمز",
+  "@codeConfirm": {
+    "description": "The main button once a code was sent: checks it."
+  },
+  "codeResend": "{gender, select, female{أرسليه مجددًا} other{أرسله مجددًا}}",
+  "@codeResend": {
+    "description": "Text action under the code field: asks for a new code to the same address or number.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "emailChange": "تغيير البريد",
+  "@emailChange": {
+    "description": "Text action under the email code field: back to the address field."
+  },
+  "phoneChange": "تغيير الرقم",
+  "@phoneChange": {
+    "description": "Text action under the WhatsApp code field when a first number is added: back to the number field."
+  },
+  "signInNativeNoAccount": "{gender, select, female{لم يجد {provider} حسابًا على هذا الجوال. أضيفي حسابك من إعدادات الجوال، أو ادخلي برقم جوالك.} other{لم يجد {provider} حسابًا على هذا الجوال. أضف حسابك من إعدادات الجوال، أو ادخل برقم جوالك.}}",
+  "@signInNativeNoAccount": {
+    "description": "Error under the sign-in when Google's window found no Google account on the phone (Android's «no credential»). Said on the phone, not by our server.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "provider": {
+        "type": "String",
+        "description": "Google, as the brand writes it."
+      }
+    }
+  },
+  "signInNativeOffline": "{gender, select, female{لم نتمكن من الاتصال بـ{provider}. تحقّقي من الاتصال، أو ادخلي برقم جوالك.} other{لم نتمكن من الاتصال بـ{provider}. تحقّق من الاتصال، أو ادخل برقم جوالك.}}",
+  "@signInNativeOffline": {
+    "description": "Error under the sign-in when Google's own sign-in could not reach Google.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "provider": {
+        "type": "String",
+        "description": "Google, as the brand writes it."
+      }
+    }
+  },
+  "signInNativeNotConfigured": "{gender, select, female{الدخول باستخدام {provider} غير مكتمل الإعداد في هذه النسخة من التطبيق. ادخلي برقم جوالك أو بالبريد الإلكتروني.} other{الدخول باستخدام {provider} غير مكتمل الإعداد في هذه النسخة من التطبيق. ادخل برقم جوالك أو بالبريد الإلكتروني.}}",
+  "@signInNativeNotConfigured": {
+    "description": "Error under the sign-in when Google refuses this build's setup (a missing client id, or the app's signing fingerprint not registered with Google). The reader can do nothing about it but use another way.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "provider": {
+        "type": "String",
+        "description": "Google, as the brand writes it."
+      }
+    }
+  },
+  "signInNativeUnsupported": "{gender, select, female{هذا الجوال لا يتيح الدخول باستخدام {provider}. ادخلي برقم جوالك أو بالبريد الإلكتروني.} other{هذا الجوال لا يتيح الدخول باستخدام {provider}. ادخل برقم جوالك أو بالبريد الإلكتروني.}}",
+  "@signInNativeUnsupported": {
+    "description": "Error under the sign-in when the phone's own services cannot run Google's or Apple's sign-in.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "provider": {
+        "type": "String",
+        "description": "Google or Apple, as the brand writes it."
+      }
+    }
+  },
+  "signInNativeInterrupted": "{gender, select, female{انقطع الدخول باستخدام {provider} قبل أن يكتمل. أعيدي المحاولة، أو ادخلي برقم جوالك.} other{انقطع الدخول باستخدام {provider} قبل أن يكتمل. أعد المحاولة، أو ادخل برقم جوالك.}}",
+  "@signInNativeInterrupted": {
+    "description": "Error under the sign-in when Google's or Apple's window was cut off (another app came up, the window could not open).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "provider": {
+        "type": "String",
+        "description": "Google or Apple, as the brand writes it."
+      }
+    }
+  },
+  "signInNativeUnreadable": "{gender, select, female{وصل من {provider} رد لم نتمكن من قراءته. أعيدي المحاولة، أو ادخلي برقم جوالك.} other{وصل من {provider} رد لم نتمكن من قراءته. أعد المحاولة، أو ادخل برقم جوالك.}}",
+  "@signInNativeUnreadable": {
+    "description": "Error under the sign-in when Google or Apple answered without the proof the server needs.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "provider": {
+        "type": "String",
+        "description": "Google or Apple, as the brand writes it."
+      }
+    }
+  },
+  "signInNativeFailed": "{gender, select, female{لم يكتمل الدخول باستخدام {provider}. أعيدي المحاولة، أو ادخلي برقم جوالك.} other{لم يكتمل الدخول باستخدام {provider}. أعد المحاولة، أو ادخل برقم جوالك.}}",
+  "@signInNativeFailed": {
+    "description": "Error under the sign-in for any other refusal from Google's own sign-in on the phone.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "provider": {
+        "type": "String",
+        "description": "Google, as the brand writes it."
+      }
+    }
+  },
+  "signInAppleFailed": "{gender, select, female{لم يكتمل الدخول باستخدام {provider}. تأكدي أن الجهاز مسجّل بحساب {provider}، أو ادخلي برقم جوالك.} other{لم يكتمل الدخول باستخدام {provider}. تأكد أن الجهاز مسجّل بحساب {provider}، أو ادخل برقم جوالك.}}",
+  "@signInAppleFailed": {
+    "description": "Error under the sign-in when Apple's own sign-in refused (most often no Apple account on the device).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "provider": {
+        "type": "String",
+        "description": "Apple, as the brand writes it."
+      }
+    }
+  },
+  "authLinkFromEmail": "{gender, select, female{البريد {email} مسجّل في حساب في اعّرست. ادخلي به برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{البريد {email} مسجّل في حساب في اعّرست. ادخل به برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}",
+  "@authLinkFromEmail": {
+    "description": "Under the sign-in when Google's address already belongs to an account made with email (409 AUTH_LINK_FROM_EMAIL, D139: no automatic merge). The button under it is authLinkFromEmailAction.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "email": {
+        "type": "String",
+        "description": "The Google address the phone was handed."
+      },
+      "provider": {
+        "type": "String",
+        "description": "Google, as the brand writes it."
+      }
+    }
+  },
+  "authLinkFromEmailUnknown": "{gender, select, female{بريد حساب {provider} هذا مسجّل في حساب في اعّرست. ادخلي بالبريد نفسه برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{بريد حساب {provider} هذا مسجّل في حساب في اعّرست. ادخل بالبريد نفسه برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}",
+  "@authLinkFromEmailUnknown": {
+    "description": "As authLinkFromEmail, when Google did not hand the phone the address.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "provider": {
+        "type": "String",
+        "description": "Google, as the brand writes it."
+      }
+    }
+  },
+  "authLinkFromEmailAction": "الدخول بالبريد",
+  "@authLinkFromEmailAction": {
+    "description": "The button under authLinkFromEmail: opens the email code screen with Google's address filled in."
+  },
+  "authEmailUnavailable": "{gender, select, female{لا نستطيع إرسال رموز البريد الآن. ادخلي برقم جوالك، أو أعيدي المحاولة لاحقًا.} other{لا نستطيع إرسال رموز البريد الآن. ادخل برقم جوالك، أو أعد المحاولة لاحقًا.}}",
+  "@authEmailUnavailable": {
+    "description": "Under the email field when the server cannot send email now (503 AUTH_EMAIL_UNAVAILABLE).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "accountLastMethod": "{gender, select, female{هذه آخر طريقة تدخلين بها حسابك، فلا تُفكّ. اربطي طريقة أخرى أولًا.} other{هذه آخر طريقة تدخل بها حسابك، فلا تُفكّ. اربط طريقة أخرى أولًا.}}",
+  "@accountLastMethod": {
+    "description": "In «طرق الدخول» when untying the account's last way in was refused (409 ACCOUNT_LAST_METHOD).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "phoneInUse": "{gender, select, female{هذا الرقم لحساب آخر. خطتك هناك؟ ادخلي به.} other{هذا الرقم لحساب آخر. خطتك هناك؟ ادخل به.}}",
+  "@phoneInUse": {
+    "description": "When a number being added to an account belongs to another account (409 PHONE_IN_USE).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "accountConfirmNeeded": "لحماية حسابك، نتأكد أولًا أنه حسابك قبل تغيير طرق الدخول.",
+  "@accountConfirmNeeded": {
+    "description": "When a change to the account's ways in (or a first number) was refused until the account is confirmed as its holder's (403 ACCOUNT_SIGN_IN_AGAIN: an account without a number whose session is not recent). The confirmation step (accountConfirmTitle) opens in the same sheet; nothing asks the reader to sign out."
+  },
+  "accountConfirmTitle": "تأكيد الحساب",
+  "@accountConfirmTitle": {
+    "description": "Heading of the step in «طرق الدخول» and in the number's sheet that confirms the account is the holder's, with one of its own ways in, before the change is sent again (D139 (5))."
+  },
+  "accountConfirmHelp": "{gender, select, female{اختاري طريقة من طرق حسابك لنتأكد أنه لك، ثم نكمل ما بدأتِه.} other{اختر طريقة من طرق حسابك لنتأكد أنه لك، ثم نكمل ما بدأته.}}",
+  "@accountConfirmHelp": {
+    "description": "Under accountConfirmTitle: the account's own Google, Apple or email, then the change goes on by itself.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "accountConfirmByEmail": "رمز إلى بريدك",
+  "@accountConfirmByEmail": {
+    "description": "Text action in the confirmation step: a six-digit code to the account's own email, then typed here."
+  },
+  "accountConfirmNoWay": "{gender, select, female{لا تعمل على هذا الجهاز أي طريقة مربوطة بحسابك. أكملي من جهاز تعمل عليه.} other{لا تعمل على هذا الجهاز أي طريقة مربوطة بحسابك. أكمل من جهاز تعمل عليه.}}",
+  "@accountConfirmNoWay": {
+    "description": "In the confirmation step when none of the account's ways in runs on this phone (an account with Apple alone, on Android).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "accountConfirmMismatch": "{gender, select, female{هذا ليس الحساب المربوط بحسابك في اعّرست. اختاري الحساب نفسه، أو طريقة أخرى.} other{هذا ليس الحساب المربوط بحسابك في اعّرست. اختر الحساب نفسه، أو طريقة أخرى.}}",
+  "@accountConfirmMismatch": {
+    "description": "In the confirmation step when the Google, Apple or email chosen is not the one tied to this account (403 ACCOUNT_CONFIRM_MISMATCH); nothing changed.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "authProviderUnavailable": "{gender, select, female{هذه الطريقة متوقفة الآن. اختاري طريقة أخرى.} other{هذه الطريقة متوقفة الآن. اختر طريقة أخرى.}}",
+  "@authProviderUnavailable": {
+    "description": "When the server cannot check Google or Apple now (AUTH_PROVIDER_UNAVAILABLE).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "accountMethodTaken": "هذه الطريقة مربوطة بحساب آخر في اعّرست، فلا تُربط بهذا الحساب.",
+  "@accountMethodTaken": {
+    "description": "In «طرق الدخول» when the Google, Apple or email being added belongs to another account (409 ACCOUNT_METHOD_ALREADY_LINKED)."
+  },
+  "phoneAlreadyLinked": "{gender, select, female{لحسابك رقم مربوط من قبل. لتغييره استعملي «تغيير رقم الجوال» في «حسابي».} other{لحسابك رقم مربوط من قبل. لتغييره استعمل «تغيير رقم الجوال» في «حسابي».}}",
+  "@phoneAlreadyLinked": {
+    "description": "When a first number is added to an account that already has one (409 PHONE_ALREADY_LINKED), e.g. tied from another phone meanwhile.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "adminAccountMethodsRefused": "طرق دخول حساب الإدارة تُدار من لوحة الإدارة، لا من التطبيق.",
+  "@adminAccountMethodsRefused": {
+    "description": "In «طرق الدخول» when the account is an administrator's (403 ADMIN_ACCOUNT_METHODS_REFUSED, D139 (8))."
+  },
+  "unsentSwitchTitle": "{gender, select, female{تدخلين بحساب آخر؟} other{تدخل بحساب آخر؟}}",
+  "@unsentSwitchTitle": {
+    "description": "Title of the question asked before a sign-in into another account wipes this phone's unsent changes (D139 (6)). Asked after the server answered and before anything is saved.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "unsentSwitchCount": "{count, plural, =0{لا تغييرات لم تُرسل على هذا الجوال.} =1{على هذا الجوال تغيير واحد للحساب السابق لم يُرسل بعد.} =2{على هذا الجوال تغييران للحساب السابق لم يُرسلا بعد.} few{على هذا الجوال {count} تغييرات للحساب السابق لم تُرسل بعد.} many{على هذا الجوال {count} تغييرًا للحساب السابق لم يُرسل بعد.} other{على هذا الجوال {count} تغيير للحساب السابق لم يُرسل بعد.}}",
+  "@unsentSwitchCount": {
+    "description": "The first line of the question under unsentSwitchTitle: how many changes made on this phone for the previous account have not reached it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Changes waiting and changes the server refused."
+      }
+    }
+  },
+  "unsentSwitchEffect": "{gender, select, female{إن دخلتِ بهذا الحساب مُسحت من هذا الجوال، ولا يمكن التراجع عن ذلك.} other{إن دخلت بهذا الحساب مُسحت من هذا الجوال، ولا يمكن التراجع عن ذلك.}}",
+  "@unsentSwitchEffect": {
+    "description": "The second line of the question: what the sign-in does to them (the result rule, LANGUAGE.md §4.1).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "unsentSwitchConfirm": "{gender, select, female{ادخلي وامسحي التغييرات} other{ادخل وامسح التغييرات}}",
+  "@unsentSwitchConfirm": {
+    "description": "The red button of the question: signs in and wipes the unsent changes.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "unsentSwitchBack": "{gender, select, female{ارجعي وادخلي بالحساب السابق} other{ارجع وادخل بالحساب السابق}}",
+  "@unsentSwitchBack": {
+    "description": "The other button of the question: nothing is saved, the sign-in screen stays, and signing in to the previous account sends the changes.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "methodsTitle": "طرق الدخول",
+  "@methodsTitle": {
+    "description": "The row in «حسابي» (features/more/screens/more_screen.dart) and the title of its sheet (features/auth/widgets/account_methods_sheet.dart): the ways the signed-in account can sign in."
+  },
+  "methodsHelp": "{gender, select, female{تدخلين حسابك بأي طريقة مربوطة به.} other{تدخل حسابك بأي طريقة مربوطة به.}}",
+  "@methodsHelp": {
+    "description": "Under the «طرق الدخول» sheet's title.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "methodsLoadFailed": "لم نتمكن من تحميل طرق الدخول. {reason}",
+  "@methodsLoadFailed": {
+    "description": "In the «طرق الدخول» sheet when the account's methods could not be read; signInRetry is under it.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "description": "The measured cause, already a sentence (D84), or the server's own words."
+      }
+    }
+  },
+  "methodPhone": "رقم الجوال",
+  "@methodPhone": {
+    "description": "A row of the «طرق الدخول» sheet: the account's WhatsApp number as a way in."
+  },
+  "methodEmail": "البريد الإلكتروني",
+  "@methodEmail": {
+    "description": "A row of the «طرق الدخول» sheet: the account's email as a way in."
+  },
+  "methodNotLinked": "غير مربوط",
+  "@methodNotLinked": {
+    "description": "The line under a «طرق الدخول» row whose method is not tied to the account."
+  },
+  "methodLinked": "مربوط",
+  "@methodLinked": {
+    "description": "The line under the Google or Apple row of «طرق الدخول» when it is tied (the phone shows no address for them)."
+  },
+  "methodLink": "ربط",
+  "@methodLink": {
+    "description": "The action on an untied Google, Apple or email row of «طرق الدخول»."
+  },
+  "methodAddPhone": "إضافة",
+  "@methodAddPhone": {
+    "description": "The action on the number row of «طرق الدخول» for an account with no number: adds one by a WhatsApp code."
+  },
+  "methodUnlink": "فكّ",
+  "@methodUnlink": {
+    "description": "The action on a tied Google, Apple or email row of «طرق الدخول»; asks first (unlinkTitle)."
+  },
+  "methodLinkedToast": "رُبطت طريقة الدخول بحسابك.",
+  "@methodLinkedToast": {
+    "description": "Toast after Google, Apple or the email was tied to the account."
+  },
+  "methodUnlinkedToast": "فُكّت طريقة الدخول من حسابك، وخرج حسابك من الأجهزة الأخرى.",
+  "@methodUnlinkedToast": {
+    "description": "Toast after a way in was untied; the server ended the account's other sessions."
+  },
+  "unlinkTitle": "فكّ {method} من حسابك؟",
+  "@unlinkTitle": {
+    "description": "Title of the question before a way in is untied in «طرق الدخول».",
+    "placeholders": {
+      "method": {
+        "type": "String",
+        "description": "Google, Apple, or methodEmail."
+      }
+    }
+  },
+  "unlinkBody": "{gender, select, female{لن تدخلي بها بعد ذلك، ويخرج حسابك من الأجهزة الأخرى. يبقى هذا الجوال داخلًا.} other{لن تدخل بها بعد ذلك، ويخرج حسابك من الأجهزة الأخرى. يبقى هذا الجوال داخلًا.}}",
+  "@unlinkBody": {
+    "description": "Under unlinkTitle: what untying does, before it is done.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "unlinkConfirm": "فكّ الربط",
+  "@unlinkConfirm": {
+    "description": "The red button of the untie question."
+  },
+  "signInBack": "رجوع",
+  "@signInBack": {
+    "description": "The way back in the sheets of «طرق الدخول» and the unsent-changes question, and the back button's tooltip on the email sign-in screen."
+  },
+  "proofTitle": "رمز إلى رقمك",
+  "@proofTitle": {
+    "description": "Title of the step in «طرق الدخول» that sends a WhatsApp code to the account's own number before a way in is tied or untied (D139 (5))."
+  },
+  "proofHelp": "لحماية حسابك نرسل رمزًا على واتساب إلى {phone} قبل أي تغيير في طرق الدخول.",
+  "@proofHelp": {
+    "description": "Under proofTitle: why the code, and where it goes.",
+    "placeholders": {
+      "phone": {
+        "type": "String",
+        "description": "The account's number, written left to right."
+      }
+    }
+  },
+  "phoneLinkTitle": "إضافة رقم الجوال",
+  "@phoneLinkTitle": {
+    "description": "Title of the sheet that ties a first number to an account that has none (from «طرق الدخول», or when an action needs a number: PHONE_REQUIRED)."
+  },
+  "phoneLinkHelp": "نرسل رمزًا على واتساب إلى الرقم، وبه يُربط بحسابك.",
+  "@phoneLinkHelp": {
+    "description": "Under phoneLinkTitle when the sheet was opened from «طرق الدخول»."
+  },
+  "phoneLinkedToast": "رُبط رقم الجوال بحسابك.",
+  "@phoneLinkedToast": {
+    "description": "Toast after a first number was tied to the account."
+  },
+  "phoneRequiredInvite": "{gender, select, female{قبول الدعوة يحتاج رقم جوال في حسابك، ليعرفك صاحب الخطة. أضيفيه برمز على واتساب، ثم نكمل القبول.} other{قبول الدعوة يحتاج رقم جوال في حسابك، ليعرفك صاحب الخطة. أضفه برمز على واتساب، ثم نكمل القبول.}}",
+  "@phoneRequiredInvite": {
+    "description": "Under phoneLinkTitle when accepting a plan invite was refused for an account without a number (409 PHONE_REQUIRED, D139 (4)); the acceptance is sent again once the number is tied.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "phoneRequiredQuote": "{gender, select, female{طلب العرض يحتاج رقم جوال في حسابك، ليتواصل معك المزوّد. أضيفيه برمز على واتساب، ثم نرسل طلبك.} other{طلب العرض يحتاج رقم جوال في حسابك، ليتواصل معك المزوّد. أضفه برمز على واتساب، ثم نرسل طلبك.}}",
+  "@phoneRequiredQuote": {
+    "description": "Under phoneLinkTitle when a quote request to a provider was refused for an account without a number (409 PHONE_REQUIRED, D139 (4)); the request is sent again once the number is tied.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "planSaveAction": "{gender, select, female{احفظي خطتك} other{احفظ خطتك}}",
+  "@planSaveAction": {
+    "description": "The main button of the welcome's «خطتك جاهزة» step (features/welcome_gateway/screens/smart_welcome_screen.plan.dart): opens the sign-up that saves the plan kept on this phone in an account, by number, Google, Apple or email (D139).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "planOnPhoneOnly": "{gender, select, female{خطتك الآن على هذا الجوال فقط: إن حذفتِ التطبيق أو ضاع الجوال ضاعت.} other{خطتك الآن على هذا الجوال فقط: إن حذفت التطبيق أو ضاع الجوال ضاعت.}}",
+  "@planOnPhoneOnly": {
+    "description": "The note over planSaveAction on the welcome's «خطتك جاهزة» step: why save the plan in an account.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "localPlanSaveShort": "{gender, select, female{احفظيها} other{احفظها}}",
+  "@localPlanSaveShort": {
+    "description": "The pill on the home of a plan kept on the phone, for someone with no account (features/home/screens/local_guest_dashboard_screen.dart): opens the sign-up that saves it.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "localPlanSaveLabel": "{gender, select, female{احفظي خطتك في حساب} other{احفظ خطتك في حساب}}",
+  "@localPlanSaveLabel": {
+    "description": "The screen reader's label of localPlanSaveShort.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "logoutPlanStaysAccount": "{gender, select, female{خطتك تبقى، وتعودين إليها بحسابك} other{خطتك تبقى، وتعود إليها بحسابك}}",
+  "@logoutPlanStaysAccount": {
+    "description": "The line under «اخرج من هذا الجوال» in the sign-out sheet (features/more/widgets/logout_sheet.dart) for an account with no number (Google, Apple or email, D139), when nothing is unsent.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "otherSidePlanStrip": "{side, select, bride{على هذا الجوال خطة العروس. تحفظها هي بحسابها.} other{على هذا الجوال خطة العريس. يحفظها هو بحسابه.}}",
+  "@otherSidePlanStrip": {
+    "description": "The strip over the shell (features/shell/widgets/phone_plan_kept_strip.dart) when the plan kept on this phone is the other side's, left for its owner to save in their own account (D75, D112).",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "description": "Whose plan is kept: bride, or groom."
+      }
+    }
+  },
+  "otherSidePlanChoice": "{side, select, bride{هذه خطة العروس: تحفظها هي بحسابها} other{هذه خطة العريس: يحفظها هو بحسابه}}",
+  "@otherSidePlanChoice": {
+    "description": "The line in the choice sheet of features/onboarding/screens/local_plan_migration_screen.dart when the plan on the phone is the other side's (D75).",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "description": "Whose plan is kept: bride, or groom."
+      }
+    }
+  }
+}

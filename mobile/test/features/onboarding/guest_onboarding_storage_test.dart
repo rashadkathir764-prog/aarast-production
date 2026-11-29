@@ -103,6 +103,32 @@ void main() {
       expect(storage.keptForOwnerBy('user-1'), isNull);
     });
 
+    test(
+      'only asking again reopens the choice while a phone plan is kept',
+      () async {
+        final preferences = await SharedPreferences.getInstance();
+        final storage = GuestOnboardingStorage(preferences);
+        var reviewRequests = 0;
+        storage.keptPlanReviewRequested.addListener(() => reviewRequests += 1);
+
+        await storage.keepForOwner(
+          accountUserId: 'user-1',
+          guestPlanId: 'local-1',
+          ownerPersona: GuestPersona.groom,
+        );
+        await storage.clearDraft();
+        expect(reviewRequests, 0);
+
+        await storage.keepForOwner(
+          accountUserId: 'user-1',
+          guestPlanId: 'local-2',
+          ownerPersona: GuestPersona.groom,
+        );
+        await storage.askAgainAboutKeptPlan();
+        expect(reviewRequests, 1);
+      },
+    );
+
     test('clears saved draft', () async {
       final preferences = await SharedPreferences.getInstance();
       final storage = GuestOnboardingStorage(preferences);

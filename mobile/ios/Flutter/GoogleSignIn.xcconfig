@@ -1,0 +1,9 @@
+// D139: Google sign-in on iOS. One value names the app's iOS OAuth client:
+// its client id without «.apps.googleusercontent.com» (for example
+// 123456789-abcdef). Info.plist builds both GIDClientID and the reversed URL
+// scheme Google returns to from this one value, so the two cannot differ.
+// It is set in GoogleSignIn.local.xcconfig (not tracked) or in the build's
+// environment; left empty, Google stays hidden on iOS as long as Apple is
+// (App Store rule 4.8).
+AARAST_GOOGLE_IOS_CLIENT =
+#include? "GoogleSignIn.local.xcconfig"

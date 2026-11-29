@@ -97,6 +97,7 @@ function eligibleUser(overrides: Record<string, unknown> = {}) {
     onboardingPath: null,
     persona: null,
     onboardingCompletedAt: null,
+    appAccountActivatedAt: new Date(),
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,

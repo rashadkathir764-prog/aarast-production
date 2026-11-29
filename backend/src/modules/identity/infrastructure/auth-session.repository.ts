@@ -41,19 +41,19 @@ export class AuthSessionRepository {
   }
 
   create(client: Client, userId: string, tokenHash: string,
-    scope: AuthSessionScope, expiresAt: Date,
+    scope: AuthSessionScope, expiresAt: Date, authenticatedAt: Date | null = new Date(),
   ) {
     return client.refreshToken.create({
-      data: { userId, tokenHash, scope, expiresAt },
+      data: { userId, tokenHash, scope, expiresAt, authenticatedAt },
     });
   }
 
   async rotate(tx: Prisma.TransactionClient, input: {
     id: string; userId: string; tokenHash: string;
-    scope: AuthSessionScope; now: Date; expiresAt: Date;
+    scope: AuthSessionScope; now: Date; expiresAt: Date; authenticatedAt?: Date | null;
   }): Promise<string> {
     const replacement = await this.create(
-      tx, input.userId, input.tokenHash, input.scope, input.expiresAt,
+      tx, input.userId, input.tokenHash, input.scope, input.expiresAt, input.authenticatedAt ?? null,
     );
     const revoked = await tx.refreshToken.updateMany({
       where: { id: input.id, revokedAt: null, expiresAt: { gt: input.now } },

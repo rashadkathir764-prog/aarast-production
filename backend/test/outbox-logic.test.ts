@@ -14,8 +14,11 @@ import { OutboxCleanupScheduler } from "../src/platform/outbox/outbox-cleanup.sc
 import {
   OutboxWorker,
   outboxFailureCode,
+  outboxMaxAttempts,
   outboxRetryDelayMs,
 } from "../src/platform/outbox/outbox.worker";
+import { generateKeyPairSync, randomBytes } from "node:crypto";
+import { sealAppleCredential } from "../src/platform/account-credentials/apple-credential";
 
 function event(type: string, payload: OutboxEvent["payload"]): OutboxEvent {
   const now = new Date("2026-07-10T10:00:00.000Z");
@@ -653,4 +656,122 @@ test("a push retry carries the installations already reached and sends only to t
     heldThroughQuietHours: true,
     pushDeliveredInstallationIds: ["installation-new"],
   });
+});
+
+// D139: Apple's revocation outlasts an outage of Apple, and its credential
+// leaves the row once the event is done with, delivered or given up on.
+function recordingWorker() {
+  const written: any[] = [];
+  const worker = new OutboxWorker(
+    {
+      outboxEvent: {
+        updateMany: async ({ data }: any) => {
+          written.push(data);
+          return { count: 1 };
+        },
+      },
+    } as never,
+    new OutboxDispatcher(new ConversationRealtimePublisher()),
+  );
+  return { worker, written };
+}
+
+function appleRevocation(attemptCount: number, lockedBy: string): OutboxEvent {
+  return {
+    ...event(OutboxEventTypes.appleCredentialRevocationRequested, {
+      encryptedCredential: sealAppleCredential("apple-refresh-token", appleTokenKey),
+    }),
+    attemptCount,
+    lockedBy,
+  };
+}
+
+const appleTokenKey = randomBytes(32);
+
+test("D139: Apple's revocation is tried for hours, not minutes", () => {
+  const type = OutboxEventTypes.appleCredentialRevocationRequested;
+  assert.equal(outboxMaxAttempts(type), 16);
+  assert.equal(outboxMaxAttempts(OutboxEventTypes.notificationCreated), 8);
+  assert.equal(outboxRetryDelayMs(1, type), 60_000);
+  assert.equal(outboxRetryDelayMs(2, type), 120_000);
+  assert.equal(outboxRetryDelayMs(10, type), 6 * 60 * 60_000);
+  assert.equal(outboxRetryDelayMs(100, type), 6 * 60 * 60_000);
+  let waited = 0;
+  for (let attempt = 1; attempt < outboxMaxAttempts(type); attempt += 1) {
+    waited += outboxRetryDelayMs(attempt, type);
+  }
+  assert.ok(waited > 40 * 60 * 60_000, `about two days of tries (${waited / 3_600_000} hours)`);
+  // Live deliveries keep their five minutes.
+  assert.equal(outboxRetryDelayMs(100), 128_000);
+});
+
+test("D139: a failed Apple revocation keeps its credential for the retry, and drops it when given up on", async (t) => {
+  // No Apple configuration: every try fails.
+  for (const key of ["AUTH_APPLE_CLIENT_ID", "AUTH_APPLE_TOKEN_KEY"]) {
+    const previous = process.env[key];
+    delete process.env[key];
+    t.after(() => {
+      if (previous !== undefined) process.env[key] = previous;
+    });
+  }
+  const { worker, written } = recordingWorker();
+  const workerId = (worker as any).workerId;
+
+  await (worker as any).process(appleRevocation(15, workerId));
+  assert.equal(written[0].status, "PENDING");
+  assert.equal(written[0].payload, undefined, "the payload is left as it is for the next try");
+  assert.equal(
+    written[0].nextAttemptAt.getTime() - Date.now() > 5 * 60 * 60_000,
+    true,
+    "the next try waits hours",
+  );
+
+  await (worker as any).process(appleRevocation(16, workerId));
+  assert.equal(written[1].status, "FAILED");
+  assert.deepEqual(written[1].payload, {});
+});
+
+test("D139: a delivered Apple revocation drops its credential", async (t) => {
+  const signing = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+  const environment: Record<string, string> = {
+    AUTH_APPLE_CLIENT_ID: "com.aarast.aarastMobile",
+    AUTH_APPLE_TEAM_ID: "TESTTEAMXX",
+    AUTH_APPLE_KEY_ID: "TESTKEYXXX",
+    AUTH_APPLE_TOKEN_KEY: appleTokenKey.toString("base64"),
+    AUTH_APPLE_PRIVATE_KEY: String(signing.privateKey.export({ format: "pem", type: "pkcs8" })),
+  };
+  for (const [key, value] of Object.entries(environment)) {
+    const previous = process.env[key];
+    process.env[key] = value;
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+  }
+  const revoked: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, request: RequestInit) => {
+    assert.equal(url, "https://appleid.apple.com/auth/revoke");
+    revoked.push(new URLSearchParams(String(request.body)).get("token") ?? "");
+    return new Response(null, { status: 200 });
+  });
+  const { worker, written } = recordingWorker();
+  await (worker as any).process(appleRevocation(1, (worker as any).workerId));
+  assert.deepEqual(revoked, ["apple-refresh-token"]);
+  assert.equal(written[0].status, "PROCESSED");
+  assert.deepEqual(written[0].payload, {});
+});
+
+test("D139: the Firebase erasure of the earlier build has no handler, and its rows are removed", () => {
+  assert.equal(
+    Object.values(OutboxEventTypes).includes("FIREBASE_GOOGLE_IDENTITY_ERASURE_REQUESTED" as never),
+    false,
+  );
+  const migration = readFileSync(
+    join(process.cwd(), "prisma/migrations/20261129120000_account_method_proof/migration.sql"),
+    "utf8",
+  );
+  assert.match(
+    migration,
+    /DELETE FROM "OutboxEvent" WHERE "type" = 'FIREBASE_GOOGLE_IDENTITY_ERASURE_REQUESTED';/u,
+  );
 });

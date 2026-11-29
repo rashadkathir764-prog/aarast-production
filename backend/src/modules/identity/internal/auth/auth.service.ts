@@ -7,6 +7,7 @@ import {
   Injectable,
   Logger,
   OnModuleDestroy,
+  HttpException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
@@ -26,6 +27,8 @@ import {
 } from "../../public/identity-auth.port";
 import {
   AuthSessionScope,
+  NotificationPriority,
+  NotificationType,
   OtpCode,
   OtpPurpose,
   Prisma,
@@ -105,6 +108,23 @@ import {
   enqueuePushInstallationsReleased,
   enqueueUserSessionsRevoked,
 } from "../../../../platform/outbox/realtime-revocation";
+import { AccountMethodsRepository, type AccountMethod, type AdminAccountMethod } from "../../infrastructure/account-methods.repository";
+import type { AccountProviderDto } from "../../api/auth-dto/account-methods.dto";
+import { accountEmailEnabled, accountEmailUnavailable, sendAccountEmailCode } from "./account-email-transport";
+import { accountProviders, verifyAccountProvider } from "./account-provider";
+import { adminFirebaseOptions, invalidAdminMethod, verifyAdminFederatedCredential } from "./admin-account-provider";
+import { canStartAccountSession, emailCodeDigest, emailCodeKey, emailCodeSecret, normalizeSignInEmail } from "./account-sign-in-policy";
+import {
+  NOTIFICATIONS_PORT,
+  type NotificationsPort,
+} from "../../../notifications/public/notifications.port";
+import { requestAppleRevocationInTransaction } from "./apple-revocation";
+import {
+  SIGN_IN_COPY,
+  type AccountEmailCodeUse,
+  type SignInMethodName,
+} from "../../../../shared-kernel/copy/sign-in.ar";
+import { noticeRoutes } from "../../../../shared-kernel/routes/notification-routes";
 import { AuthUserRepository } from "../../infrastructure/auth-user.repository";
 import { AuthOtpRepository, type OtpClaimResult } from "../../infrastructure/auth-otp.repository";
 import { AuthChallengeRepository } from "../../infrastructure/auth-challenge.repository";
@@ -252,8 +272,51 @@ async function withinOtpResponseBound(
   }
 }
 
+/** D139: the methods `POST /auth/methods/remove` takes, by their column. */
+const ACCOUNT_METHOD_FIELDS = {
+  google: "googleSubject",
+  apple: "appleSubject",
+  email: "loginEmail",
+} as const satisfies Record<string, AccountMethod>;
+
+const METHOD_NAMES: Readonly<Record<AccountMethod, SignInMethodName>> = {
+  googleSubject: "google",
+  appleSubject: "apple",
+  loginEmail: "email",
+};
+
+function methodNameOf(method: AccountMethod): SignInMethodName {
+  return METHOD_NAMES[method];
+}
+
+/** D139: a number is one of the account's ways in once it is verified. */
+function hasVerifiedPhone(user: User): user is User & { phone: string } {
+  return user.phone !== null && user.phoneVerifiedAt !== null;
+}
+
+/**
+ * When a change of sign-in methods needs the session's sign-in of the last
+ * 10 minutes. `unlessPhone`: an account with a verified number proves each
+ * change by the `ACCOUNT_METHOD` code to that number, a fresh proof of
+ * holding it (the number is its sign-in factor, D75), so the session's age
+ * does not matter; an account without one has its recent sign-in alone.
+ * `always`: the first number of an account without one. `never`: the
+ * confirmation that renews the sign-in itself.
+ */
+type AccountMethodsRecency = "always" | "unlessPhone" | "never";
+
+function signInMethodCount(user: User): number {
+  return [
+    hasVerifiedPhone(user),
+    user.googleSubject !== null,
+    user.appleSubject !== null,
+    user.loginEmail !== null,
+  ].filter(Boolean).length;
+}
+
 @Injectable()
 export class AuthService implements IdentityAuthPort, OnModuleDestroy {
+  private readonly accountMethods = new AccountMethodsRepository();
   private readonly users = new AuthUserRepository();
   private readonly otps = new AuthOtpRepository();
   private readonly challenges = new AuthChallengeRepository();
@@ -288,6 +351,10 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
     // Collaboration's.
     @Inject(IDENTITY_TRANSIENT_DELIVERY_IMPLEMENTATION)
     private readonly transientDelivery: IdentityTransientDeliveryAdapter,
+    // D139 (5): the account's owner is told of each sign-in method linked
+    // or removed, through Notifications' own port.
+    @Inject(NOTIFICATIONS_PORT)
+    private readonly notifications: NotificationsPort,
   ) {}
 
   /**
@@ -297,6 +364,537 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
    */
   async onModuleDestroy(): Promise<void> {
     await Promise.allSettled([...this.lateOtpDeliveries]);
+  }
+
+  accountSignInOptions() {
+    return { ...accountProviders(), email: accountEmailEnabled() };
+  }
+
+  async signInWithAccountProvider(input: AccountProviderDto) {
+    const verified = await verifyAccountProvider(input);
+    try {
+      return await this.completeMethodSignIn(verified.method, verified.subject, {
+        displayName: verified.name,
+        appleRevocationCredential: verified.revocationCredential,
+        verifiedGoogleEmail: verified.verifiedEmail,
+      });
+    } catch (error) {
+      await this.revokeUnkeptAppleCredential(verified.revocationCredential);
+      throw error;
+    }
+  }
+
+  /**
+   * `GET /auth/methods/linked` (D139): the account's sign-in methods. The
+   * number counts once it is verified; an email is the account's own
+   * mailbox, so it is said. An administrator's application identity has
+   * its number only (its other methods are the administration's).
+   */
+  async linkedAccountMethods(currentUser: AuthenticatedUser) {
+    const user = await this.users.findById(this.prisma, currentUser.id);
+    if (!user || user.status !== UserStatus.ACTIVE) throw this.accountSignInAgain();
+    const administrator = user.role === UserRole.ADMIN;
+    return {
+      phone: user.phoneVerifiedAt ? user.phone : null,
+      google: !administrator && user.googleSubject !== null,
+      apple: !administrator && user.appleSubject !== null,
+      email: administrator ? null : user.loginEmail,
+    };
+  }
+
+  /**
+   * `POST /auth/methods/proof/code` (D139 (5)): a WhatsApp code to the
+   * account's own number, the proof a sign-in method is linked or removed
+   * by its holder and not by whoever holds a signed-in phone.
+   */
+  async requestAccountMethodProofCode(
+    currentUser: AuthenticatedUser,
+    context: OtpDispatchContext = {},
+  ): Promise<OtpRequestResponse> {
+    // The code itself is the proof, whatever the session's age; an account
+    // without a number is told so at once.
+    const user = await this.accountMethodsUser(this.prisma, currentUser, "never");
+    if (!hasVerifiedPhone(user)) {
+      throw new ConflictException({
+        statusCode: 409, code: "ACCOUNT_HAS_NO_PHONE", message: SIGN_IN_COPY.accountHasNoPhone,
+      });
+    }
+    const { otpId: _otpId, ...response } = await this.issueOtp(
+      user.phone,
+      OtpPurpose.ACCOUNT_METHOD,
+      context,
+    );
+    return response;
+  }
+
+  /** `POST /auth/methods/provider`: links Google or Apple to the signed-in account. */
+  async linkAccountProvider(
+    currentUser: AuthenticatedUser,
+    input: AccountProviderDto,
+    phoneCode?: string,
+  ): Promise<{ linked: true }> {
+    // The proof is asked before Apple's code is redeemed: a refusal here
+    // leaves no fresh Apple credential behind.
+    this.assertAccountMethodProofGiven(
+      await this.accountMethodsUser(this.prisma, currentUser, "unlessPhone"),
+      phoneCode,
+    );
+    const verified = await verifyAccountProvider(input);
+    let outcome: "linked" | "invalid";
+    try {
+      outcome = await this.withAccountMethodTransaction(async (tx) => {
+        const user = await this.accountMethodsUser(tx, currentUser, "unlessPhone");
+        const proof = await this.claimAccountMethodProof(tx, user, phoneCode);
+        if (proof.outcome === "invalid") return "invalid" as const;
+        if (await this.linkVerifiedMethod(tx, user, verified.method, verified.subject, verified.revocationCredential)) {
+          await this.tellAccountMethodChange(tx, user.id, "linked", methodNameOf(verified.method));
+        }
+        return "linked" as const;
+      });
+    } catch (error) {
+      await this.revokeUnkeptAppleCredential(verified.revocationCredential);
+      throw error;
+    }
+    if (outcome === "invalid") {
+      await this.revokeUnkeptAppleCredential(verified.revocationCredential);
+      throw this.otpInvalid();
+    }
+    return { linked: true };
+  }
+
+  async requestAccountEmailCode(
+    emailInput: string,
+    scope: "login" | "delete" | AuthenticatedUser,
+    context: OtpDispatchContext,
+  ) {
+    if (!accountEmailEnabled()) throw accountEmailUnavailable();
+    const email = normalizeSignInEmail(emailInput);
+    if (typeof scope === "string") {
+      return this.issueAccountEmailCode(email, scope, scope, context);
+    }
+    const user = await this.accountMethodsUser(this.prisma, scope, "unlessPhone");
+    return this.issueAccountEmailCode(email, "link", `link:${user.id}`, context);
+  }
+
+  /** [use] counts the code against its own allowance; [scope] keys its challenge. */
+  private async issueAccountEmailCode(
+    email: string,
+    use: AccountEmailCodeUse,
+    scope: string,
+    context: OtpDispatchContext,
+  ) {
+    await this.otpDispatchQuota.consumeEmail(email, use, context);
+    return this.sendAccountEmailChallenge(email, use, scope);
+  }
+
+  private async sendAccountEmailChallenge(email: string, use: AccountEmailCodeUse, scope: string) {
+    const secret = emailCodeSecret();
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 10 * 60_000);
+    const key = emailCodeKey(secret, email, scope);
+    const code = generateProductionOtpCode();
+    const digest = emailCodeDigest(secret, key, code);
+    const ready = await runSerializableTransaction(this.prisma, (tx) =>
+      this.accountMethods.issueChallenge(tx, key, digest, now, expiresAt));
+    if (!ready) {
+      throw new HttpException(
+        { statusCode: 429, code: "AUTH_EMAIL_CODE_LIMIT", message: SIGN_IN_COPY.emailCodeWait },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    const deliveryStatus = await sendAccountEmailCode(email, code, use);
+    return { expiresAt, deliveryStatus };
+  }
+
+  async signInWithEmail(emailInput: string, code: string) {
+    const email = normalizeSignInEmail(emailInput);
+    return this.completeMethodSignIn("loginEmail", email, { emailCode: code });
+  }
+
+  /** `POST /auth/methods/email/verify`: the mailbox's code links it to the signed-in account. */
+  async linkAccountEmail(
+    currentUser: AuthenticatedUser,
+    emailInput: string,
+    code: string,
+    phoneCode?: string,
+  ): Promise<{ linked: true }> {
+    const email = normalizeSignInEmail(emailInput);
+    this.assertAccountMethodProofGiven(
+      await this.accountMethodsUser(this.prisma, currentUser, "unlessPhone"),
+      phoneCode,
+    );
+    const linked = await this.withAccountMethodTransaction(async (tx) => {
+      const user = await this.accountMethodsUser(tx, currentUser, "unlessPhone");
+      const now = new Date();
+      // The number's code is claimed first, so a guess at it counts
+      // whatever the mailbox's code says (as `confirmPhoneChange`).
+      const proof = await this.claimAccountMethodProof(tx, user, phoneCode, now);
+      if (proof.outcome === "invalid") return false;
+      if (!(await this.claimAccountEmail(tx, email, code, `link:${user.id}`))) {
+        // The number's proof holds for the mailbox code's retry.
+        if (proof.outcome === "verified") await this.otps.releaseClaim(tx, proof.otpId, now);
+        return false;
+      }
+      if (await this.linkVerifiedMethod(tx, user, "loginEmail", email)) {
+        await this.tellAccountMethodChange(tx, user.id, "linked", "email");
+      }
+      return true;
+    });
+    if (!linked) throw this.otpInvalid();
+    return { linked: true };
+  }
+
+  /**
+   * `POST /auth/methods/remove` (D139 (5)): removes Google, Apple or the
+   * email from the signed-in account, never its last way in (the verified
+   * number is one). Apple's access is revoked; every other session of the
+   * account ends and this one stays.
+   */
+  async removeAccountMethod(
+    currentUser: AuthenticatedUser,
+    method: "google" | "apple" | "email",
+    phoneCode?: string,
+  ): Promise<{ removed: boolean }> {
+    const field = ACCOUNT_METHOD_FIELDS[method];
+    const sessionId = currentUser.sessionId;
+    this.assertAccountMethodProofGiven(
+      await this.accountMethodsUser(this.prisma, currentUser, "unlessPhone"),
+      phoneCode,
+    );
+    const outcome = await this.withAccountMethodTransaction(async (tx) => {
+      const user = await this.accountMethodsUser(tx, currentUser, "unlessPhone");
+      if (user[field] === null) return { removed: false as const };
+      if (signInMethodCount(user) <= 1) {
+        throw new ConflictException({
+          statusCode: 409, code: "ACCOUNT_LAST_METHOD", message: SIGN_IN_COPY.lastMethod,
+        });
+      }
+      const now = new Date();
+      const proof = await this.claimAccountMethodProof(tx, user, phoneCode, now);
+      if (proof.outcome === "invalid") return { invalid: true as const };
+      const appleCredential = field === "appleSubject" ? user.appleRevocationCredential : null;
+      await this.accountMethods.unlink(tx, user.id, field);
+      await requestAppleRevocationInTransaction(tx, appleCredential);
+      const revoked = await this.sessions.revokeOtherActiveSessions(
+        tx, user.id, AuthSessionScope.APPLICATION, sessionId!, now,
+      );
+      await this.tellAccountMethodChange(tx, user.id, "removed", method);
+      return { removed: true as const, revoked };
+    });
+    if ("invalid" in outcome) throw this.otpInvalid();
+    if (!outcome.removed) return { removed: false };
+    for (const revoked of outcome.revoked) this.realtime.disconnectSession(revoked);
+    return { removed: true };
+  }
+
+  /**
+   * `POST /auth/methods/confirm` (D139 (5)): whoever holds this session
+   * proves again that the account is theirs, by one of its own methods, and
+   * this very session counts as signed in now. It opens no session and
+   * creates no account; the user leaves nothing unsent behind.
+   */
+  async confirmAccountSignIn(
+    currentUser: AuthenticatedUser,
+    input:
+      | { provider: AccountProviderDto["provider"]; credential: string; name?: string }
+      | { email: string; code: string },
+  ): Promise<{ confirmed: true }> {
+    await this.accountMethodsUser(this.prisma, currentUser, "never");
+    if ("provider" in input) {
+      const verified = await verifyAccountProvider(input);
+      let matched: boolean;
+      try {
+        matched = await runSerializableTransaction(this.prisma, async (tx) => {
+          const user = await this.accountMethodsUser(tx, currentUser, "never");
+          if (user[verified.method] !== verified.subject) return false;
+          // Apple's newest credential replaces the kept one, as a sign-in does.
+          if (verified.revocationCredential) {
+            await this.accountMethods.link(tx, user.id, verified.method, verified.subject, verified.revocationCredential);
+          }
+          await this.renewAccountSignIn(tx, user.id, currentUser.sessionId!);
+          return true;
+        });
+      } catch (error) {
+        await this.revokeUnkeptAppleCredential(verified.revocationCredential);
+        throw error;
+      }
+      if (!matched) {
+        await this.revokeUnkeptAppleCredential(verified.revocationCredential);
+        throw this.accountConfirmMismatch();
+      }
+      return { confirmed: true };
+    }
+
+    const email = normalizeSignInEmail(input.email);
+    const outcome = await runSerializableTransaction(this.prisma, async (tx) => {
+      const user = await this.accountMethodsUser(tx, currentUser, "never");
+      // The code is claimed first, so a guess counts whoever's mailbox it is.
+      if (!(await this.claimAccountEmail(tx, email, input.code, "login"))) return "invalid" as const;
+      if (user.loginEmail !== email) return "mismatch" as const;
+      await this.renewAccountSignIn(tx, user.id, currentUser.sessionId!);
+      return "confirmed" as const;
+    });
+    if (outcome === "invalid") throw this.otpInvalid();
+    if (outcome === "mismatch") throw this.accountConfirmMismatch();
+    return { confirmed: true };
+  }
+
+  private async renewAccountSignIn(tx: Prisma.TransactionClient, userId: string, sessionId: string) {
+    const renewed = await this.accountMethods.renewSignIn(tx, userId, sessionId, new Date());
+    if (renewed.count !== 1) throw this.accountSignInAgain();
+  }
+
+  private accountConfirmMismatch() {
+    return new ForbiddenException({
+      statusCode: 403, code: "ACCOUNT_CONFIRM_MISMATCH", message: SIGN_IN_COPY.confirmMismatch,
+    });
+  }
+
+  async claimWebDeletionEmailCode(emailInput: string, code: string): Promise<string> {
+    const email = normalizeSignInEmail(emailInput);
+    const userId = await runSerializableTransaction(this.prisma, async (tx) => {
+      if (!(await this.claimAccountEmail(tx, email, code, "delete"))) return null;
+      const user = await this.accountMethods.findAccount(tx, "loginEmail", email);
+      return user?.role !== UserRole.ADMIN && user?.appAccountActivatedAt ? user.id : null;
+    });
+    if (!userId) throw this.otpInvalid();
+    return userId;
+  }
+
+  /** `POST /auth/methods/phone/code`: the first number of an account that has none. */
+  async requestFirstPhoneCode(currentUser: AuthenticatedUser, phone: string, context: OtpDispatchContext) {
+    const user = await this.accountMethodsUser(this.prisma, currentUser, "always");
+    if (user.phone) throw this.phoneAlreadyLinked();
+    return this.requestPhoneChange(currentUser, phone, context);
+  }
+
+  /** `POST /auth/methods/phone/verify`: its code links the number. */
+  async linkFirstPhone(currentUser: AuthenticatedUser, phoneInput: string, code: string) {
+    const phone = PhoneNormalizer.normalizeRequired(phoneInput);
+    let linked: boolean;
+    try {
+      linked = await runSerializableTransaction(this.prisma, async (tx) => {
+        const user = await this.accountMethodsUser(tx, currentUser, "always");
+        if (user.phone) throw this.phoneAlreadyLinked();
+        const now = new Date();
+        const claim = await this.claimOtpCodeInTransaction(tx, {
+          phone, purpose: OtpPurpose.VERIFY_PHONE, code, now,
+        });
+        if (claim.outcome === "invalid") return false;
+        // RA-BE-21: said only now, to whoever holds the number.
+        await this.assertPhoneFree(tx, user.id, phone);
+        const result = await this.users.changePhone(tx, user.id, phone, now);
+        if (result.count !== 1) throw this.accountSignInAgain();
+        await this.tellAccountMethodChange(tx, user.id, "linked", "phone");
+        return true;
+      });
+    } catch (error) {
+      // Another account took the number between the check and the write.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        throw this.phoneInUse();
+      }
+      throw error;
+    }
+    if (!linked) throw this.otpInvalid();
+    return { linked };
+  }
+
+  private async claimAccountEmail(tx: Prisma.TransactionClient, email: string, code: string, scope: string) {
+    const secret = emailCodeSecret();
+    const key = emailCodeKey(secret, email, scope);
+    return this.accountMethods.claimCode(tx, key, emailCodeDigest(secret, key, code), new Date());
+  }
+
+  private async completeMethodSignIn(
+    method: AccountMethod,
+    proof: string,
+    options: {
+      displayName?: string;
+      emailCode?: string;
+      appleRevocationCredential?: string;
+      verifiedGoogleEmail?: string;
+    },
+  ) {
+    const { appleRevocationCredential, verifiedGoogleEmail } = options;
+    const result = await this.withAccountMethodTransaction(async (tx) => {
+      if (method === "loginEmail" && (!options.emailCode || !(await this.claimAccountEmail(tx, proof, options.emailCode, "login")))) return null;
+      const now = new Date();
+      const existing = await this.accountMethods.findAccount(tx, method, proof);
+      if (existing) {
+        await lockUserLifecycleRowsForUpdateInTransaction(tx, [existing.id]);
+        const user = await this.users.requireById(tx, existing.id);
+        if (user.role === UserRole.ADMIN || user[method] !== proof || !canStartAccountSession(user, false)) {
+          throw new UnauthorizedException("Account cannot sign in");
+        }
+        // Apple's newest credential replaces the kept one. The kept one is
+        // not revoked: revoking any of them ends the app's access to the
+        // Apple account, the new one's too.
+        if (appleRevocationCredential) await this.accountMethods.link(tx, user.id, method, proof, appleRevocationCredential);
+        const updated = await this.users.touchLastLogin(tx, user.id, now);
+        return { ...(await this.createAuthResponse(updated, false, tx)), existingAccount: true };
+      }
+      if (verifiedGoogleEmail && await this.accountMethods.findAccount(tx, "loginEmail", verifiedGoogleEmail)) {
+        // D139 (2): no automatic merge.
+        throw new ConflictException({
+          statusCode: 409, code: "AUTH_LINK_FROM_EMAIL", message: SIGN_IN_COPY.linkFromEmail,
+        });
+      }
+      const name = options.displayName?.replace(/[\p{Cc}\p{Cf}]/gu, " ").trim().slice(0, 100) ||
+        SIGN_IN_COPY.defaultAccountName;
+      const user = await this.accountMethods.createAccount(tx, method, proof, name, now, appleRevocationCredential, verifiedGoogleEmail);
+      return { ...(await this.createAuthResponse(user, false, tx)), existingAccount: false };
+    }, true);
+    if (!result) throw this.otpInvalid();
+    return result;
+  }
+
+  /**
+   * Links [proof] as [user]'s [method]; true when it was not linked before
+   * (the same one again only takes Apple's newest credential).
+   */
+  private async linkVerifiedMethod(
+    tx: Prisma.TransactionClient,
+    user: User,
+    method: AccountMethod,
+    proof: string,
+    appleRevocationCredential?: string,
+  ): Promise<boolean> {
+    if (user[method] === proof) {
+      if (appleRevocationCredential) await this.accountMethods.link(tx, user.id, method, proof, appleRevocationCredential);
+      return false;
+    }
+    if (await this.accountMethods.findAccount(tx, method, proof)) {
+      throw this.accountMethodConflict(SIGN_IN_COPY.methodOfAnotherAccount);
+    }
+    if (user[method] !== null) throw this.accountMethodConflict(SIGN_IN_COPY.methodKindTaken);
+    await this.accountMethods.link(tx, user.id, method, proof, appleRevocationCredential);
+    return true;
+  }
+
+  /**
+   * The signed-in application account whose methods change: active, not
+   * an administrator's application identity, and, as [recency] asks, signed
+   * in within the last 10 minutes on this very session. In a transaction its
+   * lifecycle row is locked first, as every account change does.
+   */
+  private async accountMethodsUser(
+    client: PrismaService | Prisma.TransactionClient,
+    currentUser: AuthenticatedUser,
+    recency: AccountMethodsRecency,
+  ): Promise<User> {
+    if (client !== this.prisma) {
+      await lockUserLifecycleRowsForUpdateInTransaction(client as Prisma.TransactionClient, [currentUser.id]);
+    }
+    const user = await this.users.findById(client, currentUser.id);
+    if (!user || user.status !== UserStatus.ACTIVE || user.deletionScheduledFor ||
+        currentUser.sessionScope !== "application" || !currentUser.sessionId) {
+      throw this.accountSignInAgain();
+    }
+    if (user.role === UserRole.ADMIN) {
+      throw new ForbiddenException({
+        statusCode: 403, code: "ADMIN_ACCOUNT_METHODS_REFUSED", message: SIGN_IN_COPY.adminMethodsRefused,
+      });
+    }
+    const recent = recency === "always" || (recency === "unlessPhone" && !hasVerifiedPhone(user));
+    if (recent && !(await this.accountMethods.recentSession(client, user.id, currentUser.sessionId, new Date()))) {
+      throw this.accountSignInAgain();
+    }
+    return user;
+  }
+
+  /** D139 (5): an account with a number gives its code; one without it, its recent sign-in alone. */
+  private assertAccountMethodProofGiven(user: User, phoneCode: string | undefined): void {
+    if (hasVerifiedPhone(user) && !phoneCode) {
+      throw new ForbiddenException({
+        statusCode: 403, code: "ACCOUNT_METHOD_PROOF_REQUIRED", message: SIGN_IN_COPY.proofRequired,
+      });
+    }
+  }
+
+  /** Claims the `ACCOUNT_METHOD` code of [user]'s number; nothing to claim without a number. */
+  private async claimAccountMethodProof(
+    tx: Prisma.TransactionClient,
+    user: User,
+    phoneCode: string | undefined,
+    now: Date = new Date(),
+  ): Promise<{ outcome: "none" } | { outcome: "verified"; otpId: string } | { outcome: "invalid" }> {
+    if (!hasVerifiedPhone(user)) return { outcome: "none" };
+    this.assertAccountMethodProofGiven(user, phoneCode);
+    const claim = await this.claimOtpCodeInTransaction(tx, {
+      phone: user.phone, purpose: OtpPurpose.ACCOUNT_METHOD, code: phoneCode!, now,
+    });
+    return claim.outcome === "verified"
+      ? { outcome: "verified", otpId: claim.otp.id }
+      : { outcome: "invalid" };
+  }
+
+  /** D139 (5): the account's owner reads what changed, and what to do if it was not them. */
+  private async tellAccountMethodChange(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    change: "linked" | "removed",
+    method: SignInMethodName,
+  ): Promise<void> {
+    await this.notifications.createNotificationInTransaction(tx, {
+      userId,
+      type: NotificationType.ACCOUNT_SIGN_IN_CHANGED,
+      priority: NotificationPriority.HIGH,
+      title: change === "linked" ? SIGN_IN_COPY.notice.linkedTitle : SIGN_IN_COPY.notice.removedTitle,
+      body: change === "linked"
+        ? SIGN_IN_COPY.notice.linkedBody(method)
+        : SIGN_IN_COPY.notice.removedBody(method),
+      routeTarget: noticeRoutes.home(),
+      data: { change, method },
+    });
+  }
+
+  /**
+   * An Apple credential redeemed for a sign-in or a link that did not keep
+   * it (a refusal, a method of another account, a wrong code) is revoked,
+   * so no access to the Apple account is left that nobody holds.
+   */
+  private async revokeUnkeptAppleCredential(credential: string | undefined): Promise<void> {
+    if (!credential) return;
+    try {
+      await requestAppleRevocationInTransaction(this.prisma, credential);
+    } catch (error) {
+      this.logger.error(
+        `An unkept Apple credential was not queued for revocation (${
+          error instanceof Error ? error.name : "unknown error"
+        })`,
+      );
+    }
+  }
+
+  private async withAccountMethodTransaction<T>(
+    operation: (tx: Prisma.TransactionClient) => Promise<T>,
+    retryUnique = false,
+  ): Promise<T> {
+    try {
+      return await runSerializableTransaction(this.prisma, operation);
+    } catch (error) {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
+      if (retryUnique) return this.withAccountMethodTransaction(operation);
+      throw this.accountMethodConflict(SIGN_IN_COPY.methodOfAnotherAccount);
+    }
+  }
+
+  private accountMethodConflict(message: string) {
+    return new ConflictException({
+      statusCode: 409, code: "ACCOUNT_METHOD_ALREADY_LINKED", message,
+    });
+  }
+
+  private accountSignInAgain() {
+    return new ForbiddenException({
+      statusCode: 403, code: "ACCOUNT_SIGN_IN_AGAIN", message: SIGN_IN_COPY.signInAgain,
+    });
+  }
+
+  private phoneAlreadyLinked() {
+    return new ConflictException({
+      statusCode: 409, code: "PHONE_ALREADY_LINKED", message: SIGN_IN_COPY.phoneAlreadyLinked,
+    });
   }
 
   async startRegistration(
@@ -586,6 +1184,153 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
     ) {
       return this.completeTrustedAdminLogin(user, device.id);
     }
+    return this.startAdminLoginChallenge(user, context);
+  }
+
+  adminSignInMethods() {
+    return { email: accountEmailEnabled(), firebase: adminFirebaseOptions() };
+  }
+
+  async startAdminProviderLogin(input: AccountProviderDto, context: OtpDispatchContext = {}) {
+    const proof = await verifyAdminFederatedCredential(input);
+    return this.startLinkedAdminLogin(proof.method, proof.subject, context);
+  }
+
+  async requestAdminLoginEmailCode(emailInput: string, context: OtpDispatchContext) {
+    if (!accountEmailEnabled()) throw accountEmailUnavailable();
+    const email = normalizeSignInEmail(emailInput);
+    // D139 (8): the answer leaves before anything of the address is read,
+    // so a registered address and any other take the same time and get the
+    // same answer. The work goes on in the background and is awaited at
+    // shutdown with the late code deliveries.
+    const sending: Promise<void> = this.sendAdminLoginEmailCode(email, context)
+      .finally(() => this.lateOtpDeliveries.delete(sending));
+    this.lateOtpDeliveries.add(sending);
+    return { accepted: true };
+  }
+
+  /**
+   * The request's own allowances count for every address (the mailbox's
+   * count is the administration sign-in's only, so a stranger typing an
+   * application user's address spends nothing of that user's sign-in), and
+   * the service's day of mail only when a mail is sent. Nothing is raised:
+   * a reached limit sends nothing, an error is logged without the address.
+   */
+  private async sendAdminLoginEmailCode(email: string, context: OtpDispatchContext): Promise<void> {
+    try {
+      await this.otpDispatchQuota.consumeEmailRequest(email, 'admin-login', context);
+      const owner = await this.accountMethods.findAdminAccount(this.prisma, 'adminLoginEmail', email);
+      if (!owner || !owner.phone || !canStartAccountSession(owner, true)) return;
+      await this.otpDispatchQuota.consumeEmailSend();
+      await this.sendAccountEmailChallenge(email, 'admin-login', `admin-login:${owner.id}`);
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() === HttpStatus.TOO_MANY_REQUESTS) return;
+      this.logger.warn(
+        `An administration sign-in email code was not sent (${
+          error instanceof Error ? error.name : "unknown error"
+        })`,
+      );
+    }
+  }
+
+  async startAdminEmailLogin(emailInput: string, code: string, context: OtpDispatchContext) {
+    if (!accountEmailEnabled()) throw accountEmailUnavailable();
+    const email = normalizeSignInEmail(emailInput);
+    const owner = await this.accountMethods.findAdminAccount(this.prisma, 'adminLoginEmail', email);
+    const eligible = owner !== null && owner.phone !== null && canStartAccountSession(owner, true);
+    // The code is checked for every address (an unknown one against a key
+    // that holds no challenge), so the refusal takes the time of a wrong code.
+    const verified = await runSerializableTransaction(this.prisma, (tx) =>
+      this.claimAccountEmail(tx, email, code, `admin-login:${eligible ? owner.id : 'none'}`));
+    if (!owner || !eligible || !verified) throw invalidAdminMethod();
+    return this.startAdminLoginChallenge(owner, context, { method: 'adminLoginEmail', proof: email });
+  }
+
+  private async startLinkedAdminLogin(method: AdminAccountMethod, proof: string, context: OtpDispatchContext) {
+    const user = await this.accountMethods.findAdminAccount(this.prisma, method, proof);
+    if (!user || user.status !== UserStatus.ACTIVE || !user.phone || !canStartAccountSession(user, true)) {
+      throw invalidAdminMethod();
+    }
+    return this.startAdminLoginChallenge(user, context, { method, proof });
+  }
+
+  async linkedAdminMethods(current: AuthenticatedUser) {
+    const user = await this.requireAdminMethodsUser(current);
+    return {
+      google: user.adminGoogleSubject !== null,
+      apple: user.adminAppleSubject !== null,
+      email: user.adminLoginEmail,
+    };
+  }
+
+  async requestAdminLinkPhoneCode(current: AuthenticatedUser, context: OtpDispatchContext) {
+    const user = await this.requireAdminMethodsUser(current);
+    const { otpId: _otpId, ...result } = await this.issueOtp(user.phone, OtpPurpose.ADMIN_ACCOUNT_METHOD, context);
+    return result;
+  }
+
+  async requestAdminLinkEmailCode(current: AuthenticatedUser, emailInput: string, context: OtpDispatchContext) {
+    if (!accountEmailEnabled()) throw accountEmailUnavailable();
+    const user = await this.requireAdminMethodsUser(current);
+    return this.issueAccountEmailCode(normalizeSignInEmail(emailInput), 'admin-link', `admin-link:${user.id}`, context);
+  }
+
+  async linkAdminProvider(current: AuthenticatedUser, input: AccountProviderDto, phoneCode: string) {
+    const proof = await verifyAdminFederatedCredential(input);
+    return this.changeAdminMethod(current, proof.method, proof.subject, phoneCode);
+  }
+
+  async linkAdminEmail(current: AuthenticatedUser, emailInput: string, emailCode: string, phoneCode: string) {
+    const email = normalizeSignInEmail(emailInput);
+    return this.changeAdminMethod(current, 'adminLoginEmail', email, phoneCode, { email, code: emailCode });
+  }
+
+  async removeAdminMethod(current: AuthenticatedUser, provider: 'google' | 'apple' | 'email', phoneCode: string) {
+    const method = { google: 'adminGoogleSubject', apple: 'adminAppleSubject', email: 'adminLoginEmail' } as const;
+    return this.changeAdminMethod(current, method[provider], null, phoneCode);
+  }
+
+  private async changeAdminMethod(
+    current: AuthenticatedUser,
+    method: AdminAccountMethod,
+    proof: string | null,
+    phoneCode: string,
+    emailProof?: { email: string; code: string },
+  ) {
+    const linked = await this.withAccountMethodTransaction(async (tx) => {
+      await lockUserLifecycleRowsForUpdateInTransaction(tx, [current.id]);
+      await this.lockAdminLoginChallengesInTransaction(tx, current.id);
+      const user = await this.requireAdminMethodsUser(current, tx);
+      const now = new Date();
+      const phone = await this.claimOtpCodeInTransaction(tx, {
+        phone: user.phone, purpose: OtpPurpose.ADMIN_ACCOUNT_METHOD, code: phoneCode, now,
+      });
+      if (phone.outcome === 'invalid') return false;
+      if (emailProof && !(await this.claimAccountEmail(tx, emailProof.email, emailProof.code, `admin-link:${user.id}`))) return false;
+      await this.accountMethods.linkAdminAccount(tx, user.id, method, proof);
+      await this.challenges.consumeActiveAdminLogins(tx, user.id, now);
+      return true;
+    });
+    if (!linked) throw this.otpInvalid();
+    return { linked: proof !== null };
+  }
+
+  private async requireAdminMethodsUser(current: AuthenticatedUser, client: PrismaService | Prisma.TransactionClient = this.prisma) {
+    if (current.sessionScope !== 'admin' || current.adminMfa !== true || current.role !== UserRole.ADMIN) {
+      throw invalidAdminMethod();
+    }
+    const user = await this.users.findById(client, current.id);
+    if (!user?.phone || !canStartAccountSession(user, true) || user.status !== UserStatus.ACTIVE) {
+      throw invalidAdminMethod();
+    }
+    return { ...user, phone: user.phone };
+  }
+
+  private async startAdminLoginChallenge(
+    user: User,
+    context: OtpDispatchContext,
+    identity?: { method: AdminAccountMethod; proof: string },
+  ): Promise<AdminLoginPendingResponse> {
     const otp = await this.issueOtp(
       user.phone!,
       OtpPurpose.ADMIN_LOGIN,
@@ -607,7 +1352,8 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
         !currentUser ||
         currentUser.role !== UserRole.ADMIN ||
         currentUser.phone !== user.phone ||
-        currentUser.passwordHash !== user.passwordHash
+        currentUser.passwordHash !== user.passwordHash ||
+        (identity && currentUser[identity.method] !== identity.proof)
       ) {
         throw authError(
           HttpStatus.UNAUTHORIZED,
@@ -942,10 +1688,7 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
       }
       if (
         existing.expiresAt <= now ||
-        existing.user.status === "DISABLED" ||
-        !existing.user.phoneVerifiedAt ||
-        (sessionScope === AuthSessionScope.APPLICATION &&
-          !existing.user.appAccountActivatedAt) ||
+        !canStartAccountSession(existing.user, sessionScope === AuthSessionScope.ADMIN) ||
         (requiredRole !== undefined && existing.user.role !== requiredRole)
       ) {
         throw new UnauthorizedException("Session is invalid or expired");
@@ -960,7 +1703,7 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
       const replacementId = await this.sessions.rotate(tx, {
         id: existing.id, userId: existing.userId,
         tokenHash: hashRefreshToken(nextToken), scope: sessionScope,
-        now, expiresAt: nextExpiresAt,
+        now, expiresAt: nextExpiresAt, authenticatedAt: existing.authenticatedAt ?? null,
       });
 
       return {
@@ -1614,6 +2357,8 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
     if (
       purpose === OtpPurpose.ADMIN_LOGIN ||
       purpose === OtpPurpose.ADMIN_RESET_PASSWORD ||
+      purpose === OtpPurpose.ADMIN_ACCOUNT_METHOD ||
+      purpose === OtpPurpose.ACCOUNT_METHOD ||
       purpose === OtpPurpose.INVITE_ACCESS
     ) {
       throw new BadRequestException("Unsupported OTP purpose");
@@ -2643,9 +3388,7 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
     client: PrismaService | Prisma.TransactionClient = this.prisma,
   ): Promise<AuthResponse> {
     if (
-      user.status === "DISABLED" ||
-      !user.phoneVerifiedAt ||
-      (!adminMfa && !user.appAccountActivatedAt)
+      !canStartAccountSession(user, adminMfa)
     ) {
       throw authError(
         HttpStatus.UNAUTHORIZED,

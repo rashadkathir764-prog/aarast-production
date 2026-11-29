@@ -242,6 +242,9 @@ mixin _AuthSession on _AuthControllerCore {
     _signUpFoundAccount = false;
     _signUpFoundAccountNoticePending = false;
     _expiredSessionPhone = markSessionExpired ? _user?.phone : null;
+    _expiredSessionMethod = markSessionExpired
+        ? _authRepository.lastSignInMethod()
+        : null;
     // Noted by the router when the expiry is announced, below.
     _expiredSessionLocation = null;
     _user = null;

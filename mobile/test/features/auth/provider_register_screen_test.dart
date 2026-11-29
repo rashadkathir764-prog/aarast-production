@@ -159,6 +159,13 @@ void main() {
     final repository = await _repository();
     await _pump(tester, repository, width: 320, textScale: 1.3);
 
+    // D139 (layout C): the main button is under the fields, in the page's
+    // scroll.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('provider-register-submit')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byKey(const Key('provider-register-submit')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -207,6 +214,9 @@ void main() {
     await tester.pump();
     expect(find.byType(RegisterScreen), findsOneWidget);
     expect(find.byType(ProviderRegisterScreen), findsNothing);
+    // D139: the other ways in are read from the server under the form;
+    // that read ends before the test does.
+    await tester.pumpAndSettle();
   });
 }
 

@@ -67,6 +67,9 @@ const exactEnvironmentInfrastructure = new Set([
 ]);
 const exactEnvironmentSpreadInfrastructure = new Set([
   'backend/scripts/smoke/all-smoke.js',
+  // The phase suites' runner passes the managed environment to each, as
+  // all-smoke.js does to its list.
+  'backend/scripts/smoke/phases-smoke.js',
   'backend/scripts/smoke/run-isolated-smoke.js',
 ]);
 const allowedEnvironmentMutationKeys = new Map([
@@ -160,6 +163,8 @@ const managedCommandArguments = new Map([
   ['smoke:phase2-sharing-permission-concurrency', 'phase2-sharing-permission-concurrency-smoke.ts'],
   ['smoke:phase2-task-guest-permission-concurrency', 'phase2-task-guest-permission-concurrency-smoke.ts'],
   ['smoke:phase3-context-transition', 'phase3-context-transition-smoke.ts'],
+  // Every phase suite above, in one managed run (the full gate and CI).
+  ['smoke:phases', 'phases-smoke.js'],
   ['smoke:all', 'all-smoke.js'],
   ['load:test', '--load-test'],
 ]);

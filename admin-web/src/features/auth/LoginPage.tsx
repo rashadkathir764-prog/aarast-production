@@ -8,6 +8,11 @@ import {
 } from './transport';
 import { safeAdminReturnPath } from './admin-return-path';
 import { useAuth } from './AuthProvider';
+import {
+  getAdminMethods, requestAdminEmailLoginCode, startAdminEmailLogin, startAdminSocialLogin,
+  type AdminMethods, type SocialProvider,
+} from './admin-methods';
+import { chooseAdminIdentity } from './admin-federated-login';
 import { DeskButton, DeskNote } from '../../design_system/Desk';
 import { latinDigits } from '../../platform/i18n/numbers';
 import '../../styles/desk.css';
@@ -49,6 +54,7 @@ export function LoginPage() {
   const {
     user,
     login,
+    beginMethodLogin,
     verifyMfa,
     cancelMfa,
     challenge,
@@ -71,6 +77,16 @@ export function LoginPage() {
     OtpDeliveryStatus | null
   >(null);
   const [loginNotice, setLoginNotice] = useState<string | null>(null);
+  const [methods, setMethods] = useState<AdminMethods | null>(null);
+  const [entry, setEntry] = useState<'phone' | 'email' | null>(null);
+  const [email, setEmail] = useState('');
+  const [emailCode, setEmailCode] = useState('');
+  const [emailCodeRequested, setEmailCodeRequested] = useState(false);
+  const [isSendingEmail, setIsSendingEmail] = useState(false);
+  const [emailRetryAt, setEmailRetryAt] = useState(0);
+  const [emailRetryRemaining, setEmailRetryRemaining] = useState(0);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [usesAdditionalMethod, setUsesAdditionalMethod] = useState(false);
   const [isRecoveryLoading, setIsRecoveryLoading] = useState(false);
   const [retryRemaining, setRetryRemaining] = useState(0);
   const navigate = useNavigate();
@@ -78,6 +94,15 @@ export function LoginPage() {
   const returnPath = safeAdminReturnPath(
     (location.state as { from?: { pathname?: string } } | null)?.from?.pathname,
   );
+  const choosingMethod = methods !== null && entry === null && !challenge && !recoveryStep;
+  const googleAvailable = methods?.firebase?.google === true;
+  const appleAvailable = methods?.firebase?.apple === true;
+
+  useEffect(() => {
+    let active = true;
+    getAdminMethods().then(value => { if (active) setMethods(value); }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (recoveryStep !== 'code' || retryRemaining <= 0) return undefined;
@@ -87,6 +112,14 @@ export function LoginPage() {
     );
     return () => window.clearTimeout(timeout);
   }, [recoveryStep, retryRemaining]);
+
+  useEffect(() => {
+    if (!emailRetryAt) return;
+    const update = () => setEmailRetryRemaining(Math.max(0, Math.ceil((emailRetryAt - Date.now()) / 1000)));
+    update();
+    const interval = window.setInterval(update, 1_000);
+    return () => window.clearInterval(interval);
+  }, [emailRetryAt]);
 
   if (user) return <Navigate to={returnPath} replace />;
 
@@ -108,15 +141,68 @@ export function LoginPage() {
     try {
       setLoginNotice(null);
       if (challenge) {
-        await verifyMfa(code, rememberDevice);
+        await verifyMfa(code, !usesAdditionalMethod && rememberDevice);
         navigate(returnPath, { replace: true });
-      } else {
+      } else if (entry === 'email') {
+        if (emailCodeRequested) {
+          await beginMethodLogin(() => startAdminEmailLogin(email, emailCode));
+          setEmailCode('');
+        } else {
+          await sendLoginEmailCode();
+        }
+      } else if (!choosingMethod) {
         await login(phone.trim(), password);
         setPassword('');
       }
     } catch {
       // AuthProvider exposes the Arabic user-facing error.
     }
+  }
+
+  async function sendLoginEmailCode() {
+    setIsSendingEmail(true);
+    setEmailError(null);
+    setLoginNotice(null);
+    try {
+      await requestAdminEmailLoginCode(email.trim());
+      setEmail(email.trim());
+      setEmailCode('');
+      setEmailCodeRequested(true);
+      setEmailRetryAt(Date.now() + 60_000);
+      setLoginNotice('إذا كان البريد مرتبطًا بحساب إدارة، سيصلك رمز الدخول.');
+    } catch (err) {
+      setEmailError(err instanceof Error ? err.message : 'لم نتمكن من طلب رمز البريد.');
+    } finally {
+      setIsSendingEmail(false);
+    }
+  }
+
+  async function beginSocialLogin(provider: SocialProvider) {
+    const firebase = methods?.firebase;
+    if (!firebase?.[provider]) return;
+    setUsesAdditionalMethod(true);
+    try {
+      await beginMethodLogin(async () => {
+        const proof = await chooseAdminIdentity(firebase, provider);
+        return proof ? startAdminSocialLogin(provider, proof) : null;
+      });
+    } catch {
+      // The auth context owns the error rendered in the form.
+    }
+  }
+
+  function backToMethods() {
+    cancelMfa();
+    setUsesAdditionalMethod(false);
+    setRememberDevice(false);
+    setEntry(null);
+    setEmail('');
+    setEmailCode('');
+    setEmailCodeRequested(false);
+    setEmailRetryAt(0);
+    setEmailRetryRemaining(0);
+    setEmailError(null);
+    setLoginNotice(null);
   }
 
   async function requestRecoveryCode() {
@@ -232,7 +318,7 @@ export function LoginPage() {
     setRecoveryStep(null);
   }
 
-  const isBusy = isLoading || isRecoveryLoading;
+  const isBusy = isLoading || isRecoveryLoading || isSendingEmail;
   const heading = challenge
     ? 'التحقق بخطوتين'
     : recoveryStep === 'phone'
@@ -241,20 +327,30 @@ export function LoginPage() {
         ? 'أدخل رمز الاستعادة'
         : recoveryStep === 'password'
           ? 'تعيين كلمة مرور جديدة'
-          : 'مرحبًا بك';
+          : choosingMethod
+            ? 'تسجيل الدخول'
+            : entry === 'email'
+              ? 'الدخول بالبريد الإلكتروني'
+              : 'مرحبًا بك';
   const description = challenge
     ? challenge.deliveryStatus === 'DELIVERED'
       ? 'سُلّم الرمز إلى واتساب المسؤول. أدخله لإكمال الجلسة الآمنة.'
       : 'طُلب إرسال الرمز، لكن لم نتأكد من وصوله بعد. أدخله إذا وصلك.'
     : recoveryStep === 'phone'
-      ? 'أدخل رقم هاتف المسؤول. لن نكشف ما إذا كان الرقم مرتبطًا بحساب.'
+      ? 'أدخل رقم جوال المسؤول. لن نكشف ما إذا كان الرقم مرتبطًا بحساب.'
       : recoveryStep === 'code'
         ? recoveryDeliveryStatus === 'DELIVERED'
           ? 'أدخل الرمز الذي سُلّم إلى واتساب.'
           : 'أدخل الرمز إذا وصلك عبر واتساب.'
         : recoveryStep === 'password'
           ? 'اختر كلمة المرور الجديدة. لديك 15 دقيقة.'
-          : 'أدخل كلمة المرور، ثم أكمل رمز التحقق للوصول إلى لوحة الإدارة.';
+          : choosingMethod
+            ? 'اختر طريقة الدخول إلى حساب الإدارة، ثم أكمل التحقق برمز واتساب.'
+            : entry === 'email'
+              ? emailCodeRequested
+                ? 'أدخل رمز البريد، ثم أكمل التحقق عبر واتساب.'
+                : 'أدخل البريد المرتبط بحساب الإدارة.'
+              : 'أدخل كلمة المرور، ثم أكمل رمز التحقق للوصول إلى لوحة الإدارة.';
   const primaryLabel = isBusy
     ? 'جارٍ التحقق…'
     : challenge
@@ -265,7 +361,9 @@ export function LoginPage() {
           ? 'تحقق من الرمز'
           : recoveryStep === 'password'
             ? 'حفظ كلمة المرور'
-            : 'دخول';
+            : entry === 'email'
+              ? emailCodeRequested ? 'تحقق من رمز البريد' : 'إرسال رمز البريد'
+              : 'دخول';
 
   // Sign-in has no design (D56): one desk panel with the desk's wordmark,
   // fields and buttons. The old maroon frame and its slogan panel are gone.
@@ -303,18 +401,18 @@ export function LoginPage() {
               ) : null}
               {/* RA-AD-11 (D97): off unless the admin asks; on a shared
                   computer the WhatsApp code is the second key. */}
-              <label className="desk-check">
+              {!usesAdditionalMethod && <label className="desk-check">
                 <input
                   type="checkbox"
                   checked={rememberDevice}
                   onChange={(event) => setRememberDevice(event.target.checked)}
                 />
                 تذكّر هذا الجهاز 30 يومًا: تدخل فيه بكلمة السر بلا رمز. على جهازك وحدك، لا على جهاز مشترك.
-              </label>
+              </label>}
             </>
           ) : recoveryStep === 'phone' ? (
             <Field
-              label="رقم هاتف المسؤول"
+              label="رقم جوال المسؤول"
               value={recoveryPhone}
               onChange={(event) => setRecoveryPhone(event.target.value)}
               placeholder="7XXXXXXXX"
@@ -366,10 +464,47 @@ export function LoginPage() {
               />
               <DeskNote>8 خانات على الأقل: أرقام أو حروف أو الاثنان معًا.</DeskNote>
             </>
+          ) : choosingMethod ? (
+            <>
+              {/* D139: a method the server does not offer is not shown at all. */}
+              {googleAvailable && (
+                <DeskButton tone="soft" className="desk-btn--full" disabled={isBusy}
+                  onClick={() => void beginSocialLogin('google')}>
+                  المتابعة باستخدام Google
+                </DeskButton>
+              )}
+              {appleAvailable && (
+                <DeskButton tone="soft" className="desk-btn--full" disabled={isBusy}
+                  onClick={() => void beginSocialLogin('apple')}>
+                  المتابعة باستخدام Apple
+                </DeskButton>
+              )}
+              {methods?.email && (
+                <DeskButton tone="soft" className="desk-btn--full" disabled={isBusy} onClick={() => {
+                  cancelMfa();
+                  setUsesAdditionalMethod(true);
+                  setEntry('email');
+                }}>المتابعة بالبريد الإلكتروني</DeskButton>
+              )}
+              <DeskButton className="desk-btn--full" disabled={isBusy} onClick={() => {
+                cancelMfa();
+                setEntry('phone');
+              }}>الدخول برقم الجوال</DeskButton>
+            </>
+          ) : entry === 'email' ? (
+            <>
+              <Field label="البريد الإلكتروني" type="email" dir="ltr" autoComplete="email"
+                value={email} readOnly={emailCodeRequested} onChange={event => setEmail(event.target.value)} required />
+              {emailCodeRequested && (
+                <Field label="رمز البريد" inputMode="numeric" autoComplete="one-time-code" dir="ltr"
+                  maxLength={6} pattern="[0-9]{6}" required value={emailCode}
+                  onChange={event => setEmailCode(latinDigits(event.target.value).replace(/\D/g, ''))} />
+              )}
+            </>
           ) : (
             <>
               <Field
-                label="رقم الهاتف"
+                label="رقم الجوال"
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
                 placeholder="7XXXXXXXX"
@@ -400,12 +535,12 @@ export function LoginPage() {
           ) : null}
           {recoveryStep && recoveryError ? (
             <DeskNote tone="coral">{recoveryError}</DeskNote>
-          ) : !recoveryStep && error ? (
-            <DeskNote tone="coral">{error}</DeskNote>
+          ) : !recoveryStep && (emailError || error) ? (
+            <DeskNote tone="coral">{emailError || error}</DeskNote>
           ) : null}
-          <DeskButton className="desk-btn--full" disabled={isBusy} type="submit">
+          {!choosingMethod && <DeskButton className="desk-btn--full" disabled={isBusy} type="submit">
             {primaryLabel}
-          </DeskButton>
+          </DeskButton>}
           {challenge ? (
             <DeskButton
               tone="soft"
@@ -413,7 +548,7 @@ export function LoginPage() {
               disabled={isBusy}
               onClick={() => {
                 setCode('');
-                cancelMfa();
+                backToMethods();
               }}
             >
               العودة وتسجيل الدخول من جديد
@@ -437,9 +572,24 @@ export function LoginPage() {
               </DeskButton>
             </>
           ) : (
-            <DeskButton tone="soft" className="desk-btn--full" disabled={isBusy} onClick={startRecovery}>
-              نسيت كلمة المرور؟
-            </DeskButton>
+            <>
+              {entry === 'email' && emailCodeRequested && (
+                <DeskButton tone="soft" className="desk-btn--full" disabled={isBusy || emailRetryRemaining > 0}
+                  onClick={() => void sendLoginEmailCode()}>
+                  {emailRetryRemaining > 0 ? `إعادة الإرسال خلال ${emailRetryRemaining} ث` : 'إعادة إرسال رمز البريد'}
+                </DeskButton>
+              )}
+              {methods !== null && entry !== null && (
+                <DeskButton tone="soft" className="desk-btn--full" disabled={isBusy} onClick={backToMethods}>
+                  طرق الدخول الأخرى
+                </DeskButton>
+              )}
+              {entry !== 'email' && (
+                <DeskButton tone="soft" className="desk-btn--full" disabled={isBusy} onClick={startRecovery}>
+                  نسيت كلمة المرور؟
+                </DeskButton>
+              )}
+            </>
           )}
         </form>
       </section>

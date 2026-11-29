@@ -172,6 +172,9 @@ void main() {
         ),
         findsOneWidget,
       );
+      // D139: the other ways in are read from the server under the form;
+      // that read ends before the test does.
+      await tester.pumpAndSettle();
     });
   });
 
@@ -777,6 +780,7 @@ class _JourneyRepository extends AuthRepository {
   Future<AuthResponse> login({
     required String phone,
     required String password,
+    SessionAdmission? admit,
   }) async {
     loginCalls += 1;
     await hold?.future;
@@ -815,6 +819,7 @@ class _JourneyRepository extends AuthRepository {
     required String phone,
     required String purpose,
     required String code,
+    SessionAdmission? admit,
   }) async {
     throw ApiException(
       'backend OTP error',
@@ -830,6 +835,7 @@ class _JourneyRepository extends AuthRepository {
     required String phone,
     String? otpCode,
     String? phoneProof,
+    SessionAdmission? admit,
   }) async {
     if (registerOffline) throw _offline;
     if (!registerSucceeds) {

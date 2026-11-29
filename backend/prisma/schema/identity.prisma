@@ -53,6 +53,13 @@ enum OtpPurpose {
   // deletion page (`/api/v1/public/account-deletion`); it asks the account's
   // deletion and nothing else.
   ACCOUNT_DELETION_WEB
+  // D139 (8): a code to the administrator's phone that proves an
+  // administration sign-in method linked or removed.
+  ADMIN_ACCOUNT_METHOD
+  // D139 (5): a code to the application account's number that proves one of
+  // its sign-in methods linked or removed. Issued only to the signed-in
+  // account; neither public code route takes it.
+  ACCOUNT_METHOD
 }
 
 enum AuthSessionScope {
@@ -65,6 +72,19 @@ model User {
   name                         String
   phone                        String?                       @unique
   email                        String?                       @unique
+  // D139: the application account's other sign-in methods. The Google and
+  // Apple subjects are the providers' stable ids; the Apple credential is
+  // its refresh token, sealed (AES-256-GCM), kept only to revoke the app's
+  // access; the email is the mailbox its codes reach.
+  googleSubject                String?                       @unique
+  appleSubject                 String?                       @unique
+  appleRevocationCredential    String?
+  loginEmail                   String?                       @unique
+  // D139 (8): the administrator's own sign-in methods, apart from any
+  // application identity of the same person.
+  adminGoogleSubject           String?                       @unique
+  adminAppleSubject            String?                       @unique
+  adminLoginEmail              String?                       @unique
   // Null for an application account that signed up by phone code only.
   passwordHash                 String?
   appPasswordHash              String?
@@ -230,6 +250,7 @@ model RefreshToken {
   expiresAt    DateTime
   revokedAt    DateTime?
   replacedById String?          @unique
+  authenticatedAt DateTime?
   createdAt    DateTime         @default(now())
   user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -237,6 +258,17 @@ model RefreshToken {
   @@index([userId, scope, revokedAt])
   @@index([expiresAt])
   @@index([revokedAt])
+}
+
+model EmailAuthChallenge {
+  key        String    @id @db.Char(64)
+  digest     String    @db.Char(64)
+  issuedAt   DateTime
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+
+  @@index([expiresAt])
 }
 
 model LoginThrottle {

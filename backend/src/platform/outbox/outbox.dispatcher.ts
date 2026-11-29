@@ -1,5 +1,6 @@
 import { Inject, Injectable, Optional } from "@nestjs/common";
 import { OutboxEvent, Prisma } from "@prisma/client";
+import { revokeAppleCredential } from "../account-credentials/apple-credential";
 import { OutboxEventTypes } from "./outbox.constants";
 import { OutboxRetryWithProgress } from "./outbox-retry";
 import {
@@ -127,6 +128,10 @@ export class OutboxDispatcher {
           event.createdAt,
           keep,
         );
+        return;
+      }
+      case OutboxEventTypes.appleCredentialRevocationRequested: {
+        await revokeAppleCredential(requiredText(payload, "encryptedCredential"));
         return;
       }
       case OutboxEventTypes.sessionRevoked: {

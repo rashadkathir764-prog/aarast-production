@@ -50,16 +50,15 @@ class _DashboardEntryScreenState extends State<DashboardEntryScreen> {
     _migrationService ??= _buildMigrationService();
     _migrationSnapshot ??=
         _migrationService?.loadSnapshot() ?? Future.value(null);
-    _keptForOwner ??= context.read<GuestOnboardingStorage>().keptForOwner
-      ..addListener(_onKeptForOwnerChanged);
+    _keptPlanReview ??=
+        context.read<GuestOnboardingStorage>().keptPlanReviewRequested
+          ..addListener(_onKeptPlanReviewRequested);
   }
 
-  ValueNotifier<int>? _keptForOwner;
+  ValueNotifier<int>? _keptPlanReview;
 
-  /// D112 (Q-13): the answer «خلّها على الجوال لصاحبتها» was given, or taken
-  /// back from the shell's strip. The phone's plan is read again, so taking
-  /// it back brings the question up without waiting for the next open.
-  void _onKeptForOwnerChanged() {
+  /// D112 (Q-13): «غيّر» on the shell's strip reopens the choice immediately.
+  void _onKeptPlanReviewRequested() {
     if (!mounted) return;
     setState(() {
       _migrationSnapshot =
@@ -69,7 +68,7 @@ class _DashboardEntryScreenState extends State<DashboardEntryScreen> {
 
   @override
   void dispose() {
-    _keptForOwner?.removeListener(_onKeptForOwnerChanged);
+    _keptPlanReview?.removeListener(_onKeptPlanReviewRequested);
     super.dispose();
   }
 

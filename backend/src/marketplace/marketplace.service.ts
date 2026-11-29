@@ -27,6 +27,7 @@ import {
   WeddingPlan,
 } from "@prisma/client";
 import { AuthenticatedUser } from "../modules/identity/public/identity-session.types";
+import { phoneRequiredError } from "../shared-kernel/phone/phone-required";
 import { COLLABORATION_HISTORY_PORT, type CollaborationHistoryPort as ContributionHistoryService } from "../modules/collaboration/public/collaboration-history.port";
 import { PhoneNormalizer } from "../shared-kernel/phone/phone-normalizer";
 import {
@@ -426,6 +427,10 @@ export class MarketplaceService {
         "budgetMin must be less than or equal to budgetMax",
       );
     }
+
+    // D139 (4): the provider reaches the customer by the account's verified
+    // number; an account without one links it, then sends the request again.
+    if (!currentUser.phoneVerifiedAt) throw phoneRequiredError("quoteRequest");
 
     const storedPlanLocation =
       plan?.location &&

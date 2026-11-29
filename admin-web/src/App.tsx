@@ -4,6 +4,7 @@ import { RequireAdminPermission } from './features/auth/api';
 import { AdminPermission } from './features/auth/api';
 import { AdminLayout } from './layout/AdminLayout';
 import { LoginPage } from './features/auth/LoginPage';
+import { AdminMethodsPage } from './features/auth/AdminMethodsPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { getStats } from './features/dashboard/api';
 import { getCategories, getCities } from './features/catalog/api';
@@ -56,6 +57,7 @@ export default function App() {
           </RequireAdmin>
         }
       >
+        <Route path="account/sign-in" element={<AdminMethodsPage />} />
         <Route
           index
           element={

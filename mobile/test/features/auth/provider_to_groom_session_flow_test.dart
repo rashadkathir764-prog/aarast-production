@@ -278,6 +278,7 @@ class _ScenarioAuthRepository extends AuthRepository {
   Future<AuthResponse> login({
     required String phone,
     required String password,
+    SessionAdmission? admit,
   }) async {
     loginCalls += 1;
     await storage.saveSession(

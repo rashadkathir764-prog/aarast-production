@@ -41,6 +41,8 @@ import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/preview_fonts.dart';
+import '../../support/sign_in_harness.dart'
+    show FakeNativeAccounts, androidSignInMethods, decodeSignInMarks;
 
 Future<void> _shot(
   WidgetTester tester,
@@ -68,6 +70,8 @@ Future<void> _shot(
     providers.isEmpty ? app : MultiProvider(providers: providers, child: app),
   );
   await tester.pump(const Duration(milliseconds: 600));
+  // D139: Google's mark under the sign-in forms is a picture.
+  await decodeSignInMarks(tester);
   if (act != null) await act();
   await tester.pump(const Duration(seconds: 1));
   await expectLater(
@@ -526,8 +530,11 @@ void main() {
   });
 }
 
+/// D139: the sign-in forms draw the other ways an Android phone has today
+/// (the server's list answered, Google's window a stand-in).
 class _Repo extends AuthRepository {
-  _Repo(super.apiClient, super.authStorage);
+  _Repo(ApiClient apiClient, AuthStorage authStorage)
+    : super(androidSignInMethods(apiClient), authStorage, FakeNativeAccounts());
 
   @override
   Future<OtpRequestResult> requestOtp({
@@ -546,6 +553,7 @@ class _Repo extends AuthRepository {
     required String phone,
     required String purpose,
     required String code,
+    SessionAdmission? admit,
   }) async => throw const ApiException('رمز التحقق غير صحيح أو انتهت صلاحيته.');
 }
 

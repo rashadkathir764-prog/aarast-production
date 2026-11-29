@@ -61,6 +61,7 @@ class _FakeAuthRepository extends AuthRepository {
   Future<AuthResponse> login({
     required String phone,
     required String password,
+    SessionAdmission? admit,
   }) async {
     loginCalls.add('$phone:$password');
     throw const ApiException(

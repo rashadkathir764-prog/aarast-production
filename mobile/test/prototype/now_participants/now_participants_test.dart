@@ -241,6 +241,7 @@ class _AuthRepo extends AuthRepository {
     required String code,
     String? name,
     String? password,
+    SessionAdmission? admit,
   }) => verifyOtp(phone: phone, purpose: 'LOGIN', code: code);
 
   @override
@@ -248,6 +249,7 @@ class _AuthRepo extends AuthRepository {
     required String phone,
     required String purpose,
     required String code,
+    SessionAdmission? admit,
   }) async => OtpVerifyResult(
     verified: true,
     phone: phone,

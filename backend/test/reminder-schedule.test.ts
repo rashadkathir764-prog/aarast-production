@@ -89,6 +89,9 @@ test("every notice type is under one switch or always comes, and the list is pin
     NotificationType.LISTING_PLAN_CHANGED,
     NotificationType.PORTFOLIO_REVIEWED,
     NotificationType.PROVIDER_PROFILE_CHANGE_REVIEWED,
+    // D139 (5): a sign-in method linked or removed is the account's safety;
+    // no switch silences it.
+    NotificationType.ACCOUNT_SIGN_IN_CHANGED,
   ]);
   assert.deepEqual(switches.bookingRemindersEnabled, ["BOOKING_REMINDER"]);
   assert.ok(switches.providerMessagesEnabled.includes("BOOKING_NEWS"));

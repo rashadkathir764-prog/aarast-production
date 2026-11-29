@@ -7,6 +7,7 @@ import '../../../core/config/app_feature_flags.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/aarast_form_draft_store.dart';
 import '../../../core/forms/aarast_form_success.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/utils/app_clock.dart';
@@ -759,6 +760,15 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
     );
 
     if (!mounted) return;
+    if (!success && marketplace.quoteSubmitErrorCode == 'PHONE_REQUIRED') {
+      // D139 (4): an account without a number (Google, Apple, email) ties
+      // one by a WhatsApp code, then the same request is sent again with it.
+      final linked = await context.read<AuthController>().askToLinkPhone(
+        context.text.phoneRequiredQuote(context.gender),
+      );
+      if (mounted && linked) await _submit(budget, asksGuests);
+      return;
+    }
     if (success) {
       await _draft?.clear();
       if (!mounted) return;

@@ -91,6 +91,7 @@
 | `backend` | `npm run smoke:phase2-sharing-permission-concurrency` | `node scripts/smoke/run-isolated-smoke.js phase2-sharing-permission-concurrency-smoke.ts` |
 | `backend` | `npm run smoke:phase2-task-guest-permission-concurrency` | `node scripts/smoke/run-isolated-smoke.js phase2-task-guest-permission-concurrency-smoke.ts` |
 | `backend` | `npm run smoke:phase3-context-transition` | `node scripts/smoke/run-isolated-smoke.js phase3-context-transition-smoke.ts` |
+| `backend` | `npm run smoke:phases` | `node scripts/smoke/run-isolated-smoke.js phases-smoke.js` |
 | `backend` | `npm run smoke:phone-change` | `node scripts/smoke/run-isolated-smoke.js phone-change-smoke.js` |
 | `backend` | `npm run smoke:plan-partner` | `node scripts/smoke/run-isolated-smoke.js plan-partner-smoke.js` |
 | `backend` | `npm run smoke:portfolio` | `node scripts/smoke/run-isolated-smoke.js portfolio-smoke.ts` |

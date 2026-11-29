@@ -1,6 +1,6 @@
 // Q-52 (أ, D124), RA-OP-21: the account's deletion without the app. The page
-// asks the server, on its own origin, for a WhatsApp code to the registered
-// number, then sends the number and the code; the account then waits the
+// asks the server, on its own origin, for a code to the linked phone or
+// email, then sends that destination and code; the account then waits the
 // same 30 days as a request from the app, and signing in takes it back. The
 // page keeps nothing on the device and writes no markup (the CSP allows no
 // inline script or style).
@@ -21,18 +21,19 @@
   var phoneEcho = document.getElementById("deletion-phone-echo");
   var day = document.getElementById("deletion-day");
   var statusLine = document.getElementById("deletion-status");
-  var phone = "";
+  var identity = null;
 
   var WORDS = {
-    network: "ما قدرنا نوصل لاعّرست الآن. يُجرَّب مرة ثانية بعد لحظات.",
-    phone: "الرقم غلط. يُكتب رقم الجوال كما هو مسجّل بالحساب، مثل +967 7XX XXX XXX.",
-    codeShape: "الرمز 6 أرقام كما وصل على واتساب.",
-    codeWrong: "الرمز غلط أو انتهى. يُطلب رمز جديد من «تغيير الرقم أو طلب رمز جديد».",
-    noAccount: "ما في حساب في اعّرست بهذا الرقم.",
-    disabled: "هذا الحساب موقوف، فما يُطلب حذفه من هنا. للمساعدة: صفحة الدعم.",
-    provider: "عند هذا الحساب حجوزات قادمة كمزوّد. تُسلَّم أو تُلغى من التطبيق أولًا، وبعدها يُطلب الحذف.",
-    tooMany: "طلبات كثيرة في وقت قصير. يُجرَّب بعد دقيقة.",
-    other: "صار خطأ عندنا وما انحفظ الطلب. يُجرَّب مرة ثانية بعد لحظات.",
+    network: "لم نتمكن من الوصول إلى اعّرست الآن. المحاولة بعد لحظات تنجح غالبًا.",
+    phone: "الرقم غير صحيح. يُكتب رقم الجوال كما هو مسجّل في الحساب، مثل +967 7XX XXX XXX.",
+    email: "البريد غير صحيح. يُكتب البريد الموثّق في طرق الدخول.",
+    codeShape: "الرمز 6 أرقام كما وصل.",
+    codeWrong: "الرمز غير صحيح أو انتهى وقته. الرمز الجديد من «تغيير البيانات أو طلب رمز جديد».",
+    noAccount: "لا حساب في اعّرست بهذا الرقم أو البريد.",
+    disabled: "هذا الحساب موقوف، فلا يُطلب حذفه من هنا. المساعدة من صفحة الدعم.",
+    provider: "لهذا الحساب حجوزات قادمة بصفته مزوّدًا. تُسلَّم أو تُلغى من التطبيق أولًا، ثم يُطلب الحذف.",
+    tooMany: "طلبات كثيرة في وقت قصير. المحاولة بعد دقيقة تنجح.",
+    other: "الخلل من عندنا، ولم يُحفظ الطلب. المحاولة بعد لحظات تنجح غالبًا.",
   };
 
   function say(text) {
@@ -84,7 +85,7 @@
   // A code limit names itself and its wait in words the server writes.
   function limitWords(answer) {
     var code = answer.body.code;
-    if (typeof code === "string" && code.indexOf("OTP_LIMIT_") === 0 &&
+    if (typeof code === "string" && (code.indexOf("OTP_LIMIT_") === 0 || code === "AUTH_EMAIL_CODE_LIMIT") &&
         typeof answer.body.message === "string") {
       return answer.body.message;
     }
@@ -92,29 +93,35 @@
   }
 
   async function sendCode() {
-    var typed = latinDigits(phoneInput.value).trim();
-    if (!/^\+?[0-9\s-]{7,20}$/.test(typed)) {
-      say(WORDS.phone);
+    var raw = phoneInput.value.trim();
+    var isEmail = raw.includes("@");
+    var typed = isEmail ? raw : latinDigits(raw);
+    var valid = isEmail
+      ? typed.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed)
+      : /^\+?[0-9\s-]{7,20}$/.test(typed);
+    if (!valid) {
+      say(isEmail ? WORDS.email : WORDS.phone);
       phoneInput.focus();
       return;
     }
     busy(sendButton, true);
     say("");
     try {
-      var answer = await post(CODE_URL, { phone: typed });
+      var destination = isEmail ? { email: typed } : { phone: typed };
+      var answer = await post(CODE_URL, destination);
       if (answer.status === 200) {
-        phone = typed;
+        identity = destination;
         phoneEcho.textContent = typed;
         codeInput.value = "";
         show(codeStep);
-        if (typeof answer.body.message === "string" && answer.body.deliveryStatus === "UNCERTAIN") {
-          say(answer.body.message);
+        if (answer.body.deliveryStatus === "UNCERTAIN") {
+          say(answer.body.message || "قد يكون الرمز وصل. يُراجع البريد قبل طلب رمز جديد.");
         }
         codeInput.focus();
       } else if (answer.status === 429) {
         say(limitWords(answer));
       } else if (answer.status === 400) {
-        say(WORDS.phone);
+        say(isEmail ? WORDS.email : WORDS.phone);
       } else {
         say(WORDS.other);
       }
@@ -135,7 +142,7 @@
     busy(confirmButton, true);
     say("");
     try {
-      var answer = await post(CONFIRM_URL, { phone: phone, code: code });
+      var answer = await post(CONFIRM_URL, { ...identity, code: code });
       if (answer.status === 200 && answer.body.status === "PENDING") {
         day.textContent = formatDay(answer.body.scheduledFor);
         show(done);

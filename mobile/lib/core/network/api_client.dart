@@ -884,9 +884,11 @@ class ApiException implements Exception {
       // are the server's own: it names the limit that was reached and how
       // long is left, which the phone cannot know («انتظر شوي» was said for
       // a minute's wait and for a day's alike, RA-MO-110).
+      // D139: the email code's limit is said the same way.
       final saysTheLimit =
           serverCode != null &&
-          serverCode.startsWith('OTP_LIMIT_') &&
+          (serverCode.startsWith('OTP_LIMIT_') ||
+              serverCode == 'AUTH_EMAIL_CODE_LIMIT') &&
           serverMessage != null &&
           hasArabic(serverMessage);
       return ApiException(

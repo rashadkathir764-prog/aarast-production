@@ -333,6 +333,10 @@ function buildManagedEnvironment(discovery, identity, backendPort) {
       process.env.AUTH_LOGIN_THROTTLE_PEPPER || randomBytes(32).toString('hex'),
     AUTH_OTP_MODE: 'dev',
     AUTH_DEV_OTP_CODE: process.env.AUTH_DEV_OTP_CODE || '123456',
+    // D139: a Google audience no real Google token carries, so a smoke can
+    // sign its own ID tokens for it (the identity smoke gives the library its
+    // test certificate) and nothing outside the run is ever accepted.
+    AUTH_GOOGLE_CLIENT_IDS: 'aarast-managed-smoke.apps.googleusercontent.com',
     SENTRY_DSN: '',
     REDIS_URL: redisUrl,
     READINESS_REQUIRE_REDIS: 'true',

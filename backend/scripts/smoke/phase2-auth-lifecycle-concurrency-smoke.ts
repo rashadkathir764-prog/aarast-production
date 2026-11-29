@@ -15,6 +15,7 @@ import { AuthService } from "../../src/modules/identity/internal/auth/auth.servi
 import {
   createRefreshTokenValue,
   hashRefreshToken,
+  REFRESH_REUSE_GRACE_MS,
 } from "../../src/modules/identity/internal/auth/refresh-token-policy";
 import { InviteAccessService } from "../../src/modules/collaboration/internal/invite-access.service";
 import { PermissionService } from "../../src/modules/collaboration/internal/permission.service";
@@ -56,6 +57,8 @@ const auth = new AuthService(
   new PermissionService(prisma as any, ownerPorts.plans),
   // RA-BE-141: the old number's WhatsApp notice goes nowhere here.
   { send: async () => undefined } as any,
+  // D139 (5): no sign-in method changes in this smoke.
+  { createNotificationInTransaction: async () => null } as any,
 );
 const inviteAccess = new InviteAccessService(
   prisma as any,
@@ -278,16 +281,33 @@ async function assertRefreshFamiliesStayScoped(): Promise<void> {
       const replayWinner = await auth.refresh({
         refreshToken: firstLogin.refreshToken,
       });
-      await assert.rejects(
-        () => auth.refresh({ refreshToken: firstLogin.refreshToken }),
-        UnauthorizedException,
-      );
+      // RA-BE-142 (RA-BE-98): within 30 seconds the rotated token is taken
+      // once more, for the phone whose refresh answer was lost; it stands for
+      // the replacement it never received, which is rotated in its turn.
+      // This suite predates that decision and expected a refusal here.
+      const lostAnswer = await auth.refresh({
+        refreshToken: firstLogin.refreshToken,
+      });
       const replayWinnerRow = await prisma.refreshToken.findUniqueOrThrow({
         where: { tokenHash: hashRefreshToken(replayWinner.refreshToken) },
       });
       assert.ok(
-        replayWinnerRow.revokedAt,
-        "an immediate old-token replay must revoke the winning descendant",
+        replayWinnerRow.revokedAt && replayWinnerRow.replacedById,
+        "the forgiven replay rotates the replacement it stands for",
+      );
+      // Taken once: the same token again (its family is three long) is a
+      // replay, refused, and the descendant it reached is revoked.
+      await assert.rejects(
+        () => auth.refresh({ refreshToken: firstLogin.refreshToken }),
+        UnauthorizedException,
+      );
+      assert.ok(
+        (
+          await prisma.refreshToken.findUniqueOrThrow({
+            where: { tokenHash: hashRefreshToken(lostAnswer.refreshToken) },
+          })
+        ).revokedAt,
+        "a second replay of the old token must revoke the winning descendant",
       );
 
       const logoutResult = await auth.logout(fixture.member.id, {
@@ -310,9 +330,11 @@ async function assertRefreshFamiliesStayScoped(): Promise<void> {
       const replayedWinner = await auth.refresh({
         refreshToken: replayedLogin.refreshToken,
       });
+      // RA-BE-142: rotated past the lost-answer grace, so its replay is
+      // a replay (10 seconds ago was inside the 30 seconds it forgives).
       await prisma.refreshToken.update({
         where: { tokenHash: hashRefreshToken(replayedLogin.refreshToken) },
-        data: { revokedAt: new Date(Date.now() - 10_000) },
+        data: { revokedAt: new Date(Date.now() - REFRESH_REUSE_GRACE_MS - 10_000) },
       });
       const independentLogin = await auth.login({
         phone: fixture.member.phone,

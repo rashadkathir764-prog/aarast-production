@@ -21,6 +21,7 @@ npm run architecture          # pins migrations, then imports, ownership, ports 
 npm run security:prisma-config-merge
 npm test                      # guarded runner: preflight batch, then the main batch
 npm run smoke:all             # managed isolated smoke packages (Docker stack)
+npm run smoke:phases          # the 19 phase suites (smoke:phase*), one managed run (full gate, CI)
 
 # Repository root
 node .\scripts\docs-sync.mjs --check

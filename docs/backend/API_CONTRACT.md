@@ -376,6 +376,58 @@ A definitive WhatsApp delivery failure returns the same
 challenge. This preserves honest transport feedback without disclosing
 administrator account existence through body or timing.
 
+Application sign-in methods (D139). An application session is an
+`APPLICATION` session of a non-administrator; a recent one signed in within
+the last 10 minutes (refreshing keeps the sign-in time).
+
+- `GET /api/v1/auth/methods` → `{ google, apple, email }`, the configured
+  methods (public). `POST /api/v1/auth/provider { provider, credential, name? }`
+  and `POST /api/v1/auth/email/code { email }` then `/email/verify { email, code }`
+  sign in or create the account (`existingAccount`). Google's ID token is
+  verified directly (signature, issuer, expiry, an audience in
+  `AUTH_GOOGLE_CLIENT_IDS`); no Firebase user is created. `409
+  AUTH_LINK_FROM_EMAIL` when the verified Gmail already belongs to an account.
+  An email code expires after 10 minutes and locks after 5 wrong tries.
+- `GET /api/v1/auth/methods/linked` (application session) →
+  `{ phone: string|null, google, apple, email: string|null }`; the number once
+  verified.
+- `POST /api/v1/auth/methods/proof/code` (application session of any age,
+  account with a number) → the usual code-request response; a WhatsApp code
+  of purpose `ACCOUNT_METHOD` to the account's number. `409 ACCOUNT_HAS_NO_PHONE`.
+- `POST /api/v1/auth/methods/provider { provider, credential, name?, phoneCode? }`,
+  `POST /api/v1/auth/methods/email/code { email }` and
+  `/methods/email/verify { email, code, phoneCode? }` link a method → `{ linked: true }`.
+  `POST /api/v1/auth/methods/remove { method: "google"|"apple"|"email", phoneCode? }`
+  → `{ removed }` (`false` when it was not linked). With a number on the
+  account `phoneCode` is required (`403 ACCOUNT_METHOD_PROOF_REQUIRED`; a
+  wrong one `400 OTP_INVALID_OR_EXPIRED`) and the session may be of any age:
+  the code is a fresh proof of holding the number. Without a number the
+  recent session is the proof: `403 ACCOUNT_SIGN_IN_AGAIN` for an older
+  sign-in, renewed by `methods/confirm` below. `403
+  ADMIN_ACCOUNT_METHODS_REFUSED` for an administrator's application identity,
+  `409 ACCOUNT_METHOD_ALREADY_LINKED` for a method of another account or a
+  second one of a kind, `409 ACCOUNT_LAST_METHOD` for the last way in.
+  Removal ends every other session of the account and keeps the caller's;
+  removing Apple queues the revocation of its credential. Every link and
+  removal writes an `ACCOUNT_SIGN_IN_CHANGED` notice to the owner.
+- `POST /api/v1/auth/methods/confirm` (application session of any age) with
+  exactly one of `{ provider, credential, name? }` or `{ email, code }` (the
+  code of `POST /api/v1/auth/email/code`) → `{ confirmed: true }`: the method
+  must be the account's own, and the current session then counts as signed
+  in now. No session is opened or rotated and no account is created. `403
+  ACCOUNT_CONFIRM_MISMATCH` for another Google, Apple or mailbox (a mailbox
+  code is claimed first, so a guess counts toward its 5 tries; a fresh Apple
+  credential that is not the account's is revoked); `400
+  OTP_INVALID_OR_EXPIRED`, `403 ADMIN_ACCOUNT_METHODS_REFUSED`, `503
+  AUTH_PROVIDER_UNAVAILABLE`.
+- `POST /api/v1/auth/methods/phone/code { phone }` then
+  `/methods/phone/verify { phone, code }` link the first number (recent
+  session). `409 PHONE_ALREADY_LINKED`; `409 PHONE_IN_USE` only after the
+  number's code is proven.
+- `409 PHONE_REQUIRED` answers accepting a plan invitation and creating a
+  quote request from an account without a verified number; the phone links
+  one and repeats the step.
+
 Additional current auth/profile routes:
 
 - `POST /api/v1/auth/otp/request`
@@ -395,6 +447,9 @@ Additional current auth/profile routes:
   - `GET /api/v1/users/me/deletion` → the same state, or `{ status: "NONE" }`;
     `DELETE /api/v1/users/me/deletion` takes it back (`409
     DELETION_NOT_PENDING` when nothing waits); members are told «رجعت».
+  - Email-authenticated accounts may use `{ email }` and `{ email, code }` in
+    the same request/confirm endpoints. The address must be a verified sign-in
+    method. The code is issued just for the deletion request.
   - Q-52 (أ, D124), RA-OP-21: without the app, from the public site's page
     `/delete-account`. `POST /api/v1/public/account-deletion/code { phone }`
     issues an `ACCOUNT_DELETION_WEB` WhatsApp code for any well-formed number
@@ -3930,6 +3985,16 @@ Admin routes are JWT-protected and require admin authorization:
 
 - `POST /api/v1/auth/admin/login` validates the admin password and returns only a
   short-lived MFA challenge after sending a private `ADMIN_LOGIN` OTP.
+- `GET /api/v1/auth/admin/methods` exposes the configured methods and public
+  Firebase web settings. `POST /api/v1/auth/admin/login/provider` verifies a
+  recent Firebase provider sign-in for an already linked admin. The email
+  equivalent requests a mailbox code at `POST /api/v1/auth/admin/login/email/code`
+  and claims it at `POST /api/v1/auth/admin/login/email`. Both return the same
+  MFA challenge before issuing an administration session.
+- `GET /api/v1/auth/admin/methods/linked` reads the signed-in administrator's
+  links. Management routes under `/api/v1/auth/admin/methods` require an active
+  administration session. Linking and removal consume a dedicated phone OTP,
+  and linking by email also consumes a code sent to the new mailbox.
 - `POST /api/v1/auth/admin/login/complete` first consumes the exact OTP through
   the row-locked one-time verifier, then compare-and-set consumes the live
   challenge while issuing the administrator session. It returns a short-lived
@@ -4277,16 +4342,38 @@ configuration, and smoke checks.
 | PATCH | `/admin/users/:id/disable` | `admin.disableUser` | 🔒 |
 | POST | `/api/v1/auth/admin/login` | `auth.startAdminLogin` |  |
 | POST | `/api/v1/auth/admin/login/complete` | `auth.completeAdminLogin` |  |
+| POST | `/api/v1/auth/admin/login/email` | `auth.startAdminEmailLogin` |  |
+| POST | `/api/v1/auth/admin/login/email/code` | `auth.requestAdminLoginEmailCode` |  |
+| POST | `/api/v1/auth/admin/login/provider` | `auth.startAdminProviderLogin` |  |
 | POST | `/api/v1/auth/admin/logout` | `auth.logoutAdmin` |  |
+| GET | `/api/v1/auth/admin/methods` | `auth.adminSignInMethods` |  |
+| POST | `/api/v1/auth/admin/methods/email` | `auth.linkAdminEmail` | 🔒 |
+| POST | `/api/v1/auth/admin/methods/email/code` | `auth.requestAdminLinkEmailCode` | 🔒 |
+| GET | `/api/v1/auth/admin/methods/linked` | `auth.linkedAdminMethods` | 🔒 |
+| POST | `/api/v1/auth/admin/methods/phone/code` | `auth.requestAdminLinkPhoneCode` | 🔒 |
+| POST | `/api/v1/auth/admin/methods/provider` | `auth.linkAdminProvider` | 🔒 |
+| POST | `/api/v1/auth/admin/methods/remove` | `auth.removeAdminMethod` | 🔒 |
 | POST | `/api/v1/auth/admin/password-reset/confirm` | `auth.confirmAdminPasswordReset` |  |
 | POST | `/api/v1/auth/admin/password-reset/request` | `auth.requestAdminPasswordReset` |  |
 | POST | `/api/v1/auth/admin/password-reset/verify` | `auth.verifyAdminPasswordReset` |  |
 | POST | `/api/v1/auth/admin/refresh` | `auth.refreshAdmin` |  |
 | POST | `/api/v1/auth/current-phone-code` | `auth.requestCurrentPhoneCode` | 🔒 |
+| POST | `/api/v1/auth/email/code` | `auth.requestEmailCode` |  |
+| POST | `/api/v1/auth/email/verify` | `auth.verifyEmailCode` |  |
 | POST | `/api/v1/auth/login` | `auth.login` |  |
 | POST | `/api/v1/auth/logout` | `auth.logout` | 🔒 |
 | POST | `/api/v1/auth/logout-all` | `auth.logoutAll` | 🔒 |
 | GET | `/api/v1/auth/me` | `auth.me` | 🔒 |
+| GET | `/api/v1/auth/methods` | `auth.accountSignInOptions` |  |
+| POST | `/api/v1/auth/methods/confirm` | `auth.confirmAccountSignIn` | 🔒 |
+| POST | `/api/v1/auth/methods/email/code` | `auth.requestLinkEmailCode` | 🔒 |
+| POST | `/api/v1/auth/methods/email/verify` | `auth.linkAccountEmail` | 🔒 |
+| GET | `/api/v1/auth/methods/linked` | `auth.linkedAccountMethods` | 🔒 |
+| POST | `/api/v1/auth/methods/phone/code` | `auth.requestFirstPhoneCode` | 🔒 |
+| POST | `/api/v1/auth/methods/phone/verify` | `auth.verifyFirstPhoneCode` | 🔒 |
+| POST | `/api/v1/auth/methods/proof/code` | `auth.requestAccountMethodProofCode` | 🔒 |
+| POST | `/api/v1/auth/methods/provider` | `auth.linkAccountProvider` | 🔒 |
+| POST | `/api/v1/auth/methods/remove` | `auth.removeAccountMethod` | 🔒 |
 | POST | `/api/v1/auth/otp/request` | `auth.requestOtp` |  |
 | POST | `/api/v1/auth/otp/verify` | `auth.verifyOtp` |  |
 | POST | `/api/v1/auth/password` | `auth.setPassword` | 🔒 |
@@ -4294,6 +4381,7 @@ configuration, and smoke checks.
 | POST | `/api/v1/auth/password-reset/request` | `auth.requestPasswordReset` |  |
 | POST | `/api/v1/auth/phone-change/confirm` | `auth.confirmPhoneChange` | 🔒 |
 | POST | `/api/v1/auth/phone-change/request` | `auth.requestPhoneChange` | 🔒 |
+| POST | `/api/v1/auth/provider` | `auth.signInWithProvider` |  |
 | POST | `/api/v1/auth/refresh` | `auth.refresh` |  |
 | POST | `/api/v1/auth/register` | `auth.register` |  |
 | POST | `/api/v1/auth/register/complete` | `auth.completeRegistration` |  |

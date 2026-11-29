@@ -6,6 +6,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/network/api_client.dart'
     show adminAppPasswordRequiredMessage;
 import '../../../core/phone/phone_number_utils.dart';
@@ -350,7 +351,17 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
   Future<void> _accept(PlanInvite invite) async {
     final provider = context.read<SharingProvider>();
     final ok = await provider.respondToInvite(_actionKey(invite), accept: true);
-    if (!mounted || !ok) return;
+    if (!mounted) return;
+    if (!ok && provider.errorCode == 'PHONE_REQUIRED') {
+      // D139 (4): an account without a number (Google, Apple, email) ties
+      // one by a WhatsApp code, then the same acceptance is sent again.
+      final linked = await context.read<AuthController>().askToLinkPhone(
+        context.text.phoneRequiredInvite(context.gender),
+      );
+      if (mounted && linked) await _accept(invite);
+      return;
+    }
+    if (!ok) return;
     await _openPlan(provider.selectedInvite ?? invite);
   }
 

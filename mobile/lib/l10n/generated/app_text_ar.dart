@@ -113,7 +113,7 @@ class AppTextAr extends AppText {
   String get providerOpenPlanRow => 'خطة عرسي';
 
   @override
-  String get providerOpenPlanSub => 'بالرقم نفسه';
+  String get providerOpenPlanSub => 'بالحساب نفسه';
 
   @override
   String get providerSettingsActionFailed =>
@@ -960,6 +960,9 @@ class AppTextAr extends AppText {
   String get coverageReviews => 'التقييمات الجديدة';
 
   @override
+  String get coverageSignInMethods => 'ربط طريقة دخول بحسابك أو فكّها';
+
+  @override
   String get coverageTaskAssigned => 'إسناد مهمة إليك';
 
   @override
@@ -1244,6 +1247,557 @@ class AppTextAr extends AppText {
 
   @override
   String get timingWeek => 'بأسبوع';
+
+  @override
+  String get accountConfirmByEmail => 'رمز إلى بريدك';
+
+  @override
+  String accountConfirmHelp(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'اختاري طريقة من طرق حسابك لنتأكد أنه لك، ثم نكمل ما بدأتِه.',
+      'other': 'اختر طريقة من طرق حسابك لنتأكد أنه لك، ثم نكمل ما بدأته.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String accountConfirmMismatch(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'هذا ليس الحساب المربوط بحسابك في اعّرست. اختاري الحساب نفسه، أو طريقة أخرى.',
+      'other':
+          'هذا ليس الحساب المربوط بحسابك في اعّرست. اختر الحساب نفسه، أو طريقة أخرى.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get accountConfirmNeeded =>
+      'لحماية حسابك، نتأكد أولًا أنه حسابك قبل تغيير طرق الدخول.';
+
+  @override
+  String accountConfirmNoWay(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لا تعمل على هذا الجهاز أي طريقة مربوطة بحسابك. أكملي من جهاز تعمل عليه.',
+      'other':
+          'لا تعمل على هذا الجهاز أي طريقة مربوطة بحسابك. أكمل من جهاز تعمل عليه.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get accountConfirmTitle => 'تأكيد الحساب';
+
+  @override
+  String accountLastMethod(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'هذه آخر طريقة تدخلين بها حسابك، فلا تُفكّ. اربطي طريقة أخرى أولًا.',
+      'other':
+          'هذه آخر طريقة تدخل بها حسابك، فلا تُفكّ. اربط طريقة أخرى أولًا.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get accountMethodTaken =>
+      'هذه الطريقة مربوطة بحساب آخر في اعّرست، فلا تُربط بهذا الحساب.';
+
+  @override
+  String get adminAccountMethodsRefused =>
+      'طرق دخول حساب الإدارة تُدار من لوحة الإدارة، لا من التطبيق.';
+
+  @override
+  String authEmailUnavailable(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لا نستطيع إرسال رموز البريد الآن. ادخلي برقم جوالك، أو أعيدي المحاولة لاحقًا.',
+      'other':
+          'لا نستطيع إرسال رموز البريد الآن. ادخل برقم جوالك، أو أعد المحاولة لاحقًا.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String authLinkFromEmail(String gender, String email, String provider) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'البريد $email مسجّل في حساب في اعّرست. ادخلي به برمز يصل إليه، ثم اربطي $provider من «حسابي ← طرق الدخول».',
+      'other':
+          'البريد $email مسجّل في حساب في اعّرست. ادخل به برمز يصل إليه، ثم اربط $provider من «حسابي ← طرق الدخول».',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get authLinkFromEmailAction => 'الدخول بالبريد';
+
+  @override
+  String authLinkFromEmailUnknown(String gender, String provider) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'بريد حساب $provider هذا مسجّل في حساب في اعّرست. ادخلي بالبريد نفسه برمز يصل إليه، ثم اربطي $provider من «حسابي ← طرق الدخول».',
+      'other':
+          'بريد حساب $provider هذا مسجّل في حساب في اعّرست. ادخل بالبريد نفسه برمز يصل إليه، ثم اربط $provider من «حسابي ← طرق الدخول».',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String authProviderUnavailable(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'هذه الطريقة متوقفة الآن. اختاري طريقة أخرى.',
+      'other': 'هذه الطريقة متوقفة الآن. اختر طريقة أخرى.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get codeConfirm => 'تأكيد الرمز';
+
+  @override
+  String get codeFieldLabel => 'رمز التحقق';
+
+  @override
+  String get codeLength => 'الرمز ستة أرقام.';
+
+  @override
+  String codeResend(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'أرسليه مجددًا',
+      'other': 'أرسله مجددًا',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String codeSend(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'أرسلي الرمز',
+      'other': 'أرسل الرمز',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get emailChange => 'تغيير البريد';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'أرسلنا رمزًا إلى $email';
+  }
+
+  @override
+  String emailCodeUncertain(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لم يؤكد البريد وصول الرمز بعد. افتحي بريدك، والرسائل غير المرغوبة أيضًا، قبل أن تطلبي رمزًا جديدًا.',
+      'other':
+          'لم يؤكد البريد وصول الرمز بعد. افتح بريدك، والرسائل غير المرغوبة أيضًا، قبل أن تطلب رمزًا جديدًا.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get emailFieldLabel => 'البريد الإلكتروني';
+
+  @override
+  String emailInvalid(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'البريد غير مكتمل. تحقّقي منه.',
+      'other': 'البريد غير مكتمل. تحقّق منه.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get emailLinkTitle => 'ربط البريد الإلكتروني';
+
+  @override
+  String emailSignInHelp(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'نرسل رمزًا من ستة أرقام إلى بريدك، وبه تدخلين حسابك أو تنشئينه.',
+      'other': 'نرسل رمزًا من ستة أرقام إلى بريدك، وبه تدخل حسابك أو تنشئه.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String localPlanSaveLabel(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'احفظي خطتك في حساب',
+      'other': 'احفظ خطتك في حساب',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String localPlanSaveShort(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'احفظيها',
+      'other': 'احفظها',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String logoutPlanStaysAccount(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'خطتك تبقى، وتعودين إليها بحسابك',
+      'other': 'خطتك تبقى، وتعود إليها بحسابك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get methodAddPhone => 'إضافة';
+
+  @override
+  String get methodEmail => 'البريد الإلكتروني';
+
+  @override
+  String get methodLink => 'ربط';
+
+  @override
+  String get methodLinked => 'مربوط';
+
+  @override
+  String get methodLinkedToast => 'رُبطت طريقة الدخول بحسابك.';
+
+  @override
+  String get methodNotLinked => 'غير مربوط';
+
+  @override
+  String get methodPhone => 'رقم الجوال';
+
+  @override
+  String get methodUnlink => 'فكّ';
+
+  @override
+  String get methodUnlinkedToast =>
+      'فُكّت طريقة الدخول من حسابك، وخرج حسابك من الأجهزة الأخرى.';
+
+  @override
+  String methodsHelp(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'تدخلين حسابك بأي طريقة مربوطة به.',
+      'other': 'تدخل حسابك بأي طريقة مربوطة به.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String methodsLoadFailed(String reason) {
+    return 'لم نتمكن من تحميل طرق الدخول. $reason';
+  }
+
+  @override
+  String get methodsTitle => 'طرق الدخول';
+
+  @override
+  String otherSidePlanChoice(String side) {
+    String _temp0 = intl.Intl.selectLogic(side, {
+      'bride': 'هذه خطة العروس: تحفظها هي بحسابها',
+      'other': 'هذه خطة العريس: يحفظها هو بحسابه',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String otherSidePlanStrip(String side) {
+    String _temp0 = intl.Intl.selectLogic(side, {
+      'bride': 'على هذا الجوال خطة العروس. تحفظها هي بحسابها.',
+      'other': 'على هذا الجوال خطة العريس. يحفظها هو بحسابه.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String phoneAlreadyLinked(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لحسابك رقم مربوط من قبل. لتغييره استعملي «تغيير رقم الجوال» في «حسابي».',
+      'other':
+          'لحسابك رقم مربوط من قبل. لتغييره استعمل «تغيير رقم الجوال» في «حسابي».',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneChange => 'تغيير الرقم';
+
+  @override
+  String phoneCodeSent(String phone) {
+    return 'أرسلنا رمزًا على واتساب إلى $phone';
+  }
+
+  @override
+  String phoneCodeUncertain(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبيه هنا، وإلا فاطلبي رمزًا جديدًا بعد دقيقة.',
+      'other':
+          'لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبه هنا، وإلا فاطلب رمزًا جديدًا بعد دقيقة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String phoneInUse(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'هذا الرقم لحساب آخر. خطتك هناك؟ ادخلي به.',
+      'other': 'هذا الرقم لحساب آخر. خطتك هناك؟ ادخل به.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneLinkHelp =>
+      'نرسل رمزًا على واتساب إلى الرقم، وبه يُربط بحسابك.';
+
+  @override
+  String get phoneLinkTitle => 'إضافة رقم الجوال';
+
+  @override
+  String get phoneLinkedToast => 'رُبط رقم الجوال بحسابك.';
+
+  @override
+  String phoneRequiredInvite(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'قبول الدعوة يحتاج رقم جوال في حسابك، ليعرفك صاحب الخطة. أضيفيه برمز على واتساب، ثم نكمل القبول.',
+      'other':
+          'قبول الدعوة يحتاج رقم جوال في حسابك، ليعرفك صاحب الخطة. أضفه برمز على واتساب، ثم نكمل القبول.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String phoneRequiredQuote(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'طلب العرض يحتاج رقم جوال في حسابك، ليتواصل معك المزوّد. أضيفيه برمز على واتساب، ثم نرسل طلبك.',
+      'other':
+          'طلب العرض يحتاج رقم جوال في حسابك، ليتواصل معك المزوّد. أضفه برمز على واتساب، ثم نرسل طلبك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String planOnPhoneOnly(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'خطتك الآن على هذا الجوال فقط: إن حذفتِ التطبيق أو ضاع الجوال ضاعت.',
+      'other':
+          'خطتك الآن على هذا الجوال فقط: إن حذفت التطبيق أو ضاع الجوال ضاعت.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String planSaveAction(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'احفظي خطتك',
+      'other': 'احفظ خطتك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String proofHelp(String phone) {
+    return 'لحماية حسابك نرسل رمزًا على واتساب إلى $phone قبل أي تغيير في طرق الدخول.';
+  }
+
+  @override
+  String get proofTitle => 'رمز إلى رقمك';
+
+  @override
+  String signInAppleFailed(String gender, String provider) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لم يكتمل الدخول باستخدام $provider. تأكدي أن الجهاز مسجّل بحساب $provider، أو ادخلي برقم جوالك.',
+      'other':
+          'لم يكتمل الدخول باستخدام $provider. تأكد أن الجهاز مسجّل بحساب $provider، أو ادخل برقم جوالك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get signInBack => 'رجوع';
+
+  @override
+  String get signInLastUsed => 'آخر دخول';
+
+  @override
+  String signInNativeFailed(String gender, String provider) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لم يكتمل الدخول باستخدام $provider. أعيدي المحاولة، أو ادخلي برقم جوالك.',
+      'other':
+          'لم يكتمل الدخول باستخدام $provider. أعد المحاولة، أو ادخل برقم جوالك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String signInNativeInterrupted(String gender, String provider) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'انقطع الدخول باستخدام $provider قبل أن يكتمل. أعيدي المحاولة، أو ادخلي برقم جوالك.',
+      'other':
+          'انقطع الدخول باستخدام $provider قبل أن يكتمل. أعد المحاولة، أو ادخل برقم جوالك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String signInNativeNoAccount(String gender, String provider) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لم يجد $provider حسابًا على هذا الجوال. أضيفي حسابك من إعدادات الجوال، أو ادخلي برقم جوالك.',
+      'other':
+          'لم يجد $provider حسابًا على هذا الجوال. أضف حسابك من إعدادات الجوال، أو ادخل برقم جوالك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String signInNativeNotConfigured(String gender, String provider) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'الدخول باستخدام $provider غير مكتمل الإعداد في هذه النسخة من التطبيق. ادخلي برقم جوالك أو بالبريد الإلكتروني.',
+      'other':
+          'الدخول باستخدام $provider غير مكتمل الإعداد في هذه النسخة من التطبيق. ادخل برقم جوالك أو بالبريد الإلكتروني.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String signInNativeOffline(String gender, String provider) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لم نتمكن من الاتصال بـ$provider. تحقّقي من الاتصال، أو ادخلي برقم جوالك.',
+      'other':
+          'لم نتمكن من الاتصال بـ$provider. تحقّق من الاتصال، أو ادخل برقم جوالك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String signInNativeUnreadable(String gender, String provider) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'وصل من $provider رد لم نتمكن من قراءته. أعيدي المحاولة، أو ادخلي برقم جوالك.',
+      'other':
+          'وصل من $provider رد لم نتمكن من قراءته. أعد المحاولة، أو ادخل برقم جوالك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String signInNativeUnsupported(String gender, String provider) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'هذا الجوال لا يتيح الدخول باستخدام $provider. ادخلي برقم جوالك أو بالبريد الإلكتروني.',
+      'other':
+          'هذا الجوال لا يتيح الدخول باستخدام $provider. ادخل برقم جوالك أو بالبريد الإلكتروني.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get signInOr => 'أو';
+
+  @override
+  String signInRetry(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'أعيدي المحاولة',
+      'other': 'أعد المحاولة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get signInWithEmail => 'الدخول بالبريد الإلكتروني';
+
+  @override
+  String signInWithProvider(String provider) {
+    return 'المتابعة باستخدام $provider';
+  }
+
+  @override
+  String unlinkBody(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لن تدخلي بها بعد ذلك، ويخرج حسابك من الأجهزة الأخرى. يبقى هذا الجوال داخلًا.',
+      'other':
+          'لن تدخل بها بعد ذلك، ويخرج حسابك من الأجهزة الأخرى. يبقى هذا الجوال داخلًا.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get unlinkConfirm => 'فكّ الربط';
+
+  @override
+  String unlinkTitle(String method) {
+    return 'فكّ $method من حسابك؟';
+  }
+
+  @override
+  String unsentSwitchBack(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ارجعي وادخلي بالحساب السابق',
+      'other': 'ارجع وادخل بالحساب السابق',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unsentSwitchConfirm(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ادخلي وامسحي التغييرات',
+      'other': 'ادخل وامسح التغييرات',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unsentSwitchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'على هذا الجوال $count تغيير للحساب السابق لم يُرسل بعد.',
+      many: 'على هذا الجوال $count تغييرًا للحساب السابق لم يُرسل بعد.',
+      few: 'على هذا الجوال $count تغييرات للحساب السابق لم تُرسل بعد.',
+      two: 'على هذا الجوال تغييران للحساب السابق لم يُرسلا بعد.',
+      one: 'على هذا الجوال تغيير واحد للحساب السابق لم يُرسل بعد.',
+      zero: 'لا تغييرات لم تُرسل على هذا الجوال.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unsentSwitchEffect(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'إن دخلتِ بهذا الحساب مُسحت من هذا الجوال، ولا يمكن التراجع عن ذلك.',
+      'other':
+          'إن دخلت بهذا الحساب مُسحت من هذا الجوال، ولا يمكن التراجع عن ذلك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unsentSwitchTitle(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'تدخلين بحساب آخر؟',
+      'other': 'تدخل بحساب آخر؟',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get listLoadFailed => 'لم نتمكن من التحميل';

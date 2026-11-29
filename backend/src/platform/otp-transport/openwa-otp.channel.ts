@@ -4,6 +4,7 @@ import {
   otpMinutesWords,
   otpValidMinutes,
 } from './otp-delivery';
+import { SIGN_IN_COPY } from '../../shared-kernel/copy/sign-in.ar';
 import { loadOpenWaOtpConfig, OpenWaOtpConfig } from './openwa-otp-config';
 import {
   OpenWaTransientDeliveryUncertainError,
@@ -25,6 +26,9 @@ const ACTION_BY_PURPOSE: Readonly<Record<string, string>> = {
   INVITE_ACCESS: 'لقبول الدعوة',
   ADMIN_LOGIN: 'لدخول الإدارة',
   ADMIN_RESET_PASSWORD: 'لاستعادة كلمة مرور الإدارة',
+  // D139: the same code proves a method linked or removed.
+  ADMIN_ACCOUNT_METHOD: SIGN_IN_COPY.methodCodeAction.admin,
+  ACCOUNT_METHOD: SIGN_IN_COPY.methodCodeAction.account,
 };
 
 function otpText(code: string, purpose: string): string {

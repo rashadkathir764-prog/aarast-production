@@ -95,8 +95,8 @@ void main() {
 
       await walk.step('a08_ready', 'خطتك جاهزة', () async {
         // The button speaks to him, as the home's «احفظ خطتك…» does.
-        walk.expectSee('احفظ خطتك برقم جوالك');
-        await walk.tapText('احفظ خطتك برقم جوالك', wait: 3);
+        walk.expectSee('احفظ خطتك');
+        await walk.tapText('احفظ خطتك', wait: 3);
       });
 
       await walk.step('a08b_register', 'إنشاء الحساب', () async {

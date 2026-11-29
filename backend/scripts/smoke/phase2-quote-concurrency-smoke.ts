@@ -332,10 +332,11 @@ async function assertAcceptedGraph(
   ]);
   assert.equal(offer.status, QuoteOfferStatus.ACCEPTED);
   assert.equal(quote.status, QuoteRequestStatus.ACCEPTED);
-  assert.equal(costs.length, 1);
+  // Q-55 (أ), D127: the choice writes nothing in the money; the agreement
+  // is made with the booking request. One link, and no cost of the choice.
+  assert.equal(costs.length, 0, 'choosing an offer records no agreement');
   assert.equal(links.length, 1);
   assert.equal(offer.amount?.toString(), expectedAmount);
-  assert.equal(costs[0]?.totalAmount.toString(), expectedAmount);
 }
 
 async function assertAcceptWinsRejectRace(): Promise<void> {
@@ -362,7 +363,7 @@ async function assertAcceptWinsRejectRace(): Promise<void> {
           'reject must re-read PENDING after accept owns the transition lock',
         );
         await assertAcceptedGraph(fixture, '100');
-        const firstCost = await prisma.weddingCost.findUniqueOrThrow({
+        const firstLink = await prisma.planProviderLink.findFirstOrThrow({
           where: { quoteOfferId: fixture.offer.id },
           select: { id: true },
         });
@@ -370,14 +371,12 @@ async function assertAcceptWinsRejectRace(): Promise<void> {
           actor,
           fixture.offer.id,
         );
-        assert.equal(replay.weddingCost.id, firstCost.id);
-        assert.equal(
-          await prisma.weddingCost.count({
-            where: { quoteOfferId: fixture.offer.id },
-          }),
-          1,
-          'accept replay must return the original cost without duplication',
-        );
+        // Q-55 (أ), D127: choosing an offer writes nothing in the money, so
+        // the replay answers the original choice (its link) and no cost;
+        // this suite predates D127 and expected the cost of the choice.
+        assert.equal(replay.planProviderLink.id, firstLink.id);
+        assert.equal(replay.weddingCost, null);
+        await assertAcceptedGraph(fixture, '100');
       } finally {
         await blocker.release();
       }

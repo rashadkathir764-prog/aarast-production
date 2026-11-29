@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   ConflictException,
   Controller,
@@ -39,14 +40,21 @@ export class PublicAccountDeletionController {
   @HttpCode(HttpStatus.OK)
   @Throttle(routeLimit(10))
   requestCode(@Body() dto: AccountDeletionCodeDto, @Req() request: Request) {
-    return this.auth.requestWebAccountDeletionCode(dto.phone, clientRateContext(request));
+    const identity = this.deletionIdentity(dto);
+    const context = clientRateContext(request);
+    return "email" in identity
+      ? this.auth.requestAccountEmailCode(identity.email, "delete", context)
+      : this.auth.requestWebAccountDeletionCode(identity.phone, context);
   }
 
   @Post("confirm")
   @HttpCode(HttpStatus.OK)
   @Throttle(routeLimit(10))
   async confirm(@Body() dto: AccountDeletionConfirmDto) {
-    const userId = await this.auth.claimWebAccountDeletionCode(dto.phone, dto.code);
+    const identity = this.deletionIdentity(dto);
+    const userId = "email" in identity
+      ? await this.auth.claimWebDeletionEmailCode(identity.email, dto.code)
+      : await this.auth.claimWebAccountDeletionCode(identity.phone, dto.code);
     try {
       const state = await this.accountDeletion.requestForAccount(userId);
       return { status: state.status, scheduledFor: state.scheduledFor };
@@ -65,5 +73,11 @@ export class PublicAccountDeletionController {
       }
       throw error;
     }
+  }
+
+  private deletionIdentity(dto: AccountDeletionCodeDto): { email: string } | { phone: string } {
+    if (dto.email && !dto.phone) return { email: dto.email };
+    if (dto.phone && !dto.email) return { phone: dto.phone };
+    throw new BadRequestException("Provide one registered address");
   }
 }

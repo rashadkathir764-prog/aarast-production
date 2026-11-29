@@ -32,6 +32,9 @@ const requester = {
   id: "user-1",
   name: "رشاد",
   phone: "+967711111111",
+  // A number on a session is a verified one; D139 (4) refuses a request
+  // from an account without it (`test/phone-required.test.ts`).
+  phoneVerifiedAt: new Date("2026-01-01T00:00:00.000Z"),
 } as any;
 
 const city = {

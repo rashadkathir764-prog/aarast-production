@@ -22,6 +22,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/preview_fonts.dart';
+import 'support/sign_in_harness.dart'
+    show FakeNativeAccounts, androidSignInMethods, decodeSignInMarks;
 
 Future<void> _pump(
   WidgetTester tester,
@@ -46,12 +48,17 @@ Future<void> _pump(
   await tester.pump(const Duration(seconds: 1));
 }
 
-/// The real sign-in screen (D75: the number and a WhatsApp code first).
+/// The real sign-in screen (D75: the number and a WhatsApp code first; D139:
+/// under them the other ways an Android phone has today).
 Future<Widget> _loginScreen() async {
   SharedPreferences.setMockInitialValues({});
   final storage = AuthStorage(await SharedPreferences.getInstance());
   final auth = AuthController(
-    AuthRepository(ApiClient(tokenProvider: storage.readAccessToken), storage),
+    AuthRepository(
+      androidSignInMethods(ApiClient(tokenProvider: storage.readAccessToken)),
+      storage,
+      FakeNativeAccounts(),
+    ),
   );
   return ChangeNotifierProvider<AuthController>.value(
     value: auth,
@@ -84,6 +91,7 @@ void main() {
 
   testWidgets('auth — login (430)', (tester) async {
     await _pump(tester, await _loginScreen(), size: const Size(430, 900));
+    await decodeSignInMarks(tester);
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/auth_login.png'),

@@ -44,6 +44,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/account_contexts/account_context_test_data.dart';
 import '../../support/preview_fonts.dart';
+import '../../support/sign_in_harness.dart'
+    show FakeNativeAccounts, androidSignInMethods, decodeSignInMarks;
 
 const _sanaa = MarketplaceCity(id: 'city-sanaa', nameAr: 'صنعاء');
 const _aden = MarketplaceCity(id: 'city-aden', nameAr: 'عدن');
@@ -490,7 +492,10 @@ Future<List<SingleChildWidget>> _session(
     );
   }
   final client = ApiClient(tokenProvider: storage.readAccessToken);
-  final repo = AuthRepository(client, storage);
+  // D139: signed out, the sign-up draws the other ways an Android phone has
+  // today (the server's list answered, Google's window a stand-in).
+  if (!signedIn) androidSignInMethods(client);
+  final repo = AuthRepository(client, storage, FakeNativeAccounts());
   final auth = _Authed(repo, signedIn: signedIn);
   if (signedIn) unawaited(auth.restoreSession());
   final contexts = AccountContextController(
@@ -588,6 +593,7 @@ void main() {
       const ProviderRegisterScreen(),
       await _session(_DashApi(hasProfile: false), signedIn: false, load: false),
       h: 1200,
+      act: () => decodeSignInMarks(tester),
     );
   });
 

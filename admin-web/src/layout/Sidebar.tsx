@@ -112,6 +112,10 @@ export function Sidebar({
             </div>
           );
         })}
+        <Link className="desk-side__link" to="/account/sign-in" onClick={onNavigate}
+          aria-current={pathname === '/account/sign-in' ? 'page' : undefined}>
+          طرق الدخول
+        </Link>
       </nav>
 
       <div className="desk-side__me">

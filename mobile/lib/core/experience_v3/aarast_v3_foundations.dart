@@ -57,6 +57,14 @@ abstract final class AarastV3Color {
   // Lilac marks tentative states («مبدئي») and the guests section.
   static const lilac = Color(0xFF6A4FA3);
   static const lilacSoft = Color(0xFFECE6F6);
+
+  // D139: the sign-in buttons' own colours, as their owners set them, not
+  // the app's palette, and used for nothing else. Google's light theme: a
+  // white fill, a 1px edge in its grey and its near-black words. Apple's
+  // «white with outline» style: black only, inside a white button.
+  static const googleButtonEdge = Color(0xFF747775);
+  static const googleButtonText = Color(0xFF1F1F1F);
+  static const appleMark = Color(0xFF000000);
 }
 
 /// The one spacing grid (D74): every padding, gap and margin is a step of 4.

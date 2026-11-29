@@ -29,6 +29,8 @@ import {
 } from "@prisma/client";
 import { MarketplaceService } from "../../src/marketplace/marketplace.service";
 import { UsersService } from "../../src/modules/identity/internal/profile/users.service";
+import { MediaStorageService } from "../../src/media/media-storage.service";
+import { MediaUploadTicketService } from "../../src/modules/media/infrastructure/media-upload-ticket.service";
 import { identityErasurePorts, ownerPorts, marketplaceService, adminService } from "./support/owner-ports";
 import { PermissionService } from "../../src/modules/collaboration/internal/permission.service";
 
@@ -296,17 +298,14 @@ async function main(): Promise<void> {
     await assertExactAggregate(deletionProvider.id);
 
     // The erasure tells each plan's members (D63), so it needs the real
-    // permission service, as the account-deletion smoke builds it.
+    // permission service, and the real media storage, as the
+    // account-deletion smoke builds them. A hand-written media fake fell
+    // behind the port (RA-BE-178 added the invitation cards' deletion) and
+    // the erasure stopped on the missing step.
     const usersService = new UsersService(
       prisma as any,
       new PermissionService(prisma as any, ownerPorts.plans),
-      {
-        lockAccountDeletionBoundary: async () => undefined,
-        scheduleAllOwnedMediaDeletion: async () => [],
-        scheduleChatAttachmentDeletion: async () => undefined,
-        // Receipt files go with the account (V1 4.4); this reviewer has none.
-        scheduleCostReceiptDeletion: async () => undefined,
-      } as any,
+      new MediaStorageService(new MediaUploadTicketService(prisma as never)),
       ...identityErasurePorts,
     );
     // D63: an account is erased once its 30 days are up; `deleteMe`, which

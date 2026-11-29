@@ -78,6 +78,10 @@ abstract class _MarketplaceProviderCore extends ChangeNotifier
   String? _referenceDataErrorMessage;
   String? _favoriteProvidersErrorMessage;
   String? _quoteSubmitErrorMessage;
+
+  /// The server's code for the last refused quote request (D139:
+  /// `PHONE_REQUIRED` opens the number's sheet and sends it again).
+  String? _quoteSubmitErrorCode;
   String? _quoteRequestsErrorMessage;
   String? _noticeMessage;
   String _search = '';
@@ -192,6 +196,7 @@ abstract class _MarketplaceProviderCore extends ChangeNotifier
   String? get referenceDataErrorMessage => _referenceDataErrorMessage;
   String? get favoriteProvidersErrorMessage => _favoriteProvidersErrorMessage;
   String? get quoteSubmitErrorMessage => _quoteSubmitErrorMessage;
+  String? get quoteSubmitErrorCode => _quoteSubmitErrorCode;
   String? get quoteRequestsErrorMessage => _quoteRequestsErrorMessage;
   String? get noticeMessage => _noticeMessage;
   String get search => _search;

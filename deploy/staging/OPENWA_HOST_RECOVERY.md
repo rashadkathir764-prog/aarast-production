@@ -52,6 +52,9 @@ its backend bind. A marker on an ordinary filesystem is insufficient.
 Installed runtime files are:
 
 - `/usr/local/lib/aarast/openwa_storage_check.py`.
+- `/usr/local/lib/aarast/openwa_image_guard.py`.
+- `/var/lib/aarast-openwa-images/openwa-images.tar` and its `.sha256`
+  (root only, mode `0700` folder and `0600` files).
 - `/etc/aarast/openwa-host.compose.yml` (the checked-in host overlay).
 - `/etc/aarast/openwa-host.env` (non-secret paths; mode `0600`).
 - `/etc/systemd/system/aarast-openwa.service`.
@@ -63,6 +66,39 @@ The host environment file supplies `OPENWA_SECURE_ROOT`, `OPENWA_MAPPER`,
 The three Compose files retain the same pinned OpenWA image, loopback-only
 operator port, private network, 2 GiB memory limit and 1.5 CPU limit.
 Do not change these settings as part of a storage recovery.
+
+## Pinned images and Dokploy's cleanup
+
+Dokploy on `rk-server` runs a Docker cleanup every night (23:50) that
+removes every image no container uses. After the 2026-11-26 reboot the
+volume stayed locked, OpenWA stayed stopped, and the next cleanup removed
+both pinned images (`aarast-staging-openwa@sha256:c343e9…` and
+`node@sha256:16e22a…`); the service then failed with `No such image` while
+the session itself was intact (found 2026-11-29).
+
+`openwa_image_guard.py` therefore runs before every start, after the storage
+guard. It takes the image list from Compose itself (`config --images`) and
+loads any missing image back from the root-only archive after verifying its
+checksum. Each image is archived as `repo:pin-<digest>`: an image loaded
+without a name in its own repository is dangling, and Docker no longer
+resolves its digest reference.
+
+The archive must follow the reviewed images. After any change of
+`STAGING_OPENWA_IMAGE` or the Node digest, rewrite it: the sync below does.
+
+## One command from the operator's Windows machine
+
+```powershell
+pwsh -File D:\projects\aarast\deploy\staging\openwa-host-sync.ps1
+```
+
+It uploads the reviewed host files (with Linux line endings) and installs
+them, opens the encrypted volume with the private helper when it is locked,
+streams any image the server lacks from this machine's Docker, rewrites the
+image archive, starts the service until OpenWA is healthy, runs the
+credential reconcile below once, and waits for the public `/ready` to return
+`200`. Its server half is `openwa-host-sync.sh`, one word per step. It is
+safe to run again.
 
 ## After a host reboot
 

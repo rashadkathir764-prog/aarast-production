@@ -304,7 +304,10 @@ void main() {
       expect(find.textContaining('والمال الموعود قبل موعده'), findsOneWidget);
       expect(find.text('قبل موعدها بأسبوع وبيوم'), findsOneWidget);
       expect(
-        find.text('تصلك دائمًا: الدعوات وملخص ردود الضيوف.'),
+        find.text(
+          'تصلك دائمًا: الدعوات، وملخص ردود الضيوف، وربط طريقة دخول بحسابك '
+          'أو فكّها.',
+        ),
         findsOneWidget,
       );
       // Each switch is named to a screen reader by its title.
@@ -469,7 +472,8 @@ void main() {
     expect(find.textContaining('يشمل طلبات العرض والحجز'), findsOneWidget);
     expect(
       find.text(
-        'تصلك دائمًا: قرارات الفريق على ملفك وصورك وتغيّر ظهورك المميّز.',
+        'تصلك دائمًا: قرارات الفريق على ملفك وصورك، وتغيّر ظهورك المميّز، '
+        'وربط طريقة دخول بحسابك أو فكّها.',
       ),
       findsOneWidget,
     );

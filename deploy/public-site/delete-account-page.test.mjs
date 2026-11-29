@@ -110,7 +110,7 @@ test("each refusal is said in words, and nothing is sent for a malformed number 
   at("deletion-phone").value = "abc";
   await at("deletion-send").fire("click");
   assert.equal(requests.length, 0);
-  assert.match(status.textContent, /الرقم غلط/);
+  assert.match(status.textContent, /الرقم غير صحيح/);
 
   at("deletion-phone").value = "+967 777 300 003";
   await at("deletion-send").fire("click");
@@ -125,7 +125,7 @@ test("each refusal is said in words, and nothing is sent for a malformed number 
   assert.equal(requests.length, 2);
   assert.match(status.textContent, /6 أرقام/);
   at("deletion-code").value = "123456";
-  for (const expected of [/الرمز غلط أو انتهى/, /ما في حساب/, /حجوزات قادمة/, /ما قدرنا نوصل/]) {
+  for (const expected of [/الرمز غير صحيح أو انتهى/, /لا حساب في اعّرست/, /حجوزات قادمة/, /لم نتمكن من الوصول/]) {
     await at("deletion-confirm").fire("click");
     await settle();
     assert.match(status.textContent, expected);
@@ -137,4 +137,19 @@ test("each refusal is said in words, and nothing is sent for a malformed number 
   await at("deletion-again").fire("click");
   assert.equal(at("deletion-phone-step").hidden, false);
   assert.equal(status.hidden, true);
+});
+
+test("a verified email can receive a code and confirm deletion on the same public page", async () => {
+  const { at, requests } = page([
+    { status: 200, body: { deliveryStatus: "ACCEPTED" } },
+    { status: 200, body: { status: "PENDING", scheduledFor: "2026-12-25T10:00:00.000Z" } },
+  ]);
+  at("deletion-phone").value = "user@aarast.test";
+  await at("deletion-send").fire("click");
+  assert.deepEqual(requests[0].body, { email: "user@aarast.test" });
+  assert.equal(at("deletion-code-step").hidden, false);
+  at("deletion-code").value = "123456";
+  await at("deletion-confirm").fire("click");
+  assert.deepEqual(requests[1].body, { email: "user@aarast.test", code: "123456" });
+  assert.equal(at("deletion-done").hidden, false);
 });

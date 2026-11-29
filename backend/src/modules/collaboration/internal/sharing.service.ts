@@ -38,6 +38,7 @@ import {
   runSerializableTransaction,
 } from "../../../platform/database/serializable-transaction";
 import { canonicalPlanContextKey } from "../../identity/public/context-key";
+import { phoneRequiredError } from "../../../shared-kernel/phone/phone-required";
 import { ContributionHistoryService } from "./contribution-history.service";
 import { buildContributionSnapshot } from "../public/contribution-snapshot.builder";
 import {
@@ -910,6 +911,9 @@ export class SharingService {
     contextKey: string;
   }> {
     const resolvedInvite = await this.findInviteByTokenOrThrow(token);
+    // D139 (4): an account without a verified number links one, then
+    // accepts again; «the invite is not found» was not true of it.
+    if (!currentUser.phoneVerifiedAt) throw phoneRequiredError("invite");
     this.assertInviteBelongsToCurrentUser(resolvedInvite, currentUser);
 
     const acceptedAt = new Date();

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/media/aarast_network_image.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/phone/phone_number_utils.dart';
 import '../../../core/offline/offline_sync_service.dart';
 import '../../../core/preferences/device_preferences.dart';
@@ -211,7 +212,16 @@ class _MoreScreenState extends State<MoreScreen> {
                   value: lock.isEnabled ? 'رمز' : 'غير مفعّل',
                   onTap: () => context.push(AppRouter.lockSettings),
                 ),
+              // D139 (5): the number is one of the ways in; an account
+              // without one adds it there.
               if (hasAccount)
+                _Row(
+                  key: const ValueKey('account-sign-in-methods'),
+                  icon: LucideIcons.logIn,
+                  title: context.text.methodsTitle,
+                  onTap: () => AuthActionGuard.showSignInMethods(context),
+                ),
+              if (hasAccount && user.phone != null)
                 _Row(
                   key: const ValueKey('account-change-phone'),
                   icon: LucideIcons.smartphone,
@@ -231,7 +241,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         ),
                   ),
                 ),
-              if (hasAccount)
+              if (hasAccount && user.phone != null)
                 _Row(
                   key: const ValueKey('account-password'),
                   icon: LucideIcons.keyRound,
@@ -343,7 +353,10 @@ class _MoreScreenState extends State<MoreScreen> {
     }
     final signOut = await showJourneySheet<bool>(
       context: context,
-      builder: (sheetContext) => LogoutSheet(sync: sync),
+      builder: (sheetContext) => LogoutSheet(
+        sync: sync,
+        hasPhone: context.read<AuthController>().user?.phone != null,
+      ),
     );
     if (!context.mounted || signOut != true) return;
     await context.read<AuthController>().logout();

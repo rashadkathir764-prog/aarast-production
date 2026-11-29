@@ -482,6 +482,7 @@ class _ControlledAuthRepository extends AuthRepository {
   Future<AuthResponse> login({
     required String phone,
     required String password,
+    SessionAdmission? admit,
   }) async {
     loginCalls += 1;
     final failure = loginFailure;
@@ -495,6 +496,7 @@ class _ControlledAuthRepository extends AuthRepository {
     required String phone,
     String? otpCode,
     String? phoneProof,
+    SessionAdmission? admit,
   }) async {
     registerCalls += 1;
     return const AuthResponse(accessToken: 'access-token', user: _user);
@@ -505,6 +507,7 @@ class _ControlledAuthRepository extends AuthRepository {
     required String phone,
     required String purpose,
     required String code,
+    SessionAdmission? admit,
   }) async {
     loginOtpVerifyCalls += 1;
     return const OtpVerifyResult(
@@ -533,6 +536,7 @@ class _ControlledAuthRepository extends AuthRepository {
     required String code,
     String? name,
     String? password,
+    SessionAdmission? admit,
   }) async {
     inviteOtpVerifyCalls += 1;
     return const OtpVerifyResult(

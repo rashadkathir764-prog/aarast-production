@@ -24,6 +24,12 @@ test("one replica removes only security state older than the retention window", 
             return { count: 3 };
           },
         },
+        emailAuthChallenge: {
+          deleteMany: async ({ where }: any) => {
+            whereClauses.push(where);
+            return { count: 4 };
+          },
+        },
         otpCode: {
           deleteMany: async ({ where }: any) => {
             whereClauses.push(where);
@@ -46,7 +52,7 @@ test("one replica removes only security state older than the retention window", 
   } as any);
 
   // RA-AD-26: the remembered admin devices past the window go with them.
-  assert.equal(await scheduler.removeExpiredSecurityState(), 18);
+  assert.equal(await scheduler.removeExpiredSecurityState(), 22);
   const device = deviceWhere as { OR: Array<{ expiresAt?: { lt: Date }; revokedAt?: { not: null; lt: Date } }> };
   assert.ok(device.OR[0].expiresAt?.lt instanceof Date);
   assert.deepEqual(device.OR[1].revokedAt?.not, null);
@@ -54,7 +60,7 @@ test("one replica removes only security state older than the retention window", 
     device.OR[0].expiresAt!.lt.getTime(),
     (whereClauses[0] as any).expiresAt.lt.getTime(),
   );
-  assert.equal(whereClauses.length, 3);
+  assert.equal(whereClauses.length, 4);
   for (const where of whereClauses) {
     assert.ok((where as any).expiresAt.lt instanceof Date);
   }
@@ -86,6 +92,7 @@ test("challenge cleanup skips when another replica owns the lock", async () => {
         adminLoginChallenge: { deleteMany: async () => deletes++ },
         adminPasswordResetChallenge: { deleteMany: async () => deletes++ },
         otpCode: { deleteMany: async () => deletes++ },
+        emailAuthChallenge: { deleteMany: async () => deletes++ },
         refreshToken: { deleteMany: async () => deletes++ },
         adminTrustedDevice: { deleteMany: async () => deletes++ },
       }),

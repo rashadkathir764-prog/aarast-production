@@ -455,6 +455,18 @@ class OfflineSyncService extends ChangeNotifier with WidgetsBindingObserver {
     await refreshStatus();
   }
 
+  /// D139 (6): the changes on this phone that a sign-in as [userId] would
+  /// wipe ([ensureCacheOwner]): the ones still waiting and the ones the
+  /// server refused, when they belong to another account. 0 when they are
+  /// this account's own, or when the phone holds none.
+  Future<int> unsentLostBySigningInAs(String userId) async {
+    final owner = await database.getMeta(_cacheOwnerUserIdKey);
+    if (owner == null || owner == userId) return 0;
+    final waiting = await database.pendingSyncCount();
+    final refused = await database.blockedSyncItems();
+    return waiting + refused.length;
+  }
+
   /// Binds the local cache to [userId]. If the cache currently belongs to a
   /// different account, it is wiped BEFORE any cache write or queue replay
   /// happens. Must be called right after a session is established.

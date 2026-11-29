@@ -5,6 +5,11 @@ import { test } from "node:test";
 import { PUSH_COPY } from "../src/shared-kernel/copy/push.ar";
 import { NEXT_STEP_COPY } from "../src/shared-kernel/copy/next-steps.ar";
 import { MONEY_WARNING_COPY } from "../src/shared-kernel/copy/money-warnings.ar";
+import {
+  ACCOUNT_EMAIL_CODE_USES,
+  SIGN_IN_COPY,
+  SIGN_IN_METHOD_NAMES,
+} from "../src/shared-kernel/copy/sign-in.ar";
 import { dayCountWords } from "../src/shared-kernel/voice/day-words";
 
 // D129 (docs/project/LANGUAGE.md): the server's words have one source,
@@ -54,10 +59,32 @@ function wordsOf(name: string, catalog: unknown): Array<[string, string]> {
   return words;
 }
 
+/**
+ * D139: the sign-in catalog's lines take a method or an email code's use,
+ * not a count; each is read with every method and every use, in both forms.
+ */
+function signInWords(): Array<[string, string]> {
+  const { email, notice, ...plain } = SIGN_IN_COPY;
+  const words = wordsOf("signIn", {
+    ...plain,
+    notice: { linkedTitle: notice.linkedTitle, removedTitle: notice.removedTitle },
+  });
+  for (const use of ACCOUNT_EMAIL_CODE_USES) {
+    words.push([`signIn.email.subject.${use}`, email.subject(use)]);
+    words.push([`signIn.email.body.${use}`, email.body(use, "123456")]);
+  }
+  for (const method of SIGN_IN_METHOD_NAMES) {
+    words.push(...wordsOf(`signIn.notice.linkedBody.${method}`, notice.linkedBody(method)));
+    words.push(...wordsOf(`signIn.notice.removedBody.${method}`, notice.removedBody(method)));
+  }
+  return words;
+}
+
 function catalogWords(): Array<[string, string]> {
   const words: Array<[string, string]> = [
     ...wordsOf("next", NEXT_STEP_COPY),
     ...wordsOf("moneyWarning", MONEY_WARNING_COPY),
+    ...signInWords(),
   ];
   for (const [key, value] of Object.entries(PUSH_COPY)) {
     const copies =
@@ -108,7 +135,9 @@ test("every catalog word keeps the language's rules", () => {
         problems.push(`${key}: «${word}»`);
       }
     }
-    if (/[A-Za-z]/u.test(text)) problems.push(`${key}: Latin letters`);
+    // LANGUAGE §7: the sign-in methods keep the providers' own names.
+    const latin = key.startsWith("signIn.") ? text.replace(/\b(?:Google|Apple)\b/gu, "") : text;
+    if (/[A-Za-z]/u.test(latin)) problems.push(`${key}: Latin letters`);
     // LANGUAGE §3: «المزوّد» always carries its shadda.
     if (/مزود/u.test(text)) problems.push(`${key}: «مزود» without its shadda`);
     if (/[٠-٩]/u.test(text)) problems.push(`${key}: Indic digits`);

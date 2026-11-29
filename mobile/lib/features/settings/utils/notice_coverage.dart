@@ -73,6 +73,11 @@ enum NoticeGroup {
   teamDecisions(NoticeAudience.provider),
   featured(NoticeAudience.provider),
 
+  /// D139 (5): a way in tied to the account or untied, said to its owner on
+  /// either side.
+  signInMethods(NoticeAudience.couple),
+  signInMethodsProvider(NoticeAudience.provider),
+
   /// `SYNC_REQUIRED` and `GENERAL`: in the enum, but no writer on the
   /// server makes one, so the page does not promise them.
   appNews(NoticeAudience.nobody);
@@ -107,6 +112,7 @@ enum NoticeGroup {
     planStatus => text.coveragePlanStatus,
     teamDecisions => text.coverageTeamDecisions,
     featured => text.coverageFeatured,
+    signInMethods || signInMethodsProvider => text.coverageSignInMethods,
     appNews => text.coverageAppNews,
   };
 }
@@ -153,6 +159,10 @@ const Map<String, List<NoticeGroup>> _groupsByType = {
   'PORTFOLIO_REVIEWED': [NoticeGroup.teamDecisions],
   'PROVIDER_PROFILE_CHANGE_REVIEWED': [NoticeGroup.teamDecisions],
   'LISTING_PLAN_CHANGED': [NoticeGroup.featured],
+  'ACCOUNT_SIGN_IN_CHANGED': [
+    NoticeGroup.signInMethods,
+    NoticeGroup.signInMethodsProvider,
+  ],
   'SYNC_REQUIRED': [NoticeGroup.appNews],
   'GENERAL': [NoticeGroup.appNews],
 };

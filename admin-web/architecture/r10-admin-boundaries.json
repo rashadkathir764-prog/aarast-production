@@ -74,6 +74,7 @@
   "compositionRoots": ["App.tsx", "layout/**", "main.tsx"],
   "appScreenAllowlist": [
     "features/audit/AuditLogsPage.tsx",
+    "features/auth/AdminMethodsPage.tsx",
     "features/auth/LoginPage.tsx",
     "features/catalog/AdministrativeAreasPage.tsx",
     "features/catalog/CategoriesPage.tsx",

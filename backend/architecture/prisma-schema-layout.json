@@ -36,7 +36,7 @@
     {
       "owner": "identity",
       "file": "identity.prisma",
-      "models": ["AccountDeletionReceipt", "ErasedAccount", "User", "DataExport", "AdminLoginChallenge", "AdminTrustedDevice", "AdminPasswordResetChallenge", "RefreshToken", "LoginThrottle", "OtpDispatchQuota", "AssistantUsageDay", "AssistantAnswerReport", "OtpCode"],
+      "models": ["AccountDeletionReceipt", "ErasedAccount", "User", "DataExport", "AdminLoginChallenge", "AdminTrustedDevice", "AdminPasswordResetChallenge", "RefreshToken", "EmailAuthChallenge", "LoginThrottle", "OtpDispatchQuota", "AssistantUsageDay", "AssistantAnswerReport", "OtpCode"],
       "enums": ["UserRole", "AppRole", "UserStatus", "OtpPurpose", "AuthSessionScope"]
     },
     {
@@ -95,6 +95,7 @@
     "AdminAuditLog",
     "RefreshToken",
     "LoginThrottle",
+    "EmailAuthChallenge",
     "OtpDispatchQuota",
     "AssistantUsageDay",
     "AssistantAnswerReport",

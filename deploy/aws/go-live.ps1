@@ -144,4 +144,4 @@ foreach ($path in '/live', '/ready/core', '/ready') {
   $response = Invoke-WebRequest -Uri "$ApiUrl$path" -SkipHttpErrorCheck -TimeoutSec 15
   "$path -> $($response.StatusCode) $($response.Content)"
 }
-Write-Host "`nإذا كان /ready يقول openwa down بعد دقيقتين، فجلسة واتساب تحتاج مسح QR: deploy/staging/OPENWA_HOST_RECOVERY.md"
+Write-Host "`nإذا كان /ready يقول openwa down بعد دقيقتين، شغّل: pwsh -File $(Join-Path $PSScriptRoot '..\staging\openwa-host-sync.ps1')"

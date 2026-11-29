@@ -490,6 +490,25 @@ function projectR6IdentityModuleForR5(source) {
     .replace(R6_IDENTITY_MODULE_REGISTRATION, '');
 }
 
+// The live checker validates the full current graph. This reconstruction
+// preserves the historical R5 package fingerprint and removes only exact
+// versions introduced for account sign-in.
+function projectAccountSignInPackagesForR5Security(packageJson) {
+  const dependencies = { ...packageJson.dependencies };
+  const devDependencies = { ...packageJson.devDependencies };
+  for (const [collection, name, version] of [
+    [dependencies, 'google-auth-library', '^11.3.4'],
+    [dependencies, 'jose', '^6.2.18'],
+    [dependencies, 'nodemailer', '^10.6.1'],
+    [devDependencies, '@types/nodemailer', '^8.0.2'],
+  ]) {
+    if (!Object.prototype.hasOwnProperty.call(collection, name)) continue;
+    if (collection[name] !== version) throw new Error('R5 security sign-in dependency drift');
+    delete collection[name];
+  }
+  return { ...packageJson, dependencies, devDependencies };
+}
+
 function validateR5SecurityCheckpointScope(value) {
   const input = exactObject(value, ['changedPaths', 'packageJson', 'packageLock'], 'R5 security scope');
   const changedPaths = validatePathList(input.changedPaths, 'R5 security changed paths');
@@ -526,7 +545,7 @@ function validateR5SecurityCheckpointScope(value) {
     ? security.projectR12BArchitectureScripts(packageJson)
     : packageJson;
   security.validatePackageGraph(
-    projectR6ArchitectureScriptsForR5Security(historicalPackageJson),
+    projectR6ArchitectureScriptsForR5Security(projectAccountSignInPackagesForR5Security(historicalPackageJson)),
     input.packageLock,
     {
       expectedPackageFingerprint: R5_SECURITY_PACKAGE_JSON_SHA256,

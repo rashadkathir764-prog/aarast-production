@@ -222,6 +222,7 @@ class _LegacyLoginRepository extends AuthRepository {
   Future<AuthResponse> login({
     required String phone,
     required String password,
+    SessionAdmission? admit,
   }) async {
     loginCalls += 1;
     throw ApiException(
@@ -254,6 +255,7 @@ class _LegacyLoginRepository extends AuthRepository {
     required String phone,
     required String purpose,
     required String code,
+    SessionAdmission? admit,
   }) async {
     verifyCalls += 1;
     lastVerifyPurpose = purpose;

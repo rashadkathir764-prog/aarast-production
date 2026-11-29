@@ -56,7 +56,7 @@ const PINNED_PRISMA_RANGE = '^6.19.3';
 // the whole file made every ordinary script addition a false checkpoint
 // failure (the 2026-09-13 audit's `smoke:schema-equivalence`).
 const PINNED_PACKAGE_JSON_SHA256 =
-  'a56a36b0202529f6d74ceb46455d8e696d3717a54b7d9ffc7ab87531b2a6604b';
+  '5be3a8d6b9c3c2cccbef3d35fcb8543b790f128cd43930636bc25904b990b2ac';
 // Approved lock lineage. Each entry is the canonical fingerprint of one
 // approved package-lock: the R12B qs security prerequisite (qs 6.16.0), then
 // the R12C security prerequisite (multer 2.3.0, sharp 0.35.4; registry
@@ -85,13 +85,17 @@ const V1_ASSISTANT_PACKAGE_LOCK_SHA256 =
   'f83eaf7fd4063180c276d2dbfe866b30418e1177789e0540c3e0d3257e1e188a';
 const V1_RELEASE_PACKAGE_LOCK_SHA256 =
   '36142d501155fca2e52ec983a9d860f3406fbfdb68fd65c28666fab4d8e0d6df';
-const PINNED_PACKAGE_LOCK_SHA256 =
+const V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256 =
   '01f40fc21e705a5aa5e2eb9b56e3d91ef71e98ff6242cdfd871af8e08dfe8dd5';
+// Account sign-in adds exact lock entries for Google, Apple JWTs and SMTP.
+const PINNED_PACKAGE_LOCK_SHA256 =
+  '366278017296250d2ef9bdaec7a7ec55d5bfd4fe0ca438eba1838b6d892bc3b8';
 const PACKAGE_LOCK_LINEAGE = Object.freeze([
   R12B_PACKAGE_LOCK_SHA256,
   R12C_PACKAGE_LOCK_SHA256,
   V1_ASSISTANT_PACKAGE_LOCK_SHA256,
   V1_RELEASE_PACKAGE_LOCK_SHA256,
+  V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
   PINNED_PACKAGE_LOCK_SHA256,
 ]);
 const R12B_MULTER_OVERRIDE = '2.2.0';
@@ -1090,6 +1094,7 @@ async function runCli({
 
 module.exports = {
   PACKAGE_LOCK_LINEAGE,
+  V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
   PINNED_DEEPMERGE_INTEGRITY,
   PINNED_DEEPMERGE_VERSION,
   PINNED_PACKAGE_JSON_SHA256,

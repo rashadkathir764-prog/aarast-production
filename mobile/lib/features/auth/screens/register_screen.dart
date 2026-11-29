@@ -13,10 +13,13 @@ import '../../onboarding/onboarding_api.dart'
     show GuestOnboardingDraft, GuestOnboardingStorage;
 import '../models/pending_registration.dart';
 import '../providers/auth_controller.dart';
+import '../widgets/keep_visible_while_typing.dart';
+import '../widgets/sign_in_alternatives.dart';
 import 'otp_screen.dart';
 
 /// «احفظ خطتك» (D75): the plan kept on this phone is saved with the number
-/// and a WhatsApp code, nothing else. The screen wears the plan's colour and
+/// and a WhatsApp code, nothing else; or, under «أو», with Google, Apple or
+/// the email (D139). The screen wears the plan's colour and
 /// speaks in its owner's words. A provider's account is
 /// [ProviderRegisterScreen].
 class RegisterScreen extends StatefulWidget {
@@ -136,31 +139,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       backgroundColor: AarastV3Color.canvas,
       resizeToAvoidBottomInset: true,
       child: JourneyPage(
-        bottom: JourneyEntryActions(
-          above: serverError == null
-              ? null
-              : JourneyNote(
-                  text: serverError,
-                  icon: LucideIcons.alertCircle,
-                  color: AarastV3Color.danger,
-                  soft: AarastV3Color.dangerSoft,
-                ),
-          primary: JourneyButton(
-            key: const ValueKey('register-submit'),
-            // A number just proven by a sign-in code needs no code (D75).
-            label: proven
-                ? (keptPlan != null
-                      ? context.say('احفظ خطتك', 'احفظي خطتك')
-                      : 'إنشاء الحساب')
-                : offline
-                ? context.say('أرسل الرمز مجددًا', 'أرسلي الرمز مجددًا')
-                : context.say('أرسل الرمز', 'أرسلي الرمز'),
-            expand: true,
-            large: true,
-            loading: auth.isSubmitting,
-            onPressed: _submit,
-          ),
-          secondary: offline && keptPlan != null
+        // D139 (layout C): the main button sits under the fields; the way
+        // for someone with an account stays at the bottom.
+        bottom: Center(
+          child: offline && keptPlan != null
               ? JourneyTextAction(
                   label: context.say(
                     'لاحقًا، سأتصفح أولًا',
@@ -242,6 +224,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
             icon: LucideIcons.messageCircle,
             tone: JourneyNoteTone.paper,
           ),
+          const SizedBox(height: AarastV3Space.x3),
+          if (serverError != null) ...[
+            SignInErrorNote(
+              message: serverError,
+              savesKeptPlan: keptPlan != null,
+            ),
+            const SizedBox(height: AarastV3Space.x3),
+          ],
+          KeepVisibleWhileTyping(
+            child: JourneyButton(
+              key: const ValueKey('register-submit'),
+              // A number just proven by a sign-in code needs no code (D75).
+              label: proven
+                  ? (keptPlan != null
+                        ? context.say('احفظ خطتك', 'احفظي خطتك')
+                        : 'إنشاء الحساب')
+                  : offline
+                  ? context.say('أرسل الرمز مجددًا', 'أرسلي الرمز مجددًا')
+                  : context.say('أرسل الرمز', 'أرسلي الرمز'),
+              expand: true,
+              large: true,
+              loading: auth.isSubmitting,
+              onPressed: _submit,
+            ),
+          ),
+          // D139: the same account by Google, Apple or email; the plan kept
+          // on this phone is saved in it as with a number.
+          SignInAlternatives(savesKeptPlan: keptPlan != null),
         ],
       ),
     );

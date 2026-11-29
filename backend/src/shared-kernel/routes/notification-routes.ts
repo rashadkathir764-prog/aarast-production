@@ -55,6 +55,8 @@ export const NOTIFICATION_ROUTES = {
   PROVIDER_PROFILE_CHANGE_REVIEWED: ['/provider/dashboard?tab=profile'],
   // Q-50 (أ): the team closed his report on this conversation, with its reason.
   CONVERSATION_REPORT_CLOSED: ['/conversations/:conversationId'],
+  // D139 (5): a sign-in method linked or removed; the account's methods are under «حسابي».
+  ACCOUNT_SIGN_IN_CHANGED: ['/home'],
 } as const satisfies Record<NotificationType, readonly string[]>;
 
 const part = (value: string) => encodeURIComponent(value);

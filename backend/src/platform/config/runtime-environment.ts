@@ -154,6 +154,12 @@ export function validateRuntimeEnvironment(
   }
 
   if (deploymentTier === "staging") {
+    // D139 (8): the administration panel's Firebase sign-in, the only
+    // Firebase Authentication the server uses.
+    const authProject = environment.AUTH_ADMIN_FIREBASE_PROJECT_ID?.trim();
+    if (authProject && authProject !== "aarast-staging-qa") {
+      throw new Error("Staging Firebase Authentication must use its dedicated project");
+    }
     if (pushNotificationsEnabled === "true") {
       if (
         environment.FIREBASE_PROJECT_ID !== "aarast-staging-qa" ||

@@ -38,6 +38,9 @@ if (!full && !args.includes('--quick')) {
   process.exit(2);
 }
 
+// Windows names the interpreter python; Linux and macOS name it python3.
+const python = isWindows ? 'python' : 'python3';
+
 function has(command, probe = ['--version']) {
   const result = spawnSync(command, probe, { stdio: 'ignore', shell: isWindows });
   return result.status === 0;
@@ -57,6 +60,7 @@ const tools = {
   // scripts. Windows always has powershell.exe; elsewhere pwsh must be there,
   // or the tests fail on a spawn error that reads like a broken contract.
   pwsh: () => isWindows || has('pwsh', ['-NoProfile', '-Command', 'exit 0']) || 'PowerShell (pwsh) is not on PATH',
+  python: () => has(python) || `${python} is not on PATH`,
 };
 
 // Golden images are drawn on Windows (docs/qa/README.md); elsewhere they are
@@ -74,6 +78,9 @@ const gates = [
   // unit tests»). Full-only, three pinned tests went out failing.
   { area: 'backend', name: 'backend tests', cwd: 'backend', cmd: 'npm', args: ['test'] },
   { area: 'backend', name: 'backend smoke:all', cwd: 'backend', cmd: 'npm', args: ['run', 'smoke:all'], full: true, needs: ['docker'] },
+  // The 19 phase suites (`smoke:phase*`) ran in no gate, and 14 had rotted
+  // unseen by 2026-11-29: they run here and in CI, after smoke:all.
+  { area: 'backend', name: 'backend smoke:phases', cwd: 'backend', cmd: 'npm', args: ['run', 'smoke:phases'], full: true, needs: ['docker'] },
   { area: 'backend', name: 'backend npm audit', cwd: 'backend', cmd: 'npm', args: ['audit', '--audit-level=high'], full: true },
 
   // Repository root
@@ -92,6 +99,9 @@ const gates = [
     // read like a broken contract (2026-11-12); it is said as a missing tool.
     needs: ['docker'],
   },
+  // The OpenWA host guards systemd runs before each start on rk-server. Their
+  // owner and mode checks need POSIX, so Windows skips those four and says so.
+  { area: 'root', name: 'OpenWA host guards (Python)', cwd: '.', cmd: python, args: ['-m', 'unittest', 'discover', '-s', 'deploy/staging', '-p', '*_test.py'], needs: ['python'] },
   { area: 'root', name: 'walk API ownership (PowerShell)', cwd: '.', cmd: 'node', args: ['--test', 'scripts/walks/process-ownership.test.mjs'], needs: ['pwsh'] },
   { area: 'root', name: 'admin staging build origin', cwd: '.', cmd: 'node', args: ['--test', 'admin-web/scripts/staging-build-origin.contract.mjs'] },
   { area: 'root', name: 'android release config (Gradle)', cwd: '.', cmd: 'node', args: ['scripts/test-android-release-config.mjs'], full: true, needs: ['java', 'pwsh'] },

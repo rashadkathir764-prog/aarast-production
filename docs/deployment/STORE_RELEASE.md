@@ -196,6 +196,94 @@ Windows static checks cannot prove Xcode signing, archive creation, App Store
 validation, or real-device Universal Links. Those remain external release
 gates.
 
+### App account sign-in
+
+The app's sign-in shows only the ways the server has on (`GET /api/v1/auth/methods`)
+and the phone can run (D139): Apple on iOS only, Google on Android and, on
+iOS, only beside Apple (App Store rule 4.8). A way that is off is hidden, never
+shown disabled. The administration login has its own configuration.
+
+- Apple enrollment reached payment after accepting the individual program
+  license on 2026-11-29. The portal showed US$99 for one year. Payment and
+  Apple membership confirmation are pending. Resume the steps below once the
+  membership is active, then test on a signed iPhone build and the admin web
+  staging site as applicable.
+
+- Production server values: run `pwsh -File deploy/aws/sign-in-settings.ps1`
+  after `aws login`. It stores the Google client IDs, the email SMTP URL and
+  sender, and Apple's five settings as SecureString parameters under
+  `/aarast/sign-in/` in SSM, through a hidden prompt and a temporary file,
+  never on a command line. The next `go-live.ps1` reads them
+  (`release_sign_in_env` in `deploy/aws/host/release-lib.sh`). It enables each
+  configured method and stops the release if a method is half configured.
+- Google: create the OAuth clients in the Google Cloud project of each
+  environment: an Android client per application ID and SHA-1 of each
+  installable signing certificate (including Play App Signing), an iOS
+  client for the bundle ID, and a Web client for the app's server client ID.
+  Set `AUTH_GOOGLE_CLIENT_IDS` on the backend to the client IDs whose ID
+  tokens it accepts (comma-separated; the server client ID is the audience
+  of the tokens the app sends). Build Flutter with
+  `--dart-define=AARAST_GOOGLE_SERVER_CLIENT_ID=<server-client-id>`.
+  On iOS put the iOS client ID without `.apps.googleusercontent.com` in
+  `mobile/ios/Flutter/GoogleSignIn.local.xcconfig` (not tracked) as
+  `AARAST_GOOGLE_IOS_CLIENT = <id>`: `Info.plist` builds both `GIDClientID` and
+  the reversed URL scheme from that one value. The backend
+  verifies the Google ID token directly (Google's signature, issuer, expiry
+  and one of these audiences) and issues the Aarast session; no Firebase
+  user is created for the application (D139 (7)), so erasure has nothing to
+  remove at Google.
+- Apple: enable Sign in with Apple on the iOS App ID and provisioning profile.
+  Then put the capability back in `mobile/ios/Runner/Runner.entitlements`; it
+  was taken out on 2026-11-29 because, without an active membership, it makes
+  every iOS build fail to sign:
+
+  ```xml
+  <key>com.apple.developer.applesignin</key>
+  <array>
+      <string>Default</string>
+  </array>
+  ```
+
+  Configure `AUTH_APPLE_CLIENT_ID` (the bundle ID), `AUTH_APPLE_TEAM_ID`,
+  `AUTH_APPLE_KEY_ID`, `AUTH_APPLE_PRIVATE_KEY` (PEM or escaped newlines),
+  and `AUTH_APPLE_TOKEN_KEY` (a stable, random 32-byte key encoded in base64).
+  Preserve the token key for revocation of credentials stored before a redeploy.
+  On final erasure, on removing Apple from an account, and for a fresh
+  credential no account kept (a refused sign-in or link), the backend queues
+  Apple revocation. The outbox retries it for about 44 hours and drops the
+  encrypted credential from the record when it succeeds or gives up.
+- Email: configure `AUTH_EMAIL_SMTP_URL` with authenticated SMTP over TLS and
+  `AUTH_EMAIL_FROM` with a verified sender. Configure the sender's DNS with
+  the provider. Verify code delivery to test inboxes and confirm the body
+  contains no account or wedding details.
+- Test signed builds with new accounts, returning to the same plan, Apple Hide
+  My Email, linking and deletion. Apple on Android is a later browser flow
+  associated with the published iOS App ID via a Services ID.
+
+### Administration sign-in
+
+Existing administrators link their own sign-in methods under «طرق الدخول»
+after verifying their current administration phone. Email linking also
+verifies the mailbox. Every sign-in with Google, Apple or email starts the
+same WhatsApp challenge before the API issues an administration session.
+
+- Register the admin web app in the environment's Firebase project and add
+  the admin domain to Authentication Authorized Domains. Set the project ID
+  once on the host, `ADMIN_FIREBASE_PROJECT_ID`: Compose gives it to the
+  backend as `AUTH_ADMIN_FIREBASE_PROJECT_ID` and to the admin container for
+  its security policy. On the backend also set the public
+  `AUTH_ADMIN_FIREBASE_WEB_API_KEY`, `AUTH_ADMIN_FIREBASE_APP_ID` and
+  `AUTH_ADMIN_FIREBASE_PROVIDERS` (comma-separated `google` and `apple` for the
+  configured providers). Firebase serves the administration only.
+- For Apple on the web, associate a Services ID with the primary App ID and
+  register the Firebase auth domain and its HTTPS callback
+  `https://<project-id>.firebaseapp.com/__/auth/handler`. Configure the Apple
+  provider in Firebase with that Services ID and the corresponding key.
+- Use the verified SMTP sender above for email codes and verify the
+  administration WhatsApp delivery channel in the same environment. A staged
+  release walk should link each configured method, sign out, and return to the
+  same administrator after the second factor.
+
 ## 6. Public pages and external link association
 
 Production revision `959c47b756d0bebc3e4e4fda5f81ae3349d05e62` now serves

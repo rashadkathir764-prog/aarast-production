@@ -595,7 +595,7 @@ class _ReadyStep extends StatelessWidget {
     required this.signedIn,
     required this.saving,
     required this.error,
-    required this.onSaveWithPhone,
+    required this.onSavePlan,
     required this.onLookFirst,
     required this.onOpenPlan,
     required this.onBack,
@@ -615,7 +615,7 @@ class _ReadyStep extends StatelessWidget {
   final bool signedIn;
   final bool saving;
   final String? error;
-  final VoidCallback onSaveWithPhone;
+  final VoidCallback onSavePlan;
   final VoidCallback onLookFirst;
   final VoidCallback onOpenPlan;
   final VoidCallback onBack;
@@ -749,10 +749,7 @@ class _ReadyStep extends StatelessWidget {
                       if (!signedIn) ...[
                         const SizedBox(height: AarastV3Space.x4),
                         JourneyNote(
-                          text: context.say(
-                            'خطتك الآن على هذا الجوال فقط: إن حذفت التطبيق أو ضاع الجوال ضاعت. وطلب العروض ودعوة الأهل يحتاجان رقمك.',
-                            'خطتك الآن على هذا الجوال فقط: إن حذفتِ التطبيق أو ضاع الجوال ضاعت. وطلب العروض ودعوة الأهل يحتاجان رقمك.',
-                          ),
+                          text: context.text.planOnPhoneOnly(context.gender),
                           icon: LucideIcons.smartphone,
                           tone: JourneyNoteTone.paper,
                         ),
@@ -789,12 +786,9 @@ class _ReadyStep extends StatelessWidget {
                     : JourneyButton(
                         key: const ValueKey('ready-save'),
                         // As the home's own button says it.
-                        label: context.say(
-                          'احفظ خطتك برقم جوالك',
-                          'احفظي خطتك برقم جوالك',
-                        ),
-                        icon: LucideIcons.smartphone,
-                        onPressed: saving ? null : onSaveWithPhone,
+                        label: context.text.planSaveAction(context.gender),
+                        icon: LucideIcons.uploadCloud,
+                        onPressed: saving ? null : onSavePlan,
                         loading: saving,
                         expand: true,
                         large: true,

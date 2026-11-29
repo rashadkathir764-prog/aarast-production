@@ -2,6 +2,241 @@ part of 'auth_controller.dart';
 
 // Sign-in, registration, OTP and profile updates.
 mixin _AuthSignIn on _AuthControllerCore {
+  /// D139: the ways in this phone shows under the phone sign-in.
+  Future<AccountOptions> accountSignInOptions() =>
+      _authRepository.accountSignInOptions();
+
+  /// A code to [email] (to sign in, or with [link] to add it to this
+  /// account): true when the mail server took it, false when it could not
+  /// say, null when it was not sent ([errorMessage] says why).
+  Future<bool?> requestAccountEmailCode(
+    String email, {
+    bool link = false,
+  }) async {
+    bool? accepted;
+    await _submit(() async {
+      accepted = await _authRepository.requestAccountEmailCode(
+        email,
+        link: link,
+      );
+    }, measuredCause: true);
+    return accepted;
+  }
+
+  Future<bool> signInWithAccountEmail(
+    String email,
+    String code, {
+    String? successLocation,
+    bool savesKeptPlan = false,
+  }) => _enterWithAccountMethod(
+    () => _authRepository.signInWithAccountEmail(
+      email,
+      code,
+      admit: _admitSession,
+    ),
+    successLocation: successLocation,
+    savesKeptPlan: savesKeptPlan,
+  );
+
+  /// Google's or Apple's own window, then the sign-in (one button both
+  /// signs in and makes the account, D139). Closing the window says nothing.
+  Future<bool> signInWithAccountProvider(
+    String provider, {
+    String? successLocation,
+    bool savesKeptPlan = false,
+  }) {
+    String? shownEmail;
+    return _enterWithAccountMethod(
+      () async {
+        try {
+          return await _authRepository.signInWithAccountProvider(
+            provider,
+            admit: _admitSession,
+            chosen: (proof) => shownEmail = proof.email,
+          );
+        } on ApiException catch (error) {
+          if (error.serverCode == 'AUTH_LINK_FROM_EMAIL') {
+            _linkFromEmail = shownEmail;
+          }
+          rethrow;
+        }
+      },
+      successLocation: successLocation,
+      savesKeptPlan: savesKeptPlan,
+    );
+  }
+
+  /// D139, Google's recommendation on Android: when the sign-in opens, a
+  /// Google account this phone already gave this app signs in without a
+  /// chooser, by the Google button's own path (the unsent-changes question
+  /// included). Nothing comes back: nothing happens, nothing is said.
+  Future<bool> signInWithReturningGoogle({String? successLocation}) async {
+    if (_status != AuthStatus.unauthenticated || _isSubmitting) return false;
+    final proof = await _authRepository.returningGoogle();
+    if (proof == null || _status != AuthStatus.unauthenticated) return false;
+    return _enterWithAccountMethod(
+      () async {
+        try {
+          return await _authRepository.signInWithAccountCredential(
+            proof,
+            admit: _admitSession,
+          );
+        } on ApiException catch (error) {
+          if (error.serverCode == 'AUTH_LINK_FROM_EMAIL') {
+            _linkFromEmail = proof.email;
+          }
+          rethrow;
+        }
+      },
+      successLocation: successLocation,
+      savesKeptPlan: false,
+    );
+  }
+
+  /// D139 (5): the ways in tied to this account. A read, not a change: it
+  /// takes no part in [isSubmitting], and a failure is the caller's to say
+  /// (an [ApiException] carries the measured cause, D84).
+  Future<LinkedAccountMethods> loadLinkedMethods() =>
+      _authRepository.linkedAccountMethods();
+
+  /// D139 (5): a WhatsApp code to this account's number, the proof a change
+  /// to its ways in needs. Null when it was not sent.
+  Future<OtpRequestResult?> requestAccountMethodProof() async {
+    OtpRequestResult? result;
+    await _submit(() async {
+      result = await _authRepository.requestAccountMethodProof();
+    }, measuredCause: true);
+    return result;
+  }
+
+  /// Ties Google or Apple to this account; false when it was not tied
+  /// (the window closed, or [errorMessage] says why).
+  Future<bool> linkAccountProvider(String provider, {String? phoneCode}) async {
+    var linked = false;
+    await _submit(() async {
+      linked = await _authRepository.linkAccountProvider(
+        provider,
+        phoneCode: phoneCode,
+      );
+      if (linked) await _refreshAccount();
+    }, measuredCause: true);
+    return linked;
+  }
+
+  Future<bool> linkAccountEmail(
+    String email,
+    String code, {
+    String? phoneCode,
+  }) => _submit(() async {
+    await _authRepository.linkAccountEmail(email, code, phoneCode: phoneCode);
+    await _refreshAccount();
+  }, measuredCause: true);
+
+  /// D139 (5): «تأكيد الحساب» with Google or Apple; true once the server
+  /// took it. Nothing is saved on the phone: the session stays as it is.
+  Future<bool> confirmAccountWithProvider(String provider) async {
+    var confirmed = false;
+    await _submit(() async {
+      confirmed = await _authRepository.confirmAccountWithProvider(provider);
+    }, measuredCause: true);
+    return confirmed;
+  }
+
+  /// «تأكيد الحساب» with the code sent to the account's own email.
+  Future<bool> confirmAccountByEmail(String email, String code) => _submit(
+    () => _authRepository.confirmAccountByEmail(email, code),
+    measuredCause: true,
+  );
+
+  /// Unties [method]; the server ends this account's other sessions.
+  Future<bool> removeAccountMethod(String method, {String? phoneCode}) =>
+      _submit(() async {
+        await _authRepository.removeAccountMethod(method, phoneCode: phoneCode);
+        await _refreshAccount();
+      }, measuredCause: true);
+
+  /// A code to the first number of an account that has none: true when
+  /// WhatsApp took it, false when it could not say, null when not sent.
+  Future<bool?> requestFirstPhoneCode(String phone) async {
+    bool? confirmed;
+    await _submit(() async {
+      final result = await _authRepository.requestFirstPhoneCode(phone);
+      confirmed = result.isDeliveryConfirmed || result.isLocalDev;
+    }, measuredCause: true);
+    return confirmed;
+  }
+
+  Future<bool> linkFirstPhone(String phone, String code) => _submit(() async {
+    final operation = _sessionOperationGeneration;
+    final account = await _authRepository.linkFirstPhone(phone, code);
+    if (!_isCurrentSessionOperation(operation)) return;
+    _user = account;
+    await _offlineSyncService?.cacheCurrentUser(account);
+  }, measuredCause: true);
+
+  /// The account as the server has it after a change to its ways in.
+  Future<void> _refreshAccount() async {
+    final operation = _sessionOperationGeneration;
+    final account = await _authRepository.me();
+    if (!_isCurrentSessionOperation(operation)) return;
+    _user = account;
+    await _offlineSyncService?.cacheCurrentUser(account);
+  }
+
+  /// D139 (6): the account a sign-in reached, before its session is saved.
+  /// The changes this phone holds for another account are wiped by the
+  /// sign-in ([OfflineSyncService.ensureCacheOwner], which keeps one
+  /// account's data from the next): the person is asked first, with their
+  /// number, and may go back. With no one to ask, nothing is wiped.
+  Future<bool> _admitSession(SafeUser account) async {
+    final sync = _offlineSyncService;
+    if (sync == null) return true;
+    final lost = await sync.unsentLostBySigningInAs(account.id);
+    if (lost == 0) return true;
+    final ask = unsentChangesPrompt;
+    final admitted = ask != null && await ask(lost);
+    appLogEvent(
+      admitted ? 'SIGN_IN_DROPS_UNSENT' : 'SIGN_IN_KEPT_UNSENT',
+      category: AppLogCategory.auth,
+      level: AppLogLevel.warning,
+      reason: ask == null ? 'no_prompt' : 'person_chose',
+      source: 'AuthController.admitSession',
+      attributes: {'unsent': lost},
+    );
+    return admitted;
+  }
+
+  Future<bool> _enterWithAccountMethod(
+    Future<AuthResponse?> Function() authenticate, {
+    String? successLocation,
+    required bool savesKeptPlan,
+  }) async {
+    if (_status != AuthStatus.unauthenticated || _isSubmitting) return false;
+    AppLogger.global?.startSessionCorrelation();
+    final operation = ++_sessionOperationGeneration;
+    var entered = false;
+    final completed = await _submit(() async {
+      final response = await authenticate();
+      if (response == null || !_isCurrentSessionOperation(operation)) return;
+      _user = response.user;
+      _authRepository.bindClientSession(response.user.id);
+      await _offlineSyncService?.ensureCacheOwner(response.user.id);
+      if (!_isCurrentSessionOperation(operation)) return;
+      await _offlineSyncService?.cacheCurrentUser(response.user);
+      if (!_isCurrentSessionOperation(operation)) return;
+      _status = AuthStatus.authenticated;
+      _accountJustCreated = savesKeptPlan && !response.existingAccount;
+      _signUpFoundAccount = false;
+      _signUpFoundAccountNoticePending = false;
+      _loginRequestedAfterLogout = false;
+      _clearPendingInviteResume();
+      _queueAuthenticatedEntry(successLocation);
+      unawaited(_offlineSyncService?.syncPendingChanges());
+      entered = true;
+    }, measuredCause: true);
+    return completed && entered && _isCurrentSessionOperation(operation);
+  }
+
   Future<bool> login({
     required String phone,
     required String password,
@@ -30,6 +265,7 @@ mixin _AuthSignIn on _AuthControllerCore {
       final response = await _authRepository.login(
         phone: phone.trim(),
         password: password,
+        admit: _admitSession,
       );
       if (!_isCurrentSessionOperation(operation)) return;
       _user = response.user;
@@ -86,6 +322,7 @@ mixin _AuthSignIn on _AuthControllerCore {
         phone: phone.trim(),
         otpCode: otpCode,
         phoneProof: phoneProof,
+        admit: _admitSession,
       );
       if (!_isCurrentSessionOperation(operation)) return;
       _user = response.user;
@@ -342,6 +579,7 @@ mixin _AuthSignIn on _AuthControllerCore {
               phone: phone.trim(),
               purpose: purpose,
               code: code,
+              admit: _admitSession,
             )
           : await _authRepository.verifyInviteOtp(
               token: cleanResumeToken,
@@ -349,6 +587,7 @@ mixin _AuthSignIn on _AuthControllerCore {
               code: code,
               name: accountName,
               password: accountPassword,
+              admit: _admitSession,
             );
       if (!_isCurrentSessionOperation(operation)) return;
       if (response.user != null) {
@@ -401,10 +640,14 @@ mixin _AuthSignIn on _AuthControllerCore {
     });
   }
 
+  /// [measuredCause]: a lost connection says what was measured (D84: no
+  /// network, a slow or refused server), as the network layer wrote it,
+  /// instead of one sentence for every failure.
   Future<bool> _submit(
     Future<void> Function() action, {
     String? unauthorizedMessage,
     String? networkFailureMessage,
+    bool measuredCause = false,
   }) async {
     // One request at a time, whichever button or key asked for it: a second
     // tap, the keyboard's done, or the proof button never sends twice.
@@ -413,6 +656,7 @@ mixin _AuthSignIn on _AuthControllerCore {
     _errorMessage = null;
     _errorCode = null;
     _failedOffline = false;
+    _linkFromEmail = null;
     // RA-MO-111: the proof that a code proved this number stays until a
     // request goes through. It was dropped as every request began, so a
     // save that failed (a password refused, the network) took it with it,
@@ -435,6 +679,15 @@ mixin _AuthSignIn on _AuthControllerCore {
       );
       _errorMessage = 'رقم الجوال غير صحيح';
       return false;
+    } on SessionDeclined {
+      // D139 (6): the person kept the unsent changes; nothing to say.
+      return false;
+    } on NativeSignInFailure catch (failure) {
+      // Google's or Apple's own refusal on the phone: no request reached the
+      // server, so it is never «الخلل من عندنا».
+      _errorCode = 'NATIVE_SIGN_IN_FAILED';
+      _errorMessage = _nativeFailureMessage(failure);
+      return false;
     } on ApiException catch (error) {
       _errorCode = error.serverCode;
       // A new proof replaces the old; a refusal without one keeps it.
@@ -443,19 +696,22 @@ mixin _AuthSignIn on _AuthControllerCore {
         _phoneProof = proof;
         _phoneProofAt = _now();
       }
-      final translatedMessage = _messageForServerCode(error.serverCode);
+      final translatedMessage =
+          _methodMessage(error.serverCode) ??
+          _messageForServerCode(error.serverCode);
       if (translatedMessage != null) {
         _errorMessage = translatedMessage;
       } else if (error.isUnauthorized && unauthorizedMessage != null) {
         _errorMessage = unauthorizedMessage;
       } else if (error.isNetworkFailure) {
         _failedOffline = true;
-        _errorMessage =
-            networkFailureMessage ??
-            ReaderVoice.say(
-              'لم نتمكن من تسجيل دخولك. تحقّق من الاتصال ثم أعد المحاولة.',
-              'لم نتمكن من تسجيل دخولك. تحقّقي من الاتصال ثم أعيدي المحاولة.',
-            );
+        _errorMessage = measuredCause
+            ? error.message
+            : networkFailureMessage ??
+                  ReaderVoice.say(
+                    'لم نتمكن من تسجيل دخولك. تحقّق من الاتصال ثم أعد المحاولة.',
+                    'لم نتمكن من تسجيل دخولك. تحقّقي من الاتصال ثم أعيدي المحاولة.',
+                  );
       } else {
         _errorMessage = error.message;
       }
@@ -484,6 +740,72 @@ mixin _AuthSignIn on _AuthControllerCore {
     'الرقم أو كلمة المرور غير صحيحة. تحقّق منهما، أو استعمل «نسيت كلمة المرور؟»، أو أنشئ حسابًا جديدًا.',
     'الرقم أو كلمة المرور غير صحيحة. تحقّقي منهما، أو استعملي «نسيت كلمة المرور؟»، أو أنشئي حسابًا جديدًا.',
   );
+
+  /// The brand names as their owners write them (LANGUAGE.md §7: never
+  /// translated).
+  static String _brand(String provider) =>
+      provider == 'apple' ? 'Apple' : 'Google';
+
+  static String _nativeFailureMessage(NativeSignInFailure failure) {
+    final provider = _brand(failure.provider);
+    final text = aarastText;
+    final gender = voiceGender;
+    return switch (failure.kind) {
+      NativeSignInFailureKind.noAccount => text.signInNativeNoAccount(
+        gender,
+        provider,
+      ),
+      NativeSignInFailureKind.offline => text.signInNativeOffline(
+        gender,
+        provider,
+      ),
+      NativeSignInFailureKind.notConfigured => text.signInNativeNotConfigured(
+        gender,
+        provider,
+      ),
+      NativeSignInFailureKind.unsupported => text.signInNativeUnsupported(
+        gender,
+        provider,
+      ),
+      NativeSignInFailureKind.interrupted => text.signInNativeInterrupted(
+        gender,
+        provider,
+      ),
+      NativeSignInFailureKind.unreadable => text.signInNativeUnreadable(
+        gender,
+        provider,
+      ),
+      NativeSignInFailureKind.failed =>
+        failure.provider == 'apple'
+            ? text.signInAppleFailed(gender, provider)
+            : text.signInNativeFailed(gender, provider),
+    };
+  }
+
+  /// D139: the server's codes for the ways in, in the app's words (the
+  /// app reads the code, never the server's sentence).
+  String? _methodMessage(String? code) {
+    final text = aarastText;
+    final gender = voiceGender;
+    return switch (code) {
+      'AUTH_LINK_FROM_EMAIL' => switch (_linkFromEmail) {
+        final email? => text.authLinkFromEmail(gender, email, _brand('google')),
+        null => text.authLinkFromEmailUnknown(gender, _brand('google')),
+      },
+      'AUTH_EMAIL_UNAVAILABLE' => text.authEmailUnavailable(gender),
+      'ACCOUNT_LAST_METHOD' => text.accountLastMethod(gender),
+      'PHONE_IN_USE' => text.phoneInUse(gender),
+      'ACCOUNT_SIGN_IN_AGAIN' => text.accountConfirmNeeded,
+      'ACCOUNT_CONFIRM_MISMATCH' => text.accountConfirmMismatch(gender),
+      'AUTH_PROVIDER_UNAVAILABLE' => text.authProviderUnavailable(gender),
+      'ACCOUNT_METHOD_ALREADY_LINKED' => text.accountMethodTaken,
+      'PHONE_ALREADY_LINKED' => text.phoneAlreadyLinked(gender),
+      'ADMIN_ACCOUNT_METHODS_REFUSED' => text.adminAccountMethodsRefused,
+      // AUTH_EMAIL_CODE_LIMIT keeps the server's own words, which name the
+      // wait (ApiException.fromDio).
+      _ => null,
+    };
+  }
 
   static String? _messageForServerCode(String? code) {
     return switch (code) {

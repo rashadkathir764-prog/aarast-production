@@ -213,10 +213,10 @@ abstract class AppText {
   /// **'خطة عرسي'**
   String get providerOpenPlanRow;
 
-  /// Line under providerOpenPlanRow: the same phone number signs in to both.
+  /// Line under providerOpenPlanRow: the same account opens both sides. An account may sign in by Google, Apple or email and have no phone number (D139), so it names the account, not the number.
   ///
   /// In ar, this message translates to:
-  /// **'بالرقم نفسه'**
+  /// **'بالحساب نفسه'**
   String get providerOpenPlanSub;
 
   /// Line under the provider's account rows when opening his plan or signing out failed.
@@ -1287,6 +1287,12 @@ abstract class AppText {
   /// **'التقييمات الجديدة'**
   String get coverageReviews;
 
+  /// Coverage phrase after «تصلك دائمًا:», on the couple's and the provider's pages: ACCOUNT_SIGN_IN_CHANGED (D139 (5): Google, Apple, the email or a number tied to the account or untied, sent to its owner whatever the switches say).
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط طريقة دخول بحسابك أو فكّها'**
+  String get coverageSignInMethods;
+
   /// Coverage phrase after «يشمل»: TASK_ASSIGNED.
   ///
   /// In ar, this message translates to:
@@ -1616,6 +1622,480 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'بأسبوع'**
   String get timingWeek;
+
+  /// Text action in the confirmation step: a six-digit code to the account's own email, then typed here.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز إلى بريدك'**
+  String get accountConfirmByEmail;
+
+  /// Under accountConfirmTitle: the account's own Google, Apple or email, then the change goes on by itself.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{اختاري طريقة من طرق حسابك لنتأكد أنه لك، ثم نكمل ما بدأتِه.} other{اختر طريقة من طرق حسابك لنتأكد أنه لك، ثم نكمل ما بدأته.}}'**
+  String accountConfirmHelp(String gender);
+
+  /// In the confirmation step when the Google, Apple or email chosen is not the one tied to this account (403 ACCOUNT_CONFIRM_MISMATCH); nothing changed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{هذا ليس الحساب المربوط بحسابك في اعّرست. اختاري الحساب نفسه، أو طريقة أخرى.} other{هذا ليس الحساب المربوط بحسابك في اعّرست. اختر الحساب نفسه، أو طريقة أخرى.}}'**
+  String accountConfirmMismatch(String gender);
+
+  /// When a change to the account's ways in (or a first number) was refused until the account is confirmed as its holder's (403 ACCOUNT_SIGN_IN_AGAIN: an account without a number whose session is not recent). The confirmation step (accountConfirmTitle) opens in the same sheet; nothing asks the reader to sign out.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحماية حسابك، نتأكد أولًا أنه حسابك قبل تغيير طرق الدخول.'**
+  String get accountConfirmNeeded;
+
+  /// In the confirmation step when none of the account's ways in runs on this phone (an account with Apple alone, on Android).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لا تعمل على هذا الجهاز أي طريقة مربوطة بحسابك. أكملي من جهاز تعمل عليه.} other{لا تعمل على هذا الجهاز أي طريقة مربوطة بحسابك. أكمل من جهاز تعمل عليه.}}'**
+  String accountConfirmNoWay(String gender);
+
+  /// Heading of the step in «طرق الدخول» and in the number's sheet that confirms the account is the holder's, with one of its own ways in, before the change is sent again (D139 (5)).
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الحساب'**
+  String get accountConfirmTitle;
+
+  /// In «طرق الدخول» when untying the account's last way in was refused (409 ACCOUNT_LAST_METHOD).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{هذه آخر طريقة تدخلين بها حسابك، فلا تُفكّ. اربطي طريقة أخرى أولًا.} other{هذه آخر طريقة تدخل بها حسابك، فلا تُفكّ. اربط طريقة أخرى أولًا.}}'**
+  String accountLastMethod(String gender);
+
+  /// In «طرق الدخول» when the Google, Apple or email being added belongs to another account (409 ACCOUNT_METHOD_ALREADY_LINKED).
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الطريقة مربوطة بحساب آخر في اعّرست، فلا تُربط بهذا الحساب.'**
+  String get accountMethodTaken;
+
+  /// In «طرق الدخول» when the account is an administrator's (403 ADMIN_ACCOUNT_METHODS_REFUSED, D139 (8)).
+  ///
+  /// In ar, this message translates to:
+  /// **'طرق دخول حساب الإدارة تُدار من لوحة الإدارة، لا من التطبيق.'**
+  String get adminAccountMethodsRefused;
+
+  /// Under the email field when the server cannot send email now (503 AUTH_EMAIL_UNAVAILABLE).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لا نستطيع إرسال رموز البريد الآن. ادخلي برقم جوالك، أو أعيدي المحاولة لاحقًا.} other{لا نستطيع إرسال رموز البريد الآن. ادخل برقم جوالك، أو أعد المحاولة لاحقًا.}}'**
+  String authEmailUnavailable(String gender);
+
+  /// Under the sign-in when Google's address already belongs to an account made with email (409 AUTH_LINK_FROM_EMAIL, D139: no automatic merge). The button under it is authLinkFromEmailAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{البريد {email} مسجّل في حساب في اعّرست. ادخلي به برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{البريد {email} مسجّل في حساب في اعّرست. ادخل به برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}'**
+  String authLinkFromEmail(String gender, String email, String provider);
+
+  /// The button under authLinkFromEmail: opens the email code screen with Google's address filled in.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدخول بالبريد'**
+  String get authLinkFromEmailAction;
+
+  /// As authLinkFromEmail, when Google did not hand the phone the address.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{بريد حساب {provider} هذا مسجّل في حساب في اعّرست. ادخلي بالبريد نفسه برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{بريد حساب {provider} هذا مسجّل في حساب في اعّرست. ادخل بالبريد نفسه برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}'**
+  String authLinkFromEmailUnknown(String gender, String provider);
+
+  /// When the server cannot check Google or Apple now (AUTH_PROVIDER_UNAVAILABLE).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{هذه الطريقة متوقفة الآن. اختاري طريقة أخرى.} other{هذه الطريقة متوقفة الآن. اختر طريقة أخرى.}}'**
+  String authProviderUnavailable(String gender);
+
+  /// The main button once a code was sent: checks it.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الرمز'**
+  String get codeConfirm;
+
+  /// The six-digit code field of the email code screen and of the WhatsApp code steps in «طرق الدخول».
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق'**
+  String get codeFieldLabel;
+
+  /// Under the code field when fewer or more than six digits were typed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز ستة أرقام.'**
+  String get codeLength;
+
+  /// Text action under the code field: asks for a new code to the same address or number.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{أرسليه مجددًا} other{أرسله مجددًا}}'**
+  String codeResend(String gender);
+
+  /// The main button of the email code screen and of the WhatsApp code steps in «طرق الدخول» before a code is asked for.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{أرسلي الرمز} other{أرسل الرمز}}'**
+  String codeSend(String gender);
+
+  /// Text action under the email code field: back to the address field.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير البريد'**
+  String get emailChange;
+
+  /// Over the code field once the mail server took the code. {email} is the address as typed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا رمزًا إلى {email}'**
+  String emailCodeSent(String email);
+
+  /// Over the code field when the mail server did not confirm it took the code (it may still arrive).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لم يؤكد البريد وصول الرمز بعد. افتحي بريدك، والرسائل غير المرغوبة أيضًا، قبل أن تطلبي رمزًا جديدًا.} other{لم يؤكد البريد وصول الرمز بعد. افتح بريدك، والرسائل غير المرغوبة أيضًا، قبل أن تطلب رمزًا جديدًا.}}'**
+  String emailCodeUncertain(String gender);
+
+  /// The email field's label on the email sign-in screen and in the email link step.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get emailFieldLabel;
+
+  /// Under the email field when what was typed is not a whole address; nothing was sent.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{البريد غير مكتمل. تحقّقي منه.} other{البريد غير مكتمل. تحقّق منه.}}'**
+  String emailInvalid(String gender);
+
+  /// Title of the email step in «حسابي ← طرق الدخول», where a signed-in account adds its email as a way in.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط البريد الإلكتروني'**
+  String get emailLinkTitle;
+
+  /// The line under the email sign-in screen's title: one code both signs in and makes the account.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{نرسل رمزًا من ستة أرقام إلى بريدك، وبه تدخلين حسابك أو تنشئينه.} other{نرسل رمزًا من ستة أرقام إلى بريدك، وبه تدخل حسابك أو تنشئه.}}'**
+  String emailSignInHelp(String gender);
+
+  /// The screen reader's label of localPlanSaveShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{احفظي خطتك في حساب} other{احفظ خطتك في حساب}}'**
+  String localPlanSaveLabel(String gender);
+
+  /// The pill on the home of a plan kept on the phone, for someone with no account (features/home/screens/local_guest_dashboard_screen.dart): opens the sign-up that saves it.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{احفظيها} other{احفظها}}'**
+  String localPlanSaveShort(String gender);
+
+  /// The line under «اخرج من هذا الجوال» in the sign-out sheet (features/more/widgets/logout_sheet.dart) for an account with no number (Google, Apple or email, D139), when nothing is unsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{خطتك تبقى، وتعودين إليها بحسابك} other{خطتك تبقى، وتعود إليها بحسابك}}'**
+  String logoutPlanStaysAccount(String gender);
+
+  /// The action on the number row of «طرق الدخول» for an account with no number: adds one by a WhatsApp code.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get methodAddPhone;
+
+  /// A row of the «طرق الدخول» sheet: the account's email as a way in.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get methodEmail;
+
+  /// The action on an untied Google, Apple or email row of «طرق الدخول».
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط'**
+  String get methodLink;
+
+  /// The line under the Google or Apple row of «طرق الدخول» when it is tied (the phone shows no address for them).
+  ///
+  /// In ar, this message translates to:
+  /// **'مربوط'**
+  String get methodLinked;
+
+  /// Toast after Google, Apple or the email was tied to the account.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُبطت طريقة الدخول بحسابك.'**
+  String get methodLinkedToast;
+
+  /// The line under a «طرق الدخول» row whose method is not tied to the account.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مربوط'**
+  String get methodNotLinked;
+
+  /// A row of the «طرق الدخول» sheet: the account's WhatsApp number as a way in.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الجوال'**
+  String get methodPhone;
+
+  /// The action on a tied Google, Apple or email row of «طرق الدخول»; asks first (unlinkTitle).
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّ'**
+  String get methodUnlink;
+
+  /// Toast after a way in was untied; the server ended the account's other sessions.
+  ///
+  /// In ar, this message translates to:
+  /// **'فُكّت طريقة الدخول من حسابك، وخرج حسابك من الأجهزة الأخرى.'**
+  String get methodUnlinkedToast;
+
+  /// Under the «طرق الدخول» sheet's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{تدخلين حسابك بأي طريقة مربوطة به.} other{تدخل حسابك بأي طريقة مربوطة به.}}'**
+  String methodsHelp(String gender);
+
+  /// In the «طرق الدخول» sheet when the account's methods could not be read; signInRetry is under it.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من تحميل طرق الدخول. {reason}'**
+  String methodsLoadFailed(String reason);
+
+  /// The row in «حسابي» (features/more/screens/more_screen.dart) and the title of its sheet (features/auth/widgets/account_methods_sheet.dart): the ways the signed-in account can sign in.
+  ///
+  /// In ar, this message translates to:
+  /// **'طرق الدخول'**
+  String get methodsTitle;
+
+  /// The line in the choice sheet of features/onboarding/screens/local_plan_migration_screen.dart when the plan on the phone is the other side's (D75).
+  ///
+  /// In ar, this message translates to:
+  /// **'{side, select, bride{هذه خطة العروس: تحفظها هي بحسابها} other{هذه خطة العريس: يحفظها هو بحسابه}}'**
+  String otherSidePlanChoice(String side);
+
+  /// The strip over the shell (features/shell/widgets/phone_plan_kept_strip.dart) when the plan kept on this phone is the other side's, left for its owner to save in their own account (D75, D112).
+  ///
+  /// In ar, this message translates to:
+  /// **'{side, select, bride{على هذا الجوال خطة العروس. تحفظها هي بحسابها.} other{على هذا الجوال خطة العريس. يحفظها هو بحسابه.}}'**
+  String otherSidePlanStrip(String side);
+
+  /// When a first number is added to an account that already has one (409 PHONE_ALREADY_LINKED), e.g. tied from another phone meanwhile.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لحسابك رقم مربوط من قبل. لتغييره استعملي «تغيير رقم الجوال» في «حسابي».} other{لحسابك رقم مربوط من قبل. لتغييره استعمل «تغيير رقم الجوال» في «حسابي».}}'**
+  String phoneAlreadyLinked(String gender);
+
+  /// Text action under the WhatsApp code field when a first number is added: back to the number field.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الرقم'**
+  String get phoneChange;
+
+  /// Over the code field in «طرق الدخول» once WhatsApp took the code: to add a first number, or to the account's own number before a change to its ways in.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا رمزًا على واتساب إلى {phone}'**
+  String phoneCodeSent(String phone);
+
+  /// Over the code field when WhatsApp did not confirm the code arrived.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبيه هنا، وإلا فاطلبي رمزًا جديدًا بعد دقيقة.} other{لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبه هنا، وإلا فاطلب رمزًا جديدًا بعد دقيقة.}}'**
+  String phoneCodeUncertain(String gender);
+
+  /// When a number being added to an account belongs to another account (409 PHONE_IN_USE).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{هذا الرقم لحساب آخر. خطتك هناك؟ ادخلي به.} other{هذا الرقم لحساب آخر. خطتك هناك؟ ادخل به.}}'**
+  String phoneInUse(String gender);
+
+  /// Under phoneLinkTitle when the sheet was opened from «طرق الدخول».
+  ///
+  /// In ar, this message translates to:
+  /// **'نرسل رمزًا على واتساب إلى الرقم، وبه يُربط بحسابك.'**
+  String get phoneLinkHelp;
+
+  /// Title of the sheet that ties a first number to an account that has none (from «طرق الدخول», or when an action needs a number: PHONE_REQUIRED).
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة رقم الجوال'**
+  String get phoneLinkTitle;
+
+  /// Toast after a first number was tied to the account.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُبط رقم الجوال بحسابك.'**
+  String get phoneLinkedToast;
+
+  /// Under phoneLinkTitle when accepting a plan invite was refused for an account without a number (409 PHONE_REQUIRED, D139 (4)); the acceptance is sent again once the number is tied.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{قبول الدعوة يحتاج رقم جوال في حسابك، ليعرفك صاحب الخطة. أضيفيه برمز على واتساب، ثم نكمل القبول.} other{قبول الدعوة يحتاج رقم جوال في حسابك، ليعرفك صاحب الخطة. أضفه برمز على واتساب، ثم نكمل القبول.}}'**
+  String phoneRequiredInvite(String gender);
+
+  /// Under phoneLinkTitle when a quote request to a provider was refused for an account without a number (409 PHONE_REQUIRED, D139 (4)); the request is sent again once the number is tied.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{طلب العرض يحتاج رقم جوال في حسابك، ليتواصل معك المزوّد. أضيفيه برمز على واتساب، ثم نرسل طلبك.} other{طلب العرض يحتاج رقم جوال في حسابك، ليتواصل معك المزوّد. أضفه برمز على واتساب، ثم نرسل طلبك.}}'**
+  String phoneRequiredQuote(String gender);
+
+  /// The note over planSaveAction on the welcome's «خطتك جاهزة» step: why save the plan in an account.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{خطتك الآن على هذا الجوال فقط: إن حذفتِ التطبيق أو ضاع الجوال ضاعت.} other{خطتك الآن على هذا الجوال فقط: إن حذفت التطبيق أو ضاع الجوال ضاعت.}}'**
+  String planOnPhoneOnly(String gender);
+
+  /// The main button of the welcome's «خطتك جاهزة» step (features/welcome_gateway/screens/smart_welcome_screen.plan.dart): opens the sign-up that saves the plan kept on this phone in an account, by number, Google, Apple or email (D139).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{احفظي خطتك} other{احفظ خطتك}}'**
+  String planSaveAction(String gender);
+
+  /// Under proofTitle: why the code, and where it goes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحماية حسابك نرسل رمزًا على واتساب إلى {phone} قبل أي تغيير في طرق الدخول.'**
+  String proofHelp(String phone);
+
+  /// Title of the step in «طرق الدخول» that sends a WhatsApp code to the account's own number before a way in is tied or untied (D139 (5)).
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز إلى رقمك'**
+  String get proofTitle;
+
+  /// Error under the sign-in when Apple's own sign-in refused (most often no Apple account on the device).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لم يكتمل الدخول باستخدام {provider}. تأكدي أن الجهاز مسجّل بحساب {provider}، أو ادخلي برقم جوالك.} other{لم يكتمل الدخول باستخدام {provider}. تأكد أن الجهاز مسجّل بحساب {provider}، أو ادخل برقم جوالك.}}'**
+  String signInAppleFailed(String gender, String provider);
+
+  /// The way back in the sheets of «طرق الدخول» and the unsent-changes question, and the back button's tooltip on the email sign-in screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get signInBack;
+
+  /// Small caption beside the arrow of the Google, Apple or email button on the sign-in after an expired session: the way that session signed in with, put first (D139).
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر دخول'**
+  String get signInLastUsed;
+
+  /// Error under the sign-in for any other refusal from Google's own sign-in on the phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لم يكتمل الدخول باستخدام {provider}. أعيدي المحاولة، أو ادخلي برقم جوالك.} other{لم يكتمل الدخول باستخدام {provider}. أعد المحاولة، أو ادخل برقم جوالك.}}'**
+  String signInNativeFailed(String gender, String provider);
+
+  /// Error under the sign-in when Google's or Apple's window was cut off (another app came up, the window could not open).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{انقطع الدخول باستخدام {provider} قبل أن يكتمل. أعيدي المحاولة، أو ادخلي برقم جوالك.} other{انقطع الدخول باستخدام {provider} قبل أن يكتمل. أعد المحاولة، أو ادخل برقم جوالك.}}'**
+  String signInNativeInterrupted(String gender, String provider);
+
+  /// Error under the sign-in when Google's window found no Google account on the phone (Android's «no credential»). Said on the phone, not by our server.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لم يجد {provider} حسابًا على هذا الجوال. أضيفي حسابك من إعدادات الجوال، أو ادخلي برقم جوالك.} other{لم يجد {provider} حسابًا على هذا الجوال. أضف حسابك من إعدادات الجوال، أو ادخل برقم جوالك.}}'**
+  String signInNativeNoAccount(String gender, String provider);
+
+  /// Error under the sign-in when Google refuses this build's setup (a missing client id, or the app's signing fingerprint not registered with Google). The reader can do nothing about it but use another way.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{الدخول باستخدام {provider} غير مكتمل الإعداد في هذه النسخة من التطبيق. ادخلي برقم جوالك أو بالبريد الإلكتروني.} other{الدخول باستخدام {provider} غير مكتمل الإعداد في هذه النسخة من التطبيق. ادخل برقم جوالك أو بالبريد الإلكتروني.}}'**
+  String signInNativeNotConfigured(String gender, String provider);
+
+  /// Error under the sign-in when Google's own sign-in could not reach Google.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لم نتمكن من الاتصال بـ{provider}. تحقّقي من الاتصال، أو ادخلي برقم جوالك.} other{لم نتمكن من الاتصال بـ{provider}. تحقّق من الاتصال، أو ادخل برقم جوالك.}}'**
+  String signInNativeOffline(String gender, String provider);
+
+  /// Error under the sign-in when Google or Apple answered without the proof the server needs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{وصل من {provider} رد لم نتمكن من قراءته. أعيدي المحاولة، أو ادخلي برقم جوالك.} other{وصل من {provider} رد لم نتمكن من قراءته. أعد المحاولة، أو ادخل برقم جوالك.}}'**
+  String signInNativeUnreadable(String gender, String provider);
+
+  /// Error under the sign-in when the phone's own services cannot run Google's or Apple's sign-in.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{هذا الجوال لا يتيح الدخول باستخدام {provider}. ادخلي برقم جوالك أو بالبريد الإلكتروني.} other{هذا الجوال لا يتيح الدخول باستخدام {provider}. ادخل برقم جوالك أو بالبريد الإلكتروني.}}'**
+  String signInNativeUnsupported(String gender, String provider);
+
+  /// The divider under the phone sign-in (features/auth/widgets/sign_in_alternatives.dart) before the Google and Apple circles and the email link (D139). Read by anyone signing in or saving a plan: a groom, a bride, a relative, a provider.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو'**
+  String get signInOr;
+
+  /// The retry action under methodsLoadFailed in «طرق الدخول».
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{أعيدي المحاولة} other{أعد المحاولة}}'**
+  String signInRetry(String gender);
+
+  /// The text link under the Google and Apple circles (D139): opens the email code screen. Also the title of that screen (features/auth/screens/email_sign_in_screen.dart).
+  ///
+  /// In ar, this message translates to:
+  /// **'الدخول بالبريد الإلكتروني'**
+  String get signInWithEmail;
+
+  /// The screen reader's label of the round Google and Apple buttons under the phone sign-in (D139; Apple on iOS only), and the label of the wide button when an expired session was a Google or Apple one. One button both signs in and makes the account.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة باستخدام {provider}'**
+  String signInWithProvider(String provider);
+
+  /// Under unlinkTitle: what untying does, before it is done.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لن تدخلي بها بعد ذلك، ويخرج حسابك من الأجهزة الأخرى. يبقى هذا الجوال داخلًا.} other{لن تدخل بها بعد ذلك، ويخرج حسابك من الأجهزة الأخرى. يبقى هذا الجوال داخلًا.}}'**
+  String unlinkBody(String gender);
+
+  /// The red button of the untie question.
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّ الربط'**
+  String get unlinkConfirm;
+
+  /// Title of the question before a way in is untied in «طرق الدخول».
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّ {method} من حسابك؟'**
+  String unlinkTitle(String method);
+
+  /// The other button of the question: nothing is saved, the sign-in screen stays, and signing in to the previous account sends the changes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ارجعي وادخلي بالحساب السابق} other{ارجع وادخل بالحساب السابق}}'**
+  String unsentSwitchBack(String gender);
+
+  /// The red button of the question: signs in and wipes the unsent changes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ادخلي وامسحي التغييرات} other{ادخل وامسح التغييرات}}'**
+  String unsentSwitchConfirm(String gender);
+
+  /// The first line of the question under unsentSwitchTitle: how many changes made on this phone for the previous account have not reached it.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا تغييرات لم تُرسل على هذا الجوال.} =1{على هذا الجوال تغيير واحد للحساب السابق لم يُرسل بعد.} =2{على هذا الجوال تغييران للحساب السابق لم يُرسلا بعد.} few{على هذا الجوال {count} تغييرات للحساب السابق لم تُرسل بعد.} many{على هذا الجوال {count} تغييرًا للحساب السابق لم يُرسل بعد.} other{على هذا الجوال {count} تغيير للحساب السابق لم يُرسل بعد.}}'**
+  String unsentSwitchCount(int count);
+
+  /// The second line of the question: what the sign-in does to them (the result rule, LANGUAGE.md §4.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{إن دخلتِ بهذا الحساب مُسحت من هذا الجوال، ولا يمكن التراجع عن ذلك.} other{إن دخلت بهذا الحساب مُسحت من هذا الجوال، ولا يمكن التراجع عن ذلك.}}'**
+  String unsentSwitchEffect(String gender);
+
+  /// Title of the question asked before a sign-in into another account wipes this phone's unsent changes (D139 (6)). Asked after the server answered and before anything is saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{تدخلين بحساب آخر؟} other{تدخل بحساب آخر؟}}'**
+  String unsentSwitchTitle(String gender);
 
   /// Title of a list's failed-read state (core/experience_v3/aarast_journey_states.dart, JourneyListState) when the screen does not name what it reads. «تحميلها» pointed at nothing on the screen. Read by anyone: a groom, a bride, a participant or a provider; the measured cause, when known, is the line under it.
   ///

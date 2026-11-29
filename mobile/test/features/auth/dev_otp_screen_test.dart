@@ -237,6 +237,7 @@ class _TestAuthRepository extends AuthRepository {
     required String phone,
     required String purpose,
     required String code,
+    SessionAdmission? admit,
   }) async {
     if (failVerify) {
       throw const ApiException('OTP code is invalid or expired');

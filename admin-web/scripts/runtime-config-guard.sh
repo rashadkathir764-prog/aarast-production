@@ -71,4 +71,16 @@ IFS="$old_ifs"
 [ "$cors_match" = true ] ||
   fail "ADMIN_PUBLIC_ORIGIN is not present in CORS_ORIGINS"
 
+FIREBASE_AUTH_SCRIPTS=''
+FIREBASE_AUTH_CONNECTIONS=''
+FIREBASE_AUTH_FRAME="'none'"
+if [ -n "${ADMIN_FIREBASE_PROJECT_ID:-}" ]; then
+  printf '%s\n' "$ADMIN_FIREBASE_PROJECT_ID" | grep -Eq '^[a-z][a-z0-9-]{4,28}[a-z0-9]$' ||
+    fail "ADMIN_FIREBASE_PROJECT_ID must be a Firebase project ID"
+  FIREBASE_AUTH_SCRIPTS='https://apis.google.com https://www.gstatic.com'
+  FIREBASE_AUTH_CONNECTIONS='https://identitytoolkit.googleapis.com https://securetoken.googleapis.com'
+  FIREBASE_AUTH_FRAME="https://${ADMIN_FIREBASE_PROJECT_ID}.firebaseapp.com"
+fi
+export FIREBASE_AUTH_SCRIPTS FIREBASE_AUTH_CONNECTIONS FIREBASE_AUTH_FRAME
+
 exec /docker-entrypoint.sh "$@"

@@ -953,8 +953,8 @@ void main() {
     // Looking first says what it risks.
     expect(find.textContaining('خطتك الآن على هذا الجوال فقط'), findsOneWidget);
     // Changed on purpose (UX critique): the app speaks to the reader, as
-    // the home's own «احفظ خطتك برقم جوالك» does.
-    expect(find.text('احفظ خطتك برقم جوالك'), findsOneWidget);
+    // the home's own «احفظ خطتك» does.
+    expect(find.text('احفظ خطتك'), findsOneWidget);
 
     await _tapKey(tester, 'ready-later');
     expect(find.text('opened:/home'), findsOneWidget);
@@ -1060,7 +1060,7 @@ void main() {
     final plans = _RecordingPlans(succeed: true);
     final storage = await _pump(tester, signedInPlans: plans);
     await _answerUpToReady(tester);
-    expect(find.text('احفظ خطتك برقم جوالك'), findsNothing);
+    expect(find.text('احفظ خطتك'), findsNothing);
     expect(find.byKey(const ValueKey('ready-later')), findsNothing);
 
     await _tap(tester, 'افتح خطتك');

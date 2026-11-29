@@ -21,7 +21,7 @@ const userRow = {
   email: null,
   passwordHash: null,
   appPasswordHash: null,
-  appAccountActivatedAt: null,
+  appAccountActivatedAt: now,
   appName: null,
   appEmail: null,
   appAvatarUrl: null,
@@ -67,6 +67,18 @@ test('an active, phone-verified account with a live application session gets its
   });
   assert.ok((sessionArgs.where.expiresAt as { gt: Date }).gt instanceof Date);
   assert.deepEqual(sessionArgs.select, { id: true });
+});
+
+test('an activated account with verified email can use its live session without a phone', async () => {
+  const { service } = harness({
+    ...userRow,
+    phone: null,
+    phoneVerifiedAt: null,
+    loginEmail: 'person@example.test',
+  }, { id: 'session-1' });
+  const user = await service.findRealtimeSessionUser('user-1', 'session-1');
+  assert.equal(user?.id, 'user-1');
+  assert.equal(user?.phone, null);
 });
 
 test('a disabled or unverified account, a missing account or a dead session holds no realtime channel', async () => {

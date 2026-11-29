@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/config/app_feature_flags.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/theme/aarast_design_tokens.dart';
 import '../../../core/theme/app_theme.dart';
@@ -351,13 +352,13 @@ class _LocalSyncNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final action = signedIn
         ? context.say('احفظها الآن', 'احفظيها الآن')
-        : context.say('احفظها برقمك', 'احفظيها برقمك');
+        : context.text.localPlanSaveShort(context.gender);
     return Center(
       child: AarastPressable(
         key: const Key('aarast-local-sync-action'),
         semanticLabel: signedIn
             ? context.say('احفظ خطتك في حسابك الآن', 'احفظي خطتك في حسابك الآن')
-            : context.say('احفظ خطتك برقم جوالك', 'احفظي خطتك برقم جوالك'),
+            : context.text.localPlanSaveLabel(context.gender),
         onTap: onSync,
         // RA-MO-27: the pill keeps its drawing, touched in a 48 band.
         child: ConstrainedBox(

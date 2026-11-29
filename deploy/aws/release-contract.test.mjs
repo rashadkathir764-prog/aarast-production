@@ -217,6 +217,113 @@ test('a key in SSM turns push on for its project, and a key of another project t
   assert.doesNotMatch(on.output + other.output, /service_account/);
 });
 
+/**
+ * Runs release_sign_in_env against a fake `aws` that answers each
+ * /aarast/sign-in/<name> from [params] (ParameterNotFound for the others,
+ * or AccessDenied for all when [denied]); prints what it exported.
+ */
+function signInEnv({ params = {}, denied = false }) {
+  const dir = mkdtempSync(join(tmpdir(), 'aarast-sign-in-'));
+  const slash = (path) => path.replace(/\\/g, '/');
+  try {
+    mkdirSync(join(dir, 'bin'));
+    mkdirSync(join(dir, 'params'));
+    writeFileSync(join(dir, '.env'), 'AWS_REGION=eu-central-1\n');
+    for (const [name, value] of Object.entries(params)) writeFileSync(join(dir, 'params', name), value);
+    writeFileSync(join(dir, 'bin', 'aws'), `#!/bin/bash
+while [ $# -gt 0 ]; do case "$1" in --name) name=$2; shift;; esac; shift; done
+${denied ? 'echo "An error occurred (AccessDeniedException) when calling GetParameter" >&2; exit 254' : ''}
+file="${slash(join(dir, 'params'))}/$(basename "$name")"
+[ -f "$file" ] || { echo "An error occurred (ParameterNotFound) when calling GetParameter" >&2; exit 254; }
+cat "$file"
+`);
+    chmodSync(join(dir, 'bin', 'aws'), 0o755);
+    const run = spawnSync('bash', ['-c', `set -euo pipefail
+. "${slash(join(root, 'deploy/aws/host/release-lib.sh'))}"
+env_file="${slash(join(dir, '.env'))}"
+release_sign_in_env
+echo "G=\${AUTH_GOOGLE_CLIENT_IDS:-} E=\${AUTH_EMAIL_FROM:-} S=\${AUTH_EMAIL_SMTP_URL:+set} A=\${AUTH_APPLE_CLIENT_ID:-} K=\${AUTH_APPLE_PRIVATE_KEY:-}"`], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${join(dir, 'bin')}${process.platform === 'win32' ? ';' : ':'}${process.env.PATH}` },
+    });
+    return { status: run.status, output: run.stdout + run.stderr };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+const googleIds = '123456789012-abcdef.apps.googleusercontent.com,123456789012-web_0.apps.googleusercontent.com';
+// A PEM's shape around a dummy body, assembled here: written whole in the
+// source it reads as a leaked key to the secret scan (gitleaks).
+const pemMarker = (edge) => `-----${edge} ${'PRIVATE'} KEY-----`;
+const dummyPem = (newline) => [pemMarker('BEGIN'), 'AAAA', pemMarker('END')].join(newline);
+const apple = {
+  'apple-client-id': 'com.aarast.app', 'apple-team-id': 'TEAM123456', 'apple-key-id': 'KEY1234567',
+  'apple-private-key': dummyPem('\n'), 'apple-token-key': Buffer.from('dummy').toString('base64'),
+};
+
+test('D139: with nothing in SSM only the phone is offered, and the release goes on', () => {
+  const run = signInEnv({});
+  assert.equal(run.status, 0, run.output);
+  assert.match(run.output, /sign-in ways: phone\n/);
+  assert.match(run.output, /G= E= S= A= K=$/m);
+});
+
+test('D139: Google takes its client IDs from SSM, and a malformed list stops the release', () => {
+  const on = signInEnv({ params: { 'google-client-ids': ` ${googleIds.replace(',', ', ')}\n` } });
+  assert.equal(on.status, 0, on.output);
+  assert.match(on.output, /sign-in ways: phone, google\n/);
+  assert.ok(on.output.includes(`G=${googleIds} `), on.output);
+  const bad = signInEnv({ params: { 'google-client-ids': 'my-google-app' } });
+  assert.notEqual(bad.status, 0, bad.output);
+  assert.match(bad.output, /FAIL: SSM \/aarast\/sign-in\/google-client-ids is not a comma-separated list/);
+  assert.doesNotMatch(bad.output, /G=/, 'nothing after the refusal runs');
+});
+
+test('D139: the email code needs both its SMTP and sender settings, and its secret is never printed', () => {
+  const smtp = 'smtps://aarast:s3cret-pass@smtp.example.com:465';
+  const on = signInEnv({ params: { 'email-smtp-url': smtp, 'email-from': 'Aarast <no-reply@aarast.app>' } });
+  assert.equal(on.status, 0, on.output);
+  assert.match(on.output, /sign-in ways: phone, email\n/);
+  assert.match(on.output, /E=Aarast <no-reply@aarast\.app> S=set /);
+  assert.doesNotMatch(on.output, /s3cret-pass/);
+  for (const params of [{ 'email-smtp-url': smtp }, { 'email-from': 'no-reply@aarast.app' }]) {
+    const half = signInEnv({ params });
+    assert.notEqual(half.status, 0, half.output);
+    assert.match(half.output, /FAIL: the email sign-in is half set in SSM/);
+  }
+  const plain = signInEnv({ params: { 'email-smtp-url': 'http://smtp.example.com', 'email-from': 'no-reply@aarast.app' } });
+  assert.notEqual(plain.status, 0, plain.output);
+  assert.match(plain.output, /must start with smtps:\/\//);
+});
+
+test('D139: Apple takes all five of its settings or none, and its key keeps its lines as \\n', () => {
+  const on = signInEnv({ params: apple });
+  assert.equal(on.status, 0, on.output);
+  assert.match(on.output, /sign-in ways: phone, apple\n/);
+  assert.ok(on.output.includes(`K=${dummyPem('\\n')}`), on.output);
+  const { 'apple-key-id': _key, ...four } = apple;
+  const half = signInEnv({ params: four });
+  assert.notEqual(half.status, 0, half.output);
+  assert.match(half.output, /FAIL: Apple sign-in is half set in SSM \(4 of its 5 settings/);
+});
+
+test('D139: a parameter SSM refuses to read (not merely absent) stops the release', () => {
+  const run = signInEnv({ denied: true });
+  assert.notEqual(run.status, 0, run.output);
+  assert.match(run.output, /FAIL: SSM \/aarast\/sign-in\/google-client-ids could not be read \(.*AccessDenied/);
+});
+
+test('D139: every release start reads the sign-in settings right after the push key', () => {
+  for (const script of ['deploy', 'rollback', 'restore']) {
+    const text = read(`deploy/aws/host/${script}.sh`);
+    assert.match(text, /^release_push_env\nrelease_sign_in_env\n/m, `${script}.sh`);
+  }
+  const compose = read('deploy/aws/compose.yml');
+  for (const name of ['AUTH_GOOGLE_CLIENT_IDS', 'AUTH_EMAIL_SMTP_URL', 'AUTH_EMAIL_FROM', 'AUTH_APPLE_CLIENT_ID',
+    'AUTH_APPLE_TEAM_ID', 'AUTH_APPLE_KEY_ID', 'AUTH_APPLE_PRIVATE_KEY', 'AUTH_APPLE_TOKEN_KEY']) {
+    assert.match(compose, new RegExp(`${name}: \\$\\{${name}:-\\}`), name);
+  }
+});
+
 test('the backend gets the expected Firebase project from the host env file', () => {
   const compose = read('deploy/aws/compose.yml');
   assert.match(compose, /FIREBASE_EXPECTED_PROJECT_ID: \$\{FIREBASE_EXPECTED_PROJECT_ID:-\}/);
@@ -225,7 +332,7 @@ test('the backend gets the expected Firebase project from the host env file', ()
 test('the AWS PowerShell scripts parse', () => {
   const probe = spawnSync('pwsh', ['-NoProfile', '-Command', '$PSVersionTable.PSVersion.Major'], { encoding: 'utf8' });
   if (probe.error) return; // no pwsh on this machine
-  for (const script of ['release', 'go-live', 'rollback', 'restore']) {
+  for (const script of ['release', 'go-live', 'rollback', 'restore', 'sign-in-settings']) {
     const run = spawnSync('pwsh', ['-NoProfile', '-Command',
       `$e=$null;[void][System.Management.Automation.Language.Parser]::ParseFile('${join(root, `deploy/aws/${script}.ps1`)}',[ref]$null,[ref]$e);if($e){$e|%{$_.Message};exit 1}`],
     { encoding: 'utf8' });

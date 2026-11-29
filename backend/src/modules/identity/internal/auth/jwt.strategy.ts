@@ -7,6 +7,7 @@ import { resolveJwtSessionScope } from '../../public/access-token-scope';
 import { AuthenticatedUser } from '../../public/identity-session.types';
 import { JwtPayload } from '../../public/jwt-payload.interface';
 import { toAuthenticatedUser } from '../../public/safe-user';
+import { canStartAccountSession } from './account-sign-in-policy';
 import { jwtVerificationKey } from './jwt-keys';
 import { findJwtSessionRows } from '../../infrastructure/jwt-session.repository';
 
@@ -49,9 +50,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     if (
       !user ||
-      user.status === 'DISABLED' ||
-      !user.phoneVerifiedAt ||
-      (!isAdminSession && !user.appAccountActivatedAt) ||
+      !canStartAccountSession(user, isAdminSession) ||
       !session
     ) {
       throw new UnauthorizedException('User not found, disabled, or unverified');

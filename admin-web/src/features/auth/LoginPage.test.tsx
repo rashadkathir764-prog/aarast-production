@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   login: vi.fn(),
   verifyMfa: vi.fn(),
   cancelMfa: vi.fn(),
+  getMethods: vi.fn(),
   challenge: null as null | { challengeToken: string; delivery: string },
 }));
 
@@ -17,6 +18,10 @@ vi.mock('./transport', () => ({
   requestAdminPasswordReset: mocks.requestReset,
   verifyAdminPasswordReset: mocks.verifyReset,
   confirmAdminPasswordReset: mocks.confirmReset,
+}));
+
+vi.mock('./admin-methods', () => ({
+  getAdminMethods: mocks.getMethods,
 }));
 
 vi.mock('./AuthProvider', () => ({
@@ -40,7 +45,7 @@ function renderPage() {
 }
 
 async function openRecoveryCode(phone = '777123456') {
-  fireEvent.change(screen.getByLabelText('رقم الهاتف'), {
+  fireEvent.change(screen.getByLabelText('رقم الجوال'), {
     target: { value: phone },
   });
   fireEvent.click(screen.getByRole('button', { name: 'نسيت كلمة المرور؟' }));
@@ -70,6 +75,7 @@ function choosePassword(password: string, confirmation = password) {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.challenge = null;
+  mocks.getMethods.mockRejectedValue(new Error('Method discovery unavailable'));
   mocks.requestReset.mockResolvedValue({
     accepted: true,
     challengeToken: 'a'.repeat(64),
@@ -79,6 +85,29 @@ beforeEach(() => {
   });
   mocks.verifyReset.mockResolvedValue(undefined);
   mocks.confirmReset.mockResolvedValue(undefined);
+});
+
+describe('social sign-in availability', () => {
+  // D139: a method the server does not offer is not drawn at all; a disabled
+  // «غير متاح حاليًا» button only told the administrator what he cannot do.
+  it('hides providers the server does not offer and keeps phone login reachable', async () => {
+    mocks.getMethods.mockResolvedValue({ email: false, firebase: null });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'الدخول برقم الجوال' }));
+    expect(screen.queryByRole('button', { name: /Apple/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Google/ })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('رقم الجوال')).toBeVisible();
+    expect(screen.getByLabelText('كلمة المرور')).toBeVisible();
+  });
+
+  it('shows Google when configured and leaves Apple out until it is', async () => {
+    mocks.getMethods.mockResolvedValue({ email: false, firebase: { google: true, apple: false } });
+    renderPage();
+    expect(await screen.findByRole('button', {
+      name: 'المتابعة باستخدام Google',
+    })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: /Apple/ })).not.toBeInTheDocument();
+  });
 });
 
 describe('remembering this computer (RA-AD-11, D97)', () => {
@@ -146,7 +175,7 @@ describe('admin login surface', () => {
 describe('admin password recovery', () => {
   it('clears the existing login password as soon as recovery starts', () => {
     renderPage();
-    fireEvent.change(screen.getByLabelText('رقم الهاتف'), {
+    fireEvent.change(screen.getByLabelText('رقم الجوال'), {
       target: { value: '777123456' },
     });
     fireEvent.change(screen.getByLabelText('كلمة المرور'), {
@@ -221,7 +250,7 @@ describe('admin password recovery', () => {
         'تغيّرت كلمة المرور وأُلغيت الجلسات السابقة. سجّل الدخول بكلمة المرور الجديدة.',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('رقم الهاتف')).toHaveValue('777123456');
+    expect(screen.getByLabelText('رقم الجوال')).toHaveValue('777123456');
     expect(screen.queryByLabelText('كلمة المرور الجديدة')).not.toBeInTheDocument();
   });
 

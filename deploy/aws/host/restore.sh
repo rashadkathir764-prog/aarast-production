@@ -43,6 +43,7 @@ incoming=${db}_restore_incoming
 kept=${db}_before_restore_$(date -u +%Y%m%dT%H%M%SZ)
 
 release_push_env
+release_sign_in_env
 cd "/opt/aarast/releases/$current/deploy/aws"
 export AARAST_RELEASE=$current
 admin() { dc exec -T postgres sh -c 'PGOPTIONS="-c client_min_messages=warning" psql -q -tA -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -c "$1"' sh "$1"; }

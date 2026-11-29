@@ -3,6 +3,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../auth/auth_api.dart' show AuthController;
 import '../../onboarding/onboarding_api.dart'
     show GuestOnboardingStorage, GuestPersona;
@@ -31,9 +32,9 @@ class PhonePlanKeptStrip extends StatelessWidget {
         final kept = storage.keptForOwnerBy(accountUserId);
         if (kept == null) return const SizedBox.shrink();
         final bride = kept.ownerPersona == GuestPersona.bride;
-        final words = bride
-            ? 'على هذا الجوال خطة العروس. تحفظها هي برقمها.'
-            : 'على هذا الجوال خطة العريس. يحفظها هو برقمه.';
+        final words = context.text.otherSidePlanStrip(
+          bride ? 'bride' : 'groom',
+        );
         return Padding(
           key: const ValueKey('phone-plan-kept-strip'),
           padding: const EdgeInsetsDirectional.fromSTEB(

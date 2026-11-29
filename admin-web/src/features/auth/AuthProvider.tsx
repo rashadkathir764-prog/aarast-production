@@ -23,6 +23,7 @@ type AuthContextValue = {
   error: string | null;
   challenge: AdminLoginChallenge | null;
   login: (phone: string, password: string) => Promise<void>;
+  beginMethodLogin: (start: () => Promise<AdminLoginChallenge | null>) => Promise<void>;
   verifyMfa: (code: string, rememberDevice?: boolean) => Promise<void>;
   cancelMfa: () => void;
   logout: () => Promise<void>;
@@ -113,6 +114,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [challenge]);
 
+  const beginMethodLogin = useCallback(async (start: () => Promise<AdminLoginChallenge | null>) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const next = await start();
+      if (next) setChallenge(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'لم نتمكن من بدء الدخول إلى الإدارة.');
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   const cancelMfa = useCallback(() => {
     setChallenge(null);
     setError(null);
@@ -134,6 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       error,
       challenge,
       login,
+      beginMethodLogin,
       verifyMfa,
       cancelMfa,
       logout,
@@ -144,6 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       error,
       challenge,
       login,
+      beginMethodLogin,
       verifyMfa,
       cancelMfa,
       logout,

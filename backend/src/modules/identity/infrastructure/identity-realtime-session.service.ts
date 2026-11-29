@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { AuthSessionScope, UserStatus } from '@prisma/client';
+import { AuthSessionScope } from '@prisma/client';
 import { PrismaService } from '../../../platform/database/prisma.service';
 import type { IdentityRealtimeSessionPort } from '../public/identity-realtime-session.port';
 import type { AuthenticatedUser } from '../public/identity-session.types';
+import { canStartAccountSession } from '../internal/auth/account-sign-in-policy';
 import { toAuthenticatedUser } from '../public/safe-user';
 
 @Injectable()
@@ -21,10 +22,9 @@ export class IdentityRealtimeSessionService
     ]);
     if (
       !user ||
-      user.status === UserStatus.DISABLED ||
+      !canStartAccountSession(user, false) ||
       // D63: an account waiting out its deletion holds no live channel.
       user.deletionScheduledFor != null ||
-      !user.phoneVerifiedAt ||
       !live
     ) {
       return null;

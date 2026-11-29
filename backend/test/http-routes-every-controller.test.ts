@@ -36,8 +36,8 @@ const GUARDS = '__guards__';
 const BODY = 3; // RouteParamtypes.BODY
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'ALL', 'OPTIONS', 'HEAD'];
 
-const SESSION_GUARDS = new Set(['JwtAuthGuard', 'JwtSessionGuard']);
-const ADMIN_GUARDS = new Set(['AdminGuard', 'AdminPermissionGuard']);
+const SESSION_GUARDS = new Set(['JwtAuthGuard', 'JwtSessionGuard', 'AdminJwtGuard']);
+const ADMIN_GUARDS = new Set(['AdminGuard', 'AdminPermissionGuard', 'AdminJwtGuard']);
 const REAL_GUARDS = new Set([...SESSION_GUARDS, ...ADMIN_GUARDS]);
 
 type Ctor = new (...args: never[]) => object;
@@ -112,6 +112,8 @@ function routesOf(controller: Ctor): Route[] {
 // own. It is written out, so a route that loses its guard (or a new one that
 // never had it) fails the test below until someone decides it is public.
 const PUBLIC_ROUTES = new Set(`
+GET /api/v1/auth/admin/methods
+GET /api/v1/auth/methods
 GET /api/v1/catalogs/bootstrap
 GET /api/v1/cities
 GET /api/v1/data-exports/:token
@@ -137,12 +139,18 @@ GET /ready
 GET /ready/core
 POST /api/v1/auth/admin/login
 POST /api/v1/auth/admin/login/complete
+POST /api/v1/auth/admin/login/email
+POST /api/v1/auth/admin/login/email/code
+POST /api/v1/auth/admin/login/provider
 POST /api/v1/auth/admin/logout
 POST /api/v1/auth/admin/password-reset/confirm
 POST /api/v1/auth/admin/password-reset/request
 POST /api/v1/auth/admin/password-reset/verify
 POST /api/v1/auth/admin/refresh
+POST /api/v1/auth/email/code
+POST /api/v1/auth/email/verify
 POST /api/v1/auth/login
+POST /api/v1/auth/provider
 POST /api/v1/auth/otp/request
 POST /api/v1/auth/otp/verify
 POST /api/v1/auth/password-reset/confirm

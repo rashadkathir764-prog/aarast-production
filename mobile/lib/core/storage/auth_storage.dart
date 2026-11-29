@@ -59,6 +59,16 @@ class AuthStorage {
 
   Future<void> forgetCodeRequest() => _preferences.remove(_codeRequestKey);
 
+  static const _signInMethodKey = 'aarast_sign_in_method';
+
+  /// D139: how this phone last signed in (`phone`, `google`, `apple` or
+  /// `email`), so the sign-in after an expired session puts that way first.
+  /// The method's name only, never the address or the number.
+  Future<void> rememberSignInMethod(String method) =>
+      _preferences.setString(_signInMethodKey, method);
+
+  String? readSignInMethod() => _preferences.getString(_signInMethodKey);
+
   /// When provided (production wiring in main.dart), the access token lives
   /// in the OS keystore. Without it (widget tests), the legacy
   /// SharedPreferences location is used so tests need no platform channels.

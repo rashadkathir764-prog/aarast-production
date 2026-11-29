@@ -27,6 +27,7 @@ import {
   WeddingPlanStatus,
 } from "@prisma/client";
 import { MarketplaceService } from "../../src/marketplace/marketplace.service";
+import { toAuthenticatedUser } from "../../src/modules/identity/public/safe-user";
 import { PermissionService } from "../../src/modules/collaboration/internal/permission.service";
 import { ownerPorts, contributionHistoryService, marketplaceService } from "./support/owner-ports";
 import { buildContributionSnapshot } from "../../src/modules/collaboration/public/contribution-snapshot.builder";
@@ -71,16 +72,11 @@ const notifications = {
   ) => input,
 };
 
-function authenticatedUser(user: {
-  id: string;
-  name: string;
-  phone: string | null;
-}) {
-  return {
-    id: user.id,
-    name: user.name,
-    phone: user.phone,
-  } as any;
+// The session's identity as the JWT strategy builds it from the account's
+// row. A hand-picked { id, name, phone } left out the verified number,
+// which D139 (4) now asks before a quote request (PHONE_REQUIRED).
+function authenticatedUser(user: Parameters<typeof toAuthenticatedUser>[0]) {
+  return toAuthenticatedUser(user);
 }
 
 function marketplace(): MarketplaceService {

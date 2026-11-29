@@ -127,9 +127,10 @@ test('the security prerequisites project the overrides and accept only the appro
     checker.R12C_PACKAGE_LOCK_SHA256,
     checker.V1_ASSISTANT_PACKAGE_LOCK_SHA256,
     checker.V1_RELEASE_PACKAGE_LOCK_SHA256,
+    checker.V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
     checker.PINNED_PACKAGE_LOCK_SHA256,
   ]);
-  assert.equal(new Set(checker.PACKAGE_LOCK_LINEAGE).size, 5);
+  assert.equal(new Set(checker.PACKAGE_LOCK_LINEAGE).size, 6);
   for (const value of ['5.0.9', '5.0.11', '^5.0.12', undefined]) {
     const copy = structuredClone(packageJson);
     if (value === undefined) delete copy.overrides['brace-expansion']; else copy.overrides['brace-expansion'] = value;

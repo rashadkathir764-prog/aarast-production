@@ -14,6 +14,7 @@ import {
 } from '../../../../platform/config/runtime-environment';
 import { PrismaService } from '../../../../platform/database/prisma.service';
 import { otpMinutesWords } from '../../../../platform/otp-transport/otp-delivery';
+import { SIGN_IN_COPY, type AccountEmailCodeUse } from '../../../../shared-kernel/copy/sign-in.ar';
 import { otpDeliveryUnavailableError } from '../../public/auth-error';
 import type { OtpDispatchContext } from '../../public/identity-auth.port';
 import type { OtpCapacity } from '../../public/otp-capacity.port';
@@ -116,8 +117,108 @@ export class OtpDispatchQuotaService {
   ) {}
 
   async consume(phone: string, context: OtpDispatchContext = {}): Promise<void> {
-    const policies = this.policies(phone, context.ip, context.device);
+    return this.consumePolicies(this.policies(phone, context.ip, context.device));
+  }
 
+  /**
+   * D139: one email code's request and its mail, counted together: what is
+   * asked (`emailRequestPolicies`) and the service's day of mail
+   * (`emailServicePolicy`). The administration's sign-in counts the two
+   * apart (`consumeEmailRequest`, then `consumeEmailSend` only when a mail
+   * is sent), so its answer is the same for a registered address and any
+   * other.
+   */
+  consumeEmail(email: string, purpose: AccountEmailCodeUse, context: OtpDispatchContext): Promise<void> {
+    return this.consumePolicies([
+      ...this.emailRequestPolicies(email, purpose, context),
+      this.emailServicePolicy(),
+    ]);
+  }
+
+  /** The request's own allowances, spent whether or not a mail follows. */
+  consumeEmailRequest(email: string, purpose: AccountEmailCodeUse, context: OtpDispatchContext): Promise<void> {
+    return this.consumePolicies(this.emailRequestPolicies(email, purpose, context));
+  }
+
+  /** The service's day of mail, spent only by a mail that is sent. */
+  consumeEmailSend(): Promise<void> {
+    return this.consumePolicies([this.emailServicePolicy()]);
+  }
+
+  /**
+   * D139: a mailbox's allowance, per use, so one use spent (a stranger
+   * asking deletion codes for someone's address, say) never closes another
+   * (its owner's sign-in). A day:
+   * - sign-in 10, as a number's own day of WhatsApp codes (D112);
+   * - deletion 5: asked once, five covering a lost mail and a retry;
+   * - link 5: a mailbox is linked once;
+   * - the administration's sign-in 10: staff sign in on a few devices a day;
+   * - the administration's link 5, as the application's.
+   */
+  static readonly emailPurposeDailyLimit: Readonly<Record<AccountEmailCodeUse, number>> = {
+    login: 10,
+    delete: 5,
+    link: 5,
+    'admin-login': 10,
+    'admin-link': 5,
+  };
+
+  /**
+   * One network's allowance across every mailbox and use: 10 in ten minutes
+   * and 50 a day, the WhatsApp codes' address ceiling (D92, RA-BE-144),
+   * because a mobile network gives one address to many people.
+   */
+  static readonly emailAddressTenMinuteLimit = 10;
+  static readonly emailAddressDailyLimit = 50;
+
+  /**
+   * The service's day of mail, protecting the sender's standing with its
+   * provider. An address spends 50 at most, so ten addresses spend 500, a
+   * quarter of it; closing the mail for everyone takes 40 networks (an IPv6
+   * one counted by its /64, RA-BE-55). It was 300 beside 30 an address: ten
+   * addresses closed it for everyone in a day.
+   */
+  static readonly emailServiceDailyLimit = 2000;
+
+  private emailRequestPolicies(
+    email: string,
+    purpose: AccountEmailCodeUse,
+    context: OtpDispatchContext,
+  ): OtpQuotaPolicy[] {
+    const day = 24 * 60 * 60_000;
+    const ip = otpIpSubject(context.ip) ?? 'no-address';
+    const mailbox = JSON.stringify([purpose, email]);
+    const network = otpLimitRefusal('AUTH_EMAIL_CODE_LIMIT', SIGN_IN_COPY.emailLimit.network);
+    return [
+      {
+        scope: 'EMAIL_COOLDOWN', subject: mailbox, limit: 1, windowMs: 60_000,
+        refusal: otpLimitRefusal('AUTH_EMAIL_CODE_LIMIT', null),
+      },
+      {
+        scope: 'EMAIL_PURPOSE_DAY', subject: mailbox,
+        limit: OtpDispatchQuotaService.emailPurposeDailyLimit[purpose], windowMs: day,
+        refusal: otpLimitRefusal('AUTH_EMAIL_CODE_LIMIT', SIGN_IN_COPY.emailLimit.mailbox),
+      },
+      {
+        scope: 'EMAIL_IP_TEN_MIN', subject: ip,
+        limit: OtpDispatchQuotaService.emailAddressTenMinuteLimit, windowMs: 10 * 60_000, refusal: network,
+      },
+      {
+        scope: 'EMAIL_IP_DAY', subject: ip,
+        limit: OtpDispatchQuotaService.emailAddressDailyLimit, windowMs: day, refusal: network,
+      },
+    ];
+  }
+
+  private emailServicePolicy(): OtpQuotaPolicy {
+    return {
+      scope: 'EMAIL_GLOBAL_DAY', subject: 'aarast-email-otp',
+      limit: OtpDispatchQuotaService.emailServiceDailyLimit, windowMs: 24 * 60 * 60_000,
+      refusal: otpLimitRefusal('AUTH_EMAIL_CODE_LIMIT', SIGN_IN_COPY.emailLimit.service),
+    };
+  }
+
+  private async consumePolicies(policies: OtpQuotaPolicy[]): Promise<void> {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
         await consumeOtpDispatchQuotaAttempt(

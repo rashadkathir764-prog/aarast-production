@@ -128,9 +128,11 @@ void main() {
 
   test('what always comes, by reader', () {
     final always = _coverage().always;
+    // D139 (5): a way in tied or untied reaches every account's owner.
     expect(
       coverageAlwaysLine(always, _groom),
-      'تصلك دائمًا: الدعوات وملخص ردود الضيوف.',
+      'تصلك دائمًا: الدعوات، وملخص ردود الضيوف، وربط طريقة دخول بحسابك أو '
+      'فكّها.',
     );
     // The guests follow the plan's side, not the reader (LANGUAGE.md §3).
     expect(
@@ -143,16 +145,18 @@ void main() {
           bridePlan: true,
         ),
       ),
-      'تصلك دائمًا: الدعوات وملخص ردود الضيفات.',
+      'تصلك دائمًا: الدعوات، وملخص ردود الضيفات، وربط طريقة دخول بحسابك أو '
+      'فكّها.',
     );
     expect(
       coverageAlwaysLine(always, _participant),
       'تصلك دائمًا: الدعوات، وملخص ردود الضيوف، وتغيّر صلاحياتك في الخطة، '
-      'وتوقّف الخطة أو عودتها.',
+      'وتوقّف الخطة أو عودتها، وربط طريقة دخول بحسابك أو فكّها.',
     );
     expect(
       coverageAlwaysLine(always, NoticeReader.provider),
-      'تصلك دائمًا: قرارات الفريق على ملفك وصورك وتغيّر ظهورك المميّز.',
+      'تصلك دائمًا: قرارات الفريق على ملفك وصورك، وتغيّر ظهورك المميّز، '
+      'وربط طريقة دخول بحسابك أو فكّها.',
     );
   });
 

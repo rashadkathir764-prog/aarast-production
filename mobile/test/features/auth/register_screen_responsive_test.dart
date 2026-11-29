@@ -44,6 +44,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('register-login')), findsOneWidget);
+    // D139: the other ways in are read from the server under the form;
+    // that read ends before the test does.
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 
@@ -201,8 +204,14 @@ void main() {
         find.textContaining('كلمة المرور', skipOffstage: false),
         findsNothing,
       );
+      // D139 (layout C): the main button is under the field, in the page's
+      // scroll.
       final submit = find.byKey(const ValueKey('register-submit'));
-      await tester.ensureVisible(submit);
+      await tester.scrollUntilVisible(
+        submit,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(
         find.descendant(of: submit, matching: find.text('أرسل الرمز')),
         findsOneWidget,

@@ -33,6 +33,7 @@ done
 echo "rolling back from ${current:-nothing} to $target"
 [ -n "$current" ] || { echo "FAIL: no live release is recorded, so its migrations cannot be read; nothing was changed" >&2; exit 1; }
 release_push_env
+release_sign_in_env
 cd "$tree/deploy/aws"
 # The migrations the database has applied, read from the live database itself.
 export AARAST_RELEASE=$current

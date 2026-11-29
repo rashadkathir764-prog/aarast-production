@@ -207,6 +207,7 @@ class _FailingAuthRepository extends AuthRepository {
   Future<AuthResponse> login({
     required String phone,
     required String password,
+    SessionAdmission? admit,
   }) async {
     throw loginFailure ?? StateError('loginFailure was not configured');
   }
@@ -217,6 +218,7 @@ class _FailingAuthRepository extends AuthRepository {
     required String phone,
     String? otpCode,
     String? phoneProof,
+    SessionAdmission? admit,
   }) async {
     throw registerFailure ?? StateError('registerFailure was not configured');
   }
@@ -226,6 +228,7 @@ class _FailingAuthRepository extends AuthRepository {
     required String phone,
     required String purpose,
     required String code,
+    SessionAdmission? admit,
   }) async {
     throw verifyFailure ?? StateError('verifyFailure was not configured');
   }

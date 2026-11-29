@@ -7,6 +7,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/network/api_client.dart' show ApiClient;
 import '../../../core/offline/offline_sync_service.dart';
 import '../../../core/push/push_permission_moment.dart';
@@ -944,7 +945,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
         signedIn: _isAuthenticated(),
         saving: _saving,
         error: _error,
-        onSaveWithPhone: () => _keepOnPhone(AppRouter.register, over: true),
+        onSavePlan: () => _keepOnPhone(AppRouter.register, over: true),
         onLookFirst: () => _keepOnPhone(AppRouter.home),
         onOpenPlan: _createAccountPlan,
         onBack: _back,

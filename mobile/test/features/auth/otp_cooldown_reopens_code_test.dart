@@ -233,5 +233,6 @@ class _ScriptedRepository extends AuthRepository {
     required String phone,
     required String purpose,
     required String code,
+    SessionAdmission? admit,
   }) async => OtpVerifyResult(verified: true, phone: phone, purpose: purpose);
 }

@@ -440,9 +440,9 @@ for (const forbidden of ["localStorage", "sessionStorage", "document.cookie", "c
   assert.doesNotMatch(downloadJs, new RegExp(forbidden.replace(/[.(]/g, "\\$&")));
 }
 
-// Q-52 (أ, D124), RA-OP-21: the account's deletion without the app, on the
-// site itself: the registered number gets a WhatsApp code, and the page sends
-// it with the number to the API on its own origin. No <form> (the CSP forbids
+// Q-52 (أ, D124), RA-OP-21, D134: request account deletion on the site using
+// the verified sign-in email or a WhatsApp code to the registered number.
+// The page sends the proof to the API on its own origin. No <form> (the CSP forbids
 // a form post), no inline script or style, and nothing kept on the device.
 const deleteHtml = read("delete-account.html");
 const deleteJs = read("delete-account.js");
@@ -463,7 +463,11 @@ assert.doesNotMatch(deleteHtml, /<form/i, "The page asks by fetch; CSP forbids f
 assert.doesNotMatch(deleteHtml, /<script(?![^>]*\bsrc=)[^>]*>[\s\S]*<\/script>/i, "Inline scripts are forbidden by CSP.");
 assert.doesNotMatch(deleteHtml, /style=/i, "CSP forbids inline styles.");
 assert.match(deleteHtml, /30 يومًا/);
-assert.match(deleteHtml, /بالدخول إليه من التطبيق بنفس الرقم/);
+assert.match(deleteHtml, /البريد الموثّق في طرق الدخول أو إلى واتساب الرقم المسجّل/);
+assert.match(deleteHtml, /يعود الحساب كما كان بالدخول إليه من التطبيق/);
+// D139: an account by Google or Apple alone has neither a verified email nor
+// a number to receive the code, so the page names its way (Google Play).
+assert.match(deleteHtml, /حسابك بـGoogle أو Apple وحدهما/);
 assert.match(deleteHtml, /href="\/privacy"/);
 // The reader's gender is not known here: no masculine imperative.
 const masculineImperative = /(?:^|[\s«"'(>])(?:اكتب|أدخل|ادخل|اضغط|أرسل|حاول|تأكد|جرّب)(?=[\s.،؛»"')<]|$)/m;

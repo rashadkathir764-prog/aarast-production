@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -135,6 +135,10 @@ class GuestOnboardingStorage {
   /// Changes whenever that answer is given, taken back, or the plan goes.
   final ValueNotifier<int> keptForOwner = ValueNotifier(0);
 
+  /// Raised only when the owner explicitly reopens the choice. Clearing a
+  /// saved draft must let its migration finish opening the account plan.
+  final ValueNotifier<int> keptPlanReviewRequested = ValueNotifier(0);
+
   Future<void> keepForOwner({
     required String accountUserId,
     required String guestPlanId,
@@ -175,6 +179,7 @@ class GuestOnboardingStorage {
   Future<void> askAgainAboutKeptPlan() async {
     await _preferences.remove(keptForOwnerKey);
     keptForOwner.value += 1;
+    keptPlanReviewRequested.value += 1;
   }
 
   /// RA-BE-65: which save into the account the plan on this phone is on. The

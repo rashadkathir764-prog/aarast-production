@@ -63,6 +63,9 @@ export interface AccountDeletionRow {
   role: UserRole;
   name: string;
   phone: string | null;
+  // D139: the mailbox whose challenges go, and Apple's credential to revoke.
+  loginEmail: string | null;
+  appleRevocationCredential: string | null;
   persona: WeddingPersona | null;
   deletionRequestedAt: Date | null;
   deletionScheduledFor: Date | null;
@@ -71,7 +74,7 @@ export interface AccountDeletionRow {
 export function lockUserForAccountDeletion(tx: Prisma.TransactionClient, userId: string) {
   return tx.$queryRaw<AccountDeletionRow[]>(
     Prisma.sql`
-      SELECT "id", "role", "name", "phone", "persona",
+      SELECT "id", "role", "name", "phone", "persona", "loginEmail", "appleRevocationCredential",
              "deletionRequestedAt", "deletionScheduledFor"
       FROM "User"
       WHERE "id" = ${userId}
@@ -183,6 +186,7 @@ export function deleteApplicationOtpCodesByPhone(
           OtpPurpose.RESET_PASSWORD,
           OtpPurpose.CURRENT_PHONE_PROOF,
           OtpPurpose.ACCOUNT_DELETION_WEB,
+          OtpPurpose.ACCOUNT_METHOD,
         ],
       },
     },
@@ -193,6 +197,10 @@ export function deleteApplicationRefreshTokens(tx: Prisma.TransactionClient, use
   return tx.refreshToken.deleteMany({
     where: { userId, scope: AuthSessionScope.APPLICATION },
   });
+}
+
+export function deleteAccountEmailChallenges(tx: Prisma.TransactionClient, keys: string[]) {
+  return tx.emailAuthChallenge.deleteMany({ where: { key: { in: keys } } });
 }
 
 export function deleteAccountUser(tx: Prisma.TransactionClient, userId: string) {
@@ -232,6 +240,13 @@ export function clearAdministratorApplicationIdentity(
       onboardingPath: null,
       persona: null,
       onboardingCompletedAt: null,
+      // D139: the application identity's own sign-in methods go with it
+      // (Apple's credential is revoked by the caller first); the
+      // administrator's methods (`admin*`) are the administration's.
+      googleSubject: null,
+      appleSubject: null,
+      appleRevocationCredential: null,
+      loginEmail: null,
       // D63: the application identity's request is fulfilled.
       deletionRequestedAt: null,
       deletionScheduledFor: null,

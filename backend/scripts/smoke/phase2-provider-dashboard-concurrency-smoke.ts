@@ -26,6 +26,7 @@ import {
   WeddingPlanStatus,
 } from "@prisma/client";
 import { ProviderDashboardService } from "../../src/provider-dashboard/provider-dashboard.service";
+import type { NotificationsPort } from "../../src/modules/notifications/public/notifications.port";
 import { providerDashboardService, adminService } from "./support/owner-ports";
 
 const { assertManagedSmokeEnvironment } = require("./smoke-utils.js") as {
@@ -51,6 +52,10 @@ const {
 assertManagedSmokeEnvironment(process.env);
 
 const prisma = new PrismaClient();
+// The dashboard's writes notify nobody here; the fake answers each method of
+// the port the dashboard calls, typed against the port, so a method added
+// to it (the provider-update fan-out to every member who manages the
+// plan's providers) fails to compile instead of failing mid-run.
 const notifications = {
   createNotificationInTransaction: async () => null,
   resolveProviderUpdateRecipientInTransaction: async (
@@ -58,7 +63,13 @@ const notifications = {
     _weddingPlanId: string | null,
     requestedUserId: string,
   ) => requestedUserId,
-};
+  createProviderUpdateNotificationsInTransaction: async () => [],
+} satisfies Pick<
+  NotificationsPort,
+  | "createNotificationInTransaction"
+  | "resolveProviderUpdateRecipientInTransaction"
+  | "createProviderUpdateNotificationsInTransaction"
+>;
 const media = {
   verifyPublicMediaUrl: async (
     _user: unknown,

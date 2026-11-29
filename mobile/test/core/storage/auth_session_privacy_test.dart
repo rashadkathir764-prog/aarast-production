@@ -666,6 +666,7 @@ class _ConcurrentReloginRepository extends _DelayedLogoutRepository {
   Future<AuthResponse> login({
     required String phone,
     required String password,
+    SessionAdmission? admit,
   }) async {
     return AuthResponse(accessToken: 'new-token', user: loginUser);
   }

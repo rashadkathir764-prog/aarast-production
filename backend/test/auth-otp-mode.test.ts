@@ -1046,6 +1046,10 @@ test('Staging runtime rejects Production Firebase and the old shared OpenWA endp
   }, getJwtSecret), /Staging Firebase/);
   assert.throws(() => validateRuntimeEnvironment({
     ...base,
+    AUTH_ADMIN_FIREBASE_PROJECT_ID: 'aarast-d62e9',
+  }, getJwtSecret), /Staging Firebase Authentication/);
+  assert.throws(() => validateRuntimeEnvironment({
+    ...base,
     AUTH_OTP_MODE: 'openwa',
     OPENWA_BASE_URL: 'http://aarast-openwa-otp:2785',
     OPENWA_CREDENTIAL_FILE: '/run/aarast-openwa-staging/openwa.env',

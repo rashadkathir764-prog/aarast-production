@@ -25,7 +25,7 @@ export class AuthOtpRepository {
     return tx.otpCode.updateMany({
       where: {
         phone,
-        purpose: { in: [OtpPurpose.ADMIN_LOGIN, OtpPurpose.ADMIN_RESET_PASSWORD] },
+        purpose: { in: [OtpPurpose.ADMIN_LOGIN, OtpPurpose.ADMIN_RESET_PASSWORD, OtpPurpose.ADMIN_ACCOUNT_METHOD] },
         consumedAt: null,
       },
       data: { consumedAt: now },

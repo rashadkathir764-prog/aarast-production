@@ -3,6 +3,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/offline/offline_sync_service.dart';
 import '../../../core/push/push_permission_moment.dart';
@@ -329,7 +330,7 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
 
   /// The phone's plan is the other side's (the bride's plan on the groom's
   /// account, or the other way): each makes their own plan (D75), so it is
-  /// not taken in; it stays on the phone for its owner to save by her number.
+  /// not taken in; it stays on the phone for its owner to save in their account.
   bool get _otherSide {
     final account = _accountPersona;
     final plan = switch (widget.snapshot.draft.persona) {
@@ -754,9 +755,10 @@ class _LocalPlanChoiceSheetState extends State<_LocalPlanChoiceSheet> {
           // quiet way out under it, not a choice of the same weight.
           Text(
             widget.otherSide
-                ? context.say(
-                    'هذه خطة العروس: تحفظها هي برقمها',
-                    'هذه خطة العريس: يحفظها هو برقمه',
+                // The reader's own side is not this plan's: a man holds
+                // the bride's, a woman the groom's.
+                ? context.text.otherSidePlanChoice(
+                    context.journeyProfile.feminine ? 'groom' : 'bride',
                   )
                 : 'مثلًا إن كانت لعرس أخيك',
             textAlign: TextAlign.center,

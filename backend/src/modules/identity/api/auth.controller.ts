@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -17,6 +18,19 @@ import type { Request, Response } from "express";
 import { isProductionEnvironment } from "../../../platform/config/runtime-environment";
 import { clientRateContext } from "../../../platform/http/client-device";
 import { AuthService } from "../internal/auth/auth.service";
+import {
+  AccountEmailCodeDto,
+  AccountEmailDto,
+  AccountEmailLinkDto,
+  AccountMethodConfirmDto,
+  AccountMethodRemovalDto,
+  AccountProviderDto,
+  AccountProviderLinkDto,
+  AdminEmailLinkDto,
+  AdminMethodRemovalDto,
+  AdminProviderLinkDto,
+} from "./auth-dto/account-methods.dto";
+import { AdminJwtGuard } from "../public/jwt-session.guard";
 import { RegisterDto } from "./auth-dto/register.dto";
 import { CompleteRegistrationDto } from "./auth-dto/complete-registration.dto";
 import { LoginDto } from "./auth-dto/login.dto";
@@ -44,6 +58,113 @@ const ADMIN_REFRESH_COOKIE = "aarast_admin_refresh";
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Get("methods")
+  accountSignInOptions() {
+    return this.authService.accountSignInOptions();
+  }
+
+  @Post("provider")
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(20))
+  signInWithProvider(@Body() dto: AccountProviderDto) {
+    return this.authService.signInWithAccountProvider(dto);
+  }
+
+  @Post("email/code")
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(8))
+  requestEmailCode(@Body() dto: AccountEmailDto, @Req() request: Request) {
+    return this.authService.requestAccountEmailCode(dto.email, "login", clientRateContext(request));
+  }
+
+  @Post("email/verify")
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(15))
+  verifyEmailCode(@Body() dto: AccountEmailCodeDto) {
+    return this.authService.signInWithEmail(dto.email, dto.code);
+  }
+
+  // D139: the signed-in account's own methods.
+  @Get("methods/linked")
+  @UseGuards(JwtAuthGuard)
+  linkedAccountMethods(@CurrentUser() user: AuthenticatedUser) {
+    return this.authService.linkedAccountMethods(user);
+  }
+
+  @Post("methods/proof/code")
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(8))
+  requestAccountMethodProofCode(@CurrentUser() user: AuthenticatedUser, @Req() request: Request) {
+    return this.authService.requestAccountMethodProofCode(user, clientRateContext(request));
+  }
+
+  @Post("methods/provider")
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(10))
+  linkAccountProvider(@CurrentUser() user: AuthenticatedUser, @Body() dto: AccountProviderLinkDto) {
+    const { phoneCode, ...provider } = dto;
+    return this.authService.linkAccountProvider(user, provider, phoneCode);
+  }
+
+  @Post("methods/confirm")
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(10))
+  confirmAccountSignIn(@CurrentUser() user: AuthenticatedUser, @Body() dto: AccountMethodConfirmDto) {
+    const byProvider = dto.provider !== undefined;
+    if (byProvider === (dto.email !== undefined)) {
+      throw new BadRequestException("Provide exactly one sign-in method");
+    }
+    return this.authService.confirmAccountSignIn(
+      user,
+      byProvider
+        ? { provider: dto.provider!, credential: dto.credential!, name: dto.name }
+        : { email: dto.email!, code: dto.code! },
+    );
+  }
+
+  @Post("methods/remove")
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(10))
+  removeAccountMethod(@CurrentUser() user: AuthenticatedUser, @Body() dto: AccountMethodRemovalDto) {
+    return this.authService.removeAccountMethod(user, dto.method, dto.phoneCode);
+  }
+
+  @Post("methods/email/code")
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(8))
+  requestLinkEmailCode(@CurrentUser() user: AuthenticatedUser, @Body() dto: AccountEmailDto, @Req() request: Request) {
+    return this.authService.requestAccountEmailCode(dto.email, user, clientRateContext(request));
+  }
+
+  @Post("methods/email/verify")
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(15))
+  linkAccountEmail(@CurrentUser() user: AuthenticatedUser, @Body() dto: AccountEmailLinkDto) {
+    return this.authService.linkAccountEmail(user, dto.email, dto.code, dto.phoneCode);
+  }
+
+  @Post("methods/phone/code")
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(8))
+  requestFirstPhoneCode(@CurrentUser() user: AuthenticatedUser, @Body() dto: RequestPhoneChangeDto, @Req() request: Request) {
+    return this.authService.requestFirstPhoneCode(user, dto.phone, clientRateContext(request));
+  }
+
+  @Post("methods/phone/verify")
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(15))
+  verifyFirstPhoneCode(@CurrentUser() user: AuthenticatedUser, @Body() dto: ConfirmPhoneChangeDto) {
+    return this.authService.linkFirstPhone(user, dto.phone, dto.code);
+  }
+
   @Post("register")
   @Throttle(routeLimit(10))
   register(@Body() dto: RegisterDto, @Req() request: Request) {
@@ -61,6 +182,78 @@ export class AuthController {
   @Throttle(routeLimit(20))
   login(@Body() dto: LoginDto, @Req() request: Request) {
     return this.authService.login(dto, clientRateContext(request));
+  }
+
+  @Get("admin/methods")
+  adminSignInMethods() {
+    return this.authService.adminSignInMethods();
+  }
+
+  @Post("admin/login/provider")
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(10))
+  startAdminProviderLogin(@Body() dto: AccountProviderDto, @Req() request: Request) {
+    return this.authService.startAdminProviderLogin(dto, { ip: request.ip });
+  }
+
+  @Post("admin/login/email/code")
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Throttle(routeLimit(8))
+  requestAdminLoginEmailCode(@Body() dto: AccountEmailDto, @Req() request: Request) {
+    return this.authService.requestAdminLoginEmailCode(dto.email, { ip: request.ip });
+  }
+
+  @Post("admin/login/email")
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(10))
+  startAdminEmailLogin(@Body() dto: AccountEmailCodeDto, @Req() request: Request) {
+    return this.authService.startAdminEmailLogin(dto.email, dto.code, { ip: request.ip });
+  }
+
+  @Get("admin/methods/linked")
+  @UseGuards(AdminJwtGuard)
+  linkedAdminMethods(@CurrentUser() user: AuthenticatedUser) {
+    return this.authService.linkedAdminMethods(user);
+  }
+
+  @Post("admin/methods/phone/code")
+  @UseGuards(AdminJwtGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(8))
+  requestAdminLinkPhoneCode(@CurrentUser() user: AuthenticatedUser, @Req() request: Request) {
+    return this.authService.requestAdminLinkPhoneCode(user, { ip: request.ip });
+  }
+
+  @Post("admin/methods/email/code")
+  @UseGuards(AdminJwtGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(8))
+  requestAdminLinkEmailCode(@CurrentUser() user: AuthenticatedUser, @Body() dto: AccountEmailDto, @Req() request: Request) {
+    return this.authService.requestAdminLinkEmailCode(user, dto.email, { ip: request.ip });
+  }
+
+  @Post("admin/methods/email")
+  @UseGuards(AdminJwtGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(10))
+  linkAdminEmail(@CurrentUser() user: AuthenticatedUser, @Body() dto: AdminEmailLinkDto) {
+    return this.authService.linkAdminEmail(user, dto.email, dto.code, dto.phoneCode);
+  }
+
+  @Post("admin/methods/provider")
+  @UseGuards(AdminJwtGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(10))
+  linkAdminProvider(@CurrentUser() user: AuthenticatedUser, @Body() dto: AdminProviderLinkDto) {
+    return this.authService.linkAdminProvider(user, dto, dto.phoneCode);
+  }
+
+  @Post("admin/methods/remove")
+  @UseGuards(AdminJwtGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle(routeLimit(10))
+  removeAdminMethod(@CurrentUser() user: AuthenticatedUser, @Body() dto: AdminMethodRemovalDto) {
+    return this.authService.removeAdminMethod(user, dto.provider, dto.phoneCode);
   }
 
   @Post("admin/login")

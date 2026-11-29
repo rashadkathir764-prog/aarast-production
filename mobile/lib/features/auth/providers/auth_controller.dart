@@ -12,7 +12,10 @@ import '../../../core/offline/offline_sync_service.dart';
 import '../../../core/session/session_teardown_coordinator.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../onboarding/onboarding_api.dart' show GuestOnboardingStorage;
+import '../../../core/l10n/aarast_text.dart';
 import '../data/auth_repository.dart';
+import '../data/native_account_provider.dart';
+import '../models/auth_response.dart';
 import '../models/auth_otp.dart';
 import '../../../core/session/safe_user.dart';
 
@@ -163,6 +166,34 @@ class AuthController extends _AuthControllerCore
   /// sign that same account in again. Null after any other sign-out.
   String? get expiredSessionPhone => _expiredSessionPhone;
 
+  /// D139: how the account whose session expired signed in on this phone
+  /// (`phone`, `google`, `apple` or `email`), so x18 puts that way first.
+  /// Null after any other sign-out, or when the phone never noted it.
+  String? get expiredSessionMethod => _expiredSessionMethod;
+
+  /// D139: how this phone last signed in (`phone`, `google`, `apple` or
+  /// `email`), for «آخر دخول»; the way's name only.
+  String? get lastSignInMethod => _authRepository.lastSignInMethod();
+
+  /// The address Google showed when the server answered that it already
+  /// belongs to an account made with email (`AUTH_LINK_FROM_EMAIL`): the
+  /// email sign-in opens with it. Null otherwise.
+  String? get linkFromEmail => _linkFromEmail;
+
+  /// True when the last refusal was Google's address belonging to an
+  /// account made with email, whether or not the address is known.
+  bool get mustSignInByEmail => _errorCode == 'AUTH_LINK_FROM_EMAIL';
+
+  /// D139 (5): the last change to the ways in was refused until the account
+  /// is confirmed as its holder's («تأكيد الحساب», never a sign-out).
+  bool get needsAccountConfirmation => _errorCode == 'ACCOUNT_SIGN_IN_AGAIN';
+
+  /// D139 (4): an action refused with `PHONE_REQUIRED` asks for a number
+  /// here, with [reason]; true once one is tied, and the caller sends the
+  /// action again. False with no one to ask.
+  Future<bool> askToLinkPhone(String reason) async =>
+      await phoneLinkPrompt?.call(reason) ?? false;
+
   /// Keeps the page an expiring session was on, said by the router at the
   /// moment the session expired (before the account's screens are torn
   /// down), so x18 «بعد الدخول ترجع مكانك» can keep its word.
@@ -227,6 +258,7 @@ class AuthController extends _AuthControllerCore
     _errorMessage = null;
     _errorCode = null;
     _failedOffline = false;
+    _linkFromEmail = null;
     notifyListeners();
   }
 }
@@ -247,6 +279,18 @@ abstract class _AuthControllerCore extends ChangeNotifier {
   final DateTime Function() _now;
   final SessionTeardownCoordinator _sessionTeardownCoordinator;
 
+  /// D139 (6): asks the person, with the number of unsent changes, before a
+  /// sign-in into another account wipes them; true to go on. The app root
+  /// sets it (`AarastAuthFlowRedirector`); without it such a sign-in stops
+  /// and nothing is wiped.
+  Future<bool> Function(int unsent)? unsentChangesPrompt;
+
+  /// D139 (4): ties a first number by its WhatsApp code, saying [reason]
+  /// (why the action needs one); true once tied. The app root sets it
+  /// (`AarastAuthFlowRedirector`), so any screen whose action the server
+  /// refused with `PHONE_REQUIRED` asks through [askToLinkPhone].
+  Future<bool> Function(String reason)? phoneLinkPrompt;
+
   AuthStatus _status = AuthStatus.checking;
   SafeUser? _user;
   bool _isSubmitting = false;
@@ -263,6 +307,8 @@ abstract class _AuthControllerCore extends ChangeNotifier {
   String? _phoneProofPhone;
   DateTime? _phoneProofAt;
   String? _expiredSessionPhone;
+  String? _expiredSessionMethod;
+  String? _linkFromEmail;
   String? _expiredSessionLocation;
   bool _loginRequestedAfterLogout = false;
   bool _authenticatedEntryPending = false;

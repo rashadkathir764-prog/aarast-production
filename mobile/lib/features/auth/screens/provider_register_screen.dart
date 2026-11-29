@@ -9,6 +9,8 @@ import '../../../core/phone/yemeni_phone_normalizer.dart';
 import '../../../core/routing/app_router.dart';
 import '../models/pending_registration.dart';
 import '../providers/auth_controller.dart';
+import '../widgets/keep_visible_while_typing.dart';
+import '../widgets/sign_in_alternatives.dart';
 import 'otp_screen.dart';
 
 /// «استقبال طلبات العرسان» (D75): the provider's own account, a name and
@@ -76,32 +78,10 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
       backgroundColor: AarastV3Color.canvas,
       resizeToAvoidBottomInset: true,
       child: JourneyPage(
-        bottom: JourneyEntryActions(
-          above: error == null
-              ? null
-              : JourneyNote(
-                  key: const Key('provider-register-error'),
-                  text: offline
-                      ? 'لم نتمكن من إرسال الرمز، فلا اتصال الآن.'
-                      : error,
-                  icon: offline ? LucideIcons.wifiOff : LucideIcons.alertCircle,
-                  color: AarastV3Color.danger,
-                  soft: AarastV3Color.dangerSoft,
-                ),
-          primary: JourneyButton(
-            key: const Key('provider-register-submit'),
-            // A number just proven by a sign-in code needs no code (D75).
-            label: auth.phoneProofFor(_phoneController.text) != null
-                ? 'إنشاء الحساب'
-                : offline
-                ? context.say('أرسل الرمز مجددًا', 'أرسلي الرمز مجددًا')
-                : context.say('أرسل الرمز', 'أرسلي الرمز'),
-            expand: true,
-            large: true,
-            loading: auth.isSubmitting,
-            onPressed: _submit,
-          ),
-          secondary: JourneyTextAction(
+        // D139 (layout C): the main button sits under the fields; the way
+        // for someone with an account stays at the bottom.
+        bottom: Center(
+          child: JourneyTextAction(
             key: const Key('provider-register-login'),
             label: 'عندك حساب في اعّرست؟ تسجيل الدخول',
             onPressed: auth.isSubmitting ? null : _login,
@@ -137,6 +117,36 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
           ),
           const SizedBox(height: AarastV3Space.x4),
           const JourneyBox(child: _JoiningSteps()),
+          const SizedBox(height: AarastV3Space.x4),
+          if (error != null) ...[
+            SignInErrorNote(
+              key: const Key('provider-register-error'),
+              message: offline
+                  ? 'لم نتمكن من إرسال الرمز، فلا اتصال الآن.'
+                  : error,
+              icon: offline ? LucideIcons.wifiOff : LucideIcons.alertCircle,
+              successLocation: _resumeLocation(),
+            ),
+            const SizedBox(height: AarastV3Space.x3),
+          ],
+          KeepVisibleWhileTyping(
+            child: JourneyButton(
+              key: const Key('provider-register-submit'),
+              // A number just proven by a sign-in code needs no code (D75).
+              label: auth.phoneProofFor(_phoneController.text) != null
+                  ? 'إنشاء الحساب'
+                  : offline
+                  ? context.say('أرسل الرمز مجددًا', 'أرسلي الرمز مجددًا')
+                  : context.say('أرسل الرمز', 'أرسلي الرمز'),
+              expand: true,
+              large: true,
+              loading: auth.isSubmitting,
+              onPressed: _submit,
+            ),
+          ),
+          // D139: the provider's account by Google, Apple or email; the
+          // joining opens after it as after the code.
+          SignInAlternatives(successLocation: _resumeLocation()),
         ],
       ),
     );

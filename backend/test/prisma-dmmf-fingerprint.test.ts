@@ -301,13 +301,14 @@ test('writes an atomic fingerprint only under the real OS temp directory and acc
   // D116: + GuestInvitationSend. RA-AD-26: + AdminTrustedDevice.
   // RA-OP-32: + ErasedAccount. RA-BE-152: + ProviderProfileChange and its status.
   // RA-OP-32: + ErasedPlan.
-  assert.equal(saved.modelCount, 77);
+  assert.equal(saved.modelCount, 78);
   // B5: + BudgetCategoryKind (the groom's mahr item, C1). D72: + BudgetItemSuggestion.
   // D105: + EstimateCover. D107: + CostEntryKind. D116: + the card's photo
   // kind, and the send's kind, status and channel. Q-67 (D127): + ParticipantGender.
-  // + PushDeliveryState (a notification's honest push state).
+  // + PushDeliveryState (a notification's honest push state);
+  // + EmailAuthChallenge (an email sign-in code, D139).
   assert.equal(saved.enumCount, 65);
-  assert.equal(saved.dmmf.models.length, 77);
+  assert.equal(saved.dmmf.models.length, 78);
   assert.equal(saved.dmmf.enums.length, 65);
 });
 

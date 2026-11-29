@@ -272,7 +272,7 @@ function mapPasswordResetRequestError(error: unknown): Error {
     return new Error('طلبات استعادة كثيرة. انتظر قليلًا ثم أعد المحاولة.');
   }
   if (error instanceof ApiError && error.status === 400) {
-    return new Error('تحقق من رقم الهاتف ثم أعد المحاولة.');
+    return new Error('تحقق من رقم الجوال ثم أعد المحاولة.');
   }
   if (error instanceof ApiError) {
     return new Error('لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.');

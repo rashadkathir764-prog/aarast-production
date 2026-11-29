@@ -9,6 +9,8 @@ import '../../../core/offline/local_plan_id.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/storage/auth_storage.dart';
 import '../../../core/widgets/aarast_toast.dart';
+import '../widgets/account_methods_sheet.dart';
+import '../widgets/unsent_switch_sheet.dart';
 
 class AuthActionGuard {
   const AuthActionGuard._();
@@ -35,6 +37,23 @@ class AuthActionGuard {
     'سجّلي الدخول لإرسال طلب عرض ومتابعة الردود',
   );
   static bool isLocalGuestPlanId(String? planId) => isLocalPlanId(planId);
+
+  /// D139 (5): «حسابي ← طرق الدخول».
+  static Future<void> showSignInMethods(BuildContext context) =>
+      showAccountMethods(context);
+
+  /// D139 (4): ties a first number by its WhatsApp code; true once tied.
+  /// The app root hands it to [AuthController.phoneLinkPrompt], so an
+  /// action refused with `PHONE_REQUIRED` asks through the controller.
+  static Future<bool> linkPhone(BuildContext context, {String? reason}) =>
+      showLinkPhoneSheet(context, reason: reason);
+
+  /// D139 (6): asked before a sign-in into another account wipes [unsent]
+  /// changes; the app root hands it to [AuthController.unsentChangesPrompt].
+  static Future<bool> askBeforeDroppingUnsentChanges(
+    BuildContext context,
+    int unsent,
+  ) => askBeforeDroppingUnsent(context, unsent);
 
   static Future<bool> hasAccount(BuildContext context) async {
     final token = await context.read<AuthStorage>().readAccessToken();

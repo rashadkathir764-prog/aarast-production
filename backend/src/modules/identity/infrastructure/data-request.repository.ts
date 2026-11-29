@@ -105,7 +105,13 @@ export function findExportProfile(client: Prisma.TransactionClient, userId: stri
       id: true,
       name: true,
       phone: true,
+      phoneVerifiedAt: true,
       email: true,
+      // D139: which sign-in methods are linked; the subjects themselves are
+      // read only to say so, and no credential is read at all.
+      googleSubject: true,
+      appleSubject: true,
+      loginEmail: true,
       persona: true,
       locale: true,
       reviewFirstNameOnly: true,

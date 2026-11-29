@@ -45,6 +45,88 @@ release_push_env() {
   fi
 }
 
+# D139: the ways in beside the phone. Each is on when its settings are in
+# SSM under /aarast/sign-in/ (SecureString, written from the operator's
+# machine by deploy/aws/sign-in-settings.ps1) and hidden when none are:
+#   Google  google-client-ids (the OAuth client IDs whose tokens it accepts)
+#   email   email-smtp-url and email-from
+#   Apple   apple-client-id, apple-team-id, apple-key-id, apple-private-key,
+#           apple-token-key
+# A way half set, or a value of the wrong shape, stops the release: it would
+# otherwise offer a way in that fails. A parameter that cannot be read for
+# another reason than its absence stops it too. Values are exported for
+# compose's interpolation and never printed; the backend reads them at boot.
+release_sign_in_env() {
+  local region value name ways=phone
+  local -A got=()
+  region=$(sed -n 's/^AWS_REGION=//p' "$env_file")
+  for name in google-client-ids email-smtp-url email-from apple-client-id \
+              apple-team-id apple-key-id apple-private-key apple-token-key; do
+    value=$(_release_sign_in_param "$region" "$name") || return 1
+    [ -z "$value" ] || got[$name]=$value
+  done
+
+  if [ -n "${got[google-client-ids]:-}" ]; then
+    value=${got[google-client-ids]//[[:space:]]/}
+    if ! [[ $value =~ ^[0-9]+-[A-Za-z0-9_]+\.apps\.googleusercontent\.com(,[0-9]+-[A-Za-z0-9_]+\.apps\.googleusercontent\.com)*$ ]]; then
+      echo "FAIL: SSM /aarast/sign-in/google-client-ids is not a comma-separated list of OAuth client IDs (…apps.googleusercontent.com); nothing was started" >&2
+      return 1
+    fi
+    export AUTH_GOOGLE_CLIENT_IDS=$value
+    ways+=", google"
+  fi
+
+  if [ -n "${got[email-smtp-url]:-}${got[email-from]:-}" ]; then
+    if [ -z "${got[email-smtp-url]:-}" ] || [ -z "${got[email-from]:-}" ]; then
+      echo "FAIL: the email sign-in is half set in SSM: it needs both /aarast/sign-in/email-smtp-url and /aarast/sign-in/email-from; nothing was started" >&2
+      return 1
+    fi
+    if ! [[ ${got[email-smtp-url]} =~ ^smtps?:// ]] || ! [[ ${got[email-from]} == *@* ]]; then
+      echo "FAIL: /aarast/sign-in/email-smtp-url must start with smtps:// (or smtp://) and /aarast/sign-in/email-from must hold an address; nothing was started" >&2
+      return 1
+    fi
+    export AUTH_EMAIL_SMTP_URL=${got[email-smtp-url]} AUTH_EMAIL_FROM=${got[email-from]}
+    ways+=", email"
+  fi
+
+  local apple=0
+  for name in apple-client-id apple-team-id apple-key-id apple-private-key apple-token-key; do
+    [ -z "${got[$name]:-}" ] || apple=$((apple + 1))
+  done
+  if [ "$apple" -gt 0 ]; then
+    if [ "$apple" -lt 5 ]; then
+      echo "FAIL: Apple sign-in is half set in SSM ($apple of its 5 settings under /aarast/sign-in/apple-*); nothing was started" >&2
+      return 1
+    fi
+    # The key's lines travel as \n: the backend reads a PEM either way, and
+    # an environment value keeps no line break through compose.
+    export AUTH_APPLE_CLIENT_ID=${got[apple-client-id]} AUTH_APPLE_TEAM_ID=${got[apple-team-id]} \
+      AUTH_APPLE_KEY_ID=${got[apple-key-id]} AUTH_APPLE_TOKEN_KEY=${got[apple-token-key]} \
+      AUTH_APPLE_PRIVATE_KEY=${got[apple-private-key]//$'\n'/\\n}
+    ways+=", apple"
+  fi
+  echo "sign-in ways: $ways"
+}
+
+# One /aarast/sign-in/ parameter on stdout, or nothing when it is absent.
+_release_sign_in_param() {
+  local region=$1 name=$2 err value
+  err=$(mktemp)
+  if value=$(aws ssm get-parameter --region "$region" --name "/aarast/sign-in/$name" \
+       --with-decryption --query Parameter.Value --output text 2>"$err"); then
+    rm -f "$err"
+    printf '%s' "$value"
+    return 0
+  fi
+  if grep -q ParameterNotFound "$err"; then
+    rm -f "$err"
+    return 0
+  fi
+  echo "FAIL: SSM /aarast/sign-in/$name could not be read ($(tr -d '\n' <"$err" | head -c 200)); nothing was started" >&2
+  rm -f "$err"
+  return 1
+}
+
 # RA-OP-25: the host builds no image. CI builds and scans them once and records
 # each one's content digest (its image id) in release-images.json; this loads
 # the tar of each and keeps it only if it is exactly the image CI named, under

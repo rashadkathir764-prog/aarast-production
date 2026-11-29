@@ -15,9 +15,9 @@
   "@providerOpenPlanRow": {
     "description": "Row on the provider's settings: leave the provider's side for his own wedding plan."
   },
-  "providerOpenPlanSub": "بالرقم نفسه",
+  "providerOpenPlanSub": "بالحساب نفسه",
   "@providerOpenPlanSub": {
-    "description": "Line under providerOpenPlanRow: the same phone number signs in to both."
+    "description": "Line under providerOpenPlanRow: the same account opens both sides. An account may sign in by Google, Apple or email and have no phone number (D139), so it names the account, not the number."
   },
   "providerSignOutRow": "تسجيل الخروج",
   "@providerSignOutRow": {

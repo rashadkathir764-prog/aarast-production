@@ -61,6 +61,9 @@ export function removeExpiredAuthChallenges(
       tx.adminLoginChallenge.deleteMany({ where: { expiresAt: { lt: retainedAfter } } }),
       tx.adminPasswordResetChallenge.deleteMany({ where: { expiresAt: { lt: retainedAfter } } }),
     ]);
+    const emailChallenges = await tx.emailAuthChallenge.deleteMany({
+      where: { expiresAt: { lt: retainedAfter } },
+    });
     const otpCodes = await tx.otpCode.deleteMany({
       where: { expiresAt: { lt: retainedAfter } },
     });
@@ -84,6 +87,7 @@ export function removeExpiredAuthChallenges(
       loginChallenges.count +
       resetChallenges.count +
       otpCodes.count +
+      emailChallenges.count +
       refreshTokens.count +
       trustedDevices.count
     );

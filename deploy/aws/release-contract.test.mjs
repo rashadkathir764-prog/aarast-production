@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -327,6 +327,35 @@ test('D139: every release start reads the sign-in settings right after the push 
 test('the backend gets the expected Firebase project from the host env file', () => {
   const compose = read('deploy/aws/compose.yml');
   assert.match(compose, /FIREBASE_EXPECTED_PROJECT_ID: \$\{FIREBASE_EXPECTED_PROJECT_ID:-\}/);
+});
+
+// The operations runbook tells the operator to set a backend setting in the
+// host env file. That file only feeds compose's ${...}: a setting the backend
+// block does not pass never reaches the server (MIN_CLIENT_CONTRACT did not,
+// so «حدّث التطبيق» could never be turned on).
+test('every backend setting the runbook names reaches the backend container', () => {
+  const backendReads = new Set();
+  const walk = (dir) => {
+    for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
+      const path = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name.endsWith('.ts')) {
+        for (const match of read(path).matchAll(/(?:environment|process\.env)\.([A-Z][A-Z0-9_]+)/g)) {
+          backendReads.add(match[1]);
+        }
+      }
+    }
+  };
+  walk('backend/src');
+  const runbook = read('docs/handover/OPERATIONS.md');
+  const named = [...runbook.matchAll(/`([A-Z][A-Z0-9_]{3,})`/g)].map((match) => match[1]);
+  const settings = [...new Set(named)].filter((name) => backendReads.has(name));
+  assert.ok(settings.includes('MIN_CLIENT_CONTRACT'), 'the runbook names the contract switch');
+  const compose = read('deploy/aws/compose.yml');
+  const backend = compose.slice(compose.indexOf('\n  backend:'), compose.indexOf('\n  admin-web:'));
+  for (const name of settings) {
+    assert.match(backend, new RegExp(`\\n      ${name}: `), `${name} is named in OPERATIONS.md but not passed to the backend`);
+  }
 });
 
 test('the AWS PowerShell scripts parse', () => {

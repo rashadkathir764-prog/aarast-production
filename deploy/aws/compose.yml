@@ -225,6 +225,9 @@ services:
       # D92: the app-wide day of WhatsApp codes protects the number from a
       # ban; set from the host env file, 150 when unset.
       OTP_GLOBAL_DAILY_LIMIT: ${OTP_GLOBAL_DAILY_LIMIT:-150}
+      # D93: the oldest app contract served; older apps are told to update
+      # and keep their queue (OPERATIONS.md). Set from the host env file.
+      MIN_CLIENT_CONTRACT: ${MIN_CLIENT_CONTRACT:-0}
       OPENWA_BASE_URL: http://openwa:2785
       OPENWA_CREDENTIAL_FILE: /run/aarast/openwa.env
       OPENWA_OTP_TIMEOUT_MS: 15000

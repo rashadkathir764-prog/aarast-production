@@ -25,6 +25,12 @@
 #   SENTRY_ORG
 #   SENTRY_PROJECT
 #
+# Optional:
+#
+#   AARAST_GOOGLE_SERVER_CLIENT_ID      the Web OAuth client id (D139). Without
+#                                       it the app hides «المتابعة باستخدام Google»
+#                                       even when the server has Google on.
+#
 # Then it checks the bundle it built: who signed it (the SHA-256 that must
 # match assetlinks.json, or the Play App Signing one added beside it), and
 # prints the path to upload.
@@ -70,8 +76,14 @@ try {
   $releaseId = "aarast-mobile@$buildName+$buildNumber-$releaseSha"
   $env:SENTRY_RELEASE = $releaseId
   Write-Host "Building $releaseId for $($env:AARAST_API_BASE_URL)"
+  $optionalDefines = @()
+  if ($env:AARAST_GOOGLE_SERVER_CLIENT_ID) {
+    $optionalDefines += "--dart-define=AARAST_GOOGLE_SERVER_CLIENT_ID=$($env:AARAST_GOOGLE_SERVER_CLIENT_ID)"
+  } else {
+    Write-Host 'No AARAST_GOOGLE_SERVER_CLIENT_ID: this build hides sign-in with Google.'
+  }
 
-  flutter build appbundle --release `
+  flutter build appbundle --release @optionalDefines `
     --build-name=$buildName `
     --build-number=$buildNumber `
     "--dart-define=AARAST_API_BASE_URL=$($env:AARAST_API_BASE_URL)" `

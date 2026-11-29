@@ -13,6 +13,7 @@ import 'package:provider/provider.dart';
 import 'provider_requests_test.dart'
     show RequestsApi, bookingJson, offerJson, pumpHarness, quoteJson;
 import '../../support/app_route_table.dart';
+import '../../support/facts.dart';
 
 // Provider slice 3 (D39): p42, his notices, each opening its case. Lines
 // are written from the request the notice names; deposit, postpone and hold
@@ -240,7 +241,7 @@ void main() {
     expect(find.text('الإشعارات'), findsOne);
     expect(find.text('كل إشعار يفتح طلبه'), findsOne);
     expect(find.text('طلب جديد من سلمى'), findsOne);
-    expect(find.text('صور وفيديو · 21 يناير'), findsWidgets);
+    expect(find.text(facts('صور وفيديو · 21 يناير')), findsWidgets);
     // RA-MO-303 (2026-11-13): the customer may be a bride.
     expect(find.text('طلب حجز من محمد'), findsOne);
     expect(find.text('أكّد الحجز'), findsWidgets);

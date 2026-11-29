@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 void main() {
   // The provider's account is its own screen now (p01,
@@ -183,10 +184,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('احفظ خطتك'), findsOneWidget);
-      final strip = find.text('عرس محمد · صنعاء · 3 بنود', skipOffstage: false);
+      final strip = find.text(
+        facts('عرس محمد · صنعاء · 3 بنود'),
+        skipOffstage: false,
+      );
       await tester.ensureVisible(strip);
       await tester.pumpAndSettle();
-      expect(find.text('عرس محمد · صنعاء · 3 بنود'), findsOneWidget);
+      expect(find.text(facts('عرس محمد · صنعاء · 3 بنود')), findsOneWidget);
       expect(find.byType(TextField, skipOffstage: false), findsOneWidget);
       expect(
         find.byKey(const ValueKey('journey-phone-input'), skipOffstage: false),

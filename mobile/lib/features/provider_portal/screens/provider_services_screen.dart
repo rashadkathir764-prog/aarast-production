@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/arabic_count.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../marketplace/marketplace_api.dart'
@@ -52,7 +53,7 @@ class _ProviderServicesScreenState extends State<ProviderServicesScreen> {
     final services = dashboard.services;
     final packages = dashboard.packages;
     final category = dashboard.profile?.primaryCategory?.nameAr.trim() ?? '';
-    final subtitle = [
+    final subtitle = factsLine([
       if (category.isNotEmpty) category,
       if (services.isNotEmpty)
         arabicCount(
@@ -70,12 +71,12 @@ class _ProviderServicesScreenState extends State<ProviderServicesScreen> {
           few: 'باقات',
           many: 'باقة',
         ),
-    ].join(' · ');
+    ]);
     final updated = latestPriceUpdate(services);
-    final footer = [
+    final footer = factsLine([
       ?providerPricesCurrencyLine(services, packages),
       if (updated != null) 'آخر تحديث ${providerAgoLabel(updated, now: now)}',
-    ].join(' · ');
+    ]);
     return AarastScreenFrame(
       backgroundColor: AarastV3Color.canvas,
       child: RefreshIndicator(

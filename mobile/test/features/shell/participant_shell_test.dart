@@ -48,6 +48,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../account_contexts/account_context_test_data.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 const _planId = 'shared-plan';
 
@@ -157,7 +158,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('عرس محمد · أنت مساعد'), findsOneWidget);
+      expect(find.text(facts('عرس محمد · أنت مساعد')), findsOneWidget);
       // Asking for the right waits for q13.
       expect(find.text('اطلب من محمد'), findsNothing);
       expect(harness.wedding.moneyRequests, 0);
@@ -167,7 +168,7 @@ void main() {
       await _openTab(tester, 'المزوّدون');
       expect(find.byType(ParticipantProvidersScreen), findsOneWidget);
       expect(find.byType(ParticipantLockedScreen), findsNothing);
-      expect(find.text('عرس محمد · للاطلاع فقط'), findsOneWidget);
+      expect(find.text(facts('عرس محمد · للاطلاع فقط')), findsOneWidget);
       expect(
         find.text('المواعيد ومن حُجز. الأسعار والعروض عند العريس.'),
         findsOneWidget,
@@ -300,7 +301,7 @@ void main() {
       // guests; the owner's guests hero says who confirmed, once.
       expect(find.text('3 ضيوف'), findsOneWidget);
       expect(find.text('أكد من 3'), findsOneWidget);
-      expect(find.text('1 لم يؤكد بعد · 1 اعتذر'), findsOneWidget);
+      expect(find.text(facts('1 لم يؤكد بعد · 1 اعتذر')), findsOneWidget);
       expect(find.text('عبدالله الحمدي'), findsOneWidget);
       expect(find.text('أكّد'), findsOneWidget);
       expect(find.text('اعتذر'), findsOneWidget);
@@ -403,7 +404,7 @@ void main() {
     expect(find.text('أكّدت'), findsOneWidget);
 
     await _openTab(tester, 'المزوّدون');
-    expect(find.text('عرس سلمى · للاطلاع فقط'), findsOneWidget);
+    expect(find.text(facts('عرس سلمى · للاطلاع فقط')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -435,7 +436,7 @@ void main() {
 
     await _openTab(tester, 'المال');
     expect(find.text('المال خاص بالعروس'), findsOneWidget);
-    expect(find.text('عرس سلمى · أنتِ مساعدة'), findsOneWidget);
+    expect(find.text(facts('عرس سلمى · أنتِ مساعدة')), findsOneWidget);
   });
 
   testWidgets('B5: a groom helping in the bride\'s plan sees her colours and '
@@ -474,7 +475,7 @@ void main() {
     expect(find.text('أكّدت'), findsOneWidget);
 
     await _openTab(tester, 'المزوّدون');
-    expect(find.text('عرس سلمى · للاطلاع فقط'), findsOneWidget);
+    expect(find.text(facts('عرس سلمى · للاطلاع فقط')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -599,7 +600,7 @@ void main() {
 
     expect(find.text('برنامج اليوم'), findsOneWidget);
     expect(find.text('المقيل'), findsOneWidget);
-    expect(find.text('بعد العصر · بيت الوالد'), findsOneWidget);
+    expect(find.text(facts('بعد العصر · بيت الوالد')), findsOneWidget);
     expect(find.text('الزفاف'), findsOneWidget);
     expect(find.text('السمرة'), findsNothing);
     expect(tester.takeException(), isNull);

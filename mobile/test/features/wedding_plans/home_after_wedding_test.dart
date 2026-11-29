@@ -6,6 +6,8 @@ import 'package:aarast_mobile/features/wedding_plans/widgets/dashboard/aarast_da
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/facts.dart';
+
 // b07: the home once the wedding day has passed.
 
 final _now = DateTime(2027, 2, 1, 9);
@@ -248,10 +250,10 @@ void main() {
 
   testWidgets('g02 turns the Hijri date off on the home', (tester) async {
     await _pump(tester, weddingDate: DateTime(2027, 3, 1));
-    expect(find.text('الاثنين 1 مارس · 22 رمضان'), findsOneWidget);
+    expect(find.text(facts('الاثنين 1 مارس · 22 رمضان')), findsOneWidget);
 
     await _pump(tester, weddingDate: DateTime(2027, 3, 1), showHijri: false);
-    expect(find.text('الاثنين 1 مارس'), findsOneWidget);
+    expect(find.text(facts('الاثنين 1 مارس')), findsOneWidget);
   });
 
   testWidgets('before the day the home stays the planning home', (

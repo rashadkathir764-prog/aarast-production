@@ -301,7 +301,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
                 ),
               ),
               Text(
-                [
+                factsLine([
                   arabicCount(
                     shown.length,
                     one: 'دفعة واحدة',
@@ -310,7 +310,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
                     many: 'دفعة',
                   ),
                   if (late.isNotEmpty) 'منها متأخر ${money(sum(late))}',
-                ].join(' · '),
+                ]),
                 style: JourneyType.of(
                   JourneyType.small,
                   weight: late.isEmpty ? FontWeight.w400 : JourneyType.bold,
@@ -507,13 +507,13 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
                     payment.costTitle ??
                     provider.costById(payment.costId)?.title ??
                     'دفعة',
-                subtitle: [
+                subtitle: factsLine([
                   formatArabicDayMonth(payment.paidAt),
                   if (payment.method?.trim().isNotEmpty == true)
                     payment.method!.trim(),
                   if (payment.lowersScheduleId != null) 'من موعد',
                   if (payment.isReversed) 'عُكست',
-                ].join(' · '),
+                ]),
                 subtitleMaxLines: 2,
                 trailing: Text(
                   money(payment.amount),
@@ -759,7 +759,7 @@ class _DueLine extends StatelessWidget {
                       ),
                       if (notes.isNotEmpty)
                         Text(
-                          notes.join(' · '),
+                          factsLine(notes),
                           style: JourneyType.of(
                             JourneyType.caption,
                             color: AarastV3Color.textMuted,

@@ -29,6 +29,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 const _planId = 'guest-plan-primary-test';
 const _planTitle = 'خطة الزفاف الأساسية';
@@ -67,7 +68,7 @@ void main() {
 
     expect(find.byType(DashboardEntryScreen), findsOneWidget);
     expect(find.byType(LocalGuestDashboardScreen), findsOneWidget);
-    expect(find.textContaining(_planTitle), findsWidgets);
+    expect(find.textContaining(facts(_planTitle)), findsWidgets);
     _expectRtl(tester, find.byType(LocalGuestDashboardScreen));
     expect(tester.takeException(), isNull);
   });
@@ -352,7 +353,7 @@ void main() {
 
       expect(find.byType(WeddingPlanDashboardScreen), findsOneWidget);
       expect(find.byType(AarastDashboardView), findsOneWidget);
-      expect(find.textContaining(_planTitle), findsWidgets);
+      expect(find.textContaining(facts(_planTitle)), findsWidgets);
       _expectRtl(tester, find.byType(AarastDashboardView));
       expect(tester.takeException(), isNull);
     },

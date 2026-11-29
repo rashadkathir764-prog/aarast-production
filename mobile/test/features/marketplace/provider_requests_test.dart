@@ -20,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 // f01 the board, f04 offers side by side, f05 asking for the booking, x10
 // declining politely, w31 an expired offer, x11 cancelling, and the review
@@ -204,7 +205,7 @@ void main() {
       // المهر is not a service: no row.
       // Changed on purpose (Rashad 2026-11-18): booked of the plan's three
       // services, so the line says what is left.
-      expect(providerBoardStatus(rows), 'محجوز 1 من 3 · عرضان ينتظرانك');
+      expect(providerBoardStatus(rows), facts('محجوز 1 من 3 · عرضان ينتظرانك'));
     });
 
     // RA-MO-338 (Q-51 (أ), D80): a participant who works on the plan's
@@ -226,7 +227,7 @@ void main() {
         );
         expect(
           participantBoardStatus(rows, planBooked: 3, planWaiting: 1),
-          'محجوز 3 · ينتظر 1 · عرضان ينتظرانك',
+          facts('محجوز 3 · ينتظر 1 · عرضان ينتظرانك'),
         );
         // Without the plan's bookings read yet, his own line stays.
         expect(
@@ -654,7 +655,7 @@ void main() {
     expect(paid, findsOneWidget);
     expect(
       tester.widget<Text>(paid).data,
-      startsWith('لم يُدفع شيء بعد · المتبقي 550,000'),
+      startsWith(facts('لم يُدفع شيء بعد · المتبقي 550,000')),
     );
     await tester.tap(find.byKey(const ValueKey('requests-book-q1')));
     await tester.pumpAndSettle();

@@ -267,7 +267,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
                     color: context.accent.primary,
                     soft: context.accent.primarySoft,
                     title: source.sourceName,
-                    subtitle: [
+                    subtitle: factsLine([
                       // Its kind, unless its name already says it.
                       if (fundingKindChoice(
                             source.kind,
@@ -279,7 +279,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
                         context.say('تردّها', 'تردّينها')
                       else if (source.note?.trim().isNotEmpty == true)
                         source.note!.trim(),
-                    ].join(' · '),
+                    ]),
                     trailing: Text(
                       money(source.amount),
                       style: JourneyType.of(
@@ -378,7 +378,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
             bridePlan: profile.isBride,
             owner: profile.readerIsOwner,
           ),
-      subtitle: facts.isEmpty ? 'لم يصل شيء بعد' : facts.join(' · '),
+      subtitle: facts.isEmpty ? 'لم يصل شيء بعد' : factsLine(facts),
       subtitleMaxLines: 2,
       trailing: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -569,12 +569,12 @@ class _LoanTrack extends StatelessWidget {
                     )
                   : next == null
                   ? context.say('سدّدتها', 'سدّدتِها')
-                  : [
+                  : factsLine([
                       if (next.dueDate case final day?)
                         'القادمة ${formatArabicDayMonth(day)}',
                       if (last?.dueDate case final day?)
                         'تنتهي في ${arabicMonthName(day.month)}',
-                    ].join(' · '),
+                    ]),
               style: JourneyType.of(
                 JourneyType.small,
                 color: AarastV3Color.textMuted,

@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
+import '../../support/facts.dart';
 
 void main() {
   test('local dashboard source derives honest guest summary', () async {
@@ -176,7 +177,10 @@ void main() {
         ),
       );
 
-      expect(find.textContaining(summary.seed.title), findsAtLeastNWidgets(1));
+      expect(
+        find.textContaining(facts(summary.seed.title)),
+        findsAtLeastNWidgets(1),
+      );
       // الترويسة ترحّب بدور المستخدم وتعرض أولوية الخطة دون أرقام وهمية.
       // The home greets by name, never by role; this title holds no name.
       expect(find.text('أهلًا بك'), findsOneWidget);

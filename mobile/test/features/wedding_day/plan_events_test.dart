@@ -16,6 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import '../../support/facts.dart';
+
 // D65: b12 «مناسبات عرسك», b13 «تعديل مناسبة», and the week and day the
 // home builds from them.
 
@@ -313,7 +315,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('السمرة'), findsOneWidget);
-    expect(find.text('الثلاثاء 19 يناير · بعد العشاء'), findsOneWidget);
+    expect(find.text(facts('الثلاثاء 19 يناير · بعد العشاء')), findsOneWidget);
     expect(find.text('الديوان'), findsOneWidget);
     expect(find.text('القات عند صالح'), findsOneWidget);
     expect(find.text('الزفاف'), findsOneWidget);

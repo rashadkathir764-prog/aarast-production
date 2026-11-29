@@ -9,6 +9,7 @@ import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/currency_label.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../marketplace/marketplace_api.dart'
@@ -497,7 +498,7 @@ class _OfferPreviewSheetState extends State<_OfferPreviewSheet> {
                   key: ValueKey('provider-offer-preview-line-${line.label}'),
                   padding: const EdgeInsets.only(top: AarastV3Space.x1),
                   child: Text(
-                    [
+                    factsLine([
                       line.isExcluded
                           ? 'لا يشمل: ${line.label}'
                           : line.isExtra
@@ -505,7 +506,7 @@ class _OfferPreviewSheetState extends State<_OfferPreviewSheet> {
                           : line.label,
                       if (line.amount case final price?)
                         providerMoneyLabel(price, currency),
-                    ].join(' · '),
+                    ]),
                     style: JourneyType.of(JourneyType.small),
                   ),
                 ),

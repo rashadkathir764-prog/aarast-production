@@ -12,6 +12,7 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/utils/money_formatters.dart' show fullMoneyFromText;
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/utils/app_clock.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/offer_changes.dart';
 import '../../../core/utils/offer_ends.dart';
 import '../../../core/widgets/aarast_toast.dart';
@@ -866,19 +867,19 @@ class _OfferCard extends StatelessWidget {
           payload?['amount']?.toString(),
           payload?['currency']?.toString() ?? offer?.currency,
         );
-    final headline = [?title, ?price].join(' · ');
+    final headline = factsLine([?title, ?price]);
     final details = offer?.message?.trim() ?? '';
     // f06 «نسخة 2 · …» (B-06): the version and what changed in it.
     final version = offer == null || offer.versionNo < 2
         ? null
-        : [
+        : factsLine([
             'نسخة ${offer.versionNo}',
             ?quoteOfferChangeLine(
               changes: offer.changes,
               currency: offer.currency,
               own: !customerSide,
             ),
-          ].join(' · ');
+          ]);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AarastV3Space.x2),

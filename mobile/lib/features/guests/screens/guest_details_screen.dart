@@ -13,6 +13,7 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../../core/utils/name_letter.dart';
@@ -274,7 +275,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
           ),
         ),
         Text(
-          [
+          factsLine([
             guestGroupLabel(guest, provider.groups),
             // A side only when one was chosen (RA-MO-61: «غير محدد» on every
             // guest without one; the server's default is OTHER).
@@ -282,7 +283,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
               guestSideLabel(guest.side),
             if (phone != null && phone.trim().isNotEmpty)
               PhoneNumberUtils.directionalDisplay(phone) ?? phone,
-          ].join(' · '),
+          ]),
           textAlign: TextAlign.center,
           style: JourneyType.of(
             JourneyType.body,

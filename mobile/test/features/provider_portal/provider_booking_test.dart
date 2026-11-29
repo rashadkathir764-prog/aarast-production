@@ -5,6 +5,8 @@ import 'package:aarast_mobile/features/provider_portal/screens/provider_booking_
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/facts.dart';
+
 import 'provider_requests_test.dart'
     show RequestsApi, bookingJson, offerJson, pumpHarness, quoteJson;
 
@@ -126,7 +128,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('provider-booking-accepted-offer')),
-          matching: find.text('عرضك: 550,000 ر.ي · صور وفيديو'),
+          matching: find.text(facts('عرضك: 550,000 ر.ي · صور وفيديو')),
         ),
         findsOne,
       );
@@ -212,7 +214,7 @@ void main() {
       expect(find.text('الخميس 21 يناير · 13 شعبان'), findsOne);
       expect(find.text('124 تقريبًا'), findsOne);
       expect(find.text('الاتفاق'), findsOne);
-      expect(find.textContaining('صور وفيديو · 550,000'), findsOne);
+      expect(find.textContaining(facts('صور وفيديو · 550,000')), findsOne);
       expect(find.text('تصوير ليلة كاملة'), findsOne);
       expect(find.text('نذكّرك أنت ومحمد قبله بأسبوع وبيوم'), findsOne);
       for (final dropped in [
@@ -286,7 +288,7 @@ void main() {
       expect(find.text('ملغي'), findsOne);
       expect(find.text('محمد ألغوا الحجز'), findsOne);
       expect(
-        find.textContaining('صور وفيديو · الخميس 21 يناير · أمس'),
+        find.textContaining(facts('صور وفيديو · الخميس 21 يناير · أمس')),
         findsOne,
       );
       expect(find.text('السبب: «العرس تأجل للصيف»'), findsOne);

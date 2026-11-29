@@ -7,6 +7,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/preferences/device_preferences.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/hijri_date.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../marketplace/marketplace_api.dart' show MarketplaceBooking;
@@ -50,7 +51,7 @@ class _ProviderDaySheet extends StatelessWidget {
     final canClose = !info.closed && info.confirmed.isEmpty;
     return JourneySheetBody(
       title: formatArabicWeekdayDayMonth(day),
-      subtitle: [?hijri?.dayAndMonth, stateLine].join(' · '),
+      subtitle: factsLine([?hijri?.dayAndMonth, stateLine]),
       children: [
         if (bookings.isNotEmpty) ...[
           JourneyList(

@@ -106,10 +106,11 @@ class ProviderShareScreen extends StatelessWidget {
 /// The card's words, as WhatsApp sends them.
 String providerShareText(ProviderDashboardProfile profile) {
   final name = profile.businessName.trim();
-  final kind = providerKindLine(
-    category: profile.primaryCategory?.nameAr,
-    city: profile.city?.nameAr,
-  );
+  // Plain spaces: this text leaves the app, so it is not a `providerKindLine`.
+  final kind = [
+    profile.primaryCategory?.nameAr.trim() ?? '',
+    profile.city?.nameAr.trim() ?? '',
+  ].where((part) => part.isNotEmpty).join(' · ');
   return [
     kind.isEmpty ? name : '$name · $kind',
     if (profile.ratingCount > 0)

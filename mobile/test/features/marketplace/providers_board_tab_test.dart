@@ -38,6 +38,7 @@ import '../../support/preview_fonts.dart';
 import '../account_contexts/account_context_test_data.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 QuoteRequest _receivedQuote() => QuoteRequest(
   id: 'quote-1',
@@ -161,7 +162,7 @@ void main() {
     );
     expect(row, findsOneWidget);
     expect(find.text('وصلك عرض'), findsOneWidget);
-    expect(find.text('عرض ينتظرك'), findsOneWidget);
+    expect(find.text(facts('عرض ينتظرك')), findsOneWidget);
 
     await tester.tap(find.text('افتح العرض'));
     await tester.pumpAndSettle();
@@ -201,8 +202,9 @@ void main() {
 
     // One offer waits; nothing is booked yet; ended requests count for
     // nothing.
-    expect(find.text('عرض ينتظرك'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'محجوز \d')), findsNothing);
+    expect(find.text(facts('عرض ينتظرك')), findsOneWidget);
+    // A space or the no-break space a facts line puts there.
+    expect(find.textContaining(RegExp(r'محجوز\s\d')), findsNothing);
   });
 
   group('x09 hard cases', () {

@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 // e07: a guest's page, with the reply set by hand and the invitation sent
 // over WhatsApp with a personal RSVP link (V1 checklist 4.7).
@@ -235,8 +236,9 @@ void main() {
   testWidgets('a side shows only when one was chosen', (tester) async {
     await _pump(tester, _guest(side: 'OTHER'));
     expect(find.textContaining('غير محدد'), findsNothing);
+    expect(find.textContaining(facts('غير محدد')), findsNothing);
     await _pump(tester, _guest());
-    expect(find.textContaining('أهل العروس'), findsOneWidget);
+    expect(find.textContaining(facts('أهل العروس')), findsOneWidget);
   });
 
   testWidgets('a guest who has not answered can be marked by hand', (

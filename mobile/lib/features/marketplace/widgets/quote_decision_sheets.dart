@@ -7,6 +7,7 @@ import '../../../core/preferences/device_preferences.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/hijri_date.dart';
 import '../../../core/utils/money_formatters.dart';
 import '../models/marketplace_models.dart';
@@ -95,11 +96,11 @@ class _BookingRequestSheetState extends State<BookingRequestSheet> {
     // No agreement yet: the first request, or one asked again after it was
     // taken out of the money (Q-56).
     final addsAgreement = (quote.costSuggestion?.costId?.trim() ?? '').isEmpty;
-    final subtitle = [
+    final subtitle = factsLine([
       quoteProviderName(quote),
       ?quote.service?.title,
       ?amount,
-    ].join(' · ');
+    ]);
     Widget fact(IconData icon, String text) => Padding(
       padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x1),
       child: Row(
@@ -327,10 +328,10 @@ class _DeclineOfferSheetState extends State<DeclineOfferSheet> {
       title: 'لا يناسبك العرض؟',
       children: [
         Text(
-          [
+          factsLine([
             quoteProviderName(widget.quote),
             ?offerAmountLabel(offer),
-          ].join(' · '),
+          ]),
           style: JourneyType.of(
             JourneyType.body,
             color: AarastV3Color.textMuted,

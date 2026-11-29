@@ -17,6 +17,7 @@ import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/hijri_date.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../account_contexts/account_contexts_api.dart'
@@ -607,10 +608,10 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
     final plan = invite.weddingPlanTitle?.trim() ?? '';
     return (
       id: invite.id,
-      line: [
+      line: factsLine([
         if (from.isNotEmpty) 'من $from',
         if (plan.isNotEmpty) plan,
-      ].join(' · '),
+      ]),
     );
   }
 
@@ -963,7 +964,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
       final hijri = HijriDate.fromGregorian(_date!);
       if (hijri != null) parts.add(hijri.dayAndMonth);
     }
-    return parts.join(' · ');
+    return factsLine(parts);
   }
 
   /// What the plan's money starts with, only what was typed.
@@ -986,7 +987,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
             : 'المهر ${mahrWords(mahr)}',
       );
     }
-    return parts.isEmpty ? null : parts.join(' · ');
+    return parts.isEmpty ? null : factsLine(parts);
   }
 
   Future<void> _pickDayInMonth(DateTime month) async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/widgets/aarast_ui.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/name_letter.dart';
 import '../models/guest.dart';
 import '../utils/guest_display.dart';
@@ -33,12 +34,12 @@ class GuestRow extends StatelessWidget {
     final reply = guestReplyLabel(guest, context.journeyProfile);
     final name = guest.name.trim();
     final flagged = guest.editable && (isDuplicate || !guest.hasPhone);
-    final line = [
+    final line = factsLine([
       groupLabel,
       if (guest.missesPhone) 'بدون رقم',
       if (guest.editable && isDuplicate)
         context.planWord('رقمه مكرر', 'رقمها مكرر'),
-    ].join(' · ');
+    ]);
     final open = guest.editable ? onOpen : null;
     final row = Padding(
       padding: AarastV3Density.chipInsets,

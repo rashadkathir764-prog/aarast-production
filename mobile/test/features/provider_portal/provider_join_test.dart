@@ -29,6 +29,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../account_contexts/account_context_test_data.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 import '../../support/plugin_like_push_gateway.dart';
 
 // The joining after the account: p02 asks the review team for a listing
@@ -97,7 +98,7 @@ void main() {
 
     expect(find.text('هكذا سيراك العرسان'), findsOneWidget);
     expect(find.text('استوديو ضوء صنعاء'), findsOneWidget);
-    expect(find.text('التصوير · صنعاء'), findsOneWidget);
+    expect(find.text(facts('التصوير · صنعاء')), findsOneWidget);
     expect(find.text('من 550,000\u00a0ر.ي'), findsOneWidget);
     expect(find.text('نشاطك ومدينتك'), findsOneWidget);
     expect(find.text('مكان المحل'), findsOneWidget);
@@ -349,7 +350,7 @@ void main() {
     );
     expect(find.text('الفنان علي'), findsOneWidget);
     // The kind line under the name, as p02 draws «تصوير · صنعاء» (finding 13).
-    expect(find.text('زفة · صنعاء'), findsOneWidget);
+    expect(find.text(facts('زفة · صنعاء')), findsOneWidget);
     // What he can change once it is his, not «كل شيء» (RA-BE-152).
     expect(find.textContaining('تعدّل كل شيء'), findsNothing);
     expect(

@@ -3,6 +3,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../finance/finance_api.dart' show FinanceProvider;
 import '../models/wedding_task.dart';
 
@@ -90,12 +91,12 @@ class _TaskLinkSheet extends StatelessWidget {
                   icon: LucideIcons.calendarClock,
                   color: AarastV3Color.cobalt,
                   soft: AarastV3Color.cobaltSoft,
-                  title: [
+                  title: factsLine([
                     payment.note?.trim().isNotEmpty == true
                         ? payment.note!.trim()
                         : payment.costTitle ?? 'دفعة',
                     formatArabicDayMonth(payment.dueDate),
-                  ].join(' · '),
+                  ]),
                   subtitle: 'دفعة',
                   onTap: () =>
                       choose((budgetCategoryId: null, scheduleId: payment.id)),

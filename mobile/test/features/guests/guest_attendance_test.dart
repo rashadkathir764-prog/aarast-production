@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../support/app_route_table.dart';
+import '../../support/facts.dart';
 
 /// w38 «كم سيحضر؟»: the real answers from the guests summary, no guess.
 void main() {
@@ -50,7 +51,7 @@ void main() {
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
     expect(find.text('80 أكدوا من 124'), findsOneWidget);
-    expect(find.text('30 لم يردّوا بعد · 14 اعتذروا'), findsOneWidget);
+    expect(find.text(facts('30 لم يردّوا بعد · 14 اعتذروا')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('guest-attendance-no-guess')),
       findsNothing,
@@ -89,7 +90,7 @@ void main() {
 
     // Changed on purpose (critique ض1, review 2026-11-23): the verb agrees
     // with its count, «1 لم يردّ بعد».
-    expect(find.text('1 لم يردّ بعد · 2 بلا دعوة'), findsOneWidget);
+    expect(find.text(facts('1 لم يردّ بعد · 2 بلا دعوة')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -124,7 +125,7 @@ void main() {
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
     // The verb agrees with its count (as above).
-    expect(find.text('1 لم يردّ بعد · 1 بلا دعوة'), findsOneWidget);
+    expect(find.text(facts('1 لم يردّ بعد · 1 بلا دعوة')), findsOneWidget);
     expect(find.byKey(const ValueKey('guest-attendance-remind')), findsNothing);
     expect(
       find.byKey(const ValueKey('guest-attendance-invite')),
@@ -171,7 +172,7 @@ void main() {
     expect(find.text('1 أكدوا من 3'), findsOneWidget);
     // Changed on purpose (critique ض1, 2026-11-18): one guest «اعتذر»,
     // as one «أكد»; «1 اعتذروا» did not agree with its count.
-    expect(find.text('1 بلا دعوة · 1 اعتذر'), findsOneWidget);
+    expect(find.text(facts('1 بلا دعوة · 1 اعتذر')), findsOneWidget);
   });
 
   testWidgets('everyone answered: no reminder', (tester) async {
@@ -180,7 +181,7 @@ void main() {
     );
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
-    expect(find.text('كل ضيوفك ردّوا · 4 اعتذروا'), findsOneWidget);
+    expect(find.text(facts('كل ضيوفك ردّوا · 4 اعتذروا')), findsOneWidget);
     expect(find.text('ذكّر من لم يردّوا'), findsNothing);
   });
 

@@ -23,6 +23,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
+import '../../support/facts.dart';
 
 void main() {
   late AuthStorage storage;
@@ -1398,7 +1399,7 @@ void main() {
 
         expect(find.text('نحمّل العرض…'), findsNothing);
         expect(find.text('لم يظهر العرض'), findsOneWidget);
-        expect(find.textContaining('عرض التصوير'), findsOneWidget);
+        expect(find.textContaining(facts('عرض التصوير')), findsOneWidget);
         expect(find.text('اقبل العرض'), findsNothing);
         chat.dispose();
       });
@@ -1418,7 +1419,7 @@ void main() {
         await tester.pumpWidget(_chatApp(chat));
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('عرض التصوير'), findsOneWidget);
+        expect(find.textContaining(facts('عرض التصوير')), findsOneWidget);
         expect(find.textContaining('300,000'), findsOneWidget);
         // A pending offer that is read does offer both ways forward.
         expect(find.text('اقبل العرض'), findsOneWidget);
@@ -1589,7 +1590,7 @@ void main() {
       );
       expect(find.text('وصلك عرض'), findsOneWidget);
       expect(find.text('ينتهي بعد 6 أيام'), findsOneWidget);
-      expect(find.text('صور وفيديو · 550,000\u00a0ر.ي'), findsOneWidget);
+      expect(find.text(facts('صور وفيديو · 550,000\u00a0ر.ي')), findsOneWidget);
       expect(find.text('مصورين · فيلم 10 دقائق · ألبوم مطبوع'), findsOneWidget);
       expect(find.text('اقبل العرض'), findsOneWidget);
       expect(find.text('قارن'), findsOneWidget);

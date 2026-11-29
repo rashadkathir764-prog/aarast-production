@@ -29,6 +29,7 @@ import '../account_contexts/account_context_test_data.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_router_harness.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 void main() {
   group('Phase B provider screens V3 contract', () {
@@ -572,7 +573,10 @@ void main() {
       expect(find.text('قاعة الأمل'), findsOneWidget);
       // Each in its own currency, never the raw code.
       expect(find.text('1,200\u00a0ر.س'), findsOneWidget);
-      expect(find.text('باقة استقبال · 3,500\u00a0ر.ي'), findsNWidgets(2));
+      expect(
+        find.text(facts('باقة استقبال · 3,500\u00a0ر.ي')),
+        findsNWidgets(2),
+      );
       // The second provider is priced in his package: the column says that
       // price. It read «السعر عند الطلب» over «باقة استقبال · 3,500 ر.ي».
       expect(find.text('السعر عند الطلب'), findsNothing);

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/app_clock.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../wedding_plans/wedding_plans_api.dart'
@@ -384,7 +385,7 @@ class _MineRow extends StatelessWidget {
     final steps = task.checklist.isEmpty
         ? null
         : 'الخطوات ${task.checklistDoneCount} من ${task.checklist.length}';
-    final meta = [taskWhenLabel(task), ?steps].join(' · ');
+    final meta = factsLine([taskWhenLabel(task), ?steps]);
     // RA-MO-361: the row's words join the pressable's own node, and the
     // circle stays a button of its own; the row's one label had hidden it.
     return AarastPressable(

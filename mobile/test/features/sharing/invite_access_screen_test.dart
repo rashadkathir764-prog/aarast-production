@@ -31,6 +31,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../account_contexts/account_context_test_data.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 import '../../support/plugin_like_push_gateway.dart';
 
 String _testInviteToken() => List.filled(43, 'a').join();
@@ -356,7 +357,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('عرس رشاد وسارة · صنعاء · الخميس 21 يناير'),
+        find.text(facts('عرس رشاد وسارة · صنعاء · الخميس 21 يناير')),
         findsOneWidget,
       );
       expect(find.text('دورك: مساعد'), findsOneWidget);

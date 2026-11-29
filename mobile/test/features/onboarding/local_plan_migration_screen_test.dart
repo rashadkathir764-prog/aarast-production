@@ -30,6 +30,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/facts.dart';
 import '../../support/plugin_like_push_gateway.dart';
 
 /// w09 «عندك خطة على هذا الجوال» with the real migration service over fake
@@ -48,10 +49,10 @@ void main() {
       );
       // D75: each plan by the name and city the person gave it.
       expect(find.text('على هذا الجوال'), findsOneWidget);
-      expect(find.text('عرس محمد · صنعاء'), findsOneWidget);
+      expect(find.text(facts('عرس محمد · صنعاء')), findsOneWidget);
       expect(find.text('في حسابك'), findsOneWidget);
       // The open plan the account owns, not the one changed last.
-      expect(find.text('عرس أحمد · تعز'), findsOneWidget);
+      expect(find.text(facts('عرس أحمد · تعز')), findsOneWidget);
       expect(find.textContaining('عرس سالم'), findsNothing);
       expect(harness.plans.summaryPlanIds, ['plan-open']);
       // RA-MO-327: each side says the same facts, its name and its counts;

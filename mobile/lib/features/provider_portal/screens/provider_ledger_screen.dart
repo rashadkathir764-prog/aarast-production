@@ -7,6 +7,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../providers/provider_dashboard_provider.dart';
 import '../widgets/provider_request_parts.dart' show providerMoneyLabel;
@@ -148,13 +149,13 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
                       color: AarastV3Color.primary,
                       soft: AarastV3Color.primarySoft,
                       title: booking.customerName ?? 'حجز',
-                      subtitle: [
+                      subtitle: factsLine([
                         formatArabicWeekdayDayMonth(booking.eventDate),
                         if (booking.money case final money?)
                           'الباقي ${providerMoneyLabel(money.left, money.currency)}'
                         else
                           'لا اتفاق مسجّل',
-                      ].join(' · '),
+                      ]),
                       onTap: () => context.push(
                         AppRouter.providerRequest(booking.quoteRequestId),
                       ),

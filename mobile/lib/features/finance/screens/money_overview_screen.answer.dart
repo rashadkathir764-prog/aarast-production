@@ -112,11 +112,11 @@ class _LateDueCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AarastV3Space.x1),
                     Text(
-                      [
+                      factsLine([
                         ?line.note,
                         'موعدها ${formatArabicWeekdayDayMonth(due)}',
                         _payerOf(context, line),
-                      ].join(' · '),
+                      ]),
                       style: JourneyType.of(
                         JourneyType.small,
                         color: AarastV3Color.textMuted,
@@ -276,7 +276,7 @@ class _ShareHero extends StatelessWidget {
         children: [
           if (chips.isNotEmpty) ...[
             Text(
-              chips.join(' · '),
+              factsLine(chips),
               key: const ValueKey('money-share-parts'),
               // Rashad's phone 2026-11-17: in bold it spoke louder than
               // «باقي عليك» beside the figure; a detail stays under it.
@@ -490,14 +490,14 @@ class _ComingDues extends StatelessWidget {
                     : context.accent.primarySoft,
                 title: line.title,
                 subtitleMaxLines: 2,
-                subtitle: [
+                subtitle: factsLine([
                   _whenWords(line.dueDate!),
                   if (line.isPartlyPaid)
                     'دُفع ${_fullFigure(context, line.paidTowards, currency)} من ${_fullFigure(context, line.scheduledAmount, currency)}'
                   else
                     ?line.note,
                   _payerOf(context, line),
-                ].join(' · '),
+                ]),
                 trailing: Text(
                   _fullFigure(context, line.amount, currency),
                   style: JourneyType.of(
@@ -680,13 +680,13 @@ class _WholePicture extends StatelessWidget {
                       ? 'لم يبقَ شيء على الاتفاقات'
                       : others.isEmpty && profile.readerIsOwner
                       ? context.say('كله عليك', 'كله عليكِ')
-                      : [
+                      : factsLine([
                           if (outstanding != null &&
                               profile.readerIsOwner &&
                               moneyValue(outstanding.owner) > 0)
                             '${context.say('عليك', 'عليكِ')} ${money(outstanding.owner)}',
                           ...others,
-                        ].join(' · '),
+                        ]),
                   trailing: end(money(total)),
                   onTap: onPayments,
                 ),
@@ -820,11 +820,11 @@ class _HowWeCountedSheet extends StatelessWidget {
                     ? AarastV3Color.mintSoft
                     : context.accent.primarySoft,
                 title: step.title,
-                subtitle: [
+                subtitle: factsLine([
                   step.date == null ? 'بدون موعد' : _dayWords(step.date!),
                   kindWord(step),
                   if (step.late) 'متأخرة، حسبناها اليوم',
-                ].join(' · '),
+                ]),
                 trailing: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,

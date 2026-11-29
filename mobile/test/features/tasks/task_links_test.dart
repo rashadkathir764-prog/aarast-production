@@ -16,6 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../support/facts.dart';
+
 // R4: a task about a money item or a payment leads to it, and says when the
 // booking or the payment finished it.
 
@@ -100,7 +102,7 @@ void main() {
     expect(find.byKey(const ValueKey('task-link-none')), findsNothing);
     // The mahr is never booked, so nothing could close a task waiting on it.
     expect(find.text('المهر'), findsNothing);
-    expect(find.text('دفعة القاعة · 14 يناير'), findsOneWidget);
+    expect(find.text(facts('دفعة القاعة · 14 يناير')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('task-link-item-item-photo')));
     await tester.pumpAndSettle();

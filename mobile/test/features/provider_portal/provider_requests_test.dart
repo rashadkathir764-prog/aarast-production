@@ -24,6 +24,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
+import '../../support/facts.dart';
 
 // Provider slice 2 (D37): the request from its arrival to the offer. p13
 // home, p15 lists, p16 new request, p17 offer, p18 apology, p19 answered,
@@ -128,7 +129,7 @@ void main() {
       await pumpHarness(tester, api, home: (tab) => opened.add(tab));
 
       expect(find.text('استوديو ضوء صنعاء'), findsOneWidget);
-      expect(find.text('تصوير · صنعاء'), findsOneWidget);
+      expect(find.text(facts('تصوير · صنعاء')), findsOneWidget);
       // Changed on purpose (2026-11-17): no «ينتظرونك» above a headline
       // that says it. And (critique ب3) said for any provider.
       // Changed on purpose (Rashad 2026-11-17): the home's hero, the
@@ -143,7 +144,10 @@ void main() {
       expect(find.text('3'), findsOneWidget);
       expect(find.text('طلبات تنتظر ردك'), findsOneWidget);
       // B-04: the first of them to end, as p13 draws it.
-      expect(find.text('أقدمها من أمس · ينتهي بعد 6 أيام'), findsOneWidget);
+      expect(
+        find.text(facts('أقدمها من أمس · ينتهي بعد 6 أيام')),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byKey(const Key('provider-home-answer')));
       expect(opened, [1]);
@@ -274,7 +278,7 @@ void main() {
       expect(find.text('انتهى'), findsOneWidget);
       expect(find.text('محمد الحمدي'), findsOneWidget);
       // The card's line: the day, the city, and the budget when shared.
-      expect(find.text('الخميس 21 يناير · صنعاء'), findsWidgets);
+      expect(find.text(facts('الخميس 21 يناير · صنعاء')), findsWidgets);
       expect(find.text('أكّد الحجز: طلب حجز'), findsOneWidget);
       expect(find.text('قبلوا عرضك'), findsOneWidget);
       // B-04: each new request counts its seven days, as p15 draws it.
@@ -473,7 +477,10 @@ void main() {
       expect(find.text('باقة بالريال السعودي'), findsNothing);
 
       // The request's facts in one line above the form.
-      expect(find.text('الخميس 21 يناير · صنعاء · 124 ضيفًا'), findsOneWidget);
+      expect(
+        find.text(facts('الخميس 21 يناير · صنعاء · 124 ضيفًا')),
+        findsOneWidget,
+      );
       // Why the currency does not change.
       expect(find.text('السعر بعملة خطة العرس: ريال يمني.'), findsOneWidget);
 
@@ -580,7 +587,7 @@ void main() {
       await pumpHarness(tester, api, initial: '/provider/requests/quote-1');
 
       expect(find.text('محمد الحمدي'), findsOneWidget);
-      expect(find.text('الخميس 21 يناير · صور وفيديو'), findsOneWidget);
+      expect(find.text(facts('الخميس 21 يناير · صور وفيديو')), findsOneWidget);
       expect(find.text('رددت'), findsOneWidget);
       // B-06: p19 «550,000 ر.ي · نسخة 1».
       expect(find.text('550,000\u00a0ر.ي · نسخة 1'), findsOneWidget);
@@ -705,7 +712,7 @@ void main() {
       expect(find.text('رد سريع'), findsOneWidget);
       // The request in sight before its price: its facts and its words.
       expect(
-        find.text('محمد الحمدي · الخميس 21 يناير · صنعاء · 124 ضيفًا'),
+        find.text(facts('محمد الحمدي · الخميس 21 يناير · صنعاء · 124 ضيفًا')),
         findsOneWidget,
       );
       expect(

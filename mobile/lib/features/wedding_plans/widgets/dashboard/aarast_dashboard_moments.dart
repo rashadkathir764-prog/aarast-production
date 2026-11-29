@@ -175,7 +175,7 @@ class _TodayDue extends StatelessWidget {
             color: AarastV3Color.brandAccentStrong,
             soft: AarastV3Color.brandAccentSoft,
             title: _paymentWhen(paymentDays ?? 0),
-            subtitle: [
+            subtitle: factsLine([
               if (due.title.trim().isNotEmpty) due.title.trim(),
               // One payment, written as the next step writes it: whole
               // unless shortening loses nothing.
@@ -185,7 +185,7 @@ class _TodayDue extends StatelessWidget {
                       dashboardAmount(due.amount) ?? 0,
                       currencyCode: currency,
                     ).plainText,
-            ].join(' · '),
+            ]),
             onTap: onOpenPayment,
           ),
         if (tasks > 0)

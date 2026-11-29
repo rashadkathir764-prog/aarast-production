@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routing/app_router.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../models/marketplace_models.dart';
 import '../providers/marketplace_provider.dart';
@@ -253,10 +254,10 @@ class _CompareColumn extends StatelessWidget {
                   const SizedBox(width: AarastV3Space.x1),
                   Expanded(
                     child: Text(
-                      [
+                      factsLine([
                         item.title,
                         ?providerMoneyLabel(item.price, item.currency),
-                      ].join(' · '),
+                      ]),
                       style: JourneyType.of(JourneyType.small),
                     ),
                   ),

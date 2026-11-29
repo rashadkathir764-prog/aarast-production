@@ -10,6 +10,7 @@ import '../../../core/forms/aarast_form_draft_store.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/currency_label.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/money_formatters.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/release_field_focus.dart';
@@ -230,12 +231,12 @@ class _PaymentScheduleSheetState extends State<_PaymentScheduleSheet> {
     final due = _dueDate;
     return JourneySheetBody(
       title: _editing ? 'موعد الدفعة' : 'موعد دفع جديد',
-      subtitle: [
+      subtitle: factsLine([
         widget.cost.title,
         // D59: the owner reads what is left to them, a helper reads it as
         // the owner's, and the family's rest is theirs.
         if (_available > 0) 'المتبقي ${_onWhom()} ${_plain(_available)}',
-      ].join(' · '),
+      ]),
       bottom: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

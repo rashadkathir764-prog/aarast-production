@@ -6,6 +6,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/money_formatters.dart' show fullMoneyFromText;
 import '../../../core/utils/currency_label.dart';
 import '../../../core/utils/hijri_date.dart';
@@ -318,11 +319,11 @@ String providerDaysLeftLabel(DateTime until, {DateTime? now}) {
 
 /// «الزفة · الخميس 21 يناير» without the occasion, which the server does
 /// not hold: the day, then what he asked for.
-String providerRequestLine(QuoteRequest quote) => [
+String providerRequestLine(QuoteRequest quote) => factsLine([
   if (quote.eventDate case final day?) formatArabicWeekdayDayMonth(day),
   if (quote.service?.title.trim().isNotEmpty == true)
     quote.service!.title.trim(),
-].join(' · ');
+]);
 
 /// The request's city, as the customer gave it: the city, else the
 /// governorate.
@@ -341,17 +342,26 @@ String? _requestCity(QuoteRequest quote) {
 /// The budget only when the customer shared it (B-08); an empty fact is
 /// left out. The occasion and the period have no field (the server holds
 /// none).
-String providerRequestCardLine(QuoteRequest quote) => [
+String providerRequestCardLine(QuoteRequest quote) =>
+    factsLine(providerRequestCardFacts(quote));
+
+/// The facts of [providerRequestCardLine], one by one, so a longer line is
+/// joined from them once: a joined line is not a fact of another.
+List<String> providerRequestCardFacts(QuoteRequest quote) => [
   if (quote.eventDate case final day?) formatArabicWeekdayDayMonth(day),
   ?_requestCity(quote),
   if (quote.shareBudget) ?providerBudgetLabel(quote),
-].join(' · ');
+];
 
 /// The request in one line above an answer to it (the offer form p17 and
 /// the quick offer p45): the card's line and the guests, so the price is
 /// set with the request in sight.
-String providerRequestFactsLine(QuoteRequest quote) => [
-  if (providerRequestCardLine(quote) case final line when line.isNotEmpty) line,
+String providerRequestFactsLine(QuoteRequest quote) =>
+    factsLine(providerRequestFacts(quote));
+
+/// The facts of [providerRequestFactsLine], one by one.
+List<String> providerRequestFacts(QuoteRequest quote) => [
+  ...providerRequestCardFacts(quote),
   if (quote.guestCount case final guests? when guests > 0)
     arabicCount(
       guests,
@@ -361,7 +371,7 @@ String providerRequestFactsLine(QuoteRequest quote) => [
       many: 'ضيفًا',
       other: 'ضيف',
     ),
-].join(' · ');
+];
 
 /// p43's bar: no network, and what still works without it. Only a new
 /// offer waits on the phone (B-34), so only it is promised.

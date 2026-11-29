@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../support/facts.dart';
+
 // w34 «الحجوزات»: booked, waiting, declined and cancelled, each with its
 // next step.
 
@@ -156,7 +158,7 @@ void main() {
     expect(find.text('الحجوزات'), findsOneWidget);
     expect(find.text('محجوز'), findsOneWidget);
     expect(
-      find.text('أكدوا 15 أكتوبر · نذكّركم قبله بأسبوع وبيوم'),
+      find.text(facts('أكدوا 15 أكتوبر · نذكّركم قبله بأسبوع وبيوم')),
       findsOneWidget,
     );
     expect(find.text('ينتظر تأكيدهم'), findsOneWidget);
@@ -164,7 +166,7 @@ void main() {
     expect(find.text('اعتذر المزوّد'), findsOneWidget);
     expect(find.text('اعتذر: مشغول ذاك اليوم'), findsOneWidget);
     expect(find.text('ملغي'), findsOneWidget);
-    expect(find.text('ألغيته أنت أمس'), findsOneWidget);
+    expect(find.text(facts('ألغيته أنت أمس')), findsOneWidget);
     // «ذكّرهم» is dropped: the provider has nothing to receive it.
     expect(find.text('ذكّرهم'), findsNothing);
 

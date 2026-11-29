@@ -29,10 +29,10 @@ class _JourneyHomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = greetingName(userName);
     final greeting = this.greeting;
-    final line = [
+    final line = factsLine([
       summary.title.trim(),
       if ((summary.city ?? '').trim().isNotEmpty) summary.city!.trim(),
-    ].join(' · ');
+    ]);
     final unread = summary.unreadNotificationsCount;
     return Row(
       key: const ValueKey('aarast-dashboard-header'),
@@ -154,7 +154,7 @@ class _JourneyHomeHero extends StatelessWidget {
         : HijriDate.fromGregorian(date);
     final dateLine = date == null
         ? null
-        : [formatArabicWeekdayDayMonth(date), ?hijri?.dayAndMonth].join(' · ');
+        : factsLine([formatArabicWeekdayDayMonth(date), ?hijri?.dayAndMonth]);
 
     final count = homeCountdownWords(date == null ? null : days);
     final countLine = count.drawn;

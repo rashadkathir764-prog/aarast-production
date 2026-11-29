@@ -11,6 +11,7 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/currency_label.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/money_formatters.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/widgets/aarast_toast.dart';
@@ -287,13 +288,13 @@ class _PayPaymentScheduleScreenState extends State<PayPaymentScheduleScreen> {
           // RA-BE-53: it starts at what the date asks for now; D106: less
           // or more is what was paid.
           dueAmount: schedule.dueAmount,
-          dueLine: [
+          dueLine: factsLine([
             'المتفق في موعد ${formatArabicDayMonth(schedule.dueDate)}',
             if (schedule.rescheduledFrom case final first?)
               'كانت ${formatArabicDayMonth(first)}',
             if (schedule.remindAt case final remind?)
               'نذكّرك ${formatArabicDayMonth(remind)}',
-          ].join(' · '),
+          ]),
           // D106: the date's own actions, beside paying it.
           dateActions: [
             JourneyTextAction(
@@ -406,12 +407,12 @@ Widget paymentEntryFrame(
             title: cost == null ? 'تسجيل دفعة' : 'دفعة ${cost.title}',
             subtitle: cost == null
                 ? null
-                : [
+                : factsLine([
                     ?cost.partyLabel,
                     // J1-17, D59: whose the rest is, as «الملخص» says it.
                     if (moneyValue(cost.remainingAmount) > 0)
                       'المتبقي ${restOnWhom(cost.payer, cost.payerName, context.journeyProfile)} $left',
-                  ].join(' · '),
+                  ]),
             onBack: () => context.popOrGo(AppRouter.money(planId)),
           ),
         ),

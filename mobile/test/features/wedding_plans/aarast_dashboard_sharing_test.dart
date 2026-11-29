@@ -5,6 +5,8 @@ import 'package:aarast_mobile/features/wedding_plans/widgets/dashboard/aarast_da
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/facts.dart';
+
 void main() {
   testWidgets('dashboard shows the real plan team at 320px RTL', (
     tester,
@@ -182,7 +184,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('aarast-home-today')), findsOneWidget);
     expect(find.text('دفعة اليوم'), findsOneWidget);
-    expect(find.textContaining('قاعة سبأ'), findsOneWidget);
+    expect(find.textContaining(facts('قاعة سبأ')), findsOneWidget);
     expect(find.text('مهام اليوم'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('aarast-home-today-payment')));
@@ -267,7 +269,7 @@ void main() {
     );
 
     expect(find.text('دفعة بعد يومين'), findsOneWidget);
-    expect(find.textContaining('قاعة سبأ'), findsOneWidget);
+    expect(find.textContaining(facts('قاعة سبأ')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('aarast-home-today-payment')));
     expect(taps.payments(), 1);
   });

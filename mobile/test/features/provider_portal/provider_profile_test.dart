@@ -31,6 +31,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/facts.dart';
 import '../../support/screen_reader.dart';
 
 import 'provider_requests_test.dart' show RequestsApi, bookingJson, quoteJson;
@@ -402,7 +403,7 @@ void main() {
       );
 
       expect(find.text('استوديو ضوء صنعاء'), findsOneWidget);
-      expect(find.text('تصوير · صنعاء'), findsOneWidget);
+      expect(find.text(facts('تصوير · صنعاء')), findsOneWidget);
       expect(find.byKey(const Key('provider-me-verified')), findsOneWidget);
       // RA-MO-331: a drawn star and the words; a ★ typed into the text is a
       // glyph the font lacks and drew an empty box.
@@ -424,7 +425,10 @@ void main() {
       expect(find.text('يردّ عادة خلال 3 ساعات'), findsOneWidget);
       expect(find.text('كيف يراك العرسان'), findsOneWidget);
       expect(find.text('خدماتك وباقاتك'), findsOneWidget);
-      expect(find.text('خدمة واحدة · باقة واحدة · من 550,000'), findsOneWidget);
+      expect(
+        find.text(facts('خدمة واحدة · باقة واحدة · من 550,000')),
+        findsOneWidget,
+      );
       expect(find.text('صورتان'), findsOneWidget);
       expect(find.text('التغطية'), findsOneWidget);
       expect(find.text('موثّق منذ أسبوعين'), findsOneWidget);
@@ -471,7 +475,7 @@ void main() {
       expect(
         find.descendant(
           of: pending,
-          matching: find.text('الاسم: استوديو ضوء الجديد · شعار جديد'),
+          matching: find.text(facts('الاسم: استوديو ضوء الجديد · شعار جديد')),
         ),
         findsOneWidget,
       );
@@ -661,14 +665,17 @@ void main() {
       );
 
       expect(find.text('خدماتك'), findsOneWidget);
-      expect(find.text('تصوير · خدمة واحدة · باقة واحدة'), findsOneWidget);
+      expect(
+        find.text(facts('تصوير · خدمة واحدة · باقة واحدة')),
+        findsOneWidget,
+      );
       expect(find.text('صور وفيديو'), findsOneWidget);
       expect(find.text('550,000'), findsOneWidget);
       expect(find.text('يشمل: مصوّرين، 300 صورة، فيلم 10 دقايق'), findsOne);
       expect(find.text('صور فقط'), findsOneWidget);
       expect(find.text('موقوفة، لا يراها العرسان'), findsOneWidget);
       expect(find.byKey(const Key('provider-services-footer')), findsOneWidget);
-      expect(find.text('الأسعار بريال يمني'), findsOneWidget);
+      expect(find.text(facts('الأسعار بريال يمني')), findsOneWidget);
       expect(find.textContaining('الموسم'), findsNothing);
       expect(find.text('الفرق'), findsNothing);
     });
@@ -917,7 +924,7 @@ void main() {
       );
 
       expect(find.byKey(const Key('provider-share-card')), findsOneWidget);
-      expect(find.text('تصوير · صنعاء'), findsOneWidget);
+      expect(find.text(facts('تصوير · صنعاء')), findsOneWidget);
       expect(find.textContaining('★'), findsNothing);
       final rating = find.byKey(const Key('provider-share-rating'));
       expect(

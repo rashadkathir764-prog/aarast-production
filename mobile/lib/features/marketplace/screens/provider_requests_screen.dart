@@ -10,6 +10,7 @@ import '../../../core/utils/plan_day.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/money_formatters.dart';
 import '../../../core/utils/offer_changes.dart';
 import '../../../core/utils/offer_ends.dart';
@@ -155,7 +156,7 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
         'بندك ${fullMoneyParts(allocated, currencyCode: finance?.summary.currency ?? 'YER').plainText}',
       if (day != null) formatArabicDayMonth(day),
     ];
-    return parts.isEmpty ? null : parts.join(' · ');
+    return parts.isEmpty ? null : factsLine(parts);
   }
 
   /// The reader's money rights, once the money of this plan has been read;
@@ -196,10 +197,10 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
       fullMoneyParts(value, currencyCode: currency).plainText,
     );
     if (left <= 0) return 'مدفوع كاملًا';
-    return [
+    return factsLine([
       paid > 0 ? 'مدفوع ${shown(paid)}' : 'لم يُدفع شيء بعد',
       'المتبقي ${shown(left)}',
-    ].join(' · ');
+    ]);
   }
 
   @override

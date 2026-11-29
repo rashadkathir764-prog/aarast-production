@@ -9,6 +9,7 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/money_formatters.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../../core/widgets/aarast_toast.dart';
@@ -240,11 +241,11 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
           title: payment.isReversed
               ? 'دفعة معكوسة'
               : 'الدفعة ${arabicOrdinal(number++)}',
-          line: [
+          line: factsLine([
             formatArabicDayMonth(payment.paidAt),
             if ((payment.method ?? '').trim().isNotEmpty)
               payment.method!.trim(),
-          ].join(' · '),
+          ]),
           amount: payment.amount,
           state: payment.isReversed ? _EntryState.reversed : _EntryState.done,
           onTap: () => context.push(

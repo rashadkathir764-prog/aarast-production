@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../chat/chat_api.dart'
     show ChatConversation, ChatProviderCase, ChatQuickReply;
@@ -126,12 +127,12 @@ class ProviderChatStrip extends StatelessWidget {
           : service;
       // Days left only while the offer is open (no expiry on a request, F8).
       final open = identical(offer, quote.pendingOffer);
-      text = [
+      text = factsLine([
         'عرضك: $title',
         ?providerGroupedAmount(offer.amount),
         if (open && offer.validUntil != null)
           providerDaysLeftLabel(offer.validUntil!.toLocal()),
-      ].where((part) => part.trim().isNotEmpty).join(' · ');
+      ]);
     }
     return AarastPressable(
       key: const Key('provider-chat-strip'),

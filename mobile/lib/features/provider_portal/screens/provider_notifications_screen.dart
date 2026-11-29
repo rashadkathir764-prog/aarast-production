@@ -7,6 +7,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../marketplace/marketplace_api.dart' show QuoteRequest;
@@ -340,11 +341,11 @@ ProviderNoticeLook providerNoticeLook(
   final state = providerCaseOf(quote, booking);
   final day = booking?.eventDate ?? quote.eventDate;
   final dayLine = day == null ? '' : formatArabicDayMonth(day);
-  final requestLine = [
+  final requestLine = factsLine([
     if (quote.service?.title.trim().isNotEmpty == true)
       quote.service!.title.trim(),
     if (dayLine.isNotEmpty) dayLine,
-  ].join(' · ');
+  ]);
   final asked = state == ProviderCaseState.bookingAsked;
 
   switch (type) {

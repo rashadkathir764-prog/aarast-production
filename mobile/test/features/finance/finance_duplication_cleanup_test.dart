@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 void main() {
   group('one money system cleanup', () {
@@ -353,7 +354,10 @@ void main() {
       }
 
       await openPayments([schedule('late', -5), schedule('soon', 10)]);
-      expect(find.textContaining('دفعتان · منها متأخر 1,000'), findsOneWidget);
+      expect(
+        find.textContaining(facts('دفعتان · منها متأخر 1,000')),
+        findsOneWidget,
+      );
       // The late one in its own section; the coming one under its month.
       expect(
         find.descendant(
@@ -373,7 +377,7 @@ void main() {
 
       await openPayments([schedule('late', -5)]);
       expect(
-        find.textContaining('دفعة واحدة · منها متأخر 1,000'),
+        find.textContaining(facts('دفعة واحدة · منها متأخر 1,000')),
         findsOneWidget,
       );
 

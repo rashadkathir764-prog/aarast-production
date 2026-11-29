@@ -10,6 +10,7 @@ import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/currency_label.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../marketplace/marketplace_api.dart'
     show
         MarketplaceService,
@@ -115,7 +116,7 @@ String providerGalleryLine(ProviderDashboardProfile profile) {
       if (profile.socialNetworks.contains(network))
         '${portfolioSocialLabel(network)} مربوط',
   ];
-  return parts.join(' · ');
+  return factsLine(parts);
 }
 
 /// «3 خدمات · باقتين · من 350,000»: what he offers and the lowest price
@@ -137,7 +138,7 @@ String providerServicesLine(
       lowest = value;
     }
   }
-  return [
+  return factsLine([
     if (services.isNotEmpty)
       arabicCount(
         services.length,
@@ -155,7 +156,7 @@ String providerServicesLine(
         many: 'باقة',
       ),
     if (lowest != null) 'من ${providerGroupedAmount('$lowest')}',
-  ].join(' · ');
+  ]);
 }
 
 /// «الأسعار بريال صنعاء»: the currency his prices are in, when they share
@@ -497,7 +498,7 @@ class ProviderPendingChangeCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AarastV3Space.x1),
-          Text(lines.join(' · '), style: JourneyType.of(JourneyType.body)),
+          Text(factsLine(lines), style: JourneyType.of(JourneyType.body)),
           const SizedBox(height: AarastV3Space.x1),
           Text(
             'العرسان يرون ملفك الحالي حتى نوافق على التعديل.',

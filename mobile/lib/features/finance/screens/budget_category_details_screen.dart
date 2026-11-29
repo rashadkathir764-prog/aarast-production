@@ -10,6 +10,7 @@ import '../../../core/utils/amount_words.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/currency_label.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/keep_currency_on_line.dart';
 import '../../../core/utils/money_formatters.dart';
 import '../../../core/utils/plan_day.dart';

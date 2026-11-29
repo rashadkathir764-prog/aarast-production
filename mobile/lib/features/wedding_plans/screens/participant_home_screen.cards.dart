@@ -201,10 +201,10 @@ class _DayHero extends StatelessWidget {
     final hijri = day == null || !showHijri
         ? null
         : HijriDate.fromGregorian(day);
-    final line = [
+    final line = factsLine([
       ?hijri?.dayAndMonth,
       if (day != null) formatArabicWeekday(day),
-    ].join(' · ');
+    ]);
     return Semantics(
       label: 'اليوم $title، $line',
       excludeSemantics: true,

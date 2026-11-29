@@ -34,6 +34,7 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../support/app_text_scale.dart';
+import '../support/facts.dart';
 
 void main() {
   group('QuoteConversationEntryScreen at 320px RTL', () {
@@ -269,7 +270,9 @@ void main() {
         // D75: the phone's plan by its name and city; an untitled account
         // plan by its real counts.
         expect(
-          find.text('خطة زفاف طويلة الاسم محفوظة على هذا الجهاز بأمان · صنعاء'),
+          find.text(
+            facts('خطة زفاف طويلة الاسم محفوظة على هذا الجهاز بأمان · صنعاء'),
+          ),
           findsOneWidget,
         );
         expect(find.text('14 بندًا · 23 مهمة'), findsOneWidget);

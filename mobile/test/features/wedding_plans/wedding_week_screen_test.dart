@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import '../../support/facts.dart';
 import '../../support/home_fixtures.dart';
 
 // D134: «أسبوع العرس», the page the home's card opens. It reads the plan's
@@ -151,7 +152,7 @@ void main() {
     expect(find.text('السمرة'), findsOneWidget);
     expect(find.text('المقيل'), findsOneWidget);
     expect(find.text('الزفاف'), findsOneWidget);
-    expect(find.text('الديوان · بعد العشاء'), findsOneWidget);
+    expect(find.text(facts('الديوان · بعد العشاء')), findsOneWidget);
   });
 
   testWidgets('a plan with no day yet says so, and offers to set it', (

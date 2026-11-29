@@ -34,11 +34,11 @@ class _WeekCard extends StatelessWidget {
     final profile = context.journeyProfile;
     final view = events;
     final week = view?.weekOf(weddingDate) ?? const <PlanEvent>[];
-    String named(PlanEvent event) => [
+    String named(PlanEvent event) => factsLine([
       event.nameIn(profile, view!.items),
       ?event.placeLabel,
       ?event.timeLabel,
-    ].join(' · ');
+    ]);
     PlanEvent? tonight;
     PlanEvent? coming;
     for (final event in week) {

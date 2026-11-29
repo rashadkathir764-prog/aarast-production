@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../wedding_plans/wedding_plans_api.dart' show PlanReadViewProvider;
 import '../widgets/plan_read_bookings.dart';
@@ -72,11 +73,11 @@ class _ParticipantProvidersScreenState
           children: [
             JourneyTabHeader(
               title: 'المزوّدون',
-              status: [
+              status: factsLine([
                 if (title.isNotEmpty) title,
                 // B5: one neutral line, alike to him and her.
                 'للاطلاع فقط',
-              ].join(' · '),
+              ]),
             ),
             const SizedBox(height: AarastV3Space.x3),
             JourneyNote(

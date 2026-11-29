@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 
 /// q07, q08: a tab the participant cannot open shows a calm lock in the
@@ -65,10 +66,10 @@ class ParticipantLockedScreen extends StatelessWidget {
         children: [
           JourneyTabHeader(
             title: section.labelOf(context),
-            status: [
+            status: factsLine([
               if (planTitle.trim().isNotEmpty) planTitle.trim(),
               roleTag,
-            ].join(' · '),
+            ]),
           ),
           const SizedBox(height: AarastV3Space.x6),
           Center(

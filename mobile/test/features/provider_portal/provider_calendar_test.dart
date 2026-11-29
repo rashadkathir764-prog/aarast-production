@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 
 import 'provider_requests_test.dart' show RequestsApi, bookingJson, quoteJson;
 import '../../support/app_route_table.dart';
+import '../../support/facts.dart';
 
 // Provider slice 3 (D39): p28 the month at day level and p29 one day. A day
 // is booked, waiting for his confirmation, closed or free; no «باقي N», no
@@ -133,7 +134,10 @@ void main() {
       expect(find.textContaining('حدّثته'), findsNothing);
 
       await _toNextMonth(tester);
-      expect(find.textContaining(providerMonthLabel(_next)), findsOneWidget);
+      expect(
+        find.textContaining(facts(providerMonthLabel(_next))),
+        findsOneWidget,
+      );
       // Rashad 2026-11-17: the home's hero counts the month the grid shows.
       expect(find.byKey(const Key('provider-calendar-hero')), findsOne);
       expect(
@@ -215,7 +219,7 @@ void main() {
       await _toNextMonth(tester);
       await tester.tap(_cell(14));
       await tester.pumpAndSettle();
-      expect(find.textContaining('أغلقته في تقويمك'), findsOneWidget);
+      expect(find.textContaining(facts('أغلقته في تقويمك')), findsOneWidget);
       await tester.tap(find.byKey(const Key('provider-day-open')));
       await tester.pumpAndSettle();
       expect(api.unblocked.single, _nextDay(14));
@@ -232,7 +236,7 @@ void main() {
       await _toNextMonth(tester);
       await tester.tap(_cell(10));
       await tester.pumpAndSettle();
-      expect(find.textContaining('عندك حجز مؤكد'), findsOneWidget);
+      expect(find.textContaining(facts('عندك حجز مؤكد')), findsOneWidget);
       expect(find.text('عرس محمد الحمدي'), findsOneWidget);
       expect(find.byKey(const Key('provider-day-close')), findsNothing);
       expect(find.textContaining('فريق'), findsNothing);
@@ -246,7 +250,7 @@ void main() {
       await _toNextMonth(tester);
       await tester.tap(_cell(12));
       await tester.pumpAndSettle();
-      expect(find.textContaining('طلب ينتظر تأكيدك'), findsOneWidget);
+      expect(find.textContaining(facts('طلب ينتظر تأكيدك')), findsOneWidget);
       expect(find.text('عرس سلمى السقاف'), findsOneWidget);
       expect(find.text('ينتظر تأكيدك'), findsOneWidget);
     });

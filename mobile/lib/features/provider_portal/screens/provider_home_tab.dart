@@ -8,6 +8,7 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/offer_ends.dart';
 import '../../marketplace/marketplace_api.dart'
     show MarketplaceBooking, QuoteRequest;
@@ -218,7 +219,7 @@ class _WaitingHero extends StatelessWidget {
         : count == 1
         ? 'وصل ${providerDayLabel(dates.first)}'
         : 'أقدمها من ${providerDayLabel(dates.first)}';
-    final since = [?arrived, ?ends].join(' · ');
+    final since = factsLine([?arrived, ?ends]);
     return ProviderWaitingHero(
       key: const Key('provider-home-waiting'),
       waiting: count,

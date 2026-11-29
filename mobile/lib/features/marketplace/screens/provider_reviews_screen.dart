@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../auth/auth_api.dart' show AuthController;
@@ -425,11 +426,11 @@ class _Rate extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          [
+                          factsLine([
                             if (provider.service.isNotEmpty) provider.service,
                             if (paid != null)
                               '${context.say('دفعت', 'دفعتِ')} $paid',
-                          ].join(' · '),
+                          ]),
                           style: JourneyType.of(
                             JourneyType.small,
                             color: AarastV3Color.textMuted,

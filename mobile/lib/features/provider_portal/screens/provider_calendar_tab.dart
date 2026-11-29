@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/preferences/device_preferences.dart';
 import '../../../core/utils/arabic_count.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../providers/provider_dashboard_provider.dart';
 import '../widgets/provider_calendar_parts.dart';
@@ -61,7 +62,7 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                   title: 'التقويم',
                   status: picking != null
                       ? 'اختر الأيام التي تغلقها'
-                      : [providerMonthLabel(_month), ?hijri].join(' · '),
+                      : factsLine([providerMonthLabel(_month), ?hijri]),
                   actions: [
                     JourneyRoundButton(
                       key: const Key('provider-calendar-previous'),

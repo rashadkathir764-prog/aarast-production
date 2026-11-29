@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../../core/offline/local_database.dart';
 import '../../../core/offline/offline_tables.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../finance/finance_api.dart' show FinanceApi;
 import '../../wedding_plans/wedding_plans_api.dart'
@@ -185,10 +186,7 @@ class LocalPlanMigrationService {
     return AccountPlanCounts(
       items: items.length,
       tasks: summary.totalTasks,
-      title: [
-        plan.title.trim(),
-        plan.city?.trim() ?? '',
-      ].where((part) => part.isNotEmpty).join(' · '),
+      title: factsLine([plan.title.trim(), plan.city?.trim() ?? '']),
     );
   }
 

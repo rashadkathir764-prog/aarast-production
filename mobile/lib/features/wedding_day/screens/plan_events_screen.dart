@@ -7,6 +7,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../wedding_plans/wedding_plans_api.dart' show showPostponeSheet;
 import '../models/plan_event.dart';
@@ -163,10 +164,10 @@ class _EventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (color, soft) = event.type.colors(context.accent);
     final date = event.date;
-    final when = [
+    final when = factsLine([
       date == null ? 'اليوم لم يُحدَّد' : formatArabicWeekdayDayMonth(date),
       ?event.timeLabel,
-    ].join(' · ');
+    ]);
     final tag = event.isMain ? 'المناسبة الرئيسية' : event.note;
     return JourneyBox(
       key: ValueKey('plan-event-${event.type.wire}-${event.id ?? 'main'}'),

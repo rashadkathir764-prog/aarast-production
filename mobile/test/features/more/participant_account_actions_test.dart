@@ -36,6 +36,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../account_contexts/account_context_test_data.dart';
 import '../../support/app_route_table.dart';
+import '../../support/facts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -164,7 +165,7 @@ void main() {
     await harness.pump(tester);
 
     expect(find.text('حسابي'), findsOneWidget);
-    expect(find.text('مساهم · 777\u00a0123\u00a0456'), findsOneWidget);
+    expect(find.text(facts('مساهم · 777\u00a0123\u00a0456')), findsOneWidget);
     expect(find.text('الخطط التي أشارك فيها'), findsOneWidget);
     expect(
       find.byKey(

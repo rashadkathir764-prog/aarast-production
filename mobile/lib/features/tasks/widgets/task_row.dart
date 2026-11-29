@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/name_letter.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../models/wedding_task.dart';
@@ -74,11 +75,11 @@ class TaskRow extends StatelessWidget {
         ? null
         // Critique مه1: a bare «1 من 3» said nothing of what was counted.
         : 'الخطوات ${task.checklistDoneCount} من ${task.checklist.length}';
-    final meta = [
+    final meta = factsLine([
       taskWhenLabel(task),
       if (showResponsible && !mine) responsible,
       ?steps,
-    ].join(' · ');
+    ]);
     final letter = mine ? selfLetter : nameLetter(responsible);
 
     return Semantics(

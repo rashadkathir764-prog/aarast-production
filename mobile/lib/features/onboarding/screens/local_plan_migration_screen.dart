@@ -8,6 +8,7 @@ import '../../../core/offline/offline_sync_service.dart';
 import '../../../core/push/push_permission_moment.dart';
 import '../../../core/storage/auth_storage.dart';
 import '../../../core/utils/arabic_count.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../auth/auth_api.dart' show AuthController;
 import '../data/local_plan_migration.dart';
@@ -451,10 +452,7 @@ class _LocalPlanMigrationScreenState extends State<LocalPlanMigrationScreen> {
   /// «عرس محمد · صنعاء», the plan on this phone.
   String get _localTitle {
     final draft = widget.snapshot.draft;
-    return [
-      draft.planName?.trim() ?? '',
-      draft.city?.trim() ?? '',
-    ].where((part) => part.isNotEmpty).join(' · ');
+    return factsLine([draft.planName?.trim() ?? '', draft.city?.trim() ?? '']);
   }
 
   @override

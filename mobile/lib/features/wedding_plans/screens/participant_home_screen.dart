@@ -13,6 +13,7 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/hijri_date.dart';
 import '../../../core/utils/name_letter.dart';
 import '../../../core/utils/money_formatters.dart' show compactMoneyParts;
@@ -196,10 +197,10 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
               _TaskLine(
                 key: ValueKey('participant-plan-task-${task.id}'),
                 task: task.toTask(),
-                subtitle: [
+                subtitle: factsLine([
                   taskWhenLabel(task.toTask()),
                   ?task.whoLine(ownerWord: voice.owner),
-                ].join(' · '),
+                ]),
               ),
           ],
         ),
@@ -444,10 +445,10 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
                     color: voice.accent,
                     soft: voice.soft,
                     title: event.nameIn(context.journeyProfile, view!.items),
-                    subtitle: [
+                    subtitle: factsLine([
                       formatArabicWeekday(event.date!),
                       ?event.placeLabel,
-                    ].join(' · '),
+                    ]),
                   ),
               ],
             ),
@@ -472,7 +473,7 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
                     color: voice.accent,
                     soft: voice.soft,
                     title: event.nameIn(context.journeyProfile, view!.items),
-                    subtitle: [?event.timeLabel, ?event.placeLabel].join(' · '),
+                    subtitle: factsLine([?event.timeLabel, ?event.placeLabel]),
                   ),
               ],
             ),

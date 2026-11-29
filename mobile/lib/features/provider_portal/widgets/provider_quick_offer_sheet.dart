@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/utils/app_clock.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../marketplace/marketplace_api.dart'
     show ProviderPackage, QuoteRequest;
@@ -77,11 +78,10 @@ class _ProviderQuickOfferSheetState extends State<_ProviderQuickOfferSheet> {
     final quote = widget.quote;
     // The request in sight before its price: who, the day, the city, the
     // budget shared and the guests, then what the customer wrote.
-    final subtitle = [
+    final subtitle = factsLine([
       providerCustomerName(quote),
-      if (providerRequestFactsLine(quote) case final line when line.isNotEmpty)
-        line,
-    ].join(' · ');
+      ...providerRequestFacts(quote),
+    ]);
     final message = quote.message?.trim() ?? '';
     return JourneySheetBody(
       title: 'رد سريع',

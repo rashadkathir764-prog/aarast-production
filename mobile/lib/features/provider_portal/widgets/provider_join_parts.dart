@@ -5,6 +5,7 @@ import '../../../core/media/aarast_network_image.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 
 /// A sheet of options (the joining's category and city, p09's category):
 /// the picked id, or null when closed. Each option is keyed
@@ -40,10 +41,8 @@ Future<String?> providerPickOption(
 /// «تصوير · صنعاء»: the provider's kind line, from what the server holds.
 /// Parts the server does not have (teams, audience, travel) are never
 /// added.
-String providerKindLine({String? category, String? city}) => [
-  category?.trim() ?? '',
-  city?.trim() ?? '',
-].where((part) => part.isNotEmpty).join(' · ');
+String providerKindLine({String? category, String? city}) =>
+    factsLine([category?.trim() ?? '', city?.trim() ?? '']);
 
 /// The provider's identity (prototype `pBiz`): a 46-point teal square with
 /// the business's first letter (or his logo once he added one), the name,

@@ -32,6 +32,7 @@ import '../account_contexts/account_context_test_data.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_router_harness.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 void main() {
   setUpAll(loadPreviewAppFonts);
@@ -702,7 +703,7 @@ void main() {
         findsOneWidget,
       );
       // The waiting offer is in the status line on every tab.
-      expect(find.text('عرض ينتظرك').hitTestable(), findsOneWidget);
+      expect(find.text(facts('عرض ينتظرك')).hitTestable(), findsOneWidget);
 
       final firstProvider = find
           .byKey(const Key('provider-marketplace-card-provider-1'))

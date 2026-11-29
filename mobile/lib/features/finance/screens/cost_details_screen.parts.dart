@@ -27,12 +27,12 @@ class _CostAgreementCard extends StatelessWidget {
     final hidden = context.select<FinanceProvider?, bool>(
       (provider) => provider?.amountsHidden ?? false,
     );
-    final line = [
+    final line = factsLine([
       if (cost.agreementDate != null)
         formatArabicWeekdayDayMonth(cost.agreementDate!),
       if (cost.quoteOfferId != null) 'من عرض مقبول في اعّرست',
       if (cost.isCancelled) 'ملغي',
-    ].join(' · ');
+    ]);
     return JourneyBox(
       key: const ValueKey('cost-agreement-card'),
       padding: const EdgeInsets.all(AarastV3Space.x4),

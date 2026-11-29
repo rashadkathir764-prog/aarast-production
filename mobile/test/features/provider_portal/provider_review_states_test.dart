@@ -31,6 +31,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
+import '../../support/facts.dart';
 
 // The review states the portal opens on: p08 while the team reviews, p10
 // once after an approval or a claim this phone waited for, and p12 while
@@ -55,7 +56,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('استوديو ضوء صنعاء'), findsOneWidget);
-      expect(find.text('التصوير · صنعاء'), findsOneWidget);
+      expect(find.text(facts('التصوير · صنعاء')), findsOneWidget);
       expect(find.text('ملفك مخفي عن العرسان حتى نوافق'), findsOneWidget);
       expect(
         find.text('يمكنك تعديل بيانات ملفك حتى أثناء الانتظار'),
@@ -621,7 +622,7 @@ void main() {
       expect(find.text('التواصل مع الدعم'), findsOneWidget);
       expect(find.text('تعديل الملف وإعادة التقديم'), findsOneWidget);
       expect(find.text('استوديو ضوء صنعاء'), findsOneWidget);
-      expect(find.text('التصوير · صنعاء'), findsOneWidget);
+      expect(find.text(facts('التصوير · صنعاء')), findsOneWidget);
       expect(find.text('السبب'), findsOneWidget);
       expect(
         find.text('الصور مأخوذة من حساب ثاني. نحتاج صور شغلك أنت.'),

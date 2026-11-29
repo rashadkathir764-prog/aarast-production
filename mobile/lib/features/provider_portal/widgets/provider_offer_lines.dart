@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
 import '../../../core/utils/arabic_count.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../marketplace/marketplace_api.dart' show QuoteOfferLine;
 import '../data/provider_text_limits.dart';
 
@@ -111,10 +112,10 @@ class ProviderOfferLinesEditorState extends State<ProviderOfferLinesEditor> {
                 const SizedBox(width: AarastV3Space.x2),
                 Expanded(
                   child: Text(
-                    [
+                    factsLine([
                       widget.lines[index].label,
                       ?widget.lines[index].amount,
-                    ].join(' · '),
+                    ]),
                     style: JourneyType.of(JourneyType.body),
                   ),
                 ),

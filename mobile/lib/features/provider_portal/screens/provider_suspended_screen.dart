@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../marketplace/marketplace_api.dart'
     show MarketplaceBooking, ProviderDashboardProfile;
@@ -52,11 +53,11 @@ class ProviderSuspendedScreen extends StatelessWidget {
                   title: booking.customerName?.trim().isNotEmpty == true
                       ? booking.customerName!.trim()
                       : 'حجز مؤكد',
-                  subtitle: [
+                  subtitle: factsLine([
                     formatArabicWeekdayDayMonth(booking.eventDate),
                     if (booking.guestCount case final guests? when guests > 0)
                       '${arabicCount(guests, one: 'ضيف واحد', two: 'ضيفان', few: 'ضيوف', many: 'ضيفًا', other: 'ضيف')} تقريبًا',
-                  ].join(' · '),
+                  ]),
                 ),
             ],
           ),

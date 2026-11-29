@@ -7,6 +7,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../chat/chat_api.dart' show ChatConversation, ChatProvider;
 import '../../marketplace/marketplace_api.dart' show QuoteRequest;
@@ -156,10 +157,10 @@ class ProviderChatRow extends StatelessWidget {
                 conversation.latestQuoteRequest?.service?.title)
             ?.trim() ??
         '';
-    final about = [
+    final about = factsLine([
       if (service.isNotEmpty) service,
       if (quote?.eventDate case final day?) formatArabicDayMonth(day),
-    ].join(' · ');
+    ]);
     final body = conversation.lastMessage?.body.trim() ?? '';
     final last = body.isNotEmpty
         ? body

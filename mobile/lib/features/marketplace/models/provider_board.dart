@@ -1,6 +1,7 @@
 import '../../../core/experience_v3/aarast_journey_profile.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import 'marketplace_models.dart';
 
 /// f01 «خدمات عرسك»: one row per service the wedding needs, and how far it
@@ -312,7 +313,7 @@ String participantBoardStatus(
     return providerBoardStatus(rows, reader: reader);
   }
   final offers = rows.fold<int>(0, (sum, row) => sum + row.waitingOffers);
-  return [
+  return factsLine([
     if (planBooked > 0) 'محجوز $planBooked',
     if (planWaiting > 0) 'ينتظر $planWaiting',
     if (offers > 0)
@@ -323,7 +324,7 @@ String participantBoardStatus(
         few: 'عروض تنتظرك',
         many: 'عرضًا ينتظرك',
       ),
-  ].join(' · ');
+  ]);
 }
 
 /// The tab's status line: «محجوز 3 · عرضين ينتظرونك».
@@ -351,5 +352,5 @@ String providerBoardStatus(
         ? reader.say('اختر مزوّديك', 'اختاري مزوّديك')
         : reader.say('لم تحجز شيئًا بعد', 'لم تحجزي شيئًا بعد');
   }
-  return parts.join(' · ');
+  return factsLine(parts);
 }

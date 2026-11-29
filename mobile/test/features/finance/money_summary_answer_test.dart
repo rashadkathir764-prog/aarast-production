@@ -22,6 +22,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 // D102-D109 «الملخص» on a plan kept on the phone: every figure comes from the
 // phone's copy of the money rules (held to the server's by
@@ -584,12 +585,12 @@ void main() {
       final both = await tester.runAsync(twoDips);
       await _open(tester, both!);
       // Mahr 800,000; hall 800,000 left + photo 350,000: 1,150,000.
-      expect(find.textContaining('للمهر 800,000'), findsOneWidget);
+      expect(find.textContaining(facts('للمهر 800,000')), findsOneWidget);
       // Changed on purpose (critique م2, review 2026-11-23): the parts add
       // up to the lead, so a part the tenths of a million would round is
       // written whole; «1.2 مليون» was a rounded part («1.5» and «2» stood
       // under a lead of «3.4»).
-      expect(find.textContaining('لاتفاقاتك 1,150,000'), findsOneWidget);
+      expect(find.textContaining(facts('لاتفاقاتك 1,150,000')), findsOneWidget);
 
       final hallOnly = await tester.runAsync(
         () => _plan(costs: _hallCost, payments: _hallPaid, dates: _hallDates),

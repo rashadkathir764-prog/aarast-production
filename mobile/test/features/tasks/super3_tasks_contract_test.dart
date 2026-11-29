@@ -27,6 +27,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
+import '../../support/facts.dart';
 
 const _localPlanId = 'guest-plan-super3';
 
@@ -187,7 +188,7 @@ void main() {
     expect(find.text('مهمة واحدة باقية'), findsOneWidget);
     expect(find.byKey(const ValueKey('task-group-week')), findsOneWidget);
     expect(find.text('تأكيد القاعة'), findsOneWidget);
-    expect(find.text('اليوم · محمد'), findsOneWidget);
+    expect(find.text(facts('اليوم · محمد')), findsOneWidget);
     expect(find.text('حساب محفوظ'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -214,8 +215,8 @@ void main() {
 
       await _pumpTasksScreen(tester, harness);
 
-      expect(find.text('بدون موعد · سالم'), findsOneWidget);
-      expect(find.text('بدون موعد · ليلى'), findsOneWidget);
+      expect(find.text(facts('بدون موعد · سالم')), findsOneWidget);
+      expect(find.text(facts('بدون موعد · ليلى')), findsOneWidget);
       expect(find.textContaining('+967'), findsNothing);
       expect(find.textContaining('غير معروف'), findsNothing);
 

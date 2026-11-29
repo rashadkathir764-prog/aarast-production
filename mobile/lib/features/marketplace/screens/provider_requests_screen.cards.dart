@@ -151,14 +151,14 @@ class _OfferCard extends StatelessWidget {
           // B-06: what changed in the version he chooses («ايش تغيّر»).
           if (offer.versionNo > 1)
             Text(
-              [
+              factsLine([
                 'نسخة ${offer.versionNo}',
                 ?quoteOfferChangeLine(
                   changes: offer.changes,
                   currency: offer.currency,
                   own: false,
                 ),
-              ].join(' · '),
+              ]),
               key: ValueKey('requests-offer-version-${quote.id}'),
               style: JourneyType.of(
                 JourneyType.small,
@@ -200,7 +200,7 @@ class _OfferCard extends StatelessWidget {
                     const SizedBox(width: AarastV3Space.x1),
                     Expanded(
                       child: Text(
-                        [
+                        factsLine([
                           line.isExcluded
                               ? 'لا يشمل: ${line.label}'
                               : line.isExtra
@@ -208,7 +208,7 @@ class _OfferCard extends StatelessWidget {
                               : line.label,
                           if (line.amount case final price?)
                             providerOfferExtraPrice(price, offer.currency),
-                        ].join(' · '),
+                        ]),
                         style: JourneyType.of(JourneyType.body),
                       ),
                     ),
@@ -599,7 +599,7 @@ class _ExpiredCard extends StatelessWidget {
               if (amount != null || offer?.title != null) ...[
                 const SizedBox(height: AarastV3Space.x2),
                 Text(
-                  [?amount, ?offer?.title].join(' · '),
+                  factsLine([?amount, ?offer?.title]),
                   style: JourneyType.of(
                     JourneyType.lead,
                     weight: JourneyType.bold,

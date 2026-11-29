@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 const _localPlanId = 'guest-plan-super4';
 
@@ -134,7 +135,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(const ValueKey('guests-summary-parts')))
           .data,
-      '1 بلا دعوة',
+      facts('1 بلا دعوة'),
     );
     expect(tester.takeException(), isNull);
   });
@@ -163,7 +164,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(const ValueKey('guests-summary-parts')))
           .data,
-      '1 بلا دعوة',
+      facts('1 بلا دعوة'),
     );
     expect(tester.takeException(), isNull);
   });

@@ -8,6 +8,7 @@ import '../../../core/widgets/aarast_ui.dart' show AarastScreenFrame;
 import '../../../core/phone/yemeni_phone_normalizer.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/arabic_count.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../onboarding/onboarding_api.dart'
     show GuestOnboardingDraft, GuestOnboardingStorage;
 import '../models/pending_registration.dart';
@@ -249,7 +250,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   /// «عرس محمد · صنعاء · 12 بند».
   String _planLine(GuestOnboardingDraft plan) {
     final items = plan.selectedCategoryKeys.length;
-    return [
+    return factsLine([
       plan.planName?.trim() ?? '',
       plan.city?.trim() ?? '',
       if (items > 0)
@@ -260,7 +261,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           few: 'بنود',
           many: 'بندًا',
         ),
-    ].where((part) => part.isNotEmpty).join(' · ');
+    ]);
   }
 
   void _login() {

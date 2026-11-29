@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../finance/finance_api.dart' show FinanceProvider;
 import '../models/marketplace_models.dart' show bookingStatusLabel;
@@ -183,10 +184,10 @@ class _BookingMomentScreenState extends State<BookingMomentScreen> {
         color: context.accent.primary,
         eyebrow: 'قُبل طلب الحجز',
         title: 'ليلتك محجوزة\nعند $name',
-        subtitle: [
+        subtitle: factsLine([
           formatArabicWeekdayDayMonth(booking.eventDate),
           ?_period(quote.message),
-        ].join(' · '),
+        ]),
         body: JourneyGlassRows(
           rows: [
             if (service != null && price != null)

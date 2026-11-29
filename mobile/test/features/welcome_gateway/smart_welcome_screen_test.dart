@@ -36,6 +36,7 @@ import '../../support/plugin_like_push_gateway.dart';
 import '../../support/preview_fonts.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 // The start (D75, prototype a02 to a08): a door with one-tap ways in, one
 // question per screen, the plan kept on the phone, and the account asked
@@ -366,7 +367,7 @@ void main() {
 
       expect(sharing.asked, 1);
       expect(find.text('عندك دعوة تنتظرك'), findsOneWidget);
-      expect(find.text('من محمد · عرس محمد'), findsOneWidget);
+      expect(find.text(facts('من محمد · عرس محمد')), findsOneWidget);
       await _tapKey(tester, 'door-invite');
       expect(find.text('opened:/invites/invite-1'), findsOneWidget);
     },
@@ -542,7 +543,7 @@ void main() {
     expect(find.text('موعد تسليم المتبقي'), findsOneWidget);
     await _tap(tester, 'التالي');
     expect(
-      find.text('الميزانية 7 ملايين · المهر 3 ملايين، الباقي 1 مليون'),
+      find.text(facts('الميزانية 7 ملايين · المهر 3 ملايين، الباقي 1 مليون')),
       findsOneWidget,
     );
     await _tap(tester, 'افتح خطتك');
@@ -605,7 +606,9 @@ void main() {
 
       expect(
         find.text(
-          'الميزانية 7 ملايين، تشمل المهر · المهر 2 مليون، الباقي 1.5 مليون',
+          facts(
+            'الميزانية 7 ملايين، تشمل المهر · المهر 2 مليون، الباقي 1.5 مليون',
+          ),
         ),
         findsOneWidget,
       );
@@ -621,7 +624,9 @@ void main() {
       await _tap(tester, 'التالي');
 
       expect(
-        find.text('الميزانية 7 ملايين · المهر 2 مليون، الباقي 1.5 مليون'),
+        find.text(
+          facts('الميزانية 7 ملايين · المهر 2 مليون، الباقي 1.5 مليون'),
+        ),
         findsOneWidget,
       );
       await _tap(tester, 'افتح خطتك');
@@ -857,7 +862,7 @@ void main() {
     expect(find.text('اختر المدينة'), findsNothing);
     await _tap(tester, 'أكمل بدون ميزانية');
     await _tap(tester, 'لم نتفق بعد');
-    expect(find.text('عرس محمد · ذمار'), findsOneWidget);
+    expect(find.text(facts('عرس محمد · ذمار')), findsOneWidget);
   });
 
   testWidgets('a03 picks the day in the month with its Hijri date', (
@@ -936,8 +941,8 @@ void main() {
     await _answerUpToReady(tester);
 
     expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
-    expect(find.text('عرس محمد · صنعاء'), findsOneWidget);
-    expect(find.text('الميزانية 7 ملايين'), findsOneWidget);
+    expect(find.text(facts('عرس محمد · صنعاء')), findsOneWidget);
+    expect(find.text(facts('الميزانية 7 ملايين')), findsOneWidget);
     expect(find.textContaining('بندًا لعرسك'), findsOneWidget);
     // This plan has no date yet (x01), so nothing claims to sit on one.
     expect(find.textContaining('مقترحة'), findsOneWidget);

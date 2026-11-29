@@ -13,6 +13,7 @@ import '../../../core/push/push_notifications_controller.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/security/app_lock_controller.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../account_contexts/account_contexts_api.dart'
@@ -83,10 +84,10 @@ class _MoreScreenState extends State<MoreScreen> {
           JourneySubHeader(
             title: 'حسابي',
             subtitle: participant
-                ? [
+                ? factsLine([
                     if ((user?.name ?? '').trim().isNotEmpty) user!.name.trim(),
                     ?participantPhone(user?.phone),
-                  ].join(' · ')
+                  ])
                 : null,
             onBack: () =>
                 context.canPop() ? context.pop() : context.go(AppRouter.home),

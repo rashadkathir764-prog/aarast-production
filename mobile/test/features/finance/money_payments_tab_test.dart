@@ -26,6 +26,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 // c03 «الدفعات» (D102, D106) on a plan kept on the phone: the dates as a plan
 // in time, whose they are, the loans apart, what was paid, and a date's own
@@ -383,8 +384,8 @@ void main() {
     final total = find.byKey(const ValueKey('money-due-total'));
     expect(_said(tester, total), isNot(contains('مليونان')));
     expect(_said(tester, total), contains('2\u00a0مليون'));
-    expect(_said(tester, total), contains('5 دفعات'));
-    expect(_said(tester, total), contains('منها متأخر 300,000'));
+    expect(_said(tester, total), contains(facts('5 دفعات')));
+    expect(_said(tester, total), contains(facts('منها متأخر 300,000')));
 
     final late = find.byKey(const ValueKey('money-due-late'));
     expect(

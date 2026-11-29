@@ -22,6 +22,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 void main() {
   group('money detail routes', () {
@@ -514,7 +515,7 @@ void main() {
         provider: finance,
       );
 
-      expect(find.textContaining('المتبقي عليك ••••'), findsOneWidget);
+      expect(find.textContaining(facts('المتبقي عليك ••••')), findsOneWidget);
     });
 
     // J1-17: the payment screen says whose the rest is, as «الملخص» does.
@@ -532,8 +533,11 @@ void main() {
           readerIsOwner: false,
         ),
       );
-      expect(find.textContaining('المتبقي عليه '), findsOneWidget);
+      // The rest and its figure are one fact, held together by no-break
+      // spaces: the space after «عليه» is part of what tells it from «عليها».
+      expect(find.textContaining('${facts('المتبقي عليه')}\u{a0}'), findsOneWidget);
       expect(find.textContaining('المتبقي عليك'), findsNothing);
+      expect(find.textContaining(facts('المتبقي عليك')), findsNothing);
     });
 
     testWidgets('a helper who pays too much is told it is more than the '
@@ -556,6 +560,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('أكثر من المتبقي عليه'), findsOneWidget);
       expect(find.textContaining('المتبقي عليك'), findsNothing);
+      expect(find.textContaining(facts('المتبقي عليك')), findsNothing);
     });
 
     // The design critique's blocker م1 (2026-11-14): the form said «باقي 1.3
@@ -599,7 +604,7 @@ void main() {
           readerIsOwner: false,
         ),
       );
-      expect(find.textContaining('المتبقي عليها '), findsOneWidget);
+      expect(find.textContaining('${facts('المتبقي عليها')}\u{a0}'), findsOneWidget);
     });
 
     // D59: an agreement the family pays is not the owner's to owe.
@@ -620,6 +625,7 @@ void main() {
       );
       expect(find.textContaining('المتبقي على الوالد '), findsOneWidget);
       expect(find.textContaining('المتبقي عليك'), findsNothing);
+      expect(find.textContaining(facts('المتبقي عليك')), findsNothing);
     });
 
     testWidgets('the owner reads «المتبقي عليك» on the payment screen', (
@@ -633,7 +639,7 @@ void main() {
         ),
         profile: JourneyProfile.bride,
       );
-      expect(find.textContaining('المتبقي عليكِ '), findsOneWidget);
+      expect(find.textContaining('${facts('المتبقي عليكِ')}\u{a0}'), findsOneWidget);
     });
 
     testWidgets('«أخفِ المبالغ» hides what the payment form offers', (
@@ -928,7 +934,7 @@ void main() {
         expect(find.text('ر.ي'), findsOneWidget);
         expect(find.text('YER'), findsNothing);
         // The sheet says what is left on the agreement.
-        expect(find.textContaining('المتبقي عليك'), findsOneWidget);
+        expect(find.textContaining(facts('المتبقي عليك')), findsOneWidget);
 
         // 900 is more than the 800 left.
         await tester.enterText(amount, '900');

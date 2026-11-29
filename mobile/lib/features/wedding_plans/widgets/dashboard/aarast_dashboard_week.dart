@@ -46,10 +46,10 @@ class _WeddingSkyHero extends StatelessWidget {
     final ahead = days > weddingWeekDays;
     final hijri = showHijri ? HijriDate.fromGregorian(date) : null;
     final line = day
-        ? [?hijri?.dayAndMonth, formatArabicWeekday(date)].join(' · ')
+        ? factsLine([?hijri?.dayAndMonth, formatArabicWeekday(date)])
         : ahead
         ? 'الأسبوع يبدأ بعد ${arabicDays(days - weddingWeekDays)}'
-        : [formatArabicWeekdayDayMonth(date), ?hijri?.dayAndMonth].join(' · ');
+        : factsLine([formatArabicWeekdayDayMonth(date), ?hijri?.dayAndMonth]);
     // b04's countdown reads by the same rule as b01/b02's, from the same
     // homeCountdownWords: this hero wrote its own and so said «4 يوم على
     // عرسك» where the greeting above it said «باقي 4 أيام».
@@ -340,7 +340,7 @@ class _WeekRow extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  [?event.placeLabel, ?event.timeLabel].join(' · '),
+                  factsLine([?event.placeLabel, ?event.timeLabel]),
                   style: JourneyType.of(
                     JourneyType.small,
                     color: AarastV3Color.textMuted,
@@ -605,7 +605,7 @@ class _DayRow extends StatelessWidget {
                 ),
                 if (who.isNotEmpty)
                   Text(
-                    who.join(' · '),
+                    factsLine(who),
                     style: JourneyType.of(
                       JourneyType.small,
                       color: AarastV3Color.textMuted,

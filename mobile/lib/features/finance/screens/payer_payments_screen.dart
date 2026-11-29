@@ -6,6 +6,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/money_formatters.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../models/money_payer_words.dart';
@@ -237,7 +238,7 @@ class _PayerPaymentsScreenState extends State<PayerPaymentsScreen> {
                               payment.costTitle ??
                               finance.costById(payment.costId)?.title ??
                               'دفعة',
-                          subtitle: [
+                          subtitle: factsLine([
                             if (payment.note?.trim().isNotEmpty == true)
                               payment.note!.trim(),
                             formatArabicDayMonth(payment.paidAt),
@@ -249,7 +250,7 @@ class _PayerPaymentsScreenState extends State<PayerPaymentsScreen> {
                                 bridePlan: profile.isBride,
                                 owner: owner,
                               ),
-                          ].join(' · '),
+                          ]),
                           trailing: Text(
                             amount(payment.amount),
                             style: JourneyType.of(

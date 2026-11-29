@@ -7,6 +7,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../wedding_plans/wedding_plans_api.dart'
@@ -383,7 +384,7 @@ class _BookingCard extends StatelessWidget {
     final confirmed = booking.confirmedAt == null
         ? 'أكدوا'
         : 'أكدوا ${formatArabicDayMonth(booking.confirmedAt!.toLocal())}';
-    return [confirmed, ?reminder].join(' · ');
+    return factsLine([confirmed, ?reminder]);
   }
 
   String _cancelledLine(MarketplaceBooking booking, JourneyProfile profile) {
@@ -394,9 +395,9 @@ class _BookingCard extends StatelessWidget {
         ? 'ألغاه المزوّد'
         : profile.say('ألغيته أنت', 'ألغيتِه أنتِ');
     final reason = booking.note;
-    return [
+    return factsLine([
       [who, ?when].join(' '),
       ?reason,
-    ].join(' · ');
+    ]);
   }
 }

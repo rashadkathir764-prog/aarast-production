@@ -24,6 +24,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
+import '../../support/facts.dart';
 
 // c05 «من وين» (D103, D104, D108) on a plan kept on the phone: what he holds
 // and how, against what is on him; what reached him, what is promised and
@@ -363,10 +364,10 @@ void main() {
     await _show(tester, father);
     final said = _said(tester, father);
     expect(said, contains('أبوي'));
-    expect(said, contains('وصلك 500,000'));
-    expect(said, contains('مدفوع للمحلات 100,000'));
-    expect(said, contains('المتبقي 250,000'));
-    expect(said, contains('موعود 300,000'));
+    expect(said, contains(facts('وصلك 500,000')));
+    expect(said, contains(facts('مدفوع للمحلات 100,000')));
+    expect(said, contains(facts('المتبقي 250,000')));
+    expect(said, contains(facts('موعود 300,000')));
     expect(said, contains('600,000')); // 500,000 + 100,000 to date
     // The uncle only promised: that is his figure, not «0».
     final uncle = find.byKey(const ValueKey('money-family-1'));

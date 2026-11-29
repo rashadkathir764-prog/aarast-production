@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/widgets/aarast_ui.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/name_letter.dart';
 import '../../wedding_plans/wedding_plans_api.dart'
     show PlanReadGuest, PlanReadView, PlanReadViewProvider;
@@ -197,7 +198,7 @@ class _ReadGuestsHero extends StatelessWidget {
         children: [
           if (parts.isNotEmpty) ...[
             Text(
-              parts.join(' · '),
+              factsLine(parts),
               style: JourneyType.of(
                 JourneyType.small,
                 color: AarastV3Color.onPrimary,

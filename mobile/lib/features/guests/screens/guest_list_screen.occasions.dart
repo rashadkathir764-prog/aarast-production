@@ -148,7 +148,7 @@ class _OccasionSummaryCard extends StatelessWidget {
             children: [
               if (parts.isNotEmpty) ...[
                 Text(
-                  parts.join(' · '),
+                  factsLine(parts),
                   key: const ValueKey('guests-summary-parts'),
                   // Rashad's phone 2026-11-17: in bold it spoke louder
                   // than «كم سيحضر؟» beside the figure.

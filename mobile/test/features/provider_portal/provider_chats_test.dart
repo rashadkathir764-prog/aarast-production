@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'provider_requests_test.dart' show RequestsApi, offerJson, quoteJson;
 import '../../support/app_route_table.dart';
+import '../../support/facts.dart';
 
 // Provider slice 4 (D40): p33 his conversations and p34 one of them. The
 // name is the customer's (D35); the status word, the service and the day
@@ -292,7 +293,7 @@ void main() {
       expect(find.text('رددت'), findsOneWidget);
       expect(find.text('سلمى السقاف'), findsOneWidget);
       expect(find.text('جديد'), findsOneWidget);
-      expect(find.text('صور وفيديو · 21 يناير'), findsNWidgets(2));
+      expect(find.text(facts('صور وفيديو · 21 يناير')), findsNWidgets(2));
       expect(find.text('الدرون عند الباب ممكن؟'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
       expect(find.text('1'), findsOneWidget);
@@ -326,10 +327,10 @@ void main() {
       final pumped = await _pump(tester, home: chatScreen);
 
       expect(find.text('محمد الحمدي'), findsOneWidget);
-      expect(find.text('الخميس 21 يناير · صور وفيديو'), findsOneWidget);
+      expect(find.text(facts('الخميس 21 يناير · صور وفيديو')), findsOneWidget);
       expect(find.byKey(const Key('provider-chat-strip')), findsOneWidget);
       expect(
-        find.text('عرضك: صور وفيديو · 550,000 · بقي 8 أيام'),
+        find.text(facts('عرضك: صور وفيديو · 550,000 · بقي 8 أيام')),
         findsOneWidget,
       );
       expect(find.text('رددت'), findsOneWidget);

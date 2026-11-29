@@ -316,7 +316,7 @@ class _AgreementRow extends StatelessWidget {
       color: context.accent.primary,
       soft: context.accent.primarySoft,
       title: cost.partyLabel ?? cost.title,
-      subtitle: [
+      subtitle: factsLine([
         // V1 checklist 4.10: only the reader sees it.
         if (cost.isPrivate) 'خاص بك',
         if (cost.isExpense) 'مصروف',
@@ -325,7 +325,7 @@ class _AgreementRow extends StatelessWidget {
         if (group != null && !group.ownerMoney)
           'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: profile.readerIsOwner)}',
         left <= 0 ? 'خالص' : 'المتبقي ${money(left)}',
-      ].join(' · '),
+      ]),
       subtitleMaxLines: 2,
       trailing: Text(
         money(cost.totalAmount),
@@ -377,11 +377,11 @@ class _DueRow extends StatelessWidget {
           ? AarastV3Color.amberSoft
           : context.accent.primarySoft,
       title: line.title,
-      subtitle: [
+      subtitle: factsLine([
         when,
         if (line.isPartlyPaid)
           'دُفع ${money(line.paidTowards)} من ${money(line.scheduledAmount)}',
-      ].join(' · '),
+      ]),
       subtitleMaxLines: 2,
       trailing: Text(
         money(line.amount),
@@ -420,11 +420,11 @@ class _PaidRow extends StatelessWidget {
       title: payment.note?.trim().isNotEmpty == true
           ? payment.note!.trim()
           : 'دفعة',
-      subtitle: [
+      subtitle: factsLine([
         formatArabicDayMonth(payment.paidAt),
         ?payment.costTitle,
         if (reversed) 'عُكست',
-      ].join(' · '),
+      ]),
       trailing: Text(
         money(payment.amount),
         textAlign: TextAlign.end,

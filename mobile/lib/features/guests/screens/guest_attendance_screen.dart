@@ -8,6 +8,7 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/offline/offline_contract.dart' show OfflineReads;
 import '../../../core/utils/arabic_count.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../auth/auth_api.dart' show AuthActionGuard;
 import '../data/guests_api.dart';
@@ -206,16 +207,18 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
         .length
         .clamp(0, summary.pending);
     final unanswered = summary.pending - notSent;
-    final waiting = [
-      summary.pending == 0
-          ? 'كل ${words.yourGuests} ${words.profile.plan('ردّوا', 'رددن')}'
-          : unanswered > 0
-          ? '$unanswered ${words.pendingOf(unanswered)} بعد'
-          : null,
-      if (notSent > 0) '$notSent ${words.noInvitation}',
-      if (summary.declined > 0)
-        '${summary.declined} ${words.declinedOf(summary.declined)}',
-    ].whereType<String>().join(' · ');
+    final waiting = factsLine(
+      [
+        summary.pending == 0
+            ? 'كل ${words.yourGuests} ${words.profile.plan('ردّوا', 'رددن')}'
+            : unanswered > 0
+            ? '$unanswered ${words.pendingOf(unanswered)} بعد'
+            : null,
+        if (notSent > 0) '$notSent ${words.noInvitation}',
+        if (summary.declined > 0)
+          '${summary.declined} ${words.declinedOf(summary.declined)}',
+      ].whereType<String>(),
+    );
     return [
       JourneyBox(
         key: const ValueKey('guest-attendance-counts'),
@@ -294,7 +297,7 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
               ),
               const SizedBox(height: AarastV3Space.x1),
               Text(
-                [
+                factsLine([
                   if (event.counts.unanswered == 0 && event.counts.notTold == 0)
                     words.profile.plan('كلهم ردّوا', 'كلهن رددن')
                   else if (event.counts.unanswered > 0)
@@ -303,7 +306,7 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
                     '${event.counts.notTold} ${words.noInvitation}',
                   if (event.counts.declined > 0)
                     '${event.counts.declined} ${words.declinedOf(event.counts.declined)}',
-                ].join(' · '),
+                ]),
                 style: JourneyType.of(
                   JourneyType.small,
                   color: AarastV3Color.textMuted,

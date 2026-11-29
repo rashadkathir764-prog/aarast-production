@@ -23,6 +23,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/facts.dart';
+
 // B5, the mahr (a06, C1): the groom's agreement with the bride's family and
 // the bride's mahr coming in, beside the wedding (c01), in its own section
 // (c02) and, for her, among her money in (c05); then a06 for a saved plan
@@ -107,7 +109,7 @@ void main() {
       expect(find.text('المتبقي عليك'), findsOneWidget);
       // All that is left on him is the mahr: said once, not its figure
       // under the same figure.
-      expect(find.text('كله للمهر'), findsOneWidget);
+      expect(find.text(facts('كله للمهر')), findsOneWidget);
       expect(find.byKey(const ValueKey('money-whole-budget')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -130,7 +132,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('money-whole-left')),
-          matching: find.textContaining('على الوالد'),
+          matching: find.textContaining(facts('على الوالد')),
         ),
         findsOneWidget,
       );
@@ -167,7 +169,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('money-whole-left')),
-          matching: find.textContaining('على الوالد'),
+          matching: find.textContaining(facts('على الوالد')),
         ),
         findsOneWidget,
       );
@@ -191,8 +193,8 @@ void main() {
 
       // D114: everything left, the mahr with it: not «العرس».
       expect(find.text('المتبقي للدفع'), findsOneWidget);
-      expect(find.textContaining('على العريس'), findsWidgets);
-      expect(find.textContaining('على الوالد'), findsWidgets);
+      expect(find.textContaining(facts('على العريس')), findsWidgets);
+      expect(find.textContaining(facts('على الوالد')), findsWidgets);
       expect(find.text('المتبقي عليكِ'), findsNothing);
       expect(find.textContaining('دفعتِ'), findsNothing);
       // Only the owner records the mahr.
@@ -267,7 +269,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.textContaining('على العريس'), findsWidgets);
+        expect(find.textContaining(facts('على العريس')), findsWidgets);
       },
     );
 

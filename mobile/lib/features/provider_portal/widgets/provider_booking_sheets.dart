@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../marketplace/marketplace_api.dart'
     show MarketplaceBooking, QuoteRequest;
@@ -170,11 +171,11 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
             key: const Key('provider-booking-accepted-offer'),
             padding: const EdgeInsets.all(AarastV3Space.x3),
             child: Text(
-              [
+              factsLine([
                 'عرضك: ${providerMoneyLabel(accepted.amount, accepted.currency)}',
                 if (accepted.title?.trim().isNotEmpty == true)
                   accepted.title!.trim(),
-              ].join(' · '),
+              ]),
               style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
             ),
           ),

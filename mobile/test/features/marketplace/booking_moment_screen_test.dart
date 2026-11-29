@@ -14,6 +14,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/facts.dart';
+
 // y09: the provider confirmed the booking.
 
 final _band = QuoteRequest(
@@ -125,7 +127,7 @@ void main() {
 
     expect(find.text('قُبل طلب الحجز'), findsOneWidget);
     expect(find.text('ليلتك محجوزة\nعند فرقة الأفراح'), findsOneWidget);
-    expect(find.text('الخميس 21 يناير · بعد المغرب'), findsOneWidget);
+    expect(find.text(facts('الخميس 21 يناير · بعد المغرب')), findsOneWidget);
     expect(find.text('الفنان والفرقة'), findsOneWidget);
     expect(find.text('400,000\u00a0ر.ي'), findsOneWidget);
     // No needed-providers list exists to count «4 من 6» against (C25).

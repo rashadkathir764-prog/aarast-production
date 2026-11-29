@@ -7,6 +7,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/preferences/device_preferences.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../marketplace/marketplace_api.dart'
@@ -88,11 +89,11 @@ class ProviderBookingScreen extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    [
+                    factsLine([
                       if (offer.title?.trim().isNotEmpty == true)
                         offer.title!.trim(),
                       providerMoneyLabel(offer.amount, offer.currency),
-                    ].join(' · '),
+                    ]),
                     style: JourneyType.of(
                       JourneyType.lead,
                       weight: JourneyType.bold,
@@ -116,11 +117,11 @@ class ProviderBookingScreen extends StatelessWidget {
                     _MoneyRow(
                       key: const Key('provider-booking-paid'),
                       label: 'وصلك',
-                      value: [
+                      value: factsLine([
                         providerMoneyLabel(money.paid, money.currency),
                         if (money.lastPaidAt case final at?)
                           'آخرها ${formatArabicDayMonth(at.toLocal())}',
-                      ].join(' · '),
+                      ]),
                       color: AarastV3Color.mint,
                     ),
                     const SizedBox(height: AarastV3Space.x1),
@@ -275,11 +276,11 @@ class ProviderBookingEndedScreen extends StatelessWidget {
         : '$first ألغوا الحجز';
     final at = declined ? booking.declinedAt : booking.cancelledAt;
     final service = quote.service?.title.trim() ?? '';
-    final line = [
+    final line = factsLine([
       if (service.isNotEmpty) service,
       formatArabicWeekdayDayMonth(booking.eventDate),
       if (at != null) providerMomentLabel(at),
-    ].join(' · ');
+    ]);
     final reason = booking.note?.trim() ?? '';
     final day = booking.eventDate;
     final today = providerToday();

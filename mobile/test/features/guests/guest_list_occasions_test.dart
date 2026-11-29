@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../support/app_route_table.dart';
+import '../../support/facts.dart';
 
 // D116: the guests tab by occasion. With more than the wedding the reader
 // picks the occasion, and the figures, the one send it is due and the
@@ -244,7 +245,7 @@ void main() {
     expect(find.text('أكد من 3'), findsOneWidget);
     // Changed on purpose (critique ض1, review 2026-11-23): the verb agrees
     // with its count, «1 لم يردّ», as «اعتذر» and «أكد» already did.
-    expect(_parts(tester), '1 لم يردّ · 1 بلا دعوة');
+    expect(_parts(tester), facts('1 لم يردّ · 1 بلا دعوة'));
     // Who was never told comes first.
     expect(find.byKey(const ValueKey('guests-send-new')), findsOneWidget);
     expect(find.text('أرسل الدعوة لـضيف واحد'), findsOneWidget);
@@ -259,7 +260,7 @@ void main() {
     await _tap(tester, 'guests-occasion-lunch');
     expect(find.text('أكدوا من 1'), findsOneWidget);
     // The verb agrees with its count (see above).
-    expect(_parts(tester), '1 لم يردّ');
+    expect(_parts(tester), facts('1 لم يردّ'));
     expect(find.byKey(const ValueKey('guests-send-new')), findsNothing);
     expect(find.byKey(const ValueKey('guests-send-remind')), findsOneWidget);
     expect(find.text('ذكّر ضيف واحد'), findsOneWidget);

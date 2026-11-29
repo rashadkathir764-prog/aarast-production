@@ -16,6 +16,7 @@ import '../../../core/phone/yemeni_phone_normalizer.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_otp_field.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
@@ -757,11 +758,11 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
       JourneyEntryQuestion(
         key: const ValueKey('invite-inviter-card'),
         question: question,
-        help: [
+        help: factsLine([
           if (!titleSaid) planTitle,
           if (city.isNotEmpty) city,
           if (date != null) formatArabicWeekdayDayMonth(date),
-        ].join(' · '),
+        ]),
       ),
       const SizedBox(height: AarastV3Space.x5),
       if (ended)

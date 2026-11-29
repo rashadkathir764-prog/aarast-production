@@ -41,6 +41,14 @@ $publicIp = & $value 'PublicIp'
 # The run says which commit the images are of; nothing else decides it.
 $gh = Get-Command gh -ErrorAction SilentlyContinue
 if (-not $gh) { throw 'This script needs the GitHub CLI (gh) to take the CI-built images.' }
+# gh finds its repository from the current folder; go-live run from the home
+# folder (2026-11-29) asked GitHub about no repository and stopped. The
+# repository is this clone's origin, wherever the script is started from.
+$origin = (git -C $repo remote get-url origin).Trim()
+if ($origin -notmatch 'github\.com[:/](?<name>[^/]+/[^/]+?)(\.git)?$') {
+  throw "The clone's origin ($origin) is not a GitHub repository."
+}
+$env:GH_REPO = $Matches.name
 $info = & gh run view $Run --json workflowName,conclusion,headSha,headBranch | ConvertFrom-Json
 if ($info.workflowName -ne 'Release images') { throw "Run $Run is '$($info.workflowName)', not a Release images run." }
 if ($info.conclusion -ne 'success') { throw "Run $Run did not succeed ($($info.conclusion))." }

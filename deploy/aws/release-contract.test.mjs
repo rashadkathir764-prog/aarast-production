@@ -133,6 +133,12 @@ test('release.ps1 ships the CI run it is given and never the source to build fro
   const release = read('deploy/aws/release.ps1');
   assert.match(release, /\[Parameter\(Mandatory\)\]\[string\]\$Run/);
   assert.match(release, /gh run view \$Run/);
+  // gh is told its repository, so the script works from any folder.
+  assert.match(release, /\$env:GH_REPO = \$Matches\.name/);
+  assert.ok(
+    release.indexOf('$env:GH_REPO') < release.indexOf('gh run view $Run'),
+    'the repository is set before gh is asked about the run',
+  );
   assert.match(release, /Release images/);
   assert.match(release, /gh run download \$Run/);
   assert.doesNotMatch(release, /archive[^\n]*\bbackend\b/, 'the host receives deploy/ only');

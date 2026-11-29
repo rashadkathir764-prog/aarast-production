@@ -171,6 +171,7 @@ test("contributor dashboard keeps owner budget private while reporting only scop
   assert.equal(result.remainingBudget, null);
   assert.equal(result.moneySummary.totalBudget, null);
   assert.equal(result.moneySummary.remainingBudget, null);
+  assert.equal(result.moneySummary.budgetLeft, null);
   assert.equal(result.moneySummary.overBudget, null);
   assert.equal(result.confirmedCostTotal, "100.00");
   assert.equal(result.paidTotal, "40.00");

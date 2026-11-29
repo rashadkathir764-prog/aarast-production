@@ -70,6 +70,7 @@ class LocalGuestDashboardSummary {
     required this.paidTotal,
     required this.outstandingTotal,
     this.ownerOutstandingTotal = 0,
+    this.ownerMahrOutstandingTotal = 0,
     required this.duePaymentSchedulesCount,
     required this.nextPaymentScheduleDue,
     required this.localImportantItems,
@@ -77,6 +78,7 @@ class LocalGuestDashboardSummary {
     required this.financialWarnings,
     this.budgetTotal,
     this.remainingBudget,
+    this.budgetLeft,
     this.overBudget,
     this.budgetIncludesMahr = false,
     this.providerAgreementsCount,
@@ -114,6 +116,10 @@ class LocalGuestDashboardSummary {
   /// mahr's in both when the groom counts it inside the budget.
   final String? budgetTotal;
   final String? remainingBudget;
+
+  /// What is left of the budget by the current estimates
+  /// (`expected.budgetLeft`): «متاح منها», as the money tab says it.
+  final String? budgetLeft;
   final bool? overBudget;
   final bool budgetIncludesMahr;
   final GeneratedDashboardSeed seed;
@@ -135,6 +141,10 @@ class LocalGuestDashboardSummary {
 
   /// RA-MO-91 (D59): of [outstandingTotal], what is on the owner.
   final num ownerOutstandingTotal;
+
+  /// Of [ownerOutstandingTotal], the mahr (`outstanding.ownerMahr`): the
+  /// money tab's figure, so the home never says a larger «منها المهر».
+  final num ownerMahrOutstandingTotal;
   final int duePaymentSchedulesCount;
   final DashboardNextPaymentSchedule? nextPaymentScheduleDue;
   final List<DashboardImportantItem> localImportantItems;
@@ -160,10 +170,12 @@ class LocalGuestDashboardSummary {
     final remainingBudget = metrics.moneyWorkedOut
         ? metrics.remainingBudget
         : budget;
+    final budgetLeft = metrics.moneyWorkedOut ? metrics.budgetLeft : budget;
 
     return LocalGuestDashboardSummary(
       budgetTotal: budget,
       remainingBudget: remainingBudget,
+      budgetLeft: budgetLeft,
       overBudget: budget == null
           ? null
           : metrics.moneyWorkedOut
@@ -195,6 +207,7 @@ class LocalGuestDashboardSummary {
       paidTotal: _amountString(metrics.paidTotal),
       outstandingTotal: _amountString(metrics.outstandingTotal),
       ownerOutstandingTotal: metrics.ownerOutstandingTotal,
+      ownerMahrOutstandingTotal: metrics.ownerMahrOutstandingTotal,
       duePaymentSchedulesCount: metrics.duePaymentSchedulesCount,
       nextPaymentScheduleDue: metrics.nextPaymentScheduleDue,
       localImportantItems: metrics.importantItems,
@@ -275,9 +288,11 @@ class LocalGuestDashboardSummary {
         confirmedCost: confirmedCostTotal,
         paid: paidTotal,
         outstanding: outstandingTotal,
-        // As the account's home: the budget less the agreements, and over
-        // it by the expected cost (D105; the mahr's with it inside, D114).
+        // As the account's home: the budget less the agreements, what is
+        // left of it by the expected cost, and over it by that cost (D105;
+        // the mahr's with it inside, D114).
         remainingBudget: remainingBudget,
+        budgetLeft: budgetLeft,
         overBudget: overBudget,
       ),
       financialWarnings: financialWarnings,
@@ -335,6 +350,7 @@ class LocalDashboardMetrics {
     required this.paidTotal,
     required this.outstandingTotal,
     this.ownerOutstandingTotal = 0,
+    this.ownerMahrOutstandingTotal = 0,
     required this.duePaymentSchedulesCount,
     required this.overduePaymentSchedulesCount,
     required this.dueSoonPaymentSchedulesCount,
@@ -385,6 +401,9 @@ class LocalDashboardMetrics {
 
   /// RA-MO-91 (D59): of [outstandingTotal], what is on the owner.
   final num ownerOutstandingTotal;
+
+  /// Of [ownerOutstandingTotal], the mahr (`outstanding.ownerMahr`).
+  final num ownerMahrOutstandingTotal;
   final int duePaymentSchedulesCount;
   final int overduePaymentSchedulesCount;
   final int dueSoonPaymentSchedulesCount;
@@ -496,6 +515,7 @@ class LocalDashboardMetrics {
     final paidTotal = _moneyValue(money.costs.paid);
     final outstandingTotal = _moneyValue(money.costs.outstanding);
     final ownerOutstandingTotal = _moneyValue(money.outstanding?.owner);
+    final ownerMahrOutstandingTotal = _moneyValue(money.outstanding?.ownerMahr);
     final activeCostIds = activeCosts
         .map((cost) => cost['id']?.toString())
         .whereType<String>()
@@ -550,6 +570,7 @@ class LocalDashboardMetrics {
       paidTotal: paidTotal,
       outstandingTotal: outstandingTotal,
       ownerOutstandingTotal: ownerOutstandingTotal,
+      ownerMahrOutstandingTotal: ownerMahrOutstandingTotal,
       duePaymentSchedulesCount: actionableSchedules.length,
       overduePaymentSchedulesCount: overduePaymentSchedulesCount,
       dueSoonPaymentSchedulesCount: dueSoonPaymentSchedulesCount,

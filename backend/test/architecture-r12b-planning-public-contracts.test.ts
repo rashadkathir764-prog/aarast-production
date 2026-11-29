@@ -738,7 +738,10 @@ test('R12B parity functions accept only exact declared transformations', () => {
   }));
 
   const consumer = manifest.locationConsumers[0];
-  const rewritten = readFileSync(path.resolve(repositoryRoot, consumer.path), 'utf8');
+  // The consumer as R12B rewrote it, read at the closure's lineage commit as
+  // the location above is: the parity proof is about that rewrite, and the
+  // live file goes on changing with the product (audit 2026-11-29, CODE-03).
+  const rewritten = lineageText(consumer.path);
   const original = rewritten.replace(consumer.newModule, consumer.oldModule);
   assert.doesNotThrow(() => api.verifyR12bConsumerParity({ historicalSource: original, liveSource: rewritten, contract: consumer }));
   assert.throws(() => api.verifyR12bConsumerParity({ historicalSource: original, liveSource: rewritten.replace('export ', ''), contract: consumer }));

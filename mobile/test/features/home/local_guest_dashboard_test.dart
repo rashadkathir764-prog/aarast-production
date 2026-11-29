@@ -254,6 +254,8 @@ void main() {
         paidTotal: 500000,
         outstandingTotal: 1500000,
         ownerOutstandingTotal: 1500000,
+        // The mahr is the only agreement: all of it is on him.
+        ownerMahrOutstandingTotal: 1500000,
         duePaymentSchedulesCount: 0,
         overduePaymentSchedulesCount: 0,
         dueSoonPaymentSchedulesCount: 0,

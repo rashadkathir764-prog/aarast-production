@@ -2,6 +2,7 @@ import 'package:aarast_mobile/core/offline/local_database_json.dart';
 import 'package:aarast_mobile/core/offline/offline_tables.dart';
 import 'package:aarast_mobile/core/utils/app_clock.dart';
 import 'package:aarast_mobile/features/home/data/dashboard_summary_sources.dart';
+import 'package:aarast_mobile/features/onboarding/models/guest_onboarding_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -170,5 +171,47 @@ void main() {
 
     expect(metrics.outstandingTotal, 1600);
     expect(metrics.ownerOutstandingTotal, 800);
+  });
+
+  // The home's «منها المهر» is the money tab's `outstanding.ownerMahr`: the
+  // part of what is on the owner that is the mahr, read from the plan's
+  // money, never the mahr's own total.
+  test('the owner\'s mahr part is what is left of the mahr on him', () async {
+    SharedPreferences.setMockInitialValues({});
+    final database = JsonLocalDatabase(await SharedPreferences.getInstance());
+    await database.initialize();
+    const planId = 'local-mahr-plan';
+    final draft = GuestOnboardingDraft(
+      guestPlanId: planId,
+      planName: 'خطة',
+      createdAt: DateTime.utc(2026, 6, 19),
+      isGuestPlan: true,
+      needsSync: true,
+      selectedPath: GuestOnboardingPath.weddingUser,
+      persona: GuestPersona.groom,
+      governorate: 'صنعاء',
+      city: 'صنعاء',
+      district: null,
+      neighborhood: null,
+      street: null,
+      addressNote: null,
+      weddingDate: appNow().add(const Duration(days: 90)),
+      weddingDateUnknown: false,
+      priorities: const ['budget'],
+      currency: 'YER',
+      estimatedBudget: '7000000',
+      selectedCategoryKeys: const ['hall'],
+      mahr: const DraftMahr(total: '2000000', settled: '500000'),
+    );
+
+    final metrics = await LocalDashboardMetrics.load(
+      database: database,
+      planId: planId,
+      persona: 'GROOM',
+      draft: draft,
+    );
+
+    expect(metrics.ownerOutstandingTotal, 1500000);
+    expect(metrics.ownerMahrOutstandingTotal, 1500000);
   });
 }

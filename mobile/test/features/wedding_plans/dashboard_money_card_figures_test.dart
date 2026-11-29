@@ -21,6 +21,7 @@ DashboardSummary _summary({
   required String paid,
   required String outstanding,
   String? budget = '8000000',
+  String? budgetLeft,
 }) {
   return DashboardSummary.fromJson({
     'planId': 'plan-1',
@@ -46,6 +47,7 @@ DashboardSummary _summary({
       'paid': paid,
       'outstanding': outstanding,
       'remainingBudget': budget == null ? null : '5000000',
+      'budgetLeft': budgetLeft,
     },
     'permissions': {
       'isOwner': true,
@@ -113,6 +115,34 @@ const _groomMahr = DashboardHomeMahr(
 // always lead («اتفقت على 2 مليون»); the word dual «مليونان» was wrong after
 // every preposition, on this card and in the money tab alike.
 void main() {
+  // Audit 2026-11-29 (MONEY-04): «متاح منها» on the home is the money tab's
+  // own figure, what is left of the budget by the current estimates
+  // (`moneySummary.budgetLeft`, `expected.budgetLeft`); the agreements alone
+  // (`remainingBudget`) said more was free than the money tab did.
+  testWidgets('the budget\'s free part is the one the money tab says', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _summary(
+        agreed: '3000000',
+        paid: '0',
+        outstanding: '3000000',
+        budgetLeft: '2000000',
+      ),
+    );
+    final card = find.byKey(const ValueKey('aarast-dashboard-money-card'));
+
+    expect(
+      find.descendant(of: card, matching: find.text('متاح منها 2$_nbspمليون')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.textContaining('متاح منها 5')),
+      findsNothing,
+    );
+  });
+
   // RA-MO-115: «جاهزة» promised «نقول لك كم باقي من الميزانية», and the card
   // never named the budget just typed until the first agreement.
   testWidgets('before any agreement the card names the budget', (tester) async {
@@ -403,12 +433,14 @@ void main() {
       settled: 500000,
     );
     // No source of money yet: what is on him is known, the money in is not.
+    // All of it is the mahr he pays (`outstanding.ownerMahr`).
     const funding = DashboardHomeFunding(
       inHand: 0,
       pledged: 0,
       shortfall: null,
       sourcesCount: 0,
       ownerLeft: 1500000,
+      ownerMahrLeft: 1500000,
     );
     final card = find.byKey(const ValueKey('aarast-dashboard-money-card'));
     Finder inCard(String text) =>
@@ -800,6 +832,7 @@ void main() {
             shortfall: null,
             sourcesCount: sources,
             ownerLeft: 3350000,
+            ownerMahrLeft: 350000,
           ),
         );
         final reason = 'sources: $sources';
@@ -871,6 +904,7 @@ void main() {
         shortfall: null,
         sourcesCount: 0,
         ownerLeft: 3350000,
+        ownerMahrLeft: 350000,
       );
       await _pump(
         tester,
@@ -906,6 +940,35 @@ void main() {
       expect(inCard('منها المهر 350$_nbspألفًا'), findsOneWidget);
     });
 
+    // Audit 2026-11-29 (MONEY-03): the mahr agreement's payer can be the
+    // family. What is on him is then his other agreements alone, and the
+    // home said «منها المهر» with the mahr's own remainder under a figure it
+    // was larger than; the money tab says no mahr part.
+    testWidgets('a mahr the family pays is no part of what is on him', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        summary,
+        mahr: mahr,
+        funding: const DashboardHomeFunding(
+          inHand: 0,
+          pledged: 0,
+          shortfall: null,
+          sourcesCount: 0,
+          ownerLeft: 200000,
+          ownerMahrLeft: 0,
+        ),
+      );
+
+      expect(inCard('المتبقي عليك'), findsOneWidget);
+      expect(find.textContaining('منها المهر'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('dashboard-money-lead-mahr')),
+        findsNothing,
+      );
+    });
+
     testWidgets('«أخفِ المبالغ» hides the mahr under it too', (tester) async {
       await _pump(
         tester,
@@ -918,6 +981,7 @@ void main() {
           shortfall: null,
           sourcesCount: 0,
           ownerLeft: 3350000,
+          ownerMahrLeft: 350000,
         ),
       );
 

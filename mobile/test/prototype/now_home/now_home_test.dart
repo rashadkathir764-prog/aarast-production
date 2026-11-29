@@ -293,12 +293,14 @@ const _ownerMahr = DashboardHomeMahr(
   settled: 500000,
 );
 
+// All of what is on him is the mahr he pays (`outstanding.ownerMahr`).
 const _ownerFunding = DashboardHomeFunding(
   inHand: 0,
   pledged: 0,
   shortfall: null,
   sourcesCount: 0,
   ownerLeft: 1500000,
+  ownerMahrLeft: 1500000,
 );
 
 DashboardSummary _stage(int days, DateTime? date) => DashboardSummary.fromJson(

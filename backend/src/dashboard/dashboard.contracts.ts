@@ -94,6 +94,10 @@ export interface WeddingPlanDashboardSummaryResponse {
     paid: string | null;
     outstanding: string | null;
     remainingBudget: string | null;
+    // MONEY_TERMS: what is left of the budget by the current estimates
+    // (`expected.budgetLeft`), the one figure «متاح منها» reads on every
+    // screen; negative when over (then `overBudget`).
+    budgetLeft: string | null;
     overBudget: boolean | null;
   };
   financialWarnings: {

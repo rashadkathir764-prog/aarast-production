@@ -44,7 +44,12 @@ class _BudgetFigures extends StatelessWidget {
       for (final cell in moneyBudgetCells(
         context,
         budget: moneyValue(budget.total),
-        budgetLeft: budget.remaining == null
+        // MONEY_TERMS: «متاح منها» is what is left by the current estimates
+        // (`expected.budgetLeft`), as «البنود» and the home say it; the
+        // agreements alone said more was free than the items tab did.
+        budgetLeft: budgetLeft != null
+            ? moneyValue(budgetLeft)
+            : budget.remaining == null
             ? null
             : moneyValue(budget.remaining),
         over: overBy != null,

@@ -613,6 +613,7 @@ export class DashboardService {
         paid: moneyOrNull(paidNumber),
         outstanding: moneyOrNull(outstandingNumber),
         remainingBudget: moneyOrNull(remainingBudgetNumber),
+        budgetLeft: moneyOrNull(expectedBudgetLeftNumber),
         overBudget:
           expectedBudgetLeftNumber === null
             ? null

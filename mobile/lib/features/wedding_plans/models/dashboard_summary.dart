@@ -433,6 +433,11 @@ class DashboardSummary {
   String? get remainingBudgetForDisplay =>
       moneySummary.remainingBudget ?? remainingBudget;
 
+  /// «متاح منها»: by the current estimates, as the money tab says it; the
+  /// agreements alone from a server that does not send it yet.
+  String? get budgetLeftForDisplay =>
+      moneySummary.budgetLeft ?? remainingBudgetForDisplay;
+
   WeddingPlan toWeddingPlan({String ownerUserId = ''}) {
     final now = appNow();
     return WeddingPlan(
@@ -578,6 +583,7 @@ class DashboardMoneySummary {
     this.paidByOthers,
     this.outstanding,
     this.remainingBudget,
+    this.budgetLeft,
     this.overBudget,
   });
 
@@ -590,6 +596,7 @@ class DashboardMoneySummary {
       paidByOthers: json['paidByOthers']?.toString(),
       outstanding: json['outstanding']?.toString(),
       remainingBudget: json['remainingBudget']?.toString(),
+      budgetLeft: json['budgetLeft']?.toString(),
       overBudget: json['overBudget'] is bool
           ? json['overBudget'] as bool
           : null,
@@ -607,6 +614,11 @@ class DashboardMoneySummary {
   final String? paidByOthers;
   final String? outstanding;
   final String? remainingBudget;
+
+  /// MONEY_TERMS: what is left of the budget by the current estimates
+  /// (`expected.budgetLeft`), «متاح منها» on every screen. Null from a
+  /// server before it was sent.
+  final String? budgetLeft;
   final bool? overBudget;
 }
 

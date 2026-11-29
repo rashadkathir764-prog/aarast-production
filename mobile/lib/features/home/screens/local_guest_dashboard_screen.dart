@@ -108,6 +108,7 @@ class _LocalGuestDashboardScreenState extends State<LocalGuestDashboardScreen> {
           shortfall: null,
           sourcesCount: 0,
           ownerLeft: summary.ownerOutstandingTotal.toDouble(),
+          ownerMahrLeft: summary.ownerMahrOutstandingTotal.toDouble(),
         ),
         // RA-MO-314: the mahr the plan's questions recorded, for its card
         // and for where it stands against the budget (D114).

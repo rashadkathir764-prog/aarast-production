@@ -20,12 +20,20 @@ class DashboardHomeFunding {
     required this.shortfall,
     required this.sourcesCount,
     this.ownerLeft,
+    this.ownerMahrLeft,
     this.verdict,
   });
 
   /// D102: what is on the owner, the money tab's «باقي عليك» (his share,
   /// the mahr with it); null from a server before D102.
   final double? ownerLeft;
+
+  /// Of [ownerLeft], the mahr (`outstanding.ownerMahr`, MONEY_TERMS): the
+  /// money tab's «للمهر». Null when not known; the card then says no mahr
+  /// part rather than work one out (C2): a mahr paid by the family is not
+  /// on the owner, and the mahr's own total said as his share read larger
+  /// than the figure it is a part of.
+  final double? ownerMahrLeft;
 
   /// D113: the money tab's verdict as a short tag («تكفي», «تكفي بشرط
   /// الموعود», «ينقصك X»), whether it is good news and whether it rests on
@@ -139,7 +147,7 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
                 ?.amount,
           )
         : null;
-    final budgetLeft = dashboardAmount(summary.remainingBudgetForDisplay);
+    final budgetLeft = dashboardAmount(summary.budgetLeftForDisplay);
     // The budget's figures, then what was agreed and paid, and the mahr on
     // its own line: the money tab's own writer, so the two never differ.
     // [write] writes each amount, for the screen or for the screen reader.
@@ -194,8 +202,10 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
       bride: 'المتبقي على العروس',
     );
     // What of it is the mahr (the groom's, which pays): on him whether the
-    // budget holds it or not (D114), said under the figure.
-    final mahrLeft = withMahr ? mahr.total - mahr.settled : 0.0;
+    // budget holds it or not (D114), said under the figure. The server's
+    // part of what is on him (`outstanding.ownerMahr`), never the mahr's
+    // own total: who pays it may be the family.
+    final mahrLeft = withMahr ? (funding?.ownerMahrLeft ?? 0.0) : 0.0;
     final agreedAny = agreed > 0;
     final ownerLead = ownerLeft != null && (agreedAny || ownerLeft > 0);
     String? leadMahr(String Function(double) write) =>

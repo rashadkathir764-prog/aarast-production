@@ -392,6 +392,7 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
         shortfall: null,
         sourcesCount: 0,
         ownerLeft: local.ownerOutstandingTotal.toDouble(),
+        ownerMahrLeft: local.ownerMahrOutstandingTotal.toDouble(),
       );
     }
     if (_isLocalGuestPlan ||
@@ -433,6 +434,7 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
       shortfall: shortfall == null ? null : value(shortfall),
       sourcesCount: funding.sourcesCount,
       ownerLeft: outstanding == null ? null : value(outstanding.owner),
+      ownerMahrLeft: outstanding == null ? null : value(outstanding.ownerMahr),
       verdict: tag,
     );
   }

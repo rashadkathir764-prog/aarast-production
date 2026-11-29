@@ -320,6 +320,11 @@ async function run() {
       home.body?.paidByOwner === '3000000.00' &&
       home.body?.paidByOthers === '400000.00' &&
       home.body?.moneySummary?.remainingBudget === '6000000.00');
+    // MONEY_TERMS: «متاح منها» is what is left by the current estimates, the
+    // money tab's `expected.budgetLeft`, on the home as on the money tab.
+    check('the home\'s budget left is the money tab\'s expected budget left',
+      split.body?.expected?.budgetLeft != null &&
+      Number(home.body?.moneySummary?.budgetLeft) === Number(split.body.expected.budgetLeft));
 
     // D59: the mahr as money coming in is the bride's only.
     const groomMahrSource = await request('POST', `/api/v1/wedding-plans/${groomPlanId}/funding-sources`, {

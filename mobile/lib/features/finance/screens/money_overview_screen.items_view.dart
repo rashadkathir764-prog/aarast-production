@@ -302,9 +302,18 @@ class _ItemsBudgetBox extends StatelessWidget {
     final mahr = summary.budget.includesMahr
         ? moneyValue(summary.expected?.mahr.expected)
         : 0;
-    final expected = moneyValue(wedding.expected) + mahr;
-    final free = total > expected ? total - expected : 0;
-    final over = expected - total;
+    // C2: the server's expected cost against the budget (`expected.total`
+    // holds the mahr, so it counts only when the budget does) and what is
+    // left of the budget by it (`expected.budgetLeft`): the one figure
+    // «متاح منها» is on the summary and the home too (MONEY_TERMS).
+    final expected = summary.budget.includesMahr
+        ? moneyValue(summary.expected?.total)
+        : moneyValue(wedding.expected);
+    final budgetLeft = summary.expected?.budgetLeft;
+    // A server before D105 sends no expected picture: the budget is then
+    // all free of what this card can count.
+    final over = budgetLeft == null ? expected - total : -moneyValue(budgetLeft);
+    final free = over < 0 ? -over : 0;
     final itemsExpected = moneyValue(wedding.expected);
     final status = mahr > 0
         ? [

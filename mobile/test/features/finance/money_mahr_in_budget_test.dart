@@ -26,8 +26,12 @@ import '../../support/app_text_scale.dart';
 // million; the budget has 7 million left with the mahr on its own, 5 with
 // the mahr inside it. The server's figures for each mode, as it sends them.
 
-MoneySummary ownerPlan({required bool inside}) {
+/// [estimateLeft]: what the wedding's items are still expected to cost
+/// beyond the agreements (D105); the budget's free part by the estimates
+/// (`expected.budgetLeft`) is then less than by the agreements alone.
+MoneySummary ownerPlan({required bool inside, int estimateLeft = 0}) {
   final dueDay = appNow().add(const Duration(days: 30));
+  final budgetLeft = (inside ? 5000000 : 7000000) - estimateLeft;
   return MoneySummary(
     planId: 'plan-1',
     currency: 'YER',
@@ -69,10 +73,15 @@ MoneySummary ownerPlan({required bool inside}) {
       remaining: '1500000',
     ),
     expected: MoneyExpected(
-      wedding: const MoneyExpectedTotals(unknownCount: 1),
+      wedding: estimateLeft == 0
+          ? const MoneyExpectedTotals(unknownCount: 1)
+          : MoneyExpectedTotals(
+              estimateLeft: '$estimateLeft',
+              expected: '$estimateLeft',
+            ),
       mahr: const MoneyExpectedTotals(agreed: '2000000', expected: '2000000'),
-      total: '2000000',
-      budgetLeft: inside ? '5000000' : '7000000',
+      total: '${2000000 + estimateLeft}',
+      budgetLeft: '$budgetLeft',
     ),
     outstanding: const MoneyOutstanding(
       total: '1500000',
@@ -100,13 +109,15 @@ MoneySummary ownerPlan({required bool inside}) {
 }
 
 class _Api extends FinanceApi {
-  _Api(this.inside) : super(ApiClient(tokenProvider: () async => null));
+  _Api(this.inside, [this.estimateLeft = 0])
+    : super(ApiClient(tokenProvider: () async => null));
 
   final bool inside;
+  final int estimateLeft;
 
   @override
   Future<MoneySummary> getMoneySummary(String planId) async =>
-      ownerPlan(inside: inside);
+      ownerPlan(inside: inside, estimateLeft: estimateLeft);
 
   @override
   Future<List<BudgetCategory>> getBudgetCategories(String planId) async => [
@@ -208,6 +219,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required bool inside,
   double width = 390,
+  int estimateLeft = 0,
 }) async {
   tester.view.physicalSize = Size(width, 2400);
   tester.view.devicePixelRatio = 1;
@@ -216,7 +228,7 @@ Future<void> _pump(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<FinanceProvider>(
-          create: (_) => FinanceProvider(_Api(inside)),
+          create: (_) => FinanceProvider(_Api(inside, estimateLeft)),
         ),
         ChangeNotifierProvider<FundingProvider>(
           create: (_) => FundingProvider(_FundingApi()),
@@ -264,6 +276,19 @@ void main() {
         ? box
         : find.byKey(const ValueKey('__absent__'));
   }
+
+  // Audit 2026-11-29 (MONEY-04): «متاح منها» is what is left of the budget
+  // by the current estimates (MONEY_TERMS `expected.budgetLeft`), as the
+  // items tab and the home say it. The summary said 7 million free of a
+  // budget whose items are still expected to take 3 million of it.
+  testWidgets('the budget\'s free part counts the estimates still open', (
+    tester,
+  ) async {
+    await _pump(tester, inside: false, estimateLeft: 3000000);
+
+    expect(inBudget(tester, 'متاح منها 4'), findsOneWidget);
+    expect(inBudget(tester, 'متاح منها 7'), findsNothing);
+  });
 
   group('the top card reads complete', () {
     testWidgets('inside: what is on him, then the budget with the mahr in '

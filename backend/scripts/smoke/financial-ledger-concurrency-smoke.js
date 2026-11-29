@@ -247,10 +247,17 @@ async function run() {
       request('PATCH', `/api/v1/costs/${raceCostId}`, { totalAmount: '100' }, token, `balance-total-${suffix}`),
     ]);
     const balanceStatuses = balanceRace.map((item) => item.status).sort((a, b) => a - b);
+    // The race ends as one of the two orders run one after the other.
+    // Payment first: the date pays its 200, and a total below what was
+    // paid is refused. Total first: RA-BE-53, a date asks for the lesser
+    // of its amount and what the agreement still owes, so it pays the 100
+    // left and the agreement is paid. (This read the second order as a
+    // refused payment, as before RA-BE-53, and failed whenever the update
+    // reached the database first.)
     const paymentWon = balanceRace[0].status === 201 && balanceRace[1].status === 400;
-    const totalUpdateWon = balanceRace[0].status === 400 && balanceRace[1].status === 200;
+    const totalUpdateWon = balanceRace[0].status === 201 && balanceRace[1].status === 200;
     const balanceStatusIsValid = paymentWon || totalUpdateWon;
-    check('pay versus total update serializes to one committed action and one rejection', balanceStatusIsValid);
+    check('pay versus total update ends as one of the two orders run one after the other', balanceStatusIsValid);
     check('balance-update race never returns HTTP 500', balanceRace.every((item) => item.status < 500));
 
     const raceCostState = await request('GET', `/api/v1/costs/${raceCostId}`, null, token);
@@ -269,9 +276,9 @@ async function run() {
       raceScheduleState?.status === 'PAID';
     const updatedStateIsValid =
       totalUpdateWon &&
-      raceCostState.body?.paidAmount === '0' &&
+      raceCostState.body?.paidAmount === '100' &&
       raceCostState.body?.totalAmount === '100' &&
-      raceScheduleState?.status === 'PENDING';
+      raceScheduleState?.status === 'PAID';
     const balanceStateIsValid = paidStateIsValid || updatedStateIsValid;
     check('balance race state matches the action that committed first', balanceStateIsValid);
     if (!balanceStatusIsValid || !balanceStateIsValid) {
@@ -279,6 +286,35 @@ async function run() {
         `Balance race diagnostics: statuses=${balanceStatuses.join(',')} total=${raceCostState.body?.totalAmount ?? 'missing'} paid=${raceCostState.body?.paidAmount ?? 'missing'} schedule=${raceScheduleState?.status ?? 'missing'}`,
       );
     }
+
+    // The second order on its own, so its end state is proven every run and
+    // not only when the race above happens to end that way.
+    const orderedCost = await request(
+      'POST',
+      `/api/v1/wedding-plans/${planId}/costs`,
+      { budgetCategoryId: categoryId, title: 'Total lowered before the date is paid', totalAmount: '500' },
+      token,
+    );
+    const orderedCostId = requireId('ordered balance cost', orderedCost);
+    const orderedSchedule = await request(
+      'POST',
+      `/api/v1/costs/${orderedCostId}/payment-schedules`,
+      { amount: '200', dueDate: new Date().toISOString() },
+      token,
+    );
+    const orderedScheduleId = requireId('ordered balance schedule', orderedSchedule);
+    const lowered = await request('PATCH', `/api/v1/costs/${orderedCostId}`, { totalAmount: '100' }, token);
+    const paidAfter = await request('POST', `/api/v1/payment-schedules/${orderedScheduleId}/pay`, {}, token);
+    const orderedState = await request('GET', `/api/v1/costs/${orderedCostId}`, null, token);
+    const orderedSchedules = await request('GET', `/api/v1/costs/${orderedCostId}/payment-schedules`, null, token);
+    check(
+      'RA-BE-53: a date paid after its agreement was lowered pays what is still owed',
+      lowered.status === 200 &&
+        paidAfter.status === 201 &&
+        orderedState.body?.paidAmount === '100' &&
+        orderedState.body?.totalAmount === '100' &&
+        orderedSchedules.body?.find((item) => item.id === orderedScheduleId)?.status === 'PAID',
+    );
 
     const cancelRaceCost = await request(
       'POST',

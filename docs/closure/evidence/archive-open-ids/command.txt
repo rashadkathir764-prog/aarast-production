@@ -1,17 +1,21 @@
 # Archive open ids: one automated pass over the status tables of docs/archive/*.md
-# Base: branch phase/audit-remediation-2026-11-29 at 50b2a9b1a (files are read-only archive records).
+# Base: branch phase/audit-remediation-2026-11-29 (files are read-only archive records).
 # Command (the script text is below; it reads each table by its header row, never by column position):
 #   python -I -X utf8 archive_open.py D:/projects/aarast > docs/closure/evidence/archive-open-ids/result.txt
-#   (result.txt is stored with LF line endings; 127 ids, 542 other ids were judged closed)
-# Closed patterns (a status is closed only when the first marker in its text is one of these and no remainder marker follows):
+#   (result.txt is stored with LF line endings; 232 ids = 227 from the pass + 5 added by the ruling below)
+# Closed patterns: the first marker in the status text must be one of
 #   أُصلح / أُصلحت / أصلح, مغلق / أُغلق / أُغلقت, نُفّذ / نُفّذت, closed, fixed, مُصلَح, وُجد مُصلَحًا
-#   synonyms added: ليس عيبًا, ليس خللًا, ولا تغيير, لم يثبت (checked and not a defect), سقط (dropped)
-# Open (never closed): a partial fix (أُصلح جزئيًا, نصفه, أغلبها, الأول ...), مفتوحة, ينتظر قرارًا, لم يُنفَّذ, لم يبدأ,
-#   a remainder marker (الباقي مفتوح, **باقٍ), and any status with no closed word (اكتُشفت, مراجع, empty, —).
-# Not collected: ids that appear only in tables with no status column (the open-question tables of DESIGN_STATUS.md, Q-28 to Q-74,
-#   and the "what was / what became" fix tables). J<n>-<nn> ids appear only inside text, never as a row id with a status.
-# Scope of a table: its header row; a row shorter than the header takes its last cell as status when the status column is the last one.
+#   synonyms added, matched as whole words only: ليس عيبًا, ليس خللًا, ولا تغيير, لم يثبت, سقط
+# Open overrides: a partial fix as the first marker (أُصلح جزئيًا/نصفه/أغلبها/الأول ...), **مفتوحة**, ينتظر قرارًا, لم يُنفَّذ, لم يبدأ,
+#   and a closed verdict whose text also contains a remainder marker anywhere:
+#   مفتوح: , **مفتوح, لم يُنفَّذ, لم يُبنَ, يبقى, باقٍ, نصفها أُصلح, لم يُسدّ, قرار لرشاد, الباقي مفتوح, ونصفه سؤال.
+#   A status with no closed word (اكتُشفت, مراجع, empty, —) is open.
+# Row reading: a row wider or shorter than its header takes its LAST cell as status when the status column is the header's last;
+#   after a non-table line the header is "stale" and a row is read only when the status column is last (a row of another table is skipped).
 # The last row for an id (files in alphabetical order, then line order) decides.
+# Ruling (controller, fix round 1): Q-57, Q-61, Q-63, Q-65, Q-68 have no status column in DESIGN_STATUS.md and are added as open
+#   (Q-61, Q-63, Q-68 wait for information from the owner per D127; Q-57 and Q-65 are decided fixes never verified).
+#   The rest of Q-28 to Q-74 go to the requirements matrix of Task 12.
 #
 # ---- archive_open.py ----
 #!/usr/bin/env python3
@@ -34,12 +38,16 @@ PARTIAL_WORDS = '|'.join([
     r'الخطوة الأولى', r'ينتظر قرارًا', r'لم يُنفَّذ', r'لم يبدأ', r'لم تُصلح', r'لم يُصلح',
     r'\*\*مفتوحة', r'مفتوحة[؛:*]', r'^مفتوحة', r'^مفتوح:', r'لم أتحقق بعد', r'نصفها قائم', r'نصفه قائم',
 ])
-CLOSED_WORDS = '|'.join([
-    FIXWORD, 'مغلق', 'closed', 'fixed', 'مُصلَح', 'وُجد مُصلَحًا', 'ليس عيبًا', 'ليس خللًا', 'ولا تغيير', 'لم يثبت', 'سقط',
+AR = 'ء-ْ'  # Arabic letters and marks: a synonym must not sit inside a longer word
+CLOSED_WORDS = '|'.join([FIXWORD, 'مغلق', 'closed', 'fixed', 'مُصلَح', 'وُجد مُصلَحًا'] + [
+    '(?<![' + AR + '])' + w + '(?![' + AR + '])' for w in ('ليس عيبًا', 'ليس خللًا', 'ولا تغيير', 'لم يثبت', 'سقط')
 ])
 MARKER_RE = re.compile('(?P<partial>' + PARTIAL_FIX + '|' + PARTIAL_WORDS + ')|(?P<closed>' + CLOSED_WORDS + ')', re.I)
 # a closed verdict is still open when a later marker says the rest remains
-REMAINDER_RE = re.compile(r'الباقي مفتوح|\*\*باقٍ|المخرج لم يُبنَ|ونصفه سؤال')
+REMAINDER_RE = re.compile('|'.join([
+    r'الباقي مفتوح', r'\*\*باقٍ', r'المخرج لم يُبنَ', r'ونصفه سؤال',
+    r'مفتوح:', r'\*\*مفتوح', r'لم يُنفَّذ', r'لم يُنفذ', r'لم يُبنَ', r'يبقى', r'باقٍ', r'نصفها أُصلح', r'لم يُسدّ', r'قرار لرشاد',
+]))
 
 
 def cells(line):
@@ -63,11 +71,18 @@ def is_sep(c):
     return all(re.match(r'^:?-+:?$', x) for x in c if x)
 
 
-def is_closed(status):
+def first_marker_closed(status):
     m = MARKER_RE.search(status)
-    if not m or m.group('partial'):
-        return False
-    return not REMAINDER_RE.search(status)
+    return bool(m and m.group('closed'))
+
+
+def is_closed(status):
+    return first_marker_closed(status) and not REMAINDER_RE.search(status)
+
+
+def partly_open(status):
+    # the verdict reads closed but the same text says a part is still open
+    return first_marker_closed(status) and bool(REMAINDER_RE.search(status))
 
 
 def collect(root):
@@ -76,14 +91,17 @@ def collect(root):
         name = os.path.basename(path)
         lines = open(path, encoding='utf-8').read().split('\n')
         hdr = None
+        stale = False  # a non-table line came after the header: rows are accepted only when the status column is last
         for i, line in enumerate(lines):
             if not line.startswith('|'):
+                stale = True
                 continue
             c = cells(line)
             if i == 0 or not lines[i - 1].startswith('|'):
                 nxt = cells(lines[i + 1]) if i + 1 < len(lines) and lines[i + 1].startswith('|') else []
                 if nxt and is_sep(nxt):
                     hdr = c
+                    stale = False
                     continue
             if is_sep(c) or hdr is None:
                 continue
@@ -91,15 +109,38 @@ def collect(root):
             if not sc:
                 continue
             j = sc[0]
-            if j < len(c):
-                status = c[j]
-            elif j == len(hdr) - 1:
-                status = c[-1]
-            else:
+            if j == len(hdr) - 1:
+                status = c[-1]  # shorter or wider than the header: the status stays the last cell
+            elif stale or j >= len(c):
                 continue
+            else:
+                status = c[j]
             for id_ in ID_RE.findall(c[0]):
                 recs.setdefault(id_, []).append((name, i + 1, status, hdr, c))
     return recs
+
+
+# Ruling of the controller (fix round 1): open owner questions that have no status column in DESIGN_STATUS.md.
+# Q-61, Q-63, Q-68 wait for information from the owner (D127); Q-65 and Q-57 are decided fixes for a permission defect
+# and a privacy default that were never verified. The rest of Q-28 to Q-74 go to the requirements matrix.
+RULED_OPEN = ['Q-57', 'Q-61', 'Q-63', 'Q-65', 'Q-68']
+
+
+def find_row(root, id_):
+    # first table row whose first cell holds the id, with the header of its table
+    path = os.path.join(root, 'docs', 'archive', 'DESIGN_STATUS.md')
+    lines = open(path, encoding='utf-8').read().split(chr(10))
+    hdr = None
+    for i, line in enumerate(lines):
+        if not line.startswith('|'):
+            continue
+        c = cells(line)
+        if (i == 0 or not lines[i - 1].startswith('|')) and i + 1 < len(lines) and lines[i + 1].startswith('|') and is_sep(cells(lines[i + 1])):
+            hdr = c
+            continue
+        if not is_sep(c) and ID_RE.findall(c[0]) == [id_]:
+            return ('DESIGN_STATUS.md', i + 1, hdr, c)
+    return None
 
 
 def main(argv):
@@ -115,6 +156,10 @@ def main(argv):
             open_ids.append(id_)
     for id_ in open_ids:
         print(id_)
+    if '--detail' not in argv:
+        for id_ in RULED_OPEN:
+            if id_ not in open_ids:
+                print(id_)
 
 
 if __name__ == '__main__':

@@ -12,7 +12,7 @@
 - السبب الجذري: The interim transport became permanent. The channel is fixed in compose, not in configuration.
 - الحل الجذري: Move OTP to an owner-held official channel (Meta Cloud API or an SMS provider). Until then, configure email sign-in as a second channel. Make `AUTH_OTP_MODE` and `WHATSAPP_*` host variables in compose. Move OpenWA off the personal host, with the key held in escrow.
 - الدليل: من المصدر، لم يُعد التحقق منه: The repo's own doc calls the production OpenWA use an "unaccepted operational exception". After a reboot the OpenWA disk stays locked, because its key is on the owner's PC. Meta verification was rejected. Email and Google sign-in are not configured in production (STATUS «ينتظر رشاد» 1).
-- إثبات الإغلاق: Stop OpenWA, then sign up and sign in through the second channel. «/ready» reports `openwa: down` and the alarm fires.
+- إثبات الإغلاق: Stop OpenWA, then sign up and sign in through the second channel. `/ready` reports `openwa: down` and the alarm fires.
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
 - حالة الوكيل: partial
@@ -43,7 +43,7 @@
 - الملفات: `deploy/aws/compose.yml:168-231` (backend `environment:` lacks it, and there is no `env_file`); `client-contract.ts:17-26`; `docs/handover/OPERATIONS.md:74-82`; DECISIONS D93
 - السبب الجذري: The variable was added in code and docs, but never wired into the deploy. No test ties the documented knobs to compose.
 - الحل الجذري: Add `MIN_CLIENT_CONTRACT: ${MIN_CLIENT_CONTRACT:-0}`. Add a check in `release-contract.test.mjs` that every operator variable named in OPERATIONS/ENVIRONMENT appears in compose.
-- الدليل: من المصدر، لم يُعد التحقق منه: The docs tell operators to set it in «/opt/aarast/app/.env». That file only feeds compose interpolation, so the backend always sees 0. Old apps then keep dropping queued writes that the server rejects with 4xx (D93): silent data loss for users.
+- الدليل: من المصدر، لم يُعد التحقق منه: The docs tell operators to set it in `/opt/aarast/app/.env`. That file only feeds compose interpolation, so the backend always sees 0. Old apps then keep dropping queued writes that the server rejects with 4xx (D93): silent data loss for users.
 - إثبات الإغلاق: `docker compose config` shows the value. With 2 set, a request carrying `X-Aarast-Contract: 1` gets 426.
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
@@ -120,7 +120,7 @@
 - الحالة: لم يُتحقق منها
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: sources/agent-reports/rel.txt (السطر 29)
-- الملفات: `docs/handover/ACCOUNTS.md:9-20`: Play, domain, Meta, Sentry and Anthropic not created; AWS, Firebase and GitHub "to be transferred". Upload keystore at `mobile/android/aarast-upload.jks` (git-ignored, location of its backup undocumented). Host secrets only in «/opt/aarast/app/.env» and same-account EBS snapshots (`prepare-env.sh`).
+- الملفات: `docs/handover/ACCOUNTS.md:9-20`: Play, domain, Meta, Sentry and Anthropic not created; AWS, Firebase and GitHub "to be transferred". Upload keystore at `mobile/android/aarast-upload.jks` (git-ignored, location of its backup undocumented). Host secrets only in `/opt/aarast/app/.env` and same-account EBS snapshots (`prepare-env.sh`).
 - السبب الجذري: Interim setup was never formalised.
 - الحل الجذري: Owner-held accounts. Keystore in two encrypted locations plus Play App Signing. Host `.env` mirrored to SSM SecureString.
 - الدليل: من المصدر، لم يُعد التحقق منه: Losing the PC or the account loses the ability to update the app or recover the server.
@@ -170,7 +170,7 @@
 - المصدر: sources/agent-reports/rel.txt (السطر 32)
 - الملفات: `PLAY_DATA_SAFETY.md`: last updated 2026-11-24, before D139. It does not declare "User IDs", though `privacy.html` says Google and Apple account IDs are stored. Chat goes under "App activity" instead of "Messages". URLs (`:23-24`) point to the old host. `STORE_LISTING.md:85-89`: support email "not set (RA-ST-01)"; icon, feature graphic and screenshots missing. No reviewer "App access" plan (sign-in needs WhatsApp, and dev OTP is forbidden in production). No Advertising-ID or financial-features answers.
 - السبب الجذري: The docs did not follow the D139 sign-in change.
-- الحل الجذري: Update Data Safety (User IDs, Messages, deletion URL «/delete-account» on the final domain). Prepare a reviewer account with password or email sign-in. Produce the assets.
+- الحل الجذري: Update Data Safety (User IDs, Messages, deletion URL `/delete-account` on the final domain). Prepare a reviewer account with password or email sign-in. Produce the assets.
 - الدليل: من المصدر، لم يُعد التحقق منه: Rejection risk, or a false declaration.
 - إثبات الإغلاق: Console pre-launch report passes. A reviewer signs in without WhatsApp.
 - المرحلة: P-REG

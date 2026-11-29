@@ -219,8 +219,8 @@
 - الملفات: `otp-dispatch-quota.service.ts` (GLOBAL_DAY policy), `runtime-environment.ts:26`, `deploy/aws/compose.yml:227`
 - السبب الجذري: one shared global counter that unauthenticated callers can spend, set at 3 × the per-address ceiling.
 - الحل الجذري: give admin purposes (and holders of a live session) their own allowance outside the public global counter. Make the global counter count only requests for numbers that have an account or a live invite, or raise it far above `n × address ceiling`.
-- الدليل: من المصدر، لم يُعد التحقق منه: `OTP_GLOBAL_DAILY_LIMIT: ${OTP_GLOBAL_DAILY_LIMIT:-150}` in `deploy/aws/compose.yml:227`. Each address gets `addressDailyCeiling = 50`. `policies()` always adds `{ scope: GLOBAL_SCOPE ... limit: this.globalDailyLimit() }`, and there is no exemption by purpose. `startAdminLoginChallenge` calls `this.issueOtp(user.phone!, OtpPurpose.ADMIN_LOGIN, context)`, which consumes the same quota. Public `POST «/api/v1/auth/otp/request» takes any well-formed number for `LOGIN`. المخالَف: sign-in and admin MFA must stay available, and admins must not be lockable by strangers.
-- إثبات الإغلاق: from 3 addresses send 50 × `POST «/auth/otp/request» {"phone":<random valid>,"purpose":"LOGIN"}` each. Then `POST «/auth/admin/login» with valid credentials must still reach `mfaRequired:true` with a code sent. Today it should answer `OTP_LIMIT_SERVICE_DAY`.
+- الدليل: من المصدر، لم يُعد التحقق منه: `OTP_GLOBAL_DAILY_LIMIT: ${OTP_GLOBAL_DAILY_LIMIT:-150}` in `deploy/aws/compose.yml:227`. Each address gets `addressDailyCeiling = 50`. `policies()` always adds `{ scope: GLOBAL_SCOPE ... limit: this.globalDailyLimit() }`, and there is no exemption by purpose. `startAdminLoginChallenge` calls `this.issueOtp(user.phone!, OtpPurpose.ADMIN_LOGIN, context)`, which consumes the same quota. Public `POST /api/v1/auth/otp/request` takes any well-formed number for `LOGIN`. المخالَف: sign-in and admin MFA must stay available, and admins must not be lockable by strangers.
+- إثبات الإغلاق: from 3 addresses send 50 × `POST /api/v1/auth/otp/request {"phone":<random valid>,"purpose":"LOGIN"}` each. Then `POST /api/v1/auth/admin/login` with valid credentials must still reach `mfaRequired:true` with a code sent. Today it should answer `OTP_LIMIT_SERVICE_DAY`.
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
 - حالة الوكيل: broken
@@ -252,7 +252,7 @@
 - السبب الجذري: the hand-over copies the member's consent onto the owner.
 - الحل الجذري: set `shareContact: false` (and `shareBudget` as its owner decides) in the hand-over `updateMany`.
 - الدليل: من المصدر، لم يُعد التحقق منه: `handOverQuoteRequestsInTransaction` sets `contactPhone: heir.contactPhone` (the owner's phone) and does not touch `shareContact`. The provider view returns `contactPhone: quote.shareContact ? quote.contactPhone : null` and `phone: quote.shareContact ? contact.phone : null`. المخالَف: B-08, under which the phone reaches a provider only when its holder chose to share it.
-- إثبات الإغلاق: a member sends a request with `shareContact:true`, then erases his account. The provider's `GET «/api/v1/provider/me/quote-requests/:id» must return `contactPhone:null`.
+- إثبات الإغلاق: a member sends a request with `shareContact:true`, then erases his account. The provider's `GET /api/v1/provider/me/quote-requests/:id` must return `contactPhone:null`.
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
 - حالة الوكيل: broken
@@ -268,7 +268,7 @@
 - السبب الجذري: the presenter has no permission input.
 - الحل الجذري: pass `canManageMoney` into the cost presenter and null the phone without it.
 - الدليل: من المصدر، لم يُعد التحقق منه: `partyPhone: cost.partyPhone` is returned to every money reader. The port policy says "phones stay with the members who manage that section" (`collaboration-permission.port.ts:41-42`). Guests follow it (`phone: editable ? guest.phone : null`).
-- إثبات الإغلاق: a member with `canViewMoney:true, canManageMoney:false` calls `GET «/api/v1/wedding-plans/P/costs». Each `items[].partyPhone` must be null.
+- إثبات الإغلاق: a member with `canViewMoney:true, canManageMoney:false` calls `GET /api/v1/wedding-plans/:weddingPlanId/costs`. Each `items[].partyPhone` must be null.
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
 - حالة الوكيل: wrong-logic
@@ -300,7 +300,7 @@
 - السبب الجذري: غير مذكور في المصدر
 - الحل الجذري: limit this route to the owner and partners, or filter by `privateToUserId IS NULL OR = actor` plus the contributor scope.
 - الدليل: من المصدر، لم يُعد التحقق منه: the only gate is `assertTaskManageableInTransaction`. The SQL is `WHERE "weddingPlanId" = ${weddingPlanId} AND "dueDate" >= ... AND "status" IN ('TODO','IN_PROGRESS')`, with no contributor or private filter. المخالَف: D52 (non-partners act on their own work) and V1 4.10 (another account's private task does not exist for them).
-- إثبات الإغلاق: a FAMILY member with `canManageTasks` sends `POST «/api/v1/wedding-plans/P/tasks/shift-due-dates» {"days":730}`. It must get 403, or move only his own tasks.
+- إثبات الإغلاق: a FAMILY member with `canManageTasks` sends `POST /api/v1/wedding-plans/:weddingPlanId/tasks/shift-due-dates {"days":730}`. It must get 403, or move only his own tasks.
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
 - حالة الوكيل: wrong-logic
@@ -315,8 +315,8 @@
 - الملفات: `guest-rsvp.service.ts:816-837`
 - السبب الجذري: غير مذكور في المصدر
 - الحل الجذري: require `canManagePlan` when the place changes, or keep the card's place apart from the event row.
-- الدليل: من المصدر، لم يُعد التحقق منه: after `assertGuestManageableInTransaction`, the service calls `this.plans.setWeddingEventPlace(tx, weddingPlanId, {...mapUrl...address})`. That changes the wedding event row, which `PATCH «/events/:id» gates with the edit-plan right [sub].
-- إثبات الإغلاق: a member with `canManageGuests:true, canEditPlan:false` sends `PUT «/api/v1/wedding-plans/P/guests/invitation-card» {"mapUrl":"https://evil.example"}`. It must get 403.
+- الدليل: من المصدر، لم يُعد التحقق منه: after `assertGuestManageableInTransaction`, the service calls `this.plans.setWeddingEventPlace(tx, weddingPlanId, {...mapUrl...address})`. That changes the wedding event row, which `PATCH /api/v1/wedding-plans/:weddingPlanId/events/:eventId` gates with the edit-plan right [sub].
+- إثبات الإغلاق: a member with `canManageGuests:true, canEditPlan:false` sends `PUT /api/v1/wedding-plans/:weddingPlanId/guests/invitation-card {"mapUrl":"https://evil.example"}`. It must get 403.
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
 - حالة الوكيل: wrong-logic
@@ -348,7 +348,7 @@
 - السبب الجذري: غير مذكور في المصدر
 - الحل الجذري: for contributors, skip the plan-wide fit check, or answer one neutral refusal.
 - الدليل: من المصدر، لم يُعد التحقق منه: allocation is checked against `plan.estimatedBudget` and the mahr's expected cost. The two 400 texts ("Set the general budget…", "cannot exceed the general budget") are answered to contributors, while `money-summary` hides `totalBudget` from them on purpose.
-- إثبات الإغلاق: a FINANCE_MANAGER makes repeated `PATCH «/api/v1/budget-categories/X» {"allocatedAmount":N}` calls. He must not be able to bracket the budget.
+- إثبات الإغلاق: a FINANCE_MANAGER makes repeated `PATCH /api/v1/budget-categories/:id {"allocatedAmount":N}` calls. He must not be able to bracket the budget.
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
 - حالة الوكيل: broken
@@ -536,10 +536,10 @@
 - الحالة: لم يُتحقق منها
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: sources/agent-reports/code.txt (السطر 19)
-- الملفات: me.controller.ts:7-15 (copy of «/auth/me»); marketplace.controller.ts:196-210; marketplace.controller.ts:175; guests.controller.ts:71-78; tasks.controller.ts:50; auth.controller.ts:406; provider-dashboard.controller.ts:146-185; admin.controller.ts:75-79 + admin-web dashboard/api.ts:61-65; admin.controller.ts:274-281 + catalog/api.ts:253
+- الملفات: me.controller.ts:7-15 (copy of `GET /api/v1/auth/me`); marketplace.controller.ts:196-210; marketplace.controller.ts:175; guests.controller.ts:71-78; tasks.controller.ts:50; auth.controller.ts:406; provider-dashboard.controller.ts:146-185; admin.controller.ts:75-79 + admin-web dashboard/api.ts:61-65; admin.controller.ts:274-281 + catalog/api.ts:253
 - السبب الجذري: Nothing checks for callers.
 - الحل الجذري: Confirm with the owner, then delete each endpoint with its service methods and tests (or wire it).
-- الدليل: من المصدر، لم يُعد التحقق منه: No caller in the app, admin-web or the public site for: `GET «/api/v1/me»; `GET`/`PATCH «/me/quote-requests/:id»[/cancel]` (REQUESTER_ONLY, whereas the app uses «/quote-requests/:id/cancel» with PLAN_OR_REQUESTER, so one operation has two permission rules); `GET «/services/:id»; `POST «/guests/bulk»; `POST «/tasks/shift-due-dates»; `POST «/auth/logout-all»; the three provider service-image routes; `GET «/admin/reports/overview», whose whole chain is dead (NotificationsAdminPort and its 2 modules, marketplace `getReport`, identity `getAccountCounts`, 4 presenters); `DELETE «/admin/services/:id». Unused exports kept alive only by tests: `listProvidersUnavailableOn` (marketplace-booking.repository.ts:112), `requireOwnedMediaUrl` (media-upload-policy.ts:216), `providerAdminActionAllowed` (provider-admin-lifecycle.ts:58). Fully unused: `hasCardContent`, `deleteGuestInvitationCards`, `UserLookupDto`, `NotificationsServiceInternalModule`.
+- الدليل: من المصدر، لم يُعد التحقق منه: No caller in the app, admin-web or the public site for: `GET /api/v1/me`; `GET /api/v1/me/quote-requests/:id` and `PATCH /api/v1/me/quote-requests/:id/cancel` (REQUESTER_ONLY, whereas the app uses `/quote-requests/:id/cancel` with PLAN_OR_REQUESTER, so one operation has two permission rules); `GET /api/v1/services/:id`; `POST /api/v1/wedding-plans/:weddingPlanId/guests/bulk`; `POST /api/v1/wedding-plans/:weddingPlanId/tasks/shift-due-dates`; `POST /api/v1/auth/logout-all`; the three provider service-image routes; `GET /admin/reports/overview`, whose whole chain is dead (NotificationsAdminPort and its 2 modules, marketplace `getReport`, identity `getAccountCounts`, 4 presenters); `DELETE /admin/services/:id`. Unused exports kept alive only by tests: `listProvidersUnavailableOn` (marketplace-booking.repository.ts:112), `requireOwnedMediaUrl` (media-upload-policy.ts:216), `providerAdminActionAllowed` (provider-admin-lifecycle.ts:58). Fully unused: `hasCardContent`, `deleteGuestInvitationCards`, `UserLookupDto`, `NotificationsServiceInternalModule`.
 - إثبات الإغلاق: The same grep shows no route without a caller.
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
@@ -636,7 +636,7 @@
 - السبب الجذري: Two mechanisms; a new bearer route is easy to miss.
 - الحل الجذري: Use the decorator on every bearer-returning route and delete the regexes.
 - الدليل: من المصدر، لم يُعد التحقق منه: A path regex list sits beside `@SkipIdempotencyStore()`. The RSVP link responses (the URL carries the token) are stored for up to 168 h.
-- إثبات الإغلاق: A test asserts no stored response has a «/rsvp/» token.
+- إثبات الإغلاق: A test asserts no stored response has a `/rsvp/` token.
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
 - حالة الوكيل: partial

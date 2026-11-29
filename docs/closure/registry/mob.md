@@ -107,8 +107,8 @@
 - الملفات: `core/push/push_lifecycle_bridge.dart:139-159`, `app.dart:78-88`
 - السبب الجذري: غير مذكور في المصدر
 - الحل الجذري: keep the tap pending until the contexts have loaded, or decide from the push payload's audience.
-- الدليل: من المصدر، لم يُعد التحقق منه: `_selectedContext` is null until `refresh()` finishes (`account_context_controller.dart:105`). The tap is claimed on the first frame after the cached user is known, so `isProviderAccount()` returns false, `go(«/notifications»)` runs, and that route has no provider handling.
-- إثبات الإغلاق: on a provider account with the app killed, tap a push. Expect «/provider/notifications».
+- الدليل: من المصدر، لم يُعد التحقق منه: `_selectedContext` is null until `refresh()` finishes (`account_context_controller.dart:105`). The tap is claimed on the first frame after the cached user is known, so `isProviderAccount()` returns false, `go('/notifications')` runs, and that route has no provider handling.
+- إثبات الإغلاق: on a provider account with the app killed, tap a push. Expect `/provider/notifications`.
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
 - حالة الوكيل: unverified
@@ -139,7 +139,7 @@
 - الملفات: `app_router.dart:580-640`, `aarast_v3_adaptive.dart:351-447`, `aarast_back_button_dispatcher.dart:200+`, `last_place_keeper.dart:33-42`
 - السبب الجذري: غير مذكور في المصدر
 - الحل الجذري: one route table carrying access, contract and parent, read by all five.
-- الدليل: من المصدر، لم يُعد التحقق منه: the same route tree is matched by hand in the GoRouter tree, the access map, the screen catalog's regexes, the back dispatcher's fallbacks and `_planTabs`, and `_celebratesOnce`. The catalog still matches «/guest-onboarding-preview», which is not a route (the real one is «/dev/guest-onboarding»). الأثر: a new route has to be added in five places, and a missed place fails silently (wrong back target, wrong permission).
+- الدليل: من المصدر، لم يُعد التحقق منه: the same route tree is matched by hand in the GoRouter tree, the access map, the screen catalog's regexes, the back dispatcher's fallbacks and `_planTabs`, and `_celebratesOnce`. The catalog still matches `/guest-onboarding-preview`, which is not a route (the real one is `/dev/guest-onboarding`). الأثر: a new route has to be added in five places, and a missed place fails silently (wrong back target, wrong permission).
 - إثبات الإغلاق: غير مذكور في المصدر
 - المرحلة: P-REG
 - معيار القبول: يُعاد التحقق منه على 05b3ca83c بدليل جديد
@@ -378,7 +378,7 @@
 - المصدر: sources/agent-reports/test.txt (السطر 40)
 - الملفات: `mobile/test/core/offline/offline_contract_test.dart:14-16`
 - السبب الجذري: Pattern matching instead of type analysis.
-- الحل الجذري: Match `\.dio\.\w+[<(]`, or forbid `dio` in «/data/» files outside the offline helpers.
+- الحل الجذري: Match `\.dio\.\w+[<(]`, or forbid `dio` in `/data/` files outside the offline helpers.
 - الدليل: من المصدر، لم يُعد التحقق منه: The regex matches `.dio.(get|post|patch|put|delete|request)<`. Untyped `dio.get(`, `dio.fetch`, `dio.head` and `dio.download` escape it. المخالَف: D85 contract
 - إثبات الإغلاق: Plant mutant 27.
 - المرحلة: P-REG
@@ -388,7 +388,7 @@
 
 ### UI-01: رأس المال يجمع «1 مليون» و«600,000» في سطر واحد
 - الجزء: واجهة الجوال
-- الخطورة: غير مذكور في المصدر
+- الخطورة: غير محددة بعد
 - الحالة: لم يُتحقق منها
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: docs/project/STATUS.md (STATUS.md: الخطوة التالية، فقرة جولة الواجهة (العيوب المعروفة))؛ sources/master-plan-draft-2026-11-30.txt (صف UI-01 إلى UI-06)
@@ -403,7 +403,7 @@
 
 ### UI-02: نسبة الضيوف تُكتب «86/124» وغيرها «86 من 124»
 - الجزء: واجهة الجوال
-- الخطورة: غير مذكور في المصدر
+- الخطورة: غير محددة بعد
 - الحالة: لم يُتحقق منها
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: docs/project/STATUS.md (STATUS.md: الخطوة التالية، فقرة جولة الواجهة (العيوب المعروفة))؛ sources/master-plan-draft-2026-11-30.txt (صف UI-01 إلى UI-06)
@@ -418,7 +418,7 @@
 
 ### UI-03: إجابة «ما أحتاجها/بعدين» في الرئيسية وإجابة «لا أحتاجه/لاحقًا» في شاشة البند: كلمتان لأمر واحد
 - الجزء: واجهة الجوال
-- الخطورة: غير مذكور في المصدر
+- الخطورة: غير محددة بعد
 - الحالة: لم يُتحقق منها
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: docs/project/STATUS.md (STATUS.md: ما ثبت وما لم يثبت، «من مراجعة الكود ولم يُصلح»)؛ sources/master-plan-draft-2026-11-30.txt (صف UI-01 إلى UI-06)
@@ -433,7 +433,7 @@
 
 ### UI-04: priceAgeLine في provider_trust_signals.dart بلا مستعمل
 - الجزء: واجهة الجوال
-- الخطورة: غير مذكور في المصدر
+- الخطورة: غير محددة بعد
 - الحالة: لم يُتحقق منها
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: docs/project/STATUS.md (STATUS.md: ما ثبت وما لم يثبت، «من مراجعة الكود ولم يُصلح»)؛ sources/master-plan-draft-2026-11-30.txt (صف UI-01 إلى UI-06)
@@ -448,7 +448,7 @@
 
 ### UI-05: رقم هيرو تبويب المال يُقرَّب لعُشر المليون («2.2 مليون» لمبلغ 2,150,000) والرئيسية تكتبه كاملًا
 - الجزء: واجهة الجوال
-- الخطورة: غير مذكور في المصدر
+- الخطورة: غير محددة بعد
 - الحالة: لم يُتحقق منها
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: docs/project/STATUS.md (STATUS.md: ما ثبت وما لم يثبت، «من مراجعة الكود ولم يُصلح»)؛ sources/master-plan-draft-2026-11-30.txt (صف UI-01 إلى UI-06)
@@ -463,7 +463,7 @@
 
 ### UI-06: شريط فاتح فوق سماء شاشة الفتح تحت شريط الحالة (ملاحظة شكلية على محاكي أندرويد 16)
 - الجزء: واجهة الجوال
-- الخطورة: غير مذكور في المصدر
+- الخطورة: غير محددة بعد
 - الحالة: لم يُتحقق منها
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: docs/project/STATUS.md (STATUS.md: ما ثبت وما لم يثبت، محاكي أندرويد 16)؛ sources/master-plan-draft-2026-11-30.txt (صف UI-01 إلى UI-06)

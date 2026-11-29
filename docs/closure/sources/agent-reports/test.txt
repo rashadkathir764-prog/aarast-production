@@ -1,0 +1,107 @@
+# Test-trust audit of Aarast: can the tests be trusted?
+
+## 1. What I covered and what I did not
+
+**Covered, by reading only:**
+- The runners: `scripts/gates.mjs`, `.github/workflows/ci.yml`, the backend and admin `package.json` scripts, `docs/qa/README.md` and `docs/qa/mobile-test-baseline-linux.txt`.
+- The backend test runner and the smoke harness (`run-isolated-smoke.js`, `all-smoke.js`, `phases-smoke.js`, `phase0-source-guard.js`).
+- The money domain and its tests: `money-plan-policy`, `money-timeline-policy`, `summarizeFunding`, `payer-policy`, the fixtures, and phone/server parity.
+- Permissions (`permission.service`, `plan-permissions`, `permission.repository`).
+- OTP: the claim logic, its 11 call sites and the OTP mode logic.
+- Account deletion (grace period and purge).
+- Quote acceptance.
+- Mobile offline sync and its error tests.
+- The mobile money verdict, the headline and home-card code and their tests.
+- Golden tests and their git history.
+- The D85 offline contract test.
+- The architecture scanners (depcruise config, ownership scan, r12c closed mode).
+- Git history of the critical tests: money, sharing, the sign-in commit and the phase smokes.
+
+**Not covered:**
+- No test, gate or build was run; nothing below is a run result.
+- CI run history was not checked (no `gh`).
+- I sampled, not read: 273 backend test files, 489 mobile test files, 38 admin test files, the deploy contracts and the Python OpenWA guards.
+- The insides of the 18k lines of lineage scanners.
+- Walk scripts beyond how they decide pass or fail.
+
+## 2. Findings (most severe first)
+
+| ID | Title | Status | Sev | Location | Evidence | Requirement violated | Root cause | Root fix | Verify |
+|---|---|---|---|---|---|---|---|---|---|
+| TEST-01 | The on-screen money verdict for `COVERED_IF_PLEDGES` is asserted nowhere. The test that claims to cover it tests a model no screen uses for that. | broken | critical | `mobile/lib/features/finance/widgets/money_cover_words.dart:75-76`; `mobile/test/features/finance/money_terms_test.dart:5-7,108-128`; `docs/project/MONEY_TERMS.md` «ما يُختبر» | `moneyHeadline(` has one caller in lib (`money_overview_screen.answer.dart:195`), which reads only lead, mahrPart, agreementsPart, agreed, paid and paidShare. `verdict`, `shortBy`, `budget`, `budgetTotal`, `committedInBudget`, `overBy`, `mahrInsideBudget` and `leadIsOwners` have no reader in production. The home card (`aarast_dashboard_money_card.dart`) never calls `moneyHeadline`; the test header's claim that the two screens «cannot say two different things» is false. The real tag `moneyCoverTag` → `'يكفي إن وصل الموعود'`, `conditional: true` is never asserted: grep finds 0 tests with `conditional: true` or with that exact tag text. `_coverText` (`money_summary_answer_test.dart:257-273`) joins the tag with the sheet text, so `contains('يكفي إن وصل موعود أبوي')` passes from the sheet alone. MONEY_TERMS also cites `home_final_test.dart`, which does not exist. | MONEY_TERMS «ممنوع: قول «يكفي» مجردًا حين يكون الحكم COVERED_IF_PLEDGES»; D103, D113 | The test was written against an intended shared model that the screens never adopted. | Make `moneyHeadline` the only source of the verdict and the budget state on both screens, and delete the dead fields. Or test `moneyCoverTag` directly and assert the tag widget (not tag plus sheet) on the money tab and the home for all 4 verdicts. Fix the MONEY_TERMS test list. | Plant mutant 28. A test must go red. |
+| TEST-02 | Q-7 (offer price shown only to members who may read the money) is not tested on the «طلباتي» response. | partial | critical (privacy) | `backend/src/marketplace/marketplace.presenter.ts:516-539`; `backend/test/marketplace-my-quote-authorization.test.ts:549-595` | The test named «a helper … sees no budget or price» asserts only the `{budget:false, contact:true}` visibility object. No test or smoke checks `offers[].amount`, `budgetMin` or `budgetMax` being null in `toQuoteResponse` (no `budgetMin === null` in any smoke). The chat path does test this (`stored-permission-boundary.test.ts:43-93`). | D112 Q-7; «Financial data is private» | Tests stop at the policy object; the presenter wiring is unproven. | Add a presenter test plus a smoke: a helper without money rights calls GET my quote requests and must get `amount=null`, `currency=null`, `budgetMin` and `budgetMax` null. | Plant mutant 10. |
+| TEST-03 | The OTP wrong-guess count is proven only for the LOGIN code. 10 other code checks could lose the count unseen. | partial | high (security) | `auth.service.ts:680-682, 823, 948, 1305, 1463, 2156, 2587, 2783, 2969, 3041, 3228`; `auth-otp.repository.ts:97-112` | `claim()` increments `attempts` inside the caller's transaction. Each caller must `return false` and throw only after the commit (it does, e.g. `:682`, `:952`). Real-Postgres proof exists only for `verifyOtp` LOGIN (`phase1-identity-smoke.ts:293-380`). No test makes a wrong guess on VERIFY_PHONE (link), REGISTER, phone change or admin methods and then reads `attempts`. If any site throws inside the transaction, the increment rolls back and guesses become unlimited. | Security: the OTP brute-force ceiling | The safety relies on a calling convention, and the tests cover one caller. | Move the throw-after-commit into one helper, or have claim record the attempt in its own transaction. Add one parameterised smoke per OTP purpose: 5 wrong codes → code consumed. | Plant mutant 13. |
+| TEST-04 | Home money card tests inject the verdict and then find the string they injected. | broken | high | `mobile/test/features/wedding_plans/bride_home_test.dart:380-386, 448-456`; `dashboard_money_card_figures_test.dart:215`; prod `wedding_plan_dashboard_screen.dart:415-437` | The tests pass `verdict: (… words: 'تكفي')`. Production emits `'يكفي'`: the fixture is a string production never produces. The mapping from coverage and «أخفِ المبالغ» (hide amounts) to the tag at `:422-428` runs in no test. The home hide test (`dashboard_live_truth_test.dart:150-195`) has no coverage, so it has no tag. | D113; D103 (the same verdict everywhere); hide amounts | The tests sit below the screen's own composition. | Feed a `MoneySummary` with `coverage` into the dashboard screen and assert the tag for each verdict, with hide on and off. | Plant mutant 29. |
+| TEST-05 | Seven suites run in no gate and no CI, including the migration-vs-schema check. | broken (unrun) | high | `backend/package.json` (`smoke:schema-equivalence`, `smoke:reference-catalog`, `smoke:contributor-history-migration`, `smoke:guest-phone-migration`, `smoke:openwa-otp`, `load:test`); `backend/scripts/smoke/contributor-history-smoke.js` | None of them appears in `all-smoke.js`, `phases-smoke.js`, `gates.mjs`, `ci.yml` or `release-images.yml`. `contributor-history-smoke.js` (29 checks, including money in history, RA-BE-39) has no npm script at all. Schema-equivalence (`prisma migrate diff --from-migrations`) is the only thing that proves constraints relied on at runtime, such as `WeddingCost.quoteOfferId @unique` (`finance.prisma:113`), exist in the migrations. This is the same failure class as the 14 rotted phase suites (`phases-smoke.js:4-7`). | AGENTS «Never weaken, skip…»; Done means | There is no rule that every suite must belong to a gate. | Put them in `smoke:all` or `smoke:phases` (schema-equivalence as its own database-only step in the full gate and CI). Delete or wire `contributor-history-smoke.js`. Add a guard test: every `*-smoke.*` file is listed by some aggregator. | Grep the aggregators; a red run after planting a schema-only `@@unique` with no migration. |
+| TEST-06 | The phone's production offline store (SQLCipher) runs in no automated suite, including the money wipe on lost permission. | unverified | high (privacy, offline money) | `mobile/lib/core/offline/local_database_mobile.dart:432-451` (1041 lines); `integration_test/offline_queue_sqlite_android_test.dart` | Unit tests and Windows walks use `JsonLocalDatabase` (`docs/qa/README.md`). The device test is run by hand, was last changed 2026-11-07, and never calls `deletePlanMoney` (RA-MO-336, added 2026-11-24) or the RA-MO-344 changes (`git show 5c05bf7ce 2e1f1c725`). | Product limit «Financial data is private»; D85 | Two implementations share one contract, and only one is tested. | Run the contract test suite against both implementations (SQLite FFI on desktop), or an emulator CI job. Cover `deletePlanMoney` for every table in `planMoneyCacheTables`. | Plant mutant 22. |
+| TEST-07 | Nothing tests a date that falls exactly today (should be neither overdue nor late). | partial | medium (money) | `money-timeline-policy.ts:172, 479` | All dates in `money-tab-rules.test.ts` and the fixture scenarios differ from `today`. `backend-completion-smoke.js:235` creates a date due today but never checks `isOverdue`. | D102, D103 (overdue and late), «متأخر» label | Gap at the edge case. | Add a unit case and a fixture scenario with a date equal to today, asserting `isOverdue=false`, `late=false` and the month bucket. | Plant mutants 3 and 4. |
+| TEST-08 | When D127 moved agreement creation to the booking request, the duplicate-agreement race test was rewritten and not replaced. | partial | medium | `a7e43372d` diff of `phase2-quote-concurrency-smoke.ts`; `booking-smoke.ts:152-452` | The old proof (`weddingCost.count … 1, 'accept replay must return the original cost without duplication'`) was removed. Every `requestBooking` call in the smokes is awaited one at a time; none races two requests on the same offer. | One agreement per offer (money not doubled) | The proof did not move with the behaviour. | Add a race smoke: two parallel `requestBooking` calls on one offer → 1 WeddingCost, no 500. | Run the new race. |
+| TEST-09 | Golden images are regenerated in the same commit as the behaviour change, and CI never runs them. | partial | medium | `ci.yml` mobile job `--exclude-tags golden`; commits `f1eb17602` (182 PNGs), `a7e43372d` (63 PNGs) | Golden failure folders are dated 2026-11-28 21:29 and 2026-11-29 07:04 (e.g. `test/failures` auth_login and more_menu at 07:04), and those exact images were rewritten in `a7e43372d` at 08:24. | QA rule «a changed image is viewed before it is regenerated» (cannot be proven from the repo) | Goldens act as approval pictures, not regression tests. | Regenerate goldens in a separate commit naming the decision. Add a Windows CI golden job (STATUS already lists it as open). | Look at the git log of the PNG files. |
+| TEST-10 | The D85 offline contract test only catches typed dio calls. | partial | medium | `mobile/test/core/offline/offline_contract_test.dart:14-16` | The regex matches `.dio.(get\|post\|patch\|put\|delete\|request)<`. Untyped `dio.get(`, `dio.fetch`, `dio.head` and `dio.download` escape it. | D85 contract | Pattern matching instead of type analysis. | Match `\.dio\.\w+[<(]`, or forbid `dio` in `/data/` files outside the offline helpers. | Plant mutant 27. |
+| TEST-11 | CI and the local gate have drifted, and the QA README claims they match. `smoke:all` stops at the first failure. | partial | medium | `ci.yml` backend job; `gates.mjs:76-104`; `docs/qa/README.md` «carries every check CI runs»; `all-smoke.js` `if (!passed) break;` | CI lacks `security:prisma-config-merge --check` and `git diff --check`; the gate lacks CI's staging compose config. Golden tests, walks and the 4 non-journey integration tests run only locally or by hand. `smoke:all` hides every suite after the first red one (the phase runner runs all). | AGENTS Checks; Done means | Two lists maintained by hand. | Build the CI job list from `gates.mjs` (or the reverse). Make `all-smoke` run to the end. | Diff the two lists. |
+| TEST-12 | Change-detector pins and 27 tests that are now permanently skipped. | low | low | `prisma-r2-manifest.test.ts` etc. (77→80 model counts, hand-edited in `a7e43372d`); `skip: lineageOnly` in 4 architecture test files (27 tests) | The pins only ever change together with the code; the lineage tests can no longer run after the closure. | — | Pins stand in for behaviour. | Accept, but count no confidence from them. | — |
+| TEST-13 | Weak assertions. | low | low | `onboarding-active-plan-smoke.js:431` `typeof …verdict === 'string'`; `money-apis-smoke.js:1006` accepts 403 or 404 | — | — | — | Assert the exact verdict. | — |
+
+## 3. Thirty mutation candidates (plant in a throwaway clone)
+
+**S** = I expect it to SURVIVE every gate. **Q** = survives the quick gate, killed only by `smoke:all` or `smoke:phases`. **K** = expected killed.
+
+| # | File:line | One-line change | Test(s) expected to fail | Why / prediction |
+|---|---|---|---|---|
+| 1 | `backend/src/modules/finance/domain/money-plan-policy.ts:189` | `input.mahrPays && input.budgetIncludesMahr === true` → `input.budgetIncludesMahr === true` | `money-plan-fixtures.test.ts` (fixture drift; «bride, mahr inside sent» includesMahr), `budget-includes-mahr.test.ts` | K |
+| 2 | `backend/src/modules/finance/infrastructure/money-picture.ts:564` | drop `.minus(loanRepaid)` | `funding-in-hand.test.ts:71` (1,200,000) | K |
+| 3 | `money-timeline-policy.ts:172` | `schedule.dueDate < today` → `<=` | none | **S**: no date equals today anywhere (TEST-07) |
+| 4 | `money-timeline-policy.ts:479` | `line.dueDate < today` → `<=` | none | **S**: only flips `late` for today's line |
+| 5 | `money-timeline-policy.ts:436` | `source.expectedAt < today` → `<=` | `money-tab-rules.test.ts:419` (the «today» pledge) | K |
+| 6 | `backend/src/modules/finance/infrastructure/wedding-costs.repository.ts:314` | remove `FOR UPDATE` | `financial-ledger-concurrency-smoke.js:154,158` | Q or S: SERIALIZABLE retry may mask it. Tells you whether the lock carries any weight. |
+| 7 | `backend/src/modules/finance/domain/payer-policy.ts:16` | `if (!payer \|\| payer === 'SHARED')` → `if (!payer)` | `b5-review-money.test.ts:102` | K |
+| 8 | `backend/src/modules/collaboration/internal/permission.service.ts:384` | `Boolean(context.sharedMember?.canViewMoney)` → `Boolean(context.sharedMember)` | `dashboard-summary-smoke.js:286`, sharing-roles smokes, unit tests that build the real PermissionService | K (possibly Q) |
+| 9 | `backend/src/modules/collaboration/infrastructure/permission.repository.ts:25` | delete the `canViewMoney` spread | `phase2-money-authorization-concurrency-smoke.ts` | Q: the live check before the final read only matters under a race |
+| 10 | `backend/src/marketplace/marketplace.presenter.ts:533` | `this.toQuoteOfferResponse(offer, visibility.budget)` → `this.toQuoteOfferResponse(offer)` | none | **S**: Q-7 price leak (TEST-02) |
+| 11 | `backend/src/marketplace/quote-offer-acceptance.ts:102` | `!seesWholePlan(planContext) &&` → `false &&` | none expected | **S**: the preflight `findAccessibleQuoteOfferOrThrow` hides it |
+| 12 | `permission.service.ts:282` | `if (!options?.settlement) assertWeddingPlanWritable(…)` → `if (false) …` | `archived-plan-lifecycle.test.ts`, phase2 archive race | Unverified; preflight `assertMoneyManageable` may mask it |
+| 13 | `backend/src/modules/identity/internal/auth/auth.service.ts:682` | `if (claim.outcome === "invalid") return false;` → `throw this.otpInvalid();` | none | **S**: wrong guesses on phone linking roll back (TEST-03) |
+| 14 | `backend/src/modules/identity/infrastructure/auth-otp.repository.ts:92` | `current.attempts >= current.maxAttempts` → `>` | `phase1-identity-smoke.ts:326` | Q |
+| 15 | `auth.service.ts:2416` | `mode !== "dev"` → `mode === "openwa"` | none (tests cover the openwa and dev quotas only) | **S**: Meta WhatsApp mode sends codes with no quota |
+| 16 | `auth.service.ts:3587` | `NODE_ENV === "production" ? "disabled" : "dev"` → `"dev"` | `auth-otp-mode.test.ts:359` | K |
+| 17 | `backend/src/modules/identity/internal/profile/account-deletion.service.ts:268` | `ACCOUNT_DELETION_GRACE_DAYS * DAY_MS` → `ACCOUNT_DELETION_GRACE_DAYS * 3600000` | `account-deletion-smoke.ts:192` | Q: the unit test only checks the constant (`account-deletion-recovery.test.ts:58`) |
+| 18 | `permission.service.ts:76` | `.size > 0` → `.size > 1` | `account-deletion-smoke.ts` «w06: the member cannot open the plan while its owner waits» | Q |
+| 19 | `backend/src/modules/identity/infrastructure/account-erasure.repository.ts:136` | `{ lte: now }` → `{ lte: new Date(now.getTime() + 31*86400000) }` | `account-deletion-smoke.ts:216-221` | Q |
+| 20 | `quote-offer-acceptance.ts:172` | remove the `input.versionNo !== current.currentVersionNo` condition (`if (false)`) | `quote-offer-lifecycle-smoke.ts` (QUOTE_OFFER_CHANGED), `offer-lines-and-reasons.test.ts` | K |
+| 21 | `quote-offer-acceptance.ts:200` | `< Date.now()` → `< 0` | `quote-stability.test.ts` (QUOTE_OFFER_EXPIRED) | K |
+| 22 | `mobile/lib/core/offline/local_database_mobile.dart:436` | `OfflineTables.planMoneyCacheTables` → `OfflineTables.planMoneyCacheTables.take(4)` | none | **S**: the SQLCipher store is never run automatically (TEST-06) |
+| 23 | `mobile/lib/core/offline/offline_sync_service.dart:814` | `< 500` → `<= 500` | `test/offline/sent_change_follow_up_test.dart:97-110` | K: a 500 would block the parent |
+| 24 | `mobile/lib/core/network/api_client.dart:974` | remove `401` from the `isNotNow` set | `offline_sync_error_handling_test.dart:417` | K |
+| 25 | `backend/src/modules/tasks/infrastructure/` (any repository) | add `await tx.weddingCost.findMany({ where: { weddingPlanId } });` | `npm run architecture` (`ownership-scan`), `architecture-ownership.test.ts` | K |
+| 26 | any file in `backend/src/modules/planning/` | add `import { readMoneyPicture } from '../../finance/infrastructure/money-picture';` | depcruise rule `context-planning-cross-context` | K |
+| 27 | `mobile/lib/features/finance/data/finance_api.dart` (any method) | add `await _client.dio.get('/api/v1/x');` (no type argument) | none | **S**: hole in the D85 regex (TEST-10) |
+| 28 | `mobile/lib/features/finance/widgets/money_cover_words.dart:76` | `(ok: true, conditional: true, words: 'يكفي إن وصل الموعود')` → `(ok: true, conditional: false, words: 'يكفي')` | none | **S**: the forbidden bare «يكفي» (TEST-01) |
+| 29 | `mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart:422` | `=> hidden ? '••••' : compactMoneyFigure(…)` → `=> compactMoneyFigure(…)` | none | **S**: the home shortfall stays visible with «أخفِ المبالغ» on (TEST-04) |
+| 30 | `money_cover_words.dart:79` | `run.deepest ?? run.firstShort!` → `run.firstShort!` | `money_summary_answer_test.dart:395-405` (card must not contain 150,000) | K |
+
+That is 10 predicted survivors (3, 4, 10, 11, 13, 15, 22, 27, 28, 29) and 7 killed only by the full gate (6, 9, 14, 17, 18, 19, and possibly 8).
+
+## 4. Checked and correct
+
+- **Money unit tests are hand-computed, not derived from the code:** `money-tab-rules.test.ts:361-556` and `funding-in-hand.test.ts:48-80`.
+- **Phone/server money parity compares every key and the key set:** `money_plan_parity_test.dart` (`for key in server.keys` plus `keys.toSet()`). The fixture snapshot is backed by the independent D114 asserts (`money-plan-fixtures.test.ts:505-554`).
+- **Smoke failures fail the run:** `check()` counts failures and every suite ends with `if (failed > 0) process.exit(1)`; `health-smoke.js` has its own exit.
+- **No disabled tests:** there is no `.only`, `.skip`, `xit` or `todo` in any suite. The only conditional skips are `openwa-credential-file.test.ts` on win32 (it runs in CI on Linux) and the closed lineage tests.
+- **No `|| true`, `continue-on-error` or retries** in `ci.yml` or `gates.mjs`.
+- **`docs/qa/mobile-test-baseline-linux.txt` has 0 lines** and no tool reads it; it masks nothing.
+- **The backend runner finds every test file:** all 273 `*.test.ts` files are top-level; `test/support` holds no tests.
+- **The LOGIN OTP limit and the right-code/wrong-code race are proven on real Postgres:** `phase1-identity-smoke.ts:293-380`.
+- **The payment and reversal races use distinct request ids**, so they are real concurrency, not idempotency replays: `financial-ledger-concurrency-smoke.js:133-198`.
+- **The deletion grace period is exactly 30 days and an early purge is refused:** `account-deletion-smoke.ts:189-222`.
+- **Every quote acceptance refusal has a test:** CHANGED, EXPIRED, WITHDRAWN and currency (grep mapping above).
+- **Offline error classes are tested:** 400 blocks, 408/429/401/502-504 wait without spending the retry budget, the budget is exhausted correctly, and 426 stops the loop (`offline_sync_error_handling_test.dart:116-505`).
+- **The expected-value changes I sampled are justified:**
+  - shortfall 3.1M→2.8M (`a78878afb`, D104), then 2.8M→1.6M (`a6320c07c`, D103);
+  - estimatePart becomes null (`248c7d2ce`, RA-BE-120);
+  - refusals 404→403 (`155951515`, RA-BE-40);
+  - acceptance creates no cost, 1→0 (`a7e43372d`, D127 Q-55);
+  - Arabic message changes only (`2f2e3bac3`, D138).
+
+  Test comments also mark intentional changes («Changed on purpose (D127, Q-53)»).
+- **The architecture scans are real:** depcruise must run with no baseline (`r12c…-scan.cjs:430-440`), and the ownership scan is an AST scan with the TypeScript type checker, not a manifest compared with itself.
+- **The 19 phase suites now run in the full gate and in CI:** `gates.mjs:83-85`, `ci.yml` backend-e2e. The mobile tests run in 3 time zones in CI.

@@ -1,0 +1,193 @@
+## Aarast documentation audit (read-only, 2026-11-29)
+
+**Scope:** 97 tracked `.md` files, plus `docs/qa/mobile-test-baseline-linux.txt` and two HTML mockups. The deployment, handover, backend and frontend docs were truth-checked by two parallel read-only forks; I re-verified their high-severity claims myself.
+
+**Nothing was run.** No tests, gates, builds or scripts.
+
+**One mistake to disclose:** a shell redirection created a stray 14-byte file, `C:\Users\Rashad\AppData\Local\Temp\x`. It holds one synthetic demo phone number. I did not delete it, because the rules forbid deleting files. It can be removed safely.
+
+**Branch has moved:** the checkout is now on `phase/audit-remediation-2026-11-29`, and `main` = HEAD = `a3e6fe82d`. `STATUS.md:7` still names `phase/product-refinement-2026-11-26`.
+
+**Legend.** Audience: E = engineers, O = owner, A = agents, S = store. PIN = a gate, test or script reads the file.
+
+---
+
+### 1. Per-file table
+
+| Path | Purpose | Aud | Verdict / why |
+|---|---|---|---|
+| README.md | Repo entry | E | **UPDATE.** No setup steps. It links "Rules for agents". |
+| AGENTS.md | Agent rules | A | **MERGE** the engineering rules (architecture, git, product limits) into a neutral CONTRIBUTING.md, then **DELETE**. No code reads it. |
+| CLAUDE.md | `@AGENTS.md` import | A | **DELETE.** Nothing reads it. |
+| ARCHITECTURE.md | Module map | E | **UPDATE.** The roots are stale (DOC-12). Its name appears in the change-path lists of closed phases; those gates list it but do not read it. |
+| ARCHITECTURE_CONSTITUTION.md | Binding laws | E | **UPDATE.** Stale counts (DOC-09). Rewrite the "Agent operating protocol" section neutrally. |
+| .claude/skills/aarast-screen/SKILL.md | Claude skill: screen card | A | **MERGE** into DESIGN_SYSTEM.md as a screen-review checklist, then **DELETE**. |
+| .superpowers/sdd/PLAN_FIX_ALL/batch-7-report.md | Subagent batch report | A | **DELETE.** |
+| deploy/aws/DIRECT_IP_API.md | Log of one direct-IP operation | E | **MERGE** the lasting facts into OPERATIONS.md, **ARCHIVE** the rest. |
+| deploy/monitoring/README.md | Prometheus/Grafana stack (Dokploy) | E | **UPDATE** to "not deployed", or **ARCHIVE**. |
+| deploy/openwa-otp-lab/README.md | Local OpenWA lab | E | **KEEP.** Drop the Dokploy wording. |
+| deploy/openwa-otp-staging/README.md | August OpenWA install | E | **ARCHIVE.** Superseded by deploy/staging. |
+| deploy/public-site/README.md | Public site | E | **UPDATE.** Old domain, Dokploy port, `/delete-account` missing. |
+| deploy/staging/CONTROLLED_CUTOVER.md | 2026-10 cutover on the old host | E | **ARCHIVE.** Keep its compose files: `cutover-contract.test.mjs` pins them. |
+| deploy/staging/OPENWA_HOST_RECOVERY.md | Live OpenWA recovery | E | **UPDATE**, then MERGE with OPENWA_OTP_MVP.md into one runbook. |
+| deploy/staging/README.md | Staging candidate plus live OpenWA files | E | **UPDATE.** Remove lines 68-74 (owner-machine path to secrets and keystore). |
+| deploy/staging/openwa/README.md | Why the OpenWA image is patched | E | **KEEP.** |
+| docs/README.md | Docs map | E | **UPDATE.** 12 docs are not in the map (DOC-18). Line 9 is a personal queue. |
+| docs/SCRIPTS.md | npm script catalog (generated) | E | **KEEP.** PIN: `docs-sync --check` (gates.mjs:87). |
+| docs/archive/README.md | Archive rules | E | **KEEP.** Reword neutrally. |
+| docs/archive/RELEASE_AUDIT.md | Closed audit | E | **KEEP archived.** It is the only definition of the 1,670 RA-ids and 45 J1-ids in code (DOC-06). Redact the rk-server IP (:426) and phone model (:1312). |
+| docs/archive/DESIGN_STATUS.md | Closed design log | E | **KEEP archived.** Defines Q-ids (691 in code). |
+| docs/archive/DESIGN_CRITIQUE.md | Closed critique | E | **ARCHIVE**, as is. 3 code or test files cite it. |
+| docs/archive/STATUS_2026-11-26.md | Old status | O | **DELETE.** Git history keeps it. |
+| docs/backend/API_CONTRACT.md | API contract | E | **KEEP, fix three areas.** PIN: docs-sync (AUTO sections), docs-verify, `admin-web/scripts/audit-words.contract.mjs:13`, `backend/scripts/smoke/route-guards-smoke.js:32,91`. |
+| docs/backend/DATABASE.md | Models | E | **UPDATE.** Header says 52/41/76. PIN: docs-sync. |
+| docs/backend/README.md | Backend overview | E | **UPDATE (rewrite).** About 80% is an R1–R10 phase log. No start-up steps. |
+| docs/deployment/README.md | Deploy index | E | **UPDATE** (DOC-19). |
+| docs/deployment/OPENWA_OTP_MVP.md | OpenWA risk and gate | E | **UPDATE + MERGE.** August snapshot; old quotas. |
+| docs/deployment/SCALING.md | Capacity | E | **KEEP.** Verified (t3.small, eu-central-1, retention). |
+| docs/deployment/STORE_RELEASE.md | Signing and release | E/S | **UPDATE** (DOC-05). |
+| docs/deployment/STORE_LISTING.md | Play listing copy | O/S | **UPDATE** (DOC-20). Not in the map. |
+| docs/deployment/PLAY_DATA_SAFETY.md | Play data-safety answers | O/S | **UPDATE** (DOC-20). Not re-checked after D139. |
+| docs/frontend/README.md | Frontend index plus checks | E | **MERGE** into docs/README.md and qa/README.md. |
+| docs/frontend/MOBILE.md | Mobile notes | E | **UPDATE (rewrite as setup guide).** Stale, log-heavy, owner's phone model. |
+| docs/frontend/MOBILE_ARCHITECTURE.md | Mobile code map | E | **KEEP.** All paths exist. |
+| docs/frontend/OFFLINE_SQLITE.md | Offline store | E | **UPDATE.** Schema v9 in the doc vs v10 in code; 9 tables missing. |
+| docs/frontend/ADMIN_WEB.md | Admin panel | E | **UPDATE.** Lists 15 of 28 routes, cites a nonexistent `check-r10-scope`, contains logs. |
+| docs/frontend/DESIGN_SYSTEM.md | Design tokens and rules | E | **KEEP.** PIN: `mobile/test/core/widgets/aarast_visual_contract_test.dart:661-689` asserts its headings and phrases. |
+| docs/frontend/MOBILE_ROUTES.md | Routes (generated) | E | **KEEP.** PIN: docs-sync. |
+| docs/frontend/ADMIN_ROUTES.md | Routes (generated) | E | **KEEP.** PIN: docs-sync, docs-verify `adminRouteReferenceCheck`, `admin-web/scripts/admin-boundaries.mjs:165`. |
+| docs/handover/README.md | Handover overview | O/E | **UPDATE** (DOC-07, DOC-22). |
+| docs/handover/ACCOUNTS.md | External accounts | O | **UPDATE.** Missing rk-server, WhatsApp number, registrar, Google OAuth, SMTP. |
+| docs/handover/ENVIRONMENT.md | Env names | E | **UPDATE** (DOC-02). |
+| docs/handover/OPERATIONS.md | Runbook | E | **UPDATE** (DOC-04). PIN: `deploy/aws/backup-contract.test.mjs:131-134` asserts it mentions `pitr-restore.sh`, `RA-BE-147` and «خمس دقائق». |
+| docs/handover/ADMIN_GUIDE.md | Admin how-to | O | **UPDATE.** Menu names are stale; login described before D139. |
+| docs/legal/PRIVACY_POLICY.md | Pointer to privacy.html | S | **KEEP.** |
+| docs/project/STATUS.md | Status / personal queue | O/A | **REWRITE in place.** PIN: `backend/test/architecture-governance-portability.test.ts:225-227` opens and appends to it in a clone, so the path must survive. |
+| docs/project/DECISIONS.md | Decision log | E/O | **KEEP, neutralize.** 59 owner mentions and chat quotes. Move the «طريقة العمل» section to CONTRIBUTING. |
+| docs/project/PRODUCT.md | Product scope | E/O | **UPDATE.** Line 18 contradicts D129/D138. |
+| docs/project/LANGUAGE.md | Copy rules | E | **KEEP.** Cited in code comments only. |
+| docs/project/MONEY_TERMS.md | Money definitions | E | **KEEP.** |
+| docs/project/JOURNEY_PROFILE.md | Bride = groom rule | E | **KEEP.** "119 screens" is unverified; MOBILE_ROUTES has 91 routes. |
+| docs/project/COUPLE_JOURNEY.md | First-run journey spec | E | **UPDATE.** Dated 2026-11-03, before D139. Points to SKILL.md. Not in the map. |
+| docs/project/PARTICIPANT_JOURNEY.md | Participant journey | E | **UPDATE.** Points to SKILL.md. Not in the map. |
+| docs/project/PROVIDER_JOURNEY.md | Provider journey | E | **UPDATE.** Still marked «مسودة» (draft), dated 2026-10-19. |
+| docs/project/PROVIDER_RANKING.md | Ranking rules | E | **KEEP.** Move the «ينتظر رشاد» items (:46, :87) to an issue list. |
+| docs/project/REFINEMENT_SPEC.md | Phase spec | E/O | **ARCHIVE.** Move the live rules into LANGUAGE.md / PROVIDER_RANKING.md. |
+| docs/project/refinement/README.md | Folder note | O | **ARCHIVE.** |
+| docs/project/refinement/home.md, home-space.md, home-space-measure.md | Rejected home proposals (D134) | O | **ARCHIVE.** |
+| docs/project/refinement/providers.md, settings.md | Phase specs with «ينتظر رشاد» | O | **ARCHIVE.** |
+| docs/project/refinement/COMPARISON.md | Card anatomy | E | **MERGE** into DESIGN_SYSTEM.md. Cited by `provider_result_card.dart:18` and its test (:30). |
+| docs/project/research/competitive/README.md, MATRIX.md, OPPORTUNITIES.md, PRACTICES.md, marketplaces.md, apps/*.md (10) | Competitive research | O/E | **KEEP** as product reference. |
+| docs/project/research/reports/…md and research_notes/…/*.md (5) | Raw market research | O | **ARCHIVE.** `venues_food_logistics.md:18,146` hold third-party business phone numbers. |
+| docs/qa/README.md | Canonical gate list | E | **KEEP/UPDATE.** Drive-letter note, node:24 vs CI's 22. In the closed-phase change-path lists. |
+| docs/qa/JOURNEY_WALKS.md | Real-app walks | E | **UPDATE** (DOC-16). |
+| docs/qa/DEMO_DATA.md | Seed accounts | E | **KEEP.** Numbers are synthetic and sequential. |
+| docs/qa/MOBILE_QA.md | Manual QA plan | E | **UPDATE.** Drop the §13 evidence logs and the "Soft Royal V2" references. |
+| docs/qa/mobile-test-baseline-linux.txt | Linux failing-test list | E | **DELETE.** 0 bytes, no reader. |
+| docs/superpowers/specs+plans …r8-global-module-removal (2) | R8 design and plan | A | **KEEP.** HARD PIN (section 3). |
+| docs/superpowers/specs+plans …r5-… (4) | R5 design and plans | A | **ARCHIVE candidate.** Only listed in path lists (section 3). Prove before deleting. |
+| docs/superpowers/reports/…r12b…report.md | R12B report | A | **ARCHIVE candidate.** Only read while the phase is open (section 3). |
+| docs/superpowers/plans/2026-11-11-groom-screens-home-language.md | Agent plan ("For agentic workers", 14 open boxes) | A | **DELETE.** |
+| docs/superpowers/specs/2026-11-11-mockups/journey-81-screens.html, money-tab.html | HTML mockups (D102/D110 era) | O | **MOVE** to a design-reference folder if still authoritative. Not pinned. |
+
+---
+
+### 2. Findings
+
+| ID | Title | Sev | Location | Evidence | Root cause | Fix |
+|---|---|---|---|---|---|---|
+| DOC-01 | No end-to-end local setup | high | README.md; docs/README.md:24 («البدء» → MOBILE.md) | MOBILE.md and backend/README have no start sequence. The steps exist only in script headers (`scripts/dev/*.ps1`) and JOURNEY_WALKS.md:47-71. | Docs grew as logs, not guides. | Write docs/SETUP.md: prerequisites and versions, then compose, `.env`, migrate, seed, `start:dev`, `flutter run` defines, admin dev server. |
+| DOC-02 | Env reference incomplete | high | handover/ENVIRONMENT.md:14-51; backend/.env.example | 0 hits in ENVIRONMENT.md or `.env.example` for: `AUTH_GOOGLE_CLIENT_IDS`, `AUTH_EMAIL_SMTP_URL`, `AUTH_EMAIL_FROM`, `AUTH_APPLE_*` (yet compose.yml has them), `AARAST_GOOGLE_SERVER_CLIENT_ID`. `MIN_CLIENT_CONTRACT` is absent from ENVIRONMENT.md. Also missing: admin Firebase variables, SSM `/aarast/sign-in/*`, GitHub repo variables (release-images.yml:42-46), Sentry build variables (build-android-release.ps1:52-55). | Variables were added with features; docs were not updated. | One table per environment: name, required?, default, source (`.env`, SSM, GitHub, dart-define). |
+| DOC-03 | Operations depend on the manager personally | high | STATUS.md:53-54; OPENWA_HOST_RECOVERY.md:109-123; deploy/aws/release.ps1:15; ~40 files with his personal domain (incl. mobile/android/app/build.gradle.kts, mobile/lib/core/routing/app_router.dart, mobile/ios/Runner/Runner.entitlements, admin-web/Dockerfile, backend/src/platform/config/runtime-environment.ts:187) | The OpenWA disk key is tied to his Windows account. `aws login` happens from his device. The rk-server SSH user and IP are hard-coded. | Interim hosting on personal infrastructure. | Owner decision: transfer key custody, the rk-server, the domain and the accounts. Document the transfer. Move the domain into configuration. |
+| DOC-04 | Contract-bump procedure is a no-op | high | handover/OPERATIONS.md:77 | `client-contract.ts:20` reads `MIN_CLIENT_CONTRACT`, but `deploy/aws/compose.yml` never passes it (0 hits). | Doc written without the compose path. | Add the variable to compose (code change), or correct the doc. |
+| DOC-05 | Store build recipe drifted | high | STORE_RELEASE.md:80-111, 226 | `scripts/build-android-release.ps1:77-89` passes no `AARAST_GOOGLE_SERVER_CLIENT_ID`; the doc says to pass it. The doc hard-codes the old domain, while the script reads `.env.release`. | The recipe was copied into prose. | The doc points to the script only; fix the script. |
+| DOC-06 | Code IDs resolve only in "never read" archive | high | docs/archive/*; DECISIONS.md:7 | Code comments carry 1,670 RA-ids, 691 Q-ids, 2,089 D-ids and 45 J1-ids. About 13 D-ids in code (D04, D12, D14, D15, D19, D23–D28, D35, D39, D54) are missing from DECISIONS.md and exist only at commit `2492d244`. | Decisions were pruned; IDs live on in code. | Keep the archive. Add docs/ID_GLOSSARY.md (prefix → defining file). Restore the cited D-rows. |
+| DOC-07 | Handover cites a deleted checklist | high | handover/README.md:37,39; ACCOUNTS.md:11-20; OPERATIONS.md:243,251; ADMIN_GUIDE.md:74 | Items "6.1/6.9/4.20" refer to `V1_DELIVERY_CHECKLIST.md`, which was deleted. | File removed, references kept. | Replace with concrete text. |
+| DOC-08 | STATUS is a personal queue but is the "single source" | high | STATUS.md:8,13-21,25,53-54 | «ينتظر رشاد», «فوّض رشاد المنفّذ», `D:\…` commands, owner phones. Also pinned by the portability test. | Agent workflow document. | Rewrite at the same path as neutral "Status and open decisions". |
+| DOC-09 | Constitution counts stale | med | ARCHITECTURE_CONSTITUTION.md:15,16,5-6 | Says "current 52 models" vs 78 (ownership-registry total). Says 76 migrations vs 153 pinned in `backend/architecture/published-migrations.json`. Refers to an "original design" no longer in the tree. | Snapshot frozen at commit `6a6ce5c4`. | State that the counts come from the registry and the manifest, not from the text. |
+| DOC-10 | Worktree rule contradiction | med | Constitution:53-54 vs AGENTS.md (Git) and DECISIONS.md:153 | "use an isolated worktree" vs "Do not create a branch or a worktree". | Two rule generations. | Keep one rule, in CONTRIBUTING. |
+| DOC-11 | "superpowers files are pinned fixtures" overstated | med | AGENTS.md (Architecture section) | Only the two R8 files are byte-pinned (section 3). The 2026-11-11 plan and mockups are not pinned. | Blanket rule. | List the exact pinned files. |
+| DOC-12 | Module roots stale | med | ARCHITECTURE.md:11,14 | `backend/src` has no `auth`, `users`, `me`, `contexts`, `sharing` or `contribution-history` (moved under `src/modules`). `application-composition/` is not mentioned. | Registry `currentRoots` was copied. | Regenerate the table from the registry plus `ls`. |
+| DOC-13 | False "MVP exclusions" | med | backend/README.md:112-113; API_CONTRACT.md:4244-4256; MOBILE.md:322-349; ADMIN_WEB.md:116 | They say "no confirmed bookings, no AI, no Docker". The code has `model Booking` (marketplace.prisma:390), `smoke:booking`, the assistant and `@anthropic-ai/sdk`. | Copied product limits. | Keep limits only in PRODUCT.md. |
+| DOC-14 | Language-rule contradictions | med | PRODUCT.md:18 «عربي يمني»; DECISIONS.md:43; MOBILE.md:118 | Against D129/D138 (the MSA migration is complete), and against DESIGN_SYSTEM.md:14-15. | Docs not swept after the decisions. | Fix the lines. |
+| DOC-15 | Stale code facts | med | MOBILE.md:21,175,246; OFFLINE_SQLITE.md:49-100; ADMIN_WEB.md:77,89-97,119; DATABASE.md:11 | Provider tabs (Calendar, not Services); DB version 10 (`local_database_mobile.dart:40`); `account_deletion_flow.dart` absent; `check-r10-scope` absent. | No owner per doc. | Fix, and shorten to stable facts. |
+| DOC-16 | Walk list incomplete | med | JOURNEY_WALKS.md:9-20; STATUS.md:7,34 | 17 `*_walk_test.dart` files exist, including `new_provider_account_walk_test.dart` (D139). The doc lists 16. | Walk added without the doc. | Add the row; state the order. |
+| DOC-17 | Tab count wrong | low | STATUS.md:35 «التبويبات الأربعة» | Five sections (`aarast_journey.dart:77-82`). | — | Fix. |
+| DOC-18 | Map claims completeness | med | docs/README.md:3 | COUPLE_JOURNEY, PARTICIPANT_JOURNEY, STORE_LISTING, PLAY_DATA_SAFETY, REFINEMENT_SPEC, frontend/README and refinement/* are not linked. No `deploy/**/*.md` is linked. | Manual map. | Link or archive. |
+| DOC-19 | OpenWA docs contradict each other | med | deployment/README.md:13-14; deploy/staging/README.md:61 vs OPENWA_OTP_MVP.md:104 | deploy/staging is "not deployed", yet the live `aarast-openwa.service` runs from it. One doc says "must never be used", another "the only approved manifest". | Several install generations. | One OpenWA runbook. |
+| DOC-20 | Store copy drift | med | STORE_LISTING.md:75,88-94; PLAY_DATA_SAFETY.md:23-24,121 | The strings differ from `providers.arb:338` and `contact_picker_service.dart:63,72`. Old-domain URLs. | Copy migration skipped docs. | Re-extract the copy from the code. |
+| DOC-21 | Admin guide stale | med | ADMIN_GUIDE.md:5 and menus | Differs from `admin-web/src/layout/adminNavigation.ts:94-248`. | — | Rewrite from the navigation file. |
+| DOC-22 | Gate commands duplicated and diverged | med | AGENTS.md; qa/README.md:17-55; handover/README.md:61-64; frontend/README.md:21-45; backend/README.md:57-64; ADMIN_WEB.md:16-27 | handover uses `flutter test --exclude-tags golden`. Admin lists have 6, 9 and 10 commands. qa/README.md:31 bundles `process-ownership.test.mjs`, which gates.mjs:105 runs separately. | Copy-paste. | qa/README.md + gates.mjs only; everything else links there. |
+| DOC-23 | No toolchain versions | med | — | Node 22 and Flutter 3.41.7 appear only in ci.yml:18,160. There is no `engines` field and no `.nvmrc`. qa/README.md:85 uses node:24. | — | Put the versions in SETUP. |
+| DOC-24 | Verification logs inside reference docs | med | MOBILE.md:266-308; ADMIN_WEB.md:179-208; MOBILE_QA.md §13; STORE_RELEASE.md:11-29; DIRECT_IP_API.md:45-61; backend/README.md:115-121 | Pass counts, SHAs, an APK hash, "review approved". | Agents logged evidence in docs. | Delete; git history keeps it. |
+| DOC-25 | docs-verify blind spots | low | scripts/docs-verify.mjs:219-366 | Scans only `docs/`. Skips `docs/superpowers/`. The `snapshot:` (lowercase) form escapes the stale-date check (API_CONTRACT.md:5, DATABASE.md:5). Moving the superpowers files elsewhere under `docs/` would expose them to the endpoint checks. | — | Note it in qa/README. |
+| DOC-26 | Generator header wrong | low | scripts/docs-sync.mjs:14-18 | Header names `docs/backend/SCRIPTS.md` and `docs/MOBILE_ROUTES.md`; the real outputs are written at :439-451. | — | Fix the comment. |
+| DOC-27 | Machine paths in docs and scripts | med | AGENTS.md; qa/README.md:74-85; JOURNEY_WALKS.md:37; OPERATIONS.md:251; OPENWA_HOST_RECOVERY.md:92,112,120; deploy/staging/README.md:68-74; scripts/dev/*.ps1 headers; build-android-release.ps1:3; go-live.ps1:21,31; superpowers plans (~30 hits) | `D:\projects\aarast`, `%LOCALAPPDATA%`, the owner's window. | Single-machine workflow. | Use relative paths. Keep the drive-letter-case quirk as neutral guidance. |
+| DOC-28 | Approval evidence outside git | med | STATUS.md:17,34 | Cites `scripts/walks/out/`, which is gitignored. | — | Commit the approved pictures or drop the claim. |
+| DOC-29 | Engineering know-how only in the manager's private agent memory | med | (outside repo) | Not in repo docs, or only in the archive: how to add a dependency, table or controller without tripping the frozen gates; "no gate compiles Android Kotlin" (archive only); the root-builder `select` hang rule. | Knowledge kept in agent memory. | Add it to CONTRIBUTING / MOBILE_ARCHITECTURE. |
+| DOC-30 | Empty baseline file | low | docs/qa/mobile-test-baseline-linux.txt (0 bytes) | Referenced only by DECISIONS.md:158 and the agent plan. | — | Delete and update D-line. |
+| DOC-31 | Stale rule reference in a test comment | low | backend/test/money-plan-fixtures.test.ts:557 | Cites "AGENTS.md rule 11"; there are no numbered rules any more. | — | Reword. |
+| DOC-32 | Design doc depends on an agent skill | low | DESIGN_SYSTEM.md:6,43; COUPLE_JOURNEY.md:3; PARTICIPANT_JOURNEY.md:3; REFINEMENT_SPEC.md:256-257 («Claude Design») | — | — | Merge the checklist. Keep the asserted phrases. |
+| DOC-33 | Literal local dev credentials | low | docker-compose.yml:11,100; scripts/dev/start-backend.ps1:43-44 | A local DB password and a JWT secret. | Dev convenience. | Read them from `.env`. |
+| DOC-34 | Mixed document language | low | Arabic: STATUS, DECISIONS, handover, JOURNEY_WALKS, DEMO_DATA. English: architecture, backend, frontend. | — | — | Owner decision on the handover language. |
+
+---
+
+### 3. AI tooling inventory
+
+| Item | What | Depends on it? (proof) | Delete-safe |
+|---|---|---|---|
+| AGENTS.md (tracked) | Agent rules | No reader. Text refs only: README.md:18, CLAUDE.md:3, constitution:119, handover/README.md:56, DESIGN_SYSTEM.md:6, SKILL.md:10, a test comment. | **Yes**, after the rules move to CONTRIBUTING and the refs are fixed. |
+| CLAUDE.md (tracked) | Imports AGENTS.md | None. | **Yes.** |
+| .claude/skills/aarast-screen/SKILL.md (tracked, force-added; `.claude/` is excluded in `.git/info/exclude`) | Claude skill | No reader. Only backtick mentions, no markdown links, so docs-verify is unaffected. | **Yes**, after merging. |
+| .claude/settings.json, settings.local.json, agents/ (empty), worktrees/ (empty) | Local Claude Code configuration | Untracked. `architecture-r2-schema-layout.test.ts:204` skips `.claude/worktrees/`. | Not in the repo; no handover impact. |
+| .superpowers/sdd/PLAN_FIX_ALL/batch-7-report.md (tracked) | Subagent report | None. r2 test:201 skips `.superpowers/`. The r12c test:652 path is a temp-fixture name. | **Yes.** |
+| docs/superpowers R8 design + plan | Aug phase docs | **HARD PIN.** sha256 of the raw bytes, checked by `r8-global-module-removal-scan.cjs:28-35,400-403` inside `validateR8Manifest`. That function also runs from `r3-context-scan.cjs:2269`, `r3-scope.cjs:458` and `r7-collaboration-relocation-scan.cjs:3006`. Manifest: `backend/architecture/r8-global-module-removal.json:5-13`. Gate: `npm run architecture` (gates.mjs:75). | **No.** Any byte change fails. Moving them needs an approved gate change (constitution L14). |
+| docs/superpowers R5 (4 files) | Aug phase docs | Listed in `r5-identity-relocation.json:491-494` (the list's hash is pinned) and in `r5-identity-scan.cjs:21-33,519-520`. Live changed paths are computed only when no closure record exists (`r5-identity-scan.cjs:1379-1388`); `modular-monolith-closure.json` exists. | **Probably.** Prove with `npm run architecture` and `npm test` in `backend/` before committing. |
+| docs/superpowers R12B report | Sept report | `r12b-planning-public-contracts-scan.cjs:42,977-982` reads it only while the phase is open (closed checks at :952 and :1324). Its hash sits in the frozen r12c manifest ledger (json:438). | **Probably.** Prove the same way. |
+| 2026-11-11 groom plan | Superpowers agent plan | Only mentioned in DECISIONS.md. | **Yes.** |
+| 2026-11-11 mockups (2 HTML) | Design mockups | None. | **Yes** to move. If moved inside `docs/`, docs-verify will start scanning them. |
+| `.codex/` (gitignored, absent) + Codex worktree under the owner's profile on `codex/account-sign-in` (merged) | Local Codex state | None. | **Yes** (owner). |
+| Remote branches `origin/claude/design-critique-2026-11-14`, `origin/claude/user-flow-logic-i0ps0l`, `origin/ccr-4726748a-8lm5a4`, `origin/ccr-81980812-ul0dd5` | AI session branches | All are ancestors of `main`. | **Yes** (owner's word). |
+| ARCHITECTURE_CONSTITUTION.md:46-67 "Agent operating protocol" | Agent procedure | None. | Rewrite as "Change protocol". |
+| CI (`.github/workflows/*.yml`) | — | grep for claude, codex, agent, superpowers, anthropic finds nothing. | n/a |
+| `backend/src/dashboard/assistant/` (`assistant.prompt.ts`) | Product feature (Claude API) | Product code. | Not tooling. **Keep.** |
+
+---
+
+### 4. Missing docs
+
+1. **SETUP.md.** End-to-end local setup with versions (Node 22, Flutter 3.41.7, Docker, JDK 17 / Android Studio JBR, pwsh 7, Python, gitleaks). Today it is scattered over script headers, JOURNEY_WALKS.md and qa/README.md.
+2. **Complete environment reference.** Backend, compose interpolation, SSM, GitHub variables, mobile dart-defines, admin build.
+3. **External services and ownership transfer.** AWS, rk-server, OpenWA plus the WhatsApp number, Firebase (QA vs production), Google OAuth, Apple, SMTP, Sentry, Anthropic, domain and registrar, GitHub and Actions billing, Play Console. ACCOUNTS.md is partial.
+4. **Production build from zero.** The `server.yaml` stack, `budget.yaml` in us-east-1, SSM parameters, buckets. Not documented anywhere.
+5. **One OpenWA runbook,** including key custody (now in 5 places).
+6. **Known issues and limitations,** separate from STATUS.
+7. **ID glossary** (RA-, Q-, D-, J1-, C- and where each is defined).
+8. **CONTRIBUTING.md** (branching, gates, review, how to add a migration, model, controller or dependency under the frozen gates).
+9. **SECURITY.md.**
+10. **LICENSE / ownership statement.**
+11. **CODEOWNERS.**
+
+---
+
+### 5. Personal data and secrets (kind only)
+
+**No real secrets found.** Searched for AWS keys, Google API keys, GitHub tokens, Anthropic keys and private keys. The only private-key hits are a fake key in `backend/test/firebase-runtime-credentials.test.ts:22` and validation code.
+
+- **Production public IP address:**
+  - deploy/aws/DIRECT_IP_API.md:5,72,98;
+  - docs/deployment/README.md:50; STORE_RELEASE.md:117;
+  - OPERATIONS.md:238,239,241,250; handover/README.md:28-34;
+  - also in tests and in deploy/aws/uptime.yaml.
+- **rk-server public IP address and SSH username:** deploy/aws/release.ps1:15; docs/archive/RELEASE_AUDIT.md:426.
+- **The manager's personal domain:** about 40 tracked files, code included (DOC-03).
+- **The owner's phone models:** MOBILE.md:274; STATUS.md:50; MOBILE_QA.md:395,417; RELEASE_AUDIT.md:1312.
+- **The owner's name in operational text and code comments:** go-live.ps1:21; release.ps1:19; openwa-host-sync.ps1:3; backend/src/dashboard/dashboard-next-steps.ts:528, dashboard-setup.contracts.ts:18, dashboard.service.ts:452; DEMO_DATA.md:76 (demo super admin).
+- **Other contact data:**
+  - third-party business phone numbers: research_notes/…/venues_food_logistics.md:18,146;
+  - an example phone number: STORE_RELEASE.md:133;
+  - a dead email address on another company's domain: STORE_LISTING.md:86;
+  - the owner's registrar: STORE_LISTING.md:88.
+- **Test emails on a real public mail domain:** e.g. backend/test/account-methods.test.ts:128, account-sign-in-policy.test.ts:50. Generic local parts, low risk.
+- **Local dev credentials:** DOC-33.

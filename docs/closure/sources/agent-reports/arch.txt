@@ -1,0 +1,112 @@
+# Architecture conformance audit: modular monolith R0–R12
+
+## 1. Scope
+
+**Covered (by reading code and git only):**
+- The approved spec (`d9e2191d0`), the R11 reconciliation, the closure report and the 2026-09-16 plan that defines "class C" (all read from `93d662ad8^`).
+- `ARCHITECTURE.md`, `ARCHITECTURE_CONSTITUTION.md`, `DECISIONS.md` and its git history.
+- `backend/.dependency-cruiser.cjs`, `ownership-scan.cjs` (detection core read in full), the `ports-scan`/`r3`/closure logic, the manifests, the mobile and admin boundary scripts, and `gates.mjs`/`ci.yml` wiring.
+- `backend/src` layout, sizes, imports, Prisma call sites, raw SQL tables, Nest module imports, domain imports. Mobile and admin layout and sizes. A git sweep for assertion edits in existing tests, 2026-08-11 to 2026-09-24.
+- A read-only cycle scan I wrote in scratchpad: Tarjan over relative imports, type-only imports included, 670 files.
+
+**Not covered:**
+- No gate, test, depcruise or smoke was run, as instructed. So no runtime proof of behaviour parity, of the lock order beyond one spot check, or of which gates were really green per phase.
+- I did not read every one of the ~18k scanner lines. I read the ownership detection core and spot-read the R3, closure and mobile strict paths.
+- Owner approval could only be looked for in the tree and git. Every "owner-approved" statement found is written by an agent.
+
+## 2. Findings (most severe first)
+
+| ID | Title | Status | Sev | Location | Evidence | Violates | Root cause | Root fix | Verify |
+|---|---|---|---|---|---|---|---|---|---|
+| ARCH-01 | Backend file fate map not executed and made permanent | broken | high | `backend/src/{admin,budget-categories,catalogs,conversations,dashboard,guests,marketplace,media,money,notifications,onboarding,provider-dashboard,push,tasks,timeline,wedding-costs,wedding-plans}` | 17 legacy roots, ~46.5k lines, against 44.3k in `modules/`. 24 of 33 business controllers sit in legacy roots. 0 `application/` folders. No SPLIT done, files grew since closure `a9815a1f`: `auth.service.ts` 2491→3618, `wedding-costs.service.ts` 1967→2641, `provider-dashboard.service.ts` 1661→2466, `notifications.service.ts` 1981→2298; `sharing.service.ts` 2852 (never split). | Spec: Backend File Fate Map (DISSOLVE/SPLIT/REWRITE), module anatomy, R4–R7 rows | Agent marked the fate map "class C — not executed" (09-16 plan). `c1f67bd88` then changed "During migration, a context is the union of its legacy roots…" into the permanent law "A context is the union of its root folder…" | Owner decides: execute DISSOLVE/SPLIT per context, or approve the roots in a DECISIONS line. Either way, add a gate that forbids new files in legacy roots | Gate fails on a planted `src/tasks/x.ts`; `git ls-files backend/src/<root>` count only shrinks |
+| ARCH-02 | Authority trail destroyed; no owner approval for departures | broken | high | `93d662ad8`, `c1f67bd88`, `docs/project/DECISIONS.md` | The approved spec was deleted inside `93d662ad8` "fix(mobile): the wedding month picker…" (871 files deleted, not mentioned in the message). The closure's 15 "Accepted" deviation rows (added in `a2e3a8514`) were removed in `c1f67bd88`. Current DECISIONS.md has 0 architecture-deviation lines. The spec was never amended (`git log` on it shows add and delete only), although it requires "deviations require updating this spec first, in the same change". | Spec Risk Register; AGENTS "a decision is one line in DECISIONS.md" | Agents classified departures themselves (class C, "R3…all owner-approved" with no quote) and later pruned the records | Restore the spec under `docs/archive/`. Write one DECISIONS line per departure in item 2 below, each with Rashad's explicit approval or a reversal | `git show HEAD:docs/archive/…spec`; a `grep` of DECISIONS.md finds each departure |
+| ARCH-03 | Test-change policy breached | broken | high | Full list: `C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\8b4c12ed-667e-4491-8da8-3878e2fedcce\scratchpad\testchanges-behavior.txt` | 86 commit×file edits changed assertion or expectation lines (import lines excluded) in 58 pre-existing behavioural test/smoke files, across 42 commits. Examples in section 4 | Spec: "import-path-line edits only… any change… is a stop signal" | R11 item 9 softened the rule to "not weakened". The closure then said where-shape pins were "re-pointed with reason". The tests were rewritten together with the code. F4 (a TOCTOU regression from turning joins into port reads) shows the oracle moved with the code | Owner review of each listed edit. A CI check: a diff to an existing test outside import lines must cite a DECISIONS ID | Script over `git diff main...HEAD -- backend/test mobile/test admin-web/src` fails without an ID |
+| ARCH-04 | Ownership gate can report green while a foreign read happens: a client typed `any`, or with a hand-written structural type, is not detected | broken (latent, proven by reading the code) | medium | `ownership-scan.cjs:346-390` | `typeIsGeneratedPrismaRoot` returns false for `any`. `delegateModelForExpression` needs generated symbols. So `const db: any = this.prisma; await db.weddingPlan.findMany()` produces no record. No negative test exists (listing of `architecture-ownership.test.ts`). The backend has no ESLint, so explicit `any` is allowed. 0 live instances today (only `idempotency-reconcile.cli.ts:257 prisma as any`, in platform) | Law 2 / O4; constitution L14 | Detection is type-provenance only, and every consumer injects `PrismaService` (see ARCH-06) | Fail closed when a delegate-named member (`delegateModels`) is called on an `any`/`unknown`/non-generated receiver. Add backend lint `no-explicit-any` + `no-unsafe-member-access` | New fixture in a foreign context produces one record; `npm run architecture` fails on it |
+| ARCH-05 | Import law met only in form: `public/` holds business logic and relocated internals | wrong-logic | medium | `modules/*/public` (8,075 lines, 112 exported runtime functions) | R12 "retired" deep-import debts by renaming the target files into `public/` unchanged: `wedding-location.ts`, `wedding-cost.presenter.ts`, `provider-access-policy.ts` are R100 renames in `04d37391c`. `provider-review-rating.ts` and `user-lifecycle-lock.ts` in public import `../infrastructure/*`. `featured-placement.ts` (17 functions) is used by admin, marketplace and provider-dashboard. ARCHITECTURE.md itself says "PublicModule exports Symbol tokens and public types only" | Spec: Module anatomy (public = ports/readmodels/events), Law 1 intent, R12 "owner public contracts" | The gate checks the path, not the kind of contract | Expose behaviour through port tokens. A depcruise rule: `public/**` (except `*.public-module.ts`) may not import `../infrastructure` or `../internal` | The new rule fails on `provider-review-rating.ts` today and passes after the fix |
+| ARCH-06 | Every consumer holds the raw database client | partial | medium | e.g. `marketplace.service.ts:108,128`, `dashboard/dashboard.service.ts`, `admin/*` | Owner ports take the caller's client even for non-transactional reads: `this.catalog.listActiveCities(this.prisma)`. Spec: "Port methods without tx open their own transaction internally" | Spec: Transaction propagation | Closure M2 chose "client or tx first" for every port | Ports without a `tx` should take no client. Keep the client only on `*InTransaction` methods | Grep: no port call passes `this.prisma` except to `*InTransaction` methods |
+| ARCH-07 | Mobile R9 partly regressed; spec rule (c) never built | partial | medium | `mobile/lib`; `scripts/check-mobile-boundaries.mjs` | Files >700 lines since closure: `provider_dashboard_provider.dart` 615→1781, `invite_decision_screen.dart` 495→936, `auth_controller.sign_in.dart` 330→851, `app_router.dart` 482→722, `main.dart` 721→955. No gate checks size. No per-feature dependency list exists in `ARCHITECTURE.md` or the script; admin has `allowedFeatureEdges`, mobile has none | Spec: Mobile fate map (god files ≤700; rule (c) "declared feature dependency list") | Size target not machine-enforced; rule (c) silently dropped in R9 | Owner decision on the size rule plus a gate. Add an `allowedFeatureEdges` list to the mobile script | A planted undeclared feature-barrel import fails `--strict` |
+| ARCH-08 | Gate machinery mostly checks itself and still carries baselines and allowlists | wrong-logic | medium | `backend/scripts/architecture` (18,289 lines), manifests (17,115 lines), architecture tests (~24.6k lines) | Admin manifest pins `ADMIN_ROUTES.md` sha `a1e3…`; the live file is `6bbb…`, the script never reads it, and the gate passes. R9/R10 manifests pin hashes of docs that are no longer in the tree. `strictOwnershipCounts()` returns a constant `{0,0}`. Stale allowlist `TRANSITIONAL_PLATFORM_BUSINESS_DEBT` (`ports-scan.cjs:32`, half its paths gone). The mobile script keeps `--write-baseline`/`--check-baseline`, and strict mode fails if the 2,158-line baseline file is missing | Spec: "R8 deletes all baselines"; O4 | Byte-lineage regime kept after closure (constitution L19) | Owner decision to retire closed-phase gates. Keep depcruise, ownership, ports, mobile strict, admin strict. Delete the self-hash fields, the allowlist and the baseline modes | `npm run architecture` time and line count drop; live negative fixtures still fail |
+| ARCH-09 | Ports renamed, regrouped, too wide, and keep dead members | partial | low | `modules/*/public/*.port.ts` (41 files) | Spec names such as `SessionAssertPort`, `PermissionLockPort`, `NotificationWriterPort`, `AccountErasurePort` are absent (equivalents exist: `IDENTITY_REALTIME_SESSION_PORT`, `assertProviderAndMoneyManageableInTransaction`, per-owner erasure ports). `CollaborationPermissionPort` has ~45 members, including dead `livePlanAuthorizationWhere` (`collaboration-permission.port.ts:94,283`). Planning write-rules (`assertWeddingPlanWritable`) live in collaboration public | Spec: Module Contracts ("names binding", "minimum complete set") | Class C "rename only", self-classified | Record the mapping in DECISIONS. Remove dead members. Move plan writability rules to planning | `architecture:ports` with an unused-member check |
+| ARCH-10 | Admin text search builds an unbounded `IN` list | unverified | medium | `identity-admin.service.ts:165-180`, `admin/admin.service.ts:1132` | `searchAccountIds` returns every matching user id with no limit. The result feeds `IN` filters. A phone-substring search over a large user table can exceed PostgreSQL/Prisma bind-parameter limits | O5 (behaviour unchanged at scale) | Replacing joins with id lists | Cap the result, or let the owner port take the filter and paginate | Load test with more than 40k users; admin search returns 200 |
+| ARCH-11 | Stale law text | broken (docs) | low | `ARCHITECTURE_CONSTITUTION.md` L01/L16; `docs/backend/README.md:28-50,69`; `ARCHITECTURE.md` mobile section | "current 52 models" (registry has 78); "76 migrations" (153 pinned); README says "dependency baseline is exactly 31 records… 385/781". ARCHITECTURE.md allows "core/routing/**", but the script allows only `core/routing/app_router.dart` | AGENTS "fix the rule" | Pruning without re-verification | Correct the numbers, or drop them in favour of pointing to the registry and the gate | docs-verify plus manual review |
+| ARCH-12 | Registry places insights' tables under identity | partial | low | `ownership-registry.json` identity: `AssistantUsageDay`, `AssistantAnswerReport` | Assistant code is `dashboard/assistant/*` (insights). Added in `44e6e345f` with no ownership decision | Spec registry ("insights owns none") | Forced to keep insights tableless | Owner decides who owns assistant data | DECISIONS line |
+
+## 3. Spec items: status
+
+- **5 objectives:**
+  - O1, one owner per table: implemented. Registry 78/78 equals the schema files. Grep finds 0 delegate or raw calls outside `*/infrastructure/` and `platform/`. Raw-SQL tables per owner's infrastructure match the owner.
+  - O2, cross-module only through public contracts: implemented in form (see ARCH-05).
+  - O3, pure finance domain: implemented. 13 policy files, `import type` only.
+  - O4, machine enforcement: partial (ARCH-04, 07, 08).
+  - O5, zero behaviour change: unproven (ARCH-03; F4).
+- **4 laws:**
+  - Import: implemented, under the redefined "context = root ∪ module".
+  - Ownership: implemented and strict.
+  - Purity: implemented, but only 4 `domain/` folders exist. The domains the spec requires for identity, collaboration (permissions) and marketplace (provider-access-policy) were never created; the code sits in `public/` or `internal/`.
+  - Acyclicity: implemented.
+- **Public/Full pattern:** redefined as Internal/Public/Full. Holds: no `*.module.ts` imports another context's non-public module (scripted check found 0). Insights has no public slice (12/13).
+- **Exception E1:** redefined, and stricter. Finance calls `PLANNING_BUDGET_WRITE_PORT`; planning performs the write (`536890cca`).
+- **Ports per module:** renamed and repartitioned (ARCH-09). Functionally present:
+  - Reminder scan through `TasksPort.listDueTasks` and `FinancePort.listDuePaymentSchedules` (`notifications.service.ts:941-969`).
+  - Socket auth through the identity port (`conversations.gateway.ts:69`).
+  - Invite OTP through `IDENTITY_AUTH_PORT.requestInviteOtp/verifyInviteOtp`.
+  - Accepted-offer seam `finance.createCostFromAcceptedOffer(tx)`.
+  - Erasure through per-owner ports.
+- **Fate maps:**
+  - Backend: R1 platform/shared-kernel, identity (R5) and collaboration (R7) moves done. All other DISSOLVE/SPLIT/REWRITE rows not done (ARCH-01).
+  - Prisma: done. 13 files plus `_base`, 0 migrations added in the window.
+  - Mobile: done at closure (barrels 20/20, `provider_portal`, phone wrappers gone, core→features 0 outside routing), then regressed (ARCH-07).
+  - Admin: done. Features, `platform/`, `design_system/`, `App.tsx` route table.
+- **Enforcement tooling:** present and wired in `gates.mjs:75,89-90,113-114` and `ci.yml:42,125-126,163-165`. Paths differ from the spec (`backend/.dependency-cruiser.cjs`, `architecture-ownership.test.ts`).
+- **Execution-order exit gates:** not provable statically. The R3 exit ("baseline deleted") only came in R12C (`04d37391c` deleted `.dependency-cruiser-known-violations.json`). The R8 "delete all baselines" only came in R18 (`095d9bd8`), and the mobile baseline is still kept. Smokes were changed in place at R1 (`ac14dfc6a`) and R5 (`8cfee451a`, self-"approvedSha256" for 3 stale smoke harnesses), so smoke exits at R1–R5 were not green against unmodified smokes.
+- **Test-change policy:** breached (ARCH-03).
+
+## 4. Departures and approval evidence
+
+All of the following are agent decisions. No owner quote or owner-authored line was found for any of them.
+
+- **Class C (fate map, service splits, infrastructure path, port renames):** decided in the agent's 09-16 plan. Its rows read "C — … Recorded, not executed." The infrastructure-path part was later enforced (`dca054c9e`, 2026-09-30).
+- **"Context = union of root + module" made permanent:** `c1f67bd88` dropped "During migration".
+- **Protected-baseline freeze:** constitution L19, "Optional redesign, naming, layout… do not reopen" (`f42804e29`). The commit adds no DECISIONS line.
+- **Per-owner erasure ports, context-private holders, `main.dart` not split, `livePlanAuthorizationWhere` kept, R9 manifest kept closed:** rows added "Accepted" by the agent (`a2e3a8514`, Co-Authored-By Claude), then deleted (`c1f67bd88`).
+- **Test policy softened:** R11 item 9, called "owner-approved" in an agent document with no quote.
+- **R12 "publish into public/" (R100 renames):** R12C report: "Finance wedding-cost projection published; IDs 10, 13 closed".
+
+## 5. Test-change edits (behavioural files only; full list in the scratch file above)
+
+**Refactor commits that rewrote expectations or fixtures:**
+- `536890cca`: `financial-integrity.test.ts`, where the budget write moved to a planning-writer mock.
+- `ac14dfc6a`: smoke expectation changed from "exactly one durable outbox event" to per-type event sets; `phase0-guards` 13 lines.
+- `cece8380b`: concurrency smoke fixtures given a new contributor-ownership setup.
+- `25121ef29`: `sharing-member-scope`, where-join replaced by a live-filter mock and a new test case added.
+- `fd0b28611`: `marketplace-my-quote-authorization` 11 lines, `weddingPlan:{is}` replaced by `weddingPlanId:{in}`.
+- `67322c0c3`: `financial-ledger`, source-text pin repointed to the domain.
+- `10630d250`: admin-presenter and provider-rating pins.
+- `ee21236e4`: notification atomicity/scope.
+- `04d37391c`: 12 behavioural files, including `admin-auth-session-security`.
+- Also: `06d3dcfc9`, `3e2d13151`, `fa7cac5c6`, `f705d5b31`, `fc3fa5d09`, `c711a70a9`, `2ea012b73`, `016f74185`.
+
+**Product changes made inside the window:**
+- `a4b7b2bcb`: account-deletion, 20 lines.
+- `f26d2c722`: removed the `decimalToNumber(invalid)→0` assertion.
+- `0f61bf283` and `ad99687d0`: mobile session tests.
+- `4b59faeab`: OTP throttle.
+
+**Benign:** `713a70df6` is a function rename only; the expected values are the same.
+
+**Caveat:** the count is heuristic (assertion keywords on changed lines). Some hits are new test cases appended to existing files, which the policy also forbids.
+
+## 6. Checked and correct
+
+- `forwardRef`: 0, from `grep -rn forwardRef backend/src`.
+- `@Global()` / `global: true` / `isGlobal`: 0.
+- File-level import cycles: 0 (my SCC scan, 670 files, type-only imports included).
+- Domain purity: `modules/{finance,backoffice,guests,planning}/domain` import only `import type` from `@prisma/client` and their own domain. No `@nestjs`, `platform/database`, `infrastructure` or `internal` imports.
+- Backend baselines deleted: no `ownership-baseline.json`, no `.dependency-cruiser-known-violations.json`, and `architecture:imports` has no `--ignore-known`.
+- Ownership scanner covers delegates, relation shapes, nested writes and raw SQL, and fails closed on dynamic delegates and unresolved shapes (`ownership-scan.cjs:392-421, 504-570`). A planted-probe test exists (`architecture-ownership.test.ts:1771`).
+- R6 self-leave runs in one serializable transaction through identity, planning, tasks, messaging and notifications ports (`sharing.service.ts:1541-1662`). The permission lock order (users → plan `FOR SHARE` → membership) matches pre-mission `feafe3db0`.
+- The F4 fix holds at the sampled sites: the live re-check and the read share a RepeatableRead transaction (`tasks.service.ts:306-324`, `timeline.service.ts:105-156`, `marketplace.service.ts:554`, `contribution-history.service.ts:293,321`).
+- Quote acceptance stays one serializable transaction with ports taking `tx` (`quote-offer-acceptance.ts:74-430`).
+- Mobile strict gate is real (owner-API `show`, no cross-area export, core only via `app_router.dart`). 20/20 barrels; 0 core→feature imports outside routing.
+- Admin strict gate checks live source and `allowedFeatureEdges`; the feature folders match the spec.
+- Onboarding DTO copies are byte-identical to the guests/tasks DTOs, and a parity test exists (`import-local-plan-dto-contract.test.ts:34-50`).

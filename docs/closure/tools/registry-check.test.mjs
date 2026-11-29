@@ -281,7 +281,7 @@ test('scan of a missing directory is empty', () => {
 test('collectSourceIds reads the six sources', () => {
   const dir = tmp();
   put(dir, 'sources/agent-reports/a.txt', '| SEC-1 | title |\n| MONEY-3 | t |\nnot a row\n');
-  put(dir, 'plans/2026-11-30-phase-0-design.md', 'see NEW-101 and UI-7 and NEW-205\n');
+  put(dir, 'plans/2026-11-30-phase-0-design.md', '| NEW-101 | a |\n| UI-7 | b |\n### NEW-205: c\n');
   put(dir, 'evidence/archive-open-ids/result.txt', 'RA-MO-345\nRA-BE-53\nJ2-08\nQ-24\n');
   put(dir, 'evidence/owner-requirements/ids.txt', 'REQ-0001\nREQ-0002\n');
   put(dir, 'sources/master-plan-draft-2026-11-30.txt', 'القرار ق-7 والتعديل A2 وق-12\n');
@@ -579,12 +579,30 @@ test('a source whose ids all repeat an earlier source is not reported as empty',
 
 test('NEW and UI ids are collected from plans, new.md and headings of any part', () => {
   const dir = tmp();
-  put(dir, 'plans/p1.md', 'see NEW-401\n');
-  put(dir, 'plans/p2.md', 'and UI-9\n');
+  put(dir, 'plans/p1.md', '| NEW-401 | x |\n');
+  put(dir, 'plans/p2.md', '| UI-9 | x |\n');
   put(dir, 'registry/new.md', '### NEW-402: x\n');
   put(dir, 'registry/mob.md', '### NEW-403: y\n\nrefers NEW-402 again\n');
   const { ids } = collectSources(dir);
   for (const id of ['NEW-401', 'UI-09', 'NEW-402', 'NEW-403']) assert.ok(ids.has(id), id);
+});
+
+test('NEW and UI ids count only where defined, not when mentioned in prose', () => {
+  const dir = tmp();
+  put(dir, 'plans/p1.md', '- task 5: from `NEW-101`.\nsee NEW-102 here\n');
+  put(dir, 'plans/p2.md', '| NEW-12 | title |\n| **UI-3** | t |\n**NEW-13: bold definition.**\n');
+  put(dir, 'registry/mob.md', '### NEW-14: y\n\nrefers NEW-103 again\n');
+  const { ids } = collectSources(dir);
+  for (const id of ['NEW-12', 'UI-03', 'NEW-13', 'NEW-14']) assert.ok(ids.has(id), id);
+  for (const id of ['NEW-101', 'NEW-102', 'NEW-103']) assert.ok(!ids.has(id), id);
+});
+
+test('recheckArchive names the missing interpreter', () => {
+  const dir = archiveDir('s\n', 'Q-1\n');
+  const p = recheckArchive(dir, { run: () => ({ status: null, stdout: '', error: 'python not found' }) });
+  assert.ok(has(p, 'not reproducible: python not found'));
+  const q = recheckArchive(dir, { run: () => ({ status: 0, stdout: 'Q-1\n', interpreter: 'python3' }) });
+  assert.deepEqual(q, []);
 });
 
 test('commit token needs a hex letter; decimal numbers are not commits', () => {

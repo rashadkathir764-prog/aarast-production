@@ -324,7 +324,10 @@ export function collectSources(closureDir) {
   }
 
   // 2. NEW-n and UI-n: the design, every plan, and every part file (headings and references)
-  const newIds = (t) => new Set([...t.matchAll(/(?<![A-Za-z0-9-])(?:NEW|UI)-\d+(?![A-Za-z0-9-])/g)].map((m) => normalizeId(m[0])));
+  // Only definitions count: a heading, a table row whose first cell is the id, or a bold "**NEW-12: ..." line.
+  // A prose mention ("from NEW-101") never creates a required id.
+  const DEF_RE = /^\s*(?:#{1,6}\s+|\|\s*[*`_\s]*|[-*]?\s*\*\*\s*)((?:NEW|UI)-\d+)(?![A-Za-z0-9-])/;
+  const newIds = (t) => new Set(t.split(/\r?\n/).map((l) => DEF_RE.exec(l)).filter(Boolean).map((m) => normalizeId(m[1])));
   let text = tryRead(SOURCE_FILES.design);
   if (text !== null) zeroCheck(SOURCE_FILES.design, newIds(text));
   for (const folder of ['plans', 'registry']) {
@@ -459,18 +462,15 @@ function runPython(script, root) {
   let last = { status: null, stdout: '', error: 'python not found' };
   for (const exe of ['python', 'python3', 'py']) {
     const r = spawnSync(exe, ['-I', '-X', 'utf8', script, root], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    if (r.error) {
-      last = { status: null, stdout: '', error: String(r.error.message ?? r.error) };
-      continue;
-    }
-    return { status: r.status, stdout: r.stdout ?? '', error: r.status === 0 ? '' : (r.stderr ?? '').trim().split('\n').pop() };
+    if (r.error) continue;
+    return { status: r.status, stdout: r.stdout ?? '', interpreter: exe, error: r.status === 0 ? '' : (r.stderr ?? '').trim().split('\n').pop() };
   }
   return last;
 }
 
-export function recheckArchive(closureDir, { run = runPython } = {}) {
+export function recheckArchive(closureDir, { run = runPython, log = () => {} } = {}) {
   const at = ARCHIVE_DIR;
-  const notRepro = (why) => [`${at}: not reproducible (${why})`];
+  const notRepro = (why) => [`${at}: not reproducible: ${why}`];
   const cmdPath = path.join(closureDir, ARCHIVE_DIR, 'command.txt');
   const resPath = path.join(closureDir, ARCHIVE_DIR, 'result.txt');
   if (!isFile(cmdPath) || !isFile(resPath)) return notRepro('command.txt or result.txt is missing');
@@ -496,6 +496,7 @@ export function recheckArchive(closureDir, { run = runPython } = {}) {
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
+  if (r?.interpreter) log(`archive recheck ran with ${r.interpreter}`);
   if (!r || r.status !== 0) return notRepro(r?.error || 'the stored script did not run');
 
   const lines = (t) => new Set(t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
@@ -518,7 +519,7 @@ function main(argv) {
   const problems = [];
 
   if (argv.includes('--recheck-archive')) {
-    problems.push(...recheckArchive(closureDir));
+    problems.push(...recheckArchive(closureDir, { log: (m) => console.log(m) }));
   } else if (argv.includes('--sources')) {
     problems.push(...scanClosure(closureDir));
   } else {

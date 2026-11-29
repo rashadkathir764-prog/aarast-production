@@ -2,10 +2,17 @@
 // Closure registry checker. Node built-ins only.
 //   node registry-check.mjs                 check the registry, requirements and decisions
 //   node registry-check.mjs --require-all   a missing expected input is a failure
-//   node registry-check.mjs --sources       scan sources/ and evidence/ for leaked personal data
+//   node registry-check.mjs --sources       scan every text file under the closure folder for leaked personal data
+//                                           (ip, email, phone, aws account). tools/fixtures/ is excluded: its files are
+//                                           test inputs that hold deliberate leak samples.
+//   node registry-check.mjs --verify-commits  also check that each commit in an "fixed" item's evidence exists in git
+//   node registry-check.mjs --recheck-archive re-run the script stored in evidence/archive-open-ids/command.txt and
+//                                           diff its output with result.txt (reports "not reproducible" if it cannot run)
 //   --dir <closureDir>                      default: the folder above this tool
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const STATUSES = [
@@ -45,6 +52,15 @@ const NEEDS_PHASE = new Set([S_OPEN, S_UNVERIFIED, S_PARTIAL, S_DECISION, S_EXTE
 const NEEDS_PROOF = new Set([S_OPEN, S_UNVERIFIED, S_PARTIAL]);
 const NEEDS_COMMIT_DATE = new Set([S_FIXED, S_PARTIAL]);
 
+export const SEVERITIES = ['حرجة', 'عالية', 'متوسطة', 'منخفضة'];
+export const SEVERITY_UNDECIDED = 'غير محددة بعد';
+const CORE_FIELDS = ['الجزء', 'المصدر', 'الملفات', 'السبب الجذري', 'الحل الجذري'];
+
+// A commit token: 7 to 40 hex digits holding at least one letter a-f (a 7-digit number is not a commit).
+export function commitTokens(evidence) {
+  return [...String(evidence ?? '').matchAll(/(?<![0-9a-f])[0-9a-f]{7,40}(?![0-9a-f])/g)].map((m) => m[0]).filter((t) => /[a-f]/.test(t));
+}
+
 const HEADING_RE = /^###\s+([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*-[A-Za-z]?\d+)\s*:\s*(.*)$/;
 const ANY_HEADING_RE = /^#{1,6}\s/;
 const ID_TOKEN_RE = /(?<![A-Za-z0-9-])[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*-[A-Za-z]?\d+(?![A-Za-z0-9-])/;
@@ -71,8 +87,13 @@ const oldDecisionTokens = (text) => (text.match(OLD_DECISION_RE) ?? []).map(norm
 
 export function normalizeId(raw) {
   const id = String(raw).trim();
-  const m = /^([A-Z]+)-(\d)$/.exec(id);
-  if (m && m[1] !== 'Q') return `${m[1]}-0${m[2]}`;
+  // SEC-1 and SEC-001 become SEC-01. Ids that already have two or more digits without excess zeros stay (NEW-101).
+  // REQ keeps its four digits and Q-n is never padded.
+  const m = /^([A-Z]+)-(\d+)$/.exec(id);
+  if (m && m[1] !== 'Q' && m[1] !== 'REQ') {
+    if (m[2].length === 1) return `${m[1]}-0${m[2]}`;
+    if (/^0\d\d+$/.test(m[2])) return `${m[1]}-${m[2].replace(/^0+/, '').padStart(2, '0')}`;
+  }
   return id;
 }
 
@@ -161,10 +182,18 @@ export function checkItems({ registry = [], requirements = [], decisions = [], s
 
     if (status && !STATUSES.includes(status)) out.push(`${id}: invalid status ${status}`);
 
+    const severity = f['الخطورة'];
+    if (severity) {
+      if (severity === SEVERITY_UNDECIDED) {
+        if (status !== S_UNKNOWN) out.push(`${id}: severity must be set once verified`);
+      } else if (!SEVERITIES.includes(severity)) out.push(`${id}: invalid severity ${severity}`);
+    }
+
     if (kind === 'reg' || kind === 'risk') {
       if (!status) out.push(`${id}: invalid status (none)`);
       if (!f['حالة الإنتاج']) out.push(`${id}: no production status`);
       else if (!PRODUCTION_STATUSES.includes(f['حالة الإنتاج'])) out.push(`${id}: invalid production status ${f['حالة الإنتاج']}`);
+      for (const label of ['الخطورة', ...CORE_FIELDS]) need(label);
       checkPhase(id, f, NEEDS_PHASE.has(status), out);
       if (NEEDS_PROOF.has(status)) {
         if (!f['معيار القبول']) out.push(`${id}: no acceptance`);
@@ -184,7 +213,7 @@ export function checkItems({ registry = [], requirements = [], decisions = [], s
 
     if (NEEDS_COMMIT_DATE.has(status)) {
       const ev = f['الدليل'] ?? '';
-      if (!/(?<![0-9a-f])[0-9a-f]{7,40}(?![0-9a-f])/.test(ev) || !/\d{4}-\d{2}-\d{2}/.test(ev)) {
+      if (!commitTokens(ev).length || !/\d{4}-\d{2}-\d{2}/.test(ev)) {
         out.push(`${id}: evidence needs commit and date`);
       }
     }
@@ -260,13 +289,14 @@ export function loadClosure(closureDir) {
 export function collectSources(closureDir) {
   const ids = new Set();
   const problems = [];
-  const add = (raw) => ids.add(normalizeId(raw));
   const tryRead = (rel) => {
     const p = path.join(closureDir, rel);
     return isFile(p) ? readText(p) : null;
   };
-  const zeroCheck = (rel, before) => {
-    if (ids.size === before) problems.push(`${rel}: source present but yielded no ids`);
+  // ids are counted per source file, so a file whose ids all repeat an earlier file is not "empty"
+  const zeroCheck = (rel, found) => {
+    if (found.size === 0) problems.push(`${rel}: source present but yielded no ids`);
+    for (const id of found) ids.add(id);
   };
 
   // 1. table rows in the agent reports: first cell (or second, after a number) is the ID
@@ -276,13 +306,13 @@ export function collectSources(closureDir) {
   };
   for (const p of listExt(path.join(closureDir, 'sources/agent-reports'), '.txt')) {
     const rel = `sources/agent-reports/${path.basename(p)}`;
-    const before = ids.size;
+    const found = new Set();
     readText(p).split(/\r?\n/).forEach((line, i) => {
       const at = `${rel}:${i + 1}`;
       if (/^\s*\|/.test(line)) {
         const cells = line.trim().replace(/^\|/, '').split('|');
         const hit = cellId(cells[0]) ?? cellId(cells[1]);
-        if (hit) add(hit);
+        if (hit) found.add(normalizeId(hit));
         else if (AUDIT_TOKEN_RE.test(cells[0] ?? '') || AUDIT_TOKEN_RE.test(cells[1] ?? '')) {
           problems.push(`${at}: table row holds an audit id that was not captured`);
         }
@@ -290,31 +320,27 @@ export function collectSources(closureDir) {
         problems.push(`${at}: split row (the line does not start with "|")`);
       }
     });
-    zeroCheck(rel, before);
+    zeroCheck(rel, found);
   }
 
-  // 2. NEW-n and UI-n in the design
+  // 2. NEW-n and UI-n: the design, every plan, and every part file (headings and references)
+  const newIds = (t) => new Set([...t.matchAll(/(?<![A-Za-z0-9-])(?:NEW|UI)-\d+(?![A-Za-z0-9-])/g)].map((m) => normalizeId(m[0])));
   let text = tryRead(SOURCE_FILES.design);
-  if (text !== null) {
-    const before = ids.size;
-    for (const m of text.matchAll(/(?<![A-Za-z0-9-])(?:NEW|UI)-\d+(?![A-Za-z0-9-])/g)) add(m[0]);
-    zeroCheck(SOURCE_FILES.design, before);
+  if (text !== null) zeroCheck(SOURCE_FILES.design, newIds(text));
+  for (const folder of ['plans', 'registry']) {
+    for (const p of listExt(path.join(closureDir, folder), '.md')) {
+      for (const id of newIds(readText(p))) ids.add(id);
+    }
   }
   // 3 and 4. archive ids and owner requirement ids
   for (const rel of [SOURCE_FILES.archive, SOURCE_FILES.owner]) {
     text = tryRead(rel);
     if (text === null) continue;
-    const before = ids.size;
-    for (const m of text.matchAll(SRC_ID_RE)) add(m[0]);
-    zeroCheck(rel, before);
+    zeroCheck(rel, new Set([...text.matchAll(SRC_ID_RE)].map((m) => normalizeId(m[0]))));
   }
   // 5. old decisions
   text = tryRead(SOURCE_FILES.draft);
-  if (text !== null) {
-    const before = ids.size;
-    for (const t of oldDecisionTokens(text)) ids.add(t);
-    zeroCheck(SOURCE_FILES.draft, before);
-  }
+  if (text !== null) zeroCheck(SOURCE_FILES.draft, new Set(oldDecisionTokens(text)));
   // 6. risks of section 16: rows with <td> in the <details> whose summary number is 16 (Arabic-Indic or ASCII)
   text = tryRead(SOURCE_FILES.audit);
   if (text !== null) {
@@ -379,10 +405,17 @@ function hits(re, line) {
   return r;
 }
 
-export function scanSources(dir) {
+// Every text file under the closure folder, except the fixtures (test inputs with deliberate leak samples).
+export const SCAN_SKIP = ['tools/fixtures/'];
+export function scanClosure(closureDir) {
+  return scanSources(closureDir, { skip: (rel) => SCAN_SKIP.some((s) => rel.startsWith(s)) });
+}
+
+export function scanSources(dir, { skip = () => false } = {}) {
   const problems = [];
   for (const file of walk(dir)) {
     const rel = path.relative(dir, file).split(path.sep).join('/');
+    if (skip(rel)) continue;
     const text = decode(fs.readFileSync(file));
     if (text === null) {
       if (!IMAGE_EXT.has(path.extname(file).toLowerCase())) problems.push(`${rel}: not scanned (binary file)`);
@@ -401,6 +434,82 @@ export function scanSources(dir) {
   return problems;
 }
 
+// ---------- commit verification ----------
+
+// Every commit token in the evidence of an item that needs one must exist in the repository.
+export function verifyCommits(items, { exists }) {
+  const problems = [];
+  for (const it of items) {
+    if (!NEEDS_COMMIT_DATE.has(it.fields['الحالة'])) continue;
+    for (const sha of commitTokens(it.fields['الدليل'])) {
+      if (!exists(sha)) problems.push(`${normalizeId(it.id)}: commit ${sha} not found`);
+    }
+  }
+  return problems;
+}
+
+const gitHas = (cwd) => (sha) => spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd, stdio: 'ignore' }).status === 0;
+
+// ---------- archive ids: re-run the stored script ----------
+
+const ARCHIVE_MARKER = '# ---- archive_open.py ----';
+const ARCHIVE_DIR = 'evidence/archive-open-ids';
+
+function runPython(script, root) {
+  let last = { status: null, stdout: '', error: 'python not found' };
+  for (const exe of ['python', 'python3', 'py']) {
+    const r = spawnSync(exe, ['-I', '-X', 'utf8', script, root], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    if (r.error) {
+      last = { status: null, stdout: '', error: String(r.error.message ?? r.error) };
+      continue;
+    }
+    return { status: r.status, stdout: r.stdout ?? '', error: r.status === 0 ? '' : (r.stderr ?? '').trim().split('\n').pop() };
+  }
+  return last;
+}
+
+export function recheckArchive(closureDir, { run = runPython } = {}) {
+  const at = ARCHIVE_DIR;
+  const notRepro = (why) => [`${at}: not reproducible (${why})`];
+  const cmdPath = path.join(closureDir, ARCHIVE_DIR, 'command.txt');
+  const resPath = path.join(closureDir, ARCHIVE_DIR, 'result.txt');
+  if (!isFile(cmdPath) || !isFile(resPath)) return notRepro('command.txt or result.txt is missing');
+  const cmd = readText(cmdPath).replace(/\r\n/g, '\n');
+  const at0 = cmd.indexOf(ARCHIVE_MARKER);
+  if (at0 < 0) return notRepro(`no "${ARCHIVE_MARKER}" line in command.txt`);
+  const script = cmd.slice(cmd.indexOf('\n', at0) + 1);
+
+  // ids that the controller's ruling added by hand to result.txt, named on the "# Ruling" line before the marker
+  const added = new Set();
+  for (const line of cmd.slice(0, at0).split('\n')) {
+    const m = /^#\s*Ruling[^:]*:\s*(.*?)(?:\s+(?:have|has|are|is)\b.*)?$/.exec(line);
+    if (m) for (const id of m[1].matchAll(SRC_ID_RE)) added.add(id[0]);
+  }
+
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'archive-recheck-'));
+  const file = path.join(work, 'archive_open.py');
+  fs.writeFileSync(file, script, 'utf8');
+  const root = path.resolve(closureDir, '..', '..');
+  let r;
+  try {
+    r = run(file, root);
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+  if (!r || r.status !== 0) return notRepro(r?.error || 'the stored script did not run');
+
+  const lines = (t) => new Set(t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
+  const fromScript = lines(r.stdout);
+  for (const id of added) fromScript.add(id);
+  const stored = lines(readText(resPath));
+  const problems = [];
+  const onlyScript = [...fromScript].filter((x) => !stored.has(x)).sort();
+  const onlyStored = [...stored].filter((x) => !fromScript.has(x)).sort();
+  if (onlyScript.length) problems.push(`${at}: only in script output: ${onlyScript.join(', ')}`);
+  if (onlyStored.length) problems.push(`${at}: only in result.txt: ${onlyStored.join(', ')}`);
+  return problems;
+}
+
 // ---------- command line ----------
 
 function main(argv) {
@@ -408,8 +517,10 @@ function main(argv) {
   const closureDir = dirIdx >= 0 ? path.resolve(argv[dirIdx + 1]) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const problems = [];
 
-  if (argv.includes('--sources')) {
-    for (const sub of ['sources', 'evidence']) problems.push(...scanSources(path.join(closureDir, sub)).map((p) => `${sub}/${p}`));
+  if (argv.includes('--recheck-archive')) {
+    problems.push(...recheckArchive(closureDir));
+  } else if (argv.includes('--sources')) {
+    problems.push(...scanClosure(closureDir));
   } else {
     const c = loadClosure(closureDir);
     const requireAll = argv.includes('--require-all');
@@ -418,6 +529,10 @@ function main(argv) {
       else console.warn(`warning: input not present yet: ${m}`);
     }
     problems.push(...checkItems(c));
+    if (argv.includes('--verify-commits')) {
+      const repo = path.resolve(closureDir, '..', '..');
+      problems.push(...verifyCommits([...c.registry, ...c.requirements, ...c.decisions], { exists: gitHas(repo) }));
+    }
   }
 
   if (problems.length) {

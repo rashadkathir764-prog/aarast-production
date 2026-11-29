@@ -13,7 +13,24 @@ import {
   collectSources,
   parseItemsDetailed,
   loadClosure,
+  scanClosure,
+  commitTokens,
+  verifyCommits,
+  recheckArchive,
 } from './registry-check.mjs';
+
+// Leak samples are built at run time so this file passes its own --sources scan.
+const IP1 = ['10', '1', '2', '3'].join('.');
+const IP2 = ['18', '197', '10', '20'].join('.');
+const IP3 = ['10', '9', '8', '7'].join('.');
+const MAIL = ['a', 'b.com'].join('@');
+const PH1 = '+' + '967' + '771234567';
+const PH2 = '+' + '967 77 123 4567';
+const PH3 = '00' + '967-771-234-567';
+const PH4 = '967' + '771234567';
+const PH5 = '00' + '966' + '512345678';
+const ACC = '1234' + '56789012';
+const ACC2 = '2109' + '87654321';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -216,9 +233,9 @@ test('audit risk without RISK item pointing at it fails', () => {
 
 test('sources leak check', () => {
   const dir = tmp();
-  put(dir, 'a.txt', 'server at 10.1.2.3 here\n');
-  put(dir, 'b.txt', 'mail a@b.com now\n');
-  put(dir, 'c.txt', 'call +967771234567 now\n');
+  put(dir, 'a.txt', `server at ${IP1} here\n`);
+  put(dir, 'b.txt', `mail ${MAIL} now\n`);
+  put(dir, 'c.txt', `call ${PH1} now\n`);
   const p = scanSources(dir);
   assert.equal(p.length, 3);
   assert.ok(p.some((m) => m.includes('a.txt') && m.includes('ip')));
@@ -240,8 +257,8 @@ test('version numbers are not flagged', () => {
 
 test('aws account id is flagged', () => {
   const dir = tmp();
-  put(dir, 'arn.txt', 'role arn:aws:iam::123456789012:role/x\n');
-  put(dir, 'acc.txt', 'account id: 210987654321\n');
+  put(dir, 'arn.txt', `role arn:aws:iam::${ACC}:role/x\n`);
+  put(dir, 'acc.txt', `account id: ${ACC2}\n`);
   const p = scanSources(dir);
   assert.equal(p.length, 2);
   assert.ok(p.every((m) => m.includes('aws account')));
@@ -249,7 +266,7 @@ test('aws account id is flagged', () => {
 
 test('scan recurses and reports binary files as not scanned', () => {
   const dir = tmp();
-  put(dir, 'deep/er/x.txt', '10.9.8.7\n');
+  put(dir, 'deep/er/x.txt', `${IP3}\n`);
   fs.writeFileSync(path.join(dir, 'bin.dat'), Buffer.from([0, 1, 2, 0, 49, 48, 46, 49, 46, 50, 46, 51]));
   const p = scanSources(dir);
   assert.equal(p.length, 2);
@@ -454,11 +471,11 @@ test('decision items need their required lines', () => {
 
 test('leak scan: ip after @, spaced and dashed phones, bare country code', () => {
   const dir = tmp();
-  put(dir, 'a.txt', 'ssh ubuntu@18.197.10.20\n');
-  put(dir, 'b.txt', 'call +967 77 123 4567\n');
-  put(dir, 'c.txt', 'call 00967-771-234-567\n');
-  put(dir, 'd.txt', 'call 967771234567\n');
-  put(dir, 'e.txt', 'call 00966512345678\n');
+  put(dir, 'a.txt', `ssh ubuntu@${IP2}\n`);
+  put(dir, 'b.txt', `call ${PH2}\n`);
+  put(dir, 'c.txt', `call ${PH3}\n`);
+  put(dir, 'd.txt', `call ${PH4}\n`);
+  put(dir, 'e.txt', `call ${PH5}\n`);
   const p = scanSources(dir);
   for (const f of ['a.txt', 'b.txt', 'c.txt', 'd.txt', 'e.txt']) assert.ok(p.some((m) => m.startsWith(f)), f);
 });
@@ -471,7 +488,7 @@ test('leak scan: ordinary numbers are not phones', () => {
 
 test('leak scan decodes UTF-16 files', () => {
   const dir = tmp();
-  fs.writeFileSync(path.join(dir, 'u16.txt'), Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('server 10.1.2.3\n', 'utf16le')]));
+  fs.writeFileSync(path.join(dir, 'u16.txt'), Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(`server ${IP1}\n`, 'utf16le')]));
   const p = scanSources(dir);
   assert.equal(p.length, 1);
   assert.ok(p[0].includes('ip address'));
@@ -509,4 +526,123 @@ test('loadClosure on an empty dir lists everything missing', () => {
   assert.equal(c.registry.length, 0);
   assert.ok(c.missing.length >= 10);
   assert.ok(c.missing.includes('DECISIONS_PENDING.md'));
+});
+
+// ---------- Task 2b ----------
+
+test('severity must be one of the scale', () => {
+  for (const s of ['حرجة', 'عالية', 'متوسطة', 'منخفضة']) assert.deepEqual(check({ registry: reg('MOB-01', { 'الخطورة': s }) }), [], s);
+  assert.ok(has(check({ registry: reg('MOB-01', { 'الخطورة': 'خطيرة' }) }), 'MOB-01: invalid severity خطيرة'));
+  assert.ok(has(check({ registry: reg('MOB-01', { 'الخطورة': null }) }), 'MOB-01: missing field الخطورة'));
+  assert.ok(has(check({ registry: reg('RISK-01', { 'الخطورة': null }) }), 'RISK-01: missing field الخطورة'));
+});
+
+test('undecided severity only while the item is unverified', () => {
+  const unk = { 'الحالة': 'لم يُتحقق منها', 'حالة الإنتاج': 'لم يُتحقق منها', 'الخطورة': 'غير محددة بعد' };
+  assert.deepEqual(check({ registry: reg('MOB-01', unk) }), []);
+  assert.ok(has(check({ registry: reg('MOB-01', { 'الخطورة': 'غير محددة بعد' }) }), 'MOB-01: severity must be set once verified'));
+  const fixed = { 'الحالة': 'أُصلحت وتحقق إصلاحها', 'حالة الإنتاج': 'مُصلحة في الإنتاج', 'الدليل': 'x (91390f802, 2026-11-30)', 'الخطورة': 'غير محددة بعد' };
+  assert.ok(has(check({ registry: reg('MOB-01', fixed) }), 'severity must be set once verified'));
+});
+
+test('core fields are required on registry and risk items', () => {
+  for (const k of ['الجزء', 'المصدر', 'الملفات', 'السبب الجذري', 'الحل الجذري']) {
+    assert.ok(has(check({ registry: reg('MOB-01', { [k]: null }) }), `MOB-01: missing field ${k}`), k);
+    assert.ok(has(check({ registry: reg('RISK-01', { [k]: '' }) }), `RISK-01: missing field ${k}`), `${k} empty`);
+  }
+  assert.deepEqual(check({ registry: reg('MOB-01', { 'السبب الجذري': 'غير مذكور في المصدر', 'الحل الجذري': 'غير مذكور في المصدر' }) }), []);
+});
+
+test('scanClosure scans every text file but not tools/fixtures', () => {
+  const dir = tmp();
+  put(dir, 'registry/a.md', `host ${IP1}\n`);
+  put(dir, 'REGISTRY.md', `mail ${MAIL}\n`);
+  put(dir, 'requirements/r.md', `call ${PH1}\n`);
+  put(dir, 'README.md', 'clean\n');
+  put(dir, 'tools/fixtures/leak.txt', `host ${IP2}\n`);
+  const p = scanClosure(dir);
+  assert.equal(p.length, 3, p.join('|'));
+  assert.ok(p.some((m) => m.startsWith('registry/a.md:1') && m.includes('ip')));
+  assert.ok(p.some((m) => m.startsWith('REGISTRY.md:1') && m.includes('email')));
+  assert.ok(p.some((m) => m.startsWith('requirements/r.md:1') && m.includes('phone')));
+});
+
+test('a source whose ids all repeat an earlier source is not reported as empty', () => {
+  const dir = tmp();
+  put(dir, 'sources/agent-reports/a.txt', '| SEC-1 | t |\n');
+  put(dir, 'sources/agent-reports/b.txt', '| SEC-1 | t |\n');
+  const { problems } = collectSources(dir);
+  assert.deepEqual(problems, []);
+  put(dir, 'sources/agent-reports/c.txt', 'nothing\n');
+  assert.ok(has(collectSources(dir).problems, 'c.txt'));
+});
+
+test('NEW and UI ids are collected from plans, new.md and headings of any part', () => {
+  const dir = tmp();
+  put(dir, 'plans/p1.md', 'see NEW-401\n');
+  put(dir, 'plans/p2.md', 'and UI-9\n');
+  put(dir, 'registry/new.md', '### NEW-402: x\n');
+  put(dir, 'registry/mob.md', '### NEW-403: y\n\nrefers NEW-402 again\n');
+  const { ids } = collectSources(dir);
+  for (const id of ['NEW-401', 'UI-09', 'NEW-402', 'NEW-403']) assert.ok(ids.has(id), id);
+});
+
+test('commit token needs a hex letter; decimal numbers are not commits', () => {
+  assert.deepEqual(commitTokens('2026-11-30 1234567'), []);
+  assert.deepEqual(commitTokens('x (91390f802, 2026-11-30)'), ['91390f802']);
+  const bad = check({ registry: reg('MOB-01', { 'الحالة': 'أُصلحت وتحقق إصلاحها', 'حالة الإنتاج': 'مُصلحة في الإنتاج', 'الدليل': 'commit 1234567 on 2026-11-30' }) });
+  assert.ok(has(bad, 'MOB-01: evidence needs commit and date'));
+});
+
+test('verifyCommits reports a commit git does not know', () => {
+  const items = parseItems(reg('MOB-01', { 'الحالة': 'أُصلحت وتحقق إصلاحها', 'حالة الإنتاج': 'مُصلحة في الإنتاج', 'الدليل': 'x (91390f802, abcdef1, 2026-11-30)' }));
+  const asked = [];
+  const p = verifyCommits(items, { exists: (sha) => { asked.push(sha); return sha === '91390f802'; } });
+  assert.deepEqual(asked, ['91390f802', 'abcdef1']);
+  assert.deepEqual(p, ['MOB-01: commit abcdef1 not found']);
+});
+
+test('normalizeId strips excess leading zeros of audit ids only', () => {
+  assert.equal(normalizeId('SEC-001'), 'SEC-01');
+  assert.equal(normalizeId('SEC-0014'), 'SEC-14');
+  assert.equal(normalizeId('NEW-101'), 'NEW-101');
+  assert.equal(normalizeId('REQ-0001'), 'REQ-0001');
+});
+
+function archiveDir(script, result, header = '') {
+  const dir = tmp();
+  put(dir, 'evidence/archive-open-ids/command.txt', `# note\n${header}# ---- archive_open.py ----\n${script}`);
+  put(dir, 'evidence/archive-open-ids/result.txt', result);
+  return dir;
+}
+
+test('recheckArchive passes when the stored script reproduces result.txt', () => {
+  const dir = archiveDir('print("x")\n', 'Q-1\nQ-2\n');
+  const run = (script) => {
+    assert.ok(fs.readFileSync(script, 'utf8').includes('print("x")'));
+    return { status: 0, stdout: 'Q-1\r\nQ-2\r\n' };
+  };
+  assert.deepEqual(recheckArchive(dir, { run }), []);
+});
+
+test('recheckArchive accepts the ids the ruling adds by hand', () => {
+  const dir = archiveDir('s\n', 'Q-1\nQ-57\nQ-61\n', '# Ruling (controller): Q-57, Q-61 have no status column and are added as open\n');
+  assert.deepEqual(recheckArchive(dir, { run: () => ({ status: 0, stdout: 'Q-1\n' }) }), []);
+});
+
+test('recheckArchive diffs output and result.txt', () => {
+  const dir = archiveDir('s\n', 'Q-1\nQ-3\n');
+  const p = recheckArchive(dir, { run: () => ({ status: 0, stdout: 'Q-1\nQ-2\n' }) });
+  assert.ok(has(p, 'only in script output: Q-2'));
+  assert.ok(has(p, 'only in result.txt: Q-3'));
+});
+
+test('recheckArchive says when the stored script is not reproducible', () => {
+  const dir = tmp();
+  put(dir, 'evidence/archive-open-ids/command.txt', 'just prose, no script\n');
+  put(dir, 'evidence/archive-open-ids/result.txt', 'Q-1\n');
+  assert.ok(has(recheckArchive(dir, { run: () => ({ status: 0, stdout: '' }) }), 'not reproducible'));
+  const d2 = archiveDir('s\n', 'Q-1\n');
+  assert.ok(has(recheckArchive(d2, { run: () => ({ status: 1, stdout: '', error: 'boom' }) }), 'not reproducible'));
+  assert.ok(has(recheckArchive(tmp(), { run: () => ({ status: 0, stdout: '' }) }), 'not reproducible'));
 });

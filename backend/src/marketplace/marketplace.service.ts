@@ -654,7 +654,7 @@ export class MarketplaceService {
       // comes with the booking request. An offer an older acceptance put in
       // the money still names that agreement.
       weddingCost: result.cost
-        ? toWeddingCostResponse(result.cost, result.offer.provider.businessName)
+        ? toWeddingCostResponse(result.cost, result.offer.provider.businessName, true)
         : null,
       automaticCostCreated: false,
       costSuggestion: {

@@ -168,6 +168,10 @@ export const SCHEDULE_CHECKABLE_FIELDS = [
   "remindAt",
 ] as const;
 
+// The answer to a write: every write asserts the money is managed, so the
+// agreement's party number goes back with it (SEC-04).
+const MONEY_MANAGER = true;
+
 const paymentInclude = Prisma.validator<Prisma.CostPaymentInclude>()({
   weddingCost: {
     include: {
@@ -402,7 +406,7 @@ export class WeddingCostsService {
         });
       });
       if (initialPayment.gt(0)) paymentsRecordedTotal.inc();
-      return this.presentCost(this.prisma, cost);
+      return this.presentCost(this.prisma, cost, MONEY_MANAGER);
     } catch (error) {
       this.rethrowKnownPrismaError(error);
     }
@@ -468,7 +472,11 @@ export class WeddingCostsService {
           countWeddingCosts(tx, { where }),
         ]);
         return {
-          items: await this.presentCosts(tx, costs),
+          items: await this.presentCosts(
+            tx,
+            costs,
+            this.permissions.canManageMoney(access),
+          ),
           page,
           pageSize,
           total,
@@ -515,7 +523,7 @@ export class WeddingCostsService {
           include: weddingCostResponseInclude,
         });
         if (!cost) throw new NotFoundException("Wedding cost not found");
-        return this.presentCost(tx, cost);
+        return this.presentCost(tx, cost, this.permissions.canManageMoney(access));
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
@@ -723,7 +731,7 @@ export class WeddingCostsService {
           locked.budgetCategoryId,
           updated.budgetCategoryId,
         ]);
-        return this.presentCost(tx, updated);
+        return this.presentCost(tx, updated, MONEY_MANAGER);
       });
     } catch (error) {
       this.rethrowKnownPrismaError(error);
@@ -818,6 +826,7 @@ export class WeddingCostsService {
             where: { id },
             include: weddingCostResponseInclude,
           }),
+          MONEY_MANAGER,
         );
       }
       raiseFinanceViolation(costCancellationViolation(locked.paidAmount));
@@ -857,7 +866,7 @@ export class WeddingCostsService {
         },
         occurredAt: cancelled.updatedAt,
       });
-      return this.presentCost(tx, cancelled);
+      return this.presentCost(tx, cancelled, MONEY_MANAGER);
     });
   }
 
@@ -2338,9 +2347,12 @@ export class WeddingCostsService {
     );
   }
 
+  // [showPartyPhone]: the reader manages the money. Every write asserts it,
+  // so a write's answer says `MONEY_MANAGER`; a read asks the permission.
   private async presentCosts(
     client: Tx,
     costs: WeddingCostWithDetails[],
+    showPartyPhone: boolean,
   ): Promise<WeddingCostResponse[]> {
     const names = await this.providerNamesFor(
       client,
@@ -2350,6 +2362,7 @@ export class WeddingCostsService {
       toWeddingCostResponse(
         cost,
         cost.providerId === null ? null : (names.get(cost.providerId) ?? null),
+        showPartyPhone,
       ),
     );
   }
@@ -2357,8 +2370,9 @@ export class WeddingCostsService {
   private async presentCost(
     client: Tx,
     cost: WeddingCostWithDetails,
+    showPartyPhone: boolean,
   ): Promise<WeddingCostResponse> {
-    const [response] = await this.presentCosts(client, [cost]);
+    const [response] = await this.presentCosts(client, [cost], showPartyPhone);
     return response;
   }
 

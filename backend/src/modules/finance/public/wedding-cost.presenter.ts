@@ -63,9 +63,16 @@ export interface WeddingCostResponse {
   updatedAt: Date;
 }
 
+/**
+ * [showPartyPhone]: the agreement's party's number goes to who manages the
+ * money only (collaboration's rule: phones stay with the members who manage
+ * the section, as a guest's number does); a member who only reads the money
+ * sees the party's name without it.
+ */
 export function toWeddingCostResponse(
   cost: WeddingCostWithDetails,
   providerName: string | null,
+  showPartyPhone: boolean,
 ): WeddingCostResponse {
   return {
     id: cost.id,
@@ -77,7 +84,7 @@ export function toWeddingCostResponse(
     quoteOfferId: cost.quoteOfferId,
     title: cost.title,
     partyName: cost.partyName,
-    partyPhone: cost.partyPhone,
+    partyPhone: showPartyPhone ? cost.partyPhone : null,
     totalAmount: cost.totalAmount.toString(),
     paidAmount: cost.paidAmount.toString(),
     remainingAmount: cost.totalAmount.minus(cost.paidAmount).toString(),

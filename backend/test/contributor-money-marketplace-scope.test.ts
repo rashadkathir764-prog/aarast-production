@@ -91,6 +91,8 @@ test("contributor cost list locks authority and carries the live permission into
       liveChecks.push(args);
       return { id: { in: [] } };
     },
+    // SEC-04: whether the reader manages the money (the party's number).
+    canManageMoney: () => false,
   };
   const scope = {
     qualifyingEntityIdsInTransaction: async (client: unknown) => {

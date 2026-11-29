@@ -104,8 +104,10 @@ class ImageGuardTests(unittest.TestCase):
         self.assertTrue(self.guard.checksum_path(self.archive).is_file())
         self.assertEqual(self.archive.stat().st_mode & 0o777, 0o600)
         self.assertEqual(self.archive.parent.stat().st_mode & 0o777, 0o700)
-        self.assertEqual([p.name for p in self.archive.parent.iterdir()],
-                         sorted(['openwa-images.tar', 'openwa-images.tar.sha256']))
+        # iterdir() follows the filesystem's order, which differs between
+        # machines (it passed on one and failed in CI): compare the names sorted.
+        self.assertEqual(sorted(p.name for p in self.archive.parent.iterdir()),
+                         ['openwa-images.tar', 'openwa-images.tar.sha256'])
 
         docker.images.clear()  # Dokploy's cleanup
         restored = self.guard.ensure([NODE, OPENWA], self.archive, docker, self.uid)

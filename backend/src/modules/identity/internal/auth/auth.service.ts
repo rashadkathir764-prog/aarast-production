@@ -2414,7 +2414,14 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
       throw error;
     }
     if (mode !== "dev" && !quotaAlreadyConsumed) {
-      await this.otpDispatchQuota.consume(phone, context);
+      // SEC-01: the administration's sign-in code, asked only after a
+      // correct password, counts in its own day: strangers spending the
+      // public day of codes no longer shut the admins out.
+      await this.otpDispatchQuota.consume(
+        phone,
+        context,
+        purpose === OtpPurpose.ADMIN_LOGIN ? "ADMIN_SIGN_IN" : "PUBLIC",
+      );
     }
 
     const code = selection.generateCode();

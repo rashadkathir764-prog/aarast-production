@@ -24,3 +24,14 @@ export function endOfRiyadhDay(start: Date): Date {
 export function riyadhCalendarDay(start: Date): string {
   return new Date(start.getTime() + RIYADH_OFFSET_MS).toISOString().slice(0, 10);
 }
+
+/**
+ * The last instant a payment date is «due soon» for the business day that
+ * opens at [today] (`startOfRiyadhDay`): the end of the seventh day after
+ * it, the seventh day whole. One window for the home and the money tab: the
+ * money tab's ended at the seventh day's first instant, so a date exactly a
+ * week away was due soon on one screen and not on the other (CODE-04).
+ */
+export function paymentDueSoonEnd(today: Date): Date {
+  return new Date(endOfRiyadhDay(today).getTime() + 7 * DAY_MS);
+}

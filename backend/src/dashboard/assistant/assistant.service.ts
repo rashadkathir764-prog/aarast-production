@@ -38,6 +38,9 @@ import { localDate, monthStart } from './assistant-config';
 import { AssistantModelError, type AssistantModelReply } from './assistant-model.client';
 import { ASSISTANT_MODEL_PRICES, costMicroUsd, reservationMicroUsd } from './assistant-pricing';
 import { AssistantRuntime } from './assistant-runtime';
+// The prompt asks the model for «دفعات» (assistant.prompt.ts rule 4); the
+// answer is held to it before it reaches the reader (MONEY-12).
+import { withoutBannedWords } from '../../shared-kernel/copy/banned-words.ar';
 import { ASSISTANT_REPORT_ANSWER_MAX } from './dto/report-assistant-answer.dto';
 import {
   ASSISTANT_SYSTEM_PROMPT,
@@ -338,7 +341,7 @@ export class AssistantService {
     const declined = reply.stopReason === 'refusal' || (reply.text.length === 0 && !truncated);
     const answer = declined
       ? 'لا أستطيع المساعدة في هذا الطلب. يسعدني سؤال آخر عن تخطيط عرسك.'
-      : reply.text;
+      : withoutBannedWords(reply.text);
     const used = await this.quota.questionsOn(currentUser.id, day);
     return {
       kind: input.kind,

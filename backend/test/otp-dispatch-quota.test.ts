@@ -359,6 +359,36 @@ test('OTP quota enforces the configured global daily safety ceiling', async () =
   );
 });
 
+// SEC-01 (audit 2026-11-29): strangers asking public sign-in codes for any
+// number could spend the app's whole day of codes from a few networks, and
+// the administration's sign-in code (asked only after a correct password)
+// counted in the same day: the admins were shut out with everyone.
+test('the administration\'s sign-in codes keep their own day', async () => {
+  await withEnvironment(
+    { NODE_ENV: 'test', OTP_GLOBAL_DAILY_LIMIT: '1' },
+    async () => {
+      const harness = createHarness();
+      await harness.service.consume('+967777000001');
+      harness.advance(OtpDispatchQuotaService.phoneCooldownMs + 1);
+      await assert.rejects(
+        () => harness.service.consume('+967777000002'),
+        (error: unknown) =>
+          error instanceof HttpException && error.getStatus() === 429,
+      );
+
+      await harness.service.consume('+967777000009', {}, 'ADMIN_SIGN_IN');
+
+      // Its own day is not the public one, and has its own ceiling.
+      const adminDay = [...harness.rows.entries()].filter(([key]) =>
+        key.startsWith('ADMIN_SIGN_IN_DAY:'),
+      );
+      assert.equal(adminDay.length, 1);
+      assert.equal(adminDay[0][1].count, 1);
+      assert.ok(OtpDispatchQuotaService.adminSignInDailyLimit >= 20);
+    },
+  );
+});
+
 test('OTP quota rejects an invalid global ceiling instead of silently disabling it', async () => {
   await withEnvironment(
     { NODE_ENV: 'test', OTP_GLOBAL_DAILY_LIMIT: '0' },

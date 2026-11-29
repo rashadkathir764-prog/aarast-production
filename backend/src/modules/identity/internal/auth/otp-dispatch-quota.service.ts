@@ -15,6 +15,7 @@ import {
 import { PrismaService } from '../../../../platform/database/prisma.service';
 import { otpMinutesWords } from '../../../../platform/otp-transport/otp-delivery';
 import { SIGN_IN_COPY, type AccountEmailCodeUse } from '../../../../shared-kernel/copy/sign-in.ar';
+import { OTP_COPY } from '../../../../shared-kernel/copy/otp.ar';
 import { otpDeliveryUnavailableError } from '../../public/auth-error';
 import type { OtpDispatchContext } from '../../public/identity-auth.port';
 import type { OtpCapacity } from '../../public/otp-capacity.port';
@@ -30,6 +31,16 @@ export const OTP_DISPATCH_NOW = Symbol('OTP_DISPATCH_NOW');
 const GLOBAL_SCOPE = 'GLOBAL_DAY';
 const GLOBAL_SUBJECT = 'aarast-otp';
 const GLOBAL_WINDOW_MS = 24 * 60 * 60_000;
+// SEC-01: the administration's sign-in code is asked only after a correct
+// password, so it counts in a day of its own that no public request spends.
+const ADMIN_SIGN_IN_SCOPE = 'ADMIN_SIGN_IN_DAY';
+
+/**
+ * Whose day of codes a code counts in: the public's (every code anyone can
+ * ask for), or the administration's sign-in, asked only after a correct
+ * password (SEC-01).
+ */
+export type OtpDispatchAudience = 'PUBLIC' | 'ADMIN_SIGN_IN';
 
 /**
  * RA-BE-55: the sender the address limits count. An IPv6 subscriber holds a
@@ -116,8 +127,14 @@ export class OtpDispatchQuotaService {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  async consume(phone: string, context: OtpDispatchContext = {}): Promise<void> {
-    return this.consumePolicies(this.policies(phone, context.ip, context.device));
+  async consume(
+    phone: string,
+    context: OtpDispatchContext = {},
+    audience: OtpDispatchAudience = 'PUBLIC',
+  ): Promise<void> {
+    return this.consumePolicies(
+      this.policies(phone, context.ip, context.device, audience),
+    );
   }
 
   /**
@@ -281,10 +298,18 @@ export class OtpDispatchQuotaService {
   static readonly addressTenMinuteCeiling = 10;
   static readonly addressDailyCeiling = 50;
 
+  /**
+   * The administration's own day of sign-in codes: a handful of admins, each
+   * signing in a few times a day. Small beside the public day, so the number
+   * it protects from a ban (D92) is not put at risk by it.
+   */
+  static readonly adminSignInDailyLimit = 40;
+
   private policies(
     phone: string,
     rawIp?: string | null,
     rawDevice?: string | null,
+    audience: OtpDispatchAudience = 'PUBLIC',
   ): OtpQuotaPolicy[] {
     const ip = otpIpSubject(rawIp);
     const device = rawDevice?.trim() || null;
@@ -337,18 +362,29 @@ export class OtpDispatchQuotaService {
         windowMs: 24 * 60 * 60_000,
         refusal: ceiling,
       },
-      {
-        scope: GLOBAL_SCOPE,
-        subject: GLOBAL_SUBJECT,
-        limit: this.globalDailyLimit(),
-        windowMs: GLOBAL_WINDOW_MS,
-        // The whole app's day of codes: nothing this person did, and the
-        // count itself is not theirs to know.
-        refusal: otpLimitRefusal(
-          'OTP_LIMIT_SERVICE_DAY',
-          'نفدت رموز اليوم عندنا للجميع.',
-        ),
-      },
+      audience === 'ADMIN_SIGN_IN'
+        ? {
+            scope: ADMIN_SIGN_IN_SCOPE,
+            subject: GLOBAL_SUBJECT,
+            limit: OtpDispatchQuotaService.adminSignInDailyLimit,
+            windowMs: GLOBAL_WINDOW_MS,
+            refusal: otpLimitRefusal(
+              'OTP_LIMIT_SERVICE_DAY',
+              OTP_COPY.adminSignInDayReached,
+            ),
+          }
+        : {
+            scope: GLOBAL_SCOPE,
+            subject: GLOBAL_SUBJECT,
+            limit: this.globalDailyLimit(),
+            windowMs: GLOBAL_WINDOW_MS,
+            // The whole app's day of codes: nothing this person did, and
+            // the count itself is not theirs to know.
+            refusal: otpLimitRefusal(
+              'OTP_LIMIT_SERVICE_DAY',
+              'نفدت رموز اليوم عندنا للجميع.',
+            ),
+          },
     ];
     if (device) {
       const phoneDevice = otpLimitRefusal(

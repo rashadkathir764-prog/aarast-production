@@ -18,6 +18,7 @@ import {
   renderPlanData,
 } from '../src/dashboard/assistant/assistant.prompt';
 import { AssistantService } from '../src/dashboard/assistant/assistant.service';
+import { withoutBannedWords } from '../src/shared-kernel/copy/banned-words.ar';
 import { ASSISTANT_REPORT_ANSWER_MAX } from '../src/dashboard/assistant/dto/report-assistant-answer.dto';
 
 // The planning assistant (V1 checklist 4.12).
@@ -927,4 +928,22 @@ test('RA-BE-161: the account takes its consent back without reading any plan', a
   });
   assert.deepEqual(await service.withdrawAccountConsent(user), { consentedAt: null });
   assert.deepEqual(await service.accountConsent(user), { consentedAt: null, dailyLimit: 5 });
+});
+
+// MONEY-12 (audit 2026-11-29): «القسط» and «الأقساط» are banned in what the
+// app says (LANGUAGE.md); the prompt asked the model for «دفعات» and nothing
+// held the answer to it.
+test('the assistant\'s answer never says «أقساط» or «قسط»', () => {
+  assert.equal(
+    withoutBannedWords('قسّم المبلغ على أقساط شهرية، وسجّل الأقساط في المال.'),
+    'قسّم المبلغ على دفعات شهرية، وسجّل الدفعات في المال.',
+  );
+  assert.equal(
+    withoutBannedWords('ادفع القسط اليوم، وبالأقساط الباقية لاحقًا.'),
+    'ادفع الدفعة اليوم، وبالدفعات الباقية لاحقًا.',
+  );
+  assert.equal(withoutBannedWords('للأقساط موعد، وأقساطك ثلاثة.'), 'للدفعات موعد، ودفعاتك ثلاثة.');
+  // Words of the root that are not the banned word keep their meaning.
+  assert.equal(withoutBannedWords('اعّرست لا يقدم التقسيط.'), 'اعّرست لا يقدم التقسيط.');
+  assert.equal(withoutBannedWords('خطة عرس بلا مشاكل'), 'خطة عرس بلا مشاكل');
 });

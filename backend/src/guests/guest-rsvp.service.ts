@@ -2,12 +2,14 @@ import { createHash, createHmac } from "node:crypto";
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   GoneException,
   Inject,
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
+import { GUEST_COPY } from "../shared-kernel/copy/guests.ar";
 import {
   ContributionAction,
   ContributionEntityType,
@@ -813,17 +815,31 @@ export class GuestRsvpService {
           )
         : null;
     const saved = await runSerializableTransaction(this.prisma, async (tx) => {
-      await this.permissions.assertGuestManageableInTransaction(
+      const context = await this.permissions.assertGuestManageableInTransaction(
         tx,
         weddingPlanId,
         currentUser,
       );
       const current = await findGuestInvitationCard(tx, weddingPlanId);
       const eventsBefore = await this.plans.listPlanEvents(tx, weddingPlanId);
+      const before = current ? this.cardFields(current, this.weddingRow(eventsBefore)) : null;
       const next = mergeInvitationCard(
-        current ? this.cardFields(current, this.weddingRow(eventsBefore)) : null,
+        before,
         { ...input, ...(photoGiven ? { photoUrl: wantedPhoto } : {}) },
       );
+      // SEC-07: the card's place is the wedding event's own place, which the
+      // events route changes with the right to edit the plan; the guests
+      // right alone moved the wedding's address and map link for everyone.
+      const placeChanged =
+        (input.mapUrl !== undefined && next.mapUrl !== (before?.mapUrl ?? null)) ||
+        (input.address !== undefined && next.address !== (before?.address ?? null));
+      if (placeChanged && !this.permissions.canManagePlan(context)) {
+        throw new ForbiddenException({
+          statusCode: 403,
+          code: "INVITATION_CARD_PLACE_NEEDS_PLAN_RIGHT",
+          message: GUEST_COPY.cardPlaceNeedsPlanRight,
+        });
+      }
       if (next.mapUrl && !isAcceptableMapUrl(next.mapUrl)) {
         throw new BadRequestException({
           statusCode: 400,

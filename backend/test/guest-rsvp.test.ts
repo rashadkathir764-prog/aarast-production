@@ -241,6 +241,8 @@ function service(
       assertWeddingPlanWritable({ status: (options.planStatus ?? "PLANNING") as any });
       return context(user);
     },
+    // As the real rule: the owner, or a member given the plan's edit right.
+    canManagePlan: (ctx: any) => ctx.isOwner || Boolean(ctx.sharedMember?.canEditPlan),
   };
   const scope: any = {
     qualifyingEntityIdsInTransaction: async () => options.contributorOwns ?? [],
@@ -812,6 +814,39 @@ test("RA-BE-174: the link closes seven days after the wedding, and a plan with n
   } finally {
     mock.timers.reset();
   }
+});
+
+// SEC-07 (audit 2026-11-29): the card's map link and address are the
+// wedding event's own (D116), which the events route changes with the right
+// to edit the plan. The guests right alone moved them for every guest.
+test("a member with the guests right writes the card, not the wedding's place", async () => {
+  const db = fakeDatabase();
+  await service(db).setInvitationCard(owner, "plan-1", {
+    mapUrl: "https://maps.app.goo.gl/abc",
+    address: "شارع تعز",
+  });
+  const rsvp = service(db);
+
+  await assert.rejects(
+    rsvp.setInvitationCard(member, "plan-1", { mapUrl: "https://evil.example/x" }),
+    (error: any) => error?.response?.code === "INVITATION_CARD_PLACE_NEEDS_PLAN_RIGHT",
+  );
+  await assert.rejects(
+    rsvp.setInvitationCard(member, "plan-1", { address: "مكان آخر" }),
+    (error: any) => error?.response?.code === "INVITATION_CARD_PLACE_NEEDS_PLAN_RIGHT",
+  );
+  const wedding = db.events.find((event) => event.type === "WEDDING")!;
+  assert.equal(wedding.mapUrl, "https://maps.app.goo.gl/abc");
+  assert.equal(wedding.address, "شارع تعز");
+
+  // The card's own words are the guests' right; the place sent back as it
+  // is changes nothing.
+  const saved = await rsvp.setInvitationCard(member, "plan-1", {
+    hostLine: "أبو أحمد",
+    address: "شارع تعز",
+  });
+  assert.equal(saved.hostLine, "أبو أحمد");
+  assert.equal(saved.address, "شارع تعز");
 });
 
 // RA-BE-86: reading the card is a read of the plan, like its guest list.

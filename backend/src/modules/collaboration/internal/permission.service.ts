@@ -279,7 +279,11 @@ export class PermissionService implements CollaborationPermissionPort {
       currentUser,
     );
     if (this.canManageMoney(context)) {
-      if (!options?.settlement) assertWeddingPlanWritable(context.plan);
+      // G15: settlement opens an archived plan's money, and nothing else:
+      // a plan waiting out its deletion stays read-only (Q-45, MONEY-10).
+      if (!options?.settlement || isPlanDeletionPending(context.plan)) {
+        assertWeddingPlanWritable(context.plan);
+      }
       return context;
     }
     throw sectionWriteRefused(context);

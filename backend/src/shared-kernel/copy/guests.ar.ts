@@ -15,4 +15,9 @@ export const GUEST_COPY = {
       many: 'ضيفًا',
       other: 'ضيف',
     })} على الأكثر، وفيها الآن ${count}.`,
+  /**
+   * SEC-07: the card's place is the wedding's own place; it changes with
+   * the right to edit the plan, not the guests' right alone.
+   */
+  cardPlaceNeedsPlanRight: 'مكان العرس يغيّره من يعدّل بيانات الخطة. بقية البطاقة محفوظة كما هي.',
 } as const;

@@ -101,3 +101,29 @@ test('G15: an archived plan takes settlement of its money, nothing else', async 
     archived,
   );
 });
+
+// Audit 2026-11-29 (MONEY-10, SEC-13): settlement opens an archived plan's
+// money (G15); a plan waiting out its deletion is read-only (Q-45), and the
+// one flag let a payment through it too.
+test('settlement never writes into a plan waiting out its deletion', async () => {
+  const pending = {
+    isOwner: true,
+    plan: {
+      id: 'plan-1',
+      status: 'ARCHIVED',
+      ownerUserId: 'owner',
+      deletionRequestedAt: new Date('2026-11-01T00:00:00.000Z'),
+      deletionScheduledFor: new Date('2026-12-01T00:00:00.000Z'),
+    },
+    sharedMember: null,
+  };
+  const service = Object.create(PermissionService.prototype) as any;
+  service.getLockedPlanAccessContext = async () => pending;
+  service.canManageMoney = () => true;
+  const user = { id: 'owner' } as any;
+
+  await assert.rejects(
+    service.assertMoneyManageableInTransaction({}, 'plan-1', user, { settlement: true }),
+    (error: any) => error.getResponse().code === 'PLAN_DELETION_PENDING',
+  );
+});

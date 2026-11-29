@@ -13,6 +13,7 @@ import {
 import { runRetryableTransaction } from "../platform/database/serializable-transaction";
 import {
   endOfRiyadhDay,
+  paymentDueSoonEnd,
   startOfRiyadhDay,
 } from "../shared-kernel/time/business-day";
 import {
@@ -152,7 +153,7 @@ export class DashboardService {
     const now = new Date();
     const today = startOfRiyadhDay(now);
     const endOfToday = endOfRiyadhDay(today);
-    const dueSoonEnd = new Date(endOfToday.getTime() + 7 * 86_400_000);
+    const dueSoonEnd = paymentDueSoonEnd(today);
     const canViewMoney = this.permissions.canViewMoney(context);
     const writeRights = planWriteRights(context, this.permissions);
     const daysToWedding = daysRemaining(context.plan.weddingDate, today);

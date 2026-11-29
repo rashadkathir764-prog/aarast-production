@@ -18,6 +18,7 @@ import {
 } from '../domain/mahr-policy';
 import { paidFromOwnerMoney } from '../domain/payer-policy';
 import { scheduleAmountDue } from '../domain/payment-schedule-policy';
+import { paymentDueSoonEnd } from '../../../shared-kernel/time/business-day';
 import { listOthersPrivateCostIds } from './cost-privacy.repository';
 import {
   type FundingSourceWithRepayments,
@@ -180,7 +181,8 @@ export async function readMoneyPicture(
       })) ?? null,
     cash: fundingTotals ? new Prisma.Decimal(fundingTotals.availableCash) : null,
   });
-  const dueSoonEnd = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+  // CODE-04: the home's window, the seventh day whole (shared-kernel/time).
+  const dueSoonEnd = paymentDueSoonEnd(today);
   const pendingSchedules = schedules.filter(
     (schedule) => schedule.status === PaymentScheduleStatus.PENDING,
   );

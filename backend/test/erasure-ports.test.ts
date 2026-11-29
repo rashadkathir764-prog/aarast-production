@@ -176,10 +176,18 @@ test('Q-22: marketplace hands the requests of another person\'s plan to its owne
     { quoteRequestIds: ['quote-1', 'quote-2'], ownerUserId: 'owner-1', contactName: 'محمد', contactPhone: '+967777000001' },
     { quoteRequestIds: [], ownerUserId: 'owner-2', contactName: null, contactPhone: null },
   ]);
+  // B-08: the erased member's choice to share their number is not the
+  // owner's; the provider gets the owner's number only if the owner shares it.
   assert.deepEqual(calls, [
     ['quoteRequest.updateMany', {
       where: { id: { in: ['quote-1', 'quote-2'] }, userId: 'user-1' },
-      data: { userId: 'owner-1', contactName: 'محمد', contactPhone: '+967777000001', contactNormalizedPhone: '+967777000001' },
+      data: {
+        userId: 'owner-1',
+        contactName: 'محمد',
+        contactPhone: '+967777000001',
+        contactNormalizedPhone: '+967777000001',
+        shareContact: false,
+      },
     }],
     ['booking.updateMany', {
       where: { quoteRequestId: { in: ['quote-1', 'quote-2'] }, requestedByUserId: 'user-1' },
@@ -287,14 +295,22 @@ test('notifications lists the owned notifications, deletes them, and owns the pr
 });
 
 test('collaboration closes tenures, marks scopes deleted, removes members then invites, and detaches a retained identity', async () => {
-  const { tx, calls } = recorder();
+  const { tx, calls, statements } = recorder();
   const at = new Date('2026-09-17T09:00:00.000Z');
   const service = new CollaborationErasureService();
   await service.markPlansDeletedInTransaction(tx, ['plan-1'], at);
+  await service.markPlansDeletedInTransaction(tx, [], at);
   await service.closeActorTenuresInTransaction(tx, 'user-1', at);
   await service.deletePlanMembersAndInvitesInTransaction(tx, ['plan-1']);
   await service.detachUserInTransaction(tx, 'user-1');
+  // SEC-02 (D63): the erased plans' events go through the database's own
+  // eraser (migration 20261129130000), first, while each scope still names
+  // its plan; no plan, no statement.
+  assert.deepEqual(statements, [
+    'SELECT "aarast_erase_contribution_scope"("id") AS "removed" FROM "ContributorHistoryScope" WHERE "weddingPlanId" IN (?) ORDER BY "id" ASC',
+  ]);
   assert.deepEqual(calls, [
+    ['$queryRaw', ['plan-1']],
     ['contributorTenure.updateMany', {
       where: { endedAt: null, historyScope: { weddingPlanId: { in: ['plan-1'] } } },
       data: { endedAt: at, endReason: 'PLAN_DELETED', sharedMemberId: null },

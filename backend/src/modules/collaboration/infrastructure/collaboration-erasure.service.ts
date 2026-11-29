@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ContributionScopeStatus, type Prisma } from '@prisma/client';
+import { ContributionScopeStatus, Prisma } from '@prisma/client';
 import type { CollaborationErasurePort } from '../public/collaboration-erasure.port';
 
 @Injectable()
@@ -9,6 +9,20 @@ export class CollaborationErasureService implements CollaborationErasurePort {
     weddingPlanIds: readonly string[],
     at: Date,
   ): Promise<void> {
+    if (weddingPlanIds.length === 0) return;
+    // SEC-02 (D63): the plan's history goes with the plan. Its events hold
+    // the titles and amounts members recorded; the database's eraser
+    // removes them only for a plan whose erasure is due
+    // (20261129130000_contribution_history_erasure), while the scope still
+    // names the plan. The scope and the tenures stay, with no content.
+    await tx.$queryRaw<Array<{ removed: number }>>(
+      Prisma.sql`
+        SELECT "aarast_erase_contribution_scope"("id") AS "removed"
+        FROM "ContributorHistoryScope"
+        WHERE "weddingPlanId" IN (${Prisma.join([...weddingPlanIds])})
+        ORDER BY "id" ASC
+      `,
+    );
     await tx.contributorTenure.updateMany({
       where: {
         endedAt: null,

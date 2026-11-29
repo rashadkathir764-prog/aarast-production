@@ -127,6 +127,12 @@ function recordingTx(
         calls.push("ledgerPurge");
         return [];
       }
+      // SEC-02 (D63): the erased plans' contribution history, through the
+      // database's own eraser, while each scope still names its plan.
+      if (text.includes('"aarast_erase_contribution_scope"')) {
+        calls.push("historyPurge");
+        return [];
+      }
       if (text.includes('FROM "WeddingCost"')) {
         calls.push("lockCosts");
         return planIds.map((id) => ({ id: `cost-${id}` }));
@@ -612,6 +618,11 @@ test("account deletion clears plan children before plans and deletes the user la
     "owned-plan history scopes become DELETED before their plan links are detached",
   );
   assert.ok(
+    at("historyPurge") >= 0 &&
+      at("historyPurge") < at("contributorHistoryScope.DELETED"),
+    "owned-plan history events are erased while each scope still names its plan",
+  );
+  assert.ok(
     at("contributorTenure.ACCOUNT_DELETED") < at("user.delete"),
     "the deleting contributor tenure closes before user deletion",
   );
@@ -838,6 +849,7 @@ test("Q-22: a member's request in another person's plan passes to that plan's ow
   const written = erasureNotices.written as any[];
 
   // The requests were handed over, not deleted, and before the row went.
+  // B-08 (SEC-03): the member's choice to share a number is not the owner's.
   assert.deepEqual(tx.handedOver, [
     {
       ids: ["member-quote-2", "member-quote-1"],
@@ -846,6 +858,7 @@ test("Q-22: a member's request in another person's plan passes to that plan's ow
         contactName: "صاحب owner-7",
         contactPhone: "+967700000007",
         contactNormalizedPhone: "+967700000007",
+        shareContact: false,
       },
     },
   ]);

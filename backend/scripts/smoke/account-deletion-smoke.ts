@@ -3,6 +3,10 @@ import 'reflect-metadata';
 import {
   AdminRole,
   AuthSessionScope,
+  ContributionAction,
+  ContributionEntityType,
+  ContributionPermission,
+  ContributionSection,
   ConversationEventType,
   ConversationScope,
   NotificationType,
@@ -21,8 +25,10 @@ import { MediaUploadTicketService } from '../../src/modules/media/infrastructure
 import { UsersService } from '../../src/modules/identity/internal/profile/users.service';
 import { DataExportService } from '../../src/modules/identity/internal/profile/data-export.service';
 import { PermissionService } from '../../src/modules/collaboration/internal/permission.service';
+import { buildContributionSnapshot } from '../../src/modules/collaboration/public/contribution-snapshot.builder';
 import {
   accountDeletionService,
+  contributionHistoryService,
   erasureNotices,
   identityErasurePorts,
   ownerPorts,
@@ -78,6 +84,7 @@ async function main() {
   const tickets = new MediaUploadTicketService(prisma as never);
   const media = new MediaStorageService(tickets);
   const permissions = new PermissionService(prisma as never, ownerPorts.plans);
+  const history = contributionHistoryService(prisma, permissions);
   const users = new UsersService(
     prisma as never,
     permissions,
@@ -409,6 +416,49 @@ async function main() {
         where: { id: booking.id },
         data: { status: 'CANCELLED', cancelledAt: new Date(), cancelledBy: 'PROVIDER' },
       });
+      // SEC-02 (D63): what the member recorded in the plan (an agreement's
+      // title and amounts) is the plan's history, and goes with the plan.
+      const memberContext = await permissions.assertPlanReadable(
+        gracePlan.id,
+        memberSession,
+      );
+      await prisma.$transaction((tx) =>
+        history.recordForContextInTransaction(tx, memberContext, {
+          section: ContributionSection.MONEY,
+          entityType: ContributionEntityType.WEDDING_COST,
+          entityId: `${tag}-grace-cost`,
+          action: ContributionAction.CREATED,
+          snapshot: buildContributionSnapshot(ContributionEntityType.WEDDING_COST, {
+            title: `${tag}-grace-hall`,
+            currency: 'YER',
+            totalAmount: '900000',
+            paidAmount: '0',
+            status: 'OPEN',
+          }),
+          dedupeKey: `${tag}-grace-cost-created`,
+          requiredPermission: ContributionPermission.MANAGE_MONEY,
+        }),
+      );
+      const graceScope = await prisma.contributorHistoryScope.findFirstOrThrow({
+        where: { weddingPlanId: gracePlan.id },
+      });
+      assertCheck(
+        (await prisma.contributionEvent.count({ where: { historyScopeId: graceScope.id } })) === 1,
+        'the member\'s agreement is in the plan\'s history',
+      );
+      let directDeleteRefused = false;
+      try {
+        await prisma.$executeRaw`DELETE FROM "ContributionEvent" WHERE "historyScopeId" = ${graceScope.id}`;
+      } catch (error) {
+        directDeleteRefused = String((error as Error).message).includes(
+          'ContributionEvent is append-only',
+        );
+      }
+      assertCheck(
+        directDeleteRefused &&
+          (await prisma.contributionEvent.count({ where: { historyScopeId: graceScope.id } })) === 1,
+        'no statement of the server deletes the history directly',
+      );
       erasureNotices.written.length = 0;
       await eraseThroughGrace({ id: owner.id });
       assertCheck(
@@ -416,6 +466,13 @@ async function main() {
           (await prisma.weddingPlan.count({ where: { id: gracePlan.id } })) === 0 &&
           (await prisma.dataExport.count({ where: { userId: owner.id } })) === 0,
         'after its 30 days the account, its plan and its downloads are erased',
+      );
+      assertCheck(
+        (await prisma.contributionEvent.count({ where: { historyScopeId: graceScope.id } })) === 0 &&
+          (await prisma.contributorHistoryScope.count({
+            where: { id: graceScope.id, status: 'DELETED' },
+          })) === 1,
+        'the erased plan\'s history holds no event: no title, no amount',
       );
       assertCheck(
         erasureNotices.written.some(

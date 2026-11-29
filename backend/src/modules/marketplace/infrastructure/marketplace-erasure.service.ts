@@ -279,6 +279,9 @@ export class MarketplaceErasureService implements MarketplaceErasurePort {
           contactName: heir.contactName,
           contactPhone: heir.contactPhone,
           contactNormalizedPhone: heir.contactPhone,
+          // B-08: the erased member chose to share their own number; the
+          // owner's number reaches the provider only by the owner's choice.
+          shareContact: false,
         },
       });
       await tx.booking.updateMany({

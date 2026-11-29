@@ -335,6 +335,88 @@ async function assertConcurrentWrongOtpAttemptsRespectCeiling(): Promise<void> {
   );
 }
 
+/**
+ * TEST-03: a wrong code counts on every path that takes one, not only the
+ * sign-in. A path that threw inside its transaction on a wrong code would
+ * roll the count back and leave the code open to guessing; each answers
+ * 400 with the count kept, and the fifth wrong code ends the code, so the
+ * right one is refused after it.
+ */
+async function assertWrongCodesCountOnEveryPhonePath(): Promise<void> {
+  await withFixture(
+    (environment) => createOtpAttemptFixture(prisma, environment),
+    async (fixture) => {
+      const phone = fixture.user.phone;
+      const paths: Array<{ purpose: OtpPurpose; attempt: (code: string) => Promise<unknown> }> = [
+        {
+          purpose: OtpPurpose.LOGIN,
+          attempt: (code) => authService.verifyOtp({ phone, purpose: OtpPurpose.LOGIN, code }),
+        },
+        {
+          purpose: OtpPurpose.REGISTER,
+          attempt: (code) => authService.completeRegistration({ phone, otpCode: code } as any),
+        },
+        {
+          purpose: OtpPurpose.RESET_PASSWORD,
+          attempt: (code) =>
+            authService.confirmPasswordReset({
+              phone,
+              code,
+              newPassword: 'Phase1 reset password 2026',
+            } as any),
+        },
+        {
+          purpose: OtpPurpose.ACCOUNT_DELETION_WEB,
+          attempt: (code) => authService.claimWebAccountDeletionCode(phone, code),
+        },
+      ];
+      const created: string[] = [];
+      try {
+        for (const path of paths) {
+          await prisma.otpCode.updateMany({
+            where: { phone, purpose: path.purpose, consumedAt: null },
+            data: { consumedAt: new Date() },
+          });
+          const otp = await prisma.otpCode.create({
+            data: {
+              phone,
+              purpose: path.purpose,
+              codeHash: await bcryptjs.hash('654321', 4),
+              expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+              maxAttempts: 5,
+            },
+          });
+          created.push(otp.id);
+          for (let attempt = 1; attempt <= 5; attempt += 1) {
+            await assert.rejects(
+              path.attempt('000000'),
+              (error: any) => error?.getStatus?.() === 400,
+              `${path.purpose}: wrong code ${attempt} answers 400`,
+            );
+            const persisted = await prisma.otpCode.findUniqueOrThrow({
+              where: { id: otp.id },
+              select: { attempts: true },
+            });
+            assert.equal(persisted.attempts, attempt, `${path.purpose}: wrong code ${attempt} is counted`);
+          }
+          const spent = await prisma.otpCode.findUniqueOrThrow({
+            where: { id: otp.id },
+            select: { consumedAt: true },
+          });
+          assert.ok(spent.consumedAt, `${path.purpose}: the fifth wrong code ends the code`);
+          await assert.rejects(
+            path.attempt('654321'),
+            (error: any) => error?.getStatus?.() === 400,
+            `${path.purpose}: the right code after five wrong ones is refused`,
+          );
+        }
+      } finally {
+        await prisma.otpCode.deleteMany({ where: { id: { in: created } } });
+      }
+    },
+  );
+}
+
 async function assertCorrectAndWrongOtpRaceHasOneWinner(): Promise<void> {
   await withFixture(
     (environment) => createOtpAttemptFixture(prisma, environment),
@@ -835,6 +917,7 @@ async function main(): Promise<void> {
     await assertConcurrentDisableKeepsOneSuperAdmin();
     await assertSignedAccessRealmsStaySeparated();
     await assertConcurrentWrongOtpAttemptsRespectCeiling();
+    await assertWrongCodesCountOnEveryPhonePath();
     await assertCorrectAndWrongOtpRaceHasOneWinner();
     await assertConcurrentLoginFailuresCannotBypassLock();
     console.log(

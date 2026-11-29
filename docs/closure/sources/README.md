@@ -26,7 +26,7 @@ The sha256 is of the original bytes: the git blob, the HTML file as published, o
 | `reports/r12c.txt` | git `d9e2191d0:docs/superpowers/reports/2026-09-08-modular-monolith-r12c-zero-cross-context-dependencies-report.md` | `2f0c82d1d4f07d8d2ac6d08c6bae9576e3f33aa82d4a2cc060937e935e6867ed` | none |
 | `2026-09-24-closure-report.txt` | git `342422c67:docs/superpowers/reports/2026-09-24-modular-monolith-mission-closure-final-report.md` | `39b87829e048d05fd8481d095083be905ebab9d6c52193db23522543fc9aca60` | none |
 | `audit-report-2026-11-29.html` | the third published version of the audit page (`aarast-audit.html`, session scratchpad) | `5982043df1b27ad32977d334355b69cdc4250ad340773611e8ded83de4786a72` | none |
-| `master-plan-draft-2026-11-30.txt` | the last `Write` of the plan file containing `ق-26`, session `8b4c12ed`, transcript line 20135 | `33bfb90a4dad7a88e55bafff378fef5ccb27fbb7a74aa840ca30f41085387243` | none |
+| `master-plan-draft-2026-11-30.txt` | the full master plan the owner reviewed: the longer `Write` of the plan file (with `ق-1` to `ق-26` and `A1` to `A8`), session `8b4c12ed`, transcript line 20105 | `73ffa9453381862990cab58d43b6ceedab048716b1179031c115b728857f315c` | none |
 | `wedding-study.txt` | the pasted document `wedding.md`, session `8b4c12ed`, transcript line 10693 | `eced1f1c736af2f11a75381ebd99159a9fc41021720c8ca0d7f056ff6daf5de2` | none |
 | `agent-reports/rel.txt` | final message of subagent `ae058df877dcac32f` | `5fe20ffbe8f1ec7e688ca6e98658d3414a9e39dd25720a2c0d6caa1e6087c10a` | ip 4, phone 1 |
 | `agent-reports/mob.txt` | final message of subagent `a3656b8b071a27945` | `9c8865ef7cfba53f0362cce4c826dfaeb715b4d4843990b5d61357499f39e916` | none |

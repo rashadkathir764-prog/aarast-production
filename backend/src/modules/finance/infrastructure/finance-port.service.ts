@@ -1041,4 +1041,35 @@ export class FinancePortService implements FinancePort {
       include: weddingCostResponseInclude,
     });
   }
+
+  async reopenCostFromAcceptedOffer(
+    tx: Prisma.TransactionClient,
+    costId: string,
+  ): Promise<WeddingCostWithDetails> {
+    // The cost row under the money's lock order (plan, then cost), as every
+    // change of an agreement's status takes it.
+    const [locked] = await tx.$queryRaw<
+      Array<{ status: WeddingCostStatus; totalAmount: Prisma.Decimal; paidAmount: Prisma.Decimal }>
+    >(Prisma.sql`
+      SELECT "status", "totalAmount", "paidAmount"
+      FROM "WeddingCost"
+      WHERE "id" = ${costId}
+      FOR UPDATE
+    `);
+    if (locked?.status === WeddingCostStatus.CANCELLED) {
+      await tx.weddingCost.updateMany({
+        where: { id: costId, status: WeddingCostStatus.CANCELLED },
+        data: {
+          status: deriveCostStatus(
+            new Prisma.Decimal(locked.totalAmount),
+            new Prisma.Decimal(locked.paidAmount),
+          ),
+        },
+      });
+    }
+    return tx.weddingCost.findUniqueOrThrow({
+      where: { id: costId },
+      include: weddingCostResponseInclude,
+    });
+  }
 }

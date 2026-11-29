@@ -316,6 +316,36 @@ async function main(): Promise<void> {
     );
     console.log("PASS - a plan's booking request writes the offer's agreement in its money, once");
 
+    // MONEY-02 (audit 2026-11-29): the provider declined, the customer
+    // cancelled the agreement the request wrote, then asked to book the same
+    // offer again and the provider confirmed. The booking stood confirmed
+    // with nothing live in the money (the cancelled row counted as "already
+    // there"), and no second agreement could take the offer.
+    await bookings.decideAsProvider(providerUser as any, planBooking.id, "DECLINE", {
+      note: "اليوم محجوز",
+    });
+    await prisma.weddingCost.update({
+      where: { id: agreements[0].id },
+      data: { status: "CANCELLED" },
+    });
+    const bookedAgain = await bookings.requestBooking(customerA as any, planQuote.id, {});
+    assert.equal(bookedAgain.id, planBooking.id);
+    await bookings.decideAsProvider(providerUser as any, bookedAgain.id, "CONFIRM", {});
+    const liveAgain = await prisma.weddingCost.findMany({ where: { weddingPlanId: plan.id } });
+    assert.equal(liveAgain.length, 1);
+    assert.equal(liveAgain[0].id, agreements[0].id);
+    assert.equal(liveAgain[0].status, "OPEN");
+    const pictureAgain = await ownerPorts.finance.readMoneyPicture(prisma as any, {
+      weddingPlanId: plan.id,
+      persona: null,
+      totalBudget: null,
+      scope: null,
+      readerUserId: customerA.id,
+      fundingVisible: true,
+    });
+    assert.equal(String(pictureAgain.costs.total), "400000");
+    console.log("PASS - booking an offer again brings its cancelled agreement back into the money");
+
     // RA-BE-48: a booking asked again is the same row. A day change left
     // waiting on the booking before was accepted onto the new one and moved
     // its day; and «تم» said on the day, while a cancel and a move were still

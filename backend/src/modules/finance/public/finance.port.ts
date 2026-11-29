@@ -472,4 +472,14 @@ export interface FinancePort {
     tx: Prisma.TransactionClient,
     input: CreateCostFromAcceptedOfferInput,
   ): Promise<WeddingCostWithDetails>;
+  /**
+   * MONEY-02: an offer's agreement cancelled after its booking fell through
+   * comes back with a new booking request for the same offer, its payments
+   * kept: one agreement per offer (`quoteOfferId` is unique). Its status
+   * follows what was paid of it. A live agreement is returned unchanged.
+   */
+  reopenCostFromAcceptedOffer(
+    tx: Prisma.TransactionClient,
+    costId: string,
+  ): Promise<WeddingCostWithDetails>;
 }

@@ -14,6 +14,7 @@ import {
   Prisma,
   QuoteOfferStatus,
   QuoteRequestStatus,
+  WeddingCostStatus,
 } from "@prisma/client";
 import { AuthenticatedUser } from "../modules/identity/public/identity-session.types";
 import type { CollaborationHistoryPort as ContributionHistoryService } from "../modules/collaboration/public/collaboration-history.port";
@@ -404,7 +405,16 @@ export async function writeAcceptedOfferAgreementInTransaction(
   },
 ) {
   const existing = await finance.findCostForAcceptedOffer(tx, input.quoteOfferId);
-  if (existing) return { cost: existing, created: false, currency: null };
+  if (existing) {
+    // MONEY-02: asked to book again after the agreement was cancelled (its
+    // booking fell through): the offer's one agreement comes back, or the
+    // booking would stand confirmed with nothing live in the money.
+    const cost =
+      existing.status === WeddingCostStatus.CANCELLED
+        ? await finance.reopenCostFromAcceptedOffer(tx, existing.id)
+        : existing;
+    return { cost, created: false, currency: null };
+  }
   const row = await quoteRepository.findOfferForAcceptance(
     tx,
     input.quoteOfferId,

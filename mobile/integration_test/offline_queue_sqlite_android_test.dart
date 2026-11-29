@@ -1,4 +1,5 @@
 import 'package:aarast_mobile/core/offline/local_database_mobile.dart';
+import 'package:aarast_mobile/core/offline/offline_database_key_vault.dart';
 import 'package:aarast_mobile/core/offline/offline_tables.dart';
 import 'package:aarast_mobile/core/offline/sync_queue.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,4 +88,72 @@ void main() {
 
     await database.wipeAll();
   });
+
+  // Audit MOB-01 on the encrypted store: a change left `sent` by a pass that
+  // never finished comes back as failed (still "may be on server").
+  testWidgets('a change left on the wire comes back to be sent', (
+    tester,
+  ) async {
+    final preferences = await SharedPreferences.getInstance();
+    final database = SqliteLocalDatabase(preferences: preferences);
+    await database.initialize();
+    await database.wipeAll();
+    final item = await database.enqueueSync(
+      entityType: 'guest',
+      operation: 'create',
+      endpoint: '/api/v1/wedding-plans/plan-1/guests',
+      method: 'POST',
+      payload: {'name': 'ناصر'},
+      planId: 'plan-1',
+      localEntityId: 'queued-guest-c',
+    );
+    expect(await database.markSyncItemSending(item.id), isTrue);
+
+    expect(await database.recoverInterruptedSyncItems(), 1);
+    final back = (await database.pendingSyncItems()).single;
+    expect(back.status, SyncQueueItem.failed);
+    expect(back.mayBeOnServer, isTrue);
+    expect(back.retryCount, 0);
+    expect(await database.recoverInterruptedSyncItems(), 0);
+
+    await database.wipeAll();
+  });
+
+  // Audit MOB-02 (RA-MO-345): the key gone, the old file is unreadable; the
+  // store starts over instead of failing on every launch.
+  testWidgets('a store whose key is gone starts over on the phone', (
+    tester,
+  ) async {
+    final preferences = await SharedPreferences.getInstance();
+    final keys = _MemorySecrets();
+    final first = SqliteLocalDatabase(
+      preferences: preferences,
+      keyVault: OfflineDatabaseKeyVault(store: keys),
+    );
+    await first.initialize();
+    await first.setMeta('marker', 'written under the first key');
+    await first.close();
+
+    keys.values.clear(); // the keystore lost the key
+    final second = SqliteLocalDatabase(
+      preferences: preferences,
+      keyVault: OfflineDatabaseKeyVault(store: keys),
+    );
+    await second.initialize();
+    expect(await second.getMeta('marker'), isNull);
+    await second.setMeta('marker', 'written under the new key');
+    expect(await second.getMeta('marker'), 'written under the new key');
+    await second.wipeAll();
+    await second.close();
+  });
+}
+
+class _MemorySecrets implements OfflineSecretStore {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
 }

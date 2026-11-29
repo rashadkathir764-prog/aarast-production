@@ -47,6 +47,10 @@ class OfflineDatabaseKeyVault {
   final OfflineSecretStore _store;
   final OfflineKeyGenerator _keyGenerator;
 
+  /// Whether this phone still holds the key the database was written under:
+  /// asked before [readOrCreate], which makes a new one when none is kept.
+  Future<bool> hasKey() async => (await _store.read(storageKey)) != null;
+
   Future<String> readOrCreate() async {
     final existing = await _store.read(storageKey);
     if (existing != null) {

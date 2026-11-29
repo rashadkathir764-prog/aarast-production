@@ -1,12 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart';
 
+import '../diagnostics/app_logger.dart';
 import '../network/api_client.dart' show ApiException;
 import '../utils/app_clock.dart';
+import 'offline_store_recovery.dart';
 import 'local_database_contract.dart';
 import 'local_database_json.dart';
 import 'local_mappers.dart';
@@ -48,8 +51,9 @@ class SqliteLocalDatabase implements LocalDatabase {
     final dbPath = await getDatabasesPath();
     await _removeLegacyPlaintextStores(dbPath);
     final fullPath = path.join(dbPath, _databaseName);
+    final keyExisted = await _keyVault.hasKey();
     final password = await _keyVault.readOrCreate();
-    _database = await openDatabase(
+    Future<Database> open() => openDatabase(
       fullPath,
       password: password,
       version: _databaseVersion,
@@ -105,6 +109,40 @@ class SqliteLocalDatabase implements LocalDatabase {
         }
       },
     );
+    // Audit MOB-02 (RA-MO-345): a file written under a key this phone no
+    // longer holds (an app restored without its keystore, a reset keystore)
+    // can never be read again, and opening it failed on every launch: the
+    // app stayed shut on that phone until its data was cleared by hand. Its
+    // copy of the server comes back from the server; what was not sent yet
+    // cannot be recovered without the key, and is logged.
+    if (offlineStoreOrphaned(
+      keyExisted: keyExisted,
+      fileExists: await databaseExists(fullPath),
+    )) {
+      appLogEvent(
+        'OFFLINE_STORE_RESET',
+        category: AppLogCategory.database,
+        level: AppLogLevel.warning,
+        reason: 'key_missing',
+        source: 'SqliteLocalDatabase.initialize',
+      );
+      await deleteDatabase(fullPath);
+    }
+    try {
+      _database = await open();
+    } on Object catch (error) {
+      // `deleteDatabase` closes whatever sqflite holds open at the path.
+      if (!offlineStoreUnreadable(error)) rethrow;
+      appLogEvent(
+        'OFFLINE_STORE_RESET',
+        category: AppLogCategory.database,
+        level: AppLogLevel.warning,
+        reason: 'not_a_database',
+        source: 'SqliteLocalDatabase.initialize',
+      );
+      await deleteDatabase(fullPath);
+      _database = await open();
+    }
   }
 
   Future<void> _removeLegacyPlaintextStores(String dbPath) async {
@@ -775,6 +813,13 @@ class SqliteLocalDatabase implements LocalDatabase {
         whereArgs: [key],
       );
     }
+  }
+
+  /// Closes the store; the device test opens it again under another key.
+  @visibleForTesting
+  Future<void> close() async {
+    await _database?.close();
+    _database = null;
   }
 
   Database get _db {

@@ -1950,10 +1950,17 @@ const trackedOwnerApiContracts = [
         show: ['mahrOnItsOwnWords', 'moneyBudgetCells'],
       },
       // RA-MO-53 (D103): the money's one verdict; D113: its short tag for
-      // the home's card.
+      // the home's card, and the tag's figure hidden one way on both
+      // screens (planted fault 29: the home kept its own copy).
       {
         uri: 'widgets/money_cover_words.dart',
-        show: ['MoneyCoverTag', 'MoneyCoverWords', 'moneyCoverTag', 'moneyCoverWords'],
+        show: [
+          'MoneyCoverTag',
+          'MoneyCoverWords',
+          'moneyCoverFigure',
+          'moneyCoverTag',
+          'moneyCoverWords',
+        ],
       },
       {
         uri: 'widgets/money_input_formatter.dart',
@@ -3256,8 +3263,9 @@ const trackedPlanningBatchContracts = [
   {
     source: 'mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart',
     target: 'mobile/lib/features/finance/finance_api.dart',
-    // D113: the home reads the verdict's short tag.
-    show: ['FinanceApi', 'FinanceProvider', 'moneyCoverTag', 'moneyValue'],
+    // D113: the home reads the verdict's short tag, its figure written and
+    // hidden as the money tab writes it.
+    show: ['FinanceApi', 'FinanceProvider', 'moneyCoverFigure', 'moneyCoverTag'],
   },
   {
     source: 'mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart',

@@ -10,9 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 // calls per file may only shrink, down to zero.
 
 // Any receiver: the client is not always named `apiClient` (the assistant's
-// `_client` went uncounted until 2026-11-12).
+// `_client` went uncounted until 2026-11-12). Any dio call, typed or not
+// (planted fault 27: an untyped `dio.get(` passed unseen).
 final _rawCall = RegExp(
-  r'\b\w+\.(getJson|getJsonList|postJson|postJsonWithReceiveTimeout|postJsonWithBearer|patchJson|putJson|deleteJson|deleteJsonWithData)\(|\.dio\.(get|post|patch|put|delete|request)<',
+  r'\b\w+\.(getJson|getJsonList|postJson|postJsonWithReceiveTimeout|postJsonWithBearer|patchJson|putJson|deleteJson|deleteJsonWithData)\(|\.dio\.(get|post|patch|put|delete|request|fetch|head|download)\s*[<(]',
 );
 
 /// Raw calls still allowed per data file. Shrink only; never add a file.

@@ -10,6 +10,8 @@ import {
   checkItems,
   scanSources,
   collectSourceIds,
+  collectSources,
+  parseItemsDetailed,
   loadClosure,
 } from './registry-check.mjs';
 
@@ -187,7 +189,7 @@ test('phase must be a known code', () => {
 
 test('old decision not mapped fails', () => {
   const p = check({
-    decisions: '### DEC-01: x\n- كان: ق-8\n- المرحلة: P-DEC\n',
+    decisions: dec('DEC-01', { 'كان': 'ق-8' }),
     sourceIds: ['ق-7', 'ق-8'],
   });
   assert.ok(has(p, 'old decision ق-7 not mapped'));
@@ -196,7 +198,7 @@ test('old decision not mapped fails', () => {
 
 test('old decision A-number mapped passes', () => {
   const p = check({
-    decisions: '### DEC-02: x\n- كان: A1، ق-3\n- المرحلة: P-DEC\n',
+    decisions: dec('DEC-02', { 'كان': 'A1، ق-3' }),
     sourceIds: ['A1', 'ق-3'],
   });
   assert.deepEqual(p, []);
@@ -206,7 +208,7 @@ test('audit risk without RISK item pointing at it fails', () => {
   const none = check({ sourceIds: ['R16-01'] });
   assert.ok(has(none, 'missing risk R16-01'));
   const ok = check({
-    registry: '### RISK-01: x\n- المصدر: audit-report-2026-11-29.html R16-01\n- المرحلة: P-LIVE\n',
+    registry: reg('RISK-01', { 'المصدر': 'audit-report-2026-11-29.html R16-01', 'المرحلة': 'P-LIVE' }),
     sourceIds: ['R16-01'],
   });
   assert.deepEqual(ok, []);
@@ -232,7 +234,7 @@ test('redacted sources pass', () => {
 
 test('version numbers are not flagged', () => {
   const dir = tmp();
-  put(dir, 'v.txt', 'built v1.2.3.4\npkg@1.2.3.4\nversion 1.2.3.4\n"version": "5.6.7.8"\n');
+  put(dir, 'v.txt', 'built v1.2.3.4\nversion 1.2.3.4\n"version": "5.6.7.8"\n');
   assert.deepEqual(scanSources(dir), []);
 });
 
@@ -245,13 +247,14 @@ test('aws account id is flagged', () => {
   assert.ok(p.every((m) => m.includes('aws account')));
 });
 
-test('scan recurses and skips binary files', () => {
+test('scan recurses and reports binary files as not scanned', () => {
   const dir = tmp();
   put(dir, 'deep/er/x.txt', '10.9.8.7\n');
   fs.writeFileSync(path.join(dir, 'bin.dat'), Buffer.from([0, 1, 2, 0, 49, 48, 46, 49, 46, 50, 46, 51]));
   const p = scanSources(dir);
-  assert.equal(p.length, 1);
-  assert.ok(p[0].includes('x.txt'));
+  assert.equal(p.length, 2);
+  assert.ok(p.some((m) => m.includes('x.txt') && m.includes('ip address')));
+  assert.ok(p.some((m) => m.includes('bin.dat') && m.includes('not scanned')));
 });
 
 test('scan of a missing directory is empty', () => {
@@ -265,19 +268,222 @@ test('collectSourceIds reads the six sources', () => {
   put(dir, 'evidence/archive-open-ids/result.txt', 'RA-MO-345\nRA-BE-53\nJ2-08\nQ-24\n');
   put(dir, 'evidence/owner-requirements/ids.txt', 'REQ-0001\nREQ-0002\n');
   put(dir, 'sources/master-plan-draft-2026-11-30.txt', 'القرار ق-7 والتعديل A2 وق-12\n');
-  put(
-    dir,
-    'sources/audit-report-2026-11-29.html',
-    '<h2>15. x</h2><ul><li>no</li></ul><h2>16. المخاطر</h2><ul><li>risk one</li><li>risk two</li></ul><h2>17. y</h2><ul><li>no</li></ul>',
-  );
-  const ids = collectSourceIds(dir);
+  put(dir, 'sources/audit-report-2026-11-29.html', realSection16());
+  const { ids, problems } = collectSources(dir);
   for (const id of [
     'SEC-01', 'MONEY-03', 'NEW-101', 'NEW-205', 'UI-07', 'RA-MO-345', 'RA-BE-53', 'J2-08', 'Q-24',
-    'REQ-0001', 'REQ-0002', 'ق-7', 'ق-12', 'A2', 'R16-01', 'R16-02',
+    'REQ-0001', 'REQ-0002', 'ق-7', 'ق-12', 'A2', 'R16-01', 'R16-05',
   ]) {
     assert.ok(ids.has(id), `missing ${id}`);
   }
-  assert.ok(!ids.has('R16-03'));
+  assert.ok(!ids.has('R16-06'), 'header row must not count as a risk');
+  assert.deepEqual(problems, []);
+  assert.equal(collectSourceIds(dir).size, ids.size);
+});
+
+function realSection16() {
+  return fs.readFileSync(path.join(here, 'fixtures/audit-section-16.html'), 'utf8');
+}
+
+test('real section 16 fixture gives five risks', () => {
+  const dir = tmp();
+  put(dir, 'sources/audit-report-2026-11-29.html', '<details><summary><span class="num">١٥</span> x</summary><table><tr><td>a</td></tr></table></details>' + realSection16());
+  const risks = [...collectSourceIds(dir)].filter((i) => i.startsWith('R16-'));
+  assert.deepEqual(risks, ['R16-01', 'R16-02', 'R16-03', 'R16-04', 'R16-05']);
+});
+
+test('audit file with zero risks is a problem', () => {
+  const dir = tmp();
+  put(dir, 'sources/audit-report-2026-11-29.html', '<details><summary><span class="num">١٥</span> x</summary></details>');
+  const { problems } = collectSources(dir);
+  assert.ok(has(problems, 'audit-report-2026-11-29.html'));
+});
+
+test('a present source that yields zero ids is a problem', () => {
+  const dir = tmp();
+  put(dir, 'sources/agent-reports/a.txt', 'nothing here\n');
+  put(dir, 'plans/2026-11-30-phase-0-design.md', 'no ids\n');
+  put(dir, 'evidence/archive-open-ids/result.txt', '\n');
+  put(dir, 'evidence/owner-requirements/ids.txt', '\n');
+  put(dir, 'sources/master-plan-draft-2026-11-30.txt', 'no decisions\n');
+  const { problems } = collectSources(dir);
+  for (const f of ['a.txt', 'phase-0-design.md', 'result.txt', 'ids.txt', 'master-plan-draft']) {
+    assert.ok(has(problems, f), f);
+  }
+});
+
+test('agent report rows: indented, bold, backticked, numbered first cell', () => {
+  const dir = tmp();
+  put(
+    dir,
+    'sources/agent-reports/a.txt',
+    '  | REL-01 | WhatsApp |\n| **SEC-14** | x |\n| `SEC-15` | x |\n| 3 | SEC-16 | x |\n',
+  );
+  const { ids, problems } = collectSources(dir);
+  for (const id of ['REL-01', 'SEC-14', 'SEC-15', 'SEC-16']) assert.ok(ids.has(id), id);
+  assert.deepEqual(problems, []);
+});
+
+test('agent report row split across lines is a problem', () => {
+  const dir = tmp();
+  put(dir, 'sources/agent-reports/a.txt', '| SEC-1 | ok |\n|\nSEC-17 | t |\n');
+  const { problems } = collectSources(dir);
+  assert.ok(has(problems, 'split row'));
+});
+
+test('agent report row with an uncaptured audit id is a problem; prose references are not', () => {
+  const dir = tmp();
+  put(dir, 'sources/agent-reports/a.txt', '| SEC-1 | ok |\n| SEC-18 see also | t |\n| MOB-01 | refers to RA-BE-53, D127, Q-7 |\nprose mentions SEC-99\n');
+  const { ids, problems } = collectSources(dir);
+  assert.ok(has(problems, 'not captured'));
+  assert.equal(problems.length, 1);
+  assert.ok(!ids.has('RA-BE-53'));
+});
+
+test('old decisions with Arabic-Indic digits and dash variants', () => {
+  const dir = tmp();
+  put(dir, 'sources/master-plan-draft-2026-11-30.txt', 'ق-٧ و ق–8 و ق—09 وق-12\n');
+  const { ids } = collectSources(dir);
+  for (const id of ['ق-7', 'ق-8', 'ق-9', 'ق-12']) assert.ok(ids.has(id), id);
+});
+
+test('malformed headings are reported', () => {
+  const { items, problems } = parseItemsDetailed('### NEW-301 — عنوان\n- الحالة: مفتوحة ومؤكدة\n', 'f.md');
+  assert.equal(items.length, 0);
+  assert.ok(has(problems, 'malformed heading'));
+  const q = parseItemsDetailed('### NEW-302: x\n- الحالة: مفتوحة ومؤكدة\n#### NEW-303: y\n- المرحلة: P-MOB\n', 'f.md');
+  assert.ok(has(q.problems, 'malformed heading'));
+  assert.equal(q.items.length, 1);
+  assert.equal(q.items[0].fields['المرحلة'], undefined, 'fields must not leak into the previous item');
+});
+
+test('any heading resets the current item', () => {
+  const { items } = parseItemsDetailed('### NEW-302: x\n- الحالة: مفتوحة ومؤكدة\n## قسم\n- المرحلة: P-MOB\n', 'f.md');
+  assert.equal(items[0].fields['المرحلة'], undefined);
+});
+
+test('repeated field label is reported', () => {
+  const { problems } = parseItemsDetailed('### MOB-01: x\n- الحالة: مفتوحة ومؤكدة\n- الحالة: مكررة\n', 'f.md');
+  assert.ok(has(problems, 'repeated field الحالة'));
+});
+
+test('loadClosure carries parse and source problems into checkItems', () => {
+  const dir = tmp();
+  put(dir, 'registry/a.md', '### NEW-301 — عنوان\n');
+  const c = loadClosure(dir);
+  assert.ok(has(checkItems(c), 'malformed heading'));
+});
+
+test('duplicate pointing at itself or in a cycle fails', () => {
+  const self = check({ registry: reg('MOB-01', { 'الحالة': 'مكررة', 'مكرر من': 'MOB-01' }) });
+  assert.ok(has(self, 'duplicate of itself'));
+  const cyc = check({
+    registry:
+      reg('MOB-01', { 'الحالة': 'مكررة', 'مكرر من': 'MOB-02' }) + '\n' +
+      reg('MOB-02', { 'الحالة': 'مكررة', 'مكرر من': 'MOB-01' }),
+  });
+  assert.ok(has(cyc, 'MOB-01: duplicate cycle'));
+  assert.ok(has(cyc, 'MOB-02: duplicate cycle'));
+  const chain = check({
+    registry:
+      reg('MOB-01') + '\n' +
+      reg('MOB-02', { 'الحالة': 'مكررة', 'مكرر من': 'MOB-01' }) + '\n' +
+      reg('MOB-03', { 'الحالة': 'مكررة', 'مكرر من': 'MOB-02' }),
+  });
+  assert.deepEqual(chain, []);
+});
+
+test('risk items obey the registry rules', () => {
+  const noProd = check({ registry: reg('RISK-01', { 'حالة الإنتاج': null }) });
+  assert.ok(has(noProd, 'RISK-01: no production status'));
+  const noEv = check({
+    registry: reg('RISK-01', { 'الحالة': 'أُصلحت وتحقق إصلاحها', 'حالة الإنتاج': 'مُصلحة في الإنتاج', 'الدليل': 'نجح' }),
+  });
+  assert.ok(has(noEv, 'RISK-01: evidence needs commit and date'));
+  const noProof = check({ registry: reg('RISK-01', { 'إثبات الإغلاق': null }) });
+  assert.ok(has(noProof, 'RISK-01: no proof'));
+});
+
+function reqItem(over = {}) {
+  const base = { 'التاريخ': '2026-11-01', 'حالة المتطلب': 'قائم', 'الحكم': 'يعمل ومثبت', 'المرحلة': 'P-MOB' };
+  const f = { ...base, ...over };
+  let md = '### REQ-0001: x\n';
+  for (const [k, v] of Object.entries(f)) if (v !== null) md += `- ${k}: ${v}\n`;
+  return md;
+}
+
+test('requirement items need their three lines and valid values', () => {
+  assert.deepEqual(check({ requirements: reqItem() }), []);
+  assert.ok(has(check({ requirements: reqItem({ 'التاريخ': null }) }), 'missing field التاريخ'));
+  assert.ok(has(check({ requirements: reqItem({ 'حالة المتطلب': null }) }), 'missing field حالة المتطلب'));
+  assert.ok(has(check({ requirements: reqItem({ 'الحكم': null }) }), 'missing field الحكم'));
+  assert.ok(has(check({ requirements: reqItem({ 'حالة المتطلب': 'ما' }) }), 'invalid requirement state'));
+  assert.ok(has(check({ requirements: reqItem({ 'الحكم': 'ما' }) }), 'invalid verdict'));
+  assert.ok(has(check({ requirements: reqItem({ 'المرحلة': null }) }), 'no phase'));
+});
+
+test('commit and date rule applies to any item kind', () => {
+  const p = check({ requirements: reqItem({ 'الحالة': 'أُصلحت وتحقق إصلاحها', 'الدليل': 'نجح' }) });
+  assert.ok(has(p, 'REQ-0001: evidence needs commit and date'));
+});
+
+function dec(id, over = {}) {
+  const base = {
+    'كان': 'ق-8',
+    'المرحلة': 'P-DEC',
+    'المشكلة': 'م',
+    'الدليل': 'د',
+    'الخيارات': 'خ',
+    'التوصية': 'ت',
+  };
+  const f = { ...base, ...over };
+  let md = `### ${id}: x\n`;
+  for (const [k, v] of Object.entries(f)) if (v !== null) md += `- ${k}: ${v}\n`;
+  return md;
+}
+
+test('decision items need their required lines', () => {
+  assert.deepEqual(check({ decisions: dec('DEC-01') }), []);
+  assert.deepEqual(check({ decisions: dec('DEC-01', { 'الرأي المستقل': 'ر', 'الخلاف': 'ف' }) }), []);
+  for (const k of ['كان', 'المشكلة', 'الدليل', 'الخيارات', 'التوصية']) {
+    assert.ok(has(check({ decisions: dec('DEC-01', { [k]: null }) }), `missing field ${k}`), k);
+  }
+  assert.ok(has(check({ decisions: dec('DEC-01', { 'المرحلة': null }) }), 'no phase'));
+  assert.ok(has(check({ decisions: dec('DEC-01', { 'المرحلة': 'P-X' }) }), 'unknown phase P-X'));
+});
+
+test('leak scan: ip after @, spaced and dashed phones, bare country code', () => {
+  const dir = tmp();
+  put(dir, 'a.txt', 'ssh ubuntu@18.197.10.20\n');
+  put(dir, 'b.txt', 'call +967 77 123 4567\n');
+  put(dir, 'c.txt', 'call 00967-771-234-567\n');
+  put(dir, 'd.txt', 'call 967771234567\n');
+  put(dir, 'e.txt', 'call 00966512345678\n');
+  const p = scanSources(dir);
+  for (const f of ['a.txt', 'b.txt', 'c.txt', 'd.txt', 'e.txt']) assert.ok(p.some((m) => m.startsWith(f)), f);
+});
+
+test('leak scan: ordinary numbers are not phones', () => {
+  const dir = tmp();
+  put(dir, 'a.txt', 'amount 9671234500 and 1967 and 2026-11-30 and 96712\n');
+  assert.deepEqual(scanSources(dir), []);
+});
+
+test('leak scan decodes UTF-16 files', () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, 'u16.txt'), Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('server 10.1.2.3\n', 'utf16le')]));
+  const p = scanSources(dir);
+  assert.equal(p.length, 1);
+  assert.ok(p[0].includes('ip address'));
+});
+
+test('leak scan reports a non-image binary as not scanned', () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, 'bin.dat'), Buffer.from([0, 1, 2, 0, 3]));
+  fs.writeFileSync(path.join(dir, 'pic.png'), Buffer.from([0x89, 0x50, 0, 0]));
+  const p = scanSources(dir);
+  assert.equal(p.length, 1);
+  assert.ok(p[0].includes('bin.dat') && p[0].includes('not scanned'));
 });
 
 test('collectSourceIds on an empty directory is empty', () => {

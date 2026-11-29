@@ -124,6 +124,7 @@ model SharedMember {
   contributorTenure    ContributorTenure?
 
   @@unique([weddingPlanId, userId])
+  @@index([userId])
 }
 
 model ContributorHistoryScope {

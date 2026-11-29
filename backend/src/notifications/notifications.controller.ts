@@ -10,7 +10,6 @@ import {
   Query,
   UseGuards,
 } from "@nestjs/common";
-import { NotificationType } from "@prisma/client";
 import { AuthenticatedUser } from "../modules/identity/public/identity-session.types";
 import { CurrentUser } from "../modules/identity/public/current-user.decorator";
 import { JwtAuthGuard } from "../modules/identity/public/jwt-auth.guard";
@@ -28,7 +27,7 @@ export class NotificationsController {
   list(
     @CurrentUser() currentUser: AuthenticatedUser,
     @Query("weddingPlanId") weddingPlanId?: string,
-    @Query("type") type?: NotificationType,
+    @Query("type") type?: string,
     @Query("unreadOnly") unreadOnly?: string,
     @Query("page") page?: string,
     @Query("limit") limit?: string,

@@ -3,6 +3,7 @@ import { bookingReminderNotifications } from "../src/marketplace/booking-notific
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { BadRequestException } from "@nestjs/common";
 import {
   Notification,
   NotificationPriority,
@@ -381,6 +382,28 @@ test("notification inbox is paginated and reads never generate reminders", async
   assert.equal(first.hasMore, true);
   assert.equal(third.items.length, 5);
   assert.equal(third.hasMore, false);
+});
+
+test("CODE-11: an unknown notice type in the inbox filter is a 400, not a database error", async () => {
+  const { service } = createHarness();
+  await service.createNotification({
+    userId: user.id,
+    type: NotificationType.GENERAL,
+    title: "Event",
+    body: "Event body",
+  });
+
+  await assert.rejects(
+    service.list(user, undefined, "NOT_A_TYPE", false, "1", "10"),
+    (error: unknown) =>
+      error instanceof BadRequestException &&
+      error.getResponse() instanceof Object &&
+      (error.getResponse() as { code?: string }).code === "NOTIFICATION_TYPE_UNKNOWN",
+  );
+  const filtered = await service.list(user, undefined, NotificationType.GENERAL, false, "1", "10");
+  assert.equal(filtered.total, 1);
+  const unfiltered = await service.list(user, undefined, "  ", false, "1", "10");
+  assert.equal(unfiltered.total, 1);
 });
 
 test("scheduled reminders respect notification and financial permissions", async () => {

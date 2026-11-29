@@ -98,6 +98,18 @@ function journey(memberRole: SharedMemberRole = SharedMemberRole.HELPER) {
     { id: "other-plan", weddingPlanId: "plan-2", assigneeUserId: helper.id, status: WeddingTaskStatus.TODO },
   ];
   const notices: Array<Record<string, any>> = [];
+  // SEC-05: two provider conversations of the plan; the member asked for the
+  // first one's offer, the second is the owner's request.
+  const conversations = [
+    { id: "conversation-own", weddingPlanId: plan.id, providerId: "provider-1" },
+    { id: "conversation-other", weddingPlanId: plan.id, providerId: "provider-2" },
+  ];
+  const quoteRequests = [
+    { userId: helper.id, weddingPlanId: plan.id, conversationId: "conversation-own" },
+    { userId: owner.id, weddingPlanId: plan.id, conversationId: "conversation-other" },
+  ];
+  const outbox: Array<Record<string, any>> = [];
+  const revoked: Array<[string, string[]]> = [];
 
   // A read returns a fresh row, as Prisma does.
   const memberWhere = (where: Record<string, any>) => {
@@ -157,7 +169,36 @@ function journey(memberRole: SharedMemberRole = SharedMemberRole.HELPER) {
       },
     },
     planInvite: { updateMany: async () => ({ count: 0 }) },
-    conversation: { findMany: async () => [] },
+    conversation: {
+      findMany: async ({ where }: any) =>
+        conversations
+          .filter((conversation) => conversation.weddingPlanId === where.weddingPlanId)
+          .map(({ id, providerId }) => ({ id, providerId })),
+    },
+    conversationParticipant: {
+      updateMany: async () => ({ count: 0 }),
+      createMany: async () => ({ count: 0 }),
+    },
+    quoteRequest: {
+      findMany: async ({ where }: any) =>
+        quoteRequests
+          .filter(
+            (request) =>
+              request.userId === where.userId &&
+              where.weddingPlanId.in.includes(request.weddingPlanId),
+          )
+          .map(({ conversationId }) => ({ conversationId })),
+    },
+    provider: {
+      findMany: async ({ where }: any) =>
+        where.id.in.map((id: string) => ({ id, userId: `${id}-account` })),
+    },
+    outboxEvent: {
+      create: async (input: Record<string, any>) => {
+        outbox.push(input.data);
+        return input.data;
+      },
+    },
     weddingTask: {
       updateMany: async ({ where, data }: any) => {
         const matching = tasks.filter(
@@ -201,10 +242,14 @@ function journey(memberRole: SharedMemberRole = SharedMemberRole.HELPER) {
     notifications as any,
     {} as any,
     history as any,
-    undefined,
+    {
+      revokeConversationAccess: (userId: string, conversationIds: string[]) => {
+        revoked.push([userId, [...conversationIds]]);
+      },
+    },
     new TasksPortService(),
   );
-  return { service, owner, helper, members, tasks, notices };
+  return { service, owner, helper, members, tasks, notices, outbox, revoked };
 }
 
 function taskAssignees(tasks: Task[]) {
@@ -432,4 +477,39 @@ test("J2-08: a rights change that keeps task management keeps the tasks", async 
   });
 
   assert.equal(tasks.find((task) => task.id === "open-todo")!.assigneeUserId, helper.id);
+});
+
+test("SEC-05: a partner made a helper who still manages providers leaves the live rooms of the plan's other conversations", async () => {
+  const { service, owner, helper, members, outbox, revoked } = journey(SharedMemberRole.GROOM);
+  assert.equal(members.get("member-1")!.canManageProviders, true);
+
+  await service.updateMemberForPlan(owner, plan.id, "member-1", {
+    role: SharedMemberRole.HELPER,
+    canManageProviders: true,
+  });
+
+  assert.equal(members.get("member-1")!.role, SharedMemberRole.HELPER);
+  assert.equal(members.get("member-1")!.canManageProviders, true);
+  // The conversation of their own request stays; the owner's is no longer theirs.
+  assert.deepEqual(revoked, [[helper.id, ["conversation-other"]]]);
+  assert.deepEqual(
+    outbox.map((event) => event.payload),
+    [{ userId: helper.id, conversationIds: ["conversation-other"] }],
+  );
+});
+
+test("SEC-05: becoming a partner, or a partner's other change, leaves no room", async () => {
+  const promoted = journey(SharedMemberRole.HELPER);
+  await promoted.service.updateMemberForPlan(promoted.owner, plan.id, "member-1", {
+    role: SharedMemberRole.GROOM,
+  });
+  assert.deepEqual(promoted.revoked, []);
+  assert.deepEqual(promoted.outbox, []);
+
+  const partner = journey(SharedMemberRole.GROOM);
+  await partner.service.updateMemberForPlan(partner.owner, plan.id, "member-1", {
+    canManageGuests: false,
+  });
+  assert.deepEqual(partner.revoked, []);
+  assert.deepEqual(partner.outbox, []);
 });

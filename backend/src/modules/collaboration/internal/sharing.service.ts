@@ -1328,6 +1328,19 @@ export class SharingService {
           existing.userId,
           true,
         );
+      } else if (
+        keepsProviderConversationAccess &&
+        isPlanPartnerRole(existing.role) &&
+        !isPlanPartnerRole(role)
+      ) {
+        // SEC-05: no longer a partner, they read only their own requests'
+        // conversations; their live sockets leave the rest of the plan's.
+        revokedConversationIds =
+          await this.participation.listPartnerOnlyConversationIdsInTransaction(
+            tx,
+            weddingPlanId,
+            existing.userId,
+          );
       }
       await enqueueConversationAccessRevoked(
         tx,

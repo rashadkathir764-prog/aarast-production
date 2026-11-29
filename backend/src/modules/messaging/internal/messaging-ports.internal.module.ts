@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ProviderReadPublicModule } from '../../marketplace/public/provider-read-public.module';
+import { QuoteReadPublicModule } from '../../marketplace/public/quote-read-public.module';
 import { PlanReadPublicModule } from '../../planning/public/plan-read-public.module';
 import { MessagingAdminService } from '../infrastructure/messaging-admin.service';
 import { MessagingErasureService } from '../infrastructure/messaging-erasure.service';
@@ -10,7 +11,7 @@ export const MESSAGING_PARTICIPATION_IMPLEMENTATION = Symbol('MESSAGING_PARTICIP
 export const MESSAGING_ADMIN_IMPLEMENTATION = Symbol('MESSAGING_ADMIN_IMPLEMENTATION');
 
 @Module({
-  imports: [ProviderReadPublicModule, PlanReadPublicModule],
+  imports: [ProviderReadPublicModule, PlanReadPublicModule, QuoteReadPublicModule],
   providers: [
     MessagingErasureService,
     MessagingParticipationService,

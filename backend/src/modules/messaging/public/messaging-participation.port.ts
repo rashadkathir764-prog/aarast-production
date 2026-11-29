@@ -15,4 +15,16 @@ export interface MessagingParticipationPort {
     userId: string,
     active: boolean,
   ): Promise<string[]>;
+  /**
+   * SEC-05 (RA-BE-139): a partner reads every conversation of the plan, any
+   * other member who manages providers only those of their own requests.
+   * These are the plan's conversations a member reads only as a partner:
+   * the ones their live sockets leave when they stop being one. Their
+   * participation rows stay, as for every member who manages providers.
+   */
+  listPartnerOnlyConversationIdsInTransaction(
+    tx: Prisma.TransactionClient,
+    weddingPlanId: string,
+    userId: string,
+  ): Promise<string[]>;
 }

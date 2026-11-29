@@ -196,6 +196,7 @@ import { MessagingParticipationService } from '../../src/modules/messaging/infra
 export const messagingParticipation = new MessagingParticipationService(
   ownerPorts.providers,
   ownerPorts.plans,
+  ownerPorts.quotes,
 );
 
 /**

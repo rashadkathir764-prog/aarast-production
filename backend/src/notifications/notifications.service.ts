@@ -181,12 +181,13 @@ export class NotificationsService implements NotificationsPort {
   async list(
     currentUser: AuthenticatedUser,
     weddingPlanId?: string,
-    type?: NotificationType,
+    typeValue?: string,
     unreadOnly = false,
     pageValue?: string,
     limitValue?: string,
   ): Promise<NotificationPageResponse> {
     const planId = this.optionalText(weddingPlanId);
+    const type = this.notificationTypeFilter(typeValue);
     const page = this.positiveInteger(pageValue ?? "1", "page");
     const limit = Math.min(
       this.positiveInteger(limitValue ?? "20", "limit"),
@@ -2223,6 +2224,23 @@ export class NotificationsService implements NotificationsPort {
   private optionalText(value: string | undefined): string | null {
     const trimmed = value?.trim() ?? "";
     return trimmed || null;
+  }
+
+  /**
+   * CODE-11: the inbox filter comes from the address as free text; an
+   * unknown one was handed to the database and came back a 500.
+   */
+  private notificationTypeFilter(value: string | undefined): NotificationType | undefined {
+    const type = this.optionalText(value);
+    if (type === null) return undefined;
+    if (!(Object.values(NotificationType) as string[]).includes(type)) {
+      throw new BadRequestException({
+        statusCode: 400,
+        code: "NOTIFICATION_TYPE_UNKNOWN",
+        message: "type is not a notification type",
+      });
+    }
+    return type as NotificationType;
   }
 
   private positiveInteger(value: string, field: string): number {

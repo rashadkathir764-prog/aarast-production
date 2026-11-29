@@ -56,9 +56,48 @@ function harness(rows: Array<{ id: string; providerId: string }>) {
       return { id, ownerUserId: 'owner-1' };
     },
   };
-  const service = new MessagingParticipationService(providers as any, plans as any);
+  const quotes = {
+    listRequesterConversationIds: async (client: unknown, userId: string, planIds: readonly string[]) => {
+      assert.equal(client, tx);
+      calls.push(['quotes.listRequesterConversationIds', [userId, ...planIds]]);
+      return userId === 'member-1' ? ['conversation-2'] : [];
+    },
+  };
+  const service = new MessagingParticipationService(providers as any, plans as any, quotes as any);
   return { tx, calls, service };
 }
+
+test('SEC-05: the conversations a member reads only as a partner are those of the plan outside their own requests', async () => {
+  const { tx, calls, service } = harness(conversations);
+
+  const partnerOnly = await service.listPartnerOnlyConversationIdsInTransaction(tx, 'plan-1', 'member-1');
+
+  assert.deepEqual(partnerOnly, ['conversation-1']);
+  assert.deepEqual(calls.map(([name]) => name), [
+    'conversation.findMany',
+    'quotes.listRequesterConversationIds',
+    'providers.getProviders',
+    'plans.getPlan',
+  ]);
+  assert.deepEqual(calls[1], ['quotes.listRequesterConversationIds', ['member-1', 'plan-1']]);
+});
+
+test('SEC-05: a member keeps, as a partner or not, the conversations of the provider they own', async () => {
+  const { tx, calls, service } = harness(conversations);
+
+  assert.deepEqual(
+    await service.listPartnerOnlyConversationIdsInTransaction(tx, 'plan-1', 'provider-user-2'),
+    ['conversation-1'],
+  );
+  assert.equal(calls.some(([name]) => name.startsWith('participant.')), false);
+});
+
+test('SEC-05: a plan without conversations has none a member reads only as a partner', async () => {
+  const { tx, calls, service } = harness([]);
+
+  assert.deepEqual(await service.listPartnerOnlyConversationIdsInTransaction(tx, 'plan-1', 'member-1'), []);
+  assert.deepEqual(calls.map(([name]) => name), ['conversation.findMany']);
+});
 
 test('granting participation restores and creates the member rows for every plan conversation without reading the owners', async () => {
   const { tx, calls, service } = harness(conversations);

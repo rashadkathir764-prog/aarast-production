@@ -58,6 +58,7 @@ model WeddingTask {
   @@index([weddingPlanId, privateToUserId])
   @@index([weddingPlanId, linkedBudgetCategoryId])
   @@index([weddingPlanId, linkedScheduleId])
+  @@index([reminderAt])
 }
 
 model WeddingTaskChecklistItem {

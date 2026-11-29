@@ -122,6 +122,7 @@ async function scan(
   tasks: Array<Record<string, unknown>>,
   options?: { dayReminders?: boolean; onlyTaskReminderTimes?: boolean },
   locks: string[] = [],
+  rowLocks: string[] = [],
 ) {
   const captured: Array<Record<string, any>> = [];
   const plan = {
@@ -143,6 +144,7 @@ async function scan(
         locks.push(sql.replace(/\s+/g, " ").trim());
         return [{ locked: true }];
       }
+      rowLocks.push(sql.replace(/\s+/g, " ").trim());
       if (sql.includes('FROM "User"')) {
         return ["owner-1", "assignee-1", "bride-1", "contributor-1"].map((id) => ({
           id,
@@ -152,7 +154,25 @@ async function scan(
       return [{ id: plan.id }];
     },
     weddingPlan: { findMany: async () => [plan] },
-    weddingTask: { findMany: async () => tasks },
+    weddingTask: {
+      findMany: async (args: any) => {
+        // The five-minute scan's seed: the plans with a «ذكّرني» time in the window.
+        if (args?.select?.weddingPlanId) {
+          const { gte, lte } = args.where.reminderAt;
+          return [
+            ...new Set(
+              tasks
+                .filter((task) => {
+                  const at = task.reminderAt as Date | null;
+                  return at != null && at >= gte && at <= lte;
+                })
+                .map((task) => task.weddingPlanId as string),
+            ),
+          ].map((weddingPlanId) => ({ weddingPlanId }));
+        }
+        return tasks;
+      },
+    },
     paymentSchedule: { findMany: async () => [] },
     budgetCategory: { findMany: async () => [] },
     loanRepayment: { findMany: async () => [] },
@@ -260,6 +280,33 @@ test("the five-minute scan makes only a task's own reminder time, under its own 
   // duplicate the table skips, never a second notice.
   const ping = hourly.find((row) => row.entityId === "task-ping")!;
   assert.equal(fast[0]!.dedupeKey, ping.dedupeKey);
+});
+
+test("CODE-01: the five-minute scan with no «ذكّرني» time due locks no account and no plan", async () => {
+  const rowLocks: string[] = [];
+  const quiet = await scan(
+    [
+      scanTask("task-due", 1, { assigneeUserId: "assignee-1" }),
+      // A time older than the day a late reminder may wait is not due.
+      scanTask("task-old", 20, { reminderAt: new Date(Date.now() - 2 * DAY_MS) }),
+    ],
+    { onlyTaskReminderTimes: true },
+    [],
+    rowLocks,
+  );
+  assert.deepEqual(quiet, []);
+  assert.deepEqual(rowLocks, []);
+
+  // One due time: its plan, its accounts and its task are locked, as before.
+  const dueLocks: string[] = [];
+  const told = await scan(
+    [scanTask("task-ping", 20, { reminderAt: new Date(Date.now() - 60 * 1000) })],
+    { onlyTaskReminderTimes: true },
+    [],
+    dueLocks,
+  );
+  assert.deepEqual(told.map((row) => `${row.userId}:${row.entityId}`), ["owner-1:task-ping"]);
+  assert.ok(dueLocks.some((sql) => sql.includes('FROM "User"')));
 });
 
 /** `notifyTaskDue` over one plan: who was written to. */

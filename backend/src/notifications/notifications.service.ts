@@ -853,19 +853,32 @@ export class NotificationsService implements NotificationsPort {
         const dueWindowEnd = new Date(today);
         dueWindowEnd.setDate(dueWindowEnd.getDate() + REMINDER_SCAN_WINDOW_DAYS);
         const dueWindowEndOfDay = endOfRiyadhDay(dueWindowEnd);
+        // G36: a «ذكّرني» time that came within the last day (the job runs
+        // hourly; a missed run still reminds, an old time never does).
+        const now = new Date();
+        const lateUpToMs =
+          REMINDER_SCHEDULE.tasks.ownReminderTime.lateUpToHours * 60 * 60 * 1000;
+        const reminderWindow = { from: new Date(now.getTime() - lateUpToMs), to: now };
         // The planning plans and their notified members are planning's and
         // collaboration's rows, read through their ports on this
         // transaction (seed, then re-read under the row locks below).
         // G15: an archived plan still reminds its owner of the money left to
         // pay (payment dates and loan repayments); its tasks, countdown and
         // budget warnings stop with the wedding.
-        const plans = await this.plansWithNotifiedMembers(
-          tx,
-          await this.plans.listPlansInStatus(tx, [
-            WeddingPlanStatus.PLANNING,
-            WeddingPlanStatus.ARCHIVED,
-          ]),
-        );
+        // CODE-01: the five-minute scan starts from the plans with a
+        // «ذكّرني» time due, so with none it locks no account and no plan.
+        const seedPlans = onlyTaskReminderTimes
+          ? (
+              await this.plans.getPlans(
+                tx,
+                await this.tasks.listPlanIdsWithReminderTimeIn(tx, reminderWindow),
+              )
+            ).filter((plan) => plan.status === WeddingPlanStatus.PLANNING)
+          : await this.plans.listPlansInStatus(tx, [
+              WeddingPlanStatus.PLANNING,
+              WeddingPlanStatus.ARCHIVED,
+            ]);
+        const plans = await this.plansWithNotifiedMembers(tx, seedPlans);
         if (plans.length === 0) return 0;
 
         const seedPlanIds = plans.map((plan) => plan.id).sort();
@@ -928,15 +941,10 @@ export class NotificationsService implements NotificationsPort {
         // The due tasks and pending schedules are tasks' and finance's rows:
         // seeded, locked for share and re-read through their ports on this
         // transaction in the same order (tasks, costs, schedules).
-        // G36: a «ذكّرني» time that came within the last day (the job runs
-        // hourly; a missed run still reminds, an old time never does).
-        const now = new Date();
-        const lateUpToMs =
-          REMINDER_SCHEDULE.tasks.ownReminderTime.lateUpToHours * 60 * 60 * 1000;
         const dueTasks = {
           weddingPlanIds: planningPlanIds,
           dueBefore: dueWindowEndOfDay,
-          reminderWindow: { from: new Date(now.getTime() - lateUpToMs), to: now },
+          reminderWindow,
         };
         const [taskSeeds, paymentScheduleSeeds] = await Promise.all([
           this.tasks.listDueTasks(tx, dueTasks),

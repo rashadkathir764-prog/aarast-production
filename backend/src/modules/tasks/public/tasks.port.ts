@@ -137,6 +137,14 @@ export interface TasksPort {
     client: Prisma.TransactionClient,
     query: DueTaskQuery,
   ): Promise<WeddingTask[]>;
+  /**
+   * CODE-01: the plans with an open task whose own «ذكّرني» time fell in
+   * [window], in id order; the five-minute scan locks only these.
+   */
+  listPlanIdsWithReminderTimeIn(
+    client: Prisma.TransactionClient,
+    window: { from: Date; to: Date },
+  ): Promise<string[]>;
   /** Locks the task row (of that plan) for share and returns it. */
   lockTaskForShareInTransaction(
     tx: Prisma.TransactionClient,

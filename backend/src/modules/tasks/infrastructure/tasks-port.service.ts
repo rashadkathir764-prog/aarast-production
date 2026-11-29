@@ -218,6 +218,23 @@ export class TasksPortService implements TasksPort {
     });
   }
 
+  async listPlanIdsWithReminderTimeIn(
+    client: Prisma.TransactionClient,
+    window: { from: Date; to: Date },
+  ): Promise<string[]> {
+    const rows = await client.weddingTask.findMany({
+      where: {
+        reminderAt: { gte: window.from, lte: window.to },
+        status: {
+          notIn: [WeddingTaskStatus.DONE, WeddingTaskStatus.CANCELLED],
+        },
+      },
+      select: { weddingPlanId: true },
+      distinct: ['weddingPlanId'],
+    });
+    return rows.map((row) => row.weddingPlanId).sort();
+  }
+
   async lockTaskForShareInTransaction(
     tx: Prisma.TransactionClient,
     taskId: string,

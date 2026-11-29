@@ -155,6 +155,23 @@ test('tasks serves the assigned and due tasks, the contributor visibility check 
   ]);
 });
 
+test('CODE-01: tasks names the plans with an open task whose own reminder time is in the window, every plan at once', async () => {
+  const { tx, calls } = recorder();
+  const tasks = new TasksPortService();
+  const window = { from: new Date('2026-07-10T09:00:00.000Z'), to: new Date('2026-07-11T09:00:00.000Z') };
+  assert.deepEqual(await tasks.listPlanIdsWithReminderTimeIn(tx, window), ['plan-1']);
+  assert.deepEqual(calls, [
+    ['weddingTask.findMany', {
+      where: {
+        reminderAt: { gte: window.from, lte: window.to },
+        status: { notIn: [WeddingTaskStatus.DONE, WeddingTaskStatus.CANCELLED] },
+      },
+      select: { weddingPlanId: true },
+      distinct: ['weddingPlanId'],
+    }],
+  ]);
+});
+
 test('finance serves the due schedules, the schedules of contributed costs, the visibility check and the row locks', async () => {
   const { tx, calls } = recorder();
   const finance = new FinancePortService(catalogWithoutMoneyLinks);

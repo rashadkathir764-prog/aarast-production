@@ -1177,15 +1177,15 @@
 - المرحلة: P-UX
 - معيار القبول: لا عقدة أصغر من 48×48 في المساعدة.
 
-### NEW-878: صورة الحساب في «المزيد» زر بلا اسم في فحص الإرشاد: تلميح فقط
+### NEW-878: صورة الحساب في «المزيد» زر بلا اسم في فحص الإرشاد: التلميح يحيط بالزر من الخارج
 - الجزء: الواجهة ورحلات المستخدم
 - الخطورة: منخفضة
 - الحالة: مفتوحة ومؤكدة
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: evidence/aspect-ui/a11y/results.tsv
 - الملفات: `mobile/lib/features/more/screens/more_screen.dart:555-562`
-- السبب الجذري: الزر `AarastPressable` بمفتاح `account-avatar` يحيطه `Tooltip(message: 'تعديل صورة الحساب')` ولا يمرّر `semanticLabel`. التلميح خاصية منفصلة عن الاسم في شجرة الدلالة، والإرشاد `labeledTapTargetGuideline` لا يعدّه اسمًا. `aarast_visual_contract_test.dart:438` يفحص `IconButton` وحده.
-- الحل الجذري: تمرير `semanticLabel: 'تعديل صورة الحساب'` إلى `AarastPressable` (هو يدعمه).
+- السبب الجذري: الزر `AarastPressable` بمفتاح `account-avatar` يحيطه `Tooltip(message: 'تعديل صورة الحساب')` ولا يمرّر `semanticLabel`. تصحيح 2026-11-30 بعد المراجعة المستقلة: الإرشاد `labeledTapTargetGuideline` يقبل التلميح اسمًا (`accessibility.dart:265` في Flutter 3.41.7 يفشل العقدة فقط حين يكون `label` و`tooltip` فارغين معًا). والفشل سببه أن `Tooltip` يحيط بالزر من الخارج، فعقدة اللمس نفسها (`AarastPressable`، وهي ابن) بلا تلميح ولا اسم. هذا من قراءة المصدر لا من تشغيل. `aarast_visual_contract_test.dart:438` يفحص `IconButton` وحده. وقاعدة `DESIGN_SYSTEM.md:244` («تلميح أو وصف دلالي») أخف من هذا، فالمكان لا يخالفها نصًّا.
+- الحل الجذري: تمرير `semanticLabel: 'تعديل صورة الحساب'` إلى `AarastPressable` (هو يدعمه)، أو نقل `Tooltip` إلى داخل الزر ليكون على عقدة اللمس. وفحص الإرشاد على الزر بعد التغيير يحسم أي الحلين يكفي، ولم يُجرَّب.
 - الدليل: 2026-11-30 على 05b3ca83c: «expected tappable node to have semantic label, but none was found» للعقدة 56×56 في «المزيد»، في الأحجام الثلاثة وكل الأبعاد الإضافية. ما يقرؤه TalkBack فعلًا لم يُجرَّب على جهاز. الملف متطابق بين a3e6fe82d و05b3ca83c، لكن a3e6fe82d حفظ الخادم لا حفظ التطبيق الموزع، ولا سجل للحفظ الذي بُنيت منه نسخة التطبيق الموزعة؛ يُسأل رشاد. الإصدار الموزع المسجل 1.0.0+8 أُعدّ في 2026-08-11 (`e7f4bdd1`)، وتغيّر بعده كثير من الملفات (آخر تغيير لـ`more_screen.dart` في 2026-11-29)، فقد يكون التطبيق الموزع أقدم من العيب.
 - إثبات الإغلاق: `meetsGuideline(labeledTapTargetGuideline)` على `MoreScreen` ينجح، وقراءة الزر بقارئ الشاشة على جهاز.
 - المرحلة: P-UX
@@ -1389,3 +1389,33 @@
 - المرحلة: P-MONEY
 - معيار القبول: الخطوة `c01_money_summary` تمر مستقلة عن يوم التشغيل. ودليل ذلك تشغيل بتاريخَي بذر مختلفين، أحدهما 2026-11-30.
 - حالة المصدر: جديد، وُجد في المهمة 15
+
+### NEW-922: زوج الألوان `danger` على `dangerSoft` نسبته 4.48:1، تحت حد 4.5 للنص الصغير، ويُستعمل نصًّا صغيرًا في ثلاثة مواضع مؤكدة
+- الجزء: الواجهة ورحلات المستخدم
+- الخطورة: منخفضة
+- الحالة: مفتوحة ومؤكدة
+- حالة الإنتاج: لم يُتحقق منها
+- المصدر: evidence/aspect-ui/data/contrast-tokens.tsv، ومراجعة `studies/ui-ux-framework.md` (`.superpowers/sdd/2026-11-30-phase-0/study-ui-ux-review.md`، القسم 2)، المهمة 14
+- الملفات: `mobile/lib/core/experience_v3/aarast_v3_foundations.dart:55-56` (`danger` وصفه `0xFFB8432A`، و`dangerSoft` `0xFFFBE5DF`). الأزواج المباشرة `(AarastV3Color.danger, AarastV3Color.dangerSoft)` 14 زوجًا (25 سطرًا في البحث المتعدد الأسطر)، وهي: `mobile/lib/core/experience_v3/aarast_journey_states.dart:86-87`، `mobile/lib/core/offline/offline_status_widgets.dart:590-591`، `mobile/lib/features/guests/utils/guest_display.dart:126`، `mobile/lib/features/marketplace/screens/plan_bookings_screen.dart:248-249`، `mobile/lib/features/marketplace/screens/provider_requests_screen.cards.dart:357-358`، `mobile/lib/features/marketplace/widgets/provider_hard_case_card.dart:142-143`، `mobile/lib/features/provider_portal/screens/provider_notifications_screen.dart:320-321`، `mobile/lib/features/provider_portal/widgets/provider_calendar_parts.dart:157`، `mobile/lib/features/provider_portal/widgets/provider_request_cards.dart:208-209` و`:238-239`، `mobile/lib/features/provider_portal/widgets/provider_request_parts.dart:101-102` و`:638-639` و`:645-646`، `mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card_parts.dart:246`. و`dangerSoft` وحده مذكور 115 مرة في 81 ملفًا من `mobile/lib` (بعضها بلا نص عليه، وبعضها عبر `AppTheme`).
+- السبب الجذري: لم يُحسب زوج لون الخطر وخلفيته الفاتحة عند اختيارهما. `accessibility_contrast_test.dart` لا يغطي أي لون هوية ولا لون حالة. بلون `danger` نفسه على الورق 5.42 وعلى الخلفية 4.91، فالفشل في الخلفية الفاتحة وحدها.
+- الحل الجذري: تغيير طفيف في أحد اللونين يرفع النسبة فوق 4.5 (يلزم لمعان للخلفية لا يقل عن 0.8217 مع بقاء `danger`، أو تغميق `danger` قليلًا، فالتغميق لا يضر أزواجه الأخرى)، ويُحسب بالنسبة ولا يُقدَّر بالعين. وهو تغيير لون يمس المرسوم، فيُعرض لرشاد صورة «قبل | بعد» قبل أن يُبنى (D133). ويُضاف الزوج إلى `accessibility_contrast_test.dart`.
+- الدليل: 2026-11-30 على 05b3ca83c: اللمعان النسبي 0.143718 للأول و0.818756 للثاني، فالنسبة 4.4846 (صيغة WCAG)، وتطابق جدول الرموز (`contrast-tokens.tsv` السطر 39). النتيجة بحساب الأرقام لا بتشغيل. والنص صغير مؤكد بقراءة الكود في ثلاثة مواضع: وسم رد الضيف «رفض» (`guest_display.dart:126`، حجم `caption` 11)، ويوم «محجوز» في تقويم المزوّد (`provider_calendar_parts.dart:157`، حجم 12.5 غامق)، وشريحة حكم المال حين يفشل (`aarast_dashboard_money_card_parts.dart:246`، حجم 12.5 غامق). أما باقي الأزواج الأحد عشر فلم تُتتبع إلى حجم نص. الفرق عن الحد 0.015، فلا يظهر للعين، لكن WCAG لا يقبل التقريب. والملفات الثلاثة والألوان متطابقة بين a3e6fe82d و05b3ca83c، لكن a3e6fe82d حفظ الخادم لا حفظ التطبيق الموزع، ولا سجل للحفظ الذي بُنيت منه نسخة التطبيق الموزعة؛ يُسأل رشاد. الإصدار الموزع المسجل 1.0.0+8 أُعدّ في 2026-08-11 (`e7f4bdd1`)، فقد يكون التطبيق الموزع أقدم من العيب. أساس الخطورة «منخفضة»: الفرق عن الحد دون 0.02 والمعنى مكتوب بجانب اللون في المواضع الثلاثة (نص أو أيقونة)، فلا يضيع على القارئ؛ لكن العيب يمنع بوابة `a11y_screens_test.dart` (NEW-879) إن حسبت من الرموز.
+- إثبات الإغلاق: صف في `accessibility_contrast_test.dart` يفرض 4.5 لهذا الزوج ويمر، وإعادة `node docs/closure/evidence/aspect-ui/scripts/contrast-tokens.mjs .` بلا فشل لـ`danger` على `dangerSoft`، وصورة «قبل | بعد» يعتمدها رشاد.
+- المرحلة: P-UX
+- معيار القبول: كل نص صغير بـ`danger` على `dangerSoft` ≥ 4.5:1 بالحساب من الرموز، وشكل «فيروز» بلا لون جديد في الهوية، وصورة «قبل | بعد» يعتمدها رشاد.
+- حالة المصدر: جديد، وُجد في مراجعة دراسة الإطار (المهمة 14)
+
+### NEW-923: زوج الألوان `textFaint` على `line` نسبته 4.00:1، تحت حد 4.5، ويُستعمل لنص يوم «مغلق» في تقويم المزوّد
+- الجزء: الواجهة ورحلات المستخدم
+- الخطورة: متوسطة
+- الحالة: مفتوحة ومؤكدة
+- حالة الإنتاج: لم يُتحقق منها
+- المصدر: evidence/aspect-ui/data/contrast-tokens.tsv، ومراجعة `studies/ui-ux-framework.md` (`.superpowers/sdd/2026-11-30-phase-0/study-ui-ux-review.md`، القسم 2)، المهمة 14
+- الملفات: `mobile/lib/features/provider_portal/widgets/provider_calendar_parts.dart:163` (`ProviderDayState.closed => (AarastV3Color.textFaint, AarastV3Color.line)`)، وتُرسم الخلية في `:277-329` (رقم اليوم `JourneyType.small` غامق، والكلمة تحته `JourneyType.badge` بوزن عادي)، و`mobile/lib/core/experience_v3/aarast_v3_foundations.dart:21-22` (`textFaint` `0xFF66726F`، و`line` `0xFFE2E7E5`). ولم تُتتبع مواضع أخرى لـ`textFaint` على `line` أو على `primarySoft` (4.19).
+- السبب الجذري: `textFaint` اختير لـ4.5 على الخلفية الرمادية (`canvas`) وعلى الورق (D124، `DESIGN_SYSTEM.md`: «Hints only (4.5:1 on the canvas)»)، لا على `line` الأغمق منها، وزوج اليوم المغلق يضعه عليه. وبنص `DESIGN_SYSTEM.md` هو للتلميحات وحدها، وهنا يحمل رقم اليوم وحالته.
+- الحل الجذري: لون نص لليوم المغلق يبلغ 4.5 على `line` (مثل `textMuted` 55625E، وهو لون موجود لا ظل جديد، ونسبته على `line` تُحسب قبل الاعتماد)، أو خلفية أفتح. وهو يمس المرسوم فيُعرض لرشاد صورة «قبل | بعد» (D133). ويُضاف الزوج إلى `accessibility_contrast_test.dart`.
+- الدليل: 2026-11-30 على 05b3ca83c: النسبة 3.9976 بصيغة WCAG (تظهر 4.00 في `contrast-tokens.tsv` السطر 11)، من اللونين في السطرين 21-22. والنص صغير: رقم اليوم 12.5 غامق (أقل من حد النص الكبير 18.7)، والكلمة 9. النتيجة بالحساب وبقراءة الكود لا بتشغيل. والملفان متطابقان بين a3e6fe82d و05b3ca83c، لكن a3e6fe82d حفظ الخادم لا حفظ التطبيق الموزع، ولا سجل للحفظ الذي بُنيت منه نسخة التطبيق الموزعة؛ يُسأل رشاد. أساس الخطورة «متوسطة»: الفرق عن الحد 0.5 وهو أكبر من فرق NEW-922، والنص أصغر (9 بوزن عادي)، والحالة «مغلق» معلومة يقرؤها المزوّد ليعرف أيامه؛ لكنها شاشة واحدة لدور واحد، وتسمية اليوم في وصف القارئ (`label` في `:286-290`) سليمة، فلا ترتفع إلى «عالية».
+- إثبات الإغلاق: صف في `accessibility_contrast_test.dart` لهذا الزوج يفرض 4.5 ويمر، وإعادة `contrast-tokens.mjs` بلا فشل لهذا الزوج، وصورة «قبل | بعد» لتقويم المزوّد يعتمدها رشاد.
+- المرحلة: P-UX
+- معيار القبول: نص اليوم المغلق ≥ 4.5:1 على خلفيته بالحساب من الرموز، ولا لون جديد في الهوية، وصورة «قبل | بعد» يعتمدها رشاد.
+- حالة المصدر: جديد، وُجد في مراجعة دراسة الإطار (المهمة 14)

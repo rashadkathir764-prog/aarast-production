@@ -9,6 +9,7 @@ Tools (all deterministic, read-only on the repository):
 - scripts/dart-metrics.cjs: Dart has no analyzer API offline here, so a brace matcher finds function bodies. Heuristic: block-bodied functions only (arrow functions are not counted), ternary detected by spaced '?', class data in its output is not meaningful (ignore it).
 - scripts/dart-graph.cjs: import/export graph for mobile/lib, part files merged into their owner library, cycles at library, area and feature level, layer classification by folder.
 - jscpd 4.0.5 installed in the work dir (npm install jscpd@4.0.5): two sensitivities, --min-lines 10 --min-tokens 80 and --min-lines 6 --min-tokens 50. Tests and generated files excluded.
+- duplication-sizes.txt (2026-11-30, quality-metrics study fix round): the same jscpd 4.0.5 at --min-lines 10 --min-tokens 80 on each part, with `--reporters json --output <scratchpad dir>` and WITHOUT --silent; the clone sizes were read from the json report (lines per clone = end.line - start.line + 1) and counted over 25 and 25-or-more.
 - dart analyze --no-fatal-warnings lib (mobile): result "No issues found!".
 
 Not run: flutter test, flutter pub get, any change to product code, lock files or the work tree.

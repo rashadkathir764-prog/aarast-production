@@ -1,0 +1,8 @@
+date: 2026-11-30, base 05b3ca83c
+05b3ca83c:backend/src/admin/admin-success-report.ts:24: * no single wedding's spending can be read back from the report.
+05b3ca83c:backend/src/admin/admin-success-report.ts:26:export const SPENDING_MIN_PLANS = 5;
+05b3ca83c:backend/src/admin/admin-success-report.ts:89:      min: totals[0].toFixed(2),
+05b3ca83c:backend/src/admin/admin-success-report.ts:91:      max: totals[totals.length - 1].toFixed(2),
+reading:
+- A group needs five plans, and no plan or person is named. But min and max are each one plan's exact total for that item in that city (:89, :91). The comment at :24 holds for the plan's identity, not for its amount: in a small city, whoever knows which wedding spent the most on an item reads its exact amount.
+- A privacy sentence (option (a)) should describe what is really shown, or the extremes should be replaced by values that are not one plan's (a percentile, or rounding).

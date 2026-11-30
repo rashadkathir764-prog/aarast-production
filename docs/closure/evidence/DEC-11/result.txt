@@ -1,0 +1,10 @@
+date: 2026-11-30, base 05b3ca83c
+05b3ca83c:backend/src/modules/identity/internal/auth/auth.service.ts:2423:        purpose === OtpPurpose.ADMIN_LOGIN ? "ADMIN_SIGN_IN" : "PUBLIC",
+05b3ca83c:backend/src/modules/identity/internal/auth/auth.service.ts:2448:      selection.channel.deliver(phone, code, purpose),
+05b3ca83c:backend/src/modules/identity/internal/auth/auth.service.ts:3121:  async requestAdminPasswordReset(
+05b3ca83c:backend/src/modules/identity/internal/auth/auth.service.ts:3129:      await this.otpDispatchQuota.consume(phone, context);
+05b3ca83c:backend/src/modules/identity/internal/auth/auth.service.ts:3144:    // Send the same OTP flow for every well-formed phone. This keeps status,
+reading:
+- The recovery request is a public route (no session). For every well-formed number, administrator or not, it spends one code of the public day (:3129, default audience PUBLIC) and delivers a real WhatsApp code to that number (:3144, then issueOtp with the quota already spent, :2448).
+- So a separate day for administrator recovery (option (d) of DEC-11), counted the way the request counts today, is a day any stranger can spend by asking recovery for random numbers: the administrators would lose recovery instead of keeping it. Option (d) protects them only if a number that is not an active administrator does not count in that separate day.
+- The administrator's sign-in code is different: it is asked only after a correct password (:2423 gives it its own day), which is why its separate day holds.

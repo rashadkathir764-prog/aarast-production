@@ -1,0 +1,10 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-02. Is the copy in docs/closure/sources the spec's own text, and since when does git hold that text?
+run (from the repository root):
+  P=docs/superpowers/specs/2026-08-04-modular-monolith-architecture-design.md
+  git show 93d662ad^:$P | sha256sum
+  sha256sum docs/closure/sources/2026-08-04-modular-monolith-architecture-design.txt
+  git show 93d662ad^:$P | diff - docs/closure/sources/2026-08-04-modular-monolith-architecture-design.txt
+  git log --all --format=%h --name-status -- '*modular-monolith-architecture-design*'
+  git show --stat --format='%h %ad %s' --date=short d9e2191d
+  git show 05b3ca83c:admin-web/scripts/admin-boundaries.mjs | sed -n 7,9p

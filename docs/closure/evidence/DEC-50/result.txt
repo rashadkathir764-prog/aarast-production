@@ -1,0 +1,10 @@
+date: 2026-11-30, base 05b3ca83c
+05b3ca83c:backend/src/modules/collaboration/internal/sharing.service.ts:1352:      if (existing.canManageTasks && !permissionData.canManageTasks) {
+05b3ca83c:backend/src/modules/collaboration/internal/sharing.service.ts:1353:        await this.tasks.unassignUserTasksInTransaction(tx, existing.userId, {
+05b3ca83c:backend/src/modules/collaboration/internal/sharing.service.ts:1361:          memberRightsChangedNotice({
+05b3ca83c:backend/src/modules/collaboration/internal/sharing.service.ts:1486:      await this.tasks.unassignUserTasksInTransaction(tx, existing.userId, {
+05b3ca83c:backend/src/modules/collaboration/internal/sharing.service.ts:1509:        memberRemovedNotice({
+05b3ca83c:backend/src/modules/collaboration/internal/sharing.service.ts:1656:      await this.tasks.unassignUserTasksInTransaction(tx, currentUser.id, {
+reading:
+- Three paths let go of a member's open tasks, not two: a rights change that takes task management away (:1352-1353), a removal (:1486), and leaving (:1656). DEC-50 cites the three lines but names only leaving and removal; the rights change is the third.
+- Removal and a rights change tell the member (:1509, :1361). Leaving tells nobody. In none of the three is the plan owner (or the partner) told that tasks were left with no one.

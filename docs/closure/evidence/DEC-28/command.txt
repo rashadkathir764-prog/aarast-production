@@ -1,0 +1,8 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-28. Is there any test that fails when a table holding a person's or a plan's rows has no erasure step?
+run (from the repository root):
+  git show 05b3ca83c:backend/architecture/ownership-registry.json | head -20
+  git show 05b3ca83c:backend/src/modules/identity/internal/profile/erasure-graph.ts | sed -n 1,23p
+  git grep -l -i "erasure" 05b3ca83c -- backend/test
+  git grep -n "ownership-registry\|dmmf\|Prisma.dmmf" 05b3ca83c -- backend/test/account-deletion-purge.test.ts backend/test/erasure-ports.test.ts backend/test/account-deletion.test.ts
+  git grep -l "onDelete" 05b3ca83c -- backend/test

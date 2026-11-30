@@ -1,0 +1,3 @@
+- The home card's «منها المهر X» (aarast_dashboard_money_card.dart:208-212, leadMahr) is written under the lead figure «المتبقي عليك» (:195-200), and X is funding.ownerMahrLeft: the part of what is left on the groom that is mahr. The comment at :201-205 says it is on him "whether the budget holds it or not (D114)".
+- The phrase «خارج الميزانية» belongs to the budget cell «اتفقت على» (money_budget_words.dart:40-45), where Q-54's misreading happened (an agreed total holding a mahr over a budget still all free).
+Reading: option (c) would put a budget word under a figure that is not measured against the budget, and mix two meanings in one line.

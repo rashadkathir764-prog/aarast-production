@@ -1,0 +1,7 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-55 (2). What do mobile screens take from the data layer?
+run (from the repository root):
+  git ls-tree -d --name-only 05b3ca83c mobile/lib/features/finance/
+  git grep -h "^import '.*\/data\/" 05b3ca83c -- 'mobile/lib/features/*/screens/*.dart' | sed "s/.*\/data\///" | sort | uniq -c | sort -rn
+  git show 05b3ca83c:mobile/lib/features/guests/screens/guest_details_screen.dart | sed -n 618,632p
+  git show 05b3ca83c:mobile/lib/features/guests/screens/guest_details_screen.dart | grep -n "GuestsApi"

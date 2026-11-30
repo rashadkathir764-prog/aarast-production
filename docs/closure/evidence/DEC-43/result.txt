@@ -1,0 +1,9 @@
+date: 2026-11-30, base 05b3ca83c
+exit=1
+exit=1
+05b3ca83c:backend/src/platform/idempotency/idempotency.interceptor.ts:99:  'IDEMPOTENCY_TTL_HOURS',
+05b3ca83c:deploy/dokploy/.env.example:131:IDEMPOTENCY_TTL_HOURS=168
+05b3ca83c:deploy/dokploy/docker-compose.yml:244:      IDEMPOTENCY_TTL_HOURS: ${IDEMPOTENCY_TTL_HOURS:-168}
+reading:
+- deploy/aws/compose.yml, the live server's file, neither names IDEMPOTENCY_TTL_HOURS nor loads an env_file (both counts empty, exit 1). Only the Dokploy file passes it, and it is not the live server's.
+- So 720 hours is not "a setting Rashad writes, then a restart" (DEC-43 option (b), DEC-10 option (a)): it needs a line in deploy/aws/compose.yml, a release, and a check of the value inside the container. Written in the host env file alone, the server stays on 168 while everyone believes 30 days. This agrees with studies/idempotency.md section 3.4.

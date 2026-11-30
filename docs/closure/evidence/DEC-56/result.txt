@@ -1,0 +1,4 @@
+- AssistantUsageDay: model in backend/prisma/schema/identity.prisma:302 (relation on User at :169); every read and write in backend/src/modules/identity/infrastructure/assistant-quota.service.ts (:32, :42-48, :58, :72, :82). It holds requests and costMicroUsd per user per day: a per-user spending cap, like OtpDispatchQuota in identity.
+- AssistantAnswerReport: every read and write in backend/src/modules/identity/infrastructure/assistant-report.service.ts (:19, :24, :49) and identity-admin.service.ts (:219-243).
+- No file under backend/src/dashboard touches either table through Prisma.
+Reading: by the rule "the owner is who writes and reads the table", identity owns both today; option (b) is a move, not a record of the present.

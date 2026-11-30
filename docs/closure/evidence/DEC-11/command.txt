@@ -1,0 +1,5 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-11 and DEC-12. Who can trigger the administrator's recovery code, and to which numbers is it sent?
+run (from the repository root):
+git grep -n "Send the same OTP flow for every well-formed phone\|async requestAdminPasswordReset\|await this.otpDispatchQuota.consume(phone, context);\|selection.channel.deliver(phone, code, purpose)\|purpose === OtpPurpose.ADMIN_LOGIN ? \"ADMIN_SIGN_IN\" : \"PUBLIC\"" 05b3ca83c -- backend/src/modules/identity/internal/auth/auth.service.ts
+read: auth.service.ts:3121-3180 (requestAdminPasswordReset), :2399-2460 (issueOtp), auth.controller.ts:321-341 (the three public routes)

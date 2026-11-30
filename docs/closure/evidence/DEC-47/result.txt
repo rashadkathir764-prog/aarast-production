@@ -1,0 +1,8 @@
+date: 2026-11-30, base 05b3ca83c
+05b3ca83c:backend/prisma/schema/guests.prisma:46:  rsvpTokenHash          String?               @unique
+05b3ca83c:backend/prisma/schema/collaboration.prisma:214:  tokenHash            String                   @unique
+05b3ca83c:backend/prisma/schema/collaboration.prisma:205:model PlanInvite {
+05b3ca83c:backend/prisma/schema/guests.prisma:28:model Guest {
+reading:
+- The guest's link is one hash column on the guest's own row (Guest.rsvpTokenHash, guests.prisma:46). The file DEC-47 and RA-MO-218 cite, invite-access.repository.ts, reads PlanInvite.tokenHash (collaboration.prisma:205, :214), the participant's invitation, not the guest's link. The conclusion stands (the server keeps a hash, never the link), but the table is the wrong one.
+- Option (a) (the old and the new link both alive for a while) therefore needs a second hash column or a table, with a migration; option (b) (the sending phone keeps the link it issued and sends it again) needs no change on the server.

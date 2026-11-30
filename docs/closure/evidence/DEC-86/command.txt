@@ -1,0 +1,10 @@
+# DEC-86 (Q-12): numbers from the Gulf. Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-86/command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-86/result.txt
+C=05b3ca83c
+git show $C:docs/project/DECISIONS.md | grep -n '' | sed -n '116p' | grep -o '(Q-12)[^(]*'
+git show $C:docs/archive/DESIGN_STATUS.md | grep -n '' | sed -n '183p'
+git show $C:backend/src/shared-kernel/phone/phone-normalizer.ts | grep -n '' | sed -n '19,43p;62,76p;100,117p'
+git show $C:mobile/lib/core/phone/yemeni_phone_normalizer.dart | grep -n '' | sed -n '40,56p'
+git show $C:backend/prisma/schema/identity.prisma | grep -n '' | sed -n '73p'
+git grep -l "+966\|00966\|+971" $C -- backend/test
+echo "exit=$?"

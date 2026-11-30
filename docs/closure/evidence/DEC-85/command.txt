@@ -1,0 +1,11 @@
+# DEC-85 (NEW-504): the rule for the wedding-map link. Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-85/command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-85/result.txt
+C=05b3ca83c
+git grep -n "isAcceptableMapUrl\|isAcceptableEventMapUrl" $C -- backend/src
+git show $C:backend/src/modules/guests/domain/invitation-card.ts | grep -n '' | sed -n '167,175p'
+git show $C:backend/src/modules/planning/domain/plan-event-rules.ts | grep -n '' | sed -n '39,49p'
+git show $C:backend/src/guests/guest-rsvp.service.ts | grep -n '' | sed -n '401p;843,848p'
+git show $C:backend/src/wedding-plans/plan-events.service.ts | grep -n '' | sed -n '275,279p'
+git show $C:mobile/lib/features/wedding_day/widgets/plan_event_sheet.dart | grep -n '' | sed -n '154,161p;401p'
+git show $C:deploy/public-site/rsvp.js | grep -n '' | sed -n '169,171p;293,297p;342,346p'
+git show $C:deploy/public-site/rsvp-page.test.mjs | grep -n '' | sed -n '336,342p'

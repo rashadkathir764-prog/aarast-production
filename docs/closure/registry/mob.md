@@ -68,14 +68,14 @@
 
 ### MOB-05: Chat messages and provider offers written offline sit in plaintext SharedPreferences
 - الجزء: الجوال
-- الخطورة: متوسطة
+- الخطورة: منخفضة
 - الحالة: أُصلحت ولم يكتمل التحقق
 - حالة الإنتاج: قائمة في الإنتاج
 - المصدر: sources/agent-reports/mob.txt (السطر 17)
 - الملفات: `mobile/lib/core/storage/sealed_queue_store.dart`, `mobile/lib/features/chat/data/chat_outbox.dart`, `mobile/lib/features/provider_portal/data/provider_offer_queue.dart`, `mobile/lib/main.dart:215-226`
 - السبب الجذري: الطابوران كانا يكتبان JSON خامًا في SharedPreferences.
 - الحل الجذري: الحفظ f0fab894b (غير منشور): الطابوران في المخزن الآمن، وما تركه الإصدار القديم يُختم عند أول تشغيل ثم يُزال.
-- الدليل: أُعيد التشغيل في 2026-11-30 على 05b3ca83c: `flutter test test/features/more/side_outboxes_test.dart test/features/provider_portal/provider_offline_test.dart test/features/chat/chat_provider_reliability_test.dart` ضمن التشغيل (`+146 All tests passed`) ومنها «MOB-05: a waiting message is sealed, never in plain preferences» و«what an older version left in plain preferences is sealed». لم تُجرَّب ترقية حقيقية على جهاز (انظر NEW-05). evidence/MOB-03/result.txt.
+- الدليل: أُعيد التشغيل في 2026-11-30 على 05b3ca83c: `flutter test test/features/more/side_outboxes_test.dart test/features/provider_portal/provider_offline_test.dart test/features/chat/chat_provider_reliability_test.dart` ضمن التشغيل (`+146 All tests passed`) ومنها «MOB-05: a waiting message is sealed, never in plain preferences» و«what an older version left in plain preferences is sealed». لم تُجرَّب ترقية حقيقية على جهاز (انظر NEW-05). evidence/MOB-03/result.txt. أساس الخطورة «منخفضة» (القاعدة E، حكم المنسّق 2026-11-30، وكانت «متوسطة» بدرجة الوكيل وحدها): قراءة الطابورين تحتاج الوصول إلى ملفات التطبيق، أي جوالًا مكسور الحماية أو مسروقًا مفتوحًا، والنسخ الاحتياطي مقفل (`mobile/android/app/src/main/AndroidManifest.xml:11`)، كما في `docs/closure/LIVE_RISKS.md` قسم MOB-05.
 - إثبات الإغلاق: على جهاز بعد إرسال دون شبكة: لا مفتاح `aarast_chat_outbox:` في `shared_prefs/*.xml`، وترقية من نسخة قديمة تحمل رسائل منتظرة تنتقل ولا تضيع.
 - المرحلة: P-MOB
 - معيار القبول: لا نص رسالة ولا سعر عرض في ملفات `shared_prefs` بعد إرسال دون شبكة ولا بعد ترقية.
@@ -310,7 +310,7 @@
 - الجزء: الفحوص
 - الخطورة: حرجة
 - الحالة: أُصلحت جزئيًا
-- حالة الإنتاج: قائمة في الإنتاج
+- حالة الإنتاج: لا تنطبق
 - المصدر: sources/agent-reports/test.txt (السطر 31)
 - الملفات: `mobile/lib/features/finance/widgets/money_cover_words.dart:75-76`, `mobile/test/features/finance/money_cover_tag_test.dart`, `mobile/test/features/finance/money_terms_test.dart`
 - السبب الجذري: اختبار كُتب لنموذج مشترك لم تعتمده الشاشات.
@@ -326,7 +326,7 @@
 - الجزء: الفحوص
 - الخطورة: عالية
 - الحالة: أُصلحت ولم يكتمل التحقق
-- حالة الإنتاج: قائمة في الإنتاج
+- حالة الإنتاج: لا تنطبق
 - المصدر: sources/agent-reports/test.txt (السطر 34)
 - الملفات: `mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart:415-437`, `mobile/test/features/finance/money_cover_tag_test.dart`, `mobile/test/features/wedding_plans/dashboard_money_card_figures_test.dart`
 - السبب الجذري: الاختبارات أدنى من تركيب الشاشة نفسها.
@@ -342,7 +342,7 @@
 - الجزء: الفحوص
 - الخطورة: عالية
 - الحالة: أُصلحت جزئيًا
-- حالة الإنتاج: قائمة في الإنتاج
+- حالة الإنتاج: لا تنطبق
 - المصدر: sources/agent-reports/test.txt (السطر 36)
 - الملفات: `mobile/lib/core/offline/local_database_mobile.dart:432-451`, `mobile/integration_test/offline_queue_sqlite_android_test.dart`, `mobile/test/offline/plan_money_wipe_test.dart`
 - السبب الجذري: تنفيذان لعقد واحد، يُختبر أحدهما.

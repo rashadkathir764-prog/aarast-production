@@ -1,0 +1,2 @@
+05b3ca83c971e92d7b63d78769df9ad6a2433d62
+Production for the server (decision of 2026-11-29, LIVE_RISKS.md and NEW-502): a3e6fe82da7f20f54b38192b12210c52e412132f

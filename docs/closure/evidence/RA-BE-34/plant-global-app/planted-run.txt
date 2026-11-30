@@ -1,0 +1,102 @@
+[Nest] 1668  - 11/30/2026, 8:43:36 PM    WARN [InvitationDeliveryService] Object(2) {
+  event: 'invitation_delivery_failed',
+  outcome: 'rejected'
+}
+[Nest] 1668  - 11/30/2026, 8:43:36 PM    WARN [InvitationDeliveryService] Object(2) {
+  event: 'invitation_delivery_failed',
+  outcome: 'rejected'
+}
+[Nest] 1668  - 11/30/2026, 8:43:36 PM    WARN [InvitationDeliveryService] Object(2) {
+  event: 'invitation_delivery_failed',
+  outcome: 'uncertain'
+}
+[Nest] 1668  - 11/30/2026, 8:43:36 PM    WARN [InvitationDeliveryService] Object(2) {
+  event: 'invitation_delivery_failed',
+  outcome: 'uncertain'
+}
+[Nest] 1668  - 11/30/2026, 8:43:36 PM    WARN [InvitationDeliveryService] Object(2) {
+  event: 'invitation_delivery_failed',
+  outcome: 'uncertain'
+}
+[Nest] 1668  - 11/30/2026, 8:43:36 PM    WARN [InvitationDeliveryService] Object(2) {
+  event: 'invitation_delivery_failed',
+  outcome: 'rejected'
+}
+✔ Aarast sends an invite through only the hardened transient OpenWA route (6.8011ms)
+✔ invite delivery maps explicit OpenWA outcomes without false success (2.4627ms)
+✔ invite delivery records an unexpected failure without logging private fields (0.2469ms)
+✔ invite delivery records a bounded not-attempted outcome without private labels (0.1917ms)
+✔ an invite past the day's message budget is not sent and reads as not sent (RA-BE-34) (0.6638ms)
+✔ invite delivery delegates the exact phone and message to the Identity port (0.1732ms)
+✔ invite delivery returns before token rendering and the port when delivery is unavailable (0.0962ms)
+✔ invite message is private, in one neutral Yemeni voice, and rejects an unsafe public origin (RA-BE-156, RA-OP-33) (0.3486ms)
+✔ the invite names only a clean first name and plan title, never a link someone typed in (0.1295ms)
+✔ invite OTP is sent only when the bearer token and canonical phone match (0.9659ms)
+✔ invite deletion during OTP issuance returns the private not-found contract (0.3144ms)
+✔ invite OTP verification stays bound to the exact private token (0.1632ms)
+✔ accepted invite OTP is limited to legacy accounts missing a real app password (0.3913ms)
+✔ invite OTP never dispatches for declined, cancelled, or expired links (0.2989ms)
+[Nest] 11600  - 11/30/2026, 8:43:36 PM   ERROR [SharingService] Object(1) {
+  event: 'invitation_delivery_persistence_failed'
+}
+[Nest] 11600  - 11/30/2026, 8:43:36 PM   ERROR [SharingService] Object(1) {
+  event: 'invitation_delivery_persistence_failed'
+}
+✔ owner may delegate every non-owner role (0.788ms)
+✔ manager and helper cannot mint finance authority they do not own (0.4922ms)
+✔ manager may delegate an editor role inside the manager ceiling (0.0883ms)
+✔ explicit finance plus invite delegation may be passed on but not enlarged (0.1311ms)
+✔ viewer with invite delegation can only create another viewer (0.1417ms)
+✔ invite creation returns one raw bearer while storage and lists expose no raw token (3.7172ms)
+✔ invite notification failure rolls back the invite and token fingerprint (0.4659ms)
+✔ a failed final delivery write returns the raw link while the durable invite remains PENDING (1.3511ms)
+✔ a failed final reissue write preserves the rotated raw link and PENDING recovery state (1.3207ms)
+✔ invite creation persists UNCERTAIN without claiming delivery (0.5308ms)
+✔ invite creation persists UNAVAILABLE without claiming delivery (0.3674ms)
+✔ final delivery persistence does not hide Error (0.3602ms)
+✔ final delivery persistence does not hide PrismaClientKnownRequestError (0.301ms)
+✔ invite creation fails closed when delegation is revoked before commit (0.2735ms)
+✔ invite target lookup prefers the exact canonical phone identity (0.411ms)
+✔ RA-BE-33: an invite tells the inviter only what the inviter typed (0.7733ms)
+✔ RA-BE-34: one sender gets a day's cap of invite messages; past it the invite stands with its link and nothing is sent (5.0228ms)
+✔ RA-BE-35: a number's next holder sees the invites made to the number, never those of the account that had it (0.8414ms)
+✔ RA-BE-36: only a partner passes the partner role on; a helper who may invite makes no bride or groom (0.15ms)
+✔ RA-BE-37: an invite is not accepted while the plan's owner waits out the account's deletion (0.8455ms)
+✔ RA-BE-41: the accept notice names the account as the app shows it, never a back-office name (1.0356ms)
+✔ Q-67: the gender the owner gives a participant is kept on the invite and the member (0.7521ms)
+✔ Q-67: an app from before sends no gender, and the participant has none (0.5413ms)
+✔ RA-BE-20: adding a participant by number says the same of every number and adds no one (0.2386ms)
+✔ RA-BE-42: nobody is added to a plan without accepting an invite, by account id either (0.148ms)
+✔ invite creation retries a serialization abort without duplicating its notification (25.0816ms)
+✔ concurrent creates for the same target leave exactly one pending invite (0.9171ms)
+✔ reissue returns a stable 429 contract during the sixty-second delivery cooldown (0.4481ms)
+✔ reissuing a pending invite rotates the bearer atomically and invalidates the old token (0.8612ms)
+✔ concurrent reissues rotate once and throttle the losing request (0.6436ms)
+✔ an old delivery completion cannot overwrite a newer rotated token attempt (1.3492ms)
+✔ cancelling during external delivery supersedes finalization and never re-presents the raw bearer (0.6147ms)
+✔ cancelling an invite claims only the still-pending row (0.4058ms)
+✔ cancelling loses safely when acceptance wins between read and claim (0.4392ms)
+✔ raw invite claims stay bound to the current token fingerprint (0.1272ms)
+✔ current-user invite context requires one live membership batch without rewriting accepted history (0.7838ms)
+✔ a lost invite-accept response can be retried without changing newer membership or duplicating notification (1.5976ms)
+✔ accepted invite contribution uses the persisted acceptance instant on the first write (0.2529ms)
+✔ decline is concurrent and lost-response idempotent only for the verified invitee (1.707ms)
+✔ member removal locks pending invitations before the target member and revokes every live identity match (1.4895ms)
+✔ reissue rejects historical invitations and delegated authority above the inviter ceiling (2.36ms)
+✔ reissue cannot raise a pending invite above a delegated inviter ceiling (0.8997ms)
+✔ invite create and reissue source contract stays transactional and authenticated (1.1802ms)
+✔ direct member creation writes nothing and notifies no one (0.3534ms)
+✔ invite delivery migration preserves unknown historical outcomes (0.7981ms)
+✔ J2-05: a VIEWER invite that asks to manage tasks is refused with VIEWER_CANNOT_EDIT and stores nothing (0.2043ms)
+✔ J2-05: a VIEWER invite reminded with a manage right is refused, and a HELPER invite keeps its rights (0.7412ms)
+✔ J2-11: inviting yourself, a member, the owner or a pending invitee is refused with a stable code (0.8002ms)
+✔ J2-13: a reminder near the end gives the invite its full time again (0.8285ms)
+✔ J2-02: the in-app notice opens the invite by id for the signed-in invitee, and the read says how it was opened (0.4342ms)
+ℹ tests 64
+ℹ suites 0
+ℹ pass 64
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5926.4465

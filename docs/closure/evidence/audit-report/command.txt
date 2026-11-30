@@ -1,0 +1,29 @@
+عدّ الأرقام التي يذكرها docs/closure/AUDIT_REPORT.md (المهمة 17 من المرحلة صفر)، 2026-11-30.
+
+البيئة: Git Bash على ويندوز، node. الفرع phase/audit-remediation-2026-11-29، والحفظ وحالة الملفات في base.txt.
+
+الأمر، من جذر المستودع بعد: cd /d/ && cd /d/projects/aarast
+   node docs/closure/evidence/audit-report/audit-counts.mjs 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/audit-report/result.txt
+الخروج 0. تشغيل واحد يقرأ كل الملفات دفعة واحدة، وresult.txt مخرجه كاملًا (sed يحذف المسافات في آخر الأسطر فقط).
+
+التحقق من أن result.txt هو المخرج نفسه:
+   node docs/closure/evidence/audit-report/audit-counts.mjs | sed 's/[[:space:]]*$//' | diff - docs/closure/evidence/audit-report/result.txt
+
+ما يقرؤه (قراءة وحدها، لا يكتب شيئًا):
+- docs/closure/registry/*.md بمحلل tools/registry-check.mjs نفسه (parseItemsDetailed): سطور الحالة والخطورة وحالة الإنتاج والجزء والدليل والحل الجذري والملفات. لا يقرأ سطر المرحلة.
+- docs/closure/requirements/*.md: سطرا الحكم وحالة المتطلب.
+- docs/closure/DECISIONS_PENDING.md: سطر حالة القرار.
+- docs/closure/ASPECTS.md: جدول الملخص.
+- docs/closure/LIVE_RISKS.md: جدول المخاطر القائمة على الخادم، وعناوين قسم التطبيق المثبت.
+- docs/closure/evidence/spec-fate-maps/{backend,prisma,mobile,admin}.md: عمود «الحالة» بسطر عناوينه.
+- docs/closure/evidence/registry-merge/fragments/review-round-commits.md: جدول الحفظات الاثنين والعشرين.
+- git (قراءة): log --diff-filter=A، وshow -s، وrev-list --count، وls-tree -r، وgrep على الحفظات، وshow <حفظ>:<ملف>.
+
+قواعد العد:
+- «يذكر حفظًا من الجولتين»: رمز حفظ (commitTokens من registry-check) في سطر الدليل أو الحل الجذري هو بادئة لحفظ من
+  git rev-list a3e6fe82d..05b3ca83c، عدا 05b3ca83c نفسه، لأنه الحفظ الأساس الذي يذكره كل تحقق ولا يُصلح شيئًا.
+- القسم: كل بند في قسم واحد من أقسام التقرير بسطر «الجزء»، والخريطة SECTION_OF في السكربت. البنود بلا قسم: 0.
+- «تحمل عملًا»: الخطورة حرجة أو عالية، والحالة غير «أُصلحت وتحقق إصلاحها» و«مكررة» و«ثبت عدم صحتها».
+- الجرد: ملفات متتبعة في git عند كل حفظ (ls-tree)، والنماذج أسطر تبدأ بـ«model » تحت backend/prisma.
+
+ملاحظة: ملفات registry/*.md يعدّل فيها وكيل آخر سطر «المرحلة» وقت هذا التشغيل؛ السكربت لا يقرأ ذلك السطر، والحالات والخطورة لا تتغير.

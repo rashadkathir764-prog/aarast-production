@@ -1,0 +1,2 @@
+checked: table rows=21; sections=20; production ids=58; duplicates=31
+mismatches=0

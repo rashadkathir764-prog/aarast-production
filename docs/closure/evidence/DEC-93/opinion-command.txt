@@ -1,0 +1,8 @@
+# DEC-93, independent opinion: the reason given for Q-21's completion, and expected (promised) money that is reminded on an archived plan but cannot be marked received there. Read-only reads of 05b3ca83c, 2026-11-30. Not tried on an archived plan.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-93/opinion-command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-93/opinion-result.txt
+C=05b3ca83c
+git show $C:mobile/lib/features/finance/providers/finance_provider.dart | grep -n '' | sed -n '114,120p'
+git show $C:backend/src/modules/collaboration/public/collaboration-permission.port.ts | grep -n '' | sed -n '236,240p'
+git show $C:backend/src/notifications/notifications.service.ts | grep -n '' | sed -n '908,916p;928p;1148,1160p'
+git show $C:backend/src/modules/finance/infrastructure/finance-port.service.ts | grep -n '' | sed -n '765,775p'
+git show $C:backend/src/money/funding-sources.service.ts | grep -n '' | sed -n '168,170p;303,308p;346,358p'

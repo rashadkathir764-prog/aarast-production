@@ -1,0 +1,9 @@
+# DEC-89, independent opinion: the reminder exists inside the app, the «ذكّرني» control does not know the phone lacks push, and the home card can be hidden. Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-89/opinion-command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-89/opinion-result.txt
+C=05b3ca83c
+git show $C:backend/src/notifications/plan-reminders.ts | grep -n '' | sed -n '96,110p;119p'
+git grep -n "export function paymentDueNotice" $C -- backend/src/notifications/plan-reminders.ts
+git grep -n "unavailableOnThisPhone" $C -- mobile/lib
+git show $C:mobile/lib/features/tasks/screens/task_details_screen.dart | grep -n '' | sed -n '347p;370,372p'
+git show $C:mobile/lib/features/wedding_plans/widgets/push_off_card.dart | grep -n '' | sed -n '94,101p'
+git show $C:mobile/lib/core/preferences/device_preferences.dart | grep -n '' | sed -n '84,96p'

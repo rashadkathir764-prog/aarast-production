@@ -1,0 +1,88 @@
++ C=05b3ca83c
++ git show 05b3ca83c:backend/src/shared-kernel/phone/phone-normalizer.ts
++ grep -n ''
++ sed -n '34,42p;106,116p'
+34:    if (digits.length < 7 || digits.length > 15) {
+35:      throw this.invalidPhone(field);
+36:    }
+37:
+38:    if (compact.startsWith('+') || compact.startsWith('00')) {
+39:      return `+${digits}`;
+40:    }
+41:
+42:    return digits;
+106:    if (compact.startsWith('+967') || compact.startsWith('00967')) {
+107:      local = digits.slice(3);
+108:    } else if (digits.startsWith('967')) {
+109:      local = digits.slice(3);
+110:    } else if (digits.length === 10 && digits.startsWith('0')) {
+111:      local = digits.slice(1);
+112:    } else if (digits.length === 9) {
+113:      local = digits;
+114:    }
+115:
+116:    return local?.length === 8 || local?.length === 9 ? local : null;
++ git show 05b3ca83c:mobile/lib/core/phone/phone_number_utils.dart
++ grep -n ''
++ sed -n 196,203p
+196:    } else if (digits.length == 9) {
+197:      local = digits;
+198:    }
+199:
+200:    if (local == null || local.length != 9 || !local.startsWith('7')) {
+201:      return null;
+202:    }
+203:    return local;
++ git show 05b3ca83c:backend/src/modules/identity/api/auth-dto/request-otp.dto.ts
++ grep -n ''
+1:import { OtpPurpose } from '@prisma/client';
+2:import { IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+3:
+4:export class RequestOtpDto {
+5:  @IsString()
+6:  @IsNotEmpty()
+7:  @MaxLength(40)
+8:  phone!: string;
+9:
+10:  @IsIn([
+11:    OtpPurpose.REGISTER,
+12:    OtpPurpose.LOGIN,
+13:    OtpPurpose.VERIFY_PHONE,
+14:    OtpPurpose.RESET_PASSWORD,
+15:  ])
+16:  purpose!: OtpPurpose;
+17:}
++ git show 05b3ca83c:backend/src/modules/identity/internal/auth/auth.service.ts
++ grep -n ''
++ sed -n '2351,2356p;2366,2371p'
+2351:  async requestOtp(
+2352:    dto: RequestOtpDto,
+2353:    context: OtpDispatchContext = {},
+2354:  ): Promise<OtpRequestResponse> {
+2355:    const phone = PhoneNormalizer.normalizeRequired(dto.phone);
+2356:    const purpose = dto.purpose;
+2366:    const { otpId: _otpId, ...response } = await this.issueOtp(
+2367:      phone,
+2368:      purpose,
+2369:      context,
+2370:    );
+2371:    return response;
++ git grep -n 967 05b3ca83c -- backend/src/platform/otp-transport backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts
++ echo 'country check in the sending path: exit=1'
+country check in the sending path: exit=1
++ git grep -n 'CHECK.*phone\|phone.*CHECK' 05b3ca83c -- backend/prisma/migrations
+05b3ca83c:backend/prisma/migrations/20260726030000_enforce_unique_guest_phone/migration.sql:143:  CHECK ("phone" IS NOT DISTINCT FROM "normalizedPhone");
++ echo 'phone CHECK constraint in migrations: exit=0'
+phone CHECK constraint in migrations: exit=0
++ git diff --quiet 05b3ca83c HEAD -- backend/src/shared-kernel/phone
++ echo 'normalizer on the branch same as base: exit=0'
+normalizer on the branch same as base: exit=0
++ cd backend
++ TS_NODE_TRANSPILE_ONLY=1
++ node -r ts-node/register -e 'const { PhoneNormalizer } = require("./src/shared-kernel/phone/phone-normalizer.ts"); for (const v of ["+9665012345678", "009715012345678", "0501234567", "501234567", "9665012345678", "12345678"]) { let out; try { out = PhoneNormalizer.normalizeRequired(v); } catch (e) { out = "refused: " + e.message; } if (out.startsWith("+967")) out = "+967 then " + (out.length - 4) + " digits, first " + out[4]; console.log(v, "->", out); }'
++9665012345678 -> +9665012345678
+009715012345678 -> +9715012345678
+0501234567 -> +967 then 9 digits, first 5
+501234567 -> +967 then 9 digits, first 5
+9665012345678 -> 9665012345678
+12345678 -> 12345678

@@ -1,0 +1,16 @@
+# DEC-90, independent opinion: where B-43 is named, where it came from, and the sales-model lines the condensed DECISIONS.md dropped. Read-only reads of 05b3ca83c and of two ancestors of it (a913ff9d, 2026-10-24; c1f67bd8^ = the last DECISIONS.md before "keep only the present", 2026-11-01), 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-90/opinion-command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-90/opinion-result.txt
+C=05b3ca83c
+git grep -n "B-43" $C -- docs | cut -c1-160
+git grep -c "B-43" $C -- backend/src admin-web/src
+git grep -n "B-43" $C -- docs/project/DECISIONS.md; echo "B-43 in DECISIONS.md today: exit=$?"
+git show $C:docs/project/PRODUCT.md | grep -n '' | sed -n '20p'
+git merge-base --is-ancestor a913ff9d $C; echo "a913ff9d ancestor of base: exit=$?"
+git show a913ff9d:docs/superpowers/plans/2026-10-25-provider-backend-changes.md | grep -n '' | sed -n '25p;466p'
+git ls-tree -r --name-only $C -- docs/superpowers/plans/2026-10-25-provider-backend-changes.md | wc -l
+git merge-base --is-ancestor c1f67bd8 $C; echo "c1f67bd8 ancestor of base: exit=$?"
+git log -1 --format='%h %ad %s' --date=short c1f67bd8
+git show c1f67bd8^:docs/project/DECISIONS.md | grep -n '' | sed -n '438p'
+git show c1f67bd8^:docs/project/DECISIONS.md | sed -n '475p' | grep -o 'V1 scope:\*\* the sales model (packages and featured visibility) is in V1, switched on manually by the admin'
+git show c1f67bd8^:docs/project/DECISIONS.md | sed -n '485p' | grep -o "Plans (Claude's call, delegated):\*\*[^*]*"
+git show $C:docs/project/DECISIONS.md | grep -n '' | sed -n '23p'

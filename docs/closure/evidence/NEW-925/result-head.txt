@@ -1,0 +1,33 @@
+checked: table rows=21; sections=20; production ids=59; duplicates=31
+severity, table row (line 92) MONEY-01: LIVE_RISKS متوسطة registry عالية
+severity, table row (line 101) CODE-04: LIVE_RISKS منخفضة registry متوسطة
+severity, table row (line 102) CODE-01: LIVE_RISKS منخفضة registry متوسطة
+severity, table row (line 103) CODE-09: LIVE_RISKS منخفضة registry متوسطة
+severity, table row (line 104) CODE-11: LIVE_RISKS منخفضة registry متوسطة
+severity, table row (line 105) REL-03: LIVE_RISKS منخفضة registry عالية
+severity, table row (line 343) MONEY-03: LIVE_RISKS متوسطة registry عالية
+severity, table row (line 343) MONEY-04: LIVE_RISKS متوسطة registry عالية
+severity, table row (line 344) MOB-01: LIVE_RISKS متوسطة registry حرجة
+severity, table row (line 345) MOB-03 MOB-04 MOB-06 MOB-07 MOB-08 MOB-16: LIVE_RISKS {"متوسطة":2,"منخفضة":4} registry {"متوسطة":5,"منخفضة":1}
+severity, table row (line 346) MOB-02: LIVE_RISKS منخفضة registry عالية
+severity, table row (line 347) MOB-05: LIVE_RISKS منخفضة registry متوسطة
+severity, section (line 158) MONEY-01: LIVE_RISKS متوسطة registry عالية
+severity, section (line 286) CODE-04: LIVE_RISKS منخفضة registry متوسطة
+severity, section (line 296) CODE-01: LIVE_RISKS منخفضة registry متوسطة
+severity, section (line 306) CODE-09: LIVE_RISKS منخفضة registry متوسطة
+severity, section (line 316) CODE-11: LIVE_RISKS منخفضة registry متوسطة
+severity, section (line 332) REL-03: LIVE_RISKS منخفضة registry عالية
+severity, section (line 364) MONEY-03: LIVE_RISKS متوسطة registry عالية
+severity, section (line 364) MONEY-04: LIVE_RISKS متوسطة registry عالية
+severity, section (line 380) MOB-01: LIVE_RISKS متوسطة registry حرجة
+severity, section (line 411) MOB-02: LIVE_RISKS منخفضة registry عالية
+severity, section (line 423) MOB-05: LIVE_RISKS منخفضة registry متوسطة
+production (line 637) CODE-03: LIVE_RISKS لم يُتحقق منها registry لا تنطبق
+production (line 638) TEST-01: LIVE_RISKS لا تنطبق registry قائمة في الإنتاج
+production (line 638) TEST-04: LIVE_RISKS لا تنطبق registry قائمة في الإنتاج
+production (line 638) TEST-06: LIVE_RISKS لا تنطبق registry قائمة في الإنتاج
+production (line 641) DOC-04: LIVE_RISKS لا تنطبق registry قائمة في الإنتاج
+duplicate RA-MO-41 (متوسطة) graver than original RA-MO-179 (منخفضة)
+duplicate RA-OP-03 (حرجة) graver than original REL-08 (عالية)
+duplicate RA-ST-03 (حرجة) graver than original REL-09 (عالية)
+mismatches=31

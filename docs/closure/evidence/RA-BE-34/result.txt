@@ -1,0 +1,19 @@
+Summary of what ran on 2026-11-30 at 05b3ca83c (details in each file named)
+base-pass-run.txt: no plant: tests 64, pass 64, fail 0 (rc=0)
+
+plant-per-phone (limit 3 per number removed): rc=1, tests 64, pass 63, fail 1
+  failing: an invite past the day's message budget is not sent and reads as not sent (RA-BE-34)   [test/invite-delivery.test.ts:260, status DELIVERED where UNAVAILABLE was expected]
+  after revert: rc=0, pass 64, fail 0
+plant-sender-plan-cap (cap 20 removed): rc=1, tests 64, pass 63, fail 1
+  failing: RA-BE-34: one sender gets a day's cap of invite messages; past it the invite stands with its link and nothing is sent   [test/sharing-permission-ceiling.test.ts:774, 21 !== 20]
+  after revert: rc=0, pass 64, fail 0
+plant-global-app (limit 300 for the app removed): rc=0, tests 64, pass 64, fail 0
+  NO TEST FAILS. Also test/architecture-r6-sharing-otp-transport.test.ts with this plant: 18 of 18 pass.
+  after revert: rc=0, pass 64, fail 0
+  cause: nothing in backend/test names TRANSIENT_DAILY_LIMIT or TRANSIENT_GLOBAL_DAY; quotaDatabase() in invite-delivery.test.ts answers every policy with the same count (at most 4), far under 300
+Informational (not part of the limits' proof):
+  plant-sender-only-info: pass 64, fail 0 (plan half of "sender or plan" not told apart)
+  plant-plan-only-info: pass 64, fail 0 (sender half not told apart)
+  plant-phone-subject-info (all numbers share one counter subject): pass 64, fail 0 (the per-number scope is not proven: the counter is a fake that returns a given count)
+
+Worktree removed afterwards (git worktree remove); main tree untouched.

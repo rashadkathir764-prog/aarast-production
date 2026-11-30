@@ -1,0 +1,11 @@
+# DEC-86, independent opinion: what the server does with foreign and Gulf-local numbers, and whether the code-sending path checks the country. Read-only reads of 05b3ca83c, and one run of the server's own normalizer (unchanged on the branch), 2026-11-30. Sample numbers are made up, given ten digits after a Gulf code so the leak scan does not read them as real numbers, and a result in +967 is printed as its length and first digit.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-86/opinion-command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-86/opinion-result.txt
+C=05b3ca83c
+git show $C:backend/src/shared-kernel/phone/phone-normalizer.ts | grep -n '' | sed -n '34,42p;106,116p'
+git show $C:mobile/lib/core/phone/phone_number_utils.dart | grep -n '' | sed -n '196,203p'
+git show $C:backend/src/modules/identity/api/auth-dto/request-otp.dto.ts | grep -n ''
+git show $C:backend/src/modules/identity/internal/auth/auth.service.ts | grep -n '' | sed -n '2351,2356p;2366,2371p'
+git grep -n "967" $C -- backend/src/platform/otp-transport backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts; echo "country check in the sending path: exit=$?"
+git grep -n "CHECK.*phone\|phone.*CHECK" $C -- backend/prisma/migrations; echo "phone CHECK constraint in migrations: exit=$?"
+git diff --quiet $C HEAD -- backend/src/shared-kernel/phone; echo "normalizer on the branch same as base: exit=$?"
+(cd backend && TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register -e 'const { PhoneNormalizer } = require("./src/shared-kernel/phone/phone-normalizer.ts"); for (const v of ["+9665012345678", "009715012345678", "0501234567", "501234567", "9665012345678", "12345678"]) { let out; try { out = PhoneNormalizer.normalizeRequired(v); } catch (e) { out = "refused: " + e.message; } if (out.startsWith("+967")) out = "+967 then " + (out.length - 4) + " digits, first " + out[4]; console.log(v, "->", out); }')

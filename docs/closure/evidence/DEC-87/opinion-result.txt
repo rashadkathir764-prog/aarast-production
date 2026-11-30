@@ -1,0 +1,30 @@
++ C=05b3ca83c
++ git grep -n 'READ_NOTIFICATION_RETENTION_DAYS = \|CHAT_MESSAGE_RETENTION_YEARS = \|FAILED_RETENTION_DAYS = \|ERASED_ACCOUNT_LIST_DAYS = \|EXPIRED_INVITE_RETENTION_DAYS = \|ADMIN_AUDIT_RETENTION_YEARS = ' 05b3ca83c -- backend/src
+05b3ca83c:backend/src/modules/backoffice/infrastructure/admin-audit-retention.scheduler.ts:7:export const ADMIN_AUDIT_RETENTION_YEARS = 2;
+05b3ca83c:backend/src/modules/collaboration/infrastructure/plan-invite-retention.scheduler.ts:7:export const EXPIRED_INVITE_RETENTION_DAYS = 90;
+05b3ca83c:backend/src/modules/identity/infrastructure/account-erasure.repository.ts:19:export const ERASED_ACCOUNT_LIST_DAYS = 120;
+05b3ca83c:backend/src/modules/messaging/infrastructure/chat-retention.scheduler.ts:12:export const CHAT_MESSAGE_RETENTION_YEARS = 2;
+05b3ca83c:backend/src/modules/notifications/infrastructure/notifications-retention.scheduler.ts:7:export const READ_NOTIFICATION_RETENTION_DAYS = 180;
+05b3ca83c:backend/src/platform/outbox/outbox-cleanup.scheduler.ts:8:export const FAILED_RETENTION_DAYS = 30;
++ git show 05b3ca83c:deploy/public-site/privacy.html
++ grep -n ''
++ sed -n '145,151p;160,164p;194,196p'
+145:          <li>الدعوات التي انتهت ولم تُقبل: 90 يومًا بعد انتهائها.</li>
+146:          <li>التنبيهات المقروءة: 180 يومًا بعد قراءتها.</li>
+147:          <li>سجل تدقيق الإدارة: سنتان.</li>
+148:          <li>الرسائل التي فشل إرسالها من الخادم: 30 يومًا.</li>
+149:          <li>
+150:            رسائل المحادثات مع المزوّدين وصورها: سنتان بعد آخر نشاط في المحادثة، ثم
+151:            نحذف الرسائل وتبقى المحادثة فارغة.
+160:        <p>
+161:          ما سجّله مشارك في خطة غيره يبقى في تلك الخطة إذا حذف حسابه: إيصالاته على
+162:          تكاليفها تبقى باسم «عضو سابق»، ورسائله في محادثاتها تبقى بلا اسم. وإذا
+163:          حذف مزوّد خدمة حسابه تبقى محادثات عملائه وعروضه لهم للقراءة فقط باسم
+164:          «مزود محذوف»، بلا رقمه أو صوره أو خدماته.
+194:          نحتفظ فقط بسجل مساهمات محدود ومنزوع الربط بالحساب الحي لحماية سلامة
+195:          الخطط المشتركة، وبإيصال حذف مجهول لا يحتوي معرّف المستخدم السابق أو
+196:          معرّف الطلب. لا يحتوي سجل المساهمات رقم الهاتف أو البريد أو الرموز أو
++ git show 05b3ca83c:docs/project/DECISIONS.md
++ grep -n '^| D124 '
++ cut -c1-12
+97:| D124 |

@@ -1,0 +1,108 @@
++ C=05b3ca83c
++ git show 05b3ca83c:backend/src/modules/collaboration/internal/invite-access.service.ts
++ grep -n ''
++ sed -n 40,93p
+40:    if (!/^[A-Za-z0-9_-]{43}$/.test(cleanToken)) {
+41:      throw this.inviteNotFound();
+42:    }
+43:
+44:    const expectedTokenHash = createHash("sha256")
+45:      .update(cleanToken)
+46:      .digest("hex");
+47:    const now = new Date();
+48:    const invite = await findLiveInviteForOtp(
+49:      this.prisma,
+50:      expectedTokenHash,
+51:      phone,
+52:      now,
+53:    );
+54:    if (!invite) throw this.inviteNotFound();
+55:
+56:    // Whether the invited phone's account still needs its setup step is
+57:    // identity's decision; collaboration only learns the outcome.
+58:    const account = await this.users.findInviteAccountByPhoneVariants(
+59:      this.prisma,
+60:      PhoneNormalizer.lookupVariants(phone),
+61:    );
+62:    if (invite.acceptedAt) {
+63:      if (!account || account.appAccountActivated) {
+64:        throw this.inviteNotFound();
+65:      }
+66:      const existingMembership = await findInviteMembership(
+67:        this.prisma,
+68:        invite.weddingPlanId,
+69:        account.id,
+70:      );
+71:      if (!existingMembership) throw this.inviteNotFound();
+72:    }
+73:    const accountSetupRequired = !account || account.accountSetupRequired;
+74:    let otp;
+75:    try {
+76:      otp = await this.auth.requestInviteOtp(
+77:        phone,
+78:        invite.id,
+79:        expectedTokenHash,
+80:        context,
+81:        invite.acceptedAt !== null,
+82:      );
+83:    } catch (error) {
+84:      if (
+85:        error instanceof Prisma.PrismaClientKnownRequestError &&
+86:        error.code === "P2003"
+87:      ) {
+88:        throw this.inviteNotFound();
+89:      }
+90:      throw error;
+91:    }
+92:    return { ...otp, accountSetupRequired };
+93:  }
++ git show 05b3ca83c:mobile/lib/features/auth/data/auth_repository.dart
++ grep -n ''
++ sed -n 411,430p
+411:  Future<OtpRequestResult> requestInviteOtp({
+412:    required String token,
+413:    required String phone,
+414:  }) async {
+415:    final normalizedPhone = normalizeYemeniPhone(phone);
+416:    final json = await _apiClient.postJsonWithReceiveTimeout(
+417:      '/api/v1/invites/${Uri.encodeComponent(token)}/request-otp',
+418:      {'phone': normalizedPhone},
+419:      receiveTimeout: _otpDeliveryReceiveTimeout,
+420:    );
+421:    if (json['accountSetupRequired'] is! bool) {
+422:      throw ApiException(
+423:        ReaderVoice.say(
+424:          'الخلل من عندنا. أعد المحاولة.',
+425:          'الخلل من عندنا. أعيدي المحاولة.',
+426:        ),
+427:      );
+428:    }
+429:    return OtpRequestResult.fromJson(json);
+430:  }
++ git show 05b3ca83c:mobile/lib/features/sharing/screens/invite_decision_screen.dart
++ grep -n ''
++ sed -n '165,172p;259,268p;556,558p'
+165:    _codePhone = normalizeOptionalYemeniPhone(phone);
+166:    _otpController.clear();
+167:    final needsName =
+168:        result.accountSetupRequired && _nameController.text.trim().isEmpty;
+169:    setState(() {
+170:      _accountSetupRequired = result.accountSetupRequired;
+171:      // A first visit needs a name for the account: asked here, before
+172:      // the code is typed, so the same code makes the account.
+259:    if (!success) {
+260:      setState(() {
+261:        _isVerifying = false;
+262:        _otpFieldState = AarastOtpFieldState.error;
+263:        if (auth.errorCode == 'INVITE_ACCOUNT_SETUP_REQUIRED') {
+264:          _accountSetupRequired = true;
+265:          // With a name already given, only an admin's number still needs
+266:          // more (a password), which this screen does not take.
+267:          _nameError = _nameController.text.trim().isEmpty
+268:              ? _nameRequired
+556:      // p02: the name is asked only once the server says this number has
+557:      // no account; «لو هذا أول دخول» was put to everyone, old users too.
+558:      if (_accountSetupRequired) ...[
++ git grep -n accountSetupRequired 05b3ca83c -- deploy/public-site admin-web/src
++ echo exit=1
+exit=1

@@ -1,0 +1,44 @@
++ C=05b3ca83c
++ git show 05b3ca83c:mobile/lib/core/push/push_notifications_controller.dart
++ grep -n ''
++ sed -n 115,120p
+115:  /// RA-MO-359: push cannot work on this phone: it has no Google services
+116:  /// (a Huawei phone). Said by the home's card, so the reader knows alerts
+117:  /// stay in the app. A registration that failed is not this: it fails
+118:  /// without a network on any phone and is tried again
+119:  /// ([PushPhoneState.notLinked]).
+120:  bool get unavailableOnThisPhone => _noGoogleServices;
++ git show 05b3ca83c:mobile/lib/features/wedding_plans/widgets/push_off_card.dart
++ grep -n ''
++ sed -n '95,97p;120,135p'
+95:    final unavailable = context.select<PushNotificationsController?, bool>(
+96:      (push) => push?.unavailableOnThisPhone ?? false,
+97:    );
+120:                Text(
+121:                  unavailable
+122:                      ? 'إشعارات الجوال لا تعمل هنا'
+123:                      : 'الإشعارات مغلقة',
+124:                  style: JourneyType.of(
+125:                    JourneyType.lead,
+126:                    weight: JourneyType.bold,
+127:                  ),
+128:                ),
+129:                const SizedBox(height: AarastV3Space.half),
+130:                Text(
+131:                  unavailable
+132:                      ? 'جوالك لا يدعم إشعارات الجوال (خدمات جوجل)، '
+133:                            'فإشعاراتك تظهر داخل اعّرست.'
+134:                      : 'لن يصلك موعد دفعة ولا ردّ مزوّد. '
+135:                            '${context.say('فعّلها', 'فعّليها')} من إعدادات الجوال.',
++ git show 05b3ca83c:mobile/lib/features/tasks/providers/task_timeline_provider.dart
++ grep -n ''
++ sed -n 564p
+564:  /// G36: sets or clears the task's «ذكّرني» time; the server reminds then.
++ git grep -n flutter_local_notifications 05b3ca83c -- mobile/pubspec.yaml
+05b3ca83c:mobile/pubspec.yaml:58:  flutter_local_notifications: 22.3.3
++ git grep -n zonedSchedule 05b3ca83c -- mobile/lib
++ echo exit=1
+exit=1
++ git grep -n 'SCHEDULE_EXACT_ALARM\|USE_EXACT_ALARM' 05b3ca83c -- mobile/android
++ echo exit=1
+exit=1

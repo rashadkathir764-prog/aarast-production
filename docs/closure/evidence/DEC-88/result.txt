@@ -1,0 +1,75 @@
++ C=05b3ca83c
++ git show 05b3ca83c:backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts
++ grep -n ''
++ sed -n 69,84p
+69:
+70:  async detachUserInTransaction(
+71:    tx: Prisma.TransactionClient,
+72:    userId: string,
+73:  ): Promise<void> {
+74:    await tx.contributorTenure.updateMany({
+75:      where: { actorUserId: userId },
+76:      data: { actorUserId: null },
+77:    });
+78:    await tx.sharedMember.deleteMany({ where: { userId } });
+79:    await tx.planInvite.deleteMany({ where: { inviterUserId: userId } });
+80:    await tx.planInvite.updateMany({
+81:      where: { inviteeUserId: userId },
+82:      data: { inviteeUserId: null },
+83:    });
+84:  }
++ git show 05b3ca83c:backend/prisma/schema/collaboration.prisma
++ grep -n ''
++ sed -n 205,235p
+205:model PlanInvite {
+206:  id                   String                   @id @default(cuid())
+207:  weddingPlanId        String
+208:  inviterUserId        String
+209:  inviteeUserId        String?
+210:  name                 String?
+211:  phone                String?
+212:  normalizedPhone      String?
+213:  email                String?
+214:  tokenHash            String                   @unique
+215:  role                 SharedMemberRole         @default(VIEWER)
+216:  canViewMoney         Boolean                  @default(false)
+217:  canEditPlan          Boolean                  @default(false)
+218:  canManageTasks       Boolean                  @default(false)
+219:  canManageGuests      Boolean                  @default(false)
+220:  canManageProviders   Boolean                  @default(false)
+221:  canInviteMembers     Boolean                  @default(false)
+222:  canManageMoney       Boolean                  @default(false)
+223:  receiveNotifications Boolean                  @default(true)
+224:  gender               ParticipantGender?
+225:  expiresAt            DateTime
+226:  acceptedAt           DateTime?
+227:  declinedAt           DateTime?
+228:  revokedAt            DateTime?
+229:  deliveryStatus       PlanInviteDeliveryStatus @default(UNKNOWN)
+230:  deliveryAttemptedAt  DateTime?
+231:  createdAt            DateTime                 @default(now())
+232:  updatedAt            DateTime                 @updatedAt
+233:  weddingPlan          WeddingPlan              @relation(fields: [weddingPlanId], references: [id], onDelete: Restrict)
+234:  inviter              User                     @relation("PlanInviteInviter", fields: [inviterUserId], references: [id], onDelete: Cascade)
+235:  invitee              User?                    @relation("PlanInviteInvitee", fields: [inviteeUserId], references: [id], onDelete: SetNull)
++ git show 05b3ca83c:docs/project/DECISIONS.md
++ grep -n ''
++ sed -n 116p
++ grep -o '(Q-22)[^(]*'
+(Q-22) ما سجّله مشارك حُذف حسابه يبقى في الخطة باسمه.
++ git show 05b3ca83c:backend/src/modules/identity/internal/profile/erasure-graph.ts
++ grep -n ''
++ sed -n 55,67p
+55:  // Receipts (V1 checklist 4.4): those of the erased plans and of the
+56:  // account's private costs go with their files. RA-BE-178 (D112): one it
+57:  // uploaded on another person's cost stays, from «عضو سابق».
+58:  const receiptIds = await ports.finance.listErasedReceiptIdsInTransaction(
+59:    tx,
+60:    planIds,
+61:    userId,
+62:  );
+63:  await ports.mediaStorage.scheduleCostReceiptDeletion(receiptIds, tx);
+64:  await ports.finance.deleteReceiptsInTransaction(tx, receiptIds);
+65:  if (userId !== null) {
+66:    await ports.finance.detachReceiptUploaderInTransaction(tx, userId);
+67:  }

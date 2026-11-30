@@ -1,0 +1,97 @@
++ C=05b3ca83c
++ git show 05b3ca83c:backend/src/modules/collaboration/internal/sharing.service.ts
++ grep -n ''
++ sed -n '1421,1424p;1445,1449p;1618,1625p'
+1421:      const revokedAt = new Date();
+1422:      const pendingInviteLocks = await this.repository.lockPendingInvitesForUser(
+1423:        tx, weddingPlanId, targetSeed.userId, normalizedPhone, revokedAt,
+1424:      );
+1445:      if (pendingInviteIds.length > 0) {
+1446:        const revokedInvites = await this.repository.revokePendingInvitesForUser(
+1447:          tx, weddingPlanId, existing.userId, normalizedPhone,
+1448:          pendingInviteIds, revokedAt,
+1449:        );
+1618:      const leftAt = new Date();
+1619:      await this.revokePendingInvitesForUserInTransaction(
+1620:        tx,
+1621:        weddingPlanId,
+1622:        currentUser.id,
+1623:        user.phone,
+1624:        leftAt,
+1625:      );
++ git show 05b3ca83c:backend/src/modules/collaboration/infrastructure/sharing.repository.ts
++ grep -n ''
++ sed -n '282,288p;301,316p'
+282:  lockPendingInvitesForUser(
+283:    tx: Prisma.TransactionClient, weddingPlanId: string,
+284:    userId: string, normalizedPhone: string | null, at: Date,
+285:  ) {
+286:    const targetPredicate = normalizedPhone
+287:      ? Prisma.sql`("inviterUserId" = ${userId} OR "inviteeUserId" = ${userId} OR "normalizedPhone" = ${normalizedPhone})`
+288:      : Prisma.sql`("inviterUserId" = ${userId} OR "inviteeUserId" = ${userId})`;
+301:  revokePendingInvitesForUser(
+302:    tx: Prisma.TransactionClient, weddingPlanId: string,
+303:    userId: string, normalizedPhone: string | null,
+304:    inviteIds: readonly string[], at: Date,
+305:  ) {
+306:    return tx.planInvite.updateMany({
+307:      where: {
+308:        id: { in: [...inviteIds] }, weddingPlanId,
+309:        acceptedAt: null, declinedAt: null, revokedAt: null, expiresAt: { gt: at },
+310:        OR: [
+311:          { inviterUserId: userId }, { inviteeUserId: userId },
+312:          ...(normalizedPhone ? [{ normalizedPhone }] : []),
+313:        ],
+314:      },
+315:      data: { revokedAt: at },
+316:    });
++ git show 05b3ca83c:backend/src/admin/admin.service.ts
++ grep -n ''
++ sed -n 925,935p
+925:      const updated = await this.owners.accounts.setAccountStatusInTransaction(
+926:        tx,
+927:        target.id,
+928:        UserStatus.DISABLED,
+929:      );
+930:      recordAdminAuditChange({ status: target.status }, { status: updated.status });
+931:      await this.owners.collaboration.revokeLiveInvitesIssuedByUserInTransaction(
+932:        tx,
+933:        target.id,
+934:        now,
+935:      );
++ git show 05b3ca83c:backend/src/modules/collaboration/infrastructure/permission.repository.ts
++ grep -n ''
++ sed -n 166,177p
+166:  revokeLiveInvitesIssuedByUser(tx: Client, inviterUserId: string, revokedAt: Date) {
+167:    return tx.planInvite.updateMany({
+168:      where: {
+169:        inviterUserId,
+170:        acceptedAt: null,
+171:        declinedAt: null,
+172:        revokedAt: null,
+173:        expiresAt: { gt: revokedAt },
+174:      },
+175:      data: { revokedAt },
+176:    });
+177:  }
++ git grep -n 'PlanInvite\b\|PlanInvite?\|PlanInvite\[\]\|planInviteId' 05b3ca83c -- backend/prisma/schema
+05b3ca83c:backend/prisma/schema/collaboration.prisma:205:model PlanInvite {
+05b3ca83c:backend/prisma/schema/identity.prisma:156:  sentPlanInvites              PlanInvite[]                  @relation("PlanInviteInviter")
+05b3ca83c:backend/prisma/schema/identity.prisma:157:  receivedPlanInvites          PlanInvite[]                  @relation("PlanInviteInvitee")
+05b3ca83c:backend/prisma/schema/identity.prisma:355:  planInviteId                String?
+05b3ca83c:backend/prisma/schema/identity.prisma:356:  planInvite                  PlanInvite?                  @relation(fields: [planInviteId], references: [id], onDelete: Cascade)
+05b3ca83c:backend/prisma/schema/identity.prisma:360:  @@index([planInviteId, purpose, consumedAt])
+05b3ca83c:backend/prisma/schema/planning.prisma:50:  planInvites             PlanInvite[]
++ git show 05b3ca83c:backend/src/modules/identity/internal/auth/auth.service.ts
++ grep -n ''
++ sed -n 3521,3530p
+3521:              const activeInvite = await this.collaboration.findLivePlanInvite(
+3522:                tx,
+3523:                {
+3524:                  id: data.planInviteId,
+3525:                  tokenHash: expectedInviteTokenHash,
+3526:                  normalizedPhone: data.phone,
+3527:                  now,
+3528:                  accepted: allowAcceptedCredentialRecovery,
+3529:                },
+3530:              );

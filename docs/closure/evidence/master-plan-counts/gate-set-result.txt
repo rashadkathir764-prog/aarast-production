@@ -1,0 +1,70 @@
+open critical and high items: 63; in the money/privacy set: 21
+
+the set (id severity phase | status | production | why)
+RA-BE-138 C P-MONEY | أُصلحت ولم يكتمل التحقق | مُصلحة في الإنتاج | money:المال
+RA-BE-63 H P-TEST | أُصلحت ولم يكتمل التحقق | مُصلحة في الإنتاج | money:اتفاق
+RA-MO-101 H P-RELEASE | أُصلحت ولم يكتمل التحقق | قائمة في الإنتاج | privacy:غير المشفرة
+RA-MO-142 H P-MONEY | أُصلحت ولم يكتمل التحقق | لم يُتحقق منها | money:المال
+RA-MO-168 H P-UX | أُصلحت جزئيًا | لم يُتحقق منها | money:اتفاق
+RA-MO-30 H P-MOB | أُصلحت ولم يكتمل التحقق | لم يُتحقق منها | extra:rewrites a queued add that may have reached the server; second funding source (NEW-921)
+RA-MO-314 C P-MONEY | أُصلحت ولم يكتمل التحقق | لم يُتحقق منها | money:المال
+RA-MO-321 H P-MONEY | أُصلحت ولم يكتمل التحقق | لم يُتحقق منها | money:مهر
+RA-MO-336 H P-MONEY | أُصلحت جزئيًا | لم يُتحقق منها | money:المال
+RA-MO-38 H P-MONEY | أُصلحت ولم يكتمل التحقق | لم يُتحقق منها | money:مال
+RA-MO-87 C P-MONEY | أُصلحت جزئيًا | لم يُتحقق منها | money:سلفة
+RA-MO-89 C P-MONEY | أُصلحت جزئيًا | لم يُتحقق منها | money:المال
+RA-MO-91 H P-MONEY | أُصلحت جزئيًا | لم يُتحقق منها | money:يدفع
+RA-ST-01 C P-RELEASE | متطلب خارجي | قائمة في الإنتاج | privacy:privacy
+RA-MO-243 H P-MOB | أُصلحت جزئيًا | قائمة في الإنتاج | privacy:صلاحية
+TEST-01 C P-TEST | أُصلحت جزئيًا | لا تنطبق | money:money
+TEST-04 H P-TEST | أُصلحت ولم يكتمل التحقق | لا تنطبق | money:money
+TEST-06 H P-TEST | أُصلحت جزئيًا | لا تنطبق | money:money
+MONEY-04 H P-TEST | أُصلحت ولم يكتمل التحقق | قائمة في الإنتاج | id
+SEC-01 H P-DEC P-LIVE | أُصلحت جزئيًا | قائمة في الإنتاج | id
+TEST-02 C P-TEST | أُصلحت ولم يكتمل التحقق | لا تنطبق | money:المال
+
+ids: RA-BE-138 RA-BE-63 RA-MO-101 RA-MO-142 RA-MO-168 RA-MO-30 RA-MO-314 RA-MO-321 RA-MO-336 RA-MO-38 RA-MO-87 RA-MO-89 RA-MO-91 RA-ST-01 RA-MO-243 TEST-01 TEST-04 TEST-06 MONEY-04 SEC-01 TEST-02
+
+open critical and high items outside the set (id severity phase)
+ARCH-01 H P-DEC P-ARCH
+ARCH-02 H P-DEC P-ARCH
+ARCH-03 H P-TEST
+RA-BE-34 C P-OPS
+RA-MO-04 H P-UX
+RA-MO-109 H P-MOB
+RA-MO-287 H P-MOB
+RA-MO-313 C P-MOB
+RA-MO-322 H P-UX
+RA-MO-337 H P-RELEASE
+RA-MO-96 H P-UX
+RA-MO-97 C P-MOB
+RA-OP-02 C P-OPS
+RA-OP-04 H P-OPS
+RA-OP-05 H P-OPS
+RA-OP-13 H P-OPS
+RA-OP-14 H P-LIVE
+RA-ST-07 H P-RELEASE
+RA-TS-20 H P-TEST
+RA-AD-21 H P-ADMIN
+RA-MO-135 C P-MOB
+RA-MO-143 H P-MOB
+RA-MO-311 C P-MOB
+NEW-501 C P-LIVE
+NEW-513 H P-LIVE
+MOB-02 H P-MOB
+CODE-02 H P-DEC P-ARCH
+CODE-03 H P-DEC P-ARCH
+TEST-03 H P-TEST
+NEW-12 C P-LIVE
+NEW-101 H P-LIVE
+REL-01 C P-OPS
+REL-02 C P-RELEASE
+REL-04 H P-RELEASE
+REL-07 H P-RELEASE
+REL-08 C P-HANDOVER
+REL-09 C P-OPS
+REL-10 H P-OPS
+REL-11 H P-RELEASE
+REL-12 H P-LIVE
+REL-16 H P-RELEASE
+DOC-03 H P-HANDOVER

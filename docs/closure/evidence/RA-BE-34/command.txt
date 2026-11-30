@@ -1,0 +1,12 @@
+Run from backend/ of the worktree, for every run (one command, two test files, 64 tests: 14 + 50):
+node --test -r ts-node/register test/invite-delivery.test.ts test/sharing-permission-ceiling.test.ts
+Output is piped through sed (colours stripped, phone-shaped strings and the worktree path masked, trailing spaces removed) into the saved file.
+Plants (apply with `git apply plant-*/change.patch` at 05b3ca83c; revert with `git checkout -- backend/src`):
+  plant-per-phone         removes the TRANSIENT_PHONE_DAY policy (limit 3 per number)       identity-transient-delivery.adapter.ts
+  plant-global-app        removes the TRANSIENT_GLOBAL_DAY policy (limit 300 for the app)   identity-transient-delivery.adapter.ts
+  plant-sender-plan-cap   removes the `attempts > INVITE_MESSAGES_PER_DAY` refusal (20)      sharing.service.ts
+  plant-sender-only-info  the count looks at the sender only (not the plan)                 sharing.repository.ts   (informational)
+  plant-plan-only-info    the count looks at the plan only (not the sender)                 sharing.repository.ts   (informational)
+  plant-phone-subject-info the per-number counter uses one subject for all numbers          identity-transient-delivery.adapter.ts (informational)
+Extra single run: node --test -r ts-node/register test/architecture-r6-sharing-otp-transport.test.ts with plant-global-app applied: 18 of 18 pass (not saved as a file; the line is in result.txt).
+Files per plant: planted-run.txt (the plant), reverted-run.txt (after revert); base-pass-run.txt at this folder's top is the unplanted run.

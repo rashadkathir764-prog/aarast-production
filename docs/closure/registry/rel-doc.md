@@ -45,7 +45,7 @@
 - الملفات: `deploy/aws/compose.yml:168-231` (backend `environment:` lacks it, and there is no `env_file`); `client-contract.ts:17-26`; `docs/handover/OPERATIONS.md:74-82`; DECISIONS D93
 - السبب الجذري: The variable was added in code and docs, but never wired into the deploy. No test ties the documented knobs to compose.
 - الحل الجذري: Add `MIN_CLIENT_CONTRACT: ${MIN_CLIENT_CONTRACT:-0}`. Add a check in `release-contract.test.mjs` that every operator variable named in OPERATIONS/ENVIRONMENT appears in compose.
-- الدليل: أُصلحت في 4fca1c205 (2026-11-29): deploy/aws/compose.yml:230 فيه الآن `MIN_CLIENT_CONTRACT: ${MIN_CLIENT_CONTRACT:-0}` داخل خدمة backend. أُعيد الفحص: node --test deploy/aws/release-contract.test.mjs (من D:\projects\aarast): 19 من 19 نجحت على 05b3ca83c، 2026-11-30، ومنها اختبار «every backend setting the runbook names reaches the backend container». وزُرع العطل فعليًا في نسخة معزولة (git archive لـ05b3ca83c إلى مجلد مؤقت، لأن worktree رفضه نظام الأذونات): حذف سطر MIN_CLIENT_CONTRACT من نسخة compose.yml ثم تشغيل الاختبار الحقيقي نفسه فسقط «every backend setting the runbook names reaches the backend container» (نجح 18 وفشل 1)، وبعد الاسترجاع نجح 19 من 19. محفوظ في docs/closure/evidence/REL-03/ (command.txt وbase.txt وresult.txt وchange.patch). الإنتاج على a3e6fe82d لا يحمل هذا السطر (4fca1c205 ليس سلفًا له)، فالمفتاح لا يعمل هناك حتى النشر القادم
+- الدليل: أُصلحت في 4fca1c205 (2026-11-29): deploy/aws/compose.yml:230 فيه الآن `MIN_CLIENT_CONTRACT: ${MIN_CLIENT_CONTRACT:-0}` داخل خدمة backend. أُعيد الفحص: node --test deploy/aws/release-contract.test.mjs (من D:\projects\aarast): 19 من 19 نجحت على 05b3ca83c، 2026-11-30، ومنها اختبار «every backend setting the runbook names reaches the backend container». وزُرع العطل فعليًا في نسخة معزولة (git archive لـ05b3ca83c إلى مجلد مؤقت، لأن worktree رفضه نظام الأذونات): حذف سطر MIN_CLIENT_CONTRACT من نسخة compose.yml ثم تشغيل الاختبار الحقيقي نفسه فسقط «every backend setting the runbook names reaches the backend container» (نجح 18 وفشل 1)، وبعد الاسترجاع نجح 19 من 19. محفوظ في docs/closure/evidence/REL-03/ (command.txt وbase.txt وresult.txt وchange.patch). الإنتاج على a3e6fe82d لا يحمل هذا السطر (4fca1c205 ليس سلفًا له)، فالمفتاح لا يعمل هناك حتى النشر القادم. أساس بقاء «عالية» (حكم المنسّق 2026-11-30، القاعدة E): كان `LIVE_RISKS.md` يخفضها لأن رقم العقد في التطبيق 1 فلا أثر لإجبار التحديث حتى بعد النشر؛ وتلك واقعة عيب مستقل هو `NEW-505`، لا تحد أثر هذا العيب: إن أُصلح `NEW-505` وحده بقي المفتاح لا يصل الخادم، فالإجبار يحتاج الإصلاحين، ولا يخفض أحدهما درجة الآخر. وهذا خلاف `MOB-05`، حيث الواقعة (جوال مكسور الحماية أو مسروق مفتوح) تحد الوصول إلى العيب نفسه
 - إثبات الإغلاق: بعد النشر القادم: `docker compose config` على الخادم يُظهر القيمة، ومع ضبطها على 2 يردّ الخادم 426 على طلب برأس X-Aarast-Contract: 1
 - المرحلة: P-OPS
 - معيار القبول: كل متغير يذكره دليل التشغيل ويقرؤه الخادم يمر عبر compose إلى الحاوية، واختبار العقد يفشل إن سقط واحد (متحقق على 05b3ca83c)
@@ -119,14 +119,14 @@
 
 ### REL-08: Critical accounts and keys are not owned or escrowed
 - الجزء: الإصدار والنشر
-- الخطورة: عالية
+- الخطورة: حرجة
 - الحالة: متطلب خارجي
 - حالة الإنتاج: لا تنطبق
 - المصدر: sources/agent-reports/rel.txt (السطر 29)
 - الملفات: `docs/handover/ACCOUNTS.md:9-20`: Play, domain, Meta, Sentry and Anthropic not created; AWS, Firebase and GitHub "to be transferred". Upload keystore at `mobile/android/aarast-upload.jks` (git-ignored, location of its backup undocumented). Host secrets only in `/opt/aarast/app/.env` and same-account EBS snapshots (`prepare-env.sh`).
 - السبب الجذري: Interim setup was never formalised.
 - الحل الجذري: Owner-held accounts. Keystore in two encrypted locations plus Play App Signing. Host `.env` mirrored to SSM SecureString.
-- الدليل: ما زالت قائمة على 05b3ca83c: docs/handover/ACCOUNTS.md (بعد تحديثه في 4c402c0a6) يقول إن حساب Google Play لم يُنشأ، وSentry لم يُضبط، وAnthropic لم يُنشأ، وMeta لم يُفعَّل، والدومين مؤقت، وAWS وFirebase وGitHub «تُنقل». مفتاح التوقيع mobile/android/aarast-upload.jks خارج git (.gitignore) ولا موضع لنسخته في الوثائق. أسرار المضيف في /opt/aarast/app/.env ولقطات القرص في الحساب نفسه فقط (deploy/aws/host/prepare-env.sh). لا فحص محلي يغلقها: هي حسابات ومفاتيح بيد المالك
+- الدليل: ما زالت قائمة على 05b3ca83c: docs/handover/ACCOUNTS.md (بعد تحديثه في 4c402c0a6) يقول إن حساب Google Play لم يُنشأ، وSentry لم يُضبط، وAnthropic لم يُنشأ، وMeta لم يُفعَّل، والدومين مؤقت، وAWS وFirebase وGitHub «تُنقل». مفتاح التوقيع mobile/android/aarast-upload.jks خارج git (.gitignore) ولا موضع لنسخته في الوثائق. أسرار المضيف في /opt/aarast/app/.env ولقطات القرص في الحساب نفسه فقط (deploy/aws/host/prepare-env.sh). لا فحص محلي يغلقها: هي حسابات ومفاتيح بيد المالك. أساس «حرجة» (المهمة 17، 2026-11-30): مكرره RA-OP-03 (مفتاح التوقيع على جهاز واحد) درجته في الأرشيف «مانع» بحكم المالك نفسه (`registry/archive.md`، سطر «درجة الأرشيف»)، ولا أساس مكتوبًا هنا لدرجة أدنى، فتُرفع إلى درجة مكرره (القاعدة E)
 - إثبات الإغلاق: يُبنى مضيف جديد من SSM ونسخة احتياطية في حساب المالك، ومفتاح التوقيع في موضعين مشفّرين مع Play App Signing
 - المرحلة: P-HANDOVER
 - معيار القبول: قائمة الحسابات في ACCOUNTS.md كلها باسم المالك مع مواضع النسخ، ونسخ الأسرار في SSM SecureString
@@ -136,14 +136,14 @@
 
 ### REL-09: Error tracking and logs are not production-grade
 - الجزء: الإصدار والنشر
-- الخطورة: عالية
+- الخطورة: حرجة
 - الحالة: متطلب خارجي
 - حالة الإنتاج: قائمة في الإنتاج
 - المصدر: sources/agent-reports/rel.txt (السطر 30)
 - الملفات: Server `SENTRY_DSN: ${SENTRY_DSN:-}` (compose:185), and ACCOUNTS says Sentry "لم يُضبط". `bundleRelease` requires a Sentry DSN and token (`build.gradle.kts:224-247`), so there is no AAB without a Sentry account. Logs are json-file 10m×3 per container (compose:9-13), with no off-host shipping.
 - السبب الجذري: Sentry and log shipping were never set up.
 - الحل الجذري: Sentry org with server and app DSNs. CloudWatch (awslogs) or another off-host sink with defined retention.
-- الدليل: ما زالت قائمة على 05b3ca83c: deploy/aws/compose.yml:185 `SENTRY_DSN: ${SENTRY_DSN:-}` فارغ افتراضيًا، والسجلات json-file بحجم 10m×3 لكل حاوية (compose.yml:8-13) بلا شحن خارج المضيف. mobile/android/app/build.gradle.kts:226-234 يشترط AARAST_SENTRY_DSN وSENTRY_AUTH_TOKEN لبناء bundleRelease، فلا AAB بلا حساب Sentry (scripts/test-android-release-config.mjs يثبته: 17 من 17 نجحت مع Java من Android Studio على 05b3ca83c). ACCOUNTS.md يقول إن Sentry لم يُضبط
+- الدليل: ما زالت قائمة على 05b3ca83c: deploy/aws/compose.yml:185 `SENTRY_DSN: ${SENTRY_DSN:-}` فارغ افتراضيًا، والسجلات json-file بحجم 10m×3 لكل حاوية (compose.yml:8-13) بلا شحن خارج المضيف. mobile/android/app/build.gradle.kts:226-234 يشترط AARAST_SENTRY_DSN وSENTRY_AUTH_TOKEN لبناء bundleRelease، فلا AAB بلا حساب Sentry (scripts/test-android-release-config.mjs يثبته: 17 من 17 نجحت مع Java من Android Studio على 05b3ca83c). ACCOUNTS.md يقول إن Sentry لم يُضبط. أساس «حرجة» (المهمة 17، 2026-11-30): مكرره RA-ST-03 درجته في الأرشيف «مانع» بحكم المالك نفسه (`registry/archive.md`، سطر «درجة الأرشيف»)، ولا أساس مكتوبًا هنا لدرجة أدنى، فتُرفع إلى درجة مكرره (القاعدة E)
 - إثبات الإغلاق: استثناء تجريبي يظهر في Sentry، والسجلات تُستعلم بعد إعادة تشغيل الحاوية
 - المرحلة: P-OPS
 - معيار القبول: مؤسسة Sentry بمفتاحين للخادم والتطبيق، وسجلات الحاويات تُشحن إلى وجهة خارج المضيف بمدة احتفاظ محددة
@@ -196,7 +196,7 @@
 - الحل الجذري: Run `pitr-restore.sh`, a full `restore.ps1` on a staging copy, and a snapshot-to-new-host drill. Record times.
 - الدليل: ما زالت قائمة على 05b3ca83c: docs/handover/OPERATIONS.md:231 يقول عن طريق مضيف جديد من لقطة «هذا الطريق لم يُجرَّب بعد (يحتاج حساب AWS)»، وOPERATIONS.md:51 يقول إن سلسلة release.ps1 ثم الخادم كاملة لم تُجرَّ. deploy/aws/backup-contract.test.mjs: 5 من 5 نجحت و deploy/aws/rollback-contract.test.mjs: 13 من 13 نجحت (2026-11-30) وهي فحوص بلا Docker ولا خادم، لا تحل محل التجربة. docs/closure/evidence/production-status/19-recovery-paths/ يوثّق ما جُرّب
 - إثبات الإغلاق: أزمنة التجارب مسجلة والبيانات متساوية بين الأصل والمستعاد
-- المرحلة: P-OPS
+- المرحلة: P-LIVE
 - معيار القبول: pitr-restore.sh وrestore.ps1 على نسخة تجريبية ولقطة إلى مضيف جديد، وكلها بأزمنة مسجلة في docs
 - المتطلب الخارجي: المالك يشغّل التجارب على AWS (ينفّذها بيده لأن الكتابة على الخوادم مقفلة على المنفّذ) أو يأذن بها لمنفّذ
 - حالة الوكيل: partial

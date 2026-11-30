@@ -1,0 +1,11 @@
+# DEC-89 (RA-MO-359): what is promised on a phone without Google services. Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-89/command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-89/result.txt
+C=05b3ca83c
+git show $C:mobile/lib/core/push/push_notifications_controller.dart | grep -n '' | sed -n '115,120p'
+git show $C:mobile/lib/features/wedding_plans/widgets/push_off_card.dart | grep -n '' | sed -n '95,97p;120,135p'
+git show $C:mobile/lib/features/tasks/providers/task_timeline_provider.dart | grep -n '' | sed -n '564p'
+git grep -n "flutter_local_notifications" $C -- mobile/pubspec.yaml
+git grep -n "zonedSchedule" $C -- mobile/lib
+echo "exit=$?"
+git grep -n "SCHEDULE_EXACT_ALARM\|USE_EXACT_ALARM" $C -- mobile/android
+echo "exit=$?"

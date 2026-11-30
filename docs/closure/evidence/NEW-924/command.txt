@@ -1,0 +1,13 @@
+Run 2026-11-30 by the controller, from backend/ on branch phase/audit-remediation-2026-11-29 (HEAD af0d36de).
+phone-normalizer.ts is identical in HEAD, 05b3ca83c and a3e6fe82d:
+  git diff --quiet 05b3ca83c HEAD -- src/shared-kernel/phone/phone-normalizer.ts && echo same-as-05b3
+  git diff --quiet a3e6fe82d 05b3ca83c -- backend/src/shared-kernel/phone/phone-normalizer.ts && echo prod-same
+
+The probe (read only, no file written). Inputs are built from a country prefix plus repeated 5s, and the output shows only the result's first four characters and its length, so no phone-number-shaped text is stored (registry-check --sources rejects it):
+  TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register -e "const {PhoneNormalizer:P}=require('./src/shared-kernel/phone/phone-normalizer.ts'); const f=(n)=>'5'.repeat(n); const cases=[['saudi intl +966 + 9 digits','+966'+f(9)],['uae 00971 + 9 digits','00971'+f(9)],['saudi local 05 + 8 digits','05'+f(8)],['us +1 + 10 digits','+1'+f(10)],['9 digits no prefix',f(9)]]; for (const [name,v] of cases) { try { const r=P.normalizeRequired(v); console.log(name,'-> accepted, result starts',r.slice(0,4),'length',r.length); } catch(e) { console.log(name,'-> rejected'); } }"
+
+An earlier run of the same probe printed full example numbers; its output was not kept for that reason. Its verdicts were the same (all five accepted; the two local forms became +967).
+
+Callers read with:
+  git grep -n "PhoneNormalizer\.\(normalizeRequired\|normalizeOptional\|lookupVariants\)" 05b3ca83c -- backend/src
+  git grep -n "'+967'\|\"+967\"\|startsWith('+967')" 05b3ca83c -- backend/src

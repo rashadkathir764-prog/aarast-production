@@ -1,0 +1,4 @@
+date: 2026-11-30
+base: main at 05b3ca83c (every read is `git show 05b3ca83c:<file>`); the planted-comment run is the one in docs/closure/evidence/CODE-03/, not repeated
+branch head when run: af0d36de on phase/audit-remediation-2026-11-29; `git diff --stat 05b3ca83c HEAD -- backend mobile admin-web deploy` is empty, so the product code is the same
+counting note: 188 and 123 are lines with the key "sha256"; 272 and 308 are all 64-hex values (every *Sha256 key). The registry item says 191 and 309, counted another way.

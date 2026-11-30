@@ -1,0 +1,8 @@
+# DEC-93, independent opinion round 3: why the promised-money reminder outlives the wedding, how often it fires, Q-26 on the mahr's rest, and what the phone sends when a promise is answered. Read-only reads of 05b3ca83c, 2026-11-30. Not tried on an archived plan.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-93/opinion-command-round3.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-93/opinion-result-round3.txt
+C=05b3ca83c
+git show $C:backend/src/notifications/notifications.service.ts | grep -n '' | sed -n '1139,1144p'
+git show $C:backend/src/modules/finance/domain/funding-policy.ts | grep -n '' | sed -n '97,107p'
+git show $C:docs/project/DECISIONS.md | sed -n '116p' | grep -o '(Q-26)[^.]*\.'
+git show $C:mobile/lib/features/finance/screens/funding_sources_screen.dart | grep -n '' | sed -n '478,510p'
+git show $C:backend/src/money/funding-sources.service.ts | grep -n '' | sed -n '303,308p'

@@ -1,0 +1,15 @@
+# DEC-90 (NEW-608): the packages in the first version's sales model. Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-90/command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-90/result.txt
+C=05b3ca83c
+grep -n -A6 "^### REQ-0048" docs/closure/requirements/owner.md
+git show $C:docs/project/PROVIDER_JOURNEY.md | grep -n '' | sed -n '329p'
+git show $C:admin-web/src/features/providers/FeaturedPlacementsPage.tsx | grep -n '' | sed -n '1,10p;159,160p'
+git show $C:admin-web/src/layout/adminNavigation.ts | grep -n '' | sed -n '167p'
+git show $C:backend/prisma/schema/marketplace.prisma | grep -n '' | sed -n '212,222p;570,577p'
+git grep -n "^| D51 \|^| D96 \|^| D42 " $C -- docs/project/DECISIONS.md
+git grep -n "B-43" $C -- docs/project/DECISIONS.md
+echo "exit=$?"
+git grep -n "B-43" $C -- docs/backend
+git grep -n "احترافي" $C -- backend/src mobile/lib admin-web/src
+git grep -n -i "باقة\|باقات" $C -- docs/project/DECISIONS.md
+echo "exit=$?"

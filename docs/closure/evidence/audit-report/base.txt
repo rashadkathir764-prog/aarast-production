@@ -1,0 +1,7 @@
+الفرع: phase/audit-remediation-2026-11-29
+الحفظ: af0d36de0d43a231ae881e19f797bf432ec7d1ed (git rev-parse HEAD)، ومعه ملفات المرحلة صفر غير المحفوظة في docs/closure/ وقت التشغيل.
+كود المنتج: مطابق لـ05b3ca83c (git diff --stat 05b3ca83c HEAD -- backend mobile admin-web فارغ).
+الحالات التي يعدّها السكربت من git: 23d086a8 و342422c67 وa3e6fe82d و05b3ca83c، بأسمائها، فلا تتغير بتغير HEAD.
+وقت التشغيل: 2026-11-30. وكيل آخر يعدّل وقتها سطور «المرحلة» في registry/*.md ويضيف قرارات إلى DECISIONS_PENDING.md (DEC-85 إلى DEC-91)؛
+عدد القرارات في result.txt هو ما كان في الملف عند هذا التشغيل.
+node: v24.22.3

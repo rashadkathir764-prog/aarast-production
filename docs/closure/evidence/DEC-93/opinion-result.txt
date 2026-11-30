@@ -1,0 +1,84 @@
++ C=05b3ca83c
++ git show 05b3ca83c:mobile/lib/features/finance/providers/finance_provider.dart
++ grep -n ''
++ sed -n 114,120p
+114:  /// D112 (Q-21; the owner left this to me, 2026-11-13): settling what was
+115:  /// already agreed stays possible in a memory. The server keeps reminding
+116:  /// of an archived plan's payment dates and accepts a payment on an
+117:  /// agreement, a date paid and a payment taken back there (G15), and a
+118:  /// reminder with no way to act on it misleads. Nothing else of a memory's
+119:  /// money is changed: no new agreement, no edit, no budget.
+120:  bool get canSettleMoney => _access.canManageMoney || ownerReadsOnly;
++ git show 05b3ca83c:backend/src/modules/collaboration/public/collaboration-permission.port.ts
++ grep -n ''
++ sed -n 236,240p
+236:  /**
+237:   * `settlement` (G15): recording or undoing a payment of money already
+238:   * agreed, which an archived plan still accepts so its debts can be paid
+239:   * off after the wedding; every other money write stays closed there.
+240:   */
++ git show 05b3ca83c:backend/src/notifications/notifications.service.ts
++ grep -n ''
++ sed -n '908,916p;928p;1148,1160p'
+908:        const livePlans = await this.plansWithNotifiedMembers(
+909:          tx,
+910:          (await this.plans.getPlans(tx, seedPlanIds)).filter(
+911:            (plan) =>
+912:              (plan.status === WeddingPlanStatus.PLANNING ||
+913:                plan.status === WeddingPlanStatus.ARCHIVED) &&
+914:              // Q-45 (D124): a plan waiting out its deletion reminds no one.
+915:              !isPlanDeletionPending(plan),
+916:          ),
+928:        const planIds = lockedPlans.map((plan) => plan.id);
+1148:        const [exceededCategories, dueLoanRepayments, dueExpectedFunding] =
+1149:          onlyTaskReminderTimes
+1150:            ? [[], [], []]
+1151:            : await Promise.all([
+1152:                this.finance.listExceededBudgetCategories(tx, planningPlanIds),
+1153:                this.finance.listDueLoanRepayments(tx, {
+1154:                  weddingPlanIds: planIds,
+1155:                  dueBefore: dueWindowEndOfDay,
+1156:                }),
+1157:                this.finance.listDueExpectedFunding(tx, {
+1158:                  weddingPlanIds: planIds,
+1159:                  dueBefore: endOfTomorrow,
+1160:                }),
++ git show 05b3ca83c:backend/src/modules/finance/infrastructure/finance-port.service.ts
++ grep -n ''
++ sed -n 765,775p
+765:  async listDueExpectedFunding(
+766:    client: Prisma.TransactionClient,
+767:    query: { weddingPlanIds: readonly string[]; dueBefore: Date },
+768:  ): Promise<DueExpectedFunding[]> {
+769:    if (query.weddingPlanIds.length === 0) return [];
+770:    const sources = await client.fundingSource.findMany({
+771:      where: {
+772:        weddingPlanId: { in: [...query.weddingPlanIds] },
+773:        status: FundingSourceStatus.PLEDGED,
+774:        expectedAt: { not: null, lte: query.dueBefore },
+775:      },
++ git show 05b3ca83c:backend/src/money/funding-sources.service.ts
++ grep -n ''
++ sed -n '168,170p;303,308p;346,358p'
+168:    dto: UpdateFundingSourceDto,
+169:  ): Promise<FundingSourceResponse> {
+170:    const updated = await this.withOwnedSource(currentUser, id, async (tx, source, access) => {
+303:      // G15: marking a repayment paid or unpaid is settling the debt, which
+304:      // an archived plan still allows; changing it is not.
+305:      {
+306:        settlement:
+307:          dto.amount === undefined && dto.dueDate === undefined && dto.note === undefined,
+308:      },
+346:    options?: { settlement?: boolean },
+347:  ): Promise<T> {
+348:    const existing = await runRetryableTransaction(this.prisma, (tx) =>
+349:      findFundingSource(tx, id),
+350:    );
+351:    if (!existing) throw new NotFoundException("Funding source not found");
+352:    return runSerializableTransaction(this.prisma, async (tx) => {
+353:      const access = await this.permissions.assertMoneyManageableInTransaction(
+354:        tx,
+355:        existing.weddingPlanId,
+356:        currentUser,
+357:        options,
+358:      );

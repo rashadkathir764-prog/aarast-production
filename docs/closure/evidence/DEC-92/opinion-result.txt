@@ -1,0 +1,89 @@
++ C=05b3ca83c
++ git show 05b3ca83c:backend/src/modules/collaboration/internal/sharing.service.ts
++ grep -n ''
++ sed -n '649,652p;899,902p;2725,2734p'
+649:    return this.toInviteResponse(
+650:      await this.withInviteRelations(this.prisma, finalized),
+651:      finalized.tokenHash === attempt.tokenHash ? created.token : undefined,
+652:    );
+899:    return this.toInviteResponse(
+900:      await this.withInviteRelations(this.prisma, finalized),
+901:      finalized.tokenHash === attempt.tokenHash ? reissued.token : undefined,
+902:    );
+2725:    // RA-BE-20: the account behind an invite is named only once it accepted
+2726:    // (a participant then, named in the members list too). Before, the reply
+2727:    // told the inviter whose number it was; the name and number shown are
+2728:    // the ones the inviter typed.
+2729:    const accountShown = status === "ACCEPTED";
+2730:    return {
+2731:      id: invite.id,
+2732:      weddingPlanId: invite.weddingPlanId,
+2733:      token:
+2734:        presentedToken && status === "PENDING" ? presentedToken : invite.id,
++ git show 05b3ca83c:backend/src/modules/identity/internal/auth/auth.service.ts
++ grep -n ''
++ sed -n '2730,2742p;2790,2798p'
+2730:    const accountSetupRequired =
+2731:      !existingUser ||
+2732:      !existingUser.appAccountActivatedAt ||
+2733:      (!existingUser.phoneVerifiedAt &&
+2734:        existingUser.role !== UserRole.ADMIN) ||
+2735:      (existingUser.role === UserRole.ADMIN && !existingUser.appPasswordHash);
+2736:    if (
+2737:      accountSetupRequired &&
+2738:      (!hasAccountSetup ||
+2739:        (existingUser?.role === UserRole.ADMIN && password.length === 0))
+2740:    ) {
+2741:      throw this.inviteAccountSetupRequired();
+2742:    }
+2790:          const otpClaim = await this.claimOtpCodeInTransaction(tx, {
+2791:            phone,
+2792:            purpose: OtpPurpose.INVITE_ACCESS,
+2793:            planInviteId: invite.id,
+2794:            code,
+2795:            now,
+2796:          });
+2797:          if (otpClaim.outcome === "invalid") {
+2798:            return { otpInvalid: true as const };
++ git show 05b3ca83c:backend/src/modules/identity/internal/auth/auth.service.ts
++ grep -n 'for this verified phone'
+2617:              "No application account exists for this verified phone",
+2635:              "No account exists for this verified phone",
+2988:              "No application account exists for this verified phone",
+3062:              "No application account exists for this verified phone",
+3080:              "No application account exists for this verified phone",
++ git show 05b3ca83c:mobile/lib/features/sharing/screens/invite_decision_screen.dart
++ grep -n ''
++ sed -n '209,218p;263,270p;850,863p'
+209:  void _continueWithName() {
+210:    if (_nameController.text.trim().isEmpty) {
+211:      setState(() => _nameError = _nameRequired);
+212:      return;
+213:    }
+214:    setState(() {
+215:      _nameError = null;
+216:      _step = _InviteStep.code;
+217:    });
+218:  }
+263:        if (auth.errorCode == 'INVITE_ACCOUNT_SETUP_REQUIRED') {
+264:          _accountSetupRequired = true;
+265:          // With a name already given, only an admin's number still needs
+266:          // more (a password), which this screen does not take.
+267:          _nameError = _nameController.text.trim().isEmpty
+268:              ? _nameRequired
+269:              : adminAppPasswordRequiredMessage;
+270:          _step = _InviteStep.phone;
+850:        final codeSent =
+851:            _accountSetupRequired &&
+852:            _resendSeconds > 0 &&
+853:            _sameNumber(_phoneController.text, _codePhone);
+854:        return JourneyEntryActions(
+855:          primary: JourneyButton(
+856:            key: const Key('invite-request-otp-button'),
+857:            label: codeSent
+858:                ? 'التالي'
+859:                : context.say('أرسل الرمز', 'أرسلي الرمز'),
+860:            expand: true,
+861:            large: true,
+862:            loading: auth.isSubmitting,
+863:            onPressed: codeSent ? _continueWithName : _requestOtp,

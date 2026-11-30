@@ -1,0 +1,16 @@
+diff --git a/backend/src/modules/identity/internal/identity-transient-delivery.adapter.ts b/backend/src/modules/identity/internal/identity-transient-delivery.adapter.ts
+index 52a99936..197cef42 100644
+--- a/backend/src/modules/identity/internal/identity-transient-delivery.adapter.ts
++++ b/backend/src/modules/identity/internal/identity-transient-delivery.adapter.ts
+@@ -56,11 +56,5 @@ export class IdentityTransientDeliveryAdapter
+   private async consumeQuota(phone: string): Promise<void> {
+     const policies: OtpQuotaPolicy[] = [
+-      {
+-        scope: 'TRANSIENT_PHONE_DAY',
+-        subject: phone,
+-        limit: TRANSIENT_PER_PHONE_DAILY_LIMIT,
+-        windowMs: DAY_MS,
+-      },
+       {
+         scope: 'TRANSIENT_GLOBAL_DAY',
+         subject: 'aarast-transient',

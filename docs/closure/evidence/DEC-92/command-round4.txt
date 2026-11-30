@@ -1,0 +1,7 @@
+# DEC-92 (RA-BE-158), round 4 2026-11-30: the two disclosure steps, and what each option costs installed apps. Read-only reads of 05b3ca83c.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-92/command-round4.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-92/result-round4.txt
+C=05b3ca83c
+git show $C:backend/src/modules/identity/internal/auth/auth.service.ts | grep -n '' | sed -n '2730,2742p;2790,2795p;2612,2618p;2632,2636p'
+git show $C:backend/src/modules/collaboration/internal/sharing.service.ts | grep -n '' | sed -n '649,652p;899,902p;2725,2729p'
+git show $C:mobile/lib/features/sharing/screens/invite_decision_screen.dart | grep -n '' | sed -n '209,218p;259,268p;850,863p'
+grep -n "PROBE" docs/closure/evidence/RA-BE-158/widen-result.txt

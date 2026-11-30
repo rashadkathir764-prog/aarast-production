@@ -225,7 +225,7 @@
 - الحل الجذري: رمز دخول المدير صار يُعدّ في يوم خاص به (40) (f8c3155d8). والباقي: اليوم العام نفسه (150، D92) يبقى يستنفده غريب، واستعادة كلمة مرور المدير ما زالت تُعدّ في اليوم العام. يقرر رشاد حد الرموز العامة.
 - الدليل: 2026-11-30 على 05b3ca83c. (1) الجزء المُصلح يمر بالاختبار في خدمة الحصة وحدها: `test/otp-dispatch-quota.test.ts` «the administration's sign-in codes keep their own day» يستدعي `consume(..., 'ADMIN_SIGN_IN')` بيده. زرعتُ إرجاع رمز المدير إلى اليوم العام في مكان ربطه (`auth.service.ts:2423` دائمًا `"PUBLIC"`) مع أربعة أخطاء أخرى، وشغّلت كل اختبارات الخادم دفعة واحدة `node --test -r ts-node/register test/*.test.ts` ← 3351 اختبارًا، لم يفشل غير الاختبارين البيئيين اللذين يفشلان على القاعدة أيضًا (`evidence/NEW-04/planted-together/`)؛ والزرع نفسه وحده مع ملفات الرموز والمدير الخمسة (`otp-dispatch-quota` و`auth-otp-mode` و`admin-auth-session-security` و`admin-password-recovery` و`auth-challenge-cleanup`) ← كلها تنجح (21 و27 و11 و10 و2، فشل 0) (`evidence/SEC-01/`). فالنقطتان 2 و3 من القاعدة A ناقصتان للربط. (2) الباقي قائم: `requestAdminPasswordReset` يعدّ في اليوم العام (`auth.service.ts:3129`: `this.otpDispatchQuota.consume(phone, context)` بلا جمهور، فالافتراض `'PUBLIC'`)، واليوم العام نفسه (`otp-dispatch-quota.service.ts:375-388`) يصرفه `POST /api/v1/auth/otp/request` لأي رقم (`auth.service.ts:2351-2371`). (3) وحدود الرقم نفسه مشتركة بين اليومين، فيُقفل غريبٌ رمزَ مدير بعينه: انظر NEW-301. و`docs/project/STATUS.md:16` يذكر «حد الرموز العامة» و«استعادة كلمة مرور المدير» بين ما ينتظر رشاد. حالة الإنتاج: f8c3155d8 ليس في a3e6fe82d.
 - إثبات الإغلاق: اختبار لـ`AuthService` يبدأ دخول مدير بعد استنفاد اليوم العام ويصل إلى `mfaRequired: true`، ويفشل إن أُعيد `"PUBLIC"` في `auth.service.ts:2423`؛ وقرار مكتوب في اليوم العام واستعادة كلمة مرور المدير.
-- المرحلة: P-DEC
+- المرحلة: P-DEC P-LIVE
 - معيار القبول: بعد 150 رمزًا عامًا يصل المدير إلى رمزه في الدخول وفي استعادة كلمة المرور، ويثبت ذلك اختبار يمر بـ`AuthService`.
 - القرار: هل يبقى حد الرموز العامة كما في D92 (150 لنافذة 24 ساعة يصرفها من لا حساب له)، وهل تُخرج استعادة كلمة مرور المدير منه كما خرج دخوله؟
 - حالة الوكيل: broken
@@ -438,7 +438,7 @@
 - الحل الجذري: نص 404 واحد يُقرَّر بعد فحص الخطة.
 - الدليل: 2026-11-30 على 05b3ca83c (قراءة): `findTaskOrThrow` و`findGuestOrThrow` يردان «Task not found» و«Guest not found» لمعرف غير موجود قبل أي فحص للخطة، ومعرف حقيقي من خطة أخرى يمضي إلى فحص الخطة فيرد «Wedding plan not found». المعرفات عشوائية، فالأثر قليل.
 - إثبات الإغلاق: اختبار: معرف غير موجود ومعرف من خطة أخرى يردان النص نفسه.
-- المرحلة: P-ARCH
+- المرحلة: P-RELEASE
 - معيار القبول: رد 404 واحد للحالتين في المهام والضيوف والاتفاقات.
 - حالة الوكيل: partial
 - خطورة الوكيل: low
@@ -454,7 +454,7 @@
 - الحل الجذري: فحص الخمس دقائق يبدأ من الخطط التي فيها مهمة حان «ذكّرني» لها، وبلا شيء لا يقفل شيئًا، وفهرس على `WeddingTask.reminderAt` (ae7815d4e). يبقى فحص الساعة كما هو.
 - الدليل: 2026-11-30 على 05b3ca83c. (1) زرع خطأ: فرع البداية من وقت التذكير لا يتحقق (`notifications.service.ts:870`) ← `node --test -r ts-node/register test/task-due-reminders.test.ts` يفشل (12، فشل 1: «CODE-01: the five-minute scan with no «ذكّرني» time due locks no account and no plan»)، و`test/notification-owner-ports.test.ts` ينجح (6)؛ وبعد الإرجاع ينجحان (12 و6، فشل 0) (`evidence/CODE-01/`). (2) الفهرس: على قاعدة مؤقتة بكل ترحيلات 05b3ca83c يستعمل الاستعلام `WeddingTask_reminderAt_idx`، وبعد حذف الفهرس (الزرع) يصير قراءة كاملة للجدول (`evidence/CODE-09/`، ويُعاد من المستودع بـ`explain-indexes.js` هناك). وهذا الفهرس أيضًا بلا حارس: حذفه من المخطط والترحيل معًا لا يُفشل `schema-equivalence`، فالإصلاح مثبت الآن ولا شيء يمنع رجوعه. (3) الباقي قائم: فحص الساعة ما زال يبدأ من كل خطط `PLANNING` و`ARCHIVED` (`notifications.service.ts:877-880`) ثم يقفل حسابات أصحابها وأعضائها كلهم (`:893`)، والقفل يبني `IN (${Prisma.join(sortedUserIds)})` بمعامل لكل حساب (`user-lifecycle-lock.repository.ts:21`، `:39`)، والمعاملة مهلتها 120 ثانية (`:1238`). سبب خفض الخطورة من عالية: لا عطل بحجم اليوم، والمصدر نفسه يقول «fine at today's volume» (LIVE_RISKS يقدّرها منخفضة). حالة الإنتاج: ae7815d4e ليس في a3e6fe82d.
 - إثبات الإغلاق: قاعدة اختبار بنحو 5 آلاف خطة و10 آلاف عضو: زمن فحص الساعة، وتعديلات خطط بالتوازي لا تنتظره، و`EXPLAIN` لاستعلامات البداية.
-- المرحلة: P-ARCH
+- المرحلة: P-OPS
 - معيار القبول: فحص الساعة يبدأ من الصفوف التي حان وقتها، ويقفل خطة واحدة في كل معاملة قصيرة، ويوجد فحص آلي يفشل إن غاب `WeddingTask_reminderAt_idx` عن المخطط أو عن القاعدة المبنية من الترحيلات (يُكتب في مرحلة لاحقة؛ لم يُكتب هنا).
 - حالة الوكيل: partial (fine at today's volume, fails at scale)
 - خطورة الوكيل: high
@@ -470,7 +470,7 @@
 - الحل الجذري: قرار من رشاد بإكماله (مجلد واحد لكل سياق، سياقًا سياقًا، مع تحديث بيانات البوابات بإذنه) أو باعتماد الحال.
 - الدليل: 2026-11-30 على 05b3ca83c: `ls backend/src` يجد مجلدات جذرية للأعمال (`wedding-costs` و`money` و`budget-categories` و`conversations` و`dashboard` و`timeline` و`admin` و`push` وغيرها) بجانب `backend/src/modules/` بأسماء السياقات (`finance` و`messaging` و`insights` و`backoffice` و`notifications`)، و`ARCHITECTURE.md:9-25` يقول إن السياق «اتحاد مجلده الجذري و`src/modules/<context>`». و`tasks.service.ts:87` يستورد `../modules/tasks/infrastructure/task-work.repository`. و`docs/project/STATUS.md:16` يذكر «خريطة إعادة الهيكلة (إكمال أو اعتماد)» بين القرارات المنتظرة.
 - إثبات الإغلاق: كل سياق تحت مجلد واحد ولا مجلد أعمال في الجذر، أو قرار مكتوب يعتمد الحال.
-- المرحلة: P-DEC
+- المرحلة: P-DEC P-ARCH
 - معيار القبول: قرار مكتوب، ثم بنية تطابقه.
 - القرار: يُكمَل النقل إلى مجلد واحد لكل سياق، أم يُعتمد الحال ويُكتب في `ARCHITECTURE.md`؟
 - حالة الوكيل: works-proven (as a trip hazard)
@@ -487,9 +487,9 @@
 - الحل الجذري: 32707c9f8 جعل اختبار معمارية واحدًا يقرأ ملف عقد الرئيسية عند حفظ السلالة بدل بصمته الحية. والباقي: قرار من رشاد باستبدال تثبيت البايتات باختبارات عقد سلوكية، ثم إعادة القواعد إلى كائنات الطلب.
 - الدليل: 2026-11-30 على 05b3ca83c. سطر تعليق واحد في `backend/src/tasks/dto/create-task.dto.ts`، بلا أي تغيير في قاعدة ← `node scripts/architecture/r12b-planning-public-contracts-scan.cjs --check` يخرج `exit=2` («ERROR - R12B Planning public contracts validation failed»)؛ وبعد الإرجاع `exit=0` («PASS - R12B Planning public contracts: stage=strict (closed)…») (`evidence/CODE-03/`). البصمات باقية: 191 حقل `sha256` في `r12b-planning-public-contracts.json` و309 في `r12c-zero-cross-context-dependencies.json`. والالتفاف باقٍ: `CreatePlanTaskDto extends CreateTaskDto` (`create-plan-task.dto.ts:20`)، وفحوص الطول في الخدمة (`wedding-plans.service.ts:821-847`، `withinLength`).
 - إثبات الإغلاق: تغيير قاعدة في كائن طلب يُبقي البوابات خضراء، واختبار سلوك يمسك تراجعًا حقيقيًا.
-- المرحلة: P-DEC
+- المرحلة: P-DEC P-ARCH
 - معيار القبول: تعليق في كائن طلب لا يُفشل بوابة، وتغيير قاعدة فيه يُفشل اختبار سلوك.
-- القرار: هل تُستبدل بصمات ملفات R12B وR12C باختبارات عقد سلوكية؟
+- القرار: هل تُستبدل بصمات ملفات R12B وR12C باختبارات عقد سلوكية؟ السؤال في DEC-05 في `docs/closure/DECISIONS_PENDING.md` (تقاعد فحوص المعمارية التي تفحص نفسها، ومنها r12b وr12c ببدائل).
 - حالة الوكيل: works-proven
 - خطورة الوكيل: high (handover)
 
@@ -634,7 +634,7 @@
 - الحل الجذري: دفعات أصغر، أو تجديد `lockedAt` لكل حدث، ومهلة على FCM.
 - الدليل: 2026-11-30 على 05b3ca83c (قراءة): `batchSize = 100` و`staleLockMs = 2 * 60_000` (`outbox.worker.ts:15-17`)، والحجز يضع `"lockedAt" = NOW()` للدفعة كلها (`:80-84`). سبب خفض الخطورة من متوسطة: في الإنتاج خادم واحد (`deploy/aws/compose.yml:157`)، فلا عامل ثانٍ يعيد حجز ذيل الدفعة اليوم.
 - إثبات الإغلاق: عاملان على مستقبل بطيء وهمي: كل تنبيه يُرسل مرة.
-- المرحلة: P-ARCH
+- المرحلة: P-OPS
 - معيار القبول: لا حدث يُرسل مرتين بعاملين.
 - حالة الوكيل: partial (latent: one backend today, deploy/aws/compose.yml:157)
 - خطورة الوكيل: low-med

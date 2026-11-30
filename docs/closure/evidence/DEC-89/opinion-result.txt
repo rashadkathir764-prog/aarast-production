@@ -1,0 +1,60 @@
++ C=05b3ca83c
++ git show 05b3ca83c:backend/src/notifications/plan-reminders.ts
++ grep -n ''
++ sed -n '96,110p;119p'
+96:/**
+97: * G36: the task's own «ذكّرني» time came. Once per reader and reminder time:
+98: * moving the time reminds again at the new time.
+99: */
+100:export function taskReminderNotice(
+101:  userId: string,
+102:  task: { id: string; weddingPlanId: string; title: string; reminderAt: Date },
+103:): DueNotice {
+104:  return {
+105:    userId,
+106:    weddingPlanId: task.weddingPlanId,
+107:    type: NotificationType.TASK_DUE_SOON,
+108:    priority: NotificationPriority.NORMAL,
+109:    title: "تذكير بمهمة",
+110:    body: task.title,
+119:    dedupeKey: `${userId}:TASK_REMINDER:task:${task.id}:${task.reminderAt.toISOString()}`,
++ git grep -n 'export function paymentDueNotice' 05b3ca83c -- backend/src/notifications/plan-reminders.ts
+05b3ca83c:backend/src/notifications/plan-reminders.ts:192:export function paymentDueNotice(
++ git grep -n unavailableOnThisPhone 05b3ca83c -- mobile/lib
+05b3ca83c:mobile/lib/core/push/push_notifications_controller.dart:120:  bool get unavailableOnThisPhone => _noGoogleServices;
+05b3ca83c:mobile/lib/core/push/push_notifications_controller.dart:408:    if (!isAvailable || unavailableOnThisPhone) return PushPhoneState.unavailable;
+05b3ca83c:mobile/lib/features/wedding_plans/widgets/push_off_card.dart:96:      (push) => push?.unavailableOnThisPhone ?? false,
++ git show 05b3ca83c:mobile/lib/features/tasks/screens/task_details_screen.dart
++ grep -n ''
++ sed -n '347p;370,372p'
+347:                  label: 'ذكّرني',
+370:                  label: task.reminderAt == null
+371:                      ? context.say('ذكّرني في وقت', 'ذكّرني في وقت')
+372:                      : context.say('غيّر التذكير', 'غيّري التذكير'),
++ git show 05b3ca83c:mobile/lib/features/wedding_plans/widgets/push_off_card.dart
++ grep -n ''
++ sed -n 94,101p
+94:    final hiddenUntil = preferences?.pushCardHiddenUntil;
+95:    final unavailable = context.select<PushNotificationsController?, bool>(
+96:      (push) => push?.unavailableOnThisPhone ?? false,
+97:    );
+98:    if (!(_off || unavailable) ||
+99:        (hiddenUntil != null && now.isBefore(hiddenUntil))) {
+100:      return const SizedBox.shrink();
+101:    }
++ git show 05b3ca83c:mobile/lib/core/preferences/device_preferences.dart
++ grep -n ''
++ sed -n 84,96p
+84:  /// w39 shows again once this has passed.
+85:  DateTime? get pushCardHiddenUntil {
+86:    final millis = _preferences.getInt(_pushCardKey);
+87:    return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+88:  }
+89:
+90:  Future<void> hidePushCard(DateTime now) async {
+91:    await _preferences.setInt(
+92:      _pushCardKey,
+93:      now.add(pushCardPause).millisecondsSinceEpoch,
+94:    );
+95:    notifyListeners();
+96:  }

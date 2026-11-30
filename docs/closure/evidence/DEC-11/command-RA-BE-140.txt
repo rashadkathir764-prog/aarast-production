@@ -1,0 +1,7 @@
+# DEC-11, added item RA-BE-140: the shared 150-a-day budget that D92 accepts. Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-11/command-RA-BE-140.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-11/result-RA-BE-140.txt
+C=05b3ca83c
+git show $C:deploy/aws/compose.yml | grep -n '' | sed -n '227p'
+git show $C:backend/src/platform/config/runtime-environment.ts | grep -n '' | sed -n '26,28p'
+git show $C:backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts | grep -n '' | sed -n '284,285p;296,299p'
+git show $C:docs/project/DECISIONS.md | grep -n '' | sed -n '129p'

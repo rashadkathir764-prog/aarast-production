@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/identity/internal/identity-transient-delivery.adapter.ts b/backend/src/modules/identity/internal/identity-transient-delivery.adapter.ts
+index 52a99936..57cb6ad6 100644
+--- a/backend/src/modules/identity/internal/identity-transient-delivery.adapter.ts
++++ b/backend/src/modules/identity/internal/identity-transient-delivery.adapter.ts
+@@ -57,7 +57,7 @@ export class IdentityTransientDeliveryAdapter
+     const policies: OtpQuotaPolicy[] = [
+       {
+         scope: 'TRANSIENT_PHONE_DAY',
+-        subject: phone,
++        subject: 'one-shared-subject',
+         limit: TRANSIENT_PER_PHONE_DAILY_LIMIT,
+         windowMs: DAY_MS,
+       },

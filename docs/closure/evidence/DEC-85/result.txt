@@ -1,0 +1,90 @@
++ C=05b3ca83c
++ git grep -n 'isAcceptableMapUrl\|isAcceptableEventMapUrl' 05b3ca83c -- backend/src
+05b3ca83c:backend/src/guests/guest-rsvp.service.ts:60:  isAcceptableMapUrl,
+05b3ca83c:backend/src/guests/guest-rsvp.service.ts:843:      if (next.mapUrl && !isAcceptableMapUrl(next.mapUrl)) {
+05b3ca83c:backend/src/modules/guests/domain/invitation-card.ts:168:export function isAcceptableMapUrl(value: string): boolean {
+05b3ca83c:backend/src/modules/planning/domain/plan-event-rules.ts:42:export function isAcceptableEventMapUrl(value: string): boolean {
+05b3ca83c:backend/src/wedding-plans/plan-events.service.ts:24:  isAcceptableEventMapUrl,
+05b3ca83c:backend/src/wedding-plans/plan-events.service.ts:275:    if (data.mapUrl && !isAcceptableEventMapUrl(data.mapUrl)) {
++ git show 05b3ca83c:backend/src/modules/guests/domain/invitation-card.ts
++ grep -n ''
++ sed -n 167,175p
+167:/** A map link the page may open: HTTPS, and short enough to be a link. */
+168:export function isAcceptableMapUrl(value: string): boolean {
+169:  if (value.length > INVITATION_CARD_LIMITS.mapUrl) return false;
+170:  try {
+171:    return new URL(value).protocol === 'https:';
+172:  } catch {
+173:    return false;
+174:  }
+175:}
++ git show 05b3ca83c:backend/src/modules/planning/domain/plan-event-rules.ts
++ grep -n ''
++ sed -n 39,49p
+39:export const PLAN_EVENT_MAP_URL_MAX = 500;
+40:
+41:/** D116: a map link a guest may open: a whole HTTPS link. */
+42:export function isAcceptableEventMapUrl(value: string): boolean {
+43:  if (value.length > PLAN_EVENT_MAP_URL_MAX) return false;
+44:  try {
+45:    return new URL(value).protocol === 'https:';
+46:  } catch {
+47:    return false;
+48:  }
+49:}
++ git show 05b3ca83c:backend/src/guests/guest-rsvp.service.ts
++ grep -n ''
++ sed -n '401p;843,848p'
+401:    ...(withMap && occasion.mapUrl ? [`الموقع على الخريطة: ${occasion.mapUrl}`] : []),
+843:      if (next.mapUrl && !isAcceptableMapUrl(next.mapUrl)) {
+844:        throw new BadRequestException({
+845:          statusCode: 400,
+846:          code: "INVITATION_CARD_MAP_URL_INVALID",
+847:          message: "رابط الخريطة يجب أن يكون رابطًا كاملًا يبدأ بـ https.",
+848:        });
++ git show 05b3ca83c:backend/src/wedding-plans/plan-events.service.ts
++ grep -n ''
++ sed -n 275,279p
+275:    if (data.mapUrl && !isAcceptableEventMapUrl(data.mapUrl)) {
+276:      throw new PlanEventRuleViolation(
+277:        "EVENT_MAP_URL_INVALID",
+278:        "رابط الخريطة يجب أن يكون رابطًا كاملًا يبدأ بـ https.",
+279:      );
++ git show 05b3ca83c:mobile/lib/features/wedding_day/widgets/plan_event_sheet.dart
++ grep -n ''
++ sed -n '154,161p;401p'
+154:    // The server keeps a whole https link only; said here, under the field.
+155:    final map = _mapUrl.text.trim();
+156:    if (map.isNotEmpty && !(Uri.tryParse(map)?.isScheme('https') ?? false)) {
+157:      setState(
+158:        () => _mapError = context.say(
+159:          'الرابط يجب أن يبدأ بـ https://. انسخه من «مشاركة» في تطبيق الخرائط.',
+160:          'الرابط يجب أن يبدأ بـ https://. انسخيه من «مشاركة» في تطبيق الخرائط.',
+161:        ),
+401:          hint: 'https://maps.app.goo.gl/…',
++ git show 05b3ca83c:deploy/public-site/rsvp.js
++ grep -n ''
++ sed -n '169,171p;293,297p;342,346p'
+169:  function secureLink(value) {
+170:    return typeof value === "string" && /^https:/.test(value) ? value : "";
+171:  }
+293:    const mapUrl = secureLink(wedding.mapUrl);
+294:    const address = wedding.address || "";
+295:    map.hidden = !mapUrl;
+296:    map.textContent = mapLabel();
+297:    if (mapUrl) map.href = mapUrl;
+342:    const mapUrl = secureLink(event.mapUrl);
+343:    if (mapUrl) {
+344:      const link = document.createElement("a");
+345:      link.className = "rsvp-map";
+346:      link.href = mapUrl;
++ git show 05b3ca83c:deploy/public-site/rsvp-page.test.mjs
++ grep -n ''
++ sed -n 336,342p
+336:            ...lunch,
+337:            placeLabel: "بيت العم",
+338:            address: "حدة، جنب الجامع",
+339:            mapUrl: "https://maps.example.com/lunch",
+340:          },
+341:          { ...samra, mapUrl: "http://maps.example.com/samra" },
+342:          { ...lunch, id: "event-henna", label: "الحناء", mapUrl: "javascript:alert(1)" },

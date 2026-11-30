@@ -1,0 +1,7 @@
+Base: 05b3ca83c971e92d7b63d78769df9ad6a2433d62. Production: a3e6fe82d. Date: 2026-11-30.
+All commands ran in a detached throwaway worktree of the base, under mobile/.
+
+[1] participant path: probe added to test/features/shell/participant_shell_test.dart (in change.patch; a counter on the summary read and a notifications route): flutter test --no-pub -r expanded --plain-name "probe RA-MO-149" test/features/shell/participant_shell_test.dart -> passes on the base.
+[2] planted fault (change.patch: neither home rereads after the bell): the probe fails (expected 2 reads, got 1) and the original owner test flutter test test/features/wedding_plans/owner_dashboard_sharing_refresh_test.dart fails (expected 3, got 2).
+[3] after the revert: the owner test passes again.
+[regen] 2026-11-30, correction round 1: change.patch was a zero-context diff that applied only with git apply --unidiff-zero. In a clean detached worktree at the base it was applied with --unidiff-zero and git diff -U0 was saved; the new change.patch (git diff -U3, blank context lines written as empty lines) was applied to a clean base with plain git apply and git diff -U0 was taken again: the two are byte-identical. git apply --check change.patch on the base now passes with no flag. To get only the probe (no planted fault): git apply --include='mobile/test/*' change.patch.

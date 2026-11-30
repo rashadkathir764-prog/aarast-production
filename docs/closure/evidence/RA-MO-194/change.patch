@@ -1,0 +1,47 @@
+diff --git a/mobile/lib/features/tasks/screens/create_task_screen_who.dart b/mobile/lib/features/tasks/screens/create_task_screen_who.dart
+index 92d26761..ebcda262 100644
+--- a/mobile/lib/features/tasks/screens/create_task_screen_who.dart
++++ b/mobile/lib/features/tasks/screens/create_task_screen_who.dart
+@@ -152,3 +152,3 @@ extension _CreateTaskWho on _CreateTaskScreenState {
+         // list failed whole. The account's id is what is saved either way.
+-        if (currentUserId == null || currentUserId.isEmpty) {
++        if (true) {
+           AarastToast.showError(
+diff --git a/mobile/test/features/tasks/task_message_after_save_test.dart b/mobile/test/features/tasks/task_message_after_save_test.dart
+index 73204286..678f0844 100644
+--- a/mobile/test/features/tasks/task_message_after_save_test.dart
++++ b/mobile/test/features/tasks/task_message_after_save_test.dart
+@@ -54,2 +54,16 @@ void main() {
+
++  testWidgets('probe RA-MO-194: «أنا» saves before the participants load', (
++    tester,
++  ) async {
++    final provider = await _pumpAccount(tester, noMembers: true);
++    await tester.enterText(
++      find.byKey(const ValueKey('task-title')),
++      'حجز القاعة',
++    );
++    await _save(tester);
++
++    expect(provider.saves, 1);
++    expect(provider.lastAssigneeUserId, 'user-1');
++  });
++
+   testWidgets('«اسألني» offers WhatsApp with the task written', (tester) async {
+@@ -294,2 +308,3 @@ Future<_SavingProvider> _pumpAccount(
+   List<SharedMember> more = const [],
++  bool noMembers = false,
+ }) async {
+@@ -327,3 +342,3 @@ Future<_SavingProvider> _pumpAccount(
+             ...more,
+-          ]),
++          ].where((_) => !noMembers).toList()),
+         ),
+@@ -421,2 +436,3 @@ class _SavingProvider extends TaskTimelineProvider {
+   int updates = 0;
++  String? lastAssigneeUserId;
+
+@@ -444,2 +460,3 @@ class _SavingProvider extends TaskTimelineProvider {
+     saves += 1;
++    lastAssigneeUserId = assigneeUserId;
+     return true;

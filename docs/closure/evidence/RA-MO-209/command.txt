@@ -1,0 +1,5 @@
+Base: 05b3ca83c971e92d7b63d78769df9ad6a2433d62. Production: a3e6fe82d. Date: 2026-11-30.
+All commands ran in a detached throwaway worktree of the base, under mobile/.
+
+[1] now: flutter test --no-pub -r expanded test/features/wedding_day/plan_events_test.dart -> 17 pass.
+[2] route (b): git checkout -f --detach 8d3fa11d7^ ; git checkout 8d3fa11d7 -- mobile/test/features/wedding_day/plan_events_test.dart ; flutter test <it> -> 2 fail (the b12 list test checks the page's subtitle sentence) ; back to the base.

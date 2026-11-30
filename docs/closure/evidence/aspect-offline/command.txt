@@ -1,0 +1,25 @@
+Aspects 12 (offline and sync) and 9 (performance and resources), agent 13d, 2026-11-30.
+Read-only. No flutter, no walks, no emulator, no production, no product code changed, no commit.
+Product code read from the checkout at D:/projects/aarast (equals 05b3ca83c; see base.txt).
+
+Reproduce everything (output captured with trailing spaces stripped):
+  cd /d/ && cd /d/projects/aarast
+  bash docs/closure/evidence/aspect-offline/scripts/run-all.sh
+
+What run-all.sh runs, and the file each result goes to:
+  node docs/closure/evidence/aspect-offline/scripts/scan-findmany.mjs backend/src        -> findmany.txt
+  node docs/closure/evidence/aspect-offline/scripts/scan-loop-queries.mjs backend/src    -> loops.txt
+  grep counts over mobile/lib (queued, serverOnly, entity types, stores, age limits)     -> inventory-counts.txt
+  grep over backend/src/platform/idempotency and backend/prisma/schema/platform.prisma   -> idempotency-ttl.txt
+  cd backend && node --test -r ts-node/register test/idempotency-interceptor.test.ts     -> idempotency-test.txt
+  grep -c of test( and testWidgets( in the offline suites (counting, not running)        -> offline-test-counts.txt
+  sizes of admin-web/dist and mobile/build release apk, load-test wiring in the gates    -> perf-existing.txt
+
+The reading that has no script (stores, keys, ids, 4xx and 5xx, other account, races) is in inventory.md,
+with the file and line of each statement.
+
+Not run, and why:
+  flutter test, walks, emulator   forbidden in this task (another agent holds flutter)
+  npm run load:test               needs an isolated managed smoke target and a seeded database; planned in row.md
+  EXPLAIN on a database           needs a seeded database; planned in row.md
+  anything against production     forbidden

@@ -1,0 +1,13 @@
+load test script: backend/scripts/load/load-test.js; npm script:
+90:    "load:test": "node scripts/smoke/run-isolated-smoke.js --load-test",
+mentions of load:test or load-test in .github and scripts/gates.mjs:
+none
+admin-web/dist (a local build, ignored by git): size and gzip size
+icons-C7Bi3Qxe.js bytes=7635 gzip=3144
+index-BuDa5pW9.js bytes=189725 gzip=50836
+vendor-MzmaBp84.js bytes=284627 gzip=90870
+index-DLCCBIe1.css bytes=21485 gzip=5050
+mobile/build release apk (a local build, ignored by git):
+99366391 bytes 2026-11-29 14:37
+size or time budget words in the gates and the docs (none expected):
+none

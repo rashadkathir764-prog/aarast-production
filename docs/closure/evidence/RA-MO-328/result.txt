@@ -1,0 +1,18 @@
+== now, on 05b3ca83c: the three files
+$ cd mobile && flutter test --no-pub -r expanded test/features/wedding_plans/dashboard_next_step_320_scale_test.dart test/features/shell/plan_navigation_320_scale_test.dart test/features/wedding_plans/dashboard_money_card_320_scale_test.dart
+00:00 +3: All tests passed!
+00:00 +3: All tests passed!
+EXIT 0
+== route (b): fix parent 13978c397, tests of fix 462c028ae
+$ cd mobile && flutter test --no-pub -r expanded test/features/wedding_plans/dashboard_next_step_320_scale_test.dart
+00:00 +0 -1: the next step reads its whole reason at 320 and scale 1.3 [E]
+00:00 +0 -1: Some tests failed.
+00:00 +0 -1: Some tests failed.
+EXIT 1
+== route (b): fix parent dd0021620, tests of fix a718f9721
+$ cd mobile && flutter test --no-pub -r expanded test/features/shell/plan_navigation_320_scale_test.dart test/features/wedding_plans/dashboard_money_card_320_scale_test.dart
+00:00 +0 -1: <wt>/mobile/test/features/shell/plan_navigation_320_scale_test.dart: tab names keep a gap and stay inside the bar at 320 × 1.3 [E]
+00:01 +0 -2: <wt>/mobile/test/features/wedding_plans/dashboard_money_card_320_scale_test.dart: each money figure keeps its words and amount on one line [E]
+00:01 +0 -2: Some tests failed.
+00:01 +0 -2: Some tests failed.
+EXIT 1

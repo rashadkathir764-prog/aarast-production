@@ -1,0 +1,35 @@
+✔ application account deletion erases only the administrator's application identity (3.2045ms)
+✔ account deletion rolls back when durable media scheduling fails (0.3124ms)
+✔ account deletion clears plan children before plans and deletes the user last (1.0703ms)
+✔ account deletion with no owned plans still erases account-level data (0.3379ms)
+✔ a partner's account deletion purges its private costs and tasks in the other plan (V1 4.10) (0.3812ms)
+✔ account deletion without a phone skips OTP cleanup (0.3406ms)
+✔ account deletion disconnects live realtime sessions only after commit (0.3429ms)
+✔ RA-BE-178: deleting a provider account keeps its customers' conversations, requests and offers (0.5292ms)
+✔ B-33: a provider with a wedding still to do cannot delete his account, and nothing is erased (0.3925ms)
+✔ B-33: customers with an open request are told «أغلق حسابه» after the purge (0.5129ms)
+✔ Q-22: a member's request in another person's plan passes to that plan's owner, who is told (0.7932ms)
+✔ account deletion refreshes every surviving provider reviewed by the user (0.465ms)
+✔ account deletion retries a deadlock without changing its read-committed media snapshot (19.4227ms)
+✔ D63: the purge erases nothing when the account is NOT_YET (0.1601ms)
+✔ D63: the purge erases nothing when the account is TAKEN_BACK (0.0518ms)
+✔ D63: the purge erases nothing when the account is GONE (0.0715ms)
+✔ D63: after the purge the members of its plans and the providers of its requests are told (0.8717ms)
+✔ the deletion receipt is a hash of a random token, not of the account and its request day (0.5773ms)
+✔ the receipt token is 128 random bits and its hash is what is stored (0.1062ms)
+✔ RA-OP-32: an account a restore brought back cannot be taken back (0.8532ms)
+✔ RA-OP-32: the re-deletion list forgets an id after 120 days, past every backup (0.4817ms)
+✔ RA-OP-32: the restore puts the list back and marks those accounts due before the backend starts (0.8325ms)
+[32m[Nest] 36052  - [39m11/30/2026, 2:02:51 PM [32m    LOG[39m [38;5;3m[PlanDeletionPurgeScheduler] [39m[32mRemoved 1 plan id(s) from the re-deletion list[39m
+✔ RA-OP-32: erasing plans lists their ids, after the plans are gone (0.9272ms)
+✔ RA-OP-32: a plan a restore brought back cannot be taken back (0.5527ms)
+✔ RA-OP-32: the list forgets a plan id after 120 days, past every backup (0.6712ms)
+✔ RA-OP-32: the restore puts the plans' list back and marks those plans due, in the same transaction as the accounts (0.8983ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6337.7194

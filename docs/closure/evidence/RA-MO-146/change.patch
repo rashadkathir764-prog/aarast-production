@@ -1,0 +1,140 @@
+diff --git a/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart b/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
+index 1ea5e4d9..11464117 100644
+--- a/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
++++ b/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
+@@ -721,16 +721,13 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
+               // RA-MO-146: over the home, not in place of it: saving comes
+               // back here (it reached the money tab), and the phone's back
+               // no longer reopens the paid date («ما ينتظر دفع»).
+-              onOpenPayment: (payment) async {
+-                await context.push(
+-                  AppRouter.moneySchedulePay(
+-                    selectedPlanId,
+-                    payment.weddingCostId,
+-                    payment.id,
+-                  ),
+-                );
+-                if (mounted) await _load();
+-              },
++              onOpenPayment: (payment) => context.go(
++                AppRouter.moneySchedulePay(
++                  selectedPlanId,
++                  payment.weddingCostId,
++                  payment.id,
++                ),
++              ),
+             );
+           },
+         ),
+diff --git a/mobile/test/features/wedding_plans/owner_dashboard_sharing_refresh_test.dart b/mobile/test/features/wedding_plans/owner_dashboard_sharing_refresh_test.dart
+index 8725b777..041081a8 100644
+--- a/mobile/test/features/wedding_plans/owner_dashboard_sharing_refresh_test.dart
++++ b/mobile/test/features/wedding_plans/owner_dashboard_sharing_refresh_test.dart
+@@ -143,12 +143,106 @@ void main() {
+       expect(tester.takeException(), isNull);
+     },
+   );
++
++  testWidgets('probe RA-MO-146: the home payment opens over the home', (
++    tester,
++  ) async {
++    tester.view.devicePixelRatio = 1;
++    tester.view.physicalSize = const Size(390, 1600);
++    addTearDown(tester.view.reset);
++    SharedPreferences.setMockInitialValues({});
++    final storage = AuthStorage(await SharedPreferences.getInstance());
++    final apiClient = ApiClient(tokenProvider: storage.readAccessToken);
++    final auth = _AuthenticatedAuthController(
++      AuthRepository(apiClient, storage),
++    );
++    final ownerContext = accountContext(
++      role: AccountContextRole.owner,
++      planId: _planId,
++    );
++    final contexts = AccountContextController(
++      contextsApi: _ContextsGateway(ownerContext),
++      authStorage: storage,
++      setActiveWeddingPlan: (_) async {},
++    );
++    await contexts.refresh();
++    expect(await contexts.select(ownerContext.contextKey), isTrue);
++    final dashboard = _RecordingDashboardProvider(
++      WeddingPlansApi(apiClient),
++      _ownerSummary(withPayment: true),
++    );
++    final router = GoRouter(
++      initialLocation: '/dashboard',
++      routes: [
++        GoRoute(
++          path: '/dashboard',
++          builder: (_, _) =>
++              const WeddingPlanDashboardScreen(weddingPlanId: _planId),
++        ),
++        GoRoute(
++          path: appRoute(
++            '/wedding-plans/:id/money/costs/:costId/schedules/:scheduleId/pay',
++          ),
++          builder: (context, _) => Scaffold(
++            body: Center(
++              child: FilledButton(
++                key: const Key('probe-save-payment'),
++                onPressed: context.pop,
++                child: const Text('save'),
++              ),
++            ),
++          ),
++        ),
++      ],
++    );
++    addTearDown(() {
++      router.dispose();
++      dashboard.dispose();
++      contexts.dispose();
++      auth.dispose();
++    });
++    await tester.pumpWidget(
++      MultiProvider(
++        providers: [
++          ChangeNotifierProvider<AuthController>.value(value: auth),
++          ChangeNotifierProvider<AccountContextController>.value(
++            value: contexts,
++          ),
++          ChangeNotifierProvider<DashboardSummaryProvider>.value(
++            value: dashboard,
++          ),
++        ],
++        child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
++      ),
++    );
++    await tester.pumpAndSettle();
++    final step = find.textContaining('قاعة سبأ');
++    expect(step, findsWidgets);
++    await tester.ensureVisible(step.first);
++    await tester.pumpAndSettle();
++    await tester.tap(step.first);
++    await tester.pumpAndSettle();
++    expect(find.byKey(const Key('probe-save-payment')), findsOneWidget);
++    await tester.tap(find.byKey(const Key('probe-save-payment')));
++    await tester.pumpAndSettle();
++    expect(find.byType(WeddingPlanDashboardScreen), findsOneWidget);
++    expect(tester.takeException(), isNull);
++  });
+ }
+
+ const _planId = 'owner-plan';
+
+-DashboardSummary _ownerSummary() {
++DashboardSummary _ownerSummary({bool withPayment = false}) {
+   return DashboardSummary.fromJson({
++    if (withPayment)
++      'nextPaymentScheduleDue': {
++        'id': 's1',
++        'weddingCostId': 'c1',
++        'title': 'قاعة سبأ',
++        'amount': '500000',
++        'status': 'PENDING',
++        'dueDate': DateTime.now().add(const Duration(days: 3)).toIso8601String(),
++      },
+     'planId': _planId,
+     'title': 'خطة المالك',
+     'status': 'PLANNING',

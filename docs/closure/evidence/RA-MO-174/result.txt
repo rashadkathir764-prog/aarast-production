@@ -1,0 +1,21 @@
+== probe (past day and calendar end), no fault, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-174 test/features/finance/money_product_journey_320_test.dart
+00:01 +1: All tests passed!
+00:01 +1: All tests passed!
+EXIT 0
+== planted fault 1 (the preview says اليوم whatever the agreement day)
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-174 test/features/finance/money_product_journey_320_test.dart
+Expected: no matching candidates
+  Actual: _TextContainingWidgetFinder:<Found 1 widget with text containing العربون · اليوم: [
+00:01 +0 -1: canonical money product journey at 320px RTL and 1.3 scale probe RA-MO-174: a past agreement day names the deposit [E]
+00:01 +0 -1: Some tests failed.
+00:01 +0 -1: Some tests failed.
+EXIT 1
+== planted fault 2 (the agreement day can be picked after today)
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-174 test/features/finance/money_product_journey_320_test.dart
+Expected: DateTime:<2026-11-30 00:00:00.000>
+  Actual: DateTime:<2036-11-27 00:00:00.000>
+00:01 +0 -1: canonical money product journey at 320px RTL and 1.3 scale probe RA-MO-174: a past agreement day names the deposit [E]
+00:01 +0 -1: Some tests failed.
+00:01 +0 -1: Some tests failed.
+EXIT 1

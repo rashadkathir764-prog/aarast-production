@@ -1,0 +1,17 @@
+diff --git a/mobile/lib/core/theme/app_theme.dart b/mobile/lib/core/theme/app_theme.dart
+index eccc22de..17d84550 100644
+--- a/mobile/lib/core/theme/app_theme.dart
++++ b/mobile/lib/core/theme/app_theme.dart
+@@ -120,9 +120,9 @@ class AppTheme {
+   /// buttons, dialogs, pickers) never show the other side's colour
+   /// (RA-MO-323); without a plan it is the app's own teal.
+   static ThemeData light({JourneyAccent? accent}) {
+-    final primary = accent?.primary ?? brand;
+-    final primaryDeep = accent?.primaryDark ?? brandDeep;
+-    final primarySoft = accent?.primarySoft ?? brandMuted;
++    final primary = brand;
++    final primaryDeep = brandDeep;
++    final primarySoft = brandMuted;
+     final baseTheme = ThemeData(
+       useMaterial3: true,
+       fontFamily: textFontFamily,

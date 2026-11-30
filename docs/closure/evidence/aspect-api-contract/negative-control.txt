@@ -1,0 +1,19 @@
+== routes (expect 1 method mismatch, 1 no-route) ==
+clients 5 ok 3 noRoute 1 methodMismatch 1 methodUnknown 0
+backend routes 2 used 1 unused 1
+
+== NO ROUTE ==
+mobile mobile/lib/things_api.dart:19 GET /api/v1/thingz/:p
+
+== METHOD MISMATCH ==
+mobile mobile/lib/things_api.dart:15 PATCH /api/v1/things/:p => backend has GET /api/v1/things/:id
+
+== METHOD UNKNOWN ==
+
+== UNUSED BACKEND ROUTES ==
+== bodies (expect extra=[colour] and requiredNotSent=[title]) ==
+checked=3 ok=1 mismatches=2 skipped=0
+
+== MISMATCHES (to verify by hand) ==
+mobile/lib/things_api.dart:7 POST /api/v1/things -> CreateThingDto: extra=[colour] requiredNotSent=[]
+mobile/lib/things_api.dart:11 POST /api/v1/things -> CreateThingDto: extra=[] requiredNotSent=[title]

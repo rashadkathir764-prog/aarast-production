@@ -1,0 +1,107 @@
+diff --git a/backend/scripts/smoke/reapply-erasures-probe-smoke.ts b/backend/scripts/smoke/reapply-erasures-probe-smoke.ts
+new file mode 100644
+index 00000000..91dd9a0d
+--- /dev/null
++++ b/backend/scripts/smoke/reapply-erasures-probe-smoke.ts
+@@ -0,0 +1,89 @@
++import "reflect-metadata";
++
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import { PrismaClient } from "@prisma/client";
++
++const { assertManagedSmokeEnvironment } = require("./smoke-utils.js") as {
++  assertManagedSmokeEnvironment: (environment: NodeJS.ProcessEnv) => unknown;
++};
++
++assertManagedSmokeEnvironment(process.env);
++const runId = process.env.AARAST_SMOKE_RUN_ID!;
++const prisma = new PrismaClient();
++const sql = readFileSync(
++  join(__dirname, "..", "..", "..", "deploy", "aws", "host", "reapply-erasures.sql"),
++  "utf8",
++);
++
++async function main(): Promise<void> {
++  const owner = await prisma.user.create({
++    data: { name: `Reapply owner ${runId}`, phone: null, passwordHash: "x".repeat(60) },
++  });
++  const erasedAccount = await prisma.user.create({
++    data: { name: `Reapply erased ${runId}`, phone: null, passwordHash: "x".repeat(60) },
++  });
++  const keptAccount = await prisma.user.create({
++    data: { name: `Reapply kept ${runId}`, phone: null, passwordHash: "x".repeat(60) },
++  });
++  const erasedPlan = await prisma.weddingPlan.create({
++    data: { ownerUserId: owner.id, title: `erased plan ${runId}` },
++  });
++  const keptPlan = await prisma.weddingPlan.create({
++    data: { ownerUserId: owner.id, title: `kept plan ${runId}` },
++  });
++
++  // What restore.sh builds before it runs the file: the lists of the database
++  // the backup replaced.
++  await prisma.$executeRawUnsafe(
++    'CREATE TABLE "ErasedAccountIncoming" ("userId" TEXT PRIMARY KEY, "erasedAt" TIMESTAMP(3) NOT NULL)',
++  );
++  await prisma.$executeRawUnsafe(
++    'CREATE TABLE "ErasedPlanIncoming" ("weddingPlanId" TEXT PRIMARY KEY, "erasedAt" TIMESTAMP(3) NOT NULL)',
++  );
++  await prisma.$executeRawUnsafe(
++    `INSERT INTO "ErasedAccountIncoming" VALUES ('${erasedAccount.id}', NOW())`,
++  );
++  await prisma.$executeRawUnsafe(
++    `INSERT INTO "ErasedPlanIncoming" VALUES ('${erasedPlan.id}', NOW())`,
++  );
++
++  // The file is one BEGIN ... COMMIT script; each statement runs in order.
++  const statements = sql
++    .split("\n")
++    .filter((line) => !line.trim().startsWith("--"))
++    .join("\n")
++    .split(";")
++    .map((statement) => statement.trim())
++    .filter((statement) => statement && statement !== "BEGIN" && statement !== "COMMIT");
++  await prisma.$transaction(async (tx) => {
++    for (const statement of statements) await tx.$executeRawUnsafe(statement);
++  });
++
++  const accounts = await prisma.user.findMany({
++    where: { id: { in: [erasedAccount.id, keptAccount.id] } },
++    select: { id: true, deletionRequestedAt: true, deletionScheduledFor: true },
++  });
++  const byId = new Map(accounts.map((row) => [row.id, row]));
++  assert.ok(byId.get(erasedAccount.id)!.deletionScheduledFor, "the erased account is due now");
++  assert.equal(byId.get(keptAccount.id)!.deletionScheduledFor, null, "another account is untouched");
++  const plans = await prisma.weddingPlan.findMany({
++    where: { id: { in: [erasedPlan.id, keptPlan.id] } },
++    select: { id: true, deletionScheduledFor: true },
++  });
++  const planById = new Map(plans.map((row) => [row.id, row]));
++  assert.ok(planById.get(erasedPlan.id)!.deletionScheduledFor, "the erased plan is due now");
++  assert.equal(planById.get(keptPlan.id)!.deletionScheduledFor, null, "another plan is untouched");
++  assert.equal(await prisma.erasedAccount.count({ where: { userId: erasedAccount.id } }), 1);
++  assert.equal(await prisma.erasedPlan.count({ where: { weddingPlanId: erasedPlan.id } }), 1);
++  console.log("PASS - reapply-erasures.sql on a real database: the account and the plan the backup brought back are due now, the others untouched, the lists kept");
++  console.log("Overall Result: PASS");
++}
++
++main()
++  .catch((error) => {
++    console.error(error);
++    process.exitCode = 1;
++  })
++  .finally(() => prisma.$disconnect());
+diff --git a/deploy/aws/host/reapply-erasures.sql b/deploy/aws/host/reapply-erasures.sql
+index f7c3e515..3c8a2515 100644
+--- a/deploy/aws/host/reapply-erasures.sql
++++ b/deploy/aws/host/reapply-erasures.sql
+@@ -25,6 +25,6 @@ INSERT INTO "ErasedPlan" ("weddingPlanId", "erasedAt")
+ UPDATE "WeddingPlan"
+ SET "deletionRequestedAt" = (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - INTERVAL '1 minute',
+     "deletionScheduledFor" = CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+-WHERE "id" IN (SELECT "weddingPlanId" FROM "ErasedPlan");
++WHERE "id" IN (SELECT "weddingPlanId" FROM "ErasedPlan") AND false;
+ DROP TABLE "ErasedPlanIncoming";
+ COMMIT;

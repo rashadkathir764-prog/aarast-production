@@ -1,0 +1,8 @@
+Date 2026-11-30, base 05b3ca83c (see base.txt), from backend/.
+
+1. node --test -r ts-node/register test/text-length.test.ts -> result.txt: tests 6, pass 6, fail 0.
+2. Route (a), planted fault in a detached throwaway worktree: change.patch makes `characterCount`
+   (backend/src/shared-kernel/text/text-length.ts) count code points (Array.from(value).length) instead of graphemes.
+   Same command -> result-planted.txt: tests 6, pass 1, fail 5. Reverted; change.patch checked with git apply --check.
+3. Reading only: backend/src/modules/planning/public/wedding-location.ts:242 still counts `trimmed.length`;
+   no screen in mobile/lib fills `street` or `detailedAddress` (grep `street:` in mobile/lib finds only the draft models and a null).

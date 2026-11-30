@@ -1,0 +1,2 @@
+PASS - reapply-erasures.sql on a real database: the account and the plan the backup brought back are due now, the others untouched, the lists kept
+Overall Result: PASS

@@ -1,0 +1,6 @@
+✔ a count agrees with its noun by its last two digits (LANGUAGE §4.6) (0.8605ms)
+✔ every catalog word keeps the language's rules (13.6077ms)
+✔ the Arabic still typed outside the catalog only goes down (198.4946ms)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0

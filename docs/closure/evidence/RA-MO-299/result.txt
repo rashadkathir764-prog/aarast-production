@@ -1,0 +1,13 @@
+== planted fault (the 404 is not read as no provider profile; the check looks at the English words only)
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-299 test/features/marketplace/provider_dashboard_resilience_test.dart
+00:00 +0 -1: probe RA-MO-299: a 404 on the profile is no provider profile [E]
+  Expected: null
+    Actual: 'ما لقينا هذا الملف.'
+00:00 +0 -1: Some tests failed.
+00:00 +0 -1: Some tests failed.
+EXIT 1
+== probe, no fault (the code at 05b3ca83c, the probe kept)
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-299 test/features/marketplace/provider_dashboard_resilience_test.dart
+00:00 +1: All tests passed!
+00:00 +1: All tests passed!
+EXIT 0

@@ -1,0 +1,32 @@
+USER-FACING TEXT THAT LIVES IN MORE THAN ONE PLACE (aspects 3 and 4)
+Base 05b3ca83c, read 2026-11-30. Reference: docs/project/LANGUAGE.md (D129), docs/project/DECISIONS.md D129 and D138.
+Measured by scripts/dup-strings.mjs (strings-duplicates.txt), lang-scan.mjs (lang-scan.txt), catalog-drift.mjs (catalog-drift.txt),
+code-text-parity.mjs (code-text-parity.txt). Strings of 14+ characters that hold Arabic: 5170 distinct, 560 in two or more files,
+109 in two or more layers (backend, mobile, admin-web, public site). The mobile numbers include the arb parts, the merged arb and the generated Dart.
+
+# | group                                   | places                                                                              | one source? | guard against drift                                     | finding
+1 | WhatsApp invitation message             | backend/src/guests/guest-rsvp.service.ts:424-462; mobile guest_invitations.dart:395-432 | two copies | guest_invitation_fixtures.json, both tests compare      | none (guarded)
+2 | Money plan sections                     | server presentMoneyPlan; mobile localMoneyPlan                                        | two copies | money_plan_fixtures.json (8 sections)                   | other sections unguarded: NEW-824
+3 | Reminder schedule                       | backend reminder table; mobile reminder_schedule.json                                 | fixture    | reminder_schedule.json                                   | none (guarded)
+4 | Error text by code                      | server messages; mobile api_client.dart:1072-1237 (_localizedServerMessage)           | two copies | none (tests check each side alone)                      | NEW-822
+  |                                         | 57 codes: the phone REPLACES the server's text (api_client.dart:855-864)              |            |                                                         | identical on both sides: 3 (CONVERSATION_CLOSED, CONVERSATION_BLOCKED, PROVIDER_LEAVING)
+  |                                         |                                                                                       |            |                                                         | different, read by hand: TASK_PERMISSION_REVOKED (server collaboration-permission.port.ts:91-92 vs phone api_client.dart:1074), VIEWER_CANNOT_EDIT (server sharing.service.ts:296-297 vs phone api_client.dart:1228-1229)
+5 | Starter catalogs (money and tasks)      | backend/src/catalogs/reference-catalog.defaults.ts; mobile money_starter_catalog.dart + task_starter_catalog.dart | two copies | none between layers (backend/test/reference-catalogs.test.ts and mobile money_starter_catalog_test.dart each check one side) | NEW-823
+  |                                         | Arabic literals: backend 85, mobile 121, common 78; backend-only 7, mobile-only 43     |            |                                                         | e.g. server reference-catalog.defaults.ts:271 «الأساسيات اللي يتفقون عليها.» vs mobile task_starter_catalog.dart:263 «الأساسيات التي يتفقان عليها.»
+6 | Next-step words on the home             | backend/src/shared-kernel/copy/next-steps.ar.ts; mobile dashboard focus, persona_copy, money_overview_screen.answer.dart | two copies | copy-language.test.ts (banned words only)              | same words in both (strings-duplicates.txt): «سجّل أول اتفاق», «هل اتفقتم على المهر؟», «حدد موعد العرس»; no value drift found
+7 | Assistant request kinds (7 labels)      | mobile plan_assistant.dart:6-14; admin-web AssistantReportsPanel.tsx:22-30 (KIND_LABELS); backend enum | three copies | none; admin falls back to the raw code for an unknown kind (assistantReportAsked) | NEW-826
+8 | Arabic count rule                       | backend shared-kernel/voice/count-words.ts (countedWords); mobile core/utils/arabic_count.dart (arabicCount) | two copies | arabic_count_test.dart and copy-language.test.ts, separate expectations | same behaviour read by hand; NEW-826
+9 | Public site (RSVP, invite, support)     | deploy/public-site/rsvp.js, invite.js, invite.html, rsvp.html, support.html           | one copy, own dialect | public-site tests PIN the dialect (rsvp-page.test.mjs:188,581; public-site.test.mjs:96-107) | NEW-821
+10| Conflict messages («تغيّر ... من جهاز آخر») | backend guests.service.ts:637, tasks.service.ts:858; mobile guests_provider.dart:321, task_timeline_provider.dart:758 | two copies | backend/test/changed-elsewhere.test.ts and mobile changed_elsewhere tests each assert the sentence | equal today
+11| Booking and chat refusals               | backend conversations.service.ts:943,961; quote-request-creation.ts:146,154; mobile api_client.dart:1098,1104,1105; marketplace_booking.dart:376 | two copies | none for «أُغلقت هذه المحادثة» | equal today (NEW-822)
+12| «المبلغ رقم صحيح، بلا كسور.»            | backend shared-kernel/money/money.ts:91; mobile provider_listing_sheet.dart:36        | two copies | backend/test/shared-kernel-money.test.ts and a mobile test                | equal today
+
+Dialect (LANGUAGE.md §6, §2) in user-facing literals, by layer (lang-scan.txt; a word list from §6, whole-word match, comments skipped):
+  backend (672 files): «اللي» 1 (reference-catalog.defaults.ts:271); «العروسة» 8 (catalog names; D138 keeps names matched by name)
+  mobile (578 files): «اللي» 2 (only inside two arb descriptions, not shown to users); «العروسة» 6 (catalog names)
+  admin-web (67 files): none of the words
+  public site (deploy/public-site): 21 lines in 5 files with the dialect regex in command.txt (rsvp.js 9, invite.html 7, support.html 3, invite.js 1, rsvp.html 1)
+Gates that exist: mobile one_dialect_test.dart (+ copy_sources.dart), backend copy-language.test.ts (catalogs only; the 953 literals still in code are only COUNTED),
+  admin: none found by name. Gate for deploy/public-site: none.
+
+The word «أقساط»: backend assistant.prompt.ts:93 only (it is the instruction that forbids it; MONEY-12 covers the missing check on the answer).

@@ -1,0 +1,23 @@
+diff --git a/mobile/test/probe_ra_mo_95_test.dart b/mobile/test/probe_ra_mo_95_test.dart
+new file mode 100644
+index 00000000..beb0728e
+--- /dev/null
++++ b/mobile/test/probe_ra_mo_95_test.dart
+@@ -0,0 +1,17 @@
++import 'package:aarast_mobile/features/finance/data/finance_money_rules.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++void main() {
++  test('RA-MO-95 probe: 0.80 paid as 0.70 then 0.10 is paid in full', () {
++    expect(FinanceMoneyRules.costStatus(0.80, 0.70 + 0.10), 'PAID');
++  });
++
++  test('RA-MO-95 probe: the data layer refuses an amount with a fraction', () {
++    expect(FinanceMoneyRules.serverAmount.hasMatch('0.80'), isFalse);
++  });
++
++  test('RA-MO-95 probe: a whole amount up to 2^53 adds exactly', () {
++    expect(FinanceMoneyRules.costStatus(9007199254740991, 9007199254740990 + 1),
++        'PAID');
++  });
++}

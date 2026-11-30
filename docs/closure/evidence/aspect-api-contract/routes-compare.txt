@@ -1,0 +1,414 @@
+clients 359 ok 358 noRoute 1 methodMismatch 0 methodUnknown 0
+backend routes 360 used 331 unused 29
+
+== MATCHED (side | where | methods | path) ==
+mobile | mobile/lib/core/media/media_upload_api.dart:53 | POST | /api/v1/media/uploads/presign
+mobile | mobile/lib/core/media/media_upload_api.dart:78 | POST | /api/v1/media/uploads/verify
+mobile | mobile/lib/core/offline/offline_sync_service.dart:1087 | GET | /api/v1/costs/:p/payments
+mobile | mobile/lib/core/push/push_registration_api.dart:24 | PUT | /api/v1/push/installations/current
+mobile | mobile/lib/core/push/push_registration_api.dart:28 | PUT | /api/v1/push/installations/current
+mobile | mobile/lib/core/push/push_registration_api.dart:41 | DELETE | /api/v1/push/installations/current
+mobile | mobile/lib/features/account_contexts/data/account_contexts_api.dart:33 | GET | /api/v1/contexts
+mobile | mobile/lib/features/account_contexts/data/account_contexts_api.dart:51 | POST | /api/v1/contexts/validate
+mobile | mobile/lib/features/auth/data/auth_repository.dart:53 | GET | /api/v1/auth/methods
+mobile | mobile/lib/features/auth/data/auth_repository.dart:69 | POST | /api/v1/auth/methods/email/code
+mobile | mobile/lib/features/auth/data/auth_repository.dart:69 | POST | /api/v1/auth/email/code
+mobile | mobile/lib/features/auth/data/auth_repository.dart:81 | POST | /api/v1/auth/email/verify
+mobile | mobile/lib/features/auth/data/auth_repository.dart:112 | POST | /api/v1/auth/provider
+mobile | mobile/lib/features/auth/data/auth_repository.dart:122 | GET | /api/v1/auth/methods/linked
+mobile | mobile/lib/features/auth/data/auth_repository.dart:130 | POST | /api/v1/auth/methods/proof/code
+mobile | mobile/lib/features/auth/data/auth_repository.dart:142 | POST | /api/v1/auth/methods/provider
+mobile | mobile/lib/features/auth/data/auth_repository.dart:154 | POST | /api/v1/auth/methods/email/verify
+mobile | mobile/lib/features/auth/data/auth_repository.dart:169 | POST | /api/v1/auth/methods/confirm
+mobile | mobile/lib/features/auth/data/auth_repository.dart:178 | POST | /api/v1/auth/methods/confirm
+mobile | mobile/lib/features/auth/data/auth_repository.dart:187 | POST | /api/v1/auth/methods/remove
+mobile | mobile/lib/features/auth/data/auth_repository.dart:195 | POST | /api/v1/auth/methods/phone/code
+mobile | mobile/lib/features/auth/data/auth_repository.dart:203 | POST | /api/v1/auth/methods/phone/verify
+mobile | mobile/lib/features/auth/data/auth_repository.dart:268 | POST | /api/v1/auth/logout
+mobile | mobile/lib/features/auth/data/auth_repository.dart:290 | POST | /api/v1/auth/login
+mobile | mobile/lib/features/auth/data/auth_repository.dart:303 | POST | /api/v1/auth/register
+mobile | mobile/lib/features/auth/data/auth_repository.dart:320 | POST | /api/v1/auth/password
+mobile | mobile/lib/features/auth/data/auth_repository.dart:337 | POST | /api/v1/auth/register/complete
+mobile | mobile/lib/features/auth/data/auth_repository.dart:353 | GET | /api/v1/auth/me
+mobile | mobile/lib/features/auth/data/auth_repository.dart:365 | POST | /api/v1/auth/otp/request
+mobile | mobile/lib/features/auth/data/auth_repository.dart:375 | POST | /api/v1/auth/phone-change/request
+mobile | mobile/lib/features/auth/data/auth_repository.dart:387 | POST | /api/v1/auth/current-phone-code
+mobile | mobile/lib/features/auth/data/auth_repository.dart:403 | POST | /api/v1/auth/phone-change/confirm
+mobile | mobile/lib/features/auth/data/auth_repository.dart:417 | POST | /api/v1/invites/:p/request-otp
+mobile | mobile/lib/features/auth/data/auth_repository.dart:444 | POST | /api/v1/auth/otp/verify
+mobile | mobile/lib/features/auth/data/auth_repository.dart:512 | POST | /api/v1/invites/:p/verify-otp
+mobile | mobile/lib/features/auth/data/auth_repository.dart:560 | POST | /api/v1/auth/password-reset/request
+mobile | mobile/lib/features/auth/data/auth_repository.dart:575 | POST | /api/v1/auth/password-reset/confirm
+mobile | mobile/lib/features/auth/data/auth_repository.dart:643 | POST | /api/v1/auth/refresh
+mobile | mobile/lib/features/auth/data/auth_repository.dart:700 | POST | /api/v1/media/uploads/presign
+mobile | mobile/lib/features/auth/data/auth_repository.dart:713 | POST | /api/v1/media/uploads/verify
+mobile | mobile/lib/features/auth/data/auth_repository.dart:721 | PATCH | /api/v1/users/me
+mobile | mobile/lib/features/auth/data/auth_repository.dart:746 | POST | /api/v1/users/me/deletion
+mobile | mobile/lib/features/auth/data/auth_repository.dart:763 | DELETE | /api/v1/users/me/deletion
+mobile | mobile/lib/features/auth/data/auth_repository.dart:806 | POST | /api/v1/auth/refresh
+mobile | mobile/lib/features/auth/data/auth_repository.dart:848 | POST | /api/v1/auth/logout
+mobile | mobile/lib/features/catalogs/data/reference_catalog_api.dart:37 | GET | /api/v1/catalogs/bootstrap
+mobile | mobile/lib/features/chat/data/chat_api.dart:28 | GET | /api/v1/conversations
+mobile | mobile/lib/features/chat/data/chat_api.dart:36 | GET | /api/v1/conversations
+mobile | mobile/lib/features/chat/data/chat_api.dart:50 | GET | /api/v1/quote-requests/:p/conversation
+mobile | mobile/lib/features/chat/data/chat_api.dart:59 | GET | /api/v1/conversations/:p
+mobile | mobile/lib/features/chat/data/chat_api.dart:72 | GET | /api/v1/conversations/:p/timeline
+mobile | mobile/lib/features/chat/data/chat_api.dart:82 | GET | /api/v1/conversations/:p/timeline
+mobile | mobile/lib/features/chat/data/chat_api.dart:104 | GET | /api/v1/conversations/:p/quote-requests
+mobile | mobile/lib/features/chat/data/chat_api.dart:121 | POST | /api/v1/conversations/:p/messages
+mobile | mobile/lib/features/chat/data/chat_api.dart:148 | GET | /api/v1/conversations/:p/attachments/:p/download
+mobile | mobile/lib/features/chat/data/chat_api.dart:158 | PATCH | /api/v1/conversations/:p/read
+mobile | mobile/lib/features/chat/data/chat_api.dart:172 | PATCH | /api/v1/conversations/:p/mute
+mobile | mobile/lib/features/chat/data/chat_api.dart:190 | PATCH | /api/v1/conversations/:p/block
+mobile | mobile/lib/features/chat/data/chat_api.dart:203 | POST | /api/v1/conversations/:p/report
+mobile | mobile/lib/features/finance/data/cost_receipts_api.dart:21 | GET | /api/v1/costs/:p/receipts
+mobile | mobile/lib/features/finance/data/cost_receipts_api.dart:36 | POST | /api/v1/costs/:p/receipts
+mobile | mobile/lib/features/finance/data/cost_receipts_api.dart:46 | DELETE | /api/v1/costs/:p/receipts/:p
+mobile | mobile/lib/features/finance/data/finance_api.budget.dart:13 | GET | /api/v1/wedding-plans/:p/budget-categories
+mobile | mobile/lib/features/finance/data/finance_api.budget.dart:87 | PUT | /api/v1/wedding-plans/:p/money-budget
+mobile | mobile/lib/features/finance/data/finance_api.budget.dart:145 | POST | /api/v1/wedding-plans/:p/budget-categories
+mobile | mobile/lib/features/finance/data/finance_api.budget.dart:189 | PATCH | /api/v1/budget-categories/:p
+mobile | mobile/lib/features/finance/data/finance_api.budget.dart:251 | PATCH | /api/v1/budget-categories/:p
+mobile | mobile/lib/features/finance/data/finance_api.budget.dart:307 | PUT | /api/v1/budget-categories/:p/suggestion
+mobile | mobile/lib/features/finance/data/finance_api.budget.dart:321 | DELETE | /api/v1/budget-categories/:p
+mobile | mobile/lib/features/finance/data/finance_api.costs.dart:43 | GET | /api/v1/wedding-plans/:p/costs
+mobile | mobile/lib/features/finance/data/finance_api.costs.dart:122 | GET | /api/v1/costs/:p
+mobile | mobile/lib/features/finance/data/finance_api.costs.dart:184 | POST | /api/v1/wedding-plans/:p/costs
+mobile | mobile/lib/features/finance/data/finance_api.costs.dart:289 | PATCH | /api/v1/costs/:p
+mobile | mobile/lib/features/finance/data/finance_api.costs.dart:340 | DELETE | /api/v1/costs/:p
+mobile | mobile/lib/features/finance/data/finance_api.costs.dart:380 | POST | /api/v1/costs/:p/cancel
+mobile | mobile/lib/features/finance/data/finance_api.dart:63 | GET | /api/v1/wedding-plans/:p/money-summary
+mobile | mobile/lib/features/finance/data/finance_api.dart:153 | POST | /api/v1/wedding-plans/:p/mahr
+mobile | mobile/lib/features/finance/data/finance_api.payments.dart:28 | GET | /api/v1/wedding-plans/:p/cost-payments
+mobile | mobile/lib/features/finance/data/finance_api.payments.dart:87 | GET | /api/v1/cost-payments/:p
+mobile | mobile/lib/features/finance/data/finance_api.payments.dart:117 | GET | /api/v1/costs/:p/payments
+mobile | mobile/lib/features/finance/data/finance_api.payments.dart:161 | POST | /api/v1/costs/:p/payments
+mobile | mobile/lib/features/finance/data/finance_api.payments.dart:209 | POST | /api/v1/cost-payments/:p/reverse
+mobile | mobile/lib/features/finance/data/finance_api.schedules.dart:26 | GET | /api/v1/wedding-plans/:p/payment-schedules/due
+mobile | mobile/lib/features/finance/data/finance_api.schedules.dart:54 | GET | /api/v1/costs/:p/payment-schedules
+mobile | mobile/lib/features/finance/data/finance_api.schedules.dart:83 | POST | /api/v1/costs/:p/payment-schedules
+mobile | mobile/lib/features/finance/data/finance_api.schedules.dart:171 | PATCH | /api/v1/payment-schedules/:p
+mobile | mobile/lib/features/finance/data/finance_api.schedules.dart:237 | DELETE | /api/v1/payment-schedules/:p
+mobile | mobile/lib/features/finance/data/finance_api.schedules.dart:290 | POST | /api/v1/payment-schedules/:p/cancel
+mobile | mobile/lib/features/finance/data/finance_api.schedules.dart:342 | POST | /api/v1/payment-schedules/:p/pay
+mobile | mobile/lib/features/finance/data/funding_api.dart:43 | GET|POST | /api/v1/wedding-plans/:p/funding-sources
+mobile | mobile/lib/features/finance/data/funding_api.dart:164 | PATCH | /api/v1/funding-sources/:p
+mobile | mobile/lib/features/finance/data/funding_api.dart:195 | DELETE | /api/v1/funding-sources/:p
+mobile | mobile/lib/features/finance/data/funding_api.dart:229 | POST | /api/v1/funding-sources/:p/repayments
+mobile | mobile/lib/features/finance/data/funding_api.dart:256 | PATCH | /api/v1/loan-repayments/:p
+mobile | mobile/lib/features/finance/data/funding_api.dart:278 | DELETE | /api/v1/loan-repayments/:p
+mobile | mobile/lib/features/guests/data/guests_api.dart:53 | GET | /api/v1/wedding-plans/:p/guests
+mobile | mobile/lib/features/guests/data/guests_api.dart:86 | GET | /api/v1/wedding-plans/:p/guests/summary
+mobile | mobile/lib/features/guests/data/guests_api.dart:106 | GET | /api/v1/wedding-plans/:p/guest-groups
+mobile | mobile/lib/features/guests/data/guests_api.dart:289 | PATCH | /api/v1/guests/:p
+mobile | mobile/lib/features/guests/data/guests_api.dart:299 | POST | /api/v1/wedding-plans/:p/guests
+mobile | mobile/lib/features/guests/data/guests_api.dart:324 | DELETE | /api/v1/guests/:p
+mobile | mobile/lib/features/guests/data/guests_api.dart:348 | POST | /api/v1/guests/:p/invitation-link
+mobile | mobile/lib/features/guests/data/guests_api.dart:369 | POST | /api/v1/guests/invitation-sends/:p/settle
+mobile | mobile/lib/features/guests/data/guests_api.dart:381 | POST | /api/v1/guests/:p/invitation-link/replace
+mobile | mobile/lib/features/guests/data/guests_api.dart:396 | POST | /api/v1/wedding-plans/:p/guest-groups
+mobile | mobile/lib/features/guests/data/guests_api.dart:427 | PATCH | /api/v1/guest-groups/:p
+mobile | mobile/lib/features/guests/data/guests_api.dart:435 | POST | /api/v1/wedding-plans/:p/guest-groups
+mobile | mobile/lib/features/guests/data/guests_api.dart:448 | DELETE | /api/v1/guest-groups/:p
+mobile | mobile/lib/features/guests/data/guests_api.dart:462 | GET | /api/v1/wedding-plans/:p/guests/invitation-card
+mobile | mobile/lib/features/guests/data/guests_api.dart:483 | PUT | /api/v1/wedding-plans/:p/guests/invitation-card
+mobile | mobile/lib/features/guests/data/guests_api.dart:521 | POST | /api/v1/wedding-plans/:p/guests
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:50 | POST | /api/v1/reviews/:p/report
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:57 | GET | /api/v1/cities
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:75 | GET | /api/v1/provider-categories
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:191 | GET | /api/v1/providers
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:320 | GET | /api/v1/providers/category-counts
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:341 | GET | /api/v1/providers/:p
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:342 | GET | /api/v1/providers/:p
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:369 | GET | /api/v1/providers/:p/services
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:402 | GET | /api/v1/services
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:422 | GET | /api/v1/providers/:p/packages
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:448 | GET | /api/v1/providers/:p/portfolio
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:458 | GET | /api/v1/providers/:p/reviews
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:487 | GET | /api/v1/providers/:p/reviews
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:498 | GET | /api/v1/me/favorite-providers
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:517 | POST | /api/v1/providers/:p/views
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:532 | POST|DELETE | /api/v1/providers/:p/favorite
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:616 | POST | /api/v1/wedding-plans/:p/quote-requests
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:617 | POST | /api/v1/providers/:p/quote-requests
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:635 | GET | /api/v1/me/quote-requests
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:669 | GET | /api/v1/wedding-plans/:p/quote-requests
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:696 | GET | /api/v1/quote-requests/:p
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:709 | PATCH | /api/v1/quote-requests/:p/cancel
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:728 | PATCH | /api/v1/quote-offers/:p/accept
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:745 | PATCH | /api/v1/quote-offers/:p/reject
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:762 | POST | /api/v1/me/quote-requests/:p/booking
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:780 | POST | /api/v1/providers/:p/reviews
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:796 | PATCH | /api/v1/me/bookings/:p/cancel
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:809 | POST | /api/v1/me/bookings/:p/delivery/confirm
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:824 | POST | /api/v1/me/bookings/:p/change
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1021 | GET | /api/v1/provider/claimable
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1032 | POST | /api/v1/provider/claim/:p
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1040 | GET | /api/v1/provider/me/claim
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1053 | POST | /api/v1/provider/me/application/resubmit
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1062 | POST | /api/v1/provider/me/application/reopen
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1073 | PATCH | /api/v1/provider/me/profile
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1081 | GET | /api/v1/provider/me/profile
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1096 | GET | /api/v1/provider/me/summary
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1107 | GET | /api/v1/providers/:p
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1118 | GET | /api/v1/provider/me/services
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1126 | GET | /api/v1/provider/me/quote-requests
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1135 | GET | /api/v1/provider/me/bookings
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1148 | PATCH | /api/v1/provider/me/bookings/:p/:p
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1164 | POST | /api/v1/provider/me/bookings/:p/complete
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1168 | POST | /api/v1/provider/me/bookings/:p/not-happened
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1181 | POST | /api/v1/provider/me/bookings/:p/delivery
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1206 | GET | /api/v1/provider/me/blocked-dates
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1216 | POST | /api/v1/provider/me/blocked-dates
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1223 | DELETE | /api/v1/provider/me/blocked-dates/:p
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1229 | GET | /api/v1/provider/me/packages
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1241 | POST | /api/v1/provider/me/reviews/:p/reply
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1249 | GET | /api/v1/provider/me/reviews
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1270 | POST | /api/v1/provider/apply
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1305 | PATCH | /api/v1/provider/me/profile
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1320 | PATCH | /api/v1/provider/me/profile
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1332 | GET | /api/v1/provider/me/portfolio
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1351 | PUT | /api/v1/provider/me/portfolio
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1364 | GET | /api/v1/provider/me/ledger
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1373 | PATCH | /api/v1/provider/me/profile
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1385 | DELETE | /api/v1/provider/me/profile/pending-change
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1400 | PATCH | /api/v1/provider/me/profile
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1422 | POST | /api/v1/provider/me/services
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1460 | PATCH | /api/v1/provider/me/services/:p
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1477 | POST | /api/v1/provider/me/packages
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1515 | PATCH | /api/v1/provider/me/packages/:p
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1532 | PATCH | /api/v1/provider/me/quote-requests/:p/status
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1554 | POST | /api/v1/provider/me/quote-requests/:p/offers
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1582 | PATCH | /api/v1/provider/me/quote-offers/:p
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1612 | POST | /api/v1/provider/me/quote-offers/:p/withdraw
+mobile | mobile/lib/features/notifications/data/notifications_api.dart:29 | GET | /api/v1/notifications
+mobile | mobile/lib/features/notifications/data/notifications_api.dart:58 | GET | /api/v1/notifications/:p
+mobile | mobile/lib/features/notifications/data/notifications_api.dart:71 | PATCH | /api/v1/notifications/:p/opened
+mobile | mobile/lib/features/notifications/data/notifications_api.dart:77 | GET | /api/v1/notifications/unread-count
+mobile | mobile/lib/features/notifications/data/notifications_api.dart:88 | PATCH | /api/v1/notifications/:p/read
+mobile | mobile/lib/features/notifications/data/notifications_api.dart:103 | PATCH | /api/v1/notifications/read-all
+mobile | mobile/lib/features/notifications/data/notifications_api.dart:118 | DELETE | /api/v1/notifications/:p
+mobile | mobile/lib/features/notifications/data/notifications_api.dart:132 | PATCH | /api/v1/notifications/:p/archive
+mobile | mobile/lib/features/onboarding/data/yemen_administrative_api.dart:18 | GET | /api/v1/governorates
+mobile | mobile/lib/features/onboarding/data/yemen_administrative_api.dart:26 | GET | /api/v1/governorates/:p/districts
+mobile | mobile/lib/features/onboarding/data/yemen_administrative_api.dart:36 | GET | /api/v1/districts/:p/localities
+mobile | mobile/lib/features/settings/data/settings_api.dart:29 | GET | /api/v1/users/me/settings
+mobile | mobile/lib/features/settings/data/settings_api.dart:59 | PATCH | /api/v1/users/me/settings
+mobile | mobile/lib/features/settings/data/settings_api.dart:75 | GET | /api/v1/notifications/schedule
+mobile | mobile/lib/features/settings/data/settings_api.dart:93 | GET | /api/v1/users/me/deletion/impact
+mobile | mobile/lib/features/settings/data/settings_api.dart:101 | GET | /api/v1/users/me/privacy
+mobile | mobile/lib/features/settings/data/settings_api.dart:112 | PATCH | /api/v1/users/me/privacy
+mobile | mobile/lib/features/settings/data/settings_api.dart:128 | POST | /api/v1/users/me/exports
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:32 | GET | /api/v1/wedding-plans/:p/permissions/me
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:40 | GET | /api/v1/wedding-plans/:p/members
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:60 | GET | /api/v1/wedding-plans/:p/invites
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:92 | POST | /api/v1/wedding-plans/:p/invites
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:119 | DELETE | /api/v1/wedding-plans/:p/invites/:p
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:140 | POST | /api/v1/wedding-plans/:p/invites/:p/reissue
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:161 | GET | /api/v1/invites/:p
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:168 | GET | /api/v1/invites/mine
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:178 | POST | /api/v1/invites/:p/accept
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:209 | POST | /api/v1/invites/:p/decline
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:222 | PATCH | /api/v1/wedding-plans/:p/members/:p
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:232 | DELETE | /api/v1/wedding-plans/:p/members/:p
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:250 | DELETE | /api/v1/wedding-plans/:p/members/me
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:270 | GET | /api/v1/wedding-plans/:p/contributions
+mobile | mobile/lib/features/sharing/data/sharing_api.dart:285 | GET | /api/v1/shared/wedding-plans
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:82 | GET | /api/v1/wedding-plans/:p/tasks
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:154 | GET | /api/v1/wedding-plans/:p/timeline
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:179 | GET | /api/v1/wedding-plans/:p/tasks/summary
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:247 | POST | /api/v1/wedding-plans/:p/tasks
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:271 | POST | /api/v1/wedding-plans/:p/tasks
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:282 | PATCH | /api/v1/tasks/:p/assign
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:338 | PATCH | /api/v1/tasks/:p/assign
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:377 | PATCH | /api/v1/tasks/:p/assign
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:411 | PATCH | /api/v1/tasks/:p
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:431 | PATCH | /api/v1/tasks/:p
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:461 | PATCH | /api/v1/tasks/:p
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:496 | DELETE | /api/v1/tasks/:p
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:514 | DELETE | /api/v1/tasks/:p
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:531 | DELETE | /api/v1/tasks/:p
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:548 | DELETE | /api/v1/tasks/:p
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:686 | PATCH | /api/v1/tasks/:p
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:700 | PATCH | /api/v1/tasks/:p/assign
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:921 | POST | /api/v1/tasks/:p/checklist
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:939 | PATCH | /api/v1/tasks/:p/checklist/:p
+mobile | mobile/lib/features/tasks/data/task_timeline_api.dart:958 | DELETE | /api/v1/tasks/:p/checklist/:p
+mobile | mobile/lib/features/wedding_day/data/plan_events_api.dart:76 | GET|POST | /api/v1/wedding-plans/:p/events
+mobile | mobile/lib/features/wedding_plans/data/plan_assistant_api.dart:30 | PUT | /api/v1/wedding-plans/:p/assistant/consent
+mobile | mobile/lib/features/wedding_plans/data/plan_assistant_api.dart:34 | GET|DELETE | /api/v1/me/assistant/consent
+mobile | mobile/lib/features/wedding_plans/data/plan_assistant_api.dart:101 | POST | /api/v1/wedding-plans/:p/assistant/reports
+mobile | mobile/lib/features/wedding_plans/data/plan_assistant_api.dart:121 | GET | /api/v1/wedding-plans/:p/assistant
+mobile | mobile/lib/features/wedding_plans/data/plan_assistant_api.dart:141 | POST | /api/v1/wedding-plans/:p/assistant/questions
+mobile | mobile/lib/features/wedding_plans/data/plan_bookings_lookup.dart:48 | GET | /api/v1/me/wedding-plans/:p/bookings
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:39 | POST | /api/v1/onboarding/complete
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:55 | POST | /api/v1/onboarding/import-local
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:66 | GET | /api/v1/wedding-plans/active
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:107 | GET | /api/v1/wedding-plans/:p/plan-view
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:116 | GET | /api/v1/wedding-plans/:p/dashboard-summary
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:147 | GET | /api/v1/wedding-plans/my
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:166 | GET | /api/v1/wedding-plans/:p
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:206 | POST | /api/v1/wedding-plans
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:244 | POST | /api/v1/wedding-plans
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:257 | POST | /api/v1/wedding-plans/:p/set-active
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:277 | PATCH | /api/v1/wedding-plans/:p
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:291 | PATCH | /api/v1/wedding-plans/:p
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:317 | PATCH | /api/v1/wedding-plans/:p
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:330 | PATCH | /api/v1/wedding-plans/:p/archive
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:351 | POST | /api/v1/wedding-plans/:p/deletion
+mobile | mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:361 | DELETE | /api/v1/wedding-plans/:p/deletion
+admin | admin-web/src/features/audit/api.ts:38 | GET | /admin/audit-logs
+admin | admin-web/src/features/auth/admin-methods.ts:18 | GET | /api/v1/auth/admin/methods
+admin | admin-web/src/features/auth/admin-methods.ts:22 | GET | /api/v1/auth/admin/methods/linked
+admin | admin-web/src/features/auth/transport.ts:71 | POST | /api/v1/auth/admin/login
+admin | admin-web/src/features/auth/transport.ts:106 | POST | /api/v1/auth/admin/login/complete
+admin | admin-web/src/features/auth/transport.ts:122 | POST | /api/v1/auth/admin/password-reset/request
+admin | admin-web/src/features/auth/transport.ts:161 | POST | /api/v1/auth/admin/password-reset/verify
+admin | admin-web/src/features/auth/transport.ts:183 | POST | /api/v1/auth/admin/password-reset/confirm
+admin | admin-web/src/features/auth/transport.ts:213 | POST | /api/v1/auth/admin/logout
+admin | admin-web/src/features/catalog/api.ts:234 | GET | /admin/services
+admin | admin-web/src/features/catalog/api.ts:240 | POST | /admin/services
+admin | admin-web/src/features/catalog/api.ts:247 | PATCH | /admin/services/:p
+admin | admin-web/src/features/catalog/api.ts:254 | DELETE | /admin/services/:p
+admin | admin-web/src/features/catalog/api.ts:261 | GET | /admin/provider-categories
+admin | admin-web/src/features/catalog/api.ts:265 | POST | /admin/provider-categories
+admin | admin-web/src/features/catalog/api.ts:272 | PATCH | /admin/provider-categories/:p
+admin | admin-web/src/features/catalog/api.ts:279 | DELETE | /admin/provider-categories/:p
+admin | admin-web/src/features/catalog/api.ts:285 | GET | /admin/cities
+admin | admin-web/src/features/catalog/api.ts:289 | POST | /admin/cities
+admin | admin-web/src/features/catalog/api.ts:296 | PATCH | /admin/cities/:p
+admin | admin-web/src/features/catalog/api.ts:303 | DELETE | /admin/cities/:p
+admin | admin-web/src/features/catalog/api.ts:309 | GET | /admin/reference-catalogs
+admin | admin-web/src/features/catalog/api.ts:313 | GET | /admin/reference-catalogs/:p
+admin | admin-web/src/features/catalog/api.ts:322 | POST | /admin/reference-catalogs/:p/items
+admin | admin-web/src/features/catalog/api.ts:333 | PATCH | /admin/reference-catalogs/:p/items/:p
+admin | admin-web/src/features/catalog/api.ts:344 | POST | /admin/reference-catalogs/:p/items/:p/publish
+admin | admin-web/src/features/catalog/api.ts:351 | DELETE | /admin/reference-catalogs/:p/items/:p
+admin | admin-web/src/features/catalog/api.ts:358 | GET | /admin/governorates
+admin | admin-web/src/features/catalog/api.ts:362 | POST | /admin/governorates
+admin | admin-web/src/features/catalog/api.ts:372 | PATCH | /admin/governorates/:p
+admin | admin-web/src/features/catalog/api.ts:379 | DELETE | /admin/governorates/:p
+admin | admin-web/src/features/catalog/api.ts:385 | GET | /admin/governorates/:p/districts
+admin | admin-web/src/features/catalog/api.ts:394 | POST | /admin/governorates/:p/districts
+admin | admin-web/src/features/catalog/api.ts:404 | PATCH | /admin/districts/:p
+admin | admin-web/src/features/catalog/api.ts:411 | DELETE | /admin/districts/:p
+admin | admin-web/src/features/catalog/api.ts:415 | GET | /admin/districts/:p/localities
+admin | admin-web/src/features/catalog/api.ts:424 | POST | /admin/districts/:p/localities
+admin | admin-web/src/features/catalog/api.ts:434 | PATCH | /admin/localities/:p
+admin | admin-web/src/features/catalog/api.ts:441 | DELETE | /admin/localities/:p
+admin | admin-web/src/features/dashboard/api.ts:58 | GET | /admin/dashboard/stats
+admin | admin-web/src/features/dashboard/api.ts:64 | GET | /admin/reports/overview
+admin | admin-web/src/features/dashboard/api.ts:107 | GET | /admin/reports/success
+admin | admin-web/src/features/moderation/api.ts:109 | GET | /admin/bookings
+admin | admin-web/src/features/moderation/api.ts:113 | GET | /admin/bookings/:p
+admin | admin-web/src/features/moderation/api.ts:133 | GET | /admin/portfolio-items
+admin | admin-web/src/features/moderation/api.ts:141 | PATCH | /admin/portfolio-items/:p/decision
+admin | admin-web/src/features/moderation/api.ts:158 | GET | /admin/reviews
+admin | admin-web/src/features/moderation/api.ts:164 | PATCH | /admin/reviews/:p/status
+admin | admin-web/src/features/moderation/api.ts:172 | PATCH | /admin/reviews/:p/reply-status
+admin | admin-web/src/features/moderation/api.ts:179 | DELETE | /admin/reviews/:p
+admin | admin-web/src/features/moderation/api.ts:186 | GET | /admin/conversation-reports
+admin | admin-web/src/features/moderation/api.ts:195 | GET | /admin/assistant-reports
+admin | admin-web/src/features/moderation/api.ts:202 | PATCH | /admin/assistant-reports/:p/resolve
+admin | admin-web/src/features/moderation/api.ts:213 | PATCH | /admin/conversation-reports/:p/status
+admin | admin-web/src/features/providers/api.ts:196 | GET | /admin/providers/applications
+admin | admin-web/src/features/providers/api.ts:202 | GET | /admin/providers/applications/:p
+admin | admin-web/src/features/providers/api.ts:208 | GET | /admin/providers
+admin | admin-web/src/features/providers/api.ts:227 | POST | /admin/providers
+admin | admin-web/src/features/providers/api.ts:234 | GET | /admin/providers/:p
+admin | admin-web/src/features/providers/api.ts:238 | PATCH | /admin/providers/:p/approve
+admin | admin-web/src/features/providers/api.ts:248 | PATCH | /admin/providers/:p/reject
+admin | admin-web/src/features/providers/api.ts:259 | PATCH | /admin/providers/:p/request-changes
+admin | admin-web/src/features/providers/api.ts:272 | GET | /admin/providers/:p/review-history
+admin | admin-web/src/features/providers/api.ts:292 | GET | /admin/provider-claims
+admin | admin-web/src/features/providers/api.ts:298 | POST | /admin/provider-claims/:p/approve
+admin | admin-web/src/features/providers/api.ts:305 | POST | /admin/provider-claims/:p/reject
+admin | admin-web/src/features/providers/api.ts:315 | PATCH | /admin/providers/:p/suspend
+admin | admin-web/src/features/providers/api.ts:322 | PATCH | /admin/providers/:p/activate
+admin | admin-web/src/features/providers/api.ts:332 | PATCH | /admin/providers/:p/:p
+admin | admin-web/src/features/providers/api.ts:387 | GET | /admin/featured-periods
+admin | admin-web/src/features/providers/api.ts:393 | GET | /admin/featured-periods/summary
+admin | admin-web/src/features/providers/api.ts:400 | POST | /admin/providers/:p/featured-periods
+admin | admin-web/src/features/providers/api.ts:407 | POST | /admin/featured-periods/:p/end
+admin | admin-web/src/features/providers/api.ts:445 | GET | /admin/provider-profile-changes
+admin | admin-web/src/features/providers/api.ts:453 | PATCH | /admin/provider-profile-changes/:p/decision
+admin | admin-web/src/features/users/api.ts:63 | GET | /admin/users
+admin | admin-web/src/features/users/api.ts:67 | GET | /admin/users/:p
+admin | admin-web/src/features/users/api.ts:71 | PATCH | /admin/users/:p/activate
+admin | admin-web/src/features/users/api.ts:108 | GET | /admin/data-requests
+admin | admin-web/src/features/users/api.ts:113 | POST | /admin/data-requests/:p/restore
+admin | admin-web/src/features/users/api.ts:121 | PATCH | /admin/users/:p/disable
+admin | admin-web/src/features/auth/admin-methods.ts:26 (post('/login/email/code')) | POST | /api/v1/auth/admin/login/email/code
+admin | admin-web/src/features/auth/admin-methods.ts:30 (post('/login/email')) | POST | /api/v1/auth/admin/login/email
+admin | admin-web/src/features/auth/admin-methods.ts:34 (post('/login/provider')) | POST | /api/v1/auth/admin/login/provider
+admin | admin-web/src/features/auth/admin-methods.ts:38 (post('/methods/phone/code')) | POST | /api/v1/auth/admin/methods/phone/code
+admin | admin-web/src/features/auth/admin-methods.ts:42 (post('/methods/email/code')) | POST | /api/v1/auth/admin/methods/email/code
+admin | admin-web/src/features/auth/admin-methods.ts:46 (post('/methods/email')) | POST | /api/v1/auth/admin/methods/email
+admin | admin-web/src/features/auth/admin-methods.ts:50 (post('/methods/provider')) | POST | /api/v1/auth/admin/methods/provider
+admin | admin-web/src/features/auth/admin-methods.ts:54 (post('/methods/remove')) | POST | /api/v1/auth/admin/methods/remove
+admin | admin-web/src/platform/api/client.ts:148 | POST | /api/v1/auth/admin/refresh
+admin | admin-web/src/features/providers/api.ts:332 (verify) | PATCH | /admin/providers/:p/verify
+admin | admin-web/src/features/providers/api.ts:332 (unverify) | PATCH | /admin/providers/:p/unverify
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1195 (accept) | POST | /api/v1/provider/me/booking-changes/:p/accept
+mobile | mobile/lib/features/marketplace/data/marketplace_api.dart:1195 (decline) | POST | /api/v1/provider/me/booking-changes/:p/decline
+mobile | mobile/lib/features/wedding_day/data/plan_events_api.dart:157 | PATCH | /api/v1/wedding-plans/:p/events/:p
+mobile | mobile/lib/features/wedding_day/data/plan_events_api.dart:178 | DELETE | /api/v1/wedding-plans/:p/events/:p
+public-site | deploy/public-site/rsvp.js:493 | GET | /api/v1/public/rsvp/:p
+public-site | deploy/public-site/rsvp.js:479 | POST | /api/v1/public/rsvp/:p/opened
+public-site | deploy/public-site/rsvp.js:536 | POST | /api/v1/public/rsvp/:p
+public-site | deploy/public-site/rsvp.js:179 | GET | /api/v1/public/rsvp/:p/card-photo
+public-site | deploy/public-site/nginx.conf:113 | GET | /api/v1/public/rsvp/:p/preview
+public-site | deploy/public-site/delete-account.js:10 | POST | /api/v1/public/account-deletion/code
+public-site | deploy/public-site/delete-account.js:11 | POST | /api/v1/public/account-deletion/confirm
+
+== NO ROUTE ==
+admin admin-web/src/features/auth/admin-methods.ts:58 POST /api/v1/auth/admin
+
+== METHOD MISMATCH ==
+
+== METHOD UNKNOWN ==
+
+== UNUSED BACKEND ROUTES ==
+- backend/src/conversations/conversations.controller.ts 1
+     GET /api/v1/conversations/:id/messages messages:40
+- backend/src/dashboard/assistant/assistant.controller.ts 1
+     DELETE /api/v1/wedding-plans/:weddingPlanId/assistant/consent withdrawConsent:55
+- backend/src/guests/guests.controller.ts 2
+     POST /api/v1/wedding-plans/:weddingPlanId/guests/bulk bulkCreate:71
+     GET /api/v1/guests/:id findOne:117
+- backend/src/marketplace/marketplace.controller.ts 5
+     GET /api/v1/services/:id findService:175
+     GET /api/v1/me/quote-requests/:id findMyQuoteRequest:196
+     PATCH /api/v1/me/quote-requests/:id/cancel cancelMyQuoteRequest:204
+     PATCH /api/v1/reviews/:id updateReview:218
+     DELETE /api/v1/reviews/:id deleteReview:227
+- backend/src/modules/collaboration/api/sharing.controller.ts 1
+     POST /api/v1/wedding-plans/:weddingPlanId/members createMember:67
+- backend/src/modules/identity/api/account-deletion-status.controller.ts 1
+     GET /api/v1/users/me/deletion deletionStatus:49
+- backend/src/modules/identity/api/auth.controller.ts 1
+     POST /api/v1/auth/logout-all logoutAll:406
+- backend/src/modules/identity/api/data-exports.controller.ts 1
+     GET /api/v1/data-exports/:token download:17
+- backend/src/modules/identity/api/me.controller.ts 1
+     GET /api/v1/me me:10
+- backend/src/platform/health/health.controller.ts 4
+     GET /health getCompatibilityHealth:23
+     GET /live getLiveness:29
+     GET /ready getReadiness:42
+     GET /ready/core getCoreReadiness:56
+- backend/src/platform/observability/metrics.controller.ts 1
+     GET /metrics metrics:23
+- backend/src/provider-dashboard/provider-dashboard.controller.ts 7
+     POST /api/v1/provider/me/services/:id/images createServiceImage:146
+     PATCH /api/v1/provider/me/services/:serviceId/images/:imageId updateServiceImage:159
+     DELETE /api/v1/provider/me/services/:serviceId/images/:imageId deleteServiceImage:174
+     GET /api/v1/provider/me/services/:id findService:187
+     DELETE /api/v1/provider/me/services/:id deactivateService:204
+     DELETE /api/v1/provider/me/packages/:id deactivatePackage:234
+     GET /api/v1/provider/me/quote-requests/:id findQuoteRequest:247
+- backend/src/tasks/tasks.controller.ts 2
+     POST /api/v1/wedding-plans/:weddingPlanId/tasks/shift-due-dates shiftDueDates:50
+     GET /api/v1/tasks/:id findOne:74
+- backend/src/wedding-plans/wedding-plans.controller.ts 1
+     GET /api/v1/wedding-plans findAccessible:35

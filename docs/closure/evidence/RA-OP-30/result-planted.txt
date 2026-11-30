@@ -1,0 +1,45 @@
+✔ release env syntax failures identify the line without exposing its contents (709.857ms)
+✔ explicit controlled cutover accepts only the deployed Aarast API/invite pair (4564.1211ms)
+✔ isolated staging still rejects existing Aarast hosts (638.9544ms)
+✔ unknown route profile cannot bypass staging host protection (636.5081ms)
+✔ cutover rejects a different API or invite host (1202.0017ms)
+✔ cutover rejects a non-origin API URL (610.5957ms)
+✔ production cannot select the staging-only cutover state (586.7617ms)
+✔ production release configuration is unchanged without the cutover profile (617.1444ms)
+✔ cutover cannot use old Firebase, missing Firebase, or another app identity (1818.2181ms)
+✔ cutover still requires QA signing and forbids login bypass (1216.6146ms)
+✔ a production release names a public invite host (3157.4835ms)
+✔ isolated staging still accepts distinct HTTPS API/invite hosts (604.8194ms)
+✔ RA-OP-30: a production release names the server public origin (615.7162ms)
+✖ RA-OP-30: the invite host must be the host of the public origin (604.1934ms)
+✔ RA-OP-30: the public origin is a bare public HTTPS origin (4250.512ms)
+✔ RA-ST-09: a store bundle needs a real AARAST_SUPPORT_WHATSAPP (4767.7754ms)
+✔ RA-ST-09: the number is only required for a store bundle, not for a local release APK (605.9731ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27217.6576
+
+✖ failing tests:
+
+test at scripts\test-android-release-config.mjs:171:1
+✖ RA-OP-30: the invite host must be the host of the public origin (604.1934ms)
+  AssertionError [ERR_ASSERTION]: links on the IP never open an app that listens on the sslip.io name
+      at TestContext.<anonymous> (file:///C:/Users/Rashad/AppData/Local/Temp/claude/8550c2c4edfde575/2054ecdc-bc30-4e3f-8bac-4553ec54de6b/scratchpad/wt-t8b/scripts/test-android-release-config.mjs:174:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

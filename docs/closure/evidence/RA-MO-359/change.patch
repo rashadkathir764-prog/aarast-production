@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/core/push/push_notifications_controller.dart b/mobile/lib/core/push/push_notifications_controller.dart
+index 33ceb932..c7ab1296 100644
+--- a/mobile/lib/core/push/push_notifications_controller.dart
++++ b/mobile/lib/core/push/push_notifications_controller.dart
+@@ -117,7 +117,7 @@ class PushNotificationsController extends ChangeNotifier
+   /// stay in the app. A registration that failed is not this: it fails
+   /// without a network on any phone and is tried again
+   /// ([PushPhoneState.notLinked]).
+-  bool get unavailableOnThisPhone => _noGoogleServices;
++  bool get unavailableOnThisPhone => false;
+   bool _noGoogleServices = false;
+   bool _registrationFailed = false;
+   bool get hasPendingNotificationsOpen => _pendingNotificationsOpen;

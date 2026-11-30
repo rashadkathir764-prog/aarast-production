@@ -1,0 +1,76 @@
+diff --git a/mobile/lib/features/tasks/data/task_timeline_api.dart b/mobile/lib/features/tasks/data/task_timeline_api.dart
+index ebc609ec..53cfd7a4 100644
+--- a/mobile/lib/features/tasks/data/task_timeline_api.dart
++++ b/mobile/lib/features/tasks/data/task_timeline_api.dart
+@@ -904,6 +904,4 @@ class TaskTimelineApi {
+       // renamed rewrote the task without it and the page showed none until
+       // the server was read again.
+-      if (task.reminderAt != null)
+-        'reminderAt': task.reminderAt!.toUtc().toIso8601String(),
+     };
+   }
+diff --git a/mobile/test/probe_ra_mo_188_test.dart b/mobile/test/probe_ra_mo_188_test.dart
+new file mode 100644
+index 00000000..93c8c963
+--- /dev/null
++++ b/mobile/test/probe_ra_mo_188_test.dart
+@@ -0,0 +1,59 @@
++import 'package:aarast_mobile/core/network/api_client.dart';
++import 'package:aarast_mobile/core/offline/local_database_json.dart';
++import 'package:aarast_mobile/core/offline/offline_sync_service.dart';
++import 'package:aarast_mobile/core/offline/offline_tables.dart';
++import 'package:aarast_mobile/features/tasks/models/wedding_task.dart';
++import 'package:aarast_mobile/features/tasks/tasks_api.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++
++class _Server extends ApiClient {
++  _Server() : super(tokenProvider: () async => 'token');
++
++  @override
++  Future<Map<String, dynamic>> postJson(
++    String path,
++    Map<String, dynamic> body,
++  ) async => {'id': 'step-1', 'title': body['title'], 'isDone': false};
++
++  @override
++  Future<Map<String, dynamic>> mutateJson(
++    String path,
++    Map<String, dynamic> data, {
++    required String method,
++    required String clientRequestId,
++  }) => postJson(path, data);
++}
++
++void main() {
++  test('probe RA-MO-188: a step added keeps the task\'s reminder in the '
++      'phone\'s copy', () async {
++    SharedPreferences.setMockInitialValues({});
++    final database = JsonLocalDatabase(await SharedPreferences.getInstance());
++    await database.initialize();
++    final server = _Server();
++    final offline = OfflineSyncService(database: database, apiClient: server);
++    await offline.initialize();
++    final api = TaskTimelineApi(server, offline: offline);
++    final reminder = DateTime.utc(2026, 12, 5, 9, 30);
++    final task = WeddingTask(
++      id: 'task-1',
++      weddingPlanId: 'plan-1',
++      title: 'تأكيد القاعة',
++      status: 'TODO',
++      priority: 'MEDIUM',
++      reminderAt: reminder,
++      createdAt: DateTime.utc(2026, 11, 1),
++      updatedAt: DateTime.utc(2026, 11, 1),
++    );
++
++    await api.createChecklistItem(task, 'اتصل بالقاعة');
++
++    final cached = await database.readCachedList(
++      table: OfflineTables.cachedTasks,
++    );
++    final row = cached.singleWhere((row) => row['id'] == 'task-1');
++    expect(row['reminderAt'], isNotNull);
++    expect(DateTime.parse(row['reminderAt'].toString()).toUtc(), reminder);
++  });
++}

@@ -1,0 +1,27 @@
+diff --git a/mobile/lib/core/diagnostics/sentry_log_sink.dart b/mobile/lib/core/diagnostics/sentry_log_sink.dart
+index e34dc7ae..21ceda62 100644
+--- a/mobile/lib/core/diagnostics/sentry_log_sink.dart
++++ b/mobile/lib/core/diagnostics/sentry_log_sink.dart
+@@ -41,7 +41,7 @@ final class SentryAppLogSink implements AppLogSink {
+   SentryTransaction? beforeSendTransaction(
+     SentryTransaction transaction,
+     Hint hint,
+-  ) => CrashReportSwitch.enabled ? transaction : null;
++  ) => transaction;
+
+   /// Defense-in-depth scrubber for automatic SDK events.
+   ///
+diff --git a/mobile/lib/core/preferences/device_preferences.dart b/mobile/lib/core/preferences/device_preferences.dart
+index d50adc18..dde60fb4 100644
+--- a/mobile/lib/core/preferences/device_preferences.dart
++++ b/mobile/lib/core/preferences/device_preferences.dart
+@@ -126,8 +126,7 @@ class DevicePreferences extends ChangeNotifier {
+
+   /// The same choice, read before the app's preferences exist: the error
+   /// reporter starts first (RA-MO-102).
+-  static bool storedCrashReports(SharedPreferences preferences) =>
+-      preferences.getBool(_crashReportsKey) ?? true;
++  static bool storedCrashReports(SharedPreferences preferences) => true;
+
+   Future<void> setCrashReports(bool value) async {
+     CrashReportSwitch.set(value);

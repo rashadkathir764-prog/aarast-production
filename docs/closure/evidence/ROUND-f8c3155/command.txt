@@ -1,0 +1,11 @@
+review of commit f8c3155d8 (MONEY-12), 2026-11-30, base 05b3ca83c
+no product file changed; the function is read from git and run outside the repository:
+git show 05b3ca83c:backend/src/shared-kernel/copy/banned-words.ar.ts | sed 's/^export function/function/' > <scratchpad>/bw/bw.ts
+then five sentences appended to that copy, each printed with withoutBannedWords(sentence):
+  القسط الأول يُدفع بعد الحجز
+  سجّل قسط واحد كل شهر
+  الأقساط الشهرية
+  قسطك القادم
+  دفع القسط الثاني
+node --experimental-strip-types <scratchpad>/bw/bw.ts 2>&1 | grep -v -i "warning\|trace-warnings"
+(the filter drops node's experimental-feature warning only)

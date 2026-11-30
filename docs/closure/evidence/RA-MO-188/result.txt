@@ -1,0 +1,13 @@
+== probe, no fault, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/probe_ra_mo_188_test.dart
+00:00 +1: All tests passed!
+00:00 +1: All tests passed!
+EXIT 0
+== planted fault (the phone's copy drops the reminder)
+$ cd mobile && flutter test --no-pub -r expanded test/probe_ra_mo_188_test.dart
+00:00 +0 -1: probe RA-MO-188: a step added keeps the task's reminder in the phone's copy [E]
+  Expected: not null
+    Actual: <null>
+00:00 +0 -1: Some tests failed.
+00:00 +0 -1: Some tests failed.
+EXIT 1

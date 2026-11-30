@@ -1,0 +1,9 @@
+param route + more specific literal route (same method, same depth): 8
+ok(order)   GET /admin/providers/:id @backend/src/admin/admin.controller.ts:243  vs  GET /admin/providers/applications @backend/src/admin/admin.controller.ts:81
+ok(order)   GET /api/v1/providers/:id @backend/src/marketplace/marketplace.controller.ts:157  vs  GET /api/v1/providers/category-counts @backend/src/marketplace/marketplace.controller.ts:76
+ok(order)   DELETE /api/v1/wedding-plans/:weddingPlanId/members/:memberId @backend/src/modules/collaboration/api/sharing.controller.ts:112  vs  DELETE /api/v1/wedding-plans/:weddingPlanId/members/me @backend/src/modules/collaboration/api/sharing.controller.ts:84
+ok(order)   GET /api/v1/invites/:token @backend/src/modules/collaboration/api/sharing.controller.ts:187  vs  GET /api/v1/invites/mine @backend/src/modules/collaboration/api/sharing.controller.ts:182
+ok(order)   GET /api/v1/notifications/:id @backend/src/notifications/notifications.controller.ts:67  vs  GET /api/v1/notifications/unread-count @backend/src/notifications/notifications.controller.ts:45
+ok(order)   GET /api/v1/notifications/:id @backend/src/notifications/notifications.controller.ts:67  vs  GET /api/v1/notifications/schedule @backend/src/notifications/notifications.controller.ts:59
+ok(order)   GET /api/v1/wedding-plans/:id @backend/src/wedding-plans/wedding-plans.controller.ts:58  vs  GET /api/v1/wedding-plans/my @backend/src/wedding-plans/wedding-plans.controller.ts:40
+ok(order)   GET /api/v1/wedding-plans/:id @backend/src/wedding-plans/wedding-plans.controller.ts:58  vs  GET /api/v1/wedding-plans/active @backend/src/wedding-plans/wedding-plans.controller.ts:45

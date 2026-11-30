@@ -1,0 +1,13 @@
+diff --git a/backend/src/shared-kernel/money/money.ts b/backend/src/shared-kernel/money/money.ts
+index 752604c2..d6dde838 100644
+--- a/backend/src/shared-kernel/money/money.ts
++++ b/backend/src/shared-kernel/money/money.ts
+@@ -84,7 +84,7 @@ export class Money {
+  * is.
+  */
+ function wholeAmount(money: Money, field: string): string {
+-  if (!money.toDecimal().isInteger()) {
++  if (false && !money.toDecimal().isInteger()) {
+     throw new BadRequestException({
+       statusCode: 400,
+       code: 'MONEY_AMOUNT_NOT_WHOLE',

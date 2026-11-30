@@ -1,0 +1,2 @@
+156 {"BSD-3":117,"Apache-2.0":9,"AGPL":1,"MIT":18,"Flutter SDK (BSD-3)":8,"ISC":1,"BSD-2":2}
+  dbus 0.8.1 transitive AGPL

@@ -1,0 +1,11 @@
+Date 2026-11-30, base 05b3ca83c (see base.txt), from backend/.
+
+1. node --test -r ts-node/register test/erased-accounts.test.ts test/erased-plans.test.ts test/account-deletion.test.ts
+   (one batch run of three files) -> result.txt: tests 26, pass 26, fail 0. The first two read restore.sh and reapply-erasures.sql as text.
+2. A probe smoke on a real isolated database (new file backend/scripts/smoke/reapply-erasures-probe-smoke.ts, kept in change.patch):
+   node scripts/smoke/run-isolated-smoke.js reapply-erasures-probe-smoke.ts. It builds the two incoming tables as restore.sh does,
+   runs the statements of deploy/aws/host/reapply-erasures.sql in one transaction, and checks the erased account and plan are due now,
+   another account and plan are untouched, and the lists are kept. -> result-real-db.txt (summary of the real output): PASS.
+3. Route (a), planted fault: change.patch (also adds the probe file) adds `AND false` to the plan update of reapply-erasures.sql.
+   Same probe -> result-planted.txt: «the erased plan is due now» fails. Reverted; change.patch checked with git apply --check.
+Not run: restore.sh itself (needs a server and Docker host), and the hourly purge after a restore.

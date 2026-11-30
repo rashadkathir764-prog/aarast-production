@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/collaboration/internal/invitation-delivery.service.ts b/backend/src/modules/collaboration/internal/invitation-delivery.service.ts
+index a67bf18d..2d05f302 100644
+--- a/backend/src/modules/collaboration/internal/invitation-delivery.service.ts
++++ b/backend/src/modules/collaboration/internal/invitation-delivery.service.ts
+@@ -113,7 +113,7 @@ export function buildInvitationMessage(
+   const plan = cleanLabel(sender.planTitle, maxPlanTitleLength) ?? 'عرس';
+   return [
+     'السلام عليكم 👋',
+-    `وصلتك دعوة ${inviter ? `من ${inviter} ` : ''}للمشاركة في ${plan} على اعّرست.`,
++    `وصلتك دعوة ${inviter ? '' : ''}للمشاركة في عرس على أعرست.`,
+     'الدعوة تُفتح من الرابط، بعد أن نتأكد من رقم جوالك:',
+     link,
+     'الرابط خاص بجوالك فقط.',

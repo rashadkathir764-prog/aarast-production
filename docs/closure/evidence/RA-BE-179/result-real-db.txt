@@ -1,0 +1,2 @@
+PASS - audit log retention on a real database: older than two years goes, the rest stays and is append-only
+Overall Result: PASS

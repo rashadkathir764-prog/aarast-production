@@ -1,0 +1,29 @@
+== probes (requests, conversations), no fault, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-260 test/features/marketplace/provider_requests_test.dart test/features/chat/chat_provider_reliability_test.dart
+00:00 +2: All tests passed!
+00:00 +2: All tests passed!
+EXIT 0
+== planted faults (no old-copy notice on the offers or on the conversations)
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-260 test/features/marketplace/provider_requests_test.dart test/features/chat/chat_provider_reliability_test.dart
+Expected: exactly one matching candidate
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type "JourneyListNotice": []>
+00:00 +0 -1: <wt>/mobile/test/features/marketplace/provider_requests_test.dart: probe RA-MO-260: offers that are a copy say so [E]
+Expected: exactly one matching candidate
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type "JourneyListNotice": []>
+00:00 +0 -2: <wt>/mobile/test/features/chat/chat_provider_reliability_test.dart: probe RA-MO-260: a conversation list that is a copy says so [E]
+00:00 +0 -2: Some tests failed.
+EXIT 1
+== the bookings screen's own test (the stale notice), on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/features/marketplace/plan_bookings_screen_test.dart
+00:01 +10: All tests passed!
+00:01 +10: All tests passed!
+EXIT 0
+== route (b): fix parent f5acefffa, tests of fix 29dded25c
+$ cd mobile && flutter test --no-pub -r expanded test/features/marketplace/plan_bookings_screen_test.dart
+00:00 +6 -1: an old copy of the bookings says so [E]
+00:01 +7 -1: Some tests failed.
+  The test description was: an old copy of the bookings says so
+
+00:00 +6 -1: while the requests load, no bookings is not «none»
+00:01 +7 -1: Some tests failed.
+EXIT 1

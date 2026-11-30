@@ -1,0 +1,13 @@
+✔ the version is the budget's content: the same budget, the same version (0.625ms)
+✔ any change to the budget changes its version (0.1808ms)
+✔ a save made from an older read of the budget is refused, and writes nothing (2.268ms)
+✔ the version a phone read is carried in the save as text only (0.2878ms)
+✔ a save from the budget as it is now passes the version check (0.7014ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2166.6222

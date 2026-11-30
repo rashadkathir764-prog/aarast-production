@@ -1,0 +1,15 @@
+== now, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/features/wedding_day/plan_events_test.dart
+00:01 +17: All tests passed!
+00:01 +17: All tests passed!
+EXIT 0
+== route (b): fix parent d64105b9d, tests of fix 8d3fa11d7
+$ cd mobile && flutter test --no-pub -r expanded test/features/wedding_day/plan_events_test.dart
+00:00 +0 -1: the program starts the day the week opens [E]
+00:00 +4 -2: b12 lists the events with their tags and the suggestions [E]
+00:01 +13 -2: Some tests failed.
+00:01 +10 -2: the wedding day is the plan date and is not picked here
+00:01 +11 -2: a plan with no day yet is told where its first is set
+00:01 +12 -2: the wedding day opens «أجّل العرس», and the list follows it
+00:01 +13 -2: Some tests failed.
+EXIT 1

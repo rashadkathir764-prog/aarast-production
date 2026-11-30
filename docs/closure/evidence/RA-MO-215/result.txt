@@ -1,0 +1,15 @@
+== probes 213 and 215, no fault, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO- test/features/guests/guest_details_screen_test.dart
+00:00 +2: All tests passed!
+00:00 +2: All tests passed!
+EXIT 0
+== planted faults (the page reads only without a copy; a 404 on delete is an error), the two probes
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO- test/features/guests/guest_details_screen_test.dart
+Expected: <2>
+  Actual: <1>
+00:00 +0 -1: probe RA-MO-213: a guest held in memory is read again on open [E]
+00:00 +0 -2: probe RA-MO-215: deleting a guest removed elsewhere removes the row [E]
+  Expected: true
+    Actual: <false>
+00:00 +0 -2: Some tests failed.
+EXIT 1

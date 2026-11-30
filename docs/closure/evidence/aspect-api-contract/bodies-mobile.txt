@@ -1,0 +1,73 @@
+checked=80 ok=80 mismatches=0 skipped=68
+
+== MISMATCHES (to verify by hand) ==
+
+== SKIPPED (body not a literal map) ==
+mobile/lib/core/push/push_registration_api.dart:24 PUT /api/v1/push/installations/current -> PushInstallationDto: body is a variable or helper call
+mobile/lib/core/push/push_registration_api.dart:28 PUT /api/v1/push/installations/current -> PushInstallationDto: body is a variable or helper call
+mobile/lib/features/auth/data/auth_repository.dart:69 POST /api/v1/auth/methods/email/code -> AccountEmailDto: body is a variable or helper call
+mobile/lib/features/auth/data/auth_repository.dart:112 POST /api/v1/auth/provider -> AccountProviderDto: body is a variable or helper call | sweep keys not in DTO: email,code
+mobile/lib/features/auth/data/auth_repository.dart:130 POST /api/v1/auth/methods/proof/code: empty body, no DTO
+mobile/lib/features/auth/data/auth_repository.dart:169 POST /api/v1/auth/methods/confirm -> AccountMethodConfirmDto: body is a variable or helper call | sweep keys not in DTO: phoneCode
+mobile/lib/features/auth/data/auth_repository.dart:387 POST /api/v1/auth/current-phone-code: empty body, no DTO
+mobile/lib/features/chat/data/chat_api.dart:158 PATCH /api/v1/conversations/:p/read: empty body, no DTO
+mobile/lib/features/finance/data/finance_api.budget.dart:87 PUT /api/v1/wedding-plans/:p/money-budget -> ReplaceMoneyBudgetDto: body is a variable or helper call | sweep keys not in DTO: id,clientId,name,allocatedAmount
+mobile/lib/features/finance/data/finance_api.budget.dart:145 POST /api/v1/wedding-plans/:p/budget-categories -> CreateBudgetCategoryDto: body is a variable or helper call | sweep keys not in DTO: expectedBudgetVersion,totalBudget,currency,budgetIncludesMahr,categories,id,clientId
+mobile/lib/features/finance/data/finance_api.budget.dart:189 PATCH /api/v1/budget-categories/:p -> UpdateBudgetCategoryDto: body is a variable or helper call
+mobile/lib/features/finance/data/finance_api.budget.dart:251 PATCH /api/v1/budget-categories/:p -> UpdateBudgetCategoryDto: body is a variable or helper call
+mobile/lib/features/finance/data/finance_api.costs.dart:184 POST /api/v1/wedding-plans/:p/costs -> CreateWeddingCostDto: body is a variable or helper call
+mobile/lib/features/finance/data/finance_api.costs.dart:289 PATCH /api/v1/costs/:p -> UpdateWeddingCostDto: body is a variable or helper call
+mobile/lib/features/finance/data/finance_api.costs.dart:380 POST /api/v1/costs/:p/cancel: empty body, no DTO
+mobile/lib/features/finance/data/finance_api.payments.dart:161 POST /api/v1/costs/:p/payments -> CreateCostPaymentDto: body is a variable or helper call | sweep keys not in DTO: totalAmount,paidAmount,status
+mobile/lib/features/finance/data/finance_api.payments.dart:209 POST /api/v1/cost-payments/:p/reverse -> ReverseCostPaymentDto: body is a variable or helper call | sweep keys not in DTO: totalAmount,paidAmount,status,amount,paidAt,method,note
+mobile/lib/features/finance/data/finance_api.schedules.dart:83 POST /api/v1/costs/:p/payment-schedules -> CreatePaymentScheduleDto: body is a variable or helper call
+mobile/lib/features/finance/data/finance_api.schedules.dart:171 PATCH /api/v1/payment-schedules/:p -> UpdatePaymentScheduleDto: body is a variable or helper call
+mobile/lib/features/finance/data/finance_api.schedules.dart:290 POST /api/v1/payment-schedules/:p/cancel: empty body, no DTO
+mobile/lib/features/finance/data/finance_api.schedules.dart:342 POST /api/v1/payment-schedules/:p/pay -> PayPaymentScheduleDto: body is a variable or helper call
+mobile/lib/features/finance/data/funding_api.dart:43 POST /api/v1/wedding-plans/:p/funding-sources -> CreateFundingSourceDto: body is a variable or helper call
+mobile/lib/features/finance/data/funding_api.dart:229 POST /api/v1/funding-sources/:p/repayments -> CreateLoanRepaymentDto: body is a variable or helper call | sweep keys not in DTO: expectedAt,repayments,id,fundingSourceId,status
+mobile/lib/features/guests/data/guests_api.dart:289 PATCH /api/v1/guests/:p -> UpdateGuestDto: body is a variable or helper call | sweep keys not in DTO: planEventId,id,events,updatedAt
+mobile/lib/features/guests/data/guests_api.dart:299 POST /api/v1/wedding-plans/:p/guests -> CreateGuestWithEventsDto: body is a variable or helper call | sweep keys not in DTO: planEventId,id,events,updatedAt
+mobile/lib/features/guests/data/guests_api.dart:381 POST /api/v1/guests/:p/invitation-link/replace -> no DTO: body is a variable or helper call
+mobile/lib/features/guests/data/guests_api.dart:483 PUT /api/v1/wedding-plans/:p/guests/invitation-card -> SetInvitationCardDto: body is a variable or helper call | sweep keys not in DTO: name,id,weddingPlanId,sortOrder,editable,createdAt,updatedAt
+mobile/lib/features/guests/data/guests_api.dart:521 POST /api/v1/wedding-plans/:p/guests -> CreateGuestWithEventsDto: body is a variable or helper call | sweep keys not in DTO: id,weddingPlanId,editable,events,createdAt,updatedAt
+mobile/lib/features/marketplace/data/marketplace_api.dart:517 POST /api/v1/providers/:p/views: empty body, no DTO
+mobile/lib/features/marketplace/data/marketplace_api.dart:532 POST /api/v1/providers/:p/favorite -> no DTO: body is a variable or helper call
+mobile/lib/features/marketplace/data/marketplace_api.dart:616 POST /api/v1/wedding-plans/:p/quote-requests -> CreatePlanQuoteRequestDto: body is a variable or helper call | sweep keys not in DTO: POST,id,create,weddingPlanId
+mobile/lib/features/marketplace/data/marketplace_api.dart:617 POST /api/v1/providers/:p/quote-requests -> CreateQuoteRequestDto: body is a variable or helper call | sweep keys not in DTO: POST,id,providerId,create
+mobile/lib/features/marketplace/data/marketplace_api.dart:709 PATCH /api/v1/quote-requests/:p/cancel -> no DTO: body is a variable or helper call
+mobile/lib/features/marketplace/data/marketplace_api.dart:796 PATCH /api/v1/me/bookings/:p/cancel -> BookingDecisionDto: body is a variable or helper call | sweep keys not in DTO: versionNo,reason,message,eventDate,rating,comment
+mobile/lib/features/marketplace/data/marketplace_api.dart:809 POST /api/v1/me/bookings/:p/delivery/confirm -> no DTO: body is a variable or helper call
+mobile/lib/features/marketplace/data/marketplace_api.dart:1032 POST /api/v1/provider/claim/:p: empty body, no DTO
+mobile/lib/features/marketplace/data/marketplace_api.dart:1062 POST /api/v1/provider/me/application/reopen: empty body, no DTO
+mobile/lib/features/marketplace/data/marketplace_api.dart:1164 POST /api/v1/provider/me/bookings/:p/complete: empty body, no DTO
+mobile/lib/features/marketplace/data/marketplace_api.dart:1460 PATCH /api/v1/provider/me/services/:p -> UpdateProviderServiceDto: body is a variable or helper call | sweep keys not in DTO: address,logoUrl,coverUrl
+mobile/lib/features/marketplace/data/marketplace_api.dart:1515 PATCH /api/v1/provider/me/packages/:p -> UpdateProviderPackageDto: body is a variable or helper call | sweep keys not in DTO: basePrice,priceUnit,cityId
+mobile/lib/features/notifications/data/notifications_api.dart:71 PATCH /api/v1/notifications/:p/opened -> no DTO: body is a variable or helper call
+mobile/lib/features/notifications/data/notifications_api.dart:88 PATCH /api/v1/notifications/:p/read: empty body, no DTO
+mobile/lib/features/notifications/data/notifications_api.dart:103 PATCH /api/v1/notifications/read-all: empty body, no DTO
+mobile/lib/features/notifications/data/notifications_api.dart:132 PATCH /api/v1/notifications/:p/archive: empty body, no DTO
+mobile/lib/features/settings/data/settings_api.dart:59 PATCH /api/v1/users/me/settings -> UpdateSettingsDto: body is a variable or helper call
+mobile/lib/features/settings/data/settings_api.dart:128 POST /api/v1/users/me/exports -> no DTO: body is a variable or helper call
+mobile/lib/features/sharing/data/sharing_api.dart:178 POST /api/v1/invites/:p/accept -> no DTO: body is a variable or helper call
+mobile/lib/features/sharing/data/sharing_api.dart:209 POST /api/v1/invites/:p/decline -> no DTO: body is a variable or helper call
+mobile/lib/features/sharing/data/sharing_api.dart:222 PATCH /api/v1/wedding-plans/:p/members/:p -> UpdateSharedMemberDto: body is a variable or helper call
+mobile/lib/features/tasks/data/task_timeline_api.dart:247 POST /api/v1/wedding-plans/:p/tasks -> CreatePlanTaskDto: body is a variable or helper call
+mobile/lib/features/tasks/data/task_timeline_api.dart:271 POST /api/v1/wedding-plans/:p/tasks -> CreatePlanTaskDto: body is a variable or helper call | sweep keys not in DTO: id,weddingPlanId,createdAt,updatedAt
+mobile/lib/features/tasks/data/task_timeline_api.dart:377 PATCH /api/v1/tasks/:p/assign -> AssignTaskDto: body is a variable or helper call | sweep keys not in DTO: assigneeName,assigneePhone,assigneeRole,responsibleName,responsiblePhone,responsibleSource
+mobile/lib/features/tasks/data/task_timeline_api.dart:411 PATCH /api/v1/tasks/:p -> UpdateTaskDto: body is a variable or helper call | sweep keys not in DTO: assigneeUserId,assigneeName,assigneePhone,assigneeRole
+mobile/lib/features/tasks/data/task_timeline_api.dart:431 PATCH /api/v1/tasks/:p -> UpdateTaskDto: body is a variable or helper call | sweep keys not in DTO: assigneeUserId,assigneeName,assigneePhone,assigneeRole
+mobile/lib/features/tasks/data/task_timeline_api.dart:461 PATCH /api/v1/tasks/:p -> UpdateTaskDto: body is a variable or helper call | sweep keys not in DTO: assigneeName,assigneePhone,assigneeRole,updatedAt
+mobile/lib/features/tasks/data/task_timeline_api.dart:686 PATCH /api/v1/tasks/:p -> UpdateTaskDto: body is a variable or helper call | sweep keys not in DTO: weddingCostId,costTitle,upcomingTasks,paymentSchedules,id,weddingPlanId,createdAt,updatedAt
+mobile/lib/features/wedding_day/data/plan_events_api.dart:76 POST /api/v1/wedding-plans/:p/events -> CreatePlanEventDto: body is a variable or helper call
+mobile/lib/features/wedding_plans/data/plan_assistant_api.dart:30 PUT /api/v1/wedding-plans/:p/assistant/consent -> no DTO: body is a variable or helper call
+mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:39 POST /api/v1/onboarding/complete -> CompleteOnboardingDto: body is a variable or helper call
+mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:55 POST /api/v1/onboarding/import-local -> ImportLocalPlanDto: body is a variable or helper call
+mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:206 POST /api/v1/wedding-plans -> CreateWeddingPlanDto: body is a variable or helper call | sweep keys not in DTO: id,planId
+mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:244 POST /api/v1/wedding-plans -> CreateWeddingPlanDto: body is a variable or helper call | sweep keys not in DTO: id,ownerUserId,status,createdAt,updatedAt
+mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:257 POST /api/v1/wedding-plans/:p/set-active: empty body, no DTO
+mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:277 PATCH /api/v1/wedding-plans/:p -> UpdateWeddingPlanDto: body is a variable or helper call | sweep keys not in DTO: estimatedBudget,currency,id,ownerUserId,status,createdAt,updatedAt
+mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:291 PATCH /api/v1/wedding-plans/:p -> UpdateWeddingPlanDto: body is a variable or helper call | sweep keys not in DTO: id,ownerUserId,estimatedBudget,currency,status,createdAt,updatedAt
+mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:317 PATCH /api/v1/wedding-plans/:p -> UpdateWeddingPlanDto: body is a variable or helper call | sweep keys not in DTO: estimatedBudget,currency,status,createdAt,updatedAt
+mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:330 PATCH /api/v1/wedding-plans/:p/archive: empty body, no DTO
+mobile/lib/features/wedding_plans/data/wedding_plans_api.dart:351 POST /api/v1/wedding-plans/:p/deletion -> no DTO: body is a variable or helper call

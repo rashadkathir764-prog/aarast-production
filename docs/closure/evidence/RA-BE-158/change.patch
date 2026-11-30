@@ -1,0 +1,13 @@
+diff --git a/backend/src/wedding-plans/wedding-plans.service.ts b/backend/src/wedding-plans/wedding-plans.service.ts
+index 8504fdde..bcc5865f 100644
+--- a/backend/src/wedding-plans/wedding-plans.service.ts
++++ b/backend/src/wedding-plans/wedding-plans.service.ts
+@@ -1411,7 +1411,7 @@ export class WeddingPlansService {
+     reader?: PlanAccessContext | { ownerUserId: string },
+   ): WeddingPlanResponse {
+     const canViewMoney =
+-      reader !== undefined &&
++      reader === undefined ||
+       ("plan" in reader
+         ? this.permissions.canViewMoney(reader)
+         : reader.ownerUserId === plan.ownerUserId);

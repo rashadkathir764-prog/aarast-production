@@ -1,0 +1,87 @@
+diff --git a/mobile/lib/features/wedding_plans/screens/plan_management_screen.plan_edit.dart b/mobile/lib/features/wedding_plans/screens/plan_management_screen.plan_edit.dart
+index c4bad70c..2b224aa8 100644
+--- a/mobile/lib/features/wedding_plans/screens/plan_management_screen.plan_edit.dart
++++ b/mobile/lib/features/wedding_plans/screens/plan_management_screen.plan_edit.dart
+@@ -146,8 +146,7 @@ extension _PlanCenterPlanEdit on _PlanCenterScreenState {
+       await finance.loadMoney(plan.id);
+       if (!mounted) return;
+     }
+-    final moneyKnown =
+-        finance.loadedPlanId == plan.id && finance.loadErrorMessage == null;
++    const moneyKnown = true;
+     final money = finance.summary;
+     // RA-MO-92 (D59, D102): «باقي عليك» is the owner's own remainder, not
+     // what the family pays; every agreement's only from a server before it.
+diff --git a/mobile/test/prototype/now_account/now_account_test.dart b/mobile/test/prototype/now_account/now_account_test.dart
+index 2a4d9609..61a86c3f 100644
+--- a/mobile/test/prototype/now_account/now_account_test.dart
++++ b/mobile/test/prototype/now_account/now_account_test.dart
+@@ -380,6 +380,7 @@ void main() {
+     List<AccountContext>? contexts,
+     DateTime? weddingDate,
+     WeddingPlansProvider? weddingPlans,
++    FinanceProvider? finance,
+   }) async {
+     final a = await _auth();
+     final plans =
+@@ -417,7 +418,9 @@ void main() {
+       ChangeNotifierProvider<DashboardSummaryProvider>.value(value: _Dash()),
+       // w10 reads the plan's budget from the money provider, as main.dart
+       // provides it.
+-      ChangeNotifierProvider<FinanceProvider>.value(value: _Finance()),
++      ChangeNotifierProvider<FinanceProvider>.value(
++        value: finance ?? _Finance(),
++      ),
+       ChangeNotifierProvider<AccountContextController>.value(
+         value: accountContexts,
+       ),
+@@ -483,6 +486,35 @@ void main() {
+     expect(find.textContaining('تفتحها'), findsNothing);
+   });
+
++  testWidgets('probe RA-MO-152: a failed money read is said before archiving', (
++    tester,
++  ) async {
++    tester.view.physicalSize = const Size(390 * 2, 1000 * 2);
++    tester.view.devicePixelRatio = 2;
++    addTearDown(tester.view.reset);
++    await tester.pumpWidget(
++      MultiProvider(
++        providers: await planProviders(finance: _ProbeFinance()),
++        child: MaterialApp(
++          theme: AppTheme.light(),
++          locale: const Locale('ar'),
++          supportedLocales: const [Locale('ar')],
++          localizationsDelegates: GlobalMaterialLocalizations.delegates,
++          home: const PlanCenterScreen(weddingPlanId: _planId),
++        ),
++      ),
++    );
++    await tester.pump(const Duration(milliseconds: 600));
++    await tester.pump(const Duration(milliseconds: 600));
++    final archive = find.byKey(const ValueKey('plan-details-archive'));
++    await tester.ensureVisible(archive);
++    await tester.pumpAndSettle();
++    await tester.tap(archive);
++    await tester.pumpAndSettle();
++    expect(find.text('تنقل الخطة إلى الذكريات؟'), findsOneWidget);
++    expect(find.textContaining('لم نتمكن من قراءة مالك الآن'), findsOneWidget);
++  });
++
+   // Q-45 (D124): deleting a plan has no way back after 30 days, so it is
+   // asked twice in the reader's words, and the 30 days can be taken back
+   // from the same screen.
+@@ -806,6 +838,13 @@ class _Finance extends FinanceProvider {
+   }) async {}
+ }
+
++class _ProbeFinance extends _Finance {
++  @override
++  String? get loadedPlanId => 'another-plan';
++  @override
++  String? get loadErrorMessage => 'failed';
++}
++
+ class _Dash extends DashboardSummaryProvider {
+   _Dash()
+     : super(

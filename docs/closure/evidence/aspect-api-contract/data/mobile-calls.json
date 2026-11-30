@@ -1,0 +1,2873 @@
+[
+ {
+  "file": "mobile/lib/core/media/media_upload_api.dart",
+  "line": 53,
+  "raw": "/api/v1/media/uploads/presign",
+  "path": "/api/v1/media/uploads/presign",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/core/media/media_upload_api.dart",
+  "line": 78,
+  "raw": "/api/v1/media/uploads/verify",
+  "path": "/api/v1/media/uploads/verify",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/core/network/api_client.dart",
+  "line": 553,
+  "raw": "/api/v1/auth/me",
+  "path": "/api/v1/auth/me",
+  "methods": [],
+  "how": "",
+  "prefixCheck": true
+ },
+ {
+  "file": "mobile/lib/core/network/api_client.dart",
+  "line": 562,
+  "raw": "/api/v1/auth/password",
+  "path": "/api/v1/auth/password",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/core/network/api_client.dart",
+  "line": 563,
+  "raw": "/api/v1/auth/current-phone-code",
+  "path": "/api/v1/auth/current-phone-code",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/core/network/api_client.dart",
+  "line": 564,
+  "raw": "/api/v1/auth/phone-change/request",
+  "path": "/api/v1/auth/phone-change/request",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/core/network/api_client.dart",
+  "line": 565,
+  "raw": "/api/v1/auth/phone-change/confirm",
+  "path": "/api/v1/auth/phone-change/confirm",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/core/network/api_client.dart",
+  "line": 574,
+  "raw": "/api/v1/auth",
+  "path": "/api/v1/auth",
+  "methods": [],
+  "how": "",
+  "prefixCheck": true
+ },
+ {
+  "file": "mobile/lib/core/network/api_client.dart",
+  "line": 583,
+  "raw": "/api/v1/auth",
+  "path": "/api/v1/auth",
+  "methods": [],
+  "how": "",
+  "prefixCheck": true
+ },
+ {
+  "file": "mobile/lib/core/network/api_client.dart",
+  "line": 1240,
+  "raw": "/api/v1/auth",
+  "path": "/api/v1/auth",
+  "methods": [],
+  "how": "",
+  "prefixCheck": true
+ },
+ {
+  "file": "mobile/lib/core/network/api_client.dart",
+  "line": 1240,
+  "raw": "/api/v1/auth/",
+  "path": "/api/v1/auth/",
+  "methods": [],
+  "how": "",
+  "prefixCheck": true
+ },
+ {
+  "file": "mobile/lib/core/network/client_device_id.dart",
+  "line": 25,
+  "raw": "/api/v1/auth/",
+  "path": "/api/v1/auth/",
+  "methods": [],
+  "how": "",
+  "prefixCheck": true
+ },
+ {
+  "file": "mobile/lib/core/offline/offline_sync_service.dart",
+  "line": 1087,
+  "raw": "/api/v1/costs/$remoteCostId/payments",
+  "path": "/api/v1/costs/:p/payments",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/core/push/push_registration_api.dart",
+  "line": 24,
+  "raw": "/api/v1/push/installations/current",
+  "path": "/api/v1/push/installations/current",
+  "methods": [
+   "PUT"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/core/push/push_registration_api.dart",
+  "line": 28,
+  "raw": "/api/v1/push/installations/current",
+  "path": "/api/v1/push/installations/current",
+  "methods": [
+   "PUT"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/core/push/push_registration_api.dart",
+  "line": 41,
+  "raw": "/api/v1/push/installations/current",
+  "path": "/api/v1/push/installations/current",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/account_contexts/data/account_contexts_api.dart",
+  "line": 33,
+  "raw": "/api/v1/contexts",
+  "path": "/api/v1/contexts",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/account_contexts/data/account_contexts_api.dart",
+  "line": 51,
+  "raw": "/api/v1/contexts/validate",
+  "path": "/api/v1/contexts/validate",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 53,
+  "raw": "/api/v1/auth/methods",
+  "path": "/api/v1/auth/methods",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 69,
+  "raw": "/api/v1/auth/methods/email/code",
+  "path": "/api/v1/auth/methods/email/code",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 69,
+  "raw": "/api/v1/auth/email/code",
+  "path": "/api/v1/auth/email/code",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 81,
+  "raw": "/api/v1/auth/email/verify",
+  "path": "/api/v1/auth/email/verify",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 112,
+  "raw": "/api/v1/auth/provider",
+  "path": "/api/v1/auth/provider",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 122,
+  "raw": "/api/v1/auth/methods/linked",
+  "path": "/api/v1/auth/methods/linked",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 130,
+  "raw": "/api/v1/auth/methods/proof/code",
+  "path": "/api/v1/auth/methods/proof/code",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 142,
+  "raw": "/api/v1/auth/methods/provider",
+  "path": "/api/v1/auth/methods/provider",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 154,
+  "raw": "/api/v1/auth/methods/email/verify",
+  "path": "/api/v1/auth/methods/email/verify",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 169,
+  "raw": "/api/v1/auth/methods/confirm",
+  "path": "/api/v1/auth/methods/confirm",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 178,
+  "raw": "/api/v1/auth/methods/confirm",
+  "path": "/api/v1/auth/methods/confirm",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 187,
+  "raw": "/api/v1/auth/methods/remove",
+  "path": "/api/v1/auth/methods/remove",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 195,
+  "raw": "/api/v1/auth/methods/phone/code",
+  "path": "/api/v1/auth/methods/phone/code",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 203,
+  "raw": "/api/v1/auth/methods/phone/verify",
+  "path": "/api/v1/auth/methods/phone/verify",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 268,
+  "raw": "/api/v1/auth/logout",
+  "path": "/api/v1/auth/logout",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 290,
+  "raw": "/api/v1/auth/login",
+  "path": "/api/v1/auth/login",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 303,
+  "raw": "/api/v1/auth/register",
+  "path": "/api/v1/auth/register",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 320,
+  "raw": "/api/v1/auth/password",
+  "path": "/api/v1/auth/password",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 337,
+  "raw": "/api/v1/auth/register/complete",
+  "path": "/api/v1/auth/register/complete",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 353,
+  "raw": "/api/v1/auth/me",
+  "path": "/api/v1/auth/me",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 365,
+  "raw": "/api/v1/auth/otp/request",
+  "path": "/api/v1/auth/otp/request",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 375,
+  "raw": "/api/v1/auth/phone-change/request",
+  "path": "/api/v1/auth/phone-change/request",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 387,
+  "raw": "/api/v1/auth/current-phone-code",
+  "path": "/api/v1/auth/current-phone-code",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 403,
+  "raw": "/api/v1/auth/phone-change/confirm",
+  "path": "/api/v1/auth/phone-change/confirm",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 417,
+  "raw": "/api/v1/invites/${Uri.encodeComponent(token)}/request-otp",
+  "path": "/api/v1/invites/:p/request-otp",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 444,
+  "raw": "/api/v1/auth/otp/verify",
+  "path": "/api/v1/auth/otp/verify",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 512,
+  "raw": "/api/v1/invites/${Uri.encodeComponent(token)}/verify-otp",
+  "path": "/api/v1/invites/:p/verify-otp",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 560,
+  "raw": "/api/v1/auth/password-reset/request",
+  "path": "/api/v1/auth/password-reset/request",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 575,
+  "raw": "/api/v1/auth/password-reset/confirm",
+  "path": "/api/v1/auth/password-reset/confirm",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 643,
+  "raw": "/api/v1/auth/refresh",
+  "path": "/api/v1/auth/refresh",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 700,
+  "raw": "/api/v1/media/uploads/presign",
+  "path": "/api/v1/media/uploads/presign",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 713,
+  "raw": "/api/v1/media/uploads/verify",
+  "path": "/api/v1/media/uploads/verify",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 721,
+  "raw": "/api/v1/users/me",
+  "path": "/api/v1/users/me",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 746,
+  "raw": "/api/v1/users/me/deletion",
+  "path": "/api/v1/users/me/deletion",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 763,
+  "raw": "/api/v1/users/me/deletion",
+  "path": "/api/v1/users/me/deletion",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 806,
+  "raw": "/api/v1/auth/refresh",
+  "path": "/api/v1/auth/refresh",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/auth/data/auth_repository.dart",
+  "line": 848,
+  "raw": "/api/v1/auth/logout",
+  "path": "/api/v1/auth/logout",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/catalogs/data/reference_catalog_api.dart",
+  "line": 37,
+  "raw": "/api/v1/catalogs/bootstrap$versionQuery",
+  "path": "/api/v1/catalogs/bootstrap",
+  "methods": [
+   "GET"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 28,
+  "raw": "/api/v1/conversations",
+  "path": "/api/v1/conversations",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 36,
+  "raw": "/api/v1/conversations$suffix",
+  "path": "/api/v1/conversations",
+  "methods": [
+   "GET"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 50,
+  "raw": "/api/v1/quote-requests/$quoteRequestId/conversation",
+  "path": "/api/v1/quote-requests/:p/conversation",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 59,
+  "raw": "/api/v1/conversations/$conversationId",
+  "path": "/api/v1/conversations/:p",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 72,
+  "raw": "/api/v1/conversations/$conversationId/timeline",
+  "path": "/api/v1/conversations/:p/timeline",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 82,
+  "raw": "/api/v1/conversations/$conversationId/timeline$suffix",
+  "path": "/api/v1/conversations/:p/timeline",
+  "methods": [
+   "GET"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 104,
+  "raw": "/api/v1/conversations/$conversationId/quote-requests",
+  "path": "/api/v1/conversations/:p/quote-requests",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 121,
+  "raw": "/api/v1/conversations/$conversationId/messages",
+  "path": "/api/v1/conversations/:p/messages",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 148,
+  "raw": "/api/v1/conversations/$conversationId/attachments/$attachmentId/download",
+  "path": "/api/v1/conversations/:p/attachments/:p/download",
+  "methods": [
+   "GET"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 158,
+  "raw": "/api/v1/conversations/$conversationId/read",
+  "path": "/api/v1/conversations/:p/read",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 172,
+  "raw": "/api/v1/conversations/$conversationId/mute",
+  "path": "/api/v1/conversations/:p/mute",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 190,
+  "raw": "/api/v1/conversations/$conversationId/block",
+  "path": "/api/v1/conversations/:p/block",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/chat/data/chat_api.dart",
+  "line": 203,
+  "raw": "/api/v1/conversations/$conversationId/report",
+  "path": "/api/v1/conversations/:p/report",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/cost_receipts_api.dart",
+  "line": 21,
+  "raw": "/api/v1/costs/$costId/receipts",
+  "path": "/api/v1/costs/:p/receipts",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/cost_receipts_api.dart",
+  "line": 36,
+  "raw": "/api/v1/costs/$costId/receipts",
+  "path": "/api/v1/costs/:p/receipts",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/cost_receipts_api.dart",
+  "line": 46,
+  "raw": "/api/v1/costs/$costId/receipts/$receiptId",
+  "path": "/api/v1/costs/:p/receipts/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.budget.dart",
+  "line": 13,
+  "raw": "/api/v1/wedding-plans/$planId/budget-categories",
+  "path": "/api/v1/wedding-plans/:p/budget-categories",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.budget.dart",
+  "line": 87,
+  "raw": "/api/v1/wedding-plans/$planId/money-budget",
+  "path": "/api/v1/wedding-plans/:p/money-budget",
+  "methods": [
+   "PUT"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.budget.dart",
+  "line": 145,
+  "raw": "/api/v1/wedding-plans/$planId/budget-categories",
+  "path": "/api/v1/wedding-plans/:p/budget-categories",
+  "methods": [
+   "POST"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.budget.dart",
+  "line": 189,
+  "raw": "/api/v1/budget-categories/${category.id}",
+  "path": "/api/v1/budget-categories/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.budget.dart",
+  "line": 251,
+  "raw": "/api/v1/budget-categories/${category.id}",
+  "path": "/api/v1/budget-categories/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.budget.dart",
+  "line": 307,
+  "raw": "/api/v1/budget-categories/$categoryId/suggestion",
+  "path": "/api/v1/budget-categories/:p/suggestion",
+  "methods": [
+   "PUT"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.budget.dart",
+  "line": 321,
+  "raw": "/api/v1/budget-categories/${category.id}",
+  "path": "/api/v1/budget-categories/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.costs.dart",
+  "line": 43,
+  "raw": "/api/v1/wedding-plans/$planId/costs",
+  "path": "/api/v1/wedding-plans/:p/costs",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.costs.dart",
+  "line": 122,
+  "raw": "/api/v1/costs/$costId",
+  "path": "/api/v1/costs/:p",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.costs.dart",
+  "line": 184,
+  "raw": "/api/v1/wedding-plans/$planId/costs",
+  "path": "/api/v1/wedding-plans/:p/costs",
+  "methods": [
+   "POST"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.costs.dart",
+  "line": 289,
+  "raw": "/api/v1/costs/${cost.id}",
+  "path": "/api/v1/costs/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.costs.dart",
+  "line": 340,
+  "raw": "/api/v1/costs/${cost.id}",
+  "path": "/api/v1/costs/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.costs.dart",
+  "line": 380,
+  "raw": "/api/v1/costs/${cost.id}/cancel",
+  "path": "/api/v1/costs/:p/cancel",
+  "methods": [
+   "POST"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.dart",
+  "line": 63,
+  "raw": "/api/v1/wedding-plans/$planId/money-summary",
+  "path": "/api/v1/wedding-plans/:p/money-summary",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.dart",
+  "line": 153,
+  "raw": "/api/v1/wedding-plans/$planId/mahr",
+  "path": "/api/v1/wedding-plans/:p/mahr",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.payments.dart",
+  "line": 28,
+  "raw": "/api/v1/wedding-plans/$planId/cost-payments",
+  "path": "/api/v1/wedding-plans/:p/cost-payments",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.payments.dart",
+  "line": 87,
+  "raw": "/api/v1/cost-payments/$paymentId",
+  "path": "/api/v1/cost-payments/:p",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.payments.dart",
+  "line": 117,
+  "raw": "/api/v1/costs/$costId/payments",
+  "path": "/api/v1/costs/:p/payments",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.payments.dart",
+  "line": 161,
+  "raw": "/api/v1/costs/${cost.id}/payments",
+  "path": "/api/v1/costs/:p/payments",
+  "methods": [
+   "POST"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.payments.dart",
+  "line": 209,
+  "raw": "/api/v1/cost-payments/${payment.id}/reverse",
+  "path": "/api/v1/cost-payments/:p/reverse",
+  "methods": [
+   "POST"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.schedules.dart",
+  "line": 26,
+  "raw": "/api/v1/wedding-plans/$planId/payment-schedules/due",
+  "path": "/api/v1/wedding-plans/:p/payment-schedules/due",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.schedules.dart",
+  "line": 54,
+  "raw": "/api/v1/costs/$costId/payment-schedules",
+  "path": "/api/v1/costs/:p/payment-schedules",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.schedules.dart",
+  "line": 83,
+  "raw": "/api/v1/costs/${cost.id}/payment-schedules",
+  "path": "/api/v1/costs/:p/payment-schedules",
+  "methods": [
+   "POST"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.schedules.dart",
+  "line": 171,
+  "raw": "/api/v1/payment-schedules/${schedule.id}",
+  "path": "/api/v1/payment-schedules/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.schedules.dart",
+  "line": 237,
+  "raw": "/api/v1/payment-schedules/${schedule.id}",
+  "path": "/api/v1/payment-schedules/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.schedules.dart",
+  "line": 290,
+  "raw": "/api/v1/payment-schedules/${schedule.id}/cancel",
+  "path": "/api/v1/payment-schedules/:p/cancel",
+  "methods": [
+   "POST"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/finance_api.schedules.dart",
+  "line": 342,
+  "raw": "/api/v1/payment-schedules/${schedule.id}/pay",
+  "path": "/api/v1/payment-schedules/:p/pay",
+  "methods": [
+   "POST"
+  ],
+  "how": "mutation-helper",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/funding_api.dart",
+  "line": 43,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/funding-sources",
+  "path": "/api/v1/wedding-plans/:p/funding-sources",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/funding_api.dart",
+  "line": 164,
+  "raw": "/api/v1/funding-sources/${source.id}",
+  "path": "/api/v1/funding-sources/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/funding_api.dart",
+  "line": 195,
+  "raw": "/api/v1/funding-sources/${source.id}",
+  "path": "/api/v1/funding-sources/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/funding_api.dart",
+  "line": 229,
+  "raw": "/api/v1/funding-sources/${loan.id}/repayments",
+  "path": "/api/v1/funding-sources/:p/repayments",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/funding_api.dart",
+  "line": 256,
+  "raw": "/api/v1/loan-repayments/${repayment.id}",
+  "path": "/api/v1/loan-repayments/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/finance/data/funding_api.dart",
+  "line": 278,
+  "raw": "/api/v1/loan-repayments/${repayment.id}",
+  "path": "/api/v1/loan-repayments/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 53,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/guests",
+  "path": "/api/v1/wedding-plans/:p/guests",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 86,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/guests/summary",
+  "path": "/api/v1/wedding-plans/:p/guests/summary",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 106,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/guest-groups",
+  "path": "/api/v1/wedding-plans/:p/guest-groups",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 289,
+  "raw": "/api/v1/guests/$id",
+  "path": "/api/v1/guests/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 299,
+  "raw": "/api/v1/wedding-plans/$planId/guests",
+  "path": "/api/v1/wedding-plans/:p/guests",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 324,
+  "raw": "/api/v1/guests/$id",
+  "path": "/api/v1/guests/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 348,
+  "raw": "/api/v1/guests/$guestId/invitation-link",
+  "path": "/api/v1/guests/:p/invitation-link",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 369,
+  "raw": "/api/v1/guests/invitation-sends/$sendId/settle",
+  "path": "/api/v1/guests/invitation-sends/:p/settle",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 381,
+  "raw": "/api/v1/guests/$guestId/invitation-link/replace",
+  "path": "/api/v1/guests/:p/invitation-link/replace",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 396,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/guest-groups",
+  "path": "/api/v1/wedding-plans/:p/guest-groups",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 427,
+  "raw": "/api/v1/guest-groups/${group.id}",
+  "path": "/api/v1/guest-groups/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 435,
+  "raw": "/api/v1/wedding-plans/${group.weddingPlanId}/guest-groups",
+  "path": "/api/v1/wedding-plans/:p/guest-groups",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 448,
+  "raw": "/api/v1/guest-groups/${group.id}",
+  "path": "/api/v1/guest-groups/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 462,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/guests/invitation-card",
+  "path": "/api/v1/wedding-plans/:p/guests/invitation-card",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 483,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/guests/invitation-card",
+  "path": "/api/v1/wedding-plans/:p/guests/invitation-card",
+  "methods": [
+   "PUT"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/guests/data/guests_api.dart",
+  "line": 521,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/guests",
+  "path": "/api/v1/wedding-plans/:p/guests",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 50,
+  "raw": "/api/v1/reviews/$reviewId/report",
+  "path": "/api/v1/reviews/:p/report",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 57,
+  "raw": "/api/v1/cities",
+  "path": "/api/v1/cities",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 75,
+  "raw": "/api/v1/provider-categories",
+  "path": "/api/v1/provider-categories",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 191,
+  "raw": "/api/v1/providers",
+  "path": "/api/v1/providers",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 320,
+  "raw": "/api/v1/providers/category-counts",
+  "path": "/api/v1/providers/category-counts",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 341,
+  "raw": "/api/v1/providers/$id",
+  "path": "/api/v1/providers/:p",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 342,
+  "raw": "/api/v1/providers/$id",
+  "path": "/api/v1/providers/:p",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 369,
+  "raw": "/api/v1/providers/$providerId/services",
+  "path": "/api/v1/providers/:p/services",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 402,
+  "raw": "/api/v1/services",
+  "path": "/api/v1/services",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 422,
+  "raw": "/api/v1/providers/$providerId/packages",
+  "path": "/api/v1/providers/:p/packages",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 448,
+  "raw": "/api/v1/providers/$providerId/portfolio",
+  "path": "/api/v1/providers/:p/portfolio",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 458,
+  "raw": "/api/v1/providers/$providerId/reviews",
+  "path": "/api/v1/providers/:p/reviews",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 487,
+  "raw": "/api/v1/providers/$providerId/reviews",
+  "path": "/api/v1/providers/:p/reviews",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 498,
+  "raw": "/api/v1/me/favorite-providers",
+  "path": "/api/v1/me/favorite-providers",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 517,
+  "raw": "/api/v1/providers/$providerId/views",
+  "path": "/api/v1/providers/:p/views",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 532,
+  "raw": "/api/v1/providers/$providerId/favorite",
+  "path": "/api/v1/providers/:p/favorite",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 616,
+  "raw": "/api/v1/wedding-plans/$planId/quote-requests",
+  "path": "/api/v1/wedding-plans/:p/quote-requests",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 617,
+  "raw": "/api/v1/providers/$providerId/quote-requests",
+  "path": "/api/v1/providers/:p/quote-requests",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 635,
+  "raw": "/api/v1/me/quote-requests",
+  "path": "/api/v1/me/quote-requests",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 669,
+  "raw": "/api/v1/wedding-plans/$planId/quote-requests",
+  "path": "/api/v1/wedding-plans/:p/quote-requests",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 696,
+  "raw": "/api/v1/quote-requests/$quoteRequestId",
+  "path": "/api/v1/quote-requests/:p",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 709,
+  "raw": "/api/v1/quote-requests/$quoteRequestId/cancel",
+  "path": "/api/v1/quote-requests/:p/cancel",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 728,
+  "raw": "/api/v1/quote-offers/$quoteOfferId/accept",
+  "path": "/api/v1/quote-offers/:p/accept",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 745,
+  "raw": "/api/v1/quote-offers/$quoteOfferId/reject",
+  "path": "/api/v1/quote-offers/:p/reject",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 762,
+  "raw": "/api/v1/me/quote-requests/$quoteRequestId/booking",
+  "path": "/api/v1/me/quote-requests/:p/booking",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 780,
+  "raw": "/api/v1/providers/$providerId/reviews",
+  "path": "/api/v1/providers/:p/reviews",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 796,
+  "raw": "/api/v1/me/bookings/$bookingId/cancel",
+  "path": "/api/v1/me/bookings/:p/cancel",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 809,
+  "raw": "/api/v1/me/bookings/$bookingId/delivery/confirm",
+  "path": "/api/v1/me/bookings/:p/delivery/confirm",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 824,
+  "raw": "/api/v1/me/bookings/$bookingId/change",
+  "path": "/api/v1/me/bookings/:p/change",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1021,
+  "raw": "/api/v1/provider/claimable",
+  "path": "/api/v1/provider/claimable",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1032,
+  "raw": "/api/v1/provider/claim/$providerId",
+  "path": "/api/v1/provider/claim/:p",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1040,
+  "raw": "/api/v1/provider/me/claim",
+  "path": "/api/v1/provider/me/claim",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1053,
+  "raw": "/api/v1/provider/me/application/resubmit",
+  "path": "/api/v1/provider/me/application/resubmit",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1062,
+  "raw": "/api/v1/provider/me/application/reopen",
+  "path": "/api/v1/provider/me/application/reopen",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1073,
+  "raw": "/api/v1/provider/me/profile",
+  "path": "/api/v1/provider/me/profile",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1081,
+  "raw": "/api/v1/provider/me/profile",
+  "path": "/api/v1/provider/me/profile",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1096,
+  "raw": "/api/v1/provider/me/summary",
+  "path": "/api/v1/provider/me/summary",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1107,
+  "raw": "/api/v1/providers/$providerId",
+  "path": "/api/v1/providers/:p",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1118,
+  "raw": "/api/v1/provider/me/services",
+  "path": "/api/v1/provider/me/services",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1126,
+  "raw": "/api/v1/provider/me/quote-requests",
+  "path": "/api/v1/provider/me/quote-requests",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1135,
+  "raw": "/api/v1/provider/me/bookings",
+  "path": "/api/v1/provider/me/bookings",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1148,
+  "raw": "/api/v1/provider/me/bookings/$bookingId/$action",
+  "path": "/api/v1/provider/me/bookings/:p/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1164,
+  "raw": "/api/v1/provider/me/bookings/$bookingId/complete",
+  "path": "/api/v1/provider/me/bookings/:p/complete",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1168,
+  "raw": "/api/v1/provider/me/bookings/$bookingId/not-happened",
+  "path": "/api/v1/provider/me/bookings/:p/not-happened",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1181,
+  "raw": "/api/v1/provider/me/bookings/$bookingId/delivery",
+  "path": "/api/v1/provider/me/bookings/:p/delivery",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1195,
+  "raw": "/api/v1/provider/me/booking-changes/$changeId/${accept ? ",
+  "path": "/api/v1/provider/me/booking-changes/:p/${accept ",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1206,
+  "raw": "/api/v1/provider/me/blocked-dates",
+  "path": "/api/v1/provider/me/blocked-dates",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1216,
+  "raw": "/api/v1/provider/me/blocked-dates",
+  "path": "/api/v1/provider/me/blocked-dates",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1223,
+  "raw": "/api/v1/provider/me/blocked-dates/${MarketplaceBooking.dayParam(day)}",
+  "path": "/api/v1/provider/me/blocked-dates/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1229,
+  "raw": "/api/v1/provider/me/packages",
+  "path": "/api/v1/provider/me/packages",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1241,
+  "raw": "/api/v1/provider/me/reviews/$reviewId/reply",
+  "path": "/api/v1/provider/me/reviews/:p/reply",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1249,
+  "raw": "/api/v1/provider/me/reviews",
+  "path": "/api/v1/provider/me/reviews",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1270,
+  "raw": "/api/v1/provider/apply",
+  "path": "/api/v1/provider/apply",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1305,
+  "raw": "/api/v1/provider/me/profile",
+  "path": "/api/v1/provider/me/profile",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1320,
+  "raw": "/api/v1/provider/me/profile",
+  "path": "/api/v1/provider/me/profile",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1332,
+  "raw": "/api/v1/provider/me/portfolio",
+  "path": "/api/v1/provider/me/portfolio",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1351,
+  "raw": "/api/v1/provider/me/portfolio",
+  "path": "/api/v1/provider/me/portfolio",
+  "methods": [
+   "PUT"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1364,
+  "raw": "/api/v1/provider/me/ledger?month=$key",
+  "path": "/api/v1/provider/me/ledger",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1373,
+  "raw": "/api/v1/provider/me/profile",
+  "path": "/api/v1/provider/me/profile",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1385,
+  "raw": "/api/v1/provider/me/profile/pending-change",
+  "path": "/api/v1/provider/me/profile/pending-change",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1400,
+  "raw": "/api/v1/provider/me/profile",
+  "path": "/api/v1/provider/me/profile",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1422,
+  "raw": "/api/v1/provider/me/services",
+  "path": "/api/v1/provider/me/services",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1460,
+  "raw": "/api/v1/provider/me/services/$serviceId",
+  "path": "/api/v1/provider/me/services/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1477,
+  "raw": "/api/v1/provider/me/packages",
+  "path": "/api/v1/provider/me/packages",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1515,
+  "raw": "/api/v1/provider/me/packages/$packageId",
+  "path": "/api/v1/provider/me/packages/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1532,
+  "raw": "/api/v1/provider/me/quote-requests/$quoteRequestId/status",
+  "path": "/api/v1/provider/me/quote-requests/:p/status",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1554,
+  "raw": "/api/v1/provider/me/quote-requests/$quoteRequestId/offers",
+  "path": "/api/v1/provider/me/quote-requests/:p/offers",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1582,
+  "raw": "/api/v1/provider/me/quote-offers/$quoteOfferId",
+  "path": "/api/v1/provider/me/quote-offers/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/marketplace/data/marketplace_api.dart",
+  "line": 1612,
+  "raw": "/api/v1/provider/me/quote-offers/$quoteOfferId/withdraw",
+  "path": "/api/v1/provider/me/quote-offers/:p/withdraw",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/notifications/data/notifications_api.dart",
+  "line": 29,
+  "raw": "/api/v1/notifications",
+  "path": "/api/v1/notifications",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/notifications/data/notifications_api.dart",
+  "line": 58,
+  "raw": "/api/v1/notifications/$id",
+  "path": "/api/v1/notifications/:p",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/notifications/data/notifications_api.dart",
+  "line": 71,
+  "raw": "/api/v1/notifications/$id/opened",
+  "path": "/api/v1/notifications/:p/opened",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/notifications/data/notifications_api.dart",
+  "line": 77,
+  "raw": "/api/v1/notifications/unread-count",
+  "path": "/api/v1/notifications/unread-count",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/notifications/data/notifications_api.dart",
+  "line": 88,
+  "raw": "/api/v1/notifications/$id/read",
+  "path": "/api/v1/notifications/:p/read",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/notifications/data/notifications_api.dart",
+  "line": 103,
+  "raw": "/api/v1/notifications/read-all",
+  "path": "/api/v1/notifications/read-all",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/notifications/data/notifications_api.dart",
+  "line": 118,
+  "raw": "/api/v1/notifications/$id",
+  "path": "/api/v1/notifications/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/notifications/data/notifications_api.dart",
+  "line": 132,
+  "raw": "/api/v1/notifications/$id/archive",
+  "path": "/api/v1/notifications/:p/archive",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/onboarding/data/yemen_administrative_api.dart",
+  "line": 18,
+  "raw": "/api/v1/governorates",
+  "path": "/api/v1/governorates",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/onboarding/data/yemen_administrative_api.dart",
+  "line": 26,
+  "raw": "/api/v1/governorates/$governorateId/districts",
+  "path": "/api/v1/governorates/:p/districts",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/onboarding/data/yemen_administrative_api.dart",
+  "line": 36,
+  "raw": "/api/v1/districts/$districtId/localities",
+  "path": "/api/v1/districts/:p/localities",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/settings/data/settings_api.dart",
+  "line": 29,
+  "raw": "/api/v1/users/me/settings",
+  "path": "/api/v1/users/me/settings",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/settings/data/settings_api.dart",
+  "line": 59,
+  "raw": "/api/v1/users/me/settings",
+  "path": "/api/v1/users/me/settings",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/settings/data/settings_api.dart",
+  "line": 75,
+  "raw": "/api/v1/notifications/schedule",
+  "path": "/api/v1/notifications/schedule",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/settings/data/settings_api.dart",
+  "line": 93,
+  "raw": "/api/v1/users/me/deletion/impact",
+  "path": "/api/v1/users/me/deletion/impact",
+  "methods": [
+   "GET"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/settings/data/settings_api.dart",
+  "line": 101,
+  "raw": "/api/v1/users/me/privacy",
+  "path": "/api/v1/users/me/privacy",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/settings/data/settings_api.dart",
+  "line": 112,
+  "raw": "/api/v1/users/me/privacy",
+  "path": "/api/v1/users/me/privacy",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/settings/data/settings_api.dart",
+  "line": 128,
+  "raw": "/api/v1/users/me/exports",
+  "path": "/api/v1/users/me/exports",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/settings/data/settings_api.dart",
+  "line": 131,
+  "raw": "/api/v1/data-exports/",
+  "path": "/api/v1/data-exports/",
+  "methods": [],
+  "how": "",
+  "prefixCheck": true
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 32,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/permissions/me",
+  "path": "/api/v1/wedding-plans/:p/permissions/me",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 40,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/members",
+  "path": "/api/v1/wedding-plans/:p/members",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 60,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/invites",
+  "path": "/api/v1/wedding-plans/:p/invites",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 92,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/invites",
+  "path": "/api/v1/wedding-plans/:p/invites",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 119,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/invites/$inviteId",
+  "path": "/api/v1/wedding-plans/:p/invites/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 140,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/invites/$inviteId/reissue",
+  "path": "/api/v1/wedding-plans/:p/invites/:p/reissue",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 161,
+  "raw": "/api/v1/invites/$token",
+  "path": "/api/v1/invites/:p",
+  "methods": [
+   "GET"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 168,
+  "raw": "/api/v1/invites/mine",
+  "path": "/api/v1/invites/mine",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 178,
+  "raw": "/api/v1/invites/$token/accept",
+  "path": "/api/v1/invites/:p/accept",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 209,
+  "raw": "/api/v1/invites/$token/decline",
+  "path": "/api/v1/invites/:p/decline",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 222,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/members/$id",
+  "path": "/api/v1/wedding-plans/:p/members/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 232,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/members/$id",
+  "path": "/api/v1/wedding-plans/:p/members/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 250,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/members/me",
+  "path": "/api/v1/wedding-plans/:p/members/me",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 270,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/contributions",
+  "path": "/api/v1/wedding-plans/:p/contributions",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/sharing/data/sharing_api.dart",
+  "line": 285,
+  "raw": "/api/v1/shared/wedding-plans",
+  "path": "/api/v1/shared/wedding-plans",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 82,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/tasks",
+  "path": "/api/v1/wedding-plans/:p/tasks",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 154,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/timeline",
+  "path": "/api/v1/wedding-plans/:p/timeline",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 179,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/tasks/summary",
+  "path": "/api/v1/wedding-plans/:p/tasks/summary",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 247,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/tasks",
+  "path": "/api/v1/wedding-plans/:p/tasks",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 271,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/tasks",
+  "path": "/api/v1/wedding-plans/:p/tasks",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 282,
+  "raw": "/api/v1/tasks/$localId/assign",
+  "path": "/api/v1/tasks/:p/assign",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 338,
+  "raw": "/api/v1/tasks/$id/assign",
+  "path": "/api/v1/tasks/:p/assign",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 377,
+  "raw": "/api/v1/tasks/$id/assign",
+  "path": "/api/v1/tasks/:p/assign",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 411,
+  "raw": "/api/v1/tasks/$id",
+  "path": "/api/v1/tasks/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 431,
+  "raw": "/api/v1/tasks/$id",
+  "path": "/api/v1/tasks/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 461,
+  "raw": "/api/v1/tasks/$id",
+  "path": "/api/v1/tasks/:p",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 496,
+  "raw": "/api/v1/tasks/$id",
+  "path": "/api/v1/tasks/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 514,
+  "raw": "/api/v1/tasks/$id",
+  "path": "/api/v1/tasks/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 531,
+  "raw": "/api/v1/tasks/$id",
+  "path": "/api/v1/tasks/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 548,
+  "raw": "/api/v1/tasks/$id",
+  "path": "/api/v1/tasks/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 686,
+  "raw": "/api/v1/tasks/$id",
+  "path": "/api/v1/tasks/:p",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 700,
+  "raw": "/api/v1/tasks/$id/assign",
+  "path": "/api/v1/tasks/:p/assign",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 921,
+  "raw": "/api/v1/tasks/${task.id}/checklist",
+  "path": "/api/v1/tasks/:p/checklist",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 939,
+  "raw": "/api/v1/tasks/${task.id}/checklist/${item.id}",
+  "path": "/api/v1/tasks/:p/checklist/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/tasks/data/task_timeline_api.dart",
+  "line": 958,
+  "raw": "/api/v1/tasks/${task.id}/checklist/${item.id}",
+  "path": "/api/v1/tasks/:p/checklist/:p",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_day/data/plan_events_api.dart",
+  "line": 76,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/events",
+  "path": "/api/v1/wedding-plans/:p/events",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/plan_assistant_api.dart",
+  "line": 30,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/assistant/consent",
+  "path": "/api/v1/wedding-plans/:p/assistant/consent",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/plan_assistant_api.dart",
+  "line": 34,
+  "raw": "/api/v1/me/assistant/consent",
+  "path": "/api/v1/me/assistant/consent",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/plan_assistant_api.dart",
+  "line": 101,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/assistant/reports",
+  "path": "/api/v1/wedding-plans/:p/assistant/reports",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/plan_assistant_api.dart",
+  "line": 121,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/assistant",
+  "path": "/api/v1/wedding-plans/:p/assistant",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/plan_assistant_api.dart",
+  "line": 141,
+  "raw": "/api/v1/wedding-plans/$weddingPlanId/assistant/questions",
+  "path": "/api/v1/wedding-plans/:p/assistant/questions",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/plan_bookings_lookup.dart",
+  "line": 48,
+  "raw": "/api/v1/me/wedding-plans/$weddingPlanId/bookings",
+  "path": "/api/v1/me/wedding-plans/:p/bookings",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 39,
+  "raw": "/api/v1/onboarding/complete",
+  "path": "/api/v1/onboarding/complete",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 55,
+  "raw": "/api/v1/onboarding/import-local",
+  "path": "/api/v1/onboarding/import-local",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 66,
+  "raw": "/api/v1/wedding-plans/active",
+  "path": "/api/v1/wedding-plans/active",
+  "methods": [],
+  "how": "",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 107,
+  "raw": "/api/v1/wedding-plans/$planId/plan-view",
+  "path": "/api/v1/wedding-plans/:p/plan-view",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 116,
+  "raw": "/api/v1/wedding-plans/$planId/dashboard-summary",
+  "path": "/api/v1/wedding-plans/:p/dashboard-summary",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 147,
+  "raw": "/api/v1/wedding-plans/my",
+  "path": "/api/v1/wedding-plans/my",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 166,
+  "raw": "/api/v1/wedding-plans/$id",
+  "path": "/api/v1/wedding-plans/:p",
+  "methods": [
+   "GET"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 206,
+  "raw": "/api/v1/wedding-plans",
+  "path": "/api/v1/wedding-plans",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 244,
+  "raw": "/api/v1/wedding-plans",
+  "path": "/api/v1/wedding-plans",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 257,
+  "raw": "/api/v1/wedding-plans/$id/set-active",
+  "path": "/api/v1/wedding-plans/:p/set-active",
+  "methods": [
+   "POST"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 277,
+  "raw": "/api/v1/wedding-plans/$id",
+  "path": "/api/v1/wedding-plans/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 291,
+  "raw": "/api/v1/wedding-plans/$id",
+  "path": "/api/v1/wedding-plans/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 317,
+  "raw": "/api/v1/wedding-plans/$id",
+  "path": "/api/v1/wedding-plans/:p",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 330,
+  "raw": "/api/v1/wedding-plans/$id/archive",
+  "path": "/api/v1/wedding-plans/:p/archive",
+  "methods": [
+   "PATCH"
+  ],
+  "how": "call-name",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 351,
+  "raw": "/api/v1/wedding-plans/$id/deletion",
+  "path": "/api/v1/wedding-plans/:p/deletion",
+  "methods": [
+   "POST"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ },
+ {
+  "file": "mobile/lib/features/wedding_plans/data/wedding_plans_api.dart",
+  "line": 361,
+  "raw": "/api/v1/wedding-plans/$id/deletion",
+  "path": "/api/v1/wedding-plans/:p/deletion",
+  "methods": [
+   "DELETE"
+  ],
+  "how": "method-arg",
+  "prefixCheck": false
+ }
+]

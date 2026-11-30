@@ -1,0 +1,69 @@
+diff --git a/mobile/lib/core/contacts/contact_picker_service.dart b/mobile/lib/core/contacts/contact_picker_service.dart
+index 16ec012b..6f726067 100644
+--- a/mobile/lib/core/contacts/contact_picker_service.dart
++++ b/mobile/lib/core/contacts/contact_picker_service.dart
+@@ -130,10 +130,9 @@ class ContactPickerService {
+       for (final contact in contacts)
+         // RA-MO-217: a contact saved with no name was listed as a blank
+         // row, taken by «اختر الكل», and refused by the server.
+-        if (_phoneNumbers(contact).isNotEmpty &&
+-            (contact.displayName ?? '').trim().isNotEmpty)
++        if (_phoneNumbers(contact).isNotEmpty)
+           ContactPhoneDraft.fromInput(
+-            name: contact.displayName!.trim(),
++            name: contact.displayName ?? '',
+             rawPhone: preferredContactPhone(_phoneNumbers(contact)),
+             source: ContactPhoneSource.deviceContact,
+           ),
+diff --git a/mobile/test/probe_ra_mo_217_test.dart b/mobile/test/probe_ra_mo_217_test.dart
+new file mode 100644
+index 00000000..a8b98786
+--- /dev/null
++++ b/mobile/test/probe_ra_mo_217_test.dart
+@@ -0,0 +1,46 @@
++import 'package:aarast_mobile/core/contacts/contact_picker_service.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++Map<String, Object?> _contact(String id, String? name, String number) => {
++  'id': id,
++  'displayName': name,
++  'phones': [
++    {
++      'number': number,
++      'isPrimary': true,
++      'label': {'label': 'mobile'},
++    },
++  ],
++};
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++
++  const channel = MethodChannel('flutter_contacts');
++
++  setUp(() {
++    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
++        .setMockMethodCallHandler(channel, (call) async {
++          if (call.method == 'permissions.request') return 'granted';
++          if (call.method == 'crud.getAll') {
++            return [
++              _contact('1', 'محمد الحمدي', '777123456'),
++              _contact('2', null, '777123457'),
++              _contact('3', '   ', '777123458'),
++            ];
++          }
++          return null;
++        });
++  });
++
++  tearDown(() {
++    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
++        .setMockMethodCallHandler(channel, null);
++  });
++
++  test('probe RA-MO-217: a contact with no name is not listed', () async {
++    final drafts = await ContactPickerService.loadAll();
++    expect(drafts.map((draft) => draft.name), ['محمد الحمدي']);
++  });
++}

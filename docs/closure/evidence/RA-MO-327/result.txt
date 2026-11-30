@@ -1,0 +1,13 @@
+== now, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/features/onboarding/local_plan_migration_screen_test.dart
+00:01 +23: All tests passed!
+00:01 +23: All tests passed!
+EXIT 0
+== route (b): fix parent cfea3b217, tests of fix e92a620d8
+$ cd mobile && flutter test --no-pub -r expanded test/features/onboarding/local_plan_migration_screen_test.dart
+00:00 +0 -1: an account with a plan sees both plans by the same facts, and saving leads [E]
+00:00 +0 -2: D75: the bride's plan on the groom's account stays for her, not a second plan [E]
+00:00 +2 -3: a second plan imports as a new plan, then clears the phone [E]
+00:01 +2 -4: a failed import keeps the phone plan and the choice open [E]
+00:01 +15 -6: Some tests failed.
+EXIT 1

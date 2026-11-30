@@ -1,0 +1,10 @@
+Date 2026-11-30, base 05b3ca83c (see base.txt), from the repository root, with JAVA_HOME set to the JDK bundled with Android Studio
+(the first run without it failed with «spawnSync java ENOENT» on 16 of 17 tests, which is a missing tool, not a defect).
+
+1. node scripts/test-android-release-config.mjs -> result.txt: tests 17, pass 17, fail 0
+   (it runs the real Gradle/Kotlin release guard from mobile/android/app/build.gradle.kts without building an APK).
+2. Route (a), planted fault in a detached throwaway worktree: change.patch disables the host comparison
+   (`if (false && !originUri.host.equals(releaseInviteHost, ...))` in mobile/android/app/build.gradle.kts).
+   Same command -> result-planted.txt: tests 17, pass 16, fail 1 («RA-OP-30: the invite host must be the host of the public origin»).
+   Reverted; change.patch checked with git apply --check.
+Not run: Android App Links verification on a device or against the production address.

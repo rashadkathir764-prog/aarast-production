@@ -1,0 +1,6 @@
+Base: 05b3ca83c971e92d7b63d78769df9ad6a2433d62. Production: a3e6fe82d. Date: 2026-11-30.
+All commands ran in a detached throwaway worktree of the base, under mobile/.
+
+[1] probe added to test/features/wedding_plans/owner_dashboard_sharing_refresh_test.dart (in change.patch; the summary gets a next payment, the router gets a pay route with a close button): flutter test --no-pub -r expanded --plain-name "probe RA-MO-146" test/features/wedding_plans/owner_dashboard_sharing_refresh_test.dart -> passes on the base.
+[2] planted fault (change.patch: onOpenPayment uses context.go in place of context.push): the same command -> fails (the home is gone after the payment page closes).
+[regen] 2026-11-30, correction round 1: change.patch was a zero-context diff that applied only with git apply --unidiff-zero. In a clean detached worktree at the base it was applied with --unidiff-zero and git diff -U0 was saved; the new change.patch (git diff -U3, blank context lines written as empty lines) was applied to a clean base with plain git apply and git diff -U0 was taken again: the two are byte-identical. git apply --check change.patch on the base now passes with no flag.

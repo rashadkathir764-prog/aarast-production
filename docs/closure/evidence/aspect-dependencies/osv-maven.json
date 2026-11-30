@@ -1,0 +1,752 @@
+[
+ {
+  "ecosystem": "Maven",
+  "name": "org.jetbrains.kotlin:kotlin-stdlib",
+  "version": "2.2.20",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "org.jetbrains:annotations",
+  "version": "23.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
+  "version": "1.9.24",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "io.flutter:armeabi_v7a_release",
+  "version": "1.0.0-59aa584fdf100e6c78c785d8a5b565d1de4b48ab",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "io.flutter:arm64_v8a_release",
+  "version": "1.0.0-59aa584fdf100e6c78c785d8a5b565d1de4b48ab",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "io.flutter:x86_64_release",
+  "version": "1.0.0-59aa584fdf100e6c78c785d8a5b565d1de4b48ab",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-bom",
+  "version": "34.15.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-common",
+  "version": "22.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-installations",
+  "version": "19.1.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-messaging",
+  "version": "25.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "org.jetbrains.kotlinx:kotlinx-coroutines-play-services",
+  "version": "1.9.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+  "version": "1.9.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "org.jetbrains.kotlinx:kotlinx-coroutines-bom",
+  "version": "1.9.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "org.jetbrains.kotlinx:kotlinx-coroutines-android",
+  "version": "1.9.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
+  "version": "1.9.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.gms:play-services-tasks",
+  "version": "18.4.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.collection:collection",
+  "version": "1.4.2",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.annotation:annotation",
+  "version": "1.10.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.collection:collection-ktx",
+  "version": "1.4.2",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.core:core",
+  "version": "1.18.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.annotation:annotation-experimental",
+  "version": "1.4.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.concurrent:concurrent-futures",
+  "version": "1.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.core:core-viewtree",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.interpolator:interpolator",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.lifecycle:lifecycle-common",
+  "version": "2.7.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.lifecycle:lifecycle-common-java8",
+  "version": "2.7.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.lifecycle:lifecycle-process",
+  "version": "2.7.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.lifecycle:lifecycle-runtime",
+  "version": "2.7.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.lifecycle:lifecycle-viewmodel",
+  "version": "2.7.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.lifecycle:lifecycle-viewmodel-savedstate",
+  "version": "2.7.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.lifecycle:lifecycle-livedata-core",
+  "version": "2.7.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.lifecycle:lifecycle-runtime-ktx",
+  "version": "2.7.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.lifecycle:lifecycle-viewmodel-ktx",
+  "version": "2.7.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.arch.core:core-common",
+  "version": "2.2.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.arch.core:core-runtime",
+  "version": "2.2.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.profileinstaller:profileinstaller",
+  "version": "1.4.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.startup:startup-runtime",
+  "version": "1.1.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.tracing:tracing",
+  "version": "1.2.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.versionedparcelable:versionedparcelable",
+  "version": "1.1.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.guava:listenablefuture",
+  "version": "1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "org.jspecify:jspecify",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.activity:activity",
+  "version": "1.12.4",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.core:core-ktx",
+  "version": "1.18.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.lifecycle:lifecycle-livedata-core-ktx",
+  "version": "2.7.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.savedstate:savedstate",
+  "version": "1.2.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.navigationevent:navigationevent",
+  "version": "1.0.2",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.compose.runtime:runtime-annotation",
+  "version": "1.9.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.loader:loader",
+  "version": "1.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.viewpager:viewpager",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-components",
+  "version": "19.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-annotations",
+  "version": "17.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore-preferences",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore-core",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "org.jetbrains.kotlin:kotlin-parcelize-runtime",
+  "version": "1.9.22",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore-core-okio",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore-preferences-core",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore-preferences-proto",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.squareup.okio:okio",
+  "version": "3.4.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore-preferences-external-protobuf",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.gms:play-services-basement",
+  "version": "18.9.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.fragment:fragment",
+  "version": "1.7.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.window:window-java",
+  "version": "1.2.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.window:window",
+  "version": "1.2.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.window.extensions.core:core",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.getkeepsafe.relinker:relinker",
+  "version": "1.4.5",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-installations-interop",
+  "version": "17.3.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-datatransport",
+  "version": "18.2.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.datatransport:transport-api",
+  "version": "3.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.datatransport:transport-runtime",
+  "version": "3.1.9",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "javax.inject:javax.inject",
+  "version": "1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-encoders",
+  "version": "17.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.datatransport:transport-backend-cct",
+  "version": "3.1.9",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-encoders-json",
+  "version": "18.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-encoders-proto",
+  "version": "16.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-iid-interop",
+  "version": "17.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.firebase:firebase-measurement-connector",
+  "version": "19.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.gms:play-services-base",
+  "version": "18.9.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.gms:play-services-cloud-messaging",
+  "version": "17.4.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.gms:play-services-stats",
+  "version": "17.0.2",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.legacy:legacy-support-core-utils",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.documentfile:documentfile",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.localbroadcastmanager:localbroadcastmanager",
+  "version": "1.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.errorprone:error_prone_annotations",
+  "version": "2.41.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.media:media",
+  "version": "1.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.code.gson:gson",
+  "version": "2.13.2",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.crypto.tink:tink-android",
+  "version": "1.21.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.annotation:annotation-jvm",
+  "version": "1.10.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.code.findbugs:jsr305",
+  "version": "3.0.2",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.credentials:credentials",
+  "version": "1.6.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.biometric:biometric",
+  "version": "1.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.appcompat:appcompat",
+  "version": "1.2.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.cursoradapter:cursoradapter",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.appcompat:appcompat-resources",
+  "version": "1.2.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.vectordrawable:vectordrawable",
+  "version": "1.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.drawerlayout:drawerlayout",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.credentials:credentials-play-services-auth",
+  "version": "1.6.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.gms:play-services-auth",
+  "version": "21.5.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.gms:play-services-auth-api-phone",
+  "version": "18.0.2",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.gms:play-services-auth-base",
+  "version": "18.0.10",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.gms:play-services-fido",
+  "version": "21.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
+  "version": "1.9.24",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.gms:play-services-auth-blockstore",
+  "version": "16.4.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.gms:play-services-identity-credentials",
+  "version": "16.0.0-alpha08",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.google.android.libraries.identity.googleid:googleid",
+  "version": "1.2.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.exifinterface:exifinterface",
+  "version": "1.4.2",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "io.sentry:sentry-android",
+  "version": "8.49.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "io.sentry:sentry-android-core",
+  "version": "8.49.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.abovevacant:epitaph",
+  "version": "0.1.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "io.sentry:sentry-android-ndk",
+  "version": "8.49.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "io.sentry:sentry-native-ndk",
+  "version": "0.15.3",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "io.sentry:sentry",
+  "version": "8.49.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.preference:preference",
+  "version": "1.2.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.activity:activity-ktx",
+  "version": "1.12.4",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.savedstate:savedstate-ktx",
+  "version": "1.2.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.fragment:fragment-ktx",
+  "version": "1.7.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.recyclerview:recyclerview",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.customview:customview",
+  "version": "1.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.coordinatorlayout:coordinatorlayout",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.slidingpanelayout:slidingpanelayout",
+  "version": "1.2.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.swiperefreshlayout:swiperefreshlayout",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.asynclayoutinflater:asynclayoutinflater",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.browser:browser",
+  "version": "1.9.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "net.zetetic:sqlcipher-android",
+  "version": "4.10.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.sqlite:sqlite",
+  "version": "2.5.2",
+  "vulns": []
+ }
+]

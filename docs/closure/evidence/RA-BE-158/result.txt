@@ -1,0 +1,11 @@
+✔ RA-BE-158: with no reader named, the plan answer hides its money (0.6133ms)
+✔ RA-BE-158: the plan owner named as reader sees the money; anyone else does not (0.1992ms)
+✔ RA-BE-158: a shared reader sees the money only with its permission (0.0965ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5864.0864

@@ -1,0 +1,11 @@
+Date 2026-11-30, base 05b3ca83c (see base.txt), from backend/.
+
+1. node --test -r ts-node/register test/login-throttle.test.ts test/client-device.test.ts
+   (one batch run of two files) -> result.txt: tests 12, pass 12, fail 0.
+2. Route (a), planted fault in a detached throwaway worktree: change.patch makes the application realm count only the
+   number's window (`if (realm === "admin" || true)` in backend/src/modules/identity/internal/auth/login-throttle.service.ts),
+   the old behaviour. Same command -> result-planted.txt: tests 12, pass 9, fail 3, among them
+   «RA-BE-148: a stranger failing on a number does not lock its owner's phone». Reverted; change.patch checked with git apply --check.
+3. Route (b) at 8a4fe1a4^ was tried and gave only compile errors (the tests use functions the fix added), so it is not used as evidence.
+4. Reading only: login-throttle.service.ts:37-38 and :112-119 (the number's ceiling of 20 an hour across every phone id),
+   backend/src/modules/identity/infrastructure/login-throttle.repository.ts:14-51 (the upsert holds the row lock, so two requests do not race).

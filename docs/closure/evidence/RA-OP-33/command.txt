@@ -1,0 +1,9 @@
+Date 2026-11-30, base 05b3ca83c (see base.txt), from backend/.
+
+1. node --test -r ts-node/register test/invite-delivery.test.ts -> result.txt: tests 14, pass 14, fail 0 (names only; the test output carries a test address).
+2. Route (a), planted fault in a detached throwaway worktree: change.patch removes the inviter's name and the plan title from
+   `buildInvitationMessage` (backend/src/modules/collaboration/internal/invitation-delivery.service.ts) and spells the app «أعرست».
+   Same command -> result-planted.txt: tests 14, pass 10, fail 4, among them
+   «invite message is private, in one neutral Yemeni voice, and rejects an unsafe public origin (RA-BE-156, RA-OP-33)».
+   Reverted; change.patch checked with git apply --check.
+3. Reading only: deploy/public-site/invite.html and rsvp.js (see ../NEW-170/result.txt for the count).

@@ -1,0 +1,24 @@
+== probe, no fault, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-214 test/features/guests/guest_invite_test.dart
+test/features/guests/guest_invite_test.dart:321:37: Error: Method not found: 'PlatformException'.
+      pickPhoto: (_) async => throw PlatformException(code: 'photo_access_denied'),
+00:00 +0 -1: loading <wt>/mobile/test/features/guests/guest_invite_test.dart [E]
+  Compilation failed for testPath=<wt>/mobile/test/features/guests/guest_invite_test.dart: test/features/guests/guest_invite_test.dart:321:37: Error: Method not found: 'PlatformException'.
+        pickPhoto: (_) async => throw PlatformException(code: 'photo_access_denied'),
+00:00 +0 -1: Some tests failed.
+00:00 +0 -1: Some tests failed.
+EXIT 1
+== probe, no fault, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-214 test/features/guests/guest_invite_test.dart
+00:00 +1: All tests passed!
+00:00 +1: All tests passed!
+EXIT 0
+== planted fault (the refusal is not caught: nothing said)
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-214 test/features/guests/guest_invite_test.dart
+Bad state: photo_access_denied
+00:00 +0 -1: probe RA-MO-214: a gallery that refuses says so [E]
+Expected: exactly one matching candidate
+  Actual: _TextContainingWidgetFinder:<Found 0 widgets with text containing لم نتمكن من فتح الصور:
+00:00 +0 -1: Some tests failed.
+00:00 +0 -1: Some tests failed.
+EXIT 1

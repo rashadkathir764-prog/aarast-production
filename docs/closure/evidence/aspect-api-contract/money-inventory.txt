@@ -1,0 +1,53 @@
+MONEY FIGURES: where each is computed and where it is read (aspect 3, single source of truth)
+Base 05b3ca83c, read 2026-11-30. Sources: docs/project/MONEY_TERMS.md (the 8 figures and the derived ones), the code paths below.
+
+The rule (MONEY_TERMS.md lines 3-5): the server computes every money figure in MoneyPicture; the phone computes none (C2).
+The one declared exception is a plan kept on the phone (no server): finance_local_money_summary.dart (577 lines).
+
+Server: one builder.
+  type            backend/src/modules/finance/public/money-picture.ts
+  builder         backend/src/modules/finance/infrastructure/money-picture.ts  (readMoneyPicture; summarizeFunding at :506)
+  policies        backend/src/modules/finance/domain/money-plan-policy.ts (258 lines), money-timeline-policy.ts (549), funding-policy.ts (136)
+  server readers  money/money-summary.service.ts:124 (GET money-summary), dashboard/dashboard.service.ts:405-430,530-545,608-620,
+                  dashboard/assistant/assistant.service.ts:506, modules/identity/internal/profile/data-export.service.ts
+
+Phone: reads the picture through MoneySummary (mobile/lib/features/finance/models/money_summary.dart) and the dashboard
+through DashboardSummary (mobile/lib/features/wedding_plans/models/dashboard_summary.dart).
+
+# | figure                    | field(s)                                    | server computation                                          | phone: reads (files naming the field) | phone: independent computation                                                     | server-vs-phone guard
+1 | الميزانية                  | budget.total; dashboard budgetTotal,        | money-plan-policy (budget section)                          | totalBudget 13*                        | local plan: localMoneyPlan (fixtures)                                              | money_plan_fixtures.json: budget section
+  |                           | moneySummary.totalBudget                    | dashboard.service.ts:530,612 same variable twice            |                                        |                                                                                    |
+2 | المتفق عليه                | costs.total; budget.confirmedCost;          | money-picture.ts:331 (sum of totalAmount);                  | confirmedCost 19                       | finance_local_money_summary.dart:195-196 (costTotal);                              | fixtures: budget.confirmedCost only;
+  |                           | dashboard confirmedCostTotal + moneySummary | policy inBudget (money-plan-policy.ts:190-194)              |                                        | dashboard_summary_sources.dart:206                                                 | costs.total has none
+3 | المدفوع                    | costs.paid, paidByOwner, paidByOthers       | money-picture.ts:332-334 (paidSplit)                        | paidByOwner 8                          | finance_local_money_summary.dart:196-198,210-212; wedding_plan_dashboard_screen.dart:44-69 | none (costs section not in fixtures)
+  |                           |                                             |                                                             |                                        | (afterWeddingFrom: paid = spent + loanRepaid)                                      |
+4 | المتبقي من المتفق عليه     | outstanding.total/owner/ownerMahr/others;   | money-plan-policy.ts:181-186 (per agreement, clamped at 0)  | outstanding read in money_headline.dart:105-109 as                    | local: costTotal - paidTotal (finance_local_money_summary.dart:213)               | fixtures: outstanding section only
+  |                           | costs.outstanding; per-cost remainingAmount | money-picture.ts:335 and :494 (aggregate, NOT clamped);     | outstanding?.owner ?? costs.outstanding| ; also 14 server sites compute total - paid (NEW-825)                              |
+  |                           |                                             | wedding-cost.presenter.ts:90 (NOT clamped);                 |                                        |                                                                                    |
+  |                           |                                             | marketplace/provider-booking-money.ts:34 (clamped)          |                                        |                                                                                    |
+5 | المال المتاح فعلًا         | funding.availableCash                       | money-picture.ts:575 (D104, never below 0)                  | availableCash 5                        | finance_local_money_summary.dart:566-568 (_localFunding)                           | none
+6 | الموعود                    | funding.pledged; coverage.pledgesCounted    | money-picture.ts:515-532,571; policy (dated, not past)      | pledged 10                             | finance_local_money_summary.dart:521-577                                         | fixtures: coverage only
+7 | العجز                      | funding.shortfall; coverage.withPledges     | money-picture.ts:285 from the coverage's deepest point      | shortfall 10                           | local: coverage?.shortfall?.amount (finance_local_money_summary.dart:569)          | fixtures: coverage section
+8 | المهر                      | mahr; outstanding.ownerMahr;                | money-picture.ts:315,385 (summarizeMahr)                    | includesMahr 16                        | finance_local_money_summary.dart:317 (_localMahr, RA-MO-89)                        | none (mahr not in fixtures)
+d | الباقي من الميزانية        | budget.remaining; expected.budgetLeft;      | policy                                                      | budgetLeft 14                          | dashboard_summary.dart:427-440 (*ForDisplay getters fall back)                     | MONEY-04 covers the label
+  |                           | dashboard remainingBudget (twice) +         | dashboard.service.ts:414,417,428,541,615-617                |                                        |                                                                                    |
+  |                           | budgetLeft                                  |                                                             |                                        |                                                                                    |
+* counts are `grep -rl` over mobile/lib for the field name; they say how many files read it, not how many compute it.
+
+Parity guards that exist (server writes, phone must equal):
+  money_plan_fixtures.json  (14 scenarios; keys items, budget, expected, outstanding, obligations, duesByMonth, coverage, family)
+                            backend/test/money-plan-fixtures.test.ts + mobile/test/features/finance/money_plan_parity_test.dart
+  guest_invitation_fixtures.json  backend/test/guest-invitation-fixtures.test.ts + mobile/test/features/guests/guest_invitation_parity_test.dart
+  reminder_schedule.json    backend/test/reminder-schedule.test.ts + mobile settings tests
+
+What the guard does NOT cover (the phone computes it alone for a local plan): costs, paymentSchedules, categories, warnings, funding, mahr
+(finance_local_money_summary.dart:202-229, 317, 521). -> NEW-824.
+
+Other numbers shown to people, by place:
+  admin-web: no money figure is shown (grep amount|price|revenue|currency in admin-web/src/features finds only recoveryError identifiers).
+  public site (deploy/public-site): no money figure.
+  server notifications: no amounts in the push copy (backend/src/shared-kernel/copy/push.ar.ts has no currency; grep "ر.ي" in backend/src finds none).
+
+Phone arithmetic on money still outside the local plan (MONEY-06, re-measured 2026-11-30):
+  grep -rn "fold<num>\|fold<double>\|fold(0" mobile/lib/features/finance mobile/lib/features/wedding_plans/widgets/dashboard | wc -l  ->  21
+  sites named by MONEY-06 plus afterWeddingFrom (wedding_plan_dashboard_screen.dart:57,65).

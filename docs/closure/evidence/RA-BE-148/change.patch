@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/identity/internal/auth/login-throttle.service.ts b/backend/src/modules/identity/internal/auth/login-throttle.service.ts
+index a7ee0b8a..367fe9c5 100644
+--- a/backend/src/modules/identity/internal/auth/login-throttle.service.ts
++++ b/backend/src/modules/identity/internal/auth/login-throttle.service.ts
+@@ -94,7 +94,7 @@ export class LoginThrottleService {
+     realm: LoginThrottleRealm,
+     device: string | null,
+   ): ThrottleWindow[] {
+-    if (realm === "admin") {
++    if (realm === "admin" || true) {
+       return [
+         {
+           subjectHash: LoginThrottleService.subjectHash(phone, realm),

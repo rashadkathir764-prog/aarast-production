@@ -1,0 +1,12 @@
+== planted fault (reporter ignores the switch for traces and the stored choice)
+$ cd mobile && flutter test --no-pub -r expanded test/core/diagnostics/sentry_log_sink_test.dart
+00:00 +5 -1: SentryAppLogSink performance traces stay on the phone while reports are off [E]
+00:00 +5 -2: the stored choice is read before the preferences exist [E]
+00:00 +5 -2: Some tests failed.
+00:00 +5 -2: Some tests failed.
+EXIT 1
+== after the revert, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/core/diagnostics/sentry_log_sink_test.dart
+00:00 +7: All tests passed!
+00:00 +7: All tests passed!
+EXIT 0

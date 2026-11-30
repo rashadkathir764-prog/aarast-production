@@ -1,0 +1,13 @@
+== every place RA-ST-08 appears (a search by text)
+$ git log --all --oneline -S"RA-ST-08" -- docs
+9fb9a7c3 docs(closure): verified registry fragments, requirements matrix and rehearsal evidence
+c28a5412 docs: open the pre-release closing round and its single log (RELEASE_AUDIT)
+(the first is the closure work quoting the id; the second created the audit file)
+$ git grep -n "RA-ST-08" 05b3ca83c -- docs/archive
+docs/archive/RELEASE_AUDIT.md:308: one cell of the module table, row «deploy/public-site» (state «قيد المراجعة», ids RA-ST-01, RA-ST-02, RA-ST-08)
+$ git grep -c "RA-ST-08" 05b3ca83c -- backend/src mobile/lib admin-web/src scripts deploy
+exit 1 (1 = no match in the code, scripts or deploy files)
+== the RA-ST ids that have a row of their own in the audit table
+$ git grep -o "^| RA-ST-[0-9]*" 05b3ca83c -- docs/archive/RELEASE_AUDIT.md
+RA-ST-01 RA-ST-02 RA-ST-03 RA-ST-04 RA-ST-05 RA-ST-06 RA-ST-07 RA-ST-09 RA-ST-10 RA-ST-11
+(RA-ST-08 is the only number from 01 to 11 with no row)

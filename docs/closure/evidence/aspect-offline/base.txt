@@ -1,0 +1,8 @@
+date: 2026-11-30
+checkout branch: phase/audit-remediation-2026-11-29
+checkout HEAD: 9fb9a7c30
+product code base (main): 05b3ca83c
+diff of product folders between 05b3ca83c and HEAD (empty means the same code):
+production commit: a3e6fe82d
+production has mobile/lib/core/storage/sealed_queue_store.dart: no
+production has searchActiveProviders reading every listed provider (findMany without take at line 102):   const candidates = await client.provider.findMany({

@@ -1,0 +1,8 @@
+Date 2026-11-30, code 05b3ca83c, from backend/.
+
+1. node --test -r ts-node/register test/copy-language.test.ts -> result.txt: tests 3, pass 3, fail 0.
+2. Reading only: grep -rnE "(الحين|تشتي|فين|مش|هذي|اللي)" backend/src --include=*.ts finds one colloquial user text,
+   backend/src/catalogs/reference-catalog.defaults.ts:271 («الأساسيات اللي يتفقون عليها»), which D138 keeps because the
+   published list is matched by name; the other hits are fusha words that contain those letters or code comments.
+   The public site's colloquial wording is counted in ../NEW-170/result.txt.
+Not run: flutter test for mobile/test/core/copy/one_dialect_test.dart (flutter is not allowed in this task).

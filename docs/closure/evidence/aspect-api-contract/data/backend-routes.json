@@ -1,0 +1,2522 @@
+[
+ {
+  "method": "GET",
+  "path": "/admin/audit-logs",
+  "handler": "list",
+  "file": "backend/src/admin/admin-audit.controller.ts",
+  "line": 15
+ },
+ {
+  "method": "GET",
+  "path": "/admin/dashboard/stats",
+  "handler": "getDashboardStats",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 62
+ },
+ {
+  "method": "GET",
+  "path": "/admin/reports/success",
+  "handler": "getSuccessReport",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 69
+ },
+ {
+  "method": "GET",
+  "path": "/admin/reports/overview",
+  "handler": "getReportsOverview",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 75
+ },
+ {
+  "method": "GET",
+  "path": "/admin/providers/applications",
+  "handler": "listProviderApplications",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 81
+ },
+ {
+  "method": "GET",
+  "path": "/admin/providers/applications/:id",
+  "handler": "getProviderApplication",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 87
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/providers/:id/approve",
+  "handler": "approveProvider",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 93
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/providers/:id/reject",
+  "handler": "rejectProvider",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 102
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/providers/:id/request-changes",
+  "handler": "requestProviderChanges",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 112
+ },
+ {
+  "method": "GET",
+  "path": "/admin/providers/:id/review-history",
+  "handler": "getProviderReviewHistory",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 123
+ },
+ {
+  "method": "GET",
+  "path": "/admin/provider-claims",
+  "handler": "listClaimRequests",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 131
+ },
+ {
+  "method": "POST",
+  "path": "/admin/provider-claims/:id/approve",
+  "handler": "approveClaimRequest",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 137
+ },
+ {
+  "method": "POST",
+  "path": "/admin/provider-claims/:id/reject",
+  "handler": "rejectClaimRequest",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 146
+ },
+ {
+  "method": "GET",
+  "path": "/admin/featured-periods",
+  "handler": "listFeaturedPeriods",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 158
+ },
+ {
+  "method": "GET",
+  "path": "/admin/featured-periods/summary",
+  "handler": "getFeaturedSummary",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 164
+ },
+ {
+  "method": "POST",
+  "path": "/admin/providers/:id/featured-periods",
+  "handler": "grantFeaturedPeriod",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 170
+ },
+ {
+  "method": "POST",
+  "path": "/admin/featured-periods/:id/end",
+  "handler": "endFeaturedPeriod",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 180
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/providers/:id/suspend",
+  "handler": "suspendProvider",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 190
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/providers/:id/activate",
+  "handler": "activateProvider",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 200
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/providers/:id/verify",
+  "handler": "verifyProvider",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 209
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/providers/:id/unverify",
+  "handler": "unverifyProvider",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 218
+ },
+ {
+  "method": "POST",
+  "path": "/admin/providers",
+  "handler": "createListedProvider",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 228
+ },
+ {
+  "method": "GET",
+  "path": "/admin/providers",
+  "handler": "listProviders",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 237
+ },
+ {
+  "method": "GET",
+  "path": "/admin/providers/:id",
+  "handler": "getProvider",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 243
+ },
+ {
+  "method": "GET",
+  "path": "/admin/services",
+  "handler": "listServices",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 249
+ },
+ {
+  "method": "POST",
+  "path": "/admin/services",
+  "handler": "createService",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 255
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/services/:id",
+  "handler": "updateService",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 264
+ },
+ {
+  "method": "DELETE",
+  "path": "/admin/services/:id",
+  "handler": "deleteService",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 274
+ },
+ {
+  "method": "GET",
+  "path": "/admin/reviews",
+  "handler": "listReviews",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 283
+ },
+ {
+  "method": "GET",
+  "path": "/admin/portfolio-items",
+  "handler": "listPortfolioItems",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 291
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/portfolio-items/:id/decision",
+  "handler": "decidePortfolioItem",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 297
+ },
+ {
+  "method": "GET",
+  "path": "/admin/provider-profile-changes",
+  "handler": "listProfileChanges",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 311
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/provider-profile-changes/:id/decision",
+  "handler": "decideProfileChange",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 317
+ },
+ {
+  "method": "GET",
+  "path": "/admin/bookings",
+  "handler": "listBookings",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 327
+ },
+ {
+  "method": "GET",
+  "path": "/admin/bookings/:id",
+  "handler": "getBooking",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 333
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/reviews/:id/status",
+  "handler": "updateReviewStatus",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 339
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/reviews/:id/reply-status",
+  "handler": "updateReviewReplyStatus",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 350
+ },
+ {
+  "method": "DELETE",
+  "path": "/admin/reviews/:id",
+  "handler": "hideReview",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 360
+ },
+ {
+  "method": "GET",
+  "path": "/admin/conversation-reports",
+  "handler": "listConversationReports",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 369
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/conversation-reports/:id/status",
+  "handler": "updateConversationReportStatus",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 375
+ },
+ {
+  "method": "GET",
+  "path": "/admin/assistant-reports",
+  "handler": "listAssistantAnswerReports",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 391
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/assistant-reports/:id/resolve",
+  "handler": "resolveAssistantAnswerReport",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 397
+ },
+ {
+  "method": "GET",
+  "path": "/admin/provider-categories",
+  "handler": "listCategories",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 406
+ },
+ {
+  "method": "POST",
+  "path": "/admin/provider-categories",
+  "handler": "createCategory",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 412
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/provider-categories/:id",
+  "handler": "updateCategory",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 421
+ },
+ {
+  "method": "DELETE",
+  "path": "/admin/provider-categories/:id",
+  "handler": "deleteCategory",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 431
+ },
+ {
+  "method": "GET",
+  "path": "/admin/cities",
+  "handler": "listCities",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 440
+ },
+ {
+  "method": "POST",
+  "path": "/admin/cities",
+  "handler": "createCity",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 446
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/cities/:id",
+  "handler": "updateCity",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 455
+ },
+ {
+  "method": "DELETE",
+  "path": "/admin/cities/:id",
+  "handler": "deleteCity",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 465
+ },
+ {
+  "method": "GET",
+  "path": "/admin/users",
+  "handler": "listUsers",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 474
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/users/:id/activate",
+  "handler": "activateUser",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 480
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/users/:id/disable",
+  "handler": "disableUser",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 489
+ },
+ {
+  "method": "GET",
+  "path": "/admin/users/:id",
+  "handler": "getUser",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 499
+ },
+ {
+  "method": "GET",
+  "path": "/admin/data-requests",
+  "handler": "listDataRequests",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 506
+ },
+ {
+  "method": "POST",
+  "path": "/admin/data-requests/:id/restore",
+  "handler": "restoreAccountDeletion",
+  "file": "backend/src/admin/admin.controller.ts",
+  "line": 512
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/budget-categories",
+  "handler": "create",
+  "file": "backend/src/budget-categories/budget-categories.controller.ts",
+  "line": 27
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/budget-categories",
+  "handler": "findForPlan",
+  "file": "backend/src/budget-categories/budget-categories.controller.ts",
+  "line": 36
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/budget-categories/:id",
+  "handler": "update",
+  "file": "backend/src/budget-categories/budget-categories.controller.ts",
+  "line": 52
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/budget-categories/:id/suggestion",
+  "handler": "setSuggestion",
+  "file": "backend/src/budget-categories/budget-categories.controller.ts",
+  "line": 62
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/budget-categories/:id",
+  "handler": "remove",
+  "file": "backend/src/budget-categories/budget-categories.controller.ts",
+  "line": 71
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/catalogs/bootstrap",
+  "handler": "getBootstrap",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 34
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/districts/:id/localities",
+  "handler": "listLocalities",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 44
+ },
+ {
+  "method": "GET",
+  "path": "/admin/reference-catalogs",
+  "handler": "listCatalogs",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 55
+ },
+ {
+  "method": "GET",
+  "path": "/admin/reference-catalogs/:catalogKey",
+  "handler": "getCatalog",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 61
+ },
+ {
+  "method": "POST",
+  "path": "/admin/reference-catalogs/:catalogKey/items",
+  "handler": "createItem",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 67
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/reference-catalogs/:catalogKey/items/:id",
+  "handler": "updateItem",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 77
+ },
+ {
+  "method": "POST",
+  "path": "/admin/reference-catalogs/:catalogKey/items/:id/publish",
+  "handler": "publishItem",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 88
+ },
+ {
+  "method": "DELETE",
+  "path": "/admin/reference-catalogs/:catalogKey/items/:id",
+  "handler": "disableItem",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 99
+ },
+ {
+  "method": "GET",
+  "path": "/admin/governorates",
+  "handler": "listGovernorates",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 115
+ },
+ {
+  "method": "POST",
+  "path": "/admin/governorates",
+  "handler": "createGovernorate",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 121
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/governorates/:id",
+  "handler": "updateGovernorate",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 130
+ },
+ {
+  "method": "DELETE",
+  "path": "/admin/governorates/:id",
+  "handler": "disableGovernorate",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 140
+ },
+ {
+  "method": "GET",
+  "path": "/admin/governorates/:id/districts",
+  "handler": "listDistricts",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 149
+ },
+ {
+  "method": "POST",
+  "path": "/admin/governorates/:id/districts",
+  "handler": "createDistrict",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 155
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/districts/:id",
+  "handler": "updateDistrict",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 165
+ },
+ {
+  "method": "DELETE",
+  "path": "/admin/districts/:id",
+  "handler": "disableDistrict",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 175
+ },
+ {
+  "method": "GET",
+  "path": "/admin/districts/:id/localities",
+  "handler": "listLocalities",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 184
+ },
+ {
+  "method": "POST",
+  "path": "/admin/districts/:id/localities",
+  "handler": "createLocality",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 190
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/localities/:id",
+  "handler": "updateLocality",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 200
+ },
+ {
+  "method": "DELETE",
+  "path": "/admin/localities/:id",
+  "handler": "disableLocality",
+  "file": "backend/src/catalogs/catalogs.controller.ts",
+  "line": 210
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/conversations",
+  "handler": "list",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 24
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/conversations/:id",
+  "handler": "get",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 34
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/conversations/:id/messages",
+  "handler": "messages",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 40
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/conversations/:id/quote-requests",
+  "handler": "quoteRequests",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 51
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/conversations/:id/timeline",
+  "handler": "timeline",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 60
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/conversations/:id/messages",
+  "handler": "send",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 71
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/conversations/:id/attachments/:attachmentId/download",
+  "handler": "downloadAttachment",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 81
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/conversations/:id/read",
+  "handler": "markRead",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 91
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/conversations/:id/mute",
+  "handler": "mute",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 96
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/conversations/:id/block",
+  "handler": "block",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 105
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/conversations/:id/report",
+  "handler": "report",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 114
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/quote-requests/:quoteRequestId/conversation",
+  "handler": "getForQuote",
+  "file": "backend/src/conversations/conversations.controller.ts",
+  "line": 129
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/assistant",
+  "handler": "status",
+  "file": "backend/src/dashboard/assistant/assistant.controller.ts",
+  "line": 17
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/assistant/questions",
+  "handler": "ask",
+  "file": "backend/src/dashboard/assistant/assistant.controller.ts",
+  "line": 29
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/assistant/consent",
+  "handler": "recordConsent",
+  "file": "backend/src/dashboard/assistant/assistant.controller.ts",
+  "line": 46
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/assistant/consent",
+  "handler": "withdrawConsent",
+  "file": "backend/src/dashboard/assistant/assistant.controller.ts",
+  "line": 55
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/assistant/reports",
+  "handler": "report",
+  "file": "backend/src/dashboard/assistant/assistant.controller.ts",
+  "line": 66
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/me/assistant/consent",
+  "handler": "consent",
+  "file": "backend/src/dashboard/assistant/assistant.controller.ts",
+  "line": 92
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/me/assistant/consent",
+  "handler": "withdrawConsent",
+  "file": "backend/src/dashboard/assistant/assistant.controller.ts",
+  "line": 97
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:planId/dashboard-summary",
+  "handler": "getDashboardSummary",
+  "file": "backend/src/dashboard/dashboard.controller.ts",
+  "line": 14
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:planId/plan-view",
+  "handler": "getPlanReadView",
+  "file": "backend/src/dashboard/dashboard.controller.ts",
+  "line": 26
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/guests/:id/invitation-link",
+  "handler": "createInvitationLink",
+  "file": "backend/src/guests/guest-rsvp.controller.ts",
+  "line": 88
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/guests/:id/invitation-link/replace",
+  "handler": "replaceInvitationLink",
+  "file": "backend/src/guests/guest-rsvp.controller.ts",
+  "line": 103
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/guests/invitation-sends/:sendId/settle",
+  "handler": "settleInvitationSend",
+  "file": "backend/src/guests/guest-rsvp.controller.ts",
+  "line": 112
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/public/rsvp/:token",
+  "handler": "getInvitation",
+  "file": "backend/src/guests/guest-rsvp.controller.ts",
+  "line": 135
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/public/rsvp/:token/opened",
+  "handler": "opened",
+  "file": "backend/src/guests/guest-rsvp.controller.ts",
+  "line": 146
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/public/rsvp/:token",
+  "handler": "respond",
+  "file": "backend/src/guests/guest-rsvp.controller.ts",
+  "line": 153
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/public/rsvp/:token/preview",
+  "handler": "preview",
+  "file": "backend/src/guests/guest-rsvp.controller.ts",
+  "line": 171
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/public/rsvp/:token/card-photo",
+  "handler": "cardPhoto",
+  "file": "backend/src/guests/guest-rsvp.controller.ts",
+  "line": 191
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/guests/invitation-card",
+  "handler": "invitationCard",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 36
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/guests/invitation-card",
+  "handler": "setInvitationCard",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 44
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/guests",
+  "handler": "findForPlan",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 53
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/guests",
+  "handler": "create",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 62
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/guests/bulk",
+  "handler": "bulkCreate",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 71
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/guests/summary",
+  "handler": "summary",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 80
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/guest-groups",
+  "handler": "findGroups",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 94
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/guest-groups",
+  "handler": "createGroup",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 102
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/guests/:id",
+  "handler": "findOne",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 117
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/guests/:id",
+  "handler": "update",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 125
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/guests/:id",
+  "handler": "remove",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 134
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/guest-groups/:id",
+  "handler": "updateGroup",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 149
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/guest-groups/:id",
+  "handler": "removeGroup",
+  "file": "backend/src/guests/guests.controller.ts",
+  "line": 158
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/me/quote-requests/:id/booking",
+  "handler": "requestBooking",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 33
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/me/bookings/:id/cancel",
+  "handler": "cancelBooking",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 42
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/me/bookings/:id/delivery/confirm",
+  "handler": "confirmDelivery",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 52
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/me/bookings/:id/change",
+  "handler": "requestChange",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 61
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/me/wedding-plans/:weddingPlanId/bookings",
+  "handler": "listPlanBookings",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 71
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/bookings",
+  "handler": "listBookings",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 86
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/ledger",
+  "handler": "ledger",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 92
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/provider/me/bookings/:id/confirm",
+  "handler": "confirm",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 100
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/provider/me/bookings/:id/decline",
+  "handler": "decline",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 109
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/provider/me/bookings/:id/cancel",
+  "handler": "cancel",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 118
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/bookings/:id/complete",
+  "handler": "complete",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 128
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/bookings/:id/not-happened",
+  "handler": "notHappened",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 137
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/bookings/:id/delivery",
+  "handler": "deliver",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 150
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/booking-changes/:id/accept",
+  "handler": "acceptChange",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 160
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/booking-changes/:id/decline",
+  "handler": "declineChange",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 169
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/blocked-dates",
+  "handler": "listBlockedDates",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 178
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/blocked-dates",
+  "handler": "blockDate",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 183
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/provider/me/blocked-dates/:date",
+  "handler": "unblockDate",
+  "file": "backend/src/marketplace/bookings.controller.ts",
+  "line": 191
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/cities",
+  "handler": "findCities",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 35
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/governorates",
+  "handler": "findGovernorates",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 45
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/governorates/:id/districts",
+  "handler": "findDistricts",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 50
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider-categories",
+  "handler": "findCategories",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 60
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/providers",
+  "handler": "findProviders",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 70
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/providers/category-counts",
+  "handler": "countProvidersByCategory",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 76
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/providers/:id/services",
+  "handler": "findProviderServices",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 81
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/providers/:id/packages",
+  "handler": "findProviderPackages",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 86
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/providers/:id/reviews",
+  "handler": "findProviderReviews",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 91
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/providers/:id/portfolio",
+  "handler": "findProviderPortfolio",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 101
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/providers/:id/favorite",
+  "handler": "favoriteProvider",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 110
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/providers/:id/favorite",
+  "handler": "unfavoriteProvider",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 119
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/providers/:id/quote-requests",
+  "handler": "createQuoteRequest",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 128
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/providers/:id/reviews",
+  "handler": "createReview",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 138
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/providers/:id/views",
+  "handler": "recordProviderView",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 150
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/providers/:id",
+  "handler": "findProvider",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 157
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/services",
+  "handler": "findServices",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 170
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/services/:id",
+  "handler": "findService",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 175
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/me/favorite-providers",
+  "handler": "findMyFavoriteProviders",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 186
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/me/quote-requests",
+  "handler": "findMyQuoteRequests",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 191
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/me/quote-requests/:id",
+  "handler": "findMyQuoteRequest",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 196
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/me/quote-requests/:id/cancel",
+  "handler": "cancelMyQuoteRequest",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 204
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/reviews/:id",
+  "handler": "updateReview",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 218
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/reviews/:id",
+  "handler": "deleteReview",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 227
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/reviews/:id/report",
+  "handler": "reportReview",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 236
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/quote-requests",
+  "handler": "createQuoteRequest",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 251
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/quote-requests",
+  "handler": "findQuoteRequests",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 264
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/quote-requests/:id",
+  "handler": "findQuoteRequest",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 281
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/quote-requests/:id/cancel",
+  "handler": "cancelQuoteRequest",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 292
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/quote-offers/:id/accept",
+  "handler": "acceptOffer",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 309
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/quote-offers/:id/reject",
+  "handler": "rejectOffer",
+  "file": "backend/src/marketplace/marketplace.controller.ts",
+  "line": 322
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/media/uploads/presign",
+  "handler": "presign",
+  "file": "backend/src/media/media.controller.ts",
+  "line": 16
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/media/uploads/verify",
+  "handler": "verify",
+  "file": "backend/src/media/media.controller.ts",
+  "line": 26
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/contributions",
+  "handler": "list",
+  "file": "backend/src/modules/collaboration/api/contribution-history.controller.ts",
+  "line": 15
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/invites/:token/request-otp",
+  "handler": "requestOtp",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 34
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/invites/:token/verify-otp",
+  "handler": "verifyOtp",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 44
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/shared/wedding-plans",
+  "handler": "findSharedPlans",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 56
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/members",
+  "handler": "createMember",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 67
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/members",
+  "handler": "findMembers",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 76
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/members/me",
+  "handler": "leavePlan",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 84
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/members/:memberId",
+  "handler": "updateMember",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 97
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/members/:memberId",
+  "handler": "removeMember",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 112
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/invites",
+  "handler": "createInvite",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 131
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/invites",
+  "handler": "findInvites",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 140
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/invites/:inviteId",
+  "handler": "cancelInvite",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 148
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/invites/:inviteId/reissue",
+  "handler": "reissueInvite",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 161
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invites/mine",
+  "handler": "findMyInvites",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 182
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invites/:token",
+  "handler": "getInvite",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 187
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/invites/:token/accept",
+  "handler": "acceptInvite",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 201
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/invites/:token/decline",
+  "handler": "declineInvite",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 209
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/permissions/me",
+  "handler": "permissionsForMe",
+  "file": "backend/src/modules/collaboration/api/sharing.controller.ts",
+  "line": 223
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/users/me/deletion/impact",
+  "handler": "deletionImpact",
+  "file": "backend/src/modules/identity/api/account-deletion-status.controller.ts",
+  "line": 30
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/users/me/deletion",
+  "handler": "requestDeletion",
+  "file": "backend/src/modules/identity/api/account-deletion-status.controller.ts",
+  "line": 38
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/users/me/deletion",
+  "handler": "deletionStatus",
+  "file": "backend/src/modules/identity/api/account-deletion-status.controller.ts",
+  "line": 49
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/users/me/deletion",
+  "handler": "cancelDeletion",
+  "file": "backend/src/modules/identity/api/account-deletion-status.controller.ts",
+  "line": 55
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/methods",
+  "handler": "accountSignInOptions",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 61
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/provider",
+  "handler": "signInWithProvider",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 66
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/email/code",
+  "handler": "requestEmailCode",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 73
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/email/verify",
+  "handler": "verifyEmailCode",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 80
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/methods/linked",
+  "handler": "linkedAccountMethods",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 88
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/methods/proof/code",
+  "handler": "requestAccountMethodProofCode",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 94
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/methods/provider",
+  "handler": "linkAccountProvider",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 102
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/methods/confirm",
+  "handler": "confirmAccountSignIn",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 111
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/methods/remove",
+  "handler": "removeAccountMethod",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 128
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/methods/email/code",
+  "handler": "requestLinkEmailCode",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 136
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/methods/email/verify",
+  "handler": "linkAccountEmail",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 144
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/methods/phone/code",
+  "handler": "requestFirstPhoneCode",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 152
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/methods/phone/verify",
+  "handler": "verifyFirstPhoneCode",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 160
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/register",
+  "handler": "register",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 168
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/register/complete",
+  "handler": "completeRegistration",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 174
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "handler": "login",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 180
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/admin/methods",
+  "handler": "adminSignInMethods",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 187
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/login/provider",
+  "handler": "startAdminProviderLogin",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 192
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/login/email/code",
+  "handler": "requestAdminLoginEmailCode",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 199
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/login/email",
+  "handler": "startAdminEmailLogin",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 206
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/admin/methods/linked",
+  "handler": "linkedAdminMethods",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 213
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/methods/phone/code",
+  "handler": "requestAdminLinkPhoneCode",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 219
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/methods/email/code",
+  "handler": "requestAdminLinkEmailCode",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 227
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/methods/email",
+  "handler": "linkAdminEmail",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 235
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/methods/provider",
+  "handler": "linkAdminProvider",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 243
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/methods/remove",
+  "handler": "removeAdminMethod",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 251
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/login",
+  "handler": "startAdminLogin",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 259
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/login/complete",
+  "handler": "completeAdminLogin",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 288
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/password-reset/request",
+  "handler": "requestAdminPasswordReset",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 321
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/password-reset/verify",
+  "handler": "verifyAdminPasswordReset",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 334
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/password-reset/confirm",
+  "handler": "confirmAdminPasswordReset",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 341
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/refresh",
+  "handler": "refreshAdmin",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 348
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/admin/logout",
+  "handler": "logoutAdmin",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 372
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/refresh",
+  "handler": "refresh",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 391
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/logout",
+  "handler": "logout",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 398
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/logout-all",
+  "handler": "logoutAll",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 406
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/current-phone-code",
+  "handler": "requestCurrentPhoneCode",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 418
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/password",
+  "handler": "setPassword",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 433
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/phone-change/request",
+  "handler": "requestPhoneChange",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 445
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/phone-change/confirm",
+  "handler": "confirmPhoneChange",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 461
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/otp/request",
+  "handler": "requestOtp",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 479
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/otp/verify",
+  "handler": "verifyOtp",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 486
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/password-reset/request",
+  "handler": "requestPasswordReset",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 493
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/password-reset/confirm",
+  "handler": "confirmPasswordReset",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 506
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/me",
+  "handler": "me",
+  "file": "backend/src/modules/identity/api/auth.controller.ts",
+  "line": 519
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/contexts",
+  "handler": "list",
+  "file": "backend/src/modules/identity/api/contexts.controller.ts",
+  "line": 13
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/contexts/validate",
+  "handler": "validate",
+  "file": "backend/src/modules/identity/api/contexts.controller.ts",
+  "line": 18
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/data-exports/:token",
+  "handler": "download",
+  "file": "backend/src/modules/identity/api/data-exports.controller.ts",
+  "line": 17
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/me",
+  "handler": "me",
+  "file": "backend/src/modules/identity/api/me.controller.ts",
+  "line": 10
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/public/account-deletion/code",
+  "handler": "requestCode",
+  "file": "backend/src/modules/identity/api/public-account-deletion.controller.ts",
+  "line": 39
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/public/account-deletion/confirm",
+  "handler": "confirm",
+  "file": "backend/src/modules/identity/api/public-account-deletion.controller.ts",
+  "line": 50
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/users/me",
+  "handler": "updateMe",
+  "file": "backend/src/modules/identity/api/users.controller.ts",
+  "line": 30
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/users/me/exports",
+  "handler": "createExport",
+  "file": "backend/src/modules/identity/api/users.controller.ts",
+  "line": 42
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/users/me/privacy",
+  "handler": "getPrivacy",
+  "file": "backend/src/modules/identity/api/users.controller.ts",
+  "line": 50
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/users/me/privacy",
+  "handler": "updatePrivacy",
+  "file": "backend/src/modules/identity/api/users.controller.ts",
+  "line": 55
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/users/me/settings",
+  "handler": "getSettings",
+  "file": "backend/src/modules/identity/api/users.controller.ts",
+  "line": 63
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/users/me/settings",
+  "handler": "updateSettings",
+  "file": "backend/src/modules/identity/api/users.controller.ts",
+  "line": 68
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:planId/funding-sources",
+  "handler": "findForPlan",
+  "file": "backend/src/money/funding-sources.controller.ts",
+  "line": 27
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:planId/funding-sources",
+  "handler": "create",
+  "file": "backend/src/money/funding-sources.controller.ts",
+  "line": 35
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/funding-sources/:id",
+  "handler": "update",
+  "file": "backend/src/money/funding-sources.controller.ts",
+  "line": 50
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/funding-sources/:id",
+  "handler": "remove",
+  "file": "backend/src/money/funding-sources.controller.ts",
+  "line": 59
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/funding-sources/:id/repayments",
+  "handler": "addRepayment",
+  "file": "backend/src/money/funding-sources.controller.ts",
+  "line": 67
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/loan-repayments/:id",
+  "handler": "update",
+  "file": "backend/src/money/funding-sources.controller.ts",
+  "line": 82
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/loan-repayments/:id",
+  "handler": "remove",
+  "file": "backend/src/money/funding-sources.controller.ts",
+  "line": 91
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:planId/money-summary",
+  "handler": "getMoneySummary",
+  "file": "backend/src/money/money-summary.controller.ts",
+  "line": 18
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:planId/mahr",
+  "handler": "recordMahr",
+  "file": "backend/src/money/money-summary.controller.ts",
+  "line": 27
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/wedding-plans/:planId/money-budget",
+  "handler": "replaceMoneyBudget",
+  "file": "backend/src/money/money-summary.controller.ts",
+  "line": 36
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/notifications",
+  "handler": "list",
+  "file": "backend/src/notifications/notifications.controller.ts",
+  "line": 25
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/notifications/unread-count",
+  "handler": "unreadCount",
+  "file": "backend/src/notifications/notifications.controller.ts",
+  "line": 45
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/notifications/schedule",
+  "handler": "schedule",
+  "file": "backend/src/notifications/notifications.controller.ts",
+  "line": 59
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/notifications/:id",
+  "handler": "findOne",
+  "file": "backend/src/notifications/notifications.controller.ts",
+  "line": 67
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/notifications/:id/read",
+  "handler": "markRead",
+  "file": "backend/src/notifications/notifications.controller.ts",
+  "line": 76
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/notifications/:id/opened",
+  "handler": "markOpened",
+  "file": "backend/src/notifications/notifications.controller.ts",
+  "line": 85
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/notifications/read-all",
+  "handler": "markAllRead",
+  "file": "backend/src/notifications/notifications.controller.ts",
+  "line": 94
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/notifications/:id/archive",
+  "handler": "archive",
+  "file": "backend/src/notifications/notifications.controller.ts",
+  "line": 102
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/notifications/:id",
+  "handler": "remove",
+  "file": "backend/src/notifications/notifications.controller.ts",
+  "line": 110
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/onboarding/complete",
+  "handler": "complete",
+  "file": "backend/src/onboarding/onboarding.controller.ts",
+  "line": 14
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/onboarding/import-local",
+  "handler": "importLocal",
+  "file": "backend/src/onboarding/onboarding.controller.ts",
+  "line": 22
+ },
+ {
+  "method": "GET",
+  "path": "/health",
+  "handler": "getCompatibilityHealth",
+  "file": "backend/src/platform/health/health.controller.ts",
+  "line": 23
+ },
+ {
+  "method": "GET",
+  "path": "/live",
+  "handler": "getLiveness",
+  "file": "backend/src/platform/health/health.controller.ts",
+  "line": 29
+ },
+ {
+  "method": "GET",
+  "path": "/ready",
+  "handler": "getReadiness",
+  "file": "backend/src/platform/health/health.controller.ts",
+  "line": 42
+ },
+ {
+  "method": "GET",
+  "path": "/ready/core",
+  "handler": "getCoreReadiness",
+  "file": "backend/src/platform/health/health.controller.ts",
+  "line": 56
+ },
+ {
+  "method": "GET",
+  "path": "/metrics",
+  "handler": "metrics",
+  "file": "backend/src/platform/observability/metrics.controller.ts",
+  "line": 23
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/apply",
+  "handler": "apply",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 42
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/claimable",
+  "handler": "findClaimableListing",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 51
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/claim/:providerId",
+  "handler": "claimListing",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 56
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/profile",
+  "handler": "getProfile",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 72
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/provider/me/profile",
+  "handler": "updateProfile",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 77
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/provider/me/profile/pending-change",
+  "handler": "withdrawProfileChange",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 86
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/portfolio",
+  "handler": "getPortfolio",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 92
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/provider/me/portfolio",
+  "handler": "updatePortfolio",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 97
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/claim",
+  "handler": "getClaim",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 106
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/application/resubmit",
+  "handler": "resubmitApplication",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 112
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/application/reopen",
+  "handler": "reopenApplication",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 122
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/summary",
+  "handler": "getSummary",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 128
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/services",
+  "handler": "findServices",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 133
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/services",
+  "handler": "createService",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 138
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/services/:id/images",
+  "handler": "createServiceImage",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 146
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/provider/me/services/:serviceId/images/:imageId",
+  "handler": "updateServiceImage",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 159
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/provider/me/services/:serviceId/images/:imageId",
+  "handler": "deleteServiceImage",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 174
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/services/:id",
+  "handler": "findService",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 187
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/provider/me/services/:id",
+  "handler": "updateService",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 195
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/provider/me/services/:id",
+  "handler": "deactivateService",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 204
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/packages",
+  "handler": "findPackages",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 212
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/packages",
+  "handler": "createPackage",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 217
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/provider/me/packages/:id",
+  "handler": "updatePackage",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 225
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/provider/me/packages/:id",
+  "handler": "deactivatePackage",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 234
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/quote-requests",
+  "handler": "findQuoteRequests",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 242
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/quote-requests/:id",
+  "handler": "findQuoteRequest",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 247
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/provider/me/quote-requests/:id/status",
+  "handler": "updateQuoteRequestStatus",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 255
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/quote-requests/:id/offers",
+  "handler": "createQuoteOffer",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 268
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/provider/me/quote-offers/:id",
+  "handler": "updateQuoteOffer",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 277
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/quote-offers/:id/withdraw",
+  "handler": "withdrawQuoteOffer",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 287
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/provider/me/reviews",
+  "handler": "findReviews",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 297
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/provider/me/reviews/:id/reply",
+  "handler": "replyToReview",
+  "file": "backend/src/provider-dashboard/provider-dashboard.controller.ts",
+  "line": 303
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/push/installations/current",
+  "handler": "register",
+  "file": "backend/src/push/push.controller.ts",
+  "line": 26
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/push/installations/current",
+  "handler": "unregister",
+  "file": "backend/src/push/push.controller.ts",
+  "line": 35
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/tasks",
+  "handler": "create",
+  "file": "backend/src/tasks/tasks.controller.ts",
+  "line": 31
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/tasks",
+  "handler": "findForPlan",
+  "file": "backend/src/tasks/tasks.controller.ts",
+  "line": 40
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/tasks/shift-due-dates",
+  "handler": "shiftDueDates",
+  "file": "backend/src/tasks/tasks.controller.ts",
+  "line": 50
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/tasks/summary",
+  "handler": "summary",
+  "file": "backend/src/tasks/tasks.controller.ts",
+  "line": 60
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/tasks/:id",
+  "handler": "findOne",
+  "file": "backend/src/tasks/tasks.controller.ts",
+  "line": 74
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/:id/checklist",
+  "handler": "createChecklistItem",
+  "file": "backend/src/tasks/tasks.controller.ts",
+  "line": 82
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/tasks/:id/checklist/:itemId",
+  "handler": "updateChecklistItem",
+  "file": "backend/src/tasks/tasks.controller.ts",
+  "line": 91
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/tasks/:id/checklist/:itemId",
+  "handler": "removeChecklistItem",
+  "file": "backend/src/tasks/tasks.controller.ts",
+  "line": 101
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/tasks/:id/assign",
+  "handler": "assign",
+  "file": "backend/src/tasks/tasks.controller.ts",
+  "line": 110
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/tasks/:id",
+  "handler": "update",
+  "file": "backend/src/tasks/tasks.controller.ts",
+  "line": 119
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/tasks/:id",
+  "handler": "remove",
+  "file": "backend/src/tasks/tasks.controller.ts",
+  "line": 128
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/timeline",
+  "handler": "getForPlan",
+  "file": "backend/src/timeline/timeline.controller.ts",
+  "line": 12
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/costs/:costId/receipts",
+  "handler": "list",
+  "file": "backend/src/wedding-costs/cost-receipts.controller.ts",
+  "line": 22
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/costs/:costId/receipts",
+  "handler": "add",
+  "file": "backend/src/wedding-costs/cost-receipts.controller.ts",
+  "line": 30
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/costs/:costId/receipts/:receiptId",
+  "handler": "remove",
+  "file": "backend/src/wedding-costs/cost-receipts.controller.ts",
+  "line": 39
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/costs",
+  "handler": "create",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 32
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/costs",
+  "handler": "list",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 41
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/costs/:id",
+  "handler": "get",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 56
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/costs/:id",
+  "handler": "update",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 61
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/costs/:id",
+  "handler": "remove",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 70
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/costs/:id/cancel",
+  "handler": "cancel",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 79
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/costs/:id/payments",
+  "handler": "createPayment",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 84
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/costs/:id/payments",
+  "handler": "listPayments",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 93
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/costs/:id/payment-schedules",
+  "handler": "createSchedule",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 101
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/costs/:id/payment-schedules",
+  "handler": "listSchedules",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 110
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/cost-payments",
+  "handler": "list",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 124
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/cost-payments/:id",
+  "handler": "get",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 139
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/cost-payments/:id/reverse",
+  "handler": "reverse",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 144
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/payment-schedules/due",
+  "handler": "due",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 159
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/payment-schedules/:id",
+  "handler": "update",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 173
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/payment-schedules/:id",
+  "handler": "remove",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 182
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payment-schedules/:id/cancel",
+  "handler": "cancel",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 191
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payment-schedules/:id/pay",
+  "handler": "pay",
+  "file": "backend/src/wedding-costs/wedding-costs.controller.ts",
+  "line": 196
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/events",
+  "handler": "list",
+  "file": "backend/src/wedding-plans/plan-events.controller.ts",
+  "line": 92
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/events",
+  "handler": "create",
+  "file": "backend/src/wedding-plans/plan-events.controller.ts",
+  "line": 100
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/events/:eventId",
+  "handler": "update",
+  "file": "backend/src/wedding-plans/plan-events.controller.ts",
+  "line": 109
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/wedding-plans/:weddingPlanId/events/:eventId",
+  "handler": "remove",
+  "file": "backend/src/wedding-plans/plan-events.controller.ts",
+  "line": 119
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans",
+  "handler": "create",
+  "file": "backend/src/wedding-plans/wedding-plans.controller.ts",
+  "line": 27
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans",
+  "handler": "findAccessible",
+  "file": "backend/src/wedding-plans/wedding-plans.controller.ts",
+  "line": 35
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/my",
+  "handler": "findMine",
+  "file": "backend/src/wedding-plans/wedding-plans.controller.ts",
+  "line": 40
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/active",
+  "handler": "findActive",
+  "file": "backend/src/wedding-plans/wedding-plans.controller.ts",
+  "line": 45
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:id/set-active",
+  "handler": "setActive",
+  "file": "backend/src/wedding-plans/wedding-plans.controller.ts",
+  "line": 50
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/wedding-plans/:id",
+  "handler": "findOne",
+  "file": "backend/src/wedding-plans/wedding-plans.controller.ts",
+  "line": 58
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/wedding-plans/:id",
+  "handler": "update",
+  "file": "backend/src/wedding-plans/wedding-plans.controller.ts",
+  "line": 66
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/wedding-plans/:id/archive",
+  "handler": "archive",
+  "file": "backend/src/wedding-plans/wedding-plans.controller.ts",
+  "line": 75
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/wedding-plans/:id/deletion",
+  "handler": "requestDeletion",
+  "file": "backend/src/wedding-plans/wedding-plans.controller.ts",
+  "line": 84
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/wedding-plans/:id/deletion",
+  "handler": "cancelDeletion",
+  "file": "backend/src/wedding-plans/wedding-plans.controller.ts",
+  "line": 93
+ }
+]

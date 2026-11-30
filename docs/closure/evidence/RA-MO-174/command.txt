@@ -1,0 +1,9 @@
+Base: 05b3ca83c971e92d7b63d78769df9ad6a2433d62. Production: a3e6fe82d. Date: 2026-11-30.
+All commands ran in a detached throwaway worktree of the base, under mobile/.
+
+[1] probe added to test/features/finance/money_product_journey_320_test.dart (in change.patch; it also gives the test app the Arabic Material localizations so the date dialog opens): flutter test --no-pub -r expanded --plain-name "probe RA-MO-174" test/features/finance/money_product_journey_320_test.dart -> passes on the base. It checks that the agreement calendar ends today and that a past agreement day, picked in the dialog, names the deposit.
+[2] planted fault 1 (change.patch: the preview always says اليوم): fails.
+[3] planted fault 2 (change-picker.patch: the agreement calendar has no end at today): fails (the calendar's last day is 2036-11-27).
+[4] the whole unmodified file on the base: flutter test test/features/finance/money_product_journey_320_test.dart -> 26 pass.
+[regen] 2026-11-30, correction round 1: change.patch and change-picker.patch were zero-context diffs that applied only with git apply --unidiff-zero. For each, in a clean detached worktree at the base, it was applied with --unidiff-zero and git diff -U0 was saved; the new file (git diff -U3, blank context lines written as empty lines) was applied to a clean base with plain git apply and git diff -U0 was taken again: byte-identical in both. git apply --check on each of the two files on the base now passes with no flag. To get only the probe (no planted fault): git apply --include='mobile/test/*' change.patch.
+[code read] 2026-11-30, the «full payment» line of the same preview: cost_form_screen.plan.dart:46-56 computes paidDay once and uses it in the three lines «كاملة · $paidDay» (full), «العربون · $paidDay» (deposit and rest) and «العربون · $paidDay» (instalments). The probe runs only the instalments line; the «كاملة» and deposit-and-rest lines were read in the code and not run.

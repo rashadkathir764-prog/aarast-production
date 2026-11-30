@@ -1,0 +1,9 @@
+PASS - D112 Q-25: an amount with a fraction is refused, in Arabic, by its own code
+PASS - D112 Q-4: the owner reads the budget version in the money summary
+PASS - D112 Q-4: a save from the budget as it is passes, and returns the new version
+PASS - D112 Q-4: a save from an older read is refused in Arabic and changes nothing
+PASS - D112 Q-4: the next save from the current version passes
+PASS - D112 Q-3: the refusal says what is left on the agreement
+Overall Result: PASS
+Checks: 133 passed, 0 failed
+exit=0

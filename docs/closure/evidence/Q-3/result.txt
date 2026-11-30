@@ -1,0 +1,19 @@
+✔ WeddingCostAggregate: positive amounts and the paid <= total invariant (1.4559ms)
+✔ WeddingCostAggregate: status derivation and payability (0.252ms)
+✔ WeddingCostAggregate: taking an expense's payment back takes the expense back (0.1045ms)
+✔ WeddingCostAggregate: one reversal per payment, and ledger-backed deletion/cancellation (0.2065ms)
+✔ PaymentSchedulePolicy: independent cap against the outstanding amount; full payment cancels pending schedules (0.1693ms)
+✔ BudgetAllocationPolicy: allocations never substitute the general budget (0.114ms)
+✔ the Finance domain is pure: no framework, no runtime Prisma, no persistence (5.0309ms)
+✔ G22: every money rule a person can hit has a code and an Arabic reason (4.18ms)
+✔ G22: the HTTP error carries the code, the Arabic reason and the rule (0.4741ms)
+✔ D112 Q-2: a promised loan is not paid back, and a loan paid back in part does not go back to promised (0.1859ms)
+✔ G16: a source with a paid repayment is not deleted; planned ones go with it (0.0996ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1569.1815

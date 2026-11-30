@@ -1,0 +1,2 @@
+commit under review: f8c3155d86a6029c28d95419b59aaa90e7d9648d (parent d433b499828d8d0b52dd44a7ce95617ee9fe1309)
+function read from: 05b3ca83c:backend/src/shared-kernel/copy/banned-words.ar.ts, run outside the repository

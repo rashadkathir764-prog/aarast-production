@@ -1,0 +1,4 @@
+✖ the head escapes what the hosts typed and names the image only when there is one
+ℹ tests 38
+ℹ pass 37
+ℹ fail 1

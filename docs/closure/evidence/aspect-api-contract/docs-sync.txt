@@ -1,0 +1,11 @@
+
+Docs sync report
+================
+✓ API_CONTRACT (routes table): in sync
+✓ DATABASE (models table): in sync
+✓ MOBILE_ROUTES (new file): in sync
+✓ ADMIN_ROUTES (new file): in sync
+✓ SCRIPTS (new file): in sync
+
+OK — drift=0 errors=0 (check mode)
+exit=0

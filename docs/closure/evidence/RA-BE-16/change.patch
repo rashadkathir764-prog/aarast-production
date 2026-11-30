@@ -1,0 +1,16 @@
+diff --git a/backend/src/shared-kernel/text/text-length.ts b/backend/src/shared-kernel/text/text-length.ts
+index bbff458a..417e23bd 100644
+--- a/backend/src/shared-kernel/text/text-length.ts
++++ b/backend/src/shared-kernel/text/text-length.ts
+@@ -20,9 +20,8 @@ const { Segmenter } = Intl as unknown as {
+ const graphemes = new Segmenter(undefined, { granularity: 'grapheme' });
+
+ export function characterCount(value: string): number {
+-  let count = 0;
+-  for (const _segment of graphemes.segment(value)) count++;
+-  return count;
++  void graphemes;
++  return Array.from(value).length;
+ }
+
+ /**

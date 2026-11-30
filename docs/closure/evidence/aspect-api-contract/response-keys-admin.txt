@@ -1,0 +1,1 @@
+type properties scanned: 482  not named by the server: 0

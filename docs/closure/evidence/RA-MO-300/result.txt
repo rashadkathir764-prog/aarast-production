@@ -1,0 +1,16 @@
+== probe, no fault, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/probe_ra_mo_300_test.dart
+00:00 +2: All tests passed!
+00:00 +2: All tests passed!
+EXIT 0
+== planted faults (neither page reads on a cold open)
+$ cd mobile && flutter test --no-pub -r expanded test/probe_ra_mo_300_test.dart
+Expected: <1>
+  Actual: <0>
+00:00 +0 -1: probe RA-MO-300: the services page reads on a cold open [E]
+Expected: <1>
+  Actual: <0>
+00:00 +0 -2: probe RA-MO-300: the offer page reads on a cold open [E]
+00:00 +0 -2: Some tests failed.
+00:00 +0 -2: Some tests failed.
+EXIT 1

@@ -1,0 +1,20 @@
+# NEW-901: رحلة groom تفشل في الخطوة 09 c01_money_summary («الباقي يوم العقد» غير ظاهر)
+# لا تشغيل جديد. المصدر تشغيلا الرحلات السبع عشرة في المهمة 15 (أمرهما في evidence/NEW-02/command.txt)، والباقي قراءة.
+
+# 1) سطر الخطوة من سجل الرحلة (التشغيل 2؛ التشغيل 1 حُفظ سطره بختم المراقب قبل أن يُكتب فوقه)
+Select-String -Path D:\projects\aarast\scripts\walks\out\groom.log -Pattern 'WALK groom (0[89]|10) |DONE|Some tests failed'
+Select-String -Path D:\projects\aarast\scripts\walks\out\groom\report.json -Pattern 'c01_money_summary' -Context 0,8
+
+# 2) نص الشاشة لحظة الخطوة (يكتبه capture في أداة الرحلات)
+Get-Content D:\projects\aarast\scripts\walks\out\groom\13_c01_money_summary.txt -Encoding utf8
+
+# 3) قراءة الكود: الاختبار، والشاشة، والبذر
+#    mobile/integration_test/journeys/groom_walk_test.dart:11-15
+#    mobile/integration_test/journeys/support/owner_walk.dart:343-384
+#    mobile/lib/features/finance/screens/money_overview_screen.dart:331-339,390-399
+#    mobile/lib/features/finance/screens/money_overview_screen.answer.dart:47-50,453-515
+#    backend/prisma/demo-seed/plan-data.ts:175-197,235,246,266
+git log -S"day('2026-12-20')" -- backend/prisma/demo-seed
+git log -S"day('2026-12-01')" -- backend/prisma/demo-seed
+git log -S"coming.take(3)" -- mobile/lib
+git log -S"'الباقي يوم العقد', why: 'باقي المهر من دفعاته" -- mobile/integration_test

@@ -1,0 +1,42 @@
+Merge of fragments/verify-new-02.md (Task 15, reviewed and approved) into registry/new.md, 2026-11-30.
+Run from Git Bash after `cd /d/ && cd /d/projects/aarast`:
+  node <scratchpad>/merge-new02.mjs docs/closure/fragments/verify-new-02.md docs/closure/registry/new.md
+Result: OK: NEW-02 replaced, NEW-901 appended; items in part: 97 (was 96). No CR, no trailing spaces, no BOM.
+Then the fragment was moved with `git mv` to evidence/registry-merge/fragments/verify-new-02.md.
+After: node docs/closure/tools/registry-check.mjs -> OK; --sources -> OK.
+
+Script (merge-new02.mjs):
+// Merge fragments/verify-new-02.md into registry/new.md (Task 15), byte for byte.
+// NEW-02 replaces its block in place; NEW-901 is appended after the last item.
+import fs from 'node:fs';
+const [frag, part] = process.argv.slice(2);
+const read = (p) => fs.readFileSync(p, 'utf8');
+const blocks = (text) => {
+  const lines = text.split('\n');
+  const out = new Map();
+  let id = null, buf = [];
+  const flush = () => { if (id) { while (buf.length && buf[buf.length - 1] === '') buf.pop(); out.set(id, buf.join('\n')); } };
+  for (const l of lines) {
+    const m = l.match(/^### ([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d+):/);
+    if (m || /^#{1,2} /.test(l)) { flush(); id = m ? m[1] : null; buf = m ? [l] : []; continue; }
+    if (id) buf.push(l);
+  }
+  flush();
+  return out;
+};
+const f = blocks(read(frag));
+if (f.size !== 2 || !f.has('NEW-02') || !f.has('NEW-901')) throw new Error('fragment must hold NEW-02 and NEW-901 only');
+let text = read(part);
+if (text.includes('\r')) throw new Error('part has CR');
+const old = blocks(text).get('NEW-02');
+if (!old) throw new Error('NEW-02 missing in part');
+if (blocks(text).has('NEW-901')) throw new Error('NEW-901 already in part');
+if (text.split(old).length !== 2) throw new Error('NEW-02 block not unique');
+text = text.replace(old, () => f.get('NEW-02'));
+text = text.replace(/\n*$/, '\n') + '\n' + f.get('NEW-901') + '\n';
+fs.writeFileSync(part, text, 'utf8');
+const after = blocks(read(part));
+for (const id of ['NEW-02', 'NEW-901']) if (after.get(id) !== f.get(id)) throw new Error(`${id} not byte-equal`);
+const buf = fs.readFileSync(part);
+if (buf[0] === 0xef && buf[1] === 0xbb) throw new Error('BOM');
+console.log(`OK: NEW-02 replaced, NEW-901 appended; items in part: ${after.size}`);

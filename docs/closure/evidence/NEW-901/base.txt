@@ -1,0 +1,3 @@
+الكود: 05b3ca83c (HEAD 70a50a90 بلا فرق في mobile وbackend وadmin-web وscripts).
+التشغيلان: 2026-11-30، الأول 15:59 إلى 16:40، والثاني 16:41 إلى 17:21 (evidence/NEW-02/result.txt).
+البذر يُشغَّل مع كل تشغيل للرحلات (walks-clean.ps1) بـDEMO_SEED_TODAY = تاريخ صنعاء اليوم = 2026-11-30.

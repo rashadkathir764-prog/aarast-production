@@ -1,0 +1,8 @@
+الكود: HEAD عند 70a50a90 على phase/audit-remediation-2026-11-29.
+git diff --quiet 05b3ca83c HEAD -- mobile backend admin-web scripts: فارغ، فكود المنتج الذي شُغّل هو 05b3ca83c نفسه.
+git status --porcelain -- mobile backend admin-web scripts قبل التشغيل وبعده: فارغ (walks.ps1 يعيد ملفات الإضافات التي يجردها).
+فرق الكود بين التعليق السابق (2026-11-29 نحو 20:31) و05b3ca83c: الحفظ cb11c1ac (22:44) يغيّر finance_api.dart وwedding_plan_dashboard_screen.dart فقط، ولا يمس app.dart ولا شاشة التقييمات ولا أداة الرحلات.
+Flutter 3.41.7 (stable، cc0734ac71). الرحلات على تطبيق ويندوز (aarast_mobile.exe) بخادم محلي على المنفذ 3116 وقاعدة aarast_walks_20261101 في الحاوية aarast-db.
+الجهاز: ويندوز 11 Pro 10.0.26300، حاسوب محمول ببطارية.
+خطة الطاقة: Balanced. إطفاء الشاشة: على الكهرباء أبدًا (0x0)، على البطارية 180 ثانية (0xb4). النوم: على الكهرباء أبدًا (0x0)، على البطارية 600 ثانية (0x258).
+حالة التشغيلين اليوم: على الكهرباء طوال الوقت (BatteryStatus=2 في كل قراءة)، ولا قفل، والمستخدم خامل أكثر من 25 دقيقة عند البدء.

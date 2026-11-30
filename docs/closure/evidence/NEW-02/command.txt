@@ -1,0 +1,37 @@
+# NEW-02: محاولة إعادة إنتاج تعليق المرور على المسارات (المهمة 15، مرحلة التحقيق وحدها، بلا إصلاح)
+# كل الأوامر من أداة PowerShell 7 على جهاز التطوير (ويندوز 11)، بلا أي تعديل في كود المنتج.
+
+# 1) مراقب يقرأ فقط (مجلد الجلسة، خارج المستودع): يختم كل سطر WALK بساعة الجهاز، ويسجل كل 30 ثانية
+#    مصدر الطاقة (Win32_Battery.BatteryStatus) ومدة خمول المستخدم (GetLastInputInfo) وظهور شاشة القفل
+#    (عملية LogonUI) وزمن معالج التطبيق aarast_mobile، ويحفظ عند توقف السطور 120 ثانية آخر طلبات api.log.
+#    نصه محفوظ هنا كما شُغّل: evidence/NEW-02/monitor.ps1 (نُسخ بايتًا ببايت من مجلد الجلسة).
+#    شُغّل مرتين: قبل التشغيل 1 (15:59:40 إلى 16:40:45)، ثم أُوقف وبدأ من جديد قبل التشغيل 2 (16:40 إلى 18:52:05).
+pwsh -NoProfile -File <مجلد الجلسة>\monitor.ps1        # في الخلفية
+#    ناتجه الخام محفوظ هنا، بعد حذف المسافات من آخر الأسطر فقط (sed 's/[[:space:]]*$//'):
+#      monitor-run1-status.txt     (الأصل 9691 بايت، 84 سطرًا)   قراءة كل 30 ثانية: الكهرباء والخمول والقفل والمعالج والذاكرة
+#      monitor-run2-status.txt     (الأصل 30590 بايت، 262 سطرًا)
+#      monitor-run1-walklines.txt  (الأصل 20002 بايت، 294 سطرًا)  كل سطر WALK بختم ساعة الجهاز
+#      monitor-run2-walklines.txt  (الأصل 20002 بايت، 294 سطرًا)
+#    لم يُكتب stalls.txt في أي تشغيل: لم يمر 120 ثانية بلا سطر WALK والتطبيق يعمل.
+
+# 2) الرحلات السبع عشرة متتالية، بالترتيب الذي جرى به تشغيل 2026-11-29 (من أزمنة ملفات scripts/walks/out):
+#    route_sweep السادسة عشرة بعد offline_resume، وfresh_groom آخرًا (JOURNEY_WALKS.md).
+& 'D:\projects\aarast\scripts\walks\walks.ps1' -walks @('groom','bride','participant_father','participant_saleh','provider_studio','provider_review_states','offer_to_booking','offer_confirm','task_closed_by_booking','view_cost_from_requests','notification_open','new_provider_account','offline_prime','offline_groom','offline_resume','route_sweep','fresh_groom')
+#    التشغيل 1: 2026-11-30 15:59:43 إلى 16:40:12. التشغيل 2 (المرة الإضافية الوحيدة المسموحة): بالأمر نفسه بعده مباشرة.
+
+# 3) أحداث ويندوز: نافذة التعليق السابق (2026-11-29) ونافذة التشغيلين اليوم
+Get-WinEvent -FilterHashtable @{LogName='System'; StartTime='2026-11-29 19:30'; EndTime='2026-11-29 23:00'} |
+  Where-Object ProviderName -match 'Kernel-Power|Power-Troubleshooter|Kernel-General'
+Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power'; Id=105,42; StartTime='2026-11-29 19:30'; EndTime='2026-11-29 23:00'}   # حقول AcOnline وReason من XML
+Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Winlogon/Operational'; StartTime='2026-11-29 19:30'; EndTime='2026-11-29 23:00'}
+Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power','Microsoft-Windows-Power-Troubleshooter'; StartTime='2026-11-30 15:55'}
+
+# 4) إعدادات الطاقة
+powercfg /getactivescheme
+powercfg /q SCHEME_CURRENT SUB_VIDEO VIDEOIDLE
+powercfg /q SCHEME_CURRENT SUB_SLEEP STANDBYIDLE
+
+# 5) أزمنة سجلات التشغيل السابق قبل أن يكتب فوقها التشغيل الجديد
+Get-ChildItem D:\projects\aarast\scripts\walks\out -File | Select-Object Name, LastWriteTime
+
+# 6) آخر الطلبات إلى الخادم المحلي (المنفذ 3116): scripts/walks/api.log، سطور [HTTP] بمسار القالب، بلا reqId

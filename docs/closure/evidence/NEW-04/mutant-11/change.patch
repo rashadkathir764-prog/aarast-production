@@ -1,0 +1,13 @@
+diff --git a/backend/src/marketplace/quote-offer-acceptance.ts b/backend/src/marketplace/quote-offer-acceptance.ts
+index 74a0cc9ce..69c12716d 100644
+--- a/backend/src/marketplace/quote-offer-acceptance.ts
++++ b/backend/src/marketplace/quote-offer-acceptance.ts
+@@ -100,7 +100,7 @@ export async function acceptQuoteOfferInTransaction(
+       input.currentUser,
+     );
+     if (
+-      !seesWholePlan(planContext) &&
++      !seesWholePlan(planContext) && !planContext &&
+       offerSeed.quoteRequest.userId !== input.currentUser.id
+     ) {
+       throw new NotFoundException("Quote offer not found");

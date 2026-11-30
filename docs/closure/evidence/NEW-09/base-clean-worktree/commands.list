@@ -1,0 +1,4 @@
+node scripts/docs-verify.mjs
+cd backend && npx tsc --noEmit --pretty false --strict --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata --skipLibCheck --module commonjs --target ES2021 --moduleResolution node scripts/smoke/booking-smoke.ts
+cd backend && npx tsc -p tsconfig.json --noEmit --listFilesOnly | grep -c "scripts/smoke/" ; true
+node scripts/check-mobile-boundaries.mjs --strict

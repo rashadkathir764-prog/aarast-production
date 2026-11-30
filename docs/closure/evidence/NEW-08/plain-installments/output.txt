@@ -1,0 +1,71 @@
+=== npm run -s architecture:imports
+
+✔ no dependency violations found (715 modules, 3229 dependencies cruised)
+
+=== exit 0
+=== npm run -s architecture:ownership
+ownership check passed (0 records)
+=== exit 0
+=== npm run -s architecture:ports
+PASS - architecture ports: forwardRef=0, globals=0, illegal future imports=0, Nest module cycles=0
+=== exit 0
+=== npm run -s architecture:r3
+PASS - R3 contexts: contexts=13, duplicates=0/3, platform debts=0/6, retired edges=0/163, forwardRef=0, globals=0, cycles=0, illegal=0
+=== exit 0
+=== npm run -s architecture:r4
+✔ R4 pins its immutable base and exact Planning ownership debt (12.1041ms)
+✔ R4 changed paths are sorted, unique, relative, and byte-exact (1.5072ms)
+✔ R3 accepts only the validated R4 phase handoff without mutating its receipt (1234.0814ms)
+✔ R4-to-R9 snapshot paths stay inside the exact manifest fence with rename detection disabled (129.0116ms)
+✔ the strict ownership baseline is exactly R4 base minus one frozen debt (955.4181ms)
+✔ strict R4 requires the complete Planning budget-write boundary (0.5416ms)
+✔ strict R4 removes the Finance delegate and records the exact public contract (6.4963ms)
+✔ R4 owns one writer and exposes one singleton public useExisting alias (17229.7275ms)
+✔ R4 writer delegates one exact update and preserves the original error identity (0.8662ms)
+✔ R4 writer isolation rejects dependencies, nested transactions, remapped errors, and extra writes (2879.4739ms)
+✔ R4 writer accepts one infrastructure update and rejects an extra infrastructure write (974.6802ms)
+✔ R4 module laws reject wrong internal ownership, duplicate registration, and useClass (1458.4581ms)
+✔ R4 module laws reject Finance imports of Planning internal sources (272.9282ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30268.3724
+=== exit 0
+=== npm run -s architecture:r5
+PASS - R5 Identity relocation: stage=strict (closed), moves=44
+=== exit 0
+=== npm run -s architecture:r6
+PASS - R6 Sharing OTP transport: stage=strict (closed), concrete-imports=0, transport-consumers=15
+=== exit 0
+=== npm run -s architecture:r7
+PASS - R7 Collaboration relocation: stage=strict (closed), source=0, target=18, dependency=0, ownership=0/0
+=== exit 0
+=== npm run -s architecture:r8
+PASS - R8 global removal: stage=strict (closed), globals=0, Prisma=27, missing=0, Realtime=2, duplicates=0, forwardRef=0, cycles=0, dependency=0, ownership=0/0
+=== exit 0
+=== npm run -s architecture:r12a
+PASS - R12A Backoffice/Catalog public contracts: stage=strict (closed), dependency=0, ownership=0/0
+=== exit 0
+=== npm run -s architecture:r12b
+PASS - R12B Planning public contracts: stage=strict (closed), dependency=0, documentation=activated, receipts=4, ownership=0/0, approvedSecurityPrerequisite=1
+=== exit 0
+=== npm run -s architecture:r12c
+PASS - R12C zero cross-context dependencies: stage=strict (closed), dependency=0, ownership=0/0
+=== exit 0
+=== cd backend && node --test -r ts-node/register test/legacy-finance-removal.test.ts
+✔ only the unified money domain remains in the live schema and modules (34.1669ms)
+✔ operational seed, load, and smoke tools cannot restore old money paths (16.8782ms)
+✔ the terminal prelaunch migration deletes old finance and fails closed (4.8815ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1394.9539
+=== exit 0

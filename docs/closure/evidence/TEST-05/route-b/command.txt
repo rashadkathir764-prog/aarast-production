@@ -1,0 +1,4 @@
+route (b) of status-rule.md: worktree at the fix parent
+git worktree add --detach <scratchpad>/wt-t7a-3 4c402c0a6^   (= f8c3155d8)
+git show 4c402c0a6:backend/test/smoke-suites-wired.test.ts > backend/test/smoke-suites-wired.test.ts
+cd backend && node --test -r ts-node/register test/smoke-suites-wired.test.ts

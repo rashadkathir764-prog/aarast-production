@@ -1,0 +1,1 @@
+NEW-402: the failure of "R12B CLI is bounded to --check and hides diagnostics by default" in the first combined run (NEW-07/combined-passing-plants, 2026-11-30) is UNCLASSIFIED. Its output was never kept. This rerun did not reproduce it. A passing rerun is not a clean proof; see NEW-402 in docs/closure/fragments/verify-t8-architecture.md.

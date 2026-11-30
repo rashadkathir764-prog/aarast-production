@@ -1,0 +1,69 @@
+# ARCH-08 read-only measurement, base 05b3ca83c, date 2026-11-30, repo /d/projects/aarast (git reads of 05b3ca83c only)
+
+$ git ls-tree -r --name-only 05b3ca83c backend/scripts/architecture | grep '\.cjs$' | while read f; do git cat-file -p 05b3ca83c:$f; done | wc -l  # backend/scripts/architecture lines
+18289
+
+$ git ls-tree -r --name-only 05b3ca83c backend/architecture | while read f; do git cat-file -p 05b3ca83c:$f; done | wc -l  # backend/architecture manifests lines
+17118
+
+$ git ls-tree -r --name-only 05b3ca83c backend/test | grep 'test/architecture-' | while read f; do git cat-file -p 05b3ca83c:$f; done | wc -l  # backend architecture tests lines
+24629
+
+$ git show 05b3ca83c:docs/frontend/ADMIN_ROUTES.md | sha256sum
+6bbbe1830fc66e0e2ca5a3c470621bdc258147f442eb512216e3c48df76c046e *-
+
+$ git show 05b3ca83c:admin-web/architecture/r10-admin-boundaries.json | grep -n -A3 '"adminRoutes"'
+7:  "adminRoutes": {
+8-    "path": "docs/frontend/ADMIN_ROUTES.md",
+9-    "count": 22,
+10-    "sha256": "a1e3ee774bafca860ee0e95461b9e2384c719fcc6c1fb1eb01d6b4b945672e5e"
+
+$ git show 05b3ca83c:admin-web/scripts/admin-boundaries.mjs | grep -n "routes: '\|adminRoutes"
+11:  routes: 'a1e3ee774bafca860ee0e95461b9e2384c719fcc6c1fb1eb01d6b4b945672e5e',
+164:    || value.adminRoutes?.count !== 22
+165:    || value.adminRoutes?.path !== 'docs/frontend/ADMIN_ROUTES.md'
+166:    || value.adminRoutes?.sha256 !== EXACT.routes
+
+$ git show 05b3ca83c:admin-web/scripts/admin-boundaries.mjs | grep -n 'ADMIN_ROUTES.md' ; git show 05b3ca83c:admin-web/scripts/admin-boundaries.mjs | grep -c 'readFileSync(.*ADMIN_ROUTES'
+165:    || value.adminRoutes?.path !== 'docs/frontend/ADMIN_ROUTES.md'
+0
+
+pinned by an R9/R10 manifest: docs/superpowers/plans/2026-08-30-modular-monolith-r10-admin-closeout.md -> absent
+pinned by an R9/R10 manifest: docs/superpowers/specs/2026-08-30-modular-monolith-r10-admin-closeout-design.md -> absent
+pinned by an R9/R10 manifest: docs/superpowers/specs/2026-08-28-modular-monolith-r9-mobile-strict-boundaries-design.md -> absent
+pinned by an R9/R10 manifest: docs/superpowers/plans/2026-08-28-modular-monolith-r9-mobile-strict-boundaries.md -> absent
+pinned by an R9/R10 manifest: docs/project/EXECUTION_PLAN.md -> absent
+pinned by an R9/R10 manifest: docs/superpowers/plans/2026-08-28-modular-monolith-r9-mobile-strict-boundaries-completion.md -> absent
+pinned by an R9/R10 manifest: docs/superpowers/specs/2026-08-28-modular-monolith-r9-mobile-strict-boundaries-completion.md -> absent
+
+$ git show 05b3ca83c:backend/scripts/architecture/modular-monolith-closure.cjs | sed -n 106,112p
+function strictOwnershipCounts(repositoryRoot) {
+  if (typeof repositoryRoot !== 'string' || !path.isAbsolute(repositoryRoot)) throw closureError('repository root must be absolute');
+  if (fs.existsSync(path.join(repositoryRoot, ...OWNERSHIP_BASELINE_PATH.split('/')))) {
+    throw closureError('an ownership baseline reappeared; the ownership gate is strict');
+  }
+  return Object.freeze({ ownershipRecords: 0, ownershipOccurrences: 0 });
+}
+
+$ git show 05b3ca83c:backend/scripts/architecture/ports-scan.cjs | sed -n 32,39p
+const TRANSITIONAL_PLATFORM_BUSINESS_DEBT = new Set([
+  'backend/src/platform/config/runtime-environment.ts|backend/src/auth/jwt-secret.ts',
+  'backend/src/platform/health/readiness.service.ts|backend/src/media/media-storage.service.ts',
+  'backend/src/platform/outbox/outbox.dispatcher.ts|backend/src/conversations/conversation-realtime.publisher.ts',
+  'backend/src/platform/outbox/outbox.dispatcher.ts|backend/src/push/push-delivery.service.ts',
+  'backend/src/platform/outbox/outbox.module.ts|backend/src/conversations/conversation-realtime.module.ts',
+  'backend/src/platform/outbox/outbox.module.ts|backend/src/push/push.module.ts',
+]);
+
+allowlisted edge backend/src/platform/config/runtime-environment.ts -> auth/jwt-secret : live imports=0
+allowlisted edge backend/src/platform/health/readiness.service.ts -> media/media-storage.service : live imports=0
+allowlisted edge backend/src/platform/outbox/outbox.dispatcher.ts -> conversations/conversation-realtime.publisher : live imports=0
+allowlisted edge backend/src/platform/outbox/outbox.dispatcher.ts -> push/push-delivery.service : live imports=0
+allowlisted edge backend/src/platform/outbox/outbox.module.ts -> conversations/conversation-realtime.module : live imports=source file gone
+allowlisted edge backend/src/platform/outbox/outbox.module.ts -> push/push.module : live imports=source file gone
+
+$ git show 05b3ca83c:scripts/check-mobile-boundaries.mjs | grep -n "'--write-baseline', '--check-baseline', '--strict'"
+1526:    || !['--write-baseline', '--check-baseline', '--strict'].includes(argv[0])
+
+$ git show 05b3ca83c:scripts/architecture/mobile-boundaries-baseline.json | wc -l
+2158

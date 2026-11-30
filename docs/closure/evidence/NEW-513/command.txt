@@ -1,0 +1,22 @@
+NEW-513 reproduction, 2026-11-30. Local only: no server, no Docker, no network.
+
+What it shows: deploy/aws/host/deploy.sh:62-67 keeps "the two newest" folders of /opt/aarast/releases/*/ by mtime.
+The temporary folder <sha>-images (created at deploy.sh:18-21, removed by the EXIT trap at :20, so still present at :62)
+matches the same glob and takes one of the two places. After a successful deploy only the new tree is left, and
+rollback.sh:27 refuses the previous release ("the tree of <sha> is gone").
+
+Same logic at the live release: git show a3e6fe82d:deploy/aws/host/deploy.sh has the same lines 18-21 and 62-67,
+and `git diff --stat a3e6fe82d 05b3ca83c -- deploy/aws/host` is empty.
+
+To repeat (bash, GNU touch and ls; Git Bash on Windows works):
+  mkdir <scratch>/new513 && cp run.sh cleanup.sh <scratch>/new513/
+  bash <scratch>/new513/run.sh 2>&1 | sed 's/[[:space:]]*$//' > <scratch>/new513/result.txt
+  diff <scratch>/new513/result.txt result.txt     # empty
+run.sh builds fake release folders with fixed dates (touch -d) in the order the real sequence gives them
+(release.ps1 extracts the tree, then deploy.sh makes <sha>-images), then runs cleanup.sh.
+cleanup.sh is deploy.sh:62-67 with the path replaced by $R and "docker image rm" replaced by echo.
+run.sh writes its folders A, B and C next to itself; delete them afterwards.
+
+Not shown by this run: the real mtimes on the host. The tree's date is the time its tar was extracted
+(checked with GNU tar 1.35: the extracted folder takes the extraction time, not the commit time).
+Reading the host is two commands: ls -1dt /opt/aarast/releases/*/ and cat /opt/aarast/previous-release.

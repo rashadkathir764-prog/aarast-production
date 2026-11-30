@@ -1,0 +1,4 @@
+read only, from GitHub (the repository is private since 2026-11-30):
+gh run view 46284640623 --json conclusion,headSha,displayTitle,createdAt,workflowName,jobs
+gh run view 46284640623 --json jobs --jq '.jobs[] | select(.conclusion=="failure") | {name, steps: [.steps[] | select(.conclusion=="failure") | .name]}'
+gh run view 46284640623 --log-failed | grep -E "FAIL|failed|200,201|paid 100"

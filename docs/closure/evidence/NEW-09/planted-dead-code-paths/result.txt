@@ -1,0 +1,6 @@
+experiment: NEW-09__planted-dead-code-paths
+date: 2026-11-30T06:31:18Z  worktree HEAD: 05b3ca83c971e92d7b63d78769df9ad6a2433d62 (detached, throwaway)
+applied: git apply change.patch -> git status --short:
+   M docs/backend/README.md
+command: node scripts/docs-verify.mjs  -> exit=0
+reverted: git apply -R change.patch; git status --short is empty

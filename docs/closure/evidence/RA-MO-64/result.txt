@@ -1,0 +1,10 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/features/finance/money_payments_tab_test.dart: 12 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-64-248c7d2ce:
+    base=b70f24561 fix=248c7d2ce src=248c7d2ce
+    exit=1
+    +2 -1: a payer with nothing left takes his filter with him [E]
+    +6 -2: what was paid is the plan's total, not the page read [E]
+    +6 -3: Some tests failed.
+    +6 -3: a row says its reminder day only while it is to come [E]
+    00:06 +6 -3: Some tests failed.

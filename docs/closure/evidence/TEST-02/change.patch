@@ -1,0 +1,13 @@
+diff --git a/backend/src/marketplace/marketplace.presenter.ts b/backend/src/marketplace/marketplace.presenter.ts
+index 349f3d985..d4c02a271 100644
+--- a/backend/src/marketplace/marketplace.presenter.ts
++++ b/backend/src/marketplace/marketplace.presenter.ts
+@@ -526,7 +526,7 @@ export class MarketplacePresenter {
+       lifecycleStatus: quoteLifecycleStatus(quote.status),
+       offers:
+         quote.offers?.map((offer) =>
+-          this.toQuoteOfferResponse(offer, visibility.budget),
++          this.toQuoteOfferResponse(offer, true),
+         ) ?? [],
+       acceptedPlanProvider:
+         quote.providerLinks?.find(

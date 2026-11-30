@@ -1,0 +1,1 @@
+cd mobile && flutter test test/features/finance/money_cover_tag_test.dart

@@ -1,0 +1,22 @@
+# ARCH-09 read-only measurement, base 05b3ca83c, date 2026-11-30, repo /d/projects/aarast (git reads of 05b3ca83c only)
+
+$ git ls-tree -r --name-only 05b3ca83c backend/src/modules | grep -c '/public/.*\.port\.ts$'
+41
+
+SessionAssertPort in backend/src: 0 files
+PermissionLockPort in backend/src: 0 files
+NotificationWriterPort in backend/src: 0 files
+AccountErasurePort in backend/src: 0 files
+
+$ git grep -n livePlanAuthorizationWhere 05b3ca83c -- backend/src | sed 's#^05b3ca83c:##'
+backend/src/modules/collaboration/internal/permission.service.ts:24:  livePlanAuthorizationWhere,
+backend/src/modules/collaboration/internal/permission.service.ts:428:  livePlanAuthorizationWhere(
+backend/src/modules/collaboration/internal/permission.service.ts:433:    return livePlanAuthorizationWhere(
+backend/src/modules/collaboration/public/collaboration-permission.port.ts:94:export function livePlanAuthorizationWhere(
+backend/src/modules/collaboration/public/collaboration-permission.port.ts:283:  livePlanAuthorizationWhere(
+
+$ git show 05b3ca83c:backend/src/modules/collaboration/public/collaboration-permission.port.ts | awk '/export interface CollaborationPermissionPort/{p=1} p{print} p&&/^}/{exit}' | grep -cE '^  [A-Za-z]+\??\s*[(<:]'  # members
+38
+
+$ git grep -n 'export function assertWeddingPlanWritable' 05b3ca83c -- backend/src | sed 's#^05b3ca83c:##'
+backend/src/modules/collaboration/public/collaboration-permission.port.ts:178:export function assertWeddingPlanWritable(plan: WritablePlanFields): void {

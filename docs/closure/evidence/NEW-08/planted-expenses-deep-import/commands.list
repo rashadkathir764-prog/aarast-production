@@ -1,0 +1,1 @@
+cd backend && node --test -r ts-node/register test/legacy-finance-removal.test.ts

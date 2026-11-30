@@ -1,0 +1,23 @@
+# ARCH-07 read-only measurement, base 05b3ca83c, date 2026-11-30, repo /d/projects/aarast (git reads of 05b3ca83c only)
+
+$ git ls-tree -r --name-only 05b3ca83c mobile/lib | grep '\.dart$' | while read f; do n=$(git cat-file -p 05b3ca83c:$f | wc -l); [ $n -gt 700 ] && echo "$n $f"; done | sort -rn | wc -l  # mobile/lib files over 700 lines at base
+55
+
+$ git ls-tree -r --name-only a9815a1f2 mobile/lib | grep '\.dart$' | while read f; do n=$(git cat-file -p a9815a1f2:$f | wc -l); [ $n -gt 700 ] && echo "$n $f"; done | wc -l  # at the closure
+28
+
+mobile/lib/features/provider_portal/providers/provider_dashboard_provider.dart closure=615 base=1781
+mobile/lib/features/sharing/screens/invite_decision_screen.dart closure=495 base=936
+mobile/lib/features/auth/providers/auth_controller.sign_in.dart closure=330 base=851
+mobile/lib/core/routing/app_router.dart closure=482 base=722
+mobile/lib/main.dart closure=721 base=964
+
+$ git show 05b3ca83c:scripts/check-mobile-boundaries.mjs | grep -c 'allowedFeatureEdges'
+0
+
+$ git show 05b3ca83c:admin-web/scripts/admin-boundaries.mjs | grep -c 'allowedFeatureEdges'
+6
+
+$ git show 05b3ca83c:scripts/check-mobile-boundaries.mjs | grep -nE '\b700\b|maxLines|lineCount' | head
+
+$ git show 05b3ca83c:ARCHITECTURE.md | grep -n -i 'feature dependency\|allowedFeatureEdges'

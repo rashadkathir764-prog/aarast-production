@@ -1,0 +1,10 @@
+WITH FAULT:
+✖ D116: a send counts only once the person says it was sent (6.8497ms)
+ℹ pass 37
+ℹ fail 1
+✖ failing tests:
+✖ D116: a send counts only once the person says it was sent (6.8497ms)
+
+REVERTED (worktree status: clean):
+ℹ pass 38
+ℹ fail 0

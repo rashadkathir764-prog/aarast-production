@@ -1,0 +1,198 @@
+base=ddd123a3c (= f59560931^) tests-from=f59560931
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/bookings-service.test.ts test/b5-review-money.test.ts test/finance-port.test.ts test/b4-notifications.test.ts
+✖ B-19: every notification type has a route table entry, and a type with none is written nowhere (4.8503ms)
+✔ B-19: every notice the builders write carries a route of its type (5.6488ms)
+✔ B-19: no route is written anywhere but the route table (467.2956ms)
+✔ B-19: every route shape is a route the phone registers, with the query its screen reads (9.0082ms)
+✔ B-38: every notice reads in the app words, for both forms, with no amount, number or date in figures (2.748ms)
+✔ B-38: a money reminder carries its amount for the owner only, in data, never in its words (1.4726ms)
+✔ D55: every reminder of the hourly scan is written in its reader form, the same textFor as every notice (1.2513ms)
+✔ B-38: days read the app way (0.2412ms)
+✔ B-09: customers read a published reply only; the provider and the team read it in any state (0.2024ms)
+✔ D59: whose money paid follows the agreement payer and the plan (1.0028ms)
+✔ D59: what the father paid never leaves the groom's hands; agreements and what is left count every payment (4.774ms)
+✔ D103: the shortfall is what is on the groom, in time: not the father's share, not a promise with no day (0.8939ms)
+✔ D59: an agreement never moves between the wedding items and the mahr item (0.1872ms)
+✔ D59: mahr funding is the bride plan's only, and a source keeps its side of the mahr (0.145ms)
+✔ D59: deleting the mahr agreement lets it be recorded again in the same item (0.4206ms)
+✔ D59: a live mahr agreement is still recorded once (0.567ms)
+✔ D59: the plan's own empty «المهر» item becomes the MAHR item and takes the mahr (0.2115ms)
+✔ RA-BE-18: a «المهر» item holding an agreement becomes the MAHR item, its agreement the mahr (0.1604ms)
+✔ D59: promised money is reminded the day before and on its day, Sana'a time (0.1979ms)
+✔ D59: finance lists the plans' promised money due by a day, the soonest first (0.5173ms)
+✖ RA-BE-138: an item whose booking fell through stays agreed and is named for attention (3.746ms)
+✔ a customer asks for the quote's day and the provider is told (2.4446ms)
+✔ a booking needs an accepted offer and a single open request (0.8517ms)
+✔ someone outside the quote cannot book on it (0.2295ms)
+✔ RA-BE-47: the provider cannot confirm a booking on a plan that was archived (1.2706ms)
+✔ the provider confirms, the customer is told, and the day is taken (0.7748ms)
+✔ two requests for one day: the second confirmation is refused (the day is full) (0.906ms)
+✔ a decline can be followed by a new request for another day (0.5318ms)
+✔ the customer cancels and the provider's day frees up (0.7638ms)
+✔ a blocked day refuses requests and cannot block over a confirmed booking (1.71ms)
+✔ a day takes the provider's number of confirmations, and a lowered number keeps them (1.0648ms)
+✔ a suspended provider confirms nothing and closes no day (0.4564ms)
+✔ the provider reads agreed, paid and left on his booking, and the month's totals per currency (1.9384ms)
+✔ a customer without a completed booking cannot review the provider (2284.9575ms)
+✔ a confirmed booking reminds both sides a week and a day before, once each (1.4184ms)
+✔ a cancelled booking is not reminded (0.3298ms)
+✖ RA-BE-138: a provider's decline keeps the item, marks it and says so; asking again clears it (3.7925ms)
+✔ RA-BE-138: a decline with no item left says nothing of money (0.289ms)
+✔ the accepted-offer cost is looked up by the offer it links to (1.3869ms)
+✔ the costs linked to a set of offers are read by offer id, none for an empty set (0.4918ms)
+✔ an accepted offer creates its cost under the matching plan category (1.0172ms)
+✔ without a matching category the cost falls back to أخرى, created when the plan has none (0.5552ms)
+✔ the finance public module exposes only the port token bound to the internal implementation (0.1722ms)
+✖ RA-BE-138: an offer's item is marked when its booking falls through, and cleared (0.3408ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 40
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3210.6934
+
+✖ failing tests:
+
+test at test\b4-notifications.test.ts:178:22
+✖ B-19: every notification type has a route table entry, and a type with none is written nowhere (4.8503ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+  -   'ACCOUNT_SIGN_IN_CHANGED',
+      'BOOKING_REQUESTED',
+      'BOOKING_UPDATED',
+      'BUDGET_CATEGORY_EXCEEDED',
+      'CHAT_MESSAGE_RECEIVED',
+  -   'CONVERSATION_REPORT_CLOSED',
+      'FUNDING_EXPECTED',
+      'GENERAL',
+      'GUEST_RESPONDED',
+      'LISTING_PLAN_CHANGED',
+      'LOAN_REPAYMENT_DUE_SOON',
+  ...
+      'PROVIDER_NEEDS_CHANGES',
+  -   'PROVIDER_PROFILE_CHANGE_REVIEWED',
+      'PROVIDER_REJECTED',
+      'PROVIDER_SUSPENDED',
+      'QUOTE_ACCEPTED',
+      'QUOTE_OFFER_RECEIVED',
+      'QUOTE_REJECTED',
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\b4-notifications.test.ts:255:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'BOOKING_REQUESTED',         'BOOKING_UPDATED',
+      'BUDGET_CATEGORY_EXCEEDED',  'CHAT_MESSAGE_RECEIVED',
+      'FUNDING_EXPECTED',          'GENERAL',
+      'GUEST_RESPONDED',           'LISTING_PLAN_CHANGED',
+      'LOAN_REPAYMENT_DUE_SOON',   'LOAN_REPAYMENT_OVERDUE',
+      'PAYMENT_SCHEDULE_DUE_SOON', 'PAYMENT_SCHEDULE_OVERDUE',
+      'PLAN_UPDATED',              'PORTFOLIO_REVIEWED',
+      'PROVIDER_APPROVED',         'PROVIDER_CLAIM_DECIDED',
+      'PROVIDER_IN_REVIEW',        'PROVIDER_NEEDS_CHANGES',
+      'PROVIDER_REJECTED',         'PROVIDER_SUSPENDED',
+      'QUOTE_ACCEPTED',            'QUOTE_OFFER_RECEIVED',
+      'QUOTE_REJECTED',            'QUOTE_REQUEST_EXPIRING',
+      'QUOTE_REQUEST_SUBMITTED',   'REVIEW_RECEIVED',
+      'REVIEW_REPLIED',            'SHARING_INVITATION',
+      'SHARING_INVITE_ACCEPTED',   'SHARING_INVITE_DECLINED',
+      'SHARING_UPDATED',           'SYNC_REQUIRED',
+      'TASK_ASSIGNED',             'TASK_DUE_SOON',
+      'TASK_OVERDUE',              'WEDDING_COUNTDOWN'
+    ],
+    expected: [
+      'ACCOUNT_SIGN_IN_CHANGED',          'BOOKING_REQUESTED',
+      'BOOKING_UPDATED',                  'BUDGET_CATEGORY_EXCEEDED',
+      'CHAT_MESSAGE_RECEIVED',            'CONVERSATION_REPORT_CLOSED',
+      'FUNDING_EXPECTED',                 'GENERAL',
+      'GUEST_RESPONDED',                  'LISTING_PLAN_CHANGED',
+      'LOAN_REPAYMENT_DUE_SOON',          'LOAN_REPAYMENT_OVERDUE',
+      'PAYMENT_SCHEDULE_DUE_SOON',        'PAYMENT_SCHEDULE_OVERDUE',
+      'PLAN_UPDATED',                     'PORTFOLIO_REVIEWED',
+      'PROVIDER_APPROVED',                'PROVIDER_CLAIM_DECIDED',
+      'PROVIDER_IN_REVIEW',               'PROVIDER_NEEDS_CHANGES',
+      'PROVIDER_PROFILE_CHANGE_REVIEWED', 'PROVIDER_REJECTED',
+      'PROVIDER_SUSPENDED',               'QUOTE_ACCEPTED',
+      'QUOTE_OFFER_RECEIVED',             'QUOTE_REJECTED',
+      'QUOTE_REQUEST_EXPIRING',           'QUOTE_REQUEST_SUBMITTED',
+      'REVIEW_RECEIVED',                  'REVIEW_REPLIED',
+      'SHARING_INVITATION',               'SHARING_INVITE_ACCEPTED',
+      'SHARING_INVITE_DECLINED',          'SHARING_UPDATED',
+      'SYNC_REQUIRED',                    'TASK_ASSIGNED',
+      'TASK_DUE_SOON',                    'TASK_OVERDUE',
+      'WEDDING_COUNTDOWN'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\b5-review-money.test.ts:297:22
+✖ RA-BE-138: an item whose booking fell through stays agreed and is named for attention (3.746ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - [
+  -   {
+  -     amount: '400000',
+  -     budgetCategoryId: 'photo',
+  -     title: 'استوديو النور',
+  -     weddingCostId: 'استوديو النور'
+  -   }
+  - ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\b5-review-money.test.ts:420:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [ { weddingCostId: 'استوديو النور', budgetCategoryId: 'photo', title: 'استوديو النور', amount: '400000' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\bookings-service.test.ts:457:22
+✖ RA-BE-138: a provider's decline keeps the item, marks it and says so; asking again clears it (3.7925ms)
+  AssertionError [ERR_ASSERTION]: a request is a live item again
+  + actual - expected
+
+  + []
+  - [
+  -   [
+  -     'offer-quote-1',
+  -     null
+  -   ]
+  - ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\bookings-service.test.ts:579:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'offer-quote-1', null ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\finance-port.test.ts:152:22
+✖ RA-BE-138: an offer's item is marked when its booking falls through, and cleared (0.3408ms)
+  TypeError [Error]: service.markOfferBookingFellThrough is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\finance-port.test.ts:181:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+rc=1

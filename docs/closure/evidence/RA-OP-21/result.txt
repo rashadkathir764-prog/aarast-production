@@ -1,0 +1,20 @@
+# RA-OP-21, 2026-11-30, base 05b3ca83c. Summary lines as printed (trailing spaces removed).
+== 1. now
+public-site + staging build: tests 15, pass 15, fail 0
+  including: "the support page is a way to ask for deletion and to reach the team outside the app",
+  "the command renders the pages, and the release check fails until every value is set",
+  "a number, its code, and the account waits its 30 days to the day the server names" (delete-account page)
+backend web-account-deletion.test.ts: tests 8, pass 8, fail 0
+deploy/aws/direct-ip-contract.test.mjs: tests 4, pass 4, fail 0, skipped 0
+== 2. planted fault (change.patch) in wt-t13c
+contact-render.test.mjs: tests 8, pass 5, fail 3
+  ✖ the support page is a way to ask for deletion and to reach the team outside the app
+  ✖ a token with no value stays, and is what the release check reports
+  ✖ the command renders the pages, and the release check fails until every value is set
+after revert: tests 8, pass 8, fail 0 (git status --short empty)
+== 3. production
+repository variables present (names, last update): AARAST_GOVERNING_LAW 2026-11-29, AARAST_LEGAL_ENTITY 2026-11-29, AARAST_SUPPORT_EMAIL 2026-11-29, AARAST_SUPPORT_WHATSAPP 2026-11-29
+run 46257733867: Release images, a3e6fe82d, success, 2026-11-29T11:32:19Z
+log: "rendered with every value" (1), "PASS: no placeholder is left on the public pages" (1)
+-> the owner's values were set on 2026-11-29 and the image production runs carries no token.
+   The staging site still copies the pages with their tokens (deploy/staging/public-site/build.mjs:35-41): that remainder is RA-OP-27's (staging), not production's.

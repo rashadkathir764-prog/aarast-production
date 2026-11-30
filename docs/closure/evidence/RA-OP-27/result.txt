@@ -1,0 +1,10 @@
+PARENT (a7e835171^ + fix test): pass 2, fail 1 - failing: "RA-OP-27: staging serves every page and asset the production image does"
+05b3ca83c: pass 3, fail 0
+
+# Round 4 (2026-11-30): image build
+docker build: exit=0 (stage build ran node build.mjs, stage 2 nginx copied output).
+#14 unpacking to docker.io/library/aarast-staging-site-r5:local 0.0s done
+#14 DONE 0.3s
+exit=0
+served files: 50x.html assetlinks.json delete-account.html delete-account.js download.html download.js index.html invite-preview.png invite.css invite.html invite.js privacy.html public.css qrcode-generator.js rsvp-preview.png rsvp.css rsvp.html rsvp.js support.html terms.html
+placeholder count in the built image: terms.html:1 privacy.html:1 support.html:1 (the {{AARAST_LEGAL_ENTITY}} token is served unfilled)

@@ -1,0 +1,184 @@
+base=51dfa3fb5 (= 48942eed4^) tests-from=48942eed4
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/wedding-date-move.test.ts
+✖ moving the wedding moves only the events dated from today in Sana'a (5.3118ms)
+✖ moving the wedding moves only the open tasks dated from today, and never before it (0.6002ms)
+✖ the tasks' own «move them» follows the same rule (0.4152ms)
+✖ «تأجل وما حددنا موعد» clears the day and moves nothing (0.385ms)
+✖ a wedding day before today is refused when it is set or changed (0.6018ms)
+✔ today in Sana'a is not in the past, whatever the hour (0.2895ms)
+✔ after the wedding, an edit that sends its own day again is not refused (0.2584ms)
+✖ the server's process runs on UTC, so a day sent without a zone reads the same everywhere (1.0601ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 2
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2577.8554
+
+✖ failing tests:
+
+test at test\wedding-date-move.test.ts:83:22
+✖ moving the wedding moves only the events dated from today in Sana'a (5.3118ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /"date" >= \?::date/. Input:
+
+  '\n' +
+    '    UPDATE "PlanEvent"\n' +
+    '    SET "date" = "date" + ?::int, "version" = "version" + 1, "updatedAt" = NOW()\n' +
+    '    WHERE "weddingPlanId" = ? AND "date" IS NOT NULL'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\wedding-date-move.test.ts:112:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\n    UPDATE "PlanEvent"\n    SET "date" = "date" + ?::int, "version" = "version" + 1, "updatedAt" = NOW()\n    WHERE "weddingPlanId" = ? AND "date" IS NOT NULL',
+    expected: /"date" >= \?::date/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\wedding-date-move.test.ts:92:22
+✖ moving the wedding moves only the open tasks dated from today, and never before it (0.6002ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /"dueDate" >= \?::timestamp/. Input:
+
+  '\n' +
+    '    UPDATE "WeddingTask"\n' +
+    '    SET "dueDate" = "dueDate" + make_interval(days => ?::int),\n' +
+    '        "reminderAt" = "reminderAt" + make_interval(days => ?::int),\n' +
+    '        "updatedAt" = NOW()\n' +
+    '    WHERE "weddingPlanId" = ?\n' +
+    '      AND "dueDate" IS NOT NULL\n' +
+    `      AND "status" IN ('TODO', 'IN_PROGRESS')\n` +
+    '    RETURNING "privateToUserId"'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\wedding-date-move.test.ts:129:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `\n    UPDATE "WeddingTask"\n    SET "dueDate" = "dueDate" + make_interval(days => ?::int),\n        "reminderAt" = "reminderAt" + make_interval(days => ?::int),\n        "updatedAt" = NOW()\n    WHERE "weddingPlanId" = ?\n      AND "dueDate" IS NOT NULL\n      AND "status" IN ('TODO', 'IN_PROGRESS')\n    RETURNING "privateToUserId"`,
+    expected: /"dueDate" >= \?::timestamp/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\wedding-date-move.test.ts:107:22
+✖ the tasks' own «move them» follows the same rule (0.4152ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /"dueDate" >= \?::timestamp/. Input:
+
+  '\n' +
+    '    UPDATE "WeddingTask"\n' +
+    '    SET "dueDate" = "dueDate" + make_interval(days => ?::int),\n' +
+    '        "reminderAt" = "reminderAt" + make_interval(days => ?::int),\n' +
+    '        "updatedAt" = NOW()\n' +
+    '    WHERE "weddingPlanId" = ?\n' +
+    '      AND "dueDate" IS NOT NULL\n' +
+    `      AND "status" IN ('TODO', 'IN_PROGRESS')\n` +
+    '    RETURNING "privateToUserId"'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\wedding-date-move.test.ts:169:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `\n    UPDATE "WeddingTask"\n    SET "dueDate" = "dueDate" + make_interval(days => ?::int),\n        "reminderAt" = "reminderAt" + make_interval(days => ?::int),\n        "updatedAt" = NOW()\n    WHERE "weddingPlanId" = ?\n      AND "dueDate" IS NOT NULL\n      AND "status" IN ('TODO', 'IN_PROGRESS')\n    RETURNING "privateToUserId"`,
+    expected: /"dueDate" >= \?::timestamp/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\wedding-date-move.test.ts:132:22
+✖ «تأجل وما حددنا موعد» clears the day and moves nothing (0.385ms)
+  BadRequestException: weddingDate must be a valid ISO date string
+      at WeddingPlansService.optionalDate (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\wedding-plans\wedding-plans.service.ts:1189:13)
+      at C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\wedding-plans\wedding-plans.service.ts:363:35 {
+    response: { message: 'weddingDate must be a valid ISO date string', error: 'Bad Request', statusCode: 400 },
+    status: 400,
+    options: {}
+  }
+
+test at test\wedding-date-move.test.ts:143:22
+✖ a wedding day before today is refused when it is set or changed (0.6018ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (assertRefusedAsPast).
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\wedding-date-move.test.ts:197:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test\wedding-date-move.test.ts:169:22
+✖ the server's process runs on UTC, so a day sent without a zone reads the same everywhere (1.0601ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^ENV TZ=UTC$/m. Input:
+
+  ' AS runtime\n' +
+    '\n' +
+    'ARG AARAST_GIT_REVISION=development-unversioned\n' +
+    '\n' +
+    'WORKDIR /app\n' +
+    '\n' +
+    'ENV NODE_ENV=production\n' +
+    '\n' +
+    'RUN if [ "$AARAST_GIT_REVISION" != "development-unversioned" ]; then \\\n' +
+    '      if [ "${#AARAST_GIT_REVISION}" -ne 40 ]; then \\\n' +
+    '        echo "AARAST_GIT_REVISION must be development-unversioned or a full 40-character lowercase Git SHA" >&2; \\\n' +
+    '        exit 1; \\\n' +
+    '      fi; \\\n' +
+    '      case "$AARAST_GIT_REVISION" in \\\n' +
+    '        *[!0-9a-f]*) \\\n' +
+    '          echo "AARAST_GIT_REVISION must be development-unversioned or a full 40-character lowercase Git SHA" >&2; \\\n' +
+    '          exit 1 \\\n' +
+    '          ;; \\\n' +
+    '      esac; \\\n' +
+    '    fi\n' +
+    '\n' +
+    'LABEL org.opencontainers.image.revision="${AARAST_GIT_REVISION}"\n' +
+    '\n' +
+    '# The pinned base is older than its Alpine advisories (musl, zlib): its\n' +
+    "# packages take their fixes here, as the admin image's do.\n" +
+    'RUN apk upgrade --no-cache && apk add --no-cache openssl\n' +
+    '# The running container needs no package manager: it starts\n' +
+    '# `prisma migrate deploy` and the server straight from node_modules. npm,\n' +
+    '# npx, corepack and yarn bring bundled packages of their own\n' +
+    '# (brace-expansion, tar, undici, ip-address, …) that failed the image scan\n' +
+    '# again every few weeks and were patched here by hand, version by version.\n' +
+    '# They are removed, so there is nothing of theirs left to scan or to patch.\n' +
+    'RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \\\n' +
+    '      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \\\n' +
+    '      /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg\n' +
+    '\n' +
+    'COPY --from=build /app/package*.json ./\n' +
+    'COPY --from=build /app/node_modules ./node_modules\n' +
+    'COPY --from=build /app/prisma ./prisma\n' +
+    'COPY --from=build /app/prisma.config.ts ./\n' +
+    'COPY --from=build /app/scripts/prod/provision-admin.cjs ./scripts/prod/provision-admin.cjs\n' +
+    'COPY --from=build /app/scripts/prod/assert-database-identity.cjs ./scripts/prod/assert-database-identity.cjs\n' +
+    'COPY --from=build /app/scripts/prod/assert-firebase-credentials.cjs ./scripts/prod/assert-firebase-credentials.cjs\n' +
+    'COPY --from=build /app/dist ./dist\n' +
+    '\n' +
+    'USER node\n' +
+    '\n' +
+    'EXPOSE 3000\n' +
+    '\n' +
+    'CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/main.js"]\n'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\wedding-date-move.test.ts:242:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ' AS runtime\n\nARG AARAST_GIT_REVISION=development-unversioned\n\nWORKDIR /app\n\nENV NODE_ENV=production\n\nRUN if [ "$AARAST_GIT_REVISION" != "development-unversioned" ]; then \\\n      if [ "${#AARAST_GIT_REVISION}" -ne 40 ]; then \\\n        echo "AARAST_GIT_REVISION must be development-unversioned or a full 40-character lowercase Git SHA" >&2; \\\n        exit 1; \\\n      fi; \\\n      case "$AARAST_GIT_REVISION" in \\\n        *[!0-9a-f]*) \\\n          echo "AARAST_GIT_REVISION must be development-unversioned or a full 40-character lowercase Git SHA" >&2; \\\n          exit 1 \\\n          ;; \\\n      esac; \\\n    fi\n\nLABEL org.opencontainers.image.revision="${AARAST_GIT_REVISION}"\n\n# The pinned base is older than its Alpine advisories (musl, zlib): its\n# packages take their fixes here, as the admin image\'s do.\nRUN apk upgrade --no-cache && apk add --no-cache openssl\n# The running container needs no package manager: it starts\n# `prisma migrate deploy` and the server straight from node_modules. npm,\n# npx, corepack and yarn bring bundled packages of their own\n# (brace-expansion, tar, undici, ip-address, …) that failed the image scan\n# again every few weeks and were patched here by hand, version by version.\n# They are removed, so there is nothing of theirs left to scan or to patch.\nRUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \\\n      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \\\n      /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg\n\nCOPY --from=build /app/package*.json ./\nCOPY --from=build /app/node_modules ./node_modules\nCOPY --from=build /app/prisma ./prisma\nCOPY --from=build /app/prisma.config.ts ./\nCOPY --from=build /app/scripts/prod/provision-admin.cjs ./scripts/prod/provision-admin.cjs\nCOPY --from=build /app/scripts/prod/assert-database-identity.cjs ./scripts/prod/assert-database-identity.cjs\nCOPY --from=build /app/scripts/prod/assert-firebase-credentials.cjs ./scripts/prod/assert-firebase-credentials.cjs\nCOPY --from=build /app/dist ./dist\n\nUSER node\n\nEXPOSE 3000\n\nCMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/main.js"]\n',
+    expected: /^ENV TZ=UTC$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+rc=1

@@ -1,0 +1,15 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/features/wedding_plans/dashboard_money_card_figures_test.dart: 30 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-142-2dae01e45:
+    base=7c55b6826 fix=2dae01e45 src=2dae01e45
+    exit=1
+    +17 -6: Q-53 one figure leads the card before and after a source of money: the same figure, the same words [E]
+    +17 -7: Q-53 one figure leads the card before the money tab's read: no other figure stands in [E]
+    +18 -8: Q-53 one figure leads the card in the reader's words: hers, and the groom's to a helper [E]
+    +19 -8: Some tests failed.
+    +6 -1: D79 the mahr inside the agreed total a groom with his mahr reads where it stands [E]
+    +6 -2: D79 the mahr inside the agreed total someone helping in his plan reads it with the groom named [E]
+    +8 -3: D114 the budget is always said, the mahr in its place inside: the budget, what is left of it, the mahr part of what he agreed [E]
+    +8 -4: D114 the budget is always said, the mahr in its place on its own: the budget untouched, the mahr its own line [E]
+    +8 -5: D114 the budget is always said, the mahr in its place no budget typed: the mahr line names no budget [E]
+    00:02 +19 -8: Some tests failed.

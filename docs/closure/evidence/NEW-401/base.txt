@@ -1,0 +1,7 @@
+$ cd backend && npm run -s architecture:r7 at base: PASS (see the base chain above or evidence/ARCH-01/base-architecture.txt)
+
+$ cd backend && ARCHITECTURE_DEBUG=1 npm run -s architecture:r7 at base: PASS (see the base chain above or evidence/ARCH-01/base-architecture.txt)
+
+$ cd backend && npm run -s architecture:r5 at base: PASS (see the base chain above or evidence/ARCH-01/base-architecture.txt)
+
+$ cd backend && ARCHITECTURE_DEBUG=1 npm run -s architecture:r5 at base: PASS (see the base chain above or evidence/ARCH-01/base-architecture.txt)

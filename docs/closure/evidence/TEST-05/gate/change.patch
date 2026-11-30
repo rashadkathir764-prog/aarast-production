@@ -1,0 +1,11 @@
+diff --git a/scripts/gates.mjs b/scripts/gates.mjs
+index efcaf238..5ab36ba6 100644
+--- a/scripts/gates.mjs
++++ b/scripts/gates.mjs
+@@ -85,5 +85,5 @@ const gates = [
+   // relies on exist in them), the reference catalog and two data migrations
+   // ran in no gate (audit TEST-05). Each is its own managed run.
+-  ...['smoke:schema-equivalence', 'smoke:reference-catalog', 'smoke:contributor-history-migration', 'smoke:guest-phone-migration']
++  ...['smoke:reference-catalog', 'smoke:contributor-history-migration', 'smoke:guest-phone-migration']
+     .map((script) => ({ area: 'backend', name: `backend ${script}`, cwd: 'backend', cmd: 'npm', args: ['run', script], full: true, needs: ['docker'] })),
+   { area: 'backend', name: 'backend npm audit', cwd: 'backend', cmd: 'npm', args: ['audit', '--audit-level=high'], full: true },

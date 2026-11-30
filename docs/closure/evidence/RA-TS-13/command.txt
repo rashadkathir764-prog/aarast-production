@@ -1,0 +1,8 @@
+# RA-TS-13, 2026-11-30. The archive row's remainder: «تشغيل أمر واحد خارج gates.mjs ما زال يحتاج D:\».
+# The same gate, by hand, from cmd with the drive letter as typed (Git Bash calls cmd):
+cmd //c "cd /d d:\projects\aarast\backend && node -e console.log(process.cwd()) && npm run -s security:prisma-config-merge & echo exit=%errorlevel%"
+cmd //c "cd /d D:\projects\aarast\backend && node -e console.log(process.cwd()) && npm run -s security:prisma-config-merge & echo exit=%errorlevel%"
+# (the printed exit=0 is cmd's value read before the command ran, so only the PASS/FAIL line counts)
+# The gates runner itself takes the disk's own spelling:
+grep -n "realpathSync.native" scripts/gates.mjs
+git show --stat c3fa8daa | grep gates.mjs

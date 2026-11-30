@@ -1,0 +1,6 @@
+$ node dead-code-paths.mjs D:/projects/aarast 05b3ca83c   (2026-11-30, read-only git reads)
+docs/backend/DATABASE.md:13 backend/prisma/seed.ts
+docs/backend/DATABASE.md:19 backend/prisma/seed.ts
+docs/project/refinement/home-space-measure.md:12 test/features/wedding_plans/home_space_budget_test.dart
+docs/project/refinement/home.md:10 test/prototype/final_home/final_home_test.dart
+SUMMARY docs=68 cited-code-paths=228 missing=4

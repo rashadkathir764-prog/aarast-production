@@ -1,0 +1,1 @@
+cd mobile && flutter test test/core/offline/offline_contract_test.dart

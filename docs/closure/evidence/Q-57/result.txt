@@ -1,0 +1,9 @@
+date: 2026-11-30, base 05b3ca83c
+fault: a bride's phone goes to the provider by default again (quote_request_screen.dart:82 the default made true for every plan), the behaviour before abe7413d0
+== with the planted fault: exit=1; last line: +11 -2: Some tests failed.
+  failed: Q-57: a bride's phone stays with her unless she switches it on [E]
+  failed: Q-57: the bride switches her phone on and it goes [E]
+  compile errors: 0
+== the base: exit=0; last line: +13: All tests passed!
+  compile errors: 0
+worktree changed files after revert: 0

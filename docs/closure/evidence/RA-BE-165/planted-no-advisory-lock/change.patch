@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/identity/infrastructure/assistant-quota.service.ts b/backend/src/modules/identity/infrastructure/assistant-quota.service.ts
+index abbef7fb8..79daacc90 100644
+--- a/backend/src/modules/identity/infrastructure/assistant-quota.service.ts
++++ b/backend/src/modules/identity/infrastructure/assistant-quota.service.ts
+@@ -25,7 +25,7 @@ export class AssistantQuotaService implements AssistantQuotaPort {
+   ): Promise<AssistantReservation> {
+     if (request.dailyLimit < 1) return { outcome: 'DAILY_LIMIT_REACHED' };
+     return this.prisma.$transaction(async (tx) => {
+-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ASSISTANT_BUDGET_LOCK[0]}::int, ${ASSISTANT_BUDGET_LOCK[1]}::int)`;
++      void ASSISTANT_BUDGET_LOCK;
+       const [spent] = await tx.$queryRaw<Array<{ service: bigint; account: bigint }>>`
+         SELECT COALESCE(SUM("costMicroUsd"), 0)::bigint AS "service",
+                COALESCE(SUM("costMicroUsd") FILTER (WHERE "userId" = ${userId}), 0)::bigint AS "account"

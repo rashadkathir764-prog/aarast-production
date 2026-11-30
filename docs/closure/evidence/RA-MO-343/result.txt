@@ -1,0 +1,3 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/offline/offline_sync_error_handling_test.dart: 19 نجح، 0 فشل، 0 تخطٍّ
+  test/offline/offline_auto_retry_test.dart: 8 نجح، 0 فشل، 0 تخطٍّ

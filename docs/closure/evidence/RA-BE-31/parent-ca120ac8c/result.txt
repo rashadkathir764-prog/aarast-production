@@ -1,0 +1,52 @@
+base=8cb32351a (= ca120ac8c^) tests-from=ca120ac8c
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/contribution-snapshot-money.test.ts
+✖ amounts of ten million and more go into the history (1.4683ms)
+✖ a title that reads like a phone number is still kept out of the history (0.1513ms)
+✔ a number that is not an amount, under an amount key, is still refused (0.3517ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 443.2778
+
+✖ failing tests:
+
+test at test\contribution-snapshot-money.test.ts:17:22
+✖ amounts of ten million and more go into the history (1.4683ms)
+  BadRequestException: Sensitive contribution snapshot value
+      at inspectSnapshot (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\collaboration\public\contribution-snapshot.builder.ts:218:13)
+      at inspectSnapshot (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\collaboration\public\contribution-snapshot.builder.ts:238:7)
+      at validateContributionSnapshot (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\collaboration\public\contribution-snapshot.builder.ts:77:3)
+      at buildContributionSnapshot (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\collaboration\public\contribution-snapshot.builder.ts:62:3)
+      at cost (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\contribution-snapshot-money.test.ts:18:28)
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\contribution-snapshot-money.test.ts:28:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    response: { message: 'Sensitive contribution snapshot value', error: 'Bad Request', statusCode: 400 },
+    status: 400,
+    options: {}
+  }
+
+test at test\contribution-snapshot-money.test.ts:23:22
+✖ a title that reads like a phone number is still kept out of the history (0.1513ms)
+  BadRequestException: Sensitive contribution snapshot value
+      at inspectSnapshot (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\collaboration\public\contribution-snapshot.builder.ts:218:13)
+      at inspectSnapshot (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\collaboration\public\contribution-snapshot.builder.ts:238:7)
+      at validateContributionSnapshot (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\collaboration\public\contribution-snapshot.builder.ts:77:3)
+      at buildContributionSnapshot (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\collaboration\public\contribution-snapshot.builder.ts:62:3)
+      at cost (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\contribution-snapshot-money.test.ts:18:28)
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\contribution-snapshot-money.test.ts:34:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19) {
+    response: { message: 'Sensitive contribution snapshot value', error: 'Bad Request', statusCode: 400 },
+    status: 400,
+    options: {}
+  }
+rc=1

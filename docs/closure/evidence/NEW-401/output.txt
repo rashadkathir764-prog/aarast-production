@@ -1,0 +1,14 @@
+=== cd backend && npm run -s architecture:r7
+ERROR - R7 Collaboration relocation validation failed
+=== exit 2
+=== cd backend && ARCHITECTURE_DEBUG=1 npm run -s architecture:r7
+ERROR - R7 Collaboration relocation validation failed
+R7 legacy root still exists: backend/src/sharing
+=== exit 2
+=== cd backend && npm run -s architecture:r5
+ERROR - R5 Identity relocation validation failed
+=== exit 2
+=== cd backend && ARCHITECTURE_DEBUG=1 npm run -s architecture:r5
+ERROR - R5 Identity relocation validation failed
+R5 retired identity root remains
+=== exit 2

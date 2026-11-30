@@ -1,0 +1,8 @@
+date: 2026-11-30, base 05b3ca83c
+fault: the home's «منها المهر» is the mahr's own remainder again (aarast_dashboard_money_card.dart:208 mahr.total - mahr.settled), the code before 32707c9f8
+== with the planted fault: exit=1; last line: +88 -1: Some tests failed.
+  failed: <scratchpad>/wt-t7a-2/mobile/test/features/wedding_plans/dashboard_money_card_figures_test.dart: Q-53 one figure leads the card a mahr the family pays is no part of w
+  compile errors: 0
+== the base: exit=0; last line: +89: All tests passed!
+  compile errors: 0
+worktree changed files after revert: 0

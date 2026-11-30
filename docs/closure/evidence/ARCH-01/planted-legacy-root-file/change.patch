@@ -1,0 +1,7 @@
+diff --git a/backend/src/tasks/planted-legacy-root-file.ts b/backend/src/tasks/planted-legacy-root-file.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/tasks/planted-legacy-root-file.ts
+@@ -0,0 +1,2 @@
++// ARCH-01 planted fault: a new file in the legacy root src/tasks (fate map: DISSOLVE into modules/tasks).
++export const plantedLegacyRootFile = 1;

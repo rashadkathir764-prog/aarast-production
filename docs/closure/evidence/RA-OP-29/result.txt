@@ -1,0 +1,3 @@
+PARENT site tests: pass 3, fail 2 - failing: "direct IP uses public short-lived ACME, no-SNI selection, and the existing API upstream" and the file deploy/public-site/public-site.test.mjs
+PARENT backend guest-rsvp: pass 33, fail 2 - failing: "a crawler gets this invitations head; an unknown, replaced or archived link gets none", "the head escapes what the hosts typed and names the image only when there is one"
+05b3ca83c: public-site 1/1, direct-ip 4/4, guest-rsvp 38/38

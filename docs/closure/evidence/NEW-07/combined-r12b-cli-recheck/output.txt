@@ -1,0 +1,15 @@
+=== cd backend && node --test -r ts-node/register --test-name-pattern="R12B CLI is bounded" test/architecture-r12b-planning-public-contracts.test.ts 2>&1 | grep -vE "^# Subtest|^\s*$" | tail -40 ; exit ${PIPESTATUS[0]}
+✔ R12B CLI is bounded to --check and hides diagnostics by default (1157.2476ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2030.6304
+=== exit 0
+=== cd backend && node scripts/architecture/r12b-planning-public-contracts-scan.cjs --check ; echo "scanner exit=$?"
+PASS - R12B Planning public contracts: stage=strict (closed), dependency=0, documentation=activated, receipts=4, ownership=0/0, approvedSecurityPrerequisite=1
+scanner exit=0
+=== exit 0

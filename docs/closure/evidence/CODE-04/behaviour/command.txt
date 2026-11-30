@@ -1,0 +1,8 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's)
+fault: the money tab's due-soon filter drops the seventh day while the guarded line 'const dueSoonEnd = paymentDueSoonEnd(today);' stays (money-picture.ts:196)
+apply: the change in change.patch, then from backend/, one file at a time:
+node --test -r ts-node/register test/payment-due-soon-window.test.ts
+node --test -r ts-node/register test/dashboard-summary-presenter.test.ts
+node --test -r ts-node/register test/money-tab-rules.test.ts
+then: git checkout -- <the changed files> (revert) and the same commands again
+runner: t7a-msc/plant.sh (scratchpad), which writes this folder; logs kept in the scratchpad

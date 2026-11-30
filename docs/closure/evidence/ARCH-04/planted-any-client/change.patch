@@ -1,0 +1,12 @@
+diff --git a/backend/src/dashboard/planted-any-client.ts b/backend/src/dashboard/planted-any-client.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/dashboard/planted-any-client.ts
+@@ -0,0 +1,7 @@
++// ARCH-04 planted fault: insights reads planning's WeddingPlan through a client typed any.
++import { PrismaService } from '../platform/database/prisma.service';
++
++export async function plantedAnyClientRead(prisma: PrismaService): Promise<unknown> {
++  const db: any = prisma;
++  return db.weddingPlan.findMany();
++}

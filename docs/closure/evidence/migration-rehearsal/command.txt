@@ -1,0 +1,115 @@
+Migration rehearsal, containment step 2, 2026-11-30. Every command, in the order run.
+Placeholders: <scratchpad> = the session's temporary folder (outside the repo); <repo> = D:/projects/aarast;
+<owner-pw> <migrator-pw> <runtime-pw> = three random 24-character passwords made for this run only;
+<loopback> = the IPv4 loopback address (written literally in the run). Shell: PowerShell 7 unless marked bash.
+Logs named log-NN-*.txt were written in <scratchpad>/rehearsal and are summarised in result.txt.
+
+# 0. Checks before starting
+cd <repo>
+git diff --name-status a3e6fe82d 05b3ca83c -- backend/prisma/migrations
+git show 05b3ca83c:backend/prisma/migrations/<each of the three>/migration.sql
+git show a3e6fe82d:deploy/aws/compose.yml ; git show a3e6fe82d:deploy/dokploy/postgres/least-privilege.sql
+git diff --stat a3e6fe82d 05b3ca83c -- deploy/dokploy/postgres deploy/aws/compose.yml deploy/aws/host backend/prisma backend/package.json backend/scripts/prod
+git show a3e6fe82d:backend/src/modules/identity/internal/profile/erasure-graph.ts
+git show a3e6fe82d:backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts
+git diff a3e6fe82d 05b3ca83c -- backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts
+docker ps -a ; docker image inspect postgres:16-alpine@sha256:16bc17c64a573ef34162af9298258d1aec548232985b33ed7b1eac33ba35c229
+Get-NetTCPConnection -State Listen -LocalPort 55471      # free
+
+# 1. Throwaway detached worktree at the live commit (no branch)
+git worktree add --detach "<scratchpad>/wt-rehearsal" a3e6fe82d
+#   the worktree's backend uses the repo's installed packages (prisma 6.19.3, the version both lock files pin):
+New-Item -ItemType Junction -Path "<scratchpad>/wt-rehearsal/backend/node_modules" -Target "<repo>\backend\node_modules"
+#   rehearsal.env (scratchpad only, never in the repo):
+#     REHEARSAL_ID=fe62c9  POSTGRES_DB=aarast  POSTGRES_OWNER_USER=aarast_owner  POSTGRES_OWNER_PASSWORD=<owner-pw>
+#     AARAST_DB_MIGRATOR_USER=aarast_migrator  AARAST_DB_MIGRATOR_PASSWORD=<migrator-pw>
+#     AARAST_DB_RUNTIME_USER=aarast_runtime    AARAST_DB_RUNTIME_PASSWORD=<runtime-pw>
+#     REHEARSAL_PORT=55471  REHEARSAL_BIND=<loopback>  ROLES_SQL=<scratchpad>/wt-rehearsal/deploy/dokploy/postgres/least-privilege.sql
+#   (REHEARSAL_BIND is the address the published Postgres port binds to: the IPv4 loopback address, so the database is
+#    reachable from this machine only. repro/compose.rehearsal.yml reads it, and repro/lib.ps1 uses the same address to connect.)
+#   (role and database names are the ones deploy/aws/host/prepare-env.sh writes)
+
+# 2. Isolated Postgres with production's role split (compose project aarast-migreh-fe62c9; repro/compose.rehearsal.yml)
+cd <scratchpad>/rehearsal
+docker compose --env-file rehearsal.env -f compose.rehearsal.yml up -d postgres
+docker compose --env-file rehearsal.env -f compose.rehearsal.yml up --no-log-prefix postgres-roles      # exit 0
+. <scratchpad>/rehearsal/lib.ps1          # repro/lib.ps1
+Invoke-Migrate                            # identity check + prisma migrate deploy as aarast_migrator: 153 applied (log-01)
+
+# 3. Synthetic seed as the runtime role
+Invoke-Psql -Role runtime -File <scratchpad>/rehearsal/seed.sql
+#   first attempt failed: "permission denied to create temporary tables in database aarast" (the runtime role has no
+#   TEMPORARY right); nothing was written (one transaction). seed.sql was rewritten without temp tables and run again: exit 0, 6.7 s
+Invoke-Psql -Role owner -File state.sql                        # log-03
+Invoke-Psql -Role owner -File production-count.sql             # log-04 (the owner's read-only count)
+Invoke-Psql -Role runtime -Tuples -File production-count.sql   # same numbers as the runtime role
+
+# 4. A second throwaway database for the failure case, identical to the seeded one
+Invoke-Psql -Role owner -Db postgres -Sql 'CREATE DATABASE aarast_fail OWNER aarast_migrator TEMPLATE aarast;'
+
+# 5. The next deploy's order on the database: postgres-roles, then migrate with main's three migrations
+Invoke-Psql -Role runtime -NoStop -Sql 'DELETE FROM "ContributionEvent" WHERE "historyScopeId" = ''syn-s-syn-p-del-01'';'   # baseline: refused
+Invoke-Dc up --no-log-prefix postgres-roles                                                                            # exit 0
+# bash: the three folders byte-exact from 05b3ca83c, checked against the git blobs (base.txt)
+git archive --format=tar 05b3ca83c backend/prisma/migrations/20261129130000_contribution_history_erasure \
+  backend/prisma/migrations/20261129140000_shared_member_user_index backend/prisma/migrations/20261129150000_task_reminder_time_index \
+  | tar -x -C "<scratchpad>/rehearsal/main-migrations"
+git hash-object <each extracted migration.sql> ; sha256sum <each>
+Copy-Item -Recurse "<scratchpad>/rehearsal/main-migrations/backend/prisma/migrations/*" "<scratchpad>/wt-rehearsal/backend/prisma/migrations/"
+$env:DATABASE_URL = <migrator url>; node node_modules/prisma/build/index.js migrate status     # 3 not yet applied
+Invoke-Migrate                                                   # log-05
+Invoke-Psql -Role owner -File checks-after.sql                   # log-06
+Invoke-Psql -Role owner -File production-count.sql               # log-07
+Invoke-Psql -Role runtime -NoStop -File runtime-probes.sql       # log-08
+Invoke-Psql -Role runtime -NoStop -File runtime-probes-2.sql     # log-09
+Invoke-Psql -Role migrator -NoStop -File migrator-probes.sql     # log-10
+
+# 6a. Re-run (idempotent)
+Invoke-Migrate                                                   # log-11
+Invoke-Psql -Role owner -Tuples -Sql 'SELECT count(*), count(DISTINCT migration_name) FROM _prisma_migrations;'
+
+# 7. Rollback guard for 05b3ca83c -> a3e6fe82d (bash; repro/rollback-check.sh)
+git show 05b3ca83c:deploy/aws/host/migration-breaks-older-code.py > <scratchpad>/rehearsal/guard/migration-breaks-older-code.py
+git ls-tree --name-only a3e6fe82d backend/prisma/migrations/ | sed 's#backend/prisma/migrations/##' > <scratchpad>/rehearsal/guard/known-a3e6fe82d.txt
+Invoke-Psql -Role owner -Tuples -Sql 'SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL'  > guard/applied.txt
+bash guard/rollback-check.sh guard/applied.txt                   # log-12
+python -I guard/migration-breaks-older-code.py <name>=<file> x3  # direct run, log-12
+#   after the guard, the old code's own erasure on the migrated database:
+Invoke-Psql -Role runtime -NoStop -File old-code-probe.sql       # log-13
+Invoke-Migrate ; Invoke-Psql -Role owner -Tuples -File production-count.sql
+
+# 6b. Mid-way failure of 20261129130000 on aarast_fail
+Invoke-Dc run --rm --no-deps -e POSTGRES_DB=aarast_fail postgres-roles psql --host=postgres --username=aarast_owner --dbname=aarast_fail --file=/opt/aarast/postgres/least-privilege.sql
+Invoke-Psql -Role owner -Db aarast_fail -Sql 'ALTER TABLE "ContributionEvent" OWNER TO aarast_owner;'   # the break: the migrator no longer owns the table
+Invoke-Migrate -Db aarast_fail                                   # log-14: exit 1
+Invoke-Psql -Role owner -Db aarast_fail -File fail-state.sql     # log-15
+Invoke-Dc logs --no-log-prefix --since 10m postgres | Select-String 'ERROR|STATEMENT'   # log-16
+Invoke-Migrate -Db aarast_fail                                   # log-17: main again, nothing resolved
+Move-Item <the three folders> <scratchpad>/rehearsal/parked/     # the worktree is a3e6fe82d again (git status clean)
+Invoke-Migrate -Db aarast_fail                                   # log-18: a3e6fe82d's own migrate
+$env:DATABASE_URL = <migrator url of aarast_fail>
+node node_modules/prisma/build/index.js migrate resolve --rolled-back 20261129130000_contribution_history_erasure   # log-19
+Invoke-Migrate -Db aarast_fail                                   # log-20: a3e6fe82d after the resolve
+Invoke-Dc run --rm --no-deps -e POSTGRES_DB=aarast_fail postgres-roles psql ... --dbname=aarast_fail ...           # the fix: ownership back
+Move-Item <the three folders back>
+Invoke-Migrate -Db aarast_fail                                   # log-21: main forward after the fix
+Invoke-Psql -Role owner -Db aarast_fail -File production-count.sql -Tuples
+
+# 6c. Does `docker compose up -d` stop the running backend before migrate succeeds? (repro/compose-order.yml)
+docker tag postgres:16-alpine@sha256:16bc17c6... aarast-migreh-app:a3e6fe82d ; docker tag ... aarast-migreh-app:05b3ca83c
+$env:REHEARSAL_ID='fe62c9'
+$env:AARAST_RELEASE='a3e6fe82d'; $env:MIGRATE_EXIT='0'; docker compose -f compose.yml up -d --remove-orphans --quiet-pull   # deploy.sh's flags
+$env:AARAST_RELEASE='05b3ca83c'; $env:MIGRATE_EXIT='1'; docker compose -f compose.yml up -d --remove-orphans --quiet-pull
+docker compose -f compose.yml ps -a
+docker events --since 10m --until 0s --filter label=com.docker.compose.project=aarast-migreh-fe62c9-order --filter type=container   # log-22
+docker compose -f compose.yml down --remove-orphans -v ; docker image rm aarast-migreh-app:a3e6fe82d aarast-migreh-app:05b3ca83c
+
+# 8. Teardown
+docker compose --env-file rehearsal.env -f compose.rehearsal.yml down -v --remove-orphans
+cmd /c rmdir "<scratchpad>\wt-rehearsal\backend\node_modules"     # the junction only, never its target
+git -C <repo> worktree remove --force "<scratchpad>/wt-rehearsal"  # --force: the copied migration folders are untracked
+git -C <repo> worktree prune ; git -C <repo> worktree list
+
+# 9. Checks of this folder
+node scripts/docs-verify.mjs
+node docs/closure/tools/registry-check.mjs --sources

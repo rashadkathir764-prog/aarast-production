@@ -1,0 +1,6 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a-3 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's; backend/.env copied from the main tree, never printed, removed after)
+fault: the code counts run in a serializable transaction again (otp-dispatch-quota.repository.ts:110 ReadCommitted -> Serializable), the isolation before 038424eae
+apply: the change in change.patch, then from backend/:
+npm run -s smoke:phase2-auth-lifecycle-concurrency
+then: git checkout -- <the changed files> (revert) and npm run -s smoke:phase2-auth-lifecycle-concurrency again
+the managed runner creates and drops its own database and bucket per run (run-isolated-smoke.js); runner: smoke.sh (scratchpad), logs kept there

@@ -1,0 +1,11 @@
+date 2026-11-30; base 05b3ca83c; detached worktree wt-probe (made by the controller); fix commit cb11c1ac2
+fault 28: money_cover_words.dart line 76 words 'يكفي إن وصل الموعود' -> 'يكفي' (change.patch)
+command: flutter test test/features/finance/money_cover_tag_test.dart   (from mobile/)
+planted result: exit 1, "00:00 +2 -2: Some tests failed." (two tests fail, the failure points at money_cover_tag_test.dart:75)
+after revert (git checkout -- mobile/lib): "00:00 +4: All tests passed!"
+point 3: moneyCoverTag is used by the home (wedding_plan_dashboard_screen.dart:427) and the money tab (money_overview_screen.answer.dart:250); the test asserts the four verdicts' tag.
+
+Rule D remainders, checked at 05b3ca83c (round A-E), both still present:
+- dead fields: mobile/lib/features/finance/models/money_headline.dart still defines leadIsOwners (:62), shortBy (:77), committedInBudget (:93) and more; money_overview_screen.answer.dart reads only lead, mahrPart, agreementsPart, agreed, paid, paidShare (:196-290). The source asked to delete them.
+- docs/project/MONEY_TERMS.md:62-63,66 still says the home and the money tab take every figure from the shared moneyHeadline, and cites home_final_test.dart, which is not in the repo (git ls-files finds nothing).
+status: أُصلحت جزئيًا (the test gap is closed; the dead fields and the MONEY_TERMS statement remain).

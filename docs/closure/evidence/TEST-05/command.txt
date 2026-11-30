@@ -1,0 +1,7 @@
+note: change.patch was regenerated with git diff -U2 on 2026-11-30 for the whitespace gate (no trailing space, no blank last line); its effect is identical to the original, checked by an empty diff of git diff -U0 after applying each.
+worktree: git worktree add --detach <scratchpad>/wt-t7a-3 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's; backend/.env copied from the main tree, never printed, removed after)
+fault: a schema-only @@unique([weddingPlanId, name]) on BudgetCategory with no migration (prisma/schema/finance.prisma)
+apply: the change in change.patch, then from backend/:
+npm run -s smoke:schema-equivalence
+then: git checkout -- <the changed files> (revert) and npm run -s smoke:schema-equivalence again
+the managed runner creates and drops its own database and bucket per run (run-isolated-smoke.js); runner: smoke.sh (scratchpad), logs kept there

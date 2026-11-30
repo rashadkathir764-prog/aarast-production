@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/features/finance/screens/money_overview_screen.budget_figures.dart b/mobile/lib/features/finance/screens/money_overview_screen.budget_figures.dart
+index 4e55f1529..69537d398 100644
+--- a/mobile/lib/features/finance/screens/money_overview_screen.budget_figures.dart
++++ b/mobile/lib/features/finance/screens/money_overview_screen.budget_figures.dart
+@@ -47,7 +47,7 @@ class _BudgetFigures extends StatelessWidget {
+         // MONEY_TERMS: «متاح منها» is what is left by the current estimates
+         // (`expected.budgetLeft`), as «البنود» and the home say it; the
+         // agreements alone said more was free than the items tab did.
+-        budgetLeft: budgetLeft != null
++        budgetLeft: budgetLeft != null && budgetLeft.isEmpty
+             ? moneyValue(budgetLeft)
+             : budget.remaining == null
+             ? null

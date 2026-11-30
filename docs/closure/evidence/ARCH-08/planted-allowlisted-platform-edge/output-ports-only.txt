@@ -1,0 +1,2 @@
+superseded on 2026-11-30 by the t8-architecture re-verification: this file was left by an earlier run that stopped before writing its fragment, and its content is not relied on.
+The architecture:ports output of this experiment is in output.txt (section '=== npm run -s architecture:ports'): PASS, exit 0.

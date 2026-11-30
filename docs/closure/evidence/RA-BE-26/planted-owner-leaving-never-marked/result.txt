@@ -1,0 +1,64 @@
+== with the planted fault (2026-11-30)
+  -       }
+  -     }
+  -   ],
+  -   [
+  -     'provider.updateMany',
+  -     {
+  -       data: {
+  -         ownerLeavingAt: null
+  -       },
+  -       where: {
+  -         id: {
+  -           in: [
+  -             'provider-1'
+  -           ]
+  -         }
+  -       }
+  -     }
+  -   ]
+  - ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\erasure-ports.test.ts:232:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'provider.updateMany', [Object] ], [ 'provider.updateMany', [Object] ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+rc=1
+== after reverting the fault (git checkout -- backend/src/modules/marketplace/infrastructure/marketplace-erasure.service.ts)
+✔ messaging locks the owned conversations, lists their attachments, deletes them and erases a retained identity (0.4418ms)
+✔ notifications lists the owned notifications, deletes them, and owns the preference row (0.3642ms)
+✔ collaboration closes tenures, marks scopes deleted, removes members then invites, and detaches a retained identity (0.4236ms)
+✔ finance locks the plan costs in the money mutation order and purges the ledger payments-first (0.512ms)
+✔ finance erases the account's private costs' payments through the database's eraser (0.3335ms)
+✔ tasks and guests delete the plan rows (groups after guests) and tasks unassign a retained identity (0.2535ms)
+✔ platform purges outbox events by aggregate and owns the idempotency key statements (0.373ms)
+✔ placements are bought by Yemen calendar days (3.6372ms)
+✔ a period is active, booked, over or ended by an administrator (0.3245ms)
+✔ the customers' list puts the featured first and cuts pages across both groups (3.9509ms)
+✔ only an administrator who may still write providers records a placement (1.2754ms)
+✔ a placement needs a claimed, active provider, starts now or later and covers a year at most (2.2701ms)
+✔ the database refusing an overlap reads as the same 409 (0.8147ms)
+✔ a recorded placement keeps who and the note, no amount, and tells the provider (1.6123ms)
+✔ a17 says «لا يظهر للعرسان» instead of «شغّال» when the rule does not hold (0.9012ms)
+✔ a run of back-to-back renewals ends where its last period ends (0.8657ms)
+✔ the hourly job tells a booked start once, warns only a run longer than a week, and stays silent inside a run (2.6381ms)
+✔ the provider reads where his run of renewals really ends (0.3311ms)
+✔ a17's counts follow the placement rule in a fixed number of reads (0.534ms)
+✔ the list never badges a row of the regular group (an unclaimed listing with a period) (0.2149ms)
+✔ what the hourly job says is true for where the provider stands (0.1767ms)
+✔ an administrator stops an active placement or cancels a booked one; one that is over stays over (0.8113ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25692.8591
+rc=0

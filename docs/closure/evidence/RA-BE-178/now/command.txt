@@ -1,0 +1,5 @@
+cd backend && node --test -r ts-node/register test/erasure-keeps-others-records.test.ts
+cd backend && node --test -r ts-node/register test/account-deletion.test.ts
+cd backend && node --test -r ts-node/register test/erasure-ports.test.ts
+cd backend && node --test -r ts-node/register test/private-media-opaque-key.test.ts
+(كل أمر شُغّل على حدة بهذه الصيغة؛ والنتائج ملخصة في result.txt)

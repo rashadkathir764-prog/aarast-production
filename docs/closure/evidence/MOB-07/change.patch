@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/core/push/push_lifecycle_bridge.dart b/mobile/lib/core/push/push_lifecycle_bridge.dart
+index 6266180e7..a2e931230 100644
+--- a/mobile/lib/core/push/push_lifecycle_bridge.dart
++++ b/mobile/lib/core/push/push_lifecycle_bridge.dart
+@@ -167,7 +167,7 @@ class _AarastPushLifecycleBridgeState extends State<AarastPushLifecycleBridge>
+         var provider = widget.isProviderAccount?.call();
+         if (provider == null &&
+             widget.isProviderAccount != null &&
+-            !_accountWaitOver) {
++            !_accountWaitOver && false) {
+           // Asked again when the contexts arrive, or once the wait is over.
+           _waitingForAccount = true;
+           _accountWaitTimer ??= Timer(AarastPushLifecycleBridge.accountWait, () {

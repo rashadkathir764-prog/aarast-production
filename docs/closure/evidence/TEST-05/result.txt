@@ -1,0 +1,12 @@
+date: 2026-11-30, base 05b3ca83c
+fault: a schema-only @@unique([weddingPlanId, name]) on BudgetCategory with no migration (prisma/schema/finance.prisma)
+== with the planted fault
+smoke:schema-equivalence exit=1 passes=0 fails=0
+  Error: Migration history and the Prisma schema differ (see the diff above).
+  last: Node.js v24.22.3
+  last: ERROR - node.exe exited with 1.
+== the base (no change)
+smoke:schema-equivalence exit=0 passes=1 fails=0
+  last: Isolated database: aarast_smoke_20261130061142419_c70ad272
+  last: PASS - schema equivalence: migrations replayed on the isolated database match prisma/schema
+worktree changed files after revert: 0

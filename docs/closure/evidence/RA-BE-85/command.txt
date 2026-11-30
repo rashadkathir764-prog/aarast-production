@@ -1,0 +1,6 @@
+cd /d/ && cd /d/projects/aarast/backend
+(temporary probe file, deleted after the run; no product file changed)
+import "reflect-metadata"; import { plainToInstance } from "class-transformer"; import { validate } from "class-validator";
+import { UpdateGuestDto } from "./src/guests/dto/update-guest.dto";
+const dto = plainToInstance(UpdateGuestDto, { name: null }); const errs = await validate(dto); console.log("errors", errs.length, JSON.stringify(dto));
+node -r ts-node/register probe85.tmp.ts

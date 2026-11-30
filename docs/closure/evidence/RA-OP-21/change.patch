@@ -1,0 +1,26 @@
+diff --git a/deploy/public-site/render-contact.mjs b/deploy/public-site/render-contact.mjs
+index 8d9b2f41..f42ab1ca 100644
+--- a/deploy/public-site/render-contact.mjs
++++ b/deploy/public-site/render-contact.mjs
+@@ -56,7 +56,7 @@ export function validateContact(values) {
+
+ /** The tokens of [html] that no value has replaced. */
+ export function findPlaceholders(html) {
+-  return [...new Set([...html.matchAll(TOKEN)].map((match) => match[1]))];
++  return [];
+ }
+
+ /** [html] with the tokens [values] has a value for written in, escaped. */
+diff --git a/deploy/public-site/support.html b/deploy/public-site/support.html
+index c68927cd..3f8e6997 100644
+--- a/deploy/public-site/support.html
++++ b/deploy/public-site/support.html
+@@ -32,7 +32,7 @@
+           برمز يصل واتساب رقمك المسجّل يعيد إليك الحساب لتحذفه.
+         </p>
+
+-        <h2 id="delete-without-app">طلب حذف الحساب بدون التطبيق</h2>
++        <h2 id="delete-without-app">حذف الحساب من التطبيق</h2>
+         <p>
+           إذا ما تقدر تدخل حسابك، أو ما عاد التطبيق عندك، فطلب الحذف من
+           <a href="/delete-account">صفحة حذف الحساب</a>: يوصل رمز على واتساب

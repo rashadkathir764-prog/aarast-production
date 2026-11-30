@@ -1,0 +1,12 @@
+experiment: NEW-03__planted-smoke-type-error
+date: 2026-11-30T06:31:27Z  worktree HEAD: 05b3ca83c971e92d7b63d78769df9ad6a2433d62 (detached, throwaway)
+applied: git apply change.patch -> git status --short:
+   M backend/scripts/smoke/booking-smoke.ts
+command: cd backend && npm run -s check  -> exit=0
+command: cd backend && npx tsc -p tsconfig.json --noEmit --listFilesOnly | grep -c "scripts/smoke/" ; true  -> exit=0
+command: cd backend && npx tsc --noEmit --pretty false --strict --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata --skipLibCheck --module commonjs --target ES2021 --moduleResolution node scripts/smoke/booking-smoke.ts  -> exit=2
+command: cd backend && node scripts/smoke/phase0-source-guard.js  -> exit=0
+command: cd backend && grep -rlE "(require\(|from ).*booking-smoke" test ; echo "test files that load booking-smoke: $(grep -rlE '(require\(|from ).*booking-smoke' test | wc -l)"  -> exit=0
+command: cd backend && node --test -r ts-node/register test/bookings-service.test.ts  -> exit=0
+command: cd backend && npm run -s architecture:imports  -> exit=0
+reverted: git apply -R change.patch; git status --short is empty

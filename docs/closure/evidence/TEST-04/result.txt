@@ -1,0 +1,15 @@
+date 2026-11-30; base 05b3ca83c; detached worktree wt-r6a; fix commit cb11c1ac2
+Correction (round A-E): the earlier text said the planted fault 29 failed dashboard_money_card_figures_test.dart. Re-run: it fails money_cover_tag_test.dart.
+
+fault 29 (change.patch): moneyCoverFigure in money_cover_words.dart ignores `hidden` (`hidden ?` -> `false ?`)
+command: flutter test test/features/finance/money_cover_tag_test.dart test/features/wedding_plans/dashboard_money_card_figures_test.dart   (from mobile/, one run of 2 files)
+planted result: "00:01 +33 -1: Some tests failed."; the failing test: money_cover_tag_test.dart «أخفِ المبالغ» hides the tag's figure, and only then [E]. dashboard_money_card_figures_test.dart passed.
+after revert: "00:04 +34: All tests passed!" (earlier run)
+
+screen fault (screen-fault.patch): wedding_plan_dashboard_screen.dart:423 `hidden: hidden` -> `hidden: false` (the home no longer passes «أخفِ المبالغ» on; this is the item's own defect on the home)
+same command: "00:02 +34: All tests passed!" -- nothing fails.
+
+point 1: passes now (batch run in evidence/MOB-03/command.txt, "00:07 +146: All tests passed!"; the 2 files alone "+34 All tests passed" with the screen fault reverted).
+point 2: holds only for the shared function (fault 29).
+point 3: FAILS. The defect is that the home's card shows the verdict figure despite «أخفِ المبالغ»; the planted old behaviour on the home itself is caught by no test. The commit cb11c1ac2 says the same: «What stays untested is only that the home passes the switch on».
+status: أُصلحت ولم يكتمل التحقق. Missing: a test on the home screen with hideAmounts on, asserting the tag shows no figure, which fails under screen-fault.patch.

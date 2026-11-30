@@ -1,0 +1,5 @@
+Base for every verdict of REQ-1001..REQ-1999: main at 05b3ca83c (2026-11-30).
+Working tree: branch phase/audit-remediation-2026-11-29 at 4facef4b4, which adds only docs/closure/
+files over 05b3ca83c; `git diff --stat 05b3ca83c HEAD -- backend mobile admin-web scripts .github` is empty.
+Production is not judged in these items (requirements carry no production column); the production
+baseline elsewhere in the closure folder is a3e6fe82d.

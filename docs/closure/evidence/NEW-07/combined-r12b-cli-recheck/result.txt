@@ -1,0 +1,14 @@
+experiment: COMBINED__r12b-cli-recheck
+date: 2026-11-30T06:48:45Z  worktree HEAD: 05b3ca83c971e92d7b63d78769df9ad6a2433d62 (detached, throwaway)
+applied: git apply change.patch -> git status --short:
+  ?? backend/src/dashboard/planted-any-client.ts
+  ?? backend/src/dashboard/planted-structural-client.ts
+  ?? backend/src/debts/
+  ?? backend/src/expenses/
+  ?? backend/src/financial-commitments/
+  ?? backend/src/installments/
+  ?? backend/src/tasks/planted-legacy-root-file.ts
+  ?? backend/src/zz-unclassified/
+command: cd backend && node --test -r ts-node/register --test-name-pattern="R12B CLI is bounded" test/architecture-r12b-planning-public-contracts.test.ts 2>&1 | grep -vE "^# Subtest|^\s*$" | tail -40 ; exit ${PIPESTATUS[0]}  -> exit=0
+command: cd backend && node scripts/architecture/r12b-planning-public-contracts-scan.cjs --check ; echo "scanner exit=$?"  -> exit=0
+reverted: git apply -R change.patch; git status --short is empty

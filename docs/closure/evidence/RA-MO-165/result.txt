@@ -1,0 +1,8 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/features/finance/funding_sources_test.dart: 21 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-165-dde773d2c:
+    base=7d6b562b8 fix=dde773d2c src=dde773d2c
+    exit=1
+    +14 -1: the rest of the mahr that did not come stays in her mahr, marked «ما وصل» [E]
+    +17 -1: Some tests failed.
+    00:01 +17 -1: Some tests failed.

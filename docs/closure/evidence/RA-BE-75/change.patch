@@ -1,0 +1,13 @@
+diff --git a/backend/src/guests/guest-rsvp.service.ts b/backend/src/guests/guest-rsvp.service.ts
+index 7e54ceaf4..e040907d5 100644
+--- a/backend/src/guests/guest-rsvp.service.ts
++++ b/backend/src/guests/guest-rsvp.service.ts
+@@ -627,7 +627,7 @@ export class GuestRsvpService {
+         outcome.channel,
+         new Date(),
+       );
+-      if (outcome.sent && guest.invitationStatus === GuestInvitationStatus.NOT_SENT) {
++      if (guest.invitationStatus === GuestInvitationStatus.NOT_SENT) {
+         await updateGuest(tx, guest.id, { invitationStatus: GuestInvitationStatus.SENT });
+       }
+       return {

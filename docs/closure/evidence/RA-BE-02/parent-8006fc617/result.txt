@@ -1,0 +1,147 @@
+base=238fc3c42 (= 8006fc617^) tests-from=8006fc617
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/health-readiness.test.ts test/otp-capacity.test.ts
+✔ Nest resolves the readiness fetch implementation through an explicit token (9.5991ms)
+✔ liveness remains dependency-free (0.6244ms)
+✔ readiness reports database up and optional dependencies disabled (0.8331ms)
+✔ production readiness fails closed when Redis and media are absent (0.3026ms)
+✔ database failure returns a redacted down state (0.399ms)
+✔ controller emits 503 for a non-ready report (0.63ms)
+✖ a up code quota reads up and leaves /ready ready (3.8648ms)
+✖ a near_limit code quota reads near_limit and leaves /ready ready (0.5456ms)
+✖ a exhausted code quota reads down and leaves /ready not_ready (0.5212ms)
+✖ an unreadable code quota reads down, and no quota without codes (0.8242ms)
+✔ a stopped OpenWA leaves the core ready while /ready tells the truth (20.6555ms)
+✔ the core is not ready without its database (0.5971ms)
+✔ the host judges the backend by its core, never by OpenWA (1.0239ms)
+✔ dependency requirement defaults to production but allows explicit override (0.2001ms)
+✔ OpenWA readiness requires a connected session and transient transport (0.7571ms)
+✔ OpenWA readiness fails closed for an upstream instance without the hardened contract (0.5013ms)
+✖ the capacity follows the share of the daily limit used (0.8387ms)
+✖ a window that has passed counts nothing, as the next code restarts it (0.1884ms)
+✖ the capacity reads the global quota row the dispatch counts in (0.1849ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 12
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1661.2822
+
+✖ failing tests:
+
+test at test\health-readiness.test.ts:143:26
+✖ a up code quota reads up and leaves /ready ready (3.8648ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - {
+  -   status: 'up'
+  - }
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\health-readiness.test.ts:181:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { status: 'up' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\health-readiness.test.ts:143:26
+✖ a near_limit code quota reads near_limit and leaves /ready ready (0.5456ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - {
+  -   status: 'near_limit'
+  - }
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\health-readiness.test.ts:181:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { status: 'near_limit' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\health-readiness.test.ts:143:26
+✖ a exhausted code quota reads down and leaves /ready not_ready (0.5212ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - {
+  -   status: 'down'
+  - }
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\health-readiness.test.ts:181:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { status: 'down' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\health-readiness.test.ts:158:22
+✖ an unreadable code quota reads down, and no quota without codes (0.8242ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - {
+  -   status: 'down'
+  - }
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\health-readiness.test.ts:202:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { status: 'down' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\otp-capacity.test.ts:29:22
+✖ the capacity follows the share of the daily limit used (0.8387ms)
+  TypeError [Error]: service.capacity is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\otp-capacity.test.ts:43:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test\otp-capacity.test.ts:44:22
+✖ a window that has passed counts nothing, as the next code restarts it (0.1884ms)
+  TypeError [Error]: serviceWith(...).service.capacity is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\otp-capacity.test.ts:50:83)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test\otp-capacity.test.ts:50:22
+✖ the capacity reads the global quota row the dispatch counts in (0.1849ms)
+  TypeError [Error]: service.capacity is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\otp-capacity.test.ts:57:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+rc=1

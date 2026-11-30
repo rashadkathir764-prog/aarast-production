@@ -1,0 +1,11 @@
+date: 2026-11-30, base 05b3ca83c
+fault: the hand-over of an erased member's quote requests keeps the member's consent to share a number (marketplace-erasure.service.ts:284 shareContact: false removed), the code before 0043ffd3a
+== with the planted fault
+test/account-deletion.test.ts exit=1 tests 19 pass 18 fail 1
+  failed: ✖ Q-22: a member's request in another person's plan passes to that plan's owner, who is told
+test/erasure-ports.test.ts exit=1 tests 12 pass 11 fail 1
+  failed: ✖ Q-22: marketplace hands the requests of another person's plan to its owner
+== fault reverted (the base), same worktree
+test/account-deletion.test.ts exit=0 tests 19 pass 19 fail 0
+test/erasure-ports.test.ts exit=0 tests 12 pass 12 fail 0
+worktree changed files after revert: 0

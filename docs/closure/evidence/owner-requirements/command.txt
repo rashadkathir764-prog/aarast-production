@@ -1,0 +1,282 @@
+# Task 11: owner requirements extraction. Method, inputs and scripts. No message content is stored in the repository.
+# Date: 2026-11-30. Repository HEAD while extracting: 41b59c127 (no product-code difference from 05b3ca83c).
+#
+# Inputs: Claude Code session logs, one JSON object per line, under ~/.claude/projects/<folder>/<session>.jsonl
+# (top-level files only; subagents/*.jsonl are agents, not the owner, and were not read).
+# The folders D--projects-aarast and d--projects-aarast are one folder on Windows (case-insensitive): counted once.
+# Folders d--projects-aarast-r12c-recovery, c--projects-aarast-modular-monolith, d--projects-finance-tasks-phase-b-20260820-233201,
+# c--Users-<user>-Desktop-finance-tasks-audit-20260901, -campaign-20260906 and -ui-hibr-20260913 hold memory files only, no session log.
+#
+# Step 1. Survey every top-level *.jsonl under ~/.claude/projects (76 files): distinct cwd values and the shape of "user" entries
+#   (counts only, no text).
+# Step 2. Choose this project's sessions by cwd, then confirm by content:
+#   included (44 files): cwd D:/projects/aarast or D:/projects/aarast-final-closeout, plus one Claude Desktop scratch session whose
+#   cwd is a scratch folder but whose messages are about this app's home screen (confirmed by content).
+#   excluded (18 files): cwd C:/Users/<user>/Desktop/finance-tasks-* (17) and D:/projects/New folder (1). Their owner messages (94)
+#   are about another product: an institutional tasks and correspondence app with a Laravel backend; zero mentions of a groom or a
+#   wedding; "aarast" appears there only as Docker container names not to be touched. See NEW-611.
+#   excluded as other projects after a content check: D--gov, E--projects-hasb, E--projects-haseb-full, D--learn-Learn-work, the
+#   other Claude Desktop scratch sessions and the scratchpad-younes-test session.
+# Step 3. Extract the owner's own messages (extract.py below) and his answers given through the question tool (answers.py below):
+#   python -I -X utf8 extract.py owner.jsonl <each included session file>
+#   python -I -X utf8 answers.py files-aarast.txt answers.jsonl
+#   The output stays in the session scratchpad (<scratchpad>/owner-messages/), never in the repository.
+# Step 4. Every extracted message was read. Long pasted blocks count when they are the owner's own words or a brief he asked to act
+#   on; pasted terminal output and agent reports without a request were not turned into requirements. Each requirement was matched
+#   against docs/project/DECISIONS.md by search. Dates are the owner's local time (UTC+3).
+#   python -I -X utf8 gen.py <scratchpad>/owner-messages docs/closure
+#   writes requirements/owner.md and evidence/owner-requirements/ids.txt from the requirement list (reqs.py, scratchpad only).
+#
+# Result: 393 typed owner messages + 22 question-tool answers = 415 owner inputs,
+# from 35 distinct sessions (the other included files are forks or copies whose messages repeat, or hold no owner text).
+# Duplicates dropped across copied or forked sessions: 754 (same uuid, or same text within one hour).
+# 246 inputs map to at least one requirement; 169 do not (short replies such as go on, yes or Arabic please;
+# status questions; pasted command output; one-off operational orders; complaints without a new request).
+# Requirements: 119 (REQ-0118 and REQ-0119 were added in correction round 1 after the independent review). NEW items: NEW-601, NEW-602, NEW-603, NEW-604, NEW-605, NEW-606, NEW-607, NEW-608, NEW-609, NEW-610, NEW-611, NEW-612 (fragments/new-from-owner-requirements.md).
+#
+# Verification run for REQ-0076 (2026-11-30, HEAD 41b59c127):
+#   cd mobile  && flutter test test/features/finance/money_mahr_in_budget_test.dart   -> All tests passed! (+20)
+#   cd backend && node --test -r ts-node/register test/budget-includes-mahr.test.ts     -> tests 14, pass 14, fail 0
+#
+# Included session files (folder/session.jsonl):
+#   C--Users-<user>-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-b378906c-a330-47a9-80e9-cf0b81e6ad7c-2febb834-bc7b-479e-a41f-9af631d1851e-scratch-2026-11-26-b03d1c/30608cf5-204f-4b2d-8073-f5b8bc0c8b1d.jsonl
+#   D--projects-aarast-final-closeout/17f5b900-ca15-45f7-bf7c-44752ae22e2e.jsonl
+#   D--projects-aarast-final-closeout/1eed7b43-dba1-45be-b485-b1d06512accc.jsonl
+#   D--projects-aarast-final-closeout/267b9f61-3e7c-4b82-b70c-417e7e277a88.jsonl
+#   D--projects-aarast-final-closeout/33bce596-7ed8-4aa7-bbac-31c5b9f10acf.jsonl
+#   D--projects-aarast-final-closeout/34475a21-aa19-43a5-ab5c-1aa41c8c8fde.jsonl
+#   D--projects-aarast-final-closeout/5463bb40-39a3-4198-838f-2edb9d02908a.jsonl
+#   D--projects-aarast-final-closeout/6b071628-4d6b-4ee8-adf7-69f91eb8839e.jsonl
+#   D--projects-aarast-final-closeout/74537f95-9db7-4bb6-afe7-bd8a7780241e.jsonl
+#   D--projects-aarast-final-closeout/802847e0-8d87-41cf-9b72-745324a1840a.jsonl
+#   D--projects-aarast-final-closeout/8670e3be-ded1-4c11-9b1c-ad2e3761941d.jsonl
+#   D--projects-aarast-final-closeout/8996ebab-4cd9-4e6b-acff-7738fb2bda0b.jsonl
+#   D--projects-aarast-final-closeout/a3eb4c2a-9d5f-4541-bf48-202e902066b6.jsonl
+#   D--projects-aarast-final-closeout/a82fed09-379d-4c15-a8cc-a7d5a1ba9edc.jsonl
+#   D--projects-aarast-final-closeout/aa1f0b06-652a-4bcf-b963-a739f7515304.jsonl
+#   D--projects-aarast-final-closeout/adfe0e36-fe33-43bd-bfaf-016a65b38075.jsonl
+#   D--projects-aarast-final-closeout/b5be370e-5f0a-494b-8075-8c12e10bdafb.jsonl
+#   D--projects-aarast-final-closeout/b8d20141-ea49-4991-b215-b213c1c3c2d2.jsonl
+#   D--projects-aarast-final-closeout/ca41717a-c4ed-4769-a985-bec9ef8528cf.jsonl
+#   D--projects-aarast-final-closeout/d04f2bcc-6546-4935-b840-487f75a9b4be.jsonl
+#   D--projects-aarast-final-closeout/de71239f-2c1c-4e18-994f-644a320c07e9.jsonl
+#   D--projects-aarast-final-closeout/e1af60bb-7b50-4161-aa95-a386d7fb46c7.jsonl
+#   D--projects-aarast/0d7ace92-1997-4b28-80c9-bddede20f8f6.jsonl
+#   D--projects-aarast/1a9776ec-7357-4732-9766-d976675be55d.jsonl
+#   D--projects-aarast/2054ecdc-bc30-4e3f-8bac-4553ec54de6b.jsonl
+#   D--projects-aarast/32f68a47-2b7b-4ab0-9a3f-9b8fa1bde1fa.jsonl
+#   D--projects-aarast/38079262-d2aa-440c-8a02-49b201ba2036.jsonl
+#   D--projects-aarast/430787f8-e55a-4c43-9b5a-b6e360dbeebf.jsonl
+#   D--projects-aarast/445ae5db-8c42-4ba5-8023-9e67a8acfdfd.jsonl
+#   D--projects-aarast/488a4a4a-8be9-4220-99a3-4ecd0eea47c4.jsonl
+#   D--projects-aarast/56983966-03e8-4cdc-a70c-d8efc0f180fa.jsonl
+#   D--projects-aarast/683aab2b-b8c3-4e55-9104-58240d7eb970.jsonl
+#   D--projects-aarast/696cec36-603d-415a-b01f-8163f26ecc4b.jsonl
+#   D--projects-aarast/6ab5f2bf-c3e8-45aa-a7f4-3509887729d0.jsonl
+#   D--projects-aarast/6c5fef3f-9e4e-403f-a632-0fdfbf274c80.jsonl
+#   D--projects-aarast/8b4c12ed-667e-4491-8da8-3878e2fedcce.jsonl
+#   D--projects-aarast/90308e46-507c-4657-be2c-be73cef71a34.jsonl
+#   D--projects-aarast/994944ed-71f8-4d03-9e71-f5c89a20ec50.jsonl
+#   D--projects-aarast/a8606290-ecaa-4dfb-80cb-1b559c34261e.jsonl
+#   D--projects-aarast/b1a8c504-fa96-496c-8be4-52a9a68e03e1.jsonl
+#   D--projects-aarast/d4f17819-37a1-4d49-822a-dc257ef8c4e7.jsonl
+#   D--projects-aarast/e7d18ce2-eda7-4535-8597-9d30ce902ccf.jsonl
+#   D--projects-aarast/f78b81da-2717-49aa-9838-0645e5e34bfd.jsonl
+#   D--projects-aarast/fd56fe80-a995-4410-8502-e8479800eaa8.jsonl
+# Excluded session files (another product):
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918--claude-worktrees-fix-release-readiness-20260923/d51fa571-3699-42f2-9163-20390c6497f1.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/0265ee27-36f8-4c22-a2df-bc50f7f4ce80.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/08a686c0-6fea-43b3-b3d3-ed2edfe82de0.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/38124247-1302-41be-9d7e-dfd293fb3d38.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/4bc7a87f-6dae-437e-8847-149acdc09673.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/4f240d26-4961-4dbc-ad56-0f5c6299709f.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/a1882c9a-19af-43a6-a512-0d28a8a44ced.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/d3c6b35e-e011-4660-b041-b002f00f6aca.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/d51fa571-3699-42f2-9163-20390c6497f1.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/d7897058-74b0-44be-9d46-ec52fa73138d.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/db02bc0d-291e-4a4c-8004-fb64225535b6.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/e05cdc0f-42be-4adc-a6e1-74df32c590fb.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/ea7e978a-b3bf-4f04-9433-9e7dfd77de36.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/f03dfe55-5f79-443f-ad5e-4747b23b360b.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-release-merge-20260918/ff677c18-244c-4260-8829-ec86b8bff42f.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-ux-foundation-20260921/4f240d26-4961-4dbc-ad56-0f5c6299709f.jsonl
+#   C--Users-<user>-Desktop-finance-tasks-ux-foundation-20260921/e05cdc0f-42be-4adc-a6e1-74df32c590fb.jsonl
+#   D--projects-New-folder/a8ba9515-6a97-4435-8c13-0e6c3a0c6c84.jsonl
+
+# ---- extract.py ----
+# Extract the owner's own messages from Claude Code session logs.
+# usage: python -I -X utf8 extract.py <out.jsonl> <session.jsonl> [<session.jsonl> ...]
+# Two record kinds carry text the person typed:
+#   1. entries of type "user": kept when origin.kind == "human" (or no origin, on older logs), and not a tool
+#      result, not meta (skill/command expansions, subagent hand-backs), not a compaction summary, not a task
+#      notification or peer message, not a sidechain;
+#   2. attachments of type "queued_command" (a message sent while the agent was busy, delivered mid-turn):
+#      kept when origin.kind == "human" (or no origin and commandMode "prompt" and not meta).
+# Wrapper blocks (<system-reminder>, <ide_*>, command names, local command output) are stripped. Slash commands
+# keep only the arguments the person typed (<command-args>). Duplicates across copied/forked sessions are
+# dropped: same uuid, or same text within one hour.
+import json, os, re, sys, hashlib
+from datetime import datetime
+
+STRIP_BLOCKS = re.compile(r'<(system-reminder|ide_opened_file|ide_selection|ide_diagnostics|user-prompt-submit-hook|local-command-caveat|command-message|command-name|local-command-stdout|local-command-stderr|bash-stdout|bash-stderr)>.*?</\1>', re.S)
+CMD_ARGS = re.compile(r'<command-args>(.*?)</command-args>', re.S)
+CMD_NAME = re.compile(r'<command-name>(.*?)</command-name>', re.S)
+DROP_PREFIX = (
+    'This session is being continued', '[SYSTEM NOTIFICATION', '<task-notification', 'Caveat: The messages below',
+    '[Request interrupted', '<local-command-stdout', '<bash-input>', '<bash-stdout>', 'Base directory for this skill',
+    '[Subagent hand-back]', 'Coordination from the fork session', '<tick>', '<agent-message',
+)
+
+def text_of(content):
+    if isinstance(content, str):
+        return content, 0
+    parts, images = [], 0
+    for x in content or []:
+        t = x.get('type')
+        if t == 'text':
+            parts.append(x.get('text') or '')
+        elif t == 'image':
+            images += 1
+        elif t == 'tool_result':
+            return None, 0
+    return '\n'.join(parts), images
+
+def parse_ts(ts):
+    try:
+        return datetime.fromisoformat(ts.replace('Z', '+00:00')).timestamp()
+    except Exception:
+        return 0.0
+
+def clean(text):
+    cmd = CMD_NAME.search(text)
+    args = CMD_ARGS.search(text)
+    command = cmd.group(1).strip() if cmd else ''
+    if cmd:
+        text = args.group(1) if args else ''
+    text = STRIP_BLOCKS.sub('', text)
+    text = re.sub(r'</?command-args>', '', text).strip()
+    return text, command
+
+def main():
+    out_path, files = sys.argv[1], sys.argv[2:]
+    stats = {'files': 0, 'user_entries': 0, 'queued_human': 0, 'kept': 0, 'dup': 0, 'dropped': {}}
+    cand = []
+    def drop(why):
+        stats['dropped'][why] = stats['dropped'].get(why, 0) + 1
+    for f in files:
+        stats['files'] += 1
+        sess = os.path.basename(f)[:-6]
+        with open(f, encoding='utf-8', errors='replace') as fh:
+            for line in fh:
+                is_user = '"type":"user"' in line
+                is_q = '"queued_command"' in line
+                if not (is_user or is_q):
+                    continue
+                try:
+                    o = json.loads(line)
+                except Exception:
+                    continue
+                if o.get('type') == 'attachment' and (o.get('attachment') or {}).get('type') == 'queued_command':
+                    a = o['attachment']
+                    og = a.get('origin')
+                    kind = og.get('kind') if isinstance(og, dict) else None
+                    if a.get('isMeta') or (og is not None and kind != 'human') or (og is None and a.get('commandMode') != 'prompt'):
+                        continue
+                    p = a.get('prompt')
+                    raw, images = (p, 0) if isinstance(p, str) else text_of(p)
+                    if raw is None:
+                        continue
+                    text, command = clean(raw)
+                    if not text or text.startswith(DROP_PREFIX):
+                        continue
+                    stats['queued_human'] += 1
+                    cand.append(('q', a.get('source_uuid') or o.get('uuid'), a.get('timestamp') or o.get('timestamp') or '', sess, f, o.get('cwd'), command, images, text))
+                    continue
+                if o.get('type') != 'user':
+                    continue
+                stats['user_entries'] += 1
+                if 'toolUseResult' in o:
+                    drop('tool_result'); continue
+                if o.get('isSidechain'):
+                    drop('sidechain'); continue
+                if o.get('isMeta'):
+                    drop('meta'); continue
+                if o.get('isCompactSummary'):
+                    drop('compact'); continue
+                origin = o.get('origin')
+                kind = origin.get('kind') if isinstance(origin, dict) else None
+                if origin is not None and kind != 'human':
+                    drop('origin:' + str(kind or 'peer')); continue
+                if o.get('turnOrigin') in ('task_notification', 'peer', 'system', 'sdk'):
+                    drop('turnOrigin:' + o.get('turnOrigin')); continue
+                raw, images = text_of((o.get('message') or {}).get('content'))
+                if raw is None:
+                    drop('tool_result_content'); continue
+                text, command = clean(raw)
+                if text.startswith(DROP_PREFIX):
+                    drop('prefix'); continue
+                if not text and not images:
+                    drop('empty' if not command else 'command_only'); continue
+                cand.append(('u', o.get('uuid'), o.get('timestamp') or '', sess, f, o.get('cwd'), command, images, text))
+    # user entries first, so a queued message that was also recorded as a user entry keeps the user entry
+    cand.sort(key=lambda c: (c[0] != 'u', c[2]))
+    seen_uuid, by_text, rows = set(), {}, []
+    for src, uid, ts, sess, f, cwd, command, images, text in cand:
+        t = parse_ts(ts)
+        if uid and uid in seen_uuid:
+            stats['dup'] += 1; continue
+        h = hashlib.sha1(text.encode('utf-8')).hexdigest()
+        if any(abs(t - t0) < 3600 for t0 in by_text.get(h, [])):
+            stats['dup'] += 1; continue
+        if uid:
+            seen_uuid.add(uid)
+        by_text.setdefault(h, []).append(t)
+        rows.append({'id': f'{sess[:8]}-{(uid or h)[:8]}', 'ts': ts, 'src': src, 'session': sess, 'folder': os.path.basename(os.path.dirname(f)),
+                     'cwd': cwd, 'command': command, 'images': images, 'len': len(text), 'text': text})
+    rows.sort(key=lambda r: r['ts'])
+    with open(out_path, 'w', encoding='utf-8') as w:
+        for r in rows:
+            w.write(json.dumps(r, ensure_ascii=False) + '\n')
+    stats['kept'] = len(rows)
+    stats['kept_by_src'] = {s: sum(1 for r in rows if r['src'] == s) for s in ('u', 'q')}
+    print(json.dumps(stats, ensure_ascii=False))
+
+main()
+
+# ---- answers.py ----
+# Owner answers given through the question tool (AskUserQuestion): tool results whose toolUseResult carries
+# "answers". These are the person's own choices, so they count as owner messages.
+# usage: python -I -X utf8 answers.py <files.txt> <out.jsonl>
+import json, os, sys
+
+files = [l.strip() for l in open(sys.argv[1], encoding='utf-8') if l.strip()]
+seen = set()
+rows = []
+for f in files:
+    if f.startswith('/c/'):
+        f = 'C:/' + f[3:]
+    sess = os.path.basename(f)[:-6]
+    with open(f, encoding='utf-8', errors='replace') as fh:
+        for line in fh:
+            if 'toolUseResult' not in line or '"answers"' not in line:
+                continue
+            try:
+                o = json.loads(line)
+            except Exception:
+                continue
+            r = o.get('toolUseResult')
+            if not isinstance(r, dict) or not isinstance(r.get('answers'), dict):
+                continue
+            uid = o.get('uuid')
+            key = (o.get('timestamp', '')[:19], json.dumps(r['answers'], ensure_ascii=False, sort_keys=True))
+            if uid in seen or key in seen:
+                continue
+            seen.add(uid); seen.add(key)
+            qs = r.get('questions') or []
+            rows.append({'id': f'{sess[:8]}-{(uid or "x")[:8]}', 'ts': o.get('timestamp'), 'src': 'a', 'session': sess,
+                         'answers': r['answers'], 'questions': [q.get('question') for q in qs if isinstance(q, dict)]})
+rows.sort(key=lambda r: r['ts'] or '')
+with open(sys.argv[2], 'w', encoding='utf-8') as w:
+    for r in rows:
+        w.write(json.dumps(r, ensure_ascii=False) + '\n')
+print(len(rows))

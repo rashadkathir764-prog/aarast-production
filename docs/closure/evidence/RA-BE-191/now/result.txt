@@ -1,0 +1,7 @@
+== media-image-variants
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)

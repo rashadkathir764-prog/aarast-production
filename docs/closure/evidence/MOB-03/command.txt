@@ -1,0 +1,11 @@
+Point 1, batch run at 05b3ca83c (one run of 14 files, covers MOB-02 logic, MOB-03, 04, 05, 06, 07, 08, 16, TEST-01, 04, 10), cwd mobile/:
+flutter test test/core/routing/router_error_boundary_test.dart test/core/network/upload_send_timeout_test.dart test/core/push/push_lifecycle_bridge_test.dart test/offline/pending_change_titles_test.dart test/offline/shared_write_route_test.dart test/offline/money_offline_truth_test.dart test/core/offline/offline_store_recovery_test.dart test/core/offline/offline_database_key_vault_test.dart test/features/more/side_outboxes_test.dart test/features/provider_portal/provider_offline_test.dart test/features/chat/chat_provider_reliability_test.dart test/features/finance/money_cover_tag_test.dart test/core/offline/offline_contract_test.dart test/features/wedding_plans/dashboard_money_card_figures_test.dart
+
+Point 1, MOB-03 alone at 05b3ca83c (worktree wt-r6a, cwd mobile/):
+flutter test test/core/routing/router_error_boundary_test.dart
+
+Point 2, route (b), the same worktree:
+git checkout -q -f --detach c15095df4^
+git checkout c15095df4 -- mobile/test/core/routing/router_error_boundary_test.dart
+flutter test test/core/routing/router_error_boundary_test.dart
+git checkout -q -f --detach 05b3ca83c

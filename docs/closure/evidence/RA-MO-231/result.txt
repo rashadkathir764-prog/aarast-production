@@ -1,0 +1,19 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/features/guests/guest_import_test.dart: 14 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-231-1cffa5cf5:
+    base=1c5d1c36e fix=1cffa5cf5 src=1cffa5cf5
+    exit=1
+      Compilation failed for testPath=test/features/guests/guest_import_test.dart: test/features/guests/guest_import_test.dart:177:14: Error: Method not found: 'unnamedGuestLines'.
+      Failed to load "test/features/guests/guest_import_test.dart":
+    +0 -1: Some tests failed.
+    +0 -1: loading test/features/guests/guest_import_test.dart [E]
+    test/features/guests/guest_import_test.dart:177:14: Error: Method not found: 'unnamedGuestLines'.
+    00:00 +0 -1: Some tests failed.
+[3] نتيجة الطريق (أ): العيب المزروع يُفشل الاختبار، والتراجع يُنجحه:
+    exit=1
+    +13 -1: Some tests failed.
+    +2 -1: reading a pasted list a second number leaves the name, a number alone is counted [E]
+    00:02 +13 -1: Some tests failed.
+    after revert dirty=0
+    restore exit=0
+    00:02 +14: All tests passed!

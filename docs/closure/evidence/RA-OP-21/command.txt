@@ -1,0 +1,15 @@
+# RA-OP-21, 2026-11-30. Git Bash, from cd /d/ && cd /d/projects/aarast (D: upper case). Read-only on GitHub.
+# 1. The checks now, on the branch checkout (no product-code difference from 05b3ca83c):
+node --test deploy/public-site/contact-render.test.mjs deploy/public-site/public-site.test.mjs deploy/public-site/delete-account-page.test.mjs deploy/staging/public-site/build.test.mjs
+cd backend && node --test -r ts-node/register test/web-account-deletion.test.ts
+node --test deploy/aws/direct-ip-contract.test.mjs        # the Caddy contract the archive row says was "updated and not run (needs Docker)"
+# 2. Planted fault (Rule A route a) in the throwaway worktree wt-t13c at 05b3ca83c: change.patch puts the original defect back
+#    (the support page loses its "ask for deletion without the app" section; the release check stops seeing tokens).
+git diff > change.patch
+node --test deploy/public-site/contact-render.test.mjs
+git checkout -- deploy/public-site/support.html deploy/public-site/render-contact.mjs     # revert; git status --short is empty
+node --test deploy/public-site/contact-render.test.mjs
+# 3. The archive's remainder «المتبقي (لرشاد): القيم نفسها» on production: the release that production runs.
+gh variable list --repo [owner]/aarast-production --json name,updatedAt      # names and dates only, no value printed
+gh run view 46257733867 --repo [owner]/aarast-production --json workflowName,headSha,conclusion,createdAt
+gh run view 46257733867 --repo [owner]/aarast-production --log | grep -oE "PASS: no placeholder is left on the public pages|rendered with every value|rendered; still placeholders[^\"]*|FAIL: the owner's contact details are still placeholders"

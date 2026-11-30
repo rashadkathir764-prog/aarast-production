@@ -1,0 +1,8 @@
+date: 2026-11-30, base 05b3ca83c
+fault: a wrong admin sign-in code is thrown inside its transaction (auth.service.ts:1471 return { otpInvalid } -> throw this.otpInvalid()), a path the smoke does not count
+== with the planted fault
+smoke:phase1-identity exit=0 passes=3 fails=0
+  last: [32m[Nest] 32212  - [39m11/30/2026, 9:47:36 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mGET /api/v1/me 401 1.1ms reqId=c422ae3a-60eb-405b-a70d-cbf19ee342e6[39m
+  last: PASS - Phase 1 hierarchy, token realms, OTP ceilings, and login lockouts remain safe.
+== the base: not run again here; see the base run named in the item
+worktree changed files after revert: 0

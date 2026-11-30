@@ -1,0 +1,15 @@
+experiment: COMBINED__passing-plants-vs-architecture-tests
+date: 2026-11-30T06:31:55Z  worktree HEAD: 05b3ca83c971e92d7b63d78769df9ad6a2433d62 (detached, throwaway)
+applied: git apply change.patch -> git status --short:
+  ?? backend/src/dashboard/planted-any-client.ts
+  ?? backend/src/dashboard/planted-structural-client.ts
+  ?? backend/src/debts/
+  ?? backend/src/expenses/
+  ?? backend/src/financial-commitments/
+  ?? backend/src/installments/
+  ?? backend/src/tasks/planted-legacy-root-file.ts
+  ?? backend/src/zz-unclassified/
+command: cd backend && npm run -s check  -> exit=0
+command: cd backend && npm run -s architecture  -> exit=0
+command: cd backend && node --test -r ts-node/register $(ls test/architecture-*.test.ts) test/legacy-finance-removal.test.ts test/prisma-r2-manifest.test.ts 2>&1 | grep -E "^(✖|ℹ (tests|pass|fail|skipped) )" ; exit ${PIPESTATUS[0]}  -> exit=1
+reverted: git apply -R change.patch; git status --short is empty

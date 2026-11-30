@@ -1,0 +1,48 @@
+base=2a581ffca (= 0042f91c8^) tests-from=0042f91c8
+cmd: node --test deploy/public-site/rsvp-page.test.mjs
+✔ RA-BE-74: a reply to an event taken out of the invitation reloads it and says so (18.441ms)
+✔ the card photo is read through the link's own route on the page's origin (4.7546ms)
+✔ a card photo that fails to load is taken off the page, the invitation stays (1.1428ms)
+✔ the page head names the link's own preview through SSI, generic without it (0.3118ms)
+✔ a link the server does not know is still a dead link (2.1128ms)
+✔ D116: a bride's guests are spoken to as women, on the buttons and the status line (1.9399ms)
+✔ D116: a groom's guests, and a plan that names no side, keep the masculine form (2.8751ms)
+✔ D116: each occasion opens its own map; a link that is not https is not shown (3.2246ms)
+✔ D116: an answer given before a change asks to be confirmed again, until it is (2.7769ms)
+✔ D116: a ready-made card is shown whole, without the host line and title under it (2.3918ms)
+✔ D116: ?e= marks the occasion its own message was about and scrolls to it (4.3311ms)
+✔ D116: the page tells the server once that the guest saw it, after it is drawn (6.6474ms)
+✔ D116: after a failed load the guest tries again from the page (2.0334ms)
+✔ D116: a reload that fails after a bride's page was drawn says so to her, and the retry keeps why (1.5598ms)
+✔ RA-BE-173: the companion chips are the owner's number, and none asks nothing (3.2516ms)
+✖ RA-BE-174: a link closed after the wedding says so, on opening and on answering (1.4943ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.8103
+
+✖ failing tests:
+
+test at deploy\public-site\rsvp-page.test.mjs:612:1
+✖ RA-BE-174: a link closed after the wedding says so, on opening and on answering (1.4943ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'ما قدرنا نفتح الدعوة'
+  - 'العرس فات'
+
+      at TestContext.<anonymous> (file:///C:/Users/Rashad/AppData/Local/Temp/claude/8550c2c4edfde575/2054ecdc-bc30-4e3f-8bac-4553ec54de6b/scratchpad/wt-r7b/deploy/public-site/rsvp-page.test.mjs:615:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ما قدرنا نفتح الدعوة',
+    expected: 'العرس فات',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+rc=1

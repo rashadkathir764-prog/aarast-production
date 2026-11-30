@@ -1,0 +1,6 @@
+# RA-BE-08, 2026-11-30. npm audit uses today's advisory database for every lockfile below.
+05b3ca83c production dependencies: 0 vulnerabilities; npm ls glob minimatch --omit=dev: (empty); firebase-admin@14.5.1
+4e504924 lockfile (the archived fix, 2026-11-07): low 1, moderate 4, high 3, total 8: @prisma/config, effect, fast-xml-parser, glob, google-gax, minimatch, prisma, rimraf
+a3e6fe82d lockfile (production): 0 vulnerabilities
+a3e6fe82d..05b3ca83c in backend/package*.json: one line (the script smoke:contributor-history), no dependency change
+-> the remainder (glob/minimatch through firebase-admin) is gone on main and on production.

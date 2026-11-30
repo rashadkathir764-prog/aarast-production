@@ -1,0 +1,7 @@
+date: 2026-11-30; base commit: 05b3ca83c; detached throwaway worktree <wt:...> prepared by the controller (clean at 05b3ca83c, no branch; backend/node_modules is a link to the main checkout)
+change: control: the same import without show (an owner-API import must name what it uses)
+driver that ran: bash run-exp.sh <wt> <this folder> cmd   (a copy of the driver is docs/closure/evidence/ARCH-01/run-exp.sh)
+  1. apply: git apply change.patch
+  2. node scripts/check-mobile-boundaries.mjs --strict
+  last: git apply -R change.patch, then git status --short (empty = reverted)
+full output: output.txt; exit codes: result.txt

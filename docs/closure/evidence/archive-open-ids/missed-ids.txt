@@ -1,0 +1,82 @@
+# Task 4b, 2026-11-30. The ids the corrected extraction (command.txt) opens that registry/*.md and fragments/*.md did not hold.
+# How: the new script's output (result.txt, 307 ids) minus the "### <ID>:" headings of docs/closure/REGISTRY.md, registry/*.md and fragments/*.md.
+#   75 ids; none of them had a heading anywhere; every id of the old result.txt is still in the new one (nothing dropped).
+#   70 came from tables (a closed verdict that names a remainder, or a decided question read by its verdict column),
+#   5 from the coverage pass (an id no table classifies and NOT_ITEMS does not name).
+# Columns: id, archive line, archive severity read on the scale (مانع -> حرجة, 1 -> عالية, 2 -> متوسطة, 3 -> منخفضة), status in fragments/verify-archive-missed.md
+# The inventory and the judgment of each row: remainder-audit.md.
+J1-15	RELEASE_AUDIT.md:1858	غير محددة بعد	لم يُتحقق منها
+J2-09	RELEASE_AUDIT.md:1858	غير محددة بعد	لم يُتحقق منها
+Q-3	DESIGN_STATUS.md:164	غير محددة بعد	لم يُتحقق منها
+Q-4	DESIGN_STATUS.md:163	غير محددة بعد	لم يُتحقق منها
+Q-5	DESIGN_STATUS.md:179	غير محددة بعد	لم يُتحقق منها
+Q-8	DESIGN_STATUS.md:176	غير محددة بعد	لم يُتحقق منها
+Q-13	DESIGN_STATUS.md:173	غير محددة بعد	لم يُتحقق منها
+Q-17	DESIGN_STATUS.md:166	غير محددة بعد	لم يُتحقق منها
+Q-19	DESIGN_STATUS.md:168	غير محددة بعد	لم يُتحقق منها
+Q-20	DESIGN_STATUS.md:169	غير محددة بعد	لم يُتحقق منها
+Q-23	DESIGN_STATUS.md:157	غير محددة بعد	لم يُتحقق منها
+Q-25	DESIGN_STATUS.md:158	غير محددة بعد	لم يُتحقق منها
+Q-29	DESIGN_STATUS.md:85	غير محددة بعد	لم يُتحقق منها
+Q-34	DESIGN_STATUS.md:97	غير محددة بعد	لم يُتحقق منها
+Q-35	DESIGN_STATUS.md:98	غير محددة بعد	لم يُتحقق منها
+Q-45	DESIGN_STATUS.md:108	غير محددة بعد	متطلب خارجي
+Q-52	DESIGN_STATUS.md:115	غير محددة بعد	مكررة (من RA-OP-21)
+RA-AD-21	RELEASE_AUDIT.md:790	عالية	أُصلحت ولم يكتمل التحقق
+RA-BE-08	RELEASE_AUDIT.md:454	عالية	أُصلحت وتحقق إصلاحها
+RA-BE-16	RELEASE_AUDIT.md:519	متوسطة	لم يُتحقق منها
+RA-BE-126	RELEASE_AUDIT.md:1718	غير محددة بعد	مكررة (من RA-MO-87)
+RA-BE-131	RELEASE_AUDIT.md:1587	حرجة	أُصلحت جزئيًا
+RA-BE-137	RELEASE_AUDIT.md:1384	متوسطة	لم يُتحقق منها
+RA-BE-141	RELEASE_AUDIT.md:772	عالية	أُصلحت وتحقق إصلاحها
+RA-BE-146	RELEASE_AUDIT.md:777	متوسطة	لم يُتحقق منها
+RA-BE-148	RELEASE_AUDIT.md:779	متوسطة	لم يُتحقق منها
+RA-BE-153	RELEASE_AUDIT.md:784	متوسطة	لم يُتحقق منها
+RA-BE-158	RELEASE_AUDIT.md:789	منخفضة	لم يُتحقق منها
+RA-BE-164	RELEASE_AUDIT.md:640	متوسطة	لم يُتحقق منها
+RA-BE-179	RELEASE_AUDIT.md:666	متوسطة	لم يُتحقق منها
+RA-MO-25	RELEASE_AUDIT.md:1844	منخفضة	لم يُتحقق منها
+RA-MO-95	RELEASE_AUDIT.md:1728	منخفضة	لم يُتحقق منها
+RA-MO-102	RELEASE_AUDIT.md:1747	متوسطة	لم يُتحقق منها
+RA-MO-135	RELEASE_AUDIT.md:1624	حرجة	أُصلحت ولم يكتمل التحقق
+RA-MO-143	RELEASE_AUDIT.md:1640	عالية	أُصلحت ولم يكتمل التحقق
+RA-MO-146	RELEASE_AUDIT.md:1643	متوسطة	لم يُتحقق منها
+RA-MO-149	RELEASE_AUDIT.md:1645	متوسطة	لم يُتحقق منها
+RA-MO-152	RELEASE_AUDIT.md:1648	متوسطة	لم يُتحقق منها
+RA-MO-153	RELEASE_AUDIT.md:1649	متوسطة	لم يُتحقق منها
+RA-MO-174	RELEASE_AUDIT.md:1597	متوسطة	لم يُتحقق منها
+RA-MO-186	RELEASE_AUDIT.md:1549	متوسطة	لم يُتحقق منها
+RA-MO-187	RELEASE_AUDIT.md:1550	منخفضة	لم يُتحقق منها
+RA-MO-188	RELEASE_AUDIT.md:1551	منخفضة	لم يُتحقق منها
+RA-MO-189	RELEASE_AUDIT.md:1552	متوسطة	لم يُتحقق منها
+RA-MO-194	RELEASE_AUDIT.md:1557	متوسطة	لم يُتحقق منها
+RA-MO-196	RELEASE_AUDIT.md:1559	متوسطة	لم يُتحقق منها
+RA-MO-209	RELEASE_AUDIT.md:1572	منخفضة	لم يُتحقق منها
+RA-MO-213	RELEASE_AUDIT.md:1511	متوسطة	لم يُتحقق منها
+RA-MO-214	RELEASE_AUDIT.md:1512	متوسطة	لم يُتحقق منها
+RA-MO-215	RELEASE_AUDIT.md:1513	منخفضة	لم يُتحقق منها
+RA-MO-217	RELEASE_AUDIT.md:1515	منخفضة	لم يُتحقق منها
+RA-MO-243	RELEASE_AUDIT.md:1451	عالية	أُصلحت جزئيًا
+RA-MO-260	RELEASE_AUDIT.md:1495	متوسطة	لم يُتحقق منها
+RA-MO-299	RELEASE_AUDIT.md:1435	منخفضة	لم يُتحقق منها
+RA-MO-300	RELEASE_AUDIT.md:1436	منخفضة	لم يُتحقق منها
+RA-MO-311	RELEASE_AUDIT.md:1379	حرجة	أُصلحت ولم يكتمل التحقق
+RA-MO-316	RELEASE_AUDIT.md:1387	متوسطة	لم يُتحقق منها
+RA-MO-323	RELEASE_AUDIT.md:746	متوسطة	لم يُتحقق منها
+RA-MO-327	RELEASE_AUDIT.md:750	متوسطة	لم يُتحقق منها
+RA-MO-328	RELEASE_AUDIT.md:751	متوسطة	لم يُتحقق منها
+RA-MO-329	RELEASE_AUDIT.md:752	متوسطة	لم يُتحقق منها
+RA-MO-334	RELEASE_AUDIT.md:757	منخفضة	لم يُتحقق منها
+RA-MO-359	RELEASE_AUDIT.md:684	متوسطة	لم يُتحقق منها
+RA-OP-15	RELEASE_AUDIT.md:558	متوسطة	لم يُتحقق منها
+RA-OP-17	RELEASE_AUDIT.md:803	غير محددة بعد	مكررة (من NEW-12)
+RA-OP-21	RELEASE_AUDIT.md:798	حرجة	أُصلحت وتحقق إصلاحها
+RA-OP-30	RELEASE_AUDIT.md:659	متوسطة	لم يُتحقق منها
+RA-OP-32	RELEASE_AUDIT.md:664	متوسطة	لم يُتحقق منها
+RA-OP-33	RELEASE_AUDIT.md:686	متوسطة	لم يُتحقق منها
+RA-ST-08	RELEASE_AUDIT.md:308	غير محددة بعد	لم يُتحقق منها
+RA-TS-13	RELEASE_AUDIT.md:1775	عالية	أُصلحت جزئيًا
+RA-TS-18	RELEASE_AUDIT.md:1609	متوسطة	لم يُتحقق منها
+RA-TS-19	RELEASE_AUDIT.md:807	متوسطة	لم يُتحقق منها
+RA-TS-24	RELEASE_AUDIT.md:712	متوسطة	لم يُتحقق منها
+RA-TS-26	RELEASE_AUDIT.md:714	منخفضة	لم يُتحقق منها

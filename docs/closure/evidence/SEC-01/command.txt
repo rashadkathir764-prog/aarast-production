@@ -1,0 +1,11 @@
+note: change.patch was regenerated with git diff -U2 on 2026-11-30 for the whitespace gate (no trailing space, no blank last line); its effect is identical to the original, checked by an empty diff of git diff -U0 after applying each.
+worktree: git worktree add --detach <scratchpad>/wt-t7a 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's)
+fault: the admin sign-in code counts in the public day again at its wiring (auth.service.ts:2423 always "PUBLIC"), the f8c3155d8 wiring undone
+apply: the change in change.patch, then from backend/, one file at a time:
+node --test -r ts-node/register test/otp-dispatch-quota.test.ts
+node --test -r ts-node/register test/auth-otp-mode.test.ts
+node --test -r ts-node/register test/admin-auth-session-security.test.ts
+node --test -r ts-node/register test/admin-password-recovery.test.ts
+node --test -r ts-node/register test/auth-challenge-cleanup.test.ts
+then: git checkout -- <the changed files> (revert) and the same commands again
+runner: t7a-msc/plant.sh (scratchpad), which writes this folder; logs kept in the scratchpad

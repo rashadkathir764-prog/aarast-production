@@ -1,0 +1,125 @@
+base=67efc4abe (= f639e1108^) tests-from=f639e1108
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/admin-rbac-audit.test.ts test/backoffice-audit-repository.test.ts
+✔ admin roles and route-level permissions are explicit (20.0725ms)
+✔ admin mutations produce append-only redacted audit phases (16.0097ms)
+✖ audit read API is permission-gated and paginated (4.5363ms)
+✔ role permission matrix preserves least privilege (0.1449ms)
+✔ admin account status changes require a live super administrator and preserve the last one (1.7808ms)
+✔ permission guard denies missing metadata and insufficient roles (0.6152ms)
+✔ admin bootstrap has no fixed credential and creates an MFA-ready super admin (0.6465ms)
+✖ audit list counts and pages actions in one transaction (1.0272ms)
+✖ audit list without filters keeps only the one-line-per-action rule (0.2453ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 6
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 841.5893
+
+✖ failing tests:
+
+test at test\admin-rbac-audit.test.ts:36:22
+✖ audit read API is permission-gated and paginated (4.5363ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /SELECT count\(\*\)::int AS total/. Input:
+
+  "import { Injectable } from '@nestjs/common';\n" +
+    "import type { AdminAuditPhase } from '@prisma/client';\n" +
+    "import { PrismaService } from '../../../platform/database/prisma.service';\n" +
+    "import type { AdminAuditAppendInput, AdminAuditListQuery, AdminAuditLogPort } from '../public/admin-audit-log.port';\n" +
+    '\n' +
+    'interface AdminAuditLogWhere {\n' +
+    "  action?: { contains: string; mode: 'insensitive' };\n" +
+    '  actorUserId?: string;\n' +
+    '  phase?: AdminAuditPhase;\n' +
+    '  createdAt?: { gte?: Date; lte?: Date };\n' +
+    '}\n' +
+    '\n' +
+    '@Injectable()\n' +
+    'export class PrismaAdminAuditLogRepository implements AdminAuditLogPort {\n' +
+    '  constructor(private readonly prisma: PrismaService) {}\n' +
+    '\n' +
+    '  async append(input: AdminAuditAppendInput): Promise<void> {\n' +
+    '    await this.prisma.adminAuditLog.create({ data: input });\n' +
+    '  }\n' +
+    '\n' +
+    '  async list(query: AdminAuditListQuery, page: number, limit: number) {\n' +
+    '    const createdAt = {\n' +
+    '      ...(query.from ? { gte: new Date(query.from) } : {}),\n' +
+    '      ...(query.to ? { lte: new Date(query.to) } : {}),\n' +
+    '    };\n' +
+    '    const where: AdminAuditLogWhere = {\n' +
+    '      ...(query.action\n' +
+    "        ? { action: { contains: query.action.trim(), mode: 'insensitive' } }\n" +
+    '        : {}),\n' +
+    '      ...(query.actorUserId ? { actorUserId: query.actorUserId.trim() } : {}),\n' +
+    '      ...(query.phase ? { phase: query.phase } : {}),\n' +
+    '      ...(Object.keys(createdAt).length ? { createdAt } : {}),\n' +
+    '    };\n' +
+    '\n' +
+    '    const [total, items] = await this.prisma.$transaction([\n' +
+    '      this.prisma.adminAuditLog.count({ where }),\n' +
+    '      this.prisma.adminAuditLog.findMany({\n' +
+    '        where,\n' +
+    "        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],\n" +
+    '        skip: (page - 1) * limit,\n' +
+    '        take: limit,\n' +
+    '        select: {\n' +
+    '          id: true,\n' +
+    '          eventId: true,\n' +
+    '          actorUserId: true,\n' +
+    '          actorAdminRole: true,\n' +
+    '          action: true,\n' +
+    '          method: true,\n' +
+    '          route: true,\n' +
+    '          targetId: true,\n' +
+    '          phase: true,\n' +
+    '          statusCode: true,\n' +
+    '          errorType: true,\n' +
+    '          requestId: true,\n' +
+    '          createdAt: true,\n' +
+    '        },\n' +
+    '      }),\n' +
+    '    ]);\n' +
+    '    return { total, items };\n' +
+    '  }\n' +
+    '}\n'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\admin-rbac-audit.test.ts:61:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "import { Injectable } from '@nestjs/common';\nimport type { AdminAuditPhase } from '@prisma/client';\nimport { PrismaService } from '../../../platform/database/prisma.service';\nimport type { AdminAuditAppendInput, AdminAuditListQuery, AdminAuditLogPort } from '../public/admin-audit-log.port';\n\ninterface AdminAuditLogWhere {\n  action?: { contains: string; mode: 'insensitive' };\n  actorUserId?: string;\n  phase?: AdminAuditPhase;\n  createdAt?: { gte?: Date; lte?: Date };\n}\n\n@Injectable()\nexport class PrismaAdminAuditLogRepository implements AdminAuditLogPort {\n  constructor(private readonly prisma: PrismaService) {}\n\n  async append(input: AdminAuditAppendInput): Promise<void> {\n    await this.prisma.adminAuditLog.create({ data: input });\n  }\n\n  async list(query: AdminAuditListQuery, page: number, limit: number) {\n    const createdAt = {\n      ...(query.from ? { gte: new Date(query.from) } : {}),\n      ...(query.to ? { lte: new Date(query.to) } : {}),\n    };\n    const where: AdminAuditLogWhere = {\n      ...(query.action\n        ? { action: { contains: query.action.trim(), mode: 'insensitive' } }\n        : {}),\n      ...(query.actorUserId ? { actorUserId: query.actorUserId.trim() } : {}),\n      ...(query.phase ? { phase: query.phase } : {}),\n      ...(Object.keys(createdAt).length ? { createdAt } : {}),\n    };\n\n    const [total, items] = await this.prisma.$transaction([\n      this.prisma.adminAuditLog.count({ where }),\n      this.prisma.adminAuditLog.findMany({\n        where,\n        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],\n        skip: (page - 1) * limit,\n        take: limit,\n        select: {\n          id: true,\n          eventId: true,\n          actorUserId: true,\n          actorAdminRole: true,\n          action: true,\n          method: true,\n          route: true,\n          targetId: true,\n          phase: true,\n          statusCode: true,\n          errorType: true,\n          requestId: true,\n          createdAt: true,\n        },\n      }),\n    ]);\n    return { total, items };\n  }\n}\n",
+    expected: /SELECT count\(\*\)::int AS total/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\backoffice-audit-repository.test.ts:26:22
+✖ audit list counts and pages actions in one transaction (1.0272ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'count')
+      at PrismaAdminAuditLogRepository.list (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\backoffice\infrastructure\prisma-admin-audit-log.repository.ts:36:33)
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\backoffice-audit-repository.test.ts:38:35)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test\backoffice-audit-repository.test.ts:55:22
+✖ audit list without filters keeps only the one-line-per-action rule (0.2453ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'count')
+      at PrismaAdminAuditLogRepository.list (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\backoffice\infrastructure\prisma-admin-audit-log.repository.ts:36:33)
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\backoffice-audit-repository.test.ts:71:37)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+rc=1

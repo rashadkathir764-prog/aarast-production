@@ -1,0 +1,7 @@
+1. base (clean worktree): tests 3, pass 3, fail 0.
+2. planted: tests 3, pass 1, fail 2, exit 1
+   ✖ D104: what he repaid on a loan leaves his hands   (actual '1500000', expected '1200000')
+   ✖ D104: repayments never take «معك» below zero
+3. restored: tests 3, pass 3, fail 0. Worktree clean again except the untracked probe file.
+
+So the test guards the loan-repayment term of D104.

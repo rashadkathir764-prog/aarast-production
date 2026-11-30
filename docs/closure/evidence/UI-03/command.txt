@@ -1,0 +1,5 @@
+Route (b), worktree wt-r6a (cwd mobile/):
+git checkout -q -f --detach f1eb17602^
+git checkout f1eb17602 -- mobile/test/features/wedding_plans/dashboard_guidance_test.dart
+flutter test test/features/wedding_plans/dashboard_guidance_test.dart
+At 05b3ca83c: flutter test test/features/wedding_plans/dashboard_guidance_test.dart

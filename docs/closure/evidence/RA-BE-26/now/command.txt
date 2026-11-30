@@ -1,0 +1,4 @@
+cd backend && node --test -r ts-node/register test/erasure-ports.test.ts
+cd backend && node --test -r ts-node/register test/featured-placement.test.ts
+cd backend && node --test -r ts-node/register test/insights-owner-ports.test.ts
+(كل أمر شُغّل على حدة بهذه الصيغة؛ والنتائج ملخصة في result.txt)

@@ -1,0 +1,13 @@
+diff --git a/backend/src/money/money-budget.service.ts b/backend/src/money/money-budget.service.ts
+index 5e9da07ef..6c8f7de1c 100644
+--- a/backend/src/money/money-budget.service.ts
++++ b/backend/src/money/money-budget.service.ts
+@@ -334,7 +334,7 @@ export class MoneyBudgetService {
+     // D112 (Q-27): the item named «المهر» and its agreements became the
+     // mahr, and that is kept; the amounts typed were not recorded, and the
+     // person is told instead of being sent on as if they were.
+-    if ((recording as MahrRecording) === "KEPT_ITEM_AGREEMENTS") {
++    if ((recording as MahrRecording) === "KEPT_ITEM_AGREEMENTS" && Number.isNaN(0)) {
+       throw mahrKeptItemAgreements();
+     }
+     return summary;

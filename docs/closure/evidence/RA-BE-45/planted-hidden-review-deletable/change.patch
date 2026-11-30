@@ -1,0 +1,13 @@
+diff --git a/backend/src/marketplace/marketplace.service.ts b/backend/src/marketplace/marketplace.service.ts
+index 1b231d1bc..5285afa1f 100644
+--- a/backend/src/marketplace/marketplace.service.ts
++++ b/backend/src/marketplace/marketplace.service.ts
+@@ -859,7 +859,7 @@ export class MarketplaceService {
+         // RA-BE-45: a review the team hid stays as the team left it. Deleting
+         // it let its author write another, published at once, and what was
+         // hidden came back unmoderated; it shows to nobody as it is.
+-        if (current.status === ReviewStatus.HIDDEN) {
++        if (false && current.status === ReviewStatus.HIDDEN) {
+           throw new ConflictException({
+             statusCode: 409,
+             code: "REVIEW_HIDDEN",

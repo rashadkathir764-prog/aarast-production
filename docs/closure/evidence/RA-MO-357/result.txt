@@ -1,0 +1,29 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/core/push/push_lifecycle_bridge_test.dart: 14 نجح، 0 فشل، 0 تخطٍّ
+  test/core/push/push_notifications_controller_test.dart: 16 نجح، 0 فشل، 0 تخطٍّ
+  test/features/notifications/notification_open_failure_test.dart: 15 نجح، 0 فشل، 0 تخطٍّ
+  test/features/provider_portal/provider_notifications_test.dart: 12 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-357-25e4d8bba:
+    base=0bf13651d fix=25e4d8bba src=25e4d8bba
+    exit=1
+      Compilation failed for testPath=test/core/push/push_lifecycle_bridge_test.dart: test/core/push/push_lifecycle_bridge_test.dart:324:3: Error: Type 'PushNotificationTap' not found.
+      Compilation failed for testPath=test/core/push/push_notifications_controller_test.dart: test/core/push/push_notifications_controller_test.dart:278:26: Error: Type 'PushNotificationTap' not found.
+      Compilation failed for testPath=test/features/notifications/notification_open_failure_test.dart: test/features/notifications/notification_open_failure_test.dart:278:11: Error: No named parameter with the name 'openNotificationId'.
+      Compilation failed for testPath=test/features/provider_portal/provider_notifications_test.dart: test/features/provider_portal/provider_notifications_test.dart:134:41: Error: No named parameter with the name 'openNotificationId'.
+      Error: The Dart compiler exited unexpectedly.
+      Failed to load "test/core/push/push_lifecycle_bridge_test.dart":
+      Failed to load "test/core/push/push_notifications_controller_test.dart":
+      Failed to load "test/features/notifications/notification_open_failure_test.dart":
+      Failed to load "test/features/provider_portal/provider_notifications_test.dart":
+      test/core/push/push_lifecycle_bridge_test.dart:316:3: Error: Type 'PushNotificationTap' not found.
+      test/core/push/push_lifecycle_bridge_test.dart:324:3: Error: 'PushNotificationTap' isn't a type.
+      test/core/push/push_lifecycle_bridge_test.dart:324:43: Error: Couldn't find constructor 'PushNotificationTap'.
+[3] نتيجة الطريق (أ): العيب المزروع يُفشل الاختبار، والتراجع يُنجحه:
+    exit=1
+    +21 -1: test/core/push/push_lifecycle_bridge_test.dart: a tap that names its notice opens the inbox on that notice [E]
+    +21 -2: test/core/push/push_lifecycle_bridge_test.dart: a provider tap that names its notice opens it in his inbox [E]
+    +55 -2: Some tests failed.
+    00:03 +55 -2: Some tests failed.
+    after revert dirty=0
+    restore exit=0
+    00:03 +57: All tests passed!

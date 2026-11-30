@@ -1,0 +1,2 @@
+errors 0 {"name":null}
+then backend/src/guests/guests.service.ts:1402-1406 requiredName(value) does value.trim() on null -> TypeError -> HTTP 500

@@ -1,0 +1,55 @@
+# ARCH-01 read-only measurement, base 05b3ca83c, date 2026-11-30, repo /d/projects/aarast (git reads of 05b3ca83c only)
+
+## legacy roots at 05b3ca83c and at the closure a9815a1f2 (.ts files, lines by wc -l of the blob, controllers)
+admin files=38 lines=6159 controllers=2 closure_files=20
+budget-categories files=5 lines=718 controllers=1 closure_files=4
+catalogs files=6 lines=1745 controllers=1 closure_files=6
+conversations files=12 lines=2740 controllers=1 closure_files=11
+dashboard files=21 lines=4033 controllers=2 closure_files=8
+guests files=13 lines=3912 controllers=2 closure_files=7
+marketplace files=48 lines=8650 controllers=2 closure_files=21
+media files=7 lines=1127 controllers=1 closure_files=8
+money files=8 lines=1478 controllers=2 closure_files=4
+notifications files=5 lines=3004 controllers=1 closure_files=3
+onboarding files=6 lines=559 controllers=1 closure_files=6
+provider-dashboard files=20 lines=3975 controllers=1 closure_files=13
+push files=4 lines=575 controllers=1 closure_files=6
+tasks files=11 lines=1810 controllers=1 closure_files=7
+timeline files=2 lines=228 controllers=1 closure_files=2
+wedding-costs files=14 lines=3412 controllers=2 closure_files=11
+wedding-plans files=8 lines=2457 controllers=2 closure_files=4
+LEGACY ROOTS (17): files=228 lines=46582 controllers=24 closure_files=141
+backend/src/modules: files=361 lines=44532 controllers=9
+all controllers in backend/src: 35 (platform: 2)
+application/ folders under backend/src: 0
+
+## the big files, closure a9815a1f2 -> base 05b3ca83c (wc -l)
+backend/src/modules/identity/internal/auth/auth.service.ts closure=2491 base=3625
+backend/src/wedding-costs/wedding-costs.service.ts closure=1967 base=2655
+backend/src/provider-dashboard/provider-dashboard.service.ts closure=1661 base=2466
+backend/src/notifications/notifications.service.ts closure=1981 base=2324
+backend/src/modules/collaboration/internal/sharing.service.ts closure=3100 base=2865
+
+$ git show 05b3ca83c:ARCHITECTURE.md | grep -n 'union of its'
+25:Platform owns `IdempotencyKey` and `OutboxEvent`. Platform is infrastructure, not a business module. `shared-kernel` is a layer, not a business module. A context is the union of its root folder and `src/modules/<context>`.
+
+$ git show c1f67bd88 -- ARCHITECTURE.md | grep -n 'During migration\|union of its'
+144:-During migration, a context is the union of its legacy roots and
+147:+Platform owns `IdempotencyKey` and `OutboxEvent`. Platform is infrastructure, not a business module. `shared-kernel` is a layer, not a business module. A context is the union of its root folder and `src/modules/<context>`.
+
+$ git show 05b3ca83c:backend/.dependency-cruiser.cjs | sed -n 3,17p
+const businessContexts = [
+  ['identity', ['auth', 'users', 'me', 'contexts']],
+  ['planning', ['wedding-plans', 'onboarding']],
+  ['finance', ['money', 'budget-categories', 'wedding-costs']],
+  ['collaboration', ['sharing', 'contribution-history']],
+  ['tasks', ['tasks']],
+  ['guests', ['guests']],
+  ['marketplace', ['marketplace', 'provider-dashboard']],
+  ['messaging', ['conversations']],
+  ['notifications', ['notifications', 'push']],
+  ['catalog', ['catalogs']],
+  ['media', ['media']],
+  ['insights', ['dashboard', 'timeline']],
+  ['backoffice', ['admin']],
+];

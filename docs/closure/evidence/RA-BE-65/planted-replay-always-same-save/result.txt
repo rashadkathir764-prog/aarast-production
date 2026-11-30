@@ -1,0 +1,47 @@
+== with the planted fault (2026-11-30)
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9181.0805
+
+✖ failing tests:
+
+test at test\local-plan-import.test.ts:29:22
+✖ a replay is the same save only when the stored fingerprint says so (9.9935ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\local-plan-import.test.ts:48:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+rc=1
+== after reverting the fault (git checkout -- backend/src/wedding-plans/wedding-plans.service.ts)
+✔ a local plan's fingerprint is its content, in any order, without its id (3.5484ms)
+✔ a replay is the same save only when the stored fingerprint says so (0.3499ms)
+✔ the import takes as many guests as a plan holds, and bounded tasks and agreements (368.2485ms)
+✔ the import's body is read up to its own limit for a signed-in JSON request (16.0483ms)
+✔ without a session, or not plain JSON, the request goes on to the default parser untouched (0.6499ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8837.8587
+rc=0

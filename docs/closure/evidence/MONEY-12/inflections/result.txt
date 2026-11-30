@@ -1,0 +1,9 @@
+date: 2026-11-30, base 05b3ca83c (backend/src/shared-kernel/copy/banned-words.ar.ts as added by f8c3155d8)
+"ادفع قسطًا كل شهر" -> "ادفع قسطًا كل شهر"   (kept: the singular with tanween)
+"قسطك الأول" -> "قسطك الأول"                 (kept: the singular with a pronoun)
+"قسطه الأخير" -> "قسطه الأخير"               (kept)
+"على قسطين" -> "على قسطين"                   (kept: the dual)
+"أقساطك ثلاثة" -> "دفعاتك ثلاثة"             (replaced)
+"بالأقساط" -> "بالدفعات"                     (replaced)
+"القسط" -> "الدفعة"                          (replaced)
+reading: the plural is held in every form tried; the singular is held only bare or with «ال»/«لل». Four common forms of the word the fix bans reach the reader.

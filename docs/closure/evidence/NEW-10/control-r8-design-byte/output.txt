@@ -1,0 +1,74 @@
+=== npm run -s architecture:imports
+
+✔ no dependency violations found (714 modules, 3229 dependencies cruised)
+
+=== exit 0
+=== npm run -s architecture:ownership
+ownership check passed (0 records)
+=== exit 0
+=== npm run -s architecture:ports
+PASS - architecture ports: forwardRef=0, globals=0, illegal future imports=0, Nest module cycles=0
+=== exit 0
+=== npm run -s architecture:r3
+ERROR - R3 context scan failed
+=== exit 2
+=== npm run -s architecture:r4
+✔ R4 pins its immutable base and exact Planning ownership debt (2.1454ms)
+✔ R4 changed paths are sorted, unique, relative, and byte-exact (0.6401ms)
+✖ R3 accepts only the validated R4 phase handoff without mutating its receipt (344.3782ms)
+✔ R4-to-R9 snapshot paths stay inside the exact manifest fence with rename detection disabled (39.5009ms)
+✔ the strict ownership baseline is exactly R4 base minus one frozen debt (254.2191ms)
+✔ strict R4 requires the complete Planning budget-write boundary (0.4125ms)
+✔ strict R4 removes the Finance delegate and records the exact public contract (2.2948ms)
+✔ R4 owns one writer and exposes one singleton public useExisting alias (4048.3065ms)
+✔ R4 writer delegates one exact update and preserves the original error identity (0.592ms)
+✔ R4 writer isolation rejects dependencies, nested transactions, remapped errors, and extra writes (577.3662ms)
+✔ R4 writer accepts one infrastructure update and rejects an extra infrastructure write (288.4579ms)
+✔ R4 module laws reject wrong internal ownership, duplicate registration, and useClass (461.458ms)
+✔ R4 module laws reject Finance imports of Planning internal sources (137.7957ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7626.0337
+
+✖ failing tests:
+
+test at test\architecture-r4-planning-finance-boundary.test.ts:137:22
+✖ R3 accepts only the validated R4 phase handoff without mutating its receipt (344.3782ms)
+  Error: R8 document content hash is invalid
+      at validateR8Manifest (<wt:wt-t8b>\backend\scripts\architecture\r8-global-module-removal-scan.cjs:402:13)
+      at validateR8GlobalRemovalManifest (<wt:wt-t8b>\backend\scripts\architecture\r3-scope.cjs:458:20)
+      at Object.validateR3Scope (<wt:wt-t8b>\backend\scripts\architecture\r3-scope.cjs:734:42)
+      at TestContext.<anonymous> (<wt:wt-t8b>\backend\test\architecture-r4-planning-finance-boundary.test.ts:240:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+=== exit 1
+=== npm run -s architecture:r5
+PASS - R5 Identity relocation: stage=strict (closed), moves=44
+=== exit 0
+=== npm run -s architecture:r6
+PASS - R6 Sharing OTP transport: stage=strict (closed), concrete-imports=0, transport-consumers=15
+=== exit 0
+=== npm run -s architecture:r7
+ERROR - R7 Collaboration relocation validation failed
+=== exit 2
+=== npm run -s architecture:r8
+ERROR - R8 global removal validation failed
+=== exit 2
+=== npm run -s architecture:r12a
+PASS - R12A Backoffice/Catalog public contracts: stage=strict (closed), dependency=0, ownership=0/0
+=== exit 0
+=== npm run -s architecture:r12b
+PASS - R12B Planning public contracts: stage=strict (closed), dependency=0, documentation=activated, receipts=4, ownership=0/0, approvedSecurityPrerequisite=1
+=== exit 0
+=== npm run -s architecture:r12c
+PASS - R12C zero cross-context dependencies: stage=strict (closed), dependency=0, ownership=0/0
+=== exit 0

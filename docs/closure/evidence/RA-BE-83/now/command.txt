@@ -1,0 +1,2 @@
+cd backend && npm run -s smoke:onboarding-active-plan
+(كل أمر شُغّل على حدة بهذه الصيغة؛ والنتائج ملخصة في result.txt)

@@ -1,0 +1,7 @@
+diff --git a/backend/src/users/planted-retired-root-file.ts b/backend/src/users/planted-retired-root-file.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/users/planted-retired-root-file.ts
+@@ -0,0 +1,2 @@
++// NEW-08 planted fault: a new file in the retired root src/users.
++export const plantedRetiredRootFile = 1;

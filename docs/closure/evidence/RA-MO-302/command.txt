@@ -1,0 +1,8 @@
+القاعدة 05b3ca83c، الإنتاج a3e6fe82d، التاريخ 2026-11-30.
+
+[1] التشغيل المجمّع (شُغّل مرة واحدة لكل البنود، لا أمر لكل بند): انظر الأمر الكامل في evidence/RA-MO-04/batch-files.txt.
+cd mobile && flutter test --no-pub -r json test/money_overview_preview_test.dart ... (102 ملفًا)
+ملفات هذا البند منها: test/features/provider_portal/provider_offline_test.dart
+[2] الطريق (ب) على الحفظ الأب (الجوال): git checkout --detach <fix>^ في worktree مؤقت، ثم git checkout <fix> -- <الاختبارات> ثم:
+    flutter test --no-pub -r expanded test/features/provider_portal/provider_offline_test.dart
+    ثم التراجع: git checkout --detach 05b3ca83c (الـworktree نظيف)

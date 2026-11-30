@@ -1,0 +1,13 @@
+diff --git a/backend/src/guests/rsvp-throttle.ts b/backend/src/guests/rsvp-throttle.ts
+index 2e4b934f4..878e725b7 100644
+--- a/backend/src/guests/rsvp-throttle.ts
++++ b/backend/src/guests/rsvp-throttle.ts
+@@ -11,7 +11,7 @@ import type {
+  * many links in a minute is not cut off from the previews of the others.
+  */
+ export const rsvpLinkTracker: ThrottlerGetTrackerFunction = (req) =>
+-  `${req.ip ?? "unknown"}|${String(req.params?.token ?? "")}`;
++  `${req.ip ?? "unknown"}|${""}`;
+
+ /**
+  * I-1: the per-link window above is keyed by the token, so one address that

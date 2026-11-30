@@ -1,0 +1,5 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a-2 05b3ca83c (backend/node_modules is a junction to the main tree's)
+fault: mutant 11 of the test review: quote-offer-acceptance.ts:103, the in-transaction check that a member who does not see the whole plan accepts only his own request's offer, made never true (!seesWholePlan(planContext) && !planContext && ...); a literal false && was refused by TypeScript (TS18047), so this form is used
+apply: git apply change.patch (in the worktree), then from backend/, one batch run:
+node --test -r ts-node/register test/*.test.ts
+then: git checkout -- . (revert) and the same batch run again

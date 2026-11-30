@@ -1,0 +1,27 @@
+# ARCH-11 read-only measurement, base 05b3ca83c, date 2026-11-30, repo /d/projects/aarast (git reads of 05b3ca83c only)
+
+$ git show 05b3ca83c:ARCHITECTURE_CONSTITUTION.md | grep -n 'current 52 models\|The 76 migrations'
+15:| L01 | Every Prisma model/table has exactly one physical owner. `backend/architecture/ownership-registry.json` maps the current 52 models to the 13 business contexts and platform; Insights owns no table. Root delegates, relations, nested writes, and SQL count as physical access. |
+30:| L16 | Published migrations are immutable. The 76 migrations and migration lock in the proven baseline are pinned by the published-migration gate; a newly approved migration is added and pinned, not used to rewrite history. |
+
+$ git show 05b3ca83c:backend/architecture/ownership-registry.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);let n=0;for(const v of Object.values(r.owners))n+=v.length;console.log('registry models',n)})"
+registry models 78
+
+$ git show 05b3ca83c:backend/architecture/published-migrations.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const m=JSON.parse(s).migrations;console.log('pinned migrations',Array.isArray(m)?m.length:Object.keys(m).length)})"; git ls-tree -d --name-only 05b3ca83c backend/prisma/migrations/ | wc -l  # migration folders at base
+pinned migrations 156
+156
+
+$ git show 05b3ca83c:docs/backend/README.md | grep -n '31 records\|385 records\|52 models and 76 migrations'
+48:are preserved. The dependency baseline is exactly 31 records after retiring
+49:the 58 authorized relocation debts, while ownership remains 385 records / 781
+71:one reappears. R1 keeps 52 models and 76 migrations and changes
+95:lockfile changed. The 22 dependency records and 385 records / 781 occurrences
+
+$ git show 05b3ca83c:ARCHITECTURE.md | grep -n 'core/routing/'
+73:- `core/** -> features/**` imports are forbidden, except route assembly under `core/routing/**`, which may import feature public barrels.
+
+$ git show 05b3ca83c:scripts/check-mobile-boundaries.mjs | grep -n "core/routing"
+888:  'mobile/lib/core/routing/app_router.dart',
+
+$ git show 05b3ca83c:docs/backend/DATABASE.md | grep -n 'exactly 52 models'
+12:and 13 owner files contain exactly 52 models and 41 enums. All 76 migration

@@ -681,6 +681,50 @@ test('recheckArchive diffs output and result.txt', () => {
   assert.ok(has(p, 'only in result.txt: Q-3'));
 });
 
+// ---------- Task 4b: the stored archive script itself (evidence/archive-open-ids/command.txt), run by recheckArchive ----------
+
+// A copy of the repository layout: the real command.txt, an archive made of `archiveMd`, and result.txt = the expected open ids.
+function archiveRepo(archiveMd, expectedOpen) {
+  const root = tmp();
+  const cmd = fs.readFileSync(path.join(here, '..', 'evidence', 'archive-open-ids', 'command.txt'), 'utf8');
+  put(root, 'docs/closure/evidence/archive-open-ids/command.txt', cmd);
+  put(root, 'docs/archive/AUDIT.md', archiveMd);
+  put(root, 'docs/closure/evidence/archive-open-ids/result.txt', expectedOpen.join('\n') + '\n');
+  return path.join(root, 'docs', 'closure');
+}
+
+// the controller's ruling adds these whatever the archive holds
+const RULED_OPEN = ['Q-57', 'Q-61', 'Q-63', 'Q-65', 'Q-68'];
+
+test('archive script: a closed verdict that names a remainder is open, in every phrasing found in the archive', () => {
+  const md = fs.readFileSync(path.join(here, 'fixtures/archive-remainders.md'), 'utf8');
+  const expected = [
+    // «المتبقي (لرشاد)», «لم تُبنَ», «لم يُلمس», «بلا اختبار», «لم يُشغَّل على جوال», «بصراحة… ما زال», «قرار رشاد»,
+    // «الباقي 4 … تُرقّى», «لم يُضف», «تنتظر إعادة الرسم», «قرار منتج لم أخترعه»
+    'RA-FX-01', 'RA-FX-02', 'RA-FX-03', 'RA-FX-04', 'RA-FX-05', 'RA-FX-06', 'RA-FX-07', 'RA-FX-08', 'RA-FX-09', 'RA-FX-10', 'RA-FX-11',
+    'RA-FX-12', // a marker nobody has reviewed keeps the row open (fail closed), even when it only quotes the screen
+    'RA-FX-15', // the second of two rows pasted on one line
+    'Q-901', // a decided question with no status column, read by its verdict: «يبقى لرشاد …»
+    'Q-903', // a question no table classifies and no reviewed list names
+    'RA-FX-21', // a «ما صار» fix row whose text says the picture is not drawn yet
+    'RA-FX-30', // an id written only in prose
+    ...RULED_OPEN,
+  ];
+  // closed: RA-FX-13 (plain fix), RA-FX-14 (its own status, not its neighbour's), Q-40 (an open question the ruling routes
+  // to the requirements matrix), Q-902 (decided and done; the options before the verdict are not read), RA-FX-20 (a fix row)
+  assert.deepEqual(recheckArchive(archiveRepo(md, expected)), []);
+});
+
+test('archive script: a reviewed exemption holds only for the exact text that was reviewed', () => {
+  const real = fs.readFileSync(path.join(here, '..', '..', 'archive', 'RELEASE_AUDIT.md'), 'utf8')
+    .split(/\r?\n/).find((l) => l.startsWith('| RA-MO-185 |'));
+  assert.ok(real, 'the archive holds the RA-MO-185 row');
+  const md = '| المعرّف | الدرجة | البُعد | المشكلة | الحال |\n|---|---|---|---|---|\n' + real + '\n'
+    + '| RA-AD-03 | مانع | وظيفة | نسخة معدّلة | **أُصلحت**: «فعّل» ينتظر أول يوم، بنص غير نص الأرشيف |\n';
+  // RA-MO-185 («مهام مفتوحة» quotes the screen) was judged descriptive and stays closed; RA-AD-03 was judged on other text
+  assert.deepEqual(recheckArchive(archiveRepo(md, ['RA-AD-03', ...RULED_OPEN])), []);
+});
+
 test('recheckArchive says when the stored script is not reproducible', () => {
   const dir = tmp();
   put(dir, 'evidence/archive-open-ids/command.txt', 'just prose, no script\n');

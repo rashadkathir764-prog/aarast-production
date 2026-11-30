@@ -1,0 +1,13 @@
+diff --git a/backend/src/notifications/notifications.service.ts b/backend/src/notifications/notifications.service.ts
+index 71d7acf96..5e07057d4 100644
+--- a/backend/src/notifications/notifications.service.ts
++++ b/backend/src/notifications/notifications.service.ts
+@@ -2241,7 +2241,7 @@ export class NotificationsService implements NotificationsPort {
+   private notificationTypeFilter(value: string | undefined): NotificationType | undefined {
+     const type = this.optionalText(value);
+     if (type === null) return undefined;
+-    if (!(Object.values(NotificationType) as string[]).includes(type)) {
++    if (!(Object.values(NotificationType) as string[]).includes(type) && type.length < 0) {
+       throw new BadRequestException({
+         statusCode: 400,
+         code: "NOTIFICATION_TYPE_UNKNOWN",

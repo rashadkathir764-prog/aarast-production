@@ -1,0 +1,13 @@
+== smoke:booking (ملخص)
+PASS - a blocked day refuses requests until it is unblocked
+PASS - a confirmed booking is reminded a week before, on both sides
+PASS - provider stats: views add up per day, with requests, offers and bookings
+PASS - a cancelled booking frees the provider's day
+PASS - a plan lists its bookings with the provider's name, to its people only
+PASS - a plan's booking request writes the offer's agreement in its money, once
+PASS - booking an offer again brings its cancelled agreement back into the money
+PASS - a booking asked again carries no change left waiting from before
+PASS - once «تم» is said on the day, the booking is neither cancelled nor moved
+PASS - a two-wedding day: three racing confirmations, exactly two win
+PASS - a lowered number keeps the bookings; the database refuses 21
+PASS - a suspension expires the open request, keeps the confirmed ones and tells both (a plan request its owner)

@@ -1,0 +1,26 @@
+# TEST-12 read-only measurement, base 05b3ca83c, date 2026-11-30, repo /d/projects/aarast (git reads of 05b3ca83c only)
+
+$ git show 05b3ca83c:backend/test/prisma-r2-manifest.test.ts | grep -n 'length, 78\|size, 78'
+104:  assert.equal(manifest.modelOrder.length, 78);
+105:  assert.equal(manifest.owners.flatMap((entry) => entry.models).length, 78);
+113:  assert.equal(new Set(manifest.owners.flatMap((entry) => entry.models)).size, 78);
+135:  assert.equal(manifest.modelOrder.length, 78);
+
+$ git show a7e43372d -- backend/test/prisma-r2-manifest.test.ts | grep -E '^[-+].*(77|78)\)'
+-  assert.equal(manifest.modelOrder.length, 77);
+-  assert.equal(manifest.owners.flatMap((entry) => entry.models).length, 77);
++  assert.equal(manifest.modelOrder.length, 78);
++  assert.equal(manifest.owners.flatMap((entry) => entry.models).length, 78);
+-  assert.equal(new Set(manifest.owners.flatMap((entry) => entry.models)).size, 77);
++  assert.equal(new Set(manifest.owners.flatMap((entry) => entry.models)).size, 78);
+-  assert.equal(manifest.modelOrder.length, 77);
++  assert.equal(manifest.modelOrder.length, 78);
+
+$ cat /d/projects/aarast/backend/prisma/schema/*.prisma | grep -c '^model '
+78
+
+$ git grep -c 'skip: lineageOnly' 05b3ca83c -- backend/test | sed 's#^05b3ca83c:##'
+backend/test/architecture-governance-portability.test.ts:2
+backend/test/architecture-r12a-backoffice-catalog-public-contracts.test.ts:2
+backend/test/architecture-r12b-planning-public-contracts.test.ts:13
+backend/test/architecture-r12c-zero-cross-context-dependencies.test.ts:10

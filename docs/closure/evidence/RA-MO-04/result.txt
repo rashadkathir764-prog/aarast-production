@@ -1,0 +1,22 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/core/routing/root_tab_back_scope_test.dart: 4 نجح، 0 فشل، 0 تخطٍّ
+  test/core/routing/aarast_back_button_dispatcher_test.dart: 21 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-04-c24f34684:
+    base=3d00f69f5 fix=c24f34684 src=c24f34684
+    exit=1
+      Compilation failed for testPath=test/core/routing/root_tab_back_scope_test.dart: test/core/routing/root_tab_back_scope_test.dart:74:20: Error: Method not found: 'TabBackStep'.
+      Failed to load "test/core/routing/root_tab_back_scope_test.dart":
+      test/core/routing/root_tab_back_scope_test.dart:118:36: Error: Member not found: 'RootTabBackScope.tab'.
+    +0 -1: Some tests failed.
+    +0 -1: loading test/core/routing/root_tab_back_scope_test.dart [E]
+    test/core/routing/root_tab_back_scope_test.dart:118:36: Error: Member not found: 'RootTabBackScope.tab'.
+    test/core/routing/root_tab_back_scope_test.dart:74:20: Error: Method not found: 'TabBackStep'.
+    00:00 +0 -1: Some tests failed.
+[3] نتيجة الطريق (أ): العيب المزروع يُفشل الاختبار، والتراجع يُنجحه:
+    exit=1
+    +2 -1: a hidden nested tab does not swallow the press on the home [E]
+    +3 -1: Some tests failed.
+    00:00 +3 -1: Some tests failed.
+    after revert dirty=0
+    restore exit=0
+    00:00 +4: All tests passed!

@@ -1,0 +1,10 @@
+date: 2026-11-30, base 05b3ca83c
+exit=0
+public codes accepted: 30; admin sign-in code then: {"status":429,"code":"OTP_LIMIT_PHONE_CEILING"}
+admin sign-in code 10 s after a public code: {"status":429,"code":"OTP_LIMIT_COOLDOWN"}
+✔ probe: a stranger spends the admin number's own day with public sign-in codes (8.2847ms)
+✔ probe: one public code keeps the admin number in its cooldown (0.4526ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+worktree changed files after removing the probe: 0

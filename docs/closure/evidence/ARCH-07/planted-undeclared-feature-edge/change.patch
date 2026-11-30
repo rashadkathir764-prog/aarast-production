@@ -1,0 +1,12 @@
+diff --git a/mobile/lib/features/guests/screens/guest_list_screen.dart b/mobile/lib/features/guests/screens/guest_list_screen.dart
+index 0f4ae2a..5cdb529 100644
+--- a/mobile/lib/features/guests/screens/guest_list_screen.dart
++++ b/mobile/lib/features/guests/screens/guest_list_screen.dart
+@@ -10,6 +10,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
+ import '../../../core/l10n/aarast_text.dart';
+ import '../../../core/forms/aarast_form_draft_store.dart';
+ import '../../../core/forms/aarast_form_success.dart';
++import '../../chat/chat_api.dart' show ChatApi; // ARCH-07 planted: guests has never depended on chat
+ import '../../../core/offline/offline_sync_service.dart';
+ import '../../../core/offline/sync_status.dart';
+ import '../../../core/routing/app_router.dart';

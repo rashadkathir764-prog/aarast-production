@@ -1,0 +1,12 @@
+diff --git a/backend/src/conversations/conversation-policy.ts b/backend/src/conversations/conversation-policy.ts
+index 8dc907a73..be326b602 100644
+--- a/backend/src/conversations/conversation-policy.ts
++++ b/backend/src/conversations/conversation-policy.ts
+@@ -131,6 +131,7 @@ export function customerSideBlockWrite(
+   if (enabled) return blocked ? 'KEEP' : 'WRITE';
+   if (!blocked) return 'KEEP';
+   if (
++    false &&
+     current.customerSideBlockedById !== null &&
+     current.customerSideBlockedById !== actorUserId
+   ) {

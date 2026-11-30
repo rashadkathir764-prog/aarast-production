@@ -1,0 +1,4 @@
+cd backend && node --test -r ts-node/register test/provider-chat-logic.test.ts
+cd backend && node --test -r ts-node/register test/quote-provider-notifications.test.ts
+cd backend && node --test -r ts-node/register test/conversation-lifecycle-locks.test.ts
+(كل أمر شُغّل على حدة بهذه الصيغة؛ والنتائج ملخصة في result.txt)

@@ -1,0 +1,3 @@
+cd backend && node --test -r ts-node/register test/sharing-permission-ceiling.test.ts
+cd backend && node --test -r ts-node/register test/sharing-reinvite-authority.test.ts
+(كل أمر شُغّل على حدة بهذه الصيغة؛ والنتائج ملخصة في result.txt)

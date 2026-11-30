@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/planning/infrastructure/plan-events.repository.ts b/backend/src/modules/planning/infrastructure/plan-events.repository.ts
+index feb980709..5fd923770 100644
+--- a/backend/src/modules/planning/infrastructure/plan-events.repository.ts
++++ b/backend/src/modules/planning/infrastructure/plan-events.repository.ts
+@@ -157,7 +157,7 @@ export function shiftPlanEventDates(
+   return tx.$executeRaw`
+     UPDATE "PlanEvent"
+     SET "date" = "date" + ${days}::int, "version" = "version" + 1, "updatedAt" = NOW()
+-    WHERE "weddingPlanId" = ${weddingPlanId} AND "date" >= ${fromDay}::date`;
++    WHERE "weddingPlanId" = ${weddingPlanId} AND "date" IS NOT NULL OR ${fromDay}::date IS NULL`;
+ }
+
+ /** Account erasure: the erased plans' events go before the plans. */

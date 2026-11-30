@@ -1,0 +1,12 @@
+diff --git a/backend/src/wedding-costs/wedding-costs.service.ts b/backend/src/wedding-costs/wedding-costs.service.ts
+index ff45dfa17..03b47220d 100644
+--- a/backend/src/wedding-costs/wedding-costs.service.ts
++++ b/backend/src/wedding-costs/wedding-costs.service.ts
+@@ -2025,6 +2025,7 @@ export class WeddingCostsService {
+     remaining: Prisma.Decimal,
+   ) {
+     if (
++      true ||
+       status === WeddingCostStatus.PAID ||
+       status === WeddingCostStatus.CANCELLED ||
+       remaining.lte(0)

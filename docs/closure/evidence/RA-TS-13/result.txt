@@ -1,0 +1,6 @@
+# RA-TS-13, 2026-11-30, code 05b3ca83c (branch checkout, no product-code difference)
+cwd d:\projects\aarast\backend -> FAIL - Prisma config merge security
+cwd D:\projects\aarast\backend -> PASS - Prisma config merge security
+scripts/gates.mjs:28: const root = realpathSync.native(join(dirname(fileURLToPath(import.meta.url)), '..'));
+c3fa8daa (2026-11-12): scripts/gates.mjs | 9 ++++--
+-> gates.mjs is fixed; one command run by hand from a lower-case drive still fails on identical code (the archive's remainder is present).

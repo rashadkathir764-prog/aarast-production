@@ -1,0 +1,2 @@
+route (a): planted fault in a detached throwaway worktree at 05b3ca83c (2026-11-30)
+be test/guest-rsvp.test.ts

@@ -1,0 +1,59 @@
+=== npm run -s architecture:imports
+
+✔ no dependency violations found (715 modules, 3229 dependencies cruised)
+
+=== exit 0
+=== npm run -s architecture:ownership
+ownership check passed (0 records)
+=== exit 0
+=== npm run -s architecture:ports
+backend/src/outbox/planted-retired-root-file.ts:1 [retired-platform-root] retired platform root is forbidden
+=== exit 1
+=== npm run -s architecture:r3
+FAIL - R3 contexts: 1 diagnostic(s)
+  inventory-drift backend/src/app.module.ts:1
+=== exit 1
+=== npm run -s architecture:r4
+✔ R4 pins its immutable base and exact Planning ownership debt (4.2419ms)
+✔ R4 changed paths are sorted, unique, relative, and byte-exact (1.2655ms)
+✔ R3 accepts only the validated R4 phase handoff without mutating its receipt (1714.6706ms)
+✔ R4-to-R9 snapshot paths stay inside the exact manifest fence with rename detection disabled (456.2509ms)
+✔ the strict ownership baseline is exactly R4 base minus one frozen debt (2486.1941ms)
+✔ strict R4 requires the complete Planning budget-write boundary (1.5779ms)
+✔ strict R4 removes the Finance delegate and records the exact public contract (88.3133ms)
+✔ R4 owns one writer and exposes one singleton public useExisting alias (22501.102ms)
+✔ R4 writer delegates one exact update and preserves the original error identity (1.436ms)
+✔ R4 writer isolation rejects dependencies, nested transactions, remapped errors, and extra writes (1839.4495ms)
+✔ R4 writer accepts one infrastructure update and rejects an extra infrastructure write (1183.1926ms)
+✔ R4 module laws reject wrong internal ownership, duplicate registration, and useClass (2024.0741ms)
+✔ R4 module laws reject Finance imports of Planning internal sources (703.1748ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40803.233
+=== exit 0
+=== npm run -s architecture:r5
+PASS - R5 Identity relocation: stage=strict (closed), moves=44
+=== exit 0
+=== npm run -s architecture:r6
+PASS - R6 Sharing OTP transport: stage=strict (closed), concrete-imports=0, transport-consumers=15
+=== exit 0
+=== npm run -s architecture:r7
+PASS - R7 Collaboration relocation: stage=strict (closed), source=0, target=18, dependency=0, ownership=0/0
+=== exit 0
+=== npm run -s architecture:r8
+PASS - R8 global removal: stage=strict (closed), globals=0, Prisma=27, missing=0, Realtime=2, duplicates=0, forwardRef=0, cycles=0, dependency=0, ownership=0/0
+=== exit 0
+=== npm run -s architecture:r12a
+PASS - R12A Backoffice/Catalog public contracts: stage=strict (closed), dependency=0, ownership=0/0
+=== exit 0
+=== npm run -s architecture:r12b
+PASS - R12B Planning public contracts: stage=strict (closed), dependency=0, documentation=activated, receipts=4, ownership=0/0, approvedSecurityPrerequisite=1
+=== exit 0
+=== npm run -s architecture:r12c
+PASS - R12C zero cross-context dependencies: stage=strict (closed), dependency=0, ownership=0/0
+=== exit 0

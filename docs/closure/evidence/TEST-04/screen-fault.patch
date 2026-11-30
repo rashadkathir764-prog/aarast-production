@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart b/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
+index 1ea5e4d97..b3c3b3a49 100644
+--- a/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
++++ b/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
+@@ -420,7 +420,7 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
+     // The money tab's verdict writes the same figure, hidden the same way
+     // (moneyCoverFigure): «ينقصك» reads alike on both screens.
+     String figure(Object? amount) =>
+-        moneyCoverFigure(amount, currency: money.currency, hidden: hidden);
++        moneyCoverFigure(amount, currency: money.currency, hidden: false);
+     final coverage = money.coverage;
+     // D113: the home says the verdict as a short tag; the whole sentence is
+     // the money tab's.

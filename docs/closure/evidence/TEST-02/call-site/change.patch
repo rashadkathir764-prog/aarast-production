@@ -1,0 +1,9 @@
+diff --git a/backend/src/marketplace/marketplace.service.ts b/backend/src/marketplace/marketplace.service.ts
+index 1b231d1b..a7b35088 100644
+--- a/backend/src/marketplace/marketplace.service.ts
++++ b/backend/src/marketplace/marketplace.service.ts
+@@ -719,3 +719,3 @@ export class MarketplaceService {
+     return quotes.map((quote) =>
+-      MarketplacePresenter.toQuoteResponse(quote, myQuoteVisibility(quote, moneyHidden)),
++      MarketplacePresenter.toQuoteResponse(quote, true ? FULL_QUOTE_VISIBILITY : myQuoteVisibility(quote, moneyHidden)),
+     );

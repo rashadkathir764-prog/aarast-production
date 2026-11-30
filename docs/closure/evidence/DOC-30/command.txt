@@ -1,0 +1,7 @@
+Route (b), scratch worktree wt-r5 (detached, left clean at 05b3ca83c), 2026-11-30:
+git checkout --detach 4c402c0a6^
+  find docs -type f -empty                -> docs/qa/mobile-test-baseline-linux.txt  (count 1)
+  node scripts/docs-verify.mjs            -> OK errors=0 warnings=9   (no repo gate flags the file)
+git checkout --detach 05b3ca83c
+  find docs -type f -empty                -> (count 0)
+The check that fails at the parent is the ad-hoc command `find docs -type f -empty` (it is not a repo gate); docs-verify passes at both.

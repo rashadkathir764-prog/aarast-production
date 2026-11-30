@@ -1,0 +1,7 @@
+date 2026-11-30; base 05b3ca83c; fix commit c15095df4 (not an ancestor of a3e6fe82d)
+point 1, passes now: batch run (command.txt) "00:07 +146: All tests passed!"; the file alone at 05b3ca83c: "00:00 +5: All tests passed!"
+point 2, route (b): at c15095df4^ with the test from c15095df4: "00:00 +4 -1: Some tests failed."
+  failing: "the build-error screen survives a session switch [E]" (a test-level failure against the old code, not a compile failure)
+point 3: that test is the defect's own case (the build-error screen after a sign-out/session switch).
+not run: a real build error on a device
+note: the batch run covers many items; each item's own file is listed in its own result.txt.

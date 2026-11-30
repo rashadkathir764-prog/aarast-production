@@ -1,0 +1,13 @@
+diff --git a/backend/src/conversations/conversations.service.ts b/backend/src/conversations/conversations.service.ts
+index d9fb897e4..ecd11d98c 100644
+--- a/backend/src/conversations/conversations.service.ts
++++ b/backend/src/conversations/conversations.service.ts
+@@ -414,7 +414,7 @@ export class ConversationsService {
+           tx,
+           currentUser.id,
+           new Date(now.getTime() - 60_000),
+-        )) >= MESSAGES_PER_MINUTE
++        )) >= MESSAGES_PER_MINUTE * 1000
+       ) {
+         throw messageRateLimited();
+       }

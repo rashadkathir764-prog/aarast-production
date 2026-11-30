@@ -1,0 +1,8 @@
+date: 2026-11-30, base 05b3ca83c
+fault: the home's «متاح منها» is the budget less the agreements again (aarast_dashboard_money_card.dart:150 budgetLeftForDisplay -> remainingBudgetForDisplay), the code before 32707c9f8
+== with the planted fault: exit=1; last line: +88 -1: Some tests failed.
+  failed: <scratchpad>/wt-t7a-2/mobile/test/features/wedding_plans/dashboard_money_card_figures_test.dart: the budget's free part is the one the money tab says [E]
+  compile errors: 0
+== the base: exit=0; last line: +89: All tests passed!
+  compile errors: 0
+worktree changed files after revert: 0

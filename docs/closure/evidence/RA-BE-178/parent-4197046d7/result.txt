@@ -1,0 +1,68 @@
+base=c4de6e4e1 (= 4197046d7^) tests-from=4197046d7
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/private-media-opaque-key.test.ts
+✖ RA-BE-178: a new cost-receipt is stored under an opaque segment, not its uploader's id (28.5771ms)
+✖ RA-BE-178: a new chat-image is stored under an opaque segment, not its uploader's id (3.0094ms)
+✖ RA-BE-178: a private key is the opaque shape and nothing else (0.7089ms)
+✔ RA-BE-178: a public image keeps its owner-checked path (2.1808ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 753.9908
+
+✖ failing tests:
+
+test at test\private-media-opaque-key.test.ts:56:26
+✖ RA-BE-178: a new cost-receipt is stored under an opaque segment, not its uploader's id (28.5771ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /user-1/. Input:
+
+  'cost-receipt/user-1/8eb03ec0-ea24-4e80-950a-3d328267109b.jpg'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\private-media-opaque-key.test.ts:70:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'cost-receipt/user-1/8eb03ec0-ea24-4e80-950a-3d328267109b.jpg',
+    expected: /user-1/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at test\private-media-opaque-key.test.ts:56:26
+✖ RA-BE-178: a new chat-image is stored under an opaque segment, not its uploader's id (3.0094ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /user-1/. Input:
+
+  'chat-image/user-1/4d305e16-98de-4a74-8bc8-f0df3ace8917.jpg'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\private-media-opaque-key.test.ts:70:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'chat-image/user-1/4d305e16-98de-4a74-8bc8-f0df3ace8917.jpg',
+    expected: /user-1/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at test\private-media-opaque-key.test.ts:73:22
+✖ RA-BE-178: a private key is the opaque shape and nothing else (0.7089ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (BadRequestException): chat-image/user-1/0b1c2d3e-4f50-4a61-8b72-938495a6b7c8.webp
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\private-media-opaque-key.test.ts:93:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+rc=1

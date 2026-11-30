@@ -1,0 +1,13 @@
+القاعدة 05b3ca83c، الإنتاج a3e6fe82d، التاريخ 2026-11-30.
+
+[1] التشغيل المجمّع (شُغّل مرة واحدة لكل البنود، لا أمر لكل بند): انظر الأمر الكامل في evidence/RA-MO-04/batch-files.txt.
+cd mobile && flutter test --no-pub -r json test/money_overview_preview_test.dart ... (102 ملفًا)
+ملفات هذا البند منها: test/features/finance/local_budget_includes_mahr_test.dart test/features/finance/money_mahr_in_budget_test.dart
+[1ب] خادم (من backend/، من D:/ بعد cd /d/): node --test -r ts-node/register test/budget-includes-mahr.test.ts
+[1ب] خادم (من backend/، من D:/ بعد cd /d/): node --test -r ts-node/register test/money-plan-fixtures.test.ts
+[2] الطريق (ب) على الحفظ الأب (الجوال): git checkout --detach <fix>^ في worktree مؤقت، ثم git checkout <fix> -- <الاختبارات> ثم:
+    flutter test --no-pub -r expanded test/features/finance/local_budget_includes_mahr_test.dart test/features/finance/money_mahr_in_budget_test.dart
+    ثم التراجع: git checkout --detach 05b3ca83c (الـworktree نظيف)
+[3] الطريق (ب) على الحفظ الأب (الخادم): git checkout --detach <fix>^ في worktree مؤقت، ثم git checkout <fix> -- <الاختبارات> ثم:
+    node --test -r ts-node/register test/budget-includes-mahr.test.ts test/money-plan-fixtures.test.ts
+    ثم التراجع: git checkout --detach 05b3ca83c (الـworktree نظيف)

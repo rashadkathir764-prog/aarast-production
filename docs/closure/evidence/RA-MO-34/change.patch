@@ -1,0 +1,12 @@
+diff --git a/mobile/lib/features/guests/providers/guests_provider.dart b/mobile/lib/features/guests/providers/guests_provider.dart
+index 03f6a79f3..d8285ea0d 100644
+--- a/mobile/lib/features/guests/providers/guests_provider.dart
++++ b/mobile/lib/features/guests/providers/guests_provider.dart
+@@ -214,6 +214,7 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
+         created.addAll(result.created);
+         refused.addAll(result.refused);
+         reason ??= result.reason;
++        if (result.refused.isNotEmpty) break;
+         _guests = [...result.created, ..._guests];
+         _importProgress = (done: end, total: people.length);
+         notifyListeners();

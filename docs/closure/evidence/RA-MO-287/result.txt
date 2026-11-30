@@ -1,0 +1,14 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/features/marketplace/provider_service_gallery_test.dart: 3 نجح، 0 فشل، 0 تخطٍّ
+  backend test/provider-portfolio.test.ts: ℹ tests 8 ℹ pass 8 ℹ fail 0
+[2] نتيجة الطريق (ب) RA-MO-287-8550e7e2d:
+    base=29dded25c fix=8550e7e2d src=8550e7e2d
+    exit=1
+    +0 -1: a saved portfolio replaces his photos and p35's line is read again [E]
+    +0 -2: the server's refusals reach him in his words [E]
+    +1 -2: Some tests failed.
+    00:00 +1 -2: Some tests failed.
+[3] نتيجة الطريق (ب) RA-MO-287-be-8550e7e2d:
+    base=29dded25c fix=8550e7e2d src=8550e7e2d
+    exit=1
+    test/provider-portfolio.test.ts(12,3): error TS2305: Module '"../src/modules/marketplace/public/provider-portfolio"' has no exported member 'splitPortfolioRemovals'.

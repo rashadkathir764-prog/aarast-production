@@ -1,0 +1,14 @@
+date: 2026-11-30, base 05b3ca83c
+fault: the plan erasure no longer calls the database's history eraser (collaboration-erasure.service.ts:18-25 removed), the code before 0043ffd3a
+== with the planted fault
+smoke:account-deletion exit=1 passes=29 fails=0
+  Overall Result: FAIL
+  Error: FAIL: the erased plan's history holds no event: no title, no amount
+  last:     at async main (<scratchpad>\wt-t7a-3\backend\scripts\smoke\account-deletion-smoke.ts:636:5)
+  last: ERROR - node.exe exited with 1.
+== the base (no change)
+smoke:account-deletion exit=0 passes=64 fails=0
+  Overall Result: PASS
+  last: PASS - provider deletion does not remove another unowned business
+  last: Overall Result: PASS
+worktree changed files after revert: 0

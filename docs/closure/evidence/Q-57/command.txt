@@ -1,0 +1,6 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a-2 05b3ca83c (prepared by the controller), flutter pub get --offline once in mobile/
+fault: a bride's phone goes to the provider by default again (quote_request_screen.dart:82 the default made true for every plan), the behaviour before abe7413d0
+apply: the change in change.patch, then from mobile/, one run of the named files:
+flutter test --no-pub test/features/marketplace/quote_request_screen_test.dart
+then: git checkout -- <the changed files> (revert) and the same command again
+runner: t7a-msc/flutter.sh (scratchpad); logs kept there

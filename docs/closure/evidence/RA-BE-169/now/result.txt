@@ -1,0 +1,23 @@
+== provider-chat-logic
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)
+
+== quote-provider-notifications
+ℹ tests 17
+ℹ pass 17
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)
+
+== conversation-lifecycle-locks
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)

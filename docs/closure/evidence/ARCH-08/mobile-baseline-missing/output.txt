@@ -1,0 +1,3 @@
+=== node scripts/check-mobile-boundaries.mjs --strict
+mobile boundary configuration error
+=== exit 2

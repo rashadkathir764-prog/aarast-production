@@ -1,0 +1,28 @@
+# Does `docker compose up -d` stop the running backend before the new
+# release's migrate one-shot has succeeded? The shape of deploy/aws/compose.yml
+# (backend depends_on migrate: service_completed_successfully, image tag per
+# release, pull_policy: never), with sh stand-ins for both programs.
+name: aarast-migreh-${REHEARSAL_ID:?REHEARSAL_ID is required}-order
+
+services:
+  migrate:
+    image: aarast-migreh-app:${AARAST_RELEASE:?AARAST_RELEASE is required}
+    pull_policy: never
+    restart: "no"
+    entrypoint: ["sh", "-ec"]
+    command: ["echo migrate $${REL} start; sleep 5; echo migrate $${REL} exit $${MIGRATE_EXIT}; exit $${MIGRATE_EXIT}"]
+    environment:
+      REL: ${AARAST_RELEASE}
+      MIGRATE_EXIT: ${MIGRATE_EXIT:-0}
+
+  backend:
+    image: aarast-migreh-app:${AARAST_RELEASE}
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: ["sh", "-ec"]
+    command: ["echo backend $${REL} serving; exec sleep 100000"]
+    environment:
+      REL: ${AARAST_RELEASE}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully

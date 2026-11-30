@@ -1,0 +1,22 @@
+القاعدة 05b3ca83c، الإنتاج a3e6fe82d، التاريخ 2026-11-30.
+
+[1] التشغيل المجمّع (شُغّل مرة واحدة لكل البنود، لا أمر لكل بند): انظر الأمر الكامل في evidence/RA-MO-04/batch-files.txt.
+cd mobile && flutter test --no-pub -r json test/money_overview_preview_test.dart ... (102 ملفًا)
+ملفات هذا البند منها: test/offline/changed_elsewhere_test.dart test/offline/changed_elsewhere_delete_test.dart test/features/finance/delete_changed_elsewhere_test.dart test/core/offline/offline_status_widgets_test.dart
+[1ب] خادم (من backend/، من D:/ بعد cd /d/): node --test -r ts-node/register test/changed-elsewhere.test.ts
+[1ب] خادم (من backend/، من D:/ بعد cd /d/): node --test -r ts-node/register test/delete-changed-elsewhere.test.ts
+[2] الطريق (ب) على الحفظ الأب (الجوال): git checkout --detach <fix>^ في worktree مؤقت، ثم git checkout <fix> -- <الاختبارات> ثم:
+    flutter test --no-pub -r expanded test/offline/changed_elsewhere_delete_test.dart test/features/finance/delete_changed_elsewhere_test.dart
+    ثم التراجع: git checkout --detach 05b3ca83c (الـworktree نظيف)
+[3] الطريق (ب) على الحفظ الأب (الجوال): git checkout --detach <fix>^ في worktree مؤقت، ثم git checkout <fix> -- <الاختبارات> ثم:
+    flutter test --no-pub -r expanded test/offline/changed_elsewhere_test.dart
+    ثم التراجع: git checkout --detach 05b3ca83c (الـworktree نظيف)
+[4] الطريق (ب) على الحفظ الأب (الجوال): git checkout --detach <fix>^ في worktree مؤقت، ثم git checkout <fix> -- <الاختبارات> ثم:
+    flutter test --no-pub -r expanded test/core/offline/offline_status_widgets_test.dart
+    ثم التراجع: git checkout --detach 05b3ca83c (الـworktree نظيف)
+[5] الطريق (ب) على الحفظ الأب (الخادم): git checkout --detach <fix>^ في worktree مؤقت، ثم git checkout <fix> -- <الاختبارات> ثم:
+    node --test -r ts-node/register test/changed-elsewhere.test.ts
+    ثم التراجع: git checkout --detach 05b3ca83c (الـworktree نظيف)
+[6] الطريق (ب) على الحفظ الأب (الخادم): git checkout --detach <fix>^ في worktree مؤقت، ثم git checkout <fix> -- <الاختبارات> ثم:
+    node --test -r ts-node/register test/delete-changed-elsewhere.test.ts
+    ثم التراجع: git checkout --detach 05b3ca83c (الـworktree نظيف)

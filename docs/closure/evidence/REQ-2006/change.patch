@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/finance/infrastructure/money-picture.ts b/backend/src/modules/finance/infrastructure/money-picture.ts
+index 76355cba..6c697a62 100644
+--- a/backend/src/modules/finance/infrastructure/money-picture.ts
++++ b/backend/src/modules/finance/infrastructure/money-picture.ts
+@@ -563,7 +563,7 @@ export function summarizeFunding(
+     }
+   }
+   const total = received.plus(pledged);
+-  const unspent = received.minus(spent.paidByOwner).minus(loanRepaid);
++  const unspent = received.minus(spent.paidByOwner); // PLANTED (REQ-2006): loan repayments no longer leave «معك»
+   const inHand = unspent.gt(0) ? unspent : zero();
+   return {
+     total: total.toString(),

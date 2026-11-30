@@ -1,0 +1,11 @@
+diff --git a/backend/src/modules/notifications/infrastructure/notifications.repository.ts b/backend/src/modules/notifications/infrastructure/notifications.repository.ts
+index 19ae2f90..40ac5235 100644
+--- a/backend/src/modules/notifications/infrastructure/notifications.repository.ts
++++ b/backend/src/modules/notifications/infrastructure/notifications.repository.ts
+@@ -254,5 +254,5 @@ export class NotificationsRepository {
+   tryLockDueScheduler(tx: Prisma.TransactionClient) {
+     return tx.$queryRaw<Array<{ locked: boolean }>>`
+-      SELECT pg_try_advisory_xact_lock(20260711, 3) AS locked
++      SELECT pg_try_advisory_xact_lock(20260711, 4) AS locked
+     `;
+   }

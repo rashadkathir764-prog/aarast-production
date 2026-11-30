@@ -1,0 +1,6 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a-3 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's; backend/.env copied from the main tree, never printed, removed after)
+fault: the plan erasure no longer calls the database's history eraser (collaboration-erasure.service.ts:18-25 removed), the code before 0043ffd3a
+apply: the change in change.patch, then from backend/:
+npm run -s smoke:account-deletion
+then: git checkout -- <the changed files> (revert) and npm run -s smoke:account-deletion again
+the managed runner creates and drops its own database and bucket per run (run-isolated-smoke.js); runner: smoke.sh (scratchpad), logs kept there

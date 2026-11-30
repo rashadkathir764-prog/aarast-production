@@ -1,0 +1,18 @@
+=== cd backend && node --test -r ts-node/register test/scheduler-lock.test.ts
+[33m[Nest] 416  - [39m11/30/2026, 9:31:28 AM [33m   WARN[39m [38;5;3m[IdempotencyCleanupScheduler] [39m[33mDetected 2 ambiguous idempotency tombstone(s)[39m
+[32m[Nest] 416  - [39m11/30/2026, 9:31:28 AM [32m    LOG[39m [38;5;3m[IdempotencyCleanupScheduler] [39m[32mRemoved 3 expired idempotency key(s)[39m
+[33m[Nest] 416  - [39m11/30/2026, 9:31:28 AM [33m   WARN[39m [38;5;3m[IdempotencyCleanupScheduler] [39m[33mDetected 2 ambiguous idempotency tombstone(s)[39m
+[32m[Nest] 416  - [39m11/30/2026, 9:31:28 AM [32m    LOG[39m [38;5;3m[IdempotencyCleanupScheduler] [39m[32mRemoved 3 expired idempotency key(s)[39m
+✔ idempotency cleanup skips work when another replica owns the lock (1.1463ms)
+✔ idempotency cleanup deletes only expired completed keys while holding the lock (2.0321ms)
+✔ C-1: idempotency cleanup measures reservations left open for more than an hour (0.3362ms)
+✔ scheduled jobs use distinct PostgreSQL advisory lock namespaces (5.802ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2273.8995
+=== exit 0

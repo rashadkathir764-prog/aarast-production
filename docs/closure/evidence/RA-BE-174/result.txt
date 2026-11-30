@@ -1,0 +1,10 @@
+WITH FAULT:
+✖ RA-BE-174: the link closes seven days after the wedding, and a plan with no date keeps it (5.9178ms)
+ℹ pass 37
+ℹ fail 1
+✖ failing tests:
+✖ RA-BE-174: the link closes seven days after the wedding, and a plan with no date keeps it (5.9178ms)
+
+REVERTED (worktree status: clean):
+ℹ pass 38
+ℹ fail 0

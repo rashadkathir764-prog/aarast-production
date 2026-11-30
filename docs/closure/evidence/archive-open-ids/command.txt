@@ -2,29 +2,45 @@
 # Base: branch phase/audit-remediation-2026-11-29 (files are read-only archive records).
 # Command (the script text is below; it reads each table by its header row, never by column position):
 #   python -I -X utf8 archive_open.py D:/projects/aarast > docs/closure/evidence/archive-open-ids/result.txt
-#   (result.txt is stored with LF line endings; 232 ids = 227 from the pass + 5 added by the ruling below)
+#   (result.txt is stored with LF line endings; 307 ids = 302 from the pass + 5 added by the ruling below)
 # Closed patterns: the first marker in the status text must be one of
 #   أُصلح / أُصلحت / أصلح, مغلق / أُغلق / أُغلقت, نُفّذ / نُفّذت, closed, fixed, مُصلَح, وُجد مُصلَحًا
 #   synonyms added, matched as whole words only: ليس عيبًا, ليس خللًا, ولا تغيير, لم يثبت, سقط
 # Open overrides: a partial fix as the first marker (أُصلح جزئيًا/نصفه/أغلبها/الأول ...), **مفتوحة**, ينتظر قرارًا, لم يُنفَّذ, لم يبدأ,
-#   and a closed verdict whose text also contains a remainder marker anywhere:
-#   مفتوح: , **مفتوح, لم يُنفَّذ, لم يُبنَ, يبقى, باقٍ, نصفها أُصلح, لم يُسدّ, قرار لرشاد, الباقي مفتوح, ونصفه سؤال.
+#   and a closed verdict whose text carries a remainder marker anywhere. Since Task 4b (2026-11-30) the markers are matched on the
+#   bare text (Arabic marks and tatweel removed) and by root in any inflection, not as an exact list of spellings:
+#   بقي/يبقى/باقٍ/الباقي/بقية/المتبقي, لم + any verb, ما زال/لا يزال, ينتظر, رشاد, مفتوح, مؤجل, لاحقًا/بعد النشر, جزئي, نصف, ناقص,
+#   غير مكتمل/مختبر/..., بلا اختبار/تحقق, قرار منتج, بصراحة/توصيتي, خارج هذا, todo/pending/... .
+#   A row whose every marker a reader judged descriptive is exempted by the fingerprint of its exact text (REVIEWED_NOT_REMAINDER,
+#   judgments in remainder-audit.md); a changed row loses the exemption and is open again (fail closed).
 #   A status with no closed word (اكتُشفت, مراجع, empty, —) is open.
 # Row reading: a row wider or shorter than its header takes its LAST cell as status when the status column is the header's last;
 #   after a non-table line the header is "stale" and a row is read only when the status column is last (a row of another table is skipped).
+#   Since Task 4b: two rows pasted on one line («… || RA-BE-47 | …») are read as two rows; a table with no status column is read by
+#   its verdict column («الخيارات…» from the verdict on, or «ما صار» as a fix record), only for ids that no status table holds.
+# Coverage (Task 4b): every id written anywhere in the archive is accounted for. An id no table classifies is printed as open unless
+#   NOT_ITEMS names the reason it is not an open item (questions routed by the ruling below, prose fix records, mentions).
 # The last row for an id (files in alphabetical order, then line order) decides.
 # Ruling (controller, fix round 1): Q-57, Q-61, Q-63, Q-65, Q-68 have no status column in DESIGN_STATUS.md and are added as open
 #   (Q-61, Q-63, Q-68 wait for information from the owner per D127; Q-57 and Q-65 are decided fixes never verified).
 #   The rest of Q-28 to Q-74 go to the requirements matrix of Task 12.
+# Task 4b (2026-11-30): the first pass took «المتبقي» and every remainder spelling outside its exact list as closed, and never read
+#   tables without a status column, so it dropped RA-OP-21, Q-52 and others. The inventory with one judgment per row is in
+#   remainder-audit.md, the ids this pass adds are in missed-ids.txt, the red and green test runs are in fix-test.txt.
 #
 # ---- archive_open.py ----
 #!/usr/bin/env python3
 # Lists the ids (RA-*, J<n>-<nn>, Q-<n>) in docs/archive/*.md whose LAST status is not closed.
 # Each markdown table is read by its header row; the status column is the one whose header starts with «الحال».
 # A row shorter than its header takes its last cell as the status when the status column is the header's last.
+# A table with no status column is read by its verdict column («الخيارات…» from the verdict on, or «ما صار»), and only
+# for ids that no status table holds. Two rows pasted on one line («… || RA-BE-47 | …») are read as two rows.
+# Every id written anywhere in the archive is accounted for: an id that no table classifies is printed as open,
+# unless NOT_ITEMS names it with the reason it is not an open item (fail closed).
 # Run:  python -I -X utf8 archive_open.py <repo-root>            prints the open ids, one per line
 #       python -I -X utf8 archive_open.py <repo-root> --detail   prints id<TAB>file:line<TAB>decision<TAB>status
 import glob
+import hashlib
 import os
 import re
 import sys
@@ -43,11 +59,94 @@ CLOSED_WORDS = '|'.join([FIXWORD, 'مغلق', 'closed', 'fixed', 'مُصلَح',
     '(?<![' + AR + '])' + w + '(?![' + AR + '])' for w in ('ليس عيبًا', 'ليس خللًا', 'ولا تغيير', 'لم يثبت', 'سقط')
 ])
 MARKER_RE = re.compile('(?P<partial>' + PARTIAL_FIX + '|' + PARTIAL_WORDS + ')|(?P<closed>' + CLOSED_WORDS + ')', re.I)
-# a closed verdict is still open when a later marker says the rest remains
+# where a decision cell («الخيارات…») starts saying what was decided or done
+VERDICT_START_RE = re.compile('حُسم|أجاب رشاد|' + CLOSED_WORDS, re.I)
+
+# A closed verdict is still open when its text says something remains. Matching runs on the bare text (Arabic marks and
+# tatweel removed) and by root in any inflection, so «المتبقي»، «باقٍ»، «لم تُبنَ»، «لم يُلمس» and «ما زال» all match
+# without listing each spelling. A row that carries such a marker stays open unless REVIEWED_NOT_REMAINDER holds the
+# fingerprint of its exact text: a reader judged every marker in it descriptive (remainder-audit.md). A changed row
+# loses its exemption and is open again.
+DIAC_RE = re.compile('[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]')
+L = '\u0621-\u064a'  # bare Arabic letters
+LB = '(?<![' + L + '])'
+PRE = '(?:[وفبلك]|ال|وال|بال|فال|لل|كال)?'
 REMAINDER_RE = re.compile('|'.join([
-    r'الباقي مفتوح', r'\*\*باقٍ', r'المخرج لم يُبنَ', r'ونصفه سؤال',
-    r'مفتوح:', r'\*\*مفتوح', r'لم يُنفَّذ', r'لم يُنفذ', r'لم يُبنَ', r'يبقى', r'باقٍ', r'نصفها أُصلح', r'لم يُسدّ', r'قرار لرشاد',
+    LB + PRE + r'(?:بقي|بقيت|بقيا|يبقى|تبقى|يبقي|تبقي|يبقيان|تبقيان|نبقي|أبقى|أبقي|تبقت|بقية|بقيه|باق(?!ة|ات)|متبق)',
+    LB + r'[وف]?لم\s+[' + L + ']',
+    LB + r'[وف]?(?:ما\s*زال|مازال|لا\s*يزال|لا\s*تزال|لا\s*زال)',
+    LB + PRE + r'(?:ينتظر|تنتظر|بانتظار)',
+    LB + PRE + r'رشاد',
+    r'مفتوح', LB + PRE + r'(?:مؤجل|مرجأ|أرجئ)', r'(?:لاحقا|فيما\s+بعد|مستقبلا|بعد\s+النشر|بعد\s+الإصدار)',
+    r'جزئي', LB + PRE + r'نصف', r'ناقص', r'غير\s+(?:مكتمل|منفذ|مختبر|مجرب|مفعل|مبني|محسوم|محدد|مملوء)',
+    LB + r'(?:بلا|لا|بدون|دون)\s+(?:اختبار|تحقق|فحص|تجربة)',
+    r'قرار\s+(?:منتج|المالك|لاحق)', r'(?:بصراحة|توصيتي)', r'خارج\s+(?:هذا|هذه|النطاق)',
+    r'(?i:\b(?:todo|tbd|remaining|pending|not\s+yet|deferred|follow-?up|untested|unverified|skipped)\b)',
 ]))
+# id -> fingerprint of the exact status text whose every remainder marker was judged descriptive (remainder-audit.md)
+REVIEWED_NOT_REMAINDER = {
+    'Q-2': 'be7be7cf38', 'Q-9': '1b8489810f', 'Q-28': '1effe00f6c', 'Q-31': '3bce76d960', 'Q-39': '8eb108b0d4',
+    'Q-50': '48e3463225', 'RA-AD-03': '691292e0dd', 'RA-AD-04': '7829c86cd6', 'RA-AD-05': '3d227f82a7',
+    'RA-AD-06': '59449c5bf2', 'RA-AD-11': 'f0de2ff8b9', 'RA-AD-16': 'a627678ece', 'RA-AD-19': '1260348e54',
+    'RA-BE-01': 'e430d3996b', 'RA-BE-05': '78ff7b9cf1', 'RA-BE-06': '58ba2d9fc2', 'RA-BE-14': '96a714050d',
+    'RA-BE-15': 'f7f8f2686d', 'RA-BE-17': '677bf1e0c2', 'RA-BE-18': '5e8884137a', 'RA-BE-24': '3372620496',
+    'RA-BE-32': '3e880914c7', 'RA-BE-33': '21fc61ec1d', 'RA-BE-36': 'e67d21a172', 'RA-BE-39': '5ea36e9847',
+    'RA-BE-42': '44647188c4', 'RA-BE-47': '9ec06b0fd2', 'RA-BE-48': '810ff1f350', 'RA-BE-51': '8b88581d46',
+    'RA-BE-56': '487ee935be', 'RA-BE-67': 'a6bb76a83c', 'RA-BE-69': '3a988c2a4a', 'RA-BE-71': '38fee0bc99',
+    'RA-BE-73': 'd90e30a576', 'RA-BE-76': '97bbf8a348', 'RA-BE-80': 'fb5f90654b', 'RA-BE-86': '43f7b62316',
+    'RA-BE-95': '744c34ed23', 'RA-BE-97': '361a02d474', 'RA-BE-98': 'c1cb5209a8', 'RA-BE-110': '3f92a0d1c8',
+    'RA-BE-111': '354608dd00', 'RA-BE-113': 'e4135eea8a', 'RA-BE-114': '5138dd1718', 'RA-BE-123': '6d7db7b1cf',
+    'RA-BE-128': '97891d8bc4', 'RA-BE-130': '1507482632', 'RA-BE-132': '5a7a571ebe', 'RA-BE-133': '20e47563ba',
+    'RA-BE-135': '07bb7fa860', 'RA-BE-136': 'bdebfcae9c', 'RA-BE-142': '3d30619fcc', 'RA-BE-144': '8a09c925d4',
+    'RA-BE-154': '9c461fea87', 'RA-BE-156': '092791caa0', 'RA-BE-157': '5bce8d128b', 'RA-BE-162': 'ec1b2380b4',
+    'RA-BE-166': '6d6d726e79', 'RA-BE-167': 'eb107622c4', 'RA-BE-173': 'ba94e7b400', 'RA-BE-175': 'a06f686f19',
+    'RA-MO-14': 'c88caae10e', 'RA-MO-16': 'c608e43748', 'RA-MO-19': '63dfbe2a8b', 'RA-MO-26': 'da57e41540',
+    'RA-MO-31': 'd35313fc64', 'RA-MO-32': 'db55bee8a6', 'RA-MO-33': '79680b604f', 'RA-MO-42': '3b4c32aaea',
+    'RA-MO-43': 'e7712acddf', 'RA-MO-45': '7274373600', 'RA-MO-46': '58bedab8e7', 'RA-MO-47': '3c0bdd7bf1',
+    'RA-MO-48': '6b4f95a1e1', 'RA-MO-52': '8c9ef18371', 'RA-MO-55': '1869a63b60', 'RA-MO-57': 'f24a93a971',
+    'RA-MO-58': '4fe21dc8d5', 'RA-MO-66': 'b39c35b3de', 'RA-MO-90': 'e8ccf38fb5', 'RA-MO-99': '8db3641158',
+    'RA-MO-107': '20d5d99287', 'RA-MO-110': 'f89dff4a89', 'RA-MO-115': '0cef6a130c', 'RA-MO-130': '8ced5b17b4',
+    'RA-MO-138': 'ae05378da5', 'RA-MO-141': '2d0495abfd', 'RA-MO-144': 'b41292f3c6', 'RA-MO-145': '6415498f4a',
+    'RA-MO-150': 'c5bf122e5d', 'RA-MO-156': '7377b27047', 'RA-MO-166': '40ebb6141c', 'RA-MO-170': '23dedb5c74',
+    'RA-MO-173': '1777f14a09', 'RA-MO-180': '3b6ffc3eb9', 'RA-MO-182': 'c486996de6', 'RA-MO-183': '3646193750',
+    'RA-MO-185': '432b7aeba3', 'RA-MO-199': '928ec44c6e', 'RA-MO-201': '97e0920abe', 'RA-MO-203': '11135b42f6',
+    'RA-MO-207': '9c7174959c', 'RA-MO-220': 'd85d7bde7e', 'RA-MO-225': 'a592230e97', 'RA-MO-230': '19d5c6d858',
+    'RA-MO-250': '82f4617d39', 'RA-MO-253': '7c5cd15f0c', 'RA-MO-255': 'bf496715e6', 'RA-MO-257': 'aba4205dc2',
+    'RA-MO-261': 'f9fe4bd956', 'RA-MO-271': '5893381925', 'RA-MO-273': '8ffbbcbb68', 'RA-MO-275': 'b1cf7f5a3e',
+    'RA-MO-276': '0ba78bd7fc', 'RA-MO-286': 'f243c332de', 'RA-MO-289': 'fce2b978b9', 'RA-MO-297': 'cae2ed321e',
+    'RA-MO-298': '219bc48b4d', 'RA-MO-308': '82f8f046c5', 'RA-MO-309': '0e9922b027', 'RA-MO-325': 'c72946da93',
+    'RA-MO-335': '7adab0e3fb', 'RA-MO-346': '800369fcad', 'RA-MO-347': '4fb4f05b52', 'RA-MO-350': '6a28a2be13',
+    'RA-MO-352': '5173c2e408', 'RA-MO-358': '673b8995e1', 'RA-ST-04': 'c0b45dcb2a', 'RA-ST-05': '414c738f2e',
+    'RA-TS-04': 'b4360e2c1c', 'RA-TS-06': 'dba491a251', 'RA-TS-07': '6a2aecbb40', 'RA-TS-15': '69c89f286a',
+    'RA-TS-17': '6ab2698eae', 'RA-TS-25': '8d56429d76', 'RA-TS-28': '0b0e7abb16',
+}
+# Ids the tables cannot classify, each judged by hand (remainder-audit.md) as not an open archive item.
+# Any other unclassified id is printed as open.
+Q_ROUTED = 'question with no verdict: the requirements matrix (ruling above)'
+NOT_ITEMS = {
+    'Q-30': Q_ROUTED, 'Q-32': Q_ROUTED, 'Q-40': Q_ROUTED, 'Q-41': Q_ROUTED, 'Q-46': Q_ROUTED, 'Q-47': Q_ROUTED,
+    'Q-48': Q_ROUTED, 'Q-53': Q_ROUTED, 'Q-54': Q_ROUTED, 'Q-55': Q_ROUTED, 'Q-56': Q_ROUTED, 'Q-58': Q_ROUTED,
+    'Q-59': Q_ROUTED, 'Q-60': Q_ROUTED, 'Q-62': Q_ROUTED, 'Q-64': Q_ROUTED, 'Q-66': Q_ROUTED, 'Q-67': Q_ROUTED,
+    'Q-69': Q_ROUTED, 'Q-70': Q_ROUTED, 'Q-71': Q_ROUTED, 'Q-72': Q_ROUTED, 'Q-73': Q_ROUTED, 'Q-74': Q_ROUTED,
+    'Q-15': 'dropped: the server limit of D86 settles it (RA-MO-113)',
+    'J1-13': 'mentioned inside the RA-BE-64 row as an earlier journey finding',
+    'J1-19': 'became RA-BE-02',
+    'J2-04': 'the invite text: decided in Q-37 and built in RA-BE-156',
+    'J2-13': 'an earlier decision quoted in a review list (the invite life is extended on purpose)',
+    'RA-BE-194': 'prose fix record in section 1.5; the sixteen walks passed after it',
+    'RA-MO-373': 'prose fix record in section 1.5; the sixteen walks passed after it',
+    'RA-MO-318': 'prose fix section: fixed, four field tests and a walk on two devices',
+    'RA-OP-19': 'prose fix section: fixed, the test 1/1 and the suite 12/12',
+    'RA-OP-20': 'prose fix section; its remainder (walks after the change) was answered by section 1.5 (sixteen walks passed)',
+}
+
+
+def bare(text):
+    return DIAC_RE.sub('', text)
+
+
+def fingerprint(status):
+    return hashlib.sha1(bare(status).encode('utf-8')).hexdigest()[:10]
 
 
 def cells(line):
@@ -76,17 +175,27 @@ def first_marker_closed(status):
     return bool(m and m.group('closed'))
 
 
-def is_closed(status):
-    return first_marker_closed(status) and not REMAINDER_RE.search(status)
+def remainder_open(status, id_=None):
+    # the text carries a remainder marker that no reader has judged descriptive
+    return bool(REMAINDER_RE.search(bare(status))) and REVIEWED_NOT_REMAINDER.get(id_) != fingerprint(status)
 
 
-def partly_open(status):
+def is_closed(status, id_=None, fix_record=False):
+    # fix_record: a row of a «ما كان | ما صار» table, a fix by its nature
+    return (fix_record or first_marker_closed(status)) and not remainder_open(status, id_)
+
+
+def partly_open(status, id_=None):
     # the verdict reads closed but the same text says a part is still open
-    return first_marker_closed(status) and bool(REMAINDER_RE.search(status))
+    return first_marker_closed(status) and remainder_open(status, id_)
+
+
+ROW_JOIN_RE = re.compile(r'\|\|(?=\s*(?:RA-[A-Z]+-\d+|J\d+-\d+|Q-\d+)\s*\|)')
 
 
 def collect(root):
-    recs = {}  # id -> list of (file, line, status, header, row)
+    recs = {}  # id -> list of (file, line, status, header, row, fix_record)
+    verdict = {}  # the same, from tables with no status column (used only for ids no status table holds)
     for path in sorted(glob.glob(os.path.join(root, 'docs', 'archive', '*.md'))):
         name = os.path.basename(path)
         lines = open(path, encoding='utf-8').read().split('\n')
@@ -96,28 +205,52 @@ def collect(root):
             if not line.startswith('|'):
                 stale = True
                 continue
-            c = cells(line)
             if i == 0 or not lines[i - 1].startswith('|'):
                 nxt = cells(lines[i + 1]) if i + 1 < len(lines) and lines[i + 1].startswith('|') else []
                 if nxt and is_sep(nxt):
-                    hdr = c
+                    hdr = cells(line)
                     stale = False
                     continue
-            if is_sep(c) or hdr is None:
-                continue
-            sc = [j for j, h in enumerate(hdr) if h.startswith('الحال')]
-            if not sc:
-                continue
-            j = sc[0]
-            if j == len(hdr) - 1:
-                status = c[-1]  # shorter or wider than the header: the status stays the last cell
-            elif stale or j >= len(c):
-                continue
-            else:
-                status = c[j]
-            for id_ in ID_RE.findall(c[0]):
-                recs.setdefault(id_, []).append((name, i + 1, status, hdr, c))
+            for part in ROW_JOIN_RE.split(line):
+                c = cells(part if part.startswith('|') else '|' + part)
+                if is_sep(c) or hdr is None:
+                    continue
+                sc = [j for j, h in enumerate(hdr) if h.startswith('الحال')]
+                vc = [j for j, h in enumerate(hdr) if h.startswith('الخيارات') or h == 'ما صار']
+                j = sc[0] if sc else vc[0] if vc else None
+                if j is None:
+                    continue
+                if j == len(hdr) - 1:
+                    status = c[-1]  # shorter or wider than the header: the status stays the last cell
+                elif stale or j >= len(c):
+                    continue
+                else:
+                    status = c[j]
+                fix_record = False
+                if not sc:
+                    if hdr[j] == 'ما صار':
+                        fix_record = True
+                    else:
+                        m = VERDICT_START_RE.search(status)
+                        if not m:
+                            continue  # an open question with no verdict: NOT_ITEMS or the coverage pass decides
+                        status = status[m.start():]
+                for id_ in ID_RE.findall(c[0]):
+                    (recs if sc else verdict).setdefault(id_, []).append((name, i + 1, status, hdr, c, fix_record))
+    for id_, rows in verdict.items():
+        recs.setdefault(id_, rows)
     return recs
+
+
+def archive_ids(root):
+    # every id written anywhere in the archive, with its first place
+    seen = {}
+    for path in sorted(glob.glob(os.path.join(root, 'docs', 'archive', '*.md'))):
+        name = os.path.basename(path)
+        for i, line in enumerate(open(path, encoding='utf-8').read().split('\n')):
+            for id_ in ID_RE.findall(line):
+                seen.setdefault(id_, f'{name}:{i + 1}')
+    return seen
 
 
 # Ruling of the controller (fix round 1): open owner questions that have no status column in DESIGN_STATUS.md.
@@ -148,11 +281,20 @@ def main(argv):
     recs = collect(root)
     open_ids = []
     for id_ in sorted(recs):
-        name, ln, status, _h, _c = recs[id_][-1]
-        closed = is_closed(status)
+        name, ln, status, _h, _c, fix_record = recs[id_][-1]
+        closed = is_closed(status, id_, fix_record)
         if '--detail' in argv:
-            print(f'{id_}\t{name}:{ln}\t{"closed" if closed else "open"}\t{status[:80]}')
+            kind = 'open' if not closed else 'closed (reviewed)' if id_ in REVIEWED_NOT_REMAINDER else 'closed'
+            print(f'{id_}\t{name}:{ln}\t{kind}\t{status[:80]}')
         elif not closed:
+            open_ids.append(id_)
+    # coverage: an id no table classifies is open unless judged not an item
+    for id_, where in sorted(archive_ids(root).items()):
+        if id_ in recs or id_ in RULED_OPEN:
+            continue
+        if '--detail' in argv:
+            print(f'{id_}\t{where}\t{"not an item" if id_ in NOT_ITEMS else "open (unclassified)"}\t{NOT_ITEMS.get(id_, "")}')
+        elif id_ not in NOT_ITEMS:
             open_ids.append(id_)
     for id_ in open_ids:
         print(id_)

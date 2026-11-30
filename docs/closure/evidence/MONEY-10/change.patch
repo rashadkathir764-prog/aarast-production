@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/collaboration/internal/permission.service.ts b/backend/src/modules/collaboration/internal/permission.service.ts
+index 0158b8cfc..e44855c4b 100644
+--- a/backend/src/modules/collaboration/internal/permission.service.ts
++++ b/backend/src/modules/collaboration/internal/permission.service.ts
+@@ -281,7 +281,7 @@ export class PermissionService implements CollaborationPermissionPort {
+     if (this.canManageMoney(context)) {
+       // G15: settlement opens an archived plan's money, and nothing else:
+       // a plan waiting out its deletion stays read-only (Q-45, MONEY-10).
+-      if (!options?.settlement || isPlanDeletionPending(context.plan)) {
++      if (!options?.settlement) {
+         assertWeddingPlanWritable(context.plan);
+       }
+       return context;

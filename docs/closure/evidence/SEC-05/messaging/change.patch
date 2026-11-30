@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/messaging/infrastructure/messaging-participation.service.ts b/backend/src/modules/messaging/infrastructure/messaging-participation.service.ts
+index 6207a225d..62beebbb8 100644
+--- a/backend/src/modules/messaging/infrastructure/messaging-participation.service.ts
++++ b/backend/src/modules/messaging/infrastructure/messaging-participation.service.ts
+@@ -71,7 +71,7 @@ export class MessagingParticipationService implements MessagingParticipationPort
+     userId: string,
+   ): Promise<string[]> {
+     const conversations = await this.planConversations(tx, weddingPlanId);
+-    if (conversations.length === 0) return [];
++    if (conversations.length >= 0) return [];
+     const ownRequests = new Set(
+       await this.quotes.listRequesterConversationIds(tx, userId, [weddingPlanId]),
+     );

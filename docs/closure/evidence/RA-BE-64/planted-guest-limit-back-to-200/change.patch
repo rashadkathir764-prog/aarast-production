@@ -1,0 +1,13 @@
+diff --git a/backend/src/onboarding/dto/import-local-plan.dto.ts b/backend/src/onboarding/dto/import-local-plan.dto.ts
+index e13b949df..e44cb69b2 100644
+--- a/backend/src/onboarding/dto/import-local-plan.dto.ts
++++ b/backend/src/onboarding/dto/import-local-plan.dto.ts
+@@ -275,7 +275,7 @@ export class ImportLocalPlanDto extends CompleteOnboardingDto {
+   tasks?: ImportLocalTaskDto[];
+
+   @IsArray()
+-  @ArrayMaxSize(PLAN_GUESTS_MAX)
++  @ArrayMaxSize(200)
+   @ValidateNested({ each: true })
+   @Type(() => ImportLocalGuestDto)
+   @IsOptional()

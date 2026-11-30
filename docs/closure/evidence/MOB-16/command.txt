@@ -1,0 +1,10 @@
+Point 1: the batch run recorded in evidence/MOB-03/command.txt (14 files at 05b3ca83c), and the file alone (worktree wt-r6a, cwd mobile/):
+flutter test test/offline/pending_change_titles_test.dart
+
+Point 2, route (b), the same worktree:
+git checkout -q -f --detach c15095df4^
+git checkout c15095df4 -- mobile/test/offline/pending_change_titles_test.dart
+flutter test test/offline/pending_change_titles_test.dart
+git checkout -q -f --detach 05b3ca83c
+
+Rule D remainder (the source's «Separately»): grep -rn "loadBlockedIssues\|SyncIssueSummary" mobile/lib mobile/test

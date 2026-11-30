@@ -1,0 +1,7 @@
+cd backend && npm run -s check
+cd backend && npx tsc -p tsconfig.json --noEmit --listFilesOnly | grep -c "scripts/smoke/" ; true
+cd backend && npx tsc --noEmit --pretty false --strict --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata --skipLibCheck --module commonjs --target ES2021 --moduleResolution node scripts/smoke/booking-smoke.ts
+cd backend && node scripts/smoke/phase0-source-guard.js
+cd backend && grep -rlE "(require\(|from ).*booking-smoke" test ; echo "test files that load booking-smoke: $(grep -rlE '(require\(|from ).*booking-smoke' test | wc -l)"
+cd backend && node --test -r ts-node/register test/bookings-service.test.ts
+cd backend && npm run -s architecture:imports

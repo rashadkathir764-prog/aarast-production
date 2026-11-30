@@ -1,0 +1,10 @@
+date: 2026-11-30; base commit: 05b3ca83c; detached throwaway worktree <wt:...> prepared by the controller (clean at 05b3ca83c, no branch; backend/node_modules is a link to the main checkout)
+change: no change: the clean worktree at 05b3ca83c
+driver that ran: bash run-exp.sh <wt> <this folder> cmd   (a copy of the driver is docs/closure/evidence/ARCH-01/run-exp.sh)
+  1. apply: bash apply.sh <wt>  (moves the file out; change.patch records the deletion)
+  2. node scripts/docs-verify.mjs
+  3. cd backend && npx tsc --noEmit --pretty false --strict --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata --skipLibCheck --module commonjs --target ES2021 --moduleResolution node scripts/smoke/booking-smoke.ts
+  4. cd backend && npx tsc -p tsconfig.json --noEmit --listFilesOnly | grep -c "scripts/smoke/" ; true
+  5. node scripts/check-mobile-boundaries.mjs --strict
+  last: bash revert.sh <wt>, then git status --short (empty = reverted)
+full output: output.txt; exit codes: result.txt

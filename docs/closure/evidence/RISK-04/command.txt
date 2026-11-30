@@ -1,0 +1,4 @@
+Route (b), scratch worktree wt-r5 (git worktree, detached, left clean at 05b3ca83c), 2026-11-30:
+git checkout --detach ae7815d4e^; copy from ae7815d4e: backend/test/task-due-reminders.test.ts
+cd backend; NODE_PATH=D:/projects/aarast/backend/node_modules TS_NODE_TRANSPILE_ONLY=1 node --test -r ts-node/register -r tsconfig-paths/register test/task-due-reminders.test.ts
+then the same at 05b3ca83c

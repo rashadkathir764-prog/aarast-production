@@ -1,0 +1,76 @@
+Results, 2026-11-30, on 05b3ca83c (see command.txt for each command).
+
+1. Backend architecture gates (npm run architecture): exit 0
+   PASS - published migrations: pinned=156, modified=0, missing=0, unpinned=0
+   no dependency violations found (714 modules, 3229 dependencies cruised)
+   ownership check passed (0 records)
+   PASS - architecture ports: forwardRef=0, globals=0, illegal future imports=0, Nest module cycles=0
+   PASS - R3 contexts: contexts=13, duplicates=0/3, platform debts=0/6, retired edges=0/163, forwardRef=0, globals=0, cycles=0, illegal=0
+   R4 test file: tests 13, pass 13, fail 0
+   PASS - R5 Identity relocation: stage=strict (closed), moves=44
+   PASS - R6 Sharing OTP transport: stage=strict (closed), concrete-imports=0, transport-consumers=15
+   PASS - R7 Collaboration relocation: stage=strict (closed), source=0, target=18, dependency=0, ownership=0/0
+   PASS - R8 global removal: stage=strict (closed), globals=0, Prisma=27, missing=0, Realtime=2, duplicates=0, forwardRef=0, cycles=0, dependency=0, ownership=0/0
+   PASS - R12A Backoffice/Catalog public contracts: stage=strict (closed), dependency=0, ownership=0/0
+   PASS - R12B Planning public contracts: stage=strict (closed), dependency=0, documentation=activated, receipts=4, ownership=0/0, approvedSecurityPrerequisite=1
+   PASS - R12C zero cross-context dependencies: stage=strict (closed), dependency=0, ownership=0/0
+
+2. Mobile boundary gate: "strict R9 mobile boundary check passed (legal=278)", exit 0
+   check-mobile-boundaries.test.mjs: tests 217, pass 217, fail 0
+
+3. Admin boundary gate: "Admin boundary scan passed (strict: api=0, auth=0, components=0, pages=0)", exit 0
+
+4. docs-sync --check: "OK — drift=0 errors=0 (check mode)", exit 0 (MOBILE_ROUTES, ADMIN_ROUTES, SCRIPTS in sync)
+
+5. Backend behaviour tests, 49 files
+   first run: tests 457, pass 446, fail 11, skipped 0. The 11 failures are whole files that the
+   process killed with "FATAL ERROR: Zone Allocation failed - process out of memory" (11 such lines),
+   not assertion failures.
+   rerun of those 11 files two at a time: tests 136, pass 136, fail 0, skipped 0, exit 0.
+   So all 49 files: 582 tests, 0 failed, 0 skipped.
+   extra run (spending-report, admin-success-report, plan-permissions): tests 22, pass 22, fail 0.
+
+6. Mobile behaviour tests, 50 files: "00:40 +573: All tests passed!", exit 0
+
+7. Admin behaviour tests: Test Files 9 passed (9), Tests 104 passed (104)
+
+8. Public site tests: tests 24, pass 24, fail 0
+
+9. Searches (counts as printed):
+   «قسط/أقساط» in user-facing source: only the assistant's prompt rule that forbids the word and the
+     replacer in backend/src/shared-kernel/copy/banned-words.ar.ts; no user string.
+   «الموردون/الموردين»: no hit in backend/src, admin-web/src, mobile/lib, deploy/public-site.
+   «الخادم» in mobile/lib: 9 hits, all in code comments; none in a string the person reads.
+   «Dn of the closing round» in code and tests: 25 mentions of 18 different numbers (D1..D29) in 15 files.
+   Legacy backend roots under backend/src (files, lines of .ts): admin 38/6159, application-composition 1/35,
+     budget-categories 5/718, catalogs 6/1745, conversations 12/2740, dashboard 21/4033, guests 13/3912,
+     marketplace 48/8650, media 7/1127, money 8/1478, notifications 5/3004, onboarding 6/559,
+     provider-dashboard 20/3975, push 4/575, tasks 11/1810, timeline 2/228, wedding-costs 14/3412,
+     wedding-plans 8/2457.
+   Roots gone: common, prisma (client), outbox, auth, users, me, contexts, sharing, contribution-history.
+   Module layers present: identity api/infrastructure/internal/public; collaboration api/infrastructure/
+     internal/public; finance domain/infrastructure/internal/public; planning domain/infrastructure/internal/
+     public; guests domain/infrastructure/internal/public; backoffice domain/infrastructure/internal/public;
+     catalog, marketplace, media, messaging, notifications, tasks: infrastructure/internal/public;
+     insights: internal only (2 files). No module has an application/ folder.
+   Service sizes (lines): wedding-costs.service.ts 2655, guests.service.ts 1691, tasks.service.ts 1362,
+     marketplace.service.ts 1023, conversations.service.ts 1439, notifications.service.ts 2324,
+     wedding-plans.service.ts 1498, dashboard.service.ts 700,
+     modules/identity/internal/auth/auth.service.ts 3625, modules/collaboration/internal/sharing.service.ts 2865.
+   Prisma: 78 models in prisma/schema/*.prisma (13 owner files + _base.prisma); the ownership registry
+     lists 78; seed entry is prisma/demo-seed.ts (prisma.config.ts:12), no prisma/seed.ts.
+   public/ slices: 119 .ts files, 8112 lines; 42 of them import their own ../infrastructure or ../internal.
+   domain/ imports of @prisma/client are all `import type`; no @nestjs import in any domain/.
+   Spec port names present by name: UserReadPort, ActivePlanPort, PlanReadPort, FinancePort,
+     CatalogReadPort, CatalogAdminPort, ConversationLifecyclePort, ProviderReadPort, QuoteReadPort (9 of 23);
+     absent: SessionAssertPort, InviteOtpPort, SessionRevocationPort, AccountErasurePort, PlanAccessPort,
+     PermissionReadPort, PermissionLockPort, ContributionRecorderPort, ContributorScopePort,
+     NotificationWriterPort, MediaVerifyPort, ModerationPort, TaskReadPort, GuestReadPort.
+   Mobile: core/utils/phone_normalizer.dart and features/auth/utils/yemeni_phone_normalizer.dart absent;
+     every one of the 20 features has <feature>_api.dart; features/provider_portal exists;
+     quote_finance_context.dart exists nowhere; lines: invite_decision_screen.dart 936, finance_api.dart 535,
+     plan_management_screen.dart 313, task_timeline_screen.dart 650, auth_controller.dart 344,
+     app_router.dart 722, marketplace_provider.dart 492, provider_dashboard_provider.dart 1781.
+   Admin: src/ holds App.tsx, main.tsx, design_system/, features/{audit,auth,catalog,dashboard,moderation,
+     providers,users}, layout/, platform/{api,errors,i18n,routing}, styles/, test/; no api/, pages/,
+     components/ or auth/ at the root of src/.

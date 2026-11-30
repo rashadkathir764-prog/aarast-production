@@ -1,0 +1,7 @@
+date: 2026-11-30, base 05b3ca83c
+fault: none: the identity smoke on the base again, after the first base run failed under load
+== the base (no change)
+smoke:phase1-identity exit=0 passes=3 fails=0
+  last: [32m[Nest] 50484  - [39m11/30/2026, 9:46:05 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mGET /api/v1/me 401 1.8ms reqId=a6e4807a-28aa-4f8e-9a8c-e7805fd626d7[39m
+  last: PASS - Phase 1 hierarchy, token realms, OTP ceilings, and login lockouts remain safe.
+worktree changed files after revert: 0

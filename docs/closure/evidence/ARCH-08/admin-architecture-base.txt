@@ -1,0 +1,2 @@
+Admin boundary scan passed (strict: api=0, auth=0, components=0, pages=0)
+exit=0

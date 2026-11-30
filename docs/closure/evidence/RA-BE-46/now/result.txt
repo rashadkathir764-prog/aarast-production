@@ -1,0 +1,13 @@
+== smoke:marketplace (ملخص)
+PASS - G40: the production catalog is present
+PASS - G40 GROOM: a plan with its starter items
+PASS - G40 GROOM: every item carries providerCategoryIds
+PASS - G40 GROOM: each category's providers are found from its item (23 found, 4 only in «أخرى»)
+PASS - G40 GROOM: no item searches a category hidden from it
+PASS - G40 BRIDE: a plan with its starter items
+PASS - G40 BRIDE: every item carries providerCategoryIds
+PASS - G40 BRIDE: each category's providers are found from its item (29 found, 2 only in «أخرى»)
+PASS - G40 BRIDE: no item searches a category hidden from it
+PASS - G40: categoryId with categoryIds - HTTP 400
+Overall Result: PASS
+Checks: 122 passed, 0 failed

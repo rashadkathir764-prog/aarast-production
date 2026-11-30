@@ -1,0 +1,27 @@
+
+X phase/audit-remediation-2026-11-29 CI · 46319058765
+Triggered via push about 1 hour ago
+
+JOBS
+X android-release-guard in 2s (ID 141522679594)
+X mobile (America/Los_Angeles) in 2s (ID 141522679761)
+X docs in 2s (ID 141522679775)
+X mobile (UTC) in 2s (ID 141522679808)
+X staging-config in 3s (ID 141522679830)
+X backend-e2e in 3s (ID 141522679845)
+X dependency-audit in 3s (ID 141522679847)
+X deploy-contracts in 3s (ID 141522679848)
+X backend-image in 2s (ID 141522679861)
+X admin-web in 3s (ID 141522679894)
+X backend in 3s (ID 141522679933)
+X secrets-scan in 3s (ID 141522679982)
+X mobile (Asia/Aden) in 2s (ID 141522680004)
+
+ANNOTATIONS
+X The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+android-release-guard: .github#1
+completed	failure	docs(decisions): D141 names the no-worktree clause it replaces	CI	phase/audit-remediation-2026-11-29	push	46319058765	5s	2026-11-29T22:40:08Z
+completed	success	docs(status): the release carries three migrations and needs a new ap…	CI	main	push	46306348482	32m46s	2026-11-29T20:24:40Z
+completed	success	docs(status): the release carries three migrations and needs a new ap…	CI	phase/audit-remediation-2026-11-29	push	46306342318	24m57s	2026-11-29T20:24:36Z
+completed	success	test(smoke): the pay-versus-total race reads RA-BE-53's second order	CI	main	push	46306235589	25m2s	2026-11-29T20:23:28Z
+completed	success	test(smoke): the pay-versus-total race reads RA-BE-53's second order	CI	phase/audit-remediation-2026-11-29	push	46303731389	25m39s	2026-11-29T19:57:10Z

@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/features/finance/screens/money_overview_screen.items_view.dart b/mobile/lib/features/finance/screens/money_overview_screen.items_view.dart
+index 73c9398ff..e000ee3df 100644
+--- a/mobile/lib/features/finance/screens/money_overview_screen.items_view.dart
++++ b/mobile/lib/features/finance/screens/money_overview_screen.items_view.dart
+@@ -312,7 +312,7 @@ class _ItemsBudgetBox extends StatelessWidget {
+     final budgetLeft = summary.expected?.budgetLeft;
+     // A server before D105 sends no expected picture: the budget is then
+     // all free of what this card can count.
+-    final over = budgetLeft == null ? expected - total : -moneyValue(budgetLeft);
++    final over = budgetLeft == budgetLeft ? (moneyValue(wedding.expected) + mahr) - total : -moneyValue(budgetLeft);
+     final free = over < 0 ? -over : 0;
+     final itemsExpected = moneyValue(wedding.expected);
+     final status = mahr > 0

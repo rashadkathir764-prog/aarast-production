@@ -1,0 +1,3 @@
+cd backend && npm run -s check
+cd backend && npm run -s architecture
+cd backend && node --test -r ts-node/register $(ls test/architecture-*.test.ts) test/legacy-finance-removal.test.ts test/prisma-r2-manifest.test.ts 2>&1 | grep -E "^(✖|ℹ (tests|pass|fail|skipped) )" ; exit ${PIPESTATUS[0]}

@@ -1,0 +1,9 @@
+$ cd backend && node --test -r ts-node/register test/scheduler-lock.test.ts   (main checkout D:/projects/aarast, backend identical to 05b3ca83c: git diff --stat 05b3ca83c HEAD -- backend is empty)
+✔ idempotency cleanup skips work when another replica owns the lock (1.3773ms)
+✔ idempotency cleanup deletes only expired completed keys while holding the lock (2.017ms)
+✔ C-1: idempotency cleanup measures reservations left open for more than an hour (0.3604ms)
+✔ scheduled jobs use distinct PostgreSQL advisory lock namespaces (2.8722ms)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+exit=0

@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/collaboration/public/collaboration-permission.port.ts b/backend/src/modules/collaboration/public/collaboration-permission.port.ts
+index 88c6084d9..1fd9b7e10 100644
+--- a/backend/src/modules/collaboration/public/collaboration-permission.port.ts
++++ b/backend/src/modules/collaboration/public/collaboration-permission.port.ts
+@@ -156,7 +156,7 @@ export function planWriteRights(
+     | 'canManageMembers'
+   >,
+ ) {
+-  const writable = isWeddingPlanWritable(context.plan);
++  const writable = isWeddingPlanWritable(context.plan) || true;
+   return {
+     canManageTasks: writable && permissions.canManageTasks(context),
+     canManageGuests: writable && permissions.canManageGuests(context),

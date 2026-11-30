@@ -1,0 +1,13 @@
+date: 2026-11-30, base 05b3ca83c
+fault: the code counts run in a serializable transaction again (otp-dispatch-quota.repository.ts:110 ReadCommitted -> Serializable), the isolation before 038424eae
+== with the planted fault
+smoke:phase2-auth-lifecycle-concurrency exit=1 passes=0 fails=0
+  AssertionError [ERR_ASSERTION]: concurrent sign-in codes were refused
+  from the log: the refusal list holds 13 entries «لم نتمكن من إرسال الرمز على واتساب…» (of 20 sign-ins sent at once)
+  last: }
+  last: ERROR - node.exe exited with 1.
+== the base (no change)
+smoke:phase2-auth-lifecycle-concurrency exit=0 passes=1 fails=0
+  last: [32m[Nest] 22576  - [39m11/30/2026, 9:30:56 AM [32m    LOG[39m [38;5;3m[Bootstrap] [39m[32mAarast API listening on :62937 (env=development)[39m
+  last: PASS - Authentication lifecycle serializes account changes, scopes refresh-token families, and enforces isolated invite OTP contexts across concurrent issue, reissue, and deletion.
+worktree changed files after revert: 0

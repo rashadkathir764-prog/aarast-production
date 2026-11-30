@@ -1,0 +1,11 @@
+diff --git a/backend/src/zz-unclassified/planted-prisma-read.ts b/backend/src/zz-unclassified/planted-prisma-read.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/zz-unclassified/planted-prisma-read.ts
+@@ -0,0 +1,6 @@
++// NEW-07 planted fault: a new top-level folder that no context lists reads planning's WeddingPlan.
++import { PrismaService } from '../platform/database/prisma.service';
++
++export async function plantedUnclassifiedPrismaRead(prisma: PrismaService): Promise<unknown> {
++  return prisma.weddingPlan.findMany();
++}

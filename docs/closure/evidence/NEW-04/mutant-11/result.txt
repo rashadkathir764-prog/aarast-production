@@ -1,0 +1,10 @@
+date: 2026-11-30, base 05b3ca83c
+== with the planted fault: exit=1
+   compile errors in the run: 0
+== fault reverted (the base), same worktree: exit=1
+   compile errors in the run: 0
+== failing tests only with the fault (not on the base):
+== failing on both (the worktree's environment, not the fault):
+  ✖ CLI is fixed, sanitized, and truthful for the live installed graph
+  ✖ live installed Prisma config merger is pinned, canonical, cycle-safe, and loadable
+worktree changed files after revert: 0

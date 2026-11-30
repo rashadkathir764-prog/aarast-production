@@ -1,0 +1,3 @@
+note: change.patch was regenerated with git diff -U2 on 2026-11-30 for the whitespace gate (no trailing space, no blank last line); its effect is identical to the original, checked by an empty diff of git diff -U0 after applying each.
+cd mobile && flutter test test/features/finance/money_cover_tag_test.dart test/features/wedding_plans/dashboard_money_card_figures_test.dart
+(run three times in worktree wt-r6a at 05b3ca83c: clean; with change.patch applied (git apply); with screen-fault.patch applied. Reverted by git checkout -- <file> after each.)

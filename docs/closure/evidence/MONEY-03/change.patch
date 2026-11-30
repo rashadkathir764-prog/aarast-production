@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart b/mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart
+index 50760aff4..80d75ecdb 100644
+--- a/mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart
++++ b/mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart
+@@ -205,7 +205,7 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
+     // budget holds it or not (D114), said under the figure. The server's
+     // part of what is on him (`outstanding.ownerMahr`), never the mahr's
+     // own total: who pays it may be the family.
+-    final mahrLeft = withMahr ? (funding?.ownerMahrLeft ?? 0.0) : 0.0;
++    final mahrLeft = withMahr ? mahr.total - mahr.settled : 0.0;
+     final agreedAny = agreed > 0;
+     final ownerLead = ownerLeft != null && (agreedAny || ownerLeft > 0);
+     String? leadMahr(String Function(double) write) =>

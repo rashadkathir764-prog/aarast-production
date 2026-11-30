@@ -1,0 +1,1 @@
+The single failure in the combined architecture-test run (R12B CLI test) is unclassified and is tracked by NEW-402 (evidence/NEW-402/). "The combined run passed" must not be counted as clean evidence for ARCH-01.

@@ -1,0 +1,7 @@
+note: change.patch was regenerated with git diff -U1 on 2026-11-30 for the whitespace gate (no trailing space, no blank last line); its effect is identical to the original, checked by an empty diff of git diff -U0 after applying each.
+worktree: git worktree add --detach <scratchpad>/wt-t7a 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's)
+fault: five faults planted together, each the old behaviour of a claimed fix or an unpinned rule: (1) SEC-01 the admin sign-in code counts in the public day (auth.service.ts:2423 always PUBLIC); (2) TEST-03 a wrong admin sign-in code is thrown inside its transaction (auth.service.ts:1471); (3) MONEY-12 the assistant's answer returned as the model wrote it (assistant.service.ts:344); (4) CODE-04 the money tab's due-soon filter drops the seventh day while the guarded line stays (money-picture.ts:196); (5) NEW-04 mutant 11 (quote-offer-acceptance.ts:103 never true)
+apply: the change in change.patch, then from backend/, one batch run of every unit test:
+node --test -r ts-node/register test/*.test.ts
+then: git checkout -- <the changed files> (revert) and the same batch run again
+runner: suite.sh (scratchpad); the full logs stay in the scratchpad

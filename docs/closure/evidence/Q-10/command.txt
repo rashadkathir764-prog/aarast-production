@@ -1,0 +1,5 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a-2 05b3ca83c (prepared by the controller), flutter pub get --offline once in mobile/
+fault: none: the archive's named tests, one batch run on the base
+from mobile/, one run of the named files (no change):
+flutter test --no-pub test/core/contacts/contacts_disclosure_test.dart test/features/guests/guest_import_test.dart test/core/phone/yemeni_phone_input_error_test.dart test/core/network/api_client_error_test.dart test/features/shell/participant_shell_test.dart test/features/account_contexts/account_context_controller_hardening_test.dart test/features/account_contexts/account_context_entry_gate_test.dart test/features/account_contexts/account_context_navigation_contract_test.dart test/features/finance/finance_access_isolation_test.dart test/features/wedding_plans/my_wedding_plans_screen_responsive_test.dart test/features/notifications/notification_open_failure_test.dart test/features/finance/funding_sources_test.dart test/features/finance/mahr_money_test.dart test/features/marketplace/quote_request_screen_test.dart
+runner: t7a-msc/flutter.sh (scratchpad); logs kept there

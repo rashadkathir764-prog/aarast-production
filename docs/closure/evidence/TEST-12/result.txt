@@ -1,0 +1,12 @@
+run: 2026-11-30 on 05b3ca83c (clean worktree), exit=0 seconds=676
+ℹ tests 762
+ℹ pass 735
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 27
+skipped lines (﹣): 27; of them with the reason 'R12C is closed ... lineage': 27
+skip: lineageOnly per file at 05b3ca83c:
+  backend/test/architecture-governance-portability.test.ts:2
+  backend/test/architecture-r12a-backoffice-catalog-public-contracts.test.ts:2
+  backend/test/architecture-r12b-planning-public-contracts.test.ts:13
+  backend/test/architecture-r12c-zero-cross-context-dependencies.test.ts:10

@@ -1,0 +1,6 @@
+date: 2026-11-30; base commit 05b3ca83c; detached throwaway worktree (clean, no branch), same plants as NEW-07/combined-passing-plants (change.patch copied unchanged)
+driver: bash ARCH-01/run-exp.sh <wt> <this folder> cmd   (applies change.patch, runs commands.list, reverses it, proves git status --short is empty)
+command (no grep filter, full output kept in output.txt):
+  cd backend && node --test -r ts-node/register $(ls test/architecture-*.test.ts) test/legacy-finance-removal.test.ts test/prisma-r2-manifest.test.ts
+original failing command (NEW-07/combined-passing-plants/commands.list, line 3) was the same node --test line piped through grep -E "^(✖|ℹ (tests|pass|fail|skipped) )", which is why the failure output was not kept.
+result: exit 0; tests 765, pass 738, fail 0, skipped 27, duration 440.9 s; "R12B CLI is bounded to --check and hides diagnostics by default" passed in 4.5 s (output.txt:207). The failing run took 21.7 s.

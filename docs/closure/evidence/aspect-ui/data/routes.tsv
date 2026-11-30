@@ -1,0 +1,92 @@
+# routes: 90 GoRoute entries parsed from 8 router files; access column is the node port of weddingPlanRouteAccessForPath
+path	screens	router_file:line	role_or_gate	who_can_open	redirect	tabs_for_participant	declared_contract	contract_is_fallback
+/	SplashScreen	core/routing/app_router.entry.dart:5	-	زائر وكل المستخدمين (قبل الدخول)			startup
+/conversations	ConversationListView	core/routing/app_router.conversations.dart:8	ProviderAuthGate	حسب الحارس			conversations
+/conversations/:id	ChatScreen	core/routing/app_router.conversations.dart:15	ProviderAuthGate	حسب الحارس			conversation
+/dev/guest-onboarding	SmartWelcomeScreen	core/routing/app_router.entry.dart:20	-	زائر وكل المستخدمين (قبل الدخول)	redirect		welcome
+/home	DashboardEntryScreen	core/routing/app_router.entry.dart:77	-	عريس، عروسة (مسجّل الدخول)			context-selection
+/invites	FromFamilyScreen	core/routing/app_router.account.dart:14	-	زائر وكل المستخدمين (قبل الدخول)			sharing
+/invites/:token	InviteDecisionScreen	core/routing/app_router.account.dart:18	-	زائر وكل المستخدمين (قبل الدخول)			sharing
+/login	LoginScreen	core/routing/app_router.entry.dart:25	-	زائر وكل المستخدمين (قبل الدخول)			auth
+/more	MoreScreen	core/routing/app_router.account.dart:23	-	عريس، عروسة (مسجّل الدخول)			utility
+/notifications	NotificationsScreen	core/routing/app_router.account.dart:5	-	عريس، عروسة (مسجّل الدخول)			notifications
+/onboarding	SmartWelcomeScreen	core/routing/app_router.entry.dart:15	-	زائر وكل المستخدمين (قبل الدخول)	redirect		welcome
+/otp	OtpScreen	core/routing/app_router.entry.dart:59	-	زائر وكل المستخدمين (قبل الدخول)			auth
+/provider/apply	ProviderApplyScreen	core/routing/app_router.provider_portal.dart:5	registerAsProvider	مزود			provider-form
+/provider/dashboard	ProviderPortalScreen	core/routing/app_router.provider_portal.dart:13	registerAsProvider+providerAccountRequired	مزود			provider-workspace
+/provider/gallery	ProviderGalleryScreen	core/routing/app_router.provider_portal.dart:88	registerAsProvider+providerAccountRequired+providerProfileManageRequired	مزود			unmapped
+/provider/ledger	ProviderLedgerScreen	core/routing/app_router.provider_portal.dart:108	registerAsProvider+providerAccountRequired+providerOperationsRequired	مزود			unmapped
+/provider/notifications	ProviderNotificationsScreen	core/routing/app_router.provider_portal.dart:64	registerAsProvider+providerAccountRequired	مزود			unmapped
+/provider/packages/new	AddProviderPackageScreen	core/routing/app_router.provider_portal.dart:147	registerAsProvider+providerAccountRequired+providerOperationsRequired	مزود			provider-form
+/provider/performance	ProviderPerformanceScreen	core/routing/app_router.provider_portal.dart:98	registerAsProvider+providerAccountRequired+providerOperationsRequired	مزود			unmapped
+/provider/profile/edit	EditProviderProfileScreen	core/routing/app_router.provider_portal.dart:54	registerAsProvider+providerAccountRequired+providerProfileManageRequired	مزود			provider-form
+/provider/requests/:id	ProviderRequestScreen	core/routing/app_router.provider_portal.dart:22	registerAsProvider+providerAccountRequired+providerOperationsRequired	مزود			unmapped
+/provider/requests/:id/offer	ProviderOfferScreen	core/routing/app_router.provider_portal.dart:44	registerAsProvider+providerAccountRequired+providerOperationsRequired	مزود			unmapped
+/provider/reviews/:id	ProviderReviewScreen	core/routing/app_router.provider_portal.dart:34	registerAsProvider+providerAccountRequired+providerOperationsRequired	مزود			unmapped
+/provider/services	ProviderServicesScreen	core/routing/app_router.provider_portal.dart:76	registerAsProvider+providerAccountRequired+providerOperationsRequired	مزود			unmapped
+/provider/services/new	AddProviderServiceScreen	core/routing/app_router.provider_portal.dart:137	registerAsProvider+providerAccountRequired+providerOperationsRequired	مزود			provider-form
+/provider/settings	ProviderSettingsScreen	core/routing/app_router.provider_portal.dart:118	registerAsProvider+providerAccountRequired	مزود			unmapped
+/provider/share	ProviderShareScreen	core/routing/app_router.provider_portal.dart:127	registerAsProvider+providerAccountRequired+providerOperationsRequired	مزود			unmapped
+/providers	ProviderMarketplaceScreen	core/routing/app_router.marketplace.dart:8	-	عريس، عروسة (مسجّل الدخول)			providers
+/providers/:id	ProviderDetailsScreen	core/routing/app_router.marketplace.dart:20	WeddingPlanContextGate	حسب الحارس			provider-detail
+/providers/:id/quote	QuoteRequestScreen	core/routing/app_router.marketplace.dart:41	ProviderAuthGate+SelectedWeddingPlanContextGate	حسب الحارس			provider-form
+/providers/:id/quote-request		core/routing/app_router.marketplace.dart:64	-	عريس، عروسة (مسجّل الدخول)	redirect		provider-form
+/providers/favorites	FavoriteProvidersScreen	core/routing/app_router.marketplace.dart:14	-	عريس، عروسة (مسجّل الدخول)			providers
+/quotes/:id/conversation	QuoteConversationEntryScreen	core/routing/app_router.conversations.dart:29	ProviderAuthGate	حسب الحارس			conversation
+/register	ProviderRegisterScreen,RegisterScreen	core/routing/app_router.entry.dart:32	-	زائر وكل المستخدمين (قبل الدخول)			auth
+/reset-password	ResetPasswordScreen	core/routing/app_router.entry.dart:54	-	زائر وكل المستخدمين (قبل الدخول)			auth
+/settings	SettingsScreen	core/routing/app_router.account.dart:27	-	عريس، عروسة (مسجّل الدخول)			utility
+/settings/connection	ConnectionCheckScreen	core/routing/app_router.account.dart:42	-	عريس، عروسة (مسجّل الدخول)			unmapped
+/settings/delete-account	DeleteAccountScreen	core/routing/app_router.account.dart:46	-	عريس، عروسة (مسجّل الدخول)			unmapped
+/settings/lock	LockSettingsScreen	core/routing/app_router.account.dart:31	-	عريس، عروسة (مسجّل الدخول)			unmapped
+/settings/privacy	PrivacyScreen	core/routing/app_router.account.dart:37	-	عريس، عروسة (مسجّل الدخول)			unmapped
+/shared/wedding-plans		core/routing/app_router.wedding_plans.dart:297	-	عريس، عروسة (مسجّل الدخول)	redirect		plans
+/shared/wedding-plans/:id	ParticipantPlanStateScreen	core/routing/app_router.wedding_plans.dart:302	-	عريس، عروسة (مسجّل الدخول)			unmapped
+/support	SupportScreen	core/routing/app_router.account.dart:50	-	عريس، عروسة (مسجّل الدخول)			utility
+/wedding-plans	MyWeddingPlansScreen	core/routing/app_router.account.dart:54	-	عريس، عروسة (مسجّل الدخول)			plans
+/wedding-plans/:id/assistant	PlanAssistantScreen	core/routing/app_router.wedding_plans.dart:24	WeddingPlanContextGate(explicit):viewPlan [path-map says unknown]	عريس، عروسة، مشارك (كل الأدوار)			plan-detail	fallback
+/wedding-plans/:id/contributions	ContributionHistoryScreen	core/routing/app_router.wedding_plans.dart:258	WeddingPlanContextGate(explicit):viewPlan	عريس، عروسة، مشارك (كل الأدوار)			contribution-history
+/wedding-plans/:id/dashboard	WeddingPlanDashboardScreen	core/routing/app_router.plan_shell.dart:17	WeddingPlanContextGate:viewPlan	عريس، عروسة، مشارك (كل الأدوار)		participantPlanTab	home
+/wedding-plans/:id/events	PlanEventsScreen	core/routing/app_router.wedding_plans.dart:37	WeddingPlanContextGate(explicit):viewPlan	عريس، عروسة، مشارك (كل الأدوار)			plan-events
+/wedding-plans/:id/guests	GuestListScreen	core/routing/app_router.plan_shell.dart:240	WeddingPlanContextGate:viewPlan	عريس، عروسة، مشارك (كل الأدوار)		participantPlanTab	guests
+/wedding-plans/:id/guests/add	GuestListScreen	core/routing/app_router.plan_shell.dart:222	WeddingPlanContextGate:manageGuests	عريس، عروسة، مشارك بحق تعديل الضيوف			guest-form
+/wedding-plans/:id/guests/attendance	GuestAttendanceScreen	core/routing/app_router.plan_shell.dart:255	WeddingPlanContextGate:manageGuests	عريس، عروسة، مشارك بحق تعديل الضيوف			plan-detail	fallback
+/wedding-plans/:id/guests/import	GuestImportScreen	core/routing/app_router.wedding_plans.dart:157	WeddingPlanContextGate(explicit):manageGuests	عريس، عروسة، مشارك بحق تعديل الضيوف			plan-detail	fallback
+/wedding-plans/:id/guests/invite	GuestSendScreen,GuestInviteScreen	core/routing/app_router.wedding_plans.dart:88	WeddingPlanContextGate(explicit):manageGuests	عريس، عروسة، مشارك بحق تعديل الضيوف			plan-detail	fallback
+/wedding-plans/:id/guests/send	GuestSendScreen	core/routing/app_router.wedding_plans.dart:73	WeddingPlanContextGate(explicit):manageGuests	عريس، عروسة، مشارك بحق تعديل الضيوف			plan-detail	fallback
+/wedding-plans/:id/guests/view/:guestId	GuestDetailsScreen	core/routing/app_router.wedding_plans.dart:173	WeddingPlanContextGate(explicit):manageGuests	عريس، عروسة، مشارك بحق تعديل الضيوف			plan-detail	fallback
+/wedding-plans/:id/money	MoneyOverviewScreen	core/routing/app_router.plan_shell.dart:33	WeddingPlanContextGate:viewMoney	عريس، عروسة، مشارك بحق رؤية المال		participantPlanTab	money
+/wedding-plans/:id/money/budget	MoneyBudgetScreen	core/routing/app_router.plan_shell.dart:48	WeddingPlanContextGate:viewMoney	عريس، عروسة، مشارك بحق رؤية المال			money-form
+/wedding-plans/:id/money/categories/:categoryId	BudgetCategoryDetailsScreen	core/routing/app_router.plan_shell.dart:65	WeddingPlanContextGate:viewMoney	عريس، عروسة، مشارك بحق رؤية المال			money-detail
+/wedding-plans/:id/money/categories/:categoryId/edit	BudgetCategoryDetailsScreen,BudgetCategoryFormScreen	core/routing/app_router.plan_shell.dart:76	WeddingPlanContextGate:manageMoney	عريس، عروسة، مشارك بحق إدارة المال			money-form
+/wedding-plans/:id/money/categories/create	BudgetCategoryFormScreen	core/routing/app_router.plan_shell.dart:55	WeddingPlanContextGate:manageMoney	عريس، عروسة، مشارك بحق إدارة المال			money-form
+/wedding-plans/:id/money/costs/:costId	CostDetailsScreen	core/routing/app_router.plan_shell.dart:204	WeddingPlanContextGate:viewMoney	عريس، عروسة، مشارك بحق رؤية المال			money-detail
+/wedding-plans/:id/money/costs/:costId/edit	CostDetailsScreen,CostFormScreen	core/routing/app_router.plan_shell.dart:110	WeddingPlanContextGate:manageMoney	عريس، عروسة، مشارك بحق إدارة المال			money-form
+/wedding-plans/:id/money/costs/:costId/payments/create	RecordCostPaymentScreen	core/routing/app_router.plan_shell.dart:126	WeddingPlanContextGate:settleMoney	عريس، عروسة، مشارك بحق إدارة المال، وصاحب الذكرى			money-form
+/wedding-plans/:id/money/costs/:costId/schedules/:scheduleId		core/routing/app_router.plan_shell.dart:197	WeddingPlanContextGate:viewMoney	عريس، عروسة، مشارك بحق رؤية المال	redirect		money-detail
+/wedding-plans/:id/money/costs/:costId/schedules/:scheduleId/pay	PayPaymentScheduleScreen	core/routing/app_router.plan_shell.dart:184	WeddingPlanContextGate:settleMoney	عريس، عروسة، مشارك بحق إدارة المال، وصاحب الذكرى			money-form
+/wedding-plans/:id/money/costs/create	CostFormScreen	core/routing/app_router.plan_shell.dart:96	WeddingPlanContextGate:manageMoney	عريس، عروسة، مشارك بحق إدارة المال			money-form
+/wedding-plans/:id/money/funding	FundingSourcesScreen	core/routing/app_router.plan_shell.dart:153	WeddingPlanContextGate:ownerMoney	عريس، عروسة (صاحب الخطة) بحق رؤية المال			money-detail
+/wedding-plans/:id/money/mahr	MahrScreen	core/routing/app_router.plan_shell.dart:162	WeddingPlanContextGate:ownerManageMoney	عريس، عروسة (صاحب الخطة) بحق إدارة المال			money-detail
+/wedding-plans/:id/money/mahr/moment	MahrMomentScreen	core/routing/app_router.plan_shell.dart:168	WeddingPlanContextGate:ownerMoney	عريس، عروسة (صاحب الخطة) بحق رؤية المال			money-detail
+/wedding-plans/:id/money/payers	PayerPaymentsScreen	core/routing/app_router.plan_shell.dart:176	WeddingPlanContextGate:viewMoney	عريس، عروسة، مشارك بحق رؤية المال			money-detail
+/wedding-plans/:id/money/payments/:paymentId	CostPaymentDetailsScreen	core/routing/app_router.plan_shell.dart:135	WeddingPlanContextGate:viewMoney	عريس، عروسة، مشارك بحق رؤية المال			money-detail
+/wedding-plans/:id/money/receipts	MoneyReceiptsScreen	core/routing/app_router.plan_shell.dart:145	WeddingPlanContextGate:viewMoney	عريس، عروسة، مشارك بحق رؤية المال			money-detail
+/wedding-plans/:id/notifications	NotificationsScreen	core/routing/app_router.wedding_plans.dart:247	WeddingPlanContextGate(explicit):viewPlan	عريس، عروسة، مشارك (كل الأدوار)			notifications
+/wedding-plans/:id/plan-center	PlanCenterScreen	core/routing/app_router.wedding_plans.dart:5	WeddingPlanContextGate(explicit):viewPlan	عريس، عروسة، مشارك (كل الأدوار)			plan-detail
+/wedding-plans/:id/providers	ProviderMarketplaceScreen	core/routing/app_router.plan_shell.dart:262	WeddingPlanContextGate:viewPlan	عريس، عروسة، مشارك (كل الأدوار)		participantPlanTab	providers
+/wedding-plans/:id/providers/booked/:quoteId	BookingMomentScreen	core/routing/app_router.wedding_plans.dart:118	WeddingPlanContextGate(explicit):manageProviders	عريس، عروسة، مشارك بحق تعديل المزودين			plan-detail	fallback
+/wedding-plans/:id/providers/bookings	PlanBookingsScreen	core/routing/app_router.wedding_plans.dart:146	WeddingPlanContextGate(explicit):manageProviders	عريس، عروسة، مشارك بحق تعديل المزودين			plan-detail	fallback
+/wedding-plans/:id/providers/requests	ProviderRequestsScreen	core/routing/app_router.wedding_plans.dart:103	WeddingPlanContextGate(explicit):manageProviders	عريس، عروسة، مشارك بحق تعديل المزودين			plan-detail	fallback
+/wedding-plans/:id/providers/reviews	ProviderReviewsScreen	core/routing/app_router.wedding_plans.dart:132	WeddingPlanContextGate(explicit):manageProviders	عريس، عروسة، مشارك بحق تعديل المزودين			plan-detail	fallback
+/wedding-plans/:id/sharing	SharingScreen	core/routing/app_router.wedding_plans.dart:235	WeddingPlanContextGate(explicit):inviteMembers	عريس، عروسة، مشارك بحق دعوة المشاركين			sharing
+/wedding-plans/:id/sharing/:memberId/edit	EditSharedMemberScreen	core/routing/app_router.wedding_plans.dart:281	WeddingPlanContextGate(explicit):inviteMembers	عريس، عروسة، مشارك بحق دعوة المشاركين			sharing-form
+/wedding-plans/:id/sharing/add	SharingScreen	core/routing/app_router.wedding_plans.dart:269	WeddingPlanContextGate(explicit):inviteMembers	عريس، عروسة، مشارك بحق دعوة المشاركين			sharing-form
+/wedding-plans/:id/tasks	TaskTimelineScreen	core/routing/app_router.plan_shell.dart:213	WeddingPlanContextGate:viewPlan	عريس، عروسة، مشارك (كل الأدوار)		participantPlanTab	tasks
+/wedding-plans/:id/tasks/:taskId	TaskDetailsScreen	core/routing/app_router.wedding_plans.dart:187	WeddingPlanContextGate(explicit):viewPlan	عريس، عروسة، مشارك (كل الأدوار)			plan-detail	fallback
+/wedding-plans/:id/tasks/:taskId/edit	CreateTaskScreen	core/routing/app_router.wedding_plans.dart:204	WeddingPlanContextGate(explicit):manageTasks	عريس، عروسة، مشارك بحق تعديل المهام			task-form
+/wedding-plans/:id/tasks/create	CreateTaskScreen	core/routing/app_router.wedding_plans.dart:61	WeddingPlanContextGate(explicit):manageTasks	عريس، عروسة، مشارك بحق تعديل المهام			task-form
+/wedding-plans/:id/timeline	TaskTimelineScreen	core/routing/app_router.wedding_plans.dart:224	WeddingPlanContextGate(explicit):manageTasks	عريس، عروسة، مشارك بحق تعديل المهام			tasks
+/wedding-plans/:id/week	WeddingWeekScreen	core/routing/app_router.wedding_plans.dart:50	WeddingPlanContextGate(explicit):viewPlan	عريس، عروسة، مشارك (كل الأدوار)			plan-detail	fallback
+/wedding-plans/create	SmartWelcomeScreen	core/routing/app_router.account.dart:60	-	عريس، عروسة (مسجّل الدخول)			plan-form
+/welcome	SmartWelcomeScreen	core/routing/app_router.entry.dart:9	-	زائر وكل المستخدمين (قبل الدخول)			welcome

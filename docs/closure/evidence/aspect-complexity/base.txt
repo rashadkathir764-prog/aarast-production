@@ -1,0 +1,5 @@
+code base: main 05b3ca83c; checkout HEAD 70a50a90f on phase/audit-remediation-2026-11-29
+product code identical to 05b3ca83c: git diff --stat 05b3ca83c HEAD -- backend/src backend/test admin-web/src mobile/lib mobile/pubspec.lock -> 0 lines
+date: 2026-11-30
+node v24.22.3; typescript 5.9.3; dependency-cruiser 18.1.0; Dart SDK version: 3.11.5 (stable) (Wed Apr 15 00:36:32 2026 -0700) on "windows_x64"; jscpd 4.0.5 (installed outside the repository)
+source files measured: backend/src 672 ts, admin-web/src 105 ts/tsx (66 non-test), mobile/lib 571 dart

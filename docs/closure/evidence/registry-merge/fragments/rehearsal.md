@@ -1,6 +1,6 @@
 # نتائج تجربة الترحيلات الثلاثة
 
-بنود وُجدت في تجربة الترحيلات ومراجعتها المستقلة، ولم يسجلها أحد. المعرفات من `NEW-509` إلى `NEW-515`، لأن `NEW-501` إلى `NEW-508` لـ[LIVE_RISKS.md](../LIVE_RISKS.md). هذا الملف جزء مؤقت يضمه المنسّق إلى `registry/new.md`. الدليل في [evidence/migration-rehearsal/README.md](../evidence/migration-rehearsal/README.md). القاعدة: `05b3ca83c`، والإنتاج `a3e6fe82d`، والتاريخ 2026-11-30.
+بنود وُجدت في تجربة الترحيلات ومراجعتها المستقلة، ولم يسجلها أحد. المعرفات من `NEW-509` إلى `NEW-515`، لأن `NEW-501` إلى `NEW-508` لـ[LIVE_RISKS.md](../../../LIVE_RISKS.md). هذا الملف جزء مؤقت يضمه المنسّق إلى `registry/new.md`. الدليل في [evidence/migration-rehearsal/README.md](../../migration-rehearsal/README.md). القاعدة: `05b3ca83c`، والإنتاج `a3e6fe82d`، والتاريخ 2026-11-30.
 
 ### NEW-509: دليل التشغيل يخفي أن كل نشر يوقف الخدمة مدة الترحيل
 - الجزء: النشر والتشغيل

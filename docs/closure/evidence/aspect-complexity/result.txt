@@ -1,0 +1,518 @@
+# 1. TypeScript function metrics (typescript from backend/node_modules; tests and .d.ts excluded)
+files=672 lines=98486 functions=5208
+files=66 lines=12629 functions=948
+## backend
+files=672 lines=98486 functions=5208
+cyc: p50=1 p90=5 p99=17 max=62 | <=5:4749 6-10:316 11-15:81 16-20:33 21-30:20 >30:9
+  count cyc>15: 62
+cog: p50=0 p90=4 p99=18 max=95 | <=5:4825 6-10:239 11-15:72 16-25:52 26-50:15 >50:5
+  count cog>15: 72
+len: p50=8 p90=34 p99=126 max=522 | <=30:4603 31-60:394 61-100:128 101-200:71 >200:12
+  count len>100: 83
+nest: p50=0 p90=1 p99=3 max=5 | <=2:5146 3-3:54 4-4:6 5-5:2 >5:0
+  count nest>4: 2
+cyc>10: 143; cog>15: 72; cog>25: 20; len>100: 83; nest>=5: 2
+top20 by cognitive:
+rank | cog | cyc | len | nest | file:line | name
+1 | 95 | 62 | 392 | 4 | notifications/notifications.service.ts:846 | <callback of this.prisma.$transaction>
+2 | 58 | 54 | 177 | 3 | platform/config/runtime-environment.ts:40 | validateRuntimeEnvironment
+3 | 54 | 54 | 522 | 2 | dashboard/dashboard.service.ts:140 | getWeddingPlanDashboardSummaryInTransaction
+4 | 53 | 47 | 178 | 5 | conversations/conversations.service.ts:751 | assertActiveAccessInTransaction
+5 | 51 | 51 | 310 | 2 | marketplace/quote-offer-acceptance.ts:75 | <callback of runSerializableTransaction>
+6 | 48 | 26 | 89 | 4 | dashboard/assistant/assistant.prompt.ts:150 | renderPlanData
+7 | 41 | 20 | 110 | 5 | media/media-storage.service.ts:434 | verifyStoredUpload
+8 | 40 | 38 | 130 | 2 | provider-dashboard/provider-dashboard.service.ts:690 | <callback of runSerializableTransaction>
+9 | 38 | 36 | 338 | 2 | modules/finance/infrastructure/money-picture.ts:44 | readMoneyPicture
+10 | 34 | 34 | 196 | 3 | wedding-costs/wedding-costs.service.ts:540 | <callback of runSerializableTransaction>
+11 | 33 | 27 | 150 | 3 | guests/guests.service.ts:455 | <callback of runSerializableTransaction>
+12 | 31 | 26 | 175 | 2 | marketplace/quote-request-creation.ts:95 | <callback of runSerializableTransaction>
+13 | 30 | 28 | 124 | 3 | wedding-plans/wedding-plans.service.ts:318 | <callback of runSerializableTransaction>
+14 | 28 | 27 | 210 | 2 | modules/identity/internal/auth/auth.service.ts:2690 | verifyInviteOtp
+15 | 28 | 24 | 95 | 3 | provider-dashboard/provider-dashboard.service.ts:1313 | <callback of runSerializableTransaction>
+16 | 28 | 20 | 169 | 3 | modules/notifications/infrastructure/push-delivery.service.ts:152 | dispatchNotification
+17 | 27 | 14 | 80 | 3 | modules/finance/infrastructure/money-picture.ts:506 | summarizeFunding
+18 | 26 | 25 | 105 | 3 | conversations/conversations.service.ts:1116 | toConversationResponse
+19 | 26 | 25 | 105 | 2 | modules/identity/internal/auth/auth.service.ts:2753 | <callback of runSerializableTransaction>
+20 | 26 | 22 | 113 | 3 | dashboard/assistant/assistant.service.ts:249 | ask
+top5 by cyclomatic:
+1 | cyc 62 | cog 95 | notifications/notifications.service.ts:846 | <callback of this.prisma.$transaction>
+2 | cyc 54 | cog 54 | dashboard/dashboard.service.ts:140 | getWeddingPlanDashboardSummaryInTransaction
+3 | cyc 54 | cog 58 | platform/config/runtime-environment.ts:40 | validateRuntimeEnvironment
+4 | cyc 51 | cog 51 | marketplace/quote-offer-acceptance.ts:75 | <callback of runSerializableTransaction>
+5 | cyc 47 | cog 53 | conversations/conversations.service.ts:751 | assertActiveAccessInTransaction
+top5 by length:
+1 | len 522 | cyc 54 | dashboard/dashboard.service.ts:140 | getWeddingPlanDashboardSummaryInTransaction
+2 | len 473 | cyc 14 | wedding-plans/wedding-plans.service.ts:615 | importLocalPlan
+3 | len 405 | cyc 4 | notifications/notifications.service.ts:836 | generateDueNotifications
+4 | len 392 | cyc 62 | notifications/notifications.service.ts:846 | <callback of this.prisma.$transaction>
+5 | len 338 | cyc 36 | modules/finance/infrastructure/money-picture.ts:44 | readMoneyPicture
+classes=498; classes with >20 methods: 28; >40 methods: 12; ctor deps >=8: 12; ctor deps >=12: 2
+top10 classes by methods (responsibility proxy):
+1 | methods 109 | ctorDeps 8 | lines 3309 | modules/identity/internal/auth/auth.service.ts | AuthService
+2 | methods 74 | ctorDeps 7 | lines 2205 | provider-dashboard/provider-dashboard.service.ts | ProviderDashboardService
+3 | methods 72 | ctorDeps 4 | lines 1123 | admin/admin.service.ts | AdminService
+4 | methods 70 | ctorDeps 11 | lines 2490 | modules/collaboration/internal/sharing.service.ts | SharingService
+5 | methods 63 | ctorDeps 8 | lines 2359 | wedding-costs/wedding-costs.service.ts | WeddingCostsService
+6 | methods 58 | ctorDeps 10 | lines 2125 | notifications/notifications.service.ts | NotificationsService
+7 | methods 57 | ctorDeps 5 | lines 1429 | guests/guests.service.ts | GuestsService
+8 | methods 55 | ctorDeps 1 | lines 464 | admin/admin.controller.ts | AdminController
+9 | methods 54 | ctorDeps 0 | lines 900 | modules/marketplace/infrastructure/marketplace-admin.repository.ts | MarketplaceAdminRepository
+10 | methods 51 | ctorDeps 0 | lines 393 | modules/marketplace/internal/marketplace-admin.service.ts | MarketplaceAdminService
+top10 classes by constructor deps (coupling proxy):
+1 | ctorDeps 15 | methods 16 | admin/admin-owners.ts | AdminOwners
+2 | ctorDeps 14 | methods 13 | modules/identity/internal/profile/users.service.ts | UsersService
+3 | ctorDeps 11 | methods 70 | modules/collaboration/internal/sharing.service.ts | SharingService
+4 | ctorDeps 10 | methods 26 | marketplace/bookings.service.ts | BookingsService
+5 | ctorDeps 10 | methods 58 | notifications/notifications.service.ts | NotificationsService
+6 | ctorDeps 9 | methods 37 | marketplace/marketplace.service.ts | MarketplaceService
+7 | ctorDeps 8 | methods 0 | dashboard/insights-read-ports.ts | InsightsReadPorts
+8 | ctorDeps 8 | methods 109 | modules/identity/internal/auth/auth.service.ts | AuthService
+9 | ctorDeps 8 | methods 8 | modules/identity/internal/profile/account-deletion.service.ts | AccountDeletionService
+10 | ctorDeps 8 | methods 3 | modules/identity/internal/profile/plan-deletion-purge.service.ts | PlanDeletionPurgeService
+files >500 lines: 37; >1000: 15; >2000: 5
+top5 files by lines (secondary metric):
+1 | 3626 | modules/identity/internal/auth/auth.service.ts
+2 | 2866 | modules/collaboration/internal/sharing.service.ts
+3 | 2656 | wedding-costs/wedding-costs.service.ts
+4 | 2467 | provider-dashboard/provider-dashboard.service.ts
+5 | 2325 | notifications/notifications.service.ts
+## admin-web
+files=66 lines=12629 functions=948
+cyc: p50=1 p90=5 p99=18 max=65 | <=5:860 6-10:57 11-15:18 16-20:8 21-30:2 >30:3
+  count cyc>15: 13
+cog: p50=0 p90=4 p99=21 max=144 | <=5:873 6-10:41 11-15:14 16-25:15 26-50:3 >50:2
+  count cog>15: 20
+len: p50=4 p90=21 p99=197 max=546 | <=30:882 31-60:24 61-100:9 101-200:25 >200:8
+  count len>100: 33
+nest: p50=0 p90=2 p99=3 max=7 | <=2:935 3-3:10 4-4:1 5-5:1 >5:1
+  count nest>4: 2
+cyc>10: 31; cog>15: 20; cog>25: 5; len>100: 33; nest>=5: 2
+top20 by cognitive:
+rank | cog | cyc | len | nest | file:line | name
+1 | 144 | 65 | 546 | 7 | features/auth/LoginPage.tsx:53 | LoginPage
+2 | 51 | 36 | 362 | 3 | features/catalog/AdministrativeAreasPage.tsx:98 | AdministrativeAreasPage
+3 | 47 | 37 | 442 | 3 | features/catalog/ReferenceCatalogsPage.tsx:141 | ReferenceCatalogsPage
+4 | 30 | 18 | 197 | 5 | features/moderation/ConversationReportsPage.tsx:73 | ChatReports
+5 | 27 | 22 | 50 | 2 | features/catalog/ReferenceCatalogsPage.tsx:243 | save
+6 | 23 | 13 | 40 | 4 | features/providers/providerCsv.ts:57 | parseCsv
+7 | 22 | 21 | 203 | 2 | features/moderation/BookingsPage.tsx:82 | BookingsPage
+8 | 22 | 15 | 33 | 2 | features/catalog/AdministrativeAreasPage.tsx:147 | submit
+9 | 21 | 20 | 170 | 2 | features/providers/ProviderApplicationDetailsPage.tsx:223 | ProviderApplicationDetailsPage
+10 | 21 | 17 | 117 | 2 | features/dashboard/ReportsPage.tsx:94 | ReportsPage
+11 | 20 | 20 | 146 | 2 | features/users/UserDetailsPage.tsx:63 | UserDetailsPage
+12 | 20 | 15 | 150 | 2 | features/providers/FeaturedPlacementsPage.tsx:291 | GrantDialog
+13 | 18 | 20 | 239 | 2 | features/catalog/CategoriesPage.tsx:105 | CategoriesPage
+14 | 18 | 17 | 77 | 2 | features/moderation/ReviewsPage.tsx:177 | <anonymous>
+15 | 17 | 13 | 228 | 2 | design_system/ConfirmDialog.tsx:52 | ConfirmDialog
+16 | 16 | 20 | 137 | 1 | features/auth/AdminMethodsPage.tsx:17 | AdminMethodsPage
+17 | 16 | 17 | 200 | 2 | features/catalog/CitiesPage.tsx:41 | CitiesPage
+18 | 16 | 14 | 15 | 3 | platform/api/client.ts:231 | cleanMessage
+19 | 16 | 13 | 53 | 2 | features/providers/FeaturedPlacementsPage.tsx:209 | <anonymous>
+20 | 16 | 12 | 44 | 2 | features/providers/providerCsv.ts:150 | <callback of table.slice(1).map>
+top5 by cyclomatic:
+1 | cyc 65 | cog 144 | features/auth/LoginPage.tsx:53 | LoginPage
+2 | cyc 37 | cog 47 | features/catalog/ReferenceCatalogsPage.tsx:141 | ReferenceCatalogsPage
+3 | cyc 36 | cog 51 | features/catalog/AdministrativeAreasPage.tsx:98 | AdministrativeAreasPage
+4 | cyc 22 | cog 27 | features/catalog/ReferenceCatalogsPage.tsx:243 | save
+5 | cyc 21 | cog 22 | features/moderation/BookingsPage.tsx:82 | BookingsPage
+top5 by length:
+1 | len 546 | cyc 65 | features/auth/LoginPage.tsx:53 | LoginPage
+2 | len 442 | cyc 37 | features/catalog/ReferenceCatalogsPage.tsx:141 | ReferenceCatalogsPage
+3 | len 362 | cyc 36 | features/catalog/AdministrativeAreasPage.tsx:98 | AdministrativeAreasPage
+4 | len 239 | cyc 20 | features/catalog/CategoriesPage.tsx:105 | CategoriesPage
+5 | len 238 | cyc 1 | App.tsx:48 | App
+classes=2; classes with >20 methods: 0; >40 methods: 0; ctor deps >=8: 0; ctor deps >=12: 0
+top10 classes by methods (responsibility proxy):
+1 | methods 3 | ctorDeps 0 | lines 43 | platform/errors/ErrorBoundary.tsx | ErrorBoundary
+2 | methods 0 | ctorDeps 3 | lines 10 | platform/api/client.ts | ApiError
+top10 classes by constructor deps (coupling proxy):
+1 | ctorDeps 3 | methods 0 | platform/api/client.ts | ApiError
+2 | ctorDeps 0 | methods 3 | platform/errors/ErrorBoundary.tsx | ErrorBoundary
+files >500 lines: 2; >1000: 0; >2000: 0
+top5 files by lines (secondary metric):
+1 | 621 | features/catalog/ReferenceCatalogsPage.tsx
+2 | 599 | features/auth/LoginPage.tsx
+3 | 460 | features/catalog/AdministrativeAreasPage.tsx
+4 | 458 | features/providers/api.ts
+5 | 445 | features/catalog/api.ts
+# 2. Dart function metrics (heuristic brace matcher; no analyzer API)
+PASS braceless: cognitive expected 3, got 3
+PASS elseBlock: cognitive expected 4, got 4
+PASS nullAware: cognitive expected 0, got 0
+PASS nested: cognitive expected 7, got 7
+files=568 lines=171686 functions(with block body)=5376
+## mobile
+files=568 lines=171686 functions=5376
+cyc: p50=3 p90=9 p99=27 max=77 | <=5:4162 6-10:778 11-15:230 16-20:101 21-30:72 >30:33
+  count cyc>15: 206
+cog: p50=1 p90=8 p99=26 max=105 | <=5:4498 6-10:530 11-15:189 16-25:102 26-50:52 >50:5
+  count cog>15: 159
+len: p50=11 p90=55 p99=175 max=487 | <=30:4261 31-60:639 61-100:272 101-200:166 >200:38
+  count len>100: 204
+nest: p50=0 p90=1 p99=2 max=4 | <=2:5338 3-3:30 4-4:8 5-5:0 >5:0
+  count nest>4: 0
+cyc>10: 436; cog>15: 159; cog>25: 57; len>100: 204; nest>=5: 0
+top20 by cognitive:
+rank | cog | cyc | len | nest | file:line | name
+1 | 105 | 77 | 374 | 3 | features/wedding_plans/screens/participant_home_screen.dart:216 | build
+2 | 85 | 52 | 248 | 3 | core/offline/offline_sync_service.dart:569 | syncPendingChanges
+3 | 82 | 67 | 339 | 2 | features/finance/screens/budget_category_details_screen.dart:72 | build
+4 | 71 | 73 | 487 | 1 | features/finance/screens/money_overview_screen.items.dart:28 | build
+5 | 60 | 60 | 274 | 2 | features/finance/screens/money_overview_screen.payments.dart:92 | _upcoming
+6 | 47 | 47 | 313 | 1 | features/guests/screens/guest_send_screen.dart:95 | build
+7 | 45 | 60 | 96 | 1 | core/experience_v3/aarast_v3_adaptive.dart:351 | resolve
+8 | 45 | 32 | 91 | 2 | features/wedding_plans/screens/plan_management_screen.plan_edit.dart:13 | _saveDetails
+9 | 44 | 56 | 366 | 1 | features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart:100 | build
+10 | 44 | 27 | 112 | 2 | features/finance/models/money_share_text.dart:22 | moneyShareText
+11 | 42 | 43 | 295 | 1 | features/tasks/screens/task_timeline_screen.dart:109 | build
+12 | 39 | 52 | 282 | 0 | features/auth/screens/otp_screen.dart:374 | _page
+13 | 39 | 47 | 249 | 2 | features/finance/screens/budget_category_details_screen.item.dart:37 | build
+14 | 39 | 35 | 99 | 2 | features/wedding_plans/screens/participant_home_screen.cards.dart:448 | build
+15 | 39 | 34 | 75 | 2 | core/routing/aarast_back_button_dispatcher.dart:200 | fallbackLocationFor
+16 | 38 | 47 | 290 | 1 | features/finance/screens/cost_form_screen.dart:307 | build
+17 | 37 | 48 | 243 | 0 | features/marketplace/widgets/provider_details_view.dart:116 | build
+18 | 37 | 24 | 204 | 2 | features/finance/screens/money_overview_screen.dart:120 | build
+19 | 37 | 20 | 81 | 2 | features/finance/data/finance_local_money_summary.dart:321 | _localMahr
+20 | 35 | 29 | 143 | 4 | core/offline/offline_contract.dart:342 | queued
+top5 by cyclomatic:
+1 | cyc 77 | cog 105 | features/wedding_plans/screens/participant_home_screen.dart:216 | build
+2 | cyc 73 | cog 71 | features/finance/screens/money_overview_screen.items.dart:28 | build
+3 | cyc 67 | cog 82 | features/finance/screens/budget_category_details_screen.dart:72 | build
+4 | cyc 60 | cog 45 | core/experience_v3/aarast_v3_adaptive.dart:351 | resolve
+5 | cyc 60 | cog 60 | features/finance/screens/money_overview_screen.payments.dart:92 | _upcoming
+top5 by length:
+1 | len 487 | cyc 73 | features/finance/screens/money_overview_screen.items.dart:28 | build
+2 | len 374 | cyc 4 | core/theme/app_theme.dart:122 | light
+3 | len 374 | cyc 77 | features/wedding_plans/screens/participant_home_screen.dart:216 | build
+4 | len 366 | cyc 56 | features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart:100 | build
+5 | len 341 | cyc 4 | main.dart:125 | _bootstrapApplication
+classes=1352; classes with >20 methods: 0; >40 methods: 0; ctor deps >=8: 0; ctor deps >=12: 0
+top10 classes by methods (responsibility proxy):
+1 | methods 0 | ctorDeps 0 | lines 6 | app.dart | StatefulWidget
+2 | methods 0 | ctorDeps 0 | lines 18 | app.dart | StatelessWidget
+3 | methods 0 | ctorDeps 0 | lines 8 | app.dart | StatefulWidget
+4 | methods 0 | ctorDeps 0 | lines 91 | app.dart | StatelessWidget
+5 | methods 0 | ctorDeps 0 | lines 18 | app.dart | StatelessWidget
+6 | methods 0 | ctorDeps 0 | lines 37 | app.dart | StatelessWidget
+7 | methods 0 | ctorDeps 0 | lines 9 | app.dart | StatefulWidget
+8 | methods 0 | ctorDeps 0 | lines 66 | app.dart | SingleTickerProviderStateMixin
+9 | methods 0 | ctorDeps 0 | lines 9 | app.dart | StatefulWidget
+10 | methods 0 | ctorDeps 0 | lines 54 | app.dart | StatelessWidget
+top10 classes by constructor deps (coupling proxy):
+1 | ctorDeps 0 | methods 0 | app.dart | StatefulWidget
+2 | ctorDeps 0 | methods 0 | app.dart | StatelessWidget
+3 | ctorDeps 0 | methods 0 | app.dart | StatefulWidget
+4 | ctorDeps 0 | methods 0 | app.dart | StatelessWidget
+5 | ctorDeps 0 | methods 0 | app.dart | StatelessWidget
+6 | ctorDeps 0 | methods 0 | app.dart | StatelessWidget
+7 | ctorDeps 0 | methods 0 | app.dart | StatefulWidget
+8 | ctorDeps 0 | methods 0 | app.dart | SingleTickerProviderStateMixin
+9 | ctorDeps 0 | methods 0 | app.dart | StatefulWidget
+10 | ctorDeps 0 | methods 0 | app.dart | StatelessWidget
+files >500 lines: 114; >1000: 18; >2000: 2
+top5 files by lines (secondary metric):
+1 | 2633 | core/experience_v3/aarast_journey.dart
+2 | 2553 | features/onboarding/data/yemen_administrative_fallback.dart
+3 | 1782 | features/provider_portal/providers/provider_dashboard_provider.dart
+4 | 1669 | features/marketplace/models/marketplace_models.dart
+5 | 1627 | features/marketplace/data/marketplace_api.dart
+# 3. dependency-cruiser 18.1.0 (the version pinned in backend/package.json)
+## backend
+cruised modules (incl. external)=714; dependencies=3229; rule violations error=0 warn=0 info=0
+source modules=672; unique internal edges=2347 (raw 2354); type-only edges=240; edges flagged circular by depcruise=0; external package imports=832 across 31 packages
+density: avg fan-out=3.49; edges/nodes^2=0.00520
+  fan-out p90=9 max=60; files with fan-out>=20: 20; >=30: 8
+  top10 fan-out:
+    60 src/provider-dashboard/provider-dashboard.service.ts
+    55 src/modules/identity/internal/auth/auth.service.ts
+    48 src/marketplace/marketplace.service.ts
+    45 src/admin/admin.service.ts
+    35 src/wedding-costs/wedding-costs.service.ts
+    33 src/modules/identity/internal/profile/users.service.ts
+    31 src/app.module.ts
+    31 src/modules/collaboration/internal/sharing.service.ts
+    29 src/wedding-plans/wedding-plans.service.ts
+    27 src/marketplace/bookings.service.ts
+  top10 fan-in:
+    97 src/platform/database/prisma.service.ts
+    95 src/modules/identity/public/identity-session.types.ts
+    58 src/shared-kernel/text/text-length.ts
+    46 src/platform/database/serializable-transaction.ts
+    44 src/modules/collaboration/public/collaboration-permission.port.ts
+    39 src/modules/notifications/public/notifications.port.ts
+    30 src/modules/identity/public/current-user.decorator.ts
+    28 src/modules/identity/public/jwt-auth.guard.ts
+    27 src/platform/database/prisma.module.ts
+    22 src/modules/planning/public/plan-read.port.ts
+file-level cycles (SCCs with >1 file): 0; files in cycles: 0; largest SCC: 0
+contexts/areas=18; cross-area file edges=1075 (45.8% of edges); distinct area pairs=129
+area-level cycles (SCC>1): 1; {messaging,marketplace,tasks,catalog,finance,notifications,media,guests,planning,collaboration,identity,backoffice} size 12
+mutual (bidirectional) area pairs: 26: backoffice->identity, marketplace->notifications, backoffice->catalog, collaboration->identity, notifications->planning, collaboration->planning, identity->marketplace, identity->media, identity->messaging, identity->notifications, identity->planning, identity->tasks
+top15 cross-area edges:
+  65 marketplace->other(shared-kernel)
+  63 identity->platform
+  29 backoffice->identity
+  27 collaboration->identity
+  26 marketplace->platform
+  26 marketplace->collaboration
+  25 marketplace->identity
+  23 backoffice->marketplace
+  22 finance->other(shared-kernel)
+  22 identity->other(shared-kernel)
+  21 finance->identity
+  21 insights->identity
+  20 backoffice->platform
+  20 planning->identity
+  18 notifications->platform
+area instability I=Ce/(Ca+Ce) (Ca=incoming file edges, Ce=outgoing):
+  backoffice: Ca=13 Ce=109 I=0.89
+  catalog: Ca=21 Ce=22 I=0.51
+  collaboration: Ca=103 Ce=75 I=0.42
+  finance: Ca=27 Ce=94 I=0.78
+  guests: Ca=15 Ce=51 I=0.77
+  identity: Ca=199 Ce=154 I=0.44
+  insights: Ca=1 Ce=79 I=0.99
+  marketplace: Ca=65 Ce=198 I=0.75
+  media: Ca=21 Ce=10 I=0.32
+  messaging: Ca=33 Ce=61 I=0.65
+  notifications: Ca=56 Ce=67 I=0.54
+  other(app.module.ts): Ca=1 Ce=31 I=0.97
+  other(application-composition): Ca=1 Ce=9 I=0.90
+  other(main.ts): Ca=0 Ce=12 I=1.00
+  other(shared-kernel): Ca=207 Ce=0 I=0.00
+  planning: Ca=49 Ce=65 I=0.57
+  platform: Ca=241 Ce=2 I=0.01
+  tasks: Ca=22 Ce=36 I=0.62
+layer-edge matrix (by filename/dir classification):
+  290 service->public
+  247 module->module
+  169 service->platform
+  148 other->public
+  114 controller->dto
+  105 service->dto
+  102 controller->public
+  92 service->other
+  88 other->platform
+  84 other->other
+  72 infrastructure->public
+  72 service->infrastructure
+  70 dto->platform
+  69 platform->platform
+  54 module->service
+  54 service->service
+  47 module->public
+  46 infrastructure->platform
+  41 controller->service
+  41 module->platform
+  33 public->public
+  33 module->controller
+  30 module->infrastructure
+  29 infrastructure->infrastructure
+  22 controller->platform
+layer violation domain->(controller|service|infrastructure): 0
+layer violation infrastructure->(controller|service): 5
+    src/modules/finance/infrastructure/mahr.repository.ts -> src/modules/finance/internal/finance-violation.http.ts
+    src/modules/identity/infrastructure/identity-realtime-session.service.ts -> src/modules/identity/internal/auth/account-sign-in-policy.ts
+    src/modules/identity/infrastructure/identity-user-port.service.ts -> src/modules/identity/internal/safe-user.presenter.ts
+    src/modules/collaboration/infrastructure/sharing.repository.ts -> src/modules/collaboration/internal/plan-permissions.ts
+    src/modules/identity/infrastructure/admin-trusted-device.repository.ts -> src/modules/identity/internal/auth/admin-trusted-device.ts
+layer violation service->controller: 0
+layer violation dto->(service|infrastructure|controller): 0
+layer violation controller->infrastructure (skips service): 1
+    src/push/push.controller.ts -> src/modules/notifications/infrastructure/push-installations.service.ts
+files importing PrismaService/@prisma/client outside infrastructure: controllers=2 services(.service.ts|internal)=53 other=163
+    controller: src/guests/guest-rsvp.controller.ts
+    controller: src/wedding-plans/plan-events.controller.ts
+## admin-web
+cruised modules (incl. external)=118; dependencies=543; rule violations error=0 warn=0 info=0
+source modules=107; unique internal edges=370 (raw 371); type-only edges=9; edges flagged circular by depcruise=0; external package imports=172 across 10 packages
+density: avg fan-out=3.46; edges/nodes^2=0.03232
+  fan-out p90=7 max=32; files with fan-out>=20: 1; >=30: 1
+  top10 fan-out:
+    32 src/App.tsx
+    14 src/test/contracts/AdminRbacAuditContract.test.ts
+    8 src/features/auth/LoginPage.tsx
+    8 src/features/catalog/ServicesPage.tsx
+    8 src/features/moderation/ConversationReportsPage.tsx
+    8 src/features/providers/FeaturedPlacementsPage.tsx
+    8 src/features/providers/ProviderClaimsPage.tsx
+    8 src/features/providers/ProvidersPage.tsx
+    8 src/features/providers/ProviderPages.test.tsx
+    7 src/features/catalog/CitiesPage.tsx
+  top10 fan-in:
+    38 src/features/auth/api.ts
+    31 src/design_system/Desk.tsx
+    28 src/features/providers/api.ts
+    17 src/platform/api/client.ts
+    17 src/platform/api/query.ts
+    16 src/platform/i18n/deskTime.ts
+    15 src/design_system/ConfirmDialog.tsx
+    14 src/platform/i18n/countWords.ts
+    11 src/features/moderation/api.ts
+    10 src/features/catalog/api.ts
+file-level cycles (SCCs with >1 file): 0; files in cycles: 0; largest SCC: 0
+contexts/areas=15; cross-area file edges=235 (63.5% of edges); distinct area pairs=53
+area-level cycles (SCC>1): 0; none
+mutual (bidirectional) area pairs: 0:
+top15 cross-area edges:
+  23 features/providers->platform
+  16 features/providers->design_system
+  15 features/catalog->design_system
+  12 features/moderation->platform
+  11 layout->features/auth
+  9 features/providers->features/auth
+  8 App.tsx->features/providers
+  8 features/moderation->design_system
+  7 features/auth->platform
+  6 App.tsx->features/catalog
+  6 features/catalog->platform
+  6 features/dashboard->platform
+  6 features/users->platform
+  6 test->features/moderation
+  6 test->features/providers
+area instability I=Ce/(Ca+Ce) (Ca=incoming file edges, Ce=outgoing):
+  App.tsx: Ca=2 Ce=32 I=0.94
+  design_system: Ca=51 Ce=0 I=0.00
+  features/audit: Ca=3 Ce=4 I=0.57
+  features/auth: Ca=41 Ce=12 I=0.23
+  features/catalog: Ca=11 Ce=28 I=0.72
+  features/dashboard: Ca=5 Ce=12 I=0.71
+  features/moderation: Ca=13 Ce=29 I=0.69
+  features/providers: Ca=25 Ce=48 I=0.66
+  features/users: Ca=10 Ce=15 I=0.60
+  layout: Ca=3 Ce=21 I=0.88
+  main.tsx: Ca=0 Ce=4 I=1.00
+  platform: Ca=65 Ce=2 I=0.03
+  styles: Ca=6 Ce=0 I=0.00
+  test: Ca=0 Ce=28 I=1.00
+  vite-env.d.ts: Ca=0 Ce=0 I=0.00
+## mobile (lib)
+dart files=571; libraries after merging 'part' files=494; part files=77; unique library edges=3014 (raw 3025)
+density: avg fan-out=6.10; edges/nodes^2=0.01235
+  fan-out p90=15 max=48; libs with fan-out>=20: 27; >=30: 3
+  top10 fan-out:
+    48 main.dart
+    37 features/finance/screens/money_overview_screen.dart
+    30 features/tasks/screens/task_details_screen.dart
+    29 features/guests/screens/guest_list_screen.dart
+    29 features/tasks/screens/task_timeline_screen.dart
+    27 features/marketplace/screens/provider_marketplace_screen.dart
+    26 features/guests/screens/guest_details_screen.dart
+    25 features/finance/finance_api.dart
+    24 core/routing/app_router.dart
+    24 features/finance/screens/budget_category_details_screen.dart
+  top10 fan-in:
+    196 core/experience_v3/aarast_v3.dart
+    118 core/widgets/aarast_ui.dart
+    100 core/routing/app_router.dart
+    89 core/utils/app_clock.dart
+    81 core/widgets/aarast_toast.dart
+    76 core/network/api_client.dart
+    67 core/utils/arabic_date_formatter.dart
+    55 core/utils/plan_day.dart
+    54 core/utils/arabic_count.dart
+    50 core/utils/facts_line.dart
+library-level cycles (SCC>1): 4; libraries in cycles: 209; largest: 198
+  scc1 size 198: features/support/screens/support_screen.dart, features/support/support_api.dart, features/provider_portal/widgets/provider_chat_case.dart, features/provider_portal/screens/provider_share_screen.dart, features/provider_portal/screens/provider_settings_screen.dart, ...
+  scc2 size 6: core/widgets/aarast_bottom_sheet.dart, core/experience_v3/aarast_journey_sheet.dart, core/experience_v3/aarast_journey_entry.dart, core/theme/app_theme.dart, core/widgets/aarast_loading_state.dart, ...
+  scc3 size 3: core/widgets/aarast_metric_tile.dart, core/widgets/aarast_feature_header.dart, core/widgets/aarast_ui.dart
+  scc4 size 2: l10n/generated/app_text_ar.dart, l10n/generated/app_text.dart
+areas=43 (features=20); cross-area edges=1912 (63.4%); distinct area pairs=423
+area-level cycles (SCC>1): 4; size 2: {core/utils,core/diagnostics} | size 6: {core/l10n,core/network,core/forms,core/theme,core/widgets,core/experience_v3} | size 2: {core/contacts,shared} | size 23: {features/support,features/provider_portal,features/notifications,features/settings,features/more,features/welcome_gateway,features/chat,features/marketplace,features/guests,features/home,features/wedding_day,core/push,features/tasks,features/wedding_plans,features/onboarding,features/auth,features/sharing,features/catalogs,features/finance,features/shell,core/offline,features/account_contexts,core/routing}
+feature-to-feature cycles (SCC>1): 1; size 13: {features/welcome_gateway,features/marketplace,features/guests,features/home,features/wedding_day,features/tasks,features/wedding_plans,features/onboarding,features/auth,features/sharing,features/finance,features/shell,features/account_contexts}
+feature->feature library edges=240; distinct feature pairs=85
+mutual feature pairs: 12: features/account_contexts->features/shell, features/account_contexts->features/welcome_gateway, features/auth->features/onboarding, features/finance->features/sharing, features/finance->features/marketplace, features/finance->features/wedding_plans, features/guests->features/wedding_plans, features/home->features/wedding_plans, features/home->features/shell, features/onboarding->features/wedding_plans, features/tasks->features/wedding_plans, features/wedding_day->features/wedding_plans
+top15 feature->feature edges:
+  37 features/provider_portal->features/marketplace
+  7 features/marketplace->features/wedding_plans
+  7 features/wedding_plans->features/finance
+  6 features/guests->features/wedding_plans
+  6 features/marketplace->features/finance
+  5 features/auth->features/onboarding
+  5 features/guests->features/wedding_day
+  5 features/marketplace->features/auth
+  5 features/sharing->features/auth
+  5 features/tasks->features/sharing
+  5 features/wedding_plans->features/onboarding
+  4 features/finance->features/marketplace
+  4 features/finance->features/wedding_plans
+  4 features/guests->features/auth
+  4 features/marketplace->features/account_contexts
+core->features (inversion) library edges: 18
+  1 core/routing->features/account_contexts
+  1 core/routing->features/auth
+  1 core/routing->features/chat
+  1 core/routing->features/finance
+  1 core/routing->features/guests
+  1 core/routing->features/home
+  1 core/routing->features/marketplace
+  1 core/routing->features/more
+layer-edge matrix (top 15):
+  723 screens->core
+  396 widgets->core
+  290 core->core
+  205 screens->feature-root
+  164 screens->widgets
+  134 data->core
+  94 screens->models
+  90 providers->core
+  83 feature-root->screens
+  76 screens->providers
+  60 widgets->models
+  60 models->core
+  47 widgets->widgets
+  46 widgets->feature-root
+  45 data->models
+layer violation data->(screens|widgets|providers): 0
+layer violation models->(screens|widgets|providers|data): 0
+layer violation providers->(screens|widgets): 0
+layer violation core->features: 18
+    core/routing/app_router.dart -> features/account_contexts/account_contexts_api.dart
+    core/routing/app_router.dart -> features/auth/auth_api.dart
+    core/routing/app_router.dart -> features/chat/chat_api.dart
+    core/routing/app_router.dart -> features/finance/finance_api.dart
+    core/routing/app_router.dart -> features/guests/guests_api.dart
+layer violation shared->features: 0
+screens importing data layer directly (skipping providers): 209
+    features/auth/screens/login_screen.dart -> features/onboarding/onboarding_api.dart
+    features/auth/screens/login_screen.dart -> features/auth/data/native_account_provider.dart
+    features/auth/screens/otp_screen.dart -> features/onboarding/onboarding_api.dart
+    features/auth/screens/register_screen.dart -> features/onboarding/onboarding_api.dart
+    features/auth/screens/reset_password_screen.dart -> features/auth/data/auth_repository.dart
+-- shortest import cycles through chosen mobile libraries
+features/finance/finance_api.dart
+  features/finance/finance_api.dart
+  -> features/finance/screens/funding_sources_screen.dart
+  -> core/routing/app_router.dart
+  -> features/finance/finance_api.dart
+
+features/chat/chat_api.dart
+  features/chat/chat_api.dart
+  -> features/chat/screens/chat_screen.dart
+  -> core/routing/app_router.dart
+  -> features/chat/chat_api.dart
+
+core/routing/app_router.dart
+  core/routing/app_router.dart
+  -> features/account_contexts/account_contexts_api.dart
+  -> features/account_contexts/widgets/account_context_entry_gate.dart
+  -> core/routing/app_router.dart
+
+features/guests/guests_api.dart
+  features/guests/guests_api.dart
+  -> features/guests/screens/guest_attendance_screen.dart
+  -> core/routing/app_router.dart
+  -> features/guests/guests_api.dart
+
+# 4. Duplication: jscpd 4.0.5 installed in the work dir only
+-- min-lines 10 min-tokens 80
+Duplications detection: Found 21 exact clones with 533(0.76%) duplicated lines in 639 (1 formats) files.
+Duplications detection: Found 8 exact clones with 144(0.84%) duplicated lines in 105 (3 formats) files.
+Duplications detection: Found 33 exact clones with 645(0.45%) duplicated lines in 540 (1 formats) files.
+-- min-lines 6 min-tokens 50
+Duplications detection: Found 88 exact clones with 1294(1.84%) duplicated lines in 655 (1 formats) files.
+Duplications detection: Found 22 exact clones with 312(1.83%) duplicated lines in 106 (3 formats) files.
+Duplications detection: Found 215 exact clones with 2809(1.94%) duplicated lines in 546 (1 formats) files.
+# 5. dart analyze
+Analyzing lib...
+No issues found!

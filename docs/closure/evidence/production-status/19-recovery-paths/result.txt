@@ -2,7 +2,7 @@
 A	backend/prisma/migrations/20261129130000_contribution_history_erasure/migration.sql
 A	backend/prisma/migrations/20261129140000_shared_member_user_index/migration.sql
 A	backend/prisma/migrations/20261129150000_task_reminder_time_index/migration.sql
-(the three D139 migrations are in a3e6fe82d, so production applied them when it went live)
+(the three earlier D139 migrations, 20261127010000, 20261128231000 and 20261129120000, are in a3e6fe82d, so production applied them when it went live; the three above are not)
 
 == rollback guard on those three
 (no line printed)

@@ -1,0 +1,48 @@
+A11Y|360x800@2.0|control: textFaint 12.5 on canvas (4.5:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|control: textFaint 12.5 on canvas (4.5:1 by tokens)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|control: textFaint 12.5 on canvas (4.5:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|control: textMuted 12.5 on canvas (6.4:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|control: textMuted 12.5 on canvas (6.4:1 by tokens)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|control: textMuted 12.5 on canvas (6.4:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|control: ink 14.5 on paper (16:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|control: ink 14.5 on paper (16:1 by tokens)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|control: ink 14.5 on paper (16:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|control: light-grey 12.5 on paper (about 2:1, a real failure)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|control: light-grey 12.5 on paper (about 2:1, a real failure)|textContrastGuideline|FAIL|SemanticsNode#4(Rect.fromLTRB(93.4, 383.0, 266.6, 417.0), label: "نص تجربة للتباين", textDirection: rtl): Expected contrast ratio of at least 4.5 but found 2.18 for a font size of 12.5. The computed colors was: light - Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), dark - Color(alpha: 1.0000, red: 0.6706, green: 0.6941, blue: 0.6863, colorSpace: ColorSpace.sRGB) See also: https://www.w3.org/TR/UNDERSTANDING-WCAG20/visual-audio-contrast-contrast.html
+A11Y|360x800@2.0|control: light-grey 12.5 on paper (about 2:1, a real failure)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|sign-in (LoginScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|sign-in (LoginScreen)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|sign-in (LoginScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|register (RegisterScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|register (RegisterScreen)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|register (RegisterScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|home (AarastDashboardView in PlanShellChrome)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|home (AarastDashboardView in PlanShellChrome)|textContrastGuideline|FAIL|SemanticsNode#22(Rect.fromLTRB(10.0, 722.0, 74.8, 796.0), actions: [tap], flags: [isButton, hasEnabledState, isEnabled, isFocusable, hasSelectedState], label: "المزوّدون", textDirection: rtl): Expected contrast ratio of at least 4.5 but found 2.18 for a font size of 12.5. The computed colors was: light - Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), dark - Color(alpha: 1.0000, red: 0.6706, green: 0.6941, blue: 0.6863, colorSpace: ColorSpace.sRGB) See also: https://www.w3.org/TR/UNDERSTANDING-WCAG20/visual-audio-contrast-contrast.html
+A11Y|360x800@2.0|home (AarastDashboardView in PlanShellChrome)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|money overview (MoneyOverviewScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|money overview (MoneyOverviewScreen)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|money overview (MoneyOverviewScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|money budget (MoneyBudgetScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|money budget (MoneyBudgetScreen)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|money budget (MoneyBudgetScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|guests (GuestListScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|guests (GuestListScreen)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|guests (GuestListScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|tasks (TaskTimelineScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|tasks (TaskTimelineScreen)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|tasks (TaskTimelineScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|create task (CreateTaskScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|create task (CreateTaskScreen)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|create task (CreateTaskScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|more (MoreScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|more (MoreScreen)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|more (MoreScreen)|labeledTapTargetGuideline|FAIL|SemanticsNode#7(Rect.fromLTRB(256.0, 56.0, 312.0, 112.0), actions: [focus, tap], flags: [isButton, hasEnabledState, isEnabled, isFocusable]): expected tappable node to have semantic label, but none was found.
+A11Y|360x800@2.0|settings (SettingsScreen, signed in)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|settings (SettingsScreen, signed in)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|settings (SettingsScreen, signed in)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|support (SupportScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|support (SupportScreen)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|support (SupportScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@2.0|my plans (MyWeddingPlansScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@2.0|my plans (MyWeddingPlansScreen)|textContrastGuideline|PASS|
+A11Y|360x800@2.0|my plans (MyWeddingPlansScreen)|labeledTapTargetGuideline|PASS|

@@ -1,0 +1,819 @@
+run	size_scale	screen	guideline	result	failing_nodes	first_nodes
+main	320x800@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [103.7, 389.0, 216.3, 411.0] ratio 1.91 at 12.5.px
+main	320x800@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [103.7, 389.0, 216.3, 411.0] ratio 2.10 at 12.5.px
+main	320x800@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+main	320x800@1.3	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [103.7, 389.0, 216.3, 411.0] ratio 1.60 at 12.5.px
+main	320x800@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	sign-in (LoginScreen)	textContrastGuideline	FAIL	1	أو [16.0, 383.0, 304.0, 549.0] ratio 2.10 at 12.5.px
+main	320x800@1.3	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	register (RegisterScreen)	textContrastGuideline	FAIL	2	اسمك [16.0, 177.0, 304.0, 243.0] ratio 2.18 at 12.5.px ;; أو [16.0, 474.0, 304.0, 640.0] ratio 2.10 at 12.5.px
+main	320x800@1.3	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرض المراحل [168.0, 92.0, 272.0, 130.0] Size(104.0, 38.0)
+main	320x800@1.3	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	3	المال [192.4, 734.6, 249.2, 796.0] ratio 1.42 at 12.5.px ;; المهام [131.6, 734.6, 188.4, 796.0] ratio 2.18 at 12.5.px ;; المزوّدون [10.0, 734.6, 66.8, 796.0] ratio 2.18 at 12.5.px
+main	320x800@1.3	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّل من أين مالك لنعرف إن كان يكفي [110.8, 92.0, 272.0, 130.0] Size(161.2, 38.0)
+main	320x800@1.3	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+main	320x800@1.3	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+main	320x800@1.3	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	guests (GuestListScreen)	textContrastGuideline	PASS	0
+main	320x800@1.3	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	tasks (TaskTimelineScreen)	textContrastGuideline	FAIL	2	1 [225.8, 427.5, 232.8, 452.5] ratio 3.31 at 14.5.px ;; 1 [178.5, 675.5, 185.6, 700.5] ratio 2.10 at 14.5.px
+main	320x800@1.3	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	create task (CreateTaskScreen)	androidTapTargetGuideline	FAIL	1	أنا [245.8, 30.0, 288.0, 78.0] Size(42.2, 48.0)
+main	320x800@1.3	create task (CreateTaskScreen)	textContrastGuideline	FAIL	1	قبل الخميس 9 يوليو [16.0, 222.0, 304.0, 248.0] ratio 2.10 at 12.5.px
+main	320x800@1.3	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	more (MoreScreen)	textContrastGuideline	PASS	0
+main	320x800@1.3	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [216.0, 32.0, 272.0, 88.0]
+main	320x800@1.3	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+main	320x800@1.3	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [148.0, 0.0, 288.0, 40.0] Size(140.0, 40.0) ;; الشروط [0.0, 0.0, 140.0, 40.0] Size(140.0, 40.0)
+main	320x800@1.3	support (SupportScreen)	textContrastGuideline	PASS	0
+main	320x800@1.3	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+main	320x800@1.3	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+main	320x800@1.3	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+main	320x800@1.3	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [123.7, 389.0, 236.3, 411.0] ratio 1.91 at 12.5.px
+main	360x800@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [123.7, 389.0, 236.3, 411.0] ratio 2.10 at 12.5.px
+main	360x800@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+main	360x800@1.3	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [123.7, 389.0, 236.3, 411.0] ratio 1.60 at 12.5.px
+main	360x800@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	sign-in (LoginScreen)	textContrastGuideline	FAIL	1	أو [16.0, 383.0, 344.0, 549.0] ratio 2.10 at 12.5.px
+main	360x800@1.3	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	register (RegisterScreen)	textContrastGuideline	FAIL	2	اسمك [16.0, 177.0, 344.0, 243.0] ratio 2.18 at 12.5.px ;; أو [16.0, 474.0, 344.0, 640.0] ratio 2.10 at 12.5.px
+main	360x800@1.3	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرض المراحل [208.0, 92.0, 312.0, 130.0] Size(104.0, 38.0)
+main	360x800@1.3	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	3	المال [216.4, 734.6, 281.2, 796.0] ratio 1.42 at 12.5.px ;; المهام [147.6, 734.6, 212.4, 796.0] ratio 2.18 at 12.5.px ;; المزوّدون [10.0, 734.6, 74.8, 796.0] ratio 2.18 at 12.5.px
+main	360x800@1.3	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّل من أين مالك لنعرف إن كان يكفي [150.8, 92.0, 312.0, 130.0] Size(161.2, 38.0)
+main	360x800@1.3	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+main	360x800@1.3	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+main	360x800@1.3	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	guests (GuestListScreen)	textContrastGuideline	PASS	0
+main	360x800@1.3	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	tasks (TaskTimelineScreen)	textContrastGuideline	FAIL	2	1 [265.8, 402.5, 272.8, 427.5] ratio 3.31 at 14.5.px ;; 1 [218.5, 598.5, 225.6, 623.5] ratio 2.10 at 14.5.px
+main	360x800@1.3	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	create task (CreateTaskScreen)	androidTapTargetGuideline	FAIL	1	أنا [285.8, 30.0, 328.0, 78.0] Size(42.2, 48.0)
+main	360x800@1.3	create task (CreateTaskScreen)	textContrastGuideline	FAIL	1	قبل الخميس 9 يوليو [16.0, 222.0, 344.0, 248.0] ratio 2.10 at 12.5.px
+main	360x800@1.3	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	more (MoreScreen)	textContrastGuideline	PASS	0
+main	360x800@1.3	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [256.0, 16.0, 312.0, 72.0]
+main	360x800@1.3	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+main	360x800@1.3	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [168.0, 0.0, 328.0, 40.0] Size(160.0, 40.0) ;; الشروط [0.0, 0.0, 160.0, 40.0] Size(160.0, 40.0)
+main	360x800@1.3	support (SupportScreen)	textContrastGuideline	PASS	0
+main	360x800@1.3	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+main	360x800@1.3	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+main	360x800@1.3	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+main	360x800@1.3	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [153.7, 439.0, 266.3, 461.0] ratio 1.91 at 12.5.px
+main	420x900@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [153.7, 439.0, 266.3, 461.0] ratio 2.10 at 12.5.px
+main	420x900@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+main	420x900@1.3	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [153.7, 439.0, 266.3, 461.0] ratio 1.60 at 12.5.px
+main	420x900@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	sign-in (LoginScreen)	textContrastGuideline	FAIL	1	أو [16.0, 352.0, 404.0, 518.0] ratio 2.10 at 12.5.px
+main	420x900@1.3	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	register (RegisterScreen)	textContrastGuideline	FAIL	2	اسمك [16.0, 177.0, 404.0, 243.0] ratio 2.18 at 12.5.px ;; أو [16.0, 474.0, 404.0, 640.0] ratio 2.10 at 12.5.px
+main	420x900@1.3	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرض المراحل [268.0, 92.0, 372.0, 130.0] Size(104.0, 38.0)
+main	420x900@1.3	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	2	المال [252.4, 834.6, 329.2, 896.0] ratio 1.42 at 12.5.px ;; المهام [171.6, 834.6, 248.4, 896.0] ratio 2.18 at 12.5.px
+main	420x900@1.3	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّل من أين مالك لنعرف إن كان يكفي [210.8, 92.0, 372.0, 130.0] Size(161.2, 38.0)
+main	420x900@1.3	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+main	420x900@1.3	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+main	420x900@1.3	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	guests (GuestListScreen)	textContrastGuideline	PASS	0
+main	420x900@1.3	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	tasks (TaskTimelineScreen)	textContrastGuideline	FAIL	2	1 [325.8, 402.5, 332.8, 427.5] ratio 3.31 at 14.5.px ;; 1 [278.5, 598.5, 285.6, 623.5] ratio 2.10 at 14.5.px
+main	420x900@1.3	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	create task (CreateTaskScreen)	androidTapTargetGuideline	FAIL	1	أنا [345.8, 30.0, 388.0, 78.0] Size(42.2, 48.0)
+main	420x900@1.3	create task (CreateTaskScreen)	textContrastGuideline	FAIL	1	قبل الخميس 9 يوليو [16.0, 222.0, 404.0, 248.0] ratio 2.10 at 12.5.px
+main	420x900@1.3	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	more (MoreScreen)	textContrastGuideline	PASS	0
+main	420x900@1.3	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [316.0, 16.0, 372.0, 72.0]
+main	420x900@1.3	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+main	420x900@1.3	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [198.0, 0.0, 388.0, 40.0] Size(190.0, 40.0) ;; الشروط [0.0, 0.0, 190.0, 40.0] Size(190.0, 40.0)
+main	420x900@1.3	support (SupportScreen)	textContrastGuideline	PASS	0
+main	420x900@1.3	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+main	420x900@1.3	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+main	420x900@1.3	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+main	420x900@1.3	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [30.0, 389.0, 290.0, 411.0] ratio 2.18 at 12.5.px
+ahem	320x800@1.3-ahem	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	sign-in (LoginScreen)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	register (RegisterScreen)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرض المراحل [106.3, 121.1, 272.0, 159.1] Size(165.8, 38.0)
+ahem	320x800@1.3-ahem	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	guests (GuestListScreen)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	tasks (TaskTimelineScreen)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	create task (CreateTaskScreen)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	create task (CreateTaskScreen)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	more (MoreScreen)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [216.0, 59.5, 272.0, 115.5]
+ahem	320x800@1.3-ahem	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	support (SupportScreen)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	support (SupportScreen)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+ahem	320x800@1.3-ahem	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+ahem	320x800@1.3-ahem	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [50.0, 389.0, 310.0, 411.0] ratio 2.18 at 12.5.px
+ahem	360x800@1.3-ahem	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	sign-in (LoginScreen)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	register (RegisterScreen)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرض المراحل [146.3, 122.5, 312.0, 160.5] Size(165.8, 38.0)
+ahem	360x800@1.3-ahem	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّل من أين مالك لنعرف إن كان يكفي [48.8, 103.8, 312.0, 141.8] Size(263.3, 38.0)
+ahem	360x800@1.3-ahem	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	guests (GuestListScreen)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	tasks (TaskTimelineScreen)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	create task (CreateTaskScreen)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	create task (CreateTaskScreen)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	more (MoreScreen)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [256.0, 32.0, 312.0, 88.0]
+ahem	360x800@1.3-ahem	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	support (SupportScreen)	PUMP	EXCEPTION	0
+ahem	360x800@1.3-ahem	support (SupportScreen)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	support (SupportScreen)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+ahem	360x800@1.3-ahem	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+ahem	360x800@1.3-ahem	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [80.0, 439.0, 340.0, 461.0] ratio 2.18 at 12.5.px
+ahem	420x900@1.3-ahem	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	sign-in (LoginScreen)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	register (RegisterScreen)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرض المراحل [206.3, 97.0, 372.0, 135.0] Size(165.8, 38.0)
+ahem	420x900@1.3-ahem	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّل من أين مالك لنعرف إن كان يكفي [108.8, 107.2, 372.0, 145.2] Size(263.3, 38.0)
+ahem	420x900@1.3-ahem	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	guests (GuestListScreen)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	tasks (TaskTimelineScreen)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	create task (CreateTaskScreen)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	create task (CreateTaskScreen)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	more (MoreScreen)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [316.0, 32.0, 372.0, 88.0]
+ahem	420x900@1.3-ahem	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [198.0, 0.0, 388.0, 40.0] Size(190.0, 40.0) ;; الشروط [0.0, 0.0, 190.0, 40.0] Size(190.0, 40.0)
+ahem	420x900@1.3-ahem	support (SupportScreen)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+ahem	420x900@1.3-ahem	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+ahem	420x900@1.3-ahem	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [30.0, 389.0, 290.0, 411.0] ratio 2.18 at 12.5.px
+ahem-bride	320x800@1.3-ahem-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	sign-in (LoginScreen)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	register (RegisterScreen)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرضي المراحل [106.3, 121.1, 272.0, 159.1] Size(165.8, 38.0)
+ahem-bride	320x800@1.3-ahem-bride	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	1	الرئيسية [253.2, 734.6, 310.0, 796.0] ratio 4.11 at 12.5.px
+ahem-bride	320x800@1.3-ahem-bride	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	money budget (MoneyBudgetScreen)	textContrastGuideline	FAIL	1	اضغطي أي بند وغيّري رقمه، والاحتياط يتعدّل وحده. [16.0, 514.9, 304.0, 575.0] ratio 4.33 at 12.5.px
+ahem-bride	320x800@1.3-ahem-bride	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	guests (GuestListScreen)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	tasks (TaskTimelineScreen)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	create task (CreateTaskScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	create task (CreateTaskScreen)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	more (MoreScreen)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [216.0, 59.5, 272.0, 115.5]
+ahem-bride	320x800@1.3-ahem-bride	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	support (SupportScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	support (SupportScreen)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+ahem-bride	320x800@1.3-ahem-bride	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [50.0, 389.0, 310.0, 411.0] ratio 2.18 at 12.5.px
+ahem-bride	360x800@1.3-ahem-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	sign-in (LoginScreen)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	register (RegisterScreen)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرضي المراحل [146.3, 122.5, 312.0, 160.5] Size(165.8, 38.0)
+ahem-bride	360x800@1.3-ahem-bride	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّلي من أين مالك لنعرف إن كان يكفي [48.8, 103.8, 312.0, 141.8] Size(263.3, 38.0)
+ahem-bride	360x800@1.3-ahem-bride	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	guests (GuestListScreen)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	tasks (TaskTimelineScreen)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	create task (CreateTaskScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	create task (CreateTaskScreen)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	more (MoreScreen)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [256.0, 32.0, 312.0, 88.0]
+ahem-bride	360x800@1.3-ahem-bride	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	support (SupportScreen)	PUMP	EXCEPTION	0
+ahem-bride	360x800@1.3-ahem-bride	support (SupportScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	support (SupportScreen)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+ahem-bride	360x800@1.3-ahem-bride	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [80.0, 439.0, 340.0, 461.0] ratio 2.18 at 12.5.px
+ahem-bride	420x900@1.3-ahem-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	sign-in (LoginScreen)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	register (RegisterScreen)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرضي المراحل [206.3, 97.0, 372.0, 135.0] Size(165.8, 38.0)
+ahem-bride	420x900@1.3-ahem-bride	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّلي من أين مالك لنعرف إن كان يكفي [108.8, 107.2, 372.0, 145.2] Size(263.3, 38.0)
+ahem-bride	420x900@1.3-ahem-bride	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	guests (GuestListScreen)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	tasks (TaskTimelineScreen)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	create task (CreateTaskScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	create task (CreateTaskScreen)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	more (MoreScreen)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [316.0, 32.0, 372.0, 88.0]
+ahem-bride	420x900@1.3-ahem-bride	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [198.0, 0.0, 388.0, 40.0] Size(190.0, 40.0) ;; الشروط [0.0, 0.0, 190.0, 40.0] Size(190.0, 40.0)
+ahem-bride	420x900@1.3-ahem-bride	support (SupportScreen)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+ahem-bride	420x900@1.3-ahem-bride	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [103.7, 389.0, 216.3, 411.0] ratio 1.91 at 12.5.px
+main-bride	320x800@1.3-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [103.7, 389.0, 216.3, 411.0] ratio 2.10 at 12.5.px
+main-bride	320x800@1.3-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+main-bride	320x800@1.3-bride	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [103.7, 389.0, 216.3, 411.0] ratio 1.60 at 12.5.px
+main-bride	320x800@1.3-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	sign-in (LoginScreen)	textContrastGuideline	FAIL	1	أو [16.0, 383.0, 304.0, 549.0] ratio 2.10 at 12.5.px
+main-bride	320x800@1.3-bride	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	register (RegisterScreen)	textContrastGuideline	FAIL	2	اسمك [16.0, 177.0, 304.0, 243.0] ratio 2.18 at 12.5.px ;; أو [16.0, 474.0, 304.0, 640.0] ratio 2.10 at 12.5.px
+main-bride	320x800@1.3-bride	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرضي المراحل [168.0, 92.0, 272.0, 130.0] Size(104.0, 38.0)
+main-bride	320x800@1.3-bride	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	4	المال [192.4, 734.6, 249.2, 796.0] ratio 1.42 at 12.5.px ;; المهام [131.6, 734.6, 188.4, 796.0] ratio 2.18 at 12.5.px ;; الضيفات [70.8, 734.6, 127.6, 796.0] ratio 3.51 at 12.5.px
+main-bride	320x800@1.3-bride	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّلي من أين مالك لنعرف إن كان يكفي [110.8, 92.0, 272.0, 130.0] Size(161.2, 38.0)
+main-bride	320x800@1.3-bride	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+main-bride	320x800@1.3-bride	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+main-bride	320x800@1.3-bride	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	guests (GuestListScreen)	textContrastGuideline	PASS	0
+main-bride	320x800@1.3-bride	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	tasks (TaskTimelineScreen)	textContrastGuideline	FAIL	2	1 [225.8, 427.5, 232.8, 452.5] ratio 3.31 at 14.5.px ;; 1 [178.5, 675.5, 185.6, 700.5] ratio 2.10 at 14.5.px
+main-bride	320x800@1.3-bride	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	create task (CreateTaskScreen)	androidTapTargetGuideline	FAIL	1	أنا [245.8, 30.0, 288.0, 78.0] Size(42.2, 48.0)
+main-bride	320x800@1.3-bride	create task (CreateTaskScreen)	textContrastGuideline	FAIL	1	قبل الخميس 9 يوليو [16.0, 222.0, 304.0, 248.0] ratio 2.10 at 12.5.px
+main-bride	320x800@1.3-bride	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	more (MoreScreen)	textContrastGuideline	PASS	0
+main-bride	320x800@1.3-bride	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [216.0, 32.0, 272.0, 88.0]
+main-bride	320x800@1.3-bride	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+main-bride	320x800@1.3-bride	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [148.0, 0.0, 288.0, 40.0] Size(140.0, 40.0) ;; الشروط [0.0, 0.0, 140.0, 40.0] Size(140.0, 40.0)
+main-bride	320x800@1.3-bride	support (SupportScreen)	textContrastGuideline	PASS	0
+main-bride	320x800@1.3-bride	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+main-bride	320x800@1.3-bride	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+main-bride	320x800@1.3-bride	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [123.7, 389.0, 236.3, 411.0] ratio 1.91 at 12.5.px
+main-bride	360x800@1.3-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [123.7, 389.0, 236.3, 411.0] ratio 2.10 at 12.5.px
+main-bride	360x800@1.3-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+main-bride	360x800@1.3-bride	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [123.7, 389.0, 236.3, 411.0] ratio 1.60 at 12.5.px
+main-bride	360x800@1.3-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	sign-in (LoginScreen)	textContrastGuideline	FAIL	1	أو [16.0, 383.0, 344.0, 549.0] ratio 2.10 at 12.5.px
+main-bride	360x800@1.3-bride	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	register (RegisterScreen)	textContrastGuideline	FAIL	2	اسمك [16.0, 177.0, 344.0, 243.0] ratio 2.18 at 12.5.px ;; أو [16.0, 474.0, 344.0, 640.0] ratio 2.10 at 12.5.px
+main-bride	360x800@1.3-bride	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرضي المراحل [208.0, 92.0, 312.0, 130.0] Size(104.0, 38.0)
+main-bride	360x800@1.3-bride	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	3	المال [216.4, 734.6, 281.2, 796.0] ratio 1.42 at 12.5.px ;; المهام [147.6, 734.6, 212.4, 796.0] ratio 2.18 at 12.5.px ;; المزوّدون [10.0, 734.6, 74.8, 796.0] ratio 2.18 at 12.5.px
+main-bride	360x800@1.3-bride	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّلي من أين مالك لنعرف إن كان يكفي [150.8, 92.0, 312.0, 130.0] Size(161.2, 38.0)
+main-bride	360x800@1.3-bride	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+main-bride	360x800@1.3-bride	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+main-bride	360x800@1.3-bride	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	guests (GuestListScreen)	textContrastGuideline	PASS	0
+main-bride	360x800@1.3-bride	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	tasks (TaskTimelineScreen)	textContrastGuideline	FAIL	2	1 [265.8, 402.5, 272.8, 427.5] ratio 3.31 at 14.5.px ;; 1 [218.5, 598.5, 225.6, 623.5] ratio 2.10 at 14.5.px
+main-bride	360x800@1.3-bride	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	create task (CreateTaskScreen)	androidTapTargetGuideline	FAIL	1	أنا [285.8, 30.0, 328.0, 78.0] Size(42.2, 48.0)
+main-bride	360x800@1.3-bride	create task (CreateTaskScreen)	textContrastGuideline	FAIL	1	قبل الخميس 9 يوليو [16.0, 222.0, 344.0, 248.0] ratio 2.10 at 12.5.px
+main-bride	360x800@1.3-bride	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	more (MoreScreen)	textContrastGuideline	PASS	0
+main-bride	360x800@1.3-bride	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [256.0, 16.0, 312.0, 72.0]
+main-bride	360x800@1.3-bride	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+main-bride	360x800@1.3-bride	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [168.0, 0.0, 328.0, 40.0] Size(160.0, 40.0) ;; الشروط [0.0, 0.0, 160.0, 40.0] Size(160.0, 40.0)
+main-bride	360x800@1.3-bride	support (SupportScreen)	textContrastGuideline	PASS	0
+main-bride	360x800@1.3-bride	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+main-bride	360x800@1.3-bride	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+main-bride	360x800@1.3-bride	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [153.7, 439.0, 266.3, 461.0] ratio 1.91 at 12.5.px
+main-bride	420x900@1.3-bride	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [153.7, 439.0, 266.3, 461.0] ratio 2.10 at 12.5.px
+main-bride	420x900@1.3-bride	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+main-bride	420x900@1.3-bride	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [153.7, 439.0, 266.3, 461.0] ratio 1.60 at 12.5.px
+main-bride	420x900@1.3-bride	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	sign-in (LoginScreen)	textContrastGuideline	FAIL	1	أو [16.0, 352.0, 404.0, 518.0] ratio 2.10 at 12.5.px
+main-bride	420x900@1.3-bride	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	register (RegisterScreen)	textContrastGuideline	FAIL	2	اسمك [16.0, 177.0, 404.0, 243.0] ratio 2.18 at 12.5.px ;; أو [16.0, 474.0, 404.0, 640.0] ratio 2.10 at 12.5.px
+main-bride	420x900@1.3-bride	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرضي المراحل [268.0, 92.0, 372.0, 130.0] Size(104.0, 38.0)
+main-bride	420x900@1.3-bride	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	2	المال [252.4, 834.6, 329.2, 896.0] ratio 1.42 at 12.5.px ;; المهام [171.6, 834.6, 248.4, 896.0] ratio 2.18 at 12.5.px
+main-bride	420x900@1.3-bride	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّلي من أين مالك لنعرف إن كان يكفي [210.8, 92.0, 372.0, 130.0] Size(161.2, 38.0)
+main-bride	420x900@1.3-bride	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+main-bride	420x900@1.3-bride	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+main-bride	420x900@1.3-bride	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	guests (GuestListScreen)	textContrastGuideline	PASS	0
+main-bride	420x900@1.3-bride	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	tasks (TaskTimelineScreen)	textContrastGuideline	FAIL	2	1 [325.8, 402.5, 332.8, 427.5] ratio 3.31 at 14.5.px ;; 1 [278.5, 598.5, 285.6, 623.5] ratio 2.10 at 14.5.px
+main-bride	420x900@1.3-bride	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	create task (CreateTaskScreen)	androidTapTargetGuideline	FAIL	1	أنا [345.8, 30.0, 388.0, 78.0] Size(42.2, 48.0)
+main-bride	420x900@1.3-bride	create task (CreateTaskScreen)	textContrastGuideline	FAIL	1	قبل الخميس 9 يوليو [16.0, 222.0, 404.0, 248.0] ratio 2.10 at 12.5.px
+main-bride	420x900@1.3-bride	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	more (MoreScreen)	textContrastGuideline	PASS	0
+main-bride	420x900@1.3-bride	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [316.0, 16.0, 372.0, 72.0]
+main-bride	420x900@1.3-bride	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+main-bride	420x900@1.3-bride	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [198.0, 0.0, 388.0, 40.0] Size(190.0, 40.0) ;; الشروط [0.0, 0.0, 190.0, 40.0] Size(190.0, 40.0)
+main-bride	420x900@1.3-bride	support (SupportScreen)	textContrastGuideline	PASS	0
+main-bride	420x900@1.3-bride	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+main-bride	420x900@1.3-bride	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+main-bride	420x900@1.3-bride	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [138.7, 411.0, 251.3, 433.0] ratio 1.91 at 12.5.px
+extra-390-tablet	390x844@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [138.7, 411.0, 251.3, 433.0] ratio 2.10 at 12.5.px
+extra-390-tablet	390x844@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+extra-390-tablet	390x844@1.3	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [138.7, 411.0, 251.3, 433.0] ratio 1.60 at 12.5.px
+extra-390-tablet	390x844@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	sign-in (LoginScreen)	textContrastGuideline	FAIL	1	أو [16.0, 383.0, 374.0, 549.0] ratio 2.10 at 12.5.px
+extra-390-tablet	390x844@1.3	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	register (RegisterScreen)	textContrastGuideline	FAIL	2	اسمك [16.0, 177.0, 374.0, 243.0] ratio 2.18 at 12.5.px ;; أو [16.0, 474.0, 374.0, 640.0] ratio 2.10 at 12.5.px
+extra-390-tablet	390x844@1.3	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرض المراحل [238.0, 92.0, 342.0, 130.0] Size(104.0, 38.0)
+extra-390-tablet	390x844@1.3	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	2	المال [234.4, 778.6, 305.2, 840.0] ratio 1.42 at 12.5.px ;; المهام [159.6, 778.6, 230.4, 840.0] ratio 2.18 at 12.5.px
+extra-390-tablet	390x844@1.3	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّل من أين مالك لنعرف إن كان يكفي [180.8, 92.0, 342.0, 130.0] Size(161.2, 38.0)
+extra-390-tablet	390x844@1.3	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	390x844@1.3	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	390x844@1.3	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	guests (GuestListScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	390x844@1.3	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	tasks (TaskTimelineScreen)	textContrastGuideline	FAIL	2	1 [295.8, 402.5, 302.8, 427.5] ratio 3.31 at 14.5.px ;; 1 [248.5, 598.5, 255.6, 623.5] ratio 2.10 at 14.5.px
+extra-390-tablet	390x844@1.3	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	create task (CreateTaskScreen)	androidTapTargetGuideline	FAIL	1	أنا [315.8, 30.0, 358.0, 78.0] Size(42.2, 48.0)
+extra-390-tablet	390x844@1.3	create task (CreateTaskScreen)	textContrastGuideline	FAIL	1	قبل الخميس 9 يوليو [16.0, 222.0, 374.0, 248.0] ratio 2.10 at 12.5.px
+extra-390-tablet	390x844@1.3	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	more (MoreScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	390x844@1.3	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [286.0, 16.0, 342.0, 72.0]
+extra-390-tablet	390x844@1.3	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+extra-390-tablet	390x844@1.3	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [183.0, 0.0, 358.0, 40.0] Size(175.0, 40.0) ;; الشروط [0.0, 0.0, 175.0, 40.0] Size(175.0, 40.0)
+extra-390-tablet	390x844@1.3	support (SupportScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	390x844@1.3	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	390x844@1.3	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	390x844@1.3	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [343.7, 629.0, 456.3, 651.0] ratio 1.91 at 12.5.px
+extra-390-tablet	800x1280@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [343.7, 629.0, 456.3, 651.0] ratio 2.10 at 12.5.px
+extra-390-tablet	800x1280@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [343.7, 629.0, 456.3, 651.0] ratio 1.60 at 12.5.px
+extra-390-tablet	800x1280@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	sign-in (LoginScreen)	textContrastGuideline	FAIL	1	أو [16.0, 352.0, 544.0, 518.0] ratio 2.10 at 12.5.px
+extra-390-tablet	800x1280@1.3	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	register (RegisterScreen)	textContrastGuideline	FAIL	2	اسمك [16.0, 177.0, 544.0, 243.0] ratio 2.18 at 12.5.px ;; أو [16.0, 446.0, 544.0, 612.0] ratio 2.10 at 12.5.px
+extra-390-tablet	800x1280@1.3	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرض المراحل [16.0, 38.0, 120.0, 76.0] Size(104.0, 38.0)
+extra-390-tablet	800x1280@1.3	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	2	المال [480.4, 1214.6, 633.2, 1276.0] ratio 1.42 at 12.5.px ;; المهام [323.6, 1214.6, 476.4, 1276.0] ratio 2.18 at 12.5.px
+extra-390-tablet	800x1280@1.3	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّل من أين مالك لنعرف إن كان يكفي [16.0, 38.0, 177.2, 76.0] Size(161.2, 38.0)
+extra-390-tablet	800x1280@1.3	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	guests (GuestListScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	tasks (TaskTimelineScreen)	textContrastGuideline	FAIL	2	1 [465.8, 335.5, 472.8, 360.5] ratio 3.31 at 14.5.px ;; 1 [418.5, 531.5, 425.6, 556.5] ratio 2.10 at 14.5.px
+extra-390-tablet	800x1280@1.3	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	create task (CreateTaskScreen)	androidTapTargetGuideline	FAIL	1	أنا [485.8, 30.0, 528.0, 78.0] Size(42.2, 48.0)
+extra-390-tablet	800x1280@1.3	create task (CreateTaskScreen)	textContrastGuideline	FAIL	1	قبل الخميس 9 يوليو [16.0, 166.0, 544.0, 192.0] ratio 2.10 at 12.5.px
+extra-390-tablet	800x1280@1.3	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	more (MoreScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [456.0, 16.0, 512.0, 72.0]
+extra-390-tablet	800x1280@1.3	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [268.0, 0.0, 528.0, 40.0] Size(260.0, 40.0) ;; الشروط [0.0, 0.0, 260.0, 40.0] Size(260.0, 40.0)
+extra-390-tablet	800x1280@1.3	support (SupportScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+extra-390-tablet	800x1280@1.3	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [136.7, 391.5, 223.3, 408.5] ratio 2.83 at 12.5.px
+extra-scale1	360x800@1.0	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [136.7, 391.5, 223.3, 408.5] ratio 3.31 at 12.5.px
+extra-scale1	360x800@1.0	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [129.8, 390.0, 230.2, 410.0] ratio 1.42 at 14.5.px
+extra-scale1	360x800@1.0	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [136.7, 391.5, 223.3, 408.5] ratio 1.88 at 12.5.px
+extra-scale1	360x800@1.0	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	sign-in (LoginScreen)	textContrastGuideline	FAIL	1	أو [16.0, 324.0, 344.0, 485.0] ratio 2.10 at 12.5.px
+extra-scale1	360x800@1.0	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	register (RegisterScreen)	textContrastGuideline	FAIL	3	اسمك [16.0, 160.0, 344.0, 216.0] ratio 3.51 at 12.5.px ;; نرسل لك رمزًا على واتساب. تأكد أن على الرقم واتساب. [16.0, 296.0, 344.0, 364.0] ratio 2.18 at 14.5.px ;; أو [16.0, 424.0, 344.0, 585.0] ratio 2.10 at 12.5.px
+extra-scale1	360x800@1.0	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرض المراحل [220.0, 77.0, 312.0, 110.0] Size(92.0, 33.0)
+extra-scale1	360x800@1.0	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	4	المال [216.4, 740.0, 281.2, 796.0] ratio 3.51 at 12.5.px ;; المهام [147.6, 740.0, 212.4, 796.0] ratio 3.51 at 12.5.px ;; الضيوف [78.8, 740.0, 143.6, 796.0] ratio 3.51 at 12.5.px
+extra-scale1	360x800@1.0	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّل من أين مالك لنعرف إن كان يكفي [176.0, 77.0, 312.0, 110.0] Size(136.0, 33.0)
+extra-scale1	360x800@1.0	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+extra-scale1	360x800@1.0	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	FAIL	3	القاعة، 2,000,000 ر.ي [0.0, 4.0, 328.0, 50.0] Size(328.0, 46.0) ;; التصوير، 800,000 ر.ي [0.0, 50.0, 328.0, 96.0] Size(328.0, 46.0) ;; الملابس، 700,000 ر.ي [0.0, 96.0, 328.0, 142.0] Size(328.0, 46.0)
+extra-scale1	360x800@1.0	money budget (MoneyBudgetScreen)	textContrastGuideline	FAIL	2	10,000,000 ر.ي لعرسك · المهر وحده [105.0, 40.5, 290.0, 57.5] ratio 3.31 at 12.5.px ;; اضغط أي بند وغيّر رقمه، والاحتياط يتعدّل وحده. [16.0, 233.0, 344.0, 250.0] ratio 2.10 at 12.5.px
+extra-scale1	360x800@1.0	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	guests (GuestListScreen)	textContrastGuideline	PASS	0
+extra-scale1	360x800@1.0	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	tasks (TaskTimelineScreen)	textContrastGuideline	FAIL	1	1 [244.7, 542.0, 250.1, 562.0] ratio 3.31 at 14.5.px
+extra-scale1	360x800@1.0	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	create task (CreateTaskScreen)	androidTapTargetGuideline	FAIL	1	أنا [289.5, 25.0, 328.0, 73.0] Size(38.5, 48.0)
+extra-scale1	360x800@1.0	create task (CreateTaskScreen)	textContrastGuideline	FAIL	1	قبل الخميس 9 يوليو [16.0, 206.0, 344.0, 227.0] ratio 3.31 at 12.5.px
+extra-scale1	360x800@1.0	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	more (MoreScreen)	textContrastGuideline	PASS	0
+extra-scale1	360x800@1.0	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [256.0, 16.0, 312.0, 72.0]
+extra-scale1	360x800@1.0	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+extra-scale1	360x800@1.0	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [168.0, 0.0, 328.0, 40.0] Size(160.0, 40.0) ;; الشروط [0.0, 0.0, 160.0, 40.0] Size(160.0, 40.0)
+extra-scale1	360x800@1.0	support (SupportScreen)	textContrastGuideline	PASS	0
+extra-scale1	360x800@1.0	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+extra-scale1	360x800@1.0	my plans (MyWeddingPlansScreen)	textContrastGuideline	FAIL	1	يمكنك فتح أكثر من خطة، لعرس أخيك مثلًا. ولكل خطة مشاركوها ومالها. [16.0, 72.0, 344.0, 324.0] ratio 3.31 at 12.5.px
+extra-scale1	360x800@1.0	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [93.4, 383.0, 266.6, 417.0] ratio 2.18 at 12.5.px
+extra-scale2	360x800@2.0	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	sign-in (LoginScreen)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	register (RegisterScreen)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	1	المزوّدون [10.0, 722.0, 74.8, 796.0] ratio 2.18 at 12.5.px
+extra-scale2	360x800@2.0	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	guests (GuestListScreen)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	tasks (TaskTimelineScreen)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	create task (CreateTaskScreen)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	create task (CreateTaskScreen)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	more (MoreScreen)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [256.0, 56.0, 312.0, 112.0]
+extra-scale2	360x800@2.0	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	support (SupportScreen)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	support (SupportScreen)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+extra-scale2	360x800@2.0	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+extra-scale2	360x800@2.0	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [123.7, 1189.0, 236.3, 1211.0] ratio 1.91 at 12.5.px
+tall	360x2400@1.3	control: textFaint 12.5 on canvas (4.5:1 by tokens)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	textContrastGuideline	FAIL	1	نص تجربة للتباين [123.7, 1189.0, 236.3, 1211.0] ratio 2.10 at 12.5.px
+tall	360x2400@1.3	control: textMuted 12.5 on canvas (6.4:1 by tokens)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	control: ink 14.5 on paper (16:1 by tokens)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	control: ink 14.5 on paper (16:1 by tokens)	textContrastGuideline	PASS	0
+tall	360x2400@1.3	control: ink 14.5 on paper (16:1 by tokens)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	textContrastGuideline	FAIL	1	نص تجربة للتباين [123.7, 1189.0, 236.3, 1211.0] ratio 1.60 at 12.5.px
+tall	360x2400@1.3	control: light-grey 12.5 on paper (about 2:1, a real failure)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	sign-in (LoginScreen)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	sign-in (LoginScreen)	textContrastGuideline	FAIL	1	أو [16.0, 383.0, 344.0, 549.0] ratio 2.10 at 12.5.px
+tall	360x2400@1.3	sign-in (LoginScreen)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	register (RegisterScreen)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	register (RegisterScreen)	textContrastGuideline	FAIL	2	اسمك [16.0, 177.0, 344.0, 243.0] ratio 2.18 at 12.5.px ;; أو [16.0, 474.0, 344.0, 640.0] ratio 2.10 at 12.5.px
+tall	360x2400@1.3	register (RegisterScreen)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	home (AarastDashboardView in PlanShellChrome)	androidTapTargetGuideline	FAIL	1	مرحلتك التجهيز. اعرض المراحل [208.0, 92.0, 312.0, 130.0] Size(104.0, 38.0)
+tall	360x2400@1.3	home (AarastDashboardView in PlanShellChrome)	textContrastGuideline	FAIL	3	المال [216.4, 2334.6, 281.2, 2396.0] ratio 1.42 at 12.5.px ;; المهام [147.6, 2334.6, 212.4, 2396.0] ratio 2.18 at 12.5.px ;; المزوّدون [10.0, 2334.6, 74.8, 2396.0] ratio 2.18 at 12.5.px
+tall	360x2400@1.3	home (AarastDashboardView in PlanShellChrome)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	money overview (MoneyOverviewScreen)	androidTapTargetGuideline	FAIL	1	سجّل من أين مالك لنعرف إن كان يكفي [150.8, 92.0, 312.0, 130.0] Size(161.2, 38.0)
+tall	360x2400@1.3	money overview (MoneyOverviewScreen)	textContrastGuideline	PASS	0
+tall	360x2400@1.3	money overview (MoneyOverviewScreen)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	money budget (MoneyBudgetScreen)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	money budget (MoneyBudgetScreen)	textContrastGuideline	PASS	0
+tall	360x2400@1.3	money budget (MoneyBudgetScreen)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	guests (GuestListScreen)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	guests (GuestListScreen)	textContrastGuideline	PASS	0
+tall	360x2400@1.3	guests (GuestListScreen)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	tasks (TaskTimelineScreen)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	tasks (TaskTimelineScreen)	textContrastGuideline	FAIL	2	1 [265.8, 402.5, 272.8, 427.5] ratio 3.31 at 14.5.px ;; 1 [218.5, 598.5, 225.6, 623.5] ratio 2.10 at 14.5.px
+tall	360x2400@1.3	tasks (TaskTimelineScreen)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	create task (CreateTaskScreen)	androidTapTargetGuideline	FAIL	1	أنا [285.8, 30.0, 328.0, 78.0] Size(42.2, 48.0)
+tall	360x2400@1.3	create task (CreateTaskScreen)	textContrastGuideline	FAIL	1	قبل الخميس 9 يوليو [16.0, 222.0, 344.0, 248.0] ratio 2.10 at 12.5.px
+tall	360x2400@1.3	create task (CreateTaskScreen)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	more (MoreScreen)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	more (MoreScreen)	textContrastGuideline	PASS	0
+tall	360x2400@1.3	more (MoreScreen)	labeledTapTargetGuideline	FAIL	1	(no label) [256.0, 16.0, 312.0, 72.0]
+tall	360x2400@1.3	settings (SettingsScreen, signed in)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	settings (SettingsScreen, signed in)	textContrastGuideline	PASS	0
+tall	360x2400@1.3	settings (SettingsScreen, signed in)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	support (SupportScreen)	androidTapTargetGuideline	FAIL	2	الخصوصية [168.0, 0.0, 328.0, 40.0] Size(160.0, 40.0) ;; الشروط [0.0, 0.0, 160.0, 40.0] Size(160.0, 40.0)
+tall	360x2400@1.3	support (SupportScreen)	textContrastGuideline	PASS	0
+tall	360x2400@1.3	support (SupportScreen)	labeledTapTargetGuideline	PASS	0
+tall	360x2400@1.3	my plans (MyWeddingPlansScreen)	androidTapTargetGuideline	PASS	0
+tall	360x2400@1.3	my plans (MyWeddingPlansScreen)	textContrastGuideline	PASS	0
+tall	360x2400@1.3	my plans (MyWeddingPlansScreen)	labeledTapTargetGuideline	PASS	0

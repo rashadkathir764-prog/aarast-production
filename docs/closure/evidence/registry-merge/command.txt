@@ -1,0 +1,418 @@
+# Task M (merge2), 2026-11-30. Exact command line (Git Bash), then the full script text.
+# cd /d/ && cd /d/projects/aarast
+# python -I merge2.py --dry     (step 2 checks only; run first, then:)
+# python -I merge2.py --write   (MERGE_JSON=<scratch file> is only where the summary json goes)
+# Final script: aspect-database range is range(810, 812) (NEW-811 added to the task table by the controller).
+# ---- merge2.py ----
+#!/usr/bin/env python
+# Task M (merge2): move reviewed fragment blocks into docs/closure/registry/*.md
+# Usage: python -I merge2.py --dry     (checks only, writes nothing)
+#        python -I merge2.py --write   (checks, writes, verifies, writes result.txt)
+import re, sys, subprocess, os, json, collections
+
+ROOT = 'D:/projects/aarast'
+CL = ROOT + '/docs/closure'
+FR = CL + '/fragments'
+RG = CL + '/registry'
+IDS = ROOT + '/.superpowers/sdd/2026-11-30-phase-0/verify'
+EVD = CL + '/evidence/registry-merge'
+ID = r'[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d+'
+HEAD = re.compile(r'^### (' + ID + r'):')
+STATUSES = ['مفتوحة ومؤكدة', 'أُصلحت وتحقق إصلاحها', 'أُصلحت ولم يكتمل التحقق', 'أُصلحت جزئيًا',
+            'مكررة', 'إيجابية', 'ثبت عدم صحتها', 'قرار ينتظر الاعتماد', 'متطلب خارجي',
+            'مؤجلة باعتماد صريح', 'لم يُتحقق منها']
+PARTS = ['rel-doc', 'mob', 'money-sec-code', 'arch', 'new', 'archive', 'status', 'risk', 'live']
+sys.stdout.reconfigure(encoding='utf-8')
+MODE = sys.argv[1] if len(sys.argv) > 1 else '--dry'
+STOP = []
+NOTES = []
+
+
+def stop(msg):
+    STOP.append(msg)
+
+
+def read(path):
+    b = open(path, 'rb').read()
+    if b[:3] == b'\xef\xbb\xbf':
+        stop('BOM in ' + path)
+    if b'\r' in b:
+        stop('CR in ' + path)
+    return b.decode('utf-8')
+
+
+def parse(text):
+    """-> lines, list of (id, start, end) with end inclusive (last non-blank line)."""
+    lines = text.split('\n')
+    blocks = []
+    cur = None
+    for i, l in enumerate(lines):
+        m = HEAD.match(l)
+        closes = m or l.startswith('### ') or l.startswith('## ') or l.startswith('# ')
+        if closes and cur is not None:
+            blocks.append(cur)
+            cur = None
+        if m:
+            cur = [m.group(1), i, i]
+        elif cur is not None and l.strip() != '':
+            cur[2] = i
+    if cur is not None:
+        blocks.append(cur)
+    return lines, [tuple(b) for b in blocks]
+
+
+def blocks_of(path):
+    lines, bl = parse(read(path))
+    out = collections.OrderedDict()
+    dup = []
+    for (i, s, e) in bl:
+        if i in out:
+            dup.append(i)
+        out[i] = '\n'.join(lines[s:e + 1])
+    return lines, bl, out, dup
+
+
+def numkey(i):
+    m = re.match(r'^(.*)-(\d+)$', i)
+    return (m.group(1), int(m.group(2)))
+
+
+def idnum(i):
+    return int(i.rsplit('-', 1)[1])
+
+
+# ---------- load registry parts ----------
+reg = {}
+for p in PARTS:
+    path = '%s/%s.md' % (RG, p)
+    lines, bl, bd, dup = blocks_of(path)
+    reg[p] = dict(path=path, lines=lines, bl=bl, bd=bd)
+    if dup:
+        stop('duplicate id inside registry/%s.md: %s' % (p, dup))
+reg_loc = {}
+for p in PARTS:
+    for i in reg[p]['bd']:
+        if i in reg_loc:
+            stop('id %s in two registry parts: %s and %s' % (i, reg_loc[i], p))
+        reg_loc[i] = p
+orig_total = len(reg_loc)
+
+# ---------- load fragments ----------
+frag = {}
+
+
+def load_frag(name):
+    path = '%s/%s.md' % (FR, name)
+    lines, bl, bd, dup = blocks_of(path)
+    if dup:
+        stop('fragment %s repeats ids: %s' % (name, dup))
+    # non-ID "### " headings would silently end a block: report them
+    for i, l in enumerate(lines):
+        if l.startswith('### ') and not HEAD.match(l):
+            NOTES.append('fragment %s line %d: ### heading without an id (ends the block before it, not an item): %s' % (name, i + 1, l[:60]))
+    frag[name] = bd
+    return bd
+
+
+def read_ids(name):
+    out = []
+    for l in open('%s/%s' % (IDS, name), 'rb').read().decode('utf-8').split('\n'):
+        l = l.strip('\r').strip()
+        if l:
+            out.append(l.split('\t'))
+    return out
+
+
+# group A
+A = [
+    ('verify-t5-rel-doc-ops', 'ids-t5-rel-doc-ops.txt', range(101, 104)),
+    ('verify-t6a-mobile', 'ids-t6a-mobile.txt', range(201, 250)),
+    ('verify-t6b-archive-mobile', 'ids-t6b-archive-mobile.txt', range(250, 300)),
+    ('verify-t7a-money-sec-code', 'ids-t7a-money-sec-code.txt', range(301, 304)),
+    ('verify-t7b-archive-backend-admin', 'ids-t7b-archive-backend-admin.txt', range(350, 400)),
+    ('verify-t8-architecture', 'ids-t8-architecture.txt', range(401, 403)),
+]
+placed = collections.OrderedDict()   # id -> (source fragment, block, target part, mode)
+src_count = collections.OrderedDict()  # fragment -> list of ids
+replace_ids = set()
+for name, idsfile, rng in A:
+    bd = load_frag(name)
+    rows = read_ids(idsfile)
+    ids_in_file = [r[0] for r in rows]
+    if len(set(ids_in_file)) != len(ids_in_file):
+        stop('%s repeats an id' % idsfile)
+    for r in rows:
+        i, part = r[0], r[1]
+        if i not in bd:
+            stop('A: id %s from %s missing in fragment %s' % (i, idsfile, name))
+        if i not in reg_loc:
+            stop('A: id %s from %s not in any registry part' % (i, idsfile))
+        elif reg_loc[i] != part:
+            stop('A: id %s is in registry/%s.md, ids file says %s' % (i, reg_loc[i], part))
+    for i in bd:
+        if i in ids_in_file:
+            continue
+        m = re.match(r'^NEW-(\d+)$', i)
+        if not m or int(m.group(1)) not in rng:
+            stop('A: fragment %s holds id %s outside its list/range' % (name, i))
+        elif i in reg_loc:
+            stop('A: NEW id %s of %s already in registry/%s.md' % (i, name, reg_loc[i]))
+    src_count[name] = list(bd.keys())
+    for i in bd:
+        if i in ids_in_file:
+            placed[i] = (name, bd[i], reg_loc.get(i), 'replace')
+            replace_ids.add(i)
+        else:
+            placed[i] = (name, bd[i], 'new', 'append')
+
+# group B
+miss = load_frag('verify-archive-missed')
+mob = load_frag('verify-archive-missed-mobile')
+oth = load_frag('verify-archive-missed-other')
+mob_ids = [r[0] for r in read_ids('ids-archive-missed-mobile.txt')]
+oth_ids = [r[0] for r in read_ids('ids-archive-missed-other.txt')]
+if set(mob.keys()) != set(mob_ids):
+    stop('B: mobile fragment ids differ from ids file: %s' % sorted(set(mob.keys()) ^ set(mob_ids)))
+if set(oth.keys()) != set(oth_ids) | {'NEW-170'}:
+    stop('B: other fragment ids differ from ids file + NEW-170: %s' % sorted(set(oth.keys()) ^ (set(oth_ids) | {'NEW-170'})))
+if not (set(mob.keys()) & set(oth.keys())) == set():
+    stop('B: mobile and other fragments share ids: %s' % sorted(set(mob.keys()) & set(oth.keys())))
+arch_missed = [i for i in miss if i != 'NEW-893']
+if 'NEW-893' not in miss:
+    stop('B: NEW-893 missing in verify-archive-missed')
+if len(arch_missed) != 75:
+    stop('B: verify-archive-missed holds %d archive ids, expected 75' % len(arch_missed))
+for i in list(mob) + [x for x in oth if x != 'NEW-170']:
+    if i not in miss:
+        stop('B: superseding id %s not in verify-archive-missed' % i)
+for i in miss:
+    if i != 'NEW-893' and i in reg_loc:
+        stop('B: archive id %s already in registry/%s.md' % (i, reg_loc[i]))
+for i in ('NEW-893', 'NEW-170'):
+    if i in reg_loc:
+        stop('B: %s already in registry' % i)
+missed_file = CL + '/evidence/archive-open-ids/missed-ids.txt'
+mf = [l.strip() for l in open(missed_file, 'rb').read().decode('utf-8').split('\n') if l.strip() and not l.startswith('#')]
+mf_ids = [re.split(r'[\s\t,]', l)[0] for l in mf]
+if set(mf_ids) != set(arch_missed):
+    stop('B: missed-ids.txt differs from the 75: %s' % sorted(set(mf_ids) ^ set(arch_missed)))
+for i in arch_missed:
+    if i in mob:
+        placed[i] = ('verify-archive-missed-mobile', mob[i], 'archive', 'append')
+    elif i in oth:
+        placed[i] = ('verify-archive-missed-other', oth[i], 'archive', 'append')
+    else:
+        placed[i] = ('verify-archive-missed', miss[i], 'archive', 'append')
+placed['NEW-893'] = ('verify-archive-missed', miss['NEW-893'], 'new', 'append')
+placed['NEW-170'] = ('verify-archive-missed-other', oth['NEW-170'], 'new', 'append')
+src_count['verify-archive-missed'] = list(miss.keys())
+src_count['verify-archive-missed-mobile'] = list(mob.keys())
+src_count['verify-archive-missed-other'] = list(oth.keys())
+
+# group C
+C = [
+    ('live-risks-items', 'live', range(501, 509)),
+    ('rehearsal', 'live', range(509, 516)),
+    ('new-from-owner-requirements', 'new', range(601, 613)),
+    ('new-from-12a', 'new', range(702, 703)),
+    ('new-from-12b', 'new', range(750, 753)),
+    ('review-round-commits', 'new', range(753, 758)),
+    ('aspect-complexity', 'new', range(801, 810)),
+    ('aspect-database', 'new', range(810, 812)),
+    ('aspect-api-contract', 'new', range(820, 828)),
+    ('aspect-dependencies', 'new', range(840, 848)),
+    ('aspect-offline', 'new', range(860, 866)),
+    ('aspect-ui', 'new', range(875, 890)),
+    ('aspect-admin-web', 'new', range(890, 893)),
+]
+for name, target, rng in C:
+    bd = load_frag(name)
+    for i in bd:
+        m = re.match(r'^NEW-(\d+)$', i)
+        if not m or int(m.group(1)) not in rng:
+            stop('C: fragment %s holds id %s outside its range' % (name, i))
+        if i in reg_loc:
+            stop('C: id %s of %s already in registry/%s.md' % (i, name, reg_loc[i]))
+        if i in placed:
+            stop('C: id %s of %s already placed from %s' % (i, name, placed[i][0]))
+        placed[i] = (name, bd[i], target, 'append')
+    src_count[name] = list(bd.keys())
+
+# NEW ids from group A/B: also must not clash with each other
+if len(set(placed)) != len(placed):
+    stop('an id is placed twice')
+
+n_replace = len(replace_ids)
+n_append = len(placed) - n_replace
+n_new_ids = sum(1 for i, v in placed.items() if v[3] == 'append' and i.startswith('NEW-'))
+n_archive_added = sum(1 for i, v in placed.items() if v[2] == 'archive' and v[3] == 'append')
+expected_total = 406 + 75 + n_new_ids
+print('registry ids today: %d (expected 406)' % orig_total)
+print('replace in place: %d; appended: %d (archive %d, NEW %d)' % (n_replace, n_append, n_archive_added, n_new_ids))
+print('expected total after merge: %d' % expected_total)
+if orig_total != 406:
+    stop('registry holds %d ids today, expected 406' % orig_total)
+if n_archive_added != 75:
+    stop('archive additions %d != 75' % n_archive_added)
+
+if STOP:
+    print('\nSTOP: %d problem(s), nothing changed:' % len(STOP))
+    for s in STOP:
+        print(' - ' + s)
+    sys.exit(2)
+print('step 2 checks: all pass')
+if MODE == '--dry':
+    sys.exit(0)
+
+# ---------- step 3: build and write ----------
+newfiles = {}
+for p in PARTS:
+    lines = list(reg[p]['lines'])
+    bl = reg[p]['bl']
+    # replacements from the bottom up
+    for (i, s, e) in sorted(bl, key=lambda b: -b[1]):
+        if i in replace_ids:
+            lines[s:e + 1] = placed[i][1].split('\n')
+    # recompute tail position after replacements: find last block end again
+    text = '\n'.join(lines)
+    l2, bl2 = parse(text)
+    adds = [i for i, v in placed.items() if v[2] == p and v[3] == 'append']
+    if p == 'archive':
+        adds.sort(key=numkey)
+    else:
+        adds.sort(key=idnum)
+    if adds:
+        if p == 'live':
+            # header: one line replacing the "no items" sentence
+            head = ['# مخاطر الخادم الحي', '',
+                    'بنود هذا الجزء تأتي من docs/closure/LIVE_RISKS.md (المهمة 9) ومن تجربة الترحيلات.']
+            assert not bl2
+            body = head
+        else:
+            assert bl2, p
+            last_end = bl2[-1][2]
+            tail = l2[last_end + 1:]
+            if any(t.strip() for t in tail):
+                stop('registry/%s.md has non-blank text after its last item' % p)
+            body = l2[:last_end + 1]
+        for i in adds:
+            body.append('')
+            body.extend(placed[i][1].split('\n'))
+        lines = body + ['']
+    newfiles[p] = '\n'.join(lines)
+if STOP:
+    print('STOP:', STOP)
+    sys.exit(2)
+
+for p, t in newfiles.items():
+    if t == '\n'.join(reg[p]['lines']):
+        continue
+    b = t.encode('utf-8')
+    assert b[:3] != b'\xef\xbb\xbf' and b'\r' not in b
+    assert b.endswith(b'\n') and not b.endswith(b'\n\n'), p
+    open(reg[p]['path'], 'wb').write(b)
+    print('wrote registry/%s.md' % p)
+
+# ---------- step 4: verify ----------
+out = []
+out.append('# registry-merge result (script: command.txt)')
+ok = True
+final = {}
+fin_loc = {}
+for p in PARTS:
+    b = open(reg[p]['path'], 'rb').read()
+    if b[:3] == b'\xef\xbb\xbf' or b'\r' in b or not b.endswith(b'\n') or b.endswith(b'\n\n'):
+        ok = False
+        out.append('FAIL encoding/line endings: registry/%s.md' % p)
+    b.decode('utf-8')
+    for ln_no, ln in enumerate(b.decode('utf-8').split('\n')):
+        pass
+    lines, bl, bd, dup = blocks_of(reg[p]['path'])
+    if dup:
+        ok = False
+        out.append('FAIL duplicate in %s: %s' % (p, dup))
+    for i, t in bd.items():
+        if i in fin_loc:
+            ok = False
+            out.append('FAIL id %s twice: %s and %s' % (i, fin_loc[i], p))
+        fin_loc[i] = p
+        final[i] = t
+out.append('files: UTF-8, no BOM, LF only, one final newline: ' + ('yes' if ok else 'NO'))
+
+bad = 0
+for i, (name, blk, part, mode) in placed.items():
+    if final.get(i) != blk:
+        bad += 1
+        out.append('FAIL placed id %s differs from fragment %s' % (i, name))
+    if fin_loc.get(i) != part:
+        bad += 1
+        out.append('FAIL placed id %s landed in %s, expected %s' % (i, fin_loc.get(i), part))
+out.append('placed ids equal to their final fragment block: %d of %d' % (len(placed) - bad, len(placed)))
+
+# untouched ids against HEAD
+untouched = 0
+badh = 0
+for p in PARTS:
+    head = subprocess.run(['git', 'show', 'HEAD:docs/closure/registry/%s.md' % p], cwd=ROOT,
+                          capture_output=True).stdout.decode('utf-8')
+    hl, hbl = parse(head)
+    for (i, s, e) in hbl:
+        if i in placed:
+            continue
+        untouched += 1
+        if final.get(i) != '\n'.join(hl[s:e + 1]):
+            badh += 1
+            out.append('FAIL untouched id %s differs from HEAD' % i)
+out.append('ids in no input, block identical to git HEAD: %d (differences: %d)' % (untouched, badh))
+out.append('placed + untouched = %d (all 406 existing ids were replaced from fragments, so none is untouched)' % (untouched + len(placed)))
+
+total = len(final)
+out.append('total ids across registry/*.md: %d; expected 406 + 75 + %d NEW = %d: %s' %
+           (total, n_new_ids, expected_total, 'OK' if total == expected_total else 'MISMATCH'))
+if total != expected_total:
+    ok = False
+if len(final) != len(fin_loc):
+    ok = False
+if bad or badh:
+    ok = False
+
+
+def field(t, name):
+    for l in t.split('\n'):
+        if l.startswith('- %s:' % name):
+            return l.split(':', 1)[1].strip()
+    return None
+
+
+by_part = collections.Counter(fin_loc.values())
+by_status = collections.Counter(field(t, 'الحالة') for t in final.values())
+by_sev = collections.Counter(field(t, 'الخطورة') for t in final.values())
+out.append('\n## counts by part')
+for p in PARTS:
+    out.append('%s: %d' % (p, by_part[p]))
+out.append('\n## counts by status')
+for s in STATUSES:
+    out.append('%s: %d' % (s, by_status.get(s, 0)))
+for s, n in by_status.items():
+    if s not in STATUSES:
+        out.append('UNKNOWN status %r: %d' % (s, n))
+out.append('\n## counts by severity')
+for s, n in sorted(by_sev.items(), key=lambda x: -x[1]):
+    out.append('%s: %d' % (s, n))
+out.append('\n## items per fragment (id count; NEW ids)')
+for name, ids in src_count.items():
+    news = [i for i in ids if i.startswith('NEW-')]
+    out.append('%s: %d; NEW: %s' % (name, len(ids), ', '.join(news) if news else '-'))
+out.append('\n## placed per registry file')
+pp = collections.Counter((v[2], v[3]) for v in placed.values())
+for (p, m), n in sorted(pp.items()):
+    out.append('registry/%s.md %s: %d' % (p, m, n))
+out.append('\nRESULT: ' + ('PASS' if ok else 'FAIL'))
+os.makedirs(EVD, exist_ok=True)
+txt = '\n'.join(l.rstrip() for l in '\n'.join(out).split('\n')).rstrip('\n') + '\n'
+open(EVD + '/result.txt', 'wb').write(txt.encode('utf-8'))
+print(txt)
+json.dump(dict(by_part=by_part, by_status=by_status, by_sev=by_sev,
+               src={k: len(v) for k, v in src_count.items()}, total=total),
+          open(os.environ.get('MERGE_JSON', 'merge-summary.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+sys.exit(0 if ok else 3)

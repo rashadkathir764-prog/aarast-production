@@ -1,0 +1,71 @@
+{
+  "libFiles": 571,
+  "widgetClasses": 693,
+  "screenClasses": 111,
+  "routes": 90,
+  "uniqueRoutePaths": 90,
+  "routedScreenClasses": 76,
+  "unroutedScreenClasses": 35,
+  "routedClassesAll": 77,
+  "routedOutsideScreenClasses": [
+    "ConversationListView"
+  ],
+  "orphanScreens": 0,
+  "overlayCallSites": 158,
+  "overlayInstances": 148,
+  "overlayInstancesByKind": {
+    "ورقة (رحلة)": 110,
+    "ورقة (غلاف أعرست)": 3,
+    "قائمة منبثقة": 5,
+    "منتقي تاريخ": 17,
+    "نافذة": 8,
+    "ورقة مشاركة": 2,
+    "نافذة (غلاف أعرست)": 1,
+    "منتقي وقت": 2
+  },
+  "overlayInstancesWithNoEntry": [],
+  "overlaysByKind": {
+    "ورقة (رحلة)": 110,
+    "ورقة (غلاف أعرست)": 4,
+    "ورقة (Flutter مباشرة)": 1,
+    "نافذة (غلاف أعرست)": 8,
+    "نافذة (Flutter مباشرة)": 1,
+    "قائمة منبثقة": 5,
+    "منتقي تاريخ": 17,
+    "نافذة": 8,
+    "ورقة مشاركة": 2,
+    "منتقي وقت": 2
+  },
+  "routesUnmappedContract": [
+    "/provider/gallery",
+    "/provider/ledger",
+    "/provider/notifications",
+    "/provider/performance",
+    "/provider/requests/:id",
+    "/provider/requests/:id/offer",
+    "/provider/reviews/:id",
+    "/provider/services",
+    "/provider/settings",
+    "/provider/share",
+    "/settings/connection",
+    "/settings/delete-account",
+    "/settings/lock",
+    "/settings/privacy",
+    "/shared/wedding-plans/:id"
+  ],
+  "routesFallbackContract": [
+    "/wedding-plans/:id/assistant",
+    "/wedding-plans/:id/guests/attendance",
+    "/wedding-plans/:id/guests/import",
+    "/wedding-plans/:id/guests/invite",
+    "/wedding-plans/:id/guests/send",
+    "/wedding-plans/:id/guests/view/:guestId",
+    "/wedding-plans/:id/providers/booked/:quoteId",
+    "/wedding-plans/:id/providers/bookings",
+    "/wedding-plans/:id/providers/requests",
+    "/wedding-plans/:id/providers/reviews",
+    "/wedding-plans/:id/tasks/:taskId",
+    "/wedding-plans/:id/week"
+  ],
+  "planRoutesAccessUnknown": []
+}

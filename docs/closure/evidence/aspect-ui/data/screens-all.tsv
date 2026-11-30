@@ -1,0 +1,113 @@
+# classes named *Screen/*Page or under /screens/: 111; routed = named inside a GoRoute block
+class	file:line	route	uses_in_lib	refs_in_test	class_of_use
+AarastBuildErrorScreen	app.dart:660	-	1	0	used-as-widget
+AccountContextSelectionScreen	features/account_contexts/screens/account_context_selection_screen.dart:13	-	2	7	used-as-widget
+AddProviderPackageScreen	features/provider_portal/screens/add_provider_package_screen.dart:24	routed	3	4
+AddProviderServiceScreen	features/provider_portal/screens/add_provider_service_screen.dart:25	routed	3	5
+AppLockScreen	core/security/app_lock_gate.dart:54	-	1	2	used-as-widget
+AppUpdateRequiredScreen	core/widgets/app_update_gate.dart:27	-	1	0	used-as-widget
+BookingMomentScreen	features/marketplace/screens/booking_moment_screen.dart:20	routed	3	1
+BudgetCategoryDetailsScreen	features/finance/screens/budget_category_details_screen.dart:39	routed	4	9
+BudgetCategoryFormScreen	features/finance/screens/budget_category_form_screen.dart:29	routed	4	6
+ChatScreen	features/chat/screens/chat_screen.dart:76	routed	4	13
+ConnectionCheckScreen	features/settings/screens/connection_check_screen.dart:21	routed	3	1
+ContextGateHeldPage	features/account_contexts/widgets/wedding_plan_context_gate.dart:190	-	3	0	used-as-widget
+ContributionHistoryScreen	features/sharing/screens/contribution_history_screen.dart:26	routed	4	6
+CostDetailsScreen	features/finance/screens/cost_details_screen.dart:25	routed	4	17
+CostFormScreen	features/finance/screens/cost_form_screen.dart:48	routed	4	8
+CostPaymentDetailsScreen	features/finance/screens/cost_payment_screens.details.dart:11	routed	3	5
+CreateTaskScreen	features/tasks/screens/create_task_screen.dart:37	routed	4	22
+DashboardEntryScreen	features/home/screens/dashboard_entry_screen.dart:24	routed	3	12
+DeleteAccountScreen	features/settings/screens/delete_account_screen.dart:21	routed	3	2
+DeletionPendingScreen	features/settings/screens/deletion_pending_screen.dart:20	-	3	3	used-as-widget
+EditProviderProfileScreen	features/provider_portal/screens/edit_provider_profile_screen.dart:25	routed	3	5
+EditSharedMemberScreen	features/sharing/screens/edit_shared_member_screen.dart:24	routed	4	8
+EmailSignInScreen	features/auth/screens/email_sign_in_screen.dart:17	-	1	2	used-as-widget
+FavoriteProvidersScreen	features/marketplace/screens/favorite_providers_screen.dart:21	routed	3	7
+FromFamilyScreen	features/sharing/screens/from_family_screen.dart:36	routed	3	1
+FundingSourcesScreen	features/finance/screens/funding_sources_screen.dart:24	routed	3	6
+GuestAttendanceScreen	features/guests/screens/guest_attendance_screen.dart:24	routed	3	2
+GuestDetailsScreen	features/guests/screens/guest_details_screen.dart:102	routed	3	4
+GuestImportScreen	features/guests/screens/guest_import_screen.dart:31	routed	3	4
+GuestInviteScreen	features/guests/screens/guest_invite_screen.dart:41	routed	3	3
+GuestListScreen	features/guests/screens/guest_list_screen.dart:45	routed	10	18
+GuestSendScreen	features/guests/screens/guest_send_screen.dart:38	routed	4	4
+InviteDecisionScreen	features/sharing/screens/invite_decision_screen.dart:61	routed	3	10
+JourneyPage	core/experience_v3/aarast_journey.dart:1806	-	11	0	used-as-widget
+JourneyQuestionPage	core/experience_v3/aarast_journey.dart:1851	-	4	2	used-as-widget
+LocalGuestDashboardScreen	features/home/screens/local_guest_dashboard_screen.dart:28	-	3	18	used-as-widget
+LocalPlanMigrationScreen	features/onboarding/screens/local_plan_migration_screen.dart:30	-	3	7	used-as-widget
+LockSettingsScreen	features/settings/screens/lock_settings_screen.dart:18	routed	3	6
+LoginScreen	features/auth/screens/login_screen.dart:23	routed	3	32
+MahrMomentScreen	features/wedding_plans/screens/mahr_moment_screen.dart:18	routed	3	1
+MahrScreen	features/wedding_plans/screens/mahr_screen.dart:18	routed	3	1
+MoneyBudgetScreen	features/finance/screens/money_budget_screen.dart:33	routed	3	13
+MoneyOverviewScreen	features/finance/screens/money_overview_screen.dart:65	routed	9	32
+MoneyReceiptsScreen	features/finance/screens/money_receipts_screen.dart:24	routed	3	2
+MoreScreen	features/more/screens/more_screen.dart:47	routed	3	10
+MyWeddingPlansScreen	features/wedding_plans/screens/my_wedding_plans_screen.dart:20	routed	3	8
+NotificationsScreen	features/notifications/screens/notifications_screen.dart:33	routed	5	12
+OtpScreen	features/auth/screens/otp_screen.dart:35	routed	3	18
+ParticipantGuestsScreen	features/guests/screens/participant_guests_screen.dart:19	-	3	3	used-as-widget
+ParticipantHomeScreen	features/wedding_plans/screens/participant_home_screen.dart:45	-	3	6	used-as-widget
+ParticipantLockedScreen	features/shell/screens/participant_locked_screen.dart:11	-	1	3	used-as-widget
+ParticipantPlanShell	features/shell/screens/participant_plan_shell.dart:132	-	3	2	used-as-widget
+ParticipantPlanStateScreen	features/sharing/screens/participant_plan_state_screen.dart:25	routed	3	1
+ParticipantProvidersScreen	features/marketplace/screens/participant_providers_screen.dart:16	-	3	3	used-as-widget
+ParticipantTasksScreen	features/tasks/screens/participant_tasks_screen.dart:35	-	3	3	used-as-widget
+PayerPaymentsScreen	features/finance/screens/payer_payments_screen.dart:27	routed	3	1
+PayPaymentScheduleScreen	features/finance/screens/cost_payment_screens.dart:142	routed	3	6
+PlanAssistantScreen	features/wedding_plans/screens/plan_assistant_screen.dart:26	routed	5	16
+PlanBookingsScreen	features/marketplace/screens/plan_bookings_screen.dart:24	routed	3	6
+PlanCenterScreen	features/wedding_plans/screens/plan_management_screen.dart:30	routed	4	12
+PlanEventsScreen	features/wedding_day/screens/plan_events_screen.dart:20	routed	3	3
+PrivacyScreen	features/settings/screens/privacy_screen.dart:26	routed	3	4
+ProviderApplyScreen	features/provider_portal/screens/provider_apply_screen.dart:50	routed	3	6
+ProviderApprovedScreen	features/provider_portal/screens/provider_approved_screen.dart:19	-	1	6	used-as-widget
+ProviderBookingEndedScreen	features/provider_portal/screens/provider_booking_screen.dart:255	-	1	1	used-as-widget
+ProviderBookingScreen	features/provider_portal/screens/provider_booking_screen.dart:33	-	1	4	used-as-widget
+ProviderCalendarTab	features/provider_portal/screens/provider_calendar_tab.dart:19	-	1	1	used-as-widget
+ProviderChangesScreen	features/provider_portal/screens/provider_changes_screen.dart:33	-	4	7	used-as-widget
+ProviderChatRow	features/provider_portal/screens/provider_chats_tab.dart:134	-	1	0	used-as-widget
+ProviderChatsTab	features/provider_portal/screens/provider_chats_tab.dart:21	-	1	3	used-as-widget
+ProviderClaimPendingScreen	features/provider_portal/screens/provider_claim_screen.dart:168	-	1	1	used-as-widget
+ProviderClaimScreen	features/provider_portal/screens/provider_claim_screen.dart:21	-	1	2	used-as-widget
+ProviderDetailsScreen	features/marketplace/screens/provider_details_screen.dart:34	routed	4	24
+ProviderGalleryScreen	features/provider_portal/screens/provider_gallery_screen.dart:33	routed	3	4
+ProviderHomeTab	features/provider_portal/screens/provider_home_tab.dart:26	-	1	6	used-as-widget
+ProviderLedgerScreen	features/provider_portal/screens/provider_ledger_screen.dart:20	routed	3	1
+ProviderMarketplaceScreen	features/marketplace/screens/provider_marketplace_screen.dart:57	routed	10	13
+ProviderNotificationsScreen	features/provider_portal/screens/provider_notifications_screen.dart:51	routed	3	1
+ProviderOfferScreen	features/provider_portal/screens/provider_offer_screen.dart:35	routed	3	5
+ProviderPendingScreen	features/provider_portal/screens/provider_pending_screen.dart:14	-	1	6	used-as-widget
+ProviderPerformanceScreen	features/provider_portal/screens/provider_performance_screen.dart:15	routed	3	1
+ProviderPortalScreen	features/provider_portal/screens/provider_portal_screen.dart:33	routed	8	13
+ProviderProfileTab	features/provider_portal/screens/provider_profile_tab.dart:25	-	1	11	used-as-widget
+ProviderRegisterScreen	features/auth/screens/provider_register_screen.dart:20	routed	3	6
+ProviderRejectedScreen	features/provider_portal/screens/provider_rejected_screen.dart:16	-	1	2	used-as-widget
+ProviderRequestScreen	features/provider_portal/screens/provider_request_screen.dart:28	routed	3	4
+ProviderRequestsScreen	features/marketplace/screens/provider_requests_screen.dart:34	routed	3	9
+ProviderRequestsTab	features/provider_portal/screens/provider_requests_tab.dart:56	-	1	4	used-as-widget
+ProviderReviewScreen	features/provider_portal/screens/provider_review_screen.dart:20	routed	3	1
+ProviderReviewsScreen	features/marketplace/screens/provider_reviews_screen.dart:28	routed	3	2
+ProviderServicesScreen	features/provider_portal/screens/provider_services_screen.dart:23	routed	3	7
+ProviderSettingsScreen	features/provider_portal/screens/provider_settings_screen.dart:35	routed	3	6
+ProviderShareCard	features/provider_portal/screens/provider_share_screen.dart:126	-	1	0	used-as-widget
+ProviderShareScreen	features/provider_portal/screens/provider_share_screen.dart:25	routed	3	2
+ProviderSuspendedScreen	features/provider_portal/screens/provider_suspended_screen.dart:16	-	1	1	used-as-widget
+QuoteConversationEntryScreen	features/chat/screens/quote_conversation_entry_screen.dart:12	routed	3	9
+QuoteRequestScreen	features/marketplace/screens/quote_request_screen.dart:40	routed	3	3
+RecordCostPaymentScreen	features/finance/screens/cost_payment_screens.dart:33	routed	3	12
+RegisterScreen	features/auth/screens/register_screen.dart:25	routed	3	12
+ResetPasswordScreen	features/auth/screens/reset_password_screen.dart:29	routed	3	5
+RouterErrorScreen	core/routing/app_router.dart:668	-	1	0	used-as-widget
+SettingsScreen	features/settings/screens/settings_screen.dart:29	routed	3	8
+SharingScreen	features/sharing/screens/sharing_screen.dart:31	routed	5	34
+SmartWelcomeScreen	features/welcome_gateway/screens/smart_welcome_screen.dart:76	routed	8	18
+SplashScreen	features/auth/screens/splash_screen.dart:23	routed	3	8
+SupportScreen	features/support/screens/support_screen.dart:17	routed	3	5
+TaskDetailsScreen	features/tasks/screens/task_details_screen.dart:46	routed	3	11
+TaskTimelineScreen	features/tasks/screens/task_timeline_screen.dart:48	routed	8	20
+WeddingPlanDashboardScreen	features/wedding_plans/screens/wedding_plan_dashboard_screen.dart:75	routed	11	14
+WeddingPlanShell	features/shell/screens/wedding_plan_shell.dart:21	-	3	4	used-as-widget
+WeddingWeekScreen	features/wedding_plans/screens/wedding_week_screen.dart:24	routed	3	4

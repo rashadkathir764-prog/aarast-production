@@ -1,0 +1,950 @@
+file	line	model	op	where	orderBy	coverage
+src/modules/backoffice/infrastructure/admin-audit-retention.scheduler.ts	22	AdminAuditLog	deleteMany	createdAt(range)	-	covered:index(createdAt)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	9	Governorate	findMany	-	sortOrder,nameAr	no-where
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	16	District	findMany	governorateId(eq)	sortOrder,nameAr	covered:unique(governorateId,nameAr)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	24	AdministrativeLocality	findMany	districtId(eq)	type,sortOrder,nameAr	covered:unique(districtId,type,nameAr)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	31	District	findFirst	id(eq) isActive(eq) governorate(object)	-	covered:id(id)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	42	AdministrativeLocality	findMany	districtId(eq) isActive(eq)	type,sortOrder,nameAr	covered:unique(districtId,type,nameAr)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	73	Governorate	findUnique	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	81	Governorate	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	92	Governorate	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	109	District	findUnique	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	113	District	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	124	District	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	143	AdministrativeLocality	findUnique	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	151	AdministrativeLocality	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	164	AdministrativeLocality	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	168	AdministrativeLocality	findUnique	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	176	Governorate	findUnique	code(eq)	-	covered:unique(code)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	177	District	findUnique	code(eq)	-	covered:unique(code)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	178	AdministrativeLocality	findUnique	code(eq)	-	covered:unique(code)
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	184	Governorate	findFirst	id(eq) ...spread(dynamic)	-	dynamic-where
+src/modules/catalog/infrastructure/administrative-catalog.repository.ts	190	District	findFirst	id(eq) ...spread(dynamic)	-	dynamic-where
+src/modules/catalog/infrastructure/catalog-admin.service.ts	18	ProviderCategory	findMany	-	-	no-where
+src/modules/catalog/infrastructure/catalog-admin.service.ts	30	City	findMany	-	-	no-where
+src/modules/catalog/infrastructure/catalog-admin.service.ts	34	ProviderCategory	count	-	-	no-where
+src/modules/catalog/infrastructure/catalog-admin.service.ts	42	City	count	-	-	no-where
+src/modules/catalog/infrastructure/catalog-admin.service.ts	43	City	count	isActive(eq)	-	covered:index(isActive,sortOrder)
+src/modules/catalog/infrastructure/catalog-admin.service.ts	66	ProviderCategory	findUnique	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/catalog-admin.service.ts	74	ProviderCategory	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/catalog-admin.service.ts	122	City	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/catalog-read.service.ts	21	City	findMany	isActive(eq)	-	covered:index(isActive,sortOrder)
+src/modules/catalog/infrastructure/catalog-read.service.ts	36	ProviderCategory	findMany	isActive(eq)	-	covered:index(isActive,sortOrder)
+src/modules/catalog/infrastructure/catalog-read.service.ts	45	Governorate	findMany	isActive(eq)	-	covered:index(isActive,sortOrder)
+src/modules/catalog/infrastructure/catalog-read.service.ts	62	Governorate	findFirst	id(eq) isActive(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/catalog-read.service.ts	72	District	findMany	governorateId(eq) isActive(eq)	-	covered:unique(governorateId,nameAr)
+src/modules/catalog/infrastructure/catalog-read.service.ts	83	City	findMany	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/catalog-read.service.ts	91	ProviderCategory	findMany	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/catalog-read.service.ts	100	City	findFirst	id(eq) isActive(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/catalog-read.service.ts	108	ProviderCategory	count	id(eq) isActive(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/money-catalog.repository.ts	18	ReferenceCatalog	findUnique	key(eq)	-	covered:unique(key)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	16	ReferenceCatalog	findMany	isActive(eq)	key	covered:index(isActive,key)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	27	ProviderCategory	findMany	isActive(eq)	sortOrder,nameAr	covered:index(isActive,sortOrder)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	31	City	findMany	isActive(eq)	sortOrder,nameAr	covered:index(isActive,sortOrder)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	35	Governorate	findMany	isActive(eq)	sortOrder,nameAr	covered:index(isActive,sortOrder)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	42	District	aggregate	-	-	no-where
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	43	AdministrativeLocality	aggregate	-	-	no-where
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	48	ReferenceCatalog	findMany	-	key	no-where
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	55	ReferenceCatalog	findUnique	key(eq)	-	covered:unique(key)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	67	ReferenceCatalogItem	findUnique	catalogId_key(object)	-	covered:unique(catalogId,key)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	74	ProviderCategory	findMany	-	-	no-where
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	110	ReferenceCatalogItemRevision	findUnique	itemId_revision(object)	-	covered:unique(itemId,revision)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	137	ReferenceCatalogItem	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	145	ReferenceCatalog	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	152	ReferenceCatalogItem	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	160	ReferenceCatalogItem	update	id(eq)	-	covered:id(id)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	173	ReferenceCatalog	upsert	key(eq)	-	covered:unique(key)
+src/modules/catalog/infrastructure/reference-catalog.repository.ts	186	ReferenceCatalogItem	upsert	catalogId_key(object)	-	covered:unique(catalogId,key)
+src/modules/collaboration/infrastructure/collaboration-erasure.service.ts	26	ContributorTenure	updateMany	endedAt(eq) historyScope(object)	-	NOT-COVERED
+src/modules/collaboration/infrastructure/collaboration-erasure.service.ts	37	ContributorHistoryScope	updateMany	weddingPlanId(eq)	-	covered:unique(weddingPlanId)
+src/modules/collaboration/infrastructure/collaboration-erasure.service.ts	51	ContributorTenure	updateMany	actorUserId(eq) endedAt(eq)	-	covered:index(actorUserId,endedAt,joinedAt)
+src/modules/collaboration/infrastructure/collaboration-erasure.service.ts	66	SharedMember	deleteMany	<inPlans>(dynamic)	-	dynamic-where
+src/modules/collaboration/infrastructure/collaboration-erasure.service.ts	67	PlanInvite	deleteMany	<inPlans>(dynamic)	-	dynamic-where
+src/modules/collaboration/infrastructure/collaboration-erasure.service.ts	74	ContributorTenure	updateMany	actorUserId(eq)	-	covered:index(actorUserId,endedAt,joinedAt)
+src/modules/collaboration/infrastructure/collaboration-erasure.service.ts	78	SharedMember	deleteMany	userId(eq)	-	covered:index(userId)
+src/modules/collaboration/infrastructure/collaboration-erasure.service.ts	79	PlanInvite	deleteMany	inviterUserId(eq)	-	NOT-COVERED
+src/modules/collaboration/infrastructure/collaboration-erasure.service.ts	80	PlanInvite	updateMany	inviteeUserId(eq)	-	covered:index(inviteeUserId,acceptedAt)
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	44	ContributorHistoryScope	findUnique	weddingPlanId(eq)	-	covered:unique(weddingPlanId)
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	53	ContributorTenure	findFirst	historyScopeId(eq) actorUserId(eq) endedAt(eq)	-	covered:index(actorUserId,endedAt,joinedAt)
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	92	ContributionEvent	findUnique	contributorTenureId_dedupeKey(object)	-	covered:unique(contributorTenureId,dedupeKey)
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	108	ContributorHistoryScope	upsert	weddingPlanId(eq)	-	covered:unique(weddingPlanId)
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	124	ContributorHistoryScope	upsert	weddingPlanId(eq)	-	covered:unique(weddingPlanId)
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	132	ContributorTenure	findFirst	historyScopeId(eq) actorUserId(eq) endedAt(eq)	-	covered:index(actorUserId,endedAt,joinedAt)
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	158	ContributorTenure	update	id(eq)	-	covered:id(id)
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	171	ContributionEvent	findMany	historyScope(object) contributorTenure(object) entityType(eq) action(eq) entityId(not)	-	NOT-COVERED
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	185	ContributorHistoryScope	findFirst	weddingPlanId(eq) ...spread(dynamic)	-	dynamic-where
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	218	ContributionEvent	findMany	<where>(dynamic)	capturedAt,id	dynamic-where
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	225	ContributionEvent	count	<where>(dynamic)	-	dynamic-where
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	237	ContributionEvent	findMany	historyScope(object) ...spread(dynamic) ...spread(dynamic) entityId(not) ...spread(dynamic)	-	dynamic-where
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	259	SharedMember	findUnique	weddingPlanId_userId(object)	-	covered:unique(weddingPlanId,userId)
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	267	SharedMember	findMany	weddingPlanId(eq) id(eq)	-	covered:id(id)
+src/modules/collaboration/infrastructure/contribution-history.repository.ts	276	PlanInvite	findMany	weddingPlanId(eq) id(eq)	-	covered:id(id)
+src/modules/collaboration/infrastructure/contributor-scope.repository.ts	15	ContributionEvent	findMany	historyScope(object) contributorTenure(object) entityType(eq) action(eq) entityId(not)	-	NOT-COVERED
+src/modules/collaboration/infrastructure/contributor-scope.repository.ts	34	ContributionEvent	findMany	historyScope(object) contributorTenure(object) entityId(not) OR:<expr>(dynamic)	-	NOT-COVERED
+src/modules/collaboration/infrastructure/contributor-scope.repository.ts	60	ContributionEvent	findMany	contributorTenure(object) entityType(eq) action(eq) entityId(eq)	-	NOT-COVERED
+src/modules/collaboration/infrastructure/invite-access.repository.ts	9	PlanInvite	findFirst	tokenHash(eq) normalizedPhone(eq) declinedAt(eq) revokedAt(eq) expiresAt(range)	-	covered:unique(tokenHash)
+src/modules/collaboration/infrastructure/invite-access.repository.ts	26	SharedMember	findUnique	weddingPlanId_userId(object)	-	covered:unique(weddingPlanId,userId)
+src/modules/collaboration/infrastructure/permission.repository.ts	8	SharedMember	findUnique	weddingPlanId_userId(object)	-	covered:unique(weddingPlanId,userId)
+src/modules/collaboration/infrastructure/permission.repository.ts	20	SharedMember	findFirst	id(eq) weddingPlanId(eq) userId(eq) ...spread(dynamic) ...spread(dynamic) ...spread(dynamic) ...spread(dynamic) ...spread(dynamic) ...spread(dynamic) ...spread(dynamic)	-	dynamic-where
+src/modules/collaboration/infrastructure/permission.repository.ts	38	SharedMember	findMany	userId(eq)	-	covered:index(userId)
+src/modules/collaboration/infrastructure/permission.repository.ts	45	SharedMember	findMany	userId(eq)	-	covered:index(userId)
+src/modules/collaboration/infrastructure/permission.repository.ts	53	SharedMember	count	weddingPlanId(eq) ...spread(dynamic)	-	dynamic-where
+src/modules/collaboration/infrastructure/permission.repository.ts	69	PlanInvite	count	weddingPlanId(eq) ...spread(dynamic) acceptedAt(eq) declinedAt(eq) revokedAt(eq) expiresAt(range)	-	dynamic-where
+src/modules/collaboration/infrastructure/permission.repository.ts	82	SharedMember	findMany	weddingPlanId(eq)	-	covered:unique(weddingPlanId,userId)
+src/modules/collaboration/infrastructure/permission.repository.ts	125	PlanInvite	findFirst	...spread(dynamic) tokenHash(eq) normalizedPhone(eq) ...spread(dynamic) declinedAt(eq) revokedAt(eq) expiresAt(range)	-	dynamic-where
+src/modules/collaboration/infrastructure/permission.repository.ts	154	PlanInvite	updateMany	weddingPlanId(eq) acceptedAt(eq) declinedAt(eq) revokedAt(eq) expiresAt(range)	-	covered:index(weddingPlanId,createdAt)
+src/modules/collaboration/infrastructure/permission.repository.ts	167	PlanInvite	updateMany	inviterUserId(eq) acceptedAt(eq) declinedAt(eq) revokedAt(eq) expiresAt(range)	-	covered:index(expiresAt)
+src/modules/collaboration/infrastructure/plan-invite-retention.scheduler.ts	19	PlanInvite	deleteMany	acceptedAt(eq) expiresAt(range)	-	covered:index(expiresAt)
+src/modules/collaboration/infrastructure/sharing.repository.ts	19	SharedMember	findUnique	weddingPlanId_userId(object)	-	covered:unique(weddingPlanId,userId)
+src/modules/collaboration/infrastructure/sharing.repository.ts	25	SharedMember	findMany	userId(eq)	createdAt	covered:index(userId)
+src/modules/collaboration/infrastructure/sharing.repository.ts	31	SharedMember	findMany	weddingPlanId(eq) ...spread(dynamic)	createdAt	dynamic-where
+src/modules/collaboration/infrastructure/sharing.repository.ts	44	SharedMember	findMany	weddingPlanId(eq) OR:userId(eq) OR:<expr>(dynamic) ...spread(dynamic)	createdAt	dynamic-where
+src/modules/collaboration/infrastructure/sharing.repository.ts	65	PlanInvite	findFirst	weddingPlanId(eq) acceptedAt(eq) declinedAt(eq) revokedAt(eq) expiresAt(range) OR:<expr>(dynamic) OR:<expr>(dynamic) OR:<expr>(dynamic)	-	covered:index(weddingPlanId,createdAt)
+src/modules/collaboration/infrastructure/sharing.repository.ts	115	PlanInvite	findMany	OR:inviteeUserId(eq) OR:<expr>(dynamic)	createdAt	NOT-COVERED(OR)
+src/modules/collaboration/infrastructure/sharing.repository.ts	127	SharedMember	findMany	userId(eq) weddingPlanId(eq)	-	covered:unique(weddingPlanId,userId)
+src/modules/collaboration/infrastructure/sharing.repository.ts	134	SharedMember	findUnique	weddingPlanId_userId(object)	-	covered:unique(weddingPlanId,userId)
+src/modules/collaboration/infrastructure/sharing.repository.ts	140	PlanInvite	findMany	weddingPlanId(eq) ...spread(dynamic) ...spread(dynamic)	createdAt	dynamic-where
+src/modules/collaboration/infrastructure/sharing.repository.ts	147	PlanInvite	findFirst	id(eq) weddingPlanId(eq)	-	covered:id(id)
+src/modules/collaboration/infrastructure/sharing.repository.ts	151	PlanInvite	findUnique	id(eq)	-	covered:id(id)
+src/modules/collaboration/infrastructure/sharing.repository.ts	155	PlanInvite	findUnique	tokenHash(eq)	-	covered:unique(tokenHash)
+src/modules/collaboration/infrastructure/sharing.repository.ts	159	PlanInvite	updateMany	id(eq) weddingPlanId(eq) tokenHash(eq) acceptedAt(eq) declinedAt(eq) revokedAt(eq) expiresAt(range)	-	covered:id(id)
+src/modules/collaboration/infrastructure/sharing.repository.ts	174	PlanInvite	updateMany	id(eq) weddingPlanId(eq) tokenHash(eq) acceptedAt(eq) declinedAt(eq) revokedAt(eq) expiresAt(range)	-	covered:id(id)
+src/modules/collaboration/infrastructure/sharing.repository.ts	201	PlanInvite	updateMany	id(eq) ...spread(dynamic) acceptedAt(eq) declinedAt(eq) revokedAt(eq) expiresAt(range)	-	dynamic-where
+src/modules/collaboration/infrastructure/sharing.repository.ts	215	SharedMember	upsert	weddingPlanId_userId(object)	-	covered:unique(weddingPlanId,userId)
+src/modules/collaboration/infrastructure/sharing.repository.ts	234	SharedMember	findFirst	id(eq) weddingPlanId(eq)	-	covered:id(id)
+src/modules/collaboration/infrastructure/sharing.repository.ts	240	SharedMember	findFirst	id(eq) weddingPlanId(eq)	-	covered:id(id)
+src/modules/collaboration/infrastructure/sharing.repository.ts	267	SharedMember	update	id(eq)	-	covered:id(id)
+src/modules/collaboration/infrastructure/sharing.repository.ts	279	SharedMember	delete	id(eq)	-	covered:id(id)
+src/modules/collaboration/infrastructure/sharing.repository.ts	306	PlanInvite	updateMany	id(eq) weddingPlanId(eq) acceptedAt(eq) declinedAt(eq) revokedAt(eq) expiresAt(range) OR:inviterUserId(eq) OR:inviteeUserId(eq) OR:<expr>(dynamic)	-	covered:id(id)
+src/modules/collaboration/infrastructure/sharing.repository.ts	342	PlanInvite	updateMany	id(eq) weddingPlanId(eq) inviterUserId(eq) acceptedAt(eq) declinedAt(eq) revokedAt(eq) expiresAt(range)	-	covered:id(id)
+src/modules/collaboration/infrastructure/sharing.repository.ts	356	PlanInvite	count	deliveryAttemptedAt(range) OR:inviterUserId(eq) OR:weddingPlanId(eq)	-	NOT-COVERED
+src/modules/collaboration/infrastructure/sharing.repository.ts	370	PlanInvite	updateMany	id(eq) weddingPlanId(eq) tokenHash(eq) deliveryAttemptedAt(eq) deliveryStatus(eq) acceptedAt(eq) declinedAt(eq) revokedAt(eq) expiresAt(range)	-	covered:id(id)
+src/modules/collaboration/infrastructure/sharing.repository.ts	388	ContributionEvent	findMany	historyScope(object) contributorTenure(object) entityType(eq) action(eq) entityId(not)	-	NOT-COVERED
+src/modules/collaboration/infrastructure/sharing.repository.ts	399	ContributionEvent	findFirst	historyScope(object) contributorTenure(object) section(eq) entityType(eq) entityId(eq) action(eq)	-	NOT-COVERED
+src/modules/collaboration/infrastructure/sharing.repository.ts	413	ContributorHistoryScope	findUnique	weddingPlanId(eq)	-	covered:unique(weddingPlanId)
+src/modules/collaboration/infrastructure/sharing.repository.ts	417	ContributorTenure	findFirst	historyScopeId(eq) actorUserId(eq) endedAt(not) endReason(eq)	-	covered:index(actorUserId,endedAt,joinedAt)
+src/modules/finance/infrastructure/budget-category.repository.ts	29	BudgetCategory	findMany	weddingPlanId(eq) ...spread(dynamic)	createdAt,id	dynamic-where
+src/modules/finance/infrastructure/budget-category.repository.ts	48	BudgetCategory	findUnique	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/budget-category.repository.ts	61	BudgetCategory	update	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/budget-category.repository.ts	89	BudgetCategory	update	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/budget-category.repository.ts	105	WeddingCost	count	budgetCategoryId(eq)	-	covered:index(budgetCategoryId)
+src/modules/finance/infrastructure/budget-category.repository.ts	109	BudgetCategory	delete	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/budget-category.repository.ts	117	BudgetCategory	aggregate	weddingPlanId(eq) ...spread(dynamic)	-	dynamic-where
+src/modules/finance/infrastructure/budget-category.repository.ts	138	BudgetCategory	findMany	weddingPlanId(eq) kind(eq)	-	covered:unique(weddingPlanId,normalizedName)
+src/modules/finance/infrastructure/budget-category.repository.ts	178	WeddingCost	findFirst	weddingPlanId(eq)	-	covered:index(weddingPlanId,status)
+src/modules/finance/infrastructure/budget-category.repository.ts	183	FundingSource	findFirst	weddingPlanId(eq)	-	covered:index(weddingPlanId,kind)
+src/modules/finance/infrastructure/budget-category.repository.ts	198	BudgetCategory	findMany	weddingPlanId(eq) kind(eq)	-	covered:unique(weddingPlanId,normalizedName)
+src/modules/finance/infrastructure/budget-category.repository.ts	208	BudgetCategory	deleteMany	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/budget-category.repository.ts	212	BudgetCategory	update	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/budget-category.repository.ts	227	BudgetCategory	update	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/budget-category.repository.ts	260	BudgetCategory	findMany	weddingPlanId(eq) kind(eq)	createdAt,id	covered:unique(weddingPlanId,normalizedName)
+src/modules/finance/infrastructure/budget-item-search.repository.ts	13	BudgetCategory	findMany	weddingPlanId(eq) kind(eq)	createdAt,id	covered:unique(weddingPlanId,normalizedName)
+src/modules/finance/infrastructure/cost-privacy.repository.ts	22	WeddingCost	findMany	weddingPlanId(eq) privateToUserId(not) NOT:privateToUserId(eq)	-	covered:index(weddingPlanId,status)
+src/modules/finance/infrastructure/cost-privacy.repository.ts	33	WeddingCost	findMany	weddingPlanId(eq)	-	covered:index(weddingPlanId,status)
+src/modules/finance/infrastructure/cost-privacy.repository.ts	46	WeddingCost	findUnique	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/cost-privacy.repository.ts	72	PaymentSchedule	findUnique	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/cost-privacy.repository.ts	78	WeddingCost	findUnique	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/cost-privacy.repository.ts	91	WeddingCost	findMany	weddingPlanId(eq) privateToUserId(not) NOT:privateToUserId(eq)	-	covered:index(weddingPlanId,status)
+src/modules/finance/infrastructure/cost-receipts.repository.ts	20	CostReceipt	count	weddingCostId(eq)	-	covered:index(weddingCostId,createdAt)
+src/modules/finance/infrastructure/cost-receipts.repository.ts	28	CostReceipt	findMany	weddingCostId(eq)	createdAt,id	covered:index(weddingCostId,createdAt)
+src/modules/finance/infrastructure/cost-receipts.repository.ts	35	CostReceipt	findUnique	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/cost-receipts.repository.ts	39	CostReceipt	delete	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/cost-receipts.repository.ts	48	CostPayment	findFirst	id(eq) weddingCostId(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/cost-receipts.repository.ts	61	WeddingCost	findMany	weddingPlanId(eq)	-	covered:index(weddingPlanId,status)
+src/modules/finance/infrastructure/cost-receipts.repository.ts	66	CostReceipt	findMany	weddingCostId(eq)	id	covered:index(weddingCostId,createdAt)
+src/modules/finance/infrastructure/cost-receipts.repository.ts	79	CostReceipt	findMany	weddingCost(object)	id	relation-only
+src/modules/finance/infrastructure/cost-receipts.repository.ts	92	CostReceipt	updateMany	uploadedByUserId(eq)	-	covered:index(uploadedByUserId)
+src/modules/finance/infrastructure/cost-receipts.repository.ts	100	CostReceipt	deleteMany	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/finance-port.service.ts	135	WeddingCost	findMany	privateToUserId(eq)	-	NOT-COVERED
+src/modules/finance/infrastructure/finance-port.service.ts	151	PaymentSchedule	deleteMany	weddingCost(object)	-	relation-only
+src/modules/finance/infrastructure/finance-port.service.ts	154	WeddingCost	deleteMany	privateToUserId(eq)	-	NOT-COVERED
+src/modules/finance/infrastructure/finance-port.service.ts	166	WeddingCost	count	-	-	no-where
+src/modules/finance/infrastructure/finance-port.service.ts	167	WeddingCost	groupBy	-	-	no-where
+src/modules/finance/infrastructure/finance-port.service.ts	173	WeddingCost	groupBy	status(not) privateToUserId(eq) budgetCategory(object)	-	NOT-COVERED
+src/modules/finance/infrastructure/finance-port.service.ts	183	BudgetCategory	findMany	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/finance-port.service.ts	218	BudgetCategory	findMany	weddingPlanId(eq)	createdAt	covered:unique(weddingPlanId,normalizedName)
+src/modules/finance/infrastructure/finance-port.service.ts	333	BudgetCategory	findMany	weddingPlanId(eq) id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/finance-port.service.ts	453	WeddingCost	count	weddingPlanId(eq)	-	covered:index(weddingPlanId,status)
+src/modules/finance/infrastructure/finance-port.service.ts	454	CostPayment	count	weddingCost(object)	-	relation-only
+src/modules/finance/infrastructure/finance-port.service.ts	457	PaymentSchedule	count	weddingCost(object)	-	relation-only
+src/modules/finance/infrastructure/finance-port.service.ts	498	PaymentSchedule	deleteMany	weddingCost(eq)	-	relation-only
+src/modules/finance/infrastructure/finance-port.service.ts	499	WeddingCost	deleteMany	<inPlans>(dynamic)	-	dynamic-where
+src/modules/finance/infrastructure/finance-port.service.ts	508	BudgetCategory	deleteMany	weddingPlanId(eq)	-	covered:unique(weddingPlanId,normalizedName)
+src/modules/finance/infrastructure/finance-port.service.ts	517	WeddingCost	findFirst	quoteOfferId(eq)	-	covered:unique(quoteOfferId)
+src/modules/finance/infrastructure/finance-port.service.ts	551	WeddingCost	findMany	weddingPlanId(eq) ...spread(dynamic) status(not)	-	dynamic-where
+src/modules/finance/infrastructure/finance-port.service.ts	567	PaymentSchedule	findMany	status(eq) weddingCost(object)	dueDate,createdAt,id	covered:index(status,dueDate)
+src/modules/finance/infrastructure/finance-port.service.ts	617	PaymentSchedule	findMany	...spread(dynamic) ...spread(dynamic) status(eq) weddingCost(object)	-	dynamic-where
+src/modules/finance/infrastructure/finance-port.service.ts	664	BudgetCategory	findMany	weddingPlanId(eq) allocatedAmount(not)	-	covered:unique(weddingPlanId,normalizedName)
+src/modules/finance/infrastructure/finance-port.service.ts	681	WeddingCost	findMany	budgetCategoryId(eq) status(not) privateToUserId(eq)	-	covered:index(budgetCategoryId)
+src/modules/finance/infrastructure/finance-port.service.ts	735	LoanRepayment	findMany	status(eq) dueDate(range) fundingSource(object)	-	covered:index(status,dueDate)
+src/modules/finance/infrastructure/finance-port.service.ts	770	FundingSource	findMany	weddingPlanId(eq) status(eq) expectedAt(range)	expectedAt,id	covered:index(weddingPlanId,kind)
+src/modules/finance/infrastructure/finance-port.service.ts	801	PaymentSchedule	findMany	OR:<clauses>(dynamic)	-	NOT-COVERED(OR)
+src/modules/finance/infrastructure/finance-port.service.ts	818	PaymentSchedule	findFirst	id(eq) weddingCost(object)	-	covered:id(id)
+src/modules/finance/infrastructure/finance-port.service.ts	867	WeddingCost	updateMany	quoteOfferId(eq)	-	covered:unique(quoteOfferId)
+src/modules/finance/infrastructure/finance-port.service.ts	879	WeddingCost	findMany	quoteOfferId(eq)	-	covered:unique(quoteOfferId)
+src/modules/finance/infrastructure/finance-port.service.ts	919	WeddingCost	findMany	weddingPlanId(eq) providerId(eq) quoteOfferId(eq) status(not) partyName(not) NOT:partyName(eq) budgetCategory(object) ...spread(dynamic)	budgetCategoryId	dynamic-where
+src/modules/finance/infrastructure/finance-port.service.ts	966	BudgetCategory	findFirst	id(eq) weddingPlanId(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/finance-port.service.ts	978	PaymentSchedule	findFirst	id(eq) weddingCost(object)	-	covered:id(id)
+src/modules/finance/infrastructure/finance-port.service.ts	1010	BudgetCategory	upsert	weddingPlanId_normalizedName(object)	-	covered:unique(weddingPlanId,normalizedName)
+src/modules/finance/infrastructure/finance-port.service.ts	1060	WeddingCost	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/finance-port.service.ts	1070	WeddingCost	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/funding-sources.repository.ts	44	FundingSource	findMany	weddingPlanId(eq) ...spread(dynamic)	createdAt	dynamic-where
+src/modules/finance/infrastructure/funding-sources.repository.ts	70	FundingSource	update	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/funding-sources.repository.ts	79	FundingSource	delete	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/funding-sources.repository.ts	86	FundingSource	findUnique	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/funding-sources.repository.ts	98	FundingSource	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/funding-sources.repository.ts	110	LoanRepayment	findUnique	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/funding-sources.repository.ts	121	LoanRepayment	update	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/funding-sources.repository.ts	125	LoanRepayment	delete	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/funding-sources.repository.ts	133	FundingSource	deleteMany	weddingPlanId(eq)	-	covered:index(weddingPlanId,kind)
+src/modules/finance/infrastructure/mahr.repository.ts	76	FundingSource	count	weddingPlanId(eq) kind(eq)	-	covered:index(weddingPlanId,kind)
+src/modules/finance/infrastructure/mahr.repository.ts	118	BudgetCategory	findFirst	weddingPlanId(eq) kind(eq)	-	covered:unique(weddingPlanId,normalizedName)
+src/modules/finance/infrastructure/mahr.repository.ts	126	BudgetCategory	findUnique	weddingPlanId_normalizedName(object)	-	covered:unique(weddingPlanId,normalizedName)
+src/modules/finance/infrastructure/mahr.repository.ts	136	BudgetCategory	update	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/money-summary.repository.ts	13	BudgetCategory	findMany	weddingPlanId(eq) ...spread(dynamic)	createdAt,id	dynamic-where
+src/modules/finance/infrastructure/money-summary.repository.ts	22	WeddingCost	findMany	weddingPlanId(eq) ...spread(dynamic) status(not)	-	dynamic-where
+src/modules/finance/infrastructure/money-summary.repository.ts	44	CostPayment	findMany	weddingCost(object)	-	relation-only
+src/modules/finance/infrastructure/money-summary.repository.ts	64	PaymentSchedule	findMany	weddingCost(object)	dueDate,createdAt	relation-only
+src/modules/finance/infrastructure/wedding-costs.repository.ts	151	WeddingCost	findUniqueOrThrow	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	156	WeddingCost	findMany	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	160	WeddingCost	count	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	165	WeddingCost	findFirst	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	170	WeddingCost	findUnique	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	175	WeddingCost	update	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	179	WeddingCost	delete	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	189	CostPayment	findMany	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	193	CostPayment	count	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	198	CostPayment	findFirst	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	203	CostPayment	findFirst	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	208	CostPayment	findUnique	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	218	PaymentSchedule	findMany	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	223	PaymentSchedule	findUnique	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	228	PaymentSchedule	findUniqueOrThrow	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	233	PaymentSchedule	update	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	237	PaymentSchedule	updateMany	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	241	PaymentSchedule	delete	-	-	dynamic-arg
+src/modules/finance/infrastructure/wedding-costs.repository.ts	290	BudgetCategory	findMany	id(eq)	-	covered:id(id)
+src/modules/finance/infrastructure/wedding-costs.repository.ts	302	WeddingCost	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guest-rsvp.repository.ts	39	Guest	findFirst	OR:rsvpLinkHash(eq) OR:rsvpTokenHash(eq)	-	covered:OR-branches
+src/modules/guests/infrastructure/guest-rsvp.repository.ts	47	Guest	update	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guest-rsvp.repository.ts	64	Guest	update	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guest-rsvp.repository.ts	73	Guest	updateMany	id(eq) linkOpenedAt(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guest-rsvp.repository.ts	90	Guest	update	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guest-rsvp.repository.ts	109	Guest	count	weddingPlanId(eq) OR:respondedAt(range) OR:eventInvites(relation)	-	covered:unique(weddingPlanId,normalizedPhone)
+src/modules/guests/infrastructure/guest-rsvp.repository.ts	161	GuestInvitationSend	findUnique	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guest-rsvp.repository.ts	171	GuestInvitationSend	update	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guest-rsvp.repository.ts	184	GuestInvitationSend	findMany	guestId(eq)	createdAt,id	covered:index(guestId,createdAt)
+src/modules/guests/infrastructure/guests-port.service.ts	17	Guest	findMany	weddingPlanId(eq)	name,id	covered:unique(weddingPlanId,normalizedPhone)
+src/modules/guests/infrastructure/guests-port.service.ts	38	Guest	count	<base>(dynamic)	-	dynamic-where
+src/modules/guests/infrastructure/guests-port.service.ts	39	Guest	count	...spread(dynamic) attendanceStatus(eq)	-	dynamic-where
+src/modules/guests/infrastructure/guests-port.service.ts	40	Guest	count	...spread(dynamic) attendanceStatus(eq)	-	dynamic-where
+src/modules/guests/infrastructure/guests-port.service.ts	41	Guest	count	...spread(dynamic) attendanceStatus(eq)	-	dynamic-where
+src/modules/guests/infrastructure/guests-port.service.ts	42	Guest	count	...spread(dynamic) OR:phone(eq) OR:phone(eq) OR:name(eq)	-	dynamic-where
+src/modules/guests/infrastructure/guests-port.service.ts	74	Guest	findMany	weddingPlanId(eq) id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guests-port.service.ts	85	GuestInvitationCard	findMany	weddingPlanId(eq)	id	covered:unique(weddingPlanId)
+src/modules/guests/infrastructure/guests-port.service.ts	99	Guest	deleteMany	<inPlans>(dynamic)	-	dynamic-where
+src/modules/guests/infrastructure/guests-port.service.ts	100	GuestGroup	deleteMany	<inPlans>(dynamic)	-	dynamic-where
+src/modules/guests/infrastructure/guests-port.service.ts	101	GuestInvitationCard	deleteMany	<inPlans>(dynamic)	-	dynamic-where
+src/modules/guests/infrastructure/guests.repository.ts	24	Guest	findMany	weddingPlanId(eq) ...spread(dynamic)	createdAt,id	dynamic-where
+src/modules/guests/infrastructure/guests.repository.ts	38	Guest	count	weddingPlanId(eq)	-	covered:unique(weddingPlanId,normalizedPhone)
+src/modules/guests/infrastructure/guests.repository.ts	42	Guest	findUnique	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guests.repository.ts	65	Guest	update	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guests.repository.ts	102	Guest	delete	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guests.repository.ts	110	GuestGroup	findMany	weddingPlanId(eq) ...spread(dynamic)	sortOrder,createdAt	dynamic-where
+src/modules/guests/infrastructure/guests.repository.ts	131	GuestGroup	update	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guests.repository.ts	142	GuestGroup	delete	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guests.repository.ts	150	Guest	findMany	weddingPlanId(eq) ...spread(dynamic)	-	dynamic-where
+src/modules/guests/infrastructure/guests.repository.ts	164	GuestGroup	count	weddingPlanId(eq) ...spread(dynamic)	-	dynamic-where
+src/modules/guests/infrastructure/guests.repository.ts	205	GuestGroup	findUnique	id(eq)	-	covered:id(id)
+src/modules/guests/infrastructure/guests.repository.ts	248	Guest	findFirst	weddingPlanId(eq) normalizedPhone(eq) ...spread(dynamic)	-	dynamic-where
+src/modules/guests/infrastructure/guests.repository.ts	265	Guest	findMany	weddingPlanId(eq) normalizedPhone(eq)	-	covered:unique(weddingPlanId,normalizedPhone)
+src/modules/guests/infrastructure/guests.repository.ts	310	GuestEventInvite	findMany	guestId(eq)	createdAt,planEventId	covered:unique(guestId,planEventId)
+src/modules/guests/infrastructure/guests.repository.ts	322	GuestEventInvite	findFirst	guestId(eq) planEventId(eq)	-	covered:unique(guestId,planEventId)
+src/modules/guests/infrastructure/guests.repository.ts	335	GuestEventInvite	deleteMany	guestId(eq) planEventId(object)	-	covered:unique(guestId,planEventId)
+src/modules/guests/infrastructure/guests.repository.ts	367	GuestEventInvite	update	guestId_planEventId(object)	-	covered:unique(guestId,planEventId)
+src/modules/guests/infrastructure/guests.repository.ts	392	GuestInvitationCard	findUnique	weddingPlanId(eq)	-	covered:unique(weddingPlanId)
+src/modules/guests/infrastructure/guests.repository.ts	408	GuestInvitationCard	upsert	weddingPlanId(eq)	-	covered:unique(weddingPlanId)
+src/modules/guests/infrastructure/guests.repository.ts	420	GuestInvitationCard	deleteMany	weddingPlanId(eq)	-	covered:unique(weddingPlanId)
+src/modules/identity/infrastructure/account-erasure.repository.ts	42	ErasedAccount	findUnique	userId(eq)	-	covered:id(userId)
+src/modules/identity/infrastructure/account-erasure.repository.ts	55	ErasedAccount	deleteMany	erasedAt(range)	-	covered:index(erasedAt)
+src/modules/identity/infrastructure/account-erasure.repository.ts	93	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/account-erasure.repository.ts	110	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/account-erasure.repository.ts	134	User	findMany	deletionScheduledFor(range) OR:deletionPurgeFailedAt(eq) OR:deletionPurgeFailedAt(range)	deletionPurgeAttempts,deletionScheduledFor,id	covered:index(deletionScheduledFor)
+src/modules/identity/infrastructure/account-erasure.repository.ts	159	User	updateMany	id(eq) deletionScheduledFor(not)	-	covered:id(id)
+src/modules/identity/infrastructure/account-erasure.repository.ts	170	OtpCode	deleteMany	phone(eq)	-	covered:index(phone,purpose,consumedAt)
+src/modules/identity/infrastructure/account-erasure.repository.ts	177	OtpCode	deleteMany	phone(eq) purpose(eq)	-	covered:index(phone,purpose,consumedAt)
+src/modules/identity/infrastructure/account-erasure.repository.ts	197	RefreshToken	deleteMany	userId(eq) scope(eq)	-	covered:index(userId)
+src/modules/identity/infrastructure/account-erasure.repository.ts	203	EmailAuthChallenge	deleteMany	key(eq)	-	covered:id(key)
+src/modules/identity/infrastructure/account-erasure.repository.ts	207	User	delete	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/account-erasure.repository.ts	219	User	findMany	id(eq)	id	covered:id(id)
+src/modules/identity/infrastructure/account-erasure.repository.ts	230	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/account-methods.repository.ts	12	User	findUnique	...spread(dynamic) adminGoogleSubject(eq)	-	dynamic-where
+src/modules/identity/infrastructure/account-methods.repository.ts	13	User	findUnique	...spread(dynamic) adminAppleSubject(eq)	-	dynamic-where
+src/modules/identity/infrastructure/account-methods.repository.ts	14	User	findUnique	...spread(dynamic) adminLoginEmail(eq)	-	dynamic-where
+src/modules/identity/infrastructure/account-methods.repository.ts	21	User	update	<where>(dynamic)	-	dynamic-where
+src/modules/identity/infrastructure/account-methods.repository.ts	22	User	update	<where>(dynamic)	-	dynamic-where
+src/modules/identity/infrastructure/account-methods.repository.ts	23	User	update	<where>(dynamic)	-	dynamic-where
+src/modules/identity/infrastructure/account-methods.repository.ts	29	User	findUnique	googleSubject(eq)	-	covered:unique(googleSubject)
+src/modules/identity/infrastructure/account-methods.repository.ts	30	User	findUnique	appleSubject(eq)	-	covered:unique(appleSubject)
+src/modules/identity/infrastructure/account-methods.repository.ts	31	User	findUnique	loginEmail(eq)	-	covered:unique(loginEmail)
+src/modules/identity/infrastructure/account-methods.repository.ts	50	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/account-methods.repository.ts	52	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/account-methods.repository.ts	54	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/account-methods.repository.ts	63	User	update	<where>(dynamic)	-	dynamic-where
+src/modules/identity/infrastructure/account-methods.repository.ts	65	User	update	<where>(dynamic)	-	dynamic-where
+src/modules/identity/infrastructure/account-methods.repository.ts	67	User	update	<where>(dynamic)	-	dynamic-where
+src/modules/identity/infrastructure/account-methods.repository.ts	76	RefreshToken	updateMany	id(eq) userId(eq) scope(eq) revokedAt(eq) expiresAt(range)	-	covered:id(id)
+src/modules/identity/infrastructure/account-methods.repository.ts	87	RefreshToken	findFirst	id(eq) userId(eq) scope(eq) revokedAt(eq) expiresAt(range) authenticatedAt(range)	-	covered:id(id)
+src/modules/identity/infrastructure/account-methods.repository.ts	98	EmailAuthChallenge	findUnique	key(eq)	-	covered:id(key)
+src/modules/identity/infrastructure/account-methods.repository.ts	101	EmailAuthChallenge	updateMany	key(eq) issuedAt(eq)	-	covered:id(key)
+src/modules/identity/infrastructure/account-methods.repository.ts	113	EmailAuthChallenge	updateMany	...spread(dynamic) digest(eq)	-	dynamic-where
+src/modules/identity/infrastructure/account-methods.repository.ts	118	EmailAuthChallenge	updateMany	<eligible>(dynamic)	-	dynamic-where
+src/modules/identity/infrastructure/admin-trusted-device.repository.ts	10	AdminTrustedDevice	findUnique	tokenHash(eq)	-	covered:unique(tokenHash)
+src/modules/identity/infrastructure/admin-trusted-device.repository.ts	22	AdminTrustedDevice	updateMany	id(eq) revokedAt(eq) expiresAt(range)	-	covered:id(id)
+src/modules/identity/infrastructure/assistant-consent.service.ts	11	User	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/assistant-consent.service.ts	30	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/assistant-report.service.ts	19	AssistantAnswerReport	count	reporterUserId(eq) resolvedAt(eq)	-	covered:index(resolvedAt,createdAt)
+src/modules/identity/infrastructure/assistant-report.service.ts	49	AssistantAnswerReport	deleteMany	resolvedAt(range)	-	covered:index(resolvedAt,createdAt)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	6	AdminLoginChallenge	findUnique	tokenHash(eq)	-	covered:unique(tokenHash)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	12	AdminLoginChallenge	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	34	AdminLoginChallenge	updateMany	id(eq) consumedAt(eq) expiresAt(range)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	41	AdminLoginChallenge	updateMany	userId(eq) consumedAt(eq)	-	covered:index(userId,consumedAt)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	60	AdminPasswordResetChallenge	findUnique	tokenHash(eq)	-	covered:unique(tokenHash)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	66	AdminPasswordResetChallenge	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	89	AdminPasswordResetChallenge	updateMany	subjectHash(eq) consumedAt(eq)	-	covered:index(subjectHash,consumedAt)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	95	AdminPasswordResetChallenge	updateMany	id(eq) consumedAt(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	104	AdminPasswordResetChallenge	updateMany	id(eq) consumedAt(eq) verifiedAt(eq) expiresAt(range) attempts(range)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	115	AdminPasswordResetChallenge	updateMany	id(eq) consumedAt(eq) verifiedAt(not) expiresAt(range)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	124	AdminPasswordResetChallenge	updateMany	userId(eq) consumedAt(eq)	-	covered:index(userId,consumedAt)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	130	AdminPasswordResetChallenge	updateMany	id(eq) consumedAt(eq) attempts(range)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-challenge.repository.ts	134	AdminPasswordResetChallenge	updateMany	id(eq) consumedAt(eq) attempts(range)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-cleanup.repository.ts	18	LoginThrottle	deleteMany	OR:lockedUntil(range) OR:lockedUntil(eq) OR:updatedAt(range)	-	covered:OR-branches
+src/modules/identity/infrastructure/auth-cleanup.repository.ts	61	AdminLoginChallenge	deleteMany	expiresAt(range)	-	covered:index(expiresAt)
+src/modules/identity/infrastructure/auth-cleanup.repository.ts	62	AdminPasswordResetChallenge	deleteMany	expiresAt(range)	-	covered:index(expiresAt)
+src/modules/identity/infrastructure/auth-cleanup.repository.ts	64	EmailAuthChallenge	deleteMany	expiresAt(range)	-	covered:index(expiresAt)
+src/modules/identity/infrastructure/auth-cleanup.repository.ts	67	OtpCode	deleteMany	expiresAt(range)	-	NOT-COVERED
+src/modules/identity/infrastructure/auth-cleanup.repository.ts	70	RefreshToken	deleteMany	OR:revokedAt(eq) OR:expiresAt(range) OR:revokedAt(range)	-	covered:OR-branches
+src/modules/identity/infrastructure/auth-cleanup.repository.ts	78	AdminTrustedDevice	deleteMany	OR:expiresAt(range) OR:revokedAt(range)	-	NOT-COVERED(OR)
+src/modules/identity/infrastructure/auth-otp.repository.ts	13	OtpCode	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-otp.repository.ts	19	OtpCode	updateMany	id(eq) consumedAt(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-otp.repository.ts	25	OtpCode	updateMany	phone(eq) purpose(eq) consumedAt(eq)	-	covered:index(phone,purpose,consumedAt)
+src/modules/identity/infrastructure/auth-otp.repository.ts	42	OtpCode	updateMany	id(eq) consumedAt(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-otp.repository.ts	50	OtpCode	updateMany	phone(eq) purpose(eq) planInviteId(eq) consumedAt(eq)	-	covered:index(phone,purpose,consumedAt)
+src/modules/identity/infrastructure/auth-otp.repository.ts	73	OtpCode	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-otp.repository.ts	74	OtpCode	findFirst	phone(eq) purpose(eq) planInviteId(eq) consumedAt(eq)	createdAt	covered:index(phone,purpose,consumedAt)
+src/modules/identity/infrastructure/auth-otp.repository.ts	80	OtpCode	updateMany	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-otp.repository.ts	85	OtpCode	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-otp.repository.ts	101	OtpCode	updateMany	id(eq) consumedAt(eq) expiresAt(range) attempts(range)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-otp.repository.ts	114	OtpCode	updateMany	id(eq) consumedAt(eq) expiresAt(range) attempts(range)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-session.repository.ts	32	RefreshToken	findUnique	tokenHash(eq)	-	covered:unique(tokenHash)
+src/modules/identity/infrastructure/auth-session.repository.ts	38	RefreshToken	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-session.repository.ts	58	RefreshToken	updateMany	id(eq) revokedAt(eq) expiresAt(range)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-session.repository.ts	65	RefreshToken	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-session.repository.ts	137	RefreshToken	updateMany	userId(eq) scope(eq) revokedAt(eq)	-	covered:index(userId)
+src/modules/identity/infrastructure/auth-session.repository.ts	153	RefreshToken	updateMany	id(eq) userId(eq) scope(eq) revokedAt(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-session.repository.ts	177	RefreshToken	findMany	userId(eq) scope(eq) revokedAt(eq) id(not)	id	covered:index(userId)
+src/modules/identity/infrastructure/auth-session.repository.ts	191	RefreshToken	updateMany	userId(eq) scope(eq) revokedAt(eq)	-	covered:index(userId)
+src/modules/identity/infrastructure/auth-session.repository.ts	197	LoginThrottle	deleteMany	subjectHash(eq)	-	covered:id(subjectHash)
+src/modules/identity/infrastructure/auth-user.repository.ts	8	User	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	12	User	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	16	User	findFirst	phone(eq)	-	covered:unique(phone)
+src/modules/identity/infrastructure/auth-user.repository.ts	17	User	findFirst	phone(eq)	-	covered:unique(phone)
+src/modules/identity/infrastructure/auth-user.repository.ts	22	User	updateMany	id(eq) role(eq) status(eq) appPasswordHash(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	38	User	updateMany	id(eq) role(eq) status(eq) phoneVerifiedAt(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	67	User	updateMany	id(eq) phone(eq) role(eq) status(eq) phoneVerifiedAt(not) appAccountActivatedAt(not) ...spread(dynamic)	-	dynamic-where
+src/modules/identity/infrastructure/auth-user.repository.ts	83	User	updateMany	id(eq) status(eq) role(not)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	90	User	updateMany	id(eq) role(eq) status(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	97	User	updateMany	id(eq) passwordHash(eq) role(eq) status(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	112	User	updateMany	id(eq) appPasswordHash(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	116	User	updateMany	id(eq) passwordHash(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	123	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	133	User	updateMany	id(eq) role(eq) status(eq) appAccountActivatedAt(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	146	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	156	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	160	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/auth-user.repository.ts	183	User	updateMany	...spread(dynamic) appPasswordHash(eq)	-	dynamic-where
+src/modules/identity/infrastructure/auth-user.repository.ts	188	User	updateMany	...spread(dynamic) passwordHash(eq)	-	dynamic-where
+src/modules/identity/infrastructure/auth-user.repository.ts	195	User	updateMany	id(eq) role(eq) status(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/data-request.repository.ts	13	User	findMany	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/data-request.repository.ts	22	User	findMany	deletionScheduledFor(not)	deletionScheduledFor,id	NOT-COVERED
+src/modules/identity/infrastructure/data-request.repository.ts	42	DataExport	findMany	createdAt(range)	createdAt,id	covered:index(createdAt)
+src/modules/identity/infrastructure/data-request.repository.ts	61	DataExport	count	userId(eq) createdAt(range)	-	covered:index(userId,createdAt)
+src/modules/identity/infrastructure/data-request.repository.ts	80	DataExport	findUnique	tokenHash(eq)	-	covered:unique(tokenHash)
+src/modules/identity/infrastructure/data-request.repository.ts	85	DataExport	updateMany	id(eq) downloadedAt(eq) expiresAt(range)	-	covered:id(id)
+src/modules/identity/infrastructure/data-request.repository.ts	97	DataExport	deleteMany	createdAt(range)	-	covered:index(createdAt)
+src/modules/identity/infrastructure/data-request.repository.ts	102	User	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/data-request.repository.ts	128	User	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/data-request.repository.ts	139	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-admin.service.ts	64	User	count	role(eq) adminRole(eq) status(eq)	-	NOT-COVERED
+src/modules/identity/infrastructure/identity-admin.service.ts	78	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-admin.service.ts	91	RefreshToken	count	userId(eq) scope(eq) revokedAt(eq) replacedById(eq) expiresAt(range)	-	covered:unique(replacedById)
+src/modules/identity/infrastructure/identity-admin.service.ts	97	User	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-admin.service.ts	107	RefreshToken	updateMany	userId(eq) revokedAt(eq)	-	covered:index(userId)
+src/modules/identity/infrastructure/identity-admin.service.ts	113	AdminTrustedDevice	updateMany	userId(eq) revokedAt(eq)	-	covered:index(userId,revokedAt)
+src/modules/identity/infrastructure/identity-admin.service.ts	133	User	count	<where>(dynamic)	-	dynamic-where
+src/modules/identity/infrastructure/identity-admin.service.ts	134	User	findMany	<where>(dynamic)	createdAt	dynamic-where
+src/modules/identity/infrastructure/identity-admin.service.ts	148	User	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-admin.service.ts	159	User	findMany	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-admin.service.ts	175	User	findMany	OR:id(eq) OR:phone(eq)	-	covered:OR-branches
+src/modules/identity/infrastructure/identity-admin.service.ts	183	User	count	-	-	no-where
+src/modules/identity/infrastructure/identity-admin.service.ts	192	RefreshToken	groupBy	scope(eq) createdAt(range)	-	NOT-COVERED
+src/modules/identity/infrastructure/identity-admin.service.ts	204	User	count	createdAt(eq)	-	NOT-COVERED
+src/modules/identity/infrastructure/identity-admin.service.ts	205	User	count	createdAt(eq) status(eq)	-	NOT-COVERED
+src/modules/identity/infrastructure/identity-admin.service.ts	206	User	count	createdAt(eq) status(eq)	-	NOT-COVERED
+src/modules/identity/infrastructure/identity-admin.service.ts	207	User	count	createdAt(eq) role(eq)	-	NOT-COVERED
+src/modules/identity/infrastructure/identity-admin.service.ts	208	User	count	createdAt(eq) role(eq)	-	NOT-COVERED
+src/modules/identity/infrastructure/identity-admin.service.ts	219	AssistantAnswerReport	count	<where>(dynamic)	-	dynamic-where
+src/modules/identity/infrastructure/identity-admin.service.ts	220	AssistantAnswerReport	findMany	<where>(dynamic)	createdAt,id	dynamic-where
+src/modules/identity/infrastructure/identity-admin.service.ts	236	AssistantAnswerReport	updateMany	id(eq) resolvedAt(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-admin.service.ts	241	AssistantAnswerReport	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-realtime-session.service.ts	20	User	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-realtime-session.service.ts	39	RefreshToken	findFirst	id(eq) userId(eq) scope(eq) revokedAt(eq) expiresAt(range)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-user-port.service.ts	31	User	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-user-port.service.ts	39	User	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-user-port.service.ts	50	User	findMany	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-user-port.service.ts	60	User	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-user-port.service.ts	73	User	findUnique	phone(eq)	-	covered:unique(phone)
+src/modules/identity/infrastructure/identity-user-port.service.ts	85	User	findFirst	phone(eq)	-	covered:unique(phone)
+src/modules/identity/infrastructure/identity-user-port.service.ts	95	User	findFirst	phone(eq)	-	covered:unique(phone)
+src/modules/identity/infrastructure/identity-user-port.service.ts	121	User	updateMany	id(eq) activeWeddingPlanId(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-user-port.service.ts	132	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-user-port.service.ts	142	User	updateMany	id(eq) status(eq) role(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-user-port.service.ts	154	User	updateMany	id(eq) status(eq) role(eq) appPasswordHash(not)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-user-port.service.ts	176	User	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/identity-user-port.service.ts	186	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/jwt-session.repository.ts	11	User	findUnique	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/jwt-session.repository.ts	12	RefreshToken	findFirst	id(eq) userId(eq) scope(eq) revokedAt(eq) expiresAt(range)	-	covered:id(id)
+src/modules/identity/infrastructure/login-throttle.repository.ts	8	LoginThrottle	findUnique	subjectHash(eq)	-	covered:id(subjectHash)
+src/modules/identity/infrastructure/login-throttle.repository.ts	25	LoginThrottle	upsert	subjectHash(eq)	-	covered:id(subjectHash)
+src/modules/identity/infrastructure/login-throttle.repository.ts	39	LoginThrottle	update	subjectHash(eq)	-	covered:id(subjectHash)
+src/modules/identity/infrastructure/login-throttle.repository.ts	57	LoginThrottle	deleteMany	subjectHash(eq)	-	covered:id(subjectHash)
+src/modules/identity/infrastructure/otp-dispatch-quota.repository.ts	34	OtpDispatchQuota	findUnique	scope_subjectHash(object)	-	covered:id(scope,subjectHash)
+src/modules/identity/infrastructure/profile-user.repository.ts	4	User	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/profile-user.repository.ts	15	User	findFirst	id(not) OR:email(eq) OR:appEmail(eq)	-	NOT-COVERED
+src/modules/identity/infrastructure/profile-user.repository.ts	40	User	update	id(eq)	-	covered:id(id)
+src/modules/identity/infrastructure/user-lifecycle-lock.repository.ts	53	User	findMany	id(eq) deletionScheduledFor(not)	-	covered:id(id)
+src/modules/marketplace/infrastructure/featured-period.repository.ts	34	ProviderFeaturedPeriod	findMany	providerId(eq) endedAt(eq)	startsAt,id	covered:index(providerId,startsAt)
+src/modules/marketplace/infrastructure/featured-period.repository.ts	63	Provider	findMany	id(eq) <expr>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/featured-period.repository.ts	77	ProviderFeaturedPeriod	findMany	providerId(eq) ...spread(dynamic) provider(eq)	-	dynamic-where
+src/modules/marketplace/infrastructure/featured-period.repository.ts	113	ProviderFeaturedPeriod	count	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/featured-period.repository.ts	114	ProviderFeaturedPeriod	findMany	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/featured-period.repository.ts	133	Provider	count	<expr>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/featured-period.repository.ts	134	Provider	count	<expr>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/featured-period.repository.ts	135	ProviderFeaturedPeriod	findMany	...spread(dynamic) endsAt(range) provider(eq)	-	dynamic-where
+src/modules/marketplace/infrastructure/featured-period.repository.ts	162	ProviderFeaturedPeriod	findFirst	providerId(eq) endedAt(eq) startsAt(range) endsAt(range)	-	covered:index(providerId,startsAt)
+src/modules/marketplace/infrastructure/featured-period.repository.ts	200	ProviderFeaturedPeriod	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/featured-period.repository.ts	214	ProviderFeaturedPeriod	updateMany	id(eq) endedAt(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/featured-period.repository.ts	227	ProviderFeaturedPeriod	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/featured-period.repository.ts	237	ProviderFeaturedPeriod	findMany	...spread(dynamic) endsAt(range) endingNoticeAt(eq)	endsAt,id	dynamic-where
+src/modules/marketplace/infrastructure/featured-period.repository.ts	251	ProviderFeaturedPeriod	findMany	endedAt(eq) endsAt(range) endNoticeAt(eq)	endsAt,id	covered:index(endsAt)
+src/modules/marketplace/infrastructure/featured-period.repository.ts	261	ProviderFeaturedPeriod	findMany	...spread(dynamic) startNoticeAt(eq)	startsAt,id	dynamic-where
+src/modules/marketplace/infrastructure/featured-period.repository.ts	271	ProviderFeaturedPeriod	updateMany	id(eq) startNoticeAt(eq) endedAt(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/featured-period.repository.ts	279	ProviderFeaturedPeriod	updateMany	id(eq) endingNoticeAt(eq) endedAt(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/featured-period.repository.ts	287	ProviderFeaturedPeriod	updateMany	id(eq) endNoticeAt(eq) endedAt(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/market-prices.repository.ts	12	ProviderService	findMany	isActive(eq) basePrice(not)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	206	Provider	count	-	-	no-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	207	Provider	count	status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	208	Provider	count	status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	209	Provider	count	status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	210	Provider	count	status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	213	Provider	count	status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	214	Provider	count	status(eq) resubmittedAt(not)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	217	ProviderClaimRequest	count	status(eq)	-	covered:index(status,createdAt)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	220	QuoteRequest	count	-	-	no-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	246	QuoteRequest	count	createdAt(eq) status(eq)	-	covered:index(status,expiresAt)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	301	Provider	count	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	302	Provider	findMany	<where>(dynamic)	createdAt	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	316	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	329	Provider	findMany	userId(eq)	-	covered:unique(userId)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	338	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	359	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	391	Provider	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	415	ProviderClaimRequest	count	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	416	ProviderClaimRequest	findMany	<where>(dynamic)	createdAt,id	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	430	ProviderClaimRequest	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	449	ProviderClaimRequest	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	457	ProviderClaimRequest	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	474	Provider	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	482	Provider	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	497	QuoteRequest	count	createdAt(range)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	498	Booking	count	createdAt(range) status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	501	Provider	count	status(eq) services(relation)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	517	Provider	findFirst	phone(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	588	ProviderService	count	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	589	ProviderService	findMany	<where>(dynamic)	createdAt,id	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	604	ProviderService	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	647	ProviderService	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	711	Booking	count	...spread(dynamic) ...spread(dynamic) ...spread(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	718	Booking	findMany	...spread(dynamic) ...spread(dynamic) ...spread(dynamic)	eventDate,id	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	738	Booking	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	821	ProviderReview	count	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	822	ProviderReview	findMany	<where>(dynamic)	createdAt	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	845	ProviderReview	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	876	ReviewReport	updateMany	reviewId(eq) resolvedAt(eq)	-	covered:unique(reviewId,reporterUserId)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	880	ProviderReview	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	892	ProviderReview	updateMany	id(eq) replyBody(not)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	897	ProviderReview	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	910	Provider	groupBy	primaryCategoryId(eq)	-	covered:index(primaryCategoryId,status)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	915	ProviderService	groupBy	categoryId(eq)	-	covered:index(categoryId,isActive)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	935	Provider	groupBy	cityId(eq)	-	covered:index(cityId,status)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	940	ProviderService	groupBy	cityId(eq)	-	covered:index(cityId,isActive)
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1024	Provider	count	createdAt(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1025	Provider	count	createdAt(eq) status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1028	Provider	count	createdAt(eq) status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1031	Provider	count	createdAt(eq) status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1034	Provider	count	createdAt(eq) status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1037	Provider	count	createdAt(eq) status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1041	Provider	count	createdAt(eq) <expr>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1055	ProviderService	count	createdAt(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1056	ProviderService	count	createdAt(eq) isActive(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1057	ProviderService	count	createdAt(eq) isActive(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1067	ProviderReview	count	createdAt(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1068	ProviderReview	count	createdAt(eq) status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1071	ProviderReview	count	createdAt(eq) status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1074	ProviderReview	count	createdAt(eq) status(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-admin.repository.ts	1077	ProviderReview	aggregate	createdAt(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	26	QuoteRequest	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	42	Booking	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	56	QuoteRequest	count	conversationId(eq) OR:status(eq) OR:status(eq) OR:booking(eq) OR:booking(object)	-	covered:index(conversationId,createdAt)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	87	Booking	count	providerId(eq) eventDate(eq) status(eq) ...spread(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	99	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	134	ProviderBlockedDate	findMany	providerId(eq) date(eq)	-	covered:unique(providerId,date)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	138	Booking	groupBy	providerId(eq) eventDate(eq) status(eq)	-	covered:index(providerId,eventDate,status)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	143	Provider	findMany	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	169	Booking	groupBy	providerId(eq) status(eq) eventDate(range)	-	covered:index(providerId,eventDate,status)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	181	Booking	findMany	providerId(eq) status(eq)	eventDate,id	covered:index(providerId,eventDate,status)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	195	Booking	updateMany	providerId(eq) status(eq) id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	203	Booking	findMany	providerId(eq) status(eq) eventDate(range)	eventDate,id	covered:index(providerId,eventDate,status)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	224	ProviderBlockedDate	findUnique	providerId_date(object)	-	covered:unique(providerId,date)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	265	Booking	upsert	quoteRequestId(eq)	-	covered:unique(quoteRequestId)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	293	Booking	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	297	Booking	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	320	Booking	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	325	Booking	findMany	status(eq) eventDate(range) completedAt(eq) notHappenedAt(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	346	Booking	updateMany	id(eq) status(eq) completedAt(eq) notHappenedAt(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	355	QuoteOffer	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	364	BookingChange	findFirst	bookingId(eq) status(eq)	-	covered:index(bookingId,status)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	368	BookingChange	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	383	BookingChange	updateMany	bookingId(eq) status(eq)	-	covered:index(bookingId,status)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	395	BookingChange	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	403	Booking	findMany	providerId(eq) OR:status(eq) OR:status(eq) OR:eventDate(range) OR:status(eq) OR:eventDate(range) OR:completedAt(eq) OR:notHappenedAt(eq) OR:notHappenedAt(eq) OR:deliveryDueAt(not) OR:deliveredAt(eq)	eventDate,createdAt	covered:index(providerId,eventDate,status)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	436	Booking	findMany	providerId(eq) status(eq) eventDate(range)	eventDate,id	covered:index(providerId,eventDate,status)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	452	Booking	findMany	quoteRequest(object) OR:status(eq) OR:status(eq) OR:eventDate(range)	eventDate,createdAt	relation-only
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	469	ProviderBlockedDate	findMany	providerId(eq) date(range)	date	covered:unique(providerId,date)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	476	ProviderBlockedDate	upsert	providerId_date(object)	-	covered:unique(providerId,date)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	484	ProviderBlockedDate	deleteMany	providerId(eq) date(eq)	-	covered:unique(providerId,date)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	494	QuoteRequest	findMany	userId(eq) providerId(eq)	-	covered:index(userId,status)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	499	Booking	count	providerId(eq) status(eq) eventDate(range) OR:notHappenedAt(eq) OR:notHappenedReason(eq) quoteRequestId(eq)	-	covered:unique(quoteRequestId)
+src/modules/marketplace/infrastructure/marketplace-booking.repository.ts	519	Booking	findMany	status(eq) eventDate(range)	eventDate,id	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	102	Provider	findMany	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	165	Provider	findMany	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	195	Provider	findMany	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	207	Provider	findMany	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	218	Provider	findFirst	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	297	ProviderService	findMany	providerId(eq) isActive(eq)	createdAt,id	covered:index(providerId,isActive)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	305	ProviderService	count	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	309	ProviderService	findMany	<where>(dynamic)	basePrice,createdAt,id	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	325	ProviderService	findFirst	id(eq) isActive(eq) provider(object)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	332	ProviderPackage	findMany	providerId(eq) isActive(eq)	createdAt	covered:index(providerId,isActive)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	340	ProviderReview	findMany	providerId(eq) status(eq)	createdAt	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	352	ProviderReview	findMany	providerId(eq) status(eq)	createdAt,id	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	365	ProviderReview	groupBy	providerId(eq) status(eq)	-	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	374	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	378	FavoriteProvider	upsert	userId_providerId(object)	-	covered:unique(userId,providerId)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	387	FavoriteProvider	deleteMany	userId(eq) providerId(eq)	-	covered:unique(userId,providerId)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	391	FavoriteProvider	findMany	userId(eq) provider(object)	createdAt	covered:unique(userId,providerId)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	404	QuoteRequest	findMany	weddingPlanId(eq) ...spread(dynamic) ...spread(dynamic)	createdAt	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	416	QuoteRequest	findMany	<where>(dynamic)	createdAt	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	424	QuoteRequest	findFirst	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	428	ProviderReview	findFirst	id(eq) userId(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	432	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	436	ProviderReview	findUnique	userId_providerId(object)	-	covered:unique(userId,providerId)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	444	ProviderReview	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	448	ProviderReview	delete	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	453	ProviderReview	findFirst	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	461	ReviewReport	upsert	reviewId_reporterUserId(object)	-	covered:unique(reviewId,reporterUserId)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	470	Provider	findFirst	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	474	ProviderService	findFirst	id(eq) providerId(eq) isActive(eq) provider(object)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	480	QuoteRequest	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	484	QuoteRequest	findFirst	id(eq) userId(eq) weddingPlanId(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-core.repository.ts	491	QuoteOffer	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	38	Booking	findMany	providerId(eq) status(eq) eventDate(range)	eventDate,id	covered:index(providerId,eventDate,status)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	56	QuoteRequest	findMany	providerId(eq) status(eq) NOT:booking(object)	id	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	97	QuoteRequest	findMany	OR:<expr>(dynamic) OR:<expr>(dynamic) status(eq) NOT:booking(object) provider(object)	id	covered:index(status,expiresAt)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	150	Booking	count	status(eq) eventDate(range) quoteRequest(object)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	163	Provider	findMany	userId(eq)	id	covered:unique(userId)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	177	Provider	updateMany	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	187	ProviderReview	findMany	userId(eq)	providerId	covered:unique(userId,providerId)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	202	ReviewReport	deleteMany	reporterUserId(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	203	ProviderReview	deleteMany	userId(eq)	-	covered:unique(userId,providerId)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	275	QuoteRequest	updateMany	id(eq) userId(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	287	Booking	updateMany	quoteRequestId(eq) requestedByUserId(eq)	-	covered:unique(quoteRequestId)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	291	BookingChange	updateMany	booking(object) requestedByUserId(eq)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	306	QuoteRequest	deleteMany	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	315	PlanProviderLink	deleteMany	weddingPlanId(eq)	-	covered:unique(weddingPlanId,providerId)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	328	QuoteRequest	updateMany	...spread(dynamic) status(eq)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	341	QuoteOffer	updateMany	...spread(dynamic) status(eq)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	349	Booking	updateMany	...spread(dynamic) status(eq)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	354	ProviderService	deleteMany	<ofProviders>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	355	ProviderPackage	deleteMany	<ofProviders>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	356	PortfolioItem	deleteMany	<ofProviders>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	357	FavoriteProvider	deleteMany	<ofProviders>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	358	ProviderReview	deleteMany	<ofProviders>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	359	ProviderBlockedDate	deleteMany	<ofProviders>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	360	ProviderProfileViewDay	deleteMany	<ofProviders>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	361	ProviderFeaturedPeriod	deleteMany	<ofProviders>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	362	ProviderClaimRequest	deleteMany	<ofProviders>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	363	ProviderReviewEvent	deleteMany	<ofProviders>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	366	ProviderProfileChange	deleteMany	<ofProviders>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	367	Provider	updateMany	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	398	FavoriteProvider	deleteMany	userId(eq)	-	covered:unique(userId,providerId)
+src/modules/marketplace/infrastructure/marketplace-erasure.service.ts	405	ProviderClaimRequest	deleteMany	userId(eq)	-	covered:index(userId,createdAt)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	34	QuoteOffer	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	51	QuoteOffer	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	62	QuoteOffer	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	73	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	77	QuoteOffer	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	84	QuoteOffer	findMany	quoteRequestId(eq) id(not) status(eq)	-	covered:index(quoteRequestId,status)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	91	QuoteOffer	updateMany	quoteRequestId(eq) id(not) status(eq)	-	covered:index(quoteRequestId,status)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	98	QuoteRequest	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	111	PlanProviderLink	upsert	weddingPlanId_providerId(object)	-	covered:unique(weddingPlanId,providerId)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	119	QuoteOffer	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	127	QuoteOffer	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	138	QuoteRequest	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	145	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	149	QuoteOffer	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	153	QuoteRequest	findFirst	<expr>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	166	QuoteRequest	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	173	QuoteRequest	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	180	QuoteRequest	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	184	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	194	Provider	findFirst	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-quote-mutation.repository.ts	206	QuoteRequest	findFirst	userId(eq) providerId(eq) weddingPlanId(eq) serviceId(eq) eventDate(eq) cityId(eq) status(eq)	createdAt	covered:index(userId,status)
+src/modules/marketplace/infrastructure/marketplace-write-lock.repository.ts	14	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/marketplace-write-lock.repository.ts	27	ProviderService	findFirst	id(eq) providerId(eq) isActive(eq) provider(object)	-	covered:id(id)
+src/modules/marketplace/infrastructure/plan-quote-read.repository.ts	11	QuoteRequest	findFirst	id(eq) weddingPlanId(eq) ...spread(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/portfolio.repository.ts	13	PortfolioItem	findMany	providerId(eq)	sortOrder,createdAt	covered:index(providerId,sortOrder)
+src/modules/marketplace/infrastructure/portfolio.repository.ts	21	PortfolioItem	findMany	provider(object)	-	relation-only
+src/modules/marketplace/infrastructure/portfolio.repository.ts	30	PortfolioItem	findMany	providerId(eq)	-	covered:index(providerId,sortOrder)
+src/modules/marketplace/infrastructure/portfolio.repository.ts	41	PortfolioItem	findMany	providerId(eq) status(eq)	sortOrder,createdAt	covered:index(providerId,sortOrder)
+src/modules/marketplace/infrastructure/portfolio.repository.ts	49	ProviderService	findMany	providerId(eq) isActive(eq)	-	covered:index(providerId,isActive)
+src/modules/marketplace/infrastructure/portfolio.repository.ts	91	PortfolioItem	deleteMany	providerId(eq) id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/portfolio.repository.ts	94	PortfolioItem	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/portfolio.repository.ts	120	Provider	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/portfolio.repository.ts	136	PortfolioItem	count	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/portfolio.repository.ts	137	PortfolioItem	findMany	<where>(dynamic)	createdAt,providerId,sortOrder,id	dynamic-where
+src/modules/marketplace/infrastructure/portfolio.repository.ts	155	PortfolioItem	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/portfolio.repository.ts	164	PortfolioItem	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/portfolio.repository.ts	174	PortfolioItem	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	153	Provider	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	158	ProviderService	count	providerId(eq)	-	covered:index(providerId,isActive)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	159	ProviderService	count	providerId(eq) isActive(eq)	-	covered:index(providerId,isActive)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	160	QuoteRequest	count	providerId(eq)	-	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	161	QuoteRequest	count	providerId(eq) status(eq)	-	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	166	ProviderService	findMany	providerId(eq)	createdAt	covered:index(providerId,isActive)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	180	ProviderService	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	186	ProviderService	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	196	ProviderServiceImage	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	200	ProviderServiceImage	delete	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	204	ProviderPackage	findMany	providerId(eq)	createdAt	covered:index(providerId,isActive)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	214	ProviderPackage	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	218	ProviderPackage	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	224	QuoteRequest	findMany	providerId(eq)	createdAt	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	230	QuoteRequest	findFirst	id(eq) providerId(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	234	QuoteRequest	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	241	QuoteRequest	findFirst	id(eq) providerId(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	249	QuoteRequest	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	260	QuoteRequest	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	265	QuoteOffer	findFirst	quoteRequestId(eq) status(not)	-	covered:index(quoteRequestId,status)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	282	QuoteRequest	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	288	QuoteOffer	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	298	QuoteOffer	findFirst	id(eq) providerId(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	309	QuoteOffer	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	313	ProviderReview	findMany	providerId(eq)	createdAt	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	318	ProviderReview	findFirst	id(eq) providerId(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	329	ProviderReview	updateMany	id(eq) providerId(eq) replyBody(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	336	Provider	findUnique	userId(eq)	-	covered:unique(userId)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	340	Provider	findUnique	userId(eq)	-	covered:unique(userId)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	354	ProviderService	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	364	ProviderServiceImage	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	374	ProviderService	findFirst	id(eq) providerId(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	378	ProviderPackage	findFirst	id(eq) providerId(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	385	ProviderProfileViewDay	aggregate	providerId(eq) day(range)	-	covered:id(providerId,day)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	389	QuoteRequest	count	providerId(eq) createdAt(range)	-	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	390	QuoteOffer	count	providerId(eq) status(eq) createdAt(range)	-	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	393	QuoteOffer	count	providerId(eq) status(eq) createdAt(range)	-	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	396	Booking	count	providerId(eq) status(eq) eventDate(range)	-	covered:index(providerId,eventDate,status)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	399	Booking	count	providerId(eq) status(eq) eventDate(range)	-	covered:index(providerId,eventDate,status)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	410	Provider	findFirst	userId(eq) status(eq) phone(eq)	createdAt	covered:unique(userId)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	419	ProviderClaimRequest	findFirst	...spread(dynamic) status(eq)	-	dynamic-where
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	439	ProviderClaimRequest	findFirst	userId(eq)	createdAt,id	covered:index(userId,createdAt)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	448	Provider	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	460	Provider	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-dashboard.repository.ts	468	ProviderService	updateMany	providerId(eq)	-	covered:index(providerId,isActive)
+src/modules/marketplace/infrastructure/provider-mutation-lock.repository.ts	33	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-profile-change.repository.ts	23	ProviderProfileChange	findFirst	providerId(eq) status(eq)	-	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/provider-profile-change.repository.ts	45	ProviderProfileChange	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-profile-change.repository.ts	65	ProviderProfileChange	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-profile-change.repository.ts	100	ProviderProfileChange	count	<where>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/provider-profile-change.repository.ts	101	ProviderProfileChange	findMany	<where>(dynamic)	createdAt,id	dynamic-where
+src/modules/marketplace/infrastructure/provider-profile-change.repository.ts	120	ProviderProfileChange	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-profile-change.repository.ts	132	ProviderProfileChange	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-profile-change.repository.ts	145	ProviderProfileChange	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-profile-change.repository.ts	148	Provider	update	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-profile-change.repository.ts	150	ProviderProfileChange	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-read.service.ts	29	Provider	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-read.service.ts	37	Provider	findMany	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-read.service.ts	46	Provider	findUnique	userId(eq)	-	covered:unique(userId)
+src/modules/marketplace/infrastructure/provider-read.service.ts	54	Provider	findFirst	id(eq) userId(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-read.service.ts	79	Provider	count	<expr>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/provider-read.service.ts	86	FavoriteProvider	count	userId(eq)	-	covered:unique(userId,providerId)
+src/modules/marketplace/infrastructure/provider-read.service.ts	94	Booking	findMany	status(eq) quoteRequest(object) ...spread(dynamic)	quoteRequestId	dynamic-where
+src/modules/marketplace/infrastructure/provider-read.service.ts	115	Booking	findMany	status(eq) eventDate(range) quoteRequest(object) ...spread(dynamic)	eventDate,quoteRequestId	dynamic-where
+src/modules/marketplace/infrastructure/provider-read.service.ts	143	Booking	findMany	status(eq) eventDate(range) OR:notHappenedAt(eq) OR:notHappenedReason(eq) quoteRequest(object)	providerId	NOT-COVERED
+src/modules/marketplace/infrastructure/provider-read.service.ts	156	ProviderReview	findMany	userId(eq) providerId(eq)	providerId	covered:unique(userId,providerId)
+src/modules/marketplace/infrastructure/provider-read.service.ts	173	PlanProviderLink	count	<expr>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/provider-read.service.ts	184	PlanProviderLink	findMany	<expr>(dynamic)	createdAt	dynamic-where
+src/modules/marketplace/infrastructure/provider-review-rating.repository.ts	25	ProviderReview	aggregate	providerId(eq) status(eq)	-	covered:index(providerId,status)
+src/modules/marketplace/infrastructure/provider-review-rating.repository.ts	32	Provider	updateMany	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/provider-review.repository.ts	43	ProviderReviewEvent	findFirst	...spread(dynamic) providerId(eq)	-	dynamic-where
+src/modules/marketplace/infrastructure/provider-review.repository.ts	81	ProviderReviewEvent	findMany	providerId(eq)	-	covered:index(providerId,sequence)
+src/modules/marketplace/infrastructure/provider-review.repository.ts	98	ProviderService	count	providerId(eq) isActive(eq) basePrice(range)	-	covered:index(providerId,isActive)
+src/modules/marketplace/infrastructure/quote-lifecycle.repository.ts	7	QuoteRequest	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/quote-lifecycle.repository.ts	17	QuoteOffer	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/quote-offer-lifecycle.repository.ts	73	QuoteOffer	updateMany	id(eq) status(eq) currentVersionNo(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/quote-offer-lifecycle.repository.ts	94	QuoteOffer	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/quote-offer-lifecycle.repository.ts	102	QuoteRequest	updateMany	id(eq) status(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/quote-offer-lifecycle.repository.ts	125	QuoteRequest	findMany	status(eq) expiresAt(range) OR:<expr>(dynamic)	expiresAt,id	covered:index(status,expiresAt)
+src/modules/marketplace/infrastructure/quote-offer-lifecycle.repository.ts	153	QuoteRequest	findMany	status(eq) expiresAt(range) expiryWarnedAt(eq) OR:<expr>(dynamic)	expiresAt,id	covered:index(status,expiresAt)
+src/modules/marketplace/infrastructure/quote-offer-lifecycle.repository.ts	172	QuoteRequest	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/quote-offer-lifecycle.repository.ts	195	QuoteRequest	updateMany	id(eq) status(eq) expiresAt(range)	-	covered:id(id)
+src/modules/marketplace/infrastructure/quote-offer-lifecycle.repository.ts	207	QuoteRequest	updateMany	id(eq) status(eq) expiresAt(eq) expiryWarnedAt(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/quote-read.service.ts	31	Booking	findMany	status(eq) quoteRequest(object)	eventDate,createdAt,id	NOT-COVERED
+src/modules/marketplace/infrastructure/quote-read.service.ts	62	QuoteOffer	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/quote-read.service.ts	72	QuoteRequest	findUnique	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/quote-read.service.ts	83	QuoteRequest	findMany	conversationId(eq)	createdAt,id	covered:index(conversationId,createdAt)
+src/modules/marketplace/infrastructure/quote-read.service.ts	95	QuoteRequest	findMany	conversationId(eq)	createdAt,id	covered:index(conversationId,createdAt)
+src/modules/marketplace/infrastructure/quote-read.service.ts	108	QuoteRequest	groupBy	conversationId(eq)	-	covered:index(conversationId,createdAt)
+src/modules/marketplace/infrastructure/quote-read.service.ts	124	QuoteRequest	findMany	conversationId(eq)	-	covered:index(conversationId,createdAt)
+src/modules/marketplace/infrastructure/quote-read.service.ts	137	QuoteRequest	findMany	userId(eq) weddingPlanId(eq)	-	covered:index(userId,status)
+src/modules/marketplace/infrastructure/quote-read.service.ts	149	QuoteRequest	count	userId(eq)	-	covered:index(userId,status)
+src/modules/marketplace/infrastructure/quote-read.service.ts	157	Booking	findMany	status(eq) quoteRequest(object)	-	NOT-COVERED
+src/modules/marketplace/infrastructure/quote-read.service.ts	186	QuoteRequest	count	<base>(dynamic)	-	dynamic-where
+src/modules/marketplace/infrastructure/quote-read.service.ts	187	QuoteRequest	count	...spread(dynamic) status(eq)	-	dynamic-where
+src/modules/marketplace/infrastructure/quote-read.service.ts	190	QuoteRequest	count	...spread(dynamic) status(eq)	-	dynamic-where
+src/modules/marketplace/infrastructure/quote-read.service.ts	191	QuoteRequest	count	...spread(dynamic) status(eq)	-	dynamic-where
+src/modules/marketplace/infrastructure/quote-read.service.ts	192	QuoteRequest	count	...spread(dynamic) status(eq)	-	dynamic-where
+src/modules/marketplace/infrastructure/quote-read.service.ts	213	QuoteOffer	findMany	quoteRequest(object)	createdAt,id	relation-only
+src/modules/marketplace/infrastructure/quote-read.service.ts	243	QuoteOffer	findMany	quoteRequest(object) status(eq) validUntil(range)	validUntil,id	NOT-COVERED
+src/modules/marketplace/infrastructure/quote-read.service.ts	260	QuoteOffer	findMany	id(eq)	-	covered:id(id)
+src/modules/marketplace/infrastructure/service-price-stamp.ts	21	ProviderService	findUnique	id(eq)	-	covered:id(id)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	56	MediaUploadTicket	count	userId(eq) createdAt(range)	-	covered:index(userId,createdAt)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	62	MediaUploadTicket	aggregate	userId(eq) createdAt(range)	-	covered:index(userId,createdAt)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	98	MediaUploadTicket	deleteMany	key(eq) userId(eq) status(eq)	-	covered:id(key)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	116	MediaUploadTicket	findUnique	key(eq)	-	covered:id(key)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	143	MediaUploadTicket	updateMany	key(eq) userId(eq) purpose(eq) status(eq) expiresAt(range)	-	covered:id(key)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	163	MediaUploadTicket	updateMany	key(eq) status(eq)	-	covered:id(key)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	172	MediaUploadTicket	findUnique	key(eq)	-	covered:id(key)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	184	MediaUploadTicket	updateMany	key(eq) status(eq) expiresAt(range)	-	covered:id(key)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	201	MediaUploadTicket	updateMany	key(eq) userId(eq) status(eq) OR:consumedAt(eq) OR:consumedByType(eq) OR:consumedById(eq)	-	covered:id(key)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	229	MediaUploadTicket	updateMany	status(eq) consumedByType(eq) consumedById(eq)	-	covered:index(status,expiresAt)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	254	MediaUploadTicket	findMany	status(eq) consumedByType(eq) consumedById(eq)	-	covered:index(status,expiresAt)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	268	MediaUploadTicket	updateMany	status(eq) consumedByType(eq) consumedById(eq)	-	covered:index(status,expiresAt)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	276	MediaUploadTicket	updateMany	key(eq) status(eq)	-	covered:id(key)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	347	MediaUploadTicket	updateMany	consumedByType(eq) consumedById(eq) status(eq)	-	covered:index(status,expiresAt)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	373	MediaUploadTicket	findMany	<where>(dynamic)	key	dynamic-where
+src/modules/media/infrastructure/media-upload-ticket.service.ts	380	MediaUploadTicket	updateMany	key(eq) userId(eq)	-	covered:id(key)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	396	MediaUploadTicket	deleteMany	status(eq) createdAt(range)	-	covered:index(status,expiresAt)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	456	MediaUploadTicket	count	OR:status(eq) OR:expiresAt(range) OR:status(eq) OR:updatedAt(range) OR:status(eq) OR:consumedAt(eq) OR:verifiedAt(range) OR:status(eq) OR:updatedAt(range) OR:expiresAt(range)	-	NOT-COVERED(OR)
+src/modules/media/infrastructure/media-upload-ticket.service.ts	481	MediaUploadTicket	updateMany	key(eq) status(eq)	-	covered:id(key)
+src/modules/messaging/infrastructure/chat-retention.scheduler.ts	37	ChatMessage	findMany	conversation(object)	id	relation-only
+src/modules/messaging/infrastructure/chat-retention.scheduler.ts	48	ChatMessage	deleteMany	id(eq)	-	covered:id(id)
+src/modules/messaging/infrastructure/conversation-identity.repository.ts	7	Conversation	findUnique	id(eq)	-	covered:id(id)
+src/modules/messaging/infrastructure/conversation-lifecycle.repository.ts	149	Conversation	findUnique	id(eq)	-	covered:id(id)
+src/modules/messaging/infrastructure/conversation-lifecycle.repository.ts	181	ConversationEvent	findUniqueOrThrow	dedupeKey(eq)	-	covered:unique(dedupeKey)
+src/modules/messaging/infrastructure/conversation-lifecycle.repository.ts	190	Conversation	update	id(eq)	-	covered:id(id)
+src/modules/messaging/infrastructure/conversation-lifecycle.repository.ts	201	Conversation	update	id(eq)	-	covered:id(id)
+src/modules/messaging/infrastructure/conversations.repository.ts	29	Conversation	findMany	<expr>(dynamic)	lastActivityAt,createdAt,id	dynamic-where
+src/modules/messaging/infrastructure/conversations.repository.ts	39	Conversation	findMany	id(eq)	lastActivityAt,createdAt,id	covered:id(id)
+src/modules/messaging/infrastructure/conversations.repository.ts	47	ChatMessage	findMany	conversationId(eq) deletedAt(eq)	createdAt,id	covered:index(conversationId,createdAt)
+src/modules/messaging/infrastructure/conversations.repository.ts	57	ChatMessage	findMany	conversationId(eq) deletedAt(eq) ...spread(dynamic)	createdAt,id	dynamic-where
+src/modules/messaging/infrastructure/conversations.repository.ts	66	ConversationEvent	findMany	conversationId(eq) ...spread(dynamic)	occurredAt,id	dynamic-where
+src/modules/messaging/infrastructure/conversations.repository.ts	75	ChatMessage	count	senderUserId(eq) createdAt(range)	-	covered:index(senderUserId,createdAt)
+src/modules/messaging/infrastructure/conversations.repository.ts	101	Conversation	update	id(eq)	-	covered:id(id)
+src/modules/messaging/infrastructure/conversations.repository.ts	105	ConversationParticipant	updateMany	conversationId(eq) userId(eq) revokedAt(eq)	-	covered:unique(conversationId,userId)
+src/modules/messaging/infrastructure/conversations.repository.ts	111	ConversationParticipant	findMany	conversationId(eq) userId(eq) revokedAt(eq)	-	covered:unique(conversationId,userId)
+src/modules/messaging/infrastructure/conversations.repository.ts	118	ChatAttachment	findFirst	id(eq) message(object)	-	covered:id(id)
+src/modules/messaging/infrastructure/conversations.repository.ts	125	ConversationParticipant	updateMany	conversationId(eq) userId(eq) revokedAt(eq)	-	covered:unique(conversationId,userId)
+src/modules/messaging/infrastructure/conversations.repository.ts	162	Conversation	updateMany	-	-	dynamic-arg
+src/modules/messaging/infrastructure/conversations.repository.ts	166	Conversation	findUniqueOrThrow	id(eq)	-	covered:id(id)
+src/modules/messaging/infrastructure/conversations.repository.ts	188	ConversationReport	upsert	conversationId_reporterUserId(object)	-	covered:unique(conversationId,reporterUserId)
+src/modules/messaging/infrastructure/conversations.repository.ts	197	ConversationParticipant	updateMany	conversationId(eq) userId(eq) revokedAt(eq)	-	covered:unique(conversationId,userId)
+src/modules/messaging/infrastructure/conversations.repository.ts	219	Conversation	findUnique	id(eq)	-	covered:id(id)
+src/modules/messaging/infrastructure/conversations.repository.ts	241	Conversation	findFirst	id(eq) <expr>(dynamic)	-	dynamic-where
+src/modules/messaging/infrastructure/conversations.repository.ts	248	ChatMessage	findFirst	id(eq) conversationId(eq) deletedAt(eq)	-	covered:id(id)
+src/modules/messaging/infrastructure/messaging-admin.service.ts	28	ConversationReport	count	<where>(dynamic)	-	dynamic-where
+src/modules/messaging/infrastructure/messaging-admin.service.ts	29	ConversationReport	findMany	<where>(dynamic)	-	dynamic-where
+src/modules/messaging/infrastructure/messaging-admin.service.ts	44	ConversationReport	findMany	OR:reporterUserId(eq) OR:conversation(object) OR:conversation(object) OR:<expr>(dynamic)	-	NOT-COVERED(OR)
+src/modules/messaging/infrastructure/messaging-admin.service.ts	80	ConversationReport	update	id(eq)	-	covered:id(id)
+src/modules/messaging/infrastructure/messaging-admin.service.ts	104	Conversation	findMany	providerId(eq)	id	covered:index(providerId,lastActivityAt)
+src/modules/messaging/infrastructure/messaging-erasure.service.ts	39	ChatAttachment	findMany	message(object)	id	relation-only
+src/modules/messaging/infrastructure/messaging-erasure.service.ts	52	Conversation	deleteMany	id(eq)	-	covered:id(id)
+src/modules/messaging/infrastructure/messaging-erasure.service.ts	63	Conversation	updateMany	providerId(eq) closedAt(eq)	-	covered:index(providerId,lastActivityAt)
+src/modules/messaging/infrastructure/messaging-erasure.service.ts	73	ConversationParticipant	deleteMany	userId(eq)	-	covered:index(userId,updatedAt)
+src/modules/messaging/infrastructure/messaging-erasure.service.ts	75	ChatMessage	updateMany	senderUserId(eq)	-	covered:index(senderUserId,createdAt)
+src/modules/messaging/infrastructure/messaging-erasure.service.ts	79	ConversationReport	deleteMany	reporterUserId(eq)	-	NOT-COVERED
+src/modules/messaging/infrastructure/messaging-erasure.service.ts	82	ConversationEvent	updateMany	actorUserId(eq)	-	NOT-COVERED
+src/modules/messaging/infrastructure/messaging-erasure.service.ts	86	Conversation	updateMany	createdByUserId(eq)	-	NOT-COVERED
+src/modules/messaging/infrastructure/messaging-erasure.service.ts	90	Conversation	updateMany	customerSideBlockedById(eq)	-	NOT-COVERED
+src/modules/messaging/infrastructure/messaging-erasure.service.ts	96	Conversation	updateMany	helperUserId(eq)	-	covered:index(helperUserId)
+src/modules/messaging/infrastructure/messaging-participation.service.ts	41	ConversationParticipant	updateMany	userId(eq) conversationId(eq)	-	covered:unique(conversationId,userId)
+src/modules/messaging/infrastructure/messaging-participation.service.ts	56	ConversationParticipant	updateMany	userId(eq) conversationId(eq) revokedAt(eq)	-	covered:unique(conversationId,userId)
+src/modules/messaging/infrastructure/messaging-participation.service.ts	87	Conversation	findMany	weddingPlanId(eq)	-	covered:index(weddingPlanId,providerId)
+src/modules/notifications/infrastructure/notifications-admin.service.ts	15	Notification	count	createdAt(eq)	-	NOT-COVERED
+src/modules/notifications/infrastructure/notifications-admin.service.ts	16	Notification	count	createdAt(eq) readAt(eq) archivedAt(eq)	-	NOT-COVERED
+src/modules/notifications/infrastructure/notifications-admin.service.ts	19	Notification	count	createdAt(eq) archivedAt(not)	-	NOT-COVERED
+src/modules/notifications/infrastructure/notifications-admin.service.ts	22	Notification	count	createdAt(eq) priority(eq)	-	NOT-COVERED
+src/modules/notifications/infrastructure/notifications-admin.service.ts	25	Notification	count	createdAt(eq) priority(eq)	-	NOT-COVERED
+src/modules/notifications/infrastructure/notifications-erasure.service.ts	15	Notification	findMany	OR:<expr>(dynamic) OR:<expr>(dynamic) OR:<expr>(dynamic)	-	NOT-COVERED(OR)
+src/modules/notifications/infrastructure/notifications-erasure.service.ts	42	Notification	deleteMany	id(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/notifications-erasure.service.ts	51	NotificationPreference	deleteMany	userId(eq)	-	covered:unique(userId)
+src/modules/notifications/infrastructure/notifications-erasure.service.ts	52	PushInstallation	deleteMany	userId(eq)	-	covered:index(userId,enabled)
+src/modules/notifications/infrastructure/notifications-erasure.service.ts	59	NotificationPreference	upsert	userId(eq)	-	covered:unique(userId)
+src/modules/notifications/infrastructure/notifications-erasure.service.ts	71	NotificationPreference	upsert	userId(eq)	-	covered:unique(userId)
+src/modules/notifications/infrastructure/notifications-retention.scheduler.ts	16	Notification	deleteMany	readAt(range)	-	NOT-COVERED
+src/modules/notifications/infrastructure/notifications.repository.ts	56	Notification	count	<where>(dynamic)	-	dynamic-where
+src/modules/notifications/infrastructure/notifications.repository.ts	57	Notification	findMany	<where>(dynamic)	createdAt,id	dynamic-where
+src/modules/notifications/infrastructure/notifications.repository.ts	67	Notification	count	userId(eq) readAt(eq) archivedAt(eq) ...spread(dynamic) <visibility>(dynamic)	-	dynamic-where
+src/modules/notifications/infrastructure/notifications.repository.ts	73	Notification	update	id(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/notifications.repository.ts	77	Notification	findFirst	userId(eq) weddingPlanId(eq) OR:type(eq) OR:entityType(eq) OR:<expr>(dynamic)	-	covered:index(userId,archivedAt,readAt,createdAt)
+src/modules/notifications/infrastructure/notifications.repository.ts	90	Notification	findMany	userId(eq) readAt(eq) archivedAt(eq) <planVisibility>(dynamic) <visibility>(dynamic)	-	dynamic-where
+src/modules/notifications/infrastructure/notifications.repository.ts	97	Notification	findMany	userId(eq) readAt(eq) archivedAt(eq) <planVisibility>(dynamic) <visibility>(dynamic) id(eq)	-	dynamic-where
+src/modules/notifications/infrastructure/notifications.repository.ts	104	Notification	updateMany	id(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/notifications.repository.ts	108	Notification	delete	id(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/notifications.repository.ts	112	Notification	update	id(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/notifications.repository.ts	118	Notification	findUnique	dedupeKey(eq)	-	covered:unique(dedupeKey)
+src/modules/notifications/infrastructure/notifications.repository.ts	122	NotificationPreference	findUnique	userId(eq)	-	covered:unique(userId)
+src/modules/notifications/infrastructure/notifications.repository.ts	143	Notification	update	id(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/notifications.repository.ts	195	Notification	findFirst	userId(eq) weddingPlanId(eq) type(eq) pushRequestedAt(range)	pushRequestedAt	covered:index(userId,archivedAt,readAt,createdAt)
+src/modules/notifications/infrastructure/notifications.repository.ts	207	Notification	updateMany	id(eq) openedAt(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/notifications.repository.ts	211	Notification	updateMany	id(eq) readAt(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/notifications.repository.ts	224	Notification	count	...spread(dynamic) readAt(eq)	-	dynamic-where
+src/modules/notifications/infrastructure/notifications.repository.ts	225	Notification	count	...spread(dynamic) priority(eq)	-	dynamic-where
+src/modules/notifications/infrastructure/notifications.repository.ts	226	Notification	findMany	<where>(dynamic)	createdAt	dynamic-where
+src/modules/notifications/infrastructure/notifications.repository.ts	227	Notification	findFirst	...spread(dynamic) priority(eq)	priority,createdAt	dynamic-where
+src/modules/notifications/infrastructure/notifications.repository.ts	235	NotificationPreference	findMany	userId(eq)	-	covered:unique(userId)
+src/modules/notifications/infrastructure/notifications.repository.ts	242	NotificationPreference	findMany	userId(eq)	-	covered:unique(userId)
+src/modules/notifications/infrastructure/notifications.repository.ts	275	Notification	findMany	userId(eq) weddingPlanId(eq) entityType(eq)	-	covered:index(userId,archivedAt,readAt,createdAt)
+src/modules/notifications/infrastructure/notifications.repository.ts	286	Notification	deleteMany	id(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/notifications.repository.ts	290	Notification	findFirst	id(eq) userId(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/notifications.repository.ts	294	Notification	findMany	userId(eq) readAt(eq) archivedAt(eq) weddingPlanId(eq)	-	covered:index(userId,archivedAt,readAt,createdAt)
+src/modules/notifications/infrastructure/push-delivery.service.ts	79	PushInstallation	deleteMany	userId(eq) lastSeenAt(range) ...spread(dynamic)	-	dynamic-where
+src/modules/notifications/infrastructure/push-delivery.service.ts	86	PushInstallation	count	userId(eq) enabled(eq)	-	covered:index(userId,enabled)
+src/modules/notifications/infrastructure/push-delivery.service.ts	90	NotificationPreference	updateMany	userId(eq)	-	covered:unique(userId)
+src/modules/notifications/infrastructure/push-delivery.service.ts	107	PushInstallation	findMany	sessionId(eq)	-	covered:index(sessionId)
+src/modules/notifications/infrastructure/push-delivery.service.ts	112	PushInstallation	deleteMany	sessionId(eq)	-	covered:index(sessionId)
+src/modules/notifications/infrastructure/push-delivery.service.ts	114	PushInstallation	count	userId(eq) enabled(eq)	-	covered:index(userId,enabled)
+src/modules/notifications/infrastructure/push-delivery.service.ts	118	NotificationPreference	updateMany	userId(eq)	-	covered:unique(userId)
+src/modules/notifications/infrastructure/push-delivery.service.ts	136	PushInstallation	updateMany	sessionId(eq)	-	covered:index(sessionId)
+src/modules/notifications/infrastructure/push-delivery.service.ts	159	Notification	findUnique	id(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/push-delivery.service.ts	182	NotificationPreference	findUnique	userId(eq)	-	covered:unique(userId)
+src/modules/notifications/infrastructure/push-delivery.service.ts	191	PushInstallation	findMany	userId(eq) enabled(eq)	createdAt	covered:index(userId,enabled)
+src/modules/notifications/infrastructure/push-delivery.service.ts	254	PushInstallation	deleteMany	OR:<expr>(dynamic)	-	NOT-COVERED(OR)
+src/modules/notifications/infrastructure/push-delivery.service.ts	263	PushInstallation	count	userId(eq) enabled(eq)	-	covered:index(userId,enabled)
+src/modules/notifications/infrastructure/push-delivery.service.ts	267	NotificationPreference	updateMany	userId(eq)	-	covered:unique(userId)
+src/modules/notifications/infrastructure/push-delivery.service.ts	328	Notification	updateMany	id(eq) pushState(not)	-	covered:id(id)
+src/modules/notifications/infrastructure/push-delivery.service.ts	350	Notification	updateMany	id(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/push-installations.service.ts	35	PushInstallation	upsert	fid(eq)	-	covered:unique(fid)
+src/modules/notifications/infrastructure/push-installations.service.ts	53	NotificationPreference	upsert	userId(eq)	-	covered:unique(userId)
+src/modules/notifications/infrastructure/push-installations.service.ts	80	PushInstallation	delete	id(eq)	-	covered:id(id)
+src/modules/notifications/infrastructure/push-installations.service.ts	107	PushInstallation	count	userId(eq) enabled(eq)	-	covered:index(userId,enabled)
+src/modules/notifications/infrastructure/push-installations.service.ts	111	NotificationPreference	updateMany	userId(eq)	-	covered:unique(userId)
+src/modules/planning/infrastructure/plan-erasure.service.ts	32	WeddingPlan	deleteMany	id(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/plan-erasure.service.ts	51	WeddingPlan	findMany	id(eq)	id	covered:id(id)
+src/modules/planning/infrastructure/plan-erasure.service.ts	67	WeddingPlan	findMany	deletionScheduledFor(range)	deletionScheduledFor,id	covered:index(deletionScheduledFor)
+src/modules/planning/infrastructure/plan-events.repository.ts	62	PlanEvent	findMany	weddingPlanId(eq)	createdAt,id	covered:index(weddingPlanId,date)
+src/modules/planning/infrastructure/plan-events.repository.ts	74	PlanEvent	findFirst	id(eq) weddingPlanId(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/plan-events.repository.ts	84	PlanEvent	count	weddingPlanId(eq)	-	covered:index(weddingPlanId,date)
+src/modules/planning/infrastructure/plan-events.repository.ts	105	PlanEvent	update	id(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/plan-events.repository.ts	140	PlanEvent	delete	id(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/plan-events.repository.ts	169	PlanEvent	deleteMany	weddingPlanId(eq)	-	covered:index(weddingPlanId,date)
+src/modules/planning/infrastructure/plan-read.service.ts	44	WeddingPlan	findUnique	id(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/plan-read.service.ts	52	WeddingPlan	findMany	id(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/plan-read.service.ts	62	WeddingPlan	findFirst	id(eq) ownerUserId(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/plan-read.service.ts	71	WeddingPlan	findMany	ownerUserId(eq)	-	covered:unique(ownerUserId,importMigrationId)
+src/modules/planning/infrastructure/plan-read.service.ts	78	WeddingPlan	findMany	status(eq)	-	NOT-COVERED
+src/modules/planning/infrastructure/plan-read.service.ts	104	WeddingPlan	findMany	ownerUserId(eq)	-	covered:unique(ownerUserId,importMigrationId)
+src/modules/planning/infrastructure/plan-read.service.ts	116	WeddingPlan	count	createdAt(eq)	-	NOT-COVERED
+src/modules/planning/infrastructure/plan-read.service.ts	117	WeddingPlan	count	-	-	no-where
+src/modules/planning/infrastructure/plan-read.service.ts	124	PlanEvent	findMany	weddingPlanId(eq)	createdAt,id	covered:index(weddingPlanId,date)
+src/modules/planning/infrastructure/plan-read.service.ts	150	PlanEvent	findFirst	weddingPlanId(eq) type(eq)	-	covered:index(weddingPlanId,date)
+src/modules/planning/infrastructure/plan-read.service.ts	157	PlanEvent	update	id(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/wedding-plan.repository.ts	13	WeddingPlan	update	id(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/wedding-plan.repository.ts	67	WeddingPlan	update	id(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/wedding-plan.repository.ts	74	WeddingPlan	findMany	ownerUserId(eq)	createdAt	covered:unique(ownerUserId,importMigrationId)
+src/modules/planning/infrastructure/wedding-plan.repository.ts	85	WeddingPlan	findMany	OR:ownerUserId(eq) OR:id(eq)	updatedAt,createdAt	covered:OR-branches
+src/modules/planning/infrastructure/wedding-plan.repository.ts	98	WeddingPlan	findFirst	ownerUserId(eq) importMigrationId(eq)	-	covered:unique(ownerUserId,importMigrationId)
+src/modules/planning/infrastructure/wedding-plan.repository.ts	109	WeddingPlan	findFirst	id(eq) status(eq) OR:ownerUserId(eq) OR:id(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/wedding-plan.repository.ts	125	WeddingPlan	update	id(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/wedding-plan.repository.ts	133	WeddingPlan	update	id(eq)	-	covered:id(id)
+src/modules/planning/infrastructure/wedding-plan.repository.ts	163	ErasedPlan	findUnique	weddingPlanId(eq)	-	covered:id(weddingPlanId)
+src/modules/planning/infrastructure/wedding-plan.repository.ts	176	ErasedPlan	deleteMany	erasedAt(range)	-	covered:index(erasedAt)
+src/modules/planning/infrastructure/wedding-plan.repository.ts	183	WeddingPlan	update	id(eq)	-	covered:id(id)
+src/modules/tasks/infrastructure/task-work.repository.ts	102	WeddingTask	findMany	<expr>(dynamic)	dueDate,createdAt	dynamic-where
+src/modules/tasks/infrastructure/task-work.repository.ts	118	WeddingTask	findFirst	<expr>(dynamic)	-	dynamic-where
+src/modules/tasks/infrastructure/task-work.repository.ts	131	WeddingTask	findMany	<expr>(dynamic)	-	dynamic-where
+src/modules/tasks/infrastructure/task-work.repository.ts	158	WeddingTask	update	id(eq)	-	covered:id(id)
+src/modules/tasks/infrastructure/task-work.repository.ts	190	WeddingTask	update	id(eq)	-	covered:id(id)
+src/modules/tasks/infrastructure/task-work.repository.ts	219	WeddingTaskChecklistItem	update	id(eq)	-	covered:id(id)
+src/modules/tasks/infrastructure/task-work.repository.ts	230	WeddingTaskChecklistItem	delete	id(eq)	-	covered:id(id)
+src/modules/tasks/infrastructure/task-work.repository.ts	234	WeddingTask	delete	id(eq)	-	covered:id(id)
+src/modules/tasks/infrastructure/task-work.repository.ts	238	WeddingTask	findUnique	id(eq)	-	covered:id(id)
+src/modules/tasks/infrastructure/task-work.repository.ts	246	WeddingTaskChecklistItem	findFirst	id(eq) taskId(eq)	-	covered:id(id)
+src/modules/tasks/infrastructure/task-work.repository.ts	287	WeddingTaskChecklistItem	findUnique	id(eq)	-	covered:id(id)
+src/modules/tasks/infrastructure/tasks-port.service.ts	52	WeddingTask	findMany	weddingPlanId(eq) status(not) ...spread(dynamic)	dueDate,createdAt,id	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	80	WeddingTask	findMany	weddingPlanId(eq) status(eq) ...spread(dynamic)	dueDate,createdAt	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	111	WeddingTask	findMany	...spread(dynamic) dueDate(range) status(eq)	dueDate,createdAt,id	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	123	WeddingTask	findFirst	...spread(dynamic) dueDate(range) status(eq)	dueDate,createdAt,id	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	127	WeddingTask	findFirst	...spread(dynamic) status(eq)	dueDate,createdAt	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	133	WeddingTask	count	...spread(dynamic) status(not)	-	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	136	WeddingTask	count	...spread(dynamic) status(eq)	-	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	137	WeddingTask	count	...spread(dynamic) status(eq)	-	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	140	WeddingTask	count	...spread(dynamic) dueDate(range) status(eq)	-	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	143	WeddingTask	count	...spread(dynamic) dueDate(range) status(eq)	-	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	164	WeddingTask	findMany	weddingPlanId(eq) dueDate(not) status(eq) ...spread(dynamic)	dueDate,createdAt	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	181	WeddingTask	findMany	weddingPlanId(eq) assigneeUserId(eq)	-	covered:index(weddingPlanId,status)
+src/modules/tasks/infrastructure/tasks-port.service.ts	197	WeddingTask	findMany	...spread(dynamic) weddingPlanId(eq) OR:dueDate(range) OR:<expr>(dynamic) status(object)	-	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	225	WeddingTask	findMany	reminderAt(range) status(object)	-	covered:index(reminderAt)
+src/modules/tasks/infrastructure/tasks-port.service.ts	253	WeddingTask	findUnique	id(eq)	-	covered:id(id)
+src/modules/tasks/infrastructure/tasks-port.service.ts	281	WeddingTask	findFirst	id(eq) weddingPlanId(eq) <expr>(dynamic) OR:assigneeUserId(eq) OR:id(eq)	-	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	325	WeddingTask	count	weddingPlanId(eq)	-	covered:index(weddingPlanId,status)
+src/modules/tasks/infrastructure/tasks-port.service.ts	332	WeddingTask	deleteMany	weddingPlanId(eq)	-	covered:index(weddingPlanId,status)
+src/modules/tasks/infrastructure/tasks-port.service.ts	341	WeddingTask	findMany	privateToUserId(eq)	-	NOT-COVERED
+src/modules/tasks/infrastructure/tasks-port.service.ts	346	WeddingTask	deleteMany	id(eq)	-	covered:id(id)
+src/modules/tasks/infrastructure/tasks-port.service.ts	361	WeddingTask	updateMany	...spread(dynamic) status(eq) reopenedByHandAt(eq)	-	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	371	WeddingTask	updateMany	...spread(dynamic) status(eq) autoClosedAt(not)	-	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	381	WeddingTask	updateMany	...spread(dynamic) reopenedByHandAt(not)	-	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	392	WeddingTask	updateMany	<expr>(dynamic)	-	dynamic-where
+src/modules/tasks/infrastructure/tasks-port.service.ts	406	WeddingTask	updateMany	<expr>(dynamic)	-	dynamic-where
+src/platform/idempotency/idempotency-cleanup.scheduler.ts	30	IdempotencyKey	deleteMany	completedAt(not) expiresAt(range)	-	covered:index(expiresAt)
+src/platform/idempotency/idempotency-cleanup.scheduler.ts	39	IdempotencyKey	count	completedAt(eq) expiresAt(range)	-	covered:index(expiresAt)
+src/platform/idempotency/idempotency-cleanup.scheduler.ts	45	IdempotencyKey	count	completedAt(eq) createdAt(range)	-	covered:index(createdAt)
+src/platform/idempotency/idempotency-keys.ts	19	IdempotencyKey	findUnique	userId_key(object)	-	covered:unique(userId,key)
+src/platform/idempotency/idempotency-keys.ts	37	IdempotencyKey	deleteMany	id(eq) completedAt(eq) createdAt(range)	-	covered:id(id)
+src/platform/idempotency/idempotency-keys.ts	50	IdempotencyKey	deleteMany	userId(eq)	-	covered:unique(userId,key)
+src/platform/idempotency/idempotency-keys.ts	58	IdempotencyKey	deleteMany	userId(eq) OR:path(eq) OR:path(text) OR:path(eq) OR:path(text) OR:path(eq) OR:path(text)	-	covered:unique(userId,key)
+src/platform/idempotency/idempotency-reconcile.cli.ts	181	IdempotencyKey	findMany	completedAt(eq) expiresAt(range)	expiresAt,id	covered:index(expiresAt)
+src/platform/idempotency/idempotency-reconcile.cli.ts	215	IdempotencyKey	findUnique	id(eq)	-	covered:id(id)
+src/platform/idempotency/idempotency-reconciliation.ts	67	IdempotencyKey	findUnique	id(eq)	-	covered:id(id)
+src/platform/idempotency/idempotency-reconciliation.ts	102	IdempotencyKey	deleteMany	id(eq) completedAt(eq) expiresAt(range)	-	covered:id(id)
+src/platform/idempotency/idempotency-reconciliation.ts	117	IdempotencyKey	updateMany	id(eq) completedAt(eq) expiresAt(range)	-	covered:id(id)
+src/platform/idempotency/idempotency.interceptor.ts	267	IdempotencyKey	deleteMany	id(eq) completedAt(not) expiresAt(range)	-	covered:id(id)
+src/platform/idempotency/idempotency.interceptor.ts	314	IdempotencyKey	findUnique	userId_key(object)	-	covered:unique(userId,key)
+src/platform/idempotency/idempotency.interceptor.ts	325	IdempotencyKey	update	id(eq)	-	covered:id(id)
+src/platform/idempotency/idempotency.interceptor.ts	350	IdempotencyKey	delete	id(eq)	-	covered:id(id)
+src/platform/outbox/outbox-cleanup.scheduler.ts	26	OutboxEvent	deleteMany	OR:status(eq) OR:processedAt(range) OR:status(eq) OR:updatedAt(range)	-	NOT-COVERED(OR)
+src/platform/outbox/outbox-purge.ts	18	OutboxEvent	deleteMany	OR:<expr>(dynamic) OR:<expr>(dynamic)	-	NOT-COVERED(OR)
+src/platform/outbox/outbox.worker.ts	46	OutboxEvent	groupBy	status(eq)	-	covered:index(status,nextAttemptAt,createdAt)
+src/platform/outbox/outbox.worker.ts	60	OutboxEvent	updateMany	status(eq) lockedAt(range)	-	covered:index(status,nextAttemptAt,createdAt)
+src/platform/outbox/outbox.worker.ts	98	OutboxEvent	updateMany	id(eq) status(eq) lockedBy(eq)	-	covered:id(id)
+src/platform/outbox/outbox.worker.ts	117	OutboxEvent	updateMany	id(eq) status(eq) lockedBy(eq)	-	covered:id(id)

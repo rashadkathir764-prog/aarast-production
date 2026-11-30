@@ -1,0 +1,76 @@
+# registry-merge result (script: command.txt)
+files: UTF-8, no BOM, LF only, one final newline: yes
+placed ids equal to their final fragment block: 578 of 578
+ids in no input, block identical to git HEAD: 0 (differences: 0)
+placed + untouched = 578 (all 406 existing ids were replaced from fragments, so none is untouched)
+total ids across registry/*.md: 578; expected 406 + 75 + 97 NEW = 578: OK
+
+## counts by part
+rel-doc: 54
+mob: 30
+money-sec-code: 51
+arch: 13
+new: 94
+archive: 307
+status: 9
+risk: 5
+live: 15
+
+## counts by status
+مفتوحة ومؤكدة: 182
+أُصلحت وتحقق إصلاحها: 110
+أُصلحت ولم يكتمل التحقق: 81
+أُصلحت جزئيًا: 101
+مكررة: 31
+إيجابية: 0
+ثبت عدم صحتها: 8
+قرار ينتظر الاعتماد: 29
+متطلب خارجي: 11
+مؤجلة باعتماد صريح: 0
+لم يُتحقق منها: 25
+
+## counts by severity
+متوسطة: 239
+منخفضة: 217
+عالية: 77
+حرجة: 33
+غير محددة بعد: 12
+
+## items per fragment (id count; NEW ids)
+verify-t5-rel-doc-ops: 99; NEW: NEW-11, NEW-12, NEW-101, NEW-102, NEW-103
+verify-t6a-mobile: 33; NEW: NEW-02, NEW-05, NEW-201
+verify-t6b-archive-mobile: 103; NEW: NEW-250, NEW-251
+verify-t7a-money-sec-code: 73; NEW: NEW-01, NEW-04, NEW-301, NEW-302, NEW-303
+verify-t7b-archive-backend-admin: 89; NEW: NEW-350
+verify-t8-architecture: 21; NEW: NEW-03, NEW-06, NEW-07, NEW-08, NEW-09, NEW-10, NEW-401, NEW-402
+verify-archive-missed: 76; NEW: NEW-893
+verify-archive-missed-mobile: 30; NEW: -
+verify-archive-missed-other: 32; NEW: NEW-170
+live-risks-items: 8; NEW: NEW-501, NEW-502, NEW-503, NEW-504, NEW-505, NEW-506, NEW-507, NEW-508
+rehearsal: 7; NEW: NEW-509, NEW-510, NEW-511, NEW-512, NEW-513, NEW-514, NEW-515
+new-from-owner-requirements: 12; NEW: NEW-601, NEW-602, NEW-603, NEW-604, NEW-605, NEW-606, NEW-607, NEW-608, NEW-609, NEW-610, NEW-611, NEW-612
+new-from-12a: 1; NEW: NEW-702
+new-from-12b: 3; NEW: NEW-750, NEW-751, NEW-752
+review-round-commits: 5; NEW: NEW-753, NEW-754, NEW-755, NEW-756, NEW-757
+aspect-complexity: 9; NEW: NEW-801, NEW-802, NEW-803, NEW-804, NEW-805, NEW-806, NEW-807, NEW-808, NEW-809
+aspect-database: 2; NEW: NEW-810, NEW-811
+aspect-api-contract: 8; NEW: NEW-820, NEW-821, NEW-822, NEW-823, NEW-824, NEW-825, NEW-826, NEW-827
+aspect-dependencies: 8; NEW: NEW-840, NEW-841, NEW-842, NEW-843, NEW-844, NEW-845, NEW-846, NEW-847
+aspect-offline: 6; NEW: NEW-860, NEW-861, NEW-862, NEW-863, NEW-864, NEW-865
+aspect-ui: 11; NEW: NEW-875, NEW-876, NEW-877, NEW-878, NEW-879, NEW-880, NEW-881, NEW-882, NEW-883, NEW-884, NEW-885
+aspect-admin-web: 3; NEW: NEW-890, NEW-891, NEW-892
+
+## placed per registry file
+registry/arch.md replace: 13
+registry/archive.md append: 75
+registry/archive.md replace: 232
+registry/live.md append: 15
+registry/mob.md replace: 30
+registry/money-sec-code.md replace: 51
+registry/new.md append: 82
+registry/new.md replace: 12
+registry/rel-doc.md replace: 54
+registry/risk.md replace: 5
+registry/status.md replace: 9
+
+RESULT: PASS

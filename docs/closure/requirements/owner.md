@@ -408,7 +408,7 @@
 - الحكم: لم يُتحقق منه
 - المرحلة: P-DEC
 - ملاحظة: الإدارة المشتركة بين العريس والعروسة أعاد المالك ذكرها في 2026-11-29 مرجعًا أصليًا، وD75 لا يعد بها؛ يحتاج جوابه.
-- نتيجة جديدة: NEW-604 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-604 في [registry/new.md](../registry/new.md)
 
 ### REQ-0040: الفرص المستقبلية خارج الإصدار الحالي
 - الجزء: رؤية المنتج ونطاقه
@@ -502,7 +502,7 @@
 - القرار: D51، D96، D42؛ الباقات بلا قرار
 - الحكم: لم يُتحقق منه
 - المرحلة: P-DEC P-ADMIN
-- نتيجة جديدة: NEW-608 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-608 في [registry/new.md](../registry/new.md)
 
 ### REQ-0049: مراجعة صور معرض المزود
 - الجزء: رؤية المنتج ونطاقه
@@ -688,7 +688,7 @@
 - القرار: لا قرار يسجله
 - الحكم: لم يُتحقق منه
 - المرحلة: P-UX
-- نتيجة جديدة: NEW-607 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-607 في [registry/new.md](../registry/new.md)
 
 ## الجزء 5: الرئيسية
 
@@ -794,7 +794,7 @@
 - الحكم: يعمل ومثبت
 - المرحلة: P-MONEY
 - ملاحظة: تحقق 2026-11-30 على 41b59c127 (لا فرق في كود المنتج عن 05b3ca83c): flutter test test/features/finance/money_mahr_in_budget_test.dart نجح 20، وnode --test -r ts-node/register test/budget-includes-mahr.test.ts في backend نجح 14 من 14. المسار: الحقل budgetIncludesMahr في backend/src/dashboard/dashboard-setup.contracts.ts. لم يُجرب على جهاز.
-- نتيجة جديدة: NEW-606 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-606 في [registry/new.md](../registry/new.md)
 
 ### REQ-0077: تبويب المال على الهاتف الحقيقي
 - الجزء: المال
@@ -942,7 +942,7 @@
 - الحكم: لم يُتحقق منه
 - المرحلة: P-DEC
 - ملاحظة: أجّله المالك في رسالتيه 2026-11-25 و2026-11-26 (منظومة واتساب المؤجلة)، ولم يُسجَّل التأجيل قرارًا.
-- نتيجة جديدة: NEW-601 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-601 في [registry/new.md](../registry/new.md)
 
 ### REQ-0091: شاشة تجهيز الدعوة
 - الجزء: الضيوف والمناسبات والدعوات
@@ -1040,7 +1040,7 @@
 - الحكم: لم يُتحقق منه
 - المرحلة: P-ADMIN P-DEC
 - ملاحظة: يتعارض مع D97؛ يحتاج جواب المالك.
-- نتيجة جديدة: NEW-605 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-605 في [registry/new.md](../registry/new.md)
 
 ### REQ-0100: استعادة كلمة مرور المدير
 - الجزء: لوحة الإدارة
@@ -1061,7 +1061,7 @@
 - القرار: لا قرار يسجله
 - الحكم: لم يُتحقق منه
 - المرحلة: P-ADMIN P-DEC
-- نتيجة جديدة: NEW-605 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-605 في [registry/new.md](../registry/new.md)
 
 ### REQ-0102: صفحات الإدارة الثلاث
 - الجزء: لوحة الإدارة
@@ -1072,7 +1072,7 @@
 - القرار: لا قرار يسجله
 - الحكم: لم يُتحقق منه
 - المرحلة: P-ADMIN
-- نتيجة جديدة: NEW-609 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-609 في [registry/new.md](../registry/new.md)
 
 ### REQ-0103: القائمة الجانبية عند التمرير
 - الجزء: لوحة الإدارة
@@ -1125,7 +1125,7 @@
 - القرار: لا قرار يسجله؛ D99 (حد الضيوف) جزئي
 - الحكم: لم يُتحقق منه
 - المرحلة: P-OPS
-- نتيجة جديدة: NEW-610 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-610 في [registry/new.md](../registry/new.md)
 
 ## الجزء 12: الإصدار والتسليم والتشغيل
 
@@ -1210,7 +1210,7 @@
 - القرار: لا قرار يسجله
 - الحكم: لم يُتحقق منه
 - المرحلة: P-HANDOVER
-- نتيجة جديدة: NEW-602 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-602 في [registry/new.md](../registry/new.md)
 
 ### REQ-0116: حسابات النشر ونقل الملكية
 - الجزء: الإصدار والتسليم والتشغيل
@@ -1221,7 +1221,7 @@
 - القرار: لا قرار يسجله
 - الحكم: لم يُتحقق منه
 - المرحلة: P-HANDOVER P-RELEASE
-- نتيجة جديدة: NEW-603 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-603 في [registry/new.md](../registry/new.md)
 
 ### REQ-0117: الكيان القانوني والقانون الحاكم والنطاق
 - الجزء: الإصدار والتسليم والتشغيل
@@ -1248,7 +1248,7 @@
 - الحكم: لا يعمل
 - المرحلة: P-UX
 - ملاحظة: فحص من الكود وحده في 2026-11-30 دون تشغيل التطبيق، ولم يُصلَح شيء. التطبيق يعرض التاريخ الهجري فعلًا في `mobile/lib`: تعريف الحساب `core/utils/hijri_date.dart:12`؛ إعداد «التاريخ الهجري بجانب الميلادي» مفعّل افتراضيًا `core/preferences/device_preferences.dart:21,74,98` ومفتاحه في `features/more/screens/more_screen.dart:172-176`؛ العرض في `features/welcome_gateway/screens/smart_welcome_screen.dart:965-966` و`smart_welcome_screen.day.dart:35-46,89-148` و`smart_welcome_screen.plan.dart:59,204,226,258-274` (لا تراجع الإعداد)، وفي `features/finance/widgets/mahr_fields.dart:139`، و`features/marketplace/widgets/quote_decision_sheets.dart:33-36`، و`features/wedding_plans/screens/participant_home_screen.cards.dart:201-205`، و`features/wedding_plans/widgets/dashboard/aarast_dashboard_journey.dart:132-157` و`aarast_dashboard_week.dart:47-52`، و`features/wedding_plans/widgets/postpone_sheet.dart:324-339`، و`features/wedding_day/widgets/plan_event_sheet.dart:348-350`، وفي بوابة المزود `features/provider_portal/screens/provider_calendar_tab.dart:40-44` و`widgets/provider_day_sheet.dart:37-39` و`widgets/provider_request_parts.dart:297-300` و`widgets/provider_calendar_parts.dart:137-141`.
-- نتيجة جديدة: NEW-612 في [fragments/new-from-owner-requirements.md](../fragments/new-from-owner-requirements.md)
+- نتيجة جديدة: NEW-612 في [registry/new.md](../registry/new.md)
 
 ### REQ-0119: مدة التسليم عشرة أيام في أقصى حال
 - الجزء: رؤية المنتج ونطاقه

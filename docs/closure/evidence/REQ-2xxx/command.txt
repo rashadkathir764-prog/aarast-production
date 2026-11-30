@@ -1,0 +1,78 @@
+Task 12b (requirements D100..D141 and the questions Q-1..Q-27 of D112 and Q-53..Q-74 of D127).
+Every command ran on 2026-11-30 from Git Bash after `cd /d/ && cd /d/projects/aarast`, on the working tree of the branch
+phase/audit-remediation-2026-11-29 (41b59c127), whose product code is byte-identical to 05b3ca83c
+(`git diff --stat 05b3ca83c HEAD -- backend mobile admin-web scripts .github deploy` prints nothing).
+No product file was changed in the working tree. The two planted faults ran in a clean detached worktree
+(evidence/REQ-2004/ and evidence/REQ-2006/). No flutter, no walks, no emulator (forbidden for this task).
+
+B1. Backend money (D102..D109, D112 Q-2/Q-3, D114):
+   cd backend && node --test --test-concurrency=2 -r ts-node/register test/money-tab-rules.test.ts
+     test/funding-in-hand.test.ts test/funding-sources.test.ts test/b5-review-money.test.ts
+     test/money-plan-fixtures.test.ts test/financial-ledger.test.ts test/reminder-schedule.test.ts
+     test/plan-reminders.test.ts test/finance-domain-policies.test.ts test/dashboard-summary-presenter.test.ts
+     test/budget-includes-mahr.test.ts
+
+B2. Backend D112 and D127:
+   cd backend && node --test --test-concurrency=2 -r ts-node/register test/budget-version.test.ts
+     test/changed-elsewhere.test.ts test/otp-dispatch-quota.test.ts test/financial-integrity.test.ts
+     test/provider-price-validation.test.ts test/shared-kernel-money.test.ts test/bookings-service.test.ts
+     test/provider-availability-ranking.test.ts test/provider-lifecycle-review-fixes.test.ts
+     test/provider-portfolio.test.ts test/provider-push.test.ts test/plan-event-rules.test.ts
+     test/plan-event-guest-words.test.ts test/sharing-membership-journey.test.ts
+     test/sharing-permission-ceiling.test.ts test/admin-presenter.test.ts test/quote-provider-notifications.test.ts
+
+B3. Backend D116, D125, D129, D130, D132, D139:
+   cd backend && node --test --test-concurrency=2 -r ts-node/register test/account-methods.test.ts
+     test/account-sign-in-erasure.test.ts test/account-sign-in-policy.test.ts test/auth-app-password-phone-proof.test.ts
+     test/b4-notifications.test.ts test/copy-language.test.ts test/dashboard-next-step-order.test.ts
+     test/dashboard-next-step-policy.test.ts test/dashboard-next-step-service.test.ts test/guest-events-d83.test.ts
+     test/guest-invitation-fixtures.test.ts test/guest-rsvp.test.ts test/invite-delivery.test.ts
+     test/notification-push-state.test.ts test/phone-required.test.ts test/push-notifications.test.ts
+     test/quiet-hours.test.ts
+
+B4. Backend D139 (8):
+   cd backend && node --test --test-concurrency=2 -r ts-node/register test/admin-auth-session-security.test.ts
+     test/admin-trusted-device.test.ts
+
+B5. Backend, the questions decided under D116 and D124 (REQ-2119..REQ-2141):
+   cd backend && node --test --test-concurrency=2 -r ts-node/register test/assistant.test.ts
+     test/wedding-date-move.test.ts test/plan-deletion.test.ts test/retention-periods.test.ts test/erased-plans.test.ts
+     test/erased-accounts.test.ts test/web-account-deletion.test.ts test/money-funding-reminders-push.test.ts
+     test/provider-profile-change.test.ts test/featured-placement.test.ts test/conversation-push-window.test.ts
+     test/conversation-helper-threads.test.ts test/conversation-report-closing.test.ts test/identity-user-ports.test.ts
+
+P2. Public site, the deletion page (Q-52):
+   node --test deploy/public-site/delete-account-page.test.mjs deploy/public-site/contact-render.test.mjs
+
+S1. Money smoke on an isolated PostgreSQL (D102..D109, D112 Q-1..Q-4, Q-25):
+   cd backend && npm run -s smoke:money-apis
+
+P1. Public site (Q-69):
+   node --test deploy/public-site/public-site.test.mjs deploy/public-site/rsvp-page.test.mjs
+
+R1. Read-only searches quoted in the items, for example:
+   grep -rn "تنبيه" mobile/lib --include=*.dart (outside comments)
+   grep -rn "مليونان\|ألفان" mobile/lib backend/src admin-web/src
+   grep -rn "'متاح\|متاح يوم" mobile/lib/features/marketplace backend/src/marketplace backend/src/modules/marketplace
+   git for-each-ref refs/proposals ; ls docs/project/research/competitive/apps
+   git worktree list
+   grep -rn "FINANCE_PAYMENT_EXCEEDS_REMAINING" mobile/lib
+   grep -n "_dialectLeftInCode" mobile/test/core/copy/one_dialect_test.dart
+
+C1. Mechanical counts on docs/closure/requirements/d100-plus.md (from docs/closure/requirements):
+   for d in $(seq 100 141); do grep -q "^- القرار: D$d$" d100-plus.md || echo "D$d"; done      -> prints nothing
+   grep -oE "^### REQ-[0-9]+" d100-plus.md | sed 's/### REQ-//' | sort | uniq -d                -> prints nothing
+   ids=$(grep -oE "^### REQ-[0-9]+" d100-plus.md | sed 's/### REQ-//'); seq 2001 2141 | diff - <(echo "$ids")  -> no difference (141 ids)
+   for f in الجزء المصدر التاريخ المتطلب "حالة المتطلب" الملفات الاختبار الدليل البناء المنطق الحكم المرحلة القرار;
+     do grep -c "^- $f:" d100-plus.md; done                                                      -> 141 each
+   for q in $(seq 1 27) $(seq 53 74); do [ $q = 15 ] && continue;
+     grep -qE "^### REQ-[0-9]+: D1(12|27) \(Q-$q\)" d100-plus.md || echo "missing Q-$q"; done     -> prints nothing
+   for q in $(seq 28 52); do grep -qE "^### REQ-[0-9]+: D[0-9]+ \(Q-$q\)|^### REQ-[0-9]+: Q-$q،" d100-plus.md
+     || echo "missing Q-$q"; done                                                                 -> prints nothing
+   grep "^- الحكم:" d100-plus.md | sort | uniq -c   -> 79 يعمل ومثبت، 37 جزئي، 3 لا يعمل، 22 لم يُتحقق منه
+   node docs/closure/tools/registry-check.mjs --sources   (from the repository root)               -> OK
+   node scripts/docs-verify.mjs                                                                    -> errors=0
+
+Mobile tests are not run here. Where an item cites a mobile test as passed, it is the run of task 12a on the same
+base the same day (evidence/REQ-1xxx/, 50 files, "+573: All tests passed!"), or the run of a registry verifier
+(fragments/verify-*.md), named in the item.

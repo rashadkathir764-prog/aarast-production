@@ -1,0 +1,195 @@
++ C=05b3ca83c
++ git show 05b3ca83c:docs/archive/DESIGN_STATUS.md
++ grep '^| Q-39 '
++ cut -c1-1400
+| Q-39 | **تعديلات المزود بعد الاعتماد** (RA-BE-152): الاسم والشعار والغلاف والمدينة تنزل بلا مراجعة | `provider-dashboard.service.ts:543-650` | (أ) طابور إعادة مراجعة يبقي القديم حتى الموافقة؛ (ب) مراجعة لاحقة. رأيي (أ) للشعار والغلاف والاسم. **حُسم (D124): (أ)**، بُني (RA-BE-152): جدول طلبات التعديل `ProviderProfileChange` (طلب واحد ينتظر لكل مزود)، ومنفذ الوسائط يُبقي الصورة الحالية حتى الموافقة (`promoteTargetMedia`) ويحذف المرفوضة والمسحوبة، وقرار المشرف في الخادم و«تعديلات الملفات» في الإدارة بالسبب وقبل/بعد في سجل التدقيق، وسطر «قيد المراجعة» و«اسحب التعديل» في ملف المزود؛ وشمل الفئة فأُغلق تجاوز قفلها بخدمة |
++ git show 05b3ca83c:docs/project/DECISIONS.md
++ grep -c D124
+4
++ git show 05b3ca83c:mobile/lib/features/provider_portal/screens/edit_provider_profile_screen.dart
++ grep -n $'primaryCategoryId\\|updateProfileCategory\\|\330\252\330\272\331\212\331\212\330\261 \330\247\331\204\331\202\330\263\331\205'
+382:      text: 'قسمك: $categoryName. تغيير القسم عن طريق الدعم، لا من هنا.',
++ git grep -n 'updateProfileCategory\|onPickCategory' 05b3ca83c -- mobile/lib/features/provider_portal
+05b3ca83c:mobile/lib/features/provider_portal/providers/provider_dashboard_provider.dart:248:  Future<bool> updateProfileCategory(String categoryId) => _lifecycleStep(
+05b3ca83c:mobile/lib/features/provider_portal/providers/provider_dashboard_provider.dart:249:    () => _api.updateProfileCategory(categoryId),
+05b3ca83c:mobile/lib/features/provider_portal/screens/provider_changes_screen.dart:40:    required this.onPickCategory,
+05b3ca83c:mobile/lib/features/provider_portal/screens/provider_changes_screen.dart:62:  final VoidCallback onPickCategory;
+05b3ca83c:mobile/lib/features/provider_portal/screens/provider_changes_screen.dart:309:                      onTap: widget.onPickCategory,
+05b3ca83c:mobile/lib/features/provider_portal/screens/provider_portal_screen.dart:191:            onPickCategory: () => _pickCategory(profile.primaryCategoryId),
+05b3ca83c:mobile/lib/features/provider_portal/screens/provider_portal_screen.dart:408:      (dashboard) => dashboard.updateProfileCategory(picked),
++ git show 05b3ca83c:mobile/lib/features/provider_portal/screens/provider_portal_screen.dart
++ grep -n 'before approval he moves\|case '\''NEEDS_CHANGES'\''\|_pickCategory(String'
+183:        case 'NEEDS_CHANGES':
+390:  /// p09's category: before approval he moves the profile, and the service
+392:  Future<void> _pickCategory(String? current) async {
++ git show 05b3ca83c:backend/src/admin/admin.controller.ts
++ grep -n '@Patch\|@Post'
++ sed -n 1,40p
+93:  @Patch('providers/:id/approve')
+102:  @Patch('providers/:id/reject')
+112:  @Patch('providers/:id/request-changes')
+137:  @Post('provider-claims/:id/approve')
+146:  @Post('provider-claims/:id/reject')
+170:  @Post('providers/:id/featured-periods')
+180:  @Post('featured-periods/:id/end')
+190:  @Patch('providers/:id/suspend')
+200:  @Patch('providers/:id/activate')
+209:  @Patch('providers/:id/verify')
+218:  @Patch('providers/:id/unverify')
+228:  @Post('providers')
+255:  @Post('services')
+264:  @Patch('services/:id')
+297:  @Patch('portfolio-items/:id/decision')
+317:  @Patch('provider-profile-changes/:id/decision')
+339:  @Patch('reviews/:id/status')
+350:  @Patch('reviews/:id/reply-status')
+375:  @Patch('conversation-reports/:id/status')
+397:  @Patch('assistant-reports/:id/resolve')
+412:  @Post('provider-categories')
+421:  @Patch('provider-categories/:id')
+446:  @Post('cities')
+455:  @Patch('cities/:id')
+480:  @Patch('users/:id/activate')
+489:  @Patch('users/:id/disable')
+512:  @Post('data-requests/:id/restore')
++ git show 05b3ca83c:backend/src/admin/admin-mutation-executor.ts
++ grep -n primaryCategoryId
+95:            primaryCategoryId: categoryId,
++ git show 05b3ca83c:backend/src/modules/marketplace/infrastructure/provider-profile-change.repository.ts
++ grep -n ''
++ sed -n 141,166p
+141:  tx: Client,
+142:  id: string,
+143:  decision: AdminProfileChangeDecision,
+144:): Promise<AdminProfileChangeRow | null> {
+145:  const row = await tx.providerProfileChange.findUnique({ where: { id } });
+146:  if (!row || !(await closePendingProfileChange(tx, id, decision))) return null;
+147:  if (decision.status === ProviderProfileChangeStatus.APPROVED) {
+148:    await tx.provider.update({ where: { id: row.providerId }, data: listingValues(row) });
+149:  }
+150:  return tx.providerProfileChange.findUnique({ where: { id }, include: adminInclude });
+151:}
+152:
+153:// The return type is inferred, not Prisma's update input: the ownership scan
+154:// reads the written keys from it (only the provider's own listing columns).
+155:function listingValues(change: ProfileChangeFields) {
+156:  const logo = change.logoUrl ? imageVariantUrls(change.logoUrl) : null;
+157:  const cover = change.coverUrl ? imageVariantUrls(change.coverUrl) : null;
+158:  return {
+159:    ...(change.businessName !== null ? { businessName: change.businessName } : {}),
+160:    ...(change.cityId !== null ? { cityId: change.cityId } : {}),
+161:    ...(change.primaryCategoryId !== null
+162:      ? { primaryCategoryId: change.primaryCategoryId }
+163:      : {}),
+164:    ...(change.logoUrl && logo
+165:      ? { logoUrl: change.logoUrl, logoThumbUrl: logo.thumbUrl, logoMediumUrl: logo.mediumUrl }
+166:      : {}),
++ git show 05b3ca83c:backend/src/marketplace/provider-category-filter.ts
++ grep -n ''
++ sed -n 19,27p
+19:  const ids = providerCategoryIds(query);
+20:  if (!ids) return null;
+21:  return {
+22:    OR: [
+23:      { primaryCategoryId: { in: ids } },
+24:      { services: { some: { categoryId: { in: ids }, isActive: true } } },
+25:    ],
+26:  };
+27:}
++ git show 05b3ca83c:backend/src/provider-dashboard/provider-dashboard.service.ts
++ grep -n ''
++ sed -n 1909,1927p
+1909:
+1910:  /**
+1911:   * RA-BE-152: after approval a service of his is listed only in a section
+1912:   * the listing already shows in (his category, or one of his active
+1913:   * services'); a new section comes with a category change the team
+1914:   * approves, not with a service.
+1915:   */
+1916:  private async assertListingCategoryInTransaction(
+1917:    tx: Prisma.TransactionClient,
+1918:    provider: Provider,
+1919:    categoryId: string,
+1920:  ): Promise<void> {
+1921:    const listed = await providerCategoryIds(tx, provider);
+1922:    if (!listed.includes(categoryId)) {
+1923:      throw new ConflictException({
+1924:        statusCode: 409,
+1925:        code: 'PROVIDER_CATEGORY_LOCKED',
+1926:        message: 'A new section for the listing goes through review',
+1927:      });
++ git show 05b3ca83c:backend/src/marketplace/marketplace-relations.ts
++ grep -n ''
++ sed -n 337,358p
+337:   * The category an accepted offer's cost is filed under (G38): the
+338:   * requested service's, else the provider's own category for a request
+339:   * made to the provider without a service. Its slug is what the money
+340:   * catalog's explicit links name (D73).
+341:   */
+342:  async offerCategory(
+343:    client: Prisma.TransactionClient,
+344:    offer: {
+345:      quoteRequest: { service: { category: ProviderCategory } | null };
+346:      provider: { primaryCategoryId: string | null };
+347:    },
+348:  ): Promise<Pick<ProviderCategory, "nameAr" | "slug"> | null> {
+349:    if (offer.quoteRequest.service) {
+350:      return offer.quoteRequest.service.category;
+351:    }
+352:    const categoryId = offer.provider.primaryCategoryId;
+353:    if (!categoryId) return null;
+354:    const [category] = await this.catalog.getCategories(client, [categoryId]);
+355:    return category ?? null;
+356:  }
+357:
+358:  async attachReviewUsers<T extends ProviderReview>(
++ git show 05b3ca83c:backend/src/dashboard/dashboard.service.ts
++ grep -n ''
++ sed -n 298,316p
+298:      (
+299:        await this.owners.catalog.getCategories(tx, [
+300:          ...new Set(
+301:            planProviderLinkRows.flatMap((link) =>
+302:              link.provider.primaryCategoryId
+303:                ? [link.provider.primaryCategoryId]
+304:                : [],
+305:            ),
+306:          ),
+307:        ])
+308:      ).map((category) => [category.id, category]),
+309:    );
+310:    const planProviderLinks = planProviderLinkRows.map((link) => ({
+311:      ...link,
+312:      provider: {
+313:        ...link.provider,
+314:        primaryCategory: link.provider.primaryCategoryId
+315:          ? (categories.get(link.provider.primaryCategoryId) ?? null)
+316:          : null,
++ git show 05b3ca83c:backend/src/dashboard/plan-read-view.ts
++ grep -n primaryCategoryId
+105:          booking.primaryCategoryId ? [booking.primaryCategoryId] : [],
+165:        categoryName: booking.primaryCategoryId
+166:          ? (categoryNames.get(booking.primaryCategoryId) ?? null)
++ git show 05b3ca83c:backend/src/provider-dashboard/provider-dashboard.service.ts
++ grep -n 'const reviewed\|holdReviewedProfileFields(\|const categoryChanged'
+704:      const reviewed = !isProviderAwaitingApproval(provider);
+709:      const categoryChanged =
+723:        await holdReviewedProfileFields(
++ git show 05b3ca83c:backend/src/provider-dashboard/dto/update-provider-profile.dto.ts
++ grep -n 'changeable only before approval\|primaryCategoryId?: string\|goes through review'
+75:   * The profile's category, changeable only before approval (PENDING or
+77:   * services follow it. After approval a change goes through review (B-39).
+81:  primaryCategoryId?: string;
++ git show 05b3ca83c:mobile/lib/features/marketplace/models/marketplace_models.dart
++ grep -n $'\'\330\247\331\204\331\201\330\246\330\251: '
+1457:    if (categoryId != null) 'الفئة: ${categoryName ?? 'فئة جديدة'}',
++ git show 05b3ca83c:mobile/lib/core/network/api_client.dart
++ grep -n -A1 ''\''PROVIDER_CATEGORY_LOCKED'\'''
+1082:      'PROVIDER_CATEGORY_LOCKED' =>
+1083-        'القسم يتغير قبل الموافقة فقط. تواصل مع الدعم إن احتجت إلى تغييره.',
++ git grep -n -c primaryCategoryId 05b3ca83c -- backend/test/provider-profile-change.test.ts
+05b3ca83c:backend/test/provider-profile-change.test.ts:4
++ git grep -n B-39 05b3ca83c -- docs/project docs/backend docs/archive
++ git show 05b3ca83c:admin-web/src/features/providers/ProfileChangesPage.tsx
++ grep -n $'\330\247\331\204\331\202\330\263\331\205: '
+30:      ? `القسم: ${named(provider.primaryCategory)} ← ${named(asked.primaryCategory)}`

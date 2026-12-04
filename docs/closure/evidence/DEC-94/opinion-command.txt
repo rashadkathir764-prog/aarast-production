@@ -1,0 +1,23 @@
+# DEC-94, independent opinion: what Q-39 (أ) decided, whether the category path is reachable from the phone, what the admin can do, and what an approved category change touches. Read-only reads of 05b3ca83c, 2026-12-04. No request was sent to any server; nothing was run on a phone.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-94/opinion-command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-94/opinion-result.txt
+C=05b3ca83c
+git show $C:docs/archive/DESIGN_STATUS.md | grep '^| Q-39 ' | cut -c1-1400
+git show $C:docs/project/DECISIONS.md | grep -c 'D124'
+git show $C:mobile/lib/features/provider_portal/screens/edit_provider_profile_screen.dart | grep -n 'primaryCategoryId\|updateProfileCategory\|تغيير القسم'
+git grep -n 'updateProfileCategory\|onPickCategory' $C -- mobile/lib/features/provider_portal
+git show $C:mobile/lib/features/provider_portal/screens/provider_portal_screen.dart | grep -n "before approval he moves\|case 'NEEDS_CHANGES'\|_pickCategory(String"
+git show $C:backend/src/admin/admin.controller.ts | grep -n "@Patch\|@Post" | sed -n 1,40p
+git show $C:backend/src/admin/admin-mutation-executor.ts | grep -n 'primaryCategoryId'
+git show $C:backend/src/modules/marketplace/infrastructure/provider-profile-change.repository.ts | grep -n '' | sed -n '141,166p'
+git show $C:backend/src/marketplace/provider-category-filter.ts | grep -n '' | sed -n '19,27p'
+git show $C:backend/src/provider-dashboard/provider-dashboard.service.ts | grep -n '' | sed -n '1909,1927p'
+git show $C:backend/src/marketplace/marketplace-relations.ts | grep -n '' | sed -n '337,358p'
+git show $C:backend/src/dashboard/dashboard.service.ts | grep -n '' | sed -n '298,316p'
+git show $C:backend/src/dashboard/plan-read-view.ts | grep -n 'primaryCategoryId'
+git show $C:backend/src/provider-dashboard/provider-dashboard.service.ts | grep -n 'const reviewed\|holdReviewedProfileFields(\|const categoryChanged'
+git show $C:backend/src/provider-dashboard/dto/update-provider-profile.dto.ts | grep -n 'changeable only before approval\|primaryCategoryId?: string\|goes through review'
+git show $C:mobile/lib/features/marketplace/models/marketplace_models.dart | grep -n "'الفئة: "
+git show $C:mobile/lib/core/network/api_client.dart | grep -n -A1 "'PROVIDER_CATEGORY_LOCKED'"
+git grep -n -c 'primaryCategoryId' $C -- backend/test/provider-profile-change.test.ts
+git grep -n 'B-39' $C -- docs/project docs/backend docs/archive
+git show $C:admin-web/src/features/providers/ProfileChangesPage.tsx | grep -n 'القسم: '

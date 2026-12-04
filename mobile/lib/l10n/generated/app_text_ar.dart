@@ -123,7 +123,7 @@ class AppTextAr extends AppText {
 
   @override
   String get providerApplyCoordinationPhotoExample =>
-      'صور من المناسبات التي نظّمها فريقك';
+      'صور من المناسبات التي عمل فيها فريقك';
 
   @override
   String providerApplyExample(String example) {
@@ -158,7 +158,7 @@ class AppTextAr extends AppText {
 
   @override
   String get providerApplyMoreOfferings =>
-      'بعد الموافقة يمكنك إضافة عروض في قسمك. تغيير القسم يمر بالمراجعة.';
+      'بعد الموافقة يمكنك إضافة خدمات أخرى في قسمك. تغيير القسم بعد الموافقة عن طريق الدعم.';
 
   @override
   String get providerApplyOfferingDetailsHint =>
@@ -166,11 +166,11 @@ class AppTextAr extends AppText {
 
   @override
   String get providerApplyOfferingHelp =>
-      'خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة عروض أخرى في القسم نفسه.';
+      'خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة خدمات أخرى في القسم نفسه.';
 
   @override
   String providerApplyOfferingHelpByActivity(String instruction) {
-    return '$instruction يكفي عرض واحد بسعره للمراجعة.';
+    return '$instruction تكفي خدمة واحدة بسعرها للمراجعة.';
   }
 
   @override
@@ -199,7 +199,7 @@ class AppTextAr extends AppText {
 
   @override
   String providerApplyPhotosHelpByActivity(String example) {
-    return 'ثلاث صور على الأقل من أعمال نشاطك، مثل $example. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.';
+    return 'ثلاث صور على الأقل من أعمال نشاطك: $example. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.';
   }
 
   @override
@@ -1809,7 +1809,7 @@ class AppTextAr extends AppText {
   String get proofTitle => 'رمز إلى رقمك';
 
   @override
-  String get providerOtpJoiningNext => 'بعد الرمز تتابع طلب الانضمام.';
+  String get providerOtpJoiningNext => 'بعد الرمز: طلب الانضمام بخمس خطوات.';
 
   @override
   String get providerRegisterStepBusiness => 'النشاط ونوعه';
@@ -1827,7 +1827,7 @@ class AppTextAr extends AppText {
   String get providerRegisterStepReview => 'معاينة الطلب وإرساله للمراجعة';
 
   @override
-  String get providerRegisterStepsTitle => 'بعد رمز واتساب، خمس خطوات';
+  String get providerRegisterStepsTitle => 'بعد رمز التحقق، خمس خطوات';
 
   @override
   String signInAppleFailed(String gender, String provider) {
@@ -2052,7 +2052,7 @@ class AppTextAr extends AppText {
   String supportOwnerInviteAnswer(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
-          'من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.',
+          'من حسابي › المشاركون › أضيفي مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.',
       'other':
           'من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.',
     });
@@ -2060,21 +2060,15 @@ class AppTextAr extends AppText {
   }
 
   @override
-  String supportOwnerInviteQuestion(String gender) {
-    String _temp0 = intl.Intl.selectLogic(gender, {
-      'female': 'كيف أضيف العريس أو أختي مشاركة؟',
-      'other': 'كيف أضيف العروس أو أخي مشاركًا؟',
-    });
-    return '$_temp0';
-  }
+  String get supportOwnerInviteQuestion => 'كيف أضيف مشاركًا إلى خطتي؟';
 
   @override
   String supportOwnerMoneyPrivacyAnswer(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
-          'يراها من له صلاحية المال في خطتك، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».',
+          'لا يراها إلا أنتِ ومن أعطيتِه صلاحية المال، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».',
       'other':
-          'يراها من له صلاحية المال في خطتك، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».',
+          'لا يراها إلا أنت ومن أعطيته صلاحية المال، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».',
     });
     return '$_temp0';
   }
@@ -2086,9 +2080,9 @@ class AppTextAr extends AppText {
   String supportOwnerPostponeAnswer(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
-          'غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.',
+          'غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.',
       'other':
-          'غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.',
+          'غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.',
     });
     return '$_temp0';
   }
@@ -2106,7 +2100,7 @@ class AppTextAr extends AppText {
   String supportOwnerQuoteAnswer(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
-          'افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.',
+          'افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويردّ عليكِ بعرض في المحادثة.',
       'other':
           'افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.',
     });
@@ -2120,7 +2114,7 @@ class AppTextAr extends AppText {
   String supportOwnerTransferAnswer(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
-          'لا. اعّرست يسجّل ما دفعتِه وما بقي عليك فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.',
+          'لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.',
       'other':
           'لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.',
     });
@@ -2195,7 +2189,7 @@ class AppTextAr extends AppText {
 
   @override
   String get supportProviderTrackAnswer =>
-      'بعد إرسال الطلب تظهر حالته في صفحة نشاطك. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في الصفحة نفسها.';
+      'بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.';
 
   @override
   String get supportProviderTrackQuestion => 'كيف أتابع طلب الانضمام؟';

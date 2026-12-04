@@ -3,7 +3,7 @@
   "@providerApplyPhotosHelp": {
     "description": "Help below the photo step title in the provider application."
   },
-  "providerApplyOfferingHelp": "خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة عروض أخرى في القسم نفسه.",
+  "providerApplyOfferingHelp": "خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة خدمات أخرى في القسم نفسه.",
   "@providerApplyOfferingHelp": {
     "description": "Help below the priced offering step title."
   },
@@ -93,7 +93,7 @@
   "@providerApplyFavorsDetails": {
     "description": "Example review offering for a favors vendor, details."
   },
-  "providerApplyPhotosHelpByActivity": "ثلاث صور على الأقل من أعمال نشاطك، مثل {example}. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.",
+  "providerApplyPhotosHelpByActivity": "ثلاث صور على الأقل من أعمال نشاطك: {example}. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.",
   "@providerApplyPhotosHelpByActivity": {
     "description": "Photo step help with a suggested subject for the selected activity.",
     "placeholders": {
@@ -103,7 +103,7 @@
       }
     }
   },
-  "providerApplyOfferingHelpByActivity": "{instruction} يكفي عرض واحد بسعره للمراجعة.",
+  "providerApplyOfferingHelpByActivity": "{instruction} تكفي خدمة واحدة بسعرها للمراجعة.",
   "@providerApplyOfferingHelpByActivity": {
     "description": "Priced offering step help with instructions for the selected activity.",
     "placeholders": {
@@ -113,7 +113,7 @@
       }
     }
   },
-  "providerApplyMoreOfferings": "بعد الموافقة يمكنك إضافة عروض في قسمك. تغيير القسم يمر بالمراجعة.",
+  "providerApplyMoreOfferings": "بعد الموافقة يمكنك إضافة خدمات أخرى في قسمك. تغيير القسم بعد الموافقة عن طريق الدعم.",
   "@providerApplyMoreOfferings": {
     "description": "Note beneath the provider application preview about later offerings and category changes."
   },
@@ -189,7 +189,7 @@
   "@providerApplyBeautyOfferingInstruction": {
     "description": "Instructions for describing and pricing the Beauty activity."
   },
-  "providerApplyCoordinationPhotoExample": "صور من المناسبات التي نظّمها فريقك",
+  "providerApplyCoordinationPhotoExample": "صور من المناسبات التي عمل فيها فريقك",
   "@providerApplyCoordinationPhotoExample": {
     "description": "Photo subject example for wedding coordination and security services."
   },

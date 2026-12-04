@@ -246,7 +246,7 @@ abstract class AppText {
   /// Photo subject example for wedding coordination and security services.
   ///
   /// In ar, this message translates to:
-  /// **'صور من المناسبات التي نظّمها فريقك'**
+  /// **'صور من المناسبات التي عمل فيها فريقك'**
   String get providerApplyCoordinationPhotoExample;
 
   /// Prefix for a name or description example in the priced offering step.
@@ -306,7 +306,7 @@ abstract class AppText {
   /// Note beneath the provider application preview about later offerings and category changes.
   ///
   /// In ar, this message translates to:
-  /// **'بعد الموافقة يمكنك إضافة عروض في قسمك. تغيير القسم يمر بالمراجعة.'**
+  /// **'بعد الموافقة يمكنك إضافة خدمات أخرى في قسمك. تغيير القسم بعد الموافقة عن طريق الدعم.'**
   String get providerApplyMoreOfferings;
 
   /// Generic optional details hint when a category has no example.
@@ -318,13 +318,13 @@ abstract class AppText {
   /// Help below the priced offering step title.
   ///
   /// In ar, this message translates to:
-  /// **'خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة عروض أخرى في القسم نفسه.'**
+  /// **'خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة خدمات أخرى في القسم نفسه.'**
   String get providerApplyOfferingHelp;
 
   /// Priced offering step help with instructions for the selected activity.
   ///
   /// In ar, this message translates to:
-  /// **'{instruction} يكفي عرض واحد بسعره للمراجعة.'**
+  /// **'{instruction} تكفي خدمة واحدة بسعرها للمراجعة.'**
   String providerApplyOfferingHelpByActivity(String instruction);
 
   /// Title input in the provider application priced offering step.
@@ -372,7 +372,7 @@ abstract class AppText {
   /// Photo step help with a suggested subject for the selected activity.
   ///
   /// In ar, this message translates to:
-  /// **'ثلاث صور على الأقل من أعمال نشاطك، مثل {example}. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.'**
+  /// **'ثلاث صور على الأقل من أعمال نشاطك: {example}. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.'**
   String providerApplyPhotosHelpByActivity(String example);
 
   /// Instructions for describing and pricing the Product activity.
@@ -2286,7 +2286,7 @@ abstract class AppText {
   /// Next action beneath the registration OTP field for providers.
   ///
   /// In ar, this message translates to:
-  /// **'بعد الرمز تتابع طلب الانضمام.'**
+  /// **'بعد الرمز: طلب الانضمام بخمس خطوات.'**
   String get providerOtpJoiningNext;
 
   /// First row in the provider registration preview.
@@ -2322,7 +2322,7 @@ abstract class AppText {
   /// Heading of the provider registration preview, before the phone code.
   ///
   /// In ar, this message translates to:
-  /// **'بعد رمز واتساب، خمس خطوات'**
+  /// **'بعد رمز التحقق، خمس خطوات'**
   String get providerRegisterStepsTitle;
 
   /// Error under the sign-in when Apple's own sign-in refused (most often no Apple account on the device).
@@ -2478,19 +2478,19 @@ abstract class AppText {
   /// Answer in the role-specific FAQ on the support screen: OwnerInvite.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}'**
+  /// **'{gender, select, female{من حسابي › المشاركون › أضيفي مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}'**
   String supportOwnerInviteAnswer(String gender);
 
   /// Question in the role-specific FAQ on the support screen: OwnerInvite.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{كيف أضيف العريس أو أختي مشاركة؟} other{كيف أضيف العروس أو أخي مشاركًا؟}}'**
-  String supportOwnerInviteQuestion(String gender);
+  /// **'كيف أضيف مشاركًا إلى خطتي؟'**
+  String get supportOwnerInviteQuestion;
 
   /// Answer in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{يراها من له صلاحية المال في خطتك، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{يراها من له صلاحية المال في خطتك، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}'**
+  /// **'{gender, select, female{لا يراها إلا أنتِ ومن أعطيتِه صلاحية المال، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{لا يراها إلا أنت ومن أعطيته صلاحية المال، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}'**
   String supportOwnerMoneyPrivacyAnswer(String gender);
 
   /// Question in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.
@@ -2502,7 +2502,7 @@ abstract class AppText {
   /// Answer in the role-specific FAQ on the support screen: OwnerPostpone.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}'**
+  /// **'{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}'**
   String supportOwnerPostponeAnswer(String gender);
 
   /// Question in the role-specific FAQ on the support screen: OwnerPostpone.
@@ -2514,7 +2514,7 @@ abstract class AppText {
   /// Answer in the role-specific FAQ on the support screen: OwnerQuote.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}'**
+  /// **'{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويردّ عليكِ بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}'**
   String supportOwnerQuoteAnswer(String gender);
 
   /// Question in the role-specific FAQ on the support screen: OwnerQuote.
@@ -2526,7 +2526,7 @@ abstract class AppText {
   /// Answer in the role-specific FAQ on the support screen: OwnerTransfer.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليك فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}'**
+  /// **'{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}'**
   String supportOwnerTransferAnswer(String gender);
 
   /// Question in the role-specific FAQ on the support screen: OwnerTransfer.
@@ -2628,7 +2628,7 @@ abstract class AppText {
   /// Answer in the role-specific FAQ on the support screen: ProviderTrack.
   ///
   /// In ar, this message translates to:
-  /// **'بعد إرسال الطلب تظهر حالته في صفحة نشاطك. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في الصفحة نفسها.'**
+  /// **'بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.'**
   String get supportProviderTrackAnswer;
 
   /// Question in the role-specific FAQ on the support screen: ProviderTrack.

@@ -47,7 +47,7 @@ Details in `docs/qa/README.md`. Never weaken, skip or remove a gate, a test or a
 
 ## Git
 
-- The work is on the branch named in `STATUS.md`. Create a branch only on the owner's explicit request. A Git worktree is allowed for isolated work (owner, 2026-11-30); a throwaway one is detached and removed once its evidence is saved under docs/closure/evidence/. No merge into `main`, no push of `main` and no deploy without the owner's explicit word.
+- The work is on the branch named in `STATUS.md`. Do not create a branch or a worktree. No merge into `main`, no push of `main` and no deploy without the owner's explicit word.
 - Commit or push only when the owner asks, and only after the gates of the touched area pass.
 - Never reset, clean, stash or check out over uncommitted work.
 - At the start of a session run `git status` and `git branch -a --no-merged main`. If anything other than the branch in `STATUS.md` shows up, tell the owner before working.

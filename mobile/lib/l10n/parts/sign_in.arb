@@ -641,7 +641,7 @@
       }
     }
   },
-  "providerRegisterStepsTitle": "بعد رمز واتساب، خمس خطوات",
+  "providerRegisterStepsTitle": "بعد رمز التحقق، خمس خطوات",
   "@providerRegisterStepsTitle": {
     "description": "Heading of the provider registration preview, before the phone code."
   },
@@ -665,7 +665,7 @@
   "@providerRegisterStepReview": {
     "description": "Fifth row in the provider registration preview."
   },
-  "providerOtpJoiningNext": "بعد الرمز تتابع طلب الانضمام.",
+  "providerOtpJoiningNext": "بعد الرمز: طلب الانضمام بخمس خطوات.",
   "@providerOtpJoiningNext": {
     "description": "Next action beneath the registration OTP field for providers."
   }

@@ -130,7 +130,7 @@
   "@providerApplyCoordinationOfferingInstruction": {
     "description": "Instructions for describing and pricing coordination or entry security services."
   },
-  "providerApplyCoordinationPhotoExample": "صور من المناسبات التي نظّمها فريقك",
+  "providerApplyCoordinationPhotoExample": "صور من المناسبات التي عمل فيها فريقك",
   "@providerApplyCoordinationPhotoExample": {
     "description": "Photo subject example for wedding coordination and security services."
   },
@@ -176,7 +176,7 @@
   "@providerApplyMealsPhotoExample": {
     "description": "Photo subject example for the Meals activity."
   },
-  "providerApplyMoreOfferings": "بعد الموافقة يمكنك إضافة عروض في قسمك. تغيير القسم يمر بالمراجعة.",
+  "providerApplyMoreOfferings": "بعد الموافقة يمكنك إضافة خدمات أخرى في قسمك. تغيير القسم بعد الموافقة عن طريق الدعم.",
   "@providerApplyMoreOfferings": {
     "description": "Note beneath the provider application preview about later offerings and category changes."
   },
@@ -184,11 +184,11 @@
   "@providerApplyOfferingDetailsHint": {
     "description": "Generic optional details hint when a category has no example."
   },
-  "providerApplyOfferingHelp": "خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة عروض أخرى في القسم نفسه.",
+  "providerApplyOfferingHelp": "خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة خدمات أخرى في القسم نفسه.",
   "@providerApplyOfferingHelp": {
     "description": "Help below the priced offering step title."
   },
-  "providerApplyOfferingHelpByActivity": "{instruction} يكفي عرض واحد بسعره للمراجعة.",
+  "providerApplyOfferingHelpByActivity": "{instruction} تكفي خدمة واحدة بسعرها للمراجعة.",
   "@providerApplyOfferingHelpByActivity": {
     "description": "Priced offering step help with instructions for the selected activity.",
     "placeholders": {
@@ -226,7 +226,7 @@
   "@providerApplyPhotosHelp": {
     "description": "Help below the photo step title in the provider application."
   },
-  "providerApplyPhotosHelpByActivity": "ثلاث صور على الأقل من أعمال نشاطك، مثل {example}. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.",
+  "providerApplyPhotosHelpByActivity": "ثلاث صور على الأقل من أعمال نشاطك: {example}. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.",
   "@providerApplyPhotosHelpByActivity": {
     "description": "Photo step help with a suggested subject for the selected activity.",
     "placeholders": {
@@ -2252,7 +2252,7 @@
   "@proofTitle": {
     "description": "Title of the step in «طرق الدخول» that sends a WhatsApp code to the account's own number before a way in is tied or untied (D139 (5))."
   },
-  "providerOtpJoiningNext": "بعد الرمز تتابع طلب الانضمام.",
+  "providerOtpJoiningNext": "بعد الرمز: طلب الانضمام بخمس خطوات.",
   "@providerOtpJoiningNext": {
     "description": "Next action beneath the registration OTP field for providers."
   },
@@ -2276,7 +2276,7 @@
   "@providerRegisterStepReview": {
     "description": "Fifth row in the provider registration preview."
   },
-  "providerRegisterStepsTitle": "بعد رمز واتساب، خمس خطوات",
+  "providerRegisterStepsTitle": "بعد رمز التحقق، خمس خطوات",
   "@providerRegisterStepsTitle": {
     "description": "Heading of the provider registration preview, before the phone code."
   },
@@ -2526,7 +2526,7 @@
       }
     }
   },
-  "supportOwnerInviteAnswer": "{gender, select, female{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}",
+  "supportOwnerInviteAnswer": "{gender, select, female{من حسابي › المشاركون › أضيفي مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}",
   "@supportOwnerInviteAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerInvite.",
     "placeholders": {
@@ -2536,17 +2536,11 @@
       }
     }
   },
-  "supportOwnerInviteQuestion": "{gender, select, female{كيف أضيف العريس أو أختي مشاركة؟} other{كيف أضيف العروس أو أخي مشاركًا؟}}",
+  "supportOwnerInviteQuestion": "كيف أضيف مشاركًا إلى خطتي؟",
   "@supportOwnerInviteQuestion": {
-    "description": "Question in the role-specific FAQ on the support screen: OwnerInvite.",
-    "placeholders": {
-      "gender": {
-        "type": "String",
-        "description": "Reader form: female or male."
-      }
-    }
+    "description": "Question in the role-specific FAQ on the support screen: OwnerInvite."
   },
-  "supportOwnerMoneyPrivacyAnswer": "{gender, select, female{يراها من له صلاحية المال في خطتك، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{يراها من له صلاحية المال في خطتك، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}",
+  "supportOwnerMoneyPrivacyAnswer": "{gender, select, female{لا يراها إلا أنتِ ومن أعطيتِه صلاحية المال، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{لا يراها إلا أنت ومن أعطيته صلاحية المال، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}",
   "@supportOwnerMoneyPrivacyAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.",
     "placeholders": {
@@ -2560,7 +2554,7 @@
   "@supportOwnerMoneyPrivacyQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: OwnerMoneyPrivacy."
   },
-  "supportOwnerPostponeAnswer": "{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}",
+  "supportOwnerPostponeAnswer": "{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}",
   "@supportOwnerPostponeAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerPostpone.",
     "placeholders": {
@@ -2580,7 +2574,7 @@
       }
     }
   },
-  "supportOwnerQuoteAnswer": "{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}",
+  "supportOwnerQuoteAnswer": "{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويردّ عليكِ بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}",
   "@supportOwnerQuoteAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerQuote.",
     "placeholders": {
@@ -2594,7 +2588,7 @@
   "@supportOwnerQuoteQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: OwnerQuote."
   },
-  "supportOwnerTransferAnswer": "{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليك فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}",
+  "supportOwnerTransferAnswer": "{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}",
   "@supportOwnerTransferAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerTransfer.",
     "placeholders": {
@@ -2674,7 +2668,7 @@
   "@supportProviderSettingsSubtitle": {
     "description": "Summary of the help entry in provider settings."
   },
-  "supportProviderTrackAnswer": "بعد إرسال الطلب تظهر حالته في صفحة نشاطك. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في الصفحة نفسها.",
+  "supportProviderTrackAnswer": "بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.",
   "@supportProviderTrackAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: ProviderTrack."
   },

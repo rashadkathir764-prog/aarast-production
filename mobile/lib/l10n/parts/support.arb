@@ -1,15 +1,9 @@
 {
-  "supportOwnerInviteQuestion": "{gender, select, female{كيف أضيف العريس أو أختي مشاركة؟} other{كيف أضيف العروس أو أخي مشاركًا؟}}",
+  "supportOwnerInviteQuestion": "كيف أضيف مشاركًا إلى خطتي؟",
   "@supportOwnerInviteQuestion": {
-    "description": "Question in the role-specific FAQ on the support screen: OwnerInvite.",
-    "placeholders": {
-      "gender": {
-        "type": "String",
-        "description": "Reader form: female or male."
-      }
-    }
+    "description": "Question in the role-specific FAQ on the support screen: OwnerInvite."
   },
-  "supportOwnerInviteAnswer": "{gender, select, female{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}",
+  "supportOwnerInviteAnswer": "{gender, select, female{من حسابي › المشاركون › أضيفي مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}",
   "@supportOwnerInviteAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerInvite.",
     "placeholders": {
@@ -29,7 +23,7 @@
       }
     }
   },
-  "supportOwnerPostponeAnswer": "{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}",
+  "supportOwnerPostponeAnswer": "{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}",
   "@supportOwnerPostponeAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerPostpone.",
     "placeholders": {
@@ -43,7 +37,7 @@
   "@supportOwnerTransferQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: OwnerTransfer."
   },
-  "supportOwnerTransferAnswer": "{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليك فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}",
+  "supportOwnerTransferAnswer": "{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}",
   "@supportOwnerTransferAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerTransfer.",
     "placeholders": {
@@ -57,7 +51,7 @@
   "@supportOwnerMoneyPrivacyQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: OwnerMoneyPrivacy."
   },
-  "supportOwnerMoneyPrivacyAnswer": "{gender, select, female{يراها من له صلاحية المال في خطتك، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{يراها من له صلاحية المال في خطتك، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}",
+  "supportOwnerMoneyPrivacyAnswer": "{gender, select, female{لا يراها إلا أنتِ ومن أعطيتِه صلاحية المال، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{لا يراها إلا أنت ومن أعطيته صلاحية المال، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}",
   "@supportOwnerMoneyPrivacyAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.",
     "placeholders": {
@@ -71,7 +65,7 @@
   "@supportOwnerQuoteQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: OwnerQuote."
   },
-  "supportOwnerQuoteAnswer": "{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}",
+  "supportOwnerQuoteAnswer": "{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويردّ عليكِ بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}",
   "@supportOwnerQuoteAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerQuote.",
     "placeholders": {
@@ -85,7 +79,7 @@
   "@supportProviderTrackQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: ProviderTrack."
   },
-  "supportProviderTrackAnswer": "بعد إرسال الطلب تظهر حالته في صفحة نشاطك. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في الصفحة نفسها.",
+  "supportProviderTrackAnswer": "بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.",
   "@supportProviderTrackAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: ProviderTrack."
   },

@@ -37,7 +37,7 @@ void main() {
     expect(find.byType(TextField), findsNWidgets(2));
     expect(find.textContaining('كلمة المرور'), findsNothing);
     // The five joining steps that follow the code.
-    expect(find.text('بعد رمز واتساب، خمس خطوات'), findsOneWidget);
+    expect(find.text('بعد رمز التحقق، خمس خطوات'), findsOneWidget);
     for (final step in [
       'النشاط ونوعه',
       'مكان العمل',

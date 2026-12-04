@@ -90,7 +90,7 @@ class SupportScreen extends StatelessWidget {
 
 List<_Question> _ownerQuestions(BuildContext context) => [
   _Question(
-    question: context.text.supportOwnerInviteQuestion(context.gender),
+    question: context.text.supportOwnerInviteQuestion,
     answer: context.text.supportOwnerInviteAnswer(context.gender),
   ),
   _Question(

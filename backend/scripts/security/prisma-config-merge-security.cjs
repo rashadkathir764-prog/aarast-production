@@ -88,14 +88,26 @@ const V1_RELEASE_PACKAGE_LOCK_SHA256 =
 const V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256 =
   '01f40fc21e705a5aa5e2eb9b56e3d91ef71e98ff6242cdfd871af8e08dfe8dd5';
 // Account sign-in adds exact lock entries for Google, Apple JWTs and SMTP.
-const PINNED_PACKAGE_LOCK_SHA256 =
+const ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256 =
   '366278017296250d2ef9bdaec7a7ec55d5bfd4fe0ca438eba1838b6d892bc3b8';
+// The 2026-12-05 WebSocket security update (closure items NEW-929, NEW-930):
+// engine.io 6.6.13 and socket.io-adapter 2.5.9 (GHSA-v775-f652-7rv6; both
+// widen their ws range), ws 8.23.0 (GHSA-37g9-w4hg-h9qr), websocket-driver
+// 0.8.2 and websocket-extensions 0.2.0 (GHSA-c4gv-fww2-jp3r,
+// GHSA-v36f-rjg3-3v46, GHSA-9g4r-f5gq-qjrr, GHSA-7487-9gcw-9w8w,
+// GHSA-v674-7268-hvqh, GHSA-j7r2-xppq-m353). The advisories were published
+// 2026-12-01..03, so no fix is two weeks old: each is the oldest release that
+// closes its advisories, from the package's usual publisher, with verified
+// registry signatures (`npm audit signatures`). package.json is unchanged.
+const PINNED_PACKAGE_LOCK_SHA256 =
+  '553eab0ac6bfa6166753fe2df5108c401604480a26d9fffe765a0443d6ba6844';
 const PACKAGE_LOCK_LINEAGE = Object.freeze([
   R12B_PACKAGE_LOCK_SHA256,
   R12C_PACKAGE_LOCK_SHA256,
   V1_ASSISTANT_PACKAGE_LOCK_SHA256,
   V1_RELEASE_PACKAGE_LOCK_SHA256,
   V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
+  ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256,
   PINNED_PACKAGE_LOCK_SHA256,
 ]);
 const R12B_MULTER_OVERRIDE = '2.2.0';
@@ -1093,6 +1105,7 @@ async function runCli({
 }
 
 module.exports = {
+  ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256,
   PACKAGE_LOCK_LINEAGE,
   V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
   PINNED_DEEPMERGE_INTEGRITY,

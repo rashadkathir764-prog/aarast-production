@@ -16,7 +16,7 @@ For every AI agent working on Aarast (Flutter app in `mobile/`, NestJS + Prisma 
 - Touch only what the task needs. Never remove a function while simplifying: check its callers first.
 - No new audit, redesign, roadmap, screen or feature unless the owner asks for it.
 - Do not invent a business rule (money, permission, sensitive operation). Write the question under «ينتظر رشاد» in `STATUS.md` and go on with what does not depend on it.
-- No new plan, report, inventory or log files. Progress replaces the matching lines in `STATUS.md` (it stays under 60 lines). A decision is one line in `DECISIONS.md`.
+- No new plan, report, inventory or log files. Progress replaces the matching lines in `STATUS.md` (it stays under 60 lines). A decision is one line in `DECISIONS.md`. One exception until the closure program ends (D155): its registry, plans and evidence live in `docs/closure/`, then the folder moves to `docs/archive/`.
 
 ## Done means
 
@@ -59,7 +59,7 @@ Details in `docs/qa/README.md`. Never weaken, skip or remove a gate, a test or a
 - Backend code that crosses a context uses only the owning context's public contract: no foreign Prisma access, no deep import, no `forwardRef()`, no project-owned `@Global()`. Prisma access for a context lives in its own `infrastructure/`.
 - Mobile: no new boundary-baseline entry and no cross-area `part`.
 - Published migrations are never edited.
-- The 2026-08 and 2026-09 files under `docs/superpowers/` are fixtures pinned by the architecture gates. Do not read them for direction and do not delete them.
+- The 2026-08 and 2026-09 files under `docs/superpowers/` are fixtures pinned by the architecture gates. Do not read them for direction and do not delete them. Their copies in `docs/closure/sources/` are read as evidence, never as direction (D155); the original architecture spec is the binding reference (D154).
 
 ## Product limits
 

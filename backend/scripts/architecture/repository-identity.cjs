@@ -25,7 +25,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const COMMIT = /^[0-9a-f]{40}$/u;
-const MAX_INVENTORY_ROWS = 4096;
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const STATUS_BY_DIFF = Object.freeze({ M: ' M', D: ' D', A: '??' });
 
@@ -151,10 +150,20 @@ function workingTreeInventory(repositoryRoot, baseCommit, executeGit = execFileS
     if (!status) throw identityError(`unsupported working-tree status ${JSON.stringify(tracked[index])} for ${tracked[index + 1]}`);
     record(status, tracked[index + 1]);
   }
-  for (const relative of parseNulSeparated(runGit(repositoryRoot, ['ls-files', '--others', '--exclude-standard', '-z'], executeGit))) {
-    record('??', relative);
+  const untracked = parseNulSeparated(runGit(repositoryRoot, ['ls-files', '--others', '--exclude-standard', '-z'], executeGit));
+  for (const relative of untracked) record('??', relative);
+  // The overlay is bounded by the repository itself: every ' M' and ' D' row
+  // names a file of the base tree, every added row a file of the current tree,
+  // every untracked row one untracked file. A fixed row count cannot bound it,
+  // because the overlay against an immutable base grows with every legitimate
+  // change (the 4096 that stood here was crossed by ordinary work in 2026-12).
+  // More rows than the repository holds is malformed output and fails closed;
+  // the output itself stays capped by MAX_OUTPUT_BYTES.
+  const baseFiles = parseNulSeparated(runGit(repositoryRoot, ['ls-tree', '-r', '--name-only', '-z', baseCommit], executeGit));
+  const currentFiles = parseNulSeparated(runGit(repositoryRoot, ['ls-files', '-z'], executeGit));
+  if (rows.size > baseFiles.length + currentFiles.length + untracked.length) {
+    throw identityError('working-tree inventory is unbounded');
   }
-  if (rows.size > MAX_INVENTORY_ROWS) throw identityError('working-tree inventory is unbounded');
   return [...rows.entries()]
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
     .map(([relative, status]) => ({ status, path: relative }));
@@ -168,7 +177,6 @@ function verifyRepositoryIdentity(repositoryRoot, baseCommit) {
 }
 
 module.exports = {
-  MAX_INVENTORY_ROWS,
   assertBaseCommitReachable,
   resolveRepositoryRoot,
   verifyRepositoryIdentity,

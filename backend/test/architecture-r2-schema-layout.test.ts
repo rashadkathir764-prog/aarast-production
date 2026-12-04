@@ -193,6 +193,10 @@ test('active executable and documentation readers contain no retired single-file
     'docs/superpowers/plans/2026-08-12-modular-monolith-r1-platform-shared-kernel.md',
     'docs/superpowers/plans/2026-08-13-modular-monolith-r2-prisma-schema.md',
     'docs/superpowers/specs/2026-08-13-modular-monolith-r2-prisma-schema-design.md',
+    // The closure audit's fate-map row for the spec's line 531: it records
+    // that the single file was dissolved and how that was verified (owner,
+    // 2026-12-05). This one file only, not its folder.
+    'docs/closure/evidence/spec-fate-maps/prisma.md',
   ]);
   const stale: string[] = [];
 

@@ -98,6 +98,40 @@ function npmRun(cwd: string, script: string): { status: number | null; output: s
   return { status: result.status, output: `${result.stdout}${result.stderr}` };
 }
 
+// The overlay against the immutable base grows with every legitimate change,
+// so its bound is the repository's own size, never a fixed row count: rows
+// beyond the base tree plus the current tree are malformed output.
+test('the working-tree inventory is bounded by the repository, not by a fixed row count', () => {
+  const sha = 'a'.repeat(40);
+  const names = (prefix: string, count: number) => Array.from({ length: count }, (_, index) => `${prefix}/${index}.md`);
+  const fakeGit = (tracked: string[], untracked: string[], baseFiles: string[], currentFiles: string[]) =>
+    (_command: string, args: string[]) => {
+      if (args[0] === 'diff') return tracked.map((entry) => `${entry}\u0000`).join('');
+      if (args[0] === 'ls-files' && args.includes('--others')) return untracked.map((entry) => `${entry}\u0000`).join('');
+      if (args[0] === 'ls-files') return currentFiles.map((entry) => `${entry}\u0000`).join('');
+      if (args[0] === 'ls-tree') return baseFiles.map((entry) => `${entry}\u0000`).join('');
+      throw new Error(`unexpected git ${args.join(' ')}`);
+    };
+  const base = names('base', 10);
+  const added = names('docs/closure/evidence', 5000);
+
+  // A legitimate overlay larger than any fixed constant passes in full.
+  const rows = identity.workingTreeInventory('/repo', sha, fakeGit(
+    added.flatMap((entry) => ['A', entry]), ['scratch.txt'], base, [...base, ...added],
+  ));
+  assert.equal(rows.length, 5001);
+  assert.deepEqual(rows[0], { status: '??', path: 'docs/closure/evidence/0.md' });
+
+  // More rows than the base and current trees together hold fails closed.
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    names('ghost', 30).flatMap((entry) => ['M', entry]), [], names('base', 5), names('base', 5),
+  )), /working-tree inventory is unbounded/u);
+
+  // Every row is still a safe, unique repository path.
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(['A', '../escape.md'], [], base, base)), /unsafe/u);
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(['A', 'x.md'], ['x.md'], base, [...base, 'x.md'])), /duplicated/u);
+});
+
 describe('governance portability', () => {
   let scratch = '';
   let clone = '';

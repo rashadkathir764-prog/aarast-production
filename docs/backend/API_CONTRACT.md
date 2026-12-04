@@ -1902,16 +1902,10 @@ Protected routes:
 - `PATCH /api/v1/tasks/:id/assign`
 - `PATCH /api/v1/tasks/:id`
 - `DELETE /api/v1/tasks/:id`
-- `POST /api/v1/wedding-plans/:weddingPlanId/tasks/shift-due-dates` `{ days }`
-  (V1 checklist 4.13, the plan's owner or partner, who see every task,
-  `-730..730`, not `0`): the wedding
-  moved, so the plan's `TODO`/`IN_PROGRESS` tasks with a due date move by
-  `days` (due date and reminder together, one statement); done, cancelled
-  and undated tasks keep theirs. Returns `{ shifted }`. The app offers it
-  right after the owner changes the wedding date; payment schedules and
-  bookings never move on their own. The move is relative, so the app sends
-  one `X-Client-Request-Id` for every try of one move, and a retry after a
-  lost answer is answered with the first answer (RA-BE-71).
+- There is no stand-alone route that shifts a plan's task dates (D148: the
+  former `POST .../tasks/shift-due-dates` was removed; it moved tasks private
+  to another account). A postponed wedding moves its open tasks inside
+  `PATCH /api/v1/wedding-plans/:id` with `moveOpenTasks: true`.
 
 Create request:
 
@@ -2497,9 +2491,9 @@ timeline; reading, changing, assigning or editing its checklist by id is
 /api/v1/tasks/:id` with `isPrivate: false` shares it; a shared task never
 becomes private (`400 TASK_PRIVACY_AT_CREATION_ONLY`). A private task is
 assigned only to its own account (`400 TASK_PRIVATE_ASSIGNMENT`), reminds
-only that account, and writes no contribution-history event. Moving the
-plan's task dates moves private tasks too, but `shifted` counts only the
-tasks the caller sees. `GET .../tasks/summary` gains `canKeepPrivateTask`.
+only that account, and writes no contribution-history event. A postponed
+wedding (`moveOpenTasks`) moves the plan's open task dates, private tasks
+included. `GET .../tasks/summary` gains `canKeepPrivateTask`.
 Deleting an account deletes its private costs (with their payments,
 schedules and receipts) and private tasks in other plans.
 
@@ -4616,7 +4610,6 @@ configuration, and smoke checks.
 | POST | `/api/v1/wedding-plans/:weddingPlanId/quote-requests` | `marketplace.createQuoteRequest` | 🔒 |
 | GET | `/api/v1/wedding-plans/:weddingPlanId/tasks` | `tasks.findForPlan` | 🔒 |
 | POST | `/api/v1/wedding-plans/:weddingPlanId/tasks` | `tasks.create` | 🔒 |
-| POST | `/api/v1/wedding-plans/:weddingPlanId/tasks/shift-due-dates` | `tasks.shiftDueDates` | 🔒 |
 | GET | `/api/v1/wedding-plans/:weddingPlanId/tasks/summary` | `tasks.summary` | 🔒 |
 | GET | `/api/v1/wedding-plans/:weddingPlanId/timeline` | `timeline.getForPlan` | 🔒 |
 | GET | `/api/v1/wedding-plans/active` | `wedding-plans.findActive` | 🔒 |

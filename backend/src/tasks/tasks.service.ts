@@ -81,7 +81,6 @@ import {
   listLiveTasksForSummary,
   lockChecklistItemForUpdate,
   lockTaskForUpdate,
-  shiftOpenTaskDates,
   updateChecklistItem,
   updateTask,
 } from '../modules/tasks/infrastructure/task-work.repository';
@@ -248,41 +247,6 @@ export class TasksService {
     // it, and the reminder steps tell the assignee and the owner in time).
 
     return this.toResponse(task, true, seesMoney);
-  }
-
-  /**
-   * The wedding moved (V1 checklist 4.13): the owner moves the plan's open
-   * dated tasks by the same number of days. The app asks first; nothing
-   * moves on its own when the date changes.
-   */
-  async shiftOpenDueDates(
-    currentUser: AuthenticatedUser,
-    weddingPlanId: string,
-    days: number,
-  ): Promise<{ shifted: number }> {
-    if (!Number.isInteger(days) || days === 0) {
-      throw new BadRequestException("days must be a whole number of days other than 0");
-    }
-    const shifted = await runSerializableTransaction(this.prisma, async (tx) => {
-      // RA-BE-116: every open task by any number of days is for whoever
-      // manages the tasks (RA-BE-69: not the owner and the partner only).
-      // The wedding's move carries its tasks itself, with the right that
-      // moves the date (`moveOpenTasks` on the plan's save).
-      await this.permissions.assertTaskManageableInTransaction(
-        tx,
-        weddingPlanId,
-        currentUser,
-      );
-      // RA-BE-182: from today in Sana'a on, as the wedding's own move.
-      return shiftOpenTaskDates(
-        tx,
-        weddingPlanId,
-        days,
-        currentUser.id,
-        startOfRiyadhDay(),
-      );
-    });
-    return { shifted };
   }
 
   async findForPlan(

@@ -5,10 +5,10 @@ import { test, type TestContext } from "node:test";
 import { BadRequestException } from "@nestjs/common";
 import { WeddingPlanStatus } from "@prisma/client";
 import { WeddingPlansService } from "../src/wedding-plans/wedding-plans.service";
-import { TasksService } from "../src/tasks/tasks.service";
 import {
   collaborationHistory,
   collaborationPermissions,
+  ownerPorts,
   planningOwnerPorts,
 } from "./support/owner-ports";
 
@@ -142,8 +142,7 @@ test("moving the wedding moves only the open tasks dated from today, and never b
   assert.ok(shift.values.includes("2027-03-01"));
 });
 
-test("the tasks' own «move them» follows the same rule", async (t) => {
-  pinClock(t);
+test("the tasks port's shift (the one the wedding's move calls) follows the same rule", async () => {
   const statements: Statement[] = [];
   const tx = {
     $queryRaw: async (strings: readonly string[], ...values: unknown[]) => {
@@ -151,19 +150,14 @@ test("the tasks' own «move them» follows the same rule", async (t) => {
       return [];
     },
   };
-  const tasks = Object.create(TasksService.prototype) as any;
-  tasks.prisma = {
-    $transaction: async (work: (client: any) => Promise<unknown>) => work(tx),
-  };
-  tasks.permissions = {
-    assertTaskManageableInTransaction: async () => ({
-      plan: storedPlan,
-      isOwner: true,
-      sharedMember: null,
-    }),
-  };
 
-  await tasks.shiftOpenDueDates(owner, planId, -10);
+  await ownerPorts.tasks.shiftOpenTaskDatesInTransaction(
+    tx as any,
+    planId,
+    -10,
+    ownerUserId,
+    new Date("2027-02-28T21:00:00.000Z"),
+  );
 
   const shift = shiftOf(statements, "WeddingTask");
   assert.match(shift.sql, /"dueDate" >= \?::timestamp/);

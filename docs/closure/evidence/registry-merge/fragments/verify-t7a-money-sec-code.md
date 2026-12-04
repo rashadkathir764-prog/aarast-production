@@ -601,7 +601,7 @@
 - السبب الجذري: الحارس الوحيد `assertTaskManageableInTransaction`، والاستعلام بلا مرشّح مشارك ولا مرشّح خاص.
 - الحل الجذري: يُحصر المسار في صاحب الخطة والشريكين، أو يُرشَّح بـ`privateToUserId IS NULL OR = actor` ونطاق المشارك.
 - الدليل: 2026-11-30 على 05b3ca83c (قراءة): `tasks.service.ts:271-275` يطلب حق المهام وحده، والتعليق `:267-270` (RA-BE-116) يقول إن تحريك كل المهام لمن يدير المهام؛ و`task-work.repository.ts:318-320` `WHERE "weddingPlanId" = … AND "dueDate" >= … AND "status" IN ('TODO','IN_PROGRESS')` بلا `privateToUserId`. فمهمة خاصة لحساب آخر، وهي «غير موجودة» له في كل مسار آخر (`tasks.service.ts:991-993`)، تتحرك. ما يحدّ الوصول: لا نداء لهذا المسار في التطبيق (CODE-07)، فيلزم طلب مباشر للواجهة. لم يُشغَّل مثال.
-- إثبات الإغلاق: عضو FAMILY بحق المهام يرسل `POST /api/v1/wedding-plans/:weddingPlanId/tasks/shift-due-dates {"days":730}`: يرد 403، أو يحرك مهامه وحدها، ومهمة خاصة لغيره لا تتحرك.
+- إثبات الإغلاق: عضو FAMILY بحق المهام يرسل `POST …/wedding-plans/:weddingPlanId/tasks/shift-due-dates {"days":730}`: يرد 403، أو يحرك مهامه وحدها، ومهمة خاصة لغيره لا تتحرك.
 - المرحلة: P-LIVE
 - معيار القبول: لا مسار يغيّر مهمة خاصة لحساب آخر.
 - حالة الوكيل: wrong-logic

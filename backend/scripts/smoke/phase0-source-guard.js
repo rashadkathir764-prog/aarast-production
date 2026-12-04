@@ -138,7 +138,6 @@ const managedCommandArguments = new Map([
   ['smoke:events', 'events-smoke.ts'],
   ['smoke:cost-receipts', 'cost-receipts-smoke.js'],
   ['smoke:phone-change', 'phone-change-smoke.js'],
-  ['smoke:task-shift', 'task-shift-smoke.js'],
   ['smoke:plan-partner', 'plan-partner-smoke.js'],
   ['smoke:assistant', 'assistant-smoke.js'],
   ['smoke:assistant-report', 'assistant-report-smoke.ts'],

@@ -52,7 +52,6 @@ const smokeScripts = [
   ['smoke:events', 'events-smoke.ts', ['ts-node/register']],
   ['smoke:cost-receipts', 'cost-receipts-smoke.js'],
   ['smoke:phone-change', 'phone-change-smoke.js'],
-  ['smoke:task-shift', 'task-shift-smoke.js'],
   ['smoke:plan-partner', 'plan-partner-smoke.js'],
   ['smoke:assistant', 'assistant-smoke.js'],
   ['smoke:assistant-report', 'assistant-report-smoke.ts', ['ts-node/register']],

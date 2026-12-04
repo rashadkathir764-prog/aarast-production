@@ -165,7 +165,6 @@ test("HTTP smokes leave through the grace: they ask, then run the purge; none er
     "phone-change-smoke.js",
     "plan-partner-smoke.js",
     "quote-stability-smoke.js",
-    "task-shift-smoke.js",
   ]) {
     const source = readFileSync(join(smokeDir, fileName), "utf8");
     assert.match(source, /require\('\.\/account-grace'\)/, fileName);

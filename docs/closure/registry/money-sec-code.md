@@ -298,14 +298,15 @@
 ### SEC-06: مساعد بحق المهام يحرّك كل مهام الخطة المفتوحة، والخاصة منها
 - الجزء: الأمان والخصوصية
 - الخطورة: متوسطة
-- الحالة: مفتوحة ومؤكدة
+- الحالة: أُصلحت ولم يكتمل التحقق
 - حالة الإنتاج: قائمة في الإنتاج
 - المصدر: sources/agent-reports/sec.txt (السطر 33)
 - الملفات: `backend/src/tasks/tasks.service.ts:258-285`؛ `backend/src/modules/tasks/infrastructure/task-work.repository.ts:313-321`؛ `backend/src/tasks/tasks.controller.ts:50`
 - السبب الجذري: الحارس الوحيد `assertTaskManageableInTransaction`، والاستعلام بلا مرشّح مشارك ولا مرشّح خاص.
 - الحل الجذري: يُحصر المسار في صاحب الخطة والشريكين، أو يُرشَّح بـ`privateToUserId IS NULL OR = actor` ونطاق المشارك.
 - الدليل: 2026-11-30 على 05b3ca83c (قراءة): `tasks.service.ts:271-275` يطلب حق المهام وحده، والتعليق `:267-270` (RA-BE-116) يقول إن تحريك كل المهام لمن يدير المهام؛ و`task-work.repository.ts:318-320` `WHERE "weddingPlanId" = … AND "dueDate" >= … AND "status" IN ('TODO','IN_PROGRESS')` بلا `privateToUserId`. فمهمة خاصة لحساب آخر، وهي «غير موجودة» له في كل مسار آخر (`tasks.service.ts:991-993`)، تتحرك. ما يحدّ الوصول: لا نداء لهذا المسار في التطبيق (CODE-07)، فيلزم طلب مباشر للواجهة. لم يُشغَّل مثال.
-- إثبات الإغلاق: عضو FAMILY بحق المهام يرسل `POST /api/v1/wedding-plans/:weddingPlanId/tasks/shift-due-dates {"days":730}`: يرد 403، أو يحرك مهامه وحدها، ومهمة خاصة لغيره لا تتحرك.
+- الإصلاح: 2026-12-05 (D148، DEC-13) في شجرة العمل، دون commit بعد: حُذف المسار `POST …/wedding-plans/:weddingPlanId/tasks/shift-due-dates` ودالته `shiftDueDates` في `tasks.controller.ts`، و`TasksService.shiftOpenDueDates`، و`ShiftTaskDatesDto`، وسكربت الدخان `task-shift-smoke.js` مع سطره في `package.json` و`all-smoke.js` و`phase0-source-guard.js` و`docs/SCRIPTS.md`. بقيت `shiftOpenTaskDates` (تأجيل العرس `moveOpenTasks`). الاختبار: `backend/test/http-routes-task-shift-removed.test.ts` («POST tasks/shift-due-dates is not a route: a signed-in owner gets 404 and nothing is called» و«the tasks service no longer has a stand-alone shift of every open task»)، وبقي `backend/test/wedding-date-move.test.ts` يثبت أن تأجيل العرس ينقل المهام المفتوحة. تنبيه: دالة تأجيل العرس نفسها تحرك المهام الخاصة لغير المؤجِّل أيضًا (سلوك صحيح بنص DEC-13).
+- إثبات الإغلاق: عضو FAMILY بحق المهام يرسل `POST …/wedding-plans/:weddingPlanId/tasks/shift-due-dates {"days":730}`: يرد 403، أو يحرك مهامه وحدها، ومهمة خاصة لغيره لا تتحرك.
 - المرحلة: P-LIVE
 - معيار القبول: لا مسار يغيّر مهمة خاصة لحساب آخر.
 - حالة الوكيل: wrong-logic
@@ -551,6 +552,7 @@
 - السبب الجذري: لا شيء يفحص وجود من ينادي.
 - الحل الجذري: بعد موافقة رشاد يُحذف كل مسار مع خدماته واختباراته، أو يُوصل.
 - الدليل: 2026-11-30 على 05b3ca83c: المسارات `POST /api/v1/auth/logout-all` (`auth.controller.ts:406`) و`POST …/tasks/shift-due-dates` (`tasks.controller.ts:50`) و`GET /admin/reports/overview` (`admin.controller.ts:75`) ما زالت موجودة، و`grep -rn "logout-all\|shift-due-dates\|reports/overview"` في `mobile/lib` و`admin-web/src` لا يجد إلا `getReportOverview` في `admin-web/src/features/dashboard/api.ts:61`، وهذه لا يناديها أحد. ولم أُعد فحص بقية القائمة واحدًا واحدًا.
+- الإصلاح: 2026-12-05 (D148، DEC-13) جزئي، في شجرة العمل دون commit بعد: حُذف من القائمة مسار `POST …/tasks/shift-due-dates` وحده، بالاختبار `backend/test/http-routes-task-shift-removed.test.ts`. بقية المسارات (`logout-all` و`/admin/reports/overview` و`me.controller.ts` وغيرها) لم تُقرَّر بعد، فالبند يبقى مفتوحًا.
 - إثبات الإغلاق: الفحص نفسه لا يجد مسارًا بلا من ينادي.
 - المرحلة: P-ARCH
 - معيار القبول: قائمة المسارات بلا نداء فارغة، أو كل مسار فيها موافق عليه بقرار.

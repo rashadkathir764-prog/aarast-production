@@ -2,16 +2,20 @@
 # Puts the previous release back on the host (RA-OP-05).
 # Usage: rollback.sh <ops-bucket> [release-sha]
 # Without a sha it returns to /opt/aarast/previous-release, which deploy.sh
-# records before it switches. deploy.sh keeps that release's tree and images.
+# records before it switches. After a healthy deploy, deploy.sh keeps that
+# release's tree and images by name (release_prune_releases, D143); a deploy
+# that is not healthy deletes nothing.
 #
-# Code only, and only when the database allows it (RA-BE-146): the database
-# stays as the newer release left it, so before anything starts this reads which
-# migrations the target release does not know and refuses the rollback when
-# any of them drops, renames or tightens something the older code still uses,
-# or adds an enum value it cannot read. Migrations are not only additions. A
-# refused rollback is answered by a fix on top of the newer release, or by
-# restore.sh with the pre-deploy dump deploy.sh took (the data written since is
-# lost; docs/handover/OPERATIONS.md).
+# Code only, and the data is kept (D143): the database stays as the newer
+# release left it, so nothing written since the deploy is lost. That is safe
+# only when the database allows it (RA-BE-146): before anything starts this
+# reads which migrations the target release does not know and refuses the
+# rollback when any of them drops, renames or tightens something the older code
+# still uses, or adds an enum value it cannot read. Migrations are not only
+# additions. A refused rollback is answered by a fix on top of the newer
+# release (fix forward). restore.sh is not a way back for code: it is for
+# corrupted data only, and the data written since the deploy is exported first
+# (docs/handover/OPERATIONS.md).
 set -euo pipefail
 ops_bucket=${1:?ops bucket}
 here=$(cd "$(dirname "$0")" && pwd)

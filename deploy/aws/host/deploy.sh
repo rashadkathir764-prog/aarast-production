@@ -57,18 +57,16 @@ cat >/etc/cron.d/aarast-base-backup <<CRON
 CRON
 chmod 0644 /etc/cron.d/aarast-base-backup
 
-# Keep the two newest release trees and their images: the live one and the
-# one rollback.sh can return to.
-ls -1dt /opt/aarast/releases/*/ | tail -n +3 | while read -r old; do
-  old_sha=$(basename "$old")
-  rm -rf "$old"
-  docker image rm "aarast-backend:$old_sha" "aarast-admin-web:$old_sha" \
-    "aarast-public-site:$old_sha" "aarast-openwa-link:$old_sha" >/dev/null 2>&1 || true
-done
-docker builder prune -f --filter until=72h >/dev/null 2>&1 || true
-
 if ! release_wait_healthy; then
-  echo "FAIL: release $release is not healthy; rollback.sh puts back ${previous:-the previous release}" >&2
+  echo "FAIL: release $release is not healthy; rollback.sh puts back ${previous:-the previous release}. Nothing was deleted." >&2
   exit 1
 fi
+
+# Only a healthy release prunes (D143): a failed one deletes nothing, so what
+# rollback.sh needs is still there. Kept by name, never by age: the new release
+# and the one rollback.sh reads from /opt/aarast/previous-release (the live one
+# before this deploy, or the earlier one when the same release is redeployed).
+keep_previous=$(cat /opt/aarast/previous-release 2>/dev/null || true)
+release_prune_releases /opt/aarast/releases "$release" "$keep_previous"
+docker builder prune -f --filter until=72h >/dev/null 2>&1 || true
 echo "PASS: release $release is live"

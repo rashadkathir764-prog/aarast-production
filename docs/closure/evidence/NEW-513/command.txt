@@ -20,3 +20,17 @@ run.sh writes its folders A, B and C next to itself; delete them afterwards.
 Not shown by this run: the real mtimes on the host. The tree's date is the time its tar was extracted
 (checked with GNU tar 1.35: the extracted folder takes the extraction time, not the commit time).
 Reading the host is two commands: ls -1dt /opt/aarast/releases/*/ and cat /opt/aarast/previous-release.
+
+2026-12-05, after the fix (D143, DEC-36). Local only, no server, no Docker.
+deploy.sh no longer keeps "the two newest" by mtime. release-lib.sh has release_prune_releases <releases-dir> <keep-sha>...,
+which keeps the named releases and removes the tree and the images of every other release folder (the <sha>-images
+folders are left to the EXIT trap). deploy.sh calls it once, after release_wait_healthy succeeded, with the new release and the
+content of /opt/aarast/previous-release; a release that is not healthy exits before it and deletes nothing.
+result-after.txt is the same run.sh with one change: cleanup.sh is replaced by a script that sources
+deploy/aws/host/release-lib.sh, defines docker() as an echo, and calls release_prune_releases "$R" <keep>, with keep = new + a3e6fe82d
+in case A, and a3e6fe82d + new in cases B and C (the release that was live before the deploy is the previous one).
+Case A now keeps a3e6fe82d, so the rollback.sh:27 test finds its tree ("tree present"); only the fake older release 7f05dd2d6 is pruned.
+Cases B and C prune nothing (before: the live or the previous tree was deleted).
+Still not shown: the real host. After the owner's next deploy: ls -1dt /opt/aarast/releases/*/ must list the new release and
+the one in /opt/aarast/previous-release, and docker image ls aarast-backend must list both tags.
+Tests: deploy/aws/release-contract.test.mjs, the "NEW-513" tests.

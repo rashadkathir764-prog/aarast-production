@@ -640,5 +640,33 @@
         "description": "Whose plan is kept: bride, or groom."
       }
     }
+  },
+  "providerRegisterStepsTitle": "بعد رمز واتساب، خمس خطوات",
+  "@providerRegisterStepsTitle": {
+    "description": "Heading of the provider registration preview, before the phone code."
+  },
+  "providerRegisterStepBusiness": "النشاط ونوعه",
+  "@providerRegisterStepBusiness": {
+    "description": "First row in the provider registration preview."
+  },
+  "providerRegisterStepLocation": "مكان العمل",
+  "@providerRegisterStepLocation": {
+    "description": "Second row in the provider registration preview."
+  },
+  "providerRegisterStepPhotos": "صور من أعمال النشاط",
+  "@providerRegisterStepPhotos": {
+    "description": "Third row in the provider registration preview."
+  },
+  "providerRegisterStepOffering": "الخدمة وسعرها",
+  "@providerRegisterStepOffering": {
+    "description": "Fourth row in the provider registration preview."
+  },
+  "providerRegisterStepReview": "معاينة الطلب وإرساله للمراجعة",
+  "@providerRegisterStepReview": {
+    "description": "Fifth row in the provider registration preview."
+  },
+  "providerOtpJoiningNext": "بعد الرمز تتابع طلب الانضمام.",
+  "@providerOtpJoiningNext": {
+    "description": "Next action beneath the registration OTP field for providers."
   }
 }

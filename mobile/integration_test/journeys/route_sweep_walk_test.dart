@@ -33,6 +33,7 @@ const _routes = [
   '/providers/favorites',
   '/providers/:providerId',
   '/providers/:providerId/quote',
+  '/providers/:providerId/quote-request',
   '/quotes/:quoteId/conversation',
   '/wedding-plans',
   '/wedding-plans/create',
@@ -45,6 +46,7 @@ const _routes = [
   '/wedding-plans/:planId/guests/attendance',
   '/wedding-plans/:planId/guests/import',
   '/wedding-plans/:planId/guests/invite',
+  '/wedding-plans/:planId/guests/send',
   '/wedding-plans/:planId/guests/view/:guestId',
   '/wedding-plans/:planId/money',
   '/wedding-plans/:planId/money/budget',
@@ -94,6 +96,14 @@ String _fill(String route, Map<String, String> ids) => route.replaceAllMapped(
   (match) => ids[match[1]] ?? (throw StateError('No id for ${match[1]}')),
 );
 
+// These two published links intentionally lead to another screen. Check
+// the exact landing so an unrelated redirect cannot pass by showing text.
+const _redirects = {
+  '/providers/:providerId/quote-request': '/providers/:providerId/quote',
+  '/wedding-plans/:planId/money/costs/:costId/schedules/:scheduleId':
+      '/wedding-plans/:planId/money/costs/:costId',
+};
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -111,6 +121,11 @@ void main() {
           GoRouter.of(find.byType(Navigator).evaluate().first).go(location);
           await walk.settle(seconds: 3);
 
+          final expected = _fill(_redirects[route] ?? route, ids);
+          final landed = walk.currentLocation();
+          if (landed == null || Uri.tryParse(landed)?.path != expected) {
+            walk.fail('فتح $landed بدل $expected');
+          }
           final errorPage = find.byWidgetPredicate(
             (widget) => widget.runtimeType.toString() == 'RouterErrorScreen',
           );

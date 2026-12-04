@@ -172,7 +172,8 @@ Future<void> runParticipantWalk(
     if (p.managesGuests) {
       // D80: the helper reads every guest of the plan; he edits, and reads
       // the number of, only the guests he added.
-      // The header counts the guests («124 ضيف»), as the owner's list.
+      // This tab fetches the guest summary only when it is opened.
+      await walk.waitFor(find.textContaining('124 ضيف'), seconds: 12);
       walk.expectSee('124 ضيف', why: 'عدد ضيوف الخطة كلها (D80)');
       walk.expectSee('أكدوا من 124');
       walk.expectSee('أرقام البقية عند العريس', why: 'يقال له لمن الأرقام');
@@ -217,6 +218,10 @@ Future<void> runParticipantWalk(
   await walk.step('q16_providers', 'المزوّدون', () async {
     await walk.tab('المزوّدون');
     if (p.managesProviders) {
+      // The directory is the landing tab. Check the participant's bookings
+      // in the plan's requests rather than matching a vendor in the directory.
+      if (!await walk.tapText('طلباتي', wait: 3)) return;
+      await walk.waitFor(find.textContaining('قاعة سبأ'), seconds: 12);
       walk.expectNotSee(
         'ما طلبت من أحد بعد',
         why: 'الخطة فيها قاعة وضيافة محجوزة، والمساعد له حق المزودين',

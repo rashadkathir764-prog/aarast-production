@@ -93,6 +93,12 @@ abstract class AppText {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('ar')];
 
+  /// Accessible label and tooltip of the account photo edit button in More.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل صورة الحساب'**
+  String get accountEditPhoto;
+
   /// «حسابي» of a participant, under «اللي سجّلته», when the server counts nothing recorded by them in the open plan. It read «0 شي · تبقى باسمك», a zero promised to be kept.
   ///
   /// In ar, this message translates to:
@@ -158,6 +164,312 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'عاد البند إلى اقتراحات الرئيسية.'**
   String get budgetItemTakenBack;
+
+  /// Example review offering for performers, details.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصف ساعة مع التجهيزات'**
+  String get providerApplyActDetails;
+
+  /// Example review offering for performers, name.
+  ///
+  /// In ar, this message translates to:
+  /// **'فقرة غنائية أو استعراضية'**
+  String get providerApplyActName;
+
+  /// Instructions for describing and pricing the Act activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما نوع الفقرة ومدتها؟ وما التجهيزات التي يشملها السعر؟'**
+  String get providerApplyActOfferingInstruction;
+
+  /// Photo subject example for the Act activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور للفرقة أو من الفقرات التي تقدّمها'**
+  String get providerApplyActPhotoExample;
+
+  /// Instructions for describing and pricing apartments.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل السعر للإيجار أم للبيع؟ وإذا كان للإيجار، ما المدة التي يشملها؟'**
+  String get providerApplyApartmentsOfferingInstruction;
+
+  /// Photo subject example for apartments.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور للشقة وغرفها'**
+  String get providerApplyApartmentsPhotoExample;
+
+  /// Instructions for describing and pricing the Beauty activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الخدمة التي يشملها السعر؟ وهل يشمل أي تجهيز أو زيارة؟'**
+  String get providerApplyBeautyOfferingInstruction;
+
+  /// Photo subject example for the Beauty activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور من نتائج أعمالك'**
+  String get providerApplyBeautyPhotoExample;
+
+  /// Example review offering for vehicle rental, details.
+  ///
+  /// In ar, this message translates to:
+  /// **'أربع ساعات مع سائق'**
+  String get providerApplyCarDetails;
+
+  /// Example review offering for vehicle rental, name.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأجير سيارة للزفاف'**
+  String get providerApplyCarName;
+
+  /// Instructions for describing and pricing the Car activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما مدة التأجير؟ وهل يشمل السعر سائقًا؟'**
+  String get providerApplyCarOfferingInstruction;
+
+  /// Photo subject example for the Car activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور للسيارة من الداخل والخارج'**
+  String get providerApplyCarPhotoExample;
+
+  /// Instructions for describing and pricing coordination or entry security services.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الأعمال التي يشملها السعر؟ وفي أي فترة من المناسبة؟'**
+  String get providerApplyCoordinationOfferingInstruction;
+
+  /// Photo subject example for wedding coordination and security services.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور من المناسبات التي نظّمها فريقك'**
+  String get providerApplyCoordinationPhotoExample;
+
+  /// Prefix for a name or description example in the priced offering step.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلًا: {example}'**
+  String providerApplyExample(String example);
+
+  /// Example review offering for a favors vendor, details.
+  ///
+  /// In ar, this message translates to:
+  /// **'50 قطعة مع التغليف'**
+  String get providerApplyFavorsDetails;
+
+  /// Example review offering for a favors vendor, name.
+  ///
+  /// In ar, this message translates to:
+  /// **'توزيعات للضيوف'**
+  String get providerApplyFavorsName;
+
+  /// Instructions for describing and pricing furniture-home.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل السعر لقطعة واحدة أم لمجموعة؟ وهل يشمل النقل أو التركيب؟'**
+  String get providerApplyFurnitureOfferingInstruction;
+
+  /// Photo subject example for furniture-home.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور لقطع الأثاث المعروضة'**
+  String get providerApplyFurniturePhotoExample;
+
+  /// Example review offering for catering, details.
+  ///
+  /// In ar, this message translates to:
+  /// **'50 وجبة مع التوصيل'**
+  String get providerApplyMealsDetails;
+
+  /// Example review offering for catering, name.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجبات ضيافة'**
+  String get providerApplyMealsName;
+
+  /// Instructions for describing and pricing the Meals activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم وجبة يشمل السعر؟ وهل يشمل التقديم أو التوصيل؟'**
+  String get providerApplyMealsOfferingInstruction;
+
+  /// Photo subject example for the Meals activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور للوجبات وطريقة تقديمها'**
+  String get providerApplyMealsPhotoExample;
+
+  /// Note beneath the provider application preview about later offerings and category changes.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الموافقة يمكنك إضافة عروض في قسمك. تغيير القسم يمر بالمراجعة.'**
+  String get providerApplyMoreOfferings;
+
+  /// Generic optional details hint when a category has no example.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية أو المدة أو ما يشمله السعر'**
+  String get providerApplyOfferingDetailsHint;
+
+  /// Help below the priced offering step title.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة عروض أخرى في القسم نفسه.'**
+  String get providerApplyOfferingHelp;
+
+  /// Priced offering step help with instructions for the selected activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'{instruction} يكفي عرض واحد بسعره للمراجعة.'**
+  String providerApplyOfferingHelpByActivity(String instruction);
+
+  /// Title input in the provider application priced offering step.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الخدمة أو المنتج'**
+  String get providerApplyOfferingName;
+
+  /// Error beneath an empty title in the provider application.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم الخدمة أو المنتج'**
+  String get providerApplyOfferingNameRequired;
+
+  /// Example review offering for wedding photography, details.
+  ///
+  /// In ar, this message translates to:
+  /// **'300 صورة معدّلة وفيلم 10 دقائق'**
+  String get providerApplyPhotoDetails;
+
+  /// Example review offering for wedding photography, name.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور وفيديو للزفاف'**
+  String get providerApplyPhotoName;
+
+  /// Instructions for describing and pricing the Photo activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما مدة التصوير؟ وما الذي يتسلّمه العرسان من صور أو فيديو؟'**
+  String get providerApplyPhotoOfferingInstruction;
+
+  /// Photo subject example for the Photo activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور من تغطياتك أو جلساتك السابقة'**
+  String get providerApplyPhotoPhotoExample;
+
+  /// Help below the photo step title in the provider application.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاث صور على الأقل من أعمال نشاطك. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.'**
+  String get providerApplyPhotosHelp;
+
+  /// Photo step help with a suggested subject for the selected activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاث صور على الأقل من أعمال نشاطك، مثل {example}. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.'**
+  String providerApplyPhotosHelpByActivity(String example);
+
+  /// Instructions for describing and pricing the Product activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الكمية التي يشملها السعر؟ وهل يشمل التوصيل؟'**
+  String get providerApplyProductOfferingInstruction;
+
+  /// Photo subject example for the Product activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور للمنتجات وتغليفها'**
+  String get providerApplyProductPhotoExample;
+
+  /// Instructions for describing and pricing the SaleOrRental activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'في البيع، ما الكمية التي يشملها السعر؟ وفي التأجير، ما المدة وما الذي يشمله السعر؟'**
+  String get providerApplySaleOrRentalOfferingInstruction;
+
+  /// Photo subject example for the SaleOrRental activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور للقطع التي تبيعها أو تؤجّرها'**
+  String get providerApplySaleOrRentalPhotoExample;
+
+  /// Example review offering for a photo session, details.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسة لمدة ساعة و20 صورة'**
+  String get providerApplySessionDetails;
+
+  /// Example review offering for a photo session, name.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسة تصوير للعرسان'**
+  String get providerApplySessionName;
+
+  /// Instructions for describing and pricing the Setup activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما التجهيزات المشمولة ومدة استخدامها؟ وهل يشمل السعر التركيب أو النقل؟'**
+  String get providerApplySetupOfferingInstruction;
+
+  /// Photo subject example for the Setup activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور للتجهيزات وهي مركّبة'**
+  String get providerApplySetupPhotoExample;
+
+  /// Instructions for describing and pricing honeymoon-travel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم شخصًا وليلة يشمل السعر؟ وهل يشمل النقل أو الإقامة؟'**
+  String get providerApplyTravelOfferingInstruction;
+
+  /// Photo subject example for honeymoon-travel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور للإقامة أو الأماكن المشمولة في الرحلة'**
+  String get providerApplyTravelPhotoExample;
+
+  /// Example review offering for a wedding venue, details.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاعة والكراسي لمدة خمس ساعات'**
+  String get providerApplyVenueDetails;
+
+  /// Example review offering for a wedding venue, name.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجز قاعة للزفاف'**
+  String get providerApplyVenueName;
+
+  /// Instructions for describing and pricing the Venue activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما مدة الحجز؟ وما تجهيزات القاعة التي يشملها السعر؟'**
+  String get providerApplyVenueOfferingInstruction;
+
+  /// Photo subject example for the Venue activity.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور للقاعة وتجهيزاتها'**
+  String get providerApplyVenuePhotoExample;
+
+  /// Example review offering for a water vendor, details.
+  ///
+  /// In ar, this message translates to:
+  /// **'100 عبوة مع التوصيل'**
+  String get providerApplyWaterDetails;
+
+  /// Example review offering for a water vendor, name.
+  ///
+  /// In ar, this message translates to:
+  /// **'عبوات مياه للضيافة'**
+  String get providerApplyWaterName;
 
   /// Section title over the provider's account rows: his wedding plan, signing out, deleting the account.
   ///
@@ -260,6 +572,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'طلبات العملاء ورسائلهم'**
   String get providerSwitchCustomers;
+
+  /// Label for the current detail in the provider offer editor.
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, included{ما يشمله السعر} excluded{ما لا يشمله السعر} extra{اسم الإضافة} other{تفصيل العرض}}'**
+  String providerOfferLineLabel(String kind);
 
   /// Button on the page's photos, with more than one: opens every work photo. How many is the counter's («1 من 5»), so it is not said twice.
   ///
@@ -1965,6 +2283,48 @@ abstract class AppText {
   /// **'رمز إلى رقمك'**
   String get proofTitle;
 
+  /// Next action beneath the registration OTP field for providers.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الرمز تتابع طلب الانضمام.'**
+  String get providerOtpJoiningNext;
+
+  /// First row in the provider registration preview.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشاط ونوعه'**
+  String get providerRegisterStepBusiness;
+
+  /// Second row in the provider registration preview.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكان العمل'**
+  String get providerRegisterStepLocation;
+
+  /// Fourth row in the provider registration preview.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخدمة وسعرها'**
+  String get providerRegisterStepOffering;
+
+  /// Third row in the provider registration preview.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور من أعمال النشاط'**
+  String get providerRegisterStepPhotos;
+
+  /// Fifth row in the provider registration preview.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة الطلب وإرساله للمراجعة'**
+  String get providerRegisterStepReview;
+
+  /// Heading of the provider registration preview, before the phone code.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد رمز واتساب، خمس خطوات'**
+  String get providerRegisterStepsTitle;
+
   /// Error under the sign-in when Apple's own sign-in refused (most often no Apple account on the device).
   ///
   /// In ar, this message translates to:
@@ -2114,6 +2474,174 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'لم نتمكن من تحميل {section}'**
   String sectionLoadFailed(String section);
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}'**
+  String supportOwnerInviteAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{كيف أضيف العريس أو أختي مشاركة؟} other{كيف أضيف العروس أو أخي مشاركًا؟}}'**
+  String supportOwnerInviteQuestion(String gender);
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{يراها من له صلاحية المال في خطتك، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{يراها من له صلاحية المال في خطتك، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}'**
+  String supportOwnerMoneyPrivacyAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'من يرى أرقامي؟'**
+  String get supportOwnerMoneyPrivacyQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerPostpone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}'**
+  String supportOwnerPostponeAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerPostpone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ماذا يحدث إن أجّلتِ العرس؟} other{ماذا يحدث إن أجّلت العرس؟}}'**
+  String supportOwnerPostponeQuestion(String gender);
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}'**
+  String supportOwnerQuoteAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أطلب عرض سعر من مزوّد؟'**
+  String get supportOwnerQuoteQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليك فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}'**
+  String supportOwnerTransferAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل يحوّل اعّرست المال؟'**
+  String get supportOwnerTransferQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ParticipantLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{من «حسابي» في الخطة المفتوحة، اختاري «اخرجي من الخطة». يمكنكِ العودة بدعوة جديدة.} other{من «حسابي» في الخطة المفتوحة، اختر «اخرج من الخطة». يمكنك العودة بدعوة جديدة.}}'**
+  String supportParticipantLeaveAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: ParticipantLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أخرج من خطة أشارك فيها؟'**
+  String get supportParticipantLeaveQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ParticipantPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتحدد الخيارات حسب صلاحيتك في كل خطة. المبالغ تظهر لمن له صلاحية المال.'**
+  String get supportParticipantPermissionsAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ParticipantPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا تختلف الخيارات بين الخطط؟'**
+  String get supportParticipantPermissionsQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ParticipantPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر في «حسابي» تحت «الخطط التي أشارك فيها». يمكنك فتح خطة أخرى من القائمة.'**
+  String get supportParticipantPlansAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ParticipantPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'أين أجد الخطط التي أشارك فيها؟'**
+  String get supportParticipantPlansQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصبح الحجز مؤكدًا حين تؤكّده من تفاصيل الطلب. يظهر إجراء التأكيد بعد طلب العميل الحجز.'**
+  String get supportProviderBookingAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى يصبح الحجز مؤكدًا؟'**
+  String get supportProviderBookingQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر الطلب الجديد في «الطلبات». يمكنك إرسال عرض يبيّن السعر وما يشمله، أو الاعتذار عن الطلب.'**
+  String get supportProviderQuoteAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أرد على طلب عرض سعر؟'**
+  String get supportProviderQuoteQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderReceiveMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدفع العميل لك مباشرة خارج التطبيق.'**
+  String get supportProviderReceiveMoneyAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderReceiveMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أستلم المال عبر اعّرست؟'**
+  String get supportProviderReceiveMoneyQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderRevise.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر الملاحظات بجانب ما يحتاج إلى تعديل. بعد تحديث البيانات المطلوبة، يمكنك إرسال الطلب للمراجعة مجددًا.'**
+  String get supportProviderReviseAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderRevise.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا أفعل إذا احتاج طلبي إلى تعديل؟'**
+  String get supportProviderReviseQuestion;
+
+  /// Summary of the help entry in provider settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسئلة عن نشاطك وطلبات العملاء'**
+  String get supportProviderSettingsSubtitle;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد إرسال الطلب تظهر حالته في صفحة نشاطك. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في الصفحة نفسها.'**
+  String get supportProviderTrackAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أتابع طلب الانضمام؟'**
+  String get supportProviderTrackQuestion;
+
+  /// Title of the support screen and link in provider settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة'**
+  String get supportTitle;
 }
 
 class _AppTextDelegate extends LocalizationsDelegate<AppText> {

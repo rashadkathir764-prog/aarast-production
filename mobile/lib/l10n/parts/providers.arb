@@ -862,5 +862,15 @@
         "description": "providersPriceFrom, already in words."
       }
     }
+  },
+  "providerOfferLineLabel": "{kind, select, included{ما يشمله السعر} excluded{ما لا يشمله السعر} extra{اسم الإضافة} other{تفصيل العرض}}",
+  "@providerOfferLineLabel": {
+    "description": "Label for the current detail in the provider offer editor.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "description": "Whether the line is included, excluded, or an extra."
+      }
+    }
   }
 }

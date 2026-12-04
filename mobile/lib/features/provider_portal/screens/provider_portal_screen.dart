@@ -202,7 +202,7 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
             errorMessage: _stepError,
             onRefresh: _refreshStep,
             onReopen: _reopen,
-            onSupport: () => context.push(AppRouter.support),
+            onSupport: () => context.push(AppRouter.supportFromProviderPortal),
             onAccount: () => context.push(AppRouter.more),
           );
         case 'SUSPENDED':
@@ -211,7 +211,7 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
             upcoming: dashboard.upcomingConfirmed,
             bookingsKnown: !dashboard.bookingsLoadFailed,
             onRefresh: dashboard.loadDashboard,
-            onSupport: () => context.push(AppRouter.support),
+            onSupport: () => context.push(AppRouter.supportFromProviderPortal),
             onAccount: () => context.push(AppRouter.more),
           );
         case 'ACTIVE' when _welcome == null:
@@ -487,7 +487,7 @@ class _ProviderOperationsUnavailable extends StatelessWidget {
             background: AarastV3Color.primarySoft,
             foreground: AarastV3Color.primary,
             expand: true,
-            onPressed: () => context.push(AppRouter.support),
+            onPressed: () => context.push(AppRouter.supportFromProviderPortal),
           ),
         ],
       ),

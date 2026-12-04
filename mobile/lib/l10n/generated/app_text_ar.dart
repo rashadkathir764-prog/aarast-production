@@ -9,6 +9,9 @@ class AppTextAr extends AppText {
   AppTextAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get accountEditPhoto => 'تعديل صورة الحساب';
+
+  @override
   String accountRecordedNothing(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'لم تسجّلي شيئًا بعد',
@@ -74,6 +77,187 @@ class AppTextAr extends AppText {
   String get budgetItemTakenBack => 'عاد البند إلى اقتراحات الرئيسية.';
 
   @override
+  String get providerApplyActDetails => 'نصف ساعة مع التجهيزات';
+
+  @override
+  String get providerApplyActName => 'فقرة غنائية أو استعراضية';
+
+  @override
+  String get providerApplyActOfferingInstruction =>
+      'ما نوع الفقرة ومدتها؟ وما التجهيزات التي يشملها السعر؟';
+
+  @override
+  String get providerApplyActPhotoExample =>
+      'صور للفرقة أو من الفقرات التي تقدّمها';
+
+  @override
+  String get providerApplyApartmentsOfferingInstruction =>
+      'هل السعر للإيجار أم للبيع؟ وإذا كان للإيجار، ما المدة التي يشملها؟';
+
+  @override
+  String get providerApplyApartmentsPhotoExample => 'صور للشقة وغرفها';
+
+  @override
+  String get providerApplyBeautyOfferingInstruction =>
+      'ما الخدمة التي يشملها السعر؟ وهل يشمل أي تجهيز أو زيارة؟';
+
+  @override
+  String get providerApplyBeautyPhotoExample => 'صور من نتائج أعمالك';
+
+  @override
+  String get providerApplyCarDetails => 'أربع ساعات مع سائق';
+
+  @override
+  String get providerApplyCarName => 'تأجير سيارة للزفاف';
+
+  @override
+  String get providerApplyCarOfferingInstruction =>
+      'ما مدة التأجير؟ وهل يشمل السعر سائقًا؟';
+
+  @override
+  String get providerApplyCarPhotoExample => 'صور للسيارة من الداخل والخارج';
+
+  @override
+  String get providerApplyCoordinationOfferingInstruction =>
+      'ما الأعمال التي يشملها السعر؟ وفي أي فترة من المناسبة؟';
+
+  @override
+  String get providerApplyCoordinationPhotoExample =>
+      'صور من المناسبات التي نظّمها فريقك';
+
+  @override
+  String providerApplyExample(String example) {
+    return 'مثلًا: $example';
+  }
+
+  @override
+  String get providerApplyFavorsDetails => '50 قطعة مع التغليف';
+
+  @override
+  String get providerApplyFavorsName => 'توزيعات للضيوف';
+
+  @override
+  String get providerApplyFurnitureOfferingInstruction =>
+      'هل السعر لقطعة واحدة أم لمجموعة؟ وهل يشمل النقل أو التركيب؟';
+
+  @override
+  String get providerApplyFurniturePhotoExample => 'صور لقطع الأثاث المعروضة';
+
+  @override
+  String get providerApplyMealsDetails => '50 وجبة مع التوصيل';
+
+  @override
+  String get providerApplyMealsName => 'وجبات ضيافة';
+
+  @override
+  String get providerApplyMealsOfferingInstruction =>
+      'كم وجبة يشمل السعر؟ وهل يشمل التقديم أو التوصيل؟';
+
+  @override
+  String get providerApplyMealsPhotoExample => 'صور للوجبات وطريقة تقديمها';
+
+  @override
+  String get providerApplyMoreOfferings =>
+      'بعد الموافقة يمكنك إضافة عروض في قسمك. تغيير القسم يمر بالمراجعة.';
+
+  @override
+  String get providerApplyOfferingDetailsHint =>
+      'الكمية أو المدة أو ما يشمله السعر';
+
+  @override
+  String get providerApplyOfferingHelp =>
+      'خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة عروض أخرى في القسم نفسه.';
+
+  @override
+  String providerApplyOfferingHelpByActivity(String instruction) {
+    return '$instruction يكفي عرض واحد بسعره للمراجعة.';
+  }
+
+  @override
+  String get providerApplyOfferingName => 'اسم الخدمة أو المنتج';
+
+  @override
+  String get providerApplyOfferingNameRequired => 'اكتب اسم الخدمة أو المنتج';
+
+  @override
+  String get providerApplyPhotoDetails => '300 صورة معدّلة وفيلم 10 دقائق';
+
+  @override
+  String get providerApplyPhotoName => 'صور وفيديو للزفاف';
+
+  @override
+  String get providerApplyPhotoOfferingInstruction =>
+      'ما مدة التصوير؟ وما الذي يتسلّمه العرسان من صور أو فيديو؟';
+
+  @override
+  String get providerApplyPhotoPhotoExample =>
+      'صور من تغطياتك أو جلساتك السابقة';
+
+  @override
+  String get providerApplyPhotosHelp =>
+      'ثلاث صور على الأقل من أعمال نشاطك. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.';
+
+  @override
+  String providerApplyPhotosHelpByActivity(String example) {
+    return 'ثلاث صور على الأقل من أعمال نشاطك، مثل $example. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.';
+  }
+
+  @override
+  String get providerApplyProductOfferingInstruction =>
+      'ما الكمية التي يشملها السعر؟ وهل يشمل التوصيل؟';
+
+  @override
+  String get providerApplyProductPhotoExample => 'صور للمنتجات وتغليفها';
+
+  @override
+  String get providerApplySaleOrRentalOfferingInstruction =>
+      'في البيع، ما الكمية التي يشملها السعر؟ وفي التأجير، ما المدة وما الذي يشمله السعر؟';
+
+  @override
+  String get providerApplySaleOrRentalPhotoExample =>
+      'صور للقطع التي تبيعها أو تؤجّرها';
+
+  @override
+  String get providerApplySessionDetails => 'جلسة لمدة ساعة و20 صورة';
+
+  @override
+  String get providerApplySessionName => 'جلسة تصوير للعرسان';
+
+  @override
+  String get providerApplySetupOfferingInstruction =>
+      'ما التجهيزات المشمولة ومدة استخدامها؟ وهل يشمل السعر التركيب أو النقل؟';
+
+  @override
+  String get providerApplySetupPhotoExample => 'صور للتجهيزات وهي مركّبة';
+
+  @override
+  String get providerApplyTravelOfferingInstruction =>
+      'كم شخصًا وليلة يشمل السعر؟ وهل يشمل النقل أو الإقامة؟';
+
+  @override
+  String get providerApplyTravelPhotoExample =>
+      'صور للإقامة أو الأماكن المشمولة في الرحلة';
+
+  @override
+  String get providerApplyVenueDetails => 'القاعة والكراسي لمدة خمس ساعات';
+
+  @override
+  String get providerApplyVenueName => 'حجز قاعة للزفاف';
+
+  @override
+  String get providerApplyVenueOfferingInstruction =>
+      'ما مدة الحجز؟ وما تجهيزات القاعة التي يشملها السعر؟';
+
+  @override
+  String get providerApplyVenuePhotoExample => 'صور للقاعة وتجهيزاتها';
+
+  @override
+  String get providerApplyWaterDetails => '100 عبوة مع التوصيل';
+
+  @override
+  String get providerApplyWaterName => 'عبوات مياه للضيافة';
+
+  @override
   String get providerAccountTitle => 'الحساب';
 
   @override
@@ -137,6 +321,17 @@ class AppTextAr extends AppText {
 
   @override
   String get providerSwitchCustomers => 'طلبات العملاء ورسائلهم';
+
+  @override
+  String providerOfferLineLabel(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'included': 'ما يشمله السعر',
+      'excluded': 'ما لا يشمله السعر',
+      'extra': 'اسم الإضافة',
+      'other': 'تفصيل العرض',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get providersAllPhotos => 'كل الصور';
@@ -1614,6 +1809,27 @@ class AppTextAr extends AppText {
   String get proofTitle => 'رمز إلى رقمك';
 
   @override
+  String get providerOtpJoiningNext => 'بعد الرمز تتابع طلب الانضمام.';
+
+  @override
+  String get providerRegisterStepBusiness => 'النشاط ونوعه';
+
+  @override
+  String get providerRegisterStepLocation => 'مكان العمل';
+
+  @override
+  String get providerRegisterStepOffering => 'الخدمة وسعرها';
+
+  @override
+  String get providerRegisterStepPhotos => 'صور من أعمال النشاط';
+
+  @override
+  String get providerRegisterStepReview => 'معاينة الطلب وإرساله للمراجعة';
+
+  @override
+  String get providerRegisterStepsTitle => 'بعد رمز واتساب، خمس خطوات';
+
+  @override
   String signInAppleFailed(String gender, String provider) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
@@ -1831,4 +2047,159 @@ class AppTextAr extends AppText {
   String sectionLoadFailed(String section) {
     return 'لم نتمكن من تحميل $section';
   }
+
+  @override
+  String supportOwnerInviteAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.',
+      'other':
+          'من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supportOwnerInviteQuestion(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'كيف أضيف العريس أو أختي مشاركة؟',
+      'other': 'كيف أضيف العروس أو أخي مشاركًا؟',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supportOwnerMoneyPrivacyAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'يراها من له صلاحية المال في خطتك، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».',
+      'other':
+          'يراها من له صلاحية المال في خطتك، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportOwnerMoneyPrivacyQuestion => 'من يرى أرقامي؟';
+
+  @override
+  String supportOwnerPostponeAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.',
+      'other':
+          'غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supportOwnerPostponeQuestion(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ماذا يحدث إن أجّلتِ العرس؟',
+      'other': 'ماذا يحدث إن أجّلت العرس؟',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supportOwnerQuoteAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.',
+      'other':
+          'افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportOwnerQuoteQuestion => 'كيف أطلب عرض سعر من مزوّد؟';
+
+  @override
+  String supportOwnerTransferAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لا. اعّرست يسجّل ما دفعتِه وما بقي عليك فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.',
+      'other':
+          'لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportOwnerTransferQuestion => 'هل يحوّل اعّرست المال؟';
+
+  @override
+  String supportParticipantLeaveAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'من «حسابي» في الخطة المفتوحة، اختاري «اخرجي من الخطة». يمكنكِ العودة بدعوة جديدة.',
+      'other':
+          'من «حسابي» في الخطة المفتوحة، اختر «اخرج من الخطة». يمكنك العودة بدعوة جديدة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportParticipantLeaveQuestion => 'كيف أخرج من خطة أشارك فيها؟';
+
+  @override
+  String get supportParticipantPermissionsAnswer =>
+      'تتحدد الخيارات حسب صلاحيتك في كل خطة. المبالغ تظهر لمن له صلاحية المال.';
+
+  @override
+  String get supportParticipantPermissionsQuestion =>
+      'لماذا تختلف الخيارات بين الخطط؟';
+
+  @override
+  String get supportParticipantPlansAnswer =>
+      'تظهر في «حسابي» تحت «الخطط التي أشارك فيها». يمكنك فتح خطة أخرى من القائمة.';
+
+  @override
+  String get supportParticipantPlansQuestion =>
+      'أين أجد الخطط التي أشارك فيها؟';
+
+  @override
+  String get supportProviderBookingAnswer =>
+      'يصبح الحجز مؤكدًا حين تؤكّده من تفاصيل الطلب. يظهر إجراء التأكيد بعد طلب العميل الحجز.';
+
+  @override
+  String get supportProviderBookingQuestion => 'متى يصبح الحجز مؤكدًا؟';
+
+  @override
+  String get supportProviderQuoteAnswer =>
+      'يظهر الطلب الجديد في «الطلبات». يمكنك إرسال عرض يبيّن السعر وما يشمله، أو الاعتذار عن الطلب.';
+
+  @override
+  String get supportProviderQuoteQuestion => 'كيف أرد على طلب عرض سعر؟';
+
+  @override
+  String get supportProviderReceiveMoneyAnswer =>
+      'يدفع العميل لك مباشرة خارج التطبيق.';
+
+  @override
+  String get supportProviderReceiveMoneyQuestion =>
+      'هل أستلم المال عبر اعّرست؟';
+
+  @override
+  String get supportProviderReviseAnswer =>
+      'تظهر الملاحظات بجانب ما يحتاج إلى تعديل. بعد تحديث البيانات المطلوبة، يمكنك إرسال الطلب للمراجعة مجددًا.';
+
+  @override
+  String get supportProviderReviseQuestion =>
+      'ماذا أفعل إذا احتاج طلبي إلى تعديل؟';
+
+  @override
+  String get supportProviderSettingsSubtitle => 'أسئلة عن نشاطك وطلبات العملاء';
+
+  @override
+  String get supportProviderTrackAnswer =>
+      'بعد إرسال الطلب تظهر حالته في صفحة نشاطك. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في الصفحة نفسها.';
+
+  @override
+  String get supportProviderTrackQuestion => 'كيف أتابع طلب الانضمام؟';
+
+  @override
+  String get supportTitle => 'المساعدة';
 }

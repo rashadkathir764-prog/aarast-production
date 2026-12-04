@@ -1,0 +1,224 @@
+{
+  "providerApplyPhotosHelp": "ثلاث صور على الأقل من أعمال نشاطك. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.",
+  "@providerApplyPhotosHelp": {
+    "description": "Help below the photo step title in the provider application."
+  },
+  "providerApplyOfferingHelp": "خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة عروض أخرى في القسم نفسه.",
+  "@providerApplyOfferingHelp": {
+    "description": "Help below the priced offering step title."
+  },
+  "providerApplyOfferingName": "اسم الخدمة أو المنتج",
+  "@providerApplyOfferingName": {
+    "description": "Title input in the provider application priced offering step."
+  },
+  "providerApplyOfferingNameRequired": "اكتب اسم الخدمة أو المنتج",
+  "@providerApplyOfferingNameRequired": {
+    "description": "Error beneath an empty title in the provider application."
+  },
+  "providerApplyOfferingDetailsHint": "الكمية أو المدة أو ما يشمله السعر",
+  "@providerApplyOfferingDetailsHint": {
+    "description": "Generic optional details hint when a category has no example."
+  },
+  "providerApplyExample": "مثلًا: {example}",
+  "@providerApplyExample": {
+    "description": "Prefix for a name or description example in the priced offering step.",
+    "placeholders": {
+      "example": {
+        "type": "String",
+        "description": "Example already translated for the selected category."
+      }
+    }
+  },
+  "providerApplyVenueName": "حجز قاعة للزفاف",
+  "@providerApplyVenueName": {
+    "description": "Example review offering for a wedding venue, name."
+  },
+  "providerApplyVenueDetails": "القاعة والكراسي لمدة خمس ساعات",
+  "@providerApplyVenueDetails": {
+    "description": "Example review offering for a wedding venue, details."
+  },
+  "providerApplyPhotoName": "صور وفيديو للزفاف",
+  "@providerApplyPhotoName": {
+    "description": "Example review offering for wedding photography, name."
+  },
+  "providerApplyPhotoDetails": "300 صورة معدّلة وفيلم 10 دقائق",
+  "@providerApplyPhotoDetails": {
+    "description": "Example review offering for wedding photography, details."
+  },
+  "providerApplySessionName": "جلسة تصوير للعرسان",
+  "@providerApplySessionName": {
+    "description": "Example review offering for a photo session, name."
+  },
+  "providerApplySessionDetails": "جلسة لمدة ساعة و20 صورة",
+  "@providerApplySessionDetails": {
+    "description": "Example review offering for a photo session, details."
+  },
+  "providerApplyActName": "فقرة غنائية أو استعراضية",
+  "@providerApplyActName": {
+    "description": "Example review offering for performers, name."
+  },
+  "providerApplyActDetails": "نصف ساعة مع التجهيزات",
+  "@providerApplyActDetails": {
+    "description": "Example review offering for performers, details."
+  },
+  "providerApplyCarName": "تأجير سيارة للزفاف",
+  "@providerApplyCarName": {
+    "description": "Example review offering for vehicle rental, name."
+  },
+  "providerApplyCarDetails": "أربع ساعات مع سائق",
+  "@providerApplyCarDetails": {
+    "description": "Example review offering for vehicle rental, details."
+  },
+  "providerApplyMealsName": "وجبات ضيافة",
+  "@providerApplyMealsName": {
+    "description": "Example review offering for catering, name."
+  },
+  "providerApplyMealsDetails": "50 وجبة مع التوصيل",
+  "@providerApplyMealsDetails": {
+    "description": "Example review offering for catering, details."
+  },
+  "providerApplyWaterName": "عبوات مياه للضيافة",
+  "@providerApplyWaterName": {
+    "description": "Example review offering for a water vendor, name."
+  },
+  "providerApplyWaterDetails": "100 عبوة مع التوصيل",
+  "@providerApplyWaterDetails": {
+    "description": "Example review offering for a water vendor, details."
+  },
+  "providerApplyFavorsName": "توزيعات للضيوف",
+  "@providerApplyFavorsName": {
+    "description": "Example review offering for a favors vendor, name."
+  },
+  "providerApplyFavorsDetails": "50 قطعة مع التغليف",
+  "@providerApplyFavorsDetails": {
+    "description": "Example review offering for a favors vendor, details."
+  },
+  "providerApplyPhotosHelpByActivity": "ثلاث صور على الأقل من أعمال نشاطك، مثل {example}. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.",
+  "@providerApplyPhotosHelpByActivity": {
+    "description": "Photo step help with a suggested subject for the selected activity.",
+    "placeholders": {
+      "example": {
+        "type": "String",
+        "description": "Localized guidance selected from the activity category."
+      }
+    }
+  },
+  "providerApplyOfferingHelpByActivity": "{instruction} يكفي عرض واحد بسعره للمراجعة.",
+  "@providerApplyOfferingHelpByActivity": {
+    "description": "Priced offering step help with instructions for the selected activity.",
+    "placeholders": {
+      "instruction": {
+        "type": "String",
+        "description": "Localized guidance selected from the activity category."
+      }
+    }
+  },
+  "providerApplyMoreOfferings": "بعد الموافقة يمكنك إضافة عروض في قسمك. تغيير القسم يمر بالمراجعة.",
+  "@providerApplyMoreOfferings": {
+    "description": "Note beneath the provider application preview about later offerings and category changes."
+  },
+  "providerApplyVenuePhotoExample": "صور للقاعة وتجهيزاتها",
+  "@providerApplyVenuePhotoExample": {
+    "description": "Photo subject example for the Venue activity."
+  },
+  "providerApplyVenueOfferingInstruction": "ما مدة الحجز؟ وما تجهيزات القاعة التي يشملها السعر؟",
+  "@providerApplyVenueOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Venue activity."
+  },
+  "providerApplyPhotoPhotoExample": "صور من تغطياتك أو جلساتك السابقة",
+  "@providerApplyPhotoPhotoExample": {
+    "description": "Photo subject example for the Photo activity."
+  },
+  "providerApplyPhotoOfferingInstruction": "ما مدة التصوير؟ وما الذي يتسلّمه العرسان من صور أو فيديو؟",
+  "@providerApplyPhotoOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Photo activity."
+  },
+  "providerApplyActPhotoExample": "صور للفرقة أو من الفقرات التي تقدّمها",
+  "@providerApplyActPhotoExample": {
+    "description": "Photo subject example for the Act activity."
+  },
+  "providerApplyActOfferingInstruction": "ما نوع الفقرة ومدتها؟ وما التجهيزات التي يشملها السعر؟",
+  "@providerApplyActOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Act activity."
+  },
+  "providerApplyCarPhotoExample": "صور للسيارة من الداخل والخارج",
+  "@providerApplyCarPhotoExample": {
+    "description": "Photo subject example for the Car activity."
+  },
+  "providerApplyCarOfferingInstruction": "ما مدة التأجير؟ وهل يشمل السعر سائقًا؟",
+  "@providerApplyCarOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Car activity."
+  },
+  "providerApplyMealsPhotoExample": "صور للوجبات وطريقة تقديمها",
+  "@providerApplyMealsPhotoExample": {
+    "description": "Photo subject example for the Meals activity."
+  },
+  "providerApplyMealsOfferingInstruction": "كم وجبة يشمل السعر؟ وهل يشمل التقديم أو التوصيل؟",
+  "@providerApplyMealsOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Meals activity."
+  },
+  "providerApplyProductPhotoExample": "صور للمنتجات وتغليفها",
+  "@providerApplyProductPhotoExample": {
+    "description": "Photo subject example for the Product activity."
+  },
+  "providerApplyProductOfferingInstruction": "ما الكمية التي يشملها السعر؟ وهل يشمل التوصيل؟",
+  "@providerApplyProductOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Product activity."
+  },
+  "providerApplySaleOrRentalPhotoExample": "صور للقطع التي تبيعها أو تؤجّرها",
+  "@providerApplySaleOrRentalPhotoExample": {
+    "description": "Photo subject example for the SaleOrRental activity."
+  },
+  "providerApplySaleOrRentalOfferingInstruction": "في البيع، ما الكمية التي يشملها السعر؟ وفي التأجير، ما المدة وما الذي يشمله السعر؟",
+  "@providerApplySaleOrRentalOfferingInstruction": {
+    "description": "Instructions for describing and pricing the SaleOrRental activity."
+  },
+  "providerApplySetupPhotoExample": "صور للتجهيزات وهي مركّبة",
+  "@providerApplySetupPhotoExample": {
+    "description": "Photo subject example for the Setup activity."
+  },
+  "providerApplySetupOfferingInstruction": "ما التجهيزات المشمولة ومدة استخدامها؟ وهل يشمل السعر التركيب أو النقل؟",
+  "@providerApplySetupOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Setup activity."
+  },
+  "providerApplyBeautyPhotoExample": "صور من نتائج أعمالك",
+  "@providerApplyBeautyPhotoExample": {
+    "description": "Photo subject example for the Beauty activity."
+  },
+  "providerApplyBeautyOfferingInstruction": "ما الخدمة التي يشملها السعر؟ وهل يشمل أي تجهيز أو زيارة؟",
+  "@providerApplyBeautyOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Beauty activity."
+  },
+  "providerApplyCoordinationPhotoExample": "صور من المناسبات التي نظّمها فريقك",
+  "@providerApplyCoordinationPhotoExample": {
+    "description": "Photo subject example for wedding coordination and security services."
+  },
+  "providerApplyCoordinationOfferingInstruction": "ما الأعمال التي يشملها السعر؟ وفي أي فترة من المناسبة؟",
+  "@providerApplyCoordinationOfferingInstruction": {
+    "description": "Instructions for describing and pricing coordination or entry security services."
+  },
+  "providerApplyApartmentsPhotoExample": "صور للشقة وغرفها",
+  "@providerApplyApartmentsPhotoExample": {
+    "description": "Photo subject example for apartments."
+  },
+  "providerApplyApartmentsOfferingInstruction": "هل السعر للإيجار أم للبيع؟ وإذا كان للإيجار، ما المدة التي يشملها؟",
+  "@providerApplyApartmentsOfferingInstruction": {
+    "description": "Instructions for describing and pricing apartments."
+  },
+  "providerApplyFurniturePhotoExample": "صور لقطع الأثاث المعروضة",
+  "@providerApplyFurniturePhotoExample": {
+    "description": "Photo subject example for furniture-home."
+  },
+  "providerApplyFurnitureOfferingInstruction": "هل السعر لقطعة واحدة أم لمجموعة؟ وهل يشمل النقل أو التركيب؟",
+  "@providerApplyFurnitureOfferingInstruction": {
+    "description": "Instructions for describing and pricing furniture-home."
+  },
+  "providerApplyTravelPhotoExample": "صور للإقامة أو الأماكن المشمولة في الرحلة",
+  "@providerApplyTravelPhotoExample": {
+    "description": "Photo subject example for honeymoon-travel."
+  },
+  "providerApplyTravelOfferingInstruction": "كم شخصًا وليلة يشمل السعر؟ وهل يشمل النقل أو الإقامة؟",
+  "@providerApplyTravelOfferingInstruction": {
+    "description": "Instructions for describing and pricing honeymoon-travel."
+  }
+}

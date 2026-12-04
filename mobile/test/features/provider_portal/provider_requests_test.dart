@@ -558,6 +558,44 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
 
+    testWidgets('a hidden extra price does not block the offer preview', (
+      tester,
+    ) async {
+      final api = RequestsApi(quotes: [quoteJson()], packages: packages);
+      await pumpHarness(
+        tester,
+        api,
+        initial: '/provider/requests/quote-1/offer',
+      );
+      await tester.tap(find.byKey(const Key('provider-offer-package-pkg-2')));
+      await tester.enterText(
+        find.byKey(const Key('provider-offer-message')),
+        'الخدمة المتفق عليها',
+      );
+      final extra = find.byKey(const Key('provider-offer-line-kind-EXTRA'));
+      await tester.ensureVisible(extra);
+      await tester.tap(extra);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('provider-offer-line-amount')),
+        '50000',
+      );
+      final included = find.byKey(
+        const Key('provider-offer-line-kind-INCLUDED'),
+      );
+      await tester.ensureVisible(included);
+      await tester.tap(included);
+      await tester.pumpAndSettle();
+      final preview = find.byKey(const Key('provider-offer-preview'));
+      await tester.ensureVisible(preview);
+      await tester.tap(preview);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('provider-offer-submit')), findsOneWidget);
+      expect(find.text('50000'), findsNothing);
+      expect(api.created, isEmpty);
+    });
+
     testWidgets('an empty price or message is named, nothing is sent', (
       tester,
     ) async {

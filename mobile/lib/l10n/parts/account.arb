@@ -3,5 +3,9 @@
   "@accountRecordedNothing": {
     "description": "«حسابي» of a participant, under «اللي سجّلته», when the server counts nothing recorded by them in the open plan. It read «0 شي · تبقى باسمك», a zero promised to be kept.",
     "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "accountEditPhoto": "تعديل صورة الحساب",
+  "@accountEditPhoto": {
+    "description": "Accessible label and tooltip of the account photo edit button in More."
   }
 }

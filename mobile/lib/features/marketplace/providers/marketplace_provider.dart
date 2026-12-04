@@ -255,6 +255,9 @@ abstract class _MarketplaceProviderCore extends ChangeNotifier
   bool get hideBusyApplied => _hideBusyApplied;
   String? get categoryId => _categoryId;
   List<MarketplaceCity> get cities => _cities;
+  ProviderCategory? categoryById(String? id) =>
+      categories.where((category) => category.id == id).firstOrNull;
+
   List<ProviderCategory> get categories => _categories
       .where((category) => category.isVisibleFor(_catalogAudience))
       .toList(growable: false);

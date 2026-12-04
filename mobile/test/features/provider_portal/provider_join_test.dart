@@ -38,7 +38,22 @@ import '../../support/plugin_like_push_gateway.dart';
 // together with the priced service the review needs (F1, B-10).
 
 const _sanaa = MarketplaceCity(id: 'city-sanaa', nameAr: 'صنعاء');
-const _photo = ProviderCategory(id: 'cat-photo', nameAr: 'التصوير');
+const _photo = ProviderCategory(
+  id: 'cat-photo',
+  nameAr: 'التصوير',
+  slug: 'photography',
+);
+const _hall = ProviderCategory(
+  id: 'cat-hall',
+  nameAr: 'صالة',
+  slug: 'wedding-halls',
+);
+
+const _car = ProviderCategory(
+  id: 'cat-car',
+  nameAr: 'سيارة',
+  slug: 'wedding-car',
+);
 
 void main() {
   testWidgets('p03 asks the name and the category, nothing the server lacks', (
@@ -58,6 +73,65 @@ void main() {
     expect(harness.api.applications, isEmpty);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'p05 and p06 guide the current activity after a category change',
+    (tester) async {
+      await _Harness.pump(tester);
+      await _business(tester, categoryId: _hall.id);
+      await _where(tester);
+      expect(find.textContaining('صور للقاعة وتجهيزاتها'), findsOneWidget);
+      await _photos(tester);
+
+      expect(
+        find.textContaining('ما مدة الحجز؟ وما تجهيزات القاعة'),
+        findsOneWidget,
+      );
+      expect(find.text('مثلًا: حجز قاعة للزفاف'), findsOneWidget);
+      expect(
+        find.text('مثلًا: القاعة والكراسي لمدة خمس ساعات'),
+        findsOneWidget,
+      );
+      expect(find.text('مثلًا: صور وفيديو للزفاف'), findsNothing);
+
+      await tester.enterText(
+        find.byKey(const Key('provider-apply-service')).first,
+        'حجز قاعة',
+      );
+      await tester.enterText(
+        find.byKey(const Key('provider-apply-price')).first,
+        '250000',
+      );
+      await tester.enterText(
+        find.byKey(const Key('provider-apply-service-about')).first,
+        'خمس ساعات',
+      );
+      await _returnToCategory(tester);
+      await _business(tester, categoryId: _car.id);
+      await _where(tester);
+      expect(find.textContaining('صور للسيارة'), findsOneWidget);
+      expect(find.textContaining('صور للقاعة وتجهيزاتها'), findsNothing);
+      expect(find.text('0 من 3'), findsOneWidget);
+      await _photos(tester);
+
+      expect(find.textContaining('ما مدة التأجير؟'), findsOneWidget);
+      expect(find.text('مثلًا: تأجير سيارة للزفاف'), findsOneWidget);
+      expect(find.text('250000'), findsNothing);
+      expect(find.text('حجز قاعة'), findsNothing);
+      expect(find.text('خمس ساعات'), findsNothing);
+
+      await _returnToCategory(tester);
+      expect(find.text('استوديو ضوء صنعاء'), findsOneWidget);
+      await _business(tester, categoryId: _hall.id);
+      await _where(tester);
+      expect(find.text('3 من 3'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('provider-apply-next')));
+      await tester.pumpAndSettle();
+      expect(find.text('250000'), findsOneWidget);
+      expect(find.text('حجز قاعة'), findsOneWidget);
+      expect(find.text('خمس ساعات'), findsOneWidget);
+    },
+  );
 
   testWidgets('p03 holds the next step until both are given', (tester) async {
     await _Harness.pump(tester);
@@ -89,7 +163,7 @@ void main() {
     expect(find.text('خدمتك وسعرها'), findsOneWidget);
     expect(
       find.text(
-        'خدمة واحدة بسعرها تكفي للمراجعة. الخدمات الأخرى تضيفها بعد الموافقة.',
+        'ما مدة التصوير؟ وما الذي يتسلّمه العرسان من صور أو فيديو؟ يكفي عرض واحد بسعره للمراجعة.',
       ),
       findsOneWidget,
     );
@@ -104,7 +178,12 @@ void main() {
     expect(find.text('مكان المحل'), findsOneWidget);
     expect(find.text('3 صور من أعمالك'), findsOneWidget);
     expect(find.text('صور وفيديو للزفاف'), findsOneWidget);
-    expect(find.text('الخدمات الأخرى تضيفها بعد الموافقة'), findsOneWidget);
+    expect(
+      find.text(
+        'بعد الموافقة يمكنك إضافة عروض في قسمك. تغيير القسم يمر بالمراجعة.',
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('الصور والخدمات الثانية'), findsNothing);
     expect(
       find.text('نراجع طلبك، ويصلك إشعار على جوالك حين نقرر.'),
@@ -146,6 +225,7 @@ void main() {
     await _business(tester);
     await _where(tester);
     expect(find.text('صور من أعمالك'), findsOneWidget);
+    expect(find.textContaining('من أعمال نشاطك'), findsOneWidget);
     expect(find.text('0 من 3'), findsOneWidget);
     // Nothing promised the server does not keep: no review duration.
     expect(find.textContaining('يومين'), findsNothing);
@@ -225,7 +305,7 @@ void main() {
       await _photos(tester);
       await tester.tap(find.byKey(const ValueKey('provider-apply-next')));
       await tester.pumpAndSettle();
-      expect(find.text('اكتب اسم خدمتك'), findsOneWidget);
+      expect(find.text('اكتب اسم الخدمة أو المنتج'), findsOneWidget);
       expect(find.text('اكتب سعر خدمتك'), findsOneWidget);
       expect(find.text('هكذا سيراك العرسان'), findsNothing);
     },
@@ -503,16 +583,24 @@ Future<void> _photos(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _business(WidgetTester tester) async {
+Future<void> _returnToCategory(WidgetTester tester) async {
+  for (var back = 0; back < 3; back++) {
+    await tester.tap(find.byTooltip('رجوع'));
+    await tester.pumpAndSettle();
+  }
+}
+
+Future<void> _business(
+  WidgetTester tester, {
+  String categoryId = 'cat-photo',
+}) async {
   await tester.enterText(
     find.byKey(const Key('provider-apply-name')).first,
     'استوديو ضوء صنعاء',
   );
   await tester.tap(find.byKey(const Key('provider-apply-category')));
   await tester.pumpAndSettle();
-  await tester.tap(
-    find.byKey(const ValueKey('provider-apply-option-cat-photo')),
-  );
+  await tester.tap(find.byKey(ValueKey('provider-apply-option-$categoryId')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('provider-apply-next')));
   await tester.pumpAndSettle();
@@ -739,7 +827,8 @@ class _Market extends ProviderMarketplaceProvider {
   List<MarketplaceCity> get cities => fails ? const [] : const [_sanaa];
 
   @override
-  List<ProviderCategory> get categories => fails ? const [] : const [_photo];
+  List<ProviderCategory> get categories =>
+      fails ? const [] : const [_photo, _hall, _car];
 
   @override
   bool get isReferenceDataLoading => false;

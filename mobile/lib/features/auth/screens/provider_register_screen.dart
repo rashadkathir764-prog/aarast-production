@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/widgets/aarast_ui.dart' show AarastScreenFrame;
 import '../../../core/phone/yemeni_phone_normalizer.dart';
 import '../../../core/routing/app_router.dart';
@@ -15,7 +16,7 @@ import 'otp_screen.dart';
 
 /// «استقبال طلبات العرسان» (D75): the provider's own account, a name and
 /// a number, then a WhatsApp code; no password. The business and its prices
-/// are the four joining steps after the code, so nothing about the business
+/// are the five joining steps after the code, so nothing about the business
 /// is sent here. Before the choice of a plan, the words fit anyone.
 class ProviderRegisterScreen extends StatefulWidget {
   const ProviderRegisterScreen({
@@ -221,28 +222,28 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
   }
 }
 
-/// «بعد رمز واتساب، أربع خطوات»: the joining, as its steps are.
+/// «بعد رمز واتساب، خمس خطوات»: the joining, as its steps are.
 class _JoiningSteps extends StatelessWidget {
   const _JoiningSteps();
 
-  static const _steps = [
-    'النشاط ونوعه',
-    'مكان العمل',
-    'الخدمة وسعرها',
-    'معاينة الإعلان وإرساله، ثم المراجعة',
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final steps = [
+      context.text.providerRegisterStepBusiness,
+      context.text.providerRegisterStepLocation,
+      context.text.providerRegisterStepPhotos,
+      context.text.providerRegisterStepOffering,
+      context.text.providerRegisterStepReview,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'بعد رمز واتساب، أربع خطوات',
+          context.text.providerRegisterStepsTitle,
           style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
         ),
         const SizedBox(height: AarastV3Space.x2),
-        for (final (index, step) in _steps.indexed)
+        for (final (index, step) in steps.indexed)
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: AarastV3Space.x8),
             child: Row(

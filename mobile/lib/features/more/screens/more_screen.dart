@@ -522,6 +522,7 @@ class _ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final letter = name.trim().isEmpty ? '' : name.trim().characters.first;
+    final avatarAction = context.text.accountEditPhoto;
     final url = avatarUrl;
     // g02: a 54 avatar, 14 from a 19 bold name over a 14 muted phone.
     final Widget avatar = SizedBox.square(
@@ -553,10 +554,12 @@ class _ProfileCard extends StatelessWidget {
           onEditAvatar == null
               ? avatar
               : Tooltip(
-                  message: 'تعديل صورة الحساب',
+                  message: avatarAction,
+                  excludeFromSemantics: true,
                   child: AarastPressable(
                     key: const ValueKey('account-avatar'),
                     onTap: onEditAvatar,
+                    semanticLabel: avatarAction,
                     borderRadius: BorderRadius.circular(AarastV3Radius.pill),
                     child: avatar,
                   ),

@@ -49,7 +49,25 @@ List<RouteBase> _accountRoutes() => [
   ),
   GoRoute(
     path: AppRouter.support,
-    builder: (context, state) => const SupportScreen(),
+    builder: (context, state) {
+      final returnLocation = AppRouter.supportReturnLocation(state.uri);
+      final selected = context
+          .watch<AccountContextController?>()
+          ?.selectedContext;
+      final fromApplication = returnLocation == AppRouter.providerApply;
+      return SupportScreen(
+        returnLocation: returnLocation,
+        isProvider:
+            fromApplication ||
+            returnLocation == AppRouter.providerDashboard ||
+            returnLocation == AppRouter.providerSettings ||
+            selected?.isProvider == true,
+        isParticipant: selected?.role == AccountContextRole.contributor,
+        canUseProviderOperations:
+            !fromApplication &&
+            selected?.capabilities.canUseProviderOperations == true,
+      );
+    },
   ),
   GoRoute(
     path: AppRouter.weddingPlans,

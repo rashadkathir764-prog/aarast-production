@@ -1,5 +1,9 @@
 {
   "@@locale": "ar",
+  "accountEditPhoto": "تعديل صورة الحساب",
+  "@accountEditPhoto": {
+    "description": "Accessible label and tooltip of the account photo edit button in More."
+  },
   "accountRecordedNothing": "{gender, select, female{لم تسجّلي شيئًا بعد} other{لم تسجّل شيئًا بعد}}",
   "@accountRecordedNothing": {
     "description": "«حسابي» of a participant, under «اللي سجّلته», when the server counts nothing recorded by them in the open plan. It read «0 شي · تبقى باسمك», a zero promised to be kept.",
@@ -74,6 +78,228 @@
   "@budgetItemTakenBack": {
     "description": "Toast after the D72 answer was cleared on a money item's screen."
   },
+  "providerApplyActDetails": "نصف ساعة مع التجهيزات",
+  "@providerApplyActDetails": {
+    "description": "Example review offering for performers, details."
+  },
+  "providerApplyActName": "فقرة غنائية أو استعراضية",
+  "@providerApplyActName": {
+    "description": "Example review offering for performers, name."
+  },
+  "providerApplyActOfferingInstruction": "ما نوع الفقرة ومدتها؟ وما التجهيزات التي يشملها السعر؟",
+  "@providerApplyActOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Act activity."
+  },
+  "providerApplyActPhotoExample": "صور للفرقة أو من الفقرات التي تقدّمها",
+  "@providerApplyActPhotoExample": {
+    "description": "Photo subject example for the Act activity."
+  },
+  "providerApplyApartmentsOfferingInstruction": "هل السعر للإيجار أم للبيع؟ وإذا كان للإيجار، ما المدة التي يشملها؟",
+  "@providerApplyApartmentsOfferingInstruction": {
+    "description": "Instructions for describing and pricing apartments."
+  },
+  "providerApplyApartmentsPhotoExample": "صور للشقة وغرفها",
+  "@providerApplyApartmentsPhotoExample": {
+    "description": "Photo subject example for apartments."
+  },
+  "providerApplyBeautyOfferingInstruction": "ما الخدمة التي يشملها السعر؟ وهل يشمل أي تجهيز أو زيارة؟",
+  "@providerApplyBeautyOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Beauty activity."
+  },
+  "providerApplyBeautyPhotoExample": "صور من نتائج أعمالك",
+  "@providerApplyBeautyPhotoExample": {
+    "description": "Photo subject example for the Beauty activity."
+  },
+  "providerApplyCarDetails": "أربع ساعات مع سائق",
+  "@providerApplyCarDetails": {
+    "description": "Example review offering for vehicle rental, details."
+  },
+  "providerApplyCarName": "تأجير سيارة للزفاف",
+  "@providerApplyCarName": {
+    "description": "Example review offering for vehicle rental, name."
+  },
+  "providerApplyCarOfferingInstruction": "ما مدة التأجير؟ وهل يشمل السعر سائقًا؟",
+  "@providerApplyCarOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Car activity."
+  },
+  "providerApplyCarPhotoExample": "صور للسيارة من الداخل والخارج",
+  "@providerApplyCarPhotoExample": {
+    "description": "Photo subject example for the Car activity."
+  },
+  "providerApplyCoordinationOfferingInstruction": "ما الأعمال التي يشملها السعر؟ وفي أي فترة من المناسبة؟",
+  "@providerApplyCoordinationOfferingInstruction": {
+    "description": "Instructions for describing and pricing coordination or entry security services."
+  },
+  "providerApplyCoordinationPhotoExample": "صور من المناسبات التي نظّمها فريقك",
+  "@providerApplyCoordinationPhotoExample": {
+    "description": "Photo subject example for wedding coordination and security services."
+  },
+  "providerApplyExample": "مثلًا: {example}",
+  "@providerApplyExample": {
+    "description": "Prefix for a name or description example in the priced offering step.",
+    "placeholders": {
+      "example": {
+        "type": "String",
+        "description": "Example already translated for the selected category."
+      }
+    }
+  },
+  "providerApplyFavorsDetails": "50 قطعة مع التغليف",
+  "@providerApplyFavorsDetails": {
+    "description": "Example review offering for a favors vendor, details."
+  },
+  "providerApplyFavorsName": "توزيعات للضيوف",
+  "@providerApplyFavorsName": {
+    "description": "Example review offering for a favors vendor, name."
+  },
+  "providerApplyFurnitureOfferingInstruction": "هل السعر لقطعة واحدة أم لمجموعة؟ وهل يشمل النقل أو التركيب؟",
+  "@providerApplyFurnitureOfferingInstruction": {
+    "description": "Instructions for describing and pricing furniture-home."
+  },
+  "providerApplyFurniturePhotoExample": "صور لقطع الأثاث المعروضة",
+  "@providerApplyFurniturePhotoExample": {
+    "description": "Photo subject example for furniture-home."
+  },
+  "providerApplyMealsDetails": "50 وجبة مع التوصيل",
+  "@providerApplyMealsDetails": {
+    "description": "Example review offering for catering, details."
+  },
+  "providerApplyMealsName": "وجبات ضيافة",
+  "@providerApplyMealsName": {
+    "description": "Example review offering for catering, name."
+  },
+  "providerApplyMealsOfferingInstruction": "كم وجبة يشمل السعر؟ وهل يشمل التقديم أو التوصيل؟",
+  "@providerApplyMealsOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Meals activity."
+  },
+  "providerApplyMealsPhotoExample": "صور للوجبات وطريقة تقديمها",
+  "@providerApplyMealsPhotoExample": {
+    "description": "Photo subject example for the Meals activity."
+  },
+  "providerApplyMoreOfferings": "بعد الموافقة يمكنك إضافة عروض في قسمك. تغيير القسم يمر بالمراجعة.",
+  "@providerApplyMoreOfferings": {
+    "description": "Note beneath the provider application preview about later offerings and category changes."
+  },
+  "providerApplyOfferingDetailsHint": "الكمية أو المدة أو ما يشمله السعر",
+  "@providerApplyOfferingDetailsHint": {
+    "description": "Generic optional details hint when a category has no example."
+  },
+  "providerApplyOfferingHelp": "خدمة أو منتج واحد من قسمك بسعره يكفي للمراجعة. بعد الموافقة يمكنك إضافة عروض أخرى في القسم نفسه.",
+  "@providerApplyOfferingHelp": {
+    "description": "Help below the priced offering step title."
+  },
+  "providerApplyOfferingHelpByActivity": "{instruction} يكفي عرض واحد بسعره للمراجعة.",
+  "@providerApplyOfferingHelpByActivity": {
+    "description": "Priced offering step help with instructions for the selected activity.",
+    "placeholders": {
+      "instruction": {
+        "type": "String",
+        "description": "Localized guidance selected from the activity category."
+      }
+    }
+  },
+  "providerApplyOfferingName": "اسم الخدمة أو المنتج",
+  "@providerApplyOfferingName": {
+    "description": "Title input in the provider application priced offering step."
+  },
+  "providerApplyOfferingNameRequired": "اكتب اسم الخدمة أو المنتج",
+  "@providerApplyOfferingNameRequired": {
+    "description": "Error beneath an empty title in the provider application."
+  },
+  "providerApplyPhotoDetails": "300 صورة معدّلة وفيلم 10 دقائق",
+  "@providerApplyPhotoDetails": {
+    "description": "Example review offering for wedding photography, details."
+  },
+  "providerApplyPhotoName": "صور وفيديو للزفاف",
+  "@providerApplyPhotoName": {
+    "description": "Example review offering for wedding photography, name."
+  },
+  "providerApplyPhotoOfferingInstruction": "ما مدة التصوير؟ وما الذي يتسلّمه العرسان من صور أو فيديو؟",
+  "@providerApplyPhotoOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Photo activity."
+  },
+  "providerApplyPhotoPhotoExample": "صور من تغطياتك أو جلساتك السابقة",
+  "@providerApplyPhotoPhotoExample": {
+    "description": "Photo subject example for the Photo activity."
+  },
+  "providerApplyPhotosHelp": "ثلاث صور على الأقل من أعمال نشاطك. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.",
+  "@providerApplyPhotosHelp": {
+    "description": "Help below the photo step title in the provider application."
+  },
+  "providerApplyPhotosHelpByActivity": "ثلاث صور على الأقل من أعمال نشاطك، مثل {example}. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.",
+  "@providerApplyPhotosHelpByActivity": {
+    "description": "Photo step help with a suggested subject for the selected activity.",
+    "placeholders": {
+      "example": {
+        "type": "String",
+        "description": "Localized guidance selected from the activity category."
+      }
+    }
+  },
+  "providerApplyProductOfferingInstruction": "ما الكمية التي يشملها السعر؟ وهل يشمل التوصيل؟",
+  "@providerApplyProductOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Product activity."
+  },
+  "providerApplyProductPhotoExample": "صور للمنتجات وتغليفها",
+  "@providerApplyProductPhotoExample": {
+    "description": "Photo subject example for the Product activity."
+  },
+  "providerApplySaleOrRentalOfferingInstruction": "في البيع، ما الكمية التي يشملها السعر؟ وفي التأجير، ما المدة وما الذي يشمله السعر؟",
+  "@providerApplySaleOrRentalOfferingInstruction": {
+    "description": "Instructions for describing and pricing the SaleOrRental activity."
+  },
+  "providerApplySaleOrRentalPhotoExample": "صور للقطع التي تبيعها أو تؤجّرها",
+  "@providerApplySaleOrRentalPhotoExample": {
+    "description": "Photo subject example for the SaleOrRental activity."
+  },
+  "providerApplySessionDetails": "جلسة لمدة ساعة و20 صورة",
+  "@providerApplySessionDetails": {
+    "description": "Example review offering for a photo session, details."
+  },
+  "providerApplySessionName": "جلسة تصوير للعرسان",
+  "@providerApplySessionName": {
+    "description": "Example review offering for a photo session, name."
+  },
+  "providerApplySetupOfferingInstruction": "ما التجهيزات المشمولة ومدة استخدامها؟ وهل يشمل السعر التركيب أو النقل؟",
+  "@providerApplySetupOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Setup activity."
+  },
+  "providerApplySetupPhotoExample": "صور للتجهيزات وهي مركّبة",
+  "@providerApplySetupPhotoExample": {
+    "description": "Photo subject example for the Setup activity."
+  },
+  "providerApplyTravelOfferingInstruction": "كم شخصًا وليلة يشمل السعر؟ وهل يشمل النقل أو الإقامة؟",
+  "@providerApplyTravelOfferingInstruction": {
+    "description": "Instructions for describing and pricing honeymoon-travel."
+  },
+  "providerApplyTravelPhotoExample": "صور للإقامة أو الأماكن المشمولة في الرحلة",
+  "@providerApplyTravelPhotoExample": {
+    "description": "Photo subject example for honeymoon-travel."
+  },
+  "providerApplyVenueDetails": "القاعة والكراسي لمدة خمس ساعات",
+  "@providerApplyVenueDetails": {
+    "description": "Example review offering for a wedding venue, details."
+  },
+  "providerApplyVenueName": "حجز قاعة للزفاف",
+  "@providerApplyVenueName": {
+    "description": "Example review offering for a wedding venue, name."
+  },
+  "providerApplyVenueOfferingInstruction": "ما مدة الحجز؟ وما تجهيزات القاعة التي يشملها السعر؟",
+  "@providerApplyVenueOfferingInstruction": {
+    "description": "Instructions for describing and pricing the Venue activity."
+  },
+  "providerApplyVenuePhotoExample": "صور للقاعة وتجهيزاتها",
+  "@providerApplyVenuePhotoExample": {
+    "description": "Photo subject example for the Venue activity."
+  },
+  "providerApplyWaterDetails": "100 عبوة مع التوصيل",
+  "@providerApplyWaterDetails": {
+    "description": "Example review offering for a water vendor, details."
+  },
+  "providerApplyWaterName": "عبوات مياه للضيافة",
+  "@providerApplyWaterName": {
+    "description": "Example review offering for a water vendor, name."
+  },
   "providerAccountTitle": "الحساب",
   "@providerAccountTitle": {
     "description": "Section title over the provider's account rows: his wedding plan, signing out, deleting the account."
@@ -147,6 +373,16 @@
   "providerSwitchCustomers": "طلبات العملاء ورسائلهم",
   "@providerSwitchCustomers": {
     "description": "The provider's one notification switch (the server's providerMessagesEnabled): requests, messages, answers to his offers, bookings changed, new reviews."
+  },
+  "providerOfferLineLabel": "{kind, select, included{ما يشمله السعر} excluded{ما لا يشمله السعر} extra{اسم الإضافة} other{تفصيل العرض}}",
+  "@providerOfferLineLabel": {
+    "description": "Label for the current detail in the provider offer editor.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "description": "Whether the line is included, excluded, or an extra."
+      }
+    }
   },
   "providersAllPhotos": "كل الصور",
   "@providersAllPhotos": {
@@ -2016,6 +2252,34 @@
   "@proofTitle": {
     "description": "Title of the step in «طرق الدخول» that sends a WhatsApp code to the account's own number before a way in is tied or untied (D139 (5))."
   },
+  "providerOtpJoiningNext": "بعد الرمز تتابع طلب الانضمام.",
+  "@providerOtpJoiningNext": {
+    "description": "Next action beneath the registration OTP field for providers."
+  },
+  "providerRegisterStepBusiness": "النشاط ونوعه",
+  "@providerRegisterStepBusiness": {
+    "description": "First row in the provider registration preview."
+  },
+  "providerRegisterStepLocation": "مكان العمل",
+  "@providerRegisterStepLocation": {
+    "description": "Second row in the provider registration preview."
+  },
+  "providerRegisterStepOffering": "الخدمة وسعرها",
+  "@providerRegisterStepOffering": {
+    "description": "Fourth row in the provider registration preview."
+  },
+  "providerRegisterStepPhotos": "صور من أعمال النشاط",
+  "@providerRegisterStepPhotos": {
+    "description": "Third row in the provider registration preview."
+  },
+  "providerRegisterStepReview": "معاينة الطلب وإرساله للمراجعة",
+  "@providerRegisterStepReview": {
+    "description": "Fifth row in the provider registration preview."
+  },
+  "providerRegisterStepsTitle": "بعد رمز واتساب، خمس خطوات",
+  "@providerRegisterStepsTitle": {
+    "description": "Heading of the provider registration preview, before the phone code."
+  },
   "signInAppleFailed": "{gender, select, female{لم يكتمل الدخول باستخدام {provider}. تأكدي أن الجهاز مسجّل بحساب {provider}، أو ادخلي برقم جوالك.} other{لم يكتمل الدخول باستخدام {provider}. تأكد أن الجهاز مسجّل بحساب {provider}، أو ادخل برقم جوالك.}}",
   "@signInAppleFailed": {
     "description": "Error under the sign-in when Apple's own sign-in refused (most often no Apple account on the device).",
@@ -2261,5 +2525,165 @@
         "description": "The tab's name: «المال»، «المهام»، «الضيوف» or «الضيفات»."
       }
     }
+  },
+  "supportOwnerInviteAnswer": "{gender, select, female{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}",
+  "@supportOwnerInviteAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerInvite.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerInviteQuestion": "{gender, select, female{كيف أضيف العريس أو أختي مشاركة؟} other{كيف أضيف العروس أو أخي مشاركًا؟}}",
+  "@supportOwnerInviteQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerInvite.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerMoneyPrivacyAnswer": "{gender, select, female{يراها من له صلاحية المال في خطتك، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{يراها من له صلاحية المال في خطتك، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}",
+  "@supportOwnerMoneyPrivacyAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerMoneyPrivacyQuestion": "من يرى أرقامي؟",
+  "@supportOwnerMoneyPrivacyQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerMoneyPrivacy."
+  },
+  "supportOwnerPostponeAnswer": "{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}",
+  "@supportOwnerPostponeAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerPostpone.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerPostponeQuestion": "{gender, select, female{ماذا يحدث إن أجّلتِ العرس؟} other{ماذا يحدث إن أجّلت العرس؟}}",
+  "@supportOwnerPostponeQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerPostpone.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerQuoteAnswer": "{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}",
+  "@supportOwnerQuoteAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerQuote.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerQuoteQuestion": "كيف أطلب عرض سعر من مزوّد؟",
+  "@supportOwnerQuoteQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerQuote."
+  },
+  "supportOwnerTransferAnswer": "{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليك فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}",
+  "@supportOwnerTransferAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerTransfer.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerTransferQuestion": "هل يحوّل اعّرست المال؟",
+  "@supportOwnerTransferQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerTransfer."
+  },
+  "supportParticipantLeaveAnswer": "{gender, select, female{من «حسابي» في الخطة المفتوحة، اختاري «اخرجي من الخطة». يمكنكِ العودة بدعوة جديدة.} other{من «حسابي» في الخطة المفتوحة، اختر «اخرج من الخطة». يمكنك العودة بدعوة جديدة.}}",
+  "@supportParticipantLeaveAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ParticipantLeave.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportParticipantLeaveQuestion": "كيف أخرج من خطة أشارك فيها؟",
+  "@supportParticipantLeaveQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ParticipantLeave."
+  },
+  "supportParticipantPermissionsAnswer": "تتحدد الخيارات حسب صلاحيتك في كل خطة. المبالغ تظهر لمن له صلاحية المال.",
+  "@supportParticipantPermissionsAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ParticipantPermissions."
+  },
+  "supportParticipantPermissionsQuestion": "لماذا تختلف الخيارات بين الخطط؟",
+  "@supportParticipantPermissionsQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ParticipantPermissions."
+  },
+  "supportParticipantPlansAnswer": "تظهر في «حسابي» تحت «الخطط التي أشارك فيها». يمكنك فتح خطة أخرى من القائمة.",
+  "@supportParticipantPlansAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ParticipantPlans."
+  },
+  "supportParticipantPlansQuestion": "أين أجد الخطط التي أشارك فيها؟",
+  "@supportParticipantPlansQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ParticipantPlans."
+  },
+  "supportProviderBookingAnswer": "يصبح الحجز مؤكدًا حين تؤكّده من تفاصيل الطلب. يظهر إجراء التأكيد بعد طلب العميل الحجز.",
+  "@supportProviderBookingAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderBooking."
+  },
+  "supportProviderBookingQuestion": "متى يصبح الحجز مؤكدًا؟",
+  "@supportProviderBookingQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderBooking."
+  },
+  "supportProviderQuoteAnswer": "يظهر الطلب الجديد في «الطلبات». يمكنك إرسال عرض يبيّن السعر وما يشمله، أو الاعتذار عن الطلب.",
+  "@supportProviderQuoteAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderQuote."
+  },
+  "supportProviderQuoteQuestion": "كيف أرد على طلب عرض سعر؟",
+  "@supportProviderQuoteQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderQuote."
+  },
+  "supportProviderReceiveMoneyAnswer": "يدفع العميل لك مباشرة خارج التطبيق.",
+  "@supportProviderReceiveMoneyAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderReceiveMoney."
+  },
+  "supportProviderReceiveMoneyQuestion": "هل أستلم المال عبر اعّرست؟",
+  "@supportProviderReceiveMoneyQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderReceiveMoney."
+  },
+  "supportProviderReviseAnswer": "تظهر الملاحظات بجانب ما يحتاج إلى تعديل. بعد تحديث البيانات المطلوبة، يمكنك إرسال الطلب للمراجعة مجددًا.",
+  "@supportProviderReviseAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderRevise."
+  },
+  "supportProviderReviseQuestion": "ماذا أفعل إذا احتاج طلبي إلى تعديل؟",
+  "@supportProviderReviseQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderRevise."
+  },
+  "supportProviderSettingsSubtitle": "أسئلة عن نشاطك وطلبات العملاء",
+  "@supportProviderSettingsSubtitle": {
+    "description": "Summary of the help entry in provider settings."
+  },
+  "supportProviderTrackAnswer": "بعد إرسال الطلب تظهر حالته في صفحة نشاطك. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في الصفحة نفسها.",
+  "@supportProviderTrackAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderTrack."
+  },
+  "supportProviderTrackQuestion": "كيف أتابع طلب الانضمام؟",
+  "@supportProviderTrackQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderTrack."
+  },
+  "supportTitle": "المساعدة",
+  "@supportTitle": {
+    "description": "Title of the support screen and link in provider settings."
   }
 }

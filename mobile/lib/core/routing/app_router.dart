@@ -239,6 +239,18 @@ class AppRouter {
   static const connectionCheck = '/settings/connection';
   static const deleteAccount = '/settings/delete-account';
   static const support = '/support';
+  static const supportFromProviderApplication =
+      '$support?from=provider-application';
+  static const supportFromProviderPortal = '$support?from=provider';
+  static const supportFromProviderSettings = '$support?from=provider-settings';
+
+  static String supportReturnLocation(Uri uri) =>
+      switch (uri.queryParameters['from']) {
+        'provider-application' => providerApply,
+        'provider' => providerDashboard,
+        'provider-settings' => providerSettings,
+        _ => more,
+      };
   static const guestOnboardingPreview = '/dev/guest-onboarding';
 
   static String authenticatedEntry(String? resumeLocation) {

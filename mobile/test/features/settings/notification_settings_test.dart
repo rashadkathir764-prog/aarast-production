@@ -4,12 +4,14 @@ import 'dart:ui' show Tristate;
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:aarast_mobile/core/push/push_notifications_controller.dart';
 import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/core/routing/app_router.dart';
 import 'package:aarast_mobile/features/provider_portal/providers/provider_dashboard_provider.dart';
 import 'package:aarast_mobile/features/provider_portal/screens/provider_settings_screen.dart';
 import 'package:aarast_mobile/features/settings/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../support/notification_settings_harness.dart';
 import '../provider_portal/provider_profile_test.dart' show ProfileApi;
@@ -438,6 +440,56 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.getCalls, calls + 1);
     });
+  });
+
+  testWidgets('provider settings opens help and returns to settings', (
+    tester,
+  ) async {
+    final world = await NotificationSettingsWorld.create(
+      owner: false,
+      provider: true,
+    );
+    final dashboard = ProviderDashboardProvider(ProfileApi());
+    addTearDown(dashboard.dispose);
+    await dashboard.loadDashboard();
+    final router = GoRouter(
+      initialLocation: AppRouter.providerSettings,
+      routes: [
+        GoRoute(
+          path: AppRouter.providerSettings,
+          builder: (_, _) => const ProviderSettingsScreen(),
+        ),
+        GoRoute(
+          path: AppRouter.support,
+          builder: (_, state) =>
+              Scaffold(body: Text(AppRouter.supportReturnLocation(state.uri))),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ...world.providers,
+          ChangeNotifierProvider<ProviderDashboardProvider>.value(
+            value: dashboard,
+          ),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final help = find.byKey(const Key('provider-settings-support'));
+    await tester.scrollUntilVisible(help, 200);
+    await tester.tap(help);
+    await tester.pumpAndSettle();
+    expect(find.text(AppRouter.providerSettings), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(ProviderSettingsScreen), findsOneWidget);
   });
 
   testWidgets('the provider\'s page: the same phone row, his one switch, '

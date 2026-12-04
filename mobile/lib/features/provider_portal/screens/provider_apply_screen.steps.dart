@@ -1,5 +1,137 @@
 part of 'provider_apply_screen.dart';
 
+typedef _ActivityGuide = ({
+  String? photoExample,
+  String? offeringInstruction,
+  String? nameExample,
+  String? detailsExample,
+});
+
+/// The selected catalog category changes examples and guidance for the two
+/// application steps. Eligibility and the fields sent for review stay the same.
+_ActivityGuide _activityGuide(AppText text, String? categorySlug) {
+  return switch (categorySlug) {
+    'wedding-halls' => (
+      photoExample: text.providerApplyVenuePhotoExample,
+      offeringInstruction: text.providerApplyVenueOfferingInstruction,
+      nameExample: text.providerApplyVenueName,
+      detailsExample: text.providerApplyVenueDetails,
+    ),
+    'photography' => (
+      photoExample: text.providerApplyPhotoPhotoExample,
+      offeringInstruction: text.providerApplyPhotoOfferingInstruction,
+      nameExample: text.providerApplyPhotoName,
+      detailsExample: text.providerApplyPhotoDetails,
+    ),
+    'photo-session' => (
+      photoExample: text.providerApplyPhotoPhotoExample,
+      offeringInstruction: text.providerApplyPhotoOfferingInstruction,
+      nameExample: text.providerApplySessionName,
+      detailsExample: text.providerApplySessionDetails,
+    ),
+    'male-singer' ||
+    'female-singer' ||
+    'male-vocalist' ||
+    'female-vocalist' ||
+    'women-band' ||
+    'mizmar-folk-band' ||
+    'mabra' ||
+    'qarih' ||
+    'dance-troupe' ||
+    'wedding-procession' => (
+      photoExample: text.providerApplyActPhotoExample,
+      offeringInstruction: text.providerApplyActOfferingInstruction,
+      nameExample: text.providerApplyActName,
+      detailsExample: text.providerApplyActDetails,
+    ),
+    'wedding-car' => (
+      photoExample: text.providerApplyCarPhotoExample,
+      offeringInstruction: text.providerApplyCarOfferingInstruction,
+      nameExample: text.providerApplyCarName,
+      detailsExample: text.providerApplyCarDetails,
+    ),
+    'catering' => (
+      photoExample: text.providerApplyMealsPhotoExample,
+      offeringInstruction: text.providerApplyMealsOfferingInstruction,
+      nameExample: text.providerApplyMealsName,
+      detailsExample: text.providerApplyMealsDetails,
+    ),
+    'water' => (
+      photoExample: text.providerApplyProductPhotoExample,
+      offeringInstruction: text.providerApplyProductOfferingInstruction,
+      nameExample: text.providerApplyWaterName,
+      detailsExample: text.providerApplyWaterDetails,
+    ),
+    'wedding-giveaways' => (
+      photoExample: text.providerApplyProductPhotoExample,
+      offeringInstruction: text.providerApplyProductOfferingInstruction,
+      nameExample: text.providerApplyFavorsName,
+      detailsExample: text.providerApplyFavorsDetails,
+    ),
+    'soft-drinks' ||
+    'invitations' ||
+    'gold' ||
+    'accessories' ||
+    'perfumes' ||
+    'flowers' ||
+    'promotional-bags' ||
+    'qat' => (
+      photoExample: text.providerApplyProductPhotoExample,
+      offeringInstruction: text.providerApplyProductOfferingInstruction,
+      nameExample: null,
+      detailsExample: null,
+    ),
+    'clothing' || 'dresses' || 'refrigerators' => (
+      photoExample: text.providerApplySaleOrRentalPhotoExample,
+      offeringInstruction: text.providerApplySaleOrRentalOfferingInstruction,
+      nameExample: null,
+      detailsExample: null,
+    ),
+    'sound-lighting' || 'lighting' || 'stage-decor' || 'decoration' => (
+      photoExample: text.providerApplySetupPhotoExample,
+      offeringInstruction: text.providerApplySetupOfferingInstruction,
+      nameExample: null,
+      detailsExample: null,
+    ),
+    'makeup' || 'hair-styling' || 'henna' || 'barber' => (
+      photoExample: text.providerApplyBeautyPhotoExample,
+      offeringInstruction: text.providerApplyBeautyOfferingInstruction,
+      nameExample: null,
+      detailsExample: null,
+    ),
+    'wedding-coordination' || 'security-entry' => (
+      photoExample: text.providerApplyCoordinationPhotoExample,
+      offeringInstruction: text.providerApplyCoordinationOfferingInstruction,
+      nameExample: null,
+      detailsExample: null,
+    ),
+    'apartments' => (
+      photoExample: text.providerApplyApartmentsPhotoExample,
+      offeringInstruction: text.providerApplyApartmentsOfferingInstruction,
+      nameExample: null,
+      detailsExample: null,
+    ),
+    'furniture-home' => (
+      photoExample: text.providerApplyFurniturePhotoExample,
+      offeringInstruction: text.providerApplyFurnitureOfferingInstruction,
+      nameExample: null,
+      detailsExample: null,
+    ),
+    'honeymoon-travel' => (
+      photoExample: text.providerApplyTravelPhotoExample,
+      offeringInstruction: text.providerApplyTravelOfferingInstruction,
+      nameExample: null,
+      detailsExample: null,
+    ),
+    _ => (
+      photoExample: null,
+      offeringInstruction: null,
+      nameExample: null,
+      detailsExample: null,
+    ),
+  };
+}
+
 /// A step's heading (24 bold), and its line under it when it has one.
 class _StepTitle extends StatelessWidget {
   const _StepTitle(this.text, {this.sub});

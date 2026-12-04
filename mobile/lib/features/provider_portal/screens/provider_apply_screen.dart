@@ -10,6 +10,7 @@ import '../../../core/diagnostics/app_logger.dart' show appDebugNote;
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/aarast_form_draft_binding.dart';
 import '../../../core/forms/aarast_form_draft_store.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/media/aarast_network_image.dart';
 import '../../../core/media/media_upload_api.dart' show MediaUploadTicket;
 import '../../../core/push/push_notifications_controller.dart'
@@ -75,7 +76,16 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
   String? _categoryId;
 
   /// p05: the photos uploaded so far, in his order.
-  final _photos = <MediaUploadTicket>[];
+  final _photosByCategory = <String?, List<MediaUploadTicket>>{};
+  final _offersByCategory = <String, Map<String, String>>{};
+
+  List<MediaUploadTicket> get _photos =>
+      _photosByCategory.putIfAbsent(_categoryId, () => []);
+  Map<String, TextEditingController> get _offerFields => {
+    'serviceTitle': _serviceController,
+    'servicePrice': _priceController,
+    'serviceAbout': _serviceAboutController,
+  };
   bool _uploading = false;
   int _step = 0;
   bool _attempted = false;
@@ -143,7 +153,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
         sentAt: claim.createdAt,
         onRefresh: _lookup,
         onBack: _leave,
-        onSupport: () => context.push(AppRouter.support),
+        onSupport: () => context.push(AppRouter.supportFromProviderApplication),
       );
     }
     final listing = dashboard.claimableListing;
@@ -159,7 +169,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
         refusal: claim != null && claim.isRejected ? claim.note ?? '' : null,
         onBack: _leave,
         onClaim: _claim,
-        onSupport: () => context.push(AppRouter.support),
+        onSupport: () => context.push(AppRouter.supportFromProviderApplication),
       );
     }
     return _wizard(dashboard);
@@ -187,7 +197,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       0 => _businessStep(marketplace),
       1 => _whereStep(marketplace),
       2 => _photosStep(marketplace),
-      3 => _serviceStep(),
+      3 => _serviceStep(marketplace.categoryById(_categoryId)?.slug),
       _ => _sendStep(marketplace, dashboard),
     };
     return PopScope(
@@ -277,11 +287,11 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       JourneyPickerField(
         key: const Key('provider-apply-category'),
         label: 'القسم',
-        value: _categoryName(marketplace),
+        value: marketplace.categoryById(_categoryId)?.nameAr,
         icon: LucideIcons.shapes,
         onTap: () => _pickCategory(marketplace),
       ),
-      if (_attempted && _categoryName(marketplace) == null)
+      if (_attempted && marketplace.categoryById(_categoryId)?.nameAr == null)
         const _FieldError('اختر قسمك'),
       ..._referenceTrouble(marketplace, marketplace.categories.isEmpty),
     ];
@@ -324,14 +334,18 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
   List<Widget> _photosStep(ProviderMarketplaceProvider marketplace) {
     final count = _photos.length;
     final missing = providerApplicationMinPhotos - count;
-    final servesWomen = marketplace.categories
-        .where((category) => category.id == _categoryId)
-        .any((category) => category.showForBride);
+    final category = marketplace.categoryById(_categoryId);
+    final servesWomen = category?.showForBride ?? false;
+    final photoExample = _activityGuide(
+      context.text,
+      category?.slug,
+    ).photoExample;
     return [
-      const _StepTitle(
+      _StepTitle(
         'صور من أعمالك',
-        sub:
-            'ثلاث صور على الأقل من أعراس عملت فيها. نراجعها مع طلبك، ولا يراها العرسان قبل موافقتنا.',
+        sub: photoExample == null
+            ? context.text.providerApplyPhotosHelp
+            : context.text.providerApplyPhotosHelpByActivity(photoExample),
       ),
       const SizedBox(height: AarastV3Space.x3),
       Text(
@@ -393,17 +407,18 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
 
   Future<void> _addPhotos() async {
     if (_uploading) return;
+    final photos = _photos;
     setState(() => _uploading = true);
     try {
       final uploads = await pickAndUploadProviderPhotos(
         context,
-        room: _photosMax - _photos.length,
+        room: _photosMax - photos.length,
         pick: widget.pickImages,
         upload: widget.uploadImage,
       );
       if (uploads == null || !mounted) return;
-      setState(() => _photos.addAll(uploads.tickets));
-      if (!uploads.complete) {
+      setState(() => photos.addAll(uploads.tickets));
+      if (identical(photos, _photos) && !uploads.complete) {
         AarastToast.showInfo(
           context,
           'رفعنا من الصور ${uploads.tickets.length} من ${uploads.asked}، ويمكنك إضافة الباقي.',
@@ -423,25 +438,41 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
   /// «خدمتك وسعرها» (p06 as D41 keeps it): the one service the review needs,
   /// with its price. Teams are not asked (D41), and packages come after
   /// approval (p36).
-  List<Widget> _serviceStep() {
+  List<Widget> _serviceStep(String? categorySlug) {
+    final (
+      :offeringInstruction,
+      :nameExample,
+      :detailsExample,
+      photoExample: _,
+    ) = _activityGuide(
+      context.text,
+      categorySlug,
+    );
     final title = _serviceController.text.trim();
     final price = int.tryParse(_priceController.text.trim()) ?? 0;
     return [
-      const _StepTitle(
+      _StepTitle(
         'خدمتك وسعرها',
-        sub:
-            'خدمة واحدة بسعرها تكفي للمراجعة. الخدمات الأخرى تضيفها بعد الموافقة.',
+        sub: offeringInstruction == null
+            ? context.text.providerApplyOfferingHelp
+            : context.text.providerApplyOfferingHelpByActivity(
+                offeringInstruction,
+              ),
       ),
       const SizedBox(height: AarastV3Space.x3),
       JourneyTextField(
         key: const Key('provider-apply-service'),
-        label: 'اسم الخدمة',
-        hint: 'مثلًا: صور وفيديو للزفاف',
+        label: context.text.providerApplyOfferingName,
+        hint: nameExample == null
+            ? null
+            : context.text.providerApplyExample(nameExample),
         controller: _serviceController,
         icon: LucideIcons.package,
         textInputAction: TextInputAction.next,
         maxLength: providerTitleMax,
-        errorText: _attempted && title.length < 2 ? 'اكتب اسم خدمتك' : null,
+        errorText: _attempted && title.length < 2
+            ? context.text.providerApplyOfferingNameRequired
+            : null,
         onChanged: (_) {
           if (_attempted) setState(() {});
         },
@@ -464,7 +495,9 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       JourneyTextField(
         key: const Key('provider-apply-service-about'),
         label: 'ما تشمله (اختياري)',
-        hint: 'مثلًا: 300 صورة معدّلة وفيلم 10 دقائق',
+        hint: detailsExample == null
+            ? context.text.providerApplyOfferingDetailsHint
+            : context.text.providerApplyExample(detailsExample),
         controller: _serviceAboutController,
         textInputAction: TextInputAction.done,
         minLines: 2,
@@ -496,7 +529,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       ProviderPreviewCard(
         name: _nameController.text.trim(),
         kind: providerKindLine(
-          category: _categoryName(marketplace),
+          category: marketplace.categoryById(_categoryId)?.nameAr,
           city: _cityName(marketplace),
         ),
         priceTag: 'من ${providerMoneyLabel(_priceController.text, 'YER')}',
@@ -526,9 +559,9 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
               text: _serviceController.text.trim(),
               color: AarastV3Color.mint,
             ),
-            const ProviderFactRow(
+            ProviderFactRow(
               icon: LucideIcons.circle,
-              text: 'الخدمات الأخرى تضيفها بعد الموافقة',
+              text: context.text.providerApplyMoreOfferings,
               color: AarastV3Color.textFaint,
             ),
           ],
@@ -585,13 +618,6 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
     ];
   }
 
-  String? _categoryName(ProviderMarketplaceProvider marketplace) {
-    for (final category in marketplace.categories) {
-      if (category.id == _categoryId) return category.nameAr;
-    }
-    return null;
-  }
-
   String? _cityName(ProviderMarketplaceProvider marketplace) {
     for (final city in marketplace.cities) {
       if (city.id == _cityId) return city.nameAr;
@@ -610,8 +636,20 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       ],
       current: _categoryId,
     );
-    if (picked == null || !mounted) return;
-    setState(() => _categoryId = picked);
+    if (picked == null || !mounted || picked == _categoryId) return;
+    setState(() {
+      final previousCategory = _categoryId;
+      if (previousCategory != null) {
+        _offersByCategory[previousCategory] = {
+          for (final field in _offerFields.entries) field.key: field.value.text,
+        };
+      }
+      _categoryId = picked;
+      final offer = _offersByCategory.remove(picked);
+      for (final field in _offerFields.entries) {
+        field.value.text = offer?[field.key] ?? '';
+      }
+    });
     _draft?.changed();
   }
 
@@ -631,7 +669,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
   bool _stepValid(ProviderMarketplaceProvider marketplace) => switch (_step) {
     0 =>
       _nameController.text.trim().length >= 2 &&
-          _categoryName(marketplace) != null,
+          marketplace.categoryById(_categoryId)?.nameAr != null,
     1 => _cityName(marketplace) != null,
     2 => !_uploading && _photos.length >= providerApplicationMinPhotos,
     3 =>
@@ -792,16 +830,31 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       fields: {
         'businessName': _nameController,
         'address': _addressController,
-        'serviceTitle': _serviceController,
-        'servicePrice': _priceController,
-        'serviceAbout': _serviceAboutController,
+        ..._offerFields,
       },
-      readExtras: () => {'cityId': _cityId, 'categoryId': _categoryId},
+      readExtras: () => {
+        'cityId': _cityId,
+        'categoryId': _categoryId,
+        'offersByCategory': Map.of(_offersByCategory),
+      },
       restoreExtras: (data) {
         if (!mounted) return;
         setState(() {
           _cityId = data['cityId']?.toString();
           _categoryId = data['categoryId']?.toString();
+          final offers = data['offersByCategory'];
+          if (offers is Map<String, dynamic>) {
+            for (final entry in offers.entries) {
+              final offer = entry.value;
+              if (entry.key == _categoryId || offer is! Map<String, dynamic>) {
+                continue;
+              }
+              _offersByCategory[entry.key] = {
+                for (final key in _offerFields.keys)
+                  if (offer[key] case final String value) key: value,
+              };
+            }
+          }
         });
       },
     );

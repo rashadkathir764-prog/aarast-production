@@ -722,13 +722,13 @@
 ### TEST-02: Q-7 (سعر العرض لمن يقرأ المال فقط) غير مختبر على رد «طلباتي»
 - الجزء: الفحوص
 - الخطورة: حرجة
-- الحالة: أُصلحت ولم يكتمل التحقق
+- الحالة: أُصلحت جزئيًا
 - حالة الإنتاج: لا تنطبق
 - المصدر: sources/agent-reports/test.txt (السطر 32)
 - الملفات: `backend/src/marketplace/marketplace.presenter.ts:490-545`؛ `backend/src/marketplace/marketplace.service.ts:709-722`؛ `backend/test/marketplace-presenter.test.ts:414-`؛ `backend/test/marketplace-my-quote-authorization.test.ts:549-595`
 - السبب الجذري: الاختبارات تقف عند كائن الرؤية، وربط المقدِّم غير مثبت.
 - الحل الجذري: اختبار مقدِّم يفحص كل حقل مال في طلب يُقرأ بلا مال (6ddc5fa58). والباقي: ما طلبه المصدر من فحص يقرأ «طلباتي» بمساعد بلا مال، فيمر بالخدمة والمقدِّم معًا.
-- الدليل: 2026-11-30 على 05b3ca83c. (1) الخطأ المزروع 10 من مراجعة الفحوص: المقدِّم يعطي سعر كل عرض أيًّا كان القارئ (`marketplace.presenter.ts:529` `visibility.budget` ← `true`؛ النداء بلا معامل لم يعد يُترجم لأن المعامل صار إلزاميًا) ← `node --test -r ts-node/register test/marketplace-presenter.test.ts` يفشل (11، فشل 1: «Q-7: a quote read without the money carries no budget, price, line price or price change»)، والملفان الآخران ينجحان؛ وبعد الإرجاع تنجح الثلاثة (`evidence/TEST-02/`). (2) لكن زرع الخطأ في موضع ربط «طلباتي»: `findMyQuoteRequests` يمرر رؤية كاملة للمقدِّم (`marketplace.service.ts:720`) و`myQuoteVisibility` سليمة ← تنجح الملفات الأربعة كلها (13 و11 و8 و17، فشل 0) (`evidence/TEST-02/call-site/`). فرد «طلباتي» نفسه، وهو ما سمّاه البند، لا يمر به اختبار: النقطة 3 من القاعدة A ناقصة.
+- الدليل: 2026-11-30 على 05b3ca83c. (1) الخطأ المزروع 10 من مراجعة الفحوص: المقدِّم يعطي سعر كل عرض أيًّا كان القارئ (`marketplace.presenter.ts:529` `visibility.budget` ← `true`؛ النداء بلا معامل لم يعد يُترجم لأن المعامل صار إلزاميًا) ← `node --test -r ts-node/register test/marketplace-presenter.test.ts` يفشل (11، فشل 1: «Q-7: a quote read without the money carries no budget, price, line price or price change»)، والملفان الآخران ينجحان؛ وبعد الإرجاع تنجح الثلاثة (`evidence/TEST-02/`). (2) لكن زرع الخطأ في موضع ربط «طلباتي»: `findMyQuoteRequests` يمرر رؤية كاملة للمقدِّم (`marketplace.service.ts:720`) و`myQuoteVisibility` سليمة ← تنجح الملفات الأربعة كلها (13 و11 و8 و17، فشل 0) (`evidence/TEST-02/call-site/`). فرد «طلباتي» نفسه، وهو ما سمّاه البند، لا يمر به اختبار: النقطة 3 من القاعدة A ناقصة. (3) أعاد المراجع النهائي الزرعين يوم 2026-12-01 فطابقا المحفوظ: زرع المقدِّم يُفشل اختبار Q-7 (نجح 10، فشل 1)، وزرع موضع الربط تنجح معه الملفات الأربعة (13 و11 و8 و17). فنصف البند مُصلح ومحروس (المقدِّم، 6ddc5fa58) ونصفه فجوة ثابتة لا عدم تحقق، والحالة «أُصلحت جزئيًا» كشبيهه TEST-03 (جولة الإصلاح X1، النتيجة ث5).
 - إثبات الإغلاق: فحص على قاعدة معزولة أو اختبار خدمة: مساعد بلا حق المال يطلب `GET /api/v1/me/quote-requests` فيرد `amount` و`currency` و`budgetMin` و`budgetMax` فارغة، ويفشل الفحص بالزرع في `marketplace.service.ts:720`.
 - المرحلة: P-TEST
 - معيار القبول: الزرعان (المقدِّم وموضع الربط) يفشل كل منهما اختبارًا.

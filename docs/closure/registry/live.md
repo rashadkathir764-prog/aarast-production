@@ -7,11 +7,11 @@
 - الخطورة: حرجة
 - الحالة: مفتوحة ومؤكدة
 - حالة الإنتاج: لا تنطبق
-- المصدر: `docs/closure/LIVE_RISKS.md:642` (وانظر `:43` و`:464-468` و`:664`)، `evidence/production-status/19-recovery-paths/`
+- المصدر: `docs/closure/LIVE_RISKS.md:658` (وانظر `:49` و`:475-478` و`:680`)، `evidence/production-status/19-recovery-paths/`
 - الملفات: `docs/handover/OPERATIONS.md:98-99`، `deploy/aws/host/rollback.sh:12-14`، `deploy/aws/host/restore.sh:2-3` و`:39-47` و`:100-104`
 - السبب الجذري: الدليل ورأس `rollback.sh` يقولان إن رفض الرجوع يُعالَج باستعادة نسخة ما قبل النشر بـ`restore.sh`. لكن `restore.sh` يقرأ الإصدار الحي (`:39`) ويستعيد تحت شجرته (`:47`) ثم يشغّل `migrate` الإصدار الحالي على النسخة المستعادة (`:104`). فمن يستعيد نسخة قديمة بعد نشر `main` يحصل على بيانات قديمة مرحَّلة إلى مخطط `main` ومعها الحذف الذي يفعله ترحيل `20261129130000`، ويبقى الكود الجديد هو العامل. لا خطوة مكتوبة تجمع الكود القديم مع البيانات القديمة، ولم تُجرَّب.
 - الحل الجذري: يصحَّح الدليل ورأس `rollback.sh` فيقولان إن `restore.sh` لا يرجع بالكود. ثم تُكتب وتُجرَّب خطوات الجمع بين رجوع الكود واستعادة البيانات (أو يُقرَّر أنها لا تُدعم)، مع بديل `rollback.sh` المعطّل بعد كل نشر ناجح (`NEW-513`).
-- الدليل: الأسطر المذكورة قُرئت على `05b3ca83c`: `OPERATIONS.md:98-99` «استعادة نسخة ما قبل النشر (`restore.sh`) وتضيع الكتابات بعدها»، و`rollback.sh:12-14` «or by restore.sh with the pre-deploy dump». `restore.sh:39` `current=$(release_current)`، و`:47` `cd "/opt/aarast/releases/$current/deploy/aws"`، و`:104` `dc run --rm --quiet-pull migrate`. ورأس `restore.sh:2-3` نفسه يقول «A bad release alone needs rollback.sh, not this»، فيخالف الدليل ورأس `rollback.sh`. الخطورة حرجة بالقاعدة E (حكم المراجع `LIVE_RISKS.md:664`)، ولا أساس يحدّ الأثر: السكربت يبقي القاعدة المستبدَلة باسم `before_restore` (`restore.sh:43`)، لكنها قاعدة ما بعد النشر، فإعادتها لا ترجع الكود القديم مع البيانات القديمة. وتحميل نسخة ما قبل النشر بلا ترحيل غير مكتوب، والكود القديم لا يُبلَغ بسكربت لأن `rollback.sh` معطّل بعد أي نشر ناجح (`NEW-513`)، وبديله اليدوي غير مجرَّب ومهلته نحو 30 يومًا. لم يُشغَّل `restore.sh` على الخادم.
+- الدليل: الأسطر المذكورة قُرئت على `05b3ca83c`: `OPERATIONS.md:98-99` «استعادة نسخة ما قبل النشر (`restore.sh`) وتضيع الكتابات بعدها»، و`rollback.sh:12-14` «or by restore.sh with the pre-deploy dump». `restore.sh:39` `current=$(release_current)`، و`:47` `cd "/opt/aarast/releases/$current/deploy/aws"`، و`:104` `dc run --rm --quiet-pull migrate`. ورأس `restore.sh:2-3` نفسه يقول «A bad release alone needs rollback.sh, not this»، فيخالف الدليل ورأس `rollback.sh`. الخطورة حرجة بالقاعدة E (حكم المراجع `LIVE_RISKS.md:680`)، ولا أساس يحدّ الأثر: السكربت يبقي القاعدة المستبدَلة باسم `before_restore` (`restore.sh:43`)، لكنها قاعدة ما بعد النشر، فإعادتها لا ترجع الكود القديم مع البيانات القديمة. وتحميل نسخة ما قبل النشر بلا ترحيل غير مكتوب، والكود القديم لا يُبلَغ بسكربت لأن `rollback.sh` معطّل بعد أي نشر ناجح (`NEW-513`)، وبديله اليدوي غير مجرَّب ومهلته نحو 30 يومًا. لم يُشغَّل `restore.sh` على الخادم.
 - إثبات الإغلاق: الدليل ورأس `rollback.sh` لا يصفان `restore.sh` طريقَ رجوع للكود، وتسلسل الرجوع الكامل مكتوب ومجرَّب على نسخة، وفحص عقد يمنع عودة العبارة.
 - المرحلة: P-LIVE
 - معيار القبول: من يقرأ `docs/handover/OPERATIONS.md` أثناء نشر ساء يعرف ما يعيده `restore.sh` وما لا يعيده، وما التسلسل الذي يعيد الكود والبيانات معًا، وكم يكلّف.
@@ -21,13 +21,13 @@
 - الخطورة: متوسطة
 - الحالة: مفتوحة ومؤكدة
 - حالة الإنتاج: لا تنطبق
-- المصدر: `docs/closure/LIVE_RISKS.md:643` (وانظر `:4-7` و`:56-61`)، `evidence/production-status/17-live-release-markers/`
+- المصدر: `docs/closure/LIVE_RISKS.md:659` (وانظر `:4-7` و`:63-68`)، `evidence/production-status/17-live-release-markers/`
 - الملفات: `docs/project/STATUS.md:10-11`
 - السبب الجذري: ملف الحالة لم يُحدَّث بعد نشر `a3e6fe82d` (2026-11-29). السطر 10 يقول إن طرق الدخول D139 «لم تُنشر بعد»، والسطر 11 ينسب الإنتاج إلى `7f05dd2d6`.
 - الحل الجذري: بعد أن يقرأ رشاد الإصدار الحي على الخادم، يُصحَّح السطران ويُذكر مصدر التأكيد. تصحيح السطر 11 هو إصلاح `NEW-102`، والسطر 10 خاص بهذا البند.
-- الدليل: السطران 10 و11 قُرئا على `05b3ca83c` بالنص المذكور. مقابلهما: `/api/v1/auth/methods` يرد 200 والمسار غير موجود في `7f05dd2d6`، وسجل «Release images» لا فيه صورة ناجحة بعد `7f05dd2d6` إلا لـ`a3e6fe82d` (`LIVE_RISKS.md:56-60`). العلاقة بـ`NEW-102`: هو يغطي السطر 11 وحده (سطر «الإنتاج»)، فهذا البند يكرره في ذلك الجزء، أما السطر 10 («طرق الدخول (D139، في `main`، لم تُنشر بعد)») فلا بند يغطيه، وهو خاطئ لأن كود `a3e6fe82d` فيه مسارات `auth/methods` (`LIVE_RISKS.md:57`). فإغلاق `NEW-102` وحده يترك السطر 10 خاطئًا.
-- إثبات الإغلاق: السطر 10 مصحَّح بعد قراءة رشاد للإصدار الحي، والسطر 11 يُصحَّح بإغلاق `NEW-102`.
-- المرحلة: P-HANDOVER
+- الدليل: السطران 10 و11 قُرئا على `05b3ca83c` بالنص المذكور. مقابلهما: `/api/v1/auth/methods` يرد 200 والمسار غير موجود في `7f05dd2d6`، وسجل «Release images» لا فيه صورة ناجحة بعد `7f05dd2d6` إلا لـ`a3e6fe82d` (`LIVE_RISKS.md:63-67`). العلاقة بـ`NEW-102`: هو يغطي السطر 11 وحده (سطر «الإنتاج»)، فهذا البند يكرره في ذلك الجزء، أما السطر 10 («طرق الدخول (D139، في `main`، لم تُنشر بعد)») فلا بند يغطيه، وهو خاطئ لأن كود `a3e6fe82d` فيه مسارات `auth/methods` (`LIVE_RISKS.md:67`). فإغلاق `NEW-102` وحده يترك السطر 10 خاطئًا.
+- إثبات الإغلاق: السطر 10 مصحَّح بعد قراءة رشاد للإصدار الحي، والسطر 11 يُصحَّح بإغلاق `NEW-102`. والتصحيح يحتاج كلمة رشاد قبل أي مرحلة (المراجعة النهائية، 2026-12-01، النتيجة م7): `STATUS.md` أول ما يقرؤه كل وكيل، وأسطره 10 و11 و15 خاطئة اليوم (الإنتاج على `7f05dd2d6`، وD139 غير منشور، ونشر `main` خطوة تالية)، فيُطلب منه في الدفعة الأولى تصحيحها أو وسمها «غير مؤكد، انظر `docs/closure/`». لم تُعدَّل في هذه المرحلة.
+- المرحلة: P-LIVE
 - معيار القبول: السطران 10 و11 في `STATUS.md` يطابقان الإصدار الحي ويذكران مصدر التأكيد.
 
 ### NEW-503: لا مسار عام ولا وثيقة يذكر الإصدار الحي، فلا يُعرف إلا بالاستنتاج
@@ -35,7 +35,7 @@
 - الخطورة: منخفضة
 - الحالة: مفتوحة ومؤكدة
 - حالة الإنتاج: قائمة في الإنتاج
-- المصدر: `docs/closure/LIVE_RISKS.md:644` (وانظر `:4-7` و`:60-61` و`:690-693`)، `evidence/production-status/01-health-endpoints/`
+- المصدر: `docs/closure/LIVE_RISKS.md:660` (وانظر `:4-7` و`:67-68` و`:703-706`)، `evidence/production-status/01-health-endpoints/`
 - الملفات: `backend/src/platform/health/health.controller.ts:23` و`:29` و`:42` و`:56`، `backend/src/platform/health/readiness.service.ts`، `deploy/aws/host/release-lib.sh:217-218`، `docs/handover/OPERATIONS.md`
 - السبب الجذري: `/live` و`/ready/core` و`/ready` لا تذكر الحفظ الذي يعمل (الرد الحي: `service` والفحوص فقط). الأمر الوحيد الذي يقرأه، `readlink -f /opt/aarast/current`، أداة داخلية في `release-lib.sh:217-218` وليس مكتوبًا في `OPERATIONS.md`. فلا يعرف الإصدار الحي إلا من يدخل الخادم أو يستنتجه من سجل البناء، وهذا ما جعل STATUS.md يخطئ (`NEW-102`).
 - الحل الجذري: يُكتب في `OPERATIONS.md` أمر القراءة (قراءة فقط). ثم يُقرَّر هل يذكر الخادم رقم الحفظ في رد محمي أو في رأس، وهذا تغيير في الكود لمرحلة لاحقة وبقرار رشاد.
@@ -49,7 +49,7 @@
 - الخطورة: متوسطة
 - الحالة: مفتوحة ومؤكدة
 - حالة الإنتاج: قائمة في الإنتاج
-- المصدر: `docs/closure/LIVE_RISKS.md:645` (وانظر `:187` و`:442`)، `evidence/production-status/18-code-at-a3e6fe82d/`
+- المصدر: `docs/closure/LIVE_RISKS.md:661` (وانظر `:191` و`:452`)، `evidence/production-status/18-code-at-a3e6fe82d/`
 - الملفات: `backend/src/modules/guests/domain/invitation-card.ts:167-175`، `backend/src/guests/guest-rsvp.service.ts:401` و`:843` و`:1117` و`:1414`، `backend/src/modules/planning/domain/plan-event-rules.ts:41-49`، `mobile/lib/features/wedding_day/widgets/plan_event_sheet.dart:156`، `deploy/public-site/rsvp-page.test.mjs:342`
 - السبب الجذري: `isAcceptableMapUrl` يرفض غير `https` فقط (`invitation-card.ts:171`)، فيُقبل أي موقع. والرابط يصل إلى كل ضيف في صفحة الرد وفي نص الدعوة، وهم من خارج الخطة. وللقاعدة نفسها نسخة ثانية لرابط كل مناسبة: `isAcceptableEventMapUrl` (`plan-event-rules.ts:41-49`، تعليقها «D116») يفحص `https` وحده كذلك، ورابط المناسبة يصل إلى الضيوف من `guest-rsvp.service.ts:1117` و`:1414` ونص الدعوة `:401`.
 - الحل الجذري: قرار من رشاد بقاعدة الرابط (قائمة مواقع خرائط مسموحة أو شكل رابط معروف)، ثم تطبيقها في الخادم وفي فحص الجوال. القاعدة قاعدة منتج لا يخترعها المنفّذ.
@@ -64,11 +64,11 @@
 - الخطورة: منخفضة
 - الحالة: مفتوحة ومؤكدة
 - حالة الإنتاج: قائمة في الإنتاج
-- المصدر: `docs/closure/LIVE_RISKS.md:646` (وانظر `:318-332` و`:542`)
+- المصدر: `docs/closure/LIVE_RISKS.md:662` (وانظر `:328-340` و`:553`)
 - الملفات: `backend/src/platform/http/client-contract.ts:20-21` و`:35-39`، `mobile/lib/core/network/api_contract.dart:8`، `deploy/aws/compose.yml:230`
 - السبب الجذري: الخادم يرد 426 فقط على نسخة ترسل رقمًا أقل من الأدنى (`client-contract.ts:39-40`)، وكل طلب بلا الرأس يمرّ (`:36-37`). والرقم الذي يرسله التطبيق 1 (`api_contract.dart:8`)، فحتى لو رُفع الأدنى إلى 1 لا تُجبر النسخ المثبتة. ولا يجبر الأدنى أحدًا إلا بعد بناء نسخة جديدة يرفع رقمها. (تمرير المتغير نفسه إلى الخادم أصلحه `4fca1c205`: `compose.yml:230` عند `05b3ca83c`، وهو `REL-03`.)
 - الحل الجذري: لا يُرفع الأدنى لإجبار أحد، بل يُوثَّق أن الإجبار لا يعمل على النسخ المثبتة اليوم، ويُبنى كل تغيير يكسر العقد برقم أعلى في النسخة الجديدة قبل رفع الأدنى. قرار متى يُجبر التحديث لرشاد.
-- الدليل: `client-contract.ts:35` `if (minimum <= 0) return next();`، و`:37` `if (raw === undefined) return next();`، و`api_contract.dart:8` `const int apiContractVersion = 1;`، و`compose.yml:230` `MIN_CLIENT_CONTRACT: ${MIN_CLIENT_CONTRACT:-0}` عند `05b3ca83c` (والإنتاج `a3e6fe82d` بلا هذا السطر، `LIVE_RISKS.md:322`). أساس الخطورة: لا خطر على بيانات أو مال، والأثر عجز عن طلب التحديث من النسخ القديمة عند الحاجة. لم يُجرَّب ضد خادم حي.
+- الدليل: `client-contract.ts:35` `if (minimum <= 0) return next();`، و`:37` `if (raw === undefined) return next();`، و`api_contract.dart:8` `const int apiContractVersion = 1;`، و`compose.yml:230` `MIN_CLIENT_CONTRACT: ${MIN_CLIENT_CONTRACT:-0}` عند `05b3ca83c` (والإنتاج `a3e6fe82d` بلا هذا السطر، `LIVE_RISKS.md:332`). أساس الخطورة: لا خطر على بيانات أو مال، والأثر عجز عن طلب التحديث من النسخ القديمة عند الحاجة. لم يُجرَّب ضد خادم حي.
 - إثبات الإغلاق: وثيقة التشغيل تقول متى ينفع الإجبار وما حدوده، وتجربة نسخة بعقد أقدم من الأدنى تأخذ 426 على خادم تجربة.
 - المرحلة: P-RELEASE
 - معيار القبول: يعرف من يطلق نسخة جديدة هل يستطيع إجبار النسخ المثبتة على التحديث، وما الخطوات التي تجعل ذلك ممكنًا.
@@ -78,7 +78,7 @@
 - الخطورة: متوسطة
 - الحالة: مفتوحة ومؤكدة
 - حالة الإنتاج: لا تنطبق
-- المصدر: `docs/closure/LIVE_RISKS.md:647` (وانظر `:44` و`:496` و`:589-593`)، `evidence/production-status/10-gh-actions-storage/`، `evidence/production-status/08-gh-plan-and-billing/`
+- المصدر: `docs/closure/LIVE_RISKS.md:663` (وانظر `:505` و`:605-608`)، `evidence/production-status/10-gh-actions-storage/`، `evidence/production-status/08-gh-plan-and-billing/`
 - الملفات: `.github/workflows/release-images.yml:89-93`، `.github/workflows/ci.yml:72-75`
 - السبب الجذري: وظيفة «Release images» ترفع الصور أثرًا بنحو 226 MiB وتحتفظ به 14 يومًا (`release-images.yml:93`). وأثر SBOM في CI بلا مدة فتسري مدة المستودع الافتراضية (`ci.yml:72-75`). والخطة المجانية (تُستنتج من نص الرد 403 في `05-gh-repo-visibility/`، ولم تُقرأ الخطة نفسها: `08-gh-plan-and-billing/`) تعطي الحساب كله حصة «500 MB». وقد استُعمل نحو 463.5 MiB، منها أثرا الإصدارين `7f05dd2d6` و`a3e6fe82d` (451.4 MiB) وينتهيان 2026-12-13.
 - الحل الجذري: قبل أي إصدار جديد يحذف رشاد أثر `7f05dd2d6` (لا أثر `a3e6fe82d` فهو الحي). ثم يُقرَّر تقصير مدة الاحتفاظ في الـworkflow أو ترقية الخطة، والأول تعديل في `.github/` لمرحلة لاحقة.
@@ -92,7 +92,7 @@
 - الخطورة: منخفضة
 - الحالة: مكررة
 - حالة الإنتاج: لا تنطبق
-- المصدر: `docs/closure/LIVE_RISKS.md:648` (وانظر `:33` و`:70`)، `evidence/production-status/16-address-in-public-repo/`
+- المصدر: `docs/closure/LIVE_RISKS.md:664` (وانظر `:80` و`:77-83`)، `evidence/production-status/16-address-in-public-repo/`
 - الملفات: الثلاثة عشر التي تحمل العنوان الرقمي عند `05b3ca83c`: `deploy/aws/DIRECT_IP_API.md`، `deploy/aws/direct-ip-contract.test.mjs`، `deploy/aws/uptime.yaml`، `deploy/public-site/rsvp-page.test.mjs`، `docs/deployment/README.md`، `docs/deployment/STORE_RELEASE.md`، `docs/handover/OPERATIONS.md`، `docs/handover/README.md`، `backend/test/guest-invitation-fixtures.test.ts`، `backend/test/guest-rsvp.test.ts`، `mobile/test/fixtures/guest_invitation_fixtures.json`، `scripts/test-android-release-config.mjs`، و`docs/archive/RELEASE_AUDIT.md`. (`go-live.ps1` و`release.ps1` و`server.yaml` تحمل المضيف المشتق لا العنوان الرقمي، فهي في عدّ `NEW-103` لا هنا.) ملف الأرشيف لا يُعدَّل، فشرط إغلاق `NEW-103` يستثني `docs/archive`.
 - السبب الجذري: الخادم يُخدَّم على عنوان رقمي بلا نطاق، فكُتب العنوان حيث احتيج إليه بدل قراءته من إعداد واحد (`NEW-103`). وكان المستودع عامًا حتى 2026-11-30 (`NEW-12`)، فالعنوان ظاهر في التاريخ لمن نسخه.
 - الحل الجذري: هو حل `NEW-103`: عنوان الخادم في إعداد واحد، والباقي يقرؤه. وما يخص الكشف السابق يتبع `NEW-12`.
@@ -107,7 +107,7 @@
 - الخطورة: منخفضة
 - الحالة: مفتوحة ومؤكدة
 - حالة الإنتاج: لا تنطبق
-- المصدر: `docs/closure/LIVE_RISKS.md:649` (وانظر `:594` و`:577`)، `evidence/production-status/05-gh-repo-visibility/`
+- المصدر: `docs/closure/LIVE_RISKS.md:665` (وانظر `:591` و`:594`)، `evidence/production-status/05-gh-repo-visibility/`
 - الملفات: `docs/closure/evidence/production-status/05-gh-repo-visibility/result.txt`، `AGENTS.md` (قسم Git)
 - السبب الجذري: GitHub لا يتيح حماية الفرع ولا قواعد الفروع للمستودع الخاص على الخطة المجانية، فكان الجواب 403 «Upgrade to GitHub Pro or make this repository public». فلا شيء يمنع دفعًا مباشرًا إلى `main` غير القاعدة المكتوبة في `AGENTS.md`.
 - الحل الجذري: قرار من رشاد: ترقية الخطة لتفعيل الحماية، أو قبول الحال مع بقاء المنع بقاعدة العمل وبوابات الفحص قبل الحفظ. ولا يُجعل المستودع عامًا لهذا الغرض.

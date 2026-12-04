@@ -43,7 +43,7 @@ export const PHASES = [
 
 const REQ_STATES = ['قائم', 'عدّله قرار لاحق', 'غير واضح'];
 const REQ_VERDICTS = ['يعمل ومثبت', 'جزئي', 'لا يعمل', 'بمنطق خاطئ', 'لم يُتحقق منه'];
-const DEC_REQUIRED = ['كان', 'المشكلة', 'الدليل', 'الخيارات', 'التوصية'];
+const DEC_REQUIRED = ['كان', 'المشكلة', 'الدليل', 'الخيارات', 'التوصية', 'الرأي المستقل'];
 
 const [S_OPEN, S_FIXED, S_UNVERIFIED, S_PARTIAL, S_DUP, , , S_DECISION, S_EXTERNAL, S_DEFERRED, S_UNKNOWN] = STATUSES;
 
@@ -161,7 +161,30 @@ function duplicateProblem(id, fields, byId) {
   }
 }
 
-export function checkItems({ registry = [], requirements = [], decisions = [], sourceIds = new Set(), problems = [] }) {
+// Evidence paths an item cites: docs/closure/evidence/<...>, or the short form evidence/<...> the items also use.
+// Returned as repo-relative docs/closure/evidence/<...> paths, without a trailing slash or sentence punctuation.
+export function evidencePaths(evidence) {
+  const re = /(?<![A-Za-z0-9_.\/-])(?:docs\/closure\/)?(evidence\/[A-Za-z0-9_.*\/-]+)/g;
+  const seen = new Set();
+  for (const m of String(evidence ?? '').matchAll(re)) {
+    const p = m[1].replace(/[.\/]+$/, '');
+    if (p !== 'evidence') seen.add(`docs/closure/${p}`);
+  }
+  return [...seen];
+}
+
+// Does a repo-relative path exist? A * in the last segment matches any name in that folder (plant-*).
+export function pathExists(repo, rel) {
+  const full = path.join(repo, rel);
+  if (!rel.includes('*')) return fs.existsSync(full);
+  const dir = path.dirname(full);
+  if (!fs.existsSync(dir)) return false;
+  const re = new RegExp(`^${path.basename(full).split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
+  return fs.readdirSync(dir).some((n) => re.test(n));
+}
+
+// evidenceExists(repoRelativePath) -> boolean; without it the cited evidence paths are not checked.
+export function checkItems({ registry = [], requirements = [], decisions = [], sourceIds = new Set(), problems = [], evidenceExists }) {
   const out = [...problems];
   const all = [...registry, ...requirements, ...decisions];
   const byId = new Map();
@@ -194,7 +217,8 @@ export function checkItems({ registry = [], requirements = [], decisions = [], s
       if (!f['حالة الإنتاج']) out.push(`${id}: no production status`);
       else if (!PRODUCTION_STATUSES.includes(f['حالة الإنتاج'])) out.push(`${id}: invalid production status ${f['حالة الإنتاج']}`);
       for (const label of ['الخطورة', ...CORE_FIELDS]) need(label);
-      checkPhase(id, f, NEEDS_PHASE.has(status), out);
+      // a risk always carries a phase, closed or not (spec 0.8: a risk without a phase fails)
+      checkPhase(id, f, NEEDS_PHASE.has(status) || kind === 'risk', out);
       if (NEEDS_PROOF.has(status)) {
         if (!f['معيار القبول']) out.push(`${id}: no acceptance`);
         if (!f['إثبات الإغلاق']) out.push(`${id}: no proof`);
@@ -220,6 +244,11 @@ export function checkItems({ registry = [], requirements = [], decisions = [], s
     if (status === S_DUP) {
       const p = duplicateProblem(id, f, byId);
       if (p) out.push(`${id}: ${p}`);
+    }
+    if (evidenceExists) {
+      for (const rel of evidencePaths(f['الدليل'])) {
+        if (!evidenceExists(rel)) out.push(`${id}: evidence path ${rel} not found`);
+      }
     }
   }
 
@@ -532,9 +561,9 @@ function main(argv) {
       if (requireAll) problems.push(`missing input ${m}`);
       else console.warn(`warning: input not present yet: ${m}`);
     }
-    problems.push(...checkItems(c));
+    const repo = path.resolve(closureDir, '..', '..');
+    problems.push(...checkItems({ ...c, evidenceExists: (rel) => pathExists(repo, rel) }));
     if (argv.includes('--verify-commits')) {
-      const repo = path.resolve(closureDir, '..', '..');
       problems.push(...verifyCommits([...c.registry, ...c.requirements, ...c.decisions], { exists: gitHas(repo) }));
     }
   }

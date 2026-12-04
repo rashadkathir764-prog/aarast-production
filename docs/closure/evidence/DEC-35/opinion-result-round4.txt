@@ -1,0 +1,22 @@
++ grep -n '' docs/closure/LIVE_RISKS.md
++ sed -n '18,21p;31p;388p;464p;508p'
+18:- **27 معرفًا قائمًا في 21 بندًا:**
+19:  - على الخادم: 16 بندًا، فيها 16 معرفًا.
+20:  - في التطبيق المثبت على الجوالات: 5 بنود، فيها 11 معرفًا.
+21:- **بالمعرفات:** حرجة 1 (`MOB-01`، في التطبيق المثبت)، عالية 6 (`SEC-01` و`MONEY-01` و`REL-03` على الخادم، و`MONEY-03` و`MONEY-04` و`MOB-02` في التطبيق)، متوسطة 14، منخفضة 6.
+31:- **لا شيء منها يكشف مال مستخدم لغريب من خارج خطته.**
+388:- **مهم للمستخدمين:** لا تُمسح بيانات التطبيق، لأن النسخة الجديدة تعيد إرسال هذه التغييرات عند أول مزامنة.
+464:  - **متوقف حتى تُعالج الفوترة (`NEW-101`):** GitHub Actions لا يبدأ أي وظيفة منذ 2026-11-30 (13 من 13 لم تبدأ في التشغيلة 46319058765). CI نجح على `main` لهذا الحفظ قبل الخصوصية (التشغيل 46306348482)، لكن «Release images» نفسه لم يُشغَّل لـ`05b3ca83c`، ولا يبدأ اليوم. بعد معالجة الفوترة: بناء الصور نحو 3 دقائق، تقديرًا من تشغيلات سابقة.
+508:  10. **GitHub Actions يبدأ وظائفه (`NEW-101`):** يعالج رشاد الدفع أو سقف الإنفاق في «Billing & plans»، ثم ينجح CI و«Release images» لـ`main`. حتى ذلك لا تُبنى صور، و`release.ps1` يرفض النشر (`deploy/aws/release.ps1:52-55`). الحال يوم 2026-11-30: 13 وظيفة من 13 لم تبدأ، بسبب الفوترة.
++ git grep -n MIN_CLIENT_CONTRACT a3e6fe82d -- deploy/aws/compose.yml
++ echo 'variable passed at the live release: exit=1'
+variable passed at the live release: exit=1
++ git grep -n MIN_CLIENT_CONTRACT 05b3ca83c -- deploy/aws/compose.yml
+05b3ca83c:deploy/aws/compose.yml:230:      MIN_CLIENT_CONTRACT: ${MIN_CLIENT_CONTRACT:-0}
++ git show 05b3ca83c:mobile/lib/core/network/api_contract.dart
++ grep -n 'apiContractVersion ='
+8:const int apiContractVersion = 1;
++ git show 05b3ca83c:backend/src/platform/config/runtime-environment.ts
++ grep -n ''
++ sed -n 26p
+26:  const limit = Number(environment.OTP_GLOBAL_DAILY_LIMIT ?? 150);

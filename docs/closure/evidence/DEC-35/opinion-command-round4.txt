@@ -1,0 +1,7 @@
+# DEC-35, independent opinion round 4: the corrected grades in LIVE_RISKS.md, what deploying main closes of each high item, and NEW-101 in containment option 1. Read-only reads of the working tree (LIVE_RISKS.md after task 17) and of a3e6fe82d (live) and 05b3ca83c (main), 2026-12-01.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-35/opinion-command-round4.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-35/opinion-result-round4.txt
+grep -n '' docs/closure/LIVE_RISKS.md | sed -n '18,21p;31p;388p;464p;508p'
+git grep -n "MIN_CLIENT_CONTRACT" a3e6fe82d -- deploy/aws/compose.yml; echo "variable passed at the live release: exit=$?"
+git grep -n "MIN_CLIENT_CONTRACT" 05b3ca83c -- deploy/aws/compose.yml
+git show 05b3ca83c:mobile/lib/core/network/api_contract.dart | grep -n "apiContractVersion ="
+git show 05b3ca83c:backend/src/platform/config/runtime-environment.ts | grep -n '' | sed -n '26p'

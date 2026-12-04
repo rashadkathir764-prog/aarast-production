@@ -97,7 +97,7 @@
 
 ## نتيجة حرجة كشفتها مراجعة هذه الوثيقة
 
-**NEW-12: المستودع `rashadkathir764-prog/aarast-production` عام على GitHub.** تحققت بنفسي: `visibility=PUBLIC`.
+**NEW-12: المستودع `[owner]/aarast-production` عام على GitHub.** تحققت بنفسي: `visibility=PUBLIC`.
 
 ثلاثة أمور تجعلها حرجة:
 - الإنتاج يعمل من `7f05dd2d6`، أي من قبل الجولتين.
@@ -105,7 +105,7 @@
 - كتابة السجل بأسبابه الجذرية ورفعه تزيد هذا الكشف.
 
 **قرارك (2026-11-30): يصير المستودع خاصًا الآن.**
-- أول خطوة بعد الموافقة: `gh repo edit rashadkathir764-prog/aarast-production --visibility private --accept-visibility-change-consequences`.
+- أول خطوة بعد الموافقة: `gh repo edit [owner]/aarast-production --visibility private --accept-visibility-change-consequences`.
 - ثم أتحقق أن `gh repo view --json visibility` يقول `PRIVATE`، وأن تنزيل ملف الصور في GitHub Actions ما زال يعمل.
 - لا يُرفع شيء قبل هذا التحقق.
 - وتُسجَّل NEW-12 حرجة في السجل:

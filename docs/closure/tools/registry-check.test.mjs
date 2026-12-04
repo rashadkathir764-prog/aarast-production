@@ -19,6 +19,8 @@ import {
   verifyCommits,
   recheckArchive,
   gitHas,
+  evidencePaths,
+  pathExists,
 } from './registry-check.mjs';
 
 // Leak samples are built at run time so this file passes its own --sources scan.
@@ -454,6 +456,7 @@ function dec(id, over = {}) {
     'الدليل': 'د',
     'الخيارات': 'خ',
     'التوصية': 'ت',
+    'الرأي المستقل': 'ر',
   };
   const f = { ...base, ...over };
   let md = `### ${id}: x\n`;
@@ -463,12 +466,65 @@ function dec(id, over = {}) {
 
 test('decision items need their required lines', () => {
   assert.deepEqual(check({ decisions: dec('DEC-01') }), []);
-  assert.deepEqual(check({ decisions: dec('DEC-01', { 'الرأي المستقل': 'ر', 'الخلاف': 'ف' }) }), []);
+  assert.deepEqual(check({ decisions: dec('DEC-01', { 'الخلاف': 'ف' }) }), []);
   for (const k of ['كان', 'المشكلة', 'الدليل', 'الخيارات', 'التوصية']) {
     assert.ok(has(check({ decisions: dec('DEC-01', { [k]: null }) }), `missing field ${k}`), k);
   }
   assert.ok(has(check({ decisions: dec('DEC-01', { 'المرحلة': null }) }), 'no phase'));
   assert.ok(has(check({ decisions: dec('DEC-01', { 'المرحلة': 'P-X' }) }), 'unknown phase P-X'));
+});
+
+// ---------- fix round X3: gaps the final Phase 0 review found (th4) ----------
+
+test('a RISK item needs a phase whatever its status (spec 0.8)', () => {
+  const closed = {
+    'الحالة': 'أُصلحت وتحقق إصلاحها',
+    'حالة الإنتاج': 'مُصلحة في الإنتاج',
+    'الدليل': 'نجح 2026-11-30 abcdef1',
+    'المرحلة': null,
+  };
+  assert.ok(has(check({ registry: reg('RISK-01', closed) }), 'RISK-01: no phase'));
+  assert.ok(has(check({ registry: reg('RISK-01', { 'المرحلة': null }) }), 'RISK-01: no phase'));
+  assert.ok(!has(check({ registry: reg('RISK-01', { ...closed, 'المرحلة': 'P-LIVE' }) }), 'no phase'));
+  // a closed non-risk item still needs no phase
+  assert.ok(!has(check({ registry: reg('MOB-01', closed) }), 'no phase'));
+});
+
+test('a decision needs a non-empty independent-opinion line', () => {
+  assert.ok(has(check({ decisions: dec('DEC-01', { 'الرأي المستقل': null }) }), 'DEC-01: missing field الرأي المستقل'));
+  assert.ok(has(check({ decisions: dec('DEC-01', { 'الرأي المستقل': '' }) }), 'DEC-01: missing field الرأي المستقل'));
+  assert.ok(!has(check({ decisions: dec('DEC-01', { 'الرأي المستقل': 'ر' }) }), 'الرأي المستقل'));
+});
+
+test('an evidence path cited by an item must exist', () => {
+  const checkWith = (over, exists) =>
+    checkItems({ registry: parseItems(reg('MOB-01', over)), evidenceExists: exists });
+  const cite = { 'الدليل': 'القياس في `docs/closure/evidence/MOB-01/measure.txt` وكذلك docs/closure/evidence/MOB-01/now/' };
+  const seen = [];
+  const none = checkWith(cite, (p) => {
+    seen.push(p);
+    return false;
+  });
+  assert.ok(has(none, 'MOB-01: evidence path docs/closure/evidence/MOB-01/measure.txt not found'));
+  assert.ok(has(none, 'MOB-01: evidence path docs/closure/evidence/MOB-01/now not found'));
+  assert.deepEqual(seen, ['docs/closure/evidence/MOB-01/measure.txt', 'docs/closure/evidence/MOB-01/now']);
+  assert.deepEqual(checkWith(cite, () => true), []);
+  // an item that cites nothing is untouched, and no callback means no path check
+  assert.deepEqual(checkWith({}, () => false), []);
+  assert.deepEqual(checkWith(cite, undefined), []);
+});
+
+test('a cited evidence path may end in a * pattern; pathExists matches it against the folder', () => {
+  assert.deepEqual(evidencePaths('الحفظ docs/closure/evidence/X-1/plant-*/ وملف evidence/X-1/a.txt.'), [
+    'docs/closure/evidence/X-1/plant-*',
+    'docs/closure/evidence/X-1/a.txt',
+  ]);
+  const repo = tmp();
+  put(repo, 'docs/closure/evidence/X-1/plant-a/command.txt', 'x');
+  assert.ok(pathExists(repo, 'docs/closure/evidence/X-1/plant-*'));
+  assert.ok(pathExists(repo, 'docs/closure/evidence/X-1/plant-a/command.txt'));
+  assert.ok(!pathExists(repo, 'docs/closure/evidence/X-1/other-*'));
+  assert.ok(!pathExists(repo, 'docs/closure/evidence/X-1/gone.txt'));
 });
 
 test('leak scan: ip after @, spaced and dashed phones, bare country code', () => {

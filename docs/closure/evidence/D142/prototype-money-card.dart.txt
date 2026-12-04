@@ -1,0 +1,481 @@
+// D142 prototype: the approved home money card, as drawn for the owner on
+// 2026-12-04 («اعتمدها»). Reference only, not built: the build comes later,
+// in the real card (aarast_dashboard_money_card.dart), through the screen card.
+// Drawn with --dart-define=MONEY=n --dart-define=FULL=true, full figures from
+// fullMoneyParts(...).plainText (the figure first, then ر.ي).
+
+class _AltMoney {
+  const _AltMoney({
+    required this.label,
+    required this.figure,
+    required this.nothingLeft,
+    required this.mahrNote,
+    required this.verdict,
+    required this.prompt,
+    required this.inHand,
+    required this.pledged,
+    required this.cells,
+    required this.pieces,
+    required this.write,
+    required this.amountsHidden,
+    required this.onToggle,
+    required this.onTap,
+    this.paid = 0,
+    this.owed = 0,
+    this.free,
+    this.budget = 0,
+    this.over = false,
+  });
+
+  final double paid;
+  final double owed;
+  final double? free;
+  final double budget;
+  final bool over;
+
+  final String label;
+  final String figure;
+  final bool nothingLeft;
+  final String? mahrNote;
+  final ({bool ok, bool conditional, String words})? verdict;
+  final String? prompt;
+  final String? inHand;
+  final String? pledged;
+  final List<_MoneyCellData> cells;
+  final List<(double, Color)> pieces;
+  final String Function(double) write;
+  final bool amountsHidden;
+  final VoidCallback onToggle;
+  final VoidCallback onTap;
+
+  /// The verdict's colour, its icon and its words; null with nothing to say.
+  (Color, Color, IconData, String)? tone(BuildContext context) {
+    if (nothingLeft) return null;
+    final v = verdict;
+    if (v == null) {
+      final p = prompt;
+      return p == null
+          ? null
+          : (context.accent.primary, context.accent.primarySoft,
+                LucideIcons.plusCircle, p);
+    }
+    if (v.conditional) {
+      return (AarastV3Color.brandAccentStrong, AarastV3Color.brandAccentSoft,
+          LucideIcons.clock, v.words);
+    }
+    return v.ok
+        ? (AarastV3Color.mint, AarastV3Color.mintSoft, LucideIcons.check,
+              v.words)
+        : (AarastV3Color.danger, AarastV3Color.dangerSoft, LucideIcons.x,
+              v.words);
+  }
+}
+
+TextStyle _s(double size, {bool bold = false, Color? color}) => JourneyType.of(
+  size,
+  weight: bold ? JourneyType.bold : FontWeight.w400,
+  color: color ?? AarastV3Color.ink,
+);
+
+Widget _altEye(BuildContext context, _AltMoney m) => Semantics(
+  container: true,
+  button: true,
+  label: m.amountsHidden ? 'إظهار المبالغ' : 'إخفاء المبالغ',
+  onTap: m.onToggle,
+  excludeSemantics: true,
+  child: Material(
+    type: MaterialType.transparency,
+    child: InkResponse(
+      onTap: m.onToggle,
+      radius: 20,
+      child: SizedBox(
+        height: AarastV3Space.x12,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(end: AarastV3Space.x4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                m.amountsHidden ? LucideIcons.eye : LucideIcons.eyeOff,
+                color: context.accent.primary,
+                size: AarastV3Icon.sm,
+              ),
+              const SizedBox(width: AarastV3Space.x1),
+              Text(
+                m.amountsHidden
+                    ? context.say('أظهر', 'أظهري')
+                    : context.say('أخفِ', 'أخفي'),
+                style: _s(JourneyType.small,
+                    bold: true, color: context.accent.primary),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+/// The card's frame: the eye sits in the card's own corner, a full 48
+/// target over the inset, so no row has to be 48 tall for it.
+Widget _altFrame(
+  BuildContext context,
+  _AltMoney m,
+  Widget body, {
+  EdgeInsetsGeometry padding = const EdgeInsetsDirectional.fromSTEB(
+    AarastV3Space.x4,
+    AarastV3Space.x3,
+    AarastV3Space.x4,
+    AarastV3Space.x3,
+  ),
+}) => AarastPressable(
+  key: const ValueKey('aarast-dashboard-money-card'),
+  onTap: m.onTap,
+  borderRadius: BorderRadius.circular(AarastV3Radius.card),
+  child: JourneyBox(
+    borderColor: AarastV3Color.line,
+    borderWidth: AarastV3Space.hair,
+    padding: EdgeInsets.zero,
+    child: Stack(
+      children: [
+        Padding(padding: padding, child: body),
+        PositionedDirectional(top: 0, end: 0, child: _altEye(context, m)),
+      ],
+    ),
+  ),
+);
+
+Widget _altVerdictText(BuildContext context, _AltMoney m, {int lines = 1}) {
+  final t = m.tone(context);
+  if (t == null) return const SizedBox.shrink();
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(t.$3, size: AarastV3Icon.sm, color: t.$1),
+      const SizedBox(width: AarastV3Space.x1),
+      Flexible(
+        child: Text(
+          t.$4,
+          maxLines: lines,
+          overflow: TextOverflow.fade,
+          softWrap: lines > 1,
+          style: _s(JourneyType.small, bold: true, color: t.$1),
+        ),
+      ),
+    ],
+  );
+}
+
+Widget _altChip(BuildContext context, _AltMoney m) {
+  final t = m.tone(context);
+  if (t == null) return const SizedBox.shrink();
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      color: t.$2,
+      borderRadius: BorderRadius.circular(AarastV3Radius.control),
+    ),
+    child: Padding(
+      padding: AarastV3Density.tagInsets,
+      child: _altVerdictText(context, m),
+    ),
+  );
+}
+
+Widget _altLabel(String text) => Text(
+  text,
+  maxLines: 1,
+  overflow: TextOverflow.ellipsis,
+  style: _s(JourneyType.small, bold: true, color: AarastV3Color.textMuted),
+);
+
+Widget _altFigure(_AltMoney m, double size) => FittedBox(
+  fit: BoxFit.scaleDown,
+  alignment: AlignmentDirectional.centerStart,
+  child: Text(
+    m.figure,
+    style: JourneyType.of(
+      size,
+      weight: JourneyType.bold,
+      color: m.nothingLeft ? AarastV3Color.mint : AarastV3Color.ink,
+      height: AarastV3Line.tight,
+    ),
+  ),
+);
+
+String _cellWords(_MoneyCellData c, String Function(double) write) =>
+    c.words(write);
+
+Widget _altCellText(_MoneyCellData c, String Function(double) write) {
+  final value = c.value;
+  return Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(
+          text: value == null || c.joined ? c.label : '${c.label} ',
+          style: _s(JourneyType.small,
+              bold: c.danger,
+              color: c.danger ? AarastV3Color.danger : AarastV3Color.textMuted),
+        ),
+        if (value != null)
+          TextSpan(
+            text: write(value),
+            style: _s(JourneyType.small,
+                bold: true,
+                color: c.danger ? AarastV3Color.danger : AarastV3Color.ink),
+          ),
+      ],
+    ),
+    maxLines: 1,
+    overflow: TextOverflow.fade,
+    softWrap: false,
+  );
+}
+
+Widget _altBudgetRow(_AltMoney m) => Row(
+  children: [
+    for (var i = 0; i < m.cells.length && i < 2; i++) ...[
+      if (i > 0) const SizedBox(width: AarastV3Space.x3),
+      Expanded(
+        child: Align(
+          alignment: i == 0
+              ? AlignmentDirectional.centerStart
+              : AlignmentDirectional.centerEnd,
+          child: _altCellText(m.cells[i], m.write),
+        ),
+      ),
+    ],
+  ],
+);
+
+Widget _altBar(_AltMoney m) => m.pieces.any((p) => p.$1 > 0)
+    ? _MoneySplitBar(pieces: m.pieces)
+    : const SizedBox.shrink();
+
+Widget _dot(Color c) => Container(
+  width: 10,
+  height: 10,
+  decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+);
+
+/// N «الميزانية بأجزائها»: what is on you and its verdict, then the budget
+/// in full with one bar in three parts (paid, still to pay, free) and the
+/// parts named under it, each in full. The headline's dot is the bar's
+/// middle colour: what is on you is that part of the budget.
+Widget _altN(BuildContext context, _AltMoney m) {
+  final accent = context.accent;
+  final paidColour = accent.primary;
+  final owedColour = AarastV3Color.saffron;
+  final freeColour = accent.primarySoft;
+  final hasBudget = m.budget > 0;
+  final free = (m.free ?? 0).clamp(0.0, double.infinity).toDouble();
+  final parts = hasBudget
+      ? m.over
+            ? [(m.budget, AarastV3Color.danger)]
+            : [(m.paid, paidColour), (m.owed, owedColour), (free, freeColour)]
+      : [(m.paid, paidColour), (m.owed, owedColour)];
+  final shown = parts.where((p) => p.$1 > 0).toList();
+  final total = shown.fold<double>(0, (a, p) => a + p.$1);
+  final scaler = MediaQuery.textScalerOf(context);
+
+  Widget column(String label, String value, {Color? dot, Color? ink}) =>
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (dot != null) ...[
+                  _dot(dot),
+                  const SizedBox(width: AarastV3Space.x1),
+                ],
+                Flexible(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _s(JourneyType.small,
+                          color: AarastV3Color.textMuted)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(value,
+                  style: _s(JourneyType.body,
+                      bold: true, color: ink ?? AarastV3Color.ink)),
+            ),
+          ],
+        ),
+      );
+
+  final second = m.cells.length > 1 ? m.cells[1] : null;
+  return _altFrame(
+    context,
+    m,
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 64),
+          child: Row(
+            children: [
+              if (!m.nothingLeft) ...[
+                _dot(owedColour),
+                const SizedBox(width: AarastV3Space.x2),
+              ],
+              Flexible(child: _altLabel(m.label)),
+            ],
+          ),
+        ),
+        const SizedBox(height: AarastV3Space.x1),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final painter = TextPainter(
+              text: TextSpan(
+                text: m.figure,
+                style: JourneyType.of(JourneyType.hero,
+                    weight: JourneyType.bold),
+              ),
+              textDirection: Directionality.of(context),
+              textScaler: scaler,
+              maxLines: 1,
+            )..layout();
+            final room =
+                constraints.maxWidth - painter.width - AarastV3Space.x3;
+            painter.dispose();
+            final verdict = _altVerdictText(context, m, lines: 2);
+            if (room >= 120 * scaler.scale(1)) {
+              return SizedBox(
+                height: 2 * JourneyType.small * 1.5 * scaler.scale(1),
+                child: Row(
+                  children: [
+                    _altFigure(m, JourneyType.hero),
+                    const SizedBox(width: AarastV3Space.x3),
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: verdict,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _altFigure(m, JourneyType.hero),
+                if (m.tone(context) != null) ...[
+                  const SizedBox(height: AarastV3Space.x1),
+                  verdict,
+                ],
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: AarastV3Space.x2),
+        if (total > 0)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AarastV3Radius.xs),
+            child: SizedBox(
+              height: AarastV3Space.x2,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < shown.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 2),
+                    Expanded(
+                      flex: (shown[i].$1 / total * 1000).round().clamp(1, 1000),
+                      child: ColoredBox(color: shown[i].$2),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: AarastV3Space.x2),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final items = <(String, String, Color?, Color?)>[
+              ('دفعت', m.write(m.paid), paidColour, null),
+              if (hasBudget && second != null)
+                (
+                  second.label.replaceAll('بـ', '').trim(),
+                  second.value == null ? '' : m.write(second.value!),
+                  second.danger ? AarastV3Color.danger : freeColour,
+                  second.danger ? AarastV3Color.danger : null,
+                ),
+              (
+                hasBudget ? 'الميزانية' : 'اتفقت على',
+                m.write(hasBudget ? m.budget : m.paid + m.owed),
+                null,
+                null,
+              ),
+            ];
+            final widest = items.map((i) {
+              final painter = TextPainter(
+                text: TextSpan(
+                  text: i.$2,
+                  style: _s(JourneyType.body, bold: true),
+                ),
+                textDirection: Directionality.of(context),
+                textScaler: scaler,
+                maxLines: 1,
+              )..layout();
+              final w = painter.width;
+              painter.dispose();
+              return w;
+            }).reduce((a, b) => a > b ? a : b);
+            final columnWidth =
+                (constraints.maxWidth - 2 * AarastV3Space.x2) / 3;
+            if (widest <= columnWidth) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0) const SizedBox(width: AarastV3Space.x2),
+                    if (i < items.length)
+                      column(items[i].$1, items[i].$2,
+                          dot: items[i].$3, ink: items[i].$4)
+                    else
+                      const Spacer(),
+                  ],
+                ],
+              );
+            }
+            // A narrow phone at a large text: one row each, the reference's
+            // own legend, every figure whole and the same size.
+            return Column(
+              children: [
+                for (final i in items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Row(
+                      children: [
+                        if (i.$3 != null) ...[
+                          _dot(i.$3!),
+                          const SizedBox(width: AarastV3Space.x2),
+                        ] else
+                          const SizedBox(width: 10 + AarastV3Space.x2),
+                        Expanded(
+                          child: Text(i.$1,
+                              style: _s(JourneyType.small,
+                                  color: AarastV3Color.textMuted)),
+                        ),
+                        Text(i.$2,
+                            style: _s(JourneyType.small,
+                                bold: true,
+                                color: i.$4 ?? AarastV3Color.ink)),
+                      ],
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    ),
+  );
+}
+

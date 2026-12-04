@@ -1,0 +1,26 @@
+Android verification of Codex's mobile work, 2026-12-05
+AFTER  : branch phase/product-ux-quality, HEAD 3ab26b67 (worktree C:/Users/Rashad/.codex/worktrees/aarast-product-ux-quality/aarast), untouched, git status empty
+BEFORE : main 05b3ca83c (detached throwaway worktree C:/Users/Rashad/aarast-wt-before, removed at the end)
+          harness-only addition in BEFORE (uncommitted, untracked): mobile/integration_test/journeys/support/walk_driver.dart copied from AFTER. BEFORE therefore ran the
+          main version of the walks (route_sweep: 63 steps vs 65 in AFTER; provider_studio: 20 vs 22 steps, because AFTER's walks add the offer-entry/preview and help steps).
+Emulator: AVD aarast_api36 (emulator-5554, 1080x2400, 420dpi, API 36), headless, font_scale 1.3 (restored to 1.0 at the end), SystemUI demo mode (clock 12:00) for hand shots.
+Server  : D:\projects\aarast\scripts\walks\walks-clean.ps1 (DB aarast_walks_20261101, API :3116, dev OTP 123456); the emulator reaches it through the Android emulator's host alias on port 3116 (the address is written in docs/qa/JOURNEY_WALKS.md, «المشي على أندرويد»). Reseeded once, before all walks (same Sana'a day).
+Builds  (from <worktree>/mobile, exit codes):
+  flutter pub get                                   (BEFORE only)  exit 0
+  flutter build apk --debug --no-pub --dart-define=AARAST_API_BASE_URL=<emulator host alias>:3116   BEFORE exit 0 (165 s)   AFTER exit 0 (39 s)
+Walks (per walk: adb uninstall com.aarast.aarast_mobile, then from <worktree>/mobile):
+  flutter drive --no-pub --keep-app-running -d emulator-5554 --driver=integration_test/journeys/support/walk_driver.dart --target=integration_test/journeys/<walk>_walk_test.dart --dart-define-from-file=<scratchpad>/android-walk-defines.json
+  (defines JSON: DEMO_PASSWORD from walk-pass.txt, AARAST_API_BASE_URL, AARAST_WALKS_DIR=/data/user/0/com.aarast.aarast_mobile/cache/journey-walks, AARAST_SWEEP_IDS from scripts/walks/sweep-ids.txt; deleted at the end)
+  Evidence pulled with: adb exec-out run-as com.aarast.aarast_mobile tar c -C cache/journey-walks .
+Results (drive exit code / report.json passed-failed):
+  AFTER : new_provider_account 0 (3/0)   provider_review_states 0 (9/0)   provider_studio 0 (22/0)   route_sweep 0 (65/0)
+  BEFORE: new_provider_account 0 (3/0)   provider_review_states 0 (9/0)   provider_studio 0 (20/0)   route_sweep 0 (63/0)
+Hand-driven shots (adb uiautomator dump + input tap/text + screencap), plain debug APKs (not the drive build), logins by phone + dev OTP 123456:
+  777000205 rejected provider -> support; 777000101 groom (عرس محمد) and participant (عرس سلمى) -> حسابي -> المساعدة;
+  777000201 provider -> request -> إرسال عرض (500000, extra line 90000, then switch to «يشمل», then preview);
+  new provider (phone 77xxxxxxx, Latin names) -> joining wizard to step 3 (category «صالة»).
+Side-by-side: before LEFT, after RIGHT (side-by-side/*.png). Walk shots are 390x844 @2x; hand shots are full device crops (status/nav bars cropped).
+Not reached: wizard steps 4-5 (service, send) and per-category memory: photo upload returns 503 on the local API (media storage not configured), so 3 photos cannot be added.
+Pairs left out because the pixels are identical in both builds: apply step 1, review pending, needs changes, rejected (provider_review_states).
+Raw walk shots and reports (9.4 MB) are kept outside the repository, in D:/projects/aarast-evidence-raw/codex-android-2026-12-05/raw/ (controller, 2026-12-05); the ten side-by-side pictures here are the evidence shown to the owner.
+Controller check: 09_support_rejected_provider.png and 12_offer_preview_after_switch_to_included.png opened and read against the descriptions above; «WeddingNightPhotos» in the offer pictures is walk input (adb cannot type Arabic), not app copy.

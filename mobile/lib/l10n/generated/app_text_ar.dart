@@ -352,6 +352,42 @@ class AppTextAr extends AppText {
   String get providerSwitchCustomers => 'طلبات العملاء ورسائلهم';
 
   @override
+  String providerServiceIncludesExample(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'hall': 'مثلًا: تتسع لـ500 ضيف مع الإضاءة والصوت',
+      'food': 'مثلًا: ثلاثة أصناف رئيسية مع الحلى',
+      'photo': 'مثلًا: 300 صورة معدّلة وفيلم 10 دقائق',
+      'decor': 'مثلًا: كوشة كاملة مع ورد الطاولات',
+      'music': 'مثلًا: ثلاث ساعات مع المعدات',
+      'attire': 'مثلًا: القياس والتعديل حتى يوم العرس',
+      'beauty': 'مثلًا: مكياج وتسريحة وبروفة قبلها',
+      'qat': 'مثلًا: التوصيل إلى المقيل',
+      'perfume': 'مثلًا: مبخرة لكل مجلس',
+      'henna': 'مثلًا: نقش اليدين والقدمين',
+      'other': 'مثلًا: ما يحصل عليه العميل بهذا السعر',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String providerServiceNameExample(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'hall': 'مثلًا: قاعة الأفراح لليلة كاملة',
+      'food': 'مثلًا: وجبة عشاء للضيوف',
+      'photo': 'مثلًا: صور وفيديو للزفاف',
+      'decor': 'مثلًا: تنسيق الكوشة والورد',
+      'music': 'مثلًا: فرقة شعبية للزفة',
+      'attire': 'مثلًا: تفصيل فستان الزفاف',
+      'beauty': 'مثلًا: مكياج العروس وتسريحتها',
+      'qat': 'مثلًا: قات المقيل للضيوف',
+      'perfume': 'مثلًا: بخور وعطور العرس',
+      'henna': 'مثلًا: نقش الحناء للعروس',
+      'other': 'مثلًا: اسم الخدمة كما يعرفه الناس',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get providersAllPhotos => 'كل الصور';
 
   @override
@@ -2338,5 +2374,22 @@ class AppTextAr extends AppText {
   @override
   String sectionLoadFailed(String section) {
     return 'لم نتمكن من تحميل $section';
+  }
+
+  @override
+  String taskStepExample(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'VENUE': 'مثلًا: زيارة القاعة قبل الحجز',
+      'GUESTS': 'مثلًا: جمع أرقام ضيوف العائلة',
+      'MONEY': 'مثلًا: تحديد المبلغ المتاح لها',
+      'PROVIDERS': 'مثلًا: سؤال المزوّد عن الأيام المتاحة',
+      'ATTIRE': 'مثلًا: أخذ المقاس عند الخياط',
+      'PHOTOGRAPHY': 'مثلًا: مشاهدة أعمال المصوّر السابقة',
+      'CATERING': 'مثلًا: تذوّق الأصناف قبل الاتفاق',
+      'DECOR': 'مثلًا: اختيار ألوان الزينة',
+      'DOCUMENTS': 'مثلًا: تصوير البطاقات الشخصية',
+      'other': 'خطوة صغيرة واحدة تقرّب إنجاز المهمة',
+    });
+    return '$_temp0';
   }
 }

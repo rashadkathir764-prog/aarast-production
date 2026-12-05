@@ -452,6 +452,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           items: steps,
           saving: provider.isSavingChecklist,
           errorMessage: provider.checklistErrorFor(task.id),
+          taskCategory: task.taskCategory,
           onAdd: (title) => provider.addChecklistItem(task, title),
           onToggle: (item, done) =>
               provider.updateChecklistItem(task, item, isDone: done),

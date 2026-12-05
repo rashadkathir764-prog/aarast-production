@@ -1022,5 +1022,19 @@
     "placeholders": {
       "city": {"type": "String", "description": "The plan's city."}
     }
+  },
+  "providerServiceNameExample": "{kind, select, hall{مثلًا: قاعة الأفراح لليلة كاملة} food{مثلًا: وجبة عشاء للضيوف} photo{مثلًا: صور وفيديو للزفاف} decor{مثلًا: تنسيق الكوشة والورد} music{مثلًا: فرقة شعبية للزفة} attire{مثلًا: تفصيل فستان الزفاف} beauty{مثلًا: مكياج العروس وتسريحتها} qat{مثلًا: قات المقيل للضيوف} perfume{مثلًا: بخور وعطور العرس} henna{مثلًا: نقش الحناء للعروس} other{مثلًا: اسم الخدمة كما يعرفه الناس}}",
+  "@providerServiceNameExample": {
+    "description": "The hint in «اسم الخدمة» in the provider application (provider_apply_screen.dart). It follows the chosen category (providerServiceKind in provider_board_view.dart), so a hall is not told «صور وفيديو للزفاف» (Rashad 2026-12-06: examples must fit the screen).",
+    "placeholders": {
+      "kind": {"type": "String"}
+    }
+  },
+  "providerServiceIncludesExample": "{kind, select, hall{مثلًا: تتسع لـ500 ضيف مع الإضاءة والصوت} food{مثلًا: ثلاثة أصناف رئيسية مع الحلى} photo{مثلًا: 300 صورة معدّلة وفيلم 10 دقائق} decor{مثلًا: كوشة كاملة مع ورد الطاولات} music{مثلًا: ثلاث ساعات مع المعدات} attire{مثلًا: القياس والتعديل حتى يوم العرس} beauty{مثلًا: مكياج وتسريحة وبروفة قبلها} qat{مثلًا: التوصيل إلى المقيل} perfume{مثلًا: مبخرة لكل مجلس} henna{مثلًا: نقش اليدين والقدمين} other{مثلًا: ما يحصل عليه العميل بهذا السعر}}",
+  "@providerServiceIncludesExample": {
+    "description": "The hint in «ما تشمله» in the provider application, by the chosen category like providerServiceNameExample.",
+    "placeholders": {
+      "kind": {"type": "String"}
+    }
   }
 }

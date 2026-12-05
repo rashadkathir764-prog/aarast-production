@@ -133,35 +133,47 @@ class ProviderBoardView extends StatelessWidget {
 /// The picture beside a service's name. Only a picture: which providers an
 /// item searches and where an offer is filed come from the server (G40,
 /// `providerCategoryIds`), never from these words.
-IconData providerServiceIcon(String name) {
+IconData providerServiceIcon(String name) =>
+    switch (providerServiceKind(name)) {
+      'hall' => LucideIcons.building2,
+      'food' => LucideIcons.utensils,
+      'photo' => LucideIcons.camera,
+      'decor' => LucideIcons.flower2,
+      'music' => LucideIcons.music,
+      'attire' => LucideIcons.shirt,
+      'beauty' => LucideIcons.scissors,
+      'qat' => LucideIcons.leaf,
+      'perfume' => LucideIcons.flame,
+      'henna' => LucideIcons.sparkles,
+      _ => LucideIcons.store,
+    };
+
+/// The kind of service a name reads as ('hall', 'food', … or 'other'), for
+/// its picture and for the examples a provider sees while writing about it.
+/// Like the picture, never used to decide anything.
+String providerServiceKind(String name) {
   final source = _iconKey(name);
-  if (source.isEmpty) return LucideIcons.store;
-  for (final (words, icon) in _serviceIcons) {
-    if (words.any((word) => source.contains(_iconKey(word)))) return icon;
+  if (source.isEmpty) return 'other';
+  for (final (words, kind) in _serviceKinds) {
+    if (words.any((word) => source.contains(_iconKey(word)))) return kind;
   }
-  return LucideIcons.store;
+  return 'other';
 }
 
-const _serviceIcons = <(List<String>, IconData)>[
-  (['صالة', 'صالات', 'قاعة', 'قاعات', 'hall', 'venue'], LucideIcons.building2),
-  (
-    ['غداء', 'عشاء', 'ضيافة', 'بوفيه', 'تموين', 'وجبات', 'ماء', 'cater'],
-    LucideIcons.utensils,
-  ),
-  (['تصوير', 'مصور', 'فيديو', 'كاميرا', 'photo', 'video'], LucideIcons.camera),
-  (['كوشة', 'ديكور', 'ورد', 'زفة', 'decor'], LucideIcons.flower2),
+const _serviceKinds = <(List<String>, String)>[
+  (['صالة', 'صالات', 'قاعة', 'قاعات', 'hall', 'venue'], 'hall'),
+  (['غداء', 'عشاء', 'ضيافة', 'بوفيه', 'تموين', 'وجبات', 'ماء', 'cater'], 'food'),
+  (['تصوير', 'مصور', 'فيديو', 'كاميرا', 'photo', 'video'], 'photo'),
+  (['كوشة', 'ديكور', 'ورد', 'زفة', 'decor'], 'decor'),
   (
     ['فنان', 'فرقة', 'منشد', 'مزمار', 'مبرع', 'ديجي', 'dj', 'music', 'ترفيه'],
-    LucideIcons.music,
+    'music',
   ),
-  (['فستان', 'أزياء', 'ملابس', 'ملبوسات', 'بدلة', 'dress'], LucideIcons.shirt),
-  (
-    ['صالون', 'مكياج', 'تجميل', 'كوافير', 'beauty', 'salon'],
-    LucideIcons.scissors,
-  ),
-  (['قات', 'مقوت', 'qat'], LucideIcons.leaf),
-  (['بخور', 'عطور', 'عطر', 'perfume'], LucideIcons.flame),
-  (['نقش', 'نقاش', 'حناء', 'مزين', 'henna'], LucideIcons.sparkles),
+  (['فستان', 'أزياء', 'ملابس', 'ملبوسات', 'بدلة', 'dress'], 'attire'),
+  (['صالون', 'مكياج', 'تجميل', 'كوافير', 'beauty', 'salon'], 'beauty'),
+  (['قات', 'مقوت', 'qat'], 'qat'),
+  (['بخور', 'عطور', 'عطر', 'perfume'], 'perfume'),
+  (['نقش', 'نقاش', 'حناء', 'مزين', 'henna'], 'henna'),
 ];
 
 String _iconKey(String value) => value

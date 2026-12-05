@@ -423,6 +423,18 @@ abstract class AppText {
   /// **'طلبات العملاء ورسائلهم'**
   String get providerSwitchCustomers;
 
+  /// The hint in «ما تشمله» in the provider application, by the chosen category like providerServiceNameExample.
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, hall{مثلًا: تتسع لـ500 ضيف مع الإضاءة والصوت} food{مثلًا: ثلاثة أصناف رئيسية مع الحلى} photo{مثلًا: 300 صورة معدّلة وفيلم 10 دقائق} decor{مثلًا: كوشة كاملة مع ورد الطاولات} music{مثلًا: ثلاث ساعات مع المعدات} attire{مثلًا: القياس والتعديل حتى يوم العرس} beauty{مثلًا: مكياج وتسريحة وبروفة قبلها} qat{مثلًا: التوصيل إلى المقيل} perfume{مثلًا: مبخرة لكل مجلس} henna{مثلًا: نقش اليدين والقدمين} other{مثلًا: ما يحصل عليه العميل بهذا السعر}}'**
+  String providerServiceIncludesExample(String kind);
+
+  /// The hint in «اسم الخدمة» in the provider application (provider_apply_screen.dart). It follows the chosen category (providerServiceKind in provider_board_view.dart), so a hall is not told «صور وفيديو للزفاف» (Rashad 2026-12-06: examples must fit the screen).
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, hall{مثلًا: قاعة الأفراح لليلة كاملة} food{مثلًا: وجبة عشاء للضيوف} photo{مثلًا: صور وفيديو للزفاف} decor{مثلًا: تنسيق الكوشة والورد} music{مثلًا: فرقة شعبية للزفة} attire{مثلًا: تفصيل فستان الزفاف} beauty{مثلًا: مكياج العروس وتسريحتها} qat{مثلًا: قات المقيل للضيوف} perfume{مثلًا: بخور وعطور العرس} henna{مثلًا: نقش الحناء للعروس} other{مثلًا: اسم الخدمة كما يعرفه الناس}}'**
+  String providerServiceNameExample(String kind);
+
   /// Button on the page's photos, with more than one: opens every work photo. How many is the counter's («1 من 5»), so it is not said twice.
   ///
   /// In ar, this message translates to:
@@ -2420,6 +2432,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'لم نتمكن من تحميل {section}'**
   String sectionLoadFailed(String section);
+
+  /// The hint in a task's «أضف خطوة» field (features/tasks/widgets/task_checklist_section.dart). It follows the task's category so the example fits the task (Rashad 2026-12-06: a contract-papers task showed «اتصل بالقاعة»). Verbal nouns, so it reads the same for the groom and the bride. A general or unknown category gets no example, only what a step is.
+  ///
+  /// In ar, this message translates to:
+  /// **'{category, select, VENUE{مثلًا: زيارة القاعة قبل الحجز} GUESTS{مثلًا: جمع أرقام ضيوف العائلة} MONEY{مثلًا: تحديد المبلغ المتاح لها} PROVIDERS{مثلًا: سؤال المزوّد عن الأيام المتاحة} ATTIRE{مثلًا: أخذ المقاس عند الخياط} PHOTOGRAPHY{مثلًا: مشاهدة أعمال المصوّر السابقة} CATERING{مثلًا: تذوّق الأصناف قبل الاتفاق} DECOR{مثلًا: اختيار ألوان الزينة} DOCUMENTS{مثلًا: تصوير البطاقات الشخصية} other{خطوة صغيرة واحدة تقرّب إنجاز المهمة}}'**
+  String taskStepExample(String category);
 }
 
 class _AppTextDelegate extends LocalizationsDelegate<AppText> {

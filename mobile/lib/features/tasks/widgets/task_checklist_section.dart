@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../models/task_checklist_item.dart';
 
@@ -16,10 +17,14 @@ class TaskChecklistSection extends StatefulWidget {
     required this.onRename,
     required this.onRemove,
     this.errorMessage,
+    this.taskCategory,
     super.key,
   });
 
   final List<TaskChecklistItem> items;
+
+  /// The task's category, so the new step's example fits the task.
+  final String? taskCategory;
   final bool saving;
   final String? errorMessage;
 
@@ -152,9 +157,8 @@ class _TaskChecklistSectionState extends State<TaskChecklistSection> {
                     child: JourneyTextField(
                       key: const ValueKey('task-checklist-new-item'),
                       label: context.say('أضف خطوة', 'أضيفي خطوة'),
-                      hint: context.say(
-                        'مثلًا: اتصل بالقاعة',
-                        'مثلًا: اتصلي بالصالة',
+                      hint: aarastText.taskStepExample(
+                        widget.taskCategory?.trim() ?? '',
                       ),
                       controller: _controller,
                       textInputAction: TextInputAction.done,

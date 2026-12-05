@@ -69,7 +69,7 @@ const _dataFiles = {
 /// with its two new buttons.
 /// 2026-12-06 (D185): «خطتك جاهزة» takes the questions' back bar, so its own
 /// typed «رجوع» is gone.
-const _literalsLeft = 7213;
+const _literalsLeft = 7209;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

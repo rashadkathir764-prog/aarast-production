@@ -1,0 +1,24 @@
+D181, D184: the packages the map adds to mobile/pubspec.lock, with the license read from each
+package's LICENSE file in the pub cache (2026-12-05):
+
+  head -c 300 $LOCALAPPDATA/Pub/Cache/hosted/pub.dev/<package>-<version>/LICENSE
+
+direct      flutter_map         8.4.0    BSD-3-Clause
+direct      latlong2            0.10.1   Apache-2.0
+transitive  archive             4.7.1    MIT
+transitive  dart_earcut         1.2.0    MIT
+transitive  dart_polylabel2     1.0.0    BSD-3-Clause and ISC
+transitive  mgrs_dart           3.0.0    MIT
+transitive  posix               6.5.4    MIT
+transitive  proj4dart           3.0.1    MIT
+transitive  simple_sparse_list  0.1.4    BSD-3-Clause
+transitive  unicode             1.1.9    BSD-3-Clause
+transitive  wkt_parser          2.0.0    MIT
+
+No copyleft license. No new plugin with native code: flutter_map's plugins
+(path_provider, http) were already in the lock before D181.
+
+The tiles: no tile server is named in the code. The build gives one with
+--dart-define=AARAST_MAP_TILE_URL (https, {z}/{x}/{y}, the key inside) and
+--dart-define=AARAST_MAP_ATTRIBUTION (the provider's credit line). OpenStreetMap's
+own tile servers are refused by the code (their usage policy forbids app traffic).

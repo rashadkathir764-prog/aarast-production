@@ -32,6 +32,13 @@
 #   AARAST_GOOGLE_SERVER_CLIENT_ID      the Web OAuth client id (D139). Without
 #                                       it the app hides «المتابعة باستخدام Google»
 #                                       even when the server has Google on.
+#   AARAST_MAP_TILE_URL                 the keyed tile address of the map
+#                                       provider (D181, D184), with {z}/{x}/{y}
+#                                       and the key inside, https only. Without
+#                                       it no map is offered: places keep their
+#                                       typed address and link.
+#   AARAST_MAP_ATTRIBUTION              the provider's credit line, e.g.
+#                                       © MapTiler © OpenStreetMap contributors
 #
 # Then it checks the bundle it built: who signed it (the SHA-256 that must
 # match assetlinks.json, or the Play App Signing one added beside it), and
@@ -83,6 +90,14 @@ try {
     $optionalDefines += "--dart-define=AARAST_GOOGLE_SERVER_CLIENT_ID=$($env:AARAST_GOOGLE_SERVER_CLIENT_ID)"
   } else {
     Write-Host 'No AARAST_GOOGLE_SERVER_CLIENT_ID: this build hides sign-in with Google.'
+  }
+  if ($env:AARAST_MAP_TILE_URL) {
+    $optionalDefines += "--dart-define=AARAST_MAP_TILE_URL=$($env:AARAST_MAP_TILE_URL)"
+    if ($env:AARAST_MAP_ATTRIBUTION) {
+      $optionalDefines += "--dart-define=AARAST_MAP_ATTRIBUTION=$($env:AARAST_MAP_ATTRIBUTION)"
+    }
+  } else {
+    Write-Host 'No AARAST_MAP_TILE_URL: this build offers no map; places keep their typed address.'
   }
 
   flutter build appbundle --release @optionalDefines `

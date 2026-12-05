@@ -60,6 +60,15 @@ dependencies:
   url_launcher: ^6.3.3
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^8.1.0
+  # D181, D184: a place is picked on an open map whose tiles come from a
+  # keyed host given at build time (AARAST_MAP_TILE_URL), no Google Play
+  # services. Pinned exactly. Licenses: flutter_map BSD-3-Clause, latlong2
+  # Apache-2.0; what they bring: archive, mgrs_dart, posix, proj4dart and
+  # wkt_parser MIT, dart_earcut MIT, dart_polylabel2 BSD-3 and ISC,
+  # simple_sparse_list and unicode BSD-3. No native part of their own: the
+  # plugins flutter_map uses (path_provider, http) were already locked here.
+  flutter_map: 8.4.0
+  latlong2: 0.10.1
 
 dev_dependencies:
   flutter_test:

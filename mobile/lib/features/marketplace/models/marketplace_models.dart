@@ -1,3 +1,4 @@
+import '../../../core/maps/map_pin.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../onboarding/onboarding_api.dart' show WeddingLocationDraft;
@@ -1248,6 +1249,7 @@ class ProviderDashboardProfile {
     this.logoThumbUrl,
     this.coverMediumUrl,
     this.address,
+    this.pin,
     this.createdAt,
     this.verifiedAt,
     this.featuredStartsAt,
@@ -1304,6 +1306,7 @@ class ProviderDashboardProfile {
       logoThumbUrl: json['logoThumbUrl']?.toString(),
       coverMediumUrl: json['coverMediumUrl']?.toString(),
       address: json['address']?.toString(),
+      pin: MapPin.tryFrom(json['latitude'], json['longitude']),
       createdAt: _dateOrNull(json['createdAt']),
       verifiedAt: _dateOrNull(json['verifiedAt']),
       featuredStartsAt: _dateOrNull(featured?['startsAt']),
@@ -1378,6 +1381,10 @@ class ProviderDashboardProfile {
 
   /// The shop's place, set after joining (p04 «مكان المحل»).
   final String? address;
+
+  /// D181: his place picked on the map (the server's latitude and
+  /// longitude, both or neither); customers open it from «افتح الخريطة».
+  final MapPin? pin;
 
   /// When the provider applied or the listing was made (p08 «أرسلته…»).
   final DateTime? createdAt;

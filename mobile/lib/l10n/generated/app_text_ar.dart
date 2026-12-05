@@ -151,6 +151,80 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String get eventMapUrlBehindPin =>
+      'الموقع المحدد على الخريطة يصل بدل هذا الرابط.';
+
+  @override
+  String get eventPinHelper => 'يصل رابطه مع الدعوة.';
+
+  @override
+  String mapPickerConfirm(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ثبّتي المكان هنا',
+      'other': 'ثبّت المكان هنا',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String mapPickerHint(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'حرّكي الخريطة حتى يقع الدبوس على المكان، أو المسي المكان.',
+      'other': 'حرّك الخريطة حتى يقع الدبوس على المكان، أو المس المكان.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get mapPickerOffline =>
+      'الخريطة تحتاج إلى الإنترنت. يمكنك كتابة العنوان بدلها.';
+
+  @override
+  String get mapPickerPin => 'الدبوس على المكان المختار';
+
+  @override
+  String mapPickerTitle(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'حدّدي المكان',
+      'other': 'حدّد المكان',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get mapPinLabel => 'الموقع على الخريطة';
+
+  @override
+  String mapPinPick(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'حدّدي على الخريطة',
+      'other': 'حدّد على الخريطة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String mapPinRemove(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'احذفي الموقع من الخريطة',
+      'other': 'احذف الموقع من الخريطة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get mapPinSet => 'محدد على الخريطة';
+
+  @override
+  String get providerAddressHint => 'شارع تعز، جوار جامع النور';
+
+  @override
+  String get providerAddressLabel => 'مكان المحل';
+
+  @override
+  String get providerPinHelper => 'يفتحه العرسان من «افتح الخريطة» في صفحتك.';
+
+  @override
   String budgetItemAnswerFailed(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'لم يُحفظ ردّكِ. أعيدي المحاولة.',

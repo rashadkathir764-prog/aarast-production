@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../core/maps/map_pin.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/offline/cache_policy.dart';
 import '../../../core/offline/offline_contract.dart';
@@ -1292,7 +1293,9 @@ class ProviderDashboardApi {
   }
 
   /// Every field is sent only when given: the server keeps the rest
-  /// (RA-MO-288). An empty [description] clears it.
+  /// (RA-MO-288). An empty [description] or [address] clears it. With
+  /// [setsPin] his place on the map (D181) is set to [pin], or cleared
+  /// when it is null; both coordinates go together.
   Future<ProviderDashboardProfile> updateProfile({
     String? businessName,
     String? phone,
@@ -1300,6 +1303,9 @@ class ProviderDashboardApi {
     String? description,
     String? logoUrl,
     String? coverUrl,
+    String? address,
+    bool setsPin = false,
+    MapPin? pin,
   }) async {
     final normalizedPhone = phone == null ? null : _normalizePhone(phone);
     final json = await _apiClient.patchJson('/api/v1/provider/me/profile', {
@@ -1307,6 +1313,11 @@ class ProviderDashboardApi {
       'phone': ?normalizedPhone,
       'cityId': ?cityId?.trim(),
       'description': ?description?.trim(),
+      'address': ?address?.trim(),
+      if (setsPin) ...{
+        'latitude': pin?.latitudeText,
+        'longitude': pin?.longitudeText,
+      },
       if (logoUrl != null) 'logoUrl': logoUrl.trim(),
       if (coverUrl != null) 'coverUrl': coverUrl.trim(),
     });

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../core/diagnostics/app_logger.dart' show appDebugNote;
+import '../../../core/maps/map_pin.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/client_request_id.dart';
 import '../../../core/offline/offline_contract.dart';
@@ -881,6 +882,9 @@ class ProviderDashboardProvider extends ChangeNotifier
     String? description,
     String? logoUrl,
     String? coverUrl,
+    String? address,
+    bool updatesPin = false,
+    MapPin? pin,
   }) async {
     _isSubmitting = true;
     _errorMessage = null;
@@ -891,6 +895,15 @@ class ProviderDashboardProvider extends ChangeNotifier
       // from the phone's copy when the server is slow; sent whole, it took
       // back a name or a number corrected elsewhere meanwhile.
       final held = _profile;
+      // D181: an address not given stays as it is; an empty one clears it.
+      final sentAddress = address == null || held == null
+          ? address
+          : _changedText(address, held.address);
+      // D181: his place on the map, live like the address (RA-BE-152 holds
+      // only the name, logo, cover, city and category for review). Only
+      // when [updatesPin]: then [pin] is the place, null taking it away.
+      final setsPin =
+          updatesPin && (held == null ? pin != null : pin != held.pin);
       final sentName = held == null
           ? businessName
           : _changedText(businessName, held.businessName);
@@ -907,6 +920,8 @@ class ProviderDashboardProvider extends ChangeNotifier
           sentPhone == null &&
           sentCity == null &&
           sentDescription == null &&
+          sentAddress == null &&
+          !setsPin &&
           logoUrl == null &&
           coverUrl == null) {
         return true;
@@ -918,6 +933,9 @@ class ProviderDashboardProvider extends ChangeNotifier
         description: sentDescription,
         logoUrl: logoUrl,
         coverUrl: coverUrl,
+        address: sentAddress,
+        setsPin: setsPin,
+        pin: setsPin ? pin : null,
       );
       _hasProviderProfile = true;
       return true;

@@ -165,6 +165,90 @@ abstract class AppText {
   /// **'الأشخاص ({count})'**
   String guestsTabPeople(int count);
 
+  /// D181: helper under an occasion's pasted map link once a place is also picked on the map: the picked place is the one the guests receive (D116 keeps the link field).
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع المحدد على الخريطة يصل بدل هذا الرابط.'**
+  String get eventMapUrlBehindPin;
+
+  /// D181: line under an occasion's map field (plan_event_sheet.dart): the place's map link reaches the guests with the invitation.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصل رابطه مع الدعوة.'**
+  String get eventPinHelper;
+
+  /// D181: the map's one button: keeps the place under the pin and goes back to the form.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ثبّتي المكان هنا} other{ثبّت المكان هنا}}'**
+  String mapPickerConfirm(String gender);
+
+  /// D181: line under the map's title: the pin stays in the middle and the map moves under it; a touch moves the map to that point.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{حرّكي الخريطة حتى يقع الدبوس على المكان، أو المسي المكان.} other{حرّك الخريطة حتى يقع الدبوس على المكان، أو المس المكان.}}'**
+  String mapPickerHint(String gender);
+
+  /// D181: note over the map once a piece of it could not be loaded (no internet): the typed address still works.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخريطة تحتاج إلى الإنترنت. يمكنك كتابة العنوان بدلها.'**
+  String get mapPickerOffline;
+
+  /// D181: what a screen reader says for the pin in the middle of the map.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدبوس على المكان المختار'**
+  String get mapPickerPin;
+
+  /// D181: title of the full-screen map where a place is picked (core/maps/map_pin_picker.dart).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{حدّدي المكان} other{حدّد المكان}}'**
+  String mapPickerTitle(String gender);
+
+  /// D181: label of the field that holds a place picked on the map (core/maps/map_pin_field.dart), in the provider's profile edit and in an occasion's sheet. Shown only when the build has a map (AARAST_MAP_TILE_URL).
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع على الخريطة'**
+  String get mapPinLabel;
+
+  /// D181: what the map field says before a place is picked; pressing it opens the map.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{حدّدي على الخريطة} other{حدّد على الخريطة}}'**
+  String mapPinPick(String gender);
+
+  /// D181: text action under the map field once a place is picked: clears the pin (the typed address stays).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{احذفي الموقع من الخريطة} other{احذف الموقع من الخريطة}}'**
+  String mapPinRemove(String gender);
+
+  /// D181: the map field's value once a place is picked. The coordinates themselves are never shown.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدد على الخريطة'**
+  String get mapPinSet;
+
+  /// D181: example inside the provider's empty address field.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارع تعز، جوار جامع النور'**
+  String get providerAddressHint;
+
+  /// D181: the provider's typed address in his profile edit (edit_provider_profile_screen.dart), the same name as at joining («مكان المحل (اختياري)»); customers read it on his page under «الموقع».
+  ///
+  /// In ar, this message translates to:
+  /// **'مكان المحل'**
+  String get providerAddressLabel;
+
+  /// D181: line under the provider's map field: what the picked place is for. Providers are addressed neutrally (D70).
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتحه العرسان من «افتح الخريطة» في صفحتك.'**
+  String get providerPinHelper;
+
   /// Toast when «لا أحتاجه» or «لاحقًا» was not saved (not a network failure, which says its own words).
   ///
   /// In ar, this message translates to:

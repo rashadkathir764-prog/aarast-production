@@ -1526,7 +1526,7 @@
 - الخطورة: منخفضة
 - الحالة: أُصلحت ولم يكتمل التحقق
 - حالة الإنتاج: قائمة في الإنتاج
-- الإصلاح: 2026-12-05 مع NEW-929 في ملف القفل وحده: `websocket-driver` 0.8.2 (أول إصدار يغلق الثغرات الست، آخرها GHSA-j7r2-xppq-m353 المصححة في 0.8.2) و`websocket-extensions` 0.2.0، بلا `overrides` لأن نطاق `faye-websocket` (`>=0.5.1`) يقبله. `npm audit` صفر. الباقي: CI بعد الرفع. الأوامر في `evidence/NEW-929/command.txt`.
+- الإصلاح: 2026-12-05 مع NEW-929 في ملف القفل وحده: `websocket-driver` 0.8.2 (أول إصدار يغلق الثغرات الست، آخرها GHSA-j7r2-xppq-m353 المصححة في 0.8.2) و`websocket-extensions` 0.2.0، بلا `overrides` لأن نطاق `faye-websocket` (`>=0.5.1`) يقبله. `npm audit` صفر. الباقي: CI بعد الرفع. الأوامر في `evidence/NEW-929/command.txt`. ثم 2026-12-05 فشل `dependency-audit` في CI (التشغيل 47467871537 على `bc116f2fb`) بتنبيهين عاليين جديدين على `<=0.8.2` (GHSA-mxfr-rg9v-vp3c انهيار الخادم، وGHSA-pgmr-8h6h-x8vv استنفاد الذاكرة)، فرُفع إلى 0.8.3 (نُشر 2026-12-01، المشرف والمصدر والاعتماديات نفسها، وبصمة `integrity` في ملف القفل تطابق `npm view`) بـ`npm update websocket-driver --ignore-scripts`، وملف القفل وحده تغيّر (ثلاثة أسطر)، و`npm audit --audit-level=high` صفر.
 - المصدر: CI على الفرع، التشغيل 47400332752 (2026-12-04)، وظيفتا `dependency-audit` و`backend-image`
 - الملفات: `backend/package-lock.json` (`node_modules/websocket-driver` 0.7.5، عبر `firebase-admin` ← `@firebase/database-compat` ← `@firebase/database` ← `faye-websocket`)
 - السبب الجذري: `firebase-admin` يجلب عميل قاعدة Firebase الفورية ومعه `faye-websocket`، والخادم لا يستعمل تلك القاعدة، فالمكتبة منقولة بلا حاجة.

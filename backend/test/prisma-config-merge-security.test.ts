@@ -119,11 +119,12 @@ test('the security prerequisites project the overrides and accept only the appro
   assert.equal(packageLock.packages['node_modules/proxy-addr'].version, '2.0.8');
   // 2026-12-05 WebSocket security update (NEW-929, NEW-930): GHSA-v775-f652-7rv6
   // (engine.io), GHSA-37g9-w4hg-h9qr (ws < 8.23.0) and six websocket-driver
-  // advisories (< 0.8.2).
+  // advisories (< 0.8.2); then GHSA-mxfr-rg9v-vp3c and GHSA-pgmr-8h6h-x8vv
+  // (websocket-driver <= 0.8.2), closed by 0.8.3.
   assert.equal(packageLock.packages['node_modules/engine.io'].version, '6.6.13');
   assert.equal(packageLock.packages['node_modules/socket.io-adapter'].version, '2.5.9');
   assert.equal(packageLock.packages['node_modules/ws'].version, '8.23.0');
-  assert.equal(packageLock.packages['node_modules/websocket-driver'].version, '0.8.2');
+  assert.equal(packageLock.packages['node_modules/websocket-driver'].version, '0.8.3');
   const projected = checker.projectR12CArchitectureScripts(packageJson);
   assert.equal(projected.overrides.multer, '2.2.0', 'the historical fingerprint chain sees the R12B-era override');
   assert.equal(projected.overrides['brace-expansion'], '5.0.9', 'the historical fingerprint chain sees the predecessor override');
@@ -136,9 +137,10 @@ test('the security prerequisites project the overrides and accept only the appro
     checker.V1_RELEASE_PACKAGE_LOCK_SHA256,
     checker.V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
     checker.ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256,
+    checker.WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256,
     checker.PINNED_PACKAGE_LOCK_SHA256,
   ]);
-  assert.equal(new Set(checker.PACKAGE_LOCK_LINEAGE).size, 7);
+  assert.equal(new Set(checker.PACKAGE_LOCK_LINEAGE).size, 8);
   for (const value of ['5.0.9', '5.0.11', '^5.0.12', undefined]) {
     const copy = structuredClone(packageJson);
     if (value === undefined) delete copy.overrides['brace-expansion']; else copy.overrides['brace-expansion'] = value;

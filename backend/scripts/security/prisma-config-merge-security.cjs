@@ -99,8 +99,14 @@ const ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256 =
 // 2026-12-01..03, so no fix is two weeks old: each is the oldest release that
 // closes its advisories, from the package's usual publisher, with verified
 // registry signatures (`npm audit signatures`). package.json is unchanged.
-const PINNED_PACKAGE_LOCK_SHA256 =
+const WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256 =
   '553eab0ac6bfa6166753fe2df5108c401604480a26d9fffe765a0443d6ba6844';
+// The same day's follow-up (NEW-930): websocket-driver 0.8.3 for
+// GHSA-mxfr-rg9v-vp3c and GHSA-pgmr-8h6h-x8vv (both <= 0.8.2, published after
+// the update above; 0.8.3 released 2026-12-01 by the same publisher, same
+// dependencies, registry signatures verified). Only that lock entry changed.
+const PINNED_PACKAGE_LOCK_SHA256 =
+  'e78677580ec3b4f51f1bd7dbfc8850a0aa16bafdbba1fbac4ab1564ce40ad41a';
 const PACKAGE_LOCK_LINEAGE = Object.freeze([
   R12B_PACKAGE_LOCK_SHA256,
   R12C_PACKAGE_LOCK_SHA256,
@@ -108,6 +114,7 @@ const PACKAGE_LOCK_LINEAGE = Object.freeze([
   V1_RELEASE_PACKAGE_LOCK_SHA256,
   V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
   ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256,
+  WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256,
   PINNED_PACKAGE_LOCK_SHA256,
 ]);
 const R12B_MULTER_OVERRIDE = '2.2.0';
@@ -1106,6 +1113,7 @@ async function runCli({
 
 module.exports = {
   ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256,
+  WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256,
   PACKAGE_LOCK_LINEAGE,
   V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
   PINNED_DEEPMERGE_INTEGRITY,

@@ -40,4 +40,16 @@ Branch phase/audit-remediation-2026-11-29, from 094346a9. backend/package.json u
    backend/test/prisma-config-merge-security.test.ts: the lineage list has seven entries, and the four versions above are asserted.
    node --test -r ts-node/register test/prisma-config-merge-security.test.ts test/architecture-r2-schema-layout.test.ts test/architecture-r12c-zero-cross-context-dependencies.test.ts -> tests 58, pass 48, fail 0, skipped 10 (the ten are R12C lineage-only tests, skipped by design since the phase closed).
 
+6. Follow-up the same day (NEW-930), after CI run 47467871537 on bc116f2fb failed dependency-audit:
+   npm audit --audit-level=high (CI and locally): websocket-driver <=0.8.2 high, two new advisories:
+     GHSA-mxfr-rg9v-vp3c high, published 2026-12-04: websocket-driver < 0.8.3 -> 0.8.3 (server crash, message data in the same TCP chunk as the headers)
+     GHSA-pgmr-8h6h-x8vv high, published 2026-12-04: websocket-driver < 0.8.3 -> 0.8.3 (memory exhaustion after the server sent a Close frame)
+   0.8.3: released 2026-12-01, publisher jcoglan (as 0.8.2), dependencies unchanged (safe-buffer, http-parser-js, websocket-extensions), the oldest release closing both.
+   cd backend; npm update websocket-driver --ignore-scripts -> package-lock.json only, 3 lines (version, resolved, integrity); integrity equals npm view websocket-driver@0.8.3 dist.integrity
+   npm ls websocket-driver: websocket-driver@0.8.3; npm audit --audit-level=high: found 0 vulnerabilities, exit 0
+   npm audit signatures: 445 packages have verified registry signatures; 74 have verified attestations
+   checkpoint: new fingerprint e78677580ec3b4f51f1bd7dbfc8850a0aa16bafdbba1fbac4ab1564ce40ad41a is PINNED_PACKAGE_LOCK_SHA256;
+   the previous pin is renamed WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256 and stays in the lineage (eight entries).
+   test first: prisma-config-merge-security.test.ts asserts websocket-driver 0.8.3 and the eight-entry lineage -> before the pin change: tests 27, pass 16, fail 11; after: see the backend gate.
+
 Production: unchanged. The live server still runs the old lock until a deploy the owner approves (DEC-35).

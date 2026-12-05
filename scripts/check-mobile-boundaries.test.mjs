@@ -1781,7 +1781,10 @@ const r19ProviderPortalApi = Object.freeze({
 // through «حسابي»'s one sign-out (more owner API), which reads the account
 // (auth owner API). +2 (NEW-965): the provider's sign-up and code screen
 // count the joining steps from the provider portal owner API.
-const r19LegalRecordCount = 282;
+// +1 (NEW-962, 2026-12-05): a task's page names the plan's owner to a
+// partner when no one was given the task (account contexts owner API:
+// AccountContext).
+const r19LegalRecordCount = 283;
 const trackedOwnerApiContracts = [
   {
     area: 'features/account_contexts',
@@ -3158,10 +3161,12 @@ const trackedPlanningBatchContracts = [
   },
   // RA-MO-207: a participant's missing task asks their rights again, so a
   // task right taken away is said as such, not as a deleted task.
+  // NEW-962: a partner reading a task no one was given names the plan's
+  // owner (AccountContext.planOwnerWord), not him.
   {
     source: 'mobile/lib/features/tasks/screens/task_details_screen.dart',
     target: 'mobile/lib/features/account_contexts/account_contexts_api.dart',
-    show: ['AccountContextController', 'AccountContextRole'],
+    show: ['AccountContext', 'AccountContextController', 'AccountContextRole'],
   },
   {
     source: 'mobile/lib/features/tasks/screens/task_details_screen.dart',

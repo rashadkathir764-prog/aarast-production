@@ -232,10 +232,12 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
     final taskProvider = canTasks
         ? context.watch<TaskTimelineProvider?>()
         : null;
+    // The reader's own tasks; a partner is sent all the plan's.
     final tasks = [
       for (final task in taskProvider?.tasks ?? const <WeddingTask>[])
         if (task.weddingPlanId == widget.weddingPlanId &&
-            task.status != 'CANCELLED')
+            task.status != 'CANCELLED' &&
+            task.isParticipantOwnFor(user?.id))
           task,
     ];
     final open = tasks.where((task) => !task.isDone).toList()..sort(_byDue);

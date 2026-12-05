@@ -531,6 +531,8 @@ WeddingTask _task(String id, String title, {bool mine = false}) => WeddingTask(
   status: 'TODO',
   priority: 'MEDIUM',
   assigneeUserId: mine ? 'saleh' : null,
+  // A helper's list holds only their own tasks, as the server says.
+  isMine: true,
   createdAt: DateTime(2026, 10, 1),
   updatedAt: DateTime(2026, 10, 1),
 );

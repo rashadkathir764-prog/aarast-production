@@ -707,6 +707,9 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
       'محجوز لك يوم عرسك',
       why: 'المزوّد الذي حجزته الخطة نفسها يُقال إنه محجوز لها',
     );
+    // Back to every category, as the next step finds the studio there.
+    await walk.scroll(pixels: -800);
+    await walk.tapText('الكل (', wait: 2.5);
   });
 
   await walk.step('f03_prov_page', 'صفحة مزود: استوديو ضوء صنعاء', () async {

@@ -59,14 +59,17 @@ index 243e5b1ed..3a413cc02 100644
 -  static const onPrimaryMuted = Color(0xFFDCEFEC);
 +  static const onPrimaryMuted = Color(0xFFEFDCE1);
 diff --git a/mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.start.dart b/mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.start.dart
-index 19d592e41..5ec59c3ff 100644
+index 19d592e41..5206d0490 100644
 --- a/mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.start.dart
 +++ b/mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.start.dart
 @@ -45,0 +46,3 @@ class _StartStep extends StatelessWidget {
-+    // Rashad (2026-12-05): the night sky's lights go; the name and its line
-+    // stand at the top with room around them, and the question and its
-+    // doors sit low, under the thumb. On a short screen it all scrolls.
-@@ -51,34 +54,10 @@ class _StartStep extends StatelessWidget {
++    // Rashad (2026-12-05): the night sky's lights go; the name, the
++    // question, its doors and the sign-in follow one another from the top,
++    // with no empty gap between them («ارفع الكروت وارفع زر تسجيل الدخول»).
+@@ -48,94 +51,10 @@ class _StartStep extends StatelessWidget {
+-      child: Column(
+-        children: [
+-          Expanded(
 -            child: ListView(
 -              padding: EdgeInsets.zero,
 -              children: [
@@ -101,17 +104,7 @@ index 19d592e41..5ec59c3ff 100644
 -                            JourneyType.pageTitle,
 -                            weight: JourneyType.bold,
 -                          ),
-+            child: LayoutBuilder(
-+              builder: (context, constraints) => SingleChildScrollView(
-+                child: ConstrainedBox(
-+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-+                  child: IntrinsicHeight(
-+                    child: SafeArea(
-+                      bottom: false,
-+                      child: Padding(
-+                        padding: const EdgeInsets.symmetric(
-+                          horizontal: AarastV3Space.x4,
-@@ -86,26 +65,12 @@ class _StartStep extends StatelessWidget {
+-                        ),
 -                      ),
 -                      const SizedBox(height: AarastV3Space.x3),
 -                      JourneyDoor(
@@ -138,37 +131,10 @@ index 19d592e41..5ec59c3ff 100644
 -                            label: context.say(
 -                              'ليست خطتك؟ ابدأ خطة جديدة مكانها',
 -                              'ليست خطتكِ؟ ابدئي خطة جديدة مكانها',
-+                        child: Column(
-+                          crossAxisAlignment: CrossAxisAlignment.stretch,
-+                          children: [
-+                            const SizedBox(height: AarastV3Space.x8),
-+                            const Spacer(),
-+                            // The name and its promise, centred in the room
-+                            // above the question: the welcome itself.
-+                            Center(
-+                              child: JourneyWordmark(
-+                                size: JourneyType.homeCount,
-+                                color: context.accent.primaryDark,
-+                              ),
-@@ -113,2 +78,15 @@ class _StartStep extends StatelessWidget {
+-                            ),
 -                            onPressed: onReplacePlan,
 -                          ),
-+                            const SizedBox(height: AarastV3Space.x2),
-+                            Text(
-+                              'عرسك من أول ريال إلى آخر دفعة',
-+                              textAlign: TextAlign.center,
-+                              style: JourneyType.of(
-+                                JourneyType.lead,
-+                                weight: JourneyType.bold,
-+                                color: AarastV3Color.textMuted,
-+                              ),
-+                            ),
-+                            const Spacer(),
-+                            const SizedBox(height: AarastV3Space.x8),
-+                            _StartDoors(step: this),
-+                            const SizedBox(height: AarastV3Space.x5),
-+                          ],
-@@ -116,20 +93,0 @@ class _StartStep extends StatelessWidget {
+-                        ),
 -                      const SizedBox(height: AarastV3Space.x3),
 -                      JourneyDoor(
 -                        key: const ValueKey('door-invite'),
@@ -189,15 +155,50 @@ index 19d592e41..5ec59c3ff 100644
 -                        title: 'أقدّم خدمة للأعراس',
 -                        subtitle: 'قاعة، تصوير، كوافير، فرقة، ضيافة',
 -                        onTap: onProvider,
-@@ -137,2 +95 @@ class _StartStep extends StatelessWidget {
+-                      ),
 -                      const SizedBox(height: AarastV3Space.x5),
 -                    ],
-+                    ),
-@@ -141 +98 @@ class _StartStep extends StatelessWidget {
+-                  ),
+-                ),
 -              ],
++      child: SafeArea(
++        child: ListView(
++          padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
++          children: [
++            const SizedBox(height: AarastV3Space.x12),
++            Center(
++              child: JourneyWordmark(
++                size: JourneyType.homeCount,
++                color: context.accent.primaryDark,
 +              ),
-@@ -172,0 +130,81 @@ class _StartStep extends StatelessWidget {
-+/// The question and its three doors, together under the thumb.
+@@ -143,5 +62,15 @@ class _StartStep extends StatelessWidget {
+-          ),
+-          SafeArea(
+-            top: false,
+-            child: Padding(
+-              padding: AarastV3Density.actionInsets,
++            const SizedBox(height: AarastV3Space.x2),
++            Text(
++              'عرسك من أول ريال إلى آخر دفعة',
++              textAlign: TextAlign.center,
++              style: JourneyType.of(
++                JourneyType.lead,
++                weight: JourneyType.bold,
++                color: AarastV3Color.textMuted,
++              ),
++            ),
++            const SizedBox(height: AarastV3Space.x10),
++            _StartDoors(step: this),
++            const SizedBox(height: AarastV3Space.x6),
++            Padding(
++              padding: const EdgeInsets.only(bottom: AarastV3Space.x5),
+@@ -166,2 +95,2 @@ class _StartStep extends StatelessWidget {
+-          ),
+-        ],
++          ],
++        ),
+@@ -172,0 +102,81 @@ class _StartStep extends StatelessWidget {
++/// The question and its three doors.
 +class _StartDoors extends StatelessWidget {
 +  const _StartDoors({required this.step});
 +

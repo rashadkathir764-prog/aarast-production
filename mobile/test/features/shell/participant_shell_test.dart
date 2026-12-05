@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aarast_mobile/app.dart' show AarastPlanProfileScope;
 import 'package:aarast_mobile/core/diagnostics/app_logger.dart';
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
@@ -240,6 +242,31 @@ void main() {
       findsNothing,
     );
     expect(find.textContaining('ر.ي'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  // NEW-966: the father who only follows read «أنت مشارك» while the plan's
+  // summary was on its way, then «أنت تشاهد فقط». The role is the summary's
+  // to say; before it comes, nothing is said of it.
+  testWidgets('the reader\'s role is not said before it is known', (
+    tester,
+  ) async {
+    final harness = await _Harness.create(
+      role: 'VIEWER',
+      userName: 'الوالد',
+      canManageTasks: false,
+      canManageGuests: false,
+    );
+    final held = Completer<void>();
+    harness.wedding.summaryHeld = held;
+    await harness.pump(tester, settle: false);
+
+    expect(find.byKey(const ValueKey('participant-role-tag')), findsNothing);
+    expect(find.text('أنت مشارك'), findsNothing);
+
+    held.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('أنت تشاهد فقط'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1119,6 +1146,7 @@ class _Harness {
     double textScale = 1,
     bool tall = true,
     bool routed = false,
+    bool settle = true,
   }) async {
     if (tall) {
       tester.view.physicalSize = const Size(420, 1600);
@@ -1172,7 +1200,14 @@ class _Harness {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // [settle] false: the first frames only, while a held answer is still
+    // on its way (its loading state may animate without end).
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 }
 
@@ -1306,8 +1341,12 @@ class _WeddingPlansApi extends WeddingPlansApi {
   /// The server is out of reach and the phone holds a copy of the home.
   bool serverOutOfReach = false;
 
+  /// Set: the summary waits until it completes (the page while loading).
+  Completer<void>? summaryHeld;
+
   @override
   Future<DashboardSummary> getDashboardSummary(String planId) async {
+    await summaryHeld?.future;
     if (serverOutOfReach) {
       throw const ApiException('offline', isNetworkFailure: true);
     }

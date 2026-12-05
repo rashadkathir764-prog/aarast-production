@@ -270,8 +270,12 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
         // B5: the role is said to the participant as who they are. D112
         // (Q-21): the plan's owner reading it in the memories is told the
         // plan's state instead («أنت مشارك» was said to them).
+        // NEW-966: the role comes with the summary; before it, the default
+        // («أنت مشارك») was said to a viewer, so nothing is said.
         roleTag: selected.isOwnerMemory
             ? 'في الذكريات'
+            : role == null
+            ? null
             : participantRoleTag(
                 role,
                 feminine: context.journeyProfile.feminine,

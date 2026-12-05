@@ -52,6 +52,12 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
   /// The server's stable code behind [errorMessage] («PLAN_ARCHIVED_READ_ONLY»),
   /// so a screen can offer the right way on; null when there is none.
   String? get errorCode => _errorCode;
+
+  /// The last invite read ([loadMyInvites] with a token) was not found for
+  /// this account: ended, cancelled, refused, replaced, or sent to another
+  /// number. The server tells them apart to no one.
+  bool get inviteNotFound => _inviteNotFound;
+  bool _inviteNotFound = false;
   String? get accessErrorMessage => _accessErrorMessage;
   SharingAuthGateKind? get authGateKind => _authGateKind;
   List<SharedMember> get members => _members;
@@ -432,6 +438,7 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
     _isLoading = true;
     _errorMessage = null;
     _errorCode = null;
+    _inviteNotFound = false;
     _selectedInvite = null;
     _acceptedInviteMember = null;
     _acceptedInviteContextKey = null;
@@ -454,6 +461,7 @@ class SharingProvider extends ChangeNotifier with SessionScopedNotifier {
       if (!_isCurrentMyInvitesLoad(generation)) return;
       _errorMessage = _sharingErrorMessage(error);
       _errorCode = error.serverCode;
+      _inviteNotFound = token != null && error.statusCode == 404;
     } catch (_) {
       if (!_isCurrentMyInvitesLoad(generation)) return;
       _errorMessage = 'لم نتمكن من تحميل الدعوة.';

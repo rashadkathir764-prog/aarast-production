@@ -63,7 +63,9 @@ const _dataFiles = {
 /// gave way to the viewer's one name.
 /// 2026-12-05 (D174 B4): the estimates' «if» no longer names a promise (two
 /// lines gone), and «لا شيء عليك حتى العرس» went to parts/money_items.arb.
-const _literalsLeft = 7216;
+/// 2026-12-06 (RA-MO-97): the start's failure screen moved to sign_in.arb
+/// with its two new buttons.
+const _literalsLeft = 7214;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

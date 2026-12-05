@@ -2295,6 +2295,54 @@ abstract class AppText {
   /// **'{gender, select, female{اخرجي من حسابك} other{اخرج من حسابك}}'**
   String signOutOfAccount(String gender);
 
+  /// RA-MO-97: under startupFailureTitle. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نحفظ شيئًا بلا حماية. أعد المحاولة، وتأكد أن قفل الشاشة مفعّل في الجوال.'**
+  String get startupFailureBody;
+
+  /// RA-MO-97: shown only when the secure store failed: erases what this phone keeps and starts again (the account's data stays on the server).
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من جديد على هذا الجوال'**
+  String get startupFailureReset;
+
+  /// RA-MO-97: what starting over loses and keeps. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُمسح من هذا الجوال ما لم يُرسل بعد، وتدخل بحسابك من جديد. ما في حسابك محفوظ.'**
+  String get startupFailureResetBody;
+
+  /// RA-MO-97: closes the confirmation without erasing.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get startupFailureResetCancel;
+
+  /// RA-MO-97: confirms the erase.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من جديد'**
+  String get startupFailureResetConfirm;
+
+  /// RA-MO-97: the confirmation before erasing what this phone keeps. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ من جديد على هذا الجوال؟'**
+  String get startupFailureResetTitle;
+
+  /// RA-MO-97: the button that starts the app again.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد المحاولة'**
+  String get startupFailureRetry;
+
+  /// RA-MO-97: the screen shown when the phone's secure store or offline database cannot be opened at start. Neutral form (no reader known yet).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من فتح التطبيق بأمان'**
+  String get startupFailureTitle;
+
   /// Under unlinkTitle: what untying does, before it is done.
   ///
   /// In ar, this message translates to:

@@ -1,4 +1,36 @@
 {
+  "startupFailureTitle": "لم نتمكن من فتح التطبيق بأمان",
+  "@startupFailureTitle": {
+    "description": "RA-MO-97: the screen shown when the phone's secure store or offline database cannot be opened at start. Neutral form (no reader known yet)."
+  },
+  "startupFailureBody": "لم نحفظ شيئًا بلا حماية. أعد المحاولة، وتأكد أن قفل الشاشة مفعّل في الجوال.",
+  "@startupFailureBody": {
+    "description": "RA-MO-97: under startupFailureTitle. Neutral form."
+  },
+  "startupFailureRetry": "أعد المحاولة",
+  "@startupFailureRetry": {
+    "description": "RA-MO-97: the button that starts the app again."
+  },
+  "startupFailureReset": "ابدأ من جديد على هذا الجوال",
+  "@startupFailureReset": {
+    "description": "RA-MO-97: shown only when the secure store failed: erases what this phone keeps and starts again (the account's data stays on the server)."
+  },
+  "startupFailureResetTitle": "تبدأ من جديد على هذا الجوال؟",
+  "@startupFailureResetTitle": {
+    "description": "RA-MO-97: the confirmation before erasing what this phone keeps. Neutral form."
+  },
+  "startupFailureResetBody": "يُمسح من هذا الجوال ما لم يُرسل بعد، وتدخل بحسابك من جديد. ما في حسابك محفوظ.",
+  "@startupFailureResetBody": {
+    "description": "RA-MO-97: what starting over loses and keeps. Neutral form."
+  },
+  "startupFailureResetConfirm": "ابدأ من جديد",
+  "@startupFailureResetConfirm": {
+    "description": "RA-MO-97: confirms the erase."
+  },
+  "startupFailureResetCancel": "تراجع",
+  "@startupFailureResetCancel": {
+    "description": "RA-MO-97: closes the confirmation without erasing."
+  },
   "signInOr": "أو",
   "@signInOr": {
     "description": "The divider under the phone sign-in (features/auth/widgets/sign_in_alternatives.dart) before the Google and Apple circles and the email link (D139). Read by anyone signing in or saving a plan: a groom, a bride, a relative, a provider."

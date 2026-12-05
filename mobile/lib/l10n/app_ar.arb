@@ -2612,6 +2612,38 @@
       }
     }
   },
+  "startupFailureBody": "لم نحفظ شيئًا بلا حماية. أعد المحاولة، وتأكد أن قفل الشاشة مفعّل في الجوال.",
+  "@startupFailureBody": {
+    "description": "RA-MO-97: under startupFailureTitle. Neutral form."
+  },
+  "startupFailureReset": "ابدأ من جديد على هذا الجوال",
+  "@startupFailureReset": {
+    "description": "RA-MO-97: shown only when the secure store failed: erases what this phone keeps and starts again (the account's data stays on the server)."
+  },
+  "startupFailureResetBody": "يُمسح من هذا الجوال ما لم يُرسل بعد، وتدخل بحسابك من جديد. ما في حسابك محفوظ.",
+  "@startupFailureResetBody": {
+    "description": "RA-MO-97: what starting over loses and keeps. Neutral form."
+  },
+  "startupFailureResetCancel": "تراجع",
+  "@startupFailureResetCancel": {
+    "description": "RA-MO-97: closes the confirmation without erasing."
+  },
+  "startupFailureResetConfirm": "ابدأ من جديد",
+  "@startupFailureResetConfirm": {
+    "description": "RA-MO-97: confirms the erase."
+  },
+  "startupFailureResetTitle": "تبدأ من جديد على هذا الجوال؟",
+  "@startupFailureResetTitle": {
+    "description": "RA-MO-97: the confirmation before erasing what this phone keeps. Neutral form."
+  },
+  "startupFailureRetry": "أعد المحاولة",
+  "@startupFailureRetry": {
+    "description": "RA-MO-97: the button that starts the app again."
+  },
+  "startupFailureTitle": "لم نتمكن من فتح التطبيق بأمان",
+  "@startupFailureTitle": {
+    "description": "RA-MO-97: the screen shown when the phone's secure store or offline database cannot be opened at start. Neutral form (no reader known yet)."
+  },
   "unlinkBody": "{gender, select, female{لن تدخلي بها بعد ذلك، ويخرج حسابك من الأجهزة الأخرى. يبقى هذا الجوال داخلًا.} other{لن تدخل بها بعد ذلك، ويخرج حسابك من الأجهزة الأخرى. يبقى هذا الجوال داخلًا.}}",
   "@unlinkBody": {
     "description": "Under unlinkTitle: what untying does, before it is done.",

@@ -2204,6 +2204,32 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String get startupFailureBody =>
+      'لم نحفظ شيئًا بلا حماية. أعد المحاولة، وتأكد أن قفل الشاشة مفعّل في الجوال.';
+
+  @override
+  String get startupFailureReset => 'ابدأ من جديد على هذا الجوال';
+
+  @override
+  String get startupFailureResetBody =>
+      'يُمسح من هذا الجوال ما لم يُرسل بعد، وتدخل بحسابك من جديد. ما في حسابك محفوظ.';
+
+  @override
+  String get startupFailureResetCancel => 'تراجع';
+
+  @override
+  String get startupFailureResetConfirm => 'ابدأ من جديد';
+
+  @override
+  String get startupFailureResetTitle => 'تبدأ من جديد على هذا الجوال؟';
+
+  @override
+  String get startupFailureRetry => 'أعد المحاولة';
+
+  @override
+  String get startupFailureTitle => 'لم نتمكن من فتح التطبيق بأمان';
+
+  @override
   String unlinkBody(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':

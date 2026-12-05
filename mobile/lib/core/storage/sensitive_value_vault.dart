@@ -21,6 +21,9 @@ class SecureSensitiveValueVault implements SensitiveValueVault {
 
   final FlutterSecureStorage _storage;
 
+  /// RA-MO-97: «ابدأ من جديد» when the store cannot be read at start.
+  static Future<void> eraseAll() => _defaultStorage.deleteAll();
+
   @override
   Future<String?> read(String key) => _storage.read(key: key);
 

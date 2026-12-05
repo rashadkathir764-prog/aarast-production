@@ -38,7 +38,7 @@
 
 **الخطوات:**
 - [ ] حوّل كل سيناريو من `scenarios.json` إلى شكل fixtures القائم. الحقول الجديدة بأسماء B1 وB2.
-- [ ] شغّل `cd backend && npx vitest run test/money-plan-fixtures.test.ts`. **المتوقع:** يفشل في الحقول الجديدة وفي `shortfall` لعمر (2,520,000 بدل 3,120,000).
+- [ ] شغّل `cd backend && node --test -r ts-node/register test/money-plan-fixtures.test.ts`. **المتوقع:** يفشل في الحقول الجديدة وفي `shortfall` لعمر (2,520,000 بدل 3,120,000).
 - [ ] احفظ.
 
 ### B1: المؤخّر، و«نفس المال؟»، في قاعدة البيانات
@@ -119,7 +119,7 @@
 **الخطوات:**
 - [ ] اختبارات حمراء.
 - [ ] نفّذ.
-- [ ] شغّل `npx vitest run test/money-plan-fixtures.test.ts`، فيصير ما يخص الخادم من B0 أخضر.
+- [ ] شغّل `node --test -r ts-node/register test/money-plan-fixtures.test.ts`، فيصير ما يخص الخادم من B0 أخضر.
 - [ ] شغّل البوابة.
 - [ ] احفظ.
 

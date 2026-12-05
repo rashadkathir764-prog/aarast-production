@@ -1,0 +1,445 @@
+// BEFORE: the money tab as the code draws it today (money_v2 fixture), for the groom of the approved
+// home (D145): budget 7,000,000, paid 5,400,000, 1,600,000 left on him of
+// which the mahr 1,000,000, nothing left of the budget, enough money.
+// Today 2026-12-04, wedding 2027-01-21. 400 wide, text 1.15 (the emulator).
+//   flutter test test/prototype/money_now/money_now_test.dart --update-goldens
+@Tags(['golden'])
+library;
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/offline/local_database_contract.dart';
+import 'package:aarast_mobile/core/offline/local_database_json.dart';
+import 'package:aarast_mobile/core/offline/offline_sync_service.dart';
+import 'package:aarast_mobile/core/offline/offline_tables.dart';
+import 'package:aarast_mobile/core/offline/sync_status.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:aarast_mobile/features/finance/data/finance_api.dart';
+import 'package:aarast_mobile/features/finance/data/finance_api_contracts.dart';
+import 'package:aarast_mobile/features/finance/data/finance_local_data_source.dart';
+import 'package:aarast_mobile/features/finance/data/funding_api.dart';
+import 'package:aarast_mobile/features/finance/models/budget_category.dart';
+import 'package:aarast_mobile/features/finance/models/cost_draft_intent.dart';
+import 'package:aarast_mobile/features/finance/models/funding_source.dart';
+import 'package:aarast_mobile/features/finance/models/money_summary.dart';
+import 'package:aarast_mobile/features/finance/models/wedding_cost.dart';
+import 'package:aarast_mobile/features/finance/providers/finance_provider.dart';
+import 'package:aarast_mobile/features/finance/providers/funding_provider.dart';
+import 'package:aarast_mobile/features/finance/screens/budget_category_details_screen.dart';
+import 'package:aarast_mobile/features/finance/screens/budget_category_form_screen.dart';
+import 'package:aarast_mobile/features/finance/screens/cost_details_screen.dart';
+import 'package:aarast_mobile/features/finance/screens/cost_form_screen.dart';
+import 'package:aarast_mobile/features/finance/screens/cost_payment_screens.dart';
+import 'package:aarast_mobile/features/finance/screens/funding_sources_screen.dart';
+import 'package:aarast_mobile/features/finance/screens/money_budget_screen.dart';
+import 'package:aarast_mobile/features/finance/screens/money_overview_screen.dart';
+import 'package:aarast_mobile/features/finance/screens/money_receipts_screen.dart';
+import 'package:aarast_mobile/features/finance/screens/payer_payments_screen.dart';
+import 'package:aarast_mobile/features/wedding_plans/screens/mahr_screen.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/app_route_table.dart';
+import 'fixture.dart';
+import '../../support/app_text_scale.dart';
+import '../../support/preview_fonts.dart';
+
+late Groom _g;
+String get _plan => _g.plan;
+List<Map<String, dynamic>> get _catRows => _g.cats;
+List<Map<String, dynamic>> get _costRows => _g.costs;
+List<Map<String, dynamic>> get _payRows => _g.pays;
+List<Map<String, dynamic>> get _schRows => _g.schedules;
+List<Map<String, dynamic>> get _srcRows => _g.sources;
+
+MoneySummary? _cached;
+
+class _Api extends FinanceApi {
+  _Api() : super(ApiClient(tokenProvider: () async => null));
+
+  List<WeddingCost> get _costs => _costRows.map(WeddingCost.fromJson).toList();
+
+  @override
+  Future<MoneySummary> getMoneySummary(String planId) async => _cached!;
+
+  @override
+  Future<List<BudgetCategory>> getBudgetCategories(String planId) async => [
+    for (final raw in _catRows)
+      () {
+        final s = _cached!.categories.firstWhere(
+          (c) => c.categoryId == raw['id'],
+        );
+        return BudgetCategory.fromJson({
+          ...raw,
+          'confirmedCost': s.confirmedCost,
+          'paid': s.paid,
+          'outstanding': s.outstanding,
+          'remainingAllocation': s.remainingAllocation,
+          'costsCount': s.costsCount,
+        });
+      }(),
+  ];
+
+  @override
+  Future<FinancePage<WeddingCost>> getCosts(
+    String planId, {
+    int page = 1,
+    int limit = 30,
+    String? status,
+    String? categoryId,
+    String? search,
+    String? payer,
+  }) async {
+    final items = _costs
+        .where(
+          (c) =>
+              (categoryId == null || c.budgetCategoryId == categoryId) &&
+              (status == null || c.status == status) &&
+              (payer == null || c.payer == payer),
+        )
+        .toList();
+    return FinancePage(
+      items: items,
+      page: 1,
+      pageSize: limit,
+      total: items.length,
+      totalPages: 1,
+    );
+  }
+
+  @override
+  Future<WeddingCost> getCost(String costId) async =>
+      _costs.firstWhere((c) => c.id == costId);
+
+  @override
+  Future<FinancePage<CostPayment>> getPlanPayments(
+    String planId, {
+    int page = 1,
+    int limit = 30,
+  }) async {
+    final items = _payRows.map(CostPayment.fromJson).toList();
+    return FinancePage(
+      items: items,
+      page: 1,
+      pageSize: limit,
+      total: items.length,
+      totalPages: 1,
+    );
+  }
+
+  @override
+  Future<List<PaymentSchedule>> getDuePaymentSchedules(String planId) async =>
+      _schRows
+          .where((s) => s['status'] == 'PENDING')
+          .map(PaymentSchedule.fromJson)
+          .toList();
+
+  @override
+  Future<List<CostPayment>> getCostPayments(
+    String costId, {
+    String? planId,
+  }) async => _payRows
+      .where((p) => p['costId'] == costId)
+      .map(CostPayment.fromJson)
+      .toList();
+
+  @override
+  Future<List<PaymentSchedule>> getCostSchedules(
+    String costId, {
+    String? planId,
+  }) async => _schRows
+      .where((s) => s['costId'] == costId)
+      .map(PaymentSchedule.fromJson)
+      .toList();
+}
+
+class _Funding extends FundingApi {
+  _Funding() : super(ApiClient(tokenProvider: () async => null));
+
+  @override
+  Future<List<FundingSource>> getFundingSources(String weddingPlanId) async =>
+      _srcRows.map(FundingSource.fromJson).toList();
+}
+
+class _OfflineSync extends OfflineSyncService {
+  _OfflineSync(LocalDatabase db, ApiClient client)
+    : super(database: db, apiClient: client);
+
+  @override
+  SyncState get state => SyncState.synced;
+
+  @override
+  int get pendingCount => 0;
+}
+
+/// Receipts (`GET .../receipts`) answer an empty list.
+class _EmptyListAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    jsonEncode(<Object>[]),
+    200,
+    headers: {
+      Headers.contentTypeHeader: ['application/json'],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
+}
+
+// ---------- the shot ----------
+
+Future<void> _shot(
+  WidgetTester tester,
+  String name,
+  String location, {
+  double h = 880,
+  double w = 400,
+  double scale = 1.15,
+  Future<void> Function()? act,
+  String? push,
+}) async {
+  tester.view.physicalSize = Size(w * 2, h * 2);
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+  tester.platformDispatcher.textScaleFactorTestValue = appTextScaler(
+    scale,
+  ).scale(1);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  _cached = await tester.runAsync(() => summaryOf(_g));
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  final client = ApiClient(tokenProvider: () async => null);
+  client.dio.httpClientAdapter = _EmptyListAdapter();
+  final finance = FinanceProvider(_Api());
+  final funding = FundingProvider(_Funding());
+  final sync = _OfflineSync(JsonLocalDatabase(prefs), client);
+  final router = _router(location);
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        Provider<ApiClient>.value(value: client),
+        ChangeNotifierProvider<FinanceProvider>.value(value: finance),
+        ChangeNotifierProvider<FundingProvider>.value(value: funding),
+        ChangeNotifierProvider<OfflineSyncService>.value(value: sync),
+      ],
+      child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        routerConfig: router,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 600));
+  await tester.pump(const Duration(milliseconds: 600));
+  if (push != null) {
+    router.push(push);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+  if (act != null) await act();
+  await tester.pump(const Duration(seconds: 1));
+  final error = tester.takeException();
+  if (error != null) debugPrint('EXCEPTION $name: $error');
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('out/$name.png'),
+  );
+}
+
+GoRouter _router(String initial) {
+  String id(GoRouterState s) => s.pathParameters['id']!;
+  return GoRouter(
+    initialLocation: initial,
+    routes: [
+      GoRoute(
+        path: appRoute('/wedding-plans/:id/money'),
+        builder: (c, s) =>
+            MoneyOverviewScreen(weddingPlanId: id(s), personaCode: 'GROOM'),
+      ),
+      GoRoute(
+        path: appRoute('/wedding-plans/:id/money/budget'),
+        builder: (c, s) => MoneyBudgetScreen(weddingPlanId: id(s)),
+      ),
+      GoRoute(
+        path: appRoute('/wedding-plans/:id/money/funding'),
+        builder: (c, s) => FundingSourcesScreen(weddingPlanId: id(s)),
+      ),
+      GoRoute(
+        path: appRoute('/wedding-plans/:id/money/receipts'),
+        builder: (c, s) => MoneyReceiptsScreen(weddingPlanId: id(s)),
+      ),
+      GoRoute(
+        path: appRoute('/wedding-plans/:id/money/payers'),
+        builder: (c, s) => PayerPaymentsScreen(weddingPlanId: id(s)),
+      ),
+      GoRoute(
+        path: appRoute('/wedding-plans/:id/money/mahr'),
+        builder: (c, s) => MahrScreen(weddingPlanId: id(s)),
+      ),
+      GoRoute(
+        path: appRoute('/wedding-plans/:id/money/categories/create'),
+        builder: (c, s) => BudgetCategoryFormScreen(weddingPlanId: id(s)),
+      ),
+      GoRoute(
+        path: appRoute('/wedding-plans/:id/money/categories/:categoryId'),
+        builder: (c, s) => BudgetCategoryDetailsScreen(
+          weddingPlanId: id(s),
+          categoryId: s.pathParameters['categoryId']!,
+        ),
+      ),
+      GoRoute(
+        path: appRoute('/wedding-plans/:id/money/costs/create'),
+        builder: (c, s) => CostFormScreen(
+          weddingPlanId: id(s),
+          intent: s.extra is CostDraftIntent
+              ? s.extra! as CostDraftIntent
+              : null,
+          initialCategoryId: s.uri.queryParameters['categoryId'],
+        ),
+      ),
+      GoRoute(
+        path: appRoute(
+          '/wedding-plans/:id/money/costs/:costId/payments/create',
+        ),
+        builder: (c, s) => RecordCostPaymentScreen(
+          weddingPlanId: id(s),
+          costId: s.pathParameters['costId']!,
+        ),
+      ),
+      GoRoute(
+        path: appRoute('/wedding-plans/:id/money/payments/:paymentId'),
+        builder: (c, s) => CostPaymentDetailsScreen(
+          weddingPlanId: id(s),
+          costId: s.uri.queryParameters['costId'],
+          paymentId: s.pathParameters['paymentId']!,
+        ),
+      ),
+      GoRoute(
+        path: appRoute(
+          '/wedding-plans/:id/money/costs/:costId/schedules/:scheduleId/pay',
+        ),
+        builder: (c, s) => PayPaymentScheduleScreen(
+          weddingPlanId: id(s),
+          costId: s.pathParameters['costId']!,
+          scheduleId: s.pathParameters['scheduleId']!,
+        ),
+      ),
+      GoRoute(
+        path: appRoute('/wedding-plans/:id/money/costs/:costId'),
+        builder: (c, s) => CostDetailsScreen(
+          weddingPlanId: id(s),
+          costId: s.pathParameters['costId']!,
+        ),
+      ),
+    ],
+  );
+}
+
+String get _m => '/wedding-plans/$_plan/money';
+
+Future<void> Function() _tab(WidgetTester t, int i) => () async {
+  await t.tap(find.byKey(ValueKey('journey-tab-$i')));
+  await t.pump(const Duration(milliseconds: 800));
+};
+
+void main() {
+  setUpAll(() async {
+    pinAppClock(today);
+    await loadPreviewAppFonts();
+  });
+  for (final g in [mohammed, omar]) {
+    final k = g.key;
+    testWidgets('$k summary', (t) async {
+      _g = g;
+      await _shot(t, '${k}_b_summary', _m, h: 2700);
+      final s = _cached!;
+      debugPrint('BEFORE $k verdict=${s.coverage?.verdict} budgetLeft=${s.expected?.budgetLeft} '
+          'owner=${s.outstanding?.owner} mahr=${s.outstanding?.ownerMahr} others=${s.outstanding?.others} '
+          'paid=${s.costs.paid} agreed=${s.costs.total} cash=${s.coverage?.cash} end=${s.coverage?.withoutPledges.end} '
+          'short=${s.coverage?.shortfall?.amount}@${s.coverage?.shortfall?.date} unalloc=${s.budget.unallocated} remaining=${s.budget.remaining} '
+          'bpaid=${s.budget.paid} bowner=${s.budget.paidByOwner} expectedWedding=${s.expected?.wedding.expected} avail=${s.funding?.availableCash}');
+    });
+    testWidgets('$k items', (t) async {
+      _g = g;
+      await _shot(t, '${k}_b_items', _m, h: 2700, act: _tab(t, 1));
+    });
+    testWidgets('$k payments', (t) async {
+      _g = g;
+      await _shot(t, '${k}_b_payments', _m, h: 2300, act: _tab(t, 2));
+    });
+    testWidgets('$k payments done', (t) async {
+      _g = g;
+      await _shot(t, '${k}_b_paid', _m, h: 2000, act: () async {
+        await _tab(t, 2)();
+        await t.tap(find.byKey(const ValueKey('money-pay-done')));
+        await t.pump(const Duration(milliseconds: 800));
+      });
+    });
+    testWidgets('$k sources', (t) async {
+      _g = g;
+      await _shot(t, '${k}_b_sources', _m, h: 2300, act: _tab(t, 3));
+    });
+    testWidgets('$k budget', (t) async {
+      _g = g;
+      await _shot(t, '${k}_b_budget', '$_m/budget', h: 1500);
+    });
+    testWidgets('$k category hall', (t) async {
+      _g = g;
+      await _shot(t, '${k}_b_cat_hall', '$_m/categories/cat-hall', h: 1700);
+    });
+    testWidgets('$k payers', (t) async {
+      _g = g;
+      await _shot(t, '${k}_b_payers', '$_m/payers', h: 1500);
+    });
+    testWidgets('$k mahr', (t) async {
+      _g = g;
+      await _shot(t, '${k}_b_mahr', _m, h: 1000, push: '$_m/mahr');
+    });
+  }
+  testWidgets('m category food', (t) async {
+    _g = mohammed;
+    await _shot(t, 'm_b_cat_food', '$_m/categories/cat-food', h: 1300);
+  });
+  testWidgets('m summary 320', (t) async {
+    _g = mohammed;
+    await _shot(t, 'm_b_summary_320', _m, h: 1300, w: 320, scale: 1.3);
+  });
+
+  Future<void> typed(WidgetTester t) async {
+    final field = find.descendant(
+      of: find.byKey(const Key('cost-total-amount')),
+      matching: find.byType(EditableText),
+    );
+    await t.enterText(field, '1180000');
+    await t.pump(const Duration(milliseconds: 600));
+  }
+  testWidgets('m cost form typed before', (t) async {
+    _g = mohammed;
+    await _shot(t, 'm_b_cost_form', '$_m/costs/create?categoryId=cat-food', h: 1300, act: () => typed(t));
+  });
+  testWidgets('m cost form typed after', (t) async {
+    _g = mohammed;
+    await _shot(t, 'm_a_cost_form', '$_m/costs/create?categoryId=cat-food', h: 1300, act: () => typed(t));
+  });
+}

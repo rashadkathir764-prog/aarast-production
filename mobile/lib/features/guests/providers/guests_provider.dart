@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/offline/cache_policy.dart';
 import '../../../core/offline/cached_first_load.dart';
 import '../../../core/offline/local_plan_id.dart';
-import '../../../core/offline/offline_contract.dart' show OfflineWrites;
+import '../../../core/offline/offline_contract.dart'
+    show OfflineReads, OfflineWrites;
 import '../../../core/session/session_scoped_change_notifier.dart';
+import '../../../core/utils/app_clock.dart';
 import '../data/guests_api.dart';
 import '../models/guest.dart';
 
@@ -71,11 +75,32 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
   /// a second pull) is dropped.
   int _loadSeq = 0;
 
+  /// NEW-955: when the list shown last came from the server, for the
+  /// offline card's «آخر تحديث». Never the sync queue's last pass: an empty
+  /// queue sends nothing and reads nothing.
+  String? _serverReadPlanId;
+  DateTime? _serverReadAt;
+
+  /// When [weddingPlanId]'s list last came from the server; null when not
+  /// known.
+  DateTime? serverReadAt(String weddingPlanId) =>
+      _serverReadPlanId == weddingPlanId ? _serverReadAt : null;
+
   /// D85: the phone's copy shows at once; the server's answer replaces it.
   Future<void> loadGuests(String weddingPlanId) async {
     _noticeMessage = null;
     final seq = ++_loadSeq;
     if (_readPlanId != weddingPlanId) _readPlanId = null;
+    if (_serverReadPlanId != weddingPlanId) {
+      _serverReadPlanId = weddingPlanId;
+      _serverReadAt = null;
+      try {
+        _serverReadAt = await _api.guestsReadAt(weddingPlanId);
+      } on Object {
+        _serverReadAt = null;
+      }
+      if (seq != _loadSeq) return;
+    }
     await readCachedFirst<_GuestsBundle>(
       cached: () async {
         final guests = await _api.cachedGuests(weddingPlanId);
@@ -83,8 +108,17 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
         return _GuestsBundle(guests, await _api.cachedGroups(weddingPlanId));
       },
       remote: () async {
+        final served = OfflineReads.copiesServed;
         final guests = await _api.getGuests(weddingPlanId);
         final groups = await _api.getGroups(weddingPlanId);
+        // A copy served on the way is not a read from the server.
+        if (OfflineReads.copiesServed == served && seq == _loadSeq) {
+          final now = appNow();
+          _serverReadAt = now;
+          unawaited(
+            _api.noteGuestsRead(weddingPlanId, now).catchError((Object _) {}),
+          );
+        }
         // The summary is derived; a list that arrived is never lost to it.
         GuestSummary? summary;
         try {

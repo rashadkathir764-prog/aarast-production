@@ -1914,7 +1914,8 @@
 ### NEW-955: «آخر تحديث» في بطاقة بلا اتصال يُحسب من آخر تفريغ لطابور الإرسال لا من آخر قراءة من الخادم
 - الجزء: الجوال
 - الخطورة: متوسطة
-- الحالة: مفتوحة ومؤكدة
+- الحالة: أُصلحت ولم يكتمل التحقق
+- الإصلاح: 2026-12-05 على الفرع: مزوّد الضيوف يحفظ وقت آخر قائمة جاءت من الخادم فعلًا (`serverReadAt`؛ لا يُحسب إن خدم العقد النسخة المحفوظة، `OfflineReads.copiesServed`)، ويبقى في الجوال بعد إعادة التشغيل (`guestsReadAt`/`noteGuestsRead` في `guests_api.dart`)، وكرت «بلا اتصال» يقرؤه بدل `lastSyncedAt`. الاختباران في `guest_server_read_test.dart` فشلا أولًا ونجحا، و310 اختبارات للضيوف والعمل بلا اتصال نجحت. لم يُمشَ بلا اتصال على المحاكي. باقٍ خارج الضيوف: سطر «آخر إرسال» في شريط المزامنة (`offline_status_widgets.dart:80`) يقرأ `lastSyncedAt` وهو صحيح لكلمته «إرسال».
 - حالة الإنتاج: قائمة في الإنتاج
 - المصدر: تحقيق NEW-952، 2026-12-05
 - الملفات: `mobile/lib/features/guests/screens/guest_list_screen.dart:300-301`، `mobile/lib/features/guests/screens/guest_list_screen_helpers.dart:127-129`، `mobile/lib/core/offline/offline_sync_service.dart:627-631` و`:770-772` و`:1365`

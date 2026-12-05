@@ -310,7 +310,10 @@ class _GuestListScreenState extends State<GuestListScreen> {
                             'ترى آخر نسخة محفوظة، وما تضيفه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
                             'ترين آخر نسخة محفوظة، وما تضيفينه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
                           ),
-                          if (sync?.lastSyncedAt case final at?)
+                          // NEW-955: the list's last read from the server,
+                          // not the sync queue's last (empty) pass.
+                          if (provider.serverReadAt(widget.weddingPlanId)
+                              case final at?)
                             _lastUpdate(at),
                         ].join('\n'),
                         icon: LucideIcons.wifiOff,

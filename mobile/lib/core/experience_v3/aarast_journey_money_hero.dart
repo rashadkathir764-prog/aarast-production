@@ -253,12 +253,21 @@ class JourneyMoneyHero extends StatelessWidget {
       ],
     );
 
+    // The corner's words sit on the title's line, as the approved anatomy
+    // draws «عدّلها» and «أخفِ»: its 48 target is centred on that line, so a
+    // verdict on two lines under it is never written over (360 / 1.3).
+    final titleLine =
+        MediaQuery.textScalerOf(context).scale(JourneyType.small) *
+        AarastV3Line.tight;
+    final cornerTop =
+        AarastV3Space.x2 + titleLine / 2 - AarastV3Size.touch / 2;
     final card = DecoratedBox(
       decoration: JourneyBox.decorationOf(
         borderColor: AarastV3Color.line,
         borderWidth: AarastV3Space.hair,
       ),
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
@@ -270,7 +279,7 @@ class JourneyMoneyHero extends StatelessWidget {
             child: ExcludeSemantics(child: body),
           ),
           if (corner case final corner?)
-            PositionedDirectional(top: 0, end: 0, child: corner),
+            PositionedDirectional(top: cornerTop, end: 0, child: corner),
         ],
       ),
     );

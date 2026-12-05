@@ -8,12 +8,15 @@ import 'package:aarast_mobile/features/tasks/providers/task_timeline_provider.da
 import 'package:aarast_mobile/features/tasks/screens/create_task_screen.dart';
 import 'package:aarast_mobile/features/tasks/screens/task_details_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
+import '../../support/app_text_scale.dart';
+import '../../support/preview_fonts.dart';
 
 // d04: the task's person is reached with the task already written, on
 // WhatsApp or as a text; with no number the page says so and leads to
@@ -45,6 +48,24 @@ void main() {
           null,
         );
   });
+
+  // NEW-970: the facts' words sat in a column 64 wide at any text size, so
+  // at 1.3 «المسؤول» broke into «المسؤو / ل». Each word stays whole.
+  for (final scale in [1.0, 1.3, 2.0]) {
+    testWidgets('a fact\'s word stays on one line at text size $scale', (
+      tester,
+    ) async {
+      await loadPreviewAppFonts();
+      await _pump(tester, _task(phone: '+967777123456'), textScale: scale);
+      for (final word in ['الموعد', 'المسؤول']) {
+        final paragraph = tester.renderObject<RenderParagraph>(find.text(word));
+        final line = paragraph.getFullHeightForCaret(
+          const TextPosition(offset: 0),
+        );
+        expect(paragraph.size.height, lessThan(line * 1.5), reason: word);
+      }
+    });
+  }
 
   testWidgets('WhatsApp opens the chat with the task written', (tester) async {
     await _pump(tester, _task(phone: '+967777123456'));
@@ -144,7 +165,11 @@ WeddingTask _task({String? phone}) => WeddingTask(
   updatedAt: DateTime.utc(2026, 11, 1),
 );
 
-Future<void> _pump(WidgetTester tester, WeddingTask task) async {
+Future<void> _pump(
+  WidgetTester tester,
+  WeddingTask task, {
+  double textScale = 1,
+}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 1400);
   addTearDown(tester.view.reset);
@@ -186,7 +211,15 @@ Future<void> _pump(WidgetTester tester, WeddingTask task) async {
         Provider<AuthStorage>.value(value: AuthStorage(stored)),
         ChangeNotifierProvider<TaskTimelineProvider>.value(value: provider),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        routerConfig: router,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: appTextScaler(textScale)),
+          child: child!,
+        ),
+      ),
     ),
   );
   await tester.pumpAndSettle();

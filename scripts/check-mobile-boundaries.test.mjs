@@ -1777,7 +1777,11 @@ const r19ProviderPortalApi = Object.freeze({
 // home reading the finance headline) went with it.
 // +1 (2026-11-28): a provider's page reads the plan's wedding day when it
 // is opened before the directory (wedding plans owner API).
-const r19LegalRecordCount = 278;
+// +2 (NEW-957, 2026-12-05): the door signs an account with no path out
+// through «حسابي»'s one sign-out (more owner API), which reads the account
+// (auth owner API). +2 (NEW-965): the provider's sign-up and code screen
+// count the joining steps from the provider portal owner API.
+const r19LegalRecordCount = 282;
 const trackedOwnerApiContracts = [
   {
     area: 'features/account_contexts',
@@ -2125,7 +2129,11 @@ const trackedOwnerApiContracts = [
   {
     area: 'features/more',
     path: 'mobile/lib/features/more/more_api.dart',
-    exports: [{ uri: 'screens/more_screen.dart', show: ['MoreScreen'] }],
+    exports: [
+      { uri: 'screens/more_screen.dart', show: ['MoreScreen'] },
+      // NEW-957: the one sign-out, for «حسابي» and the door.
+      { uri: 'widgets/logout_sheet.dart', show: ['confirmSignOut'] },
+    ],
   },
   {
     area: 'features/notifications',
@@ -2204,6 +2212,11 @@ const trackedOwnerApiContracts = [
     area: 'features/provider_portal',
     path: 'mobile/lib/features/provider_portal/provider_portal_api.dart',
     exports: [
+      // NEW-965: the joining steps, counted where the sign-up promises them.
+      {
+        uri: 'provider_joining_steps.dart',
+        show: ['providerJoiningSteps', 'providerJoiningStepsCount'],
+      },
       { uri: 'data/provider_offer_queue.dart', show: ['ProviderOfferQueue'] },
       {
         uri: 'providers/provider_dashboard_provider.dart',
@@ -3514,6 +3527,12 @@ const trackedShellEntryBatchContracts = [
     source: 'mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.dart',
     target: 'mobile/lib/features/marketplace/marketplace_api.dart',
     show: ['MarketplaceApi'],
+  },
+  {
+    source: 'mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.dart',
+    target: 'mobile/lib/features/more/more_api.dart',
+    // NEW-957: an account already in with no path signs out from the door.
+    show: ['confirmSignOut'],
   },
   {
     source: 'mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.dart',

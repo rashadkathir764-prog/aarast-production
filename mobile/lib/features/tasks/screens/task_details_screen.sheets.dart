@@ -1,6 +1,8 @@
 part of 'task_details_screen.dart';
 
-/// A fixed dimension of this layout, not a spacing step (D74).
+/// A fixed dimension of this layout, not a spacing step (D74), measured at
+/// text size 1; it grows with the reader's text size, so the words in it stay
+/// whole (NEW-970: «المسؤو / ل» at 1.3).
 const _taskSheetLabelWidth = 64.0;
 
 class _Fact extends StatelessWidget {
@@ -20,7 +22,7 @@ class _Fact extends StatelessWidget {
           Icon(icon, size: AarastV3Icon.md, color: context.accent.primary),
           const SizedBox(width: AarastV3Space.x2),
           SizedBox(
-            width: _taskSheetLabelWidth,
+            width: MediaQuery.textScalerOf(context).scale(_taskSheetLabelWidth),
             child: Text(
               label,
               style: JourneyType.of(

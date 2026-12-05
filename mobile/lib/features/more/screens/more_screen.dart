@@ -8,7 +8,6 @@ import '../../../core/media/aarast_network_image.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/l10n/aarast_text.dart';
 import '../../../core/phone/phone_number_utils.dart';
-import '../../../core/offline/offline_sync_service.dart';
 import '../../../core/preferences/device_preferences.dart';
 import '../../../core/push/push_notifications_controller.dart';
 import '../../../core/routing/app_router.dart';
@@ -329,9 +328,10 @@ class _MoreScreenState extends State<MoreScreen> {
                 _Row(
                   key: const ValueKey('account-logout'),
                   icon: LucideIcons.logOut,
-                  title: context.say('اخرج من حسابك', 'اخرجي من حسابك'),
+                  title: context.text.signOutOfAccount(context.gender),
                   color: AarastV3Color.danger,
-                  onTap: () => _logout(context),
+                  // Deleting the account (w05, D63) is under «الخصوصية».
+                  onTap: () => confirmSignOut(context),
                 ),
               ],
             ),
@@ -339,27 +339,6 @@ class _MoreScreenState extends State<MoreScreen> {
         ],
       ),
     );
-  }
-
-  /// g11 «الخروج»: out of this phone; changes not yet sent are named first,
-  /// because signing out wipes them from this phone (C59). Deleting the
-  /// account (w05, D63) is under «الخصوصية».
-  static Future<void> _logout(BuildContext context) async {
-    OfflineSyncService? sync;
-    try {
-      sync = context.read<OfflineSyncService>();
-    } on ProviderNotFoundException {
-      sync = null;
-    }
-    final signOut = await showJourneySheet<bool>(
-      context: context,
-      builder: (sheetContext) => LogoutSheet(
-        sync: sync,
-        hasPhone: context.read<AuthController>().user?.phone != null,
-      ),
-    );
-    if (!context.mounted || signOut != true) return;
-    await context.read<AuthController>().logout();
   }
 
   Future<void> _changeAvatar(BuildContext context) async {

@@ -12,7 +12,9 @@ class _StartStep extends StatelessWidget {
     required this.waitingInvite,
     required this.onInvite,
     required this.onProvider,
+    required this.signedIn,
     required this.onLogin,
+    required this.onLogout,
   });
 
   /// A plan already on this phone, opened by the first door.
@@ -32,7 +34,12 @@ class _StartStep extends StatelessWidget {
   final String? waitingInvite;
   final VoidCallback onInvite;
   final VoidCallback onProvider;
+
+  /// NEW-957: an account already in (no plan, no listing yet) gets the way
+  /// out in the place of «تسجيل الدخول», which only led back here.
+  final bool signedIn;
   final VoidCallback onLogin;
+  final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -138,14 +145,23 @@ class _StartStep extends StatelessWidget {
             top: false,
             child: Padding(
               padding: AarastV3Density.actionInsets,
-              child: JourneyButton.outline(
-                key: const ValueKey('door-login'),
-                label: 'تسجيل الدخول',
-                icon: LucideIcons.logIn,
-                onPressed: onLogin,
-                expand: true,
-                large: true,
-              ),
+              child: signedIn
+                  ? JourneyButton.outline(
+                      key: const ValueKey('door-logout'),
+                      label: context.text.signOutOfAccount(context.gender),
+                      icon: LucideIcons.logOut,
+                      onPressed: onLogout,
+                      expand: true,
+                      large: true,
+                    )
+                  : JourneyButton.outline(
+                      key: const ValueKey('door-login'),
+                      label: 'تسجيل الدخول',
+                      icon: LucideIcons.logIn,
+                      onPressed: onLogin,
+                      expand: true,
+                      large: true,
+                    ),
             ),
           ),
         ],

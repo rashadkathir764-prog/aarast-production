@@ -46,7 +46,9 @@ const _dataFiles = {
 /// 2026-11-29: the sign-in's words (D139) moved to parts/sign_in.arb.
 /// 2026-11-29: the names of the queue's kinds of change moved to
 /// parts/states.arb (`pendingChangeKind`, audit MOB-16).
-const _literalsLeft = 7273;
+/// 2026-12-05: «اخرج من حسابك» (one key for «حسابي» and the door, NEW-957)
+/// and the provider's joining-step count (NEW-965) moved to sign_in.arb.
+const _literalsLeft = 7271;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

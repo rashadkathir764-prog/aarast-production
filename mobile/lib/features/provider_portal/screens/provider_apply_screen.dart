@@ -25,6 +25,7 @@ import '../../auth/auth_api.dart' show AuthActionGuard, AuthController;
 import '../../marketplace/marketplace_api.dart'
     show ProviderMarketplaceProvider;
 import '../data/provider_approval_ledger.dart';
+import '../provider_joining_steps.dart';
 import '../data/provider_text_limits.dart';
 import '../providers/provider_dashboard_provider.dart';
 import '../widgets/provider_join_parts.dart';
@@ -60,7 +61,7 @@ class ProviderApplyScreen extends StatefulWidget {
 }
 
 class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
-  static const _steps = ['نشاطك', 'أين', 'صورك', 'خدمتك', 'أرسل'];
+  static final _steps = [for (final step in providerJoiningSteps) step.label];
 
   /// The photos one application takes; more go to «معرض الشغل» after
   /// approval.

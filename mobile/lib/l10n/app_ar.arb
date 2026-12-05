@@ -2026,6 +2026,26 @@
   "@proofTitle": {
     "description": "Title of the step in «طرق الدخول» that sends a WhatsApp code to the account's own number before a way in is tied or untied (D139 (5))."
   },
+  "providerJoiningAfterCode": "بعد الرمز: طلب الانضمام، {steps}.",
+  "@providerJoiningAfterCode": {
+    "description": "The line under the code field (features/auth/screens/otp_screen.dart) when the code opens a provider's sign-up: what follows it (NEW-965).",
+    "placeholders": {
+      "steps": {
+        "type": "String",
+        "description": "providerJoiningStepsCount: «5 خطوات»."
+      }
+    }
+  },
+  "providerJoiningStepsCount": "{count, plural, =1{خطوة واحدة} =2{خطوتان} few{{count} خطوات} many{{count} خطوة} other{{count} خطوة}}",
+  "@providerJoiningStepsCount": {
+    "description": "How many steps the provider's joining application asks (features/provider_portal/provider_joining_steps.dart), read from its own list; said on the sign-up and under the code (NEW-965).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "The application's steps."
+      }
+    }
+  },
   "signInAppleFailed": "{gender, select, female{لم يكتمل الدخول باستخدام {provider}. تأكدي أن الجهاز مسجّل بحساب {provider}، أو ادخلي برقم جوالك.} other{لم يكتمل الدخول باستخدام {provider}. تأكد أن الجهاز مسجّل بحساب {provider}، أو ادخل برقم جوالك.}}",
   "@signInAppleFailed": {
     "description": "Error under the sign-in when Apple's own sign-in refused (most often no Apple account on the device).",
@@ -2171,6 +2191,16 @@
       "provider": {
         "type": "String",
         "description": "Google or Apple, written as the brand writes it (its owner's guidelines forbid translating it)."
+      }
+    }
+  },
+  "signOutOfAccount": "{gender, select, female{اخرجي من حسابك} other{اخرج من حسابك}}",
+  "@signOutOfAccount": {
+    "description": "The way out of the account: the row in «حسابي» (features/more/screens/more_screen.dart) and, for an account already in with no plan and no listing, the bottom button of the door «أهلًا بك» (features/welcome_gateway, NEW-957). Both open the sign-out sheet.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
       }
     }
   },

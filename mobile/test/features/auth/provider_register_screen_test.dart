@@ -36,11 +36,13 @@ void main() {
     // D75: the account is the number and a WhatsApp code; no password.
     expect(find.byType(TextField), findsNWidgets(2));
     expect(find.textContaining('كلمة المرور'), findsNothing);
-    // The four joining steps that follow the code.
-    expect(find.text('بعد رمز واتساب، أربع خطوات'), findsOneWidget);
+    // NEW-965: the joining steps that follow the code are the application's
+    // own five (its «الخطوة 1 من 5»), the photos among them.
+    expect(find.text('بعد رمز واتساب، 5 خطوات'), findsOneWidget);
     for (final step in [
       'النشاط ونوعه',
       'مكان العمل',
+      'صور من شغلك',
       'الخدمة وسعرها',
       'معاينة الإعلان وإرساله، ثم المراجعة',
     ]) {

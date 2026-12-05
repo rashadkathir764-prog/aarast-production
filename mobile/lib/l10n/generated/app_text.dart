@@ -1971,6 +1971,18 @@ abstract class AppText {
   /// **'رمز إلى رقمك'**
   String get proofTitle;
 
+  /// The line under the code field (features/auth/screens/otp_screen.dart) when the code opens a provider's sign-up: what follows it (NEW-965).
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الرمز: طلب الانضمام، {steps}.'**
+  String providerJoiningAfterCode(String steps);
+
+  /// How many steps the provider's joining application asks (features/provider_portal/provider_joining_steps.dart), read from its own list; said on the sign-up and under the code (NEW-965).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{خطوة واحدة} =2{خطوتان} few{{count} خطوات} many{{count} خطوة} other{{count} خطوة}}'**
+  String providerJoiningStepsCount(int count);
+
   /// Error under the sign-in when Apple's own sign-in refused (most often no Apple account on the device).
   ///
   /// In ar, this message translates to:
@@ -2054,6 +2066,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'المتابعة باستخدام {provider}'**
   String signInWithProvider(String provider);
+
+  /// The way out of the account: the row in «حسابي» (features/more/screens/more_screen.dart) and, for an account already in with no plan and no listing, the bottom button of the door «أهلًا بك» (features/welcome_gateway, NEW-957). Both open the sign-out sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{اخرجي من حسابك} other{اخرج من حسابك}}'**
+  String signOutOfAccount(String gender);
 
   /// Under unlinkTitle: what untying does, before it is done.
   ///

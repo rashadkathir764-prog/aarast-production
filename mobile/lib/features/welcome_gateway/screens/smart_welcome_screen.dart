@@ -38,6 +38,7 @@ import '../../finance/finance_api.dart'
         moneyStarterPlanItemNames,
         pickMahrDueDate;
 import '../../marketplace/marketplace_api.dart' show MarketplaceApi;
+import '../../more/more_api.dart' show confirmSignOut;
 import '../../sharing/sharing_api.dart' show SharingProvider;
 import '../../onboarding/onboarding_api.dart'
     show
@@ -847,7 +848,11 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
               ? AppRouter.providerApply
               : '${AppRouter.register}?type=provider',
         ),
+        // NEW-957: an account already in with no path lands here; signing
+        // in again led back here, so its way out is signing out.
+        signedIn: _isAuthenticated(),
         onLogin: () => context.go(AppRouter.login),
+        onLogout: () => confirmSignOut(context),
       ),
       _WelcomeStep.whose => _WhoseStep(onChoose: _choosePersona, onBack: _back),
       _WelcomeStep.nameDate => _NameDateStep(

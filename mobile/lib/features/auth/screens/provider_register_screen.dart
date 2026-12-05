@@ -7,6 +7,8 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/widgets/aarast_ui.dart' show AarastScreenFrame;
 import '../../../core/phone/yemeni_phone_normalizer.dart';
 import '../../../core/routing/app_router.dart';
+import '../../provider_portal/provider_portal_api.dart'
+    show providerJoiningSteps, providerJoiningStepsCount;
 import '../models/pending_registration.dart';
 import '../providers/auth_controller.dart';
 import '../widgets/keep_visible_while_typing.dart';
@@ -221,16 +223,12 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
   }
 }
 
-/// «بعد رمز واتساب، أربع خطوات»: the joining, as its steps are.
+/// «بعد رمز واتساب، 5 خطوات»: the joining, as its steps are, read from the
+/// application's own list (NEW-965).
 class _JoiningSteps extends StatelessWidget {
   const _JoiningSteps();
 
-  static const _steps = [
-    'النشاط ونوعه',
-    'مكان العمل',
-    'الخدمة وسعرها',
-    'معاينة الإعلان وإرساله، ثم المراجعة',
-  ];
+  static final _steps = [for (final step in providerJoiningSteps) step.line];
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +236,7 @@ class _JoiningSteps extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'بعد رمز واتساب، أربع خطوات',
+          'بعد رمز واتساب، ${providerJoiningStepsCount(context)}',
           style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
         ),
         const SizedBox(height: AarastV3Space.x2),

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/widgets/aarast_ui.dart' show AarastScreenFrame;
 import '../../../core/phone/phone_number_utils.dart';
 import '../../../core/routing/app_router.dart';
@@ -13,6 +14,8 @@ import '../../../core/widgets/aarast_otp_field.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../onboarding/onboarding_api.dart'
     show GuestOnboardingDraft, GuestOnboardingStorage;
+import '../../provider_portal/provider_portal_api.dart'
+    show providerJoiningStepsCount;
 import '../models/pending_registration.dart';
 import '../providers/auth_controller.dart';
 
@@ -409,7 +412,9 @@ class _OtpScreenState extends State<OtpScreen> {
     final dark = context.accent.primaryDark;
     final after = isRegistration
         ? _forProvider
-              ? 'بعد الرمز: طلب الانضمام بأربع خطوات.'
+              ? context.text.providerJoiningAfterCode(
+                  providerJoiningStepsCount(context),
+                )
               : _keptPlan != null
               ? context.say(
                   'حين تكمل الأرقام الستة ندخل ونحفظ خطتك.',

@@ -1625,6 +1625,25 @@ class AppTextAr extends AppText {
   String get proofTitle => 'رمز إلى رقمك';
 
   @override
+  String providerJoiningAfterCode(String steps) {
+    return 'بعد الرمز: طلب الانضمام، $steps.';
+  }
+
+  @override
+  String providerJoiningStepsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خطوة',
+      many: '$count خطوة',
+      few: '$count خطوات',
+      two: 'خطوتان',
+      one: 'خطوة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String signInAppleFailed(String gender, String provider) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
@@ -1736,6 +1755,15 @@ class AppTextAr extends AppText {
   @override
   String signInWithProvider(String provider) {
     return 'المتابعة باستخدام $provider';
+  }
+
+  @override
+  String signOutOfAccount(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'اخرجي من حسابك',
+      'other': 'اخرج من حسابك',
+    });
+    return '$_temp0';
   }
 
   @override

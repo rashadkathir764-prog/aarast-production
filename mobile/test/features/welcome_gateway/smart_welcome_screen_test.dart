@@ -82,8 +82,13 @@ GoRouter _router({String initialLocation = '/welcome'}) => GoRouter(
 class _SignedIn extends AuthController {
   _SignedIn(super.authRepository);
 
+  bool loggedOut = false;
+
   @override
   AuthStatus get status => AuthStatus.authenticated;
+
+  @override
+  Future<void> logout() async => loggedOut = true;
 }
 
 /// RA-MO-337: the invites the server holds for the signed-in number.
@@ -398,6 +403,26 @@ void main() {
     await _pump(tester);
     await _tapKey(tester, 'door-login');
     expect(find.text('opened:/login'), findsOneWidget);
+  });
+
+  // NEW-957: an account already in, with no plan and no listing, lands on
+  // the door. «تسجيل الدخول» led back to it; its way out is signing out,
+  // through the same sheet «حسابي» opens.
+  testWidgets('signed in, the door offers signing out, not signing in', (
+    tester,
+  ) async {
+    await _pump(tester, signedIn: true);
+    expect(find.byKey(const ValueKey('door-login')), findsNothing);
+    expect(find.text('تسجيل الدخول'), findsNothing);
+    expect(find.text('اخرج من حسابك'), findsOneWidget);
+    await _tapKey(tester, 'door-logout');
+    expect(find.text('تخرج من حسابك؟'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('account-logout-confirm')));
+    await tester.pumpAndSettle();
+    final auth =
+        tester.element(find.byType(Scaffold).first).read<AuthController>()
+            as _SignedIn;
+    expect(auth.loggedOut, isTrue);
   });
 
   testWidgets('a02b: one tap on the groom or the bride opens the name', (

@@ -6,8 +6,8 @@ Status: the one active Mobile design reference. **The identity goes back to
 burgundy and a very light ivory (D180, 2026-12-05).** Burgundy is the groom's
 colour and the colour of the start screens, the participant, the provider and
 the admin. The bride keeps her rose. One ivory background runs through the
-whole app, and the green «فيروز» is removed. Until D180 is built, the code
-and the colour values below are still teal.
+whole app, and the green «فيروز» is removed. Built 2026-12-06: the code and
+the colour values below are burgundy and ivory.
 
 Where this file and the code disagree, the code in the boundary below wins and
 this file is corrected in the same change.
@@ -15,7 +15,7 @@ this file is corrected in the same change.
 ## Product Direction
 
 Aarast is an Arabic-first wedding planning workspace whose centre is the money.
-It should feel calm and useful: a quiet grey-green canvas, white cards, and one
+It should feel calm and useful: a very light ivory canvas, white cards, and one
 colour for the whole plan across every tab (D68).
 
 The app earns trust by knowing the wedding, not by decoration. Every screen says
@@ -70,17 +70,17 @@ Feature code uses `AarastV3Color` roles or `context.accent`, never a hex value.
 
 | Role | Value | Use |
 | --- | --- | --- |
-| `canvas` | `#F2F4F3` | Screen background |
+| `canvas` | `#FDFCF8` | Screen background, the very light ivory (D180) |
 | `paper` | `#FFFFFF` | Cards |
-| `paperQuiet` | `#F7F8F8` | Quiet fills |
-| `ink` / `text` | `#13211F` | Main text |
-| `textMuted` | `#55625E` | Secondary text |
-| `textFaint` | `#66726F` | Hints only (4.5:1 on the canvas, D124) |
-| `line` / `lineStrong` | `#E2E7E5` / `#C9D1CE` | Dividers and fills |
-| `fieldEdge` | `#838E8B` | The edge of a field only (3:1 on paper and canvas, RA-MO-367) |
-| `primary` | `#0B6E69` | The identity, main actions |
-| `primaryDark` | `#064B47` | The countdown card's deep end |
-| `primarySoft` | `#DCEFEC` | Soft fills |
+| `paperQuiet` | `#FEFDFA` | Quiet fills |
+| `ink` / `text` | `#2D1A1E` / `#352D30` | Main text |
+| `textMuted` | `#6F6467` | Secondary text |
+| `textFaint` | `#766A6D` | Hints only (4.5:1 on the canvas, D124) |
+| `line` / `lineStrong` | `#EAE3DC` / `#D6CCC3` | Dividers and fills |
+| `fieldEdge` | `#8E8279` | The edge of a field only (3:1 on paper and canvas, RA-MO-367) |
+| `primary` | `#800020` | The identity (burgundy, D180), main actions |
+| `primaryDark` | `#5A0015` | The countdown card's deep end |
+| `primarySoft` | `#F2E2E1` | Soft fills |
 | `brandAccentStrong` | `#9A5F0E` | Saffron as text: attention and waiting |
 | `brandAccentSoft` | `#FCEFD8` | Saffron fill |
 | `saffron` | `#F2A93B` | Decoration only, never text on paper |
@@ -91,7 +91,7 @@ Feature code uses `AarastV3Color` roles or `context.accent`, never a hex value.
 | `rose` | `#B4536A` | The bride's identity |
 
 One colour per plan (D68): every tab and its actions take the plan's colour,
-`context.accent` (teal for the groom, rose for the bride). No tab has a colour
+`context.accent` (burgundy for the groom, rose for the bride). No tab has a colour
 of its own. Other colours carry a status or a category, never a section.
 Status colour always comes with text or an icon. One gradient exists, the
 countdown card (D45).
@@ -191,9 +191,9 @@ share one kit (`aarast_journey_entry.dart`) on top of the journey kit:
   current half), `JourneyEntryQuestion` (question at hero 24, help at lead 16) and
   `JourneyEntryActions` (main button, and a second way out that keeps its
   room so the button never moves).
-- `JourneyDoor` (72 high, 40 tile), `JourneyPersonaCard` (112 high, 96
-  picture), `JourneySkyBand` (the wedding sky melting into the page, no
-  gradient).
+- `JourneyDoor` (72 high, 40 tile, a hairline `line` edge on the ivory,
+  D180), `JourneyPersonaCard` (112 high, 96 picture). The way in has no
+  night-sky band (D185).
 - `JourneyPhoneField`: one labelled field, +967 then the number left to
   right, grouped in threes as typed; `JourneyKeptPlanStrip`.
 - `JourneyCodeHelpSheet` and `JourneyCodeResendRow` for every code screen.

@@ -267,7 +267,10 @@ class AppTheme {
       popupMenuTheme: PopupMenuThemeData(
         color: surfaceRaised,
         surfaceTintColor: Colors.transparent,
-        elevation: 6,
+        // M3 lifts a menu to level 2 (3dp), not 6. (The grey ring around a
+        // menu in the golden pictures is flutter_test drawing shadows as
+        // solid outlines, not what the phone shows.)
+        elevation: 3,
         shadowColor: const Color(0x1F171922),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusSurface),

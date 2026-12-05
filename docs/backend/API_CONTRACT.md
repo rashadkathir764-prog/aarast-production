@@ -2999,6 +2999,10 @@ Every item also carries (2026-11-26):
 - `cardPhotoUrl`: his first approved portfolio photo outside the women's
   album, else his cover's 480px copy, else the cover; `null` with neither. A
   women's-album photo is never in the list.
+- `cardPhotoUrls` (D179-3, 2026-12-06): the card's photos for its dots and
+  swipe, his approved portfolio photos outside the women's album in their
+  order, at most five; with none, the one `cardPhotoUrl` gives; `[]` with
+  neither. Additive: an older app reads `cardPhotoUrl` alone.
 
 `GET /api/v1/providers/:id/reviews` (2026-11-26) takes `page` and `limit`
 (digits; `limit` 10 by default, at most 50). With either, it answers one page

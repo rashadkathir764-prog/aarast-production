@@ -129,3 +129,23 @@ export function cardPhotoUrl(row: {
 }): string | null {
   return row.portfolioItems[0]?.imageUrl ?? row.coverThumbUrl ?? row.coverUrl ?? null;
 }
+
+/** D179-3 (P3): at most this many photos on a card. */
+export const CARD_PHOTO_LIMIT = 5;
+
+/**
+ * D179-3 (P3): the card's photos for its dots and swipe: his approved work
+ * photos outside the women's album in their order, at most
+ * [CARD_PHOTO_LIMIT]; with none, the one [cardPhotoUrl] gives; none at all is
+ * an empty list.
+ */
+export function cardPhotoUrls(row: {
+  portfolioItems: ReadonlyArray<{ imageUrl: string }>;
+  coverThumbUrl: string | null;
+  coverUrl: string | null;
+}): string[] {
+  const works = row.portfolioItems.slice(0, CARD_PHOTO_LIMIT).map((item) => item.imageUrl);
+  if (works.length > 0) return works;
+  const single = cardPhotoUrl(row);
+  return single ? [single] : [];
+}

@@ -10,6 +10,7 @@ import {
 } from "../src/marketplace/provider-directory";
 import {
   cardPhotoUrl,
+  cardPhotoUrls,
   lowestRialPrice,
   matchedCategoryId,
   pricedOffersInScope,
@@ -141,6 +142,23 @@ test("the card's photo is his first work photo, else the cover's small copy, els
   assert.equal(cardPhotoUrl({ portfolioItems: [], coverThumbUrl: "cover-480.webp", coverUrl: "cover.jpg" }), "cover-480.webp");
   assert.equal(cardPhotoUrl({ portfolioItems: [], coverThumbUrl: null, coverUrl: "cover.jpg" }), "cover.jpg");
   assert.equal(cardPhotoUrl({ portfolioItems: [], coverThumbUrl: null, coverUrl: null }), null);
+});
+
+// D179-3 (P3): the card's photos, for the dots and the swipe: his approved
+// work photos in their order, at most five (the repository reads only
+// those outside the women's album); with none, the cover alone; none at all
+// is an empty list.
+test("the card's photos are his work photos, at most five, else the cover", () => {
+  const works = ["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg"].map((imageUrl) => ({ imageUrl }));
+  assert.deepEqual(
+    cardPhotoUrls({ portfolioItems: works, coverThumbUrl: "cover-480.webp", coverUrl: "cover.jpg" }),
+    ["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg"],
+  );
+  assert.deepEqual(
+    cardPhotoUrls({ portfolioItems: [], coverThumbUrl: "cover-480.webp", coverUrl: "cover.jpg" }),
+    ["cover-480.webp"],
+  );
+  assert.deepEqual(cardPhotoUrls({ portfolioItems: [], coverThumbUrl: null, coverUrl: null }), []);
 });
 
 // ── A small database the list's own queries run against ────────────────────

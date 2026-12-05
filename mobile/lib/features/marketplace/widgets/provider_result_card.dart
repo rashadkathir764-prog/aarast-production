@@ -124,6 +124,7 @@ class ProviderCardFacts {
     this.price,
     this.status,
     this.photoUrl,
+    this.photoUrls = const [],
     this.logoUrl,
   });
 
@@ -145,6 +146,10 @@ class ProviderCardFacts {
   final String? price;
   final ProviderStatusLine? status;
   final String? photoUrl;
+
+  /// D179-3: all the card's photos (the first is [photoUrl]); more than one
+  /// gives the card its dots.
+  final List<String> photoUrls;
   final String? logoUrl;
 
   /// «مميز» now (a paid placement, B-43).
@@ -222,6 +227,10 @@ ProviderCardFacts providerCardFacts(
         _clean(photoUrl) ??
         _clean(provider.cardPhotoUrl) ??
         _clean(provider.cardCoverUrl),
+    // A photo given for this card (a saved provider's) stands alone.
+    photoUrls: _clean(photoUrl) != null
+        ? [_clean(photoUrl)!]
+        : provider.cardPhotoUrls,
     logoUrl: _clean(provider.cardLogoUrl),
     featured: provider.isFeaturedAt(now),
   );
@@ -386,8 +395,12 @@ class ProviderShelfCard extends StatelessWidget {
     this.picked = false,
     this.pick,
     this.pictureRatio = AarastV3Media.feature,
+    this.swipePhotos = false,
     super.key,
   });
+
+  /// D179-3: at the page's full width the card swipes between his photos.
+  final bool swipePhotos;
 
   final ProviderCardFacts facts;
   final bool isFavorite;
@@ -416,6 +429,7 @@ class ProviderShelfCard extends StatelessWidget {
       large: true,
       round: !boxed,
       ratio: pictureRatio,
+      swipe: swipePhotos,
       topEnd: onFavorite == null
           ? null
           : ProviderFavoriteHeart(
@@ -943,10 +957,15 @@ class ProviderCardPicture extends StatelessWidget {
     this.topEnd,
     this.topStart,
     this.ratio = AarastV3Media.feature,
+    this.swipe = false,
     super.key,
   });
 
   final ProviderCardFacts facts;
+
+  /// D179-3: a card at the page's full width swipes between his photos; a
+  /// shelf card (which itself scrolls sideways) shows their dots only.
+  final bool swipe;
 
   /// A card's picture, not a row's: a larger letter and corner.
   final bool large;
@@ -963,17 +982,27 @@ class ProviderCardPicture extends StatelessWidget {
   Widget build(BuildContext context) {
     final topEnd = this.topEnd;
     final topStart = this.topStart;
+    final photos = facts.photoUrls;
     final picture = AspectRatio(
       aspectRatio: ratio,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ProviderPicture(
-            name: facts.name,
-            photoUrl: facts.photoUrl,
-            logoUrl: facts.logoUrl,
-            large: large,
-          ),
+          if (photos.length > 1)
+            _CardPhotos(
+              name: facts.name,
+              photos: photos,
+              logoUrl: facts.logoUrl,
+              large: large,
+              swipe: swipe,
+            )
+          else
+            ProviderPicture(
+              name: facts.name,
+              photoUrl: facts.photoUrl,
+              logoUrl: facts.logoUrl,
+              large: large,
+            ),
           if (facts.featured)
             PositionedDirectional(
               top: large ? null : AarastV3Space.x1,
@@ -994,6 +1023,101 @@ class ProviderCardPicture extends StatelessWidget {
         large ? AarastV3Radius.card : AarastV3Radius.control,
       ),
       child: picture,
+    );
+  }
+}
+
+/// D179-3: a provider's several photos, with a dot for each; [swipe] lets a
+/// person move between them (built one at a time, as they come into view).
+class _CardPhotos extends StatefulWidget {
+  const _CardPhotos({
+    required this.name,
+    required this.photos,
+    required this.logoUrl,
+    required this.large,
+    required this.swipe,
+  });
+
+  final String name;
+  final List<String> photos;
+  final String? logoUrl;
+  final bool large;
+  final bool swipe;
+
+  @override
+  State<_CardPhotos> createState() => _CardPhotosState();
+}
+
+class _CardPhotosState extends State<_CardPhotos> {
+  int _shown = 0;
+
+  Widget _photo(String url) => ProviderPicture(
+    name: widget.name,
+    photoUrl: url,
+    logoUrl: widget.logoUrl,
+    large: widget.large,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = widget.photos;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (widget.swipe)
+          PageView.builder(
+            itemCount: photos.length,
+            onPageChanged: (index) => setState(() => _shown = index),
+            itemBuilder: (_, index) => _photo(photos[index]),
+          )
+        else
+          _photo(photos.first),
+        PositionedDirectional(
+          start: 0,
+          end: 0,
+          bottom: AarastV3Space.x2,
+          child: IgnorePointer(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < photos.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AarastV3Space.half,
+                    ),
+                    child: _PhotoDot(index: i, active: i == _shown),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One photo's dot: white and full for the one shown, half clear for the
+/// others, with a thin dark edge so it reads on a light photo.
+class _PhotoDot extends StatelessWidget {
+  const _PhotoDot({required this.index, required this.active});
+
+  final int index;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: ValueKey('provider-card-photo-dot-$index-${active ? 'on' : 'off'}'),
+      width: AarastV3Space.x2,
+      height: AarastV3Space.x2,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AarastV3Color.paper.withValues(alpha: active ? 1 : 0.55),
+        border: Border.all(
+          color: AarastV3Color.ink.withValues(alpha: 0.25),
+          width: AarastV3Space.hair,
+        ),
+      ),
     );
   }
 }

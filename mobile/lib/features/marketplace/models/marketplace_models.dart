@@ -191,6 +191,7 @@ class MarketplaceProvider {
     this.services = const [],
     this.serviceSummary,
     this.cardPhotoUrl,
+    this.cardPhotoUrls = const [],
     this.matchedCategory,
     this.createdAt,
   });
@@ -237,6 +238,8 @@ class MarketplaceProvider {
         MarketplaceProviderServiceSummary.fromJson,
       ),
       cardPhotoUrl: json['cardPhotoUrl']?.toString(),
+      // D179-3: an older server sends the one photo alone.
+      cardPhotoUrls: _cardPhotoUrls(json),
       matchedCategory: _mapOrNull(
         json['matchedCategory'],
         ProviderCategory.fromJson,
@@ -321,6 +324,10 @@ class MarketplaceProvider {
   /// outside the women's album, else his cover's small copy, else the
   /// cover; null with neither.
   final String? cardPhotoUrl;
+
+  /// D179-3: the card's photos for its dots and swipe (list rows only), at
+  /// most five, the first being [cardPhotoUrl]; empty with none.
+  final List<String> cardPhotoUrls;
 
   /// The asked category he was found under (list rows only), so a hall
   /// found under «تصوير» reads «تصوير»; null when no category was asked.
@@ -1640,6 +1647,16 @@ String? _copyOrImage(String? copy, String? original) {
   if (made != null && made.isNotEmpty) return made;
   final own = original?.trim();
   return own == null || own.isEmpty ? null : own;
+}
+
+/// D179-3: a list row's photos; an older server sends the one photo alone.
+List<String> _cardPhotoUrls(Map<String, dynamic> json) {
+  final raw = json['cardPhotoUrls'];
+  final urls = raw is List ? raw : [json['cardPhotoUrl']];
+  return [
+    for (final url in urls)
+      if ((url?.toString().trim() ?? '').isNotEmpty) url.toString().trim(),
+  ];
 }
 
 T? _mapOrNull<T>(Object? value, T Function(Map<String, dynamic>) mapper) {

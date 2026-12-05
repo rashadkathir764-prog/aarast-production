@@ -149,6 +149,7 @@ extension _DirectoryView on _ProviderMarketplaceScreenState {
                 facts: facts[index],
                 boxed: true,
                 pictureRatio: providerCardPhotoRatio,
+                swipePhotos: true,
                 isFavorite: provider.favoriteProviderIds.contains(item.id),
                 onFavorite: () => _toggleFavorite(provider, item.id),
                 onOpen: () => _openProviderDetails(item.id),

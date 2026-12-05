@@ -2592,6 +2592,7 @@
 - الجزء: الجوال
 - الخطورة: حرجة
 - الحالة: أُصلحت ولم يكتمل التحقق
+- التحقق بالعطب المزروع: 2026-12-06 على `1204352a5`: حُذف سطر `rememberCodeRequest` من `AuthRepository.noteCodeRequest` (الطلب لا يُسجَّل قبل إرساله) ففشل `otp_lost_answer_test.dart` (12 نجح، 11 فشل)، ثم أُعيد السطر (`git diff` بلا فرق) فنجح 23. باقٍ: تجربة رد ضائع على جوال حقيقي، لم تُشغَّل.
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: docs/archive/RELEASE_AUDIT.md (السطر 1381)، evidence/archive-open-ids/result.txt
 - الملفات: mobile/lib/features/auth/data/auth_repository.dart، mobile/lib/features/auth/providers/auth_controller.sign_in.dart

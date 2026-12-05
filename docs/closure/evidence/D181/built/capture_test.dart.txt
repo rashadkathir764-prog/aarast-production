@@ -49,7 +49,7 @@ class _Api extends ProviderDashboardApi {
         ratingAverage: 0,
         ratingCount: 0,
         cityId: 'city-sanaa',
-        phone: '+967773210455',
+        phone: '<test phone>',
         address: 'شارع تعز، جوار جامع النور',
         description: 'قاعة أعراس تتسع لخمسمئة ضيف.',
         pin: pin,

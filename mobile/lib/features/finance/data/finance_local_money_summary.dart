@@ -129,6 +129,9 @@ Future<MoneySummary> localPlanMoneySummary(
       expectedCost: planItems[id]?['expectedCost']?.toString(),
       estimateLeft: planItems[id]?['estimateLeft']?.toString(),
       costKnown: planItems[id]?['costKnown'] as bool?,
+      // D72: the owner's answer, served with its item as the server does.
+      suggestion: _answerOf(raw),
+      suggestionHidden: _answerHides(raw, appNow()),
     );
   }).toList();
 
@@ -444,7 +447,9 @@ Map<String, dynamic> _localPlanInput({
           'kind': category['kind']?.toString() == 'MAHR' ? 'MAHR' : 'WEDDING',
           'allocatedAmount': _nullableMoney(category['allocatedAmount']),
           'estimatedAmount': _nullableMoney(category['estimatedAmount']),
-          'notNeeded': false,
+          // RA-BE-112: «ما أحتاجها» expects nothing beyond what was agreed,
+          // read from the item as the server reads it (`money-picture.ts`).
+          'notNeeded': _answerOf(category) == 'NOT_NEEDED',
         },
     ],
     'costs': [

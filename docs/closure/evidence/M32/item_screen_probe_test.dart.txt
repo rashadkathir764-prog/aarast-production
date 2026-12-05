@@ -1,0 +1,180 @@
+// M32 evidence probe (throwaway, not part of the suite). To re-run: copy to
+// mobile/test/features/finance/zz_probe_local_answer_test.dart and run
+// `flutter test test/features/finance/zz_probe_local_answer_test.dart` from
+// mobile/, then delete it. Question: does the item screen offer «لا أحتاجه»
+// on a plan kept on the phone only? Output on the fixed code (2026-12-05):
+//   PROBE local home essentials: 0
+//   PROBE no answer: offer=0 answered=0 title=1
+//   PROBE answered: offer=0 answered=1
+//   PROBE after take back: suggestion=null expectedCost=500000
+//     homeAskedOfServer=[local-guest-probe] homeError=probe: no server
+import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/offline/local_database_json.dart';
+import 'package:aarast_mobile/core/offline/offline_sync_service.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:aarast_mobile/features/finance/data/finance_api.dart';
+import 'package:aarast_mobile/features/finance/providers/finance_provider.dart';
+import 'package:aarast_mobile/features/finance/screens/budget_category_details_screen.dart';
+import 'package:aarast_mobile/features/home/data/dashboard_summary_sources.dart';
+import 'package:aarast_mobile/features/onboarding/models/guest_onboarding_draft.dart';
+import 'package:aarast_mobile/features/wedding_plans/data/wedding_plans_api.dart';
+import 'package:aarast_mobile/features/wedding_plans/models/dashboard_summary.dart';
+import 'package:aarast_mobile/features/wedding_plans/providers/dashboard_summary_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _planId = 'local-guest-probe';
+
+class _NoNetwork extends ApiClient {
+  _NoNetwork() : super(tokenProvider: () async => null);
+}
+
+class _RecordingPlans extends WeddingPlansApi {
+  _RecordingPlans() : super(_NoNetwork());
+  final asked = <String>[];
+  @override
+  Future<DashboardSummary> getDashboardSummary(String planId) async {
+    asked.add(planId);
+    throw const ApiException('probe: no server');
+  }
+
+  @override
+  Future<DashboardSummary?> cachedDashboardSummary(String planId) async =>
+      null;
+}
+
+void main() {
+  testWidgets('probe', (tester) async {
+    pinAppClock(DateTime.utc(2026, 12, 4, 9));
+    addTearDown(resetAppClock);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 1400);
+    addTearDown(tester.view.reset);
+    late FinanceApi api;
+    late String bandId;
+    await tester.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
+      final database = JsonLocalDatabase(await SharedPreferences.getInstance());
+      await database.initialize();
+      final offline = OfflineSyncService(
+        database: database,
+        apiClient: _NoNetwork(),
+      );
+      await offline.initialize();
+      api = FinanceApi(
+        _NoNetwork(),
+        offline: offline,
+        localPlanContextLoader: (_) async =>
+            const LocalFinancePlanContext(currency: 'YER', persona: 'GROOM'),
+      );
+      await api.replaceMoneyBudget(
+        planId: _planId,
+        totalBudget: '5000000',
+        currency: 'YER',
+        categories: const [
+          (id: null, name: 'التصوير', allocatedAmount: null),
+          (id: null, name: 'الفرقة', allocatedAmount: null),
+        ],
+      );
+      final items = await api.getBudgetCategories(_planId);
+      final photo = items.singleWhere((item) => item.name == 'التصوير');
+      bandId = photo.id;
+      await api.setItemEstimate(category: photo, estimatedAmount: '500000');
+    });
+    final plans = _RecordingPlans();
+    final dashboard = DashboardSummaryProvider(weddingPlansApi: plans);
+    final local = LocalGuestDashboardSummary.fromPlan(
+      GuestOnboardingDraft(
+        guestPlanId: _planId,
+        planName: 'عرسنا',
+        createdAt: DateTime.utc(2026, 11, 1),
+        isGuestPlan: true,
+        needsSync: true,
+        selectedPath: GuestOnboardingPath.weddingUser,
+        persona: GuestPersona.groom,
+        governorate: 'صنعاء',
+        city: 'صنعاء',
+        district: null,
+        neighborhood: null,
+        street: null,
+        addressNote: null,
+        weddingDate: DateTime(2027, 1, 21),
+        weddingDateUnknown: false,
+        priorities: const [],
+        currency: 'YER',
+        estimatedBudget: '5000000',
+        selectedCategoryKeys: const ['التصوير', 'الفرقة'],
+      ),
+    ).toDashboardSummary();
+    dashboard.publishLocalSummary(local);
+    // ignore: avoid_print
+    print('PROBE local home essentials: ${local.essentials.length}');
+
+    Future<void> pump() async {
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<FinanceApi>.value(value: api),
+            ChangeNotifierProvider<FinanceProvider>(
+              create: (_) => FinanceProvider(api),
+            ),
+            ChangeNotifierProvider<DashboardSummaryProvider>.value(
+              value: dashboard,
+            ),
+          ],
+          child: MaterialApp(
+            key: UniqueKey(),
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: BudgetCategoryDetailsScreen(
+                weddingPlanId: _planId,
+                categoryId: bandId,
+              ),
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(() => Future<void>.delayed(
+              const Duration(milliseconds: 20),
+            ));
+        await tester.pump();
+      }
+    }
+
+    await pump();
+    // ignore: avoid_print
+    print('PROBE no answer: offer=${find.byKey(const ValueKey('item-essential-answers')).evaluate().length} '
+        'answered=${find.byKey(const ValueKey('item-essential-answered')).evaluate().length} '
+        'title=${find.text('التصوير').evaluate().length}');
+
+    await tester.runAsync(() => api.setBudgetItemSuggestion(
+          weddingPlanId: _planId,
+          categoryId: bandId,
+          choice: 'NOT_NEEDED',
+        ));
+    await pump();
+    // ignore: avoid_print
+    print('PROBE answered: offer=${find.byKey(const ValueKey('item-essential-answers')).evaluate().length} '
+        'answered=${find.byKey(const ValueKey('item-essential-answered')).evaluate().length}');
+
+    if (find.byKey(const ValueKey('item-essential-take-back')).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(const ValueKey('item-essential-take-back')));
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(() => Future<void>.delayed(
+              const Duration(milliseconds: 20),
+            ));
+        await tester.pump();
+      }
+      final summary = await tester.runAsync(() => api.getMoneySummary(_planId));
+      final band = summary!.categories.singleWhere((c) => c.categoryId == bandId);
+      // ignore: avoid_print
+      print('PROBE after take back: suggestion=${band.suggestion} '
+          'expectedCost=${band.expectedCost} homeAskedOfServer=${plans.asked} '
+          'homeError=${dashboard.errorMessage}');
+    }
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+}

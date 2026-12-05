@@ -16,6 +16,7 @@ import 'finance_local_serializers.dart';
 import 'finance_local_summary.dart';
 import 'finance_money_rules.dart';
 
+part 'finance_local_answers.dart';
 part 'finance_local_money_summary.dart';
 part 'finance_local_schedules.dart';
 
@@ -68,18 +69,22 @@ class FinanceLocalDataSource {
       ))
         item['id']?.toString(): item,
     };
+    Map<String, dynamic> kept(Map<String, dynamic> item) {
+      final before = saved[item['id']?.toString()];
+      return {
+        ...item,
+        if (!item.containsKey('estimatedAmount'))
+          'estimatedAmount': before?['estimatedAmount'],
+        // D72: the owner's answer on the item, which a budget save never
+        // names (the server's leaves it as it is).
+        'suggestion': before?['suggestion'],
+        'suggestionUntil': before?['suggestionUntil'],
+      };
+    }
+
     await _offline?.database.replaceCachedList(
       table: OfflineTables.cachedBudgetCategories,
-      items: [
-        for (final item in categories)
-          item.containsKey('estimatedAmount')
-              ? item
-              : {
-                  ...item,
-                  'estimatedAmount':
-                      saved[item['id']?.toString()]?['estimatedAmount'],
-                },
-      ],
+      items: [for (final item in categories) kept(item)],
       parentColumn: 'planId',
       parentId: planId,
       preserveDirty: false,

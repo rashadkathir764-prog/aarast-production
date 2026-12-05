@@ -359,6 +359,36 @@ const SCENARIOS: Scenario[] = [
       sources: [],
     },
   })),
+  {
+    // D174 S11 (docs/project/money/ACCEPTANCE.md F11): two parts of the
+    // kiswa's estimate, the decor agreed whole below its estimate, and the
+    // band the owner does not need («ما أحتاجها»), which expects nothing.
+    // The phone must say the same of this plan kept on the phone only
+    // (M32, `phone_plan_not_needed_test.dart`).
+    name: "S11: an item not needed",
+    input: {
+      today: "2026-12-04",
+      budget: "5000000",
+      mahrPays: true,
+      items: [
+        item("kiswa", { estimatedAmount: "1000000" }),
+        item("decor", { estimatedAmount: "800000" }),
+        item("music", { estimatedAmount: "500000", notNeeded: true }),
+      ],
+      costs: [
+        cost("k1", "300000", {
+          budgetCategoryId: "kiswa",
+          paid: "300000",
+          estimateCover: "PART",
+          estimatePart: "300000",
+        }),
+        cost("k2", "200000", { budgetCategoryId: "kiswa", paid: "200000", estimateCover: "PART" }),
+        cost("d1", "600000", { budgetCategoryId: "decor", paid: "600000" }),
+      ],
+      schedules: [],
+      sources: [source("savings", "SAVINGS", "3000000")],
+    },
+  },
 ];
 
 const day = (value: unknown) =>
@@ -552,6 +582,23 @@ test("D114: the owner's numbers, the mahr outside and inside the budget", () => 
   assert.equal(figures("bride, mahr inside sent").includesMahr, false);
   assert.equal(figures("phone plan, draft mahr outside").budgetLeft, "5500000");
   assert.equal(figures("phone plan, draft mahr inside").budgetLeft, "3500000");
+});
+
+// F11 (docs/project/money/ACCEPTANCE.md): the oracle's S11 figures. The kiswa
+// expects its 1,000,000 estimate (500,000 of it still open), the decor its
+// 600,000 agreement, the band nothing: 1,600,000 of a 5,000,000 budget.
+test("D174 S11: an item not needed expects nothing", () => {
+  const s11 = fixtures().scenarios.find((scenario) => scenario.name === "S11: an item not needed")
+    ?.answer as Json;
+  const expected = s11.expected as Json;
+  assert.equal(expected.total, "1600000");
+  assert.equal(expected.budgetLeft, "3400000");
+  assert.equal((expected.wedding as Json).estimateLeft, "500000");
+  assert.equal(((s11.coverage as Json).estimates as Json).left, "500000");
+  assert.equal((s11.coverage as Json).verdict, "NOTHING_DUE");
+  const music = (s11.items as Json[]).find((row) => row.id === "music") as Json;
+  assert.equal(music.expectedCost, "0");
+  assert.equal(music.costKnown, true);
 });
 
 // Review 2026-11-09 (AGENTS.md rule 11, one implementation of each thing):

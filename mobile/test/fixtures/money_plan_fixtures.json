@@ -3323,6 +3323,194 @@
         "coverage": null,
         "family": []
       }
+    },
+    {
+      "name": "S11: an item not needed",
+      "input": {
+        "today": "2026-12-04",
+        "budget": "5000000",
+        "mahrPays": true,
+        "items": [
+          {
+            "id": "kiswa",
+            "kind": "WEDDING",
+            "allocatedAmount": null,
+            "estimatedAmount": "1000000",
+            "notNeeded": false
+          },
+          {
+            "id": "decor",
+            "kind": "WEDDING",
+            "allocatedAmount": null,
+            "estimatedAmount": "800000",
+            "notNeeded": false
+          },
+          {
+            "id": "music",
+            "kind": "WEDDING",
+            "allocatedAmount": null,
+            "estimatedAmount": "500000",
+            "notNeeded": true
+          }
+        ],
+        "costs": [
+          {
+            "id": "k1",
+            "budgetCategoryId": "kiswa",
+            "title": "k1",
+            "totalAmount": "300000",
+            "paid": "300000",
+            "payer": "GROOM",
+            "payerName": null,
+            "ownerMoney": true,
+            "estimateCover": "PART",
+            "estimatePart": "300000"
+          },
+          {
+            "id": "k2",
+            "budgetCategoryId": "kiswa",
+            "title": "k2",
+            "totalAmount": "200000",
+            "paid": "200000",
+            "payer": "GROOM",
+            "payerName": null,
+            "ownerMoney": true,
+            "estimateCover": "PART",
+            "estimatePart": null
+          },
+          {
+            "id": "d1",
+            "budgetCategoryId": "decor",
+            "title": "d1",
+            "totalAmount": "600000",
+            "paid": "600000",
+            "payer": "GROOM",
+            "payerName": null,
+            "ownerMoney": true,
+            "estimateCover": "WHOLE",
+            "estimatePart": null
+          }
+        ],
+        "schedules": [],
+        "sources": [
+          {
+            "id": "savings",
+            "kind": "SAVINGS",
+            "sourceName": "savings",
+            "contributorName": null,
+            "amount": "3000000",
+            "status": "RECEIVED",
+            "expectedAt": null,
+            "repayments": []
+          }
+        ]
+      },
+      "answer": {
+        "items": [
+          {
+            "id": "kiswa",
+            "estimate": "1000000",
+            "estimateSource": "ESTIMATE",
+            "expectedCost": "1000000",
+            "estimateLeft": "500000",
+            "costKnown": true,
+            "overBudget": null
+          },
+          {
+            "id": "decor",
+            "estimate": "800000",
+            "estimateSource": "ESTIMATE",
+            "expectedCost": "600000",
+            "estimateLeft": "0",
+            "costKnown": true,
+            "overBudget": null
+          },
+          {
+            "id": "music",
+            "estimate": "500000",
+            "estimateSource": "ESTIMATE",
+            "expectedCost": "0",
+            "estimateLeft": "0",
+            "costKnown": true,
+            "overBudget": null
+          }
+        ],
+        "budget": {
+          "total": "5000000",
+          "includesMahr": false,
+          "allocated": "0",
+          "unallocated": "5000000",
+          "confirmedCost": "1100000",
+          "paid": "1100000",
+          "paidByOwner": "1100000",
+          "paidByOthers": "0",
+          "outstanding": "0",
+          "count": 3,
+          "remaining": "3900000"
+        },
+        "expected": {
+          "wedding": {
+            "agreed": "1100000",
+            "estimateLeft": "500000",
+            "expected": "1600000",
+            "unknownCount": 0
+          },
+          "mahr": {
+            "agreed": "0",
+            "estimateLeft": "0",
+            "expected": "0",
+            "unknownCount": 0
+          },
+          "total": "1600000",
+          "budgetLeft": "3400000"
+        },
+        "outstanding": {
+          "total": "0",
+          "owner": "0",
+          "ownerMahr": "0",
+          "others": "0"
+        },
+        "obligations": [],
+        "duesByMonth": {
+          "months": [],
+          "overdue": {
+            "amount": "0",
+            "ownerAmount": "0",
+            "count": 0
+          },
+          "undated": {
+            "amount": "0",
+            "ownerAmount": "0",
+            "count": 0
+          }
+        },
+        "coverage": {
+          "verdict": "NOTHING_DUE",
+          "cash": "1900000",
+          "total": "0",
+          "undated": "0",
+          "lastDate": null,
+          "hasLoan": false,
+          "withoutPledges": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "1900000"
+          },
+          "withPledges": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "1900000"
+          },
+          "steps": [],
+          "pledgesCounted": [],
+          "pledgesIgnored": [],
+          "estimates": {
+            "left": "500000",
+            "endAfter": "1400000"
+          }
+        },
+        "family": []
+      }
     }
   ]
 }

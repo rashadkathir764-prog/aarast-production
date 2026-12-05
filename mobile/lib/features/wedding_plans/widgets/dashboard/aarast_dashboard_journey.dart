@@ -210,9 +210,10 @@ class _JourneyHomeHero extends StatelessWidget {
       semanticLabel: semanticLabel,
       onTap: onTap,
       // Critique ر4: the five bars had no names. The moment's tag opens
-      // them, with what moves the plan from one to the next. Within the
-      // hero's share for its tag, a long moment («أسبوع العرس») wraps rather
-      // than leave the pill.
+      // them, with what moves the plan from one to the next. D164: it sits
+      // in the bars' row at every width and text size, the bars taking the
+      // rest; a long moment («أسبوع العرس») wraps rather than leave the pill.
+      tagPlacement: JourneyHeroTagPlacement.footer,
       tag: JourneyHeroTag(
         key: const ValueKey('aarast-dashboard-moment-tag'),
         label: _homeMoments[moment],

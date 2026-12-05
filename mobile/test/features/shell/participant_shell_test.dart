@@ -172,8 +172,13 @@ void main() {
       expect(find.byType(ParticipantProvidersScreen), findsOneWidget);
       expect(find.byType(ParticipantLockedScreen), findsNothing);
       expect(find.text(facts('عرس محمد · للاطلاع فقط')), findsOneWidget);
+      // NEW-967: the bookings read here are those made in the app; one
+      // made outside it lives in the owner's money, which the participant
+      // does not read (D52). The note says so instead of «everyone booked».
       expect(
-        find.text('المواعيد ومن حُجز. الأسعار والعروض عند العريس.'),
+        find.text(
+          'مواعيد من حُجز في اعّرست. الأسعار والعروض وما حُجز خارج اعّرست عند العريس.',
+        ),
         findsOneWidget,
       );
       expect(find.text('قاعة سبأ'), findsOneWidget);

@@ -695,6 +695,7 @@ export class SharingService {
     currentUser: AuthenticatedUser,
     token: string,
   ): Promise<PlanInviteResponse> {
+    this.assertInviteReaderHasNumber(currentUser);
     const invite = await this.findInviteByTokenOrThrow(token);
     this.assertInviteBelongsToCurrentUser(invite, currentUser);
     const liveMembership =
@@ -910,10 +911,8 @@ export class SharingService {
     member: SharedMemberResponse;
     contextKey: string;
   }> {
+    this.assertInviteReaderHasNumber(currentUser);
     const resolvedInvite = await this.findInviteByTokenOrThrow(token);
-    // D139 (4): an account without a verified number links one, then
-    // accepts again; «the invite is not found» was not true of it.
-    if (!currentUser.phoneVerifiedAt) throw phoneRequiredError("invite");
     this.assertInviteBelongsToCurrentUser(resolvedInvite, currentUser);
 
     const acceptedAt = new Date();
@@ -1098,6 +1097,7 @@ export class SharingService {
     currentUser: AuthenticatedUser,
     token: string,
   ): Promise<PlanInviteResponse> {
+    this.assertInviteReaderHasNumber(currentUser);
     const invite = await this.findInviteByTokenOrThrow(token);
     this.assertInviteBelongsToCurrentUser(invite, currentUser);
 
@@ -2073,13 +2073,23 @@ export class SharingService {
     }
   }
 
+  /**
+   * D139 (4), NEW-942: an invite goes to a number, so a session without a
+   * verified one (Google, Apple, email) links the number to its own account,
+   * then reads, accepts or refuses the invite with the same session. «Not
+   * found» left a link no way but signing in as the number's account, a
+   * second one for the same person. Asked before the invite is looked up,
+   * so the answer says nothing of the invite or whether the link is live.
+   */
+  private assertInviteReaderHasNumber(currentUser: AuthenticatedUser): void {
+    if (!currentUser.phoneVerifiedAt) throw phoneRequiredError("invite");
+  }
+
   private assertInviteBelongsToCurrentUser(
     invite: PlanInvite,
     currentUser: AuthenticatedUser,
   ): void {
-    if (!currentUser.phoneVerifiedAt) {
-      throw new NotFoundException("Invite not found");
-    }
+    this.assertInviteReaderHasNumber(currentUser);
     if (invite.email && !invite.inviteeUserId && !invite.normalizedPhone) {
       throw new NotFoundException("Invite not found");
     }

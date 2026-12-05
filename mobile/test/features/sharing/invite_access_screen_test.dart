@@ -13,6 +13,8 @@ import 'package:aarast_mobile/features/account_contexts/data/account_contexts_ap
 import 'package:aarast_mobile/features/account_contexts/models/account_context.dart';
 import 'package:aarast_mobile/features/account_contexts/providers/account_context_controller.dart';
 import 'package:aarast_mobile/features/auth/data/auth_repository.dart';
+import 'package:aarast_mobile/features/auth/data/native_account_provider.dart'
+    show AccountCredential;
 import 'package:aarast_mobile/features/auth/models/auth_otp.dart';
 import 'package:aarast_mobile/features/auth/models/auth_response.dart';
 import 'package:aarast_mobile/core/session/safe_user.dart';
@@ -663,6 +665,75 @@ void main() {
       expect(harness.repository.linkedPhones, [('777 123 456', '246810')]);
       // The same acceptance, sent again by itself.
       expect(sharingApi.acceptCalls, 2);
+      expect(find.byKey(const Key('participant-home')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  // NEW-942 (D159): an account made with Google or Apple has no number. Its
+  // private link used to ask for the number and its code, then sign the
+  // phone in as the number's account (or make one), so the plan joined a
+  // second account. The link is read with the open session instead: the
+  // server answers PHONE_REQUIRED, the number is linked to this account,
+  // and the same account reads and accepts the invite.
+  testWidgets(
+    'NEW-942: a Google account links the invited number and accepts in itself',
+    (tester) async {
+      final token = _testInviteToken();
+      final harness = await _authHarness();
+      harness.repository.phoneLinkUserId = 'google-account';
+      expect(
+        await harness.controller.signInWithAccountProvider('google'),
+        isTrue,
+      );
+      expect(harness.controller.user?.id, 'google-account');
+      expect(harness.controller.user?.phone, isNull);
+      final sharingApi = _FakeSharingApi(
+        invites: [_invite(token: token)],
+        currentUserId: () => harness.controller.user?.id,
+        sessionHasNoNumber: () => harness.controller.user?.phone == null,
+      );
+      // As the app root does (AarastAuthFlowRedirector).
+      harness.controller.phoneLinkPrompt = (reason) =>
+          AuthActionGuard.linkPhone(
+            tester.element(find.byType(InviteDecisionScreen)),
+            reason: reason,
+          );
+
+      await _pumpBoundaryLinkedInviteScreen(
+        tester,
+        harness,
+        token: token,
+        sharingApi: sharingApi,
+      );
+
+      // The number is asked for its own account, never as a sign-in.
+      expect(find.byKey(const Key('invite-phone-field')), findsNothing);
+      expect(find.text('إضافة رقم الجوال'), findsOneWidget);
+      expect(find.textContaining('قبول الدعوة يحتاج رقم جوال'), findsWidgets);
+      await tester.enterText(
+        find.byKey(const ValueKey('account-code-phone')),
+        '777123456',
+      );
+      await tester.tap(find.byKey(const ValueKey('account-code-submit')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('account-code-field')),
+        '246810',
+      );
+      await tester.tap(find.byKey(const ValueKey('account-code-submit')));
+      await tester.pumpAndSettle();
+
+      expect(harness.repository.linkedPhones, [('777 123 456', '246810')]);
+      expect(find.text('رشاد يريدك معه في عرسه'), findsOneWidget);
+      await _tapVisible(tester, find.byKey(const Key('invite-accept-button')));
+      await tester.pumpAndSettle();
+
+      expect(harness.repository.inviteRequestCalls, 0);
+      expect(harness.repository.verifyCalls, 0);
+      expect(harness.controller.user?.id, 'google-account');
+      expect(sharingApi.inviteLookupUserIds.toSet(), {'google-account'});
+      expect(sharingApi.acceptUserIds, ['google-account']);
       expect(find.byKey(const Key('participant-home')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -1363,7 +1434,9 @@ class _AccountBoundaryInviteHarness extends StatelessWidget {
         token: token,
         sharingApi: sharingApi,
         initialLocation:
-            userId == 'old-account' || (userId == null && startGuestAtInvite)
+            userId == 'old-account' ||
+                userId == 'google-account' ||
+                (userId == null && startGuestAtInvite)
             ? '/invites/$token'
             : '/holding',
       ),
@@ -1709,6 +1782,27 @@ class _FakeAuthRepository extends AuthRepository {
   /// D139 (4): the first number of an account without one.
   final List<(String, String)> linkedPhones = [];
 
+  /// The account a number is linked to: linking keeps the account.
+  String phoneLinkUserId = 'invitee-1';
+
+  /// Google's sign-in, for an account made with it: no number.
+  @override
+  Future<AuthResponse?> signInWithAccountProvider(
+    String provider, {
+    SessionAdmission? admit,
+    void Function(AccountCredential proof)? chosen,
+  }) async => AuthResponse(
+    accessToken: 'google-access-token',
+    refreshToken: 'google-refresh-token',
+    refreshTokenExpiresAt: appNow().add(const Duration(days: 30)),
+    user: const SafeUser(
+      id: 'google-account',
+      name: 'سارة',
+      role: 'USER',
+      status: 'ACTIVE',
+    ),
+  );
+
   @override
   Future<OtpRequestResult> requestFirstPhoneCode(String phone) async =>
       OtpRequestResult(
@@ -1722,8 +1816,8 @@ class _FakeAuthRepository extends AuthRepository {
   @override
   Future<SafeUser> linkFirstPhone(String phone, String code) async {
     linkedPhones.add((phone, code));
-    return const SafeUser(
-      id: 'invitee-1',
+    return SafeUser(
+      id: phoneLinkUserId,
       name: 'أحمد',
       phone: '+967777123456',
       role: 'USER',
@@ -1733,11 +1827,24 @@ class _FakeAuthRepository extends AuthRepository {
 }
 
 class _FakeSharingApi extends SharingApi {
-  _FakeSharingApi({this.invites = const [], this.currentUserId})
-    : super(ApiClient(tokenProvider: () async => null));
+  _FakeSharingApi({
+    this.invites = const [],
+    this.currentUserId,
+    this.sessionHasNoNumber,
+  }) : super(ApiClient(tokenProvider: () async => null));
 
   final List<PlanInvite> invites;
   final String? Function()? currentUserId;
+
+  /// NEW-942: the server reads, accepts and refuses an invite only for a
+  /// session with a verified number, and answers PHONE_REQUIRED otherwise.
+  final bool Function()? sessionHasNoNumber;
+
+  static const _phoneRequired = ApiException(
+    'قبول الدعوة يحتاج رقم جوال موثّقًا في حسابك.',
+    statusCode: 409,
+    serverCode: 'PHONE_REQUIRED',
+  );
   int acceptCalls = 0;
   int declineCalls = 0;
   ApiException? acceptFailure;
@@ -1762,6 +1869,7 @@ class _FakeSharingApi extends SharingApi {
 
   @override
   Future<PlanInvite> getInvite(String token) async {
+    if (sessionHasNoNumber?.call() ?? false) throw _phoneRequired;
     inviteLookupUserIds.add(currentUserId?.call());
     inviteLookups.add(token);
     return _find(token);
@@ -1770,6 +1878,7 @@ class _FakeSharingApi extends SharingApi {
   @override
   Future<AcceptedPlanInvite> acceptInvite(String token) async {
     acceptCalls += 1;
+    if (sessionHasNoNumber?.call() ?? false) throw _phoneRequired;
     acceptUserIds.add(currentUserId?.call());
     acceptKeys.add(token);
     if (phoneRequiredOnce) {

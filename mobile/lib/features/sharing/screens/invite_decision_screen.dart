@@ -58,6 +58,10 @@ final _privateInviteToken = RegExp(r'^[A-Za-z0-9_-]{43}$');
 /// The in-app notice carries the invite's id instead of the private token
 /// (J2-02): the signed-in invitee sees the invite straight away, read with
 /// the session; with no one signed in it asks to sign in and comes back.
+///
+/// An account without a number (Google, Apple) reads a private link with
+/// its own session too (NEW-942): the number is linked to it, never signed
+/// in as a second account.
 class InviteDecisionScreen extends StatefulWidget {
   const InviteDecisionScreen({required this.token, super.key});
 
@@ -119,6 +123,20 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
         _step = _InviteStep.closed;
         _closedReason = _ClosedReason.signInFirst;
       }
+      return;
+    }
+    // NEW-942 (D159): an account made with Google or Apple has no number.
+    // Proving the invited number here would sign the phone in as that
+    // number's account, or make one: a second account for the same person.
+    // Its own session reads the link instead; the server asks for the
+    // number (PHONE_REQUIRED), and it is linked to this account.
+    final opened = context.read<AuthController>();
+    if (opened.status == AuthStatus.authenticated &&
+        (opened.user?.phone ?? '').trim().isEmpty) {
+      _step = _InviteStep.invite;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadInvite();
+      });
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -294,6 +312,13 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
       _step = _InviteStep.invite;
     });
     await provider.loadMyInvites(token: _token);
+    if (!mounted || provider.errorCode != 'PHONE_REQUIRED') return;
+    // D139 (4), NEW-942: a session without a number ties one by a WhatsApp
+    // code, then reads the same invite again with the same account.
+    final linked = await context.read<AuthController>().askToLinkPhone(
+      context.text.phoneRequiredInvite(context.gender),
+    );
+    if (mounted && linked) await _loadInvite();
   }
 
   void _onOtpChanged(String value) {

@@ -1,0 +1,1657 @@
+// The money area's full mockup set, in the chosen direction (B + fixes).
+// Numbers: oracle/expected.json `target` and scenarios.json; figures the
+// oracle lacks are computed by the MODEL rules and listed in the report.
+//   flutter test test/prototype/money_v3/final_test.dart --update-goldens
+@Tags(['golden'])
+library;
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import '../../support/preview_fonts.dart';
+import 'final_kit.dart';
+
+// ============================================================ data
+
+DateTime d(int y, int m, int day) => DateTime(y, m, day);
+
+class Pay {
+  const Pay(
+    this.title,
+    this.amount,
+    this.due, {
+    this.late = false,
+    this.payer,
+    this.note,
+    this.paid = false,
+    this.paidBy,
+  });
+  final String title;
+  final num amount;
+  final DateTime? due;
+  final bool late;
+
+  /// Who pays it when not the reader («الوالد»).
+  final String? payer;
+  final String? note;
+  final bool paid;
+  final String? paidBy;
+}
+
+/// [owner] names who paid when the reader is not the plan's owner.
+LRow payRow(Pay p, {String? owner}) {
+  if (p.paid) {
+    return LRow(
+      title: p.title,
+      amount: p.amount,
+      lead: dateStamp(p.due, faint: true),
+      leadWidth: stampWidth,
+      subs: [Sub.text(p.paidBy == null ? (owner == null ? 'دفعتها' : 'دفعها $owner') : 'دفعها ${p.paidBy}')],
+    );
+  }
+  final when = p.due == null ? null : inDays(p.due!);
+  return LRow(
+    title: p.title,
+    amount: p.amount,
+    lead: dateStamp(p.due, late: p.late),
+    leadWidth: stampWidth,
+    subs: [
+      if (p.late)
+        Sub.text(lateBy(p.due!), color: danger, icon: LucideIcons.alertCircle, bold: true)
+      else
+        Sub.text(
+          [if (p.payer != null) 'على ${p.payer}', if (p.note != null) p.note!, if (when != null) when].join(' · '),
+        ),
+    ],
+  );
+}
+
+InlineSpan valueWords(String before, num x, {Color color = ink, bool bold = false, String after = ''}) => TextSpan(
+  style: tx(JourneyType.body, bold: bold, color: color == ink ? muted : color),
+  children: [
+    ws(before),
+    mspan(x, color: color),
+    if (after.isNotEmpty) ws(after),
+  ],
+);
+
+// ---- Mohammed (S3): covered, an overdue, a deferred mahr without a date.
+final mSoon = [
+  Pay('بدلة العريس', 150000, d(2026, 12, 1), late: true),
+  Pay('تصوير فيديو وفوتو', 240000, d(2027, 1, 10)),
+  Pay('قاعة ليالي صنعاء', 1100000, d(2027, 1, 14)),
+];
+final mJanuary = [
+  Pay('الشبكة', 1250000, d(2027, 1, 5), payer: 'الوالد'),
+  Pay('تصوير فيديو وفوتو', 240000, d(2027, 1, 10)),
+  Pay('قاعة ليالي صنعاء', 1100000, d(2027, 1, 14)),
+  Pay('المهر', 400000, d(2027, 1, 20), note: 'باقي المقدّم'),
+];
+final mPaid = [
+  Pay('بدلة العريس', 180000, d(2026, 11, 1), paid: true),
+  Pay('قاعة ليالي صنعاء', 450000, d(2026, 10, 15), paid: true),
+  Pay('كسوة العروس', 680000, d(2026, 10, 5), paid: true),
+  Pay('الشبكة', 900000, d(2026, 9, 20), paid: true, paidBy: 'الوالد'),
+  Pay('تصوير فيديو وفوتو', 380000, d(2026, 9, 1), paid: true),
+  Pay('قاعة ليالي صنعاء', 1200000, d(2026, 8, 10), paid: true),
+  Pay('المهر', 1100000, d(2026, 7, 15), paid: true),
+];
+
+// ---- Omar (S7): short from 14 January, an uncle's pledge on 16 January.
+final oSoon = [
+  Pay('كسوة العروس', 570000, d(2027, 1, 8)),
+  Pay('قاعة الأفراح الكبرى', 1900000, d(2027, 1, 14)),
+  Pay('المهر', 2000000, d(2027, 1, 18), note: 'باقي المقدّم'),
+];
+final oPaid = [
+  Pay('كسوة العروس', 300000, d(2026, 10, 12), paid: true),
+  Pay('الشبكة', 2450000, d(2026, 9, 25), paid: true),
+  Pay('قاعة الأفراح الكبرى', 2000000, d(2026, 8, 20), paid: true),
+];
+
+// ============================================================ the summary
+
+Widget verdictM() => VerdictBlock(
+  verdict: 'يكفي حتى العرس',
+  tone: good,
+  icon: LucideIcons.checkCircle2,
+  label: 'يبقى معك بعد آخر دفعة قبل العرس',
+  figure: 220000,
+  extra: [reassureRow(reassureM())],
+  notesIcon: LucideIcons.calculator,
+  notes: [
+    TextSpan(
+      children: [
+        ws('وإن اتفقت على ما بقي بتقديراتك\u00a0('),
+        mspan(1100000, size: JourneyType.small, color: muted),
+        ws(') ينقصك\u00a0'),
+        mspan(880000, size: JourneyType.small, color: muted),
+      ],
+    ),
+  ],
+);
+
+InlineSpan reassureM() => TextSpan(
+  children: [
+    ws('ولا يعتمد على هدية الخال الموعودة '),
+    mspan(400000, size: JourneyType.small, color: muted),
+  ],
+);
+
+Widget verdictO() => VerdictBlock(
+  verdict: 'ينقصك حتى العرس',
+  tone: danger,
+  icon: LucideIcons.alertCircle,
+  figure: 3120000,
+  reason: 'أول نقص ${dm(d(2027, 1, 14))}، عند دفعة القاعة',
+  condition: TextSpan(
+    children: [ws('إن وصل موعود العم '), mspan(600000), ws(' في\u00a0${dm(d(2027, 1, 16))}: ينقصك '), mspan(2520000)],
+  ),
+);
+
+/// «ولا يعتمد على …»: the promise the verdict does not lean on.
+Widget reassureRow(InlineSpan span) => Padding(
+  padding: const EdgeInsets.only(top: AarastV3Space.x2),
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Padding(
+        padding: EdgeInsets.only(top: AarastV3Space.half),
+        child: Icon(LucideIcons.gift, size: AarastV3Icon.sm, color: muted),
+      ),
+      const SizedBox(width: AarastV3Space.x2),
+      Expanded(
+        child: Text.rich(
+          span,
+          style: tx(JourneyType.small, color: muted, height: AarastV3Line.reading),
+        ),
+      ),
+    ],
+  ),
+);
+
+/// The answer sheet of an owner: the verdict, then «معك الآن | عليك حتى العرس».
+Widget ownerSheet(
+  Widget verdict,
+  num cash,
+  num owed, {
+  String cashLabel = 'معك الآن',
+  String owedLabel = 'عليك حتى العرس',
+}) => AnswerSheet(
+  children: [
+    verdict,
+    const SizedBox(height: AarastV3Space.x4),
+    hairline(),
+    const SizedBox(height: AarastV3Space.x4),
+    Pair((cashLabel, cash), (owedLabel, owed)),
+  ],
+);
+
+LRow budgetRowM() => LRow(
+  title: 'ميزانية التجهيزات',
+  value: valueWords('باقٍ منها ', 370000),
+  subs: [Sub.text('من ${money(8000000)}، بالتقديرات الحالية')],
+  chevron: true,
+);
+
+LRow budgetRowO() => LRow(
+  title: 'ميزانية التجهيزات',
+  value: valueWords('فوقها بـ', 170000, color: danger, bold: true),
+  subs: [Sub.text('من ${money(9300000)}، بالتقديرات الحالية')],
+  chevron: true,
+);
+
+List<Widget> summaryM({bool readOnlyNote = false}) => [
+  const MoneyTop(),
+  const SizedBox(height: AarastV3Space.x4),
+  ownerSheet(verdictM(), 2110000, 1890000),
+  sectionHead('ادفع قريبًا', link: 'كل الدفعات'),
+  ListGroup([for (final p in mSoon) payRow(p)]),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([
+    budgetRowM(),
+    LRow(title: 'على غيرك', amount: 1250000, subs: [Sub.text('الوالد · الشبكة · ${dm(d(2027, 1, 5))}')], chevron: true),
+    LRow(title: 'عليك بعد العرس', amount: 1000000, subs: [Sub.text('مؤخّر المهر · بلا موعد')], chevron: true),
+  ]),
+];
+
+List<Widget> summaryO() => [
+  const MoneyTop(),
+  const SizedBox(height: AarastV3Space.x4),
+  ownerSheet(verdictO(), 1350000, 4470000),
+  sectionHead('ادفع قريبًا', link: 'كل الدفعات'),
+  ListGroup([for (final p in oSoon) payRow(p)]),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([
+    budgetRowO(),
+    LRow(
+      title: 'على غيرك',
+      amount: 1450000,
+      subs: [Sub.text('الوالد · الوليمة · ${dm(d(2027, 1, 19))}')],
+      chevron: true,
+    ),
+  ]),
+];
+
+// ============================================================ home card
+
+/// The home's money card (D142 slot): what is owed till the wedding leads,
+/// as the approved card's figure did; the verdict sits where «يكفي» sat;
+/// «معك الآن»; then the preparations budget with its bar. Opens the summary.
+Widget homeCard({
+  required num owed,
+  required num cash,
+  required bool short,
+  String? shortLine,
+  required InlineSpan budgetValue,
+  required PrepBar bar,
+}) => Builder(
+  builder: (context) {
+    final tone = short ? danger : good;
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        narrow(context) ? AarastV3Space.x4 : AarastV3Space.x5,
+        AarastV3Space.x2,
+        narrow(context) ? AarastV3Space.x4 : AarastV3Space.x5,
+        AarastV3Space.x5,
+      ),
+      decoration: BoxDecoration(
+        color: AarastV3Color.paper,
+        borderRadius: BorderRadius.circular(AarastV3Radius.sheet),
+        border: Border.all(color: AarastV3Color.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text('عليك حتى العرس', style: tx(JourneyType.lead, bold: true, color: muted)),
+              ),
+              const HideToggle(),
+            ],
+          ),
+          heroFigure(owed),
+          const SizedBox(height: AarastV3Space.x2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: AarastV3Space.half),
+                child: Icon(
+                  short ? LucideIcons.alertCircle : LucideIcons.checkCircle2,
+                  size: AarastV3Icon.md,
+                  color: tone,
+                ),
+              ),
+              const SizedBox(width: AarastV3Space.x2),
+              Expanded(
+                child: Text(
+                  short ? shortLine! : 'يكفي حتى العرس',
+                  style: tx(JourneyType.body, bold: true, color: tone),
+                ),
+              ),
+            ],
+          ),
+          if (short)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: AarastV3Icon.md + AarastV3Space.x2),
+              child: Text('أول نقص ${dm(d(2027, 1, 14))}، عند دفعة القاعة', style: tx(JourneyType.small, color: muted)),
+            ),
+          const SizedBox(height: AarastV3Space.x2),
+          Text.rich(
+            TextSpan(children: [ws('معك الآن '), mspan(cash)]),
+            style: tx(JourneyType.body, color: muted),
+          ),
+          const SizedBox(height: AarastV3Space.x4),
+          hairline(),
+          const SizedBox(height: AarastV3Space.x3),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            runSpacing: AarastV3Space.x1,
+            children: [
+              Text('ميزانية التجهيزات', style: tx(JourneyType.small, color: muted)),
+              Text.rich(budgetValue, maxLines: 1, softWrap: false),
+            ],
+          ),
+          const SizedBox(height: AarastV3Space.x3),
+          bar,
+        ],
+      ),
+    );
+  },
+);
+
+Widget homeCardM() => homeCard(
+  owed: 1890000,
+  cash: 2110000,
+  short: false,
+  budgetValue: TextSpan(
+    style: tx(JourneyType.small, color: muted),
+    children: [
+      ws('باقٍ منها '),
+      mspan(370000, size: JourneyType.small),
+    ],
+  ),
+  bar: const PrepBar(budget: 8000000, paid: 3790000, agreed: 2740000, estimates: 1100000, legend: false),
+);
+
+Widget homeCardO() => homeCard(
+  owed: 4470000,
+  cash: 1350000,
+  short: true,
+  shortLine: 'ينقصك ${money(3120000)} حتى العرس',
+  budgetValue: TextSpan(
+    style: tx(JourneyType.small, bold: true, color: danger),
+    children: [
+      ws('فوقها بـ'),
+      mspan(170000, size: JourneyType.small, color: danger),
+    ],
+  ),
+  bar: const PrepBar(budget: 9300000, paid: 4750000, agreed: 3920000, estimates: 800000, legend: false),
+);
+
+// ============================================================ payments
+
+List<Widget> paymentsM({bool viewer = false}) => [
+  const MoneyTop(tab: 1),
+  if (viewer) ...[
+    const SizedBox(height: AarastV3Space.x3),
+    resultNote(ws('تطّلع على المال فقط. التسجيل للعريس ومن له صلاحية تعديل المال.'), icon: LucideIcons.eye),
+  ],
+  const SizedBox(height: AarastV3Space.x2),
+  Chips(
+    viewer ? const ['الكل', 'على العريس', 'على الوالد'] : const ['الكل', 'عليك', 'على الوالد'],
+    selected: const {0},
+  ),
+  sectionHead('متأخرة', total: 150000, totalColor: danger, top: AarastV3Space.x2),
+  ListGroup([payRow(mSoon.first)]),
+  sectionHead('يناير', total: 2990000),
+  ListGroup([for (final p in mJanuary) payRow(p)]),
+  sectionHead('بعد العرس', total: 1000000),
+  ListGroup([
+    LRow(
+      title: 'مؤخّر المهر',
+      amount: 1000000,
+      lead: dateStamp(null),
+      leadWidth: stampWidth,
+      subs: [Sub.text(viewer ? 'على العريس، بعد العرس' : 'لا يدخل «عليك حتى العرس»')],
+    ),
+  ]),
+  sectionHead('المدفوع', total: 4890000),
+  ListGroup([
+    for (final p in mPaid.take(3)) payRow(p, owner: viewer ? 'العريس' : null),
+  ], footer: linkRow('كل المدفوع', count: '7 دفعات')),
+];
+
+List<Widget> paymentsO() => [
+  const MoneyTop(tab: 1),
+  const SizedBox(height: AarastV3Space.x2),
+  const Chips(['الكل', 'عليك', 'على الوالد'], selected: {1}),
+  sectionHead('يناير', total: 4470000, top: AarastV3Space.x2),
+  ListGroup([for (final p in oSoon) payRow(p)]),
+  sectionHead('المدفوع', total: 5750000),
+  ListGroup([for (final p in oPaid) payRow(p)], footer: linkRow('كل المدفوع', count: '4 دفعات')),
+];
+
+/// S9: one payer, so no payer chips; the loans' repayments are their own group.
+List<Widget> paymentsLoans() => [
+  const MoneyTop(tab: 1),
+  sectionHead('يناير', total: 2500000, top: AarastV3Space.x2),
+  ListGroup([payRow(Pay('القاعة', 2500000, d(2027, 1, 10)))]),
+  sectionHead('سداد السلف', total: 1800000),
+  ListGroup([
+    payRow(Pay('سلفة البنك', 200000, d(2027, 2, 1), note: 'بعد العرس')),
+    payRow(Pay('سلفة البنك', 200000, d(2027, 3, 1), note: 'بعد العرس')),
+    LRow(
+      title: 'سلفة البنك',
+      amount: 1400000,
+      lead: dateStamp(null),
+      leadWidth: stampWidth,
+      subs: [Sub.text('ما لم تخطط لسداده')],
+      action: wordButton('حدّد مواعيدها', icon: LucideIcons.calendarClock),
+    ),
+  ]),
+  const SizedBox(height: AarastV3Space.x3),
+  resultNote(
+    TextSpan(
+      children: [
+        ws('سُلفة الصديق الموعودة '),
+        mspan(1000000, size: JourneyType.small),
+        ws(' لا تدخل هنا، ولا سدادها، حتى تصل.'),
+      ],
+    ),
+  ),
+  sectionHead('المدفوع', total: 200000),
+  ListGroup([payRow(Pay('سلفة البنك', 200000, d(2026, 11, 1), paid: true))]),
+];
+
+/// The paid history, a pushed page: by month, each row opens its payment.
+List<Widget> paidM() {
+  Widget month(String name, num total, List<Pay> rows) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      sectionHead(name, total: total),
+      ListGroup([for (final p in rows) payRow(p)]),
+    ],
+  );
+  return [
+    const PageTop('المدفوع', sub: '7 دفعات'),
+    const SizedBox(height: AarastV3Space.x3),
+    Text.rich(
+      TextSpan(children: [ws('دفعت '), mspan(3990000), ws(' · ودفع عنك الوالد '), mspan(900000)]),
+      style: tx(JourneyType.body, color: muted),
+    ),
+    const SizedBox(height: AarastV3Space.x2),
+    const Chips(['الكل', 'منك', 'من الوالد'], selected: {0}),
+    month('نوفمبر', 180000, mPaid.sublist(0, 1)),
+    month('أكتوبر', 1130000, mPaid.sublist(1, 3)),
+    month('سبتمبر', 1280000, mPaid.sublist(3, 5)),
+    month('أغسطس', 1200000, mPaid.sublist(5, 6)),
+    month('يوليو', 1100000, mPaid.sublist(6, 7)),
+  ];
+}
+
+// ============================================================ items
+
+Widget prepHead({required num budget, required InlineSpan state, required PrepBar bar, required InlineSpan marriage}) =>
+    AnswerSheet(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text('ميزانية التجهيزات', style: tx(JourneyType.small, color: muted)),
+            ),
+            wordButton('عدّلها'),
+          ],
+        ),
+        amountText(budget, size: JourneyType.pageTitle),
+        const SizedBox(height: AarastV3Space.x1),
+        Text.rich(state),
+        const SizedBox(height: AarastV3Space.x4),
+        bar,
+        const SizedBox(height: AarastV3Space.x4),
+        hairline(),
+        const SizedBox(height: AarastV3Space.x3),
+        Text.rich(
+          marriage,
+          style: tx(JourneyType.small, color: muted, height: AarastV3Line.reading),
+        ),
+      ],
+    );
+
+/// «ميزانية الزواج X = التجهيزات Y + المهر Z», set as a sum on two lines so
+/// it never breaks inside a term.
+InlineSpan marriageLine(num all, num prep, num mahr) => TextSpan(
+  children: [
+    ws('ميزانية الزواج '),
+    mspan(all, size: JourneyType.small, color: muted),
+    ws('\n= التجهيزات\u00a0'),
+    TextSpan(
+      text: figure(prep),
+      style: nx(JourneyType.small, color: muted, height: AarastV3Line.reading),
+    ),
+    ws(' +\u00a0المهر\u00a0'),
+    TextSpan(
+      text: figure(mahr),
+      style: nx(JourneyType.small, color: muted, height: AarastV3Line.reading),
+    ),
+  ],
+);
+
+LRow item(String name, num expected, Sub sub) => LRow(title: name, amount: expected, subs: [sub], chevron: true);
+Sub left(num x, {DateTime? on, String? payer}) => Sub(
+  TextSpan(
+    children: [
+      if (payer != null) ws('يدفعه $payer · '),
+      ws('الباقي '),
+      mspan(x, size: JourneyType.small, color: muted, bold: false),
+      if (on != null) ws(' · ${dm(on)}'),
+    ],
+  ),
+);
+
+List<Widget> itemsO() => [
+  const MoneyTop(tab: 2),
+  const SizedBox(height: AarastV3Space.x4),
+  prepHead(
+    budget: 9300000,
+    state: TextSpan(
+      style: tx(JourneyType.body, bold: true, color: danger),
+      children: [
+        ws('فوقها بـ'),
+        mspan(170000, color: danger),
+        ws(' بالتقديرات الحالية'),
+      ],
+    ),
+    bar: const PrepBar(budget: 9300000, paid: 4750000, agreed: 3920000, estimates: 800000),
+    marriage: marriageLine(12300000, 9300000, 3000000),
+  ),
+  sectionHead('البنود'),
+  ListGroup([
+    item(
+      'القاعة',
+      3900000,
+      Sub(
+        TextSpan(
+          children: [
+            ws('فوق مخصصه بـ'),
+            mspan(400000, size: JourneyType.small, color: danger),
+          ],
+        ),
+        color: danger,
+        icon: LucideIcons.alertTriangle,
+        bold: true,
+      ),
+    ),
+    item('الذهب والشبكة', 2450000, Sub.text('دُفع كله')),
+    item('الوليمة والذبائح', 1450000, left(1450000, payer: 'الوالد')),
+    item('الكسوة', 870000, left(570000, on: d(2027, 1, 8))),
+    item('التصوير', 800000, Sub.text('تقدير من المخصص · لم تتفق بعد')),
+  ]),
+  sectionHead('المهر', note: 'خارج التجهيزات'),
+  ListGroup([
+    LRow(
+      title: 'المهر',
+      amount: 3000000,
+      chevron: true,
+      subs: [
+        Sub.text('المقدّم: دُفع ${figure(1000000)} من ${money(3000000)}'),
+        Sub.text('باقيه في ${dm(d(2027, 1, 18))}'),
+      ],
+    ),
+  ]),
+];
+
+List<Widget> itemsM() => [
+  const MoneyTop(tab: 2),
+  const SizedBox(height: AarastV3Space.x4),
+  prepHead(
+    budget: 8000000,
+    state: TextSpan(
+      style: tx(JourneyType.body, bold: true, color: good),
+      children: [
+        ws('باقٍ منها '),
+        mspan(370000, color: good),
+        ws(' بالتقديرات الحالية'),
+      ],
+    ),
+    bar: const PrepBar(budget: 8000000, paid: 3790000, agreed: 2740000, estimates: 1100000),
+    marriage: marriageLine(10500000, 8000000, 2500000),
+  ),
+  sectionHead('البنود'),
+  ListGroup([
+    item('القاعة', 2750000, left(1100000, on: d(2027, 1, 14))),
+    item('الذهب والشبكة', 2150000, left(1250000, payer: 'الوالد')),
+    item('الوليمة والذبائح', 1100000, Sub.text('تقدير من المخصص · لم تتفق بعد')),
+    item('الكسوة', 680000, Sub.text('دُفع كله')),
+    item('التصوير', 620000, left(240000, on: d(2027, 1, 10))),
+    item(
+      'ملابس العريس',
+      330000,
+      Sub(
+        TextSpan(
+          children: [
+            ws('الباقي '),
+            mspan(150000, size: JourneyType.small, color: danger, bold: false),
+            ws(' · متأخرة'),
+          ],
+        ),
+        color: danger,
+        icon: LucideIcons.alertCircle,
+      ),
+    ),
+  ]),
+  sectionHead('المهر', note: 'خارج التجهيزات'),
+  ListGroup([
+    LRow(
+      title: 'المهر',
+      amount: 2500000,
+      chevron: true,
+      subs: [
+        Sub.text('المقدّم: دُفع ${figure(1100000)} من ${money(1500000)}'),
+        Sub.text('باقيه في ${dm(d(2027, 1, 20))}'),
+        Sub.text('المؤخّر: ${money(1000000)} · بلا موعد'),
+      ],
+    ),
+  ]),
+];
+
+/// S11: the estimate cases the two grooms do not have.
+List<Widget> itemsS11() => [
+  const MoneyTop(tab: 2),
+  const SizedBox(height: AarastV3Space.x4),
+  prepHead(
+    budget: 5000000,
+    state: TextSpan(
+      style: tx(JourneyType.body, bold: true, color: good),
+      children: [
+        ws('باقٍ منها '),
+        mspan(3400000, color: good),
+        ws(' بالتقديرات الحالية'),
+      ],
+    ),
+    bar: const PrepBar(budget: 5000000, paid: 1100000, agreed: 0, estimates: 500000),
+    marriage: const TextSpan(text: 'لم تسجّل المهر بعد، فتظهر التجهيزات وحدها'),
+  ),
+  sectionHead('البنود'),
+  ListGroup([
+    item('الكسوة', 1000000, Sub.text('اتفقت ${figure(500000)} من تقديرك ${money(1000000)}')),
+    item('الزينة', 600000, Sub.text('دُفع كله · أقل من تقديرك ${money(800000)}')),
+    LRow(
+      title: 'الفرقة',
+      value: TextSpan(
+        text: 'لا تحتاجها',
+        style: tx(JourneyType.body, color: muted),
+      ),
+      chevron: true,
+      subs: [Sub.text('لا تدخل المتوقع')],
+    ),
+  ]),
+];
+
+/// The item page: القاعة (Omar).
+List<Widget> itemHallO() {
+  LRow fact(String label, InlineSpan value, {List<Sub> subs = const []}) =>
+      LRow(title: label, value: value, subs: subs, plain: true);
+  InlineSpan amt(num x) => mspan(x);
+  return [
+    const PageTop('القاعة', sub: 'بند · اتفاق واحد'),
+    const SizedBox(height: AarastV3Space.x4),
+    ListGroup([
+      fact('المخصص', amt(3500000)),
+      fact(
+        'تقديرك',
+        TextSpan(
+          text: 'من المخصص',
+          style: tx(JourneyType.body, color: muted),
+        ),
+        subs: [Sub.text('لم تكتب تقديرًا للبند، فيقوم المخصص مقامه')],
+      ),
+      fact(
+        'المتفق',
+        amt(3900000),
+        subs: [
+          Sub(
+            TextSpan(
+              children: [
+                ws('فوق مخصصه بـ'),
+                mspan(400000, size: JourneyType.small, color: danger),
+              ],
+            ),
+            color: danger,
+            icon: LucideIcons.alertTriangle,
+            bold: true,
+          ),
+        ],
+      ),
+      fact('المدفوع', amt(2000000)),
+      fact('الباقي', amt(1900000), subs: [Sub.text('القادمة ${dm(d(2027, 1, 14))}، ${inDays(d(2027, 1, 14))}')]),
+    ], footer: linkRow('زِد مخصصه ${money(400000)}')),
+    const SizedBox(height: AarastV3Space.x5),
+    primaryButton('سجّل دفعة', icon: LucideIcons.wallet),
+    const SizedBox(height: AarastV3Space.x3),
+    Row(
+      children: [
+        Expanded(child: quietButton('اتفاق جديد', icon: LucideIcons.fileSignature)),
+        const SizedBox(width: AarastV3Space.x3),
+        Expanded(child: quietButton('مصروف دفعته', icon: LucideIcons.receipt)),
+      ],
+    ),
+    sectionHead('الاتفاقات'),
+    ListGroup([
+      LRow(
+        title: 'قاعة الأفراح الكبرى',
+        amount: 3900000,
+        chevron: true,
+        subs: [Sub.text('للقاعة كلها · دُفع ${money(2000000)}')],
+      ),
+    ]),
+  ];
+}
+
+// ============================================================ sources
+
+List<Widget> cashSheet(num cash, InlineSpan line) => [
+  AnswerSheet(
+    children: [
+      const SizedBox(height: AarastV3Space.x2),
+      Text('معك الآن', style: tx(JourneyType.small, color: muted)),
+      const SizedBox(height: AarastV3Space.x1),
+      heroFigure(cash),
+      const SizedBox(height: AarastV3Space.x2),
+      Text.rich(line, style: tx(JourneyType.body, color: muted)),
+    ],
+  ),
+];
+
+List<Widget> sourcesM() => [
+  const MoneyTop(tab: 3),
+  const SizedBox(height: AarastV3Space.x4),
+  ...cashSheet(
+    2110000,
+    TextSpan(
+      children: [
+        ws('وصلك '),
+        mspan(6100000, color: muted),
+        ws(' − دفعت '),
+        mspan(3990000, color: muted),
+      ],
+    ),
+  ),
+  sectionHead('وصلك', total: 6100000),
+  ListGroup([
+    LRow(title: 'مدخراتي', amount: 4600000, subs: [Sub.text('مدخرات')], chevron: true),
+    LRow(title: 'أخي سالم', amount: 1500000, subs: [Sub.text('دعم الأهل · ${dm(d(2026, 10, 1))}')], chevron: true),
+  ]),
+  sectionHead('موعود', total: 400000, note: 'لا يدخل «معك»'),
+  ListGroup([
+    LRow(
+      title: 'هدية الخال',
+      amount: 400000,
+      subs: [Sub.text('رفد ونقوط · موعده ${dm(d(2027, 1, 10))}، ${inDays(d(2027, 1, 10))}')],
+      action: wordButton('وصل؟', icon: LucideIcons.check),
+    ),
+  ]),
+  sectionHead('الأهل'),
+  ListGroup([
+    LRow(
+      title: 'أخي سالم',
+      subs: [
+        Sub(
+          TextSpan(
+            children: [
+              ws('أعطاك '),
+              mspan(1500000, size: JourneyType.small, color: muted),
+            ],
+          ),
+        ),
+      ],
+      chevron: true,
+    ),
+    LRow(
+      title: 'الوالد',
+      subs: [
+        Sub(
+          TextSpan(
+            children: [
+              ws('دفع عنك '),
+              mspan(900000, size: JourneyType.small, color: muted),
+              ws(' · ويبقى عليه '),
+              mspan(1250000, size: JourneyType.small, color: muted),
+            ],
+          ),
+        ),
+      ],
+      chevron: true,
+    ),
+  ]),
+];
+
+/// S8b: the father's 500,000 recorded twice. The one card of the area: a
+/// question that needs an answer.
+List<Widget> sourcesDup() => [
+  const MoneyTop(tab: 3),
+  const SizedBox(height: AarastV3Space.x4),
+  ...cashSheet(
+    1500000,
+    TextSpan(
+      children: [
+        ws('وصلك '),
+        mspan(1500000, color: muted),
+        ws('، ولم تدفع منه شيئًا'),
+      ],
+    ),
+  ),
+  const SizedBox(height: AarastV3Space.x4),
+  Container(
+    padding: const EdgeInsets.fromLTRB(AarastV3Space.x5, AarastV3Space.x4, AarastV3Space.x5, AarastV3Space.x5),
+    decoration: BoxDecoration(
+      color: AarastV3Color.paper,
+      borderRadius: BorderRadius.circular(AarastV3Radius.card),
+      border: Border.all(color: AarastV3Color.saffron, width: 1.5),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Icon(LucideIcons.alertTriangle, size: AarastV3Icon.md, color: warn),
+            const SizedBox(width: AarastV3Space.x2),
+            Expanded(
+              child: Text(
+                'الوالد: نفس المال أم مال آخر؟',
+                style: tx(JourneyType.lead, bold: true, height: AarastV3Line.tight),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AarastV3Space.x3),
+        Text.rich(
+          TextSpan(
+            children: [
+              ws('سجّلت أن الوالد أعطاك '),
+              mspan(500000),
+              ws(' في ${dm(d(2026, 11, 10))}، وأنه دفع '),
+              mspan(500000),
+              ws(' للشبكة في اليوم نفسه.'),
+            ],
+          ),
+          style: tx(JourneyType.body, height: AarastV3Line.reading),
+        ),
+        const SizedBox(height: AarastV3Space.x3),
+        resultNote(
+          TextSpan(
+            children: [
+              ws('إن كان نفس المال: يصير معك '),
+              mspan(1000000, size: JourneyType.small, color: ink),
+              ws('، وتُحسب دفعة الشبكة منك.'),
+            ],
+          ),
+        ),
+        const SizedBox(height: AarastV3Space.x4),
+        Row(
+          children: [
+            Expanded(child: primaryButton('نفس المال')),
+            const SizedBox(width: AarastV3Space.x3),
+            Expanded(child: quietButton('مال آخر')),
+          ],
+        ),
+      ],
+    ),
+  ),
+  sectionHead('وصلك', total: 1500000),
+  ListGroup([
+    LRow(title: 'مدخراتي', amount: 1000000, subs: [Sub.text('مدخرات')], chevron: true),
+    LRow(title: 'الوالد', amount: 500000, subs: [Sub.text('دعم الأهل · ${dm(d(2026, 11, 10))}')], chevron: true),
+  ]),
+  sectionHead('الأهل'),
+  ListGroup([
+    LRow(
+      title: 'الوالد',
+      chevron: true,
+      subs: [
+        Sub(
+          TextSpan(
+            children: [
+              ws('أعطاك '),
+              mspan(500000, size: JourneyType.small, color: muted),
+              ws(' · دفع عنك '),
+              mspan(500000, size: JourneyType.small, color: muted),
+            ],
+          ),
+        ),
+        Sub.text('ينتظر جوابك', color: warn, bold: true),
+      ],
+    ),
+  ]),
+];
+
+// ============================================================ forms
+
+List<Widget> plusRows() {
+  Widget row(IconData icon, String title, String sub) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: AarastV3Size.field + AarastV3Space.x2),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x2),
+      child: Row(
+        children: [
+          Container(
+            width: AarastV3Size.mark,
+            height: AarastV3Size.mark,
+            decoration: BoxDecoration(
+              color: AarastV3Color.primarySoft,
+              borderRadius: BorderRadius.circular(AarastV3Radius.control),
+            ),
+            child: Icon(icon, size: AarastV3Icon.md, color: accent),
+          ),
+          const SizedBox(width: AarastV3Space.x3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: tx(JourneyType.body, bold: true)),
+                Text(sub, style: tx(JourneyType.small, color: muted)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+  return [
+    row(LucideIcons.wallet, 'سجّل دفعة', 'على موعد قادم أو متأخر'),
+    hairline(),
+    row(LucideIcons.receipt, 'مصروف دفعته', 'دفعته مرة واحدة، بلا اتفاق'),
+    hairline(),
+    row(LucideIcons.fileSignature, 'اتفاق جديد', 'مبلغ اتفقت عليه مع جهة'),
+    hairline(),
+    row(LucideIcons.piggyBank, 'مال وصلك أو موعود', 'مدخرات، دعم الأهل، رفد، سُلفة'),
+  ];
+}
+
+Widget payForm() => SheetFrame(
+  title: 'سجّل دفعة',
+  sub: TextSpan(
+    children: [
+      ws('بدلة العريس · '),
+      TextSpan(
+        text: lateBy(d(2026, 12, 1)),
+        style: tx(JourneyType.small, bold: true, color: danger),
+      ),
+    ],
+  ),
+  children: [
+    amountField('المبلغ', 150000, focus: true, helper: 'بها يُدفع اتفاق بدلة العريس كله'),
+    gapField,
+    fieldLabel('متى دفعت؟'),
+    fieldBox(value: 'اليوم، ${wdm(today)}', icon: LucideIcons.calendar),
+    gapField,
+    fieldLabel('كيف دفعت؟', optional: true),
+    const Chips(['نقدًا', 'تحويل', 'غير ذلك']),
+    const SizedBox(height: AarastV3Space.x3),
+    resultNote(
+      TextSpan(
+        children: [
+          ws('من مالك: يصير معك '),
+          mspan(1960000, size: JourneyType.small),
+          ws('.'),
+        ],
+      ),
+    ),
+  ],
+  bottom: [primaryButton('سجّل الدفعة')],
+);
+
+Widget expenseForm() => SheetFrame(
+  title: 'مصروف دفعته',
+  sub: const TextSpan(text: 'دفعته مرة واحدة، بلا اتفاق'),
+  children: [
+    fieldLabel('في أي بند؟'),
+    const Chips(
+      ['القاعة', 'الذهب والشبكة', 'التصوير', 'الكسوة', 'ملابس العريس', 'الوليمة والذبائح', 'بند جديد'],
+      selected: {6},
+    ),
+    const SizedBox(height: AarastV3Space.x2),
+    fieldBox(value: 'الدعوات', strong: true),
+    gapField,
+    amountField('المبلغ', 120000),
+    gapField,
+    fieldLabel('ما هو؟', optional: true),
+    fieldBox(hint: 'مثلًا: طباعة الكروت'),
+    gapField,
+    fieldLabel('متى دفعت؟'),
+    fieldBox(value: 'اليوم، ${wdm(today)}', icon: LucideIcons.calendar),
+    const SizedBox(height: AarastV3Space.x3),
+    resultNote(
+      TextSpan(
+        children: [
+          ws('من مالك: يصير معك '),
+          mspan(1990000, size: JourneyType.small),
+          ws('.'),
+        ],
+      ),
+    ),
+  ],
+  bottom: [primaryButton('احفظ المصروف')],
+);
+
+Widget agreementForm({required bool whole}) => SheetFrame(
+  title: 'اتفاق جديد',
+  sub: const TextSpan(text: 'في بند الكسوة · تقديرك لها 1,000,000 ر.ي'),
+  children: [
+    fieldLabel('ما الاتفاق؟'),
+    fieldBox(value: 'إكسسوار'),
+    gapField,
+    fieldLabel('مع من؟', optional: true),
+    fieldBox(hint: 'اسم المحل أو المزوّد'),
+    gapField,
+    amountField('المبلغ', 150000),
+    gapField,
+    fieldLabel('هل يغطي الكسوة كلها؟'),
+    Segmented(const ['جزء منها', 'كلها'], whole ? 1 : 0),
+    const SizedBox(height: AarastV3Space.x3),
+    if (whole)
+      resultNote(
+        TextSpan(
+          children: [
+            ws('هذا الاتفاق يُسقط باقي تقديرك '),
+            mspan(500000, size: JourneyType.small),
+            ws('. هو للكسوة كلها؟'),
+          ],
+        ),
+        icon: LucideIcons.alertTriangle,
+        color: warn,
+        tint: AarastV3Color.amberSoft,
+      )
+    else
+      resultNote(
+        TextSpan(
+          children: [
+            ws('يبقى من تقديرك '),
+            mspan(350000, size: JourneyType.small, color: ink),
+            ws('، لما لم تتفق عليه بعد.'),
+          ],
+        ),
+      ),
+    gapField,
+    fieldLabel('من يدفعه؟'),
+    const Chips(['أنا', 'الأهل', 'آخر'], selected: {0}),
+    const SizedBox(height: AarastV3Space.x2),
+    Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: wordButton('أضف موعد دفعة', icon: LucideIcons.plus),
+    ),
+  ],
+  bottom: [primaryButton('احفظ الاتفاق')],
+);
+
+Widget sourceForm() => SheetFrame(
+  title: 'مال وصلك أو موعود',
+  children: [
+    fieldLabel('ما نوعه؟'),
+    const Chips(['مدخرات', 'دعم الأهل', 'رفد ونقوط', 'سُلفة', 'غيره'], selected: {2}),
+    gapField,
+    fieldLabel('ممّن؟'),
+    const Chips(['الوالد', 'أخي سالم', 'الخال'], selected: {2}, trailingAdd: 'شخص آخر'),
+    gapField,
+    amountField('المبلغ', 400000),
+    gapField,
+    fieldLabel('هل وصل؟'),
+    const Segmented(['وصل', 'موعود'], 1),
+    const SizedBox(height: AarastV3Space.x4),
+    fieldLabel('متى يصل؟'),
+    fieldBox(value: wdm(d(2027, 1, 10)), icon: LucideIcons.calendar),
+    const SizedBox(height: AarastV3Space.x3),
+    resultNote(const TextSpan(text: 'لن يدخل «معك» حتى تسجّل أنه وصل.')),
+  ],
+  bottom: [primaryButton('احفظ')],
+);
+
+List<Widget> mahrForm() => [
+  const PageTop('المهر', menu: false),
+  const SizedBox(height: AarastV3Space.x2),
+  Text('ما تسلّمه لأهل العروس. نحسبه وحده، خارج ميزانية التجهيزات.', style: tx(JourneyType.body, color: muted)),
+  const SizedBox(height: AarastV3Space.x6),
+  amountField('المهر كله', 2500000),
+  gapField,
+  amountField('سلّمت منه', 1100000),
+  gapField,
+  amountField('منه مؤخّر', 1000000, helper: 'لا يدخل «عليك حتى العرس» إلا إن كان موعده قبل العرس.'),
+  const SizedBox(height: AarastV3Space.x3),
+  fieldLabel('موعد المؤخّر', optional: true),
+  fieldBox(value: 'بلا موعد', icon: LucideIcons.calendar),
+  gapField,
+  resultNote(
+    TextSpan(
+      children: [
+        ws('المقدّم '),
+        mspan(1500000, size: JourneyType.small, color: ink),
+        ws('، سلّمت منه '),
+        mspan(1100000, size: JourneyType.small, color: ink),
+        ws('، وباقيه '),
+        mspan(400000, size: JourneyType.small, color: ink),
+        ws('.'),
+      ],
+    ),
+  ),
+  const SizedBox(height: AarastV3Space.x4),
+  fieldLabel('موعد باقي المقدّم'),
+  fieldBox(value: wdm(d(2027, 1, 20)), icon: LucideIcons.calendar),
+  const SizedBox(height: AarastV3Space.x8),
+  primaryButton('احفظ المهر'),
+  const SizedBox(height: AarastV3Space.x2),
+  Center(child: wordButton('لم نتفق بعد', color: muted)),
+];
+
+Widget budgetForm() => SheetFrame(
+  title: 'ميزانيتك',
+  sub: const TextSpan(text: 'كم تريد أن يكلّف العرس؟'),
+  children: [
+    amountField('الميزانية', 8000000, focus: true),
+    gapField,
+    fieldLabel('هل تشمل المهر؟'),
+    const Segmented(['نعم، تشمله', 'لا، المهر خارجها'], 1),
+    const SizedBox(height: AarastV3Space.x3),
+    resultNote(
+      TextSpan(
+        children: [
+          ws('ميزانية التجهيزات '),
+          mspan(8000000, size: JourneyType.small, color: ink),
+          ws('، والمهر '),
+          mspan(2500000, size: JourneyType.small, color: ink),
+          ws(' خارجها. فميزانية الزواج '),
+          mspan(10500000, size: JourneyType.small, color: ink),
+          ws('.'),
+        ],
+      ),
+    ),
+  ],
+  bottom: [
+    primaryButton('احفظ الميزانية'),
+    const SizedBox(height: AarastV3Space.x2),
+    Center(child: wordButton('وزّعها على البنود')),
+  ],
+);
+
+Widget reverseSheet() => SheetFrame(
+  title: 'اعكس الدفعة؟',
+  sub: TextSpan(
+    children: [
+      ws('قاعة ليالي صنعاء · '),
+      mspan(450000, size: JourneyType.small, color: muted, bold: false),
+      ws(' · ${dm(d(2026, 10, 15))}'),
+    ],
+  ),
+  children: [
+    fieldLabel('لماذا؟'),
+    const Chips(['سجّلتها خطأ', 'المبلغ خطأ', 'الاتفاق خطأ', 'سبب آخر'], selected: {0}),
+    const SizedBox(height: AarastV3Space.x4),
+    resultNote(
+      TextSpan(
+        children: [
+          ws('يرجع '),
+          mspan(450000, size: JourneyType.small, color: ink),
+          ws(' إلى «معك» فيصير '),
+          mspan(2560000, size: JourneyType.small, color: ink),
+          ws('، ويصير الباقي على القاعة '),
+          mspan(1550000, size: JourneyType.small, color: ink),
+          ws('. تبقى الدفعة في السجل معكوسة.'),
+        ],
+      ),
+    ),
+  ],
+  bottom: [
+    primaryButton('اعكس الدفعة', color: danger),
+    const SizedBox(height: AarastV3Space.x2),
+    Center(child: wordButton('إلغاء', color: muted)),
+  ],
+);
+
+// ============================================================ states
+
+Widget iconMark(IconData i) => Container(
+  width: AarastV3Size.mark,
+  height: AarastV3Size.mark,
+  decoration: BoxDecoration(
+    color: AarastV3Color.primarySoft,
+    borderRadius: BorderRadius.circular(AarastV3Radius.control),
+  ),
+  child: Icon(i, size: AarastV3Icon.md, color: accent),
+);
+
+List<Widget> newUser() => [
+  const MoneyTop(hide: false),
+  const SizedBox(height: AarastV3Space.x6),
+  Text('ابدأ بما تعرفه', style: tx(JourneyType.pageTitle, bold: true)),
+  const SizedBox(height: AarastV3Space.x1),
+  Text(
+    'سجّل ما تعرفه الآن، وأكمل الباقي لاحقًا. ومنه نخبرك إن كان مالك يكفي حتى العرس.',
+    style: tx(JourneyType.body, color: muted, height: AarastV3Line.reading),
+  ),
+  const SizedBox(height: AarastV3Space.x4),
+  ListGroup([
+    LRow(
+      title: 'حدّد ميزانيتك',
+      lead: iconMark(LucideIcons.wallet),
+      leadWidth: AarastV3Size.mark,
+      subs: [Sub.text('كم تريد أن يكلّف العرس')],
+      chevron: true,
+    ),
+    LRow(
+      title: 'سجّل أول اتفاق',
+      lead: iconMark(LucideIcons.fileSignature),
+      leadWidth: AarastV3Size.mark,
+      subs: [Sub.text('القاعة أو الشبكة أو أي مبلغ اتفقت عليه')],
+      chevron: true,
+    ),
+    LRow(
+      title: 'سجّل من أين مالك',
+      lead: iconMark(LucideIcons.piggyBank),
+      leadWidth: AarastV3Size.mark,
+      subs: [Sub.text('مدخراتك، ودعم الأهل، والموعود')],
+      chevron: true,
+    ),
+  ]),
+];
+
+List<Widget> mahrUnknown() => [
+  const MoneyTop(),
+  const SizedBox(height: AarastV3Space.x4),
+  AnswerSheet(
+    children: [
+      VerdictBlock(
+        verdict: 'لا شيء عليك الآن',
+        tone: good,
+        icon: LucideIcons.checkCircle2,
+        notesIcon: LucideIcons.calculator,
+        notes: [
+          TextSpan(
+            children: [
+              ws('وبقي في تقديراتك '),
+              mspan(3000000, size: JourneyType.small, color: muted),
+              ws(' لم تتفق عليه'),
+            ],
+          ),
+          TextSpan(
+            children: [
+              ws('إن اتفقت عليه بتقديرك ينقصك '),
+              mspan(1000000, size: JourneyType.small, color: muted),
+            ],
+          ),
+        ],
+      ),
+      const SizedBox(height: AarastV3Space.x4),
+      hairline(),
+      const SizedBox(height: AarastV3Space.x4),
+      const Pair(('معك الآن', 2000000), null),
+    ],
+  ),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([
+    LRow(
+      title: 'سجّل أول اتفاق',
+      titleColor: accent,
+      subs: [Sub.text('القاعة أو الشبكة أو أي مبلغ اتفقت عليه')],
+      chevron: true,
+    ),
+    LRow(
+      title: 'ميزانية التجهيزات',
+      value: TextSpan(
+        text: 'تُعرف بعد تحديد المهر',
+        style: tx(JourneyType.body, color: muted),
+      ),
+      subs: [
+        Sub(
+          TextSpan(
+            children: [
+              ws('من ميزانية الزواج '),
+              mspan(10000000, size: JourneyType.small, color: muted),
+              ws('، وهي تشمل المهر'),
+            ],
+          ),
+        ),
+      ],
+      action: wordButton('حدّد المهر'),
+    ),
+  ]),
+];
+
+List<Widget> loading() {
+  Widget boneRow() => Padding(
+    padding: const EdgeInsets.all(AarastV3Space.x4),
+    child: Row(
+      children: [
+        bone(AarastV3Size.mark, AarastV3Size.mark),
+        const SizedBox(width: AarastV3Space.x3),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              bone(140, 14),
+              const SizedBox(height: AarastV3Space.x2),
+              bone(90, 10),
+            ],
+          ),
+        ),
+        bone(80, 14),
+      ],
+    ),
+  );
+  return [
+    const MoneyTop(hide: false),
+    const SizedBox(height: AarastV3Space.x4),
+    AnswerSheet(
+      children: [
+        const SizedBox(height: AarastV3Space.x3),
+        Align(alignment: AlignmentDirectional.centerStart, child: bone(150, 16)),
+        const SizedBox(height: AarastV3Space.x4),
+        Align(alignment: AlignmentDirectional.centerStart, child: bone(210, 30)),
+        const SizedBox(height: AarastV3Space.x3),
+        Align(alignment: AlignmentDirectional.centerStart, child: bone(240, 12)),
+        const SizedBox(height: AarastV3Space.x5),
+        hairline(),
+        const SizedBox(height: AarastV3Space.x4),
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  bone(60, 10),
+                  const SizedBox(height: AarastV3Space.x2),
+                  bone(120, 16),
+                ],
+              ),
+            ),
+            const SizedBox(width: AarastV3Space.x8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  bone(80, 10),
+                  const SizedBox(height: AarastV3Space.x2),
+                  bone(120, 16),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+    const SizedBox(height: AarastV3Space.x8),
+    Align(alignment: AlignmentDirectional.centerStart, child: bone(110, 16)),
+    const SizedBox(height: AarastV3Space.x4),
+    Container(
+      decoration: BoxDecoration(color: AarastV3Color.paper, borderRadius: BorderRadius.circular(AarastV3Radius.card)),
+      child: Column(
+        children: [
+          boneRow(),
+          hairline(indent: AarastV3Space.x4),
+          boneRow(),
+          hairline(indent: AarastV3Space.x4),
+          boneRow(),
+        ],
+      ),
+    ),
+  ];
+}
+
+List<Widget> errorState() => [
+  const MoneyTop(hide: false),
+  const SizedBox(height: AarastV3Space.x4),
+  AnswerSheet(
+    children: [
+      const SizedBox(height: AarastV3Space.x3),
+      const Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Icon(LucideIcons.cloudOff, size: AarastV3Icon.xl, color: muted),
+      ),
+      const SizedBox(height: AarastV3Space.x3),
+      Text('لم نتمكن من تحميل أرقام المال', style: tx(JourneyType.lead, bold: true)),
+      const SizedBox(height: AarastV3Space.x1),
+      Text(
+        'الاتصال ضعيف أو انقطع. ما سجّلته على جوالك محفوظ.',
+        style: tx(JourneyType.body, color: muted, height: AarastV3Line.reading),
+      ),
+      const SizedBox(height: AarastV3Space.x5),
+      primaryButton('أعد المحاولة', icon: LucideIcons.refreshCw),
+    ],
+  ),
+];
+
+List<Widget> offlineM() {
+  final all = summaryM();
+  return [
+    all.first,
+    const SizedBox(height: AarastV3Space.x3),
+    resultNote(
+      TextSpan(
+        children: [
+          ws('آخر تحديث قبل ساعتين. سنحدّث حين يعود الاتصال.\n'),
+          TextSpan(
+            text: 'تغييران بانتظار الاتصال، والأرقام لا تشملهما بعد.',
+            style: tx(JourneyType.small, bold: true, color: warn),
+          ),
+        ],
+      ),
+      icon: LucideIcons.wifiOff,
+    ),
+    ...all.skip(1),
+  ];
+}
+
+// ============================================================ roles
+
+/// S15, the bride: feminine copy; her mahr is money that comes to her.
+List<Widget> brideSummary() => [
+  const MoneyTop(),
+  const SizedBox(height: AarastV3Space.x4),
+  ownerSheet(
+    VerdictBlock(
+      verdict: 'يكفي حتى العرس',
+      tone: good,
+      icon: LucideIcons.checkCircle2,
+      label: 'يبقى معك بعد آخر دفعة قبل العرس',
+      figure: 900000,
+      extra: [
+        reassureRow(
+          TextSpan(
+            children: [
+              ws('ولا يعتمد على باقي المهر الموعود '),
+              mspan(1000000, size: JourneyType.small, color: muted),
+              ws(' في ${dm(d(2027, 1, 15))}'),
+            ],
+          ),
+        ),
+      ],
+    ),
+    1400000,
+    500000,
+  ),
+  sectionHead('ادفعي قريبًا', link: 'كل الدفعات'),
+  ListGroup([payRow(Pay('الفستان', 500000, d(2027, 1, 12)))]),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([
+    LRow(
+      title: 'ميزانية التجهيزات',
+      value: valueWords('باقٍ منها ', 1100000),
+      subs: [Sub.text('من ${money(2000000)}، بالتقديرات الحالية'), Sub.text('لم توزّعيها على البنود بعد')],
+      chevron: true,
+    ),
+  ]),
+];
+
+/// Omar's plan seen by the bride with money view: no «معك», no verdict;
+/// what remains to pay in the wedding's scope.
+List<Widget> partnerSummary() => [
+  const MoneyTop(tabs: ['الملخص', 'الدفعات', 'البنود']),
+  const SizedBox(height: AarastV3Space.x4),
+  AnswerSheet(
+    children: [
+      const SizedBox(height: AarastV3Space.x2),
+      Text('المتبقي للدفع', style: tx(JourneyType.small, color: muted)),
+      const SizedBox(height: AarastV3Space.x1),
+      heroFigure(5920000),
+      const SizedBox(height: AarastV3Space.x2),
+      Text('كل دفعات العرس، على كل من يدفع', style: tx(JourneyType.body, color: muted)),
+      const SizedBox(height: AarastV3Space.x4),
+      hairline(),
+      const SizedBox(height: AarastV3Space.x4),
+      const Pair(('على العريس', 4470000), ('على الوالد', 1450000)),
+      const SizedBox(height: AarastV3Space.x4),
+      resultNote(
+        const TextSpan(text: 'مال العريس، ومن أين يأتي، وهل يكفي: يراها العريس وحده.'),
+        icon: LucideIcons.lock,
+      ),
+    ],
+  ),
+  sectionHead('الدفعات القادمة', link: 'كل الدفعات'),
+  ListGroup([
+    payRow(Pay('كسوة العروس', 570000, d(2027, 1, 8), payer: 'العريس')),
+    payRow(Pay('قاعة الأفراح الكبرى', 1900000, d(2027, 1, 14), payer: 'العريس')),
+    payRow(Pay('المهر', 2000000, d(2027, 1, 18), payer: 'العريس', note: 'باقي المقدّم')),
+  ]),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([budgetRowO()]),
+];
+
+/// S9: short now, fine if the friend's loan arrives; loans after the wedding.
+List<Widget> summaryLoans() => [
+  const MoneyTop(),
+  const SizedBox(height: AarastV3Space.x4),
+  ownerSheet(
+    VerdictBlock(
+      verdict: 'ينقصك حتى العرس',
+      tone: danger,
+      icon: LucideIcons.alertCircle,
+      figure: 200000,
+      reason: 'أول نقص ${dm(d(2027, 1, 10))}، عند دفعة القاعة',
+      conditionIcon: LucideIcons.calendarClock,
+      notesIcon: LucideIcons.alertCircle,
+      condition: TextSpan(
+        children: [ws('ويكفي إن وصل الموعود في موعده: سُلفة الصديق '), mspan(1000000), ws(' في ${dm(d(2027, 1, 5))}')],
+      ),
+      notes: [
+        TextSpan(
+          children: [
+            ws('وبعد العرس يصير النقص '),
+            mspan(600000, size: JourneyType.small, color: muted),
+            ws(' في ${dm(d(2027, 3, 1))}، لسداد السلف'),
+          ],
+        ),
+      ],
+    ),
+    2300000,
+    2500000,
+  ),
+  sectionHead('ادفع قريبًا', link: 'كل الدفعات'),
+  ListGroup([payRow(Pay('القاعة', 2500000, d(2027, 1, 10)))]),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([
+    LRow(
+      title: 'سُلف تردّها',
+      amount: 1800000,
+      chevron: true,
+      subs: [
+        Sub.text('خارج «عليك حتى العرس» · ${money(400000)} مجدولة بعد العرس'),
+        Sub(
+          TextSpan(
+            children: [
+              ws('سلفة البنك: '),
+              mspan(1400000, size: JourneyType.small, color: warn),
+              ws(' بلا مواعيد سداد'),
+            ],
+          ),
+          color: warn,
+          bold: true,
+        ),
+      ],
+      action: wordButton('حدّد مواعيدها', icon: LucideIcons.calendarClock),
+    ),
+  ]),
+];
+
+// ---- S18: ten-digit amounts.
+List<Widget> summaryS18() => [
+  const MoneyTop(),
+  const SizedBox(height: AarastV3Space.x4),
+  ownerSheet(
+    VerdictBlock(
+      verdict: 'ينقصك حتى العرس',
+      tone: danger,
+      icon: LucideIcons.alertCircle,
+      figure: 250000001,
+      reason: 'أول نقص ${dm(d(2027, 1, 10))}، عند دفعة القاعة',
+    ),
+    599999999,
+    850000000,
+  ),
+  sectionHead('ادفع قريبًا', link: 'كل الدفعات'),
+  ListGroup([payRow(Pay('القاعة', 850000000, d(2027, 1, 10)))]),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([
+    LRow(
+      title: 'ميزانية التجهيزات',
+      value: valueWords('باقٍ منها ', 1250000000),
+      subs: [Sub.text('من ${money(2500000000)}، بالتقديرات الحالية')],
+      chevron: true,
+    ),
+  ]),
+];
+
+// ============================================================ shots
+
+void main() {
+  setUpAll(() async {
+    pinAppClock(DateTime(2026, 12, 4, 12));
+    await loadPreviewAppFonts();
+  });
+  setUp(() => hideAmounts = false);
+
+  // 1 home card
+  testWidgets('home card M', (t) => shot(t, 'f_home_card_m', () => [homeCardM()]));
+  testWidgets('home card O', (t) => shot(t, 'f_home_card_o', () => [homeCardO()]));
+
+  // 2 summary
+  testWidgets('summary O', (t) => shot(t, 'f_summary_o', summaryO));
+  testWidgets('summary M', (t) => shot(t, 'f_summary_m', summaryM));
+  testWidgets('summary O first', (t) => shot(t, 'f_summary_o_first', summaryO, h: 860, nav: true));
+
+  // 3 payments
+  testWidgets('payments O', (t) => shot(t, 'f_payments_o', paymentsO));
+  testWidgets('payments M', (t) => shot(t, 'f_payments_m', paymentsM));
+  testWidgets('summary loans', (t) => shot(t, 'f_summary_loans', summaryLoans));
+  testWidgets('payments loans', (t) => shot(t, 'f_payments_loans', paymentsLoans));
+  testWidgets('paid M', (t) => shot(t, 'f_paid_m', paidM));
+
+  // 4 items
+  testWidgets('items O', (t) => shot(t, 'f_items_o', itemsO));
+  testWidgets('items M', (t) => shot(t, 'f_items_m', itemsM));
+  testWidgets('items S11', (t) => shot(t, 'f_items_s11', itemsS11));
+
+  // 5 item page
+  testWidgets('item hall O', (t) => shot(t, 'f_item_hall_o', itemHallO));
+
+  // 6 sources
+  testWidgets('sources M', (t) => shot(t, 'f_sources_m', sourcesM));
+  testWidgets('sources dup', (t) => shot(t, 'f_sources_dup', sourcesDup));
+
+  // 7 forms
+  testWidgets('form pay', (t) => shotSheet(t, 'f_form_pay', under: paymentsM, sheet: payForm));
+  testWidgets('form expense', (t) => shotSheet(t, 'f_form_expense', under: summaryM, sheet: expenseForm));
+  testWidgets(
+    'form agreement',
+    (t) => shotSheet(t, 'f_form_agreement', under: itemsS11, sheet: () => agreementForm(whole: false)),
+  );
+  testWidgets(
+    'form agreement whole',
+    (t) => shotSheet(t, 'f_form_agreement_whole', under: itemsS11, sheet: () => agreementForm(whole: true)),
+  );
+  testWidgets('form source', (t) => shotSheet(t, 'f_form_source', under: sourcesM, sheet: sourceForm));
+  testWidgets('form mahr', (t) => shot(t, 'f_form_mahr', mahrForm));
+  testWidgets('form budget', (t) => shotSheet(t, 'f_form_budget', under: itemsM, sheet: budgetForm));
+  testWidgets('reverse', (t) => shotSheet(t, 'f_reverse', under: paidM, sheet: reverseSheet));
+
+  // 8 plus
+  testWidgets(
+    'plus sheet',
+    (t) => shotSheet(
+      t,
+      'f_plus_sheet',
+      under: summaryM,
+      sheet: () => SheetFrame(title: 'سجّل', children: plusRows()),
+    ),
+  );
+
+  // 9 states
+  testWidgets('new user', (t) => shot(t, 'f_new_user', newUser));
+  testWidgets('mahr unknown', (t) => shot(t, 'f_mahr_unknown', mahrUnknown));
+  testWidgets('loading', (t) => shot(t, 'f_loading', loading));
+  testWidgets('error', (t) => shot(t, 'f_error', errorState));
+  testWidgets('offline', (t) => shot(t, 'f_offline', offlineM));
+  testWidgets('hidden M', (t) async {
+    hideAmounts = true;
+    await shot(t, 'f_hidden_m', summaryM);
+  });
+  testWidgets('hidden items M', (t) async {
+    hideAmounts = true;
+    await shot(t, 'f_hidden_items_m', itemsM);
+  });
+
+  // 10 roles
+  testWidgets('bride summary', (t) => shot(t, 'f_bride_summary', brideSummary));
+  testWidgets('partner summary', (t) => shot(t, 'f_partner_summary', partnerSummary));
+  testWidgets('view only', (t) => shot(t, 'f_viewonly', () => paymentsM(viewer: true)));
+
+  // 11 narrow and wide
+  testWidgets('summary M 320', (t) => shot(t, 'f_summary_m_320', summaryM, w: 320, scale: 1.3));
+  testWidgets('payments M 320', (t) => shot(t, 'f_payments_m_320', paymentsM, w: 320, scale: 1.3));
+  testWidgets('form mahr 320', (t) => shot(t, 'f_form_mahr_320', mahrForm, w: 320, scale: 1.3));
+  testWidgets('items O 320', (t) => shot(t, 'f_items_o_320', itemsO, w: 320, scale: 1.3));
+  testWidgets('S18 summary 320', (t) => shot(t, 'f_s18_summary_320', summaryS18, w: 320, scale: 1.3));
+  testWidgets('summary O 412', (t) => shot(t, 'f_summary_o_412', summaryO, w: 412, scale: 1.0));
+}

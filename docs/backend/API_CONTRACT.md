@@ -2029,6 +2029,16 @@ and must not be faked by clients.
 `responsiblePhone` is returned only to the plan owner or a member who can
 manage tasks. Read-only plan members receive `null` for that field.
 
+Every task response (list, detail, create, update, assign) carries `isMine`:
+`true` when the task is the reader's own — assigned to them, private
+to them, or one they created or completed as a plan member (the same
+`ContributionEvent` evidence that scopes a contributor's list). A partner reads
+every task of the plan, so the participant screens build «لي» from this field.
+The owner's own additions are not contribution events, so for the owner it is
+true only for tasks assigned or private to them; the owner's screens keep their
+own rule. The field is additive: an older app ignores it, so no
+`MIN_CLIENT_CONTRACT` change.
+
 ## Planning Assistant
 
 V1 checklist 4.12. Protected routes:

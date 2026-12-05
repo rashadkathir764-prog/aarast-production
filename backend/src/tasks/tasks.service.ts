@@ -126,6 +126,14 @@ export interface TaskResponse {
   updatedAt: Date;
   /** V1 checklist 4.10: seen by the reader alone (only its account ever receives it). */
   isPrivate: boolean;
+  /**
+   * The reader's own task: given to them, kept private to them, or
+   * one they added or finished as a plan member (their contribution record,
+   * the same that scopes a helper's list). A partner reads every task, so
+   * this is how the phone tells «لي» from the plan's. The owner's additions
+   * are not contributions: the owner's screens keep their own rule.
+   */
+  isMine: boolean;
   /** The task's checklist, ordered by sortOrder then creation. */
   checklist: ChecklistItemResponse[];
   /** R4: what it waits on, for a reader who sees the money. */
@@ -204,7 +212,7 @@ export class TasksService {
     weddingPlanId: string,
     dto: CreatePlanTaskDto,
   ): Promise<TaskResponse> {
-    const { task, seesMoney } = await runSerializableTransaction(this.prisma, async (tx) => {
+    const { task, seesMoney, isMine } = await runSerializableTransaction(this.prisma, async (tx) => {
       const context = await this.permissions.assertTaskManageableInTransaction(
         tx,
         weddingPlanId,
@@ -241,12 +249,19 @@ export class TasksService {
         dedupeKey: `task:${created.id}:created:${created.createdAt.toISOString()}`,
         occurredAt: created.createdAt,
       });
-      return { task: created, seesMoney: this.permissions.canViewMoney(context) };
+      return {
+        task: created,
+        seesMoney: this.permissions.canViewMoney(context),
+        // A member's new task is theirs: they added it (the event above).
+        isMine:
+          Boolean(context.sharedMember) ||
+          this.isMine(created, currentUser.id, new Set<string>()),
+      };
     });
     // RA-BE-189: a new task is not told of on creation (the creator knows
     // it, and the reminder steps tell the assignee and the owner in time).
 
-    return this.toResponse(task, true, seesMoney);
+    return this.toResponse(task, true, seesMoney, isMine);
   }
 
   async findForPlan(
@@ -264,6 +279,10 @@ export class TasksService {
       currentUser.id,
     );
     if (contributorScope !== null && !canManageTasks) return [];
+    // A helper's scope is their own tasks already; a partner reads
+    // every task and is told which are theirs.
+    const memberTaskIds =
+      contributorScope ?? (await this.memberTaskIds(context, currentUser.id));
     // The final read re-checks current ownership/membership and the task
     // permission through the owners and applies the result to the task table,
     // in one snapshot with the read (as the single statement it replaces).
@@ -296,7 +315,12 @@ export class TasksService {
           contributorScope.has(task.id),
       )
       .map((task) =>
-        this.toResponse(task, canManageTasks, this.permissions.canViewMoney(context)),
+        this.toResponse(
+          task,
+          canManageTasks,
+          this.permissions.canViewMoney(context),
+          this.isMine(task, currentUser.id, memberTaskIds),
+        ),
       );
   }
 
@@ -342,6 +366,11 @@ export class TasksService {
       visibleTask,
       canManageTasks,
       this.permissions.canViewMoney(context),
+      this.isMine(
+        visibleTask,
+        currentUser.id,
+        contributorScope ?? (await this.memberTaskIds(context, currentUser.id)),
+      ),
     );
   }
 
@@ -352,7 +381,7 @@ export class TasksService {
   ): Promise<TaskResponse> {
     const existing = await this.findTaskOrThrow(id);
     const manualResponsibility = this.manualResponsibilityUpdate(dto);
-    const { task, seesMoney } = await runSerializableTransaction(this.prisma, async (tx) => {
+    const { task, seesMoney, isMine } = await runSerializableTransaction(this.prisma, async (tx) => {
       const context = await this.permissions.assertTaskManageableInTransaction(
         tx,
         existing.weddingPlanId,
@@ -420,7 +449,11 @@ export class TasksService {
         action,
         dedupeKey: `task:${updated.id}:${action.toLowerCase()}:${updated.updatedAt.toISOString()}`,
       });
-      return { task: updated, seesMoney: this.permissions.canViewMoney(context) };
+      return {
+        task: updated,
+        seesMoney: this.permissions.canViewMoney(context),
+        isMine: await this.isMineInTransaction(tx, context, currentUser.id, updated),
+      };
     });
     // RA-BE-189: a due date moved to a reminder day tells the others now, not
     // the person who moved it.
@@ -428,7 +461,7 @@ export class TasksService {
       await this.notifyTaskDueBestEffort(task, currentUser.id);
     }
 
-    return this.toResponse(task, true, seesMoney);
+    return this.toResponse(task, true, seesMoney, isMine);
   }
 
   async assign(
@@ -439,7 +472,7 @@ export class TasksService {
     const existing = await this.findTaskOrThrow(id);
     const assigneeUserId = this.optionalText(dto.assigneeUserId);
 
-    const { task, seesMoney } = await runSerializableTransaction(this.prisma, async (tx) => {
+    const { task, seesMoney, isMine } = await runSerializableTransaction(this.prisma, async (tx) => {
       const context = await this.permissions.assertTaskManageableInTransaction(
         tx,
         existing.weddingPlanId,
@@ -543,10 +576,14 @@ export class TasksService {
           dedupeKey: `task-assigned:${updated.id}:${assigneeUserId}:${updated.updatedAt.toISOString()}`,
         });
       }
-      return { task: updated, seesMoney: this.permissions.canViewMoney(context) };
+      return {
+        task: updated,
+        seesMoney: this.permissions.canViewMoney(context),
+        isMine: await this.isMineInTransaction(tx, context, currentUser.id, updated),
+      };
     });
 
-    return this.toResponse(task, true, seesMoney);
+    return this.toResponse(task, true, seesMoney, isMine);
   }
 
   async createChecklistItem(
@@ -935,6 +972,18 @@ export class TasksService {
   ): Promise<Set<string> | null> {
     if (!this.isContributor(context)) return null;
     if (!this.permissions.canManageTasks(context)) return new Set<string>();
+    return this.memberTaskIds(context, actorUserId);
+  }
+
+  /**
+   * The tasks a member added or finished in the plan (their contribution
+   * record). None for the owner, whose work is not recorded as contributions.
+   */
+  private async memberTaskIds(
+    context: PlanAccessContext,
+    actorUserId: string,
+  ): Promise<Set<string>> {
+    if (!context.sharedMember) return new Set<string>();
     return new Set(
       await this.contributorScope.qualifyingEntityIds(
         context.plan.id,
@@ -942,6 +991,38 @@ export class TasksService {
         [ContributionEntityType.TASK],
         [ContributionAction.CREATED, ContributionAction.COMPLETED],
       ),
+    );
+  }
+
+  /** [TaskResponse.isMine] after a write, read in its transaction. */
+  private async isMineInTransaction(
+    tx: Prisma.TransactionClient,
+    context: PlanAccessContext,
+    actorUserId: string,
+    task: WeddingTask,
+  ): Promise<boolean> {
+    if (this.isMine(task, actorUserId, new Set<string>())) return true;
+    if (!context.sharedMember) return false;
+    const ids = await this.contributorScope.qualifyingEntityIdsInTransaction(
+      tx,
+      task.weddingPlanId,
+      actorUserId,
+      [ContributionEntityType.TASK],
+      [ContributionAction.CREATED, ContributionAction.COMPLETED],
+    );
+    return ids.includes(task.id);
+  }
+
+  /** See [TaskResponse.isMine]. */
+  private isMine(
+    task: WeddingTask,
+    actorUserId: string,
+    memberTaskIds: ReadonlySet<string>,
+  ): boolean {
+    return (
+      task.assigneeUserId === actorUserId ||
+      task.privateToUserId === actorUserId ||
+      memberTaskIds.has(task.id)
     );
   }
 
@@ -1154,6 +1235,7 @@ export class TasksService {
     task: WeddingTask & { checklistItems: WeddingTaskChecklistItem[] },
     includeResponsiblePhone: boolean,
     includeMoneyLinks: boolean,
+    isMine: boolean,
   ): TaskResponse {
     return {
       id: task.id,
@@ -1172,6 +1254,7 @@ export class TasksService {
       createdAt: task.createdAt,
       updatedAt: task.updatedAt,
       isPrivate: task.privateToUserId !== null,
+      isMine,
       checklist: task.checklistItems.map((item) =>
         this.toChecklistItemResponse(item),
       ),

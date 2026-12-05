@@ -19,8 +19,8 @@ import 'provider_prices.dart';
 // list (a category, a search, an item) and a card on a shelf or in the
 // favourites say the same facts in the same order.
 //
-//   picture 4:3 (work photo → cover → logo on a quiet tint → initial), with
-//   «مميز» small at its start;
+//   picture 4:3, 3:2 on a directory card (D179) (work photo → cover → logo
+//   on a quiet tint → initial), with «مميز» small at its start;
 //   1. the name and ✓ (موثّق)
 //   2. the city, with the category he was found under when it is not his
 //   3. «★ 4.8 (63)», or «جديد» (no review, under 30 days), or «لا تقييمات بعد»
@@ -36,12 +36,15 @@ import 'provider_prices.dart';
 /// the height is the ratio's.
 const _rowPictureWidth = 112.0;
 
-/// A shelf card's width: two cards and a good edge of a third on a phone,
-/// smaller than a half screen so a shelf reads as a strip of choices, not
-/// two posters (COMPARISON.md: «ببطاقة أصغر»); it grows with a large text
-/// size up to [_shelfCardWidest].
-const _shelfCardWidth = 136.0;
-const _shelfCardWidest = 184.0;
+/// A shelf card's share of the screen (D179, which replaces D120's small
+/// cards): about three quarters, so the next card peeks from the edge and
+/// says the shelf goes on.
+const _shelfCardShare = 0.75;
+
+/// The picture of a directory card, on a shelf and full width in a chosen
+/// category (D179): 3:2, wider than the shared [AarastV3Media.feature] (4:3),
+/// which the rows and the favourites keep.
+const providerCardPhotoRatio = 3 / 2;
 
 /// The share of the picture a logo takes when it stands in for a photo:
 /// whole, never cut, on a quiet tint around it.
@@ -344,14 +347,15 @@ const _rowInsetsWithHeart = EdgeInsetsDirectional.only(
   bottom: AarastV3Space.x3,
 );
 
-/// A provider on a category's shelf while browsing «الكل», and in the
-/// favourites' grid: the first proposal's card. The picture across its top
-/// with its corners round, the heart on its top corner and «مميز» at its
-/// bottom start; the same five lines under it on the page.
+/// A provider's card: the picture across its top, the heart on its top
+/// corner and «مميز» at its bottom start; the same five lines under it.
+/// On a category's shelf while browsing «الكل» and full width once a
+/// category is chosen (D179), a paper box with a 3:2 picture
+/// ([providerCardPhotoRatio]); in the favourites' grid, a paper box with
+/// the shared 4:3 picture.
 ///
-/// In the favourites ([boxed]) the card is a paper box, so a pick for the
-/// comparison ([pick], on the picture's top start) can outline it
-/// ([picked]).
+/// In a box ([boxed]) a pick for the comparison ([pick], on the picture's
+/// top start) can outline it ([picked]).
 class ProviderShelfCard extends StatelessWidget {
   const ProviderShelfCard({
     required this.facts,
@@ -361,6 +365,7 @@ class ProviderShelfCard extends StatelessWidget {
     this.boxed = false,
     this.picked = false,
     this.pick,
+    this.pictureRatio = AarastV3Media.feature,
     super.key,
   });
 
@@ -369,8 +374,11 @@ class ProviderShelfCard extends StatelessWidget {
   final VoidCallback? onFavorite;
   final VoidCallback onOpen;
 
-  /// A paper box around the card (the favourites' grid).
+  /// A paper box around the card.
   final bool boxed;
+
+  /// The picture's width over its height.
+  final double pictureRatio;
 
   /// Picked for the comparison: the box takes the plan's edge.
   final bool picked;
@@ -387,6 +395,7 @@ class ProviderShelfCard extends StatelessWidget {
       facts: facts,
       large: true,
       round: !boxed,
+      ratio: pictureRatio,
       topEnd: onFavorite == null
           ? null
           : ProviderFavoriteHeart(
@@ -452,22 +461,22 @@ class ProviderShelfCard extends StatelessWidget {
 /// The words' inset inside a boxed card.
 const _boxedCardInsets = EdgeInsets.all(AarastV3Space.x3);
 
-/// A shelf card's width at the reader's text size.
-double providerShelfCardWidth(BuildContext context) => MediaQuery.textScalerOf(
-  context,
-).scale(_shelfCardWidth).clamp(_shelfCardWidth, _shelfCardWidest);
+/// A shelf card's width: [_shelfCardShare] of the screen.
+double providerShelfCardWidth(BuildContext context) =>
+    MediaQuery.sizeOf(context).width * _shelfCardShare;
 
-/// A card's height at [width]: its picture, the gap (or the box's insets),
-/// the lines. Every card of a shelf or of the favourites' grid is this tall,
-/// so they read in one rhythm.
+/// A card's height at [width]: its picture at [ratio], the gap (or the
+/// box's insets), the lines. Every card of a shelf or of the favourites'
+/// grid is this tall, so they read in one rhythm.
 double providerCardHeight(
   BuildContext context, {
   required double width,
   bool withPlace = true,
   bool boxed = false,
+  double ratio = AarastV3Media.feature,
   Iterable<ProviderCardFacts>? facts,
 }) =>
-    width / AarastV3Media.feature +
+    width / ratio +
     (boxed ? _boxedCardInsets.vertical : AarastV3Space.x2) +
     (facts == null
         ? providerFactLinesHeight(context, withPlace: withPlace)
@@ -630,8 +639,8 @@ double providerRowHeight(BuildContext context, {bool withPlace = true}) =>
       providerFactLinesHeight(context, withPlace: withPlace),
     );
 
-/// A shelf's card height: its picture, the gap, the lines of [facts] at
-/// its width.
+/// A shelf's card height: its 3:2 picture, the box's insets, the lines of
+/// [facts] at its width.
 double providerShelfCardHeight(
   BuildContext context, {
   bool withPlace = true,
@@ -640,6 +649,8 @@ double providerShelfCardHeight(
   context,
   width: providerShelfCardWidth(context),
   withPlace: withPlace,
+  boxed: true,
+  ratio: providerCardPhotoRatio,
   facts: facts,
 );
 
@@ -892,9 +903,11 @@ class ProviderRating extends StatelessWidget {
   }
 }
 
-/// The card's 4:3 picture with «مميز» on it: at the top start of a row's
-/// small picture, at the bottom start of a card's ([large]), where the
-/// heart ([topEnd]) and the comparison's box ([topStart]) leave it room.
+/// The card's picture ([ratio], 4:3 unless a directory card asks 3:2) with
+/// «مميز» on it: at the top start of a row's small picture, at the bottom
+/// start of a card's ([large]), where the heart ([topEnd]) and the
+/// comparison's box ([topStart]) leave it room. Without a photo, what
+/// stands in for it fills the same box.
 /// The one source order of a picture (REFINEMENT_SPEC 2.7): the work photo
 /// the server chose (outside the women's album), else the cover; else the
 /// logo whole in the middle of a quiet tint; else the initial. A picture
@@ -906,6 +919,7 @@ class ProviderCardPicture extends StatelessWidget {
     this.round = true,
     this.topEnd,
     this.topStart,
+    this.ratio = AarastV3Media.feature,
     super.key,
   });
 
@@ -919,12 +933,15 @@ class ProviderCardPicture extends StatelessWidget {
   final Widget? topEnd;
   final Widget? topStart;
 
+  /// Its width over its height.
+  final double ratio;
+
   @override
   Widget build(BuildContext context) {
     final topEnd = this.topEnd;
     final topStart = this.topStart;
     final picture = AspectRatio(
-      aspectRatio: AarastV3Media.feature,
+      aspectRatio: ratio,
       child: Stack(
         fit: StackFit.expand,
         children: [

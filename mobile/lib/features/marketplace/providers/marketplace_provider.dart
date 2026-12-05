@@ -274,6 +274,11 @@ abstract class _MarketplaceProviderCore extends ChangeNotifier
   /// it was asked: the shelves stay until a search's answer comes.
   bool get showsWholeDirectory => (_appliedQuery ?? _currentQuery()).browsing;
 
+  /// The shown page is one category, as it was asked, with no name typed
+  /// and no money item: its providers are full-width cards (D179); a search
+  /// and an item's list stay rows.
+  bool get showsOneCategory => (_appliedQuery ?? _currentQuery()).oneCategory;
+
   /// The shelves of the whole directory, in the catalog's order, each
   /// category this reader's plan shows that has someone under the filter.
   List<ProviderShelf> get shelves {
@@ -489,4 +494,8 @@ extension on _DirectoryQuery {
       categoryId == null &&
       intent == null &&
       sort == ProviderSort.best;
+
+  /// One category, in any order, with no name and no money item.
+  bool get oneCategory =>
+      search.isEmpty && categoryId != null && intent == null;
 }

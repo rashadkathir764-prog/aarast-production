@@ -1,9 +1,9 @@
 part of 'provider_marketplace_screen.dart';
 
 /// «الدليل» (REFINEMENT_SPEC 2.7): the title and the tabs scroll away, the
-/// search and the categories stay, then the count line and either one shelf
-/// per category (browsing everything) or the rows (a category, a search, a
-/// money item, an order picked by hand).
+/// search and the categories stay, then the count line and one shelf per
+/// category (browsing everything), full-width cards (a category, D179), or
+/// the rows (a search, a money item, an order picked by hand).
 extension _DirectoryView on _ProviderMarketplaceScreenState {
   Widget _directoryTab(ProviderMarketplaceProvider provider, Widget top) {
     return RefreshIndicator(
@@ -130,10 +130,40 @@ extension _DirectoryView on _ProviderMarketplaceScreenState {
           SliverToBoxAdapter(child: _shelfOf(provider, shelf)),
       ];
     }
+    final facts = [for (final item in shown) _facts(provider, item)];
+    // A chosen category (D179): its chips stay above, and each provider is
+    // the shelf's card at the page's full width, one under the other.
+    if (provider.showsOneCategory) {
+      return [
+        SliverPadding(
+          key: const ValueKey('providers-cards'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AarastV3Density.pageHorizontal,
+          ),
+          sliver: SliverList.separated(
+            itemCount: shown.length,
+            itemBuilder: (_, index) {
+              final item = shown[index];
+              return ProviderShelfCard(
+                key: Key('provider-marketplace-card-${item.id}'),
+                facts: facts[index],
+                boxed: true,
+                pictureRatio: providerCardPhotoRatio,
+                isFavorite: provider.favoriteProviderIds.contains(item.id),
+                onFavorite: () => _toggleFavorite(provider, item.id),
+                onOpen: () => _openProviderDetails(item.id),
+              );
+            },
+            separatorBuilder: (_, _) =>
+                const SizedBox(height: AarastV3Space.x3),
+          ),
+        ),
+        box(_loadMore(provider)),
+      ];
+    }
     // One height for the whole list, measured at the card's width: the
     // place line only when one of its rows has one, a second line for a
     // name, a price or a status only when one of them needs it.
-    final facts = [for (final item in shown) _facts(provider, item)];
     return [
       SliverLayoutBuilder(
         builder: (context, constraints) {
@@ -203,6 +233,8 @@ extension _DirectoryView on _ProviderMarketplaceScreenState {
           ProviderShelfCard(
             key: ValueKey('provider-shelf-${item.id}'),
             facts: facts[index],
+            boxed: true,
+            pictureRatio: providerCardPhotoRatio,
             isFavorite: provider.favoriteProviderIds.contains(item.id),
             onFavorite: () => _toggleFavorite(provider, item.id),
             onOpen: () => _openProviderDetails(item.id),
@@ -343,7 +375,8 @@ Widget _rowCard({
 
 /// A category's shelf while browsing everything: its name with its count,
 /// «عرض الكل», and its first providers sideways, running to the screen's
-/// edges.
+/// edges, each card three quarters of the screen so the next one peeks
+/// (D179).
 class _Shelf extends StatelessWidget {
   const _Shelf({
     required this.title,

@@ -209,7 +209,8 @@ void main() {
   ) async {
     await _pump(tester, _Marketplace(kind: 'فنانين وفرق'), hideAmounts: true);
 
-    expect(find.text('شاركهم بندك: ••••'), findsOneWidget);
+    // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+    expect(find.text('شاركهم بندك: •••••••'), findsOneWidget);
     expect(find.textContaining('500,000'), findsNothing);
   });
 

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/features/finance/data/finance_api.dart';
 import 'package:aarast_mobile/features/finance/providers/finance_provider.dart';
@@ -76,5 +78,53 @@ void main() {
     await tester.pump();
     expect(provider.amountsHidden, isFalse);
     semantics.dispose();
+  });
+
+  // EXPERIENCE §4 (B12): one mark for every hidden amount; the agreement
+  // picker's is in money_cost_action_picker_test, the items and the form's
+  // notes in money_items_tab_test.
+  test('one mark for a hidden amount everywhere', () {
+    expect(hiddenMoneyText, '•••••••');
+    final strays = <String>[];
+    for (final entity in Directory('lib').listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      for (final (index, line) in entity.readAsLinesSync().indexed) {
+        if (line.trimLeft().startsWith('//')) continue;
+        if (line.contains("'••••'") || line.contains(" ••••'")) {
+          strays.add('${entity.path}:${index + 1}');
+        }
+      }
+    }
+    expect(strays, isEmpty, reason: strays.join('\n'));
+  });
+
+  // D173 (B12): every amount is whole. No «1.3 مليون», no «450 ألف» is built
+  // anywhere in the app's code or words.
+  test('no compact money anywhere', () {
+    final compact = RegExp(
+      r'(\d|\$\{?[A-Za-z_][A-Za-z_0-9.()]*\}?)\s?(مليون|ملايين|ألف|آلاف)',
+    );
+    final found = <String>[];
+    final files = [
+      ...Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where(
+            (file) =>
+                file.path.endsWith('.dart') &&
+                // The amount said in words beside its field (a06, forms).
+                !file.path
+                    .replaceAll('\\', '/')
+                    .endsWith('utils/amount_words.dart'),
+          ),
+      ...Directory('lib/l10n/parts').listSync().whereType<File>(),
+    ];
+    for (final file in files) {
+      for (final (index, line) in file.readAsLinesSync().indexed) {
+        if (line.trimLeft().startsWith('//')) continue;
+        if (compact.hasMatch(line)) found.add('${file.path}:${index + 1}');
+      }
+    }
+    expect(found, isEmpty, reason: found.join('\n'));
   });
 }

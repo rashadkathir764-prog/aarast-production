@@ -660,8 +660,14 @@ class _MoneyItemRow extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: AarastV3Space.x2),
+                    // EXPERIENCE §4 (B12): hidden amounts stop the bar.
                     JourneyBar(
-                      value: paidRatio,
+                      value:
+                          context.select<FinanceProvider, bool>(
+                            (provider) => provider.amountsHidden,
+                          )
+                          ? 0
+                          : paidRatio,
                       color: muted
                           ? AarastV3Color.textFaint
                           : context.accent.primary,

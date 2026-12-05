@@ -81,9 +81,9 @@ Future<MoneyCostActionSelection?> showMoneyCostActionPicker(
                   color: context.accent.primary,
                   soft: context.accent.primarySoft,
                   title: cost.title,
-                  subtitle: hideAmounts
-                      ? 'بقي عليه مبلغ'
-                      : 'المتبقي ${fullMoneyParts(moneyValue(cost.remainingAmount), currencyCode: currency).plainText}',
+                  // EXPERIENCE §4 (B12): the number hidden, the line kept.
+                  subtitle:
+                      'المتبقي ${hideAmounts ? journeyHiddenAmount : fullMoneyParts(moneyValue(cost.remainingAmount), currencyCode: currency).plainText}',
                   trailing: const Icon(
                     LucideIcons.chevronLeft,
                     size: AarastV3Icon.md,

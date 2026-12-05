@@ -600,8 +600,12 @@ class _EstimateSheetState extends State<_EstimateSheet> {
     final value = _value;
     final typed = _controller.text.trim().isNotEmpty;
     final currency = currencyLabelAr(widget.currency);
-    String plain(num amount) => keepCurrencyOnLine(
-      fullMoneyParts(amount, currencyCode: widget.currency).plainText,
+    // EXPERIENCE §4 (B12): the sheet's lines hide their amounts too.
+    String plain(num amount) => shownMoney(
+      context,
+      keepCurrencyOnLine(
+        fullMoneyParts(amount, currencyCode: widget.currency).plainText,
+      ),
     );
     final budget = widget.budget == null ? null : moneyValue(widget.budget);
     final others = widget.othersExpected;

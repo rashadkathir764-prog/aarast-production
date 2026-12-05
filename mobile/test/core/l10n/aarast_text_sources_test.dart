@@ -76,6 +76,8 @@ const _dataFiles = {
 /// own sum and its «صرفت منه» line left.
 /// 2026-12-06 (D174 B5): the mahr's «needs a connection» reason left (it
 /// waits on the phone now); its deferred part's words are in money_tab.arb.
+/// 2026-12-06 (D174 B12): the agreement picker's «بقي عليه مبلغ» left; a
+/// hidden remainder keeps its line with the one mark.
 const _literalsLeft = 7209;
 
 void main() {

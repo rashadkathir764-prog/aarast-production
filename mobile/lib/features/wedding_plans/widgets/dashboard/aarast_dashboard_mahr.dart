@@ -111,7 +111,7 @@ class _MahrAgreementCard extends StatelessWidget {
         ? context.say('سلّمت', 'سلّمتِ')
         : context.say('استلمت', 'استلمتِ');
     final settled = hidden
-        ? '$verb ••••'
+        ? '$verb $journeyHiddenAmount'
         : '$verb ${mahrHomeWords(mahr.settled)} '
               'من ${mahrHomeWords(mahr.total)}';
     final rest = due == null ? null : 'المتبقي في ${formatArabicDayMonth(due)}';

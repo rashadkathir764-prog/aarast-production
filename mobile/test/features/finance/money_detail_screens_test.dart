@@ -657,7 +657,8 @@ void main() {
         provider: finance,
       );
 
-      expect(find.text('المتبقي كاملًا · ••••'), findsOneWidget);
+      // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+      expect(find.text('المتبقي كاملًا · •••••••'), findsOneWidget);
       // No figure is spelled; only the typed field keeps its currency label.
       expect(
         find.textContaining(RegExp(r'\d[\d,.]* *(ألف|مليون)? *ر\.ي')),
@@ -690,7 +691,8 @@ void main() {
         ),
       );
       expect(field.controller.text, isEmpty);
-      expect(find.text('المتفق · ••••'), findsOneWidget);
+      // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+      expect(find.text('المتفق · •••••••'), findsOneWidget);
       expect(find.textContaining('400'), findsNothing);
       expect(find.textContaining('ريال'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('payment-amount-due')));

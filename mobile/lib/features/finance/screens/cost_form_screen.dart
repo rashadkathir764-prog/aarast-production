@@ -31,6 +31,7 @@ import '../models/wedding_cost.dart';
 import '../providers/finance_provider.dart';
 import '../widgets/finance_write_access_block.dart';
 import '../widgets/money_input_formatter.dart';
+import '../widgets/money_widgets.dart' show shownMoney;
 
 part 'cost_form_screen.pieces.dart';
 part 'cost_form_screen.plan.dart';
@@ -707,7 +708,7 @@ class _CostFormScreenState extends State<CostFormScreen> {
                 ? context.say('اكتب كم دفعت', 'اكتبي كم دفعتِ')
                 : context.say('اكتب بكم اتفقت', 'اكتبي بكم اتفقتِ')
           : _editing && _total < paid
-          ? '${context.say('لا يكون أقل مما دفعته', 'لا يكون أقل مما دفعتِه')} (${fullMoneyParts(paid, currencyCode: context.read<FinanceProvider>().summary.currency).plainText})'
+          ? '${context.say('لا يكون أقل مما دفعته', 'لا يكون أقل مما دفعتِه')} (${shownMoney(context, fullMoneyParts(paid, currencyCode: context.read<FinanceProvider>().summary.currency).plainText)})'
           : null;
       _depositError = _editing
           ? null
@@ -794,8 +795,12 @@ class _CostFormScreenState extends State<CostFormScreen> {
 
   List<Widget> _duplicateGuards(FinanceProvider provider, String currency) {
     final open = _openAgreementsFor(provider);
-    String money(Object? value) => keepCurrencyOnLine(
-      fullMoneyParts(moneyValue(value), currencyCode: currency).plainText,
+    // EXPERIENCE §4 (B12): the form's notes hide their amounts too.
+    String money(Object? value) => shownMoney(
+      context,
+      keepCurrencyOnLine(
+        fullMoneyParts(moneyValue(value), currencyCode: currency).plainText,
+      ),
     );
     return [
       if (open.isNotEmpty)
@@ -868,8 +873,12 @@ class _CostFormScreenState extends State<CostFormScreen> {
         .firstOrNull;
     final estimate = item?.estimate;
     if (estimate == null) return const [];
-    String money(Object? value) => keepCurrencyOnLine(
-      fullMoneyParts(moneyValue(value), currencyCode: currency).plainText,
+    // EXPERIENCE §4 (B12): the question's amounts hide too.
+    String money(Object? value) => shownMoney(
+      context,
+      keepCurrencyOnLine(
+        fullMoneyParts(moneyValue(value), currencyCode: currency).plainText,
+      ),
     );
     final part = moneyValue(_coverPartController.text);
     final settles = part > 0 ? part : _total;

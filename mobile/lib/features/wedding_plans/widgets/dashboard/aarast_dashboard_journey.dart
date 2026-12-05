@@ -355,7 +355,7 @@ class _AfterWeddingHero extends StatelessWidget {
                             fit: BoxFit.scaleDown,
                             alignment: AlignmentDirectional.centerStart,
                             child: Text(
-                              hidden ? '••••' : left.number,
+                              hidden ? journeyHiddenAmount : left.number,
                               maxLines: 1,
                               style: JourneyType.of(
                                 JourneyType.count,

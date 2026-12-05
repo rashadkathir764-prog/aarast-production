@@ -192,9 +192,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('••••'), findsOneWidget);
+    // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+    expect(find.text('•••••••'), findsOneWidget);
     // D113: the one row's figures are hidden with the lead.
-    expect(find.text('الميزانية ••••'), findsOneWidget);
+    expect(find.text('الميزانية •••••••'), findsOneWidget);
     expect(find.textContaining('دفعت'), findsNothing);
     expect(find.text('500,000\u{00a0}ر.ي'), findsNothing);
     expect(find.text('500\u00a0ألف\u00a0ر.ي'), findsNothing);

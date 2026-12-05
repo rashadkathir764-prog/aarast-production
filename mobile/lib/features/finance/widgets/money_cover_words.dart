@@ -59,7 +59,7 @@ String moneyCoverFigure(
   required String currency,
   required bool hidden,
 }) => hidden
-    ? '••••'
+    ? journeyHiddenAmount
     : fullMoneyParts(moneyValue(value), currencyCode: currency).plainText;
 
 MoneyCoverTag moneyCoverTag(

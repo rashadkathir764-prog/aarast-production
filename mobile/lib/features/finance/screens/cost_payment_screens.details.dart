@@ -332,7 +332,7 @@ class _PaymentAmountCard extends StatelessWidget {
     );
     final value = moneyValue(payment.amount).abs().round();
     final amount = hidden
-        ? '••••'
+        ? journeyHiddenAmount
         : '${formatMoneyInputValue(value)} ${currencyLabelAr(currency)}';
     final struck = payment.isReversed || payment.isReversal;
 

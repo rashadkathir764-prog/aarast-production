@@ -219,8 +219,9 @@ void main() {
     await _pump(tester, finance: finance);
 
     expect(find.text('400,000\u00a0ر.ي'), findsNothing);
-    expect(find.text('••••'), findsOneWidget);
-    expect(find.text('•••• · 14 يناير'), findsOneWidget);
+    // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+    expect(find.text('•••••••'), findsOneWidget);
+    expect(find.text('••••••• · 14 يناير'), findsOneWidget);
   });
 }
 

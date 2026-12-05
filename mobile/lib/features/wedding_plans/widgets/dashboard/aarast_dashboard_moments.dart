@@ -180,7 +180,7 @@ class _TodayDue extends StatelessWidget {
               // One payment, written as the next step writes it: whole
               // (D173).
               amountsHidden
-                  ? '••••'
+                  ? journeyHiddenAmount
                   : fullMoneyParts(
                       dashboardAmount(due.amount) ?? 0,
                       currencyCode: currency,

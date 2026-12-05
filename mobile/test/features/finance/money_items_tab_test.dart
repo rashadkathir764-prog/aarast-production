@@ -303,6 +303,44 @@ String _said(WidgetTester tester, Finder of) => [
 ].join(' ');
 
 void main() {
+  // EXPERIENCE §4, Q10 (B12): «أخفِ المبالغ» leaves no number on the items,
+  // their bars stop, the verdict word stays; the expense form's note on an
+  // open agreement hides its amount too.
+  testWidgets('hidden amounts: the items and the form say no number', (
+    tester,
+  ) async {
+    final provider = await tester.runAsync(_plan);
+    provider!.toggleAmountsVisibility();
+    await _open(tester, provider);
+    await _items(tester);
+    final hero = find.byKey(const ValueKey('money-items-budget'));
+    final said = _said(tester, hero);
+    expect(said, contains('•••••••'));
+    expect(said, isNot(contains('3,000,000')));
+    expect(said, contains('تحت الميزانية'));
+    for (final bar in tester.widgetList<JourneyBar>(find.byType(JourneyBar))) {
+      expect(bar.value, 0, reason: 'a bar shares what the figures hide');
+    }
+    expect(find.textContaining('1,200,000'), findsNothing);
+
+    await _open(
+      tester,
+      provider,
+      at: AppRouter.moneyCostCreate(
+        _planId,
+        categoryId: 'c-hall',
+        expense: true,
+      ),
+    );
+    await _show(tester, find.byKey(const Key('cost-total-amount')));
+    await tester.enterText(find.byKey(const Key('cost-total-amount')), '50000');
+    await tester.pump();
+    final guard = find.byKey(const ValueKey('cost-guard-open-agreement'));
+    await _show(tester, guard);
+    expect(_said(tester, guard), contains('•••••••'));
+    expect(_said(tester, guard), isNot(contains('800,000')));
+  });
+
   group('«البنود»', () {
     testWidgets('the budget against the items: agreed, estimates, free', (
       tester,

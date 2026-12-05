@@ -321,8 +321,9 @@ void main() {
         hidden: true,
       );
 
-      expect(find.text('الميزانية ••••'), findsOneWidget);
-      expect(find.text('متاح منها ••••'), findsOneWidget);
+      // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+      expect(find.text('الميزانية •••••••'), findsOneWidget);
+      expect(find.text('متاح منها •••••••'), findsOneWidget);
       expect(find.textContaining('000'), findsNothing);
       expect(find.textContaining('مليون'), findsNothing);
     });
@@ -664,8 +665,9 @@ void main() {
         hidden: true,
       );
 
-      expect(inCard('الميزانية ••••'), findsOneWidget);
-      expect(inCard('متاح منها ••••'), findsOneWidget);
+      // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+      expect(inCard('الميزانية •••••••'), findsOneWidget);
+      expect(inCard('متاح منها •••••••'), findsOneWidget);
       expect(
         find.descendant(of: card, matching: find.textContaining('000')),
         findsNothing,
@@ -734,7 +736,8 @@ void main() {
       final card = find.byKey(const ValueKey('aarast-dashboard-mahr-card'));
       expect(card, findsOneWidget);
       expect(
-        find.descendant(of: card, matching: find.text('سلّمت ••••')),
+        // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+        find.descendant(of: card, matching: find.text('سلّمت •••••••')),
         findsOneWidget,
       );
       expect(find.textContaining('من 3,000,000'), findsNothing);
@@ -1036,7 +1039,8 @@ void main() {
         ),
       );
 
-      expect(inCard('منها المهر ••••'), findsOneWidget);
+      // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+      expect(inCard('منها المهر •••••••'), findsOneWidget);
       expect(
         find.descendant(of: card, matching: find.textContaining('000')),
         findsNothing,

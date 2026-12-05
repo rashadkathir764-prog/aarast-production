@@ -23,7 +23,7 @@ String _amount(BuildContext context, Object? value, String currency) {
   final hidden = context.select<FinanceProvider?, bool>(
     (provider) => provider?.amountsHidden ?? false,
   );
-  if (hidden) return '••••';
+  if (hidden) return journeyHiddenAmount;
   // Plain, not left-to-right isolated: inside Arabic text the isolated form
   // reads backwards («ر.ي 2,500,000»).
   return fullMoneyParts(moneyValue(value), currencyCode: currency).plainText;

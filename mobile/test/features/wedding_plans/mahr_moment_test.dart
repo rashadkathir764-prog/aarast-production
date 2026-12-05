@@ -106,7 +106,8 @@ void main() {
     await _pump(tester, finance);
 
     expect(find.text('2,000,000'), findsNothing);
-    expect(find.text('••••'), findsNWidgets(2));
+    // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+    expect(find.text('•••••••'), findsNWidgets(2));
     expect(find.textContaining('مليون'), findsNothing);
     expect(find.textContaining('ملايين'), findsNothing);
     expect(find.text('اكتمل هذا الجزء من عرسك، ألف مبروك.'), findsOneWidget);

@@ -502,7 +502,7 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
                 subtitle: unpaid == null
                     ? context.say('افتح المال', 'افتحي المال')
                     : hidden
-                    ? 'المتبقي للدفع ••••'
+                    ? 'المتبقي للدفع $journeyHiddenAmount'
                     : 'المتبقي للدفع ${fullMoneyParts(unpaid, currencyCode: summary.currency).plainText}',
                 trailing: const Icon(
                   LucideIcons.chevronLeft,

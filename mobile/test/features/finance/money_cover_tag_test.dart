@@ -80,9 +80,13 @@ void main() {
   });
 
   test('«أخفِ المبالغ» hides the tag\'s figure, and only then', () {
-    expect(moneyCoverFigure('250000', currency: 'YER', hidden: true), '••••');
+    // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+    expect(
+      moneyCoverFigure('250000', currency: 'YER', hidden: true),
+      '•••••••',
+    );
     final shown = moneyCoverFigure('250000', currency: 'YER', hidden: false);
-    expect(shown, isNot('••••'));
+    expect(shown, isNot('•••••••'));
     expect(shown, contains('250'));
   });
 }

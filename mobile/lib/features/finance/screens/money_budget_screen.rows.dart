@@ -172,8 +172,13 @@ class _AllocationRow extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AarastV3Space.x1),
+            // EXPERIENCE §4 (B12): hidden amounts stop the bar.
             JourneyBar(
-              value: total <= 0
+              value:
+                  total <= 0 ||
+                      context.select<FinanceProvider?, bool>(
+                        (provider) => provider?.amountsHidden ?? false,
+                      )
                   ? 0
                   : (share / total).clamp(0.0, 1.0).toDouble(),
               color: color,

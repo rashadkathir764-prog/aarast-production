@@ -4,7 +4,7 @@ String _plainAmount(BuildContext context, Object? value, String currency) {
   final hidden = context.select<FinanceProvider?, bool>(
     (provider) => provider?.amountsHidden ?? false,
   );
-  if (hidden) return '••••';
+  if (hidden) return hiddenMoneyText;
   // Critique م3: the agreement's page writes every amount whole, its
   // payments as their own pages do.
   return fullMoneyParts(moneyValue(value), currencyCode: currency).plainText;
@@ -58,7 +58,7 @@ class _CostAgreementCard extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
                         hidden
-                            ? '••••'
+                            ? hiddenMoneyText
                             // Whole, as the rest beside it (RA-MO-52): a
                             // stored 1500.50 read «1,501» over «1,500.5».
                             : fullMoneyParts(
@@ -110,8 +110,10 @@ class _CostAgreementCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AarastV3Space.x3),
+          // EXPERIENCE §4 (B12): hidden amounts stop the bar too; its share
+          // would tell what the figures hide.
           JourneyBar(
-            value: ratio,
+            value: hidden ? 0 : ratio,
             color: cost.isCancelled
                 ? AarastV3Color.textFaint
                 : context.accent.primary,

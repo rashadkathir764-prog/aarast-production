@@ -137,7 +137,7 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
     // together and add up (the lead, what is in hand, what was agreed and
     // paid), so each is whole with its currency (D173).
     String figure(double value) =>
-        amountsHidden ? '••••' : _sumFigure(value, currency);
+        amountsHidden ? journeyHiddenAmount : _sumFigure(value, currency);
     String amount(double value) => figure(value);
     String sumFigure(double value) => figure(value);
 

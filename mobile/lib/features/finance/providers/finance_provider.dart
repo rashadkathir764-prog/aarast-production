@@ -1,5 +1,7 @@
 import '../../../core/experience_v3/aarast_journey_profile.dart'
     show ReaderVoice;
+import '../../../core/experience_v3/aarast_journey_money_hero.dart'
+    show journeyHiddenAmount;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -16,8 +18,10 @@ import '../models/budget_category.dart';
 import '../models/money_summary.dart';
 import '../models/wedding_cost.dart';
 
-/// What an amount reads as while «أخفِ المبالغ» is on (G17).
-const hiddenMoneyText = '••••';
+/// What an amount reads as while «أخفِ المبالغ» is on (G17). Changed on
+/// purpose (EXPERIENCE §4, B12): the hero's one mark «•••••••» everywhere;
+/// every screen took its own «••••» before.
+const hiddenMoneyText = journeyHiddenAmount;
 
 class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
   FinanceProvider(

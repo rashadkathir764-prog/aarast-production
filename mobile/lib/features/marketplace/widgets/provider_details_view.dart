@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/l10n/aarast_text.dart';
+import '../../../core/maps/map_pin.dart';
 import '../../../core/media/aarast_network_image.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/widgets/aarast_pressable.dart';
@@ -1007,12 +1008,10 @@ class _LocationCard extends StatelessWidget {
   }
 }
 
-/// The phone's maps at his coordinates.
-Uri providerMapUri(double latitude, double longitude) => Uri.https(
-  'www.google.com',
-  '/maps/search/',
-  {'api': '1', 'query': '$latitude,$longitude'},
-);
+/// The phone's maps at his coordinates (D181): the one link to a picked
+/// place, the same an occasion's guests receive.
+Uri providerMapUri(double latitude, double longitude) =>
+    MapPin(latitude, longitude).mapUri;
 
 /// The summary (from six reviews up: the average and how the stars spread),
 /// the newest three, then «كل التقييمات (N)» and, past the first page,

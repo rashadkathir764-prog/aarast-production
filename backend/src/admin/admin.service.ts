@@ -145,7 +145,7 @@ export class AdminService {
     this.portfolio = new AdminPortfolioReview({ prisma, owners, notifications });
     this.profileChanges = new AdminProfileChangeReview({ prisma, owners, notifications });
     this.userDetails = new AdminUserDetails({ prisma, owners });
-    this.listing = new AdminProviderListing({ prisma, owners });
+    this.listing = new AdminProviderListing({ prisma, owners, notifications });
   }
 
   private readonly listing: AdminProviderListing;

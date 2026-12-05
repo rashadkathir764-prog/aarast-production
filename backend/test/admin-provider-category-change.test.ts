@@ -155,11 +155,16 @@ function categoryPrisma(options: {
   };
 }
 
-function service(prisma: any) {
+function service(prisma: any, notices: any[] = []) {
   return adminService(
     prisma,
     { disconnectUser: () => undefined } as any,
-    { createNotificationInTransaction: async () => null } as any,
+    {
+      createNotificationInTransaction: async (_tx: unknown, notice: any) => {
+        notices.push(notice);
+        return null;
+      },
+    } as any,
   );
 }
 
@@ -253,11 +258,49 @@ test("a suspended provider passed review, so his category can be changed too", a
 
 test("a listing with no account yet (V1 4.18) can be moved", async () => {
   const { prisma, writes } = categoryPrisma({ ownerId: null });
-  await service(prisma).changeProviderCategory(reviewer, "provider-1", {
+  const notices: any[] = [];
+  await service(prisma, notices).changeProviderCategory(reviewer, "provider-1", {
     categoryId: "category-2",
     reason: REASON,
   });
   assert.deepEqual(writes, [{ primaryCategoryId: "category-2" }]);
+  // No account, no one to tell.
+  assert.deepEqual(notices, []);
+});
+
+// D157: the provider is told his business now shows under the new category,
+// on the notice that opens his profile (as a decided change of his own
+// does). The reason is the team's record and stays in the audit log.
+test("the provider is told the category his business now shows under", async () => {
+  const { prisma } = categoryPrisma();
+  const notices: any[] = [];
+  await service(prisma, notices).changeProviderCategory(reviewer, "provider-1", {
+    categoryId: "category-2",
+    reason: REASON,
+  });
+  assert.equal(notices.length, 1);
+  const [notice] = notices;
+  assert.equal(notice.userId, "provider-owner");
+  assert.equal(notice.type, "PROVIDER_PROFILE_CHANGE_REVIEWED");
+  assert.equal(notice.title, "غيّرنا فئة نشاطك");
+  assert.equal(notice.body, "صار نشاطك في فئة «تصوير»، ويظهر للعرسان فيها.");
+  assert.equal(notice.routeTarget, "/provider/dashboard?tab=profile");
+  assert.equal(notice.entityType, "Provider");
+  assert.equal(notice.entityId, "provider-1");
+  assert.equal(notice.data.recipientAudience, "PROVIDER");
+  assert.ok(!JSON.stringify(notice).includes(REASON), "the reason stays with the team");
+});
+
+test("a refused change tells the provider nothing", async () => {
+  const { prisma } = categoryPrisma();
+  const notices: any[] = [];
+  await refusal(
+    service(prisma, notices).changeProviderCategory(reviewer, "provider-1", {
+      categoryId: "category-1",
+      reason: REASON,
+    }),
+  );
+  assert.deepEqual(notices, []);
 });
 
 test("an application still in review or refused is not moved here", async () => {

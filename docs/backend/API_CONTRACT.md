@@ -3859,7 +3859,10 @@ approved photos; the women's album «حفلات النساء» is read by a brid
   a category is decided first (`409 PROVIDER_CATEGORY_CHANGE_PENDING`); an
   administrator's own listing is `400 PROVIDER_OWN_LISTING`. Writes
   `primaryCategoryId` only, as an approved request does: his services stay
-  in their categories. The provider is not notified. Returns the provider
+  in their categories. The provider with an account is told
+  (`PROVIDER_PROFILE_CHANGE_REVIEWED`, opens his profile: «غيّرنا فئة
+  نشاطك», naming the new category; the reason stays in the audit log).
+  Returns the provider
   as `GET /admin/providers/:id`. Audited with the reason and `{ categoryId
   }` before and after.
 

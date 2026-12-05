@@ -112,3 +112,14 @@ export function profileChangeDecisionNotice(
     body: `لم يُنشر تعديل ${subject}، وبقي ملفك كما كان. السبب: ${reason ?? ''}`,
   };
 }
+
+/**
+ * D157: the team moved his business to another category. Said as the
+ * profile's other decisions are; the team's reason stays in the audit log.
+ */
+export function providerCategoryChangedNotice(categoryName: string): { title: string; body: string } {
+  return {
+    title: 'غيّرنا فئة نشاطك',
+    body: `صار نشاطك في فئة «${categoryName}»، ويظهر للعرسان فيها.`,
+  };
+}

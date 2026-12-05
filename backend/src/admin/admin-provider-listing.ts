@@ -4,11 +4,14 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { Prisma, ProviderStatus } from '@prisma/client';
+import { NotificationPriority, NotificationType, Prisma, ProviderStatus } from '@prisma/client';
 import { AuthenticatedUser } from '../modules/identity/public/identity-session.types';
 import { recordAdminAuditChange } from '../modules/backoffice/public/admin-audit-change';
+import { providerCategoryChangedNotice } from '../modules/marketplace/public/provider-profile-change';
+import type { NotificationsPort } from '../modules/notifications/public/notifications.port';
 import { runSerializableTransaction } from '../platform/database/serializable-transaction';
 import { PrismaService } from '../platform/database/prisma.service';
+import { noticeRoutes } from '../shared-kernel/routes/notification-routes';
 import { characterCount } from '../shared-kernel/text/text-length';
 import { toProviderResponse } from './admin.presenter';
 import type { AdminOwners } from './admin-owners';
@@ -21,6 +24,7 @@ import {
 export interface AdminProviderListingDependencies {
   prisma: PrismaService;
   owners: AdminOwners;
+  notifications: NotificationsPort;
 }
 
 /**
@@ -149,7 +153,30 @@ export class AdminProviderListing {
         { categoryId: before.primaryCategoryId },
         { categoryId: updated.primaryCategoryId },
       );
-      return owners.attachProviderDetail(tx, updated);
+      const detail = await owners.attachProviderDetail(tx, updated);
+      // D157: the provider is told where his business now shows. A listing
+      // with no account yet has no one to tell.
+      if (updated.userId) {
+        const { categories } = await owners.catalogNames(tx, [], [categoryId]);
+        const notice = providerCategoryChangedNotice(categories.get(categoryId) ?? '');
+        await this.deps.notifications.createNotificationInTransaction(tx, {
+          userId: updated.userId,
+          type: NotificationType.PROVIDER_PROFILE_CHANGE_REVIEWED,
+          priority: NotificationPriority.NORMAL,
+          title: notice.title,
+          body: notice.body,
+          entityType: 'Provider',
+          entityId: updated.id,
+          routeTarget: noticeRoutes.providerProfile(),
+          data: {
+            providerId: updated.id,
+            categoryId,
+            recipientAudience: 'PROVIDER',
+          },
+          dedupeKey: `provider-category:${updated.id}:${categoryId}:${updated.updatedAt.toISOString()}`,
+        });
+      }
+      return detail;
     });
     return toProviderResponse(provider);
   }

@@ -68,7 +68,8 @@ class _AccountContextEntryGateState extends State<AccountContextEntryGate> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _askingAgain = false;
-      unawaited(controller.refresh());
+      // The account's only plan found now opens as at sign-in (NEW-959).
+      unawaited(controller.refresh(allowInitialSingleContext: true));
     });
   }
 

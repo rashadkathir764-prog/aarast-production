@@ -344,7 +344,7 @@ class AarastBackButtonDispatcher extends RootBackButtonDispatcher {
     } else {
       _history.add(
         _ContextRouteEntry(
-          location: _currentLocation,
+          location: _placeOf(_currentLocation),
           contextKey: _currentContextKey,
         ),
       );
@@ -373,6 +373,20 @@ class AarastBackButtonDispatcher extends RootBackButtonDispatcher {
     _restoringHistory = false;
     _discardCurrentOnNextRoute = true;
     _tellSystemWhoHandlesBack();
+  }
+
+  /// Where back may return to from [location]. «/home?resume=…» is an ask
+  /// to go on to a page once, not a place: kept as it came, back reopened
+  /// home with the same ask and home sent the person on to that page again
+  /// (NEW-958, back from «انضم مزوّدًا» never left it).
+  static String _placeOf(String location) {
+    final uri = Uri.tryParse(location);
+    if (uri == null ||
+        uri.path != AppRouter.home ||
+        !uri.queryParameters.containsKey('resume')) {
+      return location;
+    }
+    return AppRouter.home;
   }
 
   static bool _isNavigationRoot(String path) {

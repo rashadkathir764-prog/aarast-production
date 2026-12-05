@@ -42,6 +42,21 @@ void main() {
     return controller;
   }
 
+  /// The server answers the read the entry asked for. The entry is taken
+  /// down first: the plan it opens is the whole app (its shell and data),
+  /// which this test does not build; what the read decided is read from the
+  /// controller.
+  Future<void> answerAway(
+    WidgetTester tester,
+    _ScriptedGateway gateway,
+    List<AccountContext> contexts,
+  ) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    gateway.answer(contexts);
+    await tester.pump();
+    await tester.pump();
+  }
+
   Widget gate(AccountContextController controller) {
     return ChangeNotifierProvider<AccountContextController>.value(
       value: controller,
@@ -67,10 +82,34 @@ void main() {
       expect(gateway.calls, 2);
       expect(find.byType(AarastScreenLoading), findsOneWidget);
 
-      gateway.answer([accountContext(role: AccountContextRole.owner)]);
-      await tester.pump();
-      await tester.pump();
+      await answerAway(tester, gateway, [
+        accountContext(role: AccountContextRole.owner),
+      ]);
       expect(controller.availableContexts, hasLength(1));
+    },
+  );
+
+  // NEW-959: the read asked again is the account's first read with a path,
+  // so its only plan opens by itself, as it does at sign-in; the chooser of
+  // one plan was shown instead.
+  testWidgets(
+    'the only plan found by the read asked again opens by itself',
+    (tester) async {
+      final gateway = _ScriptedGateway();
+      final controller = await readOnceAndFoundNoPath(gateway);
+
+      await tester.pumpWidget(gate(controller));
+      await tester.pump();
+      expect(gateway.calls, 2);
+      await answerAway(tester, gateway, [
+        accountContext(role: AccountContextRole.owner),
+      ]);
+
+      expect(controller.selectedContext?.role, AccountContextRole.owner);
+      expect(
+        resolveAccountContextEntry(controller),
+        AccountContextEntryState.planDashboard,
+      );
     },
   );
 

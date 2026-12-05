@@ -7,10 +7,10 @@ import {
 import { NotificationPriority, NotificationType, Prisma, ProviderStatus } from '@prisma/client';
 import { AuthenticatedUser } from '../modules/identity/public/identity-session.types';
 import { recordAdminAuditChange } from '../modules/backoffice/public/admin-audit-change';
-import { providerCategoryChangedNotice } from '../modules/marketplace/public/provider-profile-change';
 import type { NotificationsPort } from '../modules/notifications/public/notifications.port';
 import { runSerializableTransaction } from '../platform/database/serializable-transaction';
 import { PrismaService } from '../platform/database/prisma.service';
+import { PROVIDER_NOTICE_COPY } from '../shared-kernel/copy/provider-notices.ar';
 import { noticeRoutes } from '../shared-kernel/routes/notification-routes';
 import { characterCount } from '../shared-kernel/text/text-length';
 import { toProviderResponse } from './admin.presenter';
@@ -158,7 +158,7 @@ export class AdminProviderListing {
       // with no account yet has no one to tell.
       if (updated.userId) {
         const { categories } = await owners.catalogNames(tx, [], [categoryId]);
-        const notice = providerCategoryChangedNotice(categories.get(categoryId) ?? '');
+        const notice = PROVIDER_NOTICE_COPY.categoryChanged(categories.get(categoryId) ?? '');
         await this.deps.notifications.createNotificationInTransaction(tx, {
           userId: updated.userId,
           type: NotificationType.PROVIDER_PROFILE_CHANGE_REVIEWED,

@@ -13,6 +13,19 @@ export const CLIENT_CONTRACT_HEADER = 'x-aarast-contract';
 export const APP_UPDATE_REQUIRED = 'APP_UPDATE_REQUIRED';
 export const UPGRADE_REQUIRED_STATUS = 426;
 
+/**
+ * D174-3 (docs/project/money/MODEL.md R3): the first app contract that reads
+ * the money with two horizons. The money summary's `funding.shortfall` is
+ * what the money in hand lacks by the wedding (it was the deepest point with
+ * the promised money counted), its verdict may be NOTHING_DUE_BY_WEDDING,
+ * and `coverage.withoutPledges` / `withPledges` stop at the wedding day. An
+ * app below it would say the old meanings with the new numbers. The server's
+ * default floor stays 0: once the app built for this contract is in the
+ * store, the owner raises MIN_CLIENT_CONTRACT to it on the live server (a
+ * deploy step, docs/backend/API_CONTRACT.md «Money Summary»).
+ */
+export const MONEY_HORIZONS_CLIENT_CONTRACT = 2;
+
 /** The oldest app contract this server serves; 0 (the default) serves all. */
 export function minClientContract(
   environment: NodeJS.ProcessEnv = process.env,

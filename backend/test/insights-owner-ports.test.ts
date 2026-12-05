@@ -79,9 +79,15 @@ test('finance serves a plan\'s money picture and pending schedules, narrowed to 
       name === 'weddingCost.findMany' &&
       !(args as { where: Record<string, unknown> }).where.privateToUserId,
   );
+  // D174 (MODEL R1): and the cancelled agreements, for what was paid on them.
+  const cancelledWhere = (ids?: string[]) => ({
+    weddingPlanId: 'plan-1',
+    ...(ids ? { id: { in: ids } } : {}),
+    status: WeddingCostStatus.CANCELLED,
+  });
   assert.deepEqual(
     costReads.map(([, args]) => (args as { where: unknown }).where),
-    [costWhere(), costWhere(['cost-1'])],
+    [costWhere(), cancelledWhere(), costWhere(['cost-1']), cancelledWhere(['cost-1'])],
   );
   assert.deepEqual(
     pictureCalls
@@ -99,9 +105,12 @@ test('finance serves a plan\'s money picture and pending schedules, narrowed to 
   );
   assert.equal(pictureCalls.some(([name]) => name.startsWith('fundingSource.')), false);
   // RA-BE-53: a pending schedule leaves finance asking for what its cost still
-  // owes, so the read takes the cost's total and paid with its title.
+  // owes, so the read takes the cost's total and paid with its title; D171:
+  // and the mahr's deferred part, as its dates are its advance's.
   const scheduleInclude = {
-    weddingCost: { select: { title: true, totalAmount: true, paidAmount: true } },
+    weddingCost: {
+      select: { title: true, totalAmount: true, paidAmount: true, mahrDeferredAmount: true },
+    },
   };
   // A total order: two dates of one day made together read the same way
   // every time.
@@ -124,13 +133,26 @@ test('finance serves a plan\'s money picture and pending schedules, narrowed to 
 // one: each pending date took the agreement's whole rest on its own.
 test('finance: the pending dates of one agreement share what it still owes', async () => {
   const decimal = (value: string) => new Prisma.Decimal(value);
-  const hall = { title: 'القاعة', totalAmount: decimal('1000000'), paidAmount: decimal('700000') };
-  const photo = { title: 'التصوير', totalAmount: decimal('400000'), paidAmount: decimal('0') };
+  const hall = {
+    title: 'القاعة',
+    totalAmount: decimal('1000000'),
+    paidAmount: decimal('700000'),
+    mahrDeferredAmount: null,
+  };
+  const photo = {
+    title: 'التصوير',
+    totalAmount: decimal('400000'),
+    paidAmount: decimal('0'),
+    mahrDeferredAmount: null,
+  };
+  let created = 0;
   const schedule = (id: string, weddingCostId: string, amount: string, weddingCost: typeof hall) => ({
     id,
     weddingCostId,
     amount: decimal(amount),
     dueDate: new Date('2026-12-01T00:00:00.000Z'),
+    status: PaymentScheduleStatus.PENDING,
+    createdAt: new Date(Date.UTC(2026, 9, 1, 0, 0, (created += 1))),
     weddingCost,
   });
   const { client } = recorder({
@@ -143,13 +165,15 @@ test('finance: the pending dates of one agreement share what it still owes', asy
   });
   const pending = await new FinancePortService(catalogWithoutMoneyLinks)
     .listPendingPaymentSchedules(client, 'plan-1', null);
-  // 300 thousand is left on the hall: its first date asks for it, and the
-  // second, left with nothing, is no payment to make.
+  // 300 thousand is left on the hall, and one date left with nothing is no
+  // payment to make. Changed on purpose (D174, MODEL R2, critique L5): what
+  // was paid settled the earliest date first, so the excess comes off it
+  // and the later date asks for the 300 thousand (it was the first date).
   assert.deepEqual(
     pending.map((item) => [item.id, item.amount.toString(), item.weddingCost.title]),
     [
-      ['hall-1', '300000', 'القاعة'],
       ['photo-1', '250000', 'التصوير'],
+      ['hall-2', '300000', 'القاعة'],
     ],
   );
 });

@@ -32,8 +32,9 @@ test("RA-BE-53: «the next payment» in the money picture asks for what is left"
       ],
     },
     weddingCost: {
+      // No agreement was cancelled (D174, MODEL R1).
       findMany: async ({ where }: any) =>
-        where.privateToUserId
+        where.privateToUserId || where.status === "CANCELLED"
           ? []
           : [
               {

@@ -1933,18 +1933,78 @@ Privacy: funding is the plan owner's private money picture. A member, even
 with money rights, gets an empty list from `GET` and `404` from every write.
 The owner's `money-summary` adds `funding` (`total`, `received`, `pledged`,
 `spent` = what the owner's own money paid (`costs.paidByOwner`, c05 «صرفت»),
-`availableCash` = received − spent, never below 0 («معك»: a payment someone
-else made for the owner never leaves the owner's hands, D59; an owner who
-paid more than he recorded as received holds nothing, RA-BE-17),
-`shortfall` = what is left to pay less what is in hand less what is promised
-(the same, while he holds money, as every agreement less what others paid
-for the owner less every source; null once covered; paid + in hand +
-promised + shortfall make up every agreement), loan totals,
-`overdueLoanRepayments`, `overduePledges` (promises past their day),
-`nextLoanRepayment`) and
-the warnings `FUNDING_SHORTFALL` and `LOAN_REPAYMENT_OVERDUE`; a member's
-summary has `funding: null`. Account erasure deletes the plan's funding
-sources and, by cascade, their repayments.
+`availableCash` = received − spent − what his money paid on agreements
+cancelled since (`costs.paidOnCancelled`) − loanRepaid, never below 0 («معك»:
+a payment someone else made for the owner never leaves the owner's hands,
+D59, unless he answered «نفس المال», D174-6; an owner who paid more than he
+recorded as received holds nothing, RA-BE-17), `unrecordedSpend` = what it
+would be below 0 («سجّلت دفعات أكثر مما وصلك بـ», MODEL R1), `shortfall` =
+(contract 2, D174-3) `coverage.shortfall`: what the money in hand lacks by
+the wedding day, said with `SHORT` and `COVERED_IF_PLEDGES`, null otherwise
+(promised money is a condition, never in this figure), `loanDebt` = the
+received loans' planned repayments and what has no repayment plan yet
+(«سُلف تردّها», never added to what is on him), `loanUnplanned` = `[{
+sourceId, amount }]` per loan with no repayment plan («بلا مواعيد سداد», in
+no walk), loan totals, `overdueLoanRepayments`, `overduePledges` (promises
+past their day), `nextLoanRepayment`) and
+the warnings `FUNDING_SHORTFALL` (its amount `funding.shortfall`) and
+`LOAN_REPAYMENT_OVERDUE`; a member's summary has `funding: null`. Account
+erasure deletes the plan's funding sources and, by cascade, their repayments.
+
+**Contract 2: the money with two horizons (D174, docs/project/money/MODEL.md,
+BUILD_PLAN B2-B3).** The plan's wedding day (read from planning through
+`PlanReadPort`, `MoneyPictureQuery.weddingDate`) splits what is on the owner:
+
+- `obligations[].horizon`: `BY_WEDDING` (dated on or before the wedding day,
+  a late line counted today, or an agreement's undated rest),
+  `AFTER_WEDDING`, or `UNDATED_AFTER_WEDDING` (a debt after the wedding with
+  no day: the undated deferred mahr, a loan with no repayment plan; it enters
+  no walk). A new kind `MAHR_DEFERRED` is the mahr's deferred part (its id is
+  the agreement's with `-deferred`); payments settle the advance first.
+  Pending dates above what an agreement still owes come off the earliest
+  first (MODEL R2, L5), here and in the home's pending payments.
+- `outstanding.ownerByWedding` («عليك حتى العرس») and
+  `outstanding.ownerAfterWedding` («عليك بعد العرس»); `outstanding.owner`
+  stays «كل ما عليك».
+- `coverage.verdict` adds `NOTHING_DUE_BY_WEDDING` and follows MODEL R3's
+  order; `coverage` is present with `NOTHING_DUE` when nothing is on the
+  owner even before a source is recorded, and null with no source while
+  something is on him. `withoutPledges` and `withPledges` are the walk
+  through the wedding day (horizon A) without and with the promised money
+  that has a day to come; `afterWedding` goes on after it (horizon B). A
+  run's `firstShort` is «أول نقص»: its day (null: an undated rest, «قبل
+  العرس») and what the money lacks at the end of that day; each short names
+  its line's `kind`. New: `shortfall` (the money in hand's, as
+  `funding.shortfall`), `shortfallIfPledges` (with `SHORT`),
+  `afterWeddingShortfall` (the deepest point after the wedding when deeper
+  than before it, cumulative, with its day and line), `endBeforeWedding`
+  («يبقى معك بعد آخر دفعة قبل العرس», with `COVERED`), and
+  `estimates.shortfall` (Z: what the money in hand would lack by the wedding
+  if the wedding items' estimates left, `estimates.left`, were agreed;
+  `estimates.left` no longer holds the mahr's estimate). With no wedding day,
+  or one already passed, there is one horizon: every dated line is before it
+  (D185).
+- `budget.prepBudget` («ميزانية التجهيزات», never with the mahr; null while
+  the mahr inside the entered budget is not agreed, D170),
+  `budget.marriageBudget` («ميزانية الزواج»), `budget.unallocated` = the prep
+  budget less the allocations (null while it is unknown), `expected.prepLeft`
+  (the prep budget less the prep's expected cost; the `BUDGET_EXCEEDED`
+  warning reads it). `budget.remaining` and `expected.budgetLeft` stay for
+  apps before contract 2 and are deprecated.
+- `costs.paidOnCancelled`; `costs.paidByOwner` holds the payments answered
+  «نفس المال»; `costs.outstanding` is each agreement's rest, never below 0.
+- `duplicateSuspects`: `[{ sourceId, paymentId, amount }]` (owner only; see
+  «نفس المال أم مال آخر؟» under Cost Payments).
+- `mahr.deferred`: the groom's deferred part as agreed, `{ amount, dueDate }`,
+  or null.
+
+An app built before contract 2 reads `funding.shortfall` with its old
+meaning and drops the new verdict. **Owner deploy step:** once the app that
+sends `X-Aarast-Contract: 2` is in the store, set `MIN_CLIENT_CONTRACT=2` on
+the live server, so older apps are told to update (`426
+APP_UPDATE_REQUIRED`) instead of reading the new figures with the old words.
+The server's default stays 0 until then (`MONEY_HORIZONS_CLIENT_CONTRACT`,
+`backend/src/platform/http/client-contract.ts`).
 
 G40 (D57): every `categories[]` row carries `providerCategoryIds`, the active
 directory categories whose accepted offers are filed under that item, by the

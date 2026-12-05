@@ -77,10 +77,11 @@ async function nextSteps(fixture: Fixture) {
   const tables: Record<string, unknown> = {
     budgetCategory: { findMany: async () => categories },
     // Only the money picture's read selects the amounts; the private-cost
-    // and venue reads find nothing.
+    // and venue reads find nothing, and no agreement was cancelled (D174,
+    // MODEL R1).
     weddingCost: {
-      findMany: async (args: { select?: Record<string, unknown> }) =>
-        args?.select?.totalAmount ? costs : [],
+      findMany: async (args: { select?: Record<string, unknown>; where?: Record<string, unknown> }) =>
+        args?.select?.totalAmount && args?.where?.status !== 'CANCELLED' ? costs : [],
       count: async () => 0,
       findFirst: async () => null,
     },

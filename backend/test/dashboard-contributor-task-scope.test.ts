@@ -255,6 +255,8 @@ function dashboardFixture(input: {
   const weddingCost = {
     findMany: async ({ where }: any) =>
       (input.costs ?? [])
+        // These fixtures hold no cancelled agreement (D174, MODEL R1).
+        .filter(() => where.status !== "CANCELLED")
         .filter((cost) => !where.id?.in || where.id.in.includes(cost.id))
         // V1 checklist 4.10: the private-cost pre-filter, as the database
         // applies it (these fixtures hold no private cost).

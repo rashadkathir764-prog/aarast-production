@@ -99,7 +99,15 @@ test('B5: the mahr side follows the plan persona and its amounts stay within the
     remaining: '1000000',
     nextDueAt: due,
     complete: false,
+    // D171, D174-2: no deferred part agreed.
+    deferred: null,
   });
+  // D171: the deferred part as agreed, with its one day.
+  assert.deepEqual(
+    mahrPicture('PAYS', d(2_500_000), d(1_100_000), due, { amount: d(1_000_000), dueDate: null })
+      .deferred,
+    { amount: '1000000', dueDate: null },
+  );
   const done = mahrPicture('RECEIVES', d(3_000_000), d(3_000_000), due);
   assert.equal(done.complete, true);
   assert.equal(done.nextDueAt, null);

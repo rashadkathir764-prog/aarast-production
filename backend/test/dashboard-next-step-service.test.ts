@@ -131,9 +131,10 @@ async function summaryOf(fixture: Fixture) {
         if ('partyName' in where) {
           return [{ budgetCategoryId: 'item-band', partyName: 'فرقة الأفراح' }];
         }
-        // Only the money picture's read selects the amounts.
+        // Only the money picture's read selects the amounts; no agreement
+        // was cancelled (D174, MODEL R1).
         return (args as { select?: { totalAmount?: boolean } })?.select
-          ?.totalAmount
+          ?.totalAmount && where.status !== 'CANCELLED'
           ? pictureCosts
           : [];
       },

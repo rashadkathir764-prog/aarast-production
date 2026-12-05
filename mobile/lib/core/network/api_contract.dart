@@ -5,7 +5,12 @@ import 'package:flutter/foundation.dart';
 /// contract an older app relies on; the server then answers apps below its
 /// MIN_CLIENT_CONTRACT with 426 «حدّث التطبيق» instead of refusing their
 /// writes one by one.
-const int apiContractVersion = 1;
+///
+/// 2 (D174-3, backend `MONEY_HORIZONS_CLIENT_CONTRACT`): the money with two
+/// horizons. `funding.shortfall` is what the money in hand lacks by the
+/// wedding, the verdict may be «لا شيء عليك حتى العرس», and the coverage's
+/// walks stop at the wedding day.
+const int apiContractVersion = 2;
 
 /// The header that carries [apiContractVersion].
 const String apiContractHeader = 'X-Aarast-Contract';

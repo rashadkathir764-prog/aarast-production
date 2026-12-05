@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/network/server_reachability.dart';
 import 'package:aarast_mobile/core/session/safe_user.dart';
 import 'package:aarast_mobile/core/storage/auth_storage.dart';
 import 'package:aarast_mobile/core/utils/app_clock.dart';
@@ -79,9 +80,34 @@ void main() {
     expect(adapter.storage.readUser(), isNull);
     expect(await adapter.storage.readRefreshToken(), isNull);
   });
+
+  // NEW-960: the trade waits a second and a half, a sign-out's own budget,
+  // not the server's. Missing it on a slow network said «تأخر الرد» to the
+  // whole app, as if the server were out of reach.
+  test('a trade past its short wait does not say the server is out of reach',
+      () async {
+    final reachability = ServerReachability();
+    final said = <bool>[];
+    reachability.addListener(() => said.add(reachability.reachable));
+
+    final adapter = await _signOut(
+      _token(_now.subtract(const Duration(minutes: 40))),
+      refreshTimesOut: true,
+      reachability: reachability,
+    );
+
+    expect(adapter.paths, ['/api/v1/auth/refresh', '/api/v1/auth/logout']);
+    expect(said, isNot(contains(false)));
+    expect(reachability.reachable, isTrue);
+  });
 }
 
-Future<_Adapter> _signOut(String accessToken, {int refreshStatus = 200}) async {
+Future<_Adapter> _signOut(
+  String accessToken, {
+  int refreshStatus = 200,
+  bool refreshTimesOut = false,
+  ServerReachability? reachability,
+}) async {
   SharedPreferences.setMockInitialValues({});
   final storage = AuthStorage(await SharedPreferences.getInstance());
   await storage.saveSession(
@@ -94,18 +120,30 @@ Future<_Adapter> _signOut(String accessToken, {int refreshStatus = 200}) async {
       status: 'ACTIVE',
     ),
   );
-  final api = ApiClient(tokenProvider: storage.readAccessToken);
-  final adapter = _Adapter(storage, refreshStatus: refreshStatus);
+  final api = ApiClient(
+    tokenProvider: storage.readAccessToken,
+    reachability: reachability,
+  );
+  final adapter = _Adapter(
+    storage,
+    refreshStatus: refreshStatus,
+    refreshTimesOut: refreshTimesOut,
+  );
   api.dio.httpClientAdapter = adapter;
   await AuthRepository(api, storage).logout();
   return adapter;
 }
 
 class _Adapter implements HttpClientAdapter {
-  _Adapter(this.storage, {required this.refreshStatus});
+  _Adapter(
+    this.storage, {
+    required this.refreshStatus,
+    this.refreshTimesOut = false,
+  });
 
   final AuthStorage storage;
   final int refreshStatus;
+  final bool refreshTimesOut;
   final List<RequestOptions> requests = [];
 
   List<String> get paths => [for (final r in requests) r.path];
@@ -118,6 +156,12 @@ class _Adapter implements HttpClientAdapter {
   ) async {
     requests.add(options);
     if (options.path == '/api/v1/auth/refresh') {
+      if (refreshTimesOut) {
+        throw DioException.receiveTimeout(
+          timeout: options.receiveTimeout ?? Duration.zero,
+          requestOptions: options,
+        );
+      }
       if (refreshStatus != 200) {
         return _json({'message': 'Unauthorized'}, refreshStatus);
       }

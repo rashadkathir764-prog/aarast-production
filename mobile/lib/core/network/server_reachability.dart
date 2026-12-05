@@ -171,13 +171,23 @@ class ServerReachability extends ChangeNotifier {
   int _answers = 0;
   static const _answersAtSendKey = 'aarast_reachability_answers_at_send';
 
+  /// The request waits less than the server is usually given to answer.
+  static const _shortWaitKey = 'aarast_reachability_short_wait';
+
   bool get reachable => _reachable;
   ReachabilityFailure? get lastFailure => _lastFailure;
   DateTime? get lastReachedAt => _lastReachedAt;
 
-  /// A request leaves for the server now.
-  void noteSent(RequestOptions options) {
+  /// A request leaves for the server now. [usualWait] is how long the
+  /// server is usually given to answer; a request given less (a sign-out's
+  /// own second and a half) that misses its wait has missed its own budget,
+  /// not found the server out of reach (NEW-960).
+  void noteSent(RequestOptions options, {Duration? usualWait}) {
     options.extra[_answersAtSendKey] = _answers;
+    final wait = options.receiveTimeout;
+    if (usualWait != null && wait != null && wait < usualWait) {
+      options.extra[_shortWaitKey] = true;
+    }
   }
 
   /// The server answered (even with an error): the transport works.
@@ -191,10 +201,8 @@ class ServerReachability extends ChangeNotifier {
 
   void noteFailure(ReachabilityFailure failure) {
     _lastFailure = failure;
-    final changed = _reachable;
     _reachable = false;
     notifyListeners();
-    if (!changed) return;
   }
 
   /// Reads one request outcome: answered, or failed in transport.
@@ -212,10 +220,16 @@ class ServerReachability extends ChangeNotifier {
       detail: error.error?.toString() ?? error.message,
     );
     final answersAtSend = error.requestOptions.extra[_answersAtSendKey];
-    if (answersAtSend is int && _answers > answersAtSend) {
-      // The server answered another request after this one left, so this
-      // failure is the request's own (a slow route, one lost connection),
-      // not the server out of reach. It stays in the connection report.
+    final missedShortWait =
+        cause == ReachabilityCause.timeout &&
+        error.requestOptions.extra[_shortWaitKey] == true;
+    if (missedShortWait ||
+        (answersAtSend is int && _answers > answersAtSend)) {
+      // The server answered another request after this one left, or the
+      // request missed a wait shorter than the server is usually given, so
+      // this failure is the request's own (a slow route, one lost
+      // connection, its own budget), not the server out of reach. It stays
+      // in the connection report.
       _lastFailure = failure;
       notifyListeners();
       return;

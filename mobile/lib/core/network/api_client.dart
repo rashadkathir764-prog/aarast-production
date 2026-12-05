@@ -107,7 +107,10 @@ class ApiClient {
             options.headers['Authorization'] = 'Bearer $token';
           }
           _logRequest(options);
-          _reachability?.noteSent(options);
+          _reachability?.noteSent(
+            options,
+            usualWait: dio.options.receiveTimeout,
+          );
           handler.next(options);
         },
         onResponse: (response, handler) {

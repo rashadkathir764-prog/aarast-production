@@ -10,6 +10,7 @@ import {
   contributorKey,
   familyContributions,
 } from "../src/modules/finance/domain/family-contributions-policy";
+import { composeMoneyPlan } from "../src/modules/finance/domain/money-plan-policy";
 import {
   type Obligation,
   type TimelineCost,
@@ -210,9 +211,35 @@ test("RA-BE-53: dates of one agreement never ask together for more than it owes"
     schedule({ id: "a", weddingCostId: "hall", amount: d("150000"), dueDate: day("2026-12-01") }),
     schedule({ id: "paid", weddingCostId: "hall", amount: d("50000"), status: "PAID" }),
   ]);
-  assert.equal(s(open.get("a")), "150000");
-  assert.equal(s(open.get("b")), "50000");
+  // Changed on purpose (D174, MODEL R2, critique L5): what was paid settles
+  // the earliest date first, so the excess comes off it (it was 150,000 and
+  // 50,000, the latest date cut).
+  assert.equal(s(open.get("a")), "0");
+  assert.equal(s(open.get("b")), "200000");
   assert.equal(open.has("paid"), false);
+});
+
+test("D174 F14: schedules above the remainder are capped, earliest first", () => {
+  // ACCEPTANCE F14: 1,000,000 with two dates of 500,000 (10 and 20 January)
+  // and 300,000 paid with no date: the walk takes 200,000 on the 10th and
+  // 500,000 on the 20th, 700,000 in all.
+  const lines = listObligations({
+    today: TODAY,
+    zero: ZERO,
+    costs: [cost({ id: "hall", totalAmount: d("1000000"), paid: d("300000") })],
+    schedules: [
+      schedule({ id: "jan10", weddingCostId: "hall", amount: d("500000"), dueDate: day("2027-01-10") }),
+      schedule({ id: "jan20", weddingCostId: "hall", amount: d("500000"), dueDate: day("2027-01-20") }),
+    ],
+    sources: null,
+  });
+  assert.deepEqual(
+    lines.map((line) => [line.id, s(line.amount)]),
+    [
+      ["jan10", "200000"],
+      ["jan20", "500000"],
+    ],
+  );
 });
 
 test("D102: the obligations list every pending date, the undated rest, and the owner's loans", () => {
@@ -355,6 +382,9 @@ const ob = (over: Partial<Obligation> & { id: string; amount: Prisma.Decimal }):
   payerName: null,
   ownerMoney: true,
   mahr: false,
+  // D174-1: these plans have no wedding day, so every line is before it
+  // (one horizon, F7 in D186); a loan with no repayment day is after it.
+  horizon: over.kind === "LOAN_UNPLANNED" ? "UNDATED_AFTER_WEDDING" : "BY_WEDDING",
   ...over,
 });
 
@@ -367,12 +397,12 @@ test("D103: enough in total but late: the shortfall is on the day it falls", () 
     obligations: [ob({ id: "hall", amount: d("1500000"), dueDate: day("2026-12-01") })],
     sources: [source({ id: "father", status: "PLEDGED", amount: d("1000000"), expectedAt: day("2026-12-10") })],
   });
-  assert.equal(riyadhDay(c.withPledges.firstShort?.date as Date), "2026-12-01");
-  assert.equal(s(c.withPledges.firstShort?.amount), "500000");
-  assert.equal(s(c.withPledges.end), "500000");
-  assert.equal(s(c.withoutPledges.end), "-500000");
+  assert.equal(riyadhDay(c.pledgeA.firstShort?.date as Date), "2026-12-01");
+  assert.equal(s(c.pledgeA.firstShort?.amount), "500000");
+  assert.equal(s(c.pledgeA.end), "500000");
+  assert.equal(s(c.horizonA.end), "-500000");
   // What would bridge it: 500,000 on 1 December.
-  assert.equal(s(c.withPledges.deepest?.amount), "500000");
+  assert.equal(s(c.pledgeA.deepest?.amount), "500000");
 });
 
 test("D103: the deepest dip is what is needed, not the first one", () => {
@@ -385,10 +415,10 @@ test("D103: the deepest dip is what is needed, not the first one", () => {
     ],
     sources: [],
   });
-  assert.equal(s(c.withPledges.firstShort?.amount), "500000");
-  assert.equal(c.withPledges.deepest?.id, "food");
-  assert.equal(s(c.withPledges.deepest?.amount), "1500000");
-  assert.equal(s(c.withPledges.end), "-1500000");
+  assert.equal(s(c.pledgeA.firstShort?.amount), "500000");
+  assert.equal(c.pledgeA.deepest?.id, "food");
+  assert.equal(s(c.pledgeA.deepest?.amount), "1500000");
+  assert.equal(s(c.pledgeA.end), "-1500000");
 });
 
 // TEST-07: a date that falls today is due today: neither late nor overdue.
@@ -417,7 +447,7 @@ test("D102, D103: a payment due today is not overdue and not late; yesterday's i
     ],
     sources: [],
   });
-  const steps = new Map(c.withPledges.steps.map((step) => [step.id, step]));
+  const steps = new Map(c.pledgeA.steps.map((step) => [step.id, step]));
   assert.equal(steps.get("today")?.late, false);
   assert.equal(steps.get("yesterday")?.late, true);
   // A late line is counted on today, as is today's own.
@@ -432,10 +462,10 @@ test("D103: a pledge on time covers; without it the day it falls short is named"
     obligations: [ob({ id: "hall", amount: d("1500000"), dueDate: day("2026-12-20") })],
     sources: [source({ id: "father", status: "PLEDGED", amount: d("1000000"), expectedAt: day("2026-12-10") })],
   });
-  assert.equal(c.withPledges.firstShort, null);
-  assert.equal(s(c.withPledges.end), "500000");
-  assert.equal(riyadhDay(c.withoutPledges.firstShort?.date as Date), "2026-12-20");
-  assert.equal(s(c.withoutPledges.firstShort?.amount), "500000");
+  assert.equal(c.pledgeA.firstShort, null);
+  assert.equal(s(c.pledgeA.end), "500000");
+  assert.equal(riyadhDay(c.horizonA.firstShort?.date as Date), "2026-12-20");
+  assert.equal(s(c.horizonA.firstShort?.amount), "500000");
   assert.deepEqual(c.pledgesCounted.map((p) => p.id), ["father"]);
 });
 
@@ -446,8 +476,8 @@ test("D103: on one day, what goes out is counted before what comes in", () => {
     obligations: [ob({ id: "hall", amount: d("100"), dueDate: day("2026-12-01") })],
     sources: [source({ id: "p", status: "PLEDGED", amount: d("100"), expectedAt: day("2026-12-01") })],
   });
-  assert.equal(s(c.withPledges.firstShort?.amount), "100");
-  assert.equal(s(c.withPledges.end), "0");
+  assert.equal(s(c.pledgeA.firstShort?.amount), "100");
+  assert.equal(s(c.pledgeA.end), "0");
 });
 
 test("D103: a pledge with no day, or one whose day passed, is not counted", () => {
@@ -463,7 +493,7 @@ test("D103: a pledge with no day, or one whose day passed, is not counted", () =
   });
   assert.deepEqual(c.pledgesIgnored.map((p) => [p.id, p.reason]), [["nodate", "NO_DATE"], ["late", "LATE"]]);
   assert.deepEqual(c.pledgesCounted.map((p) => p.id), ["today"]);
-  assert.equal(s(c.withPledges.end), "-350");
+  assert.equal(s(c.pledgeA.end), "-350");
 });
 
 test("D103: the family's share is not on the owner; the mahr and his loans are", () => {
@@ -482,12 +512,12 @@ test("D103: the family's share is not on the owner; the mahr and his loans are",
   assert.equal(s(c.undated), "200");
   assert.equal(c.hasLoan, true);
   assert.equal(riyadhDay(c.lastDate as Date), "2027-01-01");
-  assert.deepEqual(c.withPledges.steps.map((x) => [x.kind, x.id, s(x.balance)]), [
+  assert.deepEqual(c.pledgeA.steps.map((x) => [x.kind, x.id, s(x.balance)]), [
     ["MAHR", "mahr", "600"],
     ["LOAN_REPAYMENT", "r", "300"],
     ["UNDATED", "rest", "100"],
   ]);
-  assert.equal(c.withPledges.firstShort, null);
+  assert.equal(c.pledgeA.firstShort, null);
 });
 
 test("D103: a late line counts today, and says it was late", () => {
@@ -497,10 +527,10 @@ test("D103: a late line counts today, and says it was late", () => {
     obligations: [ob({ id: "late", amount: d("300"), dueDate: day("2026-10-01"), isOverdue: true })],
     sources: [],
   });
-  const [step] = c.withPledges.steps;
+  const [step] = c.pledgeA.steps;
   assert.equal(step.late, true);
   assert.equal(riyadhDay(step.date as Date), "2026-11-09");
-  assert.equal(s(c.withPledges.firstShort?.amount), "200");
+  assert.equal(s(c.pledgeA.firstShort?.amount), "200");
 });
 
 test("D103: a promised loan, when counted, brings its repayments with it", () => {
@@ -519,8 +549,8 @@ test("D103: a promised loan, when counted, brings its repayments with it", () =>
       }),
     ],
   });
-  assert.equal(c.withPledges.firstShort?.id, "r");
-  assert.equal(s(c.withPledges.end), "-800");
+  assert.equal(c.pledgeA.firstShort?.id, "r");
+  assert.equal(s(c.pledgeA.end), "-800");
   // Not owed while it has not arrived (G33): no loan in what is on him now.
   assert.equal(c.hasLoan, false);
 });
@@ -566,9 +596,8 @@ test("RA-BE-115: a shortfall is said only with the verdict that the money falls 
     ],
   });
   assert.equal(coverageVerdict(c), "COVERED");
-  assert.equal(s(c.withPledges.deepest?.amount), "200");
+  assert.equal(s(c.pledgeA.deepest?.amount), "200");
   assert.equal(coverageShortfall(c), null);
-  // Short: the deepest with the promised money counted (D103).
   const short = coverageOf({
     cash: d("600"),
     today: TODAY,
@@ -576,14 +605,190 @@ test("RA-BE-115: a shortfall is said only with the verdict that the money falls 
     sources: [source({ id: "p", status: "PLEDGED", amount: d("300"), expectedAt: day("2026-12-10") })],
   });
   assert.equal(coverageVerdict(short), "SHORT");
-  assert.equal(s(coverageShortfall(short)), "100");
+  // Changed on purpose (D174-3): «ينقصك» is the money in hand's, 400; with
+  // the promised money it would be 100, said as a condition (it was 100).
+  assert.equal(s(coverageShortfall(short)), "400");
+  assert.equal(s(short.shortfallIfPledges), "100");
+});
+
+// ---------------------------------------------------- D174 B2 (MODEL R2, R3)
+// The two horizons and «ينقصك» from the money in hand. The numbers are the
+// oracle's (docs/project/money/ACCEPTANCE.md, F2-F5, F14, F15).
+
+const WEDDING = day("2027-01-21");
+const ORACLE_TODAY = day("2026-12-04");
+
+/** The groom's mahr agreement with its deferred part (S4a, S4b). */
+function mahrPlan(deferredDue: string | null, cash: string) {
+  const lines = listObligations({
+    today: ORACLE_TODAY,
+    zero: ZERO,
+    weddingDate: WEDDING,
+    costs: [
+      cost({
+        id: "mahr",
+        totalAmount: d("3000000"),
+        paid: d("1500000"),
+        mahr: true,
+        mahrDeferred: { amount: d("1000000"), dueDate: deferredDue ? day(deferredDue) : null },
+      }),
+    ],
+    schedules: [schedule({ id: "advance", weddingCostId: "mahr", amount: d("500000"), dueDate: day("2027-01-15") })],
+    sources: null,
+  });
+  return {
+    lines,
+    coverage: coverageOf({ cash: d(cash), today: ORACLE_TODAY, weddingDate: WEDDING, obligations: lines, sources: [] }),
+  };
+}
+
+test("S4a deferred before the wedding is in the verdict", () => {
+  const { lines, coverage } = mahrPlan("2027-01-10", "500000");
+  assert.deepEqual(
+    lines.map((line) => [line.kind, s(line.amount), line.horizon]),
+    [
+      ["MAHR_DEFERRED", "1000000", "BY_WEDDING"],
+      ["DUE", "500000", "BY_WEDDING"],
+    ],
+  );
+  assert.equal(coverage.verdict, "SHORT");
+  assert.equal(s(coverage.shortfall), "1000000");
+  // «أول نقص 500,000 في 10 يناير، عند مؤخّر المهر».
+  assert.equal(riyadhDay(coverage.horizonA.firstShort?.date as Date), "2027-01-10");
+  assert.equal(s(coverage.horizonA.firstShort?.amount), "500000");
+  assert.equal(coverage.horizonA.firstShort?.kind, "MAHR_DEFERRED");
+});
+
+test("S4b deferred after the wedding", () => {
+  const { lines, coverage } = mahrPlan("2028-06-01", "500000");
+  assert.equal(lines.find((line) => line.kind === "MAHR_DEFERRED")?.horizon, "AFTER_WEDDING");
+  assert.equal(coverage.verdict, "COVERED");
+  assert.equal(s(coverage.endBeforeWedding), "0");
+  assert.equal(s(coverage.afterWeddingShortfall?.amount), "1000000");
+  assert.equal(riyadhDay(coverage.afterWeddingShortfall?.date as Date), "2028-06-01");
+});
+
+test("S3 undated deferred mahr is not in the verdict, until it has a day before the wedding", () => {
+  // BUILD_PLAN risk 3: the deferred part with no day enters no walk; once it
+  // is given a day before the wedding it is in the verdict at once.
+  const undated = mahrPlan(null, "500000");
+  assert.equal(
+    undated.lines.find((line) => line.kind === "MAHR_DEFERRED")?.horizon,
+    "UNDATED_AFTER_WEDDING",
+  );
+  assert.equal(undated.coverage.verdict, "COVERED");
+  assert.equal(undated.coverage.afterWeddingShortfall, null);
+  assert.equal(mahrPlan("2027-01-20", "500000").coverage.verdict, "SHORT");
+});
+
+test("same-day pledge does not cover the payment", () => {
+  // BUILD_PLAN risk 2: what goes out is counted before what comes in.
+  const c = coverageOf({
+    cash: d("0"),
+    today: ORACLE_TODAY,
+    weddingDate: WEDDING,
+    obligations: [ob({ id: "hall", amount: d("100"), dueDate: day("2027-01-10") })],
+    sources: [source({ id: "p", status: "PLEDGED", amount: d("100"), expectedAt: day("2027-01-10") })],
+  });
+  assert.equal(c.verdict, "SHORT");
+  assert.equal(s(c.shortfall), "100");
+});
+
+test("S6 undated rest is short before the wedding", () => {
+  const c = coverageOf({
+    cash: d("200000"),
+    today: ORACLE_TODAY,
+    weddingDate: WEDDING,
+    obligations: [ob({ id: "photo", kind: "UNDATED", amount: d("600000") })],
+    sources: [],
+  });
+  assert.equal(c.verdict, "SHORT");
+  // No day is made up: «قبل العرس».
+  assert.equal(c.horizonA.firstShort?.date, null);
+  assert.equal(s(c.horizonA.firstShort?.amount), "400000");
+});
+
+test("F7 (D186): no wedding day, or one passed, has one horizon", () => {
+  const lines = (weddingDate: Date | null, today: Date) =>
+    listObligations({
+      today,
+      zero: ZERO,
+      weddingDate,
+      costs: [cost({ id: "hall", totalAmount: d("1000") })],
+      schedules: [schedule({ id: "later", weddingCostId: "hall", amount: d("1000"), dueDate: day("2028-06-01") })],
+      sources: null,
+    });
+  assert.equal(lines(WEDDING, ORACLE_TODAY)[0].horizon, "AFTER_WEDDING");
+  assert.equal(lines(null, ORACLE_TODAY)[0].horizon, "BY_WEDDING");
+  assert.equal(lines(WEDDING, day("2027-02-01"))[0].horizon, "BY_WEDDING");
+  // On the wedding day itself, the walk still stops at it.
+  assert.equal(lines(WEDDING, WEDDING)[0].horizon, "AFTER_WEDDING");
+});
+
+test("verdict precedence (F15)", () => {
+  const plan = (input: {
+    costs: Parameters<typeof composeMoneyPlan>[0]["costs"];
+    schedules?: TimelineSchedule[];
+    sources: Parameters<typeof composeMoneyPlan>[0]["sources"];
+  }) =>
+    composeMoneyPlan({
+      today: ORACLE_TODAY,
+      zero: ZERO,
+      weddingDate: WEDDING,
+      budget: null,
+      mahrPays: true,
+      items: [{ id: "cat", kind: "WEDDING", allocatedAmount: null, estimatedAmount: null, notNeeded: false }],
+      schedules: input.schedules ?? [],
+      costs: input.costs,
+      sources: input.sources,
+    }).coverage;
+  // The family pays everything, no source, nothing on him: «لا شيء عليك»,
+  // not «سجّل من أين مالك».
+  assert.equal(
+    plan({
+      costs: [{ ...cost({ id: "gold", totalAmount: d("1000000"), payer: "FAMILY", ownerMoney: false }) }],
+      sources: [],
+    })?.verdict,
+    "NOTHING_DUE",
+  );
+  // Something on him and no source: no verdict.
+  assert.equal(plan({ costs: [cost({ id: "hall", totalAmount: d("500000") })], sources: [] }), null);
+  // A promise alone of 1,000,000 (16 January), 500,000 on him (18 January).
+  assert.equal(
+    plan({
+      costs: [cost({ id: "hall", totalAmount: d("500000") })],
+      schedules: [schedule({ id: "h", weddingCostId: "hall", amount: d("500000"), dueDate: day("2027-01-18") })],
+      sources: [{ ...source({ id: "p", status: "PLEDGED", amount: d("1000000"), expectedAt: day("2027-01-16") }), contributorName: null }],
+    })?.verdict,
+    "COVERED_IF_PLEDGES",
+  );
+  // A loan of 300,000 arrived, 200,000 of it paid a whole agreement (100,000
+  // left), its 300,000 repayment on 1 January: short by 200,000 from that
+  // day, not «لا شيء عليك حتى العرس».
+  const loan = plan({
+    costs: [cost({ id: "suit", totalAmount: d("200000"), paid: d("200000") })],
+    sources: [
+      {
+        ...source({
+          id: "loan",
+          kind: "LOAN",
+          amount: d("300000"),
+          repayments: [{ id: "r", amount: d("300000"), dueDate: day("2027-01-01"), status: "PLANNED", note: null }],
+        }),
+        contributorName: null,
+      },
+    ],
+  });
+  assert.equal(loan?.verdict, "SHORT");
+  assert.equal(s(loan?.shortfall), "200000");
+  assert.equal(riyadhDay(loan?.horizonA.firstShort?.date as Date), "2027-01-01");
 });
 
 test("D103: nothing on the owner covers trivially", () => {
   const c = coverageOf({ cash: d("70"), today: TODAY, obligations: [], sources: [] });
   assert.equal(s(c.total), "0");
-  assert.equal(c.withPledges.firstShort, null);
-  assert.equal(s(c.withPledges.end), "70");
+  assert.equal(c.pledgeA.firstShort, null);
+  assert.equal(s(c.pledgeA.end), "70");
   assert.equal(c.lastDate, null);
 });
 

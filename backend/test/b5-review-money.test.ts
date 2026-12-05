@@ -53,8 +53,10 @@ function groomPlanTx(sources: Array<Record<string, unknown>>) {
   return {
     budgetCategory: { findMany: async () => categories },
     weddingCost: {
-      // The private-cost pre-filter finds none.
-      findMany: async ({ where }: any) => (where.privateToUserId ? [] : costs),
+      // The private-cost pre-filter finds none; no agreement was cancelled
+      // (D174, MODEL R1).
+      findMany: async ({ where }: any) =>
+        where.privateToUserId || where.status === 'CANCELLED' ? [] : costs,
     },
     costPayment: {
       findMany: async () => [
@@ -185,6 +187,9 @@ test('D103: the shortfall is what is on the groom, in time: not the father\'s sh
     total: '3300000',
     owner: '1600000',
     ownerMahr: '1000000',
+    // D174-1: no wedding day here, so all of it is before the wedding (F7).
+    ownerByWedding: '1600000',
+    ownerAfterWedding: '0',
     others: '1700000',
   });
   assert.equal(picture.coverage?.total, '1600000');
@@ -409,7 +414,9 @@ test('RA-BE-138: an item whose booking fell through stays agreed and is named fo
     budgetCategory: { findMany: async () => [{ id: 'photo', name: 'التصوير', kind: 'WEDDING', allocatedAmount: null }] },
     weddingCost: {
       findMany: async ({ where }: any) =>
-        where.privateToUserId ? [] : [cost('استوديو النور', new Date('2026-11-20T10:00:00Z')), cost('استوديو الفن', null)],
+        where.privateToUserId || where.status === 'CANCELLED'
+          ? []
+          : [cost('استوديو النور', new Date('2026-11-20T10:00:00Z')), cost('استوديو الفن', null)],
     },
     costPayment: { findMany: async () => [] },
     paymentSchedule: { findMany: async () => [] },

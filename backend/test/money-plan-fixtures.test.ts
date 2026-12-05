@@ -4,7 +4,6 @@ import path from "node:path";
 import { test } from "node:test";
 import { Prisma } from "@prisma/client";
 import { composeMoneyPlan } from "../src/modules/finance/domain/money-plan-policy";
-import { summarizeFunding } from "../src/modules/finance/infrastructure/money-picture";
 import {
   presentMoneyPlan,
   presentPlanItem,
@@ -624,18 +623,25 @@ function answer(input: Json) {
     estimatedAmount: decOrNull(row.estimatedAmount),
     notNeeded: row.notNeeded === true,
   }));
-  const costs = list(input.costs).map((row) => ({
-    id: String(row.id),
-    budgetCategoryId: String(row.budgetCategoryId),
-    title: String(row.title),
-    totalAmount: dec(row.totalAmount),
-    paid: dec(row.paid),
-    payer: (row.payer as string | null) ?? null,
-    payerName: (row.payerName as string | null) ?? null,
-    ownerMoney: row.ownerMoney !== false,
-    estimateCover: row.estimateCover as "WHOLE" | "PART",
-    estimatePart: decOrNull(row.estimatePart),
-  }));
+  const costs = list(input.costs).map((row) => {
+    const deferred = row.mahrDeferred as Json | undefined;
+    return {
+      id: String(row.id),
+      budgetCategoryId: String(row.budgetCategoryId),
+      title: String(row.title),
+      totalAmount: dec(row.totalAmount),
+      paid: dec(row.paid),
+      payer: (row.payer as string | null) ?? null,
+      payerName: (row.payerName as string | null) ?? null,
+      ownerMoney: row.ownerMoney !== false,
+      estimateCover: row.estimateCover as "WHOLE" | "PART",
+      estimatePart: decOrNull(row.estimatePart),
+      mahrDeferred: deferred
+        ? { amount: dec(deferred.amount), dueDate: day(deferred.dueDate) }
+        : null,
+      cancelled: row.cancelled === true,
+    };
+  });
   const sources = input.sources === null
     ? null
     : list(input.sources).map((row) => ({
@@ -646,6 +652,7 @@ function answer(input: Json) {
         amount: dec(row.amount),
         status: row.status as "RECEIVED" | "PLEDGED",
         expectedAt: day(row.expectedAt),
+        receivedAt: day(row.receivedAt),
         repayments: list(row.repayments).map((repayment) => ({
           id: String(repayment.id),
           amount: dec(repayment.amount),
@@ -654,18 +661,19 @@ function answer(input: Json) {
           note: (repayment.note as string | null) ?? null,
         })),
       }));
-  // «معك» as the money read works it out (D104).
-  const funding = sources
-    ? summarizeFunding(sources as unknown as Parameters<typeof summarizeFunding>[0], {
-        paidByOwner: costs
-          .filter((row) => row.ownerMoney)
-          .reduce((sum, row) => sum.plus(row.paid), zero),
-        today,
-      })
-    : null;
+  // «معك» is the plan's own (MODEL R1), as the money read composes it.
   const plan = composeMoneyPlan({
     today,
     zero,
+    weddingDate: day(input.weddingDate),
+    payments: list(input.payments).map((row) => ({
+      id: String(row.id),
+      weddingCostId: String(row.weddingCostId),
+      amount: dec(row.amount),
+      paidAt: day(row.paidAt) as Date,
+      viaOwnerSourceId: (row.viaOwnerSourceId as string | null) ?? null,
+      duplicateCheckedAt: day(row.duplicateCheckedAt),
+    })),
     budget: decOrNull(input.budget),
     mahrPays: input.mahrPays === true,
     budgetIncludesMahr: input.budgetIncludesMahr === true,
@@ -684,7 +692,6 @@ function answer(input: Json) {
       createdAt: new Date(String(row.createdAt)),
     })),
     sources,
-    cash: funding ? dec(funding.availableCash) : null,
   });
   return plain({
     items: items.map((row) => presentPlanItem(plan, row)),
@@ -954,6 +961,9 @@ function oracleView(answer: Json, input: Json): Json {
       return `source:${String(pair.sourceId)}~payment:${String(payment.weddingCostId)}@${String(payment.paidAt)}`;
     }),
     verdict: coverage ? coverage.verdict : null,
+    // Not said without a verdict.
+    first_short_amount: null,
+    end_A: null,
   };
   if (!coverage) return view;
   const said = coverage.verdict === "SHORT" || coverage.verdict === "COVERED_IF_PLEDGES";

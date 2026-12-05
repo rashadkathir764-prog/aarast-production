@@ -15,6 +15,11 @@ export interface ContributionCost {
   payerName: string | null;
   /** D59: paid from the owner's own money (then it is not someone's help). */
   ownerMoney: boolean;
+  /**
+   * D174-6 (R8): of `paid`, what the owner answered was money he received
+   * from them («نفس المال»): it is in what they gave, not paid again.
+   */
+  paidThroughOwner?: Amount | null;
 }
 
 export interface ContributionSource {
@@ -103,7 +108,7 @@ export function familyContributions(input: {
     const named = contributorKey(cost.payerName) !== null;
     const person = personOf(named ? (cost.payerName as string) : null, cost.payer);
     person.payer = person.payer ?? cost.payer;
-    person.paid = person.paid.plus(cost.paid);
+    person.paid = person.paid.plus(cost.paid).minus(cost.paidThroughOwner ?? ZERO);
     const left = cost.totalAmount.minus(cost.paid);
     if (left.gt(0)) person.left = person.left.plus(left);
     person.costsCount += 1;

@@ -509,6 +509,8 @@ export class AssistantService {
       totalBudget: context.plan.estimatedBudget,
       // D114: the assistant reads the budget as the money tab does.
       budgetIncludesMahr: context.plan.budgetIncludesMahr,
+      // D174-1: and the money's horizons, by the wedding day.
+      weddingDate: context.plan.weddingDate,
       scope: null,
       readerUserId,
       fundingVisible: context.isOwner,

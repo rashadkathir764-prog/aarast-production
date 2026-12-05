@@ -422,6 +422,8 @@ test('the assistant reads the money the app shows: the budget is the wedding\'s,
       totalBudget: plan.estimatedBudget,
       // D114: the plan's own choice goes to finance with the budget.
       budgetIncludesMahr: false,
+      // D174-1: and its wedding day, for the money's two horizons.
+      weddingDate: null,
       scope: null,
       readerUserId: 'user-1',
       // The bride's mahr is her funding: only the owner's read carries it.

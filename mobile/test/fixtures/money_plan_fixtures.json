@@ -315,6 +315,8 @@
         "budget": {
           "total": "5000",
           "includesMahr": false,
+          "prepBudget": "5000",
+          "marriageBudget": "8000",
           "allocated": "1500",
           "unallocated": "3500",
           "confirmedCost": "3550",
@@ -339,12 +341,15 @@
             "unknownCount": 0
           },
           "total": "7700",
-          "budgetLeft": "300"
+          "budgetLeft": "300",
+          "prepLeft": "300"
         },
         "outstanding": {
           "total": "3100",
           "owner": "2300",
           "ownerMahr": "1000",
+          "ownerByWedding": "2300",
+          "ownerAfterWedding": "0",
           "others": "800"
         },
         "obligations": [
@@ -366,7 +371,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -386,7 +392,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "LOAN_REPAYMENT",
@@ -406,7 +413,8 @@
             "payer": null,
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "UNDATED",
@@ -426,7 +434,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "UNDATED",
@@ -446,7 +455,8 @@
             "payer": "FAMILY",
             "payerName": "الوالد",
             "ownerMoney": false,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "LOAN_UNPLANNED",
@@ -466,7 +476,8 @@
             "payer": null,
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "UNDATED_AFTER_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -493,7 +504,7 @@
           "verdict": "SHORT",
           "cash": "0",
           "total": "2600",
-          "undated": "800",
+          "undated": "700",
           "lastDate": "2027-01-08",
           "hasLoan": true,
           "withoutPledges": {
@@ -501,31 +512,56 @@
               "date": "2026-11-09",
               "amount": "1000",
               "title": "mahr",
-              "id": "m1"
+              "id": "m1",
+              "kind": "MAHR"
             },
             "deepest": {
               "date": null,
-              "amount": "2600",
-              "title": "uncle",
-              "id": "uncle"
+              "amount": "2500",
+              "title": "food",
+              "id": "food",
+              "kind": "UNDATED"
             },
-            "end": "-2600"
+            "end": "-2500"
           },
           "withPledges": {
             "firstShort": {
               "date": "2026-11-09",
               "amount": "1000",
               "title": "mahr",
-              "id": "m1"
+              "id": "m1",
+              "kind": "MAHR"
             },
             "deepest": {
               "date": null,
-              "amount": "1800",
-              "title": "uncle",
-              "id": "uncle"
+              "amount": "1700",
+              "title": "food",
+              "id": "food",
+              "kind": "UNDATED"
             },
-            "end": "-1800"
+            "end": "-1700"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2026-11-09",
+              "amount": "1000",
+              "title": "mahr",
+              "id": "m1",
+              "kind": "MAHR"
+            },
+            "deepest": {
+              "date": null,
+              "amount": "2500",
+              "title": "food",
+              "id": "food",
+              "kind": "UNDATED"
+            },
+            "end": "-2500"
+          },
+          "shortfall": "2500",
+          "shortfallIfPledges": "1700",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "MAHR",
@@ -581,17 +617,6 @@
               "amount": "700",
               "inflow": false,
               "balance": "-1700"
-            },
-            {
-              "kind": "LOAN_UNPLANNED",
-              "id": "uncle",
-              "date": null,
-              "late": false,
-              "title": "uncle",
-              "note": null,
-              "amount": "100",
-              "inflow": false,
-              "balance": "-1800"
             }
           ],
           "pledgesCounted": [
@@ -620,7 +645,8 @@
           ],
           "estimates": {
             "left": "1150",
-            "endAfter": "-2950"
+            "shortfall": "3650",
+            "endAfter": "-3650"
           }
         },
         "family": [
@@ -651,7 +677,30 @@
             "left": "0",
             "costsCount": 0
           }
-        ]
+        ],
+        "costs": {
+          "total": "6550",
+          "paid": "3450",
+          "paidByOwner": "3350",
+          "paidByOthers": "100",
+          "paidOnCancelled": "0",
+          "outstanding": "3100",
+          "count": 5
+        },
+        "funding": {
+          "availableCash": "0",
+          "unrecordedSpend": "1300",
+          "spent": "3350",
+          "loanDebt": "300",
+          "loanUnplanned": [
+            {
+              "sourceId": "uncle",
+              "amount": "100"
+            }
+          ],
+          "shortfall": "2500"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -735,6 +784,8 @@
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
           "confirmedCost": "1500",
@@ -759,12 +810,15 @@
             "unknownCount": 0
           },
           "total": "1500",
-          "budgetLeft": null
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
           "total": "1500",
           "owner": "1500",
           "ownerMahr": "0",
+          "ownerByWedding": "1500",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -786,7 +840,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -821,13 +876,15 @@
               "date": "2026-12-01",
               "amount": "500",
               "title": "hall",
-              "id": "h1"
+              "id": "h1",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2026-12-01",
               "amount": "500",
               "title": "hall",
-              "id": "h1"
+              "id": "h1",
+              "kind": "DUE"
             },
             "end": "-500"
           },
@@ -836,16 +893,39 @@
               "date": "2026-12-01",
               "amount": "500",
               "title": "hall",
-              "id": "h1"
+              "id": "h1",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2026-12-01",
               "amount": "500",
               "title": "hall",
-              "id": "h1"
+              "id": "h1",
+              "kind": "DUE"
             },
             "end": "500"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2026-12-01",
+              "amount": "500",
+              "title": "hall",
+              "id": "h1",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": "2026-12-01",
+              "amount": "500",
+              "title": "hall",
+              "id": "h1",
+              "kind": "DUE"
+            },
+            "end": "-500"
+          },
+          "shortfall": "500",
+          "shortfallIfPledges": "500",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "DUE",
@@ -881,7 +961,8 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
-            "endAfter": "500"
+            "shortfall": "500",
+            "endAfter": "-500"
           }
         },
         "family": [
@@ -894,7 +975,25 @@
             "left": "0",
             "costsCount": 0
           }
-        ]
+        ],
+        "costs": {
+          "total": "1500",
+          "paid": "0",
+          "paidByOwner": "0",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "1500",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "1000",
+          "unrecordedSpend": "0",
+          "spent": "0",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "500"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -1018,6 +1117,8 @@
         "budget": {
           "total": "3000",
           "includesMahr": false,
+          "prepBudget": "3000",
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": "3000",
           "confirmedCost": "1600",
@@ -1042,12 +1143,15 @@
             "unknownCount": 0
           },
           "total": "2400",
-          "budgetLeft": "600"
+          "budgetLeft": "600",
+          "prepLeft": "600"
         },
         "outstanding": {
           "total": "1600",
           "owner": "1600",
           "ownerMahr": "0",
+          "ownerByWedding": "1600",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -1069,7 +1173,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -1089,7 +1194,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -1124,13 +1230,15 @@
               "date": "2026-12-20",
               "amount": "600",
               "title": "hall",
-              "id": "h1"
+              "id": "h1",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2026-12-20",
               "amount": "600",
               "title": "hall",
-              "id": "h1"
+              "id": "h1",
+              "kind": "DUE"
             },
             "end": "-600"
           },
@@ -1139,6 +1247,27 @@
             "deepest": null,
             "end": "0"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2026-12-20",
+              "amount": "600",
+              "title": "hall",
+              "id": "h1",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": "2026-12-20",
+              "amount": "600",
+              "title": "hall",
+              "id": "h1",
+              "kind": "DUE"
+            },
+            "end": "-600"
+          },
+          "shortfall": "600",
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "DUE",
@@ -1185,7 +1314,8 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "800",
-            "endAfter": "-800"
+            "shortfall": "1400",
+            "endAfter": "-1400"
           }
         },
         "family": [
@@ -1198,7 +1328,25 @@
             "left": "0",
             "costsCount": 0
           }
-        ]
+        ],
+        "costs": {
+          "total": "1600",
+          "paid": "0",
+          "paidByOwner": "0",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "1600",
+          "count": 2
+        },
+        "funding": {
+          "availableCash": "1000",
+          "unrecordedSpend": "0",
+          "spent": "0",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "600"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -1302,6 +1450,8 @@
         "budget": {
           "total": "2000",
           "includesMahr": false,
+          "prepBudget": "2000",
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": "2000",
           "confirmedCost": "1000",
@@ -1326,35 +1476,18 @@
             "unknownCount": 0
           },
           "total": "1000",
-          "budgetLeft": "1000"
+          "budgetLeft": "1000",
+          "prepLeft": "1000"
         },
         "outstanding": {
           "total": "700",
           "owner": "700",
           "ownerMahr": "0",
+          "ownerByWedding": "700",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
-          {
-            "kind": "DUE",
-            "id": "h1",
-            "weddingCostId": "hall",
-            "budgetCategoryId": "hall",
-            "fundingSourceId": null,
-            "title": "hall",
-            "note": null,
-            "amount": "200",
-            "scheduledAmount": "500",
-            "paidTowards": "300",
-            "dueDate": "2026-12-05",
-            "isOverdue": false,
-            "remindAt": null,
-            "rescheduledFrom": "2026-11-30",
-            "payer": "GROOM",
-            "payerName": null,
-            "ownerMoney": true,
-            "mahr": false
-          },
           {
             "kind": "DUE",
             "id": "h2",
@@ -1363,7 +1496,7 @@
             "fundingSourceId": null,
             "title": "hall",
             "note": null,
-            "amount": "500",
+            "amount": "700",
             "scheduledAmount": "700",
             "paidTowards": "0",
             "dueDate": "2026-12-25",
@@ -1373,7 +1506,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -1382,7 +1516,7 @@
               "month": "2026-12",
               "amount": "700",
               "ownerAmount": "700",
-              "count": 2
+              "count": 1
             }
           ],
           "overdue": {
@@ -1405,16 +1539,18 @@
           "hasLoan": false,
           "withoutPledges": {
             "firstShort": {
-              "date": "2026-12-05",
-              "amount": "200",
+              "date": "2026-12-25",
+              "amount": "700",
               "title": "hall",
-              "id": "h1"
+              "id": "h2",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2026-12-25",
               "amount": "700",
               "title": "hall",
-              "id": "h2"
+              "id": "h2",
+              "kind": "DUE"
             },
             "end": "-700"
           },
@@ -1423,16 +1559,39 @@
               "date": "2027-01-01",
               "amount": "700",
               "title": "loan",
-              "id": "r1"
+              "id": "r1",
+              "kind": "LOAN_REPAYMENT"
             },
             "deepest": {
               "date": "2027-01-01",
               "amount": "700",
               "title": "loan",
-              "id": "r1"
+              "id": "r1",
+              "kind": "LOAN_REPAYMENT"
             },
             "end": "-700"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2026-12-25",
+              "amount": "700",
+              "title": "hall",
+              "id": "h2",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": "2026-12-25",
+              "amount": "700",
+              "title": "hall",
+              "id": "h2",
+              "kind": "DUE"
+            },
+            "end": "-700"
+          },
+          "shortfall": "700",
+          "shortfallIfPledges": "700",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "PLEDGE",
@@ -1447,23 +1606,12 @@
             },
             {
               "kind": "DUE",
-              "id": "h1",
-              "date": "2026-12-05",
-              "late": false,
-              "title": "hall",
-              "note": null,
-              "amount": "200",
-              "inflow": false,
-              "balance": "800"
-            },
-            {
-              "kind": "DUE",
               "id": "h2",
               "date": "2026-12-25",
               "late": false,
               "title": "hall",
               "note": null,
-              "amount": "500",
+              "amount": "700",
               "inflow": false,
               "balance": "300"
             },
@@ -1490,10 +1638,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "700",
             "endAfter": "-700"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "1000",
+          "paid": "300",
+          "paidByOwner": "300",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "700",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "0",
+          "unrecordedSpend": "249.5",
+          "spent": "300",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "700"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -1571,6 +1738,8 @@
         "budget": {
           "total": "4000",
           "includesMahr": false,
+          "prepBudget": "4000",
+          "marriageBudget": "4000",
           "allocated": "0",
           "unallocated": "4000",
           "confirmedCost": "700.75",
@@ -1595,12 +1764,15 @@
             "unknownCount": 0
           },
           "total": "1951",
-          "budgetLeft": "2549"
+          "budgetLeft": "2549",
+          "prepLeft": "2549"
         },
         "outstanding": {
           "total": "700.75",
           "owner": "700.75",
           "ownerMahr": "0",
+          "ownerByWedding": "700.75",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -1622,7 +1794,8 @@
             "payer": "BRIDE",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "UNDATED",
@@ -1642,7 +1815,8 @@
             "payer": "SHARED",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -1659,7 +1833,18 @@
           }
         },
         "coverage": null,
-        "family": null
+        "family": null,
+        "costs": {
+          "total": "700.75",
+          "paid": "0",
+          "paidByOwner": "0",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "700.75",
+          "count": 2
+        },
+        "funding": null,
+        "duplicateSuspects": []
       }
     },
     {
@@ -1733,6 +1918,8 @@
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
           "confirmedCost": "500",
@@ -1757,12 +1944,15 @@
             "unknownCount": 0
           },
           "total": "500",
-          "budgetLeft": null
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
           "total": "500",
           "owner": "500",
           "ownerMahr": "0",
+          "ownerByWedding": "500",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -1784,7 +1974,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -1824,6 +2015,15 @@
             "deepest": null,
             "end": "1500"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "1500"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": "1500",
           "steps": [
             {
               "kind": "DUE",
@@ -1841,10 +2041,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "0",
             "endAfter": "1500"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "500",
+          "paid": "0",
+          "paidByOwner": "0",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "500",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "2000",
+          "unrecordedSpend": "0",
+          "spent": "0",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -1977,6 +2196,8 @@
         "budget": {
           "total": "100",
           "includesMahr": false,
+          "prepBudget": "100",
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": "100",
           "confirmedCost": "190",
@@ -2001,12 +2222,15 @@
             "unknownCount": 0
           },
           "total": "190",
-          "budgetLeft": "-90"
+          "budgetLeft": "-90",
+          "prepLeft": "-90"
         },
         "outstanding": {
           "total": "0",
           "owner": "0",
           "ownerMahr": "0",
+          "ownerByWedding": "0",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [],
@@ -2040,15 +2264,43 @@
             "deepest": null,
             "end": "310"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "310"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "0",
             "endAfter": "310"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "190",
+          "paid": "190",
+          "paidByOwner": "190",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "0",
+          "count": 3
+        },
+        "funding": {
+          "availableCash": "310",
+          "unrecordedSpend": "0",
+          "spent": "190",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -2110,6 +2362,8 @@
         "budget": {
           "total": "7000000",
           "includesMahr": false,
+          "prepBudget": "7000000",
+          "marriageBudget": "9000000",
           "allocated": "0",
           "unallocated": "7000000",
           "confirmedCost": "0",
@@ -2134,12 +2388,15 @@
             "unknownCount": 0
           },
           "total": "2000000",
-          "budgetLeft": "7000000"
+          "budgetLeft": "7000000",
+          "prepLeft": "7000000"
         },
         "outstanding": {
           "total": "1500000",
           "owner": "1500000",
           "ownerMahr": "1500000",
+          "ownerByWedding": "1500000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -2161,7 +2418,8 @@
             "payer": null,
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -2194,6 +2452,15 @@
             "deepest": null,
             "end": "1000000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "1000000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": "1000000",
           "steps": [
             {
               "kind": "UNDATED",
@@ -2211,10 +2478,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "0",
             "endAfter": "1000000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "2000000",
+          "paid": "500000",
+          "paidByOwner": "500000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "1500000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "2500000",
+          "unrecordedSpend": "0",
+          "spent": "500000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -2276,6 +2562,8 @@
         "budget": {
           "total": "7000000",
           "includesMahr": true,
+          "prepBudget": "5000000",
+          "marriageBudget": "7000000",
           "allocated": "0",
           "unallocated": "5000000",
           "confirmedCost": "2000000",
@@ -2300,12 +2588,15 @@
             "unknownCount": 0
           },
           "total": "2000000",
-          "budgetLeft": "5000000"
+          "budgetLeft": "5000000",
+          "prepLeft": "5000000"
         },
         "outstanding": {
           "total": "1500000",
           "owner": "1500000",
           "ownerMahr": "1500000",
+          "ownerByWedding": "1500000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -2327,7 +2618,8 @@
             "payer": null,
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -2360,6 +2652,15 @@
             "deepest": null,
             "end": "1000000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "1000000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": "1000000",
           "steps": [
             {
               "kind": "UNDATED",
@@ -2377,10 +2678,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "0",
             "endAfter": "1000000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "2000000",
+          "paid": "500000",
+          "paidByOwner": "500000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "1500000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "2500000",
+          "unrecordedSpend": "0",
+          "spent": "500000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -2499,6 +2819,8 @@
         "budget": {
           "total": "7000000",
           "includesMahr": true,
+          "prepBudget": "5000000",
+          "marriageBudget": "7000000",
           "allocated": "0",
           "unallocated": "5000000",
           "confirmedCost": "5000000",
@@ -2523,12 +2845,15 @@
             "unknownCount": 0
           },
           "total": "7500000",
-          "budgetLeft": "-500000"
+          "budgetLeft": "-500000",
+          "prepLeft": "-500000"
         },
         "outstanding": {
           "total": "3500000",
           "owner": "3500000",
           "ownerMahr": "1500000",
+          "ownerByWedding": "3500000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -2550,7 +2875,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "UNDATED",
@@ -2570,7 +2896,8 @@
             "payer": null,
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -2605,13 +2932,15 @@
               "date": "2026-12-20",
               "amount": "500000",
               "title": "hall",
-              "id": "h1"
+              "id": "h1",
+              "kind": "DUE"
             },
             "deepest": {
               "date": null,
               "amount": "2000000",
               "title": "mahr",
-              "id": "mahr"
+              "id": "mahr",
+              "kind": "UNDATED"
             },
             "end": "-2000000"
           },
@@ -2620,16 +2949,39 @@
               "date": "2026-12-20",
               "amount": "500000",
               "title": "hall",
-              "id": "h1"
+              "id": "h1",
+              "kind": "DUE"
             },
             "deepest": {
               "date": null,
               "amount": "2000000",
               "title": "mahr",
-              "id": "mahr"
+              "id": "mahr",
+              "kind": "UNDATED"
             },
             "end": "-2000000"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2026-12-20",
+              "amount": "500000",
+              "title": "hall",
+              "id": "h1",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": null,
+              "amount": "2000000",
+              "title": "mahr",
+              "id": "mahr",
+              "kind": "UNDATED"
+            },
+            "end": "-2000000"
+          },
+          "shortfall": "2000000",
+          "shortfallIfPledges": "2000000",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "DUE",
@@ -2658,10 +3010,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "2500000",
+            "shortfall": "4500000",
             "endAfter": "-4500000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "5000000",
+          "paid": "1500000",
+          "paidByOwner": "1500000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "3500000",
+          "count": 2
+        },
+        "funding": {
+          "availableCash": "1500000",
+          "unrecordedSpend": "0",
+          "spent": "1500000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "2000000"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -2744,6 +3115,8 @@
         "budget": {
           "total": "7000000",
           "includesMahr": true,
+          "prepBudget": "5000000",
+          "marriageBudget": "7000000",
           "allocated": "6000000",
           "unallocated": "-1000000",
           "confirmedCost": "2000000",
@@ -2768,12 +3141,15 @@
             "unknownCount": 0
           },
           "total": "8000000",
-          "budgetLeft": "-1000000"
+          "budgetLeft": "-1000000",
+          "prepLeft": "-1000000"
         },
         "outstanding": {
           "total": "1500000",
           "owner": "1500000",
           "ownerMahr": "1500000",
+          "ownerByWedding": "1500000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -2795,7 +3171,8 @@
             "payer": null,
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -2812,7 +3189,18 @@
           }
         },
         "coverage": null,
-        "family": null
+        "family": null,
+        "costs": {
+          "total": "2000000",
+          "paid": "500000",
+          "paidByOwner": "500000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "1500000",
+          "count": 1
+        },
+        "funding": null,
+        "duplicateSuspects": []
       }
     },
     {
@@ -2879,6 +3267,8 @@
         "budget": {
           "total": "4000",
           "includesMahr": false,
+          "prepBudget": "4000",
+          "marriageBudget": "4000",
           "allocated": "0",
           "unallocated": "4000",
           "confirmedCost": "400",
@@ -2903,12 +3293,15 @@
             "unknownCount": 0
           },
           "total": "900",
-          "budgetLeft": "3600"
+          "budgetLeft": "3600",
+          "prepLeft": "3600"
         },
         "outstanding": {
           "total": "300",
           "owner": "300",
           "ownerMahr": "0",
+          "ownerByWedding": "300",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -2930,7 +3323,8 @@
             "payer": "BRIDE",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -2947,7 +3341,18 @@
           }
         },
         "coverage": null,
-        "family": null
+        "family": null,
+        "costs": {
+          "total": "400",
+          "paid": "100",
+          "paidByOwner": "100",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "300",
+          "count": 1
+        },
+        "funding": null,
+        "duplicateSuspects": []
       }
     },
     {
@@ -3039,6 +3444,8 @@
         "budget": {
           "total": "7000000",
           "includesMahr": false,
+          "prepBudget": "7000000",
+          "marriageBudget": "9000000",
           "allocated": "0",
           "unallocated": "7000000",
           "confirmedCost": "1000000",
@@ -3063,12 +3470,15 @@
             "unknownCount": 0
           },
           "total": "3500000",
-          "budgetLeft": "5500000"
+          "budgetLeft": "5500000",
+          "prepLeft": "5500000"
         },
         "outstanding": {
           "total": "2250000",
           "owner": "2250000",
           "ownerMahr": "1500000",
+          "ownerByWedding": "2250000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -3090,7 +3500,8 @@
             "payer": null,
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "UNDATED",
@@ -3110,7 +3521,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -3134,7 +3546,25 @@
           }
         },
         "coverage": null,
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "3000000",
+          "paid": "750000",
+          "paidByOwner": "750000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "2250000",
+          "count": 2
+        },
+        "funding": {
+          "availableCash": "0",
+          "unrecordedSpend": "750000",
+          "spent": "750000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -3226,6 +3656,8 @@
         "budget": {
           "total": "7000000",
           "includesMahr": true,
+          "prepBudget": "5000000",
+          "marriageBudget": "7000000",
           "allocated": "0",
           "unallocated": "5000000",
           "confirmedCost": "3000000",
@@ -3250,12 +3682,15 @@
             "unknownCount": 0
           },
           "total": "3500000",
-          "budgetLeft": "3500000"
+          "budgetLeft": "3500000",
+          "prepLeft": "3500000"
         },
         "outstanding": {
           "total": "2250000",
           "owner": "2250000",
           "ownerMahr": "1500000",
+          "ownerByWedding": "2250000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -3277,7 +3712,8 @@
             "payer": null,
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "UNDATED",
@@ -3297,7 +3733,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -3321,7 +3758,25 @@
           }
         },
         "coverage": null,
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "3000000",
+          "paid": "750000",
+          "paidByOwner": "750000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "2250000",
+          "count": 2
+        },
+        "funding": {
+          "availableCash": "0",
+          "unrecordedSpend": "750000",
+          "spent": "750000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -3438,6 +3893,8 @@
         "budget": {
           "total": "5000000",
           "includesMahr": false,
+          "prepBudget": "5000000",
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": "5000000",
           "confirmedCost": "1100000",
@@ -3462,12 +3919,15 @@
             "unknownCount": 0
           },
           "total": "1600000",
-          "budgetLeft": "3400000"
+          "budgetLeft": "3400000",
+          "prepLeft": "3400000"
         },
         "outstanding": {
           "total": "0",
           "owner": "0",
           "ownerMahr": "0",
+          "ownerByWedding": "0",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [],
@@ -3501,15 +3961,43 @@
             "deepest": null,
             "end": "1900000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "1900000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "500000",
+            "shortfall": "0",
             "endAfter": "1400000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "1100000",
+          "paid": "1100000",
+          "paidByOwner": "1100000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "0",
+          "count": 3
+        },
+        "funding": {
+          "availableCash": "1900000",
+          "unrecordedSpend": "0",
+          "spent": "1100000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -3531,6 +4019,8 @@
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
           "confirmedCost": "0",
@@ -3555,12 +4045,15 @@
             "unknownCount": 0
           },
           "total": "0",
-          "budgetLeft": null
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
           "total": "0",
           "owner": "0",
           "ownerMahr": "0",
+          "ownerByWedding": "0",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [],
@@ -3578,7 +4071,25 @@
           }
         },
         "coverage": null,
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "0",
+          "paid": "0",
+          "paidByOwner": "0",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "0",
+          "count": 0
+        },
+        "funding": {
+          "availableCash": "0",
+          "unrecordedSpend": "0",
+          "spent": "0",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -3646,8 +4157,10 @@
         "budget": {
           "total": "10000000",
           "includesMahr": true,
+          "prepBudget": null,
+          "marriageBudget": "10000000",
           "allocated": "0",
-          "unallocated": "10000000",
+          "unallocated": null,
           "confirmedCost": "0",
           "paid": "0",
           "paidByOwner": "0",
@@ -3670,12 +4183,15 @@
             "unknownCount": 1
           },
           "total": "3000000",
-          "budgetLeft": "7000000"
+          "budgetLeft": "7000000",
+          "prepLeft": null
         },
         "outstanding": {
           "total": "0",
           "owner": "0",
           "ownerMahr": "0",
+          "ownerByWedding": "0",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [],
@@ -3709,15 +4225,43 @@
             "deepest": null,
             "end": "2000000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "2000000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "3000000",
+            "shortfall": "1000000",
             "endAfter": "-1000000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "0",
+          "paid": "0",
+          "paidByOwner": "0",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "0",
+          "count": 0
+        },
+        "funding": {
+          "availableCash": "2000000",
+          "unrecordedSpend": "0",
+          "spent": "0",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -4094,6 +4638,8 @@
         "budget": {
           "total": "8000000",
           "includesMahr": false,
+          "prepBudget": "8000000",
+          "marriageBudget": "10500000",
           "allocated": "7800000",
           "unallocated": "200000",
           "confirmedCost": "6530000",
@@ -4118,12 +4664,15 @@
             "unknownCount": 0
           },
           "total": "10130000",
-          "budgetLeft": "370000"
+          "budgetLeft": "370000",
+          "prepLeft": "370000"
         },
         "outstanding": {
           "total": "4140000",
           "owner": "2890000",
           "ownerMahr": "1400000",
+          "ownerByWedding": "1890000",
+          "ownerAfterWedding": "1000000",
           "others": "1250000"
         },
         "obligations": [
@@ -4145,7 +4694,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -4165,7 +4715,8 @@
             "payer": "FAMILY",
             "payerName": "الوالد",
             "ownerMoney": false,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -4185,7 +4736,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -4205,7 +4757,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -4225,11 +4778,12 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           },
           {
-            "kind": "UNDATED",
-            "id": "mahr",
+            "kind": "MAHR_DEFERRED",
+            "id": "mahr-deferred",
             "weddingCostId": "mahr",
             "budgetCategoryId": "mahr",
             "fundingSourceId": null,
@@ -4245,7 +4799,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "UNDATED_AFTER_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -4263,48 +4818,37 @@
             "count": 1
           },
           "undated": {
-            "amount": "1000000",
-            "ownerAmount": "1000000",
-            "count": 1
+            "amount": "0",
+            "ownerAmount": "0",
+            "count": 0
           }
         },
         "coverage": {
-          "verdict": "SHORT",
+          "verdict": "COVERED",
           "cash": "2110000",
           "total": "2890000",
-          "undated": "1000000",
+          "undated": "0",
           "lastDate": "2027-01-20",
           "hasLoan": false,
           "withoutPledges": {
-            "firstShort": {
-              "date": null,
-              "amount": "780000",
-              "title": "المهر",
-              "id": "mahr"
-            },
-            "deepest": {
-              "date": null,
-              "amount": "780000",
-              "title": "المهر",
-              "id": "mahr"
-            },
-            "end": "-780000"
+            "firstShort": null,
+            "deepest": null,
+            "end": "220000"
           },
           "withPledges": {
-            "firstShort": {
-              "date": null,
-              "amount": "380000",
-              "title": "المهر",
-              "id": "mahr"
-            },
-            "deepest": {
-              "date": null,
-              "amount": "380000",
-              "title": "المهر",
-              "id": "mahr"
-            },
-            "end": "-380000"
+            "firstShort": null,
+            "deepest": null,
+            "end": "620000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "220000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": "220000",
           "steps": [
             {
               "kind": "DUE",
@@ -4360,17 +4904,6 @@
               "amount": "400000",
               "inflow": false,
               "balance": "620000"
-            },
-            {
-              "kind": "UNDATED",
-              "id": "mahr",
-              "date": null,
-              "late": false,
-              "title": "المهر",
-              "note": null,
-              "amount": "1000000",
-              "inflow": false,
-              "balance": "-380000"
             }
           ],
           "pledgesCounted": [
@@ -4384,7 +4917,8 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "1100000",
-            "endAfter": "-1480000"
+            "shortfall": "880000",
+            "endAfter": "-880000"
           }
         },
         "family": [
@@ -4415,7 +4949,25 @@
             "left": "0",
             "costsCount": 0
           }
-        ]
+        ],
+        "costs": {
+          "total": "9030000",
+          "paid": "4890000",
+          "paidByOwner": "3990000",
+          "paidByOthers": "900000",
+          "paidOnCancelled": "0",
+          "outstanding": "4140000",
+          "count": 6
+        },
+        "funding": {
+          "availableCash": "2110000",
+          "unrecordedSpend": "0",
+          "spent": "3990000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -4506,6 +5058,8 @@
         "budget": {
           "total": "5000000",
           "includesMahr": false,
+          "prepBudget": "5000000",
+          "marriageBudget": "8000000",
           "allocated": "0",
           "unallocated": "5000000",
           "confirmedCost": "0",
@@ -4530,15 +5084,39 @@
             "unknownCount": 0
           },
           "total": "3000000",
-          "budgetLeft": "5000000"
+          "budgetLeft": "5000000",
+          "prepLeft": "5000000"
         },
         "outstanding": {
           "total": "1500000",
           "owner": "1500000",
           "ownerMahr": "1500000",
+          "ownerByWedding": "1500000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
+          {
+            "kind": "MAHR_DEFERRED",
+            "id": "mahr-deferred",
+            "weddingCostId": "mahr",
+            "budgetCategoryId": "mahr",
+            "fundingSourceId": null,
+            "title": "المهر",
+            "note": null,
+            "amount": "1000000",
+            "scheduledAmount": "1000000",
+            "paidTowards": "0",
+            "dueDate": "2027-01-10",
+            "isOverdue": false,
+            "remindAt": null,
+            "rescheduledFrom": null,
+            "payer": "GROOM",
+            "payerName": null,
+            "ownerMoney": true,
+            "mahr": true,
+            "horizon": "BY_WEDDING"
+          },
           {
             "kind": "DUE",
             "id": "mahr-s0",
@@ -4557,36 +5135,17 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
-          },
-          {
-            "kind": "UNDATED",
-            "id": "mahr",
-            "weddingCostId": "mahr",
-            "budgetCategoryId": "mahr",
-            "fundingSourceId": null,
-            "title": "المهر",
-            "note": null,
-            "amount": "1000000",
-            "scheduledAmount": "1000000",
-            "paidTowards": "0",
-            "dueDate": null,
-            "isOverdue": false,
-            "remindAt": null,
-            "rescheduledFrom": null,
-            "payer": "GROOM",
-            "payerName": null,
-            "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
           "months": [
             {
               "month": "2027-01",
-              "amount": "500000",
-              "ownerAmount": "500000",
-              "count": 1
+              "amount": "1500000",
+              "ownerAmount": "1500000",
+              "count": 2
             }
           ],
           "overdue": {
@@ -4595,49 +5154,85 @@
             "count": 0
           },
           "undated": {
-            "amount": "1000000",
-            "ownerAmount": "1000000",
-            "count": 1
+            "amount": "0",
+            "ownerAmount": "0",
+            "count": 0
           }
         },
         "coverage": {
           "verdict": "SHORT",
           "cash": "500000",
           "total": "1500000",
-          "undated": "1000000",
+          "undated": "0",
           "lastDate": "2027-01-15",
           "hasLoan": false,
           "withoutPledges": {
             "firstShort": {
-              "date": null,
-              "amount": "1000000",
+              "date": "2027-01-10",
+              "amount": "500000",
               "title": "المهر",
-              "id": "mahr"
+              "id": "mahr-deferred",
+              "kind": "MAHR_DEFERRED"
             },
             "deepest": {
-              "date": null,
+              "date": "2027-01-15",
               "amount": "1000000",
               "title": "المهر",
-              "id": "mahr"
+              "id": "mahr-s0",
+              "kind": "MAHR"
             },
             "end": "-1000000"
           },
           "withPledges": {
             "firstShort": {
-              "date": null,
-              "amount": "1000000",
+              "date": "2027-01-10",
+              "amount": "500000",
               "title": "المهر",
-              "id": "mahr"
+              "id": "mahr-deferred",
+              "kind": "MAHR_DEFERRED"
             },
             "deepest": {
-              "date": null,
+              "date": "2027-01-15",
               "amount": "1000000",
               "title": "المهر",
-              "id": "mahr"
+              "id": "mahr-s0",
+              "kind": "MAHR"
             },
             "end": "-1000000"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2027-01-10",
+              "amount": "500000",
+              "title": "المهر",
+              "id": "mahr-deferred",
+              "kind": "MAHR_DEFERRED"
+            },
+            "deepest": {
+              "date": "2027-01-15",
+              "amount": "1000000",
+              "title": "المهر",
+              "id": "mahr-s0",
+              "kind": "MAHR"
+            },
+            "end": "-1000000"
+          },
+          "shortfall": "1000000",
+          "shortfallIfPledges": "1000000",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
+            {
+              "kind": "MAHR_DEFERRED",
+              "id": "mahr-deferred",
+              "date": "2027-01-10",
+              "late": false,
+              "title": "المهر",
+              "note": null,
+              "amount": "1000000",
+              "inflow": false,
+              "balance": "-500000"
+            },
             {
               "kind": "MAHR",
               "id": "mahr-s0",
@@ -4647,17 +5242,6 @@
               "note": null,
               "amount": "500000",
               "inflow": false,
-              "balance": "0"
-            },
-            {
-              "kind": "UNDATED",
-              "id": "mahr",
-              "date": null,
-              "late": false,
-              "title": "المهر",
-              "note": null,
-              "amount": "1000000",
-              "inflow": false,
               "balance": "-1000000"
             }
           ],
@@ -4665,10 +5249,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "1000000",
             "endAfter": "-1000000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "3000000",
+          "paid": "1500000",
+          "paidByOwner": "1500000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "1500000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "500000",
+          "unrecordedSpend": "0",
+          "spent": "1500000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "1000000"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -4759,6 +5362,8 @@
         "budget": {
           "total": "5000000",
           "includesMahr": false,
+          "prepBudget": "5000000",
+          "marriageBudget": "8000000",
           "allocated": "0",
           "unallocated": "5000000",
           "confirmedCost": "0",
@@ -4783,12 +5388,15 @@
             "unknownCount": 0
           },
           "total": "3000000",
-          "budgetLeft": "5000000"
+          "budgetLeft": "5000000",
+          "prepLeft": "5000000"
         },
         "outstanding": {
           "total": "1500000",
           "owner": "1500000",
           "ownerMahr": "1500000",
+          "ownerByWedding": "500000",
+          "ownerAfterWedding": "1000000",
           "others": "0"
         },
         "obligations": [
@@ -4810,11 +5418,12 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           },
           {
-            "kind": "UNDATED",
-            "id": "mahr",
+            "kind": "MAHR_DEFERRED",
+            "id": "mahr-deferred",
             "weddingCostId": "mahr",
             "budgetCategoryId": "mahr",
             "fundingSourceId": null,
@@ -4823,14 +5432,15 @@
             "amount": "1000000",
             "scheduledAmount": "1000000",
             "paidTowards": "0",
-            "dueDate": null,
+            "dueDate": "2028-06-01",
             "isOverdue": false,
             "remindAt": null,
             "rescheduledFrom": null,
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "AFTER_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -4840,6 +5450,12 @@
               "amount": "500000",
               "ownerAmount": "500000",
               "count": 1
+            },
+            {
+              "month": "2028-06",
+              "amount": "1000000",
+              "ownerAmount": "1000000",
+              "count": 1
             }
           ],
           "overdue": {
@@ -4848,48 +5464,55 @@
             "count": 0
           },
           "undated": {
-            "amount": "1000000",
-            "ownerAmount": "1000000",
-            "count": 1
+            "amount": "0",
+            "ownerAmount": "0",
+            "count": 0
           }
         },
         "coverage": {
-          "verdict": "SHORT",
+          "verdict": "COVERED",
           "cash": "500000",
           "total": "1500000",
-          "undated": "1000000",
-          "lastDate": "2027-01-15",
+          "undated": "0",
+          "lastDate": "2028-06-01",
           "hasLoan": false,
           "withoutPledges": {
-            "firstShort": {
-              "date": null,
-              "amount": "1000000",
-              "title": "المهر",
-              "id": "mahr"
-            },
-            "deepest": {
-              "date": null,
-              "amount": "1000000",
-              "title": "المهر",
-              "id": "mahr"
-            },
-            "end": "-1000000"
+            "firstShort": null,
+            "deepest": null,
+            "end": "0"
           },
           "withPledges": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "0"
+          },
+          "afterWedding": {
             "firstShort": {
-              "date": null,
+              "date": "2028-06-01",
               "amount": "1000000",
               "title": "المهر",
-              "id": "mahr"
+              "id": "mahr-deferred",
+              "kind": "MAHR_DEFERRED"
             },
             "deepest": {
-              "date": null,
+              "date": "2028-06-01",
               "amount": "1000000",
               "title": "المهر",
-              "id": "mahr"
+              "id": "mahr-deferred",
+              "kind": "MAHR_DEFERRED"
             },
             "end": "-1000000"
           },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": {
+            "date": "2028-06-01",
+            "amount": "1000000",
+            "title": "المهر",
+            "id": "mahr-deferred",
+            "kind": "MAHR_DEFERRED"
+          },
+          "endBeforeWedding": "0",
           "steps": [
             {
               "kind": "MAHR",
@@ -4901,27 +5524,35 @@
               "amount": "500000",
               "inflow": false,
               "balance": "0"
-            },
-            {
-              "kind": "UNDATED",
-              "id": "mahr",
-              "date": null,
-              "late": false,
-              "title": "المهر",
-              "note": null,
-              "amount": "1000000",
-              "inflow": false,
-              "balance": "-1000000"
             }
           ],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
-            "endAfter": "-1000000"
+            "shortfall": "0",
+            "endAfter": "0"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "3000000",
+          "paid": "1500000",
+          "paidByOwner": "1500000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "1500000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "500000",
+          "unrecordedSpend": "0",
+          "spent": "1500000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -5040,6 +5671,8 @@
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
           "confirmedCost": "2000000",
@@ -5064,12 +5697,15 @@
             "unknownCount": 0
           },
           "total": "2000000",
-          "budgetLeft": null
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
           "total": "800000",
           "owner": "800000",
           "ownerMahr": "0",
+          "ownerByWedding": "800000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -5091,7 +5727,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -5111,7 +5748,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -5146,13 +5784,15 @@
               "date": "2026-12-04",
               "amount": "500000",
               "title": "القاعة",
-              "id": "hall-s1"
+              "id": "hall-s1",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-05",
               "amount": "800000",
               "title": "القاعة",
-              "id": "hall-s2"
+              "id": "hall-s2",
+              "kind": "DUE"
             },
             "end": "-800000"
           },
@@ -5161,16 +5801,39 @@
               "date": "2026-12-04",
               "amount": "500000",
               "title": "القاعة",
-              "id": "hall-s1"
+              "id": "hall-s1",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-05",
               "amount": "800000",
               "title": "القاعة",
-              "id": "hall-s2"
+              "id": "hall-s2",
+              "kind": "DUE"
             },
             "end": "-800000"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2026-12-04",
+              "amount": "500000",
+              "title": "القاعة",
+              "id": "hall-s1",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": "2027-01-05",
+              "amount": "800000",
+              "title": "القاعة",
+              "id": "hall-s2",
+              "kind": "DUE"
+            },
+            "end": "-800000"
+          },
+          "shortfall": "800000",
+          "shortfallIfPledges": "800000",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "DUE",
@@ -5199,10 +5862,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "800000",
             "endAfter": "-800000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "2000000",
+          "paid": "1200000",
+          "paidByOwner": "1200000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "800000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "0",
+          "unrecordedSpend": "200000",
+          "spent": "1200000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "800000"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -5276,6 +5958,8 @@
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
           "confirmedCost": "900000",
@@ -5300,12 +5984,15 @@
             "unknownCount": 0
           },
           "total": "900000",
-          "budgetLeft": null
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
           "total": "600000",
           "owner": "600000",
           "ownerMahr": "0",
+          "ownerByWedding": "600000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -5327,7 +6014,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -5355,13 +6043,15 @@
               "date": null,
               "amount": "400000",
               "title": "التصوير",
-              "id": "photo"
+              "id": "photo",
+              "kind": "UNDATED"
             },
             "deepest": {
               "date": null,
               "amount": "400000",
               "title": "التصوير",
-              "id": "photo"
+              "id": "photo",
+              "kind": "UNDATED"
             },
             "end": "-400000"
           },
@@ -5370,16 +6060,39 @@
               "date": null,
               "amount": "400000",
               "title": "التصوير",
-              "id": "photo"
+              "id": "photo",
+              "kind": "UNDATED"
             },
             "deepest": {
               "date": null,
               "amount": "400000",
               "title": "التصوير",
-              "id": "photo"
+              "id": "photo",
+              "kind": "UNDATED"
             },
             "end": "-400000"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": null,
+              "amount": "400000",
+              "title": "التصوير",
+              "id": "photo",
+              "kind": "UNDATED"
+            },
+            "deepest": {
+              "date": null,
+              "amount": "400000",
+              "title": "التصوير",
+              "id": "photo",
+              "kind": "UNDATED"
+            },
+            "end": "-400000"
+          },
+          "shortfall": "400000",
+          "shortfallIfPledges": "400000",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "UNDATED",
@@ -5397,10 +6110,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "400000",
             "endAfter": "-400000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "900000",
+          "paid": "300000",
+          "paidByOwner": "300000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "600000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "200000",
+          "unrecordedSpend": "0",
+          "spent": "300000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "400000"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -5697,6 +6429,8 @@
         "budget": {
           "total": "12300000",
           "includesMahr": true,
+          "prepBudget": "9300000",
+          "marriageBudget": "12300000",
           "allocated": "9200000",
           "unallocated": "100000",
           "confirmedCost": "11670000",
@@ -5721,12 +6455,15 @@
             "unknownCount": 0
           },
           "total": "12470000",
-          "budgetLeft": "-170000"
+          "budgetLeft": "-170000",
+          "prepLeft": "-170000"
         },
         "outstanding": {
           "total": "5920000",
           "owner": "4470000",
           "ownerMahr": "2000000",
+          "ownerByWedding": "4470000",
+          "ownerAfterWedding": "0",
           "others": "1450000"
         },
         "obligations": [
@@ -5748,7 +6485,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -5768,7 +6506,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -5788,7 +6527,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -5808,7 +6548,8 @@
             "payer": "FAMILY",
             "payerName": "الوالد",
             "ownerMoney": false,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -5843,13 +6584,15 @@
               "date": "2027-01-14",
               "amount": "1120000",
               "title": "قاعة الأفراح الكبرى",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-18",
               "amount": "3120000",
               "title": "المهر",
-              "id": "mahr-s0"
+              "id": "mahr-s0",
+              "kind": "MAHR"
             },
             "end": "-3120000"
           },
@@ -5858,16 +6601,39 @@
               "date": "2027-01-14",
               "amount": "1120000",
               "title": "قاعة الأفراح الكبرى",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-18",
               "amount": "2520000",
               "title": "المهر",
-              "id": "mahr-s0"
+              "id": "mahr-s0",
+              "kind": "MAHR"
             },
             "end": "-2520000"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2027-01-14",
+              "amount": "1120000",
+              "title": "قاعة الأفراح الكبرى",
+              "id": "hall-s0",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": "2027-01-18",
+              "amount": "3120000",
+              "title": "المهر",
+              "id": "mahr-s0",
+              "kind": "MAHR"
+            },
+            "end": "-3120000"
+          },
+          "shortfall": "3120000",
+          "shortfallIfPledges": "2520000",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "DUE",
@@ -5925,7 +6691,8 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "800000",
-            "endAfter": "-3320000"
+            "shortfall": "3920000",
+            "endAfter": "-3920000"
           }
         },
         "family": [
@@ -5956,7 +6723,25 @@
             "left": "0",
             "costsCount": 0
           }
-        ]
+        ],
+        "costs": {
+          "total": "11670000",
+          "paid": "5750000",
+          "paidByOwner": "5750000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "5920000",
+          "count": 5
+        },
+        "funding": {
+          "availableCash": "1350000",
+          "unrecordedSpend": "0",
+          "spent": "5750000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "3120000"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -6253,6 +7038,8 @@
         "budget": {
           "total": "12300000",
           "includesMahr": true,
+          "prepBudget": "9300000",
+          "marriageBudget": "12300000",
           "allocated": "9200000",
           "unallocated": "100000",
           "confirmedCost": "11670000",
@@ -6277,12 +7064,15 @@
             "unknownCount": 0
           },
           "total": "12470000",
-          "budgetLeft": "-170000"
+          "budgetLeft": "-170000",
+          "prepLeft": "-170000"
         },
         "outstanding": {
           "total": "5920000",
           "owner": "4470000",
           "ownerMahr": "2000000",
+          "ownerByWedding": "4470000",
+          "ownerAfterWedding": "0",
           "others": "1450000"
         },
         "obligations": [
@@ -6304,7 +7094,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -6324,7 +7115,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -6344,7 +7136,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -6364,7 +7157,8 @@
             "payer": "FAMILY",
             "payerName": "الوالد",
             "ownerMoney": false,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -6399,13 +7193,15 @@
               "date": "2027-01-14",
               "amount": "1120000",
               "title": "قاعة الأفراح الكبرى",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-18",
               "amount": "3120000",
               "title": "المهر",
-              "id": "mahr-s0"
+              "id": "mahr-s0",
+              "kind": "MAHR"
             },
             "end": "-3120000"
           },
@@ -6414,16 +7210,39 @@
               "date": "2027-01-14",
               "amount": "1120000",
               "title": "قاعة الأفراح الكبرى",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-18",
               "amount": "3120000",
               "title": "المهر",
-              "id": "mahr-s0"
+              "id": "mahr-s0",
+              "kind": "MAHR"
             },
             "end": "-3120000"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2027-01-14",
+              "amount": "1120000",
+              "title": "قاعة الأفراح الكبرى",
+              "id": "hall-s0",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": "2027-01-18",
+              "amount": "3120000",
+              "title": "المهر",
+              "id": "mahr-s0",
+              "kind": "MAHR"
+            },
+            "end": "-3120000"
+          },
+          "shortfall": "3120000",
+          "shortfallIfPledges": "3120000",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "DUE",
@@ -6471,6 +7290,7 @@
           ],
           "estimates": {
             "left": "800000",
+            "shortfall": "3920000",
             "endAfter": "-3920000"
           }
         },
@@ -6502,7 +7322,25 @@
             "left": "0",
             "costsCount": 0
           }
-        ]
+        ],
+        "costs": {
+          "total": "11670000",
+          "paid": "5750000",
+          "paidByOwner": "5750000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "5920000",
+          "count": 5
+        },
+        "funding": {
+          "availableCash": "1350000",
+          "unrecordedSpend": "0",
+          "spent": "5750000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "3120000"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -6799,6 +7637,8 @@
         "budget": {
           "total": "12300000",
           "includesMahr": true,
+          "prepBudget": "9300000",
+          "marriageBudget": "12300000",
           "allocated": "9200000",
           "unallocated": "100000",
           "confirmedCost": "11670000",
@@ -6823,12 +7663,15 @@
             "unknownCount": 0
           },
           "total": "12470000",
-          "budgetLeft": "-170000"
+          "budgetLeft": "-170000",
+          "prepLeft": "-170000"
         },
         "outstanding": {
           "total": "5920000",
           "owner": "4470000",
           "ownerMahr": "2000000",
+          "ownerByWedding": "4470000",
+          "ownerAfterWedding": "0",
           "others": "1450000"
         },
         "obligations": [
@@ -6850,7 +7693,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -6870,7 +7714,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -6890,7 +7735,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -6910,7 +7756,8 @@
             "payer": "FAMILY",
             "payerName": "الوالد",
             "ownerMoney": false,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -6945,13 +7792,15 @@
               "date": "2027-01-14",
               "amount": "1120000",
               "title": "قاعة الأفراح الكبرى",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-18",
               "amount": "3120000",
               "title": "المهر",
-              "id": "mahr-s0"
+              "id": "mahr-s0",
+              "kind": "MAHR"
             },
             "end": "-3120000"
           },
@@ -6960,16 +7809,39 @@
               "date": "2027-01-14",
               "amount": "1120000",
               "title": "قاعة الأفراح الكبرى",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-18",
               "amount": "3120000",
               "title": "المهر",
-              "id": "mahr-s0"
+              "id": "mahr-s0",
+              "kind": "MAHR"
             },
             "end": "-3120000"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2027-01-14",
+              "amount": "1120000",
+              "title": "قاعة الأفراح الكبرى",
+              "id": "hall-s0",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": "2027-01-18",
+              "amount": "3120000",
+              "title": "المهر",
+              "id": "mahr-s0",
+              "kind": "MAHR"
+            },
+            "end": "-3120000"
+          },
+          "shortfall": "3120000",
+          "shortfallIfPledges": "3120000",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "DUE",
@@ -7017,6 +7889,7 @@
           ],
           "estimates": {
             "left": "800000",
+            "shortfall": "3920000",
             "endAfter": "-3920000"
           }
         },
@@ -7048,7 +7921,25 @@
             "left": "0",
             "costsCount": 0
           }
-        ]
+        ],
+        "costs": {
+          "total": "11670000",
+          "paid": "5750000",
+          "paidByOwner": "5750000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "5920000",
+          "count": 5
+        },
+        "funding": {
+          "availableCash": "1350000",
+          "unrecordedSpend": "0",
+          "spent": "5750000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "3120000"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -7205,6 +8096,8 @@
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
           "confirmedCost": "3500000",
@@ -7229,12 +8122,15 @@
             "unknownCount": 0
           },
           "total": "3500000",
-          "budgetLeft": null
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
           "total": "2000000",
           "owner": "500000",
           "ownerMahr": "0",
+          "ownerByWedding": "500000",
+          "ownerAfterWedding": "0",
           "others": "1500000"
         },
         "obligations": [
@@ -7256,7 +8152,8 @@
             "payer": "FAMILY",
             "payerName": "الوالد",
             "ownerMoney": false,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -7276,7 +8173,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -7316,6 +8214,15 @@
             "deepest": null,
             "end": "800000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "800000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": "800000",
           "steps": [
             {
               "kind": "DUE",
@@ -7333,6 +8240,7 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "0",
             "endAfter": "800000"
           }
         },
@@ -7355,7 +8263,25 @@
             "left": "1500000",
             "costsCount": 1
           }
-        ]
+        ],
+        "costs": {
+          "total": "3500000",
+          "paid": "1500000",
+          "paidByOwner": "1000000",
+          "paidByOthers": "500000",
+          "paidOnCancelled": "0",
+          "outstanding": "2000000",
+          "count": 2
+        },
+        "funding": {
+          "availableCash": "1300000",
+          "unrecordedSpend": "0",
+          "spent": "1000000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -7440,6 +8366,8 @@
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
           "confirmedCost": "2000000",
@@ -7464,12 +8392,15 @@
             "unknownCount": 0
           },
           "total": "2000000",
-          "budgetLeft": null
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
           "total": "1500000",
           "owner": "0",
           "ownerMahr": "0",
+          "ownerByWedding": "0",
+          "ownerAfterWedding": "0",
           "others": "1500000"
         },
         "obligations": [
@@ -7491,7 +8422,8 @@
             "payer": "FAMILY",
             "payerName": "الوالد",
             "ownerMoney": false,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -7524,11 +8456,21 @@
             "deepest": null,
             "end": "1500000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "1500000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "0",
             "endAfter": "1500000"
           }
         },
@@ -7541,6 +8483,30 @@
             "paid": "500000",
             "left": "1500000",
             "costsCount": 1
+          }
+        ],
+        "costs": {
+          "total": "2000000",
+          "paid": "500000",
+          "paidByOwner": "0",
+          "paidByOthers": "500000",
+          "paidOnCancelled": "0",
+          "outstanding": "1500000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "1500000",
+          "unrecordedSpend": "0",
+          "spent": "0",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": [
+          {
+            "sourceId": "dad",
+            "paymentId": "gold-p0",
+            "amount": "500000"
           }
         ]
       }
@@ -7627,12 +8593,14 @@
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
           "confirmedCost": "2000000",
           "paid": "500000",
-          "paidByOwner": "0",
-          "paidByOthers": "500000",
+          "paidByOwner": "500000",
+          "paidByOthers": "0",
           "outstanding": "1500000",
           "count": 1,
           "remaining": null
@@ -7651,12 +8619,15 @@
             "unknownCount": 0
           },
           "total": "2000000",
-          "budgetLeft": null
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
           "total": "1500000",
           "owner": "0",
           "ownerMahr": "0",
+          "ownerByWedding": "0",
+          "ownerAfterWedding": "0",
           "others": "1500000"
         },
         "obligations": [
@@ -7678,7 +8649,8 @@
             "payer": "FAMILY",
             "payerName": "الوالد",
             "ownerMoney": false,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -7696,7 +8668,7 @@
         },
         "coverage": {
           "verdict": "NOTHING_DUE",
-          "cash": "1500000",
+          "cash": "1000000",
           "total": "0",
           "undated": "0",
           "lastDate": null,
@@ -7704,19 +8676,29 @@
           "withoutPledges": {
             "firstShort": null,
             "deepest": null,
-            "end": "1500000"
+            "end": "1000000"
           },
           "withPledges": {
             "firstShort": null,
             "deepest": null,
-            "end": "1500000"
+            "end": "1000000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "1000000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
-            "endAfter": "1500000"
+            "shortfall": "0",
+            "endAfter": "1000000"
           }
         },
         "family": [
@@ -7725,11 +8707,29 @@
             "payer": "FAMILY",
             "gave": "500000",
             "promised": "0",
-            "paid": "500000",
+            "paid": "0",
             "left": "1500000",
             "costsCount": 1
           }
-        ]
+        ],
+        "costs": {
+          "total": "2000000",
+          "paid": "500000",
+          "paidByOwner": "500000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "1500000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "1000000",
+          "unrecordedSpend": "0",
+          "spent": "500000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -7859,6 +8859,8 @@
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
           "confirmedCost": "2500000",
@@ -7883,12 +8885,15 @@
             "unknownCount": 0
           },
           "total": "2500000",
-          "budgetLeft": null
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
           "total": "2500000",
           "owner": "2500000",
           "ownerMahr": "0",
+          "ownerByWedding": "2500000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -7910,7 +8915,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "LOAN_REPAYMENT",
@@ -7930,7 +8936,8 @@
             "payer": null,
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "AFTER_WEDDING"
           },
           {
             "kind": "LOAN_REPAYMENT",
@@ -7950,7 +8957,8 @@
             "payer": null,
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "AFTER_WEDDING"
           },
           {
             "kind": "LOAN_UNPLANNED",
@@ -7970,7 +8978,8 @@
             "payer": null,
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "UNDATED_AFTER_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -7994,10 +9003,10 @@
           }
         },
         "coverage": {
-          "verdict": "SHORT",
+          "verdict": "COVERED_IF_PLEDGES",
           "cash": "2300000",
           "total": "4300000",
-          "undated": "1400000",
+          "undated": "0",
           "lastDate": "2027-03-01",
           "hasLoan": true,
           "withoutPledges": {
@@ -8005,31 +9014,50 @@
               "date": "2027-01-10",
               "amount": "200000",
               "title": "القاعة",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
-              "date": null,
-              "amount": "2000000",
-              "title": "سلفة البنك",
-              "id": "bank"
+              "date": "2027-01-10",
+              "amount": "200000",
+              "title": "القاعة",
+              "id": "hall-s0",
+              "kind": "DUE"
             },
-            "end": "-2000000"
+            "end": "-200000"
           },
           "withPledges": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "800000"
+          },
+          "afterWedding": {
             "firstShort": {
-              "date": "2027-06-01",
-              "amount": "600000",
-              "title": "سلفة صديق",
-              "id": "friend-r0"
+              "date": "2027-01-10",
+              "amount": "200000",
+              "title": "القاعة",
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
-              "date": null,
-              "amount": "2000000",
+              "date": "2027-03-01",
+              "amount": "600000",
               "title": "سلفة البنك",
-              "id": "bank"
+              "id": "bank-r2",
+              "kind": "LOAN_REPAYMENT"
             },
-            "end": "-2000000"
+            "end": "-600000"
           },
+          "shortfall": "200000",
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": {
+            "date": "2027-03-01",
+            "amount": "600000",
+            "title": "سلفة البنك",
+            "id": "bank-r2",
+            "kind": "LOAN_REPAYMENT"
+          },
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "PLEDGE",
@@ -8052,50 +9080,6 @@
               "amount": "2500000",
               "inflow": false,
               "balance": "800000"
-            },
-            {
-              "kind": "LOAN_REPAYMENT",
-              "id": "bank-r1",
-              "date": "2027-02-01",
-              "late": false,
-              "title": "سلفة البنك",
-              "note": null,
-              "amount": "200000",
-              "inflow": false,
-              "balance": "600000"
-            },
-            {
-              "kind": "LOAN_REPAYMENT",
-              "id": "bank-r2",
-              "date": "2027-03-01",
-              "late": false,
-              "title": "سلفة البنك",
-              "note": null,
-              "amount": "200000",
-              "inflow": false,
-              "balance": "400000"
-            },
-            {
-              "kind": "LOAN_REPAYMENT",
-              "id": "friend-r0",
-              "date": "2027-06-01",
-              "late": false,
-              "title": "سلفة صديق",
-              "note": null,
-              "amount": "1000000",
-              "inflow": false,
-              "balance": "-600000"
-            },
-            {
-              "kind": "LOAN_UNPLANNED",
-              "id": "bank",
-              "date": null,
-              "late": false,
-              "title": "سلفة البنك",
-              "note": null,
-              "amount": "1400000",
-              "inflow": false,
-              "balance": "-2000000"
             }
           ],
           "pledgesCounted": [
@@ -8109,10 +9093,34 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
-            "endAfter": "-2000000"
+            "shortfall": "200000",
+            "endAfter": "-200000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "2500000",
+          "paid": "0",
+          "paidByOwner": "0",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "2500000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "2300000",
+          "unrecordedSpend": "0",
+          "spent": "0",
+          "loanDebt": "1800000",
+          "loanUnplanned": [
+            {
+              "sourceId": "bank",
+              "amount": "1400000"
+            }
+          ],
+          "shortfall": "200000"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -8202,6 +9210,8 @@
         "budget": {
           "total": "5000000",
           "includesMahr": false,
+          "prepBudget": "5000000",
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": "5000000",
           "confirmedCost": "3200000",
@@ -8226,12 +9236,15 @@
             "unknownCount": 0
           },
           "total": "5700000",
-          "budgetLeft": "-700000"
+          "budgetLeft": "-700000",
+          "prepLeft": "-700000"
         },
         "outstanding": {
           "total": "0",
           "owner": "0",
           "ownerMahr": "0",
+          "ownerByWedding": "0",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [],
@@ -8265,15 +9278,43 @@
             "deepest": null,
             "end": "800000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "800000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "2500000",
+            "shortfall": "1700000",
             "endAfter": "-1700000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "3200000",
+          "paid": "3200000",
+          "paidByOwner": "3200000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "0",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "800000",
+          "unrecordedSpend": "0",
+          "spent": "3200000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -8351,6 +9392,8 @@
         "budget": {
           "total": "10000000",
           "includesMahr": false,
+          "prepBudget": "10000000",
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": "10000000",
           "confirmedCost": "3000000",
@@ -8375,12 +9418,15 @@
             "unknownCount": 0
           },
           "total": "3000000",
-          "budgetLeft": "7000000"
+          "budgetLeft": "7000000",
+          "prepLeft": "7000000"
         },
         "outstanding": {
           "total": "3000000",
           "owner": "3000000",
           "ownerMahr": "0",
+          "ownerByWedding": "3000000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -8402,7 +9448,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -8437,13 +9484,15 @@
               "date": "2027-01-10",
               "amount": "2000000",
               "title": "القاعة",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-10",
               "amount": "2000000",
               "title": "القاعة",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "end": "-2000000"
           },
@@ -8452,16 +9501,39 @@
               "date": "2027-01-10",
               "amount": "2000000",
               "title": "القاعة",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-10",
               "amount": "2000000",
               "title": "القاعة",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "end": "-2000000"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2027-01-10",
+              "amount": "2000000",
+              "title": "القاعة",
+              "id": "hall-s0",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": "2027-01-10",
+              "amount": "2000000",
+              "title": "القاعة",
+              "id": "hall-s0",
+              "kind": "DUE"
+            },
+            "end": "-2000000"
+          },
+          "shortfall": "2000000",
+          "shortfallIfPledges": "2000000",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "DUE",
@@ -8479,10 +9551,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "2000000",
             "endAfter": "-2000000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "3000000",
+          "paid": "0",
+          "paidByOwner": "0",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "3000000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "1000000",
+          "unrecordedSpend": "0",
+          "spent": "0",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "2000000"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -8628,6 +9719,8 @@
         "budget": {
           "total": "5000000",
           "includesMahr": false,
+          "prepBudget": "5000000",
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": "5000000",
           "confirmedCost": "1100000",
@@ -8652,12 +9745,15 @@
             "unknownCount": 0
           },
           "total": "1600000",
-          "budgetLeft": "3400000"
+          "budgetLeft": "3400000",
+          "prepLeft": "3400000"
         },
         "outstanding": {
           "total": "0",
           "owner": "0",
           "ownerMahr": "0",
+          "ownerByWedding": "0",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [],
@@ -8691,15 +9787,43 @@
             "deepest": null,
             "end": "1900000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "1900000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "500000",
+            "shortfall": "0",
             "endAfter": "1400000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "1100000",
+          "paid": "1100000",
+          "paidByOwner": "1100000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "0",
+          "count": 3
+        },
+        "funding": {
+          "availableCash": "1900000",
+          "unrecordedSpend": "0",
+          "spent": "1100000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -8813,6 +9937,8 @@
         "budget": {
           "total": "5000000",
           "includesMahr": false,
+          "prepBudget": "5000000",
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": "5000000",
           "confirmedCost": "650000",
@@ -8837,12 +9963,15 @@
             "unknownCount": 0
           },
           "total": "650000",
-          "budgetLeft": "4350000"
+          "budgetLeft": "4350000",
+          "prepLeft": "4350000"
         },
         "outstanding": {
           "total": "0",
           "owner": "0",
           "ownerMahr": "0",
+          "ownerByWedding": "0",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [],
@@ -8876,15 +10005,43 @@
             "deepest": null,
             "end": "2350000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "2350000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "0",
             "endAfter": "2350000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "650000",
+          "paid": "650000",
+          "paidByOwner": "650000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "0",
+          "count": 3
+        },
+        "funding": {
+          "availableCash": "2350000",
+          "unrecordedSpend": "0",
+          "spent": "650000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -8968,6 +10125,8 @@
         "budget": {
           "total": "6000000",
           "includesMahr": false,
+          "prepBudget": "6000000",
+          "marriageBudget": null,
           "allocated": "3100000",
           "unallocated": "2900000",
           "confirmedCost": "0",
@@ -8992,12 +10151,15 @@
             "unknownCount": 0
           },
           "total": "3800000",
-          "budgetLeft": "2200000"
+          "budgetLeft": "2200000",
+          "prepLeft": "2200000"
         },
         "outstanding": {
           "total": "0",
           "owner": "0",
           "ownerMahr": "0",
+          "ownerByWedding": "0",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [],
@@ -9031,15 +10193,43 @@
             "deepest": null,
             "end": "1000000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "1000000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "3800000",
+            "shortfall": "2800000",
             "endAfter": "-2800000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "0",
+          "paid": "0",
+          "paidByOwner": "0",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "0",
+          "count": 0
+        },
+        "funding": {
+          "availableCash": "1000000",
+          "unrecordedSpend": "0",
+          "spent": "0",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -9113,6 +10303,8 @@
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
           "confirmedCost": "120000",
@@ -9137,12 +10329,15 @@
             "unknownCount": 0
           },
           "total": "300000",
-          "budgetLeft": null
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
           "total": "0",
           "owner": "0",
           "ownerMahr": "0",
+          "ownerByWedding": "0",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [],
@@ -9176,15 +10371,43 @@
             "deepest": null,
             "end": "380000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "380000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "180000",
+            "shortfall": "0",
             "endAfter": "200000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "120000",
+          "paid": "120000",
+          "paidByOwner": "120000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "0",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "380000",
+          "unrecordedSpend": "0",
+          "spent": "120000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -9278,31 +10501,33 @@
             "id": "photo",
             "estimate": null,
             "estimateSource": null,
-            "expectedCost": "700000",
+            "expectedCost": "0",
             "estimateLeft": "0",
-            "costKnown": true,
+            "costKnown": false,
             "overBudget": null
           }
         ],
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
-          "confirmedCost": "2200000",
+          "confirmedCost": "1500000",
           "paid": "500000",
           "paidByOwner": "500000",
           "paidByOthers": "0",
-          "outstanding": "1700000",
-          "count": 2,
+          "outstanding": "1000000",
+          "count": 1,
           "remaining": null
         },
         "expected": {
           "wedding": {
-            "agreed": "2200000",
+            "agreed": "1500000",
             "estimateLeft": "0",
-            "expected": "2200000",
-            "unknownCount": 0
+            "expected": "1500000",
+            "unknownCount": 1
           },
           "mahr": {
             "agreed": "0",
@@ -9310,13 +10535,16 @@
             "expected": "0",
             "unknownCount": 0
           },
-          "total": "2200000",
-          "budgetLeft": null
+          "total": "1500000",
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
-          "total": "1700000",
-          "owner": "1700000",
+          "total": "1000000",
+          "owner": "1000000",
           "ownerMahr": "0",
+          "ownerByWedding": "1000000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -9338,27 +10566,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
-          },
-          {
-            "kind": "UNDATED",
-            "id": "photo",
-            "weddingCostId": "photo",
-            "budgetCategoryId": "photo",
-            "fundingSourceId": null,
-            "title": "التصوير",
-            "note": null,
-            "amount": "700000",
-            "scheduledAmount": "700000",
-            "paidTowards": "0",
-            "dueDate": null,
-            "isOverdue": false,
-            "remindAt": null,
-            "rescheduledFrom": null,
-            "payer": "GROOM",
-            "payerName": null,
-            "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -9369,48 +10578,37 @@
             "count": 0
           },
           "undated": {
-            "amount": "1700000",
-            "ownerAmount": "1700000",
-            "count": 2
+            "amount": "1000000",
+            "ownerAmount": "1000000",
+            "count": 1
           }
         },
         "coverage": {
-          "verdict": "SHORT",
+          "verdict": "COVERED",
           "cash": "1500000",
-          "total": "1700000",
-          "undated": "1700000",
+          "total": "1000000",
+          "undated": "1000000",
           "lastDate": null,
           "hasLoan": false,
           "withoutPledges": {
-            "firstShort": {
-              "date": null,
-              "amount": "200000",
-              "title": "التصوير",
-              "id": "photo"
-            },
-            "deepest": {
-              "date": null,
-              "amount": "200000",
-              "title": "التصوير",
-              "id": "photo"
-            },
-            "end": "-200000"
+            "firstShort": null,
+            "deepest": null,
+            "end": "500000"
           },
           "withPledges": {
-            "firstShort": {
-              "date": null,
-              "amount": "200000",
-              "title": "التصوير",
-              "id": "photo"
-            },
-            "deepest": {
-              "date": null,
-              "amount": "200000",
-              "title": "التصوير",
-              "id": "photo"
-            },
-            "end": "-200000"
+            "firstShort": null,
+            "deepest": null,
+            "end": "500000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "500000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": "500000",
           "steps": [
             {
               "kind": "UNDATED",
@@ -9422,27 +10620,35 @@
               "amount": "1000000",
               "inflow": false,
               "balance": "500000"
-            },
-            {
-              "kind": "UNDATED",
-              "id": "photo",
-              "date": null,
-              "late": false,
-              "title": "التصوير",
-              "note": null,
-              "amount": "700000",
-              "inflow": false,
-              "balance": "-200000"
             }
           ],
           "pledgesCounted": [],
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
-            "endAfter": "-200000"
+            "shortfall": "0",
+            "endAfter": "500000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "1500000",
+          "paid": "500000",
+          "paidByOwner": "500000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "1000000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "1500000",
+          "unrecordedSpend": "0",
+          "spent": "500000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -9551,6 +10757,8 @@
         "budget": {
           "total": "2000000",
           "includesMahr": false,
+          "prepBudget": "2000000",
+          "marriageBudget": "2000000",
           "allocated": "0",
           "unallocated": "2000000",
           "confirmedCost": "900000",
@@ -9575,12 +10783,15 @@
             "unknownCount": 0
           },
           "total": "900000",
-          "budgetLeft": "1100000"
+          "budgetLeft": "1100000",
+          "prepLeft": "1100000"
         },
         "outstanding": {
           "total": "500000",
           "owner": "500000",
           "ownerMahr": "0",
+          "ownerByWedding": "500000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -9602,7 +10813,8 @@
             "payer": "BRIDE",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -9642,6 +10854,15 @@
             "deepest": null,
             "end": "1900000"
           },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "900000"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": "900000",
           "steps": [
             {
               "kind": "DUE",
@@ -9677,10 +10898,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
-            "endAfter": "1900000"
+            "shortfall": "0",
+            "endAfter": "900000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "900000",
+          "paid": "400000",
+          "paidByOwner": "400000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "500000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "1400000",
+          "unrecordedSpend": "0",
+          "spent": "400000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -9977,6 +11217,8 @@
         "budget": {
           "total": "12300000",
           "includesMahr": true,
+          "prepBudget": "9300000",
+          "marriageBudget": "12300000",
           "allocated": "9200000",
           "unallocated": "100000",
           "confirmedCost": "11670000",
@@ -10001,12 +11243,15 @@
             "unknownCount": 0
           },
           "total": "12470000",
-          "budgetLeft": "-170000"
+          "budgetLeft": "-170000",
+          "prepLeft": "-170000"
         },
         "outstanding": {
           "total": "5920000",
           "owner": "4470000",
           "ownerMahr": "2000000",
+          "ownerByWedding": "4470000",
+          "ownerAfterWedding": "0",
           "others": "1450000"
         },
         "obligations": [
@@ -10028,7 +11273,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -10048,7 +11294,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -10068,7 +11315,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": true
+            "mahr": true,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -10088,7 +11336,8 @@
             "payer": "FAMILY",
             "payerName": "الوالد",
             "ownerMoney": false,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -10123,13 +11372,15 @@
               "date": "2027-01-14",
               "amount": "1120000",
               "title": "قاعة الأفراح الكبرى",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-18",
               "amount": "3120000",
               "title": "المهر",
-              "id": "mahr-s0"
+              "id": "mahr-s0",
+              "kind": "MAHR"
             },
             "end": "-3120000"
           },
@@ -10138,16 +11389,39 @@
               "date": "2027-01-14",
               "amount": "1120000",
               "title": "قاعة الأفراح الكبرى",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-18",
               "amount": "2520000",
               "title": "المهر",
-              "id": "mahr-s0"
+              "id": "mahr-s0",
+              "kind": "MAHR"
             },
             "end": "-2520000"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2027-01-14",
+              "amount": "1120000",
+              "title": "قاعة الأفراح الكبرى",
+              "id": "hall-s0",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": "2027-01-18",
+              "amount": "3120000",
+              "title": "المهر",
+              "id": "mahr-s0",
+              "kind": "MAHR"
+            },
+            "end": "-3120000"
+          },
+          "shortfall": "3120000",
+          "shortfallIfPledges": "2520000",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "DUE",
@@ -10205,7 +11479,8 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "800000",
-            "endAfter": "-3320000"
+            "shortfall": "3920000",
+            "endAfter": "-3920000"
           }
         },
         "family": [
@@ -10236,7 +11511,25 @@
             "left": "0",
             "costsCount": 0
           }
-        ]
+        ],
+        "costs": {
+          "total": "11670000",
+          "paid": "5750000",
+          "paidByOwner": "5750000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "5920000",
+          "count": 5
+        },
+        "funding": {
+          "availableCash": "1350000",
+          "unrecordedSpend": "0",
+          "spent": "5750000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "3120000"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -10363,6 +11656,8 @@
         "budget": {
           "total": null,
           "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": null,
           "confirmedCost": "2000000",
@@ -10387,12 +11682,15 @@
             "unknownCount": 0
           },
           "total": "2000000",
-          "budgetLeft": null
+          "budgetLeft": null,
+          "prepLeft": null
         },
         "outstanding": {
           "total": "500000",
           "owner": "500000",
           "ownerMahr": "0",
+          "ownerByWedding": "500000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -10414,7 +11712,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           },
           {
             "kind": "DUE",
@@ -10434,7 +11733,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -10469,13 +11769,15 @@
               "date": "2026-12-04",
               "amount": "200000",
               "title": "القاعة",
-              "id": "hall-s1"
+              "id": "hall-s1",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-05",
               "amount": "500000",
               "title": "القاعة",
-              "id": "hall-s2"
+              "id": "hall-s2",
+              "kind": "DUE"
             },
             "end": "-500000"
           },
@@ -10484,16 +11786,39 @@
               "date": "2026-12-04",
               "amount": "200000",
               "title": "القاعة",
-              "id": "hall-s1"
+              "id": "hall-s1",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-05",
               "amount": "500000",
               "title": "القاعة",
-              "id": "hall-s2"
+              "id": "hall-s2",
+              "kind": "DUE"
             },
             "end": "-500000"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2026-12-04",
+              "amount": "200000",
+              "title": "القاعة",
+              "id": "hall-s1",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": "2027-01-05",
+              "amount": "500000",
+              "title": "القاعة",
+              "id": "hall-s2",
+              "kind": "DUE"
+            },
+            "end": "-500000"
+          },
+          "shortfall": "500000",
+          "shortfallIfPledges": "500000",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "DUE",
@@ -10522,10 +11847,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "500000",
             "endAfter": "-500000"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "2000000",
+          "paid": "1500000",
+          "paidByOwner": "1500000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "500000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "0",
+          "unrecordedSpend": "500000",
+          "spent": "1500000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "500000"
+        },
+        "duplicateSuspects": []
       }
     },
     {
@@ -10612,6 +11956,8 @@
         "budget": {
           "total": "2500000000",
           "includesMahr": false,
+          "prepBudget": "2500000000",
+          "marriageBudget": null,
           "allocated": "0",
           "unallocated": "2500000000",
           "confirmedCost": "1250000000",
@@ -10636,12 +11982,15 @@
             "unknownCount": 0
           },
           "total": "1250000000",
-          "budgetLeft": "1250000000"
+          "budgetLeft": "1250000000",
+          "prepLeft": "1250000000"
         },
         "outstanding": {
           "total": "850000000",
           "owner": "850000000",
           "ownerMahr": "0",
+          "ownerByWedding": "850000000",
+          "ownerAfterWedding": "0",
           "others": "0"
         },
         "obligations": [
@@ -10663,7 +12012,8 @@
             "payer": "GROOM",
             "payerName": null,
             "ownerMoney": true,
-            "mahr": false
+            "mahr": false,
+            "horizon": "BY_WEDDING"
           }
         ],
         "duesByMonth": {
@@ -10698,13 +12048,15 @@
               "date": "2027-01-10",
               "amount": "250000001",
               "title": "القاعة",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-10",
               "amount": "250000001",
               "title": "القاعة",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "end": "-250000001"
           },
@@ -10713,16 +12065,39 @@
               "date": "2027-01-10",
               "amount": "250000001",
               "title": "القاعة",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "deepest": {
               "date": "2027-01-10",
               "amount": "250000001",
               "title": "القاعة",
-              "id": "hall-s0"
+              "id": "hall-s0",
+              "kind": "DUE"
             },
             "end": "-250000001"
           },
+          "afterWedding": {
+            "firstShort": {
+              "date": "2027-01-10",
+              "amount": "250000001",
+              "title": "القاعة",
+              "id": "hall-s0",
+              "kind": "DUE"
+            },
+            "deepest": {
+              "date": "2027-01-10",
+              "amount": "250000001",
+              "title": "القاعة",
+              "id": "hall-s0",
+              "kind": "DUE"
+            },
+            "end": "-250000001"
+          },
+          "shortfall": "250000001",
+          "shortfallIfPledges": "250000001",
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": null,
           "steps": [
             {
               "kind": "DUE",
@@ -10740,10 +12115,29 @@
           "pledgesIgnored": [],
           "estimates": {
             "left": "0",
+            "shortfall": "250000001",
             "endAfter": "-250000001"
           }
         },
-        "family": []
+        "family": [],
+        "costs": {
+          "total": "1250000000",
+          "paid": "400000000",
+          "paidByOwner": "400000000",
+          "paidByOthers": "0",
+          "paidOnCancelled": "0",
+          "outstanding": "850000000",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "599999999",
+          "unrecordedSpend": "0",
+          "spent": "400000000",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": "250000001"
+        },
+        "duplicateSuspects": []
       }
     }
   ]

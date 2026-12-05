@@ -145,6 +145,12 @@ export interface MahrPicture {
   /** The earliest day the rest is due (groom) or expected (bride). */
   nextDueAt: Date | null;
   complete: boolean;
+  /**
+   * D171, D174-2 (MODEL R6): the groom's deferred part as agreed, with its
+   * one day (null: none set); null without one, and on the bride's side
+   * (hers is a promise among her sources).
+   */
+  deferred: { amount: string; dueDate: Date | null } | null;
 }
 
 export function mahrPicture(
@@ -152,6 +158,7 @@ export function mahrPicture(
   total: Amount,
   settled: Amount,
   nextDueAt: Date | null,
+  deferred: { amount: Amount; dueDate: Date | null } | null = null,
 ): MahrPicture {
   const remaining = total.minus(settled);
   return {
@@ -161,5 +168,8 @@ export function mahrPicture(
     remaining: remaining.toString(),
     nextDueAt: remaining.gt(0) ? nextDueAt : null,
     complete: total.gt(0) && !remaining.gt(0),
+    deferred: deferred
+      ? { amount: deferred.amount.toString(), dueDate: deferred.dueDate }
+      : null,
   };
 }

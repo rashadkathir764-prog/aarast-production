@@ -204,6 +204,8 @@ export class DashboardService {
               : null,
             // D114: the groom's mahr inside his budget, when he chose so.
             budgetIncludesMahr: context.plan.budgetIncludesMahr,
+            // D174-1: the money's horizons turn on the wedding day.
+            weddingDate: context.plan.weddingDate,
             scope: contributorIds
               ? { costIds: contributorIds.costIds, categoryIds: [] }
               : null,

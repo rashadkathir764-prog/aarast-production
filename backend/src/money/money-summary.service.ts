@@ -131,6 +131,8 @@ export async function buildMoneySummaryInTransaction(
       totalBudget: contributionScope ? null : plan.estimatedBudget,
       // D114: the groom's choice to count the mahr inside the budget.
       budgetIncludesMahr: plan.budgetIncludesMahr,
+      // D174-1: the wedding day the money's horizons turn on (planning's plan).
+      weddingDate: plan.weddingDate,
       scope: contributionScope,
       readerUserId: access.sharedMember?.userId ?? access.plan.ownerUserId,
       // Funding (savings, family support, gifts, loans) is the owner's

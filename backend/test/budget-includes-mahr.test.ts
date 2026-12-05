@@ -61,8 +61,9 @@ function planTx(input: { items?: Row[]; costs?: CostRow[]; sources?: unknown[] }
         })),
     },
     weddingCost: {
+      // D174 (MODEL R1): no agreement was cancelled in these plans.
       findMany: async ({ where }: any) =>
-        where.privateToUserId
+        where.privateToUserId || where.status === 'CANCELLED'
           ? []
           : costs.map((cost) => ({
               id: cost.id,
@@ -136,6 +137,10 @@ test('D114 off: the owner\'s numbers stay as today, the mahr outside the budget'
   assert.deepEqual(picture.budget, {
     total: '7000000',
     includesMahr: false,
+    // D170 (MODEL R4): the prep budget is what he typed; the marriage's adds
+    // the mahr.
+    prepBudget: '7000000',
+    marriageBudget: '9000000',
     allocated: '0',
     unallocated: '7000000',
     confirmedCost: '0',
@@ -159,6 +164,10 @@ test('D114 on: the mahr counts against the budget, and nothing outside the budge
   assert.deepEqual(on.budget, {
     total: '7000000',
     includesMahr: true,
+    // D170 (MODEL R4): what he typed is the marriage's; the prep's is it
+    // less the mahr. Same meanings as with the choice off.
+    prepBudget: '5000000',
+    marriageBudget: '7000000',
     allocated: '0',
     unallocated: '5000000',
     confirmedCost: '2000000',

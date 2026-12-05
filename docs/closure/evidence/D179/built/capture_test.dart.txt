@@ -1,0 +1,428 @@
+@Tags(['golden'])
+library;
+
+// TEMPORARY (D179 evidence, not committed): «الدليل» while browsing «الكل»
+// (its shelves) and after «قاعة» is chosen, at 320, 360 and 400 wide and
+// text 1.3, rendered from the real screen; fakes replace only the network.
+// Photos are drawn here and put in the app's own image store, so the cards
+// load them the way the phone does; two providers have none (a logo, a
+// letter), to show the quiet stand-in.
+//
+//   D179_PHASE=before|after flutter test test/d179_capture_test.dart
+
+import 'dart:io';
+import 'dart:convert';
+import 'dart:ui' as ui;
+
+import 'package:aarast_mobile/core/media/aarast_image_disk_cache.dart';
+import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/session/safe_user.dart';
+import 'package:aarast_mobile/core/storage/auth_storage.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:aarast_mobile/features/account_contexts/data/account_contexts_api.dart';
+import 'package:aarast_mobile/features/account_contexts/models/account_context.dart';
+import 'package:aarast_mobile/features/account_contexts/providers/account_context_controller.dart';
+import 'package:aarast_mobile/features/auth/data/auth_repository.dart';
+import 'package:aarast_mobile/features/auth/providers/auth_controller.dart';
+import 'package:aarast_mobile/features/marketplace/data/marketplace_api.dart';
+import 'package:aarast_mobile/features/marketplace/models/marketplace_models.dart';
+import 'package:aarast_mobile/features/marketplace/models/provider_shelves.dart';
+import 'package:aarast_mobile/features/marketplace/providers/marketplace_provider.dart';
+import 'package:aarast_mobile/features/marketplace/screens/provider_marketplace_screen.dart';
+import 'package:aarast_mobile/features/wedding_plans/data/wedding_plans_api.dart';
+import 'package:aarast_mobile/features/wedding_plans/models/wedding_plan.dart';
+import 'package:aarast_mobile/features/wedding_plans/providers/wedding_plans_provider.dart';
+import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'features/account_contexts/account_context_test_data.dart';
+import 'support/preview_fonts.dart';
+
+final _phase = Platform.environment['D179_PHASE'] ?? 'after';
+
+const _halls = ProviderCategory(
+  id: 'cat-hall',
+  nameAr: 'قاعات',
+  slug: 'wedding-halls',
+);
+const _photo = ProviderCategory(id: 'cat-photo', nameAr: 'تصوير');
+const _food = ProviderCategory(id: 'cat-food', nameAr: 'وجبات');
+
+/// The tints of the drawn photos: sand, lilac, sea grey, rose, olive.
+const _tints = [
+  (Color(0xFFE8DCCB), Color(0xFFA48A6E)),
+  (Color(0xFFE2D8E4), Color(0xFF8F7B95)),
+  (Color(0xFFD9E0E3), Color(0xFF6F8189)),
+  (Color(0xFFF0DCD8), Color(0xFFB0817A)),
+  (Color(0xFFE3E4D2), Color(0xFF8A8C64)),
+];
+
+String _photoUrl(int i) => 'https://img.test/d179/photo-$i.png';
+
+MarketplaceProvider _p(
+  String id,
+  String name,
+  ProviderCategory cat, {
+  String? price,
+  double rating = 0,
+  int count = 0,
+  bool verified = true,
+  bool featured = false,
+  int? photo,
+  String? logo,
+  ProviderDayStatus? day,
+  ProviderCategory? matched,
+}) => MarketplaceProvider(
+  id: id,
+  businessName: name,
+  ownerName: 'owner',
+  ratingAverage: rating,
+  ratingCount: count,
+  primaryCategory: cat,
+  primaryCategoryId: cat.id,
+  matchedCategory: matched,
+  city: const MarketplaceCity(id: 'city-sanaa', nameAr: 'صنعاء'),
+  isClaimed: true,
+  verifiedAt: verified ? DateTime(2026) : null,
+  featuredUntil: featured ? DateTime(2030) : null,
+  createdAt: DateTime(2025),
+  dayStatus: day,
+  cardPhotoUrl: photo == null ? null : _photoUrl(photo),
+  logoUrl: logo,
+  serviceSummary: price == null
+      ? null
+      : MarketplaceProviderServiceSummary(
+          activeCount: 1,
+          minPrice: price,
+          maxPrice: price,
+          currency: 'YER',
+        ),
+);
+
+final _all = [
+  _p('saba', 'قاعة قصر سبأ', _halls,
+      price: '1800000', rating: 4.8, count: 63, featured: true, photo: 0),
+  _p('malika', 'قاعة الملكة', _halls,
+      price: '1500000', rating: 4.6, count: 40, photo: 1,
+      day: ProviderDayStatus.closed),
+  _p('rayyan', 'قاعة الريان للمناسبات والحفلات الكبرى في صنعاء', _halls,
+      price: '950000', rating: 4.5, count: 28, photo: 2,
+      day: ProviderDayStatus.full),
+  _p('asala', 'مؤسسة الأصالة للحفلات والمناسبات', _halls,
+      price: '12500000', rating: 4.2, count: 12, verified: false),
+  _p('noor', 'قاعة النور', _halls, price: '700000', photo: 3),
+  _p('lens', 'استوديو عدسة', _photo,
+      price: '350000', rating: 4.9, count: 88, photo: 4),
+  _p('daw', 'استوديو ضوء صنعاء', _photo,
+      price: '420000', rating: 4.7, count: 31, photo: 2),
+  _p('ward', 'مصور الورد', _photo, rating: 4.4, count: 9),
+  _p('band', 'فرقة الأفراح', _photo,
+      price: '300000', rating: 4.3, count: 17, photo: 3, matched: _photo,
+  ),
+  _p('wajba', 'مطبخ الوليمة', _food,
+      price: '2400000', rating: 4.6, count: 52, photo: 4),
+  _p('mandi', 'مندي الضيافة', _food, price: '900000', photo: 0),
+];
+
+Future<List<int>> _drawPhoto(int i) async {
+  final (light, dark) = _tints[i % _tints.length];
+  const w = 600.0, h = 400.0;
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  canvas.drawRect(
+    const Rect.fromLTWH(0, 0, w, h),
+    Paint()
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        const Offset(0, h),
+        [light, dark],
+      ),
+  );
+  for (var a = 0; a < 4; a++) {
+    final x = w * (0.12 + 0.22 * a);
+    canvas.drawRRect(
+      RRect.fromRectAndCorners(
+        Rect.fromLTWH(x, h * 0.38, w * 0.15, h * 0.62),
+        topLeft: const Radius.circular(60),
+        topRight: const Radius.circular(60),
+      ),
+      Paint()..color = dark.withValues(alpha: 0.55),
+    );
+  }
+  canvas.drawCircle(
+    Offset(w * (0.25 + 0.1 * i), h * 0.2),
+    h * 0.1,
+    Paint()..color = Colors.white.withValues(alpha: 0.45),
+  );
+  final image = await recorder.endRecording().toImage(w.toInt(), h.toInt());
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  return data!.buffer.asUint8List();
+}
+
+Future<void> _seedPhotos() async {
+  final root = Directory('${Directory.systemTemp.path}/aarast_images');
+  await root.create(recursive: true);
+  for (var i = 0; i < _tints.length; i++) {
+    final name = sha256.convert(utf8.encode(_photoUrl(i))).toString();
+    await File('${root.path}/$name').writeAsBytes(await _drawPhoto(i));
+  }
+  await AarastImageDiskCache.instance.open();
+}
+
+class _Market extends ProviderMarketplaceProvider {
+  _Market() : super(MarketplaceApi(ApiClient(tokenProvider: () async => null)));
+
+  String? _category;
+
+  @override
+  bool get isLoading => false;
+  @override
+  String? get errorMessage => null;
+  @override
+  String? get favoriteProvidersErrorMessage => null;
+  @override
+  String? get quoteRequestsErrorMessage => null;
+  @override
+  String get search => '';
+  @override
+  String? get cityId => 'city-sanaa';
+  @override
+  String? get categoryId => _category;
+  @override
+  DateTime? get eventDate => DateTime(2027, 1, 21);
+  @override
+  List<MarketplaceCity> get cities => const [
+    MarketplaceCity(id: 'city-sanaa', nameAr: 'صنعاء'),
+  ];
+  @override
+  List<ProviderCategory> get categories => const [_halls, _photo, _food];
+  @override
+  ProviderCategoryCounts? get categoryCounts => const ProviderCategoryCounts(
+    total: 11,
+    byCategory: {'cat-hall': 5, 'cat-photo': 4, 'cat-food': 2},
+  );
+  @override
+  List<MarketplaceProvider> get providers => [
+    for (final p in _all)
+      if (_category == null || p.primaryCategoryId == _category) p,
+  ];
+  @override
+  int get totalProviders => providers.length;
+  @override
+  List<ProviderShelf> get shelves => [
+    for (final c in categories)
+      (
+        categoryId: c.id,
+        providers: [
+          for (final p in _all)
+            if (p.primaryCategoryId == c.id) p,
+        ],
+      ),
+  ];
+  @override
+  bool get hasMoreProviders => false;
+  @override
+  Set<String> get favoriteProviderIds => const {'saba', 'lens'};
+  @override
+  List<QuoteRequest> get quoteRequests => const [];
+  @override
+  bool get includesAccountData => true;
+  @override
+  Future<void> loadMarketplace({
+    bool? includeAccountData,
+    String? weddingPlanId,
+    bool updateQuoteScope = false,
+  }) async {}
+  @override
+  Future<void> setCategory(String? id) async {
+    _category = id;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setCity(String? id) async {}
+  @override
+  Future<void> setSearch(String value) async {}
+  @override
+  Future<String?> toggleFavorite(String providerId) async => null;
+}
+
+class _SignedIn extends AuthController {
+  _SignedIn(super.authRepository);
+  @override
+  AuthStatus get status => AuthStatus.authenticated;
+}
+
+class _Plans extends WeddingPlansProvider {
+  _Plans(this.plan)
+    : super(WeddingPlansApi(ApiClient(tokenProvider: () async => 't')));
+  final WeddingPlan plan;
+  @override
+  WeddingPlan? get selectedPlan => plan;
+  @override
+  Future<void> loadWeddingPlan(String id) async {}
+}
+
+class _Contexts implements AccountContextsGateway {
+  const _Contexts(this.context);
+  final AccountContext context;
+  @override
+  Future<List<AccountContext>> listContexts() async => [context];
+  @override
+  Future<AccountContext> validateContext(String contextKey) async => context;
+}
+
+Future<void> _shot(
+  WidgetTester tester,
+  double width, {
+  required bool category,
+  double height = 760,
+}) async {
+  tester.view.devicePixelRatio = 2;
+  tester.view.physicalSize = Size(width * 2, height * 2);
+  tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+  addTearDown(() {
+    tester.view.reset();
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  final storage = AuthStorage(prefs);
+  await storage.saveSession(
+    accessToken: 't',
+    user: const SafeUser(
+      id: 'user-1',
+      name: 'رشاد',
+      role: 'CUSTOMER',
+      status: 'ACTIVE',
+    ),
+  );
+  final api = ApiClient(tokenProvider: storage.readAccessToken);
+  final repo = AuthRepository(api, storage);
+  final auth = _SignedIn(repo)..restoreSession();
+  final owner = accountContext(role: AccountContextRole.owner, planId: 'plan-1');
+  final contexts = AccountContextController(
+    contextsApi: _Contexts(owner),
+    authStorage: storage,
+    setActiveWeddingPlan: (_) async {},
+  );
+  await contexts.refresh();
+  await contexts.select(owner.contextKey);
+  final plans = _Plans(
+    WeddingPlan(
+      id: 'plan-1',
+      ownerUserId: 'user-1',
+      title: 'عرس',
+      city: 'صنعاء',
+      location: const {
+        'governorate': 'أمانة العاصمة',
+        'cityOrDistrict': 'صنعاء',
+      },
+      weddingDate: DateTime(2027, 1, 21),
+      currency: 'YER',
+      status: 'PLANNING',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    ),
+  );
+  final market = _Market();
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        Provider<AuthStorage>.value(value: storage),
+        Provider<AuthRepository>.value(value: repo),
+        ChangeNotifierProvider<AuthController>.value(value: auth),
+        ChangeNotifierProvider<AccountContextController>.value(
+          value: contexts,
+        ),
+        ChangeNotifierProvider<WeddingPlansProvider>.value(value: plans),
+        ChangeNotifierProvider<ProviderMarketplaceProvider>.value(
+          value: market,
+        ),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: const ProviderMarketplaceScreen(
+              embedded: true,
+              weddingPlanId: 'plan-1',
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 600));
+  final first = find.byKey(const ValueKey('providers-first-explore'));
+  if (first.evaluate().isNotEmpty) {
+    await tester.tap(first);
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+  final tabs = find.byKey(const ValueKey('providers-tabs'));
+  if (tabs.evaluate().isNotEmpty) {
+    await tester.tap(find.descendant(of: tabs, matching: find.text('الدليل')));
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+  if (category) {
+    await market.setCategory('cat-hall');
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+  for (var i = 0; i < 6; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  final name =
+      '${category ? 'category' : 'browse'}${height > 760 ? '_long' : ''}';
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('d179_out/${_phase}_${name}_${width.toInt()}.png'),
+  );
+  expect(tester.takeException(), isNull);
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 9));
+  contexts.dispose();
+  plans.dispose();
+}
+
+void main() {
+  setUpAll(loadPreviewAppFonts);
+  setUpAll(() => pinAppClock(DateTime(2026, 12, 5, 9)));
+  tearDownAll(resetAppClock);
+
+  testWidgets('seed', (tester) async {
+    await tester.runAsync(_seedPhotos);
+  });
+
+  for (final width in const [320.0, 360.0, 400.0]) {
+    for (final category in const [false, true]) {
+      testWidgets('${category ? 'category' : 'browse'} $width', (
+        tester,
+      ) async {
+        await tester.runAsync(_seedPhotos);
+        await _shot(tester, width, category: category);
+      });
+    }
+  }
+  // The whole list at 320: the long name, the logo and the letter.
+  for (final category in const [false, true]) {
+    testWidgets('${category ? 'category' : 'browse'} long 320', (
+      tester,
+    ) async {
+      await tester.runAsync(_seedPhotos);
+      await _shot(tester, 320, category: category, height: 2200);
+    });
+  }
+}

@@ -1,0 +1,468 @@
+// The providers tab after the owner's look at another wedding directory
+// (2026-12-05): «ناخذ الأفكار والأشياء المناسبة مثل الكروت ورحلة التصفح».
+// Taken: big picture cards with the next one peeking, picture tiles for the
+// categories, the picture's other photos as dots. Kept from ours: the four
+// tabs, the search and its filters, the count and the order, «محجوز يوم
+// عرسك», the verified mark, «مميز». Left out: the name greeting, a banner of
+// ads, a category badge on a card already under its category, the city on
+// every card (the count line says it once), arrows on every picture.
+// Amounts are whole (D152). The pictures are the same placeholders as
+// final_providers, so the layout is judged, not the photography.
+//   flutter test test/prototype/providers_v2/providers_v2_test.dart --update-goldens
+@Tags(['golden'])
+library;
+
+import 'dart:ui' as ui;
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/features/shell/widgets/plan_shell_chrome.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import '../../support/preview_fonts.dart';
+
+TextStyle _t(double size, {bool bold = false, Color color = AarastV3Color.ink}) =>
+    JourneyType.of(size, weight: bold ? JourneyType.bold : FontWeight.w400, color: color);
+
+// ------------------------------------------------------------ placeholders
+
+/// The same placeholder as final_providers: a soft gradient, four arches,
+/// a light.
+class _Scene extends CustomPainter {
+  const _Scene(this.top, this.bottom, this.mark, this.seed);
+  final Color top, bottom, mark;
+  final int seed;
+  @override
+  void paint(Canvas canvas, Size s) {
+    final rect = Offset.zero & s;
+    canvas.drawRect(rect, Paint()..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [top, bottom]));
+    final shape = Paint()..color = mark.withValues(alpha: 0.35);
+    final k = s.width / 960;
+    for (var i = 0; i < 4; i++) {
+      final x = s.width * (0.15 + 0.23 * i) + (seed * 37 % 60) * k;
+      canvas.drawRRect(
+        RRect.fromRectAndCorners(
+          Rect.fromLTWH(x - 70 * k, s.height * 0.35, 140 * k, s.height * 0.65),
+          topLeft: Radius.circular(70 * k),
+          topRight: Radius.circular(70 * k),
+        ),
+        shape,
+      );
+    }
+    canvas.drawCircle(Offset(s.width * (0.2 + seed * 0.07 % 0.6), s.height * 0.22), s.height * 0.12, Paint()..color = Colors.white.withValues(alpha: 0.4));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+typedef _Look = (Color, Color, Color, int);
+const _hall1 = (Color(0xFFE9DFD0), Color(0xFFB9A58A), Color(0xFF7A6247), 1);
+const _hall2 = (Color(0xFFE2DCE6), Color(0xFFA698AE), Color(0xFF65576D), 5);
+const _hall3 = (Color(0xFFD8DEE0), Color(0xFF8F9EA3), Color(0xFF4D5C61), 3);
+const _hall4 = (Color(0xFFEDE6DA), Color(0xFFC4B092), Color(0xFF8A7051), 4);
+const _photo1 = (Color(0xFFDCE3E8), Color(0xFF7F95A3), Color(0xFF3F5462), 6);
+const _photo2 = (Color(0xFFE4E7E2), Color(0xFF8E9A86), Color(0xFF4E5A47), 7);
+const _food1 = (Color(0xFFF1E4D3), Color(0xFFC9A47A), Color(0xFF8A6238), 2);
+const _food2 = (Color(0xFFF3E2D8), Color(0xFFCB9C84), Color(0xFF8E5A44), 8);
+const _band1 = (Color(0xFFDDE5DC), Color(0xFF8FA78C), Color(0xFF4F6A4C), 3);
+const _band2 = (Color(0xFFE3E0EA), Color(0xFF9B95AE), Color(0xFF5B5470), 2);
+
+Widget _pic(_Look l) => CustomPaint(painter: _Scene(l.$1, l.$2, l.$3, l.$4), child: const SizedBox.expand());
+
+/// A logo on the plan's soft colour, for a provider with no photo.
+Widget _logo(String letter) => ColoredBox(
+  color: AarastV3Color.primarySoft,
+  child: Center(
+    child: Container(
+      width: 56,
+      height: 56,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(color: Color(0xFF2E5E7E), shape: BoxShape.circle),
+      child: Text(letter, style: _t(24, bold: true, color: Colors.white)),
+    ),
+  ),
+);
+
+// ------------------------------------------------------------ data
+
+class P {
+  const P(this.name, {this.look, this.letter, this.rating, this.reviews, this.price, this.verified = false, this.featured = false, this.day, this.isNew = false, this.photos = 3, this.liked = false});
+  final String name;
+  final _Look? look;
+  final String? letter;
+  final double? rating;
+  final int? reviews;
+  final String? price;
+  final bool verified, featured, isNew, liked;
+  final String? day;
+  final int photos;
+}
+
+const halls = [
+  P('قاعة قصر سبأ', look: _hall1, rating: 4.8, reviews: 63, price: 'من 1,800,000 ر.ي', verified: true, featured: true, photos: 5, liked: true),
+  P('قاعة الملكة', look: _hall2, rating: 4.6, reviews: 40, price: 'من 1,500,000 ر.ي', verified: true, day: 'مغلق يوم عرسك'),
+  P('قاعة الريان للمناسبات', look: _hall3, rating: 4.5, reviews: 28, price: 'من 950,000 ر.ي', verified: true, day: 'محجوز يوم عرسك', liked: true),
+  P('مؤسسة الأصالة للحفلات والمناسبات', letter: 'أ', rating: 4.2, reviews: 12, price: 'من 12,500,000 ر.ي', photos: 1),
+  P('قاعة السعيدة', look: _hall4, isNew: true, photos: 2),
+];
+const photographers = [
+  P('استوديو ضوء صنعاء', look: _photo1, rating: 4.9, reviews: 112, price: 'من 250,000 ر.ي', verified: true, liked: true),
+  P('عدسة الحلم', letter: 'ع', rating: 4.6, reviews: 41, price: 'من 300,000 ر.ي', photos: 1),
+  P('لقطة', look: _photo2, rating: 4.4, reviews: 9, price: 'من 200,000 ر.ي'),
+];
+const food = [
+  P('قاعة قصر سبأ', look: _food1, rating: 4.8, reviews: 63, price: 'من 4,000 ر.ي للشخص', verified: true, featured: true),
+  P('مطبخ البيت اليمني', look: _food2, rating: 4.7, reviews: 55, price: 'من 3,500 ر.ي للشخص', verified: true),
+];
+const singers = [
+  P('الفنان أيمن القاضي', letter: 'أ', rating: 4.5, reviews: 19, price: 'من 180,000 ر.ي', photos: 1),
+  P('فرقة صدى الوادي', look: _band1, rating: 4.3, reviews: 8, price: 'من 220,000 ر.ي', day: 'محجوز يوم عرسك'),
+];
+
+// ------------------------------------------------------------ parts
+
+Widget _header() => Padding(
+  padding: const EdgeInsets.fromLTRB(AarastV3Space.x4, AarastV3Space.x4, AarastV3Space.x4, 0),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text('المزوّدون', style: _t(JourneyType.hero, bold: true)),
+      const SizedBox(height: AarastV3Space.x3),
+      Container(
+        padding: const EdgeInsets.all(AarastV3Space.x1),
+        decoration: BoxDecoration(color: AarastV3Color.paper, borderRadius: BorderRadius.circular(AarastV3Radius.card)),
+        child: Row(
+          children: [
+            for (final (i, l) in const ['الدليل', 'طلباتي', 'المحادثات', 'المفضلة'].indexed)
+              Expanded(
+                child: Container(
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: i == 0 ? AarastV3Color.primary : null, borderRadius: BorderRadius.circular(AarastV3Radius.control)),
+                  child: Text(l, style: _t(JourneyType.body, bold: true, color: i == 0 ? AarastV3Color.onPrimary : AarastV3Color.textMuted)),
+                ),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: AarastV3Space.x3),
+      Container(
+        height: AarastV3Size.touch,
+        padding: const EdgeInsetsDirectional.only(start: AarastV3Space.x4, end: AarastV3Space.x1),
+        decoration: BoxDecoration(color: AarastV3Color.paper, borderRadius: BorderRadius.circular(AarastV3Radius.pill), border: Border.all(color: AarastV3Color.line)),
+        child: Row(
+          children: [
+            const Icon(LucideIcons.search, size: AarastV3Icon.md, color: AarastV3Color.textMuted),
+            const SizedBox(width: AarastV3Space.x2),
+            Expanded(child: Text('قاعة، مصوّر، اسم مزوّد…', style: _t(JourneyType.body, color: AarastV3Color.textFaint))),
+            Container(
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x3),
+              decoration: BoxDecoration(color: AarastV3Color.primarySoft, borderRadius: BorderRadius.circular(AarastV3Radius.pill)),
+              child: Row(children: [const Icon(LucideIcons.slidersHorizontal, size: 18, color: AarastV3Color.primary), const SizedBox(width: 4), Text('1', style: _t(JourneyType.small, bold: true, color: AarastV3Color.primary))]),
+            ),
+          ],
+        ),
+      ),
+    ],
+  ),
+);
+
+/// A category as a picture tile: the browse's way in (the other app's
+/// «التصنيفات»), with how many are there.
+Widget _tile(String name, int n, Widget pic) => Container(
+  width: 124,
+  height: 84,
+  margin: const EdgeInsetsDirectional.only(end: AarastV3Space.x2),
+  clipBehavior: Clip.antiAlias,
+  decoration: BoxDecoration(borderRadius: BorderRadius.circular(AarastV3Radius.card)),
+  child: Stack(
+    fit: StackFit.expand,
+    children: [
+      pic,
+      const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0x99000000)]),
+        ),
+      ),
+      PositionedDirectional(
+        start: AarastV3Space.x3,
+        bottom: AarastV3Space.x2,
+        end: AarastV3Space.x2,
+        child: Row(
+          children: [
+            Flexible(child: Text(name, style: _t(JourneyType.body, bold: true, color: Colors.white), maxLines: 1)),
+            const SizedBox(width: 4),
+            Text('$n', style: _t(JourneyType.small, color: Colors.white.withValues(alpha: 0.85))),
+          ],
+        ),
+      ),
+    ],
+  ),
+);
+
+Widget _categories() => SizedBox(
+  height: 84,
+  child: ListView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
+    children: [
+      _tile('قاعة', 5, _pic(_hall1)),
+      _tile('تصوير', 4, _pic(_photo1)),
+      _tile('وجبات', 4, _pic(_food1)),
+      _tile('فنانون وفرق', 3, _pic(_band2)),
+    ],
+  ),
+);
+
+Widget _round(IconData icon, {bool on = false}) => Container(
+  width: 36,
+  height: 36,
+  decoration: BoxDecoration(color: on ? AarastV3Color.primary : Colors.white.withValues(alpha: 0.92), shape: BoxShape.circle),
+  child: Icon(on ? Icons.favorite : icon, size: 18, color: on ? AarastV3Color.onPrimary : AarastV3Color.ink),
+);
+
+/// The card: the picture with its other photos as dots, the heart, «مميز»;
+/// then the name and the mark, the rating, the price whole, and the day.
+Widget card(P p, {required double width, required double photo}) => Container(
+  width: width,
+  clipBehavior: Clip.antiAlias,
+  decoration: BoxDecoration(
+    color: AarastV3Color.paper,
+    borderRadius: BorderRadius.circular(AarastV3Radius.card),
+    boxShadow: [BoxShadow(color: AarastV3Color.ink.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 4))],
+  ),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        height: photo,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (p.look != null) _pic(p.look!) else _logo(p.letter!),
+            PositionedDirectional(top: AarastV3Space.x3, end: AarastV3Space.x3, child: _round(LucideIcons.heart, on: p.liked)),
+            if (p.featured)
+              PositionedDirectional(
+                top: AarastV3Space.x3,
+                start: AarastV3Space.x3,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x2, vertical: 3),
+                  decoration: BoxDecoration(color: AarastV3Color.paper, borderRadius: BorderRadius.circular(AarastV3Radius.pill)),
+                  child: Text('مميز', style: _t(JourneyType.caption, bold: true, color: AarastV3Color.primary)),
+                ),
+              ),
+            if (p.photos > 1)
+              Positioned(
+                bottom: AarastV3Space.x2,
+                left: 0,
+                right: 0,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < p.photos.clamp(0, 5); i++)
+                      Container(
+                        width: i == 0 ? 14 : 6,
+                        height: 6,
+                        margin: const EdgeInsets.symmetric(horizontal: 2),
+                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: i == 0 ? 1 : 0.6), borderRadius: BorderRadius.circular(3)),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(AarastV3Space.x3, AarastV3Space.x3, AarastV3Space.x3, AarastV3Space.x3),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Flexible(child: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(JourneyType.lead, bold: true))),
+                if (p.verified) ...[const SizedBox(width: 4), const Icon(LucideIcons.badgeCheck, size: 16, color: AarastV3Color.primary)],
+              ],
+            ),
+            const SizedBox(height: AarastV3Space.x1),
+            Row(
+              children: [
+                if (p.rating != null) ...[
+                  const Icon(Icons.star_rounded, size: 17, color: AarastV3Color.saffron),
+                  const SizedBox(width: 2),
+                  Text('${p.rating}', style: _t(JourneyType.small, bold: true)),
+                  const SizedBox(width: 3),
+                  Text('(${p.reviews})', style: _t(JourneyType.small, color: AarastV3Color.textMuted)),
+                ] else if (p.isNew)
+                  Text('جديد', style: _t(JourneyType.small, bold: true, color: AarastV3Color.primary)),
+                const Spacer(),
+                Text(p.price ?? 'السعر عند الطلب', style: _t(JourneyType.small, bold: p.price != null, color: p.price != null ? AarastV3Color.ink : AarastV3Color.textMuted)),
+              ],
+            ),
+            if (p.day != null) ...[
+              const SizedBox(height: AarastV3Space.x1),
+              Row(
+                children: [
+                  const Icon(LucideIcons.calendarX, size: 15, color: AarastV3Color.danger),
+                  const SizedBox(width: 4),
+                  Text(p.day!, style: _t(JourneyType.small, bold: true, color: AarastV3Color.danger)),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    ],
+  ),
+);
+
+Widget _shelf(String title, int n, List<P> items, double screen) {
+  final w = screen * 0.76;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
+        child: Row(
+          children: [
+            Expanded(child: Text('$title ($n)', style: _t(JourneyType.lead, bold: true))),
+            Text('عرض الكل', style: _t(JourneyType.body, bold: true, color: AarastV3Color.primary)),
+          ],
+        ),
+      ),
+      const SizedBox(height: AarastV3Space.x2),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(AarastV3Space.x4, 0, AarastV3Space.x4, AarastV3Space.x3),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final p in items) Padding(padding: const EdgeInsetsDirectional.only(end: AarastV3Space.x3), child: card(p, width: w, photo: w * 0.66)),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+Widget _countLine(String text) => Padding(
+  padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
+  child: Row(
+    children: [
+      Expanded(child: Text(text, style: _t(JourneyType.small, bold: true, color: AarastV3Color.textMuted))),
+      Text('الأنسب', style: _t(JourneyType.small, bold: true, color: AarastV3Color.primary)),
+      const Icon(LucideIcons.chevronDown, size: 16, color: AarastV3Color.primary),
+    ],
+  ),
+);
+
+Widget browse(double screen) => ListView(
+  padding: const EdgeInsets.only(bottom: 96),
+  children: [
+    _header(),
+    const SizedBox(height: AarastV3Space.x4),
+    _categories(),
+    const SizedBox(height: AarastV3Space.x4),
+    _countLine('18 مزوّدًا في صنعاء'),
+    const SizedBox(height: AarastV3Space.x3),
+    _shelf('قاعة', 5, halls, screen),
+    const SizedBox(height: AarastV3Space.x2),
+    _shelf('تصوير', 4, photographers, screen),
+    const SizedBox(height: AarastV3Space.x2),
+    _shelf('وجبات', 4, food, screen),
+    const SizedBox(height: AarastV3Space.x2),
+    _shelf('فنانون وفرق', 3, singers, screen),
+  ],
+);
+
+Widget _chip(String l, {bool on = false, IconData? icon}) => Container(
+  height: 40,
+  margin: const EdgeInsetsDirectional.only(end: AarastV3Space.x2),
+  padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x3),
+  decoration: BoxDecoration(
+    color: on ? AarastV3Color.primary : AarastV3Color.paper,
+    borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+    border: Border.all(color: on ? AarastV3Color.primary : AarastV3Color.line),
+  ),
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (icon != null) ...[Icon(icon, size: 16, color: on ? AarastV3Color.onPrimary : AarastV3Color.ink), const SizedBox(width: 4)],
+      Text(l, style: _t(JourneyType.small, bold: true, color: on ? AarastV3Color.onPrimary : AarastV3Color.ink)),
+    ],
+  ),
+);
+
+/// One category: the chips to move between them, then a big card each.
+Widget category(double screen) => ListView(
+  padding: const EdgeInsets.only(bottom: 96),
+  children: [
+    _header(),
+    const SizedBox(height: AarastV3Space.x3),
+    SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
+      child: Row(
+        children: [
+          _chip('الكل (18)'),
+          _chip('قاعة (5)', on: true, icon: LucideIcons.building2),
+          _chip('تصوير (4)', icon: LucideIcons.camera),
+          _chip('وجبات (4)', icon: LucideIcons.utensils),
+        ],
+      ),
+    ),
+    const SizedBox(height: AarastV3Space.x3),
+    _countLine('5 قاعات في صنعاء'),
+    const SizedBox(height: AarastV3Space.x3),
+    for (final p in halls)
+      Padding(
+        padding: const EdgeInsets.fromLTRB(AarastV3Space.x4, 0, AarastV3Space.x4, AarastV3Space.x3),
+        child: card(p, width: screen - 32, photo: (screen - 32) * 0.56),
+      ),
+  ],
+);
+
+// ------------------------------------------------------------ shots
+
+Future<void> shot(WidgetTester t, String name, Widget Function(double) body, {double w = 360, double h = 800}) async {
+  t.view.physicalSize = Size(w * 3, h * 3);
+  t.view.devicePixelRatio = 3;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true, padding: const EdgeInsets.only(top: 24)),
+        child: child!,
+      ),
+      home: PlanShellChrome(
+        body: Directionality(textDirection: TextDirection.rtl, child: body(w)),
+        activeIndex: 4,
+        onTabSelected: (_) {},
+        onQuickAdd: () {},
+      ),
+    ),
+  );
+  for (var i = 0; i < 5; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/$name.png'));
+}
+
+void main() {
+  setUpAll(loadPreviewAppFonts);
+  testWidgets('browse', (t) => shot(t, 'p_browse', browse));
+  testWidgets('browse full', (t) => shot(t, 'p_browse_full', browse, h: 2400));
+  testWidgets('category', (t) => shot(t, 'p_category', category));
+  testWidgets('category full', (t) => shot(t, 'p_category_full', category, h: 2200));
+}

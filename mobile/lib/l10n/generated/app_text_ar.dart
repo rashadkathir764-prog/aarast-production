@@ -287,6 +287,371 @@ class AppTextAr extends AppText {
   String get moneyNothingDueByWedding => 'لا شيء عليك حتى العرس';
 
   @override
+  String moneyAfterWeddingShort(String amount, String day) {
+    return 'وبعد العرس يصير النقص $amount في $day';
+  }
+
+  @override
+  String get moneyAllPayments => 'كل الدفعات';
+
+  @override
+  String moneyCashNow(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'معكِ الآن',
+      'other': 'معك الآن',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyColumnAfterWedding => 'بعد العرس';
+
+  @override
+  String moneyColumnAgreed(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'اتفقتِ على',
+      'other': 'اتفقت على',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyColumnAgreedPlain => 'المتفق عليه';
+
+  @override
+  String get moneyColumnBudget => 'الميزانية';
+
+  @override
+  String get moneyColumnEstimates => 'تقديرات باقية';
+
+  @override
+  String get moneyColumnFree => 'متاح منها';
+
+  @override
+  String moneyColumnOnOthers(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'على غيركِ',
+      'other': 'على غيرك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyColumnOnOthersOf(String name) {
+    return 'على غير $name';
+  }
+
+  @override
+  String get moneyColumnOver => 'فوق الميزانية';
+
+  @override
+  String get moneyColumnPaid => 'دُفع';
+
+  @override
+  String moneyColumnPaidBy(String name) {
+    return 'دفع $name';
+  }
+
+  @override
+  String moneyColumnPaidByYou(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'دفعتِ أنتِ',
+      'other': 'دفعت أنت',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyColumnUnpaid => 'لم يُدفع بعد';
+
+  @override
+  String moneyDeferredMahrOn(String day) {
+    return 'مؤخّر المهر · $day';
+  }
+
+  @override
+  String moneyDeferredMahrUndated(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'مؤخّر المهر · بلا موعد، حدّدي موعده لنحسبه',
+      'other': 'مؤخّر المهر · بلا موعد، حدّد موعده لنحسبه',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyDuplicateSuspect => 'قد يكون مكررًا';
+
+  @override
+  String moneyDuplicateWhere(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'نفس المال أم مال آخر؟ أجيبي في «من أين»',
+      'other': 'نفس المال أم مال آخر؟ أجب في «من أين»',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyEnoughWithPledges => 'يكفي مع الموعود';
+
+  @override
+  String moneyEstimatesLeft(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'بقي في تقديراتكِ',
+      'other': 'بقي في تقديراتك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyFirstShort(String amount, String day, String title) {
+    return 'أول نقص $amount في $day، عند $title';
+  }
+
+  @override
+  String moneyFirstShortBeforeWedding(String amount, String title) {
+    return 'أول نقص $amount قبل العرس، عند $title';
+  }
+
+  @override
+  String get moneyHiddenSpoken => 'مخفي';
+
+  @override
+  String moneyHideAmounts(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'أخفي',
+      'other': 'أخفِ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyHideAmountsSpoken => 'إخفاء المبالغ';
+
+  @override
+  String get moneyHowCounted => 'كيف حسبناها؟';
+
+  @override
+  String moneyIfEstimatesAgreed(String gender, String amount) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'إن اتفقتِ على ما بقي في تقديراتكِ $amount',
+      'other': 'إن اتفقت على ما بقي في تقديراتك $amount',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyIfPledgeArrives(String names) {
+    return 'إن وصل موعود $names في موعده';
+  }
+
+  @override
+  String moneyLateSince(String day) {
+    return 'متأخرة منذ $day';
+  }
+
+  @override
+  String moneyLeftAfterLast(String gender, String amount) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'يبقى معكِ $amount بعد آخر دفعة قبل العرس',
+      'other': 'يبقى معك $amount بعد آخر دفعة قبل العرس',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyLoansUnplanned(String amount) {
+    return 'منها بلا مواعيد سداد $amount';
+  }
+
+  @override
+  String moneyNoBudgetRow(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'حدّدي ميزانيتك',
+      'other': 'حدّد ميزانيتك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyNoBudgetRowSub => 'نقارن بها التكلفة المتوقعة';
+
+  @override
+  String moneyNotAgreedYet(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'لم تتفقي عليه بعد',
+      'other': 'لم تتفق عليه بعد',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyNothingOnYou(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'لا شيء عليكِ',
+      'other': 'لا شيء عليك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyNothingOnYouNow(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'لا شيء عليكِ الآن',
+      'other': 'لا شيء عليك الآن',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyOwedAfterWedding(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'عليكِ بعد العرس',
+      'other': 'عليك بعد العرس',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyOwedByWedding(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'عليكِ حتى العرس',
+      'other': 'عليك حتى العرس',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyOwedByWeddingOn(String name) {
+    return 'على $name حتى العرس';
+  }
+
+  @override
+  String moneyPaySoon(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ادفعي قريبًا',
+      'other': 'ادفع قريبًا',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyPaySoonPlain => 'الدفعات القادمة';
+
+  @override
+  String moneyPledgeLate(String name) {
+    return 'موعود $name تأخر';
+  }
+
+  @override
+  String moneyPledgeLateSub(String day) {
+    return 'كان موعده $day · وصل؟';
+  }
+
+  @override
+  String get moneyPrepBudget => 'ميزانية التجهيزات';
+
+  @override
+  String moneyPrepBudgetEdit(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'عدّليها',
+      'other': 'عدّلها',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyPrepOnOthers(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'منها على غيركِ',
+      'other': 'منها على غيرك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyPrepUnknown => 'تُعرف بعد تحديد المهر';
+
+  @override
+  String moneyShortWithEstimates(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ينقصكِ بالتقديرات',
+      'other': 'ينقصك بالتقديرات',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyShortWithPledges(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ينقصكِ مع الموعود',
+      'other': 'ينقصك مع الموعود',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyShowAmounts(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'أظهري',
+      'other': 'أظهر',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyShowAmountsSpoken => 'إظهار المبالغ';
+
+  @override
+  String moneyUndatedDue(String title) {
+    return '$title: بلا موعد';
+  }
+
+  @override
+  String get moneyUnknownSpoken => 'غير معروف';
+
+  @override
+  String moneyUnrecordedSpend(String gender, String amount) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'سجّلتِ دفعات أكثر مما وصلكِ بـ$amount',
+      'other': 'سجّلت دفعات أكثر مما وصلك بـ$amount',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyVerdictEnough => 'يكفي';
+
+  @override
+  String get moneyVerdictIfPledges => 'يكفي إن وصل الموعود';
+
+  @override
+  String get moneyVerdictLate => 'متأخر';
+
+  @override
+  String moneyVerdictNoSources(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'سجّلي من أين مالكِ لنعرف إن كان يكفي',
+      'other': 'سجّل من أين مالك لنعرف إن كان يكفي',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyVerdictOverBudget => 'فوقها بـ';
+
+  @override
+  String moneyVerdictShort(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ينقصكِ',
+      'other': 'ينقصك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyVerdictUnderBudget => 'تحت الميزانية بـ';
+
+  @override
   String get providerAccountTitle => 'الحساب';
 
   @override

@@ -1904,6 +1904,9 @@ const trackedOwnerApiContracts = [
       },
       // G15: the archive sheet reads what is still owed.
       { uri: 'models/wedding_cost.dart', show: ['WeddingCost', 'moneyValue'] },
+      // D176 (B11): the home's money hero is the summary's, from one picture.
+      { uri: 'models/money_summary.dart', show: ['MoneySummary'] },
+      { uri: 'widgets/money_heroes.dart', show: ['moneySummaryHero'] },
       { uri: 'providers/finance_provider.dart', show: ['FinanceProvider'] },
       {
         uri: 'screens/budget_category_details_screen.dart',
@@ -3346,7 +3349,8 @@ const trackedPlanningBatchContracts = [
     // (mahrOnItsOwnWords) is the money tab's alone.
     source: 'mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart',
     target: 'mobile/lib/features/finance/finance_api.dart',
-    show: ['moneyBudgetCells'],
+    // D176 (B11): and the summary's hero is the home's money card.
+    show: ['MoneySummary', 'moneyBudgetCells', 'moneySummaryHero'],
   },
   {
     source: 'mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart',
@@ -3361,7 +3365,7 @@ const trackedShellEntryBatchContracts = [
   {
     source: 'mobile/lib/features/home/data/dashboard_summary_sources.dart',
     target: 'mobile/lib/features/finance/finance_api.dart',
-    show: ['LocalFinancePlanContext', 'localPlanMoneySummary'],
+    show: ['LocalFinancePlanContext', 'MoneySummary', 'localPlanMoneySummary'],
   },
   {
     source: 'mobile/lib/features/home/data/dashboard_summary_sources.dart',

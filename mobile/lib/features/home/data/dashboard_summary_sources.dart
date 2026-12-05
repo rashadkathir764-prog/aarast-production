@@ -3,7 +3,7 @@ import '../../../core/offline/local_database.dart';
 import '../../../core/offline/offline_tables.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../finance/finance_api.dart'
-    show LocalFinancePlanContext, localPlanMoneySummary;
+    show LocalFinancePlanContext, MoneySummary, localPlanMoneySummary;
 import '../../onboarding/onboarding_api.dart'
     show
         GeneratedDashboardSeed,
@@ -71,6 +71,7 @@ class LocalGuestDashboardSummary {
     required this.outstandingTotal,
     this.ownerOutstandingTotal = 0,
     this.ownerMahrOutstandingTotal = 0,
+    this.money,
     required this.duePaymentSchedulesCount,
     required this.nextPaymentScheduleDue,
     required this.localImportantItems,
@@ -145,6 +146,11 @@ class LocalGuestDashboardSummary {
   /// Of [ownerOutstandingTotal], the mahr (`outstanding.ownerMahr`): the
   /// money tab's figure, so the home never says a larger «منها المهر».
   final num ownerMahrOutstandingTotal;
+
+  /// D176 (B11): the money tab's own picture of the plan, so the home's
+  /// money hero says exactly what the summary's says. Null before the
+  /// phone's money is read.
+  final MoneySummary? money;
   final int duePaymentSchedulesCount;
   final DashboardNextPaymentSchedule? nextPaymentScheduleDue;
   final List<DashboardImportantItem> localImportantItems;
@@ -208,6 +214,7 @@ class LocalGuestDashboardSummary {
       outstandingTotal: _amountString(metrics.outstandingTotal),
       ownerOutstandingTotal: metrics.ownerOutstandingTotal,
       ownerMahrOutstandingTotal: metrics.ownerMahrOutstandingTotal,
+      money: metrics.money,
       duePaymentSchedulesCount: metrics.duePaymentSchedulesCount,
       nextPaymentScheduleDue: metrics.nextPaymentScheduleDue,
       localImportantItems: metrics.importantItems,
@@ -351,6 +358,7 @@ class LocalDashboardMetrics {
     required this.outstandingTotal,
     this.ownerOutstandingTotal = 0,
     this.ownerMahrOutstandingTotal = 0,
+    this.money,
     required this.duePaymentSchedulesCount,
     required this.overduePaymentSchedulesCount,
     required this.dueSoonPaymentSchedulesCount,
@@ -404,6 +412,9 @@ class LocalDashboardMetrics {
 
   /// Of [ownerOutstandingTotal], the mahr (`outstanding.ownerMahr`).
   final num ownerMahrOutstandingTotal;
+
+  /// The money tab's own picture of the plan (D176, B11).
+  final MoneySummary? money;
   final int duePaymentSchedulesCount;
   final int overduePaymentSchedulesCount;
   final int dueSoonPaymentSchedulesCount;
@@ -572,6 +583,7 @@ class LocalDashboardMetrics {
       outstandingTotal: outstandingTotal,
       ownerOutstandingTotal: ownerOutstandingTotal,
       ownerMahrOutstandingTotal: ownerMahrOutstandingTotal,
+      money: money,
       duePaymentSchedulesCount: actionableSchedules.length,
       overduePaymentSchedulesCount: overduePaymentSchedulesCount,
       dueSoonPaymentSchedulesCount: dueSoonPaymentSchedulesCount,

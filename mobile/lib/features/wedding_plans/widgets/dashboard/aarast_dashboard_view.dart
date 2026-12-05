@@ -15,7 +15,8 @@ import '../../../../core/utils/name_letter.dart';
 import '../../../../core/utils/plan_day.dart';
 import '../../../../core/utils/money_formatters.dart' show fullMoneyParts;
 import '../../../../core/widgets/aarast_pressable.dart';
-import '../../../finance/finance_api.dart' show moneyBudgetCells;
+import '../../../finance/finance_api.dart'
+    show MoneySummary, moneyBudgetCells, moneySummaryHero;
 import '../../../wedding_day/wedding_day_api.dart'
     show PlanEvent, PlanEventMoment, PlanEventsView, programMoments;
 import '../../models/dashboard_summary.dart';

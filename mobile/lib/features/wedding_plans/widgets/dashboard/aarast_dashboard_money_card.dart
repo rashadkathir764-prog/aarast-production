@@ -22,7 +22,13 @@ class DashboardHomeFunding {
     this.ownerLeft,
     this.ownerMahrLeft,
     this.verdict,
+    this.money,
   });
+
+  /// D176 (B11): the money tab's own picture; with it the card IS the
+  /// summary's hero, its figures, verdict and bar the same (J9). Null while
+  /// it is not read: the card then says only what it knows.
+  final MoneySummary? money;
 
   /// D102: what is on the owner, the money tab's «باقي عليك» (his share,
   /// the mahr with it); null from a server before D102.
@@ -101,6 +107,21 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
     final amountsHidden = widget.onToggleAmounts != null
         ? widget.amountsHidden
         : _localHidden;
+    // D163, D176, D184 (5): the home's money card is the summary's hero,
+    // «أخفِ» in its corner; the whole card opens the money tab.
+    if (widget.funding?.money case final money?) {
+      return moneySummaryHero(
+        context,
+        money,
+        key: const ValueKey('aarast-dashboard-money-card'),
+        hidden: amountsHidden,
+        onTap: widget.onTap,
+        corner: JourneyMoneyHideToggle(
+          hidden: amountsHidden,
+          onToggle: _toggleAmounts,
+        ),
+      );
+    }
     final summary = widget.summary;
     final currency = summary.currency;
     final agreed = dashboardAmount(summary.confirmedCostForDisplay) ?? 0;

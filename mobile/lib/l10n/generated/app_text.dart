@@ -321,6 +321,384 @@ abstract class AppText {
   /// **'لا شيء عليك حتى العرس'**
   String get moneyNothingDueByWedding;
 
+  /// MODEL R3: when the walk after the wedding falls deeper than before it; the amount is cumulative, with the day of its deepest point.
+  ///
+  /// In ar, this message translates to:
+  /// **'وبعد العرس يصير النقص {amount} في {day}'**
+  String moneyAfterWeddingShort(String amount, String day);
+
+  /// The link beside the summary's next dates: opens the payments section.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الدفعات'**
+  String get moneyAllPayments;
+
+  /// MODEL R1: the money in the owner's hand now (funding.availableCash), a row of the summary and the head of «من أين».
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{معكِ الآن} other{معك الآن}}'**
+  String moneyCashNow(String gender);
+
+  /// A column of the payments hero: what is on the owner after the wedding (outstanding.ownerAfterWedding), and a group of the payments list.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد العرس'**
+  String get moneyColumnAfterWedding;
+
+  /// A column of the money hero without a prep budget (D163): what was agreed on the wedding's items.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{اتفقتِ على} other{اتفقت على}}'**
+  String moneyColumnAgreed(String gender);
+
+  /// The same column for a member who reads the money but did not agree: what was agreed on the wedding's items.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتفق عليه'**
+  String get moneyColumnAgreedPlain;
+
+  /// A column of the summary's and the home's money hero: the prep budget (D170: never with the mahr).
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية'**
+  String get moneyColumnBudget;
+
+  /// A column of the items hero (MODEL §5): what is still only estimated on the wedding's items.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديرات باقية'**
+  String get moneyColumnEstimates;
+
+  /// A column of the summary's and the home's money hero: what is left of the prep budget after the expected cost (expected.prepLeft).
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح منها'**
+  String get moneyColumnFree;
+
+  /// A column of the payments hero and a row of the summary: what is left on the agreements someone else pays (the family and others).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{على غيركِ} other{على غيرك}}'**
+  String moneyColumnOnOthers(String gender);
+
+  /// The same, for a member who reads the plan of someone else.
+  ///
+  /// In ar, this message translates to:
+  /// **'على غير {name}'**
+  String moneyColumnOnOthersOf(String name);
+
+  /// A column of the summary's and the home's money hero, in red: how far the expected cost is over the prep budget.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوق الميزانية'**
+  String get moneyColumnOver;
+
+  /// A column of the money hero (MODEL §5): what was paid on the wedding's items, by everyone.
+  ///
+  /// In ar, this message translates to:
+  /// **'دُفع'**
+  String get moneyColumnPaid;
+
+  /// The payments hero's paid column for a member who reads the plan of someone else.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع {name}'**
+  String moneyColumnPaidBy(String name);
+
+  /// A column of the payments hero (MODEL §5): what the owner paid from his own money (costs.paidByOwner).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{دفعتِ أنتِ} other{دفعت أنت}}'**
+  String moneyColumnPaidByYou(String gender);
+
+  /// A column of the items hero (MODEL §5): agreed on the wedding's items and not paid yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُدفع بعد'**
+  String get moneyColumnUnpaid;
+
+  /// MODEL R6: the deferred mahr with its date.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤخّر المهر · {day}'**
+  String moneyDeferredMahrOn(String day);
+
+  /// MODEL R6: the deferred mahr with no date, in no walk; asks for its date.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{مؤخّر المهر · بلا موعد، حدّدي موعده لنحسبه} other{مؤخّر المهر · بلا موعد، حدّد موعده لنحسبه}}'**
+  String moneyDeferredMahrUndated(String gender);
+
+  /// MODEL R8: a summary row until the owner answers «نفس المال أم مال آخر؟» on money received and a payment made for him, of one amount within three days.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يكون مكررًا'**
+  String get moneyDuplicateSuspect;
+
+  /// Under «قد يكون مكررًا»: where the question is answered.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{نفس المال أم مال آخر؟ أجيبي في «من أين»} other{نفس المال أم مال آخر؟ أجب في «من أين»}}'**
+  String moneyDuplicateWhere(String gender);
+
+  /// MODEL R3 COVERED_IF_PLEDGES: a summary row, the promised money that would cover what the money in hand lacks.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكفي مع الموعود'**
+  String get moneyEnoughWithPledges;
+
+  /// MODEL R3 NOTHING_DUE: a summary row, what is still only estimated on the items (X) while nothing agreed is on the owner.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{بقي في تقديراتكِ} other{بقي في تقديراتك}}'**
+  String moneyEstimatesLeft(String gender);
+
+  /// MODEL R3: under «معك الآن» when the money falls short: how much it lacks on the first day it falls short, the day, and the payment of that day.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول نقص {amount} في {day}، عند {title}'**
+  String moneyFirstShort(String amount, String day, String title);
+
+  /// MODEL R3: the same when the first shortfall is an agreement's rest with no date, taken on the wedding day; no day is invented.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول نقص {amount} قبل العرس، عند {title}'**
+  String moneyFirstShortBeforeWedding(String amount, String title);
+
+  /// What the screen reader says for an amount hidden by «أخفِ المبالغ».
+  ///
+  /// In ar, this message translates to:
+  /// **'مخفي'**
+  String get moneyHiddenSpoken;
+
+  /// The word beside the eye on the home's money hero: hides every amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{أخفي} other{أخفِ}}'**
+  String moneyHideAmounts(String gender);
+
+  /// The screen reader's name of the eye on the home's money hero while the amounts show.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء المبالغ'**
+  String get moneyHideAmountsSpoken;
+
+  /// What a tap on the summary's money hero opens: the account of the verdict, line by line.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف حسبناها؟'**
+  String get moneyHowCounted;
+
+  /// Under the summary's estimates row: the condition, the estimates still left (X).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{إن اتفقتِ على ما بقي في تقديراتكِ {amount}} other{إن اتفقت على ما بقي في تقديراتك {amount}}}'**
+  String moneyIfEstimatesAgreed(String gender, String amount);
+
+  /// Under the summary's pledges row: the condition, the promised money counted by name.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن وصل موعود {names} في موعده'**
+  String moneyIfPledgeArrives(String names);
+
+  /// EXPERIENCE §3.1: the state of an overdue date in the summary and the payments lists (a row state, never a card).
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرة منذ {day}'**
+  String moneyLateSince(String day);
+
+  /// MODEL R3 COVERED: under «معك الآن», what is left after the last date before the wedding (endBeforeWedding).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{يبقى معكِ {amount} بعد آخر دفعة قبل العرس} other{يبقى معك {amount} بعد آخر دفعة قبل العرس}}'**
+  String moneyLeftAfterLast(String gender, String amount);
+
+  /// MODEL R7: what of the loans has no repayment dates; in no walk.
+  ///
+  /// In ar, this message translates to:
+  /// **'منها بلا مواعيد سداد {amount}'**
+  String moneyLoansUnplanned(String amount);
+
+  /// A summary row while the plan has no budget: opens the budget sheet (J4).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{حدّدي ميزانيتك} other{حدّد ميزانيتك}}'**
+  String moneyNoBudgetRow(String gender);
+
+  /// Under «حدّد ميزانيتك».
+  ///
+  /// In ar, this message translates to:
+  /// **'نقارن بها التكلفة المتوقعة'**
+  String get moneyNoBudgetRowSub;
+
+  /// Under «بقي في تقديراتك».
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لم تتفقي عليه بعد} other{لم تتفق عليه بعد}}'**
+  String moneyNotAgreedYet(String gender);
+
+  /// D163, MODEL R3 NOTHING_DUE: stands in the money hero's figure when nothing is left on the owner.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لا شيء عليكِ} other{لا شيء عليك}}'**
+  String moneyNothingOnYou(String gender);
+
+  /// MODEL R3 NOTHING_DUE while estimates are still left on the items: nothing agreed is on the owner yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لا شيء عليكِ الآن} other{لا شيء عليك الآن}}'**
+  String moneyNothingOnYouNow(String gender);
+
+  /// MODEL R2: a summary row, what is on the owner after the wedding (outstanding.ownerAfterWedding), the deferred mahr and the dates after it.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{عليكِ بعد العرس} other{عليك بعد العرس}}'**
+  String moneyOwedAfterWedding(String gender);
+
+  /// D174-1, D184 (5): the title of the money hero on the home and on the money tab's summary and payments: what is on the plan's owner to pay up to the wedding day (outstanding.ownerByWedding). The deferred mahr after the wedding is not in it.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{عليكِ حتى العرس} other{عليك حتى العرس}}'**
+  String moneyOwedByWedding(String gender);
+
+  /// The money hero's title for a member who reads the money but does not own the plan (EXPERIENCE §3.1 roles): what is on the groom or the bride up to the wedding.
+  ///
+  /// In ar, this message translates to:
+  /// **'على {name} حتى العرس'**
+  String moneyOwedByWeddingOn(String name);
+
+  /// EXPERIENCE §3.1: the summary's list of the next three dates on the owner, the overdue first.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ادفعي قريبًا} other{ادفع قريبًا}}'**
+  String moneyPaySoon(String gender);
+
+  /// The same list for a member who reads the plan of someone else.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات القادمة'**
+  String get moneyPaySoonPlain;
+
+  /// A summary row: promised money whose day has passed and that was not recorded as received.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعود {name} تأخر'**
+  String moneyPledgeLate(String name);
+
+  /// Under «موعود X تأخر».
+  ///
+  /// In ar, this message translates to:
+  /// **'كان موعده {day} · وصل؟'**
+  String moneyPledgeLateSub(String day);
+
+  /// The items hero's title (D170): the budget of the wedding's items, never with the mahr.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميزانية التجهيزات'**
+  String get moneyPrepBudget;
+
+  /// The items hero's corner: opens the budget sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{عدّليها} other{عدّلها}}'**
+  String moneyPrepBudgetEdit(String gender);
+
+  /// Q5 (أ), D184 (1): a row under the items hero, what of the wedding items' expected cost the family and others pay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{منها على غيركِ} other{منها على غيرك}}'**
+  String moneyPrepOnOthers(String gender);
+
+  /// D170, MODEL R4: the prep budget while the entered budget holds the mahr and the mahr is not agreed yet; never written as zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُعرف بعد تحديد المهر'**
+  String get moneyPrepUnknown;
+
+  /// MODEL R3 (Z): a summary row under a verdict that says all is well, what the money in hand would lack if the estimates still left were agreed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ينقصكِ بالتقديرات} other{ينقصك بالتقديرات}}'**
+  String moneyShortWithEstimates(String gender);
+
+  /// MODEL R3 SHORT: a summary row, what the money would still lack by the wedding if the promised money came on its day (shortfallIfPledges).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ينقصكِ مع الموعود} other{ينقصك مع الموعود}}'**
+  String moneyShortWithPledges(String gender);
+
+  /// The word beside the eye on the home's money hero while the amounts are hidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{أظهري} other{أظهر}}'**
+  String moneyShowAmounts(String gender);
+
+  /// The screen reader's name of the eye on the home's money hero while the amounts are hidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار المبالغ'**
+  String get moneyShowAmountsSpoken;
+
+  /// A summary row: the rest of an agreement with no date, counted on the wedding day; a tap opens its agreement to give it one.
+  ///
+  /// In ar, this message translates to:
+  /// **'{title}: بلا موعد'**
+  String moneyUndatedDue(String title);
+
+  /// What the screen reader says for a hero column whose figure is not known yet (written «—»).
+  ///
+  /// In ar, this message translates to:
+  /// **'غير معروف'**
+  String get moneyUnknownSpoken;
+
+  /// MODEL R1 (unrecordedSpend): the payments recorded are more than the money recorded as received; «معك» stays at zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{سجّلتِ دفعات أكثر مما وصلكِ بـ{amount}} other{سجّلت دفعات أكثر مما وصلك بـ{amount}}}'**
+  String moneyUnrecordedSpend(String gender, String amount);
+
+  /// MODEL R3 COVERED: the verdict beside the money hero's figure, the owner's money covers every date up to the wedding.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكفي'**
+  String get moneyVerdictEnough;
+
+  /// MODEL R3 COVERED_IF_PLEDGES: the verdict when the money in hand falls short and the promised money with a date would cover it.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكفي إن وصل الموعود'**
+  String get moneyVerdictIfPledges;
+
+  /// The payments hero's verdict slot (EXPERIENCE §3.0): what of the owner's dates is overdue; the amount follows.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر'**
+  String get moneyVerdictLate;
+
+  /// MODEL R3: something is on the owner and no money in hand or promised is recorded, so there is no verdict yet. Beside or under the hero's figure; a tap opens «من أين».
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{سجّلي من أين مالكِ لنعرف إن كان يكفي} other{سجّل من أين مالك لنعرف إن كان يكفي}}'**
+  String moneyVerdictNoSources(String gender);
+
+  /// The items hero's verdict (MODEL R4): the expected cost is over the prep budget by the amount written straight after it.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوقها بـ'**
+  String get moneyVerdictOverBudget;
+
+  /// MODEL R3 SHORT: the verdict's word; the amount the money in hand lacks by the wedding follows it. With «أخفِ المبالغ» the word stays and the amount is hidden (Q10).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ينقصكِ} other{ينقصك}}'**
+  String moneyVerdictShort(String gender);
+
+  /// The items hero's verdict (MODEL R4): the expected cost is under the prep budget by the amount written straight after it.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحت الميزانية بـ'**
+  String get moneyVerdictUnderBudget;
+
   /// Section title over the provider's account rows: his wedding plan, signing out, deleting the account.
   ///
   /// In ar, this message translates to:

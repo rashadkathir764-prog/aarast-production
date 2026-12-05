@@ -392,6 +392,8 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
         sourcesCount: 0,
         ownerLeft: local.ownerOutstandingTotal.toDouble(),
         ownerMahrLeft: local.ownerMahrOutstandingTotal.toDouble(),
+        // D176 (B11): the phone's own money picture, the summary's hero.
+        money: local.money,
       );
     }
     if (_isLocalGuestPlan ||
@@ -434,6 +436,8 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
       ownerLeft: outstanding == null ? null : value(outstanding.owner),
       ownerMahrLeft: outstanding == null ? null : value(outstanding.ownerMahr),
       verdict: tag,
+      // D176 (B11): one source, money-summary; the card is its hero.
+      money: money,
     );
   }
 

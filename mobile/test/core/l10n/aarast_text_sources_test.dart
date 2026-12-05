@@ -69,6 +69,9 @@ const _dataFiles = {
 /// with its two new buttons.
 /// 2026-12-06 (D185): «خطتك جاهزة» takes the questions' back bar, so its own
 /// typed «رجوع» is gone.
+/// 2026-12-06 (D174 B6-B8, B11): the money tab's heroes and the summary's
+/// lines took their words from parts/money_tab.arb; the green card, «الصورة
+/// كاملة», «يحتاج انتباهك», the late card and the old budget box left.
 const _literalsLeft = 7209;
 
 void main() {

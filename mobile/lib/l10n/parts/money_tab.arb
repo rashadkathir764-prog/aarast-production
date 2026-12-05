@@ -1,0 +1,261 @@
+{
+  "moneyOwedByWedding": "{gender, select, female{عليكِ حتى العرس} other{عليك حتى العرس}}",
+  "@moneyOwedByWedding": {
+    "description": "D174-1, D184 (5): the title of the money hero on the home and on the money tab's summary and payments: what is on the plan's owner to pay up to the wedding day (outstanding.ownerByWedding). The deferred mahr after the wedding is not in it.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyOwedByWeddingOn": "على {name} حتى العرس",
+  "@moneyOwedByWeddingOn": {
+    "description": "The money hero's title for a member who reads the money but does not own the plan (EXPERIENCE §3.1 roles): what is on the groom or the bride up to the wedding.",
+    "placeholders": {"name": {"type": "String", "description": "«العريس» or «العروس»."}}
+  },
+  "moneyNothingOnYou": "{gender, select, female{لا شيء عليكِ} other{لا شيء عليك}}",
+  "@moneyNothingOnYou": {
+    "description": "D163, MODEL R3 NOTHING_DUE: stands in the money hero's figure when nothing is left on the owner.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyNothingOnYouNow": "{gender, select, female{لا شيء عليكِ الآن} other{لا شيء عليك الآن}}",
+  "@moneyNothingOnYouNow": {
+    "description": "MODEL R3 NOTHING_DUE while estimates are still left on the items: nothing agreed is on the owner yet.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyVerdictEnough": "يكفي",
+  "@moneyVerdictEnough": {"description": "MODEL R3 COVERED: the verdict beside the money hero's figure, the owner's money covers every date up to the wedding."},
+  "moneyVerdictIfPledges": "يكفي إن وصل الموعود",
+  "@moneyVerdictIfPledges": {"description": "MODEL R3 COVERED_IF_PLEDGES: the verdict when the money in hand falls short and the promised money with a date would cover it."},
+  "moneyVerdictShort": "{gender, select, female{ينقصكِ} other{ينقصك}}",
+  "@moneyVerdictShort": {
+    "description": "MODEL R3 SHORT: the verdict's word; the amount the money in hand lacks by the wedding follows it. With «أخفِ المبالغ» the word stays and the amount is hidden (Q10).",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyVerdictNoSources": "{gender, select, female{سجّلي من أين مالكِ لنعرف إن كان يكفي} other{سجّل من أين مالك لنعرف إن كان يكفي}}",
+  "@moneyVerdictNoSources": {
+    "description": "MODEL R3: something is on the owner and no money in hand or promised is recorded, so there is no verdict yet. Beside or under the hero's figure; a tap opens «من أين».",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyVerdictLate": "متأخر",
+  "@moneyVerdictLate": {"description": "The payments hero's verdict slot (EXPERIENCE §3.0): what of the owner's dates is overdue; the amount follows."},
+  "moneyVerdictOverBudget": "فوقها بـ",
+  "@moneyVerdictOverBudget": {"description": "The items hero's verdict (MODEL R4): the expected cost is over the prep budget by the amount written straight after it."},
+  "moneyVerdictUnderBudget": "تحت الميزانية بـ",
+  "@moneyVerdictUnderBudget": {"description": "The items hero's verdict (MODEL R4): the expected cost is under the prep budget by the amount written straight after it."},
+  "moneyColumnPaid": "دُفع",
+  "@moneyColumnPaid": {"description": "A column of the money hero (MODEL §5): what was paid on the wedding's items, by everyone."},
+  "moneyColumnFree": "متاح منها",
+  "@moneyColumnFree": {"description": "A column of the summary's and the home's money hero: what is left of the prep budget after the expected cost (expected.prepLeft)."},
+  "moneyColumnOver": "فوق الميزانية",
+  "@moneyColumnOver": {"description": "A column of the summary's and the home's money hero, in red: how far the expected cost is over the prep budget."},
+  "moneyColumnBudget": "الميزانية",
+  "@moneyColumnBudget": {"description": "A column of the summary's and the home's money hero: the prep budget (D170: never with the mahr)."},
+  "moneyColumnAgreed": "{gender, select, female{اتفقتِ على} other{اتفقت على}}",
+  "@moneyColumnAgreed": {
+    "description": "A column of the money hero without a prep budget (D163): what was agreed on the wedding's items.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyColumnAgreedPlain": "المتفق عليه",
+  "@moneyColumnAgreedPlain": {"description": "The same column for a member who reads the money but did not agree: what was agreed on the wedding's items."},
+  "moneyColumnPaidByYou": "{gender, select, female{دفعتِ أنتِ} other{دفعت أنت}}",
+  "@moneyColumnPaidByYou": {
+    "description": "A column of the payments hero (MODEL §5): what the owner paid from his own money (costs.paidByOwner).",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyColumnPaidBy": "دفع {name}",
+  "@moneyColumnPaidBy": {
+    "description": "The payments hero's paid column for a member who reads the plan of someone else.",
+    "placeholders": {"name": {"type": "String", "description": "«العريس» or «العروس»."}}
+  },
+  "moneyColumnAfterWedding": "بعد العرس",
+  "@moneyColumnAfterWedding": {"description": "A column of the payments hero: what is on the owner after the wedding (outstanding.ownerAfterWedding), and a group of the payments list."},
+  "moneyColumnOnOthers": "{gender, select, female{على غيركِ} other{على غيرك}}",
+  "@moneyColumnOnOthers": {
+    "description": "A column of the payments hero and a row of the summary: what is left on the agreements someone else pays (the family and others).",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyColumnOnOthersOf": "على غير {name}",
+  "@moneyColumnOnOthersOf": {
+    "description": "The same, for a member who reads the plan of someone else.",
+    "placeholders": {"name": {"type": "String", "description": "«العريس» or «العروس»."}}
+  },
+  "moneyColumnUnpaid": "لم يُدفع بعد",
+  "@moneyColumnUnpaid": {"description": "A column of the items hero (MODEL §5): agreed on the wedding's items and not paid yet."},
+  "moneyColumnEstimates": "تقديرات باقية",
+  "@moneyColumnEstimates": {"description": "A column of the items hero (MODEL §5): what is still only estimated on the wedding's items."},
+  "moneyPrepBudget": "ميزانية التجهيزات",
+  "@moneyPrepBudget": {"description": "The items hero's title (D170): the budget of the wedding's items, never with the mahr."},
+  "moneyPrepBudgetEdit": "{gender, select, female{عدّليها} other{عدّلها}}",
+  "@moneyPrepBudgetEdit": {
+    "description": "The items hero's corner: opens the budget sheet.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyPrepUnknown": "تُعرف بعد تحديد المهر",
+  "@moneyPrepUnknown": {"description": "D170, MODEL R4: the prep budget while the entered budget holds the mahr and the mahr is not agreed yet; never written as zero."},
+  "moneyPrepOnOthers": "{gender, select, female{منها على غيركِ} other{منها على غيرك}}",
+  "@moneyPrepOnOthers": {
+    "description": "Q5 (أ), D184 (1): a row under the items hero, what of the wedding items' expected cost the family and others pay.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyHowCounted": "كيف حسبناها؟",
+  "@moneyHowCounted": {"description": "What a tap on the summary's money hero opens: the account of the verdict, line by line."},
+  "moneyPaySoon": "{gender, select, female{ادفعي قريبًا} other{ادفع قريبًا}}",
+  "@moneyPaySoon": {
+    "description": "EXPERIENCE §3.1: the summary's list of the next three dates on the owner, the overdue first.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyPaySoonPlain": "الدفعات القادمة",
+  "@moneyPaySoonPlain": {"description": "The same list for a member who reads the plan of someone else."},
+  "moneyAllPayments": "كل الدفعات",
+  "@moneyAllPayments": {"description": "The link beside the summary's next dates: opens the payments section."},
+  "moneyCashNow": "{gender, select, female{معكِ الآن} other{معك الآن}}",
+  "@moneyCashNow": {
+    "description": "MODEL R1: the money in the owner's hand now (funding.availableCash), a row of the summary and the head of «من أين».",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyFirstShort": "أول نقص {amount} في {day}، عند {title}",
+  "@moneyFirstShort": {
+    "description": "MODEL R3: under «معك الآن» when the money falls short: how much it lacks on the first day it falls short, the day, and the payment of that day.",
+    "placeholders": {
+      "amount": {"type": "String", "description": "The whole amount with its currency."},
+      "day": {"type": "String", "description": "The day, «14 يناير»."},
+      "title": {"type": "String", "description": "The payment of that day, «دفعة القاعة»."}
+    }
+  },
+  "moneyFirstShortBeforeWedding": "أول نقص {amount} قبل العرس، عند {title}",
+  "@moneyFirstShortBeforeWedding": {
+    "description": "MODEL R3: the same when the first shortfall is an agreement's rest with no date, taken on the wedding day; no day is invented.",
+    "placeholders": {
+      "amount": {"type": "String", "description": "The whole amount with its currency."},
+      "title": {"type": "String", "description": "The agreement."}
+    }
+  },
+  "moneyLeftAfterLast": "{gender, select, female{يبقى معكِ {amount} بعد آخر دفعة قبل العرس} other{يبقى معك {amount} بعد آخر دفعة قبل العرس}}",
+  "@moneyLeftAfterLast": {
+    "description": "MODEL R3 COVERED: under «معك الآن», what is left after the last date before the wedding (endBeforeWedding).",
+    "placeholders": {
+      "gender": {"type": "String", "description": "The reader's form: female or male."},
+      "amount": {"type": "String", "description": "The whole amount with its currency."}
+    }
+  },
+  "moneyUnrecordedSpend": "{gender, select, female{سجّلتِ دفعات أكثر مما وصلكِ بـ{amount}} other{سجّلت دفعات أكثر مما وصلك بـ{amount}}}",
+  "@moneyUnrecordedSpend": {
+    "description": "MODEL R1 (unrecordedSpend): the payments recorded are more than the money recorded as received; «معك» stays at zero.",
+    "placeholders": {
+      "gender": {"type": "String", "description": "The reader's form: female or male."},
+      "amount": {"type": "String", "description": "The whole amount with its currency."}
+    }
+  },
+  "moneyShortWithPledges": "{gender, select, female{ينقصكِ مع الموعود} other{ينقصك مع الموعود}}",
+  "@moneyShortWithPledges": {
+    "description": "MODEL R3 SHORT: a summary row, what the money would still lack by the wedding if the promised money came on its day (shortfallIfPledges).",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyEnoughWithPledges": "يكفي مع الموعود",
+  "@moneyEnoughWithPledges": {"description": "MODEL R3 COVERED_IF_PLEDGES: a summary row, the promised money that would cover what the money in hand lacks."},
+  "moneyIfPledgeArrives": "إن وصل موعود {names} في موعده",
+  "@moneyIfPledgeArrives": {
+    "description": "Under the summary's pledges row: the condition, the promised money counted by name.",
+    "placeholders": {"names": {"type": "String", "description": "The promisers with their days, «العم (16 يناير)»."}}
+  },
+  "moneyShortWithEstimates": "{gender, select, female{ينقصكِ بالتقديرات} other{ينقصك بالتقديرات}}",
+  "@moneyShortWithEstimates": {
+    "description": "MODEL R3 (Z): a summary row under a verdict that says all is well, what the money in hand would lack if the estimates still left were agreed.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyIfEstimatesAgreed": "{gender, select, female{إن اتفقتِ على ما بقي في تقديراتكِ {amount}} other{إن اتفقت على ما بقي في تقديراتك {amount}}}",
+  "@moneyIfEstimatesAgreed": {
+    "description": "Under the summary's estimates row: the condition, the estimates still left (X).",
+    "placeholders": {
+      "gender": {"type": "String", "description": "The reader's form: female or male."},
+      "amount": {"type": "String", "description": "The whole amount with its currency."}
+    }
+  },
+  "moneyEstimatesLeft": "{gender, select, female{بقي في تقديراتكِ} other{بقي في تقديراتك}}",
+  "@moneyEstimatesLeft": {
+    "description": "MODEL R3 NOTHING_DUE: a summary row, what is still only estimated on the items (X) while nothing agreed is on the owner.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyNotAgreedYet": "{gender, select, female{لم تتفقي عليه بعد} other{لم تتفق عليه بعد}}",
+  "@moneyNotAgreedYet": {
+    "description": "Under «بقي في تقديراتك».",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyOwedAfterWedding": "{gender, select, female{عليكِ بعد العرس} other{عليك بعد العرس}}",
+  "@moneyOwedAfterWedding": {
+    "description": "MODEL R2: a summary row, what is on the owner after the wedding (outstanding.ownerAfterWedding), the deferred mahr and the dates after it.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyDeferredMahrUndated": "{gender, select, female{مؤخّر المهر · بلا موعد، حدّدي موعده لنحسبه} other{مؤخّر المهر · بلا موعد، حدّد موعده لنحسبه}}",
+  "@moneyDeferredMahrUndated": {
+    "description": "MODEL R6: the deferred mahr with no date, in no walk; asks for its date.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyDeferredMahrOn": "مؤخّر المهر · {day}",
+  "@moneyDeferredMahrOn": {
+    "description": "MODEL R6: the deferred mahr with its date.",
+    "placeholders": {"day": {"type": "String", "description": "The day, «1 يونيو 2028»."}}
+  },
+  "moneyAfterWeddingShort": "وبعد العرس يصير النقص {amount} في {day}",
+  "@moneyAfterWeddingShort": {
+    "description": "MODEL R3: when the walk after the wedding falls deeper than before it; the amount is cumulative, with the day of its deepest point.",
+    "placeholders": {
+      "amount": {"type": "String", "description": "The whole amount with its currency."},
+      "day": {"type": "String", "description": "The day."}
+    }
+  },
+  "moneyLoansUnplanned": "منها بلا مواعيد سداد {amount}",
+  "@moneyLoansUnplanned": {
+    "description": "MODEL R7: what of the loans has no repayment dates; in no walk.",
+    "placeholders": {"amount": {"type": "String", "description": "The whole amount with its currency."}}
+  },
+  "moneyDuplicateSuspect": "قد يكون مكررًا",
+  "@moneyDuplicateSuspect": {"description": "MODEL R8: a summary row until the owner answers «نفس المال أم مال آخر؟» on money received and a payment made for him, of one amount within three days."},
+  "moneyDuplicateWhere": "{gender, select, female{نفس المال أم مال آخر؟ أجيبي في «من أين»} other{نفس المال أم مال آخر؟ أجب في «من أين»}}",
+  "@moneyDuplicateWhere": {
+    "description": "Under «قد يكون مكررًا»: where the question is answered.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyLateSince": "متأخرة منذ {day}",
+  "@moneyLateSince": {
+    "description": "EXPERIENCE §3.1: the state of an overdue date in the summary and the payments lists (a row state, never a card).",
+    "placeholders": {"day": {"type": "String", "description": "The date it was due, «1 ديسمبر»."}}
+  },
+  "moneyPledgeLate": "موعود {name} تأخر",
+  "@moneyPledgeLate": {
+    "description": "A summary row: promised money whose day has passed and that was not recorded as received.",
+    "placeholders": {"name": {"type": "String", "description": "Who promised it."}}
+  },
+  "moneyPledgeLateSub": "كان موعده {day} · وصل؟",
+  "@moneyPledgeLateSub": {
+    "description": "Under «موعود X تأخر».",
+    "placeholders": {"day": {"type": "String", "description": "The day it was promised for."}}
+  },
+  "moneyUndatedDue": "{title}: بلا موعد",
+  "@moneyUndatedDue": {
+    "description": "A summary row: the rest of an agreement with no date, counted on the wedding day; a tap opens its agreement to give it one.",
+    "placeholders": {"title": {"type": "String", "description": "The agreement."}}
+  },
+  "moneyNoBudgetRow": "{gender, select, female{حدّدي ميزانيتك} other{حدّد ميزانيتك}}",
+  "@moneyNoBudgetRow": {
+    "description": "A summary row while the plan has no budget: opens the budget sheet (J4).",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyNoBudgetRowSub": "نقارن بها التكلفة المتوقعة",
+  "@moneyNoBudgetRowSub": {"description": "Under «حدّد ميزانيتك»."},
+  "moneyHiddenSpoken": "مخفي",
+  "@moneyHiddenSpoken": {"description": "What the screen reader says for an amount hidden by «أخفِ المبالغ»."},
+  "moneyUnknownSpoken": "غير معروف",
+  "@moneyUnknownSpoken": {"description": "What the screen reader says for a hero column whose figure is not known yet (written «—»)."},
+  "moneyHideAmountsSpoken": "إخفاء المبالغ",
+  "@moneyHideAmountsSpoken": {"description": "The screen reader's name of the eye on the home's money hero while the amounts show."},
+  "moneyShowAmountsSpoken": "إظهار المبالغ",
+  "@moneyShowAmountsSpoken": {"description": "The screen reader's name of the eye on the home's money hero while the amounts are hidden."},
+  "moneyHideAmounts": "{gender, select, female{أخفي} other{أخفِ}}",
+  "@moneyHideAmounts": {
+    "description": "The word beside the eye on the home's money hero: hides every amount.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "moneyShowAmounts": "{gender, select, female{أظهري} other{أظهر}}",
+  "@moneyShowAmounts": {
+    "description": "The word beside the eye on the home's money hero while the amounts are hidden.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  }
+}

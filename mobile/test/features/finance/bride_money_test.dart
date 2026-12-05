@@ -60,19 +60,20 @@ void main() {
     );
 
     expect(_tabFill(tester, 0), AarastV3Color.rose);
-    // D114: «المتبقي عليكِ», no longer «من العرس».
-    expect(find.text('المتبقي عليكِ'), findsOneWidget);
-    expect(find.text('المتبقي عليك'), findsNothing);
+    // D114: on her, never «من العرس». Changed on purpose (D184 (5)): the
+    // hero's title is «عليكِ حتى العرس».
+    expect(find.text('عليكِ حتى العرس'), findsOneWidget);
+    expect(find.text('عليك حتى العرس'), findsNothing);
+    // Before a source, nothing claims to cover it: the verdict asks for
+    // where her money comes from, in her words (MODEL R3).
     expect(
-      find.byKey(const ValueKey('money-cover-unknown')),
+      find.descendant(
+        of: find.byKey(const ValueKey('money-hero-verdict')),
+        matching: find.text('سجّلي من أين مالكِ لنعرف إن كان يكفي'),
+      ),
       findsOneWidget,
-      reason: 'before a source, nothing claims to cover it',
     );
-    // Changed on purpose (Rashad 2026-11-17): «لسا ما نعرف» said nothing to
-    // do; the line is the way to know, in her words. The three steps under
-    // it are the start only, so the request lives here.
-    // Since the home's hero (2026-11-17) it is the hero's tag.
-    expect(find.text('هل يكفي مالك؟'), findsOneWidget);
+    expect(find.text('يكفي'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -107,18 +108,14 @@ void main() {
       ),
     );
 
-    final cover = find.byKey(const ValueKey('money-cover'));
+    // Changed on purpose (D176): the verdict beside the hero's figure, in
+    // her words; the hero opens «كيف حسبناها؟».
+    final cover = find.byKey(const ValueKey('money-hero-verdict'));
     expect(
-      find.descendant(of: cover, matching: find.textContaining('ينقصك')),
+      find.descendant(of: cover, matching: find.textContaining('ينقصكِ')),
       findsOneWidget,
     );
-    // Changed on purpose (Rashad, 2026-11-17): the card says the verdict as
-    // a tag; the day it falls short, the payment and «معك …» are said in
-    // «كيف حسبناها؟».
-    // Since the home's hero (2026-11-17) the verdict's tag opens it.
-    tester
-        .widget<JourneyHeroTag>(find.byKey(const ValueKey('money-cover')))
-        .onTap!();
+    await tester.tap(find.byKey(const ValueKey('money-summary-hero')));
     await tester.pumpAndSettle();
     // Inside «كيف حسبناها؟», once each, as they were inside the card.
     final sheet = find.byWidgetPredicate(
@@ -157,13 +154,13 @@ void main() {
 
     // Changed on purpose (Rashad, 2026-11-17): «يكفي» in the card, the
     // sentence with until when in «كيف حسبناها؟».
-    final cover = find.byKey(const ValueKey('money-cover'));
+    final cover = find.byKey(const ValueKey('money-hero-verdict'));
     expect(
       find.descendant(of: cover, matching: find.text('يكفي')),
       findsOneWidget,
     );
     expect(find.textContaining('ينقصك'), findsNothing);
-    tester.widget<JourneyHeroTag>(cover).onTap!();
+    await tester.tap(find.byKey(const ValueKey('money-summary-hero')));
     await tester.pumpAndSettle();
     expect(
       find.text(
@@ -213,8 +210,12 @@ void main() {
     );
 
     expect(_tabFill(tester, 0), AarastV3Color.primary);
-    expect(find.text('المتبقي عليك'), findsOneWidget);
-    expect(find.text('هل يكفي مالك؟'), findsOneWidget);
+    // Changed on purpose (D176, D184 (5)): the hero's title and verdict.
+    expect(find.text('عليك حتى العرس'), findsOneWidget);
+    expect(
+      find.text('سجّل من أين مالك لنعرف إن كان يكفي'),
+      findsOneWidget,
+    );
   });
 
   // RA-MO-42: the plan's money summary is its owner's to send.

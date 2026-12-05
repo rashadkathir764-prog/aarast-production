@@ -166,77 +166,9 @@ class _ItemLine extends StatelessWidget {
   }
 }
 
-/// The budget bar's thickness: a fixed dimension, like the progress bars'.
-const _splitBar = AarastV3Size.bar;
-
-class _SplitBar extends StatelessWidget {
-  const _SplitBar({required this.parts});
-
-  final List<(num, Color)> parts;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = [
-      for (final part in parts)
-        if (part.$1 > 0) part,
-    ];
-    final total = shown.fold<num>(0, (sum, part) => sum + part.$1);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AarastV3Radius.pill),
-      child: SizedBox(
-        height: _splitBar,
-        child: total <= 0
-            ? const ColoredBox(color: AarastV3Color.line)
-            // Stretched: a coloured box with no child is otherwise drawn
-            // at no height at all.
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final part in shown)
-                    Expanded(
-                      flex: (part.$1 / total * 1000).round().clamp(1, 1000),
-                      child: ColoredBox(color: part.$2),
-                    ),
-                ],
-              ),
-      ),
-    );
-  }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.color, required this.text});
-
-  final Color color;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: AarastV3Size.dot,
-          height: AarastV3Size.dot,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: AarastV3Space.x1),
-        Flexible(
-          child: Text(
-            text,
-            style: JourneyType.of(
-              JourneyType.small,
-              color: AarastV3Color.textMuted,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// The budget against the wedding's items (C1, D105): what is agreed, what
-/// is still an estimate, and what is free; or that there is no budget.
+/// The items hero (EXPERIENCE §3.3, D176): the prep budget, how the expected
+/// cost stands against it, «عدّلها» in its corner; then, under it and not in
+/// it, what of the cost others pay (Q5 (أ), D184 (1)).
 class _ItemsBudgetBox extends StatelessWidget {
   const _ItemsBudgetBox({required this.summary, required this.onBudget});
 
@@ -247,189 +179,50 @@ class _ItemsBudgetBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currency = summary.currency;
-    // RA-MO-168: this card states a difference between its figures.
-    String money(Object? value) => _figure(context, value, currency);
-    final wedding = summary.expected?.wedding ?? const MoneyExpectedTotals();
-    final agreed = moneyValue(wedding.agreed);
-    final budget = summary.budget.total;
-    if (budget == null) {
-      return JourneyBox(
-        key: const ValueKey('money-items-no-budget'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.ownerDid(
-                'لم تحدد ميزانية',
-                'لم تحددي ميزانية',
-                groom: 'لا ميزانية بعد',
-                bride: 'لا ميزانية بعد',
-              ),
-              style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
-            ),
-            const SizedBox(height: AarastV3Space.x1),
-            Text(
-              [
-                if (agreed > 0) 'الاتفاقات ${money(agreed)} بدون المهر.',
-                onBudget == null
-                    ? 'لا ميزانية نقارن بها البنود.'
-                    : context.say(
-                        'حدد ميزانية لنخبرك أين أنت منها.',
-                        'حددي ميزانية لنخبرك أين أنتِ منها.',
-                      ),
-              ].join(' '),
-              style: JourneyType.of(
-                JourneyType.small,
-                color: AarastV3Color.textMuted,
-              ),
-            ),
-            if (onBudget case final onBudget?) ...[
-              const SizedBox(height: AarastV3Space.x3),
-              JourneyButton.outline(
-                key: const ValueKey('money-items-set-budget'),
-                label: context.say('حدد ميزانية', 'حددي ميزانية'),
-                onPressed: onBudget,
-              ),
-            ],
-          ],
-        ),
-      );
-    }
-    final total = moneyValue(budget);
-    final estimates = moneyValue(wedding.estimateLeft);
-    // D114: a budget that holds the groom's mahr is held against it too.
-    final mahr = summary.budget.includesMahr
-        ? moneyValue(summary.expected?.mahr.expected)
-        : 0;
-    // C2: the server's expected cost against the budget (`expected.total`
-    // holds the mahr, so it counts only when the budget does) and what is
-    // left of the budget by it (`expected.budgetLeft`): the one figure
-    // «متاح منها» is on the summary and the home too (MONEY_TERMS).
-    final expected = summary.budget.includesMahr
-        ? moneyValue(summary.expected?.total)
-        : moneyValue(wedding.expected);
-    final budgetLeft = summary.expected?.budgetLeft;
-    // A server before D105 sends no expected picture: the budget is then
-    // all free of what this card can count.
-    final over = budgetLeft == null ? expected - total : -moneyValue(budgetLeft);
-    final free = over < 0 ? -over : 0;
-    final itemsExpected = moneyValue(wedding.expected);
-    final status = mahr > 0
-        ? [
-            'المهر ${money(mahr)}',
-            if (itemsExpected > 0)
-              'وبنود العرس ${money(itemsExpected)}'
-            else
-              'والبنود لا تقدير لها بعد',
-            if (over > 0)
-              'فوق الميزانية بـ${money(over)}'
-            else if (over < 0)
-              'متاح منها ${money(-over)}'
-            else
-              'بقدر الميزانية',
-          ].join('، ')
-        : expected <= 0
-        ? context.ownerDid(
-            'لم تقدّر البنود بعد، فلا نعرف أين أنت من الميزانية',
-            'لم تقدّري البنود بعد، فلا نعرف أين أنتِ من الميزانية',
-            groom: 'البنود لا تقدير لها بعد، فلا نعرف أين العرس من الميزانية',
-            bride: 'البنود لا تقدير لها بعد، فلا نعرف أين العرس من الميزانية',
-          )
-        : over > 0
-        ? 'بنود العرس ${money(expected)}، فوق الميزانية بـ${money(over)}'
-        : over < 0
-        ? 'بنود العرس ${money(expected)}، تحت الميزانية بـ${money(-over)}'
-        : 'بنود العرس ${money(expected)}، بقدر الميزانية';
-    final agreedColour = context.accent.primary;
-    final mahrColour = context.accent.primaryDark;
-    final estimateColour = context.accent.primary.withValues(alpha: 0.35);
-    return JourneyBox(
+    final hidden = context.select<FinanceProvider?, bool>(
+      (provider) => provider?.amountsHidden ?? false,
+    );
+    final onOthers = moneyPrepOnOthers(summary);
+    final onBudget = this.onBudget;
+    return Column(
       key: const ValueKey('money-items-budget'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      mahr > 0 ? 'الميزانية، فيها المهر' : 'ميزانية العرس',
-                      style: JourneyType.of(
-                        JourneyType.small,
-                        color: AarastV3Color.textMuted,
-                      ),
-                    ),
-                    Text(
-                      money(budget),
-                      style: JourneyType.of(
-                        JourneyType.pageTitle,
-                        weight: JourneyType.bold,
-                      ),
-                    ),
-                  ],
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        moneyItemsHero(
+          context,
+          summary,
+          hidden: hidden,
+          corner: onBudget == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    end: AarastV3Space.x2,
+                  ),
+                  child: JourneyTextAction(
+                    key: const ValueKey('money-items-edit-budget'),
+                    label: context.text.moneyPrepBudgetEdit(context.gender),
+                    color: context.accent.primary,
+                    onPressed: onBudget,
+                  ),
                 ),
-              ),
-              if (onBudget case final onBudget?)
-                JourneyTextAction(
-                  key: const ValueKey('money-items-edit-budget'),
-                  label: context.say('عدّلها', 'عدّليها'),
-                  color: context.accent.primary,
-                  onPressed: onBudget,
-                ),
-            ],
-          ),
-          const SizedBox(height: AarastV3Space.x3),
-          _SplitBar(
-            parts: [
-              (mahr, mahrColour),
-              (agreed, agreedColour),
-              (estimates, estimateColour),
-              (free, AarastV3Color.line),
-            ],
-          ),
+        ),
+        if (onOthers != null) ...[
           const SizedBox(height: AarastV3Space.x2),
-          Wrap(
-            spacing: AarastV3Space.x3,
-            runSpacing: AarastV3Space.x1,
+          _MoneyLines(
+            key: const ValueKey('money-items-on-others'),
             children: [
-              // A zero is no part of the bar: «تقديرات 0» said nothing.
-              if (mahr > 0)
-                _Legend(color: mahrColour, text: 'المهر ${money(mahr)}'),
-              if (agreed > 0)
-                _Legend(color: agreedColour, text: 'اتفاقات ${money(agreed)}'),
-              if (estimates > 0)
-                _Legend(
-                  color: estimateColour,
-                  text: 'تقديرات ${money(estimates)}',
-                ),
-              if (free > 0)
-                _Legend(color: AarastV3Color.line, text: 'متاح ${money(free)}'),
+              _MoneyLine(
+                title: context.journeyProfile.readerIsOwner
+                    ? context.text.moneyPrepOnOthers(context.gender)
+                    : context.text.moneyColumnOnOthersOf(
+                        context.planWord('العريس', 'العروس'),
+                      ),
+                amount: _figure(context, onOthers, summary.currency),
+              ),
             ],
           ),
-          // Under the budget the legend's «متاح» already says by how much;
-          // the line stays where it says more: over it, the mahr in it, or
-          // nothing priced yet.
-          if (!(over < 0 && mahr <= 0 && expected > 0)) ...[
-            const SizedBox(height: AarastV3Space.x2),
-            Text(
-              status,
-              key: const ValueKey('money-items-budget-status'),
-              style: JourneyType.of(
-                JourneyType.small,
-                weight: over > 0 && expected > 0
-                    ? JourneyType.bold
-                    : FontWeight.w400,
-                color: over > 0 && expected > 0
-                    ? AarastV3Color.danger
-                    : AarastV3Color.textMuted,
-              ),
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 }

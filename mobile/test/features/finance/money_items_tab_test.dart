@@ -278,7 +278,8 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 Future<void> _items(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
+  // Changed on purpose (EXPERIENCE §1): «البنود» is the third section.
+  await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
   await tester.pumpAndSettle();
 }
 
@@ -314,16 +315,14 @@ void main() {
       expect(said, contains('3,000,000\u{00a0}ر.ي'));
       expect(said, isNot(contains('مليون')));
       expect(said, isNot(contains('ملايين')));
-      // RA-MO-168 (2026-11-13): «1.6 مليون» beside «تقديرات 800,000» and
-      // «تحت الميزانية بـ650,000» did not add up to the 3 million; every
-      // amount is written in full (D173).
-      expect(said, contains('اتفاقات 1,550,000'));
-      expect(said, contains('تقديرات 800,000'));
-      expect(said, contains('متاح 650,000'));
-      // Changed on purpose (Rashad 2026-11-17): «تحت الميزانية بـ650,000»
-      // said «متاح 650,000» again, and the recorded-cost card said the
-      // summary's cost again; both are gone.
-      expect(said, isNot(contains('تحت الميزانية')));
+      // RA-MO-168 (2026-11-13): every amount is written in full (D173), and
+      // they add up to the 3 million. Changed on purpose (D176, EXPERIENCE
+      // §3.3): the items hero, «ميزانية التجهيزات» with its state beside the
+      // figure and the columns paid · not paid yet · estimates left.
+      expect(said, contains('ميزانية التجهيزات'));
+      expect(said, contains('تحت الميزانية بـ650,000'));
+      expect(said, contains('تقديرات باقية 800,000'));
+      expect(said, contains('لم يُدفع بعد'));
       expect(find.byKey(const ValueKey('money-items-cost')), findsNothing);
       // What is unpriced is said once, over the rows that need it.
       final note = find.byKey(const ValueKey('money-items-cost-note'));
@@ -344,14 +343,19 @@ void main() {
       await _open(tester, provider!);
       await _items(tester);
 
+      // Changed on purpose (D176): the items hero says «فوقها بـ»; the line
+      // under «المال» is gone, the summary's hero says the same rule (D105).
       expect(
         _said(tester, find.byKey(const ValueKey('money-items-budget'))),
-        contains('فوق الميزانية بـ250,000'),
+        contains('فوقها بـ250,000'),
       );
-      // The line under «المال» holds the same rule (D105), not the
-      // agreements alone.
-      expect(find.text('فوق الميزانية'), findsOneWidget);
       expect(find.text('في حدود الميزانية'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('journey-tab-0')));
+      await tester.pumpAndSettle();
+      expect(
+        _said(tester, find.byKey(const ValueKey('money-summary-hero'))),
+        contains('فوق الميزانية 250,000'),
+      );
     });
 
     testWidgets('each item once: what is left, when, against its estimate', (

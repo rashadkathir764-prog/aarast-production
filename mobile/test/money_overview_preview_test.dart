@@ -100,8 +100,9 @@ void main() {
     // D102: the root opens on «الملخص», which leads with what is on the
     // owner. (The old root's «دفعة متأخرة» card is gone with it.)
     expect(find.text('الملخص'), findsOneWidget);
-    // D114: his share holds the mahr; never called the wedding's.
-    expect(find.text('المتبقي عليك'), findsOneWidget);
+    // D114: his share holds the mahr; never called the wedding's. Changed
+    // on purpose (D184 (5)): the hero's title is «عليك حتى العرس».
+    expect(find.text('عليك حتى العرس'), findsOneWidget);
     await expectLater(
       find.byType(MoneyOverviewScreen),
       matchesGoldenFile('goldens/money_overview.png'),

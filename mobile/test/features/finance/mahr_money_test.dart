@@ -45,6 +45,17 @@ final _brideMahr = MoneyMahrSummary(
   nextDueAt: DateTime(2026, 11, 15),
 );
 
+/// All the summary's hero says, as one line.
+String _heroSaid(WidgetTester tester) => [
+  for (final text in tester.widgetList<RichText>(
+    find.descendant(
+      of: find.byKey(const ValueKey('money-summary-hero')),
+      matching: find.byType(RichText),
+    ),
+  ))
+    text.text.toPlainText(),
+].join(' ');
+
 Future<_Api> _pumpMoney(
   WidgetTester tester, {
   required JourneyProfile profile,
@@ -106,12 +117,13 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('money-mahr-card')), findsNothing);
-      // D114: his share holds the mahr, never called the wedding's.
-      expect(find.text('المتبقي عليك'), findsOneWidget);
-      // All that is left on him is the mahr: said once, not its figure
-      // under the same figure.
-      expect(find.text(facts('كله للمهر')), findsOneWidget);
-      expect(find.byKey(const ValueKey('money-whole-budget')), findsOneWidget);
+      // D114: his share holds the mahr, never called the wedding's. Changed
+      // on purpose (D184 (5)): the hero's title is «عليك حتى العرس», and
+      // its parts («كله للمهر») are not in the approved card (D176).
+      expect(find.text('عليك حتى العرس'), findsOneWidget);
+      expect(find.text(facts('كله للمهر')), findsNothing);
+      // The prep budget, never with the mahr (D170), in the hero.
+      expect(_heroSaid(tester), contains('الميزانية 7,000,000'));
       expect(tester.takeException(), isNull);
     });
 
@@ -126,14 +138,15 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('money-mahr-card')), findsNothing);
-      expect(find.text('المتبقي عليكِ'), findsOneWidget);
+      expect(find.text('عليكِ حتى العرس'), findsOneWidget);
       // Her mahr is money coming in: not a part of what is on her.
       expect(find.textContaining('للمهر'), findsNothing);
-      // D59: what is left on the hall is her father's, said as his.
+      // D59: what is left on the hall is her father's, said as his: the
+      // summary's «على غيركِ» line (EXPERIENCE §3.1).
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('money-whole-left')),
-          matching: find.textContaining(facts('على الوالد')),
+          of: find.byKey(const ValueKey('money-line-others')),
+          matching: find.textContaining('الوالد'),
         ),
         findsOneWidget,
       );
@@ -151,27 +164,26 @@ void main() {
         mahr: _groomMahr,
       );
 
-      // On him: the mahr's 1 million, not the father's 1.2 on the hall. The
-      // home's hero (2026-11-17): the figure alone, its unit beside it;
-      // whole (D173).
+      // On him: the mahr's 1 million, not the father's 1.2 on the hall,
+      // whole (D173), with its unit (D176's compact hero).
       expect(
         tester
-            .widget<Text>(find.byKey(const ValueKey('money-share-figure')))
+            .widget<Text>(find.byKey(const ValueKey('money-hero-figure')))
             .data,
-        '1,000,000',
+        '1,000,000\u{00a0}ر.ي',
       );
+      // Changed on purpose (EXPERIENCE §3.1): «المتبقي على الاتفاقات كلها»
+      // (2,200,000) is gone; what is on the father is its own line.
+      expect(find.textContaining('2,200,000\u{00a0}ر.ي'), findsNothing);
+      final others = find.byKey(const ValueKey('money-line-others'));
       expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('money-share-hero')),
-          matching: find.text('ر.ي'),
-        ),
+        find.descendant(of: others, matching: find.textContaining('الوالد')),
         findsOneWidget,
       );
-      expect(find.textContaining('2,200,000\u{00a0}ر.ي'), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('money-whole-left')),
-          matching: find.textContaining(facts('على الوالد')),
+          of: others,
+          matching: find.textContaining('1,200,000'),
         ),
         findsOneWidget,
       );
@@ -193,10 +205,13 @@ void main() {
         mahr: _groomMahr,
       );
 
-      // D114: everything left, the mahr with it: not «العرس».
-      expect(find.text('المتبقي للدفع'), findsOneWidget);
-      expect(find.textContaining(facts('على العريس')), findsWidgets);
-      expect(find.textContaining(facts('على الوالد')), findsWidgets);
+      // D114: the groom's, the mahr with it: not «العرس». Changed on
+      // purpose (EXPERIENCE §3.1 roles): «على العريس حتى العرس» leads.
+      expect(find.text('على العريس حتى العرس'), findsOneWidget);
+      // The groom is named by the hero's own title (D176), in a line of
+      // its own, not a « · » line.
+      expect(find.textContaining('على العريس'), findsWidgets);
+      expect(find.textContaining('على الوالد'), findsWidgets);
       expect(find.text('المتبقي عليكِ'), findsNothing);
       expect(find.textContaining('دفعتِ'), findsNothing);
       // Only the owner records the mahr.
@@ -240,14 +255,13 @@ void main() {
         mahr: _groomMahr,
       );
 
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('money-whole-budget')),
-          matching: find.textContaining('5,400,000'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('للمهر'), findsOneWidget);
+      // Changed on purpose (D170, D176): the summary's hero holds the prep
+      // budget and its items, never the mahr; the marriage's whole cost
+      // (5,400,000) is not a summary figure any more, and the mahr is its own
+      // row in «البنود».
+      expect(find.textContaining('5,400,000'), findsNothing);
+      expect(_heroSaid(tester), contains('متاح منها 4,600,000'));
+      expect(find.textContaining('للمهر'), findsNothing);
     });
 
     testWidgets(
@@ -264,14 +278,10 @@ void main() {
           mahr: _groomMahr,
         );
 
-        expect(
-          find.descendant(
-            of: find.byKey(const ValueKey('money-whole-budget')),
-            matching: find.textContaining('5,400,000'),
-          ),
-          findsOneWidget,
-        );
-        expect(find.textContaining(facts('على العريس')), findsWidgets);
+        // Changed on purpose (D170, D176): as for the groom himself.
+        expect(find.textContaining('5,400,000'), findsNothing);
+        expect(_heroSaid(tester), contains('متاح منها 4,600,000'));
+        expect(find.textContaining('على العريس'), findsWidgets);
       },
     );
 
@@ -279,13 +289,9 @@ void main() {
       tester,
     ) async {
       await _pumpMoney(tester, profile: JourneyProfile.groom, persona: 'GROOM');
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('money-whole-budget')),
-          matching: find.textContaining('2,400,000'),
-        ),
-        findsOneWidget,
-      );
+      // Changed on purpose (D176): the hero's free part, 7,000,000 less the
+      // 2,400,000 agreed on the items.
+      expect(_heroSaid(tester), contains('متاح منها 4,600,000'));
       expect(find.textContaining('للمهر'), findsNothing);
     });
 
@@ -298,13 +304,8 @@ void main() {
         persona: 'BRIDE',
         mahr: _brideMahr,
       );
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('money-whole-budget')),
-          matching: find.textContaining('2,400,000'),
-        ),
-        findsOneWidget,
-      );
+      // Changed on purpose (D176): her mahr is not in the prep cost.
+      expect(_heroSaid(tester), contains('متاح منها 4,600,000'));
       expect(find.textContaining('للمهر'), findsNothing);
     });
 

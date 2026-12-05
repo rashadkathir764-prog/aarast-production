@@ -1,3 +1,5 @@
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart'
+    show JourneySectionTitle;
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/offline/local_database_json.dart';
 import 'package:aarast_mobile/core/offline/offline_sync_service.dart';
@@ -26,7 +28,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
-import '../../support/facts.dart';
 
 // c03 «الدفعات» (D102, D106) on a plan kept on the phone: the dates as a plan
 // in time, whose they are, the loans apart, what was paid, and a date's own
@@ -350,7 +351,9 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 Future<void> _payments(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
+  // Changed on purpose (EXPERIENCE §1, the approved pictures): «الدفعات» is
+  // the second section, after «الملخص».
+  await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
   await tester.pumpAndSettle();
 }
 
@@ -379,13 +382,17 @@ void main() {
     await _open(tester, provider!);
     await _payments(tester);
 
-    // 300,000 + 400,000 + 350,000 + 100,000 (hall, no date) + 800,000 =
-    // 1,950,000, whole (D173): it read «2 مليون», a half rounded up.
-    final total = find.byKey(const ValueKey('money-due-total'));
+    // Changed on purpose (D176, EXPERIENCE §3.2): the hero replaces the
+    // total's box. On him up to the wedding (no wedding day: every date,
+    // D186): 300,000 + 400,000 + 100,000 (hall, no date) + 800,000 (mahr) =
+    // 1,600,000, whole (D173); the overdue 300,000 beside it; the father's
+    // 350,000 is «على غيرك», out of the bar.
+    final total = find.byKey(const ValueKey('money-payments-hero'));
     expect(_said(tester, total), isNot(contains('مليون')));
-    expect(_said(tester, total), contains('1,950,000\u{00a0}ر.ي'));
-    expect(_said(tester, total), contains(facts('5 دفعات')));
-    expect(_said(tester, total), contains(facts('منها متأخر 300,000')));
+    expect(_said(tester, total), contains('1,600,000\u{00a0}ر.ي'));
+    expect(_said(tester, total), contains('متأخر 300,000'));
+    expect(_said(tester, total), contains('على غيرك 350,000'));
+    expect(find.byKey(const ValueKey('money-due-total')), findsNothing);
 
     final late = find.byKey(const ValueKey('money-due-late'));
     expect(
@@ -406,18 +413,19 @@ void main() {
     expect(_said(tester, undated), contains('المهر'));
     expect(_said(tester, undated), contains('قاعة الريان'));
 
-    // The loan: its own block, said to be a debt and not a wedding cost.
-    final loan = find.byKey(const ValueKey('money-loan-f-loan'));
+    // The loan: its own group («سداد السلف», D102), said to be a debt and
+    // not a wedding cost.
+    final loan = find.byKey(const ValueKey('money-loans'));
     await _show(tester, loan);
+    expect(
+      find.descendant(of: loan, matching: find.text('سلفة من خالي')),
+      findsNWidgets(2),
+    );
     expect(
       find.text(
         'دين عليك، وليس من تكاليف العرس: لا يدخل في «دفعات العرس» ولا في تكلفته.',
       ),
       findsOneWidget,
-    );
-    expect(
-      find.descendant(of: total, matching: find.textContaining('400,000')),
-      findsNothing,
     );
     expect(tester.takeException(), isNull);
   });
@@ -432,7 +440,7 @@ void main() {
     expect(find.byKey(const ValueKey('money-due-s-photo')), findsOneWidget);
     expect(find.byKey(const ValueKey('money-due-s-late')), findsNothing);
     // A loan is his debt, not the father's.
-    expect(find.byKey(const ValueKey('money-loan-f-loan')), findsNothing);
+    expect(find.byKey(const ValueKey('money-loans')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('money-pay-who-owner')));
     await tester.pumpAndSettle();
@@ -476,8 +484,11 @@ void main() {
     final app = await _open(tester, provider!);
     await _payments(tester);
 
-    await _show(tester, find.byKey(const ValueKey('money-due-pay-s-late')));
-    await tester.tap(find.byKey(const ValueKey('money-due-pay-s-late')));
+    // Changed on purpose (EXPERIENCE §2): the whole row is the one target,
+    // no separate «سجّل».
+    await _show(tester, find.byKey(const ValueKey('money-due-s-late')));
+    expect(find.byKey(const ValueKey('money-due-pay-s-late')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('money-due-s-late')));
     await _settle(tester);
     expect(
       app.location,
@@ -488,7 +499,6 @@ void main() {
 
     final undated = find.byKey(const ValueKey('money-due-k-mahr'));
     await _show(tester, undated);
-    expect(find.byKey(const ValueKey('money-due-pay-k-mahr')), findsNothing);
     await tester.tap(undated);
     await tester.pumpAndSettle();
     expect(app.location, AppRouter.moneyCostDetails(_planId, 'k-mahr'));
@@ -498,8 +508,8 @@ void main() {
     final provider = await tester.runAsync(_plan);
     final app = await _open(tester, provider!);
     await _payments(tester);
-    await _show(tester, find.byKey(const ValueKey('money-due-pay-s-late')));
-    await tester.tap(find.byKey(const ValueKey('money-due-pay-s-late')));
+    await _show(tester, find.byKey(const ValueKey('money-due-s-late')));
+    await tester.tap(find.byKey(const ValueKey('money-due-s-late')));
     await _settle(tester);
 
     await tester.enterText(
@@ -525,13 +535,19 @@ void main() {
     expect(app.location, isNot(contains('/pay')));
   });
 
-  testWidgets('a new day agreed from the late card: no longer late', (
+  // Changed on purpose (EXPERIENCE §3.1, B6): the late red card is gone; a
+  // new day is agreed from the date's own page, which its row opens (D106).
+  testWidgets('a new day agreed from the late date: no longer late', (
     tester,
   ) async {
     final provider = await tester.runAsync(_plan);
     await _open(tester, provider!);
 
-    await tester.tap(find.byKey(const ValueKey('money-late-move')));
+    await _show(tester, find.byKey(const ValueKey('money-due-s-late')));
+    await tester.tap(find.byKey(const ValueKey('money-due-s-late')));
+    await _settle(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('payment-move')));
+    await tester.tap(find.byKey(const ValueKey('payment-move')));
     await _settle(tester);
     expect(find.byKey(const ValueKey('money-move-save')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('money-move-week')));
@@ -556,20 +572,19 @@ void main() {
     final provider = await tester.runAsync(_plan);
     await _open(tester, provider!);
     await _payments(tester);
-    // RA-MO-172 (D59): every payment is listed, others' too, so the owner
-    // reads «المدفوع», not «اللي دفعتها».
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('money-pay-done')),
-        matching: find.text('المدفوع'),
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const ValueKey('money-pay-done')));
-    await tester.pumpAndSettle();
-
+    // RA-MO-172 (D59): every payment is listed, others' too. Changed on
+    // purpose (EXPERIENCE §3.2): «المدفوع، منك ومن غيرك» is the tab's last
+    // group, three rows then «كل المدفوع», not a segment of its own.
     final list = find.byKey(const ValueKey('money-paid-list'));
+    await _show(tester, list);
     expect(list, findsOneWidget);
+    expect(find.text('المدفوع، منك ومن غيرك'), findsOneWidget);
+    final all = find.byKey(const ValueKey('money-paid-all'));
+    if (all.evaluate().isNotEmpty) {
+      await _show(tester, all);
+      await tester.tap(all);
+      await tester.pumpAndSettle();
+    }
     // The reversal itself is not a payment of its own.
     expect(find.byKey(const ValueKey('money-paid-p-rev')), findsNothing);
     final old = find.byKey(const ValueKey('money-paid-p-old'));
@@ -582,10 +597,17 @@ void main() {
         .getTopLeft(find.byKey(const ValueKey('money-paid-p-1')))
         .dy;
     expect(p2, lessThan(p1));
-    // 300,000 + 100,000; the reversed 50,000 does not count.
+    // 300,000 + 100,000; the reversed 50,000 does not count: the group's
+    // total, on its title.
     expect(
-      _said(tester, find.byKey(const ValueKey('money-paid-total'))),
-      contains('400,000'),
+      find.descendant(
+        of: find.descendant(
+          of: list,
+          matching: find.byType(JourneySectionTitle),
+        ),
+        matching: find.textContaining('400,000'),
+      ),
+      findsOneWidget,
     );
   });
 
@@ -597,12 +619,15 @@ void main() {
     final provider = await tester.runAsync(() => _plan(firstPageOnly: true));
     await _open(tester, provider!);
     await _payments(tester);
-    await tester.tap(find.byKey(const ValueKey('money-pay-done')));
-    await tester.pumpAndSettle();
+    final list = find.byKey(const ValueKey('money-paid-list'));
+    await _show(tester, list);
 
-    // The page holds 100,000; the plan paid 400,000.
-    final title = find.byKey(const ValueKey('money-paid-total'));
-    expect(_said(tester, title), contains('400,000'));
+    // The page holds 100,000; the plan paid 400,000: the group's title.
+    final title = find.descendant(
+      of: find.descendant(of: list, matching: find.byType(JourneySectionTitle)),
+      matching: find.textContaining('400,000'),
+    );
+    expect(title, findsOneWidget);
   });
 
   // RA-MO-74: a reminder day that passed still read «نذكّرك 5 نوفمبر».
@@ -621,17 +646,20 @@ void main() {
     expect(_said(tester, photo), contains('نذكّرك'));
   });
 
-  // RA-MO-361: «سجّل» on a date was hidden in the row's one label.
-  testWidgets('a screen reader reaches «سجّل» on a date', (tester) async {
+  // RA-MO-361: «سجّل» on a date was hidden in the row's one label. Changed
+  // on purpose (EXPERIENCE §2): the whole row is the one target, so the
+  // screen reader presses the row, which it reads with its date and amount.
+  testWidgets('a screen reader reaches the payment of a date', (tester) async {
     final semantics = tester.ensureSemantics();
     final provider = await tester.runAsync(_plan);
     final app = await _open(tester, provider!);
     await _payments(tester);
-    final pay = find.byKey(const ValueKey('money-due-pay-s-late'));
+    final pay = find.byKey(const ValueKey('money-due-s-late'));
     await _show(tester, pay);
     expectEveryButtonActs();
 
-    await pressSpoken(tester, pay, label: 'سجّل');
+    expect(tester.getSemantics(pay).label, contains('قاعة الريان'));
+    await pressSpoken(tester, pay);
     await _settle(tester);
     expect(
       app.location,

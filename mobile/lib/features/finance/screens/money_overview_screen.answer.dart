@@ -1,12 +1,11 @@
 part of 'money_overview_screen.dart';
 
-// D102 «الملخص» (the approved money concept, V3.1, 2026-11-09). Three things
-// that are never added together: what is on the owner (his share, the mahr
-// with it), what is left on the wedding (everyone's share), and the loans he
-// returns. Then whether his money covers what is on him, in time (D103),
-// worked out by the server (C2). In the order a groom asks: is anything
-// late? how much is on me, and do I have it? what comes next? what is
-// waiting for me? what will the whole wedding cost?
+// «الملخص» (EXPERIENCE §3.1, D176, D184): the hero (what is on the owner up
+// to the wedding, the verdict, the prep budget), the next three dates to
+// pay, the overdue first and as a row's state, then one line for each thing
+// that is true: in hand now, the condition, on others, after the wedding,
+// the loans, a duplicate to answer. Every figure is the server's (C2), and
+// each opens where it is settled.
 
 String _figure(BuildContext context, Object? value, String currency) =>
     keepCurrencyOnLine(_amount(context, value, currency));
@@ -49,261 +48,350 @@ List<MoneyObligation> _weddingDues(MoneySummary summary) => [
     if (line.kind == MoneyObligationKind.due) line,
 ];
 
-/// 1. The one loud card: a wedding due that is late.
-class _LateDueCard extends StatelessWidget {
-  const _LateDueCard({
-    required this.line,
-    required this.others,
-    required this.currency,
-    required this.onPay,
-    required this.onMove,
-  });
-
-  final MoneyObligation line;
-  final int others;
-  final String currency;
-  final VoidCallback? onPay;
-  final VoidCallback? onMove;
-
-  @override
-  Widget build(BuildContext context) {
-    final due = line.dueDate!;
-    return JourneyBox(
-      key: const ValueKey('money-late-due'),
-      color: AarastV3Color.dangerSoft,
-      borderColor: AarastV3Color.danger.withValues(alpha: 0.25),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                LucideIcons.alertCircle,
-                size: AarastV3Icon.sm,
-                color: AarastV3Color.danger,
-              ),
-              const SizedBox(width: AarastV3Space.x1),
-              Flexible(
-                child: Text(
-                  '${_whenWords(due)}${others > 0 ? ' · و${arabicCount(others, one: 'واحدة غيرها', two: 'اثنتان غيرها', few: 'غيرها', many: 'غيرها')}' : ''}',
-                  style: JourneyType.of(
-                    JourneyType.small,
-                    weight: JourneyType.bold,
-                    color: AarastV3Color.danger,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AarastV3Space.x2),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      line.title,
-                      style: JourneyType.of(
-                        JourneyType.lead,
-                        weight: JourneyType.bold,
-                      ),
-                    ),
-                    const SizedBox(height: AarastV3Space.x1),
-                    Text(
-                      factsLine([
-                        ?line.note,
-                        'موعدها ${formatArabicWeekdayDayMonth(due)}',
-                        _payerOf(context, line),
-                      ]),
-                      style: JourneyType.of(
-                        JourneyType.small,
-                        color: AarastV3Color.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AarastV3Space.x2),
-              // Half the width at most: a long figure or a large font wraps
-              // it, never pushes the name off the card.
-              Flexible(
-                child: Text(
-                  _figure(context, line.amount, currency),
-                  textAlign: TextAlign.end,
-                  style: JourneyType.of(
-                    JourneyType.pageTitle,
-                    weight: JourneyType.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (onPay != null || onMove != null) ...[
-            const SizedBox(height: AarastV3Space.x3),
-            Wrap(
-              spacing: AarastV3Space.x2,
-              runSpacing: AarastV3Space.x2,
-              children: [
-                if (onPay case final onPay?)
-                  JourneyButton(
-                    key: const ValueKey('money-late-pay'),
-                    label: context.say('سجّل الدفعة', 'سجّلي الدفعة'),
-                    onPressed: onPay,
-                    background: AarastV3Color.danger,
-                  ),
-                if (onMove case final onMove?)
-                  JourneyButton.outline(
-                    key: const ValueKey('money-late-move'),
-                    label: context.say(
-                      'اتفقتم على موعد آخر؟',
-                      'اتفقتم على موعد آخر؟',
-                    ),
-                    onPressed: onMove,
-                  ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+/// «ادفع قريبًا»: the owner's next three dates (D168: his own, the mahr
+/// with them, never what is on others), the overdue first; a member who
+/// reads someone else's plan reads every date.
+List<MoneyObligation> _paySoon(MoneySummary summary, {required bool owner}) {
+  final dues = [
+    for (final line in _weddingDues(summary))
+      if (line.dueDate != null && (!owner || line.ownerMoney)) line,
+  ];
+  final late = [
+    for (final line in dues)
+      if (line.isOverdue) line,
+  ]..sort((a, b) => a.dueDate!.compareTo(b.dueDate!));
+  final coming = [
+    for (final line in dues)
+      if (!line.isOverdue) line,
+  ]..sort((a, b) => a.dueDate!.compareTo(b.dueDate!));
+  return [...late, ...coming].take(3).toList();
 }
 
-/// 2. What is on the owner (D102), and whether the money covers it (D103).
-/// A reader who is not the owner reads what is left on the wedding, by whom.
-class _ShareHero extends StatelessWidget {
-  const _ShareHero({
+/// The summary's lines under the next dates (EXPERIENCE §3.1 item 4): each
+/// only when it has something to say, each opening where it is settled.
+class _SummaryLines extends StatelessWidget {
+  const _SummaryLines({
     required this.summary,
-    required this.onHowCounted,
+    required this.canManage,
     required this.onSources,
+    required this.onPayments,
+    required this.onItems,
+    required this.onBudget,
+    required this.onHowCounted,
+    required this.onDue,
+    required this.onCost,
   });
 
   final MoneySummary summary;
-  final VoidCallback onHowCounted;
+  final bool canManage;
   final VoidCallback? onSources;
+  final VoidCallback onPayments;
+  final VoidCallback onItems;
+  final VoidCallback onBudget;
+  final VoidCallback onHowCounted;
+  final void Function(MoneyObligation line) onDue;
+  final void Function(String costId) onCost;
 
   @override
   Widget build(BuildContext context) {
-    final profile = context.journeyProfile;
+    final rows = _rows(context);
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return _MoneyLines(key: const ValueKey('money-summary-lines'), children: rows);
+  }
+
+  List<Widget> _rows(BuildContext context) {
+    final text = context.text;
+    final gender = context.gender;
     final currency = summary.currency;
-    final outstanding = summary.outstanding;
-    final soft = AarastV3Color.onPrimary.withValues(alpha: 0.78);
+    String money(Object? value) => _figure(context, value, currency);
+    final profile = context.journeyProfile;
     final owner = profile.readerIsOwner;
-    // MONEY_TERMS: the lead and the bar, each from its one server field.
-    final headline = moneyHeadline(summary, readerIsOwner: owner);
-    final lead = headline.lead;
-    // D79: the groom's mahr is its own part of the lead. Beside his
-    // agreements, each with its figure; when it is all of it, said
-    // without the lead's figure twice; with no mahr, the lead says it all.
-    final ownerMahr = headline.mahrPart;
-    final ownerAgreements = headline.agreementsPart;
-    // The parts are read with the lead and add up to it (critique م2): each
-    // whole, as the lead is (D173).
-    final chips = <String>[
-      if (owner && outstanding != null) ...[
-        if (ownerMahr > 0 && ownerAgreements > 0) ...[
-          'للمهر ${_figure(context, outstanding.ownerMahr, currency)}',
-          'لاتفاقاتك ${_figure(context, ownerAgreements, currency)}',
-        ] else if (ownerMahr > 0)
-          'كله للمهر',
-      ] else
-        for (final group in summary.payers)
-          if (moneyValue(group.outstanding) > 0)
-            '${group.ownerMoney ? 'على ${profile.plan('العريس', 'العروس')}' : 'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: false)}'} ${_figure(context, group.outstanding, currency)}',
-    ];
-    final coverage = summary.coverage;
-    // Rashad 2026-11-17: the home's hero, its look and size exactly
-    // (JourneyPlanHero): the figure in the home's 52 point, its unit and
-    // whose it is beside it, the mahr and the agreements under them, the
-    // verdict as the saffron tag that opens «كيف حسبناها؟» (D113), and
-    // what was paid of what was agreed as the bar.
-    final hidden = context.select<FinanceProvider?, bool>(
-      (provider) => provider?.amountsHidden ?? false,
-    );
-    // D173: the hero's figure is the whole amount; it shrinks in its half of
-    // the row rather than be shortened.
-    final parts = fullMoneyParts(moneyValue(lead), currencyCode: currency);
-    // D114: his share holds the mahr, so it is never «من العرس».
-    final whose = owner
-        ? context.say('المتبقي عليك', 'المتبقي عليكِ')
-        : 'المتبقي للدفع';
-    final unit = parts.currency;
-    final agreed = headline.agreed;
-    final paid = headline.paid;
-    final Widget? tag;
-    if (!owner) {
-      tag = null;
-    } else if (coverage == null) {
-      // «لسا ما نعرف» said nothing to do; the tag is the way to know.
-      tag = JourneyHeroTag(
-        key: const ValueKey('money-cover-unknown'),
-        label: onSources == null ? 'لا نعرف إن كان يكفي' : 'هل يكفي مالك؟',
-        icon: onSources == null ? null : LucideIcons.piggyBank,
-        semanticLabel: context.say(
-          'سجّل من أين مالك لنعرف إن كان يكفي',
-          'سجّلي من أين مالك لنعرف إن كان يكفي',
+    final funding = summary.funding;
+    final coverage = owner ? summary.coverage : null;
+    final verdict = coverage?.verdict;
+    final outstanding = summary.outstanding;
+    final named = [
+      for (final pledge in coverage?.pledgesCounted ?? const [])
+        '${pledge.sourceName}${pledge.expectedAt == null ? '' : ' (${_dayWords(pledge.expectedAt!)})'}',
+    ].join(' و');
+    final firstOtherDue = [
+      for (final line in summary.obligations)
+        if (!line.ownerMoney && !line.isLoan) line,
+    ]..sort(
+        (a, b) => (a.dueDate ?? DateTime(9999)).compareTo(
+          b.dueDate ?? DateTime(9999),
         ),
-        onTap: onSources,
       );
-    } else {
-      final verdict = moneyCoverTag(
-        coverage,
-        (value) => _coverFigure(context, value, summary.currency),
-      );
-      tag = JourneyHeroTag(
-        key: const ValueKey('money-cover'),
-        label: verdict.words,
-        icon: LucideIcons.info,
-        semanticLabel: '${verdict.words}. كيف حسبناها؟',
-        onTap: onHowCounted,
-      );
-    }
-    return JourneyPlanHero(
-      key: const ValueKey('money-share-hero'),
-      figureKey: const ValueKey('money-share-figure'),
-      figure: hidden ? '••••' : parts.number,
-      // As the home's «يوم على عرسك» over its date: the unit beside the
-      // figure, whose it is under it.
-      title: hidden ? 'مخفي' : unit,
-      subtitle: whose,
-      semanticLabel:
-          '$whose ${hidden ? 'مخفي' : _spokenMoney(_figure(context, lead, currency), currency)}'
-          '${chips.isEmpty ? '' : '، ${chips.join('، ')}'}',
-      tag: tag,
-      footer: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (chips.isNotEmpty) ...[
-            Text(
-              factsLine(chips),
-              key: const ValueKey('money-share-parts'),
-              // Rashad's phone 2026-11-17: in bold it spoke louder than
-              // «باقي عليك» beside the figure; a detail stays under it.
-              style: JourneyType.of(
-                JourneyType.small,
-                color: AarastV3Color.onPrimary,
-              ),
-            ),
-            const SizedBox(height: AarastV3Space.x2),
-          ],
-          JourneyHeroBar(value: headline.paidShare),
-          if (agreed > 0) ...[
-            const SizedBox(height: AarastV3Space.x1),
-            // Read together, and with «الصورة كاملة» below that writes
-            // 4,250,000 whole: never «من 4.3 مليون» here.
-            Text(
-              hidden
-                  ? 'دفعت ••••'
-                  : '${context.ownerDid('دفعت', 'دفعتِ', groom: 'دفع العريس', bride: 'دفعت العروس')} ${_figure(context, paid, currency)} من ${_figure(context, agreed, currency)}',
-              key: const ValueKey('money-share-paid'),
-              style: JourneyType.of(JourneyType.caption, color: soft),
-            ),
-          ],
-        ],
-      ),
+    final unplanned = funding == null
+        ? 0
+        : funding.loanUnplanned.fold<num>(
+            0,
+            (sum, line) => sum + moneyValue(line.amount),
+          );
+    final mahr = summary.mahr;
+    final deferred = mahr == null ? 0 : moneyValue(mahr.deferredAmount);
+    final after = moneyValue(outstanding?.ownerAfterWedding);
+    final afterShort = coverage?.afterWeddingShortfall;
+    final suspects = summary.duplicateSuspects.fold<num>(
+      0,
+      (sum, suspect) => sum + moneyValue(suspect.amount),
     );
+    return [
+      // معك الآن: the server's figure only (C2), with the first shortfall's
+      // day and amount, or what is left after the last date.
+      // «معك» is the owner's alone (MP:191).
+      if (funding != null && owner)
+        _MoneyLine(
+          key: const ValueKey('money-line-cash'),
+          title: text.moneyCashNow(gender),
+          amount: money(funding.availableCash),
+          subs: [
+            if (moneyValue(funding.unrecordedSpend) > 0)
+              _sub(
+                text.moneyUnrecordedSpend(
+                  gender,
+                  money(funding.unrecordedSpend),
+                ),
+                color: AarastV3Color.danger,
+              ),
+            if ((verdict == MoneyCoverageVerdict.short ||
+                    verdict == MoneyCoverageVerdict.coveredIfPledges) &&
+                coverage!.withoutPledges.firstShort != null)
+              _sub(
+                coverage.withoutPledges.firstShort!.date == null
+                    ? text.moneyFirstShortBeforeWedding(
+                        money(coverage.withoutPledges.firstShort!.amount),
+                        coverage.withoutPledges.firstShort!.title,
+                      )
+                    : text.moneyFirstShort(
+                        money(coverage.withoutPledges.firstShort!.amount),
+                        _dayWords(coverage.withoutPledges.firstShort!.date!),
+                        coverage.withoutPledges.firstShort!.title,
+                      ),
+                color: AarastV3Color.danger,
+              )
+            else if (verdict == MoneyCoverageVerdict.covered &&
+                coverage!.endBeforeWedding != null)
+              _sub(
+                text.moneyLeftAfterLast(
+                  gender,
+                  money(coverage.endBeforeWedding),
+                ),
+                color: AarastV3Color.mint,
+              ),
+          ],
+          onTap: onSources,
+        ),
+      // The condition (MODEL R3): with the promised money, or the estimates.
+      if (verdict == MoneyCoverageVerdict.short &&
+          coverage!.shortfallIfPledges != null &&
+          coverage.pledgesCounted.isNotEmpty)
+        _MoneyLine(
+          key: const ValueKey('money-line-pledges'),
+          title: text.moneyShortWithPledges(gender),
+          amount: money(coverage.shortfallIfPledges),
+          subs: [
+            _sub(text.moneyIfPledgeArrives(named), icon: LucideIcons.gift),
+          ],
+          onTap: onHowCounted,
+        )
+      else if (verdict == MoneyCoverageVerdict.coveredIfPledges &&
+          coverage!.pledgesCounted.isNotEmpty)
+        _MoneyLine(
+          key: const ValueKey('money-line-pledges'),
+          title: text.moneyEnoughWithPledges,
+          amount: money(
+            coverage.pledgesCounted.fold<num>(
+              0,
+              (sum, pledge) => sum + moneyValue(pledge.amount),
+            ),
+          ),
+          subs: [
+            _sub(text.moneyIfPledgeArrives(named), icon: LucideIcons.gift),
+          ],
+          onTap: onSources,
+        ),
+      if ((verdict == MoneyCoverageVerdict.nothingDue ||
+              verdict == MoneyCoverageVerdict.covered) &&
+          moneyValue(coverage!.shortfallIfEstimates) > 0)
+        _MoneyLine(
+          key: const ValueKey('money-line-estimates'),
+          title: text.moneyShortWithEstimates(gender),
+          amount: money(coverage.shortfallIfEstimates),
+          subs: [
+            _sub(
+              text.moneyIfEstimatesAgreed(gender, money(coverage.estimatesLeft)),
+              icon: LucideIcons.calculator,
+            ),
+          ],
+          onTap: onItems,
+        )
+      else if (verdict == MoneyCoverageVerdict.nothingDue &&
+          moneyValue(coverage!.estimatesLeft) > 0)
+        _MoneyLine(
+          key: const ValueKey('money-line-estimates'),
+          title: text.moneyEstimatesLeft(gender),
+          amount: money(coverage.estimatesLeft),
+          subs: [_sub(text.moneyNotAgreedYet(gender))],
+          onTap: onItems,
+        ),
+      // On others: never added to what is on him (MODEL §4).
+      if (owner && moneyValue(outstanding?.others) > 0)
+        _MoneyLine(
+          key: const ValueKey('money-line-others'),
+          title: text.moneyColumnOnOthers(gender),
+          amount: money(outstanding!.others),
+          // Who: every payer with something left; then the next of theirs.
+          subs: [
+            _sub(
+              factsLine([
+                [
+                  for (final group in summary.payers)
+                    if (!group.ownerMoney && moneyValue(group.outstanding) > 0)
+                      payerLabel(
+                        group.payer,
+                        group.payerName,
+                        bridePlan: profile.isBride,
+                        owner: true,
+                      ),
+                ].join('، '),
+                if (firstOtherDue.firstOrNull case final line?) ...[
+                  line.title,
+                  if (line.dueDate != null) _dayWords(line.dueDate!),
+                ],
+              ]),
+            ),
+          ],
+          onTap: onPayments,
+        )
+      else if (!owner)
+        for (final group in summary.payers)
+          if (!group.ownerMoney && moneyValue(group.outstanding) > 0)
+            _MoneyLine(
+              key: ValueKey('money-line-payer-${group.payer}'),
+              title:
+                  'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: false)}',
+              amount: money(group.outstanding),
+              onTap: onPayments,
+            ),
+      // After the wedding (MODEL R2, R6): the deferred mahr, the dates after
+      // it, and how deep the money falls then.
+      if (owner && (after > 0 || afterShort != null))
+        _MoneyLine(
+          key: const ValueKey('money-line-after'),
+          title: text.moneyOwedAfterWedding(gender),
+          amount: money(after),
+          subs: [
+            if (deferred > 0)
+              _sub(
+                mahr!.deferredDueDate == null
+                    ? text.moneyDeferredMahrUndated(gender)
+                    : text.moneyDeferredMahrOn(
+                        formatArabicDayMonth(mahr.deferredDueDate!),
+                      ),
+              ),
+            if (afterShort != null)
+              _sub(
+                text.moneyAfterWeddingShort(
+                  money(afterShort.amount),
+                  afterShort.date == null ? '' : _dayWords(afterShort.date!),
+                ),
+                color: AarastV3Color.danger,
+              ),
+          ],
+          onTap: onPayments,
+        ),
+      // The loans, a debt of his apart (D102, MODEL R7).
+      if (funding != null && moneyValue(funding.loanDebt) > 0)
+        _MoneyLine(
+          key: const ValueKey('money-line-loans'),
+          // RA-MO-71: the owner's debt, in the reader's words.
+          title: context.ownerDid(
+            'سُلف تردّها',
+            'سُلف تردّينها',
+            groom: 'سُلف يردّها العريس',
+            bride: 'سُلف تردّها العروس',
+          ),
+          amount: money(funding.loanDebt),
+          subs: [
+            if (unplanned > 0)
+              _sub(
+                text.moneyLoansUnplanned(money(unplanned)),
+                color: AarastV3Color.amber,
+                icon: LucideIcons.calendarClock,
+              ),
+          ],
+          onTap: onSources,
+        ),
+      // MODEL R8: until «نفس المال أم مال آخر؟» is answered.
+      if (owner && suspects > 0)
+        _MoneyLine(
+          key: const ValueKey('money-line-duplicate'),
+          title: text.moneyDuplicateSuspect,
+          amount: money(suspects),
+          subs: [
+            _sub(
+              text.moneyDuplicateWhere(gender),
+              color: AarastV3Color.amber,
+              icon: LucideIcons.alertTriangle,
+              bold: true,
+            ),
+          ],
+          onTap: onSources,
+        ),
+      for (final pledge in coverage?.pledgesIgnored ?? const [])
+        if (pledge.leftOut == MoneyPledgeLeftOut.late)
+          _MoneyLine(
+            key: ValueKey('money-line-pledge-${pledge.id}'),
+            title: text.moneyPledgeLate(pledge.sourceName),
+            amount: money(pledge.amount),
+            subs: [
+              if (pledge.expectedAt case final day?)
+                _sub(text.moneyPledgeLateSub(_dayWords(day))),
+            ],
+            onTap: onSources,
+          ),
+      if (canManage)
+        for (final line in summary.obligations)
+          if (line.kind == MoneyObligationKind.undated && line.ownerMoney)
+            _MoneyLine(
+              key: ValueKey('money-line-undated-${line.id}'),
+              title: text.moneyUndatedDue(line.title),
+              amount: money(line.amount),
+              subs: [
+                _sub(
+                  context.say('حدد له موعدًا', 'حددي له موعدًا'),
+                  color: AarastV3Color.amber,
+                  icon: LucideIcons.calendarX,
+                ),
+              ],
+              onTap: () => onDue(line),
+            ),
+      // RA-BE-138 (Q-34 (ب)): the provider declined or cancelled; the
+      // agreement stays and its page deletes or cancels it.
+      if (canManage)
+        for (final item in summary.bookingFellThrough)
+          _MoneyLine(
+            key: ValueKey('money-line-fell-through-${item.weddingCostId}'),
+            title: 'أُلغي حجز «${item.title}» وبنده باقٍ',
+            amount: money(item.amount),
+            subs: [
+              _sub(
+                context.say('احذف البند؟', 'احذفي البند؟'),
+                color: AarastV3Color.danger,
+                icon: LucideIcons.calendarOff,
+              ),
+            ],
+            onTap: () => onCost(item.weddingCostId),
+          ),
+      if (canManage && summary.budget.total == null)
+        _MoneyLine(
+          key: const ValueKey('money-line-no-budget'),
+          title: text.moneyNoBudgetRow(gender),
+          subs: [_sub(text.moneyNoBudgetRowSub)],
+          onTap: onBudget,
+        ),
+    ];
   }
 }
 
@@ -376,7 +464,7 @@ class _CoverTag extends StatelessWidget {
   }
 }
 
-/// 3. The first days: three steps, until all three are done.
+/// The first days: the steps, until they are done.
 class _FirstSteps extends StatelessWidget {
   const _FirstSteps({
     required this.estimated,
@@ -446,294 +534,6 @@ class _FirstSteps extends StatelessWidget {
               ),
           ],
         ),
-      ],
-    );
-  }
-}
-
-/// 4. The wedding's coming dues, each saying whose it is.
-class _ComingDues extends StatelessWidget {
-  const _ComingDues({
-    required this.lines,
-    required this.currency,
-    required this.onAll,
-    required this.onOpen,
-  });
-
-  final List<MoneyObligation> lines;
-  final String currency;
-  final VoidCallback onAll;
-  final void Function(MoneyObligation line) onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      key: const ValueKey('money-coming-dues'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // D114: the mahr's dates are among them. «خط الفلوس», the dotted
-        // line from today to the wedding that stood over the list (Rashad
-        // 2026-11-17), is gone by his word on 2026-11-27 («ما له داعي»):
-        // the verdict above says when the money runs short, and the list
-        // says each due.
-        JourneySectionTitle('الدفعات القادمة', action: 'كلها', onAction: onAll),
-        JourneyList(
-          children: [
-            for (final line in lines)
-              JourneyListRow(
-                key: ValueKey('money-coming-due-${line.id}'),
-                icon: LucideIcons.calendarClock,
-                color: daysUntilPlanDay(line.dueDate!) <= 7
-                    ? AarastV3Color.amber
-                    : context.accent.primary,
-                soft: daysUntilPlanDay(line.dueDate!) <= 7
-                    ? AarastV3Color.amberSoft
-                    : context.accent.primarySoft,
-                title: line.title,
-                subtitleMaxLines: 2,
-                subtitle: factsLine([
-                  _whenWords(line.dueDate!),
-                  if (line.isPartlyPaid)
-                    'دُفع ${_figure(context, line.paidTowards, currency)} من ${_figure(context, line.scheduledAmount, currency)}'
-                  else
-                    ?line.note,
-                  _payerOf(context, line),
-                ]),
-                trailing: Text(
-                  _figure(context, line.amount, currency),
-                  style: JourneyType.of(
-                    JourneyType.body,
-                    weight: JourneyType.bold,
-                  ),
-                ),
-                onTap: () => onOpen(line),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// 5. What needs the owner, apart from paying.
-class _NeedsAttention extends StatefulWidget {
-  const _NeedsAttention({required this.items});
-
-  final List<
-    ({
-      String key,
-      IconData icon,
-      Color color,
-      Color soft,
-      String title,
-      String sub,
-      VoidCallback? onTap,
-    })
-  >
-  items;
-
-  @override
-  State<_NeedsAttention> createState() => _NeedsAttentionState();
-}
-
-class _NeedsAttentionState extends State<_NeedsAttention> {
-  bool _all = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = _all ? widget.items : widget.items.take(3).toList();
-    return Column(
-      key: const ValueKey('money-needs-attention'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        JourneySectionTitle(
-          context.say('يحتاج انتباهك', 'يحتاج انتباهكِ'),
-          action: widget.items.length > 3
-              ? (_all ? 'أقل' : 'الكل (${widget.items.length})')
-              : null,
-          onAction: widget.items.length > 3
-              ? () => setState(() => _all = !_all)
-              : null,
-        ),
-        JourneyList(
-          children: [
-            for (final item in shown)
-              JourneyListRow(
-                key: ValueKey('money-attention-${item.key}'),
-                icon: item.icon,
-                color: item.color,
-                soft: item.soft,
-                title: item.title,
-                subtitleMaxLines: 2,
-                subtitle: item.sub,
-                // It opens where it is settled: the chevron every row that
-                // opens something carries («سجّل المهر» above).
-                trailing: item.onTap == null
-                    ? null
-                    : const Icon(
-                        LucideIcons.chevronLeft,
-                        size: AarastV3Icon.md,
-                        color: AarastV3Color.textMuted,
-                      ),
-                onTap: item.onTap,
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// 6. The whole picture: three things, three rows, one figure each.
-class _WholePicture extends StatelessWidget {
-  const _WholePicture({
-    required this.summary,
-    required this.onPayments,
-    required this.onSources,
-    required this.onItems,
-  });
-
-  final MoneySummary summary;
-  final VoidCallback onPayments;
-  final VoidCallback? onSources;
-  final VoidCallback onItems;
-
-  @override
-  Widget build(BuildContext context) {
-    final currency = summary.currency;
-    final profile = context.journeyProfile;
-    final outstanding = summary.outstanding;
-    final expected = summary.expected;
-    String money(Object? value) => _figure(context, value, currency);
-    final others = [
-      for (final group in summary.payers)
-        if (!group.ownerMoney && moneyValue(group.outstanding) > 0)
-          'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: profile.readerIsOwner)} ${money(group.outstanding)}',
-    ];
-    final total = outstanding?.total ?? summary.costs.outstanding;
-    // Rashad 2026-11-17: when all of it is the owner's, this row is the
-    // green card's figure a second time.
-    final allMine =
-        profile.readerIsOwner && others.isEmpty && moneyValue(total) > 0;
-    // The expected cost is what was agreed while no item has an estimate:
-    // the budget's «اتفقت على» says it then.
-    final estimates = moneyValue(expected?.wedding.estimateLeft);
-    final loanLeft = moneyValue(summary.funding?.loanOutstanding);
-    final repayments = [
-      for (final line in summary.obligations)
-        if (line.kind == MoneyObligationKind.loanRepayment &&
-            line.dueDate != null)
-          line.dueDate!,
-    ];
-    final unknown = expected?.wedding.unknownCount ?? 0;
-    Widget end(String figure, [String? under]) => Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          figure,
-          style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
-        ),
-        if (under case final under?)
-          Text(
-            under,
-            style: JourneyType.of(
-              JourneyType.caption,
-              color: AarastV3Color.textMuted,
-            ),
-          ),
-      ],
-    );
-    return Column(
-      key: const ValueKey('money-whole-picture'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const JourneySectionTitle('الصورة كاملة'),
-        // D114: the budget, what is left of it, what was agreed and paid.
-        if (summary.hasBudget || moneyValue(summary.costs.total) > 0) ...[
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onItems,
-            child: JourneyBox(
-              key: const ValueKey('money-whole-budget'),
-              padding: const EdgeInsets.all(AarastV3Space.x4),
-              child: _BudgetFigures(summary: summary),
-            ),
-          ),
-          const SizedBox(height: AarastV3Space.x2),
-        ],
-        // No rows left (all of it his, no loan, no estimate): no empty box.
-        if (!allMine || loanLeft > 0 || estimates > 0)
-          JourneyList(
-            children: [
-              if (!allMine)
-                JourneyListRow(
-                  key: const ValueKey('money-whole-left'),
-                  icon: LucideIcons.fileSignature,
-                  color: context.accent.primary,
-                  soft: context.accent.primarySoft,
-                  // D114: every agreement, the mahr's with them.
-                  title: 'المتبقي على الاتفاقات كلها',
-                  // Who it is on; all of it on him is said, not its figure
-                  // again (the row's own figure, and the card's above).
-                  subtitleMaxLines: 2,
-                  subtitle: moneyValue(total) <= 0
-                      ? 'لم يبقَ شيء على الاتفاقات'
-                      : others.isEmpty && profile.readerIsOwner
-                      ? context.say('كله عليك', 'كله عليكِ')
-                      : factsLine([
-                          if (outstanding != null &&
-                              profile.readerIsOwner &&
-                              moneyValue(outstanding.owner) > 0)
-                            '${context.say('عليك', 'عليكِ')} ${money(outstanding.owner)}',
-                          ...others,
-                        ]),
-                  trailing: end(money(total)),
-                  onTap: onPayments,
-                ),
-              if (loanLeft > 0)
-                JourneyListRow(
-                  key: const ValueKey('money-whole-loans'),
-                  icon: LucideIcons.coins,
-                  color: AarastV3Color.lilac,
-                  soft: AarastV3Color.lilacSoft,
-                  // RA-MO-71: the owner's debt, in the reader's words.
-                  title: context.ownerDid(
-                    'سُلف تردّها',
-                    'سُلف تردّينها',
-                    groom: 'سُلف يردّها العريس',
-                    bride: 'سُلف تردّها العروس',
-                  ),
-                  subtitleMaxLines: 2,
-                  // The owner's debt, said to the reader as «الدفعات» says it.
-                  subtitle:
-                      '${context.ownerDid('دين عليك', 'دين عليكِ', groom: 'دين على العريس', bride: 'دين على العروس')}، ${repayments.isEmpty ? 'بدون مواعيد سداد' : 'من ${_dayWords(repayments.first)} إلى ${_dayWords(repayments.last)}'}',
-                  trailing: end(money(loanLeft)),
-                  onTap: onSources,
-                ),
-              // With estimates, what the wedding is expected to cost; without
-              // any, it is «اتفقت على» above. The items without one are said
-              // in «يحتاج انتباهك».
-              if (estimates > 0)
-                JourneyListRow(
-                  key: const ValueKey('money-whole-cost'),
-                  icon: LucideIcons.tag,
-                  color: AarastV3Color.amber,
-                  soft: AarastV3Color.amberSoft,
-                  // D114: the wedding's items and the mahr.
-                  title: 'التكلفة المتوقعة',
-                  subtitleMaxLines: 2,
-                  subtitle: 'الاتفاقات وتقديرات البنود الباقية',
-                  trailing: expected == null
-                      ? end(money(summary.costs.total))
-                      : end(
-                          money(expected.total),
-                          unknown > 0 ? 'غير نهائية' : 'حتى الآن',
-                        ),
-                  onTap: onItems,
-                ),
-            ],
-          ),
       ],
     );
   }

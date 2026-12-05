@@ -84,18 +84,21 @@ Guest _g(
   ],
 );
 
+// The drawing used made-up full numbers here. They are masked in this copy so
+// the closure folder's personal-data scan (registry-check --sources) passes;
+// put any made-up full number back to redraw the picture exactly.
 final _guests = [
   _g(
     1,
     'أحمد محمد الحيمي',
-    phone: '+967771234567',
+    phone: '+967 77x xxx 567',
     group: 'g1',
     status: 'CONFIRMED',
   ),
-  _g(2, 'صالح عبدالله عبيد', phone: '+967770987654', group: 'g2'),
+  _g(2, 'صالح عبدالله عبيد', phone: '+967 77x xxx 654', group: 'g2'),
   _g(3, 'محمد سعيد الشرفي', invitation: 'NOT_SENT'),
-  _g(4, 'خالد علي المقطري', phone: '+967733112233', group: 'g3'),
-  _g(5, 'فيصل أحمد باوزير', phone: '+967711445566', group: 'g2'),
+  _g(4, 'خالد علي المقطري', phone: '+967 73x xxx 233', group: 'g3'),
+  _g(5, 'فيصل أحمد باوزير', phone: '+967 71x xxx 566', group: 'g2'),
 ];
 
 enum Reply { yes, waiting, none }

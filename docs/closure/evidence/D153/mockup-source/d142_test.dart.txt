@@ -1,0 +1,397 @@
+// Owner, round 4: every money hero takes the approved home card (D142):
+// its size, shape, style and layout, transcribed from
+// docs/closure/evidence/D142/prototype-money-card.dart.txt (_altN), filled
+// with the target model's numbers (oracle v3). The summary hero IS the home
+// card; the payments and items heroes are the same card with their tab's
+// numbers.
+//   flutter test test/prototype/money_v3/d142_test.dart --update-goldens
+@Tags(['golden'])
+library;
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import '../../support/preview_fonts.dart';
+import 'final_kit.dart';
+import 'final_test.dart' as f;
+
+final heroKey = GlobalKey();
+
+/// One column under the bar: its dot (the bar part it names), label, figure.
+typedef Col = ({String label, num value, Color? dot, Color? ink});
+
+/// The D142 card. [corner] sits in the card's own corner, as the eye does on
+/// the home (the tabs have the eye in their header, so the corner carries
+/// the tab's own action, or nothing).
+class D142Card extends StatelessWidget {
+  const D142Card({
+    required this.label,
+    required this.figure,
+    required this.parts,
+    required this.cols,
+    this.dot,
+    this.verdict,
+    this.corner,
+    super.key,
+  });
+
+  final String label;
+  final Color? dot;
+  final num figure;
+  final ({Color ink, Color soft, IconData icon, String words})? verdict;
+  final List<(num, Color)> parts;
+  final List<Col> cols;
+  final Widget? corner;
+
+  static Widget dotOf(Color c) => Container(
+    width: 10,
+    height: 10,
+    decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+  );
+
+  Widget _verdict({int lines = 1}) {
+    final v = verdict!;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(v.icon, size: AarastV3Icon.sm, color: v.ink),
+        const SizedBox(width: AarastV3Space.x1),
+        Flexible(
+          child: Text(
+            hideAmounts ? v.words.replaceAll(RegExp(r'[0-9,]+ ر.ي'), '').trim() : v.words,
+            maxLines: lines,
+            overflow: TextOverflow.fade,
+            softWrap: lines > 1,
+            style: tx(JourneyType.small, bold: true, color: v.ink),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _figure() => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(
+      money(figure),
+      style: JourneyType.of(JourneyType.hero, weight: JourneyType.bold, color: ink, height: AarastV3Line.tight),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final shown = parts.where((p) => p.$1 > 0).toList();
+    final total = shown.fold<num>(0, (a, p) => a + p.$1);
+
+    Widget column(Col c) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (c.dot != null) ...[dotOf(c.dot!), const SizedBox(width: AarastV3Space.x1)],
+              Flexible(
+                child: Text(c.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tx(JourneyType.small, color: muted)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(money(c.value), style: tx(JourneyType.body, bold: true, color: c.ink ?? ink)),
+          ),
+        ],
+      ),
+    );
+
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 64),
+          child: Row(
+            children: [
+              if (dot != null) ...[dotOf(dot!), const SizedBox(width: AarastV3Space.x2)],
+              Flexible(
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tx(JourneyType.small, bold: true, color: muted)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AarastV3Space.x1),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final painter = TextPainter(
+              text: TextSpan(text: money(figure), style: JourneyType.of(JourneyType.hero, weight: JourneyType.bold)),
+              textDirection: Directionality.of(context),
+              textScaler: scaler,
+              maxLines: 1,
+            )..layout();
+            final room = constraints.maxWidth - painter.width - AarastV3Space.x3;
+            painter.dispose();
+            if (verdict == null) return _figure();
+            if (room >= 120 * scaler.scale(1)) {
+              return SizedBox(
+                height: 2 * JourneyType.small * 1.5 * scaler.scale(1),
+                child: Row(
+                  children: [
+                    _figure(),
+                    const SizedBox(width: AarastV3Space.x3),
+                    Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: _verdict(lines: 2))),
+                  ],
+                ),
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [_figure(), const SizedBox(height: AarastV3Space.x1), _verdict(lines: 2)],
+            );
+          },
+        ),
+        const SizedBox(height: AarastV3Space.x2),
+        if (total > 0)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AarastV3Radius.xs),
+            child: SizedBox(
+              height: AarastV3Space.x2,
+              child: hideAmounts
+                  ? const ColoredBox(color: AarastV3Color.line)
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < shown.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 2),
+                          Expanded(
+                            flex: (shown[i].$1 / total * 1000).round().clamp(1, 1000),
+                            child: ColoredBox(color: shown[i].$2),
+                          ),
+                        ],
+                      ],
+                    ),
+            ),
+          ),
+        const SizedBox(height: AarastV3Space.x2),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final widest = cols
+                .map((c) {
+                  final p = TextPainter(
+                    text: TextSpan(text: money(c.value), style: tx(JourneyType.body, bold: true)),
+                    textDirection: Directionality.of(context),
+                    textScaler: scaler,
+                    maxLines: 1,
+                  )..layout();
+                  final w = p.width;
+                  p.dispose();
+                  return w;
+                })
+                .reduce((a, b) => a > b ? a : b);
+            final columnWidth = (constraints.maxWidth - 2 * AarastV3Space.x2) / 3;
+            if (widest <= columnWidth) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0) const SizedBox(width: AarastV3Space.x2),
+                    if (i < cols.length) column(cols[i]) else const Spacer(),
+                  ],
+                ],
+              );
+            }
+            // Narrow phone, large text: one row each, every figure whole.
+            return Column(
+              children: [
+                for (final c in cols)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Row(
+                      children: [
+                        if (c.dot != null) ...[dotOf(c.dot!), const SizedBox(width: AarastV3Space.x2)] else const SizedBox(width: 10 + AarastV3Space.x2),
+                        Expanded(child: Text(c.label, style: tx(JourneyType.small, color: muted))),
+                        Text(money(c.value), style: tx(JourneyType.small, bold: true, color: c.ink ?? ink)),
+                      ],
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+
+    return Container(
+      key: heroKey,
+      decoration: BoxDecoration(
+        color: AarastV3Color.paper,
+        borderRadius: BorderRadius.circular(AarastV3Radius.card),
+        border: Border.all(color: AarastV3Color.line, width: AarastV3Space.hair),
+      ),
+      child: Stack(
+        children: [
+          Padding(padding: const EdgeInsetsDirectional.fromSTEB(AarastV3Space.x4, AarastV3Space.x3, AarastV3Space.x4, AarastV3Space.x3), child: body),
+          if (corner != null) PositionedDirectional(top: 0, end: 0, child: corner!),
+        ],
+      ),
+    );
+  }
+}
+
+const teal = AarastV3Color.primary;
+const saffron = AarastV3Color.saffron;
+const soft = AarastV3Color.primarySoft;
+
+final okV = (ink: good, soft: AarastV3Color.mintSoft, icon: LucideIcons.check, words: 'يكفي');
+({Color ink, Color soft, IconData icon, String words}) shortV(num x) =>
+    (ink: danger, soft: AarastV3Color.dangerSoft, icon: LucideIcons.x, words: 'ينقصك ${money(x)}');
+
+/// The budget's three parts (D142 bar): paid (all payers), what is left of
+/// the expected cost, what is free; all red when over. The columns name the
+/// paid and free parts and the budget, as D142 does.
+(List<(num, Color)>, List<Col>) budgetBar({required num budget, required num paid, required num expected}) {
+  final free = budget - expected;
+  final over = free < 0;
+  return (
+    over ? [(budget, danger)] : [(paid, teal), (expected - paid, saffron), (free, soft)],
+    [
+      (label: 'دُفع', value: paid, dot: teal, ink: null),
+      over
+          ? (label: 'فوق الميزانية', value: -free, dot: danger, ink: danger)
+          : (label: 'متاح منها', value: free, dot: soft, ink: null),
+      (label: 'الميزانية', value: budget, dot: null, ink: null),
+    ],
+  );
+}
+
+// ============================================================ summary = home
+
+/// Mohammed (S3): on him till the wedding 1,890,000, covered. Prep budget
+/// 8,000,000: paid 3,790,000, expected 7,630,000, free 370,000.
+D142Card summaryHeroM({Widget? corner}) {
+  final b = budgetBar(budget: 8000000, paid: 3790000, expected: 7630000);
+  return D142Card(label: 'عليك حتى العرس', figure: 1890000, verdict: okV, parts: b.$1, cols: b.$2, corner: corner);
+}
+
+/// Omar (S7): 4,470,000 till the wedding, short 3,120,000. Prep budget
+/// 9,300,000: paid 4,750,000, expected 9,470,000, over by 170,000.
+D142Card summaryHeroO({Widget? corner}) {
+  final b = budgetBar(budget: 9300000, paid: 4750000, expected: 9470000);
+  return D142Card(label: 'عليك حتى العرس', figure: 4470000, verdict: shortV(3120000), parts: b.$1, cols: b.$2, corner: corner);
+}
+
+const eye = HideToggle();
+
+List<Widget> summaryO() => [
+  const MoneyTop(),
+  const SizedBox(height: AarastV3Space.x4),
+  summaryHeroO(),
+  sectionHead('ادفع قريبًا', link: 'كل الدفعات'),
+  ListGroup([for (final p in f.oSoon) f.payRow(p)]),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([
+    LRow(title: 'معك الآن', amount: 1350000, chevron: true, subs: [Sub.text('أول نقص ${money(1120000)} في ${dm(f.d(2027, 1, 14))}، عند دفعة القاعة', color: danger)]),
+    LRow(
+      title: 'ينقصك مع الموعود',
+      amount: 2520000,
+      chevron: true,
+      subs: [Sub.text('إن وصل موعود العم ${money(600000)} في ${dm(f.d(2027, 1, 16))}', icon: LucideIcons.gift)],
+    ),
+    LRow(title: 'على غيرك', amount: 1450000, subs: [Sub.text('الوالد · الوليمة · ${dm(f.d(2027, 1, 19))}')], chevron: true),
+  ]),
+];
+
+List<Widget> summaryM() => [
+  const MoneyTop(),
+  const SizedBox(height: AarastV3Space.x4),
+  summaryHeroM(),
+  sectionHead('ادفع قريبًا', link: 'كل الدفعات'),
+  ListGroup([for (final p in f.mSoon) f.payRow(p)]),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([
+    LRow(title: 'معك الآن', amount: 2110000, chevron: true, subs: [Sub.text('يبقى معك ${money(220000)} بعد آخر دفعة قبل العرس', color: good)]),
+    LRow(
+      title: 'ينقصك بالتقديرات',
+      amount: 880000,
+      chevron: true,
+      subs: [Sub.text('إن اتفقت على ما بقي في تقديراتك ${money(1100000)}', icon: LucideIcons.calculator)],
+    ),
+    LRow(title: 'على غيرك', amount: 1250000, subs: [Sub.text('الوالد · الشبكة · ${dm(f.d(2027, 1, 5))}')], chevron: true),
+    LRow(title: 'عليك بعد العرس', amount: 1000000, subs: [Sub.text('مؤخّر المهر · بلا موعد — حدّد موعده لنحسبه')], chevron: true),
+  ]),
+];
+
+// ============================================================ payments
+
+/// Mohammed's payments: the same card in his own scope. Bar: what he paid,
+/// what is on him till the wedding (the headline, so the saffron dot names
+/// it), what is on him after it. Overdue is the verdict slot.
+D142Card paymentsHeroM() => D142Card(
+  label: 'عليك حتى العرس',
+  dot: saffron,
+  figure: 1890000,
+  verdict: (ink: danger, soft: AarastV3Color.dangerSoft, icon: LucideIcons.alertCircle, words: 'متأخر ${money(150000)}'),
+  parts: const [(3990000, teal), (1890000, saffron), (1000000, soft)],
+  cols: const [
+    (label: 'دفعت أنت', value: 3990000, dot: teal, ink: null),
+    (label: 'بعد العرس', value: 1000000, dot: soft, ink: null),
+    (label: 'على غيرك', value: 1250000, dot: null, ink: null),
+  ],
+);
+
+List<Widget> paymentsM() {
+  final all = f.paymentsM();
+  // [MoneyTop, gap, Chips, ...]: the card goes between the header and the chips.
+  return [all[0], const SizedBox(height: AarastV3Space.x4), paymentsHeroM(), ...all.sublist(1)];
+}
+
+// ============================================================ items
+
+/// Omar's items: «ميزانية التجهيزات» and its state; the bar breaks the
+/// expected cost into paid, agreed not paid, estimates left; the part past
+/// the budget is red.
+D142Card itemsHeroO() => D142Card(
+  label: 'ميزانية التجهيزات',
+  figure: 9300000,
+  verdict: (ink: danger, soft: AarastV3Color.dangerSoft, icon: LucideIcons.alertTriangle, words: 'فوقها بـ${money(170000)}'),
+  corner: Padding(padding: const EdgeInsetsDirectional.only(end: AarastV3Space.x2), child: wordButton('عدّلها')),
+  parts: const [(4750000, teal), (3920000, saffron), (630000, soft), (170000, danger)],
+  cols: const [
+    (label: 'دُفع', value: 4750000, dot: teal, ink: null),
+    (label: 'لم يُدفع بعد', value: 3920000, dot: saffron, ink: null),
+    (label: 'تقديرات باقية', value: 800000, dot: soft, ink: null),
+  ],
+);
+
+List<Widget> itemsO() {
+  final all = f.itemsO();
+  return [all[0], all[1], itemsHeroO(), ...all.sublist(3)];
+}
+
+// ============================================================ shots
+
+Future<void> heroShot(WidgetTester t, String name, List<Widget> Function() build, {double w = 400, double scale = 1.15}) async {
+  await shot(t, name, build, w: w, scale: scale);
+  debugPrint('HERO $name ${t.getSize(find.byKey(heroKey)).height.toStringAsFixed(1)}dp');
+}
+
+void main() {
+  setUpAll(() async {
+    pinAppClock(DateTime(2026, 12, 4, 12));
+    await loadPreviewAppFonts();
+  });
+  setUp(() => hideAmounts = false);
+
+  testWidgets('home M', (t) => heroShot(t, 'k_home_m', () => [summaryHeroM(corner: eye)]));
+  testWidgets('home O', (t) => heroShot(t, 'k_home_o', () => [summaryHeroO(corner: eye)]));
+  testWidgets('summary M', (t) => heroShot(t, 'k_summary_m', summaryM));
+  testWidgets('summary O', (t) => heroShot(t, 'k_summary_o', summaryO));
+  testWidgets('payments M', (t) => heroShot(t, 'k_payments_m', paymentsM));
+  testWidgets('items O', (t) => heroShot(t, 'k_items_o', itemsO));
+  testWidgets('summary O 320', (t) => heroShot(t, 'k_summary_o_320', summaryO, w: 320, scale: 1.3));
+  testWidgets('payments M 320', (t) => heroShot(t, 'k_payments_m_320', paymentsM, w: 320, scale: 1.3));
+  testWidgets('items O 320', (t) => heroShot(t, 'k_items_o_320', itemsO, w: 320, scale: 1.3));
+}

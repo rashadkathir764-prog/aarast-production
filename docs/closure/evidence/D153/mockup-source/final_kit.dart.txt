@@ -462,6 +462,113 @@ class VerdictBlock extends StatelessWidget {
   );
 }
 
+/// The small hero (owner, round 3): a verdict, ONE number, ONE line. No
+/// divider, no pair, no bar. The whole card is one tap (it opens «كيف
+/// حسبناها؟» on the summary, the summary on the home), so it carries one
+/// chevron; [trailing] (the home's «أخفِ») takes the verdict row's end.
+class HeroCard extends StatelessWidget {
+  const HeroCard({
+    required this.verdict,
+    required this.tone,
+    required this.icon,
+    required this.figure,
+    this.label,
+    this.line,
+    this.trailing,
+    super.key,
+  });
+  final String verdict;
+  final Color tone;
+  final IconData icon;
+
+  /// The small label right above the figure (COVERED: what the figure is).
+  final String? label;
+  final num figure;
+
+  /// The one line under the figure.
+  final InlineSpan? line;
+  final Widget? trailing;
+  @override
+  Widget build(BuildContext context) {
+    final side = narrow(context) ? AarastV3Space.x4 : AarastV3Space.x5;
+    return Container(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        side,
+        AarastV3Space.x1,
+        trailing == null ? side : side - AarastV3Space.x2,
+        AarastV3Space.x4,
+      ),
+      decoration: BoxDecoration(color: AarastV3Color.paper, borderRadius: BorderRadius.circular(AarastV3Radius.sheet)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AarastV3Size.touch),
+            child: Row(
+              children: [
+                Icon(icon, size: AarastV3Icon.md, color: tone),
+                const SizedBox(width: AarastV3Space.x2),
+                Expanded(
+                  child: Text(
+                    verdict,
+                    style: tx(JourneyType.lead, bold: true, color: tone, height: AarastV3Line.tight),
+                  ),
+                ),
+                trailing ?? chevron(),
+              ],
+            ),
+          ),
+          if (label != null) Text(label!, style: tx(JourneyType.small, color: muted)),
+          heroFigure(figure),
+          if (line != null) ...[
+            const SizedBox(height: AarastV3Space.x1),
+            Row(
+              children: [
+                Expanded(
+                  child: Text.rich(
+                    line!,
+                    style: tx(JourneyType.body, color: muted, height: AarastV3Line.reading),
+                  ),
+                ),
+                // With «أخفِ» on the verdict row, the card's chevron moves here.
+                if (trailing != null) ...[const SizedBox(width: AarastV3Space.x2), chevron()],
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// «معك الآن X» and «عليك حتى العرس Y» flat on the canvas under the hero:
+/// one line, the two at the line's two ends; two lines when they no longer
+/// fit (320 at 1.3). Each label keeps its amount.
+Widget pairLine((String, num) a, (String, num) b) {
+  Widget seg((String, num) e) => Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(
+          text: '${e.$1} ',
+          style: tx(JourneyType.small, color: muted),
+        ),
+        mspan(e.$2),
+      ],
+    ),
+    maxLines: 1,
+    softWrap: false,
+  );
+  return Padding(
+    padding: const EdgeInsets.only(top: AarastV3Space.x3, bottom: AarastV3Space.x2),
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: AarastV3Space.x2,
+      runSpacing: AarastV3Space.x1,
+      children: [seg(a), seg(b)],
+    ),
+  );
+}
+
 Widget hairline({double indent = 0}) => Divider(
   height: AarastV3Space.hair,
   thickness: AarastV3Space.hair,

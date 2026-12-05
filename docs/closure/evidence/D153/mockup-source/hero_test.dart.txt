@@ -1,0 +1,278 @@
+// The small heroes (owner, round 3): verdict + ONE number + ONE line; what
+// left the hero sits flat right under it, or as a row in the status group.
+// Same data as the f_ images (oracle). Measures each hero in dp.
+//   flutter test test/prototype/money_v3/hero_test.dart --update-goldens
+@Tags(['golden'])
+library;
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import '../../support/preview_fonts.dart';
+import 'final_kit.dart';
+import 'final_test.dart' as f;
+
+final heroKey = GlobalKey();
+
+/// «أول نقص 14 يناير»: the day only; the depth is in «كيف حسبناها؟».
+/// The hero's one line (MODEL U1): «أول نقص X في D». When the first gap
+/// is the whole shortfall (S9), the amount is the hero's number already and
+/// the line says the day only: «أول نقص 10 يناير». At 320 it breaks only
+/// before «في».
+InlineSpan firstGapLine(num amount, num hero, DateTime on) => TextSpan(
+  children: [
+    ws('أول\u00a0نقص\u00a0'),
+    if (amount != hero) ...[mspan(amount), ws(' في\u00a0')],
+    ws('${on.day}\u00a0${monthName(on)}'),
+  ],
+);
+
+// ============================================================ summary
+
+Widget heroO() => HeroCard(
+  key: heroKey,
+  verdict: 'ينقصك حتى العرس',
+  tone: danger,
+  icon: LucideIcons.alertCircle,
+  figure: 3120000,
+  line: firstGapLine(1120000, 3120000, f.d(2027, 1, 14)),
+);
+
+Widget heroM() => HeroCard(
+  key: heroKey,
+  verdict: 'يكفي حتى العرس',
+  tone: good,
+  icon: LucideIcons.checkCircle2,
+  label: 'يبقى معك بعد آخر دفعة',
+  figure: 220000,
+);
+
+/// S9, COVERED_IF_PLEDGES (R3): short till the wedding, first gap on the
+/// 10th; «يكفي إن وصلت سلفة الصديق» is the first status row.
+Widget heroS9() => HeroCard(
+  key: heroKey,
+  verdict: 'ينقصك حتى العرس',
+  tone: danger,
+  icon: LucideIcons.alertCircle,
+  figure: 200000,
+  line: firstGapLine(200000, 200000, f.d(2027, 1, 10)),
+);
+
+List<Widget> summaryO() => [
+  const MoneyTop(),
+  const SizedBox(height: AarastV3Space.x4),
+  heroO(),
+  pairLine(('معك الآن', 1350000), ('عليك حتى العرس', 4470000)),
+  sectionHead('ادفع قريبًا', link: 'كل الدفعات', top: AarastV3Space.x3),
+  ListGroup([for (final p in f.oSoon) f.payRow(p)]),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([
+    LRow(
+      title: 'ينقصك مع الموعود',
+      amount: 2520000,
+      chevron: true,
+      subs: [Sub.text('إن وصل موعود العم ${money(600000)} في ${dm(f.d(2027, 1, 16))}', icon: LucideIcons.gift)],
+    ),
+    f.budgetRowO(),
+    LRow(
+      title: 'على غيرك',
+      amount: 1450000,
+      subs: [Sub.text('الوالد · الوليمة · ${dm(f.d(2027, 1, 19))}')],
+      chevron: true,
+    ),
+  ]),
+];
+
+List<Widget> summaryM() => [
+  const MoneyTop(),
+  const SizedBox(height: AarastV3Space.x4),
+  heroM(),
+  pairLine(('معك الآن', 2110000), ('عليك حتى العرس', 1890000)),
+  sectionHead('ادفع قريبًا', link: 'كل الدفعات', top: AarastV3Space.x3),
+  ListGroup([for (final p in f.mSoon) f.payRow(p)]),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([
+    LRow(
+      title: 'ينقصك بالتقديرات',
+      amount: 880000,
+      chevron: true,
+      subs: [Sub.text('إن اتفقت على ما بقي في تقديراتك ${money(1100000)}', icon: LucideIcons.calculator)],
+    ),
+    LRow(
+      title: 'لا يعتمد على هدية الخال',
+      amount: 400000,
+      chevron: true,
+      subs: [Sub.text('موعودة في ${dm(f.d(2027, 1, 10))}، ولم تصل', icon: LucideIcons.gift)],
+    ),
+    f.budgetRowM(),
+    LRow(
+      title: 'على غيرك',
+      amount: 1250000,
+      subs: [Sub.text('الوالد · الشبكة · ${dm(f.d(2027, 1, 5))}')],
+      chevron: true,
+    ),
+    LRow(
+      title: 'عليك بعد العرس',
+      amount: 1000000,
+      subs: [Sub.text('مؤخّر المهر · بلا موعد — حدّد موعده لنحسبه')],
+      chevron: true,
+    ),
+  ]),
+];
+
+List<Widget> summaryS9() => [
+  const MoneyTop(),
+  const SizedBox(height: AarastV3Space.x4),
+  heroS9(),
+  pairLine(('معك الآن', 2300000), ('عليك حتى العرس', 2500000)),
+  sectionHead('ادفع قريبًا', link: 'كل الدفعات', top: AarastV3Space.x3),
+  ListGroup([f.payRow(f.Pay('القاعة', 2500000, f.d(2027, 1, 10)))]),
+  const SizedBox(height: AarastV3Space.x6),
+  ListGroup([
+    LRow(
+      // No amount on the edge: the title names no amount.
+      title: 'يكفي إن وصلت سلفة الصديق',
+      chevron: true,
+      subs: [Sub.text('${money(1000000)} في ${dm(f.d(2027, 1, 5))} · تصلك وتردّها', icon: LucideIcons.calendarClock)],
+    ),
+    LRow(
+      title: 'ينقصك بعد العرس',
+      amount: 600000,
+      chevron: true,
+      subs: [Sub.text('في ${dm(f.d(2027, 3, 1))}، لسداد السلف')],
+    ),
+    LRow(
+      title: 'سُلف تردّها',
+      amount: 1800000,
+      chevron: true,
+      subs: [Sub.text('${money(400000)} منها مجدولة بعد العرس'), Sub.text('لا تدخل «عليك حتى العرس»')],
+    ),
+    LRow(
+      title: 'سلفة البنك بلا مواعيد',
+      amount: 1400000,
+      chevron: true,
+      subs: [Sub.text('حدّد مواعيد سدادها لنحسبها', color: warn, bold: true, icon: LucideIcons.calendarClock)],
+    ),
+  ]),
+];
+
+// ============================================================ home
+
+/// The home card: verdict, number, the budget's state. The pair and the
+/// estimates line stay on the money tab.
+Widget homeHero({
+  required String verdict,
+  required Color tone,
+  required IconData icon,
+  String? label,
+  required num figure,
+  required num budgetLeft,
+}) => HeroCard(
+  key: heroKey,
+  verdict: verdict,
+  tone: tone,
+  icon: icon,
+  label: label,
+  figure: figure,
+  trailing: const HideToggle(),
+  line: TextSpan(
+    children: [
+      TextSpan(
+        text: 'ميزانية التجهيزات: ',
+        style: tx(JourneyType.small, color: muted),
+      ),
+      // The state keeps its words and amount together; at 320 it drops under
+      // the label, whole.
+      TextSpan(
+        style: tx(JourneyType.small, bold: true, color: budgetLeft < 0 ? danger : good),
+        children: [
+          ws(budgetLeft < 0 ? 'فوقها\u00a0بـ' : 'تحت\u00a0الميزانية\u00a0بـ'),
+          mspan(budgetLeft.abs(), size: JourneyType.small, color: budgetLeft < 0 ? danger : good),
+        ],
+      ),
+    ],
+  ),
+);
+
+Widget homeM() => homeHero(
+  verdict: 'يكفي حتى العرس',
+  tone: good,
+  icon: LucideIcons.checkCircle2,
+  label: 'يبقى معك بعد آخر دفعة',
+  figure: 220000,
+  budgetLeft: 370000,
+);
+
+Widget homeO() => homeHero(
+  verdict: 'ينقصك حتى العرس',
+  tone: danger,
+  icon: LucideIcons.alertCircle,
+  figure: 3120000,
+  budgetLeft: -170000,
+);
+
+// ============================================================ items
+
+/// The items header: «ميزانية التجهيزات», the number, its state, «عدّلها».
+/// The bar and its legend live in the budget sheet.
+Widget itemsHero({required num budget, required num left}) => Container(
+  key: heroKey,
+  child: AnswerSheet(
+    children: [
+      Row(
+        children: [
+          Expanded(
+            child: Text('ميزانية التجهيزات', style: tx(JourneyType.small, color: muted)),
+          ),
+          wordButton('عدّلها'),
+        ],
+      ),
+      amountText(budget, size: JourneyType.pageTitle),
+      const SizedBox(height: AarastV3Space.x1),
+      Text.rich(f.budgetState(left, after: ' بالتقديرات الحالية')),
+    ],
+  ),
+);
+
+List<Widget> itemsO() {
+  final all = f.itemsO();
+  return [all[0], all[1], itemsHero(budget: 9300000, left: -170000), ...all.sublist(3)];
+}
+
+// ============================================================ shots
+
+final heights = <String, double>{};
+
+Future<void> heroShot(
+  WidgetTester t,
+  String name,
+  List<Widget> Function() build, {
+  double w = 400,
+  double scale = 1.15,
+}) async {
+  await shot(t, name, build, w: w, scale: scale);
+  final h = t.getSize(find.byKey(heroKey)).height;
+  heights[name] = h;
+  debugPrint('HERO $name ${h.toStringAsFixed(1)}dp');
+}
+
+void main() {
+  setUpAll(() async {
+    pinAppClock(DateTime(2026, 12, 4, 12));
+    await loadPreviewAppFonts();
+  });
+  setUp(() => hideAmounts = false);
+
+  testWidgets('summary O', (t) => heroShot(t, 'h_summary_o', summaryO));
+  testWidgets('summary M', (t) => heroShot(t, 'h_summary_m', summaryM));
+  testWidgets('summary S9', (t) => heroShot(t, 'h_summary_s9', summaryS9));
+  testWidgets('home M', (t) => heroShot(t, 'h_home_m', () => [homeM()]));
+  testWidgets('home O', (t) => heroShot(t, 'h_home_o', () => [homeO()]));
+  testWidgets('items O', (t) => heroShot(t, 'h_items_o', itemsO));
+  testWidgets('summary O 320', (t) => heroShot(t, 'h_summary_o_320', summaryO, w: 320, scale: 1.3));
+  testWidgets('home M 320', (t) => heroShot(t, 'h_home_m_320', () => [homeM()], w: 320, scale: 1.3));
+  testWidgets('items O 320', (t) => heroShot(t, 'h_items_o_320', itemsO, w: 320, scale: 1.3));
+}

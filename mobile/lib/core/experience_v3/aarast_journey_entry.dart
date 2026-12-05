@@ -521,7 +521,7 @@ class _JourneyPhoneFieldState extends State<JourneyPhoneField> {
                             // pasted «00 967 777 123 456» kept its code and
                             // lost its last digit.
                             const _CountryCodeFormatter(),
-                            LengthLimitingTextInputFormatter(16),
+                            const _PhoneLengthFormatter(),
                             const _PhoneGroupsFormatter(),
                           ],
                           onChanged: widget.onChanged,
@@ -878,6 +878,37 @@ class _CountryCodeFormatter extends TextInputFormatter {
       text: local,
       selection: TextSelection.collapsed(offset: local.length),
     );
+  }
+}
+
+/// D158: the longest number of any country, «00» and fifteen digits, with
+/// the spaces it is read out in. Spaces do not count: a cut at 16
+/// characters took the last digit of «00966 50 123 4567». A longer paste
+/// keeps its first seventeen signs.
+class _PhoneLengthFormatter extends TextInputFormatter {
+  const _PhoneLengthFormatter();
+
+  static const _maxSigns = 17;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = newValue.text;
+    var signs = 0;
+    for (var i = 0; i < text.length; i++) {
+      if (text[i] == ' ') continue;
+      signs++;
+      if (signs > _maxSigns) {
+        final kept = text.substring(0, i);
+        return TextEditingValue(
+          text: kept,
+          selection: TextSelection.collapsed(offset: kept.length),
+        );
+      }
+    }
+    return newValue;
   }
 }
 

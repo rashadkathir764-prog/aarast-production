@@ -48,7 +48,8 @@ const _dataFiles = {
 /// parts/states.arb (`pendingChangeKind`, audit MOB-16).
 /// 2026-12-05: «اخرج من حسابك» (one key for «حسابي» and the door, NEW-957)
 /// and the provider's joining-step count (NEW-965) moved to sign_in.arb.
-const _literalsLeft = 7271;
+/// 2026-12-05: D158 took «نقبل الأرقام اليمنية فقط حاليًا» away.
+const _literalsLeft = 7270;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

@@ -17,25 +17,38 @@ void main() {
     expect(yemeniPhoneInputError('777123456'), isNull);
   });
 
-  // D112 (Q-12), the first step (the numbers of the Gulf themselves need
-  // the server and WhatsApp to take them): a right number of another
-  // country was told «رقم الجوال غير صحيح», which it is not. It is told
-  // what the app takes.
-  test('Q-12: a number of another country is told what the app takes', () {
-    const yemenOnly = 'نقبل الأرقام اليمنية فقط حاليًا.';
-    for (final abroad in [
-      '+966501234567',
-      '00966 50 123 4567',
-      '+971 50 123 4567',
-      '+96891234567',
-      '+201001234567',
+  // D158 (cancels D152 and the first step of Q-12): every valid number of
+  // any country is taken. One written with its country code is sent as
+  // E.164 and checked by the server; «نقبل الأرقام اليمنية فقط حاليًا» is
+  // said no more.
+  test('D158: a number of another country written with its code passes', () {
+    for (final (abroad, e164) in [
+      ('+966501234567', '+966501234567'),
+      ('00966 50 123 4567', '+966501234567'),
+      ('+971 50 123 4567', '+971501234567'),
+      ('+96891234567', '+96891234567'),
+      ('+201001234567', '+201001234567'),
+      ('+690 7290', '+6907290'),
     ]) {
-      expect(yemeniPhoneInputError(abroad), yemenOnly, reason: abroad);
-      expect(yemeniPhoneRefusal(abroad), yemenOnly, reason: abroad);
+      expect(yemeniPhoneInputError(abroad), isNull, reason: abroad);
+      expect(normalizeYemeniPhone(abroad), e164, reason: abroad);
     }
-    // A Yemeni number written wrong, or no country at all, is a wrong
-    // number as before.
-    for (final wrong in ['+967 77', '+9677771234567890', '0501234567', '12']) {
+    // A Yemeni number written wrong, a foreign national number without its
+    // code (NEW-924), and lengths no country has stay wrong numbers.
+    for (final wrong in [
+      '+967 77',
+      '+9677771234567890',
+      '0501234567',
+      '12',
+      '+123456',
+      '+1234567890123456',
+      '+0501234567',
+    ]) {
+      expect(
+        yemeniPhoneInputError(wrong),
+        'رقم الجوال غير صحيح',
+        reason: wrong,
+      );
       expect(yemeniPhoneRefusal(wrong), 'رقم الجوال غير صحيح', reason: wrong);
     }
     expect(yemeniPhoneInputError('+967 777 123 456'), isNull);

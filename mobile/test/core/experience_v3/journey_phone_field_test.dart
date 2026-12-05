@@ -1,4 +1,5 @@
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/phone/phone_number_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -89,5 +90,22 @@ void main() {
     final controller = await pump(tester);
     await tester.enterText(find.byType(TextField), '+966501234567');
     expect(controller.text, '+966501234567');
+  });
+
+  // D158: a number of any country is taken, written the way it is read
+  // out. The field cut it at 16 characters: «00966 50 123 4567» lost its
+  // last digit, and a 15-digit number after «00» could never be typed.
+  testWidgets('a number of another country is never cut short', (tester) async {
+    final controller = await pump(tester);
+    for (final (typed, e164) in [
+      ('00966 50 123 4567', '+966501234567'),
+      ('+44 7911 123 456', '+447911123456'),
+      ('00 971 50 123 4567', '+971501234567'),
+      ('00123456789012345', '+123456789012345'),
+    ]) {
+      await tester.enterText(find.byType(TextField), typed);
+      expect(controller.text, typed);
+      expect(PhoneNumberUtils.normalizeYemeni(controller.text), e164);
+    }
   });
 }

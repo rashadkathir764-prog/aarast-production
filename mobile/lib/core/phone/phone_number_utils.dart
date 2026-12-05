@@ -80,7 +80,7 @@ class PhoneNumberUtils {
       );
     }
 
-    if (_looksLikeMalformedYemeniNumber(compact, digits) || requireYemeni) {
+    if (_looksLikeMalformedYemeniNumber(compact, digits)) {
       return PhoneNumberAnalysis(
         rawPhone: rawPhone,
         validationState: PhoneValidationState.invalid,
@@ -88,7 +88,27 @@ class PhoneNumberUtils {
       );
     }
 
-    if (digits.length < 7 || digits.length > 15) {
+    // D158: a number written with its country code is a number of that
+    // country, sent as E.164 (7 to 15 digits, never a leading 0). Whether
+    // it is a real number there is the server's word, from the metadata; the
+    // app refuses only what no country has.
+    if (compact.startsWith('+') || compact.startsWith('00')) {
+      final valid =
+          !digits.startsWith('0') && digits.length >= 7 && digits.length <= 15;
+      return PhoneNumberAnalysis(
+        rawPhone: rawPhone,
+        normalizedPhone: valid ? '+$digits' : null,
+        displayPhone: valid ? '+$digits' : null,
+        validationState: valid
+            ? PhoneValidationState.valid
+            : PhoneValidationState.invalid,
+        message: valid ? null : invalidMessage,
+      );
+    }
+
+    // [requireYemeni]: a number that opens an account and has no country
+    // code is read as Yemeni only, never guessed into another country.
+    if (requireYemeni || digits.length < 7 || digits.length > 15) {
       return PhoneNumberAnalysis(
         rawPhone: rawPhone,
         validationState: PhoneValidationState.invalid,

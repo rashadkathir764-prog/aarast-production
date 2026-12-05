@@ -107,8 +107,9 @@ void main() {
     expect(his.confirmed, 'أكدوا');
     expect(his.count(1), 'ضيف واحد');
     final pending = _guest('g', 'هدى', 'INVITED');
-    expect(guestReplyLabel(pending, JourneyProfile.bride), 'لم تردّ');
-    expect(guestReplyLabel(pending, JourneyProfile.groom), 'لم يردّ');
+    // Changed on purpose (D177, G8): the drawing's «لم يرد بعد».
+    expect(guestReplyLabel(pending, JourneyProfile.bride), 'لم تردّ بعد');
+    expect(guestReplyLabel(pending, JourneyProfile.groom), 'لم يردّ بعد');
   });
 
   // e04: her invitation text («تتشرف أم سلمى بدعوتكن») is the server's

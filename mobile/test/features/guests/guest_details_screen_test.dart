@@ -253,7 +253,9 @@ void main() {
     expect(find.text('ليلى سالم'), findsOneWidget);
     // Changed on purpose (UX critique): the answer is said once, on its
     // chip in «الرد»; the tag over the page said it a second time.
-    expect(find.text('لم يردّ'), findsOneWidget);
+    // Changed on purpose (D177, G8): the row says «لم يردّ بعد», and the
+    // choice here says the same (D22).
+    expect(find.text('لم يردّ بعد'), findsOneWidget);
     expect(find.byKey(const ValueKey('guest-reply-tag')), findsNothing);
     expect(find.byKey(const ValueKey('guest-call')), findsOneWidget);
     expect(find.byKey(const ValueKey('guest-whatsapp')), findsOneWidget);

@@ -208,8 +208,9 @@ void main() {
 
     expect(find.text('محمد علي'), findsOneWidget);
     expect(find.text('ليلى سالم'), findsOneWidget);
-    expect(find.text('أكّد مع 1'), findsOneWidget);
-    expect(find.text('لم تصله دعوة'), findsOneWidget);
+    // Changed on purpose (D177, G8): the drawing's state words.
+    expect(find.text('أكّد الحضور مع 1'), findsOneWidget);
+    expect(find.text('بلا دعوة'), findsOneWidget);
     expect(find.text('طلب عرض سعر'), findsNothing);
     expect(tester.takeException(), isNull);
   });

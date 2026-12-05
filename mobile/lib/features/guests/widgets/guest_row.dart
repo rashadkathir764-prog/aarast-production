@@ -8,10 +8,10 @@ import '../../../core/utils/name_letter.dart';
 import '../models/guest.dart';
 import '../utils/guest_display.dart';
 
-/// One guest: their letter, name, group and number, and answer (D177). A
-/// guest the reader does not keep (D80: another's guest on a helper's list)
-/// is a plain row: no number, no «بدون رقم» and no way into details the
-/// server would refuse.
+/// One guest: their two letters, name, group and number, and state (D177).
+/// A guest the reader does not keep (D80: another's guest on a helper's
+/// list) is a plain row: no number, no «بدون رقم» and no way into details
+/// the server would refuse.
 class GuestRow extends StatelessWidget {
   const GuestRow({
     required this.guest,
@@ -33,31 +33,33 @@ class GuestRow extends StatelessWidget {
   /// Another guest has the same number.
   final bool isDuplicate;
 
-  /// The answer to say instead of the wedding's (D116: the list follows
-  /// another occasion): its words and colours ([guestStandingReply]).
-  final (String, Color, Color)? reply;
+  /// The state to say instead of the wedding's (D116: the list follows
+  /// another occasion) ([guestStandingReply]).
+  final GuestStateLook? reply;
+
+  /// Between the words and the number when they share a line: no-break on
+  /// both sides, so it never ends or starts a line.
+  static const _dot = '\u{a0}·\u{a0}';
 
   @override
   Widget build(BuildContext context) {
-    final (reply, color, soft) =
-        this.reply ??
-        () {
-          final (color, soft) = guestReplyColors(guest);
-          return (guestReplyLabel(guest, context.journeyProfile), color, soft);
-        }();
+    final look = reply ?? guestStateLook(guest, context.journeyProfile);
     final name = guest.name.trim();
     final shown = name.isEmpty ? 'بدون اسم' : name;
     final flagged = guest.editable && (isDuplicate || !guest.hasPhone);
+    // The number as the app writes one: its groups joined by no-break
+    // spaces, drawn left to right in a text of its own.
     final phone = guest.editable && guest.hasPhone
-        ? PhoneNumberUtils.directionalDisplay(guest.phone!) ?? guest.phone!
+        ? PhoneNumberUtils.display(guest.phone!) ?? guest.phone!.trim()
         : null;
-    final line = factsLine([
+    final facts = factsLine([
       groupLabel,
-      ?phone,
       if (guest.missesPhone) 'بدون رقم',
       if (guest.editable && isDuplicate)
         context.planWord('رقمه مكرر', 'رقمها مكرر'),
     ]);
+    // What a screen reader hears for the row: name, line, number, state.
+    final heard = [name, facts, ?phone, look.label].join('، ');
     final nameStyle = JourneyType.of(
       JourneyType.body,
       weight: JourneyType.bold,
@@ -68,22 +70,26 @@ class GuestRow extends StatelessWidget {
           ? AarastV3Color.brandAccentStrong
           : AarastV3Color.textMuted,
     );
-    final tag = JourneyTag(label: reply, color: color, soft: soft);
+    final tag = JourneyTag(
+      label: look.label,
+      color: look.color,
+      soft: look.soft,
+      icon: look.icon,
+    );
     final open = guest.editable ? onOpen : null;
     final row = Padding(
       padding: AarastV3Density.chipInsets,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // D177 (G10): the answer sits beside the name while the name, its
-          // line and the answer fit the row as written at this text size;
+          // D177 (G10): the state sits beside the name while the name, its
+          // line and the state fit the row as written at this text size;
           // otherwise it goes under the line, so nothing is cut. Measured,
           // not guessed from the width and the text scale (D164).
           final scaler = MediaQuery.textScalerOf(context);
-          final direction = Directionality.of(context);
-          double widthOf(String text, TextStyle style) {
+          double widthOf(String text, TextStyle style, TextDirection way) {
             final painter = TextPainter(
               text: TextSpan(text: text, style: style),
-              textDirection: direction,
+              textDirection: way,
               textScaler: scaler,
               maxLines: 1,
             )..layout();
@@ -92,24 +98,51 @@ class GuestRow extends StatelessWidget {
             return width;
           }
 
+          final rtl = Directionality.of(context);
           final words =
               constraints.maxWidth - AarastV3Size.mark - AarastV3Space.x3;
           final tagWidth =
               widthOf(
-                reply,
+                look.label,
                 JourneyType.of(JourneyType.caption, weight: JourneyType.bold),
+                rtl,
               ) +
-              AarastV3Space.x2 * 2;
+              AarastV3Space.x2 * 2 +
+              AarastV3Icon.sm +
+              AarastV3Space.x1;
+          final oneLine = phone == null
+              ? widthOf(facts, lineStyle, rtl)
+              : widthOf('$facts$_dot', lineStyle, rtl) +
+                    widthOf(phone, lineStyle, TextDirection.ltr);
           final longest = [
-            widthOf(shown, nameStyle),
-            widthOf(line, lineStyle),
+            widthOf(shown, nameStyle, rtl),
+            oneLine,
           ].reduce((a, b) => a > b ? a : b);
           final beside = longest + AarastV3Space.x2 + tagWidth <= words;
+          final room = beside ? words - AarastV3Space.x2 - tagWidth : words;
+          // The coordinator's review (2026-12-05): the number is one piece,
+          // never split nor reordered. With the words on its line while both
+          // fit; otherwise whole on the next line, and no dot is left.
+          final inline = phone != null && oneLine <= room - 1;
+          final number = phone == null
+              ? null
+              : Text(
+                  phone,
+                  key: ValueKey('guest-row-phone-${guest.id}'),
+                  textDirection: TextDirection.ltr,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: lineStyle,
+                );
+          final said = KeyedSubtree(
+            key: ValueKey('guest-row-facts-${guest.id}'),
+            child: Text(inline ? '$facts$_dot' : facts, style: lineStyle),
+          );
           return Row(
             children: [
               JourneyAvatar(
-                letter: nameLetter(name),
-                color: context.accent.primary,
+                letter: nameInitials(name),
+                color: AarastV3Color.line,
                 size: AarastV3Size.mark,
               ),
               const SizedBox(width: AarastV3Space.x3),
@@ -123,15 +156,18 @@ class GuestRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: nameStyle,
                     ),
-                    // The number is never cut: past the row's width the
-                    // line breaks after its dot, the number whole on the
-                    // next line.
-                    Text(
-                      line,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: lineStyle,
-                    ),
+                    if (inline)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(child: said),
+                          number!,
+                        ],
+                      )
+                    else ...[
+                      said,
+                      ?number,
+                    ],
                     if (!beside) ...[
                       const SizedBox(height: AarastV3Space.x1),
                       tag,
@@ -148,14 +184,14 @@ class GuestRow extends StatelessWidget {
     if (open == null) {
       return Semantics(
         key: ValueKey('guest-row-${guest.id}'),
-        label: '$name، $line، $reply',
+        label: heard,
         excludeSemantics: true,
         child: row,
       );
     }
     return Semantics(
       button: true,
-      label: '$name، $line، $reply',
+      label: heard,
       onTap: open,
       excludeSemantics: true,
       child: AarastPressable(

@@ -138,6 +138,8 @@ class _OccasionSummaryCard extends StatelessWidget {
               label: send,
               icon: LucideIcons.send,
               onTap: onSend,
+              // Beside the figure its words have the room it leaves (D177).
+              snug: true,
             ),
       footer: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

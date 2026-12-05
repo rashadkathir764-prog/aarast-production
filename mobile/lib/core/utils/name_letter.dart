@@ -30,6 +30,26 @@ String nameLetter(String name, {String empty = '؟'}) {
   return word.characters.first;
 }
 
+/// D177: the two letters a guest's avatar shows («أحمد محمد الحيمي» أ م):
+/// the name's letter by [nameLetter]'s rule, then the first letter of the
+/// word after it; one letter for a name of one word. The second word is
+/// most often the family's («أحمد الحمدي» أ ح): its article is not its
+/// letter.
+String nameInitials(String name, {String empty = '؟'}) {
+  var words = name.trim().split(RegExp(r'\s+'));
+  if (words.first.isEmpty) return empty;
+  if (words.length > 1 && _titles.contains(words.first)) {
+    words = words.sublist(1);
+  }
+  final first = nameLetter(words.join(' '), empty: empty);
+  if (words.length < 2) return first;
+  final second = words[1];
+  final next = second.startsWith('ال') && second.characters.length > 3
+      ? second.substring(2)
+      : second;
+  return '$first ${next.characters.first}';
+}
+
 /// The name a greeting says («أهلًا محمد»): the first word of [name], or
 /// nothing when that word names a role or kinship, not the person
 /// (RA-MO-335: «أهلًا العريس», from a start whose «ايش اسمك؟» was answered

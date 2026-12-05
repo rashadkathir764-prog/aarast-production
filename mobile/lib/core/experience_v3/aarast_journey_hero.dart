@@ -320,6 +320,7 @@ class JourneyHeroTag extends StatelessWidget {
     this.icon,
     this.onTap,
     this.semanticLabel,
+    this.snug = false,
     super.key,
   });
 
@@ -328,10 +329,20 @@ class JourneyHeroTag extends StatelessWidget {
   final VoidCallback? onTap;
   final String? semanticLabel;
 
+  /// Its sides half as wide: beside a figure the words have the room the
+  /// figure leaves, and the guests' send reads in two lines, not four, at
+  /// 320 with the text at 1.3 (D177).
+  final bool snug;
+
   @override
   Widget build(BuildContext context) {
     final pill = Container(
-      padding: AarastV3Density.tagInsets,
+      padding: snug
+          ? AarastV3Density.tagInsets.copyWith(
+              left: AarastV3Space.x2,
+              right: AarastV3Space.x2,
+            )
+          : AarastV3Density.tagInsets,
       decoration: BoxDecoration(
         color: AarastV3Color.saffron,
         borderRadius: BorderRadius.circular(AarastV3Radius.card),
@@ -377,8 +388,13 @@ class JourneyHeroTag extends StatelessWidget {
             minHeight: AarastV3Size.touch,
             minWidth: AarastV3Size.touch,
           ),
+          // A snug tag's band is above and below only: the pill is wider
+          // than 48 already, and beside a figure its width is the words'
+          // room (D177).
           child: Padding(
-            padding: const EdgeInsets.all(AarastV3Space.x1),
+            padding: snug
+                ? const EdgeInsets.symmetric(vertical: AarastV3Space.x1)
+                : const EdgeInsets.all(AarastV3Space.x1),
             child: Align(widthFactor: 1, heightFactor: 1, child: pill),
           ),
         ),

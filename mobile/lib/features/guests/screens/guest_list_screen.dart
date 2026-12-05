@@ -629,7 +629,7 @@ class _GuestListScreenState extends State<GuestListScreen> {
   /// A list narrowed to nobody says so, and where; unnarrowed, nobody.
   String _noneUnder(String where) => _reply == _ReplyFilter.all
       ? 'لا أحد هنا'
-      : 'لا أحد تحت «${_reply.labelFor(GuestWords.of(context))}» في $where';
+      : 'لا أحد تحت «${_reply.labelFor(GuestWords.of(context), context)}» في $where';
 
   /// The way back out of a narrowed list.
   String? _showAllLabel() => _reply == _ReplyFilter.all
@@ -640,7 +640,7 @@ class _GuestListScreenState extends State<GuestListScreen> {
       ? null
       : () => setState(() => _reply = _ReplyFilter.all);
 
-  /// The answer chips with each one's count (today's five).
+  /// The state chips with each one's count (D177).
   Widget _replyChips(Map<_ReplyFilter, int> counts) => _ReplyChips(
     counts: counts,
     selected: _reply,
@@ -653,7 +653,7 @@ class _GuestListScreenState extends State<GuestListScreen> {
     final words = GuestWords.of(context);
     final title = switch (open) {
       _allGroups => words.allGuests,
-      _noGroup => 'بدون مجموعة',
+      _noGroup => guestNoGroupLabel,
       _ =>
         provider.groups
                 .where((group) => group.id == open)
@@ -836,7 +836,8 @@ class _GuestListScreenState extends State<GuestListScreen> {
           ungroupedCount: planGuests()
               .where(
                 (guest) =>
-                    guestGroupLabel(guest, provider.groups) == 'بدون مجموعة',
+                    guestGroupLabel(guest, provider.groups) ==
+                    guestNoGroupLabel,
               )
               .length,
           saving: provider.isSavingGroups,

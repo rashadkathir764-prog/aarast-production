@@ -406,6 +406,7 @@ class JourneyChip extends StatelessWidget {
     this.selectedColor,
     this.fontSize = JourneyType.small,
     this.large = false,
+    this.dot,
     super.key,
   });
 
@@ -413,6 +414,10 @@ class JourneyChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
   final IconData? icon;
+
+  /// A small round mark of this colour before the label: the colour of the
+  /// state the chip narrows to (D177).
+  final Color? dot;
 
   /// The selected fill; the plan's colour when null.
   final Color? selectedColor;
@@ -474,6 +479,24 @@ class JourneyChip extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, size: AarastV3Icon.sm, color: fg),
+            const SizedBox(width: AarastV3Space.x1),
+          ],
+          if (dot case final mark?) ...[
+            Container(
+              width: AarastV3Space.x2,
+              height: AarastV3Space.x2,
+              decoration: BoxDecoration(
+                color: mark,
+                shape: BoxShape.circle,
+                // On a chosen chip's fill the mark keeps a white edge.
+                border: selected
+                    ? Border.all(
+                        color: AarastV3Color.paper,
+                        width: AarastV3Space.hair,
+                      )
+                    : null,
+              ),
+            ),
             const SizedBox(width: AarastV3Space.x1),
           ],
           Flexible(
@@ -1787,13 +1810,23 @@ class JourneyAvatar extends StatelessWidget {
         // RA-MO-27: no name, no made-up letter; a person instead.
         child: shown.isEmpty
             ? Icon(LucideIcons.user, size: size * 0.5, color: ink)
-            : Text(
-                shown,
-                textScaler: TextScaler.noScaling,
-                style: JourneyType.of(
-                  size * 0.45,
-                  weight: JourneyType.bold,
-                  color: ink,
+            // Two letters (D177: «أ م») stay on one line inside the circle,
+            // smaller if they must; one letter is drawn as before.
+            : Padding(
+                padding: const EdgeInsets.all(AarastV3Space.x1),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    shown,
+                    maxLines: 1,
+                    softWrap: false,
+                    textScaler: TextScaler.noScaling,
+                    style: JourneyType.of(
+                      size * 0.45,
+                      weight: JourneyType.bold,
+                      color: ink,
+                    ),
+                  ),
                 ),
               ),
       ),

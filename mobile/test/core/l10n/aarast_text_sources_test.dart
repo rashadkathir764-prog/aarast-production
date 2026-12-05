@@ -52,8 +52,10 @@ const _dataFiles = {
 /// 2026-12-05 (D173): the short figures' scale words («مليون», «ألف») left
 /// the code with them.
 /// 2026-12-05 (D177): the guests tab's new words went to parts/guests.arb,
-/// and the occasions door's changing line left the code.
-const _literalsLeft = 7259;
+/// and the occasions door's changing line left the code. Then the rows'
+/// states (G8): «أكدوا الحضور» went to parts/guests.arb, the row's spoken
+/// line is joined once, and «بدون مجموعة» is one constant on the list.
+const _literalsLeft = 7256;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

@@ -105,6 +105,12 @@ abstract class AppText {
   /// **'المجموعة: {name}'**
   String guestRowGroup(String name);
 
+  /// D177 (G8, the approved drawing): the filter chip in the guests tab that narrows the list to who confirmed, followed by its count «(1)», and the same words in «لا أحد تحت «أكدوا الحضور»». The bride's guests are women whoever reads (D43).
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan, select, bride{أكدن الحضور} other{أكدوا الحضور}}'**
+  String guestsConfirmedPresence(String plan);
+
   /// D177: the link at the top of the groups tab that opens the groups sheet (add, rename, delete a group). Addressed to the reader in their gender.
   ///
   /// In ar, this message translates to:

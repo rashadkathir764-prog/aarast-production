@@ -23,34 +23,51 @@ class _ListPart {
   final _ReplyOf? replyOf;
 }
 
-/// A guest's answer as a row says it: words, colour, soft colour.
-typedef _ReplyOf = (String, Color, Color)? Function(Guest guest);
+/// A guest's state as a row says it.
+typedef _ReplyOf = GuestStateLook? Function(Guest guest);
 
 /// D177: the overview's two tabs.
 enum _GuestTab { people, groups }
 
-/// The answers a group's guests can be narrowed to.
-enum _ReplyFilter { all, confirmed, pending, declined, noPhone }
+/// The states a list's guests can be narrowed to. D177 (G8): the drawing's
+/// four first, «لم يردّوا» being who an invitation reached and «بلا دعوة»
+/// who none did; then today's two the drawing leaves past its edge.
+enum _ReplyFilter { all, confirmed, pending, notTold, declined, noPhone }
 
 extension on _ReplyFilter {
   /// D177: whether [guest], standing [standing] with the occasion the
-  /// people follow, is under this answer.
+  /// people follow, is under this state.
   bool admits(Guest guest, OccasionStanding standing) => switch (this) {
     _ReplyFilter.all => true,
     _ReplyFilter.confirmed => standing.isConfirmed,
     _ReplyFilter.declined => standing == OccasionStanding.declined,
     _ReplyFilter.pending =>
-      !standing.isConfirmed && standing != OccasionStanding.declined,
+      !standing.isConfirmed &&
+          standing != OccasionStanding.declined &&
+          standing != OccasionStanding.notTold,
+    _ReplyFilter.notTold => standing == OccasionStanding.notTold,
     // A number the owner keeps (D80) is not a missing one.
     _ReplyFilter.noPhone => guest.missesPhone,
   };
 
-  String labelFor(GuestWords words) => switch (this) {
+  String labelFor(GuestWords words, BuildContext context) => switch (this) {
     _ReplyFilter.all => 'الكل',
-    _ReplyFilter.confirmed => words.confirmed,
+    _ReplyFilter.confirmed => context.text.guestsConfirmedPresence(
+      words.profile.plan('groom', 'bride'),
+    ),
     _ReplyFilter.pending => words.pending,
+    _ReplyFilter.notTold => words.noInvitation,
     _ReplyFilter.declined => words.declined,
     _ReplyFilter.noPhone => 'بدون رقم',
+  };
+
+  /// The colour of the state the chip narrows to, as the rows say it.
+  Color? get dot => switch (this) {
+    _ReplyFilter.confirmed => AarastV3Color.mint,
+    _ReplyFilter.pending => AarastV3Color.amber,
+    _ReplyFilter.notTold => AarastV3Color.danger,
+    _ReplyFilter.declined => AarastV3Color.textMuted,
+    _ReplyFilter.all || _ReplyFilter.noPhone => null,
   };
 }
 
@@ -58,7 +75,10 @@ List<Guest> _filtered(List<Guest> guests, _ReplyFilter filter) {
   return switch (filter) {
     _ReplyFilter.all => guests,
     _ReplyFilter.confirmed => guests.where((g) => g.isConfirmed).toList(),
-    _ReplyFilter.pending => guests.where((g) => g.isPending).toList(),
+    _ReplyFilter.pending =>
+      guests.where((g) => g.isPending && g.everTold).toList(),
+    _ReplyFilter.notTold =>
+      guests.where((g) => g.isPending && !g.everTold).toList(),
     _ReplyFilter.declined => guests.where((g) => g.isDeclined).toList(),
     // A number the owner keeps (D80) is not a missing one.
     _ReplyFilter.noPhone => guests.where((g) => g.missesPhone).toList(),
@@ -507,7 +527,7 @@ class _GroupsTab extends StatelessWidget {
               if (ungrouped.isNotEmpty && groups.isNotEmpty)
                 _GroupRow(
                   key: const ValueKey('guest-group-none'),
-                  name: 'بدون مجموعة',
+                  name: guestNoGroupLabel,
                   guests: ungrouped,
                   isConfirmed: isConfirmed,
                   icon: LucideIcons.userX,
@@ -521,7 +541,7 @@ class _GroupsTab extends StatelessWidget {
   }
 }
 
-/// The answer chips with each one's count (today's five).
+/// The state chips with each one's count and its state's colour (D177).
 class _ReplyChips extends StatelessWidget {
   const _ReplyChips({
     required this.counts,
@@ -543,7 +563,9 @@ class _ReplyChips extends StatelessWidget {
           for (final filter in _ReplyFilter.values) ...[
             JourneyChip(
               key: ValueKey('guest-filter-${filter.name}'),
-              label: '${filter.labelFor(words)} ${counts[filter] ?? 0}',
+              label:
+                  '${filter.labelFor(words, context)} (${counts[filter] ?? 0})',
+              dot: filter.dot,
               selected: selected == filter,
               selectedColor: context.accent.primary,
               onTap: () => onSelected(filter),

@@ -1,7 +1,6 @@
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/phone/phone_number_utils.dart';
-import 'package:aarast_mobile/core/utils/facts_line.dart';
 import 'package:aarast_mobile/features/guests/data/guests_api.dart';
 import 'package:aarast_mobile/features/guests/models/guest.dart';
 import 'package:aarast_mobile/features/guests/providers/guests_provider.dart';
@@ -10,15 +9,42 @@ import 'package:aarast_mobile/features/wedding_day/data/plan_events_api.dart';
 import 'package:aarast_mobile/features/wedding_day/models/plan_event.dart';
 import 'package:aarast_mobile/features/wedding_day/providers/plan_events_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../support/preview_fonts.dart';
 
-/// The row's line as the screen writes it: the group, then the number as
-/// the app shows a number in Arabic text.
-String _line(String group, String phone) =>
-    factsLine([group, PhoneNumberUtils.directionalDisplay(phone)!]);
+/// The number as a row shows it, on its own left-to-right line.
+String _phone(String phone) => PhoneNumberUtils.display(phone)!;
+
+/// The lines [text] is drawn on.
+int _linesOf(WidgetTester tester, Finder text) {
+  final paragraph = tester.renderObject<RenderParagraph>(
+    find.descendant(of: text, matching: find.byType(RichText), matchRoot: true),
+  );
+  final length = paragraph.text.toPlainText().length;
+  final tops =
+      paragraph
+          .getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: length),
+          )
+          .map((box) => box.top)
+          .toList()
+        ..sort();
+  var lines = tops.isEmpty ? 0 : 1;
+  for (var i = 1; i < tops.length; i++) {
+    if (tops[i] - tops[i - 1] > 4) lines++;
+  }
+  return lines;
+}
+
+/// The words of a row's line before its number (the group, a flag).
+Finder _facts(String id) => find.descendant(
+  of: _key('guest-row-facts-$id'),
+  matching: find.byType(Text),
+);
 
 // D177 (Rashad 2026-12-05, «معتمد»): the guests tab. The header is
 // «الضيوف» and a white search field that says the count; the hero is the
@@ -226,6 +252,18 @@ void main() {
         final figure = _rect(tester, _key('plan-hero-figure'));
         expect(tag.center.dy, greaterThan(figure.top));
         expect(tag.center.dy, lessThan(figure.bottom));
+        // The coordinator's review (2026-12-05): the tag takes what the
+        // figure and its short words leave, so it reads in two lines at
+        // most, one where it fits; never four short ones.
+        final label = find.descendant(
+          of: _key('guests-send-new'),
+          matching: find.textContaining('أرسل الدعوة'),
+        );
+        expect(
+          _linesOf(tester, label),
+          lessThanOrEqualTo(scale == 1.0 ? 1 : 2),
+          reason: '$width·$scale',
+        );
       });
     }
   });
@@ -354,26 +392,77 @@ void main() {
       await _pump(tester);
       expect(
         find.descendant(
-          of: _key('guest-row-a'),
-          matching: find.text(_line('المجموعة: الأصدقاء', '0771234567')),
+          of: _key('guest-row-facts-a'),
+          matching: find.textContaining('الأصدقاء'),
         ),
         findsOneWidget,
       );
       expect(
+        tester.widget<Text>(_key('guest-row-phone-a')).data,
+        _phone('0771234567'),
+      );
+      expect(
         find.descendant(
-          of: _key('guest-row-e'),
-          matching: find.text(_line('بدون مجموعة', '0700111222')),
+          of: _key('guest-row-facts-e'),
+          matching: find.textContaining('بدون'),
         ),
         findsOneWidget,
       );
+      expect(
+        tester.widget<Text>(_key('guest-row-phone-e')).data,
+        _phone('0700111222'),
+      );
     });
 
+    // The coordinator's review (2026-12-05): at 320·1.3 the number broke
+    // across two lines, its groups swapped («567 +967 771 234»), and a «·»
+    // was left at a line's end. A number is one left-to-right piece, never
+    // split; when the group and the number do not fit one line the number
+    // goes whole to the next, and no «·» is left at either end of a line.
+    for (final (width, scale) in [..._sizes, (320.0, 1.0)]) {
+      testWidgets('the number is one left-to-right line at $width·$scale', (
+        tester,
+      ) async {
+        await _pump(tester, width: width, scale: scale);
+        for (final id in ['a', 'b', 'c', 'd', 'e']) {
+          final phone = _key('guest-row-phone-$id');
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(of: phone, matching: find.byType(RichText)),
+          );
+          expect(paragraph.textDirection, TextDirection.ltr, reason: id);
+          expect(_linesOf(tester, phone), 1, reason: '$id at $width·$scale');
+          final facts = tester.widget<Text>(_facts(id)).data!;
+          final factsRect = _rect(tester, _facts(id));
+          final phoneRect = _rect(tester, phone);
+          final sameLine =
+              (phoneRect.center.dy - factsRect.center.dy).abs() < 4;
+          if (sameLine) {
+            // One line: the dot is between the words and the number.
+            expect(phoneRect.right, lessThanOrEqualTo(factsRect.left + 1));
+            expect(_linesOf(tester, _facts(id)), 1, reason: id);
+          } else {
+            // Two lines: the number under the words, and no dot left.
+            expect(phoneRect.top, greaterThanOrEqualTo(factsRect.bottom - 1));
+            expect(facts.trim().endsWith('·'), isFalse, reason: id);
+            expect(facts.trim().startsWith('·'), isFalse, reason: id);
+          }
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('the state beside the name on a wide row', (tester) async {
-      await _pump(tester, width: 400, scale: 1);
+      // Changed on purpose (G8): the state's words and icon («أكّد الحضور»)
+      // are wider than «أكّد», so at 400 they go under the line; a wider row
+      // keeps them beside.
+      await _pump(tester, width: 520, scale: 1);
       final name = _rect(tester, find.text('أحمد محمد الحيمي'));
       final state = _rect(
         tester,
-        find.descendant(of: _key('guest-row-a'), matching: find.text('أكّد')),
+        find.descendant(
+          of: _key('guest-row-a'),
+          matching: find.text('أكّد الحضور'),
+        ),
       );
       expect(state.right, lessThan(name.left));
       expect(state.top, lessThan(name.bottom));
@@ -381,16 +470,126 @@ void main() {
 
     testWidgets('the state under the line on a narrow row', (tester) async {
       await _pump(tester, width: 360, scale: 1.3);
-      final line = _rect(
-        tester,
-        find.text(_line('المجموعة: الأصدقاء', '0771234567')),
-      );
+      final phone = _rect(tester, _key('guest-row-phone-a'));
       final state = _rect(
         tester,
-        find.descendant(of: _key('guest-row-a'), matching: find.text('أكّد')),
+        find.descendant(
+          of: _key('guest-row-a'),
+          matching: find.text('أكّد الحضور'),
+        ),
       );
-      expect(state.top, greaterThanOrEqualTo(line.bottom));
+      expect(state.top, greaterThanOrEqualTo(phone.bottom));
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  // The coordinator's review (2026-12-05): G8 and the row of the approved
+  // drawing: the state words and colours with their icons, two letters on a
+  // neutral circle, and the chips with their counts and coloured dots.
+  group('G8: the states, the letters and the chips', () {
+    JourneyTag tagOf(WidgetTester tester, String id) => tester.widget(
+      find.descendant(
+        of: _key('guest-row-$id'),
+        matching: find.byType(JourneyTag),
+      ),
+    );
+
+    testWidgets('each state its word, colour and icon', (tester) async {
+      await _pump(tester);
+      final expected = {
+        'a': (
+          'أكّد الحضور',
+          AarastV3Color.mint,
+          AarastV3Color.mintSoft,
+          LucideIcons.check,
+        ),
+        'b': (
+          'لم يردّ بعد',
+          AarastV3Color.amber,
+          AarastV3Color.amberSoft,
+          LucideIcons.hourglass,
+        ),
+        'e': (
+          'بلا دعوة',
+          AarastV3Color.danger,
+          AarastV3Color.dangerSoft,
+          LucideIcons.alertTriangle,
+        ),
+        // Not in the drawing: a decline is an answer, not a send due, so it
+        // keeps the neutral tone the no-answer tag had.
+        'd': (
+          'اعتذر',
+          AarastV3Color.textMuted,
+          AarastV3Color.line,
+          LucideIcons.x,
+        ),
+      };
+      for (final MapEntry(key: id, value: (label, color, soft, icon))
+          in expected.entries) {
+        final tag = tagOf(tester, id);
+        expect(tag.label, label, reason: id);
+        expect(tag.color, color, reason: id);
+        expect(tag.soft, soft, reason: id);
+        expect(tag.icon, icon, reason: id);
+      }
+    });
+
+    testWidgets("a bride's guests in the feminine", (tester) async {
+      await _pump(tester, profile: JourneyProfile.bride);
+      expect(tagOf(tester, 'a').label, 'أكّدت الحضور');
+      expect(tagOf(tester, 'b').label, 'لم تردّ بعد');
+      expect(tagOf(tester, 'd').label, 'اعتذرت');
+      expect(
+        find.descendant(
+          of: _key('guest-filter-confirmed'),
+          matching: find.text('أكدن الحضور (1)'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('two letters on a neutral circle', (tester) async {
+      await _pump(tester);
+      final avatar = tester.widget<JourneyAvatar>(
+        find.descendant(
+          of: _key('guest-row-a'),
+          matching: find.byType(JourneyAvatar),
+        ),
+      );
+      expect(avatar.letter, 'أ م');
+      expect(avatar.color, AarastV3Color.line);
+    });
+
+    testWidgets('the chips: counts, order and dots', (tester) async {
+      await _pump(tester);
+      final chips = {
+        'all': ('الكل (5)', null),
+        'confirmed': ('أكدوا الحضور (1)', AarastV3Color.mint),
+        'pending': ('لم يردّوا (2)', AarastV3Color.amber),
+        'notTold': ('بلا دعوة (1)', AarastV3Color.danger),
+        'declined': ('اعتذروا (1)', AarastV3Color.textMuted),
+        'noPhone': ('بدون رقم (0)', null),
+      };
+      double? previous;
+      for (final MapEntry(key: name, value: (label, dot)) in chips.entries) {
+        final chip = _key('guest-filter-$name');
+        final drawn = tester.widget<JourneyChip>(chip);
+        expect(drawn.label, label, reason: name);
+        expect(drawn.dot, dot, reason: name);
+        // In reading order, right to left.
+        final right = _rect(tester, chip).right;
+        if (previous != null) expect(right, lessThan(previous), reason: name);
+        previous = right;
+      }
+
+      await _tap(tester, 'guest-filter-notTold');
+      expect(_key('guest-row-e'), findsOneWidget);
+      expect(_key('guest-row-b'), findsNothing);
+      await _tap(tester, 'guest-filter-all');
+      await _tap(tester, 'guest-filter-pending');
+      expect(_key('guest-row-b'), findsOneWidget);
+      expect(_key('guest-row-c'), findsOneWidget);
+      expect(_key('guest-row-e'), findsNothing);
     });
   });
 }

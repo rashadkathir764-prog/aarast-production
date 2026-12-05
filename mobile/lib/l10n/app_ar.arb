@@ -20,6 +20,16 @@
       }
     }
   },
+  "guestsConfirmedPresence": "{plan, select, bride{أكدن الحضور} other{أكدوا الحضور}}",
+  "@guestsConfirmedPresence": {
+    "description": "D177 (G8, the approved drawing): the filter chip in the guests tab that narrows the list to who confirmed, followed by its count «(1)», and the same words in «لا أحد تحت «أكدوا الحضور»». The bride's guests are women whoever reads (D43).",
+    "placeholders": {
+      "plan": {
+        "type": "String",
+        "description": "Whose plan: bride or groom."
+      }
+    }
+  },
   "guestsGroupsManage": "{gender, select, female{عدّلي المجموعات} other{عدّل المجموعات}}",
   "@guestsGroupsManage": {
     "description": "D177: the link at the top of the groups tab that opens the groups sheet (add, rename, delete a group). Addressed to the reader in their gender.",

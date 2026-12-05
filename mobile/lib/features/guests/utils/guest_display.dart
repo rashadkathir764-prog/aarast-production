@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/l10n/aarast_text.dart';
@@ -99,10 +100,19 @@ class GuestWords {
   );
 }
 
-/// The guest's answer the way the family says it: «أكّد مع 2», «اعتذر»,
-/// «لم يردّ», or «لم تصله دعوة» before any was sent; a bride's guest in
-/// the feminine («أكّدت»، «اعتذرت»).
-String guestReplyLabel(Guest guest, JourneyProfile profile) => _replyWords(
+/// How a row says a guest's state (D177, the approved drawing): its words,
+/// colour, soft colour and icon.
+typedef GuestStateLook = ({
+  String label,
+  Color color,
+  Color soft,
+  IconData icon,
+});
+
+/// The guest's state for the wedding: «أكّد الحضور» (with «مع 2» when
+/// others come along), «لم يردّ بعد» once an invitation reached them, «بلا
+/// دعوة» before, or «اعتذر»; a bride's guest in the feminine.
+GuestStateLook guestStateLook(Guest guest, JourneyProfile profile) => _look(
   confirmed: guest.isConfirmed,
   declined: guest.isDeclined,
   told: guest.everTold,
@@ -110,31 +120,30 @@ String guestReplyLabel(Guest guest, JourneyProfile profile) => _replyWords(
   profile: profile,
 );
 
-/// D116, D177: [guestReplyLabel] and [guestReplyColors] for one occasion
-/// beyond the wedding, from where the guest stands with it: the list that
-/// follows the lunch says the lunch's answer, in the same words and colours.
-(String, Color, Color) guestStandingReply(
+/// The words of [guestStateLook].
+String guestReplyLabel(Guest guest, JourneyProfile profile) =>
+    guestStateLook(guest, profile).label;
+
+/// D116, D177: [guestStateLook] for one occasion beyond the wedding, from
+/// where the guest stands with it: the list that follows the lunch says the
+/// lunch's state, in the same words, colours and icons.
+GuestStateLook guestStandingReply(
   OccasionStanding standing, {
   required int companions,
   required JourneyProfile profile,
-}) {
-  final confirmed = standing.isConfirmed;
-  final declined = standing == OccasionStanding.declined;
-  final (color, soft) = _replyTones(confirmed: confirmed, declined: declined);
-  return (
-    _replyWords(
-      confirmed: confirmed,
-      declined: declined,
-      told: standing != OccasionStanding.notTold,
-      companions: companions,
-      profile: profile,
-    ),
-    color,
-    soft,
-  );
-}
+}) => _look(
+  confirmed: standing.isConfirmed,
+  declined: standing == OccasionStanding.declined,
+  told: standing != OccasionStanding.notTold,
+  companions: companions,
+  profile: profile,
+);
 
-String _replyWords({
+/// D177: «أكّد الحضور» green with a check, «لم يردّ بعد» amber with an
+/// hourglass, «بلا دعوة» red with a warning, as drawn. A decline is not in
+/// the drawing: it is an answer, not a send due, so it keeps the neutral
+/// tone the unanswered tag had, with a cross.
+GuestStateLook _look({
   required bool confirmed,
   required bool declined,
   required bool told,
@@ -144,38 +153,54 @@ String _replyWords({
   // The guest's own gender: the plan's guests.
   final say = profile.plan;
   if (confirmed) {
-    return companions > 0
-        ? '${say('أكّد', 'أكّدت')} مع $companions'
-        : say('أكّد', 'أكّدت');
+    final word = say('أكّد الحضور', 'أكّدت الحضور');
+    return (
+      label: companions > 0 ? '$word مع $companions' : word,
+      color: AarastV3Color.mint,
+      soft: AarastV3Color.mintSoft,
+      icon: LucideIcons.check,
+    );
   }
-  if (declined) return say('اعتذر', 'اعتذرت');
-  return _noAnswer(told: told, profile: profile);
+  if (declined) {
+    return (
+      label: say('اعتذر', 'اعتذرت'),
+      color: AarastV3Color.textMuted,
+      soft: AarastV3Color.line,
+      icon: LucideIcons.x,
+    );
+  }
+  if (!told) {
+    return (
+      label: _noAnswer(told: false, profile: profile),
+      color: AarastV3Color.danger,
+      soft: AarastV3Color.dangerSoft,
+      icon: LucideIcons.alertTriangle,
+    );
+  }
+  return (
+    label: _noAnswer(told: true, profile: profile),
+    color: AarastV3Color.amber,
+    soft: AarastV3Color.amberSoft,
+    icon: LucideIcons.hourglass,
+  );
 }
 
-/// A guest with no answer: «لم يردّ» once an invitation reached them, «لم
-/// تصله دعوة» before. D22 of the closing round: the tag and the choice on
+/// A guest with no answer: «لم يردّ بعد» once an invitation reached them,
+/// «بلا دعوة» before. D22 of the closing round: the tag and the choice on
 /// the guest's page say the same of the same guest.
 String guestNoAnswerLabel(Guest guest, JourneyProfile profile) =>
     _noAnswer(told: guest.everTold, profile: profile);
 
-String _noAnswer({required bool told, required JourneyProfile profile}) => !told
-    ? profile.plan('لم تصله دعوة', 'لم تصلها دعوة')
-    : profile.plan('لم يردّ', 'لم تردّ');
+String _noAnswer({required bool told, required JourneyProfile profile}) =>
+    !told ? 'بلا دعوة' : profile.plan('لم يردّ بعد', 'لم تردّ بعد');
 
-/// The tag colours for [guestReplyLabel]: (text, background).
-(Color, Color) guestReplyColors(Guest guest) =>
-    _replyTones(confirmed: guest.isConfirmed, declined: guest.isDeclined);
-
-/// One answer's (text, background) from the kit's tokens, today's three.
-(Color, Color) _replyTones({required bool confirmed, required bool declined}) {
-  if (confirmed) return (AarastV3Color.mint, AarastV3Color.mintSoft);
-  if (declined) return (AarastV3Color.danger, AarastV3Color.dangerSoft);
-  return (AarastV3Color.textMuted, AarastV3Color.line);
-}
+/// The words for a guest in no group, one place for the list's rows, its
+/// groups and its family title.
+const guestNoGroupLabel = 'بدون مجموعة';
 
 /// The group's name, or «بدون مجموعة».
 String guestGroupLabel(Guest guest, List<GuestGroup> groups) =>
-    _groupNameOf(guest, groups) ?? 'بدون مجموعة';
+    _groupNameOf(guest, groups) ?? guestNoGroupLabel;
 
 /// D177: the line under a guest's name says the group: «المجموعة:
 /// الأصدقاء», or «بدون مجموعة».

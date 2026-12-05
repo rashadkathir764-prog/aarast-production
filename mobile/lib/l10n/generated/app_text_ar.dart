@@ -23,6 +23,15 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String guestsConfirmedPresence(String plan) {
+    String _temp0 = intl.Intl.selectLogic(plan, {
+      'bride': 'أكدن الحضور',
+      'other': 'أكدوا الحضور',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String guestsGroupsManage(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'عدّلي المجموعات',

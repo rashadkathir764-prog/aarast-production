@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aarast_mobile/features/guests/models/guest_invitations.dart';
+import 'package:aarast_mobile/features/wedding_day/models/plan_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // D116: the phone counts the guests tab and draws the card's preview without
@@ -136,6 +137,26 @@ void main() {
           ],
         );
         expect(text, entry['text']);
+      });
+    }
+  });
+
+  // D181: an occasion's guests receive its place picked on the map before a
+  // pasted link, the same link on both sides.
+  group('pin links', () {
+    final cases = fixtures['pinLinks'] as List? ?? const [];
+    test('the server wrote the cases', () => expect(cases, isNotEmpty));
+    for (final raw in cases) {
+      final entry = raw as Map<String, dynamic>;
+      test(entry['name'] as String, () {
+        final event = PlanEvent.fromJson({
+          'id': 'event-1',
+          'type': 'SAMRA',
+          'latitude': entry['latitude'],
+          'longitude': entry['longitude'],
+          'mapUrl': entry['mapUrl'],
+        });
+        expect(event.guestMapLink, entry['link']);
       });
     }
   });

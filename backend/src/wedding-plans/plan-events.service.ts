@@ -20,6 +20,7 @@ import {
 } from "../modules/collaboration/public/collaboration-permission.port";
 import {
   assertEventFacts,
+  cleanEventPin,
   cleanEventText,
   isAcceptableEventMapUrl,
   eventDayText,
@@ -30,6 +31,7 @@ import {
   PlanEventRuleViolation,
   type PlanEventSlot,
   PLAN_EVENTS_MAX,
+  pinDegrees,
   planDayText,
   suggestedEventTypes,
 } from "../modules/planning/domain/plan-event-rules";
@@ -65,6 +67,12 @@ export interface PlanEventView {
   /** D116: the occasion's own map link and address, for its guests. */
   mapUrl: string | null;
   address: string | null;
+  /**
+   * D181: the place picked on the map, decimal degrees, both or neither;
+   * its link reaches the guests before [mapUrl].
+   */
+  latitude: string | null;
+  longitude: string | null;
   responsibleName: string | null;
   note: string | null;
   isMain: boolean;
@@ -93,6 +101,8 @@ export interface PlanEventInput {
   placeLabel?: string | null;
   mapUrl?: string | null;
   address?: string | null;
+  latitude?: string | null;
+  longitude?: string | null;
   responsibleName?: string | null;
   note?: string | null;
 }
@@ -260,6 +270,7 @@ export class PlanEventsService {
       ),
       mapUrl: cleanEventText(pick("mapUrl", current?.mapUrl ?? null) as string | null),
       address: cleanEventText(pick("address", current?.address ?? null) as string | null),
+      ...pinOf(input, current),
       responsibleName: cleanEventText(
         pick("responsibleName", current?.responsibleName ?? null) as string | null,
       ),
@@ -295,6 +306,8 @@ export class PlanEventsService {
         placeLabel: null,
         mapUrl: null,
         address: null,
+        latitude: null,
+        longitude: null,
         responsibleName: null,
         note: null,
         isMain: true,
@@ -334,11 +347,36 @@ function toView(row: PlanEventRow, plan: Pick<WeddingPlan, "weddingDate">): Plan
     placeLabel: row.placeLabel,
     mapUrl: row.mapUrl,
     address: row.address,
+    latitude: row.latitude === null ? null : pinDegrees(row.latitude.toString()),
+    longitude: row.longitude === null ? null : pinDegrees(row.longitude.toString()),
     responsibleName: row.responsibleName,
     note: row.note,
     isMain,
     version: row.version,
   };
+}
+
+/**
+ * D181: the place after [input]: both coordinates given (or both cleared)
+ * replace it; neither given keeps it; one alone is refused.
+ */
+function pinOf(
+  input: PlanEventInput,
+  current: PlanEventRow | null,
+): { latitude: string | null; longitude: string | null } {
+  if (input.latitude === undefined && input.longitude === undefined) {
+    return {
+      latitude: current?.latitude?.toString() ?? null,
+      longitude: current?.longitude?.toString() ?? null,
+    };
+  }
+  if (input.latitude === undefined || input.longitude === undefined) {
+    throw new PlanEventRuleViolation(
+      "EVENT_PIN_INVALID",
+      "latitude and longitude go together, within ±90 and ±180",
+    );
+  }
+  return cleanEventPin(input.latitude, input.longitude);
 }
 
 /** By day (an undated one last), then by the time of day it starts. */

@@ -1,3 +1,4 @@
+import 'package:aarast_mobile/core/maps/map_pin.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/features/wedding_day/data/plan_events_api.dart';
 import 'package:aarast_mobile/features/wedding_day/models/plan_event.dart';
@@ -87,11 +88,79 @@ void main() {
     expect(client.sent.single.data, {'mapUrl': 'https://maps.app.goo.gl/new'});
   });
 
+  // D181 (L2): the place picked on the map is sent as its two coordinates,
+  // together, even when it moved along one line only; the server takes both
+  // or neither.
+  test('a pin moved along one line sends both coordinates', () async {
+    final client = _Client();
+    final event = PlanEvent(
+      id: 'maqeel',
+      type: PlanEventType.maqeel,
+      placeLabel: 'بيت الوالد',
+      pin: const MapPin(15.3542, 44.2067),
+    );
+
+    await PlanEventsApi(client).update(
+      'plan-1',
+      event,
+      PlanEventDraft(
+        placeLabel: event.placeLabel,
+        pin: const MapPin(15.36, 44.2067),
+        setsPlaceLinks: true,
+      ),
+    );
+
+    expect(client.sent.single.data, {
+      'latitude': '15.36',
+      'longitude': '44.2067',
+    });
+  });
+
+  test('a pin taken away clears both coordinates', () async {
+    final client = _Client();
+    final event = PlanEvent(
+      id: 'maqeel',
+      type: PlanEventType.maqeel,
+      pin: const MapPin(15.3542, 44.2067),
+    );
+
+    await PlanEventsApi(
+      client,
+    ).update('plan-1', event, const PlanEventDraft(setsPlaceLinks: true));
+
+    expect(client.sent.single.data, {'latitude': null, 'longitude': null});
+  });
+
+  test('an untouched pin is not sent; the event reads it back', () async {
+    final client = _Client();
+    final event = PlanEvent.fromJson({
+      'id': 'maqeel',
+      'type': 'MAQEEL',
+      'latitude': '15.3542',
+      'longitude': '44.2067',
+    });
+    expect(event.pin, const MapPin(15.3542, 44.2067));
+    expect(
+      event.guestMapLink,
+      'https://www.google.com/maps/search/?api=1&query=15.3542,44.2067',
+    );
+
+    await PlanEventsApi(client).update(
+      'plan-1',
+      event,
+      PlanEventDraft(pin: event.pin, setsPlaceLinks: true),
+    );
+
+    expect(client.sent, isEmpty);
+  });
+
   test('a draft that does not say the place links never clears them', () {
     final draft = PlanEventDraft(placeLabel: 'الديوان');
     final json = draft.toJson(isMain: false);
     expect(json.containsKey('mapUrl'), isFalse);
     expect(json.containsKey('address'), isFalse);
+    expect(json.containsKey('latitude'), isFalse);
+    expect(json.containsKey('longitude'), isFalse);
   });
 
   test('a save that changed nothing asks the server for nothing', () async {

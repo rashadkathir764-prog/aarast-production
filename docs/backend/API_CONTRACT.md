@@ -3730,14 +3730,22 @@ member with `canEditPlan`, changes them on a plan that is not archived.
   `NASHMA`; a helper's plan both) and `AQD`, `LUNCH`, `DINNER` the plan has
   not added, then `CUSTOM`.
 - `PlanEvent`: `{ id, type, title, date: "YYYY-MM-DD"|null, timeSlot,
-  exactTime: "HH:mm"|null, placeLabel, responsibleName, note, isMain }`.
+  exactTime: "HH:mm"|null, placeLabel, mapUrl, address, latitude, longitude,
+  responsibleName, note, isMain, version }`. D116: `mapUrl` (a pasted https
+  link) and `address` are the occasion's own, for its guests. D181:
+  `latitude` and `longitude` are its place picked on the map, decimal degrees
+  as text (six decimals at most), both or neither; when they are there the
+  guests' text and page carry that place's link
+  (`https://www.google.com/maps/search/?api=1&query=<lat>,<lng>`) instead of
+  `mapUrl`, which is kept. Moving or removing the place raises `version`.
   `type` is one of `WEDDING SAMRA MAQEEL HAFLA NASHMA AQD LUNCH DINNER
   CUSTOM`; `timeSlot` one of `DUHA DHUHR AFTER_DHUHR AFTER_ASR
   AFTER_MAGHRIB AFTER_ISHA EXACT` (b13's times plus «الظهر», C8). The labels
   are the phone's (the bride's wedding is «الزفة»).
 - `POST /api/v1/wedding-plans/:weddingPlanId/events` `{ type, title?, date?,
-  timeSlot?, exactTime?, placeLabel? (120), responsibleName? (60), note?
-  (120) }` → `201 PlanEvent`. Every kind but `CUSTOM` is once per plan; the
+  timeSlot?, exactTime?, placeLabel? (120), mapUrl? (500), address? (160),
+  latitude?, longitude?, responsibleName? (60), note? (120) }` →
+  `201 PlanEvent`. Every kind but `CUSTOM` is once per plan; the
   wedding's first details are saved by posting `WEDDING` once.
 - `PATCH /api/v1/wedding-plans/:weddingPlanId/events/:eventId` (the same
   fields) → `PlanEvent`. An absent field keeps its value, `null` clears it;
@@ -3748,7 +3756,9 @@ member with `canEditPlan`, changes them on a plan that is not archived.
   `409 EVENT_LIMIT_REACHED` (30 events), `400 EVENT_CUSTOM_TITLE_REQUIRED`,
   `400 EVENT_WEDDING_DATE_IS_PLAN_DATE` (its day moves with «أجّل العرس»),
   `400 EVENT_EXACT_TIME_REQUIRED`, `400 EVENT_EXACT_TIME_INVALID`,
-  `400 EVENT_DATE_INVALID`, `409 PLAN_ARCHIVED_READ_ONLY`, `404` for a
+  `400 EVENT_DATE_INVALID`, `400 EVENT_MAP_URL_INVALID`, `400
+  EVENT_PIN_INVALID` (one coordinate without the other, past ±90 / ±180, or
+  not a decimal), `409 PLAN_ARCHIVED_READ_ONLY`, `404` for a
   reader who may not edit or a stranger.
 
 ## Provider Portfolio («معرض الشغل», B-16, D62)

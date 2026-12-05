@@ -9,7 +9,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { PlanEventTimeSlot, PlanEventType } from "@prisma/client";
-import { IsIn, IsOptional, IsString, Matches } from "class-validator";
+import { IsIn, IsOptional, IsString, Matches, MaxLength } from "class-validator";
 import { MaxCharacters } from "../shared-kernel/text/text-length";
 import { AuthenticatedUser } from "../modules/identity/public/identity-session.types";
 import { CurrentUser } from "../modules/identity/public/current-user.decorator";
@@ -66,6 +66,20 @@ export class PlanEventFieldsDto {
   @IsString()
   @MaxCharacters(PLAN_EVENT_MAP_URL_MAX)
   mapUrl?: string | null;
+
+  /**
+   * D181: the place picked on the map, decimal degrees as text, sent with
+   * [longitude] (both or neither; ±90 and ±180, checked by the service).
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  latitude?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  longitude?: string | null;
 
   @IsOptional()
   @IsString()

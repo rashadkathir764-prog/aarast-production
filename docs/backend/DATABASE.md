@@ -563,7 +563,7 @@ rewrite as permission to restore a removed live model.
 | `AssistantUsageDay` | 8 | `userId`, `updatedAt` |
 | `AssistantAnswerReport` | 10 | `id`, `answerId`, `reporterUserId`, `resolvedAt`, `createdAt` |
 | `WeddingPlan` | 38 | `id`, `ownerUserId`, `onboardingCompletedAt`, `importMigrationId`, `deletionRequestedAt`, `createdAt`, `updatedAt` |
-| `PlanEvent` | 18 | `id`, `weddingPlanId`, `createdAt`, `updatedAt` |
+| `PlanEvent` | 20 | `id`, `weddingPlanId`, `createdAt`, `updatedAt` |
 | `ErasedPlan` | 2 | `weddingPlanId`, `erasedAt` |
 | `BudgetCategory` | 14 | `id`, `weddingPlanId`, `createdAt`, `updatedAt` |
 | `WeddingCost` | 30 | `id`, `weddingPlanId`, `budgetCategoryId`, `providerId`, `quoteOfferId`, `privateToUserId`, `bookingFellThroughAt`, `createdAt` |

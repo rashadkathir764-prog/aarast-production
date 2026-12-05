@@ -18,6 +18,10 @@ import 'package:aarast_mobile/features/marketplace/models/marketplace_models.dar
 import 'package:aarast_mobile/features/marketplace/providers/marketplace_provider.dart';
 import 'package:aarast_mobile/features/provider_portal/providers/provider_dashboard_provider.dart';
 import 'package:aarast_mobile/features/provider_portal/screens/edit_provider_profile_screen.dart';
+import 'package:aarast_mobile/features/wedding_day/data/plan_events_api.dart';
+import 'package:aarast_mobile/features/wedding_day/models/plan_event.dart';
+import 'package:aarast_mobile/features/wedding_day/providers/plan_events_provider.dart';
+import 'package:aarast_mobile/features/wedding_day/widgets/plan_event_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -180,6 +184,60 @@ void main() {
         matchesGoldenFile('d181/edit_${w}_after_nomap.png'),
       );
     });
+
+    // b13: no tiles is the sheet as it was (the map field is not built);
+    // with tiles, no place yet, and a place picked.
+    for (final (phase, tiles, pin) in [
+      ('before', false, null),
+      ('after_nopin', true, null),
+      ('after', true, const MapPin(15.3542, 44.2067)),
+    ]) {
+      testWidgets('event sheet $w $phase', (tester) async {
+        if (tiles) tilesOn();
+        _phone(tester, width, 1500);
+        final event = PlanEvent(
+          id: 'maqeel',
+          type: PlanEventType.maqeel,
+          date: DateTime(2027, 1, 20),
+          slot: PlanEventSlot.afterDhuhr,
+          placeLabel: 'بيت الوالد',
+          mapUrl: 'https://maps.app.goo.gl/abc',
+          address: 'شارع تعز، جوار جامع النور',
+          pin: pin,
+        );
+        final events = PlanEventsProvider(
+          api: PlanEventsApi(ApiClient(tokenProvider: () async => null)),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            locale: const Locale('ar'),
+            supportedLocales: const [Locale('ar')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: JourneyProfileScope(
+              profile: JourneyProfile.groom,
+              child: Scaffold(
+                backgroundColor: AarastV3Color.canvas,
+                body: SingleChildScrollView(
+                  child: PlanEventSheet(
+                    weddingPlanId: 'plan-1',
+                    provider: events,
+                    type: PlanEventType.maqeel,
+                    event: event,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('d181/event_${w}_$phase.png'),
+        );
+      });
+    }
 
     testWidgets('picker $w', (tester) async {
       tilesOn();

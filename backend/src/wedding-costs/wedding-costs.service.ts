@@ -90,6 +90,7 @@ import {
   initialPaymentViolation,
   payableViolation,
   paymentAmountViolation,
+  paymentDateViolation,
   positiveAmountViolation,
   reversalViolation,
   statusAfterReversal,
@@ -902,11 +903,13 @@ export class WeddingCostsService {
         raiseFinanceViolation(
           paymentAmountViolation(amount, cost.totalAmount, cost.paidAmount),
         );
+        const paidAt = this.optionalDate(dto.paidAt, "paidAt") ?? new Date();
+        raiseFinanceViolation(paymentDateViolation(paidAt));
         const payment = await insertCostPayment(tx, {
           data: {
             weddingCostId: costId,
             amount,
-            paidAt: this.optionalDate(dto.paidAt, "paidAt") ?? new Date(),
+            paidAt,
             method: this.optionalText(dto.method),
             note: this.optionalText(dto.note),
           },
@@ -1398,7 +1401,7 @@ export class WeddingCostsService {
       assertFieldsUnchangedSince(
         dto.expected,
         checkableFields(schedule, SCHEDULE_CHECKABLE_FIELDS),
-        "تغيّر موعد الدفعة من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.",
+        MONEY_RULE_COPY.scheduleChangedBeforeEdit,
       );
       if (schedule.status !== PaymentScheduleStatus.PENDING) {
         throw financeConflict("Only pending payment schedules can be edited");
@@ -1506,7 +1509,7 @@ export class WeddingCostsService {
       assertFieldsUnchangedSince(
         expected,
         checkableFields(schedule, SCHEDULE_CHECKABLE_FIELDS),
-        "تغيّر موعد الدفعة من جهاز آخر قبل الحذف، فلم يُحذف.",
+        MONEY_RULE_COPY.scheduleChangedBeforeDelete,
       );
       if (schedule.status !== PaymentScheduleStatus.PENDING) {
         throw financeConflict("Only pending payment schedules can be deleted");
@@ -1692,6 +1695,7 @@ export class WeddingCostsService {
         paymentAmountViolation(paid, cost.totalAmount, cost.paidAmount),
       );
       const paidAt = this.optionalDate(dto.paidAt, "paidAt") ?? new Date();
+      raiseFinanceViolation(paymentDateViolation(paidAt));
       if (paid.lt(due)) {
         return this.payPartOfSchedule(tx, context, { cost, schedule, due, paid, paidAt, dto });
       }

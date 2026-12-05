@@ -19,6 +19,7 @@ import {
   initialPaymentViolation,
   payableViolation,
   paymentAmountViolation,
+  paymentDateViolation,
   positiveAmountViolation,
   reversalViolation,
   statusAfterReversal,
@@ -234,6 +235,43 @@ test('G22: the HTTP error carries the code, the Arabic reason and the rule', () 
       );
     },
   );
+});
+
+// MONEY-09: money paid or received is dated today or before, with one day of
+// margin, the day read in Sana'a (UTC+3).
+test('MONEY-09: a payment dated after the end of tomorrow in Sana\'a is refused with a 400', () => {
+  // 22:30 UTC on 4 December is already 01:30 on 5 December in Sana'a.
+  const now = new Date('2026-12-04T22:30:00.000Z');
+  assert.equal(paymentDateViolation(new Date('2026-12-01T09:00:00.000Z'), now), null);
+  assert.equal(paymentDateViolation(new Date('2026-12-05T12:00:00.000Z'), now), null);
+  // The margin: all of 6 December in Sana'a, up to 20:59:59.999 UTC.
+  assert.equal(paymentDateViolation(new Date('2026-12-06T20:59:59.999Z'), now), null);
+  const refused = paymentDateViolation(new Date('2026-12-06T21:00:00.000Z'), now);
+  assert.ok(refused);
+  assert.equal(refused.kind, 'invalid');
+  assert.equal(refused.code, 'FINANCE_PAYMENT_DATE_FUTURE');
+  assert.equal(refused.userMessage, 'تاريخ الدفعة بعد اليوم.');
+  assert.throws(
+    () => raiseFinanceViolation(refused),
+    (error: any) =>
+      error.getStatus() === 400 && error.getResponse().code === 'FINANCE_PAYMENT_DATE_FUTURE',
+  );
+});
+
+test('MONEY-09: every way money is recorded checks its date', () => {
+  const costs = readFileSync(
+    path.join(__dirname, '..', 'src', 'wedding-costs', 'wedding-costs.service.ts'),
+    'utf8',
+  );
+  const funding = readFileSync(
+    path.join(__dirname, '..', 'src', 'money', 'funding-sources.service.ts'),
+    'utf8',
+  );
+  // A payment on an agreement, and a payment date paid.
+  assert.equal(costs.match(/raiseFinanceViolation\(paymentDateViolation\(paidAt\)\)/g)?.length, 2);
+  // Money received, and a loan's repayment marked paid.
+  assert.match(funding, /raiseFinanceViolation\(paymentDateViolation\(typed\)\)/);
+  assert.match(funding, /raiseFinanceViolation\(paymentDateViolation\(typedPaidAt\)\)/);
 });
 
 // D112 (Q-2), the owner's word: money that has not arrived is not paid back.

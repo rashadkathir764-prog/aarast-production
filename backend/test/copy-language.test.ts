@@ -41,8 +41,11 @@ const BANNED = [
  * the five refusals the deferred mahr and «نفس المال؟» added.
  * 952 to 951 on 2026-12-06: the agreement's «changed before the delete»
  * refusal moved to `money-rules.ar.ts`.
+ * 951 to 950 on 2026-12-06 (MONEY-09): the pure domain's refusal of a
+ * payment dated after today added one; the two «payment date changed
+ * elsewhere» refusals moved to `money-rules.ar.ts`.
  */
-const LITERALS_LEFT = 951;
+const LITERALS_LEFT = 950;
 
 /**
  * A sample argument for each kind a catalog line takes: a day's words, and

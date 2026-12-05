@@ -45,6 +45,28 @@ export function paymentAmountViolation(
     : violation;
 }
 
+/** Sana'a is UTC+3 all year (no daylight saving). */
+const SANAA_OFFSET_MS = 3 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * MONEY-09: money paid or received is dated today or before. The day after
+ * today is let through as a margin for a phone's clock or time zone; what is
+ * dated after the end of tomorrow in Sana'a is refused. It applies to every
+ * record of money moving: a payment on an agreement or a date, a loan
+ * repayment marked paid, and money received.
+ */
+export function paymentDateViolation(paidAt: Date, now: Date = new Date()): FinanceViolation | null {
+  const sanaaNow = new Date(now.getTime() + SANAA_OFFSET_MS);
+  const startOfToday =
+    Date.UTC(sanaaNow.getUTCFullYear(), sanaaNow.getUTCMonth(), sanaaNow.getUTCDate()) -
+    SANAA_OFFSET_MS;
+  const endOfTomorrow = startOfToday + 2 * DAY_MS;
+  return paidAt.getTime() >= endOfTomorrow
+    ? invalid('A payment cannot be dated after today')
+    : null;
+}
+
 /** «20,000», or «500.50» for an amount kept from before whole riyals. */
 function amountWords(amount: Amount): string {
   const [whole, fraction] = amount.toFixed(amount.isInteger() ? 0 : 2).split('.');

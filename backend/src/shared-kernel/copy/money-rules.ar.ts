@@ -17,6 +17,9 @@ export const MONEY_RULE_COPY = {
   mahrAlreadyRecorded: 'المهر مسجّل في هذه الخطة، وتعديله يكون من المال.',
   /** RA-MO-344: a delete made from an older read of the agreement. */
   costChangedBeforeDelete: 'تغيّر الاتفاق من جهاز آخر قبل الحذف، فلم يُحذف.',
+  /** RA-MO-344: an edit or a delete made from an older read of a payment date. */
+  scheduleChangedBeforeEdit: 'تغيّر موعد الدفعة من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.',
+  scheduleChangedBeforeDelete: 'تغيّر موعد الدفعة من جهاز آخر قبل الحذف، فلم يُحذف.',
   /** D112 (Q-27). */
   mahrKeptItemAgreements:
     'في الخطة بند «المهر» وعليه اتفاق من قبل، فحُسب هو المهر ولم يُسجَّل المبلغ المكتوب. وإن كان المبلغ مختلفًا فتعديله من المال.',

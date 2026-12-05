@@ -221,6 +221,12 @@ const WORDING: Readonly<Record<string, Wording>> = {
     code: 'FINANCE_MAHR_DEFERRED_EXCEEDS_REST',
     ar: 'مؤخّر المهر لا يزيد على ما بقي من المهر بعد المسلَّم منه.',
   },
+  // MONEY-09: a payment is not dated after today (one day of margin for the
+  // phone's clock and time zone, in Sana'a time).
+  'A payment cannot be dated after today': {
+    code: 'FINANCE_PAYMENT_DATE_FUTURE',
+    ar: 'تاريخ الدفعة بعد اليوم.',
+  },
   // D174-6 (MODEL R8).
   'Only a payment someone else made for the owner can be his received money': {
     code: 'FINANCE_SAME_MONEY_OWNER_PAYMENT',

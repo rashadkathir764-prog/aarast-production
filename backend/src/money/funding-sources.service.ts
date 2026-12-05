@@ -28,6 +28,7 @@ import {
   repaymentTotalViolation,
 } from "../modules/finance/domain/funding-policy";
 import { mahrFundingViolation } from "../modules/finance/domain/mahr-policy";
+import { paymentDateViolation } from "../modules/finance/domain/wedding-cost-aggregate";
 import {
   isPledgeOverdue,
   startOfTodayInRiyadh,
@@ -286,6 +287,12 @@ export class FundingSourcesService {
             ),
           );
         }
+        const typedPaidAt =
+          nextStatus === LoanRepaymentStatus.PAID
+            ? this.optionalDate(dto.paidAt, "paidAt")
+            : null;
+        // MONEY-09: a repayment marked paid is dated today or before.
+        if (typedPaidAt) raiseFinanceViolation(paymentDateViolation(typedPaidAt));
         await updateLoanRepayment(tx, repaymentId, {
           amount: nextAmount,
           ...(dto.dueDate !== undefined
@@ -294,7 +301,7 @@ export class FundingSourcesService {
           status: nextStatus,
           paidAt:
             nextStatus === LoanRepaymentStatus.PAID
-              ? (this.optionalDate(dto.paidAt, "paidAt") ?? current.paidAt ?? new Date())
+              ? (typedPaidAt ?? current.paidAt ?? new Date())
               : null,
           ...(dto.note !== undefined ? { note: this.optionalText(dto.note) } : {}),
         });
@@ -393,7 +400,11 @@ export class FundingSourcesService {
     current: Date | null = null,
   ) {
     if (status !== FundingSourceStatus.RECEIVED) return null;
-    return this.optionalDate(value, "receivedAt") ?? current ?? new Date();
+    const typed = this.optionalDate(value, "receivedAt");
+    // MONEY-09: money received is dated today or before; a day kept from
+    // before is not judged again.
+    if (typed) raiseFinanceViolation(paymentDateViolation(typed));
+    return typed ?? current ?? new Date();
   }
 
   private requiredText(value: string, field: string) {

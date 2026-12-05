@@ -136,6 +136,7 @@ import {
   type SameMoneyAnswer,
 } from "../modules/finance/infrastructure/wedding-costs.repository";
 import { arabicSearchKey } from "../shared-kernel/text/arabic-search";
+import { MONEY_RULE_COPY } from "../shared-kernel/copy/money-rules.ar";
 import { financeConflict, raiseFinanceViolation } from "../modules/finance/internal/finance-violation.http";
 import { mahrItemMoveViolation } from "../modules/finance/domain/mahr-policy";
 import {
@@ -759,7 +760,7 @@ export class WeddingCostsService {
       assertFieldsUnchangedSince(
         expected,
         checkableFields(locked, COST_CHECKABLE_FIELDS),
-        "تغيّر الاتفاق من جهاز آخر قبل الحذف، فلم يُحذف.",
+        MONEY_RULE_COPY.costChangedBeforeDelete,
       );
       const paymentsCount = await countCostPayments(tx, {
         where: { weddingCostId: id },

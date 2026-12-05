@@ -39,8 +39,10 @@ const BANNED = [
  * 953 to 952 on 2026-12-05 (D174 B1): six of the mahr's words moved to
  * `money-rules.ar.ts`; the pure finance domain, which imports nothing, keeps
  * the five refusals the deferred mahr and «نفس المال؟» added.
+ * 952 to 951 on 2026-12-06: the agreement's «changed before the delete»
+ * refusal moved to `money-rules.ar.ts`.
  */
-const LITERALS_LEFT = 952;
+const LITERALS_LEFT = 951;
 
 /**
  * A sample argument for each kind a catalog line takes: a day's words, and

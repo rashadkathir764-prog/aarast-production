@@ -15,6 +15,8 @@ export const MONEY_RULE_COPY = {
   mahrDeferredSourceName: 'مؤخّر المهر',
   mahrNotForPlan: 'يُسجَّل المهر في خطة العريس أو العروس.',
   mahrAlreadyRecorded: 'المهر مسجّل في هذه الخطة، وتعديله يكون من المال.',
+  /** RA-MO-344: a delete made from an older read of the agreement. */
+  costChangedBeforeDelete: 'تغيّر الاتفاق من جهاز آخر قبل الحذف، فلم يُحذف.',
   /** D112 (Q-27). */
   mahrKeptItemAgreements:
     'في الخطة بند «المهر» وعليه اتفاق من قبل، فحُسب هو المهر ولم يُسجَّل المبلغ المكتوب. وإن كان المبلغ مختلفًا فتعديله من المال.',

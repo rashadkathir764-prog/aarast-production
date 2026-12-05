@@ -4275,6 +4275,7 @@
 - الجزء: الجوال
 - الخطورة: حرجة
 - الحالة: أُصلحت ولم يكتمل التحقق
+- التحقق على المحاكي: 2026-12-05 على أندرويد 16 بنسخة `920a1c0cf`: نص مكتوب في بحث ضيفات المشارك (العريس شريك في خطة سلمى) بقي بعد الخروج والعودة وبعد السحب للتحديث، وبعد قتل التطبيق في الخلفية فتح على الخطة نفسها. نجح (`docs/closure/evidence/emulator-2026-12-05/REPORT.md`). باقٍ: جوال حقيقي بلوحة مفاتيح ونافذة مفتوحة.
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: docs/archive/RELEASE_AUDIT.md (السطر 1624)، evidence/archive-open-ids/result.txt
 - الملفات: `mobile/lib/features/account_contexts/widgets/wedding_plan_context_gate.dart:86`، `mobile/lib/features/account_contexts/widgets/account_context_entry_gate.dart:165`، `mobile/test/features/account_contexts/wedding_plan_context_gate_test.dart`
@@ -4606,6 +4607,7 @@
 - الجزء: الجوال
 - الخطورة: حرجة
 - الحالة: أُصلحت ولم يكتمل التحقق
+- التحقق على المحاكي: 2026-12-05 على أندرويد 16 (`aarast_api36`) بنسخة `920a1c0cf`: الرجوع من الدخول وتبويب المال و«حسابي» ونموذج بطاقة الدعوة وصفحة المناسبات خطوة داخل التطبيق، ومن الرئيسية وشاشة البداية يخرج. نجح (`docs/closure/evidence/emulator-2026-12-05/REPORT.md`). باقٍ: جوال حقيقي.
 - حالة الإنتاج: لم يُتحقق منها
 - المصدر: docs/archive/RELEASE_AUDIT.md (السطر 1379)، evidence/archive-open-ids/result.txt
 - الملفات: `mobile/lib/app.dart:148-149`، `mobile/android/app/src/main/AndroidManifest.xml:26`، `mobile/test/core/routing/aarast_back_button_dispatcher_test.dart`

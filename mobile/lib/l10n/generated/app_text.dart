@@ -99,6 +99,48 @@ abstract class AppText {
   /// **'{gender, select, female{لم تسجّلي شيئًا بعد} other{لم تسجّل شيئًا بعد}}'**
   String accountRecordedNothing(String gender);
 
+  /// D177: the line under a guest's name in the guests list (features/guests/widgets/guest_row.dart), the guest's group, followed by the number. A guest in no group reads «بدون مجموعة» instead.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة: {name}'**
+  String guestRowGroup(String name);
+
+  /// D177: the link at the top of the groups tab that opens the groups sheet (add, rename, delete a group). Addressed to the reader in their gender.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{عدّلي المجموعات} other{عدّل المجموعات}}'**
+  String guestsGroupsManage(String gender);
+
+  /// D177: under «بطاقة الدعوة» on its small card in the guests tab; the card opens the invitation's design and text. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل التصميم والنص'**
+  String get guestsInviteCardLine;
+
+  /// D177 (Rashad: a fixed line): under «المناسبات» on its small card in the guests tab, what the occasions are. The example is the plan's own word (D43, D68): the bride's plan says «حفلة», the groom's «سمرة».
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan, select, bride{العرس، غداء أو حفلة} other{العرس، غداء أو سمرة}}'**
+  String guestsOccasionsDoorLine(String plan);
+
+  /// UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكدوا» under it; it read «86/124» while every other share said «من».
+  ///
+  /// In ar, this message translates to:
+  /// **'{part} من {whole}'**
+  String guestsShareOf(int part, int whole);
+
+  /// D177: the second tab of the guests tab, the groups with each one's share confirmed; it took the place of the section «حسب المجموعة».
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعات ({count})'**
+  String guestsTabGroups(int count);
+
+  /// D177: the first of the guests tab's two tabs (features/guests/screens/guest_list_screen.dart), the guests of the occasion followed as one list. Neutral word, read by groom, bride or a helper.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأشخاص ({count})'**
+  String guestsTabPeople(int count);
+
   /// Toast when «لا أحتاجه» or «لاحقًا» was not saved (not a network failure, which says its own words).
   ///
   /// In ar, this message translates to:

@@ -18,6 +18,47 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String guestRowGroup(String name) {
+    return 'المجموعة: $name';
+  }
+
+  @override
+  String guestsGroupsManage(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'عدّلي المجموعات',
+      'other': 'عدّل المجموعات',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get guestsInviteCardLine => 'تعديل التصميم والنص';
+
+  @override
+  String guestsOccasionsDoorLine(String plan) {
+    String _temp0 = intl.Intl.selectLogic(plan, {
+      'bride': 'العرس، غداء أو حفلة',
+      'other': 'العرس، غداء أو سمرة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String guestsShareOf(int part, int whole) {
+    return '$part من $whole';
+  }
+
+  @override
+  String guestsTabGroups(int count) {
+    return 'المجموعات ($count)';
+  }
+
+  @override
+  String guestsTabPeople(int count) {
+    return 'الأشخاص ($count)';
+  }
+
+  @override
   String budgetItemAnswerFailed(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'لم يُحفظ ردّكِ. أعيدي المحاولة.',

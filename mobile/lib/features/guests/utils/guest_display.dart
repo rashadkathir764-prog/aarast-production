@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../models/guest.dart';
+import '../models/guest_invitations.dart' show OccasionStanding;
 
 /// عرض الضيوف — مصدر حقيقة واحد للتسميات والألوان.
 
@@ -100,41 +102,98 @@ class GuestWords {
 /// The guest's answer the way the family says it: «أكّد مع 2», «اعتذر»,
 /// «لم يردّ», or «لم تصله دعوة» before any was sent; a bride's guest in
 /// the feminine («أكّدت»، «اعتذرت»).
-String guestReplyLabel(Guest guest, JourneyProfile profile) {
+String guestReplyLabel(Guest guest, JourneyProfile profile) => _replyWords(
+  confirmed: guest.isConfirmed,
+  declined: guest.isDeclined,
+  told: guest.everTold,
+  companions: guest.companionsCount,
+  profile: profile,
+);
+
+/// D116, D177: [guestReplyLabel] and [guestReplyColors] for one occasion
+/// beyond the wedding, from where the guest stands with it: the list that
+/// follows the lunch says the lunch's answer, in the same words and colours.
+(String, Color, Color) guestStandingReply(
+  OccasionStanding standing, {
+  required int companions,
+  required JourneyProfile profile,
+}) {
+  final confirmed = standing.isConfirmed;
+  final declined = standing == OccasionStanding.declined;
+  final (color, soft) = _replyTones(confirmed: confirmed, declined: declined);
+  return (
+    _replyWords(
+      confirmed: confirmed,
+      declined: declined,
+      told: standing != OccasionStanding.notTold,
+      companions: companions,
+      profile: profile,
+    ),
+    color,
+    soft,
+  );
+}
+
+String _replyWords({
+  required bool confirmed,
+  required bool declined,
+  required bool told,
+  required int companions,
+  required JourneyProfile profile,
+}) {
   // The guest's own gender: the plan's guests.
   final say = profile.plan;
-  if (guest.isConfirmed) {
-    return guest.companionsCount > 0
-        ? '${say('أكّد', 'أكّدت')} مع ${guest.companionsCount}'
+  if (confirmed) {
+    return companions > 0
+        ? '${say('أكّد', 'أكّدت')} مع $companions'
         : say('أكّد', 'أكّدت');
   }
-  if (guest.isDeclined) return say('اعتذر', 'اعتذرت');
-  return guestNoAnswerLabel(guest, profile);
+  if (declined) return say('اعتذر', 'اعتذرت');
+  return _noAnswer(told: told, profile: profile);
 }
 
 /// A guest with no answer: «لم يردّ» once an invitation reached them, «لم
 /// تصله دعوة» before. D22 of the closing round: the tag and the choice on
 /// the guest's page say the same of the same guest.
 String guestNoAnswerLabel(Guest guest, JourneyProfile profile) =>
-    !guest.everTold
+    _noAnswer(told: guest.everTold, profile: profile);
+
+String _noAnswer({required bool told, required JourneyProfile profile}) => !told
     ? profile.plan('لم تصله دعوة', 'لم تصلها دعوة')
     : profile.plan('لم يردّ', 'لم تردّ');
 
 /// The tag colours for [guestReplyLabel]: (text, background).
-(Color, Color) guestReplyColors(Guest guest) {
-  if (guest.isConfirmed) return (AarastV3Color.mint, AarastV3Color.mintSoft);
-  if (guest.isDeclined) return (AarastV3Color.danger, AarastV3Color.dangerSoft);
+(Color, Color) guestReplyColors(Guest guest) =>
+    _replyTones(confirmed: guest.isConfirmed, declined: guest.isDeclined);
+
+/// One answer's (text, background) from the kit's tokens, today's three.
+(Color, Color) _replyTones({required bool confirmed, required bool declined}) {
+  if (confirmed) return (AarastV3Color.mint, AarastV3Color.mintSoft);
+  if (declined) return (AarastV3Color.danger, AarastV3Color.dangerSoft);
   return (AarastV3Color.textMuted, AarastV3Color.line);
 }
 
 /// The group's name, or «بدون مجموعة».
-String guestGroupLabel(Guest guest, List<GuestGroup> groups) {
+String guestGroupLabel(Guest guest, List<GuestGroup> groups) =>
+    _groupNameOf(guest, groups) ?? 'بدون مجموعة';
+
+/// D177: the line under a guest's name says the group: «المجموعة:
+/// الأصدقاء», or «بدون مجموعة».
+String guestGroupLine(Guest guest, List<GuestGroup> groups) {
+  final name = _groupNameOf(guest, groups);
+  return name == null
+      ? guestGroupLabel(guest, groups)
+      : aarastText.guestRowGroup(name);
+}
+
+/// The guest's group's name; null when in none, or in one since removed.
+String? _groupNameOf(Guest guest, List<GuestGroup> groups) {
   final groupId = guest.groupId;
-  if (groupId == null || groupId.trim().isEmpty) return 'بدون مجموعة';
+  if (groupId == null || groupId.trim().isEmpty) return null;
   for (final group in groups) {
     if (group.id == groupId) return group.name;
   }
-  return 'بدون مجموعة';
+  return null;
 }
 
 /// The attendance a manual answer saves alongside the status.

@@ -165,9 +165,8 @@ void main() {
     expect(find.byKey(const ValueKey('guests-helper-note')), findsOneWidget);
     expect(find.textContaining('عند العريس'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('guest-group-all')));
-    await tester.pumpAndSettle();
-
+    // Changed on purpose (D177): the people are listed on the tab itself,
+    // no family to open first.
     expect(find.text('سالم'), findsOneWidget);
     expect(find.text('خالد'), findsOneWidget);
     expect(find.text('ناصر'), findsOneWidget);

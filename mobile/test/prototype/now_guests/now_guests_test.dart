@@ -262,6 +262,9 @@ void main() {
       guests: _guests,
       h: 900,
       act: () async {
+        // Changed on purpose (D177): the families are behind the groups tab.
+        await tester.tap(find.byKey(const ValueKey('guests-tab-groups')));
+        await tester.pump(const Duration(milliseconds: 500));
         await tester.tap(find.byKey(const ValueKey('guest-group-g1')));
         await tester.pump(const Duration(milliseconds: 500));
       },
@@ -340,7 +343,11 @@ void main() {
       guests: _guests,
       h: 1100,
       act: () async {
-        await tester.tap(find.text('المجموعات'));
+        // Changed on purpose (D177): the link «المجموعات» on «حسب المجموعة»
+        // became «عدّل المجموعات» on the groups tab.
+        await tester.tap(find.byKey(const ValueKey('guests-tab-groups')));
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.tap(find.byKey(const ValueKey('guests-groups-manage')));
         await tester.pump(const Duration(milliseconds: 500));
       },
     );

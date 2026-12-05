@@ -28,6 +28,8 @@ void main() {
     ];
     await _pump(tester, guests);
 
+    // Changed on purpose (D177): the families are behind the groups tab.
+    await _openGroupsTab(tester);
     await tester.tap(find.byKey(const ValueKey('guest-group-all')));
     await tester.pumpAndSettle();
     expect(find.text('كل الضيوف · 120 ضيفًا'), findsOneWidget);
@@ -54,6 +56,8 @@ void main() {
       for (var index = 0; index < 60; index++)
         _guest('guest-$index', 'سالم رقم ${index.toString().padLeft(3, '0')}'),
     ], height: 480);
+    // Changed on purpose (D177): the families are behind the groups tab.
+    await _openGroupsTab(tester);
     final page = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('guest-group-all')),
@@ -87,6 +91,8 @@ void main() {
       _guest('guest-2', 'بدر سالم'),
     ]);
 
+    // Changed on purpose (D177): the families are behind the groups tab.
+    await _openGroupsTab(tester);
     await tester.tap(find.byKey(const ValueKey('guest-group-all')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('guest-group-back')), findsOneWidget);
@@ -131,6 +137,18 @@ void main() {
     expect(find.text('سعيد رقم 079'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+Future<void> _openGroupsTab(WidgetTester tester) async {
+  final tab = find.byKey(const ValueKey('guests-tab-groups'));
+  await tester.scrollUntilVisible(
+    tab,
+    120,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(tab);
+  await tester.pumpAndSettle();
 }
 
 Guest _guest(String id, String name) => Guest(

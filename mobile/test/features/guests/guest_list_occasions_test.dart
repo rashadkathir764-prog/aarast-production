@@ -249,7 +249,10 @@ void main() {
     // Who was never told comes first.
     expect(find.byKey(const ValueKey('guests-send-new')), findsOneWidget);
     expect(find.text('أرسل الدعوة لـضيف واحد'), findsOneWidget);
-    expect(_inFamily('1/2'), findsOneWidget);
+    // Changed on purpose (D177): the families are the groups tab's, and a
+    // share reads «1 من 2» (UI-02), no longer «1/2».
+    await _tap(tester, 'guests-tab-groups');
+    expect(_inFamily('1 من 2'), findsOneWidget);
     // The wedding chooses no guests: every guest is invited to it.
     expect(
       find.byKey(const ValueKey('guests-occasion-invitees')),
@@ -264,7 +267,7 @@ void main() {
     expect(find.byKey(const ValueKey('guests-send-new')), findsNothing);
     expect(find.byKey(const ValueKey('guests-send-remind')), findsOneWidget);
     expect(find.text('ذكّر ضيف واحد'), findsOneWidget);
-    expect(_inFamily('0/1'), findsOneWidget);
+    expect(_inFamily('0 من 1'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('guests-occasion-invitees')),
       findsOneWidget,
@@ -300,7 +303,9 @@ void main() {
     // The doors never hide.
     expect(find.byKey(const ValueKey('guests-invite-card')), findsOneWidget);
     expect(find.byKey(const ValueKey('guests-occasions-door')), findsOneWidget);
-    expect(find.text('العرس فقط. أضف غداء أو سمرة'), findsOneWidget);
+    // Changed on purpose (D177): the occasions' line is fixed, «العرس، غداء
+    // أو سمرة», with the plan's own word.
+    expect(find.text('العرس، غداء أو سمرة'), findsOneWidget);
   });
 
   // RA-MO-324 (D55): the plan's own words, and the reader's own form. In her
@@ -308,22 +313,20 @@ void main() {
   testWidgets("a bride's doors speak her words and her form", (tester) async {
     await _pump(tester, withEvents: false, profile: JourneyProfile.bride);
 
-    expect(find.text('العرس فقط. أضيفي غداء أو حفلة'), findsOneWidget);
-    expect(
-      // Changed on purpose (D129): the written language, no longer «ايش».
-      find.text('شكل الدعوة ونصها، واعرضي ما يصل الضيفة'),
-      findsOneWidget,
-    );
+    // Changed on purpose (D177): the two cards' lines are fixed; hers keeps
+    // her plan's word, and the card's line («تعديل التصميم والنص») names no
+    // one, so it has no form to get wrong.
+    expect(find.text('العرس، غداء أو حفلة'), findsOneWidget);
+    expect(find.text('تعديل التصميم والنص'), findsOneWidget);
     expect(find.textContaining('سمرة'), findsNothing);
   });
 
   testWidgets('the doors open the card and the occasions', (tester) async {
     await _pump(tester);
 
-    expect(
-      find.text('العرس ومناسبة أخرى، كل واحدة بموعدها ومكانها'),
-      findsOneWidget,
-    );
+    // Changed on purpose (D177): the occasions' line is fixed, whatever
+    // the plan holds («العرس ومناسبة أخرى، …» before).
+    expect(find.text('العرس، غداء أو سمرة'), findsOneWidget);
     await _tap(tester, 'guests-invite-card');
     expect(
       find.text('card /wedding-plans/plan-1/guests/invite'),
@@ -432,7 +435,9 @@ void main() {
     expect(find.text('ضيوف الغداء'), findsNothing);
     // The lunch now counts both.
     expect(find.text('أكدوا من 2'), findsOneWidget);
-    expect(_inFamily('0/2'), findsOneWidget);
+    // Changed on purpose (D177, UI-02): the groups tab, «0 من 2».
+    await _tap(tester, 'guests-tab-groups');
+    expect(_inFamily('0 من 2'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -18,7 +18,6 @@ import 'package:aarast_mobile/features/tasks/data/task_timeline_api.dart';
 import 'package:aarast_mobile/features/tasks/providers/task_timeline_provider.dart';
 import 'package:aarast_mobile/features/tasks/screens/create_task_screen.dart';
 import 'package:aarast_mobile/features/tasks/screens/task_timeline_screen.dart';
-import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -77,10 +76,11 @@ void main() {
     expect(guestsProvider.guests.single.name, 'محمد علي');
     expect(guestsProvider.guests.single.phone, '+967777123456');
     expect(guestsProvider.noticeMessage, localMessage);
-    // Critique ض1: one guest is «ضيف واحد», not «1 مدعو».
+    // Critique ض1: one guest is «ضيف واحد», not «1 مدعو». Changed on
+    // purpose (D177): the count is said in the header's search field.
     expect(
       find.descendant(
-        of: find.byType(JourneyTabHeader),
+        of: find.byKey(const ValueKey('guests-search')),
         matching: find.text('ضيف واحد'),
       ),
       findsOneWidget,
@@ -178,9 +178,8 @@ void main() {
         harness,
         const GuestListScreen(weddingPlanId: localPlanId),
       );
-      // e01: the guests are one tap away under «كل الضيوف».
-      await tester.tap(find.byKey(const ValueKey('guest-group-all')));
-      await tester.pumpAndSettle();
+      // Changed on purpose (D177): the guests are listed on the tab itself,
+      // no longer one tap away under «كل الضيوف».
       expect(find.text('محمد علي'), findsOneWidget);
       expect(find.text(cloudMessage), findsNothing);
 

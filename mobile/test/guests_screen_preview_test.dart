@@ -1,5 +1,5 @@
 // Full-screen visual preview for the guests tab (e01): the summary, the
-// invite card and the families.
+// invite card and the people (D177).
 // The second golden keeps the existing add-guest sheet covered.
 // Regenerate with:
 //   flutter test test/guests_screen_preview_test.dart --update-goldens
@@ -91,7 +91,12 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
 
     // e01: the root lists the families; the names open inside a family.
-    expect(find.byKey(const ValueKey('guest-group-all')), findsOneWidget);
+    // Changed on purpose (D177): the tab lists the people themselves. This
+    // plan is kept on the phone, which has no groups, so it has no
+    // «المجموعات» tab.
+    expect(find.byKey(const ValueKey('guest-filter-all')), findsOneWidget);
+    expect(find.text('ضيف بدون رقم'), findsOneWidget);
+    expect(find.byKey(const ValueKey('guests-tab-groups')), findsNothing);
     expect(find.byKey(const ValueKey('guests-add')), findsOneWidget);
 
     await expectLater(

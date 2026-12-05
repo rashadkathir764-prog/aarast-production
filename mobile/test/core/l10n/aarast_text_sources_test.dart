@@ -51,7 +51,9 @@ const _dataFiles = {
 /// 2026-12-05: D158 took «نقبل الأرقام اليمنية فقط حاليًا» away.
 /// 2026-12-05 (D173): the short figures' scale words («مليون», «ألف») left
 /// the code with them.
-const _literalsLeft = 7265;
+/// 2026-12-05 (D177): the guests tab's new words went to parts/guests.arb,
+/// and the occasions door's changing line left the code.
+const _literalsLeft = 7259;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

@@ -1,0 +1,70 @@
+{
+  "guestsTabPeople": "الأشخاص ({count})",
+  "@guestsTabPeople": {
+    "description": "D177: the first of the guests tab's two tabs (features/guests/screens/guest_list_screen.dart), the guests of the occasion followed as one list. Neutral word, read by groom, bride or a helper.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "How many guests the occasion followed has."
+      }
+    }
+  },
+  "guestsTabGroups": "المجموعات ({count})",
+  "@guestsTabGroups": {
+    "description": "D177: the second tab of the guests tab, the groups with each one's share confirmed; it took the place of the section «حسب المجموعة».",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "How many groups have a guest in the occasion followed."
+      }
+    }
+  },
+  "guestsGroupsManage": "{gender, select, female{عدّلي المجموعات} other{عدّل المجموعات}}",
+  "@guestsGroupsManage": {
+    "description": "D177: the link at the top of the groups tab that opens the groups sheet (add, rename, delete a group). Addressed to the reader in their gender.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "guestsOccasionsDoorLine": "{plan, select, bride{العرس، غداء أو حفلة} other{العرس، غداء أو سمرة}}",
+  "@guestsOccasionsDoorLine": {
+    "description": "D177 (Rashad: a fixed line): under «المناسبات» on its small card in the guests tab, what the occasions are. The example is the plan's own word (D43, D68): the bride's plan says «حفلة», the groom's «سمرة».",
+    "placeholders": {
+      "plan": {
+        "type": "String",
+        "description": "Whose plan: bride or groom."
+      }
+    }
+  },
+  "guestsInviteCardLine": "تعديل التصميم والنص",
+  "@guestsInviteCardLine": {
+    "description": "D177: under «بطاقة الدعوة» on its small card in the guests tab; the card opens the invitation's design and text. Neutral form."
+  },
+  "guestsShareOf": "{part} من {whole}",
+  "@guestsShareOf": {
+    "description": "UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكدوا» under it; it read «86/124» while every other share said «من».",
+    "placeholders": {
+      "part": {
+        "type": "int",
+        "description": "How many of the group confirmed."
+      },
+      "whole": {
+        "type": "int",
+        "description": "How many the group has in the occasion followed."
+      }
+    }
+  },
+  "guestRowGroup": "المجموعة: {name}",
+  "@guestRowGroup": {
+    "description": "D177: the line under a guest's name in the guests list (features/guests/widgets/guest_row.dart), the guest's group, followed by the number. A guest in no group reads «بدون مجموعة» instead.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The group's name as its owner wrote it."
+      }
+    }
+  }
+}

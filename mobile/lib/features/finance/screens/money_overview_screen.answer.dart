@@ -191,7 +191,7 @@ class _ShareHero extends StatelessWidget {
     final outstanding = summary.outstanding;
     final soft = AarastV3Color.onPrimary.withValues(alpha: 0.78);
     final owner = profile.readerIsOwner;
-    // MONEY_TERMS: the home's money card reads the same headline.
+    // MONEY_TERMS: the lead and the bar, each from its one server field.
     final headline = moneyHeadline(summary, readerIsOwner: owner);
     final lead = headline.lead;
     // D79: the groom's mahr is its own part of the lead. Beside his

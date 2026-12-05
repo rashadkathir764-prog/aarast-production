@@ -224,9 +224,15 @@ class JourneyDoor extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: AarastV3Size.door),
           padding: const EdgeInsets.all(AarastV3Space.x4),
+          // D180: on the very light ivory a white door keeps its edge by
+          // the hairline the home's cards have.
           decoration: BoxDecoration(
             color: AarastV3Color.paper,
             borderRadius: BorderRadius.circular(AarastV3Radius.card),
+            border: Border.all(
+              color: AarastV3Color.line,
+              width: AarastV3Space.hair,
+            ),
           ),
           child: Row(
             children: [

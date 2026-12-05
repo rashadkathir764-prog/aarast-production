@@ -3,37 +3,38 @@ import 'package:flutter/material.dart';
 /// Foundations for the rebuilt Aarast mobile experience.
 ///
 /// Feature code consumes semantic roles from this file (or the V3 barrel).
-/// The identity is the groom journey's teal with saffron accents (DECISIONS
-/// 2026-10-22, D0). Text roles stay AA-readable on paper (D1): the lighter
-/// prototype shades are fills only.
+/// The identity is burgundy on a very light ivory, with saffron accents
+/// (D180, which replaced the teal of D0). Text roles stay AA-readable on
+/// paper (D1): the lighter prototype shades are fills only.
 abstract final class AarastV3Color {
-  // A quiet green-grey canvas lets white cards read as the content.
-  static const canvas = Color(0xFFF2F4F3);
+  // One very light ivory canvas for the whole app (D180); white cards read
+  // as the content.
+  static const canvas = Color(0xFFFDFCF8);
   static const paper = Color(0xFFFFFFFF);
-  static const paperQuiet = Color(0xFFF7F8F8);
-  static const ink = Color(0xFF13211F);
-  static const inkSoft = Color(0xFF23332F);
-  static const text = Color(0xFF13211F);
-  static const textMuted = Color(0xFF55625E);
+  static const paperQuiet = Color(0xFFFEFDFA);
+  static const ink = Color(0xFF2D1A1E);
+  static const inkSoft = Color(0xFF3B2B30);
+  static const text = Color(0xFF352D30);
+  static const textMuted = Color(0xFF6F6467);
   // RA-MO-367, D124: faint text is 4.5:1 on the canvas (WCAG 1.4.3), on the
   // line between the old #8A9592 and [textMuted], same hue.
   // test/core/theme/accessibility_contrast_test.dart pins it.
-  static const textFaint = Color(0xFF66726F);
-  static const line = Color(0xFFE2E7E5);
-  static const lineStrong = Color(0xFFC9D1CE);
+  static const textFaint = Color(0xFF766A6D);
+  static const line = Color(0xFFEAE3DC);
+  static const lineStrong = Color(0xFFD6CCC3);
   // The edge of a field only (RA-MO-367, WCAG 1.4.11): 3:1 on the canvas and
   // on paper, same hue as [line]. Dividers and fills keep [line] and
   // [lineStrong].
-  static const fieldEdge = Color(0xFF838E8B);
+  static const fieldEdge = Color(0xFF8E8279);
 
   // Aarast identity roles. Names stay semantic so feature code never grows a
   // second local palette.
-  static const primary = Color(0xFF0B6E69);
-  static const primaryDark = Color(0xFF064B47);
-  static const primarySoft = Color(0xFFDCEFEC);
+  static const primary = Color(0xFF800020);
+  static const primaryDark = Color(0xFF5A0015);
+  static const primarySoft = Color(0xFFF2E2E1);
   static const onPrimary = Color(0xFFFFFFFF);
-  static const onPrimaryMuted = Color(0xFFDCEFEC);
-  // Saffron: the light shade reads on teal, the strong shade reads on paper.
+  static const onPrimaryMuted = Color(0xFFEFDCE1);
+  // Saffron: the light shade reads on burgundy, the strong shade reads on paper.
   static const brandAccent = Color(0xFFFBDFA6);
   static const brandAccentStrong = Color(0xFF9A5F0E);
   static const brandAccentSoft = Color(0xFFFCEFD8);

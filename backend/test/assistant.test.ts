@@ -796,6 +796,11 @@ test('RA-BE-163: no ruling, no legal advice, no borrowing; «تقسيط» gone, 
   assert.match(ASSISTANT_SYSTEM_PROMPT, /لا تكتب كلمة «أقساط»/);
 });
 
+test('D173: the assistant writes every amount whole, never «مليون» or «ألف»', () => {
+  assert.match(ASSISTANT_SYSTEM_PROMPT, /اكتب كل مبلغ كاملًا بأرقامه وفاصل الآلاف، مثل 1,890,000/);
+  assert.match(ASSISTANT_SYSTEM_PROMPT, /ولا تختصره بكلمة «مليون» أو «ألف» ولا برقم عشري مثل 1\.9، ولا تقرّبه/);
+});
+
 test('RA-BE-164: the reader is addressed as who reads, not as whose plan it is', async () => {
   // A bride who is the partner on the groom's plan.
   const partner = serviceFor({ isOwner: false, sharedMember: { userId: 'user-1', role: 'BRIDE' } });

@@ -99,7 +99,10 @@ enum JourneySection {
 }
 
 /// A white rounded surface. [borderColor] draws a 2px outline (selection or
-/// warning), never a shadow.
+/// warning), never a shadow. A white box with no outline of its own that
+/// sits on the canvas takes the hairline [AarastV3Color.line] (D180: white
+/// on the light ivory would melt into it); one inside another white box
+/// does not, so a card never draws a frame within a frame.
 class JourneyBox extends StatelessWidget {
   const JourneyBox({
     required this.child,
@@ -138,16 +141,33 @@ class JourneyBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
+    final onCanvas = !JourneyPaperScope.isOnPaper(context);
+    final edge =
+        borderColor == null && onCanvas && color == AarastV3Color.paper;
+    final box = DecoratedBox(
       decoration: decorationOf(
         color: color,
         radius: radius,
-        borderColor: borderColor,
-        borderWidth: borderWidth,
+        borderColor: edge ? AarastV3Color.line : borderColor,
+        borderWidth: edge ? AarastV3Space.hair : borderWidth,
       ),
       child: Padding(padding: padding, child: child),
     );
+    return color == AarastV3Color.paper ? JourneyPaperScope(child: box) : box;
   }
+}
+
+/// Marks what lies on a white surface, so a white [JourneyBox] inside it
+/// takes no second hairline. A white surface drawn without [JourneyBox]
+/// wraps its content in this too.
+class JourneyPaperScope extends InheritedWidget {
+  const JourneyPaperScope({required super.child, super.key});
+
+  static bool isOnPaper(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<JourneyPaperScope>() != null;
+
+  @override
+  bool updateShouldNotify(JourneyPaperScope oldWidget) => false;
 }
 
 /// A square icon on a soft fill.
@@ -791,6 +811,14 @@ class JourneyRoundButton extends StatelessWidget {
                   color: onArt
                       ? AarastV3Color.paper.withValues(alpha: 0.2)
                       : AarastV3Color.paper,
+                  // D180: a white disc vanishes on the light ivory and inside
+                  // a white card; the hairline keeps it a button.
+                  border: onArt
+                      ? null
+                      : Border.all(
+                          color: AarastV3Color.line,
+                          width: AarastV3Space.hair,
+                        ),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(

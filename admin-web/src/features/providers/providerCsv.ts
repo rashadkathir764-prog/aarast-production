@@ -107,9 +107,20 @@ export function normalizeArabicName(value: string): string {
     .toLowerCase();
 }
 
-/** The last nine digits identify a Yemeni mobile however it was typed. */
+/**
+ * D158: the number with its country code, however it was typed: «+» or
+ * «00» before the code, or a Yemeni mobile written locally (777123456,
+ * 0777123456). The server checks it is a valid number; this only spots
+ * one number listed twice in the sheet.
+ */
 function phoneKey(value: string): string {
-  return value.replace(/\D/g, '').slice(-9);
+  const trimmed = value.trim();
+  const digits = trimmed.replace(/\D/g, '');
+  if (trimmed.startsWith('+')) return digits;
+  if (digits.startsWith('00')) return digits.slice(2);
+  if (/^7\d{8}$/.test(digits)) return `967${digits}`;
+  if (/^07\d{8}$/.test(digits)) return `967${digits.slice(1)}`;
+  return digits;
 }
 
 /**

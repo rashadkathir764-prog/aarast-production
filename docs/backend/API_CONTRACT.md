@@ -3837,6 +3837,21 @@ approved photos; the women's album «حفلات النساء» is read by a brid
   «ما وافقنا على تعديل ملفك · تعديل … ما نزل، وملفك باقي مثل ما كان. السبب:
   …». Audited with the reason and the state before and after (codes and
   ids only, never the typed name).
+- `PATCH /admin/providers/:id/category` (`PROVIDERS_WRITE`, D157) `{
+  categoryId, reason }`: the team moves an approved provider to another
+  category. `reason` is at least 10 characters once trimmed and at most
+  2000, counted as the reader sees them (`400
+  PROVIDER_CATEGORY_REASON_REQUIRED` when shorter). Only `ACTIVE` or
+  `SUSPENDED` (`409 PROVIDER_CATEGORY_NOT_APPROVED` for an application or a
+  refused one); the same category is `409 PROVIDER_CATEGORY_UNCHANGED`; a
+  category that is not there or not active `422
+  PROVIDER_CATEGORY_UNAVAILABLE`; a `PENDING` profile change that asks for
+  a category is decided first (`409 PROVIDER_CATEGORY_CHANGE_PENDING`); an
+  administrator's own listing is `400 PROVIDER_OWN_LISTING`. Writes
+  `primaryCategoryId` only, as an approved request does: his services stay
+  in their categories. The provider is not notified. Returns the provider
+  as `GET /admin/providers/:id`. Audited with the reason and `{ categoryId
+  }` before and after.
 
 ## Quote Conversations And Media
 
@@ -4091,6 +4106,8 @@ returns the admin refresh token.
 - `PATCH /admin/providers/:id/activate`
 - `PATCH /admin/providers/:id/verify`
 - `PATCH /admin/providers/:id/unverify`
+- `PATCH /admin/providers/:id/category` (D157; see Provider profile changes
+  after approval)
 - `GET /admin/providers`
 - `GET /admin/providers/:id`
 - `GET /admin/services`
@@ -4339,6 +4356,7 @@ configuration, and smoke checks.
 | GET | `/admin/providers/:id` | `admin.getProvider` | 🔒 |
 | PATCH | `/admin/providers/:id/activate` | `admin.activateProvider` | 🔒 |
 | PATCH | `/admin/providers/:id/approve` | `admin.approveProvider` | 🔒 |
+| PATCH | `/admin/providers/:id/category` | `admin.changeProviderCategory` | 🔒 |
 | POST | `/admin/providers/:id/featured-periods` | `admin.grantFeaturedPeriod` | 🔒 |
 | PATCH | `/admin/providers/:id/reject` | `admin.rejectProvider` | 🔒 |
 | PATCH | `/admin/providers/:id/request-changes` | `admin.requestProviderChanges` | 🔒 |

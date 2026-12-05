@@ -5,7 +5,11 @@ import type {
   AdminProfileChangeDecision,
   AdminProfileChangeRow,
 } from '../public/marketplace-admin.port';
-import { asksForChange, type ProfileChangeFields } from '../public/provider-profile-change';
+import {
+  asksForChange,
+  NO_PROFILE_CHANGE,
+  type ProfileChangeFields,
+} from '../public/provider-profile-change';
 
 type Client = Prisma.TransactionClient;
 
@@ -148,6 +152,14 @@ export async function decideProfileChange(
     await tx.provider.update({ where: { id: row.providerId }, data: listingValues(row) });
   }
   return tx.providerProfileChange.findUnique({ where: { id }, include: adminInclude });
+}
+
+/**
+ * D157: the team moves an approved listing to another category; the same
+ * write an approved request for a category makes.
+ */
+export function categoryListingValues(primaryCategoryId: string) {
+  return listingValues({ ...NO_PROFILE_CHANGE, primaryCategoryId });
 }
 
 // The return type is inferred, not Prisma's update input: the ownership scan

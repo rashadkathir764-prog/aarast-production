@@ -503,6 +503,23 @@ export interface MarketplaceAdminPort {
     providerId: string,
     verification: ProviderVerification,
   ): Promise<AdminProviderDetailRow>;
+  /**
+   * D157: whether the provider's request waiting for the team asks for a
+   * new category (read under his provider row lock).
+   */
+  hasPendingCategoryChangeInTransaction(
+    tx: Prisma.TransactionClient,
+    providerId: string,
+  ): Promise<boolean>;
+  /**
+   * D157: moves an approved listing to another category, with the write an
+   * approved category request makes; his services stay where they are.
+   */
+  changeProviderCategoryInTransaction(
+    tx: Prisma.TransactionClient,
+    providerId: string,
+    categoryId: string,
+  ): Promise<AdminProviderDetailRow>;
   /** Whether any provider already lists one of these spellings of a phone. */
   hasProviderWithPhone(
     client: Prisma.TransactionClient,

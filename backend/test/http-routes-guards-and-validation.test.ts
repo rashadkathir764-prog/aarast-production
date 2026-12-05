@@ -82,6 +82,7 @@ before(async () => {
         useValue: recorder([
           'suspendProvider',
           'setProviderVerified',
+          'changeProviderCategory',
           'decidePortfolioItem',
         ]),
       },
@@ -308,6 +309,31 @@ test('verifying and suspending a provider reach the service as the acting admin'
     400,
   );
   assert.equal(called('suspendProvider').length, 1);
+});
+
+test('changing an approved provider\'s category is the operations team\'s, with a category and a reason', async () => {
+  reset();
+  const path = `/admin/providers/${UUID}/category`;
+  const body = { categoryId: 'category-2', reason: 'نشاطه تصوير لا قاعات' };
+  for (const role of ['SUPPORT', 'MODERATOR'] as const) {
+    const token = app.tokenFor({ id: `admin-${role}`, adminRole: role }, 'admin');
+    assert.equal((await app.request('PATCH', path, { token, body })).status, 403, role);
+  }
+  const operations = app.tokenFor({ id: 'admin-ops', adminRole: 'OPERATIONS' }, 'admin');
+  assert.equal((await app.request('PATCH', path, { token: operations, body })).status, 200);
+  assert.deepEqual(
+    called('changeProviderCategory').map((call) => [(call.args[0] as any).id, call.args[1], { ...(call.args[2] as object) }]),
+    [['admin-ops', UUID, body]],
+  );
+  // The reason is counted as the reader sees it: 2000 marked letters pass, 2001 do not.
+  assert.equal(
+    (await app.request('PATCH', path, { token: operations, body: { categoryId: 'category-2', reason: 'مُ'.repeat(2000) } })).status,
+    200,
+  );
+  for (const bad of [{ categoryId: 'category-2' }, { reason: body.reason }, { categoryId: 'category-2', reason: 'مُ'.repeat(2001) }]) {
+    assert.equal((await app.request('PATCH', path, { token: operations, body: bad })).status, 400, JSON.stringify(bad).slice(0, 60));
+  }
+  assert.equal(called('changeProviderCategory').length, 2);
 });
 
 test('a portfolio decision is one of two words on a UUID, with a reason of 400 characters at most', async () => {

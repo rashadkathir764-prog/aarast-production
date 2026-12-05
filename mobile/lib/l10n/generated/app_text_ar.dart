@@ -278,7 +278,52 @@ class AppTextAr extends AppText {
   String get providersBack => 'رجوع';
 
   @override
-  String get providersBudgetAbove => 'أعلى من بندك';
+  String providersBoardEmptyHelp(String wedding, String gender, String venue) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'أضيفي بنود عرسك في المال ($venue، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».',
+      'other':
+          'أضف بنود عرسك في المال ($venue، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female':
+          'أضيفي بنود العرس في المال ($venue، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».',
+      'other':
+          'أضف بنود العرس في المال ($venue، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String providersBoardEmptyTitle(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'لا خدمات في خطتك بعد',
+      'other': 'لا خدمات في الخطة بعد',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String providersBoardTitle(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'خدمات عرسك',
+      'other': 'خدمات العرس',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String providersBudgetAbove(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'أعلى من بندك',
+      'other': 'أعلى من بند العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get providersBudgetClear => 'إلغاء تصفية البند';
@@ -294,7 +339,13 @@ class AppTextAr extends AppText {
   }
 
   @override
-  String get providersBudgetWithin => 'ضمن بندك';
+  String providersBudgetWithin(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'ضمن بندك',
+      'other': 'ضمن بند العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
   String providersCall(String gender) {
@@ -314,6 +365,44 @@ class AppTextAr extends AppText {
   @override
   String providersChipWithCount(String name, int count) {
     return '$name ($count)';
+  }
+
+  @override
+  String providersChooseNote(String wedding, String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'حين تختارين، تطلبين منهم حجز يوم عرسك، وحين تطلبين الحجز يدخل السعر في المال.',
+      'other':
+          'حين تختار، تطلب منهم حجز يوم عرسك، وحين تطلب الحجز يدخل السعر في المال.',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female':
+          'حين تختارين، تطلبين منهم حجز يوم العرس، وحين تطلبين الحجز يدخل السعر في المال.',
+      'other':
+          'حين تختار، تطلب منهم حجز يوم العرس، وحين تطلب الحجز يدخل السعر في المال.',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String providersChosenAskDay(String wedding, String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'بقي أن تطلبي منهم حجز يوم عرسك',
+      'other': 'بقي أن تطلب منهم حجز يوم عرسك',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'بقي أن تطلبي منهم حجز يوم العرس',
+      'other': 'بقي أن تطلب منهم حجز يوم العرس',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
   }
 
   @override
@@ -576,6 +665,37 @@ class AppTextAr extends AppText {
   String get providersFilterTitle => 'التصفية';
 
   @override
+  String providersFirstHalls(String wedding, String plan) {
+    String _temp0 = intl.Intl.selectLogic(plan, {
+      'bride': 'صالات لعرسك',
+      'other': 'قاعات لعرسك',
+    });
+    String _temp1 = intl.Intl.selectLogic(plan, {
+      'bride': 'صالات للعرس',
+      'other': 'قاعات للعرس',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String providersFirstHallsAll(String plan) {
+    String _temp0 = intl.Intl.selectLogic(plan, {
+      'bride': 'كل الصالات في الدليل',
+      'other': 'كل القاعات في الدليل',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String providersFirstHallsCity(String city) {
+    return 'في $city';
+  }
+
+  @override
   String providersFollowRequest(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'تابعي طلبك',
@@ -658,12 +778,20 @@ class AppTextAr extends AppText {
   String get providersLoadMoreFailed => 'لم تصل بقية القائمة.';
 
   @override
-  String providersLocationBody(String gender) {
+  String providersLocationBody(String wedding, String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'أكملي مكان العرس لنعرض مزوّدي مدينتك.',
       'other': 'أكمل مكان العرس لنعرض مزوّدي مدينتك.',
     });
-    return '$_temp0';
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'أكملي مكان العرس لنعرض مزوّدي مدينة العرس.',
+      'other': 'أكمل مكان العرس لنعرض مزوّدي مدينة العرس.',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
   }
 
   @override
@@ -743,8 +871,12 @@ class AppTextAr extends AppText {
   String get providersPriceOnRequest => 'السعر عند الطلب';
 
   @override
-  String providersPriceWithinItem(String price) {
-    return '$price · ضمن بندك';
+  String providersPriceWithinItem(String wedding, String price) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': '$price · ضمن بندك',
+      'other': '$price · ضمن بند العرس',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -994,6 +1126,15 @@ class AppTextAr extends AppText {
 
   @override
   String get providersUnclaimedLine => 'لا يستقبل طلبات العروض بعد';
+
+  @override
+  String providersVenueItem(String plan) {
+    String _temp0 = intl.Intl.selectLogic(plan, {
+      'bride': 'الصالة',
+      'other': 'القاعة',
+    });
+    return '$_temp0';
+  }
 
   @override
   String providersVenueKind(String plan) {

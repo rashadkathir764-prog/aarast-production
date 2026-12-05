@@ -58,7 +58,7 @@ extension _DirectoryView on _ProviderMarketplaceScreenState {
             icon: LucideIcons.heartOff,
             text: aarastText.providersFavoritesStale,
           )
-        : location != null && !location.hasRequiredLocation
+        : location != null && !location.hasRequiredLocation && _readerSetsPlan
         ? _LocationRow(onTap: _openLocationCompletion)
         : null;
     return [
@@ -576,7 +576,10 @@ class _LocationRow extends StatelessWidget {
           title: aarastText.providersLocationTitle(
             context.journeyProfile.wedding,
           ),
-          subtitle: aarastText.providersLocationBody(context.gender),
+          subtitle: aarastText.providersLocationBody(
+            context.journeyProfile.wedding,
+            context.gender,
+          ),
           subtitleMaxLines: 2,
           onTap: onTap,
         ),

@@ -477,6 +477,10 @@ class _LoadedFinance extends FinanceProvider {
   bool get isLoading => false;
   @override
   bool get canManageMoney => true;
+  // The owner sees the money he manages (NEW-968: the item's verdict needs
+  // it).
+  @override
+  bool get canViewMoney => true;
   @override
   List<BudgetCategory> get categories => const [
     BudgetCategory(

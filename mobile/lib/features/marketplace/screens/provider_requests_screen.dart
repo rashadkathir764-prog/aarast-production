@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/utils/plan_day.dart';
@@ -325,9 +326,9 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
                       if (_mayChoose)
                         JourneyNote(
                           key: const ValueKey('requests-choose-note'),
-                          text: context.say(
-                            'حين تختار، تطلب منهم حجز يوم عرسك، وحين تطلب الحجز يدخل السعر في المال.',
-                            'حين تختارين، تطلبين منهم حجز يوم عرسك، وحين تطلبين الحجز يدخل السعر في المال.',
+                          text: aarastText.providersChooseNote(
+                            context.journeyProfile.wedding,
+                            context.gender,
                           ),
                           icon: LucideIcons.wallet,
                         )

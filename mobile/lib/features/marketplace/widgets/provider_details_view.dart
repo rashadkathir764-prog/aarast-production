@@ -786,7 +786,12 @@ class _PriceLine extends StatelessWidget {
       );
     }
     return Text(
-      withinBudget ? aarastText.providersPriceWithinItem(price) : price,
+      withinBudget
+          ? aarastText.providersPriceWithinItem(
+              context.journeyProfile.wedding,
+              price,
+            )
+          : price,
       key: const ValueKey('provider-details-price'),
       style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
     );

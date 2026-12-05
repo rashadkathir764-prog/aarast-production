@@ -121,12 +121,15 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
     final planId = _weddingLocationPlanId!;
     final read = context.read<FinanceProvider?>();
     final finance = read?.loadedPlanId == planId ? read : null;
+    final wedding = context.journeyProfile.wedding;
+    final plan = planSideOf(context);
     // The venue kind by the catalog's own slug, and the item it lands in by
-    // the server's list (G40).
+    // the server's list (G40). NEW-968 (D52): the item's amount is the
+    // plan's money; it is weighed only for a reader who sees it.
     final venue = marketplace.categories
         .where((category) => category.slug == venueCategorySlug)
         .firstOrNull;
-    final hall = venue == null || finance == null
+    final hall = venue == null || finance == null || !finance.canViewMoney
         ? null
         : budgetItemForCategories(
             finance.categories,
@@ -146,8 +149,9 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
             .where((name) => name.isNotEmpty)
             .firstOrNull;
     final hallWhere = [
-      if (hallIntent?.hasBudget == true) 'ضمن بندك',
-      if (city != null) 'في $city',
+      if (hallIntent?.hasBudget == true)
+        aarastText.providersBudgetWithin(wedding),
+      if (city != null) aarastText.providersFirstHallsCity(city),
     ].join(' ');
 
     return ListView(
@@ -174,9 +178,11 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
             JourneyStartWay(
               key: const ValueKey('providers-first-halls'),
               icon: LucideIcons.building2,
-              title: context.say('قاعات لعرسك', 'صالات لعرسك'),
+              // The hall by the plan's side (LANGUAGE.md), the wedding in
+              // the reader's voice (NEW-968).
+              title: aarastText.providersFirstHalls(wedding, plan),
               subtitle: hallWhere.isEmpty
-                  ? context.say('كل القاعات في الدليل', 'كل الصالات في الدليل')
+                  ? aarastText.providersFirstHallsAll(plan)
                   : hallWhere,
               onTap: () async {
                 _leaveFirstVisit();

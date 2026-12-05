@@ -113,6 +113,66 @@ void main() {
     expect(explored, 1);
   });
 
+  // NEW-968: a helper working on محمد's providers read «خدمات عرسك» and
+  // «أضف بنود عرسك»; the hall is named by the plan («القاعة» in a groom's
+  // plan), not by the reader.
+  testWidgets('NEW-968 the board speaks of the plan\'s wedding to a '
+      'participant', (tester) async {
+    Future<void> pumpBoard(
+      JourneyProfile profile,
+      List<ProviderBoardRow> rows,
+    ) => tester.pumpWidget(
+      MaterialApp(
+        home: JourneyProfileScope(
+          profile: profile,
+          child: Scaffold(
+            body: ProviderBoardView(
+              rows: rows,
+              onOpen: (_) {},
+              onSearch: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    const row = ProviderBoardRow(
+      key: 'hall',
+      title: 'القاعة',
+      stage: 0,
+      detail: 'ما بدأت',
+    );
+    final helper = JourneyProfile.of(
+      planPersona: 'GROOM',
+      readerFeminine: true,
+      readerIsOwner: false,
+    );
+
+    await pumpBoard(helper, const [row]);
+    expect(find.text('خدمات العرس'), findsOneWidget);
+    await pumpBoard(helper, const []);
+    expect(find.text('لا خدمات في الخطة بعد'), findsOneWidget);
+    expect(
+      find.text(
+        'أضيفي بنود العرس في المال (القاعة، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('عرسك'), findsNothing);
+    expect(find.textContaining('خطتك'), findsNothing);
+
+    // The owner's own words stay.
+    await pumpBoard(JourneyProfile.groom, const [row]);
+    expect(find.text('خدمات عرسك'), findsOneWidget);
+    await pumpBoard(JourneyProfile.bride, const []);
+    expect(find.text('لا خدمات في خطتك بعد'), findsOneWidget);
+    expect(
+      find.text(
+        'أضيفي بنود عرسك في المال (الصالة، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».',
+      ),
+      findsOneWidget,
+    );
+  });
+
   test('the row icons are pictures only, for the bride\'s items too', () {
     expect(providerServiceIcon('البخور'), LucideIcons.flame);
     expect(providerServiceIcon('المزينة والنقاشة'), LucideIcons.sparkles);

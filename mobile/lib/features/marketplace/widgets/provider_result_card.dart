@@ -273,13 +273,13 @@ ProviderStatusLine? _status(
   // said «ضمن بندك» of the same provider.
   if (priceFitsItem(prices.min, budget.allocatedValue)) {
     return (
-      text: aarastText.providersBudgetWithin,
+      text: aarastText.providersBudgetWithin(wedding),
       icon: LucideIcons.checkCircle2,
       color: AarastV3Color.mint,
     );
   }
   return (
-    text: aarastText.providersBudgetAbove,
+    text: aarastText.providersBudgetAbove(wedding),
     icon: LucideIcons.trendingUp,
     color: AarastV3Color.brandAccentStrong,
   );

@@ -19,6 +19,19 @@ extension _ParticipantPlan on _ProviderMarketplaceScreenState {
     return planId;
   }
 
+  /// Whether the reader sets the plan's details, its place among them: the
+  /// owner, a plan kept on the phone, or a participant given that right.
+  /// NEW-968: «أين عرسك؟» sent every participant to a place they could not
+  /// set.
+  bool get _readerSetsPlan =>
+      _participantPlanId == null ||
+      context
+              .read<AccountContextController?>()
+              ?.selectedContext
+              ?.permissions
+              .canEditPlan ==
+          true;
+
   void _loadParticipantPlan() {
     final planId = _participantPlanId;
     if (planId == null) return;

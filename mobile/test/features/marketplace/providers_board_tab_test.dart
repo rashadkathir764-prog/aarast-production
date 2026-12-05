@@ -23,7 +23,9 @@ import 'package:aarast_mobile/features/onboarding/data/guest_onboarding_storage.
 import 'package:aarast_mobile/features/onboarding/models/guest_onboarding_draft.dart';
 import 'package:aarast_mobile/features/onboarding/models/wedding_location_draft.dart';
 import 'package:aarast_mobile/features/wedding_plans/data/wedding_plans_api.dart';
+import 'package:aarast_mobile/features/wedding_plans/models/plan_read_view.dart';
 import 'package:aarast_mobile/features/wedding_plans/models/wedding_plan.dart';
+import 'package:aarast_mobile/features/wedding_plans/providers/plan_read_view_provider.dart';
 import 'package:aarast_mobile/features/wedding_plans/providers/wedding_plans_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -141,6 +143,32 @@ QuoteRequest _terminalQuote(String id, String status) => QuoteRequest(
   status: status,
   lifecycleStatus: status,
 );
+
+/// NEW-968: the groom's brother helping with محمد's plan.
+final _participant = JourneyProfile.of(
+  planPersona: 'GROOM',
+  readerFeminine: false,
+  readerIsOwner: false,
+);
+
+/// His path in plan-1: he works on the providers; the money and the plan's
+/// details as the case says.
+AccountContext _helperPath({required bool seesMoney, bool editsPlan = false}) {
+  final json = accountContextJson(
+    role: AccountContextRole.contributor,
+    planId: 'plan-1',
+    persona: AccountContextPersona.groom,
+  );
+  final permissions = Map<String, dynamic>.from(json['permissions'] as Map)
+    ..['canManageProviders'] = true
+    ..['canEditPlan'] = editsPlan
+    ..['canViewMoney'] = seesMoney;
+  return AccountContext.fromJson({
+    ...json,
+    'permissions': permissions,
+    'memberRole': 'HELPER',
+  });
+}
 
 void main() {
   setUpAll(loadPreviewAppFonts);
@@ -570,6 +598,92 @@ void main() {
     expect(state.budgetIntents.single.allocatedAmount, '1500000');
     expect(state.budgetIntents.single.providerCategoryIds, ['cat-halls']);
     expect(find.byKey(const ValueKey('providers-tabs')), findsOneWidget);
+  });
+
+  // NEW-968 (the walk of every role, 2026-12-05): the groom's brother, who
+  // works on the providers of محمد's plan, read the owner's words there:
+  // «قاعات لعرسك», «ضمن بندك» of an item whose money he may not see, and
+  // «أين عرسك؟» that sends him to a place he cannot set.
+  testWidgets('NEW-968 a participant reads the providers tab as the plan\'s, '
+      'and the item\'s verdict only with the money right', (tester) async {
+    for (final seesMoney in [false, true]) {
+      final state = _FakeMarketplaceProvider();
+      final finance = _LoadedFinance(
+        items: const [
+          BudgetCategory(
+            id: 'item-hall',
+            weddingPlanId: 'plan-1',
+            name: 'القاعة',
+            allocatedAmount: '1500000',
+          ),
+        ],
+        seesMoney: seesMoney,
+      );
+
+      await _pump(
+        tester,
+        openRequests: true,
+        state,
+        finance: finance,
+        profile: _participant,
+        selected: _helperPath(seesMoney: seesMoney),
+        planBookings: const [],
+      );
+
+      expect(find.text('نبدأ بالقاعة'), findsOneWidget, reason: '$seesMoney');
+      expect(find.text('قاعات للعرس'), findsOneWidget, reason: '$seesMoney');
+      expect(
+        find.text(seesMoney ? 'ضمن بند العرس في صنعاء' : 'في صنعاء'),
+        findsOneWidget,
+        reason: '$seesMoney',
+      );
+      expect(find.textContaining('عرسك'), findsNothing, reason: '$seesMoney');
+      expect(find.textContaining('بندك'), findsNothing, reason: '$seesMoney');
+
+      // The plan's place is incomplete; it is the owner's to set.
+      await tester.tap(find.text('تصفّح الدليل'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('marketplace-location-prompt')),
+        findsNothing,
+        reason: '$seesMoney',
+      );
+      expect(find.textContaining('عرسك'), findsNothing, reason: '$seesMoney');
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('NEW-968 who sets the plan\'s details is asked for the '
+      'wedding\'s place, in his voice', (tester) async {
+    Future<void> openDirectory() async {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('providers-tabs')),
+          matching: find.text('الدليل'),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await _pump(tester, _FakeMarketplaceProvider());
+    await openDirectory();
+    expect(find.text('أين عرسك؟'), findsOneWidget);
+    expect(find.text('أكمل مكان العرس لنعرض مزوّدي مدينتك.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    await _pump(
+      tester,
+      _FakeMarketplaceProvider(),
+      profile: _participant,
+      selected: _helperPath(seesMoney: false, editsPlan: true),
+      planBookings: const [],
+    );
+    await openDirectory();
+    expect(find.text('أين العرس؟'), findsOneWidget);
+    expect(
+      find.text('أكمل مكان العرس لنعرض مزوّدي مدينة العرس.'),
+      findsOneWidget,
+    );
   });
 
   // RA-MO-19: a plan without an account opens «طلباتي» on x22 at once, and
@@ -1137,6 +1251,12 @@ Future<GoRouter> _pump(
   bool planReadFails = false,
   // A plan kept on the phone: no session, so no account (RA-MO-19).
   bool account = true,
+  // Who reads, as the app root sets it above the routes, and the path they
+  // opened (the owner's unless said).
+  JourneyProfile profile = JourneyProfile.groom,
+  AccountContext? selected,
+  // The plan's bookings as a participant reads them (D52), when given.
+  List<Map<String, dynamic>>? planBookings,
 }) async {
   final router = GoRouter(
     initialLocation: '/providers',
@@ -1218,10 +1338,9 @@ Future<GoRouter> _pump(
   final apiClient = ApiClient(tokenProvider: authStorage.readAccessToken);
   final authRepository = AuthRepository(apiClient, authStorage);
   final authController = _AuthedController(authRepository)..restoreSession();
-  final selectedAccountContext = accountContext(
-    role: AccountContextRole.owner,
-    planId: 'plan-1',
-  );
+  final selectedAccountContext =
+      selected ??
+      accountContext(role: AccountContextRole.owner, planId: 'plan-1');
   final accountContextController = AccountContextController(
     contextsApi: _StaticContextsGateway(selectedAccountContext),
     authStorage: authStorage,
@@ -1258,8 +1377,18 @@ Future<GoRouter> _pump(
         ChangeNotifierProvider<ProviderMarketplaceProvider>.value(value: state),
         if (finance != null)
           ChangeNotifierProvider<FinanceProvider>.value(value: finance),
+        if (planBookings != null)
+          ChangeNotifierProvider<PlanReadViewProvider>(
+            create: (_) =>
+                PlanReadViewProvider(weddingPlansApi: _PlanView(planBookings)),
+          ),
       ],
-      child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+      child: MaterialApp.router(
+        theme: AppTheme.light(),
+        routerConfig: router,
+        builder: (context, child) =>
+            JourneyProfileScope(profile: profile, child: child!),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -1305,17 +1434,48 @@ class _StaticContextsGateway implements AccountContextsGateway {
   Future<AccountContext> validateContext(String contextKey) async => context;
 }
 
+/// The plan's read view (D52) with these bookings.
+class _PlanView extends WeddingPlansApi {
+  _PlanView(this.bookings)
+    : super(ApiClient(tokenProvider: () async => 'test-token'));
+
+  final List<Map<String, dynamic>> bookings;
+
+  @override
+  Future<PlanReadView> getPlanReadView(String planId) async =>
+      PlanReadView.fromJson({
+        'weddingPlanId': planId,
+        'tasks': {'total': 0, 'done': 0, 'items': const []},
+        'guests': {
+          'total': 0,
+          'confirmed': 0,
+          'pending': 0,
+          'declined': 0,
+          'items': const [],
+        },
+        'bookings': {'items': bookings},
+      });
+}
+
 /// The plan's money, already loaded.
 class _LoadedFinance extends FinanceProvider {
   _LoadedFinance({
     this.items = const [],
     this.agreements = const [],
     this.loading = false,
+    this.seesMoney,
   }) : super(FinanceApi(ApiClient(tokenProvider: () async => 'test-token')));
 
   final List<BudgetCategory> items;
   final List<WeddingCost> agreements;
   final bool loading;
+
+  /// The reader's right to the plan's money: the owner's (both) unless the
+  /// case says a participant's.
+  final bool? seesMoney;
+
+  @override
+  bool get canViewMoney => seesMoney ?? true;
 
   @override
   String? get loadedPlanId => 'plan-1';
@@ -1324,7 +1484,7 @@ class _LoadedFinance extends FinanceProvider {
   bool get isLoading => loading;
 
   @override
-  bool get canManageMoney => true;
+  bool get canManageMoney => seesMoney ?? true;
 
   @override
   List<BudgetCategory> get categories => items;

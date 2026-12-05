@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../models/provider_board.dart';
+import 'provider_result_card.dart' show planSideOf;
 
 /// f01 «خدمات عرسك»: every service of the wedding and how far it got, with
-/// the one next step on each row.
+/// the one next step on each row. The wedding is the owner's «عرسك» and a
+/// participant's «العرس» (NEW-968).
 class ProviderBoardView extends StatelessWidget {
   const ProviderBoardView({
     required this.rows,
@@ -24,6 +27,7 @@ class ProviderBoardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wedding = context.journeyProfile.wedding;
     if (rows.isEmpty) {
       return JourneyBox(
         key: const ValueKey('provider-board-empty'),
@@ -31,14 +35,15 @@ class ProviderBoardView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'لا خدمات في خطتك بعد',
+              aarastText.providersBoardEmptyTitle(wedding),
               style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
             ),
             const SizedBox(height: AarastV3Space.x1),
             Text(
-              context.say(
-                'أضف بنود عرسك في المال (القاعة، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».',
-                'أضيفي بنود عرسك في المال (الصالة، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».',
+              aarastText.providersBoardEmptyHelp(
+                wedding,
+                context.gender,
+                aarastText.providersVenueItem(planSideOf(context)),
               ),
               style: JourneyType.of(
                 JourneyType.body,
@@ -75,7 +80,7 @@ class ProviderBoardView extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'خدمات عرسك',
+                  aarastText.providersBoardTitle(wedding),
                   style: JourneyType.of(
                     JourneyType.lead,
                     weight: JourneyType.bold,

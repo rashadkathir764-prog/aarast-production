@@ -339,11 +339,29 @@ abstract class AppText {
   /// **'رجوع'**
   String get providersBack;
 
+  /// Under providersBoardEmptyTitle: where the services come from.
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{{gender, select, female{أضيفي بنود عرسك في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».} other{أضف بنود عرسك في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».}}} other{{gender, select, female{أضيفي بنود العرس في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».} other{أضف بنود العرس في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».}}}}'**
+  String providersBoardEmptyHelp(String wedding, String gender, String venue);
+
+  /// f01 with no service yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{لا خدمات في خطتك بعد} other{لا خدمات في الخطة بعد}}'**
+  String providersBoardEmptyTitle(String wedding);
+
+  /// f01, the title over the plan's services on «طلباتي». NEW-968: the owner's wedding to the owner, the wedding to a participant.
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{خدمات عرسك} other{خدمات العرس}}'**
+  String providersBoardTitle(String wedding);
+
   /// The same: his lowest price is over the item's amount.
   ///
   /// In ar, this message translates to:
-  /// **'أعلى من بندك'**
-  String get providersBudgetAbove;
+  /// **'{wedding, select, own{أعلى من بندك} other{أعلى من بند العرس}}'**
+  String providersBudgetAbove(String wedding);
 
   /// Tooltip of the × on the money item's line.
   ///
@@ -363,11 +381,11 @@ abstract class AppText {
   /// **'حسب بند {item}: {amount}'**
   String providersBudgetLineAmount(String item, String amount);
 
-  /// A card's status line when the list came from a money item: his lowest price in riyals does not pass the item's amount (the rule his page reads too, priceFitsItem).
+  /// A card's status line when the list came from a money item: his lowest price in riyals does not pass the item's amount (the rule his page reads too, priceFitsItem). NEW-968: the owner's item to the owner, the wedding's to a participant.
   ///
   /// In ar, this message translates to:
-  /// **'ضمن بندك'**
-  String get providersBudgetWithin;
+  /// **'{wedding, select, own{ضمن بندك} other{ضمن بند العرس}}'**
+  String providersBudgetWithin(String wedding);
 
   /// The main button of an unclaimed listing's page: calls his number.
   ///
@@ -392,6 +410,18 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'{name} ({count})'**
   String providersChipWithCount(String name, int count);
+
+  /// f04, under the offers before one is chosen: what choosing does.
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{{gender, select, female{حين تختارين، تطلبين منهم حجز يوم عرسك، وحين تطلبين الحجز يدخل السعر في المال.} other{حين تختار، تطلب منهم حجز يوم عرسك، وحين تطلب الحجز يدخل السعر في المال.}}} other{{gender, select, female{حين تختارين، تطلبين منهم حجز يوم العرس، وحين تطلبين الحجز يدخل السعر في المال.} other{حين تختار، تطلب منهم حجز يوم العرس، وحين تطلب الحجز يدخل السعر في المال.}}}}'**
+  String providersChooseNote(String wedding, String gender);
+
+  /// f04, the chosen offer before its booking is asked for.
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{{gender, select, female{بقي أن تطلبي منهم حجز يوم عرسك} other{بقي أن تطلب منهم حجز يوم عرسك}}} other{{gender, select, female{بقي أن تطلبي منهم حجز يوم العرس} other{بقي أن تطلب منهم حجز يوم العرس}}}}'**
+  String providersChosenAskDay(String wedding, String gender);
 
   /// The favourites' button: opens the two picked providers side by side.
   ///
@@ -639,6 +669,24 @@ abstract class AppText {
   /// **'التصفية'**
   String get providersFilterTitle;
 
+  /// x22, the way to the halls. The hall named by the plan's side; the wedding the owner's to the owner, the wedding to a participant (NEW-968).
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{{plan, select, bride{صالات لعرسك} other{قاعات لعرسك}}} other{{plan, select, bride{صالات للعرس} other{قاعات للعرس}}}}'**
+  String providersFirstHalls(String wedding, String plan);
+
+  /// x22, under providersFirstHalls when the plan has no city and no item amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan, select, bride{كل الصالات في الدليل} other{كل القاعات في الدليل}}'**
+  String providersFirstHallsAll(String plan);
+
+  /// x22, under providersFirstHalls, after providersBudgetWithin when the item fits: the plan's city.
+  ///
+  /// In ar, this message translates to:
+  /// **'في {city}'**
+  String providersFirstHallsCity(String city);
+
   /// The main button while a request waits for his answer: opens its conversation.
   ///
   /// In ar, this message translates to:
@@ -723,11 +771,11 @@ abstract class AppText {
   /// **'لم تصل بقية القائمة.'**
   String get providersLoadMoreFailed;
 
-  /// Line under providersLocationTitle.
+  /// Line under providersLocationTitle, to whoever sets the plan's details (NEW-968: the city is the wedding's to a participant).
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينتك.} other{أكمل مكان العرس لنعرض مزوّدي مدينتك.}}'**
-  String providersLocationBody(String gender);
+  /// **'{wedding, select, own{{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينتك.} other{أكمل مكان العرس لنعرض مزوّدي مدينتك.}}} other{{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينة العرس.} other{أكمل مكان العرس لنعرض مزوّدي مدينة العرس.}}}}'**
+  String providersLocationBody(String wedding, String gender);
 
   /// Row above the list when the plan's place is incomplete: opens the plan's details.
   ///
@@ -810,8 +858,8 @@ abstract class AppText {
   /// The page's price line when his lowest riyal price fits the plan's item for his kind.
   ///
   /// In ar, this message translates to:
-  /// **'{price} · ضمن بندك'**
-  String providersPriceWithinItem(String price);
+  /// **'{wedding, select, own{{price} · ضمن بندك} other{{price} · ضمن بند العرس}}'**
+  String providersPriceWithinItem(String wedding, String price);
 
   /// What a screen reader says for «★ 4.8 (63)».
   ///
@@ -1106,6 +1154,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'لا يستقبل طلبات العروض بعد'**
   String get providersUnclaimedLine;
+
+  /// The hall as a plan's item: «القاعة» in a groom's plan, «الصالة» in a bride's (LANGUAGE.md: by the plan's side, not the reader).
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan, select, bride{الصالة} other{القاعة}}'**
+  String providersVenueItem(String plan);
 
   /// The venue category's name in the plan's word, wherever a category is named (chips, shelves, cards).
   ///

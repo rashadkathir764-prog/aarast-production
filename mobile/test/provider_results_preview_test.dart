@@ -156,7 +156,7 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
     // The whole row opens the details; the city is its own line.
     expect(find.text('صنعاء'), findsOneWidget);
-    expect(find.text(aarastText.providersBudgetWithin), findsOneWidget);
+    expect(find.text(aarastText.providersBudgetWithin('own')), findsOneWidget);
     final card = tester.getRect(find.byKey(const Key('compact-vendor-card')));
     expect(card.left, greaterThanOrEqualTo(0));
     expect(card.right, lessThanOrEqualTo(320));

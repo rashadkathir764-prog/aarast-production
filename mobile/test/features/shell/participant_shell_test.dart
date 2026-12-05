@@ -174,7 +174,10 @@ void main() {
       await _openTab(tester, 'المزوّدون');
       expect(find.byType(ParticipantProvidersScreen), findsOneWidget);
       expect(find.byType(ParticipantLockedScreen), findsNothing);
-      expect(find.text(facts('عرس محمد · للاطلاع فقط')), findsOneWidget);
+      // NEW-963: the viewer's one name, as his membership says it; it
+      // read «للاطلاع فقط», a second name for the same state.
+      expect(find.text(facts('عرس محمد · تشاهد فقط')), findsOneWidget);
+      expect(find.textContaining('للاطلاع فقط'), findsNothing);
       // NEW-967: the bookings read here are those made in the app; one
       // made outside it lives in the owner's money, which the participant
       // does not read (D52). The note says so instead of «everyone booked».
@@ -592,7 +595,7 @@ void main() {
     expect(find.text('أكّدت'), findsOneWidget);
 
     await _openTab(tester, 'المزوّدون');
-    expect(find.text(facts('عرس سلمى · للاطلاع فقط')), findsOneWidget);
+    expect(find.text(facts('عرس سلمى · تشاهدين فقط')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -664,7 +667,7 @@ void main() {
     expect(find.text('أكّدت'), findsOneWidget);
 
     await _openTab(tester, 'المزوّدون');
-    expect(find.text(facts('عرس سلمى · للاطلاع فقط')), findsOneWidget);
+    expect(find.text(facts('عرس سلمى · تشاهد فقط')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

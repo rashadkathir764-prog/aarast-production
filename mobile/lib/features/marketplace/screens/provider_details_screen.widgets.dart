@@ -39,10 +39,16 @@ extension _ProviderPageReads on _ProviderDetailsScreenState {
     String? planId,
   ) {
     final finance = context.read<FinanceProvider?>();
-    if (planId == null || finance?.loadedPlanId != planId) return false;
+    // NEW-968 (D52): the item's amount is weighed only for a reader who sees
+    // the plan's money.
+    if (planId == null ||
+        finance?.loadedPlanId != planId ||
+        !finance!.canViewMoney) {
+      return false;
+    }
     // G40: the item his offers land in, as the server lists it.
     final item = budgetItemForCategories(
-      finance!.categories,
+      finance.categories,
       (item) => finance.providerCategoryIdsFor(item.id),
       [
         provider.primaryCategory?.id ?? provider.primaryCategoryId,

@@ -398,9 +398,9 @@ class _ChosenCard extends StatelessWidget {
       'CANCELLED' => 'أُلغي الحجز',
       // B-42: the request waited while his account was stopped.
       'EXPIRED' => 'انتهى طلب الحجز، المزوّد موقوف مؤقتًا',
-      _ => context.say(
-        'بقي أن تطلب منهم حجز يوم عرسك',
-        'بقي أن تطلبي منهم حجز يوم عرسك',
+      _ => aarastText.providersChosenAskDay(
+        context.journeyProfile.wedding,
+        context.gender,
       ),
     };
     final amount = offerAmountLabel(quote.acceptedOffer);

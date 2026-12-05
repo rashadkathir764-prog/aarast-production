@@ -243,14 +243,32 @@ void main() {
       ),
     ).status?.text;
 
-    expect(status('500000'), aarastText.providersBudgetWithin);
-    expect(status('1000000'), aarastText.providersBudgetWithin);
+    expect(status('500000'), aarastText.providersBudgetWithin('own'));
+    expect(status('1000000'), aarastText.providersBudgetWithin('own'));
     // Ten percent over the item is over it.
-    expect(status('1100000'), aarastText.providersBudgetAbove);
+    expect(status('1100000'), aarastText.providersBudgetAbove('own'));
     expect(priceFitsItem(1000000, 1000000), isTrue);
     expect(priceFitsItem(1000001, 1000000), isFalse);
     // An item with no amount fits nothing: nothing is said.
     expect(priceFitsItem(100, 0), isFalse);
+  });
+
+  // NEW-968: a participant who sees the plan's money read «ضمن بندك» of the
+  // owner's item.
+  test('NEW-968 the item is the wedding\'s to a participant', () {
+    String? status(String price) => providerCardFacts(
+      _provider(minPrice: price),
+      bridePlan: false,
+      now: _now,
+      wedding: 'other',
+      budget: const ProviderBudgetMatchIntent(
+        budgetCategoryName: 'القاعة',
+        allocatedAmount: '1000000',
+      ),
+    ).status?.text;
+
+    expect(status('500000'), 'ضمن بند العرس');
+    expect(status('1100000'), 'أعلى من بند العرس');
   });
 
   // The real app (bride walk, 2026-11-28): the hall she booked herself read

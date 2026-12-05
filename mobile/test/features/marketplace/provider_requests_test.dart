@@ -643,6 +643,31 @@ void main() {
     },
   );
 
+  // NEW-968: a helper working on محمد's providers read «يوم عرسك» of a
+  // wedding that is not his.
+  testWidgets('NEW-968 a participant is told of the wedding\'s day, not '
+      '«يوم عرسك»', (tester) async {
+    final participant = JourneyProfile.of(
+      planPersona: 'GROOM',
+      readerFeminine: false,
+      readerIsOwner: false,
+    );
+    await _pump(tester, [
+      _offer('q1', 'ضوء صنعاء', '550000'),
+    ], profile: participant);
+    expect(
+      find.text(
+        'حين تختار، تطلب منهم حجز يوم العرس، وحين تطلب الحجز يدخل السعر في المال.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('عرسك'), findsNothing);
+
+    await _pump(tester, [_accepted()], profile: participant);
+    expect(find.text('بقي أن تطلب منهم حجز يوم العرس'), findsOneWidget);
+    expect(find.textContaining('عرسك'), findsNothing);
+  });
+
   testWidgets('the chosen provider: book, see the cost in money', (
     tester,
   ) async {

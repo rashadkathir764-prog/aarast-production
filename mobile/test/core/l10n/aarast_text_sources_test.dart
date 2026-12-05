@@ -58,7 +58,10 @@ const _dataFiles = {
 /// 2026-12-05 (NEW-963): a membership's one name moved to account.arb
 /// (`accountMemberName`, `accountMemberYou`), and the role words each entry
 /// typed for itself left with it.
-const _literalsLeft = 7233;
+/// 2026-12-05 (NEW-968): the providers tab's words of the wedding and its
+/// item, said in the reader's voice, moved to providers.arb; «للاطلاع فقط»
+/// gave way to the viewer's one name.
+const _literalsLeft = 7218;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

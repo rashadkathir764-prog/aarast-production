@@ -25,7 +25,17 @@ class _MahrStep extends StatelessWidget {
     required this.onNext,
     required this.onSkip,
     required this.onBack,
+    required this.deferredController,
+    required this.deferredDueDate,
+    required this.onPickDeferredDueDate,
+    required this.deferredError,
   });
+
+  /// D171, D174-2 (B5): «منه مؤخّر» and its optional day.
+  final TextEditingController deferredController;
+  final DateTime? deferredDueDate;
+  final VoidCallback onPickDeferredDueDate;
+  final String? deferredError;
 
   final bool bride;
   final TextEditingController totalController;
@@ -102,6 +112,10 @@ class _MahrStep extends StatelessWidget {
           onPickDueDate: onPickDueDate,
           onChanged: onChanged,
           settledError: settledError,
+          deferredController: deferredController,
+          deferredDueDate: deferredDueDate,
+          onPickDeferredDueDate: onPickDeferredDueDate,
+          deferredError: deferredError,
         ),
         // A reminder needs a day to remind of, and an account to send
         // it to: before the account it is a promise kept on saving.

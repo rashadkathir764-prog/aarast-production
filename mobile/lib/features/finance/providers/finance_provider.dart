@@ -526,24 +526,36 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
 
   /// a06 (b01's mahr step): records the plan's mahr on the server, then
   /// reads the money again (the groom's agreement is a new item with its
-  /// payment and its date; the bride's is in «من وين»).
+  /// payment and its date; the bride's is in «من وين»). B5: without a
+  /// connection it waits on the phone, and [mahrKeptOnPhone] says so.
   Future<bool> recordMahr({
     required String planId,
     required String total,
     required String settled,
     DateTime? remainingDueDate,
+    String? deferredAmount,
+    DateTime? deferredDueDate,
   }) {
+    mahrKeptOnPhone = false;
     return _submit(
       planId,
-      () => _api.recordMahr(
-        planId,
-        total: total,
-        settled: settled,
-        remainingDueDate: remainingDueDate,
-      ),
+      () async {
+        final summary = await _api.recordMahr(
+          planId,
+          total: total,
+          settled: settled,
+          remainingDueDate: remainingDueDate,
+          deferredAmount: deferredAmount,
+          deferredDueDate: deferredDueDate,
+        );
+        mahrKeptOnPhone = summary == null;
+      },
       refresh: () => _reloadData(planId),
     );
   }
+
+  /// The last [recordMahr] was kept on the phone, to be sent (D85, B5).
+  bool mahrKeptOnPhone = false;
 
   Future<String?> createCategory({
     required String planId,

@@ -99,6 +99,10 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
   final _mahrTotalController = TextEditingController();
   final _mahrSettledController = TextEditingController();
   DateTime? _mahrDueDate;
+  // D171, D174-2 (B5): «منه مؤخّر» and its optional day.
+  final _mahrDeferredController = TextEditingController();
+  DateTime? _mahrDeferredDueDate;
+  String? _mahrDeferredError;
 
   /// «أكثر من المهر نفسه» belongs under the settled field, as on c-mahr.
   String? _mahrSettledError;
@@ -163,6 +167,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
     _budgetController.dispose();
     _mahrTotalController.dispose();
     _mahrSettledController.dispose();
+    _mahrDeferredController.dispose();
     super.dispose();
   }
 
@@ -171,10 +176,13 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
     final total = MahrFields.amountOf(_mahrTotalController);
     if (total == null || total <= 0) return null;
     final settled = MahrFields.amountOf(_mahrSettledController) ?? 0;
+    final deferred = MahrFields.amountOf(_mahrDeferredController) ?? 0;
     return DraftMahr(
       total: '$total',
       settled: '$settled',
-      remainingDueDate: settled < total ? _mahrDueDate : null,
+      remainingDueDate: settled + deferred < total ? _mahrDueDate : null,
+      deferredAmount: deferred > 0 ? '$deferred' : null,
+      deferredDueDate: deferred > 0 ? _mahrDeferredDueDate : null,
     );
   }
 
@@ -215,6 +223,11 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
       setState(() => _mahrSettledError = 'أكثر من المهر نفسه');
       return;
     }
+    // The server's rule: the deferred part within what was not handed over.
+    if ((MahrFields.amountOf(_mahrDeferredController) ?? 0) > total - settled) {
+      setState(() => _mahrDeferredError = context.text.mahrDeferredTooMuch);
+      return;
+    }
     // D114: typed with the keyboard up, the choice sat under it and this
     // press left the step without it; the first press brings it into view.
     if (_asksMahrInBudget && !_mahrChoiceSeen) {
@@ -233,8 +246,21 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
   void _skipMahr() {
     _mahrTotalController.clear();
     _mahrSettledController.clear();
+    _mahrDeferredController.clear();
     _mahrDueDate = null;
+    _mahrDeferredDueDate = null;
     _toReady();
+  }
+
+  Future<void> _pickMahrDeferredDueDate() async {
+    final picked = await pickMahrDueDate(
+      context,
+      _mahrDeferredDueDate,
+      accent: _profile.accent,
+    );
+    if (picked != null && mounted) {
+      setState(() => _mahrDeferredDueDate = picked);
+    }
   }
 
   Future<void> _pickMahrDueDate() async {
@@ -558,6 +584,10 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
         _mahrTotalController.text = formatMoneyInputValue(mahr.total);
         _mahrSettledController.text = formatMoneyInputValue(mahr.settled);
         _mahrDueDate = mahr.remainingDueDate;
+        if (mahr.deferredAmount case final deferred?) {
+          _mahrDeferredController.text = formatMoneyInputValue(deferred);
+        }
+        _mahrDeferredDueDate = mahr.deferredDueDate;
       }
       _mahrInBudget = draft.budgetIncludesMahr ?? false;
     });
@@ -914,8 +944,15 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
         settledController: _mahrSettledController,
         dueDate: _mahrDueDate,
         onPickDueDate: _pickMahrDueDate,
-        onChanged: () => setState(() => _mahrSettledError = null),
+        onChanged: () => setState(() {
+          _mahrSettledError = null;
+          _mahrDeferredError = null;
+        }),
         settledError: _mahrSettledError,
+        deferredController: _mahrDeferredController,
+        deferredDueDate: _mahrDeferredDueDate,
+        onPickDeferredDueDate: _pickMahrDeferredDueDate,
+        deferredError: _mahrDeferredError,
         remindsOfRest:
             _persona != GuestPersona.bride &&
             _mahrDueDate != null &&
@@ -960,8 +997,14 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
 
   JourneyProfile get _profile => JourneyProfile.fromPersona(_personaCode);
 
+  /// What is left of the advance: the deferred part has its own day.
   int get _mahrRemaining =>
-      MahrFields.remainingOf(_mahrTotalController, _mahrSettledController) ?? 0;
+      MahrFields.advanceLeftOf(
+        _mahrTotalController,
+        _mahrSettledController,
+        _mahrDeferredController,
+      ) ??
+      0;
 
   String _readySubtitle() {
     final parts = <String>[_planTitle, ?_city];
@@ -986,7 +1029,10 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
     }
     final mahr = MahrFields.amountOf(_mahrTotalController);
     if (mahr != null && mahr > 0) {
-      final rest = _mahrRemaining;
+      // All that is left of it, the deferred part's included.
+      final rest =
+          MahrFields.remainingOf(_mahrTotalController, _mahrSettledController) ??
+          0;
       parts.add(
         rest > 0
             ? 'المهر ${mahrWords(mahr)}، الباقي ${mahrWords(rest)}'

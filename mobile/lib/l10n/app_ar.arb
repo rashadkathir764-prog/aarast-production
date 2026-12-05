@@ -278,6 +278,55 @@
   "@moneyNothingDueByWedding": {
     "description": "D174 (docs/project/money/MODEL.md R3): the money's verdict NOTHING_DUE_BY_WEDDING: nothing is on the owner before the wedding day, something is after it (the deferred mahr, a loan's repayment). The same words in both forms."
   },
+  "mahrAdvanceDueLabel": "{side, select, receives{موعد استلام باقي المقدّم} other{موعد تسليم باقي المقدّم}}",
+  "@mahrAdvanceDueLabel": {
+    "description": "With a deferred part, the day the rest of the advance is handed over (pays) or received (receives).",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "description": "pays or receives."
+      }
+    }
+  },
+  "mahrAdvanceLeft": "باقي المقدّم {amount}",
+  "@mahrAdvanceLeft": {
+    "description": "Beside the mahr in words, with a deferred part: what is left of the advance.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mahrDeferredDueLabel": "موعد المؤخّر",
+  "@mahrDeferredDueLabel": {
+    "description": "The deferred part's optional day."
+  },
+  "mahrDeferredHelper": "ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.",
+  "@mahrDeferredHelper": {
+    "description": "Under the deferred part's field: what it is, and that it may stay empty."
+  },
+  "mahrDeferredLabel": "منه مؤخّر",
+  "@mahrDeferredLabel": {
+    "description": "a06 (B5, D171): the field of the mahr's deferred part."
+  },
+  "mahrDeferredNoDay": "{gender, select, female{بلا موعد، أو اختاري اليوم} other{بلا موعد، أو اختر اليوم}}",
+  "@mahrDeferredNoDay": {
+    "description": "The deferred part's day before one is picked: none is fine.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "mahrDeferredTooMuch": "أكثر من الباقي من المهر",
+  "@mahrDeferredTooMuch": {
+    "description": "The deferred part's error: more than the mahr less what was handed over (the server's rule)."
+  },
+  "mahrSavedOnPhone": "حُفظ على الجوال، ويُرسل حين يعود الاتصال.",
+  "@mahrSavedOnPhone": {
+    "description": "The mahr saved without a connection, queued (D85, B5)."
+  },
   "moneyAfterWeddingShort": "وبعد العرس يصير النقص {amount} في {day}",
   "@moneyAfterWeddingShort": {
     "description": "MODEL R3: when the walk after the wedding falls deeper than before it; the amount is cumulative, with the day of its deepest point.",

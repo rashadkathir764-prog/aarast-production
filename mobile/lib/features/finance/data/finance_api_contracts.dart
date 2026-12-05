@@ -10,6 +10,8 @@ class LocalFinancePlanContext {
     this.mahrTotal,
     this.mahrSettled,
     this.mahrDueDate,
+    this.mahrDeferred,
+    this.mahrDeferredDueDate,
     this.budgetIncludesMahr,
     this.weddingDate,
   });
@@ -32,6 +34,10 @@ class LocalFinancePlanContext {
   final String? mahrTotal;
   final String? mahrSettled;
   final DateTime? mahrDueDate;
+
+  /// D171, D174-2 (B5): «منه مؤخّر» in a06, its amount and optional day.
+  final String? mahrDeferred;
+  final DateTime? mahrDeferredDueDate;
 
   /// GROOM, BRIDE or HELPER: whose side of the mahr it is and whose money
   /// pays (D59), as the server reads the plan's persona.

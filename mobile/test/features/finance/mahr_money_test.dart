@@ -530,7 +530,77 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(api.recorded, [(total: '3000000', settled: '2000000')]);
+      expect(api.deferredSent.single.amount, isNull);
       expect(find.text('الرئيسية'), findsOneWidget);
+    });
+
+    Future<void> type(WidgetTester tester, String key, String value) async {
+      final field = find.byKey(ValueKey(key));
+      await tester.ensureVisible(field);
+      await tester.enterText(
+        find.descendant(of: field, matching: find.byType(EditableText)),
+        value,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    // BUILD_PLAN B5 (D171, D174-2): «منه مؤخّر» with no day.
+    testWidgets('mahr form saves the deferred part', (tester) async {
+      final api = await _pumpMahr(tester, JourneyProfile.groom);
+      await type(tester, 'mahr-total', '2500000');
+      await type(tester, 'mahr-settled', '1100000');
+      await type(tester, 'mahr-deferred', '1000000');
+      // The rest of the advance, the deferred part apart.
+      expect(find.text('باقي المقدّم 400,000'), findsOneWidget);
+      expect(find.text('موعد تسليم باقي المقدّم'), findsOneWidget);
+      expect(find.text('موعد المؤخّر'), findsOneWidget);
+      expect(find.text('بلا موعد، أو اختر اليوم'), findsOneWidget);
+
+      await tester.tap(find.text('حفظ المهر'));
+      await tester.pumpAndSettle();
+      expect(api.recorded, [(total: '2500000', settled: '1100000')]);
+      expect(api.deferredSent.single.amount, '1000000');
+      expect(api.deferredSent.single.dueDate, isNull);
+    });
+
+    testWidgets('a deferred part over what is left is refused before sending', (
+      tester,
+    ) async {
+      final api = await _pumpMahr(tester, JourneyProfile.groom);
+      await type(tester, 'mahr-total', '2500000');
+      await type(tester, 'mahr-settled', '1100000');
+      await type(tester, 'mahr-deferred', '2000000');
+      await tester.tap(find.text('حفظ المهر'));
+      await tester.pumpAndSettle();
+      expect(find.text('أكثر من الباقي من المهر'), findsOneWidget);
+      expect(api.recorded, isEmpty);
+    });
+
+    // B5 (D85): without a connection the mahr waits on the phone, said so.
+    testWidgets('mahr saves offline', (tester) async {
+      final api = _Api()..keptOnPhone = true;
+      await _pumpMahr(tester, JourneyProfile.groom, withApi: api);
+      await type(tester, 'mahr-total', '2500000');
+      await tester.tap(find.text('حفظ المهر'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        find.text('حُفظ على الجوال، ويُرسل حين يعود الاتصال.'),
+        findsOneWidget,
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      expect(api.recorded, [(total: '2500000', settled: '0')]);
+      expect(find.text('الرئيسية'), findsOneWidget);
+    });
+
+    testWidgets('mahr form at 320 / 1.3', (tester) async {
+      await _pumpMahr(tester, JourneyProfile.bride, width: 320, textScale: 1.3);
+      await type(tester, 'mahr-total', '2500000');
+      await type(tester, 'mahr-settled', '1100000');
+      await type(tester, 'mahr-deferred', '1000000');
+      expect(find.text('موعد استلام باقي المقدّم'), findsOneWidget);
+      expect(find.text('بلا موعد، أو اختاري اليوم'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     // RA-MO-334: the field's suffix says «ر.ي» and the words under it said
@@ -813,11 +883,13 @@ class _KeptItemApi extends _Api {
   }
 
   @override
-  Future<MoneySummary> recordMahr(
+  Future<MoneySummary?> recordMahr(
     String planId, {
     required String total,
     required String settled,
     DateTime? remainingDueDate,
+    String? deferredAmount,
+    DateTime? deferredDueDate,
   }) async {
     readsAtRefusal = summaryReads;
     throw const ApiException(
@@ -834,8 +906,10 @@ Future<_Api> _pumpMahr(
   _Api? withApi,
   String planId = 'plan-1',
   GuestOnboardingStorage? draft,
+  double width = 390,
+  double textScale = 1,
 }) async {
-  tester.view.physicalSize = const Size(390, 1400);
+  tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final api = withApi ?? _Api();
@@ -863,8 +937,12 @@ Future<_Api> _pumpMahr(
       ],
       child: MaterialApp.router(
         routerConfig: router,
-        builder: (context, child) =>
-            JourneyProfileScope(profile: profile, child: child!),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: JourneyProfileScope(profile: profile, child: child!),
+        ),
       ),
     ),
   );
@@ -1030,15 +1108,25 @@ class _Api extends FinanceApi {
   );
 
   @override
-  Future<MoneySummary> recordMahr(
+  Future<MoneySummary?> recordMahr(
     String planId, {
     required String total,
     required String settled,
     DateTime? remainingDueDate,
+    String? deferredAmount,
+    DateTime? deferredDueDate,
   }) async {
     recorded.add((total: total, settled: settled));
+    deferredSent.add((amount: deferredAmount, dueDate: deferredDueDate));
+    if (keptOnPhone) return null;
     return getMoneySummary(planId);
   }
+
+  /// B5: the deferred part each record sent.
+  final deferredSent = <({String? amount, DateTime? dueDate})>[];
+
+  /// B5: the record waits on the phone (no connection).
+  bool keptOnPhone = false;
 
   @override
   Future<List<BudgetCategory>> getBudgetCategories(String planId) async => [

@@ -321,6 +321,54 @@ abstract class AppText {
   /// **'لا شيء عليك حتى العرس'**
   String get moneyNothingDueByWedding;
 
+  /// With a deferred part, the day the rest of the advance is handed over (pays) or received (receives).
+  ///
+  /// In ar, this message translates to:
+  /// **'{side, select, receives{موعد استلام باقي المقدّم} other{موعد تسليم باقي المقدّم}}'**
+  String mahrAdvanceDueLabel(String side);
+
+  /// Beside the mahr in words, with a deferred part: what is left of the advance.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي المقدّم {amount}'**
+  String mahrAdvanceLeft(String amount);
+
+  /// The deferred part's optional day.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد المؤخّر'**
+  String get mahrDeferredDueLabel;
+
+  /// Under the deferred part's field: what it is, and that it may stay empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.'**
+  String get mahrDeferredHelper;
+
+  /// a06 (B5, D171): the field of the mahr's deferred part.
+  ///
+  /// In ar, this message translates to:
+  /// **'منه مؤخّر'**
+  String get mahrDeferredLabel;
+
+  /// The deferred part's day before one is picked: none is fine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{بلا موعد، أو اختاري اليوم} other{بلا موعد، أو اختر اليوم}}'**
+  String mahrDeferredNoDay(String gender);
+
+  /// The deferred part's error: more than the mahr less what was handed over (the server's rule).
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر من الباقي من المهر'**
+  String get mahrDeferredTooMuch;
+
+  /// The mahr saved without a connection, queued (D85, B5).
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ على الجوال، ويُرسل حين يعود الاتصال.'**
+  String get mahrSavedOnPhone;
+
   /// MODEL R3: when the walk after the wedding falls deeper than before it; the amount is cumulative, with the day of its deepest point.
   ///
   /// In ar, this message translates to:

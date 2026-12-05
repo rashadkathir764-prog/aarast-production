@@ -287,6 +287,45 @@ class AppTextAr extends AppText {
   String get moneyNothingDueByWedding => 'لا شيء عليك حتى العرس';
 
   @override
+  String mahrAdvanceDueLabel(String side) {
+    String _temp0 = intl.Intl.selectLogic(side, {
+      'receives': 'موعد استلام باقي المقدّم',
+      'other': 'موعد تسليم باقي المقدّم',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String mahrAdvanceLeft(String amount) {
+    return 'باقي المقدّم $amount';
+  }
+
+  @override
+  String get mahrDeferredDueLabel => 'موعد المؤخّر';
+
+  @override
+  String get mahrDeferredHelper =>
+      'ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.';
+
+  @override
+  String get mahrDeferredLabel => 'منه مؤخّر';
+
+  @override
+  String mahrDeferredNoDay(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'بلا موعد، أو اختاري اليوم',
+      'other': 'بلا موعد، أو اختر اليوم',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get mahrDeferredTooMuch => 'أكثر من الباقي من المهر';
+
+  @override
+  String get mahrSavedOnPhone => 'حُفظ على الجوال، ويُرسل حين يعود الاتصال.';
+
+  @override
   String moneyAfterWeddingShort(String amount, String day) {
     return 'وبعد العرس يصير النقص $amount في $day';
   }

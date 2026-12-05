@@ -349,6 +349,8 @@ Future<void> _bootstrapApplication(ObservabilityConfig observability) async {
         mahrTotal: draft.mahr?.total,
         mahrSettled: draft.mahr?.settled,
         mahrDueDate: draft.mahr?.remainingDueDate,
+        mahrDeferred: draft.mahr?.deferredAmount,
+        mahrDeferredDueDate: draft.mahr?.deferredDueDate,
         budgetIncludesMahr: draft.budgetIncludesMahr,
         weddingDate: draft.weddingDate,
       );

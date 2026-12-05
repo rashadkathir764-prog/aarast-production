@@ -74,6 +74,8 @@ const _dataFiles = {
 /// كاملة», «يحتاج انتباهك», the late card and the old budget box left.
 /// 2026-12-06 (D174 B9): «من أين» reads «معك» from the server; the phone's
 /// own sum and its «صرفت منه» line left.
+/// 2026-12-06 (D174 B5): the mahr's «needs a connection» reason left (it
+/// waits on the phone now); its deferred part's words are in money_tab.arb.
 const _literalsLeft = 7209;
 
 void main() {

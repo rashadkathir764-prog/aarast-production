@@ -93,6 +93,8 @@
     'task',
     'budget_category',
     'money_budget',
+    // B5 (D85): a06's mahr, kept on the phone until the server answers.
+    'mahr',
     'cost',
     'cost_payment',
     'payment_schedule',

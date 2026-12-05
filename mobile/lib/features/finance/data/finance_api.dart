@@ -137,28 +137,45 @@ class FinanceApi extends _FinanceApiCore
   /// once; the server files it as the groom's agreement with the bride's
   /// family or the bride's money coming in (C1) and answers with the
   /// summary. A plan kept on the phone carries it in its draft instead.
-  Future<MoneySummary> recordMahr(
+  ///
+  /// Changed on purpose (BUILD_PLAN B5, D85): without a connection the mahr
+  /// is kept on the phone and sent with the first answer, under the request
+  /// id of its first try (it was refused before, RA-MO-173); null then. With
+  /// [deferredAmount], its deferred part and optional day (D171).
+  Future<MoneySummary?> recordMahr(
     String planId, {
     required String total,
     required String settled,
     DateTime? remainingDueDate,
+    String? deferredAmount,
+    DateTime? deferredDueDate,
   }) async {
-    // A write is sent once with its request id (retries reconcile). The
-    // server files it and answers with the whole money picture, so it does
-    // not wait on the phone; without the network the failure says why
-    // (RA-MO-173, D85).
-    final json = await OfflineWrites(_apiClient, _offline).serverOnly(
-      reason: 'المهر يُحسب مع مالك كله، فيحتاج اتصالًا.',
+    final payload = <String, dynamic>{
+      'total': total,
+      'settled': settled,
+      if (remainingDueDate != null)
+        'remainingDueDate': planDayToJson(remainingDueDate),
+      if (deferredAmount != null)
+        'deferred': {
+          'amount': deferredAmount,
+          'dueDate': deferredDueDate == null
+              ? null
+              : planDayToJson(deferredDueDate),
+        },
+    };
+    final localId = 'mahr:$planId';
+    final json = await OfflineWrites(_apiClient, _offline).queued(
+      entityType: 'mahr',
+      operation: 'create',
       method: 'POST',
-      path: '/api/v1/wedding-plans/$planId/mahr',
-      body: {
-        'total': total,
-        'settled': settled,
-        if (remainingDueDate != null)
-          'remainingDueDate': planDayToJson(remainingDueDate),
-      },
-      clientRequestId: _uuidV4(),
+      endpoint: '/api/v1/wedding-plans/$planId/mahr',
+      payload: payload,
+      localJson: {'id': localId, 'weddingPlanId': planId, ...payload},
+      metaKey: 'mahr-pending:$planId',
+      planId: planId,
+      localEntityId: localId,
     );
+    if (json['id'] == localId) return null;
     final summary = MoneySummary.fromJson(json);
     await _cacheSummary(summary, planId);
     return summary;

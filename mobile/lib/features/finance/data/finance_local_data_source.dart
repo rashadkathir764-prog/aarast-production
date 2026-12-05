@@ -136,6 +136,8 @@ class FinanceLocalDataSource {
       mahrTotal: draftMahr?.mahrTotal,
       mahrSettled: draftMahr?.mahrSettled,
       mahrDueDate: draftMahr?.mahrDueDate,
+      mahrDeferred: draftMahr?.mahrDeferred,
+      mahrDeferredDueDate: draftMahr?.mahrDeferredDueDate,
       budgetIncludesMahr: draftMahr?.budgetIncludesMahr,
       weddingDate: draftMahr?.weddingDate,
     ),

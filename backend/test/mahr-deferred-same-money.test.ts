@@ -11,6 +11,37 @@ import {
 } from "../src/modules/finance/infrastructure/mahr.repository";
 import { recordSameMoneyAnswer } from "../src/modules/finance/infrastructure/wedding-costs.repository";
 import { parseMahrAgreement } from "../src/modules/finance/public/mahr-agreement";
+import { plainToInstance } from "class-transformer";
+import { validate } from "class-validator";
+import { CompleteOnboardingDto } from "../src/onboarding/dto/complete-onboarding.dto";
+import { ImportLocalPlanDto } from "../src/onboarding/dto/import-local-plan.dto";
+
+// D174 B5: a06 before the plan exists (and a phone plan's import) takes the
+// deferred part too; before, the onboarding DTO had no `deferred`.
+for (const Dto of [CompleteOnboardingDto, ImportLocalPlanDto]) {
+  test(`${Dto.name} takes the mahr's deferred part, with or without a day`, async () => {
+    const read = (deferred: unknown) =>
+      plainToInstance(Dto, {
+        ...(Dto === ImportLocalPlanDto ? { clientMigrationId: "b5-deferred" } : {}),
+        mahr: { total: "2500000", settled: "1100000", deferred },
+      });
+    const strict = { whitelist: true, forbidNonWhitelisted: true };
+    for (const deferred of [
+      { amount: "1000000", dueDate: null },
+      { amount: 1000000, dueDate: "2027-06-01T00:00:00.000Z" },
+      null,
+    ]) {
+      const dto = read(deferred);
+      assert.deepEqual(await validate(dto, strict), []);
+      const agreement = parseMahrAgreement(dto.mahr!);
+      assert.equal(agreement.deferred?.amount.toString() ?? null, deferred ? "1000000" : null);
+    }
+    const badDay = await validate(read({ amount: "1000000", dueDate: "June" }), strict);
+    assert.equal(badDay.length, 1, "a deferred day that is no date is refused");
+    const noAmount = await validate(read({ dueDate: null }), strict);
+    assert.equal(noAmount.length, 1, "a deferred part with no amount is refused");
+  });
+}
 
 // D174 B1 (docs/project/money/BUILD_PLAN.md): the mahr's deferred part
 // (D171, MODEL R6) and the owner's answer to «نفس المال أم مال آخر؟» (R8,

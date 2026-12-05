@@ -70,7 +70,10 @@ void main() {
     expect(exception.message, contains('الاقتراحات نرتبها عندنا'));
   });
 
-  test('the mahr without the server says why it cannot wait', () async {
+  // Changed on purpose (BUILD_PLAN B5, D85): the mahr waits on the phone
+  // and is sent with the first answer, under one request id; it no longer
+  // fails for want of a connection.
+  test('the mahr without the server waits on the phone', () async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
     final database = JsonLocalDatabase(preferences);
@@ -89,15 +92,18 @@ void main() {
     await offline.refreshStatus();
     final api = FinanceApi(apiClient, offline: offline);
 
-    Object? failure;
-    try {
-      await api.recordMahr('plan-1', total: '1000000', settled: '0');
-    } on Object catch (error) {
-      failure = error;
-    }
+    final answer = await api.recordMahr(
+      'plan-1',
+      total: '2500000',
+      settled: '1100000',
+      deferredAmount: '1000000',
+    );
 
-    final exception = failure! as ApiException;
-    expect(exception.isNetworkFailure, isTrue);
-    expect(exception.message, contains('المهر يُحسب مع مالك كله'));
+    expect(answer, isNull, reason: 'kept on the phone, no answer yet');
+    final pending = await database.pendingSyncItems();
+    final mahr = pending.singleWhere((item) => item.entityType == 'mahr');
+    expect(mahr.endpoint, '/api/v1/wedding-plans/plan-1/mahr');
+    expect(mahr.payload['total'], '2500000');
+    expect(mahr.payload['deferred'], {'amount': '1000000', 'dueDate': null});
   });
 }

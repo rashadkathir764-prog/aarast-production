@@ -25,6 +25,17 @@ import { SupportedCurrency } from '../../shared-kernel/money/currency';
 export const PLAN_STARTER_ITEMS_MAX = 60;
 export const PLAN_ITEM_NAME_MAX_LENGTH = 120;
 
+/** D171, D174-2 (B5): «منه مؤخّر» in a06, its amount and optional day. */
+export class OnboardingMahrDeferredDto {
+  @IsNotEmpty()
+  amount!: string | number;
+
+  /** When the deferred part is due; null or omitted: no day set. */
+  @IsISO8601({ strict: true, strictSeparator: true })
+  @IsOptional()
+  dueDate?: string | null;
+}
+
 /** a06 «اتفقتوا على المهر؟», answered before the plan exists. */
 export class OnboardingMahrDto {
   @IsNotEmpty()
@@ -36,6 +47,12 @@ export class OnboardingMahrDto {
   @IsISO8601({ strict: true, strictSeparator: true })
   @IsOptional()
   remainingDueDate?: string | null;
+
+  /** D171: the deferred part (مؤخّر); omitted or null: none. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OnboardingMahrDeferredDto)
+  deferred?: OnboardingMahrDeferredDto | null;
 }
 
 export class CompleteOnboardingDto {

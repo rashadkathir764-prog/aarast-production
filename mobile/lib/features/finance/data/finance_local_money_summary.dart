@@ -278,6 +278,8 @@ void _addDraftMahr(
   if (items.any((item) => (item as Map)['kind'] == 'MAHR')) return;
   final settled = FinanceMoneyRules.value(draft?.mahrSettled);
   final paid = settled > total ? total : settled;
+  final typedDeferred = FinanceMoneyRules.value(draft?.mahrDeferred);
+  final deferred = typedDeferred > total - paid ? total - paid : typedDeferred;
   const itemId = 'local-draft-mahr';
   const costId = 'local-draft-mahr-agreement';
   items.add({
@@ -298,13 +300,24 @@ void _addDraftMahr(
     'ownerMoney': true,
     'estimateCover': null,
     'estimatePart': null,
+    // D171 (MODEL R6, B5): the deferred part the plan's questions recorded,
+    // apart from the advance's day, as the account records it.
+    if (deferred > 0)
+      'mahrDeferred': {
+        'amount': FinanceMoneyRules.asMoney(deferred),
+        'dueDate': draft?.mahrDeferredDueDate == null
+            ? null
+            : planDayToJson(draft!.mahrDeferredDueDate!),
+      },
   });
+  // Backend `mahrRemaining`: the rest of the advance, the deferred apart.
+  final advanceLeft = total - paid - deferred;
   final due = draft?.mahrDueDate;
-  if (due != null && total > paid) {
+  if (due != null && advanceLeft > 0) {
     (input['schedules'] as List).add({
       'id': 'local-draft-mahr-date',
       'weddingCostId': costId,
-      'amount': FinanceMoneyRules.asMoney(total - paid),
+      'amount': FinanceMoneyRules.asMoney(advanceLeft),
       'dueDate': planDayToJson(due),
       'status': 'PENDING',
       'note': null,
@@ -326,7 +339,13 @@ MoneyMahrSummary? _localMahr(
   LocalFinancePlanContext? draft, {
   required String? persona,
 }) {
-  MoneyMahrSummary picture(MahrSide side, num total, num settled, Object? due) {
+  MoneyMahrSummary picture(
+    MahrSide side,
+    num total,
+    num settled,
+    Object? due, {
+    Map? deferred,
+  }) {
     final remaining = total - settled;
     return MoneyMahrSummary(
       side: side,
@@ -335,6 +354,9 @@ MoneyMahrSummary? _localMahr(
       remaining: FinanceMoneyRules.asMoney(remaining) ?? '0',
       nextDueAt: remaining > 0 ? planDayFromJson(due) : null,
       complete: total > 0 && remaining <= 0,
+      // D171: the groom's deferred part as agreed, and its day.
+      deferredAmount: deferred?['amount']?.toString(),
+      deferredDueDate: planDayFromJson(deferred?['dueDate']),
     );
   }
 
@@ -368,6 +390,10 @@ MoneyMahrSummary? _localMahr(
         (sum, cost) => sum + FinanceMoneyRules.value(cost['paid']),
       ),
       pending.firstOrNull,
+      deferred: costs
+          .map((cost) => cost['mahrDeferred'])
+          .whereType<Map>()
+          .firstOrNull,
     );
   }
   if (persona == 'BRIDE') {

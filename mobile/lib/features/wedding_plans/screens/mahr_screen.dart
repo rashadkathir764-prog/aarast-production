@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
+import '../../../core/l10n/aarast_text.dart';
+import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../auth/auth_api.dart' show AuthActionGuard;
 import '../../finance/finance_api.dart'
@@ -35,9 +37,13 @@ class _MahrScreenState extends State<MahrScreen> {
 
   final _total = TextEditingController();
   final _settled = TextEditingController();
+  // D171, D174-2 (B5): «منه مؤخّر» and its optional day.
+  final _deferred = TextEditingController();
   DateTime? _dueDate;
+  DateTime? _deferredDueDate;
   String? _totalError;
   String? _settledError;
+  String? _deferredError;
   String? _error;
   bool _saving = false;
 
@@ -72,6 +78,7 @@ class _MahrScreenState extends State<MahrScreen> {
   void dispose() {
     _total.dispose();
     _settled.dispose();
+    _deferred.dispose();
     super.dispose();
   }
 
@@ -80,18 +87,34 @@ class _MahrScreenState extends State<MahrScreen> {
     if (picked != null && mounted) setState(() => _dueDate = picked);
   }
 
+  Future<void> _pickDeferredDueDate() async {
+    final picked = await pickMahrDueDate(context, _deferredDueDate);
+    if (picked != null && mounted) setState(() => _deferredDueDate = picked);
+  }
+
   Future<void> _save() async {
     final total = MahrFields.amountOf(_total) ?? 0;
     final settled = MahrFields.amountOf(_settled) ?? 0;
+    final deferred = MahrFields.amountOf(_deferred) ?? 0;
     setState(() {
       _error = null;
       _totalError = total <= 0
           ? context.say('اكتب مبلغ المهر', 'اكتبي مبلغ المهر')
           : null;
       _settledError = settled > total ? 'أكثر من المهر نفسه' : null;
+      // The server's rule (mahr-policy): within what was not handed over.
+      _deferredError = _settledError == null && deferred > total - settled
+          ? context.text.mahrDeferredTooMuch
+          : null;
     });
-    if (_totalError != null || _settledError != null) return;
-    final due = settled < total ? _dueDate : null;
+    if (_totalError != null ||
+        _settledError != null ||
+        _deferredError != null) {
+      return;
+    }
+    final due = settled + deferred < total ? _dueDate : null;
+    final deferredAmount = deferred > 0 ? '$deferred' : null;
+    final deferredDue = deferred > 0 ? _deferredDueDate : null;
     setState(() => _saving = true);
     var saved = false;
     if (_isLocalPlan) {
@@ -105,6 +128,8 @@ class _MahrScreenState extends State<MahrScreen> {
               total: '$total',
               settled: '$settled',
               remainingDueDate: due,
+              deferredAmount: deferredAmount,
+              deferredDueDate: deferredDue,
             ),
           ),
         );
@@ -122,7 +147,12 @@ class _MahrScreenState extends State<MahrScreen> {
         total: '$total',
         settled: '$settled',
         remainingDueDate: due,
+        deferredAmount: deferredAmount,
+        deferredDueDate: deferredDue,
       );
+      if (saved && finance.mahrKeptOnPhone && mounted) {
+        AarastToast.showSuccess(context, context.text.mahrSavedOnPhone);
+      }
       if (!saved) {
         _error = finance.errorMessage;
         // D112 (Q-27): a refusal may leave the plan changed (its own
@@ -186,6 +216,10 @@ class _MahrScreenState extends State<MahrScreen> {
             onChanged: () => setState(() {}),
             totalError: _totalError,
             settledError: _settledError,
+            deferredController: _deferred,
+            deferredDueDate: _deferredDueDate,
+            onPickDeferredDueDate: _pickDeferredDueDate,
+            deferredError: _deferredError,
           ),
           if (_error != null) ...[
             const SizedBox(height: AarastV3Space.x3),

@@ -1,0 +1,376 @@
+// Temporary, not committed: the D174 evidence pictures (before | after) at
+// 360 wide and text 1.3, drawn from one plan kept on the phone.
+//   flutter test test/tmp_shots/d174_built_test.dart --update-goldens
+@Tags(['golden'])
+library;
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/offline/local_database_json.dart';
+import 'package:aarast_mobile/core/offline/offline_sync_service.dart';
+import 'package:aarast_mobile/core/offline/offline_tables.dart';
+import 'package:aarast_mobile/core/utils/plan_day.dart';
+import 'package:aarast_mobile/features/finance/data/finance_api.dart';
+import 'package:aarast_mobile/features/finance/data/finance_api_contracts.dart';
+import 'package:aarast_mobile/features/finance/data/finance_local_data_source.dart';
+import 'package:aarast_mobile/features/finance/data/funding_api.dart';
+import 'package:aarast_mobile/features/finance/models/money_summary.dart';
+import 'package:aarast_mobile/features/finance/providers/finance_provider.dart';
+import 'package:aarast_mobile/features/finance/providers/funding_provider.dart';
+import 'package:aarast_mobile/features/finance/screens/money_overview_screen.dart';
+import 'package:aarast_mobile/features/finance/widgets/money_cover_words.dart';
+import 'package:aarast_mobile/features/shell/widgets/plan_quick_add_sheet.dart';
+import 'package:aarast_mobile/features/wedding_plans/models/dashboard_summary.dart';
+import 'package:aarast_mobile/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../prototype/support/phone_frame.dart';
+import '../support/preview_fonts.dart';
+
+const _planId = 'guest-plan-d174-shots';
+
+class _NoNetwork extends ApiClient {
+  _NoNetwork() : super(tokenProvider: () async => null);
+}
+
+DateTime _date(int offset) {
+  final today = sanaaToday();
+  return DateTime.utc(today.year, today.month, today.day + offset);
+}
+
+String _day(int offset) => _date(offset).toIso8601String();
+
+LocalFinancePlanContext _context() => LocalFinancePlanContext(
+  currency: 'YER',
+  persona: 'GROOM',
+  mahrTotal: '2000000',
+  mahrSettled: '1000000',
+  mahrDueDate: _date(20),
+  mahrDeferred: '500000',
+  weddingDate: _date(45),
+);
+
+Future<(FinanceProvider, FundingProvider)> _plan() async {
+  SharedPreferences.setMockInitialValues({});
+  final database = JsonLocalDatabase(await SharedPreferences.getInstance());
+  await database.initialize();
+  final offline = OfflineSyncService(
+    database: database,
+    apiClient: _NoNetwork(),
+  );
+  await offline.initialize();
+  await FinanceLocalDataSource(offline).saveBudget(
+    planId: _planId,
+    totalBudget: '3000000',
+    currency: 'YER',
+    categories: const [
+      {'id': 'c-hall', 'weddingPlanId': _planId, 'name': 'القاعة'},
+      {'id': 'c-photo', 'weddingPlanId': _planId, 'name': 'التصوير'},
+      {
+        'id': 'c-cake',
+        'weddingPlanId': _planId,
+        'name': 'الكيك',
+        'estimatedAmount': '150000',
+      },
+      {'id': 'c-kiswa', 'weddingPlanId': _planId, 'name': 'الكسوة'},
+    ],
+  );
+  Future<void> put(String table, Map<String, dynamic> json) => database
+      .saveCachedItem(table: table, json: {...json, 'weddingPlanId': _planId});
+  await put(OfflineTables.cachedCosts, {
+    'id': 'k-hall',
+    'budgetCategoryId': 'c-hall',
+    'title': 'قاعة الريان',
+    'totalAmount': '1200000',
+    'paidAmount': '400000',
+    'status': 'PARTIALLY_PAID',
+    'entryKind': 'AGREEMENT',
+    'estimateCover': 'WHOLE',
+  });
+  await put(OfflineTables.cachedCosts, {
+    'id': 'k-photo',
+    'budgetCategoryId': 'c-photo',
+    'title': 'المصور',
+    'totalAmount': '350000',
+    'paidAmount': '100000',
+    'status': 'PARTIALLY_PAID',
+    'entryKind': 'AGREEMENT',
+    'estimateCover': 'WHOLE',
+    'payer': 'FAMILY',
+    'payerName': 'أبوي',
+  });
+  for (final (id, costId, amount) in [
+    ('p-hall', 'k-hall', '400000'),
+    ('p-photo', 'k-photo', '100000'),
+  ]) {
+    await put(OfflineTables.cachedCostPayments, {
+      'id': id,
+      'costId': costId,
+      'amount': amount,
+      'entryType': 'PAYMENT',
+      'paidAt': _day(-20),
+    });
+  }
+  for (final (id, amount, day) in [
+    ('s-late', '300000', -3),
+    ('s-next', '500000', 12),
+  ]) {
+    await put(OfflineTables.cachedPaymentSchedules, {
+      'id': id,
+      'costId': 'k-hall',
+      'amount': amount,
+      'status': 'PENDING',
+      'dueDate': _day(day),
+      'createdAt': _day(-30),
+    });
+  }
+  for (final source in [
+    {
+      'id': 'f-save',
+      'kind': 'SAVINGS',
+      'sourceName': 'مدخراتي',
+      'amount': '900000',
+      'status': 'RECEIVED',
+    },
+    {
+      'id': 'f-father',
+      'kind': 'FAMILY_SUPPORT',
+      'sourceName': 'أبوي',
+      'amount': '500000',
+      'status': 'RECEIVED',
+    },
+    {
+      'id': 'f-promise',
+      'kind': 'FAMILY_SUPPORT',
+      'sourceName': 'أبوي',
+      'amount': '300000',
+      'status': 'PLEDGED',
+      'expectedAt': _day(10),
+    },
+    {
+      'id': 'f-aunt',
+      'kind': 'GIFT',
+      'sourceName': 'عمتي',
+      'amount': '100000',
+      'status': 'RECEIVED',
+      'receivedAt': _day(-21),
+    },
+    {
+      'id': 'f-loan',
+      'kind': 'LOAN',
+      'sourceName': 'سلفة من صاحبي',
+      'amount': '400000',
+      'status': 'RECEIVED',
+      'repayments': [
+        {
+          'id': 'r-1',
+          'fundingSourceId': 'f-loan',
+          'amount': '200000',
+          'dueDate': _day(-10),
+          'status': 'PAID',
+        },
+        {
+          'id': 'r-2',
+          'fundingSourceId': 'f-loan',
+          'amount': '200000',
+          'dueDate': _day(60),
+          'status': 'PLANNED',
+        },
+      ],
+    },
+  ]) {
+    await put(OfflineTables.cachedFundingSources, {
+      'repayments': const [],
+      ...source,
+    });
+  }
+  return (
+    FinanceProvider(
+      FinanceApi(
+        _NoNetwork(),
+        offline: offline,
+        localPlanContextLoader: (_) async => _context(),
+      ),
+    ),
+    FundingProvider(FundingApi(_NoNetwork(), offline: offline)),
+  );
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.runAsync(pumpEventQueue);
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tab(WidgetTester tester, String label) async {
+  for (var i = 0; i < 5; i++) {
+    final tab = find.byKey(ValueKey('journey-tab-$i'));
+    if (tab.evaluate().isEmpty) continue;
+    if (find
+        .descendant(of: tab, matching: find.text(label))
+        .evaluate()
+        .isNotEmpty) {
+      await tester.tap(tab);
+      await _settle(tester);
+      return;
+    }
+  }
+  fail('no tab $label');
+}
+
+Widget _money() => const JourneyProfileScope(
+  profile: JourneyProfile.groom,
+  child: Directionality(
+    textDirection: TextDirection.rtl,
+    child: MoneyOverviewScreen(weddingPlanId: _planId, personaCode: 'groom'),
+  ),
+);
+
+Future<void> _moneyShot(
+  WidgetTester tester,
+  String name, {
+  String? tab,
+  bool hidden = false,
+  bool plus = false,
+}) async {
+  final providers = (await tester.runAsync(_plan))!;
+  if (hidden) providers.$1.toggleAmountsVisibility();
+  await phoneShot(
+    tester,
+    name,
+    _money(),
+    textScale: 1.3,
+    providers: [
+      ChangeNotifierProvider<FinanceProvider>.value(value: providers.$1),
+      ChangeNotifierProvider<FundingProvider>.value(value: providers.$2),
+    ],
+    act: (tester) async {
+      await _settle(tester);
+      if (tab != null) await _tab(tester, tab);
+      if (plus) {
+        final flow = PlanQuickAddFlow(
+          planId: _planId,
+          tabIndex: 1,
+          canManageMoney: true,
+          onAddGuest: () {},
+          onFindProviders: () {},
+          onChanged: () async {},
+        );
+        flow.open(tester.element(find.byType(MoneyOverviewScreen)));
+        await tester.pumpAndSettle();
+      }
+    },
+  );
+}
+
+DashboardSummary _dashboard(MoneySummary money) => DashboardSummary.fromJson({
+  'planId': _planId,
+  'title': 'عرس محمد',
+  'currency': 'YER',
+  'status': 'PLANNING',
+  'weddingDate': planDayToJson(_date(45)),
+  'progressPercentage': 30,
+  'totalTasks': 10,
+  'completedTasks': 3,
+  'overdueTasks': 0,
+  'todayTasks': 0,
+  'guestCount': 40,
+  'venueSecured': true,
+  'confirmedGuests': 0,
+  'providerCount': 0,
+  'quoteRequestsCount': 0,
+  'unreadNotificationsCount': 0,
+  'nextBestActions': const [],
+  'moneySummary': {
+    'totalBudget': money.budget.total,
+    'confirmedCost': money.budget.confirmedCost,
+    'paid': money.budget.paid,
+    'outstanding': money.budget.outstanding,
+    'remainingBudget': money.budget.remaining,
+  },
+  'permissions': {
+    'isOwner': true,
+    'canViewMoney': true,
+    'canManageTasks': true,
+    'canManageMoney': true,
+    'canManagePlan': true,
+  },
+});
+
+/// The home's card as the plan's home builds it from the money summary.
+DashboardHomeFunding _funding(MoneySummary money, {required bool hidden}) {
+  double value(String? text) => double.tryParse(text ?? '') ?? 0;
+  final funding = money.funding!;
+  String figure(Object? amount) =>
+      moneyCoverFigure(amount, currency: money.currency, hidden: hidden);
+  final coverage = money.coverage;
+  final outstanding = money.outstanding;
+  return DashboardHomeFunding(
+    inHand: value(funding.availableCash),
+    pledged: value(funding.pledged),
+    shortfall: funding.shortfall == null ? null : value(funding.shortfall),
+    sourcesCount: funding.sourcesCount,
+    ownerLeft: outstanding == null ? null : value(outstanding.owner),
+    ownerMahrLeft: outstanding == null ? null : value(outstanding.ownerMahr),
+    verdict: coverage == null ? null : moneyCoverTag(coverage, figure),
+    money: money,
+  );
+}
+
+Future<void> _homeShot(WidgetTester tester, String name, {bool hidden = false}) async {
+  final providers = (await tester.runAsync(_plan))!;
+  await tester.runAsync(() => providers.$1.loadMoney(_planId));
+  final money = providers.$1.summary;
+  await phoneShot(
+    tester,
+    name,
+    JourneyProfileScope(
+      profile: JourneyProfile.groom,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          body: AarastDashboardView(
+            summary: _dashboard(money),
+            funding: _funding(money, hidden: hidden),
+            amountsHidden: hidden,
+            onToggleAmounts: () {},
+            userName: 'محمد',
+            bottomPadding: 24,
+            onNotifications: () {},
+            onProfile: () {},
+            onOpenPlan: () {},
+            onOpenMoney: () {},
+            onOpenTasks: () {},
+            onOpenProviders: () {},
+            onOpenGuests: () {},
+            onOpenSharing: () {},
+            onOpenNextStep: () {},
+            onOpenImportantItem: (_) {},
+          ),
+        ),
+      ),
+    ),
+    textScale: 1.3,
+  );
+}
+
+void main() {
+  setUpAll(loadPreviewAppFonts);
+
+  testWidgets('summary', (t) => _moneyShot(t, 'summary', tab: 'الملخص'));
+  testWidgets('payments', (t) => _moneyShot(t, 'payments', tab: 'الدفعات'));
+  testWidgets('items', (t) => _moneyShot(t, 'items', tab: 'البنود'));
+  testWidgets('sources', (t) => _moneyShot(t, 'sources', tab: 'من أين'));
+  testWidgets('plus', (t) => _moneyShot(t, 'plus', tab: 'الملخص', plus: true));
+  testWidgets(
+    'hidden',
+    (t) => _moneyShot(t, 'hidden', tab: 'الملخص', hidden: true),
+  );
+  testWidgets('home', (t) => _homeShot(t, 'home'));
+  testWidgets('home hidden', (t) => _homeShot(t, 'home_hidden', hidden: true));
+}

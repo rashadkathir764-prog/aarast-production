@@ -181,7 +181,8 @@ Future<void> runParticipantWalk(
       if (find.byKey(const ValueKey('guests-add')).evaluate().isEmpty) {
         walk.fail('ما فيه زر إضافة ضيف، والمساعد له حق الضيوف');
       }
-      await walk.tapKey('guest-group-all');
+      // D177: «الأشخاص» is the tab's own list (the «حسب المجموعة» door is
+      // gone), and the search sits in the header.
       // RA-MO-16: the list is built as it scrolls; a person finds a name
       // among a hundred with «دوّر», as the owner's walk does.
       if (await walk.searchGuest(_groomGuestName)) {
@@ -232,8 +233,10 @@ Future<void> runParticipantWalk(
     } else {
       // q16: the plan's bookings by day and status, no price.
       walk.expectNotSee('الطلبات والعروض خاصة');
-      walk.expectSee('للاطلاع فقط');
-      walk.expectSee('الأسعار والعروض عند العريس');
+      // NEW-963: the viewer's one name; NEW-967: what was booked outside
+      // the app stays with the owner.
+      walk.expectSee('تشاهد فقط');
+      walk.expectSee('الأسعار والعروض وما حُجز خارج اعّرست عند العريس');
       walk.expectSee('قاعة سبأ', why: 'القاعة المحجوزة');
       walk.expectSee('محجوز');
     }

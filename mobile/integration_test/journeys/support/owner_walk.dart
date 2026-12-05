@@ -563,15 +563,13 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     walk.expectSee(p.guestFamily);
   });
 
+  // D177: «الأشخاص» is the tab's own list, with a chip per answer; the
+  // «كل الضيوف» door is gone.
   await walk.step('e01_guests_all', 'كل ${p.guestsTab}', () async {
-    if (!await walk.tapText('كل ${p.guestsTab}', required: false, wait: 3)) {
-      await walk.tapText('كل الضيوف', wait: 3);
-    }
-    walk.expectSee('الكل 124');
-    walk.expectSee(p.say('أكدوا 86', 'أكدن 86'));
-    walk.expectSee(p.say('اعتذروا 18', 'اعتذرن 18'));
+    walk.expectSee('الكل (124)');
+    walk.expectSee(p.say('أكدوا الحضور (86)', 'أكدن الحضور (86)'));
+    walk.expectSee(p.say('اعتذروا (18)', 'اعتذرن (18)'));
   });
-  await walk.back();
 
   // D83: the lunch is one of the plan's events (b12); a guest is invited
   // to it from the guest form, and their reply to it reads in their
@@ -692,11 +690,17 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
   await walk.step('f02_prov_explore', 'المزوّدون: الدليل', () async {
     await walk.tab('المزوّدون');
     await walk.tapText('الدليل', wait: 3.5);
-    walk.expectSee('استوديو ضوء صنعاء');
-    if (!walk.sees('قاعة سبأ')) await walk.scroll(pixels: 700);
+    // D179: a shelf of big cards per category, the next card peeking; the
+    // photographers' shelf is under the halls'.
     walk.expectSee('قاعة سبأ', why: 'مزود نشط وموثّق في البيانات');
-    // The hall this plan booked itself fills its own day: its row says it
+    if (!walk.sees('استوديو ضوء صنعاء')) await walk.scroll(pixels: 500);
+    walk.expectSee('استوديو ضوء صنعاء');
+    // The hall this plan booked itself fills its own day: its card says it
     // is theirs. It read «محجوز يوم عرسك», as if someone else had taken it.
+    // A shelf scrolls sideways, so the way to every hall is the category's
+    // chip, which lists them as full-width cards (D179-5).
+    await walk.scroll(pixels: -500);
+    await walk.tapText('${p.hallItem.substring(2)} (', wait: 3);
     if (!walk.sees(p.hallProvider)) await walk.scroll(pixels: 400);
     walk.expectSee(p.hallProvider);
     walk.expectSee(
@@ -799,7 +803,9 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
   await accountRow('q10_account_plans', 'خططك', 'account-plans', [
     p.planName,
     p.otherPlanName,
-    p.say('أنت مشارك', 'أنتِ مشاركة'),
+    // NEW-963: the membership's exact role (he is Salma's partner, she is
+    // family in Mohammed's plan), not «مشارك».
+    p.say('أنت شريك', 'أنتِ من الأهل'),
   ]);
   await accountRow('g03_postpone', 'تأجيل العرس', 'account-postpone', [
     p.say('أجّل العرس', 'أجّلي العرس'),

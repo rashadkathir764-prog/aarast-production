@@ -8,7 +8,7 @@ const _endOfWalk = '9999-12-31';
 extension _Timeline on _Plan {
   // ------------------------------------------------------------ D102, D106
 
-  /// D185 (F7): the day the walk «حتى العرس» stops at; none with no wedding
+  /// D186 (F7): the day the walk «حتى العرس» stops at; none with no wedding
   /// day or one that passed (one horizon, every dated line counted).
   String? get _cutoff {
     final wedding = weddingDate;

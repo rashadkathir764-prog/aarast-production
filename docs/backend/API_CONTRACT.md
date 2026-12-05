@@ -1983,7 +1983,7 @@ BUILD_PLAN B2-B3).** The plan's wedding day (read from planning through
   if the wedding items' estimates left, `estimates.left`, were agreed;
   `estimates.left` no longer holds the mahr's estimate). With no wedding day,
   or one already passed, there is one horizon: every dated line is before it
-  (D185).
+  (D186).
 - `budget.prepBudget` («ميزانية التجهيزات», never with the mahr; null while
   the mahr inside the entered budget is not agreed, D170),
   `budget.marriageBudget` («ميزانية الزواج»), `budget.unallocated` = the prep

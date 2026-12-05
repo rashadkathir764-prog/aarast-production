@@ -470,7 +470,7 @@ Map<String, dynamic> _localPlanInput({
   }
   return {
     'today': planDayToJson(sanaaToday()),
-    // D174-1: the money's two horizons turn on it (none: one, D185).
+    // D174-1: the money's two horizons turn on it (none: one, D186).
     'weddingDate': weddingDate == null ? null : planDayToJson(weddingDate),
     'budget': totalBudget,
     // The groom pays the mahr; the bride's comes in (backend mahrSideOf).

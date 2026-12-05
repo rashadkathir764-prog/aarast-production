@@ -65,6 +65,7 @@ import {
   type PlanAccessContext,
   seesWholePlan,
 } from "../modules/collaboration/public/collaboration-permission.port";
+import { AnswerSameMoneyDto } from "./dto/answer-same-money.dto";
 import { CreateCostPaymentDto } from "./dto/create-cost-payment.dto";
 import { CreatePaymentScheduleDto } from "./dto/create-payment-schedule.dto";
 import { CreateWeddingCostDto } from "./dto/create-wedding-cost.dto";
@@ -131,6 +132,8 @@ import {
   lockPaymentSchedule,
   readBudgetCategoryKinds,
   findWeddingCostIdsMatchingSearch,
+  recordSameMoneyAnswer,
+  type SameMoneyAnswer,
 } from "../modules/finance/infrastructure/wedding-costs.repository";
 import { arabicSearchKey } from "../shared-kernel/text/arabic-search";
 import { financeConflict, raiseFinanceViolation } from "../modules/finance/internal/finance-violation.http";
@@ -1194,6 +1197,36 @@ export class WeddingCostsService {
         occurredAt: reversal.paidAt,
       });
       return this.presentPayment(tx, reversal);
+    });
+  }
+
+  /**
+   * D174-6 (MODEL R8, Q11 in D184): the owner answers «نفس المال أم مال
+   * آخر؟» once for a payment someone else made for him. Funding is his
+   * private picture, so anyone else is told the payment is not there.
+   */
+  async answerSameMoney(
+    currentUser: AuthenticatedUser,
+    id: string,
+    dto: AnswerSameMoneyDto,
+  ): Promise<SameMoneyAnswer> {
+    const current = await this.paymentIdentityOrThrow(id);
+    return runSerializableTransaction(this.prisma, async (tx) => {
+      const context = await this.permissions.assertMoneyManageableInTransaction(
+        tx,
+        current.weddingPlanId,
+        currentUser,
+      );
+      if (!context.isOwner) throw new NotFoundException("Cost payment not found");
+      await this.lockPayment(tx, id);
+      return recordSameMoneyAnswer(tx, {
+        paymentId: id,
+        weddingPlanId: context.plan.id,
+        persona: context.plan.persona ?? null,
+        answer: dto.answer,
+        sourceId: dto.sourceId,
+        answeredAt: new Date(),
+      });
     });
   }
 

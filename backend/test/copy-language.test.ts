@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { PUSH_COPY } from "../src/shared-kernel/copy/push.ar";
 import { NEXT_STEP_COPY } from "../src/shared-kernel/copy/next-steps.ar";
 import { MONEY_WARNING_COPY } from "../src/shared-kernel/copy/money-warnings.ar";
+import { MONEY_RULE_COPY } from "../src/shared-kernel/copy/money-rules.ar";
 import {
   ACCOUNT_EMAIL_CODE_USES,
   SIGN_IN_COPY,
@@ -35,8 +36,11 @@ const BANNED = [
  * word of the home's summary (the next steps, the setup chain, the money
  * warnings) moved to `next-steps.ar.ts` and `money-warnings.ar.ts`.
  * 954 to 953 on 2026-11-28: the plan's guest limit moved to `guests.ar.ts`.
+ * 953 to 952 on 2026-12-05 (D174 B1): six of the mahr's words moved to
+ * `money-rules.ar.ts`; the pure finance domain, which imports nothing, keeps
+ * the five refusals the deferred mahr and «نفس المال؟» added.
  */
-const LITERALS_LEFT = 953;
+const LITERALS_LEFT = 952;
 
 /**
  * A sample argument for each kind a catalog line takes: a day's words, and
@@ -84,6 +88,7 @@ function catalogWords(): Array<[string, string]> {
   const words: Array<[string, string]> = [
     ...wordsOf("next", NEXT_STEP_COPY),
     ...wordsOf("moneyWarning", MONEY_WARNING_COPY),
+    ...wordsOf("moneyRule", MONEY_RULE_COPY),
     ...signInWords(),
   ];
   for (const [key, value] of Object.entries(PUSH_COPY)) {

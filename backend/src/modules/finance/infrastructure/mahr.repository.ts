@@ -17,19 +17,20 @@ import {
 } from '../domain/mahr-policy';
 import { deriveCostStatus } from '../domain/wedding-cost-aggregate';
 import { raiseFinanceViolation } from '../internal/finance-violation.http';
+import { MONEY_RULE_COPY } from '../../../shared-kernel/copy/money-rules.ar';
 
 /** The groom's mahr item and agreement, as c02 draws them. */
-export const GROOM_MAHR_ITEM_NAME = 'المهر';
+export const GROOM_MAHR_ITEM_NAME = MONEY_RULE_COPY.groomMahrItemName;
 const GROOM_MAHR_PARTY = 'أهل العروسة';
 /** The bride's mahr sources, as c05 draws them. */
-const BRIDE_MAHR_RECEIVED = 'المهر من العريس';
-const BRIDE_MAHR_REST = 'باقي المهر';
+const BRIDE_MAHR_RECEIVED = MONEY_RULE_COPY.brideMahrReceived;
+const BRIDE_MAHR_REST = MONEY_RULE_COPY.brideMahrRest;
 
 /** A plan without a wedding persona (a helper's plan) has no mahr side. */
 export function mahrNotForPlan(): ConflictException {
   return new ConflictException({
     code: 'MAHR_NOT_FOR_PLAN',
-    message: 'يُسجَّل المهر في خطة العريس أو العروس.',
+    message: MONEY_RULE_COPY.mahrNotForPlan,
   });
 }
 
@@ -38,7 +39,7 @@ export function mahrNotForPlan(): ConflictException {
 function mahrAlreadyRecorded(): ConflictException {
   return new ConflictException({
     code: 'MAHR_ALREADY_RECORDED',
-    message: 'المهر مسجّل في هذه الخطة، وتعديله يكون من المال.',
+    message: MONEY_RULE_COPY.mahrAlreadyRecorded,
   });
 }
 
@@ -72,11 +73,26 @@ export async function recordMahrInTransaction(
   recordedAt: Date,
 ): Promise<MahrRecording> {
   const rest = mahrRemaining(agreement);
+  const deferred = agreement.deferred ?? null;
   if (side === 'RECEIVES') {
     const existing = await tx.fundingSource.count({
       where: { weddingPlanId, kind: FundingSourceKind.MAHR },
     });
     if (existing > 0) throw mahrAlreadyRecorded();
+    // MODEL R6: the bride's deferred mahr is money still to come to her, a
+    // promise of its own on its day.
+    if (deferred) {
+      await tx.fundingSource.create({
+        data: {
+          weddingPlanId,
+          kind: FundingSourceKind.MAHR,
+          sourceName: MONEY_RULE_COPY.mahrDeferredSourceName,
+          amount: deferred.amount,
+          status: FundingSourceStatus.PLEDGED,
+          expectedAt: deferred.dueAt,
+        },
+      });
+    }
     if (agreement.settled.gt(0)) {
       await tx.fundingSource.create({
         data: {
@@ -161,6 +177,11 @@ export async function recordMahrInTransaction(
       paidAmount: agreement.settled,
       status: deriveCostStatus(agreement.total, agreement.settled),
       payer: CostPayer.GROOM,
+      // D171, D174-2: the deferred part and its one day, apart from the
+      // advance's dates.
+      ...(deferred
+        ? { mahrDeferredAmount: deferred.amount, mahrDeferredDueDate: deferred.dueAt }
+        : {}),
       ...(agreement.settled.gt(0)
         ? { payments: { create: [{ amount: agreement.settled, paidAt: recordedAt }] } }
         : {}),
@@ -196,7 +217,6 @@ export async function recordPlanMahrInTransaction(
 export function mahrKeptItemAgreements(): ConflictException {
   return new ConflictException({
     code: 'MAHR_ITEM_HAS_AGREEMENTS',
-    message:
-      'في الخطة بند «المهر» وعليه اتفاق من قبل، فحُسب هو المهر ولم يُسجَّل المبلغ المكتوب. وإن كان المبلغ مختلفًا فتعديله من المال.',
+    message: MONEY_RULE_COPY.mahrKeptItemAgreements,
   });
 }

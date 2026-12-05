@@ -38,18 +38,29 @@ export function budgetIncludesMahrViolation(
     : null;
 }
 
-/** What a06 records: the agreed mahr, what was handed over, and when the rest is due. */
+/**
+ * What a06 records: the agreed mahr, what was handed over, and when the rest
+ * of its advance is due; and (D171, D174-2) the part agreed as مؤخّر, with
+ * its one optional day.
+ */
 export interface MahrAgreement {
   total: Amount;
   settled: Amount;
-  /** When the rest is handed over; null when nothing is left or no day is set. */
+  /** When the rest of the advance is handed over; null when nothing is left or no day is set. */
   remainingDueAt: Date | null;
+  /** D171: the deferred part (مؤخّر) and its day; null or missing: none. */
+  deferred?: { amount: Amount; dueAt: Date | null } | null;
 }
 
-/** The agreed mahr is above zero and what was handed over is within it. */
+/**
+ * The agreed mahr is above zero and what was handed over is within it; a
+ * deferred part is above zero and within what was not handed over yet
+ * (payments settle the advance first, MODEL R6).
+ */
 export function mahrAgreementViolation(agreement: {
   total: Amount;
   settled: Amount;
+  deferred?: { amount: Amount } | null;
 }): FinanceViolation | null {
   if (!agreement.total.gt(0)) {
     return invalid('The mahr must be greater than zero');
@@ -60,15 +71,28 @@ export function mahrAgreementViolation(agreement: {
   if (agreement.settled.gt(agreement.total)) {
     return invalid('The handed-over part cannot exceed the mahr');
   }
+  if (agreement.deferred) {
+    if (!agreement.deferred.amount.gt(0)) {
+      return invalid('The deferred part must be greater than zero');
+    }
+    if (agreement.deferred.amount.gt(agreement.total.minus(agreement.settled))) {
+      return invalid('The deferred part cannot exceed what is left of the mahr');
+    }
+  }
   return null;
 }
 
-/** The rest of the mahr: nothing left has no due day. */
+/**
+ * The rest of the mahr's advance (the mahr less what was handed over and its
+ * deferred part): nothing left has no due day.
+ */
 export function mahrRemaining(agreement: MahrAgreement): {
   amount: Amount;
   dueAt: Date | null;
 } {
-  const amount = agreement.total.minus(agreement.settled);
+  const amount = agreement.total
+    .minus(agreement.settled)
+    .minus(agreement.deferred?.amount ?? agreement.total.mul(0));
   return { amount, dueAt: amount.gt(0) ? agreement.remainingDueAt : null };
 }
 

@@ -1576,6 +1576,7 @@ Protected routes:
 - `GET /api/v1/wedding-plans/:weddingPlanId/cost-payments`
 - `GET /api/v1/cost-payments/:id`
 - `POST /api/v1/cost-payments/:id/reverse`
+- `PATCH /api/v1/cost-payments/:id/same-money`
 
 Create request:
 
@@ -1603,6 +1604,25 @@ Payments are an append-only ledger. Reversal request:
 Reversal creates one immutable `REVERSAL` row and retains the original payment.
 Retries and concurrent submissions return the same single reversal rather than
 duplicating it. There is no payment DELETE route.
+
+**«نفس المال أم مال آخر؟» (D174-6, docs/project/money/MODEL.md R8, Q11 in
+D184).** The money summary lists in `duplicateSuspects` a payment someone
+else made for the owner (its agreement's payer is not his money, D59) that
+has the amount of family support or a gift he recorded as received within
+three days. The owner answers once:
+`PATCH /api/v1/cost-payments/:id/same-money` `{ "answer": "SAME" | "OTHER",
+"sourceId"?: string }`. `SAME` names the received `FAMILY_SUPPORT` or `GIFT`
+source of the same plan the payment was made from: the payment then counts
+as the owner's (it leaves «معك» and `costs.paidByOwner` holds it, not
+`paidByOthers`). `OTHER` names none. Either answer keeps the day it was
+given and the payment is not suspected again; the same answer again
+changes nothing, another replaces it. Answer: `{ paymentId, answer,
+viaOwnerSourceId, duplicateCheckedAt }`. Funding is the owner's private
+picture: anyone else gets `404`. `409 FINANCE_SAME_MONEY_OWNER_PAYMENT` for a
+payment of the owner's own money, a reversed one or a reversal; `400
+FINANCE_SAME_MONEY_SOURCE_REQUIRED` for `SAME` without a source; `400
+FINANCE_SAME_MONEY_SOURCE_KIND` for a source that is not received family
+support or a gift of the plan.
 
 ## Cost Receipts
 
@@ -1813,7 +1833,12 @@ agreed and what is left (`outstanding`) count every payment, whoever made it.
 - `POST /api/v1/wedding-plans/:planId/mahr` (`money-summary.recordMahr`)
 
 a06 «اتفقتوا على المهر؟» for a plan that exists: `{ total, settled?,
-remainingDueDate? }`. Only the plan owner records it (a member, even with
+remainingDueDate?, deferred?: { amount, dueDate? } }`. `deferred` (D171,
+D174-2, MODEL R6) is the part agreed as مؤخّر with its one optional day; it
+is above zero and within what was not handed over (`400
+FINANCE_MAHR_DEFERRED_NOT_POSITIVE`, `400 FINANCE_MAHR_DEFERRED_EXCEEDS_REST`,
+the reason in Arabic), and `remainingDueDate` is then the day of the rest of
+the advance (`total − settled − deferred`). Only the plan owner records it (a member, even with
 money rights, gets `404`), once while it is recorded (`409
 MAHR_ALREADY_RECORDED`, then it is edited through the ordinary cost, payment,
 schedule or funding routes). D59: the groom's mahr is recorded while the MAHR
@@ -1829,7 +1854,10 @@ summary built in the same transaction.
   wedding budget (it never holds an allocation: `PATCH` with an allocation is
   `400 MAHR_OUTSIDE_BUDGET`, and the database refuses it too), with one
   agreement «المهر» with «أهل العروسة» (`payer: GROOM`), the handed-over part
-  as a payment and the rest as a payment schedule on its day. An item the
+  as a payment and the rest of the advance as a payment schedule on its day;
+  the deferred part is kept on that agreement (`mahrDeferredAmount`,
+  `mahrDeferredDueDate`): payments settle the advance first, and the dates
+  are the advance's. An item the
   plan already named «المهر» becomes that item with the agreements already in
   it (its allocation dropped; D59, no longer refused); when it holds a live
   agreement, that agreement is the mahr and no second one is added (RA-BE-18:
@@ -1839,7 +1867,8 @@ summary built in the same transaction.
   the MAHR item: `PATCH /api/v1/costs/:id` with such a `budgetCategoryId` is
   `409` (D59).
 - **Bride (RECEIVES):** funding sources `kind: "MAHR"`: «المهر من العريس»
-  `RECEIVED` and «باقي المهر» `PLEDGED` with `expectedAt` (the rest's day).
+  `RECEIVED` and «باقي المهر» `PLEDGED` with `expectedAt` (the rest's day),
+  and the deferred part «مؤخّر المهر» `PLEDGED` on its own day.
   Funding stays the owner's private picture (below). D59: only a bride's plan
   creates `MAHR` funding (`400` elsewhere), and a source never changes to or
   from `MAHR` (`409`).
@@ -4483,6 +4512,7 @@ configuration, and smoke checks.
 | GET | `/api/v1/conversations/:id/timeline` | `conversations.timeline` | 🔒 |
 | GET | `/api/v1/cost-payments/:id` | `wedding-costs.get` | 🔒 |
 | POST | `/api/v1/cost-payments/:id/reverse` | `wedding-costs.reverse` | 🔒 |
+| PATCH | `/api/v1/cost-payments/:id/same-money` | `wedding-costs.answerSameMoney` | 🔒 |
 | GET | `/api/v1/costs/:costId/receipts` | `cost-receipts.list` | 🔒 |
 | POST | `/api/v1/costs/:costId/receipts` | `cost-receipts.add` | 🔒 |
 | DELETE | `/api/v1/costs/:costId/receipts/:receiptId` | `cost-receipts.remove` | 🔒 |

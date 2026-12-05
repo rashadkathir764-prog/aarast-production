@@ -1993,6 +1993,9 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String get phoneCountryPick => 'دولة الرقم';
+
+  @override
   String phoneInUse(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'هذا الرقم لحساب آخر. خطتك هناك؟ ادخلي به.',

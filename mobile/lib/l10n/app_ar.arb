@@ -2358,6 +2358,10 @@
       }
     }
   },
+  "phoneCountryPick": "دولة الرقم",
+  "@phoneCountryPick": {
+    "description": "D158: the title of the sheet that picks the phone number's country, opened from the «+967» beside the number. Neutral form."
+  },
   "phoneInUse": "{gender, select, female{هذا الرقم لحساب آخر. خطتك هناك؟ ادخلي به.} other{هذا الرقم لحساب آخر. خطتك هناك؟ ادخل به.}}",
   "@phoneInUse": {
     "description": "When a number being added to an account belongs to another account (409 PHONE_IN_USE).",

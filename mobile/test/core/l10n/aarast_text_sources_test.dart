@@ -29,9 +29,11 @@ const _banned = [
 const _latinAllowed = ['Google Play', 'WhatsApp', 'PDF'];
 
 /// Files whose Arabic literals are data, not words the app says: place
-/// names, the starter catalogs (written as data, moved by migration).
+/// names, the starter catalogs (written as data, moved by migration), and
+/// the phone field's country names (D158).
 const _dataFiles = {
   'lib/features/onboarding/data/yemen_administrative_fallback.dart',
+  'lib/core/phone/phone_countries.dart',
 };
 
 /// The Arabic string literals still typed in lib/ outside lib/l10n. It may

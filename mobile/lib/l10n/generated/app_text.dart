@@ -2133,6 +2133,12 @@ abstract class AppText {
   /// **'{gender, select, female{لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبيه هنا، وإلا فاطلبي رمزًا جديدًا بعد دقيقة.} other{لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبه هنا، وإلا فاطلب رمزًا جديدًا بعد دقيقة.}}'**
   String phoneCodeUncertain(String gender);
 
+  /// D158: the title of the sheet that picks the phone number's country, opened from the «+967» beside the number. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'دولة الرقم'**
+  String get phoneCountryPick;
+
   /// When a number being added to an account belongs to another account (409 PHONE_IN_USE).
   ///
   /// In ar, this message translates to:

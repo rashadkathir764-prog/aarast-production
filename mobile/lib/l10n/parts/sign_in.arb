@@ -1,4 +1,8 @@
 {
+  "phoneCountryPick": "دولة الرقم",
+  "@phoneCountryPick": {
+    "description": "D158: the title of the sheet that picks the phone number's country, opened from the «+967» beside the number. Neutral form."
+  },
   "startupFailureTitle": "لم نتمكن من فتح التطبيق بأمان",
   "@startupFailureTitle": {
     "description": "RA-MO-97: the screen shown when the phone's secure store or offline database cannot be opened at start. Neutral form (no reader known yet)."

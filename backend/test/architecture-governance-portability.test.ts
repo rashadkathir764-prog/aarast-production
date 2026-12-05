@@ -122,14 +122,33 @@ test('the working-tree inventory is bounded by the repository, not by a fixed ro
   assert.equal(rows.length, 5001);
   assert.deepEqual(rows[0], { status: '??', path: 'docs/closure/evidence/0.md' });
 
-  // More rows than the base and current trees together hold fails closed.
+  // A row that names a file neither tree holds is malformed output, caught by
+  // name whatever the count: a modified or deleted row must be a base file, an
+  // added row a current file that the base does not have, an untracked row a
+  // file outside the index.
   assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
-    names('ghost', 30).flatMap((entry) => ['M', entry]), [], names('base', 5), names('base', 5),
-  )), /working-tree inventory is unbounded/u);
+    ['M', 'ghost/1.md'], [], base, base,
+  )), /not in the base tree: ghost\/1\.md/u);
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    ['D', 'ghost/2.md'], [], base, base,
+  )), /not in the base tree: ghost\/2\.md/u);
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    ['A', 'ghost/3.md'], [], base, base,
+  )), /not in the current tree: ghost\/3\.md/u);
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    ['A', 'base/0.md'], [], base, base,
+  )), /already in the base tree: base\/0\.md/u);
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    [], ['base/1.md'], base, base,
+  )), /untracked row is in the index: base\/1\.md/u);
 
   // Every row is still a safe, unique repository path.
   assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(['A', '../escape.md'], [], base, base)), /unsafe/u);
-  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(['A', 'x.md'], ['x.md'], base, [...base, 'x.md'])), /duplicated/u);
+  // A file removed from the index but still on disk is one deleted row and one
+  // untracked row for the same path: one path, two statuses, refused.
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    ['D', 'base/2.md'], ['base/2.md'], base, base.filter((entry) => entry !== 'base/2.md'),
+  )), /duplicated/u);
 });
 
 describe('governance portability', () => {

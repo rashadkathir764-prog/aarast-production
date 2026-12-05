@@ -139,6 +139,16 @@ function workingTreeInventory(repositoryRoot, baseCommit, executeGit = execFileS
   validateBaseCommit(baseCommit);
   const tracked = parseNulSeparated(runGit(repositoryRoot, ['diff', '--no-renames', '--name-status', '-z', baseCommit, '--'], executeGit));
   if (tracked.length % 2 !== 0) throw identityError('git diff produced an unpaired status record');
+  // Every row is checked against the two trees it is measured between, so a row
+  // Git could not have produced fails closed by name, whatever the count: a
+  // modified or deleted row is a file of the base tree, an added row a file of
+  // the current index that the base does not have, an untracked row a file
+  // outside the index. No fixed row count bounds the overlay: measured against
+  // an immutable base it grows with every legitimate change (the 4096 that
+  // stood here was crossed by ordinary work in 2026-12), and the output itself
+  // stays capped by MAX_OUTPUT_BYTES.
+  const baseFiles = new Set(parseNulSeparated(runGit(repositoryRoot, ['ls-tree', '-r', '--name-only', '-z', baseCommit], executeGit)));
+  const currentFiles = new Set(parseNulSeparated(runGit(repositoryRoot, ['ls-files', '-z'], executeGit)));
   const rows = new Map();
   const record = (status, relative) => {
     safeInventoryPath(relative);
@@ -146,23 +156,25 @@ function workingTreeInventory(repositoryRoot, baseCommit, executeGit = execFileS
     rows.set(relative, status);
   };
   for (let index = 0; index < tracked.length; index += 2) {
-    const status = STATUS_BY_DIFF[tracked[index]];
-    if (!status) throw identityError(`unsupported working-tree status ${JSON.stringify(tracked[index])} for ${tracked[index + 1]}`);
-    record(status, tracked[index + 1]);
+    const letter = tracked[index];
+    const relative = tracked[index + 1];
+    const status = STATUS_BY_DIFF[letter];
+    if (!status) throw identityError(`unsupported working-tree status ${JSON.stringify(letter)} for ${relative}`);
+    safeInventoryPath(relative);
+    if (letter === 'A') {
+      if (baseFiles.has(relative)) throw identityError(`added row is already in the base tree: ${relative}`);
+      if (!currentFiles.has(relative)) throw identityError(`added row is not in the current tree: ${relative}`);
+    } else {
+      if (!baseFiles.has(relative)) throw identityError(`${letter === 'M' ? 'modified' : 'deleted'} row is not in the base tree: ${relative}`);
+      if (letter === 'M' && !currentFiles.has(relative)) throw identityError(`modified row is not in the current tree: ${relative}`);
+    }
+    record(status, relative);
   }
   const untracked = parseNulSeparated(runGit(repositoryRoot, ['ls-files', '--others', '--exclude-standard', '-z'], executeGit));
-  for (const relative of untracked) record('??', relative);
-  // The overlay is bounded by the repository itself: every ' M' and ' D' row
-  // names a file of the base tree, every added row a file of the current tree,
-  // every untracked row one untracked file. A fixed row count cannot bound it,
-  // because the overlay against an immutable base grows with every legitimate
-  // change (the 4096 that stood here was crossed by ordinary work in 2026-12).
-  // More rows than the repository holds is malformed output and fails closed;
-  // the output itself stays capped by MAX_OUTPUT_BYTES.
-  const baseFiles = parseNulSeparated(runGit(repositoryRoot, ['ls-tree', '-r', '--name-only', '-z', baseCommit], executeGit));
-  const currentFiles = parseNulSeparated(runGit(repositoryRoot, ['ls-files', '-z'], executeGit));
-  if (rows.size > baseFiles.length + currentFiles.length + untracked.length) {
-    throw identityError('working-tree inventory is unbounded');
+  for (const relative of untracked) {
+    safeInventoryPath(relative);
+    if (currentFiles.has(relative)) throw identityError(`untracked row is in the index: ${relative}`);
+    record('??', relative);
   }
   return [...rows.entries()]
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))

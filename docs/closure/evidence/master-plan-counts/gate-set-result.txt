@@ -1,4 +1,4 @@
-open critical and high items: 65; in the money/privacy set: 21
+open critical and high items: 70; in the money/privacy set: 21
 
 the set (id severity phase | status | production | why)
 RA-BE-138 C P-MONEY | أُصلحت ولم يكتمل التحقق | مُصلحة في الإنتاج | money:المال
@@ -38,7 +38,7 @@ RA-MO-322 H P-UX
 RA-MO-337 H P-RELEASE
 RA-MO-96 H P-UX
 RA-MO-97 C P-MOB
-RA-OP-02 C P-LIVE P-OPS
+RA-OP-02 H P-LIVE P-OPS
 RA-OP-04 H P-OPS
 RA-OP-05 H P-OPS
 RA-OP-13 H P-OPS
@@ -59,6 +59,11 @@ NEW-12 C P-LIVE
 NEW-101 H P-LIVE
 NEW-929 H P-LIVE
 NEW-935 H P-LIVE
+NEW-937 H P-LIVE
+NEW-938 H P-LIVE
+NEW-939 H P-OPS
+NEW-942 H P-LIVE
+NEW-944 H P-DEC P-LIVE
 REL-01 C P-OPS
 REL-02 C P-RELEASE
 REL-04 H P-RELEASE

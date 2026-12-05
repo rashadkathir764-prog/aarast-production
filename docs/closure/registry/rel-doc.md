@@ -11,7 +11,7 @@
 - الملفات: `deploy/aws/compose.yml:208` (`AUTH_OTP_MODE: openwa` hardcoded, no `WHATSAPP_*` passed); `deploy/aws/release.ps1:15` (`rk@[ip]`); `go-live.ps1:65`; `docs/deployment/OPENWA_OTP_MVP.md:11-21`; STATUS «البيئة»
 - السبب الجذري: The interim transport became permanent. The channel is fixed in compose, not in configuration.
 - الحل الجذري: Move OTP to an owner-held official channel (Meta Cloud API or an SMS provider). Until then, configure email sign-in as a second channel. Make `AUTH_OTP_MODE` and `WHATSAPP_*` host variables in compose. Move OpenWA off the personal host, with the key held in escrow.
-- الدليل: ما زالت قائمة على 05b3ca83c: deploy/aws/compose.yml:208 فيه `AUTH_OTP_MODE: openwa` مكتوبًا بلا متغير، ولا `WHATSAPP_*` في compose كله (grep بلا نتيجة). deploy/aws/release.ps1:15 يضع هدف SSH إلى rk-server افتراضيًا، و deploy/aws/go-live.ps1:65 يعيد تشغيل OpenWA عبر SSH على rk-server. OPERATIONS.md وSTATUS.md (قسم البيئة) يقولان إن قرص OpenWA يبقى مقفلًا بعد إعادة التشغيل ومفتاحه على جهاز المالك. الإنتاج على a3e6fe82d فيه الحالة نفسها (compose.yml:208 لم يتغير بين a3e6fe82d و05b3ca83c)
+- الدليل: ما زالت قائمة على 05b3ca83c: deploy/aws/compose.yml:208 فيه `AUTH_OTP_MODE: openwa` مكتوبًا بلا متغير، ولا `WHATSAPP_*` في compose كله (grep بلا نتيجة). deploy/aws/release.ps1:15 يضع هدف SSH إلى rk-server افتراضيًا، و deploy/aws/go-live.ps1:65 يعيد تشغيل OpenWA عبر SSH على rk-server. OPERATIONS.md وSTATUS.md (قسم البيئة) يقولان إن قرص OpenWA يبقى مقفلًا بعد إعادة التشغيل ومفتاحه على جهاز المالك. الإنتاج على a3e6fe82d فيه الحالة نفسها (compose.yml:208 لم يتغير بين a3e6fe82d و05b3ca83c). انظر NEW-939 (التحول إلى القناة الرسمية ليس تبديل إعداد) وNEW-938 (توقف OpenWA يصرف الحصة بلا قاطع) وNEW-940 (المراقبة وتعارض الإنذار مع STATUS)، من `studies/openwa.md` (2026-12-05)
 - إثبات الإغلاق: يوقَف OpenWA ثم يُسجَّل حساب جديد ويُدخَل عبر القناة الثانية؛ و `/ready` يقول `openwa: down` ويصل تنبيه
 - المرحلة: P-OPS
 - معيار القبول: AUTH_OTP_MODE ومتغيرات WHATSAPP_* تُقرأ من بيئة المضيف في compose، وقناة ثانية (بريد أو قناة رسمية) تعمل والخادم القديم متوقف
@@ -324,7 +324,7 @@
 - الملفات: No `DEVELOPMENT_TEAM`. No `PrivacyInfo.xcprivacy`. Sign in with Apple entitlement removed. `applinks:` points at the old host.
 - السبب الجذري: Apple membership pending.
 - الحل الجذري: Later.
-- الدليل: ما زالت قائمة على 05b3ca83c: mobile/ios/Runner.xcodeproj/project.pbxproj بلا DEVELOPMENT_TEAM (عدّ صفر)، ولا mobile/ios/Runner/PrivacyInfo.xcprivacy، و mobile/ios/Runner/Runner.entitlements:11 `applinks:` على النطاق القديم. ACCOUNTS.md يقول إن Apple غير مطلوب للنسخة الأولى (لا اعتماد صريح بالتأجيل)
+- الدليل: ما زالت قائمة على 05b3ca83c: mobile/ios/Runner.xcodeproj/project.pbxproj بلا DEVELOPMENT_TEAM (عدّ صفر)، ولا mobile/ios/Runner/PrivacyInfo.xcprivacy، و mobile/ios/Runner/Runner.entitlements:11 `applinks:` على النطاق القديم. ACCOUNTS.md يقول إن Apple غير مطلوب للنسخة الأولى (لا اعتماد صريح بالتأجيل). انظر NEW-943: Apple غير موجود على أندرويد وصلاحيته غير مضافة على iOS، فـD159 غير مُلبّى.
 - إثبات الإغلاق: بناء iOS يوقَّع ويُرفع إلى TestFlight
 - المرحلة: P-RELEASE
 - معيار القبول: فريق التطوير مضبوط وملف الخصوصية موجود وروابط التطبيق على النطاق النهائي

@@ -1,4 +1,5 @@
 import 'package:aarast_mobile/core/l10n/aarast_text.dart';
+import 'package:aarast_mobile/features/marketplace/marketplace_api.dart';
 import 'package:aarast_mobile/features/marketplace/widgets/provider_board_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons/lucide_icons.dart';

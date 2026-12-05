@@ -2080,6 +2080,12 @@ const trackedOwnerApiContracts = [
         uri: 'models/provider_board.dart',
         show: ['ProviderBoardRow', 'buildProviderBoard'],
       },
+      // 2026-12-06: the provider application's examples follow the category,
+      // from the same reading of its name that picks the directory's icon.
+      {
+        uri: 'models/provider_service_kind.dart',
+        show: ['providerServiceKind'],
+      },
       {
         uri: 'models/provider_budget_match_intent.dart',
         show: ['ProviderBudgetMatchIntent', 'ProviderQuoteInitialContext'],
@@ -2945,7 +2951,7 @@ const trackedCollaborationBatchContracts = [
   {
     source: 'mobile/lib/features/provider_portal/screens/provider_apply_screen.dart',
     target: 'mobile/lib/features/marketplace/marketplace_api.dart',
-    show: ['ProviderMarketplaceProvider'],
+    show: ['ProviderMarketplaceProvider', 'providerServiceKind'],
   },
   {
     source: 'mobile/lib/features/provider_portal/screens/provider_profile_tab.dart',
@@ -4536,7 +4542,7 @@ test('tracked Collaboration batch rejects one unchanged internal import', () => 
   const files = trackedBatchFixture(trackedCollaborationBatchContracts, {
     'mobile/lib/features/provider_portal/screens/provider_apply_screen.dart': [
       "import '../../account_contexts/account_contexts_api.dart' show AccountContextController;",
-      "import '../../marketplace/marketplace_api.dart' show ProviderMarketplaceProvider;",
+      "import '../../marketplace/marketplace_api.dart' show ProviderMarketplaceProvider, providerServiceKind;",
       "import '../../auth/auth_api.dart' show AuthActionGuard, AuthController;",
       "import '../../auth/providers/auth_controller.dart';",
       '',

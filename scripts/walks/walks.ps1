@@ -71,6 +71,7 @@ try {
   & (Join-Path $S 'walks-clean.ps1') -port $walkApiPort 2>&1 | Where-Object { "$_" -match 'api pid|api up|successfully|keys|Docker' } | ForEach-Object { "$_".Substring(0, [Math]::Min(100, "$_".Length)) }
   $pass = (Get-Content (Join-Path $S 'walk-pass.txt') -Raw).Trim()
   $ids = [IO.File]::ReadAllText((Join-Path $S 'sweep-ids.txt'))
+  $brideIds = [IO.File]::ReadAllText((Join-Path $S 'sweep-ids-bride.txt'))
   $dir = Join-Path $S 'out'
   New-Item -ItemType Directory -Force $dir | Out-Null
   # The Windows walk build needs a JDK 17. Keep a JAVA_HOME already set;
@@ -90,7 +91,8 @@ try {
       "--dart-define=AARAST_API_BASE_URL=$base" `
       "--dart-define=DEMO_PASSWORD=$pass" `
       "--dart-define=AARAST_WALKS_DIR=$dir" `
-      "--dart-define=AARAST_SWEEP_IDS=$ids" *> $out
+      "--dart-define=AARAST_SWEEP_IDS=$ids" `
+      "--dart-define=AARAST_SWEEP_IDS_BRIDE=$brideIds" *> $out
     $walkExit = $LASTEXITCODE
     if ($walkExit -ne 0) { $failedWalks += "$walk (exit $walkExit)" }
     (Get-Content $out -Encoding utf8 | Select-String -Pattern 'All tests passed|Some tests failed|Build process failed|Error:' | Select-Object -Last 2 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(120, $_.Line.Length)) })

@@ -24,9 +24,7 @@ import '../../account_contexts/account_contexts_api.dart'
     show AccountContextController;
 import '../../auth/auth_api.dart' show AuthActionGuard, AuthController;
 import '../../marketplace/marketplace_api.dart'
-    show ProviderMarketplaceProvider;
-import '../../marketplace/widgets/provider_board_view.dart'
-    show providerServiceKind;
+    show ProviderMarketplaceProvider, providerServiceKind;
 import '../data/provider_approval_ledger.dart';
 import '../provider_joining_steps.dart';
 import '../data/provider_text_limits.dart';

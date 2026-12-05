@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/l10n/aarast_text.dart';
 import '../models/provider_board.dart';
+import '../models/provider_service_kind.dart';
 import 'provider_result_card.dart' show planSideOf;
 
 /// f01 «خدمات عرسك»: every service of the wedding and how far it got, with
@@ -147,42 +148,6 @@ IconData providerServiceIcon(String name) =>
       'henna' => LucideIcons.sparkles,
       _ => LucideIcons.store,
     };
-
-/// The kind of service a name reads as ('hall', 'food', … or 'other'), for
-/// its picture and for the examples a provider sees while writing about it.
-/// Like the picture, never used to decide anything.
-String providerServiceKind(String name) {
-  final source = _iconKey(name);
-  if (source.isEmpty) return 'other';
-  for (final (words, kind) in _serviceKinds) {
-    if (words.any((word) => source.contains(_iconKey(word)))) return kind;
-  }
-  return 'other';
-}
-
-const _serviceKinds = <(List<String>, String)>[
-  (['صالة', 'صالات', 'قاعة', 'قاعات', 'hall', 'venue'], 'hall'),
-  (['غداء', 'عشاء', 'ضيافة', 'بوفيه', 'تموين', 'وجبات', 'ماء', 'cater'], 'food'),
-  (['تصوير', 'مصور', 'فيديو', 'كاميرا', 'photo', 'video'], 'photo'),
-  (['كوشة', 'ديكور', 'ورد', 'زفة', 'decor'], 'decor'),
-  (
-    ['فنان', 'فرقة', 'منشد', 'مزمار', 'مبرع', 'ديجي', 'dj', 'music', 'ترفيه'],
-    'music',
-  ),
-  (['فستان', 'أزياء', 'ملابس', 'ملبوسات', 'بدلة', 'dress'], 'attire'),
-  (['صالون', 'مكياج', 'تجميل', 'كوافير', 'beauty', 'salon'], 'beauty'),
-  (['قات', 'مقوت', 'qat'], 'qat'),
-  (['بخور', 'عطور', 'عطر', 'perfume'], 'perfume'),
-  (['نقش', 'نقاش', 'حناء', 'مزين', 'henna'], 'henna'),
-];
-
-String _iconKey(String value) => value
-    .trim()
-    .toLowerCase()
-    .replaceAll(RegExp('[أإآ]'), 'ا')
-    .replaceAll('ة', 'ه')
-    .replaceAll('ى', 'ي')
-    .replaceAll(RegExp(r'[ً-ْـ]'), '');
 
 class _BoardRow extends StatelessWidget {
   const _BoardRow({

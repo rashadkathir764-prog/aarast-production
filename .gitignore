@@ -58,6 +58,7 @@ _ai_backups/
 # real-app walks (scripts/walks): the demo password, seeded ids, logs and screens
 scripts/walks/walk-pass.txt
 scripts/walks/sweep-ids.txt
+scripts/walks/sweep-ids-bride.txt
 scripts/walks/api.log
 scripts/walks/api.err
 scripts/walks/out/

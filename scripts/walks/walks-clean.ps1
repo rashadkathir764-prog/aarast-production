@@ -65,6 +65,11 @@ $ids = (node (Join-Path $S 'sweep-ids.cjs') 2>&1 | Select-Object -Last 1).ToStri
 if ($LASTEXITCODE -ne 0) { throw 'Walk route fixture lookup failed.' }
 [IO.File]::WriteAllText((Join-Path $S 'sweep-ids.txt'), $ids)
 "ids keys: " + (($ids -split ',' | ForEach-Object { ($_ -split '=')[0] }) -join ' ')
+# The bride's sweep walks the same routes in her plan. A seed that lacks
+# one of her ids fails only her sweep (it says so), not the other walks.
+$brideIds = (node (Join-Path $S 'sweep-ids.cjs') 777000102 2>&1 | Select-Object -Last 1).ToString()
+if ($LASTEXITCODE -ne 0) { "bride ids missing: $brideIds"; $brideIds = '' }
+[IO.File]::WriteAllText((Join-Path $S 'sweep-ids-bride.txt'), $brideIds)
 
 $env:PORT = "$port"
 $env:AUTH_OTP_MODE = 'dev'

@@ -1,0 +1,209 @@
+@Tags(['golden'])
+library;
+
+// TEMPORARY (D173 evidence, not committed): the home and a provider list at
+// 320 and text 1.3, before and after the whole-amount change.
+
+import 'dart:io';
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:aarast_mobile/features/finance/finance_api.dart'
+    show moneyCoverFigure;
+import 'package:aarast_mobile/features/marketplace/models/marketplace_models.dart';
+import 'package:aarast_mobile/features/marketplace/widgets/provider_result_card.dart';
+import 'package:aarast_mobile/features/wedding_plans/models/dashboard_summary.dart';
+import 'package:aarast_mobile/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/preview_fonts.dart';
+
+final _phase = Platform.environment['D173_PHASE'] ?? 'after';
+
+DashboardSummary _summary() => DashboardSummary.fromJson({
+  'planId': 'plan-1',
+  'title': 'عرس العبسي',
+  'currency': 'YER',
+  'status': 'PLANNING',
+  'progressPercentage': 40,
+  'weddingDate': '2026-08-31',
+  'daysRemaining': 58,
+  'totalTasks': 8,
+  'completedTasks': 3,
+  'overdueTasks': 0,
+  'todayTasks': 0,
+  'guestCount': 124,
+  'venueSecured': true,
+  'confirmedGuests': 40,
+  'providerCount': 2,
+  'quoteRequestsCount': 0,
+  'unreadNotificationsCount': 0,
+  'nextBestActions': const [],
+  'moneySummary': {
+    'totalBudget': '8000000',
+    'confirmedCost': '4250000',
+    'paid': '1360000',
+    'outstanding': '2890000',
+    'remainingBudget': '3750000',
+    'budgetLeft': '3750000',
+  },
+  'permissions': {
+    'isOwner': true,
+    'canViewMoney': true,
+    'canManageTasks': true,
+    'canManageMoney': true,
+    'canManagePlan': true,
+  },
+});
+
+MarketplaceProvider _provider(String id, String name, String price) =>
+    MarketplaceProvider(
+      id: id,
+      businessName: name,
+      ownerName: '',
+      ratingAverage: 4.8,
+      ratingCount: 63,
+      primaryCategory: const ProviderCategory(
+        id: 'cat-halls',
+        nameAr: 'صالة',
+        slug: 'wedding-halls',
+      ),
+      primaryCategoryId: 'cat-halls',
+      city: const MarketplaceCity(id: 'city-sanaa', nameAr: 'صنعاء'),
+      isClaimed: true,
+      verifiedAt: DateTime(2026),
+      createdAt: DateTime(2025),
+      serviceSummary: MarketplaceProviderServiceSummary(
+        activeCount: 1,
+        minPrice: price,
+        maxPrice: price,
+        currency: 'YER',
+      ),
+    );
+
+void _phone(WidgetTester tester, double height) {
+  tester.view.physicalSize = Size(320, height);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+  addTearDown(() {
+    tester.view.reset();
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+}
+
+void main() {
+  setUpAll(loadPreviewAppFonts);
+  setUpAll(() => pinAppClock(DateTime(2026, 7, 4, 9)));
+  tearDownAll(resetAppClock);
+
+  testWidgets('home at 320 and 1.3', (tester) async {
+    _phone(tester, 1500);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: JourneyProfileScope(
+            profile: JourneyProfile.groom,
+            child: Scaffold(
+              body: AarastDashboardView(
+                summary: _summary(),
+                funding: DashboardHomeFunding(
+                  inHand: 2110000,
+                  pledged: 1250000,
+                  shortfall: 380000,
+                  sourcesCount: 2,
+                  ownerLeft: 2890000,
+                  ownerMahrLeft: 1000000,
+                  verdict: (
+                    ok: false,
+                    conditional: false,
+                    words:
+                        'ينقصك ${moneyCoverFigure(380000, currency: 'YER', hidden: false)}',
+                  ),
+                ),
+                mahr: const DashboardHomeMahr(
+                  side: MahrHomeSide.pays,
+                  recorded: true,
+                  total: 3000000,
+                  settled: 2000000,
+                ),
+                onToggleAmounts: () {},
+                userName: 'محمد',
+                bottomPadding: 24,
+                now: DateTime(2026, 7, 4, 9),
+                onNotifications: () {},
+                onProfile: () {},
+                onOpenPlan: () {},
+                onOpenMoney: () {},
+                onOpenTasks: () {},
+                onOpenProviders: () {},
+                onOpenGuests: () {},
+                onOpenSharing: () {},
+                onOpenNextStep: () {},
+                onOpenImportantItem: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('d173/home_320_${_phase}.png'),
+    );
+  });
+
+  testWidgets('provider rows at 320 and 1.3', (tester) async {
+    _phone(tester, 700);
+    final now = DateTime(2026, 10, 26, 12);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Builder(
+                builder: (context) => Column(
+                  children: [
+                    for (final provider in [
+                      _provider('p1', 'قاعة السعادة للأفراح', '250000'),
+                      _provider('p2', 'قاعة ليالي صنعاء', '1800000'),
+                      _provider('p3', 'قصر الملكة', '12500000'),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: ProviderRow(
+                          facts: providerCardFacts(
+                            provider,
+                            bridePlan: false,
+                            now: now,
+                          ),
+                          isFavorite: false,
+                          onFavorite: () {},
+                          onOpen: () {},
+                          minHeight: providerRowHeight(context),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('d173/providers_320_${_phase}.png'),
+    );
+  });
+}

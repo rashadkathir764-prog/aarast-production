@@ -579,8 +579,10 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
   final planId = _sweepPlanId();
   if (!p.bride && planId != null) {
     await walk.step('e06_lunch_event', 'أضف الغداء لمناسبات العرس', () async {
-      // No button leads to b12 before the wedding week: the direct route.
-      await walk.goTo('/wedding-plans/$planId/events');
+      // NEW-971: the way a person comes to the occasions, the guests tab's
+      // «المناسبات» card (D116, D177), not a typed address.
+      await walk.goTo('/wedding-plans/$planId/guests');
+      if (!await walk.tapKey('guests-occasions-door', wait: 3)) return;
       if (await walk.tapKey(
         'plan-event-suggest-LUNCH',
         required: false,

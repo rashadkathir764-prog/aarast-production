@@ -88,13 +88,15 @@ void main() {
     );
     // The launch is the opening's night, the page after it carries on from
     // it (D0 amended 2026-11-23, D122); the name «اعّرست» is on it (D123).
-    expect(colors, contains('<color name="splash_color">#0E2A33</color>'));
+    // Changed on purpose (D180): the burgundy night #2B0A12, not the teal.
+    expect(colors, contains('<color name="splash_color">#2B0A12</color>'));
     expect(storyboard, contains('image="LaunchImage"'));
-    expect(storyboard, contains('green="0.1647058824"'));
-    // The identity at rest stays teal: the notifications' accent.
+    expect(storyboard, contains('green="0.0392156863"'));
+    // The identity at rest: the notifications' accent.
+    // Changed on purpose (D180): burgundy, not teal.
     expect(
       colors,
-      contains('<color name="notification_accent">#0B6E69</color>'),
+      contains('<color name="notification_accent">#800020</color>'),
     );
   });
 
@@ -139,9 +141,10 @@ void main() {
     expect(activity, contains('deleteNotificationChannel(oldChannelId)'));
     expect(activity, contains('getNotificationChannel(oldChannelId)'));
     expect(notificationIcon, contains('M12,2.4L14.15,9.85'));
+    // Changed on purpose (D180): burgundy, not teal.
     expect(
       colors,
-      contains('<color name="notification_accent">#0B6E69</color>'),
+      contains('<color name="notification_accent">#800020</color>'),
     );
   });
 }

@@ -9,9 +9,11 @@
 # build.gradle.kts reads it. Every value below is required; a missing one
 # stops the script before Gradle starts, with its name.
 #
-#   AARAST_API_BASE_URL                 https://aarast-api.shadowgardn.com
-#   AARAST_INVITE_HOST                  aarast.shadowgardn.com
-#   AARAST_PUBLIC_ORIGIN                https://aarast.shadowgardn.com (the server's
+#   AARAST_API_BASE_URL                 https://3.121.198.183 (the AWS host; the
+#                                       shadowgardn.com names still point to the
+#                                       old server, NEW-961)
+#   AARAST_INVITE_HOST                  3.121.198.183
+#   AARAST_PUBLIC_ORIGIN                https://3.121.198.183 (the server's
 #                                       INVITE_PUBLIC_ORIGIN; its host must be
 #                                       AARAST_INVITE_HOST, RA-OP-30)
 #   AARAST_SUPPORT_WHATSAPP             the support team's number, +<country code><number>

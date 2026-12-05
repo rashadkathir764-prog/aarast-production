@@ -4192,9 +4192,14 @@ function assertTrackedPlanningBatch({
   // بالكامل»): a short figure always opens with its digits («1 مليون»، «2
   // مليون»). The word dual «مليونان» read wrong after every preposition
   // («اتفقت على مليونان»); the amounts themselves are unchanged.
+  // Re-pinned (2026-12-05, D173, Rashad: «ممنوع أي مكان يعرض أرقامًا ليست
+  // كاملة»): the short and the sum-safe ways are gone; the one formatter
+  // writes every amount whole (fullMoneyParts, formatFullMoney,
+  // fullMoneyFromText, formatMoneyNumber), and its parts class is MoneyParts.
+  // money_formatters_test proves the whole figures and the legacy fractions.
   assert.equal(
     createHash('sha256').update(coreFormatterText).digest('hex'),
-    '0ec501c32d7750c65da0d73ebc6b3ef35c72a85bbeb433659026acf171940966',
+    '775e1516ecba54c0eb554572e4f36f78f18c8a1f433f8a5a4b7c0ce093cf8e69',
     'Planning batch Core money formatter normalized hash mismatch',
   );
   const restoredFinanceFormatterText = coreFormatterText.replace(
@@ -4204,9 +4209,9 @@ function assertTrackedPlanningBatch({
   assert.notEqual(restoredFinanceFormatterText, coreFormatterText);
   assert.equal(
     createHash('sha256').update(restoredFinanceFormatterText).digest('hex'),
-    // Re-pinned with the one above (2026-11-18, 2026-11-26, 2026-11-28): the
-    // same file, read back under its old name.
-    'a8c3ceb94cf681aa19f4c6baa99c9d5e5cea7a71e85cba2afccf9e4c256df9e3',
+    // Re-pinned with the one above (2026-11-18, 2026-11-26, 2026-11-28,
+    // 2026-12-05 D173): the same file, read back under its old name.
+    'f9fe066e370123997c2b1f32e69e15e295760f36381a2bfac65a6d6d5bde1e36',
     'Planning batch original Finance money formatter hash mismatch',
   );
 
@@ -4219,8 +4224,9 @@ function assertTrackedPlanningBatch({
     {
       source: 'mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart',
       uri: '../../../../core/utils/money_formatters.dart',
-      // Critique م2 (2026-11-16): figures read together are sum-safe.
-      show: ['compactMoneyParts', 'sumSafeMoneyParts'],
+      // Critique م2 (2026-11-16): figures read together add up; D173
+      // (2026-12-05): each is whole, so the one full way is all it takes.
+      show: ['fullMoneyParts'],
     },
     {
       source: 'mobile/test/features/finance/money_summary_contract_test.dart',
@@ -4259,9 +4265,12 @@ function assertTrackedPlanningBatch({
     repositoryRoot,
     'mobile/test/features/finance/money_summary_contract_test.dart',
   );
+  // Re-pinned (2026-12-05, D173): its money-formatting case now asserts the
+  // whole figures («1,500,000 ر.ي», «-10,500,000 ر.س») instead of the
+  // cancelled short ones; the parsing cases are unchanged.
   assert.equal(
     createHash('sha256').update(financeContractText).digest('hex'),
-    'a5432241e822c42614dfc3496e0361cab127456158576c7795fd4916e4989e66',
+    'c624bf230e7fdbbaf624be5b66fe9a773a6f1a5c5266036335890d6c9036f552',
     'Planning batch Finance contract assertions changed',
   );
 

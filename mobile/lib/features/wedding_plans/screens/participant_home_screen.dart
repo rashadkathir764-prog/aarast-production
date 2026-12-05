@@ -16,7 +16,7 @@ import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/hijri_date.dart';
 import '../../../core/utils/name_letter.dart';
-import '../../../core/utils/money_formatters.dart' show compactMoneyParts;
+import '../../../core/utils/money_formatters.dart' show fullMoneyParts;
 import '../../../core/utils/plan_day.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
@@ -501,7 +501,7 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
                     ? context.say('افتح المال', 'افتحي المال')
                     : hidden
                     ? 'المتبقي للدفع ••••'
-                    : 'المتبقي للدفع ${compactMoneyParts(unpaid, currencyCode: summary.currency).plainText}',
+                    : 'المتبقي للدفع ${fullMoneyParts(unpaid, currencyCode: summary.currency).plainText}',
                 trailing: const Icon(
                   LucideIcons.chevronLeft,
                   size: AarastV3Icon.md,

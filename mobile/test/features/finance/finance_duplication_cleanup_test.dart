@@ -558,7 +558,7 @@ void main() {
       );
       // Inside Arabic text the amount is in its plain form.
       final amount = keepCurrencyOnLine(
-        compactMoneyParts(1000, currencyCode: 'YER').plainText,
+        fullMoneyParts(1000, currencyCode: 'YER').plainText,
       );
       Finder amountInStrip() =>
           find.descendant(of: strip, matching: find.textContaining(amount));

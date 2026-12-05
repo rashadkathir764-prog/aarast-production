@@ -564,11 +564,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ثلاثة ملايين ر.ي'), findsOneWidget);
     expect(find.text('سلّمت منه'), findsOneWidget);
-    expect(find.text('المتبقي 1 مليون'), findsOneWidget);
+    expect(find.text('المتبقي 1,000,000'), findsOneWidget);
     expect(find.text('موعد تسليم المتبقي'), findsOneWidget);
     await _tap(tester, 'التالي');
     expect(
-      find.text(facts('الميزانية 7 ملايين · المهر 3 ملايين، الباقي 1 مليون')),
+      find.text(
+        facts('الميزانية 7,000,000 · المهر 3,000,000، الباقي 1,000,000'),
+      ),
       findsOneWidget,
     );
     await _tap(tester, 'افتح خطتك');
@@ -619,11 +621,11 @@ void main() {
       await typeMahr(tester);
       expect(find.text('المهر من الميزانية؟'), findsOneWidget);
       expect(
-        find.text('الميزانية 7 ملايين كلها للعرس، والمهر 2 مليون فوقها'),
+        find.text('الميزانية 7,000,000 كلها للعرس، والمهر 2,000,000 فوقها'),
         findsOneWidget,
       );
       expect(
-        find.text('من الميزانية 7 ملايين: 2 مليون للمهر، و5 ملايين للعرس'),
+        find.text('من الميزانية 7,000,000: 2,000,000 للمهر، و5,000,000 للعرس'),
         findsOneWidget,
       );
       await _tapKey(tester, 'mahr-budget-inside');
@@ -632,7 +634,8 @@ void main() {
       expect(
         find.text(
           facts(
-            'الميزانية 7 ملايين، تشمل المهر · المهر 2 مليون، الباقي 1.5 مليون',
+            'الميزانية 7,000,000، تشمل المهر · المهر 2,000,000، الباقي '
+            '1,500,000',
           ),
         ),
         findsOneWidget,
@@ -650,7 +653,7 @@ void main() {
 
       expect(
         find.text(
-          facts('الميزانية 7 ملايين · المهر 2 مليون، الباقي 1.5 مليون'),
+          facts('الميزانية 7,000,000 · المهر 2,000,000، الباقي 1,500,000'),
         ),
         findsOneWidget,
       );
@@ -967,7 +970,7 @@ void main() {
 
     expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
     expect(find.text(facts('عرس محمد · صنعاء')), findsOneWidget);
-    expect(find.text(facts('الميزانية 7 ملايين')), findsOneWidget);
+    expect(find.text(facts('الميزانية 7,000,000')), findsOneWidget);
     expect(find.textContaining('بندًا لعرسك'), findsOneWidget);
     // This plan has no date yet (x01), so nothing claims to sit on one.
     expect(find.textContaining('مقترحة'), findsOneWidget);

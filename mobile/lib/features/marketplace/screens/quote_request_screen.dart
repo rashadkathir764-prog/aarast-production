@@ -431,7 +431,7 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
   String _shownAmount(String text) =>
       context.watch<FinanceProvider?>()?.shownAmount(text) ?? text;
 
-  /// «1.5 مليون ر.ي» in the open plan's currency.
+  /// «1,500,000 ر.ي», whole (D173), in the open plan's currency.
   String _amountLabel(
     num value,
     WeddingPlansProvider plans,
@@ -443,11 +443,7 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
       value,
       currencyCode: currencyCodeFromDisplayInput(currency),
     );
-    return [
-      parts.number,
-      ?parts.millionUnit,
-      currencyLabelAr(currency),
-    ].join(' ');
+    return [parts.number, currencyLabelAr(currency)].join(' ');
   }
 
   /// The amount the request may share: the item it came from, or the plan's

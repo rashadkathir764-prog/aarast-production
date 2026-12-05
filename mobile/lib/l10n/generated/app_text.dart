@@ -729,7 +729,7 @@ abstract class AppText {
   /// **'{index} من {total}'**
   String providersPhotoCounter(int index, int total);
 
-  /// A provider's price line: where his published prices (services and packages, inside the asked category) start. «من 250 ألفًا» on a card, «من 250,000 ر.ي» on his page.
+  /// A provider's price line: where his published prices (services and packages, inside the asked category) start, whole on his card and his page alike (D173): «من 250,000 ر.ي».
   ///
   /// In ar, this message translates to:
   /// **'من {amount}'**

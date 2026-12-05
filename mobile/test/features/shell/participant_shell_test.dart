@@ -772,7 +772,8 @@ void main() {
       final money = find.byKey(const ValueKey('participant-partner-money'));
       expect(money, findsOneWidget);
       expect(
-        find.descendant(of: money, matching: find.textContaining('1.5')),
+        // D173: whole, never «1.5 مليون».
+        find.descendant(of: money, matching: find.textContaining('1,500,000')),
         findsOneWidget,
       );
       expect(

@@ -282,9 +282,10 @@ void main() {
     await _open(tester, providers!);
 
     final hero = find.byKey(const ValueKey('money-cash-hero'));
-    expect(_said(tester, hero), contains('1.2\u00a0مليون'));
+    expect(_said(tester, hero), contains('1,200,000\u{00a0}ر.ي'));
     // In 1,800,000; out of it, 400,000 on the hall and 200,000 paid back.
-    expect(_said(tester, hero), contains('وصلك 1.8\u00a0مليون'));
+    expect(_said(tester, hero), contains('وصلك 1,800,000\u{00a0}ر.ي'));
+    expect(_said(tester, hero), isNot(contains('مليون')));
     expect(_said(tester, hero), contains('منه 600,000'));
     // The photographer is the father's: only the hall is on him.
     expect(_said(tester, hero), contains('من العرس 800,000'));
@@ -347,7 +348,7 @@ void main() {
     // 1,200,000 + 300,000.
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('money-cash-figure'))).data,
-      contains('1.5\u00a0مليون'),
+      contains('1,500,000\u{00a0}ر.ي'),
     );
     expect(moneyValue(finance.summary.funding?.availableCash), 1500000);
   });

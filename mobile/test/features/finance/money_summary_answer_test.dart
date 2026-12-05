@@ -360,30 +360,28 @@ void main() {
         final apis = await tester.runAsync(twoDips);
         await _open(tester, apis!);
 
-        // 800,000 hall + 350,000 photographer + 800,000 mahr: 1,950,000, a
-        // half rounded up. The home's hero (2026-11-17): the figure alone,
-        // «مليون ر.ي» beside it.
+        // 800,000 hall + 350,000 photographer + 800,000 mahr: 1,950,000,
+        // whole (D173; it read «2 مليون», a half rounded up). The home's hero
+        // (2026-11-17): the figure alone, «ر.ي» beside it.
         expect(
           tester
               .widget<Text>(find.byKey(const ValueKey('money-share-figure')))
               .data,
-          '2',
+          '1,950,000',
         );
         expect(
           find.descendant(
             of: find.byKey(const ValueKey('money-share-hero')),
-            matching: find.text('مليون ر.ي'),
+            matching: find.text('ر.ي'),
           ),
           findsOneWidget,
         );
         expect(
-          [
-            tester
-                .widget<Text>(find.byKey(const ValueKey('money-share-figure')))
-                .data,
-            'مليون',
-          ].join(' '),
-          matches(RegExp(r'^2[\s\u00A0]مليون')),
+          find.descendant(
+            of: find.byKey(const ValueKey('money-share-hero')),
+            matching: find.textContaining('مليون'),
+          ),
+          findsNothing,
         );
         final cover = await _coverText(tester);
         // D103: what is missing is the deepest fall (950,000), the home's
@@ -563,7 +561,7 @@ void main() {
       expect(
         find.descendant(
           of: cost,
-          matching: find.textContaining('2.6\u00a0مليون'),
+          matching: find.textContaining('2,550,000'),
         ),
         findsOneWidget,
       );
@@ -795,7 +793,7 @@ void main() {
       final cover = await _coverText(tester);
       // «معك» 1,600,000 (2,000,000 in, 400,000 paid), less 300,000 and
       // 500,000.
-      expect(cover, contains('معك 1.6\u00a0مليون'));
+      expect(cover, contains('معك 1,600,000\u{00a0}ر.ي'));
       expect(cover, contains('يكفي دفعاتك في مواعيدها'));
       expect(cover, contains('ويبقى 800,000'));
       expect(find.byKey(const ValueKey('money-late-due')), findsOneWidget);

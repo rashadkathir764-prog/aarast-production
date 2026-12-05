@@ -56,16 +56,17 @@ const viewerFather = ParticipantPersona(
 /// The owner's money as the owner sees it (the seed's figures, D103 to
 /// D105); none of it may reach a participant without the money right.
 const _privateMoney = [
-  '4.9 مليون',
-  '2.6 مليون',
-  // The budget as the app writes it since D129; «7 مليون» matched nothing
-  // any more, so this line guarded nothing.
-  '7 ملايين',
-  '1.6 مليون',
-  '3.3 مليون',
+  // D173: the app writes every amount whole; a short form here would match
+  // nothing and so guard nothing (as «7 مليون» once did after D129).
+  '4,900,000',
+  '2,600,000',
+  // The budget.
+  '7,000,000',
+  '1,600,000',
+  '3,300,000',
   'باقي عليك',
-  'معك 4.2',
-  'موعود 1.2',
+  'معك 4,200,000',
+  'موعود 1,200,000',
   'مدخراتي',
   'خالي أحمد',
   '500,000',

@@ -72,18 +72,22 @@ void main() {
     );
   });
 
-  // The short figure names no currency («من 15 ألفًا»), so it is the app's
-  // own alone: a price in another one keeps its sign.
-  test('a card shortens the app\'s currency only', () {
+  // D173 (with D179): a card's price is the whole amount with its sign, in
+  // the app's currency and any other, as his page says it.
+  test('a card writes its price whole, in every currency', () {
     final riyal = _plain(
-      providerFromPriceShort((min: 250000, max: 250000, currency: 'YER'))!,
+      providerFromPriceFull((min: 2500000, max: 2500000, currency: 'YER'))!,
     );
-    expect(riyal, contains('250 ألفًا'));
+    expect(riyal, contains('2,500,000 ر.ي'));
+    expect(riyal, isNot(contains('مليون')));
+    final thousands = _plain(
+      providerFromPriceFull((min: 250000, max: 250000, currency: 'YER'))!,
+    );
+    expect(thousands, contains('250,000 ر.ي'));
+    expect(thousands, isNot(contains('ألف')));
     final saudi = _plain(
-      providerFromPriceShort((min: 15000, max: 15000, currency: 'SAR'))!,
+      providerFromPriceFull((min: 15000, max: 15000, currency: 'SAR'))!,
     );
-    expect(saudi, contains('15,000'));
-    expect(saudi, contains('ر.س'));
-    expect(saudi, isNot(contains('ألفًا')));
+    expect(saudi, contains('15,000 ر.س'));
   });
 }

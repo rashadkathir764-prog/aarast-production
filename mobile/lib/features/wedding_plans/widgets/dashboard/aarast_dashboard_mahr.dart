@@ -62,26 +62,11 @@ class DashboardHomeMahr {
   final bool complete;
 }
 
-/// «3 مليون», «500,000»: an amount in a home line, without the currency.
-String mahrHomeWords(double amount) {
-  final parts = compactMoneyParts(amount, currencyCode: 'YER');
-  final unit = parts.millionUnit;
-  return unit == null ? parts.number : '${parts.number} $unit';
-}
-
-/// «2» of «سلّمت 2 من 3 مليون»: the number alone.
-String mahrHomeNumber(double amount) =>
-    compactMoneyParts(amount, currencyCode: 'YER').number;
-
-/// What was handed over, as [mahrHomeNumber] says it, unless that reads as
-/// the whole while some is left: 2,960,000 of 3 million read «سلّمت 3 من 3
-/// مليون», as if done. Then it is rounded down, never up: «2.9».
-String mahrSettledNumber(double settled, double total) {
-  final short = mahrHomeNumber(settled);
-  if (settled >= total || short != mahrHomeNumber(total)) return short;
-  final step = total >= 1000000 ? 100000 : 1000;
-  return mahrHomeNumber((settled / step).floor() * step.toDouble());
-}
+/// «3,000,000», «500,000»: an amount in a home line, whole (D173), without
+/// the currency. Whole, 2,960,000 of 3,000,000 never reads as done (it read
+/// «سلّمت 3 من 3 مليون» when shortened).
+String mahrHomeWords(double amount) =>
+    fullMoneyParts(amount, currencyCode: 'YER').number;
 
 bool _fitsOneLine(
   BuildContext context,
@@ -100,8 +85,9 @@ bool _fitsOneLine(
   return fits;
 }
 
-/// b02 «الاتفاق مع أهل العروسة · سلّمت 2 من 3 مليون · الباقي 15 نوفمبر»,
-/// or the bride's «الاتفاق مع العريس · استلمتِ 2 من 3 مليون».
+/// b02 «الاتفاق مع أهل العروسة · سلّمت 2,000,000 من 3,000,000 · الباقي 15
+/// نوفمبر», or the bride's «الاتفاق مع العريس · استلمتِ 2,000,000 من
+/// 3,000,000».
 class _MahrAgreementCard extends StatelessWidget {
   const _MahrAgreementCard({
     required this.mahr,
@@ -126,7 +112,7 @@ class _MahrAgreementCard extends StatelessWidget {
         : context.say('استلمت', 'استلمتِ');
     final settled = hidden
         ? '$verb ••••'
-        : '$verb ${mahrSettledNumber(mahr.settled, mahr.total)} '
+        : '$verb ${mahrHomeWords(mahr.settled)} '
               'من ${mahrHomeWords(mahr.total)}';
     final rest = due == null ? null : 'المتبقي في ${formatArabicDayMonth(due)}';
     final line = rest == null ? settled : '$settled · $rest';

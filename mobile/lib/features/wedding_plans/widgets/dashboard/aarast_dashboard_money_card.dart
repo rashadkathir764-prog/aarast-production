@@ -8,8 +8,8 @@ part of 'aarast_dashboard_view.dart';
 // plan holds (D113; Rashad 2026-11-27): the dues by month, the mahr's place
 // and who paid are the money tab's. Every number is a server field (C2).
 // «حط 450 ألف كل شهر» is dropped (b02 row).
-// Every figure is written one way, with its unit («3 مليون», «250 ألف»,
-// «0 ر.ي»), never the design's bare «5.4» beside a full figure (V-01).
+// Every figure is written one way, whole with its currency («2,500,000
+// ر.ي», «0 ر.ي»; D173), never the design's bare «5.4» (V-01).
 
 /// The owner's funding from the money section (`GET P/money-summary`):
 /// what is in hand, what is promised and the server's shortfall.
@@ -114,13 +114,10 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
 
     // RA-MO-334: one writer for the whole card. Its figures are read
     // together and add up (the lead, what is in hand, what was agreed and
-    // paid), so each is shortened only when nothing is lost; the lead, alone
-    // on its line, names its currency. The rounding writer wrote «500,000
-    // ر.ي» over «500 ألف» and «1.3 مليون» over «1,250,000».
-    String amount(double value) =>
-        amountsHidden ? '••••' : _headlineFigure(value, currency);
+    // paid), so each is whole with its currency (D173).
     String figure(double value) =>
         amountsHidden ? '••••' : _sumFigure(value, currency);
+    String amount(double value) => figure(value);
     String sumFigure(double value) => figure(value);
 
     final paidByOthers =

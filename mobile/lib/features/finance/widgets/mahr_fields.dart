@@ -148,15 +148,10 @@ class MahrFields extends StatelessWidget {
   }
 }
 
-/// An amount counted the one way ([countedScaleWords]): «1 مليون»,
-/// «2 مليون», «3 ملايين», «1.5 مليون», «500,000». An amount the tenth of a
-/// million would round is said whole («1,250,000»): it echoes what was
-/// typed, and «1.3 مليون» is not what was typed (critique م1).
-String mahrWords(num amount, [String currency = 'YER']) {
-  final parts = sumSafeMoneyParts(amount, currencyCode: currency);
-  if (parts.millionUnit == null) return parts.number;
-  return countedScaleWords(parts.number, scale: CompactScale.million);
-}
+/// An amount in a sentence beside its field, whole (D173): «1,500,000»,
+/// «500,000», as it was typed; the field beside it names the currency.
+String mahrWords(num amount, [String currency = 'YER']) =>
+    fullMoneyParts(amount, currencyCode: currency).number;
 
 /// The day the rest of the mahr is due, from today on.
 /// [accent] is the plan's, when [context] sits above its profile scope.

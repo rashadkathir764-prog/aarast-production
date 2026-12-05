@@ -130,7 +130,7 @@ class _LateDueCard extends StatelessWidget {
               // it, never pushes the name off the card.
               Flexible(
                 child: Text(
-                  _fullFigure(context, line.amount, currency),
+                  _figure(context, line.amount, currency),
                   textAlign: TextAlign.end,
                   style: JourneyType.of(
                     JourneyType.pageTitle,
@@ -199,20 +199,19 @@ class _ShareHero extends StatelessWidget {
     // without the lead's figure twice; with no mahr, the lead says it all.
     final ownerMahr = headline.mahrPart;
     final ownerAgreements = headline.agreementsPart;
-    // The parts are read with the lead and add up to it (critique م2): a
-    // part the tenths of a million would round is written whole, or «1.5»
-    // and «2» stood under a lead of «3.4».
+    // The parts are read with the lead and add up to it (critique م2): each
+    // whole, as the lead is (D173).
     final chips = <String>[
       if (owner && outstanding != null) ...[
         if (ownerMahr > 0 && ownerAgreements > 0) ...[
-          'للمهر ${_exactFigure(context, outstanding.ownerMahr, currency)}',
-          'لاتفاقاتك ${_exactFigure(context, ownerAgreements, currency)}',
+          'للمهر ${_figure(context, outstanding.ownerMahr, currency)}',
+          'لاتفاقاتك ${_figure(context, ownerAgreements, currency)}',
         ] else if (ownerMahr > 0)
           'كله للمهر',
       ] else
         for (final group in summary.payers)
           if (moneyValue(group.outstanding) > 0)
-            '${group.ownerMoney ? 'على ${profile.plan('العريس', 'العروس')}' : 'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: false)}'} ${_exactFigure(context, group.outstanding, currency)}',
+            '${group.ownerMoney ? 'على ${profile.plan('العريس', 'العروس')}' : 'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: false)}'} ${_figure(context, group.outstanding, currency)}',
     ];
     final coverage = summary.coverage;
     // Rashad 2026-11-17: the home's hero, its look and size exactly
@@ -223,12 +222,14 @@ class _ShareHero extends StatelessWidget {
     final hidden = context.select<FinanceProvider?, bool>(
       (provider) => provider?.amountsHidden ?? false,
     );
-    final parts = compactMoneyParts(moneyValue(lead), currencyCode: currency);
+    // D173: the hero's figure is the whole amount; it shrinks in its half of
+    // the row rather than be shortened.
+    final parts = fullMoneyParts(moneyValue(lead), currencyCode: currency);
     // D114: his share holds the mahr, so it is never «من العرس».
     final whose = owner
         ? context.say('المتبقي عليك', 'المتبقي عليكِ')
         : 'المتبقي للدفع';
-    final unit = [?parts.millionUnit, parts.currency].join(' ');
+    final unit = parts.currency;
     final agreed = headline.agreed;
     final paid = headline.paid;
     final Widget? tag;
@@ -295,7 +296,7 @@ class _ShareHero extends StatelessWidget {
             Text(
               hidden
                   ? 'دفعت ••••'
-                  : '${context.ownerDid('دفعت', 'دفعتِ', groom: 'دفع العريس', bride: 'دفعت العروس')} ${_exactFigure(context, paid, currency)} من ${_exactFigure(context, agreed, currency)}',
+                  : '${context.ownerDid('دفعت', 'دفعتِ', groom: 'دفع العريس', bride: 'دفعت العروس')} ${_figure(context, paid, currency)} من ${_figure(context, agreed, currency)}',
               key: const ValueKey('money-share-paid'),
               style: JourneyType.of(JourneyType.caption, color: soft),
             ),
@@ -493,13 +494,13 @@ class _ComingDues extends StatelessWidget {
                 subtitle: factsLine([
                   _whenWords(line.dueDate!),
                   if (line.isPartlyPaid)
-                    'دُفع ${_fullFigure(context, line.paidTowards, currency)} من ${_fullFigure(context, line.scheduledAmount, currency)}'
+                    'دُفع ${_figure(context, line.paidTowards, currency)} من ${_figure(context, line.scheduledAmount, currency)}'
                   else
                     ?line.note,
                   _payerOf(context, line),
                 ]),
                 trailing: Text(
-                  _fullFigure(context, line.amount, currency),
+                  _figure(context, line.amount, currency),
                   style: JourneyType.of(
                     JourneyType.body,
                     weight: JourneyType.bold,
@@ -752,12 +753,12 @@ class _HowWeCountedSheet extends StatelessWidget {
     // others, the verdict) is written as «الصورة كاملة» writes it, shortened
     // only when nothing is lost; one record (a line, a pledge) is written
     // whole. A rounded line beside a rounded balance did not add up.
-    String money(Object? value) => _exactFigure(context, value, currency);
-    String record(Object? value) => _fullFigure(context, value, currency);
+    String money(Object? value) => _figure(context, value, currency);
+    String record(Object? value) => _figure(context, value, currency);
     final words = moneyCoverWords(
       context,
       coverage,
-      (value) => _exactFigure(context, value, summary.currency),
+      (value) => _figure(context, value, summary.currency),
     );
     final profile = context.journeyProfile;
     final others = [

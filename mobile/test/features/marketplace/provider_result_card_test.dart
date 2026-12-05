@@ -133,7 +133,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _provider(verified: true, minPrice: '450000'));
-    final price = aarastText.providersPriceFrom('450 ألفًا');
+    final price = aarastText.providersPriceFrom('450,000\u{00a0}ر.ي');
     expect(find.text('صنعاء'), findsOneWidget);
     expect(find.byKey(const Key('provider-rating')), findsOneWidget);
     expect(find.text(price), findsOneWidget);
@@ -148,6 +148,25 @@ void main() {
       top(find.byKey(const Key('provider-rating'))),
       lessThan(top(find.text(price))),
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  // D173 with D179: the card's price is the whole amount, as his page says
+  // it («من 1,800,000 ر.ي», not «من 1.8 مليون»), and at 320 and 1.3 it is
+  // never cut: it drops a line or shrinks.
+  testWidgets('D173: a card writes its price whole («من 2,500,000 ر.ي») at '
+      '320 and text 1.3, uncut', (tester) async {
+    await _pump(tester, _provider(verified: true, minPrice: '2500000'));
+    final price = aarastText.providersPriceFrom('2,500,000\u{00a0}ر.ي');
+    // The no-break space (' ') keeps the sign on the figure's line.
+    final line = find.byKey(const Key('provider-card-price'));
+    expect(line, findsOneWidget);
+    expect(tester.widget<Text>(line).data, price);
+    expect(find.textContaining('مليون'), findsNothing);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: line, matching: find.byType(RichText)),
+    );
+    expect(paragraph.didExceedMaxLines, isFalse);
     expect(tester.takeException(), isNull);
   });
 

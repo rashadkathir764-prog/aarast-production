@@ -373,7 +373,7 @@ class MoneyMahrSummary {
 
 enum MahrSide { pays, receives }
 
-/// G14: one payer's agreements and payments («الوالد دفع 2.2 مليون»).
+/// G14: one payer's agreements and payments («الوالد دفع 2,200,000 ر.ي»).
 class MoneyPayerSummary {
   const MoneyPayerSummary({
     this.payer,

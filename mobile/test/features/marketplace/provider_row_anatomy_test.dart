@@ -148,11 +148,11 @@ void main() {
       );
     });
 
-    test('«من X» from the row\'s scoped summary, short when nothing is '
-        'lost; «السعر عند الطلب» only for a claimed listing', () {
+    test('«من X» from the row\'s scoped summary, whole (D173); «السعر عند '
+        'الطلب» only for a claimed listing', () {
       expect(
         _facts(_provider(minPrice: '250000')).price,
-        aarastText.providersPriceFrom('250 ألفًا'),
+        aarastText.providersPriceFrom('250,000\u{00a0}ر.ي'),
       );
       expect(
         _facts(_provider(minPrice: '1850000')).price,

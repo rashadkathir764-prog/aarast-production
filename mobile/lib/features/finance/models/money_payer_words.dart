@@ -73,7 +73,7 @@ List<MoneyPayerSummary> payersForOwner(MoneySummary summary) => [
     if (!group.ownerMoney && moneyValue(group.paid) > 0) group,
 ];
 
-/// «دفع عنك الوالد 1.3 مليون»: one payer who paid for the owner, the verb
+/// «دفع عنك الوالد 1,300,000 ر.ي»: one payer who paid for the owner, the verb
 /// first (a woman's payment «دفعت»), «عنك» to the owner and the owner's
 /// pronoun to anyone else.
 String paidForOwnerPhrase(

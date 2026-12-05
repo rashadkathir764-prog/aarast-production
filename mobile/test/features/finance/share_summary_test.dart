@@ -96,11 +96,17 @@ void main() {
       );
 
       expect(text, startsWith('ملخص ميزانية «عرس أحمد»'));
-      expect(text, contains('الميزانية: 5\u00a0ملايين'));
-      expect(text, contains('• تكلفة العرس المتوقعة: 3.2\u00a0مليون'));
+      expect(text, contains('الميزانية: 5,000,000\u{00a0}ر.ي'));
+      expect(
+        text,
+        contains('• تكلفة العرس المتوقعة: 3,200,000\u{00a0}ر.ي'),
+      );
       expect(text, contains('(64٪ من الميزانية)'));
-      expect(text, contains('• المتبقي من الميزانية: 1.8\u00a0مليون'));
-      expect(text, contains('• الذهب: 1.7\u00a0مليون'));
+      expect(
+        text,
+        contains('• المتبقي من الميزانية: 1,800,000\u{00a0}ر.ي'),
+      );
+      expect(text, contains('• الذهب: 1,700,000\u{00a0}ر.ي'));
       expect(text.indexOf('الذهب'), lessThan(text.indexOf('القاعة')));
       expect(text, isNot(contains('شهر العسل')));
       expect(text, contains('⚠ فوق المخصص لها: الذهب'));
@@ -111,7 +117,10 @@ void main() {
         expect(text, isNot(contains(foreign)), reason: foreign);
       }
       expect(text, isNot(contains('777')));
-      expect(text, isNot(contains('9\u00a0ملايين')));
+      expect(text, isNot(contains('9,000,000')));
+      // D173: no amount shortened.
+      expect(text, isNot(contains('مليون')));
+      expect(text, isNot(contains('ملايين')));
     },
   );
 
@@ -187,39 +196,32 @@ void main() {
       expect(
         text,
         contains(
-          '• تكلفة العرس المتوقعة: 4.9\u00a0مليون\u00a0ر.ي (70٪ من الميزانية)',
+          '• تكلفة العرس المتوقعة: 4,900,000\u{00a0}ر.ي (70٪ من الميزانية)',
         ),
       );
-      expect(text, isNot(contains('7.9')));
-      expect(text, contains('• المدفوع: 2.6\u00a0مليون\u00a0ر.ي'));
+      expect(text, isNot(contains('7,900,000')));
+      expect(text, contains('• المدفوع: 2,600,000\u{00a0}ر.ي'));
       expect(
         text,
-        contains('• منه ما دفعه غير العريس: 1.3\u00a0مليون\u00a0ر.ي'),
+        contains('• منه ما دفعه غير العريس: 1,300,000\u{00a0}ر.ي'),
       );
       expect(
         text,
-        contains('• المتبقي على الاتفاقات: 2.3\u00a0مليون\u00a0ر.ي'),
+        contains('• المتبقي على الاتفاقات: 2,300,000\u{00a0}ر.ي'),
       );
       expect(
         text,
         contains(
-          '• المهر (خارج الميزانية): 3\u{00a0}ملايين\u{00a0}ر.ي، سُلّم منه 2\u{00a0}مليون\u{00a0}ر.ي',
-        ),
-      );
-      // D129: the count follows the number shown.
-      expect(
-        text,
-        isNot(
-          contains(
-            '• المهر (خارج الميزانية): 3\u00a0مليون\u00a0ر.ي، سُلّم منه 2\u00a0مليون\u00a0ر.ي',
-          ),
+          '• المهر (خارج الميزانية): 3,000,000\u{00a0}ر.ي، سُلّم منه '
+          '2,000,000\u{00a0}ر.ي',
         ),
       );
       // Never among the biggest items.
       expect(text, isNot(contains('• المهر: ')));
-      // D136: the digits lead; the word dual is gone.
-      expect(text, isNot(contains('مليونان')));
-      expect(text, contains('• القاعة: 2\u00a0مليون\u00a0ر.ي'));
+      // D173: every amount whole; no «مليون» in any form.
+      expect(text, isNot(contains('مليون')));
+      expect(text, isNot(contains('ملايين')));
+      expect(text, contains('• القاعة: 2,000,000\u{00a0}ر.ي'));
 
       final hidden = moneyShareText(
         groomWithMahr(),
@@ -250,7 +252,7 @@ void main() {
       bridePlan: true,
     );
     expect(text, isNot(contains('المهر')));
-    expect(text, isNot(contains('3\u00a0ملايين')));
+    expect(text, isNot(contains('3,000,000')));
   });
 
   test('the task summary counts progress and lists the next open tasks', () {
@@ -332,11 +334,11 @@ void main() {
 
     String preview() =>
         tester.widget<Text>(find.byKey(const Key('share-sheet-preview'))).data!;
-    expect(preview(), contains('مليون'));
+    expect(preview(), contains('5,000,000'));
     await tester.tap(find.byKey(const Key('share-sheet-switch')));
     await tester.pumpAndSettle();
-    expect(preview(), isNot(contains('مليون')));
-    expect(preview(), isNot(contains('ملايين')));
+    expect(preview(), isNot(contains('5,000,000')));
+    expect(preview(), isNot(contains('ر.ي')));
     // RA-MO-206: in the reader's own words, not «إرسال عبر».
     expect(find.text('أرسل على واتساب'), findsOneWidget);
   });
@@ -371,8 +373,8 @@ void main() {
       hideAmounts: false,
     );
     // Changed on purpose (design critique م2, 2026-11-16): «3.3 مليون» over a
-    // budget of «3 مليون» and «فوق الميزانية بـ 250,000» did not add up; a
-    // figure the tenth of a million would round is written whole.
+    // budget of «3 مليون» and «فوق الميزانية بـ 250,000» did not add up; D173
+    // writes every figure whole.
     expect(text, contains('• تكلفة العرس المتوقعة: 3,250,000'));
     expect(text, contains('• منها اتفاقات: 1,550,000'));
     expect(text, contains('• فوق الميزانية بـ 250,000'));

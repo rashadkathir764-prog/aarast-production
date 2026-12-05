@@ -377,17 +377,23 @@ void main() {
         sourcesCount: 3,
         ownerLeft: 600000,
         // D113: the short tag; the day it falls short is the money tab's.
-        verdict: (ok: false, conditional: false, words: 'ينقصك 300 ألف'),
+        verdict: (
+          ok: false,
+          conditional: false,
+          words: 'ينقصك 300,000\u{00a0}ر.ي',
+        ),
       ),
     );
 
     // D114: «المتبقي عليكِ», no longer «من العرس».
     expect(find.text('المتبقي عليكِ'), findsOneWidget);
-    expect(find.text('ينقصك 300 ألف'), findsOneWidget);
+    expect(find.text('ينقصك 300,000\u{00a0}ر.ي'), findsOneWidget);
     expect(find.text('ومع الموعود ناقصك'), findsNothing);
-    // V-01: every far-side figure with its unit.
-    expect(find.text('معك 1.9 مليون'), findsOneWidget);
-    expect(find.text('موعود 2.2 مليون'), findsOneWidget);
+    // V-01, D173: every far-side figure whole, with its currency.
+    expect(find.text('معك 1,900,000\u{00a0}ر.ي'), findsOneWidget);
+    expect(find.text('موعود 2,200,000\u{00a0}ر.ي'), findsOneWidget);
+    expect(find.text('معك 1.9 مليون'), findsNothing);
+    expect(find.text('موعود 2.2 مليون'), findsNothing);
     expect(find.textContaining('باقي تدفعين'), findsNothing);
     expect(find.byKey(const ValueKey('dashboard-money-bar')), findsOneWidget);
     // The design's «حطي 100 ألف كل شهر» is not built (b02 row).
@@ -426,11 +432,11 @@ void main() {
     // what her father paid for her (D59) are said on the money tab, in the
     // same words (money_budget_words), not on the home.
     expect(find.textContaining('الميزانية'), findsOneWidget);
-    expect(find.textContaining('اتفقت العروس على 4.5'), findsOneWidget);
+    expect(find.textContaining('اتفقت العروس على 4,500,000'), findsOneWidget);
     expect(find.textContaining('العروسة دفعت'), findsNothing);
     expect(find.textContaining('دفع عنها'), findsNothing);
     expect(find.textContaining('باقي تدفع'), findsNothing);
-    expect(find.textContaining('دفعت 2.6'), findsNothing);
+    expect(find.textContaining('دفعت 2,600,000'), findsNothing);
   });
 
   testWidgets('b02: when her money covers it, the card says so in the '
@@ -457,8 +463,9 @@ void main() {
     expect(find.text('ومع الموعود ناقصك'), findsNothing);
     // Nothing promised: no «موعود» line on the far side.
     expect(find.textContaining(RegExp('^موعود ')), findsNothing);
-    // D129: the shared money tool counts by Arabic's forms.
-    expect(find.text('معك 5 ملايين'), findsOneWidget);
+    // D173: the shared money tool writes every amount whole.
+    expect(find.text('معك 5,000,000\u{00a0}ر.ي'), findsOneWidget);
+    expect(find.text('معك 5 ملايين'), findsNothing);
   });
 
   testWidgets('a failed load asks her «أعيدي المحاولة»', (tester) async {

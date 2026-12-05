@@ -163,10 +163,12 @@ void main() {
     expect(find.text('المتبقي عليك'), findsOneWidget);
     expect(find.textContaining('باقي تدفع'), findsNothing);
     // RA-MO-334: one money format in the card: the lead was «500,000 ر.ي»
-    // over «اتفقت على 900 ألف»; it is «500 ألف ر.ي» (see
-    // dashboard_money_card_figures_test).
-    expect(find.text('500\u00a0ألف\u00a0ر.ي'), findsOneWidget);
-    // V-01: the far side writes every figure short, with its unit.
+    // over «اتفقت على 900 ألف»; D173: every figure whole, «500,000 ر.ي»
+    // (see dashboard_money_card_figures_test).
+    expect(find.text('500,000\u{00a0}ر.ي'), findsOneWidget);
+    expect(find.textContaining('ألف'), findsNothing);
+    expect(find.text('500\u00a0ألف\u00a0ر.ي'), findsNothing);
+    // V-01: the far side writes every figure the one way, with its unit.
     // Changed on purpose (D113, Rashad 2026-11-27): the card is one height
     // and keeps one row of two figures, the budget's first; what was paid
     // is the money tab's.
@@ -194,6 +196,7 @@ void main() {
     // D113: the one row's figures are hidden with the lead.
     expect(find.text('الميزانية ••••'), findsOneWidget);
     expect(find.textContaining('دفعت'), findsNothing);
+    expect(find.text('500,000\u{00a0}ر.ي'), findsNothing);
     expect(find.text('500\u00a0ألف\u00a0ر.ي'), findsNothing);
     expect(
       tester

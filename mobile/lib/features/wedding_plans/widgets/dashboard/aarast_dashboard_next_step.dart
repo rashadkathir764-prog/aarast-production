@@ -51,9 +51,9 @@ class _JourneyNextStep extends StatelessWidget {
       final value = dashboardAmount(due.amount);
       dueAmount = amountsHidden || value == null
           ? null
-          // Never rounded at a loss (critique م1, ب2): shortened only when
-          // the figure stays whole, the money tab's rule.
-          : sumSafeMoneyParts(value, currencyCode: currency).plainText;
+          // Never rounded (critique م1, ب2): whole, the money tab's rule
+          // (D173).
+          : fullMoneyParts(value, currencyCode: currency).plainText;
       reason = formatArabicWeekdayDayMonth(due.dueDate);
       action = context.say('سجّل الدفعة', 'سجّلي الدفعة');
       icon = LucideIcons.calendarClock;
@@ -63,9 +63,9 @@ class _JourneyNextStep extends StatelessWidget {
       final value = dashboardAmount(focus.item?.amount);
       dueAmount = amountsHidden || value == null
           ? null
-          // Never rounded at a loss (critique م1, ب2): shortened only when
-          // the figure stays whole, the money tab's rule.
-          : sumSafeMoneyParts(value, currencyCode: currency).plainText;
+          // Never rounded (critique م1, ب2): whole, the money tab's rule
+          // (D173).
+          : fullMoneyParts(value, currencyCode: currency).plainText;
       reason = focus.reason;
       action = focus.actionLabel;
       icon = focus.icon;

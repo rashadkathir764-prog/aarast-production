@@ -178,10 +178,10 @@ class _TodayDue extends StatelessWidget {
             subtitle: factsLine([
               if (due.title.trim().isNotEmpty) due.title.trim(),
               // One payment, written as the next step writes it: whole
-              // unless shortening loses nothing.
+              // (D173).
               amountsHidden
                   ? '••••'
-                  : sumSafeMoneyParts(
+                  : fullMoneyParts(
                       dashboardAmount(due.amount) ?? 0,
                       currencyCode: currency,
                     ).plainText,

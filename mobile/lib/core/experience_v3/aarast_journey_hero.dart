@@ -29,12 +29,12 @@ class JourneyPlanHero extends StatelessWidget {
   /// The figure's own key, for a screen that reads it.
   final Key? figureKey;
 
-  /// The big figure in the home's 52 point («13»، «1.5»، «86»); null where
-  /// Arabic says the count in its word («مهمتين»، «يومين»), as the home does
-  /// for one and two days.
+  /// The big figure in the home's 52 point («13»، «2,890,000»، «86»); null
+  /// where Arabic says the count in its word («مهمتين»، «يومين»), as the home
+  /// does for one and two days.
   final String? figure;
 
-  /// Its line beside it, bold («يوم على عرسك»، «مليون ر.ي باقي عليك»).
+  /// Its line beside it, bold («يوم على عرسك»، «ر.ي»).
   final String title;
 
   /// A quieter line under the title.

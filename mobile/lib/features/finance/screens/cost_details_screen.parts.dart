@@ -10,7 +10,7 @@ String _plainAmount(BuildContext context, Object? value, String currency) {
   return fullMoneyParts(moneyValue(value), currencyCode: currency).plainText;
 }
 
-/// «الاتفاق 2,000,000 · باقي 1.5 مليون», what is paid, and where it came
+/// «الاتفاق 2,000,000 · باقي 1,500,000», what is paid, and where it came
 /// from.
 class _CostAgreementCard extends StatelessWidget {
   const _CostAgreementCard({required this.cost, required this.currency});

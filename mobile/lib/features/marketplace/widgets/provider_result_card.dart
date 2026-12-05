@@ -188,7 +188,7 @@ ProviderCardFacts providerCardFacts(
     price = null;
   } else {
     price =
-        providerFromPriceShort(prices) ??
+        providerFromPriceFull(prices) ??
         (provider.isClaimed ? aarastText.providersPriceOnRequest : null);
   }
   return ProviderCardFacts(
@@ -692,10 +692,10 @@ class ProviderFactLines extends StatelessWidget {
                     : AarastV3Color.ink,
                 bold: true,
               );
-              // The amount stays with its unit on one line (D118); only
-              // when that line is wider than the words' room, at the
-              // largest text, may the unit go to a second line rather
-              // than the figure be cut.
+              // The amount stays whole with its unit on one line (D118,
+              // D173): «من» may go to a line of its own; when the amount
+              // itself is wider than the words' room, at the largest text,
+              // it shrinks on one line. It is never cut.
               var fits = true;
               for (final chunk in price.split(' ')) {
                 final painter = TextPainter(
@@ -707,13 +707,21 @@ class ProviderFactLines extends StatelessWidget {
                 fits = fits && painter.width <= constraints.maxWidth;
                 painter.dispose();
               }
-              return Text(
-                fits ? price : price.replaceAll(' ', ' '),
+              final line = Text(
+                price,
+                // The amount keeps the no-break space before its unit (' ').
                 key: const Key('provider-card-price'),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                maxLines: fits ? 2 : 1,
+                softWrap: fits,
                 style: style,
               );
+              return fits
+                  ? line
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: line,
+                    );
             },
           ),
         if (status != null)

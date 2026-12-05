@@ -144,22 +144,25 @@ const groomPersona = OwnerPersona(
   loanSource: 'خالي أحمد',
   lateTask: 'حدد موعد عقد القران',
   guestFamily: 'آل الحمدي',
-  agreed: '4.9 مليون',
-  // D59: of the 4.6 million paid, his father paid 1.3 (the hall and the
-  // lunch): «صرفت منها 3.3»، and «معك» is 7.5 received less his 3.3.
-  paid: '3.3 مليون',
-  // 7.9 agreed with the mahr, 3 of it on his father: 4.9 his, 3.3 paid.
-  left: '1.6 مليون',
-  // 7.9 agreed, 4.6 paid (3.3 his, 1.3 his father's).
-  wholeLeft: '3.3 مليون',
-  inHand: '4.2',
-  promised: '1.2',
-  fundingAmounts: ['4.5 مليون', '2.4 مليون', '600,000'],
+  // D173: every figure whole, as the seed holds it (demo-seed/plan-data.ts).
+  agreed: '4,900,000',
+  // D59: of the 4,600,000 paid, his father paid 1,300,000 (the hall and the
+  // lunch): «صرفت منها 3,300,000»، and «معك» is 7,500,000 received less his
+  // 3,300,000.
+  paid: '3,300,000',
+  // 7,900,000 agreed with the mahr, 3,000,000 of it on his father:
+  // 4,900,000 his, 3,300,000 paid.
+  left: '1,600,000',
+  // 7,900,000 agreed, 4,600,000 paid (3,300,000 his, 1,300,000 his
+  // father's).
+  wholeLeft: '3,300,000',
+  inHand: '4,200,000',
+  promised: '1,200,000',
+  fundingAmounts: ['4,500,000', '2,400,000', '600,000'],
   familyPayer: 'الوالد',
   mahr: MahrWalkWords(
     homeCard: 'الاتفاق مع أهل العروس',
-    // D129: the shared money tool counts by Arabic's forms.
-    homeLine: 'سلّمت 2 من 3 ملايين · المتبقي في',
+    homeLine: 'سلّمت 2,000,000 من 3,000,000 · المتبقي في',
     moneyTitle: 'فين تروح الفلوس',
     moneyCard: 'الاتفاق مع أهل العروس',
     itemsSection: 'الاتفاق مع أهل العروس',
@@ -189,20 +192,23 @@ const bridePersona = OwnerPersona(
   loanSource: 'خالي أحمد',
   lateTask: 'حددي موعد عقد القران',
   guestFamily: 'آل السقاف',
-  agreed: '4.9 مليون',
-  // D59: her father paid 1.3 of the 2.6: «صرفتِ منها 1.3»، «معك» 4.5 − 1.3.
-  paid: '1.3 مليون',
-  // 4.9 agreed, 3 of it on her father: 1.9 hers, 1.3 paid.
+  agreed: '4,900,000',
+  // D59: her father paid 1,300,000 of the 2,600,000: «صرفتِ منها
+  // 1,300,000»، «معك» 4,500,000 − 1,300,000.
+  paid: '1,300,000',
+  // 4,900,000 agreed, 3,000,000 of it on her father: 1,900,000 hers,
+  // 1,300,000 paid.
   left: '600,000',
-  // 4.9 agreed, 2.6 paid (1.3 hers, 1.3 her father's).
-  wholeLeft: '2.3 مليون',
-  inHand: '3.2',
-  promised: '2.2',
+  // 4,900,000 agreed, 2,600,000 paid (1,300,000 hers, 1,300,000 her
+  // father's).
+  wholeLeft: '2,300,000',
+  inHand: '3,200,000',
+  promised: '2,200,000',
   fundingAmounts: ['900,000', '600,000'],
   familyPayer: 'أبوي',
   mahr: MahrWalkWords(
     homeCard: 'الاتفاق مع العريس',
-    homeLine: 'استلمتِ 2 من 3 ملايين · المتبقي في',
+    homeLine: 'استلمتِ 2,000,000 من 3,000,000 · المتبقي في',
     moneyTitle: 'المهر وعرسك',
     moneyCard: 'المهر يوصلك',
     itemsSection: 'المهر يصلك من العريس',
@@ -259,8 +265,8 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     walk.expectSee('أهلًا ${p.firstName}');
     walk.expectSee(p.planName);
     walk.expectSee('21 يناير', why: 'موعد العرس في البيانات');
-    walk.expectSee('معك ${p.inHand}', why: 'معك ${p.inHand} مليون');
-    walk.expectSee('موعود ${p.promised}', why: 'موعود ${p.promised} مليون');
+    walk.expectSee('معك ${p.inHand} ر.ي', why: 'معك ${p.inHand} ر.ي');
+    walk.expectSee('موعود ${p.promised} ر.ي', why: 'موعود ${p.promised} ر.ي');
     // RA-MO-53 (D102, D103): the home says what «الملخص» says.
     // D114, D113: «باقي عليك» and the money tab's verdict as a tag.
     walk.expectSee(p.say('المتبقي عليك', 'المتبقي عليكِ'));
@@ -347,17 +353,14 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     // D114: his share holds the mahr, «باقي عليك», never «من العرس».
     walk.expectSee(p.say('المتبقي عليك', 'المتبقي عليكِ'));
     // Rashad 2026-11-17: the home's hero; the figure is drawn big on its
-    // own («1.6») with its unit beside it («مليون ر.ي»).
-    walk.expectSee(
-      p.left.split(' ').first,
-      why: 'نصيب صاحب الخطة رقم واحد أول الملخص',
-    );
+    // own, whole («1,600,000», D173), with its currency beside it («ر.ي»).
+    walk.expectSee(p.left, why: 'نصيب صاحب الخطة رقم واحد أول الملخص');
     // His share splits into the mahr's rest and his agreements; hers is
     // one part, said once.
     if (p.bride) {
       walk.expectNotSee('اتفاقاتك', why: 'جزء واحد ما يتكرر تحت الرقم');
     } else {
-      walk.expectSee('للمهر 1 مليون');
+      walk.expectSee('للمهر 1,000,000');
       walk.expectSee('لاتفاقاتك 600,000');
     }
     // 2026-11-17: the card says the verdict as a tag; the sentence and what
@@ -365,7 +368,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     walk.expectSee('يكفي', why: 'الحكم تحت الرقم مباشرة');
     // The verdict is the hero's saffron tag, and it opens how it counted.
     if (!await walk.tapKey('money-cover', wait: 2)) return;
-    walk.expectSee('معك ${p.inHand} مليون');
+    walk.expectSee('معك ${p.inHand} ر.ي');
     walk.expectSee(
       'يكفي دفعاتك وسداد السُّلفة في مواعيدها',
       why: 'التغطية بالمواعيد، والسلفة منها (D103، D104)',
@@ -393,7 +396,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     walk.expectSee(p.wholeLeft, why: 'الباقي على كل الاتفاقات، عليه وعلى أهله');
     // D59: what the family pays is theirs, not the owner's.
     walk.expectSee(
-      'على ${p.familyPayer} 1.7 مليون',
+      'على ${p.familyPayer} 1,700,000',
       why: 'باقي الأهل على القاعة والغداء',
     );
     // RA-MO-71: the loans in the owner's words.
@@ -409,7 +412,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     // D105, D109: the budget against the items' agreements and estimates.
     walk.expectSee('ميزانية العرس');
     walk.expectSee('اتفاقات ${p.agreed}', why: 'اتفاقات العرس بدون المهر');
-    walk.expectSee('بقدر الميزانية', why: 'الاتفاقات والتقديرات = 7 مليون');
+    walk.expectSee('بقدر الميزانية', why: 'الاتفاقات والتقديرات = 7,000,000');
     // B5: the mahr is its own section, outside the budget.
     if (!walk.sees(p.mahr.itemsSection)) await walk.scroll(pixels: 1200);
     walk.expectSee(p.mahr.itemsSection, why: 'قسم المهر في c02');
@@ -429,9 +432,9 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     }
     walk.expectSee(p.hallProvider);
     walk.expectSee('المخصص له');
-    walk.expectSee('500,000', why: 'المدفوع للقاعة 500 ألف');
+    walk.expectSee('500,000', why: 'المدفوع للقاعة 500,000');
     // A record page writes its amounts whole (critique م1).
-    walk.expectSee('1,500,000', why: 'باقي القاعة مليون ونص');
+    walk.expectSee('1,500,000', why: 'باقي القاعة 1,500,000');
     walk.expectSee('المستحق عليه', why: 'دفعات البند الجاية في صفحته');
   });
   await walk.back();
@@ -443,7 +446,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
       '${p.say('عليك', 'عليكِ')} ${p.left}',
       why: 'فرز الدفعات: عليه وعلى أهله',
     );
-    walk.expectSee('على ${p.familyPayer} 1.7 مليون');
+    walk.expectSee('على ${p.familyPayer} 1,700,000');
     walk.expectSee('500,000', why: 'دفعة القاعة الجاية');
     // D104: the loan is paid back apart from the wedding's dues.
     if (!walk.sees('سداد ${p.loanSource}')) await walk.scroll(pixels: 1500);
@@ -507,7 +510,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     // family paid the shops, each under the person who gave it.
     if (!walk.sees('مساهمات الأهل')) await walk.scroll(pixels: 600);
     walk.expectSee('مساهمات الأهل');
-    walk.expectSee('مدفوع للمحلات 1.3 مليون', why: 'دفع الأهل للمحلات');
+    walk.expectSee('مدفوع للمحلات 1,300,000', why: 'دفع الأهل للمحلات');
     await walk.scroll(pixels: -2000);
   });
 
@@ -521,7 +524,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     if (!walk.expectSee('سُلفة ${p.loanSource}', why: 'شاشة السلفة c13')) {
       return;
     }
-    walk.expectSee('150,000', why: 'قسط السداد 150 ألف');
+    walk.expectSee('150,000', why: 'قسط السداد 150,000');
     walk.expectSee('1 فبراير', why: 'السداد يبدأ فبراير');
     walk.expectSee('مايو', why: 'أربع أقساط تخلص في مايو');
   });
@@ -671,7 +674,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
       if (!await walk.tapText('قارن', wait: 3.5)) return;
       walk.expectSee('ضوء صنعاء');
       walk.expectSee('550,000');
-      walk.expectSee('480,000', why: 'عرض عدسة سبأ 480 ألف');
+      walk.expectSee('480,000', why: 'عرض عدسة سبأ 480,000');
     });
     await walk.back();
   }

@@ -82,12 +82,13 @@ Future<_Api> _pumpMoney(
 }
 
 void main() {
-  test('mahrWords says amounts the one way (D136: the digits lead)', () {
-    expect(mahrWords(1000000), '1 مليون');
-    expect(mahrWords(2000000), '2 مليون');
-    expect(mahrWords(3000000), '3 ملايين');
-    expect(mahrWords(15000000), '15 مليونًا');
-    expect(mahrWords(1500000), '1.5 مليون');
+  test('mahrWords says amounts the one way (D173: whole)', () {
+    expect(mahrWords(1000000), '1,000,000');
+    expect(mahrWords(2000000), '2,000,000');
+    expect(mahrWords(3000000), '3,000,000');
+    expect(mahrWords(15000000), '15,000,000');
+    expect(mahrWords(1500000), '1,500,000');
+    expect(mahrWords(1250000), '1,250,000');
   });
 
   group('c01 the mahr beside the wedding', () {
@@ -151,21 +152,22 @@ void main() {
       );
 
       // On him: the mahr's 1 million, not the father's 1.2 on the hall. The
-      // home's hero (2026-11-17): the figure alone, its unit beside it.
+      // home's hero (2026-11-17): the figure alone, its unit beside it;
+      // whole (D173).
       expect(
         tester
             .widget<Text>(find.byKey(const ValueKey('money-share-figure')))
             .data,
-        '1',
+        '1,000,000',
       );
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('money-share-hero')),
-          matching: find.text('مليون ر.ي'),
+          matching: find.text('ر.ي'),
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('2.2\u00a0مليون'), findsOneWidget);
+      expect(find.textContaining('2,200,000\u{00a0}ر.ي'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('money-whole-left')),
@@ -241,7 +243,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('money-whole-budget')),
-          matching: find.textContaining('5.4\u00a0مليون'),
+          matching: find.textContaining('5,400,000'),
         ),
         findsOneWidget,
       );
@@ -265,7 +267,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(const ValueKey('money-whole-budget')),
-            matching: find.textContaining('5.4\u00a0مليون'),
+            matching: find.textContaining('5,400,000'),
           ),
           findsOneWidget,
         );
@@ -280,7 +282,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('money-whole-budget')),
-          matching: find.textContaining('2.4\u00a0مليون'),
+          matching: find.textContaining('2,400,000'),
         ),
         findsOneWidget,
       );
@@ -299,7 +301,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('money-whole-budget')),
-          matching: find.textContaining('2.4\u00a0مليون'),
+          matching: find.textContaining('2,400,000'),
         ),
         findsOneWidget,
       );
@@ -471,7 +473,7 @@ void main() {
     // Her voice: what she spent of what reached her.
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('money-cash-how'))).data,
-      contains('صرفتِ منه 1.2\u00a0مليون'),
+      contains('صرفتِ منه 1,200,000\u{00a0}ر.ي'),
     );
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('money-cash-figure'))).data,
@@ -519,7 +521,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       // D75: the amount in words and the rest share one row.
-      expect(find.text('المتبقي 1 مليون'), findsOneWidget);
+      expect(find.text('المتبقي 1,000,000'), findsOneWidget);
       expect(find.text('موعد تسليم المتبقي'), findsOneWidget);
 
       await tester.tap(find.text('حفظ المهر'));

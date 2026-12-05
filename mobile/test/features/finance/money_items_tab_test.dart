@@ -311,11 +311,12 @@ void main() {
 
       final box = find.byKey(const ValueKey('money-items-budget'));
       final said = _said(tester, box);
-      expect(said, contains('3\u{00a0}ملايين'));
-      expect(said, isNot(contains('3\u00a0مليون')));
+      expect(said, contains('3,000,000\u{00a0}ر.ي'));
+      expect(said, isNot(contains('مليون')));
+      expect(said, isNot(contains('ملايين')));
       // RA-MO-168 (2026-11-13): «1.6 مليون» beside «تقديرات 800,000» and
-      // «تحت الميزانية بـ650,000» did not add up to the 3 million; an
-      // amount the tenths would round is written in full on this card.
+      // «تحت الميزانية بـ650,000» did not add up to the 3 million; every
+      // amount is written in full (D173).
       expect(said, contains('اتفاقات 1,550,000'));
       expect(said, contains('تقديرات 800,000'));
       expect(said, contains('متاح 650,000'));

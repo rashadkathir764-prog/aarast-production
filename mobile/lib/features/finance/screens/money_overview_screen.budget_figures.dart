@@ -24,12 +24,10 @@ class _BudgetFigures extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currency = summary.currency;
-    // Each figure whole on its line: «1.5» was left at a line's end with
-    // «مليون ر.ي» under it.
+    // Each figure whole on its line (D173), read together and added up
+    // (RA-MO-168).
     String money(Object? value) =>
-        // Read together and added up (RA-MO-168): a figure the tenths of a
-        // million would round is written whole.
-        _exactFigure(context, value, currency).replaceAll(' ', ' ');
+        _figure(context, value, currency).replaceAll(' ', ' ');
     final budget = summary.budget;
     final hasBudget = moneyValue(budget.total) > 0;
     final mahr = _mahrPaid(summary);

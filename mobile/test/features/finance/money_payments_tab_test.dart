@@ -380,10 +380,10 @@ void main() {
     await _payments(tester);
 
     // 300,000 + 400,000 + 350,000 + 100,000 (hall, no date) + 800,000 =
-    // 1,950,000, a half rounded up: two millions, its digits leading (D136).
+    // 1,950,000, whole (D173): it read «2 مليون», a half rounded up.
     final total = find.byKey(const ValueKey('money-due-total'));
-    expect(_said(tester, total), isNot(contains('مليونان')));
-    expect(_said(tester, total), contains('2\u00a0مليون'));
+    expect(_said(tester, total), isNot(contains('مليون')));
+    expect(_said(tester, total), contains('1,950,000\u{00a0}ر.ي'));
     expect(_said(tester, total), contains(facts('5 دفعات')));
     expect(_said(tester, total), contains(facts('منها متأخر 300,000')));
 

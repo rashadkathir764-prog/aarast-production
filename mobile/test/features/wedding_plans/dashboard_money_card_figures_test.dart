@@ -6,8 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/app_text_scale.dart';
 
 // b02's far column on the home money card.
-// V-01: one convention for every line: the short figure with its unit
-// («3 مليون», «250 ألف», «0 ر.ي»), never a bare number beside a full one.
+// V-01: one convention for every line, never a bare number beside a full
+// one. D173: the whole amount with its currency («3,000,000 ر.ي», «250,000
+// ر.ي», «0 ر.ي»).
 // D113 (Rashad, 2026-11-27: «لا نريده يكبر مع امتلاء البيانات»): the card is
 // one height. Under its lead it keeps one row of two figures: the budget
 // and what is free of it, or with no budget what was agreed and paid. The
@@ -110,10 +111,10 @@ const _groomMahr = DashboardHomeMahr(
 );
 
 // 2026-11-27 (D134): the approved home is back, and its money lines are the
-// shared money tool's (D59, one reading with the money tab), which now
-// counts by Arabic's forms (D129): «3 ملايين», «250 ألفًا». D136: the digits
-// always lead («اتفقت على 2 مليون»); the word dual «مليونان» was wrong after
-// every preposition, on this card and in the money tab alike.
+// shared money tool's (D59, one reading with the money tab). D173 cancels
+// the short figures of D129 and D136 («3 ملايين», «250 ألفًا»): every
+// amount is whole («اتفقت على 2,000,000 ر.ي»), on this card and in the
+// money tab alike.
 void main() {
   // Audit 2026-11-29 (MONEY-04): «متاح منها» on the home is the money tab's
   // own figure, what is left of the budget by the current estimates
@@ -134,13 +135,64 @@ void main() {
     final card = find.byKey(const ValueKey('aarast-dashboard-money-card'));
 
     expect(
-      find.descendant(of: card, matching: find.text('متاح منها 2$_nbspمليون')),
+      find.descendant(
+        of: card,
+        matching: find.text('متاح منها 2,000,000$_nbspر.ي'),
+      ),
       findsOneWidget,
     );
     expect(
       find.descendant(of: card, matching: find.textContaining('متاح منها 5')),
       findsNothing,
     );
+  });
+
+  // D173 (Rashad, 2026-12-05: «ممنوع أي مكان يعرض أرقامًا ليست كاملة»):
+  // every figure of the card is the whole amount, on the narrowest phone at
+  // the owner's text size too; the figure shrinks or drops a line, it is
+  // never cut.
+  testWidgets('D173: 2,500,000 is written whole on the home money card at '
+      '320 and text 1.3, never «مليون»', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(
+      tester,
+      _summary(
+        agreed: '2500000',
+        paid: '0',
+        outstanding: '2500000',
+        budget: '2500000',
+        budgetLeft: '2500000',
+      ),
+      funding: const DashboardHomeFunding(
+        inHand: 2500000,
+        pledged: 2500000,
+        shortfall: null,
+        sourcesCount: 2,
+        ownerLeft: 2500000,
+      ),
+    );
+    final card = find.byKey(const ValueKey('aarast-dashboard-money-card'));
+    Finder whole(String text) =>
+        find.descendant(of: card, matching: find.text(text));
+
+    final lead = tester.widget<Text>(
+      find.byKey(const ValueKey('dashboard-money-lead')),
+    );
+    expect(lead.data, '2,500,000$_nbspر.ي');
+    expect(whole('معك 2,500,000$_nbspر.ي'), findsOneWidget);
+    expect(whole('موعود 2,500,000$_nbspر.ي'), findsOneWidget);
+    expect(whole('الميزانية 2,500,000$_nbspر.ي'), findsOneWidget);
+    expect(whole('متاح منها 2,500,000$_nbspر.ي'), findsOneWidget);
+    expect(
+      find.descendant(of: card, matching: find.textContaining('مليون')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: card, matching: find.textContaining('2.5')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   // RA-MO-115: «جاهزة» promised «نقول لك كم باقي من الميزانية», and the card
@@ -177,8 +229,8 @@ void main() {
 
       // D113: with a budget, the one row is the budget's; what was agreed
       // and paid are the money tab's then.
-      expect(find.text('الميزانية 8$_nbspملايين'), findsOneWidget);
-      expect(find.text('متاح منها 5$_nbspملايين'), findsOneWidget);
+      expect(find.text('الميزانية 8,000,000$_nbspر.ي'), findsOneWidget);
+      expect(find.text('متاح منها 5,000,000$_nbspر.ي'), findsOneWidget);
       expect(find.textContaining('اتفقت على'), findsNothing);
       expect(find.textContaining('دفعت'), findsNothing);
       // Never a bare number beside a full figure.
@@ -224,8 +276,8 @@ void main() {
       // عليك», never a second «باقي تدفع» on the far side.
       expect(find.text('المتبقي عليك'), findsOneWidget);
       expect(find.textContaining('باقي تدفع'), findsNothing);
-      expect(find.text('معك 1.9$_nbspمليون'), findsOneWidget);
-      expect(find.text('موعود 250$_nbspألفًا'), findsOneWidget);
+      expect(find.text('معك 1,900,000$_nbspر.ي'), findsOneWidget);
+      expect(find.text('موعود 250,000$_nbspر.ي'), findsOneWidget);
     });
 
     // RA-MO-53 (D102, D103): the owner reads what «الملخص» says: what is on
@@ -257,9 +309,9 @@ void main() {
       expect(find.text('تكفي'), findsOneWidget);
       // Not the whole wedding's 3.3 as his, nor words the tab never says.
       expect(find.textContaining('باقي تدفع'), findsNothing);
-      expect(find.textContaining('3.3'), findsNothing);
+      expect(find.textContaining('3,300,000'), findsNothing);
       expect(find.textContaining('فلوسك والموعود'), findsNothing);
-      expect(find.text('معك 4.2$_nbspمليون'), findsOneWidget);
+      expect(find.text('معك 4,200,000$_nbspر.ي'), findsOneWidget);
     });
 
     testWidgets('«أخفِ المبالغ» hides every far-side figure', (tester) async {
@@ -271,9 +323,8 @@ void main() {
 
       expect(find.text('الميزانية ••••'), findsOneWidget);
       expect(find.text('متاح منها ••••'), findsOneWidget);
-      expect(find.textContaining('ملايين'), findsNothing);
+      expect(find.textContaining('000'), findsNothing);
       expect(find.textContaining('مليون'), findsNothing);
-      expect(find.textContaining('ألف'), findsNothing);
     });
   });
 
@@ -291,7 +342,7 @@ void main() {
         mahr: _groomMahr,
       );
 
-      expect(find.text('الميزانية 8$_nbspملايين'), findsOneWidget);
+      expect(find.text('الميزانية 8,000,000$_nbspر.ي'), findsOneWidget);
       expect(find.textContaining('اتفقت على'), findsNothing);
       expect(find.textContaining('برّا الميزانية'), findsNothing);
       // Rashad 2026-11-17: the mahr's own card, while it is not settled.
@@ -318,7 +369,7 @@ void main() {
         mahr: _groomMahr,
       );
 
-      expect(find.text('اتفق العريس على 3$_nbspملايين'), findsOneWidget);
+      expect(find.text('اتفق العريس على 3,000,000$_nbspر.ي'), findsOneWidget);
       // No line under it on the home.
       expect(find.textContaining('منها المهر'), findsNothing);
     });
@@ -335,7 +386,7 @@ void main() {
         mahr: const DashboardHomeMahr.notRecorded(MahrHomeSide.pays),
       );
 
-      expect(find.text('اتفقت على 3$_nbspملايين'), findsOneWidget);
+      expect(find.text('اتفقت على 3,000,000$_nbspر.ي'), findsOneWidget);
       expect(find.textContaining('مع المهر'), findsNothing);
     });
 
@@ -359,7 +410,7 @@ void main() {
         ),
       );
 
-      expect(find.text('اتفقتِ على 3$_nbspملايين'), findsOneWidget);
+      expect(find.text('اتفقتِ على 3,000,000$_nbspر.ي'), findsOneWidget);
       expect(find.textContaining('مع المهر'), findsNothing);
     });
   });
@@ -451,11 +502,12 @@ void main() {
       await _pump(tester, plan(inside: true), mahr: mahr, funding: funding);
 
       expect(inCard('المتبقي عليك'), findsOneWidget);
-      expect(inCard('1.5\u00a0مليون\u00a0ر.ي'), findsOneWidget);
-      expect(inCard('الميزانية 7$_nbspملايين'), findsOneWidget);
+      expect(inCard('1,500,000$_nbspر.ي'), findsOneWidget);
+      expect(inCard('1.5\u00a0مليون\u00a0ر.ي'), findsNothing);
+      expect(inCard('الميزانية 7,000,000$_nbspر.ي'), findsOneWidget);
       // Changed on purpose (UX critique): the budget's free part is «فاضي
       // منها»; «باقي» is what is left to pay, the card's lead.
-      expect(inCard('متاح منها 5$_nbspملايين'), findsOneWidget);
+      expect(inCard('متاح منها 5,000,000$_nbspر.ي'), findsOneWidget);
       // D113: one row; what was agreed and paid are the money tab's.
       expect(
         find.descendant(of: card, matching: find.textContaining('اتفقت على')),
@@ -467,7 +519,7 @@ void main() {
       );
       // D127 (Q-53): what is left on him holds what is left of the mahr,
       // and says so under it.
-      expect(inCard('منها المهر 1.5$_nbspمليون'), findsOneWidget);
+      expect(inCard('منها المهر 1,500,000$_nbspر.ي'), findsOneWidget);
       // No figure that is all mahr is called the wedding's.
       expect(
         find.descendant(of: card, matching: find.textContaining('العرس')),
@@ -475,8 +527,8 @@ void main() {
       );
       expect(find.textContaining('برّا الميزانية'), findsNothing);
       final label = tester.getSemantics(card).label;
-      expect(label, contains('الميزانية 7$_nbspملايين'));
-      expect(label, contains('متاح منها 5$_nbspملايين'));
+      expect(label, contains('الميزانية 7,000,000'));
+      expect(label, contains('متاح منها 5,000,000'));
       // The label says what the card draws, and no more.
       expect(label, isNot(contains('اتفقت على')));
       expect(tester.takeException(), isNull);
@@ -488,9 +540,10 @@ void main() {
       await _pump(tester, plan(inside: false), mahr: mahr, funding: funding);
 
       expect(inCard('المتبقي عليك'), findsOneWidget);
-      expect(inCard('1.5\u00a0مليون\u00a0ر.ي'), findsOneWidget);
-      expect(inCard('الميزانية 7$_nbspملايين'), findsOneWidget);
-      expect(inCard('متاح منها 7$_nbspملايين'), findsOneWidget);
+      expect(inCard('1,500,000$_nbspر.ي'), findsOneWidget);
+      expect(inCard('1.5\u00a0مليون\u00a0ر.ي'), findsNothing);
+      expect(inCard('الميزانية 7,000,000$_nbspر.ي'), findsOneWidget);
+      expect(inCard('متاح منها 7,000,000$_nbspر.ي'), findsOneWidget);
       // Changed on purpose (D113, 2026-11-27): the agreed figure and its
       // «منها المهر …، برّا الميزانية» (Q-54) left the home with the rows
       // that made the card grow; the budget's row says it is all free, and
@@ -498,7 +551,7 @@ void main() {
       expect(find.textContaining('برّا الميزانية'), findsNothing);
       // D127 (Q-53): the lead says the mahr left in it, outside the budget
       // or not: it is on him either way (D114).
-      expect(inCard('منها المهر 1.5$_nbspمليون'), findsOneWidget);
+      expect(inCard('منها المهر 1,500,000$_nbspر.ي'), findsOneWidget);
       expect(find.textContaining('منها المهر'), findsOneWidget);
       expect(
         find.descendant(of: card, matching: find.textContaining('العرس')),
@@ -528,13 +581,13 @@ void main() {
       // D113: with no budget the one row is what was agreed and paid, with
       // no line under either; the lead says the mahr left in it (Q-53), and
       // nothing names a budget.
-      expect(inCard('اتفقت على 2$_nbspمليون'), findsOneWidget);
-      expect(inCard('دفعت 500$_nbspألف'), findsOneWidget);
+      expect(inCard('اتفقت على 2,000,000$_nbspر.ي'), findsOneWidget);
+      expect(inCard('دفعت 500,000$_nbspر.ي'), findsOneWidget);
       expect(
         find.descendant(of: card, matching: find.textContaining('المهر')),
         findsOneWidget,
       );
-      expect(inCard('منها المهر 1.5$_nbspمليون'), findsOneWidget);
+      expect(inCard('منها المهر 1,500,000$_nbspر.ي'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -576,7 +629,7 @@ void main() {
         funding: funding,
       );
 
-      expect(inCard('فوق الميزانية بـ300$_nbspألف'), findsOneWidget);
+      expect(inCard('فوق الميزانية بـ300,000$_nbspر.ي'), findsOneWidget);
       expect(find.textContaining('متاح منها'), findsNothing);
     });
 
@@ -595,7 +648,7 @@ void main() {
         ),
       );
 
-      expect(inCard('الميزانية 7$_nbspملايين'), findsOneWidget);
+      expect(inCard('الميزانية 7,000,000$_nbspر.ي'), findsOneWidget);
       expect(find.textContaining('برّا الميزانية'), findsNothing);
       expect(find.textContaining('منها المهر'), findsNothing);
     });
@@ -614,11 +667,7 @@ void main() {
       expect(inCard('الميزانية ••••'), findsOneWidget);
       expect(inCard('متاح منها ••••'), findsOneWidget);
       expect(
-        find.descendant(of: card, matching: find.textContaining('مليون')),
-        findsNothing,
-      );
-      expect(
-        find.descendant(of: card, matching: find.textContaining('ألف')),
+        find.descendant(of: card, matching: find.textContaining('000')),
         findsNothing,
       );
     });
@@ -658,13 +707,14 @@ void main() {
         mahr: mahr,
       );
 
-      expect(find.text('سلّمت 2 من 3 ملايين'), findsOneWidget);
+      expect(find.text('سلّمت 2,000,000 من 3,000,000'), findsOneWidget);
       expect(find.text('المتبقي في 3 ديسمبر'), findsOneWidget);
       expect(find.textContaining(' · الباقي'), findsNothing);
       // The reader still hears it as one sentence.
       expect(
         find.bySemanticsLabel(
-          'الاتفاق مع أهل العروس، سلّمت 2 من 3 ملايين · المتبقي في 3 ديسمبر',
+          'الاتفاق مع أهل العروس، سلّمت 2,000,000 من 3,000,000 · المتبقي في 3 '
+          'ديسمبر',
         ),
         findsOneWidget,
       );
@@ -687,7 +737,7 @@ void main() {
         find.descendant(of: card, matching: find.text('سلّمت ••••')),
         findsOneWidget,
       );
-      expect(find.textContaining('من 3 ملايين'), findsNothing);
+      expect(find.textContaining('من 3,000,000'), findsNothing);
       // The bar would say two thirds.
       expect(
         find.descendant(of: card, matching: find.byType(JourneyBar)),
@@ -698,14 +748,15 @@ void main() {
         find.descendant(of: card, matching: find.text('المتبقي في 3 ديسمبر')),
         findsOneWidget,
       );
-      expect(find.bySemanticsLabel(RegExp('من 3 ملايين')), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('من 3,000,000')), findsNothing);
     });
 
     testWidgets('where it fits it stays one line', (tester) async {
       // The test font draws every letter a full square wide, so the room a
-      // real phone has is given here by a smaller text scale.
+      // real phone has is given here by a smaller text scale (0.5 since the
+      // whole amounts of D173 made the line longer).
       tester.platformDispatcher.textScaleFactorTestValue = appTextScaler(
-        0.6,
+        0.5,
       ).scale(1);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await _pump(
@@ -716,7 +767,7 @@ void main() {
       );
 
       expect(
-        find.text('سلّمت 2 من 3 ملايين · المتبقي في 3 ديسمبر'),
+        find.text('سلّمت 2,000,000 من 3,000,000 · المتبقي في 3 ديسمبر'),
         findsOneWidget,
       );
     });
@@ -725,10 +776,10 @@ void main() {
   // RA-MO-334: one card wrote its lead as «500,000 ر.ي» and the figures
   // around it as «500 ألف» (the lead and the side figures were the short,
   // rounding writer; the cells the sum-safe one), and 1,250,000 as «1.3
-  // مليون» above «1,250,000». They are one writer here: shortened only when
-  // nothing is lost, the card's lead with its currency.
+  // مليون» above «1,250,000». They are one writer here: whole with its
+  // currency (D173), the lead, the side and the cells alike.
   group('RA-MO-334 one money format in one card', () {
-    testWidgets('thousands: the lead, the side and the cells say 500 ألف', (
+    testWidgets('thousands: the lead, the side and the cells say 500,000', (
       tester,
     ) async {
       await _pump(
@@ -745,14 +796,14 @@ void main() {
       final card = find.byKey(const ValueKey('aarast-dashboard-money-card'));
 
       expect(
-        find.descendant(of: card, matching: find.text('500$_nbspألف$_nbspر.ي')),
+        find.descendant(of: card, matching: find.text('500,000$_nbspر.ي')),
         findsOneWidget,
       );
       expect(
-        find.descendant(of: card, matching: find.textContaining('500,000')),
+        find.descendant(of: card, matching: find.textContaining('ألف')),
         findsNothing,
       );
-      expect(find.text('معك 300$_nbspألف'), findsOneWidget);
+      expect(find.text('معك 300,000$_nbspر.ي'), findsOneWidget);
     });
 
     testWidgets('a figure the tenth of a million would round is said whole, '
@@ -839,15 +890,15 @@ void main() {
         expect(inCard('المتبقي عليك'), findsOneWidget, reason: reason);
         expect(inCard('3,350,000$_nbspر.ي'), findsOneWidget, reason: reason);
         expect(
-          inCard('منها المهر 350$_nbspألفًا'),
+          inCard('منها المهر 350,000$_nbspر.ي'),
           findsOneWidget,
           reason: reason,
         );
         expect(find.textContaining('باقي تدفع'), findsNothing, reason: reason);
-        expect(find.textContaining('3$_nbspملايين'), findsNothing);
+        expect(find.textContaining('3,000,000'), findsNothing);
         final label = tester.getSemantics(card).label;
         expect(label, contains('المتبقي عليك 3,350,000'), reason: reason);
-        expect(label, contains('منها المهر 350$_nbspألفًا'), reason: reason);
+        expect(label, contains('منها المهر 350,000'), reason: reason);
         expect(tester.takeException(), isNull, reason: reason);
       }
     });
@@ -937,7 +988,7 @@ void main() {
         funding: funding,
       );
       expect(inCard('المتبقي على العريس'), findsOneWidget);
-      expect(inCard('منها المهر 350$_nbspألفًا'), findsOneWidget);
+      expect(inCard('منها المهر 350,000$_nbspر.ي'), findsOneWidget);
     });
 
     // Audit 2026-11-29 (MONEY-03): the mahr agreement's payer can be the
@@ -987,7 +1038,7 @@ void main() {
 
       expect(inCard('منها المهر ••••'), findsOneWidget);
       expect(
-        find.descendant(of: card, matching: find.textContaining('ألف')),
+        find.descendant(of: card, matching: find.textContaining('000')),
         findsNothing,
       );
     });

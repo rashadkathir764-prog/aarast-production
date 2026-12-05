@@ -7,15 +7,13 @@ import '../../../../core/experience_v3/aarast_v3.dart';
 import '../../../../core/utils/app_clock.dart';
 import '../../../../core/utils/arabic_count.dart';
 import '../../../../core/utils/arabic_date_formatter.dart';
-import '../../../../core/utils/compact_money_figure.dart';
 import '../../../../core/utils/currency_label.dart';
 import '../../../../core/utils/facts_line.dart';
 import '../../../../core/utils/hijri_date.dart';
 import '../../../../core/utils/keep_currency_on_line.dart';
 import '../../../../core/utils/name_letter.dart';
 import '../../../../core/utils/plan_day.dart';
-import '../../../../core/utils/money_formatters.dart'
-    show compactMoneyParts, sumSafeMoneyParts;
+import '../../../../core/utils/money_formatters.dart' show fullMoneyParts;
 import '../../../../core/widgets/aarast_pressable.dart';
 import '../../../finance/finance_api.dart' show moneyBudgetCells;
 import '../../../wedding_day/wedding_day_api.dart'

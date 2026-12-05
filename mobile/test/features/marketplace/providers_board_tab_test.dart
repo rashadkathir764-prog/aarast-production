@@ -889,12 +889,12 @@ void main() {
 
     expect(find.text('فرقة الأفراح'), findsOneWidget);
     expect(find.text('ضوء صنعاء'), findsOneWidget);
-    expect(find.text('\u0645\u0646\u00a0350,000\u00a0ر.ي'), findsNothing);
-    expect(find.text('من 350 ألفًا'), findsOneWidget);
+    expect(find.text('من 350,000\u{00a0}ر.ي'), findsOneWidget);
+    expect(find.textContaining('ألف'), findsNothing);
     // Changed on purpose (2026-11-26, one row anatomy): a saved row says
-    // its price as every row does, short when nothing is lost («من 350
-    // ألفًا», not the whole figure above), or «السعر عند الطلب» only where
-    // nothing is priced, never while unknown.
+    // its price as every row does, whole (D173: «من 350,000 ر.ي», it was
+    // «من 350 ألفًا»), or «السعر عند الطلب» only where nothing is priced,
+    // never while unknown.
     expect(find.text('السعر عند الطلب'), findsOneWidget);
     expect(marketplace.pageLoads, ['p3']);
     // «قارن الاثنين» compared profiles under the offers' name (C47).

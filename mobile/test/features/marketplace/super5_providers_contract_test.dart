@@ -228,9 +228,9 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('قاعة السلام'), findsOneWidget);
-      expect(find.text('\u0645\u0646\u00a0250,000 ر.ي'), findsNothing);
-      // 2026-11-26: a row's price is short when nothing is lost.
-      expect(find.text('من 250 ألفًا'), findsOneWidget);
+      // 2026-11-26, D173: a row's price is the whole amount.
+      expect(find.text('من 250,000\u{00a0}ر.ي'), findsOneWidget);
+      expect(find.textContaining('ألف'), findsNothing);
       expect(find.text('0.0 (0)'), findsNothing);
       expect(find.textContaining('قريب منك'), findsNothing);
       expect(find.textContaining('الأفضل'), findsNothing);
@@ -289,9 +289,9 @@ void main() {
       // Changed on purpose (2026-11-26, one row anatomy): the line under the
       // name is his city; the category is the list's chip or shelf. Where his
       // prices start, \u00ab\u0645\u0646 X\u00bb, not the range.
-      expect(find.text('\u0645\u0646\u00a0250,000\u00a0ر.ي'), findsNothing);
-      // ...prices start is said short when nothing is lost.
-      expect(find.text('من 250 ألفًا'), findsOneWidget);
+      // ...prices start is said whole (D173).
+      expect(find.text('من 250,000\u{00a0}ر.ي'), findsOneWidget);
+      expect(find.textContaining('ألف'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -439,14 +439,14 @@ void main() {
 
       // 2026-11-26: the item's line, «حسب بند الصالة: X».
       expect(find.textContaining('حسب بند الصالة'), findsOneWidget);
-      // 2026-11-26: a row's price is short when nothing is lost; the whole
-      // figure is not on it.
+      // 2026-11-26, D173: a row's price is the whole amount, never
+      // «من 450 ألفًا».
       await tester.scrollUntilVisible(
-        find.text('\u0645\u0646 450\u00a0\u0623\u0644\u0641\u064b\u0627'),
+        find.text('من 450,000\u{00a0}ر.ي'),
         320,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('\u0645\u0646\u00a0450,000 ر.ي'), findsNothing);
+      expect(find.textContaining('ألف'), findsNothing);
       expect(find.text('أعلى من بندك'), findsOneWidget);
       // Not in the prototype: a second list of services and its fallback
       // note.

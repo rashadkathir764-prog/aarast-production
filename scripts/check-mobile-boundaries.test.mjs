@@ -1784,7 +1784,10 @@ const r19ProviderPortalApi = Object.freeze({
 // +1 (NEW-962, 2026-12-05): a task's page names the plan's owner to a
 // partner when no one was given the task (account contexts owner API:
 // AccountContext).
-const r19LegalRecordCount = 283;
+// -2 (NEW-963, 2026-12-05): a membership has one name, from its path
+// (AccountContext.memberName), so the participant's home and its locked
+// tabs no longer read participantRoleTag from the sharing owner API.
+const r19LegalRecordCount = 281;
 const trackedOwnerApiContracts = [
   {
     area: 'features/account_contexts',
@@ -2323,12 +2326,9 @@ const trackedOwnerApiContracts = [
         // 2026-11-13 (RA-MO-277): +participantOwnRoleWord. «حسابي» said a
         // woman's own role in the third-person masculine («مساعد»); the
         // word said to the reader lives with the other role words.
-        show: [
-          'participantOwnRoleWord',
-          'participantPhone',
-          'participantRoleLabel',
-          'participantRoleTag',
-        ],
+        // NEW-963 (2026-12-05): -participantOwnRoleWord, -participantRoleTag.
+        // A membership has one name, from its path (AccountContext.memberName).
+        show: ['participantPhone', 'participantRoleLabel'],
       },
       {
         uri: 'models/plan_access_permissions.dart',
@@ -2825,8 +2825,8 @@ const trackedCollaborationBatchContracts = [
     source: 'mobile/lib/features/more/screens/more_screen.dart',
     target: 'mobile/lib/features/sharing/sharing_api.dart',
     // 2026-11-13 (RA-MO-277): the reader's own role word in place of the
-    // third-person label.
-    show: ['participantOwnRoleWord', 'participantPhone'],
+    // third-person label. NEW-963: the tag is the path's one name now.
+    show: ['participantPhone'],
   },
   {
     source: 'mobile/lib/features/more/screens/more_screen.dart',
@@ -3221,7 +3221,9 @@ const trackedPlanningBatchContracts = [
   {
     source: 'mobile/lib/features/wedding_plans/screens/my_wedding_plans_screen.dart',
     target: 'mobile/lib/features/account_contexts/account_contexts_api.dart',
-    show: ['AccountContextController', 'AccountContextRole'],
+    // NEW-963: +AccountContext. A plan helped in keeps its path, whose one
+    // name (memberName) «خططك» says as every entry does.
+    show: ['AccountContext', 'AccountContextController', 'AccountContextRole'],
   },
   {
     source: 'mobile/lib/features/wedding_plans/screens/plan_management_screen.dart',

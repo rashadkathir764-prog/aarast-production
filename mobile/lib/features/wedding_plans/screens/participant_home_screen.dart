@@ -28,7 +28,6 @@ import '../../account_contexts/account_contexts_api.dart'
         AccountContextPersona,
         AccountContextRole;
 import '../../auth/auth_api.dart' show AuthController;
-import '../../sharing/sharing_api.dart' show participantRoleTag;
 import '../../tasks/tasks_api.dart'
     show TaskTimelineProvider, WeddingTask, taskCategoryIcon, taskWhenLabel;
 import '../../wedding_day/wedding_day_api.dart' show PlanEventsProvider;
@@ -272,16 +271,13 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
         // B5: the role is said to the participant as who they are. D112
         // (Q-21): the plan's owner reading it in the memories is told the
         // plan's state instead («أنت مشارك» was said to them).
-        // NEW-966: the role comes with the summary; before it, the default
-        // («أنت مشارك») was said to a viewer, so nothing is said.
+        // NEW-963: the membership's one name, from the path, as the path
+        // choice, «خططك» and «حسابي» say it («أنت شريك» stood here). It
+        // needs no summary, so a viewer is never told a default first
+        // (NEW-966).
         roleTag: selected.isOwnerMemory
             ? 'في الذكريات'
-            : role == null
-            ? null
-            : participantRoleTag(
-                role,
-                feminine: context.journeyProfile.feminine,
-              ),
+            : selected.memberYou(feminine: context.journeyProfile.feminine),
         voice: voice,
         unread: summary?.unreadNotificationsCount ?? 0,
         // As the owner's home: the bell's dot is the summary's count, so the

@@ -1,5 +1,33 @@
 {
   "@@locale": "ar",
+  "accountMemberName": "{access, select, follows{{gender, select, female{تشاهدين فقط} other{تشاهد فقط}}} other{{gender, select, female{مشاركة} other{مشارك}}}}",
+  "@accountMemberName": {
+    "description": "NEW-963: the one name of a participant's membership, as a tag: on the path choice, in «خططك» and in «حسابي». «مشارك» to whoever changes something in the plan, «تشاهد فقط» to whoever only follows it.",
+    "placeholders": {
+      "access": {
+        "type": "String",
+        "description": "follows: the participant changes nothing in the plan; other: they change something."
+      },
+      "gender": {
+        "type": "String",
+        "description": "The reader's form in that plan: female or male."
+      }
+    }
+  },
+  "accountMemberYou": "{access, select, follows{{gender, select, female{أنتِ تشاهدين فقط} other{أنت تشاهد فقط}}} other{{gender, select, female{أنتِ مشاركة} other{أنت مشارك}}}}",
+  "@accountMemberYou": {
+    "description": "NEW-963: the same name said to the participant in a sentence: beside the plan's name on their home and its locked tabs, and as the line of the plan in «خططك».",
+    "placeholders": {
+      "access": {
+        "type": "String",
+        "description": "follows or other, as accountMemberName."
+      },
+      "gender": {
+        "type": "String",
+        "description": "The reader's form in that plan: female or male."
+      }
+    }
+  },
   "accountRecordedNothing": "{gender, select, female{لم تسجّلي شيئًا بعد} other{لم تسجّل شيئًا بعد}}",
   "@accountRecordedNothing": {
     "description": "«حسابي» of a participant, under «اللي سجّلته», when the server counts nothing recorded by them in the open plan. It read «0 شي · تبقى باسمك», a zero promised to be kept.",

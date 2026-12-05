@@ -22,8 +22,7 @@ import '../../auth/auth_api.dart'
     show AuthActionGuard, AuthController, AuthStatus;
 import '../../settings/settings_api.dart'
     show showChangePhoneSheet, showSetPasswordSheet;
-import '../../sharing/sharing_api.dart'
-    show participantOwnRoleWord, participantPhone;
+import '../../sharing/sharing_api.dart' show participantPhone;
 import '../widgets/logout_sheet.dart';
 import '../widgets/participant_account_sections.dart';
 import '../../wedding_plans/wedding_plans_api.dart'
@@ -95,12 +94,6 @@ class _MoreScreenState extends State<MoreScreen> {
           if (participant)
             ParticipantAccountSections(
               current: selected,
-              roleLabel: plan?.permissions.role == null
-                  ? null
-                  : participantOwnRoleWord(
-                      plan!.permissions.role,
-                      feminine: context.journeyProfile.feminine,
-                    ),
               recordedCount: plan?.contributionHistory.values.fold<int>(
                 0,
                 (total, count) => total + count,

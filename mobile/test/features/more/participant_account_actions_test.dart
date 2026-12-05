@@ -228,10 +228,7 @@ void main() {
             textDirection: TextDirection.rtl,
             child: Scaffold(
               body: SingleChildScrollView(
-                child: ParticipantAccountSections(
-                  current: current,
-                  roleLabel: 'مساعد',
-                ),
+                child: ParticipantAccountSections(current: current),
               ),
             ),
           ),
@@ -240,9 +237,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('مساعد'), findsOneWidget);
+    // Changed on purpose (NEW-963): the tag is the membership's one name,
+    // «مشارك», as at every entry; it read «مساعد» from the open plan.
+    expect(find.text('مشارك'), findsOneWidget);
     expect(find.text('المهام والضيوف'), findsOneWidget);
-    expect(find.textContaining('مساعد · '), findsNothing);
+    expect(find.textContaining('مشارك · '), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

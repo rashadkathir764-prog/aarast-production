@@ -10,7 +10,7 @@ import '../../../core/utils/plan_day.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../account_contexts/account_contexts_api.dart'
-    show AccountContextController, AccountContextRole;
+    show AccountContext, AccountContextController, AccountContextRole;
 import '../models/wedding_plan.dart';
 import '../providers/wedding_plans_provider.dart';
 
@@ -54,20 +54,19 @@ Future<void> showPlanSwitcherSheet(BuildContext context) {
 
 /// One row of w11: an owned plan or a plan you help in.
 class _PlanEntry {
-  const _PlanEntry.owned(WeddingPlan this.plan)
-    : contextKey = null,
-      title = null;
+  const _PlanEntry.owned(WeddingPlan this.plan) : helped = null;
 
-  const _PlanEntry.helped({
-    required String this.contextKey,
-    required String this.title,
-  }) : plan = null;
+  const _PlanEntry.helped(AccountContext this.helped) : plan = null;
 
   final WeddingPlan? plan;
-  final String? contextKey;
-  final String? title;
 
-  String get name => plan?.title ?? title ?? '';
+  /// The path of a plan you help in: its name and the membership's one name
+  /// ([AccountContext.memberName], NEW-963).
+  final AccountContext? helped;
+
+  String? get contextKey => helped?.contextKey;
+
+  String get name => plan?.title ?? helped?.displayName ?? '';
   bool get archived => plan?.status == 'ARCHIVED';
 }
 
@@ -106,10 +105,7 @@ class _PlanSwitcherState extends State<_PlanSwitcher> {
         if (helped.isPlan &&
             helped.isAvailable &&
             helped.role == AccountContextRole.contributor)
-          _PlanEntry.helped(
-            contextKey: helped.contextKey,
-            title: helped.displayName,
-          ),
+          _PlanEntry.helped(helped),
       for (final plan in plans.plans.where(_isArchived)) _PlanEntry.owned(plan),
     ];
 
@@ -315,7 +311,7 @@ class _PlanCard extends StatelessWidget {
           )
         : helped
         ? (
-            context.say('مشارك', 'مشاركة'),
+            entry.helped!.memberName(feminine: context.journeyProfile.feminine),
             AarastV3Color.amber,
             AarastV3Color.amberSoft,
           )
@@ -391,10 +387,13 @@ class _PlanCard extends StatelessWidget {
   }
 
   /// «خطتك · 96 يوم», «أنت مشارك», «في الذكريات · 2025», said to the
-  /// reader as who they are (B5): «أنتِ مشاركة» for سلمى.
+  /// reader as who they are (B5): «أنتِ مشاركة» for سلمى. A plan helped in
+  /// says the membership's one name (NEW-963).
   static String _subtitle(_PlanEntry entry, JourneyProfile reader) {
     final plan = entry.plan;
-    if (plan == null) return reader.say('أنت مشارك', 'أنتِ مشاركة');
+    if (plan == null) {
+      return entry.helped!.memberYou(feminine: reader.feminine);
+    }
     final day = plan.weddingDate;
     if (entry.archived) {
       return 'في الذكريات · ${(day ?? plan.updatedAt).year}';

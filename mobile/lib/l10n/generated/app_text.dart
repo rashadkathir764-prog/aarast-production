@@ -93,6 +93,18 @@ abstract class AppText {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('ar')];
 
+  /// NEW-963: the one name of a participant's membership, as a tag: on the path choice, in «خططك» and in «حسابي». «مشارك» to whoever changes something in the plan, «تشاهد فقط» to whoever only follows it.
+  ///
+  /// In ar, this message translates to:
+  /// **'{access, select, follows{{gender, select, female{تشاهدين فقط} other{تشاهد فقط}}} other{{gender, select, female{مشاركة} other{مشارك}}}}'**
+  String accountMemberName(String access, String gender);
+
+  /// NEW-963: the same name said to the participant in a sentence: beside the plan's name on their home and its locked tabs, and as the line of the plan in «خططك».
+  ///
+  /// In ar, this message translates to:
+  /// **'{access, select, follows{{gender, select, female{أنتِ تشاهدين فقط} other{أنت تشاهد فقط}}} other{{gender, select, female{أنتِ مشاركة} other{أنت مشارك}}}}'**
+  String accountMemberYou(String access, String gender);
+
   /// «حسابي» of a participant, under «اللي سجّلته», when the server counts nothing recorded by them in the open plan. It read «0 شي · تبقى باسمك», a zero promised to be kept.
   ///
   /// In ar, this message translates to:

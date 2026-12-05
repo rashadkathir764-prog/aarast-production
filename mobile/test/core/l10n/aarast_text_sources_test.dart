@@ -55,7 +55,10 @@ const _dataFiles = {
 /// and the occasions door's changing line left the code. Then the rows'
 /// states (G8): «أكدوا الحضور» went to parts/guests.arb, the row's spoken
 /// line is joined once, and «بدون مجموعة» is one constant on the list.
-const _literalsLeft = 7256;
+/// 2026-12-05 (NEW-963): a membership's one name moved to account.arb
+/// (`accountMemberName`, `accountMemberYou`), and the role words each entry
+/// typed for itself left with it.
+const _literalsLeft = 7233;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

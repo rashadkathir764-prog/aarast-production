@@ -583,7 +583,7 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
         backgroundColor: AarastV3Color.canvas,
         resizeToAvoidBottomInset: true,
         // A bride's plan speaks in her colour, and to the women she invites
-        // in their words (as participantRoleTag does, q17).
+        // in their words (q17).
         child: JourneyProfileScope(
           profile: invite == null ? JourneyProfile.groom : _ownerOf(invite),
           child: JourneyPage(

@@ -9,6 +9,40 @@ class AppTextAr extends AppText {
   AppTextAr([String locale = 'ar']) : super(locale);
 
   @override
+  String accountMemberName(String access, String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'تشاهدين فقط',
+      'other': 'تشاهد فقط',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'مشاركة',
+      'other': 'مشارك',
+    });
+    String _temp2 = intl.Intl.selectLogic(access, {
+      'follows': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String accountMemberYou(String access, String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ تشاهدين فقط',
+      'other': 'أنت تشاهد فقط',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ مشاركة',
+      'other': 'أنت مشارك',
+    });
+    String _temp2 = intl.Intl.selectLogic(access, {
+      'follows': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
   String accountRecordedNothing(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'لم تسجّلي شيئًا بعد',

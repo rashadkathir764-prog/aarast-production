@@ -86,7 +86,9 @@ void main() {
 
       expect(find.text('أهلًا صالح'), findsOneWidget);
       expect(find.text('عرس محمد ·'), findsOneWidget);
-      expect(find.text('أنت مساعد'), findsOneWidget);
+      // Changed on purpose (NEW-963): the membership's one name, as the
+      // path choice, «خططك» and «حسابي» say it («أنت مساعد» stood here).
+      expect(find.text('أنت مشارك'), findsOneWidget);
       expect(find.text('96'), findsOneWidget);
       expect(find.text('يومًا على العرس'), findsOneWidget);
       // The next step is the nearest open task, finished from here.
@@ -161,7 +163,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text(facts('عرس محمد · أنت مساعد')), findsOneWidget);
+      // NEW-963: the lock names the membership as the home does.
+      expect(find.text(facts('عرس محمد · أنت مشارك')), findsOneWidget);
       // Asking for the right waits for q13.
       expect(find.text('اطلب من محمد'), findsNothing);
       expect(harness.wedding.moneyRequests, 0);
@@ -252,9 +255,10 @@ void main() {
   });
 
   // NEW-966: the father who only follows read «أنت مشارك» while the plan's
-  // summary was on its way, then «أنت تشاهد فقط». The role is the summary's
-  // to say; before it comes, nothing is said of it.
-  testWidgets('the reader\'s role is not said before it is known', (
+  // summary was on its way, then «أنت تشاهد فقط». Changed on purpose
+  // (NEW-963): the name is the path's, not the summary's, so it is said at
+  // once and is never a default to take back.
+  testWidgets('the reader\'s role is right before the summary comes', (
     tester,
   ) async {
     final harness = await _Harness.create(
@@ -267,13 +271,32 @@ void main() {
     harness.wedding.summaryHeld = held;
     await harness.pump(tester, settle: false);
 
-    expect(find.byKey(const ValueKey('participant-role-tag')), findsNothing);
+    expect(find.text('أنت تشاهد فقط'), findsOneWidget);
     expect(find.text('أنت مشارك'), findsNothing);
 
     held.complete();
     await tester.pumpAndSettle();
     expect(find.text('أنت تشاهد فقط'), findsOneWidget);
+    expect(find.text('أنت مشارك'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  // NEW-963: the groom helping in سلمى's plan read «مشارك» on the path
+  // choice and in «خططك», then «أنت شريك» on his home. His home names the
+  // membership as every entry does (test/features/account_contexts/
+  // membership_name_test.dart): «مشارك» to whoever changes something.
+  testWidgets('NEW-963 the home names the membership as every entry does', (
+    tester,
+  ) async {
+    for (final role in ['GROOM', 'FAMILY', 'HELPER']) {
+      final harness = await _Harness.create(role: role);
+      await harness.pump(tester);
+      expect(find.text('أنت مشارك'), findsOneWidget, reason: role);
+      expect(find.text('أنت شريك'), findsNothing, reason: role);
+      expect(find.text('أنت من الأهل'), findsNothing, reason: role);
+      expect(find.text('أنت مساعد'), findsNothing, reason: role);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
   });
 
   // A partner (GROOM/BRIDE member) reads every task of the plan.
@@ -576,7 +599,8 @@ void main() {
     await harness.pump(tester);
 
     expect(find.text('أهلًا نورة'), findsOneWidget);
-    expect(find.text('أنتِ مساعدة'), findsOneWidget);
+    // NEW-963: the membership's one name, said to her as a woman.
+    expect(find.text('أنتِ مشاركة'), findsOneWidget);
     // No plan of her own here, so only the colours are said.
     expect(find.text('الخطة بألوان صاحبتها.'), findsOneWidget);
     expect(find.textContaining('«حسابي»'), findsNothing);
@@ -593,7 +617,7 @@ void main() {
 
     await _openTab(tester, 'المال');
     expect(find.text('المال خاص بالعروس'), findsOneWidget);
-    expect(find.text(facts('عرس سلمى · أنتِ مساعدة')), findsOneWidget);
+    expect(find.text(facts('عرس سلمى · أنتِ مشاركة')), findsOneWidget);
   });
 
   testWidgets('B5: a groom helping in the bride\'s plan sees her colours and '

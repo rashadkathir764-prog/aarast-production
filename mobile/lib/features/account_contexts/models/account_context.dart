@@ -1,3 +1,5 @@
+import '../../../core/l10n/aarast_text.dart';
+
 enum AccountContextRole { owner, contributor, provider }
 
 enum AccountContextAccessMode { full, limited, readOnly }
@@ -251,6 +253,37 @@ class AccountContext {
     AccountContextPersona.groom => 'العريس',
     _ => 'صاحب العرس',
   };
+
+  /// The reader changes something in the plan: a section, its details, its
+  /// money or who takes part. Without any of these they follow it, and are
+  /// not told they help in it.
+  bool get changesPlan =>
+      permissions.canEditPlan ||
+      permissions.canManageTasks ||
+      permissions.canManageGuests ||
+      permissions.canManageProviders ||
+      permissions.canManageMoney ||
+      permissions.canInviteMembers;
+
+  /// NEW-963: the one name of a participant's membership, as a tag
+  /// («مشارك», «تشاهد فقط»). The path choice, «خططك», «حسابي» and the home
+  /// each wrote their own («مشارك», «شريك», «من الأهل»); the path carries no
+  /// member role, so the name is the one every entry can read: whether the
+  /// reader changes something. Said in the form the entry already speaks to
+  /// its reader in ([feminine]).
+  String memberName({required bool feminine}) => aarastText.accountMemberName(
+    _memberAccess,
+    readerGender(feminine: feminine),
+  );
+
+  /// [memberName] said to the reader in a sentence: «أنت مشارك», «أنتِ
+  /// تشاهدين فقط».
+  String memberYou({required bool feminine}) => aarastText.accountMemberYou(
+    _memberAccess,
+    readerGender(feminine: feminine),
+  );
+
+  String get _memberAccess => changesPlan ? 'other' : 'follows';
 
   /// The server's wire shape, so a kept copy reads back through [fromJson]
   /// and its contract checks.

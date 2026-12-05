@@ -123,6 +123,12 @@ abstract class AppText {
   /// **'تعديل التصميم والنص'**
   String get guestsInviteCardLine;
 
+  /// G5 (D184 (3)): on the lower edge of the «بطاقة الدعوة» small card in the guests tab, with a check, once the card's text is whole (who invites, the wedding's day and place); the default design counts. The card is feminine (بطاقة). Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهزة'**
+  String get guestsInviteCardReady;
+
   /// D177 (Rashad: a fixed line): under «المناسبات» on its small card in the guests tab, what the occasions are. The example is the plan's own word (D43, D68): the bride's plan says «حفلة», the groom's «سمرة».
   ///
   /// In ar, this message translates to:

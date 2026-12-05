@@ -1,0 +1,155 @@
+@Tags(['golden'])
+library;
+
+// TEMPORARY (G5 evidence, not committed under test/): the guests tab's two
+// small cards at 320, 360 and 400 with the text at 1.3. «before» is the card
+// whose text is not whole (the tab as it was: no word on it), «after» the
+// card whose text is whole («جاهزة ✓»):
+//   G5_PHASE=before flutter test test/g5_capture_test.dart --update-goldens
+//   G5_PHASE=after  flutter test test/g5_capture_test.dart --update-goldens
+
+import 'dart:io';
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/features/guests/data/guests_api.dart';
+import 'package:aarast_mobile/features/guests/models/guest.dart';
+import 'package:aarast_mobile/features/guests/providers/guests_provider.dart';
+import 'package:aarast_mobile/features/guests/screens/guest_list_screen.dart';
+import 'package:aarast_mobile/features/wedding_day/data/plan_events_api.dart';
+import 'package:aarast_mobile/features/wedding_day/models/plan_event.dart';
+import 'package:aarast_mobile/features/wedding_day/providers/plan_events_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import 'support/preview_fonts.dart';
+
+final _phase = Platform.environment['G5_PHASE'] ?? 'after';
+const _plan = 'plan-1';
+
+Guest _guest(String id, String name, {String status = 'INVITED'}) => Guest(
+  id: id,
+  weddingPlanId: _plan,
+  name: name,
+  phone: '0771234567',
+  side: 'GROOM',
+  status: status,
+  attendanceStatus: status == 'CONFIRMED' ? 'CONFIRMED' : 'PENDING',
+  invitationStatus: 'SENT',
+  seatsCount: 1,
+  told: [
+    GuestToldOccasion(
+      planEventId: 'wedding-1',
+      version: 1,
+      at: DateTime(2026, 11, 2),
+    ),
+  ],
+  createdAt: DateTime(2026, 10, 1),
+  updatedAt: DateTime(2026, 10, 1),
+);
+
+final _guests = [
+  _guest('a', 'أحمد محمد الحيمي', status: 'CONFIRMED'),
+  _guest('b', 'خالد علي المقطري'),
+];
+
+class _Api extends GuestsApi {
+  _Api() : super(ApiClient(tokenProvider: () async => null));
+
+  @override
+  Future<List<Guest>> getGuests(String weddingPlanId) async => _guests;
+
+  @override
+  Future<List<GuestGroup>> getGroups(String weddingPlanId) async => const [];
+
+  @override
+  Future<GuestSummary> getSummary({
+    required String weddingPlanId,
+    List<Guest>? localGuests,
+    List<GuestGroup>? localGroups,
+  }) async => GuestSummary.fromGuests(
+    weddingPlanId: weddingPlanId,
+    guests: _guests,
+    groups: const [],
+  );
+
+  @override
+  Future<InvitationCard> getInvitationCard(String weddingPlanId) async =>
+      _phase == 'after'
+      ? const InvitationCard(hostLine: 'محمد وأهله')
+      : const InvitationCard();
+}
+
+class _Events extends PlanEventsProvider {
+  _Events()
+    : super(api: PlanEventsApi(ApiClient(tokenProvider: () async => null)));
+
+  @override
+  PlanEventsView? viewOf(String weddingPlanId) => PlanEventsView(
+    weddingPlanId: weddingPlanId,
+    canEdit: true,
+    items: [
+      PlanEvent(
+        id: 'wedding-1',
+        type: PlanEventType.wedding,
+        date: DateTime(2027, 3, 4),
+        placeLabel: 'قاعة السعيد',
+      ),
+    ],
+    suggestions: const [],
+  );
+
+  @override
+  Future<void> load(String weddingPlanId) async {}
+}
+
+void main() {
+  setUpAll(loadPreviewAppFonts);
+
+  for (final width in [320.0, 360.0, 400.0]) {
+    testWidgets('guests ${width.toInt()} at 1.3', (tester) async {
+      tester.view.physicalSize = Size(width, 820);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(() {
+        tester.view.reset();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+      final api = _Api();
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<GuestsApi>.value(value: api),
+            ChangeNotifierProvider<GuestsProvider>(
+              create: (_) => GuestsProvider(api),
+            ),
+            ChangeNotifierProvider<PlanEventsProvider>(
+              create: (_) => _Events(),
+            ),
+          ],
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            home: const Directionality(
+              textDirection: TextDirection.rtl,
+              child: JourneyProfileScope(
+                profile: JourneyProfile.groom,
+                child: GuestListScreen(
+                  weddingPlanId: _plan,
+                  showHeaderAdd: false,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('g5/guests_${width.toInt()}_$_phase.png'),
+      );
+    });
+  }
+}

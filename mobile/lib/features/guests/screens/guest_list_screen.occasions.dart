@@ -189,18 +189,78 @@ class _OccasionSummaryCard extends StatelessWidget {
 /// D177: two small cards side by side, «المناسبات» first; one under the
 /// other, each the row's width, once a title no longer fits its line in its
 /// half (measured at the text's size; the text is never shrunk or cut).
-class _InvitationDoors extends StatelessWidget {
+///
+/// G5 (D184 (3)): «جاهزة ✓» sits on the card's lower edge once its text is
+/// whole; the doors leave room under it for the half that hangs below. The
+/// doors read the card themselves, and again when its page closes.
+class _InvitationDoors extends StatefulWidget {
   const _InvitationDoors({
     required this.weddingPlanId,
     required this.localPlan,
+    required this.wedding,
   });
 
   final String weddingPlanId;
   final bool localPlan;
 
+  /// The plan's wedding, with its day and place; null before it is read.
+  final PlanEvent? wedding;
+
+  @override
+  State<_InvitationDoors> createState() => _InvitationDoorsState();
+}
+
+class _InvitationDoorsState extends State<_InvitationDoors> {
+  /// The card as last read; null until read, or when it could not be: a
+  /// card not read shows no «جاهزة», it is never guessed.
+  InvitationCard? _card;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_readCard());
+  }
+
+  @override
+  void didUpdateWidget(covariant _InvitationDoors oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.weddingPlanId != widget.weddingPlanId) {
+      _card = null;
+      unawaited(_readCard());
+    }
+  }
+
+  Future<void> _readCard() async {
+    final planId = widget.weddingPlanId;
+    final api = context.read<GuestsApi?>();
+    if (widget.localPlan || api == null) return;
+    InvitationCard? card;
+    try {
+      card = await api.getInvitationCard(planId);
+    } on Object {
+      card = null;
+    }
+    if (mounted && widget.weddingPlanId == planId) {
+      setState(() => _card = card);
+    }
+  }
+
+  bool get _cardReady {
+    final card = _card;
+    final wedding = widget.wedding;
+    if (card == null || wedding == null) return false;
+    return invitationCardReady(
+      hostLine: card.hostLine,
+      weddingDate: wedding.date,
+      weddingPlace: [wedding.placeLabel, wedding.address, wedding.mapUrl],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (localPlan) {
+    final weddingPlanId = widget.weddingPlanId;
+    final cardReady = _cardReady;
+    if (widget.localPlan) {
       return JourneyNote(
         key: const ValueKey('guests-doors-local'),
         text: context.say(
@@ -226,9 +286,13 @@ class _InvitationDoors extends StatelessWidget {
       icon: LucideIcons.mail,
       title: 'بطاقة الدعوة',
       subtitle: context.text.guestsInviteCardLine,
-      onTap: () => context.push(AppRouter.guestInvite(weddingPlanId)),
+      badge: cardReady ? context.text.guestsInviteCardReady : null,
+      onTap: () async {
+        await context.push(AppRouter.guestInvite(weddingPlanId));
+        if (mounted) unawaited(_readCard());
+      },
     );
-    return LayoutBuilder(
+    final doors = LayoutBuilder(
       builder: (context, constraints) {
         final half = (constraints.maxWidth - AarastV3Space.x3) / 2;
         final fits = [occasions, card].every(
@@ -256,6 +320,73 @@ class _InvitationDoors extends StatelessWidget {
         );
       },
     );
+    if (!cardReady) return doors;
+    return Padding(
+      padding: EdgeInsets.only(bottom: _ReadyBadge.overhangIn(context)),
+      child: doors,
+    );
+  }
+}
+
+/// G5: «جاهزة ✓» in the status green of «أكّد الحضور», a pill with a
+/// border of the card's paper, so it reads as set on the card's edge.
+class _ReadyBadge extends StatelessWidget {
+  const _ReadyBadge(this.word, {super.key});
+
+  final String word;
+
+  static const _padding = EdgeInsets.symmetric(
+    horizontal: AarastV3Space.x2,
+    vertical: AarastV3Space.half,
+  );
+  static const _border = AarastV3Space.half;
+
+  static TextStyle get _style => JourneyType.of(
+    JourneyType.caption,
+    weight: JourneyType.bold,
+    color: AarastV3Color.mint,
+  );
+
+  /// What hangs below the card's edge: half its height, its middle being
+  /// on the edge.
+  static double overhangIn(BuildContext context) => heightIn(context) / 2;
+
+  /// Its height at this screen's text size.
+  static double heightIn(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(text: context.text.guestsInviteCardReady, style: _style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final line = painter.height;
+    painter.dispose();
+    final tallest = line > AarastV3Icon.sm ? line : AarastV3Icon.sm;
+    return tallest + _padding.vertical + _border * 2;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: _padding,
+      decoration: BoxDecoration(
+        color: AarastV3Color.mintSoft,
+        borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+        border: Border.all(color: AarastV3Color.paper, width: _border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(word, style: _style, maxLines: 1),
+          const SizedBox(width: AarastV3Space.half),
+          const Icon(
+            LucideIcons.check,
+            size: AarastV3Icon.sm,
+            color: AarastV3Color.mint,
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -267,6 +398,7 @@ class _DoorCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.badge,
     super.key,
   });
 
@@ -274,6 +406,9 @@ class _DoorCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+
+  /// A word set on the card's lower edge, centred (G5's «جاهزة ✓»).
+  final String? badge;
 
   static TextStyle get _titleStyle =>
       JourneyType.of(JourneyType.body, weight: JourneyType.bold);
@@ -301,45 +436,76 @@ class _DoorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final word = badge;
+    final own = key;
+    final box = _box(context);
     return Semantics(
       button: true,
-      label: '$title، $subtitle',
+      label: [title, ?word, subtitle].join('، '),
       onTap: onTap,
       excludeSemantics: true,
-      child: AarastPressable(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AarastV3Radius.card),
-        child: JourneyBox(
-          borderColor: AarastV3Color.line,
-          borderWidth: AarastV3Space.hair,
-          padding: const EdgeInsets.all(AarastV3Space.x3),
-          child: Row(
-            children: [
-              JourneyIconTile(
-                icon: icon,
-                color: context.accent.primary,
-                soft: context.accent.primarySoft,
-                size: AarastV3Size.mark,
-              ),
-              const SizedBox(width: AarastV3Space.x2),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(title, style: _titleStyle),
-                    Text(
-                      subtitle,
-                      style: JourneyType.of(
-                        JourneyType.small,
-                        color: AarastV3Color.textMuted,
+      child: word == null
+          ? box
+          : Stack(
+              clipBehavior: Clip.none,
+              children: [
+                box,
+                // Its middle on the card's lower edge.
+                PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: FractionalTranslation(
+                      translation: const Offset(0, 0.5),
+                      child: _ReadyBadge(
+                        word,
+                        key: own is ValueKey<String>
+                            ? ValueKey('${own.value}-ready')
+                            : null,
                       ),
                     ),
-                  ],
+                  ),
                 ),
+              ],
+            ),
+    );
+  }
+
+  Widget _box(BuildContext context) {
+    return AarastPressable(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AarastV3Radius.card),
+      child: JourneyBox(
+        borderColor: AarastV3Color.line,
+        borderWidth: AarastV3Space.hair,
+        padding: const EdgeInsets.all(AarastV3Space.x3),
+        child: Row(
+          children: [
+            JourneyIconTile(
+              icon: icon,
+              color: context.accent.primary,
+              soft: context.accent.primarySoft,
+              size: AarastV3Size.mark,
+            ),
+            const SizedBox(width: AarastV3Space.x2),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(title, style: _titleStyle),
+                  Text(
+                    subtitle,
+                    style: JourneyType.of(
+                      JourneyType.small,
+                      color: AarastV3Color.textMuted,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

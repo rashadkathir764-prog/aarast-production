@@ -23,6 +23,7 @@ import '../../auth/auth_api.dart' show AuthActionGuard;
 import '../../wedding_day/wedding_day_api.dart'
     show PlanEvent, PlanEventsProvider, showPlanEventSheet;
 import '../../wedding_plans/wedding_plans_api.dart' show publishGuestPlanPulse;
+import '../data/guests_api.dart';
 import '../models/guest.dart';
 import '../models/guest_invitations.dart';
 import '../models/guest_invite_text.dart' show guestChatCanOpen;
@@ -523,7 +524,11 @@ class _GuestListScreenState extends State<GuestListScreen> {
           ),
         ],
         const SizedBox(height: AarastV3Space.x3),
-        _InvitationDoors(weddingPlanId: planId, localPlan: _isLocalPlan),
+        _InvitationDoors(
+          weddingPlanId: planId,
+          localPlan: _isLocalPlan,
+          wedding: occasions.where((event) => event.isMain).firstOrNull,
+        ),
         // D177: «خيارات الإرسال» under the two cards.
         if (!_isLocalPlan && invited.any((guest) => guest.editable))
           Align(

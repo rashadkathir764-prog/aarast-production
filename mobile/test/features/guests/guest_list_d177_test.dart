@@ -113,9 +113,14 @@ const _groups = [
 ];
 
 class _Api extends GuestsApi {
-  _Api(this.guests) : super(ApiClient(tokenProvider: () async => null));
+  _Api(this.guests, {this.card = const InvitationCard()})
+    : super(ApiClient(tokenProvider: () async => null));
 
   final List<Guest> guests;
+  final InvitationCard card;
+
+  @override
+  Future<InvitationCard> getInvitationCard(String weddingPlanId) async => card;
 
   @override
   Future<List<Guest>> getGuests(String weddingPlanId) async => guests;
@@ -136,14 +141,16 @@ class _Api extends GuestsApi {
 }
 
 class _Events extends PlanEventsProvider {
-  _Events()
+  _Events(this.wedding)
     : super(api: PlanEventsApi(ApiClient(tokenProvider: () async => null)));
+
+  final PlanEvent wedding;
 
   @override
   PlanEventsView? viewOf(String weddingPlanId) => PlanEventsView(
     weddingPlanId: weddingPlanId,
     canEdit: true,
-    items: const [PlanEvent(id: 'wedding-1', type: PlanEventType.wedding)],
+    items: [wedding],
     suggestions: const [],
   );
 
@@ -157,6 +164,11 @@ Future<void> _pump(
   double scale = 1,
   List<Guest>? guests,
   JourneyProfile profile = JourneyProfile.groom,
+  InvitationCard card = const InvitationCard(),
+  PlanEvent wedding = const PlanEvent(
+    id: 'wedding-1',
+    type: PlanEventType.wedding,
+  ),
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 2400);
@@ -165,7 +177,7 @@ Future<void> _pump(
     tester.view.reset();
     tester.platformDispatcher.clearTextScaleFactorTestValue();
   });
-  final api = _Api(guests ?? _five);
+  final api = _Api(guests ?? _five, card: card);
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -173,7 +185,9 @@ Future<void> _pump(
         ChangeNotifierProvider<GuestsProvider>(
           create: (_) => GuestsProvider(api),
         ),
-        ChangeNotifierProvider<PlanEventsProvider>(create: (_) => _Events()),
+        ChangeNotifierProvider<PlanEventsProvider>(
+          create: (_) => _Events(wedding),
+        ),
       ],
       child: MaterialApp(
         home: Directionality(
@@ -314,6 +328,96 @@ void main() {
       final card = _rect(tester, _key('guests-invite-card'));
       expect(card.top, greaterThanOrEqualTo(occasions.bottom));
       expect(card.width, occasions.width);
+    });
+
+    // G5 (D184 (3), Rashad 2026-12-05): «جاهزة ✓» on the card's edge once
+    // its text is whole (who invites, the wedding's day and place),
+    // whatever its design: the default design counts.
+    const host = InvitationCard(hostLine: 'أحمد وأهله');
+    final placed = PlanEvent(
+      id: 'wedding-1',
+      type: PlanEventType.wedding,
+      date: DateTime(2027, 3, 4),
+      placeLabel: 'قاعة السعيد',
+    );
+
+    for (final (width, scale) in _sizes) {
+      testWidgets('«جاهزة ✓» on the card\'s edge at $width·$scale', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          width: width,
+          scale: scale,
+          card: host,
+          wedding: placed,
+        );
+        final badge = _key('guests-invite-card-ready');
+        expect(
+          find.descendant(of: badge, matching: find.text('جاهزة')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: badge, matching: find.byIcon(LucideIcons.check)),
+          findsOneWidget,
+        );
+        final card = _rect(tester, _key('guests-invite-card'));
+        final edge = _rect(tester, badge);
+        // Centred on the card's lower edge, within its width.
+        expect(edge.center.dy, closeTo(card.bottom, 2));
+        expect(edge.center.dx, closeTo(card.center.dx, 1));
+        expect(edge.width, lessThan(card.width));
+        // Nothing under it is covered.
+        expect(
+          _rect(tester, _key('guests-send-all-options')).top,
+          greaterThanOrEqualTo(edge.bottom),
+        );
+        // A status colour: the green of «أكّد الحضور».
+        final word = tester.widget<Text>(
+          find.descendant(of: badge, matching: find.text('جاهزة')),
+        );
+        expect(word.style?.color, AarastV3Color.mint);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('read aloud with the card', (tester) async {
+      await _pump(tester, card: host, wedding: placed);
+      expect(
+        tester.getSemantics(_key('guests-invite-card')).label,
+        contains('جاهزة'),
+      );
+    });
+
+    testWidgets('no «جاهزة» without who invites', (tester) async {
+      await _pump(tester, wedding: placed);
+      expect(_key('guests-invite-card-ready'), findsNothing);
+    });
+
+    testWidgets('no «جاهزة» without the wedding\'s place', (tester) async {
+      await _pump(
+        tester,
+        card: host,
+        wedding: PlanEvent(
+          id: 'wedding-1',
+          type: PlanEventType.wedding,
+          date: DateTime(2027, 3, 4),
+        ),
+      );
+      expect(_key('guests-invite-card-ready'), findsNothing);
+    });
+
+    testWidgets('no «جاهزة» without the wedding\'s day', (tester) async {
+      await _pump(
+        tester,
+        card: host,
+        wedding: const PlanEvent(
+          id: 'wedding-1',
+          type: PlanEventType.wedding,
+          mapUrl: 'https://maps.app.goo.gl/x',
+        ),
+      );
+      expect(_key('guests-invite-card-ready'), findsNothing);
     });
 
     testWidgets("a bride's occasions keep her plan's word", (tester) async {

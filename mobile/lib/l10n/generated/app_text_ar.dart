@@ -44,6 +44,9 @@ class AppTextAr extends AppText {
   String get guestsInviteCardLine => 'تعديل التصميم والنص';
 
   @override
+  String get guestsInviteCardReady => 'جاهزة';
+
+  @override
   String guestsOccasionsDoorLine(String plan) {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'bride': 'العرس، غداء أو حفلة',

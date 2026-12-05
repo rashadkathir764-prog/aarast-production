@@ -300,6 +300,19 @@ class InvitationOccasionText {
   final String? mapUrl;
 }
 
+/// D184 (3): the invitation card is «جاهزة» once its text is whole: who
+/// invites ([hostLine]), and the wedding's day and place (a place's name,
+/// an address or a map link). Its design does not count: the default
+/// design is a design.
+bool invitationCardReady({
+  required String? hostLine,
+  required DateTime? weddingDate,
+  required List<String?> weddingPlace,
+}) =>
+    (hostLine?.trim() ?? '').isNotEmpty &&
+    weddingDate != null &&
+    weddingPlace.any((part) => (part?.trim() ?? '').isNotEmpty);
+
 /// A text past this many characters drops its map links (the server's
 /// RSVP_MESSAGE_SOFT_LIMIT).
 const invitationMessageSoftLimit = 1500;

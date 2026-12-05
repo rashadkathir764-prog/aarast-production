@@ -43,6 +43,10 @@
   "@guestsInviteCardLine": {
     "description": "D177: under «بطاقة الدعوة» on its small card in the guests tab; the card opens the invitation's design and text. Neutral form."
   },
+  "guestsInviteCardReady": "جاهزة",
+  "@guestsInviteCardReady": {
+    "description": "G5 (D184 (3)): on the lower edge of the «بطاقة الدعوة» small card in the guests tab, with a check, once the card's text is whole (who invites, the wedding's day and place); the default design counts. The card is feminine (بطاقة). Neutral form."
+  },
   "guestsShareOf": "{part} من {whole}",
   "@guestsShareOf": {
     "description": "UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكدوا» under it; it read «86/124» while every other share said «من».",

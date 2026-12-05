@@ -282,5 +282,22 @@
   "@moneyShowAmounts": {
     "description": "The word beside the eye on the home's money hero while the amounts are hidden.",
     "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
-  }
+  },
+  "quickAddExpense": "{gender, select, female{مصروف دفعتِه} other{مصروف دفعته}}",
+  "@quickAddExpense": {
+    "description": "The «+» sheet's row for an expense paid in full today (D184 Q8).",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "quickAddExpenseHint": "{gender, select, female{دفعتِه كاملًا اليوم، بلا اتفاق ولا مواعيد.} other{دفعته كاملًا اليوم، بلا اتفاق ولا مواعيد.}}",
+  "@quickAddExpenseHint": {
+    "description": "Under the «+» sheet's expense row.",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "quickAddSource": "{gender, select, female{مال وصلكِ أو موعود} other{مال وصلك أو موعود}}",
+  "@quickAddSource": {
+    "description": "The «+» sheet's row for money that reached the owner or is promised (EXPERIENCE §1).",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "quickAddSourceHint": "مدخرات، أو دعم من الأهل، أو هدية، أو سلفة.",
+  "@quickAddSourceHint": {"description": "Under the «+» sheet's money-in row."}
 }

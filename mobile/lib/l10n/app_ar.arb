@@ -832,6 +832,40 @@
   "@moneyVerdictUnderBudget": {
     "description": "The items hero's verdict (MODEL R4): the expected cost is under the prep budget by the amount written straight after it."
   },
+  "quickAddExpense": "{gender, select, female{مصروف دفعتِه} other{مصروف دفعته}}",
+  "@quickAddExpense": {
+    "description": "The «+» sheet's row for an expense paid in full today (D184 Q8).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "quickAddExpenseHint": "{gender, select, female{دفعتِه كاملًا اليوم، بلا اتفاق ولا مواعيد.} other{دفعته كاملًا اليوم، بلا اتفاق ولا مواعيد.}}",
+  "@quickAddExpenseHint": {
+    "description": "Under the «+» sheet's expense row.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "quickAddSource": "{gender, select, female{مال وصلكِ أو موعود} other{مال وصلك أو موعود}}",
+  "@quickAddSource": {
+    "description": "The «+» sheet's row for money that reached the owner or is promised (EXPERIENCE §1).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "quickAddSourceHint": "مدخرات، أو دعم من الأهل، أو هدية، أو سلفة.",
+  "@quickAddSourceHint": {
+    "description": "Under the «+» sheet's money-in row."
+  },
   "providerAccountTitle": "الحساب",
   "@providerAccountTitle": {
     "description": "Section title over the provider's account rows: his wedding plan, signing out, deleting the account."

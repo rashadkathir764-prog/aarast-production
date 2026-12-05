@@ -683,6 +683,36 @@ class AppTextAr extends AppText {
   String get moneyVerdictUnderBudget => 'تحت الميزانية بـ';
 
   @override
+  String quickAddExpense(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'مصروف دفعتِه',
+      'other': 'مصروف دفعته',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String quickAddExpenseHint(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'دفعتِه كاملًا اليوم، بلا اتفاق ولا مواعيد.',
+      'other': 'دفعته كاملًا اليوم، بلا اتفاق ولا مواعيد.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String quickAddSource(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'مال وصلكِ أو موعود',
+      'other': 'مال وصلك أو موعود',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get quickAddSourceHint => 'مدخرات، أو دعم من الأهل، أو هدية، أو سلفة.';
+
+  @override
   String get providerAccountTitle => 'الحساب';
 
   @override

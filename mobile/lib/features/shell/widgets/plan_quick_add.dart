@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_journey.dart';
 import '../../../core/experience_v3/aarast_journey_profile.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/routing/app_router.dart';
 import '../../finance/finance_api.dart'
     show MoneyCostActionIntent, openMoneyCostAction;
@@ -41,6 +42,12 @@ enum PlanQuickAddKind {
     LucideIcons.badgeDollarSign,
     JourneySection.money,
   ),
+  // Q8 (D184): a direct expense from any screen, not only from its item's
+  // page; the item is picked in the form (EXPERIENCE §2).
+  // Its words are in parts/money_tab.arb.
+  expense(null, null, LucideIcons.wallet, JourneySection.money),
+  // EXPERIENCE §1: money that reached him or is promised, from the «+».
+  source(null, null, LucideIcons.piggyBank, JourneySection.money),
   schedule(
     ('إضافة موعد دفع', 'إضافة موعد دفع'),
     (
@@ -91,16 +98,29 @@ enum PlanQuickAddKind {
     this.section,
   );
 
-  /// The groom's and the bride's words.
-  final (String, String) _label;
-  final (String, String) _description;
+  /// The groom's and the bride's words; null where they are in the .arb.
+  final (String, String)? _label;
+  final (String, String)? _description;
   final IconData icon;
   final JourneySection section;
 
-  String labelFor(JourneyProfile profile) => profile.say(_label.$1, _label.$2);
+  String labelFor(JourneyProfile profile) {
+    final gender = readerGender(feminine: profile.feminine);
+    return switch (this) {
+      expense => aarastText.quickAddExpense(gender),
+      source => aarastText.quickAddSource(gender),
+      _ => profile.say(_label!.$1, _label.$2),
+    };
+  }
 
-  String descriptionFor(JourneyProfile profile) =>
-      profile.say(_description.$1, _description.$2);
+  String descriptionFor(JourneyProfile profile) {
+    final gender = readerGender(feminine: profile.feminine);
+    return switch (this) {
+      expense => aarastText.quickAddExpenseHint(gender),
+      source => aarastText.quickAddSourceHint,
+      _ => profile.say(_description!.$1, _description.$2),
+    };
+  }
 
   /// Adds to the plan's money, so it needs the right to manage money.
   bool get isMoney => section == JourneySection.money;
@@ -248,13 +268,18 @@ List<PlanQuickAction> planQuickAddActions({
   const task = PlanQuickAddKind.task;
   const guest = PlanQuickAddKind.guest;
   const quote = PlanQuickAddKind.quote;
+  const expense = PlanQuickAddKind.expense;
+  // EXPERIENCE §1 (D184, Q8): the money «+» offers a payment, an expense,
+  // an agreement and money in, in that order; then a payment date and a new
+  // item. Money in and a new item are the owner's ([canManageBudget]): the
+  // sources are his own money (R20).
   final money = canManageMoney
       ? [
+          if (offerAgreementActions) PlanQuickAddKind.payment,
+          expense,
           cost,
-          if (offerAgreementActions) ...[
-            PlanQuickAddKind.payment,
-            PlanQuickAddKind.schedule,
-          ],
+          if (canManageBudget) PlanQuickAddKind.source,
+          if (offerAgreementActions) PlanQuickAddKind.schedule,
           if (canManageBudget) PlanQuickAddKind.category,
         ]
       : const <PlanQuickAddKind>[];
@@ -265,13 +290,16 @@ List<PlanQuickAction> planQuickAddActions({
     _guestsTab => [guest, task, if (canManageMoney) cost, quote],
     _providersTab => [quote, if (canManageMoney) cost, task, guest],
     // The home: recording a payment sits beside the new agreement, and
-    // comes first when one is due (RA-MO-140).
+    // comes first when one is due (RA-MO-140). An expense is recorded from
+    // any screen (Q8); last here, so the plan's stage still ranks the
+    // others as before.
     _ => [
       if (canManageMoney) cost,
       if (canManageMoney && offerAgreementActions) PlanQuickAddKind.payment,
       task,
       guest,
       quote,
+      if (canManageMoney) expense,
     ],
   };
   if (ordered.isEmpty) return const [];
@@ -373,11 +401,21 @@ Future<void> openPlanQuickAdd(
             ? MoneyCostActionIntent.payment
             : MoneyCostActionIntent.schedule,
       );
+    case PlanQuickAddKind.source:
+      // «من أين» opens with its new-source sheet; it rereads the money
+      // itself, and the home follows on return.
+      await context.push<Object?>(AppRouter.moneyFunding(planId, add: true));
+      changed = true;
     case PlanQuickAddKind.cost ||
+        PlanQuickAddKind.expense ||
         PlanQuickAddKind.category ||
         PlanQuickAddKind.task:
       final route = switch (kind) {
         PlanQuickAddKind.cost => AppRouter.moneyCostCreate(planId),
+        PlanQuickAddKind.expense => AppRouter.moneyCostCreate(
+          planId,
+          expense: true,
+        ),
         PlanQuickAddKind.category => AppRouter.moneyCategoryCreate(planId),
         _ => AppRouter.createTask(planId),
       };

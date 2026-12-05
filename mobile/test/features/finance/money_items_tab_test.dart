@@ -15,6 +15,7 @@ import 'package:aarast_mobile/features/finance/providers/funding_provider.dart';
 import 'package:aarast_mobile/features/finance/screens/budget_category_details_screen.dart';
 import 'package:aarast_mobile/features/finance/screens/cost_form_screen.dart';
 import 'package:aarast_mobile/features/finance/screens/money_overview_screen.dart';
+import 'package:aarast_mobile/features/shell/widgets/plan_quick_add_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -601,6 +602,53 @@ void main() {
   });
 
   group('an expense and an agreement (D105, D107)', () {
+    // D184 Q8, EXPERIENCE §2: «+» → مصروف → the item's chip → the amount →
+    // save; four taps after the «+», from the money tab, not the item page.
+    testWidgets('expense from plus in 4 taps', (tester) async {
+      final provider = await tester.runAsync(_plan);
+      final app = await _open(tester, provider!);
+      var changed = 0;
+      final flow = PlanQuickAddFlow(
+        planId: _planId,
+        tabIndex: 1,
+        canManageMoney: true,
+        onAddGuest: () {},
+        onFindProviders: () {},
+        onChanged: () async => changed += 1,
+      );
+      // The «+» itself.
+      final done = flow.open(tester.element(find.byType(MoneyOverviewScreen)));
+      await tester.pumpAndSettle();
+      // 1. «مصروف دفعته».
+      await tester.tap(find.byKey(const ValueKey('plan-quick-add-expense')));
+      await _settle(tester);
+      expect(find.text('مصروف بدون اتفاق'), findsOneWidget);
+      // 2. The item, from its chip.
+      await _show(tester, find.byKey(const ValueKey('cost-category-c-cake')));
+      await tester.tap(find.byKey(const ValueKey('cost-category-c-cake')));
+      await tester.pump();
+      // 3. The amount.
+      await _show(tester, find.byKey(const Key('cost-total-amount')));
+      await tester.enterText(
+        find.byKey(const Key('cost-total-amount')),
+        '120000',
+      );
+      await tester.pump();
+      // 4. Save.
+      await _show(tester, find.byKey(const ValueKey('cost-save')));
+      await tester.tap(find.byKey(const ValueKey('cost-save')));
+      await _settle(tester);
+      await done;
+
+      final expense = provider.costs.singleWhere((cost) => cost.isExpense);
+      expect(expense.entryKind, 'EXPENSE');
+      expect(expense.budgetCategoryId, 'c-cake');
+      expect(moneyValue(expense.paidAmount), 120000);
+      expect(moneyValue(expense.remainingAmount), 0);
+      expect(app.location, AppRouter.money(_planId));
+      expect(changed, 1);
+    });
+
     testWidgets('an expense where an agreement is open asks first', (
       tester,
     ) async {

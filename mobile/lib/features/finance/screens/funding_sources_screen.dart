@@ -25,10 +25,15 @@ class FundingSourcesScreen extends StatefulWidget {
   const FundingSourcesScreen({
     required this.weddingPlanId,
     this.openSourceId,
+    this.addSource = false,
     super.key,
   });
 
   final String weddingPlanId;
+
+  /// The «+»'s «مال وصلك أو موعود» (EXPERIENCE §1): the new-source sheet
+  /// opens once the sources are read.
+  final bool addSource;
 
   /// A source tapped elsewhere («من وين» on the money tab): it opens as its
   /// own row would, once the sources are read.
@@ -59,7 +64,9 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
     final funding = context.read<FundingProvider>();
     await funding.load(widget.weddingPlanId);
     final id = widget.openSourceId;
-    if (!mounted || id == null || _openedRequested) return;
+    if (!mounted || (id == null && !widget.addSource) || _openedRequested) {
+      return;
+    }
     _openedRequested = true;
     // RA-MO-310: a link with `?source=` opened the source's sheet even for a
     // plan in the memories, whose rows open nothing (D112, Q-21); the save
@@ -69,6 +76,7 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
         finance.ownerReadsOnly) {
       return;
     }
+    if (id == null) return _openSourceSheet();
     final source = funding.sourceById(id);
     if (source != null) await _openSource(source);
   }

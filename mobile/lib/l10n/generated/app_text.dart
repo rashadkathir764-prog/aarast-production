@@ -729,6 +729,30 @@ abstract class AppText {
   /// **'تحت الميزانية بـ'**
   String get moneyVerdictUnderBudget;
 
+  /// The «+» sheet's row for an expense paid in full today (D184 Q8).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{مصروف دفعتِه} other{مصروف دفعته}}'**
+  String quickAddExpense(String gender);
+
+  /// Under the «+» sheet's expense row.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{دفعتِه كاملًا اليوم، بلا اتفاق ولا مواعيد.} other{دفعته كاملًا اليوم، بلا اتفاق ولا مواعيد.}}'**
+  String quickAddExpenseHint(String gender);
+
+  /// The «+» sheet's row for money that reached the owner or is promised (EXPERIENCE §1).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{مال وصلكِ أو موعود} other{مال وصلك أو موعود}}'**
+  String quickAddSource(String gender);
+
+  /// Under the «+» sheet's money-in row.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدخرات، أو دعم من الأهل، أو هدية، أو سلفة.'**
+  String get quickAddSourceHint;
+
   /// Section title over the provider's account rows: his wedding plan, signing out, deleting the account.
   ///
   /// In ar, this message translates to:

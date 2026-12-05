@@ -318,12 +318,18 @@ class AppRouter {
     return '/wedding-plans/$id/money/budget';
   }
 
-  /// c05 «من وين»; with [sourceId], that source opens as it is reached.
-  static String moneyFunding(String id, {String? sourceId}) {
+  /// c05 «من وين»; with [sourceId], that source opens as it is reached;
+  /// with [add], the new-source sheet opens (the «+», EXPERIENCE §1).
+  static String moneyFunding(
+    String id, {
+    String? sourceId,
+    bool add = false,
+  }) {
     final path = '/wedding-plans/$id/money/funding';
-    return sourceId == null
+    final query = {'source': ?sourceId, if (add) 'add': '1'};
+    return query.isEmpty
         ? path
-        : Uri(path: path, queryParameters: {'source': sourceId}).toString();
+        : Uri(path: path, queryParameters: query).toString();
   }
 
   /// a06 for a plan that exists (b01's mahr step).

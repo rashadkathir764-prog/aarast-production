@@ -144,14 +144,29 @@ class JourneyBox extends StatelessWidget {
     final onCanvas = !JourneyPaperScope.isOnPaper(context);
     final edge =
         borderColor == null && onCanvas && color == AarastV3Color.paper;
+    final Widget content = Padding(padding: padding, child: child);
     final box = DecoratedBox(
       decoration: decorationOf(
         color: color,
         radius: radius,
-        borderColor: edge ? AarastV3Color.line : borderColor,
-        borderWidth: edge ? AarastV3Space.hair : borderWidth,
+        borderColor: borderColor,
+        borderWidth: borderWidth,
       ),
-      child: Padding(padding: padding, child: child),
+      // The hairline is drawn in front, so a white child that fills the
+      // box (a JourneyList in a JourneyBox) cannot paint over it.
+      child: edge
+          ? DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(
+                  color: AarastV3Color.line,
+                  width: AarastV3Space.hair,
+                ),
+              ),
+              child: content,
+            )
+          : content,
     );
     return color == AarastV3Color.paper ? JourneyPaperScope(child: box) : box;
   }
@@ -1327,7 +1342,9 @@ class JourneyListRow extends StatelessWidget {
   }
 }
 
-/// A white card holding rows, with hairline dividers between them.
+/// A white card holding rows, with hairline dividers between them. Like
+/// [JourneyBox], it takes the hairline edge on the canvas and none inside
+/// another white surface.
 class JourneyList extends StatelessWidget {
   const JourneyList({required this.children, this.dividers = true, super.key});
 
@@ -1336,11 +1353,8 @@ class JourneyList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AarastV3Color.paper,
-        borderRadius: BorderRadius.circular(AarastV3Radius.card),
-      ),
+    return JourneyBox(
+      padding: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x1),
         child: Column(

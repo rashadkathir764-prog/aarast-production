@@ -1,0 +1,139 @@
+# Writes scenarios.json: neutral scenario data (plain facts, no app logic).
+import json
+T='2026-12-04'; W='2027-01-21'
+def item(id,name,alloc=None,est=None,kind='WEDDING',not_needed=False):
+    return dict(id=id,name=name,kind=kind,allocated=alloc,estimated=est,not_needed=not_needed)
+def cost(id,item,title,total,payer='OWNER',payer_name=None,kind='AGREEMENT',cover=None,part=None,status='LIVE',payments=(),schedules=(),deferred=None,mahr=False):
+    c=dict(id=id,item=item,title=title,total=total,payer=payer,payer_name=payer_name,entry_kind=kind,
+           cover=cover or ('PART' if kind=='EXPENSE' else 'WHOLE'),part=part,status=status,
+           payments=[dict(zip(('amount','date','type'),p)) if len(p)==3 else dict(amount=p[0],date=p[1],type='PAYMENT') for p in payments],
+           schedules=[dict(zip(('amount','due','status'),s)) if len(s)==3 else dict(amount=s[0],due=s[1],status='PENDING') for s in schedules],
+           is_mahr=mahr)
+    if deferred is not None: c['mahr_deferred']=deferred  # {"amount":..,"due":date|null}: target-only fact (D150)
+    return c
+def src(id,kind,name,amount,status='RECEIVED',date=None,repayments=()):
+    return dict(id=id,kind=kind,name=name,amount=amount,status=status,date=date,
+                repayments=[dict(zip(('amount','due','status'),r)) for r in repayments])
+def plan(id,desc,persona='GROOM',budget=None,includes_mahr=False,wedding=W,items=(),costs=(),sources=(),notes=None,extra=None):
+    d=dict(id=id,description=desc,today=T,wedding_date=wedding,persona=persona,budget=budget,
+           budget_includes_mahr=includes_mahr,items=list(items),costs=list(costs),sources=list(sources))
+    if notes: d['notes']=notes
+    if extra: d.update(extra)
+    return d
+S=[]
+S.append(plan('S1','New groom: nothing recorded at all.'))
+S.append(plan('S2','Budget 10,000,000 that INCLUDES the mahr, mahr amount not set yet (mahr item exists, no agreement). Hall estimate 3,000,000. Savings 2,000,000.',
+  budget=10000000,includes_mahr=True,items=[item('hall','القاعة',est=3000000),item('mahr','المهر',kind='MAHR')],
+  sources=[src('sav','SAVINGS','مدخراتي',2000000)]))
+# S3 Mohammed (D152 fixture)
+m_items=[item('hall','القاعة',2800000),item('gold','الذهب والشبكة',2200000),item('photo','التصوير',650000),
+ item('kiswa','الكسوة',700000),item('suit','ملابس العريس',350000),item('food','الوليمة والذبائح',1100000),item('mahr','المهر',kind='MAHR')]
+m_costs=[cost('hall','hall','قاعة ليالي صنعاء',2750000,payments=[(1200000,'2026-08-10'),(450000,'2026-10-15')],schedules=[(450000,'2026-10-15','PAID'),(1100000,'2027-01-14')]),
+ cost('gold','gold','الشبكة',2150000,payer='FAMILY',payer_name='الوالد',payments=[(900000,'2026-09-20')],schedules=[(1250000,'2027-01-05')]),
+ cost('photo','photo','تصوير فيديو وفوتو',620000,payments=[(380000,'2026-09-01')],schedules=[(240000,'2027-01-10')]),
+ cost('kiswa','kiswa','كسوة العروس',680000,payments=[(680000,'2026-10-05')]),
+ cost('suit','suit','بدلة العريس',330000,payments=[(180000,'2026-11-01')],schedules=[(150000,'2026-12-01')]),
+ cost('mahr','mahr','المهر',2500000,payments=[(1100000,'2026-07-15')],schedules=[(400000,'2027-01-20')],deferred={'amount':1000000,'due':None},mahr=True)]
+m_src=[src('sav','SAVINGS','مدخراتي',4600000),src('bro','FAMILY_SUPPORT','أخي سالم',1500000,date='2026-10-01'),
+ src('uncle','GIFT','هدية الخال',400000,'PLEDGED','2027-01-10')]
+S.append(plan('S3','Mohammed: budget 8,000,000 WITHOUT the mahr. Mahr 2,500,000 = advance 1,500,000 (1,100,000 paid, 400,000 due 2027-01-20) + deferred 1,000,000 with NO date. The father pays the gold (FAMILY). Suit 150,000 overdue since 2026-12-01. Food item has only an allocation.',
+  budget=8000000,items=m_items,costs=m_costs,sources=m_src))
+# S4 deferred dated
+def s4(id,due,desc):
+    return plan(id,desc,budget=5000000,items=[item('mahr','المهر',kind='MAHR')],
+      costs=[cost('mahr','mahr','المهر',3000000,payments=[(1500000,'2026-09-01')],schedules=[(500000,'2027-01-15')],deferred={'amount':1000000,'due':due},mahr=True)],
+      sources=[src('sav','SAVINGS','مدخراتي',2000000)])
+S.append(s4('S4a','2027-01-10','Mahr 3,000,000: advance 2,000,000 (1,500,000 paid, 500,000 due 2027-01-15); deferred 1,000,000 due 2027-01-10 (BEFORE the wedding 2027-01-21). Savings 2,000,000.'))
+S.append(s4('S4b','2028-06-01','Same as S4a but the deferred 1,000,000 is due 2028-06-01 (AFTER the wedding).'))
+S.append(plan('S5','Payments lifecycle on one hall agreement 2,000,000: 1,000,000 paid in full on its schedule 2026-11-01; 500,000 due 2026-11-20 unpaid (overdue); 500,000 due 2027-01-05 with a partial 200,000 paid against it on 2026-11-25 (lowers that schedule to 300,000). Savings 1,000,000.',
+  items=[item('hall','القاعة')],
+  costs=[cost('hall','hall','القاعة',2000000,payments=[(1000000,'2026-11-01'),(200000,'2026-11-25')],
+     schedules=[(1000000,'2026-11-01','PAID'),(500000,'2026-11-20'),(300000,'2027-01-05')])],
+  sources=[src('sav','SAVINGS','مدخراتي',1000000)],
+  notes='Schedule 3 is stored after the partial: 300,000 open (originally 500,000).'))
+S.append(plan('S6','Undated remainder: photo agreement 900,000, 300,000 paid, no schedules. Savings 500,000.',
+  items=[item('photo','التصوير')],costs=[cost('photo','photo','التصوير',900000,payments=[(300000,'2026-10-01')])],
+  sources=[src('sav','SAVINGS','مدخراتي',500000)]))
+o_items=[item('hall','القاعة',3500000),item('gold','الذهب والشبكة',2500000),item('photo','التصوير',800000),
+ item('kiswa','الكسوة',900000),item('food','الوليمة والذبائح',1500000),item('mahr','المهر',kind='MAHR')]
+o_costs=[cost('hall','hall','قاعة الأفراح الكبرى',3900000,payments=[(2000000,'2026-08-20')],schedules=[(1900000,'2027-01-14')]),
+ cost('gold','gold','الشبكة',2450000,payments=[(2450000,'2026-09-25')]),
+ cost('kiswa','kiswa','كسوة العروس',870000,payments=[(300000,'2026-10-12')],schedules=[(570000,'2027-01-08')]),
+ cost('food','food','الوليمة',1450000,payer='FAMILY',payer_name='الوالد',schedules=[(1450000,'2027-01-19')]),
+ cost('mahr','mahr','المهر',3000000,payments=[(1000000,'2026-07-20')],schedules=[(2000000,'2027-01-18')],mahr=True)]
+def omar(id,pledge_date,desc):
+    return plan(id,desc,budget=12300000,includes_mahr=True,items=o_items,costs=o_costs,
+      sources=[src('sav','SAVINGS','مدخراتي',6300000),src('bro','FAMILY_SUPPORT','أخي ناصر',800000,date='2026-10-20'),
+               src('uncle','GIFT','هدية العم',600000,'PLEDGED',pledge_date)])
+S.append(omar('S7','2027-01-16','Omar: budget 12,300,000 INCLUDING the mahr 3,000,000. Hall agreed 3,900,000 over its 3,500,000 allocation. Photo has only an allocation 800,000. The father pays the feast 1,450,000 (FAMILY). Uncle pledged 600,000 for 2027-01-16.'))
+S.append(omar('S7b',None,'Omar, but the uncle pledge has no date.'))
+S.append(omar('S7c','2026-11-20','Omar, but the uncle pledge date 2026-11-20 has passed and it never arrived.'))
+S.append(plan('S8','Family help two ways: brother Ali gives 1,000,000 cash (received). Father pays the gold agreement 2,000,000 directly (FAMILY payer), 500,000 paid so far, 1,500,000 due 2027-01-10. The father ALSO gave 300,000 cash (received 2026-11-01). Groom: hall 1,500,000, 1,000,000 paid, 500,000 due 2027-01-12. Savings 1,000,000.',
+  items=[item('hall','القاعة'),item('gold','الذهب')],
+  costs=[cost('hall','hall','القاعة',1500000,payments=[(1000000,'2026-10-01')],schedules=[(500000,'2027-01-12')]),
+         cost('gold','gold','الشبكة',2000000,payer='FAMILY',payer_name='الوالد',payments=[(500000,'2026-11-10')],schedules=[(1500000,'2027-01-10')])],
+  sources=[src('sav','SAVINGS','مدخراتي',1000000),src('bro','FAMILY_SUPPORT','أخي علي',1000000,date='2026-10-15'),
+           src('dad','FAMILY_SUPPORT','الوالد',300000,date='2026-11-01')]))
+S.append(plan('S8b','Suspected double entry: the father gave 500,000 recorded as a received FAMILY_SUPPORT source on 2026-11-10, AND the same 500,000 recorded as a payment on the gold agreement whose payer is the father (FAMILY) on 2026-11-10. Gold 2,000,000. Savings 1,000,000.',
+  items=[item('gold','الذهب')],
+  costs=[cost('gold','gold','الشبكة',2000000,payer='FAMILY',payer_name='الوالد',payments=[(500000,'2026-11-10')])],
+  sources=[src('sav','SAVINGS','مدخراتي',1000000),src('dad','FAMILY_SUPPORT','الوالد',500000,date='2026-11-10')]))
+S.append(plan('S9','Loans: bank loan 2,000,000 received 2026-10-01, repayments 200,000 each on 2026-11-01 (PAID), 2027-02-01, 2027-03-01 (PLANNED). A friend PLEDGED a loan 1,000,000 for 2027-01-05 with one repayment 1,000,000 planned 2027-06-01. Hall 2,500,000 due in full 2027-01-10. Savings 500,000.',
+  items=[item('hall','القاعة')],costs=[cost('hall','hall','القاعة',2500000,schedules=[(2500000,'2027-01-10')])],
+  sources=[src('sav','SAVINGS','مدخراتي',500000),
+           src('bank','LOAN','سلفة البنك',2000000,'RECEIVED','2026-10-01',repayments=[(200000,'2026-11-01','PAID'),(200000,'2027-02-01','PLANNED'),(200000,'2027-03-01','PLANNED')]),
+           src('friend','LOAN','سلفة صديق',1000000,'PLEDGED','2027-01-05',repayments=[(1000000,'2027-06-01','PLANNED')])]))
+S.append(plan('S10','Over budget by estimate, cash fine: budget 5,000,000 without mahr. Hall estimate 3,000,000, agreed 3,200,000 WHOLE, paid in full. Food estimate 2,500,000, no agreement. Savings 4,000,000.',
+  budget=5000000,items=[item('hall','القاعة',est=3000000),item('food','الوليمة',est=2500000)],
+  costs=[cost('hall','hall','القاعة',3200000,payments=[(3200000,'2026-10-01')])],sources=[src('sav','SAVINGS','مدخراتي',4000000)]))
+S.append(plan('S10b','Budget fine, cash short: budget 10,000,000 without mahr. Hall agreed 3,000,000 (estimate 3,000,000), nothing paid, all due 2027-01-10. Savings 1,000,000.',
+  budget=10000000,items=[item('hall','القاعة',est=3000000)],costs=[cost('hall','hall','القاعة',3000000,schedules=[(3000000,'2027-01-10')])],
+  sources=[src('sav','SAVINGS','مدخراتي',1000000)]))
+S.append(plan('S11','Estimate cover cases (budget 5,000,000). Kiswa estimate 1,000,000 with two PART agreements 300,000 and 200,000. Decor estimate 800,000 with one WHOLE agreement 600,000 (below estimate). Music estimate 500,000 marked NOT NEEDED, no agreement. All paid in full. Savings 3,000,000.',
+  budget=5000000,items=[item('kiswa','الكسوة',est=1000000),item('decor','الزينة',est=800000),item('music','الفرقة',est=500000,not_needed=True)],
+  costs=[cost('k1','kiswa','قماش',300000,cover='PART',part=300000,payments=[(300000,'2026-11-01')]),
+         cost('k2','kiswa','خياطة',200000,cover='PART',payments=[(200000,'2026-11-02')]),
+         cost('d1','decor','الزينة',600000,payments=[(600000,'2026-11-03')])],
+  sources=[src('sav','SAVINGS','مدخراتي',3000000)]))
+S.append(plan('S11b','As S11 kiswa, then a third agreement 150,000 marked WHOLE (the user did not change the default). Budget 5,000,000. Savings 3,000,000.',
+  budget=5000000,items=[item('kiswa','الكسوة',est=1000000)],
+  costs=[cost('k1','kiswa','قماش',300000,cover='PART',part=300000,payments=[(300000,'2026-11-01')]),
+         cost('k2','kiswa','خياطة',200000,cover='PART',payments=[(200000,'2026-11-02')]),
+         cost('k3','kiswa','إكسسوار',150000,payments=[(150000,'2026-11-04')])],
+  sources=[src('sav','SAVINGS','مدخراتي',3000000)]))
+S.append(plan('S12','Allocation vs estimate: budget 6,000,000 without mahr. Hall allocated 2,500,000 and estimated 3,000,000. Photo allocated 600,000, no estimate. Cake no allocation, estimated 200,000. No agreements. Savings 1,000,000.',
+  budget=6000000,items=[item('hall','القاعة',2500000,3000000),item('photo','التصوير',600000),item('cake','الكيك',est=200000)],
+  sources=[src('sav','SAVINGS','مدخراتي',1000000)]))
+S.append(plan('S13','Direct expense: invitations item estimate 300,000. An EXPENSE of 120,000 recorded today, paid in full at creation. Savings 500,000.',
+  items=[item('inv','الدعوات',est=300000)],
+  costs=[cost('e1','inv','طباعة الدعوات',120000,kind='EXPENSE',payments=[(120000,T)])],
+  sources=[src('sav','SAVINGS','مدخراتي',500000)]))
+S.append(plan('S14','Lifecycle: hall agreement first 2,000,000, later edited to 1,500,000. Payments 500,000 (2026-09-01) and 300,000 (2026-10-01); the 300,000 was REVERSED on 2026-10-05 (wrong entry). Photo agreement 700,000 CANCELLED with nothing paid. Savings 2,000,000.',
+  items=[item('hall','القاعة'),item('photo','التصوير')],
+  costs=[cost('hall','hall','القاعة',1500000,payments=[(500000,'2026-09-01','PAYMENT'),(300000,'2026-10-01','PAYMENT'),(300000,'2026-10-05','REVERSAL')]),
+         cost('photo','photo','التصوير',700000,status='CANCELLED')],
+  sources=[src('sav','SAVINGS','مدخراتي',2000000)]))
+S.append(plan('S15','Bride: budget 2,000,000 (her plan; mahr is money that comes to her). Mahr received 1,500,000 (MAHR source, received 2026-09-01) and 1,000,000 more pledged for 2027-01-15. Savings 300,000. Dress 900,000, 400,000 paid, 500,000 due 2027-01-12.',
+  persona='BRIDE',budget=2000000,items=[item('dress','الفستان')],
+  costs=[cost('dress','dress','الفستان',900000,payments=[(400000,'2026-10-01')],schedules=[(500000,'2027-01-12')])],
+  sources=[src('mahr1','MAHR','المهر',1500000,'RECEIVED','2026-09-01'),src('mahr2','MAHR','باقي المهر',1000000,'PLEDGED','2027-01-15'),
+           src('sav','SAVINGS','مدخراتي',300000)]))
+S.append(dict(omar('S16','2027-01-16','Omar data seen by (a) a participant who can view but has NO money permission, (b) the owner with amounts hidden.'),
+  roles=['VIEW_ONLY_NO_MONEY','OWNER_HIDDEN']))
+s17=plan('S17','S5 plus an offline payment of 300,000 on the overdue schedule (2026-11-20) recorded today while offline, later synced. After sync: same as if recorded online.',
+  items=[item('hall','القاعة')],
+  costs=[cost('hall','hall','القاعة',2000000,payments=[(1000000,'2026-11-01'),(200000,'2026-11-25'),(300000,T)],
+     schedules=[(1000000,'2026-11-01','PAID'),(200000,'2026-11-20'),(300000,'2027-01-05')])],
+  sources=[src('sav','SAVINGS','مدخراتي',1000000)],notes='The 300,000 offline payment partially lowers the overdue schedule to 200,000.')
+S.append(s17)
+S.append(plan('S18','Very large amounts: budget 2,500,000,000 without mahr. Hall agreed 1,250,000,000, paid 400,000,000, rest 850,000,000 due 2027-01-10. Savings 999,999,999.',
+  budget=2500000000,items=[item('hall','القاعة',est=1250000000)],
+  costs=[cost('hall','hall','القاعة',1250000000,payments=[(400000000,'2026-10-01')],schedules=[(850000000,'2027-01-10')])],
+  sources=[src('sav','SAVINGS','مدخراتي',999999999)]))
+json.dump(dict(conventions=dict(currency='YER',today=T,wedding_date_default=W,
+  payer='OWNER = the plan owner pays from his own money; FAMILY/OTHER = someone else pays this agreement directly',
+  mahr_deferred='Target-only fact (D150): the part of the mahr agreed as مؤخّر, with its due date or null. Today the app stores the whole mahr as one agreement.',
+  schedules='Open schedules list what is still due on a date; PAID schedules are history.',
+  payments='REVERSAL entries cancel an earlier payment of the same amount.'),scenarios=S),
+  open('scenarios.json','w'),ensure_ascii=False,indent=1)
+print(len(S),'scenarios')

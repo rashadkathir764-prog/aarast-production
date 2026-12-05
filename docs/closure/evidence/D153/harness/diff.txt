@@ -1,0 +1,4 @@
+S9    shortfall                oracle=600000 app=2000000
+S9    withoutPledges.deepest   oracle=-600000 app=-2000000
+S11   phone.budgetLeft         oracle=3400000 app=2900000
+differences: 3

@@ -1,0 +1,2431 @@
+{
+ "conventions": {
+  "currency": "YER",
+  "today": "2026-12-04",
+  "wedding_date_default": "2027-01-21",
+  "payer": "OWNER = the plan owner pays from his own money; FAMILY/OTHER = someone else pays this agreement directly",
+  "mahr_deferred": "Target-only fact (D150): the part of the mahr agreed as مؤخّر, with its due date or null. Today the app stores the whole mahr as one agreement.",
+  "schedules": "Open schedules list what is still due on a date; PAID schedules are history.",
+  "payments": "REVERSAL entries cancel an earlier payment of the same amount."
+ },
+ "scenarios": [
+  {
+   "id": "S1",
+   "description": "New groom: nothing recorded at all.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": null,
+   "budget_includes_mahr": false,
+   "items": [],
+   "costs": [],
+   "sources": []
+  },
+  {
+   "id": "S2",
+   "description": "Budget 10,000,000 that INCLUDES the mahr, mahr amount not set yet (mahr item exists, no agreement). Hall estimate 3,000,000. Savings 2,000,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 10000000,
+   "budget_includes_mahr": true,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": 3000000,
+     "not_needed": false
+    },
+    {
+     "id": "mahr",
+     "name": "المهر",
+     "kind": "MAHR",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 2000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "description": "Mohammed: budget 8,000,000 WITHOUT the mahr. Mahr 2,500,000 = advance 1,500,000 (1,100,000 paid, 400,000 due 2027-01-20) + deferred 1,000,000 with NO date. The father pays the gold (FAMILY). Suit 150,000 overdue since 2026-12-01. Food item has only an allocation.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 8000000,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": 2800000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "gold",
+     "name": "الذهب والشبكة",
+     "kind": "WEDDING",
+     "allocated": 2200000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "photo",
+     "name": "التصوير",
+     "kind": "WEDDING",
+     "allocated": 650000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "kiswa",
+     "name": "الكسوة",
+     "kind": "WEDDING",
+     "allocated": 700000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "suit",
+     "name": "ملابس العريس",
+     "kind": "WEDDING",
+     "allocated": 350000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "food",
+     "name": "الوليمة والذبائح",
+     "kind": "WEDDING",
+     "allocated": 1100000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "mahr",
+     "name": "المهر",
+     "kind": "MAHR",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "قاعة ليالي صنعاء",
+     "total": 2750000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 1200000,
+       "date": "2026-08-10",
+       "type": "PAYMENT"
+      },
+      {
+       "amount": 450000,
+       "date": "2026-10-15",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 450000,
+       "due": "2026-10-15",
+       "status": "PAID"
+      },
+      {
+       "amount": 1100000,
+       "due": "2027-01-14",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "gold",
+     "item": "gold",
+     "title": "الشبكة",
+     "total": 2150000,
+     "payer": "FAMILY",
+     "payer_name": "الوالد",
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 900000,
+       "date": "2026-09-20",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 1250000,
+       "due": "2027-01-05",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "photo",
+     "item": "photo",
+     "title": "تصوير فيديو وفوتو",
+     "total": 620000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 380000,
+       "date": "2026-09-01",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 240000,
+       "due": "2027-01-10",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "kiswa",
+     "item": "kiswa",
+     "title": "كسوة العروس",
+     "total": 680000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 680000,
+       "date": "2026-10-05",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    },
+    {
+     "id": "suit",
+     "item": "suit",
+     "title": "بدلة العريس",
+     "total": 330000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 180000,
+       "date": "2026-11-01",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 150000,
+       "due": "2026-12-01",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "mahr",
+     "item": "mahr",
+     "title": "المهر",
+     "total": 2500000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 1100000,
+       "date": "2026-07-15",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 400000,
+       "due": "2027-01-20",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": true,
+     "mahr_deferred": {
+      "amount": 1000000,
+      "due": null
+     }
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 4600000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    },
+    {
+     "id": "bro",
+     "kind": "FAMILY_SUPPORT",
+     "name": "أخي سالم",
+     "amount": 1500000,
+     "status": "RECEIVED",
+     "date": "2026-10-01",
+     "repayments": []
+    },
+    {
+     "id": "uncle",
+     "kind": "GIFT",
+     "name": "هدية الخال",
+     "amount": 400000,
+     "status": "PLEDGED",
+     "date": "2027-01-10",
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S4a",
+   "description": "Mahr 3,000,000: advance 2,000,000 (1,500,000 paid, 500,000 due 2027-01-15); deferred 1,000,000 due 2027-01-10 (BEFORE the wedding 2027-01-21). Savings 2,000,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 5000000,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "mahr",
+     "name": "المهر",
+     "kind": "MAHR",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "mahr",
+     "item": "mahr",
+     "title": "المهر",
+     "total": 3000000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 1500000,
+       "date": "2026-09-01",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 500000,
+       "due": "2027-01-15",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": true,
+     "mahr_deferred": {
+      "amount": 1000000,
+      "due": "2027-01-10"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 2000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S4b",
+   "description": "Same as S4a but the deferred 1,000,000 is due 2028-06-01 (AFTER the wedding).",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 5000000,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "mahr",
+     "name": "المهر",
+     "kind": "MAHR",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "mahr",
+     "item": "mahr",
+     "title": "المهر",
+     "total": 3000000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 1500000,
+       "date": "2026-09-01",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 500000,
+       "due": "2027-01-15",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": true,
+     "mahr_deferred": {
+      "amount": 1000000,
+      "due": "2028-06-01"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 2000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "description": "Payments lifecycle on one hall agreement 2,000,000: 1,000,000 paid in full on its schedule 2026-11-01; 500,000 due 2026-11-20 unpaid (overdue); 500,000 due 2027-01-05 with a partial 200,000 paid against it on 2026-11-25 (lowers that schedule to 300,000). Savings 1,000,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": null,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "القاعة",
+     "total": 2000000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 1000000,
+       "date": "2026-11-01",
+       "type": "PAYMENT"
+      },
+      {
+       "amount": 200000,
+       "date": "2026-11-25",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 1000000,
+       "due": "2026-11-01",
+       "status": "PAID"
+      },
+      {
+       "amount": 500000,
+       "due": "2026-11-20",
+       "status": "PENDING"
+      },
+      {
+       "amount": 300000,
+       "due": "2027-01-05",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 1000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ],
+   "notes": "Schedule 3 is stored after the partial: 300,000 open (originally 500,000)."
+  },
+  {
+   "id": "S6",
+   "description": "Undated remainder: photo agreement 900,000, 300,000 paid, no schedules. Savings 500,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": null,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "photo",
+     "name": "التصوير",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "photo",
+     "item": "photo",
+     "title": "التصوير",
+     "total": 900000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 300000,
+       "date": "2026-10-01",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 500000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S7",
+   "description": "Omar: budget 12,300,000 INCLUDING the mahr 3,000,000. Hall agreed 3,900,000 over its 3,500,000 allocation. Photo has only an allocation 800,000. The father pays the feast 1,450,000 (FAMILY). Uncle pledged 600,000 for 2027-01-16.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 12300000,
+   "budget_includes_mahr": true,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": 3500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "gold",
+     "name": "الذهب والشبكة",
+     "kind": "WEDDING",
+     "allocated": 2500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "photo",
+     "name": "التصوير",
+     "kind": "WEDDING",
+     "allocated": 800000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "kiswa",
+     "name": "الكسوة",
+     "kind": "WEDDING",
+     "allocated": 900000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "food",
+     "name": "الوليمة والذبائح",
+     "kind": "WEDDING",
+     "allocated": 1500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "mahr",
+     "name": "المهر",
+     "kind": "MAHR",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "قاعة الأفراح الكبرى",
+     "total": 3900000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 2000000,
+       "date": "2026-08-20",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 1900000,
+       "due": "2027-01-14",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "gold",
+     "item": "gold",
+     "title": "الشبكة",
+     "total": 2450000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 2450000,
+       "date": "2026-09-25",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    },
+    {
+     "id": "kiswa",
+     "item": "kiswa",
+     "title": "كسوة العروس",
+     "total": 870000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 300000,
+       "date": "2026-10-12",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 570000,
+       "due": "2027-01-08",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "food",
+     "item": "food",
+     "title": "الوليمة",
+     "total": 1450000,
+     "payer": "FAMILY",
+     "payer_name": "الوالد",
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [],
+     "schedules": [
+      {
+       "amount": 1450000,
+       "due": "2027-01-19",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "mahr",
+     "item": "mahr",
+     "title": "المهر",
+     "total": 3000000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 1000000,
+       "date": "2026-07-20",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 2000000,
+       "due": "2027-01-18",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": true
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 6300000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    },
+    {
+     "id": "bro",
+     "kind": "FAMILY_SUPPORT",
+     "name": "أخي ناصر",
+     "amount": 800000,
+     "status": "RECEIVED",
+     "date": "2026-10-20",
+     "repayments": []
+    },
+    {
+     "id": "uncle",
+     "kind": "GIFT",
+     "name": "هدية العم",
+     "amount": 600000,
+     "status": "PLEDGED",
+     "date": "2027-01-16",
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S7b",
+   "description": "Omar, but the uncle pledge has no date.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 12300000,
+   "budget_includes_mahr": true,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": 3500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "gold",
+     "name": "الذهب والشبكة",
+     "kind": "WEDDING",
+     "allocated": 2500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "photo",
+     "name": "التصوير",
+     "kind": "WEDDING",
+     "allocated": 800000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "kiswa",
+     "name": "الكسوة",
+     "kind": "WEDDING",
+     "allocated": 900000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "food",
+     "name": "الوليمة والذبائح",
+     "kind": "WEDDING",
+     "allocated": 1500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "mahr",
+     "name": "المهر",
+     "kind": "MAHR",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "قاعة الأفراح الكبرى",
+     "total": 3900000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 2000000,
+       "date": "2026-08-20",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 1900000,
+       "due": "2027-01-14",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "gold",
+     "item": "gold",
+     "title": "الشبكة",
+     "total": 2450000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 2450000,
+       "date": "2026-09-25",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    },
+    {
+     "id": "kiswa",
+     "item": "kiswa",
+     "title": "كسوة العروس",
+     "total": 870000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 300000,
+       "date": "2026-10-12",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 570000,
+       "due": "2027-01-08",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "food",
+     "item": "food",
+     "title": "الوليمة",
+     "total": 1450000,
+     "payer": "FAMILY",
+     "payer_name": "الوالد",
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [],
+     "schedules": [
+      {
+       "amount": 1450000,
+       "due": "2027-01-19",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "mahr",
+     "item": "mahr",
+     "title": "المهر",
+     "total": 3000000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 1000000,
+       "date": "2026-07-20",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 2000000,
+       "due": "2027-01-18",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": true
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 6300000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    },
+    {
+     "id": "bro",
+     "kind": "FAMILY_SUPPORT",
+     "name": "أخي ناصر",
+     "amount": 800000,
+     "status": "RECEIVED",
+     "date": "2026-10-20",
+     "repayments": []
+    },
+    {
+     "id": "uncle",
+     "kind": "GIFT",
+     "name": "هدية العم",
+     "amount": 600000,
+     "status": "PLEDGED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S7c",
+   "description": "Omar, but the uncle pledge date 2026-11-20 has passed and it never arrived.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 12300000,
+   "budget_includes_mahr": true,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": 3500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "gold",
+     "name": "الذهب والشبكة",
+     "kind": "WEDDING",
+     "allocated": 2500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "photo",
+     "name": "التصوير",
+     "kind": "WEDDING",
+     "allocated": 800000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "kiswa",
+     "name": "الكسوة",
+     "kind": "WEDDING",
+     "allocated": 900000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "food",
+     "name": "الوليمة والذبائح",
+     "kind": "WEDDING",
+     "allocated": 1500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "mahr",
+     "name": "المهر",
+     "kind": "MAHR",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "قاعة الأفراح الكبرى",
+     "total": 3900000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 2000000,
+       "date": "2026-08-20",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 1900000,
+       "due": "2027-01-14",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "gold",
+     "item": "gold",
+     "title": "الشبكة",
+     "total": 2450000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 2450000,
+       "date": "2026-09-25",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    },
+    {
+     "id": "kiswa",
+     "item": "kiswa",
+     "title": "كسوة العروس",
+     "total": 870000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 300000,
+       "date": "2026-10-12",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 570000,
+       "due": "2027-01-08",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "food",
+     "item": "food",
+     "title": "الوليمة",
+     "total": 1450000,
+     "payer": "FAMILY",
+     "payer_name": "الوالد",
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [],
+     "schedules": [
+      {
+       "amount": 1450000,
+       "due": "2027-01-19",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "mahr",
+     "item": "mahr",
+     "title": "المهر",
+     "total": 3000000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 1000000,
+       "date": "2026-07-20",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 2000000,
+       "due": "2027-01-18",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": true
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 6300000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    },
+    {
+     "id": "bro",
+     "kind": "FAMILY_SUPPORT",
+     "name": "أخي ناصر",
+     "amount": 800000,
+     "status": "RECEIVED",
+     "date": "2026-10-20",
+     "repayments": []
+    },
+    {
+     "id": "uncle",
+     "kind": "GIFT",
+     "name": "هدية العم",
+     "amount": 600000,
+     "status": "PLEDGED",
+     "date": "2026-11-20",
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S8",
+   "description": "Family help two ways: brother Ali gives 1,000,000 cash (received). Father pays the gold agreement 2,000,000 directly (FAMILY payer), 500,000 paid so far, 1,500,000 due 2027-01-10. The father ALSO gave 300,000 cash (received 2026-11-01). Groom: hall 1,500,000, 1,000,000 paid, 500,000 due 2027-01-12. Savings 1,000,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": null,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "gold",
+     "name": "الذهب",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "القاعة",
+     "total": 1500000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 1000000,
+       "date": "2026-10-01",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 500000,
+       "due": "2027-01-12",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "gold",
+     "item": "gold",
+     "title": "الشبكة",
+     "total": 2000000,
+     "payer": "FAMILY",
+     "payer_name": "الوالد",
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 500000,
+       "date": "2026-11-10",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 1500000,
+       "due": "2027-01-10",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 1000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    },
+    {
+     "id": "bro",
+     "kind": "FAMILY_SUPPORT",
+     "name": "أخي علي",
+     "amount": 1000000,
+     "status": "RECEIVED",
+     "date": "2026-10-15",
+     "repayments": []
+    },
+    {
+     "id": "dad",
+     "kind": "FAMILY_SUPPORT",
+     "name": "الوالد",
+     "amount": 300000,
+     "status": "RECEIVED",
+     "date": "2026-11-01",
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S8b",
+   "description": "Suspected double entry: the father gave 500,000 recorded as a received FAMILY_SUPPORT source on 2026-11-10, AND the same 500,000 recorded as a payment on the gold agreement whose payer is the father (FAMILY) on 2026-11-10. Gold 2,000,000. Savings 1,000,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": null,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "gold",
+     "name": "الذهب",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "gold",
+     "item": "gold",
+     "title": "الشبكة",
+     "total": 2000000,
+     "payer": "FAMILY",
+     "payer_name": "الوالد",
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 500000,
+       "date": "2026-11-10",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 1000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    },
+    {
+     "id": "dad",
+     "kind": "FAMILY_SUPPORT",
+     "name": "الوالد",
+     "amount": 500000,
+     "status": "RECEIVED",
+     "date": "2026-11-10",
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S9",
+   "description": "Loans: bank loan 2,000,000 received 2026-10-01, repayments 200,000 each on 2026-11-01 (PAID), 2027-02-01, 2027-03-01 (PLANNED). A friend PLEDGED a loan 1,000,000 for 2027-01-05 with one repayment 1,000,000 planned 2027-06-01. Hall 2,500,000 due in full 2027-01-10. Savings 500,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": null,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "القاعة",
+     "total": 2500000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [],
+     "schedules": [
+      {
+       "amount": 2500000,
+       "due": "2027-01-10",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 500000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    },
+    {
+     "id": "bank",
+     "kind": "LOAN",
+     "name": "سلفة البنك",
+     "amount": 2000000,
+     "status": "RECEIVED",
+     "date": "2026-10-01",
+     "repayments": [
+      {
+       "amount": 200000,
+       "due": "2026-11-01",
+       "status": "PAID"
+      },
+      {
+       "amount": 200000,
+       "due": "2027-02-01",
+       "status": "PLANNED"
+      },
+      {
+       "amount": 200000,
+       "due": "2027-03-01",
+       "status": "PLANNED"
+      }
+     ]
+    },
+    {
+     "id": "friend",
+     "kind": "LOAN",
+     "name": "سلفة صديق",
+     "amount": 1000000,
+     "status": "PLEDGED",
+     "date": "2027-01-05",
+     "repayments": [
+      {
+       "amount": 1000000,
+       "due": "2027-06-01",
+       "status": "PLANNED"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S10",
+   "description": "Over budget by estimate, cash fine: budget 5,000,000 without mahr. Hall estimate 3,000,000, agreed 3,200,000 WHOLE, paid in full. Food estimate 2,500,000, no agreement. Savings 4,000,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 5000000,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": 3000000,
+     "not_needed": false
+    },
+    {
+     "id": "food",
+     "name": "الوليمة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": 2500000,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "القاعة",
+     "total": 3200000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 3200000,
+       "date": "2026-10-01",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 4000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S10b",
+   "description": "Budget fine, cash short: budget 10,000,000 without mahr. Hall agreed 3,000,000 (estimate 3,000,000), nothing paid, all due 2027-01-10. Savings 1,000,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 10000000,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": 3000000,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "القاعة",
+     "total": 3000000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [],
+     "schedules": [
+      {
+       "amount": 3000000,
+       "due": "2027-01-10",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 1000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S11",
+   "description": "Estimate cover cases (budget 5,000,000). Kiswa estimate 1,000,000 with two PART agreements 300,000 and 200,000. Decor estimate 800,000 with one WHOLE agreement 600,000 (below estimate). Music estimate 500,000 marked NOT NEEDED, no agreement. All paid in full. Savings 3,000,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 5000000,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "kiswa",
+     "name": "الكسوة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": 1000000,
+     "not_needed": false
+    },
+    {
+     "id": "decor",
+     "name": "الزينة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": 800000,
+     "not_needed": false
+    },
+    {
+     "id": "music",
+     "name": "الفرقة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": 500000,
+     "not_needed": true
+    }
+   ],
+   "costs": [
+    {
+     "id": "k1",
+     "item": "kiswa",
+     "title": "قماش",
+     "total": 300000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "PART",
+     "part": 300000,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 300000,
+       "date": "2026-11-01",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    },
+    {
+     "id": "k2",
+     "item": "kiswa",
+     "title": "خياطة",
+     "total": 200000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "PART",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 200000,
+       "date": "2026-11-02",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    },
+    {
+     "id": "d1",
+     "item": "decor",
+     "title": "الزينة",
+     "total": 600000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 600000,
+       "date": "2026-11-03",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 3000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S11b",
+   "description": "As S11 kiswa, then a third agreement 150,000 marked WHOLE (the user did not change the default). Budget 5,000,000. Savings 3,000,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 5000000,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "kiswa",
+     "name": "الكسوة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": 1000000,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "k1",
+     "item": "kiswa",
+     "title": "قماش",
+     "total": 300000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "PART",
+     "part": 300000,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 300000,
+       "date": "2026-11-01",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    },
+    {
+     "id": "k2",
+     "item": "kiswa",
+     "title": "خياطة",
+     "total": 200000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "PART",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 200000,
+       "date": "2026-11-02",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    },
+    {
+     "id": "k3",
+     "item": "kiswa",
+     "title": "إكسسوار",
+     "total": 150000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 150000,
+       "date": "2026-11-04",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 3000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S12",
+   "description": "Allocation vs estimate: budget 6,000,000 without mahr. Hall allocated 2,500,000 and estimated 3,000,000. Photo allocated 600,000, no estimate. Cake no allocation, estimated 200,000. No agreements. Savings 1,000,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 6000000,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": 2500000,
+     "estimated": 3000000,
+     "not_needed": false
+    },
+    {
+     "id": "photo",
+     "name": "التصوير",
+     "kind": "WEDDING",
+     "allocated": 600000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "cake",
+     "name": "الكيك",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": 200000,
+     "not_needed": false
+    }
+   ],
+   "costs": [],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 1000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S13",
+   "description": "Direct expense: invitations item estimate 300,000. An EXPENSE of 120,000 recorded today, paid in full at creation. Savings 500,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": null,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "inv",
+     "name": "الدعوات",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": 300000,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "e1",
+     "item": "inv",
+     "title": "طباعة الدعوات",
+     "total": 120000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "EXPENSE",
+     "cover": "PART",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 120000,
+       "date": "2026-12-04",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 500000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S14",
+   "description": "Lifecycle: hall agreement first 2,000,000, later edited to 1,500,000. Payments 500,000 (2026-09-01) and 300,000 (2026-10-01); the 300,000 was REVERSED on 2026-10-05 (wrong entry). Photo agreement 700,000 CANCELLED with nothing paid. Savings 2,000,000.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": null,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "photo",
+     "name": "التصوير",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "القاعة",
+     "total": 1500000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 500000,
+       "date": "2026-09-01",
+       "type": "PAYMENT"
+      },
+      {
+       "amount": 300000,
+       "date": "2026-10-01",
+       "type": "PAYMENT"
+      },
+      {
+       "amount": 300000,
+       "date": "2026-10-05",
+       "type": "REVERSAL"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    },
+    {
+     "id": "photo",
+     "item": "photo",
+     "title": "التصوير",
+     "total": 700000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "CANCELLED",
+     "payments": [],
+     "schedules": [],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 2000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S15",
+   "description": "Bride: budget 2,000,000 (her plan; mahr is money that comes to her). Mahr received 1,500,000 (MAHR source, received 2026-09-01) and 1,000,000 more pledged for 2027-01-15. Savings 300,000. Dress 900,000, 400,000 paid, 500,000 due 2027-01-12.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "BRIDE",
+   "budget": 2000000,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "dress",
+     "name": "الفستان",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "dress",
+     "item": "dress",
+     "title": "الفستان",
+     "total": 900000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 400000,
+       "date": "2026-10-01",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 500000,
+       "due": "2027-01-12",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "mahr1",
+     "kind": "MAHR",
+     "name": "المهر",
+     "amount": 1500000,
+     "status": "RECEIVED",
+     "date": "2026-09-01",
+     "repayments": []
+    },
+    {
+     "id": "mahr2",
+     "kind": "MAHR",
+     "name": "باقي المهر",
+     "amount": 1000000,
+     "status": "PLEDGED",
+     "date": "2027-01-15",
+     "repayments": []
+    },
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 300000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  },
+  {
+   "id": "S16",
+   "description": "Omar data seen by (a) a participant who can view but has NO money permission, (b) the owner with amounts hidden.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 12300000,
+   "budget_includes_mahr": true,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": 3500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "gold",
+     "name": "الذهب والشبكة",
+     "kind": "WEDDING",
+     "allocated": 2500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "photo",
+     "name": "التصوير",
+     "kind": "WEDDING",
+     "allocated": 800000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "kiswa",
+     "name": "الكسوة",
+     "kind": "WEDDING",
+     "allocated": 900000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "food",
+     "name": "الوليمة والذبائح",
+     "kind": "WEDDING",
+     "allocated": 1500000,
+     "estimated": null,
+     "not_needed": false
+    },
+    {
+     "id": "mahr",
+     "name": "المهر",
+     "kind": "MAHR",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "قاعة الأفراح الكبرى",
+     "total": 3900000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 2000000,
+       "date": "2026-08-20",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 1900000,
+       "due": "2027-01-14",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "gold",
+     "item": "gold",
+     "title": "الشبكة",
+     "total": 2450000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 2450000,
+       "date": "2026-09-25",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [],
+     "is_mahr": false
+    },
+    {
+     "id": "kiswa",
+     "item": "kiswa",
+     "title": "كسوة العروس",
+     "total": 870000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 300000,
+       "date": "2026-10-12",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 570000,
+       "due": "2027-01-08",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "food",
+     "item": "food",
+     "title": "الوليمة",
+     "total": 1450000,
+     "payer": "FAMILY",
+     "payer_name": "الوالد",
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [],
+     "schedules": [
+      {
+       "amount": 1450000,
+       "due": "2027-01-19",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    },
+    {
+     "id": "mahr",
+     "item": "mahr",
+     "title": "المهر",
+     "total": 3000000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 1000000,
+       "date": "2026-07-20",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 2000000,
+       "due": "2027-01-18",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": true
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 6300000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    },
+    {
+     "id": "bro",
+     "kind": "FAMILY_SUPPORT",
+     "name": "أخي ناصر",
+     "amount": 800000,
+     "status": "RECEIVED",
+     "date": "2026-10-20",
+     "repayments": []
+    },
+    {
+     "id": "uncle",
+     "kind": "GIFT",
+     "name": "هدية العم",
+     "amount": 600000,
+     "status": "PLEDGED",
+     "date": "2027-01-16",
+     "repayments": []
+    }
+   ],
+   "roles": [
+    "VIEW_ONLY_NO_MONEY",
+    "OWNER_HIDDEN"
+   ]
+  },
+  {
+   "id": "S17",
+   "description": "S5 plus an offline payment of 300,000 on the overdue schedule (2026-11-20) recorded today while offline, later synced. After sync: same as if recorded online.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": null,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": null,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "القاعة",
+     "total": 2000000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 1000000,
+       "date": "2026-11-01",
+       "type": "PAYMENT"
+      },
+      {
+       "amount": 200000,
+       "date": "2026-11-25",
+       "type": "PAYMENT"
+      },
+      {
+       "amount": 300000,
+       "date": "2026-12-04",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 1000000,
+       "due": "2026-11-01",
+       "status": "PAID"
+      },
+      {
+       "amount": 200000,
+       "due": "2026-11-20",
+       "status": "PENDING"
+      },
+      {
+       "amount": 300000,
+       "due": "2027-01-05",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 1000000,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ],
+   "notes": "The 300,000 offline payment partially lowers the overdue schedule to 200,000."
+  },
+  {
+   "id": "S18",
+   "description": "Very large amounts: budget 2,500,000,000 without mahr. Hall agreed 1,250,000,000, paid 400,000,000, rest 850,000,000 due 2027-01-10. Savings 999,999,999.",
+   "today": "2026-12-04",
+   "wedding_date": "2027-01-21",
+   "persona": "GROOM",
+   "budget": 2500000000,
+   "budget_includes_mahr": false,
+   "items": [
+    {
+     "id": "hall",
+     "name": "القاعة",
+     "kind": "WEDDING",
+     "allocated": null,
+     "estimated": 1250000000,
+     "not_needed": false
+    }
+   ],
+   "costs": [
+    {
+     "id": "hall",
+     "item": "hall",
+     "title": "القاعة",
+     "total": 1250000000,
+     "payer": "OWNER",
+     "payer_name": null,
+     "entry_kind": "AGREEMENT",
+     "cover": "WHOLE",
+     "part": null,
+     "status": "LIVE",
+     "payments": [
+      {
+       "amount": 400000000,
+       "date": "2026-10-01",
+       "type": "PAYMENT"
+      }
+     ],
+     "schedules": [
+      {
+       "amount": 850000000,
+       "due": "2027-01-10",
+       "status": "PENDING"
+      }
+     ],
+     "is_mahr": false
+    }
+   ],
+   "sources": [
+    {
+     "id": "sav",
+     "kind": "SAVINGS",
+     "name": "مدخراتي",
+     "amount": 999999999,
+     "status": "RECEIVED",
+     "date": null,
+     "repayments": []
+    }
+   ]
+  }
+ ]
+}

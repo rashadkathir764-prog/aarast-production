@@ -1,0 +1,995 @@
+#!/usr/bin/env python3
+"""Independent money oracle for the Aarast money review.
+
+Built ONLY from:
+  - docs/project/MONEY_TERMS.md            (rule set `current`)
+  - DECISIONS rows D59 D102-D107 D109 D114 D149-D151
+  - oracle/TARGET_RULES.md                  (rule set `target_v1`)
+  - the lead's resolutions, CHALLENGES.md §E (rule set `target` = v2)
+  - scenarios.json                          (data)
+No app code, tests or fixtures were read.
+
+Plain Python 3, integers only (YER), dates are ISO strings (lexicographic order
+== chronological order). Run:  python3 ledger.py  -> writes expected.json beside
+this file and prints a compact table.
+
+Global reading choices (recorded as ambiguities in CHALLENGES.md):
+  G1  net paid = sum(PAYMENT) - sum(REVERSAL) per agreement.
+  G2  CANCELLED agreements count nothing anywhere (totals, payments, cash).
+  G3  open schedules = schedules with status PENDING; their amount is already the
+      OPEN amount (partial payments lowered them, D106). PAID schedules are history.
+  G4  undated remainder of an agreement = max(0, open remainder - sum(open schedules)).
+  G5  an item dated before today (overdue schedule, overdue loan repayment) is
+      placed on today in every walk.
+  G6  walk balances are taken at END of each day (all events of one date applied,
+      then the balance is checked) in `current` and `target_v1`. `target` (v2) puts
+      outflows before inflows on one day (lead's T16).
+  G7  deepest = min(0, lowest end-of-day balance); shortfall = -deepest.
+      first short date = first date whose end-of-day balance < 0.
+  G8  a pledge "whose date has not passed" = date >= today.
+  G9  a PLEDGED loan: its inflow is a pledge; its PLANNED repayments enter only the
+      walk that adds pledges, and only when that inflow is itself counted.
+  G10 mahr split (target only, D150): advance = total - deferred; payments go to
+      the advance first; open schedules belong to the advance.
+"""
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCEN = os.path.join(os.path.dirname(HERE), "scenarios.json")
+UNDATED = "UNDATED"  # pseudo-date for the current rule "undated is counted last"
+
+
+# --------------------------------------------------------------------------- #
+# Shared primitives (identical in both rule sets)
+# --------------------------------------------------------------------------- #
+def live_costs(s):
+    """G2: 'CANCELLED agreements count nothing'."""
+    return [c for c in s["costs"] if c["status"] != "CANCELLED"]
+
+
+def net_paid(c):
+    """G1: payments minus reversals ('REVERSAL entries cancel an earlier payment')."""
+    p = sum(x["amount"] for x in c["payments"] if x["type"] == "PAYMENT")
+    r = sum(x["amount"] for x in c["payments"] if x["type"] == "REVERSAL")
+    return p - r
+
+
+def is_owner(c):
+    """'OWNER = the plan owner pays from his own money; FAMILY/OTHER = someone else'."""
+    return c["payer"] == "OWNER"
+
+
+def remainder(c):
+    """MONEY_TERMS #4: 'لكل اتفاق: totalAmount − paid إن كان موجبًا'."""
+    return max(0, c["total"] - net_paid(c))
+
+
+def open_schedules(c):
+    """G3: PENDING schedules with their (already lowered) open amount."""
+    return [(x["due"], x["amount"]) for x in c["schedules"] if x["status"] == "PENDING"]
+
+
+def undated_remainder(c):
+    """G4: what is open but sits on no schedule."""
+    return max(0, remainder(c) - sum(a for _, a in open_schedules(c)))
+
+
+def received(s):
+    return [x for x in s["sources"] if x["status"] == "RECEIVED"]
+
+
+def pledged_sources(s):
+    return [x for x in s["sources"] if x["status"] == "PLEDGED"]
+
+
+def on_or_today(d, today):
+    """G5: overdue items count today."""
+    return today if d < today else d
+
+
+def overdue(s):
+    """TARGET: 'overdue = open schedules with due < today' (owner agreements, see C-N)."""
+    t = s["today"]
+    return sum(a for c in live_costs(s) if is_owner(c)
+               for d, a in open_schedules(c) if d < t)
+
+
+def paid_by_owner(s):
+    """D59 / MONEY_TERMS #3: paidByOwner = payments on agreements the owner pays."""
+    return sum(net_paid(c) for c in live_costs(s) if is_owner(c))
+
+
+def paid_by_others(s):
+    """MONEY_TERMS #3: paidByOthers = payments on FAMILY/OTHER-payer agreements."""
+    return sum(net_paid(c) for c in live_costs(s) if not is_owner(c))
+
+
+def on_others(s):
+    """outstanding.others / target on_others: open remainder of non-OWNER agreements."""
+    return sum(remainder(c) for c in live_costs(s) if not is_owner(c))
+
+
+def loan_repaid(s):
+    """D104: 'اللي سدّده من السلف' = PAID repayments of received loans."""
+    return sum(r["amount"] for x in received(s) if x["kind"] == "LOAN"
+               for r in x["repayments"] if r["status"] == "PAID")
+
+
+def loan_planned_events(s, today):
+    """PLANNED repayments of RECEIVED loans -> (date, amount) obligations."""
+    return [(on_or_today(r["due"], today), r["amount"])
+            for x in received(s) if x["kind"] == "LOAN"
+            for r in x["repayments"] if r["status"] == "PLANNED"]
+
+
+def cash(s):
+    """D104 / MONEY_TERMS #5 / TARGET cash: 'المستلم − ما دفعه من ماله − ما سدده من
+    السلف، ولا يقل عن صفر'. Payments by others do not touch it (D59)."""
+    return max(0, sum(x["amount"] for x in received(s)) - paid_by_owner(s) - loan_repaid(s))
+
+
+def cash_raw(s):
+    """Same as cash() without the D104 floor (diagnostic only, see challenge C-M)."""
+    return sum(x["amount"] for x in received(s)) - paid_by_owner(s) - loan_repaid(s)
+
+
+def pledge_events(s):
+    """D103 / TARGET verdict_if_pledges: 'adding each pledge that has a date ≥ today on
+    its date'. Returns (counted inflows, counted pledged-loan repayments, ignored)."""
+    t = s["today"]
+    ins, reps, ignored = [], [], []
+    for x in pledged_sources(s):
+        if x["date"] is not None and x["date"] >= t:
+            ins.append((x["date"], x["amount"]))
+            if x["kind"] == "LOAN":  # G9
+                reps += [(on_or_today(r["due"], t), -r["amount"])
+                         for r in x["repayments"] if r["status"] == "PLANNED"]
+        else:
+            ignored.append(x["id"])
+    return ins, reps, ignored
+
+
+def walk(start, events, horizon=None):
+    """Date walk (D103, D151-1). events: (date, delta). date may be UNDATED (sorted last).
+    Returns (deepest, first_short_date, lowest_balance). G6, G7."""
+    days = {}
+    for d, delta in events:
+        if horizon is not None and d != UNDATED and d > horizon:
+            continue
+        days[d] = days.get(d, 0) + delta
+    order = sorted(k for k in days if k != UNDATED) + ([UNDATED] if UNDATED in days else [])
+    bal, lowest, first = start, start, None
+    for d in order:
+        bal += days[d]
+        lowest = min(lowest, bal)
+        if bal < 0 and first is None:
+            first = d
+    return min(0, lowest), first, lowest
+
+
+# --------------------------------------------------------------------------- #
+# Item expected cost (D105, D109) — same text in both rule sets
+# --------------------------------------------------------------------------- #
+def item_estimate(item):
+    """D109: 'بدون تقدير يقوم المخصص مقامه'. None = no estimate at all."""
+    return item["estimated"] if item["estimated"] is not None else item["allocated"]
+
+
+def part_value(c):
+    """D105: PART uses estimatePart; 'جزء يُختار بلا مبلغ هو مبلغ الاتفاق نفسه'
+    (RA-BE-114); 'والمصروف جزء بقيمته'."""
+    if c["entry_kind"] == "EXPENSE":
+        return c["part"] if c["part"] is not None else c["total"]
+    return c["part"] if c["part"] is not None else c["total"]
+
+
+def estimate_left(item, costs):
+    """D105: WHOLE agreement -> 0; else estimate − min(Σ parts, estimate); NOT NEEDED -> 0."""
+    est = item_estimate(item)
+    if item["not_needed"] or est is None:
+        return 0
+    mine = [c for c in costs if c["item"] == item["id"]]
+    if any(c["entry_kind"] != "EXPENSE" and c["cover"] == "WHOLE" for c in mine):
+        return 0
+    parts = sum(part_value(c) for c in mine)
+    return est - min(parts, est)
+
+
+def item_expected(item, costs, owner_only=False):
+    """D105 'item expected = agreed + estimate_left'. owner_only (TARGET Q5 variant):
+    drop non-OWNER agreement amounts, but those agreements still settle the estimate."""
+    agreed = sum(c["total"] for c in costs if c["item"] == item["id"]
+                 and (is_owner(c) or not owner_only))
+    return agreed + estimate_left(item, costs)
+
+
+def wedding_items(s):
+    return [i for i in s["items"] if i["kind"] == "WEDDING"]
+
+
+def mahr_agreement(s):
+    m = [c for c in live_costs(s) if c["is_mahr"]]
+    return m[0] if m else None
+
+
+def items_over_allocation(s):
+    """TARGET: 'item over its allocation = expected > allocation (only when an allocation
+    exists)'. Not documented for current; same formula used there (C-I)."""
+    costs = live_costs(s)
+    return [i["id"] for i in wedding_items(s)
+            if i["allocated"] is not None and item_expected(i, costs) > i["allocated"]]
+
+
+def duplicate_suspects(s, rules=("family", "same_day_payment", "expense")):
+    """TARGET duplicate_suspect (flag only):
+    (family) received FAMILY_SUPPORT/GIFT from X and a payment on an agreement whose
+             payer_name is X, same amount, within 3 days (|Δ| ≤ 3 days, C-L);
+    (same_day_payment) two payments of the same amount on one agreement on one day;
+    (expense) an EXPENSE with the same amount in the same item on the same day as
+              another entry (D107 asks the same at entry time)."""
+    from datetime import date
+    out = []
+    costs = live_costs(s)
+    if "family" in rules:
+        for x in received(s):
+            if x["kind"] not in ("FAMILY_SUPPORT", "GIFT") or x["date"] is None:
+                continue
+            for c in costs:
+                if c["payer_name"] != x["name"]:
+                    continue
+                for p in c["payments"]:
+                    if p["type"] != "PAYMENT" or p["amount"] != x["amount"]:
+                        continue
+                    gap = abs((date.fromisoformat(p["date"]) - date.fromisoformat(x["date"])).days)
+                    if gap <= 3:
+                        out.append(f"source:{x['id']}~payment:{c['id']}@{p['date']}")
+    if "same_day_payment" in rules:
+        for c in costs:
+            ps = [p for p in c["payments"] if p["type"] == "PAYMENT"]
+            for a in range(len(ps)):
+                for b in range(a + 1, len(ps)):
+                    if ps[a]["amount"] == ps[b]["amount"] and ps[a]["date"] == ps[b]["date"]:
+                        out.append(f"payments:{c['id']}@{ps[a]['date']}")
+    if "expense" in rules:
+        for c in costs:
+            if c["entry_kind"] != "EXPENSE":
+                continue
+            day = c["payments"][0]["date"] if c["payments"] else None
+            for o in costs:
+                if o is c or o["item"] != c["item"]:
+                    continue
+                if any(p["type"] == "PAYMENT" and p["amount"] == c["total"] and p["date"] == day
+                       for p in o["payments"]):
+                    out.append(f"expense:{c['id']}~{o['id']}@{day}")
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# Rule set CURRENT  (MONEY_TERMS.md + decisions; no deferred-mahr concept)
+# --------------------------------------------------------------------------- #
+def cur_owner_events(s):
+    """D103: 'ينقص كل ما على صاحب الخطة بتاريخه (نصيبه من الاتفاقات، المهر معه، وسداد
+    السلف) ... ما لا موعد له يُحسب في الآخر؛ ونصيب الأهل لا يُحسب عليه'."""
+    t = s["today"]
+    ev = []
+    for c in live_costs(s):
+        if not is_owner(c):
+            continue
+        ev += [(on_or_today(d, t), -a) for d, a in open_schedules(c)]
+        u = undated_remainder(c)  # the whole mahr remainder incl. any deferred part
+        if u:
+            ev.append((UNDATED, -u))
+    ev += [(d, -a) for d, a in loan_planned_events(s, t)]
+    return ev
+
+
+def cur_outstanding_owner(s):
+    """MONEY_TERMS #4 outstanding.owner: open remainder of agreements the owner pays from
+    his money, with the mahr he pays (D102). Loans are NOT in it (D102: three numbers)."""
+    return sum(remainder(c) for c in live_costs(s) if is_owner(c))
+
+
+def cur_outstanding_owner_mahr(s):
+    """MONEY_TERMS #4 outstanding.ownerMahr."""
+    return sum(remainder(c) for c in live_costs(s) if is_owner(c) and c["is_mahr"])
+
+
+def cur_loan_debt(s):
+    """D102 third number 'ديون السلف' (not a MONEY_TERMS field): PLANNED repayments of
+    received loans."""
+    return sum(a for _, a in loan_planned_events(s, s["today"]))
+
+
+def cur_coverage(s):
+    """MONEY_TERMS verdict table + D103 + clarification RA-BE-115:
+    null when no source; NOTHING_DUE when nothing is left on the owner from the agreements;
+    COVERED when the walk without pledges never goes below 0; COVERED_IF_PLEDGES when it
+    does but the walk with pledges does not; SHORT otherwise, X = −withPledges.deepest
+    ('funding.shortfall, coverage.withPledges.deepest'); X shown only with SHORT."""
+    if not s["sources"]:
+        return None
+    start = cash(s)
+    ev = cur_owner_events(s)
+    ins, reps, ignored = pledge_events(s)
+    wo = walk(start, ev)
+    wp = walk(start, ev + ins + reps)
+    if cur_outstanding_owner(s) == 0:
+        verdict = "NOTHING_DUE"
+    elif wo[0] >= 0:
+        verdict = "COVERED"
+    elif wp[0] >= 0:
+        verdict = "COVERED_IF_PLEDGES"
+    else:
+        verdict = "SHORT"
+    return {
+        "coverage.verdict": verdict,
+        "withoutPledges.deepest": wo[0],
+        "withoutPledges.firstShortDate": wo[1],
+        "withPledges.deepest": wp[0],
+        "withPledges.firstShortDate": wp[1],
+        "funding.shortfall": -wp[0] if verdict == "SHORT" else 0,
+        "firstShortDate": wp[1] if verdict == "SHORT" else (wo[1] if verdict == "COVERED_IF_PLEDGES" else None),
+        "coverage.pledgesCounted": [x["id"] for x in pledged_sources(s)
+                                    if x["date"] is not None and x["date"] >= s["today"]],
+        "coverage.pledgesIgnored": ignored,
+    }
+
+
+def cur_expected_mahr(s):
+    """'المهر المتوقع': the mahr agreement total; without one, the MAHR item's estimate
+    (else allocation); else 0 — MONEY_TERMS gives no 'unknown' (contrast D149, C-MT5)."""
+    m = mahr_agreement(s)
+    if m:
+        return m["total"]
+    for i in s["items"]:
+        if i["kind"] == "MAHR":
+            e = item_estimate(i)
+            return e or 0
+    return 0
+
+
+def cur_budget(s):
+    """MONEY_TERMS derived rows:
+    budget.confirmedCost = wedding agreements (+ mahr agreement if includesMahr);
+    budget.remaining = budget − confirmedCost;
+    expected.total = wedding expected + mahr;
+    expected.budgetLeft = budget − wedding expected − expected mahr if inside the budget;
+    budget.unallocated = budget − Σ allocations − expected mahr if inside."""
+    costs = live_costs(s)
+    incl = s["budget_includes_mahr"] and s["persona"] == "GROOM"
+    wed_ids = {i["id"] for i in wedding_items(s)}
+    wed_agreed = sum(c["total"] for c in costs if c["item"] in wed_ids and not c["is_mahr"])
+    m = mahr_agreement(s)
+    confirmed = wed_agreed + (m["total"] if (m and incl) else 0)
+    wed_expected = sum(item_expected(i, costs) for i in wedding_items(s))
+    em = cur_expected_mahr(s) if s["persona"] == "GROOM" else 0
+    b = s["budget"]
+    alloc = sum(i["allocated"] or 0 for i in wedding_items(s))
+    return {
+        "budget.total": b,
+        "budget.confirmedCost": confirmed,
+        "budget.remaining": None if b is None else b - confirmed,
+        "expected.total": wed_expected + em,
+        "expected.budgetLeft": None if b is None else b - wed_expected - (em if incl else 0),
+        "budget.unallocated": None if b is None else b - alloc - (em if incl else 0),
+        "itemsOverAllocation": items_over_allocation(s),
+    }
+
+
+def current(s):
+    costs = live_costs(s)
+    out = {
+        "funding.availableCash": cash(s),
+        "funding.pledged": sum(x["amount"] for x in pledged_sources(s)),
+        "costs.total": sum(c["total"] for c in costs),
+        "costs.paid": paid_by_owner(s) + paid_by_others(s),
+        "paidByOwner": paid_by_owner(s),
+        "paidByOthers": paid_by_others(s),
+        "outstanding.total": sum(remainder(c) for c in costs),
+        "outstanding.owner": cur_outstanding_owner(s),
+        "outstanding.ownerMahr": cur_outstanding_owner_mahr(s),
+        "outstanding.others": on_others(s),
+        "loanDebt(D102)": cur_loan_debt(s),
+        "overdue": overdue(s),
+        "duplicateSuspects(D107 prompt)": duplicate_suspects(s, rules=("expense",)),
+    }
+    cov = cur_coverage(s)
+    out["coverage"] = cov
+    out.update(cur_budget(s))
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# Rule set TARGET v1  (TARGET_RULES.md as drafted; kept as `target_v1`)
+# --------------------------------------------------------------------------- #
+def tgt_mahr_split(s):
+    """D150 + TARGET owed_by_wedding: advance remainder (scheduled + undated) and deferred
+    remainder with its own due. G10: payments go to the advance first."""
+    m = mahr_agreement(s)
+    if not m or not is_owner(m) or s["persona"] != "GROOM":
+        return None
+    dfr = m.get("mahr_deferred") or {"amount": 0, "due": None}
+    advance = m["total"] - dfr["amount"]
+    paid = net_paid(m)
+    adv_rem = max(0, advance - paid)
+    def_rem = max(0, dfr["amount"] - max(0, paid - advance))
+    sched = open_schedules(m)
+    adv_undated = max(0, adv_rem - sum(a for _, a in sched))
+    return {"sched": sched, "adv_undated": adv_undated, "def_rem": def_rem, "def_due": dfr["due"]}
+
+
+def tgt_obligations(s):
+    """All OWNER obligations as (date|None, amount, kind). kind: sched | undated |
+    deferred | loan. None date = undated."""
+    t = s["today"]
+    ob = []
+    for c in live_costs(s):
+        if not is_owner(c) or c["is_mahr"]:
+            continue
+        ob += [(on_or_today(d, t), a, "sched") for d, a in open_schedules(c)]
+        if undated_remainder(c):
+            ob.append((None, undated_remainder(c), "undated"))
+    ms = tgt_mahr_split(s)
+    if ms:
+        ob += [(on_or_today(d, t), a, "sched") for d, a in ms["sched"]]
+        if ms["adv_undated"]:
+            ob.append((None, ms["adv_undated"], "undated"))
+        if ms["def_rem"]:
+            d = ms["def_due"]
+            ob.append((on_or_today(d, t) if d else None, ms["def_rem"], "deferred"))
+    ob += [(d, a, "loan") for d, a in loan_planned_events(s, t)]
+    return ob
+
+
+def owed_total(s):
+    """TARGET owed_total 'كل ما عليك': open remainder of OWNER agreements incl. the whole
+    mahr (advance + deferred) + PLANNED repayments of RECEIVED loans."""
+    return sum(a for _, a, _ in tgt_obligations(s))
+
+
+def owed_by_wedding(s):
+    """TARGET owed_by_wedding: schedules due ≤ wedding (overdue incl.) + undated ordinary
+    remainders + mahr advance remainder + deferred mahr ONLY if its due ≤ wedding + loan
+    repayments due ≤ wedding."""
+    w = s["wedding_date"]
+    tot = 0
+    for d, a, k in tgt_obligations(s):
+        if k == "undated":
+            tot += a
+        elif d is not None and d <= w:
+            tot += a
+    return tot
+
+
+def undated_deferred_mahr(s):
+    """TARGET: 'Undated deferred mahr: never in the walk; shown as its own line'."""
+    return sum(a for d, a, k in tgt_obligations(s) if k == "deferred" and d is None)
+
+
+def tgt_walk_events(s):
+    """TARGET walk: obligations on their date, overdue = today, undated ordinary remainders
+    'after the last dated item but ≤ wedding' (= end of the wedding day); undated deferred
+    mahr never walked."""
+    w = s["wedding_date"]
+    ev = []
+    for d, a, k in tgt_obligations(s):
+        if k == "undated":
+            ev.append((w, -a))
+        elif d is not None:
+            ev.append((d, -a))
+    return ev
+
+
+def tgt_verdict(s):
+    """TARGET verdict / verdict_if_pledges / verdict word.
+    A = through the wedding date, B = through all dated obligations. Pledge walk adds each
+    pledge dated ≥ today (and, G9, the repayments of a counted pledged loan).
+    Word: none without sources; NOTHING_DUE if owed_by_wedding = 0; COVERED if deepest_A ≥ 0;
+    COVERED_IF_PLEDGES if the pledge walk's deepest_A ≥ 0; SHORT otherwise."""
+    if not s["sources"]:
+        return {"verdict": None}
+    w = s["wedding_date"]
+    start = cash(s)
+    ev = tgt_walk_events(s)
+    ins, reps, ignored = pledge_events(s)
+    a = walk(start, ev, horizon=w)
+    b = walk(start, ev)
+    pa = walk(start, ev + ins + reps, horizon=w)
+    pb = walk(start, ev + ins + reps)
+    if owed_by_wedding(s) == 0:
+        word = "NOTHING_DUE"
+    elif a[0] >= 0:
+        word = "COVERED"
+    elif pa[0] >= 0:
+        word = "COVERED_IF_PLEDGES"
+    else:
+        word = "SHORT"
+    return {
+        "verdict": word,
+        "deepest_A": a[0], "first_short_date_A": a[1],
+        "deepest_B": b[0], "first_short_date_B": b[1],
+        "pledge_deepest_A": pa[0], "pledge_first_short_date_A": pa[1],
+        "pledge_deepest_B": pb[0],
+        "shortfall": -a[0],
+        "first_short_date": a[1],
+        "shortfall_if_pledges": -pa[0] if -pa[0] > 0 else 0,
+        "after_wedding_shortfall": -b[0] if b[0] < a[0] else 0,
+        "pledges_counted": [x["id"] for x in pledged_sources(s)
+                            if x["date"] is not None and x["date"] >= s["today"]],
+        "pledges_not_counted": ignored,
+    }
+
+
+def mahr_total_known(s):
+    m = mahr_agreement(s)
+    return m["total"] if m else None
+
+
+def marriage_budget(s):
+    """TARGET: 'groom: if includes_mahr → entered budget; else entered + mahr total (mahr
+    unknown → unknown)'. Bride: not defined -> entered (her mahr is no cost) (C-F)."""
+    b = s["budget"]
+    if b is None:
+        return None
+    if s["persona"] != "GROOM" or s["budget_includes_mahr"]:
+        return b
+    mt = mahr_total_known(s)
+    return None if mt is None else b + mt
+
+
+def prep_budget(s):
+    """TARGET: 'groom: if includes_mahr → entered − mahr total (unknown → unknown,
+    "تُعرف بعد تحديد المهر"); else entered. Bride: entered'."""
+    b = s["budget"]
+    if b is None:
+        return None
+    if s["persona"] == "GROOM" and s["budget_includes_mahr"]:
+        mt = mahr_total_known(s)
+        return None if mt is None else b - mt
+    return b
+
+
+def prep_expected(s, owner_only=False):
+    """TARGET prep_expected: Σ item expected of WEDDING items (Q5: both variants)."""
+    costs = live_costs(s)
+    return sum(item_expected(i, costs, owner_only) for i in wedding_items(s))
+
+
+def unallocated(s):
+    """TARGET: 'unallocated = prep_budget − Σ allocations'."""
+    pb = prep_budget(s)
+    return None if pb is None else pb - sum(i["allocated"] or 0 for i in wedding_items(s))
+
+
+def target_v1(s):
+    pb = prep_budget(s)
+    pe_all, pe_own = prep_expected(s), prep_expected(s, owner_only=True)
+    out = {
+        "cash": cash(s),
+        "pledged": sum(x["amount"] for x in pledged_sources(s)),
+        "pledged_list": [[x["id"], x["amount"], x["date"] or "بلا موعد"] for x in pledged_sources(s)],
+        "owed_total": owed_total(s),
+        "owed_by_wedding": owed_by_wedding(s),
+        "owed_after_wedding": owed_total(s) - owed_by_wedding(s),
+        "undated_deferred_mahr": undated_deferred_mahr(s),
+        "overdue": overdue(s),
+    }
+    out.update(tgt_verdict(s))
+    out.update({
+        "marriage_budget": marriage_budget(s),
+        "prep_budget": pb,
+        "prep_expected_all": pe_all,
+        "prep_expected_owner": pe_own,
+        "prep_left_all": None if pb is None else pb - pe_all,
+        "prep_left_owner": None if pb is None else pb - pe_own,
+        "unallocated": unallocated(s),
+        "items_over_allocation": items_over_allocation(s),
+        "paid_by_owner": paid_by_owner(s),
+        "paid_by_others": paid_by_others(s),
+        "on_others": on_others(s),
+        "duplicate_suspects": duplicate_suspects(s),
+        "diag_cash_before_floor": cash_raw(s),
+    })
+    if s.get("roles"):
+        out["views"] = {"VIEW_ONLY_NO_MONEY": "no money figure at all (financial data private)",
+                        "OWNER_HIDDEN": "same figures as computed, rendered hidden"}
+    return out
+
+
+
+
+# --------------------------------------------------------------------------- #
+# Rule set TARGET v2  (TARGET_RULES.md + the lead's resolutions, CHALLENGES.md §E)
+# --------------------------------------------------------------------------- #
+BEFORE_WEDDING = "BEFORE_WEDDING"  # first short point is an undated by-wedding line (T4)
+
+
+def v2_same_money_moves(s):
+    """T7: a flagged pair answered «نفس المال» = the money passed through the owner's hands:
+    that payment counts as the OWNER's payment (reduces cash), not the family's.
+    The answer sits on the received source: source['same_money_answer'] in SAME|OTHER|None.
+    Returns (amount moved family->owner, list of {pair, answer})."""
+    from datetime import date
+    moved, flags = 0, []
+    for x in received(s):
+        if x["kind"] not in ("FAMILY_SUPPORT", "GIFT") or x["date"] is None:
+            continue
+        for c in live_costs(s):
+            if is_owner(c) or c["payer_name"] != x["name"]:  # contact match (name = contact id)
+                continue
+            for p in c["payments"]:
+                if p["type"] != "PAYMENT" or p["amount"] != x["amount"]:
+                    continue
+                if abs((date.fromisoformat(p["date"]) - date.fromisoformat(x["date"])).days) <= 3:
+                    ans = x.get("same_money_answer")
+                    flags.append({"pair": f"source:{x['id']}~payment:{c['id']}@{p['date']}",
+                                  "answer": ans, "shown": ans is None})
+                    if ans == "SAME":
+                        moved += p["amount"]
+    return moved, flags
+
+
+def v2_paid_by_owner(s):
+    """paid_by_owner (دفعت) on LIVE agreements + payments re-attributed by a SAME answer (T7)."""
+    return paid_by_owner(s) + v2_same_money_moves(s)[0]
+
+
+def v2_paid_by_others(s):
+    """paid_by_others (دفع عنك غيرك) − payments re-attributed to the owner (T7)."""
+    return paid_by_others(s) - v2_same_money_moves(s)[0]
+
+
+def v2_paid_on_cancelled(s):
+    """T12: net payments on CANCELLED OWNER agreements — they left the pocket."""
+    return sum(net_paid(c) for c in s["costs"] if c["status"] == "CANCELLED" and is_owner(c))
+
+
+def v2_cash_raw(s):
+    """cash before the D104 floor: received − owner payments (LIVE + cancelled, T12; + SAME
+    re-attributions, T7) − PAID loan repayments."""
+    return (sum(x["amount"] for x in received(s)) - v2_paid_by_owner(s)
+            - v2_paid_on_cancelled(s) - loan_repaid(s))
+
+
+def v2_cash(s):
+    """cash «معك الآن» = max(0, raw) (D104)."""
+    return max(0, v2_cash_raw(s))
+
+
+def v2_unrecorded_spend(s):
+    """T13: unrecorded_spend = max(0, −raw cash): payments recorded beyond recorded money."""
+    return max(0, -v2_cash_raw(s))
+
+
+def v2_mahr_split(s):
+    """T15: payments go to the advance first; open schedules belong to the advance unless a
+    schedule is marked deferred (schedule['deferred'] is True)."""
+    m = mahr_agreement(s)
+    if not m or not is_owner(m) or s["persona"] != "GROOM":
+        return None
+    dfr = m.get("mahr_deferred") or {"amount": 0, "due": None}
+    advance = m["total"] - dfr["amount"]
+    paid = net_paid(m)
+    adv_rem = max(0, advance - paid)
+    def_rem = max(0, dfr["amount"] - max(0, paid - advance))
+    pend = [x for x in m["schedules"] if x["status"] == "PENDING"]
+    adv_sched = [(x["due"], x["amount"]) for x in pend if not x.get("deferred")]
+    def_sched = [(x["due"], x["amount"]) for x in pend if x.get("deferred")]
+    return {"adv_sched": adv_sched,
+            "adv_undated": max(0, adv_rem - sum(a for _, a in adv_sched)),
+            "def_sched": def_sched,
+            "def_rest": max(0, def_rem - sum(a for _, a in def_sched)),
+            "def_due": dfr["due"]}
+
+
+def v2_agreement_obligations(s):
+    """OWNER agreement obligations (T1: agreements only, incl. the whole mahr).
+    (date|None, amount, kind) kind: sched | undated | deferred."""
+    t = s["today"]
+    ob = []
+    for c in live_costs(s):
+        if not is_owner(c) or c["is_mahr"]:
+            continue
+        ob += [(on_or_today(d, t), a, "sched") for d, a in open_schedules(c)]
+        if undated_remainder(c):
+            ob.append((None, undated_remainder(c), "undated"))
+    ms = v2_mahr_split(s)
+    if ms:
+        ob += [(on_or_today(d, t), a, "sched") for d, a in ms["adv_sched"]]
+        if ms["adv_undated"]:
+            ob.append((None, ms["adv_undated"], "undated"))
+        ob += [(on_or_today(d, t), a, "deferred") for d, a in ms["def_sched"]]
+        if ms["def_rest"]:
+            d = ms["def_due"]
+            ob.append((on_or_today(d, t) if d else None, ms["def_rest"], "deferred"))
+    return ob
+
+
+def v2_owed_total(s):
+    """T1/T2 «كل ما عليك» = open remainder of OWNER agreements incl. the whole mahr (advance +
+    deferred, dated or not). Loans are NOT added (D102)."""
+    return sum(a for _, a, _ in v2_agreement_obligations(s))
+
+
+def v2_owed_by_wedding(s):
+    """T2 «عليك حتى العرس»: schedules due ≤ wedding (overdue incl.) + undated ordinary and
+    mahr-advance remainders + deferred mahr dated ≤ wedding. Loans not included (T1)."""
+    w = s["wedding_date"]
+    return sum(a for d, a, k in v2_agreement_obligations(s)
+               if k == "undated" or (d is not None and d <= w))
+
+
+def v2_owed_after_parts(s):
+    """T2/T20 breakdown of owed_after_wedding: undated deferred mahr, dated deferred after the
+    wedding, agreement schedules after the wedding."""
+    w = s["wedding_date"]
+    parts = {"deferred_mahr_undated": 0, "deferred_mahr_after_wedding": 0, "schedules_after_wedding": 0}
+    for d, a, k in v2_agreement_obligations(s):
+        if k == "deferred" and d is None:
+            parts["deferred_mahr_undated"] += a
+        elif k == "deferred" and d > w:
+            parts["deferred_mahr_after_wedding"] += a
+        elif k == "sched" and d > w:
+            parts["schedules_after_wedding"] += a
+    return parts
+
+
+def v2_loan_parts(s):
+    """T1 loan_debt = PLANNED repayments of RECEIVED loans + unplanned remainder
+    (amount − PAID − PLANNED, floor 0) per received loan."""
+    planned, unplanned = 0, 0
+    for x in received(s):
+        if x["kind"] != "LOAN":
+            continue
+        p = sum(r["amount"] for r in x["repayments"] if r["status"] == "PAID")
+        q = sum(r["amount"] for r in x["repayments"] if r["status"] == "PLANNED")
+        planned += q
+        unplanned += max(0, x["amount"] - p - q)
+    return planned, unplanned
+
+
+def v2_loan_debt(s):
+    return sum(v2_loan_parts(s))
+
+
+def v2_overdue_all(s):
+    """T14: overdue of every payer, with the payer."""
+    t = s["today"]
+    rows = []
+    for c in live_costs(s):
+        for d, a in open_schedules(c):
+            if d < t:
+                rows.append({"agreement": c["id"], "payer": c["payer"] if is_owner(c) else
+                             f"{c['payer']}:{c['payer_name']}", "due": d, "amount": a})
+    return sum(r["amount"] for r in rows), rows
+
+
+# Walk stages inside one day (T16 + T4): outflows, then inflows, then the end-of-wedding-day
+# undated lines. UNDATED (horizon B only) comes after the last dated day.
+OUT, IN, END_OF_WEDDING = 0, 1, 2
+
+
+def v2_walk(start, events, horizon=None):
+    """T16: on one day, outflows BEFORE inflows (conservative); T4: undated by-wedding lines at
+    the end of the wedding day; unplanned loan remainder (date UNDATED) after the last dated item.
+    events: (date, stage, delta). Returns deepest, first_short_date, date_of_deepest."""
+    buckets = {}
+    for d, st, delta in events:
+        if horizon is not None and (d == UNDATED or d > horizon):
+            continue
+        buckets[(d, st)] = buckets.get((d, st), 0) + delta
+    dated = sorted(k for k in buckets if k[0] != UNDATED)
+    order = dated + [k for k in buckets if k[0] == UNDATED]
+    bal, lowest, low_at, first = start, start, None, None
+    for d, st in order:
+        bal += buckets[(d, st)]
+        label = UNDATED if d == UNDATED else (BEFORE_WEDDING if st == END_OF_WEDDING else d)
+        if bal < lowest:
+            lowest, low_at = bal, label
+        if bal < 0 and first is None:
+            first = label
+    return min(0, lowest), first, (low_at if lowest < 0 else None)
+
+
+def v2_events(s):
+    """Present-money walk events: agreement obligations (undated → end of wedding day; undated
+    deferred mahr never), PLANNED loan repayments on their dates, unplanned loan remainder
+    UNDATED (horizon B only)."""
+    w = s["wedding_date"]
+    ev = []
+    for d, a, k in v2_agreement_obligations(s):
+        if k == "undated":
+            ev.append((w, END_OF_WEDDING, -a))
+        elif d is not None:
+            ev.append((d, OUT, -a))
+    ev += [(d, OUT, -a) for d, a in loan_planned_events(s, s["today"])]
+    unplanned = v2_loan_parts(s)[1]
+    if unplanned:
+        ev.append((UNDATED, OUT, -unplanned))
+    return ev
+
+
+def v2_pledge_events(s):
+    """T5 (as v1): pledges dated ≥ today as inflows; a counted pledged loan's PLANNED
+    repayments as outflows."""
+    ins, reps, ignored = pledge_events(s)
+    return ([(d, IN, a) for d, a in ins] + [(d, OUT, a) for d, a in reps]), ignored
+
+
+def v2_verdict(s):
+    """Verdict v2: none without sources; NOTHING_DUE when owed_total = 0 and loan_debt = 0 (T6);
+    NOTHING_DUE_BY_WEDDING when owed_by_wedding = 0; COVERED if deepest_A ≥ 0;
+    COVERED_IF_PLEDGES if the pledge walk's deepest_A ≥ 0; SHORT otherwise.
+    shortfall = −deepest_A, said with SHORT and COVERED_IF_PLEDGES (T3).
+    after_wedding_shortfall = −deepest_B only if deepest_B < deepest_A, dated at deepest_B (T8)."""
+    if not s["sources"]:
+        return {"verdict": None}
+    w = s["wedding_date"]
+    start = v2_cash(s)
+    ev = v2_events(s)
+    pev, ignored = v2_pledge_events(s)
+    a = v2_walk(start, ev, horizon=w)
+    b = v2_walk(start, ev)
+    pa = v2_walk(start, ev + pev, horizon=w)
+    if v2_owed_total(s) == 0 and v2_loan_debt(s) == 0:
+        word = "NOTHING_DUE"
+    elif v2_owed_by_wedding(s) == 0:
+        word = "NOTHING_DUE_BY_WEDDING"
+    elif a[0] >= 0:
+        word = "COVERED"
+    elif pa[0] >= 0:
+        word = "COVERED_IF_PLEDGES"
+    else:
+        word = "SHORT"
+    said = word in ("SHORT", "COVERED_IF_PLEDGES")
+    after = b[0] < a[0]
+    return {
+        "verdict": word,
+        "deepest_A": a[0], "first_short_date_A": a[1],
+        "deepest_B": b[0], "first_short_date_B": b[1],
+        "pledge_deepest_A": pa[0],
+        "shortfall": -a[0] if said else 0,
+        "first_short_date": a[1] if said else None,
+        "shortfall_if_pledges": -pa[0] if word == "SHORT" else 0,
+        "after_wedding_shortfall": -b[0] if after else 0,
+        "after_wedding_shortfall_date": b[2] if after else None,
+        "pledges_counted": [x["id"] for x in pledged_sources(s)
+                            if x["date"] is not None and x["date"] >= s["today"]],
+        "pledges_not_counted": ignored,
+    }
+
+
+def v2_marriage_budget(s):
+    """T10: groom — unknown when there is no mahr agreement; includes_mahr → entered;
+    else entered + mahr total. Bride: entered."""
+    b = s["budget"]
+    if b is None:
+        return None
+    if s["persona"] != "GROOM":
+        return b
+    mt = mahr_total_known(s)
+    if mt is None:
+        return None
+    return b if s["budget_includes_mahr"] else b + mt
+
+
+def v2_whole_beside_part(s):
+    """T18: items where a WHOLE agreement sits next to PART agreements/expenses."""
+    out = []
+    for i in wedding_items(s):
+        mine = [c for c in live_costs(s) if c["item"] == i["id"]]
+        whole = any(c["entry_kind"] != "EXPENSE" and c["cover"] == "WHOLE" for c in mine)
+        part = any(c["entry_kind"] == "EXPENSE" or c["cover"] == "PART" for c in mine)
+        if whole and part:
+            out.append(i["id"])
+    return out
+
+
+def target(s):
+    """Rule set TARGET v2."""
+    pb = prep_budget(s)  # unchanged (bride/groom-excluded → entered; included → entered − mahr)
+    pe, pe_own = prep_expected(s), prep_expected(s, owner_only=True)
+    ov_all, ov_rows = v2_overdue_all(s)
+    planned, unplanned = v2_loan_parts(s)
+    ot, obw = v2_owed_total(s), v2_owed_by_wedding(s)
+    out = {
+        "cash": v2_cash(s),
+        "unrecorded_spend": v2_unrecorded_spend(s),
+        "pledged": sum(x["amount"] for x in pledged_sources(s)),
+        "pledged_list": [[x["id"], x["amount"], x["date"] or "بلا موعد"] for x in pledged_sources(s)],
+        "owed_total": ot,
+        "owed_by_wedding": obw,
+        "owed_after_wedding": ot - obw,
+        "owed_after_wedding_parts": v2_owed_after_parts(s),
+        "loan_debt": planned + unplanned,
+        "loan_debt_parts": {"planned": planned, "unplanned": unplanned},
+        "overdue": overdue(s),
+        "overdue_all": ov_all,
+        "overdue_rows": ov_rows,
+    }
+    out.update(v2_verdict(s))
+    out.update({
+        "marriage_budget": v2_marriage_budget(s),
+        "prep_budget": pb,
+        "prep_expected": pe,
+        "prep_expected_owner": pe_own,
+        "prep_left": None if pb is None else pb - pe,
+        "prep_left_owner": None if pb is None else pb - pe_own,
+        "unallocated": unallocated(s),
+        "items_over_allocation": items_over_allocation(s),
+        "whole_beside_part": v2_whole_beside_part(s),
+        "paid_by_owner": v2_paid_by_owner(s),
+        "paid_by_others": v2_paid_by_others(s),
+        "paid_on_cancelled": v2_paid_on_cancelled(s),
+        "on_others": on_others(s),
+        "duplicate_suspects": v2_same_money_moves(s)[1]
+        + [{"pair": p, "answer": None, "shown": True}
+           for p in duplicate_suspects(s, rules=("same_day_payment", "expense"))],
+    })
+    if s.get("roles"):
+        out["views"] = {"VIEW_ONLY_NO_MONEY": "no money figure at all (financial data private)",
+                        "OWNER_HIDDEN": "same figures as computed, rendered hidden"}
+    return out
+
+
+# --------------------------------------------------------------------------- #
+def fmt(v):
+    if v is None:
+        return "-"
+    if isinstance(v, int):
+        return f"{v:,}"
+    return str(v)
+
+
+def variants(data):
+    """Scenario variants the lead asked for. S8b@SAME: the father's 500,000 answered «نفس المال»."""
+    import copy
+    out = []
+    for s in data["scenarios"]:
+        out.append(s)
+        if s["id"] == "S8b":
+            v = copy.deepcopy(s)
+            v["id"] = "S8b@SAME"
+            for x in v["sources"]:
+                if x["id"] == "dad":
+                    x["same_money_answer"] = "SAME"
+            out.append(v)
+    return out
+
+
+def main():
+    data = json.load(open(SCEN, encoding="utf-8"))
+    result = {}
+    for s in variants(data):
+        result[s["id"]] = {"current": current(s), "target": target(s), "target_v1": target_v1(s)}
+    with open(os.path.join(HERE, "expected.json"), "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, indent=1, sort_keys=False)
+    for sid, r in result.items():
+        c, t, t1 = r["current"], r["target"], r["target_v1"]
+        cov = c["coverage"] or {}
+        print(f"== {sid}")
+        print(f"  CUR cash={fmt(c['funding.availableCash'])} out.owner={fmt(c['outstanding.owner'])}"
+              f" verdict={fmt(cov.get('coverage.verdict'))} shortfall={fmt(cov.get('funding.shortfall'))}"
+              f" first={fmt(cov.get('firstShortDate'))} expLeft={fmt(c['expected.budgetLeft'])}")
+        print(f"  V1  cash={fmt(t1['cash'])} owed_total={fmt(t1['owed_total'])} by_wed={fmt(t1['owed_by_wedding'])}"
+              f" verdict={fmt(t1.get('verdict'))} shortfall={fmt(t1.get('shortfall'))}"
+              f" first={fmt(t1.get('first_short_date'))} ifP={fmt(t1.get('shortfall_if_pledges'))}"
+              f" afterWed={fmt(t1.get('after_wedding_shortfall'))}")
+        print(f"  V2  cash={fmt(t['cash'])} unrec={fmt(t['unrecorded_spend'])} owed_total={fmt(t['owed_total'])}"
+              f" by_wed={fmt(t['owed_by_wedding'])} after={fmt(t['owed_after_wedding'])}"
+              f" loan_debt={fmt(t['loan_debt'])} overdue={fmt(t['overdue'])}/{fmt(t['overdue_all'])}"
+              f" verdict={fmt(t.get('verdict'))} shortfall={fmt(t.get('shortfall'))}"
+              f" first={fmt(t.get('first_short_date'))} ifP={fmt(t.get('shortfall_if_pledges'))}"
+              f" afterWed={fmt(t.get('after_wedding_shortfall'))}@{fmt(t.get('after_wedding_shortfall_date'))}")
+        print(f"      marriage={fmt(t['marriage_budget'])} prep={fmt(t['prep_budget'])}"
+              f" prepExp={fmt(t['prep_expected'])}/own {fmt(t['prep_expected_owner'])}"
+              f" prepLeft={fmt(t['prep_left'])}/own {fmt(t['prep_left_owner'])}"
+              f" unalloc={fmt(t['unallocated'])} over={t['items_over_allocation']}"
+              f" wholeBesidePart={t['whole_beside_part']} paidOwn={fmt(t['paid_by_owner'])}"
+              f" paidOth={fmt(t['paid_by_others'])} onOthers={fmt(t['on_others'])}"
+              f" dup={[(d['pair'], d['answer']) for d in t['duplicate_suspects']]}")
+
+
+if __name__ == "__main__":
+    main()

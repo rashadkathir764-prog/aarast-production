@@ -1,0 +1,14 @@
+# Server trace (Explore agent, verified file:line by it; key points)
+- Read path: GET money-summary → buildMoneySummaryInTransaction → readMoneyPicture (MP:44). Dashboard, assistant, export, PUT money-budget reuse it.
+- Paid recomputed from ledger (MP:74-85, PAYMENT +, REVERSAL −); WeddingCost.paidAmount column maintained separately by writers (service:361, 911-916, 1122-1143, 1709, 1785; mahr.repository:161; import:311) and used by cost list/schedule caps. Two sources of paid; no reconcile job.
+- inBudget (PLAN:190) ignores payer → budget.confirmedCost/remaining/expected.budgetLeft count FAMILY/OTHER agreements.
+- Two budget-left measures: budget.remaining (agreements) vs expected.budgetLeft (with estimates); per item remainingAllocation (allocated − confirmed) vs overBudget (expected > allocated).
+- Coverage (TL:494-536): late line moved to today; undated last; outflows before inflows same day; pledge LATE (< today) ignored; PLEDGED loan counted adds inflow + its repayments; LOAN_UNPLANNED = amount − repaid − planned (TL:244), undated.
+- funding.shortfall = withPledges.deepest only when SHORT (MP:282-289, TL:545).
+- SHARED payer counts 100% as owner money (payer-policy.ts:28-37) in outstanding.owner, coverage, funding.spent.
+- coverage.estimates.left counted as the owner's regardless of payer (PLAN:243).
+- No semantic duplicate guard on the server (createCost service:296-408, createPayment :872); only X-Client-Request-Id idempotency (idempotency.interceptor.ts) and row locks. Expense-twice guard is client-side only.
+- Permissions: canViewMoney to read (money-summary.service.ts:106); non-partner members get contributor scope (own costs only, budget null :112-133,184); funding/coverage/family owner-only (:191). privateToUserId per reader (MP:53-61).
+- paymentSchedules.next uses scheduleAmountDue, obligations use openScheduleAmounts → "next amount" can differ from the DUE line amount with several pending dates.
+- budget.count ignores includesMahr; funding.spent includes mahr while budget.paidByOwner uses inBudget.
+- Outstanding clamped in outstanding.*/obligations/family, unclamped in budget/costs/payers/item/mahr.remaining (latent; DB CHECK prevents overpay).

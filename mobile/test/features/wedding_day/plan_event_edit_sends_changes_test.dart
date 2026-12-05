@@ -154,6 +154,43 @@ void main() {
     expect(client.sent, isEmpty);
   });
 
+  // D181, release compatibility: the server before D181 refuses fields it
+  // does not know (forbidNonWhitelisted), so a new occasion with no pin
+  // must not name the coordinates, or the new app could not create one
+  // against it. With a pin the pair is sent.
+  test('a new occasion without a pin does not name the coordinates', () async {
+    final client = _Client();
+
+    await PlanEventsApi(client).create(
+      'plan-1',
+      PlanEventType.lunch,
+      const PlanEventDraft(placeLabel: 'الديوان', setsPlaceLinks: true),
+    );
+
+    final sent = client.sent.single.data as Map;
+    expect(client.sent.single.method, 'POST');
+    expect(sent['placeLabel'], 'الديوان');
+    expect(sent.containsKey('latitude'), isFalse);
+    expect(sent.containsKey('longitude'), isFalse);
+  });
+
+  test('a new occasion with a pin sends both coordinates', () async {
+    final client = _Client();
+
+    await PlanEventsApi(client).create(
+      'plan-1',
+      PlanEventType.lunch,
+      const PlanEventDraft(
+        pin: MapPin(15.36, 44.2067),
+        setsPlaceLinks: true,
+      ),
+    );
+
+    final sent = client.sent.single.data as Map;
+    expect(sent['latitude'], '15.36');
+    expect(sent['longitude'], '44.2067');
+  });
+
   test('a draft that does not say the place links never clears them', () {
     final draft = PlanEventDraft(placeLabel: 'الديوان');
     final json = draft.toJson(isMain: false);

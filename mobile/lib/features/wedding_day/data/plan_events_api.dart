@@ -61,8 +61,13 @@ class PlanEventDraft {
       if (setsPlaceLinks) ...{
         'mapUrl': text(mapUrl),
         'address': text(address),
-        'latitude': pin?.latitudeText,
-        'longitude': pin?.longitudeText,
+        // D181: named only with a pin. A server from before D181 refuses
+        // fields it does not know, so an occasion without one must still be
+        // creatable against it; taking a pin away is said by the edit.
+        if (pin case final pin?) ...{
+          'latitude': pin.latitudeText,
+          'longitude': pin.longitudeText,
+        },
       },
     };
   }
@@ -156,6 +161,12 @@ class PlanEventsApi {
       for (final entry in payload.entries)
         if (unsent || entry.value != held[entry.key]) entry.key: entry.value,
     };
+    // D181: a pin taken away is not in the draft's fields; the edit says
+    // it is gone.
+    if (draft.setsPlaceLinks && draft.pin == null && event.pin != null) {
+      changes['latitude'] = null;
+      changes['longitude'] = null;
+    }
     // D181: the two coordinates are one place; the server takes both or
     // neither, so moving the pin along one line still sends the pair.
     if (changes.containsKey('latitude') || changes.containsKey('longitude')) {

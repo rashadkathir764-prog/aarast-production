@@ -18,6 +18,8 @@ class PlanReadView {
     required this.guestsPending,
     required this.guestsDeclined,
     required this.bookings,
+    this.guestsUnanswered,
+    this.guestsNotTold,
   });
 
   factory PlanReadView.fromJson(Map<String, dynamic> json) {
@@ -40,6 +42,8 @@ class PlanReadView {
       guestsConfirmed: _int(guests['confirmed']),
       guestsPending: _int(guests['pending']),
       guestsDeclined: _int(guests['declined']),
+      guestsUnanswered: _intOrNull(guests['unanswered']),
+      guestsNotTold: _intOrNull(guests['notTold']),
       bookings: [
         for (final item in _list(bookings['items']))
           PlanReadBooking.fromJson(item),
@@ -54,8 +58,18 @@ class PlanReadView {
   final List<PlanReadGuest> guests;
   final int guestsTotal;
   final int guestsConfirmed;
+
+  /// Every guest without a reply, told or not.
   final int guestsPending;
   final int guestsDeclined;
+
+  /// NEW-969 (D116): of [guestsPending], those told of the wedding (of its
+  /// day as it is or an older one) and silent, as the owner's guests tab
+  /// counts «لم يردّوا». Null from a server or a kept copy without it.
+  final int? guestsUnanswered;
+
+  /// NEW-969 (D116): of [guestsPending], those never told: «بلا دعوة».
+  final int? guestsNotTold;
   final List<PlanReadBooking> bookings;
 }
 
@@ -217,3 +231,6 @@ List<Map<String, dynamic>> _list(Object? value) => [
 
 int _int(Object? value) =>
     value is num ? value.toInt() : int.tryParse('$value') ?? 0;
+
+int? _intOrNull(Object? value) =>
+    value is num ? value.toInt() : int.tryParse('${value ?? ''}');

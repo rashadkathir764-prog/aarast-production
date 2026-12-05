@@ -139,10 +139,6 @@ class _ParticipantGuestsScreenState extends State<ParticipantGuestsScreen> {
           children: [
             JourneyTabHeader(
               title: words.guests,
-              // D3 of the closing round: the reader does not see who an
-              // invitation reached, so a guest with no reply is «لم يؤكد
-              // بعد» (as the figures say), never «لم يردّ» of a guest nobody
-              // asked yet.
               // Rashad 2026-11-18 («كل المسارات»): the count of guests only;
               // the hero under it says who confirmed, 0 included, as the
               // owner's hero does.
@@ -163,10 +159,13 @@ class _ParticipantGuestsScreenState extends State<ParticipantGuestsScreen> {
 }
 
 /// The owner's guests hero for a reader (Rashad 2026-11-18): the confirmed
-/// as the big figure of all the guests, «كم سيحضر؟», who has not confirmed
-/// and who declined, and the share confirmed as the bar. D3 of the closing
-/// round: the reader does not see who an invitation reached, so a guest
-/// with no reply is «لم يؤكد بعد», never «لم يردّ».
+/// as the big figure of all the guests, «كم سيحضر؟», the rest under it, and
+/// the share confirmed as the bar. NEW-969: the rest are the owner's own
+/// counts and words, «لم يردّوا» (told and silent), «اعتذروا», «بلا دعوة»
+/// (never told), as the server counts the wedding (D116). A view without
+/// that split (an older server or the phone's kept copy) cannot tell the
+/// told from the never told, so it says «لم يؤكدوا بعد» of both (D3 of the
+/// closing round), never «لم يردّ» of a guest nobody asked.
 class _ReadGuestsHero extends StatelessWidget {
   const _ReadGuestsHero({required this.view, required this.words});
 
@@ -177,12 +176,22 @@ class _ReadGuestsHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final confirmed = view.guestsConfirmed;
     final total = view.guestsTotal;
-    final parts = [
-      if (view.guestsPending > 0)
-        '${view.guestsPending} ${words.notYetConfirmedOf(view.guestsPending)}',
-      if (view.guestsDeclined > 0)
-        '${view.guestsDeclined} ${words.declinedOf(view.guestsDeclined)}',
-    ];
+    final declined = view.guestsDeclined;
+    final unanswered = view.guestsUnanswered;
+    final notTold = view.guestsNotTold;
+    final parts = unanswered != null && notTold != null
+        ? [
+            // In the owner's order and words (_OccasionSummaryCard).
+            if (unanswered > 0) '$unanswered ${words.pendingOf(unanswered)}',
+            if (declined > 0) '$declined ${words.declinedOf(declined)}',
+            if (notTold > 0) '$notTold ${words.noInvitation}',
+          ]
+        : [
+            if (view.guestsPending > 0)
+              '${view.guestsPending} '
+                  '${words.notYetConfirmedOf(view.guestsPending)}',
+            if (declined > 0) '$declined ${words.declinedOf(declined)}',
+          ];
     return JourneyPlanHero(
       key: const ValueKey('participant-guests-hero'),
       figure: '$confirmed',

@@ -203,6 +203,7 @@ extension _DirectoryView on _ProviderMarketplaceScreenState {
     item,
     bridePlan: context.journeyProfile.isBride,
     now: appNow(),
+    wedding: context.journeyProfile.wedding,
     askedDay: provider.eventDate,
     budget: provider.budgetMatchIntent,
     // The phone's copy keeps the prices of the whole directory: inside a
@@ -572,7 +573,9 @@ class _LocationRow extends StatelessWidget {
           icon: LucideIcons.mapPin,
           color: context.accent.primary,
           soft: context.accent.primarySoft,
-          title: aarastText.providersLocationTitle,
+          title: aarastText.providersLocationTitle(
+            context.journeyProfile.wedding,
+          ),
           subtitle: aarastText.providersLocationBody(context.gender),
           subtitleMaxLines: 2,
           onTap: onTap,

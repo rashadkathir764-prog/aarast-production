@@ -414,44 +414,44 @@ abstract class AppText {
   /// A card's status line and the page's day line: the provider closed the plan's wedding day in his calendar (dayStatus CLOSED).
   ///
   /// In ar, this message translates to:
-  /// **'مغلق يوم عرسك'**
-  String get providersDayClosed;
+  /// **'{wedding, select, own{مغلق يوم عرسك} other{مغلق يوم العرس}}'**
+  String providersDayClosed(String wedding);
 
   /// Over the disabled «اطلب عرض سعر» on a provider's page when he closed the wedding day.
   ///
   /// In ar, this message translates to:
-  /// **'أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.'**
-  String get providersDayClosedReason;
+  /// **'{wedding, select, own{أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.} other{أغلق يوم العرس في تقويمه، فلا يستقبل طلبًا لهذا اليوم.}}'**
+  String providersDayClosedReason(String wedding);
 
   /// A card's status line and the page's day line: Aarast's confirmed bookings filled the provider's own daily number that day (dayStatus FULL).
   ///
   /// In ar, this message translates to:
-  /// **'محجوز يوم عرسك'**
-  String get providersDayFull;
+  /// **'{wedding, select, own{محجوز يوم عرسك} other{محجوز يوم العرس}}'**
+  String providersDayFull(String wedding);
 
   /// Over the disabled «اطلب عرض سعر» when Aarast's bookings filled his day.
   ///
   /// In ar, this message translates to:
-  /// **'امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.'**
-  String get providersDayFullReason;
+  /// **'{wedding, select, own{امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.} other{امتلأ يوم العرس بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.}}'**
+  String providersDayFullReason(String wedding);
 
   /// The page's day line when nothing is known of the wedding day in his calendar (never «free»).
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه في الطلب} other{لا نعرف تقويمه ليوم عرسك، اسأله في الطلب}}'**
-  String providersDayUnknown(String gender);
+  /// **'{wedding, select, own{{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه في الطلب} other{لا نعرف تقويمه ليوم عرسك، اسأله في الطلب}}} other{{gender, select, female{لا نعرف تقويمه ليوم العرس، اسأليه في الطلب} other{لا نعرف تقويمه ليوم العرس، اسأله في الطلب}}}}'**
+  String providersDayUnknown(String wedding, String gender);
 
   /// The same for a listing its owner has not claimed: it takes no request, so the day is asked on the phone.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم عرسك، اسأله حين تتصل به}}'**
-  String providersDayUnknownCall(String gender);
+  /// **'{wedding, select, own{{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم عرسك، اسأله حين تتصل به}}} other{{gender, select, female{لا نعرف تقويمه ليوم العرس، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم العرس، اسأله حين تتصل به}}}}'**
+  String providersDayUnknownCall(String wedding, String gender);
 
-  /// A card's status line and the page's day line when the reader's own confirmed booking holds the provider on the plan's wedding day: said as theirs, in the good colour, instead of «محجوز يوم عرسك» (the day's count includes their booking). Unvocalised «لك» reads for him and for her.
+  /// A card's status line and the page's day line when the reader's own confirmed booking holds the provider on the plan's wedding day: said as theirs, in the good colour, instead of «محجوز يوم عرسك» (the day's count includes their booking). Unvocalised «لك» reads for him and for her. A participant booked him for the plan, not for himself: «محجوز للخطة».
   ///
   /// In ar, this message translates to:
-  /// **'محجوز لك يوم عرسك'**
-  String get providersDayYours;
+  /// **'{wedding, select, own{محجوز لك يوم عرسك} other{محجوز للخطة يوم العرس}}'**
+  String providersDayYours(String wedding);
 
   /// A provider's page that could not be read, with no copy on the phone.
   ///
@@ -594,14 +594,14 @@ abstract class AppText {
   /// Switch in the filter sheet, only with a wedding day still to come: leaves out those known to take nothing that day.
   ///
   /// In ar, this message translates to:
-  /// **'إخفاء المحجوزين يوم عرسك'**
-  String get providersFilterHideBusy;
+  /// **'{wedding, select, own{إخفاء المحجوزين يوم عرسك} other{إخفاء المحجوزين يوم العرس}}'**
+  String providersFilterHideBusy(String wedding);
 
   /// Line under the hide-busy switch: what it hides, and that the rest are not known to be free.
   ///
   /// In ar, this message translates to:
-  /// **'نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.'**
-  String get providersFilterHideBusyHelp;
+  /// **'{wedding, select, own{نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.} other{نخفي من أغلق يوم العرس أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.}}'**
+  String providersFilterHideBusyHelp(String wedding);
 
   /// Line under providersFilterMissTitle.
   ///
@@ -654,8 +654,8 @@ abstract class AppText {
   /// Status line beside the title when the tab is the directory alone (no plan or no account yet).
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{ابحثي عن مزوّدي عرسك} other{ابحث عن مزوّدي عرسك}}'**
-  String providersHeaderBrowse(String gender);
+  /// **'{wedding, select, own{{gender, select, female{ابحثي عن مزوّدي عرسك} other{ابحث عن مزوّدي عرسك}}} other{{gender, select, female{ابحثي عن مزوّدي العرس} other{ابحث عن مزوّدي العرس}}}}'**
+  String providersHeaderBrowse(String wedding, String gender);
 
   /// Status line beside the tab's title while the plan's requests are still being read.
   ///
@@ -720,8 +720,8 @@ abstract class AppText {
   /// Row above the list when the plan's place is incomplete: opens the plan's details.
   ///
   /// In ar, this message translates to:
-  /// **'أين عرسك؟'**
-  String get providersLocationTitle;
+  /// **'{wedding, select, own{أين عرسك؟} other{أين العرس؟}}'**
+  String providersLocationTitle(String wedding);
 
   /// Toast when the phone could not open the map.
   ///

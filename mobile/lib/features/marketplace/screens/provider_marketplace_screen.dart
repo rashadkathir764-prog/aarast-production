@@ -360,7 +360,10 @@ class _ProviderMarketplaceScreenState extends State<ProviderMarketplaceScreen> {
                 ? aarastText.providersHeaderNothingAsked(gender)
                 : planMode
                 ? _boardStatus(board)
-                : aarastText.providersHeaderBrowse(gender),
+                : aarastText.providersHeaderBrowse(
+                    context.journeyProfile.wedding,
+                    gender,
+                  ),
             onStatusTap:
                 !quiet &&
                     planMode &&

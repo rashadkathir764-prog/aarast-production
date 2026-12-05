@@ -107,6 +107,7 @@ Future<void> _pump(
                   provider,
                   bridePlan: false,
                   now: _now,
+                  wedding: 'own',
                   askedDay: askedDay,
                 ),
                 isFavorite: false,
@@ -200,19 +201,25 @@ void main() {
   // D131: the plan's wedding day, said on the row only with proof.
   testWidgets('a row says the wedding day only when he is known not to take '
       'it, never that he is free', (tester) async {
+    String? line(DateTime? day, ProviderDayStatus? status) =>
+        providerDayLine(day, status, now: _now, wedding: 'own');
+    expect(line(_day, ProviderDayStatus.full), 'محجوز يوم عرسك');
+    expect(line(_day, ProviderDayStatus.closed), 'مغلق يوم عرسك');
+    expect(line(_day, null), isNull);
+    expect(line(null, ProviderDayStatus.full), isNull);
+    // NEW-968: a participant reads the plan's day, not «your wedding».
     expect(
-      providerDayLine(_day, ProviderDayStatus.full, now: _now),
-      aarastText.providersDayFull,
+      providerDayLine(
+        _day,
+        ProviderDayStatus.full,
+        now: _now,
+        wedding: 'other',
+      ),
+      'محجوز يوم العرس',
     );
-    expect(
-      providerDayLine(_day, ProviderDayStatus.closed, now: _now),
-      aarastText.providersDayClosed,
-    );
-    expect(providerDayLine(_day, null, now: _now), isNull);
-    expect(providerDayLine(null, ProviderDayStatus.full, now: _now), isNull);
 
     await _pump(tester, _provider(day: ProviderDayStatus.full), askedDay: _day);
-    expect(find.text(aarastText.providersDayFull), findsOneWidget);
+    expect(find.text(aarastText.providersDayFull('own')), findsOneWidget);
     expect(find.byKey(const Key('provider-card-status')), findsOneWidget);
     expect(tester.takeException(), isNull);
 
@@ -229,6 +236,7 @@ void main() {
       _provider(minPrice: price),
       bridePlan: false,
       now: _now,
+      wedding: 'own',
       budget: const ProviderBudgetMatchIntent(
         budgetCategoryName: 'القاعة',
         allocatedAmount: '1000000',
@@ -249,18 +257,24 @@ void main() {
   // «محجوز يوم عرسك» in the danger's colour, as if someone else took it. The
   // day's count holds her own booking.
   test('a provider the reader booked for the day is said as theirs', () {
-    ProviderStatusLine? status({required bool mine, DateTime? day}) =>
-        providerCardFacts(
-          _provider(day: ProviderDayStatus.full),
-          bridePlan: true,
-          now: _now,
-          askedDay: day ?? _day,
-          bookedByReader: mine,
-        ).status;
+    ProviderStatusLine? status({
+      required bool mine,
+      DateTime? day,
+      String wedding = 'own',
+    }) => providerCardFacts(
+      _provider(day: ProviderDayStatus.full),
+      bridePlan: true,
+      now: _now,
+      wedding: wedding,
+      askedDay: day ?? _day,
+      bookedByReader: mine,
+    ).status;
 
-    expect(status(mine: true)!.text, aarastText.providersDayYours);
+    expect(status(mine: true)!.text, 'محجوز لك يوم عرسك');
     expect(status(mine: true)!.color, AarastV3Color.mint);
-    expect(status(mine: false)!.text, aarastText.providersDayFull);
+    // NEW-968: a participant booked him for the plan, on the plan's day.
+    expect(status(mine: true, wedding: 'other')!.text, 'محجوز للخطة يوم العرس');
+    expect(status(mine: false)!.text, aarastText.providersDayFull('own'));
     expect(status(mine: false)!.color, AarastV3Color.danger);
     // A day already past says nothing of the calendar, theirs or not.
     final past = _now.subtract(const Duration(days: 3));

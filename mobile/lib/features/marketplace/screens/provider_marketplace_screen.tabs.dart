@@ -553,6 +553,7 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
       provider,
       bridePlan: context.journeyProfile.isBride,
       now: appNow(),
+      wedding: context.journeyProfile.wedding,
       askedDay: marketplace.eventDate,
       span: price.span,
       priceKnown: price.known,

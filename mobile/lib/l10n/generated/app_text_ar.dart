@@ -273,39 +273,84 @@ class AppTextAr extends AppText {
   }
 
   @override
-  String get providersDayClosed => 'مغلق يوم عرسك';
+  String providersDayClosed(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'مغلق يوم عرسك',
+      'other': 'مغلق يوم العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get providersDayClosedReason =>
-      'أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.';
+  String providersDayClosedReason(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.',
+      'other': 'أغلق يوم العرس في تقويمه، فلا يستقبل طلبًا لهذا اليوم.',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get providersDayFull => 'محجوز يوم عرسك';
+  String providersDayFull(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'محجوز يوم عرسك',
+      'other': 'محجوز يوم العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get providersDayFullReason =>
-      'امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.';
+  String providersDayFullReason(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.',
+      'other':
+          'امتلأ يوم العرس بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String providersDayUnknown(String gender) {
+  String providersDayUnknown(String wedding, String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'لا نعرف تقويمه ليوم عرسك، اسأليه في الطلب',
       'other': 'لا نعرف تقويمه ليوم عرسك، اسأله في الطلب',
     });
-    return '$_temp0';
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'لا نعرف تقويمه ليوم العرس، اسأليه في الطلب',
+      'other': 'لا نعرف تقويمه ليوم العرس، اسأله في الطلب',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
   }
 
   @override
-  String providersDayUnknownCall(String gender) {
+  String providersDayUnknownCall(String wedding, String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'لا نعرف تقويمه ليوم عرسك، اسأليه حين تتصلين به',
       'other': 'لا نعرف تقويمه ليوم عرسك، اسأله حين تتصل به',
     });
-    return '$_temp0';
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'لا نعرف تقويمه ليوم العرس، اسأليه حين تتصلين به',
+      'other': 'لا نعرف تقويمه ليوم العرس، اسأله حين تتصل به',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
   }
 
   @override
-  String get providersDayYours => 'محجوز لك يوم عرسك';
+  String providersDayYours(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'محجوز لك يوم عرسك',
+      'other': 'محجوز للخطة يوم العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get providersDetailsErrorTitle => 'لم تصل صفحة المزوّد';
@@ -401,11 +446,24 @@ class AppTextAr extends AppText {
   String get providersFilterCounting => 'نحسب…';
 
   @override
-  String get providersFilterHideBusy => 'إخفاء المحجوزين يوم عرسك';
+  String providersFilterHideBusy(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'إخفاء المحجوزين يوم عرسك',
+      'other': 'إخفاء المحجوزين يوم العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get providersFilterHideBusyHelp =>
-      'نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.';
+  String providersFilterHideBusyHelp(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own':
+          'نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.',
+      'other':
+          'نخفي من أغلق يوم العرس أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String providersFilterMissBody(String gender) {
@@ -462,12 +520,20 @@ class AppTextAr extends AppText {
   String get providersHeaderBookings => 'الحجوزات';
 
   @override
-  String providersHeaderBrowse(String gender) {
+  String providersHeaderBrowse(String wedding, String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'ابحثي عن مزوّدي عرسك',
       'other': 'ابحث عن مزوّدي عرسك',
     });
-    return '$_temp0';
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'ابحثي عن مزوّدي العرس',
+      'other': 'ابحث عن مزوّدي العرس',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
   }
 
   @override
@@ -521,7 +587,13 @@ class AppTextAr extends AppText {
   }
 
   @override
-  String get providersLocationTitle => 'أين عرسك؟';
+  String providersLocationTitle(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'أين عرسك؟',
+      'other': 'أين العرس؟',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get providersMapFailed => 'لم نتمكن من فتح الخريطة على هذا الجوال.';

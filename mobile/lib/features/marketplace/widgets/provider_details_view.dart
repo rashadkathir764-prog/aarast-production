@@ -364,15 +364,22 @@ class ProviderDetailsView extends StatelessWidget {
     final day = eventDate;
     if (day == null || planDayIsPast(day, clock)) return null;
     // The reader's own booking holds him that day: theirs, in the good
-    // colour, whatever the day's count says.
+    // colour, whatever the day's count says. NEW-968: the day is the
+    // owner's «يوم عرسك», a participant's «يوم العرس».
+    final wedding = context.journeyProfile.wedding;
     final known = bookedByReader
-        ? aarastText.providersDayYours
-        : providerDayLine(day, provider.dayStatus, now: clock);
+        ? aarastText.providersDayYours(wedding)
+        : providerDayLine(
+            day,
+            provider.dayStatus,
+            now: clock,
+            wedding: wedding,
+          );
     final text =
         known ??
         (provider.isClaimed
-            ? aarastText.providersDayUnknown(context.gender)
-            : aarastText.providersDayUnknownCall(context.gender));
+            ? aarastText.providersDayUnknown(wedding, context.gender)
+            : aarastText.providersDayUnknownCall(wedding, context.gender));
     final color = known == null
         ? AarastV3Color.textMuted
         : bookedByReader

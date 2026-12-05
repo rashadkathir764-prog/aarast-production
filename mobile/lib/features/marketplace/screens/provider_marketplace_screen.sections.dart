@@ -499,6 +499,7 @@ class _FilterSheet extends StatelessWidget {
       builder: (context, _) {
         final day = provider.eventDate;
         final canHide = day != null && !planDayIsPast(day, appNow());
+        final wedding = context.journeyProfile.wedding;
         Widget label(String text) => Padding(
           padding: const EdgeInsets.only(bottom: AarastV3Space.x2),
           child: Text(
@@ -555,14 +556,14 @@ class _FilterSheet extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              aarastText.providersFilterHideBusy,
+                              aarastText.providersFilterHideBusy(wedding),
                               style: JourneyType.of(
                                 JourneyType.body,
                                 weight: JourneyType.bold,
                               ),
                             ),
                             Text(
-                              aarastText.providersFilterHideBusyHelp,
+                              aarastText.providersFilterHideBusyHelp(wedding),
                               style: JourneyType.of(
                                 JourneyType.small,
                                 color: AarastV3Color.textMuted,
@@ -574,7 +575,9 @@ class _FilterSheet extends StatelessWidget {
                       const SizedBox(width: AarastV3Space.x3),
                       JourneyToggle(
                         value: provider.hideBusy,
-                        semanticLabel: aarastText.providersFilterHideBusy,
+                        semanticLabel: aarastText.providersFilterHideBusy(
+                          wedding,
+                        ),
                         onChanged: provider.setHideBusy,
                       ),
                     ],

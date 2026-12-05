@@ -52,6 +52,7 @@ ProviderCardFacts _facts(
   ),
   bridePlan: false,
   now: _now,
+  wedding: 'own',
   budget: budget,
 );
 

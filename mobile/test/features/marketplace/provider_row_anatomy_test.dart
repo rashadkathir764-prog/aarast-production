@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart'
-    show JourneyButton;
+    show JourneyButton, JourneyProfile, JourneyProfileScope;
 import 'package:aarast_mobile/core/l10n/aarast_text.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/offline/offline_contract.dart';
@@ -93,6 +93,7 @@ ProviderCardFacts _facts(
   provider,
   bridePlan: bride,
   now: _now,
+  wedding: 'own',
   askedDay: askedDay,
 );
 
@@ -122,6 +123,7 @@ void main() {
             provider,
             bridePlan: false,
             now: _now,
+            wedding: 'own',
             showCity: false,
           );
       expect(oneCity(_provider()).place, isNull);
@@ -175,14 +177,14 @@ void main() {
           _provider(day: ProviderDayStatus.closed),
           askedDay: _day,
         ).status?.text,
-        aarastText.providersDayClosed,
+        aarastText.providersDayClosed('own'),
       );
       expect(
         _facts(
           _provider(day: ProviderDayStatus.full),
           askedDay: _day,
         ).status?.text,
-        aarastText.providersDayFull,
+        aarastText.providersDayFull('own'),
       );
       // No proof, no line: the absence of a booking is not «free».
       expect(_facts(_provider(), askedDay: _day).status, isNull);
@@ -274,7 +276,7 @@ void main() {
       expect(rating < price && price < status, isTrue);
       expect(find.byKey(const Key('provider-card-verified')), findsOneWidget);
       expect(find.byKey(const Key('provider-heart-saved')), findsOneWidget);
-      expect(find.text(aarastText.providersDayFull), findsOneWidget);
+      expect(find.text(aarastText.providersDayFull('own')), findsOneWidget);
     });
 
     testWidgets('the picture falls from photo to logo to the initial', (
@@ -379,8 +381,9 @@ void main() {
   group('the page\'s footer', () {
     Future<_Api> pumpPage(
       WidgetTester tester,
-      MarketplaceProvider provider,
-    ) async {
+      MarketplaceProvider provider, {
+      JourneyProfile profile = JourneyProfile.groom,
+    }) async {
       // A fresh page each time, not the last one's state.
       await tester.pumpWidget(const SizedBox());
       SharedPreferences.setMockInitialValues({});
@@ -397,6 +400,9 @@ void main() {
           ],
           child: MaterialApp(
             theme: AppTheme.light(),
+            // As the app root does: the open plan's reader, above the routes.
+            builder: (context, child) =>
+                JourneyProfileScope(profile: profile, child: child!),
             home: Directionality(
               textDirection: TextDirection.rtl,
               child: ProviderDetailsScreen(providerId: provider.id),
@@ -425,15 +431,18 @@ void main() {
         findsNothing,
       );
       // The page says what is not known of the day.
-      expect(find.text(aarastText.providersDayUnknown('male')), findsOneWidget);
+      expect(
+        find.text(aarastText.providersDayUnknown('own', 'male')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a closed or full day: the request waits, with why', (
       tester,
     ) async {
       for (final (day, reason) in [
-        (ProviderDayStatus.closed, aarastText.providersDayClosedReason),
-        (ProviderDayStatus.full, aarastText.providersDayFullReason),
+        (ProviderDayStatus.closed, aarastText.providersDayClosedReason('own')),
+        (ProviderDayStatus.full, aarastText.providersDayFullReason('own')),
       ]) {
         await pumpPage(tester, _provider(day: day));
         expect(
@@ -442,6 +451,53 @@ void main() {
         );
         expect(find.text(reason), findsOneWidget);
       }
+    });
+
+    // NEW-968: the page said «محجوز يوم عرسك» and «امتلأ يوم عرسك» to a
+    // helper whose wedding it is not. A participant reads the plan's day.
+    testWidgets('NEW-968 a participant reads the plan\'s day on the page and '
+        'its footer, never «عرسك»; the owner still reads «يوم عرسك»', (
+      tester,
+    ) async {
+      final participant = JourneyProfile.of(
+        planPersona: 'GROOM',
+        readerFeminine: false,
+        readerIsOwner: false,
+      );
+      for (final (day, line, reason) in [
+        (
+          ProviderDayStatus.full,
+          'محجوز يوم العرس',
+          'امتلأ يوم العرس بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.',
+        ),
+        (
+          ProviderDayStatus.closed,
+          'مغلق يوم العرس',
+          'أغلق يوم العرس في تقويمه، فلا يستقبل طلبًا لهذا اليوم.',
+        ),
+      ]) {
+        await pumpPage(tester, _provider(day: day), profile: participant);
+        expect(find.text(line), findsOneWidget, reason: '$day');
+        expect(find.text(reason), findsOneWidget, reason: '$day');
+        expect(find.textContaining('عرسك'), findsNothing, reason: '$day');
+      }
+      // Nothing known of the day: asked of him, the plan's day still.
+      await pumpPage(tester, _provider(), profile: participant);
+      expect(
+        find.text('لا نعرف تقويمه ليوم العرس، اسأله في الطلب'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('عرسك'), findsNothing);
+
+      // The owner of the plan reads it as his.
+      await pumpPage(tester, _provider(day: ProviderDayStatus.full));
+      expect(find.text('محجوز يوم عرسك'), findsOneWidget);
+      expect(
+        find.text(
+          'امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('an unclaimed listing: «اتصل» and «واتساب», no request', (
@@ -504,7 +560,10 @@ void main() {
     // Sana'a's shelves stayed under Aden's count until every shelf of Aden
     // answered: the shelves are another city's once the city changes.
     test('another city\'s shelves are not left under the new city', () async {
-      final api = _Api([_provider(id: 'h1'), _provider(id: 'p1', kind: _photo)]);
+      final api = _Api([
+        _provider(id: 'h1'),
+        _provider(id: 'p1', kind: _photo),
+      ]);
       final marketplace = ProviderMarketplaceProvider(api);
       await marketplace.loadMarketplace();
       expect(marketplace.shelves, isNotEmpty);

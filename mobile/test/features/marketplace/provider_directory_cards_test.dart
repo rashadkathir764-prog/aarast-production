@@ -176,10 +176,18 @@ class _Market extends ProviderMarketplaceProvider {
   Future<String?> toggleFavorite(String providerId) async => null;
 }
 
+/// NEW-968: the groom's brother helping with the groom's plan.
+final _participant = JourneyProfile.of(
+  planPersona: 'GROOM',
+  readerFeminine: false,
+  readerIsOwner: false,
+);
+
 Future<_Market> _pump(
   WidgetTester tester, {
   double width = 360,
   double scale = 1.3,
+  JourneyProfile profile = JourneyProfile.groom,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 2400);
@@ -211,6 +219,9 @@ Future<_Market> _pump(
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
+        // As the app root does: the open plan's reader, above the routes.
+        builder: (context, child) =>
+            JourneyProfileScope(profile: profile, child: child!),
         home: const ProviderMarketplaceScreen(),
       ),
     ),
@@ -397,6 +408,45 @@ void main() {
       );
       expect(painted.didExceedMaxLines, isFalse, reason: 'scope $scope');
     }
+    expect(tester.takeException(), isNull);
+  });
+  // NEW-968: the directory said «محجوز يوم عرسك» to a helper whose wedding
+  // it is not. The owner reads «يوم عرسك»; a participant reads the plan's
+  // day, «يوم العرس», from the same source as the rest of his pages
+  // (JourneyProfile.readerIsOwner, from the open path's role).
+  testWidgets('NEW-968 a participant reads the plan\'s day on the cards and '
+      'in the filter, never «عرسك»', (tester) async {
+    await _pump(tester, width: 360, profile: _participant);
+    await tester.tap(find.byKey(const ValueKey('category-chip-cat-hall')));
+    await tester.pumpAndSettle();
+
+    Finder inCard(String id, Finder matching) => find.descendant(
+      of: find.byKey(Key('provider-marketplace-card-$id')),
+      matching: matching,
+    );
+    expect(inCard('malika', find.text('مغلق يوم العرس')), findsOneWidget);
+    expect(inCard('rayyan', find.text('محجوز يوم العرس')), findsOneWidget);
+    expect(find.textContaining('عرسك'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('city-filter-trigger')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('providers-hide-busy')), findsOneWidget);
+    expect(find.text('إخفاء المحجوزين يوم العرس'), findsOneWidget);
+    expect(find.textContaining('عرسك'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('NEW-968 the plan\'s owner still reads «يوم عرسك» on the cards '
+      'and in the filter', (tester) async {
+    await _pump(tester, width: 360);
+    await tester.tap(find.byKey(const ValueKey('category-chip-cat-hall')));
+    await tester.pumpAndSettle();
+    expect(find.text('مغلق يوم عرسك'), findsOneWidget);
+    expect(find.text('محجوز يوم عرسك'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('city-filter-trigger')));
+    await tester.pumpAndSettle();
+    expect(find.text('إخفاء المحجوزين يوم عرسك'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -73,17 +73,20 @@ String providerKindNameFor(
 
 /// What is proven of the plan's wedding day [askedDay] in his calendar, in
 /// the card's and the page's words; null when no day was asked, the day is
-/// past, or nothing is known (D131: never «free»).
+/// past, or nothing is known (D131: never «free»). [wedding] is the
+/// reader's [JourneyProfile.wedding]: «يوم عرسك» to the plan's owner, «يوم
+/// العرس» to a participant (NEW-968).
 String? providerDayLine(
   DateTime? askedDay,
   ProviderDayStatus? status, {
   required DateTime now,
+  required String wedding,
 }) {
   if (askedDay == null || status == null) return null;
   if (planDayIsPast(askedDay, now)) return null;
   return switch (status) {
-    ProviderDayStatus.closed => aarastText.providersDayClosed,
-    ProviderDayStatus.full => aarastText.providersDayFull,
+    ProviderDayStatus.closed => aarastText.providersDayClosed(wedding),
+    ProviderDayStatus.full => aarastText.providersDayFull(wedding),
   };
 }
 
@@ -154,10 +157,13 @@ class ProviderCardFacts {
 /// provider's, read from his page); [priceKnown] false leaves the price out
 /// while they are read. [budget]: the list came from one of the plan's
 /// money items, so a card may say how his price stands against it.
+/// [wedding]: the reader's [JourneyProfile.wedding], whose wedding the day
+/// is said to be (NEW-968).
 ProviderCardFacts providerCardFacts(
   MarketplaceProvider provider, {
   required bool bridePlan,
   required DateTime now,
+  required String wedding,
   DateTime? askedDay,
   ProviderPriceSpan? span,
   bool priceKnown = true,
@@ -203,7 +209,15 @@ ProviderCardFacts providerCardFacts(
     ratingCount: provider.ratingCount,
     ratingKind: ratingKind,
     price: price,
-    status: _status(provider, askedDay, now, prices, budget, bookedByReader),
+    status: _status(
+      provider,
+      askedDay,
+      now,
+      prices,
+      budget,
+      bookedByReader,
+      wedding,
+    ),
     photoUrl:
         _clean(photoUrl) ??
         _clean(provider.cardPhotoUrl) ??
@@ -220,6 +234,7 @@ ProviderStatusLine? _status(
   ProviderPriceSpan? prices,
   ProviderBudgetMatchIntent? budget,
   bool bookedByReader,
+  String wedding,
 ) {
   if (!provider.isClaimed) {
     return (
@@ -232,12 +247,17 @@ ProviderStatusLine? _status(
   // the day's count says (their booking is part of it).
   if (bookedByReader && askedDay != null && !planDayIsPast(askedDay, now)) {
     return (
-      text: aarastText.providersDayYours,
+      text: aarastText.providersDayYours(wedding),
       icon: LucideIcons.calendarCheck,
       color: AarastV3Color.mint,
     );
   }
-  final day = providerDayLine(askedDay, provider.dayStatus, now: now);
+  final day = providerDayLine(
+    askedDay,
+    provider.dayStatus,
+    now: now,
+    wedding: wedding,
+  );
   if (day != null) {
     return (
       text: day,

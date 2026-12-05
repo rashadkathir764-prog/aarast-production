@@ -100,6 +100,12 @@ class JourneyProfile {
     required String bride,
   }) => readerIsOwner ? say(masculine, feminine) : plan(groom, bride);
 
+  /// The `wedding` select of a word about the plan's wedding (NEW-968):
+  /// `own` to its owner («يوم عرسك»), `other` to a participant, whose
+  /// wedding it is not («يوم العرس»). From [readerIsOwner], as the owner's
+  /// money is named to a participant ([ownerDid]).
+  String get wedding => readerIsOwner ? 'own' : 'other';
+
   static bool _isBridePersona(String? persona) =>
       persona?.trim().toUpperCase() == 'BRIDE';
 

@@ -1,0 +1,423 @@
+Renumbering of the owner's cloud-branch decisions (+21)
+=========================================================
+base (our HEAD before the cherry-picks): dbc46eaa0
+after cherry-picks + merge fix:          3596c4ca2
+after renumbering:                       c50530e55
+Produced by a node script (git diff -U0 dbc46eaa0..3596c4ca2, then the same lines in
+c50530e55): every token D142-D161 in a line his commits added or changed must become
+token+21, except the listed occurrences that are ours; every other line of every file
+must be byte-identical; no token D142-D161 may remain in docs/project/money/ or in his
+evidence folders. Exit code 0 = PASS.
+
+Cherry-picked commits (owner's branch origin/claude/laughing-keller-cinh8j, oldest first):
+  87b01ca3a docs(D142): approved home money card, saved for later build              (his c91b8727a)
+  77f2407bf docs(D143, D144): record the rest of the home review for later build     (his 765162681)
+  3a5103e8e docs(D145): the approved home as one picture, saved for later build      (his 3a56dc1ca)
+  5644e8f9b docs(D146-D151): the money tab review and the agreed money model         (his 6b82d4272)
+  f4a51b75b docs(D152): full amounts everywhere; money tab drawn before|after        (his 6088c8b20)
+  842e4dd0a docs(money): record the money review's rules and open its reference folder (his 35c263f02)
+  71f6e23a5 docs(money): target model, review, acceptance, build plan and oracle evidence (D153, D154) (his 0518a69a0)
+  141f924b3 docs(status): money review state replaces the old money step (D153, D154) (his 7a3a1eb74)
+  dacae0598 docs(money): apply the independent logic critique, oracle v3 (D153)     (his 84c2687e5)
+  a75d0f504 docs(money): mockup evidence, current | proposed per screen (D153, D154) (his 73c92f330)
+  eaa780742 docs(money): UX and visual critiques and decisions (D153, D154)         (his c8155737d)
+  a8a2962d1 docs(money): drop the extra blank line at the end of REVIEW.md          (his 2fa8d075d)
+  4a78c95ba docs(money): round-2 mockups, legend fix and refreshed side-by-sides (D153) (his 2352e4bff)
+  2279d941e docs(money): every money hero is the approved home card (D155)          (his 6bd6da881)
+  9ba53f684 docs(guests): approved guests tab mockup (D156)                         (his 17665ccae)
+  904451621 docs(guests): record Rashad's answers on the guests tab (D156)          (his be7299b36)
+  603c471d9 docs(providers): approved picture-card directory (D158), welcome kept (D157) (his b3efcc784)
+  b11f98305 docs: burgundy and ivory identity (D159), map location picking (D160), provider page proposal (D161) (his daae8d900)
+  3596c4ca2 docs: merge the owner's cloud-branch decisions with the closure decisions (ours: his D144 row was doubled by the line union)
+
+Conflicts met while picking, and how they were kept both ways:
+  DECISIONS.md: our D142-D162 rows first, then his rows in his order (line union; the doubled D144 row removed in 3596c4ca2).
+  STATUS.md: «آخر تحديث» kept at 2026-12-05 (ours); his lines merged as written.
+  AGENTS.md: the «No new plan…» rule now names two exceptions: the closure folder (our D155) and the money folder (his D154, now D175).
+
+Mapping (his number -> new number). Our D142-D162 are unchanged.
+  D142 -> D163
+  D143 -> D164
+  D144 -> D165
+  D145 -> D166
+  D146 -> D167
+  D147 -> D168
+  D148 -> D169
+  D149 -> D170
+  D150 -> D171
+  D151 -> D172
+  D152 -> D173
+  D153 -> D174
+  D154 -> D175
+  D155 -> D176
+  D156 -> D177
+  D157 -> D178
+  D158 -> D179
+  D159 -> D180
+  D160 -> D181
+  D161 -> D182
+  (D183 is the new decision line of 2026-12-05, added after the renumbering.)
+
+BEFORE: every D142-D161 token in the lines his commits added or changed
+(file:line in the picked tree: tokens)
+  .claude/skills/aarast-screen/SKILL.md:10: D154
+  .claude/skills/aarast-screen/SKILL.md:14: D159 D159
+  AGENTS.md:19: D155 D154
+  AGENTS.md:31: D159 D159
+  AGENTS.md:34: D154
+  docs/README.md:22: D153 D154
+  docs/closure/evidence/D142/prototype-money-card.dart.txt:1: D142
+  docs/closure/evidence/D146/money-tab-now-renderer.dart.txt:1: D146
+  docs/closure/evidence/D146/money-tab-now-renderer.dart.txt:3: D145
+  docs/closure/evidence/D146/money-tab-now-renderer.dart.txt:11: D145
+  docs/closure/evidence/D152/after-renderer.dart.txt:1: D146 D151
+  docs/closure/evidence/D152/after-renderer.dart.txt:4: D150
+  docs/closure/evidence/D152/after-renderer.dart.txt:442: D147
+  docs/closure/evidence/D152/after-renderer.dart.txt:1126: D148
+  docs/closure/evidence/D152/after-renderer.dart.txt:1506: D142
+  docs/closure/evidence/D152/after-renderer.dart.txt:1584: D145 D142
+  docs/closure/evidence/D152/before-renderer.dart.txt:2: D145
+  docs/closure/evidence/D152/fixture.dart.txt:1: D146 D151
+  docs/closure/evidence/D152/fixture.dart.txt:43: D150
+  docs/closure/evidence/D152/fixture.dart.txt:44: D150
+  docs/closure/evidence/D152/fixture.dart.txt:48: D150
+  docs/closure/evidence/D153/critique/ux.md:3: D152
+  docs/closure/evidence/D153/critique/visual.md:3: D152 D142
+  docs/closure/evidence/D153/harness/harness_findings.md:3: D149
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:1: D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:3: D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:26: D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:29: D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:30: D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:252: D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:254: D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:274: D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:276: D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:281: D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:283: D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:332: D142 D142
+  docs/closure/evidence/D153/mockup-source/d142_test.dart.txt:356: D142 D142
+  docs/closure/evidence/D153/mockup-source/final_kit.dart.txt:30: D152
+  docs/closure/evidence/D153/mockup-source/final_kit.dart.txt:1397: D142
+  docs/closure/evidence/D153/mockup-source/final_test.dart.txt:266: D142
+  docs/closure/evidence/D153/oracle/CHALLENGES.md:15: D150
+  docs/closure/evidence/D153/oracle/CHALLENGES.md:16: D150
+  docs/closure/evidence/D153/oracle/CHALLENGES.md:18: D150
+  docs/closure/evidence/D153/oracle/CHALLENGES.md:19: D150
+  docs/closure/evidence/D153/oracle/CHALLENGES.md:22: D150
+  docs/closure/evidence/D153/oracle/CHALLENGES.md:109: D149
+  docs/closure/evidence/D153/oracle/CHALLENGES.md:110: D149
+  docs/closure/evidence/D153/oracle/CHALLENGES.md:112: D150
+  docs/closure/evidence/D153/oracle/CHALLENGES.md:122: D149
+  docs/closure/evidence/D153/oracle/CHALLENGES.md:164: D149
+  docs/closure/evidence/D153/oracle/TARGET_RULES.md:17: D151
+  docs/closure/evidence/D153/oracle/TARGET_RULES.md:18: D152
+  docs/closure/evidence/D153/oracle/TARGET_RULES.md:19: D149
+  docs/closure/evidence/D153/oracle/build_scenarios.py.txt:12: D150
+  docs/closure/evidence/D153/oracle/build_scenarios.py.txt:28: D152
+  docs/closure/evidence/D153/oracle/build_scenarios.py.txt:135: D150
+  docs/closure/evidence/D153/oracle/ledger.py.txt:6: D149 D151
+  docs/closure/evidence/D153/oracle/ledger.py.txt:32: D150
+  docs/closure/evidence/D153/oracle/ledger.py.txt:154: D151
+  docs/closure/evidence/D153/oracle/ledger.py.txt:341: D149
+  docs/closure/evidence/D153/oracle/ledger.py.txt:407: D150
+  docs/closure/evidence/D153/oracle/scenarios.json:7: D150
+  docs/closure/evidence/D153/research/trace_journeys.md:14: D152
+  docs/closure/evidence/D158/prototype-providers.dart.txt:9: D152
+  docs/frontend/DESIGN_SYSTEM.md:6: D159
+  docs/frontend/DESIGN_SYSTEM.md:9: D159
+  docs/project/DECISIONS.md:33: D159
+  docs/project/DECISIONS.md:34: D159
+  docs/project/DECISIONS.md:35: D159
+  docs/project/DECISIONS.md:36: D159
+  docs/project/DECISIONS.md:185: D142 D142
+  docs/project/DECISIONS.md:186: D143 D143
+  docs/project/DECISIONS.md:187: D144 D142
+  docs/project/DECISIONS.md:188: D145 D142 D144 D143 D142
+  docs/project/DECISIONS.md:189: D146 D146
+  docs/project/DECISIONS.md:190: D147
+  docs/project/DECISIONS.md:191: D148
+  docs/project/DECISIONS.md:192: D149
+  docs/project/DECISIONS.md:193: D150
+  docs/project/DECISIONS.md:194: D151 D146
+  docs/project/DECISIONS.md:195: D152 D152
+  docs/project/DECISIONS.md:196: D153 D150 D151 D149 D148
+  docs/project/DECISIONS.md:197: D154 D142 D145 D147
+  docs/project/DECISIONS.md:198: D155 D142 D142 D154 D142 D142 D153
+  docs/project/DECISIONS.md:199: D156 D154 D156
+  docs/project/DECISIONS.md:200: D157
+  docs/project/DECISIONS.md:201: D158 D154 D152 D158
+  docs/project/DECISIONS.md:202: D159 D142 D143 D145 D153 D156 D158 D154
+  docs/project/DECISIONS.md:203: D160 D161 D154
+  docs/project/DECISIONS.md:204: D161 D159 D161 D154
+  docs/project/JOURNEY_PROFILE.md:15: D159
+  docs/project/LANGUAGE.md:119: D152
+  docs/project/MONEY_TERMS.md:3: D153
+  docs/project/STATUS.md:19: D145 D142 D142 D143 D144 D142 D143 D153 D154 D155
+  docs/project/STATUS.md:29: D153 D154 D156 D156 D158 D157 D159 D160 D161 D145
+  docs/project/money/ACCEPTANCE.md:7: D153
+  docs/project/money/ACCEPTANCE.md:116: D152
+  docs/project/money/ACCEPTANCE.md:166: D142 D155
+  docs/project/money/BUILD_PLAN.md:3: D154
+  docs/project/money/BUILD_PLAN.md:18: D152
+  docs/project/money/BUILD_PLAN.md:22: D153
+  docs/project/money/BUILD_PLAN.md:30: D153
+  docs/project/money/BUILD_PLAN.md:213: D155 D142
+  docs/project/money/BUILD_PLAN.md:230: D155
+  docs/project/money/BUILD_PLAN.md:293: D155
+  docs/project/money/BUILD_PLAN.md:301: D152
+  docs/project/money/BUILD_PLAN.md:314: D153
+  docs/project/money/BUILD_PLAN.md:331: D151
+  docs/project/money/EXPERIENCE.md:5: D153
+  docs/project/money/EXPERIENCE.md:9: D147 D151
+  docs/project/money/EXPERIENCE.md:19: D155 D142
+  docs/project/money/EXPERIENCE.md:47: D155
+  docs/project/money/EXPERIENCE.md:48: D142 D142 D153 D142
+  docs/project/money/EXPERIENCE.md:60: D142
+  docs/project/money/EXPERIENCE.md:64: D142
+  docs/project/money/EXPERIENCE.md:65: D153
+  docs/project/money/EXPERIENCE.md:69: D142
+  docs/project/money/EXPERIENCE.md:185: D149
+  docs/project/money/MODEL.md:4: D153
+  docs/project/money/MODEL.md:5: D149 D150 D151 D152
+  docs/project/money/MODEL.md:6: D153
+  docs/project/money/MODEL.md:14: D152
+  docs/project/money/MODEL.md:25: D151
+  docs/project/money/MODEL.md:86: D150
+  docs/project/money/MODEL.md:108: D153
+  docs/project/money/MODEL.md:117: D149
+  docs/project/money/MODEL.md:133: D153 D148
+  docs/project/money/MODEL.md:149: D150 D153
+  docs/project/money/MODEL.md:163: D149
+  docs/project/money/MODEL.md:175: D153
+  docs/project/money/MODEL.md:245: D155
+  docs/project/money/MODEL.md:246: D142
+  docs/project/money/MODEL.md:255: D142
+  docs/project/money/MODEL.md:258: D147
+  docs/project/money/MODEL.md:278: D153
+  docs/project/money/MODEL.md:279: D153 D150
+  docs/project/money/MODEL.md:280: D153
+  docs/project/money/MODEL.md:281: D153 D148
+  docs/project/money/MODEL.md:285: D153
+  docs/project/money/MODEL.md:291: D155 D142
+  docs/project/money/MODEL.md:292: D151
+  docs/project/money/README.md:3: D153 D154
+  docs/project/money/README.md:31: D153
+  docs/project/money/README.md:36: D152
+  docs/project/money/README.md:38: D142 D155
+  docs/project/money/README.md:46: D153
+  docs/project/money/README.md:48: D142 D155 D142
+  docs/project/money/README.md:50: D154
+  docs/project/money/REVIEW.md:3: D153 D154
+  docs/project/money/REVIEW.md:31: D153
+  docs/project/money/REVIEW.md:42: D153
+  docs/project/money/REVIEW.md:53: D153
+  docs/project/money/REVIEW.md:54: D153
+  docs/project/money/REVIEW.md:55: D153
+  docs/project/money/REVIEW.md:57: D149
+  docs/project/money/REVIEW.md:58: D153
+  docs/project/money/REVIEW.md:69: D152
+  docs/project/money/REVIEW.md:72: D152
+  docs/project/money/REVIEW.md:99: D151 D153
+  docs/project/money/REVIEW.md:104: D153
+  docs/project/money/REVIEW.md:112: D147
+  docs/project/money/REVIEW.md:159: D153
+  docs/project/money/REVIEW.md:265: D155
+  docs/project/money/REVIEW.md:268: D142 D155
+  docs/project/money/REVIEW.md:275: D152
+  docs/project/money/REVIEW.md:281: D142 D154
+  docs/project/money/REVIEW.md:283: D155 D142 D142
+  total: 261
+
+AFTER: the same lines in the renumbered tree (tokens D142-D182)
+  .claude/skills/aarast-screen/SKILL.md:10: D175
+  .claude/skills/aarast-screen/SKILL.md:14: D180 D180
+  AGENTS.md:19: D155 D175
+  AGENTS.md:31: D180 D180
+  AGENTS.md:34: D175
+  docs/README.md:22: D174 D175
+  docs/closure/evidence/D163/prototype-money-card.dart.txt:1: D163
+  docs/closure/evidence/D167/money-tab-now-renderer.dart.txt:1: D167
+  docs/closure/evidence/D167/money-tab-now-renderer.dart.txt:3: D166
+  docs/closure/evidence/D167/money-tab-now-renderer.dart.txt:11: D166
+  docs/closure/evidence/D173/after-renderer.dart.txt:1: D167 D172
+  docs/closure/evidence/D173/after-renderer.dart.txt:4: D171
+  docs/closure/evidence/D173/after-renderer.dart.txt:442: D168
+  docs/closure/evidence/D173/after-renderer.dart.txt:1126: D169
+  docs/closure/evidence/D173/after-renderer.dart.txt:1506: D163
+  docs/closure/evidence/D173/after-renderer.dart.txt:1584: D166 D163
+  docs/closure/evidence/D173/before-renderer.dart.txt:2: D166
+  docs/closure/evidence/D173/fixture.dart.txt:1: D167 D172
+  docs/closure/evidence/D173/fixture.dart.txt:43: D171
+  docs/closure/evidence/D173/fixture.dart.txt:44: D171
+  docs/closure/evidence/D173/fixture.dart.txt:48: D171
+  docs/closure/evidence/D174/critique/ux.md:3: D173
+  docs/closure/evidence/D174/critique/visual.md:3: D173 D163
+  docs/closure/evidence/D174/harness/harness_findings.md:3: D170
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:1: D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:3: D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:26: D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:29: D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:30: D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:252: D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:254: D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:274: D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:276: D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:281: D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:283: D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:332: D163 D163
+  docs/closure/evidence/D174/mockup-source/d142_test.dart.txt:356: D163 D163
+  docs/closure/evidence/D174/mockup-source/final_kit.dart.txt:30: D173
+  docs/closure/evidence/D174/mockup-source/final_kit.dart.txt:1397: D163
+  docs/closure/evidence/D174/mockup-source/final_test.dart.txt:266: D163
+  docs/closure/evidence/D174/oracle/CHALLENGES.md:15: D171
+  docs/closure/evidence/D174/oracle/CHALLENGES.md:16: D171
+  docs/closure/evidence/D174/oracle/CHALLENGES.md:18: D171
+  docs/closure/evidence/D174/oracle/CHALLENGES.md:19: D171
+  docs/closure/evidence/D174/oracle/CHALLENGES.md:22: D171
+  docs/closure/evidence/D174/oracle/CHALLENGES.md:109: D170
+  docs/closure/evidence/D174/oracle/CHALLENGES.md:110: D170
+  docs/closure/evidence/D174/oracle/CHALLENGES.md:112: D171
+  docs/closure/evidence/D174/oracle/CHALLENGES.md:122: D170
+  docs/closure/evidence/D174/oracle/CHALLENGES.md:164: D170
+  docs/closure/evidence/D174/oracle/TARGET_RULES.md:17: D172
+  docs/closure/evidence/D174/oracle/TARGET_RULES.md:18: D173
+  docs/closure/evidence/D174/oracle/TARGET_RULES.md:19: D170
+  docs/closure/evidence/D174/oracle/build_scenarios.py.txt:12: D171
+  docs/closure/evidence/D174/oracle/build_scenarios.py.txt:28: D173
+  docs/closure/evidence/D174/oracle/build_scenarios.py.txt:135: D171
+  docs/closure/evidence/D174/oracle/ledger.py.txt:6: D170 D172
+  docs/closure/evidence/D174/oracle/ledger.py.txt:32: D171
+  docs/closure/evidence/D174/oracle/ledger.py.txt:154: D172
+  docs/closure/evidence/D174/oracle/ledger.py.txt:341: D170
+  docs/closure/evidence/D174/oracle/ledger.py.txt:407: D171
+  docs/closure/evidence/D174/oracle/scenarios.json:7: D171
+  docs/closure/evidence/D174/research/trace_journeys.md:14: D173
+  docs/closure/evidence/D179/prototype-providers.dart.txt:9: D173
+  docs/frontend/DESIGN_SYSTEM.md:6: D180
+  docs/frontend/DESIGN_SYSTEM.md:9: D180
+  docs/project/DECISIONS.md:33: D180
+  docs/project/DECISIONS.md:34: D180
+  docs/project/DECISIONS.md:35: D180
+  docs/project/DECISIONS.md:36: D180
+  docs/project/DECISIONS.md:185: D163 D163
+  docs/project/DECISIONS.md:186: D164 D164
+  docs/project/DECISIONS.md:187: D165 D163
+  docs/project/DECISIONS.md:188: D166 D163 D165 D164 D163
+  docs/project/DECISIONS.md:189: D167 D167
+  docs/project/DECISIONS.md:190: D168
+  docs/project/DECISIONS.md:191: D169
+  docs/project/DECISIONS.md:192: D170
+  docs/project/DECISIONS.md:193: D171
+  docs/project/DECISIONS.md:194: D172 D167
+  docs/project/DECISIONS.md:195: D173 D173
+  docs/project/DECISIONS.md:196: D174 D171 D172 D170 D169
+  docs/project/DECISIONS.md:197: D175 D163 D166 D168
+  docs/project/DECISIONS.md:198: D176 D163 D163 D175 D163 D163 D174
+  docs/project/DECISIONS.md:199: D177 D175 D177
+  docs/project/DECISIONS.md:200: D178
+  docs/project/DECISIONS.md:201: D179 D175 D173 D179
+  docs/project/DECISIONS.md:202: D180 D163 D164 D166 D174 D177 D179 D175
+  docs/project/DECISIONS.md:203: D181 D182 D175
+  docs/project/DECISIONS.md:204: D182 D180 D182 D175
+  docs/project/JOURNEY_PROFILE.md:15: D180
+  docs/project/LANGUAGE.md:119: D173
+  docs/project/MONEY_TERMS.md:3: D174
+  docs/project/STATUS.md:19: D166 D163 D163 D164 D165 D163 D164 D174 D175 D176
+  docs/project/STATUS.md:29: D174 D175 D177 D177 D179 D178 D180 D181 D182 D166
+  docs/project/money/ACCEPTANCE.md:7: D174
+  docs/project/money/ACCEPTANCE.md:116: D173
+  docs/project/money/ACCEPTANCE.md:166: D163 D176
+  docs/project/money/BUILD_PLAN.md:3: D175
+  docs/project/money/BUILD_PLAN.md:18: D173
+  docs/project/money/BUILD_PLAN.md:22: D174
+  docs/project/money/BUILD_PLAN.md:30: D174
+  docs/project/money/BUILD_PLAN.md:213: D176 D163
+  docs/project/money/BUILD_PLAN.md:230: D176
+  docs/project/money/BUILD_PLAN.md:293: D176
+  docs/project/money/BUILD_PLAN.md:301: D173
+  docs/project/money/BUILD_PLAN.md:314: D174
+  docs/project/money/BUILD_PLAN.md:331: D172
+  docs/project/money/EXPERIENCE.md:5: D174
+  docs/project/money/EXPERIENCE.md:9: D168 D172
+  docs/project/money/EXPERIENCE.md:19: D176 D163
+  docs/project/money/EXPERIENCE.md:47: D176
+  docs/project/money/EXPERIENCE.md:48: D163 D163 D174 D163
+  docs/project/money/EXPERIENCE.md:60: D163
+  docs/project/money/EXPERIENCE.md:64: D163
+  docs/project/money/EXPERIENCE.md:65: D174
+  docs/project/money/EXPERIENCE.md:69: D163
+  docs/project/money/EXPERIENCE.md:185: D170
+  docs/project/money/MODEL.md:4: D174
+  docs/project/money/MODEL.md:5: D170 D171 D172 D173
+  docs/project/money/MODEL.md:6: D174
+  docs/project/money/MODEL.md:14: D173
+  docs/project/money/MODEL.md:25: D172
+  docs/project/money/MODEL.md:86: D171
+  docs/project/money/MODEL.md:108: D174
+  docs/project/money/MODEL.md:117: D170
+  docs/project/money/MODEL.md:133: D174 D169
+  docs/project/money/MODEL.md:149: D171 D174
+  docs/project/money/MODEL.md:163: D170
+  docs/project/money/MODEL.md:175: D174
+  docs/project/money/MODEL.md:245: D176
+  docs/project/money/MODEL.md:246: D163
+  docs/project/money/MODEL.md:255: D163
+  docs/project/money/MODEL.md:258: D168
+  docs/project/money/MODEL.md:278: D174
+  docs/project/money/MODEL.md:279: D174 D171
+  docs/project/money/MODEL.md:280: D174
+  docs/project/money/MODEL.md:281: D174 D169
+  docs/project/money/MODEL.md:285: D174
+  docs/project/money/MODEL.md:291: D176 D163
+  docs/project/money/MODEL.md:292: D172
+  docs/project/money/README.md:3: D174 D175
+  docs/project/money/README.md:31: D174
+  docs/project/money/README.md:36: D173
+  docs/project/money/README.md:38: D163 D176
+  docs/project/money/README.md:46: D174
+  docs/project/money/README.md:48: D163 D176 D163
+  docs/project/money/README.md:50: D175
+  docs/project/money/REVIEW.md:3: D174 D175
+  docs/project/money/REVIEW.md:31: D174
+  docs/project/money/REVIEW.md:42: D174
+  docs/project/money/REVIEW.md:53: D174
+  docs/project/money/REVIEW.md:54: D174
+  docs/project/money/REVIEW.md:55: D174
+  docs/project/money/REVIEW.md:57: D170
+  docs/project/money/REVIEW.md:58: D174
+  docs/project/money/REVIEW.md:69: D173
+  docs/project/money/REVIEW.md:72: D173
+  docs/project/money/REVIEW.md:99: D172 D174
+  docs/project/money/REVIEW.md:104: D174
+  docs/project/money/REVIEW.md:112: D168
+  docs/project/money/REVIEW.md:159: D174
+  docs/project/money/REVIEW.md:265: D176
+  docs/project/money/REVIEW.md:268: D163 D176
+  docs/project/money/REVIEW.md:275: D173
+  docs/project/money/REVIEW.md:281: D163 D175
+  docs/project/money/REVIEW.md:283: D176 D163 D163
+  total: 261
+
+Occurrences deliberately kept (ours inside a merged line):
+  AGENTS.md: D155 -- closure exception (our D155), merged into the same line as his money-folder exception
+Names deliberately kept: the file name d142_test.dart.txt and the command
+  `flutter test test/prototype/money_v3/d142_test.dart` (lower-case, a record of the test that ran).
+  The class D142Card inside that file is renumbered with the rest (D163Card).
+Older numbers in his text (D0-D141, e.g. D33, D103, D133, D135, D140) are unchanged.
+
+Evidence folders renamed:
+  docs/closure/evidence/D142 -> docs/closure/evidence/D163
+  docs/closure/evidence/D143 -> docs/closure/evidence/D164
+  docs/closure/evidence/D146 -> docs/closure/evidence/D167
+  docs/closure/evidence/D152 -> docs/closure/evidence/D173
+  docs/closure/evidence/D153 -> docs/closure/evidence/D174
+  docs/closure/evidence/D156 -> docs/closure/evidence/D177
+  docs/closure/evidence/D158 -> docs/closure/evidence/D179
+  docs/closure/evidence/D161 -> docs/closure/evidence/D182
+
+RESULT
+  tokens before: 261; renumbered: 260; kept as ours: 1; tokens after: 261
+  leftover D142-D161 in docs/project/money and his evidence folders: 0
+  problems: 0
+PASS

@@ -38,6 +38,7 @@ import '../models/provider_board.dart';
 import '../models/provider_portfolio.dart' show PublicPortfolioPhoto;
 import '../models/provider_shelves.dart' show ProviderShelf;
 import '../widgets/provider_board_view.dart';
+import '../widgets/provider_category_tiles.dart';
 import '../widgets/provider_hard_case_card.dart';
 import '../widgets/provider_prices.dart';
 import '../models/provider_budget_match_intent.dart';

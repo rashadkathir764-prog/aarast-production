@@ -125,7 +125,26 @@ extension _DirectoryView on _ProviderMarketplaceScreenState {
     }
     if (shown.isEmpty) return [box(_emptyState(provider))];
     if (provider.showsWholeDirectory && provider.shelves.isNotEmpty) {
+      final counts = provider.categoryCounts;
       return [
+        // D179-3: «التصنيفات», a tile for each category that opens someone.
+        SliverPadding(
+          padding: const EdgeInsets.only(bottom: AarastV3Space.x4),
+          sliver: SliverToBoxAdapter(
+            child: ProviderCategoryTiles(
+              tiles: [
+                for (final category in provider.categories)
+                  if (counts == null || counts.countFor(category.id) > 0)
+                    ProviderCategoryTile(
+                      id: category.id,
+                      name: providerKindName(context, category),
+                      count: counts?.countFor(category.id) ?? 0,
+                    ),
+              ],
+              onOpen: (id) => _showCategory(provider, id),
+            ),
+          ),
+        ),
         for (final shelf in provider.shelves)
           SliverToBoxAdapter(child: _shelfOf(provider, shelf)),
       ];

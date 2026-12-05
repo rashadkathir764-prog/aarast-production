@@ -474,6 +474,10 @@
   "@providersCallFailed": {
     "description": "Toast when the phone could not start the call."
   },
+  "providersCategoriesTitle": "التصنيفات",
+  "@providersCategoriesTitle": {
+    "description": "D179-3: the title over the category tiles on the directory's «الكل» page. Neutral form."
+  },
   "providersChipAll": "الكل",
   "@providersChipAll": {
     "description": "First category chip: every kind of provider."

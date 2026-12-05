@@ -89,6 +89,10 @@
   "@providersChipAll": {
     "description": "First category chip: every kind of provider."
   },
+  "providersCategoriesTitle": "التصنيفات",
+  "@providersCategoriesTitle": {
+    "description": "D179-3: the title over the category tiles on the directory's «الكل» page. Neutral form."
+  },
   "providersChipWithCount": "{name} ({count})",
   "@providersChipWithCount": {
     "description": "A category chip with how many providers it opens under the filter, from the server's category counts: «تصوير (12)». A chip whose count is zero is not shown.",

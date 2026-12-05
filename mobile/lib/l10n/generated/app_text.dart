@@ -501,6 +501,12 @@ abstract class AppText {
   /// **'لم نتمكن من الاتصال من هذا الجوال.'**
   String get providersCallFailed;
 
+  /// D179-3: the title over the category tiles on the directory's «الكل» page. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيفات'**
+  String get providersCategoriesTitle;
+
   /// First category chip: every kind of provider.
   ///
   /// In ar, this message translates to:

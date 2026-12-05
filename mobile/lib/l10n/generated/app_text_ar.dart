@@ -451,6 +451,9 @@ class AppTextAr extends AppText {
   String get providersCallFailed => 'لم نتمكن من الاتصال من هذا الجوال.';
 
   @override
+  String get providersCategoriesTitle => 'التصنيفات';
+
+  @override
   String get providersChipAll => 'الكل';
 
   @override

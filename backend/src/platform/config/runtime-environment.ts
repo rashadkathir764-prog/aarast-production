@@ -1,5 +1,6 @@
 import { loadWhatsAppOtpConfig } from "../otp-transport/whatsapp-otp-config";
 import { loadOpenWaOtpConfig } from "../otp-transport/openwa-otp-config";
+import { loadChannelBreakerConfig } from "../otp-transport/channel-circuit-breaker";
 import { minClientContract } from "../http/client-contract";
 
 export type IdentitySecretValidator = (
@@ -210,6 +211,8 @@ export function validateRuntimeEnvironment(
   }
   if (otpMode === "openwa") {
     loadOpenWaOtpConfig(environment);
+    // D160 step 2: a bad breaker setting stops the boot, not the codes.
+    loadChannelBreakerConfig(environment);
   }
 
   validateProductionInviteOrigin(environment);

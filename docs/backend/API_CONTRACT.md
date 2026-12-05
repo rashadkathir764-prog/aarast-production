@@ -92,6 +92,29 @@ exhaustion remains HTTP `429`, and an explicitly uncertain delivery keeps the
 issued code active and follows the separate `200` notice contract documented
 below.
 
+D160 step 2: when the WhatsApp channel is down on the server's side the
+answer is HTTP `503` with its own code, the same for every phone:
+
+```json
+{
+  "statusCode": 503,
+  "code": "OTP_CHANNEL_UNAVAILABLE",
+  "message": "لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. يمكن طلبه بعد قليل.",
+  "retryAfterSeconds": 30
+}
+```
+
+It is returned when the OpenWA circuit breaker is open (before any quota is
+spent or any code replaced; `retryAfterSeconds` is the rest of its cool-down)
+and when a send was certainly not attempted (the connection to OpenWA never
+opened, OpenWA answered `NOT_ATTEMPTED`, or it refused our credential with
+`401`/`403`); then the new code is withdrawn, the code it replaced holds again
+while it is unexpired and unused, and the quota is given back.
+`retryAfterSeconds` is absent in that second case. It is a separate code
+because `OTP_DELIVERY_UNAVAILABLE`'s words («خدمة إرسال رمز التحقق غير متاحة»)
+were wrong for an outage that is ours, not the number's; builds installed
+before it know no such code and show their generic error, which stays true.
+
 D112 (Q-14): a code-quota `429` says which limit was reached and how long is
 left: `{ statusCode: 429, code, message, retryAfterSeconds }`. `code` is one
 of `OTP_LIMIT_COOLDOWN` (a minute between two codes), `OTP_LIMIT_PHONE_HOUR`
@@ -373,6 +396,8 @@ Requires JWT. Returns the safe current user object without `passwordHash`.
 
 A definitive WhatsApp delivery failure returns the same
 `503`/`OTP_DELIVERY_UNAVAILABLE` contract for every phone and leaves no usable
+challenge; a channel down on the server's side (D160) returns the same
+`503`/`OTP_CHANNEL_UNAVAILABLE` for every phone, also with no usable
 challenge. This preserves honest transport feedback without disclosing
 administrator account existence through body or timing.
 
@@ -674,8 +699,14 @@ OpenWA delivery has an explicit acknowledgement contract. Success requires a
 acknowledgement. A send result or server-side `SENT` acknowledgement is not
 delivery success. HTTP `408`, `425`, and `499` remain transport-uncertain. A
 503 is definitive only when its safe body code is
-`NOT_ATTEMPTED` or `REJECTED`; those outcomes invalidate the newly created code
-and return the generic unavailable response. `DELIVERY_UNCERTAIN`, an unknown or
+`NOT_ATTEMPTED` or `REJECTED`. `REJECTED` (and any other 4xx except `401` and
+`403`) invalidates the newly created code and returns the generic
+`OTP_DELIVERY_UNAVAILABLE` response. `NOT_ATTEMPTED`, a refused credential
+(`401`/`403`) and a connection that never opened (refused, unresolved,
+unreachable, connect timeout) sent nothing (D160 step 2): the new code is
+withdrawn, the code it replaced holds again while unexpired and unused, the
+quota is given back, and the answer is `OTP_CHANNEL_UNAVAILABLE`.
+`DELIVERY_UNCERTAIN`, an unknown or
 malformed 5xx, a timeout/transport break, or a 2xx acknowledgement missing the
 required fields may occur after WhatsApp accepted the message. In those cases
 the code remains active and the request returns `200`, `delivery: "WHATSAPP"`,
@@ -2228,9 +2259,12 @@ through the same hardened OpenWA `send-transient-text` transport used by the
 temporary MVP OTP channel. The message is generic and contains only the private
 HTTPS invitation link; plan title, inviter identity, permissions, and phone are
 not included. The create response reports `delivery.status` as `DELIVERED` only
-after the device-delivery acknowledgement above. `DELIVERY_UNCERTAIN`, transport
-failures, and missing/unknown acknowledgements map to `UNCERTAIN`; explicit
-`NOT_ATTEMPTED`/`REJECTED` outcomes map to `UNAVAILABLE`. Neither outcome
+after the device-delivery acknowledgement above. `DELIVERY_UNCERTAIN`, a
+connection broken after it opened, and missing/unknown acknowledgements map to
+`UNCERTAIN`; explicit `NOT_ATTEMPTED`/`REJECTED` outcomes, a connection that
+never opened (refused, unresolved, unreachable), and an open OpenWA circuit
+breaker map to `UNAVAILABLE` (D160 step 2; when nothing was attempted the
+invite message's budget is given back). Neither outcome
 deletes the pending invite or falsely reports that WhatsApp succeeded.
 
 Invite messages leave from the number that sends the sign-in codes, so they

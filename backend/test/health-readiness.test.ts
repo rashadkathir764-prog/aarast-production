@@ -21,6 +21,11 @@ import {
   MediaReadinessPort,
 } from '../src/platform/health/media-readiness.port';
 import { PrismaService } from '../src/platform/database/prisma.service';
+import {
+  openWaCircuitBreaker,
+  openWaDeliveryMonitor,
+  resetOpenWaChannelHealth,
+} from '../src/platform/otp-transport/openwa-channel-health';
 
 const savedEnvironment = {
   NODE_ENV: process.env.NODE_ENV,
@@ -456,4 +461,79 @@ test('RA-BE-149: one address asks /ready a few times a minute, the liveness rout
       assert.equal(await guard.canActivate(readinessContext(handler, '198.51.100.20')), true, route);
     }
   }
+});
+
+// D160 step 1 (openwa.md 4.9): the operator reads the channel's counts and
+// state where the uptime probe already looks; nobody else does, and no
+// number or code is ever in them.
+test('D160: the operator\'s /ready carries the WhatsApp delivery counts and nothing personal', async () => {
+  resetOpenWaChannelHealth();
+  process.env.NODE_ENV = 'test';
+  delete process.env.REDIS_URL;
+  delete process.env.AARAST_MEDIA_ENDPOINT;
+  delete process.env.AARAST_MEDIA_BUCKET;
+  process.env.AUTH_OTP_MODE = 'openwa';
+  process.env.OPENWA_BASE_URL = 'http://openwa:3000';
+  process.env.OPENWA_SESSION_ID = 'aarast-otp';
+  process.env.OPENWA_API_KEY = 'a-secure-openwa-api-key-for-tests-only';
+  process.env.METRICS_TOKEN = 'operator-token-for-tests-only';
+  const controller = new HealthController(
+    new ReadinessService(
+      { $queryRawUnsafe: async () => [{ '?column?': 1 }] } as unknown as PrismaService,
+      { checkReadiness: async () => undefined } as MediaReadinessPort,
+      async () =>
+        new Response(JSON.stringify({ ready: true, transientText: true }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      { capacity: async () => 'up' },
+      async () => ({ bsize: 4096, blocks: 1_000_000, bavail: 900_000 }),
+    ),
+  );
+  try {
+    const monitor = openWaDeliveryMonitor();
+    monitor.record('AUTH_CODE', 'DELIVERED');
+    monitor.record('AUTH_CODE', 'UNCERTAIN');
+    monitor.record('INVITE_LINK', 'NOT_ATTEMPTED');
+
+    const whole = (await controller.getReadiness(
+      'Bearer operator-token-for-tests-only',
+    )) as ReadinessReport;
+    const delivery = whole.checks.whatsappDelivery;
+    assert.ok(delivery, 'the operator sees the channel');
+    assert.equal(delivery.status, 'up');
+    assert.equal(delivery.breaker, 'closed');
+    assert.equal(delivery.lastHour?.AUTH_CODE.DELIVERED, 1);
+    assert.equal(delivery.lastHour?.INVITE_LINK.NOT_ATTEMPTED, 1);
+    assert.equal(delivery.minutesSinceLastDelivered, 0);
+    // Review fixes 2 and 4: the announced state beside what is seen now, and
+    // the five whole minutes the uptime probe keeps.
+    assert.equal(delivery.observed, 'up');
+    assert.equal(delivery.previousFiveMinutes?.AUTH_CODE.DELIVERED, 0);
+    assert.doesNotMatch(JSON.stringify(delivery), /967|aarast-otp|api-key/);
+
+    // A failing channel warns; it never fails /ready (OpenWA has its own check).
+    for (let i = 0; i < 3; i += 1) openWaCircuitBreaker().recordFailure();
+    const failing = (await controller.getReadiness(
+      'Bearer operator-token-for-tests-only',
+    )) as ReadinessReport;
+    assert.equal(failing.status, 'ready');
+    assert.equal(failing.checks.whatsappDelivery?.status, 'failing');
+
+    const outsider = await controller.getReadiness(undefined);
+    assert.equal('whatsappDelivery' in outsider.checks, false);
+  } finally {
+    resetOpenWaChannelHealth();
+  }
+});
+
+test('D160: without OpenWA the delivery check is disabled', async () => {
+  process.env.NODE_ENV = 'test';
+  process.env.AUTH_OTP_MODE = 'dev';
+  const service = new ReadinessService(
+    { $queryRawUnsafe: async () => [{ '?column?': 1 }] } as unknown as PrismaService,
+    { checkReadiness: async () => undefined } as MediaReadinessPort,
+  );
+  const report = await service.check();
+  assert.deepEqual(report.checks.whatsappDelivery, { status: 'disabled' });
 });

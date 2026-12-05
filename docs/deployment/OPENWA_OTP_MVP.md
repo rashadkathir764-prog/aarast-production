@@ -70,6 +70,12 @@ Set secrets only in the deployment secret store:
   `transient_sender` key.
 - `OPENWA_OTP_TIMEOUT_MS=15000`
 - `OTP_GLOBAL_DAILY_LIMIT=150`
+- `OPENWA_BREAKER_FAILURES_TO_OPEN` — optional, default `3`, integer 1-20:
+  consecutive channel failures that open the circuit breaker (D160 step 2).
+- `OPENWA_BREAKER_COOL_DOWN_MS` — optional, default `30000`, integer
+  5000-600000: how long the open breaker refuses before a ready readiness
+  answer (the 30-second poll, or a request's own probe) may close it. A
+  malformed value of either stops the boot.
 
 The backend applies PostgreSQL-backed atomic quotas before delivery:
 
@@ -79,7 +85,90 @@ The backend applies PostgreSQL-backed atomic quotas before delivery:
 - a deployment-wide daily ceiling, initially 150.
 
 Only HMAC digests are stored in `OtpDispatchQuota`; raw phone and IP values are
-not persisted by the limiter. Failed provider deliveries still consume quota.
+not persisted by the limiter. A delivery that was certainly not attempted gives
+its quota back (D160 step 2); rejected and uncertain deliveries still consume
+it.
+
+### Channel failures and the circuit breaker (D160 step 2)
+
+Each send is classified by what the channel did:
+
+- `NOT_ATTEMPTED` — the connection never opened (`ECONNREFUSED`, `ENOTFOUND`,
+  `EAI_AGAIN`, host or network unreachable, connect timeout), OpenWA answered
+  `NOT_ATTEMPTED`, or it refused our credential (401, 403). Nothing left: the
+  new code is withdrawn, the code it replaced holds again (by its id, while it
+  is unexpired and unused), the quota is given back, and the person reads
+  `OTP_CHANNEL_UNAVAILABLE` («لم يُرسل الرمز. رسائل واتساب متوقفة عندنا
+  الآن…»), the same for every number. Invites answer «copy the link». No
+  cause the person asking can steer reaches this class, which is why the
+  refund is whole: a 404 stays a rejection, since nothing in this repository
+  proves the fork's 404 means only our own session or route.
+- `UNCERTAIN` — the connection broke after it opened (a reset, «other side
+  closed»), our own timeout, OpenWA's `DELIVERY_UNCERTAIN`, or an unknown or
+  malformed 5xx. Unchanged: the code stays valid, the quota stays spent, «قد
+  يستغرق وصول الرمز لحظات».
+- `REJECTED` — OpenWA refused this recipient (any other 4xx, or 5xx
+  `REJECTED`). Unchanged.
+
+The breaker counts channel failures only: `NOT_ATTEMPTED`, and a connection
+dropped with no answer at all (the SSH tunnel accepts and then closes when
+OpenWA behind it is down). A recipient's rejection is an answer from a working
+channel and resets the count, so nobody can open the breaker by asking codes
+for numbers without WhatsApp. A bare 5xx is neutral: it neither resets nor
+adds. Open, it refuses codes and invites before any quota is spent or any code
+replaced.
+
+The server also asks OpenWA's `otp-readiness` itself every 30 seconds (only
+with `AUTH_OTP_MODE=openwa`, never under tests): a not-ready answer opens the
+breaker with no request waiting, and a ready answer once the cool-down has
+passed closes it, so the channel recovers with no traffic. A request that
+arrives after the cool-down before the next reading asks readiness itself
+(sends nothing); if ready, its message is the trial.
+
+Known limits, written down rather than built (review of 2026-12-05):
+
+- One outage can raise two alarms (two mails when it starts, two when it
+  clears): `aarast-whatsapp-codes-down` (OpenWA's readiness) and
+  `aarast-whatsapp-delivery-failing` (the breaker) watch the same fault from
+  two sides.
+- `REJECTED` counts toward `degraded`: many requests for numbers without
+  WhatsApp can raise the warning (never the breaker).
+- A 429 from OpenWA is a rejection of the message; that predates D160.
+- The breaker and the counts are module-level singletons in one process
+  (one backend instance, `compose.yml`); a second instance would keep its own.
+- A send still running when the code request answers (after 4 s,
+  `OTP_DELIVERY_RESPONSE_BOUND_MS`) and that ends `NOT_ATTEMPTED` afterwards
+  is withdrawn and refunded late: the person was already told «قد يستغرق»
+  (the uncertain answer), the code they were told about no longer works, and
+  the earlier code holds again. They see no `OTP_CHANNEL_UNAVAILABLE`.
+
+### Visibility (D160 step 1)
+
+`/ready` with the operator token (`METRICS_TOKEN`) carries
+`checks.whatsappDelivery`: `status` (`up`, `degraded`, `failing`,
+`disabled`; the announced state, below), `observed` (the same judgement right
+now), `breaker`, the last hour's counts by kind (`AUTH_CODE`, `INVITE_LINK`,
+`SECURITY_NOTICE`) and outcome (`DELIVERED`, `UNCERTAIN`, `REJECTED`,
+`NOT_ATTEMPTED`, `REFUSED`), the same for the five whole minutes before the
+reading (`previousFiveMinutes`), the last 30 minutes' attempts, failures and
+deliveries, and `minutesSinceLastDelivered`. No number, code or text.
+`failing` is a breaker not closed; `degraded` is at least 10 attempts in 30
+minutes with none delivered or over 5% failed, or any attempts in 30 minutes
+with nothing delivered for 30 minutes (a hung channel on a quiet night). It
+never fails `/ready`. The announced state changes at most once in ten minutes;
+`status` and the `/metrics` gauge `aarast_whatsapp_channel_state` give it, so
+the uptime probe's `aarast-whatsapp-delivery-failing` alarm mails once when it
+starts and once when it clears (`deploy/aws/uptime.yaml`; the owner deploys
+it), and one log line and Sentry message mark each change. The counts are also
+on `/metrics` as `aarast_whatsapp_sends_total`.
+
+What lasts: the backend's counts end with its process and the host's container
+logs rotate (10 MB x 3), so the uptime probe writes, at each five-minute
+reading, `previousFiveMinutes` by kind and outcome, the minutes since the last
+delivery, the status and the breaker as one JSON line in its own CloudWatch
+log (`/aws/lambda/aarast-uptime-probe`, kept until deleted). The lines add up
+across readings (a missed reading loses its five minutes). Logs Insights reads
+them; no extra paid metric is created.
 
 ## Infrastructure Gate
 

@@ -149,6 +149,16 @@ credential is valid. Do not run a whole-stack deployment or migrations for a
 messaging-storage incident. Require the real session `otp-readiness` to return
 `ready:true` and the public API `/ready` to return `200` with OpenWA `up`.
 
+While OpenWA is down the backend's circuit breaker (D160, see
+`docs/deployment/OPENWA_OTP_MVP.md`) answers code requests «temporarily
+unavailable» without spending the day's quota or ending anyone's code. The
+backend asks OpenWA's `otp-readiness` itself every 30 seconds, with or
+without code requests: a not-ready answer opens the breaker, and the first
+ready answer at least `OPENWA_BREAKER_COOL_DOWN_MS` (default 30 s) after the
+last not-ready one closes it. So it closes by itself within about a minute of
+OpenWA answering ready; nothing needs restarting on the backend.
+`checks.whatsappDelivery.breaker` in the operator's `/ready` shows it.
+
 For an ordinary OpenWA restart with its mounts already verified, use:
 
 ```sh

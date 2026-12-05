@@ -13,6 +13,10 @@ import { AuthErrorCode } from "../src/modules/identity/public/auth-error";
 import { IdentityTransientDeliveryPort } from "../src/modules/identity/public/identity-transient-delivery.port";
 import type { PrismaService } from "../src/platform/database/prisma.service";
 import { invitationDeliveryOutcomesTotal } from "../src/platform/observability/metrics";
+import {
+  openWaCircuitBreaker,
+  resetOpenWaChannelHealth,
+} from "../src/platform/otp-transport/openwa-channel-health";
 import { inviteAccessService } from "./support/owner-ports";
 import {
   buildInvitationMessage,
@@ -671,5 +675,75 @@ test("invite OTP never dispatches for declined, cancelled, or expired links", as
       },
     );
     assert.equal(authCalls, 0, row.label);
+  }
+});
+
+// D160 step 2: invites share the number and its breaker with the codes.
+// A database fake that tells the budget's consume from its refund.
+function countingQuotaDatabase() {
+  const statements = { consumed: 0, refunded: 0 };
+  const prisma = {
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) =>
+      work({
+        $queryRawUnsafe: async () => {
+          statements.consumed += 1;
+          return [{ count: 1, windowStartedAt: new Date("2026-12-05T10:00:00Z") }];
+        },
+        $executeRawUnsafe: async () => {
+          statements.refunded += 1;
+          return 1;
+        },
+      }),
+  } as unknown as PrismaService;
+  return { statements, prisma };
+}
+
+function useOpenWaEnvironment() {
+  process.env.AUTH_OTP_MODE = "openwa";
+  process.env.OPENWA_BASE_URL = "http://openwa:2785";
+  process.env.OPENWA_SESSION_ID = "aarast-otp";
+  process.env.OPENWA_API_KEY = "a-secure-openwa-api-key-for-tests-only";
+}
+
+test("D160: an invite to an unreachable OpenWA gives its message budget back", async () => {
+  useOpenWaEnvironment();
+  resetOpenWaChannelHealth();
+  globalThis.fetch = (async () => {
+    throw Object.assign(new TypeError("fetch failed"), {
+      cause: Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" }),
+    });
+  }) as typeof fetch;
+  const { statements, prisma } = countingQuotaDatabase();
+  try {
+    const result = await createInvitationDeliveryService(
+      new IdentityTransientDeliveryAdapter(prisma),
+    ).deliver("+967777123456", TEST_INVITE_TOKEN, TEST_SENDER);
+    assert.deepEqual(result, { channel: "WHATSAPP", status: "UNAVAILABLE" });
+    assert.deepEqual(statements, { consumed: 2, refunded: 2 }, "the number's and the app's count");
+  } finally {
+    resetOpenWaChannelHealth();
+  }
+});
+
+test("D160: an open breaker refuses an invite before its budget is spent", async () => {
+  useOpenWaEnvironment();
+  resetOpenWaChannelHealth();
+  let requests = 0;
+  globalThis.fetch = (async () => {
+    requests += 1;
+    return new Response("{}", { status: 500 });
+  }) as typeof fetch;
+  const breaker = openWaCircuitBreaker();
+  for (let i = 0; i < 3; i += 1) breaker.recordFailure();
+  const { statements, prisma } = countingQuotaDatabase();
+  try {
+    const result = await createInvitationDeliveryService(
+      new IdentityTransientDeliveryAdapter(prisma),
+    ).deliver("+967777123456", TEST_INVITE_TOKEN, TEST_SENDER);
+    assert.deepEqual(result, { channel: "WHATSAPP", status: "UNAVAILABLE" });
+    assert.deepEqual(statements, { consumed: 0, refunded: 0 });
+    assert.equal(requests, 0, "OpenWA was not asked");
+  } finally {
+    resetOpenWaChannelHealth();
   }
 });

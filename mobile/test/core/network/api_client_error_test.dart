@@ -241,6 +241,36 @@ void main() {
       expect(exception.message, isNot(contains('OTP delivery')));
     });
 
+    // D160 step 2: the channel down on the server's side reads as such at
+    // the network boundary, for every screen that asks a code.
+    test('a WhatsApp channel outage keeps its code and its own words', () {
+      final requestOptions = RequestOptions(path: '/api/v1/auth/otp/request');
+      final exception = ApiException.fromDio(
+        DioException(
+          requestOptions: requestOptions,
+          response: Response<Object?>(
+            requestOptions: requestOptions,
+            statusCode: 503,
+            data: const {
+              'statusCode': 503,
+              'code': 'OTP_CHANNEL_UNAVAILABLE',
+              'message': 'server words',
+              'retryAfterSeconds': 30,
+            },
+          ),
+          type: DioExceptionType.badResponse,
+        ),
+      );
+
+      expect(exception.serverCode, 'OTP_CHANNEL_UNAVAILABLE');
+      expect(exception.statusCode, 503);
+      expect(exception.retryAfterSeconds, 30);
+      expect(
+        exception.message,
+        'لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبه بعد قليل.',
+      );
+    });
+
     test('OTP transport failure code is read from a nested envelope', () {
       final requestOptions = RequestOptions(
         path: '/api/v1/auth/password-reset/request',

@@ -369,6 +369,16 @@
       }
     }
   },
+  "otpChannelUnavailable": "{gender, select, female{لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبيه بعد قليل.} other{لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبه بعد قليل.}}",
+  "@otpChannelUnavailable": {
+    "description": "Wherever a WhatsApp code is asked (sign-in, sign-up, password reset, phone change, a sign-in method's proof) when the server's WhatsApp channel is down on its side (OTP_CHANNEL_UNAVAILABLE, D160): nothing was sent or spent. One idea per sentence; it promises nothing about an earlier code, which is not guaranteed. Shown in the screen's existing error line.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
   "accountMethodTaken": "هذه الطريقة مربوطة بحساب آخر في اعّرست، فلا تُربط بهذا الحساب.",
   "@accountMethodTaken": {
     "description": "In «طرق الدخول» when the Google, Apple or email being added belongs to another account (409 ACCOUNT_METHOD_ALREADY_LINKED)."

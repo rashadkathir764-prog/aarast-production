@@ -1,4 +1,5 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
+import { OTP_COPY } from '../../../shared-kernel/copy/otp.ar';
 
 export const AuthErrorCode = {
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
@@ -13,6 +14,7 @@ export const AuthErrorCode = {
   INVITE_ACCOUNT_SETUP_REQUIRED: 'INVITE_ACCOUNT_SETUP_REQUIRED',
   ADMIN_RESET_INVALID_OR_EXPIRED: 'ADMIN_RESET_INVALID_OR_EXPIRED',
   OTP_DELIVERY_UNAVAILABLE: 'OTP_DELIVERY_UNAVAILABLE',
+  OTP_CHANNEL_UNAVAILABLE: 'OTP_CHANNEL_UNAVAILABLE',
 } as const;
 
 export type AuthErrorCode = (typeof AuthErrorCode)[keyof typeof AuthErrorCode];
@@ -41,5 +43,22 @@ export function otpDeliveryUnavailableError(): HttpException {
     HttpStatus.SERVICE_UNAVAILABLE,
     AuthErrorCode.OTP_DELIVERY_UNAVAILABLE,
     OTP_DELIVERY_UNAVAILABLE_MESSAGE,
+  );
+}
+
+/**
+ * D160 step 2: the channel is down on our side (its breaker is open, or the
+ * message was certainly not attempted). Nothing was sent, no quota was
+ * spent, and the request ended none of the number's codes (one it replaced
+ * is given back while it lives). Unlike
+ * OTP_DELIVERY_UNAVAILABLE it does not end the code the phone was waiting
+ * for. Identical for every number, so it reveals nothing about accounts.
+ */
+export function otpChannelUnavailableError(retryAfterSeconds?: number): HttpException {
+  return authError(
+    HttpStatus.SERVICE_UNAVAILABLE,
+    AuthErrorCode.OTP_CHANNEL_UNAVAILABLE,
+    OTP_COPY.channelUnavailable,
+    retryAfterSeconds === undefined ? {} : { retryAfterSeconds },
   );
 }

@@ -3,7 +3,13 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import Redis from 'ioredis';
 import { PrismaService } from '../database/prisma.service';
 import { loadOpenWaOtpConfig } from '../otp-transport/openwa-otp-config';
-import { readBoundedJson } from '../http/bounded-json-response';
+import {
+  openWaDeliveryMonitor,
+  shouldPollOpenWaReadiness,
+  startOpenWaReadinessPoll,
+} from '../otp-transport/openwa-channel-health';
+import { assertOpenWaOtpReady } from '../otp-transport/openwa-readiness';
+import type { WhatsAppDeliverySnapshot } from '../otp-transport/whatsapp-delivery-monitor';
 import { pushStatus } from '../config/push-status';
 import {
   MEDIA_READINESS_PORT,
@@ -54,6 +60,18 @@ export interface PushReadiness {
   projectId: string | null;
 }
 
+/**
+ * D160 step 1 (openwa.md 4.9): the WhatsApp channel as it is used, beside
+ * `openwa` (can it send now): counts of the last hour by message kind and
+ * outcome, the breaker, and minutes since the last delivered message.
+ * `degraded` and `failing` warn; like the disk they never fail /ready, since
+ * `openwa` already does when OpenWA is down. Operator token only; closed
+ * enums and counts, never a number or a code.
+ */
+export type WhatsAppDeliveryReadiness =
+  | { status: 'disabled' }
+  | ({ status: WhatsAppDeliverySnapshot['status'] } & Omit<WhatsAppDeliverySnapshot, 'status'>);
+
 /** What `fs.promises.statfs` answers, as far as the disk check reads it. */
 export type ReadinessStatfs = (
   path: string,
@@ -75,20 +93,28 @@ export interface ReadinessReport {
     disk: DiskReadiness;
     /** Operator only; absent from a report built before it existed. */
     push?: PushReadiness;
+    /** Operator only (D160 step 1); absent from a report built before it existed. */
+    whatsappDelivery?: WhatsAppDeliveryReadiness;
   };
 }
 
 export interface CoreReadinessReport {
   status: ReadinessReport['status'];
   service: ReadinessReport['service'];
-  checks: Omit<ReadinessReport['checks'], 'openwa' | 'otpCapacity' | 'disk' | 'push'>;
+  checks: Omit<
+    ReadinessReport['checks'],
+    'openwa' | 'otpCapacity' | 'disk' | 'push' | 'whatsappDelivery'
+  >;
 }
 
-/** What anyone may read of /ready (RA-BE-149): no code quota, no disk, no push setup. */
+/**
+ * What anyone may read of /ready (RA-BE-149): no code quota, no disk, no
+ * push setup, no WhatsApp counts.
+ */
 export interface PublicReadinessReport {
   status: ReadinessReport['status'];
   service: ReadinessReport['service'];
-  checks: Omit<ReadinessReport['checks'], 'otpCapacity' | 'disk' | 'push'>;
+  checks: Omit<ReadinessReport['checks'], 'otpCapacity' | 'disk' | 'push' | 'whatsappDelivery'>;
 }
 
 /**
@@ -100,9 +126,18 @@ export function publicReadiness(report: ReadinessReport): PublicReadinessReport 
     otpCapacity: _otpCapacity,
     disk: _disk,
     push: _push,
+    whatsappDelivery: _whatsappDelivery,
     ...checks
   } = report.checks;
   return { status: readinessOf(checks), service: report.service, checks };
+}
+
+/** The channel's own words; never `down`, so it never fails /ready. */
+function checkWhatsAppDelivery(): WhatsAppDeliveryReadiness {
+  if (process.env.AUTH_OTP_MODE?.trim().toLowerCase() !== 'openwa') {
+    return { status: 'disabled' };
+  }
+  return openWaDeliveryMonitor().snapshot();
 }
 
 function checkPush(): PushReadiness {
@@ -121,8 +156,12 @@ function readinessOf(
     : 'not_ready';
 }
 
+// Nest calls onApplicationBootstrap and onApplicationShutdown by name; the
+// class header stays as the R3 architecture fixtures anchor on it.
 @Injectable()
 export class ReadinessService {
+  private stopOpenWaPoll: (() => void) | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     @Inject(MEDIA_READINESS_PORT)
@@ -138,6 +177,22 @@ export class ReadinessService {
     private readonly statfs: ReadinessStatfs = (path) => readStatfs(path),
   ) {}
 
+  /**
+   * D160 (openwa.md 4.5): the server asks OpenWA's readiness every 30 s and
+   * feeds the breaker, so an outage opens it, and a recovery closes it, with
+   * no request waiting. Only with OpenWA, and never under tests.
+   */
+  onApplicationBootstrap(): void {
+    if (shouldPollOpenWaReadiness()) {
+      this.stopOpenWaPoll = startOpenWaReadinessPoll();
+    }
+  }
+
+  onApplicationShutdown(): void {
+    this.stopOpenWaPoll?.();
+    this.stopOpenWaPoll = null;
+  }
+
   async check(): Promise<ReadinessReport> {
     const [core, openwa, otpCapacity, disk] = await Promise.all([
       this.checkCore(),
@@ -145,7 +200,14 @@ export class ReadinessService {
       this.checkOtpCapacity(),
       this.checkDisk(),
     ]);
-    const checks = { ...core.checks, openwa, otpCapacity, disk, push: checkPush() };
+    const checks = {
+      ...core.checks,
+      openwa,
+      otpCapacity,
+      disk,
+      push: checkPush(),
+      whatsappDelivery: checkWhatsAppDelivery(),
+    };
     return {
       status: readinessOf(checks),
       service: 'aarast-backend',
@@ -237,32 +299,13 @@ export class ReadinessService {
     const mode = process.env.AUTH_OTP_MODE?.trim().toLowerCase();
     if (mode !== 'openwa') return { status: 'disabled' };
 
-    return this.checkDependency(async () => {
-      const config = loadOpenWaOtpConfig();
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), dependencyTimeoutMs);
-      try {
-        const response = await this.fetchImplementation(
-          `${config.baseUrl}/api/sessions/${encodeURIComponent(config.sessionId)}/otp-readiness`,
-          {
-            method: 'GET',
-            headers: { 'X-API-Key': config.apiKey },
-            redirect: 'error',
-            signal: controller.signal,
-          },
-        );
-        if (!response.ok) throw new Error('OpenWA OTP transport is unavailable');
-        const payload = await readBoundedJson<{
-          ready?: unknown;
-          transientText?: unknown;
-        }>(response);
-        if (payload.ready !== true || payload.transientText !== true) {
-          throw new Error('OpenWA OTP transport is not ready');
-        }
-      } finally {
-        clearTimeout(timeout);
-      }
-    });
+    return this.checkDependency(() =>
+      assertOpenWaOtpReady(
+        loadOpenWaOtpConfig(),
+        this.fetchImplementation,
+        dependencyTimeoutMs,
+      ),
+    );
   }
 
   private async checkDependency(

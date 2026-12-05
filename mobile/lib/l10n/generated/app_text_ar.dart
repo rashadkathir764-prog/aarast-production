@@ -1515,6 +1515,17 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String otpChannelUnavailable(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبيه بعد قليل.',
+      'other':
+          'لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبه بعد قليل.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String phoneAlreadyLinked(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':

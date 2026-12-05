@@ -330,6 +330,11 @@ function mapPasswordResetConfirmError(error: unknown): Error {
 const otpDeliveryUnavailableMessage =
   'خدمة رمز التحقق غير متاحة الآن. أعد المحاولة بعد قليل.';
 
+// D160: OTP_CHANNEL_UNAVAILABLE is the WhatsApp channel down on the server's
+// side (nothing sent or spent); the same words fit both.
 function isOtpDeliveryUnavailable(error: ApiError): boolean {
-  return error.code === 'OTP_DELIVERY_UNAVAILABLE';
+  return (
+    error.code === 'OTP_DELIVERY_UNAVAILABLE' ||
+    error.code === 'OTP_CHANNEL_UNAVAILABLE'
+  );
 }

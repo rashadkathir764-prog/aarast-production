@@ -1,13 +1,20 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../platform/database/prisma.service';
 import {
+  openWaCircuitBreaker,
+  openWaDeliveryMonitor,
+} from '../../../platform/otp-transport/openwa-channel-health';
+import {
+  OpenWaTransientDeliveryNotAttemptedError,
   OpenWaTransientDeliveryRejectedError,
   OpenWaTransientDeliveryUncertainError,
   sendOpenWaTransientText,
 } from '../../../platform/otp-transport/openwa-transient-text';
 import {
   consumeOtpDispatchQuotaAttempt,
+  refundOtpDispatchQuota,
+  type OtpQuotaCharge,
   type OtpQuotaPolicy,
 } from '../infrastructure/otp-dispatch-quota.repository';
 import { OtpDispatchQuotaService } from './auth/otp-dispatch-quota.service';
@@ -29,6 +36,8 @@ const DAY_MS = 24 * 60 * 60_000;
  * few a day, and the app at most so many. Past it the message is refused,
  * which the invite reads as «not sent: copy the link» (the invite stands).
  */
+export type TransientMessageKind = 'INVITE_LINK' | 'SECURITY_NOTICE';
+
 export const TRANSIENT_PER_PHONE_DAILY_LIMIT = 3;
 export const TRANSIENT_DAILY_LIMIT = 300;
 
@@ -36,24 +45,70 @@ export const TRANSIENT_DAILY_LIMIT = 300;
 export class IdentityTransientDeliveryAdapter
   implements IdentityTransientDeliveryPort
 {
+  private readonly logger = new Logger(IdentityTransientDeliveryAdapter.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
-  async send(input: IdentityTransientDeliveryInput): Promise<void> {
-    await this.consumeQuota(input.phone);
+  /**
+   * D160 step 2: the number's breaker first (open, the message is refused
+   * before its budget is spent: the invite says «copy the link»), then the
+   * budget, given back if the message was certainly never attempted.
+   *
+   * `kind` labels the channel's counts (D160 step 1). It stays off the
+   * provider-neutral public port (pinned by the R6 law): through the port
+   * every message is an invite; Identity's own phone-change notice passes
+   * SECURITY_NOTICE here directly.
+   */
+  async send(
+    input: IdentityTransientDeliveryInput,
+    kind: TransientMessageKind = 'INVITE_LINK',
+  ): Promise<void> {
+    const monitor = openWaDeliveryMonitor();
+    const admission = await openWaCircuitBreaker().admit();
+    if (!admission.admitted) {
+      monitor.record(kind, 'REFUSED');
+      throw new IdentityTransientDeliveryRejectedError();
+    }
     try {
-      await sendOpenWaTransientText(input);
-    } catch (error) {
-      if (error instanceof OpenWaTransientDeliveryUncertainError) {
-        throw new IdentityTransientDeliveryUncertainError();
+      const charges = await this.consumeQuota(input.phone);
+      try {
+        await sendOpenWaTransientText(input);
+        monitor.record(kind, 'DELIVERED');
+      } catch (error) {
+        if (error instanceof OpenWaTransientDeliveryUncertainError) {
+          monitor.record(kind, 'UNCERTAIN');
+          throw new IdentityTransientDeliveryUncertainError();
+        }
+        if (error instanceof OpenWaTransientDeliveryNotAttemptedError) {
+          monitor.record(kind, 'NOT_ATTEMPTED');
+          await this.refund(charges);
+          throw new IdentityTransientDeliveryRejectedError();
+        }
+        if (error instanceof OpenWaTransientDeliveryRejectedError) {
+          monitor.record(kind, 'REJECTED');
+          throw new IdentityTransientDeliveryRejectedError();
+        }
+        throw error;
       }
-      if (error instanceof OpenWaTransientDeliveryRejectedError) {
-        throw new IdentityTransientDeliveryRejectedError();
-      }
-      throw error;
+    } finally {
+      admission.release();
     }
   }
 
-  private async consumeQuota(phone: string): Promise<void> {
+  /** The message is «not sent» either way; a failed refund only logs. */
+  private async refund(charges: readonly OtpQuotaCharge[]): Promise<void> {
+    try {
+      await refundOtpDispatchQuota(this.prisma, charges, new Date());
+    } catch (error) {
+      this.logger.error(
+        `An unsent message's budget could not be given back (${
+          error instanceof Error ? error.name : 'unknown error'
+        })`,
+      );
+    }
+  }
+
+  private async consumeQuota(phone: string): Promise<OtpQuotaCharge[]> {
     const policies: OtpQuotaPolicy[] = [
       {
         scope: 'TRANSIENT_PHONE_DAY',
@@ -70,13 +125,12 @@ export class IdentityTransientDeliveryAdapter
     ];
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
-        await consumeOtpDispatchQuotaAttempt(
+        return await consumeOtpDispatchQuotaAttempt(
           this.prisma,
           policies,
           () => new Date(),
           OtpDispatchQuotaService.subjectHash,
         );
-        return;
       } catch (error) {
         if (
           error instanceof HttpException &&
@@ -94,5 +148,6 @@ export class IdentityTransientDeliveryAdapter
         throw error;
       }
     }
+    throw new IdentityTransientDeliveryRejectedError();
   }
 }

@@ -1881,6 +1881,12 @@ abstract class AppText {
   /// **'{side, select, bride{على هذا الجوال خطة العروس. تحفظها هي بحسابها.} other{على هذا الجوال خطة العريس. يحفظها هو بحسابه.}}'**
   String otherSidePlanStrip(String side);
 
+  /// Wherever a WhatsApp code is asked (sign-in, sign-up, password reset, phone change, a sign-in method's proof) when the server's WhatsApp channel is down on its side (OTP_CHANNEL_UNAVAILABLE, D160): nothing was sent or spent. One idea per sentence; it promises nothing about an earlier code, which is not guaranteed. Shown in the screen's existing error line.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبيه بعد قليل.} other{لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبه بعد قليل.}}'**
+  String otpChannelUnavailable(String gender);
+
   /// When a first number is added to an account that already has one (409 PHONE_ALREADY_LINKED), e.g. tied from another phone meanwhile.
   ///
   /// In ar, this message translates to:

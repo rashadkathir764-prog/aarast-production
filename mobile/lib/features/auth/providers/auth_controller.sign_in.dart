@@ -798,6 +798,7 @@ mixin _AuthSignIn on _AuthControllerCore {
       'ACCOUNT_SIGN_IN_AGAIN' => text.accountConfirmNeeded,
       'ACCOUNT_CONFIRM_MISMATCH' => text.accountConfirmMismatch(gender),
       'AUTH_PROVIDER_UNAVAILABLE' => text.authProviderUnavailable(gender),
+      'OTP_CHANNEL_UNAVAILABLE' => text.otpChannelUnavailable(gender),
       'ACCOUNT_METHOD_ALREADY_LINKED' => text.accountMethodTaken,
       'PHONE_ALREADY_LINKED' => text.phoneAlreadyLinked(gender),
       'ADMIN_ACCOUNT_METHODS_REFUSED' => text.adminAccountMethodsRefused,

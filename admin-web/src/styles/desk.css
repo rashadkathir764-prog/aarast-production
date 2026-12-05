@@ -1,17 +1,18 @@
 /* The admin desk, drawn from the admin designs and the
-   journey kit (c_journey/kit.dart): one teal, the groom journey's colours,
-   Tajawal, the 1280 x 1000 frame. Sizes are the design's logical pixels. */
+   journey kit (c_journey/kit.dart): the app's burgundy on its very light
+   ivory (D180), the brand of globals.css, Tajawal, the 1280 x 1000 frame.
+   Sizes are the design's logical pixels. Green is a status colour only. */
 
 :root {
-  --d-bg: #f2f4f3;
+  --d-bg: #fdfcf8;
   --d-surface: #ffffff;
-  --d-ink: #13211f;
-  --d-muted: #55625e;
-  --d-faint: #8a9592;
-  --d-line: #e2e7e5;
-  --d-teal: #0b6e69;
-  --d-dark: #064b47;
-  --d-soft: #dcefec;
+  --d-ink: #2d1a1e;
+  --d-muted: #6f6467;
+  --d-faint: #766a6d;
+  --d-line: #eae3dc;
+  --d-brand: var(--brand, #800020);
+  --d-dark: #5a0015;
+  --d-soft: #f2e2e1;
   --d-saffron: #f2a93b;
   --d-saffron-ink: #a9680f;
   --d-saffron-soft: #fcefd8;
@@ -335,7 +336,7 @@
 }
 
 .desk-search:focus-within {
-  border-color: var(--d-teal);
+  border-color: var(--d-brand);
 }
 
 .desk-content {
@@ -409,8 +410,8 @@
   outline-offset: 2px;
 }
 
-.desk-btn--teal { background: var(--d-teal); color: #fff; }
-.desk-btn--soft { background: var(--d-soft); color: var(--d-teal); }
+.desk-btn--teal { background: var(--d-brand); color: #fff; }
+.desk-btn--soft { background: var(--d-soft); color: var(--d-brand); }
 .desk-btn--coral { background: var(--d-coral); color: #fff; }
 .desk-btn--green { background: var(--d-green); color: #fff; }
 .desk-btn--saffron { background: var(--d-saffron-ink); color: #fff; }
@@ -436,7 +437,7 @@
   opacity: 0.55;
 }
 
-.desk-soft--soft { background: var(--d-soft); color: var(--d-teal); }
+.desk-soft--soft { background: var(--d-soft); color: var(--d-brand); }
 .desk-soft--coral { background: var(--d-coral-soft); color: var(--d-coral); }
 .desk-soft--green { background: var(--d-green-soft); color: var(--d-green); }
 
@@ -521,7 +522,7 @@
 .desk-panel--coral { background: var(--d-coral-soft); }
 .desk-panel--bg { background: var(--d-bg); }
 .desk-panel--border-coral { border: 2px solid var(--d-coral); }
-.desk-panel--border-teal { border: 2px solid var(--d-teal); }
+.desk-panel--border-teal { border: 2px solid var(--d-brand); }
 .desk-panel--flush { padding: 4px 0; }
 
 .desk-panel h2,
@@ -581,7 +582,7 @@
 }
 
 .desk-tag--teal,
-.desk-tag--soft { background: var(--d-soft); color: var(--d-teal); }
+.desk-tag--soft { background: var(--d-soft); color: var(--d-brand); }
 .desk-tag--coral { background: var(--d-coral-soft); color: var(--d-coral); }
 .desk-tag--green { background: var(--d-green-soft); color: var(--d-green); }
 .desk-tag--saffron { background: var(--d-saffron-soft); color: var(--d-saffron-ink); }
@@ -643,7 +644,7 @@
 }
 
 .desk-table tr.is-link:hover td {
-  background: #f7f9f8;
+  background: #fefdfa;
 }
 
 .desk-table tr.is-link.is-hi:hover td {
@@ -651,7 +652,7 @@
 }
 
 .desk-table tr.is-link:focus-visible {
-  outline: 2px solid var(--d-teal);
+  outline: 2px solid var(--d-brand);
   outline-offset: -2px;
 }
 
@@ -881,12 +882,12 @@
 
 .desk-subnav__link:hover {
   background: var(--d-soft);
-  color: var(--d-teal);
+  color: var(--d-brand);
 }
 
 .desk-subnav__link.is-active {
   background: var(--d-soft);
-  color: var(--d-teal);
+  color: var(--d-brand);
 }
 
 .desk-link-button {
@@ -903,7 +904,7 @@
 
 .desk-link-button:hover,
 .desk-link-button:focus-visible {
-  color: var(--d-teal);
+  color: var(--d-brand);
   text-decoration: underline;
 }
 
@@ -1029,7 +1030,7 @@
   font: inherit;
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--d-teal);
+  color: var(--d-brand);
 }
 
 .desk-pager .pagination__controls button:hover:not(:disabled),
@@ -1041,7 +1042,7 @@
 }
 
 .desk-pager .pagination__controls button[aria-current='page'] {
-  background: var(--d-teal);
+  background: var(--d-brand);
   color: #fff;
 }
 
@@ -1055,7 +1056,7 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(19, 33, 31, 0.42);
+  background: rgba(45, 26, 30, 0.42);
 }
 
 .desk-dialog {
@@ -1136,7 +1137,7 @@
   flex-direction: column;
   margin-top: 10px;
   padding: 12px;
-  border: 2px solid var(--d-teal);
+  border: 2px solid var(--d-brand);
   border-radius: 12px;
 }
 
@@ -1202,7 +1203,7 @@
 .desk-field input:focus,
 .desk-field select:focus,
 .desk-field textarea:focus {
-  border-color: var(--d-teal);
+  border-color: var(--d-brand);
   outline: none;
 }
 
@@ -1251,7 +1252,7 @@
     z-index: 40;
     display: none;
     border: 0;
-    background: rgba(19, 33, 31, 0.42);
+    background: rgba(45, 26, 30, 0.42);
   }
 
   .desk-scrim.is-visible {

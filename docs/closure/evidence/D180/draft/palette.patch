@@ -1,0 +1,48 @@
+diff --git a/mobile/lib/core/experience_v3/aarast_journey_profile.dart b/mobile/lib/core/experience_v3/aarast_journey_profile.dart
+index 3742db82b..891f3ec87 100644
+--- a/mobile/lib/core/experience_v3/aarast_journey_profile.dart
++++ b/mobile/lib/core/experience_v3/aarast_journey_profile.dart
+@@ -191 +191 @@ class JourneyAccent {
+-    primaryMid: Color(0xFF7FC3BC),
++    primaryMid: Color(0xFFC4808F),
+@@ -193 +193 @@ class JourneyAccent {
+-    night: Color(0xFF0E2A33),
++    night: Color(0xFF2B0A12),
+diff --git a/mobile/lib/core/experience_v3/aarast_v3_foundations.dart b/mobile/lib/core/experience_v3/aarast_v3_foundations.dart
+index 243e5b1ed..435dfa0fd 100644
+--- a/mobile/lib/core/experience_v3/aarast_v3_foundations.dart
++++ b/mobile/lib/core/experience_v3/aarast_v3_foundations.dart
+@@ -11 +11 @@ abstract final class AarastV3Color {
+-  static const canvas = Color(0xFFF2F4F3);
++  static const canvas = Color(0xFFF7F2EA);
+@@ -13,5 +13,5 @@ abstract final class AarastV3Color {
+-  static const paperQuiet = Color(0xFFF7F8F8);
+-  static const ink = Color(0xFF13211F);
+-  static const inkSoft = Color(0xFF23332F);
+-  static const text = Color(0xFF13211F);
+-  static const textMuted = Color(0xFF55625E);
++  static const paperQuiet = Color(0xFFFBF8F3);
++  static const ink = Color(0xFF2D1A1E);
++  static const inkSoft = Color(0xFF3B2B30);
++  static const text = Color(0xFF352D30);
++  static const textMuted = Color(0xFF6F6467);
+@@ -21,3 +21,3 @@ abstract final class AarastV3Color {
+-  static const textFaint = Color(0xFF66726F);
+-  static const line = Color(0xFFE2E7E5);
+-  static const lineStrong = Color(0xFFC9D1CE);
++  static const textFaint = Color(0xFF766A6D);
++  static const line = Color(0xFFEAE3DC);
++  static const lineStrong = Color(0xFFD6CCC3);
+@@ -27 +27 @@ abstract final class AarastV3Color {
+-  static const fieldEdge = Color(0xFF838E8B);
++  static const fieldEdge = Color(0xFF8E8279);
+@@ -31,3 +31,3 @@ abstract final class AarastV3Color {
+-  static const primary = Color(0xFF0B6E69);
+-  static const primaryDark = Color(0xFF064B47);
+-  static const primarySoft = Color(0xFFDCEFEC);
++  static const primary = Color(0xFF800020);
++  static const primaryDark = Color(0xFF5A0015);
++  static const primarySoft = Color(0xFFF2E2E1);
+@@ -35 +35 @@ abstract final class AarastV3Color {
+-  static const onPrimaryMuted = Color(0xFFDCEFEC);
++  static const onPrimaryMuted = Color(0xFFEFDCE1);

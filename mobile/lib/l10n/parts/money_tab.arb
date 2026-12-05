@@ -240,6 +240,31 @@
   },
   "moneyNoBudgetRowSub": "نقارن بها التكلفة المتوقعة",
   "@moneyNoBudgetRowSub": {"description": "Under «حدّد ميزانيتك»."},
+  "moneySameMoneyTitle": "{name}: نفس المال أم مال آخر؟",
+  "@moneySameMoneyTitle": {
+    "description": "MODEL R8, Q11 (D184): the one question on «من أين» when money recorded as received from the family and a payment someone else made for the owner are of one amount within three days.",
+    "placeholders": {"name": {"type": "String", "description": "Who gave the money, as recorded («الوالد»)."}}
+  },
+  "moneySameMoneyBody": "{gender, select, female{سجّلتِ أنه أعطاكِ {amount}، وأن دفعة بالمبلغ نفسه دُفعت عنكِ في الأيام نفسها.} other{سجّلت أنه أعطاك {amount}، وأن دفعة بالمبلغ نفسه دُفعت عنك في الأيام نفسها.}}",
+  "@moneySameMoneyBody": {
+    "description": "Under the question: why it is asked.",
+    "placeholders": {
+      "gender": {"type": "String", "description": "The reader's form: female or male."},
+      "amount": {"type": "String", "description": "The whole amount with its currency."}
+    }
+  },
+  "moneySameMoneyIfSame": "{gender, select, female{إن كان نفس المال: يصير معكِ {amount}، وتُحسب الدفعة منكِ.} other{إن كان نفس المال: يصير معك {amount}، وتُحسب الدفعة منك.}}",
+  "@moneySameMoneyIfSame": {
+    "description": "Under the question: what «نفس المال» changes (MODEL R1, R8).",
+    "placeholders": {
+      "gender": {"type": "String", "description": "The reader's form: female or male."},
+      "amount": {"type": "String", "description": "The whole amount with its currency: «معك» less the payment."}
+    }
+  },
+  "moneySameMoneyYes": "نفس المال",
+  "@moneySameMoneyYes": {"description": "Answer: the money received paid the payment; it leaves «معك» and «دفع عنك غيرك»."},
+  "moneySameMoneyNo": "مال آخر",
+  "@moneySameMoneyNo": {"description": "Answer: two different moneys; never asked again."},
   "moneyHiddenSpoken": "مخفي",
   "@moneyHiddenSpoken": {"description": "What the screen reader says for an amount hidden by «أخفِ المبالغ»."},
   "moneyUnknownSpoken": "غير معروف",

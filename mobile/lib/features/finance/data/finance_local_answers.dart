@@ -33,6 +33,27 @@ extension LocalBudgetItemAnswers on FinanceLocalDataSource {
       'updatedAt': now.toIso8601String(),
     }, dirty: true);
   }
+
+  /// MODEL R8, Q11 (D184) on a plan kept on the phone, as the server's
+  /// `PATCH /cost-payments/:id/same-money`: «نفس المال» ties the payment to
+  /// the money received (it leaves «معك»); «مال آخر» marks it checked. Either
+  /// way the question is not asked again.
+  Future<void> answerSameMoney({
+    required String paymentId,
+    required bool same,
+    String? sourceId,
+  }) async {
+    final cached = await _read(OfflineTables.cachedCostPayments, paymentId);
+    if (cached == null) {
+      throw StateError('Payment $paymentId is not on the phone.');
+    }
+    final now = appNow();
+    await _save(OfflineTables.cachedCostPayments, {
+      ...cached,
+      if (same) 'viaOwnerSourceId': sourceId,
+      'duplicateCheckedAt': now.toUtc().toIso8601String(),
+    }, dirty: true);
+  }
 }
 
 /// D72: the owner's answer kept on an item, `NOT_NEEDED` or `LATER`; null

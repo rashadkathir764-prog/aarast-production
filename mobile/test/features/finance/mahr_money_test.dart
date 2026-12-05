@@ -472,9 +472,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Her voice: what she spent of what reached her.
+    // Changed on purpose (EXPERIENCE §3.4, MODEL R1): «وصلكِ − دفعتِ أنتِ».
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('money-cash-how'))).data,
-      contains('صرفتِ منه 1,200,000\u{00a0}ر.ي'),
+      contains('دفعتِ أنتِ 1,200,000\u{00a0}ر.ي'),
     );
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('money-cash-figure'))).data,

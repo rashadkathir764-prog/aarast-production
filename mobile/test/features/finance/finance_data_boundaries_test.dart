@@ -30,21 +30,23 @@ void main() {
     expect(api, contains("'/api/v1/"));
     expect(api, contains('enqueueSync('));
     // D109: + the item's own estimate (setItemEstimate): 16 writes.
+    // Changed on purpose (D184, Q11): + «نفس المال أم مال آخر؟»
+    // (answerSameMoney): 17 writes, each through the same wrapper.
     expect(
       RegExp(r'final mutation = _mutation\(').allMatches(api),
-      hasLength(16),
+      hasLength(17),
       reason: 'every canonical financial write must create one request id',
     );
     expect(
       RegExp(r'await mutation\.send\(\)').allMatches(api),
-      hasLength(16),
-      reason: 'all 16 online writes must use the idempotent mutation wrapper',
+      hasLength(17),
+      reason: 'all 17 online writes must use the idempotent mutation wrapper',
     );
     expect(
       RegExp(r'CachePolicy\.shouldQueueReplay\(error\)').allMatches(api),
-      hasLength(16),
+      hasLength(17),
       reason:
-          'all 16 writes must preserve their request id after an ambiguous failure',
+          'all 17 writes must preserve their request id after an ambiguous failure',
     );
     expect(api, contains('clientRequestId: mutation.clientRequestId'));
     // RA-MO-341: the wrapper's try is the shared route's, under the

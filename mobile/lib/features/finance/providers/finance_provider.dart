@@ -817,6 +817,26 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
     );
   }
 
+  /// D174-6 (MODEL R8), Q11: «نفس المال أم مال آخر؟», answered once; the
+  /// money is read again, so «معك» follows the server (C2).
+  Future<bool> answerSameMoney({
+    required String planId,
+    required MoneyDuplicateSuspect suspect,
+    required bool same,
+  }) {
+    return _submit(
+      planId,
+      () => _api.answerSameMoney(
+        paymentId: suspect.paymentId,
+        planId: planId,
+        same: same,
+        sourceId: suspect.sourceId,
+      ),
+      refresh: () => _reloadData(planId),
+      settlement: true,
+    );
+  }
+
   Future<PaymentSchedule?> createSchedule({
     required WeddingCost cost,
     required String amount,

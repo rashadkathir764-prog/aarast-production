@@ -49,6 +49,7 @@ part 'money_overview_screen.items_view.dart';
 part 'money_overview_screen.payments.dart';
 part 'money_overview_screen.pieces.dart';
 part 'money_overview_screen.rows.dart';
+part 'money_overview_screen.same_money.dart';
 part 'money_overview_screen.summary.dart';
 
 /// The four sections in the approved order (EXPERIENCE §1, D172-2).

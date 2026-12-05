@@ -72,6 +72,8 @@ const _dataFiles = {
 /// 2026-12-06 (D174 B6-B8, B11): the money tab's heroes and the summary's
 /// lines took their words from parts/money_tab.arb; the green card, «الصورة
 /// كاملة», «يحتاج انتباهك», the late card and the old budget box left.
+/// 2026-12-06 (D174 B9): «من أين» reads «معك» from the server; the phone's
+/// own sum and its «صرفت منه» line left.
 const _literalsLeft = 7209;
 
 void main() {

@@ -572,6 +572,37 @@ class AppTextAr extends AppText {
   String get moneyPrepUnknown => 'تُعرف بعد تحديد المهر';
 
   @override
+  String moneySameMoneyBody(String gender, String amount) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'سجّلتِ أنه أعطاكِ $amount، وأن دفعة بالمبلغ نفسه دُفعت عنكِ في الأيام نفسها.',
+      'other':
+          'سجّلت أنه أعطاك $amount، وأن دفعة بالمبلغ نفسه دُفعت عنك في الأيام نفسها.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneySameMoneyIfSame(String gender, String amount) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'إن كان نفس المال: يصير معكِ $amount، وتُحسب الدفعة منكِ.',
+      'other': 'إن كان نفس المال: يصير معك $amount، وتُحسب الدفعة منك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneySameMoneyNo => 'مال آخر';
+
+  @override
+  String moneySameMoneyTitle(String name) {
+    return '$name: نفس المال أم مال آخر؟';
+  }
+
+  @override
+  String get moneySameMoneyYes => 'نفس المال';
+
+  @override
   String moneyShortWithEstimates(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'ينقصكِ بالتقديرات',

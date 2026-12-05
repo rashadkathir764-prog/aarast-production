@@ -615,6 +615,36 @@ abstract class AppText {
   /// **'تُعرف بعد تحديد المهر'**
   String get moneyPrepUnknown;
 
+  /// Under the question: why it is asked.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{سجّلتِ أنه أعطاكِ {amount}، وأن دفعة بالمبلغ نفسه دُفعت عنكِ في الأيام نفسها.} other{سجّلت أنه أعطاك {amount}، وأن دفعة بالمبلغ نفسه دُفعت عنك في الأيام نفسها.}}'**
+  String moneySameMoneyBody(String gender, String amount);
+
+  /// Under the question: what «نفس المال» changes (MODEL R1, R8).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{إن كان نفس المال: يصير معكِ {amount}، وتُحسب الدفعة منكِ.} other{إن كان نفس المال: يصير معك {amount}، وتُحسب الدفعة منك.}}'**
+  String moneySameMoneyIfSame(String gender, String amount);
+
+  /// Answer: two different moneys; never asked again.
+  ///
+  /// In ar, this message translates to:
+  /// **'مال آخر'**
+  String get moneySameMoneyNo;
+
+  /// MODEL R8, Q11 (D184): the one question on «من أين» when money recorded as received from the family and a payment someone else made for the owner are of one amount within three days.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: نفس المال أم مال آخر؟'**
+  String moneySameMoneyTitle(String name);
+
+  /// Answer: the money received paid the payment; it leaves «معك» and «دفع عنك غيرك».
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس المال'**
+  String get moneySameMoneyYes;
+
   /// MODEL R3 (Z): a summary row under a verdict that says all is well, what the money in hand would lack if the estimates still left were agreed.
   ///
   /// In ar, this message translates to:

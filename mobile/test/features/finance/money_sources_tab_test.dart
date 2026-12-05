@@ -53,6 +53,7 @@ String _day(int offset) {
 /// «معك» = 1,800,000 − 400,000 − 200,000 = 1,200,000.
 Future<(FinanceProvider, FundingProvider)> _plan({
   String persona = 'GROOM',
+  bool withSuspect = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final database = JsonLocalDatabase(await SharedPreferences.getInstance());
@@ -150,6 +151,17 @@ Future<(FinanceProvider, FundingProvider)> _plan({
       'amount': '200000',
       'status': 'PLEDGED',
     },
+    // MODEL R8: the aunt's 100,000 reached him a day before the
+    // photographer's 100,000 was paid «from the father»: maybe one money.
+    if (withSuspect)
+      {
+        'id': 'f-aunt',
+        'kind': 'GIFT',
+        'sourceName': 'عمتي',
+        'amount': '100000',
+        'status': 'RECEIVED',
+        'receivedAt': _day(-21),
+      },
     {
       'id': 'f-loan',
       'kind': 'LOAN',
@@ -286,7 +298,10 @@ void main() {
     // In 1,800,000; out of it, 400,000 on the hall and 200,000 paid back.
     expect(_said(tester, hero), contains('وصلك 1,800,000\u{00a0}ر.ي'));
     expect(_said(tester, hero), isNot(contains('مليون')));
-    expect(_said(tester, hero), contains('منه 600,000'));
+    // Changed on purpose (EXPERIENCE §3.4, MODEL R1): «وصلك − دفعت أنت −
+    // سددت», each part apart (400,000 and 200,000, the 600,000 that left).
+    expect(_said(tester, hero), contains('دفعت أنت 400,000'));
+    expect(_said(tester, hero), contains('سددت 200,000'));
     // The photographer is the father's: only the hall is on him.
     expect(_said(tester, hero), contains('من العرس 800,000'));
     expect(_said(tester, hero), contains('سُلف تردّها 200,000'));
@@ -452,5 +467,50 @@ void main() {
       findsOneWidget,
     );
     semantics.dispose();
+  });
+
+  // MODEL R8, Q11 (D184): «نفس المال أم مال آخر؟» is asked once; «نفس
+  // المال» makes the payment his (it leaves «معك»), and it is not asked again.
+  testWidgets('the same money is asked once and answered', (tester) async {
+    final providers = await tester.runAsync(
+      () => _plan(withSuspect: true),
+    );
+    await _open(tester, providers!);
+    final hero = find.byKey(const ValueKey('money-cash-hero'));
+    // 1,800,000 + the aunt's 100,000 − 400,000 − 200,000.
+    expect(_said(tester, hero), contains('1,300,000'));
+    final question = find.byKey(const ValueKey('money-same-money-p-photo'));
+    await _show(tester, question);
+    expect(find.byKey(const ValueKey('money-same-money-p-photo')), findsOne);
+    expect(_said(tester, question), contains('عمتي'));
+    expect(_said(tester, question), contains('100,000'));
+
+    await tester.tap(
+      find.byKey(const ValueKey('money-same-money-yes-p-photo')),
+    );
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('money-same-money-p-photo')), findsNothing);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
+    await tester.pumpAndSettle();
+    // The aunt's money went on the photographer: «معك» is 1,200,000 again.
+    expect(_said(tester, hero), contains('1,200,000'));
+  });
+
+  testWidgets('«مال آخر» is never asked again', (tester) async {
+    final providers = await tester.runAsync(
+      () => _plan(withSuspect: true),
+    );
+    await _open(tester, providers!);
+    final question = find.byKey(const ValueKey('money-same-money-p-photo'));
+    await _show(tester, question);
+    await tester.tap(
+      find.byKey(const ValueKey('money-same-money-no-p-photo')),
+    );
+    await _settle(tester);
+    expect(question, findsNothing);
+    final hero = find.byKey(const ValueKey('money-cash-hero'));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
+    await tester.pumpAndSettle();
+    expect(_said(tester, hero), contains('1,300,000'));
   });
 }

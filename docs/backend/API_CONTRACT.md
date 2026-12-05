@@ -776,6 +776,12 @@ and adds:
   contexts; both are `null` for owner and provider contexts. They bind a
   durable self-leave request to the membership the user actually chose to
   leave, so a delayed replay cannot remove a later re-invited membership.
+- `memberRole` (NEW-963, additive): the member's stored `SharedMember.role`
+  (`GROOM`, `BRIDE`, `FAMILY`, `VIEWER`, `EDITOR`, `FINANCE_MANAGER`,
+  `HELPER`, `CONTRIBUTOR`, `MANAGER`) for contributor contexts; `null` for
+  owner and provider contexts. The phone names the membership by it at every
+  entry; a client of an older server that sends no `memberRole` names it
+  from `permissions`.
 
 `permissions` remains for compatibility and route-specific client decisions.
 For an archived plan, readable historical permissions remain truthful while
@@ -801,6 +807,7 @@ Owner example:
   "providerId": null,
   "membershipId": null,
   "membershipAuthorityVersion": null,
+  "memberRole": null,
   "persona": "GROOM",
   "readerForm": "MASCULINE",
   "displayName": "خطة زفاف محمد",
@@ -837,6 +844,7 @@ Contributor example:
   "providerId": null,
   "membershipId": "member-clx456-user-7",
   "membershipAuthorityVersion": 7,
+  "memberRole": "HELPER",
   "persona": "BRIDE",
   "readerForm": "MASCULINE",
   "displayName": "خطة زفاف أحمد",
@@ -873,6 +881,7 @@ Provider example:
   "providerId": "7c5301cb-0194-4f44-bb62-18dc9025bb52",
   "membershipId": null,
   "membershipAuthorityVersion": null,
+  "memberRole": null,
   "persona": null,
   "readerForm": null,
   "displayName": "قاعة السعادة",

@@ -128,9 +128,13 @@ AccountContext _ctx({
   bool providers = true,
   bool viewMoney = false,
   bool manageMoney = false,
+  String? memberRole,
 }) {
   final owner = role == 'OWNER';
   return AccountContext.fromJson({
+    // NEW-963: the member's role the server keeps; absent as from an older
+    // server.
+    'memberRole': ?memberRole,
     'contextKey': 'plan:$planId:${owner ? 'owner' : 'contributor'}',
     'role': role == 'OWNER' ? 'OWNER' : 'CONTRIBUTOR',
     'weddingPlanId': planId,
@@ -557,6 +561,7 @@ Future<(List<SingleChildWidget>, GoRouter)> _workspace({
       guests: guests,
       providers: providers,
       viewMoney: money,
+      memberRole: role,
     ),
   ], select: 'plan:$_planId:contributor');
   final auth = await _auth(signedIn: true);

@@ -93,9 +93,10 @@ AccountContext accountContext({
   bool isAvailable = true,
   String? unavailableReason,
   String? readerForm,
+  String? memberRole,
 }) {
-  return AccountContext.fromJson(
-    accountContextJson(
+  return AccountContext.fromJson({
+    ...accountContextJson(
       readerForm: readerForm,
       role: role,
       planId: planId,
@@ -109,5 +110,8 @@ AccountContext accountContext({
       isAvailable: isAvailable,
       unavailableReason: unavailableReason,
     ),
-  );
+    // NEW-963: the member's role the server keeps; absent as from an older
+    // server.
+    'memberRole': ?memberRole,
+  });
 }

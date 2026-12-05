@@ -86,9 +86,9 @@ void main() {
 
       expect(find.text('أهلًا صالح'), findsOneWidget);
       expect(find.text('عرس محمد ·'), findsOneWidget);
-      // Changed on purpose (NEW-963): the membership's one name, as the
-      // path choice, «خططك» and «حسابي» say it («أنت مساعد» stood here).
-      expect(find.text('أنت مشارك'), findsOneWidget);
+      // NEW-963: the membership's one name, the role the path carries, as
+      // the path choice, «خططك» and «حسابي» say it.
+      expect(find.text('أنت مساعد'), findsOneWidget);
       expect(find.text('96'), findsOneWidget);
       expect(find.text('يومًا على العرس'), findsOneWidget);
       // The next step is the nearest open task, finished from here.
@@ -164,7 +164,7 @@ void main() {
         findsOneWidget,
       );
       // NEW-963: the lock names the membership as the home does.
-      expect(find.text(facts('عرس محمد · أنت مشارك')), findsOneWidget);
+      expect(find.text(facts('عرس محمد · أنت مساعد')), findsOneWidget);
       // Asking for the right waits for q13.
       expect(find.text('اطلب من محمد'), findsNothing);
       expect(harness.wedding.moneyRequests, 0);
@@ -284,19 +284,27 @@ void main() {
   // NEW-963: the groom helping in سلمى's plan read «مشارك» on the path
   // choice and in «خططك», then «أنت شريك» on his home. His home names the
   // membership as every entry does (test/features/account_contexts/
-  // membership_name_test.dart): «مشارك» to whoever changes something.
+  // membership_name_test.dart): by the role the path carries; from an older
+  // server without it, «مشارك» to whoever changes something.
   testWidgets('NEW-963 the home names the membership as every entry does', (
     tester,
   ) async {
-    for (final role in ['GROOM', 'FAMILY', 'HELPER']) {
+    const names = {
+      'GROOM': 'أنت شريك',
+      'FAMILY': 'أنت من الأهل',
+      'HELPER': 'أنت مساعد',
+    };
+    for (final MapEntry(key: role, value: name) in names.entries) {
       final harness = await _Harness.create(role: role);
       await harness.pump(tester);
-      expect(find.text('أنت مشارك'), findsOneWidget, reason: role);
-      expect(find.text('أنت شريك'), findsNothing, reason: role);
-      expect(find.text('أنت من الأهل'), findsNothing, reason: role);
-      expect(find.text('أنت مساعد'), findsNothing, reason: role);
+      expect(find.text(name), findsOneWidget, reason: role);
+      expect(find.text('أنت مشارك'), findsNothing, reason: role);
       await tester.pumpWidget(const SizedBox.shrink());
     }
+    final older = await _Harness.create(role: 'GROOM', serverSendsRole: false);
+    await older.pump(tester);
+    expect(find.text('أنت مشارك'), findsOneWidget);
+    expect(find.text('أنت شريك'), findsNothing);
   });
 
   // A partner (GROOM/BRIDE member) reads every task of the plan.
@@ -600,7 +608,7 @@ void main() {
 
     expect(find.text('أهلًا نورة'), findsOneWidget);
     // NEW-963: the membership's one name, said to her as a woman.
-    expect(find.text('أنتِ مشاركة'), findsOneWidget);
+    expect(find.text('أنتِ مساعدة'), findsOneWidget);
     // No plan of her own here, so only the colours are said.
     expect(find.text('الخطة بألوان صاحبتها.'), findsOneWidget);
     expect(find.textContaining('«حسابي»'), findsNothing);
@@ -617,7 +625,7 @@ void main() {
 
     await _openTab(tester, 'المال');
     expect(find.text('المال خاص بالعروس'), findsOneWidget);
-    expect(find.text(facts('عرس سلمى · أنتِ مشاركة')), findsOneWidget);
+    expect(find.text(facts('عرس سلمى · أنتِ مساعدة')), findsOneWidget);
   });
 
   testWidgets('B5: a groom helping in the bride\'s plan sees her colours and '
@@ -1213,6 +1221,7 @@ class _Harness {
     List<Map<String, dynamic>>? events,
     bool memory = false,
     bool ownPlan = false,
+    bool serverSendsRole = true,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final storage = AuthStorage(await SharedPreferences.getInstance());
@@ -1253,6 +1262,7 @@ class _Harness {
         'BRIDE' => 'FEMININE',
         _ => null,
       },
+      memberRole: serverSendsRole ? role : null,
     );
     final controller = AccountContextController(
       contextsApi: gateway,
@@ -1446,10 +1456,15 @@ class _Gateway implements AccountContextsGateway {
     required this.canManageGuests,
     required this.canViewMoney,
     this.readerForm,
+    this.memberRole,
   });
 
   final AccountContextPersona persona;
   final String title;
+
+  /// The member's role the server keeps (NEW-963); null as an older server
+  /// that does not send it.
+  final String? memberRole;
 
   /// The server's resolved form for this reader (D59), when the test's
   /// reader is known; otherwise the plan's side.
@@ -1494,7 +1509,11 @@ class _Gateway implements AccountContextsGateway {
       ..['canManageTasks'] = canManageTasks
       ..['canManageGuests'] = canManageGuests
       ..['canViewMoney'] = canViewMoney;
-    return AccountContext.fromJson({...json, 'permissions': permissions});
+    return AccountContext.fromJson({
+      ...json,
+      'permissions': permissions,
+      if (memberRole != null) 'memberRole': memberRole,
+    });
   }
 
   @override

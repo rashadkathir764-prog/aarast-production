@@ -237,11 +237,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Changed on purpose (NEW-963): the tag is the membership's one name,
-    // «مشارك», as at every entry; it read «مساعد» from the open plan.
-    expect(find.text('مشارك'), findsOneWidget);
+    // NEW-963: the tag is the membership's one name, the role its path
+    // carries, as at every entry.
+    expect(find.text('مساعد'), findsOneWidget);
     expect(find.text('المهام والضيوف'), findsOneWidget);
-    expect(find.textContaining('مشارك · '), findsNothing);
+    expect(find.textContaining('مساعد · '), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -953,6 +953,7 @@ class _ContributorActionHarness {
       planId: 'shared-plan',
       displayName: 'عرس المشارك',
       persona: AccountContextPersona.groom,
+      memberRole: 'HELPER',
     );
     final archived = accountContext(
       role: AccountContextRole.contributor,

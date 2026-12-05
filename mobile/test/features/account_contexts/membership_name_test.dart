@@ -24,13 +24,16 @@ import 'account_context_test_data.dart';
 // path choice, «أنت مشارك» in «خططك», «أنت شريك» on his home and «شريك» in
 // «حسابي»; the father read «أنت تشاهد فقط» on his home and «مشارك» on the
 // path choice. A membership has one name, from its path, read by every
-// entry: «مشارك» to whoever changes something in the plan, «تشاهد فقط» to
-// whoever only follows it (the participant's home reads the same name; see
+// entry: the member's exact role the server keeps («شريك», «مساعد», «من
+// الأهل», «تشاهد فقط»); from an older server that sends no role, «مشارك» to
+// whoever changes something in the plan and «تشاهد فقط» to whoever only
+// follows it (the participant's home reads the same name; see
 // test/features/shell/participant_shell_test.dart).
 
-/// A participant's path in «عرس محمد»: with the tasks and guests rights, or
+/// A participant's path in «عرس محمد» with the member [role] the server
+/// keeps (none: an older server): with the tasks and guests rights, or
 /// following only ([follows]), each right off.
-AccountContext _membership({required bool follows}) {
+AccountContext _membership({required bool follows, String? role}) {
   final json = accountContextJson(
     role: AccountContextRole.contributor,
     planId: 'plan-mohammed',
@@ -42,7 +45,11 @@ AccountContext _membership({required bool follows}) {
       ..['canManageTasks'] = false
       ..['canManageGuests'] = false;
   }
-  return AccountContext.fromJson({...json, 'permissions': permissions});
+  return AccountContext.fromJson({
+    ...json,
+    'permissions': permissions,
+    'memberRole': ?role,
+  });
 }
 
 const _key = 'plan:plan-mohammed:contributor';
@@ -142,8 +149,53 @@ String _tagIn(WidgetTester tester, Finder card) => tester
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('NEW-963 a participant who changes something is «مشارك» at '
-      'every entry', (tester) async {
+  testWidgets('NEW-963 the member is named by the exact role the server '
+      'keeps, at every entry', (tester) async {
+    final woman = JourneyProfile.groom.readBy(feminine: true);
+    expect(
+      await _namesAtEveryEntry(
+        tester,
+        _membership(follows: false, role: 'GROOM'),
+      ),
+      ['شريك', 'شريك', 'أنت شريك', 'شريك'],
+    );
+    expect(
+      await _namesAtEveryEntry(
+        tester,
+        _membership(follows: false, role: 'BRIDE'),
+        reader: woman,
+      ),
+      ['شريكة', 'شريكة', 'أنتِ شريكة', 'شريكة'],
+    );
+    expect(
+      await _namesAtEveryEntry(
+        tester,
+        _membership(follows: false, role: 'HELPER'),
+        reader: woman,
+      ),
+      ['مساعدة', 'مساعدة', 'أنتِ مساعدة', 'مساعدة'],
+    );
+    // The role, not the rights: a family member who only follows is still
+    // «من الأهل».
+    expect(
+      await _namesAtEveryEntry(
+        tester,
+        _membership(follows: true, role: 'FAMILY'),
+      ),
+      ['من الأهل', 'من الأهل', 'أنت من الأهل', 'من الأهل'],
+    );
+    expect(
+      await _namesAtEveryEntry(
+        tester,
+        _membership(follows: true, role: 'VIEWER'),
+        reader: woman,
+      ),
+      ['تشاهدين فقط', 'تشاهدين فقط', 'أنتِ تشاهدين فقط', 'تشاهدين فقط'],
+    );
+  });
+
+  testWidgets('NEW-963 from an older server without the role, a participant '
+      'who changes something is «مشارك» at every entry', (tester) async {
     expect(await _namesAtEveryEntry(tester, _membership(follows: false)), [
       'مشارك',
       'مشارك',
@@ -152,8 +204,9 @@ void main() {
     ]);
   });
 
-  testWidgets('NEW-963 a participant who only follows is «تشاهد فقط» at '
-      'every entry, said to a woman as a woman', (tester) async {
+  testWidgets('NEW-963 from an older server without the role, a participant '
+      'who only follows is «تشاهد فقط» at every entry, said to a woman as a '
+      'woman', (tester) async {
     expect(await _namesAtEveryEntry(tester, _membership(follows: true)), [
       'تشاهد فقط',
       'تشاهد فقط',

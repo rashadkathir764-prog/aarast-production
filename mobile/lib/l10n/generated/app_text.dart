@@ -93,17 +93,17 @@ abstract class AppText {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('ar')];
 
-  /// NEW-963: the one name of a participant's membership, as a tag: on the path choice, in «خططك» and in «حسابي». «مشارك» to whoever changes something in the plan, «تشاهد فقط» to whoever only follows it.
+  /// NEW-963: the one name of a participant's membership, as a tag: on the path choice, in «خططك» and in «حسابي». The member's exact role the server keeps; from an older server without it, «مشارك» to whoever changes something in the plan and «تشاهد فقط» to whoever only follows it.
   ///
   /// In ar, this message translates to:
-  /// **'{access, select, follows{{gender, select, female{تشاهدين فقط} other{تشاهد فقط}}} other{{gender, select, female{مشاركة} other{مشارك}}}}'**
-  String accountMemberName(String access, String gender);
+  /// **'{role, select, viewer{{gender, select, female{تشاهدين فقط} other{تشاهد فقط}}} family{من الأهل} helper{{gender, select, female{مساعدة} other{مساعد}}} contributor{{gender, select, female{مساهمة} other{مساهم}}} manager{{gender, select, female{مديرة} other{مدير}}} partner{{gender, select, female{شريكة} other{شريك}}} other{{gender, select, female{مشاركة} other{مشارك}}}}'**
+  String accountMemberName(String role, String gender);
 
   /// NEW-963: the same name said to the participant in a sentence: beside the plan's name on their home and its locked tabs, and as the line of the plan in «خططك».
   ///
   /// In ar, this message translates to:
-  /// **'{access, select, follows{{gender, select, female{أنتِ تشاهدين فقط} other{أنت تشاهد فقط}}} other{{gender, select, female{أنتِ مشاركة} other{أنت مشارك}}}}'**
-  String accountMemberYou(String access, String gender);
+  /// **'{role, select, viewer{{gender, select, female{أنتِ تشاهدين فقط} other{أنت تشاهد فقط}}} family{{gender, select, female{أنتِ من الأهل} other{أنت من الأهل}}} helper{{gender, select, female{أنتِ مساعدة} other{أنت مساعد}}} contributor{{gender, select, female{أنتِ مساهمة} other{أنت مساهم}}} manager{{gender, select, female{أنتِ مديرة} other{أنت مدير}}} partner{{gender, select, female{أنتِ شريكة} other{أنت شريك}}} other{{gender, select, female{أنتِ مشاركة} other{أنت مشارك}}}}'**
+  String accountMemberYou(String role, String gender);
 
   /// «حسابي» of a participant, under «اللي سجّلته», when the server counts nothing recorded by them in the open plan. It read «0 شي · تبقى باسمك», a zero promised to be kept.
   ///

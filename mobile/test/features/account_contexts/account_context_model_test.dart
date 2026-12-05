@@ -75,6 +75,44 @@ void main() {
       }
     });
 
+    test('NEW-963: reads the member role the server keeps, and an older '
+        'server or a kept copy without it', () {
+      final helper = AccountContext.fromJson({
+        ...accountContextJson(role: AccountContextRole.contributor),
+        'memberRole': 'HELPER',
+      });
+      expect(helper.memberRole, 'HELPER');
+      // A kept copy reads back with its role.
+      expect(AccountContext.fromJson(helper.toJson()).memberRole, 'HELPER');
+      // An older server sends no role: the path still opens.
+      expect(
+        AccountContext.fromJson(
+          accountContextJson(role: AccountContextRole.contributor),
+        ).memberRole,
+        isNull,
+      );
+      for (final payload in <Map<String, dynamic>>[
+        {
+          ...accountContextJson(role: AccountContextRole.owner),
+          'memberRole': 'HELPER',
+        },
+        {
+          ...accountContextJson(role: AccountContextRole.provider),
+          'memberRole': 'HELPER',
+        },
+        {
+          ...accountContextJson(role: AccountContextRole.contributor),
+          'memberRole': '',
+        },
+      ]) {
+        expect(
+          () => AccountContext.fromJson(payload),
+          throwsFormatException,
+          reason: payload.toString(),
+        );
+      }
+    });
+
     test('parses contributor and every provider lifecycle additively', () {
       final contributor = AccountContext.fromJson(
         accountContextJson(role: AccountContextRole.contributor),

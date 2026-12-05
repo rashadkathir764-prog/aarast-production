@@ -9,37 +9,83 @@ class AppTextAr extends AppText {
   AppTextAr([String locale = 'ar']) : super(locale);
 
   @override
-  String accountMemberName(String access, String gender) {
+  String accountMemberName(String role, String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'تشاهدين فقط',
       'other': 'تشاهد فقط',
     });
     String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'مساعدة',
+      'other': 'مساعد',
+    });
+    String _temp2 = intl.Intl.selectLogic(gender, {
+      'female': 'مساهمة',
+      'other': 'مساهم',
+    });
+    String _temp3 = intl.Intl.selectLogic(gender, {
+      'female': 'مديرة',
+      'other': 'مدير',
+    });
+    String _temp4 = intl.Intl.selectLogic(gender, {
+      'female': 'شريكة',
+      'other': 'شريك',
+    });
+    String _temp5 = intl.Intl.selectLogic(gender, {
       'female': 'مشاركة',
       'other': 'مشارك',
     });
-    String _temp2 = intl.Intl.selectLogic(access, {
-      'follows': '$_temp0',
-      'other': '$_temp1',
+    String _temp6 = intl.Intl.selectLogic(role, {
+      'viewer': '$_temp0',
+      'family': 'من الأهل',
+      'helper': '$_temp1',
+      'contributor': '$_temp2',
+      'manager': '$_temp3',
+      'partner': '$_temp4',
+      'other': '$_temp5',
     });
-    return '$_temp2';
+    return '$_temp6';
   }
 
   @override
-  String accountMemberYou(String access, String gender) {
+  String accountMemberYou(String role, String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'أنتِ تشاهدين فقط',
       'other': 'أنت تشاهد فقط',
     });
     String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ من الأهل',
+      'other': 'أنت من الأهل',
+    });
+    String _temp2 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ مساعدة',
+      'other': 'أنت مساعد',
+    });
+    String _temp3 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ مساهمة',
+      'other': 'أنت مساهم',
+    });
+    String _temp4 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ مديرة',
+      'other': 'أنت مدير',
+    });
+    String _temp5 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ شريكة',
+      'other': 'أنت شريك',
+    });
+    String _temp6 = intl.Intl.selectLogic(gender, {
       'female': 'أنتِ مشاركة',
       'other': 'أنت مشارك',
     });
-    String _temp2 = intl.Intl.selectLogic(access, {
-      'follows': '$_temp0',
-      'other': '$_temp1',
+    String _temp7 = intl.Intl.selectLogic(role, {
+      'viewer': '$_temp0',
+      'family': '$_temp1',
+      'helper': '$_temp2',
+      'contributor': '$_temp3',
+      'manager': '$_temp4',
+      'partner': '$_temp5',
+      'other': '$_temp6',
     });
-    return '$_temp2';
+    return '$_temp7';
   }
 
   @override

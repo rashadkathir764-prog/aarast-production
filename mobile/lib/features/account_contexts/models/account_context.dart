@@ -138,6 +138,7 @@ class AccountContext {
     required this.providerId,
     required this.membershipId,
     required this.membershipAuthorityVersion,
+    this.memberRole,
     required this.persona,
     required this.readerFeminine,
     required this.displayName,
@@ -159,6 +160,7 @@ class AccountContext {
       json,
       'membershipAuthorityVersion',
     );
+    final memberRole = _optionalNullableString(json, 'memberRole');
     final persona = _parsePersona(_requiredNullableString(json, 'persona'));
     final readerFeminine = _parseReaderForm(
       _requiredNullableString(json, 'readerForm'),
@@ -185,6 +187,7 @@ class AccountContext {
       providerId: providerId,
       membershipId: membershipId,
       membershipAuthorityVersion: membershipAuthorityVersion,
+      memberRole: memberRole,
       persona: persona,
       readerFeminine: readerFeminine,
       displayName: displayName,
@@ -205,6 +208,11 @@ class AccountContext {
   final String? providerId;
   final String? membershipId;
   final int? membershipAuthorityVersion;
+
+  /// NEW-963: the member's role the server keeps for a participant's path
+  /// (`GROOM`, `FAMILY`, `HELPER`, `VIEWER`…). Null for an owner or a
+  /// provider, and from an older server that does not send it.
+  final String? memberRole;
   final AccountContextPersona? persona;
 
   /// B5/D59: whether this reader is spoken to in the feminine in this plan,
@@ -266,24 +274,34 @@ class AccountContext {
       permissions.canInviteMembers;
 
   /// NEW-963: the one name of a participant's membership, as a tag
-  /// («مشارك», «تشاهد فقط»). The path choice, «خططك», «حسابي» and the home
-  /// each wrote their own («مشارك», «شريك», «من الأهل»); the path carries no
-  /// member role, so the name is the one every entry can read: whether the
-  /// reader changes something. Said in the form the entry already speaks to
-  /// its reader in ([feminine]).
+  /// («شريك», «مساعدة», «من الأهل», «تشاهد فقط»). The path choice, «خططك»,
+  /// «حسابي» and the home each wrote their own; every entry now reads this
+  /// one, from the member's [memberRole]. From an older server without the
+  /// role: «مشارك» to whoever changes something, «تشاهد فقط» to whoever only
+  /// follows. Said in the form the entry already speaks to its reader in
+  /// ([feminine]).
   String memberName({required bool feminine}) => aarastText.accountMemberName(
-    _memberAccess,
+    _memberRoleWord,
     readerGender(feminine: feminine),
   );
 
-  /// [memberName] said to the reader in a sentence: «أنت مشارك», «أنتِ
+  /// [memberName] said to the reader in a sentence: «أنت شريك», «أنتِ
   /// تشاهدين فقط».
   String memberYou({required bool feminine}) => aarastText.accountMemberYou(
-    _memberAccess,
+    _memberRoleWord,
     readerGender(feminine: feminine),
   );
 
-  String get _memberAccess => changesPlan ? 'other' : 'follows';
+  String get _memberRoleWord => switch (memberRole) {
+    'VIEWER' => 'viewer',
+    'FAMILY' => 'family',
+    'HELPER' => 'helper',
+    'CONTRIBUTOR' => 'contributor',
+    'MANAGER' => 'manager',
+    'GROOM' || 'BRIDE' => 'partner',
+    null => changesPlan ? 'other' : 'viewer',
+    _ => 'other',
+  };
 
   /// The server's wire shape, so a kept copy reads back through [fromJson]
   /// and its contract checks.
@@ -298,6 +316,7 @@ class AccountContext {
     'providerId': providerId,
     'membershipId': membershipId,
     'membershipAuthorityVersion': membershipAuthorityVersion,
+    'memberRole': memberRole,
     'persona': switch (persona) {
       null => null,
       AccountContextPersona.groom => 'GROOM',
@@ -370,7 +389,9 @@ class AccountContext {
       );
     }
     if (role == AccountContextRole.owner) {
-      if (membershipId != null || membershipAuthorityVersion != null) {
+      if (membershipId != null ||
+          membershipAuthorityVersion != null ||
+          memberRole != null) {
         throw const FormatException(
           'Owner context cannot expose contributor membership identity',
         );
@@ -406,7 +427,9 @@ class AccountContext {
     if (contextKey != 'provider:$currentProviderId') {
       throw const FormatException('Provider context key is not canonical');
     }
-    if (membershipId != null || membershipAuthorityVersion != null) {
+    if (membershipId != null ||
+        membershipAuthorityVersion != null ||
+        memberRole != null) {
       throw const FormatException(
         'Provider context cannot expose contributor membership identity',
       );
@@ -509,6 +532,10 @@ String? _requiredNullableString(Map<String, dynamic> json, String key) {
   }
   return value;
 }
+
+/// An additive field an older server does not send: absent reads as null.
+String? _optionalNullableString(Map<String, dynamic> json, String key) =>
+    json.containsKey(key) ? _requiredNullableString(json, key) : null;
 
 int? _requiredNullableInt(Map<String, dynamic> json, String key) {
   if (!json.containsKey(key)) {

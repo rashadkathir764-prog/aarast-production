@@ -745,3 +745,37 @@ test("D59: each plan context carries the reader's form, resolved once by the ser
   );
   assert.equal(asGroom.readerForm, "MASCULINE");
 });
+
+test("NEW-963: each contributor context carries the member's stored role", async () => {
+  const { prisma, service } = contextsHarness();
+  // The phone names the membership by its exact role (شريك، مساعد، من الأهل)
+  // at every entry; the role is the SharedMember row's, nothing worked out.
+  prisma.memberships.push(
+    membership(plan("plan-family", "owner-2", "عرس محمد"), {
+      role: SharedMemberRole.FAMILY,
+    }),
+  );
+  prisma.memberships.push({
+    ...membership(plan("plan-helper", "owner-3", "عرس نورة"), {
+      role: SharedMemberRole.HELPER,
+    }),
+    id: "member-plan-helper",
+  });
+  prisma.plans.push(plan("plan-own", currentUser.id, "عرس سلمى"));
+  prisma.providers.push(provider("provider-1"));
+
+  const contexts = (await service.list(currentUser)) as Array<any>;
+  const roleOf = (key: string) =>
+    contexts.find((context) => context.contextKey === key)?.memberRole;
+  assert.equal(roleOf("plan:plan-family:contributor"), "FAMILY");
+  assert.equal(roleOf("plan:plan-helper:contributor"), "HELPER");
+  // The owner and the provider are no plan's member.
+  assert.equal(roleOf("plan:plan-own:owner"), null);
+  assert.equal(roleOf("provider:provider-1"), null);
+
+  const validated = (await service.validate(
+    currentUser,
+    "plan:plan-helper:contributor",
+  )) as any;
+  assert.equal(validated.memberRole, "HELPER");
+});

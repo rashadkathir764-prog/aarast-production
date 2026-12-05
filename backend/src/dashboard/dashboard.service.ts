@@ -415,8 +415,11 @@ export class DashboardService {
     // unless he counts it inside (D114: finance's figures then hold it).
     const remainingBudgetNumber = decimalOrNull(money?.budget.remaining);
     // D105: «over the budget» is by the expected cost (agreements and the
-    // estimates they have not settled), as in the money tab.
-    const expectedBudgetLeftNumber = decimalOrNull(money?.expected.budgetLeft);
+    // estimates they have not settled), as in the money tab. D170 (MODEL
+    // R4, B11): against the prep budget, the mahr never in it; unknown
+    // (null) while the mahr counts inside and is not agreed yet. The
+    // deprecated `budgetLeft` is read no more.
+    const expectedBudgetLeftNumber = decimalOrNull(money?.expected.prepLeft);
     const location = weddingLocationResponse(
       context.plan.location,
       context.plan.city,

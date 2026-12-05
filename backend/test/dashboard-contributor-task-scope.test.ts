@@ -194,6 +194,44 @@ test("contributor dashboard keeps owner budget private while reporting only scop
   assert.equal(fixture.authorizationTx, fixture.notificationTx);
 });
 
+// D174 B11 (D170, MODEL R4): the home's «متاح منها» is the prep budget's
+// (`expected.prepLeft`), as the money tab's: with the mahr counted inside a
+// budget and not agreed yet, the prep budget is not known, so neither is
+// what is left of it. The deprecated `budgetLeft` said 999,900 here.
+test("the home's budget left is the prep budget's, unknown while the mahr inside is not agreed", async () => {
+  const fixture = dashboardFixture({
+    canManageTasks: true,
+    tasks: [],
+    qualifyingTaskIds: [],
+    canViewMoney: true,
+    estimatedBudget: "1000000",
+    costs: [{ id: "cost-a", totalAmount: "100", paidAmount: "0" }],
+    owner: { persona: "GROOM", budgetIncludesMahr: true },
+  });
+  const result = await fixture.service.getWeddingPlanDashboardSummary(
+    { id: plan.ownerUserId } as any,
+    plan.id,
+  );
+  assert.equal(result.moneySummary.budgetLeft, null);
+  assert.equal(result.moneySummary.overBudget, null);
+
+  const outside = dashboardFixture({
+    canManageTasks: true,
+    tasks: [],
+    qualifyingTaskIds: [],
+    canViewMoney: true,
+    estimatedBudget: "1000000",
+    costs: [{ id: "cost-a", totalAmount: "1200000", paidAmount: "0" }],
+    owner: { persona: "GROOM", budgetIncludesMahr: false },
+  });
+  const over = await outside.service.getWeddingPlanDashboardSummary(
+    { id: plan.ownerUserId } as any,
+    plan.id,
+  );
+  assert.equal(Number(over.moneySummary.budgetLeft), -200000);
+  assert.equal(over.moneySummary.overBudget, true);
+});
+
 // From the review of the field-notes branch: with no budget typed the home
 // was told nothing of the mahr's place (null), while the money tab reads the
 // plan's own choice. A groom who chose «inside» and then cleared the budget
@@ -342,7 +380,9 @@ function dashboardFixture(input: {
           estimatedBudget:
             input.estimatedBudget === undefined || input.estimatedBudget === null
               ? null
-              : { toString: () => input.estimatedBudget },
+              : // As the database gives it (the owner's path reads it as a
+                // decimal; a bare `toString` object was refused there).
+                new Prisma.Decimal(input.estimatedBudget),
         },
         isOwner: input.owner !== undefined,
         sharedMember: input.owner ? null : sharedMember,

@@ -28,7 +28,7 @@ Green tests, a green build or green CI are no verdict on experience or looks.
 
 ## Screens
 
-- The look is «فيروز» and it is approved. No new palette, identity or visual direction.
+- The identity is burgundy and a very light ivory (D159). Burgundy is the groom's colour and the colour of the start screens, the participant, the provider and the admin. The bride keeps her rose. One ivory background runs through the whole app. The green «فيروز» is removed. The code is still teal until D159 is built. No other palette, identity or visual direction.
 - Keep the approved screen's anatomy and add only the correct logic (D133). Show the change as a side-by-side picture at phone size (before | after).
 - The owner approves that picture before a visual change is built further.
 - Fill the card in `.claude/skills/aarast-screen/SKILL.md` before touching a screen. It is the only design guide here: no other design skill and no design subagent, except in the money review, where the owner allowed design and UX skills and agents (D154).

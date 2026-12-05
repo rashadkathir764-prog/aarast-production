@@ -127,6 +127,9 @@ class AppTextAr extends AppText {
   String get guestsInviteCardReady => 'جاهزة';
 
   @override
+  String get guestsInvitesNeedInternet => 'الدعوات تحتاج إلى الإنترنت.';
+
+  @override
   String guestsOccasionsDoorLine(String plan) {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'bride': 'العرس، غداء أو حفلة',

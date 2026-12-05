@@ -306,10 +306,16 @@ class _GuestListScreenState extends State<GuestListScreen> {
                         text: [
                           // D85: the copy is the phone's; the invitations need the
                           // server because their links are its.
-                          context.say(
-                            'ترى آخر نسخة محفوظة، وما تضيفه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
-                            'ترين آخر نسخة محفوظة، وما تضيفينه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
-                          ),
+                          // NEW-956: offline, the shell's line already says
+                          // what is kept on the phone; the card says what is
+                          // the guests' own.
+                          if (offline)
+                            context.text.guestsInvitesNeedInternet
+                          else
+                            context.say(
+                              'ترى آخر نسخة محفوظة، وما تضيفه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
+                              'ترين آخر نسخة محفوظة، وما تضيفينه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
+                            ),
                           // NEW-955: the list's last read from the server,
                           // not the sync queue's last (empty) pass.
                           if (provider.serverReadAt(widget.weddingPlanId)

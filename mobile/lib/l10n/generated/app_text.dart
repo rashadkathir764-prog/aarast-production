@@ -141,6 +141,12 @@ abstract class AppText {
   /// **'جاهزة'**
   String get guestsInviteCardReady;
 
+  /// NEW-956: the guests tab's offline card when the shell's status line is up (it already says what is kept on the phone). Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعوات تحتاج إلى الإنترنت.'**
+  String get guestsInvitesNeedInternet;
+
   /// D177 (Rashad: a fixed line): under «المناسبات» on its small card in the guests tab, what the occasions are. The example is the plan's own word (D43, D68): the bride's plan says «حفلة», the groom's «سمرة».
   ///
   /// In ar, this message translates to:

@@ -60,7 +60,10 @@ void main() {
     await _pump(tester, harness, planId: 'plan-account-1');
 
     expect(find.byKey(const ValueKey('guests-offline')), findsOneWidget);
-    expect(find.textContaining('وما تضيفه يُحفظ في جوالك'), findsOneWidget);
+    // NEW-956: offline, the shell's line already says what is kept on the
+    // phone; the card says what is the guests' own, once.
+    expect(find.textContaining('يُحفظ في جوالك'), findsNothing);
+    expect(find.textContaining('الدعوات تحتاج إلى الإنترنت.'), findsOneWidget);
     // D85: adding is kept on the phone and sent later, so the button stays.
     expect(find.byKey(const ValueKey('guests-add')), findsOneWidget);
     expect(find.byKey(const ValueKey('guests-summary')), findsOneWidget);

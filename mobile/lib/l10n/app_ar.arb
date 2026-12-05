@@ -76,6 +76,10 @@
   "@guestsInviteCardReady": {
     "description": "G5 (D184 (3)): on the lower edge of the «بطاقة الدعوة» small card in the guests tab, with a check, once the card's text is whole (who invites, the wedding's day and place); the default design counts. The card is feminine (بطاقة). Neutral form."
   },
+  "guestsInvitesNeedInternet": "الدعوات تحتاج إلى الإنترنت.",
+  "@guestsInvitesNeedInternet": {
+    "description": "NEW-956: the guests tab's offline card when the shell's status line is up (it already says what is kept on the phone). Neutral form."
+  },
   "guestsOccasionsDoorLine": "{plan, select, bride{العرس، غداء أو حفلة} other{العرس، غداء أو سمرة}}",
   "@guestsOccasionsDoorLine": {
     "description": "D177 (Rashad: a fixed line): under «المناسبات» on its small card in the guests tab, what the occasions are. The example is the plan's own word (D43, D68): the bride's plan says «حفلة», the groom's «سمرة».",

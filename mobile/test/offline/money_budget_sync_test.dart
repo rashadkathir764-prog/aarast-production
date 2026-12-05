@@ -151,8 +151,12 @@ void main() {
 
       final summary = await local.moneySummary(planId);
 
-      expect(summary.costs.paid, '200.00');
-      expect(summary.costs.outstanding, '500.00');
+      // Changed on purpose (D174 B4): the phone's copy now takes its cost
+      // totals from the one money engine, which writes amounts as the server
+      // does («200», financial-integrity.test.ts); «200.00» was the phone's
+      // own form. The figure a person reads is the same.
+      expect(summary.costs.paid, '200');
+      expect(summary.costs.outstanding, '500');
       expect(summary.categories.single.paid, '200.00');
       expect(summary.paymentSchedules.totalCount, 3);
       expect(summary.paymentSchedules.upcomingCount, 1);

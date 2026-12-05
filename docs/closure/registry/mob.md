@@ -309,7 +309,8 @@
 ### TEST-01: The on-screen money verdict for `COVERED_IF_PLEDGES` is asserted nowhere. The test that claims to cover it tests a model no screen uses for that.
 - الجزء: الفحوص
 - الخطورة: حرجة
-- الحالة: أُصلحت جزئيًا
+- الحالة: أُصلحت وتحقق إصلاحها
+- الإصلاح: 2026-12-05 (`e1bacfccb`): حُذفت حقول الحكم والميزانية الميتة من `moneyHeadline` (لا تقرؤها شاشة، فُحص كل مستعمل بـgrep؛ بقي ما تقرؤه الشاشات)، وصُحح `MONEY_TERMS.md` ليسمّي الاختبارات التي تثبت كل قاعدة فعلًا، وزال ذكر `home_final_test.dart`. والعطب 28 يُحمّر `money_cover_tag_test` كما ثبت 2026-11-30. التشغيل: `flutter analyze` بلا ملاحظات، و`flutter test test/features/finance test/core/l10n` 420 نجحت.
 - حالة الإنتاج: لا تنطبق
 - المصدر: sources/agent-reports/test.txt (السطر 31)
 - الملفات: `mobile/lib/features/finance/widgets/money_cover_words.dart:75-76`, `mobile/test/features/finance/money_cover_tag_test.dart`, `mobile/test/features/finance/money_terms_test.dart`

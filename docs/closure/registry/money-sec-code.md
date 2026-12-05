@@ -724,7 +724,8 @@
 ### TEST-02: Q-7 (سعر العرض لمن يقرأ المال فقط) غير مختبر على رد «طلباتي»
 - الجزء: الفحوص
 - الخطورة: حرجة
-- الحالة: أُصلحت جزئيًا
+- الحالة: أُصلحت وتحقق إصلاحها
+- الإصلاح: 2026-12-05 (`e1bacfccb`): اختبار خدمة في `backend/test/marketplace-my-quote-authorization.test.ts` يقرأ «طلباتي» عبر `MarketplaceService.findMyQuoteRequests` لمساعد بلا حق المال فلا يجد المبلغ ولا العملة ولا الميزانية ولا أسعار السطور، ولصاحب الخطة يجدها. التشغيل: 16/16. والزرع الثاني تحقق منه المنسّق بنفسه: `myQuoteVisibility(quote, moneyHidden)` في `marketplace.service.ts` استُبدل بـ`{ budget: true, contact: true }` ففشل الاختبار (15 نجح، 1 فشل)، ثم أُعيد السطر كما كان (`git diff` بلا فرق). وزرع المقدِّم يفشل `marketplace-presenter.test.ts` منذ 6ddc5fa58.
 - حالة الإنتاج: لا تنطبق
 - المصدر: sources/agent-reports/test.txt (السطر 32)
 - الملفات: `backend/src/marketplace/marketplace.presenter.ts:490-545`؛ `backend/src/marketplace/marketplace.service.ts:709-722`؛ `backend/test/marketplace-presenter.test.ts:414-`؛ `backend/test/marketplace-my-quote-authorization.test.ts:549-595`

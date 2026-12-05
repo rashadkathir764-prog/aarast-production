@@ -59,6 +59,7 @@
    "on_others": 0,
    "duplicate_suspects": [],
    "verdict": null,
+   "first_short_amount": null,
    "end_A": null
   },
   "target_v2": {
@@ -208,6 +209,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 3000000,
    "shortfall_if_estimates": 1000000,
+   "first_short_amount": null,
    "end_A": null
   },
   "target_v2": {
@@ -399,6 +401,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 1100000,
    "shortfall_if_estimates": 880000,
+   "first_short_amount": null,
    "end_A": 220000
   },
   "target_v2": {
@@ -596,6 +599,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 1000000,
+   "first_short_amount": 500000,
    "end_A": null
   },
   "target_v2": {
@@ -770,6 +774,7 @@
    "after_wedding_shortfall_date": "2028-06-01",
    "estimates_left": 0,
    "shortfall_if_estimates": 0,
+   "first_short_amount": null,
    "end_A": 0
   },
   "target_v2": {
@@ -951,6 +956,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 800000,
+   "first_short_amount": 500000,
    "end_A": null
   },
   "target_v2": {
@@ -1132,6 +1138,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 400000,
+   "first_short_amount": 400000,
    "end_A": null
   },
   "target_v2": {
@@ -1320,6 +1327,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 800000,
    "shortfall_if_estimates": 3920000,
+   "first_short_amount": 1120000,
    "end_A": null
   },
   "target_v2": {
@@ -1528,6 +1536,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 800000,
    "shortfall_if_estimates": 3920000,
+   "first_short_amount": 1120000,
    "end_A": null
   },
   "target_v2": {
@@ -1736,6 +1745,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 800000,
    "shortfall_if_estimates": 3920000,
+   "first_short_amount": 1120000,
    "end_A": null
   },
   "target_v2": {
@@ -1930,6 +1940,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 0,
+   "first_short_amount": null,
    "end_A": 800000
   },
   "target_v2": {
@@ -2110,6 +2121,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 0,
+   "first_short_amount": null,
    "end_A": null
   },
   "target_v2": {
@@ -2298,6 +2310,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 0,
+   "first_short_amount": null,
    "end_A": null
   },
   "target_v2": {
@@ -2490,6 +2503,7 @@
    "after_wedding_shortfall_date": "2027-03-01",
    "estimates_left": 0,
    "shortfall_if_estimates": 200000,
+   "first_short_amount": 200000,
    "end_A": null
   },
   "target_v2": {
@@ -2680,6 +2694,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 2500000,
    "shortfall_if_estimates": 1700000,
+   "first_short_amount": null,
    "end_A": null
   },
   "target_v2": {
@@ -2854,6 +2869,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 2000000,
+   "first_short_amount": 2000000,
    "end_A": null
   },
   "target_v2": {
@@ -3028,6 +3044,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 500000,
    "shortfall_if_estimates": 0,
+   "first_short_amount": null,
    "end_A": null
   },
   "target_v2": {
@@ -3204,6 +3221,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 0,
+   "first_short_amount": null,
    "end_A": null
   },
   "target_v2": {
@@ -3384,6 +3402,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 3800000,
    "shortfall_if_estimates": 2800000,
+   "first_short_amount": null,
    "end_A": null
   },
   "target_v2": {
@@ -3562,6 +3581,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 180000,
    "shortfall_if_estimates": 0,
+   "first_short_amount": null,
    "end_A": null
   },
   "target_v2": {
@@ -3736,6 +3756,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 0,
+   "first_short_amount": null,
    "end_A": 500000
   },
   "target_v2": {
@@ -3920,6 +3941,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 0,
+   "first_short_amount": null,
    "end_A": 900000
   },
   "target_v2": {
@@ -4128,6 +4150,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 800000,
    "shortfall_if_estimates": 3920000,
+   "first_short_amount": 1120000,
    "end_A": null
   },
   "target_v2": {
@@ -4337,6 +4360,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 500000,
+   "first_short_amount": 200000,
    "end_A": null
   },
   "target_v2": {
@@ -4518,6 +4542,7 @@
    "after_wedding_shortfall_date": null,
    "estimates_left": 0,
    "shortfall_if_estimates": 250000001,
+   "first_short_amount": 250000001,
    "end_A": null
   },
   "target_v2": {

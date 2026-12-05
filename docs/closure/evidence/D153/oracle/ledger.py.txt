@@ -1068,6 +1068,20 @@ def target_v3(s):
     out["marriage_budget"] = v3_marriage_budget(s)
     # «يبقى معك بعد آخر دفعة قبل العرس»: the present walk's balance at the end of horizon A.
     w = s["wedding_date"]
+    # UX critique U1: the size of the first gap, on the first short day (not the deepest point).
+    out["first_short_amount"] = None
+    if out.get("first_short_date"):
+        w = s["wedding_date"]
+        days = {}
+        for d, st, dl in v3_events(s):
+            if d != UNDATED and d <= w:
+                days[(d, st)] = days.get((d, st), 0) + dl
+        bal = v2_cash(s)
+        for key in sorted(days):
+            bal += days[key]
+            if bal < 0:
+                out["first_short_amount"] = -bal
+                break
     out["end_A"] = (v2_cash(s) + sum(dl for d, _, dl in v3_events(s) if d != UNDATED and d <= w)
                     if out.get("verdict") == "COVERED" else None)
     return out

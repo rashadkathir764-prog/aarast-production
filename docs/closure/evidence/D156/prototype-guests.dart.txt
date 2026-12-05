@@ -1,0 +1,788 @@
+// Owner's guests tab (2026-12-05): the header with a search field, the hero
+// smaller with its saffron tag in the top corner, the occasions and the
+// invitation card as two cards, then «الأشخاص | المجموعات» with reply chips
+// and a row per guest with its state. «قبل» is today's real screen with the
+// same five guests; «بعد» is drawn with the app's own tokens and hero parts.
+//   flutter test test/prototype/guests_v2/guests_v2_test.dart --update-goldens
+@Tags(['golden'])
+library;
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/features/guests/data/guests_api.dart';
+import 'package:aarast_mobile/features/guests/models/guest.dart';
+import 'package:aarast_mobile/features/guests/providers/guests_provider.dart';
+import 'package:aarast_mobile/features/guests/screens/guest_list_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import 'package:provider/provider.dart';
+
+import '../../support/preview_fonts.dart';
+
+const _plan = 'plan-guests-v2';
+
+class _Api extends GuestsApi {
+  _Api(this.guests, this.groups)
+    : super(ApiClient(tokenProvider: () async => null));
+  final List<Guest> guests;
+  final List<GuestGroup> groups;
+  @override
+  Future<List<Guest>> getGuests(String weddingPlanId) async => guests;
+  @override
+  Future<List<GuestGroup>> getGroups(String weddingPlanId) async => groups;
+  @override
+  Future<GuestSummary> getSummary({
+    required String weddingPlanId,
+    List<Guest>? localGuests,
+    List<GuestGroup>? localGroups,
+  }) async => GuestSummary.fromGuests(
+    weddingPlanId: weddingPlanId,
+    guests: guests,
+    groups: groups,
+  );
+}
+
+// ------------------------------------------------------------ the five guests
+
+const _groups = [
+  GuestGroup(id: 'g1', weddingPlanId: _plan, name: 'الأصدقاء'),
+  GuestGroup(id: 'g2', weddingPlanId: _plan, name: 'الأهل'),
+  GuestGroup(id: 'g3', weddingPlanId: _plan, name: 'زملاء العمل'),
+];
+
+Guest _g(
+  int i,
+  String name, {
+  String? phone,
+  String? group,
+  String status = 'INVITED',
+  String invitation = 'SENT',
+}) => Guest(
+  id: 'guest-$i',
+  weddingPlanId: _plan,
+  groupId: group,
+  name: name,
+  phone: phone,
+  side: 'GROOM',
+  status: status,
+  invitationStatus: invitation,
+  attendanceStatus: status == 'CONFIRMED' ? 'CONFIRMED' : 'PENDING',
+  seatsCount: 1,
+  companionsCount: 0,
+  createdAt: DateTime.utc(2026, 10, 1),
+  updatedAt: DateTime.utc(2026, 10, 1),
+  told: [
+    if (invitation == 'SENT')
+      GuestToldOccasion(
+        planEventId: 'wedding_$_plan',
+        version: 1,
+        at: DateTime.utc(2026, 10, 2),
+      ),
+  ],
+);
+
+final _guests = [
+  _g(
+    1,
+    'أحمد محمد الحيمي',
+    phone: '+967771234567',
+    group: 'g1',
+    status: 'CONFIRMED',
+  ),
+  _g(2, 'صالح عبدالله عبيد', phone: '+967770987654', group: 'g2'),
+  _g(3, 'محمد سعيد الشرفي', invitation: 'NOT_SENT'),
+  _g(4, 'خالد علي المقطري', phone: '+967733112233', group: 'g3'),
+  _g(5, 'فيصل أحمد باوزير', phone: '+967711445566', group: 'g2'),
+];
+
+enum Reply { yes, waiting, none }
+
+/// The same five, as the proposal's rows read them.
+const _rows = [
+  ('أحمد محمد الحيمي', 'الأصدقاء', '0771234567', Reply.yes),
+  ('خالد علي المقطري', 'زملاء العمل', '0733112233', Reply.waiting),
+  ('صالح عبدالله عبيد', 'الأهل', '0770987654', Reply.waiting),
+  ('فيصل أحمد باوزير', 'الأهل', '0711445566', Reply.waiting),
+  ('محمد سعيد الشرفي', null, null, Reply.none),
+];
+
+// ------------------------------------------------------------ type helpers
+
+TextStyle _t(
+  double size, {
+  bool bold = false,
+  Color color = AarastV3Color.ink,
+}) => JourneyType.of(
+  size,
+  weight: bold ? JourneyType.bold : FontWeight.w400,
+  color: color,
+);
+
+// ------------------------------------------------------------ 1. header
+
+/// «الضيوف» and the search field in its place (the owner's fourth picture):
+/// the count is the field's hint, the icon at its end.
+class GuestsHeader extends StatelessWidget {
+  const GuestsHeader({super.key});
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Text('الضيوف', style: _t(JourneyType.hero, bold: true)),
+      const SizedBox(width: AarastV3Space.x4),
+      Expanded(
+        child: Container(
+          height: AarastV3Size.touch,
+          padding: const EdgeInsetsDirectional.only(
+            start: AarastV3Space.x4,
+            end: AarastV3Space.x3,
+          ),
+          decoration: BoxDecoration(
+            color: AarastV3Color.paper,
+            borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+            border: Border.all(color: AarastV3Color.line),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '5 ضيوف',
+                  style: _t(JourneyType.body, color: AarastV3Color.textMuted),
+                ),
+              ),
+              const Icon(
+                LucideIcons.search,
+                size: AarastV3Icon.md,
+                color: AarastV3Color.textMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+// ------------------------------------------------------------ 2. hero
+
+/// The plan's hero (JourneyPlanHero), its look and parts, with one change:
+/// the saffron tag sits in the top corner at every width, beside the figure
+/// and its words, so it never takes a row of its own (the owner's arrow).
+class GuestsHero extends StatelessWidget {
+  const GuestsHero({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final soft = AarastV3Color.onPrimary.withValues(alpha: 0.78);
+    return JourneyBox(
+      color: context.accent.primary,
+      radius: AarastV3Radius.feature,
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AarastV3Radius.feature),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topEnd,
+              end: AlignmentDirectional.bottomStart,
+              colors: [context.accent.primaryDark, context.accent.primary],
+            ),
+          ),
+          child: CustomPaint(
+            painter: JourneyQamariyaPainter(
+              alpha: 0.10,
+              centreX: rtl ? 0.12 : 0.88,
+              frieze: true,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(AarastV3Space.x4),
+              child: LayoutBuilder(
+                builder: (context, c) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      // The tag stands at the middle of the figure's height.
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '1',
+                                style: JourneyType.of(
+                                  JourneyType.homeCount,
+                                  weight: JourneyType.bold,
+                                  color: AarastV3Color.onPrimary,
+                                  height: AarastV3Line.numeral,
+                                ),
+                              ),
+                              const SizedBox(width: AarastV3Space.x2),
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: AarastV3Space.x2,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'أكد من 5',
+                                        style: _t(
+                                          JourneyType.lead,
+                                          bold: true,
+                                          color: AarastV3Color.onPrimary,
+                                        ),
+                                      ),
+                                      Text(
+                                        'كم سيحضر؟',
+                                        style: _t(
+                                          JourneyType.small,
+                                          color: soft,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AarastV3Space.x2),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: c.maxWidth * 0.48,
+                          ),
+                          child: const JourneyHeroTag(
+                            label: 'ذكّر 3 ضيوف',
+                            icon: LucideIcons.send,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AarastV3Space.x2),
+                    Text(
+                      '3 لم يردّوا · 1 بلا دعوة',
+                      style: _t(
+                        JourneyType.small,
+                        color: AarastV3Color.onPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: AarastV3Space.x2),
+                    const JourneyHeroBar(value: 1 / 5),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------ 3. doors
+
+Widget _door(IconData icon, String title, String sub, {String? badge}) =>
+    Expanded(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AarastV3Space.x2,
+              vertical: AarastV3Space.x3,
+            ),
+            decoration: BoxDecoration(
+              color: AarastV3Color.paper,
+              borderRadius: BorderRadius.circular(AarastV3Radius.card),
+              border: Border.all(color: AarastV3Color.line),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AarastV3Color.primarySoft,
+                    borderRadius: BorderRadius.circular(AarastV3Radius.control),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: AarastV3Icon.md,
+                    color: AarastV3Color.primary,
+                  ),
+                ),
+                const SizedBox(width: AarastV3Space.x2),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: _t(JourneyType.body, bold: true)),
+                      Text(
+                        sub,
+                        style: _t(
+                          JourneyType.small,
+                          color: AarastV3Color.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (badge != null)
+            PositionedDirectional(
+              bottom: -11,
+              start: 0,
+              end: 0,
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AarastV3Space.x2,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AarastV3Color.mintSoft,
+                    borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+                    border: Border.all(color: AarastV3Color.paper, width: 2),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        badge,
+                        style: _t(
+                          JourneyType.caption,
+                          bold: true,
+                          color: AarastV3Color.mint,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      const Icon(
+                        LucideIcons.check,
+                        size: 12,
+                        color: AarastV3Color.mint,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+
+Widget doors() => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _door(LucideIcons.calendarHeart, 'المناسبات', 'العرس، غداء أو سمرة'),
+          const SizedBox(width: AarastV3Space.x2),
+          _door(
+            LucideIcons.mailOpen,
+            'بطاقة الدعوة',
+            'تعديل التصميم والنص',
+            badge: 'جاهزة',
+          ),
+        ],
+      ),
+    ),
+    const SizedBox(height: AarastV3Space.x3),
+    Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SizedBox(
+        height: AarastV3Size.touch,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              LucideIcons.settings,
+              size: AarastV3Icon.md,
+              color: AarastV3Color.primary,
+            ),
+            const SizedBox(width: AarastV3Space.x2),
+            Text(
+              'خيارات الإرسال',
+              style: _t(
+                JourneyType.body,
+                bold: true,
+                color: AarastV3Color.primary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ],
+);
+
+// ------------------------------------------------------------ 4. people
+
+Widget peopleTabs() => Row(
+  children: [
+    for (final (i, label) in const ['الأشخاص (5)', 'المجموعات (3)'].indexed)
+      Expanded(
+        child: Container(
+          height: AarastV3Size.touch,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: i == 0 ? AarastV3Color.primary : AarastV3Color.line,
+                width: i == 0 ? 3 : 1,
+              ),
+            ),
+          ),
+          child: Text(
+            label,
+            style: _t(
+              JourneyType.body,
+              bold: true,
+              color: i == 0 ? AarastV3Color.primary : AarastV3Color.textMuted,
+            ),
+          ),
+        ),
+      ),
+  ],
+);
+
+Widget _chip(String label, {bool on = false, Widget? mark}) => Container(
+  height: 40,
+  margin: const EdgeInsetsDirectional.only(end: AarastV3Space.x2),
+  padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x3),
+  decoration: BoxDecoration(
+    color: on ? AarastV3Color.primarySoft : AarastV3Color.paper,
+    borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+    border: Border.all(
+      color: on ? AarastV3Color.primary : AarastV3Color.lineStrong,
+    ),
+  ),
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (mark != null) ...[mark, const SizedBox(width: AarastV3Space.x1)],
+      Text(
+        label,
+        style: _t(
+          JourneyType.small,
+          bold: true,
+          color: on ? AarastV3Color.primary : AarastV3Color.ink,
+        ),
+      ),
+    ],
+  ),
+);
+
+Widget _dot(Color c) => Container(
+  width: 9,
+  height: 9,
+  decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+);
+
+Widget replyChips() => SingleChildScrollView(
+  scrollDirection: Axis.horizontal,
+  child: Row(
+    children: [
+      _chip('الكل (5)', on: true),
+      _chip('أكدوا الحضور (1)', mark: _dot(AarastV3Color.mint)),
+      _chip('لم يردّوا (3)', mark: _dot(AarastV3Color.saffron)),
+      _chip(
+        'بلا دعوة (1)',
+        mark: const Icon(
+          LucideIcons.alertTriangle,
+          size: 14,
+          color: AarastV3Color.danger,
+        ),
+      ),
+    ],
+  ),
+);
+
+Widget _state(Reply r) {
+  final (label, icon, ink, bg) = switch (r) {
+    Reply.yes => (
+      'أكد الحضور',
+      LucideIcons.check,
+      AarastV3Color.mint,
+      AarastV3Color.mintSoft,
+    ),
+    Reply.waiting => (
+      'لم يرد بعد',
+      LucideIcons.hourglass,
+      AarastV3Color.amber,
+      AarastV3Color.amberSoft,
+    ),
+    Reply.none => (
+      'بلا دعوة',
+      LucideIcons.alertTriangle,
+      AarastV3Color.danger,
+      AarastV3Color.dangerSoft,
+    ),
+  };
+  return Container(
+    padding: const EdgeInsets.symmetric(
+      horizontal: AarastV3Space.x2,
+      vertical: AarastV3Space.x1,
+    ),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: ink),
+        const SizedBox(width: AarastV3Space.x1),
+        Text(label, style: _t(JourneyType.small, bold: true, color: ink)),
+      ],
+    ),
+  );
+}
+
+String _initials(String name) {
+  final p = name.split(' ');
+  return '${p.first.characters.first} ${p[1].characters.first}';
+}
+
+Widget personRow((String, String?, String?, Reply) g) {
+  final (name, group, phone, reply) = g;
+  final line = [
+    group == null ? 'بدون مجموعة' : 'المجموعة: $group',
+    if (phone != null) phone,
+  ].join(' · ');
+  return ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 72),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AarastV3Space.x4,
+        vertical: AarastV3Space.x3,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AarastV3Color.line,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              _initials(name),
+              style: _t(
+                JourneyType.small,
+                bold: true,
+                color: AarastV3Color.textMuted,
+              ),
+            ),
+          ),
+          const SizedBox(width: AarastV3Space.x3),
+          // The state sits beside the name; the group and number run the
+          // row's whole width under both, so they keep one line.
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final scale = MediaQuery.textScalerOf(context).scale(1);
+                final name0 = Text(
+                  name,
+                  style: _t(JourneyType.body, bold: true),
+                );
+                final sub = Text(
+                  line,
+                  style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+                );
+                // A narrow phone or a large text: the state goes under the
+                // line, so the name keeps one line.
+                if (c.maxWidth / scale < 220) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      name0,
+                      const SizedBox(height: 2),
+                      sub,
+                      const SizedBox(height: AarastV3Space.x1),
+                      _state(reply),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: name0),
+                        const SizedBox(width: AarastV3Space.x2),
+                        _state(reply),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    sub,
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Widget people() => Container(
+  decoration: BoxDecoration(
+    color: AarastV3Color.paper,
+    borderRadius: BorderRadius.circular(AarastV3Radius.card),
+  ),
+  child: Column(
+    children: [
+      for (final (i, g) in _rows.indexed) ...[
+        if (i > 0)
+          const Divider(
+            height: 1,
+            thickness: 1,
+            color: AarastV3Color.line,
+            indent: AarastV3Space.x4,
+            endIndent: AarastV3Space.x4,
+          ),
+        personRow(g),
+      ],
+    ],
+  ),
+);
+
+List<Widget> after() => [
+  const GuestsHeader(),
+  const SizedBox(height: AarastV3Space.x3),
+  const GuestsHero(),
+  const SizedBox(height: AarastV3Space.x4),
+  doors(),
+  const SizedBox(height: AarastV3Space.x2),
+  peopleTabs(),
+  const SizedBox(height: AarastV3Space.x3),
+  replyChips(),
+  const SizedBox(height: AarastV3Space.x3),
+  people(),
+];
+
+// ------------------------------------------------------------ shots
+
+Widget _app(Widget home, double scale) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: AppTheme.light(),
+  locale: const Locale('ar'),
+  supportedLocales: const [Locale('ar')],
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(
+      context,
+    ).copyWith(disableAnimations: true, textScaler: TextScaler.linear(scale)),
+    child: child!,
+  ),
+  home: home,
+);
+
+Future<void> _settle(WidgetTester t) async {
+  for (var i = 0; i < 10; i++) {
+    await t.pump(const Duration(milliseconds: 80));
+  }
+  await t.pump(const Duration(seconds: 1));
+}
+
+Future<void> before(
+  WidgetTester t,
+  String name, {
+  double w = 400,
+  double scale = 1.15,
+  double h = 1500,
+}) async {
+  t.view.physicalSize = Size(w * 2, h * 2);
+  t.view.devicePixelRatio = 2;
+  addTearDown(t.view.reset);
+  final api = _Api(_guests, _groups);
+  await t.pumpWidget(
+    MultiProvider(
+      providers: [
+        Provider<GuestsApi>.value(value: api),
+        ChangeNotifierProvider<GuestsProvider>(
+          create: (_) => GuestsProvider(api),
+        ),
+      ],
+      child: _app(
+        const GuestListScreen(weddingPlanId: _plan, showHeaderAdd: false),
+        scale,
+      ),
+    ),
+  );
+  await _settle(t);
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('out/$name.png'),
+  );
+}
+
+final heroKey = GlobalKey();
+
+Future<void> proposal(
+  WidgetTester t,
+  String name, {
+  double w = 400,
+  double scale = 1.15,
+  double h = 1500,
+}) async {
+  t.view.physicalSize = Size(w * 2, h * 2);
+  t.view.devicePixelRatio = 2;
+  addTearDown(t.view.reset);
+  final list = after();
+  list[2] = KeyedSubtree(key: heroKey, child: list[2]);
+  await t.pumpWidget(
+    _app(
+      Scaffold(
+        backgroundColor: AarastV3Color.canvas,
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AarastV3Space.x4,
+              AarastV3Space.x3,
+              AarastV3Space.x4,
+              AarastV3Space.x8,
+            ),
+            children: list,
+          ),
+        ),
+      ),
+      scale,
+    ),
+  );
+  await _settle(t);
+  debugPrint(
+    'HERO $name ${t.getSize(find.byKey(heroKey)).height.toStringAsFixed(1)}',
+  );
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('out/$name.png'),
+  );
+}
+
+void main() {
+  setUpAll(loadPreviewAppFonts);
+  testWidgets('before 400', (t) => before(t, 'g_before_400'));
+  testWidgets('after 400', (t) => proposal(t, 'g_after_400'));
+  testWidgets('before 400 1.0', (t) => before(t, 'g_before_400_1', scale: 1.0));
+  testWidgets('after 400 1.0', (t) => proposal(t, 'g_after_400_1', scale: 1.0));
+  testWidgets(
+    'before 360',
+    (t) => before(t, 'g_before_360', w: 360, scale: 1.3, h: 1600),
+  );
+  testWidgets(
+    'after 360',
+    (t) => proposal(t, 'g_after_360', w: 360, scale: 1.3, h: 1600),
+  );
+}

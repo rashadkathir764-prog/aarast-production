@@ -245,4 +245,25 @@ void main() {
     directory.setEventDate(DateTime(2027, 1, 21));
     expect(directory.providersBookedByReader, {'mine'});
   });
+
+  // NEW-968: the groom's brother read the hall محمد booked for the wedding
+  // as «محجوز يوم العرس» in the danger's colour: his requests are his own,
+  // and the plan's booking is not among them. The plan's confirmed bookings
+  // (RA-MO-338, read by every participant) hold the day for the plan.
+  test('NEW-968 the plan\'s confirmed bookings hold the day for the plan', () {
+    final directory = ProviderMarketplaceProvider(_DirectoryApi(firstPage: []))
+      ..configureAccountScope(includeAccountData: true, weddingPlanId: 'p-1')
+      ..setEventDate(DateTime(2027, 1, 21));
+    directory.setPlanHeldBookings('p-1', [
+      (providerId: 'hall', day: DateTime(2027, 1, 21)),
+      (providerId: 'other-day', day: DateTime(2027, 1, 19)),
+    ]);
+    expect(directory.providersBookedByReader, {'hall'});
+
+    // Another plan's bookings say nothing of this one.
+    directory.setPlanHeldBookings('p-2', [
+      (providerId: 'hall', day: DateTime(2027, 1, 21)),
+    ]);
+    expect(directory.providersBookedByReader, isEmpty);
+  });
 }

@@ -36,6 +36,28 @@ extension _ParticipantPlan on _ProviderMarketplaceScreenState {
     final planId = _participantPlanId;
     if (planId == null) return;
     context.read<PlanReadViewProvider?>()?.load(planId);
+    unawaited(_loadPlanHeld(planId));
+  }
+
+  /// NEW-968: the plan's confirmed bookings, whoever asked, so the
+  /// directory says a provider the plan holds that day is the plan's
+  /// («محجوز للخطة يوم العرس»), not a day someone else took. Without an
+  /// answer each row keeps what the directory says.
+  Future<void> _loadPlanHeld(String planId) async {
+    final client = context.read<ApiClient?>();
+    if (client == null) return;
+    final marketplace = context.read<ProviderMarketplaceProvider>();
+    try {
+      final bookings = await PlanBookingsLookup(client).list(planId);
+      if (!mounted) return;
+      marketplace.setPlanHeldBookings(planId, [
+        for (final booking in bookings)
+          if (booking.confirmed && booking.providerId != null)
+            (providerId: booking.providerId!, day: booking.eventDate),
+      ]);
+    } on Object {
+      // The plan's bookings are a refinement of the rows' day words.
+    }
   }
 
   /// The plan's bookings a participant reads; null for the owner, or while

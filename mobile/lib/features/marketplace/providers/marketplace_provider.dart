@@ -206,23 +206,45 @@ abstract class _MarketplaceProviderCore extends ChangeNotifier
   /// or «لا يستقبل حجوزات» is said); null without one.
   DateTime? get eventDate => _eventDate;
 
-  /// The providers this reader's own confirmed bookings hold on the asked
-  /// wedding day. The directory's `dayStatus` counts every confirmed
-  /// booking, the reader's own too, so the hall she booked herself read
-  /// «محجوز يوم عرسك» in the danger's colour, as if someone else took it;
-  /// these read «محجوز لك» instead.
+  /// The providers the reader's plan holds on the asked wedding day: this
+  /// reader's own confirmed bookings, and the plan's confirmed bookings
+  /// whoever asked ([setPlanHeldBookings]). The directory's `dayStatus`
+  /// counts every confirmed booking, the plan's own too, so the hall she
+  /// booked herself read «محجوز يوم عرسك» in the danger's colour, as if
+  /// someone else took it; these read «محجوز لك» («محجوز للخطة» to a
+  /// participant) instead.
   Set<String> get providersBookedByReader {
     final day = _eventDate;
     if (day == null) return const {};
+    bool sameDay(DateTime other) =>
+        other.year == day.year &&
+        other.month == day.month &&
+        other.day == day.day;
+    final planHeld = _planHeld;
     return {
       for (final quote in _quoteRequests)
         if (quote.booking case final booking?
-            when booking.isConfirmed &&
-                booking.eventDate.year == day.year &&
-                booking.eventDate.month == day.month &&
-                booking.eventDate.day == day.day)
+            when booking.isConfirmed && sameDay(booking.eventDate))
           quote.providerId,
+      if (planHeld != null && planHeld.weddingPlanId == _quotePlanId)
+        for (final booking in planHeld.bookings)
+          if (sameDay(booking.day)) booking.providerId,
     };
+  }
+
+  /// NEW-968: the plan's confirmed bookings by provider and day, whoever
+  /// asked (RA-MO-338: every participant reads them). A participant's own
+  /// requests do not hold the owner's booking, so the hall محمد booked read
+  /// to his brother as a day someone else took.
+  ({String weddingPlanId, List<({String providerId, DateTime day})> bookings})?
+  _planHeld;
+
+  void setPlanHeldBookings(
+    String weddingPlanId,
+    Iterable<({String providerId, DateTime day})> bookings,
+  ) {
+    _planHeld = (weddingPlanId: weddingPlanId, bookings: bookings.toList());
+    notifyListeners();
   }
 
   ProviderSort get sort => _sort;

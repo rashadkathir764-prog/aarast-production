@@ -1,4 +1,5 @@
 // Owner-controlled public API. Cross-feature consumers import this library.
+export 'data/plan_bookings_lookup.dart' show PlanBookingDay, PlanBookingsLookup;
 export 'data/wedding_plans_api.dart' show WeddingPlansApi;
 export 'models/dashboard_summary.dart'
     show

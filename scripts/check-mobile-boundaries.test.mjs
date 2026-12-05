@@ -2449,6 +2449,12 @@ const trackedOwnerApiContracts = [
     area: 'features/wedding_plans',
     path: 'mobile/lib/features/wedding_plans/wedding_plans_api.dart',
     exports: [
+      // NEW-968: the plan's bookings, whoever asked, for a participant's
+      // directory.
+      {
+        uri: 'data/plan_bookings_lookup.dart',
+        show: ['PlanBookingDay', 'PlanBookingsLookup'],
+      },
       { uri: 'data/wedding_plans_api.dart', show: ['WeddingPlansApi'] },
       {
         uri: 'models/dashboard_summary.dart',
@@ -2684,8 +2690,10 @@ const trackedCollaborationBatchContracts = [
     source: 'mobile/lib/features/marketplace/screens/provider_marketplace_screen.dart',
     target: 'mobile/lib/features/wedding_plans/wedding_plans_api.dart',
     // D60: the board reads the server's «محجوز» from the plan's summary.
+    // NEW-968: a participant's directory reads the plan's own bookings.
     show: [
       'DashboardSummaryProvider',
+      'PlanBookingsLookup',
       'PlanReadBooking',
       'PlanReadViewProvider',
       'WeddingPlansProvider',

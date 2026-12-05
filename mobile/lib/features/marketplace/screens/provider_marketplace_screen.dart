@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/l10n/aarast_text.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/root_tab_back_scope.dart';
 import '../../../core/utils/app_clock.dart';
@@ -25,6 +26,7 @@ import '../../onboarding/onboarding_api.dart'
 import '../../wedding_plans/wedding_plans_api.dart'
     show
         DashboardSummaryProvider,
+        PlanBookingsLookup,
         PlanReadBooking,
         PlanReadViewProvider,
         WeddingPlansProvider;

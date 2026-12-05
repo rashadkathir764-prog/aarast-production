@@ -1,4 +1,5 @@
 import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:dio/dio.dart';
 import 'package:aarast_mobile/core/storage/auth_storage.dart';
 import 'package:aarast_mobile/core/theme/app_theme.dart';
 import 'package:aarast_mobile/core/utils/app_clock.dart';
@@ -653,6 +654,46 @@ void main() {
     }
   });
 
+  // NEW-968: محمد booked the hall for the wedding; his brother, helping with
+  // the providers, read it «محجوز يوم العرس» in the danger's colour, as a
+  // day someone else took: his requests are his own, and the booking is
+  // not among them. The plan's confirmed bookings, whoever asked, hold the
+  // day for the plan.
+  testWidgets('NEW-968 a participant\'s directory knows the plan\'s own '
+      'bookings', (tester) async {
+    final state = _FakeMarketplaceProvider();
+    await _pump(
+      tester,
+      state,
+      profile: _participant,
+      selected: _helperPath(seesMoney: false),
+      planBookings: const [],
+      planBookingDays: const [
+        {
+          'id': 'booking-hall',
+          'providerId': 'hall-1',
+          'eventDate': '2027-01-21',
+          'status': 'CONFIRMED',
+          'lifecycleStatus': 'CONFIRMED',
+          'canAct': false,
+        },
+        {
+          'id': 'booking-asked',
+          'providerId': 'photo-1',
+          'eventDate': '2027-01-21',
+          'status': 'REQUESTED',
+          'lifecycleStatus': 'REQUESTED',
+          'canAct': false,
+        },
+      ],
+    );
+
+    // Only a confirmed booking holds the day.
+    expect(state.planHeld, {
+      'plan-1': ['hall-1'],
+    });
+  });
+
   testWidgets('NEW-968 who sets the plan\'s details is asked for the '
       'wedding\'s place, in his voice', (tester) async {
     Future<void> openDirectory() async {
@@ -1257,6 +1298,9 @@ Future<GoRouter> _pump(
   AccountContext? selected,
   // The plan's bookings as a participant reads them (D52), when given.
   List<Map<String, dynamic>>? planBookings,
+  // The plan's open requests and confirmed bookings, whoever asked
+  // (RA-MO-338), as the server answers them; none when not given.
+  List<Map<String, dynamic>> planBookingDays = const [],
 }) async {
   final router = GoRouter(
     initialLocation: '/providers',
@@ -1377,6 +1421,7 @@ Future<GoRouter> _pump(
         ChangeNotifierProvider<ProviderMarketplaceProvider>.value(value: state),
         if (finance != null)
           ChangeNotifierProvider<FinanceProvider>.value(value: finance),
+        Provider<ApiClient>.value(value: _planBookingsClient(planBookingDays)),
         if (planBookings != null)
           ChangeNotifierProvider<PlanReadViewProvider>(
             create: (_) =>
@@ -1432,6 +1477,28 @@ class _StaticContextsGateway implements AccountContextsGateway {
 
   @override
   Future<AccountContext> validateContext(String contextKey) async => context;
+}
+
+/// A client that answers the plan's bookings (RA-MO-338) with [days] and
+/// refuses everything else.
+ApiClient _planBookingsClient(List<Map<String, dynamic>> days) {
+  final client = ApiClient(tokenProvider: () async => 'test-token');
+  client.dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) =>
+          options.path.endsWith('/api/v1/me/wedding-plans/plan-1/bookings')
+          ? handler.resolve(
+              Response(requestOptions: options, statusCode: 200, data: days),
+            )
+          : handler.reject(
+              DioException(
+                requestOptions: options,
+                type: DioExceptionType.connectionError,
+              ),
+            ),
+    ),
+  );
+  return client;
 }
 
 /// The plan's read view (D52) with these bookings.
@@ -1564,6 +1631,18 @@ class _FakeMarketplaceProvider extends ProviderMarketplaceProvider {
   final Map<String, List<MarketplaceService>> pages;
   final pageLoads = <String>[];
   final budgetIntents = <ProviderBudgetMatchIntent>[];
+  final planHeld = <String, List<String>>{};
+
+  @override
+  void setPlanHeldBookings(
+    String weddingPlanId,
+    Iterable<({String providerId, DateTime day})> bookings,
+  ) {
+    planHeld[weddingPlanId] = [
+      for (final booking in bookings) booking.providerId,
+    ];
+    super.setPlanHeldBookings(weddingPlanId, bookings);
+  }
 
   @override
   List<FavoriteProvider> get favoriteProviders => favorites;

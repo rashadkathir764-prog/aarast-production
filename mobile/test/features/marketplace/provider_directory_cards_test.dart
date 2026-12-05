@@ -250,6 +250,32 @@ void main() {
     });
   }
 
+  for (final width in const [320.0, 360.0, 400.0]) {
+    testWidgets('P1 a shelf card ends at its own content at $width: no blank '
+        'paper under a shorter card', (tester) async {
+      await _pump(tester, width: width);
+      final short = find.byKey(const ValueKey('provider-shelf-saba'));
+      final tall = find.byKey(const ValueKey('provider-shelf-rayyan'));
+      // Saba has no status row; Rayyan has a long name and «محجوز يوم عرسك».
+      expect(
+        tester.getSize(short).height,
+        lessThan(tester.getSize(tall).height),
+      );
+      final price = find.descendant(
+        of: short,
+        matching: find.byKey(const Key('provider-card-price')),
+      );
+      // The card's body ends under its price, within the box's inset.
+      expect(
+        tester.getRect(short).bottom - tester.getRect(price).bottom,
+        lessThanOrEqualTo(AarastV3Space.x3 + 1),
+      );
+      // Both cards start at the shelf's top.
+      expect(tester.getRect(short).top, tester.getRect(tall).top);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('P2 a shelf card\'s picture is 3:2, a photo missing or not', (
     tester,
   ) async {

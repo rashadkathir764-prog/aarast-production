@@ -441,8 +441,15 @@ class _Shelf extends StatelessWidget {
               itemCount: cards.length,
               separatorBuilder: (_, _) =>
                   const SizedBox(width: AarastV3Space.x3),
-              itemBuilder: (_, index) =>
-                  SizedBox(width: width, child: cards[index]),
+              // The shelf is its tallest card's height; a shorter card ends
+              // at its own content, the page under it (D179).
+              itemBuilder: (_, index) => SizedBox(
+                width: width,
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: cards[index],
+                ),
+              ),
             ),
           ),
         ],

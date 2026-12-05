@@ -425,6 +425,9 @@ class ProviderShelfCard extends StatelessWidget {
               child: ColoredBox(
                 color: AarastV3Color.paper,
                 child: Column(
+                  // Its own height unless its slot sets one (the
+                  // favourites' grid): a shelf card ends at its content.
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     picture,

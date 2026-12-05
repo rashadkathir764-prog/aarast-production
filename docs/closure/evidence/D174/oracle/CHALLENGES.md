@@ -12,14 +12,14 @@ S9: owed_total = hall 2,500,000 + bank repayments 400,000 = **2,900,000**, a num
 Suggested wording: «كل ما عليك = ما بقي من اتفاقاتك (مع المهر كله). ديون السلف سطر منفصل
 لا يُجمع معه (D102). الحكم وحده يطرح الاثنين بمواعيدهما.» — or Rashad writes a decision that overrides D102.
 
-**T2. «كل ما عليك» includes the undated deferred mahr; D150 says it is NOT in «عليك».**
-D150: «ما ليس له موعد قبل العرس يظهر سطرًا وحده … ولا يدخل في «عليك» ولا في حكم الكفاية».
+**T2. «كل ما عليك» includes the undated deferred mahr; D171 says it is NOT in «عليك».**
+D171: «ما ليس له موعد قبل العرس يظهر سطرًا وحده … ولا يدخل في «عليك» ولا في حكم الكفاية».
 Constraint 2: «the deferred mahr is part of total obligations». S3: owed_total **2,890,000**
-(incl. 1,000,000 undated deferred); by D150 «عليك» would be **1,890,000**.
-D150 is itself ambiguous: «ما ليس له موعد قبل العرس» covers a deferred mahr dated AFTER the
+(incl. 1,000,000 undated deferred); by D171 «عليك» would be **1,890,000**.
+D171 is itself ambiguous: «ما ليس له موعد قبل العرس» covers a deferred mahr dated AFTER the
 wedding (S4b, 2028-06-01), but its next clause «وإن حُدّد له موعد دخل كأي دفعة» puts any dated one in.
 Suggested wording: label owed_total «كل التزاماتك» (not «عليك»); «عليك حتى العرس» = owed_by_wedding;
-D150 amended: «المؤخّر بلا موعد، أو بموعد بعد العرس، لا يدخل في «عليك حتى العرس» ولا في حكم العرس؛
+D171 amended: «المؤخّر بلا موعد، أو بموعد بعد العرس، لا يدخل في «عليك حتى العرس» ولا في حكم العرس؛
 المؤرَّخ بعد العرس يدخل في سطر ما بعد العرس».
 
 **T3. The meaning of «ينقصك» changes; D103's clarification and MONEY_TERMS #7 define it WITH pledges.**
@@ -106,10 +106,10 @@ line says «قد يكون مكررًا: 500 ألف». Match by the person chosen
 
 ## C. MONEY_TERMS.md — contradictions with itself or with the decisions
 
-- **M1. Not updated for D149 (2026-12-05).** One `budget.total` whose meaning flips with
-  `includesMahr`; D149: no displayed number changes meaning, «ميزانية الزواج» and «ميزانية
+- **M1. Not updated for D170 (2026-12-05).** One `budget.total` whose meaning flips with
+  `includesMahr`; D170: no displayed number changes meaning, «ميزانية الزواج» and «ميزانية
   التجهيزات» always. S7: `budget.total` 12,300,000 = marriage; S3: 8,000,000 = preparations.
-- **M2. Not updated for D150.** The whole mahr remainder is one undated remainder counted last
+- **M2. Not updated for D171.** The whole mahr remainder is one undated remainder counted last
   (D103), so the undated deferred mahr drives the verdict: S3 current **SHORT 380,000** (target
   COVERED); S4b current SHORT 1,000,000 for a deferred mahr due 2028.
 - **M3. #7 + D103: a shortfall with no date.** D103 says the result states the date; undated-last
@@ -119,7 +119,7 @@ line says «قد يكون مكررًا: 500 ألف». Match by the person chosen
   repayments still planned.
 - **M5. «المهر المتوقع» undefined when no mahr agreement.** S2 (includes mahr, mahr unset):
   formula treats it as 0 → `expected.budgetLeft` 7,000,000, `budget.unallocated` 10,000,000;
-  D149: «المهر غير المحدد ليس صفرًا».
+  D170: «المهر غير المحدد ليس صفرًا».
 - **M6. `costs.total` «لكل الاتفاقات»**: silent on CANCELLED [excluded], includes FAMILY-payer
   and EXPENSE entries.
 - **M7. #6 `funding.pledged`** sums pledged loans with gifts; D102 keeps loans apart.
@@ -161,7 +161,7 @@ line says «قد يكون مكررًا: 500 ألف». Match by the person chosen
   Suggest: «NOTHING_DUE_BY_WEDDING only if owed_by_wedding = 0 AND no loan repayment falls on or
   before the wedding; otherwise walk as usual».
 - **V2-2. S2 now shows no budget figure at all.** Includes-mahr, mahr unset: marriage_budget unknown
-  (T10) and prep_budget unknown (D149). The 10,000,000 the user typed IS the marriage total in an
+  (T10) and prep_budget unknown (D170). The 10,000,000 the user typed IS the marriage total in an
   includes-mahr plan. Suggest: «marriage_budget unknown only when the budget EXCLUDES the mahr and
   there is no mahr agreement; with includes_mahr it is the entered amount».
 - **V2-3. Outflows-before-inflows (T16) makes a same-day pledge useless.** S10b variant: a 2,000,000

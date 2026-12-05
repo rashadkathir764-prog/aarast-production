@@ -1,6 +1,6 @@
 # Independent visual critique (2026-12-05)
 
-Fresh agent (general-purpose, opus, medium). Given: the 41 proposed images, the current-app images (D152 `_b_`), the approved home (D142), the fixed identity rules and the owner's visual goals. Decisions: `docs/project/money/REVIEW.md` §6.3.
+Fresh agent (general-purpose, opus, medium). Given: the 41 proposed images, the current-app images (D173 `_b_`), the approved home (D163), the fixed identity rules and the owner's visual goals. Decisions: `docs/project/money/REVIEW.md` §6.3.
 
 **Space, current → proposed (px at 2x):**
 - **Summary:** 2903 → 1956. The top block shrinks from about 800 to about 595; the first payment row moves up from about 1250 to about 1000.

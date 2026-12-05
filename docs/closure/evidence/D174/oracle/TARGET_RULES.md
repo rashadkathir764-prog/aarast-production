@@ -14,9 +14,9 @@ owner's constraints (section 0). Write each challenge down; do not silently fix.
 5. Keep the logical difference between allocation (المخصص) and estimate (التقدير).
 6. Prevent double counting technically; warn when a duplicate entry is suspected.
 7. No indicator invented for design; no complexity the user does not need.
-Locked older decisions: the verdict is computed by walking dates (D103/D151-1);
-full amounts everywhere (D152); the mahr-in-budget choice stays and does not change
-the meaning of any number (D149).
+Locked older decisions: the verdict is computed by walking dates (D103/D172-1);
+full amounts everywhere (D173); the mahr-in-budget choice stays and does not change
+the meaning of any number (D170).
 
 ## 1. Scope words
 - OWNER money: agreements whose payer is the plan owner (payer OWNER), incl. the mahr

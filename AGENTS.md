@@ -16,7 +16,7 @@ For every AI agent working on Aarast (Flutter app in `mobile/`, NestJS + Prisma 
 - Touch only what the task needs. Never remove a function while simplifying: check its callers first.
 - No new audit, redesign, roadmap, screen or feature unless the owner asks for it.
 - Do not invent a business rule (money, permission, sensitive operation). Write the question under «ينتظر رشاد» in `STATUS.md` and go on with what does not depend on it.
-- No new plan, report, inventory or log files. Progress replaces the matching lines in `STATUS.md` (it stays under 60 lines). A decision is one line in `DECISIONS.md`. Two exceptions. Until the closure program ends (D155): its registry, plans and evidence live in `docs/closure/`, then the folder moves to `docs/archive/`. And the money reference folder `docs/project/money/` (D154), which is updated in place and never duplicated.
+- No new plan, report, inventory or log files. Progress replaces the matching lines in `STATUS.md` (it stays under 60 lines). A decision is one line in `DECISIONS.md`. Two exceptions. Until the closure program ends (D155): its registry, plans and evidence live in `docs/closure/`, then the folder moves to `docs/archive/`. And the money reference folder `docs/project/money/` (D175), which is updated in place and never duplicated.
 
 ## Done means
 
@@ -28,10 +28,10 @@ Green tests, a green build or green CI are no verdict on experience or looks.
 
 ## Screens
 
-- The identity is burgundy and a very light ivory (D159). Burgundy is the groom's colour and the colour of the start screens, the participant, the provider and the admin. The bride keeps her rose. One ivory background runs through the whole app. The green «فيروز» is removed. The code is still teal until D159 is built. No other palette, identity or visual direction.
+- The identity is burgundy and a very light ivory (D180). Burgundy is the groom's colour and the colour of the start screens, the participant, the provider and the admin. The bride keeps her rose. One ivory background runs through the whole app. The green «فيروز» is removed. The code is still teal until D180 is built. No other palette, identity or visual direction.
 - Keep the approved screen's anatomy and add only the correct logic (D133). Show the change as a side-by-side picture at phone size (before | after).
 - The owner approves that picture before a visual change is built further.
-- Fill the card in `.claude/skills/aarast-screen/SKILL.md` before touching a screen. It is the only design guide here: no other design skill and no design subagent, except in the money review, where the owner allowed design and UX skills and agents (D154).
+- Fill the card in `.claude/skills/aarast-screen/SKILL.md` before touching a screen. It is the only design guide here: no other design skill and no design subagent, except in the money review, where the owner allowed design and UX skills and agents (D175).
 - References: `docs/frontend/DESIGN_SYSTEM.md`, copy in `docs/project/LANGUAGE.md`, money figures in `docs/project/MONEY_TERMS.md`.
 
 ## Checks

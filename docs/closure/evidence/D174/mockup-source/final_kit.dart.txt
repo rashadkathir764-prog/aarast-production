@@ -27,7 +27,7 @@ bool hideAmounts = false;
 const hiddenMark = '•••••••';
 final _fmt = NumberFormat('#,##0', 'en');
 
-/// One amount, whole, with its currency glued to it (D152).
+/// One amount, whole, with its currency glued to it (D173).
 String money(num x) => hideAmounts ? hiddenMark : keepCurrencyOnLine('${_fmt.format(x)} ر.ي');
 
 /// The figure alone, for a field that draws «ر.ي» beside it.
@@ -1394,7 +1394,7 @@ Widget bone(double w, double h) => Container(
 
 // ============================================================ app frame
 
-/// The bottom bar of the app (D142 home), «المال» chosen; and the «+».
+/// The bottom bar of the app (D163 home), «المال» chosen; and the «+».
 class AppNav extends StatelessWidget {
   const AppNav({super.key});
   static const items = [

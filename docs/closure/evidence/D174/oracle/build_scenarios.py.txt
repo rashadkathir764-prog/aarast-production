@@ -9,7 +9,7 @@ def cost(id,item,title,total,payer='OWNER',payer_name=None,kind='AGREEMENT',cove
            payments=[dict(zip(('amount','date','type'),p)) if len(p)==3 else dict(amount=p[0],date=p[1],type='PAYMENT') for p in payments],
            schedules=[dict(zip(('amount','due','status'),s)) if len(s)==3 else dict(amount=s[0],due=s[1],status='PENDING') for s in schedules],
            is_mahr=mahr)
-    if deferred is not None: c['mahr_deferred']=deferred  # {"amount":..,"due":date|null}: target-only fact (D150)
+    if deferred is not None: c['mahr_deferred']=deferred  # {"amount":..,"due":date|null}: target-only fact (D171)
     return c
 def src(id,kind,name,amount,status='RECEIVED',date=None,repayments=()):
     return dict(id=id,kind=kind,name=name,amount=amount,status=status,date=date,
@@ -25,7 +25,7 @@ S.append(plan('S1','New groom: nothing recorded at all.'))
 S.append(plan('S2','Budget 10,000,000 that INCLUDES the mahr, mahr amount not set yet (mahr item exists, no agreement). Hall estimate 3,000,000. Savings 2,000,000.',
   budget=10000000,includes_mahr=True,items=[item('hall','القاعة',est=3000000),item('mahr','المهر',kind='MAHR')],
   sources=[src('sav','SAVINGS','مدخراتي',2000000)]))
-# S3 Mohammed (D152 fixture)
+# S3 Mohammed (D173 fixture)
 m_items=[item('hall','القاعة',2800000),item('gold','الذهب والشبكة',2200000),item('photo','التصوير',650000),
  item('kiswa','الكسوة',700000),item('suit','ملابس العريس',350000),item('food','الوليمة والذبائح',1100000),item('mahr','المهر',kind='MAHR')]
 m_costs=[cost('hall','hall','قاعة ليالي صنعاء',2750000,payments=[(1200000,'2026-08-10'),(450000,'2026-10-15')],schedules=[(450000,'2026-10-15','PAID'),(1100000,'2027-01-14')]),
@@ -132,7 +132,7 @@ S.append(plan('S18','Very large amounts: budget 2,500,000,000 without mahr. Hall
   sources=[src('sav','SAVINGS','مدخراتي',999999999)]))
 json.dump(dict(conventions=dict(currency='YER',today=T,wedding_date_default=W,
   payer='OWNER = the plan owner pays from his own money; FAMILY/OTHER = someone else pays this agreement directly',
-  mahr_deferred='Target-only fact (D150): the part of the mahr agreed as مؤخّر, with its due date or null. Today the app stores the whole mahr as one agreement.',
+  mahr_deferred='Target-only fact (D171): the part of the mahr agreed as مؤخّر, with its due date or null. Today the app stores the whole mahr as one agreement.',
   schedules='Open schedules list what is still due on a date; PAID schedules are history.',
   payments='REVERSAL entries cancel an earlier payment of the same amount.'),scenarios=S),
   open('scenarios.json','w'),ensure_ascii=False,indent=1)

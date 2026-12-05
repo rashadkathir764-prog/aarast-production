@@ -1,5 +1,5 @@
 // BEFORE: the money tab as the code draws it today (money_v2 fixture), for the groom of the approved
-// home (D145): budget 7,000,000, paid 5,400,000, 1,600,000 left on him of
+// home (D166): budget 7,000,000, paid 5,400,000, 1,600,000 left on him of
 // which the mahr 1,000,000, nothing left of the budget, enough money.
 // Today 2026-12-04, wedding 2027-01-21. 400 wide, text 1.15 (the emulator).
 //   flutter test test/prototype/money_now/money_now_test.dart --update-goldens

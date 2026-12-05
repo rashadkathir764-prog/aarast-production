@@ -1,6 +1,6 @@
 # What the app's own engine says on the review scenarios (harness_test.dart)
 Engine = localMoneyPlan (server-parity). Phone = localPlanMoneySummary (local plans only, C2).
-- S2: budget includes mahr, mahr not set → expected.budgetLeft 7,000,000 and unallocated 10,000,000: the unknown mahr is read as 0 (D149 wants «تُعرف بعد تحديد المهر»).
+- S2: budget includes mahr, mahr not set → expected.budgetLeft 7,000,000 and unallocated 10,000,000: the unknown mahr is read as 0 (D170 wants «تُعرف بعد تحديد المهر»).
 - S3: SHORT 380,000; deepest is the undated mahr line (1,000,000 deferred counted as due).
 - S4a ≡ S4b: identical (SHORT 1,000,000 undated mahr). The app cannot tell a deferred mahr due before the wedding from one due in 2028.
 - S7: withPledges.deepest 2,520,000, withoutPledges 3,120,000, both on 2027-01-18; shown shortfall 2,520,000 counts the 16 Jan pledge. S7b/S7c (pledge undated / past) → 3,120,000.

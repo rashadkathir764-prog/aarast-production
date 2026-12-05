@@ -1,7 +1,7 @@
-// AFTER: the money tab as D146-D151 decided it, drawn with the app's own
+// AFTER: the money tab as D167-D172 decided it, drawn with the app's own
 // parts (JourneyBox, JourneyTabSwitch, JourneyListRow...) and fed by the same
 // server summary as BEFORE (fixture.dart), with the mahr's deferred part on
-// its own line (D150). Every amount is written in full.
+// its own line (D171). Every amount is written in full.
 //   flutter test test/prototype/money_v2/after_test.dart --update-goldens
 @Tags(['golden'])
 library;
@@ -439,7 +439,7 @@ Widget _list(List<Widget> rows) => JourneyBox(
   ),
 );
 
-/// The one verdict style (D147): icon and words in the status colour.
+/// The one verdict style (D168): icon and words in the status colour.
 Widget _verdictLine(MoneyCoverage? c, {required bool noSources}) {
   if (noSources) {
     return Row(
@@ -1123,7 +1123,7 @@ List<Widget> items(_F f) => [
   ),
 ];
 
-/// D148: «تقديرك» is edited in its row (a sheet), not on a distribution page.
+/// D169: «تقديرك» is edited in its row (a sheet), not on a distribution page.
 Widget estimateSheet(_F f) {
   final food = f.items.firstWhere((c) => c.categoryId == 'cat-food');
   final est = _v(food.estimate ?? food.allocatedAmount);
@@ -1503,7 +1503,7 @@ List<Widget> mahrForm(_F f) {
   ];
 }
 
-// ---------- the home's money card (D142) ----------
+// ---------- the home's money card (D163) ----------
 
 Widget _legend(Color? dot, String label, Object value) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1581,7 +1581,7 @@ Widget _homeVerdict(String words, Color color, IconData icon) => Row(
   ],
 );
 
-/// BEFORE (the approved D145 card as built from today's fields, D142):
+/// BEFORE (the approved D166 card as built from today's fields, D163):
 /// «المتبقي عليك» is the groom's (the mahr with it); the bar and «دفعت»
 /// are the budget's, whoever paid.
 Widget homeBefore(_F f) {

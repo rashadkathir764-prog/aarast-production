@@ -1,4 +1,4 @@
-// D142 prototype: the approved home money card, as drawn for the owner on
+// D163 prototype: the approved home money card, as drawn for the owner on
 // 2026-12-04 («اعتمدها»). Reference only, not built: the build comes later,
 // in the real card (aarast_dashboard_money_card.dart), through the screen card.
 // Drawn with --dart-define=MONEY=n --dart-define=FULL=true, full figures from

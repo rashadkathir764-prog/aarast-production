@@ -1,6 +1,6 @@
-// Owner, round 4: every money hero takes the approved home card (D142):
+// Owner, round 4: every money hero takes the approved home card (D163):
 // its size, shape, style and layout, transcribed from
-// docs/closure/evidence/D142/prototype-money-card.dart.txt (_altN), filled
+// docs/closure/evidence/D163/prototype-money-card.dart.txt (_altN), filled
 // with the target model's numbers (oracle v3). The summary hero IS the home
 // card; the payments and items heroes are the same card with their tab's
 // numbers.
@@ -23,11 +23,11 @@ final heroKey = GlobalKey();
 /// One column under the bar: its dot (the bar part it names), label, figure.
 typedef Col = ({String label, num value, Color? dot, Color? ink});
 
-/// The D142 card. [corner] sits in the card's own corner, as the eye does on
+/// The D163 card. [corner] sits in the card's own corner, as the eye does on
 /// the home (the tabs have the eye in their header, so the corner carries
 /// the tab's own action, or nothing).
-class D142Card extends StatelessWidget {
-  const D142Card({
+class D163Card extends StatelessWidget {
+  const D163Card({
     required this.label,
     required this.figure,
     required this.parts,
@@ -249,9 +249,9 @@ final okV = (ink: good, soft: AarastV3Color.mintSoft, icon: LucideIcons.check, w
 ({Color ink, Color soft, IconData icon, String words}) shortV(num x) =>
     (ink: danger, soft: AarastV3Color.dangerSoft, icon: LucideIcons.x, words: 'ينقصك ${money(x)}');
 
-/// The budget's three parts (D142 bar): paid (all payers), what is left of
+/// The budget's three parts (D163 bar): paid (all payers), what is left of
 /// the expected cost, what is free; all red when over. The columns name the
-/// paid and free parts and the budget, as D142 does.
+/// paid and free parts and the budget, as D163 does.
 (List<(num, Color)>, List<Col>) budgetBar({required num budget, required num paid, required num expected}) {
   final free = budget - expected;
   final over = free < 0;
@@ -271,16 +271,16 @@ final okV = (ink: good, soft: AarastV3Color.mintSoft, icon: LucideIcons.check, w
 
 /// Mohammed (S3): on him till the wedding 1,890,000, covered. Prep budget
 /// 8,000,000: paid 3,790,000, expected 7,630,000, free 370,000.
-D142Card summaryHeroM({Widget? corner}) {
+D163Card summaryHeroM({Widget? corner}) {
   final b = budgetBar(budget: 8000000, paid: 3790000, expected: 7630000);
-  return D142Card(label: 'عليك حتى العرس', figure: 1890000, verdict: okV, parts: b.$1, cols: b.$2, corner: corner);
+  return D163Card(label: 'عليك حتى العرس', figure: 1890000, verdict: okV, parts: b.$1, cols: b.$2, corner: corner);
 }
 
 /// Omar (S7): 4,470,000 till the wedding, short 3,120,000. Prep budget
 /// 9,300,000: paid 4,750,000, expected 9,470,000, over by 170,000.
-D142Card summaryHeroO({Widget? corner}) {
+D163Card summaryHeroO({Widget? corner}) {
   final b = budgetBar(budget: 9300000, paid: 4750000, expected: 9470000);
-  return D142Card(label: 'عليك حتى العرس', figure: 4470000, verdict: shortV(3120000), parts: b.$1, cols: b.$2, corner: corner);
+  return D163Card(label: 'عليك حتى العرس', figure: 4470000, verdict: shortV(3120000), parts: b.$1, cols: b.$2, corner: corner);
 }
 
 const eye = HideToggle();
@@ -329,7 +329,7 @@ List<Widget> summaryM() => [
 /// Mohammed's payments: the same card in his own scope. Bar: what he paid,
 /// what is on him till the wedding (the headline, so the saffron dot names
 /// it), what is on him after it. Overdue is the verdict slot.
-D142Card paymentsHeroM() => D142Card(
+D163Card paymentsHeroM() => D163Card(
   label: 'عليك حتى العرس',
   dot: saffron,
   figure: 1890000,
@@ -353,7 +353,7 @@ List<Widget> paymentsM() {
 /// Omar's items: «ميزانية التجهيزات» and its state; the bar breaks the
 /// expected cost into paid, agreed not paid, estimates left; the part past
 /// the budget is red.
-D142Card itemsHeroO() => D142Card(
+D163Card itemsHeroO() => D163Card(
   label: 'ميزانية التجهيزات',
   figure: 9300000,
   verdict: (ink: danger, soft: AarastV3Color.dangerSoft, icon: LucideIcons.alertTriangle, words: 'فوقها بـ${money(170000)}'),

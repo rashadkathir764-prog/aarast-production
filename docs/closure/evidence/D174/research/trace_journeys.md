@@ -11,4 +11,4 @@
 9 Next/enough: home «الخطوة التالية» (if server names a due) 1 tap to pay; money tab next-3 after ~1 scroll.
 10 Payers screen: rows not tappable (dead end); reversed payments disappear here but struck in «المدفوع».
 States: money tab loading/error only first load; empty plan opens on البنود; read-only note; archived note.
-Copy: no «أقساط»; compact amounts produced at runtime by compactMoneyFigure/moneyCoverFigure/mahrWords (D152 to remove).
+Copy: no «أقساط»; compact amounts produced at runtime by compactMoneyFigure/moneyCoverFigure/mahrWords (D173 to remove).

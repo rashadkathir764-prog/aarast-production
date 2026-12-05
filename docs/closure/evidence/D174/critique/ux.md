@@ -1,6 +1,6 @@
 # Independent UX critique (2026-12-05)
 
-Fresh agent (general-purpose, sonnet, medium). Given: the 41 proposed images, the current-app images (D152 `_b_`), EXPERIENCE.md and ACCEPTANCE §3–§4, and the personas. It opened about 30 of the 41 images. Decisions: `docs/project/money/REVIEW.md` §6.2.
+Fresh agent (general-purpose, sonnet, medium). Given: the 41 proposed images, the current-app images (D173 `_b_`), EXPERIENCE.md and ACCEPTANCE §3–§4, and the personas. It opened about 30 of the 41 images. Decisions: `docs/project/money/REVIEW.md` §6.2.
 
 | # | Sev | Image(s) | Finding | Suggested fix |
 |---|---|---|---|---|

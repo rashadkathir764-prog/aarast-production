@@ -263,7 +263,7 @@ List<Widget> summaryO() => [
 
 // ============================================================ home card
 
-/// The home's money card (D142 slot), in the summary's hierarchy: the
+/// The home's money card (D163 slot), in the summary's hierarchy: the
 /// verdict and its figure first, then «معك الآن | عليك حتى العرس», then the
 /// budget's state in one line. No «كيف حسبناها؟»: the card opens the summary.
 Widget homeCard({required Widget verdict, required num cash, required num owed, required num budgetLeft}) => Builder(

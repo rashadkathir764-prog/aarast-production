@@ -6,7 +6,7 @@
 // عرسك», the verified mark, «مميز». Left out: the name greeting, a banner of
 // ads, a category badge on a card already under its category, the city on
 // every card (the count line says it once), arrows on every picture.
-// Amounts are whole (D152). The pictures are the same placeholders as
+// Amounts are whole (D173). The pictures are the same placeholders as
 // final_providers, so the layout is judged, not the photography.
 //   flutter test test/prototype/providers_v2/providers_v2_test.dart --update-goldens
 @Tags(['golden'])

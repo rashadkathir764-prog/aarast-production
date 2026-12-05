@@ -3,7 +3,7 @@
 
 Built ONLY from:
   - docs/project/MONEY_TERMS.md            (rule set `current`)
-  - DECISIONS rows D59 D102-D107 D109 D114 D149-D151
+  - DECISIONS rows D59 D102-D107 D109 D114 D170-D172
   - oracle/TARGET_RULES.md                  (rule set `target_v1`)
   - the lead's resolutions, CHALLENGES.md §E (rule set `target` = v2)
   - scenarios.json                          (data)
@@ -29,7 +29,7 @@ Global reading choices (recorded as ambiguities in CHALLENGES.md):
   G8  a pledge "whose date has not passed" = date >= today.
   G9  a PLEDGED loan: its inflow is a pledge; its PLANNED repayments enter only the
       walk that adds pledges, and only when that inflow is itself counted.
-  G10 mahr split (target only, D150): advance = total - deferred; payments go to
+  G10 mahr split (target only, D171): advance = total - deferred; payments go to
       the advance first; open schedules belong to the advance.
 """
 import json
@@ -151,7 +151,7 @@ def pledge_events(s):
 
 
 def walk(start, events, horizon=None):
-    """Date walk (D103, D151-1). events: (date, delta). date may be UNDATED (sorted last).
+    """Date walk (D103, D172-1). events: (date, delta). date may be UNDATED (sorted last).
     Returns (deepest, first_short_date, lowest_balance). G6, G7."""
     days = {}
     for d, delta in events:
@@ -338,7 +338,7 @@ def cur_coverage(s):
 
 def cur_expected_mahr(s):
     """'المهر المتوقع': the mahr agreement total; without one, the MAHR item's estimate
-    (else allocation); else 0 — MONEY_TERMS gives no 'unknown' (contrast D149, C-MT5)."""
+    (else allocation); else 0 — MONEY_TERMS gives no 'unknown' (contrast D170, C-MT5)."""
     m = mahr_agreement(s)
     if m:
         return m["total"]
@@ -404,7 +404,7 @@ def current(s):
 # Rule set TARGET v1  (TARGET_RULES.md as drafted; kept as `target_v1`)
 # --------------------------------------------------------------------------- #
 def tgt_mahr_split(s):
-    """D150 + TARGET owed_by_wedding: advance remainder (scheduled + undated) and deferred
+    """D171 + TARGET owed_by_wedding: advance remainder (scheduled + undated) and deferred
     remainder with its own due. G10: payments go to the advance first."""
     m = mahr_agreement(s)
     if not m or not is_owner(m) or s["persona"] != "GROOM":

@@ -1,4 +1,4 @@
-// Two grooms for the money tab before|after (D146-D151), with no two figures
+// Two grooms for the money tab before|after (D167-D172), with no two figures
 // equal that mean different things. Today 2026-12-04, wedding 2027-01-21.
 //  m: Mohammed, budget 8,000,000 without the mahr; mahr 2,500,000 of which
 //     1,000,000 deferred (مؤخّر) with no date; one overdue; the father pays
@@ -40,12 +40,12 @@ class Groom {
   final List<Map<String, dynamic>> schedules;
   final List<Map<String, dynamic>> sources;
 
-  /// The mahr's deferred part with no date (D150): in the app today it is an
-  /// undated remainder of the mahr; after D150 it is its own line.
+  /// The mahr's deferred part with no date (D171): in the app today it is an
+  /// undated remainder of the mahr; after D171 it is its own line.
   final int deferred;
   final int mahrTotal;
 
-  /// D150: the mahr agreement without its deferred part.
+  /// D171: the mahr agreement without its deferred part.
   List<Map<String, dynamic>> costsAfter() => [
     for (final c in costs)
       if (c['budgetCategoryId'] == 'cat-mahr' && deferred > 0)

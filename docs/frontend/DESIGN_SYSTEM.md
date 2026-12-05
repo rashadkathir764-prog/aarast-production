@@ -3,10 +3,10 @@
 Snapshot date: 2026-10-31
 
 Status: the one active Mobile design reference. **The identity goes back to
-burgundy and a very light ivory (D159, 2026-12-05).** Burgundy is the groom's
+burgundy and a very light ivory (D180, 2026-12-05).** Burgundy is the groom's
 colour and the colour of the start screens, the participant, the provider and
 the admin. The bride keeps her rose. One ivory background runs through the
-whole app, and the green «فيروز» is removed. Until D159 is built, the code
+whole app, and the green «فيروز» is removed. Until D180 is built, the code
 and the colour values below are still teal.
 
 Where this file and the code disagree, the code in the boundary below wins and

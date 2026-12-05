@@ -4,7 +4,7 @@
   "today": "2026-12-04",
   "wedding_date_default": "2027-01-21",
   "payer": "OWNER = the plan owner pays from his own money; FAMILY/OTHER = someone else pays this agreement directly",
-  "mahr_deferred": "Target-only fact (D150): the part of the mahr agreed as مؤخّر, with its due date or null. Today the app stores the whole mahr as one agreement.",
+  "mahr_deferred": "Target-only fact (D171): the part of the mahr agreed as مؤخّر, with its due date or null. Today the app stores the whole mahr as one agreement.",
   "schedules": "Open schedules list what is still due on a date; PAID schedules are history.",
   "payments": "REVERSAL entries cancel an earlier payment of the same amount."
  },

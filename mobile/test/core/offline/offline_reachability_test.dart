@@ -1,10 +1,16 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/network/server_reachability.dart';
 import 'package:aarast_mobile/core/offline/local_database_json.dart';
+import 'package:aarast_mobile/core/offline/offline_contract.dart';
+import 'package:aarast_mobile/core/offline/offline_tables.dart';
 import 'package:aarast_mobile/core/offline/offline_status_widgets.dart';
 import 'package:aarast_mobile/core/offline/offline_sync_service.dart';
 import 'package:aarast_mobile/core/offline/sync_status.dart';
 import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -13,18 +19,54 @@ import 'package:shared_preferences/shared_preferences.dart';
 // D84: «بدون نت» is a measured state that ends with the first answer from
 // the server, and the banner says the measured cause.
 
-Future<OfflineSyncService> _service(ServerReachability reachability) async {
+Future<OfflineSyncService> _service(
+  ServerReachability reachability, {
+  ApiClient? apiClient,
+}) async {
   SharedPreferences.setMockInitialValues({});
   final preferences = await SharedPreferences.getInstance();
   final database = JsonLocalDatabase(preferences);
   await database.initialize();
   final service = OfflineSyncService(
     database: database,
-    apiClient: ApiClient(tokenProvider: () async => null),
+    apiClient: apiClient ?? ApiClient(tokenProvider: () async => null),
     reachability: reachability,
   );
   await service.refreshStatus();
   return service;
+}
+
+/// `/slow` waits until [timeOutSlow], then times out as dio does; anything
+/// else is answered at once.
+class _SlowAndFastAdapter implements HttpClientAdapter {
+  final _slow = Completer<void>();
+
+  void timeOutSlow() => _slow.complete();
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (options.path.endsWith('/slow')) {
+      await _slow.future;
+      throw DioException.receiveTimeout(
+        timeout: const Duration(seconds: 12),
+        requestOptions: options,
+      );
+    }
+    return ResponseBody.fromString(
+      '{}',
+      200,
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
 }
 
 Future<void> _pumpBanner(
@@ -148,6 +190,53 @@ void main() {
 
     expect(find.textContaining('ما قدرنا نوصل للخادم'), findsNothing);
     expect(find.text('اضغط للفحص'), findsOneWidget);
+  });
+
+  // Owner's phone, 2026-12-05: the banner said «لا نستطيع الوصول الآن» with
+  // «تأخر الرد» while the internet worked and the screens had just loaded.
+  // One slow read out of several timed out after the others had answered.
+  test('one slow request is not the server out of reach', () async {
+    final reachability = ServerReachability();
+    final adapter = _SlowAndFastAdapter();
+    final api = ApiClient(
+      tokenProvider: () async => null,
+      reachability: reachability,
+    )..dio.httpClientAdapter = adapter;
+    final service = await _service(reachability, apiClient: api);
+    final reads = OfflineReads(api, service);
+
+    // Both reads leave together, as a screen's reads do; the fast one is
+    // answered, then the slow one times out.
+    final slow = reads
+        .list('/api/v1/slow', table: OfflineTables.cachedGuests)
+        .then<Object?>((value) => value, onError: (Object error) => error);
+    await api.getJson('/api/v1/fast');
+    adapter.timeOutSlow();
+    expect(await slow, isA<ApiException>());
+
+    // The banner shows on SyncState.offline (tests above).
+    expect(service.state, isNot(SyncState.offline));
+    expect(service.serverOutOfReach, isFalse);
+  });
+
+  // The failure is told to the sync service after the server answered
+  // another request: «offline» was entered with the server reachable, and no
+  // answer ever ended it, since only a change of reachability does.
+  test('an answer after the failure does not leave the app offline', () async {
+    final reachability = ServerReachability();
+    final service = await _service(reachability);
+    reachability.noteFailure(
+      ReachabilityFailure(
+        cause: ReachabilityCause.timeout,
+        at: DateTime(2026, 12, 5),
+      ),
+    );
+    reachability.noteReached();
+    await service.noteNetworkFailure('تأخر الرد');
+    reachability.noteReached();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(service.state, isNot(SyncState.offline));
   });
 
   testWidgets('a phone without net is «بدون نت»', (tester) async {

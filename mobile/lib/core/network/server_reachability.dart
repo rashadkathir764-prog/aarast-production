@@ -165,13 +165,25 @@ class ServerReachability extends ChangeNotifier {
   ReachabilityFailure? _lastFailure;
   DateTime? _lastReachedAt;
 
+  /// How many answers the server gave; a request carries the count it left
+  /// with ([noteSent]), so its failure knows whether the server answered
+  /// after it left.
+  int _answers = 0;
+  static const _answersAtSendKey = 'aarast_reachability_answers_at_send';
+
   bool get reachable => _reachable;
   ReachabilityFailure? get lastFailure => _lastFailure;
   DateTime? get lastReachedAt => _lastReachedAt;
 
+  /// A request leaves for the server now.
+  void noteSent(RequestOptions options) {
+    options.extra[_answersAtSendKey] = _answers;
+  }
+
   /// The server answered (even with an error): the transport works.
   void noteReached() {
     _lastReachedAt = _clock();
+    _answers++;
     if (_reachable) return;
     _reachable = true;
     notifyListeners();
@@ -193,13 +205,21 @@ class ServerReachability extends ChangeNotifier {
     }
     final cause = classifyTransportFailure(error);
     if (cause == null) return;
-    noteFailure(
-      ReachabilityFailure(
-        cause: cause,
-        at: _clock(),
-        path: error.requestOptions.path,
-        detail: error.error?.toString() ?? error.message,
-      ),
+    final failure = ReachabilityFailure(
+      cause: cause,
+      at: _clock(),
+      path: error.requestOptions.path,
+      detail: error.error?.toString() ?? error.message,
     );
+    final answersAtSend = error.requestOptions.extra[_answersAtSendKey];
+    if (answersAtSend is int && _answers > answersAtSend) {
+      // The server answered another request after this one left, so this
+      // failure is the request's own (a slow route, one lost connection),
+      // not the server out of reach. It stays in the connection report.
+      _lastFailure = failure;
+      notifyListeners();
+      return;
+    }
+    noteFailure(failure);
   }
 }

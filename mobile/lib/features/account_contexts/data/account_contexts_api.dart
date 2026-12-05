@@ -12,7 +12,9 @@ abstract interface class AccountContextsGateway {
 ///
 /// D85: the list is the phone's copy when the server is out of reach, so
 /// the app opens on the last known plan; validating a context is the
-/// server's say and waits for it.
+/// server's say and waits for it. An empty copy opens no plan and would send
+/// the account to the start screen as if it had none, so it is not served:
+/// the entry gate shows the failure and tries again (2026-12-05).
 class AccountContextsApi implements AccountContextsGateway {
   AccountContextsApi(ApiClient apiClient, {OfflineSyncService? offline})
     : _reads = OfflineReads(apiClient, offline),
@@ -32,6 +34,7 @@ class AccountContextsApi implements AccountContextsGateway {
     final payload = await _reads.blobList(
       '/api/v1/contexts',
       metaKey: _listKey,
+      emptyCopyIsUnknown: true,
     );
     return payload.map(AccountContext.fromJson).toList(growable: false);
   }

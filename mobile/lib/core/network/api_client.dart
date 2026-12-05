@@ -107,6 +107,7 @@ class ApiClient {
             options.headers['Authorization'] = 'Bearer $token';
           }
           _logRequest(options);
+          _reachability?.noteSent(options);
           handler.next(options);
         },
         onResponse: (response, handler) {

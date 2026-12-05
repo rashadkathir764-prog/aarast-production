@@ -556,6 +556,11 @@ class OfflineSyncService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> noteNetworkFailure([String? message]) async {
+    // D84: «offline» is the measured reachability. The server answered
+    // since this failure (or it was never a transport failure), and only a
+    // change of reachability ends «offline», so entering it now would keep
+    // the banner up while every request is answered.
+    if (_reachability?.reachable == true) return;
     _state = SyncState.offline;
     _lastError = message ?? CachePolicy.offlineReadMessage;
     await refreshStatus();

@@ -38,6 +38,10 @@ class _AccountContextEntryGateState extends State<AccountContextEntryGate> {
   int _automaticRetries = 0;
   Timer? _retryTimer;
 
+  /// This entry found the account's paths already read, and none: they are
+  /// read again before the start screen shows (set until that read starts).
+  bool _askingAgain = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -45,7 +49,27 @@ class _AccountContextEntryGateState extends State<AccountContextEntryGate> {
     if (identical(controller, _controller)) return;
     _controller?.removeListener(_onRead);
     _controller = controller..addListener(_onRead);
+    _askAgainIfNoPath(controller);
     _onRead();
+  }
+
+  /// The paths are read once a session. A read that found none decided every
+  /// later entry, and the start screen's «تسجيل الدخول» comes straight back
+  /// here: a path the account has by now (a plan saved after that read, made
+  /// elsewhere, or a read that missed it) stayed out of reach until the app
+  /// was closed (owner's report, 2026-12-05). An entry that finds no path
+  /// asks the server again; an entry while a read is on its way waits for it.
+  void _askAgainIfNoPath(AccountContextController controller) {
+    if (resolveAccountContextEntry(controller) !=
+        AccountContextEntryState.noPaths) {
+      return;
+    }
+    _askingAgain = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _askingAgain = false;
+      unawaited(controller.refresh());
+    });
   }
 
   @override
@@ -120,6 +144,7 @@ class _AccountContextEntryGateState extends State<AccountContextEntryGate> {
       case AccountContextEntryState.choosePath:
         return const AccountContextSelectionScreen();
       case AccountContextEntryState.noPaths:
+        if (_askingAgain) return _loading();
         final resume = _safeResumeForNoContext(resumeLocation);
         if (resume != null) return _ReplaceRoute(location: resume);
         return const SmartWelcomeScreen();

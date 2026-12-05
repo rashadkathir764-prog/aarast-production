@@ -1057,8 +1057,10 @@ Protected routes:
 Onboarding completion creates real server-owned plan data, selected budget categories, and active-plan state for an authenticated user. Guest-first mobile drafts remain a mobile/local strategy until the user reaches an account gate.
 
 `POST /api/v1/onboarding/complete` and `POST /api/v1/onboarding/import-local`
-take an optional `mahr` (a06, B5): `{ total, settled?, remainingDueDate? }`
-(amounts as money strings or numbers, the day as `YYYY-MM-DD`). It is
+take an optional `mahr` (a06, B5): `{ total, settled?, remainingDueDate?,
+deferred?: { amount, dueDate? } }` (amounts as money strings or numbers, the
+day as `YYYY-MM-DD`; `deferred` is the مؤخّر part, D171, D174 B5, with the
+same rules as the mahr route below). It is
 recorded in the new plan's money in the same transaction, exactly as
 `POST /api/v1/wedding-plans/:planId/mahr` records it (below); a helper's plan answers
 `409 MAHR_NOT_FOR_PLAN`. Completing onboarding for a helper's plan never
@@ -1717,6 +1719,9 @@ The response is one nested contract with no legacy aliases:
   "currency": "YER",
   "budget": {
     "total": "1500000.00",
+    "includesMahr": false,
+    "prepBudget": "1500000.00",
+    "marriageBudget": "4500000.00",
     "allocated": "900000.00",
     "unallocated": "600000.00",
     "confirmedCost": "700000.00",
@@ -1732,6 +1737,7 @@ The response is one nested contract with no legacy aliases:
     "paid": "250000.00",
     "paidByOwner": "150000.00",
     "paidByOthers": "100000.00",
+    "paidOnCancelled": "0.00",
     "outstanding": "450000.00",
     "count": 3
   },
@@ -1765,6 +1771,90 @@ The response is one nested contract with no legacy aliases:
       "providerCategoryIds": ["provider_category_id"]
     }
   ],
+  "expected": {
+    "wedding": { "agreed": "700000.00", "estimateLeft": "200000.00", "expected": "900000.00", "unknownCount": 1 },
+    "mahr": { "agreed": "3000000.00", "estimateLeft": "0.00", "expected": "3000000.00", "unknownCount": 0 },
+    "total": "3900000.00",
+    "budgetLeft": "600000.00",
+    "prepLeft": "600000.00"
+  },
+  "outstanding": {
+    "total": "1450000.00",
+    "owner": "1350000.00",
+    "ownerMahr": "1000000.00",
+    "ownerByWedding": "850000.00",
+    "ownerAfterWedding": "500000.00",
+    "others": "100000.00"
+  },
+  "obligations": [
+    {
+      "kind": "DUE",
+      "id": "schedule_id",
+      "weddingCostId": "cost_id",
+      "budgetCategoryId": "category_id",
+      "fundingSourceId": null,
+      "title": "القاعة",
+      "note": null,
+      "amount": "100000.00",
+      "scheduledAmount": "100000.00",
+      "paidTowards": "0.00",
+      "dueDate": "2026-12-15T00:00:00.000Z",
+      "isOverdue": false,
+      "remindAt": null,
+      "rescheduledFrom": null,
+      "payer": "GROOM",
+      "payerName": null,
+      "ownerMoney": true,
+      "mahr": false,
+      "horizon": "BY_WEDDING"
+    },
+    {
+      "kind": "MAHR_DEFERRED",
+      "id": "mahr_cost_id-deferred",
+      "weddingCostId": "mahr_cost_id",
+      "budgetCategoryId": "mahr_category_id",
+      "fundingSourceId": null,
+      "title": "مؤخّر المهر",
+      "note": null,
+      "amount": "500000.00",
+      "scheduledAmount": "500000.00",
+      "paidTowards": "0.00",
+      "dueDate": null,
+      "isOverdue": false,
+      "remindAt": null,
+      "rescheduledFrom": null,
+      "payer": "GROOM",
+      "payerName": null,
+      "ownerMoney": true,
+      "mahr": true,
+      "horizon": "UNDATED_AFTER_WEDDING"
+    }
+  ],
+  "coverage": {
+    "verdict": "COVERED_IF_PLEDGES",
+    "cash": "600000.00",
+    "total": "1350000.00",
+    "undated": "250000.00",
+    "lastDate": "2027-01-10T00:00:00.000Z",
+    "hasLoan": false,
+    "withoutPledges": {
+      "firstShort": { "date": "2027-01-10T00:00:00.000Z", "amount": "250000.00", "title": "المهر", "id": "schedule_id_2", "kind": "MAHR" },
+      "deepest": null,
+      "end": "-250000.00"
+    },
+    "withPledges": { "firstShort": null, "deepest": null, "end": "50000.00" },
+    "afterWedding": { "firstShort": null, "deepest": null, "end": "50000.00" },
+    "shortfall": "250000.00",
+    "shortfallIfPledges": null,
+    "afterWeddingShortfall": null,
+    "endBeforeWedding": null,
+    "steps": [],
+    "pledgesCounted": [
+      { "id": "source_id", "sourceName": "الوالد", "amount": "300000.00", "expectedAt": "2026-12-20T00:00:00.000Z" }
+    ],
+    "pledgesIgnored": [],
+    "estimates": { "left": "200000.00", "shortfall": "450000.00", "endAfter": "-450000.00" }
+  },
   "warnings": [],
   "permissions": {
     "canViewMoney": true,
@@ -1776,8 +1866,30 @@ The response is one nested contract with no legacy aliases:
     "settled": "2000000.00",
     "remaining": "1000000.00",
     "nextDueAt": "2026-11-15T00:00:00.000Z",
-    "complete": false
+    "complete": false,
+    "deferred": { "amount": "500000.00", "dueDate": null }
   },
+  "funding": {
+    "total": "1150000.00",
+    "received": "850000.00",
+    "pledged": "300000.00",
+    "spent": "150000.00",
+    "availableCash": "600000.00",
+    "unrecordedSpend": "0.00",
+    "shortfall": "250000.00",
+    "loanDebt": "100000.00",
+    "loanUnplanned": [],
+    "loanTotal": "200000.00",
+    "loanRepaid": "100000.00",
+    "loanOutstanding": "100000.00",
+    "overdueLoanRepayments": 0,
+    "overduePledges": 0,
+    "nextLoanRepayment": null,
+    "sourcesCount": 3
+  },
+  "duplicateSuspects": [
+    { "sourceId": "source_id_2", "paymentId": "payment_id", "amount": "100000.00" }
+  ],
   "payers": [
     {
       "payer": "GROOM",

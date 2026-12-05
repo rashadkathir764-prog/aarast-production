@@ -4,13 +4,24 @@ import {
   GuestInvitationSendStatus,
   type Prisma,
 } from '@prisma/client';
+import {
+  occasionCounts,
+  occasionStanding,
+  toldOccasions,
+  type OccasionCounts,
+  type OccasionVersion,
+} from '../domain/guest-invitations';
 import type {
   GuestsPort,
   ImportedGuestInput,
   PlanGuestCounters,
   ReadableGuest,
 } from '../public/guests.port';
-import { sendEvents } from './guest-rsvp.repository';
+import {
+  listGuestInvitationSends,
+  sendEvents,
+  sentInvitations,
+} from './guest-rsvp.repository';
 import { countPlanGuests } from './guests.repository';
 
 @Injectable()
@@ -24,6 +35,53 @@ export class GuestsPortService implements GuestsPort {
       select: { id: true, name: true, attendanceStatus: true },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });
+  }
+
+  async countWeddingGuests(
+    client: Prisma.TransactionClient,
+    weddingPlanId: string,
+    wedding: OccasionVersion,
+  ): Promise<OccasionCounts> {
+    // The wedding's answer is on the guest's own line (D116); what they
+    // were told of it comes from the sends said sent, as the guest list
+    // reads it for the owner.
+    const guests = await client.guest.findMany({
+      where: { weddingPlanId },
+      select: {
+        id: true,
+        attendanceStatus: true,
+        companionsCount: true,
+        weddingAnsweredVersion: true,
+      },
+    });
+    const sends = await listGuestInvitationSends(
+      client,
+      guests.map((guest) => guest.id),
+    );
+    const byGuest = new Map<string, typeof sends>();
+    for (const send of sends) {
+      const list = byGuest.get(send.guestId) ?? [];
+      list.push(send);
+      byGuest.set(send.guestId, list);
+    }
+    return occasionCounts(
+      guests.map((guest) => ({
+        standing: occasionStanding(
+          {
+            planEventId: wedding.planEventId,
+            attendanceStatus: guest.attendanceStatus,
+            companionsCount: guest.companionsCount,
+            respondedAt: null,
+            answeredVersion: guest.weddingAnsweredVersion,
+          },
+          wedding,
+          toldOccasions(sentInvitations(byGuest.get(guest.id) ?? [])).get(
+            wedding.planEventId,
+          ),
+        ),
+        companionsCount: guest.companionsCount,
+      })),
+    );
   }
 
   async getPlanGuestCounters(

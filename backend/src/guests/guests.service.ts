@@ -97,7 +97,7 @@ import {
 } from '../modules/guests/infrastructure/guests.repository';
 import {
   listGuestInvitationSends,
-  sendEvents,
+  sentInvitations,
 } from '../modules/guests/infrastructure/guest-rsvp.repository';
 import { toldOccasions } from '../modules/guests/domain/guest-invitations';
 import {
@@ -1634,15 +1634,7 @@ export class GuestsService {
     }
     const records = new Map<string, GuestSendRecord>();
     for (const [guestId, list] of byGuest) {
-      const told = toldOccasions(
-        list
-          .filter((row) => row.status === GuestInvitationSendStatus.SENT)
-          .map((row) => ({
-            kind: row.kind,
-            sentAt: row.settledAt ?? row.createdAt,
-            events: sendEvents(row),
-          })),
-      );
+      const told = toldOccasions(sentInvitations(list));
       const last = list[list.length - 1];
       records.set(guestId, {
         told: [...told.entries()].map(([planEventId, entry]) => ({

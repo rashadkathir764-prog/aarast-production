@@ -7,6 +7,7 @@ import {
   GuestStatus,
   Prisma,
 } from '@prisma/client';
+import type { SentInvitation } from '../domain/guest-invitations';
 
 // Guests-owned rows behind the personal RSVP link (V1 checklist 4.7). The
 // link token is never stored: only its SHA-256 hash.
@@ -200,4 +201,22 @@ export function sendEvents(
       ? [{ planEventId: record.planEventId, version: record.version }]
       : [];
   });
+}
+
+/**
+ * D116: the sends the person said were sent, as [toldOccasions] reads them;
+ * a prepared send or one said not sent tells the guest nothing.
+ */
+export function sentInvitations(
+  rows: ReadonlyArray<
+    Pick<GuestInvitationSendRow, 'kind' | 'status' | 'events' | 'createdAt' | 'settledAt'>
+  >,
+): SentInvitation[] {
+  return rows
+    .filter((row) => row.status === GuestInvitationSendStatus.SENT)
+    .map((row) => ({
+      kind: row.kind,
+      sentAt: row.settledAt ?? row.createdAt,
+      events: sendEvents(row),
+    }));
 }

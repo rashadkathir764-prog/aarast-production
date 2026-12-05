@@ -120,6 +120,21 @@ function fakeOwners(calls: string[] = []) {
         { id: "g2", name: "ياسر الأهدل", attendanceStatus: GuestAttendanceStatus.DECLINED },
         { id: "g3", name: "يحيى السنيدار", attendanceStatus: GuestAttendanceStatus.PENDING },
       ],
+      countWeddingGuests: async () => ({
+        invited: 3,
+        confirmed: 1,
+        confirmedOld: 0,
+        declined: 1,
+        waiting: 1,
+        notTold: 0,
+        toldOld: 0,
+        companions: 0,
+      }),
+    },
+    plans: {
+      listPlanEvents: async () => [
+        { id: "wedding-row", weddingPlanId: PLAN.id, type: "WEDDING", version: 1 },
+      ],
     },
     quotes: {
       listReadableBookings: async () => [
@@ -280,6 +295,172 @@ test("tasks name who does them by first name only; guests are counted by reply",
   assert.equal(view.bookings.items[0].categoryName, "قاعات");
   assert.equal(firstNameOf("  محمد   علي "), "محمد");
   assert.equal(firstNameOf("   "), null);
+});
+
+// NEW-969: the reader's guests hero said «n لم يؤكدوا بعد» of every guest
+// without a reply while the owner's said «لم يردّوا» and «بلا دعوة» apart.
+// The read view counts the wedding as the guests tab counts it (D116): the
+// told and silent, those told of an older day among them, apart from those
+// no sent invitation reached.
+const WEDDING = {
+  id: "wedding-row",
+  weddingPlanId: PLAN.id,
+  type: "WEDDING",
+  version: 2,
+};
+
+function guestRow(
+  id: string,
+  attendanceStatus: GuestAttendanceStatus,
+  weddingAnsweredVersion: number | null = null,
+) {
+  return {
+    id,
+    name: `ضيف ${id}`,
+    attendanceStatus,
+    companionsCount: 0,
+    weddingAnsweredVersion,
+    phone: "+967777000999",
+    notes: "سري: العربون",
+  };
+}
+
+function sendRow(
+  guestId: string,
+  version: number,
+  status: "SENT" | "PREPARED" | "NOT_SENT" = "SENT",
+) {
+  return {
+    id: `send-${guestId}-${version}-${status}`,
+    weddingPlanId: PLAN.id,
+    guestId,
+    kind: "INVITATION",
+    planEventId: null,
+    events: [{ planEventId: WEDDING.id, version }],
+    channel: null,
+    status,
+    createdAt: new Date("2026-11-01T10:00:00.000Z"),
+    settledAt: new Date("2026-11-01T10:05:00.000Z"),
+  };
+}
+
+/** A client whose guests and sends answer only the fields asked for. */
+function guestsClient() {
+  const guests = [
+    guestRow("confirmed", GuestAttendanceStatus.CONFIRMED, 2),
+    guestRow("declined", GuestAttendanceStatus.DECLINED, 2),
+    // Told of the wedding as it is now, no answer.
+    guestRow("waiting", GuestAttendanceStatus.PENDING),
+    // Told of an older day, no answer since: «لم يردّ» on the owner's hero.
+    guestRow("told-old", GuestAttendanceStatus.PENDING),
+    // Never told.
+    guestRow("not-told", GuestAttendanceStatus.PENDING),
+    // Prepared but never said sent: not told (D116).
+    guestRow("prepared", GuestAttendanceStatus.PENDING),
+  ];
+  const sends = [
+    sendRow("waiting", 2),
+    sendRow("told-old", 1),
+    sendRow("prepared", 2, "PREPARED"),
+    sendRow("confirmed", 2),
+  ];
+  const pick = (row: Record<string, unknown>, select: Record<string, boolean>) =>
+    Object.fromEntries(Object.keys(select).map((key) => [key, row[key]]));
+  return {
+    guest: {
+      findMany: async (args: any) =>
+        guests
+          .filter(() => args.where.weddingPlanId === PLAN.id)
+          .map((row) => pick(row, args.select)),
+    },
+    guestInvitationSend: {
+      findMany: async (args: any) =>
+        sends
+          .filter((row) =>
+            args.where.guestId?.in
+              ? args.where.guestId.in.includes(row.guestId)
+              : args.where.weddingPlanId === PLAN.id,
+          )
+          .filter((row) => !args.where.status || args.where.status === row.status)
+          .map((row) => pick(row, args.select)),
+    },
+  };
+}
+
+test("NEW-969: the reader's guests are counted as the owner's hero counts the wedding", async () => {
+  const client = guestsClient();
+  const owners = {
+    ...fakeOwners(),
+    guests: new GuestsPortService(),
+    plans: { listPlanEvents: async () => [WEDDING] },
+  };
+  const permissions = {
+    assertPlanReadableInTransaction: async () => ({
+      plan: PLAN,
+      isOwner: false,
+      sharedMember: member(SharedMemberRole.VIEWER),
+    }),
+  };
+  const view = await new DashboardService(
+    { $transaction: async (operation: any) => operation(client) } as any,
+    permissions as any,
+    {} as any,
+    owners as any,
+  ).getPlanReadView({ id: "member-1" } as any, PLAN.id);
+
+  assert.equal(view.guests.total, 6);
+  assert.equal(view.guests.confirmed, 1);
+  assert.equal(view.guests.declined, 1);
+  // Kept for the phones that read it: every guest without a reply.
+  assert.equal(view.guests.pending, 4);
+  // The owner's «لم يردّوا»: told (of now or of an older day), no answer.
+  assert.equal(view.guests.unanswered, 2);
+  // The owner's «بلا دعوة»: no sent invitation names the wedding.
+  assert.equal(view.guests.notTold, 2);
+  const json = JSON.stringify(view);
+  assert.equal(json.includes("+967777000999"), false);
+  assert.equal(json.includes("سري: العربون"), false);
+  assert.deepEqual(Object.keys(view.guests).sort(), [
+    "confirmed",
+    "declined",
+    "items",
+    "notTold",
+    "pending",
+    "total",
+    "unanswered",
+  ]);
+});
+
+test("NEW-969: a plan whose wedding row is missing counts the wedding at the id its row would get", async () => {
+  let asked: unknown = null;
+  const owners = {
+    ...fakeOwners(),
+    guests: {
+      ...fakeOwners().guests,
+      countWeddingGuests: async (_tx: unknown, planId: string, wedding: unknown) => {
+        asked = { planId, wedding };
+        return fakeOwners().guests.countWeddingGuests();
+      },
+    },
+    plans: { listPlanEvents: async () => [] },
+  };
+  const permissions = {
+    assertPlanReadableInTransaction: async () => ({
+      plan: PLAN,
+      isOwner: true,
+      sharedMember: null,
+    }),
+  };
+  await new DashboardService(
+    { $transaction: async (operation: any) => operation({}) } as any,
+    permissions as any,
+    {} as any,
+    owners as any,
+  ).getPlanReadView({ id: "owner-1" } as any, PLAN.id);
+  assert.deepEqual(asked, {
+    planId: PLAN.id,
+    wedding: { planEventId: `wedding_${PLAN.id}`, version: 1 },
+  });
 });
 
 test("role x write: a viewer edits nothing and reads no money; the other roles keep their flags", async () => {

@@ -1,10 +1,12 @@
 import {
   GuestAttendanceStatus,
+  PlanEventType,
   Prisma,
   WeddingTaskStatus,
 } from "@prisma/client";
 import { applicationDisplayName } from "../shared-kernel/privacy/application-user-identity";
 import type { PlanAccessContext } from "../modules/collaboration/public/collaboration-permission.port";
+import type { OccasionCounts } from "../modules/guests/public/guests.port";
 import type { InsightsReadPorts } from "./insights-read-ports";
 
 /**
@@ -56,8 +58,16 @@ export interface PlanReadViewResponse {
   guests: {
     total: number;
     confirmed: number;
+    /** Every guest without a reply; kept for the phones that read it. */
     pending: number;
     declined: number;
+    /**
+     * NEW-969 (D116): of [pending], those told of the wedding and silent,
+     * told of an older day among them: the owner's «لم يردّوا».
+     */
+    unanswered: number;
+    /** NEW-969 (D116): of [pending], those no sent invitation told: «بلا دعوة». */
+    notTold: number;
     items: PlanReadGuestResponse[];
   };
   bookings: {
@@ -71,6 +81,24 @@ export function firstNameOf(name: string | null | undefined): string | null {
   return first ? first : null;
 }
 
+/**
+ * NEW-969 (D116): the wedding's guests as the owner's guests tab counts
+ * them, at the wedding row's id and version (a plan without its row yet
+ * reads it at the id the row would get, as the guests context does).
+ */
+async function weddingGuestCounts(
+  tx: Prisma.TransactionClient,
+  owners: InsightsReadPorts,
+  weddingPlanId: string,
+): Promise<OccasionCounts> {
+  const events = await owners.plans.listPlanEvents(tx, weddingPlanId);
+  const row = events.find((event) => event.type === PlanEventType.WEDDING);
+  return owners.guests.countWeddingGuests(tx, weddingPlanId, {
+    planEventId: row?.id ?? `wedding_${weddingPlanId}`,
+    version: row?.version ?? 1,
+  });
+}
+
 /** Builds the read view on the caller's transaction, after the caller proved membership. */
 export async function loadPlanReadView(
   tx: Prisma.TransactionClient,
@@ -79,10 +107,11 @@ export async function loadPlanReadView(
   readerUserId: string,
 ): Promise<PlanReadViewResponse> {
   const weddingPlanId = context.plan.id;
-  const [tasks, guests, bookings] = await Promise.all([
+  const [tasks, guests, bookings, wedding] = await Promise.all([
     owners.tasks.listReadableTasks(tx, weddingPlanId, readerUserId),
     owners.guests.listReadableGuests(tx, weddingPlanId),
     owners.quotes.listReadableBookings(tx, weddingPlanId),
+    weddingGuestCounts(tx, owners, weddingPlanId),
   ]);
 
   const ownerUserId = context.plan.ownerUserId;
@@ -152,6 +181,8 @@ export async function loadPlanReadView(
       confirmed: count(GuestAttendanceStatus.CONFIRMED),
       pending: count(GuestAttendanceStatus.PENDING),
       declined: count(GuestAttendanceStatus.DECLINED),
+      unanswered: wedding.waiting + wedding.toldOld,
+      notTold: wedding.notTold,
       items: guests.map((guest) => ({
         id: guest.id,
         name: guest.name,

@@ -1209,6 +1209,8 @@ note, invitation link, offer or message can reach a reader through it):
     "confirmed": 86,
     "pending": 20,
     "declined": 18,
+    "unanswered": 14,
+    "notTold": 6,
     "items": [{ "id": "…", "name": "عبدالله الحمدي", "attendanceStatus": "CONFIRMED" }]
   },
   "bookings": {
@@ -1232,7 +1234,15 @@ note, invitation link, offer or message can reach a reader through it):
   shows) or `PERSON` (the name the owner typed); `null` when nobody is named.
   No user id is returned.
 - `guests`: every guest by name and reply (`attendanceStatus`), counted the
-  same way; never a phone.
+  same way; never a phone. `pending` counts every guest without a reply and
+  stays for the phones that read it. NEW-969 (D116) splits it the way the
+  owner's guests tab counts the wedding: `unanswered` were told of it by a
+  send the owner said was sent (of its current day, time and place or of an
+  older one) and did not answer, the owner's «لم يردّوا»; `notTold` were
+  never told of it, «بلا دعوة». `unanswered + notTold = pending`. Only
+  counts: which guest was told, and any send's text or link, stay with the
+  members who manage guests. A phone that finds neither field (an older
+  server, or its kept copy) says `pending` as before.
 - `bookings`: the plan's live bookings (`REQUESTED` or `CONFIRMED`) by day,
   whoever made them; no amount or offer (q16).
 

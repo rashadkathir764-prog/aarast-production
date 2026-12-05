@@ -284,6 +284,20 @@
       }
     }
   },
+  "providersBoardEmptyHelpReader": "{gender, select, female{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحثي في «الدليل».} other{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحث في «الدليل».}}",
+  "@providersBoardEmptyHelpReader": {
+    "description": "NEW-968: providersBoardEmptyHelp for a participant who manages the providers but not the money: where the services come from, without asking him to add the items he cannot add.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "venue": {
+        "type": "String",
+        "description": "providersVenueItem: the hall as the plan names it."
+      }
+    }
+  },
   "providersBoardEmptyTitle": "{wedding, select, own{لا خدمات في خطتك بعد} other{لا خدمات في الخطة بعد}}",
   "@providersBoardEmptyTitle": {
     "description": "f01 with no service yet.",

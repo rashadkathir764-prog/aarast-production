@@ -302,6 +302,8 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
               onOpen: _openBoardRow,
               onSearch: (row) => _searchService(row, marketplace),
               onExplore: () => _selectTab(ProvidersTab.directory),
+              canAddItems:
+                  context.read<FinanceProvider?>()?.canManageMoney ?? true,
             ),
         ],
       ),

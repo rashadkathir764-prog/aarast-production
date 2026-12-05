@@ -345,6 +345,12 @@ abstract class AppText {
   /// **'{wedding, select, own{{gender, select, female{أضيفي بنود عرسك في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».} other{أضف بنود عرسك في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».}}} other{{gender, select, female{أضيفي بنود العرس في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».} other{أضف بنود العرس في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».}}}}'**
   String providersBoardEmptyHelp(String wedding, String gender, String venue);
 
+  /// NEW-968: providersBoardEmptyHelp for a participant who manages the providers but not the money: where the services come from, without asking him to add the items he cannot add.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحثي في «الدليل».} other{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحث في «الدليل».}}'**
+  String providersBoardEmptyHelpReader(String gender, String venue);
+
   /// f01 with no service yet.
   ///
   /// In ar, this message translates to:

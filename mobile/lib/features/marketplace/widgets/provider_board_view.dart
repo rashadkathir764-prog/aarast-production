@@ -15,10 +15,16 @@ class ProviderBoardView extends StatelessWidget {
     required this.onOpen,
     required this.onSearch,
     this.onExplore,
+    this.canAddItems = true,
     super.key,
   });
 
   final List<ProviderBoardRow> rows;
+
+  /// Whether the reader adds the wedding's items in the money. One who
+  /// manages the providers but not the money is told where the services
+  /// come from, never asked to add them (NEW-968).
+  final bool canAddItems;
   final ValueChanged<ProviderBoardRow> onOpen;
   final ValueChanged<ProviderBoardRow> onSearch;
 
@@ -40,11 +46,16 @@ class ProviderBoardView extends StatelessWidget {
             ),
             const SizedBox(height: AarastV3Space.x1),
             Text(
-              aarastText.providersBoardEmptyHelp(
-                wedding,
-                context.gender,
-                aarastText.providersVenueItem(planSideOf(context)),
-              ),
+              canAddItems
+                  ? aarastText.providersBoardEmptyHelp(
+                      wedding,
+                      context.gender,
+                      aarastText.providersVenueItem(planSideOf(context)),
+                    )
+                  : aarastText.providersBoardEmptyHelpReader(
+                      context.gender,
+                      aarastText.providersVenueItem(planSideOf(context)),
+                    ),
               style: JourneyType.of(
                 JourneyType.body,
                 color: AarastV3Color.textMuted,

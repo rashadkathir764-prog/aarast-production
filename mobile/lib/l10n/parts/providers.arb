@@ -966,6 +966,14 @@
       "venue": {"type": "String", "description": "providersVenueItem: the hall as the plan names it."}
     }
   },
+  "providersBoardEmptyHelpReader": "{gender, select, female{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحثي في «الدليل».} other{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحث في «الدليل».}}",
+  "@providersBoardEmptyHelpReader": {
+    "description": "NEW-968: providersBoardEmptyHelp for a participant who manages the providers but not the money: where the services come from, without asking him to add the items he cannot add.",
+    "placeholders": {
+      "gender": {"type": "String", "description": "The reader's form: female or male."},
+      "venue": {"type": "String", "description": "providersVenueItem: the hall as the plan names it."}
+    }
+  },
   "providersVenueItem": "{plan, select, bride{الصالة} other{القاعة}}",
   "@providersVenueItem": {
     "description": "The hall as a plan's item: «القاعة» in a groom's plan, «الصالة» in a bride's (LANGUAGE.md: by the plan's side, not the reader).",

@@ -113,6 +113,40 @@ void main() {
     expect(explored, 1);
   });
 
+  // NEW-968 (left by its fix): a participant who manages the providers but
+  // not the money cannot add the wedding's items; the empty board says
+  // where they come from without asking him to add them.
+  testWidgets('an empty board does not ask one without the money to add '
+      'items', (tester) async {
+    final helper = JourneyProfile.of(
+      planPersona: 'GROOM',
+      readerFeminine: false,
+      readerIsOwner: false,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: JourneyProfileScope(
+          profile: helper,
+          child: Scaffold(
+            body: ProviderBoardView(
+              rows: const [],
+              onOpen: (_) {},
+              onSearch: (_) {},
+              canAddItems: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.textContaining('أضف بنود'), findsNothing);
+    expect(
+      find.text(
+        'تظهر هنا خدمات العرس حين تُضاف بنودها في المال (القاعة، الضيافة، التصوير…)، أو ابحث في «الدليل».',
+      ),
+      findsOneWidget,
+    );
+  });
+
   // NEW-968: a helper working on محمد's providers read «خدمات عرسك» and
   // «أضف بنود عرسك»; the hall is named by the plan («القاعة» in a groom's
   // plan), not by the reader.

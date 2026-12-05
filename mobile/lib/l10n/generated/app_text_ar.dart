@@ -299,6 +299,17 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String providersBoardEmptyHelpReader(String gender, String venue) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'تظهر هنا خدمات العرس حين تُضاف بنودها في المال ($venue، الضيافة، التصوير…)، أو ابحثي في «الدليل».',
+      'other':
+          'تظهر هنا خدمات العرس حين تُضاف بنودها في المال ($venue، الضيافة، التصوير…)، أو ابحث في «الدليل».',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String providersBoardEmptyTitle(String wedding) {
     String _temp0 = intl.Intl.selectLogic(wedding, {
       'own': 'لا خدمات في خطتك بعد',

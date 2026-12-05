@@ -31,6 +31,8 @@ const ACTIONS: Array<[string, RegExp, ActionWords]> = [
   ['PATCH', /^\/admin\/providers\/:id\/activate$/, { label: 'فعّل', target: 'provider' }],
   ['PATCH', /^\/admin\/providers\/:id\/verify$/, { label: 'وثّق', target: 'provider' }],
   ['PATCH', /^\/admin\/providers\/:id\/unverify$/, { label: 'ألغى التوثيق', target: 'provider' }],
+  // D157: the team moves an approved provider to another category.
+  ['PATCH', /^\/admin\/providers\/:id\/category$/, { label: 'غيّر قسم مزوّد', target: 'provider' }],
   ['POST', /^\/admin\/services$/, { label: 'أضاف خدمة', target: '—' }],
   ['PATCH', /^\/admin\/services\/:id$/, { label: 'عدّل خدمة', target: 'خدمة' }],
   ['DELETE', /^\/admin\/services\/:id$/, { label: 'أوقف خدمة', target: 'خدمة' }],

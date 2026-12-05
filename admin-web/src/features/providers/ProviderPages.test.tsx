@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   approveProvider,
   approveProviderClaim,
+  changeProviderCategory,
   getProvider,
   getProviderApplication,
   getProviderApplications,
@@ -14,6 +15,7 @@ import {
   requestProviderChanges,
   suspendProvider,
   type ProviderApplication,
+  type ProviderCategoryProjection,
   type ProviderClaimRequest,
   type ProviderReviewEvent,
 } from './api';
@@ -44,6 +46,7 @@ vi.mock('./api', async () => ({
   activateProvider: vi.fn(),
   setProviderVerified: vi.fn(),
   createListedProvider: vi.fn(),
+  changeProviderCategory: vi.fn(),
 }));
 
 const authState = vi.hoisted(() => ({ adminPermissions: [] as string[] }));
@@ -82,6 +85,15 @@ function provider(input: Partial<ProviderApplication> & { id: string; businessNa
     ...input,
   } as ProviderApplication;
 }
+
+const category = (id: string, nameAr: string, isActive = true) =>
+  ({ id, nameAr, nameEn: null, slug: id, icon: null, showForGroom: true, showForBride: true, isActive, sortOrder: 0 }) as ProviderCategoryProjection;
+// The provider's own («التصوير», k), another active one, and a stopped one.
+const getCategories = vi.fn(async () => [
+  category('k', 'التصوير'),
+  category('h', 'القاعات'),
+  category('off', 'الزفة', false),
+]);
 
 const paged = (items: ProviderApplication[], limit = 20) => ({
   items,
@@ -808,7 +820,7 @@ describe('a06 تفاصيل مزود · ملاحظات الحقول (RA-AD-17)', 
       }),
     );
     vi.mocked(requestProviderChanges).mockResolvedValue(provider({ id: 'nc', businessName: 'قاعة سبأ' }));
-    renderAt('/d/nc', '/d/:id', <ProviderDetailsPage />);
+    renderAt('/d/nc', '/d/:id', <ProviderDetailsPage getCategories={getCategories} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'اطلب تعديل' }));
     const dialog = screen.getByRole('dialog', { name: 'اطلب تعديل من قاعة سبأ' });
@@ -835,7 +847,7 @@ describe('a06 تفاصيل مزود', () => {
     );
     vi.mocked(suspendProvider).mockResolvedValue(provider({ id: 's', businessName: 'مصور س' }));
 
-    renderAt('/d/s', '/d/:id', <ProviderDetailsPage />);
+    renderAt('/d/s', '/d/:id', <ProviderDetailsPage getCategories={getCategories} />);
 
     expect(await screen.findByText('التصوير · عدن · نشط من مارس')).toBeVisible();
     expect(screen.getByText('طلبات العروض')).toBeVisible();
@@ -857,5 +869,82 @@ describe('a06 تفاصيل مزود', () => {
     await waitFor(() =>
       expect(suspendProvider).toHaveBeenCalledWith('s', '3 بلاغات تأخير تسليم خلال شهرين'),
     );
+  });
+});
+
+describe('a06 تفاصيل مزود · تغيير القسم (D157)', () => {
+  it('moves an approved provider to another category with a written reason', async () => {
+    vi.mocked(getProvider).mockResolvedValue(provider({ id: 'cc', businessName: 'عدسة' }));
+    vi.mocked(changeProviderCategory).mockResolvedValue(provider({ id: 'cc', businessName: 'عدسة' }));
+    renderAt('/d/cc', '/d/:id', <ProviderDetailsPage getCategories={getCategories} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'تغيير القسم' }));
+    const dialog = screen.getByRole('dialog', { name: 'تغيير قسم عدسة' });
+    expect(within(dialog).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'يصير في الدليل تحت القسم الجديد، ويبقى تحت القديم ما دامت له فيه خدمة مفعّلة.',
+      'لا يصله إشعار بالتغيير.',
+      'يُحفظ السبب في سجل التدقيق.',
+    ]);
+    const select = await within(dialog).findByLabelText('القسم الجديد');
+    // Only the active categories, without the one he is in now.
+    await waitFor(() =>
+      expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual([
+        'اختر القسم',
+        'القاعات',
+      ]),
+    );
+    const confirm = within(dialog).getByRole('button', { name: 'غيّر القسم' });
+    const reason = within(dialog).getByLabelText('السبب (10 أحرف على الأقل، لا يصل إلى المزوّد)');
+    fireEvent.change(reason, { target: { value: 'سجّل في القاعات وهو مصور' } });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(select, { target: { value: 'h' } });
+    fireEvent.change(reason, { target: { value: 'قسم خطأ' } });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(reason, { target: { value: 'سجّل في القاعات وهو مصور' } });
+    fireEvent.click(confirm);
+
+    await waitFor(() =>
+      expect(changeProviderCategory).toHaveBeenCalledWith('cc', 'h', 'سجّل في القاعات وهو مصور'),
+    );
+    await waitFor(() => expect(getProvider).toHaveBeenCalledTimes(2));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('says in Arabic why the server refused, and what to do', async () => {
+    vi.mocked(getProvider).mockResolvedValue(provider({ id: 'cc', businessName: 'عدسة', status: 'SUSPENDED' }));
+    vi.mocked(changeProviderCategory).mockRejectedValue(
+      new ApiError('تغيّرت البيانات', 409, 'PROVIDER_CATEGORY_CHANGE_PENDING'),
+    );
+    renderAt('/d/cc', '/d/:id', <ProviderDetailsPage getCategories={getCategories} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'تغيير القسم' }));
+    const dialog = screen.getByRole('dialog', { name: 'تغيير قسم عدسة' });
+    const select = within(dialog).getByLabelText('القسم الجديد');
+    await within(select).findByRole('option', { name: 'القاعات' });
+    fireEvent.change(select, { target: { value: 'h' } });
+    fireEvent.change(within(dialog).getByLabelText('السبب (10 أحرف على الأقل، لا يصل إلى المزوّد)'), {
+      target: { value: 'نشاطه قاعات لا تصوير' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'غيّر القسم' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'له طلب تغيير قسم ينتظر في «تعديلات الملفات». احسمه هناك أولًا.',
+    );
+  });
+
+  it('is offered only for a provider past review, and only to who writes providers', async () => {
+    vi.mocked(getProvider).mockResolvedValue(provider({ id: 'p', businessName: 'جديد', status: 'PENDING' }));
+    renderAt('/d/p', '/d/:id', <ProviderDetailsPage getCategories={getCategories} />);
+    await screen.findByRole('button', { name: 'اعتماد' });
+    expect(screen.queryByRole('button', { name: 'تغيير القسم' })).not.toBeInTheDocument();
+  });
+
+  it('is hidden from read-only roles', async () => {
+    authState.adminPermissions = [AdminPermission.PROVIDERS_READ];
+    vi.mocked(getProvider).mockResolvedValue(provider({ id: 'cc', businessName: 'عدسة' }));
+    renderAt('/d/cc', '/d/:id', <ProviderDetailsPage getCategories={getCategories} />);
+    await screen.findByText('طلبات العروض');
+    expect(screen.queryByRole('button', { name: 'تغيير القسم' })).not.toBeInTheDocument();
+    expect(getCategories).not.toHaveBeenCalled();
   });
 });

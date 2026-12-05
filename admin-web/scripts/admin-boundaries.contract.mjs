@@ -624,6 +624,7 @@ test('requires the exact Task 4 owner public surfaces', () => {
       'activateProvider',
       'approveProvider',
       'approveProviderClaim',
+      'changeProviderCategory',
       'createListedProvider',
       'decideProfileChange',
       'endFeaturedPeriod',

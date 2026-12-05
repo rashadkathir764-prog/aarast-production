@@ -2,10 +2,12 @@
 // «بلاغات» for A-21; the server counts every quote request, so the card says
 // «طلبات العروض». The suspension window keeps only what the server does
 // today: the two lines about bookings and open requests wait for B-42.
+// D157: «تغيير القسم» for an approved provider sits with the decisions.
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { getProvider, type ProviderApplication } from './api';
+import { getProvider, type ProviderApplication, type ProviderCategoryProjection } from './api';
 import { ProviderDecisions, providerStatusWord } from './providerHelpers';
+import { ProviderCategoryChange } from './ProviderCategoryChange';
 import {
   DeskHeader,
   DeskNote,
@@ -25,7 +27,12 @@ const REVIEWS = {
   hundred: 'تقييم',
 };
 
-export function ProviderDetailsPage() {
+export function ProviderDetailsPage({
+  getCategories,
+}: {
+  /** The catalog's categories, handed in by the app (the providers feature does not read the catalog). */
+  getCategories: () => Promise<ProviderCategoryProjection[]>;
+}) {
   const { id = '' } = useParams();
   const [provider, setProvider] = useState<ProviderApplication | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +71,10 @@ export function ProviderDetailsPage() {
         // RA-AD-17: the server keeps the newest decision's notes only, so a
         // new «اطلب تعديل» carries the field notes he reads now.
         actions={
-          <ProviderDecisions provider={provider} fieldNotes={provider.fieldNotes ?? []} onChanged={load} />
+          <>
+            <ProviderDecisions provider={provider} fieldNotes={provider.fieldNotes ?? []} onChanged={load} />
+            <ProviderCategoryChange provider={provider} getCategories={getCategories} onChanged={load} />
+          </>
         }
       />
       {error ? <DeskRetry message={error} onRetry={() => void load()} /> : null}

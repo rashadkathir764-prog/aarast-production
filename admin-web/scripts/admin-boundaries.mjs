@@ -54,7 +54,10 @@ const EXACT = Object.freeze({
   // Re-pinned 2026-11-24: providers gained the review of approved providers'
   // profile changes (ProfileChange, getProfileChanges, decideProfileChange;
   // RA-BE-152, Q-39); no other surface changed.
-  publicSurfaces: '6dabf8cb27387e5a01e126e2732e06a9c76766ec451199c2094aee76f969abc5',
+  // Re-pinned 2026-12-05: providers gained changeProviderCategory, the
+  // team's change of an approved provider's category (D157); no other
+  // surface changed.
+  publicSurfaces: '5bcfe972117d6c41e291876f626cc1fd17d519e4a24d78beb8020e98e37f7cd6',
   // Re-pinned 2026-10-25 (D56): 19 old-kit components and the 2 tests that
   // belonged only to them (DataTable, SearchInput) changed fate from move to
   // delete; no other fate changed.

@@ -336,6 +336,21 @@ export function setProviderVerified(
 }
 
 /**
+ * D157 «تغيير القسم»: moves an approved provider to another category. The
+ * reason stays in the audit log; the provider is not told.
+ */
+export function changeProviderCategory(
+  id: string,
+  categoryId: string,
+  reason: string,
+): Promise<ProviderApplication> {
+  return apiRequest<ProviderApplication>(`/admin/providers/${id}/category`, {
+    method: 'PATCH',
+    body: { categoryId, reason },
+  });
+}
+
+/**
  * A featured placement (B-43): the provider paid outside the app and an
  * administrator recorded its days. Days are Yemen calendar days; `lastDay`
  * is the last one covered. No amount is kept.

@@ -18,6 +18,7 @@ describe('provider administration lifecycle', () => {
       requestChanges: false,
       reject: false,
       suspend: false,
+      changeCategory: true,
     });
     expect(providerActionVisibility('ACTIVE')).toEqual({
       approve: false,
@@ -25,7 +26,16 @@ describe('provider administration lifecycle', () => {
       requestChanges: false,
       reject: false,
       suspend: true,
+      changeCategory: true,
     });
+  });
+
+  // D157: the team changes the category past review only; an application
+  // moves its own, and a refused one is not listed.
+  it('offers the change of category only to a provider past review', () => {
+    for (const status of ['PENDING', 'NEEDS_CHANGES', 'REJECTED']) {
+      expect(providerActionVisibility(status).changeCategory).toBe(false);
+    }
   });
 
   it('leaves a refused profile to its provider reopening it, and lets notes be rewritten (B-01, B-02)', () => {
@@ -35,6 +45,7 @@ describe('provider administration lifecycle', () => {
       requestChanges: false,
       reject: false,
       suspend: false,
+      changeCategory: false,
     });
     expect(providerActionVisibility('NEEDS_CHANGES')).toEqual({
       approve: true,
@@ -42,6 +53,7 @@ describe('provider administration lifecycle', () => {
       requestChanges: true,
       reject: true,
       suspend: false,
+      changeCategory: false,
     });
   });
 

@@ -125,7 +125,8 @@ export async function sendOpenWaTransientText(
   breaker: ChannelCircuitBreaker = openWaCircuitBreaker(),
 ): Promise<void> {
   const digits = input.phone.replace(/\D/g, '');
-  if (!/^[1-9]\d{7,14}$/.test(digits)) {
+  // D158: an E.164 number of any country, seven digits the shortest.
+  if (!/^[1-9]\d{6,14}$/.test(digits)) {
     throw new OpenWaTransientDeliveryRejectedError();
   }
   if (!input.text.trim() || input.text.length > 512) {

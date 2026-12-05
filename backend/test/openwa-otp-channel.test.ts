@@ -62,6 +62,28 @@ test('OpenWA OTP uses only the transient route and never echoes the code', async
   assert.equal('code' in result, false);
 });
 
+// D158: a code goes to a number of any country, the shortest valid E.164
+// mobile (seven digits, Tokelau's +690 7290) included; eight was the floor.
+test('OpenWA OTP reaches the shortest valid international mobile', async () => {
+  const chatIds: string[] = [];
+  const channel = new OpenWaOtpChannel(config, async (_url, init) => {
+    chatIds.push(JSON.parse(init?.body as string).chatId);
+    return new Response(
+      JSON.stringify({
+        messageId: 'wa-message-id',
+        timestamp: 1706868000,
+        deliveryStatus: 'DELIVERED',
+      }),
+      { status: 201, headers: { 'content-type': 'application/json' } },
+    );
+  });
+
+  await channel.deliver('+6907290', '654321', 'LOGIN');
+  await channel.deliver('+966512345678', '654321', 'LOGIN');
+  assert.deepEqual(chatIds, ['6907290@c.us', '966512345678@c.us']);
+  await assert.rejects(channel.deliver('+690729', '654321', 'LOGIN'));
+});
+
 // RA-MO-360: the text said «لا تشارك» (the groom's word to a bride too), not
 // how long the code lives, nor what it is for.
 async function sentText(

@@ -492,13 +492,15 @@ function projectR6IdentityModuleForR5(source) {
 
 // The live checker validates the full current graph. This reconstruction
 // preserves the historical R5 package fingerprint and removes only exact
-// versions introduced for account sign-in.
+// versions introduced for account sign-in, and D158's direct
+// `libphonenumber-js` (international numbers, 2026-12-05).
 function projectAccountSignInPackagesForR5Security(packageJson) {
   const dependencies = { ...packageJson.dependencies };
   const devDependencies = { ...packageJson.devDependencies };
   for (const [collection, name, version] of [
     [dependencies, 'google-auth-library', '^11.3.4'],
     [dependencies, 'jose', '^6.2.18'],
+    [dependencies, 'libphonenumber-js', '1.13.8'],
     [dependencies, 'nodemailer', '^10.6.1'],
     [devDependencies, '@types/nodemailer', '^8.0.2'],
   ]) {

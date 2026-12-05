@@ -55,8 +55,10 @@ const PINNED_PRISMA_RANGE = '^6.19.3';
 // its own exact projections below) are not a security event, and pinning
 // the whole file made every ordinary script addition a false checkpoint
 // failure (the 2026-09-13 audit's `smoke:schema-equivalence`).
+// D158 adds `libphonenumber-js` 1.13.8 as a direct, exact dependency (it was
+// already installed at that version through class-validator).
 const PINNED_PACKAGE_JSON_SHA256 =
-  '5be3a8d6b9c3c2cccbef3d35fcb8543b790f128cd43930636bc25904b990b2ac';
+  '1c46db47ee01ee3f450dc96a3cb8d45991f84bc3b09da3b7c5ec262696a7c54f';
 // Approved lock lineage. Each entry is the canonical fingerprint of one
 // approved package-lock: the R12B qs security prerequisite (qs 6.16.0), then
 // the R12C security prerequisite (multer 2.3.0, sharp 0.35.4; registry
@@ -105,8 +107,17 @@ const WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256 =
 // GHSA-mxfr-rg9v-vp3c and GHSA-pgmr-8h6h-x8vv (both <= 0.8.2, published after
 // the update above; 0.8.3 released 2026-12-01 by the same publisher, same
 // dependencies, registry signatures verified). Only that lock entry changed.
-const PINNED_PACKAGE_LOCK_SHA256 =
+const WEBSOCKET_DRIVER_PACKAGE_LOCK_SHA256 =
   'e78677580ec3b4f51f1bd7dbfc8850a0aa16bafdbba1fbac4ab1564ce40ad41a';
+// D158 (international numbers, 2026-12-05): `libphonenumber-js` becomes a
+// direct dependency at exactly 1.13.8, the version and integrity the lock
+// already held for class-validator (released 2026-07-03, MIT). Only the
+// lock's root dependency list gained one line; no package was added or
+// moved. `npm audit signatures`: 445 packages with verified registry
+// signatures. Publisher note: 1.13.8 was published by the project's
+// «GitLab CI/CD» identity, 1.13.7 by its maintainer catamphetamine.
+const PINNED_PACKAGE_LOCK_SHA256 =
+  '66734839028ed3daf77e083439a7604841b501adb79cbc4fe1e8be8864e1f4dd';
 const PACKAGE_LOCK_LINEAGE = Object.freeze([
   R12B_PACKAGE_LOCK_SHA256,
   R12C_PACKAGE_LOCK_SHA256,
@@ -115,6 +126,7 @@ const PACKAGE_LOCK_LINEAGE = Object.freeze([
   V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
   ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256,
   WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256,
+  WEBSOCKET_DRIVER_PACKAGE_LOCK_SHA256,
   PINNED_PACKAGE_LOCK_SHA256,
 ]);
 const R12B_MULTER_OVERRIDE = '2.2.0';
@@ -1114,6 +1126,7 @@ async function runCli({
 module.exports = {
   ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256,
   WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256,
+  WEBSOCKET_DRIVER_PACKAGE_LOCK_SHA256,
   PACKAGE_LOCK_LINEAGE,
   V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
   PINNED_DEEPMERGE_INTEGRITY,

@@ -125,6 +125,16 @@ test('the security prerequisites project the overrides and accept only the appro
   assert.equal(packageLock.packages['node_modules/socket.io-adapter'].version, '2.5.9');
   assert.equal(packageLock.packages['node_modules/ws'].version, '8.23.0');
   assert.equal(packageLock.packages['node_modules/websocket-driver'].version, '0.8.3');
+  // D158: the one phone rule reads Google's metadata through
+  // libphonenumber-js, the release class-validator already installed; it is
+  // now a direct dependency at exactly that version (no new package).
+  assert.equal(packageJson.dependencies['libphonenumber-js'], '1.13.8');
+  assert.equal(packageLock.packages[''].dependencies['libphonenumber-js'], '1.13.8');
+  assert.equal(packageLock.packages['node_modules/libphonenumber-js'].version, '1.13.8');
+  assert.equal(
+    packageLock.packages['node_modules/libphonenumber-js'].integrity,
+    'sha512-80xal1m93rADejw2pMp2MSzFhHCPLEspjHxnH2UtqI+DgAmElsbmLMiqk9niwH9NWAfjsRtaJI+qBrOEmRx9nQ==',
+  );
   const projected = checker.projectR12CArchitectureScripts(packageJson);
   assert.equal(projected.overrides.multer, '2.2.0', 'the historical fingerprint chain sees the R12B-era override');
   assert.equal(projected.overrides['brace-expansion'], '5.0.9', 'the historical fingerprint chain sees the predecessor override');
@@ -138,9 +148,10 @@ test('the security prerequisites project the overrides and accept only the appro
     checker.V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
     checker.ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256,
     checker.WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256,
+    checker.WEBSOCKET_DRIVER_PACKAGE_LOCK_SHA256,
     checker.PINNED_PACKAGE_LOCK_SHA256,
   ]);
-  assert.equal(new Set(checker.PACKAGE_LOCK_LINEAGE).size, 8);
+  assert.equal(new Set(checker.PACKAGE_LOCK_LINEAGE).size, 9);
   for (const value of ['5.0.9', '5.0.11', '^5.0.12', undefined]) {
     const copy = structuredClone(packageJson);
     if (value === undefined) delete copy.overrides['brace-expansion']; else copy.overrides['brace-expansion'] = value;

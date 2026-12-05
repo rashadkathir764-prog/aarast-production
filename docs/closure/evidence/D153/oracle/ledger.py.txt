@@ -933,6 +933,146 @@ def target(s):
     return out
 
 
+
+# --------------------------------------------------------------------------- #
+# TARGET v3 (2026-12-05): independent logic critique L3, L4, L5, L12 + V2-1, V2-2.
+def v3_open_schedules(c):
+    """L5: what the walk subtracts for an agreement never exceeds its remainder. Pending
+    schedules above the remainder are lowered earliest first (an unlinked payment settles the
+    earliest pending schedule)."""
+    sch = sorted(open_schedules(c), key=lambda x: x[0])
+    excess = sum(a for _, a in sch) - remainder(c)
+    out = []
+    for d, a in sch:
+        cut = min(a, max(0, excess))
+        excess -= cut
+        if a - cut:
+            out.append((d, a - cut))
+    return out
+
+
+def v3_agreement_obligations(s):
+    t = s["today"]
+    ob = []
+    for c in live_costs(s):
+        if not is_owner(c) or c["is_mahr"]:
+            continue
+        sch = v3_open_schedules(c)
+        ob += [(on_or_today(d, t), a, "sched") for d, a in sch]
+        und = max(0, remainder(c) - sum(a for _, a in sch))
+        if und:
+            ob.append((None, und, "undated"))
+    ms = v2_mahr_split(s)
+    if ms:
+        ob += [(on_or_today(d, t), a, "sched") for d, a in ms["adv_sched"]]
+        if ms["adv_undated"]:
+            ob.append((None, ms["adv_undated"], "undated"))
+        ob += [(on_or_today(d, t), a, "deferred") for d, a in ms["def_sched"]]
+        if ms["def_rest"]:
+            d = ms["def_due"]
+            ob.append((on_or_today(d, t) if d else None, ms["def_rest"], "deferred"))
+    return ob
+
+
+def v3_events(s):
+    """L3: one rule for undated debts after the wedding. The undated deferred mahr AND the
+    unplanned loan remainder enter no walk; each is a line of its own."""
+    w = s["wedding_date"]
+    ev = []
+    for d, a, k in v3_agreement_obligations(s):
+        if k == "undated":
+            ev.append((w, END_OF_WEDDING, -a))
+        elif d is not None:
+            ev.append((d, OUT, -a))
+    ev += [(d, OUT, -a) for d, a in loan_planned_events(s, s["today"])]
+    return ev
+
+
+def v3_estimates_left(s):
+    """L4: what is still only estimated on wedding items (not agreed, not «ما أحتاجها»)."""
+    costs = live_costs(s)
+    return sum(estimate_left(i, costs) for i in wedding_items(s))
+
+
+def v3_verdict(s):
+    """Precedence (L12): (1) nothing recorded -> None; (2) owed_total = 0 and loan_debt = 0 ->
+    NOTHING_DUE; (3) no source received or pledged -> None («سجّل من أين مالك»);
+    (4) owed_by_wedding = 0 and no loan repayment on or before the wedding -> NOTHING_DUE_BY_WEDDING
+    (V2-1); (5) walks."""
+    w, t = s["wedding_date"], s["today"]
+    ot = sum(a for _, a, _ in v3_agreement_obligations(s))
+    obw = sum(a for d, a, k in v3_agreement_obligations(s)
+              if k == "undated" or (d is not None and d <= w))
+    if not s["sources"] and not live_costs(s):
+        return {"verdict": None}
+    start = v2_cash(s)
+    ev = v3_events(s)
+    pev, ignored = v2_pledge_events(s)
+    a = v2_walk(start, ev, horizon=w)
+    b = v2_walk(start, ev)
+    pa = v2_walk(start, ev + pev, horizon=w)
+    est = v3_estimates_left(s)
+    z = v2_walk(start, ev + ([(w, END_OF_WEDDING, -est)] if est else []), horizon=w)
+    rep_by_wedding = any(d <= w for d, _ in loan_planned_events(s, t))
+    if ot == 0 and v2_loan_debt(s) == 0:
+        word = "NOTHING_DUE"
+    elif not s["sources"]:
+        word = None
+    elif obw == 0 and not rep_by_wedding:
+        word = "NOTHING_DUE_BY_WEDDING"
+    elif a[0] >= 0:
+        word = "COVERED"
+    elif pa[0] >= 0:
+        word = "COVERED_IF_PLEDGES"
+    else:
+        word = "SHORT"
+    said = word in ("SHORT", "COVERED_IF_PLEDGES")
+    after = b[0] < a[0]
+    return {
+        "verdict": word,
+        "no_agreement_yet": word == "NOTHING_DUE" and est > 0,
+        "deepest_A": a[0], "first_short_date_A": a[1],
+        "deepest_B": b[0], "first_short_date_B": b[1],
+        "pledge_deepest_A": pa[0],
+        "shortfall": -a[0] if said else 0,
+        "first_short_date": a[1] if said else None,
+        "shortfall_if_pledges": -pa[0] if word == "SHORT" else 0,
+        "after_wedding_shortfall": -b[0] if after else 0,
+        "after_wedding_shortfall_date": b[2] if after else None,
+        "estimates_left": est,
+        "shortfall_if_estimates": -z[0],
+        "pledges_counted": [x["id"] for x in pledged_sources(s)
+                            if x["date"] is not None and x["date"] >= t],
+        "pledges_not_counted": ignored,
+    }
+
+
+def v3_marriage_budget(s):
+    """V2-2: includes_mahr -> the entered amount IS the marriage budget, mahr known or not."""
+    b = s["budget"]
+    if b is not None and s["persona"] == "GROOM" and s["budget_includes_mahr"]:
+        return b
+    return v2_marriage_budget(s)
+
+
+def target_v3(s):
+    out = target(s)
+    for k in ("verdict", "shortfall", "first_short_date", "shortfall_if_pledges",
+              "after_wedding_shortfall", "after_wedding_shortfall_date"):
+        out.pop(k, None)
+    ot = sum(a for _, a, _ in v3_agreement_obligations(s))
+    obw = sum(a for d, a, k in v3_agreement_obligations(s)
+              if k == "undated" or (d is not None and d <= s["wedding_date"]))
+    out.update({"owed_total": ot, "owed_by_wedding": obw, "owed_after_wedding": ot - obw})
+    out.update(v3_verdict(s))
+    out["marriage_budget"] = v3_marriage_budget(s)
+    # «يبقى معك بعد آخر دفعة قبل العرس»: the present walk's balance at the end of horizon A.
+    w = s["wedding_date"]
+    out["end_A"] = (v2_cash(s) + sum(dl for d, _, dl in v3_events(s) if d != UNDATED and d <= w)
+                    if out.get("verdict") == "COVERED" else None)
+    return out
+
+
 # --------------------------------------------------------------------------- #
 def fmt(v):
     if v is None:
@@ -962,7 +1102,7 @@ def main():
     data = json.load(open(SCEN, encoding="utf-8"))
     result = {}
     for s in variants(data):
-        result[s["id"]] = {"current": current(s), "target": target(s), "target_v1": target_v1(s)}
+        result[s["id"]] = {"current": current(s), "target": target_v3(s), "target_v2": target(s), "target_v1": target_v1(s)}
     with open(os.path.join(HERE, "expected.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1, sort_keys=False)
     for sid, r in result.items():

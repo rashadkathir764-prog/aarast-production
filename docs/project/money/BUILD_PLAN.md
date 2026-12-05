@@ -89,13 +89,16 @@
   - `verdict` يضيف إلى قيمه `'NOTHING_DUE_BY_WEDDING'`
   - `shortfall` = −deepest(horizonA)
   - `shortfallIfPledges` = −deepest(pledgeA)
-  - `afterWeddingShortfall`
+  - `afterWeddingShortfall` (ويومه يوم أعمق نقطة في B)
   - `endBeforeWedding`
-- **التصنيف:** `ObligationLine.horizon: 'BY_WEDDING' | 'AFTER_WEDDING' | 'DEFERRED_UNDATED'`
+  - `estimatesLeft` و`shortfallIfEstimates` (Z: مشي A مع ما بقي من التقديرات آخر يوم العرس)
+- **التصنيف:** `ObligationLine.horizon: 'BY_WEDDING' | 'AFTER_WEDDING' | 'UNDATED_AFTER_WEDDING'` (الأخير للمؤخّر بلا موعد ولما لم يُخطَّط من السلف، ولا يدخل أي مشي)
 
 **القواعد:** R2 وR3 وR6 وR7 في MODEL، حرفيًا. ومنها:
 - الباقي بلا موعد يُطرح آخر يوم العرس.
-- ما لم يُخطَّط من السلفة يدخل الأفق B.
+- دَين بعد العرس بلا موعد (مؤخّر، وسلفة بلا مواعيد) لا يدخل أي مشي.
+- ما يُطرح من اتفاق لا يتجاوز باقيه: المواعيد الزائدة تنزل من أقدمها.
+- ترتيب الحكم كما في جدول R3، وأول شرط يصدق يحسم.
 - الخارج قبل الداخل.
 
 **الاختبارات (الأرقام من الأوراكل):**
@@ -108,6 +111,10 @@
 | `S9 unplanned loan is after the wedding` | `COVERED_IF_PLEDGES`؛ `shortfall` 200,000؛ `afterWeddingShortfall` 600,000 |
 | `S6 undated rest is short before the wedding` | `firstShort.date` = `BEFORE_WEDDING` |
 | `same-day pledge does not cover the payment` | `SHORT` |
+| `S3 estimates would make it short` | `COVERED`؛ `estimatesLeft` 1,100,000؛ `shortfallIfEstimates` 880,000 |
+| `S10 nothing agreed but estimates left` | `NOTHING_DUE`؛ `estimatesLeft` 2,500,000؛ `shortfallIfEstimates` 1,700,000 |
+| `schedules above the remainder are capped` | حالة F14 في ACCEPTANCE: المشي يطرح 700,000 |
+| `verdict precedence` | حالات F15 الثلاث في ACCEPTANCE |
 
 **الخطوات:**
 - [ ] اختبارات حمراء.
@@ -136,7 +143,9 @@
   - `budget.prepBudget`
   - `budget.marriageBudget | null`
   - `expected.prepLeft` (بلا مهر دائمًا)
-  - `duplicateSuspects: { sourceId, paymentId, amount, person }[]`
+  - `duplicateSuspects: { sourceId, paymentId, amount }[]` (بالنوع والمبلغ والتاريخ، R8)
+  - `funding.loanUnplanned: { sourceId, amount }[]` (سطر «بلا مواعيد سداد»)
+  - `costs.paidOnCancelled`
 - يبقى `budget.remaining` في العقد للجوال القديم، ويُعلَّم متروكًا.
 
 **الاختبارات:**

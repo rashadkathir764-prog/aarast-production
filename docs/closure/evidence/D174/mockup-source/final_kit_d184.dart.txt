@@ -1,0 +1,1387 @@
+// The money area's final kit, D184: the shared pieces every money screen of
+// the prototype draws with. Direction B (one grouped list per list, flat
+// everything else) with the header of Direction A; the hero of every money
+// section is the approved home card D163 (D176, EXPERIENCE §3.0), with the
+// three differences Rashad approved in D184 (5).
+// Prototype only; final_test_d184.dart renders the screens. Copied into
+// mobile/test/prototype/money_v3/final_kit_d184.dart to run.
+library;
+
+import 'dart:math' as math;
+import 'dart:ui' show FontFeature;
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/core/utils/amount_words.dart';
+import 'package:aarast_mobile/core/utils/arabic_count.dart';
+import 'package:aarast_mobile/core/utils/keep_currency_on_line.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:lucide_icons/lucide_icons.dart';
+
+import '../../support/app_text_scale.dart';
+
+// ============================================================ words, numbers
+
+/// «أخفِ المبالغ»: every amount becomes the mark, in every screen and form.
+bool hideAmounts = false;
+const hiddenMark = '•••••••';
+final _fmt = NumberFormat('#,##0', 'en');
+
+/// One amount, whole, with its currency glued to it (D173).
+String money(num x) => hideAmounts ? hiddenMark : keepCurrencyOnLine('${_fmt.format(x)} ر.ي');
+
+/// The figure alone, for a field that draws «ر.ي» beside it.
+String figure(num x) => hideAmounts ? hiddenMark : _fmt.format(x);
+
+String words(int x) => hideAmounts ? '' : amountInWords(x);
+
+final today = DateTime(2026, 12, 4);
+final weddingDay = DateTime(2027, 1, 21);
+const _months = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+];
+const _weekdays = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+String monthName(DateTime d) => _months[d.month - 1];
+
+/// «14 يناير», never broken between day and month.
+String dm(DateTime d) => '${d.day} ${monthName(d)}';
+
+/// «الخميس 14 يناير».
+String wdm(DateTime d) => '${_weekdays[d.weekday - 1]} ${dm(d)}';
+int daysFrom(DateTime d) => d.difference(today).inDays;
+String _days(int n) => arabicCount(n, one: 'يوم', two: 'يومين', few: 'أيام', many: 'يومًا', other: 'يوم');
+String inDays(DateTime d) {
+  final n = daysFrom(d);
+  return n == 0
+      ? 'اليوم'
+      : n == 1
+      ? 'غدًا'
+      : n == 2
+      ? 'بعد يومين'
+      : 'بعد ${_days(n)}';
+}
+
+String lateBy(DateTime d) {
+  final n = -daysFrom(d);
+  return n == 1
+      ? 'متأخرة يومًا'
+      : n == 2
+      ? 'متأخرة يومين'
+      : 'متأخرة ${_days(n)}';
+}
+
+// ============================================================ type and colour
+
+const accent = AarastV3Color.primary;
+const muted = AarastV3Color.textMuted;
+const ink = AarastV3Color.ink;
+const danger = AarastV3Color.danger;
+const good = AarastV3Color.mint;
+const warn = AarastV3Color.amber;
+
+TextStyle tx(double size, {bool bold = false, Color color = ink, double height = AarastV3Line.normal}) =>
+    JourneyType.of(size, weight: bold ? JourneyType.bold : FontWeight.w400, color: color, height: height);
+
+/// Amounts: bold, tabular, so a column of them keeps one edge.
+TextStyle nx(double size, {Color color = ink, double height = AarastV3Line.tight, bool bold = true}) =>
+    tx(size, bold: bold, color: color, height: height).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+TextSpan mspan(num x, {double size = JourneyType.body, Color color = ink, bool bold = true}) => TextSpan(
+  text: money(x),
+  style: nx(size, color: color, bold: bold, height: AarastV3Line.normal),
+);
+
+TextSpan ws(String s) => TextSpan(text: s);
+
+double spanWidth(BuildContext c, InlineSpan s) {
+  final p = TextPainter(text: s, textDirection: TextDirection.rtl, textScaler: MediaQuery.textScalerOf(c), maxLines: 1)
+    ..layout();
+  return p.width;
+}
+
+double textWidth(BuildContext c, String s, TextStyle st) => spanWidth(c, TextSpan(text: s, style: st));
+
+bool narrow(BuildContext c) => MediaQuery.sizeOf(c).width < 360;
+
+// ============================================================ header and tabs
+
+const moneyTabs = ['الملخص', 'الدفعات', 'البنود', 'من أين'];
+
+/// «المال», then «أخفِ» with its eye and ⋮, bare on the canvas (Direction A).
+/// Then the four sections as text tabs on one hairline.
+class MoneyTop extends StatelessWidget {
+  const MoneyTop({this.tab = 0, this.tabs = moneyTabs, this.menu = true, this.hide = true, super.key});
+  final int tab;
+
+  /// «أخفِ» only where there is an amount to hide.
+  final bool hide;
+  final List<String> tabs;
+  final bool menu;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        height: AarastV3Size.touch,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text('المال', style: tx(JourneyType.hero, bold: true, height: AarastV3Line.tight)),
+            ),
+            if (hide) const HideToggle(),
+            if (menu)
+              const SizedBox(
+                width: AarastV3Size.touch,
+                height: AarastV3Size.touch,
+                child: Icon(LucideIcons.moreVertical, size: AarastV3Icon.md, color: ink),
+              ),
+          ],
+        ),
+      ),
+      if (tabs.isNotEmpty) ...[const SizedBox(height: AarastV3Space.x2), SectionTabs(tabs, tab)],
+    ],
+  );
+}
+
+class HideToggle extends StatelessWidget {
+  const HideToggle({super.key});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: AarastV3Size.touch,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(hideAmounts ? LucideIcons.eye : LucideIcons.eyeOff, size: AarastV3Icon.md, color: accent),
+          const SizedBox(width: AarastV3Space.x2),
+          Text(hideAmounts ? 'أظهِر' : 'أخفِ', style: tx(JourneyType.small, bold: true, color: accent)),
+        ],
+      ),
+    ),
+  );
+}
+
+class SectionTabs extends StatelessWidget {
+  const SectionTabs(this.labels, this.selected, {super.key});
+  final List<String> labels;
+  final int selected;
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: AarastV3Color.lineStrong)),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (var i = 0; i < labels.length; i++)
+          _spread(
+            labels.length <= 3,
+            IntrinsicWidth(
+              child: SizedBox(
+                height: AarastV3Size.touch,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x1),
+                        child: Center(
+                          child: Text(
+                            labels[i],
+                            maxLines: 1,
+                            softWrap: false,
+                            style: tx(JourneyType.body, bold: true, color: i == selected ? ink : muted),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      height: AarastV3Space.half,
+                      decoration: BoxDecoration(
+                        color: i == selected ? accent : Colors.transparent,
+                        borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  /// Four tabs fill the line edge to edge; three share it in equal thirds.
+  static Widget _spread(bool even, Widget tab) => even ? Expanded(child: Center(child: tab)) : tab;
+}
+
+/// A pushed page's top: back, title (and a line under it), ⋮.
+class PageTop extends StatelessWidget {
+  const PageTop(this.title, {this.sub, this.menu = true, super.key});
+  final String title;
+  final String? sub;
+  final bool menu;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: AarastV3Size.touch),
+    child: Row(
+      children: [
+        const SizedBox(
+          width: AarastV3Size.touch,
+          height: AarastV3Size.touch,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Icon(LucideIcons.arrowRight, size: AarastV3Icon.lg, color: ink),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: tx(JourneyType.hero, bold: true, height: AarastV3Line.tight)),
+              if (sub != null) Text(sub!, style: tx(JourneyType.small, color: muted)),
+            ],
+          ),
+        ),
+        if (menu)
+          const SizedBox(
+            width: AarastV3Size.touch,
+            height: AarastV3Size.touch,
+            child: Icon(LucideIcons.moreVertical, size: AarastV3Icon.md, color: ink),
+          ),
+      ],
+    ),
+  );
+}
+
+// ============================================================ the answer sheet
+
+/// The one white sheet that holds a section's answer, as tall as its words.
+class AnswerSheet extends StatelessWidget {
+  const AnswerSheet({required this.children, super.key});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) {
+    final side = narrow(context) ? AarastV3Space.x4 : AarastV3Space.x5;
+    return Container(
+      padding: EdgeInsets.fromLTRB(side, AarastV3Space.x3, side, AarastV3Space.x5),
+      decoration: BoxDecoration(color: AarastV3Color.paper, borderRadius: BorderRadius.circular(AarastV3Radius.sheet)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    );
+  }
+}
+
+/// The big figure of «من أين» and its «معك الآن». It is the one place an
+/// amount may draw smaller to stay whole, with the hero's (LANGUAGE §4.7):
+/// a ten-digit amount on a 320 phone. The old answer sheet's verdict block,
+/// «كيف حسبناها؟» line, pair and prep bar left with the D163 hero (D184).
+Widget heroFigure(num x, {Color color = ink}) => FittedBox(
+  fit: BoxFit.scaleDown,
+  alignment: AlignmentDirectional.centerStart,
+  child: Text(
+    money(x),
+    maxLines: 1,
+    style: nx(JourneyType.count, color: color, height: AarastV3Line.numeral),
+  ),
+);
+
+// ============================================================ the hero (D163)
+
+/// One column under the hero's bar: its dot (the bar part it names), its
+/// label, its figure.
+typedef Col = ({String label, num value, Color? dot, Color? ink});
+
+/// The hero's verdict: its colour, soft fill, icon and words.
+typedef Verdict = ({Color ink, Color soft, IconData icon, String words});
+
+/// The bar's colours (MODEL §5), tokens only: paid in the identity's
+/// primary, still to pay in saffron, free (or an estimate, on the items) in
+/// the primary's soft shade, as on the approved home card.
+const paidTone = AarastV3Color.primary;
+const owedTone = AarastV3Color.saffron;
+const freeTone = AarastV3Color.primarySoft;
+
+/// The approved card's dot is 10 across (D163), not the 8 of [AarastV3Size.dot].
+const heroDot = 10.0;
+
+/// The approved home money card (D163), the one hero of every money section
+/// (D176): the home and the summary carry it with their numbers, the
+/// payments and the items with theirs. Transcribed from
+/// docs/closure/evidence/D174/mockup-source/d142_test.dart.txt (D163Card)
+/// and docs/closure/evidence/D163/prototype-money-card.dart.txt (_altN).
+///
+/// From the top: the label, with the bar part's dot only where its figure IS
+/// that part (the payments, D184 (5)); the figure whole with the verdict
+/// beside it, under it when less than 120 is left; the bar, 8 high, its
+/// parts 2 apart; three columns, or one line each on a narrow phone at a
+/// large text. [corner] sits in the card's own corner: «أخفِ» on the home,
+/// «عدّلها» on the items, nothing on the summary and the payments (their
+/// header has «أخفِ»).
+///
+/// [words] stands in the figure's place when nothing is left on the reader
+/// («لا شيء عليك», D163), in [wordsColor].
+class D163Card extends StatelessWidget {
+  const D163Card({
+    required this.label,
+    required this.figure,
+    required this.parts,
+    required this.cols,
+    this.dot,
+    this.verdict,
+    this.corner,
+    this.words,
+    this.wordsColor = good,
+    super.key,
+  });
+
+  final String label;
+  final Color? dot;
+  final num figure;
+  final String? words;
+  final Color wordsColor;
+
+  /// Built at draw time, so with «أخفِ المبالغ» its amount is the mark and
+  /// its word stays (Q10).
+  final Verdict? verdict;
+  final List<(num, Color)> parts;
+  final List<Col> cols;
+  final Widget? corner;
+
+  static Widget dotOf(Color c) => Container(
+    width: heroDot,
+    height: heroDot,
+    decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+  );
+
+  String get _shown => words ?? money(figure);
+
+  Widget _verdict({int lines = 1}) {
+    final v = verdict!;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(v.icon, size: AarastV3Icon.sm, color: v.ink),
+        const SizedBox(width: AarastV3Space.x1),
+        Flexible(
+          child: Text(
+            v.words,
+            maxLines: lines,
+            overflow: TextOverflow.fade,
+            softWrap: lines > 1,
+            style: tx(JourneyType.small, bold: true, color: v.ink),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _figure() => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(
+      _shown,
+      maxLines: 1,
+      style: JourneyType.of(
+        JourneyType.hero,
+        weight: JourneyType.bold,
+        color: words == null ? ink : wordsColor,
+        height: AarastV3Line.tight,
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final shown = parts.where((p) => p.$1 > 0).toList();
+    final total = shown.fold<num>(0, (a, p) => a + p.$1);
+
+    Widget column(Col c) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (c.dot != null) ...[dotOf(c.dot!), const SizedBox(width: AarastV3Space.x1)],
+              Flexible(
+                child: Text(c.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tx(JourneyType.small, color: muted)),
+              ),
+            ],
+          ),
+          const SizedBox(height: AarastV3Space.half),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(money(c.value), style: tx(JourneyType.body, bold: true, color: c.ink ?? ink)),
+          ),
+        ],
+      ),
+    );
+
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: AarastV3Space.x16),
+          child: Row(
+            children: [
+              if (dot != null) ...[dotOf(dot!), const SizedBox(width: AarastV3Space.x2)],
+              Flexible(
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tx(JourneyType.small, bold: true, color: muted)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AarastV3Space.x1),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final painter = TextPainter(
+              text: TextSpan(text: _shown, style: JourneyType.of(JourneyType.hero, weight: JourneyType.bold)),
+              textDirection: Directionality.of(context),
+              textScaler: scaler,
+              maxLines: 1,
+            )..layout();
+            final room = constraints.maxWidth - painter.width - AarastV3Space.x3;
+            painter.dispose();
+            // The figure's line keeps the verdict's two lines of height with
+            // or without a verdict, as D163 does, so the card is one height.
+            if (room >= 120 * scaler.scale(1)) {
+              return SizedBox(
+                height: 2 * JourneyType.small * 1.5 * scaler.scale(1),
+                child: Row(
+                  children: [
+                    _figure(),
+                    if (verdict != null) ...[
+                      const SizedBox(width: AarastV3Space.x3),
+                      Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: _verdict(lines: 2))),
+                    ],
+                  ],
+                ),
+              );
+            }
+            if (verdict == null) return _figure();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [_figure(), const SizedBox(height: AarastV3Space.x1), _verdict(lines: 2)],
+            );
+          },
+        ),
+        const SizedBox(height: AarastV3Space.x2),
+        if (total > 0)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AarastV3Radius.xs),
+            child: SizedBox(
+              height: AarastV3Space.x2,
+              // «أخفِ المبالغ»: the bar stops, an empty track.
+              child: hideAmounts
+                  ? const ColoredBox(color: AarastV3Color.line)
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < shown.length; i++) ...[
+                          if (i > 0) const SizedBox(width: AarastV3Space.half),
+                          Expanded(
+                            flex: (shown[i].$1 / total * 1000).round().clamp(1, 1000),
+                            child: ColoredBox(color: shown[i].$2),
+                          ),
+                        ],
+                      ],
+                    ),
+            ),
+          ),
+        const SizedBox(height: AarastV3Space.x2),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final widest = cols
+                .map((c) {
+                  final p = TextPainter(
+                    text: TextSpan(text: money(c.value), style: tx(JourneyType.body, bold: true)),
+                    textDirection: Directionality.of(context),
+                    textScaler: scaler,
+                    maxLines: 1,
+                  )..layout();
+                  final w = p.width;
+                  p.dispose();
+                  return w;
+                })
+                .reduce((a, b) => a > b ? a : b);
+            final columnWidth = (constraints.maxWidth - 2 * AarastV3Space.x2) / 3;
+            if (widest <= columnWidth) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0) const SizedBox(width: AarastV3Space.x2),
+                    if (i < cols.length) column(cols[i]) else const Spacer(),
+                  ],
+                ],
+              );
+            }
+            // Narrow phone, large text: one row each, every figure whole.
+            return Column(
+              children: [
+                for (final c in cols)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AarastV3Space.half),
+                    child: Row(
+                      children: [
+                        if (c.dot != null)
+                          ...[dotOf(c.dot!), const SizedBox(width: AarastV3Space.x2)]
+                        else
+                          const SizedBox(width: heroDot + AarastV3Space.x2),
+                        Expanded(child: Text(c.label, style: tx(JourneyType.small, color: muted))),
+                        Text(money(c.value), style: tx(JourneyType.small, bold: true, color: c.ink ?? ink)),
+                      ],
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AarastV3Color.paper,
+        borderRadius: BorderRadius.circular(AarastV3Radius.card),
+        border: Border.all(color: AarastV3Color.line, width: AarastV3Space.hair),
+      ),
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AarastV3Space.x4,
+              AarastV3Space.x3,
+              AarastV3Space.x4,
+              AarastV3Space.x3,
+            ),
+            child: body,
+          ),
+          if (corner != null) PositionedDirectional(top: 0, end: 0, child: corner!),
+        ],
+      ),
+    );
+  }
+}
+
+Widget hairline({double indent = 0}) => Divider(
+  height: AarastV3Space.hair,
+  thickness: AarastV3Space.hair,
+  indent: indent,
+  endIndent: indent,
+  color: AarastV3Color.line,
+);
+
+// ============================================================ sections
+
+/// Where a row's amount ends, measured from the card's edge: the row's
+/// padding and the chevron's slot. Section totals keep the same edge.
+const amountInset = AarastV3Space.x4 + chevronSlot;
+
+/// The chevron and its gap: every row keeps this slot at its end.
+const chevronSlot = AarastV3Space.x1 + AarastV3Icon.sm;
+
+/// A list's heading on the canvas: its name, and its total, the name of its
+/// amount column, or a link. Totals sit on the rows' amount edge; where the
+/// rows stack (320 at 1.3) the total goes under the name, as amounts do.
+Widget sectionHead(
+  String title, {
+  num? total,
+  Color totalColor = muted,
+  String? column,
+  String? link,
+  String? note,
+  double top = AarastV3Space.x5,
+}) => Builder(
+  builder: (context) {
+    final name = Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: title, style: tx(JourneyType.lead, bold: true)),
+          if (note != null)
+            TextSpan(
+              text: '  $note',
+              style: tx(JourneyType.small, color: muted),
+            ),
+        ],
+      ),
+    );
+    final Widget? edge = total != null
+        ? Text(money(total), maxLines: 1, softWrap: false, style: nx(JourneyType.small, color: totalColor))
+        : column != null
+        ? Text(column, maxLines: 1, style: tx(JourneyType.small, color: muted))
+        : null;
+    final stack = narrow(context) && edge != null;
+    return Padding(
+      padding: EdgeInsets.only(top: top),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AarastV3Size.touch),
+        child: stack
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [name, edge],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(child: name),
+                  if (edge != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: amountInset),
+                      child: edge,
+                    ),
+                  if (link != null) textLink(link),
+                ],
+              ),
+      ),
+    );
+  },
+);
+
+/// A text link with a touch-sized hit area around its words.
+Widget textLink(String s, {Color color = accent}) => ConstrainedBox(
+  constraints: const BoxConstraints(minHeight: AarastV3Size.touch, minWidth: AarastV3Size.touch),
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x2),
+    child: Center(
+      widthFactor: 1,
+      child: Text(s, style: tx(JourneyType.small, bold: true, color: color)),
+    ),
+  ),
+);
+
+// ============================================================ the grouped list
+
+/// One row of a [ListGroup].
+class LRow {
+  const LRow({
+    required this.title,
+    this.amount,
+    this.value,
+    this.amountColor = ink,
+    this.lead,
+    this.leadWidth = 0,
+    this.subs = const [],
+    this.chevron = false,
+    this.action,
+    this.titleColor = ink,
+    this.plain = false,
+    this.heading = false,
+  });
+  final String title;
+
+  /// A month's name and total inside the group, over the rows that follow.
+  final bool heading;
+
+  /// A definition row: the label regular and muted, the value carries it.
+  final bool plain;
+  final Color titleColor;
+
+  /// The amount on the row's edge; or [value], an amount with its words.
+  final num? amount;
+  final InlineSpan? value;
+  final Color amountColor;
+  final Widget? lead;
+  final double leadWidth;
+
+  /// Lines under the title, each one fact.
+  final List<Sub> subs;
+  final bool chevron;
+
+  /// A word-button under the amount («وصل؟»).
+  final Widget? action;
+
+  InlineSpan? edge() =>
+      value ??
+      (amount == null
+          ? null
+          : TextSpan(
+              text: money(amount!),
+              style: nx(JourneyType.body, color: amountColor),
+            ));
+}
+
+/// One line under a row's title.
+class Sub {
+  const Sub(this.span, {this.color = muted, this.icon, this.bold = false});
+  Sub.text(String s, {this.color = muted, this.icon, this.bold = false}) : span = TextSpan(text: s);
+  final InlineSpan span;
+  final Color color;
+  final IconData? icon;
+  final bool bold;
+}
+
+/// One white group of rows. Title and amount share a line only when every
+/// row can, so the amounts keep one edge; otherwise each amount moves under
+/// its title.
+class ListGroup extends StatelessWidget {
+  const ListGroup(this.rows, {this.footer, super.key});
+  final List<LRow> rows;
+  final Widget? footer;
+  static const _chev = chevronSlot;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      // Rows stack at 320: every row, so a group never mixes the two.
+      final inline =
+          !narrow(context) &&
+          rows.every((r) {
+            final e = r.edge();
+            if (e == null || r.heading) return true;
+            final room =
+                c.maxWidth - 2 * AarastV3Space.x4 - (r.lead == null ? 0 : r.leadWidth + AarastV3Space.x3) - _chev;
+            return textWidth(context, r.title, tx(JourneyType.body, bold: true)) +
+                    AarastV3Space.x4 +
+                    spanWidth(context, e) <=
+                room;
+          });
+      return Container(
+        decoration: BoxDecoration(color: AarastV3Color.paper, borderRadius: BorderRadius.circular(AarastV3Radius.card)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0 && !rows[i - 1].heading) hairline(indent: AarastV3Space.x4),
+              rows[i].heading ? _heading(rows[i], inline) : _row(rows[i], inline),
+            ],
+            if (footer != null) ...[hairline(indent: AarastV3Space.x4), footer!],
+          ],
+        ),
+      );
+    },
+  );
+
+  Widget _heading(LRow r, bool inline) {
+    final name = Text(r.title, style: tx(JourneyType.lead, bold: true));
+    final total = r.amount == null
+        ? null
+        : Text(money(r.amount!), maxLines: 1, softWrap: false, style: nx(JourneyType.small, color: muted));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AarastV3Space.x4, AarastV3Space.x4, AarastV3Space.x4, 0),
+      child: inline || total == null
+          ? Row(
+              children: [
+                Expanded(child: name),
+                if (total != null) total,
+                const SizedBox(width: _chev),
+              ],
+            )
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [name, total]),
+    );
+  }
+
+  Widget _row(LRow r, bool inline) {
+    final e = r.edge();
+    final edge = e == null ? null : Text.rich(e, maxLines: 1, softWrap: false);
+    final title = Text(
+      r.title,
+      style: r.plain
+          ? tx(JourneyType.body, color: muted, height: AarastV3Line.tight)
+          : tx(JourneyType.body, bold: true, color: r.titleColor, height: AarastV3Line.tight),
+    );
+    final head = inline && edge != null
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: title),
+              const SizedBox(width: AarastV3Space.x3),
+              edge,
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              title,
+              if (edge != null) ...[const SizedBox(height: AarastV3Space.x1), edge],
+            ],
+          );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AarastV3Size.row),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4, vertical: AarastV3Space.x3),
+        child: Row(
+          children: [
+            if (r.lead != null) ...[r.lead!, const SizedBox(width: AarastV3Space.x3)],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  head,
+                  if (r.action == null)
+                    ..._subs(r)
+                  else
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _subs(r)),
+                        ),
+                        const SizedBox(width: AarastV3Space.x3),
+                        r.action!,
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            // Every row keeps the chevron's slot, so amounts share one edge;
+            // only a row that opens something draws it.
+            const SizedBox(width: AarastV3Space.x1),
+            r.chevron ? chevron() : const SizedBox(width: AarastV3Icon.sm),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _subs(LRow r) => [
+    for (final s in r.subs) ...[
+      const SizedBox(height: AarastV3Space.x1),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (s.icon != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: AarastV3Space.half),
+              child: Icon(s.icon, size: AarastV3Icon.sm, color: s.color),
+            ),
+            const SizedBox(width: AarastV3Space.x1),
+          ],
+          Flexible(
+            child: Text.rich(
+              s.span,
+              style: tx(JourneyType.small, bold: s.bold, color: s.color),
+            ),
+          ),
+        ],
+      ),
+    ],
+  ];
+}
+
+/// The one chevron: a row that opens something.
+Widget chevron({Color color = AarastV3Color.textFaint}) =>
+    Icon(LucideIcons.chevronLeft, size: AarastV3Icon.sm, color: color);
+
+/// A word that acts, at touch height, in the accent colour.
+Widget wordButton(String s, {IconData? icon, Color color = accent}) => Container(
+  height: AarastV3Size.touch,
+  constraints: const BoxConstraints(minWidth: AarastV3Size.touch),
+  padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x2),
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      if (icon != null) ...[Icon(icon, size: AarastV3Icon.sm, color: color), const SizedBox(width: AarastV3Space.x1)],
+      Text(s, style: tx(JourneyType.small, bold: true, color: color)),
+    ],
+  ),
+);
+
+/// A row that only leads somewhere: one line and a chevron, inside a group.
+Widget linkRow(String text, {String? count}) => ConstrainedBox(
+  constraints: const BoxConstraints(minHeight: AarastV3Size.touch),
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(text, style: tx(JourneyType.body, bold: true, color: accent)),
+        ),
+        if (count != null) Text(count, style: tx(JourneyType.small, color: muted)),
+        const SizedBox(width: AarastV3Space.x1),
+        chevron(color: accent),
+      ],
+    ),
+  ),
+);
+
+// ============================================================ date stamp
+
+const stampWidth = AarastV3Size.touch;
+
+/// The day a payment falls on, leading its row. Only a late day sits on a
+/// tint. [undated] says «بلا موعد» in its place; [faint] marks history.
+Widget dateStamp(DateTime? d, {bool late = false, bool faint = false, String undated = 'بلا\nموعد'}) {
+  final c = late ? danger : (faint ? muted : ink);
+  return Container(
+    width: stampWidth,
+    constraints: const BoxConstraints(minHeight: AarastV3Size.touch),
+    padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x1),
+    decoration: late
+        ? BoxDecoration(color: AarastV3Color.dangerSoft, borderRadius: BorderRadius.circular(AarastV3Radius.control))
+        : null,
+    child: d == null
+        ? Center(
+            child: Text(
+              undated,
+              textAlign: TextAlign.center,
+              style: tx(JourneyType.small, color: muted, height: 1.15),
+            ),
+          )
+        : Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('${d.day}', style: nx(JourneyType.pageTitle, color: c, height: 1)),
+              const SizedBox(height: AarastV3Space.half),
+              // A long month (أغسطس) shrinks a little rather than break.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  monthName(d),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: tx(JourneyType.caption, color: late ? c : muted, height: 1.1),
+                ),
+              ),
+            ],
+          ),
+  );
+}
+
+// ============================================================ chips and forms
+
+/// Choice chips at touch height; the chosen one is filled.
+class Chips extends StatelessWidget {
+  const Chips(this.labels, {this.selected = const {}, this.trailingAdd, super.key});
+  final List<String> labels;
+  final Set<int> selected;
+  final String? trailingAdd;
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AarastV3Space.x2,
+    children: [
+      for (var i = 0; i < labels.length; i++) chip(labels[i], on: selected.contains(i)),
+      if (trailingAdd != null) chip(trailingAdd!, add: true),
+    ],
+  );
+
+  static Widget chip(String s, {bool on = false, bool add = false}) => SizedBox(
+    height: AarastV3Size.touch,
+    child: Center(
+      widthFactor: 1,
+      child: Container(
+        height: AarastV3Size.chip,
+        padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x3),
+        decoration: BoxDecoration(
+          color: on ? accent : AarastV3Color.paper,
+          borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+          border: Border.all(color: on ? accent : AarastV3Color.lineStrong),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (add) ...[
+              const Icon(LucideIcons.plus, size: AarastV3Icon.sm, color: accent),
+              const SizedBox(width: AarastV3Space.x1),
+            ],
+            if (on) ...[
+              const Icon(LucideIcons.check, size: AarastV3Icon.sm, color: AarastV3Color.onPrimary),
+              const SizedBox(width: AarastV3Space.x1),
+            ],
+            Text(
+              s,
+              style: tx(JourneyType.small, bold: true, color: on ? AarastV3Color.onPrimary : (add ? accent : ink)),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// A field's name over it, with «اختياري» when it is.
+Widget fieldLabel(String s, {bool optional = false}) => Padding(
+  padding: const EdgeInsets.only(bottom: AarastV3Space.x2),
+  child: Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: s, style: tx(JourneyType.small, bold: true)),
+        if (optional)
+          TextSpan(
+            text: '  اختياري',
+            style: tx(JourneyType.small, color: muted),
+          ),
+      ],
+    ),
+  ),
+);
+
+/// A field box as the app draws one: a hairline edge, its value inside.
+Widget fieldBox({String? value, String? hint, IconData? icon, Widget? end, bool strong = false}) => Container(
+  constraints: const BoxConstraints(minHeight: AarastV3Size.field),
+  padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4, vertical: AarastV3Space.x2),
+  decoration: BoxDecoration(
+    color: AarastV3Color.paper,
+    borderRadius: BorderRadius.circular(AarastV3Radius.surface),
+    border: Border.all(color: strong ? accent : AarastV3Color.fieldEdge, width: strong ? 2 : 1),
+  ),
+  child: Row(
+    children: [
+      Expanded(
+        child: Text(
+          value ?? hint ?? '',
+          style: tx(JourneyType.lead, bold: value != null, color: value != null ? ink : AarastV3Color.textFaint),
+        ),
+      ),
+      if (end != null) end,
+      if (icon != null) Icon(icon, size: AarastV3Icon.md, color: muted),
+    ],
+  ),
+);
+
+/// The amount field: the figure large, «ر.ي» at its end, the amount in
+/// words under it (LANGUAGE §4.7).
+Widget amountField(String label, int amount, {String? helper, Color helperColor = muted, bool focus = false}) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    fieldLabel(label),
+    Container(
+      constraints: const BoxConstraints(minHeight: AarastV3Size.fieldAmount),
+      padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
+      decoration: BoxDecoration(
+        color: AarastV3Color.paper,
+        borderRadius: BorderRadius.circular(AarastV3Radius.surface),
+        border: Border.all(color: focus ? accent : AarastV3Color.fieldEdge, width: focus ? 2 : 1),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(figure(amount), maxLines: 1, style: nx(JourneyType.hero)),
+            ),
+          ),
+          const SizedBox(width: AarastV3Space.x2),
+          Text('ر.ي', style: tx(JourneyType.lead, bold: true, color: muted)),
+        ],
+      ),
+    ),
+    if (!hideAmounts) ...[
+      const SizedBox(height: AarastV3Space.x1),
+      Text(words(amount), style: tx(JourneyType.small, color: muted)),
+    ],
+    if (helper != null) ...[
+      const SizedBox(height: AarastV3Space.x1),
+      Text(helper, style: tx(JourneyType.small, color: helperColor)),
+    ],
+  ],
+);
+
+/// A short note that says what an entry will do (LANGUAGE §4.1).
+Widget resultNote(InlineSpan s, {IconData icon = LucideIcons.info, Color color = muted, Color? tint}) => Container(
+  padding: tint == null ? EdgeInsets.zero : const EdgeInsets.all(AarastV3Space.x3),
+  decoration: tint == null
+      ? null
+      : BoxDecoration(color: tint, borderRadius: BorderRadius.circular(AarastV3Radius.control)),
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(top: AarastV3Space.half),
+        child: Icon(icon, size: AarastV3Icon.sm, color: color),
+      ),
+      const SizedBox(width: AarastV3Space.x2),
+      Expanded(
+        child: Text.rich(
+          s,
+          style: tx(JourneyType.small, color: tint == null ? muted : ink, height: AarastV3Line.reading),
+        ),
+      ),
+    ],
+  ),
+);
+
+Widget primaryButton(String s, {Color color = accent, IconData? icon}) => Container(
+  height: AarastV3Size.action + AarastV3Space.x1,
+  alignment: Alignment.center,
+  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AarastV3Radius.surface)),
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (icon != null) ...[
+        Icon(icon, size: AarastV3Icon.md, color: AarastV3Color.onPrimary),
+        const SizedBox(width: AarastV3Space.x2),
+      ],
+      Text(s, style: tx(JourneyType.body, bold: true, color: AarastV3Color.onPrimary)),
+    ],
+  ),
+);
+
+Widget quietButton(String s, {IconData? icon, Color color = accent}) => Container(
+  height: AarastV3Size.action,
+  alignment: Alignment.center,
+  padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x3),
+  decoration: BoxDecoration(
+    color: AarastV3Color.paper,
+    borderRadius: BorderRadius.circular(AarastV3Radius.surface),
+    border: Border.all(color: AarastV3Color.lineStrong),
+  ),
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (icon != null) ...[Icon(icon, size: AarastV3Icon.sm, color: color), const SizedBox(width: AarastV3Space.x2)],
+      Flexible(
+        child: Text(
+          s,
+          textAlign: TextAlign.center,
+          style: tx(JourneyType.small, bold: true, color: color),
+        ),
+      ),
+    ],
+  ),
+);
+
+const gapField = SizedBox(height: AarastV3Space.x5);
+
+// ============================================================ sheet chrome
+
+/// A bottom sheet as the app draws one (JourneySheetBody): handle, title,
+/// a line under it, the fields, then the action.
+class SheetFrame extends StatelessWidget {
+  const SheetFrame({
+    required this.title,
+    this.sub,
+    this.subColor = muted,
+    required this.children,
+    this.bottom = const [],
+    super.key,
+  });
+  final String title;
+  final InlineSpan? sub;
+  final Color subColor;
+  final List<Widget> children;
+  final List<Widget> bottom;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(AarastV3Space.x5, AarastV3Space.x2, AarastV3Space.x5, AarastV3Space.x6),
+    decoration: const BoxDecoration(
+      color: AarastV3Color.paper,
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Container(
+            width: AarastV3Size.handleWidth,
+            height: AarastV3Size.handleHeight,
+            decoration: BoxDecoration(
+              color: AarastV3Color.line,
+              borderRadius: BorderRadius.circular(AarastV3Radius.xs),
+            ),
+          ),
+        ),
+        const SizedBox(height: AarastV3Space.x3),
+        Text(title, style: tx(JourneyType.pageTitle, bold: true, height: AarastV3Line.tight)),
+        if (sub != null) ...[
+          const SizedBox(height: AarastV3Space.x1),
+          Text.rich(sub!, style: tx(JourneyType.small, color: subColor)),
+        ],
+        const SizedBox(height: AarastV3Space.x5),
+        ...children,
+        if (bottom.isNotEmpty) ...[const SizedBox(height: AarastV3Space.x6), ...bottom],
+      ],
+    ),
+  );
+}
+
+// ============================================================ loading
+
+Widget bone(double w, double h) => Container(
+  width: w,
+  height: h,
+  decoration: BoxDecoration(color: AarastV3Color.line, borderRadius: BorderRadius.circular(AarastV3Radius.xs)),
+);
+
+// ============================================================ app frame
+
+/// The bottom bar of the app (D163 home), «المال» chosen; and the «+».
+class AppNav extends StatelessWidget {
+  const AppNav({super.key});
+  static const items = [
+    (LucideIcons.home, 'الرئيسية'),
+    (LucideIcons.wallet, 'المال'),
+    (LucideIcons.listChecks, 'المهام'),
+    (LucideIcons.users, 'الضيوف'),
+    (LucideIcons.store, 'المزوّدون'),
+  ];
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(AarastV3Space.x2, AarastV3Space.x2, AarastV3Space.x2, AarastV3Space.x3),
+    decoration: const BoxDecoration(
+      color: AarastV3Color.paper,
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AarastV3Radius.sheet)),
+      border: Border(top: BorderSide(color: AarastV3Color.line)),
+    ),
+    child: Row(
+      children: [
+        for (var i = 0; i < items.length; i++)
+          Expanded(
+            child: Container(
+              height: AarastV3Size.navigationTab + AarastV3Space.x2,
+              decoration: i == 1
+                  ? BoxDecoration(color: accent, borderRadius: BorderRadius.circular(AarastV3Radius.card))
+                  : null,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(items[i].$1, size: AarastV3Icon.lg, color: i == 1 ? AarastV3Color.onPrimary : muted),
+                  const SizedBox(height: AarastV3Space.x1),
+                  Text(
+                    items[i].$2,
+                    maxLines: 1,
+                    style: tx(
+                      JourneyType.small,
+                      bold: i == 1,
+                      color: i == 1 ? AarastV3Color.onPrimary : muted,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+Widget plusButton() => Container(
+  width: AarastV3Size.quickAction,
+  height: AarastV3Size.quickAction,
+  decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(AarastV3Radius.card)),
+  child: const Icon(LucideIcons.plus, size: AarastV3Icon.lg, color: AarastV3Color.onPrimary),
+);
+
+const pagePad = EdgeInsets.fromLTRB(AarastV3Space.x4, AarastV3Space.x3, AarastV3Space.x4, AarastV3Space.x8);
+
+Widget _frame(Widget body, {Widget? nav}) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: AppTheme.light(),
+  locale: const Locale('ar'),
+  supportedLocales: const [Locale('ar')],
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  home: Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(backgroundColor: AarastV3Color.canvas, body: body, bottomNavigationBar: nav),
+  ),
+);
+
+Widget _column(List<Widget> children, {Key? key, EdgeInsets pad = pagePad}) => Align(
+  alignment: Alignment.topCenter,
+  child: SingleChildScrollView(
+    child: Padding(
+      key: key,
+      padding: pad,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    ),
+  ),
+);
+
+Future<void> _setup(WidgetTester t, double scale) async {
+  t.view.devicePixelRatio = 2;
+  addTearDown(t.view.reset);
+  t.platformDispatcher.textScaleFactorTestValue = appTextScaler(scale).scale(1);
+  addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+}
+
+Future<double> _measure(WidgetTester t, double w, List<Widget> children, {EdgeInsets pad = pagePad}) async {
+  final key = GlobalKey();
+  t.view.physicalSize = Size(w * 2, 9000);
+  await t.pumpWidget(_frame(_column(children, key: key, pad: pad)));
+  await t.pump();
+  return key.currentContext!.size!.height.ceilToDouble();
+}
+
+Future<void> _golden(WidgetTester t, String name) async {
+  await t.pump(const Duration(milliseconds: 300));
+  final error = t.takeException();
+  if (error != null) debugPrint('EXCEPTION $name: $error');
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/$name.png'));
+}
+
+/// A screen drawn as tall as its content, or [h] tall (one viewport, with
+/// the app's bottom bar and «+» when [nav]).
+Future<void> shot(
+  WidgetTester t,
+  String name,
+  List<Widget> Function() build, {
+  double w = 400,
+  double scale = 1.15,
+  double? h,
+  bool nav = false,
+  EdgeInsets pad = pagePad,
+}) async {
+  await _setup(t, scale);
+  final height = h ?? await _measure(t, w, build(), pad: pad);
+  t.view.physicalSize = Size(w * 2, height * 2);
+  if (nav) {
+    await t.pumpWidget(
+      _frame(
+        Stack(
+          children: [
+            ListView(padding: pad, children: build()),
+            PositionedDirectional(end: AarastV3Space.x4, bottom: AarastV3Space.x4, child: plusButton()),
+          ],
+        ),
+        nav: const AppNav(),
+      ),
+    );
+  } else {
+    await t.pumpWidget(_frame(ListView(padding: pad, children: build())));
+  }
+  await _golden(t, name);
+}
+
+/// A sheet over its screen, dimmed: the viewport is a phone's (860), or
+/// taller when the sheet needs it.
+Future<void> shotSheet(
+  WidgetTester t,
+  String name, {
+  required List<Widget> Function() under,
+  required Widget Function() sheet,
+  double w = 400,
+  double scale = 1.15,
+  double minH = 860,
+}) async {
+  await _setup(t, scale);
+  final sheetH = await _measure(t, w, [sheet()], pad: EdgeInsets.zero);
+  final height = math.max(minH, sheetH + AarastV3Space.x16);
+  t.view.physicalSize = Size(w * 2, height * 2);
+  await t.pumpWidget(
+    _frame(
+      Stack(
+        fit: StackFit.expand,
+        children: [
+          IgnorePointer(
+            child: ListView(padding: pagePad, children: under()),
+          ),
+          ColoredBox(color: ink.withValues(alpha: 0.45)),
+          Align(alignment: Alignment.bottomCenter, child: sheet()),
+        ],
+      ),
+    ),
+  );
+  await _golden(t, name);
+}

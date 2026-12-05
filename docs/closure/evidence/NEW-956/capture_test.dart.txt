@@ -1,0 +1,165 @@
+@Tags(['golden'])
+library;
+
+// TEMPORARY (NEW-956 evidence, not committed under test/): the guests tab
+// offline under the shell's status line, as the app shows them together, at
+// 320, 360 and 400 with the text at 1.3. Run with N956_PHASE=before on the
+// old code and N956_PHASE=after on the new one:
+//   flutter test test/n956_capture_test.dart --update-goldens
+
+import 'dart:io';
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/offline/local_database_json.dart';
+import 'package:aarast_mobile/core/offline/offline_contract.dart';
+import 'package:aarast_mobile/core/offline/offline_status_widgets.dart';
+import 'package:aarast_mobile/core/offline/offline_sync_service.dart';
+import 'package:aarast_mobile/core/storage/auth_storage.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:aarast_mobile/features/guests/data/guests_api.dart';
+import 'package:aarast_mobile/features/guests/models/guest.dart';
+import 'package:aarast_mobile/features/guests/providers/guests_provider.dart';
+import 'package:aarast_mobile/features/guests/screens/guest_list_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/preview_fonts.dart';
+
+final _phase = Platform.environment['N956_PHASE'] ?? 'after';
+const _plan = 'plan-account-1';
+
+Guest _guest(String id, String name, String status) => Guest(
+  id: id,
+  weddingPlanId: _plan,
+  name: name,
+  phone: '0771234567',
+  side: 'GROOM',
+  status: status,
+  attendanceStatus: status == 'CONFIRMED' ? 'CONFIRMED' : 'PENDING',
+  invitationStatus: 'SENT',
+  seatsCount: 1,
+  createdAt: DateTime(2026, 10, 1),
+  updatedAt: DateTime(2026, 10, 1),
+);
+
+final _guests = [
+  _guest('a', 'عبدالله الحمدي', 'CONFIRMED'),
+  _guest('b', 'خالد علي المقطري', 'INVITED'),
+];
+
+/// The server out of reach: the contract serves the phone's copy.
+class _Api extends GuestsApi {
+  _Api(super.client);
+
+  @override
+  Future<List<Guest>> getGuests(String weddingPlanId) async {
+    OfflineReads.noteCopyServed();
+    return _guests;
+  }
+
+  @override
+  Future<List<Guest>> cachedGuests(String weddingPlanId) async => _guests;
+
+  @override
+  Future<List<GuestGroup>> getGroups(String weddingPlanId) async => const [];
+
+  @override
+  Future<List<GuestGroup>> cachedGroups(String weddingPlanId) async =>
+      const [];
+
+  @override
+  Future<GuestSummary> getSummary({
+    required String weddingPlanId,
+    List<Guest>? localGuests,
+    List<GuestGroup>? localGroups,
+  }) async => GuestSummary.fromGuests(
+    weddingPlanId: weddingPlanId,
+    guests: _guests,
+    groups: const [],
+  );
+
+  @override
+  Future<DateTime?> guestsReadAt(String weddingPlanId) async =>
+      DateTime(2026, 12, 5, 6);
+
+  @override
+  Future<void> noteGuestsRead(String weddingPlanId, DateTime at) async {}
+}
+
+void main() {
+  setUpAll(loadPreviewAppFonts);
+  setUpAll(() => pinAppClock(DateTime(2026, 12, 5, 9)));
+  tearDownAll(resetAppClock);
+
+  for (final width in [320.0, 360.0, 400.0]) {
+    testWidgets('guests offline ${width.toInt()} at 1.3', (tester) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(() {
+        tester.view.reset();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final authStorage = AuthStorage(preferences);
+      final apiClient = ApiClient(tokenProvider: authStorage.readAccessToken);
+      final database = JsonLocalDatabase(preferences);
+      await database.initialize();
+      final offline = OfflineSyncService(
+        database: database,
+        apiClient: apiClient,
+      );
+      await offline.refreshStatus();
+      await offline.noteNetworkFailure();
+      final api = _Api(apiClient);
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthStorage>.value(value: authStorage),
+            Provider<GuestsApi>.value(value: api),
+            ChangeNotifierProvider<OfflineSyncService>.value(value: offline),
+            ChangeNotifierProvider<GuestsProvider>(
+              create: (_) => GuestsProvider(api),
+            ),
+          ],
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: JourneyProfileScope(
+                profile: JourneyProfile.groom,
+                child: Scaffold(
+                  backgroundColor: AarastV3Color.canvas,
+                  body: SafeArea(
+                    child: Column(
+                      children: [
+                        const OfflineStatusBanner(),
+                        Expanded(
+                          child: GuestListScreen(
+                            weddingPlanId: _plan,
+                            showHeaderAdd: false,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('n956/guests_${width.toInt()}_$_phase.png'),
+      );
+    });
+  }
+}

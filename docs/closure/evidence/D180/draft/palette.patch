@@ -1,3 +1,15 @@
+diff --git a/mobile/lib/core/experience_v3/aarast_journey_entry.dart b/mobile/lib/core/experience_v3/aarast_journey_entry.dart
+index 730da02b7..231116df3 100644
+--- a/mobile/lib/core/experience_v3/aarast_journey_entry.dart
++++ b/mobile/lib/core/experience_v3/aarast_journey_entry.dart
+@@ -224,0 +225,2 @@ class JourneyDoor extends StatelessWidget {
++          // D180: on the very light ivory a white door keeps its edge by
++          // the hairline the home's cards have.
+@@ -227,0 +230,4 @@ class JourneyDoor extends StatelessWidget {
++            border: Border.all(
++              color: AarastV3Color.line,
++              width: AarastV3Space.hair,
++            ),
 diff --git a/mobile/lib/core/experience_v3/aarast_journey_profile.dart b/mobile/lib/core/experience_v3/aarast_journey_profile.dart
 index 3742db82b..891f3ec87 100644
 --- a/mobile/lib/core/experience_v3/aarast_journey_profile.dart
@@ -9,19 +21,19 @@ index 3742db82b..891f3ec87 100644
 -    night: Color(0xFF0E2A33),
 +    night: Color(0xFF2B0A12),
 diff --git a/mobile/lib/core/experience_v3/aarast_v3_foundations.dart b/mobile/lib/core/experience_v3/aarast_v3_foundations.dart
-index 243e5b1ed..435dfa0fd 100644
+index 243e5b1ed..3a413cc02 100644
 --- a/mobile/lib/core/experience_v3/aarast_v3_foundations.dart
 +++ b/mobile/lib/core/experience_v3/aarast_v3_foundations.dart
 @@ -11 +11 @@ abstract final class AarastV3Color {
 -  static const canvas = Color(0xFFF2F4F3);
-+  static const canvas = Color(0xFFF7F2EA);
++  static const canvas = Color(0xFFFDFCF8);
 @@ -13,5 +13,5 @@ abstract final class AarastV3Color {
 -  static const paperQuiet = Color(0xFFF7F8F8);
 -  static const ink = Color(0xFF13211F);
 -  static const inkSoft = Color(0xFF23332F);
 -  static const text = Color(0xFF13211F);
 -  static const textMuted = Color(0xFF55625E);
-+  static const paperQuiet = Color(0xFFFBF8F3);
++  static const paperQuiet = Color(0xFFFEFDFA);
 +  static const ink = Color(0xFF2D1A1E);
 +  static const inkSoft = Color(0xFF3B2B30);
 +  static const text = Color(0xFF352D30);
@@ -46,3 +58,223 @@ index 243e5b1ed..435dfa0fd 100644
 @@ -35 +35 @@ abstract final class AarastV3Color {
 -  static const onPrimaryMuted = Color(0xFFDCEFEC);
 +  static const onPrimaryMuted = Color(0xFFEFDCE1);
+diff --git a/mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.start.dart b/mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.start.dart
+index 19d592e41..5ec59c3ff 100644
+--- a/mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.start.dart
++++ b/mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.start.dart
+@@ -45,0 +46,3 @@ class _StartStep extends StatelessWidget {
++    // Rashad (2026-12-05): the night sky's lights go; the name and its line
++    // stand at the top with room around them, and the question and its
++    // doors sit low, under the thumb. On a short screen it all scrolls.
+@@ -51,34 +54,10 @@ class _StartStep extends StatelessWidget {
+-            child: ListView(
+-              padding: EdgeInsets.zero,
+-              children: [
+-                const JourneySkyBand(),
+-                const SizedBox(height: AarastV3Space.x4),
+-                Padding(
+-                  padding: const EdgeInsets.symmetric(
+-                    horizontal: AarastV3Space.x4,
+-                  ),
+-                  child: Column(
+-                    crossAxisAlignment: CrossAxisAlignment.start,
+-                    children: [
+-                      JourneyWordmark(
+-                        size: JourneyType.count,
+-                        color: context.accent.primaryDark,
+-                      ),
+-                      const SizedBox(height: AarastV3Space.x1),
+-                      Text(
+-                        'عرسك من أول ريال إلى آخر دفعة',
+-                        style: JourneyType.of(
+-                          JourneyType.lead,
+-                          weight: JourneyType.bold,
+-                          color: AarastV3Color.textMuted,
+-                        ),
+-                      ),
+-                      const SizedBox(height: AarastV3Space.x6),
+-                      Semantics(
+-                        header: true,
+-                        child: Text(
+-                          'أهلًا بك، من أين نبدأ؟',
+-                          style: JourneyType.of(
+-                            JourneyType.pageTitle,
+-                            weight: JourneyType.bold,
+-                          ),
++            child: LayoutBuilder(
++              builder: (context, constraints) => SingleChildScrollView(
++                child: ConstrainedBox(
++                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
++                  child: IntrinsicHeight(
++                    child: SafeArea(
++                      bottom: false,
++                      child: Padding(
++                        padding: const EdgeInsets.symmetric(
++                          horizontal: AarastV3Space.x4,
+@@ -86,26 +65,12 @@ class _StartStep extends StatelessWidget {
+-                      ),
+-                      const SizedBox(height: AarastV3Space.x3),
+-                      JourneyDoor(
+-                        key: const ValueKey('door-plan'),
+-                        icon: LucideIcons.checkSquare,
+-                        // The doors are the reader's own words («أبدأ خطة
+-                        // عرسي», «معي رابط دعوة», «أقدّم خدمة»): «افتحي
+-                        // خطتي» spoke to her and for her at once.
+-                        title: phonePlanTitle != null
+-                            ? 'أفتح خطتي'
+-                            : resumeLine != null
+-                            ? 'أكمل خطتي'
+-                            : 'أبدأ خطة عرسي',
+-                        subtitle: phonePlanTitle != null
+-                            ? '$phonePlanTitle، على هذا الجوال'
+-                            : resumeLine ?? 'للعريس أو للعروس',
+-                        onTap: onPlan,
+-                      ),
+-                      if (phonePlanTitle != null)
+-                        Align(
+-                          alignment: AlignmentDirectional.centerStart,
+-                          child: JourneyTextAction(
+-                            key: const ValueKey('door-replace-plan'),
+-                            label: context.say(
+-                              'ليست خطتك؟ ابدأ خطة جديدة مكانها',
+-                              'ليست خطتكِ؟ ابدئي خطة جديدة مكانها',
++                        child: Column(
++                          crossAxisAlignment: CrossAxisAlignment.stretch,
++                          children: [
++                            const SizedBox(height: AarastV3Space.x8),
++                            const Spacer(),
++                            // The name and its promise, centred in the room
++                            // above the question: the welcome itself.
++                            Center(
++                              child: JourneyWordmark(
++                                size: JourneyType.homeCount,
++                                color: context.accent.primaryDark,
++                              ),
+@@ -113,2 +78,15 @@ class _StartStep extends StatelessWidget {
+-                            onPressed: onReplacePlan,
+-                          ),
++                            const SizedBox(height: AarastV3Space.x2),
++                            Text(
++                              'عرسك من أول ريال إلى آخر دفعة',
++                              textAlign: TextAlign.center,
++                              style: JourneyType.of(
++                                JourneyType.lead,
++                                weight: JourneyType.bold,
++                                color: AarastV3Color.textMuted,
++                              ),
++                            ),
++                            const Spacer(),
++                            const SizedBox(height: AarastV3Space.x8),
++                            _StartDoors(step: this),
++                            const SizedBox(height: AarastV3Space.x5),
++                          ],
+@@ -116,20 +93,0 @@ class _StartStep extends StatelessWidget {
+-                      const SizedBox(height: AarastV3Space.x3),
+-                      JourneyDoor(
+-                        key: const ValueKey('door-invite'),
+-                        icon: LucideIcons.mail,
+-                        title: waitingInvite == null
+-                            ? 'معي رابط دعوة'
+-                            : 'عندك دعوة تنتظرك',
+-                        subtitle: switch (waitingInvite) {
+-                          final line? when line.isNotEmpty => line,
+-                          _ => 'من صاحب خطة عرس',
+-                        },
+-                        onTap: onInvite,
+-                      ),
+-                      const SizedBox(height: AarastV3Space.x3),
+-                      JourneyDoor(
+-                        key: const ValueKey('door-provider'),
+-                        icon: LucideIcons.store,
+-                        title: 'أقدّم خدمة للأعراس',
+-                        subtitle: 'قاعة، تصوير، كوافير، فرقة، ضيافة',
+-                        onTap: onProvider,
+@@ -137,2 +95 @@ class _StartStep extends StatelessWidget {
+-                      const SizedBox(height: AarastV3Space.x5),
+-                    ],
++                    ),
+@@ -141 +98 @@ class _StartStep extends StatelessWidget {
+-              ],
++              ),
+@@ -172,0 +130,81 @@ class _StartStep extends StatelessWidget {
++/// The question and its three doors, together under the thumb.
++class _StartDoors extends StatelessWidget {
++  const _StartDoors({required this.step});
++
++  final _StartStep step;
++
++  @override
++  Widget build(BuildContext context) {
++    final phonePlanTitle = step.phonePlanTitle;
++    final resumeLine = step.resumeLine;
++    final waitingInvite = step.waitingInvite;
++    final onPlan = step.onPlan;
++    final onReplacePlan = step.onReplacePlan;
++    final onInvite = step.onInvite;
++    final onProvider = step.onProvider;
++    return Column(
++      crossAxisAlignment: CrossAxisAlignment.start,
++      children: [
++        Semantics(
++          header: true,
++          child: Text(
++            'أهلًا بك، من أين نبدأ؟',
++            style: JourneyType.of(
++              JourneyType.pageTitle,
++              weight: JourneyType.bold,
++            ),
++          ),
++        ),
++        const SizedBox(height: AarastV3Space.x3),
++        JourneyDoor(
++          key: const ValueKey('door-plan'),
++          icon: LucideIcons.checkSquare,
++          // The doors are the reader's own words («أبدأ خطة
++          // عرسي», «معي رابط دعوة», «أقدّم خدمة»): «افتحي
++          // خطتي» spoke to her and for her at once.
++          title: phonePlanTitle != null
++              ? 'أفتح خطتي'
++              : resumeLine != null
++              ? 'أكمل خطتي'
++              : 'أبدأ خطة عرسي',
++          subtitle: phonePlanTitle != null
++              ? '$phonePlanTitle، على هذا الجوال'
++              : resumeLine ?? 'للعريس أو للعروس',
++          onTap: onPlan,
++        ),
++        if (phonePlanTitle != null)
++          Align(
++            alignment: AlignmentDirectional.centerStart,
++            child: JourneyTextAction(
++              key: const ValueKey('door-replace-plan'),
++              label: context.say(
++                'ليست خطتك؟ ابدأ خطة جديدة مكانها',
++                'ليست خطتكِ؟ ابدئي خطة جديدة مكانها',
++              ),
++              onPressed: onReplacePlan,
++            ),
++          ),
++        const SizedBox(height: AarastV3Space.x3),
++        JourneyDoor(
++          key: const ValueKey('door-invite'),
++          icon: LucideIcons.mail,
++          title: waitingInvite == null ? 'معي رابط دعوة' : 'عندك دعوة تنتظرك',
++          subtitle: switch (waitingInvite) {
++            final line? when line.isNotEmpty => line,
++            _ => 'من صاحب خطة عرس',
++          },
++          onTap: onInvite,
++        ),
++        const SizedBox(height: AarastV3Space.x3),
++        JourneyDoor(
++          key: const ValueKey('door-provider'),
++          icon: LucideIcons.store,
++          title: 'أقدّم خدمة للأعراس',
++          subtitle: 'قاعة، تصوير، كوافير، فرقة، ضيافة',
++          onTap: onProvider,
++        ),
++      ],
++    );
++  }
++}
++

@@ -638,23 +638,17 @@ class _ReadyStep extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                Stack(
-                  children: [
-                    const JourneySkyBand(ratio: AarastV3Media.slimBand),
-                    PositionedDirectional(
+                // D185: the night sky's band went from the way in; the back
+                // button stays in a plain header row, as on the questions.
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
                       top: AarastV3Space.x2,
-                      start: AarastV3Space.x3,
-                      child: SafeArea(
-                        bottom: false,
-                        child: JourneyRoundButton(
-                          icon: LucideIcons.arrowRight,
-                          tooltip: 'رجوع',
-                          onPressed: onBack,
-                          onArt: true,
-                        ),
-                      ),
+                      start: AarastV3Space.x4,
                     ),
-                  ],
+                    child: JourneyStepBar(onBack: onBack),
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(

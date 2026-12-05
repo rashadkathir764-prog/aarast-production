@@ -67,7 +67,9 @@ const _dataFiles = {
 /// lines gone), and «لا شيء عليك حتى العرس» went to parts/money_items.arb.
 /// 2026-12-06 (RA-MO-97): the start's failure screen moved to sign_in.arb
 /// with its two new buttons.
-const _literalsLeft = 7214;
+/// 2026-12-06 (D185): «خطتك جاهزة» takes the questions' back bar, so its own
+/// typed «رجوع» is gone.
+const _literalsLeft = 7213;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

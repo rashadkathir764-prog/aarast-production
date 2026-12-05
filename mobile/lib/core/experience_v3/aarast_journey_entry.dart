@@ -8,7 +8,6 @@ import '../l10n/aarast_text.dart';
 import '../phone/phone_countries.dart';
 import '../widgets/aarast_pressable.dart';
 import 'aarast_journey.dart';
-import 'aarast_journey_art.dart';
 import 'aarast_journey_profile.dart';
 import 'aarast_journey_sheet.dart';
 import 'aarast_v3_foundations.dart';
@@ -24,11 +23,6 @@ const _personaCard = AarastV3Size.personaCard;
 
 /// The width of the picture on a person's card.
 const _personaPictureWidth = AarastV3Size.personaPicture;
-
-/// How much taller the sky is drawn than its band: the band shows the lights
-/// and fireworks, and its cut falls in the sky's solid floor (from 80% of
-/// its height), so no seam shows.
-const _skyOverdraw = 1.25;
 
 /// The thickness of the questions' progress track.
 const _stepTrack = 8.0;
@@ -371,37 +365,6 @@ class JourneyPersonaCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The wedding sky over the top of a screen, its lights and fireworks
-/// only, melting into the page (no gradient, D3).
-class JourneySkyBand extends StatelessWidget {
-  const JourneySkyBand({this.ratio = AarastV3Media.band, super.key});
-
-  /// The band's width over its height ([AarastV3Media.band] or
-  /// [AarastV3Media.slimBand]); the sky is drawn taller and cut at it, so the
-  /// band shows the lights and the fireworks, not the empty night under them.
-  final double ratio;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final height = constraints.maxWidth / ratio;
-        return SizedBox(
-          height: height,
-          child: ClipRect(
-            child: OverflowBox(
-              alignment: Alignment.topCenter,
-              minHeight: height * _skyOverdraw,
-              maxHeight: height * _skyOverdraw,
-              child: const JourneyWeddingSky(base: AarastV3Color.canvas),
-            ),
-          ),
-        );
-      },
     );
   }
 }

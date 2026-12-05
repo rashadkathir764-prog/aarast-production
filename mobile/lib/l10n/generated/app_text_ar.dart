@@ -281,6 +281,9 @@ class AppTextAr extends AppText {
   String get budgetItemTakenBack => 'عاد البند إلى اقتراحات الرئيسية.';
 
   @override
+  String get moneyNothingDueByWedding => 'لا شيء عليك حتى العرس';
+
+  @override
   String get providerAccountTitle => 'الحساب';
 
   @override

@@ -771,7 +771,9 @@ class _HowWeCountedSheet extends StatelessWidget {
       MoneyCoverageStepKind.pledge => 'موعود يصل',
       MoneyCoverageStepKind.loanRepayment ||
       MoneyCoverageStepKind.loanUnplanned => 'سداد سُلفة',
-      MoneyCoverageStepKind.mahr => 'المهر',
+      // D171: the deferred part is the mahr's too.
+      MoneyCoverageStepKind.mahr ||
+      MoneyCoverageStepKind.mahrDeferred => 'المهر',
       _ => 'دفعة اتفاق',
     };
     return JourneySheetBody(

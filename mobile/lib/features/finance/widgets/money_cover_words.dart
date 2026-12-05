@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/money_formatters.dart';
 import '../models/money_plan.dart';
@@ -12,6 +13,14 @@ import '../models/wedding_cost.dart' show moneyValue;
 /// The verdict: its sentence, what it rests on, and whether it is good news.
 typedef MoneyCoverWords = ({bool ok, String main, String sub});
 
+/// D174-3: «ينقصك» is the money in hand's walk through the wedding
+/// (`withoutPledges`). A server before contract 2 said it on the walk with
+/// the promised money, and may send nothing short on the other.
+MoneyCoverageRun _shortRun(MoneyCoverage coverage) =>
+    coverage.withoutPledges.firstShort != null
+    ? coverage.withoutPledges
+    : coverage.withPledges;
+
 /// The promised money with a date that the account counted (D103), named
 /// with its day: «باقي المهر (30 نوفمبر)».
 String _countedPledges(MoneyCoverage coverage) => [
@@ -20,30 +29,20 @@ String _countedPledges(MoneyCoverage coverage) => [
 ].join(' و');
 
 /// D105's «if» under the verdict: the estimates still expected, agreed at
-/// their figures, and what would be left. Its figure counts the promised
-/// money that has a date (D103), as a shortfall does; where the verdict
-/// spoke of the money in hand alone («يكفي ... ويبقى»), it says so, so the
-/// two sentences add up for the reader.
+/// their figures, and what the money in hand would then lack by the wedding
+/// (Z) or leave (D174, MODEL R3: the money in hand alone, as «ينقصك» is;
+/// the promised money is no part of it).
 String moneyIfEstimatesWords(
   BuildContext context,
   MoneyCoverage coverage,
   String Function(Object? value) money,
 ) {
-  final after = moneyValue(coverage.endAfterEstimates);
-  final inHandOnly =
-      coverage.verdict == MoneyCoverageVerdict.covered ||
-      coverage.verdict == MoneyCoverageVerdict.nothingDue;
-  final pledges = inHandOnly ? _countedPledges(coverage) : '';
-  final result = after >= 0
-      ? 'يبقى معك ${money(after)}'
-      : 'ينقصك ${money(-after)}';
-  final basis = pledges.isEmpty
-      ? ''
-      : after >= 0
-      ? ' إن وصل $pledges في موعده'
-      : ' حتى إن وصل $pledges في موعده';
+  final short = moneyValue(coverage.shortfallIfEstimates);
+  final result = short > 0
+      ? 'ينقصك ${money(short)}'
+      : 'يبقى معك ${money(coverage.endAfterEstimates)}';
   return '${context.say('وإن اتفقت', 'وإن اتفقتِ')} على البنود المتبقية '
-      'بتقديراتك (${money(coverage.estimatesLeft)})، $result$basis.';
+      'بتقديراتك (${money(coverage.estimatesLeft)})، $result.';
 }
 
 /// D113: the verdict as the home's money card says it, a short tag beside
@@ -69,12 +68,13 @@ MoneyCoverTag moneyCoverTag(
 ) {
   switch (coverage.verdict) {
     case MoneyCoverageVerdict.nothingDue:
+    case MoneyCoverageVerdict.nothingDueByWedding:
     case MoneyCoverageVerdict.covered:
       return (ok: true, conditional: false, words: 'يكفي');
     case MoneyCoverageVerdict.coveredIfPledges:
       return (ok: true, conditional: true, words: 'يكفي إن وصل الموعود');
     case MoneyCoverageVerdict.short:
-      final run = coverage.withPledges;
+      final run = _shortRun(coverage);
       final deepest = run.deepest ?? run.firstShort!;
       return (
         ok: false,
@@ -128,6 +128,9 @@ MoneyCoverWords moneyCoverWords(
             'لا شيء عليك${moneyValue(coverage.cash) > 0 ? '، ومعك ${money(coverage.cash)}' : ''}',
         sub: '',
       );
+    case MoneyCoverageVerdict.nothingDueByWedding:
+      // D174 (MODEL R3): what is on him is after the wedding.
+      return (ok: true, main: context.text.moneyNothingDueByWedding, sub: '');
     case MoneyCoverageVerdict.covered:
       return (
         ok: true,
@@ -147,7 +150,7 @@ MoneyCoverWords moneyCoverWords(
         ].join(' '),
       );
     case MoneyCoverageVerdict.short:
-      final run = coverage.withPledges;
+      final run = _shortRun(coverage);
       final short = run.firstShort!;
       final promised = coverage.pledgesCounted.fold<num>(
         0,

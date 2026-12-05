@@ -61,7 +61,9 @@ const _dataFiles = {
 /// 2026-12-05 (NEW-968): the providers tab's words of the wedding and its
 /// item, said in the reader's voice, moved to providers.arb; «للاطلاع فقط»
 /// gave way to the viewer's one name.
-const _literalsLeft = 7218;
+/// 2026-12-05 (D174 B4): the estimates' «if» no longer names a promise (two
+/// lines gone), and «لا شيء عليك حتى العرس» went to parts/money_items.arb.
+const _literalsLeft = 7216;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

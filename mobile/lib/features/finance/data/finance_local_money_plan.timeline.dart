@@ -1,12 +1,25 @@
 part of 'finance_local_money_plan.dart';
 
-/// D102, D106: what is still to pay and when; D103, D104: whether the
-/// owner's money covers what is on him, in time (backend
-/// money-timeline-policy).
+const _endOfWalk = '9999-12-31';
+
+/// D102, D106: what is still to pay and when; D103, D174 (MODEL R2, R3):
+/// whether the owner's money covers what is on him by the wedding, in time
+/// (backend money-timeline-policy).
 extension _Timeline on _Plan {
   // ------------------------------------------------------------ D102, D106
 
-  Map<String, int> _openSchedules(_Cost cost, List<_Schedule> list) {
+  /// D185 (F7): the day the walk «حتى العرس» stops at; none with no wedding
+  /// day or one that passed (one horizon, every dated line counted).
+  String? get _cutoff {
+    final wedding = weddingDate;
+    if (wedding == null) return null;
+    return wedding.compareTo(today) < 0 ? null : wedding;
+  }
+
+  /// RA-BE-53, D174 (MODEL R2, L5): the open part of each pending date of
+  /// one agreement; an excess over what it still owes comes off the
+  /// earliest dates first.
+  Map<String, int> _openSchedules(int total, int paid, List<_Schedule> list) {
     final pending = list.where((s) => s.status == 'PENDING').toList()
       ..sort((a, b) {
         final byDue = a.due.compareTo(b.due);
@@ -15,15 +28,26 @@ extension _Timeline on _Plan {
         if (byCreated != 0) return byCreated;
         return a.id.compareTo(b.id);
       });
-    var room = cost.total - cost.paid;
-    if (room < 0) room = 0;
+    final owed = total - paid;
+    final scheduled = pending.fold<int>(0, (sum, s) => sum + s.amount);
+    var excess = scheduled - (owed > 0 ? owed : 0);
     final open = <String, int>{};
     for (final schedule in pending) {
-      final amount = _min(schedule.amount, room);
-      open[schedule.id] = amount;
-      room -= amount;
+      final cut = excess > 0 ? _min(excess, schedule.amount) : 0;
+      excess -= cut;
+      open[schedule.id] = schedule.amount - cut;
     }
     return open;
+  }
+
+  /// D174-1: the side of the wedding a line falls on.
+  String _horizonOf(String kind, String? due) {
+    if (kind == 'UNDATED') return 'BY_WEDDING';
+    if (kind == 'LOAN_UNPLANNED' || due == null) return 'UNDATED_AFTER_WEDDING';
+    final cutoff = _cutoff;
+    if (cutoff == null) return 'BY_WEDDING';
+    final counted = due.compareTo(today) < 0 ? today : due;
+    return counted.compareTo(cutoff) <= 0 ? 'BY_WEDDING' : 'AFTER_WEDDING';
   }
 
   List<_Line> _obligations() {
@@ -34,7 +58,16 @@ extension _Timeline on _Plan {
     }
     for (final cost in costs) {
       final list = byCost[cost.id] ?? const <_Schedule>[];
-      final open = _openSchedules(cost, list);
+      // D171 (MODEL R6): the deferred part is apart; payments settle the
+      // advance first, and the dates are the advance's.
+      final deferredAgreed =
+          cost.mahr && cost.deferred != null && cost.deferred! > 0
+          ? _min(cost.deferred!, cost.total)
+          : 0;
+      final advance = cost.total - deferredAgreed;
+      final paidBeyondAdvance = _max(cost.paid - advance, 0);
+      final deferredLeft = _max(deferredAgreed - paidBeyondAdvance, 0);
+      final open = _openSchedules(advance, cost.paid, list);
       var dated = 0;
       for (final schedule in list) {
         final amount = open[schedule.id];
@@ -62,7 +95,7 @@ extension _Timeline on _Plan {
           ),
         );
       }
-      final rest = cost.total - cost.paid - dated;
+      final rest = advance - cost.paid - dated;
       if (rest > 0) {
         out.add(
           _Line(
@@ -80,10 +113,33 @@ extension _Timeline on _Plan {
           ),
         );
       }
+      if (deferredLeft > 0) {
+        out.add(
+          _Line(
+            kind: 'MAHR_DEFERRED',
+            id: '${cost.id}-deferred',
+            costId: cost.id,
+            itemId: cost.itemId,
+            title: cost.title,
+            amount: deferredLeft,
+            scheduled: deferredAgreed,
+            paidTowards: deferredAgreed - deferredLeft,
+            due: cost.deferredDue,
+            today: today,
+            payer: cost.payer,
+            payerName: cost.payerName,
+            ownerMoney: cost.ownerMoney,
+            mahr: cost.mahr,
+          ),
+        );
+      }
     }
     for (final source in sources ?? const <_Source>[]) {
       if (source.kind != 'LOAN' || !source.received) continue;
       out.addAll(_loanLines(source));
+    }
+    for (final line in out) {
+      line.horizon = _horizonOf(line.kind, line.due);
     }
     return _byDay(out, (line) => line.due);
   }
@@ -156,7 +212,12 @@ extension _Timeline on _Plan {
     }
 
     for (final line in lines) {
-      if (line.kind != 'DUE' && line.kind != 'UNDATED') continue;
+      // Loans are not wedding dues (D102); the undated deferred mahr is its
+      // own line, after the wedding with no day (D171).
+      if (line.kind == 'LOAN_REPAYMENT' || line.kind == 'LOAN_UNPLANNED') {
+        continue;
+      }
+      if (line.horizon == 'UNDATED_AFTER_WEDDING') continue;
       if (line.due == null) {
         add(undated, line);
       } else if (line.overdue) {
@@ -183,14 +244,19 @@ extension _Timeline on _Plan {
     };
   }
 
-  // ------------------------------------------------------------ D103, D104
+  // ------------------------------------------------- D103, D174 (MODEL R3)
 
   _Step _outflow(_Line line, int order) {
     final late = line.due != null && line.due!.compareTo(today) < 0;
+    final date = line.due == null ? null : (late ? today : line.due);
     return _Step(
       kind: line.kind == 'DUE' ? (line.mahr ? 'MAHR' : 'DUE') : line.kind,
       id: line.id,
-      date: line.due == null ? null : (late ? today : line.due),
+      date: date,
+      // An undated rest at the end of the wedding day (T4); with one
+      // horizon, after every dated line.
+      at: date ?? _cutoff ?? _endOfWalk,
+      stage: date == null ? 2 : 0,
       late: late,
       title: line.title,
       note: line.note,
@@ -203,25 +269,27 @@ extension _Timeline on _Plan {
   _Run _run(int start, List<_Step> lines) {
     final ordered = [...lines]
       ..sort((a, b) {
-        if (a.date == null || b.date == null) {
-          final byNull = (a.date == null ? 1 : 0) - (b.date == null ? 1 : 0);
-          return byNull != 0 ? byNull : a.order - b.order;
-        }
-        final byDay = a.date!.compareTo(b.date!);
+        final byDay = a.at.compareTo(b.at);
         if (byDay != 0) return byDay;
-        final byFlow = (a.inflow ? 1 : 0) - (b.inflow ? 1 : 0);
-        return byFlow != 0 ? byFlow : a.order - b.order;
+        final byStage = a.stage - b.stage;
+        return byStage != 0 ? byStage : a.order - b.order;
       });
     var balance = start;
     _Short? first;
+    var firstGroup = '';
     _Short? deepest;
+    final groupEnd = <String, int>{};
     final steps = <_Step>[];
     for (final line in ordered) {
       balance += line.inflow ? line.amount : -line.amount;
+      final group = '${line.at}|${line.stage}';
+      groupEnd[group] = balance;
       final step = _Step(
         kind: line.kind,
         id: line.id,
         date: line.date,
+        at: line.at,
+        stage: line.stage,
         late: line.late,
         title: line.title,
         note: line.note,
@@ -231,21 +299,50 @@ extension _Timeline on _Plan {
       )..balance = balance;
       steps.add(step);
       if (balance < 0) {
-        final short = _Short(line.date, -balance, line.title, line.id);
-        first ??= short;
+        final short = _Short(
+          line.date,
+          -balance,
+          line.title,
+          line.id,
+          line.kind,
+        );
+        if (first == null) {
+          first = short;
+          firstGroup = group;
+        }
         if (deepest == null || short.amount > deepest.amount) deepest = short;
       }
     }
-    return _Run(steps, first, deepest, balance);
+    // MODEL R3 (U1): the first shortfall is what the money lacks at the end
+    // of that day's payments, not after its first line alone.
+    final firstShort = first;
+    return _Run(
+      steps,
+      firstShort == null
+          ? null
+          : _Short(
+              firstShort.date,
+              -(groupEnd[firstGroup] ?? balance),
+              firstShort.title,
+              firstShort.id,
+              firstShort.kind,
+            ),
+      deepest,
+      balance,
+    );
   }
 
-  Map<String, dynamic>? _coverage(List<_Line> lines, int estimateLeft) {
-    final sources = this.sources;
-    if (sources == null || sources.isEmpty) return null;
+  Map<String, dynamic> _coverage(List<_Line> lines, int cash, int estimates) {
+    final sources = this.sources ?? const <_Source>[];
+    final cutoff = _cutoff;
     var order = 0;
-    final outflows = [
+    final owner = [
       for (final line in lines)
-        if (line.ownerMoney) _outflow(line, order++),
+        if (line.ownerMoney) line,
+    ];
+    final outflows = [
+      for (final line in owner)
+        if (line.horizon != 'UNDATED_AFTER_WEDDING') _outflow(line, order++),
     ];
     final counted = <_Source>[];
     final ignored = <Map<String, dynamic>>[];
@@ -272,6 +369,8 @@ extension _Timeline on _Plan {
           kind: 'PLEDGE',
           id: source.id,
           date: source.expected,
+          at: source.expected!,
+          stage: 1,
           late: false,
           title: source.name,
           note: null,
@@ -282,43 +381,88 @@ extension _Timeline on _Plan {
       );
       if (source.kind == 'LOAN') {
         for (final line in _loanLines(source)) {
+          // Its repayments with a day; one with no day is after the
+          // wedding with no day, in no walk (L3).
+          if (line.kind != 'LOAN_REPAYMENT' || line.due == null) continue;
           pledgeLines.add(_outflow(line, order++));
         }
       }
     }
-    final cash = this.cash ?? _cashHere();
-    final without = _run(cash, outflows);
-    final withPledges = _run(cash, [...outflows, ...pledgeLines]);
-    final total = outflows.fold<int>(0, (sum, line) => sum + line.amount);
+    bool byWedding(_Step line) =>
+        cutoff == null || line.at.compareTo(cutoff) <= 0;
+    final linesA = outflows.where(byWedding).toList();
+    final horizonA = _run(cash, linesA);
+    final horizonB = _run(cash, outflows);
+    final pledgeA = _run(cash, [...linesA, ...pledgeLines.where(byWedding)]);
+    final withEstimates = _run(cash, [
+      ...linesA,
+      if (estimates > 0)
+        _Step(
+          kind: 'UNDATED',
+          id: 'estimates',
+          date: null,
+          at: cutoff ?? _endOfWalk,
+          stage: 2,
+          late: false,
+          title: '',
+          note: null,
+          amount: estimates,
+          inflow: false,
+          order: order++,
+        ),
+    ]);
+
+    int sum(Iterable<_Line> rows) =>
+        rows.fold<int>(0, (total, line) => total + line.amount);
+    final agreements = [
+      for (final line in owner)
+        if (line.sourceId == null) line,
+    ];
+    final owedTotal = sum(agreements);
+    final owedByWedding = sum(
+      agreements.where((line) => line.horizon == 'BY_WEDDING'),
+    );
+    final loanDebt = sum(owner.where((line) => line.sourceId != null));
+    final repaymentByWedding = owner.any(
+      (line) => line.kind == 'LOAN_REPAYMENT' && line.horizon == 'BY_WEDDING',
+    );
+    // MODEL R3: the first condition that holds decides (critique L12).
+    final verdict = owedTotal <= 0 && loanDebt <= 0
+        ? 'NOTHING_DUE'
+        : owedByWedding <= 0 && !repaymentByWedding
+        ? 'NOTHING_DUE_BY_WEDDING'
+        : horizonA.deepest == null
+        ? 'COVERED'
+        : pledgeA.deepest == null
+        ? 'COVERED_IF_PLEDGES'
+        : 'SHORT';
     final dated = [
       for (final line in outflows)
         if (line.date != null) line.date!,
     ]..sort();
-    final verdict = total <= 0
-        ? 'NOTHING_DUE'
-        : without.deepest == null
-        ? 'COVERED'
-        : withPledges.deepest == null
-        ? 'COVERED_IF_PLEDGES'
-        : 'SHORT';
     return {
       'verdict': verdict,
       'cash': _money(cash),
-      'total': _money(total),
-      'undated': _money(
-        outflows
-            .where((line) => line.date == null)
-            .fold<int>(0, (sum, line) => sum + line.amount),
-      ),
+      'total': _money(sum(owner)),
+      'undated': _money(sum(owner.where((line) => line.kind == 'UNDATED'))),
       'lastDate': dated.isEmpty ? null : dated.last,
-      'hasLoan': outflows.any(
+      'hasLoan': owner.any(
         (line) =>
             line.kind == 'LOAN_REPAYMENT' || line.kind == 'LOAN_UNPLANNED',
       ),
-      'withoutPledges': without.toJson(),
-      'withPledges': withPledges.toJson(),
+      'withoutPledges': horizonA.toJson(),
+      'withPledges': pledgeA.toJson(),
+      'afterWedding': horizonB.toJson(),
+      'shortfall': verdict == 'SHORT' || verdict == 'COVERED_IF_PLEDGES'
+          ? _money(horizonA.deficit)
+          : null,
+      'shortfallIfPledges': verdict == 'SHORT' ? _money(pledgeA.deficit) : null,
+      'afterWeddingShortfall': horizonB.deficit > horizonA.deficit
+          ? horizonB.deepest?.toJson()
+          : null,
+      'endBeforeWedding': verdict == 'COVERED' ? _money(horizonA.end) : null,
       'steps': [
-        for (final step in withPledges.steps)
+        for (final step in pledgeA.steps)
           {
             'kind': step.kind,
             'id': step.id,
@@ -342,27 +486,10 @@ extension _Timeline on _Plan {
       ],
       'pledgesIgnored': ignored,
       'estimates': {
-        'left': _money(estimateLeft),
-        'endAfter': _money(withPledges.end - estimateLeft),
+        'left': _money(estimates),
+        'shortfall': _money(withEstimates.deficit),
+        'endAfter': _money(horizonA.end - estimates),
       },
     };
-  }
-
-  /// D104: received − what his money paid − what he repaid; never below zero.
-  int _cashHere() {
-    var received = 0, repaid = 0;
-    for (final source in sources ?? const <_Source>[]) {
-      if (source.received) received += source.amount;
-      if (source.kind == 'LOAN' && source.received) {
-        for (final repayment in source.repayments) {
-          if (repayment.status == 'PAID') repaid += repayment.amount;
-        }
-      }
-    }
-    final paidByOwner = costs
-        .where((cost) => cost.ownerMoney)
-        .fold<int>(0, (sum, cost) => sum + cost.paid);
-    final left = received - paidByOwner - repaid;
-    return left > 0 ? left : 0;
   }
 }

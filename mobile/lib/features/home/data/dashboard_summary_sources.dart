@@ -506,6 +506,7 @@ class LocalDashboardMetrics {
         mahrSettled: draft?.mahr?.settled,
         mahrDueDate: draft?.mahr?.remainingDueDate,
         budgetIncludesMahr: draft?.budgetIncludesMahr,
+        weddingDate: draft?.weddingDate,
       ),
       // Read above for the home's own lists: one read of each, not two.
       costRows: costs,

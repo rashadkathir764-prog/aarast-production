@@ -309,6 +309,12 @@ abstract class AppText {
   /// **'عاد البند إلى اقتراحات الرئيسية.'**
   String get budgetItemTakenBack;
 
+  /// D174 (docs/project/money/MODEL.md R3): the money's verdict NOTHING_DUE_BY_WEDDING: nothing is on the owner before the wedding day, something is after it (the deferred mahr, a loan's repayment). The same words in both forms.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء عليك حتى العرس'**
+  String get moneyNothingDueByWedding;
+
   /// Section title over the provider's account rows: his wedding plan, signing out, deleting the account.
   ///
   /// In ar, this message translates to:

@@ -66,15 +66,18 @@ void main() {
     'coverage': ?coverage,
   };
 
+  // Changed on purpose (D174-3): the shortfall is the money in hand's walk
+  // through the wedding (`withoutPledges`); it was the walk with the
+  // promised money.
   Map<String, dynamic> coverage(String verdict, {String? deepest}) => {
     'verdict': verdict,
     'cash': '2900000',
     'total': '3350000',
-    'withoutPledges': <String, dynamic>{},
-    'withPledges': {
+    'withoutPledges': {
       if (deepest != null)
         'deepest': {'amount': deepest, 'title': 'دفعة القاعة', 'id': 'c-1'},
     },
+    'withPledges': <String, dynamic>{},
   };
 
   MoneyHeadline headline(Map<String, dynamic> json, {bool owner = true}) =>
@@ -119,6 +122,11 @@ void main() {
     expect(
       headline(body(coverage: coverage('NOTHING_DUE'))).verdict,
       MoneyHeadlineVerdict.nothingDue,
+    );
+    // D174 (MODEL R3): nothing before the wedding is not «nothing at all».
+    expect(
+      headline(body(coverage: coverage('NOTHING_DUE_BY_WEDDING'))).verdict,
+      MoneyHeadlineVerdict.nothingDueByWedding,
     );
     final short = headline(
       body(coverage: coverage('SHORT', deepest: '450000')),

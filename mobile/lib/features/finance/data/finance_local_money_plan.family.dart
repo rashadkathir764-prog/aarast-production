@@ -25,7 +25,10 @@ String? _sourcePerson(_Source source) {
 extension _Family on _Plan {
   // ----------------------------------------------------------------- D108
 
-  List<Map<String, dynamic>>? _family() {
+  /// [throughOwner]: per agreement, what the owner answered was money he
+  /// received from them («نفس المال», D174-6): in what they gave, not paid
+  /// again.
+  List<Map<String, dynamic>>? _family(Map<String, int> throughOwner) {
     final sources = this.sources;
     if (sources == null) return null;
     final people = <String, Map<String, dynamic>>{};
@@ -57,7 +60,8 @@ extension _Family on _Plan {
       final named = _contributorKey(cost.payerName) != null;
       final person = personOf(named ? cost.payerName : null, cost.payer);
       person['payer'] ??= cost.payer;
-      person['paid'] = (person['paid'] as int) + cost.paid;
+      person['paid'] =
+          (person['paid'] as int) + cost.paid - (throughOwner[cost.id] ?? 0);
       final left = cost.total - cost.paid;
       if (left > 0) person['left'] = (person['left'] as int) + left;
       person['costsCount'] = (person['costsCount'] as int) + 1;

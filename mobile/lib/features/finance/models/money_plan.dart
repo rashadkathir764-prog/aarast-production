@@ -42,6 +42,7 @@ class MoneyExpected {
     this.mahr = const MoneyExpectedTotals(),
     this.total = '0',
     this.budgetLeft,
+    this.prepLeft,
   });
 
   factory MoneyExpected.fromJson(Map<String, dynamic> json) {
@@ -50,8 +51,14 @@ class MoneyExpected {
       mahr: MoneyExpectedTotals.fromJson(_map(json['mahr'])),
       total: _money(json['total']),
       budgetLeft: _moneyOrNull(json['budgetLeft']),
+      prepLeft: _moneyOrNull(json['prepLeft']),
     );
   }
+
+  /// D170 (MODEL R4): the prep budget less the prep's expected cost, never
+  /// with the mahr; negative: over it. Null without a prep budget (none, or
+  /// the mahr inside it not agreed yet), and from a server before contract 2.
+  final String? prepLeft;
 
   /// The wedding's items: what the budget is compared with (C1).
   final MoneyExpectedTotals wedding;
@@ -72,6 +79,8 @@ class MoneyOutstanding {
     this.owner = '0',
     this.ownerMahr = '0',
     this.others = '0',
+    this.ownerByWedding,
+    this.ownerAfterWedding,
   });
 
   factory MoneyOutstanding.fromJson(Map<String, dynamic> json) {
@@ -80,8 +89,15 @@ class MoneyOutstanding {
       owner: _money(json['owner']),
       ownerMahr: _money(json['ownerMahr']),
       others: _money(json['others']),
+      ownerByWedding: _moneyOrNull(json['ownerByWedding']),
+      ownerAfterWedding: _moneyOrNull(json['ownerAfterWedding']),
     );
   }
+
+  /// D174-1 (MODEL R2): «عليك حتى العرس» and «عليك بعد العرس», the two parts
+  /// of [owner]. Null from a server before contract 2.
+  final String? ownerByWedding;
+  final String? ownerAfterWedding;
 
   /// «باقي على العرس كله».
   final String total;
@@ -96,14 +112,42 @@ class MoneyOutstanding {
   final String others;
 }
 
-enum MoneyObligationKind { due, undated, loanRepayment, loanUnplanned }
+enum MoneyObligationKind {
+  due,
+  undated,
+
+  /// D171: the mahr's deferred part (مؤخّر), its own line.
+  mahrDeferred,
+  loanRepayment,
+  loanUnplanned,
+}
 
 MoneyObligationKind? _obligationKind(Object? value) => switch (value) {
   'DUE' => MoneyObligationKind.due,
   'UNDATED' => MoneyObligationKind.undated,
+  'MAHR_DEFERRED' => MoneyObligationKind.mahrDeferred,
   'LOAN_REPAYMENT' => MoneyObligationKind.loanRepayment,
   'LOAN_UNPLANNED' => MoneyObligationKind.loanUnplanned,
   _ => null,
+};
+
+/// D174-1: which side of the wedding a line falls on.
+enum MoneyHorizon {
+  /// On or before the wedding day (a late line counts today), or an
+  /// agreement's undated rest.
+  byWedding,
+  afterWedding,
+
+  /// After the wedding with no day (the undated deferred mahr, a loan with
+  /// no repayment plan): in no walk, said as a line of its own.
+  undatedAfterWedding,
+}
+
+MoneyHorizon _horizon(Object? value) => switch (value) {
+  'AFTER_WEDDING' => MoneyHorizon.afterWedding,
+  'UNDATED_AFTER_WEDDING' => MoneyHorizon.undatedAfterWedding,
+  // A server before contract 2 has one horizon.
+  _ => MoneyHorizon.byWedding,
 };
 
 /// D102, D106: one thing still to pay.
@@ -127,6 +171,7 @@ class MoneyObligation {
     this.payerName,
     this.ownerMoney = true,
     this.mahr = false,
+    this.horizon = MoneyHorizon.byWedding,
   });
 
   static MoneyObligation? fromJson(Map<String, dynamic> json) {
@@ -152,10 +197,14 @@ class MoneyObligation {
       payerName: _string(json['payerName']),
       ownerMoney: json['ownerMoney'] != false,
       mahr: json['mahr'] == true,
+      horizon: _horizon(json['horizon']),
     );
   }
 
   final MoneyObligationKind kind;
+
+  /// D174-1: by the wedding, after it, or after it with no day.
+  final MoneyHorizon horizon;
 
   /// The date ([MoneyObligationKind.due]), the agreement (undated), the
   /// repayment, or the loan (its part with no plan).
@@ -237,10 +286,19 @@ class MoneyDuesByMonth {
   final MoneyBucket undated;
 }
 
-enum MoneyCoverageVerdict { nothingDue, covered, coveredIfPledges, short }
+enum MoneyCoverageVerdict {
+  nothingDue,
+
+  /// D174 (MODEL R3): nothing on him before the wedding, something after it.
+  nothingDueByWedding,
+  covered,
+  coveredIfPledges,
+  short,
+}
 
 MoneyCoverageVerdict? _verdict(Object? value) => switch (value) {
   'NOTHING_DUE' => MoneyCoverageVerdict.nothingDue,
+  'NOTHING_DUE_BY_WEDDING' => MoneyCoverageVerdict.nothingDueByWedding,
   'COVERED' => MoneyCoverageVerdict.covered,
   'COVERED_IF_PLEDGES' => MoneyCoverageVerdict.coveredIfPledges,
   'SHORT' => MoneyCoverageVerdict.short,
@@ -253,6 +311,7 @@ class MoneyCoverageShort {
     required this.title,
     required this.id,
     this.date,
+    this.kind,
   });
 
   static MoneyCoverageShort? fromJson(Object? value) {
@@ -263,6 +322,7 @@ class MoneyCoverageShort {
       title: json['title']?.toString() ?? '',
       id: json['id']?.toString() ?? '',
       date: planDayFromJson(json['date']),
+      kind: _stepKind(json['kind']),
     );
   }
 
@@ -270,8 +330,12 @@ class MoneyCoverageShort {
   final String title;
   final String id;
 
-  /// Null: an undated line (counted last).
+  /// Null: an agreement's undated rest, «قبل العرس» (D174, MODEL R3).
   final DateTime? date;
+
+  /// What the line is (a payment, the deferred mahr, a loan's repayment);
+  /// null from a server before contract 2.
+  final MoneyCoverageStepKind? kind;
 }
 
 class MoneyCoverageRun {
@@ -299,6 +363,9 @@ enum MoneyCoverageStepKind {
   due,
   mahr,
   undated,
+
+  /// D171: the mahr's deferred part on its day.
+  mahrDeferred,
   loanRepayment,
   loanUnplanned,
   pledge,
@@ -308,6 +375,7 @@ MoneyCoverageStepKind? _stepKind(Object? value) => switch (value) {
   'DUE' => MoneyCoverageStepKind.due,
   'MAHR' => MoneyCoverageStepKind.mahr,
   'UNDATED' => MoneyCoverageStepKind.undated,
+  'MAHR_DEFERRED' => MoneyCoverageStepKind.mahrDeferred,
   'LOAN_REPAYMENT' => MoneyCoverageStepKind.loanRepayment,
   'LOAN_UNPLANNED' => MoneyCoverageStepKind.loanUnplanned,
   'PLEDGE' => MoneyCoverageStepKind.pledge,
@@ -403,10 +471,15 @@ class MoneyCoverage {
     this.hasLoan = false,
     this.withoutPledges = const MoneyCoverageRun(),
     this.withPledges = const MoneyCoverageRun(),
+    this.afterWedding = const MoneyCoverageRun(),
+    this.shortfallIfPledges,
+    this.afterWeddingShortfall,
+    this.endBeforeWedding,
     this.steps = const [],
     this.pledgesCounted = const [],
     this.pledgesIgnored = const [],
     this.estimatesLeft = '0',
+    this.shortfallIfEstimates = '0',
     this.endAfterEstimates = '0',
   });
 
@@ -425,6 +498,12 @@ class MoneyCoverage {
       hasLoan: json['hasLoan'] == true,
       withoutPledges: MoneyCoverageRun.fromJson(_map(json['withoutPledges'])),
       withPledges: MoneyCoverageRun.fromJson(_map(json['withPledges'])),
+      afterWedding: MoneyCoverageRun.fromJson(_map(json['afterWedding'])),
+      shortfallIfPledges: _moneyOrNull(json['shortfallIfPledges']),
+      afterWeddingShortfall: MoneyCoverageShort.fromJson(
+        json['afterWeddingShortfall'],
+      ),
+      endBeforeWedding: _moneyOrNull(json['endBeforeWedding']),
       steps: [
         for (final step in _listOfMaps(json['steps']))
           ?MoneyCoverageStep.fromJson(step),
@@ -438,6 +517,7 @@ class MoneyCoverage {
           MoneyCoveragePledge.fromJson(pledge),
       ],
       estimatesLeft: _money(estimates['left']),
+      shortfallIfEstimates: _money(estimates['shortfall']),
       endAfterEstimates: _money(estimates['endAfter']),
     );
   }
@@ -450,26 +530,54 @@ class MoneyCoverage {
   /// Everything on him: his share, the mahr with it, his loans.
   final String total;
 
-  /// Of [total], what has no day (counted last).
+  /// His agreements' undated rest, taken at the end of the wedding day.
   final String undated;
   final DateTime? lastDate;
   final bool hasLoan;
+
+  /// D174-1: the money in hand through the wedding day (horizon A); its
+  /// first shortfall is «أول نقص» and what the money lacks at the end of
+  /// that day.
   final MoneyCoverageRun withoutPledges;
+
+  /// Horizon A with the promised money that has a day still to come.
   final MoneyCoverageRun withPledges;
 
-  /// D103 (backend `coverageShortfall`): what is missing, said only with the
-  /// verdict that the money falls short. A promised loan's own repayment can
-  /// dip [withPledges] while the money in hand covers everything (RA-BE-115).
-  MoneyCoverageShort? get shortfall =>
-      verdict == MoneyCoverageVerdict.short ? withPledges.deepest : null;
+  /// Horizon B: the money in hand on through the lines after the wedding.
+  final MoneyCoverageRun afterWedding;
 
-  /// «كيف حسبناها؟»: the account with the promised money that counts.
+  /// D174-3 (backend `coverageShortfall`): «ينقصك», what the money in hand
+  /// lacks by the wedding, said with SHORT and COVERED_IF_PLEDGES; the
+  /// promised money is a condition ([shortfallIfPledges]), never in it.
+  MoneyCoverageShort? get shortfall =>
+      verdict == MoneyCoverageVerdict.short ||
+          verdict == MoneyCoverageVerdict.coveredIfPledges
+      // A server before contract 2 may send the short walk only with the
+      // promised money.
+      ? withoutPledges.deepest ?? withPledges.deepest
+      : null;
+
+  /// With SHORT: what it would lack if the promised money came on its day.
+  final String? shortfallIfPledges;
+
+  /// «وبعد العرس يصير النقص»: the deepest point after the wedding when it
+  /// is deeper than before it (cumulative), with its day and line.
+  final MoneyCoverageShort? afterWeddingShortfall;
+
+  /// «يبقى معك بعد آخر دفعة قبل العرس»: with COVERED only.
+  final String? endBeforeWedding;
+
+  /// «كيف حسبناها؟»: the account through the wedding with the promised
+  /// money that counts.
   final List<MoneyCoverageStep> steps;
   final List<MoneyCoveragePledge> pledgesCounted;
   final List<MoneyCoveragePledge> pledgesIgnored;
 
-  /// The estimates' «if»: still expected, and what would be left after them.
+  /// The estimates' «if» (MODEL R3): the wedding items' estimates still
+  /// expected (X), what the money in hand would lack by the wedding if they
+  /// were agreed (Z), and what would be left after them.
   final String estimatesLeft;
+  final String shortfallIfEstimates;
   final String endAfterEstimates;
 }
 

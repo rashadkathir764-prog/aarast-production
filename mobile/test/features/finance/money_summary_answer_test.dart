@@ -384,11 +384,16 @@ void main() {
           findsNothing,
         );
         final cover = await _coverText(tester);
-        // D103: what is missing is the deepest fall (950,000), the home's
-        // shortfall, said from its first day; never the first day's 150,000.
-        expect(cover, contains('ينقصك 950,000'));
+        // D103: what is missing is the deepest fall, the home's shortfall,
+        // said from its first day; never the first day's own amount.
+        // Changed on purpose (D174-3): from the money in hand alone, the
+        // father's promise apart: 900 → 600 (late) → 100 (day 12) → −250
+        // (the photographer, day 25, the first day short) → −450 → −650 (the
+        // repayments) → −1,450 (the mahr, undated, before the wedding). It
+        // was 950,000 from the loan's day, the promise counted.
+        expect(cover, contains('ينقصك 1,450,000'));
         expect(cover, contains('يبدأ'));
-        expect(cover, contains('(سلفة من خالي)'));
+        expect(cover, contains('(المصور)'));
         // The verdict itself (the card), not the sheet's list of payments.
         expect(
           tester
@@ -400,7 +405,7 @@ void main() {
               )
               .map((text) => text.data ?? '')
               .join(' '),
-          isNot(contains('150,000')),
+          isNot(contains('250,000')),
         );
         expect(cover, contains('معك 900,000'));
         expect(cover, contains('800,000'));
@@ -408,8 +413,8 @@ void main() {
         final provider = tester
             .element(find.byType(MoneyOverviewScreen))
             .read<FinanceProvider>();
-        // The home's figure is the same 950,000.
-        expect(moneyValue(provider.summary.funding?.shortfall), 950000);
+        // The home's figure is the same 1,450,000.
+        expect(moneyValue(provider.summary.funding?.shortfall), 1450000);
         expect(tester.takeException(), isNull);
       },
     );
@@ -559,10 +564,7 @@ void main() {
       // expected cost (estimates are in it).
       final cost = find.byKey(const ValueKey('money-whole-cost'));
       expect(
-        find.descendant(
-          of: cost,
-          matching: find.textContaining('2,550,000'),
-        ),
+        find.descendant(of: cost, matching: find.textContaining('2,550,000')),
         findsOneWidget,
       );
 
@@ -636,9 +638,11 @@ void main() {
       );
     });
 
-    // D103, D105: the verdict «يكفي ... ويبقى» is the money in hand alone;
-    // the estimates' «if» counts the dated promise too, and says so.
-    testWidgets('the estimates\' «if» names the promise it counts', (
+    // D103, D105: the verdict «يكفي ... ويبقى» is the money in hand alone.
+    // Changed on purpose (D174, MODEL R3): so is the estimates' «if» (Z), as
+    // «ينقصك» is; the promise is no part of it (it read «يبقى معك 400,000 إن
+    // وصل أبوي في موعده» and «ينقصك 100,000 حتى إن وصل أبوي»).
+    testWidgets('the estimates\' «if» is the money in hand\'s, as «ينقصك» is', (
       tester,
     ) async {
       // Cash 1,100,000 (1,500,000 − 400,000 paid); 800,000 due on day 12
@@ -685,27 +689,26 @@ void main() {
               ),
             )
             .map((text) => text.data ?? '')
-            .firstWhere((data) => data.contains('إن وصل'));
+            .firstWhere((data) => data.contains('بتقديراتك'));
         Navigator.of(tester.element(find.byType(JourneySheetBody))).pop();
         await tester.pumpAndSettle();
         return line;
       }
 
-      // The photographer at 500,000: 900,000 − 500,000.
+      // The photographer at 500,000: 300,000 − 500,000 by the wedding.
       await _open(tester, (await tester.runAsync(() => plan('500000')))!);
       // The card says «يكفي»; «ويبقى 300,000» is the sentence in «كيف
       // حسبناها؟» (Rashad, 2026-11-17).
       expect(find.text('يكفي'), findsOneWidget);
       var words = await ifLine();
-      expect(words, contains('يبقى معك 400,000'));
-      expect(words, contains('إن وصل أبوي ('));
-      expect(words, contains('في موعده'));
+      expect(words, contains('ينقصك 200,000'));
+      expect(words, isNot(contains('إن وصل')));
 
-      // At 1,000,000: short by 100,000 even with the promise.
-      await _open(tester, (await tester.runAsync(() => plan('1000000')))!);
+      // At 150,000 it fits: 300,000 − 150,000.
+      await _open(tester, (await tester.runAsync(() => plan('150000')))!);
       words = await ifLine();
-      expect(words, contains('ينقصك 100,000'));
-      expect(words, contains('حتى إن وصل أبوي ('));
+      expect(words, contains('يبقى معك 150,000'));
+      expect(words, isNot(contains('إن وصل')));
     });
 
     // RA-BE-115: the money in hand covers everything, so no «ينقصك» is

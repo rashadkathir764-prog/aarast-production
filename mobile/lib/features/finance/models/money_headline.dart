@@ -14,6 +14,10 @@ enum MoneyHeadlineVerdict {
   /// Nothing left on the owner.
   nothingDue,
 
+  /// D174 (MODEL R3): nothing on the owner before the wedding, something
+  /// after it.
+  nothingDueByWedding,
+
   /// The money in hand pays everything on its day, promised money apart.
   covered,
 
@@ -73,7 +77,8 @@ class MoneyHeadline {
 
   final MoneyHeadlineVerdict verdict;
 
-  /// The shortfall (`coverage.withPledges.deepest`) when [verdict] is short.
+  /// The shortfall when [verdict] is short: D174-3, what the money in hand
+  /// lacks by the wedding (`coverage.shortfall`).
   final num? shortBy;
 
   /// The bar's one meaning: paid (`costs.paid`) of agreed (`costs.total`).
@@ -113,14 +118,15 @@ MoneyHeadline moneyHeadline(
   final verdict = switch (coverage?.verdict) {
     null => MoneyHeadlineVerdict.unknown,
     MoneyCoverageVerdict.nothingDue => MoneyHeadlineVerdict.nothingDue,
+    MoneyCoverageVerdict.nothingDueByWedding =>
+      MoneyHeadlineVerdict.nothingDueByWedding,
     MoneyCoverageVerdict.covered => MoneyHeadlineVerdict.covered,
     MoneyCoverageVerdict.coveredIfPledges =>
       MoneyHeadlineVerdict.coveredIfPledges,
     MoneyCoverageVerdict.short => MoneyHeadlineVerdict.short,
   };
-  final shortest = coverage == null
-      ? null
-      : (coverage.withPledges.deepest ?? coverage.withPledges.firstShort);
+  // D174-3: the money in hand's, by the wedding.
+  final shortest = coverage?.shortfall;
   final budgetTotal = summary.budget.total == null
       ? null
       : moneyValue(summary.budget.total);

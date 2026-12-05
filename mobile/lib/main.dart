@@ -319,6 +319,7 @@ Future<void> _bootstrapApplication(ObservabilityConfig observability) async {
         mahrSettled: draft.mahr?.settled,
         mahrDueDate: draft.mahr?.remainingDueDate,
         budgetIncludesMahr: draft.budgetIncludesMahr,
+        weddingDate: draft.weddingDate,
       );
     },
   );

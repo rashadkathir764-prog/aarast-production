@@ -26,6 +26,7 @@ class MoneySummary {
     this.coverage,
     this.family,
     this.bookingFellThrough = const [],
+    this.duplicateSuspects = const [],
   });
 
   factory MoneySummary.empty(String planId, {String currency = 'YER'}) {
@@ -85,6 +86,10 @@ class MoneySummary {
       bookingFellThrough: [
         for (final item in _listOfMaps(json['bookingFellThrough']))
           ?MoneyBookingFellThrough.fromJson(item),
+      ],
+      duplicateSuspects: [
+        for (final item in _listOfMaps(json['duplicateSuspects']))
+          ?MoneyDuplicateSuspect.fromJson(item),
       ],
     );
   }
@@ -150,6 +155,10 @@ class MoneySummary {
   /// declined or cancelled. They stay in «اتفقت على»; «يحتاج انتباهك» names
   /// them with «احذف البند؟». Empty from an older server.
   final List<MoneyBookingFellThrough> bookingFellThrough;
+
+  /// D174-6 (MODEL R8): «قد يكون مكررًا» until the owner answers «نفس المال؟».
+  /// Empty for anyone else, and from a server before contract 2.
+  final List<MoneyDuplicateSuspect> duplicateSuspects;
 
   /// The groom's mahr item (outside the budget), if the plan has one.
   MoneyCategorySummary? get mahrCategory =>
@@ -223,6 +232,31 @@ class MoneySummary {
   }
 }
 
+/// D174-6 (MODEL R8): money he recorded as received from the family and a
+/// payment someone else made for him, of one amount within three days.
+class MoneyDuplicateSuspect {
+  const MoneyDuplicateSuspect({
+    required this.sourceId,
+    required this.paymentId,
+    required this.amount,
+  });
+
+  static MoneyDuplicateSuspect? fromJson(Map<String, dynamic> json) {
+    final sourceId = json['sourceId']?.toString() ?? '';
+    final paymentId = json['paymentId']?.toString() ?? '';
+    if (sourceId.isEmpty || paymentId.isEmpty) return null;
+    return MoneyDuplicateSuspect(
+      sourceId: sourceId,
+      paymentId: paymentId,
+      amount: json['amount']?.toString() ?? '0',
+    );
+  }
+
+  final String sourceId;
+  final String paymentId;
+  final String amount;
+}
+
 /// RA-BE-138: one agreement whose booking fell through, as the server names it.
 class MoneyBookingFellThrough {
   const MoneyBookingFellThrough({
@@ -254,10 +288,13 @@ class MoneyFundingSummary {
     this.pledged = '0',
     this.spent = '0',
     this.availableCash = '0',
+    this.unrecordedSpend = '0',
     this.shortfall,
     this.loanTotal = '0',
     this.loanRepaid = '0',
     this.loanOutstanding = '0',
+    this.loanDebt = '0',
+    this.loanUnplanned = const [],
     this.overdueLoanRepayments = 0,
     this.overduePledges = 0,
     this.sourcesCount = 0,
@@ -270,6 +307,15 @@ class MoneyFundingSummary {
       pledged: json['pledged']?.toString() ?? '0',
       spent: json['spent']?.toString() ?? '0',
       availableCash: json['availableCash']?.toString() ?? '0',
+      unrecordedSpend: json['unrecordedSpend']?.toString() ?? '0',
+      loanDebt: json['loanDebt']?.toString() ?? '0',
+      loanUnplanned: [
+        for (final loan in _listOfMaps(json['loanUnplanned']))
+          (
+            sourceId: loan['sourceId']?.toString() ?? '',
+            amount: loan['amount']?.toString() ?? '0',
+          ),
+      ],
       shortfall: _nullableString(json['shortfall']),
       loanTotal: json['loanTotal']?.toString() ?? '0',
       loanRepaid: json['loanRepaid']?.toString() ?? '0',
@@ -291,14 +337,24 @@ class MoneyFundingSummary {
   /// plus in hand.
   final String spent;
 
-  /// «معك» (D104): received, less what the owner's own money paid, less
-  /// what he repaid on loans; never below zero. What someone else paid for
-  /// the owner never left the owner's hands (D59).
+  /// «معك» (D104, MODEL R1): received, less what the owner's own money paid
+  /// (on agreements cancelled since too), less what he repaid on loans;
+  /// never below zero. What someone else paid for the owner never left the
+  /// owner's hands (D59), unless he answered «نفس المال» (D174-6).
   final String availableCash;
 
-  /// D103: what is needed beyond his money (and promised money with a day
-  /// to come) for everything on him to be paid on its day; null when it is.
+  /// MODEL R1: «سجّلت دفعات أكثر مما وصلك بـ», what «معك» would be below 0.
+  final String unrecordedSpend;
+
+  /// D174-3 (contract 2): what the money in hand lacks by the wedding day,
+  /// promised money apart; null when it covers.
   final String? shortfall;
+
+  /// MODEL R2, R7: «سُلف تردّها»: planned repayments and what has no plan.
+  final String loanDebt;
+
+  /// R7: «بلا مواعيد سداد», loan by loan (in no walk).
+  final List<({String sourceId, String amount})> loanUnplanned;
   final String loanTotal;
 
   /// What he repaid on loans (it left his hands, D104).
@@ -334,6 +390,8 @@ class MoneyMahrSummary {
     required this.remaining,
     this.nextDueAt,
     this.complete = false,
+    this.deferredAmount,
+    this.deferredDueDate,
   });
 
   /// The mahr as the server sends it, or null when it does not say whose
@@ -355,8 +413,20 @@ class MoneyMahrSummary {
       // A day, read as the server keeps it (Sana'a).
       nextDueAt: planDayFromJson(json['nextDueAt']),
       complete: json['complete'] == true,
+      deferredAmount: json['deferred'] is Map
+          ? _nullableString((json['deferred'] as Map)['amount'])
+          : null,
+      deferredDueDate: json['deferred'] is Map
+          ? planDayFromJson((json['deferred'] as Map)['dueDate'])
+          : null,
     );
   }
+
+  /// D171, D174-2: the groom's deferred part (مؤخّر) as agreed, and its one
+  /// day (null: none set). Null without one, on the bride's side, and from
+  /// a server before contract 2.
+  final String? deferredAmount;
+  final DateTime? deferredDueDate;
 
   /// The groom pays it to the bride's family; the bride receives it.
   final MahrSide side;
@@ -423,12 +493,16 @@ class MoneyBudgetSummary {
     this.count = 0,
     this.remaining,
     this.includesMahr = false,
+    this.prepBudget,
+    this.marriageBudget,
   });
 
   factory MoneyBudgetSummary.fromJson(Map<String, dynamic> json) {
     return MoneyBudgetSummary(
       // D114: a server before it does not send it: the mahr is outside.
       includesMahr: json['includesMahr'] == true,
+      prepBudget: _nullableString(json['prepBudget']),
+      marriageBudget: _nullableString(json['marriageBudget']),
       total: _nullableString(json['total'] ?? json['amount']),
       allocated: json['allocated']?.toString() ?? '0',
       unallocated: _nullableString(json['unallocated']),
@@ -443,6 +517,15 @@ class MoneyBudgetSummary {
   }
 
   final String? total;
+
+  /// D170 (MODEL R4): «ميزانية التجهيزات», never with the mahr; null without
+  /// a budget, while the mahr inside it is not agreed, and from a server
+  /// before contract 2.
+  final String? prepBudget;
+
+  /// «ميزانية الزواج»: the prep budget and the mahr; null while either is
+  /// unknown.
+  final String? marriageBudget;
 
   /// D114: the groom counts the mahr inside the budget, so [confirmedCost],
   /// [paid], [outstanding], [remaining] and [unallocated] hold it. False on
@@ -480,6 +563,7 @@ class MoneyCostsSummary {
     this.paid = '0',
     this.paidByOwner = '0',
     this.paidByOthers = '0',
+    this.paidOnCancelled = '0',
     this.outstanding = '0',
     this.count = 0,
   });
@@ -490,10 +574,15 @@ class MoneyCostsSummary {
       paid: json['paid']?.toString() ?? '0',
       paidByOwner: json['paidByOwner']?.toString() ?? '0',
       paidByOthers: json['paidByOthers']?.toString() ?? '0',
+      paidOnCancelled: json['paidOnCancelled']?.toString() ?? '0',
       outstanding: json['outstanding']?.toString() ?? '0',
       count: intOrNull(json['count']) ?? 0,
     );
   }
+
+  /// MODEL R1: «منها على اتفاق ملغى», what his money paid on agreements
+  /// cancelled since.
+  final String paidOnCancelled;
 
   final String total;
 

@@ -87,7 +87,9 @@ void main() {
         verdict: MoneyCoverageVerdict.short,
         cash: '200',
         total: '1500',
-        withPledges: MoneyCoverageRun(
+        // Changed on purpose (D174-3): «ينقصك» is the money in hand's walk
+        // through the wedding; it was the walk with the promised money.
+        withoutPledges: MoneyCoverageRun(
           firstShort: MoneyCoverageShort(
             amount: '400',
             title: 'فستان الزفة',

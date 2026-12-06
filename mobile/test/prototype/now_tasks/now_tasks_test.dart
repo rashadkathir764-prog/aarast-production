@@ -243,6 +243,18 @@ void main() {
     );
   });
 
+  // The widest common phone: nothing stretched or left floating.
+  testWidgets('t02 tasks active at 420', (tester) async {
+    await _shot(
+      tester,
+      't02_tasks_active_420',
+      const TaskTimelineScreen(weddingPlanId: _plan),
+      await _provider(_activeTasks),
+      h: 1900,
+      w: 420,
+    );
+  });
+
   testWidgets('t03 tasks done shown', (tester) async {
     await _shot(
       tester,

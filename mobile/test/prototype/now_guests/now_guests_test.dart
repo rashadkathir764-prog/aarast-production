@@ -289,6 +289,11 @@ void main() {
     );
   });
 
+  // The widest common phone: nothing stretched or left floating.
+  testWidgets('guests list at 420', (tester) async {
+    await _shot(tester, 'guests_list_420', guests: _guests, h: 1900, w: 420);
+  });
+
   testWidgets('guest details at 320 and text 1.3', (tester) async {
     await _shot(
       tester,

@@ -209,6 +209,11 @@ void main() {
     'm01 overview at 320 and text 1.3',
     (t) => _shot(t, 'm01_overview_320_13', _m, h: 2200, w: 320, text: 1.3),
   );
+  // The widest common phone: nothing stretched or left floating.
+  testWidgets(
+    'm01 overview at 420',
+    (t) => _shot(t, 'm01_overview_420', _m, h: 1700, w: 420),
+  );
   testWidgets(
     'm07 budget at 320 and text 1.3',
     (t) =>

@@ -673,6 +673,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // The widest common phone: nothing stretched or left floating.
+  testWidgets('home active at 420', (tester) async {
+    await _shot(
+      tester,
+      'home_active_420',
+      shell(
+        dash(
+          _active,
+          now,
+          events: weekEvents,
+          assistant: PlanAssistantEntry(
+            weddingPlanId: _planId,
+            api: _FakeAssistantApi(),
+          ),
+        ),
+        stage: 'التخطيط',
+      ),
+      h: 1000,
+      w: 420,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('home week at 320 and text 1.3', (tester) async {
     await _shot(
       tester,

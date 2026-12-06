@@ -61,7 +61,8 @@ class _StartStep extends StatelessWidget {
             ),
             const SizedBox(height: AarastV3Space.x2),
             Text(
-              'عرسك من أول ريال إلى آخر دفعة',
+              // Its one break is between its halves («دفعة» fell alone).
+              'عرسك من أول ريال إلى آخر دفعة',
               textAlign: TextAlign.center,
               style: JourneyType.of(
                 JourneyType.lead,

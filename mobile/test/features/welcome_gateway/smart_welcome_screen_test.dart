@@ -497,7 +497,7 @@ void main() {
     await _tap(tester, 'التالي');
     expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
     await _tap(tester, 'لم نتفق بعد');
-    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
   });
 
   testWidgets('a05 «أكمل بدون ميزانية» goes on at once without a total', (
@@ -707,7 +707,7 @@ void main() {
       await tester.tap(find.widgetWithText(JourneyButton, 'التالي'));
       await tester.pumpAndSettle();
       // Still on the step, the choice brought into view.
-      expect(find.text('خطتك جاهزة يا محمد'), findsNothing);
+      expect(find.text('خطتك جاهزة يا محمد'), findsNothing);
       expect(find.byKey(const ValueKey('mahr-total')), findsOneWidget);
       expect(shown(), isTrue);
       tester.view.resetViewInsets();
@@ -716,7 +716,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(JourneyButton, 'التالي'));
       await tester.pumpAndSettle();
-      expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+      expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
       await _tap(tester, 'افتح خطتك');
       expect(plans.request!.budgetIncludesMahr, isNull);
     });
@@ -733,7 +733,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(JourneyButton, 'التالي'));
       await tester.pumpAndSettle();
-      expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+      expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
     });
 
     testWidgets('a bride is never asked', (tester) async {
@@ -968,7 +968,7 @@ void main() {
     final storage = await _pump(tester, finance: finance);
     await _answerUpToReady(tester);
 
-    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
     expect(find.text(facts('عرس محمد · صنعاء')), findsOneWidget);
     expect(find.text(facts('الميزانية 7,000,000')), findsOneWidget);
     expect(find.textContaining('بندًا لعرسك'), findsOneWidget);
@@ -1079,7 +1079,7 @@ void main() {
     // Pushed over «جاهزة»: back returns to it with every answer.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
   });
 
   testWidgets('signed in, «افتح خطتي» creates the plan on the server', (
@@ -1189,7 +1189,7 @@ void main() {
     await _pump(tester, signedInPlans: plans);
     await _answerUpToReady(tester);
     await _tap(tester, 'افتح خطتك');
-    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
     expect(find.text('تعذر إنشاء خطتك.'), findsOneWidget);
 
     // RA-BE-71: trying the same plan again is the same plan to the server.
@@ -1296,7 +1296,7 @@ void main() {
     expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _tap(tester, 'لم نتفق بعد');
-    expect(find.text('خطتك جاهزة يا عبدالرحمن'), findsOneWidget);
+    expect(find.text('خطتك جاهزة يا عبدالرحمن'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -49,10 +49,12 @@ Future<void> _shot(
   String name,
   Widget home, {
   double h = 844,
+  double w = 390,
+  double text = 1,
   List<SingleChildWidget> providers = const [],
   Future<void> Function()? act,
 }) async {
-  tester.view.physicalSize = Size(390 * 2, h * 2);
+  tester.view.physicalSize = Size(w * 2, h * 2);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   final app = MaterialApp(
@@ -62,7 +64,10 @@ Future<void> _shot(
     supportedLocales: const [Locale('ar')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: MediaQuery(
-      data: const MediaQueryData(disableAnimations: true),
+      data: MediaQueryData(
+        disableAnimations: true,
+        textScaler: TextScaler.linear(text),
+      ),
       child: home,
     ),
   );
@@ -74,6 +79,7 @@ Future<void> _shot(
   await decodeSignInMarks(tester);
   if (act != null) await act();
   await tester.pump(const Duration(seconds: 1));
+  expect(tester.takeException(), isNull, reason: name);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('out/$name.png'),
@@ -331,10 +337,69 @@ void main() {
       providers: await gateway(),
       act: () async {
         await toReadyAs(tester, persona: 'persona-groom', name: 'سامي');
-        expect(find.text('خطتك جاهزة يا سامي'), findsOneWidget);
+        expect(find.text('خطتك جاهزة يا سامي'), findsOneWidget);
         expect(find.byKey(const ValueKey('ready-save')), findsOneWidget);
         expect(find.byKey(const ValueKey('ready-later')), findsOneWidget);
       },
+    );
+  });
+
+  // The narrowest phone with large text: nothing cut, nothing crowded.
+  testWidgets('n02 path at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'n02_path_320_13',
+      const SmartWelcomeScreen(),
+      h: 1000,
+      w: 320,
+      text: 1.3,
+      providers: await gateway(),
+    );
+  });
+
+  testWidgets('n04 setup at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'n04_setup_320_13',
+      const SmartWelcomeScreen(),
+      h: 1200,
+      w: 320,
+      text: 1.3,
+      providers: await gateway(),
+      act: () async {
+        await tester.tap(find.byKey(const ValueKey('door-plan')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('persona-groom')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('التالي'));
+        await tester.pumpAndSettle();
+      },
+    );
+  });
+
+  testWidgets('n04b budget at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'n04b_budget_320_13',
+      const SmartWelcomeScreen(),
+      h: 1200,
+      w: 320,
+      text: 1.3,
+      providers: await gateway(),
+      act: () => toBudget(tester),
+    );
+  });
+
+  testWidgets('n04d ready groom at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'n04d_ready_groom_320_13',
+      const SmartWelcomeScreen(),
+      h: 1200,
+      w: 320,
+      text: 1.3,
+      providers: await gateway(),
+      act: () => toReadyAs(tester, persona: 'persona-groom', name: 'سامي'),
     );
   });
 
@@ -347,7 +412,7 @@ void main() {
       providers: await gateway(),
       act: () async {
         await toReadyAs(tester, persona: 'persona-bride', name: 'سلمى');
-        expect(find.text('خطتك جاهزة يا سلمى'), findsOneWidget);
+        expect(find.text('خطتك جاهزة يا سلمى'), findsOneWidget);
         expect(find.byKey(const ValueKey('ready-save')), findsOneWidget);
         expect(find.byKey(const ValueKey('ready-later')), findsOneWidget);
       },

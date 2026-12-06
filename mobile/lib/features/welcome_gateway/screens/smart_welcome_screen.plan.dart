@@ -139,8 +139,10 @@ class _NameDateStep extends StatelessWidget {
               // than push the row past the screen.
               Flexible(
                 child: Text(
-                  '${arabicMonthName(months.first.month)} ${months.first.year}'
-                  ' – ${arabicMonthName(last.month)} ${last.year}',
+                  // It breaks at the dash, never between a month and its
+                  // year.
+                  '${arabicMonthName(months.first.month)} ${months.first.year}'
+                  ' – ${arabicMonthName(last.month)} ${last.year}',
                   textAlign: TextAlign.end,
                   style: JourneyType.of(
                     JourneyType.small,
@@ -259,6 +261,8 @@ class _MonthTile extends StatelessWidget {
     final last = HijriDate.fromGregorian(
       DateTime(month.year, month.month + 1, 0),
     );
+    // Its months are not bound with a no-break space: at 320 and text 1.3 a
+    // bound «جمادى الأولى» is wider than its tile and breaks inside a word.
     final hijri = first == null || last == null
         ? ''
         : first.month == last.month
@@ -663,7 +667,8 @@ class _ReadyStep extends StatelessWidget {
                       Semantics(
                         header: true,
                         child: Text(
-                          'خطتك جاهزة يا $name',
+                          // «يا» goes down with the name, never ends a line.
+                          'خطتك جاهزة يا $name',
                           style: JourneyType.of(
                             JourneyType.hero,
                             weight: JourneyType.bold,

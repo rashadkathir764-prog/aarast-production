@@ -194,7 +194,8 @@ class _SplashScreenState extends State<SplashScreen>
                                   top: AarastV3Space.x3,
                                 ),
                                 child: Text(
-                                  'عرسك من أول ريال إلى آخر دفعة',
+                                  // Its one break is between its halves.
+                                  'عرسك من أول ريال إلى آخر دفعة',
                                   textAlign: TextAlign.center,
                                   style: JourneyType.of(
                                     JourneyType.lead,

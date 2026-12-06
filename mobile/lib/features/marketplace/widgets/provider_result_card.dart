@@ -505,9 +505,11 @@ class ProviderShelfCard extends StatelessWidget {
 /// The words' inset inside a boxed card.
 const _boxedCardInsets = EdgeInsets.all(AarastV3Space.x3);
 
-/// A shelf card's width: [_shelfCardShare] of the screen.
-double providerShelfCardWidth(BuildContext context) =>
-    MediaQuery.sizeOf(context).width * _shelfCardShare;
+/// A shelf card's width: [_shelfCardShare] of the shelf's width.
+/// [available] is the width the shelf is given, not the window's: in split
+/// screen, or a window wider than the app's surface, the window's width
+/// made one card wider than the shelf itself.
+double providerShelfCardWidth(double available) => available * _shelfCardShare;
 
 /// A card's height at [width]: its picture at [ratio], the gap (or the
 /// box's insets), the lines. Every card of a shelf or of the favourites'
@@ -687,11 +689,12 @@ double providerRowHeight(BuildContext context, {bool withPlace = true}) =>
 /// [facts] at its width.
 double providerShelfCardHeight(
   BuildContext context, {
+  required double available,
   bool withPlace = true,
   Iterable<ProviderCardFacts>? facts,
 }) => providerCardHeight(
   context,
-  width: providerShelfCardWidth(context),
+  width: providerShelfCardWidth(available),
   withPlace: withPlace,
   boxed: true,
   ratio: providerCardPhotoRatio,

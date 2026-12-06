@@ -769,6 +769,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // The walks (2026-12-06) draw the app on a 390 surface inside a wider
+  // window: a shelf card sized from the window was wider than the shelf,
+  // its picture one pink block. A card is three quarters of its shelf.
+  testWidgets('a shelf card is sized from its shelf, not the window', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(640, 2400);
+    addTearDown(tester.view.reset);
+    await tester.binding.setSurfaceSize(const Size(392, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    MarketplaceProvider of(String id) => MarketplaceProvider(
+      id: id,
+      businessName: id,
+      ownerName: 'owner',
+      ratingAverage: 0,
+      ratingCount: 0,
+      primaryCategory: const ProviderCategory(id: 'cat-photo', nameAr: 'cat'),
+    );
+    final state = _FakeMarketplaceProvider(
+      providers: [for (var i = 0; i < 5; i++) of('photo-$i')],
+      categories: const [ProviderCategory(id: 'cat-photo', nameAr: 'التصوير')],
+    );
+    await _pumpMarketplace(tester, state, authenticated: true, embedded: true);
+
+    final shelf = tester.getSize(
+      find.byKey(const ValueKey('providers-shelf-cat-photo')),
+    );
+    final card = tester.getSize(
+      find.byKey(const ValueKey('provider-shelf-photo-0')),
+    );
+    // The case itself: the window reads wider than the shelf.
+    final window = MediaQuery.sizeOf(
+      tester.element(find.byKey(const ValueKey('providers-shelf-cat-photo'))),
+    );
+    expect(window.width, greaterThan(shelf.width + 100));
+    expect(card.width, closeTo(shelf.width * 0.75, 1));
+    expect(tester.takeException(), isNull);
+  });
+
   // Changed on purpose (2026-11-26): the shelves follow the directory's
   // answer, a category with nobody left has no shelf.
   testWidgets('a refreshed directory rebuilds its shelves', (tester) async {

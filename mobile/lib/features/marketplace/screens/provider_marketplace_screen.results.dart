@@ -417,8 +417,11 @@ class _Shelf extends StatelessWidget {
   final VoidCallback onAll;
 
   @override
-  Widget build(BuildContext context) {
-    final width = providerShelfCardWidth(context);
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, box) => _build(context, box.maxWidth));
+
+  Widget _build(BuildContext context, double available) {
+    final width = providerShelfCardWidth(available);
     return Padding(
       padding: const EdgeInsets.only(bottom: AarastV3Space.x4),
       child: Column(
@@ -453,7 +456,11 @@ class _Shelf extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: providerShelfCardHeight(context, facts: facts),
+            height: providerShelfCardHeight(
+              context,
+              available: available,
+              facts: facts,
+            ),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(

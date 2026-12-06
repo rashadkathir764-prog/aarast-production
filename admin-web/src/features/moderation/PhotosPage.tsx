@@ -34,6 +34,9 @@ export function PhotosPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // A photo the reviewer could not see is not approved: «سليمة» said yes to
+  // an empty frame (seen in the browser, 2026-12-06). Refusing stays open.
+  const [unseen, setUnseen] = useState<ReadonlySet<string>>(new Set());
 
   const load = useCallback(async () => {
     setError(null);
@@ -97,9 +100,18 @@ export function PhotosPage() {
       {result && result.items.length > 0 ? (
         <>
           <ul className="desk-photos" aria-label="صور تحتاج مراجعة">
-            {result.items.map((photo) => (
+            {result.items.map((photo) => {
+              const notSeen = !photo.imageUrl || unseen.has(photo.id);
+              return (
               <li key={photo.id} className="desk-photo">
-                <DeskPhotoImage src={photo.imageUrl} alt={`صورة من معرض ${photo.provider.businessName}`} />
+                <DeskPhotoImage
+                  src={photo.imageUrl}
+                  alt={`صورة من معرض ${photo.provider.businessName}`}
+                  onBroken={() => setUnseen((ids) => new Set(ids).add(photo.id))}
+                />
+                {notSeen ? (
+                  <DeskNote tone="coral">لم تظهر الصورة. أعد فتح الصفحة قبل أن تقبلها.</DeskNote>
+                ) : null}
                 <strong>
                   {photo.album ? `${photo.provider.businessName} · ${photo.album}` : photo.provider.businessName}
                 </strong>
@@ -129,13 +141,17 @@ export function PhotosPage() {
                         ]}
                         confirmLabel="سليمة، بلا وجوه"
                         confirmTone="green"
-                        trigger={<SoftAction tone="green">سليمة</SoftAction>}
+                        trigger={
+                          <SoftAction tone="green" disabled={notSeen}>
+                            سليمة
+                          </SoftAction>
+                        }
                         onConfirm={() => decide(photo, { decision: 'APPROVE', noFacesChecked: true })}
                       />
                     ) : (
                       <SoftAction
                         tone="green"
-                        disabled={busyId === photo.id}
+                        disabled={notSeen || busyId === photo.id}
                         onClick={() => void approve(photo)}
                       >
                         سليمة
@@ -144,7 +160,8 @@ export function PhotosPage() {
                   </span>
                 </Can>
               </li>
-            ))}
+              );
+            })}
           </ul>
           <DeskPager
             page={result.page}

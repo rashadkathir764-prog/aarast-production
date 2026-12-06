@@ -139,6 +139,22 @@ describe('n07 photos waiting for review (B-16)', () => {
     expect(screen.queryByRole('button', { name: 'احذف' })).not.toBeInTheDocument();
   });
 
+  it('does not approve a photo that did not show, and still refuses it', async () => {
+    vi.mocked(getPortfolioPhotos).mockResolvedValue(
+      page([
+        photo(),
+        photo({ id: 'photo-2', album: 'حفلات النساء', forWomen: true, noFaces: true }),
+      ]) as never,
+    );
+    renderPage();
+    await screen.findByText('استوديو ضوء صنعاء · الزفة');
+    for (const image of screen.getAllByRole('img')) fireEvent.error(image);
+
+    for (const button of screen.getAllByRole('button', { name: 'سليمة' })) expect(button).toBeDisabled();
+    expect(screen.getAllByText('لم تظهر الصورة. أعد فتح الصفحة قبل أن تقبلها.')).toHaveLength(2);
+    for (const button of screen.getAllByRole('button', { name: 'احذف' })) expect(button).toBeEnabled();
+  });
+
   it('says when nothing waits', async () => {
     vi.mocked(getPortfolioPhotos).mockResolvedValue(page([]) as never);
     renderPage();

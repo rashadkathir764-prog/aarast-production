@@ -153,9 +153,11 @@ class _ContactCard extends StatelessWidget {
   Widget _contactRow(BuildContext context) {
     return Row(
       children: [
+        // D188: the same soft face as the task rows above it.
         JourneyAvatar(
           letter: nameLetter(name),
-          color: context.accent.primary,
+          color: context.accent.primarySoft,
+          letterColor: context.accent.primary,
           size: AarastV3Size.mark,
         ),
         const SizedBox(width: AarastV3Space.x3),

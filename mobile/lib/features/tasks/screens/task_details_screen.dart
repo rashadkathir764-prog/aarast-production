@@ -220,7 +220,8 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                             key: const ValueKey('task-detail-done'),
                             label: 'أنجزتها',
                             icon: LucideIcons.check,
-                            background: AarastV3Color.mint,
+                            // D180 (4): no green button; the plan's colour,
+                            // green stays the done mark's (D187 success).
                             expand: true,
                             large: true,
                             loading: provider.isSubmitting,

@@ -62,7 +62,13 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                   title: 'التقويم',
                   status: picking != null
                       ? 'اختر الأيام التي تغلقها'
-                      : factsLine([providerMonthLabel(_month), ?hijri]),
+                      // The two calendars a line each: beside the arrows
+                      // they never fit one line on a phone, and joined by
+                      // «·» the dot hung at the first line's end.
+                      : [
+                          factsLine([providerMonthLabel(_month)]),
+                          if (hijri != null) factsLine([hijri]),
+                        ].join('\n'),
                   actions: [
                     JourneyRoundButton(
                       key: const Key('provider-calendar-previous'),

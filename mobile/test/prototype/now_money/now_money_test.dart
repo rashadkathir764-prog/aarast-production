@@ -375,6 +375,51 @@ void main() {
       },
     );
   });
+  testWidgets(
+    'm08 category at 320 and text 1.3',
+    (t) => _shot(
+      t,
+      'm08_category_320_13',
+      '$_m/categories/cat-photo',
+      h: 1800,
+      w: 320,
+      text: 1.3,
+    ),
+  );
+  testWidgets(
+    'm19 schedule pay at 320 and text 1.3',
+    (t) => _shot(
+      t,
+      'm19_schedule_pay_320_13',
+      '$_m/costs/cost-hall/schedules/sch-hall-2/pay',
+      h: 1500,
+      w: 320,
+      text: 1.3,
+    ),
+  );
+  testWidgets(
+    'm21 funding at 320 and text 1.3',
+    (t) => _shot(
+      t,
+      'm21_funding_320_13',
+      '$_m/funding',
+      h: 1700,
+      w: 320,
+      text: 1.3,
+    ),
+  );
+  testWidgets(
+    'm06 offline at 320 and text 1.3',
+    (t) => _shot(
+      t,
+      'm06_offline_320_13',
+      _m,
+      offline: true,
+      h: 1500,
+      w: 320,
+      text: 1.3,
+    ),
+  );
   testWidgets('m23 loan', (t) async {
     await _shot(
       t,

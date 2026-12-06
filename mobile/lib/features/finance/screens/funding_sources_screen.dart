@@ -176,17 +176,26 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
                     : context.accent.primarySoft,
                 title: source.sourceName,
                 subtitle: source.isLoan
-                    ? 'سُلفة · المتبقي ${_plain(source.loanLeft)}'
+                    ? 'سُلفة، المتبقي ${_plain(source.loanLeft)}'
                     : FundingKind.label(source.kind, context.journeyProfile),
+                // A loan's «المتبقي» is a figure: never cut by «…». It wraps
+                // at its spaces beside a long name at 320 and text 1.3.
+                subtitleMaxLines: 3,
                 trailing: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      _plain(source.amount),
-                      style: JourneyType.of(
-                        JourneyType.body,
-                        weight: JourneyType.bold,
+                    // A figure shrinks a little, never breaks («ر» over
+                    // «ي» at 320 and text 1.3, D118).
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _plain(source.amount),
+                        maxLines: 1,
+                        style: JourneyType.of(
+                          JourneyType.body,
+                          weight: JourneyType.bold,
+                        ),
                       ),
                     ),
                     const SizedBox(height: AarastV3Space.x1),

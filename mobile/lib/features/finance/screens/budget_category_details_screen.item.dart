@@ -326,7 +326,8 @@ class _AgreementRow extends StatelessWidget {
           'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: profile.readerIsOwner)}',
         left <= 0 ? 'خالص' : 'المتبقي ${money(left)}',
       ]),
-      subtitleMaxLines: 2,
+      // Three: at 320 and text 1.3 the second line cut «المتبقي 450,0…».
+      subtitleMaxLines: 3,
       trailing: Text(
         money(cost.totalAmount),
         textAlign: TextAlign.end,
@@ -425,6 +426,8 @@ class _PaidRow extends StatelessWidget {
         ?payment.costTitle,
         if (reversed) 'عُكست',
       ]),
+      // The agreement it paid and «عُكست» were cut by «…» on a narrow phone.
+      subtitleMaxLines: 2,
       trailing: Text(
         money(payment.amount),
         textAlign: TextAlign.end,

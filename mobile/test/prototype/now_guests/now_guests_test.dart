@@ -156,10 +156,12 @@ Future<void> _shot(
   required List<Guest> guests,
   List<GuestGroup> groups = _groups,
   double h = 1400,
+  double w = 390,
+  double text = 1,
   Widget? home,
   Future<void> Function()? act,
 }) async {
-  tester.view.physicalSize = Size(390 * 2, h * 2);
+  tester.view.physicalSize = Size(w * 2, h * 2);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   final api = _Api(guests, groups);
@@ -180,7 +182,10 @@ Future<void> _shot(
         // Keep the real view size: a bare MediaQueryData has size zero, which
         // collapses widths that read MediaQuery.sizeOf (the section link).
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          data: MediaQuery.of(context).copyWith(
+            disableAnimations: true,
+            textScaler: TextScaler.linear(text),
+          ),
           child: child!,
         ),
         home: home ?? const GuestListScreen(weddingPlanId: _plan),
@@ -192,6 +197,7 @@ Future<void> _shot(
   }
   if (act != null) await act();
   await tester.pump(const Duration(seconds: 1));
+  expect(tester.takeException(), isNull, reason: name);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('out/$name.png'),
@@ -268,6 +274,30 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('guest-group-g1')));
         await tester.pump(const Duration(milliseconds: 500));
       },
+    );
+  });
+
+  // The narrowest phone with large text: nothing cut, nothing crowded.
+  testWidgets('guests list at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'guests_list_320_13',
+      guests: _guests,
+      h: 2400,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
+  testWidgets('guest details at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'guest_details_320_13',
+      guests: _guests,
+      home: const GuestDetailsScreen(weddingPlanId: _plan, guestId: 'guest-3'),
+      h: 1200,
+      w: 320,
+      text: 1.3,
     );
   });
 

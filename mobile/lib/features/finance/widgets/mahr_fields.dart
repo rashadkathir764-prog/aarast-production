@@ -169,6 +169,9 @@ class MahrFields extends StatelessWidget {
             key: const ValueKey('mahr-deferred'),
             label: text.mahrDeferredLabel,
             helper: text.mahrDeferredHelper,
+            // A fixed explanation, muted like the others: in the plan's bold
+            // burgundy it read as an error under an empty field (2026-12-06).
+            helperColor: AarastV3Color.textMuted,
             controller: deferredField,
             suffix: currencyLabelAr(currency),
             hint: '0',

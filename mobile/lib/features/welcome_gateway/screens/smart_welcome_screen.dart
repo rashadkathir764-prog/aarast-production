@@ -20,6 +20,7 @@ import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/hijri_date.dart';
+import '../../../core/utils/money_formatters.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../account_contexts/account_contexts_api.dart'
     show AccountContextController;
@@ -34,7 +35,6 @@ import '../../finance/finance_api.dart'
         revealMahrChoice,
         MoneyInputFormatter,
         formatMoneyInputValue,
-        mahrWords,
         moneyStarterPlanItemNames,
         pickMahrDueDate;
 import '../../marketplace/marketplace_api.dart' show MarketplaceApi;
@@ -1016,8 +1016,12 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
     return factsLine(parts);
   }
 
-  /// What the plan's money starts with, only what was typed.
+  /// What the plan's money starts with, only what was typed. Each amount
+  /// names its currency: no field sits beside this line («الميزانية
+  /// 6,000,000» read bare, seen on a phone, 2026-12-06).
   String? _readyMoneyLine() {
+    String mahrWords(num amount) =>
+        formatFullMoney(amount, currencyCode: 'YER');
     final parts = <String>[];
     final budget = _budgetSkipped ? null : _budget;
     if (budget != null) {
@@ -1031,7 +1035,10 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
     if (mahr != null && mahr > 0) {
       // All that is left of it, the deferred part's included.
       final rest =
-          MahrFields.remainingOf(_mahrTotalController, _mahrSettledController) ??
+          MahrFields.remainingOf(
+            _mahrTotalController,
+            _mahrSettledController,
+          ) ??
           0;
       parts.add(
         rest > 0

@@ -37,6 +37,7 @@ import '../../support/preview_fonts.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
 import '../../support/facts.dart';
+import 'package:aarast_mobile/core/utils/money_formatters.dart';
 
 // The start (D75, prototype a02 to a08): a door with one-tap ways in, one
 // question per screen, the plan kept on the phone, and the account asked
@@ -569,7 +570,9 @@ void main() {
     await _tap(tester, 'التالي');
     expect(
       find.text(
-        facts('الميزانية 7,000,000 · المهر 3,000,000، الباقي 1,000,000'),
+        facts(
+          'الميزانية ${_yer(7000000)} · المهر ${_yer(3000000)}، الباقي ${_yer(1000000)}',
+        ),
       ),
       findsOneWidget,
     );
@@ -634,8 +637,8 @@ void main() {
       expect(
         find.text(
           facts(
-            'الميزانية 7,000,000، تشمل المهر · المهر 2,000,000، الباقي '
-            '1,500,000',
+            'الميزانية ${_yer(7000000)}، تشمل المهر · المهر ${_yer(2000000)}، '
+            'الباقي ${_yer(1500000)}',
           ),
         ),
         findsOneWidget,
@@ -653,7 +656,9 @@ void main() {
 
       expect(
         find.text(
-          facts('الميزانية 7,000,000 · المهر 2,000,000، الباقي 1,500,000'),
+          facts(
+            'الميزانية ${_yer(7000000)} · المهر ${_yer(2000000)}، الباقي ${_yer(1500000)}',
+          ),
         ),
         findsOneWidget,
       );
@@ -970,7 +975,7 @@ void main() {
 
     expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
     expect(find.text(facts('عرس محمد · صنعاء')), findsOneWidget);
-    expect(find.text(facts('الميزانية 7,000,000')), findsOneWidget);
+    expect(find.text(facts('الميزانية ${_yer(7000000)}')), findsOneWidget);
     expect(find.textContaining('بندًا لعرسك'), findsOneWidget);
     // This plan has no date yet (x01), so nothing claims to sit on one.
     expect(find.textContaining('مقترحة'), findsOneWidget);
@@ -1673,3 +1678,6 @@ class _NoRegistry implements PushInstallationRegistry {
     String? bearerToken,
   }) async {}
 }
+
+/// The ready screen's amounts name their currency (no field beside them).
+String _yer(num amount) => formatFullMoney(amount, currencyCode: 'YER');

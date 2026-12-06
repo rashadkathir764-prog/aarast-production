@@ -3542,7 +3542,7 @@ const trackedShellEntryBatchContracts = [
       'MoneyInputFormatter',
       'formatMoneyInputValue',
       'mahrChoiceOnScreen',
-      'mahrWords',
+      // «mahrWords» left (2026-12-06): the ready line names the currency.
       'moneyStarterPlanItemNames',
       'pickMahrDueDate',
       'revealMahrChoice',

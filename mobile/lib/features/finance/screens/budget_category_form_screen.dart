@@ -173,7 +173,9 @@ class _BudgetCategoryFormScreenState extends State<BudgetCategoryFormScreen> {
                     'كم تتوقع أن يكلّف؟',
                     'كم تتوقعين أن يكلّف؟',
                   ),
-                  hint: context.say('يمكنك تأجيله', 'يمكنكِ تأجيله'),
+                  // D188: an example amount, as every money field has; «يمكنك
+                  // تأجيله» in the large type read as a typed value.
+                  hint: 'مثلًا: 500,000',
                   controller: _amountController,
                   large: true,
                   keyboardType: TextInputType.number,
@@ -188,7 +190,7 @@ class _BudgetCategoryFormScreenState extends State<BudgetCategoryFormScreen> {
                           amount,
                           currency: currencyLabelAr(currency),
                         )
-                      : 'رقم تقريبي يكفي، ونقارنه بميزانيتك',
+                      : 'يكفي رقم تقريبي لنقارنه بميزانيتك، ويمكن تركه فارغًا',
                   helperColor: over > 0 ? AarastV3Color.danger : null,
                   onChanged: (_) => setState(() => _amountError = null),
                 ),

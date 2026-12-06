@@ -74,7 +74,8 @@ class TaskRow extends StatelessWidget {
     final steps = task.checklist.isEmpty
         ? null
         // Critique مه1: a bare «1 من 3» said nothing of what was counted.
-        : 'الخطوات ${task.checklistDoneCount} من ${task.checklist.length}';
+        // D188: no-break spaces, so a wrapped line never leaves «3» alone.
+        : 'الخطوات ${task.checklistDoneCount} من ${task.checklist.length}';
     final meta = factsLine([
       taskWhenLabel(task),
       if (showResponsible && !mine) responsible,
@@ -150,7 +151,9 @@ class TaskRow extends StatelessWidget {
                     ),
                     Text(
                       meta,
-                      maxLines: 1,
+                      // D188: at text 1.3 a late task's «كان موعدها … ·
+                      // الخطوات 1 من 3» was cut to «1 م…»; two lines say it.
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: JourneyType.of(
                         JourneyType.small,

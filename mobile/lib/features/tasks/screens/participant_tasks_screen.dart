@@ -388,7 +388,8 @@ class _MineRow extends StatelessWidget {
     final late = isTaskLate(task);
     final steps = task.checklist.isEmpty
         ? null
-        : 'الخطوات ${task.checklistDoneCount} من ${task.checklist.length}';
+        // D188: no-break spaces, so a wrapped line never leaves «3» alone.
+        : 'الخطوات ${task.checklistDoneCount} من ${task.checklist.length}';
     final meta = factsLine([taskWhenLabel(task), ?steps]);
     // RA-MO-361: the row's words join the pressable's own node, and the
     // circle stays a button of its own; the row's one label had hidden it.

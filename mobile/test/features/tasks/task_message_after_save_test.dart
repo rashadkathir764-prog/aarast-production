@@ -1,3 +1,4 @@
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/preferences/device_preferences.dart';
 import 'package:aarast_mobile/core/session/safe_user.dart';
@@ -249,6 +250,38 @@ void main() {
     expect(find.byKey(const ValueKey('task-message-sheet')), findsOneWidget);
     expect(find.text('ترسل المهمة لـعلي؟'), findsOneWidget);
   });
+
+  // The tasks screen showed «الوالد» twice under «لمن؟» (walk route_sweep,
+  // 2026-12-06): the member, and the same name typed on an older task.
+  testWidgets('a typed name that is also a member is offered once', (
+    tester,
+  ) async {
+    final typed = WeddingTask(
+      id: 'task-old',
+      weddingPlanId: _accountPlan,
+      title: 'استلام البدلة',
+      responsibleName: 'صالح',
+      responsiblePhone: '+967777000999',
+      responsibleSource: 'MANUAL',
+      status: 'TODO',
+      priority: 'MEDIUM',
+      createdAt: DateTime.utc(2026, 11, 1),
+      updatedAt: DateTime.utc(2026, 11, 1),
+    );
+    await _pumpAccount(tester, known: [typed]);
+    expect(find.text('صالح'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('task-who-member:user-saleh')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('task-who-name:صالح')), findsNothing);
+
+    // The older task itself still opens on its own person.
+    await _pumpAccount(tester, editing: typed, known: [typed]);
+    final own = find.byKey(const ValueKey('task-who-name:صالح'));
+    expect(own, findsOneWidget);
+    expect(tester.widget<JourneyChip>(own).selected, isTrue);
+  });
 }
 
 Future<_SavingProvider> _pumpNew(
@@ -292,6 +325,7 @@ Future<_SavingProvider> _pumpAccount(
   WidgetTester tester, {
   WeddingTask? editing,
   List<SharedMember> more = const [],
+  List<WeddingTask> known = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 1400);
@@ -308,7 +342,7 @@ Future<_SavingProvider> _pumpAccount(
   );
   await storage.saveSession(accessToken: 'token', user: user);
   final api = ApiClient(tokenProvider: storage.readAccessToken);
-  final provider = _SavingProvider();
+  final provider = _SavingProvider(known);
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -414,11 +448,15 @@ SharedMember _member(String userId, String name, String phone) => SharedMember(
 
 /// Saves every task at once, as the phone does with no connection.
 class _SavingProvider extends TaskTimelineProvider {
-  _SavingProvider()
+  _SavingProvider([this._known = const []])
     : super(TaskTimelineApi(ApiClient(tokenProvider: () async => null)));
 
+  final List<WeddingTask> _known;
   int saves = 0;
   int updates = 0;
+
+  @override
+  List<WeddingTask> get tasks => _known;
 
   @override
   Future<void> load(String weddingPlanId) async {}

@@ -317,9 +317,10 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
               children: [
                 JourneySubHeader(
                   title: context.say('اسأل اعّرست', 'اسألي اعّرست'),
+                  // Its halves break at the comma: «أسعارًا» fell alone.
                   subtitle: context.say(
-                    'يجيبك من خطتك أنت، ولا يخترع أسعارًا',
-                    'يجيبكِ من خطتك أنتِ، ولا يخترع أسعارًا',
+                    'يجيبك من خطتك أنت، ولا يخترع أسعارًا',
+                    'يجيبكِ من خطتك أنتِ، ولا يخترع أسعارًا',
                   ),
                   onBack: _goBack,
                 ),

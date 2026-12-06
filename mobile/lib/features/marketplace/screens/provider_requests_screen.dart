@@ -387,7 +387,9 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
                               title: quoteProviderName(quote),
                               subtitle: quote.createdAt == null
                                   ? 'ينتظر الرد'
-                                  : '${context.say('طلبت', 'طلبتِ')} ${formatArabicDayMonth(quote.createdAt!)} · ينتظر الرد',
+                                  // «طلبت اليوم» for one sent today, as the
+                                  // bookings page says it (2026-12-06).
+                                  : '${context.say('طلبت', 'طلبتِ')} ${arabicWhenDay(quote.createdAt!, appNow())} · ينتظر الرد',
                               onTap: () => _openChat(quote),
                             ),
                         ],

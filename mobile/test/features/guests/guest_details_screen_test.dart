@@ -389,6 +389,16 @@ void main() {
     expect(find.textContaining('أضف رقمه'), findsOneWidget);
   });
 
+  // The line asking for the number was plain text: the reader had to find
+  // «تعديل» under «⋯» (seen on a phone, 2026-12-06). It opens the form.
+  testWidgets('asking for the number opens the guest\'s form', (tester) async {
+    await _pump(tester, _guest(phone: null));
+    await tester.tap(find.byKey(const ValueKey('guest-add-phone')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('guest-form-save')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a phone-only plan shows no invitation', (tester) async {
     await _pump(tester, _guest(planId: 'local-guest-plan'));
     expect(find.text('الدعوة'), findsNothing);

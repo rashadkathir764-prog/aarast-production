@@ -80,7 +80,9 @@ const _dataFiles = {
 /// hidden remainder keeps its line with the one mark.
 /// 2026-12-06: the tasks tab's «… خلال أسبوع» took its words from
 /// parts/tasks.arb (tasksThisWeek), with «مهمتان» for two.
-const _literalsLeft = 7106;
+/// 2026-12-06: «اليوم / أمس» of a past day has one implementation
+/// (arabicWhenDay); the bookings' and the sharing's copies left.
+const _literalsLeft = 7104;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

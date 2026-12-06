@@ -492,17 +492,21 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
               ),
             )
           else if (!guest.hasPhone && guest.editable)
-            Padding(
-              padding: const EdgeInsets.only(top: AarastV3Space.x1),
-              child: Text(
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              // It asks for the number, so it opens where the number goes:
+              // a plain line sent the reader to look for «تعديل» under «⋯»
+              // (seen on a phone, 2026-12-06).
+              child: JourneyTextAction(
+                key: const ValueKey('guest-add-phone'),
                 // The reader adds; the guest is the plan's.
-                '${context.say('أضف', 'أضيفي')} '
-                '${context.planWord('رقمه لتصله', 'رقمها لتصلها')} '
-                'الدعوة على واتساب.',
-                style: JourneyType.of(
-                  JourneyType.small,
-                  color: AarastV3Color.brandAccentStrong,
-                ),
+                label:
+                    '${context.say('أضف', 'أضيفي')} '
+                    '${context.planWord('رقمه لتصله', 'رقمها لتصلها')} '
+                    'الدعوة على واتساب',
+                icon: LucideIcons.phone,
+                color: context.accent.primary,
+                onPressed: () => _edit(provider, guest),
               ),
             ),
         ],

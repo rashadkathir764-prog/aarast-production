@@ -939,14 +939,7 @@ String _deliveryLine(PlanInvite invite, JourneyProfile profile) {
 
 String _dayWord(DateTime? at) {
   if (at == null) return 'على واتساب';
-  final local = at.toLocal();
-  final now = appNow();
-  final day = DateTime(local.year, local.month, local.day);
-  final today = DateTime(now.year, now.month, now.day);
-  final days = today.difference(day).inDays;
-  if (days <= 0) return 'اليوم';
-  if (days == 1) return 'أمس';
-  return formatArabicDayMonth(local);
+  return arabicWhenDay(at, appNow());
 }
 
 /// J2-13: the state word of an invite that is no longer waiting; null for

@@ -1311,6 +1311,19 @@
   .desk-head {
     flex-wrap: wrap;
   }
+
+  /* The title keeps its line; the buttons go under it. With «flex: 1» and
+     no base it shrank to a word a line beside three buttons (2026-12-06). */
+  .desk-head__text {
+    flex: 1 1 100%;
+  }
+
+  /* A page's columns stack on a phone. Their shares are set on each
+     column (the inbox's 5 and 2), which kept them side by side at 375:
+     the side card broke every line of «الوعد لكل نوع» (2026-12-06). */
+  .desk-split > * {
+    flex: 1 1 100% !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

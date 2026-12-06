@@ -30,16 +30,17 @@ class _OffersRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final choose = onChoose;
-    Widget card(QuoteRequest quote) => _OfferCard(
+    Widget card(QuoteRequest quote, {bool alignActions = true}) => _OfferCard(
       key: ValueKey('requests-offer-${quote.id}'),
       quote: quote,
       busy: busy,
+      alignActions: alignActions,
       amountHidden: amountHidden,
       onChoose: choose == null ? null : () => choose(quote),
       onDecline: () => onDecline(quote),
       onChat: () => onChat(quote),
     );
-    if (offers.length == 1) return card(offers.single);
+    if (offers.length == 1) return card(offers.single, alignActions: false);
     if (offers.length == 2) {
       return IntrinsicHeight(
         child: Row(
@@ -86,12 +87,18 @@ class _OfferCard extends StatelessWidget {
     required this.onDecline,
     required this.onChat,
     this.amountHidden = false,
+    this.alignActions = false,
     super.key,
   });
 
   final QuoteRequest quote;
   final bool busy;
   final bool amountHidden;
+
+  /// Side by side the cards are one height; their «اختر هذا» sit on one
+  /// line at the foot, not wherever each offer's words end (walk
+  /// offer_to_booking, 2026-12-06).
+  final bool alignActions;
   final VoidCallback? onChoose;
   final VoidCallback onDecline;
   final VoidCallback onChat;
@@ -254,6 +261,7 @@ class _OfferCard extends StatelessWidget {
                 color: AarastV3Color.brandAccentStrong,
               ),
             ),
+          if (alignActions) const Spacer(),
           const SizedBox(height: AarastV3Space.x3),
           if (onChoose != null)
             JourneyButton(

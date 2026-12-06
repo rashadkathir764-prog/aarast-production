@@ -212,7 +212,7 @@ const _loc = WeddingLocationDraft(
 /// Today on the phone, as a day: offers end relative to it.
 final _today = DateUtils.dateOnly(appNow());
 
-QuoteRequest _received() => QuoteRequest(
+QuoteRequest _received({String? offerMessage}) => QuoteRequest(
   id: 'q-light',
   providerId: 'p-light',
   weddingPlanId: 'plan-1',
@@ -231,7 +231,7 @@ QuoteRequest _received() => QuoteRequest(
       title: 'صور وفيديو',
       amount: '550000',
       currency: 'YER',
-      message: 'مصورين اثنين، فيلم 10 دقائق، وألبوم مطبوع.',
+      message: offerMessage ?? 'مصورين اثنين، فيلم 10 دقائق، وألبوم مطبوع.',
       // Relative to the phone's day: the screens read the wall clock, so a
       // fixed date expired the offer on 26 October 2026 and broke the walk.
       validUntil: _today.add(const Duration(days: 1)),
@@ -952,6 +952,41 @@ void main() {
       ),
       await _session(m),
       h: 1100,
+    );
+  });
+
+  // Walk offer_to_booking (2026-12-06): one offer saying more pushed its
+  // «اختر هذا» lower than its neighbour's; side by side they share a line.
+  testWidgets('compared offers keep their choices on one line', (tester) async {
+    final m = _Market(
+      list: _allProviders,
+      quotes: [
+        _received(
+          offerMessage:
+              'مصورين اثنين، فيلم 10 دقائق، وألبوم مطبوع، وصور قبل العرس '
+              'في مكان تختارونه، ونسخة رقمية كاملة بعد أسبوعين.',
+        ),
+        _receivedLens(),
+      ],
+    );
+    await _shot(
+      tester,
+      'compare_offers_uneven',
+      const ProviderRequestsScreen(
+        weddingPlanId: 'plan-1',
+        itemKey: 'item-photo',
+      ),
+      await _session(m),
+      h: 1100,
+      act: () async {
+        final light = tester.getTopLeft(
+          find.byKey(const ValueKey('requests-choose-q-light')),
+        );
+        final ward = tester.getTopLeft(
+          find.byKey(const ValueKey('requests-choose-q-ward')),
+        );
+        expect(light.dy, ward.dy);
+      },
     );
   });
 

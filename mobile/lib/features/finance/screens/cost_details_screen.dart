@@ -323,12 +323,14 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
         const SizedBox(height: AarastV3Space.x2),
         KeyedSubtree(
           key: _paymentsKey,
+          // Empty, the state below carries the action: the header said
+          // «أضف موعدًا» a second time over it (walk offer_to_booking).
           child: JourneySectionTitle(
             'جدول الدفعات',
-            action: canSchedule
+            action: canSchedule && entries.isNotEmpty
                 ? context.say('أضف موعدًا', 'أضيفي موعدًا')
                 : null,
-            onAction: canSchedule
+            onAction: canSchedule && entries.isNotEmpty
                 ? () => _openSchedule(cost, currency, null)
                 : null,
           ),

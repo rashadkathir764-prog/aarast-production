@@ -195,6 +195,8 @@ void main() {
         find.descendant(of: empty, matching: find.text('أضف موعدًا')),
         findsOneWidget,
       );
+      // Once: the header does not say it again over the empty state.
+      expect(find.text('أضف موعدًا'), findsOneWidget);
     });
 
     testWidgets('payment details stay usable at 320px and 1.3 text scale', (

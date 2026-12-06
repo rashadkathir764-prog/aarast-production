@@ -705,6 +705,9 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String get moneyVerdictAtBudget => 'بقدر الميزانية';
+
+  @override
   String get moneyVerdictEnough => 'يكفي';
 
   @override

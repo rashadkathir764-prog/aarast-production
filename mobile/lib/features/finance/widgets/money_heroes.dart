@@ -365,6 +365,13 @@ JourneyMoneyHero moneyItemsHero(
             amount: -left,
             joined: true,
           )
+        : left == 0
+        // D188: at the budget exactly, its own words, not «بـ0».
+        ? JourneyMoneyVerdict(
+            words: text.moneyVerdictAtBudget,
+            tone: JourneyMoneyVerdictTone.good,
+            icon: LucideIcons.check,
+          )
         : JourneyMoneyVerdict(
             words: text.moneyVerdictUnderBudget,
             tone: JourneyMoneyVerdictTone.good,

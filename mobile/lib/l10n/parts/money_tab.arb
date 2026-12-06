@@ -39,6 +39,8 @@
   "@moneyVerdictOverBudget": {"description": "The items hero's verdict (MODEL R4): the expected cost is over the prep budget by the amount written straight after it."},
   "moneyVerdictUnderBudget": "تحت الميزانية بـ",
   "@moneyVerdictUnderBudget": {"description": "The items hero's verdict (MODEL R4): the expected cost is under the prep budget by the amount written straight after it."},
+  "moneyVerdictAtBudget": "بقدر الميزانية",
+  "@moneyVerdictAtBudget": {"description": "The items hero's verdict when the expected cost equals the prep budget exactly (D109's words): no amount, «تحت الميزانية بـ0» read as a raw zero."},
   "moneyColumnPaid": "دُفع",
   "@moneyColumnPaid": {"description": "A column of the money hero (MODEL §5): what was paid on the wedding's items, by everyone."},
   "moneyColumnFree": "متاح منها",

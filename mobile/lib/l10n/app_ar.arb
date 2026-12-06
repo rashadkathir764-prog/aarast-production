@@ -859,6 +859,10 @@
       }
     }
   },
+  "moneyVerdictAtBudget": "بقدر الميزانية",
+  "@moneyVerdictAtBudget": {
+    "description": "The items hero's verdict when the expected cost equals the prep budget exactly (D109's words): no amount, «تحت الميزانية بـ0» read as a raw zero."
+  },
   "moneyVerdictEnough": "يكفي",
   "@moneyVerdictEnough": {
     "description": "MODEL R3 COVERED: the verdict beside the money hero's figure, the owner's money covers every date up to the wedding."

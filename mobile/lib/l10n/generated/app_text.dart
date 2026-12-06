@@ -747,6 +747,12 @@ abstract class AppText {
   /// **'{gender, select, female{سجّلتِ دفعات أكثر مما وصلكِ بـ{amount}} other{سجّلت دفعات أكثر مما وصلك بـ{amount}}}'**
   String moneyUnrecordedSpend(String gender, String amount);
 
+  /// The items hero's verdict when the expected cost equals the prep budget exactly (D109's words): no amount, «تحت الميزانية بـ0» read as a raw zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقدر الميزانية'**
+  String get moneyVerdictAtBudget;
+
   /// MODEL R3 COVERED: the verdict beside the money hero's figure, the owner's money covers every date up to the wedding.
   ///
   /// In ar, this message translates to:

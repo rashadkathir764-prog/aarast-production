@@ -594,7 +594,18 @@ class _GalleryState extends State<_Gallery> {
                     itemBuilder: (context, index) => AarastNetworkImage(
                       photos[index],
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => ColoredBox(color: soft),
+                      // A photo that does not load says it is a photo, as
+                      // the data saver's box does, not an empty colour (seen
+                      // on a phone, 2026-12-06).
+                      errorBuilder: (_, _, _) => ColoredBox(
+                        key: const Key('provider-media-failed'),
+                        color: soft,
+                        child: Icon(
+                          LucideIcons.imageOff,
+                          size: AarastV3Icon.hero,
+                          color: context.accent.primary,
+                        ),
+                      ),
                     ),
                   ),
           ),

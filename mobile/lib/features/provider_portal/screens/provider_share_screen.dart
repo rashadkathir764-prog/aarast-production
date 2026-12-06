@@ -147,28 +147,47 @@ class ProviderShareCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // D118: a photo's proportion of the card's width, not 230.
-          AspectRatio(
-            aspectRatio: AarastV3Media.photo,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (cover.isNotEmpty)
+          if (cover.isNotEmpty)
+            AspectRatio(
+              aspectRatio: AarastV3Media.photo,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
                   AarastNetworkImage(
                     cover,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
-                const PositionedDirectional(
-                  top: 16,
-                  start: 18,
-                  child: JourneyWordmark(
-                    size: AarastV3Icon.md,
-                    color: AarastV3Color.onPrimary,
+                  const PositionedDirectional(
+                    top: 16,
+                    start: 18,
+                    child: JourneyWordmark(
+                      size: AarastV3Icon.md,
+                      color: AarastV3Color.onPrimary,
+                    ),
                   ),
+                ],
+              ),
+            )
+          else
+            // D188: with no cover the photo's place was an empty dark block
+            // half the card; the wordmark heads the card on its own, on the
+            // name's start line.
+            const Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AarastV3Space.x4,
+                AarastV3Space.x4,
+                AarastV3Space.x4,
+                0,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: JourneyWordmark(
+                  size: AarastV3Icon.md,
+                  color: AarastV3Color.onPrimary,
                 ),
-              ],
+              ),
             ),
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AarastV3Space.x4,

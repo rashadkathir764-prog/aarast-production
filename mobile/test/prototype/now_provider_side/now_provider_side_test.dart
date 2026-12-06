@@ -34,6 +34,7 @@ import 'package:aarast_mobile/features/provider_portal/screens/provider_apply_sc
 import 'package:aarast_mobile/features/provider_portal/screens/provider_offer_screen.dart';
 import 'package:aarast_mobile/features/provider_portal/screens/provider_portal_screen.dart';
 import 'package:aarast_mobile/features/provider_portal/screens/provider_services_screen.dart';
+import 'package:aarast_mobile/features/provider_portal/screens/provider_share_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -838,6 +839,17 @@ void main() {
       tester,
       'v17_add_package',
       const AddProviderPackageScreen(),
+      await _session(_DashApi()),
+      h: 1100,
+    );
+  });
+
+  // D188: «مشاركة ملفك», its «إرسال في واتساب» in the provider's burgundy.
+  testWidgets('share card', (tester) async {
+    await _shot(
+      tester,
+      'v19_share',
+      const ProviderShareScreen(),
       await _session(_DashApi()),
       h: 1100,
     );

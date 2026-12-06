@@ -163,6 +163,10 @@ class _TaskChecklistSectionState extends State<TaskChecklistSection> {
                       controller: _controller,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _add(),
+                      // A step and its example wrap instead of being cut at
+                      // text 1.3 («… تقرّب إنجاز ا…»); «done» still adds it.
+                      minLines: 1,
+                      maxLines: 3,
                       // RA-BE-15: the server's CHECKLIST_TITLE_MAX.
                       maxLength: 200,
                     ),

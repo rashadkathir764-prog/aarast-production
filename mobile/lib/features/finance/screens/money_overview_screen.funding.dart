@@ -340,11 +340,16 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
                       else if (source.note?.trim().isNotEmpty == true)
                         source.note!.trim(),
                     ]),
-                    trailing: Text(
-                      money(source.amount),
-                      style: JourneyType.of(
-                        JourneyType.body,
-                        weight: JourneyType.bold,
+                    // A figure shrinks a little, never breaks (D118).
+                    trailing: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        money(source.amount),
+                        maxLines: 1,
+                        style: JourneyType.of(
+                          JourneyType.body,
+                          weight: JourneyType.bold,
+                        ),
                       ),
                     ),
                     onTap: () => _openSources(source.id),

@@ -328,10 +328,15 @@ class _AgreementRow extends StatelessWidget {
       ]),
       // Three: at 320 and text 1.3 the second line cut «المتبقي 450,0…».
       subtitleMaxLines: 3,
-      trailing: Text(
-        money(cost.totalAmount),
-        textAlign: TextAlign.end,
-        style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
+      // A figure shrinks a little, never breaks (D118).
+      trailing: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          money(cost.totalAmount),
+          maxLines: 1,
+          textAlign: TextAlign.end,
+          style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
+        ),
       ),
       onTap: onTap,
     );
@@ -384,13 +389,17 @@ class _DueRow extends StatelessWidget {
           'دُفع ${money(line.paidTowards)} من ${money(line.scheduledAmount)}',
       ]),
       subtitleMaxLines: 2,
-      trailing: Text(
-        money(line.amount),
-        textAlign: TextAlign.end,
-        style: JourneyType.of(
-          JourneyType.body,
-          weight: JourneyType.bold,
-          color: late ? AarastV3Color.danger : AarastV3Color.ink,
+      trailing: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          money(line.amount),
+          maxLines: 1,
+          textAlign: TextAlign.end,
+          style: JourneyType.of(
+            JourneyType.body,
+            weight: JourneyType.bold,
+            color: late ? AarastV3Color.danger : AarastV3Color.ink,
+          ),
         ),
       ),
       onTap: onTap,
@@ -428,14 +437,18 @@ class _PaidRow extends StatelessWidget {
       ]),
       // The agreement it paid and «عُكست» were cut by «…» on a narrow phone.
       subtitleMaxLines: 2,
-      trailing: Text(
-        money(payment.amount),
-        textAlign: TextAlign.end,
-        style: JourneyType.of(
-          JourneyType.body,
-          weight: JourneyType.bold,
-          color: reversed ? AarastV3Color.textFaint : AarastV3Color.ink,
-        ).copyWith(decoration: reversed ? TextDecoration.lineThrough : null),
+      trailing: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          money(payment.amount),
+          maxLines: 1,
+          textAlign: TextAlign.end,
+          style: JourneyType.of(
+            JourneyType.body,
+            weight: JourneyType.bold,
+            color: reversed ? AarastV3Color.textFaint : AarastV3Color.ink,
+          ).copyWith(decoration: reversed ? TextDecoration.lineThrough : null),
+        ),
       ),
       onTap: onTap,
     );

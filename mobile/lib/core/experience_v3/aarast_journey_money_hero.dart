@@ -396,33 +396,37 @@ class _FigureLine extends StatelessWidget {
         // Two lines beside the figure, the figure or the verdict a little
         // smaller if they must (D173: the font shrinks, the amount is never
         // cut; never below the caption, V12).
+        // A verdict on two lines is set at the caption size, and it gives way
+        // before the figure does: two full-size lines stand taller than the
+        // figure and push the card past its height (V2, 150 at 320 / 1.3),
+        // so a narrower phone never draws a taller card than a wider one.
         TextStyle? twoLineStyle;
         var figureScale = 1.0;
-        search:
-        for (final scaleOfFigure in const [1.0, _verdictMinScale]) {
+        for (final (scaleOfFigure, scale) in const [
+          (1.0, _verdictMinScale),
+          (_verdictMinScale, _verdictMinScale),
+        ]) {
           final twoLines =
               constraints.maxWidth -
               figureWidth * scaleOfFigure -
               AarastV3Space.x3 -
               iconRoom;
           if (twoLines <= 0) continue;
-          for (final scale in const [1.0, _verdictMinScale]) {
-            final style = verdictStyle.copyWith(
-              fontSize: JourneyType.small * scale,
-              height: AarastV3Line.tight,
-            );
-            final wrapped = painted(verdict.text, style, width: twoLines);
-            final fits =
-                !wrapped.didExceedMaxLines &&
-                wrapped.computeLineMetrics().every(
-                  (line) => line.width <= twoLines,
-                );
-            wrapped.dispose();
-            if (fits) {
-              twoLineStyle = style;
-              figureScale = scaleOfFigure;
-              break search;
-            }
+          final style = verdictStyle.copyWith(
+            fontSize: JourneyType.small * scale,
+            height: AarastV3Line.tight,
+          );
+          final wrapped = painted(verdict.text, style, width: twoLines);
+          final fits =
+              !wrapped.didExceedMaxLines &&
+              wrapped.computeLineMetrics().every(
+                (line) => line.width <= twoLines,
+              );
+          wrapped.dispose();
+          if (fits) {
+            twoLineStyle = style;
+            figureScale = scaleOfFigure;
+            break;
           }
         }
         if (twoLineStyle case final style?) {

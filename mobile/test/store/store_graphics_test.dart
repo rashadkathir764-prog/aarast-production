@@ -1,3 +1,8 @@
+// A pixel picture drawn on Windows: Linux CI rasterizes fonts differently
+// and runs `--exclude-tags golden` (dart_test.yaml).
+@Tags(['golden'])
+library;
+
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

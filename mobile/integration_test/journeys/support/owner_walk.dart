@@ -273,7 +273,8 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     walk.expectSee('يكفي', why: 'حكم المال نفسه في الرئيسية');
     walk.expectNotSee('فلوسك والموعود', why: 'كلام ما يقوله تبويب المال');
     walk.expectSee('من 20 مهمة');
-    walk.expectSee(p.say('أكدوا من 124', 'أكدن من 124'));
+    // D188: the home tile writes the shadda and the plan's gender.
+    walk.expectSee(p.say('أكّدوا من 124', 'أكّدن من 124'));
     walk.expectSee('86');
     walk.expectSee(p.say('20 لم يردّوا', '20 لم يرددن'));
     // The providers' tile: its number, then «محجوز». An essential's line

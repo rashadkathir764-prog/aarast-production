@@ -424,7 +424,7 @@ class _ProviderLifecycleNotice extends StatelessWidget {
             background: AarastV3Color.primarySoft,
             foreground: AarastV3Color.primary,
             expand: true,
-            onPressed: () => context.push(AppRouter.support),
+            onPressed: () => context.push(AppRouter.supportFromProviderPortal),
           ),
         ],
       ),

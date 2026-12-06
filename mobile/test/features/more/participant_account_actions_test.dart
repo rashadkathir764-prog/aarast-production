@@ -157,6 +157,24 @@ void main() {
     await expectLater(store.readAll(), throwsA(isA<FormatException>()));
   });
 
+  testWidgets('the account photo action has an accessible name', (
+    tester,
+  ) async {
+    final harness = await _ContributorActionHarness.create();
+    addTearDown(harness.dispose);
+    expect(await harness.contexts.select('plan:owner-plan:owner'), isTrue);
+    final semantics = tester.ensureSemantics();
+    try {
+      await harness.pump(tester);
+      final node = tester.getSemantics(
+        find.byKey(const ValueKey('account-avatar')),
+      );
+      expect(node.label, 'تعديل صورة الحساب');
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets('q10 lists the plans helped in, your own plan and the open one', (
     tester,
   ) async {

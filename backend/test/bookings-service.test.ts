@@ -1085,7 +1085,7 @@ test("D189: a booking he took outside Aarast records its deposit as receipt 1, t
   assert.equal(partly.nextDueAmount, 150000);
   assert.equal(partly.nextDueDate, "2027-01-15");
   // At least the next due meets it: it clears with its day.
-  const met = await bookings.addOwnPayment(providerUser, created.id, { amount: 150000, paidOn: "2027-01-14" });
+  const met = await bookings.addOwnPayment(providerUser, created.id, { amount: 150000, paidOn: "2026-12-05" });
   assert.deepEqual(met.payments.map((payment) => payment.receiptNo), [1, 2, 3]);
   assert.equal(met.received, 300000);
   assert.equal(met.remaining, 200000);
@@ -1127,6 +1127,29 @@ test("D189: what he received never goes over the agreed price", async () => {
   );
   assert.equal((await bookings.updateOwnBooking(providerUser, booking.id, { price: 120000 })).remaining, 20000);
   assert.equal((await bookings.updateOwnBooking(providerUser, booking.id, { price: null })).price, null);
+});
+
+test("D189: money is received today or before, never on a day to come (MONEY-09)", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+  await rejects(
+    bookings.createOwnBooking(
+      providerUser,
+      ownBooking({ price: 100000, deposit: 10000, depositPaidOn: "2099-01-01" }),
+    ),
+    "OWN_PAYMENT_DATE_IN_FUTURE",
+  );
+  assert.equal(db.ownBookings.size, 0, "nothing written");
+  const booking = await bookings.createOwnBooking(providerUser, ownBooking({ price: 100000 }));
+  await rejects(
+    bookings.addOwnPayment(providerUser, booking.id, { amount: 1000, paidOn: "2099-01-01" }),
+    "OWN_PAYMENT_DATE_IN_FUTURE",
+  );
+  const past = await bookings.addOwnPayment(providerUser, booking.id, {
+    amount: 1000,
+    paidOn: "2026-01-05",
+  });
+  assert.equal(past.payments[0].paidOn, "2026-01-05");
 });
 
 test("D189: a day he closed or filled refuses his own booking; a cancelled one frees it", async () => {

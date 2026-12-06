@@ -9,6 +9,9 @@ class AppTextAr extends AppText {
   AppTextAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get accountEditPhoto => 'تعديل صورة الحساب';
+
+  @override
   String accountMemberName(String role, String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'تشاهدين فقط',
@@ -1270,6 +1273,17 @@ class AppTextAr extends AppText {
 
   @override
   String get providerSwitchCustomers => 'طلبات العملاء ورسائلهم';
+
+  @override
+  String providerOfferLineLabel(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'included': 'ما يشمله السعر',
+      'excluded': 'ما لا يشمله السعر',
+      'extra': 'اسم الإضافة',
+      'other': 'تفصيل العرض',
+    });
+    return '$_temp0';
+  }
 
   @override
   String providerServiceIncludesExample(String kind) {
@@ -3298,6 +3312,155 @@ class AppTextAr extends AppText {
   String sectionLoadFailed(String section) {
     return 'لم نتمكن من تحميل $section';
   }
+
+  @override
+  String supportOwnerInviteAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'من حسابي › المشاركون › أضيفي مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.',
+      'other':
+          'من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportOwnerInviteQuestion => 'كيف أضيف مشاركًا إلى خطتي؟';
+
+  @override
+  String supportOwnerMoneyPrivacyAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لا يراها إلا أنتِ ومن أعطيتِه صلاحية المال، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».',
+      'other':
+          'لا يراها إلا أنت ومن أعطيته صلاحية المال، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportOwnerMoneyPrivacyQuestion => 'من يرى أرقامي؟';
+
+  @override
+  String supportOwnerPostponeAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.',
+      'other':
+          'غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supportOwnerPostponeQuestion(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ماذا يحدث إن أجّلتِ العرس؟',
+      'other': 'ماذا يحدث إن أجّلت العرس؟',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supportOwnerQuoteAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويردّ عليكِ بعرض في المحادثة.',
+      'other':
+          'افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportOwnerQuoteQuestion => 'كيف أطلب عرض سعر من مزوّد؟';
+
+  @override
+  String supportOwnerTransferAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.',
+      'other':
+          'لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportOwnerTransferQuestion => 'هل يحوّل اعّرست المال؟';
+
+  @override
+  String supportParticipantLeaveAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'من «حسابي» في الخطة المفتوحة، اختاري «اخرجي من الخطة». يمكنكِ العودة بدعوة جديدة.',
+      'other':
+          'من «حسابي» في الخطة المفتوحة، اختر «اخرج من الخطة». يمكنك العودة بدعوة جديدة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportParticipantLeaveQuestion => 'كيف أخرج من خطة أشارك فيها؟';
+
+  @override
+  String get supportParticipantPermissionsAnswer =>
+      'تتحدد الخيارات حسب صلاحيتك في كل خطة. المبالغ تظهر لمن له صلاحية المال.';
+
+  @override
+  String get supportParticipantPermissionsQuestion =>
+      'لماذا تختلف الخيارات بين الخطط؟';
+
+  @override
+  String get supportParticipantPlansAnswer =>
+      'تظهر في «حسابي» تحت «الخطط التي أشارك فيها». يمكنك فتح خطة أخرى من القائمة.';
+
+  @override
+  String get supportParticipantPlansQuestion =>
+      'أين أجد الخطط التي أشارك فيها؟';
+
+  @override
+  String get supportProviderBookingAnswer =>
+      'يصبح الحجز مؤكدًا حين تؤكّده من تفاصيل الطلب. يظهر إجراء التأكيد بعد طلب العميل الحجز.';
+
+  @override
+  String get supportProviderBookingQuestion => 'متى يصبح الحجز مؤكدًا؟';
+
+  @override
+  String get supportProviderQuoteAnswer =>
+      'يظهر الطلب الجديد في «الطلبات». يمكنك إرسال عرض يبيّن السعر وما يشمله، أو الاعتذار عن الطلب.';
+
+  @override
+  String get supportProviderQuoteQuestion => 'كيف أرد على طلب عرض سعر؟';
+
+  @override
+  String get supportProviderReceiveMoneyAnswer =>
+      'يدفع العميل لك مباشرة خارج التطبيق.';
+
+  @override
+  String get supportProviderReceiveMoneyQuestion =>
+      'هل أستلم المال عبر اعّرست؟';
+
+  @override
+  String get supportProviderReviseAnswer =>
+      'تظهر الملاحظات بجانب ما يحتاج إلى تعديل. بعد تحديث البيانات المطلوبة، يمكنك إرسال الطلب للمراجعة مجددًا.';
+
+  @override
+  String get supportProviderReviseQuestion =>
+      'ماذا أفعل إذا احتاج طلبي إلى تعديل؟';
+
+  @override
+  String get supportProviderSettingsSubtitle => 'أسئلة عن نشاطك وطلبات العملاء';
+
+  @override
+  String get supportProviderTrackAnswer =>
+      'بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.';
+
+  @override
+  String get supportProviderTrackQuestion => 'كيف أتابع طلب الانضمام؟';
+
+  @override
+  String get supportTitle => 'المساعدة';
 
   @override
   String taskStepExample(String category) {

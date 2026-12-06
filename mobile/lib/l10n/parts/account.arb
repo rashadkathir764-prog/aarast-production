@@ -19,5 +19,9 @@
       "role": {"type": "String", "description": "As accountMemberName."},
       "gender": {"type": "String", "description": "The reader's form in that plan: female or male."}
     }
+  },
+  "accountEditPhoto": "تعديل صورة الحساب",
+  "@accountEditPhoto": {
+    "description": "Accessible label and tooltip of the account photo edit button in More."
   }
 }

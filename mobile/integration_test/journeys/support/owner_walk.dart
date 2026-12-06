@@ -10,6 +10,7 @@
 // so the seed stays as it was and the walk can be rerun.
 import 'package:aarast_mobile/core/utils/arabic_date_formatter.dart';
 import 'package:aarast_mobile/core/utils/plan_day.dart';
+import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'journey_harness.dart';
@@ -367,12 +368,6 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
       why: 'التغطية بالمواعيد (D103)',
     );
     await walk.back();
-    // His mahr's rest is a due on him; hers is money coming to her.
-    if (p.bride) {
-      walk.expectNotSee('الباقي يوم العقد', why: 'مهرها يوصلها، مش دفعة عليها');
-    } else {
-      walk.expectSee('الباقي يوم العقد', why: 'باقي المهر من دفعاته الجاية');
-    }
   });
 
   await walk.step('c01_money_whole', 'المال: الصورة كاملة', () async {
@@ -440,6 +435,29 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     walk.expectSee('الكل');
     walk.expectSee('على ${p.familyPayer}', why: 'فرز الدفعات: عليه وعلى أهله');
     walk.expectSee('500,000', why: 'دفعة القاعة الجاية');
+    // The summary shows only the first three dues. Check the actual
+    // outstanding mahr schedule in the full list, regardless of its rank.
+    if (p.bride) {
+      expect(find.text('المهر'), findsNothing, reason: 'المهر مصدر للعروس');
+    } else {
+      final mahr = find.byKey(
+        const ValueKey('money-due-demo_sched_groom-mahr-rest'),
+      );
+      if (mahr.evaluate().isEmpty) await walk.scroll(pixels: 480);
+      expect(mahr, findsOneWidget, reason: 'باقي المهر من دفعات العريس');
+      expect(
+        find.descendant(of: mahr, matching: find.text('المهر')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: mahr, matching: find.textContaining(mahrRestDay)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: mahr, matching: find.textContaining('1,000,000')),
+        findsOneWidget,
+      );
+    }
     // D104: the loan is paid back apart from the wedding's dues.
     if (!walk.sees('سداد السلف')) await walk.scroll(pixels: 1500);
     walk.expectSee('سداد السلف');
@@ -559,6 +577,10 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
   // ----------------------------------------------------------- guests
   await walk.step('e01_guests', '${p.guestsTab}: القائمة والأرقام', () async {
     await walk.tab(p.guestsTab);
+    await walk.waitFor(
+      find.byKey(const ValueKey('guests-summary')),
+      seconds: 12,
+    );
     walk.expectSee('124');
     walk.expectSee('86');
     walk.expectSee(p.say('20 لم يردّوا', '20 لم يرددن'));

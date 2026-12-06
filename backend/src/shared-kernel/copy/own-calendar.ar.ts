@@ -12,4 +12,5 @@ export const OWN_CALENDAR_COPY = {
   dayClosed: 'أغلقت هذا اليوم في تقويمك.',
   dayFull: 'هذا اليوم ممتلئ بحجوزاتك.',
   numberingStarted: 'بدأ ترقيم السندات، فلا يتغير أول رقم.',
+  paidInFuture: 'تاريخ الدفعة لم يأتِ بعد، اكتب يوم استلامها.',
 } as const;

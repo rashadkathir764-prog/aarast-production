@@ -3,6 +3,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../marketplace/marketplace_api.dart' show QuoteOfferLine;
@@ -49,7 +50,9 @@ class ProviderOfferLinesEditorState extends State<ProviderOfferLinesEditor> {
   /// False when the typed line is not valid (its error shows); true when
   /// it was added or nothing was typed.
   bool addTyped() {
-    if (_label.text.trim().isEmpty && typedAmount(_amount.text).isEmpty) {
+    final hasExtraPrice =
+        _kind == 'EXTRA' && typedAmount(_amount.text).isNotEmpty;
+    if (_label.text.trim().isEmpty && !hasExtraPrice) {
       return true;
     }
     return _add();
@@ -151,7 +154,7 @@ class ProviderOfferLinesEditorState extends State<ProviderOfferLinesEditor> {
               flex: 3,
               child: JourneyTextField(
                 key: const Key('provider-offer-line-label'),
-                label: 'مثل: ألبوم 40 صورة',
+                label: context.text.providerOfferLineLabel(_kind.toLowerCase()),
                 controller: _label,
                 maxLength: providerOfferLineMax,
                 errorText: _error,

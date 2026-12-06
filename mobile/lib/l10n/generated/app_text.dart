@@ -93,6 +93,12 @@ abstract class AppText {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('ar')];
 
+  /// Accessible label and tooltip of the account photo edit button in More.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل صورة الحساب'**
+  String get accountEditPhoto;
+
   /// NEW-963: the one name of a participant's membership, as a tag: on the path choice, in «خططك» and in «حسابي». The member's exact role the server keeps; from an older server without it, «مشارك» to whoever changes something in the plan and «تشاهد فقط» to whoever only follows it.
   ///
   /// In ar, this message translates to:
@@ -1631,6 +1637,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'طلبات العملاء ورسائلهم'**
   String get providerSwitchCustomers;
+
+  /// Label for the current detail in the provider offer editor.
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, included{ما يشمله السعر} excluded{ما لا يشمله السعر} extra{اسم الإضافة} other{تفصيل العرض}}'**
+  String providerOfferLineLabel(String kind);
 
   /// The hint in «ما تشمله» in the provider application, by the chosen category like providerServiceNameExample.
   ///
@@ -3647,6 +3659,174 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'لم نتمكن من تحميل {section}'**
   String sectionLoadFailed(String section);
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{من حسابي › المشاركون › أضيفي مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}'**
+  String supportOwnerInviteAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أضيف مشاركًا إلى خطتي؟'**
+  String get supportOwnerInviteQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لا يراها إلا أنتِ ومن أعطيتِه صلاحية المال، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{لا يراها إلا أنت ومن أعطيته صلاحية المال، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}'**
+  String supportOwnerMoneyPrivacyAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'من يرى أرقامي؟'**
+  String get supportOwnerMoneyPrivacyQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerPostpone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}'**
+  String supportOwnerPostponeAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerPostpone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ماذا يحدث إن أجّلتِ العرس؟} other{ماذا يحدث إن أجّلت العرس؟}}'**
+  String supportOwnerPostponeQuestion(String gender);
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويردّ عليكِ بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}'**
+  String supportOwnerQuoteAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أطلب عرض سعر من مزوّد؟'**
+  String get supportOwnerQuoteQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}'**
+  String supportOwnerTransferAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل يحوّل اعّرست المال؟'**
+  String get supportOwnerTransferQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ParticipantLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{من «حسابي» في الخطة المفتوحة، اختاري «اخرجي من الخطة». يمكنكِ العودة بدعوة جديدة.} other{من «حسابي» في الخطة المفتوحة، اختر «اخرج من الخطة». يمكنك العودة بدعوة جديدة.}}'**
+  String supportParticipantLeaveAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: ParticipantLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أخرج من خطة أشارك فيها؟'**
+  String get supportParticipantLeaveQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ParticipantPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتحدد الخيارات حسب صلاحيتك في كل خطة. المبالغ تظهر لمن له صلاحية المال.'**
+  String get supportParticipantPermissionsAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ParticipantPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا تختلف الخيارات بين الخطط؟'**
+  String get supportParticipantPermissionsQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ParticipantPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر في «حسابي» تحت «الخطط التي أشارك فيها». يمكنك فتح خطة أخرى من القائمة.'**
+  String get supportParticipantPlansAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ParticipantPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'أين أجد الخطط التي أشارك فيها؟'**
+  String get supportParticipantPlansQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصبح الحجز مؤكدًا حين تؤكّده من تفاصيل الطلب. يظهر إجراء التأكيد بعد طلب العميل الحجز.'**
+  String get supportProviderBookingAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى يصبح الحجز مؤكدًا؟'**
+  String get supportProviderBookingQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر الطلب الجديد في «الطلبات». يمكنك إرسال عرض يبيّن السعر وما يشمله، أو الاعتذار عن الطلب.'**
+  String get supportProviderQuoteAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أرد على طلب عرض سعر؟'**
+  String get supportProviderQuoteQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderReceiveMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدفع العميل لك مباشرة خارج التطبيق.'**
+  String get supportProviderReceiveMoneyAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderReceiveMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أستلم المال عبر اعّرست؟'**
+  String get supportProviderReceiveMoneyQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderRevise.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر الملاحظات بجانب ما يحتاج إلى تعديل. بعد تحديث البيانات المطلوبة، يمكنك إرسال الطلب للمراجعة مجددًا.'**
+  String get supportProviderReviseAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderRevise.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا أفعل إذا احتاج طلبي إلى تعديل؟'**
+  String get supportProviderReviseQuestion;
+
+  /// Summary of the help entry in provider settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسئلة عن نشاطك وطلبات العملاء'**
+  String get supportProviderSettingsSubtitle;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.'**
+  String get supportProviderTrackAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أتابع طلب الانضمام؟'**
+  String get supportProviderTrackQuestion;
+
+  /// Title of the support screen and link in provider settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة'**
+  String get supportTitle;
 
   /// The hint in a task's «أضف خطوة» field (features/tasks/widgets/task_checklist_section.dart). It follows the task's category so the example fits the task (Rashad 2026-12-06: a contract-papers task showed «اتصل بالقاعة»). Verbal nouns, so it reads the same for the groom and the bride. A general or unknown category gets no example, only what a step is.
   ///

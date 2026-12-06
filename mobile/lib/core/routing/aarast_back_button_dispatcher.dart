@@ -218,7 +218,8 @@ class AarastBackButtonDispatcher extends RootBackButtonDispatcher {
     if (path == AppRouter.favoriteProviders) {
       return AppRouter.providerMarketplace;
     }
-    if (path == AppRouter.settings || path == AppRouter.support) {
+    if (path == AppRouter.support) return AppRouter.supportReturnLocation(uri);
+    if (path == AppRouter.settings) {
       return AppRouter.more;
     }
     if (path == AppRouter.more ||

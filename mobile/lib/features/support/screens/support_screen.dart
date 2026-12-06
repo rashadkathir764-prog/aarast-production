@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/config/support_config.dart';
 import '../../../core/diagnostics/diagnostic_report_sender.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/phone/phone_links.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/widgets/aarast_toast.dart';
@@ -15,7 +16,19 @@ import '../../../core/widgets/aarast_ui.dart';
 /// g10 «المساعدة»: the team on WhatsApp, the questions people ask most, and
 /// the published privacy policy and terms (D26).
 class SupportScreen extends StatelessWidget {
-  const SupportScreen({super.key, this.whatsAppOverride});
+  const SupportScreen({
+    super.key,
+    this.whatsAppOverride,
+    this.returnLocation = AppRouter.more,
+    this.isProvider = false,
+    this.isParticipant = false,
+    this.canUseProviderOperations = false,
+  });
+
+  final String returnLocation;
+  final bool isProvider;
+  final bool isParticipant;
+  final bool canUseProviderOperations;
 
   /// Fixed in tests; the app reads [SupportConfig.whatsApp].
   final String? whatsAppOverride;
@@ -25,79 +38,27 @@ class SupportScreen extends StatelessWidget {
     final whatsApp = whatsAppChatUri(
       whatsAppOverride ?? SupportConfig.whatsApp,
     );
+    final questions = isProvider
+        ? _providerQuestions(context, hasOperations: canUseProviderOperations)
+        : isParticipant
+        ? _participantQuestions(context)
+        : _ownerQuestions(context);
     return AarastScreenFrame(
       backgroundColor: AarastV3Color.canvas,
       child: ListView(
         padding: AarastV3Density.pageInsets,
         children: [
           JourneySubHeader(
-            title: 'المساعدة',
+            title: context.text.supportTitle,
             onBack: () =>
-                context.canPop() ? context.pop() : context.go(AppRouter.more),
+                context.canPop() ? context.pop() : context.go(returnLocation),
           ),
           if (whatsApp != null) ...[
             const SizedBox(height: AarastV3Space.x1),
             _WhatsAppCard(uri: whatsApp),
           ],
           const JourneySectionTitle('أسئلة شائعة'),
-          JourneyList(
-            dividers: false,
-            children: [
-              _Question(
-                question: context.say(
-                  'كيف أضيف العروس أو أخي مشاركًا؟',
-                  'كيف أضيف العريس أو أختي مشاركة؟',
-                ),
-                answer: context.say(
-                  'من حسابي › المشاركين › أضف مشاركًا. يصله رابط على '
-                      'واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.',
-                  'من حسابي › المشاركين › أضف مشاركًا. يصله رابط على '
-                      'واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.',
-                ),
-              ),
-              _Question(
-                question: context.say(
-                  'ماذا يحدث إن أجّلت العرس؟',
-                  'ماذا يحدث إن أجّلتِ العرس؟',
-                ),
-                answer: context.say(
-                  'غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، '
-                      'والعدّ يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين '
-                      'الذين حجزتهم من محادثاتهم.',
-                  'غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، '
-                      'والعدّ يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين '
-                      'الذين حجزتِهم من محادثاتهم.',
-                ),
-              ),
-              _Question(
-                question: 'هل يحوّل اعّرست المال؟',
-                answer: context.say(
-                  'لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، '
-                      'والمال تدفعه أنت للمزوّد مباشرة.',
-                  'لا. اعّرست يسجّل ما دفعتِه وما بقي عليك فقط، '
-                      'والمال تدفعينه أنتِ للمزوّد مباشرة.',
-                ),
-              ),
-              _Question(
-                question: 'من يرى أرقامي؟',
-                answer: context.say(
-                  'أنت فقط. المشارك لا يرى المبالغ إلا إن أعطيته صلاحية '
-                      'المال، ويمكنك سحبها منه متى أردت.',
-                  'أنتِ فقط. المشارك لا يرى المبالغ إلا إن أعطيتِه صلاحية '
-                      'المال، ويمكنكِ سحبها منه متى أردتِ.',
-                ),
-              ),
-              _Question(
-                question: 'كيف أطلب عرض سعر من مزوّد؟',
-                answer: context.say(
-                  'افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد '
-                      'عرسك، ويرد عليك بعرض في المحادثة.',
-                  'افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد '
-                      'عرسك، ويرد عليك بعرض في المحادثة.',
-                ),
-              ),
-            ],
-          ),
+          JourneyList(dividers: false, children: questions),
           const SizedBox(height: AarastV3Space.x3),
           Row(
             children: [
@@ -126,6 +87,72 @@ class SupportScreen extends StatelessWidget {
     );
   }
 }
+
+List<_Question> _ownerQuestions(BuildContext context) => [
+  _Question(
+    question: context.text.supportOwnerInviteQuestion,
+    answer: context.text.supportOwnerInviteAnswer(context.gender),
+  ),
+  _Question(
+    question: context.text.supportOwnerPostponeQuestion(context.gender),
+    answer: context.text.supportOwnerPostponeAnswer(context.gender),
+  ),
+  _Question(
+    question: context.text.supportOwnerTransferQuestion,
+    answer: context.text.supportOwnerTransferAnswer(context.gender),
+  ),
+  _Question(
+    question: context.text.supportOwnerMoneyPrivacyQuestion,
+    answer: context.text.supportOwnerMoneyPrivacyAnswer(context.gender),
+  ),
+  _Question(
+    question: context.text.supportOwnerQuoteQuestion,
+    answer: context.text.supportOwnerQuoteAnswer(context.gender),
+  ),
+];
+
+List<_Question> _providerQuestions(
+  BuildContext context, {
+  required bool hasOperations,
+}) => [
+  _Question(
+    question: context.text.supportProviderTrackQuestion,
+    answer: context.text.supportProviderTrackAnswer,
+  ),
+  if (hasOperations) ...[
+    _Question(
+      question: context.text.supportProviderQuoteQuestion,
+      answer: context.text.supportProviderQuoteAnswer,
+    ),
+    _Question(
+      question: context.text.supportProviderBookingQuestion,
+      answer: context.text.supportProviderBookingAnswer,
+    ),
+  ] else
+    _Question(
+      question: context.text.supportProviderReviseQuestion,
+      answer: context.text.supportProviderReviseAnswer,
+    ),
+  _Question(
+    question: context.text.supportProviderReceiveMoneyQuestion,
+    answer: context.text.supportProviderReceiveMoneyAnswer,
+  ),
+];
+
+List<_Question> _participantQuestions(BuildContext context) => [
+  _Question(
+    question: context.text.supportParticipantPlansQuestion,
+    answer: context.text.supportParticipantPlansAnswer,
+  ),
+  _Question(
+    question: context.text.supportParticipantPermissionsQuestion,
+    answer: context.text.supportParticipantPermissionsAnswer,
+  ),
+  _Question(
+    question: context.text.supportParticipantLeaveQuestion,
+    answer: context.text.supportParticipantLeaveAnswer(context.gender),
+  ),
+];
 
 class _WhatsAppCard extends StatelessWidget {
   const _WhatsAppCard({required this.uri});
@@ -204,7 +231,8 @@ String _shownNumber(Uri whatsApp) {
 
 /// A question that opens its answer in place.
 class _Question extends StatefulWidget {
-  const _Question({required this.question, required this.answer});
+  _Question({required this.question, required this.answer})
+    : super(key: ValueKey(question));
 
   final String question;
   final String answer;
@@ -220,7 +248,9 @@ class _QuestionState extends State<_Question> {
   Widget build(BuildContext context) {
     return AarastPressable(
       onTap: () => setState(() => _open = !_open),
-      semanticLabel: widget.question,
+      semanticLabel: _open
+          ? '${widget.question}\n${widget.answer}'
+          : widget.question,
       child: Padding(
         padding: AarastV3Density.chipInsets,
         child: Row(
@@ -294,7 +324,7 @@ class _PageChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(AarastV3Radius.card),
       semanticLabel: label,
       child: Container(
-        height: AarastV3Size.mark,
+        constraints: const BoxConstraints(minHeight: AarastV3Size.touch),
         decoration: BoxDecoration(
           color: AarastV3Color.paper,
           borderRadius: BorderRadius.circular(AarastV3Radius.card),
@@ -305,9 +335,15 @@ class _PageChip extends StatelessWidget {
           children: [
             Icon(icon, size: AarastV3Icon.md, color: AarastV3Color.ink),
             const SizedBox(width: AarastV3Space.x2),
-            Text(
-              label,
-              style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: JourneyType.of(
+                  JourneyType.body,
+                  weight: JourneyType.bold,
+                ),
+              ),
             ),
           ],
         ),

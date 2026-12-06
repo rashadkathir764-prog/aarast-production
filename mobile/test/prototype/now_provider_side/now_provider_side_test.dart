@@ -50,7 +50,11 @@ import '../../support/sign_in_harness.dart'
 
 const _sanaa = MarketplaceCity(id: 'city-sanaa', nameAr: 'صنعاء');
 const _aden = MarketplaceCity(id: 'city-aden', nameAr: 'عدن');
-const _photo = ProviderCategory(id: 'cat-photo', nameAr: 'تصوير');
+const _photo = ProviderCategory(
+  id: 'cat-photo',
+  nameAr: 'تصوير',
+  slug: 'photography',
+);
 const _halls = ProviderCategory(id: 'cat-hall', nameAr: 'قاعات');
 const _band = ProviderCategory(id: 'cat-band', nameAr: 'فرق وفنانين');
 

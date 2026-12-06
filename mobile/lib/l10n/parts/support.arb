@@ -1,0 +1,156 @@
+{
+  "supportOwnerInviteQuestion": "كيف أضيف مشاركًا إلى خطتي؟",
+  "@supportOwnerInviteQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerInvite."
+  },
+  "supportOwnerInviteAnswer": "{gender, select, female{من حسابي › المشاركون › أضيفي مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}",
+  "@supportOwnerInviteAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerInvite.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerPostponeQuestion": "{gender, select, female{ماذا يحدث إن أجّلتِ العرس؟} other{ماذا يحدث إن أجّلت العرس؟}}",
+  "@supportOwnerPostponeQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerPostpone.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerPostponeAnswer": "{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}",
+  "@supportOwnerPostponeAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerPostpone.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerTransferQuestion": "هل يحوّل اعّرست المال؟",
+  "@supportOwnerTransferQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerTransfer."
+  },
+  "supportOwnerTransferAnswer": "{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}",
+  "@supportOwnerTransferAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerTransfer.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerMoneyPrivacyQuestion": "من يرى أرقامي؟",
+  "@supportOwnerMoneyPrivacyQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerMoneyPrivacy."
+  },
+  "supportOwnerMoneyPrivacyAnswer": "{gender, select, female{لا يراها إلا أنتِ ومن أعطيتِه صلاحية المال، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{لا يراها إلا أنت ومن أعطيته صلاحية المال، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}",
+  "@supportOwnerMoneyPrivacyAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerQuoteQuestion": "كيف أطلب عرض سعر من مزوّد؟",
+  "@supportOwnerQuoteQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerQuote."
+  },
+  "supportOwnerQuoteAnswer": "{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويردّ عليكِ بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}",
+  "@supportOwnerQuoteAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerQuote.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportProviderTrackQuestion": "كيف أتابع طلب الانضمام؟",
+  "@supportProviderTrackQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderTrack."
+  },
+  "supportProviderTrackAnswer": "بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.",
+  "@supportProviderTrackAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderTrack."
+  },
+  "supportProviderQuoteQuestion": "كيف أرد على طلب عرض سعر؟",
+  "@supportProviderQuoteQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderQuote."
+  },
+  "supportProviderQuoteAnswer": "يظهر الطلب الجديد في «الطلبات». يمكنك إرسال عرض يبيّن السعر وما يشمله، أو الاعتذار عن الطلب.",
+  "@supportProviderQuoteAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderQuote."
+  },
+  "supportProviderBookingQuestion": "متى يصبح الحجز مؤكدًا؟",
+  "@supportProviderBookingQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderBooking."
+  },
+  "supportProviderBookingAnswer": "يصبح الحجز مؤكدًا حين تؤكّده من تفاصيل الطلب. يظهر إجراء التأكيد بعد طلب العميل الحجز.",
+  "@supportProviderBookingAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderBooking."
+  },
+  "supportProviderReviseQuestion": "ماذا أفعل إذا احتاج طلبي إلى تعديل؟",
+  "@supportProviderReviseQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderRevise."
+  },
+  "supportProviderReviseAnswer": "تظهر الملاحظات بجانب ما يحتاج إلى تعديل. بعد تحديث البيانات المطلوبة، يمكنك إرسال الطلب للمراجعة مجددًا.",
+  "@supportProviderReviseAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderRevise."
+  },
+  "supportProviderReceiveMoneyQuestion": "هل أستلم المال عبر اعّرست؟",
+  "@supportProviderReceiveMoneyQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderReceiveMoney."
+  },
+  "supportProviderReceiveMoneyAnswer": "يدفع العميل لك مباشرة خارج التطبيق.",
+  "@supportProviderReceiveMoneyAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderReceiveMoney."
+  },
+  "supportParticipantPlansQuestion": "أين أجد الخطط التي أشارك فيها؟",
+  "@supportParticipantPlansQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ParticipantPlans."
+  },
+  "supportParticipantPlansAnswer": "تظهر في «حسابي» تحت «الخطط التي أشارك فيها». يمكنك فتح خطة أخرى من القائمة.",
+  "@supportParticipantPlansAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ParticipantPlans."
+  },
+  "supportParticipantPermissionsQuestion": "لماذا تختلف الخيارات بين الخطط؟",
+  "@supportParticipantPermissionsQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ParticipantPermissions."
+  },
+  "supportParticipantPermissionsAnswer": "تتحدد الخيارات حسب صلاحيتك في كل خطة. المبالغ تظهر لمن له صلاحية المال.",
+  "@supportParticipantPermissionsAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ParticipantPermissions."
+  },
+  "supportParticipantLeaveQuestion": "كيف أخرج من خطة أشارك فيها؟",
+  "@supportParticipantLeaveQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ParticipantLeave."
+  },
+  "supportParticipantLeaveAnswer": "{gender, select, female{من «حسابي» في الخطة المفتوحة، اختاري «اخرجي من الخطة». يمكنكِ العودة بدعوة جديدة.} other{من «حسابي» في الخطة المفتوحة، اختر «اخرج من الخطة». يمكنك العودة بدعوة جديدة.}}",
+  "@supportParticipantLeaveAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ParticipantLeave.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportTitle": "المساعدة",
+  "@supportTitle": {
+    "description": "Title of the support screen and link in provider settings."
+  },
+  "supportProviderSettingsSubtitle": "أسئلة عن نشاطك وطلبات العملاء",
+  "@supportProviderSettingsSubtitle": {
+    "description": "Summary of the help entry in provider settings."
+  }
+}

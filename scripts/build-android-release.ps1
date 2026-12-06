@@ -100,7 +100,13 @@ try {
     Write-Host 'No AARAST_MAP_TILE_URL: this build offers no map; places keep their typed address.'
   }
 
+  # Smaller download: the Dart debug data leaves the bundle for a folder
+  # beside it, and names are obfuscated. That folder is what Sentry reads
+  # a crash with, so it is uploaded right after the build.
+  $symbols = Join-Path $mobile "build\app\outputs\symbols\$buildName+$buildNumber"
   flutter build appbundle --release @optionalDefines `
+    --obfuscate `
+    "--split-debug-info=$symbols" `
     --build-name=$buildName `
     --build-number=$buildNumber `
     "--dart-define=AARAST_API_BASE_URL=$($env:AARAST_API_BASE_URL)" `
@@ -117,6 +123,8 @@ try {
     "--dart-define=SENTRY_RELEASE=$releaseId" `
     "--dart-define=AARAST_BUILD_COMMIT=$releaseSha"
   if ($LASTEXITCODE -ne 0) { throw "flutter build appbundle failed ($LASTEXITCODE)." }
+  dart run sentry_dart_plugin "--sentry-define=symbols_path=$symbols"
+  if ($LASTEXITCODE -ne 0) { throw "Sentry symbols upload failed ($LASTEXITCODE): crashes of this build would be unreadable." }
 
   $bundle = Join-Path $mobile 'build\app\outputs\bundle\release\app-release.aab'
   if (-not (Test-Path $bundle)) { throw "No bundle at $bundle" }

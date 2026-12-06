@@ -70,6 +70,21 @@
    `route_sweep` يحتاج أيضًا `--dart-define=AARAST_SWEEP_IDS=planId=...,costId=...` من القاعدة (`node scripts/walks/sweep-ids.cjs`)، و`route_sweep_bride` يحتاج `AARAST_SWEEP_IDS_BRIDE` (`node scripts/walks/sweep-ids.cjs 777000102`).
 6. **النتيجة:** في `AARAST_WALKS_DIR\<الرحلة>\`: صورة ونص لكل خطوة، و`report.json`.
 
+## المشي على أندرويد
+
+من `mobile/`، بعد تجهيز قاعدة وخادم محليين معزولين، شغّل الرحلة بأمر Flutter التالي للحصول على نتيجة الاختبار من التطبيق.
+
+```powershell
+flutter drive --no-pub --keep-app-running -d emulator-5560 `
+  --driver=integration_test/journeys/support/walk_driver.dart `
+  --target=integration_test/journeys/route_sweep_walk_test.dart `
+  --dart-define-from-file=$walkConfig
+```
+
+يمرر ملف تعريفات محلي خارج Git المتغيرات المذكورة أعلاه. من محاكي أندرويد يكون عنوان المضيف مثل `http://10.0.2.2:3116`، ومسار المخرجات داخل مساحة التطبيق، مثل `/data/user/0/com.aarast.aarast_mobile/cache/journey-walks`. تُقرأ الملفات من المحاكي باستخدام `adb exec-out run-as com.aarast.aarast_mobile`. شغّل الرحلات الواحدة تلو الأخرى على المحاكي.
+
+يستلم المشغّل نتيجة `integration_test` من التطبيق ويعيد رمز خروج غير صفري عند فشل اختبار أو خطوة. على هذا المحاكي أخفق `flutter test -d` في اشتراك قناة مقارنة الصور قبل تسليم النتيجة إلى المضيف، حتى عندما انتهت خطوات الرحلة. ما زالت اختبارات الصور المرجعية تُشغَّل ببوابة الجوال على ويندوز.
+
 ## تحذيرات
 
 - **تأكد أن الكتابة وصلت القاعدة الصحيحة بعد الجولة.** `Get-NetTCPConnection` لا يرى منفذ الخادم على هذا الجهاز، فقد يبقى خادم قديم يرد دون أن تنتبه.

@@ -53,8 +53,15 @@ class OwnApi extends ProviderOwnBookingsApi {
     'receiptNo': _receipt,
   };
 
+  final asked = <DateTime>[];
+
   @override
-  Future<List<ProviderOwnBooking>> list() async => [
+  Future<List<ProviderOwnBooking>> list({DateTime? since}) async {
+    if (since != null) asked.add(since);
+    return listed();
+  }
+
+  List<ProviderOwnBooking> listed() => [
     for (final row in rows) ProviderOwnBooking.fromJson(_withMoney(row)),
   ];
 
@@ -326,6 +333,19 @@ void main() {
     expect(find.textContaining('400,000'), findsOneWidget);
     // This month: 600,000 left, in the total and its row, said once each.
     expect(find.textContaining('600,000'), findsNWidgets(2));
+    // Paging back past the year read asks from that month.
+    final old = DateTime(_today.year - 2, _today.month);
+    for (var i = 0; i < 24; i++) {
+      await tester.tap(find.byKey(const Key('provider-ledger-previous')));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(api.asked.last, old);
+    for (var i = 0; i < 24; i++) {
+      await tester.tap(find.byKey(const Key('provider-ledger-next')));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
     // Another month's money owed is listed apart.
     expect(find.text('باقي لك في أشهر أخرى'), findsOneWidget);
     expect(find.byKey(const Key('provider-ledger-owed-own-2')), findsOneWidget);

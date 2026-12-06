@@ -40,10 +40,20 @@ class ProviderOwnBookingsProvider extends ChangeNotifier
     return null;
   }
 
-  /// Reads his bookings; a failure keeps what the phone showed.
-  Future<void> load() async {
+  /// The oldest month read so far; a later read never reads less.
+  DateTime? _since;
+
+  /// Reads his bookings, from [since] when an older month is asked (his
+  /// ledger paging back); a failure keeps what the phone showed.
+  Future<void> load({DateTime? since}) async {
+    final start = [
+      ownBookingsDefaultSince(),
+      ?_since,
+      ?since,
+    ].reduce((a, b) => a.isBefore(b) ? a : b);
     try {
-      _bookings = await _api.list();
+      _bookings = await _api.list(since: start);
+      _since = start;
       notifyListeners();
     } on Object catch (error) {
       appDebugNote('Own bookings not loaded: $error');

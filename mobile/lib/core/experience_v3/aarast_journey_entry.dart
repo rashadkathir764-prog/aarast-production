@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -561,11 +562,18 @@ class _JourneyPhoneFieldState extends State<JourneyPhoneField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // D158: two things to a screen reader: the country, which it can
-        // press («اليمن +967»), and the number field named by its label.
+        // D158: the number field named by its label and its country
+        // («اليمن +967»). One node the box's height (NEW-949: two nodes
+        // inside it were 22 points high); picking another country is the
+        // node's named action, as the code's tap is on screen.
         Semantics(
           container: true,
-          explicitChildNodes: true,
+          customSemanticsActions: widget.enabled
+              ? {
+                  CustomSemanticsAction(label: aarastText.phoneCountryPick):
+                      _pickCountry,
+                }
+              : null,
           child: JourneyFieldBox(
             focused: focused,
             error: error != null,
@@ -582,9 +590,7 @@ class _JourneyPhoneFieldState extends State<JourneyPhoneField> {
                       // D158: the country's code, Yemen first; a tap picks
                       // another country.
                       Semantics(
-                        button: true,
                         label: '${_country.name} +${_country.dialCode}',
-                        onTap: widget.enabled ? _pickCountry : null,
                         excludeSemantics: true,
                         child: AarastPressable(
                           key: const ValueKey('journey-phone-country'),

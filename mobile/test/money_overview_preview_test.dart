@@ -8,6 +8,7 @@ library;
 
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
 import 'package:aarast_mobile/features/finance/data/finance_api.dart';
 import 'package:aarast_mobile/features/finance/models/money_summary.dart';
 import 'package:aarast_mobile/features/finance/models/wedding_cost.dart';
@@ -113,6 +114,10 @@ void main() {
   for (final inside in [true, false]) {
     testWidgets('money — owner\'s top card, mahr '
         '${inside ? 'inside' : 'outside'} the budget (390)', (tester) async {
+      // ownerPlan dates the mahr's due from appNow(): pinned, the picture
+      // does not move with the calendar (it read «5 يناير», then «6»).
+      pinAppClock(_now);
+      addTearDown(resetAppClock);
       tester.view.physicalSize = const Size(390, 1100);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);

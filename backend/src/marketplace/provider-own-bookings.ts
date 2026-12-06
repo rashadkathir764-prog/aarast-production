@@ -58,6 +58,16 @@ function optionalDay(value: string | null | undefined, field: string): Date | nu
   return value ? anyDay(value, field) : null;
 }
 
+/** The day money was received: today when absent, never after today (MONEY-09). */
+function receivedOn(value: string | null | undefined, field: string): Date {
+  const today = bookingToday();
+  const day = optionalDay(value, field) ?? today;
+  if (day.getTime() > today.getTime()) {
+    ownBookingError("BAD_REQUEST", "OWN_PAYMENT_DATE_IN_FUTURE", OWN_CALENDAR_COPY.paidInFuture);
+  }
+  return day;
+}
+
 /** The booking's day: a real day from today on (Yemen's). */
 function bookableDay(value: string): Date {
   const day = parseBookingDate(value, null);
@@ -146,7 +156,7 @@ export async function createOwnBooking(
   const eventDate = bookableDay(dto.eventDate);
   const price = optionalMoney(dto.price, "price");
   const deposit = optionalMoney(dto.deposit, "deposit");
-  const paidOn = optionalDay(dto.depositPaidOn, "depositPaidOn") ?? bookingToday();
+  const paidOn = receivedOn(dto.depositPaidOn, "depositPaidOn");
   if (deposit && paidOverPrice(price, deposit)) paidOverPriceError();
   const data = {
     eventDate,
@@ -243,7 +253,7 @@ export async function addOwnPayment(
 ): Promise<OwnBookingResponse> {
   const existing = await liveBooking(tx, providerId, id);
   const amount = money(dto.amount, "amount");
-  const paidOn = optionalDay(dto.paidOn, "paidOn") ?? bookingToday();
+  const paidOn = receivedOn(dto.paidOn, "paidOn");
   const received = await ownBookings.sumOwnPayments(tx, existing.id);
   if (paidOverPrice(existing.price, received.plus(amount))) paidOverPriceError();
   await ownBookings.createOwnPayment(tx, {

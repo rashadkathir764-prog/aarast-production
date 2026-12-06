@@ -48,7 +48,7 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
     if (!mounted) return;
     await Future.wait([
       context.read<ProviderDashboardProvider>().loadLedger(_month),
-      ?context.read<ProviderOwnBookingsProvider?>()?.load(),
+      ?context.read<ProviderOwnBookingsProvider?>()?.load(since: _month),
     ]);
   }
 

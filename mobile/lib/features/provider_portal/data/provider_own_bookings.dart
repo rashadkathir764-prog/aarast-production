@@ -43,6 +43,13 @@ int? _wholeOf(Object? raw) => switch (raw) {
   _ => null,
 };
 
+/// Where his bookings are read from unless an older month is asked: the
+/// first of the month a year back.
+DateTime ownBookingsDefaultSince() {
+  final today = sanaaToday();
+  return DateTime(today.year - 1, today.month);
+}
+
 String _dayParam(DateTime day) =>
     '${day.year.toString().padLeft(4, '0')}-'
     '${day.month.toString().padLeft(2, '0')}-'
@@ -252,11 +259,10 @@ class ProviderOwnBookingsApi {
   static const _base = '/api/v1/provider/me/own-bookings';
   static const _receipt = '/api/v1/provider/me/receipt-profile';
 
-  /// His bookings from a year back on: a wedding that passed with money
-  /// still owed stays in his ledger and his home.
-  Future<List<ProviderOwnBooking>> list() async {
-    final today = sanaaToday();
-    final from = DateTime(today.year - 1, today.month);
+  /// His bookings from [since] on, a year back by default: a wedding that
+  /// passed with money still owed stays in his ledger and his home.
+  Future<List<ProviderOwnBooking>> list({DateTime? since}) async {
+    final from = since ?? ownBookingsDefaultSince();
     final rows = await _reads.blobList(
       '$_base?from=${_dayParam(from)}',
       metaKey: 'provider-me:own-bookings',

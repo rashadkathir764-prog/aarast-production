@@ -71,11 +71,13 @@ Future<void> _shot(
   String name,
   Widget home, {
   double h = 844,
+  double w = 390,
+  double text = 1,
   List<SingleChildWidget> providers = const [],
   Future<void> Function()? act,
   GoRouter? router,
 }) async {
-  tester.view.physicalSize = Size(390 * 2, h * 2);
+  tester.view.physicalSize = Size(w * 2, h * 2);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   final Widget app = router != null
@@ -86,6 +88,14 @@ Future<void> _shot(
           supportedLocales: const [Locale('ar')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           routerConfig: router,
+          builder: text == 1
+              ? null
+              : (context, child) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: TextScaler.linear(text)),
+                  child: child!,
+                ),
         )
       : MaterialApp(
           debugShowCheckedModeBanner: false,
@@ -94,7 +104,10 @@ Future<void> _shot(
           supportedLocales: const [Locale('ar')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: MediaQuery(
-            data: const MediaQueryData(disableAnimations: true),
+            data: MediaQueryData(
+              disableAnimations: true,
+              textScaler: TextScaler.linear(text),
+            ),
             child: home,
           ),
         );
@@ -921,6 +934,38 @@ void main() {
       providers: p,
       router: r,
     );
+  });
+
+  // The narrowest phone with large text: nothing cut, nothing crowded.
+  testWidgets('p09 helper workspace at 320 and text 1.3', (tester) async {
+    final (p, r) = await _workspace(
+      role: 'HELPER',
+      screen: const ParticipantHomeScreen(weddingPlanId: _planId),
+    );
+    await _shot(
+      tester,
+      'p09_workspace_helper_320_13',
+      const SizedBox(),
+      h: 2100,
+      w: 320,
+      text: 1.3,
+      providers: p,
+      router: r,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('p05 invite decision at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'p05_invite_decision_320_13',
+      InviteDecisionScreen(token: _token),
+      h: 1900,
+      w: 320,
+      text: 1.3,
+      providers: await inviteProviders(verified: true),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('p11 money viewer workspace', (tester) async {

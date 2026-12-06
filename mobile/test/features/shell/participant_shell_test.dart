@@ -85,7 +85,7 @@ void main() {
       expect(find.byType(PlanQuickAddButton), findsNothing);
 
       expect(find.text('أهلًا صالح'), findsOneWidget);
-      expect(find.text('عرس محمد ·'), findsOneWidget);
+      expect(find.text('عرس محمد'), findsOneWidget);
       // NEW-963: the membership's one name, the role the path carries, as
       // the path choice, «خططك» and «حسابي» say it.
       expect(find.text('أنت مساعد'), findsOneWidget);

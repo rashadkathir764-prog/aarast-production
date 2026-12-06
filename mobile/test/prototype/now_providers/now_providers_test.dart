@@ -319,6 +319,8 @@ MarketplaceBooking _booking(
   String? note,
   String? cancelledBy,
   DateTime? day,
+  DateTime? deliveredAt,
+  String? deliveryLink,
 }) => MarketplaceBooking(
   id: 'b-$quoteId',
   quoteRequestId: quoteId,
@@ -328,6 +330,9 @@ MarketplaceBooking _booking(
   lifecycleStatus: lifecycle ?? status,
   note: note,
   cancelledBy: cancelledBy,
+  completedAt: deliveredAt,
+  deliveredAt: deliveredAt,
+  deliveryLink: deliveryLink,
 );
 
 // ------------------------------------------------------------------ fakes
@@ -1089,6 +1094,38 @@ void main() {
         itemKey: 'item-hall',
       ),
       providers,
+      h: 900,
+    );
+  });
+
+  // B-23: the photos are delivered; «استلمت» is in the plan's colour (D180).
+  testWidgets('delivered, waiting for the customer', (tester) async {
+    final m = _Market(
+      list: _allProviders,
+      quotes: [
+        _accepted(
+          'q-saba',
+          _saba,
+          '1500000',
+          booking: _booking(
+            'q-saba',
+            'p-saba',
+            'CONFIRMED',
+            lifecycle: 'COMPLETED',
+            deliveredAt: DateTime(2027, 2, 1),
+            deliveryLink: 'https://photos.example.com/wedding',
+          ),
+        ),
+      ],
+    );
+    await _shot(
+      tester,
+      'delivered_row',
+      const ProviderRequestsScreen(
+        weddingPlanId: 'plan-1',
+        itemKey: 'item-hall',
+      ),
+      await _session(m),
       h: 900,
     );
   });

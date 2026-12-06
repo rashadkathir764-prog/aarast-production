@@ -77,8 +77,11 @@ JourneyMoneyHero moneySummaryHero(
   var tap = onTap;
   if (coverage == null) {
     // MODEL R3: something on him and nothing recorded to pay it with.
+    // «Something» is all that is on him (review 2026-12-06): a deferred
+    // mahr after the wedding, nothing before it, read «لا شيء عليك».
+    final onHimAll = moneyValue(summary.outstanding?.owner ?? owed);
     if (owner &&
-        owed > 0 &&
+        onHimAll > 0 &&
         summary.funding != null &&
         summary.funding!.sourcesCount == 0) {
       verdict = JourneyMoneyVerdict(
@@ -87,7 +90,9 @@ JourneyMoneyHero moneySummaryHero(
         icon: LucideIcons.piggyBank,
       );
       tap = onSources;
-    } else if (owner && owed <= 0 && moneyValue(summary.costs.total) > 0) {
+    } else if (owner &&
+        onHimAll <= 0 &&
+        moneyValue(summary.costs.total) > 0) {
       words = text.moneyNothingOnYou(gender);
     }
   } else {

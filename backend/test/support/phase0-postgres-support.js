@@ -24,7 +24,8 @@ function fixturePhone(scope, label) {
     .split('')
     .map((character) => String(parseInt(character, 16) % 10))
     .join('');
-  return `+9677${digits.slice(0, 7)}`;
+  // D158: a Yemeni mobile is 7 and eight digits.
+  return `+9677${digits.slice(0, 8)}`;
 }
 
 function userData(scope, label, overrides = {}) {

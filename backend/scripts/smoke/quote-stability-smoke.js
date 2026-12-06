@@ -23,7 +23,8 @@ let passed = 0;
 let failed = 0;
 
 function phone(offset) {
-  return `+9676${String((phoneSeed + offset) % 100000000).padStart(8, '0')}`;
+  // D158: a Yemeni mobile (7 and eight digits); +9676 is refused.
+  return `+9677${String((phoneSeed + offset) % 100000000).padStart(8, '0')}`;
 }
 
 function eventDate(days) {

@@ -23,11 +23,12 @@ const prisma = new PrismaClient();
 const BASE_URL = process.env.SMOKE_BASE_URL ?? 'http://127.0.0.1:3115';
 const timestamp = Date.now();
 const suffix = `${timestamp.toString().slice(-4)}${Math.floor(Math.random() * 90 + 10)}`;
-const OWNER_PHONE = `+96763${suffix}`;
-const INVITEE_PHONE = `+96764${suffix}`;
-const PROVIDER_PHONE = `+96765${suffix}`;
-const CUSTOMER_PHONE = `+96766${suffix}`;
-const OUTSIDER_PHONE = `+96767${suffix}`;
+// D158: accounts open with a Yemeni mobile (7 and eight digits).
+const OWNER_PHONE = `+967763${suffix}`;
+const INVITEE_PHONE = `+967764${suffix}`;
+const PROVIDER_PHONE = `+967765${suffix}`;
+const CUSTOMER_PHONE = `+967766${suffix}`;
+const OUTSIDER_PHONE = `+967767${suffix}`;
 const TEST_PASSWORD = 'SmokeTest123!';
 
 let passed = 0;

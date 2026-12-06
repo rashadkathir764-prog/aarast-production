@@ -16,7 +16,8 @@ const http = require('http');
 const BASE_URL = process.env.SMOKE_BASE_URL ?? 'http://127.0.0.1:3115';
 const timestamp = Date.now().toString();
 const OWNER_LOCAL = `7${timestamp.slice(-8)}`;
-const INVITEE_LOCAL = `6${timestamp.slice(-8)}`;
+// D158: an invite goes to a Yemeni mobile (7 and eight digits), not the owner's.
+const INVITEE_LOCAL = `7${String((Number(timestamp.slice(-8)) + 1) % 100000000).padStart(8, '0')}`;
 const OWNER_PHONE = `+967${OWNER_LOCAL}`;
 const INVITEE_PHONE = `+967${INVITEE_LOCAL}`;
 const TEST_PASSWORD = 'SmokeTest123!';

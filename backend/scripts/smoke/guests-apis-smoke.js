@@ -15,8 +15,9 @@ const http = require('http');
 const BASE_URL = process.env.SMOKE_BASE_URL ?? 'http://127.0.0.1:3115';
 const timestamp = Date.now();
 const suffix = `${timestamp.toString().slice(-5)}${Math.floor(Math.random() * 90 + 10)}`;
-const OWNER_PHONE = `+9679${suffix}`;
-const OUTSIDER_PHONE = `+9671${suffix}`;
+// D158: accounts open with a mobile (Yemeni 7 and eight digits).
+const OWNER_PHONE = `+96777${suffix}`;
+const OUTSIDER_PHONE = `+96778${suffix}`;
 const TEST_PASSWORD = 'SmokeTest123!';
 
 let passed = 0;

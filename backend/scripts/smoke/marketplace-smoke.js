@@ -19,8 +19,9 @@ const prisma = new PrismaClient();
 const BASE_URL = process.env.SMOKE_BASE_URL ?? 'http://127.0.0.1:3115';
 const timestamp = Date.now();
 const suffix = `${timestamp.toString().slice(-5)}${Math.floor(Math.random() * 90 + 10)}`;
-const TEST_PHONE = `+9676${suffix}`;
-const OWNER_PHONE = `+9675${suffix}`;
+// D158: accounts open with a Yemeni mobile (7 and eight digits).
+const TEST_PHONE = `+96776${suffix}`;
+const OWNER_PHONE = `+96775${suffix}`;
 const TEST_PASSWORD = 'SmokeTest123!';
 
 let passed = 0;
@@ -250,7 +251,8 @@ async function checkBudgetItemSearch(fixture) {
       ?.items ?? [];
 
   for (const [persona, digit] of [['GROOM', '3'], ['BRIDE', '4']]) {
-    const phone = `+967${digit}${suffix}`;
+    // D158: a Yemeni mobile is 7 and eight digits.
+    const phone = `+9677${digit}${suffix}`;
     const registered = await registerVerified(request, {
       name: `G40 ${persona}`,
       phone,

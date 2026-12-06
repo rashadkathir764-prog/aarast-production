@@ -11,7 +11,8 @@ const { futureDay } = require('./smoke-utils');
 const BASE_URL = process.env.SMOKE_BASE_URL ?? 'http://127.0.0.1:3124';
 const timestamp = Date.now();
 const suffix = `${timestamp.toString().slice(-4)}${Math.floor(Math.random() * 90 + 10)}`;
-const TEST_PHONE = `+96774${suffix}`;
+// D158: a Yemeni mobile is 7 and eight digits (the suffix is six).
+const TEST_PHONE = `+967774${suffix}`;
 const TEST_PASSWORD = 'SmokeTest123!';
 
 let passed = 0;

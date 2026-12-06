@@ -155,6 +155,17 @@ const controllerMutations: ControllerMutation[] = [
     serviceFile: "src/wedding-costs/wedding-costs.service.ts",
     gate: "assertMoneyManageableInTransaction",
   },
+  // D174-6 (MODEL R8): the owner's «نفس المال أم مال آخر؟» on a payment.
+  {
+    file: "src/wedding-costs/wedding-costs.controller.ts",
+    controller: "CostPaymentsController",
+    handler: "answerSameMoney",
+    receiver: "service",
+    service: "answerSameMoney",
+    serviceClass: "WeddingCostsService",
+    serviceFile: "src/wedding-costs/wedding-costs.service.ts",
+    gate: "assertMoneyManageableInTransaction",
+  },
   {
     file: "src/wedding-costs/wedding-costs.controller.ts",
     controller: "PaymentSchedulesController",
@@ -344,8 +355,8 @@ function findMethod(
 function assertControllerAndTransactionalGateMap(): void {
   assert.equal(
     controllerMutations.length,
-    17,
-    "source guard must cover exactly 17 financial controller mutations",
+    18,
+    "source guard must cover exactly 18 financial controller mutations",
   );
 
   const expectedHandlers = controllerMutations
@@ -417,8 +428,8 @@ function assertControllerAndTransactionalGateMap(): void {
   }
   assert.equal(
     uniqueServiceMethods.size,
-    17,
-    "source guard must cover 17 distinct service mutations",
+    18,
+    "source guard must cover 18 distinct service mutations",
   );
 
   const parsedServices = new Map<string, ts.SourceFile>();
@@ -1050,7 +1061,7 @@ async function main(): Promise<void> {
     await assertProviderSuspensionWinsBeforeCostCreate();
     await assertProviderSuspensionWinsBeforeCostUpdate();
     console.log(
-      "PASS - Phase 2 financial authorization/lifecycle changes serialize before all 17 financial write handlers, and representative races reject without writes (an archived plan still settles, G15).",
+      "PASS - Phase 2 financial authorization/lifecycle changes serialize before all 18 financial write handlers, and representative races reject without writes (an archived plan still settles, G15).",
     );
   } finally {
     await prisma.$disconnect();

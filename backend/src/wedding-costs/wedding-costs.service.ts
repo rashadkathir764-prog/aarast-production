@@ -379,11 +379,16 @@ export class WeddingCostsService {
           },
         });
         if (initialPayment.gt(0)) {
+          // MONEY-09 (review 2026-12-06): the first payment is dated on the
+          // agreement's day, which the server did not bound; a day after
+          // today made a payment in the future.
+          const initialPaidAt = created.agreementDate ?? new Date();
+          raiseFinanceViolation(paymentDateViolation(initialPaidAt));
           await insertCostPayment(tx, {
             data: {
               weddingCostId: created.id,
               amount: initialPayment,
-              paidAt: created.agreementDate ?? new Date(),
+              paidAt: initialPaidAt,
               note:
                 entryKind === CostEntryKind.EXPENSE ? "دفعتها كاملة" : "دفعة أولى",
             },

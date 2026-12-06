@@ -35,6 +35,7 @@ import {
   repaymentOnPromisedLoanViolation,
 } from '../src/modules/finance/domain/funding-policy';
 import { raiseFinanceViolation } from '../src/modules/finance/internal/finance-violation.http';
+import { FinancePortService } from '../src/modules/finance/infrastructure/finance-port.service';
 
 // O3 / R11 target item 4: the money invariants live in Finance's pure
 // domain. Each policy returns the violation the request would commit (the
@@ -272,6 +273,63 @@ test('MONEY-09: every way money is recorded checks its date', () => {
   // Money received, and a loan's repayment marked paid.
   assert.match(funding, /raiseFinanceViolation\(paymentDateViolation\(typed\)\)/);
   assert.match(funding, /raiseFinanceViolation\(paymentDateViolation\(typedPaidAt\)\)/);
+  // Review 2026-12-06: an agreement's first payment, dated on its day.
+  assert.match(costs, /raiseFinanceViolation\(paymentDateViolation\(initialPaidAt\)\)/);
+});
+
+// Review 2026-12-06: a plan brought from the phone wrote its payments, its
+// money received and its repayments paid with any date.
+test('MONEY-09: a plan brought from the phone is refused a payment dated after tomorrow', async () => {
+  const port = new FinancePortService({} as any);
+  // Nothing may be written once a date is refused.
+  const tx = new Proxy({}, {
+    get: () => {
+      throw new Error('written before the dates were checked');
+    },
+  }) as any;
+  const later = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
+  const refused = (error: any) =>
+    error.getStatus() === 400 && error.getResponse().code === 'FINANCE_PAYMENT_DATE_FUTURE';
+  await assert.rejects(
+    port.createImportedCostsInTransaction(tx, 'plan-1', [
+      {
+        payments: [{ amount: new Prisma.Decimal(100), paidAt: later, method: null, note: null }],
+        paymentSchedules: [],
+      } as any,
+    ]),
+    refused,
+  );
+  const source = (over: Record<string, unknown>) =>
+    ({
+      kind: 'SAVINGS',
+      sourceName: 'savings',
+      sourcePhone: null,
+      contributorName: null,
+      amount: new Prisma.Decimal(500),
+      status: 'RECEIVED',
+      receivedAt: null,
+      expectedAt: null,
+      note: null,
+      repayments: [],
+      ...over,
+    }) as any;
+  await assert.rejects(
+    port.createImportedFundingSourcesInTransaction(tx, 'plan-1', 'GROOM', [
+      source({ receivedAt: later }),
+    ]),
+    refused,
+  );
+  await assert.rejects(
+    port.createImportedFundingSourcesInTransaction(tx, 'plan-1', 'GROOM', [
+      source({
+        kind: 'LOAN',
+        repayments: [
+          { amount: new Prisma.Decimal(100), dueDate: null, status: 'PAID', paidAt: later, note: null },
+        ],
+      }),
+    ]),
+    refused,
+  );
 });
 
 // D112 (Q-2), the owner's word: money that has not arrived is not paid back.

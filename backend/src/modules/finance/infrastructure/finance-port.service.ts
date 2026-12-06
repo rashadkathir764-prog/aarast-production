@@ -26,7 +26,8 @@ import {
   type CatalogReadPort,
 } from '../../catalog/public/catalog-read.port';
 import { isVenueBudgetCategoryName } from '../domain/cost-category-matching';
-import { deriveCostStatus } from '../domain/wedding-cost-aggregate';
+import { deriveCostStatus, paymentDateViolation } from '../domain/wedding-cost-aggregate';
+import { raiseFinanceViolation } from '../internal/finance-violation.http';
 import { estimateCoverOf, expectedItem } from '../domain/expected-cost-policy';
 import { openScheduleAmounts } from '../domain/money-timeline-policy';
 import { parseMahrAgreement } from '../public/mahr-agreement';
@@ -228,6 +229,12 @@ export class FinancePortService implements FinancePort {
     costs: readonly ImportedCostInput[],
   ): Promise<void> {
     if (costs.length === 0) return;
+    // MONEY-09: a plan kept on the phone brings its payments dated today or
+    // before, as every other way money is recorded (review 2026-12-06).
+    // Checked before any write, in memory: no statement per agreement.
+    costs
+      .flatMap((cost) => cost.payments)
+      .forEach((payment) => raiseFinanceViolation(paymentDateViolation(payment.paidAt)));
     // The import validated paid <= total before calling the port.
     //
     // RA-BE-63: each agreement is written as it happened. A reminder is
@@ -385,6 +392,18 @@ export class FinancePortService implements FinancePort {
     persona: string | null,
     sources: readonly ImportedFundingSourceInput[],
   ): Promise<void> {
+    // MONEY-09: money received and a repayment marked paid are dated today
+    // or before, on a plan brought from the phone too (review 2026-12-06).
+    for (const source of sources) {
+      if (source.status === FundingSourceStatus.RECEIVED && source.receivedAt) {
+        raiseFinanceViolation(paymentDateViolation(source.receivedAt));
+      }
+      for (const repayment of source.repayments) {
+        if (repayment.status === LoanRepaymentStatus.PAID && repayment.paidAt) {
+          raiseFinanceViolation(paymentDateViolation(repayment.paidAt));
+        }
+      }
+    }
     // RA-BE-113: two statements whatever their number, the ids made here.
     const rows = sources.map((source) => {
       // The mahr is money coming in on the bride's plan only; on another

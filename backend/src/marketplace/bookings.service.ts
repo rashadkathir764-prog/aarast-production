@@ -81,6 +81,13 @@ import {
   bookingReminderNotifications,
 } from "./booking-notifications";
 import { BookingDecisionDto, RequestBookingDto } from "./dto/booking.dto";
+import type {
+  AddOwnPaymentDto,
+  CreateOwnBookingDto,
+  ReceiptProfileDto,
+  UpdateOwnBookingDto,
+} from "./dto/own-booking.dto";
+import * as ownBookings from "./provider-own-bookings";
 import {
   type AftercareViolation,
   autoCompleteBefore,
@@ -526,6 +533,80 @@ export class BookingsService {
     }
     await bookings.deleteBlockedDate(this.prisma, provider.id, day);
     return { date: day.toISOString().slice(0, 10) };
+  }
+
+  // ── His own calendar (D189) ──────────────────────────────────────────
+
+  /** The bookings he took outside Aarast, not cancelled, by day. */
+  async listOwnBookings(currentUser: AuthenticatedUser, range: { from?: string; to?: string }) {
+    return runRetryableTransaction(
+      this.prisma,
+      async (tx) => {
+        const provider = await this.ownedProvider(tx, currentUser);
+        return ownBookings.listOwnBookings(tx, provider.id, range);
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
+  createOwnBooking(currentUser: AuthenticatedUser, dto: CreateOwnBookingDto) {
+    return this.inOwnCalendar(currentUser, (tx, provider) =>
+      ownBookings.createOwnBooking(tx, provider.id, dto),
+    );
+  }
+
+  updateOwnBooking(currentUser: AuthenticatedUser, id: string, dto: UpdateOwnBookingDto) {
+    return this.inOwnCalendar(currentUser, (tx, provider) =>
+      ownBookings.updateOwnBooking(tx, provider.id, id, dto),
+    );
+  }
+
+  cancelOwnBooking(currentUser: AuthenticatedUser, id: string) {
+    return this.inOwnCalendar(currentUser, (tx, provider) =>
+      ownBookings.cancelOwnBooking(tx, provider.id, id),
+    );
+  }
+
+  addOwnPayment(currentUser: AuthenticatedUser, id: string, dto: AddOwnPaymentDto) {
+    return this.inOwnCalendar(currentUser, (tx, provider) =>
+      ownBookings.addOwnPayment(tx, provider.id, id, dto),
+    );
+  }
+
+  deleteOwnPayment(currentUser: AuthenticatedUser, id: string, paymentId: string) {
+    return this.inOwnCalendar(currentUser, (tx, provider) =>
+      ownBookings.deleteOwnPayment(tx, provider.id, id, paymentId),
+    );
+  }
+
+  async readReceiptProfile(currentUser: AuthenticatedUser) {
+    return runRetryableTransaction(
+      this.prisma,
+      async (tx) => ownBookings.readReceiptProfile(tx, await this.ownedProvider(tx, currentUser)),
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
+  writeReceiptProfile(currentUser: AuthenticatedUser, dto: ReceiptProfileDto) {
+    return this.inOwnCalendar(currentUser, (tx, provider) =>
+      ownBookings.writeReceiptProfile(tx, provider, dto),
+    );
+  }
+
+  /**
+   * D189: a write to his own calendar, as closing a day is (B-42): his
+   * provider, under his row lock, operational. The lock makes the day's
+   * seats and the receipt numbers one reading.
+   */
+  private inOwnCalendar<T>(
+    currentUser: AuthenticatedUser,
+    write: (tx: Tx, provider: Awaited<ReturnType<BookingsService["ownedProvider"]>>) => Promise<T>,
+  ): Promise<T> {
+    return runSerializableTransaction(this.prisma, async (tx) => {
+      const provider = await this.ownedProvider(tx, currentUser);
+      assertProviderOperational(await lockMarketplaceProvider(tx, provider.id, "UPDATE"));
+      return write(tx, provider);
+    });
   }
 
   // ── Reminders (V1 checklist 4.17) ────────────────────────────────────

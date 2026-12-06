@@ -42,8 +42,8 @@
     {
       "owner": "marketplace",
       "file": "marketplace.prisma",
-      "models": ["Provider", "ProviderService", "ProviderServiceImage", "ProviderPackage", "FavoriteProvider", "ProviderReview", "QuoteRequest", "QuoteOffer", "PlanProviderLink", "Booking", "BookingChange", "ProviderBlockedDate", "ProviderProfileViewDay", "ProviderReviewEvent", "ProviderReviewNote", "ProviderClaimRequest", "QuoteOfferVersion", "ProviderFeaturedPeriod", "PortfolioItem", "ReviewReport", "ProviderProfileChange"],
-      "enums": ["ProviderStatus", "ReviewStatus", "QuoteRequestStatus", "QuoteOfferStatus", "PlanProviderLinkStatus", "BookingStatus", "BookingParty", "ProviderReviewEventKind", "ProviderReviewField", "ProviderClaimStatus", "BookingChangeStatus", "PortfolioItemStatus", "ProviderProfileChangeStatus"]
+      "models": ["Provider", "ProviderService", "ProviderServiceImage", "ProviderPackage", "FavoriteProvider", "ProviderReview", "QuoteRequest", "QuoteOffer", "PlanProviderLink", "Booking", "BookingChange", "ProviderBlockedDate", "ProviderProfileViewDay", "ProviderReviewEvent", "ProviderReviewNote", "ProviderClaimRequest", "QuoteOfferVersion", "ProviderFeaturedPeriod", "PortfolioItem", "ReviewReport", "ProviderProfileChange", "ProviderOwnBooking", "ProviderOwnPayment", "ProviderReceiptProfile"],
+      "enums": ["ProviderStatus", "ReviewStatus", "QuoteRequestStatus", "QuoteOfferStatus", "PlanProviderLinkStatus", "BookingStatus", "BookingParty", "ProviderReviewEventKind", "ProviderReviewField", "ProviderClaimStatus", "BookingChangeStatus", "PortfolioItemStatus", "ProviderProfileChangeStatus", "ProviderOwnBookingPeriod", "ProviderOwnBookingOccasion"]
     },
     {
       "owner": "media",
@@ -155,6 +155,9 @@
     "PortfolioItem",
     "ReviewReport",
     "ProviderProfileChange",
+    "ProviderOwnBooking",
+    "ProviderOwnPayment",
+    "ProviderReceiptProfile",
     "Conversation",
     "ConversationParticipant",
     "ConversationEvent",

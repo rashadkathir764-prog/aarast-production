@@ -165,6 +165,11 @@ model Provider {
   featuredPeriods   ProviderFeaturedPeriod[]
   portfolioItems    PortfolioItem[]
   profileChanges    ProviderProfileChange[]
+  // D189: the bookings he took outside Aarast, their payments and what
+  // heads his receipts.
+  ownBookings       ProviderOwnBooking[]
+  ownPayments       ProviderOwnPayment[]
+  receiptProfile    ProviderReceiptProfile?
 
   @@index([cityId, status])
   @@index([primaryCategoryId, status])
@@ -668,4 +673,79 @@ model ProviderProfileChange {
 
   @@index([providerId, status])
   @@index([status, createdAt])
+}
+
+// D189: the part of the day an own booking takes, when he says.
+enum ProviderOwnBookingPeriod {
+  MORNING
+  AFTERNOON
+  EVENING
+}
+
+// D189: what an own booking is for.
+enum ProviderOwnBookingOccasion {
+  WEDDING
+  MILKA
+  ENGAGEMENT
+  OTHER
+}
+
+/// D189: a booking the provider took outside Aarast, written by him. While
+/// not cancelled it takes one of his day's seats exactly as a confirmed
+/// Aarast booking does (B-20), so couples see the day full; they never see
+/// the client. Tracking only: no money moves through Aarast.
+model ProviderOwnBooking {
+  id            String                     @id @default(uuid())
+  providerId    String
+  eventDate     DateTime                   @db.Date
+  period        ProviderOwnBookingPeriod?
+  // "HH:mm", 24h.
+  startTime     String?
+  occasion      ProviderOwnBookingOccasion @default(WEDDING)
+  clientName    String
+  clientPhone   String?
+  price         Decimal?                   @db.Decimal(14, 2)
+  nextDueAmount Decimal?                   @db.Decimal(14, 2)
+  nextDueDate   DateTime?                  @db.Date
+  note          String?                    @db.Text
+  cancelledAt   DateTime?
+  createdAt     DateTime                   @default(now())
+  updatedAt     DateTime                   @updatedAt
+  provider      Provider                   @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  payments      ProviderOwnPayment[]
+
+  @@index([providerId, eventDate])
+}
+
+/// D189: a payment the provider recorded on his own booking, with its
+/// receipt number (سند قبض), sequential per provider and never reused: a
+/// payment deleted as a wrong entry keeps its row and number, marked.
+model ProviderOwnPayment {
+  id         String             @id @default(uuid())
+  bookingId  String
+  providerId String
+  amount     Decimal            @db.Decimal(14, 2)
+  paidOn     DateTime           @db.Date
+  receiptNo  Int
+  deletedAt  DateTime?
+  createdAt  DateTime           @default(now())
+  booking    ProviderOwnBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  provider   Provider           @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, receiptNo])
+  @@index([bookingId])
+}
+
+/// D189: what heads the provider's receipts; his listing's name and phone
+/// when he wrote none.
+model ProviderReceiptProfile {
+  providerId     String   @id
+  businessName   String?
+  phone          String?
+  address        String?
+  registration   String?
+  footer         String?  @db.Text
+  firstReceiptNo Int      @default(1)
+  updatedAt      DateTime @updatedAt
+  provider       Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
 }

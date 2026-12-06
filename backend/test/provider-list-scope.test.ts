@@ -344,6 +344,14 @@ test("«أخفِ المشغولين» on a coming day leaves out the busy and sa
       where.providerId.in.filter((id: string) => id === "hall-a").map((providerId: string) => ({ providerId })),
   };
   client.booking = { groupBy: async () => [] };
+  // D189: the photographer wrote a booking of his own on that day: his one
+  // seat is taken, so he is busy as with a confirmed booking.
+  client.providerOwnBooking = {
+    groupBy: async ({ where }: Row) =>
+      where.providerId.in
+        .filter((id: string) => id === "photographer")
+        .map((providerId: string) => ({ providerId, _count: { _all: 1 } })),
+  };
   const realFindMany = client.provider.findMany;
   client.provider.findMany = async (args: Row) =>
     args.select?.dailyBookingCapacity
@@ -351,6 +359,7 @@ test("«أخفِ المشغولين» on a coming day leaves out the busy and sa
       : realFindMany(args);
   const answer = await readProviderDirectory(client, relations, { eventDate: "2027-02-18", hideBusy: "true" }, NOW);
   assert.equal(answer.hideBusyApplied, true);
-  assert.equal(answer.total, 4);
+  assert.equal(answer.total, 3);
   assert.equal(answer.items.some((item: Row) => item.id === "hall-a"), false);
+  assert.equal(answer.items.some((item: Row) => item.id === "photographer"), false);
 });

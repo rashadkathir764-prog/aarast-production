@@ -28,23 +28,32 @@ import {
 
 const DAY = new Date("2027-02-18T00:00:00.000Z");
 
-function fakeTx(options: { closed?: string[]; confirmed?: Record<string, number>; capacity?: Record<string, number> }) {
+function fakeTx(options: {
+  closed?: string[];
+  confirmed?: Record<string, number>;
+  /** D189: his own bookings not cancelled, written in his calendar. */
+  own?: Record<string, number>;
+  capacity?: Record<string, number>;
+}) {
   const closed = new Set(options.closed ?? []);
   const confirmed = options.confirmed ?? {};
+  const own = options.own ?? {};
   const capacity = options.capacity ?? {};
+  const counted = (taken: Record<string, number>) => ({
+    count: async ({ where }: any) => taken[where.providerId] ?? 0,
+    groupBy: async ({ where }: any) =>
+      where.providerId.in
+        .filter((id: string) => (taken[id] ?? 0) > 0)
+        .map((providerId: string) => ({ providerId, _count: { _all: taken[providerId] } })),
+  });
   return {
     providerBlockedDate: {
       findUnique: async ({ where }: any) => (closed.has(where.providerId_date.providerId) ? { id: "x" } : null),
       findMany: async ({ where }: any) =>
         where.providerId.in.filter((id: string) => closed.has(id)).map((providerId: string) => ({ providerId })),
     },
-    booking: {
-      count: async ({ where }: any) => confirmed[where.providerId] ?? 0,
-      groupBy: async ({ where }: any) =>
-        where.providerId.in
-          .filter((id: string) => (confirmed[id] ?? 0) > 0)
-          .map((providerId: string) => ({ providerId, _count: { _all: confirmed[providerId] } })),
-    },
+    booking: counted(confirmed),
+    providerOwnBooking: counted(own),
     provider: {
       findUnique: async ({ where }: any) => ({ dailyBookingCapacity: capacity[where.id] ?? 1 }),
       findMany: async ({ where }: any) =>
@@ -62,6 +71,19 @@ test("a day he closed, or filled with his daily number, is unavailable; one seat
   // RA-BE-154: every confirmed booking is a seat taken, whoever asked for it.
   assert.equal(await providerDayUnavailable(fakeTx({ confirmed: { p: 3 }, capacity: { p: 3 } }), "p", DAY), "FULL");
   assert.equal(await providerDayUnavailable(fakeTx({ confirmed: { p: 3 }, capacity: { p: 4 } }), "p", DAY), null);
+});
+
+test("D189: a booking he wrote in his own calendar takes a seat as a confirmed one does", async () => {
+  // One seat a day: his own booking alone fills it, for one provider or a list.
+  const tx = fakeTx({ own: { own: 1, mixed: 1 }, confirmed: { mixed: 1 }, capacity: { mixed: 3 } });
+  assert.equal(await providerDayUnavailable(tx, "own", DAY), "FULL");
+  assert.equal(await providerDayUnavailable(tx, "mixed", DAY), null, "two of three seats taken");
+  const status = await listProvidersDayStatus(tx, ["own", "mixed"], DAY);
+  assert.equal(status.get("own"), "FULL");
+  assert.equal(status.has("mixed"), false);
+  const both = fakeTx({ own: { p: 1 }, confirmed: { p: 1 }, capacity: { p: 2 } });
+  assert.equal(await providerDayUnavailable(both, "p", DAY), "FULL", "his own and Aarast's add up");
+  assert.equal((await listProvidersDayStatus(both, ["p"], DAY)).get("p"), "FULL");
 });
 
 test("the list asks the same two questions of a page of providers at once", async () => {

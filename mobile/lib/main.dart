@@ -64,7 +64,11 @@ import 'features/onboarding/onboarding_api.dart'
         YemenAdministrativeApi,
         YemenAdministrativeProvider;
 import 'features/provider_portal/provider_portal_api.dart'
-    show ProviderDashboardProvider, ProviderOfferQueue;
+    show
+        ProviderDashboardProvider,
+        ProviderOfferQueue,
+        ProviderOwnBookingsApi,
+        ProviderOwnBookingsProvider;
 import 'features/settings/settings_api.dart' show SettingsApi, SettingsProvider;
 import 'features/sharing/sharing_api.dart'
     show
@@ -605,6 +609,12 @@ class _AarastSessionProviders extends StatelessWidget {
                 )),
           ),
           ChangeNotifierProvider(create: (_) => SettingsProvider(settingsApi)),
+          // D189: the provider's bookings taken outside Aarast.
+          ChangeNotifierProvider(
+            create: (_) => ProviderOwnBookingsProvider(
+              ProviderOwnBookingsApi(apiClient, offline: offlineSyncService),
+            ),
+          ),
           // V1 checklist 4.15: the account's optional app lock code.
           ChangeNotifierProvider(
             create: (_) => AppLockController(

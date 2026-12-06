@@ -71,7 +71,20 @@ before(async () => {
       },
       {
         provide: BookingsService,
-        useValue: recorder(['listBlockedDates', 'blockDate', 'unblockDate']),
+        useValue: recorder([
+          'listBlockedDates',
+          'blockDate',
+          'unblockDate',
+          // D189: his own calendar and his receipts' header.
+          'listOwnBookings',
+          'createOwnBooking',
+          'updateOwnBooking',
+          'cancelOwnBooking',
+          'addOwnPayment',
+          'deleteOwnPayment',
+          'readReceiptProfile',
+          'writeReceiptProfile',
+        ]),
       },
       {
         provide: ProviderDashboardService,
@@ -234,6 +247,111 @@ test('a provider\'s blocked days need a session, and a day written as YYYY-MM-DD
 
   assert.equal((await app.request('DELETE', `${path}/${day}`, { token })).status, 200);
   assert.equal(called('unblockDate')[0].args[1], day);
+});
+
+// ---------------------------------------------------------------- D189: his own calendar
+
+test('his own bookings need a session, and what he writes is checked before the service sees it', async () => {
+  reset();
+  const path = '/api/v1/provider/me/own-bookings';
+  const day = futureDay(30);
+  const good = { eventDate: day, clientName: 'أبو سالم' };
+  assert.equal((await app.request('GET', path)).status, 401);
+  assert.equal((await app.request('POST', path, { body: good })).status, 401);
+  assert.equal((await app.request('GET', '/api/v1/provider/me/receipt-profile')).status, 401);
+
+  const token = app.tokenFor({ id: 'provider-user' });
+  assert.equal((await app.request('GET', `${path}?from=${day}&to=${day}`, { token })).status, 200);
+  assert.deepEqual(called('listOwnBookings')[0].args[1], { from: day, to: day });
+
+  for (const bad of [
+    {},
+    { clientName: 'أبو سالم' },
+    { ...good, eventDate: 'tomorrow' },
+    { ...good, clientName: '' },
+    { ...good, clientName: 'س'.repeat(81) },
+    { ...good, startTime: '24:00' },
+    { ...good, startTime: '8:30' },
+    { ...good, period: 'NIGHT' },
+    { ...good, occasion: 'BIRTHDAY' },
+    { ...good, occasion: null },
+    { ...good, clientPhone: '777-123' },
+    { ...good, clientPhone: '7'.repeat(21) },
+    { ...good, price: 0 },
+    { ...good, price: 1000.5 },
+    { ...good, price: '1000' },
+    { ...good, deposit: -1 },
+    { ...good, nextDueAmount: 0 },
+    { ...good, note: 'م'.repeat(501) },
+    { ...good, extra: 1 },
+  ]) {
+    assert.equal((await app.request('POST', path, { token, body: bad })).status, 400, JSON.stringify(bad));
+  }
+  assert.equal(called('createOwnBooking').length, 0);
+
+  const full = {
+    ...good,
+    period: 'EVENING',
+    startTime: '20:30',
+    occasion: 'MILKA',
+    clientPhone: '+967 ٧٧٧ 123',
+    price: 500000,
+    deposit: 100000,
+    depositPaidOn: day,
+    nextDueAmount: 150000,
+    nextDueDate: day,
+    note: 'القاعة الكبرى',
+  };
+  assert.equal((await app.request('POST', path, { token, body: full })).status, 201);
+  assert.deepEqual({ ...(called('createOwnBooking')[0].args[1] as object) }, full);
+
+  // A change: only what is sent; null clears an optional field, never the name or the day.
+  assert.equal((await app.request('PATCH', `${path}/not-a-uuid`, { token, body: { note: null } })).status, 400);
+  for (const bad of [{ clientName: null }, { eventDate: null }, { deposit: 100 }, { price: -5 }]) {
+    assert.equal((await app.request('PATCH', `${path}/${UUID}`, { token, body: bad })).status, 400, JSON.stringify(bad));
+  }
+  assert.equal((await app.request('PATCH', `${path}/${UUID}`, { token, body: { price: null, clientPhone: null } })).status, 200);
+  const [, updatedId, update] = called('updateOwnBooking')[0].args;
+  assert.equal(updatedId, UUID);
+  assert.deepEqual({ ...(update as object) }, { price: null, clientPhone: null });
+
+  assert.equal((await app.request('POST', `${path}/${UUID}/cancel`, { token })).status, 201);
+  assert.deepEqual(called('cancelOwnBooking')[0].args.slice(1), [UUID]);
+
+  for (const bad of [{}, { amount: 0 }, { amount: 10.5 }, { amount: 100, paidOn: 'today' }]) {
+    assert.equal((await app.request('POST', `${path}/${UUID}/payments`, { token, body: bad })).status, 400, JSON.stringify(bad));
+  }
+  assert.equal((await app.request('POST', `${path}/${UUID}/payments`, { token, body: { amount: 100, paidOn: day } })).status, 201);
+  const [, paidId, payment] = called('addOwnPayment')[0].args;
+  assert.equal(paidId, UUID);
+  assert.deepEqual({ ...(payment as object) }, { amount: 100, paidOn: day });
+  assert.equal((await app.request('DELETE', `${path}/${UUID}/payments/bad`, { token })).status, 400);
+  assert.equal((await app.request('DELETE', `${path}/${UUID}/payments/${UUID}`, { token })).status, 200);
+  assert.deepEqual(called('deleteOwnPayment')[0].args.slice(1), [UUID, UUID]);
+});
+
+test('his receipts\' header needs a session, short texts and a first number from 1 to 999999', async () => {
+  reset();
+  const path = '/api/v1/provider/me/receipt-profile';
+  assert.equal((await app.request('PUT', path, { body: { footer: 'شكرًا' } })).status, 401);
+  const token = app.tokenFor({ id: 'provider-user' });
+  assert.equal((await app.request('GET', path, { token })).status, 200);
+  assert.equal(called('readReceiptProfile').length, 1);
+  for (const bad of [
+    { firstReceiptNo: 0 },
+    { firstReceiptNo: 1_000_000 },
+    { firstReceiptNo: null },
+    { businessName: 'ا'.repeat(81) },
+    { phone: 'abc' },
+    { footer: 'ش'.repeat(301) },
+    { extra: true },
+  ]) {
+    assert.equal((await app.request('PUT', path, { token, body: bad })).status, 400, JSON.stringify(bad));
+  }
+  assert.equal(called('writeReceiptProfile').length, 0);
+  const body = { businessName: 'استوديو', phone: null, firstReceiptNo: 100, footer: 'شكرًا لثقتكم' };
+  assert.equal((await app.request('PUT', path, { token, body })).status, 200);
+  assert.deepEqual({ ...(called('writeReceiptProfile')[0].args[1] as object) }, body);
 });
 
 // ---------------------------------------------------------------- review reply

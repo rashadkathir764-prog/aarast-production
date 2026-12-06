@@ -77,21 +77,33 @@ export async function conversationHasLiveWork(tx: Tx, conversationId: string): P
   return live > 0;
 }
 
-/** How many other bookings the provider has confirmed on that day (B-20: the seats taken). */
-export function countConfirmedBookingsOn(
+/**
+ * D189: a booking the provider took outside Aarast and wrote in his
+ * calendar takes a seat exactly as a confirmed one does, until he cancels it.
+ */
+const activeOwnBooking = { cancelledAt: null } as const;
+
+/**
+ * How many other bookings hold the provider's seats on that day (B-20): the
+ * ones he confirmed in Aarast and his own not cancelled (D189). The id left
+ * out is either kind's (a booking being moved onto the day).
+ */
+export async function countConfirmedBookingsOn(
   tx: Tx,
   providerId: string,
   day: Date,
   exceptBookingId?: string,
 ): Promise<number> {
-  return tx.booking.count({
-    where: {
-      providerId,
-      eventDate: day,
-      status: BookingStatus.CONFIRMED,
-      ...(exceptBookingId ? { id: { not: exceptBookingId } } : {}),
-    },
-  });
+  const except = exceptBookingId ? { id: { not: exceptBookingId } } : {};
+  const [aarast, own] = await Promise.all([
+    tx.booking.count({
+      where: { providerId, eventDate: day, status: BookingStatus.CONFIRMED, ...except },
+    }),
+    tx.providerOwnBooking.count({
+      where: { providerId, eventDate: day, ...activeOwnBooking, ...except },
+    }),
+  ]);
+  return aarast + own;
 }
 
 /** The provider's seats per day (B-20), read under his row lock. */
@@ -119,9 +131,11 @@ export async function listProvidersUnavailableOn(
 
 /**
  * D131: why each of [providerIds] takes nothing on [day], for those with a
- * reason: he closed it, or Aarast's confirmed bookings filled his daily
- * number. A provider missing from the map is not known to be free (his
- * bookings outside Aarast are not here), only not known to be busy.
+ * reason: he closed it, or his bookings filled his daily number (Aarast's
+ * confirmed ones and, D189, those he wrote in his calendar himself). A
+ * provider missing from the map is not known to be free (bookings he did
+ * not write are not here), only not known to be busy. Only the status
+ * leaves: never whose booking holds the day.
  */
 export async function listProvidersDayStatus(
   client: Tx,
@@ -130,7 +144,7 @@ export async function listProvidersDayStatus(
 ): Promise<Map<string, "CLOSED" | "FULL">> {
   if (providerIds.length === 0) return new Map();
   const ids = [...providerIds];
-  const [closed, confirmed, capacities] = await Promise.all([
+  const [closed, confirmed, own, capacities] = await Promise.all([
     client.providerBlockedDate.findMany({
       where: { providerId: { in: ids }, date: day },
       select: { providerId: true },
@@ -138,6 +152,11 @@ export async function listProvidersDayStatus(
     client.booking.groupBy({
       by: ['providerId'],
       where: { providerId: { in: ids }, eventDate: day, status: BookingStatus.CONFIRMED },
+      _count: { _all: true },
+    }),
+    client.providerOwnBooking.groupBy({
+      by: ['providerId'],
+      where: { providerId: { in: ids }, eventDate: day, ...activeOwnBooking },
       _count: { _all: true },
     }),
     client.provider.findMany({
@@ -149,6 +168,9 @@ export async function listProvidersDayStatus(
     closed.map((row) => [row.providerId, "CLOSED" as const]),
   );
   const taken = new Map(confirmed.map((row) => [row.providerId, row._count._all]));
+  for (const row of own) {
+    taken.set(row.providerId, (taken.get(row.providerId) ?? 0) + row._count._all);
+  }
   for (const row of capacities) {
     if (
       !status.has(row.id) &&
@@ -160,20 +182,33 @@ export async function listProvidersDayStatus(
   return status;
 }
 
-/** Confirmed bookings per day from `today` on (p28 «باقي N»). */
+/**
+ * Seats taken per day from `today` on (p28 «باقي N»): confirmed bookings
+ * and, D189, his own not cancelled.
+ */
 export async function countConfirmedBookingsByDay(
   tx: Tx,
   providerId: string,
   today: Date,
 ): Promise<Map<string, number>> {
-  const groups = await tx.booking.groupBy({
-    by: ['eventDate'],
-    where: { providerId, status: BookingStatus.CONFIRMED, eventDate: { gte: today } },
-    _count: { _all: true },
-  });
-  return new Map(
-    groups.map((group) => [group.eventDate.toISOString().slice(0, 10), group._count._all]),
-  );
+  const [aarast, own] = await Promise.all([
+    tx.booking.groupBy({
+      by: ['eventDate'],
+      where: { providerId, status: BookingStatus.CONFIRMED, eventDate: { gte: today } },
+      _count: { _all: true },
+    }),
+    tx.providerOwnBooking.groupBy({
+      by: ['eventDate'],
+      where: { providerId, ...activeOwnBooking, eventDate: { gte: today } },
+      _count: { _all: true },
+    }),
+  ]);
+  const taken = new Map<string, number>();
+  for (const group of [...aarast, ...own]) {
+    const day = group.eventDate.toISOString().slice(0, 10);
+    taken.set(day, (taken.get(day) ?? 0) + group._count._all);
+  }
+  return taken;
 }
 
 /** B-42: the open requests of a provider being suspended, with whom to tell. */
@@ -207,7 +242,10 @@ export function listUpcomingConfirmedBookings(tx: Tx, providerId: string, today:
   });
 }
 
-/** Is any booking confirmed on that day (a day with a booking cannot be blocked)? */
+/**
+ * Is any booking confirmed on that day, or one of his own (D189) not
+ * cancelled? A day with a booking cannot be blocked.
+ */
 export async function hasConfirmedBookingOn(
   tx: Tx,
   providerId: string,

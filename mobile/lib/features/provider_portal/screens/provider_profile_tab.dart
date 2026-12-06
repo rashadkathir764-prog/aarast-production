@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/media/media_upload_api.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
@@ -13,7 +14,9 @@ import '../../../core/widgets/aarast_toast.dart';
 import '../../marketplace/marketplace_api.dart'
     show ProviderDashboardProfile, providerRespondsLabel;
 import '../providers/provider_dashboard_provider.dart';
+import '../providers/provider_own_bookings_provider.dart';
 import '../widgets/provider_join_parts.dart';
+import 'provider_receipt_settings_screen.dart';
 import '../widgets/provider_profile_parts.dart';
 
 /// p35 «ملفي»: who he is to customers, and a row for each piece of his
@@ -269,6 +272,18 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
               subtitleMaxLines: 2,
               onTap: () => context.push(AppRouter.providerLedger),
             ),
+            // D189: what heads the receipts he sends.
+            if (context.watch<ProviderOwnBookingsProvider?>() != null)
+              JourneyListRow(
+                key: const Key('provider-me-receipt'),
+                icon: LucideIcons.receipt,
+                color: AarastV3Color.primary,
+                soft: AarastV3Color.primarySoft,
+                title: aarastText.ownReceiptSettings,
+                subtitle: aarastText.ownReceiptSettingsRow,
+                subtitleMaxLines: 2,
+                onTap: () => ProviderReceiptSettingsScreen.open(context),
+              ),
             // B-20: how many weddings he takes on one day; not drawn on
             // p35 (the drawn teams are gone for good, D41).
             JourneyListRow(

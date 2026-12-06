@@ -16,6 +16,8 @@ void main() {
       'lib/features/marketplace/providers/marketplace_provider.dart',
       // The provider persona's dashboard provider moved to provider_portal.
       'lib/features/provider_portal/providers/provider_dashboard_provider.dart',
+      // D189: his bookings taken outside Aarast.
+      'lib/features/provider_portal/providers/provider_own_bookings_provider.dart',
       'lib/features/chat/providers/chat_provider.dart',
     ];
 

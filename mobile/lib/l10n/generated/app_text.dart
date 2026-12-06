@@ -855,6 +855,681 @@ abstract class AppText {
   /// **'مدخرات، أو دعم من الأهل، أو هدية، أو سلفة.'**
   String get quickAddSourceHint;
 
+  /// D189: the day sheet's main button: record a booking he took outside Aarast.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل حجزًا'**
+  String get ownAddBooking;
+
+  /// D189: before noon after an hour («10:00 ص»).
+  ///
+  /// In ar, this message translates to:
+  /// **'ص'**
+  String get ownAm;
+
+  /// D189: the tag on an own booking.
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز'**
+  String get ownBooked;
+
+  /// D189: under an own booking's title: he wrote it, it did not come through Aarast.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلته أنت'**
+  String get ownByYou;
+
+  /// D189: card action.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغِ الحجز'**
+  String get ownCancel;
+
+  /// D189: what cancelling does.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح اليوم للعرسان. الدفعات المسجّلة وسنداتها تبقى.'**
+  String get ownCancelBody;
+
+  /// D189: confirm cancelling.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، ألغِه'**
+  String get ownCancelConfirm;
+
+  /// D189: the cancel sheet's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلغي حجز {name}؟'**
+  String ownCancelTitle(String name);
+
+  /// D189: the day sheet's state line when his own booking holds the day.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك حجز'**
+  String get ownDayHasBooking;
+
+  /// D189: card action.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل'**
+  String get ownEdit;
+
+  /// D189: title of the own-booking form for a change.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الحجز'**
+  String get ownEditTitle;
+
+  /// D189: the free day sheet's line over «سجّل حجزًا».
+  ///
+  /// In ar, this message translates to:
+  /// **'حجزت هذا اليوم خارج التطبيق؟ سجّله هنا ليُقفل للعرسان.'**
+  String get ownEmptyDay;
+
+  /// D189: an amount field holds no whole number.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المبلغ بالأرقام'**
+  String get ownErrorAmount;
+
+  /// D189: server OWN_BOOKING_DAY_CLOSED.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا اليوم مغلق عندك. افتحه من التقويم أولًا.'**
+  String get ownErrorDayClosed;
+
+  /// D189: server OWN_BOOKING_DAY_FULL: his daily number is taken.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا اليوم ممتلئ بحجوزاتك.'**
+  String get ownErrorDayFull;
+
+  /// D189: the deposit is over the agreed price.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون أكثر من السعر'**
+  String get ownErrorDepositOver;
+
+  /// D189: server PROVIDER_NOT_ACTIVE.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتاح هذا حين يكون ملفك نشطًا.'**
+  String get ownErrorNotActive;
+
+  /// D189: server RECEIPT_NUMBERING_STARTED.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأ ترقيم سنداتك، فلا يتغير أول رقم.'**
+  String get ownErrorNumbering;
+
+  /// D189: server OWN_BOOKING_PAID_OVER_PRICE.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستلم صار أكثر من السعر المتفق.'**
+  String get ownErrorOverPrice;
+
+  /// D189: receipt header field.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get ownFieldAddress;
+
+  /// D189: receipt header field.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم النشاط'**
+  String get ownFieldBusiness;
+
+  /// D189: receipt header field.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجوال'**
+  String get ownFieldBusinessPhone;
+
+  /// D189: form field.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العميل'**
+  String get ownFieldClient;
+
+  /// D189: the client's name is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم العميل'**
+  String get ownFieldClientError;
+
+  /// D189: what he received when booking; it becomes the first payment with a receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون المستلم'**
+  String get ownFieldDeposit;
+
+  /// D189: where receipt numbering starts.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول رقم للسندات'**
+  String get ownFieldFirstNo;
+
+  /// D189: why the first number is asked.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن كان عندك دفتر سندات قديم، ابدأ بعد آخر رقم فيه'**
+  String get ownFieldFirstNoHelper;
+
+  /// D189: numbering already started.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأ الترقيم، والسند القادم رقم {no}'**
+  String ownFieldFirstNoLocked(String no);
+
+  /// D189: a fixed line at the receipt's foot.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة أسفل السند'**
+  String get ownFieldFooter;
+
+  /// D189: the footer's example.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلًا: العربون لا يُرد بعد 7 أيام من الحجز'**
+  String get ownFieldFooterHint;
+
+  /// D189: the next payment's amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة القادمة'**
+  String get ownFieldNextDue;
+
+  /// D189: the next payment's day.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدها'**
+  String get ownFieldNextDueDate;
+
+  /// D189: form field.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get ownFieldNote;
+
+  /// D189: the note's example.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلًا: ألبوم إضافي'**
+  String get ownFieldNoteHint;
+
+  /// D189: form label over the occasion chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'المناسبة'**
+  String get ownFieldOccasion;
+
+  /// D189: form label over the period chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة'**
+  String get ownFieldPeriod;
+
+  /// D189: the client's phone field.
+  ///
+  /// In ar, this message translates to:
+  /// **'جواله'**
+  String get ownFieldPhone;
+
+  /// D189: why the phone is asked.
+  ///
+  /// In ar, this message translates to:
+  /// **'لترسل له السند واتساب'**
+  String get ownFieldPhoneHelper;
+
+  /// D189: form field.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر المتفق'**
+  String get ownFieldPrice;
+
+  /// D189: receipt header field.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل التجاري، إن وُجد'**
+  String get ownFieldRegistration;
+
+  /// D189: the optional hour field.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعة، إن اتفقتما عليها'**
+  String get ownFieldTime;
+
+  /// D189: the booking form's prompt eyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجزك'**
+  String get ownFormEyebrow;
+
+  /// D189: the booking form's prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'من حجز هذا اليوم؟'**
+  String get ownFormQuestion;
+
+  /// D189: under the booking form's prompt: what saving does, and the client's privacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُقفل اليوم للعرسان بكلمة «محجوز»، واسم عميلك لا يراه غيرك.'**
+  String get ownFormSupport;
+
+  /// D189: home section of his clients' payments due within three days or late.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعات حان موعدها'**
+  String get ownHomeDue;
+
+  /// D189: a payment due soon.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدها {date}'**
+  String ownHomeDueOn(String date);
+
+  /// D189: a due payment's line.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} · {when}'**
+  String ownHomeDueRow(String amount, String when);
+
+  /// D189: a payment past its day.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأخرت منذ {date}'**
+  String ownHomeLate(String date);
+
+  /// D189: the ledger section of Aarast bookings as couples recorded them.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سجّله العرسان لك'**
+  String get ownLedgerCouples;
+
+  /// D189: the ledger section of his own bookings in the month.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجوزاتك من خارج التطبيق'**
+  String get ownLedgerMine;
+
+  /// D189: an own booking without a price.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} · بلا سعر مسجّل'**
+  String ownLedgerNoPrice(String date);
+
+  /// D189: no own booking in the month.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تسجّل حجزًا من الخارج في هذا الشهر.'**
+  String get ownLedgerNoneMine;
+
+  /// D189: his own bookings in other months with money still owed.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي لك في أشهر أخرى'**
+  String get ownLedgerOwed;
+
+  /// D189: an owed booking's line.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} · باقي {left}'**
+  String ownLedgerOwedRow(String date, String left);
+
+  /// D189: the ledger's subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{month} · ما سجّلته أنت وما سجّله العرسان'**
+  String ownLedgerSub(String month);
+
+  /// D189: the ledger's title now that it holds his own bookings too.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساباتك'**
+  String get ownLedgerTitle;
+
+  /// D189: card action: a receipt for a payment.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ سندًا'**
+  String get ownMakeReceipt;
+
+  /// D189: editing his own booking, move it to another day.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر اليوم'**
+  String get ownMoveDay;
+
+  /// D189: why a write of the provider's own booking, payment or receipt header waits for the server (the receipt number and the day's lock are decided there).
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظه يحتاج اتصالًا.'**
+  String get ownNeedsNet;
+
+  /// D189: title of the own-booking form for a new one.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجز جديد'**
+  String get ownNewTitle;
+
+  /// D189: the card's next-payment line; the day stands at its end.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة القادمة {amount}'**
+  String ownNextDueLine(String amount);
+
+  /// D189: «أنشئ سندًا» on a booking with no payment.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دفعة أولًا، فالسند يُنشأ لدفعة.'**
+  String get ownNoPaymentYet;
+
+  /// D189: occasion ENGAGEMENT.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوبة'**
+  String get ownOccasionEngagement;
+
+  /// D189: occasion MILKA.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملكة'**
+  String get ownOccasionMilka;
+
+  /// D189: occasion OTHER before the client's name («مناسبة محمد»).
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسبة'**
+  String get ownOccasionOther;
+
+  /// D189: occasion OTHER as a chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get ownOccasionOtherChip;
+
+  /// D189: occasion WEDDING, as a chip and before the client's name.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرس'**
+  String get ownOccasionWedding;
+
+  /// D189: an own-booking write failed for no network.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا اتصال الآن. الحفظ يحتاج الإنترنت، فأعد المحاولة حين يعود.'**
+  String get ownOffline;
+
+  /// D189: the payment's amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get ownPaymentAmount;
+
+  /// D189: the payment's day.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الاستلام'**
+  String get ownPaymentDay;
+
+  /// D189: under the payment sheet's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي {amount}'**
+  String ownPaymentLeft(String amount);
+
+  /// D189: the payment sheet's button.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدفعة'**
+  String get ownPaymentSave;
+
+  /// D189: the payment sheet's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة من {name}'**
+  String ownPaymentTitle(String name);
+
+  /// D189: the afternoon period.
+  ///
+  /// In ar, this message translates to:
+  /// **'عصرية'**
+  String get ownPeriodAfternoon;
+
+  /// D189: the evening period.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلية'**
+  String get ownPeriodEvening;
+
+  /// D189: the morning period of a day.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحية'**
+  String get ownPeriodMorning;
+
+  /// D189: an empty day picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر يومًا'**
+  String get ownPickDay;
+
+  /// D189: the sheet picking a payment's receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'سند أي دفعة؟'**
+  String get ownPickReceipt;
+
+  /// D189: after noon after an hour («8:00 م»).
+  ///
+  /// In ar, this message translates to:
+  /// **'م'**
+  String get ownPm;
+
+  /// D189: the booking card's money column.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get ownPrice;
+
+  /// D189: receipt line: what the money is for.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن'**
+  String get ownReceiptFor;
+
+  /// D189: receipt «عن» value: «عرس يوم الخميس 14 يناير 2027».
+  ///
+  /// In ar, this message translates to:
+  /// **'{occasion} يوم {date}'**
+  String ownReceiptForLine(String occasion, String date);
+
+  /// D189: receipt line: the client.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمنا من'**
+  String get ownReceiptFrom;
+
+  /// D189: receipt line.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي بعد هذا السند'**
+  String get ownReceiptLeft;
+
+  /// D189: the receipt as the WhatsApp message the client receives.
+  ///
+  /// In ar, this message translates to:
+  /// **'سند قبض رقم {no}\n{business}\nاستلمنا من {client} مبلغ {amount} ({words} لا غير)\nعن {forLine}\nالباقي بعده: {left}\nبتاريخ {date}'**
+  String ownReceiptMessage(
+    String no,
+    String business,
+    String client,
+    String amount,
+    String words,
+    String forLine,
+    String left,
+    String date,
+  );
+
+  /// D189: the receipt's number.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم {no}'**
+  String ownReceiptNo(String no);
+
+  /// D189: sending needs the client's phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا جوال للعميل. أضفه من «عدّل» لترسل السند.'**
+  String get ownReceiptNoPhone;
+
+  /// D189: the receipt settings' prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا يظهر في رأس سندك؟'**
+  String get ownReceiptQuestion;
+
+  /// D189: the receipt's signature line.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستلم'**
+  String get ownReceiptReceiver;
+
+  /// D189: one payment in the receipt picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'سند {no} · {date}'**
+  String ownReceiptRow(String no, String date);
+
+  /// D189: send the receipt to the client by WhatsApp (as a written message).
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسله واتساب'**
+  String get ownReceiptSend;
+
+  /// D189: title of the receipt header settings, and its row in «ملفي».
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات السند'**
+  String get ownReceiptSettings;
+
+  /// D189: the settings row's line in «ملفي».
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم نشاطك وجوالك وشروطك أسفل السند'**
+  String get ownReceiptSettingsRow;
+
+  /// D189: under the settings title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر في رأس كل سند ترسله'**
+  String get ownReceiptSettingsSub;
+
+  /// D189: link from the receipt to its header settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل بيانات السند'**
+  String get ownReceiptSetup;
+
+  /// D189: the receipt's stamp line.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختم'**
+  String get ownReceiptStamp;
+
+  /// D189: the receipt's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'سند قبض'**
+  String get ownReceiptTitle;
+
+  /// D189: the amount in words on the receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'{words} لا غير'**
+  String ownReceiptWords(String words);
+
+  /// D189: the booking card's money column: what he received.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمت'**
+  String get ownReceived;
+
+  /// D189: card action.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دفعة'**
+  String get ownRecordPayment;
+
+  /// D189: the booking card's money column: what is left.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي'**
+  String get ownRemaining;
+
+  /// D189: on a receipt, remove a payment written by mistake.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف هذه الدفعة'**
+  String get ownRemovePayment;
+
+  /// D189: what removing a payment does; its receipt number stays spent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُطرح من «استلمت». ورقم سندها {no} لا يُعطى لدفعة أخرى.'**
+  String ownRemovePaymentBody(String no);
+
+  /// D189: the confirm button.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف الدفعة'**
+  String get ownRemovePaymentConfirm;
+
+  /// D189: confirm removing a payment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحذف دفعة {amount}؟'**
+  String ownRemovePaymentTitle(String amount);
+
+  /// D189: a payment was removed.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذفت الدفعة.'**
+  String get ownRemovedPayment;
+
+  /// D189: the form's button.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ الحجز'**
+  String get ownSave;
+
+  /// D189: an own-booking write failed for an unknown reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحفظ. أعد المحاولة.'**
+  String get ownSaveFailed;
+
+  /// D189: the settings button.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ البيانات'**
+  String get ownSaveReceipt;
+
+  /// D189: the settings were saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت بيانات السند.'**
+  String get ownSavedReceipt;
+
+  /// D189: card action: open a WhatsApp chat with the client.
+  ///
+  /// In ar, this message translates to:
+  /// **'راسله واتساب'**
+  String get ownWhatsApp;
+
   /// Section title over the provider's account rows: his wedding plan, signing out, deleting the account.
   ///
   /// In ar, this message translates to:

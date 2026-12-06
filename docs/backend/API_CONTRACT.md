@@ -4776,6 +4776,12 @@ configuration, and smoke checks.
 | POST | `/api/v1/provider/me/bookings/:id/not-happened` | `bookings.notHappened` | 🔒 |
 | GET | `/api/v1/provider/me/claim` | `provider-dashboard.getClaim` | 🔒 |
 | GET | `/api/v1/provider/me/ledger` | `bookings.ledger` | 🔒 |
+| GET | `/api/v1/provider/me/own-bookings` | `bookings.listOwnBookings` | 🔒 |
+| POST | `/api/v1/provider/me/own-bookings` | `bookings.createOwnBooking` | 🔒 |
+| PATCH | `/api/v1/provider/me/own-bookings/:id` | `bookings.updateOwnBooking` | 🔒 |
+| POST | `/api/v1/provider/me/own-bookings/:id/cancel` | `bookings.cancelOwnBooking` | 🔒 |
+| POST | `/api/v1/provider/me/own-bookings/:id/payments` | `bookings.addOwnPayment` | 🔒 |
+| DELETE | `/api/v1/provider/me/own-bookings/:id/payments/:paymentId` | `bookings.deleteOwnPayment` | 🔒 |
 | GET | `/api/v1/provider/me/packages` | `provider-dashboard.findPackages` | 🔒 |
 | POST | `/api/v1/provider/me/packages` | `provider-dashboard.createPackage` | 🔒 |
 | DELETE | `/api/v1/provider/me/packages/:id` | `provider-dashboard.deactivatePackage` | 🔒 |
@@ -4791,6 +4797,8 @@ configuration, and smoke checks.
 | GET | `/api/v1/provider/me/quote-requests/:id` | `provider-dashboard.findQuoteRequest` | 🔒 |
 | POST | `/api/v1/provider/me/quote-requests/:id/offers` | `provider-dashboard.createQuoteOffer` | 🔒 |
 | PATCH | `/api/v1/provider/me/quote-requests/:id/status` | `provider-dashboard.updateQuoteRequestStatus` | 🔒 |
+| GET | `/api/v1/provider/me/receipt-profile` | `bookings.readReceiptProfile` | 🔒 |
+| PUT | `/api/v1/provider/me/receipt-profile` | `bookings.writeReceiptProfile` | 🔒 |
 | GET | `/api/v1/provider/me/reviews` | `provider-dashboard.findReviews` | 🔒 |
 | POST | `/api/v1/provider/me/reviews/:id/reply` | `provider-dashboard.replyToReview` | 🔒 |
 | GET | `/api/v1/provider/me/services` | `provider-dashboard.findServices` | 🔒 |

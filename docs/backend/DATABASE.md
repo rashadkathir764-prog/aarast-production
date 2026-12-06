@@ -597,7 +597,7 @@ rewrite as permission to restore a removed live model.
 | `ReferenceCatalogItem` | 9 | `id`, `catalogId`, `createdAt`, `updatedAt` |
 | `ReferenceCatalogItemRevision` | 19 | `id`, `itemId`, `createdAt` |
 | `ProviderCategory` | 13 | `id`, `createdAt`, `updatedAt` |
-| `Provider` | 57 | `id`, `userId`, `cityId`, `primaryCategoryId`, `reviewedAt`, `reviewedById`, `resubmittedAt`, `reopenedAt` |
+| `Provider` | 60 | `id`, `userId`, `cityId`, `primaryCategoryId`, `reviewedAt`, `reviewedById`, `resubmittedAt`, `reopenedAt` |
 | `ProviderService` | 19 | `id`, `providerId`, `categoryId`, `priceUpdatedAt`, `cityId`, `createdAt`, `updatedAt` |
 | `ProviderServiceImage` | 7 | `id`, `serviceId`, `createdAt` |
 | `ProviderPackage` | 13 | `id`, `providerId`, `serviceId`, `createdAt`, `updatedAt` |
@@ -618,6 +618,9 @@ rewrite as permission to restore a removed live model.
 | `PortfolioItem` | 16 | `id`, `providerId`, `reviewedAt`, `reviewedById`, `createdAt`, `updatedAt` |
 | `ReviewReport` | 9 | `id`, `reviewId`, `reporterUserId`, `resolvedAt`, `createdAt`, `updatedAt` |
 | `ProviderProfileChange` | 15 | `id`, `providerId`, `cityId`, `primaryCategoryId`, `decidedAt`, `decidedById`, `createdAt`, `updatedAt` |
+| `ProviderOwnBooking` | 17 | `id`, `providerId`, `cancelledAt`, `createdAt`, `updatedAt` |
+| `ProviderOwnPayment` | 10 | `id`, `bookingId`, `providerId`, `deletedAt`, `createdAt` |
+| `ProviderReceiptProfile` | 9 | `providerId`, `updatedAt` |
 | `Conversation` | 27 | `id`, `weddingPlanId`, `accountRequesterUserId`, `providerId`, `createdByUserId`, `helperUserId`, `lastActivityAt`, `closedAt` |
 | `ConversationParticipant` | 11 | `id`, `conversationId`, `userId`, `joinedAt`, `revokedAt`, `lastReadAt`, `mutedAt`, `createdAt` |
 | `ConversationEvent` | 14 | `id`, `conversationId`, `quoteRequestId`, `quoteOfferId`, `actorUserId`, `occurredAt`, `createdAt` |
@@ -625,5 +628,5 @@ rewrite as permission to restore a removed live model.
 | `ChatAttachment` | 7 | `id`, `messageId`, `createdAt` |
 | `ConversationReport` | 11 | `id`, `conversationId`, `reporterUserId`, `closedAt`, `createdAt`, `updatedAt` |
 
-Total models: 78
+Total models: 81
 <!-- DOCS-SYNC:END -->

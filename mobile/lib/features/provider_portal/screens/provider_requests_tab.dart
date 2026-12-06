@@ -10,6 +10,7 @@ import '../../../core/utils/offer_ends.dart';
 import '../../marketplace/marketplace_api.dart'
     show MarketplaceBooking, QuoteRequest;
 import '../providers/provider_dashboard_provider.dart';
+import '../providers/provider_own_bookings_provider.dart';
 import '../widgets/provider_calendar_parts.dart' show providerDayOf;
 import '../widgets/provider_booking_sheets.dart'
     show ProviderConfirmNeedsNetwork;
@@ -265,7 +266,17 @@ class _ProviderRequestsTabState extends State<ProviderRequestsTab> {
     // refuses the offer too).
     final askedDay = quote.eventDate;
     final dayTaken =
-        askedDay != null && providerDayOf(askedDay, dashboard).takesNoMore;
+        askedDay != null &&
+        providerDayOf(
+          askedDay,
+          dashboard,
+          own:
+              context
+                  .watch<ProviderOwnBookingsProvider?>()
+                  ?.onDay(askedDay)
+                  .length ??
+              0,
+        ).takesNoMore;
     return ProviderRequestCard(
       quote: quote,
       state: item.state,

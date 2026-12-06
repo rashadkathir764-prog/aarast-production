@@ -32,6 +32,27 @@ function fakeDatabase() {
   const agreements = new Map<string, any>();
   const agreementWrites: any[] = [];
   const dayKey = (value: Date) => value.toISOString().slice(0, 10);
+  // D189: his own calendar.
+  const ownBookings = new Map<string, any>();
+  const ownPayments: any[] = [];
+  const receiptProfiles = new Map<string, any>();
+  const decimalOrNull = (value: unknown) =>
+    value === null || value === undefined ? null : new Prisma.Decimal(value as string);
+  const ownMatches = (row: any, where: any) =>
+    (!where.id || (typeof where.id === "string" ? row.id === where.id : row.id !== where.id.not)) &&
+    row.providerId === where.providerId &&
+    (where.cancelledAt !== null || row.cancelledAt === null) &&
+    (!where.eventDate ||
+      (where.eventDate instanceof Date
+        ? dayKey(row.eventDate) === dayKey(where.eventDate)
+        : (!where.eventDate.gte || row.eventDate >= where.eventDate.gte) &&
+          (!where.eventDate.lte || row.eventDate <= where.eventDate.lte)));
+  const withPayments = (row: any) => ({
+    ...row,
+    payments: ownPayments
+      .filter((payment) => payment.bookingId === row.id && payment.deletedAt === null)
+      .sort((a, b) => a.receiptNo - b.receiptNo),
+  });
 
   const addQuote = (id: string, overrides: Record<string, unknown> = {}) => {
     quotes.set(id, {
@@ -103,6 +124,17 @@ function fakeDatabase() {
       findUniqueOrThrow: async ({ where }: any) => ({ ...bookings.get(where.id) }),
       count: async ({ where }: any) =>
         [...bookings.values()].filter((row) => bookingMatches(row, where)).length,
+      // p28 «باقي N»: confirmed bookings per day from a day on.
+      groupBy: async ({ where }: any) => {
+        const days = new Map<string, any>();
+        for (const row of [...bookings.values()].filter((row) => bookingMatches(row, where))) {
+          const key = dayKey(row.eventDate);
+          const group = days.get(key) ?? { eventDate: row.eventDate, _count: { _all: 0 } };
+          group._count._all += 1;
+          days.set(key, group);
+        }
+        return [...days.values()];
+      },
       upsert: async ({ where, create, update }: any) => {
         const existing = [...bookings.values()].find(
           (row) => row.quoteRequestId === where.quoteRequestId,
@@ -158,6 +190,123 @@ function fakeDatabase() {
     // RA-BE-48: a booking asked again closes any change left waiting.
     bookingChange: {
       updateMany: async () => ({ count: 0 }),
+    },
+    // D189: his own calendar: bookings he took outside Aarast, their
+    // payments with receipt numbers, and his receipts' header.
+    providerOwnBooking: {
+      count: async ({ where }: any) =>
+        [...ownBookings.values()].filter((row) => ownMatches(row, where)).length,
+      groupBy: async ({ where }: any) => {
+        const days = new Map<string, any>();
+        for (const row of [...ownBookings.values()].filter((row) => ownMatches(row, where))) {
+          const key = dayKey(row.eventDate);
+          const group = days.get(key) ?? { eventDate: row.eventDate, _count: { _all: 0 } };
+          group._count._all += 1;
+          days.set(key, group);
+        }
+        return [...days.values()];
+      },
+      findFirst: async ({ where }: any) => {
+        const row = ownBookings.get(where.id);
+        return row && row.providerId === where.providerId ? withPayments(row) : null;
+      },
+      findMany: async ({ where }: any) =>
+        [...ownBookings.values()]
+          .filter((row) => ownMatches(row, where))
+          .sort((a, b) => a.eventDate.getTime() - b.eventDate.getTime())
+          .map(withPayments),
+      create: async ({ data }: any) => {
+        const now = new Date(Date.now() + ++sequence);
+        const row = {
+          id: `own-${sequence}`,
+          period: null,
+          startTime: null,
+          occasion: "WEDDING",
+          clientPhone: null,
+          price: null,
+          nextDueAmount: null,
+          nextDueDate: null,
+          note: null,
+          cancelledAt: null,
+          createdAt: now,
+          updatedAt: now,
+          ...data,
+        };
+        row.price = decimalOrNull(row.price);
+        row.nextDueAmount = decimalOrNull(row.nextDueAmount);
+        ownBookings.set(row.id, row);
+        return withPayments(row);
+      },
+      updateMany: async ({ where, data }: any) => {
+        const row = ownBookings.get(where.id);
+        if (!row || row.providerId !== where.providerId || row.cancelledAt) return { count: 0 };
+        const next = { ...row, ...data };
+        if ("price" in data) next.price = decimalOrNull(data.price);
+        if ("nextDueAmount" in data) next.nextDueAmount = decimalOrNull(data.nextDueAmount);
+        ownBookings.set(row.id, next);
+        return { count: 1 };
+      },
+    },
+    providerOwnPayment: {
+      aggregate: async ({ where, _sum, _max }: any) => {
+        const rows = ownPayments.filter(
+          (row) =>
+            (!where.bookingId || row.bookingId === where.bookingId) &&
+            (!where.providerId || row.providerId === where.providerId) &&
+            (where.deletedAt !== null || row.deletedAt === null),
+        );
+        if (_sum) {
+          return {
+            _sum: {
+              amount: rows.length
+                ? rows.reduce((total, row) => total.plus(row.amount), new Prisma.Decimal(0))
+                : null,
+            },
+          };
+        }
+        assert.ok(_max);
+        return {
+          _max: { receiptNo: rows.length ? Math.max(...rows.map((row) => row.receiptNo)) : null },
+        };
+      },
+      create: async ({ data }: any) => {
+        // @@unique([providerId, receiptNo])
+        if (ownPayments.some((row) => row.providerId === data.providerId && row.receiptNo === data.receiptNo)) {
+          throw new Error("P2002 providerId_receiptNo");
+        }
+        const row = {
+          id: `payment-${++sequence}`,
+          deletedAt: null,
+          createdAt: new Date(Date.now() + sequence),
+          ...data,
+          amount: new Prisma.Decimal(data.amount),
+        };
+        ownPayments.push(row);
+        return row;
+      },
+      updateMany: async ({ where, data }: any) => {
+        const row = ownPayments.find(
+          (row) =>
+            row.id === where.id &&
+            row.providerId === where.providerId &&
+            row.bookingId === where.bookingId &&
+            row.deletedAt === null,
+        );
+        if (!row) return { count: 0 };
+        Object.assign(row, data);
+        return { count: 1 };
+      },
+    },
+    providerReceiptProfile: {
+      findUnique: async ({ where }: any) => receiptProfiles.get(where.providerId) ?? null,
+      upsert: async ({ where, create, update }: any) => {
+        const existing = receiptProfiles.get(where.providerId);
+        const row = existing
+          ? { ...existing, ...update }
+          : { firstReceiptNo: 1, businessName: null, phone: null, address: null, registration: null, footer: null, ...create };
+        receiptProfiles.set(where.providerId, row);
+        return row;
+      },
     },
     // The accepted offer as its agreement reads it (Q-55).
     quoteOffer: {
@@ -234,6 +383,9 @@ function fakeDatabase() {
     agreementWrites,
     finance,
     relations,
+    ownBookings,
+    ownPayments,
+    prismaTx: tx,
   };
 }
 
@@ -886,4 +1038,275 @@ test("RA-MO-338: every participant reads the plan's bookings; acting stays with 
 
   const owner = await readAs(true, true).listForPlan({ id: "owner-1" } as any, "plan-1");
   assert.deepEqual(owner.map((booking: any) => booking.canAct), [true, true]);
+});
+
+// ── D189: his own calendar ─────────────────────────────────────────────────
+
+const ownBooking = (overrides: Record<string, unknown> = {}) =>
+  ({ eventDate: "2027-02-20", clientName: "  أبو سالم  ", ...overrides }) as any;
+
+test("D189: a booking he took outside Aarast records its deposit as receipt 1, the next payment as 2", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+
+  const created = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({
+      period: "EVENING",
+      startTime: "20:30",
+      occasion: "MILKA",
+      clientPhone: "٧٧٧ 123 456",
+      price: 500000,
+      deposit: 100000,
+      depositPaidOn: "2026-12-01",
+      nextDueAmount: 150000,
+      nextDueDate: "2027-01-15",
+      note: "  القاعة الكبرى ",
+    }),
+  );
+  assert.equal(created.clientName, "أبو سالم");
+  assert.equal(created.clientPhone, "777 123 456", "his digits, written the phone's way");
+  assert.equal(created.eventDate, "2027-02-20");
+  assert.equal(created.period, "EVENING");
+  assert.equal(created.startTime, "20:30");
+  assert.equal(created.occasion, "MILKA");
+  assert.equal(created.note, "القاعة الكبرى");
+  assert.equal(created.price, 500000);
+  assert.equal(created.received, 100000);
+  assert.equal(created.remaining, 400000);
+  assert.deepEqual(
+    created.payments.map((payment) => [payment.amount, payment.paidOn, payment.receiptNo]),
+    [[100000, "2026-12-01", 1]],
+  );
+
+  // Less than the next due leaves it as he wrote it.
+  const partly = await bookings.addOwnPayment(providerUser, created.id, { amount: 50000 });
+  assert.equal(partly.payments[1].receiptNo, 2);
+  assert.equal(partly.nextDueAmount, 150000);
+  assert.equal(partly.nextDueDate, "2027-01-15");
+  // At least the next due meets it: it clears with its day.
+  const met = await bookings.addOwnPayment(providerUser, created.id, { amount: 150000, paidOn: "2027-01-14" });
+  assert.deepEqual(met.payments.map((payment) => payment.receiptNo), [1, 2, 3]);
+  assert.equal(met.received, 300000);
+  assert.equal(met.remaining, 200000);
+  assert.equal(met.nextDueAmount, null);
+  assert.equal(met.nextDueDate, null);
+
+  // Without a price nothing is «remaining», and nothing is over it.
+  const open = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({ eventDate: "2027-02-21", deposit: 70000 }),
+  );
+  assert.equal(open.price, null);
+  assert.equal(open.remaining, null);
+  assert.equal(open.payments[0].receiptNo, 4, "one numbering for all his bookings");
+  assert.equal(open.payments[0].paidOn.length, 10, "today when no day is given");
+});
+
+test("D189: what he received never goes over the agreed price", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+  await rejects(
+    bookings.createOwnBooking(providerUser, ownBooking({ price: 100000, deposit: 100001 })),
+    "OWN_BOOKING_PAID_OVER_PRICE",
+  );
+  assert.equal(db.ownBookings.size, 0, "nothing written");
+
+  const booking = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({ price: 100000, deposit: 60000 }),
+  );
+  await rejects(
+    bookings.addOwnPayment(providerUser, booking.id, { amount: 40001 }),
+    "OWN_BOOKING_PAID_OVER_PRICE",
+  );
+  assert.equal((await bookings.addOwnPayment(providerUser, booking.id, { amount: 40000 })).remaining, 0);
+  await rejects(
+    bookings.updateOwnBooking(providerUser, booking.id, { price: 90000 }),
+    "OWN_BOOKING_PAID_OVER_PRICE",
+  );
+  assert.equal((await bookings.updateOwnBooking(providerUser, booking.id, { price: 120000 })).remaining, 20000);
+  assert.equal((await bookings.updateOwnBooking(providerUser, booking.id, { price: null })).price, null);
+});
+
+test("D189: a day he closed or filled refuses his own booking; a cancelled one frees it", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+
+  await bookings.blockDate(providerUser, "2027-02-18");
+  await rejects(
+    bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2027-02-18" })),
+    "OWN_BOOKING_DAY_CLOSED",
+  );
+  await rejects(
+    bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2020-01-01" })),
+    "OWN_BOOKING_DATE_IN_PAST",
+  );
+
+  const first = await bookings.createOwnBooking(providerUser, ownBooking());
+  await rejects(bookings.createOwnBooking(providerUser, ownBooking()), "OWN_BOOKING_DAY_FULL");
+  // A day holding his booking cannot be closed, as with a confirmed one.
+  await rejects(bookings.blockDate(providerUser, "2027-02-20"), "BOOKING_DATE_HAS_BOOKING");
+
+  // Moved: the new day is checked without counting itself.
+  const other = await bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2027-02-22" }));
+  await rejects(
+    bookings.updateOwnBooking(providerUser, other.id, { eventDate: "2027-02-20" }),
+    "OWN_BOOKING_DAY_FULL",
+  );
+  await rejects(
+    bookings.updateOwnBooking(providerUser, other.id, { eventDate: "2027-02-18" }),
+    "OWN_BOOKING_DAY_CLOSED",
+  );
+  const same = await bookings.updateOwnBooking(providerUser, first.id, {
+    eventDate: "2027-02-20",
+    clientPhone: null,
+    period: "MORNING",
+  });
+  assert.equal(same.eventDate, "2027-02-20");
+  assert.equal(same.period, "MORNING");
+
+  const cancelled = await bookings.cancelOwnBooking(providerUser, first.id);
+  assert.ok(cancelled.cancelledAt);
+  await rejects(bookings.cancelOwnBooking(providerUser, first.id), "OWN_BOOKING_NOT_FOUND");
+  await rejects(
+    bookings.updateOwnBooking(providerUser, first.id, { note: "x" }),
+    "OWN_BOOKING_NOT_FOUND",
+  );
+  assert.equal(
+    (await bookings.updateOwnBooking(providerUser, other.id, { eventDate: "2027-02-20" })).eventDate,
+    "2027-02-20",
+    "the cancelled one gave its seat back",
+  );
+  await bookings.cancelOwnBooking(providerUser, other.id);
+  await bookings.blockDate(providerUser, "2027-02-20");
+});
+
+test("D189: his own booking fills the day for couples as a confirmed one, and they never read his client", async () => {
+  const db = fakeDatabase();
+  db.addQuote("quote-1");
+  db.addQuote("quote-2", { userId: "customer-2" });
+  const bookings = service(db);
+
+  await bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2027-02-18", clientName: "عميل خاص" }));
+  await assert.rejects(bookings.requestBooking(customer, "quote-1", {}), (error: any) => {
+    assert.equal(error.response.code, "BOOKING_DAY_FULL");
+    assert.doesNotMatch(JSON.stringify(error.response), /عميل خاص/);
+    return true;
+  });
+
+  // Two seats: his own and one confirmed fill it.
+  db.providers.get("provider-1").dailyBookingCapacity = 2;
+  const first = await bookings.requestBooking(customer, "quote-1", {});
+  const second = await bookings.requestBooking({ id: "customer-2" } as any, "quote-2", {});
+  assert.doesNotMatch(JSON.stringify([first, second]), /عميل خاص/);
+  await bookings.decideAsProvider(providerUser, first.id, "CONFIRM", {});
+  await rejects(bookings.decideAsProvider(providerUser, second.id, "CONFIRM", {}), "BOOKING_DAY_FULL");
+
+  // p28 «باقي N»: his calendar counts both seats taken.
+  const listed = await bookings.listForProvider(providerUser);
+  assert.deepEqual(listed.find((row: any) => row.id === first.id)?.day, { confirmed: 2, capacity: 2 });
+});
+
+test("D189: his list leaves out what he cancelled, by day, within the asked days", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+  const late = await bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2027-05-01" }));
+  const early = await bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2027-03-01" }));
+  const gone = await bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2027-04-01" }));
+  await bookings.cancelOwnBooking(providerUser, gone.id);
+
+  assert.deepEqual(
+    (await bookings.listOwnBookings(providerUser, {})).map((row) => row.id),
+    [early.id, late.id],
+  );
+  assert.deepEqual(
+    (await bookings.listOwnBookings(providerUser, { from: "2027-04-01", to: "2027-12-31" })).map((row) => row.id),
+    [late.id],
+  );
+  assert.deepEqual(await bookings.listOwnBookings(providerUser, { to: "2027-02-01" }), []);
+  await rejects(bookings.listOwnBookings(providerUser, { from: "March" }), "OWN_BOOKING_INVALID_DATE");
+});
+
+test("D189: another provider's booking is not found, and a suspended one writes nothing", async () => {
+  const db = fakeDatabase();
+  db.providers.set("provider-2", {
+    id: "provider-2",
+    userId: "provider-user-2",
+    status: "ACTIVE",
+    businessName: "قاعة النخيل",
+  });
+  const bookings = service(db);
+  const mine = await bookings.createOwnBooking(providerUser, ownBooking({ deposit: 1000 }));
+  const other = { id: "provider-user-2" } as any;
+  await rejects(bookings.updateOwnBooking(other, mine.id, { note: "x" }), "OWN_BOOKING_NOT_FOUND");
+  await rejects(bookings.cancelOwnBooking(other, mine.id), "OWN_BOOKING_NOT_FOUND");
+  await rejects(bookings.addOwnPayment(other, mine.id, { amount: 1 }), "OWN_BOOKING_NOT_FOUND");
+  await rejects(
+    bookings.deleteOwnPayment(other, mine.id, mine.payments[0].id),
+    "OWN_BOOKING_NOT_FOUND",
+  );
+  assert.deepEqual(await bookings.listOwnBookings(other, {}), []);
+  // His numbering is his own: the other provider starts at 1.
+  const theirs = await bookings.createOwnBooking(other, ownBooking({ deposit: 1000 }));
+  assert.equal(theirs.payments[0].receiptNo, 1);
+
+  db.providers.get("provider-1").status = "SUSPENDED";
+  await rejects(bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2027-03-03" })), "PROVIDER_NOT_ACTIVE");
+  await rejects(bookings.addOwnPayment(providerUser, mine.id, { amount: 1 }), "PROVIDER_NOT_ACTIVE");
+  await rejects(bookings.writeReceiptProfile(providerUser, { footer: "x" }), "PROVIDER_NOT_ACTIVE");
+});
+
+test("D189: his receipts' header and numbering: the first number holds until a receipt is issued, and none is reused", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+
+  assert.deepEqual(await bookings.readReceiptProfile(providerUser), {
+    businessName: "الفنان علي",
+    phone: null,
+    address: null,
+    registration: null,
+    footer: null,
+    firstReceiptNo: 1,
+    nextReceiptNo: 1,
+  });
+  const set = await bookings.writeReceiptProfile(providerUser, {
+    businessName: " استوديو الفنان ",
+    phone: "+967 ٧٧٧٠٠٠٠٠٠",
+    address: "صنعاء، شارع حدة",
+    registration: "سجل 1234",
+    footer: "شكرًا لثقتكم",
+    firstReceiptNo: 100,
+  });
+  assert.equal(set.businessName, "استوديو الفنان");
+  assert.equal(set.phone, "+967 777000000");
+  assert.equal(set.firstReceiptNo, 100);
+  assert.equal(set.nextReceiptNo, 100);
+
+  const booking = await bookings.createOwnBooking(providerUser, ownBooking({ deposit: 1000 }));
+  assert.equal(booking.payments[0].receiptNo, 100);
+  await rejects(
+    bookings.writeReceiptProfile(providerUser, { firstReceiptNo: 5 }),
+    "RECEIPT_NUMBERING_STARTED",
+  );
+  assert.equal((await bookings.writeReceiptProfile(providerUser, { firstReceiptNo: 100 })).firstReceiptNo, 100);
+
+  // A wrong entry leaves the booking; its number is never given again.
+  const second = await bookings.addOwnPayment(providerUser, booking.id, { amount: 500 });
+  const wrong = second.payments.find((payment) => payment.receiptNo === 101)!;
+  const after = await bookings.deleteOwnPayment(providerUser, booking.id, wrong.id);
+  assert.deepEqual(after.payments.map((payment) => payment.receiptNo), [100]);
+  assert.equal(after.received, 1000);
+  await rejects(bookings.deleteOwnPayment(providerUser, booking.id, wrong.id), "OWN_PAYMENT_NOT_FOUND");
+  const third = await bookings.addOwnPayment(providerUser, booking.id, { amount: 500 });
+  assert.deepEqual(third.payments.map((payment) => payment.receiptNo), [100, 102]);
+  assert.equal((await bookings.readReceiptProfile(providerUser)).nextReceiptNo, 103);
+
+  // A cancelled booking keeps its payments and their numbers.
+  await bookings.cancelOwnBooking(providerUser, booking.id);
+  assert.equal(db.ownPayments.filter((payment) => payment.deletedAt === null).length, 2);
+  const cleared = await bookings.writeReceiptProfile(providerUser, { businessName: null, footer: null });
+  assert.equal(cleared.businessName, "الفنان علي", "back to his listing's name");
+  assert.equal(cleared.footer, null);
+  assert.equal(cleared.address, "صنعاء، شارع حدة", "what was not sent stays");
 });

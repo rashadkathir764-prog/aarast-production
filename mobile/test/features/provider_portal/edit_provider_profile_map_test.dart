@@ -93,10 +93,7 @@ void main() {
     tester,
   ) async {
     _tilesOn();
-    final api = _ProfileApi(
-      address: 'حدة',
-      pin: const MapPin(15.35, 44.2),
-    );
+    final api = _ProfileApi(address: 'حدة', pin: const MapPin(15.35, 44.2));
     await _pump(tester, api);
 
     await tester.enterText(
@@ -136,7 +133,8 @@ void main() {
 
 void _tilesOn() {
   AarastMapTiles.urlOverride = 'https://tiles.example.test/{z}/{x}/{y}.png';
-  AarastMapTiles.attributionOverride = '© MapTiler © OpenStreetMap contributors';
+  AarastMapTiles.attributionOverride =
+      '© MapTiler © OpenStreetMap contributors';
   AarastMapTiles.tileProviderOverride = FakeMapTiles();
 }
 
@@ -173,10 +171,7 @@ Future<void> _pump(WidgetTester tester, _ProfileApi api) async {
           create: (_) => ProviderMarketplaceProvider(_CitiesApi()),
         ),
       ],
-      child: MaterialApp.router(
-        theme: AppTheme.light(),
-        routerConfig: router,
-      ),
+      child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
     ),
   );
   await tester.pumpAndSettle();

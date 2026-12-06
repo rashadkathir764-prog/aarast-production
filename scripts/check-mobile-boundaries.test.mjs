@@ -2233,9 +2233,15 @@ const trackedOwnerApiContracts = [
         show: ['providerJoiningSteps', 'providerJoiningStepsCount'],
       },
       { uri: 'data/provider_offer_queue.dart', show: ['ProviderOfferQueue'] },
+      // D189: his bookings taken outside Aarast, wired in the session.
+      { uri: 'data/provider_own_bookings.dart', show: ['ProviderOwnBookingsApi'] },
       {
         uri: 'providers/provider_dashboard_provider.dart',
         show: ['ProviderDashboardProvider'],
+      },
+      {
+        uri: 'providers/provider_own_bookings_provider.dart',
+        show: ['ProviderOwnBookingsProvider'],
       },
       {
         uri: 'screens/add_provider_package_screen.dart',
@@ -3859,7 +3865,13 @@ const trackedCompositionRootContracts = [
       },
       {
         target: 'mobile/lib/features/provider_portal/provider_portal_api.dart',
-        show: ['ProviderDashboardProvider', 'ProviderOfferQueue'],
+        // D189: his own bookings' API and state, made in the session.
+        show: [
+          'ProviderDashboardProvider',
+          'ProviderOfferQueue',
+          'ProviderOwnBookingsApi',
+          'ProviderOwnBookingsProvider',
+        ],
       },
       {
         target: 'mobile/lib/features/settings/settings_api.dart',

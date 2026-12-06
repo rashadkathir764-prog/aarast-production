@@ -40,6 +40,7 @@ class ProviderDay {
     required this.asked,
     required this.closed,
     this.capacity = 1,
+    this.own = 0,
   });
 
   final DateTime day;
@@ -50,24 +51,29 @@ class ProviderDay {
   /// B-20: the weddings he takes on one day.
   final int capacity;
 
+  /// D189: his bookings taken outside Aarast on the day; they take places
+  /// like confirmed ones.
+  final int own;
+
+  int get _taken => confirmed.length + own;
+
   /// Places left for another confirmation (never below zero: a number he
   /// lowered under the day's bookings keeps them).
-  int get left =>
-      capacity - confirmed.length < 0 ? 0 : capacity - confirmed.length;
+  int get left => capacity - _taken < 0 ? 0 : capacity - _taken;
 
   /// RA-BE-150 (Q-36): he takes nothing more on this day, because he closed
   /// it or his daily number is confirmed. No offer, «رد سريع» or written,
   /// is made for it; he answers such a request by declining.
-  bool get takesNoMore => closed || (confirmed.isNotEmpty && left == 0);
+  bool get takesNoMore => closed || (_taken > 0 && left == 0);
 
   /// A full day first, then a request to answer, then a day with room, then
   /// a closed day: a closed day with a request still shows the request,
   /// which waits for his answer either way.
-  ProviderDayState get state => confirmed.isNotEmpty && left == 0
+  ProviderDayState get state => _taken > 0 && left == 0
       ? ProviderDayState.booked
       : asked.isNotEmpty
       ? ProviderDayState.waiting
-      : confirmed.isNotEmpty
+      : _taken > 0
       ? ProviderDayState.room
       : closed
       ? ProviderDayState.closed
@@ -98,7 +104,11 @@ List<MarketplaceBooking> providerOpenBookings(
   ];
 }
 
-ProviderDay providerDayOf(DateTime day, ProviderDashboardProvider dashboard) {
+ProviderDay providerDayOf(
+  DateTime day,
+  ProviderDashboardProvider dashboard, {
+  int own = 0,
+}) {
   final open = providerOpenBookings(dashboard);
   return ProviderDay(
     day: day,
@@ -116,6 +126,7 @@ ProviderDay providerDayOf(DateTime day, ProviderDashboardProvider dashboard) {
       (closed) => providerSameDay(closed, day),
     ),
     capacity: dashboard.profile?.dailyBookingCapacity ?? 1,
+    own: own,
   );
 }
 

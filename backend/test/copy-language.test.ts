@@ -6,6 +6,7 @@ import { PUSH_COPY } from "../src/shared-kernel/copy/push.ar";
 import { NEXT_STEP_COPY } from "../src/shared-kernel/copy/next-steps.ar";
 import { MONEY_WARNING_COPY } from "../src/shared-kernel/copy/money-warnings.ar";
 import { MONEY_RULE_COPY } from "../src/shared-kernel/copy/money-rules.ar";
+import { OWN_CALENDAR_COPY } from "../src/shared-kernel/copy/own-calendar.ar";
 import {
   ACCOUNT_EMAIL_CODE_USES,
   SIGN_IN_COPY,
@@ -94,6 +95,7 @@ function catalogWords(): Array<[string, string]> {
     ...wordsOf("next", NEXT_STEP_COPY),
     ...wordsOf("moneyWarning", MONEY_WARNING_COPY),
     ...wordsOf("moneyRule", MONEY_RULE_COPY),
+    ...wordsOf("ownCalendar", OWN_CALENDAR_COPY),
     ...signInWords(),
   ];
   for (const [key, value] of Object.entries(PUSH_COPY)) {

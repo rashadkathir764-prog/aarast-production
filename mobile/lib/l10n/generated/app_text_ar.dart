@@ -823,6 +823,390 @@ class AppTextAr extends AppText {
   String get quickAddSourceHint => 'مدخرات، أو دعم من الأهل، أو هدية، أو سلفة.';
 
   @override
+  String get ownAddBooking => 'سجّل حجزًا';
+
+  @override
+  String get ownAm => 'ص';
+
+  @override
+  String get ownBooked => 'محجوز';
+
+  @override
+  String get ownByYou => 'سجّلته أنت';
+
+  @override
+  String get ownCancel => 'ألغِ الحجز';
+
+  @override
+  String get ownCancelBody =>
+      'يفتح اليوم للعرسان. الدفعات المسجّلة وسنداتها تبقى.';
+
+  @override
+  String get ownCancelConfirm => 'نعم، ألغِه';
+
+  @override
+  String ownCancelTitle(String name) {
+    return 'تلغي حجز $name؟';
+  }
+
+  @override
+  String get ownDayHasBooking => 'عندك حجز';
+
+  @override
+  String get ownEdit => 'عدّل';
+
+  @override
+  String get ownEditTitle => 'تعديل الحجز';
+
+  @override
+  String get ownEmptyDay =>
+      'حجزت هذا اليوم خارج التطبيق؟ سجّله هنا ليُقفل للعرسان.';
+
+  @override
+  String get ownErrorAmount => 'اكتب المبلغ بالأرقام';
+
+  @override
+  String get ownErrorDayClosed =>
+      'هذا اليوم مغلق عندك. افتحه من التقويم أولًا.';
+
+  @override
+  String get ownErrorDayFull => 'هذا اليوم ممتلئ بحجوزاتك.';
+
+  @override
+  String get ownErrorDepositOver => 'العربون أكثر من السعر';
+
+  @override
+  String get ownErrorNotActive => 'يتاح هذا حين يكون ملفك نشطًا.';
+
+  @override
+  String get ownErrorNumbering => 'بدأ ترقيم سنداتك، فلا يتغير أول رقم.';
+
+  @override
+  String get ownErrorOverPrice => 'المستلم صار أكثر من السعر المتفق.';
+
+  @override
+  String get ownFieldAddress => 'العنوان';
+
+  @override
+  String get ownFieldBusiness => 'اسم النشاط';
+
+  @override
+  String get ownFieldBusinessPhone => 'الجوال';
+
+  @override
+  String get ownFieldClient => 'اسم العميل';
+
+  @override
+  String get ownFieldClientError => 'اكتب اسم العميل';
+
+  @override
+  String get ownFieldDeposit => 'العربون المستلم';
+
+  @override
+  String get ownFieldFirstNo => 'أول رقم للسندات';
+
+  @override
+  String get ownFieldFirstNoHelper =>
+      'إن كان عندك دفتر سندات قديم، ابدأ بعد آخر رقم فيه';
+
+  @override
+  String ownFieldFirstNoLocked(String no) {
+    return 'بدأ الترقيم، والسند القادم رقم $no';
+  }
+
+  @override
+  String get ownFieldFooter => 'ملاحظة أسفل السند';
+
+  @override
+  String get ownFieldFooterHint => 'مثلًا: العربون لا يُرد بعد 7 أيام من الحجز';
+
+  @override
+  String get ownFieldNextDue => 'الدفعة القادمة';
+
+  @override
+  String get ownFieldNextDueDate => 'موعدها';
+
+  @override
+  String get ownFieldNote => 'ملاحظة';
+
+  @override
+  String get ownFieldNoteHint => 'مثلًا: ألبوم إضافي';
+
+  @override
+  String get ownFieldOccasion => 'المناسبة';
+
+  @override
+  String get ownFieldPeriod => 'الفترة';
+
+  @override
+  String get ownFieldPhone => 'جواله';
+
+  @override
+  String get ownFieldPhoneHelper => 'لترسل له السند واتساب';
+
+  @override
+  String get ownFieldPrice => 'السعر المتفق';
+
+  @override
+  String get ownFieldRegistration => 'السجل التجاري، إن وُجد';
+
+  @override
+  String get ownFieldTime => 'الساعة، إن اتفقتما عليها';
+
+  @override
+  String get ownFormEyebrow => 'حجزك';
+
+  @override
+  String get ownFormQuestion => 'من حجز هذا اليوم؟';
+
+  @override
+  String get ownFormSupport =>
+      'يُقفل اليوم للعرسان بكلمة «محجوز»، واسم عميلك لا يراه غيرك.';
+
+  @override
+  String get ownHomeDue => 'دفعات حان موعدها';
+
+  @override
+  String ownHomeDueOn(String date) {
+    return 'موعدها $date';
+  }
+
+  @override
+  String ownHomeDueRow(String amount, String when) {
+    return '$amount · $when';
+  }
+
+  @override
+  String ownHomeLate(String date) {
+    return 'تأخرت منذ $date';
+  }
+
+  @override
+  String get ownLedgerCouples => 'ما سجّله العرسان لك';
+
+  @override
+  String get ownLedgerMine => 'حجوزاتك من خارج التطبيق';
+
+  @override
+  String ownLedgerNoPrice(String date) {
+    return '$date · بلا سعر مسجّل';
+  }
+
+  @override
+  String get ownLedgerNoneMine => 'لم تسجّل حجزًا من الخارج في هذا الشهر.';
+
+  @override
+  String get ownLedgerOwed => 'باقي لك في أشهر أخرى';
+
+  @override
+  String ownLedgerOwedRow(String date, String left) {
+    return '$date · باقي $left';
+  }
+
+  @override
+  String ownLedgerSub(String month) {
+    return '$month · ما سجّلته أنت وما سجّله العرسان';
+  }
+
+  @override
+  String get ownLedgerTitle => 'حساباتك';
+
+  @override
+  String get ownMakeReceipt => 'أنشئ سندًا';
+
+  @override
+  String get ownMoveDay => 'غيّر اليوم';
+
+  @override
+  String get ownNeedsNet => 'حفظه يحتاج اتصالًا.';
+
+  @override
+  String get ownNewTitle => 'حجز جديد';
+
+  @override
+  String ownNextDueLine(String amount) {
+    return 'الدفعة القادمة $amount';
+  }
+
+  @override
+  String get ownNoPaymentYet => 'سجّل دفعة أولًا، فالسند يُنشأ لدفعة.';
+
+  @override
+  String get ownOccasionEngagement => 'خطوبة';
+
+  @override
+  String get ownOccasionMilka => 'ملكة';
+
+  @override
+  String get ownOccasionOther => 'مناسبة';
+
+  @override
+  String get ownOccasionOtherChip => 'أخرى';
+
+  @override
+  String get ownOccasionWedding => 'عرس';
+
+  @override
+  String get ownOffline =>
+      'لا اتصال الآن. الحفظ يحتاج الإنترنت، فأعد المحاولة حين يعود.';
+
+  @override
+  String get ownPaymentAmount => 'المبلغ';
+
+  @override
+  String get ownPaymentDay => 'يوم الاستلام';
+
+  @override
+  String ownPaymentLeft(String amount) {
+    return 'الباقي $amount';
+  }
+
+  @override
+  String get ownPaymentSave => 'سجّل الدفعة';
+
+  @override
+  String ownPaymentTitle(String name) {
+    return 'دفعة من $name';
+  }
+
+  @override
+  String get ownPeriodAfternoon => 'عصرية';
+
+  @override
+  String get ownPeriodEvening => 'ليلية';
+
+  @override
+  String get ownPeriodMorning => 'صباحية';
+
+  @override
+  String get ownPickDay => 'اختر يومًا';
+
+  @override
+  String get ownPickReceipt => 'سند أي دفعة؟';
+
+  @override
+  String get ownPm => 'م';
+
+  @override
+  String get ownPrice => 'السعر';
+
+  @override
+  String get ownReceiptFor => 'عن';
+
+  @override
+  String ownReceiptForLine(String occasion, String date) {
+    return '$occasion يوم $date';
+  }
+
+  @override
+  String get ownReceiptFrom => 'استلمنا من';
+
+  @override
+  String get ownReceiptLeft => 'الباقي بعد هذا السند';
+
+  @override
+  String ownReceiptMessage(
+    String no,
+    String business,
+    String client,
+    String amount,
+    String words,
+    String forLine,
+    String left,
+    String date,
+  ) {
+    return 'سند قبض رقم $no\n$business\nاستلمنا من $client مبلغ $amount ($words لا غير)\nعن $forLine\nالباقي بعده: $left\nبتاريخ $date';
+  }
+
+  @override
+  String ownReceiptNo(String no) {
+    return 'رقم $no';
+  }
+
+  @override
+  String get ownReceiptNoPhone => 'لا جوال للعميل. أضفه من «عدّل» لترسل السند.';
+
+  @override
+  String get ownReceiptQuestion => 'ماذا يظهر في رأس سندك؟';
+
+  @override
+  String get ownReceiptReceiver => 'المستلم';
+
+  @override
+  String ownReceiptRow(String no, String date) {
+    return 'سند $no · $date';
+  }
+
+  @override
+  String get ownReceiptSend => 'أرسله واتساب';
+
+  @override
+  String get ownReceiptSettings => 'بيانات السند';
+
+  @override
+  String get ownReceiptSettingsRow => 'اسم نشاطك وجوالك وشروطك أسفل السند';
+
+  @override
+  String get ownReceiptSettingsSub => 'تظهر في رأس كل سند ترسله';
+
+  @override
+  String get ownReceiptSetup => 'أكمل بيانات السند';
+
+  @override
+  String get ownReceiptStamp => 'الختم';
+
+  @override
+  String get ownReceiptTitle => 'سند قبض';
+
+  @override
+  String ownReceiptWords(String words) {
+    return '$words لا غير';
+  }
+
+  @override
+  String get ownReceived => 'استلمت';
+
+  @override
+  String get ownRecordPayment => 'سجّل دفعة';
+
+  @override
+  String get ownRemaining => 'باقي';
+
+  @override
+  String get ownRemovePayment => 'احذف هذه الدفعة';
+
+  @override
+  String ownRemovePaymentBody(String no) {
+    return 'تُطرح من «استلمت». ورقم سندها $no لا يُعطى لدفعة أخرى.';
+  }
+
+  @override
+  String get ownRemovePaymentConfirm => 'احذف الدفعة';
+
+  @override
+  String ownRemovePaymentTitle(String amount) {
+    return 'تحذف دفعة $amount؟';
+  }
+
+  @override
+  String get ownRemovedPayment => 'حُذفت الدفعة.';
+
+  @override
+  String get ownSave => 'احفظ الحجز';
+
+  @override
+  String get ownSaveFailed => 'لم يُحفظ. أعد المحاولة.';
+
+  @override
+  String get ownSaveReceipt => 'احفظ البيانات';
+
+  @override
+  String get ownSavedReceipt => 'حُفظت بيانات السند.';
+
+  @override
+  String get ownWhatsApp => 'راسله واتساب';
+
+  @override
   String get providerAccountTitle => 'الحساب';
 
   @override

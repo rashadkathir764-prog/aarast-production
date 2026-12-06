@@ -390,6 +390,10 @@ function recordingTx(
     "providerPackage",
     "portfolioItem",
     "providerBlockedDate",
+    // D189: his own calendar, its payments and his receipts' header.
+    "providerOwnPayment",
+    "providerOwnBooking",
+    "providerReceiptProfile",
     "providerProfileViewDay",
     "providerFeaturedPeriod",
     "providerReviewEvent",

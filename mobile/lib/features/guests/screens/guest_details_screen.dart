@@ -255,6 +255,13 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
         : guest.isDeclined
         ? 'DECLINED'
         : 'INVITED';
+    final facts = factsLine([
+      guestGroupLabel(guest, provider.groups),
+      // A side only when one was chosen (RA-MO-61: «غير محدد» on every
+      // guest without one; the server's default is OTHER).
+      if (guest.side == 'GROOM' || guest.side == 'BRIDE')
+        guestSideLabel(guest.side),
+    ]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -275,22 +282,29 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
             weight: JourneyType.bold,
           ),
         ),
-        Text(
-          factsLine([
-            guestGroupLabel(guest, provider.groups),
-            // A side only when one was chosen (RA-MO-61: «غير محدد» on every
-            // guest without one; the server's default is OTHER).
-            if (guest.side == 'GROOM' || guest.side == 'BRIDE')
-              guestSideLabel(guest.side),
-            if (phone != null && phone.trim().isNotEmpty)
-              PhoneNumberUtils.directionalDisplay(phone) ?? phone,
-          ]),
-          textAlign: TextAlign.center,
-          style: JourneyType.of(
-            JourneyType.body,
-            color: AarastV3Color.textMuted,
+        if (facts.isNotEmpty)
+          Text(
+            facts,
+            textAlign: TextAlign.center,
+            style: JourneyType.of(
+              JourneyType.body,
+              color: AarastV3Color.textMuted,
+            ),
           ),
-        ),
+        // The number on its own line, whole and left to right: after the
+        // facts it went to the next line on a narrow phone and left their
+        // «·» hanging at the end of the first (as the list's rows, D177).
+        if (phone != null && phone.trim().isNotEmpty)
+          Text(
+            PhoneNumberUtils.directionalDisplay(phone) ?? phone,
+            key: const ValueKey('guest-details-phone'),
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.ltr,
+            style: JourneyType.of(
+              JourneyType.body,
+              color: AarastV3Color.textMuted,
+            ),
+          ),
         // The answer is said once, in «الرد» below, where it is also changed
         // («لم يردّ» stood here and on the chip under it: UX critique).
         if (guest.hasPhone) ...[

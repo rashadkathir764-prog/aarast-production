@@ -21,12 +21,12 @@ class MoneyParts {
 
   /// A directionally isolated representation for embedding inside Arabic text.
   ///
-  /// The outer LTR isolate keeps the numeric amount in reading order, while
-  /// the currency is its own RTL isolate, so Unicode bidi reordering never
-  /// detaches it from its number.
-  String get directionalText => keepCurrencyOnLine(
-    _isolateLtr('$number ${_isolateRtl(currency)}'),
-  );
+  /// An RTL isolate around the whole, so it reads «100,000 ر.ي» as Arabic
+  /// does, the number at the start; the digits are their own LTR isolate,
+  /// so a minus sign or a neighbour never reorders them. An outer LTR
+  /// isolate showed «ر.ي 100,000» in a notice's line (seen on a phone).
+  String get directionalText =>
+      _isolateRtl(keepCurrencyOnLine('${_isolateLtr(number)} $currency'));
 }
 
 // The app's money in one way (D173, Rashad 2026-12-05: «ممنوع أي مكان يعرض

@@ -261,7 +261,8 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
         Center(
           child: JourneyAvatar(
             letter: nameLetter(name),
-            color: context.accent.primary,
+            color: context.accent.primarySoft,
+            letterColor: context.accent.primary,
             size: AarastV3Size.markLarge,
           ),
         ),
@@ -313,8 +314,10 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
                   key: const ValueKey('guest-whatsapp'),
                   label: 'واتساب',
                   icon: LucideIcons.messageCircle,
-                  background: AarastV3Color.mintSoft,
-                  foreground: AarastV3Color.mint,
+                  // D180/D188: no green in the identity; the provider page's
+                  // «واتساب» is the same plain button.
+                  background: AarastV3Color.paper,
+                  foreground: AarastV3Color.ink,
                   expand: true,
                   onPressed: whatsAppChatUri(phone) == null
                       ? null
@@ -336,6 +339,9 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
+          // D188: the chosen answer is not touched, so it has no 48 band;
+          // centred, it stands on the same line as the two beside it.
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             for (final (value, label) in [
               ('CONFIRMED', context.planWord('أكّد', 'أكّدت')),

@@ -997,6 +997,7 @@
   gap: 4px;
   font-size: 13px;
   color: var(--d-muted);
+  white-space: nowrap;
 }
 
 .desk-sla.is-late {

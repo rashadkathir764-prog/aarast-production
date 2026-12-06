@@ -187,6 +187,8 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
                 dashboard.services,
                 dashboard.packages,
               ),
+              // «من 250,0…» was cut at 320 and text 1.3: a price is whole.
+              subtitleMaxLines: 2,
               onTap: () => context.push(AppRouter.providerServices),
             ),
             JourneyListRow(
@@ -264,6 +266,7 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
               soft: AarastV3Color.primarySoft,
               title: 'ما سجّله العرسان لك',
               subtitle: 'ما وصلك والباقي لك، كما سجّلوه في خططهم',
+              subtitleMaxLines: 2,
               onTap: () => context.push(AppRouter.providerLedger),
             ),
             // B-20: how many weddings he takes on one day; not drawn on

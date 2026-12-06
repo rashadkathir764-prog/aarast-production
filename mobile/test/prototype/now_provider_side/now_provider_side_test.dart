@@ -807,6 +807,59 @@ void main() {
     );
   });
 
+  testWidgets('services at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'v12_services_320_13',
+      ProviderServicesScreen(now: DateTime(2026, 10, 25)),
+      await _session(_DashApi()),
+      h: 1500,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
+  testWidgets('messages at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'v14_messages_320_13',
+      const ProviderPortalScreen(),
+      await _session(_DashApi()),
+      h: 1300,
+      w: 320,
+      text: 1.3,
+      act: () async {
+        await _tab(tester, 'الرسائل');
+        await tester.pump(const Duration(milliseconds: 600));
+      },
+    );
+  });
+
+  testWidgets('profile at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'v15_profile_320_13',
+      const ProviderPortalScreen(),
+      await _session(_DashApi()),
+      h: 2300,
+      w: 320,
+      text: 1.3,
+      act: () => _tab(tester, 'ملفي'),
+    );
+  });
+
+  testWidgets('apply form at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'v02_apply_320_13',
+      const ProviderApplyScreen(),
+      await _session(_DashApi(hasProfile: false)),
+      h: 2000,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
   // The offer is its own page now (p17, D37).
   testWidgets('offer page', (tester) async {
     await _shot(

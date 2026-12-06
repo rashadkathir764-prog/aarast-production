@@ -649,6 +649,49 @@ void main() {
     expect(find.text('أهلًا محمد'), findsOneWidget);
   });
 
+  // The narrowest phone with large text: nothing cut, nothing crowded.
+  testWidgets('home active at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'home_active_320_13',
+      shell(
+        dash(
+          _active,
+          now,
+          events: weekEvents,
+          assistant: PlanAssistantEntry(
+            weddingPlanId: _planId,
+            api: _FakeAssistantApi(),
+          ),
+        ),
+        stage: 'التخطيط',
+      ),
+      h: 1500,
+      w: 320,
+      textScale: 1.3,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('home week at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'home_week_320_13',
+      shell(
+        dash(
+          _stage(2, _wedding),
+          DateTime(2027, 1, 19, 10),
+          events: weekEvents,
+        ),
+        stage: 'الأسبوع الأخير',
+      ),
+      h: 1500,
+      w: 320,
+      textScale: 1.3,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('home day', (tester) async {
     await _shot(
       tester,

@@ -507,14 +507,18 @@ class _ProfileCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => JourneyAvatar(
                   letter: letter,
-                  color: AarastV3Color.saffron,
+                  color: context.accent.primarySoft,
+                  letterColor: context.accent.primary,
                   size: AarastV3Size.markLarge,
                 ),
               ),
             )
+          // D188: the same person as on the home's header, the plan's soft
+          // colour, not saffron.
           : JourneyAvatar(
               letter: letter,
-              color: AarastV3Color.saffron,
+              color: context.accent.primarySoft,
+              letterColor: context.accent.primary,
               size: AarastV3Size.markLarge,
             ),
     );

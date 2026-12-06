@@ -111,6 +111,7 @@ class _JourneyHomeHeader extends StatelessWidget {
                 child: JourneyAvatar(
                   letter: name.isEmpty ? '' : name.characters.first,
                   color: context.accent.primarySoft,
+                  letterColor: context.accent.primary,
                   size: AarastV3Size.mark,
                 ),
               ),

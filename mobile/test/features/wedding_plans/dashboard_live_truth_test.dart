@@ -292,13 +292,10 @@ void main() {
     expect(find.text('القاعة'), findsOneWidget);
     // Whole, as it is written: the figure with its currency kept on its
     // line, then the reason.
-    expect(
-      find.text(
-        '${keepCurrencyOnLine('500,000 ر.ي')} · موعدها بعد 5 أيام',
-        findRichText: true,
-      ),
-      findsOneWidget,
-    );
+    // Rashad 2026-12-06: the amount sits beside the title, the reason
+    // alone on its line.
+    expect(find.text(keepCurrencyOnLine('500,000 ر.ي')), findsOneWidget);
+    expect(find.text('موعدها بعد 5 أيام'), findsOneWidget);
     // Changed on purpose (Rashad's phone 2026-11-17): the next step is the
     // app's list row with an arrow; its action is heard, not drawn.
     expect(find.bySemanticsLabel(RegExp('سجّل الدفعة')), findsOneWidget);

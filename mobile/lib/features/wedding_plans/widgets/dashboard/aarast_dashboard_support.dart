@@ -11,7 +11,11 @@ class _DashboardTeamStrip extends StatelessWidget {
     // The row counts the people the owner brought in, not the owner.
     final others = summary.otherParticipants;
     final people = others == 0
-        ? context.say('لم تضف أحدًا بعد', 'لم تضيفي أحدًا بعد')
+        // An empty team is an invitation, not a state (Rashad 2026-12-06).
+        ? context.say(
+            'أضف من يساعدك في التجهيز',
+            'أضيفي من يساعدك في التجهيز',
+          )
         : arabicCount(
             others,
             one: 'مشارك واحد',

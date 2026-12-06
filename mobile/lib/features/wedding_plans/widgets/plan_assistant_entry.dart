@@ -105,13 +105,14 @@ class _PlanAssistantEntryState extends State<PlanAssistantEntry> {
         ),
         onTap: open,
         excludeSemantics: true,
+        // Rashad 2026-12-06: a field to ask in, not one more card: round as
+        // a search field, on the plan's soft tint, without the cards' edge.
         child: AarastPressable(
           onTap: open,
-          borderRadius: BorderRadius.circular(AarastV3Radius.surface),
+          borderRadius: BorderRadius.circular(AarastV3Radius.pill),
           child: JourneyBox(
-            radius: AarastV3Radius.surface,
-            borderColor: AarastV3Color.line,
-            borderWidth: AarastV3Space.hair,
+            radius: AarastV3Radius.pill,
+            color: context.accent.primarySoft,
             padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: AarastV3Space.x12),
@@ -125,9 +126,11 @@ class _PlanAssistantEntryState extends State<PlanAssistantEntry> {
                   const SizedBox(width: AarastV3Space.x2),
                   Expanded(
                     child: Text(
-                      '$label…',
+                      label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      // A field's quiet words: the tint and the burgundy
+                      // spark set it apart, the words stay a placeholder.
                       style: JourneyType.of(
                         JourneyType.body,
                         color: AarastV3Color.textMuted,

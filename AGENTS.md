@@ -31,7 +31,7 @@ Green tests, a green build or green CI are no verdict on experience or looks.
 - The identity is burgundy and a very light ivory (D180). Burgundy is the groom's colour and the colour of the start screens, the participant, the provider and the admin. The bride keeps her rose. One ivory background runs through the whole app. The green «فيروز» is removed. D180 is built in the code (2026-12-06); its final values are D187, set in the tokens only. No other palette, identity or visual direction.
 - Keep the approved screen's anatomy and add only the correct logic (D133). Show the change as a side-by-side picture at phone size (before | after).
 - The owner approves that picture before a visual change is built further.
-- Fill the card in `.claude/skills/aarast-screen/SKILL.md` before touching a screen. It is the only design guide here: no other design skill and no design subagent, except in the money review, where the owner allowed design and UX skills and agents (D175).
+- Fill the card in `.claude/skills/aarast-screen/SKILL.md` before touching a screen. Anthropic's official design, UI/UX and mobile skills are used on every screen with it (owner, 2026-12-06); other design skills and design subagents only where he allows them, as in the money review (D175).
 - References: `docs/frontend/DESIGN_SYSTEM.md`, copy in `docs/project/LANGUAGE.md`, money figures in `docs/project/MONEY_TERMS.md`.
 
 ## Checks

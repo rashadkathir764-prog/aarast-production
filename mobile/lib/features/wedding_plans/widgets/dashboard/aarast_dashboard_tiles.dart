@@ -106,7 +106,9 @@ class _JourneyHomeTiles extends StatelessWidget {
                 value: s.confirmedGuests,
                 of: s.guestCount == 0
                     ? context.planWord('لا ضيوف بعد', 'لا ضيفات بعد')
-                    : '${context.say('أكدوا', 'أكدن')} من ${s.guestCount}',
+                    // The guests are the plan's (D43), as the week card
+                    // says them, not the reader's.
+                    : '${context.planWord('أكّدوا', 'أكّدن')} من ${s.guestCount}',
                 note: guestsNote,
                 progress: s.guestCount == 0
                     ? null

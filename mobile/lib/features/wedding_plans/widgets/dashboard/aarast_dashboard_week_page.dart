@@ -66,14 +66,14 @@ class _WeekCard extends StatelessWidget {
       tag = 'بعد ${arabicDays(days - weddingWeekDays)}';
       final first = week.first;
       final firstLine =
-          '${first.nameIn(profile, view.items)}، '
+          '${first.nameIn(profile, view.items)} يوم '
           '${formatArabicWeekdayDayMonth(first.date!)}';
       // One event is named alone: «مناسبة واحدة · أولها الزفاف» counted one
       // thing and called it the first of them (the real app's own data).
       line = week.length == 1
           ? firstLine
           : '${arabicCount(week.length, one: 'مناسبة واحدة', two: 'مناسبتان', few: 'مناسبات', many: 'مناسبة')}'
-                ' · أولها $firstLine';
+                '، أولها $firstLine';
     } else if (tonight != null) {
       // As the program's own row says it: the wedding itself is a day.
       tag = tonight.isMain || days <= 0 ? 'اليوم' : 'الليلة';

@@ -118,7 +118,14 @@ class JourneyPlanHero extends StatelessWidget {
               frieze: true,
             ),
             child: Padding(
-              padding: const EdgeInsets.all(AarastV3Space.x4),
+              // Rashad 2026-12-06: a little lower; the bottom keeps its x4
+              // for the frieze.
+              padding: const EdgeInsets.fromLTRB(
+                AarastV3Space.x4,
+                AarastV3Space.x3,
+                AarastV3Space.x4,
+                AarastV3Space.x4,
+              ),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final placement = tagPlacement;
@@ -263,7 +270,7 @@ class JourneyPlanHero extends StatelessWidget {
                         ),
                       ],
                       if (inFooter) ...[
-                        const SizedBox(height: AarastV3Space.x3),
+                        const SizedBox(height: AarastV3Space.x2),
                         // D164: the footer takes what the tag leaves of the
                         // row, and keeps three tenths of it at least; a tag
                         // longer than the rest wraps in its pill.

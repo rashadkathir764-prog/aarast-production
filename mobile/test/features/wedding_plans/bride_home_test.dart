@@ -274,7 +274,7 @@ void main() {
 
     expect(_heroColor(tester), AarastV3Color.rose);
     expect(find.text('الضيفات'), findsOneWidget);
-    expect(find.text('أكدن من 124'), findsOneWidget);
+    expect(find.text('أكّدن من 124'), findsOneWidget);
     expect(find.text('20 لم يرددن'), findsOneWidget);
   });
 
@@ -292,7 +292,7 @@ void main() {
 
     expect(_heroColor(tester), AarastV3Color.primary);
     expect(find.text('الضيوف'), findsOneWidget);
-    expect(find.text('أكدوا من 124'), findsOneWidget);
+    expect(find.text('أكّدوا من 124'), findsOneWidget);
   });
 
   Color? barColor(WidgetTester tester, String key) =>

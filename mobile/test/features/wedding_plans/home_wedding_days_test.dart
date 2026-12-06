@@ -234,7 +234,7 @@ void main() {
     expect(
       find.descendant(
         of: card,
-        matching: find.textContaining('3 مناسبات · أولها السمرة'),
+        matching: find.textContaining('3 مناسبات، أولها السمرة يوم'),
       ),
       findsOneWidget,
     );
@@ -254,7 +254,7 @@ void main() {
 
     final card = find.byKey(_weekCard);
     expect(
-      find.descendant(of: card, matching: find.text('الزفاف، الخميس 21 يناير')),
+      find.descendant(of: card, matching: find.text('الزفاف يوم الخميس 21 يناير')),
       findsOneWidget,
     );
     expect(

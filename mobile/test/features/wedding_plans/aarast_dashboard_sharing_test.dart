@@ -96,7 +96,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('لم تضف أحدًا بعد'), findsOneWidget);
+    expect(find.text('أضف من يساعدك في التجهيز'), findsOneWidget);
     expect(find.text('مشارك واحد'), findsNothing);
   });
 

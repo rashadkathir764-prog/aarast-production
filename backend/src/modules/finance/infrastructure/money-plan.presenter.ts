@@ -95,7 +95,10 @@ export function presentMoneyPlan(plan: MoneyPlan) {
       ? {
           availableCash: plan.funds.cash.toString(),
           unrecordedSpend: plan.funds.unrecordedSpend.toString(),
-          spent: plan.costs.paidByOwner.toString(),
+          // MODEL R1 (V2-5): what his money paid, on a cancelled agreement
+          // too; «معك = وصلك − دفعت − سددت» holds (`costs.paidOnCancelled`
+          // says how much of it).
+          spent: plan.costs.paidByOwner.plus(plan.costs.paidOnCancelled).toString(),
           loanDebt: plan.funds.loanDebt.toString(),
           loanUnplanned: plan.funds.loanUnplanned.map((loan) => ({
             sourceId: loan.sourceId,

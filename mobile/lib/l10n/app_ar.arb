@@ -680,6 +680,15 @@
       }
     }
   },
+  "moneyPaidOnCancelled": "منها على اتفاق ملغى {amount}",
+  "@moneyPaidOnCancelled": {
+    "description": "MODEL R1 (V2-5), dictionary paid_on_cancelled: under «وصلك − دفعت أنت − سددت», what of «دفعت أنت» was paid on an agreement cancelled and not taken back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "moneyPaySoon": "{gender, select, female{ادفعي قريبًا} other{ادفع قريبًا}}",
   "@moneyPaySoon": {
     "description": "EXPERIENCE §3.1: the summary's list of the next three dates on the owner, the overdue first.",

@@ -247,6 +247,24 @@ const SCENARIOS: Scenario[] = [
       sources: [source("savings", "SAVINGS", "500")],
     },
   },
+  {
+    // MODEL R1 (V2-5): 100 paid on an agreement cancelled since and not
+    // taken back left his money; it is in «دفعت أنت», so «معك = وصلك −
+    // دفعت − سددت» holds: 1000 − 300 = 700.
+    name: "a cancelled agreement's payment",
+    input: {
+      today: "2026-11-09",
+      budget: null,
+      mahrPays: true,
+      items: [item("hall"), item("band")],
+      costs: [
+        cost("hall", "500", { paid: "200" }),
+        cost("band", "300", { paid: "100", cancelled: true }),
+      ],
+      schedules: [],
+      sources: [source("savings", "SAVINGS", "1000")],
+    },
+  },
   // D114: the owner's real plan (a 7,000,000 budget, a 2,000,000 mahr of
   // which 500,000 handed over), with the mahr outside the budget and then
   // inside it. Everything outside the budget is the same in both.
@@ -739,6 +757,22 @@ test("the fixtures cover every verdict and the cases the phone must agree on", (
   assert.ok(
     ((groom.coverage as Json).pledgesIgnored as Json[]).some((pledge) => pledge.reason === "LATE"),
   );
+});
+
+// Review 2026-12-06 (MODEL R1, V2-5): «معك» took a cancelled agreement's
+// payment out, «دفعت أنت» (`spent`) did not, so «وصلك − دفعت أنت» under it
+// did not add up to it.
+test("«دفعت أنت» holds a cancelled agreement's payment, so «معك» adds up", () => {
+  const scenario = fixtures().scenarios.find(
+    (entry) => entry.name === "a cancelled agreement's payment",
+  ) as { answer: Json };
+  const costs = scenario.answer.costs as Json;
+  const funding = scenario.answer.funding as Json;
+  assert.equal(costs.paidByOwner, "200");
+  assert.equal(costs.paidOnCancelled, "100");
+  assert.equal(funding.spent, "300");
+  assert.equal(funding.availableCash, "700");
+  assert.equal(1000 - Number(funding.spent), Number(funding.availableCash));
 });
 
 test("D114: the owner's numbers, the mahr outside and inside the budget", () => {

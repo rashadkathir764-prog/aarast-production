@@ -325,6 +325,11 @@
   "@mahrDeferredTooMuch": {"description": "The deferred part's error: more than the mahr less what was handed over (the server's rule)."},
   "mahrSavedOnPhone": "حُفظ على الجوال، ويُرسل حين يعود الاتصال.",
   "@mahrSavedOnPhone": {"description": "The mahr saved without a connection, queued (D85, B5)."},
+  "moneyPaidOnCancelled": "منها على اتفاق ملغى {amount}",
+  "@moneyPaidOnCancelled": {
+    "description": "MODEL R1 (V2-5), dictionary paid_on_cancelled: under «وصلك − دفعت أنت − سددت», what of «دفعت أنت» was paid on an agreement cancelled and not taken back.",
+    "placeholders": {"amount": {"type": "String"}}
+  },
   "mahrStillWaiting": "{gender, select, female{المهر الذي سجّلتِه ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.} other{المهر الذي سجّلته ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.}}",
   "@mahrStillWaiting": {
     "description": "B5: a second mahr while the first waits in the queue and may be on the server already: refused on the phone, not sent as a second record.",

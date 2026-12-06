@@ -621,6 +621,12 @@ abstract class AppText {
   /// **'على {name} حتى العرس'**
   String moneyOwedByWeddingOn(String name);
 
+  /// MODEL R1 (V2-5), dictionary paid_on_cancelled: under «وصلك − دفعت أنت − سددت», what of «دفعت أنت» was paid on an agreement cancelled and not taken back.
+  ///
+  /// In ar, this message translates to:
+  /// **'منها على اتفاق ملغى {amount}'**
+  String moneyPaidOnCancelled(String amount);
+
   /// EXPERIENCE §3.1: the summary's list of the next three dates on the owner, the overdue first.
   ///
   /// In ar, this message translates to:

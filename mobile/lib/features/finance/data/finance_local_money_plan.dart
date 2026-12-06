@@ -750,7 +750,9 @@ class _Plan {
           : {
               'availableCash': _money(cash),
               'unrecordedSpend': _money(inHand < 0 ? -inHand : 0),
-              'spent': _money(paidByOwner),
+              // MODEL R1 (V2-5), as the server's: a cancelled agreement's
+              // payments are his money paid too.
+              'spent': _money(paidByOwner + paidOnCancelled),
               'loanDebt': _money(
                 loanLines.fold<int>(0, (sum, line) => sum + line.amount),
               ),

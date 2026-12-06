@@ -2044,9 +2044,9 @@ below its scheduled repayments (`400`).
 Privacy: funding is the plan owner's private money picture. A member, even
 with money rights, gets an empty list from `GET` and `404` from every write.
 The owner's `money-summary` adds `funding` (`total`, `received`, `pledged`,
-`spent` = what the owner's own money paid (`costs.paidByOwner`, c05 «صرفت»),
-`availableCash` = received − spent − what his money paid on agreements
-cancelled since (`costs.paidOnCancelled`) − loanRepaid, never below 0 («معك»:
+`spent` = what the owner's own money paid, on agreements cancelled since too
+(`costs.paidByOwner` + `costs.paidOnCancelled`, «دفعت أنت», MODEL R1 V2-5),
+`availableCash` = received − spent − loanRepaid, never below 0 («معك»:
 a payment someone else made for the owner never leaves the owner's hands,
 D59, unless he answered «نفس المال», D174-6; an owner who paid more than he
 recorded as received holds nothing, RA-BE-17), `unrecordedSpend` = what it

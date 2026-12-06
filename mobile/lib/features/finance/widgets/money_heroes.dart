@@ -224,7 +224,11 @@ JourneyMoneyHero moneyPaymentsHero(
   final gender = context.gender;
   final owner = context.journeyProfile.readerIsOwner;
   final outstanding = summary.outstanding;
-  final paid = moneyValue(summary.costs.paidByOwner);
+  // «دفعت أنت», as «من أين» says it (MODEL R1, V2-5): a cancelled
+  // agreement's payments with it.
+  final paid =
+      moneyValue(summary.costs.paidByOwner) +
+      moneyValue(summary.costs.paidOnCancelled);
   final owed = moneyOwedByWedding(summary);
   final after = outstanding?.ownerAfterWedding == null
       ? null

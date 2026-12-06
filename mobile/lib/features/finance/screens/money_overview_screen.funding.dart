@@ -160,6 +160,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
     final receivedTotal = moneyValue(funding.received);
     final cash = moneyValue(funding.availableCash);
     final spent = moneyValue(funding.spent);
+    final paidOnCancelled = moneyValue(summary.costs.paidOnCancelled);
     final repaid = moneyValue(funding.loanRepaid);
     final unrecorded = moneyValue(funding.unrecordedSpend);
     final suspects = context.journeyProfile.readerIsOwner
@@ -212,6 +213,17 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
                   color: AarastV3Color.textMuted,
                 ),
               ),
+              // MODEL R1 (V2-5): of «دفعت أنت», what was paid on an
+              // agreement cancelled since and not taken back.
+              if (paidOnCancelled > 0)
+                Text(
+                  context.text.moneyPaidOnCancelled(money(paidOnCancelled)),
+                  key: const ValueKey('money-cash-on-cancelled'),
+                  style: JourneyType.of(
+                    JourneyType.small,
+                    color: AarastV3Color.textMuted,
+                  ),
+                ),
               if (unrecorded > 0)
                 Text(
                   context.text.moneyUnrecordedSpend(

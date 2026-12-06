@@ -2304,6 +2304,234 @@
       }
     },
     {
+      "name": "a cancelled agreement's payment",
+      "input": {
+        "today": "2026-11-09",
+        "budget": null,
+        "mahrPays": true,
+        "items": [
+          {
+            "id": "hall",
+            "kind": "WEDDING",
+            "allocatedAmount": null,
+            "estimatedAmount": null,
+            "notNeeded": false
+          },
+          {
+            "id": "band",
+            "kind": "WEDDING",
+            "allocatedAmount": null,
+            "estimatedAmount": null,
+            "notNeeded": false
+          }
+        ],
+        "costs": [
+          {
+            "id": "hall",
+            "budgetCategoryId": "hall",
+            "title": "hall",
+            "totalAmount": "500",
+            "paid": "200",
+            "payer": "GROOM",
+            "payerName": null,
+            "ownerMoney": true,
+            "estimateCover": "WHOLE",
+            "estimatePart": null
+          },
+          {
+            "id": "band",
+            "budgetCategoryId": "band",
+            "title": "band",
+            "totalAmount": "300",
+            "paid": "100",
+            "payer": "GROOM",
+            "payerName": null,
+            "ownerMoney": true,
+            "estimateCover": "WHOLE",
+            "estimatePart": null,
+            "cancelled": true
+          }
+        ],
+        "schedules": [],
+        "sources": [
+          {
+            "id": "savings",
+            "kind": "SAVINGS",
+            "sourceName": "savings",
+            "contributorName": null,
+            "amount": "1000",
+            "status": "RECEIVED",
+            "expectedAt": null,
+            "repayments": []
+          }
+        ]
+      },
+      "answer": {
+        "items": [
+          {
+            "id": "hall",
+            "estimate": null,
+            "estimateSource": null,
+            "expectedCost": "500",
+            "estimateLeft": "0",
+            "costKnown": true,
+            "overBudget": null
+          },
+          {
+            "id": "band",
+            "estimate": null,
+            "estimateSource": null,
+            "expectedCost": "0",
+            "estimateLeft": "0",
+            "costKnown": false,
+            "overBudget": null
+          }
+        ],
+        "budget": {
+          "total": null,
+          "includesMahr": false,
+          "prepBudget": null,
+          "marriageBudget": null,
+          "allocated": "0",
+          "unallocated": null,
+          "confirmedCost": "500",
+          "paid": "200",
+          "paidByOwner": "200",
+          "paidByOthers": "0",
+          "outstanding": "300",
+          "count": 1,
+          "remaining": null
+        },
+        "expected": {
+          "wedding": {
+            "agreed": "500",
+            "estimateLeft": "0",
+            "expected": "500",
+            "unknownCount": 1
+          },
+          "mahr": {
+            "agreed": "0",
+            "estimateLeft": "0",
+            "expected": "0",
+            "unknownCount": 0
+          },
+          "total": "500",
+          "budgetLeft": null,
+          "prepLeft": null
+        },
+        "outstanding": {
+          "total": "300",
+          "owner": "300",
+          "ownerMahr": "0",
+          "ownerByWedding": "300",
+          "ownerAfterWedding": "0",
+          "others": "0"
+        },
+        "obligations": [
+          {
+            "kind": "UNDATED",
+            "id": "hall",
+            "weddingCostId": "hall",
+            "budgetCategoryId": "hall",
+            "fundingSourceId": null,
+            "title": "hall",
+            "note": null,
+            "amount": "300",
+            "scheduledAmount": "300",
+            "paidTowards": "0",
+            "dueDate": null,
+            "isOverdue": false,
+            "remindAt": null,
+            "rescheduledFrom": null,
+            "payer": "GROOM",
+            "payerName": null,
+            "ownerMoney": true,
+            "mahr": false,
+            "horizon": "BY_WEDDING"
+          }
+        ],
+        "duesByMonth": {
+          "months": [],
+          "overdue": {
+            "amount": "0",
+            "ownerAmount": "0",
+            "count": 0
+          },
+          "undated": {
+            "amount": "300",
+            "ownerAmount": "300",
+            "count": 1
+          }
+        },
+        "coverage": {
+          "verdict": "COVERED",
+          "cash": "700",
+          "total": "300",
+          "undated": "300",
+          "lastDate": null,
+          "hasLoan": false,
+          "withoutPledges": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "400"
+          },
+          "withPledges": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "400"
+          },
+          "afterWedding": {
+            "firstShort": null,
+            "deepest": null,
+            "end": "400"
+          },
+          "shortfall": null,
+          "shortfallIfPledges": null,
+          "afterWeddingShortfall": null,
+          "endBeforeWedding": "400",
+          "steps": [
+            {
+              "kind": "UNDATED",
+              "id": "hall",
+              "date": null,
+              "late": false,
+              "title": "hall",
+              "note": null,
+              "amount": "300",
+              "inflow": false,
+              "balance": "400"
+            }
+          ],
+          "pledgesCounted": [],
+          "pledgesIgnored": [],
+          "estimates": {
+            "left": "0",
+            "shortfall": "0",
+            "endAfter": "400"
+          }
+        },
+        "family": [],
+        "costs": {
+          "total": "500",
+          "paid": "200",
+          "paidByOwner": "200",
+          "paidByOthers": "0",
+          "paidOnCancelled": "100",
+          "outstanding": "300",
+          "count": 1
+        },
+        "funding": {
+          "availableCash": "700",
+          "unrecordedSpend": "0",
+          "spent": "300",
+          "loanDebt": "0",
+          "loanUnplanned": [],
+          "shortfall": null
+        },
+        "duplicateSuspects": []
+      }
+    },
+    {
       "name": "owner's numbers, mahr outside",
       "input": {
         "today": "2026-11-14",

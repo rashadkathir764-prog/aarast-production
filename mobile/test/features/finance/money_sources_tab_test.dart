@@ -54,6 +54,8 @@ String _day(int offset) {
 Future<(FinanceProvider, FundingProvider)> _plan({
   String persona = 'GROOM',
   bool withSuspect = false,
+  // 100,000 paid on a band's agreement cancelled since, not taken back.
+  bool cancelledPaid = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final database = JsonLocalDatabase(await SharedPreferences.getInstance());
@@ -96,9 +98,22 @@ Future<(FinanceProvider, FundingProvider)> _plan({
     'payer': 'FAMILY',
     'payerName': 'أبوي',
   });
+  if (cancelledPaid) {
+    await put(OfflineTables.cachedCosts, {
+      'id': 'k-band',
+      'budgetCategoryId': 'c-hall',
+      'title': 'الفرقة',
+      'totalAmount': '300000',
+      'paidAmount': '100000',
+      'status': 'CANCELLED',
+      'entryKind': 'AGREEMENT',
+      'estimateCover': 'PART',
+    });
+  }
   for (final (id, costId, amount) in [
     ('p-hall', 'k-hall', '400000'),
     ('p-photo', 'k-photo', '100000'),
+    if (cancelledPaid) ('p-band', 'k-band', '100000'),
   ]) {
     await put(OfflineTables.cachedCostPayments, {
       'id': id,
@@ -323,6 +338,26 @@ void main() {
     // The uncle's gift has no day: left out, and said.
     expect(sheet, contains('موعود خالي'));
     expect(tester.takeException(), isNull);
+  });
+
+  // Review 2026-12-06 (MODEL R1, V2-5): 100,000 paid on an agreement
+  // cancelled since left his money: «معك» took it out, «دفعت أنت» did not,
+  // and «وصلك − دفعت أنت − سددت» under it did not add up to it.
+  testWidgets('a cancelled agreement\'s payment is in «دفعت أنت», said '
+      'apart, and «معك» adds up', (tester) async {
+    final providers = await tester.runAsync(
+      () => _plan(cancelledPaid: true),
+    );
+    await _open(tester, providers!);
+
+    final hero = find.byKey(const ValueKey('money-cash-hero'));
+    // 1,800,000 − 500,000 − 200,000.
+    expect(_said(tester, hero), contains('1,100,000\u{00a0}ر.ي'));
+    expect(_said(tester, hero), contains('دفعت أنت 500,000'));
+    expect(
+      _said(tester, hero),
+      contains('منها على اتفاق ملغى 100,000\u{00a0}ر.ي'),
+    );
   });
 
   testWidgets('what reached him, what is promised; it arrived', (tester) async {

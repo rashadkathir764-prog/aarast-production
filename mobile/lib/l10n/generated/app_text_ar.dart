@@ -576,6 +576,11 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String moneyPaidOnCancelled(String amount) {
+    return 'منها على اتفاق ملغى $amount';
+  }
+
+  @override
   String moneyPaySoon(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'ادفعي قريبًا',

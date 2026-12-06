@@ -41,6 +41,8 @@ class _DashboardTeamStrip extends StatelessWidget {
         soft: context.accent.primarySoft,
         title: 'فريق الخطة',
         subtitle: summary.pendingInvites > 0 ? '$people · $invites' : people,
+        // The invitation is cut at 320 and text 1.3 («… في التجـ…»).
+        subtitleMaxLines: 2,
         trailing: const Icon(
           LucideIcons.chevronLeft,
           size: AarastV3Icon.md,

@@ -459,7 +459,9 @@ class _GuestListScreenState extends State<GuestListScreen> {
                     due.audience.includes(standingOf(guest)!),
               )
               .length;
-    final noNumber = unreachable > 0 ? ' · $unreachable بدون رقم' : '';
+    // Its own line in the tag: after «· » it broke as «5 بدون» over «رقم»
+    // on a phone, and bound whole it broke inside «رقم» at 320.
+    final noNumber = unreachable > 0 ? '\n$unreachable بدون رقم' : '';
     void openSend([SendAudience? audience]) => context.push(
       AppRouter.guestSend(
         planId,

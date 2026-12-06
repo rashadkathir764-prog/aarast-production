@@ -195,7 +195,8 @@ void main() {
     expect(find.byKey(const ValueKey('guests-send-remind')), findsOneWidget);
     // Changed on purpose (UX critique, guests_list): the button says who
     // it cannot reach, so its count and the summary's agree.
-    expect(find.text('ذكّري ضيفتين · 1 بدون رقم'), findsOneWidget);
+    // Changed on purpose: «1 بدون رقم» is the tag's own second line.
+    expect(find.text('ذكّري ضيفتين\n1 بدون رقم'), findsOneWidget);
   });
 
   // UX critique (guests_list): «3 بلا دعوة» over «أرسل الدعوة لضيف واحد»
@@ -212,7 +213,7 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('guests-send-new')), findsOneWidget);
-    expect(find.text('أرسلي لـضيفة واحدة · 2 بدون رقم'), findsOneWidget);
+    expect(find.text('أرسلي لـضيفة واحدة\n2 بدون رقم'), findsOneWidget);
   });
 
   testWidgets('e01: the reminder sits in the summary card, the bar is drawn', (

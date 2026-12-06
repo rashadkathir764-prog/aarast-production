@@ -906,10 +906,13 @@ class _OfferCard extends StatelessWidget {
                           ),
                         ),
                         if (offer.detail case final detail?)
+                          // Whole: the page is the only place the couple reads
+                          // what an offer holds, and its tap asks for a price
+                          // (or does nothing), so a cut line was lost
+                          // («… والإضاءة م…» at 320 and text 1.3, 2026-12-06).
+                          // The provider's fields bound its length.
                           Text(
                             detail,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
                             style: JourneyType.of(
                               JourneyType.small,
                               color: AarastV3Color.textMuted,

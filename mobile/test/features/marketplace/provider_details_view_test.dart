@@ -4,6 +4,7 @@ import 'package:aarast_mobile/features/marketplace/models/marketplace_models.dar
 import 'package:aarast_mobile/features/marketplace/models/provider_portfolio.dart';
 import 'package:aarast_mobile/features/marketplace/widgets/provider_details_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../support/app_text_scale.dart';
@@ -276,6 +277,41 @@ void main() {
     expect(find.text('تصوير بالدرون'), findsOneWidget);
     // The service's row and the page's price line both say it.
     expect(find.text('السعر عند الطلب'), findsNWidgets(2));
+  });
+
+  // The page is the only place an offer's description is read: its tap asks
+  // for a price, so a cut line was lost (2026-12-06).
+  testWidgets('an offer\'s description is read whole at 320 and 1.3', (
+    tester,
+  ) async {
+    const about =
+        'من المغرب حتى منتصف الليل، الكوشة والإضاءة معها، وضيافة القهوة '
+        'والحلويات للضيوف، ومكان مستقل للنساء بمدخله.';
+    await _pumpView(
+      tester,
+      width: 320,
+      textScale: 1.3,
+      packages: const [],
+      services: const [
+        MarketplaceService(
+          id: 'service-hall',
+          providerId: 'provider-1',
+          title: 'القاعة الكبرى ليلة كاملة',
+          description: about,
+          isActive: true,
+          basePrice: '1800000',
+          currency: 'YER',
+        ),
+      ],
+    );
+
+    final cut = tester
+        .renderObjectList<RenderParagraph>(find.byType(RichText))
+        .where((paragraph) => paragraph.didExceedMaxLines)
+        .map((paragraph) => paragraph.text.toPlainText())
+        .where((text) => text.contains('المغرب'));
+    expect(cut, isEmpty);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the heart on the photos saves him', (tester) async {

@@ -362,7 +362,7 @@ class _DueRow extends StatelessWidget {
     final late = line.isOverdue;
     final days = day == null ? null : daysUntilPlanDay(day);
     final when = day == null
-        ? 'بدون موعد'
+        ? 'بلا موعد'
         : late
         ? 'متأخرة ${arabicDays(-days!)}'
         : days == 0

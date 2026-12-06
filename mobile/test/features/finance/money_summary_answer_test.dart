@@ -430,7 +430,8 @@ void main() {
         );
         expect(cover, contains('معك 900,000'));
         expect(cover, contains('800,000'));
-        expect(cover, contains('عليك بدون موعد'));
+        // MONEY_TERMS and the money reference say «بلا موعد» (2026-12-06).
+        expect(cover, contains('عليك بلا موعد'));
         final provider = tester
             .element(find.byType(MoneyOverviewScreen))
             .read<FinanceProvider>();

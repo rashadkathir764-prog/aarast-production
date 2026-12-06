@@ -172,7 +172,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
                 else if (lines.any(
                   (line) => line.kind == MoneyObligationKind.undated,
                 ))
-                  ('بدون موعد', AarastV3Color.amber),
+                  ('بلا موعد', AarastV3Color.amber),
               ],
         // Against the item's own estimate: by how much, not the agreed
         // figure again (it is the row's own).

@@ -244,11 +244,17 @@ class _DueRow extends StatelessWidget {
     required this.line,
     required this.currency,
     required this.onTap,
+    this.stamp = true,
   });
 
   final MoneyObligation line;
   final String currency;
   final VoidCallback? onTap;
+
+  /// The day at the row's start. Under «بلا موعد» it is left out: each
+  /// row repeated the group's title on two lines (seen on a phone,
+  /// 2026-12-06).
+  final bool stamp;
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +264,7 @@ class _DueRow extends StatelessWidget {
     String money(Object? value) => _figure(context, value, currency);
     return _MoneyLine(
       key: ValueKey('money-due-${line.id}'),
-      lead: _DateStamp(day, late: late),
+      lead: stamp ? _DateStamp(day, late: late) : null,
       title: line.title,
       amount: money(line.amount),
       currency: currency,

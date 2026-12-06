@@ -96,7 +96,7 @@ class _LoanRepaymentsSheetState extends State<LoanRepaymentsSheet> {
       return paidAt == null ? paid : '${formatArabicDayMonth(paidAt)} · $paid';
     }
     final due = repayment.dueDate;
-    if (due == null) return 'بدون موعد';
+    if (due == null) return 'بلا موعد';
     // D11, RA-MO-25: whole days from today in Sana'a.
     final days = daysUntilPlanDay(due, now: today);
     final date = formatArabicDayMonth(due);
@@ -504,7 +504,7 @@ class _PledgeCheckSheetState extends State<PledgeCheckSheet> {
             (
               PledgeAnswer.notComing,
               'لم يصل',
-              'يبقى من مهرك، بدون موعد',
+              'يبقى من مهرك، بلا موعد',
               LucideIcons.clock,
               AarastV3Color.danger,
             )

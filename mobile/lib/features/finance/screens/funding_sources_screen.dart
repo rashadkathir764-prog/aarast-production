@@ -533,7 +533,7 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
         answer == PledgeAnswer.arrived
             ? 'صار معك'
             : source.isMahr
-            ? 'بقي من مهرك، بدون موعد'
+            ? 'بقي من مهرك، بلا موعد'
             : 'حُذف من الموعود',
       );
       unawaited(_refreshMoneySummary());

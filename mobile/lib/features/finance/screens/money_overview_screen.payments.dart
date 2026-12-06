@@ -192,12 +192,13 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
     for (final line in dated) {
       months.putIfAbsent(monthOf(line.dueDate!), () => []).add(line);
     }
-    List<Widget> rows(List<MoneyObligation> lines) => [
+    // [stamp]: false under «بلا موعد», whose rows have no day to show.
+    List<Widget> rows(List<MoneyObligation> lines, {bool stamp = true}) => [
       for (final line in lines)
         line.kind == MoneyObligationKind.mahrDeferred
             ? _MoneyLine(
                 key: ValueKey('money-due-${line.id}'),
-                lead: _DateStamp(line.dueDate),
+                lead: stamp ? _DateStamp(line.dueDate) : null,
                 title: line.title,
                 amount: _figure(context, line.amount, currency),
                 subs: [
@@ -215,6 +216,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
             : _DueRow(
                 line: line,
                 currency: currency,
+                stamp: stamp,
                 // A date opens its payment; anything else its agreement.
                 onTap:
                     widget.onPay != null &&
@@ -288,7 +290,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
           sum(undated),
           colour: AarastV3Color.amber,
           key: const ValueKey('money-due-undated'),
-          rows: rows(undated),
+          rows: rows(undated, stamp: false),
         ),
       if (afterWedding.isNotEmpty)
         _group(

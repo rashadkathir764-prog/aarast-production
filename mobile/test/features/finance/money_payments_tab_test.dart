@@ -427,6 +427,12 @@ void main() {
     await _show(tester, undated);
     expect(_said(tester, undated), contains('المهر'));
     expect(_said(tester, undated), contains('قاعة الريان'));
+    // Its rows do not repeat the group's «بلا موعد» as a stamp (seen on a
+    // phone, 2026-12-06).
+    expect(
+      find.descendant(of: undated, matching: find.text('بلا\nموعد')),
+      findsNothing,
+    );
 
     // The loan: its own group («سداد السلف», D102), said to be a debt and
     // not a wedding cost.

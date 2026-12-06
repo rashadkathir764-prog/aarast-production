@@ -633,7 +633,7 @@ class _HowWeCountedSheet extends StatelessWidget {
                     : context.accent.primarySoft,
                 title: step.title,
                 subtitle: factsLine([
-                  step.date == null ? 'بدون موعد' : _dayWords(step.date!),
+                  step.date == null ? 'بلا موعد' : _dayWords(step.date!),
                   kindWord(step),
                   if (step.late) 'متأخرة، حسبناها اليوم',
                 ]),

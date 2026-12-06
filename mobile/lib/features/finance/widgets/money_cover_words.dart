@@ -99,7 +99,7 @@ MoneyCoverWords moneyCoverWords(
       'موعود ${pledge.sourceName} (${money(pledge.amount)}) '
           '${pledge.leftOut == MoneyPledgeLeftOut.late ? 'تأخر عن موعده' : 'بلا موعد'}، فلم نحسبه.',
     if (moneyValue(coverage.undated) > 0)
-      '${money(coverage.undated)} عليك بدون موعد، حسبناها في النهاية.',
+      '${money(coverage.undated)} عليك بلا موعد، حسبناها في النهاية.',
   ];
   final loan = coverage.hasLoan ? ' وسداد السُّلفة' : '';
   final until = coverage.lastDate == null

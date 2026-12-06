@@ -135,7 +135,9 @@ String providerMonthLabel(DateTime month) =>
     '${arabicMonthName(month.month)} ${month.year}';
 
 /// «رجب وشعبان 1448»: the Hijri months the Gregorian month crosses,
-/// computed on the phone; null when the table does not cover it.
+/// computed on the phone; null when the table does not cover it. A year
+/// stays with its month's name (a no-break space), so a narrow header
+/// never leaves «1448» alone on a line (D188).
 String? providerHijriMonthsLabel(DateTime month) {
   final first = HijriDate.fromGregorian(DateTime(month.year, month.month));
   final last = HijriDate.fromGregorian(
@@ -143,12 +145,13 @@ String? providerHijriMonthsLabel(DateTime month) {
   );
   if (first == null || last == null) return null;
   if (first.month == last.month && first.year == last.year) {
-    return '${first.monthName} ${first.year}';
+    return '${first.monthName}\u00A0${first.year}';
   }
   if (first.year == last.year) {
-    return '${first.monthName} و${last.monthName} ${last.year}';
+    return '${first.monthName} و${last.monthName}\u00A0${last.year}';
   }
-  return '${first.monthName} ${first.year} و${last.monthName} ${last.year}';
+  return '${first.monthName}\u00A0${first.year} '
+      'و${last.monthName}\u00A0${last.year}';
 }
 
 /// The colours of a day's state (prototype p28: coral full, saffron

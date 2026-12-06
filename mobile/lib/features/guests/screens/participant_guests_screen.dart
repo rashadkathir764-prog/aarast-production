@@ -122,7 +122,6 @@ class _ParticipantGuestsScreenState extends State<ParticipantGuestsScreen> {
                 key: ValueKey('participant-guest-${guest.id}'),
                 guest: guest,
                 voice: voice,
-                index: index,
               ),
             ),
         ],
@@ -265,7 +264,6 @@ class _GuestLine extends StatelessWidget {
   const _GuestLine({
     required this.guest,
     required this.voice,
-    required this.index,
     super.key,
   });
 
@@ -273,7 +271,6 @@ class _GuestLine extends StatelessWidget {
 
   /// A bride's guest replies in the feminine («أكّدت»).
   final JourneyProfile voice;
-  final int index;
 
   @override
   Widget build(BuildContext context) {
@@ -304,9 +301,11 @@ class _GuestLine extends StatelessWidget {
         padding: AarastV3Density.chipInsets,
         child: Row(
           children: [
+            // D177: the same face as the owner's guest row, the name's two
+            // letters on grey; a colour per row said nothing about a guest.
             JourneyAvatar(
-              letter: nameLetter(name),
-              color: JourneyAvatar.paletteAt(context, index),
+              letter: nameInitials(name),
+              color: AarastV3Color.line,
               size: AarastV3Size.markSmall,
             ),
             const SizedBox(width: AarastV3Space.x3),

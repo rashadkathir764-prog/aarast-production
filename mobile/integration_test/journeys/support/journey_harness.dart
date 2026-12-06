@@ -18,8 +18,8 @@ import 'dart:ui' as ui;
 
 import 'package:aarast_mobile/core/experience_v3/aarast_journey.dart'
     show JourneyTextField;
-import 'package:aarast_mobile/core/experience_v3/aarast_journey_hero.dart'
-    show JourneyPlanHero;
+import 'package:aarast_mobile/core/experience_v3/aarast_journey_money_hero.dart'
+    show JourneyMoneyHero;
 import 'package:aarast_mobile/features/notifications/notifications_api.dart'
     show NotificationsProvider, resolveNotificationRouteTarget;
 import 'package:aarast_mobile/main.dart' as app;
@@ -229,19 +229,37 @@ class JourneyWalk {
   static const _offlineMoneyKey = '__aarast_walks_money_before_disconnect';
 
   Future<void> rememberMoneyHero() async {
-    final hero = tester.widget<JourneyPlanHero>(
-      find.byKey(const ValueKey('money-share-hero')),
+    final shown = _moneyHeroShown();
+    final figure = num.tryParse(
+      shown?.figure.replaceAll(RegExp(r'[^0-9.]'), '') ?? '',
     );
-    final figure = num.tryParse(hero.figure?.replaceAll(',', '') ?? '');
-    if (figure == null || !figure.isFinite || hero.title.trim().isEmpty) {
+    if (shown == null ||
+        figure == null ||
+        !figure.isFinite ||
+        shown.title.trim().isEmpty) {
       fail('ما ظهر مبلغ ووحدة صالحان قبل فصل الخادم');
       return;
     }
     await (await SharedPreferences.getInstance()).setStringList(
       _offlineMoneyKey,
-      [hero.figure!, hero.title],
+      [shown.figure, shown.title],
     );
-    note('قبل فصل الخادم: ${hero.figure} ${hero.title}');
+    note('قبل فصل الخادم: ${shown.figure} ${shown.title}');
+  }
+
+  /// The money tab's hero as the reader sees it: its title and its figure
+  /// with the currency (D176: «عليك حتى العرس»; it was the share hero).
+  ({String figure, String title})? _moneyHeroShown() {
+    final hero = find.byKey(const ValueKey('money-summary-hero'));
+    if (hero.evaluate().isEmpty) return null;
+    final figure = find.descendant(
+      of: hero,
+      matching: find.byKey(const ValueKey('money-hero-figure')),
+    );
+    if (figure.evaluate().isEmpty) return null;
+    final text = tester.widget<Text>(figure.first);
+    final shown = text.data ?? text.textSpan?.toPlainText() ?? '';
+    return (figure: shown, title: tester.widget<JourneyMoneyHero>(hero).title);
   }
 
   Future<void> expectRememberedMoneyHero() async {
@@ -252,12 +270,12 @@ class JourneyWalk {
       fail('شغّل offline_prime قبل فحص المال دون خادم');
       return;
     }
-    final hero = tester.widget<JourneyPlanHero>(
-      find.byKey(const ValueKey('money-share-hero')),
-    );
-    if (hero.figure != expected[0] || hero.title != expected[1]) {
+    final shown = _moneyHeroShown();
+    if (shown == null ||
+        shown.figure != expected[0] ||
+        shown.title != expected[1]) {
       fail(
-        'تغيّر المبلغ بعد فصل الخادم: ${hero.figure} ${hero.title} بدل ${expected.join(' ')}',
+        'تغيّر المبلغ بعد فصل الخادم: ${shown?.figure} ${shown?.title} بدل ${expected.join(' ')}',
       );
       return;
     }

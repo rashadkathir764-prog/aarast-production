@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:aarast_mobile/core/experience_v3/aarast_journey.dart';
-import 'package:aarast_mobile/core/experience_v3/aarast_journey_hero.dart';
+import 'package:aarast_mobile/core/experience_v3/aarast_journey_money_hero.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../integration_test/journeys/support/journey_harness.dart';
@@ -11,20 +11,26 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    Widget screen(String figure, [String unit = 'مليون ر.ي']) => MaterialApp(
-      home: JourneyPlanHero(
-        key: const ValueKey('money-share-hero'),
-        figure: figure,
-        title: unit,
+    // D176: the money tab's hero is «عليك حتى العرس» and its figure.
+    Widget screen(num figure, [String title = 'عليك حتى العرس']) => MaterialApp(
+      home: Scaffold(
+        body: JourneyMoneyHero(
+          key: const ValueKey('money-summary-hero'),
+          title: title,
+          figure: figure,
+          currency: 'YER',
+          parts: const [],
+          columns: const [],
+        ),
       ),
     );
     final walk = JourneyWalk(tester, 'offline-money-contract');
-    await tester.pumpWidget(screen('2.2'));
+    await tester.pumpWidget(screen(2200000));
     await walk.rememberMoneyHero();
     await walk.expectRememberedMoneyHero();
-    await tester.pumpWidget(screen('1.6'));
+    await tester.pumpWidget(screen(1600000));
     await expectLater(walk.expectRememberedMoneyHero(), throwsStateError);
-    await tester.pumpWidget(screen('2.2', 'ألف ر.ي'));
+    await tester.pumpWidget(screen(2200000, 'عليه حتى العرس'));
     await expectLater(walk.expectRememberedMoneyHero(), throwsStateError);
     await (await SharedPreferences.getInstance()).clear();
     await expectLater(walk.expectRememberedMoneyHero(), throwsStateError);

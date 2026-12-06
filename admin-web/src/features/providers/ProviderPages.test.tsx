@@ -832,6 +832,37 @@ describe('a06 تفاصيل مزود · ملاحظات الحقول (RA-AD-17)', 
 });
 
 describe('a06 تفاصيل مزود', () => {
+  // The decisions act on him: his number, his offers and his standing sit
+  // under them (2026-12-06).
+  it('shows who he is and what he offers under the decisions', async () => {
+    vi.mocked(getProvider).mockResolvedValue(
+      provider({
+        id: 'f',
+        businessName: 'قاعة سبأ',
+        ownerName: 'علي الحمدي',
+        phone: '+967777000501',
+        whatsapp: '+967777000509',
+        address: 'حدة، صنعاء',
+        description: 'قاعتان للرجال والنساء.',
+        servicesCount: 3,
+        packagesCount: 0,
+        userId: null,
+        verifiedAt: '2026-11-22T00:00:00.000Z',
+      }),
+    );
+    renderAt('/d/f', '/d/:id', <ProviderDetailsPage getCategories={getCategories} />);
+
+    expect(await screen.findByText('الملف')).toBeVisible();
+    expect(screen.getByText('علي الحمدي')).toBeVisible();
+    expect(screen.getByText('777 000 501')).toBeVisible();
+    expect(screen.getByText('777 000 509')).toBeVisible();
+    expect(screen.getByText('حدة، صنعاء')).toBeVisible();
+    expect(screen.getByText('قاعتان للرجال والنساء.')).toBeVisible();
+    expect(screen.getByText('3 خدمات · بلا باقات')).toBeVisible();
+    expect(screen.getByText('بلا حساب')).toBeVisible();
+    expect(screen.getByText(/^موثّق من/)).toBeVisible();
+  });
+
   it('suspends with a reason and says only what the server does', async () => {
     vi.mocked(getProvider).mockResolvedValue(
       provider({

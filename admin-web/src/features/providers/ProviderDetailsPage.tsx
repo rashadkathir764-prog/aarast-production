@@ -12,12 +12,14 @@ import {
   DeskHeader,
   DeskNote,
   DeskRetry,
+  Panel,
   Stat,
   StatRow,
   grouped,
+  phoneSpaced,
 } from '../../design_system/Desk';
 import { countWords } from '../../platform/i18n/countWords';
-import { monthName } from '../../platform/i18n/deskTime';
+import { dayMonth, monthName } from '../../platform/i18n/deskTime';
 
 const REVIEWS = {
   one: 'تقييم واحد',
@@ -26,6 +28,9 @@ const REVIEWS = {
   many: 'تقييمًا',
   hundred: 'تقييم',
 };
+
+const SERVICES = { one: 'خدمة واحدة', two: 'خدمتان', few: 'خدمات', many: 'خدمة', hundred: 'خدمة' };
+const PACKAGES = { one: 'باقة واحدة', two: 'باقتان', few: 'باقات', many: 'باقة', hundred: 'باقة' };
 
 export function ProviderDetailsPage({
   getCategories,
@@ -86,6 +91,61 @@ export function ProviderDetailsPage({
           sub={provider.ratingCount ? countWords(provider.ratingCount, REVIEWS) : undefined}
         />
       </StatRow>
+      {/* Who and what the decisions above act on: he suspended or unverified
+          a provider without his number or his offers in sight (2026-12-06).
+          Only fields the server already sends. Narrow, so each value sits
+          near its name. */}
+      <div style={{ maxWidth: 560 }}>
+      <Panel>
+        <h2 className="desk-panel__title">الملف</h2>
+        {provider.description ? <p className="desk-note">{provider.description}</p> : null}
+        <dl className="desk-pairs">
+          <div>
+            <dt>صاحبه</dt>
+            <dd>{provider.ownerName ?? '—'}</dd>
+          </div>
+          <div>
+            <dt>الجوال</dt>
+            <dd className="desk-num">{phoneSpaced(provider.phone)}</dd>
+          </div>
+          {provider.whatsapp && provider.whatsapp !== provider.phone ? (
+            <div>
+              <dt>واتساب</dt>
+              <dd className="desk-num">{phoneSpaced(provider.whatsapp)}</dd>
+            </div>
+          ) : null}
+          {provider.address ? (
+            <div>
+              <dt>العنوان</dt>
+              <dd>{provider.address}</dd>
+            </div>
+          ) : null}
+          <div>
+            <dt>العروض</dt>
+            <dd>
+              {[
+                provider.servicesCount ? countWords(provider.servicesCount, SERVICES) : 'بلا خدمات',
+                provider.packagesCount ? countWords(provider.packagesCount, PACKAGES) : 'بلا باقات',
+              ].join(' · ')}
+            </dd>
+          </div>
+          <div>
+            <dt>الحساب</dt>
+            <dd>{provider.userId ? 'يدخل بحسابه' : 'بلا حساب'}</dd>
+          </div>
+          <div>
+            <dt>التوثيق</dt>
+            <dd>{provider.verifiedAt ? `موثّق من ${dayMonth(provider.verifiedAt)}` : 'غير موثّق'}</dd>
+          </div>
+          {provider.isFeatured && provider.featuredUntil ? (
+            <div>
+              <dt>الظهور</dt>
+              <dd>{`مميز حتى ${dayMonth(provider.featuredUntil)}`}</dd>
+            </div>
+          ) : null}
+        </dl>
+      </Panel>
+      </div>
     </section>
   );
 }

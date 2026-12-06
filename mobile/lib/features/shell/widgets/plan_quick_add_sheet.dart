@@ -111,6 +111,9 @@ Future<PlanQuickAddKind?> showPlanQuickAddSheet(
                 subtitle: action.kind.descriptionFor(
                   sheetContext.journeyProfile,
                 ),
+                // Beside «الأنسب الآن» one line cut the description short
+                // («… وسجّلي ما دفعتِه ...», seen on a phone, 2026-12-06).
+                subtitleMaxLines: 3,
                 trailing: action.recommended
                     ? JourneyTag(
                         label: 'الأنسب الآن',

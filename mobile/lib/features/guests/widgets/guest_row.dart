@@ -81,10 +81,9 @@ class GuestRow extends StatelessWidget {
       padding: AarastV3Density.chipInsets,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // D177 (G10): the state sits beside the name while the name, its
-          // line and the state fit the row as written at this text size;
-          // otherwise it goes under the line, so nothing is cut. Measured,
-          // not guessed from the width and the text scale (D164).
+          // D188 (was D177 G10): the state always sits under the line. Beside
+          // the name where it fitted and under it where it did not, it
+          // jumped from row to row down one list.
           final scaler = MediaQuery.textScalerOf(context);
           double widthOf(String text, TextStyle style, TextDirection way) {
             final painter = TextPainter(
@@ -101,25 +100,11 @@ class GuestRow extends StatelessWidget {
           final rtl = Directionality.of(context);
           final words =
               constraints.maxWidth - AarastV3Size.mark - AarastV3Space.x3;
-          final tagWidth =
-              widthOf(
-                look.label,
-                JourneyType.of(JourneyType.caption, weight: JourneyType.bold),
-                rtl,
-              ) +
-              AarastV3Space.x2 * 2 +
-              AarastV3Icon.sm +
-              AarastV3Space.x1;
           final oneLine = phone == null
               ? widthOf(facts, lineStyle, rtl)
               : widthOf('$facts$_dot', lineStyle, rtl) +
                     widthOf(phone, lineStyle, TextDirection.ltr);
-          final longest = [
-            widthOf(shown, nameStyle, rtl),
-            oneLine,
-          ].reduce((a, b) => a > b ? a : b);
-          final beside = longest + AarastV3Space.x2 + tagWidth <= words;
-          final room = beside ? words - AarastV3Space.x2 - tagWidth : words;
+          final room = words;
           // The coordinator's review (2026-12-05): the number is one piece,
           // never split nor reordered. With the words on its line while both
           // fit; otherwise whole on the next line, and no dot is left.
@@ -168,14 +153,11 @@ class GuestRow extends StatelessWidget {
                       said,
                       ?number,
                     ],
-                    if (!beside) ...[
-                      const SizedBox(height: AarastV3Space.x1),
-                      tag,
-                    ],
+                    const SizedBox(height: AarastV3Space.x1),
+                    tag,
                   ],
                 ),
               ),
-              if (beside) ...[const SizedBox(width: AarastV3Space.x2), tag],
             ],
           );
         },

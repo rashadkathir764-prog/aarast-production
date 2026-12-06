@@ -100,8 +100,11 @@ class _Tile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Rashad 2026-12-06 (D188): square, the tiles took half the first
+            // screen for what the chips above already say; a low band keeps
+            // the icon and lets the providers' photos show.
             AspectRatio(
-              aspectRatio: 1,
+              aspectRatio: 1.6,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: context.accent.primarySoft,

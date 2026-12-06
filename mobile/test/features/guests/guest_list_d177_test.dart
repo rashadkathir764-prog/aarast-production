@@ -555,10 +555,11 @@ void main() {
       });
     }
 
-    testWidgets('the state beside the name on a wide row', (tester) async {
-      // Changed on purpose (G8): the state's words and icon («أكّد الحضور»)
-      // are wider than «أكّد», so at 400 they go under the line; a wider row
-      // keeps them beside.
+    testWidgets('D188: the state under the name even on a wide row', (
+      tester,
+    ) async {
+      // Changed on purpose (D188, Rashad 2026-12-06): beside where it fitted
+      // and under where it did not, the state jumped from row to row.
       await _pump(tester, width: 520, scale: 1);
       final name = _rect(tester, find.text('أحمد محمد الحيمي'));
       final state = _rect(
@@ -568,8 +569,7 @@ void main() {
           matching: find.text('أكّد الحضور'),
         ),
       );
-      expect(state.right, lessThan(name.left));
-      expect(state.top, lessThan(name.bottom));
+      expect(state.top, greaterThanOrEqualTo(name.bottom));
     });
 
     testWidgets('the state under the line on a narrow row', (tester) async {

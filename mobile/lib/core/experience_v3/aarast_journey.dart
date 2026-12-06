@@ -1803,12 +1803,18 @@ class JourneyAvatar extends StatelessWidget {
     required this.letter,
     required this.color,
     this.size = AarastV3Size.markSmall,
+    this.letterColor,
     super.key,
   });
 
   final String letter;
   final Color color;
   final double size;
+
+  /// The letter's own colour on a soft fill (a row of a long list, where a
+  /// solid circle on every row outweighs the titles); null picks white or
+  /// ink by contrast.
+  final Color? letterColor;
 
   /// The colours people in one list take in turn (g01, x07, x20); the
   /// second is the plan's own colour.
@@ -1841,7 +1847,7 @@ class JourneyAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = onFill(color);
+    final ink = letterColor ?? onFill(color);
     final shown = letter.trim();
     return ExcludeSemantics(
       child: Container(

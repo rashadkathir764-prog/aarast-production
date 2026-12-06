@@ -434,15 +434,21 @@ class AppTheme {
         ),
       ),
       switchTheme: SwitchThemeData(
+        // Rashad 2026-12-06: off read as on (a dark track, a white thumb).
+        // Off is the kit's JourneyToggle: a light track, an edge, a grey
+        // thumb; on is the plan's colour.
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return surfaceRaised;
-          return surfaceRaised;
+          return AarastV3Color.fieldEdge;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return primary;
-          return textDisabled;
+          return AarastV3Color.paper;
         }),
-        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.transparent;
+          return AarastV3Color.fieldEdge;
+        }),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: primary,

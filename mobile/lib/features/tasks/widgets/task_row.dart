@@ -192,9 +192,12 @@ class TaskRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AarastV3Space.x2),
+              // Rashad 2026-12-06: a solid circle on every row was the
+              // heaviest thing in the list; soft, the titles lead.
               JourneyAvatar(
                 letter: letter,
-                color: mine ? context.accent.primary : context.accent.primary,
+                color: context.accent.primarySoft,
+                letterColor: context.accent.primary,
               ),
             ],
           ),

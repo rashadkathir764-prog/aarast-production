@@ -226,6 +226,39 @@ void main() {
     ),
   );
   testWidgets(
+    'm14 cost form at 320 and text 1.3',
+    (t) => _shot(
+      t,
+      'm14_cost_form_320_13',
+      '$_m/costs/create',
+      h: 2300,
+      w: 320,
+      text: 1.3,
+    ),
+  );
+  testWidgets(
+    'm15 record payment at 320 and text 1.3',
+    (t) => _shot(
+      t,
+      'm15_record_payment_320_13',
+      '$_m/costs/cost-hall/payments/create',
+      h: 1800,
+      w: 320,
+      text: 1.3,
+    ),
+  );
+  testWidgets(
+    'm16 payment detail at 320 and text 1.3',
+    (t) => _shot(
+      t,
+      'm16_payment_detail_320_13',
+      '$_m/payments/pay-hall-1?costId=cost-hall',
+      h: 1700,
+      w: 320,
+      text: 1.3,
+    ),
+  );
+  testWidgets(
     'm02 overview exceeded',
     (t) => _shot(t, 'm02_overview_exceeded', _m, mode: _Mode.exceeded, h: 1100),
   );

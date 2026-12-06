@@ -395,6 +395,45 @@ void main() {
     );
   });
 
+  testWidgets('t05 task details at 320 and text 1.3', (tester) async {
+    final task = _activeTasks.firstWhere((t) => t.id == 't4');
+    await _shot(
+      tester,
+      't05_task_details_320_13',
+      TaskDetailsScreen(
+        weddingPlanId: _plan,
+        taskId: task.id,
+        initialTask: task,
+      ),
+      await _provider(_activeTasks),
+      h: 1300,
+      w: 320,
+      text: 1.3,
+      act: () async {
+        // «واتساب» broke inside the word side by side: one under the other.
+        final whatsApp = tester.getRect(
+          find.byKey(const ValueKey('task-contact-whatsapp')),
+        );
+        final sms = tester.getRect(
+          find.byKey(const ValueKey('task-contact-sms')),
+        );
+        expect(sms.top, greaterThanOrEqualTo(whatsApp.bottom));
+      },
+    );
+  });
+
+  testWidgets('t07 create task at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      't07_create_task_320_13',
+      const CreateTaskScreen(weddingPlanId: _plan),
+      await _provider(_activeTasks),
+      h: 1800,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
   testWidgets('t08 edit task with checklist', (tester) async {
     final task = _activeTasks.firstWhere((t) => t.id == 't3');
     await _shot(

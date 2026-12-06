@@ -326,6 +326,17 @@ class AppTextAr extends AppText {
   String get mahrSavedOnPhone => 'حُفظ على الجوال، ويُرسل حين يعود الاتصال.';
 
   @override
+  String mahrStillWaiting(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'المهر الذي سجّلتِه ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.',
+      'other':
+          'المهر الذي سجّلته ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String moneyAfterWeddingShort(String amount, String day) {
     return 'وبعد العرس يصير النقص $amount في $day';
   }

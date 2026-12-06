@@ -522,6 +522,8 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
   bool _mahrToRecord(BuildContext context, FinanceProvider provider) {
     if (!provider.hasLoadedMoney ||
         provider.summary.mahr != null ||
+        // B5: recorded without a connection, it waits to be sent.
+        provider.mahrWaitsOnPhone(widget.weddingPlanId) ||
         !provider.canManageMoney ||
         !context.journeyProfile.readerIsOwner ||
         FinanceLocalDataSource.isLocalGuestPlanId(widget.weddingPlanId)) {

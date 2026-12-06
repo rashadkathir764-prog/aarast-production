@@ -489,6 +489,9 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
       return null;
     }
     final mahr = finance.summary.mahr;
+    // B5: recorded without a connection, it waits to be sent; the home does
+    // not ask for it again meanwhile.
+    if (mahr == null && finance.mahrWaitsOnPhone(planId)) return null;
     if (mahr == null) return DashboardHomeMahr.notRecorded(side);
     double value(String text) => double.tryParse(text) ?? 0;
     return DashboardHomeMahr(

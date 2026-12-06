@@ -561,6 +561,11 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
   /// The last [recordMahr] was kept on the phone, to be sent (D85, B5).
   bool mahrKeptOnPhone = false;
 
+  /// B5: [planId]'s mahr waits on the phone to be sent. The money read does
+  /// not hold it yet; the screens do not offer to record it again meanwhile
+  /// (a second record was refused by the server and stopped the queue).
+  bool mahrWaitsOnPhone(String planId) => _api.mahrWaitsOnPhone(planId);
+
   Future<String?> createCategory({
     required String planId,
     required String name,

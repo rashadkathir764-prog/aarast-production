@@ -3,6 +3,7 @@ import '../../../core/experience_v3/aarast_journey_profile.dart'
 import 'dart:convert';
 import 'dart:math';
 
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/offline/cache_policy.dart';
 import '../../../core/offline/offline_contract.dart';
@@ -163,14 +164,38 @@ class FinanceApi extends _FinanceApiCore
               : planDayToJson(deferredDueDate),
         },
     };
-    final localId = 'mahr:$planId';
+    final localId = _mahrLocalId(planId);
+    final endpoint = '/api/v1/wedding-plans/$planId/mahr';
+    final localJson = {'id': localId, 'weddingPlanId': planId, ...payload};
+    // B5 (review 2026-12-06): a mahr already waits on the phone. A second
+    // POST under a new request id was refused by the server once the first
+    // landed («المهر مسجّل», 409) and stopped the queue, the correction lost.
+    // The waiting one takes the new amounts while it was never sent; once it
+    // may be on the server, the new one is refused here instead.
+    final database = _offline?.database;
+    if (database != null && mahrWaitsOnPhone(planId)) {
+      final rewritten = await database.rewriteUnsentSyncItem(
+        entityType: 'mahr',
+        operation: 'create',
+        localEntityId: localId,
+        planId: planId,
+        endpoint: endpoint,
+        payload: payload,
+      );
+      if (!rewritten) {
+        throw ApiException(aarastText.mahrStillWaiting(voiceGender));
+      }
+      await database.setMeta('mahr-pending:$planId', jsonEncode(localJson));
+      await _offline?.refreshStatus();
+      return null;
+    }
     final json = await OfflineWrites(_apiClient, _offline).queued(
       entityType: 'mahr',
       operation: 'create',
       method: 'POST',
-      endpoint: '/api/v1/wedding-plans/$planId/mahr',
+      endpoint: endpoint,
       payload: payload,
-      localJson: {'id': localId, 'weddingPlanId': planId, ...payload},
+      localJson: localJson,
       metaKey: 'mahr-pending:$planId',
       planId: planId,
       localEntityId: localId,
@@ -180,6 +205,14 @@ class FinanceApi extends _FinanceApiCore
     await _cacheSummary(summary, planId);
     return summary;
   }
+
+  static String _mahrLocalId(String planId) => 'mahr:$planId';
+
+  /// B5: the plan's mahr was recorded without a connection and still waits
+  /// to be sent. The money read from the phone does not hold it yet, so the
+  /// screens stop offering to record it again.
+  bool mahrWaitsOnPhone(String planId) =>
+      _offline?.hasPendingEntity('mahr', _mahrLocalId(planId)) ?? false;
 }
 
 // The state FinanceApi's constructor provides and the infrastructure every

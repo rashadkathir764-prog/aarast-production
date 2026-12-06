@@ -369,6 +369,12 @@ abstract class AppText {
   /// **'حُفظ على الجوال، ويُرسل حين يعود الاتصال.'**
   String get mahrSavedOnPhone;
 
+  /// B5: a second mahr while the first waits in the queue and may be on the server already: refused on the phone, not sent as a second record.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{المهر الذي سجّلتِه ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.} other{المهر الذي سجّلته ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.}}'**
+  String mahrStillWaiting(String gender);
+
   /// MODEL R3: when the walk after the wedding falls deeper than before it; the amount is cumulative, with the day of its deepest point.
   ///
   /// In ar, this message translates to:

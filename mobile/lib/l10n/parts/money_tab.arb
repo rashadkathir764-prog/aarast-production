@@ -324,5 +324,10 @@
   "mahrDeferredTooMuch": "أكثر من الباقي من المهر",
   "@mahrDeferredTooMuch": {"description": "The deferred part's error: more than the mahr less what was handed over (the server's rule)."},
   "mahrSavedOnPhone": "حُفظ على الجوال، ويُرسل حين يعود الاتصال.",
-  "@mahrSavedOnPhone": {"description": "The mahr saved without a connection, queued (D85, B5)."}
+  "@mahrSavedOnPhone": {"description": "The mahr saved without a connection, queued (D85, B5)."},
+  "mahrStillWaiting": "{gender, select, female{المهر الذي سجّلتِه ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.} other{المهر الذي سجّلته ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.}}",
+  "@mahrStillWaiting": {
+    "description": "B5: a second mahr while the first waits in the queue and may be on the server already: refused on the phone, not sent as a second record.",
+    "placeholders": {"gender": {"type": "String"}}
+  }
 }

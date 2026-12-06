@@ -72,7 +72,10 @@ test('production runtime uses only prebuilt content-addressed application images
   );
   assert.match(runtimeCompose, /image: \$\{AARAST_ADMIN_WEB_IMAGE_ID:\?/);
   assert.match(runtimeCompose, /image: \$\{AARAST_PUBLIC_SITE_IMAGE_ID:\?/);
-  assert.equal((runtimeCompose.match(/pull_policy: never/g) ?? []).length, 4);
+  // D191: the host pulls each application image by its registry digest
+  // (release.env, written by CI) and builds nothing.
+  assert.equal((runtimeCompose.match(/pull_policy: missing/g) ?? []).length, 4);
+  assert.doesNotMatch(runtimeCompose, /pull_policy: (?:always|build)/);
   assert.doesNotMatch(runtimeCompose, /aarast-(?:backend|admin-web|public-site):prod/);
 
   const migrateBlock = runtimeCompose.match(
@@ -95,7 +98,32 @@ test('production runtime uses only prebuilt content-addressed application images
   assert.doesNotMatch(backendBlock, /\n    build:/);
   assert.doesNotMatch(adminBlock, /\n    build:/);
   assert.doesNotMatch(publicSiteBlock, /\n    build:/);
-  assert.match(publicSiteBlock, /"8095:80"/);
+  // The bare ports answer the host's own loopback only; the public reaches
+  // the services through Traefik and TLS.
+  assert.match(publicSiteBlock, /"127\.0\.0\.1:8095:80"/);
+  assert.doesNotMatch(runtimeCompose, /^\s+- "\d+:\d+"$/m);
+});
+
+test('the release file names every application image by a ghcr.io digest', () => {
+  let release;
+  try {
+    release = readFileSync(new URL('../release.env', import.meta.url), 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return; // before the first release from main
+    throw error;
+  }
+  assert.match(release, /^AARAST_GIT_REVISION=[0-9a-f]{40}$/m);
+  for (const name of ['BACKEND', 'ADMIN_WEB', 'PUBLIC_SITE']) {
+    assert.match(
+      release,
+      new RegExp(
+        `^AARAST_${name}_IMAGE_ID=ghcr\\.io/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$`,
+        'm',
+      ),
+      name,
+    );
+  }
+  assert.doesNotMatch(release, /PASSWORD|SECRET|TOKEN|KEY=/);
 });
 
 test('release build compose stamps all application images with one Git revision', () => {

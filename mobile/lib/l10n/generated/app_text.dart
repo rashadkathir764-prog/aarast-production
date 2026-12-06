@@ -999,6 +999,12 @@ abstract class AppText {
   /// **'{wedding, select, own{لا خدمات في خطتك بعد} other{لا خدمات في الخطة بعد}}'**
   String providersBoardEmptyTitle(String wedding);
 
+  /// f01, beside «خدمات عرسك»: what the four bars of each service row stand for, in order. The no-break spaces keep «طلب حجز» whole and each dot with the stage before it, so the line breaks only between stages (a break left «محجوز» alone, walks 2026-12-06).
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب · عرض · طلب حجز · محجوز'**
+  String get providersBoardStages;
+
   /// f01, the title over the plan's services on «طلباتي». NEW-968: the owner's wedding to the owner, the wedding to a participant.
   ///
   /// In ar, this message translates to:

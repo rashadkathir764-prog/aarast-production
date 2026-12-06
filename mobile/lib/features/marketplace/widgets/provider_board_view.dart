@@ -90,18 +90,19 @@ class ProviderBoardView extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Expanded(
-                child: Text(
-                  aarastText.providersBoardTitle(wedding),
-                  style: JourneyType.of(
-                    JourneyType.lead,
-                    weight: JourneyType.bold,
-                  ),
+              Text(
+                aarastText.providersBoardTitle(wedding),
+                style: JourneyType.of(
+                  JourneyType.lead,
+                  weight: JourneyType.bold,
                 ),
               ),
-              Flexible(
+              const SizedBox(width: AarastV3Space.x3),
+              // The bars' key takes what the title leaves, and breaks only
+              // between stages: half the row left «محجوز» alone on a line.
+              Expanded(
                 child: Text(
-                  'طلب · عرض · طلب حجز · محجوز',
+                  aarastText.providersBoardStages,
                   textAlign: TextAlign.end,
                   style: JourneyType.of(
                     JourneyType.small,

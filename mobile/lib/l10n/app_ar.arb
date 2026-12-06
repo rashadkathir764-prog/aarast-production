@@ -1133,6 +1133,10 @@
       }
     }
   },
+  "providersBoardStages": "طلب · عرض · طلب حجز · محجوز",
+  "@providersBoardStages": {
+    "description": "f01, beside «خدمات عرسك»: what the four bars of each service row stand for, in order. The no-break spaces keep «طلب حجز» whole and each dot with the stage before it, so the line breaks only between stages (a break left «محجوز» alone, walks 2026-12-06)."
+  },
   "providersBoardTitle": "{wedding, select, own{خدمات عرسك} other{خدمات العرس}}",
   "@providersBoardTitle": {
     "description": "f01, the title over the plan's services on «طلباتي». NEW-968: the owner's wedding to the owner, the wedding to a participant.",

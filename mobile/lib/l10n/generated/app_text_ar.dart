@@ -971,6 +971,9 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String get providersBoardStages => 'طلب · عرض · طلب حجز · محجوز';
+
+  @override
   String providersBoardTitle(String wedding) {
     String _temp0 = intl.Intl.selectLogic(wedding, {
       'own': 'خدمات عرسك',

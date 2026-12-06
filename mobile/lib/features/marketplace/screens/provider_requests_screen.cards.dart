@@ -464,7 +464,7 @@ class _ChosenCard extends StatelessWidget {
               key: ValueKey('requests-confirm-delivery-${quote.id}'),
               label: context.say('استلمت', 'استلمتِ'),
               icon: LucideIcons.packageCheck,
-              background: AarastV3Color.mint,
+              // D180 (4): no green button; the plan's colour.
               expand: true,
               onPressed: busy ? null : onConfirmDelivery,
             )

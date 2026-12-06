@@ -81,7 +81,7 @@ class ProviderShareScreen extends StatelessWidget {
                 key: const Key('provider-share-whatsapp'),
                 label: 'إرسال في واتساب',
                 icon: LucideIcons.messageCircle,
-                background: AarastV3Color.mint,
+                // D180 (4): no green button; the provider's burgundy.
                 large: true,
                 expand: true,
                 onPressed: () => _send(context, profile),

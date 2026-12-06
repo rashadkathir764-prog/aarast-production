@@ -154,9 +154,11 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
     final weddingDay = widget.weddingDate;
     final runsToWedding =
         weddingDay != null && daysUntilPlanDay(weddingDay) >= 0;
+    // Review 2026-12-06 (MODEL R2, R6): the deferred mahr goes by the
+    // server's horizon as any line; dated by the wedding it is in «عليك حتى
+    // العرس» (the hero's figure) and was listed after it.
     bool after(MoneyObligation line) =>
         line.horizon != MoneyHorizon.byWedding ||
-        line.kind == MoneyObligationKind.mahrDeferred ||
         (runsToWedding &&
             line.dueDate != null &&
             DateUtils.dateOnly(

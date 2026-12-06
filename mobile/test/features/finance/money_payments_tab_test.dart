@@ -55,7 +55,14 @@ String _day(int offset) {
 /// days. An old payment of 50,000, taken back.
 /// [firstPageOnly]: the payments come a page at a time, and only the newest
 /// one is read yet (as on an account plan with many payments).
-Future<FinanceProvider> _plan({bool firstPageOnly = false}) async {
+/// [mahrDeferredDay]: 300,000 of the mahr deferred to that day; the money
+/// rules then know the wedding's day ([weddingDate]) as the account's do.
+Future<FinanceProvider> _plan({
+  bool firstPageOnly = false,
+  int? mahrDeferredDay,
+  DateTime? weddingDate,
+  int? hallRestDay,
+}) async {
   SharedPreferences.setMockInitialValues({});
   final database = JsonLocalDatabase(await SharedPreferences.getInstance());
   await database.initialize();
@@ -118,10 +125,13 @@ Future<FinanceProvider> _plan({bool firstPageOnly = false}) async {
       payerName: 'أبوي',
     ),
   );
-  await put(
-    OfflineTables.cachedCosts,
-    cost('k-mahr', 'c-mahr', 'المهر', '800000', '0'),
-  );
+  await put(OfflineTables.cachedCosts, {
+    ...cost('k-mahr', 'c-mahr', 'المهر', '800000', '0'),
+    if (mahrDeferredDay != null) ...{
+      'mahrDeferredAmount': '300000',
+      'mahrDeferredDueDate': _day(mahrDeferredDay),
+    },
+  });
   for (final payment in [
     {'id': 'p-1', 'amount': '300000', 'paidAt': _day(-20)},
     {
@@ -156,6 +166,8 @@ Future<FinanceProvider> _plan({bool firstPageOnly = false}) async {
     ('s-late', 'k-hall', '300000', -3, null),
     ('s-next', 'k-hall', '400000', 12, -2),
     ('s-photo', 'k-photo', '350000', 25, 20),
+    // The hall's 100,000 left beyond its dates, on a day of its own.
+    if (hallRestDay != null) ('s-rest', 'k-hall', '100000', hallRestDay, null),
   ]) {
     await put(OfflineTables.cachedPaymentSchedules, {
       'id': id,
@@ -203,8 +215,11 @@ Future<FinanceProvider> _plan({bool firstPageOnly = false}) async {
   final api = FinanceApi(
     _NoNetwork(),
     offline: offline,
-    localPlanContextLoader: (_) async =>
-        const LocalFinancePlanContext(currency: 'YER', persona: 'GROOM'),
+    localPlanContextLoader: (_) async => LocalFinancePlanContext(
+      currency: 'YER',
+      persona: 'GROOM',
+      weddingDate: weddingDate,
+    ),
   );
   return firstPageOnly ? _FirstPage(api) : FinanceProvider(api);
 }
@@ -729,5 +744,51 @@ void main() {
       );
     }
     expect(tester.takeException(), isNull);
+  });
+
+  // Review 2026-12-06 (MODEL R2, R6): a deferred mahr dated by the wedding
+  // is in «عليك حتى العرس» (the hero's figure). The list put every deferred
+  // mahr under «بعد العرس», so its total there said 300,000 the hero did
+  // not.
+  testWidgets('a deferred mahr dated before the wedding is in its month, '
+      'not after the wedding', (tester) async {
+    pinAppClock(DateTime.utc(2027, 1, 5, 9));
+    addTearDown(resetAppClock);
+    final wedding = DateTime(2027, 1, 28);
+    final provider = await tester.runAsync(
+      () => _plan(mahrDeferredDay: 10, weddingDate: wedding),
+    );
+    await _open(tester, provider!, weddingDate: wedding);
+    await _payments(tester);
+
+    final deferred = find.byKey(const ValueKey('money-due-k-mahr-deferred'));
+    final month = find.byKey(const ValueKey('money-due-month-2027-1'));
+    await _show(tester, month);
+    expect(
+      find.descendant(of: month, matching: deferred),
+      findsOneWidget,
+    );
+    final after = find.byKey(const ValueKey('money-due-after'));
+    if (after.evaluate().isNotEmpty) {
+      expect(find.descendant(of: after, matching: deferred), findsNothing);
+    }
+  });
+
+  // The same in «الملخص»: «عليك بعد العرس» named the deferred mahr under it
+  // whenever there was one, dated by the wedding or paid.
+  testWidgets('«عليك بعد العرس» names the deferred mahr only when it falls '
+      'after the wedding', (tester) async {
+    pinAppClock(DateTime.utc(2027, 1, 5, 9));
+    addTearDown(resetAppClock);
+    final wedding = DateTime(2027, 1, 28);
+    // The hall's rest on 4 February, after the wedding: the line is there.
+    final provider = await tester.runAsync(
+      () => _plan(mahrDeferredDay: 10, weddingDate: wedding, hallRestDay: 30),
+    );
+    await _open(tester, provider!, weddingDate: wedding);
+
+    final line = find.byKey(const ValueKey('money-line-after'));
+    await _show(tester, line);
+    expect(_said(tester, line), isNot(contains('مؤخّر المهر')));
   });
 }

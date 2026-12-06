@@ -128,8 +128,17 @@ class _SummaryLines extends StatelessWidget {
             0,
             (sum, line) => sum + moneyValue(line.amount),
           );
-    final mahr = summary.mahr;
-    final deferred = mahr == null ? 0 : moneyValue(mahr.deferredAmount);
+    // Review 2026-12-06 (MODEL R2, R6): the deferred mahr under «عليك بعد
+    // العرس» is the server's line of it, only when what is left of it falls
+    // after the wedding; dated by the wedding it is in «عليك حتى العرس», and
+    // paid it has no line.
+    final deferredAfter = [
+      for (final line in summary.obligations)
+        if (line.kind == MoneyObligationKind.mahrDeferred &&
+            line.horizon != MoneyHorizon.byWedding &&
+            moneyValue(line.amount) > 0)
+          line,
+    ].firstOrNull;
     final after = moneyValue(outstanding?.ownerAfterWedding);
     final afterShort = coverage?.afterWeddingShortfall;
     final suspects = summary.duplicateSuspects.fold<num>(
@@ -282,12 +291,12 @@ class _SummaryLines extends StatelessWidget {
           title: text.moneyOwedAfterWedding(gender),
           amount: money(after),
           subs: [
-            if (deferred > 0)
+            if (deferredAfter != null)
               _sub(
-                mahr!.deferredDueDate == null
+                deferredAfter.dueDate == null
                     ? text.moneyDeferredMahrUndated(gender)
                     : text.moneyDeferredMahrOn(
-                        formatArabicDayMonth(mahr.deferredDueDate!),
+                        formatArabicDayMonth(deferredAfter.dueDate!),
                       ),
               ),
             if (afterShort != null)

@@ -434,9 +434,11 @@ class DashboardSummary {
       moneySummary.remainingBudget ?? remainingBudget;
 
   /// «متاح منها»: by the current estimates, as the money tab says it; the
-  /// agreements alone from a server that does not send it yet.
-  String? get budgetLeftForDisplay =>
-      moneySummary.budgetLeft ?? remainingBudgetForDisplay;
+  /// agreements alone only from a server that does not send it yet. Sent as
+  /// null it is not known, and nothing is said.
+  String? get budgetLeftForDisplay => moneySummary.budgetLeftSent
+      ? moneySummary.budgetLeft
+      : moneySummary.budgetLeft ?? remainingBudgetForDisplay;
 
   WeddingPlan toWeddingPlan({String ownerUserId = ''}) {
     final now = appNow();
@@ -585,6 +587,7 @@ class DashboardMoneySummary {
     this.remainingBudget,
     this.budgetLeft,
     this.overBudget,
+    this.budgetLeftSent = false,
   });
 
   factory DashboardMoneySummary.fromJson(Map<String, dynamic> json) {
@@ -600,6 +603,7 @@ class DashboardMoneySummary {
       overBudget: json['overBudget'] is bool
           ? json['overBudget'] as bool
           : null,
+      budgetLeftSent: json.containsKey('budgetLeft'),
     );
   }
 
@@ -615,11 +619,17 @@ class DashboardMoneySummary {
   final String? outstanding;
   final String? remainingBudget;
 
-  /// MONEY_TERMS: what is left of the budget by the current estimates
-  /// (`expected.budgetLeft`), «متاح منها» on every screen. Null from a
-  /// server before it was sent.
+  /// MONEY_TERMS: what is left of the prep budget by the current estimates
+  /// (`expected.prepLeft`, D170, B11), «متاح منها» on every screen. Null
+  /// when it is not known (the mahr counted inside the budget and not
+  /// agreed yet), or from a server before it was sent ([budgetLeftSent]).
   final String? budgetLeft;
   final bool? overBudget;
+
+  /// The server sent [budgetLeft], even as null. Its null then means «not
+  /// known», and nothing stands in for it (review 2026-12-06: the budget
+  /// less the agreements took its place, the figure B11 removed).
+  final bool budgetLeftSent;
 }
 
 class DashboardNextPaymentSchedule {

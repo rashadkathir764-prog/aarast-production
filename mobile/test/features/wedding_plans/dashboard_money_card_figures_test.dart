@@ -23,6 +23,9 @@ DashboardSummary _summary({
   required String outstanding,
   String? budget = '8000000',
   String? budgetLeft,
+  // The server sends `budgetLeft` even as null (B11: not known). Without
+  // it, a server from before it was sent: the agreements stand in.
+  bool budgetLeftSent = false,
 }) {
   return DashboardSummary.fromJson({
     'planId': 'plan-1',
@@ -48,7 +51,7 @@ DashboardSummary _summary({
       'paid': paid,
       'outstanding': outstanding,
       'remainingBudget': budget == null ? null : '5000000',
-      'budgetLeft': budgetLeft,
+      if (budgetLeft != null || budgetLeftSent) 'budgetLeft': budgetLeft,
     },
     'permissions': {
       'isOwner': true,
@@ -143,6 +146,35 @@ void main() {
     );
     expect(
       find.descendant(of: card, matching: find.textContaining('متاح منها 5')),
+      findsNothing,
+    );
+  });
+
+  // Review 2026-12-06 (B11): the server sends `budgetLeft` null when the
+  // prep budget is not known (the mahr counted inside, not agreed yet).
+  // The card put the budget less the agreements in its place, the very
+  // figure B11 removed (999,900 there, 5,000,000 here).
+  testWidgets('a budget left sent as unknown is not replaced by the budget '
+      'less the agreements', (tester) async {
+    await _pump(
+      tester,
+      _summary(
+        agreed: '3000000',
+        paid: '0',
+        outstanding: '3000000',
+        budgetLeftSent: true,
+      ),
+    );
+    final card = find.byKey(const ValueKey('aarast-dashboard-money-card'));
+    expect(
+      find.descendant(of: card, matching: find.textContaining('متاح منها')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.textContaining('5,000,000'),
+      ),
       findsNothing,
     );
   });

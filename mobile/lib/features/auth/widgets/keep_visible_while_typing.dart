@@ -37,7 +37,10 @@ class _KeepVisibleWhileTypingState extends State<KeepVisibleWhileTyping>
 
   void _reveal() {
     if (!mounted) return;
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    // From the view: a Scaffold that resizes for the keyboard removes it from
+    // its body's MediaQuery, where this read 0 and never scrolled (the
+    // button stayed under the keyboard on a phone, 2026-12-06).
+    final keyboard = View.of(context).viewInsets.bottom;
     final rose = keyboard > _keyboard;
     _keyboard = keyboard;
     if (!rose || keyboard == 0) return;

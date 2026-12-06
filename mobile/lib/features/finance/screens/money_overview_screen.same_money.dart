@@ -66,6 +66,10 @@ class _SameMoneyQuestionState extends State<_SameMoneyQuestion> {
         widget.source?.contributorName?.trim().isNotEmpty == true
         ? widget.source!.contributorName!.trim()
         : widget.source?.sourceName ?? '';
+    // «يصير معك» if it is the same money: the phone's own figure, the
+    // server's «معك» less this payment (MODEL R1, R8). The summary carries
+    // no figure for it yet (`duplicateSuspects` holds the amount only); once
+    // the server sends one, it is read here instead (C2). Review 2026-12-06.
     final after = widget.cash - amount < 0 ? 0 : widget.cash - amount;
     return JourneyBox(
       borderColor: AarastV3Color.saffron,

@@ -141,10 +141,10 @@ class _SummaryLines extends StatelessWidget {
     ].firstOrNull;
     final after = moneyValue(outstanding?.ownerAfterWedding);
     final afterShort = coverage?.afterWeddingShortfall;
-    final suspects = summary.duplicateSuspects.fold<num>(
-      0,
-      (sum, suspect) => sum + moneyValue(suspect.amount),
-    );
+    final suspects = context
+        .read<FinanceProvider>()
+        .suspectsToAsk(summary)
+        .fold<num>(0, (sum, suspect) => sum + moneyValue(suspect.amount));
     return [
       // معك الآن: the server's figure only (C2), with the first shortfall's
       // day and amount, or what is left after the last date.

@@ -164,7 +164,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
     final repaid = moneyValue(funding.loanRepaid);
     final unrecorded = moneyValue(funding.unrecordedSpend);
     final suspects = context.journeyProfile.readerIsOwner
-        ? summary.duplicateSuspects
+        ? context.read<FinanceProvider>().suspectsToAsk(summary)
         : const <MoneyDuplicateSuspect>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

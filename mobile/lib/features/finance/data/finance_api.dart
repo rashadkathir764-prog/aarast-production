@@ -213,6 +213,17 @@ class FinanceApi extends _FinanceApiCore
   /// screens stop offering to record it again.
   bool mahrWaitsOnPhone(String planId) =>
       _offline?.hasPendingEntity('mahr', _mahrLocalId(planId)) ?? false;
+
+  /// MODEL R8, Q11: the «نفس المال؟» questions still to put. One answered
+  /// without a connection waits on the phone ([answerSameMoney] queues it
+  /// under the payment's id) while the server's last answer still carries
+  /// it; it is not asked again meanwhile (review 2026-12-06).
+  List<MoneyDuplicateSuspect> suspectsToAsk(MoneySummary summary) => [
+    for (final suspect in summary.duplicateSuspects)
+      if (!(_offline?.hasPendingEntity('cost_payment', suspect.paymentId) ??
+          false))
+        suspect,
+  ];
 }
 
 // The state FinanceApi's constructor provides and the infrastructure every

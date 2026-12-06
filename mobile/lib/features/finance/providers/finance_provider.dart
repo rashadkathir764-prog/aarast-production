@@ -566,6 +566,11 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
   /// (a second record was refused by the server and stopped the queue).
   bool mahrWaitsOnPhone(String planId) => _api.mahrWaitsOnPhone(planId);
 
+  /// MODEL R8, Q11: [summary]'s «نفس المال؟» questions less those answered
+  /// on the phone and waiting to be sent: asked once.
+  List<MoneyDuplicateSuspect> suspectsToAsk(MoneySummary summary) =>
+      _api.suspectsToAsk(summary);
+
   Future<String?> createCategory({
     required String planId,
     required String name,

@@ -288,6 +288,48 @@ void main() {
     },
   );
 
+  // MODEL R8, Q11 (review 2026-12-06): «نفس المال؟» is asked once. Its
+  // answer given without a connection waits on the phone, while the last
+  // answer of the server still carries the question: it is not asked again.
+  test(
+    'the same money answered without the server is not asked again',
+    () async {
+      final summary = {
+        'weddingPlanId': 'plan-a',
+        'currency': 'YER',
+        'duplicateSuspects': [
+          {'sourceId': 'f-aunt', 'paymentId': 'p-photo', 'amount': '100000'},
+          {'sourceId': 'f-uncle', 'paymentId': 'p-band', 'amount': '50000'},
+        ],
+      };
+      final (_, offline, api, server) = await _setUp({
+        'GET /api/v1/wedding-plans/plan-a/money-summary': (200, summary),
+      });
+      final finance = FinanceApi(api, offline: offline);
+      final online = await finance.getMoneySummary('plan-a');
+      expect(
+        finance.suspectsToAsk(online).map((suspect) => suspect.paymentId),
+        ['p-photo', 'p-band'],
+      );
+
+      server.down = true;
+      await finance.answerSameMoney(
+        paymentId: 'p-photo',
+        planId: 'plan-a',
+        same: true,
+        sourceId: 'f-aunt',
+      );
+      final offlineRead = await finance.getMoneySummary('plan-a');
+      // The server's last answer is kept as it was (D86) ...
+      expect(offlineRead.duplicateSuspects, hasLength(2));
+      // ... and the question answered on the phone is not put again.
+      expect(
+        finance.suspectsToAsk(offlineRead).map((suspect) => suspect.paymentId),
+        ['p-band'],
+      );
+    },
+  );
+
   test(
     'due schedules do not erase the other schedules kept on the phone',
     () async {

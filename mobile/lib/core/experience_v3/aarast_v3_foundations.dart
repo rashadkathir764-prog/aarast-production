@@ -12,15 +12,18 @@ abstract final class AarastV3Color {
   static const canvas = Color(0xFFFDFCF8);
   static const paper = Color(0xFFFFFFFF);
   static const paperQuiet = Color(0xFFFEFDFA);
-  static const ink = Color(0xFF2D1A1E);
-  static const inkSoft = Color(0xFF3B2B30);
-  static const text = Color(0xFF352D30);
-  static const textMuted = Color(0xFF6F6467);
+  // D187 (2026-12-06), Rashad's palette: the text 17.5:1 and the secondary
+  // text 6.9:1 on the canvas; the card line is decoration (fields keep
+  // [fieldEdge]).
+  static const ink = Color(0xFF241116);
+  static const inkSoft = Color(0xFF3A2A2E);
+  static const text = Color(0xFF241116);
+  static const textMuted = Color(0xFF645458);
   // RA-MO-367, D124: faint text is 4.5:1 on the canvas (WCAG 1.4.3), on the
   // line between the old #8A9592 and [textMuted], same hue.
   // test/core/theme/accessibility_contrast_test.dart pins it.
   static const textFaint = Color(0xFF766A6D);
-  static const line = Color(0xFFEAE3DC);
+  static const line = Color(0xFFE3DAD3);
   static const lineStrong = Color(0xFFD6CCC3);
   // The edge of a field only (RA-MO-367, WCAG 1.4.11): 3:1 on the canvas and
   // on paper, same hue as [line]. Dividers and fills keep [line] and
@@ -30,8 +33,9 @@ abstract final class AarastV3Color {
   // Aarast identity roles. Names stay semantic so feature code never grows a
   // second local palette.
   static const primary = Color(0xFF800020);
-  static const primaryDark = Color(0xFF5A0015);
-  static const primarySoft = Color(0xFFF2E2E1);
+  static const primaryDark = Color(0xFF590016);
+  // The light burgundy behind an icon (D187).
+  static const primarySoft = Color(0xFFFBE8EF);
   static const onPrimary = Color(0xFFFFFFFF);
   static const onPrimaryMuted = Color(0xFFEFDCE1);
   // Saffron: the light shade reads on burgundy, the strong shade reads on paper.
@@ -54,7 +58,8 @@ abstract final class AarastV3Color {
   static const rose = Color(0xFFB4536A);
   static const roseSoft = Color(0xFFF8E4EA);
   static const danger = Color(0xFFB8432A);
-  static const dangerSoft = Color(0xFFFBE5DF);
+  // D187: light enough that [danger] reads on it at 4.6:1 (4.48 before).
+  static const dangerSoft = Color(0xFFFCE9E4);
   // Lilac marks tentative states («مبدئي») and the guests section.
   static const lilac = Color(0xFF6A4FA3);
   static const lilacSoft = Color(0xFFECE6F6);

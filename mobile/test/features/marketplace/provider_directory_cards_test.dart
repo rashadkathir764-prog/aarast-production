@@ -298,7 +298,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('provider-shelf-saba')),
-        matching: find.byKey(const Key('provider-card-letter')),
+        matching: find.byKey(const Key('provider-card-standin')),
       ),
       findsOneWidget,
     );

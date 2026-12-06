@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart'
-    show JourneyButton, JourneyProfile, JourneyProfileScope;
+    show AarastV3Color, JourneyButton, JourneyProfile, JourneyProfileScope;
 import 'package:aarast_mobile/core/l10n/aarast_text.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/offline/offline_contract.dart';
@@ -276,10 +276,27 @@ void main() {
       expect(rating < price && price < status, isTrue);
       expect(find.byKey(const Key('provider-card-verified')), findsOneWidget);
       expect(find.byKey(const Key('provider-heart-saved')), findsOneWidget);
+      // D187: saved is a filled disc of the plan's colour with a white
+      // heart, not a faint tint behind the same outline.
+      final saved = tester.widget<Container>(
+        find.byKey(const Key('provider-heart-saved')),
+      );
+      expect((saved.decoration! as BoxDecoration).color, AarastV3Color.primary);
+      expect(
+        tester
+            .widget<Icon>(
+              find.descendant(
+                of: find.byKey(const Key('provider-heart-saved')),
+                matching: find.byType(Icon),
+              ),
+            )
+            .color,
+        AarastV3Color.onPrimary,
+      );
       expect(find.text(aarastText.providersDayFull('own')), findsOneWidget);
     });
 
-    testWidgets('the picture falls from photo to logo to the initial', (
+    testWidgets('the picture falls from photo to logo to the service icon', (
       tester,
     ) async {
       Future<void> pump(String? photo, String? logo) => tester.pumpWidget(
@@ -300,9 +317,9 @@ void main() {
       await pump(null, 'https://x/logo.png');
       expect(find.byKey(const Key('provider-card-logo')), findsOneWidget);
       await pump(null, null);
-      expect(find.byKey(const Key('provider-card-letter')), findsOneWidget);
-      // The initial past «ال».
-      expect(find.text('ف'), findsOneWidget);
+      // D187: no photo and no logo, his service's icon stands in, no letter.
+      expect(find.byKey(const Key('provider-card-standin')), findsOneWidget);
+      expect(find.text('ف'), findsNothing);
     });
   });
 

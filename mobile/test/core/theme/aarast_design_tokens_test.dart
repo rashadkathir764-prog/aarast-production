@@ -16,19 +16,20 @@ void main() {
   group('Aarast V3 design tokens', () {
     test('define the active mobile palette', () {
       // Changed on purpose (D180): burgundy on a very light ivory, warm
-      // neutrals, in place of the teal on green-grey.
+      // neutrals, in place of the teal on green-grey. Final values D187
+      // (2026-12-06): the text, the dark burgundy, its icon tint and the line.
       expect(AarastSemanticTokens.canvas, const Color(0xFFFDFCF8));
       expect(AarastSemanticTokens.surface, const Color(0xFFFFFFFF));
       expect(AarastSemanticTokens.surfaceRaised, const Color(0xFFFFFFFF));
       expect(AarastSemanticTokens.surfaceMuted, const Color(0xFFFEFDFA));
-      expect(AarastSemanticTokens.textPrimary, const Color(0xFF2D1A1E));
-      expect(AarastSemanticTokens.textSecondary, const Color(0xFF6F6467));
+      expect(AarastSemanticTokens.textPrimary, const Color(0xFF241116));
+      expect(AarastSemanticTokens.textSecondary, const Color(0xFF645458));
       expect(AarastSemanticTokens.textDisabled, const Color(0xFF766A6D));
-      expect(AarastSemanticTokens.border, const Color(0xFFEAE3DC));
+      expect(AarastSemanticTokens.border, const Color(0xFFE3DAD3));
       expect(AarastSemanticTokens.borderStrong, const Color(0xFFD6CCC3));
       expect(AarastSemanticTokens.brand, const Color(0xFF800020));
-      expect(AarastSemanticTokens.brandDeep, const Color(0xFF5A0015));
-      expect(AarastSemanticTokens.brandMuted, const Color(0xFFF2E2E1));
+      expect(AarastSemanticTokens.brandDeep, const Color(0xFF590016));
+      expect(AarastSemanticTokens.brandMuted, const Color(0xFFFBE8EF));
       expect(AarastSemanticTokens.onBrand, const Color(0xFFFFFFFF));
       expect(AarastSemanticTokens.brandAccent, const Color(0xFF9A5F0E));
       expect(

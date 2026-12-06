@@ -5,6 +5,8 @@ import 'package:aarast_mobile/core/l10n/aarast_text.dart';
 import 'package:aarast_mobile/core/theme/app_theme.dart';
 import 'package:aarast_mobile/features/marketplace/models/marketplace_models.dart';
 import 'package:aarast_mobile/features/marketplace/models/provider_budget_match_intent.dart';
+import 'package:aarast_mobile/features/marketplace/widgets/provider_board_view.dart'
+    show providerServiceIcon;
 import 'package:aarast_mobile/features/marketplace/widgets/provider_result_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -384,16 +386,27 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('without a photo or a logo: the initial in the picture', (
+    testWidgets('without a photo or a logo: his service\'s icon, no letter', (
       tester,
     ) async {
       await _pump(tester, _provider(name: 'الفنان علي عنبه'));
       expect(find.byKey(const Key('provider-card-photo')), findsNothing);
-      final letter = tester.getSize(
-        find.byKey(const Key('provider-card-letter')),
-      );
+      final standIn = find.byKey(const Key('provider-card-standin'));
       // The picture's own room: 5/16 of the 320 phone.
-      expect(letter.width, closeTo(320 * 0.3125, 0.01));
+      expect(tester.getSize(standIn).width, closeTo(320 * 0.3125, 0.01));
+      // D187: a hall says «hall» (its building), not the first letter.
+      expect(
+        find.descendant(
+          of: standIn,
+          matching: find.byIcon(providerServiceIcon(_halls.nameAr)),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: standIn, matching: find.text('ف')),
+        findsNothing,
+      );
+      // The initial stays for the small logo circle of a row.
       expect(providerInitial('الفنان علي عنبه'), 'ف');
       expect(providerInitial('استوديو ضوء'), 'ا');
       expect(providerInitial('قاعة سبأ'), 'ق');

@@ -271,7 +271,8 @@ class AppTheme {
         // menu in the golden pictures is flutter_test drawing shadows as
         // solid outlines, not what the phone shows.)
         elevation: 3,
-        shadowColor: const Color(0x1F171922),
+        // The ink (D187) at 12%: a warm shadow, not the old cool grey.
+        shadowColor: AarastV3Color.ink.withValues(alpha: 0.12),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusSurface),
           side: const BorderSide(color: AarastSemanticTokens.border),
@@ -382,7 +383,7 @@ class AppTheme {
         backgroundColor: surfaceRaised,
         surfaceTintColor: Colors.transparent,
         elevation: 6,
-        shadowColor: Color(0x1A2D1A1E),
+        shadowColor: Color(0x1A241116),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(radiusXl)),
           side: BorderSide(color: border),
@@ -393,7 +394,7 @@ class AppTheme {
         rangePickerBackgroundColor: surfaceRaised,
         rangePickerSurfaceTintColor: Colors.transparent,
         rangePickerElevation: 6,
-        rangePickerShadowColor: Color(0x1A2D1A1E),
+        rangePickerShadowColor: Color(0x1A241116),
         rangePickerShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(radiusXl)),
           side: BorderSide(color: border),

@@ -12,6 +12,7 @@ import '../../../core/utils/currency_label.dart' show defaultCurrencyCode;
 import '../../../core/widgets/aarast_pressable.dart';
 import '../models/marketplace_models.dart';
 import '../models/provider_budget_match_intent.dart';
+import 'provider_board_view.dart' show providerServiceIcon;
 import 'provider_prices.dart';
 
 // «الدليل»'s one set of facts (REFINEMENT_SPEC 2.7, merged with the first
@@ -126,10 +127,15 @@ class ProviderCardFacts {
     this.photoUrl,
     this.photoUrls = const [],
     this.logoUrl,
+    this.serviceName,
   });
 
   final String id;
   final String name;
+
+  /// His own category («قاعة», «تصوير»): with no photo and no logo, the
+  /// picture shows its icon (D187).
+  final String? serviceName;
 
   /// ✓ beside the name: documents checked, on a listing someone answers for.
   final bool verified;
@@ -208,6 +214,7 @@ ProviderCardFacts providerCardFacts(
   return ProviderCardFacts(
     id: provider.id,
     name: provider.businessName,
+    serviceName: provider.primaryCategory?.nameAr,
     verified: provider.isClaimed && provider.isVerified,
     place: place,
     ratingAverage: provider.ratingAverage,
@@ -993,6 +1000,7 @@ class ProviderCardPicture extends StatelessWidget {
               name: facts.name,
               photos: photos,
               logoUrl: facts.logoUrl,
+              serviceName: facts.serviceName,
               large: large,
               swipe: swipe,
             )
@@ -1001,6 +1009,7 @@ class ProviderCardPicture extends StatelessWidget {
               name: facts.name,
               photoUrl: facts.photoUrl,
               logoUrl: facts.logoUrl,
+              serviceName: facts.serviceName,
               large: large,
             ),
           if (facts.featured)
@@ -1034,6 +1043,7 @@ class _CardPhotos extends StatefulWidget {
     required this.name,
     required this.photos,
     required this.logoUrl,
+    required this.serviceName,
     required this.large,
     required this.swipe,
   });
@@ -1041,6 +1051,7 @@ class _CardPhotos extends StatefulWidget {
   final String name;
   final List<String> photos;
   final String? logoUrl;
+  final String? serviceName;
   final bool large;
   final bool swipe;
 
@@ -1055,6 +1066,7 @@ class _CardPhotosState extends State<_CardPhotos> {
     name: widget.name,
     photoUrl: url,
     logoUrl: widget.logoUrl,
+    serviceName: widget.serviceName,
     large: widget.large,
   );
 
@@ -1123,12 +1135,13 @@ class _PhotoDot extends StatelessWidget {
 }
 
 /// A provider's picture with no marks: [photoUrl], else [logoUrl] whole on a
-/// quiet tint, else the initial on the plan's soft colour.
+/// quiet tint, else his service's icon on a wash of the plan's colour.
 class ProviderPicture extends StatelessWidget {
   const ProviderPicture({
     required this.name,
     this.photoUrl,
     this.logoUrl,
+    this.serviceName,
     this.large = false,
     super.key,
   });
@@ -1136,6 +1149,7 @@ class ProviderPicture extends StatelessWidget {
   final String name;
   final String? photoUrl;
   final String? logoUrl;
+  final String? serviceName;
   final bool large;
 
   @override
@@ -1143,15 +1157,9 @@ class ProviderPicture extends StatelessWidget {
     final dataSaver = context.watch<DevicePreferences?>()?.dataSaver ?? false;
     final photo = dataSaver ? null : _clean(photoUrl);
     final logo = dataSaver ? null : _clean(logoUrl);
-    final letter = ColoredBox(
-      key: const Key('provider-card-letter'),
-      color: context.accent.primarySoft,
-      child: Center(
-        child: _Initial(name: name, large: large),
-      ),
-    );
-    final Widget logoOrLetter = logo == null
-        ? letter
+    final standIn = _ServiceStandIn(serviceName: serviceName, large: large);
+    final Widget logoOrStandIn = logo == null
+        ? standIn
         : ColoredBox(
             key: const Key('provider-card-logo'),
             // The plan's soft colour, as the first proposal drew it: the
@@ -1165,12 +1173,12 @@ class ProviderPicture extends StatelessWidget {
                 child: AarastNetworkImage(
                   logo,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => letter,
+                  errorBuilder: (_, _, _) => standIn,
                 ),
               ),
             ),
           );
-    if (photo == null) return logoOrLetter;
+    if (photo == null) return logoOrStandIn;
     return SizedBox.expand(
       key: const Key('provider-card-photo'),
       child: AarastNetworkImage(
@@ -1178,7 +1186,45 @@ class ProviderPicture extends StatelessWidget {
         fit: BoxFit.cover,
         // What is cut off a tall photo is its bottom, not the face.
         alignment: const Alignment(0, -0.6),
-        errorBuilder: (_, _, _) => logoOrLetter,
+        errorBuilder: (_, _, _) => logoOrStandIn,
+      ),
+    );
+  }
+}
+
+/// D187: with no photo and no logo, the picture says what he does: his
+/// service's icon in a white circle, on the plan's soft colour (rose in the
+/// bride's plan). A letter of his name said nothing, in a box as large as
+/// a photo.
+class _ServiceStandIn extends StatelessWidget {
+  const _ServiceStandIn({required this.serviceName, required this.large});
+
+  final String? serviceName;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.accent;
+    final circle = large ? AarastV3Space.x16 : AarastV3Space.x12;
+    return DecoratedBox(
+      key: const Key('provider-card-standin'),
+      decoration: BoxDecoration(color: accent.primarySoft),
+      child: Center(
+        child: ExcludeSemantics(
+          child: Container(
+            width: circle,
+            height: circle,
+            decoration: const BoxDecoration(
+              color: AarastV3Color.paper,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              providerServiceIcon(serviceName ?? ''),
+              size: large ? AarastV3Icon.xl : AarastV3Icon.lg,
+              color: accent.primary,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1270,11 +1316,12 @@ Future<void> showProviderFeaturedSheet(BuildContext context) {
 
 /// The heart that saves a provider, in the plan's colour (REFINEMENT_SPEC
 /// 2.6), touched in 48. Saved and not differ in shape, not by colour alone:
+/// once saved, the plan's colour fills a disc and the heart is white (D187).
 ///
-/// - at a row's end (the first proposal's place): the bare outline, or a
-///   soft disc of the plan's colour behind it once saved;
+/// - at a row's end (the first proposal's place): the bare outline, or the
+///   filled disc once saved;
 /// - on a picture ([onPhoto]): a paper disc so it reads on any photo, or
-///   the plan's colour filling the disc once saved.
+///   the filled disc once saved.
 class ProviderFavoriteHeart extends StatelessWidget {
   const ProviderFavoriteHeart({
     required this.isFavorite,
@@ -1292,12 +1339,13 @@ class ProviderFavoriteHeart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = context.accent;
-    final Color? disc = onPhoto
-        ? (isFavorite ? accent.primary : AarastV3Color.paper)
-        : (isFavorite ? accent.primarySoft : null);
-    final heart = onPhoto && isFavorite
-        ? AarastV3Color.onPrimary
-        : accent.primary;
+    // D187: saved is the plan's colour filling the disc, the heart white, at
+    // a row's end as on a picture; the faint disc it had at a row's end was a
+    // state by colour only.
+    final Color? disc = isFavorite
+        ? accent.primary
+        : (onPhoto ? AarastV3Color.paper : null);
+    final heart = isFavorite ? AarastV3Color.onPrimary : accent.primary;
     return Semantics(
       button: true,
       selected: isFavorite,

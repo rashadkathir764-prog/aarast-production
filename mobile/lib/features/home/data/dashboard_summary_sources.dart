@@ -119,7 +119,7 @@ class LocalGuestDashboardSummary {
   final String? remainingBudget;
 
   /// What is left of the budget by the current estimates
-  /// (`expected.budgetLeft`): «متاح منها», as the money tab says it.
+  /// (`expected.prepLeft`, D170): «متاح منها», as the money tab says it.
   final String? budgetLeft;
   final bool? overBudget;
   final bool budgetIncludesMahr;
@@ -182,10 +182,13 @@ class LocalGuestDashboardSummary {
       budgetTotal: budget,
       remainingBudget: remainingBudget,
       budgetLeft: budgetLeft,
+      // Unknown while the prep budget is (B11), as the account sends it.
       overBudget: budget == null
           ? null
           : metrics.moneyWorkedOut
-          ? _moneyValue(metrics.budgetLeft) < 0
+          ? (metrics.budgetLeft == null
+                ? null
+                : _moneyValue(metrics.budgetLeft) < 0)
           : false,
       budgetIncludesMahr: metrics.budgetIncludesMahr,
       providerAgreementsCount: metrics.moneyWorkedOut
@@ -300,6 +303,9 @@ class LocalGuestDashboardSummary {
         // the mahr's with it inside, D114).
         remainingBudget: remainingBudget,
         budgetLeft: budgetLeft,
+        // The phone's figure, unknown included: never replaced by the
+        // budget less the agreements (B11).
+        budgetLeftSent: true,
         overBudget: overBudget,
       ),
       financialWarnings: financialWarnings,
@@ -425,8 +431,9 @@ class LocalDashboardMetrics {
   /// The money tab's figures for the plan (`localPlanMoneySummary`, one
   /// formula with the money tab and the account, D59): the budget, what is
   /// left of it after the agreements (`budget.remaining`) and after what is
-  /// expected (`expected.budgetLeft`, D105; the mahr's in both when the
-  /// groom counts it inside the budget, D114). Null without a budget.
+  /// expected (`expected.prepLeft`, D105, D170: the prep budget, the mahr
+  /// never in it; null while the mahr counts inside the budget, D114, and is
+  /// not agreed yet). Null without a budget.
   final String? budgetTotal;
   final String? remainingBudget;
   final String? budgetLeft;
@@ -603,7 +610,9 @@ class LocalDashboardMetrics {
       ),
       budgetTotal: money.budget.total,
       remainingBudget: money.budget.remaining,
-      budgetLeft: money.expected?.budgetLeft,
+      // D170 (MODEL R4, B11): the prep budget's left, as the account's home
+      // reads it; null while the mahr counts inside and is not agreed yet.
+      budgetLeft: money.expected?.prepLeft,
       budgetIncludesMahr: money.budget.includesMahr,
       providerAgreementsCount: money.budget.count,
       moneyWorkedOut: true,

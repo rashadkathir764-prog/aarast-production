@@ -517,13 +517,17 @@ void main() {
     expect(find.text('الضيفات'), findsOneWidget);
     expect(find.text('الضيوف'), findsNothing);
     final pill = tester.widget<AnimatedContainer>(
-      find.byKey(const ValueKey('الرئيسية-true')),
+      find.descendant(
+        of: find.byKey(const ValueKey('الرئيسية-true')),
+        matching: find.byKey(const Key('plan-nav-active-pill')),
+      ),
     );
-    // The chosen tab is filled in her rose, its name in white on it.
-    expect((pill.decoration! as BoxDecoration).color, AarastV3Color.rose);
+    // D187: the chosen tab's icon sits on her soft rose, its name in her
+    // rose (4.8:1 on the bar's white).
+    expect((pill.decoration! as BoxDecoration).color, AarastV3Color.roseSoft);
     expect(
       tester.widget<Text>(find.text('الرئيسية')).style!.color,
-      AarastV3Color.onPrimary,
+      AarastV3Color.rose,
     );
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 
 import '../../../core/experience_v3/aarast_journey.dart';
 import '../../../core/experience_v3/aarast_journey_profile.dart';
@@ -62,6 +63,7 @@ class _PlanShellChromeState extends State<PlanShellChrome> {
   void didUpdateWidget(PlanShellChrome oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Another tab in front, or another page in the same tab.
+    if (oldWidget.activeIndex != widget.activeIndex) _quickAddAside = false;
     _scheduleCheck();
   }
 
@@ -109,6 +111,24 @@ class _PlanShellChromeState extends State<PlanShellChrome> {
     return false;
   }
 
+  /// D187 (Rashad: «تداخل زر الإضافة العائم مع المحتوى»): the «+» steps
+  /// aside while the person reads down the page and comes back as soon as
+  /// they scroll up, stop at the page's end (where the lists keep room for
+  /// it, [AarastV3Density.pageBottomWithQuickAction]) or change tabs.
+  bool _quickAddAside = false;
+
+  bool _handleUserScroll(UserScrollNotification notification) {
+    final metrics = notification.metrics;
+    if (metrics.axis != Axis.vertical) return false;
+    final aside = switch (notification.direction) {
+      ScrollDirection.reverse => metrics.extentAfter > 0,
+      ScrollDirection.forward => false,
+      ScrollDirection.idle => _quickAddAside && metrics.extentAfter > 0,
+    };
+    if (aside != _quickAddAside) setState(() => _quickAddAside = aside);
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final quickAdd = widget.onQuickAdd;
@@ -147,11 +167,14 @@ class _PlanShellChromeState extends State<PlanShellChrome> {
                       .removeViewInsets(removeBottom: true),
                   child: NotificationListener<ScrollMetricsNotification>(
                     onNotification: _handleMetrics,
-                    // D112 (Q-8): the money tab is a money screen; with the
-                    // lock on it takes no screenshot.
-                    child: MoneyScreenShield(
-                      active: section == JourneySection.money,
-                      child: KeyedSubtree(key: _bodyKey, child: widget.body),
+                    child: NotificationListener<UserScrollNotification>(
+                      onNotification: _handleUserScroll,
+                      // D112 (Q-8): the money tab is a money screen; with the
+                      // lock on it takes no screenshot.
+                      child: MoneyScreenShield(
+                        active: section == JourneySection.money,
+                        child: KeyedSubtree(key: _bodyKey, child: widget.body),
+                      ),
                     ),
                   ),
                 ),
@@ -160,24 +183,60 @@ class _PlanShellChromeState extends State<PlanShellChrome> {
           ),
         ),
         floatingActionButton: quickAdd != null && !keyboardVisible
-            ? PlanQuickAddButton(
-                color: section.colorOf(context),
-                icon: planQuickAddIconForTab(widget.activeIndex),
-                label: planQuickAddLabelForTab(
-                  widget.activeIndex,
-                  context.journeyProfile,
+            ? _QuickAddAside(
+                aside: _quickAddAside,
+                child: PlanQuickAddButton(
+                  color: section.colorOf(context),
+                  icon: planQuickAddIconForTab(widget.activeIndex),
+                  label: planQuickAddLabelForTab(
+                    widget.activeIndex,
+                    context.journeyProfile,
+                  ),
+                  expanded:
+                      !_pageRunsUnder &&
+                      planQuickAddShowsLabel(widget.activeIndex),
+                  onPressed: quickAdd,
+                  onLongPress: widget.onQuickAddLongPress,
                 ),
-                expanded:
-                    !_pageRunsUnder &&
-                    planQuickAddShowsLabel(widget.activeIndex),
-                onPressed: quickAdd,
-                onLongPress: widget.onQuickAddLongPress,
               )
             : null,
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         bottomNavigationBar: AarastPlanNavigationBar.plan(
           activeIndex: widget.activeIndex,
           onSelected: widget.onTabSelected,
+        ),
+      ),
+    );
+  }
+}
+
+/// The «+» sliding down out of the way and back ([aside]); no motion when
+/// the phone asks for less. While aside it takes no touch and is not read.
+class _QuickAddAside extends StatelessWidget {
+  const _QuickAddAside({required this.aside, required this.child});
+
+  final bool aside;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppTheme.motionFast;
+    return IgnorePointer(
+      ignoring: aside,
+      child: ExcludeSemantics(
+        excluding: aside,
+        child: AnimatedSlide(
+          offset: aside ? const Offset(0, 1.6) : Offset.zero,
+          duration: duration,
+          curve: AppTheme.motionCurve,
+          child: AnimatedOpacity(
+            opacity: aside ? 0 : 1,
+            duration: duration,
+            curve: AppTheme.motionCurve,
+            child: child,
+          ),
         ),
       ),
     );

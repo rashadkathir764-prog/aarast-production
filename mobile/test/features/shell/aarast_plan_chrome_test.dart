@@ -183,6 +183,81 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // D187, Rashad 2026-12-06: «تداخل زر الإضافة العائم مع المحتوى». The «+»
+  // steps aside while the person reads down, and comes back on the way up
+  // and at the page's end, where the list keeps room for it.
+  testWidgets('the «+» steps aside while reading down and comes back on the '
+      'way up and at the end', (tester) async {
+    tester.view.physicalSize = const Size(320, 760);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var taps = 0;
+
+    await tester.pumpWidget(tasksChrome(rows: 20, onTap: () => taps += 1));
+    await tester.pumpAndSettle();
+    final fab = find.byKey(const ValueKey('aarast-quick-action'));
+    final shown = tester.getRect(fab);
+    double opacity() => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(of: fab, matching: find.byType(AnimatedOpacity)),
+        )
+        .opacity;
+    expect(opacity(), 1);
+
+    // Reading down: out of the way, no touch, not read aloud.
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(opacity(), 0);
+    expect(tester.getRect(fab).top, greaterThan(shown.top));
+    bool silent() => tester
+        .widget<ExcludeSemantics>(
+          find
+              .ancestor(of: fab, matching: find.byType(ExcludeSemantics))
+              .first,
+        )
+        .excluding;
+    expect(silent(), isTrue);
+    await tester.tapAt(shown.center);
+    expect(taps, 0);
+
+    // Up a little: back at once.
+    await tester.drag(find.byType(ListView), const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(opacity(), 1);
+    expect(tester.getRect(fab), shown);
+    expect(silent(), isFalse);
+
+    // Down to the very end: it stays, the list keeps room under it.
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(opacity(), 1);
+    await tester.tap(fab);
+    expect(taps, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with less motion asked for, the «+» steps aside without a '
+      'slide', (tester) async {
+    tester.view.physicalSize = const Size(320, 760);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(tasksChrome(rows: 20));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await tester.pump();
+    final slide = tester.widget<AnimatedSlide>(
+      find.ancestor(
+        of: find.byKey(const ValueKey('aarast-quick-action')),
+        matching: find.byType(AnimatedSlide),
+      ),
+    );
+    expect(slide.duration, Duration.zero);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a long tab kept behind does not take the word from the short '
       'tab in front', (tester) async {
     tester.view.physicalSize = const Size(320, 760);

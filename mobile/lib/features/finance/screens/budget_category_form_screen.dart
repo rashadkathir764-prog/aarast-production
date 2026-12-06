@@ -190,7 +190,7 @@ class _BudgetCategoryFormScreenState extends State<BudgetCategoryFormScreen> {
                           amount,
                           currency: currencyLabelAr(currency),
                         )
-                      : 'يكفي رقم تقريبي لنقارنه بميزانيتك، ويمكن تركه فارغًا',
+                      : 'يكفي رقم تقريبي، ويمكن تركه فارغًا',
                   helperColor: over > 0 ? AarastV3Color.danger : null,
                   onChanged: (_) => setState(() => _amountError = null),
                 ),

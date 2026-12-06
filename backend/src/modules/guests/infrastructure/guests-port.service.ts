@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { GuestAttendanceStatus, type Prisma } from '@prisma/client';
+import {
+  GuestAttendanceStatus,
+  GuestInvitationSendStatus,
+  type Prisma,
+} from '@prisma/client';
 import type {
   GuestsPort,
   ImportedGuestInput,
   PlanGuestCounters,
   ReadableGuest,
 } from '../public/guests.port';
+import { sendEvents } from './guest-rsvp.repository';
 import { countPlanGuests } from './guests.repository';
 
 @Injectable()
@@ -34,7 +39,7 @@ export class GuestsPortService implements GuestsPort {
     // summary and the guest's own reply page write and read; the old
     // `status` could say something else (an imported «confirmed» with no
     // reply), and the home counted it.
-    const [total, confirmed, pending, declined, incomplete] = await Promise.all([
+    const [total, confirmed, pending, declined, incomplete, sent] = await Promise.all([
       client.guest.count({ where: base }),
       client.guest.count({ where: { ...base, attendanceStatus: GuestAttendanceStatus.CONFIRMED } }),
       client.guest.count({ where: { ...base, attendanceStatus: GuestAttendanceStatus.PENDING } }),
@@ -42,8 +47,20 @@ export class GuestsPortService implements GuestsPort {
       client.guest.count({
         where: { ...base, OR: [{ phone: null }, { phone: '' }, { name: '' }] },
       }),
+      // D116: who an invitation reached is the send log, as the guest list
+      // reads it (`told`): a send said sent that named an occasion.
+      client.guestInvitationSend.findMany({
+        where: {
+          status: GuestInvitationSendStatus.SENT,
+          guest: { ...base, attendanceStatus: GuestAttendanceStatus.PENDING },
+        },
+        select: { guestId: true, events: true },
+      }),
     ]);
-    return { total, confirmed, pending, declined, incomplete };
+    const told = new Set(
+      sent.filter((row) => sendEvents(row).length > 0).map((row) => row.guestId),
+    );
+    return { total, confirmed, pending, awaitingReply: told.size, declined, incomplete };
   }
 
   async createImportedGuestsInTransaction(

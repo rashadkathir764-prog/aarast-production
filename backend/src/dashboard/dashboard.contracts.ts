@@ -50,6 +50,8 @@ export interface WeddingPlanDashboardSummaryResponse {
   guestCount: number;
   confirmedGuests: number;
   pendingGuests: number;
+  /** D116: of `pendingGuests`, those an invitation reached; the rest have none. */
+  awaitingReplyGuests: number;
   declinedGuests: number;
   incompleteGuestsCount: number;
   providerCount: number;
@@ -121,6 +123,7 @@ export interface WeddingPlanDashboardSummaryResponse {
     total: number;
     confirmed: number;
     pending: number;
+    awaitingReply: number;
     declined: number;
     incompleteGuestsCount: number;
   };

@@ -84,5 +84,59 @@
         "description": "Whose plan: bride or groom."
       }
     }
+  },
+  "homeGuestsNotInvited": "{count} بلا دعوة",
+  "@homeGuestsNotInvited": {
+    "description": "D116: the home's guests tile (features/wedding_plans/widgets/dashboard/aarast_dashboard_tiles.dart) when no guest is waited on and some have no invitation yet. The guests tab's own word; the home called them «لم يردّوا» before (walk fresh_groom, 2026-12-06).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Pending guests no invitation reached."
+      }
+    }
+  },
+  "homeFocusNotInvitedEyebrow": "بلا دعوة",
+  "@homeFocusNotInvitedEyebrow": {
+    "description": "D116: the eyebrow of the home's next step (aarast_dashboard_focus.dart) when the plan's pending guests have no invitation yet."
+  },
+  "homeFocusNotInvitedTitle": "{count, plural, =1{ضيف واحد بلا دعوة} =2{ضيفان بلا دعوة} few{{count} ضيوف بلا دعوة} other{{count} ضيفًا بلا دعوة}}",
+  "@homeFocusNotInvitedTitle": {
+    "description": "D116: the groom's plan's next step title: how many guests have no invitation yet. The bride's guests are women: homeFocusNotInvitedTitleBride.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Pending guests no invitation reached."
+      }
+    }
+  },
+  "homeFocusNotInvitedTitleBride": "{count, plural, =1{ضيفة واحدة بلا دعوة} =2{ضيفتان بلا دعوة} few{{count} ضيفات بلا دعوة} other{{count} ضيفة بلا دعوة}}",
+  "@homeFocusNotInvitedTitleBride": {
+    "description": "D116, D43: the bride's plan's next step title: how many of her guests (women) have no invitation yet.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Pending guests no invitation reached."
+      }
+    }
+  },
+  "homeFocusNotInvitedReason": "{gender, select, female{أرسلي الدعوة ليصلك ردّهن ويصحّ العدد.} other{أرسل الدعوة ليصلك ردّهم ويصحّ العدد.}}",
+  "@homeFocusNotInvitedReason": {
+    "description": "D116: why the next step asks to invite: a reply needs an invitation first. In the plan's voice (the bride's guests are women).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "female for the bride's plan, else male."
+      }
+    }
+  },
+  "homeFocusOpenGuests": "{gender, select, female{افتحي الضيفات} other{افتح الضيوف}}",
+  "@homeFocusOpenGuests": {
+    "description": "The home's next step button that opens the guests tab (aarast_dashboard_focus.dart), in the plan's voice.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "female for the bride's plan, else male."
+      }
+    }
   }
 }

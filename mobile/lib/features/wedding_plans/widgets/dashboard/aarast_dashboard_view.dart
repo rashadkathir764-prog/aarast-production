@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/experience_v3/aarast_v3.dart';
+import '../../../../core/l10n/aarast_text.dart';
 import '../../../../core/utils/app_clock.dart';
 import '../../../../core/utils/arabic_count.dart';
 import '../../../../core/utils/arabic_date_formatter.dart';

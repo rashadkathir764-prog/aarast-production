@@ -59,6 +59,7 @@ class DashboardSummary {
     required this.guestCount,
     required this.confirmedGuests,
     this.pendingGuests = 0,
+    this.awaitingReplyGuests,
     this.declinedGuests = 0,
     this.incompleteGuestsCount = 0,
     required this.providerCount,
@@ -152,6 +153,9 @@ class DashboardSummary {
       pendingGuests:
           _intOrNull(json['pendingGuests']) ??
           _intOrZero(guestSummary['pending']),
+      awaitingReplyGuests:
+          _intOrNull(json['awaitingReplyGuests']) ??
+          _intOrNull(guestSummary['awaitingReply']),
       declinedGuests:
           _intOrNull(json['declinedGuests']) ??
           _intOrZero(guestSummary['declined']),
@@ -271,6 +275,18 @@ class DashboardSummary {
   final int guestCount;
   final int confirmedGuests;
   final int pendingGuests;
+
+  /// D116: of [pendingGuests], those an invitation reached («لم يردّوا»);
+  /// the rest have none yet («بلا دعوة»). Null from an older server, read
+  /// then as [pendingGuests], as before.
+  final int? awaitingReplyGuests;
+
+  /// «لم يردّوا»: who an invitation reached and did not answer.
+  int get guestsAwaitingReply =>
+      (awaitingReplyGuests ?? pendingGuests).clamp(0, pendingGuests);
+
+  /// «بلا دعوة»: the pending guests no invitation reached.
+  int get guestsNotInvited => pendingGuests - guestsAwaitingReply;
   final int declinedGuests;
   final int incompleteGuestsCount;
   final int providerCount;
@@ -345,6 +361,7 @@ class DashboardSummary {
     int? guestCount,
     int? confirmedGuests,
     int? pendingGuests,
+    int? awaitingReplyGuests,
     int? declinedGuests,
     int? incompleteGuestsCount,
   }) {
@@ -365,6 +382,7 @@ class DashboardSummary {
       guestCount: guestCount ?? this.guestCount,
       confirmedGuests: confirmedGuests ?? this.confirmedGuests,
       pendingGuests: pendingGuests ?? this.pendingGuests,
+      awaitingReplyGuests: awaitingReplyGuests ?? this.awaitingReplyGuests,
       declinedGuests: declinedGuests ?? this.declinedGuests,
       incompleteGuestsCount:
           incompleteGuestsCount ?? this.incompleteGuestsCount,

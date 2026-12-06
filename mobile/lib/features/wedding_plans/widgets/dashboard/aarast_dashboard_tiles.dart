@@ -43,9 +43,17 @@ class _JourneyHomeTiles extends StatelessWidget {
             context.accent.primary,
           )
         : null;
-    final guestsNote = s.pendingGuests > 0
+    // D116: «لم يردّوا» is who an invitation reached; a guest none reached
+    // is «بلا دعوة», as the guests tab says (the home called them both «لم
+    // يردّوا», a fresh plan's one uninvited guest too).
+    final guestsNote = s.guestsAwaitingReply > 0
         ? (
-            '${s.pendingGuests} ${context.say('لم يردّوا', 'لم يرددن')}',
+            '${s.guestsAwaitingReply} ${context.say('لم يردّوا', 'لم يرددن')}',
+            context.accent.primary,
+          )
+        : s.guestsNotInvited > 0
+        ? (
+            aarastText.homeGuestsNotInvited(s.guestsNotInvited),
             context.accent.primary,
           )
         : null;

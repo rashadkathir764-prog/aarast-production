@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import {
   BookingStatus,
   GuestAttendanceStatus,
+  GuestInvitationSendStatus,
   NotificationPriority,
   PaymentScheduleStatus,
   PlanProviderLinkStatus,
@@ -230,9 +231,17 @@ test('tasks serves the upcoming tasks, the plan dashboard counters and the dated
 });
 
 test('guests serves the plan dashboard counters, narrowed to a contributor\'s guests', async () => {
-  const { client, calls } = recorder({ 'guest.count': 2 });
+  const { client, calls } = recorder({
+    'guest.count': 2,
+    // D116: guest-1 was told of an occasion; guest-2's send named none.
+    'guestInvitationSend.findMany': [
+      { guestId: 'guest-1', events: [{ planEventId: 'event-1', version: 1 }] },
+      { guestId: 'guest-1', events: [{ planEventId: 'event-1', version: 2 }] },
+      { guestId: 'guest-2', events: [] },
+    ],
+  });
   const counters = await new GuestsPortService().getPlanGuestCounters(client, 'plan-1', ['guest-1']);
-  assert.deepEqual(counters, { total: 2, confirmed: 2, pending: 2, declined: 2, incomplete: 2 });
+  assert.deepEqual(counters, { total: 2, confirmed: 2, pending: 2, awaitingReply: 1, declined: 2, incomplete: 2 });
   const base = { weddingPlanId: 'plan-1', id: { in: ['guest-1'] } };
   assert.deepEqual(calls, [
     ['guest.count', { where: base }],
@@ -242,6 +251,14 @@ test('guests serves the plan dashboard counters, narrowed to a contributor\'s gu
     ['guest.count', { where: { ...base, attendanceStatus: GuestAttendanceStatus.PENDING } }],
     ['guest.count', { where: { ...base, attendanceStatus: GuestAttendanceStatus.DECLINED } }],
     ['guest.count', { where: { ...base, OR: [{ phone: null }, { phone: '' }, { name: '' }] } }],
+    // «لم يردّوا» is who an invitation reached and did not answer (D116).
+    ['guestInvitationSend.findMany', {
+      where: {
+        status: GuestInvitationSendStatus.SENT,
+        guest: { ...base, attendanceStatus: GuestAttendanceStatus.PENDING },
+      },
+      select: { guestId: true, events: true },
+    }],
   ]);
 });
 

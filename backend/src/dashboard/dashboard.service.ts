@@ -279,6 +279,7 @@ export class DashboardService {
       total: guestCount,
       confirmed: confirmedGuests,
       pending: pendingGuests,
+      awaitingReply: awaitingReplyGuests,
       declined: declinedGuests,
       incomplete: incompleteGuestsCount,
     } = guestCounters;
@@ -552,6 +553,7 @@ export class DashboardService {
       guestCount,
       confirmedGuests,
       pendingGuests,
+      awaitingReplyGuests,
       declinedGuests,
       incompleteGuestsCount,
       providerCount,
@@ -637,6 +639,7 @@ export class DashboardService {
         total: guestCount,
         confirmed: confirmedGuests,
         pending: pendingGuests,
+        awaitingReply: awaitingReplyGuests,
         declined: declinedGuests,
         incompleteGuestsCount,
       },

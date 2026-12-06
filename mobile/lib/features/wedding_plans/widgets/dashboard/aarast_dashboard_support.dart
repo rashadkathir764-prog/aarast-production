@@ -12,10 +12,7 @@ class _DashboardTeamStrip extends StatelessWidget {
     final others = summary.otherParticipants;
     final people = others == 0
         // An empty team is an invitation, not a state (Rashad 2026-12-06).
-        ? context.say(
-            'أضف من يساعدك في التجهيز',
-            'أضيفي من يساعدك في التجهيز',
-          )
+        ? context.say('أضف من يساعدك في التجهيز', 'أضيفي من يساعدك في التجهيز')
         : arabicCount(
             others,
             one: 'مشارك واحد',

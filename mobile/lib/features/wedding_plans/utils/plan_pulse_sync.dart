@@ -33,6 +33,7 @@ void publishGuestPlanPulse(
     total: summary.totalGuests,
     confirmed: summary.confirmed,
     pending: summary.pending,
+    awaitingReply: summary.awaitingReply,
     declined: summary.declined,
     incomplete: summary.incompleteGuestsCount,
   );

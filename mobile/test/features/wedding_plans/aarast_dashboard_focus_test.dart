@@ -92,6 +92,27 @@ void main() {
     expect(money.reason, isNot(contains('لديك')));
   });
 
+  // D116 (walk fresh_groom, 2026-12-06): one guest no invitation reached was
+  // «1 لم يردّوا» on the home while the guests tab said «1 بلا دعوة».
+  test('a guest no invitation reached is «بلا دعوة», not waited on', () {
+    final uninvited = resolveDashboardFocus(
+      _summary(pendingGuests: 1, awaitingReply: 0),
+    );
+    expect(uninvited.title, 'ضيف واحد بلا دعوة');
+    expect(uninvited.target, AarastDashboardFocusTarget.guests);
+    expect(uninvited.title, isNot(contains('لم يردّ')));
+
+    final waited = resolveDashboardFocus(
+      _summary(pendingGuests: 5, awaitingReply: 3),
+    );
+    expect(waited.title, '3 ضيوف لم يردّوا');
+
+    // A server that does not count it yet: every pending guest, as before.
+    final older = _summary(pendingGuests: 4);
+    expect(older.guestsAwaitingReply, 4);
+    expect(older.guestsNotInvited, 0);
+  });
+
   test('missing budget remains more important than discovering providers', () {
     final focus = resolveDashboardFocus(
       _summary(hasBudget: false, providerCount: 0, onPhone: true),
@@ -116,6 +137,8 @@ DashboardSummary _summary({
 
   /// The phone plan's agreements with providers (the mahr is never one).
   int? providerAgreements,
+  int pendingGuests = 0,
+  int? awaitingReply,
 }) {
   return DashboardSummary(
     accountBacked: !onPhone,
@@ -131,8 +154,10 @@ DashboardSummary _summary({
     completedTasks: 0,
     overdueTasks: overdueTasks,
     todayTasks: 0,
-    guestCount: incompleteGuests,
+    guestCount: incompleteGuests + pendingGuests,
     confirmedGuests: 0,
+    pendingGuests: pendingGuests,
+    awaitingReplyGuests: awaitingReply,
     incompleteGuestsCount: incompleteGuests,
     providerCount: providerCount,
     budgetItemsCount: budgetItems,

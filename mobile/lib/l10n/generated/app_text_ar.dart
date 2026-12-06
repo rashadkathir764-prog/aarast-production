@@ -154,6 +154,58 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String get homeFocusNotInvitedEyebrow => 'بلا دعوة';
+
+  @override
+  String homeFocusNotInvitedReason(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'أرسلي الدعوة ليصلك ردّهن ويصحّ العدد.',
+      'other': 'أرسل الدعوة ليصلك ردّهم ويصحّ العدد.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String homeFocusNotInvitedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ضيفًا بلا دعوة',
+      few: '$count ضيوف بلا دعوة',
+      two: 'ضيفان بلا دعوة',
+      one: 'ضيف واحد بلا دعوة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeFocusNotInvitedTitleBride(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ضيفة بلا دعوة',
+      few: '$count ضيفات بلا دعوة',
+      two: 'ضيفتان بلا دعوة',
+      one: 'ضيفة واحدة بلا دعوة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeFocusOpenGuests(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'افتحي الضيفات',
+      'other': 'افتح الضيوف',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String homeGuestsNotInvited(int count) {
+    return '$count بلا دعوة';
+  }
+
+  @override
   String get eventMapUrlBehindPin =>
       'الموقع المحدد على الخريطة يصل بدل هذا الرابط.';
 

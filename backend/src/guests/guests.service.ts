@@ -238,6 +238,8 @@ export interface GuestsSummaryResponse {
   pendingGuests: number;
   pending: number;
   waiting: number;
+  /** D116: of `pending`, those an invitation reached. */
+  awaitingReply: number;
   invitedGuests: number;
   missingPhoneCount: number;
   missingNameCount: number;
@@ -844,6 +846,21 @@ export class GuestsService {
         const confirmed = byAttendanceStatus[GuestAttendanceStatus.CONFIRMED];
         const declined = byAttendanceStatus[GuestAttendanceStatus.DECLINED];
         const pending = byAttendanceStatus[GuestAttendanceStatus.PENDING];
+        // D116: of the pending, who an invitation reached (the send log the
+        // guest's `told` reads); the home says «لم يردّوا» of them only.
+        const pendingIds = guests
+          .filter(
+            (guest) =>
+              guest.attendanceStatus === GuestAttendanceStatus.PENDING,
+          )
+          .map((guest) => guest.id);
+        const records =
+          pendingIds.length === 0
+            ? new Map<string, GuestSendRecord>()
+            : await this.sendRecords(tx, pendingIds);
+        const awaitingReply = [...records.values()].filter(
+          (record) => record.told.length > 0,
+        ).length;
         const byEvent =
           guests.length === 0
             ? []
@@ -865,6 +882,7 @@ export class GuestsService {
       pendingGuests: pending,
       pending,
       waiting: pending,
+      awaitingReply,
       invitedGuests: guests.filter(
         (guest) => guest.status === GuestStatus.INVITED,
       ).length,

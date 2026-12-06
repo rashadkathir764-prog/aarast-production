@@ -29,6 +29,11 @@ export interface PlanGuestCounters {
   total: number;
   confirmed: number;
   pending: number;
+  /**
+   * D116: of `pending`, the guests an invitation reached (a send said
+   * sent). The rest are «بلا دعوة»; the home said «لم يردّوا» of them too.
+   */
+  awaitingReply: number;
   declined: number;
   incomplete: number;
 }

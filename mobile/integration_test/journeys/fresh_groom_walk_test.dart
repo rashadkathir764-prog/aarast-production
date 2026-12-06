@@ -250,8 +250,10 @@ void main() {
         await walk.tab('المال');
         await walk.tapText('الملخص', required: false);
         walk.note(walk.visibleTexts().take(24).join(' · '));
-        // D59: what is left on him is the agreement less what he paid.
-        walk.expectSee('المتبقي عليك');
+        // D59: what is left on him is the agreement less what he paid; the
+        // approved card names it «عليك حتى العرس» (D176, D184 (5)).
+        walk.expectSee('عليك حتى العرس');
+        walk.expectSee('2,750,000', why: 'مهر 2,000,000 وباقي القاعة 750,000');
         walk.expectSee('750,000', why: 'الباقي عليه نزل بالدفعة كاملة');
       });
 
@@ -308,10 +310,14 @@ void main() {
               'الرئيسية تعرف الاتفاق والدفعة: مهر 2,000,000 وباقي القاعة 750,000',
         );
         walk.expectSee('متاح منها 4', why: 'الاتفاق نزل من الميزانية (R1)');
-        // The lead says it holds the mahr («منها المهر»), as it does with
-        // the budget holding it (2026-11-18).
-        walk.expectSee('منها المهر', why: 'المجموع يقول إنه مع المهر (D79)');
+        // The home's card is the money summary's hero (D176, D184 (5)); its
+        // «منها المهر» line belonged to the card before it, and is kept only
+        // where the money tab cannot be read.
+        walk.expectSee('عليك حتى العرس', why: 'كرت المال المعتمد في الرئيسية');
         walk.expectNotSee('ابدأ قائمة الضيوف', why: 'أضفنا ضيفًا (R1)');
+        // D116: the guest got no invitation, so nobody is waited on.
+        walk.expectSee('1 بلا دعوة', why: 'الضيف لم تصله دعوة، كما في الضيوف');
+        walk.expectNotSee('لم يردّوا', why: 'لا أحد وصلته دعوة لينتظر ردّه');
       });
 
       await walk.finish();

@@ -1083,6 +1083,10 @@ The dashboard summary powers the mobile Home / Today Center. Existing count and 
 - `currency`: the WeddingPlan currency used by every money figure; clients must
   not hardcode YER.
 - `incompleteGuestsCount`: persisted guests missing basic planning contact/name fields.
+- `awaitingReplyGuests` (and `guestSummary.awaitingReply`): of `pendingGuests`,
+  those an invitation reached (a send marked sent that named an occasion, the
+  guest's `told`, D116). The others have no invitation yet («بلا دعوة»), so
+  the home says «لم يردّوا» of these only.
 - `quoteStatusBreakdown`: `pending`, `offered`, `accepted`, and `rejectedClosed` counts.
 - `acceptedProvidersCount`: stable alias for accepted/active `PlanProviderLink` count.
 - `financialWarnings`: simple computable warnings such as budget exceeded or a payment schedule due soon.

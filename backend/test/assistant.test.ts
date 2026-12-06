@@ -231,7 +231,7 @@ function serviceFor(options: {
     canManageProviders: () => true,
   };
   const ports = {
-    guests: { getPlanGuestCounters: async () => ({ total: 0, confirmed: 0, pending: 0, declined: 0, incomplete: 0 }) },
+    guests: { getPlanGuestCounters: async () => ({ total: 0, confirmed: 0, pending: 0, awaitingReply: 0, declined: 0, incomplete: 0 }) },
     tasks: {
       getPlanTaskDashboard: async () => ({ totalTasks: 0, completedTasks: 0, overdueTasks: 0 }),
       listUpcomingTasks: async () => options.openTasks ?? [],

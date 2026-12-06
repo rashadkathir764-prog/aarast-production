@@ -171,6 +171,42 @@ abstract class AppText {
   /// **'الأشخاص ({count})'**
   String guestsTabPeople(int count);
 
+  /// D116: the eyebrow of the home's next step (aarast_dashboard_focus.dart) when the plan's pending guests have no invitation yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا دعوة'**
+  String get homeFocusNotInvitedEyebrow;
+
+  /// D116: why the next step asks to invite: a reply needs an invitation first. In the plan's voice (the bride's guests are women).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{أرسلي الدعوة ليصلك ردّهن ويصحّ العدد.} other{أرسل الدعوة ليصلك ردّهم ويصحّ العدد.}}'**
+  String homeFocusNotInvitedReason(String gender);
+
+  /// D116: the groom's plan's next step title: how many guests have no invitation yet. The bride's guests are women: homeFocusNotInvitedTitleBride.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ضيف واحد بلا دعوة} =2{ضيفان بلا دعوة} few{{count} ضيوف بلا دعوة} other{{count} ضيفًا بلا دعوة}}'**
+  String homeFocusNotInvitedTitle(int count);
+
+  /// D116, D43: the bride's plan's next step title: how many of her guests (women) have no invitation yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ضيفة واحدة بلا دعوة} =2{ضيفتان بلا دعوة} few{{count} ضيفات بلا دعوة} other{{count} ضيفة بلا دعوة}}'**
+  String homeFocusNotInvitedTitleBride(int count);
+
+  /// The home's next step button that opens the guests tab (aarast_dashboard_focus.dart), in the plan's voice.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{افتحي الضيفات} other{افتح الضيوف}}'**
+  String homeFocusOpenGuests(String gender);
+
+  /// D116: the home's guests tile (features/wedding_plans/widgets/dashboard/aarast_dashboard_tiles.dart) when no guest is waited on and some have no invitation yet. The guests tab's own word; the home called them «لم يردّوا» before (walk fresh_groom, 2026-12-06).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بلا دعوة'**
+  String homeGuestsNotInvited(int count);
+
   /// D181: helper under an occasion's pasted map link once a place is also picked on the map: the picked place is the one the guests receive (D116 keeps the link field).
   ///
   /// In ar, this message translates to:

@@ -343,11 +343,14 @@ class _SideFigure extends StatelessWidget {
   }
 }
 
-/// The 10-high bar split by amount; empty pieces are left out.
+/// The 10-high bar split by amount; empty pieces are left out. Hidden
+/// amounts draw a grey track, as the summary's hero (B12): the split told
+/// what the hidden figures held.
 class _MoneySplitBar extends StatelessWidget {
-  const _MoneySplitBar({required this.pieces});
+  const _MoneySplitBar({required this.pieces, this.hidden = false});
 
   final List<(double, Color)> pieces;
+  final bool hidden;
 
   @override
   Widget build(BuildContext context) {
@@ -362,18 +365,23 @@ class _MoneySplitBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(AarastV3Radius.xs),
         child: SizedBox(
           height: AarastV3Space.x2,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var index = 0; index < shown.length; index++) ...[
-                if (index > 0) const SizedBox(width: AarastV3Space.x1),
-                Expanded(
-                  flex: (shown[index].$1 / total * 1000).round().clamp(1, 1000),
-                  child: ColoredBox(color: shown[index].$2),
+          child: hidden
+              ? const ColoredBox(color: AarastV3Color.line)
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var index = 0; index < shown.length; index++) ...[
+                      if (index > 0) const SizedBox(width: AarastV3Space.x1),
+                      Expanded(
+                        flex: (shown[index].$1 / total * 1000).round().clamp(
+                          1,
+                          1000,
+                        ),
+                        child: ColoredBox(color: shown[index].$2),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-            ],
-          ),
         ),
       ),
     );

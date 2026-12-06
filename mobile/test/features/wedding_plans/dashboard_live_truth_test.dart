@@ -1,3 +1,4 @@
+import 'package:aarast_mobile/core/experience_v3/aarast_v3_foundations.dart';
 import 'package:aarast_mobile/core/utils/keep_currency_on_line.dart';
 import 'package:aarast_mobile/features/wedding_plans/models/dashboard_summary.dart';
 import 'package:aarast_mobile/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart';
@@ -198,6 +199,19 @@ void main() {
     expect(find.text('الميزانية •••••••'), findsOneWidget);
     expect(find.textContaining('دفعت'), findsNothing);
     expect(find.text('500,000\u{00a0}ر.ي'), findsNothing);
+    // B12 (review 2026-12-06): the bar hides its share with the figures, a
+    // grey track as the summary's hero draws; its split told how much of the
+    // budget was used while every figure was hidden.
+    final barColors = tester
+        .widgetList<ColoredBox>(
+          find.descendant(
+            of: find.byKey(const ValueKey('dashboard-money-bar')),
+            matching: find.byType(ColoredBox),
+          ),
+        )
+        .map((box) => box.color)
+        .toList();
+    expect(barColors, [AarastV3Color.line]);
     expect(find.text('500\u00a0ألف\u00a0ر.ي'), findsNothing);
     expect(
       tester

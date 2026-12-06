@@ -465,7 +465,7 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
               if (agreedAny) ...[
                 if (pieces.any((piece) => piece.$1 > 0)) ...[
                   const SizedBox(height: AarastV3Space.x2),
-                  _MoneySplitBar(pieces: pieces),
+                  _MoneySplitBar(pieces: pieces, hidden: amountsHidden),
                 ],
                 const SizedBox(height: AarastV3Space.x2),
                 ExcludeSemantics(

@@ -1,7 +1,8 @@
-"""Draws the Aarast launcher icon and launch image in the teal identity (D0).
+"""Draws the Aarast launcher icon and launch image in the burgundy identity (D180).
 
 The mark is the first letter of the wordmark, a white «ع», with the
-wordmark's saffron dot, on the brand teal.
+wordmark's saffron dot, on the brand burgundy (the adaptive icon's
+background in values/launcher_colors.xml is the same #800020).
 
   python tool/brand/draw_icon.py            # from mobile/
 
@@ -11,7 +12,7 @@ import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-TEAL = (11, 110, 105)       # AarastV3Color.primary 0xFF0B6E69
+BRAND = (128, 0, 32)        # D180 burgundy #800020 (AarastV3Color.primary)
 SAFFRON = (242, 169, 59)    # the wordmark dot
 WHITE = (255, 255, 255)
 
@@ -32,7 +33,7 @@ def _glyph(ch, size):
 def mark(size, bg=True, scale=1.0):
     """The mark on a square of [size] px; [scale] shrinks it inside the square."""
     s = WORK
-    img = Image.new('RGBA', (s, s), TEAL + (255,) if bg else (0, 0, 0, 0))
+    img = Image.new('RGBA', (s, s), BRAND + (255,) if bg else (0, 0, 0, 0))
     ain = _glyph('ع', int(s * 0.62 * scale))
     x = (s - ain.width) // 2 + int(s * 0.035 * scale)
     y = (s - ain.height) // 2
@@ -46,7 +47,7 @@ def mark(size, bg=True, scale=1.0):
 def _save(img, path, opaque=True):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     if opaque:
-        flat = Image.new('RGB', img.size, TEAL)
+        flat = Image.new('RGB', img.size, BRAND)
         flat.paste(img, mask=img.split()[3])
         img = flat
     img.save(path, optimize=True)
@@ -69,7 +70,7 @@ def main():
     # It is also the Android 12 splash icon.
     for folder, px in (('mdpi', 108), ('hdpi', 162), ('xhdpi', 216), ('xxhdpi', 324), ('xxxhdpi', 432)):
         _save(mark(px, bg=False, scale=0.62), os.path.join(RES, 'drawable-' + folder, 'ic_launcher_foreground.png'), opaque=False)
-    # The launch image sits on the teal native splash, so it is the mark alone.
+    # The launch image sits on the native splash, so it is the mark alone.
     for folder, px in (('mdpi', 96), ('hdpi', 144), ('xhdpi', 192), ('xxhdpi', 288), ('xxxhdpi', 384)):
         _save(mark(px, bg=False), os.path.join(RES, 'drawable-' + folder, 'launch_image.png'), opaque=False)
     for name, px in (('LaunchImage.png', 128), ('LaunchImage@2x.png', 256), ('LaunchImage@3x.png', 384)):

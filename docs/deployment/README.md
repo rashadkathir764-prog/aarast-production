@@ -8,7 +8,7 @@ How a release reaches the server: a merge into `main` runs CI; when CI passes, `
 
 One-time setup on rk-server (by Rashad or the person he trusts; the agent cannot write on the server):
 
-1. DNS at the registrar: `aarast-api`, `aarast-admin`, `aarast` and `aarast-media` `.shadowgardn.com` as A records to `81.17.102.27`.
+1. DNS: `aarast-api`, `aarast-admin`, `aarast` and `aarast-media` `.shadowgardn.com` already resolve to `81.17.102.27` (checked 2026-12-07); nothing to change.
 2. Keep the running OpenWA: the containers `aarast-full-staging-openwa-test-release-openwa-1` and `...-openwa-credential-rotator-1`, the folders `/var/lib/aarast-full-staging-openwa-test` and `/var/lib/aarast-staging-test/cutover-625c6569`, and the network `aarast_full_staging_openwa_test_release_transport`. Everything else of the old Aarast copy can go.
 3. `docker network create aarast-monitoring` once (the backend joins it for metrics).
 4. Dokploy → Settings → Registry: `ghcr.io`, the GitHub user name, and a classic token with `read:packages` only.

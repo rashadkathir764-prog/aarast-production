@@ -706,6 +706,42 @@ void main() {
     );
   });
 
+  testWidgets('a21 history at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'a21_history_320_13',
+      const ContributionHistoryScreen(weddingPlanId: _planId),
+      h: 1800,
+      w: 320,
+      text: 1.3,
+      providers: [
+        ChangeNotifierProvider<SharingProvider>.value(
+          value: SharingProvider(_SharingApi(history: true, members: _members)),
+        ),
+        ChangeNotifierProvider<ContributionHistoryProvider>.value(
+          value: ContributionHistoryProvider(
+            _SharingApi(history: true, members: _members),
+          ),
+        ),
+      ],
+    );
+  });
+
+  testWidgets('a11 my plans at 320 and text 1.3', (tester) async {
+    final now = appNow();
+    await _shot(
+      tester,
+      'a11_my_plans_320_13',
+      const MyWeddingPlansScreen(),
+      h: 1300,
+      w: 320,
+      text: 1.3,
+      providers: await planProviders(
+        weddingDate: DateTime(now.year, now.month, now.day + 88),
+      ),
+    );
+  });
+
   testWidgets('a22 history empty', (tester) async {
     await _shot(
       tester,

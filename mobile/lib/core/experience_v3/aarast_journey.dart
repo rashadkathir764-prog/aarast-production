@@ -1243,7 +1243,9 @@ class JourneyEndRow extends StatelessWidget {
   }
 }
 
-/// A row in a white list: icon tile, title, one-line subtitle, trailing.
+/// A row in a white list: icon tile, title, subtitle, trailing. The subtitle
+/// takes a second line only when it needs one: one line cut sentences short
+/// at 320 and text 1.3 («اتفاقك مع أهل العروس، …», 2026-12-06).
 class JourneyListRow extends StatelessWidget {
   const JourneyListRow({
     required this.icon,
@@ -1255,7 +1257,7 @@ class JourneyListRow extends StatelessWidget {
     this.trailingIsAction = false,
     this.onTap,
     this.iconSize = AarastV3Size.mark,
-    this.subtitleMaxLines = 1,
+    this.subtitleMaxLines = 2,
     super.key,
   });
 

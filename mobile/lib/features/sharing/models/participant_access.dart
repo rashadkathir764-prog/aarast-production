@@ -6,7 +6,7 @@ import 'plan_role_permissions.dart';
 /// and the rafd book is not built.
 enum ParticipantPreset {
   helper('HELPER', 'مساعد', 'المهام والضيوف والمزوّدون'),
-  family('FAMILY', 'أهل', 'المهام والضيوف، ويرى المال إن سمحت'),
+  family('FAMILY', 'أهل', 'المهام والضيوف، ويرى المال إن سمحت'),
   viewer('VIEWER', 'مشاهد', 'يرى الخطة، ولا يعدّل شيئًا');
 
   const ParticipantPreset(this.role, this.label, this.description);
@@ -69,8 +69,9 @@ String participantSummary(PlanRolePermissions permissions) {
   ];
   final money = switch (permissions.moneyLevel) {
     MoneyLevel.manage => 'تسجيل في المال',
-    MoneyLevel.view => 'مع المال',
-    MoneyLevel.none => 'بدون المال',
+    // Bound, or «المال» falls alone on a narrow phone.
+    MoneyLevel.view => 'مع المال',
+    MoneyLevel.none => 'بدون المال',
   };
   if (sections.isEmpty) {
     // One name per role: the viewer is «يشوف بس» everywhere («متابعة بس»

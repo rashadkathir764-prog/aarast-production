@@ -374,7 +374,8 @@ class _SharingScreenState extends State<SharingScreen>
     final header = JourneySubHeader(
       title: 'المشاركون',
       subtitle: ready && pending.isNotEmpty
-          ? 'من معك، ومن لم ينضم بعد'
+          // Bound, or «بعد» falls alone on a narrow phone.
+          ? 'من معك، ومن لم ينضم بعد'
           : 'من يساعدك في عرسك',
       onBack: () =>
           context.canPop() ? context.pop() : context.go(AppRouter.more),
@@ -605,7 +606,7 @@ class _SharingScreenState extends State<SharingScreen>
             // start again (`reissueInvite`); «من يوم الدعوة» was untrue.
             ? 'الرابط يعمل 7 أيام من آخر إرسال. '
                   '${context.say('حين ترسل', 'حين ترسلين')} له رابطًا جديدًا، '
-                  'يتوقف القديم.'
+                  'يتوقف القديم.'
             : participantReadingNote(context),
       ),
       JourneySectionTitle(

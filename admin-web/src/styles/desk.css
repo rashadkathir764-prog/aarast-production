@@ -6,13 +6,19 @@
 :root {
   --d-bg: #fdfcf8;
   --d-surface: #ffffff;
-  --d-ink: #2d1a1e;
-  --d-muted: #6f6467;
+  /* D187 (2026-12-06): Rashad's palette, the same roles as the phone's
+     AarastV3Color. Contrast on the ivory: ink 17.5:1, muted 6.9:1, coral on
+     its soft 4.6:1; the card line is decoration, a field's edge stays 3:1. */
+  --d-ink: #241116;
+  --d-muted: #645458;
   --d-faint: #766a6d;
-  --d-line: #eae3dc;
+  --d-line: #e3dad3;
+  /* A field's edge only (WCAG 1.4.11, 3.6:1 on the ivory), the phone's
+     fieldEdge. Cards and dividers keep --d-line. */
+  --d-field-edge: #8e8279;
   --d-brand: var(--brand, #800020);
-  --d-dark: #5a0015;
-  --d-soft: #f2e2e1;
+  --d-dark: #590016;
+  --d-soft: #fbe8ef;
   --d-saffron: #f2a93b;
   --d-saffron-ink: #a9680f;
   --d-saffron-soft: #fcefd8;
@@ -20,9 +26,9 @@
   --d-lilac-soft: #ece6f6;
   --d-sky: #2f6e9e;
   --d-sky-soft: #e0eef8;
-  --d-coral: #d9583b;
-  --d-coral-soft: #fbe5df;
-  --d-green: #2e8a5e;
+  --d-coral: #b8432a;
+  --d-coral-soft: #fce9e4;
+  --d-green: #25774f;
   --d-green-soft: #ddf1e6;
   --d-font: "Tajawal", system-ui, sans-serif;
 }
@@ -313,7 +319,7 @@
   gap: 8px;
   width: 260px;
   padding: 7px 12px;
-  border: 1px solid var(--d-line);
+  border: 1px solid var(--d-field-edge);
   border-radius: 12px;
   background: var(--d-surface);
   color: var(--d-muted);
@@ -462,6 +468,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 12px;
+  border: 1px solid var(--d-line);
   border-radius: 18px;
   background: var(--d-surface);
 }
@@ -507,20 +514,25 @@
 
 .desk-photos--small .desk-photo {
   padding: 0;
+  border-color: transparent;
   background: transparent;
 }
 
 /* -------------------------------------------------------- panels, stats */
 
+/* D180: a white card on the very light ivory needs its hairline, as on the
+   phone (JourneyBox). A card inside a card and the tinted cards do not. */
 .desk-panel {
   padding: 16px;
+  border: 1px solid var(--d-line);
   border-radius: 16px;
   background: var(--d-surface);
 }
 
-.desk-panel--soft { background: var(--d-soft); }
-.desk-panel--coral { background: var(--d-coral-soft); }
-.desk-panel--bg { background: var(--d-bg); }
+.desk-panel .desk-panel:not(.desk-panel--border-coral) { border-color: transparent; }
+.desk-panel--soft { background: var(--d-soft); border-color: transparent; }
+.desk-panel--coral { background: var(--d-coral-soft); border-color: transparent; }
+.desk-panel--bg { background: var(--d-bg); border-color: transparent; }
 .desk-panel--border-coral { border: 2px solid var(--d-coral); }
 .desk-panel--border-teal { border: 2px solid var(--d-brand); }
 .desk-panel--flush { padding: 4px 0; }
@@ -777,7 +789,7 @@
 
 .desk-field-card__editor textarea {
   padding: 8px 10px;
-  border: 1px solid var(--d-line);
+  border: 1px solid var(--d-field-edge);
   border-radius: 10px;
   font: inherit;
   font-size: 14px;
@@ -785,13 +797,6 @@
   resize: vertical;
 }
 
-.desk-fill-page .desk-split__side.desk-split__side--fill {
-  align-self: stretch;
-}
-
-.desk-split__side--fill > .desk-panel {
-  flex: 1;
-}
 
 /* A panel's plain list of two-line rows (a13's plans and reports). */
 .desk-list {
@@ -956,9 +961,8 @@
   align-self: flex-start;
 }
 
-.desk-fill-page .desk-split__main > .desk-panel:last-child {
-  flex: 1;
-}
+/* D187: a card ends where its rows end. Stretched to the frame's bottom, a
+   framed card of four rows was a tall empty box. */
 
 .desk-panel__title {
   margin: 0;
@@ -1192,7 +1196,7 @@
 .desk-field select,
 .desk-field textarea {
   padding: 9px 12px;
-  border: 1px solid var(--d-line);
+  border: 1px solid var(--d-field-edge);
   border-radius: 12px;
   background: #fff;
   font: inherit;

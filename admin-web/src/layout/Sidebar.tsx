@@ -1,5 +1,5 @@
 import { type RefObject } from 'react';
-import { LogOut, X } from 'lucide-react';
+import { KeyRound, LogOut, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../features/auth/api';
 import { hasAdminPermission } from '../features/auth/api';
@@ -112,9 +112,16 @@ export function Sidebar({
             </div>
           );
         })}
-        <Link className="desk-side__link" to="/account/sign-in" onClick={onNavigate}
-          aria-current={pathname === '/account/sign-in' ? 'page' : undefined}>
-          طرق الدخول
+        {/* Every admin's own sign-in methods: no permission, so outside the
+            groups, but drawn like their links (icon, label, active state). */}
+        <Link
+          className={`desk-side__link${pathname === '/account/sign-in' ? ' is-active' : ''}`}
+          to="/account/sign-in"
+          onClick={onNavigate}
+          aria-current={pathname === '/account/sign-in' ? 'page' : undefined}
+        >
+          <KeyRound size={17} strokeWidth={2} aria-hidden="true" />
+          <span className="desk-side__label">طرق الدخول</span>
         </Link>
       </nav>
 

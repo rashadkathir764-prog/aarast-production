@@ -36,6 +36,10 @@ export function AdminMethodsPage() {
   }, []);
 
   const verifyEmail = change?.provider === 'email' && !change.remove;
+  const isConfigured = (provider: AdminMethod) =>
+    provider === 'email' ? available?.email : available?.firebase?.[provider];
+  // A method is listed when the server offers it or the account still holds it.
+  const shown = (provider: AdminMethod) => Boolean(isConfigured(provider) || linked?.[provider]);
   const code = (value: string) => latinDigits(value).replace(/\D/g, '').slice(0, 6);
 
   function select(next: Change | null) {
@@ -90,9 +94,12 @@ export function AdminMethodsPage() {
         {linked && !change && (
           <div className="desk-form">
             <p className="desk-note">الدخول برقم الجوال وكلمة المرور يبقى متاحًا لحسابك.</p>
+            {!methodList.some(provider => shown(provider)) && (
+              <p className="desk-note">لا طريقة دخول أخرى مفعّلة للإدارة الآن. يفعّلها الفريق من إعدادات الخادم.</p>
+            )}
             {methodList.map(provider => {
-              const configured = provider === 'email' ? available?.email : available?.firebase?.[provider];
-              if (!configured && !linked[provider]) return null;
+              const configured = isConfigured(provider);
+              if (!shown(provider)) return null;
               return (
                 <div key={provider} className="desk-form">
                   <strong>{labels[provider]}</strong>

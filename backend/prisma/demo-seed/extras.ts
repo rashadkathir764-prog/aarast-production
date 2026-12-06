@@ -175,20 +175,24 @@ export async function seedNotifications(prisma: PrismaClient): Promise<void> {
   }
 }
 
+// Rows in the shape the audit interceptor writes (admin-audit.interceptor.ts):
+// the route template without the API prefix, and the action «METHOD route»,
+// so the panel's «سجل التدقيق» names each one instead of «إجراء آخر».
 const AUDIT: ReadonlyArray<{
   key: string;
   actor: DemoAccountKey;
   role: AdminRole;
-  action: string;
   route: string;
+  provider: string;
   phase: AdminAuditPhase;
   status: number;
   hours: number;
 }> = [
-  { key: 'a1', actor: 'adminRashad', role: AdminRole.SUPER_ADMIN, action: 'providers.request-changes', route: '/api/v1/admin/providers/:id/review', phase: AdminAuditPhase.SUCCEEDED, status: 200, hours: 3 },
-  { key: 'a2', actor: 'adminNadia', role: AdminRole.OPERATIONS, action: 'providers.verify', route: '/api/v1/admin/providers/:id/verify', phase: AdminAuditPhase.SUCCEEDED, status: 200, hours: 6 },
-  { key: 'a3', actor: 'adminNadia', role: AdminRole.OPERATIONS, action: 'providers.suspend', route: '/api/v1/admin/providers/:id/status', phase: AdminAuditPhase.SUCCEEDED, status: 200, hours: 26 },
-  { key: 'a4', actor: 'adminSara', role: AdminRole.MODERATOR, action: 'providers.suspend', route: '/api/v1/admin/providers/:id/status', phase: AdminAuditPhase.FAILED, status: 403, hours: 27 },
+  { key: 'a1', actor: 'adminRashad', role: AdminRole.SUPER_ADMIN, route: '/admin/providers/:id/request-changes', provider: 'needsChanges', phase: AdminAuditPhase.SUCCEEDED, status: 200, hours: 3 },
+  { key: 'a2', actor: 'adminNadia', role: AdminRole.OPERATIONS, route: '/admin/providers/:id/verify', provider: 'studio', phase: AdminAuditPhase.SUCCEEDED, status: 200, hours: 6 },
+  { key: 'a3', actor: 'adminNadia', role: AdminRole.OPERATIONS, route: '/admin/providers/:id/suspend', provider: 'suspended', phase: AdminAuditPhase.SUCCEEDED, status: 200, hours: 26 },
+  // A moderator may not suspend: the refused attempt is kept too.
+  { key: 'a4', actor: 'adminSara', role: AdminRole.MODERATOR, route: '/admin/providers/:id/suspend', provider: 'suspended', phase: AdminAuditPhase.FAILED, status: 403, hours: 27 },
 ];
 
 export async function seedAdminAudit(prisma: PrismaClient): Promise<void> {
@@ -201,10 +205,10 @@ export async function seedAdminAudit(prisma: PrismaClient): Promise<void> {
       eventId: `demo-audit-${entry.key}`,
       actorUserId: userId(entry.actor),
       actorAdminRole: entry.role,
-      action: entry.action,
-      method: 'POST',
+      action: `PATCH ${entry.route}`,
+      method: 'PATCH',
       route: entry.route,
-      targetId: null,
+      targetId: providerIdOf(entry.provider),
       phase: entry.phase,
       statusCode: entry.status,
       createdAt: hoursAgo(entry.hours),

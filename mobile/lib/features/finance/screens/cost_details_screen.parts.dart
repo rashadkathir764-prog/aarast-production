@@ -185,6 +185,11 @@ class _PaymentTimeline extends StatelessWidget {
   }
 }
 
+/// Below this width (at text 1.0) a payment's amount goes under its words:
+/// beside them, the title broke a word a line. A layout bound, not a
+/// spacing step (D74).
+const _timelineSideBySide = 240.0;
+
 class _TimelineRow extends StatelessWidget {
   const _TimelineRow({required this.entry, required this.currency});
 
@@ -226,38 +231,37 @@ class _TimelineRow extends StatelessWidget {
               mark,
               const SizedBox(width: AarastV3Space.x3),
               // The amount takes what it needs, up to half the row, and the
-              // title the rest (JourneyEndRow).
+              // title the rest (JourneyEndRow). Where that leaves the title
+              // a word a line (320 wide, text 1.3: «آخر دفعة / قبل /
+              // العرس / بأسبوع»), the amount goes under its words instead.
               Expanded(
-                child: JourneyEndRow(
-                  share: JourneyEndRow.amountShare,
-                  start: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        entry.title,
-                        style: JourneyType.of(
-                          JourneyType.lead,
-                          weight: JourneyType.bold,
-                          color: muted
-                              ? AarastV3Color.textFaint
-                              : AarastV3Color.ink,
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final words = Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.title,
+                          style: JourneyType.of(
+                            JourneyType.lead,
+                            weight: JourneyType.bold,
+                            color: muted
+                                ? AarastV3Color.textFaint
+                                : AarastV3Color.ink,
+                          ),
                         ),
-                      ),
-                      Text(
-                        entry.line,
-                        style: JourneyType.of(
-                          JourneyType.small,
-                          color: state == _EntryState.current
-                              ? AarastV3Color.brandAccentStrong
-                              : AarastV3Color.textMuted,
+                        Text(
+                          entry.line,
+                          style: JourneyType.of(
+                            JourneyType.small,
+                            color: state == _EntryState.current
+                                ? AarastV3Color.brandAccentStrong
+                                : AarastV3Color.textMuted,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  end: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: Text(
+                      ],
+                    );
+                    final figure = Text(
                       amount,
                       style: JourneyType.of(
                         JourneyType.lead,
@@ -266,8 +270,31 @@ class _TimelineRow extends StatelessWidget {
                             ? AarastV3Color.textFaint
                             : AarastV3Color.ink,
                       ),
-                    ),
-                  ),
+                    );
+                    final narrow =
+                        box.maxWidth /
+                            MediaQuery.textScalerOf(context).scale(1) <
+                        _timelineSideBySide;
+                    if (narrow) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          words,
+                          const SizedBox(height: AarastV3Space.x1),
+                          figure,
+                        ],
+                      );
+                    }
+                    return JourneyEndRow(
+                      share: JourneyEndRow.amountShare,
+                      start: words,
+                      end: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: figure,
+                      ),
+                    );
+                  },
                 ),
               ),
             ],

@@ -51,10 +51,12 @@ Future<void> _shot(
   String location, {
   _Mode mode = _Mode.full,
   double h = 844,
+  double w = 390,
+  double text = 1,
   bool offline = false,
   Future<void> Function()? act,
 }) async {
-  tester.view.physicalSize = Size(390 * 2, h * 2);
+  tester.view.physicalSize = Size(w * 2, h * 2);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({});
@@ -83,7 +85,10 @@ Future<void> _shot(
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          data: MediaQuery.of(context).copyWith(
+            disableAnimations: true,
+            textScaler: TextScaler.linear(text),
+          ),
           child: child ?? const SizedBox.shrink(),
         ),
       ),
@@ -93,6 +98,7 @@ Future<void> _shot(
   await tester.pump(const Duration(milliseconds: 600));
   if (act != null) await act();
   await tester.pump(const Duration(seconds: 1));
+  expect(tester.takeException(), isNull, reason: name);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('out/$name.png'),
@@ -198,6 +204,27 @@ void main() {
   setUpAll(loadPreviewAppFonts);
 
   testWidgets('m01 overview', (t) => _shot(t, 'm01_overview', _m, h: 1700));
+  // The narrowest phone with large text: nothing cut, nothing crowded.
+  testWidgets(
+    'm01 overview at 320 and text 1.3',
+    (t) => _shot(t, 'm01_overview_320_13', _m, h: 2200, w: 320, text: 1.3),
+  );
+  testWidgets(
+    'm07 budget at 320 and text 1.3',
+    (t) =>
+        _shot(t, 'm07_budget_320_13', '$_m/budget', h: 2200, w: 320, text: 1.3),
+  );
+  testWidgets(
+    'm12 cost detail at 320 and text 1.3',
+    (t) => _shot(
+      t,
+      'm12_cost_detail_320_13',
+      '$_m/costs/cost-hall',
+      h: 2400,
+      w: 320,
+      text: 1.3,
+    ),
+  );
   testWidgets(
     'm02 overview exceeded',
     (t) => _shot(t, 'm02_overview_exceeded', _m, mode: _Mode.exceeded, h: 1100),

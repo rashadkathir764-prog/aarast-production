@@ -4222,9 +4222,13 @@ function assertTrackedPlanningBatch({
   // writes every amount whole (fullMoneyParts, formatFullMoney,
   // fullMoneyFromText, formatMoneyNumber), and its parts class is MoneyParts.
   // money_formatters_test proves the whole figures and the legacy fractions.
+  // Re-pinned (2026-12-06, seen on Rashad's phone): directionalText is an
+  // RTL isolate with its digits an LTR isolate, so an amount in Arabic text
+  // reads «100,000 ر.ي», not «ر.ي 100,000»; the figures are unchanged.
+  // notification_line_test proves the order laid out right to left.
   assert.equal(
     createHash('sha256').update(coreFormatterText).digest('hex'),
-    '775e1516ecba54c0eb554572e4f36f78f18c8a1f433f8a5a4b7c0ce093cf8e69',
+    'e972dfc8eec3c0a9c78909094a60d7ca215ac8f1049127c777b83e26706c5223',
     'Planning batch Core money formatter normalized hash mismatch',
   );
   const restoredFinanceFormatterText = coreFormatterText.replace(
@@ -4235,8 +4239,9 @@ function assertTrackedPlanningBatch({
   assert.equal(
     createHash('sha256').update(restoredFinanceFormatterText).digest('hex'),
     // Re-pinned with the one above (2026-11-18, 2026-11-26, 2026-11-28,
-    // 2026-12-05 D173): the same file, read back under its old name.
-    'f9fe066e370123997c2b1f32e69e15e295760f36381a2bfac65a6d6d5bde1e36',
+    // 2026-12-05 D173, 2026-12-06 the RTL amount): the same file, read back
+    // under its old name.
+    '56c181e3b224cff990aeeae27df7d0343b2cfc0919362fc4df7e468a202c9736',
     'Planning batch original Finance money formatter hash mismatch',
   );
 

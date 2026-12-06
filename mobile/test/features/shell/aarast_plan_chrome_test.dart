@@ -236,6 +236,68 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // Seen on a phone (SM-S938B, 2026-12-06): a sheet opened from a tab is
+  // drawn in the tab's own navigator, under the shell's «+», which covered
+  // «اختاري يومًا» in the postpone sheet. The «+» steps aside while a sheet
+  // is open and comes back when it closes.
+  testWidgets('the «+» steps aside while a sheet from the tab is open', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 760);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: PlanShellChrome(
+          activeIndex: 2,
+          onTabSelected: (_) {},
+          onQuickAdd: () => taps += 1,
+          body: Navigator(
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (context) => Center(
+                child: TextButton(
+                  onPressed: () => showJourneySheet<void>(
+                    context: context,
+                    builder: (_) => const JourneySheetBody(
+                      title: 'إلى متى تؤجلها؟',
+                      children: [SizedBox(height: 300)],
+                    ),
+                  ),
+                  child: const Text('أجّلها'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final fab = find.byKey(const ValueKey('aarast-quick-action'));
+    final shown = tester.getRect(fab);
+    double opacity() => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(of: fab, matching: find.byType(AnimatedOpacity)),
+        )
+        .opacity;
+    expect(opacity(), 1);
+
+    await tester.tap(find.text('أجّلها'));
+    await tester.pumpAndSettle();
+    expect(find.text('إلى متى تؤجلها؟'), findsOneWidget);
+    expect(opacity(), 0);
+    await tester.tapAt(shown.center);
+    expect(taps, 0);
+
+    Navigator.of(tester.element(find.text('إلى متى تؤجلها؟'))).pop();
+    await tester.pumpAndSettle();
+    expect(opacity(), 1);
+    await tester.tap(fab);
+    expect(taps, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('with less motion asked for, the «+» steps aside without a '
       'slide', (tester) async {
     tester.view.physicalSize = const Size(320, 760);

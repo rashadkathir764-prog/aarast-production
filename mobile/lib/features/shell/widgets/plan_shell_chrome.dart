@@ -5,6 +5,7 @@ import '../../../core/experience_v3/aarast_journey.dart';
 import '../../../core/experience_v3/aarast_journey_profile.dart';
 import '../../../core/security/screen_protection.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/aarast_bottom_sheet.dart';
 import 'aarast_plan_chrome.dart';
 import 'plan_quick_add.dart';
 import 'plan_quick_add_sheet.dart';
@@ -183,8 +184,13 @@ class _PlanShellChromeState extends State<PlanShellChrome> {
           ),
         ),
         floatingActionButton: quickAdd != null && !keyboardVisible
-            ? _QuickAddAside(
-                aside: _quickAddAside,
+            ? ValueListenableBuilder<int>(
+                valueListenable: aarastOpenSheets,
+                builder: (context, openSheets, button) => _QuickAddAside(
+                  // A sheet opened from the tab is drawn under the «+».
+                  aside: _quickAddAside || openSheets > 0,
+                  child: button!,
+                ),
                 child: PlanQuickAddButton(
                   color: section.colorOf(context),
                   icon: planQuickAddIconForTab(widget.activeIndex),

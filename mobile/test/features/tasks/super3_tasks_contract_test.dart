@@ -193,6 +193,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // The line opens with the count, alone: two are «مهمتان», not the
+  // «مهمتين» that follows «من» (seen on a phone, 2026-12-06).
+  testWidgets('two tasks this week read «مهمتان خلال أسبوع»', (tester) async {
+    final harness = await _createHarness();
+    for (final title in ['تأكيد القاعة', 'حجز المصور']) {
+      await harness.api.createTask(
+        weddingPlanId: localPlanId,
+        title: title,
+        dueDate: sanaaToday(),
+        taskCategory: 'VENUE',
+        priority: 'HIGH',
+      );
+    }
+
+    await _pumpTasksScreen(tester, harness);
+
+    expect(find.text('مهمتان خلال أسبوع'), findsOneWidget);
+    expect(find.text('مهمتين خلال أسبوع'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'task cards label real participants without contact chip clutter',
     (tester) async {

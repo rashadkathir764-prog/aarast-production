@@ -2920,7 +2920,7 @@ class AppTextAr extends AppText {
     String _temp0 = intl.Intl.selectLogic(category, {
       'VENUE': 'مثلًا: زيارة القاعة قبل الحجز',
       'GUESTS': 'مثلًا: جمع أرقام ضيوف العائلة',
-      'MONEY': 'مثلًا: تحديد المبلغ المتاح لها',
+      'MONEY': 'مثلًا: تحديد أعلى مبلغ ممكن',
       'PROVIDERS': 'مثلًا: سؤال المزوّد عن الأيام المتاحة',
       'ATTIRE': 'مثلًا: أخذ المقاس عند الخياط',
       'PHOTOGRAPHY': 'مثلًا: مشاهدة أعمال المصوّر السابقة',
@@ -2929,6 +2929,20 @@ class AppTextAr extends AppText {
       'DOCUMENTS': 'مثلًا: تصوير البطاقات الشخصية',
       'other': 'خطوة صغيرة واحدة تقرّب إنجاز المهمة',
     });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة خلال أسبوع',
+      many: '$count مهمة خلال أسبوع',
+      few: '$count مهام خلال أسبوع',
+      two: 'مهمتان خلال أسبوع',
+      one: 'مهمة واحدة خلال أسبوع',
+    );
     return '$_temp0';
   }
 }

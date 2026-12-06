@@ -400,6 +400,9 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                   label: task.reminderAt == null
                       ? context.say('ذكّرني في وقت', 'ذكّرني في وقت')
                       : context.say('غيّر التذكير', 'غيّري التذكير'),
+                  // In the plan's colour, as the app's other text actions:
+                  // grey, it read as a note under the facts (2026-12-06).
+                  color: context.accent.primary,
                   onPressed: provider.isSubmitting
                       ? null
                       : () => _pickReminder(provider, task),

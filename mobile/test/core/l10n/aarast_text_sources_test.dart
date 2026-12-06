@@ -78,7 +78,9 @@ const _dataFiles = {
 /// waits on the phone now); its deferred part's words are in money_tab.arb.
 /// 2026-12-06 (D174 B12): the agreement picker's «بقي عليه مبلغ» left; a
 /// hidden remainder keeps its line with the one mark.
-const _literalsLeft = 7107;
+/// 2026-12-06: the tasks tab's «… خلال أسبوع» took its words from
+/// parts/tasks.arb (tasksThisWeek), with «مهمتان» for two.
+const _literalsLeft = 7106;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

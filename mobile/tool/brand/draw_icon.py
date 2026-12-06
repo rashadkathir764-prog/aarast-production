@@ -85,6 +85,8 @@ def main():
     }
     for name, px in ios.items():
         _save(mark(px), os.path.join(IOS, 'AppIcon.appiconset', name))
+    # Google Play's 512×512 store icon: full bleed, Play rounds it itself.
+    _save(mark(512), os.path.join(ROOT, 'test', 'store', 'out', 'icon_512.png'))
     print('icons written')
 
 

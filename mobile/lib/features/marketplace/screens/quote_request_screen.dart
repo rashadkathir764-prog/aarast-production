@@ -345,7 +345,9 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
                       toggleKey: const Key('quote-share-budget'),
                       title:
                           '${context.say('شاركهم', 'شاركيهم')} بندك: '
-                          '${_shownAmount(_amountLabel(budget.allocatedValue, plans, selectedPlanId))}',
+                          // The figure is one piece: «ر.ي» fell alone on
+                          // the next line at 320 and text 1.3.
+                          '${_shownAmount(_amountLabel(budget.allocatedValue, plans, selectedPlanId)).replaceAll(' ', ' ')}',
                       subtitle: 'يساعدهم أن يقدّموا لك عرضًا ضمن بندك',
                       value: _shareBudget,
                       onChanged: (value) {

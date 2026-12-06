@@ -303,10 +303,11 @@ class _SoftAction extends StatelessWidget {
         borderRadius: BorderRadius.circular(AarastV3Radius.control),
         child: Padding(
           padding: AarastV3Density.chipInsets,
+          // It wraps, never cut: «افتح العرض» read «افتح الـ…» at 320 and
+          // text 1.3 (D118: an action's words wrap at a row's end).
           child: Text(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: JourneyType.of(
               JourneyType.body,
               weight: JourneyType.bold,

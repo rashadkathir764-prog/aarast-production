@@ -785,9 +785,11 @@ Future<void> _shot(
   Widget home,
   List<SingleChildWidget> providers, {
   double h = 844,
+  double w = 390,
+  double text = 1,
   Future<void> Function()? act,
 }) async {
-  tester.view.physicalSize = Size(390 * 2, h * 2);
+  tester.view.physicalSize = Size(w * 2, h * 2);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -803,7 +805,10 @@ Future<void> _shot(
         // and widgets sized from it (the board's «محجوز» tag) collapse.
         home: Builder(
           builder: (context) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            data: MediaQuery.of(context).copyWith(
+              disableAnimations: true,
+              textScaler: TextScaler.linear(text),
+            ),
             child: home,
           ),
         ),
@@ -814,6 +819,7 @@ Future<void> _shot(
   await tester.pump(const Duration(milliseconds: 600));
   if (act != null) await act();
   await tester.pump(const Duration(seconds: 1));
+  expect(tester.takeException(), isNull, reason: name);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('out/$name.png'),
@@ -1245,6 +1251,47 @@ void main() {
       const ConversationListView(),
       await _session(m, chatEmpty: true),
       h: 844,
+    );
+  });
+
+  // The narrowest phone with large text: nothing cut, nothing crowded.
+  testWidgets('quote request at 320 and text 1.3', (tester) async {
+    final m = _Market(list: _allProviders);
+    await _shot(
+      tester,
+      'quote_form_320_13',
+      const QuoteRequestScreen(providerId: 'p-afrah'),
+      await _session(m),
+      h: 1400,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
+  testWidgets('board at 320 and text 1.3', (tester) async {
+    final m = _Market(list: _allProviders, quotes: [_received()]);
+    await _shot(
+      tester,
+      'board_320_13',
+      _market,
+      await _session(m),
+      h: 1500,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
+  testWidgets('chat thread at 320 and text 1.3', (tester) async {
+    final m = _Market();
+    final providers = await _session(m);
+    await _shot(
+      tester,
+      'chat_320_13',
+      const _ChatHost(),
+      providers,
+      h: 1000,
+      w: 320,
+      text: 1.3,
     );
   });
 

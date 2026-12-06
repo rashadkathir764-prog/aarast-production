@@ -48,7 +48,7 @@ void main() {
     expect(find.text('الخميس 21 يناير'), findsOneWidget);
     expect(find.text('صنعاء'), findsOneWidget);
     expect(find.text('كلمة لهم (اختياري)'), findsOneWidget);
-    expect(find.text('شاركهم بندك: 500,000 ر.ي'), findsOneWidget);
+    expect(find.text('شاركهم بندك: 500,000 ر.ي'), findsOneWidget);
     // B-08 (D50, replacing C46): the phone has its own switch, and B-04
     // ends an unanswered request after seven days, as f07 draws them.
     expect(find.text('شاركهم رقمك'), findsOneWidget);

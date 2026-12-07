@@ -127,7 +127,7 @@ try {
     "--dart-define=SENTRY_RELEASE=$releaseId" `
     "--dart-define=AARAST_BUILD_COMMIT=$releaseSha"
   if ($LASTEXITCODE -ne 0) { throw "flutter build appbundle failed ($LASTEXITCODE)." }
-  if (-not (Test-Path $obfuscationMap)) { throw "No obfuscation map at $obfuscationMap: crashes of this build would be unreadable." }
+  if (-not (Test-Path $obfuscationMap)) { throw "No obfuscation map at ${obfuscationMap}: crashes of this build would be unreadable." }
   dart run sentry_dart_plugin "--sentry-define=symbols_path=$symbols" "--sentry-define=dart_symbol_map_path=$obfuscationMap"
   if ($LASTEXITCODE -ne 0) { throw "Sentry symbols upload failed ($LASTEXITCODE): crashes of this build would be unreadable." }
 

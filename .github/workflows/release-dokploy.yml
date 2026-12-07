@@ -18,10 +18,14 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  # A retry from main's head (Actions > Release to Dokploy > Run workflow);
+  # it runs only when CI passed on that very commit.
+  workflow_dispatch:
 
 permissions:
   contents: write
   packages: write
+  actions: read
 
 concurrency:
   group: release-dokploy
@@ -30,17 +34,24 @@ concurrency:
 jobs:
   release:
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main'
+      github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     env:
-      SHA: ${{ github.event.workflow_run.head_sha }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       API_BASE_URL: https://aarast-api.shadowgardn.com
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Only a commit that CI passed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$SHA" --status success --json databaseId --jq length)
+          [ "$passed" -ge 1 ] || { echo "CI has not passed for $SHA" >&2; exit 1; }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22

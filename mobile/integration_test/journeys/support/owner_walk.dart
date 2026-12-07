@@ -449,10 +449,16 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
         find.descendant(of: mahr, matching: find.text('المهر')),
         findsOneWidget,
       );
-      expect(
-        find.descendant(of: mahr, matching: find.textContaining(mahrRestDay)),
-        findsOneWidget,
-      );
+      // The payments list shows the day as a badge: the day and the month
+      // are two texts («28» over «ديسمبر»), not one «28 ديسمبر».
+      final dayMonth = mahrRestDay.split(' ');
+      for (final part in dayMonth) {
+        expect(
+          find.descendant(of: mahr, matching: find.text(part)),
+          findsOneWidget,
+          reason: 'موعد باقي المهر $mahrRestDay',
+        );
+      }
       expect(
         find.descendant(of: mahr, matching: find.textContaining('1,000,000')),
         findsOneWidget,

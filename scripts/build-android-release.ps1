@@ -103,9 +103,14 @@ try {
   # beside it, and names are obfuscated. That folder is what Sentry reads
   # a crash with, so it is uploaded right after the build.
   $symbols = Join-Path $mobile "build\app\outputs\symbols\$buildName+$buildNumber"
+  # The obfuscation map turns the obfuscated Dart names of a crash back into
+  # the code's own; without it Sentry shows the obfuscated ones.
+  $obfuscationMap = Join-Path $symbols 'obfuscation-map.json'
+  New-Item -ItemType Directory -Force -Path $symbols | Out-Null
   flutter build appbundle --release @optionalDefines `
     --obfuscate `
     "--split-debug-info=$symbols" `
+    "--extra-gen-snapshot-options=--save-obfuscation-map=$obfuscationMap" `
     --build-name=$buildName `
     --build-number=$buildNumber `
     "--dart-define=AARAST_API_BASE_URL=$($env:AARAST_API_BASE_URL)" `
@@ -122,7 +127,8 @@ try {
     "--dart-define=SENTRY_RELEASE=$releaseId" `
     "--dart-define=AARAST_BUILD_COMMIT=$releaseSha"
   if ($LASTEXITCODE -ne 0) { throw "flutter build appbundle failed ($LASTEXITCODE)." }
-  dart run sentry_dart_plugin "--sentry-define=symbols_path=$symbols"
+  if (-not (Test-Path $obfuscationMap)) { throw "No obfuscation map at $obfuscationMap: crashes of this build would be unreadable." }
+  dart run sentry_dart_plugin "--sentry-define=symbols_path=$symbols" "--sentry-define=dart_symbol_map_path=$obfuscationMap"
   if ($LASTEXITCODE -ne 0) { throw "Sentry symbols upload failed ($LASTEXITCODE): crashes of this build would be unreadable." }
 
   $bundle = Join-Path $mobile 'build\app\outputs\bundle\release\app-release.aab'

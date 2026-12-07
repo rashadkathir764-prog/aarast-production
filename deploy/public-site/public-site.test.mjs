@@ -203,9 +203,16 @@ assert.match(nginx, /invite-preview\.png[\s\S]*?max-age=86400/);
 assert.doesNotMatch(nginx, /invite-preview\.png[\s\S]*?immutable/);
 assert.equal(assetLinks[0].target.namespace, "android_app");
 assert.equal(assetLinks[0].target.package_name, "com.aarast.aarast_mobile");
-assert.match(
-  assetLinks[0].target.sha256_cert_fingerprints[0],
-  /^(?:[A-F0-9]{2}:){31}[A-F0-9]{2}$/,
+for (const fingerprint of assetLinks[0].target.sha256_cert_fingerprints) {
+  assert.match(fingerprint, /^(?:[A-F0-9]{2}:){31}[A-F0-9]{2}$/);
+}
+// Play App Signing re-signs store installs with Google's key; without it
+// links open the browser instead of the app installed from Play.
+assert.ok(
+  assetLinks[0].target.sha256_cert_fingerprints.includes(
+    "BD:E2:9F:ED:43:44:89:98:BE:C3:B5:6D:EB:F5:64:E5:BC:B9:3C:17:29:B5:08:19:2B:F2:C5:CE:A0:34:B8:9A",
+  ),
+  "assetlinks.json must carry the Play app signing key.",
 );
 
 assert.match(inviteHtml, /<html lang="ar" dir="rtl">/);

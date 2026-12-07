@@ -48,7 +48,6 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Only a commit that CI passed
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$SHA" --status success --json databaseId --jq length)
           [ "$passed" -ge 1 ] || { echo "CI has not passed for $SHA" >&2; exit 1; }
@@ -89,31 +88,38 @@ jobs:
       - name: Push to ghcr.io and record each digest
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           owner=$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
-          # The server code is private: a package that is (or became) public
-          # stops the release before and after each push. A public package
-          # cannot be made private again; its owner deletes it in the browser.
-          visibility() {
-            gh api "users/${owner}/packages/container/$1" --jq .visibility 2>/dev/null || echo absent
+          # The server code is private: a package anyone can read stops the
+          # release before and after each push. A public package cannot be
+          # made private again; its owner deletes it in the browser. Checked
+          # as an anonymous reader would see it, so no package permission is
+          # needed. The first names (aarast-backend...) were made public once
+          # and are not used again.
+          readable_by_anyone() {
+            token=$(curl -fsS "https://ghcr.io/token?scope=repository:${owner}/$1:pull" | jq -r '.token // empty') || return 1
+            [ -n "$token" ] || return 1
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${token}" "https://ghcr.io/v2/${owner}/$1/tags/list")
+            [ "$code" = 200 ]
           }
-          for image in aarast-backend aarast-admin-web aarast-public-site; do
-            if [ "$(visibility "$image")" = public ]; then
-              echo "ghcr.io/${owner}/${image} is PUBLIC: delete it in the package settings, then run again." >&2
+          images="BACKEND:aarast-backend:aarast-api ADMIN_WEB:aarast-admin-web:aarast-admin PUBLIC_SITE:aarast-public-site:aarast-site"
+          for triple in $images; do
+            package=${triple##*:}
+            if readable_by_anyone "$package"; then
+              echo "ghcr.io/${owner}/${package} is PUBLIC: delete it in the package settings, then run again." >&2
               exit 1
             fi
           done
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
           release="${RUNNER_TEMP}/release.env"
           printf 'AARAST_GIT_REVISION=%s\n' "$SHA" > "$release"
-          for pair in BACKEND:aarast-backend ADMIN_WEB:aarast-admin-web PUBLIC_SITE:aarast-public-site; do
-            key=${pair%%:*}; image=${pair#*:}
-            remote="ghcr.io/${owner}/${image}"
+          for triple in $images; do
+            key=${triple%%:*}; rest=${triple#*:}; image=${rest%%:*}; package=${rest#*:}
+            remote="ghcr.io/${owner}/${package}"
             docker tag "${image}:${SHA}" "${remote}:${SHA}"
             docker push "${remote}:${SHA}"
-            if [ "$(visibility "$image")" != private ]; then
-              echo "${remote} is not private after the push: release stopped, nothing deployed." >&2
+            if readable_by_anyone "$package"; then
+              echo "${remote} is readable by anyone after the push: release stopped, nothing deployed." >&2
               exit 1
             fi
             digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${remote}:${SHA}" | grep "^${remote}@sha256:" | head -1)

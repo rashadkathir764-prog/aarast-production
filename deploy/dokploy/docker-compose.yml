@@ -89,19 +89,24 @@ services:
       - aarast_internal
 
   media:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    # D193: MinIO withdrew its images (Docker Hub, quay.io) and binaries
+    # (dl.min.io answers 410) in 2025. Bitnami's frozen build of the same
+    # MinIO, pinned by digest; it runs as uid 1001 with no curl, so the data
+    # sits in its own directory (a new volume takes that owner) and the health
+    # check speaks HTTP through bash. Checked with deploy/media/init.sh.
+    image: bitnamilegacy/minio:2025.7.23@sha256:8935e75fa5d11295c17171e4aa49efe390a1193cd7f12e4d21b92af9ffef09d7
     container_name: aarast-media-prod
     restart: unless-stopped
-    command: server /data
+    entrypoint: ["/opt/bitnami/minio/bin/minio", "server", "/bitnami/minio/data"]
     environment:
       MINIO_ROOT_USER: ${AARAST_MEDIA_ROOT_USER:?AARAST_MEDIA_ROOT_USER is required}
       MINIO_ROOT_PASSWORD: ${AARAST_MEDIA_ROOT_PASSWORD:?AARAST_MEDIA_ROOT_PASSWORD is required}
     volumes:
-      - aarast_media_data:/data
+      - aarast_media_data:/bitnami/minio/data
     expose:
       - "9000"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /minio/health/live HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
       interval: 10s
       timeout: 5s
       retries: 20
@@ -126,7 +131,7 @@ services:
       - dokploy_network
 
   media-init:
-    image: minio/mc:RELEASE.2025-07-21T05-28-08Z@sha256:fb8f773eac8ef9d6da0486d5dec2f42f219358bcb8de579d1623d518c9ebd4cc
+    image: bitnamilegacy/minio-client:2025.7.21@sha256:1a2f12802dc75668aded6de1b7b53d67518ac2a7df823760d9f935235fb3d948
     container_name: aarast-media-init-prod
     depends_on:
       media:

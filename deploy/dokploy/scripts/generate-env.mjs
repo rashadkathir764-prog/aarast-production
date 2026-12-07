@@ -49,7 +49,9 @@ const generated = {
   AARAST_MEDIA_ROOT_USER: `aarast-root-${alphanumeric(8).toLowerCase()}`,
   AARAST_MEDIA_ROOT_PASSWORD: secret(),
   AARAST_MEDIA_ACCESS_KEY_ID: alphanumeric(20),
-  AARAST_MEDIA_SECRET_ACCESS_KEY: secret(),
+  // MinIO takes a service-account secret of 8 to 40 characters
+  // (deploy/media/init.sh refuses a longer one): 20 bytes, 40 hex.
+  AARAST_MEDIA_SECRET_ACCESS_KEY: secret(20),
 };
 
 const example = readFileSync(resolve(repository, "deploy/dokploy/.env.example"), "utf8");
@@ -69,7 +71,13 @@ values.set("AARAST_DB_MIGRATOR_DATABASE_URL",
 values.set("AARAST_DB_RUNTIME_DATABASE_URL",
   databaseUrl(values.get("AARAST_DB_RUNTIME_USER"), values.get("AARAST_DB_RUNTIME_PASSWORD")));
 
-const placeholders = [...values].filter(([, value]) => /replace|change-?me/i.test(value));
+// The same limits deploy/media/init.sh enforces before MinIO sees them.
+if (values.get("AARAST_MEDIA_ACCESS_KEY_ID").length > 20 ||
+    values.get("AARAST_MEDIA_SECRET_ACCESS_KEY").length > 40) {
+  throw new Error("media service-account credentials exceed MinIO's limits");
+}
+
+const placeholders =[...values].filter(([, value]) => /replace|change-?me/i.test(value));
 if (placeholders.length > 0) {
   throw new Error(`placeholders left: ${placeholders.map(([name]) => name).join(", ")}`);
 }

@@ -1,0 +1,22 @@
+✖ Aarast sends an invite through only the hardened transient OpenWA route (7.1639ms)
+✔ invite delivery maps explicit OpenWA outcomes without false success (2.443ms)
+✔ invite delivery records an unexpected failure without logging private fields (0.5784ms)
+✔ invite delivery records a bounded not-attempted outcome without private labels (0.1984ms)
+✔ an invite past the day's message budget is not sent and reads as not sent (RA-BE-34) (0.6497ms)
+✖ invite delivery delegates the exact phone and message to the Identity port (0.913ms)
+✔ invite delivery returns before token rendering and the port when delivery is unavailable (0.129ms)
+✖ invite message is private, in one neutral Yemeni voice, and rejects an unsafe public origin (RA-BE-156, RA-OP-33) (0.3774ms)
+✖ the invite names only a clean first name and plan title, never a link someone typed in (0.2613ms)
+✔ invite OTP is sent only when the bearer token and canonical phone match (1.1139ms)
+✔ invite deletion during OTP issuance returns the private not-found contract (0.3313ms)
+✔ invite OTP verification stays bound to the exact private token (0.1632ms)
+✔ accepted invite OTP is limited to legacy accounts missing a real app password (0.3735ms)
+✔ invite OTP never dispatches for declined, cancelled, or expired links (0.2956ms)
+ℹ tests 14
+ℹ pass 10
+ℹ fail 4
+✖ failing tests:
+✖ Aarast sends an invite through only the hardened transient OpenWA route (7.1639ms)
+✖ invite delivery delegates the exact phone and message to the Identity port (0.913ms)
+✖ invite message is private, in one neutral Yemeni voice, and rejects an unsafe public origin (RA-BE-156, RA-OP-33) (0.3774ms)
+✖ the invite names only a clean first name and plan title, never a link someone typed in (0.2613ms)

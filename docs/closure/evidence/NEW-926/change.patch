@@ -1,0 +1,93 @@
+diff --git a/backend/test/money-funding-reminders-push.test.ts b/backend/test/money-funding-reminders-push.test.ts
+index 27b9e341..58cc17c3 100644
+--- a/backend/test/money-funding-reminders-push.test.ts
++++ b/backend/test/money-funding-reminders-push.test.ts
+@@ -129 +129 @@ async function scan(input: {
+-    status: "PLANNING",
++    status: "ARCHIVED",
+@@ -314,0 +315,14 @@ test("RA-BE-187, RA-BE-188: the hourly scan reminds money and promised money, an
++test("PROBE-926-B: an ARCHIVED plan still gets the promised-money and loan reminders", async () => {
++  const { created } = await scan({
++    paymentRemindersEnabled: true,
++    fundingSources: sources(),
++  });
++  const owner = created.filter((row) => row.userId === "owner-1");
++  const sent = owner.map((row) => `${row.type}:${row.entityId}`).sort();
++  console.log("PROBE-926-B plan status ARCHIVED, owner reminders:", JSON.stringify(sent));
++  assert.ok(sent.includes(`${NotificationType.FUNDING_EXPECTED}:gift`));
++  assert.ok(sent.includes(`${NotificationType.FUNDING_EXPECTED}:mahr-rest`));
++  assert.ok(sent.includes(`${NotificationType.LOAN_REPAYMENT_DUE_SOON}:repayment-1`));
++  assert.equal(sent.includes(`${NotificationType.BUDGET_CATEGORY_EXCEEDED}:category-1`), false);
++});
++
+diff --git a/backend/test/probe-926-b-update.test.ts b/backend/test/probe-926-b-update.test.ts
+new file mode 100644
+index 00000000..68f98cc9
+--- /dev/null
++++ b/backend/test/probe-926-b-update.test.ts
+@@ -0,0 +1,65 @@
++import "reflect-metadata";
++
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { FundingSourceKind, FundingSourceStatus, Prisma } from "@prisma/client";
++import { FundingSourcesService } from "../src/money/funding-sources.service";
++import { PermissionService } from "../src/modules/collaboration/internal/permission.service";
++
++// PROBE-926-B: the owner of an ARCHIVED plan marks a promised source received
++// through the real FundingSourcesService.update and the real
++// PermissionService.assertMoneyManageableInTransaction. Only the plan context
++// and the database rows are stubbed.
++
++const owner = { id: "owner-1" } as any;
++const archived = {
++  isOwner: true,
++  plan: { id: "plan-1", status: "ARCHIVED", ownerUserId: "owner-1" },
++  sharedMember: null,
++};
++
++test("PROBE-926-B: marking promised money received in an archived plan is refused", async () => {
++  const row = {
++    id: "source-1",
++    weddingPlanId: "plan-1",
++    kind: FundingSourceKind.FAMILY_SUPPORT,
++    sourceName: "probe",
++    sourcePhone: null,
++    contributorName: null,
++    amount: new Prisma.Decimal("1000"),
++    status: FundingSourceStatus.PLEDGED,
++    receivedAt: null,
++    expectedAt: new Date(),
++    note: null,
++    createdAt: new Date(),
++    updatedAt: new Date(),
++    repayments: [],
++  };
++  const tx: any = {
++    $queryRaw: async () => [{ id: "source-1" }],
++    fundingSource: {
++      findUnique: async () => row,
++      findUniqueOrThrow: async () => row,
++      update: async () => {
++        throw new Error("PROBE: the write must not be reached");
++      },
++    },
++  };
++  const prisma: any = { $transaction: async (work: any) => work(tx) };
++  const permissions = Object.create(PermissionService.prototype) as any;
++  permissions.getLockedPlanAccessContext = async () => archived;
++  permissions.canManageMoney = () => true;
++  const funding = new FundingSourcesService(prisma, permissions);
++
++  let code: string | undefined;
++  let status: number | undefined;
++  try {
++    await funding.update(owner, "source-1", { status: FundingSourceStatus.RECEIVED });
++  } catch (error: any) {
++    code = error.getResponse?.().code;
++    status = error.getStatus?.();
++  }
++  console.log("PROBE-926-B update refused:", JSON.stringify({ status, code }));
++  assert.equal(code, "PLAN_ARCHIVED_READ_ONLY");
++  assert.equal(status, 409);
++});

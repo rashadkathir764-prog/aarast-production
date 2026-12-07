@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,6 +38,7 @@ import 'core/session/session_teardown_coordinator.dart';
 import 'core/storage/auth_storage.dart';
 import 'core/storage/token_vault.dart';
 import 'core/storage/sensitive_value_vault.dart';
+import 'core/startup/startup_failure_app.dart';
 import 'features/account_contexts/account_contexts_api.dart'
     show AccountContextsApi, AccountContextController;
 import 'features/auth/auth_api.dart' show AuthController, AuthRepository;
@@ -64,7 +64,11 @@ import 'features/onboarding/onboarding_api.dart'
         YemenAdministrativeApi,
         YemenAdministrativeProvider;
 import 'features/provider_portal/provider_portal_api.dart'
-    show ProviderDashboardProvider, ProviderOfferQueue;
+    show
+        ProviderDashboardProvider,
+        ProviderOfferQueue,
+        ProviderOwnBookingsApi,
+        ProviderOwnBookingsProvider;
 import 'features/settings/settings_api.dart' show SettingsApi, SettingsProvider;
 import 'features/sharing/sharing_api.dart'
     show
@@ -82,8 +86,6 @@ import 'features/wedding_plans/wedding_plans_api.dart'
         PlanReadViewProvider,
         WeddingPlansApi,
         WeddingPlansProvider;
-import 'core/experience_v3/aarast_journey.dart';
-import 'core/experience_v3/aarast_v3_foundations.dart';
 
 Future<void> main() async {
   const observability = ObservabilityConfig.fromEnvironment();
@@ -179,7 +181,35 @@ Future<void> _bootstrapApplication(ObservabilityConfig observability) async {
     category: AppLogCategory.session,
     name: 'session_storage_initialization_started',
   );
-  await authStorage.initialize();
+  try {
+    await authStorage.initialize();
+  } on Object catch (error, stackTrace) {
+    // RA-MO-97: the secure store cannot be read (a restored or moved phone,
+    // a reset keystore). Not a dead end: try again, or start over on this
+    // phone after being told what is lost.
+    logger.log(
+      level: AppLogLevel.fatal,
+      category: AppLogCategory.session,
+      name: 'session_storage_initialization_failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    runApp(
+      StartupFailureApp(
+        onRetry: () => _bootstrapApplication(observability),
+        onReset: () async {
+          try {
+            await SecureTokenVault.eraseAll();
+            await SecureSensitiveValueVault.eraseAll();
+          } on Object {
+            // Erasing may fail as reading did; starting again says so.
+          }
+          await _bootstrapApplication(observability);
+        },
+      ),
+    );
+    return;
+  }
   logger.log(
     level: AppLogLevel.info,
     category: AppLogCategory.session,
@@ -234,7 +264,12 @@ Future<void> _bootstrapApplication(ObservabilityConfig observability) async {
       error: error,
       stackTrace: stackTrace,
     );
-    runApp(const _SecureOfflineStorageFailureApp());
+    // RA-MO-97: a database that cannot be read with its key starts over by
+    // itself (MOB-02); what fails here (a full disk, a locked file) may
+    // pass on a second try.
+    runApp(
+      StartupFailureApp(onRetry: () => _bootstrapApplication(observability)),
+    );
     return;
   }
   final chatOutbox = await chatOutboxOpening;
@@ -318,7 +353,10 @@ Future<void> _bootstrapApplication(ObservabilityConfig observability) async {
         mahrTotal: draft.mahr?.total,
         mahrSettled: draft.mahr?.settled,
         mahrDueDate: draft.mahr?.remainingDueDate,
+        mahrDeferred: draft.mahr?.deferredAmount,
+        mahrDeferredDueDate: draft.mahr?.deferredDueDate,
         budgetIncludesMahr: draft.budgetIncludesMahr,
+        weddingDate: draft.weddingDate,
       );
     },
   );
@@ -482,53 +520,6 @@ Future<String> _readOrCreateObservabilitySalt(
   return generated;
 }
 
-class _SecureOfflineStorageFailureApp extends StatelessWidget {
-  const _SecureOfflineStorageFailureApp();
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: Padding(
-                padding: EdgeInsets.all(AarastV3Space.x8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(LucideIcons.shieldCheck, size: AarastV3Icon.hero),
-                    SizedBox(height: AarastV3Space.x5),
-                    Text(
-                      'لم نتمكن من فتح التطبيق بأمان',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: JourneyType.pageTitle,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    SizedBox(height: AarastV3Space.x3),
-                    Text(
-                      'لم نحفظ شيئًا بلا حماية. أغلق التطبيق وافتحه مجددًا، وتأكد أن قفل الشاشة مفعّل في الجوال.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: JourneyType.lead,
-                        height: AarastV3Line.reading,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _AarastSessionProviders extends StatelessWidget {
   const _AarastSessionProviders({
     required this.apiClient,
@@ -618,6 +609,12 @@ class _AarastSessionProviders extends StatelessWidget {
                 )),
           ),
           ChangeNotifierProvider(create: (_) => SettingsProvider(settingsApi)),
+          // D189: the provider's bookings taken outside Aarast.
+          ChangeNotifierProvider(
+            create: (_) => ProviderOwnBookingsProvider(
+              ProviderOwnBookingsApi(apiClient, offline: offlineSyncService),
+            ),
+          ),
           // V1 checklist 4.15: the account's optional app lock code.
           ChangeNotifierProvider(
             create: (_) => AppLockController(

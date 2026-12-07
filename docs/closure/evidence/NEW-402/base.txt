@@ -1,0 +1,2 @@
+base=05b3ca83c971e92d7b63d78769df9ad6a2433d62
+read from: line 1 of command.txt in this folder ("base commit 05b3ca83c", the short form of the same commit)

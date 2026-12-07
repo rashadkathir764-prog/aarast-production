@@ -1,0 +1,13 @@
+=== node scripts/docs-verify.mjs
+! [warn] docs\backend\README.md — Snapshot date 2026-08-31 is 91 days old (> 45).
+! [warn] docs\deployment\OPENWA_OTP_MVP.md — Snapshot date 2026-08-11 is 111 days old (> 45).
+! [warn] docs\deployment\PLAY_DATA_SAFETY.md — Snapshot date 2026-08-11 is 111 days old (> 45).
+! [warn] docs\deployment\STORE_LISTING.md — Snapshot date 2026-08-11 is 111 days old (> 45).
+! [warn] docs\deployment\STORE_RELEASE.md — Snapshot date 2026-08-11 is 111 days old (> 45).
+! [warn] docs\frontend\MOBILE.md — Snapshot date 2026-08-11 is 111 days old (> 45).
+! [warn] docs\frontend\MOBILE_ARCHITECTURE.md — Snapshot date 2026-08-11 is 111 days old (> 45).
+! [warn] docs\frontend\README.md — Snapshot date 2026-08-31 is 91 days old (> 45).
+! [warn] docs\qa\MOBILE_QA.md — Snapshot date 2026-08-11 is 111 days old (> 45).
+
+OK — errors=0 warnings=9
+=== exit 0

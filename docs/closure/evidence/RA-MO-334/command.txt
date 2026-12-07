@@ -1,0 +1,6 @@
+Base: 05b3ca83c971e92d7b63d78769df9ad6a2433d62. Production: a3e6fe82d. Date: 2026-11-30.
+All commands ran in a detached throwaway worktree of the base, under mobile/.
+
+[1] now, one run of three files: flutter test --no-pub -r expanded test/features/wedding_plans/dashboard_money_card_figures_test.dart test/features/finance/mahr_money_test.dart test/features/marketplace/provider_requests_test.dart -> 94 pass.
+[2] route (b): git checkout -f --detach fb801f9af^ ; git checkout fb801f9af -- <the same three files under mobile/> ; flutter test <them> -> 4 fail ; back to the base.
+[3] the remainder: probe file test/probe_ra_mo_334_test.dart (new, in change.patch) asserts that the standalone mahr agreement card does not mix a grouped figure with a figure in words; it fails on the base, so the mix is still there.

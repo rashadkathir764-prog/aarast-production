@@ -1,0 +1,7 @@
+date: 2026-11-30; base commit: 05b3ca83c; detached throwaway worktree <wt:...> prepared by the controller (clean at 05b3ca83c, no branch; backend/node_modules is a link to the main checkout)
+change: change: the R5 design and the R12B report moved out of the tree together; the three test files that name them runfile moved out of the tree (deleted for the run): docs/superpowers/specs/2026-08-20-modular-monolith-r5-identity-relocation-design.md file moved out of the tree (deleted for the run): docs/superpowers/reports/2026-09-02-modular-monolith-r12b-planning-public-contracts-report.md
+driver that ran: bash run-exp.sh <wt> <this folder> cmd   (a copy of the driver is docs/closure/evidence/ARCH-01/run-exp.sh)
+  1. apply: bash apply.sh <wt>  (moves the file out; change.patch records the deletion)
+  2. cd backend && node --test -r ts-node/register test/architecture-r5-identity-relocation.test.ts test/architecture-r12b-planning-public-contracts.test.ts test/architecture-r3-scope.test.ts 2>&1 | grep -E "^(✖|ℹ (tests|pass|fail|skipped) )" ; exit ${PIPESTATUS[0]}
+  last: bash revert.sh <wt>, then git status --short (empty = reverted)
+full output: output.txt; exit codes: result.txt

@@ -1,4 +1,5 @@
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/maps/map_tiles.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/offline/offline_contract.dart';
 import 'package:aarast_mobile/core/utils/app_clock.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import '../../support/facts.dart';
+import '../../support/fake_map_tiles.dart';
 
 // D65: b12 «مناسبات عرسك», b13 «تعديل مناسبة», and the week and day the
 // home builds from them.
@@ -426,6 +428,58 @@ void main() {
     expect(api.updated.single.$2['timeSlot'], 'AFTER_ASR');
     expect(api.updated.single.$2['date'], '2027-01-20');
     expect(api.updated.single.$2['note'], 'القات عند صالح');
+  });
+
+  // D181 (L2): with map tiles in the build, b13 picks the occasion's place
+  // on the map beside the pasted link and the address it keeps (D116); the
+  // picked place is saved with the event and the link says it comes second.
+  testWidgets('b13 picks the place on the map and saves it with the event', (
+    tester,
+  ) async {
+    AarastMapTiles.urlOverride = 'https://tiles.example.test/{z}/{x}/{y}.png';
+    AarastMapTiles.tileProviderOverride = FakeMapTiles();
+    addTearDown(AarastMapTiles.resetForTest);
+    final api = _Api(_view());
+    final provider = PlanEventsProvider(api: api);
+    await _pump(tester, provider);
+
+    await tester.tap(find.byTooltip('تعديل المقيل'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('event-map-url')), findsOneWidget);
+    expect(find.byKey(const ValueKey('event-address')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('map-pin-field')));
+    await tester.tap(find.byKey(const ValueKey('map-pin-field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('map-pin-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('محدد على الخريطة'), findsOneWidget);
+    expect(
+      find.text('الموقع المحدد على الخريطة يصل بدل هذا الرابط.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('plan-event-save')));
+    await tester.pumpAndSettle();
+
+    final sent = api.updated.single.$2;
+    expect(sent['latitude'], '15.369445');
+    expect(sent['longitude'], '44.191006');
+    expect(sent.containsKey('mapUrl'), isTrue);
+    expect(sent.containsKey('address'), isTrue);
+  });
+
+  testWidgets('without map tiles b13 keeps its link and address alone', (
+    tester,
+  ) async {
+    final api = _Api(_view());
+    final provider = PlanEventsProvider(api: api);
+    await _pump(tester, provider);
+
+    await tester.tap(find.byTooltip('تعديل المقيل'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('map-pin-field')), findsNothing);
+    expect(find.byKey(const ValueKey('event-map-url')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a new custom event asks for its name first', (tester) async {

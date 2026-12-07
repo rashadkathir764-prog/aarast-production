@@ -1,0 +1,55 @@
+NEW-929 and NEW-930: the WebSocket security update of backend/package-lock.json (2026-12-05, owner's approval the same day).
+
+Branch phase/audit-remediation-2026-11-29, from 094346a9. backend/package.json unchanged; only package-lock.json moves.
+
+1. What npm audit found before the update (cd backend; npm audit --json):
+   engine.io high <=6.6.12 (GHSA-v775-f652-7rv6, via ws)
+   socket.io-adapter high 2.5.2-2.5.8 (via ws)
+   ws high 8.0.0-8.22.2 (GHSA-37g9-w4hg-h9qr: memory exhaustion via unbounded automatic pong responses)
+   websocket-driver critical <=0.8.1 (six advisories)
+   totals: high 3, critical 1. So ws and socket.io-adapter belong to NEW-929 as well: ws is the transport engine.io uses for the live chat.
+
+2. First patched version of each advisory (gh api advisories/<id>):
+   GHSA-v775-f652-7rv6 high, published 2026-12-01: engine.io < 6.6.12 -> 6.6.12
+   GHSA-37g9-w4hg-h9qr high, 2026-12-01: ws >= 8.0.0, < 8.23.0 -> 8.23.0
+   GHSA-c4gv-fww2-jp3r high, GHSA-v36f-rjg3-3v46 critical, GHSA-9g4r-f5gq-qjrr high (2026-12-01): websocket-driver < 0.8.0 -> 0.8.0
+   GHSA-7487-9gcw-9w8w high, GHSA-v674-7268-hvqh high (2026-12-01): websocket-driver < 0.8.1 -> 0.8.1
+   GHSA-j7r2-xppq-m353 high (2026-12-03): websocket-driver < 0.8.2 -> 0.8.2
+   engine.io 6.6.12 pins ws ~8.21.0 and socket.io-adapter 2.5.8 pins ws ~8.21.0, so ws 8.23.0 needs engine.io 6.6.13 and socket.io-adapter 2.5.9 (both declare ws ^8.23.0).
+
+3. Choice. The project's habit is a release at least two weeks old. Every advisory is from 2026-12-01..03, so no fix can be two weeks old.
+   The choice is the oldest release that closes each advisory, not the newest:
+     npm audit fix --before=2026-11-24          -> engine.io 6.6.13 (2026-11-23), socket.io-adapter 2.5.9 (2026-11-23), ws 8.23.0 (2026-11-12), websocket-extensions 0.2.0 (2026-11-16), websocket-driver 0.8.0
+     npm update websocket-driver --before=2026-11-29 -> websocket-driver 0.8.2 (2026-11-28)
+   Not taken: ws 8.23.1 (2026-11-27), websocket-driver 0.8.3 (2026-12-01), websocket-extensions 0.3.0 (2026-11-25): newer, no advisory needs them.
+
+4. Result:
+   npm ls: engine.io@6.6.13, socket.io-adapter@2.5.9, ws@8.23.0, websocket-driver@0.8.2, websocket-extensions@0.2.0
+   npm audit: found 0 vulnerabilities
+   git diff --stat: backend/package-lock.json | 40 (20 insertions, 20 deletions), five "version" lines and their resolved/integrity
+   npm audit signatures: 445 packages have verified registry signatures; 74 have verified attestations
+   publisher of each new version = publisher of the version before it (npm view <pkg>@<v> _npmUser.name):
+     engine.io, socket.io-adapter: GitHub Actions, with SLSA provenance
+     ws: lpinca; websocket-driver, websocket-extensions: jcoglan
+   websocket-driver is reached only through firebase-admin -> @firebase/database -> faye-websocket (range >=0.5.1); backend/src does not use the Firebase realtime database.
+
+5. Supply-chain checkpoint (backend/scripts/security/prisma-config-merge-security.cjs), the way the D139 change did it:
+   before the change: node scripts/security/prisma-config-merge-security.cjs --check -> FAIL (the new lock is not in the lineage), exit 1
+   new canonical lock fingerprint (fingerprintPlainJson of package-lock.json): 553eab0ac6bfa6166753fe2df5108c401604480a26d9fffe765a0443d6ba6844
+   the old pin is renamed ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256 and stays in PACKAGE_LOCK_LINEAGE; the new one is PINNED_PACKAGE_LOCK_SHA256 with the advisories in its comment.
+   backend/test/prisma-config-merge-security.test.ts: the lineage list has seven entries, and the four versions above are asserted.
+   node --test -r ts-node/register test/prisma-config-merge-security.test.ts test/architecture-r2-schema-layout.test.ts test/architecture-r12c-zero-cross-context-dependencies.test.ts -> tests 58, pass 48, fail 0, skipped 10 (the ten are R12C lineage-only tests, skipped by design since the phase closed).
+
+6. Follow-up the same day (NEW-930), after CI run 47467871537 on bc116f2fb failed dependency-audit:
+   npm audit --audit-level=high (CI and locally): websocket-driver <=0.8.2 high, two new advisories:
+     GHSA-mxfr-rg9v-vp3c high, published 2026-12-04: websocket-driver < 0.8.3 -> 0.8.3 (server crash, message data in the same TCP chunk as the headers)
+     GHSA-pgmr-8h6h-x8vv high, published 2026-12-04: websocket-driver < 0.8.3 -> 0.8.3 (memory exhaustion after the server sent a Close frame)
+   0.8.3: released 2026-12-01, publisher jcoglan (as 0.8.2), dependencies unchanged (safe-buffer, http-parser-js, websocket-extensions), the oldest release closing both.
+   cd backend; npm update websocket-driver --ignore-scripts -> package-lock.json only, 3 lines (version, resolved, integrity); integrity equals npm view websocket-driver@0.8.3 dist.integrity
+   npm ls websocket-driver: websocket-driver@0.8.3; npm audit --audit-level=high: found 0 vulnerabilities, exit 0
+   npm audit signatures: 445 packages have verified registry signatures; 74 have verified attestations
+   checkpoint: new fingerprint e78677580ec3b4f51f1bd7dbfc8850a0aa16bafdbba1fbac4ab1564ce40ad41a is PINNED_PACKAGE_LOCK_SHA256;
+   the previous pin is renamed WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256 and stays in the lineage (eight entries).
+   test first: prisma-config-merge-security.test.ts asserts websocket-driver 0.8.3 and the eight-entry lineage -> before the pin change: tests 27, pass 16, fail 11; after: see the backend gate.
+
+Production: unchanged. The live server still runs the old lock until a deploy the owner approves (DEC-35).

@@ -1,0 +1,13 @@
+diff --git a/backend/src/dashboard/assistant/assistant.service.ts b/backend/src/dashboard/assistant/assistant.service.ts
+index 2039c566..82e83963 100644
+--- a/backend/src/dashboard/assistant/assistant.service.ts
++++ b/backend/src/dashboard/assistant/assistant.service.ts
+@@ -460,7 +460,7 @@ export class AssistantService {
+           // RA-BE-164: the reader, not the plan's owner.
+           reader: {
+             role: context.isOwner ? ('OWNER' as const) : ('PARTNER' as const),
+-            form: readerAddressForm(reader, context),
++            form: readerAddressForm({ persona: null }, { plan: context.plan, sharedMember: null }),
+           },
+           city: plan.city,
+           weddingDate: plan.weddingDate ? localDate(plan.weddingDate) : null,

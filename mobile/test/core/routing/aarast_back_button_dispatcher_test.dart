@@ -55,6 +55,27 @@ void main() {
     expect(transitions.first.attributes['currentRoute'], AppRouter.home);
   });
 
+  // NEW-958: «/home?resume=…» asks the home entry to go on to a page once.
+  // Kept in the history as it came, back from that page reopened home with
+  // the same ask, and the home entry sent the person straight back to it:
+  // back from «انضم مزوّدًا» never left it.
+  testWidgets('back from a page home resumed to is home, not the resume', (
+    tester,
+  ) async {
+    final harness = _RouterHarness();
+    addTearDown(harness.dispose);
+    await tester.pumpWidget(harness.app);
+
+    harness.router.go(AppRouter.authenticatedEntry('/first'));
+    await tester.pumpAndSettle();
+    harness.router.go('/first');
+    await tester.pumpAndSettle();
+
+    expect(await harness.dispatcher.didPopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(harness.router.state.uri.toString(), AppRouter.home);
+  });
+
   // RA-MO-120: the code page lives on what it was opened with; back from
   // «نسيت كلمة المرور» reopened it empty by its address.
   testWidgets('back from the password reset skips the code page', (

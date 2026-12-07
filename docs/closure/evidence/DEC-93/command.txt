@@ -1,0 +1,13 @@
+# DEC-93 (RA-MO-310): paying back a loan for a plan in the memories. Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-93/command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-93/result.txt
+C=05b3ca83c
+git show $C:docs/project/DECISIONS.md | sed -n '116p' | grep -o '(Q-21)[^(]*'
+git show $C:docs/archive/DESIGN_STATUS.md | sed -n '170p' | grep -o '(5) سداد أقساط السلفة[^.]*\.'
+git show $C:backend/src/modules/collaboration/public/collaboration-permission.port.ts | grep -n '' | sed -n '236,246p'
+git show $C:backend/src/money/funding-sources.service.ts | grep -n '' | sed -n '256,272p;303,308p'
+git show $C:backend/src/notifications/notifications.service.ts | grep -n '' | sed -n '908,916p;928p;1153,1155p'
+git show $C:backend/src/modules/finance/infrastructure/finance-port.service.ts | grep -n '' | sed -n '730,744p'
+git show $C:mobile/lib/features/finance/providers/finance_provider.dart | grep -n '' | sed -n '120p;1025p'
+git show $C:mobile/lib/features/finance/screens/funding_sources_screen.dart | grep -n '' | sed -n '106,112p;264,267p'
+git grep -n "canSettleMoney" $C -- mobile/lib/features/finance/screens/funding_sources_screen.dart
+echo "exit=$?"

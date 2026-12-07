@@ -108,11 +108,12 @@ void main() {
           startMarker: 'Future<void> _logout()',
           endMarker: 'Future<void> _exitWorkspace()',
         ),
+        // «حسابي» and the door's way out (NEW-957) share one sign-out.
         (
-          name: 'MoreScreen._logout',
-          path: 'lib/features/more/screens/more_screen.dart',
-          startMarker: 'static Future<void> _logout(BuildContext context)',
-          endMarker: 'Future<void> _changeAvatar(BuildContext context)',
+          name: 'confirmSignOut',
+          path: 'lib/features/more/widgets/logout_sheet.dart',
+          startMarker: 'Future<void> confirmSignOut(BuildContext context)',
+          endMarker: 'class LogoutSheet extends StatelessWidget',
         ),
       ];
 

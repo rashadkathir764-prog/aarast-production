@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/utils/amount_words.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
@@ -25,8 +26,19 @@ class MahrFields extends StatelessWidget {
     this.totalError,
     this.settledError,
     this.currency = 'YER',
+    this.deferredController,
+    this.deferredDueDate,
+    this.onPickDeferredDueDate,
+    this.deferredError,
     super.key,
   });
+
+  /// D171, D174-2 (B5): «منه مؤخّر», the part due after the wedding, and
+  /// its optional day; the field shows when a controller is given.
+  final TextEditingController? deferredController;
+  final DateTime? deferredDueDate;
+  final VoidCallback? onPickDeferredDueDate;
+  final String? deferredError;
 
   /// D86: the plan's currency; the mahr is not always in rial.
   final String currency;
@@ -57,11 +69,31 @@ class MahrFields extends StatelessWidget {
     return mahr - (amountOf(settled) ?? 0);
   }
 
+  /// What is left of the advance (the mahr less what was handed over and
+  /// the deferred part), or null before the mahr is typed.
+  static int? advanceLeftOf(
+    TextEditingController total,
+    TextEditingController settled,
+    TextEditingController? deferred,
+  ) {
+    final rest = remainingOf(total, settled);
+    if (rest == null) return null;
+    return rest - (deferred == null ? 0 : amountOf(deferred) ?? 0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final total = amountOf(totalController);
-    final remaining = remainingOf(totalController, settledController);
+    final deferredField = deferredController;
+    final deferred = deferredField == null ? 0 : amountOf(deferredField) ?? 0;
+    final remaining = advanceLeftOf(
+      totalController,
+      settledController,
+      deferredField,
+    );
     const formatters = [MoneyInputFormatter()];
+    final text = context.text;
+    final gender = context.gender;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -95,14 +127,20 @@ class MahrFields extends StatelessWidget {
                     ),
                   ),
                 ),
+                // B5: «باقي المقدّم X» is longer; at 320 / 1.3 it wraps
+                // rather than pushing the row past the screen.
                 if (remaining != null && remaining > 0)
-                  Text(
-                    'المتبقي ${mahrWords(remaining, currency)}',
-                    key: const ValueKey('mahr-remaining'),
-                    style: JourneyType.of(
-                      JourneyType.small,
-                      weight: JourneyType.bold,
-                      color: context.accent.primaryDark,
+                  Flexible(
+                    child: Text(
+                      deferred > 0
+                          ? text.mahrAdvanceLeft(mahrWords(remaining, currency))
+                          : 'المتبقي ${mahrWords(remaining, currency)}',
+                      key: const ValueKey('mahr-remaining'),
+                      style: JourneyType.of(
+                        JourneyType.small,
+                        weight: JourneyType.bold,
+                        color: context.accent.primaryDark,
+                      ),
                     ),
                   ),
               ],
@@ -125,12 +163,55 @@ class MahrFields extends StatelessWidget {
           errorText: settledError,
           onChanged: (_) => onChanged(),
         ),
+        if (deferredField != null) ...[
+          const SizedBox(height: AarastV3Space.x3),
+          JourneyTextField(
+            key: const ValueKey('mahr-deferred'),
+            label: text.mahrDeferredLabel,
+            helper: text.mahrDeferredHelper,
+            // A fixed explanation, muted like the others: in the plan's bold
+            // burgundy it read as an error under an empty field (2026-12-06).
+            helperColor: AarastV3Color.textMuted,
+            controller: deferredField,
+            suffix: currencyLabelAr(currency),
+            hint: '0',
+            keyboardType: TextInputType.number,
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.right,
+            inputFormatters: formatters,
+            errorText: deferredError,
+            onChanged: (_) => onChanged(),
+          ),
+          if (deferred > 0) ...[
+            const SizedBox(height: AarastV3Space.x3),
+            JourneyPickerField(
+              key: const ValueKey('mahr-deferred-due-date'),
+              label: text.mahrDeferredDueLabel,
+              value: deferredDueDate == null
+                  ? null
+                  : '${formatArabicWeekdayDayMonth(deferredDueDate!)} '
+                        '${deferredDueDate!.year}',
+              helper: deferredDueDate == null
+                  ? null
+                  : HijriDate.fromGregorian(deferredDueDate!)?.full,
+              icon: LucideIcons.calendarDays,
+              iconAtEnd: true,
+              placeholder: text.mahrDeferredNoDay(gender),
+              onTap: onPickDeferredDueDate ?? () {},
+            ),
+          ],
+        ],
         if (remaining == null || remaining > 0) ...[
           const SizedBox(height: AarastV3Space.x3),
           JourneyPickerField(
             key: const ValueKey('mahr-due-date'),
-            // The groom hands the rest over, the bride receives it.
-            label: pays ? 'موعد تسليم المتبقي' : 'موعد استلام المتبقي',
+            // The groom hands the rest over, the bride receives it; with a
+            // deferred part, the rest of the advance.
+            label: deferred > 0
+                ? text.mahrAdvanceDueLabel(pays ? 'pays' : 'receives')
+                : pays
+                ? 'موعد تسليم المتبقي'
+                : 'موعد استلام المتبقي',
             value: dueDate == null
                 ? null
                 : '${formatArabicWeekdayDayMonth(dueDate!)} ${dueDate!.year}',
@@ -148,15 +229,10 @@ class MahrFields extends StatelessWidget {
   }
 }
 
-/// An amount counted the one way ([countedScaleWords]): «1 مليون»,
-/// «2 مليون», «3 ملايين», «1.5 مليون», «500,000». An amount the tenth of a
-/// million would round is said whole («1,250,000»): it echoes what was
-/// typed, and «1.3 مليون» is not what was typed (critique م1).
-String mahrWords(num amount, [String currency = 'YER']) {
-  final parts = sumSafeMoneyParts(amount, currencyCode: currency);
-  if (parts.millionUnit == null) return parts.number;
-  return countedScaleWords(parts.number, scale: CompactScale.million);
-}
+/// An amount in a sentence beside its field, whole (D173): «1,500,000»,
+/// «500,000», as it was typed; the field beside it names the currency.
+String mahrWords(num amount, [String currency = 'YER']) =>
+    fullMoneyParts(amount, currencyCode: currency).number;
 
 /// The day the rest of the mahr is due, from today on.
 /// [accent] is the plan's, when [context] sits above its profile scope.

@@ -122,17 +122,22 @@ void main() {
     expect(summary.healthStatus, 'UNSET');
   });
 
-  test('compact money formatting keeps number, unit and dynamic currency', () {
+  // D173: every amount whole, never «1.5 مليون».
+  test('money formatting keeps the whole number and dynamic currency', () {
     expect(
-      plainCompactMoneyForTests(1500000, currencyCode: 'YER'),
-      '1.5 مليون ر.ي',
+      stripMoneyDirectionalityMarks(
+        formatFullMoney(1500000, currencyCode: 'YER'),
+      ),
+      '1,500,000 ر.ي',
     );
     expect(
-      plainCompactMoneyForTests(-10500000, currencyCode: 'SAR'),
-      '-10.5 مليون ر.س',
+      stripMoneyDirectionalityMarks(
+        formatFullMoney(-10500000, currencyCode: 'SAR'),
+      ),
+      '-10,500,000 ر.س',
     );
     expect(
-      compactMoneyParts(1500, currencyCode: 'USD').semanticText,
+      fullMoneyParts(1500, currencyCode: 'USD').semanticText,
       contains('دولار أمريكي'),
     );
   });

@@ -1,0 +1,12 @@
+date: 2026-11-30, base 05b3ca83c
+05b3ca83c:backend/src/modules/collaboration/internal/contribution-history.service.ts:280:            contributorReference: event.contributorTenure.actorReference,
+(mobile/lib and admin-web/src: no match, exit 1)
+05b3ca83c:backend/src/admin/admin.presenter.ts:568:    userId: review.userId,
+05b3ca83c:backend/src/marketplace/marketplace.presenter.ts:477:      userId: review.userId,
+05b3ca83c:backend/src/provider-dashboard/provider-dashboard.service.ts:2433:      userId: review.userId,
+05b3ca83c:backend/src/modules/collaboration/internal/contribution-history.service.ts:421: * written before keep their SHA-256 reference (the database never lets it
+05b3ca83c:backend/src/modules/collaboration/internal/contribution-history.service.ts:446:  return createHash("sha256")
+reading:
+- The stored reference leaves the server: every event of the plan's history page carries it as contributorReference (:280), to whoever may read that history. So "linking needs the database itself" does not hold.
+- For a tenure written before the fix, that value is SHA-256 of the account id with no secret (:421, :446). Account ids are in public answers: a provider's published reviews carry the reviewer's userId (marketplace.presenter.ts:477). A reader of a plan's history can hash the ids he collected and learn which events an erased member wrote, and tie them to a public reviewer or to the same person in another plan he reads.
+- Neither the phone nor the admin panel reads contributorReference (no match). Leaving it out of the answer, or answering a value keyed per plan with the server's secret, closes this without rewriting the guarded rows.

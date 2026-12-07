@@ -13,16 +13,40 @@ class DraftMahr {
     required this.total,
     this.settled = '0',
     this.remainingDueDate,
+    this.deferredAmount,
+    this.deferredDueDate,
   });
 
   final String total;
   final String settled;
+
+  /// When the rest of the advance is due (the deferred part apart).
   final DateTime? remainingDueDate;
+
+  /// D171, D174-2 (B5): «منه مؤخّر», its amount and its optional day; null
+  /// when the mahr has none.
+  final String? deferredAmount;
+  final DateTime? deferredDueDate;
+
+  /// The deferred part as a request body (`{amount, dueDate}`), or null.
+  Map<String, dynamic>? get deferredRequestJson => deferredAmount == null
+      ? null
+      : {
+          'amount': deferredAmount,
+          'dueDate': deferredDueDate == null
+              ? null
+              : planDayToJson(deferredDueDate!),
+        };
 
   Map<String, dynamic> toJson() => {
     'total': total,
     'settled': settled,
     'remainingDueDate': remainingDueDate?.toIso8601String(),
+    if (deferredAmount != null)
+      'deferred': {
+        'amount': deferredAmount,
+        'dueDate': deferredDueDate?.toIso8601String(),
+      },
   };
 
   /// The body the server's `mahr` field takes (onboarding and import).
@@ -31,18 +55,29 @@ class DraftMahr {
     'settled': settled,
     if (remainingDueDate != null)
       'remainingDueDate': planDayToJson(remainingDueDate!),
+    'deferred': ?deferredRequestJson,
   };
 
   static DraftMahr? fromJson(Object? json) {
     if (json is! Map) return null;
     final total = json['total']?.toString().trim() ?? '';
     if (total.isEmpty) return null;
+    final deferred = json['deferred'];
+    final deferredAmount = deferred is Map
+        ? deferred['amount']?.toString().trim()
+        : null;
     return DraftMahr(
       total: total,
       settled: json['settled']?.toString().trim() ?? '0',
       remainingDueDate: DateTime.tryParse(
         json['remainingDueDate']?.toString() ?? '',
       ),
+      deferredAmount: deferredAmount == null || deferredAmount.isEmpty
+          ? null
+          : deferredAmount,
+      deferredDueDate: deferred is Map
+          ? DateTime.tryParse(deferred['dueDate']?.toString() ?? '')
+          : null,
     );
   }
 
@@ -51,10 +86,18 @@ class DraftMahr {
       other is DraftMahr &&
       other.total == total &&
       other.settled == settled &&
-      other.remainingDueDate == remainingDueDate;
+      other.remainingDueDate == remainingDueDate &&
+      other.deferredAmount == deferredAmount &&
+      other.deferredDueDate == deferredDueDate;
 
   @override
-  int get hashCode => Object.hash(total, settled, remainingDueDate);
+  int get hashCode => Object.hash(
+    total,
+    settled,
+    remainingDueDate,
+    deferredAmount,
+    deferredDueDate,
+  );
 }
 
 class GuestOnboardingDraft {

@@ -48,7 +48,7 @@ void main() {
     expect(find.text('الخميس 21 يناير'), findsOneWidget);
     expect(find.text('صنعاء'), findsOneWidget);
     expect(find.text('كلمة لهم (اختياري)'), findsOneWidget);
-    expect(find.text('شاركهم بندك: 500,000 ر.ي'), findsOneWidget);
+    expect(find.text('شاركهم بندك: 500,000 ر.ي'), findsOneWidget);
     // B-08 (D50, replacing C46): the phone has its own switch, and B-04
     // ends an unanswered request after seven days, as f07 draws them.
     expect(find.text('شاركهم رقمك'), findsOneWidget);
@@ -209,7 +209,8 @@ void main() {
   ) async {
     await _pump(tester, _Marketplace(kind: 'فنانين وفرق'), hideAmounts: true);
 
-    expect(find.text('شاركهم بندك: ••••'), findsOneWidget);
+    // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+    expect(find.text('شاركهم بندك: •••••••'), findsOneWidget);
     expect(find.textContaining('500,000'), findsNothing);
   });
 

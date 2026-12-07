@@ -144,7 +144,10 @@ void main() {
     expect(tester.takeException(), isNull);
     final hero = find.byKey(const ValueKey('aarast-dashboard-plan-moment'));
     // D8: the countdown hero is compact on a phone.
-    expect(tester.getSize(hero).height, inInclusiveRange(96, 140));
+    // Changed on purpose (D164): the tag sits in the bars' row on every
+    // phone, so the wide card grows by the row (141 here); Rashad approved
+    // 126 to 146 on every phone.
+    expect(tester.getSize(hero).height, inInclusiveRange(96, 146));
     await expectLater(
       find.byType(PlanShellChrome),
       matchesGoldenFile('goldens/aarast_dashboard_active_420.png'),

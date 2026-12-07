@@ -1,0 +1,6 @@
+experiment: ARCH-07__planted-undeclared-feature-edge
+date: 2026-11-30T06:31:33Z  worktree HEAD: 05b3ca83c971e92d7b63d78769df9ad6a2433d62 (detached, throwaway)
+applied: git apply change.patch -> git status --short:
+   M mobile/lib/features/guests/screens/guest_list_screen.dart
+command: node scripts/check-mobile-boundaries.mjs --strict  -> exit=0
+reverted: git apply -R change.patch; git status --short is empty

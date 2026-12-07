@@ -75,7 +75,8 @@ function phone(label: string): string {
     .split("")
     .map((character) => String(Number.parseInt(character, 16) % 10))
     .join("");
-  return `+9677${digits.slice(0, 7)}`;
+  // D158: a Yemeni mobile is 7 and eight digits.
+  return `+9677${digits.slice(0, 8)}`;
 }
 
 function authenticated(user: Record<string, unknown>) {

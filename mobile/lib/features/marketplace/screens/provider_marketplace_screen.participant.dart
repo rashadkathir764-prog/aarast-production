@@ -19,10 +19,45 @@ extension _ParticipantPlan on _ProviderMarketplaceScreenState {
     return planId;
   }
 
+  /// Whether the reader sets the plan's details, its place among them: the
+  /// owner, a plan kept on the phone, or a participant given that right.
+  /// NEW-968: «أين عرسك؟» sent every participant to a place they could not
+  /// set.
+  bool get _readerSetsPlan =>
+      _participantPlanId == null ||
+      context
+              .read<AccountContextController?>()
+              ?.selectedContext
+              ?.permissions
+              .canEditPlan ==
+          true;
+
   void _loadParticipantPlan() {
     final planId = _participantPlanId;
     if (planId == null) return;
     context.read<PlanReadViewProvider?>()?.load(planId);
+    unawaited(_loadPlanHeld(planId));
+  }
+
+  /// NEW-968: the plan's confirmed bookings, whoever asked, so the
+  /// directory says a provider the plan holds that day is the plan's
+  /// («محجوز للخطة يوم العرس»), not a day someone else took. Without an
+  /// answer each row keeps what the directory says.
+  Future<void> _loadPlanHeld(String planId) async {
+    final client = context.read<ApiClient?>();
+    if (client == null) return;
+    final marketplace = context.read<ProviderMarketplaceProvider>();
+    try {
+      final bookings = await PlanBookingsLookup(client).list(planId);
+      if (!mounted) return;
+      marketplace.setPlanHeldBookings(planId, [
+        for (final booking in bookings)
+          if (booking.confirmed && booking.providerId != null)
+            (providerId: booking.providerId!, day: booking.eventDate),
+      ]);
+    } on Object {
+      // The plan's bookings are a refinement of the rows' day words.
+    }
   }
 
   /// The plan's bookings a participant reads; null for the owner, or while

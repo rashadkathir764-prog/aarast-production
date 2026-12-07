@@ -13,7 +13,6 @@ import '../../guests/guests_api.dart'
     show GuestListScreen, ParticipantGuestsScreen;
 import '../../marketplace/marketplace_api.dart'
     show ParticipantProvidersScreen, ProviderMarketplaceScreen;
-import '../../sharing/sharing_api.dart' show participantRoleTag;
 import '../../tasks/tasks_api.dart' show ParticipantTasksScreen;
 import '../../wedding_plans/wedding_plans_api.dart'
     show DashboardSummaryProvider, ParticipantHomeScreen;
@@ -46,8 +45,6 @@ Widget? participantPlanTab(
   final summary = context.read<DashboardSummaryProvider?>()?.summary;
   final ofPlan = summary?.planId == weddingPlanId ? summary : null;
   final title = (ofPlan?.title ?? selected.displayName).trim();
-  // B5: the participant is spoken to as who they are, in the plan's colours.
-  final feminine = context.journeyProfile.feminine;
   final owner = selected.planOwnerWord;
   // D112 (Q-21): the owner reading the plan in the memories is not sent to
   // «the owner» for changes; the plan takes none.
@@ -62,7 +59,9 @@ Widget? participantPlanTab(
     key: ValueKey('participant-locked-$weddingPlanId-${section.name}'),
     section: section,
     planTitle: title,
-    roleTag: participantRoleTag(ofPlan?.permissions.role, feminine: feminine),
+    // NEW-963: the membership's one name, as the home says it, to the
+    // participant as who they are (B5).
+    roleTag: selected.memberYou(feminine: context.journeyProfile.feminine),
     owner: owner,
   );
   return switch (index) {

@@ -1,0 +1,9 @@
+date: 2026-11-30; base commit: 05b3ca83c; detached throwaway worktree <wt:...> prepared by the controller (clean at 05b3ca83c, no branch; backend/node_modules is a link to the main checkout)
+change: all plants that passed the twelve steps, together: src/tasks (ARCH-01), the any and structural clients in src/dashboard (ARCH-04), src/zz-unclassified deep import (NEW-07), and a plain file in each retired finance root debts, expenses, financial-commitments, installments (NEW-08); then tsc, the whole gate chain and the architecture tests
+driver that ran: bash run-exp.sh <wt> <this folder> cmd   (a copy of the driver is docs/closure/evidence/ARCH-01/run-exp.sh)
+  1. apply: git apply change.patch
+  2. cd backend && npm run -s check
+  3. cd backend && npm run -s architecture
+  4. cd backend && node --test -r ts-node/register $(ls test/architecture-*.test.ts) test/legacy-finance-removal.test.ts test/prisma-r2-manifest.test.ts 2>&1 | grep -E "^(✖|ℹ (tests|pass|fail|skipped) )" ; exit ${PIPESTATUS[0]}
+  last: git apply -R change.patch, then git status --short (empty = reverted)
+full output: output.txt; exit codes: result.txt

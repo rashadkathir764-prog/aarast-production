@@ -23,6 +23,7 @@ import '../../auth/auth_api.dart' show AuthActionGuard;
 import '../../wedding_day/wedding_day_api.dart'
     show PlanEvent, PlanEventsProvider, showPlanEventSheet;
 import '../../wedding_plans/wedding_plans_api.dart' show publishGuestPlanPulse;
+import '../data/guests_api.dart';
 import '../models/guest.dart';
 import '../models/guest_invitations.dart';
 import '../models/guest_invite_text.dart' show guestChatCanOpen;
@@ -88,6 +89,9 @@ class _GuestListScreenState extends State<GuestListScreen> {
   /// null: the overview; otherwise the group being looked at.
   String? _openGroup;
   _ReplyFilter _reply = _ReplyFilter.all;
+
+  /// D177: the overview shows the people or the groups.
+  _GuestTab _tab = _GuestTab.people;
 
   /// D116: the occasion the overview follows; null, the wedding.
   String? _occasion;
@@ -211,13 +215,23 @@ class _GuestListScreenState extends State<GuestListScreen> {
     } else if (_openGroup != null) {
       body = _groupView(provider, derived);
     } else {
-      body = _ListPart([_overview(provider, derived)]);
+      body = _overview(provider, derived);
     }
 
     // The open group and the search box are states inside one route, and the
     // screen draws its own way back out of them («كل العائلات», the X on the
     // search). Android back has to undo the same states, or it leaves the
     // tab while the screen still shows a back affordance.
+    // D85: adding never waits for the server; a guest added without it is
+    // kept on the phone and sent later.
+    final add = widget.showHeaderAdd
+        ? JourneyRoundButton(
+            key: const ValueKey('guests-add'),
+            icon: LucideIcons.plus,
+            tooltip: words.newGuest,
+            onPressed: provider.isSubmitting ? null : () => _onAdd(provider),
+          )
+        : null;
     final nested = _openGroup != null || _searching;
     return TabBackStep(
       nested: nested,
@@ -254,38 +268,37 @@ class _GuestListScreenState extends State<GuestListScreen> {
                 ),
                 sliver: SliverList.list(
                   children: [
-                    JourneyTabHeader(
-                      title: words.guests,
-                      status: _statusLine(summary, words, helps: helps),
-                      actions: [
-                        if (guests.isNotEmpty)
-                          JourneyRoundButton(
-                            key: const ValueKey('guests-search'),
-                            icon: _searching
-                                ? LucideIcons.x
-                                : LucideIcons.search,
-                            tooltip: _searching
-                                ? context.say('أغلق البحث', 'أغلقي البحث')
-                                : '${context.say('ابحث', 'ابحثي')} عن '
-                                      '${context.planWord('ضيف', 'ضيفة')}',
-                            onPressed: () => setState(() {
-                              _searching = !_searching;
-                              if (!_searching) _query = '';
-                            }),
-                          ),
-                        // D85: adding never waits for the server; a guest added
-                        // without it is kept on the phone and sent later.
-                        if (widget.showHeaderAdd)
-                          JourneyRoundButton(
-                            key: const ValueKey('guests-add'),
-                            icon: LucideIcons.plus,
-                            tooltip: words.newGuest,
-                            onPressed: provider.isSubmitting
-                                ? null
-                                : () => _onAdd(provider),
-                          ),
-                      ],
-                    ),
+                    // D177: with guests, «الضيوف» and a white search field
+                    // that says how many; searching, today's way out.
+                    if (guests.isNotEmpty && !_searching)
+                      _GuestsHeader(
+                        title: words.guests,
+                        count: _statusLine(summary, words, helps: helps),
+                        searchLabel:
+                            '${context.say('ابحث', 'ابحثي')} عن '
+                            '${context.planWord('ضيف', 'ضيفة')}',
+                        onSearch: () => setState(() => _searching = true),
+                        add: add,
+                      )
+                    else
+                      JourneyTabHeader(
+                        title: words.guests,
+                        status: _statusLine(summary, words, helps: helps),
+                        actions: [
+                          // Searching: the way out of it where the field was.
+                          if (guests.isNotEmpty)
+                            JourneyRoundButton(
+                              key: const ValueKey('guests-search'),
+                              icon: LucideIcons.x,
+                              tooltip: context.say('أغلق البحث', 'أغلقي البحث'),
+                              onPressed: () => setState(() {
+                                _searching = false;
+                                _query = '';
+                              }),
+                            ),
+                          ?add,
+                        ],
+                      ),
                     const SizedBox(height: AarastV3Space.x3),
                     if (offline || provider.isStale) ...[
                       JourneyNote(
@@ -293,11 +306,20 @@ class _GuestListScreenState extends State<GuestListScreen> {
                         text: [
                           // D85: the copy is the phone's; the invitations need the
                           // server because their links are its.
-                          context.say(
-                            'ترى آخر نسخة محفوظة، وما تضيفه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
-                            'ترين آخر نسخة محفوظة، وما تضيفينه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
-                          ),
-                          if (sync?.lastSyncedAt case final at?)
+                          // NEW-956: offline, the shell's line already says
+                          // what is kept on the phone; the card says what is
+                          // the guests' own.
+                          if (offline)
+                            context.text.guestsInvitesNeedInternet
+                          else
+                            context.say(
+                              'ترى آخر نسخة محفوظة، وما تضيفه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
+                              'ترين آخر نسخة محفوظة، وما تضيفينه يُحفظ في جوالك ويصل حين يعود الاتصال. الدعوات تحتاج إلى الإنترنت.',
+                            ),
+                          // NEW-955: the list's last read from the server,
+                          // not the sync queue's last (empty) pass.
+                          if (provider.serverReadAt(widget.weddingPlanId)
+                              case final at?)
                             _lastUpdate(at),
                         ].join('\n'),
                         icon: LucideIcons.wifiOff,
@@ -372,7 +394,9 @@ class _GuestListScreenState extends State<GuestListScreen> {
     return _derived = _Derived(index, provider.groups);
   }
 
-  Widget _overview(GuestsProvider provider, _Derived derived) {
+  /// The overview: the figures, the two doors, «خيارات الإرسال», then the
+  /// people or the groups (D177).
+  _ListPart _overview(GuestsProvider provider, _Derived derived) {
     final guests = derived.index.guests;
     final groupRows = <({String key, String name, List<Guest> guests})>[
       for (final group in provider.groups)
@@ -435,7 +459,9 @@ class _GuestListScreenState extends State<GuestListScreen> {
                     due.audience.includes(standingOf(guest)!),
               )
               .length;
-    final noNumber = unreachable > 0 ? ' · $unreachable بدون رقم' : '';
+    // Its own line in the tag: after «· » it broke as «5 بدون» over «رقم»
+    // on a phone, and bound whole it broke inside «رقم» at 320.
+    final noNumber = unreachable > 0 ? '\n$unreachable بدون رقم' : '';
     void openSend([SendAudience? audience]) => context.push(
       AppRouter.guestSend(
         planId,
@@ -444,7 +470,7 @@ class _GuestListScreenState extends State<GuestListScreen> {
       ),
     );
     bool isConfirmedHere(Guest guest) => standingOf(guest)?.isConfirmed == true;
-    return Column(
+    final top = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (occasions.length > 1) ...[
@@ -478,15 +504,6 @@ class _GuestListScreenState extends State<GuestListScreen> {
                     '${context.say('ذكّر', 'ذكّري')} ${words.count(due.count, governed: true)}$noNumber',
                 },
           onSend: due == null ? null : () => openSend(due.audience),
-          allOptions: _isLocalPlan || invited.every((guest) => !guest.editable)
-              ? null
-              : JourneyTextAction(
-                  key: const ValueKey('guests-send-all-options'),
-                  label: 'خيارات الإرسال',
-                  icon: LucideIcons.send,
-                  color: context.accent.primary,
-                  onPressed: openSend,
-                ),
         ),
         // D116: an occasion beyond the wedding chooses its own guests, a
         // whole group at a time.
@@ -520,56 +537,131 @@ class _GuestListScreenState extends State<GuestListScreen> {
         const SizedBox(height: AarastV3Space.x3),
         _InvitationDoors(
           weddingPlanId: planId,
-          occasionCount: occasions.length,
           localPlan: _isLocalPlan,
+          wedding: occasions.where((event) => event.isMain).firstOrNull,
         ),
-        const SizedBox(height: AarastV3Space.x3),
-        JourneySectionTitle(
-          'حسب المجموعة',
-          action: _isLocalPlan ? null : 'المجموعات',
-          onAction: _isLocalPlan ? null : _showGroupsSheet,
-          // The guests' own colour, as e01 draws the section's link.
-          actionColor: context.accent.primary,
-        ),
-        JourneyBox(
-          padding: EdgeInsets.zero,
-          child: JourneyList(
-            children: [
-              // D116: each family counts the guests of the occasion followed.
-              _GroupRow(
-                key: const ValueKey('guest-group-all'),
-                name: GuestWords.of(context).allGuests,
-                guests: invited,
-                isConfirmed: isConfirmedHere,
-                icon: LucideIcons.users,
-                onTap: () => _openGroupView(_allGroups),
-              ),
-              for (final row in groupRows)
-                if (row.guests.where(invited.contains).toList()
-                    case final members when members.isNotEmpty)
-                  _GroupRow(
-                    key: ValueKey('guest-group-${row.key}'),
-                    name: row.name,
-                    guests: members,
-                    isConfirmed: isConfirmedHere,
-                    onTap: () => _openGroupView(row.key),
-                  ),
-              if (ungrouped.where(invited.contains).toList() case final members
-                  when members.isNotEmpty && groupRows.isNotEmpty)
-                _GroupRow(
-                  key: const ValueKey('guest-group-none'),
-                  name: 'بدون مجموعة',
-                  guests: members,
-                  isConfirmed: isConfirmedHere,
-                  icon: LucideIcons.userX,
-                  onTap: () => _openGroupView(_noGroup),
-                ),
-            ],
+        // D177: «خيارات الإرسال» under the two cards.
+        if (!_isLocalPlan && invited.any((guest) => guest.editable))
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: JourneyTextAction(
+              key: const ValueKey('guests-send-all-options'),
+              label: 'خيارات الإرسال',
+              icon: LucideIcons.settings,
+              color: context.accent.primary,
+              onPressed: openSend,
+            ),
           ),
-        ),
+        const SizedBox(height: AarastV3Space.x3),
       ],
     );
+
+    // D116: each family counts the guests of the occasion followed.
+    final groupList = <Widget>[
+      for (final row in groupRows)
+        if (row.guests.where(invited.contains).toList() case final members
+            when members.isNotEmpty)
+          _GroupRow(
+            key: ValueKey('guest-group-${row.key}'),
+            name: row.name,
+            guests: members,
+            isConfirmed: isConfirmedHere,
+            onTap: () => _openGroupView(row.key),
+          ),
+    ];
+    // Groups are saved on the account: a plan kept on the phone has none
+    // (w27), so it lists its people without the two tabs.
+    final tabs = _isLocalPlan
+        ? const SizedBox.shrink()
+        : _GuestTabs(
+            people: context.text.guestsTabPeople(invited.length),
+            groups: context.text.guestsTabGroups(groupList.length),
+            selected: _tab,
+            onSelected: (tab) => setState(() {
+              _tab = tab;
+              _reply = _ReplyFilter.all;
+            }),
+          );
+
+    if (_tab == _GuestTab.groups && !_isLocalPlan) {
+      return _ListPart([
+        top,
+        tabs,
+        const SizedBox(height: AarastV3Space.x3),
+        _GroupsTab(
+          invited: invited,
+          groups: groupList,
+          ungrouped: ungrouped.where(invited.contains).toList(),
+          isConfirmed: isConfirmedHere,
+          onManage: _showGroupsSheet,
+          onOpen: _openGroupView,
+        ),
+      ]);
+    }
+
+    // The people: the occasion's guests by name, narrowed by their answer
+    // to it, each row saying that answer (D116).
+    final people = <(Guest, OccasionStanding)>[
+      for (final guest in derived.index.sorted)
+        if (standingOf(guest) case final standing?) (guest, standing),
+    ];
+    final chipCounts = {
+      for (final filter in _ReplyFilter.values)
+        filter: people.where((one) => filter.admits(one.$1, one.$2)).length,
+    };
+    final visible = [
+      for (final (guest, standing) in people)
+        if (_reply.admits(guest, standing)) guest,
+    ];
+    final profile = context.journeyProfile;
+    return _guestRows(
+      visible,
+      derived.index.duplicates,
+      replyOf: selected.isMain
+          ? null
+          : (guest) {
+              final here = guestOccasion(guest, occasions, planId, selectedKey);
+              return here == null
+                  ? null
+                  : guestStandingReply(
+                      here.standing,
+                      companions: here.invite.companionsCount,
+                      profile: profile,
+                    );
+            },
+      before: [
+        top,
+        tabs,
+        const SizedBox(height: AarastV3Space.x3),
+        _replyChips(chipCounts),
+        const SizedBox(height: AarastV3Space.x3),
+      ],
+      empty: _noneUnder(selected.nameIn(profile, occasions)),
+      emptyAction: _showAllLabel(),
+      onEmptyAction: _showAll(),
+    );
   }
+
+  /// A list narrowed to nobody says so, and where; unnarrowed, nobody.
+  String _noneUnder(String where) => _reply == _ReplyFilter.all
+      ? 'لا أحد هنا'
+      : 'لا أحد تحت «${_reply.labelFor(GuestWords.of(context), context)}» في $where';
+
+  /// The way back out of a narrowed list.
+  String? _showAllLabel() => _reply == _ReplyFilter.all
+      ? null
+      : context.say('اعرض الكل', 'اعرضي الكل');
+
+  VoidCallback? _showAll() => _reply == _ReplyFilter.all
+      ? null
+      : () => setState(() => _reply = _ReplyFilter.all);
+
+  /// The state chips with each one's count (D177).
+  Widget _replyChips(Map<_ReplyFilter, int> counts) => _ReplyChips(
+    counts: counts,
+    selected: _reply,
+    onSelected: (filter) => setState(() => _reply = filter),
+  );
 
   _ListPart _groupView(GuestsProvider provider, _Derived derived) {
     final open = _openGroup!;
@@ -577,7 +669,7 @@ class _GuestListScreenState extends State<GuestListScreen> {
     final words = GuestWords.of(context);
     final title = switch (open) {
       _allGroups => words.allGuests,
-      _noGroup => 'بدون مجموعة',
+      _noGroup => guestNoGroupLabel,
       _ =>
         provider.groups
                 .where((group) => group.id == open)
@@ -615,34 +707,12 @@ class _GuestListScreenState extends State<GuestListScreen> {
             style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final filter in _ReplyFilter.values) ...[
-                JourneyChip(
-                  key: ValueKey('guest-filter-${filter.name}'),
-                  label: '${filter.labelFor(words)} ${counts[filter] ?? 0}',
-                  selected: _reply == filter,
-                  selectedColor: context.accent.primary,
-                  onTap: () => setState(() => _reply = filter),
-                ),
-                const SizedBox(width: AarastV3Space.x2),
-              ],
-            ],
-          ),
-        ),
+        _replyChips(counts),
         const SizedBox(height: AarastV3Space.x3),
       ],
-      empty: _reply == _ReplyFilter.all
-          ? 'لا أحد هنا'
-          : 'لا أحد تحت «${_reply.labelFor(words)}» في $title',
-      emptyAction: _reply == _ReplyFilter.all
-          ? null
-          : context.say('اعرض الكل', 'اعرضي الكل'),
-      onEmptyAction: _reply == _ReplyFilter.all
-          ? null
-          : () => setState(() => _reply = _ReplyFilter.all),
+      empty: _noneUnder(title),
+      emptyAction: _showAllLabel(),
+      onEmptyAction: _showAll(),
     );
   }
 
@@ -655,8 +725,11 @@ class _GuestListScreenState extends State<GuestListScreen> {
     required String empty,
     String? emptyAction,
     VoidCallback? onEmptyAction,
+    _ReplyOf? replyOf,
   }) {
-    if (guests.isNotEmpty) return _ListPart(before, guests, duplicates);
+    if (guests.isNotEmpty) {
+      return _ListPart(before, guests, duplicates, replyOf);
+    }
     // A filter that matched nobody is not an empty list, and it must say
     // the way back out of itself.
     return _ListPart([
@@ -713,7 +786,8 @@ class _GuestListScreenState extends State<GuestListScreen> {
             ),
           GuestRow(
             guest: guest,
-            groupLabel: guestGroupLabel(guest, provider.groups),
+            groupLabel: guestGroupLine(guest, provider.groups),
+            reply: part.replyOf?.call(guest),
             isDuplicate: part.duplicates.contains(guest.id),
             onOpen: () => context.push(
               AppRouter.guestDetails(widget.weddingPlanId, guest.id),
@@ -778,7 +852,8 @@ class _GuestListScreenState extends State<GuestListScreen> {
           ungroupedCount: planGuests()
               .where(
                 (guest) =>
-                    guestGroupLabel(guest, provider.groups) == 'بدون مجموعة',
+                    guestGroupLabel(guest, provider.groups) ==
+                    guestNoGroupLabel,
               )
               .length,
           saving: provider.isSavingGroups,

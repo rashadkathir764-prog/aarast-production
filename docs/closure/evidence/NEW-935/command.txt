@@ -1,0 +1,28 @@
+NEW-935: react-router advisories in the admin panel (2026-12-05).
+
+Found by CI run 47436971064, job dependency-audit: the backend step passed (NEW-929/930 closed there), the admin-web step
+`npm audit --audit-level=high` (working-directory admin-web) failed.
+
+1. Before (cd admin-web; npm audit --json): react-router high 6.0.0 - 7.18.4, react-router-dom moderate (via react-router);
+   installed react-router-dom@7.18.2 -> react-router@7.18.2; package.json range "react-router-dom": "^7.18.2".
+2. Advisories (gh api advisories/<id>), all published 2026-12-01:
+   GHSA-2rq8-3rm6-2w8f high   unauthenticated DoS via route-manifest path expansion during SSR document rendering
+   GHSA-qhgm-jj2j-75wj high   prototype pollution via the vendored turbo-stream deserializer
+   GHSA-x8j4-g9rr-8j87 high   polynomial ReDoS in matchPath / matchRoutes trailing-slash handling
+   GHSA-mjj8-rxh9-q8f5 medium XSS through escapeHtml in meta refresh attributes
+   GHSA-7m2v-44vx-v55w medium open redirect via a tab character in redirect() paths
+   GHSA-8wpx-2pj4-ggvx medium cross-scheme CSRF bypass in Origin validation
+   npm audit ranges: fixed in 7.18.5. The admin panel is a client-side SPA (no SSR, no framework-mode actions), so the SSR and
+   Origin-validation advisories do not reach it; matchPath/matchRoutes and redirect run in the browser. Severity kept at the
+   source's (high) because CI blocks every release on it.
+3. Version: react-router and react-router-dom 7.18.5, published 2026-10-27 (over five weeks before; the project's two-week habit
+   holds). Inside the existing range, so package.json is unchanged.
+     npm update react-router-dom react-router --before=2026-10-28
+   changed 3 packages: react-router 7.18.2 -> 7.18.5, react-router-dom 7.18.2 -> 7.18.5, set-cookie-parser 2.7.2 -> 2.7.3
+   (a react-router dependency). git diff --stat: admin-web/package-lock.json | 20 (10+, 10-).
+4. After: npm audit -> found 0 vulnerabilities; npm audit signatures -> 206 verified registry signatures, 77 attestations.
+   node scripts/gates.mjs --quick --only admin -> 8 passed, 0 failed (architecture, tests, typecheck, build, smoke:honesty,
+   smoke:routes, container config).
+   admin-web/scripts/admin-boundaries.mjs names the lock only inside the closed R10 manifest identity (its recorded hash of
+   that era); the admin architecture gate passes with the new lock.
+Production: the live admin panel keeps 7.18.2 until a deploy the owner approves (D142).

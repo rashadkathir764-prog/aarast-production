@@ -1,0 +1,12 @@
+Task 12b, REQ-2006 (D104: «معك» = received − paid from his money − repaid on loans, never below zero). 2026-11-30.
+
+Where: a clean detached worktree of 05b3ca83c in the session folder (no branch). It has no node_modules,
+so ts-node ran without type checking and resolved packages from the main checkout:
+
+  cd <worktree>/backend
+  TS_NODE_TRANSPILE_ONLY=true NODE_PATH=<repo>/backend/node_modules node --test -r ts-node/register test/funding-in-hand.test.ts
+
+1. base: the command above on the clean worktree.
+2. planted: change.patch applied with the Edit tool (loan repayments do not leave «معك»), the same command.
+3. restored: the file put back with the Edit tool; `git status --short` shows only the untracked
+   mobile/test/a11y_guidelines_probe_test.dart that was there before; the same command again.

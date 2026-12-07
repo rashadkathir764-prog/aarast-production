@@ -1,0 +1,115 @@
+✖ counts characters as the phone does (2.6453ms)
+✖ takes as many characters as the phone allows, marks and emoji included (1.4985ms)
+✔ still stops a character padded past any real one (0.1693ms)
+✖ a budget item name with marks, at the phone limit, is taken (1.131ms)
+✖ RA-BE-78: an event's text counts as the phone's event sheet does (0.4385ms)
+✖ an offer's line counts as the phone does (0.3263ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1970.4566
+
+✖ failing tests:
+
+test at test\text-length.test.ts:26:22
+✖ counts characters as the phone does (2.6453ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  8 !== 4
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\text-length.test.ts:21:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\text-length.test.ts:42:22
+✖ takes as many characters as the phone allows, marks and emoji included (1.4985ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\text-length.test.ts:38:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\text-length.test.ts:50:22
+✖ a budget item name with marks, at the phone limit, is taken (1.131ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   'categories'
+  + ]
+  - []
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\text-length.test.ts:59:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'categories' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\text-length.test.ts:60:22
+✖ RA-BE-78: an event's text counts as the phone's event sheet does (0.4385ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   'title',
+  +   'placeLabel',
+  +   'responsibleName',
+  +   'note'
+  + ]
+  - []
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\text-length.test.ts:69:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'title', 'placeLabel', 'responsibleName', 'note' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\text-length.test.ts:67:22
+✖ an offer's line counts as the phone does (0.3263ms)
+  BadRequestException: كل سطر يحتاج نصًّا قصيرًا (120 حرفًا أو أقل).
+      at invalid (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\src\modules\marketplace\public\quote-offer-versions.ts:54:5)
+      at C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\src\modules\marketplace\public\quote-offer-versions.ts:64:13
+      at Array.map (<anonymous>)
+      at parseQuoteOfferLines (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\src\modules\marketplace\public\quote-offer-versions.ts:58:23)
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\text-length.test.ts:85:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12) {
+    response: { code: 'QUOTE_OFFER_LINES_INVALID', message: 'كل سطر يحتاج نصًّا قصيرًا (120 حرفًا أو أقل).' },
+    status: 400,
+    options: {}
+  }

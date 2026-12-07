@@ -1,0 +1,8 @@
+loops_with_db_await=7
+modules/identity/infrastructure/auth-session.repository.ts:151
+modules/marketplace/infrastructure/marketplace-admin.repository.ts:244
+modules/marketplace/infrastructure/marketplace-erasure.service.ts:272
+modules/marketplace/infrastructure/portfolio.repository.ts:93
+modules/marketplace/infrastructure/portfolio.repository.ts:113
+modules/notifications/infrastructure/push-delivery.service.ts:113
+platform/idempotency/idempotency.interceptor.ts:233

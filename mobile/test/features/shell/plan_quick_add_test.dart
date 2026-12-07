@@ -98,11 +98,14 @@ void main() {
         canManageMoney: true,
       );
 
+      // Changed on purpose (D184, Q8): an expense from any screen, last so
+      // the stage's ranking is kept.
       expect(_labels(actions), [
         'إضافة اتفاق',
         'إضافة مهمة',
         'إضافة ضيف',
         'طلب عرض سعر',
+        'مصروف دفعته',
       ]);
       expect(actions.first.recommended, isTrue);
       expect(actions.skip(1).every((action) => !action.recommended), isTrue);
@@ -123,12 +126,14 @@ void main() {
         ),
       );
 
+      // Changed on purpose (D184, Q8): an expense from any screen.
       expect(_labels(home()), [
         'إضافة اتفاق',
         'تسجيل دفعة',
         'إضافة مهمة',
         'إضافة ضيف',
         'طلب عرض سعر',
+        'مصروف دفعته',
       ]);
       expect(home(due: 1).first.kind, PlanQuickAddKind.payment);
       expect(home(due: 1).first.recommended, isTrue);
@@ -158,12 +163,19 @@ void main() {
         actions.map((action) => action.kind),
         isNot(contains(PlanQuickAddKind.category)),
       );
+      // The sources are the owner's own money (R20, EXPERIENCE §3.4).
       expect(
         actions.map((action) => action.kind),
-        contains(PlanQuickAddKind.cost),
+        isNot(contains(PlanQuickAddKind.source)),
+      );
+      expect(
+        actions.map((action) => action.kind),
+        containsAll([PlanQuickAddKind.cost, PlanQuickAddKind.expense]),
       );
     });
 
+    // Changed on purpose (EXPERIENCE §1, D184 Q8): the money «+» offers a
+    // payment, an expense, an agreement and money in, in that order.
     test('money offers additions but never manages the budget', () {
       expect(
         _labels(
@@ -173,7 +185,7 @@ void main() {
             canManageMoney: true,
           ),
         ),
-        ['إضافة اتفاق', 'إضافة بند'],
+        ['مصروف دفعته', 'إضافة اتفاق', 'مال وصلك أو موعود', 'إضافة بند'],
       );
       expect(
         _labels(
@@ -184,8 +196,35 @@ void main() {
             offerAgreementActions: true,
           ),
         ),
-        ['إضافة اتفاق', 'تسجيل دفعة', 'إضافة موعد دفع', 'إضافة بند'],
+        [
+          'تسجيل دفعة',
+          'مصروف دفعته',
+          'إضافة اتفاق',
+          'مال وصلك أو موعود',
+          'إضافة موعد دفع',
+          'إضافة بند',
+        ],
       );
+    });
+
+    test('quick add has expense and source', () {
+      final kinds = planQuickAddActions(
+        planId: 'plan-money-in',
+        tabIndex: 1,
+        canManageMoney: true,
+      ).map((action) => action.kind);
+      expect(kinds, contains(PlanQuickAddKind.expense));
+      expect(kinds, contains(PlanQuickAddKind.source));
+      expect(
+        PlanQuickAddKind.expense.labelFor(JourneyProfile.bride),
+        'مصروف دفعتِه',
+      );
+      expect(
+        PlanQuickAddKind.source.labelFor(JourneyProfile.bride),
+        'مال وصلكِ أو موعود',
+      );
+      expect(PlanQuickAddKind.expense.isMoney, isTrue);
+      expect(PlanQuickAddKind.source.isMoney, isTrue);
     });
 
     test('the first choice follows the tab', () {
@@ -195,7 +234,9 @@ void main() {
         canManageMoney: true,
       ).first.kind.labelFor(JourneyProfile.groom);
 
-      expect(first(1), 'إضافة اتفاق');
+      // Changed on purpose (EXPERIENCE §1): with no agreement yet, an
+      // expense paid today leads the money «+».
+      expect(first(1), 'مصروف دفعته');
       expect(first(2), 'إضافة مهمة');
       expect(first(3), 'إضافة ضيف');
       expect(first(4), 'طلب عرض سعر');
@@ -382,6 +423,10 @@ void main() {
             path: appRoute('/wedding-plans/:id/tasks/create'),
             builder: (context, state) => form(state),
           ),
+          GoRoute(
+            path: appRoute('/wedding-plans/:id/money/funding'),
+            builder: (context, state) => form(state),
+          ),
         ],
       );
       addTearDown(router.dispose);
@@ -427,6 +472,35 @@ void main() {
       await tester.pumpAndSettle();
       await done;
       expect(changes, 3, reason: 'a phone plan rereads on every return');
+
+      // D184 Q8, EXPERIENCE §1: «مصروف دفعته» opens the agreement form as
+      // an expense; «مال وصلك أو موعود» opens «من أين» on its new source.
+      opened.clear();
+      for (final (kind, save) in [
+        (PlanQuickAddKind.expense, true),
+        (PlanQuickAddKind.source, false),
+      ]) {
+        final done = openPlanQuickAdd(
+          home,
+          planId: 'plan-9',
+          kind: kind,
+          onAddGuest: () {},
+          onFindProviders: () {},
+          onChanged: () async => changes += 1,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(save ? 'save' : 'back'));
+        await tester.pumpAndSettle();
+        await done;
+      }
+      expect(opened, [
+        AppRouter.moneyCostCreate('plan-9', expense: true),
+        AppRouter.moneyFunding('plan-9', add: true),
+      ]);
+      expect(opened.first, contains('kind=expense'));
+      expect(opened.last, contains('add=1'));
+      // «من أين» saves inside its own sheet; the home rereads on return.
+      expect(changes, 5);
     });
   });
 }

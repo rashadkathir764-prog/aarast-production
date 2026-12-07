@@ -1,0 +1,10 @@
+# Run 2026-11-29 ~22:20Z (UTC), Git Bash, read-only on the repository (the SQL is copied to the session's scratch folder).
+git diff --name-status 7f05dd2d6 05b3ca83c -- backend/prisma/migrations
+for m in 20261127010000_account_sign_in_methods 20261128231000_admin_account_methods 20261129120000_account_method_proof \
+         20261129130000_contribution_history_erasure 20261129140000_shared_member_user_index 20261129150000_task_reminder_time_index; do
+  git show 05b3ca83c:backend/prisma/migrations/$m/migration.sql > <scratch>/mig/$m.sql
+  git show 05b3ca83c:backend/prisma/migrations/$m/migration.sql | grep -iE "^\s*(CREATE|ALTER|DROP|DELETE|UPDATE|INSERT|TRUNCATE)"
+done
+# The host's own rollback guard (deploy/aws/host/rollback.sh calls it) run on the six:
+python -I deploy/aws/host/migration-breaks-older-code.py <name>=<scratch>/mig/<name>.sql ...
+grep -n "release_backup_before" deploy/aws/host/deploy.sh

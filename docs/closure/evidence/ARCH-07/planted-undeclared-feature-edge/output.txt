@@ -1,0 +1,3 @@
+=== node scripts/check-mobile-boundaries.mjs --strict
+strict R9 mobile boundary check passed (legal=279)
+=== exit 0

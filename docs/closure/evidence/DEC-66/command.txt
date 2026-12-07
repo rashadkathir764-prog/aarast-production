@@ -1,0 +1,6 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-66. How fast can a short numeric administrator password be guessed against the password lock?
+run (from the repository root):
+git grep -n "static readonly maxAttempts = 5\|static readonly windowMs = 15 \* 60_000\|if (realm === \"admin\")" 05b3ca83c -- backend/src/modules/identity/internal/auth/login-throttle.service.ts
+node -e 'const perDay=5*(24*60/15); console.log("admin tries per day:", perDay, "| 4-digit space:", 1e4, "| days to cover all:", (1e4/perDay).toFixed(1), "| average days:", (1e4/perDay/2).toFixed(1))'
+read: backend/src/modules/identity/infrastructure/login-throttle.repository.ts:14-50 (after the 5th attempt the subject is locked for windowMs, 15 minutes)

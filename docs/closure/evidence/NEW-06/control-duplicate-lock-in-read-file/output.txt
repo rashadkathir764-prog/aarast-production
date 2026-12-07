@@ -1,0 +1,41 @@
+=== cd backend && node --test -r ts-node/register test/scheduler-lock.test.ts
+[33m[Nest] 51056  - [39m11/30/2026, 9:31:32 AM [33m   WARN[39m [38;5;3m[IdempotencyCleanupScheduler] [39m[33mDetected 2 ambiguous idempotency tombstone(s)[39m
+[32m[Nest] 51056  - [39m11/30/2026, 9:31:32 AM [32m    LOG[39m [38;5;3m[IdempotencyCleanupScheduler] [39m[32mRemoved 3 expired idempotency key(s)[39m
+[33m[Nest] 51056  - [39m11/30/2026, 9:31:32 AM [33m   WARN[39m [38;5;3m[IdempotencyCleanupScheduler] [39m[33mDetected 2 ambiguous idempotency tombstone(s)[39m
+[32m[Nest] 51056  - [39m11/30/2026, 9:31:32 AM [32m    LOG[39m [38;5;3m[IdempotencyCleanupScheduler] [39m[32mRemoved 3 expired idempotency key(s)[39m
+✔ idempotency cleanup skips work when another replica owns the lock (0.8933ms)
+✔ idempotency cleanup deletes only expired completed keys while holding the lock (1.8255ms)
+✔ C-1: idempotency cleanup measures reservations left open for more than an hour (0.308ms)
+✖ scheduled jobs use distinct PostgreSQL advisory lock namespaces (6.2991ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2133.9963
+
+✖ failing tests:
+
+test at test\scheduler-lock.test.ts:82:22
+✖ scheduled jobs use distinct PostgreSQL advisory lock namespaces (6.2991ms)
+  AssertionError [ERR_ASSERTION]: duplicate advisory scheduler lock: 20260710:2, 20260711:5, 20260712:7, 20260717:1, 20260711:4, 20260711:4
+
+  5 !== 6
+
+      at TestContext.<anonymous> (<wt:wt-t8>\backend\test\scheduler-lock.test.ts:117:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 5,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== exit 1

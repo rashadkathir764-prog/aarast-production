@@ -10,6 +10,7 @@ import '../../../core/diagnostics/app_logger.dart' show appDebugNote;
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/aarast_form_draft_binding.dart';
 import '../../../core/forms/aarast_form_draft_store.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/media/aarast_network_image.dart';
 import '../../../core/media/media_upload_api.dart' show MediaUploadTicket;
 import '../../../core/push/push_notifications_controller.dart'
@@ -23,8 +24,9 @@ import '../../account_contexts/account_contexts_api.dart'
     show AccountContextController;
 import '../../auth/auth_api.dart' show AuthActionGuard, AuthController;
 import '../../marketplace/marketplace_api.dart'
-    show ProviderMarketplaceProvider;
+    show ProviderMarketplaceProvider, providerServiceKind;
 import '../data/provider_approval_ledger.dart';
+import '../provider_joining_steps.dart';
 import '../data/provider_text_limits.dart';
 import '../providers/provider_dashboard_provider.dart';
 import '../widgets/provider_join_parts.dart';
@@ -60,7 +62,7 @@ class ProviderApplyScreen extends StatefulWidget {
 }
 
 class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
-  static const _steps = ['نشاطك', 'أين', 'صورك', 'خدمتك', 'أرسل'];
+  static final _steps = [for (final step in providerJoiningSteps) step.label];
 
   /// The photos one application takes; more go to «معرض الشغل» after
   /// approval.
@@ -187,7 +189,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       0 => _businessStep(marketplace),
       1 => _whereStep(marketplace),
       2 => _photosStep(marketplace),
-      3 => _serviceStep(),
+      3 => _serviceStep(marketplace),
       _ => _sendStep(marketplace, dashboard),
     };
     return PopScope(
@@ -423,7 +425,10 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
   /// «خدمتك وسعرها» (p06 as D41 keeps it): the one service the review needs,
   /// with its price. Teams are not asked (D41), and packages come after
   /// approval (p36).
-  List<Widget> _serviceStep() {
+  List<Widget> _serviceStep(ProviderMarketplaceProvider marketplace) {
+    // The examples follow the chosen category, so a hall is not shown a
+    // photographer's service (Rashad 2026-12-06).
+    final kind = providerServiceKind(_categoryName(marketplace) ?? '');
     final title = _serviceController.text.trim();
     final price = int.tryParse(_priceController.text.trim()) ?? 0;
     return [
@@ -436,7 +441,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       JourneyTextField(
         key: const Key('provider-apply-service'),
         label: 'اسم الخدمة',
-        hint: 'مثلًا: صور وفيديو للزفاف',
+        hint: aarastText.providerServiceNameExample(kind),
         controller: _serviceController,
         icon: LucideIcons.package,
         textInputAction: TextInputAction.next,
@@ -464,7 +469,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       JourneyTextField(
         key: const Key('provider-apply-service-about'),
         label: 'ما تشمله (اختياري)',
-        hint: 'مثلًا: 300 صورة معدّلة وفيلم 10 دقائق',
+        hint: aarastText.providerServiceIncludesExample(kind),
         controller: _serviceAboutController,
         textInputAction: TextInputAction.done,
         minLines: 2,

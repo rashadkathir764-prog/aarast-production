@@ -1,0 +1,44 @@
+RESULT, aspect 10 (13e), base 05b3ca83c, production a3e6fe82d, 2026-11-30
+
+INVENTORY (read only, scripts/inventory.mjs; data/summary.json)
+  mobile/lib files ........................ 571          widget classes 693
+  GoRoute entries ......................... 90 (all unique)       docs/frontend/MOBILE_ROUTES.md lists 91 (NEW-883)
+  screen classes (*Screen, *Page, /screens/) 111: 76 routed, 35 not routed (4 built from app.dart, the rest inside another screen), 0 unused; routes open 77 classes, the 77th (ConversationListView) is outside the 111
+  overlay call sites ...................... 158; distinct openers 148 (110 journey sheets, 3 kit sheets, 2 share sheets, 8+1 dialogs, 17 date and 2 time pickers, 5 popup menus)
+  openers whose function nobody calls ..... 0
+  routes whose declared contract is unmapped / fallback ... 15 / 12 (NEW-881)
+  the app's own answer for 90 routes vs the node ports ....  compared 90 routes (44 with plan access), differences 0   (data/port-check.txt)
+
+ACCESSIBILITY GUIDELINES (flutter test in the throwaway worktree, 12 screens, 4 negative controls; all runs: All tests passed)
+  run                  command suffix                               checks  fail  tapTarget  label  contrast
+  main                 (none): 320/360/420 at 1.3, app fonts          108    30     12        3      15
+  ahem                 A11Y_FONTS=0, exact colours                    108     9      6        3       0
+  ahem-bride           A11Y_FONTS=0 A11Y_BRIDE=1                      108    11      6        3       2
+  main-bride           A11Y_BRIDE=1                                   108    30     12        3      15
+  extra-390-tablet     390x844 and 800x1280 at 1.3                     72    20      8        2      10
+  extra-scale1         360x800 at 1.0                                  36    13      5        1       7
+  extra-scale2         360x800 at 2.0                                  36     2      0        1       1
+  tall                 360x2400 at 1.3                                 36    10      4        1       5
+  (checks and fails exclude the four controls; contrast fails with app fonts are an artefact, see below)
+
+  real findings by screen (app fonts, 1.3, sizes 320/360/420 alike):
+    tap target:  home (2 hero tags are not 48), money overview, create task, support            -> NEW-875, 876, 877
+    labelled:    more (avatar button, a tooltip only)                                           -> NEW-878
+    at 1.0 only: money budget row 328x46                                                         -> NEW-885
+  contrast with exact colours (ahem): 0 failures in the groom's colour on all 12 screens and 3 sizes
+  contrast with exact colours, bride's rose: 2 failures at 320 (the money budget's add action, 4.33; the home's tab label, 4.11, cause not isolated)   -> NEW-880
+  negative controls, 360 at 1.3 (a11y/results.tsv, rows control:):
+    textMuted 12.5px on canvas, 5.77 by tokens (the control's name says 6.4, its value on paper): app fonts FAIL (guideline reads 2.10), exact colours PASS
+    textFaint 12.5px on canvas, 4.52 by tokens: app fonts FAIL (reads 1.91), exact colours PASS
+    ink 14.5px on paper: PASS in both       light grey 12.5px on paper (2.18): FAIL in both
+    so textContrastGuideline with the loaded fonts samples antialiased glyph pixels and reads too low; only the exact-colour run counts.
+  2.0 text size: no PUMP exception (no overflow) on the 12 screens.
+  support screen under the test font overflows by 21px at 360: a test-font artefact (the font's glyphs are wider), not counted.
+
+COLOUR TOKENS (scripts/contrast-tokens.mjs, ratios from the numbers in the source; data/contrast-tokens.tsv)
+  groom pairs below 4.5: textFaint on primarySoft 4.19, on line 4.00 (usage not confirmed); onPrimary on saffron 2.00 (saffron is declared decoration only)
+  bride pairs below 4.5: rose on canvas 4.33, rose on roseSoft 3.94, roseSoft on rose 3.94, textFaint on roseSoft 4.11, brideMid on brideDark 4.12
+
+PATCH
+  change.patch adds two probe files; git apply --check on 05b3ca83c: OK; the worktree is clean (git status --porcelain empty)
+  after the coordinator's request the two phone-like test values were replaced (plus-sign numbers in the support and signed-in-user probes); the runs above are the re-runs; the fonts runs are identical to the first runs (same 30 and 30 failures), the ahem run differs by one tap-target row in the support screen (the test-font overflow above).

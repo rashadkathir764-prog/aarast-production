@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>D189 المرحلة الأولى: حجوزات المزوّد والسند</title>
+<style>
+@font-face{font-family:Tajawal;font-weight:400;src:url("file:///D:/projects/aarast/mobile/assets/fonts/Tajawal-Regular.ttf")}
+@font-face{font-family:Tajawal;font-weight:700;src:url("file:///D:/projects/aarast/mobile/assets/fonts/Tajawal-Bold.ttf")}
+@font-face{font-family:Plex;font-weight:400;src:url("file:///D:/projects/aarast/mobile/assets/fonts/IBMPlexSansArabic-Regular.ttf")}
+@font-face{font-family:Plex;font-weight:500;src:url("file:///D:/projects/aarast/mobile/assets/fonts/IBMPlexSansArabic-Medium.ttf")}
+@font-face{font-family:Plex;font-weight:600;src:url("file:///D:/projects/aarast/mobile/assets/fonts/IBMPlexSansArabic-SemiBold.ttf")}
+:root{--canvas:#FDFCF8;--paper:#fff;--ink:#241116;--muted:#645458;--faint:#766A6D;--line:#E3DAD3;
+--p:#800020;--ps:#FBE8EF;--mint:#25774F;--mints:#DDF1E6;--amber:#9A5F0E;--danger:#B8432A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E9E4DF;font-family:Plex;color:var(--ink);padding:28px;width:2120px}
+h1{font-family:Tajawal;font-size:26px;margin-bottom:6px}
+.sub{color:var(--muted);font-size:15px;margin-bottom:22px}
+.row{display:flex;gap:26px;align-items:flex-start}
+.cap{font-family:Tajawal;font-weight:700;font-size:17px;margin:0 4px 10px;color:var(--p)}
+.phone{width:390px;height:844px;background:var(--canvas);border-radius:34px;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(36,17,22,.15)}
+.t{font-family:Tajawal;font-weight:700}
+/* calendar behind sheet */
+.cal{padding:22px 18px;opacity:.35}
+.cal .hd{display:flex;justify-content:space-between;align-items:center}
+.cal .hero{height:66px;border-radius:20px;background:var(--p);margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.grid div{height:54px;border-radius:14px;background:var(--paper);display:flex;align-items:center;justify-content:center;font-weight:600}
+.scrim{position:absolute;inset:0;background:rgba(36,17,22,.32)}
+.sheet{position:absolute;inset:auto 0 0 0;background:var(--canvas);border-radius:26px 26px 0 0;padding:10px 20px 26px}
+.grab{width:42px;height:5px;border-radius:3px;background:#D9CFC9;margin:0 auto 14px}
+.dt{font-size:22px}
+.ds{color:var(--muted);font-size:14px;margin-top:2px}
+.btn{height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Tajawal;font-weight:700;font-size:17px}
+.btn.pr{background:var(--p);color:#fff}
+.btn.sec{background:var(--paper);color:var(--p);border:1px solid var(--line)}
+.btn.ghost{color:var(--p)}
+.empty{background:var(--paper);border:1px dashed var(--line);border-radius:18px;padding:18px;text-align:center;color:var(--muted);font-size:14px;margin:16px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:14px;font-size:13px;font-weight:600}
+.chip.mint{background:var(--mints);color:var(--mint)}
+.chip.amber{background:#F7EBD7;color:var(--amber)}
+.chip.p{background:var(--ps);color:var(--p)}
+.ic{width:44px;height:44px;border-radius:14px;background:var(--ps);color:var(--p);display:flex;align-items:center;justify-content:center;flex:none}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* form */
+.top{display:flex;align-items:center;gap:12px;padding:20px 18px 6px}
+.back{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--paper)}
+.f{padding:6px 18px}
+.lab{font-size:13px;color:var(--muted);margin:12px 4px 6px;font-weight:500}
+.in{height:50px;border-radius:14px;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;padding:0 14px;font-size:16px}
+.in.ph{color:var(--faint)}
+.seg{display:flex;gap:8px}
+.seg span{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500}
+.seg span.on{background:var(--p);color:#fff;border-color:var(--p)}
+.two{display:flex;gap:10px}.two>*{flex:1}
+.cur{color:var(--faint);font-size:13px;margin-inline-start:auto}
+.fixed{position:absolute;inset:auto 0 0 0;padding:12px 18px 24px;background:linear-gradient(transparent,var(--canvas) 30%)}
+.hint{font-size:12.5px;color:var(--faint);margin:6px 4px 0}
+/* money block */
+.money{display:flex;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.money div{flex:1;text-align:center}
+.money b{display:block;font-family:Tajawal;font-size:19px;margin-top:2px}
+.money small{color:var(--muted);font-size:12.5px}
+.bar{height:6px;border-radius:3px;background:#EFE7E1;margin:12px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;width:33%;background:var(--mint);border-radius:3px}
+.due{display:flex;align-items:center;gap:10px;background:#FBF4E8;border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.acts .btn{height:48px;font-size:15.5px}
+.minor{display:flex;justify-content:center;gap:28px;margin-top:12px;font-size:14px;font-weight:600}
+/* receipt */
+.paper{margin:8px 18px;background:#fff;border-radius:8px;box-shadow:0 4px 18px rgba(36,17,22,.12);padding:20px 20px 18px;position:relative}
+.rh{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--p);padding-bottom:12px}
+.logo{width:52px;height:52px;border-radius:14px;background:var(--p);color:#fff;font-family:Tajawal;font-weight:700;font-size:24px;display:flex;align-items:center;justify-content:center}
+.rt{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 10px}
+.rl{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.rl span:first-child{color:var(--muted)}
+.amt{background:var(--ps);border-radius:12px;padding:12px;text-align:center;margin:12px 0}
+.amt b{font-family:Tajawal;font-size:28px;color:var(--p)}
+.sig{display:flex;justify-content:space-between;margin-top:18px;font-size:12.5px;color:var(--muted)}
+.sig div{width:44%;border-top:1px solid var(--line);padding-top:6px;text-align:center}
+.foot{font-size:12px;color:var(--faint);text-align:center;margin-top:12px}
+/* settings */
+.sec-t{font-size:13px;color:var(--muted);font-weight:600;margin:16px 6px 8px}
+.list{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:0 14px;min-height:56px;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}
+.li .k{flex:1}.li .k small{display:block;color:var(--muted);font-size:12.5px}
+.li .v{color:var(--muted);font-size:14px}
+.chev{color:var(--faint)}
+.notes{margin-top:20px;background:#fff;border-radius:16px;padding:16px 20px;font-size:14.5px;line-height:1.9;color:var(--ink);max-width:2060px}
+.notes b{font-family:Tajawal;color:var(--p)}
+</style>
+</head>
+<body>
+<h1>المزوّد، المرحلة الأولى (D189): حجوزاته وفلوسه والسند</h1>
+<div class="sub">نفس تقويم المزوّد الحالي ونفس ورقة اليوم. الجديد: يسجّل حجزًا من برّا التطبيق، ويتابع كم استلم وكم باقي، ويطلع سند قبض ويرسله. الأرقام أمثلة.</div>
+
+<div class="row">
+
+<!-- 1 day sheet, empty day -->
+<div>
+<div class="cap">١. يضغط يومًا فاضيًا</div>
+<div class="phone">
+ <div class="cal"><div class="hd"><span class="t" style="font-size:26px">التقويم</span><span>يناير 2027</span></div><div class="hero"></div>
+ <div class="grid"><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div></div></div>
+ <div class="scrim"></div>
+ <div class="sheet" style="height:430px">
+  <div class="grab"></div>
+  <div class="t dt">الخميس 14 يناير</div>
+  <div class="ds">6 شعبان · اليوم فاضي</div>
+  <div class="empty">ما عندك حجز في هذا اليوم.<br>حجزك من برّا التطبيق؟ سجّله هنا ليقفل اليوم.</div>
+  <div class="btn pr"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>سجّل حجزًا</div>
+  <div style="height:10px"></div>
+  <div class="btn sec"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>أغلق اليوم</div>
+  <div class="hint" style="text-align:center;margin-top:12px">«أغلق اليوم» لإجازة أو صيانة، بلا عميل.</div>
+ </div>
+</div>
+</div>
+
+<!-- 2 form -->
+<div>
+<div class="cap">٢. يكتب بيانات الحجز</div>
+<div class="phone">
+ <div class="top"><div class="back"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><div><div class="t" style="font-size:22px">حجز جديد</div><div class="ds">الخميس 14 يناير 2027</div></div></div>
+ <div class="f">
+  <div class="lab">اسم العميل</div><div class="in">محمد الحمدي</div>
+  <div class="lab">جواله</div><div class="in" style="direction:ltr;justify-content:flex-end">777 123 456</div>
+  <div class="lab">المناسبة</div><div class="seg"><span class="on">عرس</span><span>ملكة</span><span>خطوبة</span><span>أخرى</span></div>
+  <div class="lab">الفترة</div><div class="seg"><span>صباحية</span><span>عصرية</span><span class="on">ليلية</span></div>
+  <div class="hint">الساعة اختيارية: 8:00 م</div>
+  <div class="two"><div><div class="lab">السعر المتفق</div><div class="in">1,200,000<span class="cur">ر.ي</span></div></div>
+  <div><div class="lab">العربون المستلم</div><div class="in">400,000<span class="cur">ر.ي</span></div></div></div>
+  <div class="two"><div><div class="lab">الدفعة القادمة</div><div class="in">300,000<span class="cur">ر.ي</span></div></div>
+  <div><div class="lab">موعدها</div><div class="in">1 يناير</div></div></div>
+  <div class="lab">ملاحظة (اختيارية)</div><div class="in ph">مثلًا: يبي ألبوم إضافي</div>
+ </div>
+ <div class="fixed"><div class="btn pr">احفظ الحجز</div></div>
+</div>
+</div>
+
+<!-- 3 booking card -->
+<div>
+<div class="cap">٣. اليوم صار محجوزًا</div>
+<div class="phone">
+ <div class="cal"><div class="hd"><span class="t" style="font-size:26px">التقويم</span><span>يناير 2027</span></div><div class="hero"></div>
+ <div class="grid"><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div></div></div>
+ <div class="scrim"></div>
+ <div class="sheet" style="height:612px">
+  <div class="grab"></div>
+  <div class="t dt">الخميس 14 يناير</div>
+  <div class="ds">6 شعبان · عندك حجز</div>
+  <div class="card" style="margin-top:14px">
+   <div style="display:flex;gap:12px;align-items:center">
+    <div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg></div>
+    <div style="flex:1"><div class="t" style="font-size:18px">عرس محمد الحمدي</div><div class="ds">ليلية · 8:00 م · سجّلته أنت</div></div>
+    <span class="chip p">محجوز</span>
+   </div>
+   <div class="money">
+    <div><small>السعر</small><b>1,200,000</b></div>
+    <div><small>استلمت</small><b style="color:var(--mint)">400,000</b></div>
+    <div><small>باقي</small><b>800,000</b></div>
+   </div>
+   <div class="bar"><i></i></div>
+   <div class="due"><svg viewBox="0 0 24 24" style="color:var(--amber)"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span style="flex:1">الدفعة القادمة <b>300,000 ر.ي</b></span><span style="color:var(--amber);font-weight:600">1 يناير</span></div>
+   <div class="acts">
+    <div class="btn pr">سجّل دفعة</div>
+    <div class="btn sec">أنشئ سندًا</div>
+   </div>
+   <div class="btn sec" style="margin-top:10px;height:48px;font-size:15.5px;color:var(--mint)"><svg viewBox="0 0 24 24"><path d="M4 20l1.5-4A8 8 0 1 1 8 18.5z"/></svg>راسله واتساب</div>
+   <div class="minor"><span style="color:var(--p)">عدّل</span><span style="color:var(--danger)">ألغِ الحجز</span></div>
+  </div>
+  <div class="hint" style="text-align:center;margin-top:12px">العرسان يشوفون اليوم «محجوز» فقط، بلا اسم العميل.</div>
+ </div>
+</div>
+</div>
+
+<!-- 4 receipt -->
+<div>
+<div class="cap">٤. سند القبض</div>
+<div class="phone">
+ <div class="top"><div class="back"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><div class="t" style="font-size:22px">سند قبض</div></div>
+ <div class="paper">
+  <div class="rh"><div class="logo">ل</div><div style="flex:1"><div class="t" style="font-size:18px">استوديو لمسة للتصوير</div><div class="ds" style="font-size:12.5px">صنعاء، شارع حدة · 777 000 111</div></div></div>
+  <div class="rt"><span class="t" style="font-size:22px;color:var(--p)">سند قبض</span><span style="font-size:13px;color:var(--muted)">رقم <b style="color:var(--ink)">0012</b> · 20 ديسمبر 2026</span></div>
+  <div class="rl"><span>استلمنا من</span><span>محمد الحمدي</span></div>
+  <div class="amt"><b>400,000 ر.ي</b><div style="font-size:13px;color:var(--ink);margin-top:4px">أربعمئة ألف ريال يمني لا غير</div></div>
+  <div class="rl"><span>عن</span><span>عربون عرس الخميس 14 يناير 2027</span></div>
+  <div class="rl"><span>السعر المتفق</span><span>1,200,000 ر.ي</span></div>
+  <div class="rl"><span>الباقي بعد هذا السند</span><span><b>800,000 ر.ي</b></span></div>
+  <div class="sig"><div>المستلم</div><div>الختم</div></div>
+  <div class="foot">العربون لا يُرد بعد 7 أيام من الحجز.</div>
+ </div>
+ <div class="fixed"><div class="btn pr" style="background:var(--mint)"><svg viewBox="0 0 24 24"><path d="M4 20l1.5-4A8 8 0 1 1 8 18.5z"/></svg>أرسله واتساب</div><div style="height:8px"></div><div class="btn ghost">احفظه ملف PDF</div></div>
+</div>
+</div>
+
+<!-- 5 settings -->
+<div>
+<div class="cap">٥. ملفي ← بيانات السند</div>
+<div class="phone">
+ <div class="top"><div class="back"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><div><div class="t" style="font-size:22px">بيانات السند</div><div class="ds">تظهر في رأس كل سند ترسله</div></div></div>
+ <div class="f">
+  <div class="sec-t">رأس السند</div>
+  <div class="list">
+   <div class="li"><div class="logo" style="width:40px;height:40px;font-size:18px;border-radius:12px">ل</div><div class="k">الشعار<small>صورة مربعة</small></div><span class="v" style="color:var(--p);font-weight:600">غيّره</span></div>
+   <div class="li"><div class="k">اسم النشاط</div><span class="v">استوديو لمسة للتصوير</span><span class="chev">‹</span></div>
+   <div class="li"><div class="k">الجوال</div><span class="v">777 000 111</span><span class="chev">‹</span></div>
+   <div class="li"><div class="k">العنوان</div><span class="v">صنعاء، شارع حدة</span><span class="chev">‹</span></div>
+   <div class="li"><div class="k">السجل التجاري<small>اختياري</small></div><span class="v">لم يُكتب</span><span class="chev">‹</span></div>
+  </div>
+  <div class="sec-t">أسفل السند</div>
+  <div class="list">
+   <div class="li"><div class="k">ملاحظة ثابتة<small>شروطك في الإلغاء والعربون</small></div><span class="chev">‹</span></div>
+   <div class="li"><div class="k">أول رقم للسندات<small>إن كان عندك دفتر سندات قديم</small></div><span class="v">0001</span><span class="chev">‹</span></div>
+  </div>
+  <div class="btn sec" style="margin-top:18px">شوف سندًا تجريبيًا</div>
+ </div>
+</div>
+</div>
+
+</div>
+
+<div class="notes">
+<b>المبدأ:</b> لا شاشة جديدة في التبويبات. كل شيء يبدأ من ورقة اليوم الموجودة في التقويم، وبيانات السند صف واحد في «ملفي».
+<b>المال:</b> التطبيق يسجّل ما استلمه المزوّد فقط، لا يقبض ولا يحوّل. «سجّل دفعة» تكتب المبلغ وتاريخه وطريقته، والباقي يُحسب وحده، ثم يُعرض «أنشئ سندًا» لهذه الدفعة.
+<b>الخصوصية:</b> حجز سجّله المزوّد بنفسه يقفل اليوم للعرسان باسم «محجوز» فقط. اسم العميل وجواله وفلوسه لا يراها إلا المزوّد.
+<b>بعدها (ليس في هذه الصورة):</b> شاشة فلوسي الشهرية (استلمت هذا الشهر، باقي عند العملاء، دفعات قريبة)، ثم نوع «منتجات» للبائعين، ثم الباقات والعروض.
+</div>
+</body>
+</html>

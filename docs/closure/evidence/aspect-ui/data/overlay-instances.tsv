@@ -1,0 +1,150 @@
+# distinct overlay instances: 148 (wrapper internals removed, a dialog wrapper next to its showDialog counted once)
+file:line	api	kind	enclosing	entries_to_enclosing_fn
+core/contacts/contact_picker_service.dart:51	showJourneySheet	ورقة (رحلة)	method confirmAccess	5
+core/contacts/contact_picker_service.dart:161	showAarastBottomSheet	ورقة (غلاف أعرست)	method _selectPhone	1
+core/experience_v3/aarast_journey_sheet.dart:56	showJourneySheet	ورقة (رحلة)	fn confirmLeaveUnsaved	3
+core/offline/offline_status_widgets.dart:324	showJourneySheet	ورقة (رحلة)	fn showPendingChangesSheet	2
+core/offline/offline_status_widgets.dart:467	showJourneySheet	ورقة (رحلة)	fn _confirmDiscard	1
+core/push/push_permission_sheet.dart:32	showJourneySheet	ورقة (رحلة)	fn showPushPermissionSheet	1
+core/widgets/aarast_share_sheet.dart:21	showAarastBottomSheet	ورقة (غلاف أعرست)	fn showAarastShareSheet	2
+core/widgets/report_reason_sheet.dart:21	showJourneySheet	ورقة (رحلة)	fn showReportReasonSheet	2
+features/auth/screens/otp_screen.dart:311	showJourneySheet	ورقة (رحلة)	method _showCodeHelp	2
+features/auth/utils/auth_action_guard.dart:90	showJourneySheet	ورقة (رحلة)	method requireAccount	7
+features/auth/widgets/account_methods_sheet.dart:25	showJourneySheet	ورقة (رحلة)	fn showAccountMethods	1
+features/auth/widgets/account_methods_sheet.dart:39	showJourneySheet	ورقة (رحلة)	fn showLinkPhoneSheet	1
+features/auth/widgets/unsent_switch_sheet.dart:13	showJourneySheet	ورقة (رحلة)	fn askBeforeDroppingUnsent	1
+features/chat/screens/chat_screen.dart:469	showJourneySheet	ورقة (رحلة)	method _openOptions	2
+features/chat/screens/chat_screen.dart:481	showJourneySheet	ورقة (رحلة)	method _openOptions	2
+features/finance/screens/budget_category_details_screen.dart:423	showJourneySheet	ورقة (رحلة)	method _pay	1
+features/finance/screens/budget_category_details_screen.dart:461	showJourneySheet	ورقة (رحلة)	method _estimate	1
+features/finance/screens/budget_category_details_screen.dart:542	showJourneySheet	ورقة (رحلة)	method _remove	4
+features/finance/screens/budget_category_details_screen.sheets.dart:165	PopupMenuButton	قائمة منبثقة	method build	4
+features/finance/screens/cost_details_screen.dart:415	showJourneySheet	ورقة (رحلة)	method _shareWithPlan	2
+features/finance/screens/cost_details_screen.dart:507	showJourneySheet	ورقة (رحلة)	method _remove	4
+features/finance/screens/cost_details_screen.parts.dart:414	PopupMenuButton	قائمة منبثقة	method build	4
+features/finance/screens/cost_form_screen.dart:633	showJourneySheet	ورقة (رحلة)	method _pickProvider	2
+features/finance/screens/cost_form_screen.dart:656	showDatePicker	منتقي تاريخ	method _pickDate	9
+features/finance/screens/cost_payment_screens.dart:186	showJourneySheet	ورقة (رحلة)	method _move	5
+features/finance/screens/cost_payment_screens.dart:208	showJourneySheet	ورقة (رحلة)	method _remind	1
+features/finance/screens/cost_payment_screens.details.dart:299	showJourneySheet	ورقة (رحلة)	method _reverse	1
+features/finance/screens/funding_sources_screen.dart:303	showDialog	نافذة	method _confirmDelete	2
+features/finance/screens/funding_sources_screen.dart:362	showJourneySheet	ورقة (رحلة)	method _openSourceSheet	4
+features/finance/screens/funding_sources_screen.dart:466	showJourneySheet	ورقة (رحلة)	method _checkPledge	1
+features/finance/screens/funding_sources_screen.dart:535	showJourneySheet	ورقة (رحلة)	method _showLoan	1
+features/finance/screens/money_budget_screen.dart:293	showJourneySheet	ورقة (رحلة)	method _editTotal	1
+features/finance/screens/money_budget_screen.dart:406	showJourneySheet	ورقة (رحلة)	method _editShare	1
+features/finance/screens/money_overview_screen.dart:180	showAarastShareSheet	ورقة مشاركة	method build	4
+features/finance/screens/money_overview_screen.dart:459	showJourneySheet	ورقة (رحلة)	method _showHowCounted	2
+features/finance/screens/money_overview_screen.dart:692	showJourneySheet	ورقة (رحلة)	method _moveDue	1
+features/finance/screens/money_overview_screen.funding.dart:48	showJourneySheet	ورقة (رحلة)	method _arrived	1
+features/finance/screens/money_overview_screen.items.dart:339	showJourneySheet	ورقة (رحلة)	method build	4
+features/finance/screens/money_overview_screen.pieces.dart:92	PopupMenuButton	قائمة منبثقة	method build	4
+features/finance/widgets/due_date_sheets.dart:44	showDatePicker	منتقي تاريخ	method _pick	6
+features/finance/widgets/due_date_sheets.dart:165	showDatePicker	منتقي تاريخ	method _pick	6
+features/finance/widgets/funding_sheets.dart:64	showDatePicker	منتقي تاريخ	method _pickDate	9
+features/finance/widgets/funding_widgets.dart:214	showDatePicker	منتقي تاريخ	method _pickFirstRepayment	1
+features/finance/widgets/funding_widgets.dart:228	showDatePicker	منتقي تاريخ	method _pickExpectedAt	1
+features/finance/widgets/mahr_fields.dart:171	showDatePicker	منتقي تاريخ	fn pickMahrDueDate	5
+features/finance/widgets/money_cost_action_picker.dart:47	showJourneySheet	ورقة (رحلة)	fn showMoneyCostActionPicker	1
+features/finance/widgets/payment_entry_form.dart:180	showDatePicker	منتقي تاريخ	method _pickDate	9
+features/finance/widgets/payment_schedule_sheet.dart:34	showJourneySheet	ورقة (رحلة)	fn showPaymentScheduleSheet	2
+features/finance/widgets/payment_schedule_sheet.dart:122	showDatePicker	منتقي تاريخ	method _pickDate	9
+features/finance/widgets/payment_schedule_sheet.dart:185	showJourneySheet	ورقة (رحلة)	method _remove	4
+features/finance/widgets/receipt_flows.dart:21	showJourneySheet	ورقة (رحلة)	fn pickReceiptImage	3
+features/finance/widgets/receipt_flows.dart:113	showDialog	نافذة	fn confirmRemoveReceipt	2
+features/finance/widgets/receipt_flows.dart:157	showDialog	نافذة	fn showReceiptViewer	2
+features/guests/screens/guest_details_screen.dart:200	PopupMenuButton	قائمة منبثقة	method build	4
+features/guests/screens/guest_details_screen.dart:632	showJourneySheet	ورقة (رحلة)	method _sendInvitation	1
+features/guests/screens/guest_details_screen.dart:646	showJourneySheet	ورقة (رحلة)	method _replaceLink	1
+features/guests/screens/guest_details_screen.dart:694	showJourneySheet	ورقة (رحلة)	method _edit	4
+features/guests/screens/guest_details_screen.dart:778	showJourneySheet	ورقة (رحلة)	method _delete	3
+features/guests/screens/guest_invite_screen.card.dart:297	showJourneySheet	ورقة (رحلة)	fn _showPhotoSheet	1
+features/guests/screens/guest_list_screen.dart:505	showJourneySheet	ورقة (رحلة)	method _overview	1
+features/guests/screens/guest_list_screen.dart:765	showJourneySheet	ورقة (رحلة)	method _showGroupsSheet	2
+features/guests/screens/guest_list_screen.dart:814	showJourneySheet	ورقة (رحلة)	method _showGuestSheet	6
+features/guests/screens/guest_list_screen.occasions.dart:329	showJourneySheet	ورقة (رحلة)	fn _showAddMenu	1
+features/guests/screens/guest_send_screen.dart:437	showJourneySheet	ورقة (رحلة)	method _start	13
+features/guests/widgets/guest_form_sheet.dart:257	showJourneySheet	ورقة (رحلة)	method _createGroup	2
+features/guests/widgets/guest_groups_sheet.dart:59	showDialog	نافذة	method _rename	2
+features/guests/widgets/guest_groups_sheet.dart:70	showDialog	نافذة	method _delete	3
+features/guests/widgets/guest_groups_sheet.dart:227	AarastDialog	نافذة (غلاف أعرست)	method build	4
+features/marketplace/screens/plan_bookings_screen.dart:159	showJourneySheet	ورقة (رحلة)	method _askAgain	1
+features/marketplace/screens/provider_marketplace_screen.sections.dart:210	showJourneySheet	ورقة (رحلة)	fn _openFilterSheet	2
+features/marketplace/screens/provider_marketplace_screen.sections.dart:405	showJourneySheet	ورقة (رحلة)	fn _openSortSheet	2
+features/marketplace/screens/provider_requests_screen.dart:488	showJourneySheet	ورقة (رحلة)	method _confirmChoice	1
+features/marketplace/screens/provider_requests_screen.dart:524	showJourneySheet	ورقة (رحلة)	method _book	2
+features/marketplace/screens/provider_requests_screen.dart:570	showJourneySheet	ورقة (رحلة)	method _decline	2
+features/marketplace/screens/provider_requests_screen.dart:617	showDatePicker	منتقي تاريخ	method _changeDay	2
+features/marketplace/screens/provider_requests_screen.dart:687	showJourneySheet	ورقة (رحلة)	method _cancelBooking	1
+features/marketplace/screens/quote_request_screen.dart:618	showDatePicker	منتقي تاريخ	method _pickDate	9
+features/marketplace/screens/quote_request_screen.dart:659	showJourneySheet	ورقة (رحلة)	method _pickGuests	1
+features/marketplace/screens/quote_request_screen.dart:676	showJourneySheet	ورقة (رحلة)	method _pickGuests	1
+features/marketplace/widgets/provider_photo_gallery.dart:14	showDialog	نافذة	fn showProviderPhotoGallery	2
+features/marketplace/widgets/provider_result_card.dart:1079	showJourneySheet	ورقة (رحلة)	fn showProviderFeaturedSheet	1
+features/marketplace/widgets/quote_decision_sheets.dart:79	showDatePicker	منتقي تاريخ	method _platformPicker	1
+features/more/screens/more_screen.dart:354	showJourneySheet	ورقة (رحلة)	method _logout	2
+features/more/screens/more_screen.dart:377	showJourneySheet	ورقة (رحلة)	method _changeAvatar	1
+features/more/widgets/participant_account_sections.dart:114	showJourneySheet	ورقة (رحلة)	method _leave	9
+features/onboarding/screens/local_plan_migration_screen.dart:287	showJourneySheet	ورقة (رحلة)	method _openChoice	2
+features/onboarding/screens/local_plan_migration_screen.dart:413	showJourneySheet	ورقة (رحلة)	method _confirmDrop	2
+features/provider_portal/screens/provider_changes_screen.dart:184	showJourneySheet	ورقة (رحلة)	method _send	16
+features/provider_portal/screens/provider_gallery_screen.dart:285	showJourneySheet	ورقة (رحلة)	method _openPhoto	1
+features/provider_portal/screens/provider_offer_screen.dart:368	showJourneySheet	ورقة (رحلة)	method _preview	2
+features/provider_portal/screens/provider_pending_screen.dart:112	showJourneySheet	ورقة (رحلة)	method _preview	2
+features/provider_portal/screens/provider_profile_tab.dart:245	showJourneySheet	ورقة (رحلة)	method build	4
+features/provider_portal/screens/provider_profile_tab.dart:286	showJourneySheet	ورقة (رحلة)	method build	4
+features/provider_portal/screens/provider_profile_tab.dart:368	showJourneySheet	ورقة (رحلة)	method _openEdit	1
+features/provider_portal/screens/provider_settings_screen.dart:167	showJourneySheet	ورقة (رحلة)	method _confirm	7
+features/provider_portal/screens/provider_suspended_screen.dart:40	showJourneySheet	ورقة (رحلة)	method _openBookings	2
+features/provider_portal/widgets/provider_booking_aftercare.dart:233	showJourneySheet	ورقة (رحلة)	method _outcome	2
+features/provider_portal/widgets/provider_booking_aftercare.dart:311	showJourneySheet	ورقة (رحلة)	fn _askText	2
+features/provider_portal/widgets/provider_booking_sheets.dart:24	showJourneySheet	ورقة (رحلة)	fn showProviderConfirmSheet	2
+features/provider_portal/widgets/provider_booking_sheets.dart:37	showJourneySheet	ورقة (رحلة)	fn showProviderCancelSheet	1
+features/provider_portal/widgets/provider_day_sheet.dart:23	showJourneySheet	ورقة (رحلة)	fn showProviderDaySheet	1
+features/provider_portal/widgets/provider_decline_sheet.dart:54	showJourneySheet	ورقة (رحلة)	fn showProviderDeclineSheet	1
+features/provider_portal/widgets/provider_join_parts.dart:21	showJourneySheet	ورقة (رحلة)	fn providerPickOption	5
+features/provider_portal/widgets/provider_joining_service_sheet.dart:27	showJourneySheet	ورقة (رحلة)	fn showProviderJoiningServiceSheet	1
+features/provider_portal/widgets/provider_listing_sheet.dart:23	showJourneySheet	ورقة (رحلة)	fn showProviderListingSheet	1
+features/provider_portal/widgets/provider_quick_offer_sheet.dart:38	showJourneySheet	ورقة (رحلة)	fn showProviderQuickOffer	1
+features/provider_portal/widgets/provider_withdraw_sheet.dart:19	showJourneySheet	ورقة (رحلة)	fn showProviderWithdrawSheet	1
+features/settings/screens/deletion_pending_screen.dart:44	showJourneySheet	ورقة (رحلة)	method _signOut	1
+features/settings/widgets/change_phone_sheet.dart:35	showJourneySheet	ورقة (رحلة)	fn showChangePhoneSheet	3
+features/settings/widgets/set_password_sheet.dart:24	showJourneySheet	ورقة (رحلة)	fn showSetPasswordSheet	3
+features/sharing/screens/edit_shared_member_screen.dart:407	showJourneySheet	ورقة (رحلة)	method _confirmRemove	1
+features/sharing/screens/invite_decision_screen.dart:370	showJourneySheet	ورقة (رحلة)	method _confirmDecline	1
+features/sharing/screens/invite_decision_screen.dart:476	showJourneySheet	ورقة (رحلة)	method _showCodeHelp	2
+features/sharing/screens/sharing_screen.dart:319	showJourneySheet	ورقة (رحلة)	method _confirmCancel	1
+features/sharing/widgets/add_participant_sheet.dart:35	showJourneySheet	ورقة (رحلة)	fn showAddParticipantSheet	3
+features/sharing/widgets/invite_link_copy.dart:32	showJourneySheet	ورقة (رحلة)	fn _showManualCopy	1
+features/shell/widgets/plan_quick_add_sheet.dart:95	showJourneySheet	ورقة (رحلة)	fn showPlanQuickAddSheet	1
+features/support/screens/support_screen.dart:371	showDialog	نافذة	method _confirmAndSend	1
+features/tasks/screens/create_task_screen_privacy.dart:86	showDialog	نافذة	method _shareWithPlan	2
+features/tasks/screens/create_task_screen.dart:382	showDatePicker	منتقي تاريخ	method _pickDate	9
+features/tasks/screens/task_details_screen.dart:653	showJourneySheet	ورقة (رحلة)	method _onMenu	2
+features/tasks/screens/task_details_screen.reminder.dart:45	showTimePicker	منتقي وقت	method _pickReminder	1
+features/tasks/screens/task_details_screen.sheets.dart:313	PopupMenuButton	قائمة منبثقة	method build	4
+features/tasks/screens/task_timeline_screen.dart:516	showAarastShareSheet	ورقة مشاركة	method _share	1
+features/tasks/screens/task_timeline_screen.starter.dart:56	showJourneySheet	ورقة (رحلة)	fn _openTaskStarterSheet	1
+features/tasks/widgets/task_checklist_section.dart:52	showJourneySheet	ورقة (رحلة)	method _rename	2
+features/tasks/widgets/task_link_sheet.dart:21	showJourneySheet	ورقة (رحلة)	fn showTaskLinkSheet	1
+features/tasks/widgets/task_message_offer.dart:47	showJourneySheet	ورقة (رحلة)	fn offerTaskMessage	1
+features/tasks/widgets/task_postpone.dart:16	showDatePicker	منتقي تاريخ	fn pickTaskDate	3
+features/tasks/widgets/task_postpone.dart:30	showJourneySheet	ورقة (رحلة)	fn showTaskPostponeSheet	2
+features/wedding_day/widgets/plan_event_sheet.dart:25	showJourneySheet	ورقة (رحلة)	fn showPlanEventSheet	6
+features/wedding_day/widgets/plan_event_sheet.dart:107	showDatePicker	منتقي تاريخ	method _pickDay	1
+features/wedding_day/widgets/plan_event_sheet.dart:129	showTimePicker	منتقي وقت	method _pickSlot	1
+features/wedding_plans/screens/my_wedding_plans_screen.dart:46	showJourneySheet	ورقة (رحلة)	fn showPlanSwitcherSheet	3
+features/wedding_plans/screens/plan_assistant_screen.dart:131	showJourneySheet	ورقة (رحلة)	method _ensureConsent	1
+features/wedding_plans/screens/plan_management_screen.plan_edit.dart:167	showJourneySheet	ورقة (رحلة)	method _confirmArchive	1
+features/wedding_plans/screens/plan_management_screen.plan_edit.dart:222	showJourneySheet	ورقة (رحلة)	method _confirmDelete	2
+features/wedding_plans/screens/plan_management_screen.plan_edit.dart:253	showJourneySheet	ورقة (رحلة)	method _confirmDelete	2
+features/wedding_plans/widgets/dashboard/aarast_dashboard_moments.dart:63	showJourneySheet	ورقة (رحلة)	fn _showMoments	1
+features/wedding_plans/widgets/dashboard/aarast_dashboard_suggestions.dart:107	showJourneySheet	ورقة (رحلة)	method _answer	7
+features/wedding_plans/widgets/plan_details_view.dart:160	showDatePicker	منتقي تاريخ	method _pickFirstDay	2
+features/wedding_plans/widgets/postpone_sheet.dart:33	showJourneySheet	ورقة (رحلة)	fn showPostponeSheet	6
+features/wedding_plans/widgets/postpone_sheet.dart:115	showDatePicker	منتقي تاريخ	method _pick	6
+features/welcome_gateway/screens/smart_welcome_screen.dart:467	showJourneySheet	ورقة (رحلة)	method _replacePhonePlan	1
+features/welcome_gateway/screens/smart_welcome_screen.dart:996	showJourneySheet	ورقة (رحلة)	method _pickDayInMonth	2
+features/welcome_gateway/screens/smart_welcome_screen.dart:1016	showJourneySheet	ورقة (رحلة)	method _pickLaterMonth	1
+features/welcome_gateway/screens/smart_welcome_screen.dart:1029	showJourneySheet	ورقة (رحلة)	method _pickOtherCity	1
+shared/widgets/contact_phone_field.dart:198	showAarastBottomSheet	ورقة (غلاف أعرست)	method _pickPlanContact	1

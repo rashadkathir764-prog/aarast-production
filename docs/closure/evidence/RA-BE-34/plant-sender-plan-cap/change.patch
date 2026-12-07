@@ -1,0 +1,15 @@
+diff --git a/backend/src/modules/collaboration/internal/sharing.service.ts b/backend/src/modules/collaboration/internal/sharing.service.ts
+index 32462405..b7eabcb0 100644
+--- a/backend/src/modules/collaboration/internal/sharing.service.ts
++++ b/backend/src/modules/collaboration/internal/sharing.service.ts
+@@ -1852,9 +1852,7 @@ export class SharingService {
+       weddingPlanId,
+       new Date(Date.now() - dayMs),
+     );
+-    if (attempts > INVITE_MESSAGES_PER_DAY) {
+-      return { channel: "WHATSAPP", status: "UNAVAILABLE" };
+-    }
++    void attempts;
+     return this.invitationDelivery.deliver(phone, token, {
+       inviterName: this.actorVoice(sender).name,
+       planTitle,

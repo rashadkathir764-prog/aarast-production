@@ -1,0 +1,10 @@
+Route (b), scratch worktree wt-r5 (git worktree, detached, left clean at 05b3ca83c), 2026-11-30:
+git checkout --detach a7e835171^; git show a7e835171:deploy/staging/public-site/build.test.mjs > deploy/staging/public-site/build.test.mjs
+node --test deploy/staging/public-site/build.test.mjs        (at the fix's parent, with the fix's test)
+then at 05b3ca83c: node --test deploy/staging/public-site/build.test.mjs
+
+# Round 4 (2026-11-30): local image build of the staging site, no push, no run on any server
+# cwd: the throwaway worktree wt-r5 (detached at 05b3ca83c), build context = deploy/
+docker build -f deploy/staging/public-site/Dockerfile -t aarast-staging-site-r5:local --build-arg STAGING_INVITE_ORIGIN=https://qa.example.test --build-arg STAGING_QA_INVITE_HOST=qa.example.test --build-arg STAGING_QA_APPLICATION_ID=com.example.qa --build-arg STAGING_QA_CERT_FINGERPRINT=<32 bytes AA:..:AA> --build-arg AARAST_GIT_REVISION=05b3ca83c deploy
+# then a local throwaway container to list the served files and count the placeholder:
+docker run --rm --entrypoint sh aarast-staging-site-r5:local -c 'ls /usr/share/nginx/html; grep -c "AARAST_LEGAL_ENTITY" /usr/share/nginx/html/terms.html /usr/share/nginx/html/privacy.html /usr/share/nginx/html/support.html'

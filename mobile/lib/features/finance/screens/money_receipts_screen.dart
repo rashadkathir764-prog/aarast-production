@@ -313,7 +313,7 @@ class _MoneyReceiptsScreenState extends State<MoneyReceiptsScreen> {
   ) {
     final currency = provider.summary.currency;
     final amount = provider.amountsHidden
-        ? '••••'
+        ? journeyHiddenAmount
         : fullMoneyParts(
             moneyValue(payment.amount),
             currencyCode: currency,

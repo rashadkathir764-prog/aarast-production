@@ -1,0 +1,25 @@
+# Run 2026-11-29T23:11:46Z (UTC), Git Bash. Read-only GETs, no authentication, no write.
+# The host is the production address, written [host]. Only status codes and marker counts are recorded.
+B=https://[host]
+curl -s -m 20 -o /dev/null -w 'HTTP %{http_code}\n' "$B/api/v1/auth/methods"
+curl -s -m 20 -o /dev/null -w 'HTTP %{http_code}\n' "$B/api/v1/auth/no-such-route-x"      # control: an unknown route
+curl -s -m 20 -o <scratch>/privacy.html -w 'HTTP %{http_code}\n' "$B/privacy"
+grep -c "عند الدخول بـGoogle" <scratch>/privacy.html                                       # paragraph added by a7e43372d
+grep -c "معلومات الحساب: رقم الهاتف، الاسم، والبريد" <scratch>/privacy.html               # line a7e43372d removed
+curl -s -m 20 -o <scratch>/delete-account.js -w 'HTTP %{http_code}\n' "$B/delete-account.js"
+sha256sum < <scratch>/delete-account.js; wc -c < <scratch>/delete-account.js
+for c in 7f05dd2d6 a3e6fe82d 05b3ca83c; do git show $c:deploy/public-site/delete-account.js | sha256sum; git show $c:deploy/public-site/delete-account.js | wc -c; done
+
+# Where the route comes from (read-only, in the repository):
+git show 7f05dd2d6:backend/src/modules/identity/api/auth.controller.ts | grep -c '@Get("methods")'
+git show a7e43372d:backend/src/modules/identity/api/auth.controller.ts | grep -n '@Get("methods")'
+git show a3e6fe82d:backend/src/modules/identity/api/auth.controller.ts | grep -n '@Get("methods")'
+git diff --stat a3e6fe82d 05b3ca83c -- deploy/public-site
+git show 7f05dd2d6:backend/src/platform/health/health.controller.ts   # /live and /ready carry no version field
+
+# Fix round 2, 2026-11-29T23:31:52Z (UTC): the same GET with its answer body (public values, no secret).
+curl -s -m 20 -w '\nHTTP %{http_code}\n' "$B/api/v1/auth/methods"
+
+# Which release images exist (read-only, GitHub), and what release.ps1 accepts:
+gh run list --repo [owner]/aarast-production --workflow release-images.yml --limit 5 --json databaseId,headSha,createdAt,conclusion,event
+grep -n "Release images\|conclusion\|headBranch\|main" deploy/aws/release.ps1

@@ -5,6 +5,7 @@ import type {
   PlanReadPort,
   ReadablePlanEvent,
 } from '../public/plan-read.port';
+import { guestMapLink } from '../domain/plan-event-rules';
 import { ensureWeddingEventRow } from './plan-events.repository';
 
 @Injectable()
@@ -121,7 +122,7 @@ export class PlanReadService implements PlanReadPort {
     client: Prisma.TransactionClient,
     weddingPlanId: string,
   ): Promise<ReadablePlanEvent[]> {
-    return client.planEvent.findMany({
+    const rows = await client.planEvent.findMany({
       where: { weddingPlanId },
       select: {
         id: true,
@@ -134,10 +135,18 @@ export class PlanReadService implements PlanReadPort {
         placeLabel: true,
         mapUrl: true,
         address: true,
+        latitude: true,
+        longitude: true,
         version: true,
       },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
+    // D181: the guests' map link is the place picked on the map when there
+    // is one: the text, the page and the send all read it from here.
+    return rows.map(({ latitude, longitude, ...row }) => ({
+      ...row,
+      mapUrl: guestMapLink({ latitude, longitude, mapUrl: row.mapUrl }),
+    }));
   }
 
   async setWeddingEventPlace(

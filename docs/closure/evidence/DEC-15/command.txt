@@ -1,0 +1,5 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-15. When a stranger asks a code for someone's number, what does the number's owner lose?
+run (from the repository root):
+git grep -n "static readonly phoneCooldownMs\|scope: 'PHONE_COOLDOWN'\|static readonly phoneDailyCeiling\|subject: phone,$" 05b3ca83c -- backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts
+read: auth.service.ts:2399-2460 (issueOtp: the new code is delivered to the requested number), auth-otp.repository.ts:47-60 (replaceActive), platform/otp-transport/otp-delivery.ts:30-36 (a code lives 5 minutes by default)

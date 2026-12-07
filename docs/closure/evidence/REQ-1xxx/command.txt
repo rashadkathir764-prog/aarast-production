@@ -1,0 +1,78 @@
+Task 12a (requirements D1..D99, the study, the architecture spec). Every command ran on 2026-11-30
+from a Git Bash shell after `cd /d/ && cd /d/projects/aarast`, on the working tree of branch
+phase/audit-remediation-2026-11-29, whose product code (backend, mobile, admin-web, scripts, deploy)
+is byte-identical to 05b3ca83c (`git diff --stat 05b3ca83c HEAD -- backend mobile admin-web scripts .github`
+prints nothing). No product file was changed; no worktree was needed.
+
+1. Backend architecture gates
+   cd backend && npm run architecture
+
+2. Mobile boundary gate and its contract test
+   cd mobile && node ../scripts/check-mobile-boundaries.mjs --strict
+   cd mobile && node --test ../scripts/check-mobile-boundaries.test.mjs
+
+3. Admin boundary gate
+   cd admin-web && npm run architecture
+
+4. Generated docs drift (route and controller inventories)
+   node scripts/docs-sync.mjs --check
+
+5. Backend behaviour tests (49 files, first run in parallel; the 11 files that died of
+   "Zone Allocation failed - process out of memory" were run again with two at a time)
+   cd backend && node --test --test-reporter=spec -r ts-node/register <files below>
+   cd backend && node --test --test-concurrency=2 --test-reporter=spec -r ts-node/register <the 11 files>
+   files: featured-placement provider-lifecycle-review-fixes quote-offer-review-fixes plan-read-view
+   guest-plan-read-d80 b5-review-money budget-item-search-categories money-catalog-links b4-notifications
+   plan-booked-services booking-aftercare provider-portfolio account-deletion account-data-export
+   plan-event-rules task-links budget-item-suggestion dashboard-next-step-policy dashboard-summary-presenter
+   invite-delivery guest-events-d83 otp-dispatch-quota client-contract admin-presenter assistant
+   admin-trusted-device guest-plan-limit-d99 auth-registration-security auth-app-password-phone-proof
+   conversation-helper-threads bookings-service provider-availability-ranking sharing-membership-journey
+   provider-profile-change money-funding-reminders-push conversation-push-window guest-rsvp plan-deletion
+   wedding-date-move provider-push push-notifications conversation-report-closing web-account-deletion
+   plan-event-guest-words budget-includes-mahr stored-permission-boundary contribution-history-money-access
+   erasure-ports finance-port   (each is backend/test/<name>.test.ts)
+   rerun (11): auth-registration-security bookings-service conversation-report-closing erasure-ports
+   finance-port guest-events-d83 plan-booked-services provider-availability-ranking provider-push
+   stored-permission-boundary wedding-date-move
+   cd backend && node --test --test-concurrency=1 -r ts-node/register test/spending-report.test.ts test/admin-success-report.test.ts test/plan-permissions.test.ts
+
+6. Mobile behaviour tests (50 files)
+   cd mobile && flutter test --no-pub -r expanded <files below>
+   files (under mobile/test/): core/config/native_brand_assets_test core/theme/accessibility_contrast_test
+   core/widgets/aarast_visual_contract_test core/widgets/aarast_size_ratchet_test
+   core/experience_v3/journey_touch_targets_test features/shell/aarast_plan_chrome_test
+   features/home/local_guest_dashboard_test core/theme/app_theme_fab_test core/theme/plan_accent_leak_test
+   core/widgets/aarast_design_ratchet_test features/finance/budget_item_answer_test
+   features/onboarding/local_plan_migration_screen_test features/wedding_plans/dashboard_guidance_test
+   features/finance/mahr_money_test core/network/server_reachability_test core/offline/offline_contract_test
+   offline/money_offline_truth_test core/offline/offline_contract_helpers_test core/network/api_client_error_test
+   features/tasks/task_server_only_test features/marketplace/marketplace_server_only_test
+   features/shell/participant_shell_test core/network/api_contract_test offline/offline_sync_error_handling_test
+   features/provider_portal/provider_review_reply_test features/wedding_plans/plan_assistant_test
+   features/provider_portal/provider_profile_test features/guests/guest_plan_limit_test
+   features/provider_portal/provider_bookings_capacity_test features/marketplace/provider_service_gallery_test
+   core/copy/one_word_for_one_thing_test core/copy/one_dialect_test core/preferences/device_preferences_test
+   features/sharing/participant_gender_test features/more/profile_menu_destinations_test
+   features/wedding_plans/dashboard_money_card_figures_test features/marketplace/provider_requests_test
+   features/wedding_day/plan_events_test core/offline/offline_status_widgets_test
+   features/finance/money_items_tab_test features/provider_portal/provider_audit_fixes_test
+   features/wedding_plans/postpone_sheet_test features/wedding_plans/home_wedding_days_test
+   features/marketplace/directory_answer_test features/provider_portal/provider_join_test
+   features/wedding_plans/bride_home_test features/finance/local_budget_includes_mahr_test
+   features/marketplace/quote_request_screen_test features/guests/guest_details_screen_test
+   features/wedding_plans/aarast_dashboard_focus_test   (each with .dart)
+
+7. Admin behaviour tests
+   cd admin-web && npx vitest run src/features/auth/LoginPage.test.tsx src/features/auth/transport.test.ts src/features/moderation/ModerationPages.test.tsx src/features/providers
+
+8. Public site tests
+   node --test deploy/public-site/public-site.test.mjs deploy/public-site/rsvp-page.test.mjs
+
+9. Read-only searches quoted in the items (each item names its own grep), for example:
+   grep -rn "قسط\|أقساط" backend/src admin-web/src mobile/lib deploy/public-site
+   grep -rn "الموردون\|الموردين" backend/src admin-web/src mobile/lib deploy/public-site
+   grep -rn "الخادم" mobile/lib
+   grep -rnoE "D[0-9]+ of the closing round" mobile/lib backend/src mobile/test backend/test
+   wc -l backend/src/<legacy root services>; find backend/src/<root> -type f | wc -l
+   git show 2492d244:docs/project/DECISIONS.md   (the full text of D0..D68)

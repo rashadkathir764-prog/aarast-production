@@ -1,6 +1,7 @@
 import 'package:aarast_mobile/core/utils/money_formatters.dart';
 import 'package:aarast_mobile/features/notifications/models/aarast_notification.dart';
 import 'package:aarast_mobile/features/notifications/utils/notification_line.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 AarastNotification _notice(String body, [Map<String, dynamic>? data]) =>
@@ -32,6 +33,35 @@ void main() {
       expect(line, isNot(contains('500000')));
     },
   );
+
+  // Seen on a phone (SM-S938B, 2026-12-06): the line read «ر.ي 100,000 ·
+  // كان موعدها …», the currency before its number, because the amount was an
+  // LTR isolate. Laid out right to left, the digits come first: furthest
+  // right, the currency to their left.
+  testWidgets('the amount reads number first, right to left', (tester) async {
+    final line = notificationLine(
+      _notice('كان موعدها الثلاثاء 1 ديسمبر', {
+        'amount': '100000',
+        'currency': 'YER',
+      }),
+      hideAmounts: false,
+    );
+    final painter = TextPainter(
+      text: TextSpan(text: line),
+      textDirection: TextDirection.rtl,
+    )..layout();
+    double rightOf(String part) {
+      final start = line.indexOf(part);
+      final boxes = painter.getBoxesForSelection(
+        TextSelection(baseOffset: start, extentOffset: start + part.length),
+      );
+      return boxes.map((box) => box.right).reduce((a, b) => a > b ? a : b);
+    }
+
+    expect(rightOf('100,000'), greaterThan(rightOf('ر.ي')));
+    expect(rightOf('ر.ي'), greaterThan(rightOf('كان')));
+    painter.dispose();
+  });
 
   // Changed on purpose (design critique م1, 2026-11-16): a notice names one
   // payment, so its amount is whole, as on the payment's page; «1.5 مليون»

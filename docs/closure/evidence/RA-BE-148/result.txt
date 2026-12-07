@@ -1,0 +1,21 @@
+✔ a phone id is read from its header, and anything else counts as none (0.5553ms)
+✔ the code requests hand the phone id to the limits beside the address (0.5183ms)
+[32m[Nest] 39848  - [39m11/30/2026, 2:02:30 PM [32m    LOG[39m [38;5;3m[LoginThrottleCleanupScheduler] [39m[32mRemoved 4 expired login throttle row(s)[39m
+✔ login attempts are stored under a one-way account hash (1.1473ms)
+✔ application attempts never lock the administrator realm (0.6806ms)
+✔ one replica cleans expired and inactive throttle windows (0.9725ms)
+✔ cleanup skips safely when another replica owns the lock (0.1198ms)
+✔ the fifth admitted attempt locks every server replica for fifteen minutes (0.6637ms)
+✔ successful authentication clears the durable attempt window (0.2677ms)
+✔ RA-BE-148: a stranger failing on a number does not lock its owner's phone (0.3079ms)
+✔ RA-BE-148: rotating phone ids stops at the number's ceiling (0.6037ms)
+✔ RA-BE-148: the administrator realm is not split by phone ids (0.2096ms)
+✔ RA-BE-148: a success clears that phone's window and the number's (0.1632ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2983.3405

@@ -61,18 +61,44 @@ test('the plan read port runs the owner queries on the client it is given', asyn
 // read them through this port (planning owns PlanEvent).
 test('the plan read port lists the plan events on the client it is given', async () => {
   const calls: unknown[] = [];
-  const event = { id: 'event-1', weddingPlanId: 'plan-1', type: 'LUNCH', title: null };
+  const event = {
+    id: 'event-1',
+    weddingPlanId: 'plan-1',
+    type: 'LUNCH',
+    title: null,
+    mapUrl: 'https://maps.app.goo.gl/lunch',
+  };
+  // D181: an occasion with a place picked on the map: its guests receive
+  // that place's link, in place of a pasted one.
+  const pinned = {
+    id: 'event-2',
+    weddingPlanId: 'plan-1',
+    type: 'SAMRA',
+    title: null,
+    mapUrl: 'https://maps.app.goo.gl/samra',
+    latitude: { toString: () => '15.3542000' },
+    longitude: { toString: () => '44.2067000' },
+  };
   const client = {
     planEvent: {
       findMany: async (args: unknown) => {
         calls.push(args);
-        return [event];
+        return [{ ...event, latitude: null, longitude: null }, pinned];
       },
     },
   } as unknown as Prisma.TransactionClient;
   const service = new PlanReadService();
 
-  assert.deepEqual(await service.listPlanEvents(client, 'plan-1'), [event]);
+  assert.deepEqual(await service.listPlanEvents(client, 'plan-1'), [
+    event,
+    {
+      id: 'event-2',
+      weddingPlanId: 'plan-1',
+      type: 'SAMRA',
+      title: null,
+      mapUrl: 'https://www.google.com/maps/search/?api=1&query=15.3542,44.2067',
+    },
+  ]);
   assert.equal(calls.length, 1);
   assert.deepEqual((calls[0] as { where: unknown }).where, { weddingPlanId: 'plan-1' });
 });

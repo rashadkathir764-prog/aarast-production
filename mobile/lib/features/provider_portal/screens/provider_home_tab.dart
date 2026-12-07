@@ -12,8 +12,14 @@ import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/offer_ends.dart';
 import '../../marketplace/marketplace_api.dart'
     show MarketplaceBooking, QuoteRequest;
+import '../../../core/l10n/aarast_text.dart';
+import '../data/provider_own_bookings.dart';
 import '../providers/provider_dashboard_provider.dart';
+import '../providers/provider_own_bookings_provider.dart';
+import '../widgets/provider_day_sheet.dart';
 import '../widgets/provider_first_steps.dart';
+import '../widgets/provider_own_booking_card.dart' show ownMoney;
+import '../widgets/provider_own_words.dart';
 import '../widgets/provider_join_parts.dart';
 import '../widgets/provider_request_parts.dart';
 import '../widgets/provider_waiting_hero.dart';
@@ -78,6 +84,9 @@ class ProviderHomeTab extends StatelessWidget {
             if (!dashboard.canUseProviderOperations)
               const _ProviderLifecycleNotice()
             else if (dashboard.quoteRequests.isEmpty &&
+                (context.watch<ProviderOwnBookingsProvider?>()?.bookings ??
+                        const [])
+                    .isEmpty &&
                 dashboard.errorMessage == null &&
                 !dashboard.isOffline)
               ProviderFirstSteps(
@@ -124,18 +133,51 @@ class ProviderHomeTab extends StatelessWidget {
             )
             .toList()
           ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
+    // D189: his own weddings this week and his clients' payments due within
+    // three days or late, from the bookings he took outside Aarast.
+    final own = context.watch<ProviderOwnBookingsProvider?>()?.bookings ?? [];
+    final ownWeek = [
+      for (final booking in own)
+        if (!booking.eventDate.isBefore(today) &&
+            booking.eventDate.isBefore(addPlanDays(today, 7)))
+          booking,
+    ];
+    final soon = addPlanDays(today, 3);
+    final due = [
+      for (final booking in own)
+        if (booking.nextDueDate case final day?
+            when !day.isAfter(soon) && (booking.remaining ?? 1) > 0)
+          booking,
+    ]..sort((a, b) => a.nextDueDate!.compareTo(b.nextDueDate!));
+    final weekRows = <(DateTime, Widget)>[
+      for (final booking in week)
+        (
+          booking.eventDate,
+          _weekRow(context, booking, _quoteFor(dashboard, booking)),
+        ),
+      for (final booking in ownWeek)
+        (booking.eventDate, _ownWeekRow(context, booking)),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
     return [
       _WaitingHero(waiting: waiting, onAnswer: () => onOpenTab(1)),
       for (final booking in asked) ...[
         const SizedBox(height: AarastV3Space.x3),
         _BookingAsked(booking: booking, quote: _quoteFor(dashboard, booking)),
       ],
+      if (due.isNotEmpty) ...[
+        JourneySectionTitle(aarastText.ownHomeDue),
+        JourneyList(
+          children: [
+            for (final booking in due) _dueRow(context, booking, today),
+          ],
+        ),
+      ],
       JourneySectionTitle(
         'هذا الأسبوع',
         action: 'التقويم',
         onAction: () => onOpenTab(2),
       ),
-      if (week.isEmpty)
+      if (weekRows.isEmpty)
         JourneyBox(
           padding: const EdgeInsets.all(AarastV3Space.x3),
           child: Text(
@@ -147,13 +189,43 @@ class ProviderHomeTab extends StatelessWidget {
           ),
         )
       else
-        JourneyList(
-          children: [
-            for (final booking in week)
-              _weekRow(context, booking, _quoteFor(dashboard, booking)),
-          ],
-        ),
+        JourneyList(children: [for (final row in weekRows) row.$2]),
     ];
+  }
+
+  Widget _ownWeekRow(BuildContext context, ProviderOwnBooking booking) =>
+      JourneyListRow(
+        key: Key('provider-home-own-${booking.id}'),
+        icon: LucideIcons.calendarCheck,
+        color: AarastV3Color.mint,
+        soft: AarastV3Color.mintSoft,
+        title: formatArabicWeekdayDayMonth(booking.eventDate),
+        subtitle: factsLine([ownBookingTitle(booking), aarastText.ownByYou]),
+        onTap: () => showProviderDaySheet(context, booking.eventDate),
+      );
+
+  Widget _dueRow(
+    BuildContext context,
+    ProviderOwnBooking booking,
+    DateTime today,
+  ) {
+    final day = booking.nextDueDate!;
+    final late = day.isBefore(today);
+    final amount = booking.nextDueAmount ?? booking.remaining;
+    final when = late
+        ? aarastText.ownHomeLate(formatArabicDayMonth(day))
+        : aarastText.ownHomeDueOn(formatArabicWeekdayDayMonth(day));
+    return JourneyListRow(
+      key: Key('provider-home-due-${booking.id}'),
+      icon: LucideIcons.coins,
+      color: late ? AarastV3Color.danger : AarastV3Color.amber,
+      soft: late ? AarastV3Color.dangerSoft : AarastV3Color.amberSoft,
+      title: booking.clientName,
+      subtitle: amount == null
+          ? when
+          : aarastText.ownHomeDueRow(ownMoney(amount), when),
+      onTap: () => showProviderDaySheet(context, booking.eventDate),
+    );
   }
 
   static QuoteRequest? _quoteFor(
@@ -352,7 +424,7 @@ class _ProviderLifecycleNotice extends StatelessWidget {
             background: AarastV3Color.primarySoft,
             foreground: AarastV3Color.primary,
             expand: true,
-            onPressed: () => context.push(AppRouter.support),
+            onPressed: () => context.push(AppRouter.supportFromProviderPortal),
           ),
         ],
       ),

@@ -1,0 +1,8 @@
+date: 2026-11-30, base 05b3ca83c
+change: one comment line added to backend/src/tasks/dto/create-task.dto.ts, no rule changed
+== with the comment: npm run architecture:r12b (node scripts/architecture/r12b-planning-public-contracts-scan.cjs --check) exit=2
+  ERROR - R12B Planning public contracts validation failed
+== reverted (the base): same command exit=0
+  PASS - R12B Planning public contracts: stage=strict (closed), dependency=0, documentation=activated, receipts=4, ownership=0/0, approvedSecurityPrerequisite=1
+worktree changed files after revert: 0
+hash pins at 05b3ca83c: architecture/r12b-planning-public-contracts.json holds 191 sha256 fields, architecture/r12c-zero-cross-context-dependencies.json 309 (grep -o '"[a-zA-Z]*[Ss]ha256"' | sort | uniq -c)

@@ -183,11 +183,17 @@ class OfflineReads {
 
   /// A JSON array kept whole under [metaKey]. With [wrapScalars] a list of
   /// plain values (days, ids) is kept as `{'value': …}` rows.
+  ///
+  /// A list kept empty is a copy (RA-MO-203). With [emptyCopyIsUnknown] it
+  /// is not: for a list whose emptiness decides something on its own (the
+  /// account's paths send an account with none to the start screen), an
+  /// empty copy is no answer, so the failure is reported instead.
   Future<List<Map<String, dynamic>>> blobList(
     String path, {
     required String metaKey,
     String? itemsKey,
     bool wrapScalars = false,
+    bool emptyCopyIsUnknown = false,
   }) async {
     try {
       final Object? raw = itemsKey == null
@@ -203,7 +209,7 @@ class OfflineReads {
     } on Object catch (error) {
       if (!await _servesCache(error)) rethrow;
       final cached = await cachedBlobList(metaKey);
-      if (cached == null) rethrow;
+      if (cached == null || (emptyCopyIsUnknown && cached.isEmpty)) rethrow;
       noteCopyServed();
       return cached;
     }

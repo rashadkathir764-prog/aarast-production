@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/identity/internal/auth/auth.service.ts b/backend/src/modules/identity/internal/auth/auth.service.ts
+index 7b094912..d633ddd7 100644
+--- a/backend/src/modules/identity/internal/auth/auth.service.ts
++++ b/backend/src/modules/identity/internal/auth/auth.service.ts
+@@ -2115,7 +2115,7 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
+     const code = this.requiredText(codeInput, "code");
+     const currentCode = proof.currentCode?.trim() || null;
+     const currentPassword = proof.currentPassword || null;
+-    if ((currentCode === null) === (currentPassword === null)) {
++    if (currentCode !== null && currentPassword !== null) {
+       throw new BadRequestException({
+         statusCode: 400,
+         code: "PHONE_CHANGE_PROOF_REQUIRED",

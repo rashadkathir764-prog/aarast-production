@@ -1,0 +1,26 @@
+Date 2026-11-30. Git Bash, node v24.22.3. Probe only: no product file was changed in the repository.
+
+Reading:
+  backend/src/notifications/notifications.service.ts  :836-1236 `generateDueNotifications` at 05b3ca83c.
+    :877-880 the hourly scan seeds the plans in PLANNING and ARCHIVED; :928 `planIds` takes every live plan, archived ones too (G15).
+    :1157-1160 `listDueExpectedFunding` is given `planIds` (loan repayments, :1153-1155, the same); :1182-1188 the loop makes the reminder for each source.
+    Only the budget warning and the countdown use `planningPlanIds` and `planningPlans` (:1152, :1189).
+  backend/src/modules/finance/infrastructure/finance-port.service.ts  :765-789: the query filters the source (status PLEDGED, expectedAt up to tomorrow), never the plan's status.
+  backend/src/money/funding-sources.service.ts  :165-218 `update`, and :338-358 `withOwnedSource`: no `settlement` option, so
+    backend/src/modules/collaboration/internal/permission.service.ts :272-290 `assertMoneyManageableInTransaction` ends in `assertWeddingPlanWritable`, which throws PLAN_ARCHIVED_READ_ONLY.
+    The loan repayment path `updateRepayment` (:303-308) passes `settlement: true` for a paid or unpaid mark, so a repayment can be settled on an archived plan; only promised money cannot.
+  mobile/lib/features/finance/screens/funding_sources_screen.dart :106-114 and :262-268: the owner of a plan in the memories gets «الخطة في الذكريات، للقراءة فقط.» and no sheet.
+
+Probe: git worktree add --detach <scratch>/wt926 05b3ca83c, and the same at a3e6fe82d (<scratch>/wt926prod).
+  change.patch edits two tests' files:
+    backend/test/money-funding-reminders-push.test.ts: the fake plan of its `scan` helper gets status "ARCHIVED" instead of "PLANNING", and one test "PROBE-926-B" is added that runs the real
+      NotificationsService.generateDueNotifications over it and prints the owner's reminders.
+    backend/test/probe-926-b-update.test.ts (new): the real FundingSourcesService.update with the real PermissionService.assertMoneyManageableInTransaction (only the plan context and the row are stubbed)
+      on an owner of an ARCHIVED plan marking a PLEDGED source RECEIVED.
+  git apply --check --unidiff-zero change.patch -> OK at 05b3ca83c, and OK at a3e6fe82d. Then applied.
+  From <worktree>/backend (no node_modules in the throwaway worktree, so the main tree's are used, and types are not checked):
+    TS_NODE_TRANSPILE_ONLY=true NODE_PATH=<main>/backend/node_modules node -r <main>/backend/node_modules/ts-node/register --test --test-name-pattern="PROBE-926-B" test/money-funding-reminders-push.test.ts test/probe-926-b-update.test.ts
+  The result of both runs is in result.txt (trailing spaces stripped, the empty lines and the lines about suites, cancelled, skipped, todo and duration left out).
+  Both worktrees were removed with git worktree remove --force after the capture.
+
+What was not run: no archived plan on a real server or phone, no push, no walk. The scan's database is the test's stub; the reminder rule and the write rule are the real code.

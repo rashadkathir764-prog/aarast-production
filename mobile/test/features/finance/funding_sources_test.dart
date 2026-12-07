@@ -280,6 +280,46 @@ void main() {
     expect(find.byKey(const ValueKey('pledge-confirm')), findsOneWidget);
   });
 
+  // EXPERIENCE §1-2: the «+»'s «مال وصلك أو موعود» opens «من أين» on its
+  // new source: the kind, the amount, save.
+  testWidgets('the «+» opens a new source straight away', (tester) async {
+    final api = _FakeFundingApi();
+    await tester.pumpWidget(
+      ChangeNotifierProvider<FundingProvider>.value(
+        value: FundingProvider(api),
+        child: const MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: FundingSourcesScreen(
+              weddingPlanId: 'plan-1',
+              addSource: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('funding-amount')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('funding-kind-SAVINGS')));
+    await tester.pump();
+    // The form still asks for a name (one tap more than EXPERIENCE §2's 5).
+    await tester.enterText(
+      find.byKey(const ValueKey('funding-name')),
+      'مدخراتي',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('funding-amount')),
+      '500000',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('funding-save')));
+    await tester.tap(find.byKey(const ValueKey('funding-save')));
+    await tester.pumpAndSettle();
+
+    expect(api.created.single.$1, FundingKind.savings);
+    expect(tester.takeException(), isNull);
+  });
+
   // RA-MO-310: the money tab's link opened the source's sheet even for a
   // plan in the memories, whose rows open nothing (D112, Q-21).
   testWidgets('a source link in a memory shows the list and opens nothing', (

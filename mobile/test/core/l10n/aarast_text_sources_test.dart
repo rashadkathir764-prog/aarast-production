@@ -29,9 +29,11 @@ const _banned = [
 const _latinAllowed = ['Google Play', 'WhatsApp', 'PDF'];
 
 /// Files whose Arabic literals are data, not words the app says: place
-/// names, the starter catalogs (written as data, moved by migration).
+/// names, the starter catalogs (written as data, moved by migration), and
+/// the phone field's country names (D158).
 const _dataFiles = {
   'lib/features/onboarding/data/yemen_administrative_fallback.dart',
+  'lib/core/phone/phone_countries.dart',
 };
 
 /// The Arabic string literals still typed in lib/ outside lib/l10n. It may
@@ -46,7 +48,43 @@ const _dataFiles = {
 /// 2026-11-29: the sign-in's words (D139) moved to parts/sign_in.arb.
 /// 2026-11-29: the names of the queue's kinds of change moved to
 /// parts/states.arb (`pendingChangeKind`, audit MOB-16).
-const _literalsLeft = 7273;
+/// 2026-12-05: «اخرج من حسابك» (one key for «حسابي» and the door, NEW-957)
+/// and the provider's joining-step count (NEW-965) moved to sign_in.arb.
+/// 2026-12-05: D158 took «نقبل الأرقام اليمنية فقط حاليًا» away.
+/// 2026-12-05 (D173): the short figures' scale words («مليون», «ألف») left
+/// the code with them.
+/// 2026-12-05 (D177): the guests tab's new words went to parts/guests.arb,
+/// and the occasions door's changing line left the code. Then the rows'
+/// states (G8): «أكدوا الحضور» went to parts/guests.arb, the row's spoken
+/// line is joined once, and «بدون مجموعة» is one constant on the list.
+/// 2026-12-05 (NEW-963): a membership's one name moved to account.arb
+/// (`accountMemberName`, `accountMemberYou`), and the role words each entry
+/// typed for itself left with it.
+/// 2026-12-05 (NEW-968): the providers tab's words of the wedding and its
+/// item, said in the reader's voice, moved to providers.arb; «للاطلاع فقط»
+/// gave way to the viewer's one name.
+/// 2026-12-05 (D174 B4): the estimates' «if» no longer names a promise (two
+/// lines gone), and «لا شيء عليك حتى العرس» went to parts/money_items.arb.
+/// 2026-12-06 (RA-MO-97): the start's failure screen moved to sign_in.arb
+/// with its two new buttons.
+/// 2026-12-06 (D185): «خطتك جاهزة» takes the questions' back bar, so its own
+/// typed «رجوع» is gone.
+/// 2026-12-06 (D174 B6-B8, B11): the money tab's heroes and the summary's
+/// lines took their words from parts/money_tab.arb; the green card, «الصورة
+/// كاملة», «يحتاج انتباهك», the late card and the old budget box left.
+/// 2026-12-06 (D174 B9): «من أين» reads «معك» from the server; the phone's
+/// own sum and its «صرفت منه» line left.
+/// 2026-12-06 (D174 B5): the mahr's «needs a connection» reason left (it
+/// waits on the phone now); its deferred part's words are in money_tab.arb.
+/// 2026-12-06 (D174 B12): the agreement picker's «بقي عليه مبلغ» left; a
+/// hidden remainder keeps its line with the one mark.
+/// 2026-12-06: the tasks tab's «… خلال أسبوع» took its words from
+/// parts/tasks.arb (tasksThisWeek), with «مهمتان» for two.
+/// 2026-12-06: «اليوم / أمس» of a past day has one implementation
+/// (arabicWhenDay); the bookings' and the sharing's copies left.
+/// 2026-12-07 (D190): Codex's help screen took its words from
+/// parts/support.arb, and the account photo's label from account.arb.
+const _literalsLeft = 7072;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

@@ -1,0 +1,3 @@
+$ node scripts/docs-verify.mjs  (clean worktree at 05b3ca83c, BASE run, evidence/NEW-09/base-clean-worktree)
+OK — errors=0 warnings=9
+command: node scripts/docs-verify.mjs  -> exit=0

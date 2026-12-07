@@ -1,0 +1,6 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a-2 05b3ca83c (prepared by the controller), flutter pub get --offline once in mobile/
+fault: the items tab works out «متاح منها» in Dart again (money_overview_screen.items_view.dart:315 the budget less wedding.expected plus the mahr, the server's budgetLeft ignored)
+apply: the change in change.patch, then from mobile/, one run of the named files:
+flutter test --no-pub test/features/wedding_plans/dashboard_money_card_figures_test.dart test/features/finance/money_mahr_in_budget_test.dart test/features/home/local_dashboard_money_source_test.dart test/features/home/local_guest_dashboard_test.dart test/features/finance/money_items_tab_test.dart test/features/finance/money_terms_test.dart
+then: git checkout -- <the changed files> (revert) and the same command again
+runner: t7a-msc/flutter.sh (scratchpad); logs kept there

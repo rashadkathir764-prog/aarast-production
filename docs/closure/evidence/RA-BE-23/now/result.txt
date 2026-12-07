@@ -1,0 +1,29 @@
+== financial-integrity
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)
+
+== funding-sources
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)
+
+== smoke:mahr (ملخص)
+PASS - and is still asked to record the mahr
+PASS - D112 Q-27: the typed mahr is refused with its reason, in Arabic
+PASS - his agreement is counted once and is the mahr: 3,000,000, not 6,000,000 nor 3,500,000 (read 3000000, 1 agreements)
+PASS - his item is the mahr item now, outside the budget (C1)
+PASS - third groom fixture account is cleaned
+PASS - second groom fixture account is cleaned
+PASS - family fixture account is cleaned
+PASS - partner fixture account is cleaned
+PASS - helper fixture account is cleaned
+PASS - bride fixture account is cleaned
+PASS - groom fixture account is cleaned
+69 passed, 0 failed

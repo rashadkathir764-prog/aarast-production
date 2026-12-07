@@ -1,0 +1,7 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's)
+fault: the hand-over of an erased member's quote requests keeps the member's consent to share a number (marketplace-erasure.service.ts:284 shareContact: false removed), the code before 0043ffd3a
+apply: the change in change.patch, then from backend/, one file at a time:
+node --test -r ts-node/register test/account-deletion.test.ts
+node --test -r ts-node/register test/erasure-ports.test.ts
+then: git checkout -- <the changed files> (revert) and the same commands again
+runner: plant.sh (scratchpad), which writes this folder; logs kept in the scratchpad

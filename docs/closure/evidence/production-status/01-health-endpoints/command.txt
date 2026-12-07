@@ -1,0 +1,7 @@
+# Run 2026-11-29T22:33:40Z (UTC), Git Bash, read-only GETs of the public health endpoints.
+# The production address is read from deploy/aws/DIRECT_IP_API.md and written here as [ip].
+B=https://[ip]
+for p in /live /ready/core /ready; do
+  echo "== GET $p"
+  curl -s -m 20 -w '\nHTTP %{http_code} time %{time_total}s\n' "$B$p"
+done

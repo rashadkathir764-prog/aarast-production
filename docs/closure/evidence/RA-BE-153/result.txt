@@ -1,0 +1,16 @@
+✔ a new request splits: the customer's acknowledgement stays in the inbox, the provider's notice pushes (0.499ms)
+✔ an offer accepted or rejected pushes to the provider; the plan's side pushes only what the provider did (0.1227ms)
+✔ every team decision on the provider's account pushes, and a new review; his own resubmission stays in the inbox (0.205ms)
+✔ Q-60: the team's answer to a claim and to his photos reaches the phone (0.0879ms)
+✔ Q-60: the lock screen says which decision came, never the name, the reason or a figure (0.3448ms)
+✔ Q-60: the new pushes go on the messages channel and wait out the quiet hours (0.0793ms)
+✔ the provider's lock screen says what happened with no name, amount or customer (0.1476ms)
+✔ the service queues a phone push for the provider's notice and none for the customer's (1.6302ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5900.2679

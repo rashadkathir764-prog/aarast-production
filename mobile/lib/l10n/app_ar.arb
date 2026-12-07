@@ -1,5 +1,37 @@
 {
   "@@locale": "ar",
+  "accountEditPhoto": "تعديل صورة الحساب",
+  "@accountEditPhoto": {
+    "description": "Accessible label and tooltip of the account photo edit button in More."
+  },
+  "accountMemberName": "{role, select, viewer{{gender, select, female{تشاهدين فقط} other{تشاهد فقط}}} family{من الأهل} helper{{gender, select, female{مساعدة} other{مساعد}}} contributor{{gender, select, female{مساهمة} other{مساهم}}} manager{{gender, select, female{مديرة} other{مدير}}} partner{{gender, select, female{شريكة} other{شريك}}} other{{gender, select, female{مشاركة} other{مشارك}}}}",
+  "@accountMemberName": {
+    "description": "NEW-963: the one name of a participant's membership, as a tag: on the path choice, in «خططك» and in «حسابي». The member's exact role the server keeps; from an older server without it, «مشارك» to whoever changes something in the plan and «تشاهد فقط» to whoever only follows it.",
+    "placeholders": {
+      "role": {
+        "type": "String",
+        "description": "viewer, family, helper, contributor, manager, partner (the groom or the bride), or other (any other member)."
+      },
+      "gender": {
+        "type": "String",
+        "description": "The reader's form in that plan: female or male."
+      }
+    }
+  },
+  "accountMemberYou": "{role, select, viewer{{gender, select, female{أنتِ تشاهدين فقط} other{أنت تشاهد فقط}}} family{{gender, select, female{أنتِ من الأهل} other{أنت من الأهل}}} helper{{gender, select, female{أنتِ مساعدة} other{أنت مساعد}}} contributor{{gender, select, female{أنتِ مساهمة} other{أنت مساهم}}} manager{{gender, select, female{أنتِ مديرة} other{أنت مدير}}} partner{{gender, select, female{أنتِ شريكة} other{أنت شريك}}} other{{gender, select, female{أنتِ مشاركة} other{أنت مشارك}}}}",
+  "@accountMemberYou": {
+    "description": "NEW-963: the same name said to the participant in a sentence: beside the plan's name on their home and its locked tabs, and as the line of the plan in «خططك».",
+    "placeholders": {
+      "role": {
+        "type": "String",
+        "description": "As accountMemberName."
+      },
+      "gender": {
+        "type": "String",
+        "description": "The reader's form in that plan: female or male."
+      }
+    }
+  },
   "accountRecordedNothing": "{gender, select, female{لم تسجّلي شيئًا بعد} other{لم تسجّل شيئًا بعد}}",
   "@accountRecordedNothing": {
     "description": "«حسابي» of a participant, under «اللي سجّلته», when the server counts nothing recorded by them in the open plan. It read «0 شي · تبقى باسمك», a zero promised to be kept.",
@@ -9,6 +41,232 @@
         "description": "The reader's form: female or male."
       }
     }
+  },
+  "guestRowGroup": "المجموعة: {name}",
+  "@guestRowGroup": {
+    "description": "D177: the line under a guest's name in the guests list (features/guests/widgets/guest_row.dart), the guest's group, followed by the number. A guest in no group reads «بدون مجموعة» instead.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The group's name as its owner wrote it."
+      }
+    }
+  },
+  "guestsConfirmedPresence": "{plan, select, bride{أكدن الحضور} other{أكدوا الحضور}}",
+  "@guestsConfirmedPresence": {
+    "description": "D177 (G8, the approved drawing): the filter chip in the guests tab that narrows the list to who confirmed, followed by its count «(1)», and the same words in «لا أحد تحت «أكدوا الحضور»». The bride's guests are women whoever reads (D43).",
+    "placeholders": {
+      "plan": {
+        "type": "String",
+        "description": "Whose plan: bride or groom."
+      }
+    }
+  },
+  "guestsGroupsManage": "{gender, select, female{عدّلي المجموعات} other{عدّل المجموعات}}",
+  "@guestsGroupsManage": {
+    "description": "D177: the link at the top of the groups tab that opens the groups sheet (add, rename, delete a group). Addressed to the reader in their gender.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "guestsInviteCardLine": "تعديل التصميم والنص",
+  "@guestsInviteCardLine": {
+    "description": "D177: under «بطاقة الدعوة» on its small card in the guests tab; the card opens the invitation's design and text. Neutral form."
+  },
+  "guestsInviteCardReady": "جاهزة",
+  "@guestsInviteCardReady": {
+    "description": "G5 (D184 (3)): on the lower edge of the «بطاقة الدعوة» small card in the guests tab, with a check, once the card's text is whole (who invites, the wedding's day and place); the default design counts. The card is feminine (بطاقة). Neutral form."
+  },
+  "guestsInvitesNeedInternet": "الدعوات تحتاج إلى الإنترنت.",
+  "@guestsInvitesNeedInternet": {
+    "description": "NEW-956: the guests tab's offline card when the shell's status line is up (it already says what is kept on the phone). Neutral form."
+  },
+  "guestsOccasionsDoorLine": "{plan, select, bride{العرس، غداء أو حفلة} other{العرس، غداء أو سمرة}}",
+  "@guestsOccasionsDoorLine": {
+    "description": "D177 (Rashad: a fixed line): under «المناسبات» on its small card in the guests tab, what the occasions are. The example is the plan's own word (D43, D68): the bride's plan says «حفلة», the groom's «سمرة».",
+    "placeholders": {
+      "plan": {
+        "type": "String",
+        "description": "Whose plan: bride or groom."
+      }
+    }
+  },
+  "guestsShareOf": "{part} من {whole}",
+  "@guestsShareOf": {
+    "description": "UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكدوا» under it; it read «86/124» while every other share said «من».",
+    "placeholders": {
+      "part": {
+        "type": "int",
+        "description": "How many of the group confirmed."
+      },
+      "whole": {
+        "type": "int",
+        "description": "How many the group has in the occasion followed."
+      }
+    }
+  },
+  "guestsTabGroups": "المجموعات ({count})",
+  "@guestsTabGroups": {
+    "description": "D177: the second tab of the guests tab, the groups with each one's share confirmed; it took the place of the section «حسب المجموعة».",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "How many groups have a guest in the occasion followed."
+      }
+    }
+  },
+  "guestsTabPeople": "الأشخاص ({count})",
+  "@guestsTabPeople": {
+    "description": "D177: the first of the guests tab's two tabs (features/guests/screens/guest_list_screen.dart), the guests of the occasion followed as one list. Neutral word, read by groom, bride or a helper.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "How many guests the occasion followed has."
+      }
+    }
+  },
+  "homeFocusNotInvitedEyebrow": "بلا دعوة",
+  "@homeFocusNotInvitedEyebrow": {
+    "description": "D116: the eyebrow of the home's next step (aarast_dashboard_focus.dart) when the plan's pending guests have no invitation yet."
+  },
+  "homeFocusNotInvitedReason": "{gender, select, female{أرسلي الدعوة ليصلك ردّهن ويصحّ العدد.} other{أرسل الدعوة ليصلك ردّهم ويصحّ العدد.}}",
+  "@homeFocusNotInvitedReason": {
+    "description": "D116: why the next step asks to invite: a reply needs an invitation first. In the plan's voice (the bride's guests are women).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "female for the bride's plan, else male."
+      }
+    }
+  },
+  "homeFocusNotInvitedTitle": "{count, plural, =1{ضيف واحد بلا دعوة} =2{ضيفان بلا دعوة} few{{count} ضيوف بلا دعوة} other{{count} ضيفًا بلا دعوة}}",
+  "@homeFocusNotInvitedTitle": {
+    "description": "D116: the groom's plan's next step title: how many guests have no invitation yet. The bride's guests are women: homeFocusNotInvitedTitleBride.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Pending guests no invitation reached."
+      }
+    }
+  },
+  "homeFocusNotInvitedTitleBride": "{count, plural, =1{ضيفة واحدة بلا دعوة} =2{ضيفتان بلا دعوة} few{{count} ضيفات بلا دعوة} other{{count} ضيفة بلا دعوة}}",
+  "@homeFocusNotInvitedTitleBride": {
+    "description": "D116, D43: the bride's plan's next step title: how many of her guests (women) have no invitation yet.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Pending guests no invitation reached."
+      }
+    }
+  },
+  "homeFocusOpenGuests": "{gender, select, female{افتحي الضيفات} other{افتح الضيوف}}",
+  "@homeFocusOpenGuests": {
+    "description": "The home's next step button that opens the guests tab (aarast_dashboard_focus.dart), in the plan's voice.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "female for the bride's plan, else male."
+      }
+    }
+  },
+  "homeGuestsNotInvited": "{count} بلا دعوة",
+  "@homeGuestsNotInvited": {
+    "description": "D116: the home's guests tile (features/wedding_plans/widgets/dashboard/aarast_dashboard_tiles.dart) when no guest is waited on and some have no invitation yet. The guests tab's own word; the home called them «لم يردّوا» before (walk fresh_groom, 2026-12-06).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Pending guests no invitation reached."
+      }
+    }
+  },
+  "eventMapUrlBehindPin": "الموقع المحدد على الخريطة يصل بدل هذا الرابط.",
+  "@eventMapUrlBehindPin": {
+    "description": "D181: helper under an occasion's pasted map link once a place is also picked on the map: the picked place is the one the guests receive (D116 keeps the link field)."
+  },
+  "eventPinHelper": "يصل رابطه مع الدعوة.",
+  "@eventPinHelper": {
+    "description": "D181: line under an occasion's map field (plan_event_sheet.dart): the place's map link reaches the guests with the invitation."
+  },
+  "mapPickerConfirm": "{gender, select, female{ثبّتي المكان هنا} other{ثبّت المكان هنا}}",
+  "@mapPickerConfirm": {
+    "description": "D181: the map's one button: keeps the place under the pin and goes back to the form.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "mapPickerHint": "{gender, select, female{حرّكي الخريطة حتى يقع الدبوس على المكان، أو المسي المكان.} other{حرّك الخريطة حتى يقع الدبوس على المكان، أو المس المكان.}}",
+  "@mapPickerHint": {
+    "description": "D181: line under the map's title: the pin stays in the middle and the map moves under it; a touch moves the map to that point.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "mapPickerOffline": "الخريطة تحتاج إلى الإنترنت. يمكنك كتابة العنوان بدلها.",
+  "@mapPickerOffline": {
+    "description": "D181: note over the map once a piece of it could not be loaded (no internet): the typed address still works."
+  },
+  "mapPickerPin": "الدبوس على المكان المختار",
+  "@mapPickerPin": {
+    "description": "D181: what a screen reader says for the pin in the middle of the map."
+  },
+  "mapPickerTitle": "{gender, select, female{حدّدي المكان} other{حدّد المكان}}",
+  "@mapPickerTitle": {
+    "description": "D181: title of the full-screen map where a place is picked (core/maps/map_pin_picker.dart).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "mapPinLabel": "الموقع على الخريطة",
+  "@mapPinLabel": {
+    "description": "D181: label of the field that holds a place picked on the map (core/maps/map_pin_field.dart), in the provider's profile edit and in an occasion's sheet. Shown only when the build has a map (AARAST_MAP_TILE_URL)."
+  },
+  "mapPinPick": "{gender, select, female{حدّدي على الخريطة} other{حدّد على الخريطة}}",
+  "@mapPinPick": {
+    "description": "D181: what the map field says before a place is picked; pressing it opens the map.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "mapPinRemove": "{gender, select, female{احذفي الموقع من الخريطة} other{احذف الموقع من الخريطة}}",
+  "@mapPinRemove": {
+    "description": "D181: text action under the map field once a place is picked: clears the pin (the typed address stays).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "mapPinSet": "محدد على الخريطة",
+  "@mapPinSet": {
+    "description": "D181: the map field's value once a place is picked. The coordinates themselves are never shown."
+  },
+  "providerAddressHint": "شارع تعز، جوار جامع النور",
+  "@providerAddressHint": {
+    "description": "D181: example inside the provider's empty address field."
+  },
+  "providerAddressLabel": "مكان المحل",
+  "@providerAddressLabel": {
+    "description": "D181: the provider's typed address in his profile edit (edit_provider_profile_screen.dart), the same name as at joining («مكان المحل (اختياري)»); customers read it on his page under «الموقع»."
+  },
+  "providerPinHelper": "يفتحه العرسان من «افتح الخريطة» في صفحتك.",
+  "@providerPinHelper": {
+    "description": "D181: line under the provider's map field: what the picked place is for. Providers are addressed neutrally (D70)."
   },
   "budgetItemAnswerFailed": "{gender, select, female{لم يُحفظ ردّكِ. أعيدي المحاولة.} other{لم يُحفظ ردّك. أعد المحاولة.}}",
   "@budgetItemAnswerFailed": {
@@ -73,6 +331,1236 @@
   "budgetItemTakenBack": "عاد البند إلى اقتراحات الرئيسية.",
   "@budgetItemTakenBack": {
     "description": "Toast after the D72 answer was cleared on a money item's screen."
+  },
+  "moneyNothingDueByWedding": "لا شيء عليك حتى العرس",
+  "@moneyNothingDueByWedding": {
+    "description": "D174 (docs/project/money/MODEL.md R3): the money's verdict NOTHING_DUE_BY_WEDDING: nothing is on the owner before the wedding day, something is after it (the deferred mahr, a loan's repayment). The same words in both forms."
+  },
+  "mahrAdvanceDueLabel": "{side, select, receives{موعد استلام باقي المقدّم} other{موعد تسليم باقي المقدّم}}",
+  "@mahrAdvanceDueLabel": {
+    "description": "With a deferred part, the day the rest of the advance is handed over (pays) or received (receives).",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "description": "pays or receives."
+      }
+    }
+  },
+  "mahrAdvanceLeft": "باقي المقدّم {amount}",
+  "@mahrAdvanceLeft": {
+    "description": "Beside the mahr in words, with a deferred part: what is left of the advance.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mahrDeferredDueLabel": "موعد المؤخّر",
+  "@mahrDeferredDueLabel": {
+    "description": "The deferred part's optional day."
+  },
+  "mahrDeferredHelper": "ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.",
+  "@mahrDeferredHelper": {
+    "description": "Under the deferred part's field: what it is, and that it may stay empty."
+  },
+  "mahrDeferredLabel": "منه مؤخّر",
+  "@mahrDeferredLabel": {
+    "description": "a06 (B5, D171): the field of the mahr's deferred part."
+  },
+  "mahrDeferredNoDay": "{gender, select, female{بلا موعد، أو اختاري اليوم} other{بلا موعد، أو اختر اليوم}}",
+  "@mahrDeferredNoDay": {
+    "description": "The deferred part's day before one is picked: none is fine.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "mahrDeferredTooMuch": "أكثر من الباقي من المهر",
+  "@mahrDeferredTooMuch": {
+    "description": "The deferred part's error: more than the mahr less what was handed over (the server's rule)."
+  },
+  "mahrSavedOnPhone": "حُفظ على الجوال، ويُرسل حين يعود الاتصال.",
+  "@mahrSavedOnPhone": {
+    "description": "The mahr saved without a connection, queued (D85, B5)."
+  },
+  "mahrStillWaiting": "{gender, select, female{المهر الذي سجّلتِه ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.} other{المهر الذي سجّلته ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.}}",
+  "@mahrStillWaiting": {
+    "description": "B5: a second mahr while the first waits in the queue and may be on the server already: refused on the phone, not sent as a second record.",
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyAfterWeddingShort": "وبعد العرس يصير النقص {amount} في {day}",
+  "@moneyAfterWeddingShort": {
+    "description": "MODEL R3: when the walk after the wedding falls deeper than before it; the amount is cumulative, with the day of its deepest point.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "description": "The whole amount with its currency."
+      },
+      "day": {
+        "type": "String",
+        "description": "The day."
+      }
+    }
+  },
+  "moneyAllPayments": "كل الدفعات",
+  "@moneyAllPayments": {
+    "description": "The link beside the summary's next dates: opens the payments section."
+  },
+  "moneyCashNow": "{gender, select, female{معكِ الآن} other{معك الآن}}",
+  "@moneyCashNow": {
+    "description": "MODEL R1: the money in the owner's hand now (funding.availableCash), a row of the summary and the head of «من أين».",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyColumnAfterWedding": "بعد العرس",
+  "@moneyColumnAfterWedding": {
+    "description": "A column of the payments hero: what is on the owner after the wedding (outstanding.ownerAfterWedding), and a group of the payments list."
+  },
+  "moneyColumnAgreed": "{gender, select, female{اتفقتِ على} other{اتفقت على}}",
+  "@moneyColumnAgreed": {
+    "description": "A column of the money hero without a prep budget (D163): what was agreed on the wedding's items.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyColumnAgreedPlain": "المتفق عليه",
+  "@moneyColumnAgreedPlain": {
+    "description": "The same column for a member who reads the money but did not agree: what was agreed on the wedding's items."
+  },
+  "moneyColumnBudget": "الميزانية",
+  "@moneyColumnBudget": {
+    "description": "A column of the summary's and the home's money hero: the prep budget (D170: never with the mahr)."
+  },
+  "moneyColumnEstimates": "تقديرات باقية",
+  "@moneyColumnEstimates": {
+    "description": "A column of the items hero (MODEL §5): what is still only estimated on the wedding's items."
+  },
+  "moneyColumnFree": "متاح منها",
+  "@moneyColumnFree": {
+    "description": "A column of the summary's and the home's money hero: what is left of the prep budget after the expected cost (expected.prepLeft)."
+  },
+  "moneyColumnOnOthers": "{gender, select, female{على غيركِ} other{على غيرك}}",
+  "@moneyColumnOnOthers": {
+    "description": "A column of the payments hero and a row of the summary: what is left on the agreements someone else pays (the family and others).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyColumnOnOthersOf": "على غير {name}",
+  "@moneyColumnOnOthersOf": {
+    "description": "The same, for a member who reads the plan of someone else.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "«العريس» or «العروس»."
+      }
+    }
+  },
+  "moneyColumnOver": "فوق الميزانية",
+  "@moneyColumnOver": {
+    "description": "A column of the summary's and the home's money hero, in red: how far the expected cost is over the prep budget."
+  },
+  "moneyColumnPaid": "دُفع",
+  "@moneyColumnPaid": {
+    "description": "A column of the money hero (MODEL §5): what was paid on the wedding's items, by everyone."
+  },
+  "moneyColumnPaidBy": "دفع {name}",
+  "@moneyColumnPaidBy": {
+    "description": "The payments hero's paid column for a member who reads the plan of someone else.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "«العريس» or «العروس»."
+      }
+    }
+  },
+  "moneyColumnPaidByYou": "{gender, select, female{دفعتِ أنتِ} other{دفعت أنت}}",
+  "@moneyColumnPaidByYou": {
+    "description": "A column of the payments hero (MODEL §5): what the owner paid from his own money (costs.paidByOwner).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyColumnUnpaid": "لم يُدفع بعد",
+  "@moneyColumnUnpaid": {
+    "description": "A column of the items hero (MODEL §5): agreed on the wedding's items and not paid yet."
+  },
+  "moneyDeferredMahrOn": "مؤخّر المهر · {day}",
+  "@moneyDeferredMahrOn": {
+    "description": "MODEL R6: the deferred mahr with its date.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "description": "The day, «1 يونيو 2028»."
+      }
+    }
+  },
+  "moneyDeferredMahrUndated": "{gender, select, female{مؤخّر المهر · بلا موعد، حدّدي موعده لنحسبه} other{مؤخّر المهر · بلا موعد، حدّد موعده لنحسبه}}",
+  "@moneyDeferredMahrUndated": {
+    "description": "MODEL R6: the deferred mahr with no date, in no walk; asks for its date.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyDuplicateSuspect": "قد يكون مكررًا",
+  "@moneyDuplicateSuspect": {
+    "description": "MODEL R8: a summary row until the owner answers «نفس المال أم مال آخر؟» on money received and a payment made for him, of one amount within three days."
+  },
+  "moneyDuplicateWhere": "{gender, select, female{نفس المال أم مال آخر؟ أجيبي في «من أين»} other{نفس المال أم مال آخر؟ أجب في «من أين»}}",
+  "@moneyDuplicateWhere": {
+    "description": "Under «قد يكون مكررًا»: where the question is answered.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyEnoughWithPledges": "يكفي مع الموعود",
+  "@moneyEnoughWithPledges": {
+    "description": "MODEL R3 COVERED_IF_PLEDGES: a summary row, the promised money that would cover what the money in hand lacks."
+  },
+  "moneyEstimatesLeft": "{gender, select, female{بقي في تقديراتكِ} other{بقي في تقديراتك}}",
+  "@moneyEstimatesLeft": {
+    "description": "MODEL R3 NOTHING_DUE: a summary row, what is still only estimated on the items (X) while nothing agreed is on the owner.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyFirstShort": "أول نقص {amount} في {day}، عند {title}",
+  "@moneyFirstShort": {
+    "description": "MODEL R3: under «معك الآن» when the money falls short: how much it lacks on the first day it falls short, the day, and the payment of that day.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "description": "The whole amount with its currency."
+      },
+      "day": {
+        "type": "String",
+        "description": "The day, «14 يناير»."
+      },
+      "title": {
+        "type": "String",
+        "description": "The payment of that day, «دفعة القاعة»."
+      }
+    }
+  },
+  "moneyFirstShortBeforeWedding": "أول نقص {amount} قبل العرس، عند {title}",
+  "@moneyFirstShortBeforeWedding": {
+    "description": "MODEL R3: the same when the first shortfall is an agreement's rest with no date, taken on the wedding day; no day is invented.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "description": "The whole amount with its currency."
+      },
+      "title": {
+        "type": "String",
+        "description": "The agreement."
+      }
+    }
+  },
+  "moneyHiddenSpoken": "مخفي",
+  "@moneyHiddenSpoken": {
+    "description": "What the screen reader says for an amount hidden by «أخفِ المبالغ»."
+  },
+  "moneyHideAmounts": "{gender, select, female{أخفي} other{أخفِ}}",
+  "@moneyHideAmounts": {
+    "description": "The word beside the eye on the home's money hero: hides every amount.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyHideAmountsSpoken": "إخفاء المبالغ",
+  "@moneyHideAmountsSpoken": {
+    "description": "The screen reader's name of the eye on the home's money hero while the amounts show."
+  },
+  "moneyHowCounted": "كيف حسبناها؟",
+  "@moneyHowCounted": {
+    "description": "What a tap on the summary's money hero opens: the account of the verdict, line by line."
+  },
+  "moneyIfEstimatesAgreed": "{gender, select, female{إن اتفقتِ على ما بقي في تقديراتكِ {amount}} other{إن اتفقت على ما بقي في تقديراتك {amount}}}",
+  "@moneyIfEstimatesAgreed": {
+    "description": "Under the summary's estimates row: the condition, the estimates still left (X).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "amount": {
+        "type": "String",
+        "description": "The whole amount with its currency."
+      }
+    }
+  },
+  "moneyIfPledgeArrives": "إن وصل موعود {names} في موعده",
+  "@moneyIfPledgeArrives": {
+    "description": "Under the summary's pledges row: the condition, the promised money counted by name.",
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "description": "The promisers with their days, «العم (16 يناير)»."
+      }
+    }
+  },
+  "moneyLateSince": "متأخرة منذ {day}",
+  "@moneyLateSince": {
+    "description": "EXPERIENCE §3.1: the state of an overdue date in the summary and the payments lists (a row state, never a card).",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "description": "The date it was due, «1 ديسمبر»."
+      }
+    }
+  },
+  "moneyLeftAfterLast": "{gender, select, female{يبقى معكِ {amount} بعد آخر دفعة قبل العرس} other{يبقى معك {amount} بعد آخر دفعة قبل العرس}}",
+  "@moneyLeftAfterLast": {
+    "description": "MODEL R3 COVERED: under «معك الآن», what is left after the last date before the wedding (endBeforeWedding).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "amount": {
+        "type": "String",
+        "description": "The whole amount with its currency."
+      }
+    }
+  },
+  "moneyLoansUnplanned": "منها بلا مواعيد سداد {amount}",
+  "@moneyLoansUnplanned": {
+    "description": "MODEL R7: what of the loans has no repayment dates; in no walk.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "description": "The whole amount with its currency."
+      }
+    }
+  },
+  "moneyNoBudgetRow": "{gender, select, female{حدّدي ميزانيتك} other{حدّد ميزانيتك}}",
+  "@moneyNoBudgetRow": {
+    "description": "A summary row while the plan has no budget: opens the budget sheet (J4).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyNoBudgetRowSub": "نقارن بها التكلفة المتوقعة",
+  "@moneyNoBudgetRowSub": {
+    "description": "Under «حدّد ميزانيتك»."
+  },
+  "moneyNotAgreedYet": "{gender, select, female{لم تتفقي عليه بعد} other{لم تتفق عليه بعد}}",
+  "@moneyNotAgreedYet": {
+    "description": "Under «بقي في تقديراتك».",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyNothingOnYou": "{gender, select, female{لا شيء عليكِ} other{لا شيء عليك}}",
+  "@moneyNothingOnYou": {
+    "description": "D163, MODEL R3 NOTHING_DUE: stands in the money hero's figure when nothing is left on the owner.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyNothingOnYouNow": "{gender, select, female{لا شيء عليكِ الآن} other{لا شيء عليك الآن}}",
+  "@moneyNothingOnYouNow": {
+    "description": "MODEL R3 NOTHING_DUE while estimates are still left on the items: nothing agreed is on the owner yet.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyOwedAfterWedding": "{gender, select, female{عليكِ بعد العرس} other{عليك بعد العرس}}",
+  "@moneyOwedAfterWedding": {
+    "description": "MODEL R2: a summary row, what is on the owner after the wedding (outstanding.ownerAfterWedding), the deferred mahr and the dates after it.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyOwedByWedding": "{gender, select, female{عليكِ حتى العرس} other{عليك حتى العرس}}",
+  "@moneyOwedByWedding": {
+    "description": "D174-1, D184 (5): the title of the money hero on the home and on the money tab's summary and payments: what is on the plan's owner to pay up to the wedding day (outstanding.ownerByWedding). The deferred mahr after the wedding is not in it.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyOwedByWeddingOn": "على {name} حتى العرس",
+  "@moneyOwedByWeddingOn": {
+    "description": "The money hero's title for a member who reads the money but does not own the plan (EXPERIENCE §3.1 roles): what is on the groom or the bride up to the wedding.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "«العريس» or «العروس»."
+      }
+    }
+  },
+  "moneyPaidOnCancelled": "منها على اتفاق ملغى {amount}",
+  "@moneyPaidOnCancelled": {
+    "description": "MODEL R1 (V2-5), dictionary paid_on_cancelled: under «وصلك − دفعت أنت − سددت», what of «دفعت أنت» was paid on an agreement cancelled and not taken back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyPaySoon": "{gender, select, female{ادفعي قريبًا} other{ادفع قريبًا}}",
+  "@moneyPaySoon": {
+    "description": "EXPERIENCE §3.1: the summary's list of the next three dates on the owner, the overdue first.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyPaySoonPlain": "الدفعات القادمة",
+  "@moneyPaySoonPlain": {
+    "description": "The same list for a member who reads the plan of someone else."
+  },
+  "moneyPledgeLate": "موعود {name} تأخر",
+  "@moneyPledgeLate": {
+    "description": "A summary row: promised money whose day has passed and that was not recorded as received.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "Who promised it."
+      }
+    }
+  },
+  "moneyPledgeLateSub": "كان موعده {day} · وصل؟",
+  "@moneyPledgeLateSub": {
+    "description": "Under «موعود X تأخر».",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "description": "The day it was promised for."
+      }
+    }
+  },
+  "moneyPrepBudget": "ميزانية التجهيزات",
+  "@moneyPrepBudget": {
+    "description": "The items hero's title (D170): the budget of the wedding's items, never with the mahr."
+  },
+  "moneyPrepBudgetEdit": "{gender, select, female{عدّليها} other{عدّلها}}",
+  "@moneyPrepBudgetEdit": {
+    "description": "The items hero's corner: opens the budget sheet.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyPrepOnOthers": "{gender, select, female{منها على غيركِ} other{منها على غيرك}}",
+  "@moneyPrepOnOthers": {
+    "description": "Q5 (أ), D184 (1): a row under the items hero, what of the wedding items' expected cost the family and others pay.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyPrepUnknown": "تُعرف بعد تحديد المهر",
+  "@moneyPrepUnknown": {
+    "description": "D170, MODEL R4: the prep budget while the entered budget holds the mahr and the mahr is not agreed yet; never written as zero."
+  },
+  "moneySameMoneyBody": "{gender, select, female{سجّلتِ أنه أعطاكِ {amount}، وأن دفعة بالمبلغ نفسه دُفعت عنكِ في الأيام نفسها.} other{سجّلت أنه أعطاك {amount}، وأن دفعة بالمبلغ نفسه دُفعت عنك في الأيام نفسها.}}",
+  "@moneySameMoneyBody": {
+    "description": "Under the question: why it is asked.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "amount": {
+        "type": "String",
+        "description": "The whole amount with its currency."
+      }
+    }
+  },
+  "moneySameMoneyIfSame": "{gender, select, female{إن كان نفس المال: يصير معكِ {amount}، وتُحسب الدفعة منكِ.} other{إن كان نفس المال: يصير معك {amount}، وتُحسب الدفعة منك.}}",
+  "@moneySameMoneyIfSame": {
+    "description": "Under the question: what «نفس المال» changes (MODEL R1, R8).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "amount": {
+        "type": "String",
+        "description": "The whole amount with its currency: «معك» less the payment."
+      }
+    }
+  },
+  "moneySameMoneyNo": "مال آخر",
+  "@moneySameMoneyNo": {
+    "description": "Answer: two different moneys; never asked again."
+  },
+  "moneySameMoneyTitle": "{name}: نفس المال أم مال آخر؟",
+  "@moneySameMoneyTitle": {
+    "description": "MODEL R8, Q11 (D184): the one question on «من أين» when money recorded as received from the family and a payment someone else made for the owner are of one amount within three days.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "Who gave the money, as recorded («الوالد»)."
+      }
+    }
+  },
+  "moneySameMoneyYes": "نفس المال",
+  "@moneySameMoneyYes": {
+    "description": "Answer: the money received paid the payment; it leaves «معك» and «دفع عنك غيرك»."
+  },
+  "moneyShortWithEstimates": "{gender, select, female{ينقصكِ بالتقديرات} other{ينقصك بالتقديرات}}",
+  "@moneyShortWithEstimates": {
+    "description": "MODEL R3 (Z): a summary row under a verdict that says all is well, what the money in hand would lack if the estimates still left were agreed.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyShortWithPledges": "{gender, select, female{ينقصكِ مع الموعود} other{ينقصك مع الموعود}}",
+  "@moneyShortWithPledges": {
+    "description": "MODEL R3 SHORT: a summary row, what the money would still lack by the wedding if the promised money came on its day (shortfallIfPledges).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyShowAmounts": "{gender, select, female{أظهري} other{أظهر}}",
+  "@moneyShowAmounts": {
+    "description": "The word beside the eye on the home's money hero while the amounts are hidden.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyShowAmountsSpoken": "إظهار المبالغ",
+  "@moneyShowAmountsSpoken": {
+    "description": "The screen reader's name of the eye on the home's money hero while the amounts are hidden."
+  },
+  "moneyUndatedDue": "{title}: بلا موعد",
+  "@moneyUndatedDue": {
+    "description": "A summary row: the rest of an agreement with no date, counted on the wedding day; a tap opens its agreement to give it one.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "The agreement."
+      }
+    }
+  },
+  "moneyUnknownSpoken": "غير معروف",
+  "@moneyUnknownSpoken": {
+    "description": "What the screen reader says for a hero column whose figure is not known yet (written «—»)."
+  },
+  "moneyUnrecordedSpend": "{gender, select, female{سجّلتِ دفعات أكثر مما وصلكِ بـ{amount}} other{سجّلت دفعات أكثر مما وصلك بـ{amount}}}",
+  "@moneyUnrecordedSpend": {
+    "description": "MODEL R1 (unrecordedSpend): the payments recorded are more than the money recorded as received; «معك» stays at zero.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "amount": {
+        "type": "String",
+        "description": "The whole amount with its currency."
+      }
+    }
+  },
+  "moneyVerdictAtBudget": "بقدر الميزانية",
+  "@moneyVerdictAtBudget": {
+    "description": "The items hero's verdict when the expected cost equals the prep budget exactly (D109's words): no amount, «تحت الميزانية بـ0» read as a raw zero."
+  },
+  "moneyVerdictEnough": "يكفي",
+  "@moneyVerdictEnough": {
+    "description": "MODEL R3 COVERED: the verdict beside the money hero's figure, the owner's money covers every date up to the wedding."
+  },
+  "moneyVerdictIfPledges": "يكفي إن وصل الموعود",
+  "@moneyVerdictIfPledges": {
+    "description": "MODEL R3 COVERED_IF_PLEDGES: the verdict when the money in hand falls short and the promised money with a date would cover it."
+  },
+  "moneyVerdictLate": "متأخر",
+  "@moneyVerdictLate": {
+    "description": "The payments hero's verdict slot (EXPERIENCE §3.0): what of the owner's dates is overdue; the amount follows."
+  },
+  "moneyVerdictNoSources": "{gender, select, female{سجّلي من أين مالكِ لنعرف إن كان يكفي} other{سجّل من أين مالك لنعرف إن كان يكفي}}",
+  "@moneyVerdictNoSources": {
+    "description": "MODEL R3: something is on the owner and no money in hand or promised is recorded, so there is no verdict yet. Beside or under the hero's figure; a tap opens «من أين».",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyVerdictOverBudget": "فوقها بـ",
+  "@moneyVerdictOverBudget": {
+    "description": "The items hero's verdict (MODEL R4): the expected cost is over the prep budget by the amount written straight after it."
+  },
+  "moneyVerdictShort": "{gender, select, female{ينقصكِ} other{ينقصك}}",
+  "@moneyVerdictShort": {
+    "description": "MODEL R3 SHORT: the verdict's word; the amount the money in hand lacks by the wedding follows it. With «أخفِ المبالغ» the word stays and the amount is hidden (Q10).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "moneyVerdictUnderBudget": "تحت الميزانية بـ",
+  "@moneyVerdictUnderBudget": {
+    "description": "The items hero's verdict (MODEL R4): the expected cost is under the prep budget by the amount written straight after it."
+  },
+  "quickAddExpense": "{gender, select, female{مصروف دفعتِه} other{مصروف دفعته}}",
+  "@quickAddExpense": {
+    "description": "The «+» sheet's row for an expense paid in full today (D184 Q8).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "quickAddExpenseHint": "{gender, select, female{دفعتِه كاملًا اليوم، بلا اتفاق ولا مواعيد.} other{دفعته كاملًا اليوم، بلا اتفاق ولا مواعيد.}}",
+  "@quickAddExpenseHint": {
+    "description": "Under the «+» sheet's expense row.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "quickAddSource": "{gender, select, female{مال وصلكِ أو موعود} other{مال وصلك أو موعود}}",
+  "@quickAddSource": {
+    "description": "The «+» sheet's row for money that reached the owner or is promised (EXPERIENCE §1).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "quickAddSourceHint": "مدخرات، أو دعم من الأهل، أو هدية، أو سلفة.",
+  "@quickAddSourceHint": {
+    "description": "Under the «+» sheet's money-in row."
+  },
+  "ownAddBooking": "سجّل حجزًا",
+  "@ownAddBooking": {
+    "description": "D189: the day sheet's main button: record a booking he took outside Aarast."
+  },
+  "ownAm": "ص",
+  "@ownAm": {
+    "description": "D189: before noon after an hour («10:00 ص»)."
+  },
+  "ownBooked": "محجوز",
+  "@ownBooked": {
+    "description": "D189: the tag on an own booking."
+  },
+  "ownByYou": "سجّلته أنت",
+  "@ownByYou": {
+    "description": "D189: under an own booking's title: he wrote it, it did not come through Aarast."
+  },
+  "ownCancel": "ألغِ الحجز",
+  "@ownCancel": {
+    "description": "D189: card action."
+  },
+  "ownCancelBody": "يفتح اليوم للعرسان. الدفعات المسجّلة وسنداتها تبقى.",
+  "@ownCancelBody": {
+    "description": "D189: what cancelling does."
+  },
+  "ownCancelConfirm": "نعم، ألغِه",
+  "@ownCancelConfirm": {
+    "description": "D189: confirm cancelling."
+  },
+  "ownCancelTitle": "تلغي حجز {name}؟",
+  "@ownCancelTitle": {
+    "description": "D189: the cancel sheet's title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ownDayHasBooking": "عندك حجز",
+  "@ownDayHasBooking": {
+    "description": "D189: the day sheet's state line when his own booking holds the day."
+  },
+  "ownEdit": "عدّل",
+  "@ownEdit": {
+    "description": "D189: card action."
+  },
+  "ownEditTitle": "تعديل الحجز",
+  "@ownEditTitle": {
+    "description": "D189: title of the own-booking form for a change."
+  },
+  "ownEmptyDay": "حجزت هذا اليوم خارج التطبيق؟ سجّله هنا ليُقفل للعرسان.",
+  "@ownEmptyDay": {
+    "description": "D189: the free day sheet's line over «سجّل حجزًا»."
+  },
+  "ownErrorAmount": "اكتب المبلغ بالأرقام",
+  "@ownErrorAmount": {
+    "description": "D189: an amount field holds no whole number."
+  },
+  "ownErrorDayClosed": "هذا اليوم مغلق عندك. افتحه من التقويم أولًا.",
+  "@ownErrorDayClosed": {
+    "description": "D189: server OWN_BOOKING_DAY_CLOSED."
+  },
+  "ownErrorDayFull": "هذا اليوم ممتلئ بحجوزاتك.",
+  "@ownErrorDayFull": {
+    "description": "D189: server OWN_BOOKING_DAY_FULL: his daily number is taken."
+  },
+  "ownErrorDepositOver": "العربون أكثر من السعر",
+  "@ownErrorDepositOver": {
+    "description": "D189: the deposit is over the agreed price."
+  },
+  "ownErrorNotActive": "يتاح هذا حين يكون ملفك نشطًا.",
+  "@ownErrorNotActive": {
+    "description": "D189: server PROVIDER_NOT_ACTIVE."
+  },
+  "ownErrorNumbering": "بدأ ترقيم سنداتك، فلا يتغير أول رقم.",
+  "@ownErrorNumbering": {
+    "description": "D189: server RECEIPT_NUMBERING_STARTED."
+  },
+  "ownErrorOverPrice": "المستلم صار أكثر من السعر المتفق.",
+  "@ownErrorOverPrice": {
+    "description": "D189: server OWN_BOOKING_PAID_OVER_PRICE."
+  },
+  "ownFieldAddress": "العنوان",
+  "@ownFieldAddress": {
+    "description": "D189: receipt header field."
+  },
+  "ownFieldBusiness": "اسم النشاط",
+  "@ownFieldBusiness": {
+    "description": "D189: receipt header field."
+  },
+  "ownFieldBusinessPhone": "الجوال",
+  "@ownFieldBusinessPhone": {
+    "description": "D189: receipt header field."
+  },
+  "ownFieldClient": "اسم العميل",
+  "@ownFieldClient": {
+    "description": "D189: form field."
+  },
+  "ownFieldClientError": "اكتب اسم العميل",
+  "@ownFieldClientError": {
+    "description": "D189: the client's name is empty."
+  },
+  "ownFieldDeposit": "العربون المستلم",
+  "@ownFieldDeposit": {
+    "description": "D189: what he received when booking; it becomes the first payment with a receipt."
+  },
+  "ownFieldFirstNo": "أول رقم للسندات",
+  "@ownFieldFirstNo": {
+    "description": "D189: where receipt numbering starts."
+  },
+  "ownFieldFirstNoHelper": "إن كان عندك دفتر سندات قديم، ابدأ بعد آخر رقم فيه",
+  "@ownFieldFirstNoHelper": {
+    "description": "D189: why the first number is asked."
+  },
+  "ownFieldFirstNoLocked": "بدأ الترقيم، والسند القادم رقم {no}",
+  "@ownFieldFirstNoLocked": {
+    "description": "D189: numbering already started.",
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "ownFieldFooter": "ملاحظة أسفل السند",
+  "@ownFieldFooter": {
+    "description": "D189: a fixed line at the receipt's foot."
+  },
+  "ownFieldFooterHint": "مثلًا: العربون لا يُرد بعد 7 أيام من الحجز",
+  "@ownFieldFooterHint": {
+    "description": "D189: the footer's example."
+  },
+  "ownFieldNextDue": "الدفعة القادمة",
+  "@ownFieldNextDue": {
+    "description": "D189: the next payment's amount."
+  },
+  "ownFieldNextDueDate": "موعدها",
+  "@ownFieldNextDueDate": {
+    "description": "D189: the next payment's day."
+  },
+  "ownFieldNote": "ملاحظة",
+  "@ownFieldNote": {
+    "description": "D189: form field."
+  },
+  "ownFieldNoteHint": "مثلًا: ألبوم إضافي",
+  "@ownFieldNoteHint": {
+    "description": "D189: the note's example."
+  },
+  "ownFieldOccasion": "المناسبة",
+  "@ownFieldOccasion": {
+    "description": "D189: form label over the occasion chips."
+  },
+  "ownFieldPeriod": "الفترة",
+  "@ownFieldPeriod": {
+    "description": "D189: form label over the period chips."
+  },
+  "ownFieldPhone": "جواله",
+  "@ownFieldPhone": {
+    "description": "D189: the client's phone field."
+  },
+  "ownFieldPhoneHelper": "لترسل له السند واتساب",
+  "@ownFieldPhoneHelper": {
+    "description": "D189: why the phone is asked."
+  },
+  "ownFieldPrice": "السعر المتفق",
+  "@ownFieldPrice": {
+    "description": "D189: form field."
+  },
+  "ownFieldRegistration": "السجل التجاري، إن وُجد",
+  "@ownFieldRegistration": {
+    "description": "D189: receipt header field."
+  },
+  "ownFieldTime": "الساعة، إن اتفقتما عليها",
+  "@ownFieldTime": {
+    "description": "D189: the optional hour field."
+  },
+  "ownFormEyebrow": "حجزك",
+  "@ownFormEyebrow": {
+    "description": "D189: the booking form's prompt eyebrow."
+  },
+  "ownFormQuestion": "من حجز هذا اليوم؟",
+  "@ownFormQuestion": {
+    "description": "D189: the booking form's prompt."
+  },
+  "ownFormSupport": "يُقفل اليوم للعرسان بكلمة «محجوز»، واسم عميلك لا يراه غيرك.",
+  "@ownFormSupport": {
+    "description": "D189: under the booking form's prompt: what saving does, and the client's privacy."
+  },
+  "ownHomeDue": "دفعات حان موعدها",
+  "@ownHomeDue": {
+    "description": "D189: home section of his clients' payments due within three days or late."
+  },
+  "ownHomeDueOn": "موعدها {date}",
+  "@ownHomeDueOn": {
+    "description": "D189: a payment due soon.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ownHomeDueRow": "{amount} · {when}",
+  "@ownHomeDueRow": {
+    "description": "D189: a due payment's line.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ownHomeLate": "تأخرت منذ {date}",
+  "@ownHomeLate": {
+    "description": "D189: a payment past its day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ownLedgerCouples": "ما سجّله العرسان لك",
+  "@ownLedgerCouples": {
+    "description": "D189: the ledger section of Aarast bookings as couples recorded them."
+  },
+  "ownLedgerMine": "حجوزاتك من خارج التطبيق",
+  "@ownLedgerMine": {
+    "description": "D189: the ledger section of his own bookings in the month."
+  },
+  "ownLedgerNoPrice": "{date} · بلا سعر مسجّل",
+  "@ownLedgerNoPrice": {
+    "description": "D189: an own booking without a price.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ownLedgerNoneMine": "لم تسجّل حجزًا من الخارج في هذا الشهر.",
+  "@ownLedgerNoneMine": {
+    "description": "D189: no own booking in the month."
+  },
+  "ownLedgerOwed": "باقي لك في أشهر أخرى",
+  "@ownLedgerOwed": {
+    "description": "D189: his own bookings in other months with money still owed."
+  },
+  "ownLedgerOwedRow": "{date} · باقي {left}",
+  "@ownLedgerOwedRow": {
+    "description": "D189: an owed booking's line.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "ownLedgerSub": "{month} · ما سجّلته أنت وما سجّله العرسان",
+  "@ownLedgerSub": {
+    "description": "D189: the ledger's subtitle.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "ownLedgerTitle": "حساباتك",
+  "@ownLedgerTitle": {
+    "description": "D189: the ledger's title now that it holds his own bookings too."
+  },
+  "ownMakeReceipt": "أنشئ سندًا",
+  "@ownMakeReceipt": {
+    "description": "D189: card action: a receipt for a payment."
+  },
+  "ownMoveDay": "غيّر اليوم",
+  "@ownMoveDay": {
+    "description": "D189: editing his own booking, move it to another day."
+  },
+  "ownNeedsNet": "حفظه يحتاج اتصالًا.",
+  "@ownNeedsNet": {
+    "description": "D189: why a write of the provider's own booking, payment or receipt header waits for the server (the receipt number and the day's lock are decided there)."
+  },
+  "ownNewTitle": "حجز جديد",
+  "@ownNewTitle": {
+    "description": "D189: title of the own-booking form for a new one."
+  },
+  "ownNextDueLine": "الدفعة القادمة {amount}",
+  "@ownNextDueLine": {
+    "description": "D189: the card's next-payment line; the day stands at its end.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ownNoPaymentYet": "سجّل دفعة أولًا، فالسند يُنشأ لدفعة.",
+  "@ownNoPaymentYet": {
+    "description": "D189: «أنشئ سندًا» on a booking with no payment."
+  },
+  "ownOccasionEngagement": "خطوبة",
+  "@ownOccasionEngagement": {
+    "description": "D189: occasion ENGAGEMENT."
+  },
+  "ownOccasionMilka": "ملكة",
+  "@ownOccasionMilka": {
+    "description": "D189: occasion MILKA."
+  },
+  "ownOccasionOther": "مناسبة",
+  "@ownOccasionOther": {
+    "description": "D189: occasion OTHER before the client's name («مناسبة محمد»)."
+  },
+  "ownOccasionOtherChip": "أخرى",
+  "@ownOccasionOtherChip": {
+    "description": "D189: occasion OTHER as a chip."
+  },
+  "ownOccasionWedding": "عرس",
+  "@ownOccasionWedding": {
+    "description": "D189: occasion WEDDING, as a chip and before the client's name."
+  },
+  "ownOffline": "لا اتصال الآن. الحفظ يحتاج الإنترنت، فأعد المحاولة حين يعود.",
+  "@ownOffline": {
+    "description": "D189: an own-booking write failed for no network."
+  },
+  "ownPaymentAmount": "المبلغ",
+  "@ownPaymentAmount": {
+    "description": "D189: the payment's amount."
+  },
+  "ownPaymentDay": "يوم الاستلام",
+  "@ownPaymentDay": {
+    "description": "D189: the payment's day."
+  },
+  "ownPaymentLeft": "الباقي {amount}",
+  "@ownPaymentLeft": {
+    "description": "D189: under the payment sheet's title.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ownPaymentSave": "سجّل الدفعة",
+  "@ownPaymentSave": {
+    "description": "D189: the payment sheet's button."
+  },
+  "ownPaymentTitle": "دفعة من {name}",
+  "@ownPaymentTitle": {
+    "description": "D189: the payment sheet's title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ownPeriodAfternoon": "عصرية",
+  "@ownPeriodAfternoon": {
+    "description": "D189: the afternoon period."
+  },
+  "ownPeriodEvening": "ليلية",
+  "@ownPeriodEvening": {
+    "description": "D189: the evening period."
+  },
+  "ownPeriodMorning": "صباحية",
+  "@ownPeriodMorning": {
+    "description": "D189: the morning period of a day."
+  },
+  "ownPickDay": "اختر يومًا",
+  "@ownPickDay": {
+    "description": "D189: an empty day picker."
+  },
+  "ownPickReceipt": "سند أي دفعة؟",
+  "@ownPickReceipt": {
+    "description": "D189: the sheet picking a payment's receipt."
+  },
+  "ownPm": "م",
+  "@ownPm": {
+    "description": "D189: after noon after an hour («8:00 م»)."
+  },
+  "ownPrice": "السعر",
+  "@ownPrice": {
+    "description": "D189: the booking card's money column."
+  },
+  "ownReceiptFor": "عن",
+  "@ownReceiptFor": {
+    "description": "D189: receipt line: what the money is for."
+  },
+  "ownReceiptForLine": "{occasion} يوم {date}",
+  "@ownReceiptForLine": {
+    "description": "D189: receipt «عن» value: «عرس يوم الخميس 14 يناير 2027».",
+    "placeholders": {
+      "occasion": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ownReceiptFrom": "استلمنا من",
+  "@ownReceiptFrom": {
+    "description": "D189: receipt line: the client."
+  },
+  "ownReceiptLeft": "الباقي بعد هذا السند",
+  "@ownReceiptLeft": {
+    "description": "D189: receipt line."
+  },
+  "ownReceiptMessage": "سند قبض رقم {no}\n{business}\nاستلمنا من {client} مبلغ {amount} ({words} لا غير)\nعن {forLine}\nالباقي بعده: {left}\nبتاريخ {date}",
+  "@ownReceiptMessage": {
+    "description": "D189: the receipt as the WhatsApp message the client receives.",
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "words": {
+        "type": "String"
+      },
+      "forLine": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ownReceiptNo": "رقم {no}",
+  "@ownReceiptNo": {
+    "description": "D189: the receipt's number.",
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "ownReceiptNoPhone": "لا جوال للعميل. أضفه من «عدّل» لترسل السند.",
+  "@ownReceiptNoPhone": {
+    "description": "D189: sending needs the client's phone."
+  },
+  "ownReceiptQuestion": "ماذا يظهر في رأس سندك؟",
+  "@ownReceiptQuestion": {
+    "description": "D189: the receipt settings' prompt."
+  },
+  "ownReceiptReceiver": "المستلم",
+  "@ownReceiptReceiver": {
+    "description": "D189: the receipt's signature line."
+  },
+  "ownReceiptRow": "سند {no} · {date}",
+  "@ownReceiptRow": {
+    "description": "D189: one payment in the receipt picker.",
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ownReceiptSend": "أرسله واتساب",
+  "@ownReceiptSend": {
+    "description": "D189: send the receipt to the client by WhatsApp (as a written message)."
+  },
+  "ownReceiptSettings": "بيانات السند",
+  "@ownReceiptSettings": {
+    "description": "D189: title of the receipt header settings, and its row in «ملفي»."
+  },
+  "ownReceiptSettingsRow": "اسم نشاطك وجوالك وشروطك أسفل السند",
+  "@ownReceiptSettingsRow": {
+    "description": "D189: the settings row's line in «ملفي»."
+  },
+  "ownReceiptSettingsSub": "تظهر في رأس كل سند ترسله",
+  "@ownReceiptSettingsSub": {
+    "description": "D189: under the settings title."
+  },
+  "ownReceiptSetup": "أكمل بيانات السند",
+  "@ownReceiptSetup": {
+    "description": "D189: link from the receipt to its header settings."
+  },
+  "ownReceiptStamp": "الختم",
+  "@ownReceiptStamp": {
+    "description": "D189: the receipt's stamp line."
+  },
+  "ownReceiptTitle": "سند قبض",
+  "@ownReceiptTitle": {
+    "description": "D189: the receipt's title."
+  },
+  "ownReceiptWords": "{words} لا غير",
+  "@ownReceiptWords": {
+    "description": "D189: the amount in words on the receipt.",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "ownReceived": "استلمت",
+  "@ownReceived": {
+    "description": "D189: the booking card's money column: what he received."
+  },
+  "ownRecordPayment": "سجّل دفعة",
+  "@ownRecordPayment": {
+    "description": "D189: card action."
+  },
+  "ownRemaining": "باقي",
+  "@ownRemaining": {
+    "description": "D189: the booking card's money column: what is left."
+  },
+  "ownRemovePayment": "احذف هذه الدفعة",
+  "@ownRemovePayment": {
+    "description": "D189: on a receipt, remove a payment written by mistake."
+  },
+  "ownRemovePaymentBody": "تُطرح من «استلمت». ورقم سندها {no} لا يُعطى لدفعة أخرى.",
+  "@ownRemovePaymentBody": {
+    "description": "D189: what removing a payment does; its receipt number stays spent.",
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "ownRemovePaymentConfirm": "احذف الدفعة",
+  "@ownRemovePaymentConfirm": {
+    "description": "D189: the confirm button."
+  },
+  "ownRemovePaymentTitle": "تحذف دفعة {amount}؟",
+  "@ownRemovePaymentTitle": {
+    "description": "D189: confirm removing a payment.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ownRemovedPayment": "حُذفت الدفعة.",
+  "@ownRemovedPayment": {
+    "description": "D189: a payment was removed."
+  },
+  "ownSave": "احفظ الحجز",
+  "@ownSave": {
+    "description": "D189: the form's button."
+  },
+  "ownSaveFailed": "لم يُحفظ. أعد المحاولة.",
+  "@ownSaveFailed": {
+    "description": "D189: an own-booking write failed for an unknown reason."
+  },
+  "ownSaveReceipt": "احفظ البيانات",
+  "@ownSaveReceipt": {
+    "description": "D189: the settings button."
+  },
+  "ownSavedReceipt": "حُفظت بيانات السند.",
+  "@ownSavedReceipt": {
+    "description": "D189: the settings were saved."
+  },
+  "ownWhatsApp": "راسله واتساب",
+  "@ownWhatsApp": {
+    "description": "D189: card action: open a WhatsApp chat with the client."
   },
   "providerAccountTitle": "الحساب",
   "@providerAccountTitle": {
@@ -148,6 +1636,34 @@
   "@providerSwitchCustomers": {
     "description": "The provider's one notification switch (the server's providerMessagesEnabled): requests, messages, answers to his offers, bookings changed, new reviews."
   },
+  "providerOfferLineLabel": "{kind, select, included{ما يشمله السعر} excluded{ما لا يشمله السعر} extra{اسم الإضافة} other{تفصيل العرض}}",
+  "@providerOfferLineLabel": {
+    "description": "Label for the current detail in the provider offer editor.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "description": "Whether the line is included, excluded, or an extra."
+      }
+    }
+  },
+  "providerServiceIncludesExample": "{kind, select, hall{مثلًا: تتسع لـ500 ضيف مع الإضاءة والصوت} food{مثلًا: ثلاثة أصناف رئيسية مع الحلى} photo{مثلًا: 300 صورة معدّلة وفيلم 10 دقائق} decor{مثلًا: كوشة كاملة مع ورد الطاولات} music{مثلًا: ثلاث ساعات مع المعدات} attire{مثلًا: القياس والتعديل حتى يوم العرس} beauty{مثلًا: مكياج وتسريحة وبروفة قبلها} qat{مثلًا: التوصيل إلى المقيل} perfume{مثلًا: مبخرة لكل مجلس} henna{مثلًا: نقش اليدين والقدمين} other{مثلًا: ما يحصل عليه العميل بهذا السعر}}",
+  "@providerServiceIncludesExample": {
+    "description": "The hint in «ما تشمله» in the provider application, by the chosen category like providerServiceNameExample.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "providerServiceNameExample": "{kind, select, hall{مثلًا: قاعة الأفراح لليلة كاملة} food{مثلًا: وجبة عشاء للضيوف} photo{مثلًا: صور وفيديو للزفاف} decor{مثلًا: تنسيق الكوشة والورد} music{مثلًا: فرقة شعبية للزفة} attire{مثلًا: تفصيل فستان الزفاف} beauty{مثلًا: مكياج العروس وتسريحتها} qat{مثلًا: قات المقيل للضيوف} perfume{مثلًا: بخور وعطور العرس} henna{مثلًا: نقش الحناء للعروس} other{مثلًا: اسم الخدمة كما يعرفه الناس}}",
+  "@providerServiceNameExample": {
+    "description": "The hint in «اسم الخدمة» in the provider application (provider_apply_screen.dart). It follows the chosen category (providerServiceKind in provider_board_view.dart), so a hall is not told «صور وفيديو للزفاف» (Rashad 2026-12-06: examples must fit the screen).",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
   "providersAllPhotos": "كل الصور",
   "@providersAllPhotos": {
     "description": "Button on the page's photos, with more than one: opens every work photo. How many is the counter's («1 من 5»), so it is not said twice."
@@ -156,9 +1672,71 @@
   "@providersBack": {
     "description": "The back button on a provider's page."
   },
-  "providersBudgetAbove": "أعلى من بندك",
+  "providersBoardEmptyHelp": "{wedding, select, own{{gender, select, female{أضيفي بنود عرسك في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».} other{أضف بنود عرسك في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».}}} other{{gender, select, female{أضيفي بنود العرس في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».} other{أضف بنود العرس في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».}}}}",
+  "@providersBoardEmptyHelp": {
+    "description": "Under providersBoardEmptyTitle: where the services come from.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersDayClosed."
+      },
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "venue": {
+        "type": "String",
+        "description": "providersVenueItem: the hall as the plan names it."
+      }
+    }
+  },
+  "providersBoardEmptyHelpReader": "{gender, select, female{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحثي في «الدليل».} other{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحث في «الدليل».}}",
+  "@providersBoardEmptyHelpReader": {
+    "description": "NEW-968: providersBoardEmptyHelp for a participant who manages the providers but not the money: where the services come from, without asking him to add the items he cannot add.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      },
+      "venue": {
+        "type": "String",
+        "description": "providersVenueItem: the hall as the plan names it."
+      }
+    }
+  },
+  "providersBoardEmptyTitle": "{wedding, select, own{لا خدمات في خطتك بعد} other{لا خدمات في الخطة بعد}}",
+  "@providersBoardEmptyTitle": {
+    "description": "f01 with no service yet.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersDayClosed."
+      }
+    }
+  },
+  "providersBoardStages": "طلب · عرض · طلب حجز · محجوز",
+  "@providersBoardStages": {
+    "description": "f01, beside «خدمات عرسك»: what the four bars of each service row stand for, in order. The no-break spaces keep «طلب حجز» whole and each dot with the stage before it, so the line breaks only between stages (a break left «محجوز» alone, walks 2026-12-06)."
+  },
+  "providersBoardTitle": "{wedding, select, own{خدمات عرسك} other{خدمات العرس}}",
+  "@providersBoardTitle": {
+    "description": "f01, the title over the plan's services on «طلباتي». NEW-968: the owner's wedding to the owner, the wedding to a participant.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersDayClosed."
+      }
+    }
+  },
+  "providersBudgetAbove": "{wedding, select, own{أعلى من بندك} other{أعلى من بند العرس}}",
   "@providersBudgetAbove": {
-    "description": "The same: his lowest price is over the item's amount."
+    "description": "The same: his lowest price is over the item's amount.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersBudgetWithin."
+      }
+    }
   },
   "providersBudgetClear": "إلغاء تصفية البند",
   "@providersBudgetClear": {
@@ -188,9 +1766,15 @@
       }
     }
   },
-  "providersBudgetWithin": "ضمن بندك",
+  "providersBudgetWithin": "{wedding, select, own{ضمن بندك} other{ضمن بند العرس}}",
   "@providersBudgetWithin": {
-    "description": "A card's status line when the list came from a money item: his lowest price in riyals does not pass the item's amount (the rule his page reads too, priceFitsItem)."
+    "description": "A card's status line when the list came from a money item: his lowest price in riyals does not pass the item's amount (the rule his page reads too, priceFitsItem). NEW-968: the owner's item to the owner, the wedding's to a participant.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
   },
   "providersCall": "{gender, select, female{اتصلي} other{اتصل}}",
   "@providersCall": {
@@ -205,6 +1789,10 @@
   "providersCallFailed": "لم نتمكن من الاتصال من هذا الجوال.",
   "@providersCallFailed": {
     "description": "Toast when the phone could not start the call."
+  },
+  "providersCategoriesTitle": "التصنيفات",
+  "@providersCategoriesTitle": {
+    "description": "D179-3: the title over the category tiles on the directory's «الكل» page. Neutral form."
   },
   "providersChipAll": "الكل",
   "@providersChipAll": {
@@ -221,6 +1809,34 @@
       "count": {
         "type": "int",
         "description": "Providers the chip opens, 1 or more."
+      }
+    }
+  },
+  "providersChooseNote": "{wedding, select, own{{gender, select, female{حين تختارين، تطلبين منهم حجز يوم عرسك، وحين تطلبين الحجز يدخل السعر في المال.} other{حين تختار، تطلب منهم حجز يوم عرسك، وحين تطلب الحجز يدخل السعر في المال.}}} other{{gender, select, female{حين تختارين، تطلبين منهم حجز يوم العرس، وحين تطلبين الحجز يدخل السعر في المال.} other{حين تختار، تطلب منهم حجز يوم العرس، وحين تطلب الحجز يدخل السعر في المال.}}}}",
+  "@providersChooseNote": {
+    "description": "f04, under the offers before one is chosen: what choosing does.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersDayClosed."
+      },
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "providersChosenAskDay": "{wedding, select, own{{gender, select, female{بقي أن تطلبي منهم حجز يوم عرسك} other{بقي أن تطلب منهم حجز يوم عرسك}}} other{{gender, select, female{بقي أن تطلبي منهم حجز يوم العرس} other{بقي أن تطلب منهم حجز يوم العرس}}}}",
+  "@providersChosenAskDay": {
+    "description": "f04, the chosen offer before its booking is asked for.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersDayClosed."
+      },
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
       }
     }
   },
@@ -266,45 +1882,83 @@
       }
     }
   },
-  "providersDayClosed": "مغلق يوم عرسك",
+  "providersDayClosed": "{wedding, select, own{مغلق يوم عرسك} other{مغلق يوم العرس}}",
   "@providersDayClosed": {
-    "description": "A card's status line and the page's day line: the provider closed the plan's wedding day in his calendar (dayStatus CLOSED)."
+    "description": "A card's status line and the page's day line: the provider closed the plan's wedding day in his calendar (dayStatus CLOSED).",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader (NEW-968): own for its owner («يوم عرسك»), other for a participant («يوم العرس»)."
+      }
+    }
   },
-  "providersDayClosedReason": "أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.",
+  "providersDayClosedReason": "{wedding, select, own{أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.} other{أغلق يوم العرس في تقويمه، فلا يستقبل طلبًا لهذا اليوم.}}",
   "@providersDayClosedReason": {
-    "description": "Over the disabled «اطلب عرض سعر» on a provider's page when he closed the wedding day."
+    "description": "Over the disabled «اطلب عرض سعر» on a provider's page when he closed the wedding day.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
   },
-  "providersDayFull": "محجوز يوم عرسك",
+  "providersDayFull": "{wedding, select, own{محجوز يوم عرسك} other{محجوز يوم العرس}}",
   "@providersDayFull": {
-    "description": "A card's status line and the page's day line: Aarast's confirmed bookings filled the provider's own daily number that day (dayStatus FULL)."
+    "description": "A card's status line and the page's day line: Aarast's confirmed bookings filled the provider's own daily number that day (dayStatus FULL).",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
   },
-  "providersDayFullReason": "امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.",
+  "providersDayFullReason": "{wedding, select, own{امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.} other{امتلأ يوم العرس بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.}}",
   "@providersDayFullReason": {
-    "description": "Over the disabled «اطلب عرض سعر» when Aarast's bookings filled his day."
+    "description": "Over the disabled «اطلب عرض سعر» when Aarast's bookings filled his day.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
   },
-  "providersDayUnknown": "{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه في الطلب} other{لا نعرف تقويمه ليوم عرسك، اسأله في الطلب}}",
+  "providersDayUnknown": "{wedding, select, own{{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه في الطلب} other{لا نعرف تقويمه ليوم عرسك، اسأله في الطلب}}} other{{gender, select, female{لا نعرف تقويمه ليوم العرس، اسأليه في الطلب} other{لا نعرف تقويمه ليوم العرس، اسأله في الطلب}}}}",
   "@providersDayUnknown": {
     "description": "The page's day line when nothing is known of the wedding day in his calendar (never «free»).",
     "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      },
       "gender": {
         "type": "String",
         "description": "The reader's form: female or male."
       }
     }
   },
-  "providersDayUnknownCall": "{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم عرسك، اسأله حين تتصل به}}",
+  "providersDayUnknownCall": "{wedding, select, own{{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم عرسك، اسأله حين تتصل به}}} other{{gender, select, female{لا نعرف تقويمه ليوم العرس، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم العرس، اسأله حين تتصل به}}}}",
   "@providersDayUnknownCall": {
     "description": "The same for a listing its owner has not claimed: it takes no request, so the day is asked on the phone.",
     "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      },
       "gender": {
         "type": "String",
         "description": "The reader's form: female or male."
       }
     }
   },
-  "providersDayYours": "محجوز لك يوم عرسك",
+  "providersDayYours": "{wedding, select, own{محجوز لك يوم عرسك} other{محجوز للخطة يوم العرس}}",
   "@providersDayYours": {
-    "description": "A card's status line and the page's day line when the reader's own confirmed booking holds the provider on the plan's wedding day: said as theirs, in the good colour, instead of «محجوز يوم عرسك» (the day's count includes their booking). Unvocalised «لك» reads for him and for her."
+    "description": "A card's status line and the page's day line when the reader's own confirmed booking holds the provider on the plan's wedding day: said as theirs, in the good colour, instead of «محجوز يوم عرسك» (the day's count includes their booking). Unvocalised «لك» reads for him and for her. A participant booked him for the plan, not for himself: «محجوز للخطة».",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
   },
   "providersDetailsErrorTitle": "لم تصل صفحة المزوّد",
   "@providersDetailsErrorTitle": {
@@ -416,13 +2070,25 @@
   "@providersFilterCounting": {
     "description": "The filter sheet's button while the list answers a changed filter."
   },
-  "providersFilterHideBusy": "إخفاء المحجوزين يوم عرسك",
+  "providersFilterHideBusy": "{wedding, select, own{إخفاء المحجوزين يوم عرسك} other{إخفاء المحجوزين يوم العرس}}",
   "@providersFilterHideBusy": {
-    "description": "Switch in the filter sheet, only with a wedding day still to come: leaves out those known to take nothing that day."
+    "description": "Switch in the filter sheet, only with a wedding day still to come: leaves out those known to take nothing that day.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader (NEW-968): own for its owner («يوم عرسك»), other for a participant («يوم العرس»)."
+      }
+    }
   },
-  "providersFilterHideBusyHelp": "نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.",
+  "providersFilterHideBusyHelp": "{wedding, select, own{نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.} other{نخفي من أغلق يوم العرس أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.}}",
   "@providersFilterHideBusyHelp": {
-    "description": "Line under the hide-busy switch: what it hides, and that the rest are not known to be free."
+    "description": "Line under the hide-busy switch: what it hides, and that the rest are not known to be free.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersFilterHideBusy)."
+      }
+    }
   },
   "providersFilterMissBody": "{gender, select, female{جرّبي مدينة أو قسمًا آخر، أو امسحي التصفية.} other{جرّب مدينة أو قسمًا آخر، أو امسح التصفية.}}",
   "@providersFilterMissBody": {
@@ -452,6 +2118,40 @@
   "@providersFilterTitle": {
     "description": "Title of the filter sheet: the city and hiding those busy on the wedding day."
   },
+  "providersFirstHalls": "{wedding, select, own{{plan, select, bride{صالات لعرسك} other{قاعات لعرسك}}} other{{plan, select, bride{صالات للعرس} other{قاعات للعرس}}}}",
+  "@providersFirstHalls": {
+    "description": "x22, the way to the halls. The hall named by the plan's side; the wedding the owner's to the owner, the wedding to a participant (NEW-968).",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersDayClosed."
+      },
+      "plan": {
+        "type": "String",
+        "description": "Whose plan it is: bride or groom."
+      }
+    }
+  },
+  "providersFirstHallsAll": "{plan, select, bride{كل الصالات في الدليل} other{كل القاعات في الدليل}}",
+  "@providersFirstHallsAll": {
+    "description": "x22, under providersFirstHalls when the plan has no city and no item amount.",
+    "placeholders": {
+      "plan": {
+        "type": "String",
+        "description": "Whose plan it is: bride or groom."
+      }
+    }
+  },
+  "providersFirstHallsCity": "في {city}",
+  "@providersFirstHallsCity": {
+    "description": "x22, under providersFirstHalls, after providersBudgetWithin when the item fits: the plan's city.",
+    "placeholders": {
+      "city": {
+        "type": "String",
+        "description": "The plan's city."
+      }
+    }
+  },
   "providersFollowRequest": "{gender, select, female{تابعي طلبك} other{تابع طلبك}}",
   "@providersFollowRequest": {
     "description": "The main button while a request waits for his answer: opens its conversation.",
@@ -480,10 +2180,14 @@
   "@providersHeaderBookings": {
     "description": "What a screen reader says the tappable status line opens: the plan's bookings."
   },
-  "providersHeaderBrowse": "{gender, select, female{ابحثي عن مزوّدي عرسك} other{ابحث عن مزوّدي عرسك}}",
+  "providersHeaderBrowse": "{wedding, select, own{{gender, select, female{ابحثي عن مزوّدي عرسك} other{ابحث عن مزوّدي عرسك}}} other{{gender, select, female{ابحثي عن مزوّدي العرس} other{ابحث عن مزوّدي العرس}}}}",
   "@providersHeaderBrowse": {
     "description": "Status line beside the title when the tab is the directory alone (no plan or no account yet).",
     "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      },
       "gender": {
         "type": "String",
         "description": "The reader's form: female or male."
@@ -548,19 +2252,29 @@
   "@providersLoadMoreFailed": {
     "description": "Under the list when the next page could not be read."
   },
-  "providersLocationBody": "{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينتك.} other{أكمل مكان العرس لنعرض مزوّدي مدينتك.}}",
+  "providersLocationBody": "{wedding, select, own{{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينتك.} other{أكمل مكان العرس لنعرض مزوّدي مدينتك.}}} other{{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينة العرس.} other{أكمل مكان العرس لنعرض مزوّدي مدينة العرس.}}}}",
   "@providersLocationBody": {
-    "description": "Line under providersLocationTitle.",
+    "description": "Line under providersLocationTitle, to whoever sets the plan's details (NEW-968: the city is the wedding's to a participant).",
     "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersLocationTitle."
+      },
       "gender": {
         "type": "String",
         "description": "The reader's form: female or male."
       }
     }
   },
-  "providersLocationTitle": "أين عرسك؟",
+  "providersLocationTitle": "{wedding, select, own{أين عرسك؟} other{أين العرس؟}}",
   "@providersLocationTitle": {
-    "description": "Row above the list when the plan's place is incomplete: opens the plan's details."
+    "description": "Row above the list when the plan's place is incomplete: opens the plan's details.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
   },
   "providersMapFailed": "لم نتمكن من فتح الخريطة على هذا الجوال.",
   "@providersMapFailed": {
@@ -644,7 +2358,7 @@
   },
   "providersPriceFrom": "من {amount}",
   "@providersPriceFrom": {
-    "description": "A provider's price line: where his published prices (services and packages, inside the asked category) start. «من 250 ألفًا» on a card, «من 250,000 ر.ي» on his page.",
+    "description": "A provider's price line: where his published prices (services and packages, inside the asked category) start, whole on his card and his page alike (D173): «من 250,000 ر.ي».",
     "placeholders": {
       "amount": {
         "type": "String",
@@ -656,10 +2370,14 @@
   "@providersPriceOnRequest": {
     "description": "In place of the price line when the provider published no price."
   },
-  "providersPriceWithinItem": "{price} · ضمن بندك",
+  "providersPriceWithinItem": "{wedding, select, own{{price} · ضمن بندك} other{{price} · ضمن بند العرس}}",
   "@providersPriceWithinItem": {
     "description": "The page's price line when his lowest riyal price fits the plan's item for his kind.",
     "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersBudgetWithin."
+      },
       "price": {
         "type": "String",
         "description": "providersPriceFrom, already in words."
@@ -979,6 +2697,16 @@
   "providersUnclaimedLine": "لا يستقبل طلبات العروض بعد",
   "@providersUnclaimedLine": {
     "description": "A card's status line for a listing its owner has not claimed: it takes no quote request in the app."
+  },
+  "providersVenueItem": "{plan, select, bride{الصالة} other{القاعة}}",
+  "@providersVenueItem": {
+    "description": "The hall as a plan's item: «القاعة» in a groom's plan, «الصالة» in a bride's (LANGUAGE.md: by the plan's side, not the reader).",
+    "placeholders": {
+      "plan": {
+        "type": "String",
+        "description": "Whose plan it is: bride or groom."
+      }
+    }
   },
   "providersVenueKind": "{plan, select, bride{صالة} other{قاعة}}",
   "@providersVenueKind": {
@@ -1906,6 +3634,16 @@
       }
     }
   },
+  "otpChannelUnavailable": "{gender, select, female{لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبيه بعد قليل.} other{لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبه بعد قليل.}}",
+  "@otpChannelUnavailable": {
+    "description": "Wherever a WhatsApp code is asked (sign-in, sign-up, password reset, phone change, a sign-in method's proof) when the server's WhatsApp channel is down on its side (OTP_CHANNEL_UNAVAILABLE, D160): nothing was sent or spent. One idea per sentence; it promises nothing about an earlier code, which is not guaranteed. Shown in the screen's existing error line.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
   "phoneAlreadyLinked": "{gender, select, female{لحسابك رقم مربوط من قبل. لتغييره استعملي «تغيير رقم الجوال» في «حسابي».} other{لحسابك رقم مربوط من قبل. لتغييره استعمل «تغيير رقم الجوال» في «حسابي».}}",
   "@phoneAlreadyLinked": {
     "description": "When a first number is added to an account that already has one (409 PHONE_ALREADY_LINKED), e.g. tied from another phone meanwhile.",
@@ -1939,6 +3677,10 @@
         "description": "The reader's form: female or male."
       }
     }
+  },
+  "phoneCountryPick": "دولة الرقم",
+  "@phoneCountryPick": {
+    "description": "D158: the title of the sheet that picks the phone number's country, opened from the «+967» beside the number. Neutral form."
   },
   "phoneInUse": "{gender, select, female{هذا الرقم لحساب آخر. خطتك هناك؟ ادخلي به.} other{هذا الرقم لحساب آخر. خطتك هناك؟ ادخل به.}}",
   "@phoneInUse": {
@@ -2015,6 +3757,26 @@
   "proofTitle": "رمز إلى رقمك",
   "@proofTitle": {
     "description": "Title of the step in «طرق الدخول» that sends a WhatsApp code to the account's own number before a way in is tied or untied (D139 (5))."
+  },
+  "providerJoiningAfterCode": "بعد الرمز: طلب الانضمام، {steps}.",
+  "@providerJoiningAfterCode": {
+    "description": "The line under the code field (features/auth/screens/otp_screen.dart) when the code opens a provider's sign-up: what follows it (NEW-965).",
+    "placeholders": {
+      "steps": {
+        "type": "String",
+        "description": "providerJoiningStepsCount: «5 خطوات»."
+      }
+    }
+  },
+  "providerJoiningStepsCount": "{count, plural, =1{خطوة واحدة} =2{خطوتان} few{{count} خطوات} many{{count} خطوة} other{{count} خطوة}}",
+  "@providerJoiningStepsCount": {
+    "description": "How many steps the provider's joining application asks (features/provider_portal/provider_joining_steps.dart), read from its own list; said on the sign-up and under the code (NEW-965).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "The application's steps."
+      }
+    }
   },
   "signInAppleFailed": "{gender, select, female{لم يكتمل الدخول باستخدام {provider}. تأكدي أن الجهاز مسجّل بحساب {provider}، أو ادخلي برقم جوالك.} other{لم يكتمل الدخول باستخدام {provider}. تأكد أن الجهاز مسجّل بحساب {provider}، أو ادخل برقم جوالك.}}",
   "@signInAppleFailed": {
@@ -2164,6 +3926,48 @@
       }
     }
   },
+  "signOutOfAccount": "{gender, select, female{اخرجي من حسابك} other{اخرج من حسابك}}",
+  "@signOutOfAccount": {
+    "description": "The way out of the account: the row in «حسابي» (features/more/screens/more_screen.dart) and, for an account already in with no plan and no listing, the bottom button of the door «أهلًا بك» (features/welcome_gateway, NEW-957). Both open the sign-out sheet.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "startupFailureBody": "لم نحفظ شيئًا بلا حماية. أعد المحاولة، وتأكد أن قفل الشاشة مفعّل في الجوال.",
+  "@startupFailureBody": {
+    "description": "RA-MO-97: under startupFailureTitle. Neutral form."
+  },
+  "startupFailureReset": "ابدأ من جديد على هذا الجوال",
+  "@startupFailureReset": {
+    "description": "RA-MO-97: shown only when the secure store failed: erases what this phone keeps and starts again (the account's data stays on the server)."
+  },
+  "startupFailureResetBody": "يُمسح من هذا الجوال ما لم يُرسل بعد، وتدخل بحسابك من جديد. ما في حسابك محفوظ.",
+  "@startupFailureResetBody": {
+    "description": "RA-MO-97: what starting over loses and keeps. Neutral form."
+  },
+  "startupFailureResetCancel": "تراجع",
+  "@startupFailureResetCancel": {
+    "description": "RA-MO-97: closes the confirmation without erasing."
+  },
+  "startupFailureResetConfirm": "ابدأ من جديد",
+  "@startupFailureResetConfirm": {
+    "description": "RA-MO-97: confirms the erase."
+  },
+  "startupFailureResetTitle": "تبدأ من جديد على هذا الجوال؟",
+  "@startupFailureResetTitle": {
+    "description": "RA-MO-97: the confirmation before erasing what this phone keeps. Neutral form."
+  },
+  "startupFailureRetry": "أعد المحاولة",
+  "@startupFailureRetry": {
+    "description": "RA-MO-97: the button that starts the app again."
+  },
+  "startupFailureTitle": "لم نتمكن من فتح التطبيق بأمان",
+  "@startupFailureTitle": {
+    "description": "RA-MO-97: the screen shown when the phone's secure store or offline database cannot be opened at start. Neutral form (no reader known yet)."
+  },
   "unlinkBody": "{gender, select, female{لن تدخلي بها بعد ذلك، ويخرج حسابك من الأجهزة الأخرى. يبقى هذا الجوال داخلًا.} other{لن تدخل بها بعد ذلك، ويخرج حسابك من الأجهزة الأخرى. يبقى هذا الجوال داخلًا.}}",
   "@unlinkBody": {
     "description": "Under unlinkTitle: what untying does, before it is done.",
@@ -2259,6 +4063,178 @@
       "section": {
         "type": "String",
         "description": "The tab's name: «المال»، «المهام»، «الضيوف» or «الضيفات»."
+      }
+    }
+  },
+  "supportOwnerInviteAnswer": "{gender, select, female{من حسابي › المشاركون › أضيفي مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}",
+  "@supportOwnerInviteAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerInvite.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerInviteQuestion": "كيف أضيف مشاركًا إلى خطتي؟",
+  "@supportOwnerInviteQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerInvite."
+  },
+  "supportOwnerMoneyPrivacyAnswer": "{gender, select, female{لا يراها إلا أنتِ ومن أعطيتِه صلاحية المال، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{لا يراها إلا أنت ومن أعطيته صلاحية المال، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}",
+  "@supportOwnerMoneyPrivacyAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerMoneyPrivacyQuestion": "من يرى أرقامي؟",
+  "@supportOwnerMoneyPrivacyQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerMoneyPrivacy."
+  },
+  "supportOwnerPostponeAnswer": "{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}",
+  "@supportOwnerPostponeAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerPostpone.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerPostponeQuestion": "{gender, select, female{ماذا يحدث إن أجّلتِ العرس؟} other{ماذا يحدث إن أجّلت العرس؟}}",
+  "@supportOwnerPostponeQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerPostpone.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerQuoteAnswer": "{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويردّ عليكِ بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}",
+  "@supportOwnerQuoteAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerQuote.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerQuoteQuestion": "كيف أطلب عرض سعر من مزوّد؟",
+  "@supportOwnerQuoteQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerQuote."
+  },
+  "supportOwnerTransferAnswer": "{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}",
+  "@supportOwnerTransferAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: OwnerTransfer.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportOwnerTransferQuestion": "هل يحوّل اعّرست المال؟",
+  "@supportOwnerTransferQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: OwnerTransfer."
+  },
+  "supportParticipantLeaveAnswer": "{gender, select, female{من «حسابي» في الخطة المفتوحة، اختاري «اخرجي من الخطة». يمكنكِ العودة بدعوة جديدة.} other{من «حسابي» في الخطة المفتوحة، اختر «اخرج من الخطة». يمكنك العودة بدعوة جديدة.}}",
+  "@supportParticipantLeaveAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ParticipantLeave.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "Reader form: female or male."
+      }
+    }
+  },
+  "supportParticipantLeaveQuestion": "كيف أخرج من خطة أشارك فيها؟",
+  "@supportParticipantLeaveQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ParticipantLeave."
+  },
+  "supportParticipantPermissionsAnswer": "تتحدد الخيارات حسب صلاحيتك في كل خطة. المبالغ تظهر لمن له صلاحية المال.",
+  "@supportParticipantPermissionsAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ParticipantPermissions."
+  },
+  "supportParticipantPermissionsQuestion": "لماذا تختلف الخيارات بين الخطط؟",
+  "@supportParticipantPermissionsQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ParticipantPermissions."
+  },
+  "supportParticipantPlansAnswer": "تظهر في «حسابي» تحت «الخطط التي أشارك فيها». يمكنك فتح خطة أخرى من القائمة.",
+  "@supportParticipantPlansAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ParticipantPlans."
+  },
+  "supportParticipantPlansQuestion": "أين أجد الخطط التي أشارك فيها؟",
+  "@supportParticipantPlansQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ParticipantPlans."
+  },
+  "supportProviderBookingAnswer": "يصبح الحجز مؤكدًا حين تؤكّده من تفاصيل الطلب. يظهر إجراء التأكيد بعد طلب العميل الحجز.",
+  "@supportProviderBookingAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderBooking."
+  },
+  "supportProviderBookingQuestion": "متى يصبح الحجز مؤكدًا؟",
+  "@supportProviderBookingQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderBooking."
+  },
+  "supportProviderQuoteAnswer": "يظهر الطلب الجديد في «الطلبات». يمكنك إرسال عرض يبيّن السعر وما يشمله، أو الاعتذار عن الطلب.",
+  "@supportProviderQuoteAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderQuote."
+  },
+  "supportProviderQuoteQuestion": "كيف أرد على طلب عرض سعر؟",
+  "@supportProviderQuoteQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderQuote."
+  },
+  "supportProviderReceiveMoneyAnswer": "يدفع العميل لك مباشرة خارج التطبيق.",
+  "@supportProviderReceiveMoneyAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderReceiveMoney."
+  },
+  "supportProviderReceiveMoneyQuestion": "هل أستلم المال عبر اعّرست؟",
+  "@supportProviderReceiveMoneyQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderReceiveMoney."
+  },
+  "supportProviderReviseAnswer": "تظهر الملاحظات بجانب ما يحتاج إلى تعديل. بعد تحديث البيانات المطلوبة، يمكنك إرسال الطلب للمراجعة مجددًا.",
+  "@supportProviderReviseAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderRevise."
+  },
+  "supportProviderReviseQuestion": "ماذا أفعل إذا احتاج طلبي إلى تعديل؟",
+  "@supportProviderReviseQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderRevise."
+  },
+  "supportProviderSettingsSubtitle": "أسئلة عن نشاطك وطلبات العملاء",
+  "@supportProviderSettingsSubtitle": {
+    "description": "Summary of the help entry in provider settings."
+  },
+  "supportProviderTrackAnswer": "بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.",
+  "@supportProviderTrackAnswer": {
+    "description": "Answer in the role-specific FAQ on the support screen: ProviderTrack."
+  },
+  "supportProviderTrackQuestion": "كيف أتابع طلب الانضمام؟",
+  "@supportProviderTrackQuestion": {
+    "description": "Question in the role-specific FAQ on the support screen: ProviderTrack."
+  },
+  "supportTitle": "المساعدة",
+  "@supportTitle": {
+    "description": "Title of the support screen and link in provider settings."
+  },
+  "taskStepExample": "{category, select, VENUE{مثلًا: زيارة القاعة قبل الحجز} GUESTS{مثلًا: جمع أرقام ضيوف العائلة} MONEY{مثلًا: تحديد أعلى مبلغ ممكن} PROVIDERS{مثلًا: سؤال المزوّد عن الأيام المتاحة} ATTIRE{مثلًا: أخذ المقاس عند الخياط} PHOTOGRAPHY{مثلًا: مشاهدة أعمال المصوّر السابقة} CATERING{مثلًا: تذوّق الأصناف قبل الاتفاق} DECOR{مثلًا: اختيار ألوان الزينة} DOCUMENTS{مثلًا: تصوير البطاقات الشخصية} other{خطوة صغيرة واحدة تقرّب إنجاز المهمة}}",
+  "@taskStepExample": {
+    "description": "The hint in a task's «أضف خطوة» field (features/tasks/widgets/task_checklist_section.dart). It follows the task's category so the example fits the task (Rashad 2026-12-06: a contract-papers task showed «اتصل بالقاعة»). Verbal nouns, so it reads the same for the groom and the bride. A general or unknown category gets no example, only what a step is.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksThisWeek": "{count, plural, =1{مهمة واحدة خلال أسبوع} =2{مهمتان خلال أسبوع} few{{count} مهام خلال أسبوع} many{{count} مهمة خلال أسبوع} other{{count} مهمة خلال أسبوع}}",
+  "@tasksThisWeek": {
+    "description": "The tasks tab's header line: how many open tasks fall within a week. The count opens the line alone, so two are «مهمتان», not the «مهمتين» that follows «من» (seen on a phone, 2026-12-06).",
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

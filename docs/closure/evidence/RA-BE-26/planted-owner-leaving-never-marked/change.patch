@@ -1,0 +1,14 @@
+diff --git a/backend/src/modules/marketplace/infrastructure/marketplace-erasure.service.ts b/backend/src/modules/marketplace/infrastructure/marketplace-erasure.service.ts
+index 5b9c15529..ad3c3f3d4 100644
+--- a/backend/src/modules/marketplace/infrastructure/marketplace-erasure.service.ts
++++ b/backend/src/modules/marketplace/infrastructure/marketplace-erasure.service.ts
+@@ -173,7 +173,8 @@ export class MarketplaceErasureService implements MarketplaceErasurePort {
+     providerIds: readonly string[],
+     at: Date | null,
+   ): Promise<void> {
+-    if (providerIds.length === 0) return;
++    void at;
++    if (providerIds.length === 0 || true) return;
+     await tx.provider.updateMany({
+       where: { id: { in: [...providerIds] } },
+       data: { ownerLeavingAt: at },

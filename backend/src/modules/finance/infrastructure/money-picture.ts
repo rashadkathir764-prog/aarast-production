@@ -46,13 +46,17 @@ export async function readMoneyPicture(
   query: MoneyPictureQuery,
 ): Promise<MoneyPicture> {
   const { weddingPlanId } = query;
-  const [[categories, scopedCosts, scopedPayments, scopedSchedules], fundingSources, hidden] =
-    await Promise.all([
-      loadMoneySummaryRows(tx, weddingPlanId, query.scope),
-      query.fundingVisible ? listFundingSources(tx, weddingPlanId, true) : null,
-      listOthersPrivateCostIds(tx, weddingPlanId, query.readerUserId),
-    ]);
+  const [
+    [categories, scopedCosts, scopedPayments, scopedSchedules, scopedCancelled],
+    fundingSources,
+    hidden,
+  ] = await Promise.all([
+    loadMoneySummaryRows(tx, weddingPlanId, query.scope),
+    query.fundingVisible ? listFundingSources(tx, weddingPlanId, true) : null,
+    listOthersPrivateCostIds(tx, weddingPlanId, query.readerUserId),
+  ]);
   const costs = scopedCosts.filter((cost) => !hidden.has(cost.id));
+  const cancelledCosts = scopedCancelled.filter((cost) => !hidden.has(cost.id));
   const payments = scopedPayments.filter(
     (payment) => !hidden.has(payment.weddingCostId),
   );
@@ -86,11 +90,6 @@ export async function readMoneyPicture(
   // D59: whose money paid it, from the agreement's payer.
   const ownerMoney = (cost: { payer: CostPayer | null }) =>
     paidFromOwnerMoney(cost.payer, query.persona);
-  const paidSplit = (rows: typeof costs) => {
-    const paid = sum(rows, paidOf);
-    const byOwner = sum(rows.filter(ownerMoney), paidOf);
-    return { paid, byOwner, byOthers: paid.minus(byOwner) };
-  };
 
   // D106: what live partial payments took off each date (a reversal of one
   // gives it back, and its row stays in the ledger).
@@ -114,20 +113,18 @@ export async function readMoneyPicture(
     );
   }
 
-  const totalCost = sum(costs, (cost) => cost.totalAmount);
-  const allPaid = paidSplit(costs);
   const totalBudget = query.totalBudget;
   const clock = query.now ?? new Date();
   const today = startOfTodayInRiyadh(clock);
-  // D104: the owner's money in, before the plan's answers need «معك».
-  const fundingTotals = fundingSources
-    ? summarizeFunding(fundingSources, { paidByOwner: allPaid.byOwner, today })
-    : null;
-  // D102-D109: the money tab's answers, composed once (money-plan-policy),
-  // as the phone composes them for a plan kept on the phone.
+  // D102-D109, D174: the money tab's answers, composed once
+  // (money-plan-policy), as the phone composes them for a plan kept on the
+  // phone. «معك» is the plan's (MODEL R1).
   const plan = composeMoneyPlan({
     today,
     zero: zero(),
+    // D174-1: the wedding day, read through the planning contract by the
+    // caller; none set: one horizon (F7).
+    weddingDate: query.weddingDate ?? null,
     budget: totalBudget,
     mahrPays: mahrSideOf(query.persona) === 'PAYS',
     budgetIncludesMahr: mahrCountsInBudget(query.persona, query.budgetIncludesMahr),
@@ -138,18 +135,55 @@ export async function readMoneyPicture(
       estimatedAmount: category.estimatedAmount,
       notNeeded: category.suggestion === BudgetItemSuggestion.NOT_NEEDED,
     })),
-    costs: costs.map((cost) => ({
-      id: cost.id,
-      budgetCategoryId: cost.budgetCategoryId,
-      title: cost.title,
-      totalAmount: cost.totalAmount,
-      paid: paidOf(cost),
-      payer: cost.payer,
-      payerName: cost.payerName,
-      ownerMoney: ownerMoney(cost),
-      estimateCover: cost.estimateCover,
-      estimatePart: cost.estimatePart,
-    })),
+    costs: [
+      ...costs.map((cost) => ({
+        id: cost.id,
+        budgetCategoryId: cost.budgetCategoryId,
+        title: cost.title,
+        totalAmount: cost.totalAmount,
+        paid: paidOf(cost),
+        payer: cost.payer,
+        payerName: cost.payerName,
+        ownerMoney: ownerMoney(cost),
+        estimateCover: cost.estimateCover,
+        estimatePart: cost.estimatePart,
+        mahrDeferred:
+          cost.mahrDeferredAmount == null
+            ? null
+            : { amount: cost.mahrDeferredAmount, dueDate: cost.mahrDeferredDueDate ?? null },
+      })),
+      ...cancelledCosts.map((cost) => ({
+        id: cost.id,
+        budgetCategoryId: cost.budgetCategoryId,
+        title: cost.title,
+        totalAmount: cost.totalAmount,
+        paid: cost.payments.reduce(
+          (total, payment) =>
+            payment.entryType === CostPaymentType.REVERSAL
+              ? total.minus(payment.amount)
+              : total.plus(payment.amount),
+          zero(),
+        ),
+        payer: cost.payer,
+        payerName: cost.payerName,
+        ownerMoney: ownerMoney(cost),
+        cancelled: true,
+      })),
+    ],
+    // R8: the live payments, for «نفس المال؟».
+    payments: payments
+      .filter(
+        (payment) =>
+          payment.entryType === CostPaymentType.PAYMENT && !reversedIds.has(payment.id),
+      )
+      .map((payment) => ({
+        id: payment.id,
+        weddingCostId: payment.weddingCostId,
+        amount: payment.amount,
+        paidAt: payment.paidAt,
+        viaOwnerSourceId: payment.viaOwnerSourceId ?? null,
+        duplicateCheckedAt: payment.duplicateCheckedAt ?? null,
+      })),
     schedules: schedules.map((schedule) => ({
       id: schedule.id,
       weddingCostId: schedule.weddingCostId,
@@ -171,6 +205,7 @@ export async function readMoneyPicture(
         amount: source.amount,
         status: source.status,
         expectedAt: source.expectedAt,
+        receivedAt: source.receivedAt,
         repayments: source.repayments.map((repayment) => ({
           id: repayment.id,
           amount: repayment.amount,
@@ -179,8 +214,9 @@ export async function readMoneyPicture(
           note: repayment.note,
         })),
       })) ?? null,
-    cash: fundingTotals ? new Prisma.Decimal(fundingTotals.availableCash) : null,
   });
+  // The sources' own totals; «معك» and what he paid are the plan's (R1).
+  const fundingTotals = fundingSources ? summarizeFunding(fundingSources, { today }) : null;
   // CODE-04: the home's window, the seventh day whole (shared-kernel/time).
   const dueSoonEnd = paymentDueSoonEnd(today);
   const pendingSchedules = schedules.filter(
@@ -240,13 +276,13 @@ export async function readMoneyPicture(
     amount: string | null;
   }> = [];
   // D105: the early warning is the expected cost, not the agreements alone;
-  // D114: the mahr's with it when it counts inside the budget.
-  if (plan.budgetLeft !== null && plan.budgetLeft.isNegative()) {
+  // D170 (MODEL R4): against the prep budget, never with the mahr.
+  if (plan.prepLeft !== null && plan.prepLeft.isNegative()) {
     warnings.push({
       type: 'BUDGET_EXCEEDED',
       severity: 'DANGER',
       count: null,
-      amount: plan.budgetLeft.negated().toString(),
+      amount: plan.prepLeft.negated().toString(),
     });
   }
   for (const category of categoryRows) {
@@ -278,15 +314,23 @@ export async function readMoneyPicture(
       amount: null,
     });
   }
-  // D103: the shortfall is the coverage's.
-  const funding = fundingTotals
-    ? {
-        ...fundingTotals,
-        shortfall: plan.coverage
-          ? (coverageShortfall(plan.coverage)?.toString() ?? null)
-          : null,
-      }
-    : null;
+  // R1, R2, R7 (the plan's) beside the sources' totals; D174-3: the
+  // shortfall is the money in hand's, by the wedding.
+  const presented = presentMoneyPlan(plan);
+  const funding =
+    fundingTotals && presented.funding
+      ? {
+          ...fundingTotals,
+          spent: presented.funding.spent,
+          availableCash: presented.funding.availableCash,
+          unrecordedSpend: presented.funding.unrecordedSpend,
+          loanDebt: presented.funding.loanDebt,
+          loanUnplanned: presented.funding.loanUnplanned,
+          shortfall: plan.coverage
+            ? (coverageShortfall(plan.coverage)?.toString() ?? null)
+            : null,
+        }
+      : null;
   if (funding && funding.shortfall !== null) {
     warnings.push({
       type: 'FUNDING_SHORTFALL',
@@ -322,19 +366,10 @@ export async function readMoneyPicture(
     fundingSources,
   });
   return {
-    // D102-D109: budget (C1; the mahr in it only when the groom counts it
-    // there, D114), expected, outstanding, obligations, duesByMonth,
-    // coverage and family (money-plan.presenter).
-    ...presentMoneyPlan(plan),
-    // Every agreement, the mahr's included.
-    costs: {
-      total: totalCost.toString(),
-      paid: allPaid.paid.toString(),
-      paidByOwner: allPaid.byOwner.toString(),
-      paidByOthers: allPaid.byOthers.toString(),
-      outstanding: totalCost.minus(allPaid.paid).toString(),
-      count: costs.length,
-    },
+    // D102-D109, D174: budget (C1, D170), expected, outstanding,
+    // obligations, duesByMonth, coverage, family, costs (every agreement,
+    // the mahr's included) and duplicateSuspects (money-plan.presenter).
+    ...presented,
     paymentSchedules: {
       totalCount: schedules.length,
       upcomingCount: upcomingSchedules.length,
@@ -382,9 +417,14 @@ export async function readMoneyPicture(
 
 export type { MoneyPicture, MoneyPictureQuery };
 
-function summarizeMahr(input: {
+export function summarizeMahr(input: {
   side: MahrSide | null;
-  costs: ReadonlyArray<{ id: string; totalAmount: Prisma.Decimal }>;
+  costs: ReadonlyArray<{
+    id: string;
+    totalAmount: Prisma.Decimal;
+    mahrDeferredAmount?: Prisma.Decimal | null;
+    mahrDeferredDueDate?: Date | null;
+  }>;
   netPaidByCost: ReadonlyMap<string, Prisma.Decimal>;
   pendingSchedules: ReadonlyArray<{ dueDate: Date }>;
   fundingSources: readonly FundingSourceWithRepayments[] | null;
@@ -400,11 +440,21 @@ function summarizeMahr(input: {
       (sum, cost) => sum.plus(input.netPaidByCost.get(cost.id) ?? zero),
       zero,
     );
+    // D171, D174-2: the deferred part as it was agreed, with its one day.
+    const deferred = input.costs.find(
+      (cost) => cost.mahrDeferredAmount !== null && cost.mahrDeferredAmount !== undefined,
+    );
     return mahrPicture(
       'PAYS',
       total,
       settled,
       input.pendingSchedules[0]?.dueDate ?? null,
+      deferred
+        ? {
+            amount: deferred.mahrDeferredAmount as Prisma.Decimal,
+            dueDate: deferred.mahrDeferredDueDate ?? null,
+          }
+        : null,
     );
   }
   if (input.side === 'RECEIVES' && input.fundingSources) {
@@ -497,18 +547,14 @@ function summarizePayers(
 }
 
 /**
- * The owner's money in (D59, D104). `availableCash` («معك») is what was
- * received less what his own money paid and what he repaid on loans: a
- * payment someone else made for him never leaves his hands, a repayment
- * does; never below zero (RA-BE-17: money paid from outside the app). The
- * shortfall is the coverage's (D103), set by the caller.
+ * The owner's sources of money as they stand (D59): received, promised, his
+ * loans and their repayments. «معك» (`availableCash`), what his money paid
+ * (`spent`), what was recorded beyond it, his loan debt and the shortfall
+ * are the plan's (money-plan-policy, MODEL R1-R3), set by the caller.
  */
 export function summarizeFunding(
   sources: readonly FundingSourceWithRepayments[],
-  spent: {
-    paidByOwner: Prisma.Decimal;
-    today: Date;
-  },
+  spent: { today: Date },
 ) {
   const zero = () => new Prisma.Decimal(0);
   let received = zero();
@@ -563,16 +609,10 @@ export function summarizeFunding(
     }
   }
   const total = received.plus(pledged);
-  const unspent = received.minus(spent.paidByOwner).minus(loanRepaid);
-  const inHand = unspent.gt(0) ? unspent : zero();
   return {
     total: total.toString(),
     received: received.toString(),
     pledged: pledged.toString(),
-    /** What the owner's own money paid on agreements («صرفت»). */
-    spent: spent.paidByOwner.toString(),
-    /** D104: received − spent − loanRepaid, never below zero. */
-    availableCash: inHand.toString(),
     loanTotal: loanTotal.toString(),
     loanRepaid: loanRepaid.toString(),
     loanOutstanding: loanTotal.minus(loanRepaid).toString(),

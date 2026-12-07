@@ -1,0 +1,10 @@
+WITH FAULT:
+✖ RA-BE-169: only the one who blocked lifts the block (3.7006ms)
+ℹ pass 10
+ℹ fail 1
+✖ failing tests:
+✖ RA-BE-169: only the one who blocked lifts the block (3.7006ms)
+
+REVERTED (worktree status: clean):
+ℹ pass 11
+ℹ fail 0

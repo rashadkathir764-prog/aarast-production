@@ -1,0 +1,5 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-73. What does a group of the market spending report show about the plans in it?
+run (from the repository root):
+git grep -n "no single wedding.s spending can be read back\|min: totals\[0\]\|max: totals\[totals.length - 1\]\|SPENDING_MIN_PLANS = 5" 05b3ca83c -- backend/src/admin/admin-success-report.ts
+read: admin-success-report.ts:60-100 (groupSpending: per city, item name and currency; plans' totals sorted; min, median, max)

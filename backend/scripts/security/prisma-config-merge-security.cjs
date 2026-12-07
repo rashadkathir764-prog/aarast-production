@@ -55,8 +55,10 @@ const PINNED_PRISMA_RANGE = '^6.19.3';
 // its own exact projections below) are not a security event, and pinning
 // the whole file made every ordinary script addition a false checkpoint
 // failure (the 2026-09-13 audit's `smoke:schema-equivalence`).
+// D158 adds `libphonenumber-js` 1.13.8 as a direct, exact dependency (it was
+// already installed at that version through class-validator).
 const PINNED_PACKAGE_JSON_SHA256 =
-  '5be3a8d6b9c3c2cccbef3d35fcb8543b790f128cd43930636bc25904b990b2ac';
+  '1c46db47ee01ee3f450dc96a3cb8d45991f84bc3b09da3b7c5ec262696a7c54f';
 // Approved lock lineage. Each entry is the canonical fingerprint of one
 // approved package-lock: the R12B qs security prerequisite (qs 6.16.0), then
 // the R12C security prerequisite (multer 2.3.0, sharp 0.35.4; registry
@@ -88,14 +90,43 @@ const V1_RELEASE_PACKAGE_LOCK_SHA256 =
 const V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256 =
   '01f40fc21e705a5aa5e2eb9b56e3d91ef71e98ff6242cdfd871af8e08dfe8dd5';
 // Account sign-in adds exact lock entries for Google, Apple JWTs and SMTP.
-const PINNED_PACKAGE_LOCK_SHA256 =
+const ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256 =
   '366278017296250d2ef9bdaec7a7ec55d5bfd4fe0ca438eba1838b6d892bc3b8';
+// The 2026-12-05 WebSocket security update (closure items NEW-929, NEW-930):
+// engine.io 6.6.13 and socket.io-adapter 2.5.9 (GHSA-v775-f652-7rv6; both
+// widen their ws range), ws 8.23.0 (GHSA-37g9-w4hg-h9qr), websocket-driver
+// 0.8.2 and websocket-extensions 0.2.0 (GHSA-c4gv-fww2-jp3r,
+// GHSA-v36f-rjg3-3v46, GHSA-9g4r-f5gq-qjrr, GHSA-7487-9gcw-9w8w,
+// GHSA-v674-7268-hvqh, GHSA-j7r2-xppq-m353). The advisories were published
+// 2026-12-01..03, so no fix is two weeks old: each is the oldest release that
+// closes its advisories, from the package's usual publisher, with verified
+// registry signatures (`npm audit signatures`). package.json is unchanged.
+const WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256 =
+  '553eab0ac6bfa6166753fe2df5108c401604480a26d9fffe765a0443d6ba6844';
+// The same day's follow-up (NEW-930): websocket-driver 0.8.3 for
+// GHSA-mxfr-rg9v-vp3c and GHSA-pgmr-8h6h-x8vv (both <= 0.8.2, published after
+// the update above; 0.8.3 released 2026-12-01 by the same publisher, same
+// dependencies, registry signatures verified). Only that lock entry changed.
+const WEBSOCKET_DRIVER_PACKAGE_LOCK_SHA256 =
+  'e78677580ec3b4f51f1bd7dbfc8850a0aa16bafdbba1fbac4ab1564ce40ad41a';
+// D158 (international numbers, 2026-12-05): `libphonenumber-js` becomes a
+// direct dependency at exactly 1.13.8, the version and integrity the lock
+// already held for class-validator (released 2026-07-03, MIT). Only the
+// lock's root dependency list gained one line; no package was added or
+// moved. `npm audit signatures`: 445 packages with verified registry
+// signatures. Publisher note: 1.13.8 was published by the project's
+// «GitLab CI/CD» identity, 1.13.7 by its maintainer catamphetamine.
+const PINNED_PACKAGE_LOCK_SHA256 =
+  '66734839028ed3daf77e083439a7604841b501adb79cbc4fe1e8be8864e1f4dd';
 const PACKAGE_LOCK_LINEAGE = Object.freeze([
   R12B_PACKAGE_LOCK_SHA256,
   R12C_PACKAGE_LOCK_SHA256,
   V1_ASSISTANT_PACKAGE_LOCK_SHA256,
   V1_RELEASE_PACKAGE_LOCK_SHA256,
   V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
+  ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256,
+  WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256,
+  WEBSOCKET_DRIVER_PACKAGE_LOCK_SHA256,
   PINNED_PACKAGE_LOCK_SHA256,
 ]);
 const R12B_MULTER_OVERRIDE = '2.2.0';
@@ -1093,6 +1124,9 @@ async function runCli({
 }
 
 module.exports = {
+  ACCOUNT_SIGN_IN_PACKAGE_LOCK_SHA256,
+  WEBSOCKET_SECURITY_PACKAGE_LOCK_SHA256,
+  WEBSOCKET_DRIVER_PACKAGE_LOCK_SHA256,
   PACKAGE_LOCK_LINEAGE,
   V1_FIREBASE_SECURITY_PACKAGE_LOCK_SHA256,
   PINNED_DEEPMERGE_INTEGRITY,

@@ -1,0 +1,46 @@
+== with the planted fault (2026-11-30)
+test at test\supported-currency.test.ts:78:22
+✖ RA-BE-149: an unknown currency is a 400 that names its code (28.9822ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\supported-currency.test.ts:100:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test\supported-currency.test.ts:90:22
+✖ RA-BE-149: no saved row keeps a currency the server refuses, and none is changed to get there (9.9563ms)
+  AssertionError [ERR_ASSERTION]: WeddingPlan is held to the list after its check
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\supported-currency.test.ts:135:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+rc=1
+== after reverting the fault (git checkout -- backend/src/shared-kernel/money/currency.ts)
+✔ RA-BE-149: the product's currencies, in one list (1.475ms)
+✔ RA-BE-149: every request form that takes a currency checks it against the one list (21409.6188ms)
+✔ RA-BE-149: an unknown currency is a 400 that names its code (25.778ms)
+✔ RA-BE-149: no saved row keeps a currency the server refuses, and none is changed to get there (7.5881ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30040.9902
+rc=0

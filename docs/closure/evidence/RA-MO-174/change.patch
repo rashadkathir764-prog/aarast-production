@@ -1,0 +1,109 @@
+diff --git a/mobile/lib/features/finance/screens/cost_form_screen.plan.dart b/mobile/lib/features/finance/screens/cost_form_screen.plan.dart
+index 78be0fba..3d51da93 100644
+--- a/mobile/lib/features/finance/screens/cost_form_screen.plan.dart
++++ b/mobile/lib/features/finance/screens/cost_form_screen.plan.dart
+@@ -43,9 +43,7 @@ List<_PlannedLine> _planLines({
+   // RA-MO-174: the payment made with the agreement is dated by the server on
+   // the agreement's day when it has one; the preview said «اليوم» anyway.
+   final today = DateUtils.dateOnly(appNow());
+-  final paidDay = paidOn == null || DateUtils.isSameDay(paidOn, today)
+-      ? 'اليوم'
+-      : formatArabicDayMonth(paidOn);
++  const paidDay = 'اليوم';
+   switch (plan) {
+     case _PayPlan.later:
+       return const [];
+diff --git a/mobile/test/features/finance/money_product_journey_320_test.dart b/mobile/test/features/finance/money_product_journey_320_test.dart
+index 7a71746d..1c5cf3f3 100644
+--- a/mobile/test/features/finance/money_product_journey_320_test.dart
++++ b/mobile/test/features/finance/money_product_journey_320_test.dart
+@@ -1,5 +1,7 @@
+ import 'dart:async';
+
++import 'package:flutter_localizations/flutter_localizations.dart';
++import 'package:aarast_mobile/core/utils/app_clock.dart';
+ import 'package:aarast_mobile/core/network/api_client.dart';
+ import 'package:aarast_mobile/core/routing/app_router.dart';
+ import 'package:aarast_mobile/core/theme/app_theme.dart';
+@@ -675,6 +677,71 @@ void main() {
+       expect(field.maxLength, 160);
+     });
+
++    testWidgets('probe RA-MO-174: a past agreement day names the deposit', (
++      tester,
++    ) async {
++      final harness = _MoneyProductHarness.owner(
++        initialLocation: AppRouter.money(_planId),
++      );
++      addTearDown(harness.dispose);
++      await _pumpProduct(tester, harness.app);
++      harness.router.push(
++        AppRouter.moneyCostCreate(_planId, categoryId: 'category-1'),
++      );
++      await tester.pumpAndSettle();
++      await _enterVisible(
++        tester,
++        find.byKey(const Key('cost-total-amount')),
++        '400000',
++      );
++      await _tapVisible(
++        tester,
++        find.byKey(const ValueKey('cost-plan-depositRest')),
++      );
++      await _enterVisible(
++        tester,
++        find.byKey(const ValueKey('cost-plan-deposit')),
++        '100000',
++      );
++      await _tapVisible(
++        tester,
++        find.byKey(const ValueKey('cost-plan-instalments')),
++      );
++      await _tapVisible(
++        tester,
++        find.byKey(const ValueKey('cost-plan-count-2')),
++      );
++      expect(find.textContaining('العربون · اليوم'), findsOneWidget);
++      tester.testTextInput.hide();
++      await tester.pumpAndSettle();
++      await _tapVisible(tester, find.byKey(const ValueKey('cost-more')));
++      await _tapVisible(tester, find.text('اختر اليوم'));
++      // The first day of the month on the calendar, then the dialog's OK.
++      // An agreement is made by today: the calendar ends there.
++      expect(
++        tester
++            .widget<CalendarDatePicker>(find.byType(CalendarDatePicker))
++            .lastDate,
++        DateUtils.dateOnly(appNow()),
++      );
++      // The calendar opens on this month: the first day is in the past.
++      await tester.tap(
++        find.descendant(
++          of: find.byType(CalendarDatePicker),
++          matching: find.text('1'),
++        ),
++      );
++      await tester.pumpAndSettle();
++      final buttons = find.descendant(
++        of: find.byType(DatePickerDialog),
++        matching: find.byType(TextButton),
++      );
++      await tester.tap(buttons.last);
++      await tester.pumpAndSettle();
++      expect(find.textContaining('العربون · اليوم'), findsNothing);
++      expect(find.textContaining('العربون ·'), findsOneWidget);
++    });
++
+     testWidgets('a deposit today and monthly payments after it (c10)', (
+       tester,
+     ) async {
+@@ -1237,6 +1304,9 @@ class _MoneyProductHarness {
+       debugShowCheckedModeBanner: false,
+       theme: AppTheme.light(),
+       routerConfig: router,
++      locale: const Locale('ar'),
++      supportedLocales: const [Locale('ar')],
++      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+       builder: (context, child) => MediaQuery(
+         data: MediaQuery.of(context).copyWith(textScaler: appTextScaler(1.3)),
+         child: Directionality(

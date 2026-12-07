@@ -1,0 +1,14 @@
+== the screen the defect lived on, at the fix commit and now (no test can be run: the screen is gone)
+$ git cat-file -e ac952ad08:mobile/lib/features/wedding_plans/screens/wedding_moment_screen.dart
+exit 0 (0 = the file existed at the fix commit)
+$ git log --oneline --diff-filter=D -1 -- mobile/lib/features/wedding_plans/screens/wedding_moment_screen.dart
+a34fb22f feat(home): no celebration page over the wedding week and day, and the home moves to the new day at Sana'a's midnight
+$ git merge-base --is-ancestor a34fb22f a3e6fe82d
+exit 0 (0 = the deletion is in the production commit)
+$ git cat-file -e 05b3ca83c:mobile/lib/features/wedding_plans/screens/wedding_moment_screen.dart
+fatal: path 'mobile/lib/features/wedding_plans/screens/wedding_moment_screen.dart' does not exist in '05b3ca83c'
+exit 128 (128 = the file does not exist on main)
+$ git grep -n "سبعة أيام على عرسك" 05b3ca83c -- mobile/lib
+exit 1 (1 = no match)
+$ git grep -n "weddingDate == null ? 7" 05b3ca83c -- mobile/lib
+exit 1 (1 = no match)

@@ -1,0 +1,11 @@
+probe: explain-indexes.js (in this folder). It reads the connection from backend/.env at run time and never prints it.
+run from the main tree (product code identical to 05b3ca83c: git diff --stat 05b3ca83c HEAD -- backend is empty), on the local dev database server, from the D: drive path (server checks fail from d:\ and pass from D:\):
+  cd /d/ && cd /d/projects/aarast/backend && node ../docs/closure/evidence/CODE-09/explain-indexes.js D:/projects/aarast/backend
+what it does, in order:
+1. CREATE DATABASE "aarast_t7a_explain_<random>" on the local PostgreSQL
+2. node node_modules/prisma/build/index.js migrate deploy against that database (every migration of 05b3ca83c)
+3. in one transaction, SET LOCAL enable_seqscan = off, then
+   EXPLAIN SELECT "weddingPlanId" FROM "SharedMember" WHERE "userId" = 'probe-user'                        (CODE-09)
+   EXPLAIN SELECT "weddingPlanId" FROM "WeddingTask" WHERE "reminderAt" >= now() - interval '1 day' AND "reminderAt" <= now()   (CODE-01)
+4. planted fault (Rule A route a): the script itself runs DROP INDEX "SharedMember_userId_idx" and DROP INDEX "WeddingTask_reminderAt_idx" (the schema before f3de39a3d and ae7815d4e) inside the same transaction, then the same two EXPLAINs again. There is no change.patch because the fault is those two statements in the script, not a change to product files.
+5. DROP DATABASE ... WITH (FORCE)

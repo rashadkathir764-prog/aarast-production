@@ -1,0 +1,10 @@
+diff --git a/backend/prisma/schema/finance.prisma b/backend/prisma/schema/finance.prisma
+index 7cfbcb85..fb4af799 100644
+--- a/backend/prisma/schema/finance.prisma
++++ b/backend/prisma/schema/finance.prisma
+@@ -103,4 +103,5 @@ model BudgetCategory {
+   @@unique([weddingPlanId, normalizedName])
+   @@unique([id, weddingPlanId])
++  @@unique([weddingPlanId, name])
+   @@index([weddingPlanId])
+ }

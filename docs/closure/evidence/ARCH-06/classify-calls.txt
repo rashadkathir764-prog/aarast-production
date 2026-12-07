@@ -1,0 +1,8 @@
+total 447 {
+  'transaction-wrapper': 196,
+  other: 114,
+  'method-on-injected-member': 113,
+  'own-method': 24
+}
+runAuthorizedAdminMutation,20; runProviderReviewMutation,3; dashboardStore.findProviderByUserId,3; findContributorProviderQuoteIds,2; cancelQuoteRequestInTransaction,2; core.findReviewForUser,2; consumeOtpDispatchQuotaAttempt,2; findDeletionPendingUserIds,2; dashboardStore.findUnclaimedListing,2; findCostPayment,2; findImportedWeddingPlan,2; findBudgetCategory,1; listDeletionPendingUserIds,1; findGuestById,1; findGuestGroupById,1; bookings.listBlockedDates,1; bookings.deleteBlockedDate,1; bookings.listConfirmedBookingsDue,1; bookings.listBookingsToAutoComplete,1; featured.listFeaturedPeriodIdsStarted,1; featured.listFeaturedPeriodIdsEndingSoon,1; featured.listFeaturedPeriodIdsEnded,1; readProviderDirectory,1; countProvidersByCategory,1; core.recordProviderProfileView,1
+[["this.repository",33],["this.relations",17],["this.users",13],["this.catalog",6],["this.plans",6],["this.relations.quotes",4],["this.permissions",4],["this.accountMethods",3],["this.challenges",3],["this.owners.accounts",2],["this.owners.catalog",2],["this.relations.plans",2],["this.collaboration",2],["this.providers",2],["this.planErasure",2],["this.finance",2],["this.owners",1],["this.owners.marketplace",1],["this.owners.notifications",1],["this.owners.plans",1],["this.relations.providers",1],["this.relations.permissions",1],["this.trustedDevices",1],["this.otps",1],["this.tasks",1]]

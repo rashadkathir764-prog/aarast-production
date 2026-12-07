@@ -1,0 +1,26 @@
+key reads scanned: 1669  distinct keys: 653  keys the server never names: 25
+localId -> mobile/lib/features/chat/data/chat_outbox.dart:23
+refusedReason -> mobile/lib/features/chat/data/chat_outbox.dart:29
+weddingDateUnknown -> mobile/lib/features/onboarding/models/guest_onboarding_draft.dart:366
+guestPlanId -> mobile/lib/features/onboarding/models/guest_onboarding_draft.dart:367
+isGuestPlan -> mobile/lib/features/onboarding/models/guest_onboarding_draft.dart:369
+needsSync -> mobile/lib/features/onboarding/models/guest_onboarding_draft.dart:370
+planName -> mobile/lib/features/onboarding/models/guest_onboarding_draft.dart:380
+budgetSkipped -> mobile/lib/features/onboarding/models/guest_onboarding_draft.dart:385
+selectedPath -> mobile/lib/features/onboarding/models/guest_onboarding_draft.dart:389
+selectedCategoryKeys -> mobile/lib/features/onboarding/models/guest_onboarding_draft.dart:406
+queuedAt -> mobile/lib/features/provider_portal/data/provider_offer_queue.dart:45
+userName -> mobile/lib/features/sharing/models/shared_member.dart:474
+userPhone -> mobile/lib/features/sharing/models/shared_member.dart:475
+memberPhone -> mobile/lib/features/sharing/models/shared_member.dart:475
+userAvatarUrl -> mobile/lib/features/sharing/models/shared_member.dart:476
+memberAvatarUrl -> mobile/lib/features/sharing/models/shared_member.dart:476
+assigneeName -> mobile/lib/features/tasks/models/wedding_task.dart:45
+assigneeDisplayName -> mobile/lib/features/tasks/models/wedding_task.dart:46
+assigneeUserName -> mobile/lib/features/tasks/models/wedding_task.dart:47
+assigneePhone -> mobile/lib/features/tasks/models/wedding_task.dart:50
+assigneeUserPhone -> mobile/lib/features/tasks/models/wedding_task.dart:51
+assigneeRole -> mobile/lib/features/tasks/models/wedding_task.dart:55
+responsibleDisplayName -> mobile/lib/features/tasks/models/wedding_task.dart:59
+responsibleNormalizedPhone -> mobile/lib/features/tasks/models/wedding_task.dart:62
+recentActivity -> mobile/lib/features/wedding_plans/models/dashboard_summary.dart:199

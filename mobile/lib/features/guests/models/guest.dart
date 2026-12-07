@@ -445,6 +445,7 @@ class GuestSummary {
     required this.groupsCount,
     this.byEvent = const [],
     this.confirmedSeatsCount = 0,
+    this.awaitingReply,
   });
 
   factory GuestSummary.empty(String weddingPlanId) {
@@ -506,6 +507,7 @@ class GuestSummary {
       },
       byGroup: byGroup,
       groupsCount: _intOrZero(json['groupsCount']),
+      awaitingReply: _intOrNull(json['awaitingReply']),
     );
   }
 
@@ -516,6 +518,7 @@ class GuestSummary {
   }) {
     var confirmed = 0;
     var pending = 0;
+    var awaitingReply = 0;
     var declined = 0;
     var missingPhone = 0;
     var missingName = 0;
@@ -540,6 +543,7 @@ class GuestSummary {
         declined++;
       } else {
         pending++;
+        if (guest.everTold) awaitingReply++;
       }
       if (guest.missesPhone) missingPhone++;
       if (guest.name.trim().isEmpty) missingName++;
@@ -576,6 +580,7 @@ class GuestSummary {
       bySideForSuper: bySide,
       byGroup: byGroup,
       groupsCount: groups.length,
+      awaitingReply: awaitingReply,
     );
   }
 
@@ -583,6 +588,10 @@ class GuestSummary {
   final int totalGuests;
   final int confirmed;
   final int pending;
+
+  /// D116: of [pending], the guests an invitation reached; the rest are
+  /// «بلا دعوة». Null from a server that does not count it yet.
+  final int? awaitingReply;
   final int declined;
 
   /// RA-MO-59: the seats the confirmed guests need, their companions

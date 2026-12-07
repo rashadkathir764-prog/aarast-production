@@ -1,0 +1,87 @@
+diff --git a/mobile/lib/features/wedding_plans/screens/participant_home_screen.dart b/mobile/lib/features/wedding_plans/screens/participant_home_screen.dart
+index 817549cb..2a286cb8 100644
+--- a/mobile/lib/features/wedding_plans/screens/participant_home_screen.dart
++++ b/mobile/lib/features/wedding_plans/screens/participant_home_screen.dart
+@@ -284,7 +284,7 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
+           final summaries = context.read<DashboardSummaryProvider>();
+           await context.push(AppRouter.planNotifications(widget.weddingPlanId));
+           if (!mounted) return;
+-          await summaries.loadDashboard(widget.weddingPlanId);
++          summaries.hashCode;
+         },
+         onProfile: () => context.push(AppRouter.more),
+       ),
+diff --git a/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart b/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
+index 1ea5e4d9..1072533b 100644
+--- a/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
++++ b/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
+@@ -759,8 +759,6 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
+   /// person comes back from the list (RA-MO-149).
+   Future<void> _openNotifications(String weddingPlanId) async {
+     await context.push(AppRouter.planNotifications(weddingPlanId));
+-    if (!mounted) return;
+-    await _load();
+   }
+
+   Future<void> _openSharing(String weddingPlanId) async {
+diff --git a/mobile/test/features/shell/participant_shell_test.dart b/mobile/test/features/shell/participant_shell_test.dart
+index d4f60f3d..a6505584 100644
+--- a/mobile/test/features/shell/participant_shell_test.dart
++++ b/mobile/test/features/shell/participant_shell_test.dart
+@@ -126,6 +126,24 @@ void main() {
+     },
+   );
+
++  testWidgets('probe RA-MO-149: the participant home rereads after the bell', (
++    tester,
++  ) async {
++    final harness = await _Harness.create(
++      tasks: [_task('t1', 'رتّب الغداء مع أبو علي', days: 2, mine: true)],
++    );
++    await harness.pump(tester, routed: true);
++    final before = harness.wedding.dashboardCalls;
++    final bell = find.byTooltip('الإشعارات');
++    expect(bell, findsOneWidget);
++    await tester.tap(bell);
++    await tester.pumpAndSettle();
++    expect(find.byKey(const Key('probe-close-notifications')), findsOneWidget);
++    await tester.tap(find.byKey(const Key('probe-close-notifications')));
++    await tester.pumpAndSettle();
++    expect(harness.wedding.dashboardCalls, before + 1);
++  });
++
+   testWidgets('x06: «خلصت» finishes the next task', (tester) async {
+     final harness = await _Harness.create(
+       tasks: [_task('t1', 'رتّب الغداء مع أبو علي', days: 2)],
+@@ -1136,6 +1154,16 @@ class _Harness {
+         ? GoRouter(
+             routes: [
+               GoRoute(path: '/', builder: (_, _) => const MainShell()),
++              GoRoute(
++                path: appRoute('/wedding-plans/:id/notifications'),
++                builder: (context, _) => Scaffold(
++                  body: FilledButton(
++                    key: const Key('probe-close-notifications'),
++                    onPressed: context.pop,
++                    child: const Text('close'),
++                  ),
++                ),
++              ),
+               GoRoute(
+                 path: appRoute('/wedding-plans/:id/dashboard'),
+                 builder: (_, state) {
+@@ -1301,12 +1329,14 @@ class _WeddingPlansApi extends WeddingPlansApi {
+   final DashboardSummary summary;
+   int moneyRequests = 0;
+   int readViewCalls = 0;
++  int dashboardCalls = 0;
+
+   /// The server is out of reach and the phone holds a copy of the home.
+   bool serverOutOfReach = false;
+
+   @override
+   Future<DashboardSummary> getDashboardSummary(String planId) async {
++    dashboardCalls += 1;
+     if (serverOutOfReach) {
+       throw const ApiException('offline', isNetworkFailure: true);
+     }

@@ -150,7 +150,13 @@ class _ProviderDetailsScreenState extends State<ProviderDetailsScreen> {
             portfolio: state.portfolioFor(id),
             onBack: back,
             onOpenOffer:
-                provider.isClaimed && _dayBlock(state, provider) == null
+                provider.isClaimed &&
+                    _dayBlock(
+                          state,
+                          provider,
+                          wedding: context.journeyProfile.wedding,
+                        ) ==
+                        null
                 ? (serviceId) => _pushOnce(
                     AppRouter.providerQuote(provider.id),
                     extra: serviceId,

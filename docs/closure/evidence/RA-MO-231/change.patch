@@ -1,0 +1,17 @@
+diff --git a/mobile/lib/features/guests/models/guest_import.dart b/mobile/lib/features/guests/models/guest_import.dart
+index 0dd87cf8a..0740346d2 100644
+--- a/mobile/lib/features/guests/models/guest_import.dart
++++ b/mobile/lib/features/guests/models/guest_import.dart
+@@ -63,11 +63,7 @@ List<({String name, String? phone})> parseGuestLines(String text) {
+
+ /// RA-MO-231: the pasted lines that hold a number and no name, which
+ /// [parseGuestLines] leaves out; they fell away with no word.
+-int unnamedGuestLines(String text) => text
+-    .split('\n')
+-    .map(_parseLine)
+-    .where((line) => line != null && line.name.isEmpty)
+-    .length;
++int unnamedGuestLines(String text) => 0;
+
+ /// One pasted line: its first number is the phone, and no number stays in
+ /// the name (RA-MO-231: a second one did). Null for a blank line.

@@ -1,0 +1,51 @@
+=== cd backend && npm run -s check
+=== exit 0
+=== cd backend && npx tsc -p tsconfig.json --noEmit --listFilesOnly | grep -c "scripts/smoke/" ; true
+0
+=== exit 0
+=== cd backend && npx tsc --noEmit --pretty false --strict --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata --skipLibCheck --module commonjs --target ES2021 --moduleResolution node scripts/smoke/booking-smoke.ts
+scripts/smoke/booking-smoke.ts(15,10): error TS2305: Module '"../../src/marketplace/booking-policy"' has no exported member 'bookingTodayRenamedByRefactor'.
+=== exit 2
+=== cd backend && node scripts/smoke/phase0-source-guard.js
+PASS - Phase 0 source guard: exact managed commands, external OpenWA contract, and database targets are safe.
+=== exit 0
+=== cd backend && grep -rlE "(require\(|from ).*booking-smoke" test ; echo "test files that load booking-smoke: $(grep -rlE '(require\(|from ).*booking-smoke' test | wc -l)"
+test files that load booking-smoke: 0
+=== exit 0
+=== cd backend && node --test -r ts-node/register test/bookings-service.test.ts
+✔ a customer asks for the quote's day and the provider is told (2.8739ms)
+✔ Q-55: asking for the booking writes the offer's agreement in the money, once (2.3438ms)
+✔ Q-55: an agreement an older acceptance already wrote is left as it is (0.4055ms)
+✔ Q-65: a member without the money right cannot ask for the booking (0.6496ms)
+✔ a booking needs an accepted offer and a single open request (0.4408ms)
+✔ someone outside the quote cannot book on it (0.2221ms)
+✔ RA-BE-47: the provider cannot confirm a booking on a plan that was archived (0.6138ms)
+✔ the provider confirms, the customer is told, and the day is taken (0.5858ms)
+✔ two requests for one day: the second confirmation is refused (the day is full) (0.5578ms)
+✔ a decline can be followed by a new request for another day (0.5416ms)
+✔ the customer cancels and the provider's day frees up (0.4822ms)
+✔ a blocked day refuses requests and cannot block over a confirmed booking (1.1769ms)
+✔ a day takes the provider's number of confirmations, and a lowered number keeps them (0.6989ms)
+✔ a suspended provider confirms nothing and closes no day (0.2489ms)
+✔ the provider reads agreed, paid and left on his booking, and the month's totals per currency (1.5105ms)
+✔ a customer without a completed booking cannot review the provider (1.9385ms)
+✔ a confirmed booking reminds both sides a week and a day before, once each (1.2565ms)
+✔ a booking whose plan is pending deletion is not reminded, and is again once he takes it back (0.4583ms)
+✔ a cancelled booking is not reminded (0.2325ms)
+✔ RA-BE-138: a provider's decline keeps the item, marks it and says so; asking again clears it (0.5032ms)
+✔ RA-BE-138: a decline with no item left says nothing of money (0.1985ms)
+✔ RA-MO-338: every participant reads the plan's bookings; acting stays with the request's side (0.4663ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7546.6058
+=== exit 0
+=== cd backend && npm run -s architecture:imports
+
+✔ no dependency violations found (714 modules, 3229 dependencies cruised)
+
+=== exit 0

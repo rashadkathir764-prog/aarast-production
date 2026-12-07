@@ -7,7 +7,6 @@ import 'package:aarast_mobile/features/guests/models/guest.dart';
 import 'package:aarast_mobile/features/guests/providers/guests_provider.dart';
 import 'package:aarast_mobile/features/guests/screens/guest_list_screen.dart';
 import 'package:aarast_mobile/features/guests/widgets/guest_search_field.dart';
-import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -203,13 +202,15 @@ void main() {
     expect(find.byKey(const ValueKey('guests-invite-card')), findsNothing);
     expect(find.byKey(const ValueKey('guests-send-new')), findsNothing);
     expect(find.byKey(const ValueKey('guests-send-all-options')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('guest-group-all')));
-    await tester.pumpAndSettle();
+    // Changed on purpose (D177): the tab lists its people at once, no
+    // family to open first; a phone-only plan has no groups tab.
+    expect(find.byKey(const ValueKey('guests-tab-groups')), findsNothing);
 
     expect(find.text('محمد علي'), findsOneWidget);
     expect(find.text('ليلى سالم'), findsOneWidget);
-    expect(find.text('أكّد مع 1'), findsOneWidget);
-    expect(find.text('لم تصله دعوة'), findsOneWidget);
+    // Changed on purpose (D177, G8): the drawing's state words.
+    expect(find.text('أكّد الحضور مع 1'), findsOneWidget);
+    expect(find.text('بلا دعوة'), findsOneWidget);
     expect(find.text('طلب عرض سعر'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -237,8 +238,8 @@ void main() {
     );
 
     await _pumpGuestsScreen(tester, harness);
-    await tester.tap(find.byKey(const ValueKey('guest-group-all')));
-    await tester.pumpAndSettle();
+    // Changed on purpose (D177): the people and their filters are on the
+    // tab, no family to open first.
     expect(find.textContaining('بدون رقم'), findsWidgets);
 
     final noPhone = find.byKey(const ValueKey('guest-filter-noPhone'));
@@ -322,9 +323,11 @@ void main() {
     expect(provider.guests, hasLength(1));
     expect(provider.guests.single.name, 'سالم أحمد');
     expect(provider.guests.single.phone, '+967777654321');
+    // Changed on purpose (D177): the count is said in the header's search
+    // field, no longer under the title.
     expect(
       find.descendant(
-        of: find.byType(JourneyTabHeader),
+        of: find.byKey(const ValueKey('guests-search')),
         matching: find.text('ضيف واحد'),
       ),
       findsOneWidget,

@@ -1,0 +1,7 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's)
+fault: a quote request of a plan shows its money to every requester again (marketplace-contributor-quote-scope.ts:86 myQuoteVisibility always FULL_QUOTE_VISIBILITY), the behaviour before 2440c1241
+apply: the change in change.patch, then from backend/, one file at a time:
+node --test -r ts-node/register test/marketplace-my-quote-authorization.test.ts
+node --test -r ts-node/register test/marketplace-presenter.test.ts
+then: git checkout -- <the changed files> (revert) and the same commands again
+runner: t7a-msc/plant.sh (scratchpad), which writes this folder; logs kept in the scratchpad

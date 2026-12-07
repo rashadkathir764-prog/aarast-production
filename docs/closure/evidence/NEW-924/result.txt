@@ -1,0 +1,11 @@
+same-as-05b3
+prod-same
+
+saudi intl +966 + 9 digits -> accepted, result starts +966 length 13
+uae 00971 + 9 digits -> accepted, result starts +971 length 13
+saudi local 05 + 8 digits -> accepted, result starts +967 length 13
+us +1 + 10 digits -> accepted, result starts +155 length 12
+9 digits no prefix -> accepted, result starts +967 length 13
+
+The +967 check appears only inside phone-normalizer.ts itself (lines 66, 106, 124); no caller refuses a non-Yemeni result.
+Callers include auth.service.ts:673, :904, :918, :1529 (sign-in and phone-link codes), invite-access.service.ts:39, sharing.service.ts:1717, admin-mutation-executor.ts:65.

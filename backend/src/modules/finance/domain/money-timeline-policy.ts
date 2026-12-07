@@ -18,6 +18,9 @@ export function riyadhMonth(moment: Date): string {
   return riyadhDay(moment).slice(0, 7);
 }
 
+const lesser = (a: Amount, b: Amount) => (a.lt(b) ? a : b);
+const greater = (a: Amount, b: Amount) => (a.gt(b) ? a : b);
+
 // ---------------------------------------------------------------------------
 // What is still to pay (D102, D106)
 // ---------------------------------------------------------------------------
@@ -34,6 +37,35 @@ export interface TimelineCost {
   /** D59: its payments come out of the owner's money. */
   ownerMoney: boolean;
   mahr: boolean;
+  /**
+   * D171, D174-2 (MODEL R6): on a mahr agreement, the part agreed as مؤخّر
+   * and its one optional day. Payments settle the advance first; the dates
+   * belong to the advance.
+   */
+  mahrDeferred?: { amount: Amount; dueDate: Date | null } | null;
+}
+
+/**
+ * D174-1 (MODEL R2, R3): which side of the wedding a line falls on.
+ * BY_WEDDING: dated on or before the wedding day (a late line counts today),
+ * or an agreement's undated rest (assumed before the wedding).
+ * AFTER_WEDDING: dated after the wedding day.
+ * UNDATED_AFTER_WEDDING: a debt that is not due before the wedding and has
+ * no day (the undated deferred mahr, a loan with no repayment days): it
+ * enters no walk and is said as a line of its own (L3).
+ */
+export type ObligationHorizon = 'BY_WEDDING' | 'AFTER_WEDDING' | 'UNDATED_AFTER_WEDDING';
+
+/**
+ * F7 (D186): the day the walk «حتى العرس» stops at. A plan with no wedding
+ * day, or whose wedding day has passed, has one horizon: every dated line is
+ * counted in the verdict (the cautious reading: nothing is left out of «هل
+ * يكفي؟» for want of a day).
+ */
+export function weddingCutoff(weddingDate: Date | null | undefined, today: Date): string | null {
+  if (!weddingDate) return null;
+  const wedding = riyadhDay(weddingDate);
+  return wedding < riyadhDay(today) ? null : wedding;
 }
 
 export interface TimelineSchedule {
@@ -69,11 +101,19 @@ export interface TimelineSource {
   repayments: readonly TimelineRepayment[];
 }
 
-export type ObligationKind = 'DUE' | 'UNDATED' | 'LOAN_REPAYMENT' | 'LOAN_UNPLANNED';
+export type ObligationKind =
+  | 'DUE'
+  | 'UNDATED'
+  | 'MAHR_DEFERRED'
+  | 'LOAN_REPAYMENT'
+  | 'LOAN_UNPLANNED';
 
 export interface Obligation {
   kind: ObligationKind;
-  /** The schedule (DUE), the agreement (UNDATED), the repayment, or the loan (LOAN_UNPLANNED). */
+  /**
+   * The schedule (DUE), the agreement (UNDATED), the agreement with
+   * `-deferred` (MAHR_DEFERRED), the repayment, or the loan (LOAN_UNPLANNED).
+   */
   id: string;
   weddingCostId: string | null;
   budgetCategoryId: string | null;
@@ -95,17 +135,21 @@ export interface Obligation {
   /** On the owner (D59): his agreements, and his loans. */
   ownerMoney: boolean;
   mahr: boolean;
+  /** D174-1: before or after the wedding, or after it with no day. */
+  horizon: ObligationHorizon;
 }
 
 /**
  * The open part of each pending date of one agreement (RA-BE-53): dates are
  * reminders, not reservations, so together they never ask for more than the
- * agreement still owes. Earlier dates come first; each takes the lesser of
- * its amount and what the earlier ones left.
+ * agreement still owes. D174 (MODEL R2, critique L5): when the pending dates
+ * add up to more than is still owed (a payment recorded without its date, or
+ * dates that were set above the agreement), the excess comes off the
+ * earliest dates first: money paid settles what fell due first.
  */
 export function openScheduleAmounts(
   cost: Pick<TimelineCost, 'totalAmount' | 'paid'>,
-  schedules: readonly TimelineSchedule[],
+  schedules: readonly Pick<TimelineSchedule, 'id' | 'amount' | 'dueDate' | 'status' | 'createdAt'>[],
 ): Map<string, Amount> {
   const pending = schedules
     .filter((schedule) => schedule.status === 'PENDING')
@@ -115,23 +159,26 @@ export function openScheduleAmounts(
         a.createdAt.getTime() - b.createdAt.getTime() ||
         a.id.localeCompare(b.id),
     );
+  const ZERO = cost.totalAmount.mul(0);
   const owed = cost.totalAmount.minus(cost.paid);
-  let room = owed.gt(0) ? owed : owed.mul(0);
+  const scheduled = pending.reduce((sum, schedule) => sum.plus(schedule.amount), ZERO);
+  let excess = scheduled.minus(owed.gt(0) ? owed : ZERO);
   const open = new Map<string, Amount>();
   for (const schedule of pending) {
-    const amount = schedule.amount.lt(room) ? schedule.amount : room;
-    open.set(schedule.id, amount);
-    room = room.minus(amount);
+    const cut = excess.gt(0) ? (excess.lt(schedule.amount) ? excess : schedule.amount) : ZERO;
+    excess = excess.minus(cut);
+    open.set(schedule.id, schedule.amount.minus(cut));
   }
   return open;
 }
 
 /**
  * Everything still to pay, one line each: every pending date (its open part),
- * the undated rest of each agreement, and (for the owner, whose loans they
- * are) each planned loan repayment and the part of a loan with no plan yet.
- * A promised loan is owed only once it arrived (G33). Dated lines first by
- * day, undated after.
+ * the undated rest of each agreement, the mahr's deferred part (D171), and
+ * (for the owner, whose loans they are) each planned loan repayment and the
+ * part of a loan with no plan yet. A promised loan is owed only once it
+ * arrived (G33). Dated lines first by day, undated after. Each line says on
+ * which side of the wedding it falls (D174-1, `weddingCutoff`).
  */
 export function listObligations(input: {
   costs: readonly TimelineCost[];
@@ -139,10 +186,13 @@ export function listObligations(input: {
   sources: readonly TimelineSource[] | null;
   today: Date;
   zero: Amount;
+  /** The plan's wedding day; null or missing: one horizon (F7). */
+  weddingDate?: Date | null;
 }): Obligation[] {
   const { today } = input;
   const ZERO = input.zero;
-  const out: Obligation[] = [];
+  const cutoff = weddingCutoff(input.weddingDate, today);
+  const out: Array<Omit<Obligation, 'horizon'>> = [];
   const schedulesByCost = new Map<string, TimelineSchedule[]>();
   for (const schedule of input.schedules) {
     const list = schedulesByCost.get(schedule.weddingCostId) ?? [];
@@ -151,19 +201,35 @@ export function listObligations(input: {
   }
   for (const cost of input.costs) {
     const schedules = schedulesByCost.get(cost.id) ?? [];
-    const open = openScheduleAmounts(cost, schedules);
+    // D171 (MODEL R6): the deferred part is apart; payments settle the
+    // advance first, and the dates are the advance's.
+    const deferredAgreed =
+      cost.mahr && cost.mahrDeferred && cost.mahrDeferred.amount.gt(0)
+        ? lesser(cost.mahrDeferred.amount, cost.totalAmount)
+        : ZERO;
+    const advance = cost.totalAmount.minus(deferredAgreed);
+    const paidBeyondAdvance = greater(cost.paid.minus(advance), ZERO);
+    const deferredLeft = greater(deferredAgreed.minus(paidBeyondAdvance), ZERO);
+    const open = openScheduleAmounts({ totalAmount: advance, paid: cost.paid }, schedules);
+    const base = {
+      weddingCostId: cost.id,
+      budgetCategoryId: cost.budgetCategoryId,
+      fundingSourceId: null,
+      title: cost.title,
+      payer: cost.payer,
+      payerName: cost.payerName,
+      ownerMoney: cost.ownerMoney,
+      mahr: cost.mahr,
+    };
     let dated = ZERO;
     for (const schedule of schedules) {
       const amount = open.get(schedule.id);
       if (!amount || amount.lte(0)) continue;
       dated = dated.plus(amount);
       out.push({
+        ...base,
         kind: 'DUE',
         id: schedule.id,
-        weddingCostId: cost.id,
-        budgetCategoryId: cost.budgetCategoryId,
-        fundingSourceId: null,
-        title: cost.title,
         note: schedule.note,
         amount,
         scheduledAmount: schedule.amount.plus(schedule.partlyPaid),
@@ -172,21 +238,14 @@ export function listObligations(input: {
         isOverdue: schedule.dueDate < today,
         remindAt: schedule.remindAt,
         rescheduledFrom: schedule.rescheduledFrom,
-        payer: cost.payer,
-        payerName: cost.payerName,
-        ownerMoney: cost.ownerMoney,
-        mahr: cost.mahr,
       });
     }
-    const rest = cost.totalAmount.minus(cost.paid).minus(dated);
+    const rest = advance.minus(cost.paid).minus(dated);
     if (rest.gt(0)) {
       out.push({
+        ...base,
         kind: 'UNDATED',
         id: cost.id,
-        weddingCostId: cost.id,
-        budgetCategoryId: cost.budgetCategoryId,
-        fundingSourceId: null,
-        title: cost.title,
         note: null,
         amount: rest,
         scheduledAmount: rest,
@@ -195,10 +254,22 @@ export function listObligations(input: {
         isOverdue: false,
         remindAt: null,
         rescheduledFrom: null,
-        payer: cost.payer,
-        payerName: cost.payerName,
-        ownerMoney: cost.ownerMoney,
-        mahr: cost.mahr,
+      });
+    }
+    if (deferredLeft.gt(0)) {
+      const dueDate = cost.mahrDeferred?.dueDate ?? null;
+      out.push({
+        ...base,
+        kind: 'MAHR_DEFERRED',
+        id: `${cost.id}-deferred`,
+        note: null,
+        amount: deferredLeft,
+        scheduledAmount: deferredAgreed,
+        paidTowards: deferredAgreed.minus(deferredLeft),
+        dueDate,
+        isOverdue: dueDate !== null && dueDate < today,
+        remindAt: null,
+        rescheduledFrom: null,
       });
     }
   }
@@ -206,11 +277,32 @@ export function listObligations(input: {
     if (source.kind !== 'LOAN' || source.status !== 'RECEIVED') continue;
     out.push(...loanObligations(source, today, ZERO));
   }
-  return sortByDay(out, (line) => line.dueDate);
+  return sortByDay(
+    out.map((line) => ({ ...line, horizon: horizonOf(line, today, cutoff) })),
+    (line) => line.dueDate,
+  );
 }
 
-function loanObligations(source: TimelineSource, today: Date, ZERO: Amount): Obligation[] {
-  const out: Obligation[] = [];
+/** D174-1: the side of the wedding a line falls on (see `ObligationHorizon`). */
+function horizonOf(
+  line: Pick<Obligation, 'kind' | 'dueDate'>,
+  today: Date,
+  cutoff: string | null,
+): ObligationHorizon {
+  if (line.kind === 'UNDATED') return 'BY_WEDDING';
+  if (line.kind === 'LOAN_UNPLANNED' || line.dueDate === null) return 'UNDATED_AFTER_WEDDING';
+  if (cutoff === null) return 'BY_WEDDING';
+  const due = riyadhDay(line.dueDate);
+  const counted = due < riyadhDay(today) ? riyadhDay(today) : due;
+  return counted <= cutoff ? 'BY_WEDDING' : 'AFTER_WEDDING';
+}
+
+function loanObligations(
+  source: TimelineSource,
+  today: Date,
+  ZERO: Amount,
+): Array<Omit<Obligation, 'horizon'>> {
+  const out: Array<Omit<Obligation, 'horizon'>> = [];
   let repaid = ZERO;
   let planned = ZERO;
   for (const repayment of source.repayments) {
@@ -313,7 +405,10 @@ export function weddingDuesByMonth(
     bucket.count += 1;
   };
   for (const line of obligations) {
-    if (line.kind !== 'DUE' && line.kind !== 'UNDATED') continue;
+    // Loans are not wedding dues (D102); the undated deferred mahr is its
+    // own line, after the wedding with no day (D171).
+    if (line.kind === 'LOAN_REPAYMENT' || line.kind === 'LOAN_UNPLANNED') continue;
+    if (line.horizon === 'UNDATED_AFTER_WEDDING') continue;
     if (line.dueDate === null) {
       add(undated, line);
       continue;
@@ -342,6 +437,7 @@ export type CoverageStepKind =
   | 'DUE'
   | 'MAHR'
   | 'UNDATED'
+  | 'MAHR_DEFERRED'
   | 'LOAN_REPAYMENT'
   | 'LOAN_UNPLANNED'
   | 'PLEDGE';
@@ -350,7 +446,11 @@ export interface CoverageStep {
   kind: CoverageStepKind;
   /** The obligation's or the pledge's id. */
   id: string;
-  /** The day it counts on: a late line counts today; null goes last. */
+  /**
+   * The day it counts on: a late line counts today. Null: an agreement's
+   * undated rest, taken at the end of the wedding day («قبل العرس»; after
+   * every dated line when the plan has one horizon, F7).
+   */
   date: Date | null;
   /** The line was due before today (it counts today). */
   late: boolean;
@@ -363,15 +463,28 @@ export interface CoverageStep {
   balance: Amount;
 }
 
+/** Where the money first or most falls short in a walk, and on which line. */
+export interface CoverageShort {
+  /** Null: an undated rest, «قبل العرس». */
+  date: Date | null;
+  amount: Amount;
+  title: string;
+  id: string;
+  kind: CoverageStepKind;
+}
+
 export interface CoverageRun {
   steps: CoverageStep[];
-  /** The first line the money does not reach, and by how much on that day. */
-  firstShort: { date: Date | null; amount: Amount; title: string; id: string } | null;
+  /**
+   * The first line the money does not reach, and by how much the money is
+   * short at the end of that day's payments (MODEL R3, U1: not the total).
+   */
+  firstShort: CoverageShort | null;
   /**
    * The deepest the money falls below zero, and on which line: what is
    * needed beyond it for everything to be paid on its day. Null: it never does.
    */
-  deepest: { date: Date | null; amount: Amount; title: string; id: string } | null;
+  deepest: CoverageShort | null;
   /** What is left after everything (negative: short by that much in all). */
   end: Amount;
 }
@@ -383,45 +496,99 @@ export interface CoveragePledge {
   expectedAt: Date | null;
 }
 
+export type CoverageVerdict =
+  | 'NOTHING_DUE'
+  | 'NOTHING_DUE_BY_WEDDING'
+  | 'COVERED'
+  | 'COVERED_IF_PLEDGES'
+  | 'SHORT';
+
 export interface Coverage {
+  /** The one verdict every screen and the assistant say (MODEL R3). */
+  verdict: CoverageVerdict;
   /** «معك» now (D104). */
   cash: Amount;
   /** Everything on the owner: his share, the mahr with it, his loans. */
   total: Amount;
-  /** Of `total`, what has no date (counted last). */
+  /** The agreements' undated rest on him, taken at the end of the wedding day. */
   undated: Amount;
-  /** The last dated line on him. */
+  /** The last dated line on him that a walk counts. */
   lastDate: Date | null;
   hasLoan: boolean;
-  /** Without any promised money. */
-  withoutPledges: CoverageRun;
-  /** With the promised money that has a day still to come. */
-  withPledges: CoverageRun;
+  /** D174-1 horizon A: the money in hand, through the wedding day. */
+  horizonA: CoverageRun;
+  /** Horizon B: the money in hand, on through every dated line after the wedding. */
+  horizonB: CoverageRun;
+  /** Horizon A with the promised money that has a day still to come (D174-3). */
+  pledgeA: CoverageRun;
+  /**
+   * D174-3: «ينقصك»: what the money in hand lacks by the wedding, said with
+   * SHORT and COVERED_IF_PLEDGES; null otherwise.
+   */
+  shortfall: Amount | null;
+  /** With SHORT: what it would lack if the promised money came on its day. */
+  shortfallIfPledges: Amount | null;
+  /**
+   * «وبعد العرس يصير النقص»: when the walk after the wedding falls deeper
+   * than before it, the deepest point after it (cumulative, with its day and
+   * line); null otherwise.
+   */
+  afterWeddingShortfall: CoverageShort | null;
+  /** «يبقى معك بعد آخر دفعة قبل العرس»: said with COVERED only. */
+  endBeforeWedding: Amount | null;
+  /** «بقي في تقديراتك» (X): the wedding items' estimates no agreement settled. */
+  estimatesLeft: Amount;
+  /** Z: what the money in hand would lack by the wedding if X were agreed. */
+  shortfallIfEstimates: Amount;
+  /** X − end of horizon A: what would be left after the estimates. */
+  endAfterEstimates: Amount;
   pledgesCounted: CoveragePledge[];
   /** Promised money left out: no day, or its day passed. */
   pledgesIgnored: Array<CoveragePledge & { reason: 'NO_DATE' | 'LATE' }>;
 }
 
+/** A line of a walk before it is walked, with the order it is walked in. */
+interface WalkLine extends CoverageStep {
+  /** The day it counts on (YYYY-MM-DD); the end of the walk for an undated rest with no wedding day. */
+  at: string;
+  /** On one day: what goes out, then what comes in, then the undated rest (MODEL R3, T4, T16). */
+  stage: 0 | 1 | 2;
+}
+
+const END_OF_WALK = '9999-12-31';
+
 /**
- * D103: starting from «معك», take off everything on the owner on its day (his
- * share of the agreements, the mahr with it, and his loans' repayments); add
- * promised money only when it has a day that has not passed. Undated lines go
- * last; a late line counts today. On one day, what goes out is counted before
- * what comes in (the cautious order). What is on the family is not his, and
- * estimates are an «if», not a commitment, so neither is counted here.
- * A promised loan, when its money is counted, brings its repayments with it.
+ * D103 as D174 amends it (MODEL R3). Starting from «معك», take off everything
+ * on the owner on its day: his share of the agreements, the mahr with it (its
+ * deferred part on its own day, D171), and his loans' planned repayments. A
+ * late line counts today. An agreement's undated rest is taken at the end of
+ * the wedding day; a debt after the wedding with no day (the undated deferred
+ * mahr, a loan with no repayment days) enters no walk (L3). On one day, what
+ * goes out is counted before what comes in (the cautious order).
+ *
+ * Horizon A stops at the wedding day, horizon B goes on after it; with no
+ * wedding day (or one passed) they are one (F7, `weddingCutoff`). «ينقصك» is
+ * the money in hand alone (D174-3); promised money with a day still to come
+ * is a condition, walked apart (a promised loan brings its repayments with
+ * it). What is on the family is not his, and the estimates are an «if»
+ * (Z), so neither is in the verdict.
  */
 export function coverageOf(input: {
   cash: Amount;
   obligations: readonly Obligation[];
   sources: readonly TimelineSource[];
   today: Date;
+  /** The plan's wedding day; null or missing: one horizon (F7). */
+  weddingDate?: Date | null;
+  /** X: the wedding items' estimates no agreement settled (D105). */
+  estimatesLeft?: Amount;
 }): Coverage {
   const { today } = input;
   const ZERO = input.cash.mul(0);
-  const outflows: CoverageStep[] = input.obligations
-    .filter((line) => line.ownerMoney)
-    .map((line) => outflow(line, today, ZERO));
+  const cutoff = weddingCutoff(input.weddingDate, today);
+  const owner = input.obligations.filter((line) => line.ownerMoney);
+  const walked = owner.filter((line) => line.horizon !== 'UNDATED_AFTER_WEDDING');
+  const outflows: WalkLine[] = walked.map((line) => outflow(line, today, cutoff, ZERO));
   const counted: Array<{ source: TimelineSource; pledge: CoveragePledge }> = [];
   const ignored: Coverage['pledgesIgnored'] = [];
   for (const source of input.sources) {
@@ -436,12 +603,14 @@ export function coverageOf(input: {
     else if (source.expectedAt < today) ignored.push({ ...pledge, reason: 'LATE' });
     else counted.push({ source, pledge });
   }
-  const pledgeLines: CoverageStep[] = [];
+  const pledgeLines: WalkLine[] = [];
   for (const { source, pledge } of counted) {
     pledgeLines.push({
       kind: 'PLEDGE',
       id: pledge.id,
       date: pledge.expectedAt,
+      at: riyadhDay(pledge.expectedAt as Date),
+      stage: 1,
       late: false,
       title: pledge.sourceName,
       note: null,
@@ -451,37 +620,106 @@ export function coverageOf(input: {
     });
     if (source.kind === 'LOAN') {
       for (const line of loanObligations({ ...source, status: 'RECEIVED' }, today, ZERO)) {
-        pledgeLines.push(outflow(line, today, ZERO));
+        // Its repayments with a day; one with no day is after the wedding
+        // with no day, in no walk (L3).
+        if (line.kind !== 'LOAN_REPAYMENT' || line.dueDate === null) continue;
+        pledgeLines.push(outflow({ ...line, horizon: 'BY_WEDDING' }, today, cutoff, ZERO));
       }
     }
   }
+  const byWedding = (line: WalkLine) => cutoff === null || line.at <= cutoff;
+  const linesA = outflows.filter(byWedding);
+  const horizonA = run(input.cash, linesA);
+  const horizonB = run(input.cash, outflows);
+  const pledgeA = run(input.cash, [...linesA, ...pledgeLines.filter(byWedding)]);
+  const estimatesLeft = input.estimatesLeft ?? ZERO;
+  const withEstimates = run(
+    input.cash,
+    estimatesLeft.gt(0)
+      ? [
+          ...linesA,
+          {
+            kind: 'UNDATED',
+            id: 'estimates',
+            date: null,
+            at: cutoff ?? END_OF_WALK,
+            stage: 2,
+            late: false,
+            title: '',
+            note: null,
+            amount: estimatesLeft,
+            inflow: false,
+            balance: ZERO,
+          },
+        ]
+      : linesA,
+  );
+
+  const sum = (rows: readonly Obligation[]) =>
+    rows.reduce((total, line) => total.plus(line.amount), ZERO);
+  const agreements = owner.filter((line) => line.fundingSourceId === null);
+  const owedTotal = sum(agreements);
+  const owedByWedding = sum(agreements.filter((line) => line.horizon === 'BY_WEDDING'));
+  const loanDebt = sum(owner.filter((line) => line.fundingSourceId !== null));
+  const repaymentByWedding = owner.some(
+    (line) => line.kind === 'LOAN_REPAYMENT' && line.horizon === 'BY_WEDDING',
+  );
+  // MODEL R3: the first condition that holds decides (critique L12).
+  const verdict: CoverageVerdict =
+    owedTotal.lte(0) && loanDebt.lte(0)
+      ? 'NOTHING_DUE'
+      : owedByWedding.lte(0) && !repaymentByWedding
+        ? 'NOTHING_DUE_BY_WEDDING'
+        : horizonA.deepest === null
+          ? 'COVERED'
+          : pledgeA.deepest === null
+            ? 'COVERED_IF_PLEDGES'
+            : 'SHORT';
+  const deeper = (walk: CoverageRun) => walk.deepest?.amount ?? ZERO;
   const dated = outflows.filter((line) => line.date !== null).map((line) => line.date as Date);
   return {
+    verdict,
     cash: input.cash,
-    total: outflows.reduce((sum, line) => sum.plus(line.amount), ZERO),
-    undated: outflows
-      .filter((line) => line.date === null)
-      .reduce((sum, line) => sum.plus(line.amount), ZERO),
+    total: sum(owner),
+    undated: sum(owner.filter((line) => line.kind === 'UNDATED')),
     lastDate: dated.length
       ? dated.reduce((last, day) => (day > last ? day : last))
       : null,
-    hasLoan: outflows.some(
+    hasLoan: owner.some(
       (line) => line.kind === 'LOAN_REPAYMENT' || line.kind === 'LOAN_UNPLANNED',
     ),
-    withoutPledges: run(input.cash, outflows),
-    withPledges: run(input.cash, [...outflows, ...pledgeLines]),
+    horizonA,
+    horizonB,
+    pledgeA,
+    shortfall:
+      verdict === 'SHORT' || verdict === 'COVERED_IF_PLEDGES' ? deeper(horizonA) : null,
+    shortfallIfPledges: verdict === 'SHORT' ? deeper(pledgeA) : null,
+    afterWeddingShortfall: deeper(horizonB).gt(deeper(horizonA)) ? horizonB.deepest : null,
+    endBeforeWedding: verdict === 'COVERED' ? horizonA.end : null,
+    estimatesLeft,
+    shortfallIfEstimates: deeper(withEstimates),
+    endAfterEstimates: horizonA.end.minus(estimatesLeft),
     pledgesCounted: counted.map((entry) => entry.pledge),
     pledgesIgnored: ignored,
   };
 }
 
-function outflow(line: Obligation, today: Date, ZERO: Amount): CoverageStep {
+function outflow(
+  line: Obligation,
+  today: Date,
+  cutoff: string | null,
+  ZERO: Amount,
+): WalkLine {
   const late = line.dueDate !== null && line.dueDate < today;
+  const date = line.dueDate === null ? null : late ? today : line.dueDate;
   return {
-    kind:
-      line.kind === 'DUE' ? (line.mahr ? 'MAHR' : 'DUE') : line.kind,
+    kind: line.kind === 'DUE' ? (line.mahr ? 'MAHR' : 'DUE') : line.kind,
     id: line.id,
-    date: line.dueDate === null ? null : late ? today : line.dueDate,
+    date,
+    // An undated rest at the end of the wedding day (T4); with one
+    // horizon, after every dated line.
+    at: date === null ? (cutoff ?? END_OF_WALK) : riyadhDay(date),
+    stage: date === null ? 2 : 0,
     late,
     title: line.title,
     note: line.note,
@@ -491,59 +729,71 @@ function outflow(line: Obligation, today: Date, ZERO: Amount): CoverageStep {
   };
 }
 
-function run(cash: Amount, lines: readonly CoverageStep[]): CoverageRun {
+function run(cash: Amount, lines: readonly WalkLine[]): CoverageRun {
   const ordered = lines
     .map((line, index) => ({ line, index }))
-    .sort((a, b) => {
-      const ad = a.line.date;
-      const bd = b.line.date;
-      if (ad === null || bd === null) {
-        return (ad === null ? 1 : 0) - (bd === null ? 1 : 0) || a.index - b.index;
-      }
-      const ak = riyadhDay(ad);
-      const bk = riyadhDay(bd);
-      if (ak !== bk) return ak < bk ? -1 : 1;
-      return Number(a.line.inflow) - Number(b.line.inflow) || a.index - b.index;
-    })
+    .sort(
+      (a, b) =>
+        (a.line.at < b.line.at ? -1 : a.line.at > b.line.at ? 1 : 0) ||
+        a.line.stage - b.line.stage ||
+        a.index - b.index,
+    )
     .map((entry) => entry.line);
   let balance = cash;
-  let firstShort: CoverageRun['firstShort'] = null;
-  let deepest: CoverageRun['deepest'] = null;
-  const steps = ordered.map((line) => {
+  let firstShort: CoverageShort | null = null;
+  let firstShortGroup = '';
+  let deepest: CoverageShort | null = null;
+  const groupEnd = new Map<string, Amount>();
+  const steps: CoverageStep[] = [];
+  for (const line of ordered) {
     balance = line.inflow ? balance.plus(line.amount) : balance.minus(line.amount);
+    const group = `${line.at}|${line.stage}`;
+    groupEnd.set(group, balance);
     if (balance.lt(0)) {
-      const short = { date: line.date, amount: balance.negated(), title: line.title, id: line.id };
-      firstShort = firstShort ?? short;
-      if (!deepest || short.amount.gt(deepest.amount)) deepest = short;
+      const short: CoverageShort = {
+        date: line.date,
+        amount: balance.negated(),
+        title: line.title,
+        id: line.id,
+        kind: line.kind,
+      };
+      if (firstShort === null) {
+        firstShort = short;
+        firstShortGroup = group;
+      }
+      if (deepest === null || short.amount.gt(deepest.amount)) deepest = short;
     }
-    return { ...line, balance };
-  });
+    steps.push({
+      kind: line.kind,
+      id: line.id,
+      date: line.date,
+      late: line.late,
+      title: line.title,
+      note: line.note,
+      amount: line.amount,
+      inflow: line.inflow,
+      balance,
+    });
+  }
+  // MODEL R3 (U1): the first shortfall is what the money lacks at the end of
+  // that day's payments, not after its first line alone.
+  if (firstShort !== null) {
+    const end = groupEnd.get(firstShortGroup) ?? balance;
+    firstShort = { ...firstShort, amount: end.negated() };
+  }
   return { steps, firstShort, deepest, end: balance };
 }
 
-export type CoverageVerdict = 'NOTHING_DUE' | 'COVERED' | 'COVERED_IF_PLEDGES' | 'SHORT';
-
-/**
- * D103, the one verdict every screen and the assistant say: nothing is on
- * him; his money covers everything on its day; it does only if the promised
- * money arrives on its day; or it falls short (on `withPledges.firstShort`).
- */
+/** The one verdict every screen and the assistant say (MODEL R3). */
 export function coverageVerdict(coverage: Coverage): CoverageVerdict {
-  if (coverage.total.lte(0)) return 'NOTHING_DUE';
-  if (coverage.withoutPledges.deepest === null) return 'COVERED';
-  if (coverage.withPledges.deepest === null) return 'COVERED_IF_PLEDGES';
-  return 'SHORT';
+  return coverage.verdict;
 }
 
 /**
- * D103: what is missing, said only with the verdict that the money falls
- * short: the deepest it falls with the promised money counted. A promised
- * loan brings its repayments with it, and one set before the loan arrives
- * dips that run while the money in hand covers everything by itself
- * (RA-BE-115); every screen, warning and the assistant read it here.
+ * D174-3 (amends D103 in this figure only): «ينقصك» is what the money in hand
+ * lacks by the wedding, said with SHORT and COVERED_IF_PLEDGES; every screen,
+ * warning and the assistant read it here.
  */
 export function coverageShortfall(coverage: Coverage): Amount | null {
-  return coverageVerdict(coverage) === 'SHORT'
-    ? (coverage.withPledges.deepest?.amount ?? null)
-    : null;
+  return coverage.shortfall;
 }

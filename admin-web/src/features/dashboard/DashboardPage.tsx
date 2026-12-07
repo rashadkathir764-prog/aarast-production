@@ -384,7 +384,8 @@ export function DashboardPage({
               columns={[
                 { label: 'البند', flex: 5 },
                 { label: 'النوع', flex: 2 },
-                { label: 'الوقت', flex: 2 },
+                // «بعد المهلة بـ12 ساعة» broke over three lines at 2.
+                { label: 'الوقت', flex: 3 },
               ]}
               rows={items}
               rowKey={(item) => item.key}

@@ -1,10 +1,13 @@
-// Prints the demo groom's ids for the route sweep, as key=value pairs.
+// Prints a demo owner's ids for the route sweep, as key=value pairs: the
+// groom's by default, another owner's by the end of their phone
+// (node sweep-ids.cjs 777000102 for the bride).
 const { PrismaClient } = require('../../backend/node_modules/@prisma/client');
 const prisma = new PrismaClient();
+const phoneEnd = process.argv[2] || '777000101';
 
 (async () => {
   const user = await prisma.user.findFirstOrThrow({
-    where: { phone: { endsWith: '777000101' } },
+    where: { phone: { endsWith: phoneEnd } },
   });
   const plan = await prisma.weddingPlan.findFirstOrThrow({
     where: { ownerUserId: user.id },

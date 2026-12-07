@@ -1,0 +1,10 @@
+WITH FAULT:
+✖ moving the wedding moves only the events dated from today in Sana'a (10.3647ms)
+ℹ pass 7
+ℹ fail 1
+✖ failing tests:
+✖ moving the wedding moves only the events dated from today in Sana'a (10.3647ms)
+
+REVERTED (worktree status: clean):
+ℹ pass 8
+ℹ fail 0

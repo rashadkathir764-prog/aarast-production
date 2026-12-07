@@ -1,0 +1,20 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/features/auth/otp_lost_answer_test.dart: 23 نجح، 0 فشل، 0 تخطٍّ
+  test/features/auth/reset_password_flow_test.dart: 19 نجح، 0 فشل، 0 تخطٍّ
+  test/features/account_contexts/account_context_entry_gate_retry_test.dart: 4 نجح، 0 فشل، 0 تخطٍّ
+  test/features/settings/change_phone_test.dart: 8 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-313-b8396418e:
+    base=cf03fefc8 fix=b8396418e src=b8396418e
+    exit=1
+      Compilation failed for testPath=test/features/auth/otp_lost_answer_test.dart: test/features/auth/otp_lost_answer_test.dart:263:20: Error: The getter 'error' isn't defined for the type 'String?'.
+      Compilation failed for testPath=test/features/settings/change_phone_test.dart: test/features/settings/change_phone_test.dart:29:28: Error: The argument type 'Future<({String? error, String? notice})> Function(String)' can't be assigned to the parameter type 'Future<String?> Function(String)'.
+      Error: The Dart compiler exited unexpectedly.
+      Failed to load "test/features/auth/otp_lost_answer_test.dart":
+      Failed to load "test/features/settings/change_phone_test.dart":
+      test/features/auth/otp_lost_answer_test.dart:264:20: Error: The getter 'notice' isn't defined for the type 'String?'.
+      test/features/auth/otp_lost_answer_test.dart:271:20: Error: The getter 'error' isn't defined for the type 'String?'.
+      test/features/auth/otp_lost_answer_test.dart:276:21: Error: The getter 'error' isn't defined for the type 'String?'.
+      test/features/auth/otp_lost_answer_test.dart:277:21: Error: The getter 'notice' isn't defined for the type 'String?'.
+      test/features/auth/otp_lost_answer_test.dart:286:20: Error: The getter 'error' isn't defined for the type 'String?'.
+      test/features/auth/otp_lost_answer_test.dart:287:20: Error: The getter 'notice' isn't defined for the type 'String?'.
+      test/features/auth/otp_lost_answer_test.dart:304:20: Error: The getter 'error' isn't defined for the type 'String?'.

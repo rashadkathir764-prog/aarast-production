@@ -1,0 +1,237 @@
+// Feeds the neutral review scenarios (money_review/scenarios.json) to the
+// app's own money engine, two ways: localMoneyPlan (the server-parity
+// engine) and localPlanMoneySummary (the phone's full path from its local
+// database). Writes money_review/app_output.json. Review tool only.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:aarast_mobile/core/offline/local_database_json.dart';
+import 'package:aarast_mobile/core/offline/offline_tables.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:aarast_mobile/features/finance/data/finance_api_contracts.dart';
+import 'package:aarast_mobile/features/finance/data/finance_local_money_plan.dart';
+import 'package:aarast_mobile/features/finance/data/finance_local_data_source.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const root = '/tmp/claude-0/s/618432738548/scratchpad/money_review';
+
+String? persona(Map s) => s['persona'] as String;
+String payerOf(Map c, Map s) =>
+    c['payer'] == 'OWNER' ? persona(s)! : c['payer'] as String;
+
+List<Map<String, dynamic>> paymentRows(Map s) {
+  final rows = <Map<String, dynamic>>[];
+  for (final c in s['costs'] as List) {
+    final pays = (c['payments'] as List).cast<Map>();
+    final open = <Map<String, dynamic>>[];
+    for (var i = 0; i < pays.length; i++) {
+      final p = pays[i];
+      final row = <String, dynamic>{
+        'id': '${c['id']}-p$i',
+        'weddingPlanId': s['id'],
+        'costId': c['id'],
+        'amount': '${p['amount']}',
+        'paidAt': '${p['date']}T09:00:00.000Z',
+        'entryType': p['type'],
+      };
+      if (p['type'] == 'REVERSAL') {
+        final target = open.lastWhere((o) => o['amount'] == '${p['amount']}');
+        row['reversalOfId'] = target['id'];
+        target['reversedById'] = row['id'];
+      } else {
+        open.add(row);
+      }
+      rows.add(row);
+    }
+  }
+  return rows;
+}
+
+int netPaid(Map c) => (c['payments'] as List).fold<int>(
+  0,
+  (sum, p) =>
+      sum + ((p['type'] == 'REVERSAL' ? -1 : 1) * (p['amount'] as int)),
+);
+
+Map<String, dynamic> planInput(Map s) => {
+  'today': s['today'],
+  'budget': s['budget'] == null ? null : '${s['budget']}',
+  'mahrPays': s['persona'] == 'GROOM',
+  'budgetIncludesMahr': s['budget_includes_mahr'],
+  'items': [
+    for (final i in s['items'] as List)
+      {
+        'id': i['id'],
+        'kind': i['kind'],
+        'allocatedAmount': i['allocated'] == null ? null : '${i['allocated']}',
+        'estimatedAmount': i['estimated'] == null ? null : '${i['estimated']}',
+        'notNeeded': i['not_needed'],
+      },
+  ],
+  'costs': [
+    for (final c in s['costs'] as List)
+      if (c['status'] != 'CANCELLED')
+        {
+          'id': c['id'],
+          'budgetCategoryId': c['item'],
+          'title': c['title'],
+          'totalAmount': '${c['total']}',
+          'paid': '${netPaid(c)}',
+          'payer': payerOf(c, s),
+          'payerName': c['payer_name'],
+          'ownerMoney': c['payer'] == 'OWNER',
+          'estimateCover': c['cover'],
+          'estimatePart': c['part'] == null ? null : '${c['part']}',
+        },
+  ],
+  'schedules': [
+    for (final c in s['costs'] as List)
+      if (c['status'] != 'CANCELLED')
+        for (final (i, sc) in (c['schedules'] as List).indexed)
+          {
+            'id': '${c['id']}-s$i',
+            'weddingCostId': c['id'],
+            'amount': '${sc['amount']}',
+            'dueDate': sc['due'],
+            'status': sc['status'],
+            'partlyPaid': '0',
+            'createdAt': '2026-08-01T09:00:00.000Z#$i',
+          },
+  ],
+  'sources': [
+    for (final src in s['sources'] as List)
+      {
+        'id': src['id'],
+        'kind': src['kind'],
+        'sourceName': src['name'],
+        'amount': '${src['amount']}',
+        'status': src['status'],
+        'expectedAt': src['status'] == 'PLEDGED' ? src['date'] : null,
+        'repayments': [
+          for (final (i, r) in (src['repayments'] as List).indexed)
+            {
+              'id': '${src['id']}-r$i',
+              'amount': '${r['amount']}',
+              'dueDate': r['due'],
+              'status': r['status'],
+            },
+        ],
+      },
+  ],
+};
+
+void main() {
+  test('scenarios through the app engine', () async {
+    final data = jsonDecode(File('$root/scenarios.json').readAsStringSync());
+    final out = <String, dynamic>{};
+    for (final s in (data['scenarios'] as List).cast<Map>()) {
+      final day = DateTime.parse(s['today'] as String);
+      pinAppClock(DateTime(day.year, day.month, day.day, 12));
+      final engine = localMoneyPlan(planInput(s));
+      // The phone's full path from its local database.
+      SharedPreferences.setMockInitialValues({});
+      final db = JsonLocalDatabase(await SharedPreferences.getInstance());
+      await db.initialize();
+      Future<void> put(String table, List<Map<String, dynamic>> rows) async {
+        for (final row in rows) {
+          await db.saveCachedItem(table: table, json: row);
+        }
+      }
+
+      final plan = s['id'];
+      await put(OfflineTables.cachedBudgetCategories, [
+        for (final i in s['items'] as List)
+          {
+            'id': i['id'],
+            'weddingPlanId': plan,
+            'name': i['name'],
+            'kind': i['kind'],
+            'allocatedAmount': i['allocated'] == null ? null : '${i['allocated']}',
+            'estimatedAmount': i['estimated'] == null ? null : '${i['estimated']}',
+            'suggestion': i['not_needed'] == true ? 'NOT_NEEDED' : null,
+          },
+      ]);
+      await put(OfflineTables.cachedCosts, [
+        for (final c in s['costs'] as List)
+          {
+            'id': c['id'],
+            'weddingPlanId': plan,
+            'budgetCategoryId': c['item'],
+            'title': c['title'],
+            'totalAmount': '${c['total']}',
+            'paidAmount': '${netPaid(c)}',
+            'remainingAmount': '${(c['total'] as int) - netPaid(c)}',
+            'status': c['status'] == 'CANCELLED' ? 'CANCELLED' : 'OPEN',
+            'payer': payerOf(c, s),
+            'payerName': c['payer_name'],
+            'entryKind': c['entry_kind'],
+            'estimateCover': c['cover'],
+            'estimatePart': c['part'] == null ? null : '${c['part']}',
+          },
+      ]);
+      await put(OfflineTables.cachedCostPayments, [
+        for (final p in paymentRows(s)) {...p, 'weddingPlanId': plan},
+      ]);
+      await put(OfflineTables.cachedPaymentSchedules, [
+        for (final sc in planInput(s)['schedules'] as List)
+          {
+            'id': sc['id'],
+            'weddingPlanId': plan,
+            'costId': sc['weddingCostId'],
+            'amount': sc['amount'],
+            'dueDate': sc['dueDate'],
+            'status': sc['status'],
+            'createdAt': '2026-08-01T09:00:00.000Z',
+          },
+      ]);
+      await put(OfflineTables.cachedFundingSources, [
+        for (final src in planInput(s)['sources'] as List)
+          {
+            ...src,
+            'weddingPlanId': plan,
+            if (src['status'] == 'RECEIVED') 'receivedAt': '2026-07-01',
+          },
+      ]);
+      final summary = await localPlanMoneySummary(
+        db,
+        plan as String,
+        plan: LocalFinancePlanContext(
+          estimatedBudget: s['budget'] == null ? null : '${s['budget']}',
+          currency: 'YER',
+          persona: s['persona'] as String,
+          budgetIncludesMahr: s['budget_includes_mahr'] as bool,
+        ),
+      );
+      final f = summary.funding;
+      final cov = summary.coverage;
+      out[plan] = {
+        'engine': engine,
+        'phone': {
+          'funding': f == null
+              ? null
+              : {
+                  'received': f.received,
+                  'pledged': f.pledged,
+                  'spent': f.spent,
+                  'availableCash': f.availableCash,
+                  'shortfall': f.shortfall,
+                  'loanRepaid': f.loanRepaid,
+                  'loanOutstanding': f.loanOutstanding,
+                },
+          'verdict': cov?.verdict,
+          'expected.budgetLeft': summary.expected?.budgetLeft,
+          'expected.total': summary.expected?.total,
+          'budget.remaining': summary.budget.remaining,
+          'budget.unallocated': summary.budget.unallocated,
+          'outstanding.owner': summary.outstanding?.owner,
+          'costs.total': summary.costs.total,
+          'costs.paid': summary.costs.paid,
+        },
+      };
+    }
+    File('$root/app_output.json').writeAsStringSync(
+      JsonEncoder.withIndent(' ', (o) => o is Enum ? o.name : o.toString()).convert(out),
+    );
+  });
+}

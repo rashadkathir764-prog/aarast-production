@@ -116,4 +116,54 @@ describe('ConfirmDialog', () => {
     );
     expect(onConfirm).toHaveBeenCalledWith('');
   });
+
+  // D157: «تغيير القسم» asks for a choice beside its reason, and a reason of
+  // ten characters at least, counted as the server counts them.
+  it('holds the action until the fields above the note are filled and the note is long enough', async () => {
+    const onOpen = vi.fn();
+    const onConfirm = vi.fn();
+    const { rerender } = render(
+      <ConfirmDialog
+        title="تغيير القسم"
+        confirmLabel="غيّر القسم"
+        needsNote
+        noteLabel="السبب"
+        noteMaxLength={2000}
+        noteMinLength={10}
+        fields={<p>الأقسام هنا</p>}
+        confirmBlocked
+        onOpen={onOpen}
+        trigger={<button type="button">Open</button>}
+        onConfirm={onConfirm}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('الأقسام هنا')).toBeVisible();
+    const confirm = screen.getByRole('button', { name: 'غيّر القسم' });
+    fireEvent.change(screen.getByLabelText('السبب'), { target: { value: 'نشاطه تصوير لا قاعات' } });
+    expect(confirm).toBeDisabled();
+
+    rerender(
+      <ConfirmDialog
+        title="تغيير القسم"
+        confirmLabel="غيّر القسم"
+        needsNote
+        noteLabel="السبب"
+        noteMaxLength={2000}
+        noteMinLength={10}
+        fields={<p>الأقسام هنا</p>}
+        confirmBlocked={false}
+        onOpen={onOpen}
+        trigger={<button type="button">Open</button>}
+        onConfirm={onConfirm}
+      />,
+    );
+    // 13 code points, 8 characters on the screen: short.
+    fireEvent.change(screen.getByLabelText('السبب'), { target: { value: '  مُحَمَّدٌ قال  ' } });
+    expect(screen.getByRole('button', { name: 'غيّر القسم' })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('السبب'), { target: { value: '  نشاطه تصوير  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'غيّر القسم' }));
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith('نشاطه تصوير'));
+  });
 });

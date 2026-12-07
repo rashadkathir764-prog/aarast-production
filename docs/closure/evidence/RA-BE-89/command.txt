@@ -1,0 +1,2 @@
+cd /d/ && cd /d/projects/aarast/backend
+node -r ts-node/register -e "const m=require('./src/tasks/task-starter-services'); console.log(typeof m.starterTaskService('constructor'), typeof m.starterTaskService('toString'))"

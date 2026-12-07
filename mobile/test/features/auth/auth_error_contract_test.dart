@@ -80,6 +80,29 @@ void main() {
     expect(harness.controller.errorMessage, isNot(contains('كلمة المرور')));
   });
 
+  // D160 step 2: the channel is down on the server's side; nothing was
+  // sent, so the words say so and never blame the number.
+  test('a WhatsApp channel outage says nothing was sent, not the number', () async {
+    final harness = await _AuthHarness.create();
+    harness.repository.loginFailure = const ApiException(
+      'temporarily unavailable',
+      statusCode: 503,
+      serverCode: 'OTP_CHANNEL_UNAVAILABLE',
+    );
+
+    final success = await harness.controller.login(
+      phone: '777123456',
+      password: 'correct-password',
+    );
+
+    expect(success, isFalse);
+    expect(harness.controller.errorCode, 'OTP_CHANNEL_UNAVAILABLE');
+    expect(
+      harness.controller.errorMessage,
+      'لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبه بعد قليل.',
+    );
+  });
+
   test(
     'registration conflict is translated after phone ownership proof',
     () async {

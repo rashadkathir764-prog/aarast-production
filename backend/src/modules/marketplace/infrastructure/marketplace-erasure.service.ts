@@ -357,6 +357,11 @@ export class MarketplaceErasureService implements MarketplaceErasurePort {
     await tx.favoriteProvider.deleteMany({ where: ofProviders });
     await tx.providerReview.deleteMany({ where: ofProviders });
     await tx.providerBlockedDate.deleteMany({ where: ofProviders });
+    // D189: his own calendar: the bookings he wrote, their payments and his
+    // receipts' header (his clients' names and phones go with them).
+    await tx.providerOwnPayment.deleteMany({ where: ofProviders });
+    await tx.providerOwnBooking.deleteMany({ where: ofProviders });
+    await tx.providerReceiptProfile.deleteMany({ where: ofProviders });
     await tx.providerProfileViewDay.deleteMany({ where: ofProviders });
     await tx.providerFeaturedPeriod.deleteMany({ where: ofProviders });
     await tx.providerClaimRequest.deleteMany({ where: ofProviders });

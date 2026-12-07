@@ -1,0 +1,14 @@
+diff --git a/mobile/lib/core/experience_v3/aarast_journey_profile.dart b/mobile/lib/core/experience_v3/aarast_journey_profile.dart
+index e480cca7e..534722de5 100644
+--- a/mobile/lib/core/experience_v3/aarast_journey_profile.dart
++++ b/mobile/lib/core/experience_v3/aarast_journey_profile.dart
+@@ -145,8 +145,7 @@ class ReaderVoice {
+
+   /// One sentence to the reader in its masculine or feminine form, as
+   /// [JourneyProfile.say] does for a screen.
+-  static String say(String masculine, String feminine) =>
+-      _feminine ? feminine : masculine;
++  static String say(String masculine, String feminine) => masculine;
+ }
+
+ /// B5: how a reader is spoken to where the server has not said it: outside

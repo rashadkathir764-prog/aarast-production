@@ -1,0 +1,8 @@
+date: 2026-11-30, base 05b3ca83c
+fault: none: the pay-versus-total race smoke as it stands
+== the base (no change)
+smoke:financial-ledger-concurrency exit=0 passes=30 fails=0
+  Overall Result: PASS
+  last: Overall Result: PASS
+  last: Checks: 30 passed, 0 failed
+worktree changed files after revert: 0

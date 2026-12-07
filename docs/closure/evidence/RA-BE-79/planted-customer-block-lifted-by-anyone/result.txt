@@ -1,0 +1,66 @@
+== with the planted fault (2026-11-30)
+✔ the lifecycle implementation binds the locks next to the two lifecycle operations (0.2078ms)
+✔ a conversation reads as blocked when either side blocked it (0.3628ms)
+✔ message body is trimmed and must contain 1 to 2000 characters (1.2588ms)
+✔ RA-BE-77: a message and a report reason count as the phone counts them (0.6172ms)
+✔ message page size stays between 1 and 50 (0.1518ms)
+✔ provider join and active participation never treat a revoked row as live (0.1393ms)
+✔ conversation schema owns plan/account identity instead of one quote request (16.5111ms)
+✔ conversation routes retrieve an existing quote conversation and expose one timeline (1.0063ms)
+✔ authorization uses live plan ownership and explicit canManageProviders (1.9776ms)
+✔ chat gateway authenticates sockets and publishes activity and permission changes (2.1004ms)
+✔ conversation reports keep an admin review surface without one-quote identity (1.7626ms)
+✖ RA-BE-169: only the one who blocked lifts the block (4.2575ms)
+✔ RA-BE-169: setting the block goes through that rule (0.9236ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2730.9768
+
+✖ failing tests:
+
+test at test\provider-chat-logic.test.ts:113:22
+✖ RA-BE-169: only the one who blocked lifts the block (4.2575ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\provider-chat-logic.test.ts:179:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+rc=1
+== after reverting the fault (git checkout -- backend/src/conversations/conversation-policy.ts)
+✔ the conversation row is locked for update or for share by id and its presence reported (1.6148ms)
+✔ the lifecycle implementation binds the locks next to the two lifecycle operations (0.2465ms)
+✔ a conversation reads as blocked when either side blocked it (0.2635ms)
+✔ message body is trimmed and must contain 1 to 2000 characters (1.3376ms)
+✔ RA-BE-77: a message and a report reason count as the phone counts them (0.6629ms)
+✔ message page size stays between 1 and 50 (0.1454ms)
+✔ provider join and active participation never treat a revoked row as live (0.1344ms)
+✔ conversation schema owns plan/account identity instead of one quote request (11.0099ms)
+✔ conversation routes retrieve an existing quote conversation and expose one timeline (0.9095ms)
+✔ authorization uses live plan ownership and explicit canManageProviders (1.5336ms)
+✔ chat gateway authenticates sockets and publishes activity and permission changes (1.2707ms)
+✔ conversation reports keep an admin review surface without one-quote identity (1.4527ms)
+✔ RA-BE-169: only the one who blocked lifts the block (0.437ms)
+✔ RA-BE-169: setting the block goes through that rule (0.8325ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2631.0975
+rc=0

@@ -1,0 +1,847 @@
+diff --git a/mobile/test/a11y_guidelines_probe_test.dart b/mobile/test/a11y_guidelines_probe_test.dart
+new file mode 100644
+index 00000000..60749ea2
+--- /dev/null
++++ b/mobile/test/a11y_guidelines_probe_test.dart
+@@ -0,0 +1,807 @@
++// Task 13e probe (throwaway worktree only): the framework's three
++// accessibility guidelines on the main screens, right to left, at the sizes
++// and text scales named by --dart-define:
++//   A11Y_SIZES  e.g. "320x800,360x800,420x900"  (default: those three)
++//   A11Y_SCALE  e.g. "1.3"                       (default 1.3; 2.0 is allowed)
++// Each screen x guideline result is printed as one line starting with
++// "A11Y|" so it can be collected; a failure does not stop the run.
++@Tags(['a11y-probe'])
++library;
++
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:aarast_mobile/core/experience_v3/aarast_journey_profile.dart';
++import 'package:aarast_mobile/core/network/api_client.dart';
++import 'package:aarast_mobile/core/offline/local_database_json.dart';
++import 'package:aarast_mobile/core/offline/offline_sync_service.dart';
++import 'package:aarast_mobile/core/session/safe_user.dart';
++import 'package:aarast_mobile/core/storage/auth_storage.dart';
++import 'package:aarast_mobile/core/theme/app_theme.dart';
++import 'package:aarast_mobile/core/utils/app_clock.dart';
++import 'package:aarast_mobile/features/account_contexts/data/account_contexts_api.dart';
++import 'package:aarast_mobile/features/account_contexts/models/account_context.dart';
++import 'package:aarast_mobile/features/account_contexts/providers/account_context_controller.dart';
++import 'package:aarast_mobile/features/auth/data/auth_repository.dart';
++import 'package:aarast_mobile/features/auth/providers/auth_controller.dart';
++import 'package:aarast_mobile/features/auth/screens/login_screen.dart';
++import 'package:aarast_mobile/features/auth/screens/register_screen.dart';
++import 'package:aarast_mobile/features/finance/data/finance_api.dart';
++import 'package:aarast_mobile/features/finance/models/money_summary.dart';
++import 'package:aarast_mobile/features/finance/models/wedding_cost.dart';
++import 'package:aarast_mobile/features/finance/providers/finance_provider.dart';
++import 'package:aarast_mobile/features/finance/screens/money_budget_screen.dart';
++import 'package:aarast_mobile/features/finance/screens/money_overview_screen.dart';
++import 'package:aarast_mobile/features/guests/data/guests_api.dart';
++import 'package:aarast_mobile/features/guests/providers/guests_provider.dart';
++import 'package:aarast_mobile/features/guests/screens/guest_list_screen.dart';
++import 'package:aarast_mobile/features/more/screens/more_screen.dart';
++import 'package:aarast_mobile/features/onboarding/data/guest_onboarding_storage.dart';
++import 'package:aarast_mobile/features/settings/data/settings_api.dart';
++import 'package:aarast_mobile/features/settings/models/preference_coverage.dart';
++import 'package:aarast_mobile/features/settings/models/user_settings.dart';
++import 'package:aarast_mobile/features/settings/providers/settings_provider.dart';
++import 'package:aarast_mobile/features/settings/screens/settings_screen.dart';
++import 'package:aarast_mobile/features/shell/widgets/plan_shell_chrome.dart';
++import 'package:aarast_mobile/features/support/screens/support_screen.dart';
++import 'package:aarast_mobile/features/tasks/data/task_timeline_api.dart';
++import 'package:aarast_mobile/features/tasks/providers/task_timeline_provider.dart';
++import 'package:aarast_mobile/features/tasks/screens/create_task_screen.dart';
++import 'package:aarast_mobile/features/tasks/screens/task_timeline_screen.dart';
++import 'package:aarast_mobile/features/wedding_plans/data/wedding_plans_api.dart';
++import 'package:aarast_mobile/features/wedding_plans/models/active_wedding_plan.dart';
++import 'package:aarast_mobile/features/wedding_plans/models/dashboard_summary.dart';
++import 'package:aarast_mobile/features/wedding_plans/models/wedding_plan.dart';
++import 'package:aarast_mobile/features/wedding_plans/providers/wedding_plans_provider.dart';
++import 'package:aarast_mobile/features/wedding_plans/screens/my_wedding_plans_screen.dart';
++import 'package:aarast_mobile/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_localizations/flutter_localizations.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:provider/provider.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++
++import 'features/account_contexts/account_context_test_data.dart';
++import 'support/app_text_scale.dart';
++import 'support/preview_fonts.dart';
++import 'support/sign_in_harness.dart'
++    show FakeNativeAccounts, androidSignInMethods;
++
++const _planId = 'plan-money-preview';
++final _now = DateTime(2026, 7, 4);
++
++const _sizesSpec = String.fromEnvironment(
++  'A11Y_SIZES',
++  defaultValue: '320x800,360x800,420x900',
++);
++const _scaleSpec = String.fromEnvironment('A11Y_SCALE', defaultValue: '1.3');
++
++// A11Y_BRIDE=1 draws every screen as the bride's plan: her rose accent in the
++// theme and in the journey scope, as app.dart:361-366 does for her plan.
++const _bride = String.fromEnvironment('A11Y_BRIDE', defaultValue: '0') == '1';
++
++Widget _app(Widget home, double scale) => MaterialApp(
++  debugShowCheckedModeBanner: false,
++  theme: AppTheme.light(accent: _bride ? JourneyAccent.bride : null),
++  locale: const Locale('ar'),
++  supportedLocales: const [Locale('ar')],
++  localizationsDelegates: GlobalMaterialLocalizations.delegates,
++  builder: (context, child) => MediaQuery(
++    data: MediaQuery.of(context).copyWith(textScaler: appTextScaler(scale)),
++    child: Directionality(
++      textDirection: TextDirection.rtl,
++      child: _bride
++          ? JourneyProfileScope(profile: JourneyProfile.bride, child: child!)
++          : child!,
++    ),
++  ),
++  home: home,
++);
++
++String _oneLine(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
++
++Future<void> _probe(
++  WidgetTester tester,
++  String tag,
++  String screen,
++  Size size,
++  Widget app,
++) async {
++  tester.view.physicalSize = size;
++  tester.view.devicePixelRatio = 1.0;
++  addTearDown(tester.view.reset);
++  final handle = tester.ensureSemantics();
++  await tester.pumpWidget(app);
++  for (var i = 0; i < 12; i++) {
++    await tester.pump(const Duration(milliseconds: 100));
++  }
++  await tester.pump(const Duration(milliseconds: 3000));
++  final thrown = tester.takeException();
++  if (thrown != null) {
++    // ignore: avoid_print
++    print('A11Y|$tag|$screen|PUMP|EXCEPTION|${_oneLine(thrown.toString())}');
++  }
++  final guidelines = <String, AccessibilityGuideline>{
++    'androidTapTargetGuideline': androidTapTargetGuideline,
++    'textContrastGuideline': textContrastGuideline,
++    'labeledTapTargetGuideline': labeledTapTargetGuideline,
++  };
++  for (final entry in guidelines.entries) {
++    try {
++      final result = await entry.value.evaluate(tester);
++      // ignore: avoid_print
++      print(
++        'A11Y|$tag|$screen|${entry.key}|${result.passed ? 'PASS' : 'FAIL'}|'
++        '${_oneLine(result.reason ?? '')}',
++      );
++    } catch (error) {
++      // ignore: avoid_print
++      print(
++        'A11Y|$tag|$screen|${entry.key}|ERROR|${_oneLine(error.toString())}',
++      );
++    }
++  }
++  handle.dispose();
++}
++
++DashboardSummary _dashboardSummary() => DashboardSummary(
++  planId: 'plan-1',
++  title: 'عرس العبسي',
++  status: 'PLANNING',
++  progressPercentage: 62,
++  weddingDate: DateTime(2026, 8, 31),
++  daysRemaining: 57,
++  city: 'صنعاء - همدان',
++  budgetTotal: '10000000',
++  confirmedCostTotal: '3400000',
++  paidTotal: '1400000',
++  outstandingTotal: '2000000',
++  remainingBudget: '6600000',
++  duePaymentSchedulesCount: 1,
++  totalTasks: 8,
++  completedTasks: 5,
++  overdueTasks: 1,
++  todayTasks: 2,
++  guestCount: 124,
++  confirmedGuests: 86,
++  providerCount: 3,
++  quoteRequestsCount: 2,
++  receivedQuotes: 1,
++  participantCount: 4,
++  pendingInvites: 2,
++  unreadNotificationsCount: 2,
++  importantItems: const [],
++  planProviders: const [],
++  importantNotifications: const [],
++  permissions: const DashboardPermissionSummary(
++    isOwner: true,
++    canViewMoney: true,
++    canManageTasks: true,
++    canManageGuests: true,
++    canManageProviders: true,
++    canManageMembers: true,
++    canManageMoney: true,
++    canManagePlan: true,
++  ),
++);
++
++class _Local {
++  _Local(this.preferences, this.authStorage, this.apiClient, this.offline);
++  final SharedPreferences preferences;
++  final AuthStorage authStorage;
++  final ApiClient apiClient;
++  final OfflineSyncService offline;
++}
++
++Future<_Local> _local() async {
++  SharedPreferences.setMockInitialValues({});
++  final preferences = await SharedPreferences.getInstance();
++  final authStorage = AuthStorage(preferences);
++  final apiClient = ApiClient(tokenProvider: authStorage.readAccessToken);
++  final database = JsonLocalDatabase(preferences);
++  await database.initialize();
++  final offline = OfflineSyncService(database: database, apiClient: apiClient);
++  await offline.refreshStatus();
++  return _Local(preferences, authStorage, apiClient, offline);
++}
++
++Future<Widget> _signedIn(
++  double scale,
++  Widget Function(AuthStorage, _SignedInAuthRepository, AuthController) home,
++) async {
++  SharedPreferences.setMockInitialValues({});
++  final preferences = await SharedPreferences.getInstance();
++  final authStorage = AuthStorage(preferences);
++  await authStorage.saveSession(
++    accessToken: 'settings-test-token',
++    user: _SignedInAuthRepository.user,
++  );
++  final repository = _SignedInAuthRepository(authStorage);
++  final controller = AuthController(repository);
++  await controller.restoreSession();
++  return MultiProvider(
++    providers: [
++      Provider<AuthStorage>.value(value: authStorage),
++      Provider<AuthRepository>.value(value: repository),
++      Provider<GuestOnboardingStorage>.value(
++        value: GuestOnboardingStorage(preferences),
++      ),
++      ChangeNotifierProvider<AuthController>.value(value: controller),
++      ChangeNotifierProvider<SettingsProvider>(
++        create: (_) => SettingsProvider(_FakeSettingsApi()),
++      ),
++    ],
++    child: _app(home(authStorage, repository, controller), scale),
++  );
++}
++
++typedef _Build = Future<Widget> Function(double scale);
++
++// Negative controls: text whose colours are known. If the contrast guideline
++// fails a line that is 4.5:1 or better by the tokens, the guideline's verdict
++// on rendered text is a measurement artefact, not a finding.
++Widget _control(Color fg, Color bg, double size, double scale) => _app(
++  Scaffold(
++    backgroundColor: bg,
++    body: Center(
++      child: Text(
++        'نص تجربة للتباين',
++        style: TextStyle(color: fg, fontSize: size),
++      ),
++    ),
++  ),
++  scale,
++);
++
++Map<String, _Build> _screens() => {
++  'control: textFaint 12.5 on canvas (4.5:1 by tokens)': (scale) async =>
++      _control(const Color(0xFF66726F), const Color(0xFFF2F4F3), 12.5, scale),
++  'control: textMuted 12.5 on canvas (6.4:1 by tokens)': (scale) async =>
++      _control(const Color(0xFF55625E), const Color(0xFFF2F4F3), 12.5, scale),
++  'control: ink 14.5 on paper (16:1 by tokens)': (scale) async =>
++      _control(const Color(0xFF13211F), const Color(0xFFFFFFFF), 14.5, scale),
++  'control: light-grey 12.5 on paper (about 2:1, a real failure)':
++      (scale) async =>
++          _control(const Color(0xFFABB1AF), const Color(0xFFFFFFFF), 12.5, scale),
++  'sign-in (LoginScreen)': (scale) async {
++    SharedPreferences.setMockInitialValues({});
++    final storage = AuthStorage(await SharedPreferences.getInstance());
++    final auth = AuthController(
++      AuthRepository(
++        androidSignInMethods(ApiClient(tokenProvider: storage.readAccessToken)),
++        storage,
++        FakeNativeAccounts(),
++      ),
++    );
++    return ChangeNotifierProvider<AuthController>.value(
++      value: auth,
++      child: _app(const LoginScreen(initialPhone: '777123456'), scale),
++    );
++  },
++  'register (RegisterScreen)': (scale) async {
++    SharedPreferences.setMockInitialValues({});
++    final storage = AuthStorage(await SharedPreferences.getInstance());
++    final auth = AuthController(
++      AuthRepository(
++        androidSignInMethods(ApiClient(tokenProvider: storage.readAccessToken)),
++        storage,
++        FakeNativeAccounts(),
++      ),
++    );
++    return ChangeNotifierProvider<AuthController>.value(
++      value: auth,
++      child: _app(const RegisterScreen(), scale),
++    );
++  },
++  'home (AarastDashboardView in PlanShellChrome)': (scale) async => _app(
++    PlanShellChrome(
++      activeIndex: 0,
++      onTabSelected: (_) {},
++      body: AarastDashboardView(
++        summary: _dashboardSummary(),
++        userName: 'العريس',
++        bottomPadding: 132,
++        now: DateTime(2026, 7, 4, 9),
++        onNotifications: () {},
++        onProfile: () {},
++        onOpenPlan: () {},
++        onOpenMoney: () {},
++        onOpenTasks: () {},
++        onOpenProviders: () {},
++        onOpenGuests: () {},
++        onOpenSharing: () {},
++        onOpenNextStep: () {},
++        onOpenImportantItem: (_) {},
++      ),
++    ),
++    scale,
++  ),
++  'money overview (MoneyOverviewScreen)': (scale) async =>
++      ChangeNotifierProvider<FinanceProvider>(
++        create: (_) => FinanceProvider(_FakeFinanceApi()),
++        child: _app(const MoneyOverviewScreen(weddingPlanId: _planId), scale),
++      ),
++  'money budget (MoneyBudgetScreen)': (scale) async =>
++      ChangeNotifierProvider<FinanceProvider>(
++        create: (_) => FinanceProvider(_FakeFinanceApi()),
++        child: _app(const MoneyBudgetScreen(weddingPlanId: _planId), scale),
++      ),
++  'guests (GuestListScreen)': (scale) async {
++    final l = await _local();
++    final api = GuestsApi(l.apiClient, offline: l.offline);
++    const planId = 'guest-plan-preview';
++    await api.createGuest(
++      weddingPlanId: planId,
++      name: 'محمد علي',
++      phone: '777123456',
++      side: 'GROOM',
++      status: 'CONFIRMED',
++      seatsCount: 3,
++      companionsCount: 2,
++    );
++    await api.createGuest(
++      weddingPlanId: planId,
++      name: 'ليلى سالم',
++      phone: '777654321',
++      side: 'BRIDE',
++      status: 'PENDING',
++      seatsCount: 1,
++    );
++    return MultiProvider(
++      providers: [
++        Provider<AuthStorage>.value(value: l.authStorage),
++        ChangeNotifierProvider<OfflineSyncService>.value(value: l.offline),
++        ChangeNotifierProvider<GuestsProvider>(
++          create: (_) => GuestsProvider(api),
++        ),
++      ],
++      child: _app(const GuestListScreen(weddingPlanId: planId), scale),
++    );
++  },
++  'tasks (TaskTimelineScreen)': (scale) async {
++    final l = await _local();
++    final provider = TaskTimelineProvider(
++      TaskTimelineApi(l.apiClient, offline: l.offline),
++    );
++    const planId = 'guest-plan-tasks';
++    final titles = [
++      'حجز القاعة وتأكيد الموعد مع صاحب القاعة قبل نهاية الشهر',
++      'شراء الذهب',
++      'اختيار المصور',
++      'تجهيز بطاقات الدعوة وطباعتها وتوزيعها على الأقارب والجيران',
++      'حجز السيارات',
++    ];
++    for (var i = 0; i < titles.length; i++) {
++      await provider.createTask(
++        weddingPlanId: planId,
++        title: titles[i],
++        dueDate: DateTime(2026, 7, 4).add(Duration(days: i * 9 - 3)),
++        taskCategory: 'GENERAL',
++      );
++    }
++    return MultiProvider(
++      providers: [
++        Provider<AuthStorage>.value(value: l.authStorage),
++        ChangeNotifierProvider<OfflineSyncService>.value(value: l.offline),
++        ChangeNotifierProvider<TaskTimelineProvider>.value(value: provider),
++      ],
++      child: _app(const TaskTimelineScreen(weddingPlanId: planId), scale),
++    );
++  },
++  'create task (CreateTaskScreen)': (scale) async {
++    final l = await _local();
++    return MultiProvider(
++      providers: [
++        Provider<AuthStorage>.value(value: l.authStorage),
++        ChangeNotifierProvider<TaskTimelineProvider>(
++          create: (_) => TaskTimelineProvider(
++            TaskTimelineApi(l.apiClient, offline: l.offline),
++          ),
++        ),
++      ],
++      child: _app(
++        const CreateTaskScreen(weddingPlanId: 'guest-plan-preview'),
++        scale,
++      ),
++    );
++  },
++  'more (MoreScreen)': (scale) async {
++    SharedPreferences.setMockInitialValues({});
++    final preferences = await SharedPreferences.getInstance();
++    final authStorage = AuthStorage(preferences);
++    final repository = _SignedInAuthRepository(authStorage);
++    final controller = AuthController(repository);
++    await controller.restoreSession();
++    final database = JsonLocalDatabase(preferences);
++    await database.initialize();
++    final offline = OfflineSyncService(
++      database: database,
++      apiClient: ApiClient(tokenProvider: () async => null),
++    );
++    await offline.refreshStatus();
++    return MultiProvider(
++      providers: [
++        Provider<AuthStorage>.value(value: authStorage),
++        Provider<AuthRepository>.value(value: repository),
++        Provider<GuestOnboardingStorage>.value(
++          value: GuestOnboardingStorage(preferences),
++        ),
++        ChangeNotifierProvider<AuthController>.value(value: controller),
++        ChangeNotifierProvider<OfflineSyncService>.value(value: offline),
++      ],
++      child: _app(const MoreScreen(), scale),
++    );
++  },
++  'settings (SettingsScreen, signed in)': (scale) =>
++      _signedIn(scale, (_, _, _) => const SettingsScreen()),
++  'support (SupportScreen)': (scale) async =>
++      _app(const SupportScreen(whatsAppOverride: '+999999999111'), scale),
++  'my plans (MyWeddingPlansScreen)': (scale) async {
++    SharedPreferences.setMockInitialValues({});
++    final provider = _FakePlansProvider([
++      WeddingPlan(
++        id: 'plan-1',
++        ownerUserId: 'user-1',
++        title: 'عرس العبسي',
++        city: 'صنعاء همدان',
++        weddingDate: DateTime(2026, 9, 1),
++        currency: 'YER',
++        status: 'ACTIVE',
++        createdAt: DateTime(2026, 1, 1),
++        updatedAt: DateTime(2026, 1, 1),
++      ),
++      WeddingPlan(
++        id: 'plan-2',
++        ownerUserId: 'user-1',
++        title: 'عرس أخي',
++        city: 'عدن',
++        currency: 'YER',
++        status: 'DRAFT',
++        createdAt: DateTime(2026, 6, 1),
++        updatedAt: DateTime(2026, 6, 1),
++      ),
++    ]);
++    final contexts = AccountContextController(
++      contextsApi: _PreviewContextsGateway([
++        accountContext(role: AccountContextRole.owner, planId: 'plan-1'),
++        accountContext(role: AccountContextRole.owner, planId: 'plan-2'),
++      ]),
++      authStorage: AuthStorage(await SharedPreferences.getInstance()),
++      setActiveWeddingPlan: (_) async {},
++    );
++    await contexts.refresh();
++    await contexts.select('plan:plan-1:owner');
++    return MultiProvider(
++      providers: [
++        ChangeNotifierProvider<WeddingPlansProvider>.value(value: provider),
++        ChangeNotifierProvider<AccountContextController>.value(
++          value: contexts,
++        ),
++      ],
++      child: _app(const MyWeddingPlansScreen(), scale),
++    );
++  },
++};
++
++void main() {
++  // A11Y_FONTS=0 keeps the test font (solid blocks, exact colours); the
++  // default loads the app's own fonts (anti-aliased glyph edges).
++  if (const String.fromEnvironment('A11Y_FONTS', defaultValue: '1') == '1') {
++    setUpAll(loadPreviewAppFonts);
++  }
++  setUpAll(() => pinAppClock(DateTime(2026, 7, 4, 9)));
++  tearDownAll(resetAppClock);
++
++  final scale = double.parse(_scaleSpec);
++  final sizes = _sizesSpec.split(',').map((s) {
++    final parts = s.split('x');
++    return Size(double.parse(parts[0]), double.parse(parts[1]));
++  }).toList();
++
++  for (final size in sizes) {
++    final tag =
++        '${size.width.toInt()}x${size.height.toInt()}@$scale'
++        '${const String.fromEnvironment('A11Y_FONTS', defaultValue: '1') == '1' ? '' : '-ahem'}'
++        '${_bride ? '-bride' : ''}';
++    for (final entry in _screens().entries) {
++      testWidgets('probe $tag ${entry.key}', (tester) async {
++        final app = await entry.value(scale);
++        await _probe(tester, tag, entry.key, size, app);
++      });
++    }
++  }
++}
++
++class _PreviewContextsGateway implements AccountContextsGateway {
++  const _PreviewContextsGateway(this.contexts);
++
++  final List<AccountContext> contexts;
++
++  @override
++  Future<List<AccountContext>> listContexts() async => contexts;
++
++  @override
++  Future<AccountContext> validateContext(String contextKey) async =>
++      contexts.firstWhere((context) => context.contextKey == contextKey);
++}
++
++class _FakePlansProvider extends WeddingPlansProvider {
++  _FakePlansProvider(this._plans)
++    : _active = _plans.isEmpty
++          ? null
++          : ActiveWeddingPlan.fromWeddingPlan(_plans.first),
++      super(WeddingPlansApi(ApiClient(tokenProvider: () async => null)));
++
++  final List<WeddingPlan> _plans;
++  final ActiveWeddingPlan? _active;
++
++  @override
++  List<WeddingPlan> get plans => _plans;
++
++  @override
++  ActiveWeddingPlan? get activePlan => _active;
++
++  @override
++  bool get isLoading => false;
++
++  @override
++  String? get errorMessage => null;
++
++  @override
++  Future<void> loadMyWeddingPlans() async {}
++
++  @override
++  Future<void> loadActiveWeddingPlan() async {}
++}
++
++class _FakeFinanceApi extends FinanceApi {
++  _FakeFinanceApi() : super(ApiClient(tokenProvider: () async => null));
++
++  @override
++  Future<MoneySummary> getMoneySummary(String planId) async {
++    return MoneySummary(
++      planId: planId,
++      currency: 'YER',
++      budget: const MoneyBudgetSummary(
++        total: '10000000',
++        allocated: '3500000',
++        unallocated: '6500000',
++        confirmedCost: '2600000',
++        // The server's wedding figures and whose money paid (D59).
++        paid: '1500000',
++        paidByOwner: '1500000',
++        outstanding: '1100000',
++        count: 3,
++        remaining: '7400000',
++      ),
++      costs: const MoneyCostsSummary(
++        total: '2600000',
++        paid: '1500000',
++        paidByOwner: '1500000',
++        outstanding: '1100000',
++        count: 3,
++      ),
++      paymentSchedules: const MoneySchedulesSummary(
++        totalCount: 1,
++        overdueCount: 1,
++      ),
++      categories: const [
++        MoneyCategorySummary(
++          categoryId: 'category-1',
++          name: 'القاعة',
++          allocatedAmount: '2000000',
++          confirmedCost: '1500000',
++          paid: '1000000',
++          outstanding: '500000',
++          remainingAllocation: '500000',
++          costsCount: 1,
++        ),
++        MoneyCategorySummary(
++          categoryId: 'category-2',
++          name: 'التصوير',
++          allocatedAmount: '800000',
++          confirmedCost: '600000',
++          paid: '0',
++          outstanding: '600000',
++          remainingAllocation: '200000',
++          costsCount: 1,
++        ),
++        MoneyCategorySummary(
++          categoryId: 'category-3',
++          name: 'الملابس',
++          allocatedAmount: '700000',
++          confirmedCost: '500000',
++          paid: '500000',
++          outstanding: '0',
++          remainingAllocation: '200000',
++          costsCount: 1,
++        ),
++      ],
++    );
++  }
++
++  @override
++  Future<FinancePage<WeddingCost>> getCosts(
++    String planId, {
++    int page = 1,
++    int limit = 30,
++    String? status,
++    String? categoryId,
++    String? search,
++    String? payer,
++  }) async => FinancePage(
++    items: [
++      WeddingCost(
++        id: 'cost-1',
++        weddingPlanId: _planId,
++        budgetCategoryId: 'category-1',
++        title: 'حجز صالة الأفراح',
++        totalAmount: '1500000',
++        paidAmount: '1000000',
++        remainingAmount: '500000',
++        status: 'PARTIALLY_PAID',
++        createdAt: _now,
++        updatedAt: _now,
++      ),
++      WeddingCost(
++        id: 'cost-2',
++        weddingPlanId: _planId,
++        budgetCategoryId: 'category-2',
++        title: 'باقة التصوير الذهبية',
++        totalAmount: '600000',
++        paidAmount: '0',
++        remainingAmount: '600000',
++        status: 'OPEN',
++        providerId: 'provider-1',
++        createdAt: _now,
++        updatedAt: _now,
++      ),
++      WeddingCost(
++        id: 'cost-3',
++        weddingPlanId: _planId,
++        budgetCategoryId: 'category-3',
++        title: 'بدلة العريس',
++        totalAmount: '500000',
++        paidAmount: '500000',
++        remainingAmount: '0',
++        status: 'PAID',
++        createdAt: _now,
++        updatedAt: _now,
++      ),
++    ],
++    page: page,
++    pageSize: limit,
++    total: 3,
++    totalPages: 1,
++  );
++
++  @override
++  Future<FinancePage<CostPayment>> getPlanPayments(
++    String planId, {
++    int page = 1,
++    int limit = 30,
++  }) async => FinancePage(
++    items: [
++      CostPayment(
++        id: 'payment-1',
++        costId: 'cost-1',
++        amount: '1000000',
++        paidAt: _now.subtract(const Duration(days: 3)),
++        costTitle: 'حجز صالة الأفراح',
++      ),
++      CostPayment(
++        id: 'payment-2',
++        costId: 'cost-3',
++        amount: '500000',
++        paidAt: _now.subtract(const Duration(days: 7)),
++        costTitle: 'بدلة العريس',
++      ),
++    ],
++    page: page,
++    pageSize: limit,
++    total: 2,
++    totalPages: 1,
++  );
++
++  @override
++  Future<List<PaymentSchedule>> getDuePaymentSchedules(String planId) async => [
++    PaymentSchedule(
++      id: 'schedule-1',
++      costId: 'cost-1',
++      amount: '500000',
++      dueDate: _now.add(const Duration(days: 2)),
++      status: 'PENDING',
++      costTitle: 'حجز صالة الأفراح',
++    ),
++  ];
++}
++
++class _FakeSettingsApi extends SettingsApi {
++  _FakeSettingsApi() : super(ApiClient(tokenProvider: () async => null));
++
++  /// The server's own answer, kept by the backend's reminder-schedule test.
++  @override
++  Future<NotificationSchedule> getNotificationSchedule() async {
++    return NotificationSchedule.fromResponse(
++      jsonDecode(
++        File('test/fixtures/reminder_schedule.json').readAsStringSync(),
++      ),
++    );
++  }
++
++  @override
++  Future<NotificationSchedule?> cachedNotificationSchedule() async => null;
++
++  @override
++  Future<UserSettings> getSettings() async {
++    return UserSettings(
++      id: 'settings-1',
++      userId: 'user-1',
++      pushEnabled: false,
++      whatsappEnabled: false,
++      emailEnabled: false,
++      smsEnabled: false,
++      taskRemindersEnabled: true,
++      paymentRemindersEnabled: true,
++      providerMessagesEnabled: true,
++      bookingRemindersEnabled: true,
++      channelCapabilities: const NotificationChannelCapabilities(
++        inApp: NotificationChannelCapability(
++          supported: true,
++          configurable: false,
++          enabled: true,
++        ),
++        push: NotificationChannelCapability(
++          supported: true,
++          configurable: false,
++          enabled: false,
++        ),
++        sms: NotificationChannelCapability(
++          supported: false,
++          configurable: false,
++          enabled: false,
++        ),
++        whatsapp: NotificationChannelCapability(
++          supported: false,
++          configurable: false,
++          enabled: false,
++        ),
++        email: NotificationChannelCapability(
++          supported: false,
++          configurable: false,
++          enabled: false,
++        ),
++      ),
++      createdAt: DateTime(2026),
++      updatedAt: DateTime(2026),
++    );
++  }
++
++  @override
++  Future<UserSettings> updateSettings(UserSettings settings) async => settings;
++}
++
++class _SignedInAuthRepository extends AuthRepository {
++  _SignedInAuthRepository(AuthStorage storage)
++    : super(
++        ApiClient(tokenProvider: () async => 'settings-test-token'),
++        storage,
++      );
++
++  static const user = SafeUser(
++    id: 'user-1',
++    name: 'مستخدم الإعدادات',
++    phone: '+999999999000',
++    role: 'USER',
++    status: 'ACTIVE',
++  );
++
++  @override
++  Future<String?> readAccessToken() async => 'settings-test-token';
++
++  @override
++  SafeUser? readCachedUser() => user;
++
++  @override
++  Future<SafeUser> me() async => user;
++}
+diff --git a/mobile/test/route_contracts_probe_test.dart b/mobile/test/route_contracts_probe_test.dart
+new file mode 100644
+index 00000000..88c17069
+--- /dev/null
++++ b/mobile/test/route_contracts_probe_test.dart
+@@ -0,0 +1,28 @@
++// Task 13e probe (throwaway worktree only): for every GoRoute path of the
++// app, prints the screen contract the app resolves it to and the access the
++// plan shell asks for. Used to check the node ports in inventory.mjs.
++// The path list comes from --dart-define=ROUTE_PATHS_FILE=<file, one per line>.
++import 'dart:io';
++
++import 'package:aarast_mobile/core/experience_v3/aarast_v3_adaptive.dart';
++import 'package:aarast_mobile/core/routing/app_router.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++const _file = String.fromEnvironment('ROUTE_PATHS_FILE');
++
++void main() {
++  test('print contract and access per route', () {
++    final paths = File(_file)
++        .readAsLinesSync()
++        .where((l) => l.trim().isNotEmpty)
++        .toList();
++    for (final raw in paths) {
++      final concrete = raw.replaceAllMapped(RegExp(r':\w+'), (_) => 'x1');
++      final contract = AarastV3ScreenCatalog.resolve(concrete);
++      final access = weddingPlanRouteAccessForPath(concrete);
++      // ignore: avoid_print
++      print('ROUTE|$raw|${contract.id}|${access.name}');
++    }
++    expect(paths, isNotEmpty);
++  });
++}

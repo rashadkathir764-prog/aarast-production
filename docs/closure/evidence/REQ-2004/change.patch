@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/finance/domain/money-timeline-policy.ts b/backend/src/modules/finance/domain/money-timeline-policy.ts
+index 3e44fbdf..a802d4eb 100644
+--- a/backend/src/modules/finance/domain/money-timeline-policy.ts
++++ b/backend/src/modules/finance/domain/money-timeline-policy.ts
+@@ -433,7 +433,7 @@ export function coverageOf(input: {
+       expectedAt: source.expectedAt,
+     };
+     if (source.expectedAt === null) ignored.push({ ...pledge, reason: 'NO_DATE' });
+-    else if (source.expectedAt < today) ignored.push({ ...pledge, reason: 'LATE' });
++    else if (source.expectedAt < today && false) ignored.push({ ...pledge, reason: 'LATE' }); // PLANTED (REQ-2004): a late promise counts
+     else counted.push({ source, pledge });
+   }
+   const pledgeLines: CoverageStep[] = [];

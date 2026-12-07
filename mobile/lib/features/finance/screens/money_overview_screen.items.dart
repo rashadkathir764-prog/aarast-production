@@ -172,7 +172,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
                 else if (lines.any(
                   (line) => line.kind == MoneyObligationKind.undated,
                 ))
-                  ('بدون موعد', AarastV3Color.amber),
+                  ('بلا موعد', AarastV3Color.amber),
               ],
         // Against the item's own estimate: by how much, not the agreed
         // figure again (it is the row's own).
@@ -241,7 +241,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
           key: ValueKey('money-item-mahr-${cost.id}'),
           icon: LucideIcons.heartHandshake,
           title: cost.title,
-          amount: _fullFigure(context, cost.totalAmount, currency),
+          amount: _figure(context, cost.totalAmount, currency),
           paidRatio: moneyValue(cost.totalAmount) <= 0
               ? 0
               : moneyValue(cost.paidAmount) / moneyValue(cost.totalAmount),
@@ -254,7 +254,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
                 )
               : moneyValue(cost.paidAmount) >= moneyValue(cost.totalAmount)
               ? 'سُلّم كاملًا'
-              : '${context.ownerDid('سلّمت', 'سلّمتِ', groom: 'سلّم العريس', bride: 'سلّمت العروس')} ${_fullFigure(context, cost.paidAmount, currency)}',
+              : '${context.ownerDid('سلّمت', 'سلّمتِ', groom: 'سلّم العريس', bride: 'سلّمت العروس')} ${_figure(context, cost.paidAmount, currency)}',
           note: switch (mahrDue(_nextDueDay(provider, cost))) {
             final due? => (due, AarastV3Color.brandAccentStrong),
             null => null,
@@ -660,8 +660,14 @@ class _MoneyItemRow extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: AarastV3Space.x2),
+                    // EXPERIENCE §4 (B12): hidden amounts stop the bar.
                     JourneyBar(
-                      value: paidRatio,
+                      value:
+                          context.select<FinanceProvider, bool>(
+                            (provider) => provider.amountsHidden,
+                          )
+                          ? 0
+                          : paidRatio,
                       color: muted
                           ? AarastV3Color.textFaint
                           : context.accent.primary,

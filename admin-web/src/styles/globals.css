@@ -17,69 +17,18 @@
 }
 
 :root {
-  /* Modern semantic contract. New and migrated components use these roles.
-     The brand roles are the app's identity (V1 checklist 5.6): its primary
-     burgundy #800020, not a second palette. */
-  --canvas: #f6f7fb;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --surface-muted: #eff1f6;
-  --text-primary: #171922;
-  --text-secondary: #5f6472;
-  --text-disabled: #9196a3;
-  --border: #dde1ea;
-  --border-strong: #aeb5c2;
+  /* The page's base, on the desk's one palette (desk.css, D180 and D187).
+     The cool greys, the gold focus and the old burgundies that were here
+     coloured the inputs and the pager outside the identity; they are gone. */
   --brand: #800020;
-  --brand-muted: #f9ecef;
-  --focus: #a3123a;
-  --success: #16794a;
-  --warning: #9a5b0a;
-  --danger: #b4232f;
-  --info: #245ea8;
-  --success-muted: #e9f7ef;
-  --warning-muted: #fff4d6;
-  --danger-muted: #fdecee;
-  --info-muted: #eaf2ff;
-  --radius-control: 12px;
-  --radius-surface: 16px;
-  --radius-overlay: 20px;
-  --shadow-overlay: 0 12px 32px rgba(23, 25, 34, 0.16);
-
-  /* Transitional legacy palette. Do not use in new components. */
-  --color-burgundy-950: #250614;
-  --color-burgundy-900: #4a071f;
-  --color-burgundy-800: #6f0b31;
-  --color-burgundy-700: #8f1644;
-  --color-gold-600: #a97722;
-  --color-gold-500: #c79b3f;
-  --color-gold-200: #f0dfb4;
-  --color-pearl-50: #fffaf3;
-  --color-pearl-100: #f8efe3;
-  --color-surface: rgba(255, 253, 248, 0.92);
-  --color-text: #24141b;
-  --color-muted: #75646d;
-  --color-line: rgba(76, 13, 35, 0.12);
-  --color-success: #2d8a5d;
-  --color-warning: #b77918;
-  --color-danger: #bd3d45;
-  --color-info: #386f93;
-  --shadow-soft: 0 8px 24px rgba(58, 8, 27, 0.06);
-  --shadow-card: 0 12px 36px rgba(58, 8, 27, 0.1);
-  --shadow-gold: 0 10px 24px rgba(199, 155, 63, 0.2);
-  --space-1: 4px;
-  --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
   --radius-xs: 6px;
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
   --radius-pill: 999px;
   --font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
-  color: var(--text-primary);
-  background: var(--canvas);
+  color: var(--d-ink);
+  background: var(--d-bg);
   font-family: var(--font-family);
 }
 
@@ -102,7 +51,7 @@ body {
   /* `clip`, not `hidden`: `hidden` would make body a scroll box of its own,
      and the desk's side menu would stick to it, not to the window. */
   overflow-x: clip;
-  background: var(--canvas);
+  background: var(--d-bg);
 }
 
 #root {
@@ -146,10 +95,11 @@ select,
 textarea {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--color-line);
+  /* A field's edge is 3:1 (WCAG 1.4.11), as on the phone (fieldEdge). */
+  border: 1px solid var(--d-field-edge);
   border-radius: var(--radius-sm);
-  background: rgba(255, 253, 248, 0.95);
-  color: var(--color-text);
+  background: var(--d-surface);
+  color: var(--d-ink);
   padding: 11px 12px;
   outline: none;
   transition:
@@ -165,9 +115,9 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--color-gold-500);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(199, 155, 63, 0.16);
+  border-color: var(--d-brand);
+  background: var(--d-surface);
+  box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.14);
 }
 
 table {
@@ -178,17 +128,17 @@ table {
 th,
 td {
   padding: 12px 13px;
-  border-bottom: 1px solid rgba(74, 7, 31, 0.08);
-  color: var(--color-text);
+  border-bottom: 1px solid var(--d-line);
+  color: var(--d-ink);
   text-align: right;
   vertical-align: middle;
   font-size: 13px;
 }
 
 th {
-  background: rgba(111, 11, 49, 0.045);
-  color: var(--color-burgundy-950);
-  font-weight: 900;
+  background: var(--d-bg);
+  color: var(--d-ink);
+  font-weight: 700;
 }
 
 tr:last-child td {
@@ -200,7 +150,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: rgba(199, 155, 63, 0.07);
+  background: var(--d-bg);
 }
 
 .pagination {
@@ -214,9 +164,9 @@ tbody tr:hover {
 }
 
 .pagination__summary {
-  color: var(--color-muted);
+  color: var(--d-muted);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .pagination__controls {
@@ -230,30 +180,30 @@ tbody tr:hover {
   min-width: 38px;
   min-height: 38px;
   padding: 0 11px;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--d-line);
   border-radius: var(--radius-xs);
-  background: rgba(255, 253, 248, 0.94);
-  color: var(--color-burgundy-900);
+  background: var(--d-surface);
+  color: var(--d-dark);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .pagination__controls button:hover:not(:disabled),
 .pagination__controls button:focus-visible {
-  border-color: var(--color-gold-500);
-  box-shadow: 0 0 0 3px rgba(199, 155, 63, 0.14);
+  border-color: var(--d-brand);
+  box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.14);
   outline: none;
 }
 
 .pagination__controls button[aria-current='page'] {
-  border-color: var(--color-burgundy-800);
-  background: var(--color-burgundy-800);
+  border-color: var(--d-brand);
+  background: var(--d-brand);
   color: white;
 }
 
 .pagination__ellipsis {
   min-width: 22px;
-  color: var(--color-muted);
+  color: var(--d-muted);
   text-align: center;
   font-weight: 900;
 }
@@ -306,9 +256,9 @@ tbody tr:hover {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(111, 11, 49, 0.2);
+  background: rgba(128, 0, 32, 0.2);
   border-radius: var(--radius-pill);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(111, 11, 49, 0.4);
+  background: rgba(128, 0, 32, 0.4);
 }

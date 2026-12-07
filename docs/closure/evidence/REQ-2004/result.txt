@@ -1,0 +1,6 @@
+1. base (clean worktree): tests 32, pass 32, fail 0.
+2. planted: tests 32, pass 31, fail 1, exit 1
+   ✖ D103: a pledge with no day, or one whose day passed, is not counted
+3. restored: tests 32, pass 32, fail 0. Worktree clean again except the untracked probe file.
+
+So the test guards the rule «يزيد الموعود فقط إن كان له يوم لم يفت» (D103).

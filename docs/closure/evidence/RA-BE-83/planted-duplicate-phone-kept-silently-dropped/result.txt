@@ -1,0 +1,27 @@
+== with the planted fault (2026-11-30)
+-- failed checks:
+FAIL - import takes every guest
+FAIL - two guests on one number: the second is kept, its number noted
+FAIL - the refused save changed nothing in the account
+-- tail:
+[32m[Nest] 47188  - [39m11/30/2026, 9:46:26 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mGET /api/v1/wedding-plans/:weddingPlanId/tasks 200 12.6ms reqId=1cd6c535-49c8-4b0e-8b3f-e3d8221027fe[39m
+PASS - RA-MO-56: an imported task keeps who it is on
+[32m[Nest] 47188  - [39m11/30/2026, 9:46:28 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mPOST /api/v1/onboarding/import-local 201 1844.6ms reqId=b44940c2-8bf3-4f4c-a9a1-e19b1e3391f4[39m
+PASS - RA-BE-113: a phone plan at every cap is saved (1.8s, HTTP 201)
+
+Overall Result: FAIL
+Checks: 59 passed, 3 failed
+ERROR - node.exe exited with 1.
+rc=1
+== after reverting the fault (git checkout -- backend/src/wedding-plans/wedding-plans.service.ts)
+-- failed checks:
+-- tail:
+PASS - D103: the coverage reads the imported money
+[32m[Nest] 46544  - [39m11/30/2026, 9:46:57 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mGET /api/v1/wedding-plans/:weddingPlanId/tasks 200 11.1ms reqId=d69fd75b-f204-48b8-b6f7-d76399d4777d[39m
+PASS - RA-MO-56: an imported task keeps who it is on
+[32m[Nest] 46544  - [39m11/30/2026, 9:46:59 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mPOST /api/v1/onboarding/import-local 201 1809.1ms reqId=bfe66d85-8496-467b-a7e5-a0b9e54ab411[39m
+PASS - RA-BE-113: a phone plan at every cap is saved (1.8s, HTTP 201)
+
+Overall Result: PASS
+Checks: 62 passed, 0 failed
+rc=0

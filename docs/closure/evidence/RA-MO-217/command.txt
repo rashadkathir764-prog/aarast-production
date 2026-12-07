@@ -1,0 +1,5 @@
+Base: 05b3ca83c971e92d7b63d78769df9ad6a2433d62. Production: a3e6fe82d. Date: 2026-11-30.
+All commands ran in a detached throwaway worktree of the base, under mobile/.
+
+[1] probe file test/probe_ra_mo_217_test.dart (new, in change.patch; it answers the flutter_contacts channel with three contacts, two of them nameless): flutter test --no-pub -r expanded test/probe_ra_mo_217_test.dart -> passes on the base (only the named contact is listed).
+[2] planted fault (change.patch: a nameless contact is listed): fails.

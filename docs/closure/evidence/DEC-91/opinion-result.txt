@@ -1,0 +1,22 @@
++ C=05b3ca83c
++ git show 05b3ca83c:backend/src/modules/finance/domain/wedding-cost-aggregate.ts
++ grep -n ''
++ sed -n 36,45p
+36:  // D112 (Q-3): what is left is said with the refusal. A payment kept on a
+37:  // phone without a connection meets it when someone else paid meanwhile;
+38:  // the amount is never cut to fit, its owner reads what is left and
+39:  // records what was really paid.
+40:  return remaining.gt(0)
+41:    ? {
+42:        ...violation,
+43:        userMessage: `${violation.userMessage} الباقي عليه ${amountWords(remaining)}.`,
+44:      }
+45:    : violation;
++ git show 05b3ca83c:mobile/lib/core/offline/offline_status_widgets.dart
++ grep -n ''
++ sed -n '599,601p;614p;621p'
+599:      subtitle: change.reason != null ? '${change.reason} · $when' : when,
+600:      // The reason is why it was refused: read whole, never cut at a line.
+601:      subtitleMaxLines: change.reason != null ? 3 : 1,
+614:                          label: ReaderVoice.say('افتحه', 'افتحيه'),
+621:                          label: ReaderVoice.say('احذفه', 'احذفيه'),

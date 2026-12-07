@@ -1,0 +1,14 @@
+✔ counts characters as the phone does (0.4691ms)
+✔ takes as many characters as the phone allows, marks and emoji included (1.2962ms)
+✔ still stops a character padded past any real one (0.1518ms)
+✔ a budget item name with marks, at the phone limit, is taken (0.9561ms)
+✔ RA-BE-78: an event's text counts as the phone's event sheet does (0.3775ms)
+✔ an offer's line counts as the phone does (0.4769ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1915.0259

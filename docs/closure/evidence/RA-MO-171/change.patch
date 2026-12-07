@@ -1,0 +1,14 @@
+diff --git a/mobile/lib/features/finance/models/money_summary.dart b/mobile/lib/features/finance/models/money_summary.dart
+index 01f2535e8..964992ec9 100644
+--- a/mobile/lib/features/finance/models/money_summary.dart
++++ b/mobile/lib/features/finance/models/money_summary.dart
+@@ -316,7 +316,8 @@ class MoneyFundingSummary {
+   /// server's last copy, without a source added since, and the head said
+   /// one figure while its section said another. «معك» is what came in less
+   /// what left (D104), never below zero.
+-  ({num received, num cash}) headOn(num? listedReceived) {
++  ({num received, num cash}) headOn(num? listedReceivedIgnored) {
++    final num? listedReceived = null;
+     if (listedReceived == null) {
+       return (received: moneyValue(received), cash: moneyValue(availableCash));
+     }

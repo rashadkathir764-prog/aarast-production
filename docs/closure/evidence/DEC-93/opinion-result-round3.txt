@@ -1,0 +1,73 @@
++ C=05b3ca83c
++ git show 05b3ca83c:backend/src/notifications/notifications.service.ts
++ grep -n ''
++ sed -n 1139,1144p
+1139:        // Plan-level reminders: over-budget categories, loan repayments and
+1140:        // promised money (finance's rows, owner only), and the wedding
+1141:        // countdown. RA-BE-188: promised money is reminded the day before
+1142:        // and on the day, so it is read up to the end of tomorrow; like the
+1143:        // money left to pay (G15), the money left to arrive outlives the
+1144:        // wedding.
++ git show 05b3ca83c:backend/src/modules/finance/domain/funding-policy.ts
++ grep -n ''
++ sed -n 97,107p
+97:export function expectedFundingReminder(
+98:  expectedAt: Date,
+99:  today: Date,
+100:): ExpectedFundingReminder | null {
+101:  const days = Math.floor(
+102:    (expectedAt.getTime() - today.getTime()) / (24 * 60 * 60 * 1000),
+103:  );
+104:  if (days === 1) return 'DAY_BEFORE';
+105:  if (days === 0) return 'ON_THE_DAY';
+106:  return null;
+107:}
++ git show 05b3ca83c:docs/project/DECISIONS.md
++ sed -n 116p
++ grep -o '(Q-26)[^.]*\.'
+(Q-26) باقي مهر موعود «ما بيوصل» يبقى مستحقًا ويُعلَّم «ما وصل».
++ git show 05b3ca83c:mobile/lib/features/finance/screens/funding_sources_screen.dart
++ grep -n ''
++ sed -n 478,510p
+478:      case PledgeAnswer.notYet:
+479:        return;
+480:      case PledgeAnswer.edit:
+481:        await _openSourceSheet(source: source);
+482:        return;
+483:      case PledgeAnswer.arrived:
+484:        ok = await funding.update(
+485:          source,
+486:          kind: source.kind,
+487:          sourceName: source.sourceName,
+488:          amount: source.amount,
+489:          status: FundingStatus.received,
+490:          sourcePhone: source.sourcePhone,
+491:          note: source.note,
+492:          expectedAt: source.expectedAt,
+493:        );
+494:      case PledgeAnswer.notComing:
+495:        // D112 (Q-26): the rest of the mahr stays owed and loses its day
+496:        // (it then counts in no day's cover). Deleting it shrank the mahr
+497:        // to what had been received and the app celebrated it as complete
+498:        // (RA-MO-165).
+499:        ok = source.isMahr
+500:            ? await funding.update(
+501:                source,
+502:                kind: source.kind,
+503:                sourceName: source.sourceName,
+504:                amount: source.amount,
+505:                status: FundingStatus.pledged,
+506:                sourcePhone: source.sourcePhone,
+507:                note: source.note,
+508:                expectedAt: null,
+509:              )
+510:            : await funding.delete(source);
++ git show 05b3ca83c:backend/src/money/funding-sources.service.ts
++ grep -n ''
++ sed -n 303,308p
+303:      // G15: marking a repayment paid or unpaid is settling the debt, which
+304:      // an archived plan still allows; changing it is not.
+305:      {
+306:        settlement:
+307:          dto.amount === undefined && dto.dueDate === undefined && dto.note === undefined,
+308:      },

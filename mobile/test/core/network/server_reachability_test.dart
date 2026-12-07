@@ -185,6 +185,33 @@ void main() {
       expect(notified, 1);
     });
 
+    // 2026-12-05: a request that left before the server's last answer
+    // fails on its own; one that left after it measures the server.
+    test('a failure counts only when nothing answered since it left', () {
+      final reachability = ServerReachability();
+      final early = RequestOptions(path: '/api/v1/early');
+      reachability.noteSent(early);
+      reachability.noteReached();
+      reachability.observe(
+        DioException(
+          requestOptions: early,
+          type: DioExceptionType.receiveTimeout,
+        ),
+      );
+      expect(reachability.reachable, isTrue);
+      expect(reachability.lastFailure?.path, '/api/v1/early');
+
+      final after = RequestOptions(path: '/api/v1/after');
+      reachability.noteSent(after);
+      reachability.observe(
+        DioException(
+          requestOptions: after,
+          type: DioExceptionType.receiveTimeout,
+        ),
+      );
+      expect(reachability.reachable, isFalse);
+    });
+
     test('a cancelled request changes nothing', () {
       final reachability = ServerReachability();
       reachability.observe(_dio(DioExceptionType.cancel));

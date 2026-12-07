@@ -1,0 +1,12 @@
+diff --git a/mobile/lib/features/finance/data/finance_api.costs.dart b/mobile/lib/features/finance/data/finance_api.costs.dart
+index c29f4143e..a89b22256 100644
+--- a/mobile/lib/features/finance/data/finance_api.costs.dart
++++ b/mobile/lib/features/finance/data/finance_api.costs.dart
+@@ -521,3 +521,7 @@ mixin _FinanceCostsApi on _FinanceApiCore {
+     }
+   }
+ }
++
++void plantedFault27(dynamic apiClient) {
++  apiClient.dio.get('/x');
++}

@@ -1,0 +1,23 @@
+== guest-rsvp
+ℹ tests 38
+ℹ pass 38
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)
+
+== notification-logic
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)
+
+== deploy/public-site/rsvp-page.test.mjs
+ℹ tests 23
+ℹ pass 23
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)

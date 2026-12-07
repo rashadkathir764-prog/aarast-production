@@ -1,0 +1,16 @@
+# ARCH-06 read-only measurement, base 05b3ca83c, date 2026-11-30, repo /d/projects/aarast (git reads of 05b3ca83c only)
+
+$ git show 05b3ca83c:backend/src/marketplace/marketplace.service.ts | grep -n 'listActiveCities(this.prisma)'
+128:    const cities = await this.catalog.listActiveCities(this.prisma);
+
+$ git show 05b3ca83c:backend/src/modules/catalog/public/catalog-read.port.ts | grep -n 'listActiveCities'
+42:  listActiveCities(client: Prisma.TransactionClient): Promise<City[]>;
+
+$ git grep -n -E '(\(|,)\s*this\.prisma\s*(\)|,)|^\s*this\.prisma,\s*$|^\s*this\.prisma\s*$' 05b3ca83c -- backend/src | grep -v '/infrastructure/\|backend/src/platform/' | wc -l  # call arguments that pass this.prisma outside owner infrastructure and platform
+431
+
+$ git grep -l PrismaService 05b3ca83c -- backend/src | grep -v '/infrastructure/\|backend/src/platform/\|\.module\.ts$' | wc -l  # files outside infrastructure/platform that inject PrismaService
+58
+
+$ grep -n 'Port methods without' docs/closure/sources/2026-08-04-modular-monolith-architecture-design.txt
+189:  explicit trailing `tx: Tx` parameter. Port methods without `tx` open their

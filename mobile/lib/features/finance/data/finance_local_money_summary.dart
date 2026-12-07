@@ -53,16 +53,26 @@ Future<MoneySummary> localPlanMoneySummary(
     _ => plan?.budgetIncludesMahr == true,
   };
   final rawCategories = await rows(OfflineTables.cachedBudgetCategories);
-  final costs = (costRows ?? await rows(OfflineTables.cachedCosts))
+  final allCosts = costRows ?? await rows(OfflineTables.cachedCosts);
+  final costs = allCosts
       .where((cost) => cost['status']?.toString() != 'CANCELLED')
+      .toList();
+  // MODEL R1: a cancelled agreement counts only in what was paid on it.
+  final cancelledCosts = allCosts
+      .where((cost) => cost['status']?.toString() == 'CANCELLED')
       .toList();
   final activeCostIds = costs
       .map((cost) => cost['id']?.toString())
       .whereType<String>()
       .toSet();
-  final payments = (await rows(
-    OfflineTables.cachedCostPayments,
-  )).where((payment) => activeCostIds.contains(payment['costId']?.toString()));
+  final cancelledCostIds = cancelledCosts
+      .map((cost) => cost['id']?.toString())
+      .whereType<String>()
+      .toSet();
+  final allPayments = await rows(OfflineTables.cachedCostPayments);
+  final payments = allPayments.where(
+    (payment) => activeCostIds.contains(payment['costId']?.toString()),
+  );
   final schedules =
       (scheduleRows ?? await rows(OfflineTables.cachedPaymentSchedules))
           .where(
@@ -80,9 +90,16 @@ Future<MoneySummary> localPlanMoneySummary(
     persona: persona,
     totalBudget: totalBudget,
     budgetIncludesMahr: budgetIncludesMahr,
+    weddingDate: plan?.weddingDate,
     categories: rawCategories,
     costs: costs,
+    cancelledCosts: cancelledCosts,
     paidByCost: paidByCost,
+    cancelledPaidByCost: localNetPaidByCost(
+      allPayments.where(
+        (payment) => cancelledCostIds.contains(payment['costId']?.toString()),
+      ),
+    ),
     payments: payments,
     schedules: schedules,
     sources: await rows(OfflineTables.cachedFundingSources),
@@ -129,6 +146,9 @@ Future<MoneySummary> localPlanMoneySummary(
       expectedCost: planItems[id]?['expectedCost']?.toString(),
       estimateLeft: planItems[id]?['estimateLeft']?.toString(),
       costKnown: planItems[id]?['costKnown'] as bool?,
+      // D72: the owner's answer, served with its item as the server does.
+      suggestion: _answerOf(raw),
+      suggestionHidden: _answerHides(raw, appNow()),
     );
   }).toList();
 
@@ -140,14 +160,15 @@ Future<MoneySummary> localPlanMoneySummary(
   final coverage = MoneyCoverage.fromJson(answer['coverage']);
   final warnings = <MoneyWarning>[
     // D105: by the expected cost (agreements and the estimates they have
-    // not settled), as the server warns; D114: the mahr's with it when it
-    // counts inside the budget.
-    if (totalBudget != null && FinanceMoneyRules.value(expected.budgetLeft) < 0)
+    // not settled), as the server warns; D170 (MODEL R4): against the prep
+    // budget, never with the mahr.
+    if (expected.prepLeft != null &&
+        FinanceMoneyRules.value(expected.prepLeft) < 0)
       MoneyWarning(
         type: 'BUDGET_EXCEEDED',
         severity: 'DANGER',
         amount: FinanceMoneyRules.asMoney(
-          -FinanceMoneyRules.value(expected.budgetLeft),
+          -FinanceMoneyRules.value(expected.prepLeft),
         ),
       ),
     for (final category in categorySummaries)
@@ -184,34 +205,16 @@ Future<MoneySummary> localPlanMoneySummary(
       ),
   ];
 
-  // Every agreement, the mahr's included (the draft mahr's too, as the
-  // account makes it), from the same rows the plan's answers read.
-  final allCosts = [
-    for (final cost in planInput['costs'] as List)
-      Map<String, dynamic>.from(cost as Map),
-  ];
-  num sumOf(Iterable<Map<String, dynamic>> rows, String key) =>
-      rows.fold<num>(0, (sum, row) => sum + FinanceMoneyRules.value(row[key]));
-  final costTotal = sumOf(allCosts, 'totalAmount');
-  final paidTotal = sumOf(allCosts, 'paid');
-  final paidByOwner = sumOf(
-    allCosts.where((cost) => cost['ownerMoney'] == true),
-    'paid',
-  );
-
   return MoneySummary(
     planId: planId,
     currency: resolvedCurrency,
     budget: MoneyBudgetSummary.fromJson(
       Map<String, dynamic>.from(answer['budget'] as Map),
     ),
-    costs: MoneyCostsSummary(
-      total: FinanceMoneyRules.asMoney(costTotal) ?? '0',
-      paid: FinanceMoneyRules.asMoney(paidTotal) ?? '0',
-      paidByOwner: FinanceMoneyRules.asMoney(paidByOwner) ?? '0',
-      paidByOthers: FinanceMoneyRules.asMoney(paidTotal - paidByOwner) ?? '0',
-      outstanding: FinanceMoneyRules.asMoney(costTotal - paidTotal) ?? '0',
-      count: allCosts.length,
+    // Every live agreement, the mahr's included (the draft mahr's too, as
+    // the account makes it), as the plan's answers work it out (MODEL R1).
+    costs: MoneyCostsSummary.fromJson(
+      Map<String, dynamic>.from(answer['costs'] as Map),
     ),
     paymentSchedules: MoneySchedulesSummary(
       totalCount: schedules.length,
@@ -224,7 +227,7 @@ Future<MoneySummary> localPlanMoneySummary(
     ),
     categories: categorySummaries,
     warnings: warnings,
-    funding: funding ?? _localFunding(planInput, coverage),
+    funding: funding ?? _localFunding(planInput, answer),
     mahr: _localMahr(planInput, plan, persona: persona),
     expected: expected,
     outstanding: MoneyOutstanding.fromJson(
@@ -246,6 +249,10 @@ Future<MoneySummary> localPlanMoneySummary(
               ),
           ]
         : null,
+    duplicateSuspects: [
+      for (final pair in answer['duplicateSuspects'] as List)
+        ?MoneyDuplicateSuspect.fromJson(Map<String, dynamic>.from(pair as Map)),
+    ],
     permissions: const MoneyPermissions(
       canViewMoney: true,
       canManageMoney: true,
@@ -271,6 +278,8 @@ void _addDraftMahr(
   if (items.any((item) => (item as Map)['kind'] == 'MAHR')) return;
   final settled = FinanceMoneyRules.value(draft?.mahrSettled);
   final paid = settled > total ? total : settled;
+  final typedDeferred = FinanceMoneyRules.value(draft?.mahrDeferred);
+  final deferred = typedDeferred > total - paid ? total - paid : typedDeferred;
   const itemId = 'local-draft-mahr';
   const costId = 'local-draft-mahr-agreement';
   items.add({
@@ -291,13 +300,24 @@ void _addDraftMahr(
     'ownerMoney': true,
     'estimateCover': null,
     'estimatePart': null,
+    // D171 (MODEL R6, B5): the deferred part the plan's questions recorded,
+    // apart from the advance's day, as the account records it.
+    if (deferred > 0)
+      'mahrDeferred': {
+        'amount': FinanceMoneyRules.asMoney(deferred),
+        'dueDate': draft?.mahrDeferredDueDate == null
+            ? null
+            : planDayToJson(draft!.mahrDeferredDueDate!),
+      },
   });
+  // Backend `mahrRemaining`: the rest of the advance, the deferred apart.
+  final advanceLeft = total - paid - deferred;
   final due = draft?.mahrDueDate;
-  if (due != null && total > paid) {
+  if (due != null && advanceLeft > 0) {
     (input['schedules'] as List).add({
       'id': 'local-draft-mahr-date',
       'weddingCostId': costId,
-      'amount': FinanceMoneyRules.asMoney(total - paid),
+      'amount': FinanceMoneyRules.asMoney(advanceLeft),
       'dueDate': planDayToJson(due),
       'status': 'PENDING',
       'note': null,
@@ -319,7 +339,13 @@ MoneyMahrSummary? _localMahr(
   LocalFinancePlanContext? draft, {
   required String? persona,
 }) {
-  MoneyMahrSummary picture(MahrSide side, num total, num settled, Object? due) {
+  MoneyMahrSummary picture(
+    MahrSide side,
+    num total,
+    num settled,
+    Object? due, {
+    Map? deferred,
+  }) {
     final remaining = total - settled;
     return MoneyMahrSummary(
       side: side,
@@ -328,6 +354,9 @@ MoneyMahrSummary? _localMahr(
       remaining: FinanceMoneyRules.asMoney(remaining) ?? '0',
       nextDueAt: remaining > 0 ? planDayFromJson(due) : null,
       complete: total > 0 && remaining <= 0,
+      // D171: the groom's deferred part as agreed, and its day.
+      deferredAmount: deferred?['amount']?.toString(),
+      deferredDueDate: planDayFromJson(deferred?['dueDate']),
     );
   }
 
@@ -338,7 +367,8 @@ MoneyMahrSummary? _localMahr(
     };
     final costs = [
       for (final cost in input['costs'] as List)
-        if (mahrItems.contains((cost as Map)['budgetCategoryId']?.toString()))
+        if (mahrItems.contains((cost as Map)['budgetCategoryId']?.toString()) &&
+            cost['cancelled'] != true)
           cost,
     ];
     if (costs.isEmpty) return null;
@@ -360,6 +390,10 @@ MoneyMahrSummary? _localMahr(
         (sum, cost) => sum + FinanceMoneyRules.value(cost['paid']),
       ),
       pending.firstOrNull,
+      deferred: costs
+          .map((cost) => cost['mahrDeferred'])
+          .whereType<Map>()
+          .firstOrNull,
     );
   }
   if (persona == 'BRIDE') {
@@ -405,9 +439,12 @@ Map<String, dynamic> _localPlanInput({
   required String? persona,
   required String? totalBudget,
   required bool budgetIncludesMahr,
+  required DateTime? weddingDate,
   required List<Map<String, dynamic>> categories,
   required List<Map<String, dynamic>> costs,
+  required List<Map<String, dynamic>> cancelledCosts,
   required Map<String, num> paidByCost,
+  required Map<String, num> cancelledPaidByCost,
   required Iterable<Map<String, dynamic>> payments,
   required List<Map<String, dynamic>> schedules,
   required List<Map<String, dynamic>> sources,
@@ -417,6 +454,33 @@ Map<String, dynamic> _localPlanInput({
       if (payment['entryType']?.toString() == 'REVERSAL')
         payment['reversalOfId']?.toString(),
   };
+  Map<String, dynamic> costRow(
+    Map<String, dynamic> cost,
+    num paid, {
+    bool cancelled = false,
+  }) {
+    final deferred = _nullableMoney(cost['mahrDeferredAmount']);
+    return {
+      'id': cost['id']?.toString(),
+      'budgetCategoryId': cost['budgetCategoryId']?.toString(),
+      'title': cost['title']?.toString() ?? '',
+      'totalAmount': cost['totalAmount']?.toString() ?? '0',
+      'paid': FinanceMoneyRules.asMoney(paid),
+      'payer': cost['payer'],
+      'payerName': cost['payerName'],
+      'ownerMoney': _ownerMoney(cost['payer']?.toString(), persona),
+      'estimateCover': cost['estimateCover'],
+      'estimatePart': cost['estimatePart'],
+      // D171 (MODEL R6): the mahr's deferred part, when the row holds one.
+      if (deferred != null)
+        'mahrDeferred': {
+          'amount': deferred,
+          'dueDate': _summaryDay(cost['mahrDeferredDueDate']),
+        },
+      if (cancelled) 'cancelled': true,
+    };
+  }
+
   final partlyPaid = <String, num>{};
   for (final payment in payments) {
     final scheduleId = payment['lowersScheduleId']?.toString();
@@ -432,6 +496,8 @@ Map<String, dynamic> _localPlanInput({
   }
   return {
     'today': planDayToJson(sanaaToday()),
+    // D174-1: the money's two horizons turn on it (none: one, D186).
+    'weddingDate': weddingDate == null ? null : planDayToJson(weddingDate),
     'budget': totalBudget,
     // The groom pays the mahr; the bride's comes in (backend mahrSideOf).
     'mahrPays': persona == 'GROOM',
@@ -444,25 +510,35 @@ Map<String, dynamic> _localPlanInput({
           'kind': category['kind']?.toString() == 'MAHR' ? 'MAHR' : 'WEDDING',
           'allocatedAmount': _nullableMoney(category['allocatedAmount']),
           'estimatedAmount': _nullableMoney(category['estimatedAmount']),
-          'notNeeded': false,
+          // RA-BE-112: «ما أحتاجها» expects nothing beyond what was agreed,
+          // read from the item as the server reads it (`money-picture.ts`).
+          'notNeeded': _answerOf(category) == 'NOT_NEEDED',
         },
     ],
     'costs': [
       for (final cost in costs)
-        {
-          'id': cost['id']?.toString(),
-          'budgetCategoryId': cost['budgetCategoryId']?.toString(),
-          'title': cost['title']?.toString() ?? '',
-          'totalAmount': cost['totalAmount']?.toString() ?? '0',
-          'paid': FinanceMoneyRules.asMoney(
-            paidByCost[cost['id']?.toString()] ?? 0,
-          ),
-          'payer': cost['payer'],
-          'payerName': cost['payerName'],
-          'ownerMoney': _ownerMoney(cost['payer']?.toString(), persona),
-          'estimateCover': cost['estimateCover'],
-          'estimatePart': cost['estimatePart'],
-        },
+        costRow(cost, paidByCost[cost['id']?.toString()] ?? 0),
+      for (final cost in cancelledCosts)
+        costRow(
+          cost,
+          cancelledPaidByCost[cost['id']?.toString()] ?? 0,
+          cancelled: true,
+        ),
+    ],
+    // MODEL R8: the live payments (not reversed), for «نفس المال؟».
+    'payments': [
+      for (final payment in payments)
+        if (payment['entryType']?.toString() != 'REVERSAL' &&
+            payment['reversedById'] == null &&
+            !reversed.contains(payment['id']?.toString()))
+          {
+            'id': payment['id']?.toString(),
+            'weddingCostId': payment['costId']?.toString(),
+            'amount': payment['amount']?.toString() ?? '0',
+            'paidAt': _summaryDay(payment['paidAt']),
+            'viaOwnerSourceId': payment['viaOwnerSourceId'],
+            'duplicateCheckedAt': _summaryDay(payment['duplicateCheckedAt']),
+          },
     ],
     'schedules': [
       for (final schedule in schedules)
@@ -491,6 +567,7 @@ Map<String, dynamic> _localPlanInput({
           'amount': source['amount']?.toString() ?? '0',
           'status': source['status']?.toString() ?? 'RECEIVED',
           'expectedAt': source['expectedAt'],
+          'receivedAt': source['receivedAt'],
           'repayments': source['repayments'] is List
               ? source['repayments']
               : const [],
@@ -516,11 +593,13 @@ bool _ownerMoney(String? payer, String? persona) {
 }
 
 /// The owner's money in for a plan kept on the phone, as the server's
-/// funding reads it (`summarizeFunding`; D59, D103, D104). Null before a
-/// source is recorded, as before.
+/// funding reads it: the sources' totals (`summarizeFunding`), and «معك»,
+/// what his money paid, his loan debt and the shortfall from the plan's
+/// answers (`answer['funding']`, MODEL R1-R3, held to the server's by the
+/// parity test). Null before a source is recorded, as before.
 MoneyFundingSummary? _localFunding(
   Map<String, dynamic> input,
-  MoneyCoverage? coverage,
+  Map<String, dynamic> answer,
 ) {
   final sources = [
     for (final source in input['sources'] as List)
@@ -554,19 +633,19 @@ MoneyFundingSummary? _localFunding(
       }
     }
   }
-  final spent = [
-    for (final cost in input['costs'] as List)
-      if ((cost as Map)['ownerMoney'] == true)
-        FinanceMoneyRules.value(cost['paid']),
-  ].fold<num>(0, (sum, paid) => sum + paid);
-  final inHand = received - spent - loanRepaid;
+  final plan = MoneyFundingSummary.fromJson(
+    Map<String, dynamic>.from(answer['funding'] as Map),
+  );
   return MoneyFundingSummary(
     total: FinanceMoneyRules.asMoney(received + pledged) ?? '0',
     received: FinanceMoneyRules.asMoney(received) ?? '0',
     pledged: FinanceMoneyRules.asMoney(pledged) ?? '0',
-    spent: FinanceMoneyRules.asMoney(spent) ?? '0',
-    availableCash: FinanceMoneyRules.asMoney(inHand > 0 ? inHand : 0) ?? '0',
-    shortfall: coverage?.shortfall?.amount,
+    spent: plan.spent,
+    availableCash: plan.availableCash,
+    unrecordedSpend: plan.unrecordedSpend,
+    shortfall: plan.shortfall,
+    loanDebt: plan.loanDebt,
+    loanUnplanned: plan.loanUnplanned,
     loanTotal: FinanceMoneyRules.asMoney(loanTotal) ?? '0',
     loanRepaid: FinanceMoneyRules.asMoney(loanRepaid) ?? '0',
     loanOutstanding: FinanceMoneyRules.asMoney(loanTotal - loanRepaid) ?? '0',

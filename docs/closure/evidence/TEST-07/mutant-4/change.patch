@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/finance/domain/money-timeline-policy.ts b/backend/src/modules/finance/domain/money-timeline-policy.ts
+index 3e44fbdf7..a12a1a6c3 100644
+--- a/backend/src/modules/finance/domain/money-timeline-policy.ts
++++ b/backend/src/modules/finance/domain/money-timeline-policy.ts
+@@ -476,7 +476,7 @@ export function coverageOf(input: {
+ }
+
+ function outflow(line: Obligation, today: Date, ZERO: Amount): CoverageStep {
+-  const late = line.dueDate !== null && line.dueDate < today;
++  const late = line.dueDate !== null && line.dueDate <= today;
+   return {
+     kind:
+       line.kind === 'DUE' ? (line.mahr ? 'MAHR' : 'DUE') : line.kind,

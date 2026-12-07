@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aarast_mobile/app.dart' show AarastPlanProfileScope;
 import 'package:aarast_mobile/core/diagnostics/app_logger.dart';
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
@@ -24,6 +26,7 @@ import 'package:aarast_mobile/features/tasks/models/timeline.dart';
 import 'package:aarast_mobile/features/tasks/models/wedding_task.dart';
 import 'package:aarast_mobile/features/tasks/providers/task_timeline_provider.dart';
 import 'package:aarast_mobile/features/tasks/screens/participant_tasks_screen.dart';
+import 'package:aarast_mobile/features/tasks/screens/task_details_screen.dart';
 import 'package:aarast_mobile/features/wedding_day/data/plan_events_api.dart';
 import 'package:aarast_mobile/features/wedding_day/models/plan_event.dart';
 import 'package:aarast_mobile/features/wedding_day/providers/plan_events_provider.dart';
@@ -82,7 +85,9 @@ void main() {
       expect(find.byType(PlanQuickAddButton), findsNothing);
 
       expect(find.text('أهلًا صالح'), findsOneWidget);
-      expect(find.text('عرس محمد ·'), findsOneWidget);
+      expect(find.text('عرس محمد'), findsOneWidget);
+      // NEW-963: the membership's one name, the role the path carries, as
+      // the path choice, «خططك» and «حسابي» say it.
       expect(find.text('أنت مساعد'), findsOneWidget);
       expect(find.text('96'), findsOneWidget);
       expect(find.text('يومًا على العرس'), findsOneWidget);
@@ -158,6 +163,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      // NEW-963: the lock names the membership as the home does.
       expect(find.text(facts('عرس محمد · أنت مساعد')), findsOneWidget);
       // Asking for the right waits for q13.
       expect(find.text('اطلب من محمد'), findsNothing);
@@ -168,9 +174,17 @@ void main() {
       await _openTab(tester, 'المزوّدون');
       expect(find.byType(ParticipantProvidersScreen), findsOneWidget);
       expect(find.byType(ParticipantLockedScreen), findsNothing);
-      expect(find.text(facts('عرس محمد · للاطلاع فقط')), findsOneWidget);
+      // NEW-963: the viewer's one name, as his membership says it; it
+      // read «للاطلاع فقط», a second name for the same state.
+      expect(find.text(facts('عرس محمد · تشاهد فقط')), findsOneWidget);
+      expect(find.textContaining('للاطلاع فقط'), findsNothing);
+      // NEW-967: the bookings read here are those made in the app; one
+      // made outside it lives in the owner's money, which the participant
+      // does not read (D52). The note says so instead of «everyone booked».
       expect(
-        find.text('المواعيد ومن حُجز. الأسعار والعروض عند العريس.'),
+        find.text(
+          'مواعيد من حُجز في اعّرست. الأسعار والعروض وما حُجز خارج اعّرست عند العريس.',
+        ),
         findsOneWidget,
       );
       expect(find.text('قاعة سبأ'), findsOneWidget);
@@ -240,6 +254,183 @@ void main() {
       findsNothing,
     );
     expect(find.textContaining('ر.ي'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  // NEW-966: the father who only follows read «أنت مشارك» while the plan's
+  // summary was on its way, then «أنت تشاهد فقط». Changed on purpose
+  // (NEW-963): the name is the path's, not the summary's, so it is said at
+  // once and is never a default to take back.
+  testWidgets('the reader\'s role is right before the summary comes', (
+    tester,
+  ) async {
+    final harness = await _Harness.create(
+      role: 'VIEWER',
+      userName: 'الوالد',
+      canManageTasks: false,
+      canManageGuests: false,
+    );
+    final held = Completer<void>();
+    harness.wedding.summaryHeld = held;
+    await harness.pump(tester, settle: false);
+
+    expect(find.text('أنت تشاهد فقط'), findsOneWidget);
+    expect(find.text('أنت مشارك'), findsNothing);
+
+    held.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('أنت تشاهد فقط'), findsOneWidget);
+    expect(find.text('أنت مشارك'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  // NEW-963: the groom helping in سلمى's plan read «مشارك» on the path
+  // choice and in «خططك», then «أنت شريك» on his home. His home names the
+  // membership as every entry does (test/features/account_contexts/
+  // membership_name_test.dart): by the role the path carries; from an older
+  // server without it, «مشارك» to whoever changes something.
+  testWidgets('NEW-963 the home names the membership as every entry does', (
+    tester,
+  ) async {
+    const names = {
+      'GROOM': 'أنت شريك',
+      'FAMILY': 'أنت من الأهل',
+      'HELPER': 'أنت مساعد',
+    };
+    for (final MapEntry(key: role, value: name) in names.entries) {
+      final harness = await _Harness.create(role: role);
+      await harness.pump(tester);
+      expect(find.text(name), findsOneWidget, reason: role);
+      expect(find.text('أنت مشارك'), findsNothing, reason: role);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+    final older = await _Harness.create(role: 'GROOM', serverSendsRole: false);
+    await older.pump(tester);
+    expect(find.text('أنت مشارك'), findsOneWidget);
+    expect(find.text('أنت شريك'), findsNothing);
+  });
+
+  // A partner (GROOM/BRIDE member) reads every task of the plan.
+  // His home and «لي» listed them all as his, with «أنجزتها» on a task
+  // given to نورة; they hold what the server says is his own.
+  // [oldServer]: a server from before `isMine`, which says nothing of it.
+  List<WeddingTask> partnerTasks({bool oldServer = false}) {
+    bool? own(bool value) => oldServer ? null : value;
+    return [
+      _task('his', 'جهّز البدلة', days: 2, mine: true, own: own(true)),
+      _task('added', 'اطلب الورد', days: 4, assignee: 'noura', own: own(true)),
+      _task(
+        'noura-task',
+        'رتّبي الغداء',
+        days: 3,
+        assignee: 'noura',
+        own: own(false),
+      ),
+      _task('plan-task', 'بروفة فستان الزفة', days: 5, own: own(false)),
+    ];
+  }
+
+  testWidgets('a partner\'s home lists only his own tasks', (tester) async {
+    final harness = await _Harness.create(role: 'GROOM', tasks: partnerTasks());
+    await harness.pump(tester);
+
+    expect(find.text('جهّز البدلة'), findsOneWidget);
+    expect(find.text('هذه المهمة عليك'), findsOneWidget);
+    expect(find.text('بقية مهامك'), findsOneWidget);
+    expect(find.text('اطلب الورد'), findsOneWidget);
+    expect(find.text('رتّبي الغداء'), findsNothing);
+    expect(find.text('بروفة فستان الزفة'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'a partner\'s «لي» holds his own tasks, «كل مهام الخطة» the plan\'s',
+    (tester) async {
+      final harness = await _Harness.create(
+        role: 'GROOM',
+        tasks: partnerTasks(),
+      );
+      await harness.pump(tester);
+      await _openTab(tester, 'المهام');
+
+      expect(
+        find.byKey(const ValueKey('participant-task-his')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('participant-task-added')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('participant-task-noura-task')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('participant-task-plan-task')),
+        findsNothing,
+      );
+      expect(find.text('رتّبي الغداء'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('participant-tasks-plan')));
+      await tester.pumpAndSettle();
+      for (final id in ['p1', 'p2', 'p3', 'p4']) {
+        expect(
+          find.byKey(ValueKey('participant-plan-task-$id')),
+          findsOneWidget,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('a server that does not say whose a task is gives «لي» only '
+      'what is given to the reader', (tester) async {
+    final harness = await _Harness.create(
+      role: 'GROOM',
+      tasks: partnerTasks(oldServer: true),
+    );
+    await harness.pump(tester);
+    await _openTab(tester, 'المهام');
+
+    expect(find.byKey(const ValueKey('participant-task-his')), findsOneWidget);
+    expect(find.byKey(const ValueKey('participant-task-added')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('participant-task-noura-task')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('participant-task-plan-task')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  // NEW-962: opened from a notice, a plan task no one was given read
+  // «المسؤول: أنت» to the partner: the page asked the owner's rule (a task
+  // with no one named is the owner's own), not what the server says.
+  testWidgets('a plan task no one was given names the plan\'s owner to a '
+      'partner, not him', (tester) async {
+    final harness = await _Harness.create(role: 'GROOM', tasks: partnerTasks());
+    await harness.pumpTask(tester, 'plan-task');
+
+    expect(find.text('بروفة فستان الزفة'), findsWidgets);
+    final owner = harness.controller.selectedContext!.planOwnerWord;
+    expect(find.text(owner), findsWidgets);
+    for (final wrong in ['أنت', 'أنتِ', 'لك', 'أنا']) {
+      expect(find.text(wrong), findsNothing, reason: wrong);
+    }
+    // The owner's number is not the task's to ask for.
+    expect(find.byKey(const ValueKey('task-contact-no-phone')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('his own task still reads as his on its page', (tester) async {
+    final harness = await _Harness.create(role: 'GROOM', tasks: partnerTasks());
+    await harness.pumpTask(tester, 'his');
+
+    expect(find.text('جهّز البدلة'), findsWidgets);
+    expect(find.text('أنت'), findsOneWidget);
+    expect(find.text('لك'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -404,7 +595,7 @@ void main() {
     expect(find.text('أكّدت'), findsOneWidget);
 
     await _openTab(tester, 'المزوّدون');
-    expect(find.text(facts('عرس سلمى · للاطلاع فقط')), findsOneWidget);
+    expect(find.text(facts('عرس سلمى · تشاهدين فقط')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -419,6 +610,7 @@ void main() {
     await harness.pump(tester);
 
     expect(find.text('أهلًا نورة'), findsOneWidget);
+    // NEW-963: the membership's one name, said to her as a woman.
     expect(find.text('أنتِ مساعدة'), findsOneWidget);
     // No plan of her own here, so only the colours are said.
     expect(find.text('الخطة بألوان صاحبتها.'), findsOneWidget);
@@ -475,7 +667,7 @@ void main() {
     expect(find.text('أكّدت'), findsOneWidget);
 
     await _openTab(tester, 'المزوّدون');
-    expect(find.text(facts('عرس سلمى · للاطلاع فقط')), findsOneWidget);
+    expect(find.text(facts('عرس سلمى · تشاهد فقط')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -772,7 +964,8 @@ void main() {
       final money = find.byKey(const ValueKey('participant-partner-money'));
       expect(money, findsOneWidget);
       expect(
-        find.descendant(of: money, matching: find.textContaining('1.5')),
+        // D173: whole, never «1.5 مليون».
+        find.descendant(of: money, matching: find.textContaining('1,500,000')),
         findsOneWidget,
       );
       expect(
@@ -878,6 +1071,11 @@ WeddingTask _task(
   required int? days,
   bool mine = false,
   bool done = false,
+  // What the server says of the reader (`isMine`). A helper's list holds only
+  // their own tasks (given to them, or added or finished by them), so it is
+  // true unless a test says otherwise.
+  bool? own = true,
+  String? assignee,
 }) {
   final today = sanaaToday();
   return WeddingTask(
@@ -888,7 +1086,8 @@ WeddingTask _task(
     priority: 'MEDIUM',
     // Null: a task given without a date.
     dueDate: days == null ? null : today.add(Duration(days: days)),
-    assigneeUserId: mine ? 'saleh' : null,
+    assigneeUserId: mine ? 'saleh' : assignee,
+    isMine: own,
     createdAt: DateTime(2026, 10, 1),
     updatedAt: DateTime(2026, 10, 1),
   );
@@ -1025,6 +1224,7 @@ class _Harness {
     List<Map<String, dynamic>>? events,
     bool memory = false,
     bool ownPlan = false,
+    bool serverSendsRole = true,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final storage = AuthStorage(await SharedPreferences.getInstance());
@@ -1065,6 +1265,7 @@ class _Harness {
         'BRIDE' => 'FEMININE',
         _ => null,
       },
+      memberRole: serverSendsRole ? role : null,
     );
     final controller = AccountContextController(
       contextsApi: gateway,
@@ -1118,6 +1319,7 @@ class _Harness {
     double textScale = 1,
     bool tall = true,
     bool routed = false,
+    bool settle = true,
   }) async {
     if (tall) {
       tester.view.physicalSize = const Size(420, 1600);
@@ -1168,6 +1370,34 @@ class _Harness {
           child: router == null
               ? MaterialApp(builder: scaled, home: const MainShell())
               : MaterialApp.router(builder: scaled, routerConfig: router),
+        ),
+      ),
+    );
+    // [settle] false: the first frames only, while a held answer is still
+    // on its way (its loading state may animate without end).
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// A task's own page opened straight, as from a notice.
+  Future<void> pumpTask(WidgetTester tester, String taskId) async {
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AccountContextController>.value(
+            value: controller,
+          ),
+          ChangeNotifierProvider<AuthController>.value(value: auth),
+          ChangeNotifierProvider<TaskTimelineProvider>.value(value: tasks),
+        ],
+        child: AarastPlanProfileScope(
+          child: MaterialApp(
+            home: TaskDetailsScreen(weddingPlanId: _planId, taskId: taskId),
+          ),
         ),
       ),
     );
@@ -1229,10 +1459,15 @@ class _Gateway implements AccountContextsGateway {
     required this.canManageGuests,
     required this.canViewMoney,
     this.readerForm,
+    this.memberRole,
   });
 
   final AccountContextPersona persona;
   final String title;
+
+  /// The member's role the server keeps (NEW-963); null as an older server
+  /// that does not send it.
+  final String? memberRole;
 
   /// The server's resolved form for this reader (D59), when the test's
   /// reader is known; otherwise the plan's side.
@@ -1277,7 +1512,11 @@ class _Gateway implements AccountContextsGateway {
       ..['canManageTasks'] = canManageTasks
       ..['canManageGuests'] = canManageGuests
       ..['canViewMoney'] = canViewMoney;
-    return AccountContext.fromJson({...json, 'permissions': permissions});
+    return AccountContext.fromJson({
+      ...json,
+      'permissions': permissions,
+      if (memberRole != null) 'memberRole': memberRole,
+    });
   }
 
   @override
@@ -1305,8 +1544,12 @@ class _WeddingPlansApi extends WeddingPlansApi {
   /// The server is out of reach and the phone holds a copy of the home.
   bool serverOutOfReach = false;
 
+  /// Set: the summary waits until it completes (the page while loading).
+  Completer<void>? summaryHeld;
+
   @override
   Future<DashboardSummary> getDashboardSummary(String planId) async {
+    await summaryHeld?.future;
     if (serverOutOfReach) {
       throw const ApiException('offline', isNetworkFailure: true);
     }

@@ -1,0 +1,9 @@
+date: 2026-11-30; base commit: 05b3ca83c; clean detached throwaway worktree <wt:wt-t8b> (no change applied)
+one batch run of 26 files (this is the real command, not one command per file):
+  cd backend && node --test -r ts-node/register $(ls test/architecture-*.test.ts) test/prisma-r2-manifest.test.ts > output.txt 2>&1
+  (25 files test/architecture-*.test.ts and test/prisma-r2-manifest.test.ts)
+then:
+  grep -E "^ℹ (tests|pass|fail|skipped)" output.txt
+  grep -c "﹣" output.txt                      # skipped tests (node marks them with ﹣)
+  grep "﹣" output.txt | grep -c "R12C is closed"
+  git grep -c 'skip: lineageOnly' 05b3ca83c -- backend/test

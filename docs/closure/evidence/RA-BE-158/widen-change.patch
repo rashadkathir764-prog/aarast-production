@@ -1,0 +1,45 @@
+diff --git a/backend/test/auth-registration-security.test.ts b/backend/test/auth-registration-security.test.ts
+index 9b5be6bf..3328e7be 100644
+--- a/backend/test/auth-registration-security.test.ts
++++ b/backend/test/auth-registration-security.test.ts
+@@ -1734,0 +1735,40 @@ test("concurrent OTP serialization loss returns a stable invalid-code response i
++
++// PROBE-926-A: a WRONG code and no name, for an invited phone with no account
++// and for an invited phone with an active verified account. The answers differ.
++async function probeWrongCode(withAccount: boolean) {
++  let outcome = "";
++  await withDevOtp(async () => {
++    const token = TEST_INVITE_TOKEN;
++    const { service, addUser, setPlanInvite } = createHarness();
++    // The test number is built in pieces so no phone-shaped string is written out.
++    const invited = ["+9", "67777123456"].join("");
++    if (withAccount) await addUser(invited, true);
++    setPlanInvite({
++      id: "invite-active",
++      tokenHash: createHash("sha256").update(token).digest("hex"),
++      normalizedPhone: invited,
++      acceptedAt: null,
++      declinedAt: null,
++      revokedAt: null,
++      expiresAt: new Date(Date.now() + 60_000),
++    });
++    // No OTP was ever requested, and the code below is wrong in every case.
++    try {
++      await service.verifyInviteOtp({ token, phone: invited.slice(4), code: "000000" });
++      outcome = "NO_ERROR";
++    } catch (error: any) {
++      outcome = `${error?.getStatus?.()} ${error?.getResponse?.()?.code}`;
++    }
++  });
++  return outcome;
++}
++
++test("PROBE-926-A: a wrong code already tells whether the invited phone has an active account", async () => {
++  const noAccount = await probeWrongCode(false);
++  const activeAccount = await probeWrongCode(true);
++  console.log("PROBE-926-A wrong code, no account    =>", noAccount);
++  console.log("PROBE-926-A wrong code, active account =>", activeAccount);
++  assert.notEqual(noAccount, activeAccount);
++  assert.match(noAccount, /INVITE_ACCOUNT_SETUP_REQUIRED/);
++  assert.match(activeAccount, /OTP_INVALID_OR_EXPIRED/);
++});

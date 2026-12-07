@@ -1,0 +1,14 @@
+diff --git a/backend/src/modules/finance/infrastructure/budget-category.repository.ts b/backend/src/modules/finance/infrastructure/budget-category.repository.ts
+index 7e5e8f865..b085aa0f5 100644
+--- a/backend/src/modules/finance/infrastructure/budget-category.repository.ts
++++ b/backend/src/modules/finance/infrastructure/budget-category.repository.ts
+@@ -184,7 +184,8 @@ export async function isPlanCurrencyLocked(
+     where: { weddingPlanId },
+     select: { id: true },
+   });
+-  return source !== null;
++  void source;
++  return false;
+ }
+
+ /**

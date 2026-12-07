@@ -5,6 +5,7 @@ import type { MoneyPlan } from '../domain/money-plan-policy';
 import {
   type Coverage,
   type CoverageRun,
+  type CoverageShort,
   type DuesByMonth,
   type Obligation,
   coverageVerdict,
@@ -26,6 +27,10 @@ export function presentMoneyPlan(plan: MoneyPlan) {
     budget: {
       total: budget.total?.toString() ?? null,
       includesMahr: budget.includesMahr,
+      /** D170 (MODEL R4): never with the mahr; null while the mahr inside it is not agreed. */
+      prepBudget: budget.prepBudget?.toString() ?? null,
+      /** The prep budget and the mahr; null while either is unknown. */
+      marriageBudget: budget.marriageBudget?.toString() ?? null,
       allocated: budget.allocated.toString(),
       unallocated: budget.unallocated?.toString() ?? null,
       confirmedCost: budget.confirmedCost.toString(),
@@ -34,6 +39,7 @@ export function presentMoneyPlan(plan: MoneyPlan) {
       paidByOthers: budget.paidByOthers.toString(),
       outstanding: budget.outstanding.toString(),
       count: budget.count,
+      /** Kept for apps before contract 2; `expected.prepLeft` is the figure. */
       remaining: budget.remaining?.toString() ?? null,
     },
     /**
@@ -45,13 +51,18 @@ export function presentMoneyPlan(plan: MoneyPlan) {
       wedding: presentExpected(plan.wedding),
       mahr: presentExpected(plan.mahr),
       total: plan.wedding.expected.plus(plan.mahr.expected).toString(),
+      /** Kept for apps before contract 2; `prepLeft` is the figure. */
       budgetLeft: plan.budgetLeft?.toString() ?? null,
+      /** «تحت الميزانية بـ / فوقها بـ» (R4), never with the mahr. */
+      prepLeft: plan.prepLeft?.toString() ?? null,
     },
-    /** D102: what is left to pay, and on whom: the owner (mahr with it) or others. */
+    /** D102, D174-1: what is left to pay, and on whom, by the wedding and after it. */
     outstanding: {
       total: plan.outstanding.total.toString(),
       owner: plan.outstanding.owner.toString(),
       ownerMahr: plan.outstanding.ownerMahr.toString(),
+      ownerByWedding: plan.outstanding.ownerByWedding.toString(),
+      ownerAfterWedding: plan.outstanding.ownerAfterWedding.toString(),
       others: plan.outstanding.others.toString(),
     },
     /** D102, D106: everything still to pay, one line each (loans: the owner's only). */
@@ -59,12 +70,49 @@ export function presentMoneyPlan(plan: MoneyPlan) {
     /** D102: the wedding's dues by month (loans apart). */
     duesByMonth: presentDues(plan.dues),
     /**
-     * D103: will the owner's money cover what is on him, in time. Null for
-     * anyone but the owner, and before any source of money is recorded.
+     * D103, D174 (MODEL R3): will the owner's money cover what is on him by
+     * the wedding, in time. Null for anyone but the owner; and with no
+     * source recorded, while something is on him.
      */
-    coverage: plan.coverage ? presentCoverage(plan.coverage, plan.estimateLeft) : null,
+    coverage: plan.coverage ? presentCoverage(plan.coverage) : null,
     /** D108: the family, person by person (the owner's only). */
     family: plan.family ? plan.family.map(presentContributor) : null,
+    /** Every live agreement, the mahr's included (D59, MODEL R1). */
+    costs: {
+      total: plan.costs.total.toString(),
+      paid: plan.costs.paid.toString(),
+      paidByOwner: plan.costs.paidByOwner.toString(),
+      paidByOthers: plan.costs.paidByOthers.toString(),
+      paidOnCancelled: plan.costs.paidOnCancelled.toString(),
+      outstanding: plan.costs.outstanding.toString(),
+      count: plan.costs.count,
+    },
+    /**
+     * R1, R2, R7: the owner's money as the plan's rows say it (the picture's
+     * `funding` adds the sources' own totals). Null for anyone but the owner.
+     */
+    funding: plan.funds
+      ? {
+          availableCash: plan.funds.cash.toString(),
+          unrecordedSpend: plan.funds.unrecordedSpend.toString(),
+          // MODEL R1 (V2-5): what his money paid, on a cancelled agreement
+          // too; «معك = وصلك − دفعت − سددت» holds (`costs.paidOnCancelled`
+          // says how much of it).
+          spent: plan.costs.paidByOwner.plus(plan.costs.paidOnCancelled).toString(),
+          loanDebt: plan.funds.loanDebt.toString(),
+          loanUnplanned: plan.funds.loanUnplanned.map((loan) => ({
+            sourceId: loan.sourceId,
+            amount: loan.amount.toString(),
+          })),
+          shortfall: plan.coverage?.shortfall?.toString() ?? null,
+        }
+      : null,
+    /** R8: «قد يكون مكررًا», until the owner answers «نفس المال؟». */
+    duplicateSuspects: plan.duplicateSuspects.map((pair) => ({
+      sourceId: pair.sourceId,
+      paymentId: pair.paymentId,
+      amount: pair.amount.toString(),
+    })),
   };
 }
 
@@ -116,6 +164,8 @@ export function presentObligation(line: Obligation) {
     payerName: line.payerName,
     ownerMoney: line.ownerMoney,
     mahr: line.mahr,
+    /** D174-1: by the wedding, after it, or after it with no day (in no walk). */
+    horizon: line.horizon,
   };
 }
 
@@ -132,19 +182,27 @@ export function presentDues(dues: DuesByMonth) {
   };
 }
 
+export function presentShort(value: CoverageShort | null) {
+  return value
+    ? {
+        date: value.date,
+        amount: value.amount.toString(),
+        title: value.title,
+        id: value.id,
+        kind: value.kind,
+      }
+    : null;
+}
+
 export function presentRun(run: CoverageRun) {
-  const short = (value: CoverageRun['firstShort']) =>
-    value
-      ? { date: value.date, amount: value.amount.toString(), title: value.title, id: value.id }
-      : null;
   return {
-    firstShort: short(run.firstShort),
-    deepest: short(run.deepest),
+    firstShort: presentShort(run.firstShort),
+    deepest: presentShort(run.deepest),
     end: run.end.toString(),
   };
 }
 
-export function presentCoverage(coverage: Coverage, estimateLeft: Prisma.Decimal) {
+export function presentCoverage(coverage: Coverage) {
   const pledge = (value: Coverage['pledgesCounted'][number]) => ({
     id: value.id,
     sourceName: value.sourceName,
@@ -152,17 +210,33 @@ export function presentCoverage(coverage: Coverage, estimateLeft: Prisma.Decimal
     expectedAt: value.expectedAt,
   });
   return {
-    /** The one verdict every screen and the assistant say. */
+    /** The one verdict every screen and the assistant say (MODEL R3). */
     verdict: coverageVerdict(coverage),
     cash: coverage.cash.toString(),
     total: coverage.total.toString(),
     undated: coverage.undated.toString(),
     lastDate: coverage.lastDate,
     hasLoan: coverage.hasLoan,
-    withoutPledges: presentRun(coverage.withoutPledges),
-    withPledges: presentRun(coverage.withPledges),
-    /** «كيف حسبناها؟»: the account with the promised money that counts. */
-    steps: coverage.withPledges.steps.map((step) => ({
+    /**
+     * D174-1: horizon A, the money in hand through the wedding day (its
+     * `firstShort` is «أول نقص»: its day, null for «قبل العرس», and what the
+     * money lacks at the end of that day).
+     */
+    withoutPledges: presentRun(coverage.horizonA),
+    /** Horizon A with the promised money that has a day still to come. */
+    withPledges: presentRun(coverage.pledgeA),
+    /** Horizon B: the money in hand on through the lines after the wedding. */
+    afterWedding: presentRun(coverage.horizonB),
+    /** D174-3: «ينقصك», the money in hand only; with SHORT and COVERED_IF_PLEDGES. */
+    shortfall: coverage.shortfall?.toString() ?? null,
+    /** With SHORT: «إن وصل الموعود في موعده ينقصك». */
+    shortfallIfPledges: coverage.shortfallIfPledges?.toString() ?? null,
+    /** «وبعد العرس يصير النقص»: the deepest point after the wedding, with its day and line. */
+    afterWeddingShortfall: presentShort(coverage.afterWeddingShortfall),
+    /** «يبقى معك بعد آخر دفعة قبل العرس»: with COVERED only. */
+    endBeforeWedding: coverage.endBeforeWedding?.toString() ?? null,
+    /** «كيف حسبناها؟»: the account through the wedding with the promised money that counts. */
+    steps: coverage.pledgeA.steps.map((step) => ({
       kind: step.kind,
       id: step.id,
       date: step.date,
@@ -178,10 +252,15 @@ export function presentCoverage(coverage: Coverage, estimateLeft: Prisma.Decimal
       ...pledge(value),
       reason: value.reason,
     })),
-    /** An «if», not a commitment: the estimates still expected, and what would be left. */
+    /**
+     * An «if», not a commitment (MODEL R3): the wedding items' estimates still
+     * expected (X), what the money in hand would lack by the wedding if they
+     * were agreed (Z), and what would be left after them.
+     */
     estimates: {
-      left: estimateLeft.toString(),
-      endAfter: coverage.withPledges.end.minus(estimateLeft).toString(),
+      left: coverage.estimatesLeft.toString(),
+      shortfall: coverage.shortfallIfEstimates.toString(),
+      endAfter: coverage.endAfterEstimates.toString(),
     },
   };
 }

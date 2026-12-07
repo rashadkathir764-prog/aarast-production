@@ -242,7 +242,7 @@ test("a request for a day the provider closed is refused, creating nothing", asy
           findUnique: async () => providerRow(PROVIDER_USER_ID),
         },
         providerBlockedDate: { findUnique: async () => ({ id: "closed-day" }) },
-        booking: { count: async () => 0 },
+        booking: { count: async () => 0 }, providerOwnBooking: { count: async () => 0 },
         conversationParticipant: { createMany: async () => ({ count: 2 }) },
         ...eventTxFields(),
         quoteRequest: {
@@ -502,7 +502,7 @@ function acceptanceHarness({
     providerBlockedDate: {
       findUnique: async () => (closedDay ? { id: "closed-day" } : null),
     },
-    booking: { count: async () => 0 },
+    booking: { count: async () => 0 }, providerOwnBooking: { count: async () => 0 },
     budgetCategory: {
       findMany: async () => categories,
       upsert: async ({ create }: any) => {
@@ -1432,7 +1432,7 @@ test("an offer for a day the provider closed is refused, writing nothing", async
     },
     provider: { findUnique: async () => provider },
     providerBlockedDate: { findUnique: async () => ({ id: "closed-day" }) },
-    booking: { count: async () => 0 },
+    booking: { count: async () => 0 }, providerOwnBooking: { count: async () => 0 },
     weddingPlan: { findUnique: async () => ({ status: "PLANNING" }) },
     quoteOffer: {
       findUnique: async () => ({

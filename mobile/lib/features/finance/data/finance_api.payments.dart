@@ -193,6 +193,44 @@ mixin _FinancePaymentsApi on _FinanceApiCore {
     }
   }
 
+  /// D174-6 (MODEL R8), Q11: the owner's one answer to «نفس المال أم مال
+  /// آخر؟» on a payment someone else made for him and money he recorded as
+  /// received of the same amount. `SAME` names the received money it came
+  /// from ([sourceId]); `OTHER` is never asked again. Without a connection
+  /// the answer waits in the queue, as a payment does (D85); the server
+  /// works the money out again from it (C2).
+  Future<void> answerSameMoney({
+    required String paymentId,
+    required String planId,
+    required bool same,
+    String? sourceId,
+  }) async {
+    if (FinanceLocalDataSource.isLocalGuestPlanId(planId)) {
+      return _local.answerSameMoney(
+        paymentId: paymentId,
+        same: same,
+        sourceId: sourceId,
+      );
+    }
+    final mutation = _mutation(
+      'PATCH',
+      '/api/v1/cost-payments/$paymentId/same-money',
+      {'answer': same ? 'SAME' : 'OTHER', 'sourceId': ?(same ? sourceId : null)},
+    );
+    try {
+      await mutation.send();
+    } on Object catch (error) {
+      if (!CachePolicy.shouldQueueReplay(error) || _offline == null) rethrow;
+      await _queue(
+        entityType: 'cost_payment',
+        operation: 'same_money',
+        mutation: mutation,
+        localId: paymentId,
+        planId: planId,
+      );
+    }
+  }
+
   Future<CostPayment> reversePayment({
     required CostPayment payment,
     required WeddingCost cost,

@@ -120,8 +120,10 @@ services:
       - "traefik.http.routers.aarast-media-secure.tls.certresolver=letsencrypt"
       - "traefik.http.routers.aarast-media-secure.service=aarast-media"
       - "traefik.http.services.aarast-media.loadbalancer.server.port=9000"
+      - "traefik.docker.network=dokploy-network"
     networks:
       - aarast_internal
+      - dokploy_network
 
   media-init:
     image: minio/mc:RELEASE.2025-07-21T05-28-08Z@sha256:fb8f773eac8ef9d6da0486d5dec2f42f219358bcb8de579d1623d518c9ebd4cc
@@ -174,7 +176,7 @@ services:
 
   migrate:
     image: ${AARAST_BACKEND_IMAGE_ID:?AARAST_BACKEND_IMAGE_ID is required}
-    pull_policy: never
+    pull_policy: missing
     container_name: aarast-migrate-prod
     restart: "no"
     depends_on:
@@ -196,7 +198,7 @@ services:
 
   backend:
     image: ${AARAST_BACKEND_IMAGE_ID:?AARAST_BACKEND_IMAGE_ID is required}
-    pull_policy: never
+    pull_policy: missing
     container_name: aarast-backend-prod
     restart: unless-stopped
     depends_on:
@@ -257,6 +259,36 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       EMAIL_FROM: ${EMAIL_FROM:-}
+      # The origin of every link the server writes (guest RSVP links and
+      # participant invitation links): the public site's own domain.
+      INVITE_PUBLIC_ORIGIN: ${AARAST_PUBLIC_ORIGIN:-https://aarast.shadowgardn.com}
+      # D93: the oldest app contract served; older apps are told to update
+      # and keep their queue (OPERATIONS.md).
+      MIN_CLIENT_CONTRACT: ${MIN_CLIENT_CONTRACT:-0}
+      # A key of another Firebase project fails the boot instead of pushing
+      # into it.
+      FIREBASE_EXPECTED_PROJECT_ID: ${FIREBASE_EXPECTED_PROJECT_ID:-}
+      # The planning assistant stays off until the owner sets his own key.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AARAST_ASSISTANT_MODEL: ${AARAST_ASSISTANT_MODEL:-claude-opus-5-5}
+      AARAST_ASSISTANT_DAILY_LIMIT: ${AARAST_ASSISTANT_DAILY_LIMIT:-10}
+      AARAST_ASSISTANT_MONTHLY_BUDGET_USD: ${AARAST_ASSISTANT_MONTHLY_BUDGET_USD:-30}
+      # RA-BE-165: each account's own monthly cap, in dollars.
+      AARAST_ASSISTANT_USER_MONTHLY_USD: ${AARAST_ASSISTANT_USER_MONTHLY_USD:-1}
+      # D139: the sign-in methods; each one stays off while its values are
+      # empty (STORE_RELEASE.md).
+      AUTH_GOOGLE_CLIENT_IDS: ${AUTH_GOOGLE_CLIENT_IDS:-}
+      AUTH_ADMIN_FIREBASE_PROJECT_ID: ${ADMIN_FIREBASE_PROJECT_ID:-}
+      AUTH_ADMIN_FIREBASE_WEB_API_KEY: ${AUTH_ADMIN_FIREBASE_WEB_API_KEY:-}
+      AUTH_ADMIN_FIREBASE_APP_ID: ${AUTH_ADMIN_FIREBASE_APP_ID:-}
+      AUTH_ADMIN_FIREBASE_PROVIDERS: ${AUTH_ADMIN_FIREBASE_PROVIDERS:-}
+      AUTH_EMAIL_SMTP_URL: ${AUTH_EMAIL_SMTP_URL:-}
+      AUTH_EMAIL_FROM: ${AUTH_EMAIL_FROM:-}
+      AUTH_APPLE_CLIENT_ID: ${AUTH_APPLE_CLIENT_ID:-}
+      AUTH_APPLE_TEAM_ID: ${AUTH_APPLE_TEAM_ID:-}
+      AUTH_APPLE_KEY_ID: ${AUTH_APPLE_KEY_ID:-}
+      AUTH_APPLE_PRIVATE_KEY: ${AUTH_APPLE_PRIVATE_KEY:-}
+      AUTH_APPLE_TOKEN_KEY: ${AUTH_APPLE_TOKEN_KEY:-}
     volumes:
       - ${OPENWA_PRODUCTION_CREDENTIAL_DIR:-aarast_openwa_production_credential}:/run/aarast:ro
       - ${AARAST_FIREBASE_CREDENTIAL_DIR:-aarast_firebase_credential}:/run/aarast-firebase:ro
@@ -267,15 +299,39 @@ services:
         node scripts/prod/assert-firebase-credentials.cjs
         node scripts/prod/assert-database-identity.cjs
         exec node dist/main.js
+    # Loopback only, for an operator on the host: the public reaches the
+    # service through Traefik and TLS (the labels), never a bare port.
     ports:
-      - "8093:3000"
+      - "127.0.0.1:8093:3000"
+    # D191: the routes live here, not in panel clicks. The site's own host
+    # sends the guest RSVP and account-deletion APIs to the backend, as the
+    # public pages call them on their own origin.
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.routers.aarast-api-web.rule=Host(`${AARAST_API_HOST:-aarast-api.shadowgardn.com}`)"
+      - "traefik.http.routers.aarast-api-web.entrypoints=web"
+      - "traefik.http.routers.aarast-api-web.middlewares=redirect-to-https@file"
+      - "traefik.http.routers.aarast-api-web.service=aarast-api"
+      - "traefik.http.routers.aarast-api-secure.rule=Host(`${AARAST_API_HOST:-aarast-api.shadowgardn.com}`)"
+      - "traefik.http.routers.aarast-api-secure.entrypoints=websecure"
+      - "traefik.http.routers.aarast-api-secure.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.aarast-api-secure.service=aarast-api"
+      - "traefik.http.routers.aarast-site-api.rule=Host(`${AARAST_SITE_HOST:-aarast.shadowgardn.com}`) && (PathPrefix(`/api/v1/public/rsvp/`) || PathPrefix(`/api/v1/public/account-deletion/`))"
+      - "traefik.http.routers.aarast-site-api.priority=100"
+      - "traefik.http.routers.aarast-site-api.entrypoints=websecure"
+      - "traefik.http.routers.aarast-site-api.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.aarast-site-api.service=aarast-api"
+      - "traefik.http.services.aarast-api.loadbalancer.server.port=3000"
+    # /ready/core (PostgreSQL, Redis, media): an OpenWA outage fails /ready
+    # but neither marks the backend unhealthy nor holds the admin back.
     healthcheck:
       test:
         [
           "CMD",
           "node",
           "-e",
-          "fetch('http://127.0.0.1:3000/ready').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+          "fetch('http://127.0.0.1:3000/ready/core').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
         ]
       interval: 15s
       timeout: 5s
@@ -288,22 +344,36 @@ services:
       - aarast_internal
       - aarast_otp_transport
       - aarast_monitoring
+      - dokploy_network
 
   admin-web:
     image: ${AARAST_ADMIN_WEB_IMAGE_ID:?AARAST_ADMIN_WEB_IMAGE_ID is required}
-    pull_policy: never
+    pull_policy: missing
     container_name: aarast-admin-web-prod
     restart: unless-stopped
     environment:
       API_ORIGIN: ${VITE_API_BASE_URL:-https://aarast-api.shadowgardn.com}
       ADMIN_PUBLIC_ORIGIN: ${ADMIN_PUBLIC_ORIGIN:?ADMIN_PUBLIC_ORIGIN is required}
+      ADMIN_FIREBASE_PROJECT_ID: ${ADMIN_FIREBASE_PROJECT_ID:-}
       CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS is required}
       MEDIA_ORIGIN: ${AARAST_MEDIA_ORIGIN:?AARAST_MEDIA_ORIGIN is required}
     depends_on:
       backend:
         condition: service_healthy
     ports:
-      - "8094:80"
+      - "127.0.0.1:8094:80"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.routers.aarast-admin-web.rule=Host(`${AARAST_ADMIN_HOST:-aarast-admin.shadowgardn.com}`)"
+      - "traefik.http.routers.aarast-admin-web.entrypoints=web"
+      - "traefik.http.routers.aarast-admin-web.middlewares=redirect-to-https@file"
+      - "traefik.http.routers.aarast-admin-web.service=aarast-admin"
+      - "traefik.http.routers.aarast-admin-secure.rule=Host(`${AARAST_ADMIN_HOST:-aarast-admin.shadowgardn.com}`)"
+      - "traefik.http.routers.aarast-admin-secure.entrypoints=websecure"
+      - "traefik.http.routers.aarast-admin-secure.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.aarast-admin-secure.service=aarast-admin"
+      - "traefik.http.services.aarast-admin.loadbalancer.server.port=80"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
       interval: 15s
@@ -315,14 +385,27 @@ services:
           memory: 128m
     networks:
       - aarast_internal
+      - dokploy_network
 
   public-site:
     image: ${AARAST_PUBLIC_SITE_IMAGE_ID:?AARAST_PUBLIC_SITE_IMAGE_ID is required}
-    pull_policy: never
+    pull_policy: missing
     container_name: aarast-public-site-prod
     restart: unless-stopped
     ports:
-      - "8095:80"
+      - "127.0.0.1:8095:80"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.routers.aarast-site-web.rule=Host(`${AARAST_SITE_HOST:-aarast.shadowgardn.com}`)"
+      - "traefik.http.routers.aarast-site-web.entrypoints=web"
+      - "traefik.http.routers.aarast-site-web.middlewares=redirect-to-https@file"
+      - "traefik.http.routers.aarast-site-web.service=aarast-site"
+      - "traefik.http.routers.aarast-site-secure.rule=Host(`${AARAST_SITE_HOST:-aarast.shadowgardn.com}`)"
+      - "traefik.http.routers.aarast-site-secure.entrypoints=websecure"
+      - "traefik.http.routers.aarast-site-secure.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.aarast-site-secure.service=aarast-site"
+      - "traefik.http.services.aarast-site.loadbalancer.server.port=80"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/healthz || exit 1"]
       interval: 15s
@@ -334,6 +417,7 @@ services:
           memory: 64m
     networks:
       - aarast_internal
+      - dokploy_network
 
 volumes:
   aarast_postgres_data:
@@ -359,3 +443,7 @@ networks:
   aarast_monitoring:
     external: true
     name: ${AARAST_MONITORING_NETWORK:?AARAST_MONITORING_NETWORK is required}
+  # Dokploy's Traefik reaches the four public services on its own network.
+  dokploy_network:
+    external: true
+    name: dokploy-network

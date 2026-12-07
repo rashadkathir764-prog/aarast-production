@@ -65,6 +65,7 @@ import {
   type PlanAccessContext,
   seesWholePlan,
 } from "../modules/collaboration/public/collaboration-permission.port";
+import { AnswerSameMoneyDto } from "./dto/answer-same-money.dto";
 import { CreateCostPaymentDto } from "./dto/create-cost-payment.dto";
 import { CreatePaymentScheduleDto } from "./dto/create-payment-schedule.dto";
 import { CreateWeddingCostDto } from "./dto/create-wedding-cost.dto";
@@ -89,6 +90,7 @@ import {
   initialPaymentViolation,
   payableViolation,
   paymentAmountViolation,
+  paymentDateViolation,
   positiveAmountViolation,
   reversalViolation,
   statusAfterReversal,
@@ -131,8 +133,11 @@ import {
   lockPaymentSchedule,
   readBudgetCategoryKinds,
   findWeddingCostIdsMatchingSearch,
+  recordSameMoneyAnswer,
+  type SameMoneyAnswer,
 } from "../modules/finance/infrastructure/wedding-costs.repository";
 import { arabicSearchKey } from "../shared-kernel/text/arabic-search";
+import { MONEY_RULE_COPY } from "../shared-kernel/copy/money-rules.ar";
 import { financeConflict, raiseFinanceViolation } from "../modules/finance/internal/finance-violation.http";
 import { mahrItemMoveViolation } from "../modules/finance/domain/mahr-policy";
 import {
@@ -374,11 +379,16 @@ export class WeddingCostsService {
           },
         });
         if (initialPayment.gt(0)) {
+          // MONEY-09 (review 2026-12-06): the first payment is dated on the
+          // agreement's day, which the server did not bound; a day after
+          // today made a payment in the future.
+          const initialPaidAt = created.agreementDate ?? new Date();
+          raiseFinanceViolation(paymentDateViolation(initialPaidAt));
           await insertCostPayment(tx, {
             data: {
               weddingCostId: created.id,
               amount: initialPayment,
-              paidAt: created.agreementDate ?? new Date(),
+              paidAt: initialPaidAt,
               note:
                 entryKind === CostEntryKind.EXPENSE ? "دفعتها كاملة" : "دفعة أولى",
             },
@@ -756,7 +766,7 @@ export class WeddingCostsService {
       assertFieldsUnchangedSince(
         expected,
         checkableFields(locked, COST_CHECKABLE_FIELDS),
-        "تغيّر الاتفاق من جهاز آخر قبل الحذف، فلم يُحذف.",
+        MONEY_RULE_COPY.costChangedBeforeDelete,
       );
       const paymentsCount = await countCostPayments(tx, {
         where: { weddingCostId: id },
@@ -898,11 +908,13 @@ export class WeddingCostsService {
         raiseFinanceViolation(
           paymentAmountViolation(amount, cost.totalAmount, cost.paidAmount),
         );
+        const paidAt = this.optionalDate(dto.paidAt, "paidAt") ?? new Date();
+        raiseFinanceViolation(paymentDateViolation(paidAt));
         const payment = await insertCostPayment(tx, {
           data: {
             weddingCostId: costId,
             amount,
-            paidAt: this.optionalDate(dto.paidAt, "paidAt") ?? new Date(),
+            paidAt,
             method: this.optionalText(dto.method),
             note: this.optionalText(dto.note),
           },
@@ -1197,6 +1209,36 @@ export class WeddingCostsService {
     });
   }
 
+  /**
+   * D174-6 (MODEL R8, Q11 in D184): the owner answers «نفس المال أم مال
+   * آخر؟» once for a payment someone else made for him. Funding is his
+   * private picture, so anyone else is told the payment is not there.
+   */
+  async answerSameMoney(
+    currentUser: AuthenticatedUser,
+    id: string,
+    dto: AnswerSameMoneyDto,
+  ): Promise<SameMoneyAnswer> {
+    const current = await this.paymentIdentityOrThrow(id);
+    return runSerializableTransaction(this.prisma, async (tx) => {
+      const context = await this.permissions.assertMoneyManageableInTransaction(
+        tx,
+        current.weddingPlanId,
+        currentUser,
+      );
+      if (!context.isOwner) throw new NotFoundException("Cost payment not found");
+      await this.lockPayment(tx, id);
+      return recordSameMoneyAnswer(tx, {
+        paymentId: id,
+        weddingPlanId: context.plan.id,
+        persona: context.plan.persona ?? null,
+        answer: dto.answer,
+        sourceId: dto.sourceId,
+        answeredAt: new Date(),
+      });
+    });
+  }
+
   async createSchedule(
     currentUser: AuthenticatedUser,
     costId: string,
@@ -1364,7 +1406,7 @@ export class WeddingCostsService {
       assertFieldsUnchangedSince(
         dto.expected,
         checkableFields(schedule, SCHEDULE_CHECKABLE_FIELDS),
-        "تغيّر موعد الدفعة من جهاز آخر. بعد تحديث الشاشة يمكن التعديل من جديد.",
+        MONEY_RULE_COPY.scheduleChangedBeforeEdit,
       );
       if (schedule.status !== PaymentScheduleStatus.PENDING) {
         throw financeConflict("Only pending payment schedules can be edited");
@@ -1472,7 +1514,7 @@ export class WeddingCostsService {
       assertFieldsUnchangedSince(
         expected,
         checkableFields(schedule, SCHEDULE_CHECKABLE_FIELDS),
-        "تغيّر موعد الدفعة من جهاز آخر قبل الحذف، فلم يُحذف.",
+        MONEY_RULE_COPY.scheduleChangedBeforeDelete,
       );
       if (schedule.status !== PaymentScheduleStatus.PENDING) {
         throw financeConflict("Only pending payment schedules can be deleted");
@@ -1658,6 +1700,7 @@ export class WeddingCostsService {
         paymentAmountViolation(paid, cost.totalAmount, cost.paidAmount),
       );
       const paidAt = this.optionalDate(dto.paidAt, "paidAt") ?? new Date();
+      raiseFinanceViolation(paymentDateViolation(paidAt));
       if (paid.lt(due)) {
         return this.payPartOfSchedule(tx, context, { cost, schedule, due, paid, paidAt, dto });
       }

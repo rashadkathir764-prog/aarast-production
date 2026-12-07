@@ -1,0 +1,6 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a-3 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's; backend/.env copied from the main tree, never printed, removed after)
+fault: mutant 13 of the test review: a wrong code on the first number's link is thrown inside its transaction (auth.service.ts:683 return false -> throw this.otpInvalid())
+apply: the change in change.patch, then from backend/:
+npm run -s smoke:phase1-identity
+then: git checkout -- <the changed files> (revert) and npm run -s smoke:phase1-identity again
+the managed runner creates and drops its own database and bucket per run (run-isolated-smoke.js); runner: smoke.sh (scratchpad), logs kept there

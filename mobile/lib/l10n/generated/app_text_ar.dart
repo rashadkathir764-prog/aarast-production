@@ -9,6 +9,89 @@ class AppTextAr extends AppText {
   AppTextAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get accountEditPhoto => 'تعديل صورة الحساب';
+
+  @override
+  String accountMemberName(String role, String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'تشاهدين فقط',
+      'other': 'تشاهد فقط',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'مساعدة',
+      'other': 'مساعد',
+    });
+    String _temp2 = intl.Intl.selectLogic(gender, {
+      'female': 'مساهمة',
+      'other': 'مساهم',
+    });
+    String _temp3 = intl.Intl.selectLogic(gender, {
+      'female': 'مديرة',
+      'other': 'مدير',
+    });
+    String _temp4 = intl.Intl.selectLogic(gender, {
+      'female': 'شريكة',
+      'other': 'شريك',
+    });
+    String _temp5 = intl.Intl.selectLogic(gender, {
+      'female': 'مشاركة',
+      'other': 'مشارك',
+    });
+    String _temp6 = intl.Intl.selectLogic(role, {
+      'viewer': '$_temp0',
+      'family': 'من الأهل',
+      'helper': '$_temp1',
+      'contributor': '$_temp2',
+      'manager': '$_temp3',
+      'partner': '$_temp4',
+      'other': '$_temp5',
+    });
+    return '$_temp6';
+  }
+
+  @override
+  String accountMemberYou(String role, String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ تشاهدين فقط',
+      'other': 'أنت تشاهد فقط',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ من الأهل',
+      'other': 'أنت من الأهل',
+    });
+    String _temp2 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ مساعدة',
+      'other': 'أنت مساعد',
+    });
+    String _temp3 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ مساهمة',
+      'other': 'أنت مساهم',
+    });
+    String _temp4 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ مديرة',
+      'other': 'أنت مدير',
+    });
+    String _temp5 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ شريكة',
+      'other': 'أنت شريك',
+    });
+    String _temp6 = intl.Intl.selectLogic(gender, {
+      'female': 'أنتِ مشاركة',
+      'other': 'أنت مشارك',
+    });
+    String _temp7 = intl.Intl.selectLogic(role, {
+      'viewer': '$_temp0',
+      'family': '$_temp1',
+      'helper': '$_temp2',
+      'contributor': '$_temp3',
+      'manager': '$_temp4',
+      'partner': '$_temp5',
+      'other': '$_temp6',
+    });
+    return '$_temp7';
+  }
+
+  @override
   String accountRecordedNothing(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'لم تسجّلي شيئًا بعد',
@@ -16,6 +99,188 @@ class AppTextAr extends AppText {
     });
     return '$_temp0';
   }
+
+  @override
+  String guestRowGroup(String name) {
+    return 'المجموعة: $name';
+  }
+
+  @override
+  String guestsConfirmedPresence(String plan) {
+    String _temp0 = intl.Intl.selectLogic(plan, {
+      'bride': 'أكدن الحضور',
+      'other': 'أكدوا الحضور',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String guestsGroupsManage(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'عدّلي المجموعات',
+      'other': 'عدّل المجموعات',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get guestsInviteCardLine => 'تعديل التصميم والنص';
+
+  @override
+  String get guestsInviteCardReady => 'جاهزة';
+
+  @override
+  String get guestsInvitesNeedInternet => 'الدعوات تحتاج إلى الإنترنت.';
+
+  @override
+  String guestsOccasionsDoorLine(String plan) {
+    String _temp0 = intl.Intl.selectLogic(plan, {
+      'bride': 'العرس، غداء أو حفلة',
+      'other': 'العرس، غداء أو سمرة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String guestsShareOf(int part, int whole) {
+    return '$part من $whole';
+  }
+
+  @override
+  String guestsTabGroups(int count) {
+    return 'المجموعات ($count)';
+  }
+
+  @override
+  String guestsTabPeople(int count) {
+    return 'الأشخاص ($count)';
+  }
+
+  @override
+  String get homeFocusNotInvitedEyebrow => 'بلا دعوة';
+
+  @override
+  String homeFocusNotInvitedReason(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'أرسلي الدعوة ليصلك ردّهن ويصحّ العدد.',
+      'other': 'أرسل الدعوة ليصلك ردّهم ويصحّ العدد.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String homeFocusNotInvitedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ضيفًا بلا دعوة',
+      few: '$count ضيوف بلا دعوة',
+      two: 'ضيفان بلا دعوة',
+      one: 'ضيف واحد بلا دعوة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeFocusNotInvitedTitleBride(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ضيفة بلا دعوة',
+      few: '$count ضيفات بلا دعوة',
+      two: 'ضيفتان بلا دعوة',
+      one: 'ضيفة واحدة بلا دعوة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeFocusOpenGuests(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'افتحي الضيفات',
+      'other': 'افتح الضيوف',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String homeGuestsNotInvited(int count) {
+    return '$count بلا دعوة';
+  }
+
+  @override
+  String get eventMapUrlBehindPin =>
+      'الموقع المحدد على الخريطة يصل بدل هذا الرابط.';
+
+  @override
+  String get eventPinHelper => 'يصل رابطه مع الدعوة.';
+
+  @override
+  String mapPickerConfirm(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ثبّتي المكان هنا',
+      'other': 'ثبّت المكان هنا',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String mapPickerHint(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'حرّكي الخريطة حتى يقع الدبوس على المكان، أو المسي المكان.',
+      'other': 'حرّك الخريطة حتى يقع الدبوس على المكان، أو المس المكان.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get mapPickerOffline =>
+      'الخريطة تحتاج إلى الإنترنت. يمكنك كتابة العنوان بدلها.';
+
+  @override
+  String get mapPickerPin => 'الدبوس على المكان المختار';
+
+  @override
+  String mapPickerTitle(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'حدّدي المكان',
+      'other': 'حدّد المكان',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get mapPinLabel => 'الموقع على الخريطة';
+
+  @override
+  String mapPinPick(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'حدّدي على الخريطة',
+      'other': 'حدّد على الخريطة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String mapPinRemove(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'احذفي الموقع من الخريطة',
+      'other': 'احذف الموقع من الخريطة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get mapPinSet => 'محدد على الخريطة';
+
+  @override
+  String get providerAddressHint => 'شارع تعز، جوار جامع النور';
+
+  @override
+  String get providerAddressLabel => 'مكان المحل';
+
+  @override
+  String get providerPinHelper => 'يفتحه العرسان من «افتح الخريطة» في صفحتك.';
 
   @override
   String budgetItemAnswerFailed(String gender) {
@@ -72,6 +337,877 @@ class AppTextAr extends AppText {
 
   @override
   String get budgetItemTakenBack => 'عاد البند إلى اقتراحات الرئيسية.';
+
+  @override
+  String get moneyNothingDueByWedding => 'لا شيء عليك حتى العرس';
+
+  @override
+  String mahrAdvanceDueLabel(String side) {
+    String _temp0 = intl.Intl.selectLogic(side, {
+      'receives': 'موعد استلام باقي المقدّم',
+      'other': 'موعد تسليم باقي المقدّم',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String mahrAdvanceLeft(String amount) {
+    return 'باقي المقدّم $amount';
+  }
+
+  @override
+  String get mahrDeferredDueLabel => 'موعد المؤخّر';
+
+  @override
+  String get mahrDeferredHelper =>
+      'ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.';
+
+  @override
+  String get mahrDeferredLabel => 'منه مؤخّر';
+
+  @override
+  String mahrDeferredNoDay(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'بلا موعد، أو اختاري اليوم',
+      'other': 'بلا موعد، أو اختر اليوم',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get mahrDeferredTooMuch => 'أكثر من الباقي من المهر';
+
+  @override
+  String get mahrSavedOnPhone => 'حُفظ على الجوال، ويُرسل حين يعود الاتصال.';
+
+  @override
+  String mahrStillWaiting(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'المهر الذي سجّلتِه ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.',
+      'other':
+          'المهر الذي سجّلته ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyAfterWeddingShort(String amount, String day) {
+    return 'وبعد العرس يصير النقص $amount في $day';
+  }
+
+  @override
+  String get moneyAllPayments => 'كل الدفعات';
+
+  @override
+  String moneyCashNow(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'معكِ الآن',
+      'other': 'معك الآن',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyColumnAfterWedding => 'بعد العرس';
+
+  @override
+  String moneyColumnAgreed(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'اتفقتِ على',
+      'other': 'اتفقت على',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyColumnAgreedPlain => 'المتفق عليه';
+
+  @override
+  String get moneyColumnBudget => 'الميزانية';
+
+  @override
+  String get moneyColumnEstimates => 'تقديرات باقية';
+
+  @override
+  String get moneyColumnFree => 'متاح منها';
+
+  @override
+  String moneyColumnOnOthers(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'على غيركِ',
+      'other': 'على غيرك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyColumnOnOthersOf(String name) {
+    return 'على غير $name';
+  }
+
+  @override
+  String get moneyColumnOver => 'فوق الميزانية';
+
+  @override
+  String get moneyColumnPaid => 'دُفع';
+
+  @override
+  String moneyColumnPaidBy(String name) {
+    return 'دفع $name';
+  }
+
+  @override
+  String moneyColumnPaidByYou(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'دفعتِ أنتِ',
+      'other': 'دفعت أنت',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyColumnUnpaid => 'لم يُدفع بعد';
+
+  @override
+  String moneyDeferredMahrOn(String day) {
+    return 'مؤخّر المهر · $day';
+  }
+
+  @override
+  String moneyDeferredMahrUndated(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'مؤخّر المهر · بلا موعد، حدّدي موعده لنحسبه',
+      'other': 'مؤخّر المهر · بلا موعد، حدّد موعده لنحسبه',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyDuplicateSuspect => 'قد يكون مكررًا';
+
+  @override
+  String moneyDuplicateWhere(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'نفس المال أم مال آخر؟ أجيبي في «من أين»',
+      'other': 'نفس المال أم مال آخر؟ أجب في «من أين»',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyEnoughWithPledges => 'يكفي مع الموعود';
+
+  @override
+  String moneyEstimatesLeft(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'بقي في تقديراتكِ',
+      'other': 'بقي في تقديراتك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyFirstShort(String amount, String day, String title) {
+    return 'أول نقص $amount في $day، عند $title';
+  }
+
+  @override
+  String moneyFirstShortBeforeWedding(String amount, String title) {
+    return 'أول نقص $amount قبل العرس، عند $title';
+  }
+
+  @override
+  String get moneyHiddenSpoken => 'مخفي';
+
+  @override
+  String moneyHideAmounts(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'أخفي',
+      'other': 'أخفِ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyHideAmountsSpoken => 'إخفاء المبالغ';
+
+  @override
+  String get moneyHowCounted => 'كيف حسبناها؟';
+
+  @override
+  String moneyIfEstimatesAgreed(String gender, String amount) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'إن اتفقتِ على ما بقي في تقديراتكِ $amount',
+      'other': 'إن اتفقت على ما بقي في تقديراتك $amount',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyIfPledgeArrives(String names) {
+    return 'إن وصل موعود $names في موعده';
+  }
+
+  @override
+  String moneyLateSince(String day) {
+    return 'متأخرة منذ $day';
+  }
+
+  @override
+  String moneyLeftAfterLast(String gender, String amount) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'يبقى معكِ $amount بعد آخر دفعة قبل العرس',
+      'other': 'يبقى معك $amount بعد آخر دفعة قبل العرس',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyLoansUnplanned(String amount) {
+    return 'منها بلا مواعيد سداد $amount';
+  }
+
+  @override
+  String moneyNoBudgetRow(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'حدّدي ميزانيتك',
+      'other': 'حدّد ميزانيتك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyNoBudgetRowSub => 'نقارن بها التكلفة المتوقعة';
+
+  @override
+  String moneyNotAgreedYet(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'لم تتفقي عليه بعد',
+      'other': 'لم تتفق عليه بعد',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyNothingOnYou(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'لا شيء عليكِ',
+      'other': 'لا شيء عليك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyNothingOnYouNow(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'لا شيء عليكِ الآن',
+      'other': 'لا شيء عليك الآن',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyOwedAfterWedding(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'عليكِ بعد العرس',
+      'other': 'عليك بعد العرس',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyOwedByWedding(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'عليكِ حتى العرس',
+      'other': 'عليك حتى العرس',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyOwedByWeddingOn(String name) {
+    return 'على $name حتى العرس';
+  }
+
+  @override
+  String moneyPaidOnCancelled(String amount) {
+    return 'منها على اتفاق ملغى $amount';
+  }
+
+  @override
+  String moneyPaySoon(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ادفعي قريبًا',
+      'other': 'ادفع قريبًا',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyPaySoonPlain => 'الدفعات القادمة';
+
+  @override
+  String moneyPledgeLate(String name) {
+    return 'موعود $name تأخر';
+  }
+
+  @override
+  String moneyPledgeLateSub(String day) {
+    return 'كان موعده $day · وصل؟';
+  }
+
+  @override
+  String get moneyPrepBudget => 'ميزانية التجهيزات';
+
+  @override
+  String moneyPrepBudgetEdit(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'عدّليها',
+      'other': 'عدّلها',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyPrepOnOthers(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'منها على غيركِ',
+      'other': 'منها على غيرك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyPrepUnknown => 'تُعرف بعد تحديد المهر';
+
+  @override
+  String moneySameMoneyBody(String gender, String amount) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'سجّلتِ أنه أعطاكِ $amount، وأن دفعة بالمبلغ نفسه دُفعت عنكِ في الأيام نفسها.',
+      'other':
+          'سجّلت أنه أعطاك $amount، وأن دفعة بالمبلغ نفسه دُفعت عنك في الأيام نفسها.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneySameMoneyIfSame(String gender, String amount) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'إن كان نفس المال: يصير معكِ $amount، وتُحسب الدفعة منكِ.',
+      'other': 'إن كان نفس المال: يصير معك $amount، وتُحسب الدفعة منك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneySameMoneyNo => 'مال آخر';
+
+  @override
+  String moneySameMoneyTitle(String name) {
+    return '$name: نفس المال أم مال آخر؟';
+  }
+
+  @override
+  String get moneySameMoneyYes => 'نفس المال';
+
+  @override
+  String moneyShortWithEstimates(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ينقصكِ بالتقديرات',
+      'other': 'ينقصك بالتقديرات',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyShortWithPledges(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ينقصكِ مع الموعود',
+      'other': 'ينقصك مع الموعود',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String moneyShowAmounts(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'أظهري',
+      'other': 'أظهر',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyShowAmountsSpoken => 'إظهار المبالغ';
+
+  @override
+  String moneyUndatedDue(String title) {
+    return '$title: بلا موعد';
+  }
+
+  @override
+  String get moneyUnknownSpoken => 'غير معروف';
+
+  @override
+  String moneyUnrecordedSpend(String gender, String amount) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'سجّلتِ دفعات أكثر مما وصلكِ بـ$amount',
+      'other': 'سجّلت دفعات أكثر مما وصلك بـ$amount',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyVerdictAtBudget => 'بقدر الميزانية';
+
+  @override
+  String get moneyVerdictEnough => 'يكفي';
+
+  @override
+  String get moneyVerdictIfPledges => 'يكفي إن وصل الموعود';
+
+  @override
+  String get moneyVerdictLate => 'متأخر';
+
+  @override
+  String moneyVerdictNoSources(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'سجّلي من أين مالكِ لنعرف إن كان يكفي',
+      'other': 'سجّل من أين مالك لنعرف إن كان يكفي',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyVerdictOverBudget => 'فوقها بـ';
+
+  @override
+  String moneyVerdictShort(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ينقصكِ',
+      'other': 'ينقصك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyVerdictUnderBudget => 'تحت الميزانية بـ';
+
+  @override
+  String quickAddExpense(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'مصروف دفعتِه',
+      'other': 'مصروف دفعته',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String quickAddExpenseHint(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'دفعتِه كاملًا اليوم، بلا اتفاق ولا مواعيد.',
+      'other': 'دفعته كاملًا اليوم، بلا اتفاق ولا مواعيد.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String quickAddSource(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'مال وصلكِ أو موعود',
+      'other': 'مال وصلك أو موعود',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get quickAddSourceHint => 'مدخرات، أو دعم من الأهل، أو هدية، أو سلفة.';
+
+  @override
+  String get ownAddBooking => 'سجّل حجزًا';
+
+  @override
+  String get ownAm => 'ص';
+
+  @override
+  String get ownBooked => 'محجوز';
+
+  @override
+  String get ownByYou => 'سجّلته أنت';
+
+  @override
+  String get ownCancel => 'ألغِ الحجز';
+
+  @override
+  String get ownCancelBody =>
+      'يفتح اليوم للعرسان. الدفعات المسجّلة وسنداتها تبقى.';
+
+  @override
+  String get ownCancelConfirm => 'نعم، ألغِه';
+
+  @override
+  String ownCancelTitle(String name) {
+    return 'تلغي حجز $name؟';
+  }
+
+  @override
+  String get ownDayHasBooking => 'عندك حجز';
+
+  @override
+  String get ownEdit => 'عدّل';
+
+  @override
+  String get ownEditTitle => 'تعديل الحجز';
+
+  @override
+  String get ownEmptyDay =>
+      'حجزت هذا اليوم خارج التطبيق؟ سجّله هنا ليُقفل للعرسان.';
+
+  @override
+  String get ownErrorAmount => 'اكتب المبلغ بالأرقام';
+
+  @override
+  String get ownErrorDayClosed =>
+      'هذا اليوم مغلق عندك. افتحه من التقويم أولًا.';
+
+  @override
+  String get ownErrorDayFull => 'هذا اليوم ممتلئ بحجوزاتك.';
+
+  @override
+  String get ownErrorDepositOver => 'العربون أكثر من السعر';
+
+  @override
+  String get ownErrorNotActive => 'يتاح هذا حين يكون ملفك نشطًا.';
+
+  @override
+  String get ownErrorNumbering => 'بدأ ترقيم سنداتك، فلا يتغير أول رقم.';
+
+  @override
+  String get ownErrorOverPrice => 'المستلم صار أكثر من السعر المتفق.';
+
+  @override
+  String get ownFieldAddress => 'العنوان';
+
+  @override
+  String get ownFieldBusiness => 'اسم النشاط';
+
+  @override
+  String get ownFieldBusinessPhone => 'الجوال';
+
+  @override
+  String get ownFieldClient => 'اسم العميل';
+
+  @override
+  String get ownFieldClientError => 'اكتب اسم العميل';
+
+  @override
+  String get ownFieldDeposit => 'العربون المستلم';
+
+  @override
+  String get ownFieldFirstNo => 'أول رقم للسندات';
+
+  @override
+  String get ownFieldFirstNoHelper =>
+      'إن كان عندك دفتر سندات قديم، ابدأ بعد آخر رقم فيه';
+
+  @override
+  String ownFieldFirstNoLocked(String no) {
+    return 'بدأ الترقيم، والسند القادم رقم $no';
+  }
+
+  @override
+  String get ownFieldFooter => 'ملاحظة أسفل السند';
+
+  @override
+  String get ownFieldFooterHint => 'مثلًا: العربون لا يُرد بعد 7 أيام من الحجز';
+
+  @override
+  String get ownFieldNextDue => 'الدفعة القادمة';
+
+  @override
+  String get ownFieldNextDueDate => 'موعدها';
+
+  @override
+  String get ownFieldNote => 'ملاحظة';
+
+  @override
+  String get ownFieldNoteHint => 'مثلًا: ألبوم إضافي';
+
+  @override
+  String get ownFieldOccasion => 'المناسبة';
+
+  @override
+  String get ownFieldPeriod => 'الفترة';
+
+  @override
+  String get ownFieldPhone => 'جواله';
+
+  @override
+  String get ownFieldPhoneHelper => 'لترسل له السند واتساب';
+
+  @override
+  String get ownFieldPrice => 'السعر المتفق';
+
+  @override
+  String get ownFieldRegistration => 'السجل التجاري، إن وُجد';
+
+  @override
+  String get ownFieldTime => 'الساعة، إن اتفقتما عليها';
+
+  @override
+  String get ownFormEyebrow => 'حجزك';
+
+  @override
+  String get ownFormQuestion => 'من حجز هذا اليوم؟';
+
+  @override
+  String get ownFormSupport =>
+      'يُقفل اليوم للعرسان بكلمة «محجوز»، واسم عميلك لا يراه غيرك.';
+
+  @override
+  String get ownHomeDue => 'دفعات حان موعدها';
+
+  @override
+  String ownHomeDueOn(String date) {
+    return 'موعدها $date';
+  }
+
+  @override
+  String ownHomeDueRow(String amount, String when) {
+    return '$amount · $when';
+  }
+
+  @override
+  String ownHomeLate(String date) {
+    return 'تأخرت منذ $date';
+  }
+
+  @override
+  String get ownLedgerCouples => 'ما سجّله العرسان لك';
+
+  @override
+  String get ownLedgerMine => 'حجوزاتك من خارج التطبيق';
+
+  @override
+  String ownLedgerNoPrice(String date) {
+    return '$date · بلا سعر مسجّل';
+  }
+
+  @override
+  String get ownLedgerNoneMine => 'لم تسجّل حجزًا من الخارج في هذا الشهر.';
+
+  @override
+  String get ownLedgerOwed => 'باقي لك في أشهر أخرى';
+
+  @override
+  String ownLedgerOwedRow(String date, String left) {
+    return '$date · باقي $left';
+  }
+
+  @override
+  String ownLedgerSub(String month) {
+    return '$month · ما سجّلته أنت وما سجّله العرسان';
+  }
+
+  @override
+  String get ownLedgerTitle => 'حساباتك';
+
+  @override
+  String get ownMakeReceipt => 'أنشئ سندًا';
+
+  @override
+  String get ownMoveDay => 'غيّر اليوم';
+
+  @override
+  String get ownNeedsNet => 'حفظه يحتاج اتصالًا.';
+
+  @override
+  String get ownNewTitle => 'حجز جديد';
+
+  @override
+  String ownNextDueLine(String amount) {
+    return 'الدفعة القادمة $amount';
+  }
+
+  @override
+  String get ownNoPaymentYet => 'سجّل دفعة أولًا، فالسند يُنشأ لدفعة.';
+
+  @override
+  String get ownOccasionEngagement => 'خطوبة';
+
+  @override
+  String get ownOccasionMilka => 'ملكة';
+
+  @override
+  String get ownOccasionOther => 'مناسبة';
+
+  @override
+  String get ownOccasionOtherChip => 'أخرى';
+
+  @override
+  String get ownOccasionWedding => 'عرس';
+
+  @override
+  String get ownOffline =>
+      'لا اتصال الآن. الحفظ يحتاج الإنترنت، فأعد المحاولة حين يعود.';
+
+  @override
+  String get ownPaymentAmount => 'المبلغ';
+
+  @override
+  String get ownPaymentDay => 'يوم الاستلام';
+
+  @override
+  String ownPaymentLeft(String amount) {
+    return 'الباقي $amount';
+  }
+
+  @override
+  String get ownPaymentSave => 'سجّل الدفعة';
+
+  @override
+  String ownPaymentTitle(String name) {
+    return 'دفعة من $name';
+  }
+
+  @override
+  String get ownPeriodAfternoon => 'عصرية';
+
+  @override
+  String get ownPeriodEvening => 'ليلية';
+
+  @override
+  String get ownPeriodMorning => 'صباحية';
+
+  @override
+  String get ownPickDay => 'اختر يومًا';
+
+  @override
+  String get ownPickReceipt => 'سند أي دفعة؟';
+
+  @override
+  String get ownPm => 'م';
+
+  @override
+  String get ownPrice => 'السعر';
+
+  @override
+  String get ownReceiptFor => 'عن';
+
+  @override
+  String ownReceiptForLine(String occasion, String date) {
+    return '$occasion يوم $date';
+  }
+
+  @override
+  String get ownReceiptFrom => 'استلمنا من';
+
+  @override
+  String get ownReceiptLeft => 'الباقي بعد هذا السند';
+
+  @override
+  String ownReceiptMessage(
+    String no,
+    String business,
+    String client,
+    String amount,
+    String words,
+    String forLine,
+    String left,
+    String date,
+  ) {
+    return 'سند قبض رقم $no\n$business\nاستلمنا من $client مبلغ $amount ($words لا غير)\nعن $forLine\nالباقي بعده: $left\nبتاريخ $date';
+  }
+
+  @override
+  String ownReceiptNo(String no) {
+    return 'رقم $no';
+  }
+
+  @override
+  String get ownReceiptNoPhone => 'لا جوال للعميل. أضفه من «عدّل» لترسل السند.';
+
+  @override
+  String get ownReceiptQuestion => 'ماذا يظهر في رأس سندك؟';
+
+  @override
+  String get ownReceiptReceiver => 'المستلم';
+
+  @override
+  String ownReceiptRow(String no, String date) {
+    return 'سند $no · $date';
+  }
+
+  @override
+  String get ownReceiptSend => 'أرسله واتساب';
+
+  @override
+  String get ownReceiptSettings => 'بيانات السند';
+
+  @override
+  String get ownReceiptSettingsRow => 'اسم نشاطك وجوالك وشروطك أسفل السند';
+
+  @override
+  String get ownReceiptSettingsSub => 'تظهر في رأس كل سند ترسله';
+
+  @override
+  String get ownReceiptSetup => 'أكمل بيانات السند';
+
+  @override
+  String get ownReceiptStamp => 'الختم';
+
+  @override
+  String get ownReceiptTitle => 'سند قبض';
+
+  @override
+  String ownReceiptWords(String words) {
+    return '$words لا غير';
+  }
+
+  @override
+  String get ownReceived => 'استلمت';
+
+  @override
+  String get ownRecordPayment => 'سجّل دفعة';
+
+  @override
+  String get ownRemaining => 'باقي';
+
+  @override
+  String get ownRemovePayment => 'احذف هذه الدفعة';
+
+  @override
+  String ownRemovePaymentBody(String no) {
+    return 'تُطرح من «استلمت». ورقم سندها $no لا يُعطى لدفعة أخرى.';
+  }
+
+  @override
+  String get ownRemovePaymentConfirm => 'احذف الدفعة';
+
+  @override
+  String ownRemovePaymentTitle(String amount) {
+    return 'تحذف دفعة $amount؟';
+  }
+
+  @override
+  String get ownRemovedPayment => 'حُذفت الدفعة.';
+
+  @override
+  String get ownSave => 'احفظ الحجز';
+
+  @override
+  String get ownSaveFailed => 'لم يُحفظ. أعد المحاولة.';
+
+  @override
+  String get ownSaveReceipt => 'احفظ البيانات';
+
+  @override
+  String get ownSavedReceipt => 'حُفظت بيانات السند.';
+
+  @override
+  String get ownWhatsApp => 'راسله واتساب';
 
   @override
   String get providerAccountTitle => 'الحساب';
@@ -139,13 +1275,119 @@ class AppTextAr extends AppText {
   String get providerSwitchCustomers => 'طلبات العملاء ورسائلهم';
 
   @override
+  String providerOfferLineLabel(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'included': 'ما يشمله السعر',
+      'excluded': 'ما لا يشمله السعر',
+      'extra': 'اسم الإضافة',
+      'other': 'تفصيل العرض',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String providerServiceIncludesExample(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'hall': 'مثلًا: تتسع لـ500 ضيف مع الإضاءة والصوت',
+      'food': 'مثلًا: ثلاثة أصناف رئيسية مع الحلى',
+      'photo': 'مثلًا: 300 صورة معدّلة وفيلم 10 دقائق',
+      'decor': 'مثلًا: كوشة كاملة مع ورد الطاولات',
+      'music': 'مثلًا: ثلاث ساعات مع المعدات',
+      'attire': 'مثلًا: القياس والتعديل حتى يوم العرس',
+      'beauty': 'مثلًا: مكياج وتسريحة وبروفة قبلها',
+      'qat': 'مثلًا: التوصيل إلى المقيل',
+      'perfume': 'مثلًا: مبخرة لكل مجلس',
+      'henna': 'مثلًا: نقش اليدين والقدمين',
+      'other': 'مثلًا: ما يحصل عليه العميل بهذا السعر',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String providerServiceNameExample(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'hall': 'مثلًا: قاعة الأفراح لليلة كاملة',
+      'food': 'مثلًا: وجبة عشاء للضيوف',
+      'photo': 'مثلًا: صور وفيديو للزفاف',
+      'decor': 'مثلًا: تنسيق الكوشة والورد',
+      'music': 'مثلًا: فرقة شعبية للزفة',
+      'attire': 'مثلًا: تفصيل فستان الزفاف',
+      'beauty': 'مثلًا: مكياج العروس وتسريحتها',
+      'qat': 'مثلًا: قات المقيل للضيوف',
+      'perfume': 'مثلًا: بخور وعطور العرس',
+      'henna': 'مثلًا: نقش الحناء للعروس',
+      'other': 'مثلًا: اسم الخدمة كما يعرفه الناس',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get providersAllPhotos => 'كل الصور';
 
   @override
   String get providersBack => 'رجوع';
 
   @override
-  String get providersBudgetAbove => 'أعلى من بندك';
+  String providersBoardEmptyHelp(String wedding, String gender, String venue) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'أضيفي بنود عرسك في المال ($venue، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».',
+      'other':
+          'أضف بنود عرسك في المال ($venue، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female':
+          'أضيفي بنود العرس في المال ($venue، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».',
+      'other':
+          'أضف بنود العرس في المال ($venue، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String providersBoardEmptyHelpReader(String gender, String venue) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'تظهر هنا خدمات العرس حين تُضاف بنودها في المال ($venue، الضيافة، التصوير…)، أو ابحثي في «الدليل».',
+      'other':
+          'تظهر هنا خدمات العرس حين تُضاف بنودها في المال ($venue، الضيافة، التصوير…)، أو ابحث في «الدليل».',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String providersBoardEmptyTitle(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'لا خدمات في خطتك بعد',
+      'other': 'لا خدمات في الخطة بعد',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get providersBoardStages => 'طلب · عرض · طلب حجز · محجوز';
+
+  @override
+  String providersBoardTitle(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'خدمات عرسك',
+      'other': 'خدمات العرس',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String providersBudgetAbove(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'أعلى من بندك',
+      'other': 'أعلى من بند العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get providersBudgetClear => 'إلغاء تصفية البند';
@@ -161,7 +1403,13 @@ class AppTextAr extends AppText {
   }
 
   @override
-  String get providersBudgetWithin => 'ضمن بندك';
+  String providersBudgetWithin(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'ضمن بندك',
+      'other': 'ضمن بند العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
   String providersCall(String gender) {
@@ -176,11 +1424,52 @@ class AppTextAr extends AppText {
   String get providersCallFailed => 'لم نتمكن من الاتصال من هذا الجوال.';
 
   @override
+  String get providersCategoriesTitle => 'التصنيفات';
+
+  @override
   String get providersChipAll => 'الكل';
 
   @override
   String providersChipWithCount(String name, int count) {
     return '$name ($count)';
+  }
+
+  @override
+  String providersChooseNote(String wedding, String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'حين تختارين، تطلبين منهم حجز يوم عرسك، وحين تطلبين الحجز يدخل السعر في المال.',
+      'other':
+          'حين تختار، تطلب منهم حجز يوم عرسك، وحين تطلب الحجز يدخل السعر في المال.',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female':
+          'حين تختارين، تطلبين منهم حجز يوم العرس، وحين تطلبين الحجز يدخل السعر في المال.',
+      'other':
+          'حين تختار، تطلب منهم حجز يوم العرس، وحين تطلب الحجز يدخل السعر في المال.',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String providersChosenAskDay(String wedding, String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'بقي أن تطلبي منهم حجز يوم عرسك',
+      'other': 'بقي أن تطلب منهم حجز يوم عرسك',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'بقي أن تطلبي منهم حجز يوم العرس',
+      'other': 'بقي أن تطلب منهم حجز يوم العرس',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
   }
 
   @override
@@ -220,39 +1509,84 @@ class AppTextAr extends AppText {
   }
 
   @override
-  String get providersDayClosed => 'مغلق يوم عرسك';
+  String providersDayClosed(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'مغلق يوم عرسك',
+      'other': 'مغلق يوم العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get providersDayClosedReason =>
-      'أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.';
+  String providersDayClosedReason(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.',
+      'other': 'أغلق يوم العرس في تقويمه، فلا يستقبل طلبًا لهذا اليوم.',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get providersDayFull => 'محجوز يوم عرسك';
+  String providersDayFull(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'محجوز يوم عرسك',
+      'other': 'محجوز يوم العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get providersDayFullReason =>
-      'امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.';
+  String providersDayFullReason(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.',
+      'other':
+          'امتلأ يوم العرس بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String providersDayUnknown(String gender) {
+  String providersDayUnknown(String wedding, String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'لا نعرف تقويمه ليوم عرسك، اسأليه في الطلب',
       'other': 'لا نعرف تقويمه ليوم عرسك، اسأله في الطلب',
     });
-    return '$_temp0';
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'لا نعرف تقويمه ليوم العرس، اسأليه في الطلب',
+      'other': 'لا نعرف تقويمه ليوم العرس، اسأله في الطلب',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
   }
 
   @override
-  String providersDayUnknownCall(String gender) {
+  String providersDayUnknownCall(String wedding, String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'لا نعرف تقويمه ليوم عرسك، اسأليه حين تتصلين به',
       'other': 'لا نعرف تقويمه ليوم عرسك، اسأله حين تتصل به',
     });
-    return '$_temp0';
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'لا نعرف تقويمه ليوم العرس، اسأليه حين تتصلين به',
+      'other': 'لا نعرف تقويمه ليوم العرس، اسأله حين تتصل به',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
   }
 
   @override
-  String get providersDayYours => 'محجوز لك يوم عرسك';
+  String providersDayYours(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'محجوز لك يوم عرسك',
+      'other': 'محجوز للخطة يوم العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get providersDetailsErrorTitle => 'لم تصل صفحة المزوّد';
@@ -348,11 +1682,24 @@ class AppTextAr extends AppText {
   String get providersFilterCounting => 'نحسب…';
 
   @override
-  String get providersFilterHideBusy => 'إخفاء المحجوزين يوم عرسك';
+  String providersFilterHideBusy(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'إخفاء المحجوزين يوم عرسك',
+      'other': 'إخفاء المحجوزين يوم العرس',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get providersFilterHideBusyHelp =>
-      'نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.';
+  String providersFilterHideBusyHelp(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own':
+          'نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.',
+      'other':
+          'نخفي من أغلق يوم العرس أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String providersFilterMissBody(String gender) {
@@ -385,6 +1732,37 @@ class AppTextAr extends AppText {
   String get providersFilterTitle => 'التصفية';
 
   @override
+  String providersFirstHalls(String wedding, String plan) {
+    String _temp0 = intl.Intl.selectLogic(plan, {
+      'bride': 'صالات لعرسك',
+      'other': 'قاعات لعرسك',
+    });
+    String _temp1 = intl.Intl.selectLogic(plan, {
+      'bride': 'صالات للعرس',
+      'other': 'قاعات للعرس',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String providersFirstHallsAll(String plan) {
+    String _temp0 = intl.Intl.selectLogic(plan, {
+      'bride': 'كل الصالات في الدليل',
+      'other': 'كل القاعات في الدليل',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String providersFirstHallsCity(String city) {
+    return 'في $city';
+  }
+
+  @override
   String providersFollowRequest(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'تابعي طلبك',
@@ -409,12 +1787,20 @@ class AppTextAr extends AppText {
   String get providersHeaderBookings => 'الحجوزات';
 
   @override
-  String providersHeaderBrowse(String gender) {
+  String providersHeaderBrowse(String wedding, String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'ابحثي عن مزوّدي عرسك',
       'other': 'ابحث عن مزوّدي عرسك',
     });
-    return '$_temp0';
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'ابحثي عن مزوّدي العرس',
+      'other': 'ابحث عن مزوّدي العرس',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
   }
 
   @override
@@ -459,16 +1845,30 @@ class AppTextAr extends AppText {
   String get providersLoadMoreFailed => 'لم تصل بقية القائمة.';
 
   @override
-  String providersLocationBody(String gender) {
+  String providersLocationBody(String wedding, String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'أكملي مكان العرس لنعرض مزوّدي مدينتك.',
       'other': 'أكمل مكان العرس لنعرض مزوّدي مدينتك.',
     });
-    return '$_temp0';
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'أكملي مكان العرس لنعرض مزوّدي مدينة العرس.',
+      'other': 'أكمل مكان العرس لنعرض مزوّدي مدينة العرس.',
+    });
+    String _temp2 = intl.Intl.selectLogic(wedding, {
+      'own': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
   }
 
   @override
-  String get providersLocationTitle => 'أين عرسك؟';
+  String providersLocationTitle(String wedding) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': 'أين عرسك؟',
+      'other': 'أين العرس؟',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get providersMapFailed => 'لم نتمكن من فتح الخريطة على هذا الجوال.';
@@ -538,8 +1938,12 @@ class AppTextAr extends AppText {
   String get providersPriceOnRequest => 'السعر عند الطلب';
 
   @override
-  String providersPriceWithinItem(String price) {
-    return '$price · ضمن بندك';
+  String providersPriceWithinItem(String wedding, String price) {
+    String _temp0 = intl.Intl.selectLogic(wedding, {
+      'own': '$price · ضمن بندك',
+      'other': '$price · ضمن بند العرس',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -789,6 +2193,15 @@ class AppTextAr extends AppText {
 
   @override
   String get providersUnclaimedLine => 'لا يستقبل طلبات العروض بعد';
+
+  @override
+  String providersVenueItem(String plan) {
+    String _temp0 = intl.Intl.selectLogic(plan, {
+      'bride': 'الصالة',
+      'other': 'القاعة',
+    });
+    return '$_temp0';
+  }
 
   @override
   String providersVenueKind(String plan) {
@@ -1515,6 +2928,17 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String otpChannelUnavailable(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبيه بعد قليل.',
+      'other':
+          'لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبه بعد قليل.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String phoneAlreadyLinked(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
@@ -1543,6 +2967,9 @@ class AppTextAr extends AppText {
     });
     return '$_temp0';
   }
+
+  @override
+  String get phoneCountryPick => 'دولة الرقم';
 
   @override
   String phoneInUse(String gender) {
@@ -1612,6 +3039,25 @@ class AppTextAr extends AppText {
 
   @override
   String get proofTitle => 'رمز إلى رقمك';
+
+  @override
+  String providerJoiningAfterCode(String steps) {
+    return 'بعد الرمز: طلب الانضمام، $steps.';
+  }
+
+  @override
+  String providerJoiningStepsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خطوة',
+      many: '$count خطوة',
+      few: '$count خطوات',
+      two: 'خطوتان',
+      one: 'خطوة واحدة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String signInAppleFailed(String gender, String provider) {
@@ -1728,6 +3174,41 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String signOutOfAccount(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'اخرجي من حسابك',
+      'other': 'اخرج من حسابك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get startupFailureBody =>
+      'لم نحفظ شيئًا بلا حماية. أعد المحاولة، وتأكد أن قفل الشاشة مفعّل في الجوال.';
+
+  @override
+  String get startupFailureReset => 'ابدأ من جديد على هذا الجوال';
+
+  @override
+  String get startupFailureResetBody =>
+      'يُمسح من هذا الجوال ما لم يُرسل بعد، وتدخل بحسابك من جديد. ما في حسابك محفوظ.';
+
+  @override
+  String get startupFailureResetCancel => 'تراجع';
+
+  @override
+  String get startupFailureResetConfirm => 'ابدأ من جديد';
+
+  @override
+  String get startupFailureResetTitle => 'تبدأ من جديد على هذا الجوال؟';
+
+  @override
+  String get startupFailureRetry => 'أعد المحاولة';
+
+  @override
+  String get startupFailureTitle => 'لم نتمكن من فتح التطبيق بأمان';
+
+  @override
   String unlinkBody(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
@@ -1830,5 +3311,185 @@ class AppTextAr extends AppText {
   @override
   String sectionLoadFailed(String section) {
     return 'لم نتمكن من تحميل $section';
+  }
+
+  @override
+  String supportOwnerInviteAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'من حسابي › المشاركون › أضيفي مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.',
+      'other':
+          'من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportOwnerInviteQuestion => 'كيف أضيف مشاركًا إلى خطتي؟';
+
+  @override
+  String supportOwnerMoneyPrivacyAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لا يراها إلا أنتِ ومن أعطيتِه صلاحية المال، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».',
+      'other':
+          'لا يراها إلا أنت ومن أعطيته صلاحية المال، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportOwnerMoneyPrivacyQuestion => 'من يرى أرقامي؟';
+
+  @override
+  String supportOwnerPostponeAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.',
+      'other':
+          'غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supportOwnerPostponeQuestion(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ماذا يحدث إن أجّلتِ العرس؟',
+      'other': 'ماذا يحدث إن أجّلت العرس؟',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supportOwnerQuoteAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويردّ عليكِ بعرض في المحادثة.',
+      'other':
+          'افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportOwnerQuoteQuestion => 'كيف أطلب عرض سعر من مزوّد؟';
+
+  @override
+  String supportOwnerTransferAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.',
+      'other':
+          'لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportOwnerTransferQuestion => 'هل يحوّل اعّرست المال؟';
+
+  @override
+  String supportParticipantLeaveAnswer(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female':
+          'من «حسابي» في الخطة المفتوحة، اختاري «اخرجي من الخطة». يمكنكِ العودة بدعوة جديدة.',
+      'other':
+          'من «حسابي» في الخطة المفتوحة، اختر «اخرج من الخطة». يمكنك العودة بدعوة جديدة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get supportParticipantLeaveQuestion => 'كيف أخرج من خطة أشارك فيها؟';
+
+  @override
+  String get supportParticipantPermissionsAnswer =>
+      'تتحدد الخيارات حسب صلاحيتك في كل خطة. المبالغ تظهر لمن له صلاحية المال.';
+
+  @override
+  String get supportParticipantPermissionsQuestion =>
+      'لماذا تختلف الخيارات بين الخطط؟';
+
+  @override
+  String get supportParticipantPlansAnswer =>
+      'تظهر في «حسابي» تحت «الخطط التي أشارك فيها». يمكنك فتح خطة أخرى من القائمة.';
+
+  @override
+  String get supportParticipantPlansQuestion =>
+      'أين أجد الخطط التي أشارك فيها؟';
+
+  @override
+  String get supportProviderBookingAnswer =>
+      'يصبح الحجز مؤكدًا حين تؤكّده من تفاصيل الطلب. يظهر إجراء التأكيد بعد طلب العميل الحجز.';
+
+  @override
+  String get supportProviderBookingQuestion => 'متى يصبح الحجز مؤكدًا؟';
+
+  @override
+  String get supportProviderQuoteAnswer =>
+      'يظهر الطلب الجديد في «الطلبات». يمكنك إرسال عرض يبيّن السعر وما يشمله، أو الاعتذار عن الطلب.';
+
+  @override
+  String get supportProviderQuoteQuestion => 'كيف أرد على طلب عرض سعر؟';
+
+  @override
+  String get supportProviderReceiveMoneyAnswer =>
+      'يدفع العميل لك مباشرة خارج التطبيق.';
+
+  @override
+  String get supportProviderReceiveMoneyQuestion =>
+      'هل أستلم المال عبر اعّرست؟';
+
+  @override
+  String get supportProviderReviseAnswer =>
+      'تظهر الملاحظات بجانب ما يحتاج إلى تعديل. بعد تحديث البيانات المطلوبة، يمكنك إرسال الطلب للمراجعة مجددًا.';
+
+  @override
+  String get supportProviderReviseQuestion =>
+      'ماذا أفعل إذا احتاج طلبي إلى تعديل؟';
+
+  @override
+  String get supportProviderSettingsSubtitle => 'أسئلة عن نشاطك وطلبات العملاء';
+
+  @override
+  String get supportProviderTrackAnswer =>
+      'بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.';
+
+  @override
+  String get supportProviderTrackQuestion => 'كيف أتابع طلب الانضمام؟';
+
+  @override
+  String get supportTitle => 'المساعدة';
+
+  @override
+  String taskStepExample(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'VENUE': 'مثلًا: زيارة القاعة قبل الحجز',
+      'GUESTS': 'مثلًا: جمع أرقام ضيوف العائلة',
+      'MONEY': 'مثلًا: تحديد أعلى مبلغ ممكن',
+      'PROVIDERS': 'مثلًا: سؤال المزوّد عن الأيام المتاحة',
+      'ATTIRE': 'مثلًا: أخذ المقاس عند الخياط',
+      'PHOTOGRAPHY': 'مثلًا: مشاهدة أعمال المصوّر السابقة',
+      'CATERING': 'مثلًا: تذوّق الأصناف قبل الاتفاق',
+      'DECOR': 'مثلًا: اختيار ألوان الزينة',
+      'DOCUMENTS': 'مثلًا: تصوير البطاقات الشخصية',
+      'other': 'خطوة صغيرة واحدة تقرّب إنجاز المهمة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة خلال أسبوع',
+      many: '$count مهمة خلال أسبوع',
+      few: '$count مهام خلال أسبوع',
+      two: 'مهمتان خلال أسبوع',
+      one: 'مهمة واحدة خلال أسبوع',
+    );
+    return '$_temp0';
   }
 }

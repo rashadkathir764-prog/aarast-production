@@ -39,15 +39,59 @@ export async function readOtpDispatchQuotaCount(
   return row.windowStartedAt.getTime() <= now.getTime() - windowMs ? 0 : row.count;
 }
 
+/**
+ * One count a consume added: which row, in which of its windows. A refund
+ * takes back exactly this count and no other (D160 step 2).
+ */
+export interface OtpQuotaCharge {
+  scope: string;
+  subjectHash: string;
+  windowStartedAt: Date;
+}
+
+/**
+ * D160 step 2: gives back the counts of a send that was never attempted.
+ * Each row loses one only in the window that counted the send (a window that
+ * turned since belongs to other requests) and never goes below zero; each
+ * row is one atomic UPDATE, so concurrent consumes and refunds never lose or
+ * double a count. One refund per send is the caller's (`OtpQuotaReceipt`).
+ */
+export function refundOtpDispatchQuota(
+  prisma: PrismaService,
+  charges: readonly OtpQuotaCharge[],
+  now: Date,
+): Promise<void> {
+  return prisma.$transaction(
+    async (tx) => {
+      for (const charge of charges) {
+        await tx.$executeRawUnsafe(
+          `
+            UPDATE "OtpDispatchQuota"
+            SET "count" = "count" - 1, "updatedAt" = $4
+            WHERE "scope" = $1 AND "subjectHash" = $2
+              AND "windowStartedAt" = $3 AND "count" > 0
+          `,
+          charge.scope,
+          charge.subjectHash,
+          charge.windowStartedAt,
+          now,
+        );
+      }
+    },
+    { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
+  );
+}
+
 export function consumeOtpDispatchQuotaAttempt(
   prisma: PrismaService,
   policies: readonly OtpQuotaPolicy[],
   now: () => Date,
   subjectHash: (scope: string, subject: string) => string,
-): Promise<void> {
+): Promise<OtpQuotaCharge[]> {
   return prisma.$transaction(
     async (tx) => {
       const current = now();
+      const charges: OtpQuotaCharge[] = [];
       for (const policy of policies) {
         const resetBefore = new Date(current.getTime() - policy.windowMs);
         const hash = subjectHash(policy.scope, policy.subject);
@@ -97,7 +141,13 @@ export function consumeOtpDispatchQuotaAttempt(
             HttpStatus.TOO_MANY_REQUESTS,
           );
         }
+        charges.push({
+          scope: policy.scope,
+          subjectHash: hash,
+          windowStartedAt: new Date(row.windowStartedAt),
+        });
       }
+      return charges;
     },
     // CODE-08: each count is one atomic upsert that returns the row as it
     // now stands, and a refusal rolls back the counts before it; nothing is

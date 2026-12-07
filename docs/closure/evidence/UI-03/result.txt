@@ -1,0 +1,6 @@
+date 2026-11-30; base 05b3ca83c; fix commit f1eb17602 (an ancestor of a3e6fe82d)
+point 1: at 05b3ca83c "00:01 +10: All tests passed!"
+point 2, route (b): at f1eb17602^ with the test from f1eb17602: "00:03 +7 -3: Some tests failed."
+  failing: "a suggestion is answered «لا أحتاجه» or «لاحقًا» [E]" (the test now expects the semantics labels 'لا أحتاج التصوير' / 'التصوير لاحقًا', the old code had 'ما أحتاج التصوير' / 'التصوير بعدين')
+  (a runtime failure, not a compile failure)
+point 3: that test is the defect's own case (the home's two answers read the same words as the item screen).

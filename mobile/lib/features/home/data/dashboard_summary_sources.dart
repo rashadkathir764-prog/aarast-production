@@ -3,7 +3,7 @@ import '../../../core/offline/local_database.dart';
 import '../../../core/offline/offline_tables.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../finance/finance_api.dart'
-    show LocalFinancePlanContext, localPlanMoneySummary;
+    show LocalFinancePlanContext, MoneySummary, localPlanMoneySummary;
 import '../../onboarding/onboarding_api.dart'
     show
         GeneratedDashboardSeed,
@@ -71,6 +71,7 @@ class LocalGuestDashboardSummary {
     required this.outstandingTotal,
     this.ownerOutstandingTotal = 0,
     this.ownerMahrOutstandingTotal = 0,
+    this.money,
     required this.duePaymentSchedulesCount,
     required this.nextPaymentScheduleDue,
     required this.localImportantItems,
@@ -118,7 +119,7 @@ class LocalGuestDashboardSummary {
   final String? remainingBudget;
 
   /// What is left of the budget by the current estimates
-  /// (`expected.budgetLeft`): «متاح منها», as the money tab says it.
+  /// (`expected.prepLeft`, D170): «متاح منها», as the money tab says it.
   final String? budgetLeft;
   final bool? overBudget;
   final bool budgetIncludesMahr;
@@ -145,6 +146,11 @@ class LocalGuestDashboardSummary {
   /// Of [ownerOutstandingTotal], the mahr (`outstanding.ownerMahr`): the
   /// money tab's figure, so the home never says a larger «منها المهر».
   final num ownerMahrOutstandingTotal;
+
+  /// D176 (B11): the money tab's own picture of the plan, so the home's
+  /// money hero says exactly what the summary's says. Null before the
+  /// phone's money is read.
+  final MoneySummary? money;
   final int duePaymentSchedulesCount;
   final DashboardNextPaymentSchedule? nextPaymentScheduleDue;
   final List<DashboardImportantItem> localImportantItems;
@@ -176,10 +182,13 @@ class LocalGuestDashboardSummary {
       budgetTotal: budget,
       remainingBudget: remainingBudget,
       budgetLeft: budgetLeft,
+      // Unknown while the prep budget is (B11), as the account sends it.
       overBudget: budget == null
           ? null
           : metrics.moneyWorkedOut
-          ? _moneyValue(metrics.budgetLeft) < 0
+          ? (metrics.budgetLeft == null
+                ? null
+                : _moneyValue(metrics.budgetLeft) < 0)
           : false,
       budgetIncludesMahr: metrics.budgetIncludesMahr,
       providerAgreementsCount: metrics.moneyWorkedOut
@@ -208,6 +217,7 @@ class LocalGuestDashboardSummary {
       outstandingTotal: _amountString(metrics.outstandingTotal),
       ownerOutstandingTotal: metrics.ownerOutstandingTotal,
       ownerMahrOutstandingTotal: metrics.ownerMahrOutstandingTotal,
+      money: metrics.money,
       duePaymentSchedulesCount: metrics.duePaymentSchedulesCount,
       nextPaymentScheduleDue: metrics.nextPaymentScheduleDue,
       localImportantItems: metrics.importantItems,
@@ -293,6 +303,9 @@ class LocalGuestDashboardSummary {
         // the mahr's with it inside, D114).
         remainingBudget: remainingBudget,
         budgetLeft: budgetLeft,
+        // The phone's figure, unknown included: never replaced by the
+        // budget less the agreements (B11).
+        budgetLeftSent: true,
         overBudget: overBudget,
       ),
       financialWarnings: financialWarnings,
@@ -351,6 +364,7 @@ class LocalDashboardMetrics {
     required this.outstandingTotal,
     this.ownerOutstandingTotal = 0,
     this.ownerMahrOutstandingTotal = 0,
+    this.money,
     required this.duePaymentSchedulesCount,
     required this.overduePaymentSchedulesCount,
     required this.dueSoonPaymentSchedulesCount,
@@ -404,6 +418,9 @@ class LocalDashboardMetrics {
 
   /// Of [ownerOutstandingTotal], the mahr (`outstanding.ownerMahr`).
   final num ownerMahrOutstandingTotal;
+
+  /// The money tab's own picture of the plan (D176, B11).
+  final MoneySummary? money;
   final int duePaymentSchedulesCount;
   final int overduePaymentSchedulesCount;
   final int dueSoonPaymentSchedulesCount;
@@ -414,8 +431,9 @@ class LocalDashboardMetrics {
   /// The money tab's figures for the plan (`localPlanMoneySummary`, one
   /// formula with the money tab and the account, D59): the budget, what is
   /// left of it after the agreements (`budget.remaining`) and after what is
-  /// expected (`expected.budgetLeft`, D105; the mahr's in both when the
-  /// groom counts it inside the budget, D114). Null without a budget.
+  /// expected (`expected.prepLeft`, D105, D170: the prep budget, the mahr
+  /// never in it; null while the mahr counts inside the budget, D114, and is
+  /// not agreed yet). Null without a budget.
   final String? budgetTotal;
   final String? remainingBudget;
   final String? budgetLeft;
@@ -505,7 +523,10 @@ class LocalDashboardMetrics {
         mahrTotal: draft?.mahr?.total,
         mahrSettled: draft?.mahr?.settled,
         mahrDueDate: draft?.mahr?.remainingDueDate,
+        mahrDeferred: draft?.mahr?.deferredAmount,
+        mahrDeferredDueDate: draft?.mahr?.deferredDueDate,
         budgetIncludesMahr: draft?.budgetIncludesMahr,
+        weddingDate: draft?.weddingDate,
       ),
       // Read above for the home's own lists: one read of each, not two.
       costRows: costs,
@@ -571,6 +592,7 @@ class LocalDashboardMetrics {
       outstandingTotal: outstandingTotal,
       ownerOutstandingTotal: ownerOutstandingTotal,
       ownerMahrOutstandingTotal: ownerMahrOutstandingTotal,
+      money: money,
       duePaymentSchedulesCount: actionableSchedules.length,
       overduePaymentSchedulesCount: overduePaymentSchedulesCount,
       dueSoonPaymentSchedulesCount: dueSoonPaymentSchedulesCount,
@@ -588,7 +610,9 @@ class LocalDashboardMetrics {
       ),
       budgetTotal: money.budget.total,
       remainingBudget: money.budget.remaining,
-      budgetLeft: money.expected?.budgetLeft,
+      // D170 (MODEL R4, B11): the prep budget's left, as the account's home
+      // reads it; null while the mahr counts inside and is not agreed yet.
+      budgetLeft: money.expected?.prepLeft,
       budgetIncludesMahr: money.budget.includesMahr,
       providerAgreementsCount: money.budget.count,
       moneyWorkedOut: true,

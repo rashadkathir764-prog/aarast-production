@@ -1,0 +1,6 @@
+experiment: ARCH-08__mobile-baseline-missing
+date: 2026-11-30T06:32:27Z  worktree HEAD: 05b3ca83c971e92d7b63d78769df9ad6a2433d62 (detached, throwaway)
+applied: bash apply.sh (change.patch documents it) -> git status --short:
+   D scripts/architecture/mobile-boundaries-baseline.json
+command: node scripts/check-mobile-boundaries.mjs --strict  -> exit=2
+reverted: bash revert.sh; git status --short is empty

@@ -1,0 +1,24 @@
+== with the planted fault (2026-11-30)
+-- failed checks:
+-- tail:
+    at node:internal/modules/cjs/loader:2060:10
+    at Object.require.extensions.<computed> [as .ts] (D:\projects\aarast\backend\node_modules\ts-node\src\index.ts:1621:12)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {
+  diagnosticCodes: [ 18047 ]
+}
+ERROR - Isolated backend exited with 1.
+rc=1
+== after reverting the fault (git checkout -- backend/src/marketplace/marketplace.service.ts)
+-- failed checks:
+-- tail:
+PASS - two replies at once: one lands, one is refused
+PASS - the moderation team hides and shows a reply; customers stop and start reading it
+PASS - a review without a reply has no reply to hide
+PASS - «مبلّغ عنها» lists the reported reviews, five reasons, and counts all six
+PASS - «خلّه» and «أخفِ» both answer the reports; the list empties
+PASS - a hidden review cannot be reported (404)
+PASS - a hidden review stays hidden: its author can neither delete it nor write another
+PASS - a later report brings a kept review back to «مبلّغ عنها»
+rc=0

@@ -1,0 +1,16 @@
+diff --git a/backend/src/modules/guests/public/planted-public-reads-infrastructure.ts b/backend/src/modules/guests/public/planted-public-reads-infrastructure.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/modules/guests/public/planted-public-reads-infrastructure.ts
+@@ -0,0 +1,2 @@
++// ARCH-05 planted fault: a public file hands the owner's persistence layer to other contexts.
++export { findRsvpGuestByTokenHash } from '../infrastructure/guest-rsvp.repository';
+diff --git a/backend/src/dashboard/planted-public-consumer.ts b/backend/src/dashboard/planted-public-consumer.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/dashboard/planted-public-consumer.ts
+@@ -0,0 +1,4 @@
++// ARCH-05 planted fault: insights reaches guests' repository through guests' public folder.
++import { findRsvpGuestByTokenHash } from '../modules/guests/public/planted-public-reads-infrastructure';
++
++export const plantedPublicConsumer = findRsvpGuestByTokenHash;

@@ -19,6 +19,7 @@ import {
   initialPaymentViolation,
   payableViolation,
   paymentAmountViolation,
+  paymentDateViolation,
   positiveAmountViolation,
   reversalViolation,
   statusAfterReversal,
@@ -34,6 +35,7 @@ import {
   repaymentOnPromisedLoanViolation,
 } from '../src/modules/finance/domain/funding-policy';
 import { raiseFinanceViolation } from '../src/modules/finance/internal/finance-violation.http';
+import { FinancePortService } from '../src/modules/finance/infrastructure/finance-port.service';
 
 // O3 / R11 target item 4: the money invariants live in Finance's pure
 // domain. Each policy returns the violation the request would commit (the
@@ -233,6 +235,100 @@ test('G22: the HTTP error carries the code, the Arabic reason and the rule', () 
         body.detail === 'Cost is already fully paid'
       );
     },
+  );
+});
+
+// MONEY-09: money paid or received is dated today or before, with one day of
+// margin, the day read in Sana'a (UTC+3).
+test('MONEY-09: a payment dated after the end of tomorrow in Sana\'a is refused with a 400', () => {
+  // 22:30 UTC on 4 December is already 01:30 on 5 December in Sana'a.
+  const now = new Date('2026-12-04T22:30:00.000Z');
+  assert.equal(paymentDateViolation(new Date('2026-12-01T09:00:00.000Z'), now), null);
+  assert.equal(paymentDateViolation(new Date('2026-12-05T12:00:00.000Z'), now), null);
+  // The margin: all of 6 December in Sana'a, up to 20:59:59.999 UTC.
+  assert.equal(paymentDateViolation(new Date('2026-12-06T20:59:59.999Z'), now), null);
+  const refused = paymentDateViolation(new Date('2026-12-06T21:00:00.000Z'), now);
+  assert.ok(refused);
+  assert.equal(refused.kind, 'invalid');
+  assert.equal(refused.code, 'FINANCE_PAYMENT_DATE_FUTURE');
+  assert.equal(refused.userMessage, 'تاريخ الدفعة بعد اليوم.');
+  assert.throws(
+    () => raiseFinanceViolation(refused),
+    (error: any) =>
+      error.getStatus() === 400 && error.getResponse().code === 'FINANCE_PAYMENT_DATE_FUTURE',
+  );
+});
+
+test('MONEY-09: every way money is recorded checks its date', () => {
+  const costs = readFileSync(
+    path.join(__dirname, '..', 'src', 'wedding-costs', 'wedding-costs.service.ts'),
+    'utf8',
+  );
+  const funding = readFileSync(
+    path.join(__dirname, '..', 'src', 'money', 'funding-sources.service.ts'),
+    'utf8',
+  );
+  // A payment on an agreement, and a payment date paid.
+  assert.equal(costs.match(/raiseFinanceViolation\(paymentDateViolation\(paidAt\)\)/g)?.length, 2);
+  // Money received, and a loan's repayment marked paid.
+  assert.match(funding, /raiseFinanceViolation\(paymentDateViolation\(typed\)\)/);
+  assert.match(funding, /raiseFinanceViolation\(paymentDateViolation\(typedPaidAt\)\)/);
+  // Review 2026-12-06: an agreement's first payment, dated on its day.
+  assert.match(costs, /raiseFinanceViolation\(paymentDateViolation\(initialPaidAt\)\)/);
+});
+
+// Review 2026-12-06: a plan brought from the phone wrote its payments, its
+// money received and its repayments paid with any date.
+test('MONEY-09: a plan brought from the phone is refused a payment dated after tomorrow', async () => {
+  const port = new FinancePortService({} as any);
+  // Nothing may be written once a date is refused.
+  const tx = new Proxy({}, {
+    get: () => {
+      throw new Error('written before the dates were checked');
+    },
+  }) as any;
+  const later = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
+  const refused = (error: any) =>
+    error.getStatus() === 400 && error.getResponse().code === 'FINANCE_PAYMENT_DATE_FUTURE';
+  await assert.rejects(
+    port.createImportedCostsInTransaction(tx, 'plan-1', [
+      {
+        payments: [{ amount: new Prisma.Decimal(100), paidAt: later, method: null, note: null }],
+        paymentSchedules: [],
+      } as any,
+    ]),
+    refused,
+  );
+  const source = (over: Record<string, unknown>) =>
+    ({
+      kind: 'SAVINGS',
+      sourceName: 'savings',
+      sourcePhone: null,
+      contributorName: null,
+      amount: new Prisma.Decimal(500),
+      status: 'RECEIVED',
+      receivedAt: null,
+      expectedAt: null,
+      note: null,
+      repayments: [],
+      ...over,
+    }) as any;
+  await assert.rejects(
+    port.createImportedFundingSourcesInTransaction(tx, 'plan-1', 'GROOM', [
+      source({ receivedAt: later }),
+    ]),
+    refused,
+  );
+  await assert.rejects(
+    port.createImportedFundingSourcesInTransaction(tx, 'plan-1', 'GROOM', [
+      source({
+        kind: 'LOAN',
+        repayments: [
+          { amount: new Prisma.Decimal(100), dueDate: null, status: 'PAID', paidAt: later, note: null },
+        ],
+      }),
+    ]),
+    refused,
   );
 });
 

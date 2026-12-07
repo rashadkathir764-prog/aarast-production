@@ -103,11 +103,15 @@ export type DuePaymentSchedule = PaymentSchedule & {
 
 export type { MoneyPicture, MoneyPictureQuery };
 
-/** a06: the agreed mahr, what was handed over, and when the rest is due. */
+/**
+ * a06: the agreed mahr, what was handed over, when the rest of its advance is
+ * due, and (D171, D174-2) its deferred part with its one optional day.
+ */
 export interface MahrAgreementInput {
   total: Prisma.Decimal;
   settled: Prisma.Decimal;
   remainingDueAt: Date | null;
+  deferred?: { amount: Prisma.Decimal; dueAt: Date | null } | null;
 }
 
 /** a06 as a request carries it (the mahr endpoint and the onboarding). */
@@ -115,6 +119,8 @@ export interface MahrAgreementRequest {
   total: string | number;
   settled?: string | number | null;
   remainingDueDate?: string | null;
+  /** D171: «منه مؤخّر»: its amount and its day (null: none set). */
+  deferred?: { amount: string | number; dueDate?: string | null } | null;
 }
 
 /** A pending schedule with the title of its cost (dashboard and timeline). */

@@ -1,0 +1,6 @@
+git cat-file -t 948deb28 ; git log --all --oneline | grep -c 948deb2 ; git branch -a  (05b3ca83c, 2026-11-30)
+
+[جولة التصحيح 2، 2026-11-30، على 05b3ca83c]
+أمران يذكرهما الدليل:
+  git reflog --all | grep -c 948deb2
+  git fsck --lost-found --no-progress | grep -c 948deb2

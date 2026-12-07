@@ -1,0 +1,29 @@
+# Oracle (documented current rules) vs the app's own engine, field by field.
+import json
+o=json.load(open('oracle/expected.json')); a=json.load(open('app_output.json'))
+def num(x): return None if x is None else int(float(x))
+V={'covered':'COVERED','coveredIfPledges':'COVERED_IF_PLEDGES','short':'SHORT','nothingDue':'NOTHING_DUE'}
+rows=[];diffs=0
+for sid,ex in o.items():
+    c=ex['current']; e=a[sid]['engine']; p=a[sid]['phone']; f=p['funding'] or {}
+    cov=e.get('coverage') or {}
+    pairs=[
+     ('availableCash',c.get('funding.availableCash'),num(f.get('availableCash')) if f else (0 if c.get('funding.availableCash') in (0,None) else None)),
+     ('pledged',c.get('funding.pledged'),num(f.get('pledged')) if f else 0),
+     ('outstanding.owner',c.get('outstanding.owner'),num(e['outstanding']['owner'])),
+     ('outstanding.others',c.get('outstanding.others'),num(e['outstanding']['others'])),
+     ('verdict',(c.get('coverage') or {}).get('coverage.verdict'),V.get(p['verdict']) if p['verdict'] else None),
+     ('shortfall',(c.get('coverage') or {}).get('funding.shortfall'),num(f.get('shortfall')) if f else None),
+     ('withoutPledges.deepest',(c.get('coverage') or {}).get('withoutPledges.deepest'),-num((cov.get('withoutPledges') or {}).get('deepest',{}) and cov['withoutPledges']['deepest']['amount']) if (cov.get('withoutPledges') or {}).get('deepest') else None),
+     ('expected.budgetLeft',c.get('expected.budgetLeft'),num(e['expected']['budgetLeft'])),
+     ('budget.remaining',c.get('budget.remaining'),num(e['budget']['remaining'])),
+     ('budget.unallocated',c.get('budget.unallocated'),num(e['budget']['unallocated'])),
+     ('phone.budgetLeft',c.get('expected.budgetLeft'),num(p['expected.budgetLeft'])),
+    ]
+    for k,ov,av in pairs:
+        if k=='verdict' and ov is None and av is None: continue
+        if k in('shortfall',) and (ov in (0,None)) and av is None: continue
+        if k=='withoutPledges.deepest' and (ov is None or ov>=0) and av is None: continue
+        if ov!=av:
+            diffs+=1; rows.append(f'{sid:5} {k:24} oracle={ov} app={av}')
+print('\n'.join(rows)); print('differences:',diffs)

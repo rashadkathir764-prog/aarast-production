@@ -70,7 +70,10 @@ void main() {
     expect(exception.message, contains('الاقتراحات نرتبها عندنا'));
   });
 
-  test('the mahr without the server says why it cannot wait', () async {
+  // Changed on purpose (BUILD_PLAN B5, D85): the mahr waits on the phone
+  // and is sent with the first answer, under one request id; it no longer
+  // fails for want of a connection.
+  test('the mahr without the server waits on the phone', () async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
     final database = JsonLocalDatabase(preferences);
@@ -89,15 +92,83 @@ void main() {
     await offline.refreshStatus();
     final api = FinanceApi(apiClient, offline: offline);
 
-    Object? failure;
-    try {
-      await api.recordMahr('plan-1', total: '1000000', settled: '0');
-    } on Object catch (error) {
-      failure = error;
-    }
+    final answer = await api.recordMahr(
+      'plan-1',
+      total: '2500000',
+      settled: '1100000',
+      deferredAmount: '1000000',
+    );
 
-    final exception = failure! as ApiException;
-    expect(exception.isNetworkFailure, isTrue);
-    expect(exception.message, contains('المهر يُحسب مع مالك كله'));
+    expect(answer, isNull, reason: 'kept on the phone, no answer yet');
+    final pending = await database.pendingSyncItems();
+    final mahr = pending.singleWhere((item) => item.entityType == 'mahr');
+    expect(mahr.endpoint, '/api/v1/wedding-plans/plan-1/mahr');
+    expect(mahr.payload['total'], '2500000');
+    expect(mahr.payload['deferred'], {'amount': '1000000', 'dueDate': null});
+  });
+
+  // Review 2026-12-06 (B5): the screens did not know the mahr waited, so
+  // it was recorded again; a second POST under a new request id was
+  // refused by the server once the first landed (409) and stopped the
+  // queue, the corrected amounts lost.
+  test('a second mahr while the first waits takes its place, never a '
+      'second record', () async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final database = JsonLocalDatabase(preferences);
+    await database.initialize();
+    final reachability = ServerReachability();
+    final apiClient = ApiClient(
+      tokenProvider: () async => 'token',
+      reachability: reachability,
+    );
+    apiClient.dio.httpClientAdapter = _Down();
+    final offline = OfflineSyncService(
+      database: database,
+      apiClient: apiClient,
+      reachability: reachability,
+    );
+    await offline.refreshStatus();
+    final api = FinanceApi(apiClient, offline: offline);
+
+    expect(api.mahrWaitsOnPhone('plan-1'), isFalse);
+    await api.recordMahr('plan-1', total: '2500000', settled: '0');
+    expect(api.mahrWaitsOnPhone('plan-1'), isTrue);
+    expect(api.mahrWaitsOnPhone('plan-2'), isFalse);
+
+    // Corrected before it was sent: the waiting record carries the new one.
+    final again = await api.recordMahr(
+      'plan-1',
+      total: '3000000',
+      settled: '500000',
+    );
+    expect(again, isNull);
+    var waiting = (await database.pendingSyncItems())
+        .where((item) => item.entityType == 'mahr')
+        .toList();
+    expect(waiting, hasLength(1));
+    expect(waiting.single.payload['total'], '3000000');
+    expect(waiting.single.payload['settled'], '500000');
+
+    // Once it may be on the server, a third is refused on the phone.
+    await database.markSyncItemSending(waiting.single.id);
+    await database.markSyncItemFailed(waiting.single.id, 'timeout');
+    await offline.refreshStatus();
+    expect(api.mahrWaitsOnPhone('plan-1'), isTrue);
+    await expectLater(
+      api.recordMahr('plan-1', total: '4000000', settled: '0'),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.message,
+          'message',
+          contains('ما زال ينتظر الاتصال'),
+        ),
+      ),
+    );
+    waiting = (await database.pendingSyncItems())
+        .where((item) => item.entityType == 'mahr')
+        .toList();
+    expect(waiting, hasLength(1));
+    expect(waiting.single.payload['total'], '3000000');
   });
 }

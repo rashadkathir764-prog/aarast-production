@@ -1,0 +1,11 @@
+date: 2026-11-30, base 05b3ca83c
+05b3ca83c:backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts:120:  static readonly phoneCooldownMs = 60_000;
+05b3ca83c:backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts:278:  static readonly phoneDailyCeiling = 30;
+05b3ca83c:backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts:325:        scope: 'PHONE_COOLDOWN',
+05b3ca83c:backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts:326:        subject: phone,
+05b3ca83c:backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts:353:        subject: phone,
+05b3ca83c:backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts:360:        subject: phone,
+reading:
+- The 60-second wait is the number's own (subject: phone, :325-326): after the owner asks, nobody can ask a new code for that number for 60 seconds, so the owner's code cannot be replaced in that minute.
+- A code a stranger asks is delivered to the number itself, not to the stranger (issueOtp delivers to the requested phone). The owner receives the newer code and can type it. What the stranger causes is confusion (the older code stops working) and messages the owner did not ask for.
+- The lock that does shut the owner out is the number's day ceiling, 30 across every address (:278, :360): three addresses spend it and the number gets no code for the rest of the rolling day. Option (a) (two live codes) does not touch it.

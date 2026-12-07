@@ -1,0 +1,82 @@
+diff --git a/mobile/lib/features/provider_portal/screens/provider_offer_screen.dart b/mobile/lib/features/provider_portal/screens/provider_offer_screen.dart
+index 50cba3b2..c132ef38 100644
+--- a/mobile/lib/features/provider_portal/screens/provider_offer_screen.dart
++++ b/mobile/lib/features/provider_portal/screens/provider_offer_screen.dart
+@@ -67,6 +67,5 @@ class _ProviderOfferScreenState extends State<ProviderOfferScreen> {
+       // RA-MO-300: a link straight to the offer reads the requests first,
+       // as the request page does; it showed an error until «إعادة».
+-      if (!dashboard.isLoading &&
+-          !dashboard.quoteRequests.any((quote) => quote.id == widget.quoteId)) {
++      if (false) {
+         await dashboard.loadDashboard();
+         if (!mounted) return;
+diff --git a/mobile/lib/features/provider_portal/screens/provider_services_screen.dart b/mobile/lib/features/provider_portal/screens/provider_services_screen.dart
+index 3e482f56..6eed9770 100644
+--- a/mobile/lib/features/provider_portal/screens/provider_services_screen.dart
++++ b/mobile/lib/features/provider_portal/screens/provider_services_screen.dart
+@@ -41,7 +41,4 @@ class _ProviderServicesScreenState extends State<ProviderServicesScreen> {
+       if (!mounted) return;
+       final dashboard = context.read<ProviderDashboardProvider>();
+-      if (dashboard.profile == null && !dashboard.isLoading) {
+-        dashboard.loadDashboard();
+-      }
+     });
+   }
+diff --git a/mobile/test/probe_ra_mo_300_test.dart b/mobile/test/probe_ra_mo_300_test.dart
+new file mode 100644
+index 00000000..3b711161
+--- /dev/null
++++ b/mobile/test/probe_ra_mo_300_test.dart
+@@ -0,0 +1,52 @@
++import 'package:aarast_mobile/core/network/api_client.dart';
++import 'package:aarast_mobile/features/marketplace/data/marketplace_api.dart';
++import 'package:aarast_mobile/features/marketplace/models/marketplace_models.dart';
++import 'package:aarast_mobile/features/provider_portal/providers/provider_dashboard_provider.dart';
++import 'package:aarast_mobile/features/provider_portal/screens/provider_offer_screen.dart';
++import 'package:aarast_mobile/features/provider_portal/screens/provider_services_screen.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:provider/provider.dart';
++
++class _Api extends ProviderDashboardApi {
++  _Api() : super(ApiClient(tokenProvider: () async => null));
++
++  int profileReads = 0;
++
++  @override
++  Future<ProviderDashboardProfile> getProfile() async {
++    profileReads += 1;
++    throw const ApiException('no connection', isNetworkFailure: true);
++  }
++}
++
++Future<_Api> _open(WidgetTester tester, Widget screen) async {
++  final api = _Api();
++  final dashboard = ProviderDashboardProvider(api);
++  await tester.pumpWidget(
++    ChangeNotifierProvider<ProviderDashboardProvider>.value(
++      value: dashboard,
++      child: MaterialApp(
++        home: Directionality(textDirection: TextDirection.rtl, child: screen),
++      ),
++    ),
++  );
++  await tester.pumpAndSettle();
++  return api;
++}
++
++void main() {
++  testWidgets('probe RA-MO-300: the services page reads on a cold open', (
++    tester,
++  ) async {
++    final api = await _open(tester, const ProviderServicesScreen());
++    expect(api.profileReads, 1);
++  });
++
++  testWidgets('probe RA-MO-300: the offer page reads on a cold open', (
++    tester,
++  ) async {
++    final api = await _open(tester, const ProviderOfferScreen(quoteId: 'q1'));
++    expect(api.profileReads, 1);
++  });
++}

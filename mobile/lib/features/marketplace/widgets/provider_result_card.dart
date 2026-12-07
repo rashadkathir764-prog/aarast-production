@@ -12,6 +12,7 @@ import '../../../core/utils/currency_label.dart' show defaultCurrencyCode;
 import '../../../core/widgets/aarast_pressable.dart';
 import '../models/marketplace_models.dart';
 import '../models/provider_budget_match_intent.dart';
+import 'provider_board_view.dart' show providerServiceIcon;
 import 'provider_prices.dart';
 
 // «الدليل»'s one set of facts (REFINEMENT_SPEC 2.7, merged with the first
@@ -19,8 +20,8 @@ import 'provider_prices.dart';
 // list (a category, a search, an item) and a card on a shelf or in the
 // favourites say the same facts in the same order.
 //
-//   picture 4:3 (work photo → cover → logo on a quiet tint → initial), with
-//   «مميز» small at its start;
+//   picture 4:3, 3:2 on a directory card (D179) (work photo → cover → logo
+//   on a quiet tint → initial), with «مميز» small at its start;
 //   1. the name and ✓ (موثّق)
 //   2. the city, with the category he was found under when it is not his
 //   3. «★ 4.8 (63)», or «جديد» (no review, under 30 days), or «لا تقييمات بعد»
@@ -36,12 +37,15 @@ import 'provider_prices.dart';
 /// the height is the ratio's.
 const _rowPictureWidth = 112.0;
 
-/// A shelf card's width: two cards and a good edge of a third on a phone,
-/// smaller than a half screen so a shelf reads as a strip of choices, not
-/// two posters (COMPARISON.md: «ببطاقة أصغر»); it grows with a large text
-/// size up to [_shelfCardWidest].
-const _shelfCardWidth = 136.0;
-const _shelfCardWidest = 184.0;
+/// A shelf card's share of the screen (D179, which replaces D120's small
+/// cards): about three quarters, so the next card peeks from the edge and
+/// says the shelf goes on.
+const _shelfCardShare = 0.75;
+
+/// The picture of a directory card, on a shelf and full width in a chosen
+/// category (D179): 3:2, wider than the shared [AarastV3Media.feature] (4:3),
+/// which the rows and the favourites keep.
+const providerCardPhotoRatio = 3 / 2;
 
 /// The share of the picture a logo takes when it stands in for a photo:
 /// whole, never cut, on a quiet tint around it.
@@ -70,17 +74,20 @@ String providerKindNameFor(
 
 /// What is proven of the plan's wedding day [askedDay] in his calendar, in
 /// the card's and the page's words; null when no day was asked, the day is
-/// past, or nothing is known (D131: never «free»).
+/// past, or nothing is known (D131: never «free»). [wedding] is the
+/// reader's [JourneyProfile.wedding]: «يوم عرسك» to the plan's owner, «يوم
+/// العرس» to a participant (NEW-968).
 String? providerDayLine(
   DateTime? askedDay,
   ProviderDayStatus? status, {
   required DateTime now,
+  required String wedding,
 }) {
   if (askedDay == null || status == null) return null;
   if (planDayIsPast(askedDay, now)) return null;
   return switch (status) {
-    ProviderDayStatus.closed => aarastText.providersDayClosed,
-    ProviderDayStatus.full => aarastText.providersDayFull,
+    ProviderDayStatus.closed => aarastText.providersDayClosed(wedding),
+    ProviderDayStatus.full => aarastText.providersDayFull(wedding),
   };
 }
 
@@ -118,11 +125,17 @@ class ProviderCardFacts {
     this.price,
     this.status,
     this.photoUrl,
+    this.photoUrls = const [],
     this.logoUrl,
+    this.serviceName,
   });
 
   final String id;
   final String name;
+
+  /// His own category («قاعة», «تصوير»): with no photo and no logo, the
+  /// picture shows its icon (D187).
+  final String? serviceName;
 
   /// ✓ beside the name: documents checked, on a listing someone answers for.
   final bool verified;
@@ -139,6 +152,10 @@ class ProviderCardFacts {
   final String? price;
   final ProviderStatusLine? status;
   final String? photoUrl;
+
+  /// D179-3: all the card's photos (the first is [photoUrl]); more than one
+  /// gives the card its dots.
+  final List<String> photoUrls;
   final String? logoUrl;
 
   /// «مميز» now (a paid placement, B-43).
@@ -151,10 +168,13 @@ class ProviderCardFacts {
 /// provider's, read from his page); [priceKnown] false leaves the price out
 /// while they are read. [budget]: the list came from one of the plan's
 /// money items, so a card may say how his price stands against it.
+/// [wedding]: the reader's [JourneyProfile.wedding], whose wedding the day
+/// is said to be (NEW-968).
 ProviderCardFacts providerCardFacts(
   MarketplaceProvider provider, {
   required bool bridePlan,
   required DateTime now,
+  required String wedding,
   DateTime? askedDay,
   ProviderPriceSpan? span,
   bool priceKnown = true,
@@ -188,23 +208,36 @@ ProviderCardFacts providerCardFacts(
     price = null;
   } else {
     price =
-        providerFromPriceShort(prices) ??
+        providerFromPriceFull(prices) ??
         (provider.isClaimed ? aarastText.providersPriceOnRequest : null);
   }
   return ProviderCardFacts(
     id: provider.id,
     name: provider.businessName,
+    serviceName: provider.primaryCategory?.nameAr,
     verified: provider.isClaimed && provider.isVerified,
     place: place,
     ratingAverage: provider.ratingAverage,
     ratingCount: provider.ratingCount,
     ratingKind: ratingKind,
     price: price,
-    status: _status(provider, askedDay, now, prices, budget, bookedByReader),
+    status: _status(
+      provider,
+      askedDay,
+      now,
+      prices,
+      budget,
+      bookedByReader,
+      wedding,
+    ),
     photoUrl:
         _clean(photoUrl) ??
         _clean(provider.cardPhotoUrl) ??
         _clean(provider.cardCoverUrl),
+    // A photo given for this card (a saved provider's) stands alone.
+    photoUrls: _clean(photoUrl) != null
+        ? [_clean(photoUrl)!]
+        : provider.cardPhotoUrls,
     logoUrl: _clean(provider.cardLogoUrl),
     featured: provider.isFeaturedAt(now),
   );
@@ -217,6 +250,7 @@ ProviderStatusLine? _status(
   ProviderPriceSpan? prices,
   ProviderBudgetMatchIntent? budget,
   bool bookedByReader,
+  String wedding,
 ) {
   if (!provider.isClaimed) {
     return (
@@ -229,12 +263,17 @@ ProviderStatusLine? _status(
   // the day's count says (their booking is part of it).
   if (bookedByReader && askedDay != null && !planDayIsPast(askedDay, now)) {
     return (
-      text: aarastText.providersDayYours,
+      text: aarastText.providersDayYours(wedding),
       icon: LucideIcons.calendarCheck,
       color: AarastV3Color.mint,
     );
   }
-  final day = providerDayLine(askedDay, provider.dayStatus, now: now);
+  final day = providerDayLine(
+    askedDay,
+    provider.dayStatus,
+    now: now,
+    wedding: wedding,
+  );
   if (day != null) {
     return (
       text: day,
@@ -250,13 +289,13 @@ ProviderStatusLine? _status(
   // said «ضمن بندك» of the same provider.
   if (priceFitsItem(prices.min, budget.allocatedValue)) {
     return (
-      text: aarastText.providersBudgetWithin,
+      text: aarastText.providersBudgetWithin(wedding),
       icon: LucideIcons.checkCircle2,
       color: AarastV3Color.mint,
     );
   }
   return (
-    text: aarastText.providersBudgetAbove,
+    text: aarastText.providersBudgetAbove(wedding),
     icon: LucideIcons.trendingUp,
     color: AarastV3Color.brandAccentStrong,
   );
@@ -344,14 +383,15 @@ const _rowInsetsWithHeart = EdgeInsetsDirectional.only(
   bottom: AarastV3Space.x3,
 );
 
-/// A provider on a category's shelf while browsing «الكل», and in the
-/// favourites' grid: the first proposal's card. The picture across its top
-/// with its corners round, the heart on its top corner and «مميز» at its
-/// bottom start; the same five lines under it on the page.
+/// A provider's card: the picture across its top, the heart on its top
+/// corner and «مميز» at its bottom start; the same five lines under it.
+/// On a category's shelf while browsing «الكل» and full width once a
+/// category is chosen (D179), a paper box with a 3:2 picture
+/// ([providerCardPhotoRatio]); in the favourites' grid, a paper box with
+/// the shared 4:3 picture.
 ///
-/// In the favourites ([boxed]) the card is a paper box, so a pick for the
-/// comparison ([pick], on the picture's top start) can outline it
-/// ([picked]).
+/// In a box ([boxed]) a pick for the comparison ([pick], on the picture's
+/// top start) can outline it ([picked]).
 class ProviderShelfCard extends StatelessWidget {
   const ProviderShelfCard({
     required this.facts,
@@ -361,16 +401,24 @@ class ProviderShelfCard extends StatelessWidget {
     this.boxed = false,
     this.picked = false,
     this.pick,
+    this.pictureRatio = AarastV3Media.feature,
+    this.swipePhotos = false,
     super.key,
   });
+
+  /// D179-3: at the page's full width the card swipes between his photos.
+  final bool swipePhotos;
 
   final ProviderCardFacts facts;
   final bool isFavorite;
   final VoidCallback? onFavorite;
   final VoidCallback onOpen;
 
-  /// A paper box around the card (the favourites' grid).
+  /// A paper box around the card.
   final bool boxed;
+
+  /// The picture's width over its height.
+  final double pictureRatio;
 
   /// Picked for the comparison: the box takes the plan's edge.
   final bool picked;
@@ -387,6 +435,8 @@ class ProviderShelfCard extends StatelessWidget {
       facts: facts,
       large: true,
       round: !boxed,
+      ratio: pictureRatio,
+      swipe: swipePhotos,
       topEnd: onFavorite == null
           ? null
           : ProviderFavoriteHeart(
@@ -416,6 +466,9 @@ class ProviderShelfCard extends StatelessWidget {
               child: ColoredBox(
                 color: AarastV3Color.paper,
                 child: Column(
+                  // Its own height unless its slot sets one (the
+                  // favourites' grid): a shelf card ends at its content.
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     picture,
@@ -452,22 +505,24 @@ class ProviderShelfCard extends StatelessWidget {
 /// The words' inset inside a boxed card.
 const _boxedCardInsets = EdgeInsets.all(AarastV3Space.x3);
 
-/// A shelf card's width at the reader's text size.
-double providerShelfCardWidth(BuildContext context) => MediaQuery.textScalerOf(
-  context,
-).scale(_shelfCardWidth).clamp(_shelfCardWidth, _shelfCardWidest);
+/// A shelf card's width: [_shelfCardShare] of the shelf's width.
+/// [available] is the width the shelf is given, not the window's: in split
+/// screen, or a window wider than the app's surface, the window's width
+/// made one card wider than the shelf itself.
+double providerShelfCardWidth(double available) => available * _shelfCardShare;
 
-/// A card's height at [width]: its picture, the gap (or the box's insets),
-/// the lines. Every card of a shelf or of the favourites' grid is this tall,
-/// so they read in one rhythm.
+/// A card's height at [width]: its picture at [ratio], the gap (or the
+/// box's insets), the lines. Every card of a shelf or of the favourites'
+/// grid is this tall, so they read in one rhythm.
 double providerCardHeight(
   BuildContext context, {
   required double width,
   bool withPlace = true,
   bool boxed = false,
+  double ratio = AarastV3Media.feature,
   Iterable<ProviderCardFacts>? facts,
 }) =>
-    width / AarastV3Media.feature +
+    width / ratio +
     (boxed ? _boxedCardInsets.vertical : AarastV3Space.x2) +
     (facts == null
         ? providerFactLinesHeight(context, withPlace: withPlace)
@@ -630,16 +685,19 @@ double providerRowHeight(BuildContext context, {bool withPlace = true}) =>
       providerFactLinesHeight(context, withPlace: withPlace),
     );
 
-/// A shelf's card height: its picture, the gap, the lines of [facts] at
-/// its width.
+/// A shelf's card height: its 3:2 picture, the box's insets, the lines of
+/// [facts] at its width.
 double providerShelfCardHeight(
   BuildContext context, {
+  required double available,
   bool withPlace = true,
   Iterable<ProviderCardFacts>? facts,
 }) => providerCardHeight(
   context,
-  width: providerShelfCardWidth(context),
+  width: providerShelfCardWidth(available),
   withPlace: withPlace,
+  boxed: true,
+  ratio: providerCardPhotoRatio,
   facts: facts,
 );
 
@@ -692,10 +750,10 @@ class ProviderFactLines extends StatelessWidget {
                     : AarastV3Color.ink,
                 bold: true,
               );
-              // The amount stays with its unit on one line (D118); only
-              // when that line is wider than the words' room, at the
-              // largest text, may the unit go to a second line rather
-              // than the figure be cut.
+              // The amount stays whole with its unit on one line (D118,
+              // D173): «من» may go to a line of its own; when the amount
+              // itself is wider than the words' room, at the largest text,
+              // it shrinks on one line. It is never cut.
               var fits = true;
               for (final chunk in price.split(' ')) {
                 final painter = TextPainter(
@@ -707,13 +765,21 @@ class ProviderFactLines extends StatelessWidget {
                 fits = fits && painter.width <= constraints.maxWidth;
                 painter.dispose();
               }
-              return Text(
-                fits ? price : price.replaceAll(' ', ' '),
+              final line = Text(
+                price,
+                // The amount keeps the no-break space before its unit (' ').
                 key: const Key('provider-card-price'),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                maxLines: fits ? 2 : 1,
+                softWrap: fits,
                 style: style,
               );
+              return fits
+                  ? line
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: line,
+                    );
             },
           ),
         if (status != null)
@@ -884,9 +950,11 @@ class ProviderRating extends StatelessWidget {
   }
 }
 
-/// The card's 4:3 picture with «مميز» on it: at the top start of a row's
-/// small picture, at the bottom start of a card's ([large]), where the
-/// heart ([topEnd]) and the comparison's box ([topStart]) leave it room.
+/// The card's picture ([ratio], 4:3 unless a directory card asks 3:2) with
+/// «مميز» on it: at the top start of a row's small picture, at the bottom
+/// start of a card's ([large]), where the heart ([topEnd]) and the
+/// comparison's box ([topStart]) leave it room. Without a photo, what
+/// stands in for it fills the same box.
 /// The one source order of a picture (REFINEMENT_SPEC 2.7): the work photo
 /// the server chose (outside the women's album), else the cover; else the
 /// logo whole in the middle of a quiet tint; else the initial. A picture
@@ -898,10 +966,16 @@ class ProviderCardPicture extends StatelessWidget {
     this.round = true,
     this.topEnd,
     this.topStart,
+    this.ratio = AarastV3Media.feature,
+    this.swipe = false,
     super.key,
   });
 
   final ProviderCardFacts facts;
+
+  /// D179-3: a card at the page's full width swipes between his photos; a
+  /// shelf card (which itself scrolls sideways) shows their dots only.
+  final bool swipe;
 
   /// A card's picture, not a row's: a larger letter and corner.
   final bool large;
@@ -911,21 +985,36 @@ class ProviderCardPicture extends StatelessWidget {
   final Widget? topEnd;
   final Widget? topStart;
 
+  /// Its width over its height.
+  final double ratio;
+
   @override
   Widget build(BuildContext context) {
     final topEnd = this.topEnd;
     final topStart = this.topStart;
+    final photos = facts.photoUrls;
     final picture = AspectRatio(
-      aspectRatio: AarastV3Media.feature,
+      aspectRatio: ratio,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ProviderPicture(
-            name: facts.name,
-            photoUrl: facts.photoUrl,
-            logoUrl: facts.logoUrl,
-            large: large,
-          ),
+          if (photos.length > 1)
+            _CardPhotos(
+              name: facts.name,
+              photos: photos,
+              logoUrl: facts.logoUrl,
+              serviceName: facts.serviceName,
+              large: large,
+              swipe: swipe,
+            )
+          else
+            ProviderPicture(
+              name: facts.name,
+              photoUrl: facts.photoUrl,
+              logoUrl: facts.logoUrl,
+              serviceName: facts.serviceName,
+              large: large,
+            ),
           if (facts.featured)
             PositionedDirectional(
               top: large ? null : AarastV3Space.x1,
@@ -950,13 +1039,112 @@ class ProviderCardPicture extends StatelessWidget {
   }
 }
 
+/// D179-3: a provider's several photos, with a dot for each; [swipe] lets a
+/// person move between them (built one at a time, as they come into view).
+class _CardPhotos extends StatefulWidget {
+  const _CardPhotos({
+    required this.name,
+    required this.photos,
+    required this.logoUrl,
+    required this.serviceName,
+    required this.large,
+    required this.swipe,
+  });
+
+  final String name;
+  final List<String> photos;
+  final String? logoUrl;
+  final String? serviceName;
+  final bool large;
+  final bool swipe;
+
+  @override
+  State<_CardPhotos> createState() => _CardPhotosState();
+}
+
+class _CardPhotosState extends State<_CardPhotos> {
+  int _shown = 0;
+
+  Widget _photo(String url) => ProviderPicture(
+    name: widget.name,
+    photoUrl: url,
+    logoUrl: widget.logoUrl,
+    serviceName: widget.serviceName,
+    large: widget.large,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = widget.photos;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (widget.swipe)
+          PageView.builder(
+            itemCount: photos.length,
+            onPageChanged: (index) => setState(() => _shown = index),
+            itemBuilder: (_, index) => _photo(photos[index]),
+          )
+        else
+          _photo(photos.first),
+        PositionedDirectional(
+          start: 0,
+          end: 0,
+          bottom: AarastV3Space.x2,
+          child: IgnorePointer(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < photos.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AarastV3Space.half,
+                    ),
+                    child: _PhotoDot(index: i, active: i == _shown),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One photo's dot: white and full for the one shown, half clear for the
+/// others, with a thin dark edge so it reads on a light photo.
+class _PhotoDot extends StatelessWidget {
+  const _PhotoDot({required this.index, required this.active});
+
+  final int index;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: ValueKey('provider-card-photo-dot-$index-${active ? 'on' : 'off'}'),
+      width: AarastV3Space.x2,
+      height: AarastV3Space.x2,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AarastV3Color.paper.withValues(alpha: active ? 1 : 0.55),
+        border: Border.all(
+          color: AarastV3Color.ink.withValues(alpha: 0.25),
+          width: AarastV3Space.hair,
+        ),
+      ),
+    );
+  }
+}
+
 /// A provider's picture with no marks: [photoUrl], else [logoUrl] whole on a
-/// quiet tint, else the initial on the plan's soft colour.
+/// quiet tint, else his service's icon on a wash of the plan's colour.
 class ProviderPicture extends StatelessWidget {
   const ProviderPicture({
     required this.name,
     this.photoUrl,
     this.logoUrl,
+    this.serviceName,
     this.large = false,
     super.key,
   });
@@ -964,6 +1152,7 @@ class ProviderPicture extends StatelessWidget {
   final String name;
   final String? photoUrl;
   final String? logoUrl;
+  final String? serviceName;
   final bool large;
 
   @override
@@ -971,15 +1160,9 @@ class ProviderPicture extends StatelessWidget {
     final dataSaver = context.watch<DevicePreferences?>()?.dataSaver ?? false;
     final photo = dataSaver ? null : _clean(photoUrl);
     final logo = dataSaver ? null : _clean(logoUrl);
-    final letter = ColoredBox(
-      key: const Key('provider-card-letter'),
-      color: context.accent.primarySoft,
-      child: Center(
-        child: _Initial(name: name, large: large),
-      ),
-    );
-    final Widget logoOrLetter = logo == null
-        ? letter
+    final standIn = _ServiceStandIn(serviceName: serviceName, large: large);
+    final Widget logoOrStandIn = logo == null
+        ? standIn
         : ColoredBox(
             key: const Key('provider-card-logo'),
             // The plan's soft colour, as the first proposal drew it: the
@@ -993,12 +1176,12 @@ class ProviderPicture extends StatelessWidget {
                 child: AarastNetworkImage(
                   logo,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => letter,
+                  errorBuilder: (_, _, _) => standIn,
                 ),
               ),
             ),
           );
-    if (photo == null) return logoOrLetter;
+    if (photo == null) return logoOrStandIn;
     return SizedBox.expand(
       key: const Key('provider-card-photo'),
       child: AarastNetworkImage(
@@ -1006,7 +1189,45 @@ class ProviderPicture extends StatelessWidget {
         fit: BoxFit.cover,
         // What is cut off a tall photo is its bottom, not the face.
         alignment: const Alignment(0, -0.6),
-        errorBuilder: (_, _, _) => logoOrLetter,
+        errorBuilder: (_, _, _) => logoOrStandIn,
+      ),
+    );
+  }
+}
+
+/// D187: with no photo and no logo, the picture says what he does: his
+/// service's icon in a white circle, on the plan's soft colour (rose in the
+/// bride's plan). A letter of his name said nothing, in a box as large as
+/// a photo.
+class _ServiceStandIn extends StatelessWidget {
+  const _ServiceStandIn({required this.serviceName, required this.large});
+
+  final String? serviceName;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.accent;
+    final circle = large ? AarastV3Space.x16 : AarastV3Space.x12;
+    return DecoratedBox(
+      key: const Key('provider-card-standin'),
+      decoration: BoxDecoration(color: accent.primarySoft),
+      child: Center(
+        child: ExcludeSemantics(
+          child: Container(
+            width: circle,
+            height: circle,
+            decoration: const BoxDecoration(
+              color: AarastV3Color.paper,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              providerServiceIcon(serviceName ?? ''),
+              size: large ? AarastV3Icon.xl : AarastV3Icon.lg,
+              color: accent.primary,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1098,11 +1319,12 @@ Future<void> showProviderFeaturedSheet(BuildContext context) {
 
 /// The heart that saves a provider, in the plan's colour (REFINEMENT_SPEC
 /// 2.6), touched in 48. Saved and not differ in shape, not by colour alone:
+/// once saved, the plan's colour fills a disc and the heart is white (D187).
 ///
-/// - at a row's end (the first proposal's place): the bare outline, or a
-///   soft disc of the plan's colour behind it once saved;
+/// - at a row's end (the first proposal's place): the bare outline, or the
+///   filled disc once saved;
 /// - on a picture ([onPhoto]): a paper disc so it reads on any photo, or
-///   the plan's colour filling the disc once saved.
+///   the filled disc once saved.
 class ProviderFavoriteHeart extends StatelessWidget {
   const ProviderFavoriteHeart({
     required this.isFavorite,
@@ -1120,12 +1342,13 @@ class ProviderFavoriteHeart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = context.accent;
-    final Color? disc = onPhoto
-        ? (isFavorite ? accent.primary : AarastV3Color.paper)
-        : (isFavorite ? accent.primarySoft : null);
-    final heart = onPhoto && isFavorite
-        ? AarastV3Color.onPrimary
-        : accent.primary;
+    // D187: saved is the plan's colour filling the disc, the heart white, at
+    // a row's end as on a picture; the faint disc it had at a row's end was a
+    // state by colour only.
+    final Color? disc = isFavorite
+        ? accent.primary
+        : (onPhoto ? AarastV3Color.paper : null);
+    final heart = isFavorite ? AarastV3Color.onPrimary : accent.primary;
     return Semantics(
       button: true,
       selected: isFavorite,

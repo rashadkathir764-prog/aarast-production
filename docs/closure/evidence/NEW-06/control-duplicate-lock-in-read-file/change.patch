@@ -1,0 +1,11 @@
+diff --git a/backend/src/platform/outbox/outbox-cleanup.scheduler.ts b/backend/src/platform/outbox/outbox-cleanup.scheduler.ts
+index 81f3ea54..049aa501 100644
+--- a/backend/src/platform/outbox/outbox-cleanup.scheduler.ts
++++ b/backend/src/platform/outbox/outbox-cleanup.scheduler.ts
+@@ -19,5 +19,5 @@ export class OutboxCleanupScheduler {
+     const deleted = await this.prisma.$transaction(async (tx) => {
+       const [lock] = await tx.$queryRaw<Array<{ locked: boolean }>>`
+-        SELECT pg_try_advisory_xact_lock(20260711, 6) AS locked
++        SELECT pg_try_advisory_xact_lock(20260711, 4) AS locked
+       `;
+       if (!lock?.locked) return null;

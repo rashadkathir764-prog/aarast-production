@@ -1,0 +1,25 @@
+== with the planted fault (2026-11-30)
+-- failed checks:
+FAIL - RA-BE-46 the provider who did not come can be reviewed - HTTP 201
+-- tail:
+PASS - G40 BRIDE: no item searches a category hidden from it
+[33m[Nest] 30208  - [39m11/30/2026, 9:48:04 AM [33m   WARN[39m [38;5;3m[HTTP] [39m[33mGET /api/v1/providers -> 400 type=BadRequestException[39m
+[32m[Nest] 30208  - [39m11/30/2026, 9:48:04 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mGET /api/v1/providers 400 1.2ms reqId=3c33fc7f-1eb8-4f39-bb1b-7694cf932217[39m
+PASS - G40: categoryId with categoryIds - HTTP 400
+
+Overall Result: FAIL
+Checks: 121 passed, 1 failed
+ERROR - node.exe exited with 1.
+rc=1
+== after reverting the fault (git checkout -- backend/src/modules/marketplace/infrastructure/marketplace-booking.repository.ts)
+-- failed checks:
+-- tail:
+PASS - G40 BRIDE: each category's providers are found from its item (29 found, 2 only in «أخرى»)
+PASS - G40 BRIDE: no item searches a category hidden from it
+[33m[Nest] 31888  - [39m11/30/2026, 9:48:24 AM [33m   WARN[39m [38;5;3m[HTTP] [39m[33mGET /api/v1/providers -> 400 type=BadRequestException[39m
+[32m[Nest] 31888  - [39m11/30/2026, 9:48:24 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mGET /api/v1/providers 400 1.1ms reqId=41736936-ed1f-43e0-8791-bb3115ff29a7[39m
+PASS - G40: categoryId with categoryIds - HTTP 400
+
+Overall Result: PASS
+Checks: 122 passed, 0 failed
+rc=0

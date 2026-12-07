@@ -1,0 +1,4 @@
+date: 2026-11-30 (round 4)
+base: main at 05b3ca83c (every code read is `git show 05b3ca83c:<file>`); the probe lines are read from docs/closure/evidence/NEW-926/result.txt, not re-run
+branch head when run: af0d36de on phase/audit-remediation-2026-11-29; the product code is the same as 05b3ca83c
+reads only; no archived plan was tried on a phone.

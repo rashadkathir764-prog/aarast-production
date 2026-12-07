@@ -1,0 +1,93 @@
+NEW-02: النتيجة (2026-11-30، على كود 05b3ca83c، تطبيق ويندوز بخادم محلي على المنفذ 3116)
+
+== 1) هل أُعيد إنتاج التعليق؟ لا، في تشغيلين متتاليين كاملين على الكهرباء
+التشغيل 1: 15:59:43 إلى 16:40:12. التشغيل 2: 16:41:05 إلى 17:21:25.
+في التشغيلين: route_sweep مرّ 63/63 في 04:26، والمسار 54 (/wedding-plans/:planId/providers/reviews) أخذ نحو 5 ثوانٍ مثل جيرانه.
+ست عشرة رحلة نجحت في كل تشغيل. رحلة groom فشلت في الخطوة 09 فقط، وهذا فشل محتوى لا تعليق (البند 5 أدناه).
+
+خلاصة سجل الرحلات، التشغيل 1 (الوقت = لحظة ظهور سطر WALK في السجل، بدقة 5 ثوانٍ من المراقب):
+=== groom 16:00:12        05:30 Some tests failed (39/40)
+=== bride 16:06:12        04:29 All tests passed (37/37)
+=== participant_father 16:11:07   01:06 passed (8/8)
+=== participant_saleh 16:12:39    01:22 passed (8/8)
+=== provider_studio 16:14:26      02:31 passed (20/20)
+=== provider_review_states 16:17:21  01:49 passed (9/9)
+=== offer_to_booking 16:19:35     01:17 passed (9/9)
+=== offer_confirm 16:21:17        00:43 passed (5/5)
+=== task_closed_by_booking 16:22:24  00:52 passed (3/3)
+=== view_cost_from_requests 16:23:40 01:14 passed (7/7)
+=== notification_open 16:25:18    02:10 passed (3/3، ومعها notification_return 2/2)
+=== new_provider_account 16:27:52 00:15 passed (3/3)
+=== offline_prime 16:28:31        00:58 passed (6/6)
+=== offline_groom 16:29:53        00:43 passed (7/7)
+=== offline_resume 16:31:01       00:21 passed (2/2، انتهت 16:31:49)
+=== route_sweep 16:31:47          04:26 passed (63/63)
+=== fresh_groom 16:36:36          03:11 passed (25/25)
+=== done 16:40:12
+
+route_sweep في التشغيل 1، حول المسار 54:
+16:32:49 WALK route_sweep 01 auth-login PASS
+16:35:52 WALK route_sweep 50 /wedding-plans/:planId/providers PASS
+16:35:52 WALK route_sweep 51 /wedding-plans/:planId/providers/booked/:bookedQuoteId PASS
+16:35:57 WALK route_sweep 52 /wedding-plans/:planId/providers/bookings PASS
+16:36:02 WALK route_sweep 53 /wedding-plans/:planId/providers/requests PASS
+16:36:07 WALK route_sweep 54 /wedding-plans/:planId/providers/reviews PASS
+16:36:07 WALK route_sweep 55 /wedding-plans/:planId/sharing PASS
+16:36:37 WALK route_sweep DONE 63/63 steps passed
+أطول فجوة بين خطوتين في المسح كله: 6 ثوانٍ (حدود دقة المراقب).
+
+التشغيل 2: الأزمنة نفسها تقريبًا (route_sweep 17:13:02، الخطوة 01 17:13:59، الخطوة 54 17:17:22، DONE 63/63 17:17:52؛ groom 39/40 بالخطوة 09 نفسها؛ الباقي ناجح).
+
+== 2) حالة الجهاز والشاشة أثناء التشغيلين (الناتج الخام في monitor-run1-status.txt وmonitor-run2-status.txt)
+مصدر الطاقة: BatteryStatus=2 (على الكهرباء) في كل القراءات (82 في التشغيل 1، و260 في التشغيل 2).
+القفل: LogonUI غير ظاهرة في أي قراءة.
+خمول المستخدم: من 1583 ثانية عند البدء إلى 4037 ثانية في نهاية التشغيل 1 (أكثر من ساعة بلا لمس). في التشغيل 2 قراءة الخمول غير صالحة (قيم حول 4.29 مليون ثانية من التفاف عدّاد GetLastInputInfo)، فلا يُعتمد عليها.
+أحداث Kernel-Power وPower-Troubleshooter بين 15:55 و17:25: صفر (لا نوم ولا تغيّر مصدر طاقة).
+خطة الطاقة: على الكهرباء لا تُطفأ الشاشة ولا ينام الجهاز (0x0)؛ على البطارية تُطفأ الشاشة بعد 180 ثانية وينام بعد 600 ثانية.
+معالج التطبيق أثناء المسح: 3.3 إلى 6.2 ثانية معالج لكل 30 ثانية (نحو 11 إلى 21% من نواة واحدة)، بلا قفزة عند المسار 54. الذاكرة 430 إلى 583 م.ب.
+
+== 3) آخر الطلبات إلى الخادم المحلي (api.log، مسارات القالب، بلا reqId)
+التشغيل 1، حول المسار 54 (الخطوة 53 طُبعت 16:36:02 والخطوة 54 16:36:07):
+4:35:55 PM GET /api/v1/wedding-plans/:weddingPlanId/quote-requests 200 13.8ms
+4:36:03 PM GET /api/v1/wedding-plans/:weddingPlanId/permissions/me 200 4.1ms
+4:36:03 PM GET /api/v1/wedding-plans/:weddingPlanId/invites 200 7.1ms
+4:36:03 PM GET /api/v1/wedding-plans/:weddingPlanId/members 200 12.5ms
+4:36:06 PM GET /api/v1/wedding-plans/:weddingPlanId/permissions/me 200 3.0ms
+التشغيل 2 (الخطوة 53 17:17:17، والخطوة 54 17:17:22):
+5:17:10 PM GET /api/v1/wedding-plans/:weddingPlanId/quote-requests 200 13.6ms
+5:17:17 PM GET /api/v1/wedding-plans/:weddingPlanId/permissions/me 200 3.2ms
+5:17:17 PM GET /api/v1/wedding-plans/:weddingPlanId/invites 200 8.4ms
+5:17:17 PM GET /api/v1/wedding-plans/:weddingPlanId/members 200 13.8ms
+5:17:21 PM GET /api/v1/wedding-plans/:weddingPlanId/permissions/me 200 3.9ms
+قراءة: شاشة التقييمات لا ترسل طلبًا خاصًا بها في هذه البيانات (الطلبات محفوظة من مسار الطلبات قبلها، ولا حجز قابل للتقييم يستدعي getProviderReviews)، وكل الطلبات 200 في أقل من 20 م.ث.
+طلبات التعليق السابق (2026-11-29 نحو 20:31) لم تعد موجودة: api.log يُكتب من جديد مع كل تشغيل، وكُتب فوقه في 22:44 من اليوم نفسه.
+
+== 4) التعليق السابق: أحداث ويندوز في نافذته (2026-11-29، توقيت الجهاز، محجوبة الأسماء، لا أسماء مستخدمين فيها)
+أزمنة سجلات التشغيل السابق قبل أن تُكتب فوقها (LastWriteTime في scripts/walks/out):
+  offline_resume.log 20:27:17 (آخر رحلة قبل route_sweep)، fresh_groom.log 22:17:09، route_sweep.log 22:23:46 (إعادة route_sweep وحدها 04:27، أي بدأت نحو 22:19).
+20:15:32 Kernel-Power 105  Power source change: AcOnline=false (فُصلت الكهرباء، صار على البطارية)
+20:30:43 Kernel-Power 566  session transitioned from 0 to 1, Reason SessionUnlock
+20:31:35 Winlogon/Operational 811/812  notification event (4) لـSens وTermSrv
+20:31:35 Kernel-Power 566  session transitioned from 1 to 3, Reason SxTransition
+20:31:36 Kernel-Power 40   a driver stopped the power transition (vpcivsp)
+20:31:36 Kernel-Power 42   The system is entering sleep. TargetState=4 (S3) Reason=7 (System Idle)
+20:31:39 Kernel-Power 107  The system has resumed from sleep (التسجيل مؤجل؛ الاستيقاظ الفعلي أدناه)
+22:13:17 Kernel-General 1  system time changed from 17:31:39Z to 19:13:17Z (6098336 ms، مزامنة مع ساعة الجهاز بعد النوم)
+22:13:17 Kernel-Power 566  session transitioned from 3 to 4, Reason SxTransition
+22:13:20 Power-Troubleshooter 1  returned from a low power state. Sleep Time 17:31:35Z، Wake Time 19:13:18Z، Wake Source: USB host controller
+22:13:22 Winlogon/Operational 811/812  notification event (5)
+22:26:47 Kernel-Power 566  session transitioned from 6 to 7, Reason SessionUnlock
+22:27:47 Kernel-Power 105  Power source change: AcOnline=true (عادت الكهرباء)
+الربط بالتوقيت (مستنتج، في حدود دقة المراقب ±5 ثوانٍ، لا بدقة الثانية): من نهاية offline_resume (20:27:17، من LastWriteTime لسجلها) إلى النوم (20:31:36) 4:19 دقيقة. وفي التشغيلين اليوم كان المسح عند الخطوة 54 بعد نحو 4:18 دقيقة من نهاية offline_resume (16:31:49 إلى 16:36:07، و17:13:04 إلى 17:17:22). وأن التعليق كان عند المسار 54 مصدره STATUS.md:35، لا سجل ملتقط.
+سبب بدء النوم نفسه غير مفسَّر: وقع بعد 16 دقيقة من فصل الكهرباء، وبعد 53 ثانية من حدث الجلسة 566 (0 إلى 1، «Reason SessionUnlock»). لو كان ذلك فتح قفل حقيقيًا، فالمستخدم كان حاضرًا قبل نوم «الخمول» بدقيقة تقريبًا، وهذا لا يفسّره مؤقت النوم على البطارية (600 ثانية). المثبت وقوع النوم ومدته، لا ما بدأه.
+وبعد الاستيقاظ (22:13:17) انتهت fresh_groom في 22:17:09، وهي تأخذ 3:10 إلى 3:40، فبدأت مع الاستيقاظ تقريبًا: انتهت مهلة route_sweep (15 دقيقة) حين عاد الجهاز.
+
+== 5) ملاحظة خارج البند (ليست تعليقًا): groom الخطوة 09 تفشل في التشغيلين
+WALK groom 09 c01_money_summary FAIL :: ما يظهر «الباقي يوم العقد» (باقي المهر من دفعاته الجاية)
+نص الشاشة المحفوظ (# /home): «الدفعات القادمة» فيها ثلاث: بدلة العريس «غدًا»، وقاعة سبأ «بعد 5 أيام»، وضيافة الأصالة «بعد 20 يومًا»؛ وباقي المهر ليس بينها.
+موعد باقي المهر يحسبه البذر من التاريخ (mahrRestDay في backend/prisma/demo-seed/plan-data.ts)، فالأرجح أنه صار رابعًا خارج الثلاث المعروضة في هذا اليوم. لم يُحقَّق فيه هنا.
+
+== 6) ما لم يُشغَّل
+- تشغيل على البطارية أو مع نوم الجهاز أو إطفاء الشاشة: لم يُجرَّب، لأن تغيير إعدادات الطاقة أو فصل الكهرباء خارج صلاحية هذا التحقيق.
+- المقارنة على 4cca54b76 والتشغيلات الثلاثة لكل نسخة من خطة التحقيق في المسودة: لم تُشغَّل، فالتكليف مرة واحدة ومرة إضافية واحدة.
+- المراقب داخل أداة الرحلات (شجرة الواجهة وحالة الرسم ومكدس العمليات عند 90 ثانية بلا تقدم): لم يُضف، لأنه تعديل في سكربتات الاختبار.

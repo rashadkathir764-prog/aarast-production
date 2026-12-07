@@ -1,0 +1,117 @@
+✖ money validation accepts bounded amounts and rejects unsafe values (3.3399ms)
+✔ money-budget rejects ambiguous categories and impossible allocations before writing (1.0244ms)
+✔ money budget accepts an empty category list but still protects categories used by costs (3.5649ms)
+✔ money budget delegates the Planning write through the same serializable transaction (0.395ms)
+✔ strict finance dates reject impossible and ambiguous calendar input (0.3984ms)
+✔ quote service categories match budget categories logically and preserve the canonical fallback (0.6592ms)
+✔ an accepted quote offer cannot be linked to a second cost (0.2704ms)
+✔ a direct payment ignores reminder totals and cancels pending reminders when it settles the cost (0.889ms)
+✖ a payment of exactly the fraction an old agreement still owes settles it (0.4452ms)
+✔ each payment reminder is bounded by the current remaining cost without reserving other reminders (0.5769ms)
+✔ money summary uses cost totals and the net append-only ledger exactly once (0.9113ms)
+✔ payment schedule warnings expose counts without adding overlapping reminder amounts (0.3906ms)
+✔ money access remains fail-closed when the plan is not visible (0.194ms)
+✔ money summary fails closed if the plan disappears before its snapshot is read (0.1501ms)
+✔ money-budget returns the summary committed by its own transaction without a second read (0.082ms)
+✔ provider service prices fail at validation before Prisma can round or overflow (1.2097ms)
+✖ provider catalog prices stay optional while quote offers require positive money (2.1225ms)
+✔ required money preserves every current valid serialized form (0.6611ms)
+✖ Q-25: an amount a person sends is whole; a fraction is refused by its own code (2.2724ms)
+✖ a settling amount takes a whole amount, or exactly the fraction owed (0.2949ms)
+✔ required money rejects current invalid types with the exact field error (0.463ms)
+✔ required money rejects every invalid grammar boundary with the exact error (0.2097ms)
+✔ optional money returns null for absent and blank inputs without constructing Money (0.0942ms)
+✔ Money exposes an exact Prisma Decimal while retaining input representation (0.0725ms)
+✔ Money comparison returns exactly minus one zero or one and equality is decimal (0.0821ms)
+✔ Money addition and subtraction use exact decimal arithmetic (0.3512ms)
+✔ Money rejects negative subtraction with the exact result field error (0.1496ms)
+✔ Money rejects numeric(14,2) arithmetic overflow with the exact result field error (0.0879ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 23
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6039.9525
+
+✖ failing tests:
+
+test at test\financial-integrity.test.ts:24:22
+✖ money validation accepts bounded amounts and rejects unsafe values (3.3399ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\financial-integrity.test.ts:42:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at test\financial-integrity.test.ts:388:22
+✖ a payment of exactly the fraction an old agreement still owes settles it (0.4452ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection: 0.25
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\financial-integrity.test.ts:593:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test\provider-price-validation.test.ts:54:25
+✖ provider catalog prices stay optional while quote offers require positive money (2.1225ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\provider-price-validation.test.ts:74:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at test\shared-kernel-money.test.ts:36:22
+✖ Q-25: an amount a person sends is whole; a fraction is refused by its own code (2.2724ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: 1.2
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\shared-kernel-money.test.ts:67:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at test\shared-kernel-money.test.ts:67:22
+✖ a settling amount takes a whole amount, or exactly the fraction owed (0.2949ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: 0.25
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\shared-kernel-money.test.ts:93:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

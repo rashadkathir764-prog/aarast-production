@@ -45,12 +45,34 @@ void main() {
       },
     );
 
-    test('preserves a non-Yemen international number with warning state', () {
+    // D158: a number written with its country code is a number of that
+    // country, sent as E.164; the server checks it against the metadata.
+    test('takes an international number written with its code', () {
       final analysis = PhoneNumberUtils.analyze('+966 50 123 4567');
 
       expect(analysis.normalizedPhone, '+966501234567');
+      expect(analysis.isValid, isTrue);
+      expect(analysis.message, isNull);
+      expect(
+        PhoneNumberUtils.normalizeYemeni('00966 50 123 4567'),
+        '+966501234567',
+      );
+      expect(
+        PhoneNumberUtils.areEquivalent('00966501234567', '+966 50 123 4567'),
+        isTrue,
+      );
+    });
+
+    test('keeps the country unknown for bare digits of another country', () {
+      final analysis = PhoneNumberUtils.analyze('966501234567');
+
+      expect(analysis.normalizedPhone, '966501234567');
       expect(analysis.isWarning, isTrue);
       expect(analysis.message, PhoneNumberUtils.internationalWarningMessage);
+      expect(
+        () => PhoneNumberUtils.normalizeYemeni('966501234567'),
+        throwsFormatException,
+      );
     });
 
     test('rejects malformed Yemen and non-phone text', () {

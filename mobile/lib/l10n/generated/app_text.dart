@@ -93,11 +93,209 @@ abstract class AppText {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('ar')];
 
+  /// Accessible label and tooltip of the account photo edit button in More.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل صورة الحساب'**
+  String get accountEditPhoto;
+
+  /// NEW-963: the one name of a participant's membership, as a tag: on the path choice, in «خططك» and in «حسابي». The member's exact role the server keeps; from an older server without it, «مشارك» to whoever changes something in the plan and «تشاهد فقط» to whoever only follows it.
+  ///
+  /// In ar, this message translates to:
+  /// **'{role, select, viewer{{gender, select, female{تشاهدين فقط} other{تشاهد فقط}}} family{من الأهل} helper{{gender, select, female{مساعدة} other{مساعد}}} contributor{{gender, select, female{مساهمة} other{مساهم}}} manager{{gender, select, female{مديرة} other{مدير}}} partner{{gender, select, female{شريكة} other{شريك}}} other{{gender, select, female{مشاركة} other{مشارك}}}}'**
+  String accountMemberName(String role, String gender);
+
+  /// NEW-963: the same name said to the participant in a sentence: beside the plan's name on their home and its locked tabs, and as the line of the plan in «خططك».
+  ///
+  /// In ar, this message translates to:
+  /// **'{role, select, viewer{{gender, select, female{أنتِ تشاهدين فقط} other{أنت تشاهد فقط}}} family{{gender, select, female{أنتِ من الأهل} other{أنت من الأهل}}} helper{{gender, select, female{أنتِ مساعدة} other{أنت مساعد}}} contributor{{gender, select, female{أنتِ مساهمة} other{أنت مساهم}}} manager{{gender, select, female{أنتِ مديرة} other{أنت مدير}}} partner{{gender, select, female{أنتِ شريكة} other{أنت شريك}}} other{{gender, select, female{أنتِ مشاركة} other{أنت مشارك}}}}'**
+  String accountMemberYou(String role, String gender);
+
   /// «حسابي» of a participant, under «اللي سجّلته», when the server counts nothing recorded by them in the open plan. It read «0 شي · تبقى باسمك», a zero promised to be kept.
   ///
   /// In ar, this message translates to:
   /// **'{gender, select, female{لم تسجّلي شيئًا بعد} other{لم تسجّل شيئًا بعد}}'**
   String accountRecordedNothing(String gender);
+
+  /// D177: the line under a guest's name in the guests list (features/guests/widgets/guest_row.dart), the guest's group, followed by the number. A guest in no group reads «بدون مجموعة» instead.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة: {name}'**
+  String guestRowGroup(String name);
+
+  /// D177 (G8, the approved drawing): the filter chip in the guests tab that narrows the list to who confirmed, followed by its count «(1)», and the same words in «لا أحد تحت «أكدوا الحضور»». The bride's guests are women whoever reads (D43).
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan, select, bride{أكدن الحضور} other{أكدوا الحضور}}'**
+  String guestsConfirmedPresence(String plan);
+
+  /// D177: the link at the top of the groups tab that opens the groups sheet (add, rename, delete a group). Addressed to the reader in their gender.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{عدّلي المجموعات} other{عدّل المجموعات}}'**
+  String guestsGroupsManage(String gender);
+
+  /// D177: under «بطاقة الدعوة» on its small card in the guests tab; the card opens the invitation's design and text. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل التصميم والنص'**
+  String get guestsInviteCardLine;
+
+  /// G5 (D184 (3)): on the lower edge of the «بطاقة الدعوة» small card in the guests tab, with a check, once the card's text is whole (who invites, the wedding's day and place); the default design counts. The card is feminine (بطاقة). Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهزة'**
+  String get guestsInviteCardReady;
+
+  /// NEW-956: the guests tab's offline card when the shell's status line is up (it already says what is kept on the phone). Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعوات تحتاج إلى الإنترنت.'**
+  String get guestsInvitesNeedInternet;
+
+  /// D177 (Rashad: a fixed line): under «المناسبات» on its small card in the guests tab, what the occasions are. The example is the plan's own word (D43, D68): the bride's plan says «حفلة», the groom's «سمرة».
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan, select, bride{العرس، غداء أو حفلة} other{العرس، غداء أو سمرة}}'**
+  String guestsOccasionsDoorLine(String plan);
+
+  /// UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكدوا» under it; it read «86/124» while every other share said «من».
+  ///
+  /// In ar, this message translates to:
+  /// **'{part} من {whole}'**
+  String guestsShareOf(int part, int whole);
+
+  /// D177: the second tab of the guests tab, the groups with each one's share confirmed; it took the place of the section «حسب المجموعة».
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعات ({count})'**
+  String guestsTabGroups(int count);
+
+  /// D177: the first of the guests tab's two tabs (features/guests/screens/guest_list_screen.dart), the guests of the occasion followed as one list. Neutral word, read by groom, bride or a helper.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأشخاص ({count})'**
+  String guestsTabPeople(int count);
+
+  /// D116: the eyebrow of the home's next step (aarast_dashboard_focus.dart) when the plan's pending guests have no invitation yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا دعوة'**
+  String get homeFocusNotInvitedEyebrow;
+
+  /// D116: why the next step asks to invite: a reply needs an invitation first. In the plan's voice (the bride's guests are women).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{أرسلي الدعوة ليصلك ردّهن ويصحّ العدد.} other{أرسل الدعوة ليصلك ردّهم ويصحّ العدد.}}'**
+  String homeFocusNotInvitedReason(String gender);
+
+  /// D116: the groom's plan's next step title: how many guests have no invitation yet. The bride's guests are women: homeFocusNotInvitedTitleBride.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ضيف واحد بلا دعوة} =2{ضيفان بلا دعوة} few{{count} ضيوف بلا دعوة} other{{count} ضيفًا بلا دعوة}}'**
+  String homeFocusNotInvitedTitle(int count);
+
+  /// D116, D43: the bride's plan's next step title: how many of her guests (women) have no invitation yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ضيفة واحدة بلا دعوة} =2{ضيفتان بلا دعوة} few{{count} ضيفات بلا دعوة} other{{count} ضيفة بلا دعوة}}'**
+  String homeFocusNotInvitedTitleBride(int count);
+
+  /// The home's next step button that opens the guests tab (aarast_dashboard_focus.dart), in the plan's voice.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{افتحي الضيفات} other{افتح الضيوف}}'**
+  String homeFocusOpenGuests(String gender);
+
+  /// D116: the home's guests tile (features/wedding_plans/widgets/dashboard/aarast_dashboard_tiles.dart) when no guest is waited on and some have no invitation yet. The guests tab's own word; the home called them «لم يردّوا» before (walk fresh_groom, 2026-12-06).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بلا دعوة'**
+  String homeGuestsNotInvited(int count);
+
+  /// D181: helper under an occasion's pasted map link once a place is also picked on the map: the picked place is the one the guests receive (D116 keeps the link field).
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع المحدد على الخريطة يصل بدل هذا الرابط.'**
+  String get eventMapUrlBehindPin;
+
+  /// D181: line under an occasion's map field (plan_event_sheet.dart): the place's map link reaches the guests with the invitation.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصل رابطه مع الدعوة.'**
+  String get eventPinHelper;
+
+  /// D181: the map's one button: keeps the place under the pin and goes back to the form.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ثبّتي المكان هنا} other{ثبّت المكان هنا}}'**
+  String mapPickerConfirm(String gender);
+
+  /// D181: line under the map's title: the pin stays in the middle and the map moves under it; a touch moves the map to that point.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{حرّكي الخريطة حتى يقع الدبوس على المكان، أو المسي المكان.} other{حرّك الخريطة حتى يقع الدبوس على المكان، أو المس المكان.}}'**
+  String mapPickerHint(String gender);
+
+  /// D181: note over the map once a piece of it could not be loaded (no internet): the typed address still works.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخريطة تحتاج إلى الإنترنت. يمكنك كتابة العنوان بدلها.'**
+  String get mapPickerOffline;
+
+  /// D181: what a screen reader says for the pin in the middle of the map.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدبوس على المكان المختار'**
+  String get mapPickerPin;
+
+  /// D181: title of the full-screen map where a place is picked (core/maps/map_pin_picker.dart).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{حدّدي المكان} other{حدّد المكان}}'**
+  String mapPickerTitle(String gender);
+
+  /// D181: label of the field that holds a place picked on the map (core/maps/map_pin_field.dart), in the provider's profile edit and in an occasion's sheet. Shown only when the build has a map (AARAST_MAP_TILE_URL).
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع على الخريطة'**
+  String get mapPinLabel;
+
+  /// D181: what the map field says before a place is picked; pressing it opens the map.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{حدّدي على الخريطة} other{حدّد على الخريطة}}'**
+  String mapPinPick(String gender);
+
+  /// D181: text action under the map field once a place is picked: clears the pin (the typed address stays).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{احذفي الموقع من الخريطة} other{احذف الموقع من الخريطة}}'**
+  String mapPinRemove(String gender);
+
+  /// D181: the map field's value once a place is picked. The coordinates themselves are never shown.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدد على الخريطة'**
+  String get mapPinSet;
+
+  /// D181: example inside the provider's empty address field.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارع تعز، جوار جامع النور'**
+  String get providerAddressHint;
+
+  /// D181: the provider's typed address in his profile edit (edit_provider_profile_screen.dart), the same name as at joining («مكان المحل (اختياري)»); customers read it on his page under «الموقع».
+  ///
+  /// In ar, this message translates to:
+  /// **'مكان المحل'**
+  String get providerAddressLabel;
+
+  /// D181: line under the provider's map field: what the picked place is for. Providers are addressed neutrally (D70).
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتحه العرسان من «افتح الخريطة» في صفحتك.'**
+  String get providerPinHelper;
 
   /// Toast when «لا أحتاجه» or «لاحقًا» was not saved (not a network failure, which says its own words).
   ///
@@ -158,6 +356,1185 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'عاد البند إلى اقتراحات الرئيسية.'**
   String get budgetItemTakenBack;
+
+  /// D174 (docs/project/money/MODEL.md R3): the money's verdict NOTHING_DUE_BY_WEDDING: nothing is on the owner before the wedding day, something is after it (the deferred mahr, a loan's repayment). The same words in both forms.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء عليك حتى العرس'**
+  String get moneyNothingDueByWedding;
+
+  /// With a deferred part, the day the rest of the advance is handed over (pays) or received (receives).
+  ///
+  /// In ar, this message translates to:
+  /// **'{side, select, receives{موعد استلام باقي المقدّم} other{موعد تسليم باقي المقدّم}}'**
+  String mahrAdvanceDueLabel(String side);
+
+  /// Beside the mahr in words, with a deferred part: what is left of the advance.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي المقدّم {amount}'**
+  String mahrAdvanceLeft(String amount);
+
+  /// The deferred part's optional day.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد المؤخّر'**
+  String get mahrDeferredDueLabel;
+
+  /// Under the deferred part's field: what it is, and that it may stay empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.'**
+  String get mahrDeferredHelper;
+
+  /// a06 (B5, D171): the field of the mahr's deferred part.
+  ///
+  /// In ar, this message translates to:
+  /// **'منه مؤخّر'**
+  String get mahrDeferredLabel;
+
+  /// The deferred part's day before one is picked: none is fine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{بلا موعد، أو اختاري اليوم} other{بلا موعد، أو اختر اليوم}}'**
+  String mahrDeferredNoDay(String gender);
+
+  /// The deferred part's error: more than the mahr less what was handed over (the server's rule).
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر من الباقي من المهر'**
+  String get mahrDeferredTooMuch;
+
+  /// The mahr saved without a connection, queued (D85, B5).
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ على الجوال، ويُرسل حين يعود الاتصال.'**
+  String get mahrSavedOnPhone;
+
+  /// B5: a second mahr while the first waits in the queue and may be on the server already: refused on the phone, not sent as a second record.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{المهر الذي سجّلتِه ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.} other{المهر الذي سجّلته ما زال ينتظر الاتصال. بعد إرساله يمكن تعديله من المال.}}'**
+  String mahrStillWaiting(String gender);
+
+  /// MODEL R3: when the walk after the wedding falls deeper than before it; the amount is cumulative, with the day of its deepest point.
+  ///
+  /// In ar, this message translates to:
+  /// **'وبعد العرس يصير النقص {amount} في {day}'**
+  String moneyAfterWeddingShort(String amount, String day);
+
+  /// The link beside the summary's next dates: opens the payments section.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الدفعات'**
+  String get moneyAllPayments;
+
+  /// MODEL R1: the money in the owner's hand now (funding.availableCash), a row of the summary and the head of «من أين».
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{معكِ الآن} other{معك الآن}}'**
+  String moneyCashNow(String gender);
+
+  /// A column of the payments hero: what is on the owner after the wedding (outstanding.ownerAfterWedding), and a group of the payments list.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد العرس'**
+  String get moneyColumnAfterWedding;
+
+  /// A column of the money hero without a prep budget (D163): what was agreed on the wedding's items.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{اتفقتِ على} other{اتفقت على}}'**
+  String moneyColumnAgreed(String gender);
+
+  /// The same column for a member who reads the money but did not agree: what was agreed on the wedding's items.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتفق عليه'**
+  String get moneyColumnAgreedPlain;
+
+  /// A column of the summary's and the home's money hero: the prep budget (D170: never with the mahr).
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية'**
+  String get moneyColumnBudget;
+
+  /// A column of the items hero (MODEL §5): what is still only estimated on the wedding's items.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديرات باقية'**
+  String get moneyColumnEstimates;
+
+  /// A column of the summary's and the home's money hero: what is left of the prep budget after the expected cost (expected.prepLeft).
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح منها'**
+  String get moneyColumnFree;
+
+  /// A column of the payments hero and a row of the summary: what is left on the agreements someone else pays (the family and others).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{على غيركِ} other{على غيرك}}'**
+  String moneyColumnOnOthers(String gender);
+
+  /// The same, for a member who reads the plan of someone else.
+  ///
+  /// In ar, this message translates to:
+  /// **'على غير {name}'**
+  String moneyColumnOnOthersOf(String name);
+
+  /// A column of the summary's and the home's money hero, in red: how far the expected cost is over the prep budget.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوق الميزانية'**
+  String get moneyColumnOver;
+
+  /// A column of the money hero (MODEL §5): what was paid on the wedding's items, by everyone.
+  ///
+  /// In ar, this message translates to:
+  /// **'دُفع'**
+  String get moneyColumnPaid;
+
+  /// The payments hero's paid column for a member who reads the plan of someone else.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع {name}'**
+  String moneyColumnPaidBy(String name);
+
+  /// A column of the payments hero (MODEL §5): what the owner paid from his own money (costs.paidByOwner).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{دفعتِ أنتِ} other{دفعت أنت}}'**
+  String moneyColumnPaidByYou(String gender);
+
+  /// A column of the items hero (MODEL §5): agreed on the wedding's items and not paid yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُدفع بعد'**
+  String get moneyColumnUnpaid;
+
+  /// MODEL R6: the deferred mahr with its date.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤخّر المهر · {day}'**
+  String moneyDeferredMahrOn(String day);
+
+  /// MODEL R6: the deferred mahr with no date, in no walk; asks for its date.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{مؤخّر المهر · بلا موعد، حدّدي موعده لنحسبه} other{مؤخّر المهر · بلا موعد، حدّد موعده لنحسبه}}'**
+  String moneyDeferredMahrUndated(String gender);
+
+  /// MODEL R8: a summary row until the owner answers «نفس المال أم مال آخر؟» on money received and a payment made for him, of one amount within three days.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يكون مكررًا'**
+  String get moneyDuplicateSuspect;
+
+  /// Under «قد يكون مكررًا»: where the question is answered.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{نفس المال أم مال آخر؟ أجيبي في «من أين»} other{نفس المال أم مال آخر؟ أجب في «من أين»}}'**
+  String moneyDuplicateWhere(String gender);
+
+  /// MODEL R3 COVERED_IF_PLEDGES: a summary row, the promised money that would cover what the money in hand lacks.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكفي مع الموعود'**
+  String get moneyEnoughWithPledges;
+
+  /// MODEL R3 NOTHING_DUE: a summary row, what is still only estimated on the items (X) while nothing agreed is on the owner.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{بقي في تقديراتكِ} other{بقي في تقديراتك}}'**
+  String moneyEstimatesLeft(String gender);
+
+  /// MODEL R3: under «معك الآن» when the money falls short: how much it lacks on the first day it falls short, the day, and the payment of that day.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول نقص {amount} في {day}، عند {title}'**
+  String moneyFirstShort(String amount, String day, String title);
+
+  /// MODEL R3: the same when the first shortfall is an agreement's rest with no date, taken on the wedding day; no day is invented.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول نقص {amount} قبل العرس، عند {title}'**
+  String moneyFirstShortBeforeWedding(String amount, String title);
+
+  /// What the screen reader says for an amount hidden by «أخفِ المبالغ».
+  ///
+  /// In ar, this message translates to:
+  /// **'مخفي'**
+  String get moneyHiddenSpoken;
+
+  /// The word beside the eye on the home's money hero: hides every amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{أخفي} other{أخفِ}}'**
+  String moneyHideAmounts(String gender);
+
+  /// The screen reader's name of the eye on the home's money hero while the amounts show.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء المبالغ'**
+  String get moneyHideAmountsSpoken;
+
+  /// What a tap on the summary's money hero opens: the account of the verdict, line by line.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف حسبناها؟'**
+  String get moneyHowCounted;
+
+  /// Under the summary's estimates row: the condition, the estimates still left (X).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{إن اتفقتِ على ما بقي في تقديراتكِ {amount}} other{إن اتفقت على ما بقي في تقديراتك {amount}}}'**
+  String moneyIfEstimatesAgreed(String gender, String amount);
+
+  /// Under the summary's pledges row: the condition, the promised money counted by name.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن وصل موعود {names} في موعده'**
+  String moneyIfPledgeArrives(String names);
+
+  /// EXPERIENCE §3.1: the state of an overdue date in the summary and the payments lists (a row state, never a card).
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرة منذ {day}'**
+  String moneyLateSince(String day);
+
+  /// MODEL R3 COVERED: under «معك الآن», what is left after the last date before the wedding (endBeforeWedding).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{يبقى معكِ {amount} بعد آخر دفعة قبل العرس} other{يبقى معك {amount} بعد آخر دفعة قبل العرس}}'**
+  String moneyLeftAfterLast(String gender, String amount);
+
+  /// MODEL R7: what of the loans has no repayment dates; in no walk.
+  ///
+  /// In ar, this message translates to:
+  /// **'منها بلا مواعيد سداد {amount}'**
+  String moneyLoansUnplanned(String amount);
+
+  /// A summary row while the plan has no budget: opens the budget sheet (J4).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{حدّدي ميزانيتك} other{حدّد ميزانيتك}}'**
+  String moneyNoBudgetRow(String gender);
+
+  /// Under «حدّد ميزانيتك».
+  ///
+  /// In ar, this message translates to:
+  /// **'نقارن بها التكلفة المتوقعة'**
+  String get moneyNoBudgetRowSub;
+
+  /// Under «بقي في تقديراتك».
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لم تتفقي عليه بعد} other{لم تتفق عليه بعد}}'**
+  String moneyNotAgreedYet(String gender);
+
+  /// D163, MODEL R3 NOTHING_DUE: stands in the money hero's figure when nothing is left on the owner.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لا شيء عليكِ} other{لا شيء عليك}}'**
+  String moneyNothingOnYou(String gender);
+
+  /// MODEL R3 NOTHING_DUE while estimates are still left on the items: nothing agreed is on the owner yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لا شيء عليكِ الآن} other{لا شيء عليك الآن}}'**
+  String moneyNothingOnYouNow(String gender);
+
+  /// MODEL R2: a summary row, what is on the owner after the wedding (outstanding.ownerAfterWedding), the deferred mahr and the dates after it.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{عليكِ بعد العرس} other{عليك بعد العرس}}'**
+  String moneyOwedAfterWedding(String gender);
+
+  /// D174-1, D184 (5): the title of the money hero on the home and on the money tab's summary and payments: what is on the plan's owner to pay up to the wedding day (outstanding.ownerByWedding). The deferred mahr after the wedding is not in it.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{عليكِ حتى العرس} other{عليك حتى العرس}}'**
+  String moneyOwedByWedding(String gender);
+
+  /// The money hero's title for a member who reads the money but does not own the plan (EXPERIENCE §3.1 roles): what is on the groom or the bride up to the wedding.
+  ///
+  /// In ar, this message translates to:
+  /// **'على {name} حتى العرس'**
+  String moneyOwedByWeddingOn(String name);
+
+  /// MODEL R1 (V2-5), dictionary paid_on_cancelled: under «وصلك − دفعت أنت − سددت», what of «دفعت أنت» was paid on an agreement cancelled and not taken back.
+  ///
+  /// In ar, this message translates to:
+  /// **'منها على اتفاق ملغى {amount}'**
+  String moneyPaidOnCancelled(String amount);
+
+  /// EXPERIENCE §3.1: the summary's list of the next three dates on the owner, the overdue first.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ادفعي قريبًا} other{ادفع قريبًا}}'**
+  String moneyPaySoon(String gender);
+
+  /// The same list for a member who reads the plan of someone else.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات القادمة'**
+  String get moneyPaySoonPlain;
+
+  /// A summary row: promised money whose day has passed and that was not recorded as received.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعود {name} تأخر'**
+  String moneyPledgeLate(String name);
+
+  /// Under «موعود X تأخر».
+  ///
+  /// In ar, this message translates to:
+  /// **'كان موعده {day} · وصل؟'**
+  String moneyPledgeLateSub(String day);
+
+  /// The items hero's title (D170): the budget of the wedding's items, never with the mahr.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميزانية التجهيزات'**
+  String get moneyPrepBudget;
+
+  /// The items hero's corner: opens the budget sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{عدّليها} other{عدّلها}}'**
+  String moneyPrepBudgetEdit(String gender);
+
+  /// Q5 (أ), D184 (1): a row under the items hero, what of the wedding items' expected cost the family and others pay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{منها على غيركِ} other{منها على غيرك}}'**
+  String moneyPrepOnOthers(String gender);
+
+  /// D170, MODEL R4: the prep budget while the entered budget holds the mahr and the mahr is not agreed yet; never written as zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُعرف بعد تحديد المهر'**
+  String get moneyPrepUnknown;
+
+  /// Under the question: why it is asked.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{سجّلتِ أنه أعطاكِ {amount}، وأن دفعة بالمبلغ نفسه دُفعت عنكِ في الأيام نفسها.} other{سجّلت أنه أعطاك {amount}، وأن دفعة بالمبلغ نفسه دُفعت عنك في الأيام نفسها.}}'**
+  String moneySameMoneyBody(String gender, String amount);
+
+  /// Under the question: what «نفس المال» changes (MODEL R1, R8).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{إن كان نفس المال: يصير معكِ {amount}، وتُحسب الدفعة منكِ.} other{إن كان نفس المال: يصير معك {amount}، وتُحسب الدفعة منك.}}'**
+  String moneySameMoneyIfSame(String gender, String amount);
+
+  /// Answer: two different moneys; never asked again.
+  ///
+  /// In ar, this message translates to:
+  /// **'مال آخر'**
+  String get moneySameMoneyNo;
+
+  /// MODEL R8, Q11 (D184): the one question on «من أين» when money recorded as received from the family and a payment someone else made for the owner are of one amount within three days.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: نفس المال أم مال آخر؟'**
+  String moneySameMoneyTitle(String name);
+
+  /// Answer: the money received paid the payment; it leaves «معك» and «دفع عنك غيرك».
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس المال'**
+  String get moneySameMoneyYes;
+
+  /// MODEL R3 (Z): a summary row under a verdict that says all is well, what the money in hand would lack if the estimates still left were agreed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ينقصكِ بالتقديرات} other{ينقصك بالتقديرات}}'**
+  String moneyShortWithEstimates(String gender);
+
+  /// MODEL R3 SHORT: a summary row, what the money would still lack by the wedding if the promised money came on its day (shortfallIfPledges).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ينقصكِ مع الموعود} other{ينقصك مع الموعود}}'**
+  String moneyShortWithPledges(String gender);
+
+  /// The word beside the eye on the home's money hero while the amounts are hidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{أظهري} other{أظهر}}'**
+  String moneyShowAmounts(String gender);
+
+  /// The screen reader's name of the eye on the home's money hero while the amounts are hidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار المبالغ'**
+  String get moneyShowAmountsSpoken;
+
+  /// A summary row: the rest of an agreement with no date, counted on the wedding day; a tap opens its agreement to give it one.
+  ///
+  /// In ar, this message translates to:
+  /// **'{title}: بلا موعد'**
+  String moneyUndatedDue(String title);
+
+  /// What the screen reader says for a hero column whose figure is not known yet (written «—»).
+  ///
+  /// In ar, this message translates to:
+  /// **'غير معروف'**
+  String get moneyUnknownSpoken;
+
+  /// MODEL R1 (unrecordedSpend): the payments recorded are more than the money recorded as received; «معك» stays at zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{سجّلتِ دفعات أكثر مما وصلكِ بـ{amount}} other{سجّلت دفعات أكثر مما وصلك بـ{amount}}}'**
+  String moneyUnrecordedSpend(String gender, String amount);
+
+  /// The items hero's verdict when the expected cost equals the prep budget exactly (D109's words): no amount, «تحت الميزانية بـ0» read as a raw zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقدر الميزانية'**
+  String get moneyVerdictAtBudget;
+
+  /// MODEL R3 COVERED: the verdict beside the money hero's figure, the owner's money covers every date up to the wedding.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكفي'**
+  String get moneyVerdictEnough;
+
+  /// MODEL R3 COVERED_IF_PLEDGES: the verdict when the money in hand falls short and the promised money with a date would cover it.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكفي إن وصل الموعود'**
+  String get moneyVerdictIfPledges;
+
+  /// The payments hero's verdict slot (EXPERIENCE §3.0): what of the owner's dates is overdue; the amount follows.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر'**
+  String get moneyVerdictLate;
+
+  /// MODEL R3: something is on the owner and no money in hand or promised is recorded, so there is no verdict yet. Beside or under the hero's figure; a tap opens «من أين».
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{سجّلي من أين مالكِ لنعرف إن كان يكفي} other{سجّل من أين مالك لنعرف إن كان يكفي}}'**
+  String moneyVerdictNoSources(String gender);
+
+  /// The items hero's verdict (MODEL R4): the expected cost is over the prep budget by the amount written straight after it.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوقها بـ'**
+  String get moneyVerdictOverBudget;
+
+  /// MODEL R3 SHORT: the verdict's word; the amount the money in hand lacks by the wedding follows it. With «أخفِ المبالغ» the word stays and the amount is hidden (Q10).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ينقصكِ} other{ينقصك}}'**
+  String moneyVerdictShort(String gender);
+
+  /// The items hero's verdict (MODEL R4): the expected cost is under the prep budget by the amount written straight after it.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحت الميزانية بـ'**
+  String get moneyVerdictUnderBudget;
+
+  /// The «+» sheet's row for an expense paid in full today (D184 Q8).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{مصروف دفعتِه} other{مصروف دفعته}}'**
+  String quickAddExpense(String gender);
+
+  /// Under the «+» sheet's expense row.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{دفعتِه كاملًا اليوم، بلا اتفاق ولا مواعيد.} other{دفعته كاملًا اليوم، بلا اتفاق ولا مواعيد.}}'**
+  String quickAddExpenseHint(String gender);
+
+  /// The «+» sheet's row for money that reached the owner or is promised (EXPERIENCE §1).
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{مال وصلكِ أو موعود} other{مال وصلك أو موعود}}'**
+  String quickAddSource(String gender);
+
+  /// Under the «+» sheet's money-in row.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدخرات، أو دعم من الأهل، أو هدية، أو سلفة.'**
+  String get quickAddSourceHint;
+
+  /// D189: the day sheet's main button: record a booking he took outside Aarast.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل حجزًا'**
+  String get ownAddBooking;
+
+  /// D189: before noon after an hour («10:00 ص»).
+  ///
+  /// In ar, this message translates to:
+  /// **'ص'**
+  String get ownAm;
+
+  /// D189: the tag on an own booking.
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز'**
+  String get ownBooked;
+
+  /// D189: under an own booking's title: he wrote it, it did not come through Aarast.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلته أنت'**
+  String get ownByYou;
+
+  /// D189: card action.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغِ الحجز'**
+  String get ownCancel;
+
+  /// D189: what cancelling does.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح اليوم للعرسان. الدفعات المسجّلة وسنداتها تبقى.'**
+  String get ownCancelBody;
+
+  /// D189: confirm cancelling.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، ألغِه'**
+  String get ownCancelConfirm;
+
+  /// D189: the cancel sheet's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلغي حجز {name}؟'**
+  String ownCancelTitle(String name);
+
+  /// D189: the day sheet's state line when his own booking holds the day.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك حجز'**
+  String get ownDayHasBooking;
+
+  /// D189: card action.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل'**
+  String get ownEdit;
+
+  /// D189: title of the own-booking form for a change.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الحجز'**
+  String get ownEditTitle;
+
+  /// D189: the free day sheet's line over «سجّل حجزًا».
+  ///
+  /// In ar, this message translates to:
+  /// **'حجزت هذا اليوم خارج التطبيق؟ سجّله هنا ليُقفل للعرسان.'**
+  String get ownEmptyDay;
+
+  /// D189: an amount field holds no whole number.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المبلغ بالأرقام'**
+  String get ownErrorAmount;
+
+  /// D189: server OWN_BOOKING_DAY_CLOSED.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا اليوم مغلق عندك. افتحه من التقويم أولًا.'**
+  String get ownErrorDayClosed;
+
+  /// D189: server OWN_BOOKING_DAY_FULL: his daily number is taken.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا اليوم ممتلئ بحجوزاتك.'**
+  String get ownErrorDayFull;
+
+  /// D189: the deposit is over the agreed price.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون أكثر من السعر'**
+  String get ownErrorDepositOver;
+
+  /// D189: server PROVIDER_NOT_ACTIVE.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتاح هذا حين يكون ملفك نشطًا.'**
+  String get ownErrorNotActive;
+
+  /// D189: server RECEIPT_NUMBERING_STARTED.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأ ترقيم سنداتك، فلا يتغير أول رقم.'**
+  String get ownErrorNumbering;
+
+  /// D189: server OWN_BOOKING_PAID_OVER_PRICE.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستلم صار أكثر من السعر المتفق.'**
+  String get ownErrorOverPrice;
+
+  /// D189: receipt header field.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get ownFieldAddress;
+
+  /// D189: receipt header field.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم النشاط'**
+  String get ownFieldBusiness;
+
+  /// D189: receipt header field.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجوال'**
+  String get ownFieldBusinessPhone;
+
+  /// D189: form field.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العميل'**
+  String get ownFieldClient;
+
+  /// D189: the client's name is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم العميل'**
+  String get ownFieldClientError;
+
+  /// D189: what he received when booking; it becomes the first payment with a receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون المستلم'**
+  String get ownFieldDeposit;
+
+  /// D189: where receipt numbering starts.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول رقم للسندات'**
+  String get ownFieldFirstNo;
+
+  /// D189: why the first number is asked.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن كان عندك دفتر سندات قديم، ابدأ بعد آخر رقم فيه'**
+  String get ownFieldFirstNoHelper;
+
+  /// D189: numbering already started.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأ الترقيم، والسند القادم رقم {no}'**
+  String ownFieldFirstNoLocked(String no);
+
+  /// D189: a fixed line at the receipt's foot.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة أسفل السند'**
+  String get ownFieldFooter;
+
+  /// D189: the footer's example.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلًا: العربون لا يُرد بعد 7 أيام من الحجز'**
+  String get ownFieldFooterHint;
+
+  /// D189: the next payment's amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة القادمة'**
+  String get ownFieldNextDue;
+
+  /// D189: the next payment's day.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدها'**
+  String get ownFieldNextDueDate;
+
+  /// D189: form field.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get ownFieldNote;
+
+  /// D189: the note's example.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلًا: ألبوم إضافي'**
+  String get ownFieldNoteHint;
+
+  /// D189: form label over the occasion chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'المناسبة'**
+  String get ownFieldOccasion;
+
+  /// D189: form label over the period chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة'**
+  String get ownFieldPeriod;
+
+  /// D189: the client's phone field.
+  ///
+  /// In ar, this message translates to:
+  /// **'جواله'**
+  String get ownFieldPhone;
+
+  /// D189: why the phone is asked.
+  ///
+  /// In ar, this message translates to:
+  /// **'لترسل له السند واتساب'**
+  String get ownFieldPhoneHelper;
+
+  /// D189: form field.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر المتفق'**
+  String get ownFieldPrice;
+
+  /// D189: receipt header field.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل التجاري، إن وُجد'**
+  String get ownFieldRegistration;
+
+  /// D189: the optional hour field.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعة، إن اتفقتما عليها'**
+  String get ownFieldTime;
+
+  /// D189: the booking form's prompt eyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجزك'**
+  String get ownFormEyebrow;
+
+  /// D189: the booking form's prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'من حجز هذا اليوم؟'**
+  String get ownFormQuestion;
+
+  /// D189: under the booking form's prompt: what saving does, and the client's privacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُقفل اليوم للعرسان بكلمة «محجوز»، واسم عميلك لا يراه غيرك.'**
+  String get ownFormSupport;
+
+  /// D189: home section of his clients' payments due within three days or late.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعات حان موعدها'**
+  String get ownHomeDue;
+
+  /// D189: a payment due soon.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدها {date}'**
+  String ownHomeDueOn(String date);
+
+  /// D189: a due payment's line.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} · {when}'**
+  String ownHomeDueRow(String amount, String when);
+
+  /// D189: a payment past its day.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأخرت منذ {date}'**
+  String ownHomeLate(String date);
+
+  /// D189: the ledger section of Aarast bookings as couples recorded them.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سجّله العرسان لك'**
+  String get ownLedgerCouples;
+
+  /// D189: the ledger section of his own bookings in the month.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجوزاتك من خارج التطبيق'**
+  String get ownLedgerMine;
+
+  /// D189: an own booking without a price.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} · بلا سعر مسجّل'**
+  String ownLedgerNoPrice(String date);
+
+  /// D189: no own booking in the month.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تسجّل حجزًا من الخارج في هذا الشهر.'**
+  String get ownLedgerNoneMine;
+
+  /// D189: his own bookings in other months with money still owed.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي لك في أشهر أخرى'**
+  String get ownLedgerOwed;
+
+  /// D189: an owed booking's line.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} · باقي {left}'**
+  String ownLedgerOwedRow(String date, String left);
+
+  /// D189: the ledger's subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{month} · ما سجّلته أنت وما سجّله العرسان'**
+  String ownLedgerSub(String month);
+
+  /// D189: the ledger's title now that it holds his own bookings too.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساباتك'**
+  String get ownLedgerTitle;
+
+  /// D189: card action: a receipt for a payment.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ سندًا'**
+  String get ownMakeReceipt;
+
+  /// D189: editing his own booking, move it to another day.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر اليوم'**
+  String get ownMoveDay;
+
+  /// D189: why a write of the provider's own booking, payment or receipt header waits for the server (the receipt number and the day's lock are decided there).
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظه يحتاج اتصالًا.'**
+  String get ownNeedsNet;
+
+  /// D189: title of the own-booking form for a new one.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجز جديد'**
+  String get ownNewTitle;
+
+  /// D189: the card's next-payment line; the day stands at its end.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة القادمة {amount}'**
+  String ownNextDueLine(String amount);
+
+  /// D189: «أنشئ سندًا» on a booking with no payment.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دفعة أولًا، فالسند يُنشأ لدفعة.'**
+  String get ownNoPaymentYet;
+
+  /// D189: occasion ENGAGEMENT.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوبة'**
+  String get ownOccasionEngagement;
+
+  /// D189: occasion MILKA.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملكة'**
+  String get ownOccasionMilka;
+
+  /// D189: occasion OTHER before the client's name («مناسبة محمد»).
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسبة'**
+  String get ownOccasionOther;
+
+  /// D189: occasion OTHER as a chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get ownOccasionOtherChip;
+
+  /// D189: occasion WEDDING, as a chip and before the client's name.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرس'**
+  String get ownOccasionWedding;
+
+  /// D189: an own-booking write failed for no network.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا اتصال الآن. الحفظ يحتاج الإنترنت، فأعد المحاولة حين يعود.'**
+  String get ownOffline;
+
+  /// D189: the payment's amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get ownPaymentAmount;
+
+  /// D189: the payment's day.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الاستلام'**
+  String get ownPaymentDay;
+
+  /// D189: under the payment sheet's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي {amount}'**
+  String ownPaymentLeft(String amount);
+
+  /// D189: the payment sheet's button.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدفعة'**
+  String get ownPaymentSave;
+
+  /// D189: the payment sheet's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة من {name}'**
+  String ownPaymentTitle(String name);
+
+  /// D189: the afternoon period.
+  ///
+  /// In ar, this message translates to:
+  /// **'عصرية'**
+  String get ownPeriodAfternoon;
+
+  /// D189: the evening period.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلية'**
+  String get ownPeriodEvening;
+
+  /// D189: the morning period of a day.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحية'**
+  String get ownPeriodMorning;
+
+  /// D189: an empty day picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر يومًا'**
+  String get ownPickDay;
+
+  /// D189: the sheet picking a payment's receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'سند أي دفعة؟'**
+  String get ownPickReceipt;
+
+  /// D189: after noon after an hour («8:00 م»).
+  ///
+  /// In ar, this message translates to:
+  /// **'م'**
+  String get ownPm;
+
+  /// D189: the booking card's money column.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get ownPrice;
+
+  /// D189: receipt line: what the money is for.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن'**
+  String get ownReceiptFor;
+
+  /// D189: receipt «عن» value: «عرس يوم الخميس 14 يناير 2027».
+  ///
+  /// In ar, this message translates to:
+  /// **'{occasion} يوم {date}'**
+  String ownReceiptForLine(String occasion, String date);
+
+  /// D189: receipt line: the client.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمنا من'**
+  String get ownReceiptFrom;
+
+  /// D189: receipt line.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي بعد هذا السند'**
+  String get ownReceiptLeft;
+
+  /// D189: the receipt as the WhatsApp message the client receives.
+  ///
+  /// In ar, this message translates to:
+  /// **'سند قبض رقم {no}\n{business}\nاستلمنا من {client} مبلغ {amount} ({words} لا غير)\nعن {forLine}\nالباقي بعده: {left}\nبتاريخ {date}'**
+  String ownReceiptMessage(
+    String no,
+    String business,
+    String client,
+    String amount,
+    String words,
+    String forLine,
+    String left,
+    String date,
+  );
+
+  /// D189: the receipt's number.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم {no}'**
+  String ownReceiptNo(String no);
+
+  /// D189: sending needs the client's phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا جوال للعميل. أضفه من «عدّل» لترسل السند.'**
+  String get ownReceiptNoPhone;
+
+  /// D189: the receipt settings' prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا يظهر في رأس سندك؟'**
+  String get ownReceiptQuestion;
+
+  /// D189: the receipt's signature line.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستلم'**
+  String get ownReceiptReceiver;
+
+  /// D189: one payment in the receipt picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'سند {no} · {date}'**
+  String ownReceiptRow(String no, String date);
+
+  /// D189: send the receipt to the client by WhatsApp (as a written message).
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسله واتساب'**
+  String get ownReceiptSend;
+
+  /// D189: title of the receipt header settings, and its row in «ملفي».
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات السند'**
+  String get ownReceiptSettings;
+
+  /// D189: the settings row's line in «ملفي».
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم نشاطك وجوالك وشروطك أسفل السند'**
+  String get ownReceiptSettingsRow;
+
+  /// D189: under the settings title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر في رأس كل سند ترسله'**
+  String get ownReceiptSettingsSub;
+
+  /// D189: link from the receipt to its header settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل بيانات السند'**
+  String get ownReceiptSetup;
+
+  /// D189: the receipt's stamp line.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختم'**
+  String get ownReceiptStamp;
+
+  /// D189: the receipt's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'سند قبض'**
+  String get ownReceiptTitle;
+
+  /// D189: the amount in words on the receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'{words} لا غير'**
+  String ownReceiptWords(String words);
+
+  /// D189: the booking card's money column: what he received.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمت'**
+  String get ownReceived;
+
+  /// D189: card action.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دفعة'**
+  String get ownRecordPayment;
+
+  /// D189: the booking card's money column: what is left.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي'**
+  String get ownRemaining;
+
+  /// D189: on a receipt, remove a payment written by mistake.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف هذه الدفعة'**
+  String get ownRemovePayment;
+
+  /// D189: what removing a payment does; its receipt number stays spent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُطرح من «استلمت». ورقم سندها {no} لا يُعطى لدفعة أخرى.'**
+  String ownRemovePaymentBody(String no);
+
+  /// D189: the confirm button.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف الدفعة'**
+  String get ownRemovePaymentConfirm;
+
+  /// D189: confirm removing a payment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحذف دفعة {amount}؟'**
+  String ownRemovePaymentTitle(String amount);
+
+  /// D189: a payment was removed.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذفت الدفعة.'**
+  String get ownRemovedPayment;
+
+  /// D189: the form's button.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ الحجز'**
+  String get ownSave;
+
+  /// D189: an own-booking write failed for an unknown reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحفظ. أعد المحاولة.'**
+  String get ownSaveFailed;
+
+  /// D189: the settings button.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ البيانات'**
+  String get ownSaveReceipt;
+
+  /// D189: the settings were saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت بيانات السند.'**
+  String get ownSavedReceipt;
+
+  /// D189: card action: open a WhatsApp chat with the client.
+  ///
+  /// In ar, this message translates to:
+  /// **'راسله واتساب'**
+  String get ownWhatsApp;
 
   /// Section title over the provider's account rows: his wedding plan, signing out, deleting the account.
   ///
@@ -261,6 +1638,24 @@ abstract class AppText {
   /// **'طلبات العملاء ورسائلهم'**
   String get providerSwitchCustomers;
 
+  /// Label for the current detail in the provider offer editor.
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, included{ما يشمله السعر} excluded{ما لا يشمله السعر} extra{اسم الإضافة} other{تفصيل العرض}}'**
+  String providerOfferLineLabel(String kind);
+
+  /// The hint in «ما تشمله» in the provider application, by the chosen category like providerServiceNameExample.
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, hall{مثلًا: تتسع لـ500 ضيف مع الإضاءة والصوت} food{مثلًا: ثلاثة أصناف رئيسية مع الحلى} photo{مثلًا: 300 صورة معدّلة وفيلم 10 دقائق} decor{مثلًا: كوشة كاملة مع ورد الطاولات} music{مثلًا: ثلاث ساعات مع المعدات} attire{مثلًا: القياس والتعديل حتى يوم العرس} beauty{مثلًا: مكياج وتسريحة وبروفة قبلها} qat{مثلًا: التوصيل إلى المقيل} perfume{مثلًا: مبخرة لكل مجلس} henna{مثلًا: نقش اليدين والقدمين} other{مثلًا: ما يحصل عليه العميل بهذا السعر}}'**
+  String providerServiceIncludesExample(String kind);
+
+  /// The hint in «اسم الخدمة» in the provider application (provider_apply_screen.dart). It follows the chosen category (providerServiceKind in provider_board_view.dart), so a hall is not told «صور وفيديو للزفاف» (Rashad 2026-12-06: examples must fit the screen).
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, hall{مثلًا: قاعة الأفراح لليلة كاملة} food{مثلًا: وجبة عشاء للضيوف} photo{مثلًا: صور وفيديو للزفاف} decor{مثلًا: تنسيق الكوشة والورد} music{مثلًا: فرقة شعبية للزفة} attire{مثلًا: تفصيل فستان الزفاف} beauty{مثلًا: مكياج العروس وتسريحتها} qat{مثلًا: قات المقيل للضيوف} perfume{مثلًا: بخور وعطور العرس} henna{مثلًا: نقش الحناء للعروس} other{مثلًا: اسم الخدمة كما يعرفه الناس}}'**
+  String providerServiceNameExample(String kind);
+
   /// Button on the page's photos, with more than one: opens every work photo. How many is the counter's («1 من 5»), so it is not said twice.
   ///
   /// In ar, this message translates to:
@@ -273,11 +1668,41 @@ abstract class AppText {
   /// **'رجوع'**
   String get providersBack;
 
+  /// Under providersBoardEmptyTitle: where the services come from.
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{{gender, select, female{أضيفي بنود عرسك في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».} other{أضف بنود عرسك في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».}}} other{{gender, select, female{أضيفي بنود العرس في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».} other{أضف بنود العرس في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».}}}}'**
+  String providersBoardEmptyHelp(String wedding, String gender, String venue);
+
+  /// NEW-968: providersBoardEmptyHelp for a participant who manages the providers but not the money: where the services come from, without asking him to add the items he cannot add.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحثي في «الدليل».} other{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحث في «الدليل».}}'**
+  String providersBoardEmptyHelpReader(String gender, String venue);
+
+  /// f01 with no service yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{لا خدمات في خطتك بعد} other{لا خدمات في الخطة بعد}}'**
+  String providersBoardEmptyTitle(String wedding);
+
+  /// f01, beside «خدمات عرسك»: what the four bars of each service row stand for, in order. The no-break spaces keep «طلب حجز» whole and each dot with the stage before it, so the line breaks only between stages (a break left «محجوز» alone, walks 2026-12-06).
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب · عرض · طلب حجز · محجوز'**
+  String get providersBoardStages;
+
+  /// f01, the title over the plan's services on «طلباتي». NEW-968: the owner's wedding to the owner, the wedding to a participant.
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{خدمات عرسك} other{خدمات العرس}}'**
+  String providersBoardTitle(String wedding);
+
   /// The same: his lowest price is over the item's amount.
   ///
   /// In ar, this message translates to:
-  /// **'أعلى من بندك'**
-  String get providersBudgetAbove;
+  /// **'{wedding, select, own{أعلى من بندك} other{أعلى من بند العرس}}'**
+  String providersBudgetAbove(String wedding);
 
   /// Tooltip of the × on the money item's line.
   ///
@@ -297,11 +1722,11 @@ abstract class AppText {
   /// **'حسب بند {item}: {amount}'**
   String providersBudgetLineAmount(String item, String amount);
 
-  /// A card's status line when the list came from a money item: his lowest price in riyals does not pass the item's amount (the rule his page reads too, priceFitsItem).
+  /// A card's status line when the list came from a money item: his lowest price in riyals does not pass the item's amount (the rule his page reads too, priceFitsItem). NEW-968: the owner's item to the owner, the wedding's to a participant.
   ///
   /// In ar, this message translates to:
-  /// **'ضمن بندك'**
-  String get providersBudgetWithin;
+  /// **'{wedding, select, own{ضمن بندك} other{ضمن بند العرس}}'**
+  String providersBudgetWithin(String wedding);
 
   /// The main button of an unclaimed listing's page: calls his number.
   ///
@@ -315,6 +1740,12 @@ abstract class AppText {
   /// **'لم نتمكن من الاتصال من هذا الجوال.'**
   String get providersCallFailed;
 
+  /// D179-3: the title over the category tiles on the directory's «الكل» page. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيفات'**
+  String get providersCategoriesTitle;
+
   /// First category chip: every kind of provider.
   ///
   /// In ar, this message translates to:
@@ -326,6 +1757,18 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'{name} ({count})'**
   String providersChipWithCount(String name, int count);
+
+  /// f04, under the offers before one is chosen: what choosing does.
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{{gender, select, female{حين تختارين، تطلبين منهم حجز يوم عرسك، وحين تطلبين الحجز يدخل السعر في المال.} other{حين تختار، تطلب منهم حجز يوم عرسك، وحين تطلب الحجز يدخل السعر في المال.}}} other{{gender, select, female{حين تختارين، تطلبين منهم حجز يوم العرس، وحين تطلبين الحجز يدخل السعر في المال.} other{حين تختار، تطلب منهم حجز يوم العرس، وحين تطلب الحجز يدخل السعر في المال.}}}}'**
+  String providersChooseNote(String wedding, String gender);
+
+  /// f04, the chosen offer before its booking is asked for.
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{{gender, select, female{بقي أن تطلبي منهم حجز يوم عرسك} other{بقي أن تطلب منهم حجز يوم عرسك}}} other{{gender, select, female{بقي أن تطلبي منهم حجز يوم العرس} other{بقي أن تطلب منهم حجز يوم العرس}}}}'**
+  String providersChosenAskDay(String wedding, String gender);
 
   /// The favourites' button: opens the two picked providers side by side.
   ///
@@ -360,44 +1803,44 @@ abstract class AppText {
   /// A card's status line and the page's day line: the provider closed the plan's wedding day in his calendar (dayStatus CLOSED).
   ///
   /// In ar, this message translates to:
-  /// **'مغلق يوم عرسك'**
-  String get providersDayClosed;
+  /// **'{wedding, select, own{مغلق يوم عرسك} other{مغلق يوم العرس}}'**
+  String providersDayClosed(String wedding);
 
   /// Over the disabled «اطلب عرض سعر» on a provider's page when he closed the wedding day.
   ///
   /// In ar, this message translates to:
-  /// **'أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.'**
-  String get providersDayClosedReason;
+  /// **'{wedding, select, own{أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.} other{أغلق يوم العرس في تقويمه، فلا يستقبل طلبًا لهذا اليوم.}}'**
+  String providersDayClosedReason(String wedding);
 
   /// A card's status line and the page's day line: Aarast's confirmed bookings filled the provider's own daily number that day (dayStatus FULL).
   ///
   /// In ar, this message translates to:
-  /// **'محجوز يوم عرسك'**
-  String get providersDayFull;
+  /// **'{wedding, select, own{محجوز يوم عرسك} other{محجوز يوم العرس}}'**
+  String providersDayFull(String wedding);
 
   /// Over the disabled «اطلب عرض سعر» when Aarast's bookings filled his day.
   ///
   /// In ar, this message translates to:
-  /// **'امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.'**
-  String get providersDayFullReason;
+  /// **'{wedding, select, own{امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.} other{امتلأ يوم العرس بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.}}'**
+  String providersDayFullReason(String wedding);
 
   /// The page's day line when nothing is known of the wedding day in his calendar (never «free»).
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه في الطلب} other{لا نعرف تقويمه ليوم عرسك، اسأله في الطلب}}'**
-  String providersDayUnknown(String gender);
+  /// **'{wedding, select, own{{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه في الطلب} other{لا نعرف تقويمه ليوم عرسك، اسأله في الطلب}}} other{{gender, select, female{لا نعرف تقويمه ليوم العرس، اسأليه في الطلب} other{لا نعرف تقويمه ليوم العرس، اسأله في الطلب}}}}'**
+  String providersDayUnknown(String wedding, String gender);
 
   /// The same for a listing its owner has not claimed: it takes no request, so the day is asked on the phone.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم عرسك، اسأله حين تتصل به}}'**
-  String providersDayUnknownCall(String gender);
+  /// **'{wedding, select, own{{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم عرسك، اسأله حين تتصل به}}} other{{gender, select, female{لا نعرف تقويمه ليوم العرس، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم العرس، اسأله حين تتصل به}}}}'**
+  String providersDayUnknownCall(String wedding, String gender);
 
-  /// A card's status line and the page's day line when the reader's own confirmed booking holds the provider on the plan's wedding day: said as theirs, in the good colour, instead of «محجوز يوم عرسك» (the day's count includes their booking). Unvocalised «لك» reads for him and for her.
+  /// A card's status line and the page's day line when the reader's own confirmed booking holds the provider on the plan's wedding day: said as theirs, in the good colour, instead of «محجوز يوم عرسك» (the day's count includes their booking). Unvocalised «لك» reads for him and for her. A participant booked him for the plan, not for himself: «محجوز للخطة».
   ///
   /// In ar, this message translates to:
-  /// **'محجوز لك يوم عرسك'**
-  String get providersDayYours;
+  /// **'{wedding, select, own{محجوز لك يوم عرسك} other{محجوز للخطة يوم العرس}}'**
+  String providersDayYours(String wedding);
 
   /// A provider's page that could not be read, with no copy on the phone.
   ///
@@ -540,14 +1983,14 @@ abstract class AppText {
   /// Switch in the filter sheet, only with a wedding day still to come: leaves out those known to take nothing that day.
   ///
   /// In ar, this message translates to:
-  /// **'إخفاء المحجوزين يوم عرسك'**
-  String get providersFilterHideBusy;
+  /// **'{wedding, select, own{إخفاء المحجوزين يوم عرسك} other{إخفاء المحجوزين يوم العرس}}'**
+  String providersFilterHideBusy(String wedding);
 
   /// Line under the hide-busy switch: what it hides, and that the rest are not known to be free.
   ///
   /// In ar, this message translates to:
-  /// **'نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.'**
-  String get providersFilterHideBusyHelp;
+  /// **'{wedding, select, own{نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.} other{نخفي من أغلق يوم العرس أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.}}'**
+  String providersFilterHideBusyHelp(String wedding);
 
   /// Line under providersFilterMissTitle.
   ///
@@ -572,6 +2015,24 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'التصفية'**
   String get providersFilterTitle;
+
+  /// x22, the way to the halls. The hall named by the plan's side; the wedding the owner's to the owner, the wedding to a participant (NEW-968).
+  ///
+  /// In ar, this message translates to:
+  /// **'{wedding, select, own{{plan, select, bride{صالات لعرسك} other{قاعات لعرسك}}} other{{plan, select, bride{صالات للعرس} other{قاعات للعرس}}}}'**
+  String providersFirstHalls(String wedding, String plan);
+
+  /// x22, under providersFirstHalls when the plan has no city and no item amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan, select, bride{كل الصالات في الدليل} other{كل القاعات في الدليل}}'**
+  String providersFirstHallsAll(String plan);
+
+  /// x22, under providersFirstHalls, after providersBudgetWithin when the item fits: the plan's city.
+  ///
+  /// In ar, this message translates to:
+  /// **'في {city}'**
+  String providersFirstHallsCity(String city);
 
   /// The main button while a request waits for his answer: opens its conversation.
   ///
@@ -600,8 +2061,8 @@ abstract class AppText {
   /// Status line beside the title when the tab is the directory alone (no plan or no account yet).
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{ابحثي عن مزوّدي عرسك} other{ابحث عن مزوّدي عرسك}}'**
-  String providersHeaderBrowse(String gender);
+  /// **'{wedding, select, own{{gender, select, female{ابحثي عن مزوّدي عرسك} other{ابحث عن مزوّدي عرسك}}} other{{gender, select, female{ابحثي عن مزوّدي العرس} other{ابحث عن مزوّدي العرس}}}}'**
+  String providersHeaderBrowse(String wedding, String gender);
 
   /// Status line beside the tab's title while the plan's requests are still being read.
   ///
@@ -657,17 +2118,17 @@ abstract class AppText {
   /// **'لم تصل بقية القائمة.'**
   String get providersLoadMoreFailed;
 
-  /// Line under providersLocationTitle.
+  /// Line under providersLocationTitle, to whoever sets the plan's details (NEW-968: the city is the wedding's to a participant).
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينتك.} other{أكمل مكان العرس لنعرض مزوّدي مدينتك.}}'**
-  String providersLocationBody(String gender);
+  /// **'{wedding, select, own{{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينتك.} other{أكمل مكان العرس لنعرض مزوّدي مدينتك.}}} other{{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينة العرس.} other{أكمل مكان العرس لنعرض مزوّدي مدينة العرس.}}}}'**
+  String providersLocationBody(String wedding, String gender);
 
   /// Row above the list when the plan's place is incomplete: opens the plan's details.
   ///
   /// In ar, this message translates to:
-  /// **'أين عرسك؟'**
-  String get providersLocationTitle;
+  /// **'{wedding, select, own{أين عرسك؟} other{أين العرس؟}}'**
+  String providersLocationTitle(String wedding);
 
   /// Toast when the phone could not open the map.
   ///
@@ -729,7 +2190,7 @@ abstract class AppText {
   /// **'{index} من {total}'**
   String providersPhotoCounter(int index, int total);
 
-  /// A provider's price line: where his published prices (services and packages, inside the asked category) start. «من 250 ألفًا» on a card, «من 250,000 ر.ي» on his page.
+  /// A provider's price line: where his published prices (services and packages, inside the asked category) start, whole on his card and his page alike (D173): «من 250,000 ر.ي».
   ///
   /// In ar, this message translates to:
   /// **'من {amount}'**
@@ -744,8 +2205,8 @@ abstract class AppText {
   /// The page's price line when his lowest riyal price fits the plan's item for his kind.
   ///
   /// In ar, this message translates to:
-  /// **'{price} · ضمن بندك'**
-  String providersPriceWithinItem(String price);
+  /// **'{wedding, select, own{{price} · ضمن بندك} other{{price} · ضمن بند العرس}}'**
+  String providersPriceWithinItem(String wedding, String price);
 
   /// What a screen reader says for «★ 4.8 (63)».
   ///
@@ -1040,6 +2501,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'لا يستقبل طلبات العروض بعد'**
   String get providersUnclaimedLine;
+
+  /// The hall as a plan's item: «القاعة» in a groom's plan, «الصالة» in a bride's (LANGUAGE.md: by the plan's side, not the reader).
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan, select, bride{الصالة} other{القاعة}}'**
+  String providersVenueItem(String plan);
 
   /// The venue category's name in the plan's word, wherever a category is named (chips, shelves, cards).
   ///
@@ -1881,6 +3348,12 @@ abstract class AppText {
   /// **'{side, select, bride{على هذا الجوال خطة العروس. تحفظها هي بحسابها.} other{على هذا الجوال خطة العريس. يحفظها هو بحسابه.}}'**
   String otherSidePlanStrip(String side);
 
+  /// Wherever a WhatsApp code is asked (sign-in, sign-up, password reset, phone change, a sign-in method's proof) when the server's WhatsApp channel is down on its side (OTP_CHANNEL_UNAVAILABLE, D160): nothing was sent or spent. One idea per sentence; it promises nothing about an earlier code, which is not guaranteed. Shown in the screen's existing error line.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبيه بعد قليل.} other{لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبه بعد قليل.}}'**
+  String otpChannelUnavailable(String gender);
+
   /// When a first number is added to an account that already has one (409 PHONE_ALREADY_LINKED), e.g. tied from another phone meanwhile.
   ///
   /// In ar, this message translates to:
@@ -1904,6 +3377,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'{gender, select, female{لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبيه هنا، وإلا فاطلبي رمزًا جديدًا بعد دقيقة.} other{لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبه هنا، وإلا فاطلب رمزًا جديدًا بعد دقيقة.}}'**
   String phoneCodeUncertain(String gender);
+
+  /// D158: the title of the sheet that picks the phone number's country, opened from the «+967» beside the number. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'دولة الرقم'**
+  String get phoneCountryPick;
 
   /// When a number being added to an account belongs to another account (409 PHONE_IN_USE).
   ///
@@ -1964,6 +3443,18 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'رمز إلى رقمك'**
   String get proofTitle;
+
+  /// The line under the code field (features/auth/screens/otp_screen.dart) when the code opens a provider's sign-up: what follows it (NEW-965).
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الرمز: طلب الانضمام، {steps}.'**
+  String providerJoiningAfterCode(String steps);
+
+  /// How many steps the provider's joining application asks (features/provider_portal/provider_joining_steps.dart), read from its own list; said on the sign-up and under the code (NEW-965).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{خطوة واحدة} =2{خطوتان} few{{count} خطوات} many{{count} خطوة} other{{count} خطوة}}'**
+  String providerJoiningStepsCount(int count);
 
   /// Error under the sign-in when Apple's own sign-in refused (most often no Apple account on the device).
   ///
@@ -2049,6 +3540,60 @@ abstract class AppText {
   /// **'المتابعة باستخدام {provider}'**
   String signInWithProvider(String provider);
 
+  /// The way out of the account: the row in «حسابي» (features/more/screens/more_screen.dart) and, for an account already in with no plan and no listing, the bottom button of the door «أهلًا بك» (features/welcome_gateway, NEW-957). Both open the sign-out sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{اخرجي من حسابك} other{اخرج من حسابك}}'**
+  String signOutOfAccount(String gender);
+
+  /// RA-MO-97: under startupFailureTitle. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نحفظ شيئًا بلا حماية. أعد المحاولة، وتأكد أن قفل الشاشة مفعّل في الجوال.'**
+  String get startupFailureBody;
+
+  /// RA-MO-97: shown only when the secure store failed: erases what this phone keeps and starts again (the account's data stays on the server).
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من جديد على هذا الجوال'**
+  String get startupFailureReset;
+
+  /// RA-MO-97: what starting over loses and keeps. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُمسح من هذا الجوال ما لم يُرسل بعد، وتدخل بحسابك من جديد. ما في حسابك محفوظ.'**
+  String get startupFailureResetBody;
+
+  /// RA-MO-97: closes the confirmation without erasing.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get startupFailureResetCancel;
+
+  /// RA-MO-97: confirms the erase.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من جديد'**
+  String get startupFailureResetConfirm;
+
+  /// RA-MO-97: the confirmation before erasing what this phone keeps. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ من جديد على هذا الجوال؟'**
+  String get startupFailureResetTitle;
+
+  /// RA-MO-97: the button that starts the app again.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد المحاولة'**
+  String get startupFailureRetry;
+
+  /// RA-MO-97: the screen shown when the phone's secure store or offline database cannot be opened at start. Neutral form (no reader known yet).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من فتح التطبيق بأمان'**
+  String get startupFailureTitle;
+
   /// Under unlinkTitle: what untying does, before it is done.
   ///
   /// In ar, this message translates to:
@@ -2114,6 +3659,186 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'لم نتمكن من تحميل {section}'**
   String sectionLoadFailed(String section);
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{من حسابي › المشاركون › أضيفي مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنتِ تختارين ما يراه.} other{من حسابي › المشاركون › أضف مشاركًا. يصله رابط على واتساب، فيدخل برقمه ويوافق، وأنت تختار ما يراه.}}'**
+  String supportOwnerInviteAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أضيف مشاركًا إلى خطتي؟'**
+  String get supportOwnerInviteQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لا يراها إلا أنتِ ومن أعطيتِه صلاحية المال، ويمكنكِ تغيير صلاحية أي مشارك من «المشاركون».} other{لا يراها إلا أنت ومن أعطيته صلاحية المال، ويمكنك تغيير صلاحية أي مشارك من «المشاركون».}}'**
+  String supportOwnerMoneyPrivacyAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerMoneyPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'من يرى أرقامي؟'**
+  String get supportOwnerMoneyPrivacyQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerPostpone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{غيّري الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنكِ إبلاغ المزوّدين الذين حجزتِهم من محادثاتهم.} other{غيّر الموعد من حسابي › تأجيل العرس. خطتك كلها تبقى، والعدّ التنازلي يتبع الموعد الجديد، ويمكنك إبلاغ المزوّدين الذين حجزتهم من محادثاتهم.}}'**
+  String supportOwnerPostponeAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerPostpone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ماذا يحدث إن أجّلتِ العرس؟} other{ماذا يحدث إن أجّلت العرس؟}}'**
+  String supportOwnerPostponeQuestion(String gender);
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{افتحي صفحة المزوّد واضغطي «اطلبي عرض سعر». يصله طلبك مع موعد عرسك، ويردّ عليكِ بعرض في المحادثة.} other{افتح صفحة المزوّد واضغط «اطلب عرض سعر». يصله طلبك مع موعد عرسك، ويرد عليك بعرض في المحادثة.}}'**
+  String supportOwnerQuoteAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أطلب عرض سعر من مزوّد؟'**
+  String get supportOwnerQuoteQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: OwnerTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}'**
+  String supportOwnerTransferAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: OwnerTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل يحوّل اعّرست المال؟'**
+  String get supportOwnerTransferQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ParticipantLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{من «حسابي» في الخطة المفتوحة، اختاري «اخرجي من الخطة». يمكنكِ العودة بدعوة جديدة.} other{من «حسابي» في الخطة المفتوحة، اختر «اخرج من الخطة». يمكنك العودة بدعوة جديدة.}}'**
+  String supportParticipantLeaveAnswer(String gender);
+
+  /// Question in the role-specific FAQ on the support screen: ParticipantLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أخرج من خطة أشارك فيها؟'**
+  String get supportParticipantLeaveQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ParticipantPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتحدد الخيارات حسب صلاحيتك في كل خطة. المبالغ تظهر لمن له صلاحية المال.'**
+  String get supportParticipantPermissionsAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ParticipantPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا تختلف الخيارات بين الخطط؟'**
+  String get supportParticipantPermissionsQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ParticipantPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر في «حسابي» تحت «الخطط التي أشارك فيها». يمكنك فتح خطة أخرى من القائمة.'**
+  String get supportParticipantPlansAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ParticipantPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'أين أجد الخطط التي أشارك فيها؟'**
+  String get supportParticipantPlansQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصبح الحجز مؤكدًا حين تؤكّده من تفاصيل الطلب. يظهر إجراء التأكيد بعد طلب العميل الحجز.'**
+  String get supportProviderBookingAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى يصبح الحجز مؤكدًا؟'**
+  String get supportProviderBookingQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر الطلب الجديد في «الطلبات». يمكنك إرسال عرض يبيّن السعر وما يشمله، أو الاعتذار عن الطلب.'**
+  String get supportProviderQuoteAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أرد على طلب عرض سعر؟'**
+  String get supportProviderQuoteQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderReceiveMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدفع العميل لك مباشرة خارج التطبيق.'**
+  String get supportProviderReceiveMoneyAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderReceiveMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أستلم المال عبر اعّرست؟'**
+  String get supportProviderReceiveMoneyQuestion;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderRevise.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر الملاحظات بجانب ما يحتاج إلى تعديل. بعد تحديث البيانات المطلوبة، يمكنك إرسال الطلب للمراجعة مجددًا.'**
+  String get supportProviderReviseAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderRevise.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا أفعل إذا احتاج طلبي إلى تعديل؟'**
+  String get supportProviderReviseQuestion;
+
+  /// Summary of the help entry in provider settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسئلة عن نشاطك وطلبات العملاء'**
+  String get supportProviderSettingsSubtitle;
+
+  /// Answer in the role-specific FAQ on the support screen: ProviderTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.'**
+  String get supportProviderTrackAnswer;
+
+  /// Question in the role-specific FAQ on the support screen: ProviderTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أتابع طلب الانضمام؟'**
+  String get supportProviderTrackQuestion;
+
+  /// Title of the support screen and link in provider settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة'**
+  String get supportTitle;
+
+  /// The hint in a task's «أضف خطوة» field (features/tasks/widgets/task_checklist_section.dart). It follows the task's category so the example fits the task (Rashad 2026-12-06: a contract-papers task showed «اتصل بالقاعة»). Verbal nouns, so it reads the same for the groom and the bride. A general or unknown category gets no example, only what a step is.
+  ///
+  /// In ar, this message translates to:
+  /// **'{category, select, VENUE{مثلًا: زيارة القاعة قبل الحجز} GUESTS{مثلًا: جمع أرقام ضيوف العائلة} MONEY{مثلًا: تحديد أعلى مبلغ ممكن} PROVIDERS{مثلًا: سؤال المزوّد عن الأيام المتاحة} ATTIRE{مثلًا: أخذ المقاس عند الخياط} PHOTOGRAPHY{مثلًا: مشاهدة أعمال المصوّر السابقة} CATERING{مثلًا: تذوّق الأصناف قبل الاتفاق} DECOR{مثلًا: اختيار ألوان الزينة} DOCUMENTS{مثلًا: تصوير البطاقات الشخصية} other{خطوة صغيرة واحدة تقرّب إنجاز المهمة}}'**
+  String taskStepExample(String category);
+
+  /// The tasks tab's header line: how many open tasks fall within a week. The count opens the line alone, so two are «مهمتان», not the «مهمتين» that follows «من» (seen on a phone, 2026-12-06).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{مهمة واحدة خلال أسبوع} =2{مهمتان خلال أسبوع} few{{count} مهام خلال أسبوع} many{{count} مهمة خلال أسبوع} other{{count} مهمة خلال أسبوع}}'**
+  String tasksThisWeek(int count);
 }
 
 class _AppTextDelegate extends LocalizationsDelegate<AppText> {

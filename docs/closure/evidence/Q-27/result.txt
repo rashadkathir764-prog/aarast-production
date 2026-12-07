@@ -1,0 +1,12 @@
+date: 2026-11-30, base 05b3ca83c
+fault: a mahr typed while the «المهر» item holds agreements is no longer refused (money-budget.service.ts:337 condition made never true)
+== with the planted fault
+smoke:mahr exit=1 passes=68 fails=1
+  FAIL - D112 Q-27: the typed mahr is refused with its reason, in Arabic
+  last: 68 passed, 1 failed
+  last: ERROR - node.exe exited with 1.
+== the base (no change)
+smoke:mahr exit=0 passes=69 fails=0
+  last:
+  last: 69 passed, 0 failed
+worktree changed files after revert: 0

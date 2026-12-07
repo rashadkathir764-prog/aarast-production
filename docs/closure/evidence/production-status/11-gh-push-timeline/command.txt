@@ -1,0 +1,5 @@
+# Run 2026-11-29 ~22:39Z (UTC), Git Bash, read-only.
+# Each push to main or phase/** starts CI, so the first CI run of a commit marks when it reached the public repository.
+gh run list --repo [owner]/aarast-production --limit 60 --created ">=2026-11-29" --json headSha,createdAt,event,headBranch,name --jq '.[] | [.createdAt, .name, .event, .headBranch, .headSha[0:9]] | @tsv'
+for c in 6ddc5fa58 f8c3155d8 f3de39a3d 038424eae; do printf "%s in 2b8f600f9: " $c; git merge-base --is-ancestor $c 2b8f600f9 && echo yes || echo no; done
+git branch -r --contains 6ddc5fa58

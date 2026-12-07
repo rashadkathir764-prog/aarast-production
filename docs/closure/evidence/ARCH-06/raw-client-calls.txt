@@ -1,0 +1,433 @@
+# ARCH-06: every call argument that passes this.prisma outside owner infrastructure and platform, at 05b3ca83c (2026-11-30)
+# $ git grep -n -E '(\(|,)\s*this\.prisma\s*(\)|,)|^\s*this\.prisma,\s*$|^\s*this\.prisma\s*$' 05b3ca83c -- backend/src | grep -v '/infrastructure/\|backend/src/platform/'
+backend/src/admin/admin-featured-placements.ts:128:    const period = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/admin/admin-featured-placements.ts:227:    const period = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/admin/admin-mutation-executor.ts:68:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:112:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:149:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:217:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:246:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:269:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:310:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:352:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:414:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:443:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:488:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:540:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:565:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:591:      this.prisma,
+backend/src/admin/admin-mutation-executor.ts:624:      this.prisma,
+backend/src/admin/admin-provider-claims.ts:53:    const claim = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/admin/admin-provider-claims.ts:144:    const claim = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/admin/admin.service.ts:372:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/admin/admin.service.ts:490:      this.prisma,
+backend/src/admin/admin.service.ts:532:      this.prisma,
+backend/src/admin/admin.service.ts:597:        this.owners.accounts.getAccountCounts(this.prisma, createdAt),
+backend/src/admin/admin.service.ts:598:        this.owners.marketplace.getReport(this.prisma, createdAt),
+backend/src/admin/admin.service.ts:599:        this.owners.notifications.getReport(this.prisma, createdAt),
+backend/src/admin/admin.service.ts:600:        this.owners.plans.countPlans(this.prisma, createdAt),
+backend/src/admin/admin.service.ts:601:        this.owners.catalog.countCities(this.prisma),
+backend/src/admin/admin.service.ts:602:        this.owners.catalog.countCategories(this.prisma),
+backend/src/admin/admin.service.ts:764:    const provider = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/admin/admin.service.ts:880:    const user = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/admin/admin.service.ts:904:    const user = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/admin/admin.service.ts:976:    const result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/budget-categories/budget-categories.service.ts:106:      return await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/budget-categories/budget-categories.service.ts:152:      this.prisma,
+backend/src/budget-categories/budget-categories.service.ts:207:      return await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/budget-categories/budget-categories.service.ts:306:      return await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/budget-categories/budget-categories.service.ts:378:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/budget-categories/budget-categories.service.ts:458:    const category = await findBudgetCategory(this.prisma, id);
+backend/src/catalogs/administrative-catalog.service.ts:34:    return this.repository.listGovernorates(this.prisma);
+backend/src/catalogs/administrative-catalog.service.ts:39:    return this.repository.listDistricts(this.prisma, governorateId);
+backend/src/catalogs/administrative-catalog.service.ts:44:    return this.repository.listLocalities(this.prisma, districtId);
+backend/src/catalogs/administrative-catalog.service.ts:49:      this.prisma,
+backend/src/catalogs/administrative-catalog.service.ts:53:    return this.repository.listActiveLocalities(this.prisma, districtId);
+backend/src/catalogs/administrative-catalog.service.ts:253:      this.prisma,
+backend/src/catalogs/reference-catalog.service.ts:45:      await this.repository.bootstrapRows(this.prisma);
+backend/src/catalogs/reference-catalog.service.ts:122:    const catalogs = await this.repository.listAdminCatalogs(this.prisma);
+backend/src/catalogs/reference-catalog.service.ts:144:      this.prisma,
+backend/src/catalogs/reference-catalog.service.ts:169:      this.prisma,
+backend/src/catalogs/reference-catalog.service.ts:204:      this.prisma,
+backend/src/catalogs/reference-catalog.service.ts:236:      this.prisma,
+backend/src/catalogs/reference-catalog.service.ts:263:      this.prisma,
+backend/src/conversations/conversations.service.ts:154:        this.prisma,
+backend/src/conversations/conversations.service.ts:170:      this.prisma,
+backend/src/conversations/conversations.service.ts:198:    const candidates = await this.repository.listPage(this.prisma, accessWhere, cursor, limit);
+backend/src/conversations/conversations.service.ts:210:          this.prisma,
+backend/src/conversations/conversations.service.ts:211:          await this.repository.listByIds(this.prisma, ids),
+backend/src/conversations/conversations.service.ts:233:      this.prisma,
+backend/src/conversations/conversations.service.ts:235:        this.prisma,
+backend/src/conversations/conversations.service.ts:254:      this.prisma,
+backend/src/conversations/conversations.service.ts:255:      await this.repository.listMessages(this.prisma, conversationId, cursor, limit),
+backend/src/conversations/conversations.service.ts:281:        this.prisma,
+backend/src/conversations/conversations.service.ts:282:        await this.repository.listTimelineMessages(this.prisma, conversationId, before, limit),
+backend/src/conversations/conversations.service.ts:284:      this.repository.listTimelineEvents(this.prisma, conversationId, before, limit),
+backend/src/conversations/conversations.service.ts:287:        this.prisma,
+backend/src/conversations/conversations.service.ts:394:    const message = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/conversations/conversations.service.ts:544:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/conversations/conversations.service.ts:567:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/conversations/conversations.service.ts:589:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/conversations/conversations.service.ts:643:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/conversations/conversations.service.ts:673:      this.prisma,
+backend/src/conversations/conversations.service.ts:690:        this.prisma,
+backend/src/conversations/conversations.service.ts:743:      this.prisma,
+backend/src/conversations/conversations.service.ts:1023:      this.prisma,
+backend/src/conversations/conversations.service.ts:1027:      this.prisma,
+backend/src/conversations/conversations.service.ts:1031:      await this.relations.permissions.listMemberships(this.prisma, currentUserId)
+backend/src/conversations/conversations.service.ts:1039:                this.prisma,
+backend/src/conversations/conversations.service.ts:1061:        this.prisma,
+backend/src/conversations/conversations.service.ts:1088:    await this.repository.ensureParticipants(this.prisma, unique);
+backend/src/conversations/conversations.service.ts:1093:    const rows = await this.repository.unreadCounts(this.prisma, currentUserId, conversationIds);
+backend/src/dashboard/assistant/assistant.service.ts:438:      this.prisma,
+backend/src/dashboard/dashboard.service.ts:98:      this.prisma,
+backend/src/dashboard/dashboard.service.ts:116:      this.prisma,
+backend/src/guests/guest-rsvp.service.ts:526:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guest-rsvp.service.ts:619:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guest-rsvp.service.ts:651:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guest-rsvp.service.ts:664:      this.prisma,
+backend/src/guests/guest-rsvp.service.ts:687:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guest-rsvp.service.ts:705:      this.prisma,
+backend/src/guests/guest-rsvp.service.ts:744:      this.prisma,
+backend/src/guests/guest-rsvp.service.ts:776:      this.prisma,
+backend/src/guests/guest-rsvp.service.ts:817:    const saved = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guest-rsvp.service.ts:892:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guests.service.ts:283:      this.prisma,
+backend/src/guests/guests.service.ts:327:      this.prisma,
+backend/src/guests/guests.service.ts:361:      runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guests.service.ts:407:      runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guests.service.ts:455:      runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guests.service.ts:616:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guests.service.ts:655:      this.prisma,
+backend/src/guests/guests.service.ts:690:      runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guests.service.ts:721:      runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guests.service.ts:772:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/guests/guests.service.ts:805:      this.prisma,
+backend/src/guests/guests.service.ts:1335:    const guest = await findGuestById(this.prisma, id);
+backend/src/guests/guests.service.ts:1343:    const group = await findGuestGroupById(this.prisma, id);
+backend/src/marketplace/bookings.service.ts:186:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/bookings.service.ts:276:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/bookings.service.ts:317:      this.prisma,
+backend/src/marketplace/bookings.service.ts:355:      this.prisma,
+backend/src/marketplace/bookings.service.ts:402:      this.prisma,
+backend/src/marketplace/bookings.service.ts:441:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/bookings.service.ts:495:    const provider = await this.ownedProvider(this.prisma, currentUser);
+backend/src/marketplace/bookings.service.ts:496:    const rows = await bookings.listBlockedDates(this.prisma, provider.id, bookingToday());
+backend/src/marketplace/bookings.service.ts:501:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/bookings.service.ts:522:    const provider = await this.ownedProvider(this.prisma, currentUser);
+backend/src/marketplace/bookings.service.ts:527:    await bookings.deleteBlockedDate(this.prisma, provider.id, day);
+backend/src/marketplace/bookings.service.ts:547:    const due = await bookings.listConfirmedBookingsDue(this.prisma, today, until);
+backend/src/marketplace/bookings.service.ts:567:          const created = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/bookings.service.ts:615:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/bookings.service.ts:662:    const due = await bookings.listBookingsToAutoComplete(this.prisma, autoCompleteBefore(now));
+backend/src/marketplace/bookings.service.ts:667:        const moved = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/bookings.service.ts:691:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/bookings.service.ts:726:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/bookings.service.ts:757:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/bookings.service.ts:805:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/featured-period-notices.service.ts:62:      (take) => featured.listFeaturedPeriodIdsStarted(this.prisma, now, take),
+backend/src/marketplace/featured-period-notices.service.ts:68:      (take) => featured.listFeaturedPeriodIdsEndingSoon(this.prisma, now, until, take),
+backend/src/marketplace/featured-period-notices.service.ts:74:      (take) => featured.listFeaturedPeriodIdsEnded(this.prisma, now, take),
+backend/src/marketplace/featured-period-notices.service.ts:105:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/marketplace.service.ts:128:    const cities = await this.catalog.listActiveCities(this.prisma);
+backend/src/marketplace/marketplace.service.ts:134:    const governorates = await this.catalog.listActiveGovernorates(this.prisma);
+backend/src/marketplace/marketplace.service.ts:143:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:154:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:164:    const categories = await this.catalog.listActiveCategories(this.prisma);
+backend/src/marketplace/marketplace.service.ts:182:    return readProviderDirectory(this.prisma, this.relations, query, new Date());
+backend/src/marketplace/marketplace.service.ts:187:    return countProvidersByCategory(this.prisma, query, new Date());
+backend/src/marketplace/marketplace.service.ts:194:    const counted = await core.recordProviderProfileView(this.prisma, id, day);
+backend/src/marketplace/marketplace.service.ts:204:    const providerRow = await core.findActiveProviderWithServices(this.prisma, id, now);
+backend/src/marketplace/marketplace.service.ts:211:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:215:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:219:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:226:      ? ((await listProvidersDayStatus(this.prisma, [id], day)).get(id) ?? null)
+backend/src/marketplace/marketplace.service.ts:242:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:243:      await core.listActiveProviderServices(this.prisma, providerId),
+backend/src/marketplace/marketplace.service.ts:254:    if (searchKey) where.AND.push({ id: { in: await core.findServiceIdsMatchingSearch(this.prisma, searchKey) } });
+backend/src/marketplace/marketplace.service.ts:257:      core.countActiveServices(this.prisma, where),
+backend/src/marketplace/marketplace.service.ts:258:      core.searchActiveServices(this.prisma, where, pagination),
+backend/src/marketplace/marketplace.service.ts:261:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:276:    const serviceRow = await core.findActiveService(this.prisma, id);
+backend/src/marketplace/marketplace.service.ts:281:    const [service] = await this.relations.attachServiceDetails(this.prisma, [
+backend/src/marketplace/marketplace.service.ts:290:    const packages = await core.listActiveProviderPackages(this.prisma, providerId);
+backend/src/marketplace/marketplace.service.ts:304:    const items = (await listApprovedPortfolio(this.prisma, provider.id)).filter((item) =>
+backend/src/marketplace/marketplace.service.ts:327:      return readProviderReviewPage(this.prisma, this.relations, providerId, query);
+backend/src/marketplace/marketplace.service.ts:330:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:331:      await core.listPublishedProviderReviews(this.prisma, providerId),
+backend/src/marketplace/marketplace.service.ts:342:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:368:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/marketplace.service.ts:378:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:379:      await core.listMyActiveFavoriteProviders(this.prisma, currentUser.id, new Date()),
+backend/src/marketplace/marketplace.service.ts:467:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:528:          this.prisma,
+backend/src/marketplace/marketplace.service.ts:537:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:588:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:625:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:691:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:710:    const { quotes, moneyHidden } = await runSerializableTransaction(this.prisma, async (tx) => ({
+backend/src/marketplace/marketplace.service.ts:726:    const found = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/marketplace.service.ts:748:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:768:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:819:    const existing = await core.findReviewForUser(this.prisma, id, currentUser.id);
+backend/src/marketplace/marketplace.service.ts:826:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:845:    const existing = await core.findReviewForUser(this.prisma, id, currentUser.id);
+backend/src/marketplace/marketplace.service.ts:852:      this.prisma,
+backend/src/marketplace/marketplace.service.ts:882:    const review = await core.findPublishedReviewForReport(this.prisma, id);
+backend/src/marketplace/marketplace.service.ts:887:    await core.saveReviewReport(this.prisma, id, currentUser.id, dto.reason);
+backend/src/marketplace/marketplace.service.ts:895:    const provider = await core.findActiveProvider(this.prisma, providerId);
+backend/src/marketplace/marketplace.service.ts:909:    const service = await core.findActiveServiceForProvider(this.prisma, serviceId, providerId);
+backend/src/marketplace/marketplace.service.ts:922:    const city = await this.catalog.findActiveCity(this.prisma, cityId);
+backend/src/marketplace/marketplace.service.ts:936:    const quoteSeed = await core.findQuoteRequestSeed(this.prisma, id);
+backend/src/marketplace/marketplace.service.ts:950:        this.prisma,
+backend/src/marketplace/marketplace.service.ts:973:    const quoteRow = await core.findPersonalQuoteRequest(this.prisma, quoteSeed.id, currentUser.id);
+backend/src/marketplace/marketplace.service.ts:977:    const quote = await this.relations.attachQuoteRelation(this.prisma, quoteRow);
+backend/src/marketplace/marketplace.service.ts:992:    const offer = await core.findQuoteOfferWithRequest(this.prisma, id);
+backend/src/marketplace/marketplace.service.ts:1006:          this.prisma,
+backend/src/marketplace/quote-request-expiry.service.ts:72:      (cursor) => deadlines.listOverdueQuoteRequestIds(this.prisma, now, BATCH_SIZE, cursor),
+backend/src/marketplace/quote-request-expiry.service.ts:86:        deadlines.listQuoteRequestIdsToWarn(this.prisma, now, until, BATCH_SIZE, cursor),
+backend/src/marketplace/quote-request-expiry.service.ts:124:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/marketplace/quote-request-expiry.service.ts:160:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/collaboration/internal/contribution-history.service.ts:245:      this.prisma,
+backend/src/modules/collaboration/internal/contribution-history.service.ts:309:      this.prisma,
+backend/src/modules/collaboration/internal/invite-access.service.ts:49:      this.prisma,
+backend/src/modules/collaboration/internal/invite-access.service.ts:59:      this.prisma,
+backend/src/modules/collaboration/internal/invite-access.service.ts:67:        this.prisma,
+backend/src/modules/collaboration/internal/permission.service.ts:53:      this.prisma,
+backend/src/modules/collaboration/internal/sharing.service.ts:394:      this.prisma,
+backend/src/modules/collaboration/internal/sharing.service.ts:395:      await this.repository.listSharedPlans(this.prisma, currentUser.id),
+backend/src/modules/collaboration/internal/sharing.service.ts:400:          this.prisma,
+backend/src/modules/collaboration/internal/sharing.service.ts:433:      this.prisma,
+backend/src/modules/collaboration/internal/sharing.service.ts:519:      runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/collaboration/internal/sharing.service.ts:650:      await this.withInviteRelations(this.prisma, finalized),
+backend/src/modules/collaboration/internal/sharing.service.ts:662:      this.prisma,
+backend/src/modules/collaboration/internal/sharing.service.ts:663:      await this.repository.listCurrentUserInvites(this.prisma, currentUser.id, normalizedPhone),
+backend/src/modules/collaboration/internal/sharing.service.ts:709:        await this.withInviteRelations(this.prisma, invite),
+backend/src/modules/collaboration/internal/sharing.service.ts:732:      this.prisma,
+backend/src/modules/collaboration/internal/sharing.service.ts:764:      this.prisma,
+backend/src/modules/collaboration/internal/sharing.service.ts:816:      runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/collaboration/internal/sharing.service.ts:900:      await this.withInviteRelations(this.prisma, finalized),
+backend/src/modules/collaboration/internal/sharing.service.ts:920:    const result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/collaboration/internal/sharing.service.ts:1106:      this.prisma,
+backend/src/modules/collaboration/internal/sharing.service.ts:1211:    const targetSeed = await this.repository.findMemberSeed(this.prisma, weddingPlanId, memberId);
+backend/src/modules/collaboration/internal/sharing.service.ts:1216:    const result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/collaboration/internal/sharing.service.ts:1396:    const targetSeed = await this.repository.findMemberSeed(this.prisma, weddingPlanId, memberId);
+backend/src/modules/collaboration/internal/sharing.service.ts:1401:    const result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/collaboration/internal/sharing.service.ts:1541:    const planSeed = await this.plans.getPlan(this.prisma, weddingPlanId);
+backend/src/modules/collaboration/internal/sharing.service.ts:1554:    const result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/collaboration/internal/sharing.service.ts:1752:          this.prisma,
+backend/src/modules/collaboration/internal/sharing.service.ts:1812:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/collaboration/internal/sharing.service.ts:1850:      this.prisma,
+backend/src/modules/collaboration/internal/sharing.service.ts:1939:      (await this.repository.findInviteById(this.prisma, token));
+backend/src/modules/identity/internal/auth/auth-challenge-cleanup.scheduler.ts:16:    const removed = await removeExpiredAuthChallenges(this.prisma);
+backend/src/modules/identity/internal/auth/auth.service.ts:394:    const user = await this.users.findById(this.prisma, currentUser.id);
+backend/src/modules/identity/internal/auth/auth.service.ts:416:    const user = await this.accountMethodsUser(this.prisma, currentUser, "never");
+backend/src/modules/identity/internal/auth/auth.service.ts:439:      await this.accountMethodsUser(this.prisma, currentUser, "unlessPhone"),
+backend/src/modules/identity/internal/auth/auth.service.ts:475:    const user = await this.accountMethodsUser(this.prisma, scope, "unlessPhone");
+backend/src/modules/identity/internal/auth/auth.service.ts:497:    const ready = await runSerializableTransaction(this.prisma, (tx) =>
+backend/src/modules/identity/internal/auth/auth.service.ts:523:      await this.accountMethodsUser(this.prisma, currentUser, "unlessPhone"),
+backend/src/modules/identity/internal/auth/auth.service.ts:561:      await this.accountMethodsUser(this.prisma, currentUser, "unlessPhone"),
+backend/src/modules/identity/internal/auth/auth.service.ts:602:    await this.accountMethodsUser(this.prisma, currentUser, "never");
+backend/src/modules/identity/internal/auth/auth.service.ts:607:        matched = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:629:    const outcome = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:655:    const userId = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:666:    const user = await this.accountMethodsUser(this.prisma, currentUser, "always");
+backend/src/modules/identity/internal/auth/auth.service.ts:676:      linked = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:859:      await requestAppleRevocationInTransaction(this.prisma, credential);
+backend/src/modules/identity/internal/auth/auth.service.ts:874:      return await runSerializableTransaction(this.prisma, operation);
+backend/src/modules/identity/internal/auth/auth.service.ts:945:        this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:1127:    const response = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:1178:      ? await this.trustedDevices.findByTokenHash(this.prisma, deviceHash)
+backend/src/modules/identity/internal/auth/auth.service.ts:1222:      const owner = await this.accountMethods.findAdminAccount(this.prisma, 'adminLoginEmail', email);
+backend/src/modules/identity/internal/auth/auth.service.ts:1239:    const owner = await this.accountMethods.findAdminAccount(this.prisma, 'adminLoginEmail', email);
+backend/src/modules/identity/internal/auth/auth.service.ts:1243:    const verified = await runSerializableTransaction(this.prisma, (tx) =>
+backend/src/modules/identity/internal/auth/auth.service.ts:1250:    const user = await this.accountMethods.findAdminAccount(this.prisma, method, proof);
+backend/src/modules/identity/internal/auth/auth.service.ts:1345:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:1388:    const auth = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:1441:        this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:1592:      const current = await this.users.findById(this.prisma, user.id);
+backend/src/modules/identity/internal/auth/auth.service.ts:1628:    const result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:1783:      this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:1823:      this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:1939:    const result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:1970:    const user = await this.users.findById(this.prisma, identity.id);
+backend/src/modules/identity/internal/auth/auth.service.ts:2004:        this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:2068:    await this.assertNotOwnPhone(this.prisma, currentUser.id, phone);
+backend/src/modules/identity/internal/auth/auth.service.ts:2088:    const account = await this.users.findById(this.prisma, currentUser.id);
+backend/src/modules/identity/internal/auth/auth.service.ts:2134:      outcome = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:2269:    const account = await this.users.findById(this.prisma, userId);
+backend/src/modules/identity/internal/auth/auth.service.ts:2302:      (await this.users.findById(this.prisma, currentUser.id))?.role ===
+backend/src/modules/identity/internal/auth/auth.service.ts:2492:      await this.otps.consumeIfActive(this.prisma, otpId, new Date());
+backend/src/modules/identity/internal/auth/auth.service.ts:2587:      this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:2708:      this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:2716:      this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:2724:        this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:2752:        this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:2966:      result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:3038:      result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:3135:      this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:3157:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/auth/auth.service.ts:3209:        this.prisma,
+backend/src/modules/identity/internal/auth/auth.service.ts:3306:        this.prisma,
+backend/src/modules/identity/internal/auth/jwt.strategy.ts:45:      this.prisma,
+backend/src/modules/identity/internal/auth/login-throttle-cleanup.scheduler.ts:18:      this.prisma,
+backend/src/modules/identity/internal/auth/login-throttle.service.ts:49:      const record = await findLoginThrottleLock(this.prisma, window.subjectHash);
+backend/src/modules/identity/internal/auth/login-throttle.service.ts:65:          this.prisma,
+backend/src/modules/identity/internal/auth/login-throttle.service.ts:87:      await clearLoginThrottleAttempt(this.prisma, window.subjectHash);
+backend/src/modules/identity/internal/auth/otp-dispatch-quota-cleanup.scheduler.ts:18:      this.prisma,
+backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts:242:          this.prisma,
+backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts:463:      this.prisma,
+backend/src/modules/identity/internal/identity-transient-delivery.adapter.ts:74:          this.prisma,
+backend/src/modules/identity/internal/profile/account-deletion-purge.scheduler.ts:39:    const reports = await removeReviewedAssistantReports(this.prisma, now);
+backend/src/modules/identity/internal/profile/account-deletion-purge.scheduler.ts:42:    const listed = await removeOldErasedAccounts(this.prisma, now);
+backend/src/modules/identity/internal/profile/account-deletion.service.ts:153:    return runRetryableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/profile/account-deletion.service.ts:240:      this.prisma,
+backend/src/modules/identity/internal/profile/account-deletion.service.ts:302:      this.prisma,
+backend/src/modules/identity/internal/profile/account-deletion.service.ts:408:      this.prisma,
+backend/src/modules/identity/internal/profile/account-deletion.service.ts:422:          await recordAccountPurgeFailure(this.prisma, id, now, code);
+backend/src/modules/identity/internal/profile/contexts.service.ts:116:      this.plans.listOwnedPlans(this.prisma, currentUser.id),
+backend/src/modules/identity/internal/profile/contexts.service.ts:117:      this.permissions.listMemberships(this.prisma, currentUser.id),
+backend/src/modules/identity/internal/profile/contexts.service.ts:118:      this.providers.getProviderByUserId(this.prisma, currentUser.id),
+backend/src/modules/identity/internal/profile/contexts.service.ts:124:          this.prisma,
+backend/src/modules/identity/internal/profile/contexts.service.ts:143:      this.prisma,
+backend/src/modules/identity/internal/profile/contexts.service.ts:190:        this.prisma,
+backend/src/modules/identity/internal/profile/contexts.service.ts:204:        this.prisma,
+backend/src/modules/identity/internal/profile/contexts.service.ts:209:        ? await this.plans.getPlan(this.prisma, membership.weddingPlanId)
+backend/src/modules/identity/internal/profile/contexts.service.ts:216:        (await findDeletionPendingUserIds(this.prisma, [plan.ownerUserId]))
+backend/src/modules/identity/internal/profile/contexts.service.ts:228:        this.prisma,
+backend/src/modules/identity/internal/profile/data-export.service.ts:86:      this.prisma,
+backend/src/modules/identity/internal/profile/data-export.service.ts:123:      this.prisma,
+backend/src/modules/identity/internal/profile/data-export.service.ts:145:      this.prisma,
+backend/src/modules/identity/internal/profile/plan-deletion-purge.service.ts:71:      this.prisma,
+backend/src/modules/identity/internal/profile/plan-deletion-purge.service.ts:95:    return this.planErasure.removeOldErasedPlans(this.prisma, now);
+backend/src/modules/identity/internal/profile/plan-deletion-purge.service.ts:105:      this.prisma,
+backend/src/modules/identity/internal/profile/users.service.ts:230:      this.prisma,
+backend/src/modules/identity/internal/profile/users.service.ts:321:      this.prisma,
+backend/src/modules/identity/internal/profile/users.service.ts:699:    const privacy = await findPrivacySettings(this.prisma, currentUser.id);
+backend/src/modules/identity/internal/profile/users.service.ts:708:    return runRetryableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/profile/users.service.ts:719:    const settings = await runRetryableTransaction(this.prisma, async (tx) => {
+backend/src/modules/identity/internal/profile/users.service.ts:768:    const settings = await runRetryableTransaction(this.prisma, async (tx) => {
+backend/src/money/funding-sources.service.ts:115:      this.prisma,
+backend/src/money/funding-sources.service.ts:135:    const created = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/money/funding-sources.service.ts:348:    const existing = await runRetryableTransaction(this.prisma, (tx) =>
+backend/src/money/funding-sources.service.ts:352:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/money/funding-sources.service.ts:366:    const repayment = await runRetryableTransaction(this.prisma, (tx) =>
+backend/src/money/money-budget.service.ts:119:      return await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/money/money-budget.service.ts:309:    const summary = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/money/money-summary.service.ts:51:      this.prisma,
+backend/src/notifications/notifications.service.ts:197:      this.prisma,
+backend/src/notifications/notifications.service.ts:228:    const count = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/notifications/notifications.service.ts:245:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/notifications/notifications.service.ts:255:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/notifications/notifications.service.ts:269:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/notifications/notifications.service.ts:333:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/notifications/notifications.service.ts:344:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/notifications/notifications.service.ts:360:      const existing = await this.repository.findByDedupeKey(this.prisma, input.dedupeKey);
+backend/src/notifications/notifications.service.ts:374:        const existing = await this.repository.findByDedupeKey(this.prisma, input.dedupeKey);
+backend/src/notifications/notifications.service.ts:592:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/notifications/notifications.service.ts:725:      return await runSerializableTransaction(this.prisma, operation);
+backend/src/notifications/notifications.service.ts:731:        return runSerializableTransaction(this.prisma, operation);
+backend/src/provider-dashboard/provider-dashboard.service.ts:309:        this.prisma,
+backend/src/provider-dashboard/provider-dashboard.service.ts:321:    const provider = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:435:    if (await dashboardStore.findProviderByUserId(this.prisma, currentUser.id)) {
+backend/src/provider-dashboard/provider-dashboard.service.ts:439:      this.prisma,
+backend/src/provider-dashboard/provider-dashboard.service.ts:444:    const [listing] = await this.relations.attachProviderCatalog(this.prisma, [found]);
+backend/src/provider-dashboard/provider-dashboard.service.ts:465:    const claim = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:503:    const claim = await dashboardStore.findLatestClaim(this.prisma, currentUser.id);
+backend/src/provider-dashboard/provider-dashboard.service.ts:518:    const updated = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:586:    const updated = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:620:    const updated = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:690:    const updated = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:831:    ] = await dashboardStore.countProviderDashboard(this.prisma, provider.id);
+backend/src/provider-dashboard/provider-dashboard.service.ts:834:      this.prisma,
+backend/src/provider-dashboard/provider-dashboard.service.ts:855:      this.prisma,
+backend/src/provider-dashboard/provider-dashboard.service.ts:856:      await dashboardStore.listOwnedServices(this.prisma, provider.id),
+backend/src/provider-dashboard/provider-dashboard.service.ts:867:    const service = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:937:    const service = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:1004:    const service = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:1032:    const image = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:1083:    const image = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:1134:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:1159:    const packages = await dashboardStore.listOwnedPackages(this.prisma, provider.id);
+backend/src/provider-dashboard/provider-dashboard.service.ts:1173:      this.prisma,
+backend/src/provider-dashboard/provider-dashboard.service.ts:1218:      this.prisma,
+backend/src/provider-dashboard/provider-dashboard.service.ts:1265:      this.prisma,
+backend/src/provider-dashboard/provider-dashboard.service.ts:1283:      this.prisma,
+backend/src/provider-dashboard/provider-dashboard.service.ts:1284:      await dashboardStore.listProviderQuoteRequests(this.prisma, provider.id),
+backend/src/provider-dashboard/provider-dashboard.service.ts:1293:    const quoteRow = await dashboardStore.findProviderQuoteRequest(this.prisma, id, provider.id);
+backend/src/provider-dashboard/provider-dashboard.service.ts:1299:      this.prisma,
+backend/src/provider-dashboard/provider-dashboard.service.ts:1313:    const quote = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:1419:    const offer = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:1537:    const offer = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:1687:    const quote = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:1773:      this.prisma,
+backend/src/provider-dashboard/provider-dashboard.service.ts:1774:      await dashboardStore.listProviderReviews(this.prisma, provider.id),
+backend/src/provider-dashboard/provider-dashboard.service.ts:1794:    const review = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/provider-dashboard/provider-dashboard.service.ts:2031:    const provider = await dashboardStore.findProviderByUserId(this.prisma, userId);
+backend/src/provider-dashboard/provider-dashboard.service.ts:2056:    const provider = await dashboardStore.findProviderByUserId(this.prisma, userId);
+backend/src/provider-dashboard/provider-dashboard.service.ts:2060:    return this.withProviderCatalog(this.prisma, provider);
+backend/src/provider-dashboard/provider-dashboard.service.ts:2070:    const service = await dashboardStore.findOwnedService(this.prisma, serviceId, provider.id);
+backend/src/provider-dashboard/provider-dashboard.service.ts:2076:    return this.withServiceCatalog(this.prisma, service);
+backend/src/provider-dashboard/provider-dashboard.service.ts:2085:    const providerPackage = await dashboardStore.findOwnedPackage(this.prisma, packageId, provider.id);
+backend/src/tasks/tasks.service.ts:208:    const { task, seesMoney } = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/tasks/tasks.service.ts:266:    const shifted = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/tasks/tasks.service.ts:307:      this.prisma,
+backend/src/tasks/tasks.service.ts:357:      this.prisma,
+backend/src/tasks/tasks.service.ts:391:    const { task, seesMoney } = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/tasks/tasks.service.ts:478:    const { task, seesMoney } = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/tasks/tasks.service.ts:594:    const item = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/tasks/tasks.service.ts:639:      this.prisma,
+backend/src/tasks/tasks.service.ts:691:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/tasks/tasks.service.ts:744:            this.prisma,
+backend/src/tasks/tasks.service.ts:842:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/tasks/tasks.service.ts:870:    const task = await findTaskById(this.prisma, id);
+backend/src/tasks/tasks.service.ts:883:    const item = await findChecklistItemWithTask(this.prisma, taskId, itemId);
+backend/src/timeline/timeline.service.ts:108:      this.prisma,
+backend/src/wedding-costs/cost-receipts.service.ts:58:    const receipt = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/cost-receipts.service.ts:92:      this.prisma,
+backend/src/wedding-costs/cost-receipts.service.ts:107:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/wedding-costs.service.ts:328:      const cost = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/wedding-costs.service.ts:409:      return this.presentCost(this.prisma, cost, MONEY_MANAGER);
+backend/src/wedding-costs/wedding-costs.service.ts:424:      this.prisma,
+backend/src/wedding-costs/wedding-costs.service.ts:496:      this.prisma,
+backend/src/wedding-costs/wedding-costs.service.ts:540:      return await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/wedding-costs.service.ts:747:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/wedding-costs.service.ts:814:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/wedding-costs.service.ts:880:      this.prisma,
+backend/src/wedding-costs/wedding-costs.service.ts:950:      this.prisma,
+backend/src/wedding-costs/wedding-costs.service.ts:997:      this.prisma,
+backend/src/wedding-costs/wedding-costs.service.ts:1050:      this.prisma,
+backend/src/wedding-costs/wedding-costs.service.ts:1093:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/wedding-costs.service.ts:1206:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/wedding-costs.service.ts:1256:      this.prisma,
+backend/src/wedding-costs/wedding-costs.service.ts:1303:      this.prisma,
+backend/src/wedding-costs/wedding-costs.service.ts:1347:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/wedding-costs.service.ts:1455:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/wedding-costs.service.ts:1514:    return runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/wedding-costs.service.ts:1586:    const result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-costs/wedding-costs.service.ts:2286:    const payment = await findCostPayment(this.prisma, {
+backend/src/wedding-costs/wedding-costs.service.ts:2295:    const payment = await findCostPayment(this.prisma, {
+backend/src/wedding-costs/wedding-costs.service.ts:2310:    const schedule = await findPaymentSchedule(this.prisma, {
+backend/src/wedding-plans/plan-deletion.service.ts:63:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-plans/plan-deletion.service.ts:99:    await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-plans/plan-events.service.ts:120:      this.prisma,
+backend/src/wedding-plans/plan-events.service.ts:205:      return await runSerializableTransaction(this.prisma, operation);
+backend/src/wedding-plans/wedding-plans.service.ts:200:    const plan = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-plans/wedding-plans.service.ts:251:    const plans = await listOwnedWeddingPlans(this.prisma, currentUser.id);
+backend/src/wedding-plans/wedding-plans.service.ts:262:      this.prisma,
+backend/src/wedding-plans/wedding-plans.service.ts:266:      this.prisma,
+backend/src/wedding-plans/wedding-plans.service.ts:286:      this.prisma,
+backend/src/wedding-plans/wedding-plans.service.ts:318:    const result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-plans/wedding-plans.service.ts:453:    const result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-plans/wedding-plans.service.ts:503:      this.prisma,
+backend/src/wedding-plans/wedding-plans.service.ts:541:    const result = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-plans/wedding-plans.service.ts:626:      this.prisma,
+backend/src/wedding-plans/wedding-plans.service.ts:929:      const plan = await runSerializableTransaction(this.prisma, async (tx) => {
+backend/src/wedding-plans/wedding-plans.service.ts:1077:          this.prisma,
+backend/src/wedding-plans/wedding-plans.service.ts:1123:        this.users.getSafeUser(this.prisma, currentUser.id),
+backend/src/wedding-plans/wedding-plans.service.ts:1124:        this.finance.listBudgetCategories(this.prisma, plan.id),
+backend/src/wedding-plans/wedding-plans.service.ts:1125:        this.finance.getPlanImportCounts(this.prisma, plan.id),
+backend/src/wedding-plans/wedding-plans.service.ts:1126:        this.tasks.countPlanTasks(this.prisma, plan.id),
+backend/src/wedding-plans/wedding-plans.service.ts:1127:        this.guests.countPlanGuests(this.prisma, plan.id),
+backend/src/wedding-plans/wedding-plans.service.ts:1348:      this.prisma,
+backend/src/wedding-plans/wedding-plans.service.ts:1352:      this.prisma,

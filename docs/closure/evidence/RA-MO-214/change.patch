@@ -1,0 +1,34 @@
+diff --git a/mobile/lib/features/guests/screens/guest_invite_screen.dart b/mobile/lib/features/guests/screens/guest_invite_screen.dart
+index de2c384c..62cef47c 100644
+--- a/mobile/lib/features/guests/screens/guest_invite_screen.dart
++++ b/mobile/lib/features/guests/screens/guest_invite_screen.dart
+@@ -591,3 +591,3 @@ class _GuestInviteScreenState extends State<GuestInviteScreen> {
+               ));
+-    } on Object {
++    } on FormatException {
+       // RA-MO-214: a camera or gallery that refuses is said.
+diff --git a/mobile/test/features/guests/guest_invite_test.dart b/mobile/test/features/guests/guest_invite_test.dart
+index 3ebf6cca..cb2c2f30 100644
+--- a/mobile/test/features/guests/guest_invite_test.dart
++++ b/mobile/test/features/guests/guest_invite_test.dart
+@@ -313,2 +313,20 @@ void main() {
+
++  testWidgets('probe RA-MO-214: a gallery that refuses says so', (
++    tester,
++  ) async {
++    await _pump(
++      tester,
++      [_guest('g1', 'صالح')],
++      uploads: _Uploads(),
++      pickPhoto: (_) async => throw StateError('photo_access_denied'),
++    );
++
++    await tester.tap(_button('invite-picture-photo'));
++    await tester.pumpAndSettle();
++    await tester.tap(find.text('اختر صورة'));
++    await tester.pumpAndSettle();
++
++    expect(find.textContaining('لم نتمكن من فتح الصور'), findsOneWidget);
++  });
++
+   test('the WhatsApp link opens the guest chat with the text ready', () {

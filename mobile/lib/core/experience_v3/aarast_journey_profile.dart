@@ -68,7 +68,7 @@ class JourneyProfile {
   /// the owner named ([ownerDid]).
   final bool readerIsOwner;
 
-  /// The plan's own colour: teal for the groom, rose for the bride.
+  /// The plan's own colour: burgundy for the groom, rose for the bride.
   JourneyAccent get accent =>
       isBride ? JourneyAccent.bride : JourneyAccent.groom;
 
@@ -99,6 +99,12 @@ class JourneyProfile {
     required String groom,
     required String bride,
   }) => readerIsOwner ? say(masculine, feminine) : plan(groom, bride);
+
+  /// The `wedding` select of a word about the plan's wedding (NEW-968):
+  /// `own` to its owner («يوم عرسك»), `other` to a participant, whose
+  /// wedding it is not («يوم العرس»). From [readerIsOwner], as the owner's
+  /// money is named to a participant ([ownerDid]).
+  String get wedding => readerIsOwner ? 'own' : 'other';
 
   static bool _isBridePersona(String? persona) =>
       persona?.trim().toUpperCase() == 'BRIDE';
@@ -177,14 +183,14 @@ class JourneyAccent {
     required this.night,
   });
 
-  /// The groom's teal (D0).
+  /// The groom's burgundy (D180).
   static const groom = JourneyAccent(
     primary: AarastV3Color.primary,
     primaryDark: AarastV3Color.primaryDark,
     primarySoft: AarastV3Color.primarySoft,
-    primaryMid: Color(0xFF7FC3BC),
+    primaryMid: Color(0xFFC4808F),
     onPrimaryMuted: AarastV3Color.onPrimaryMuted,
-    night: Color(0xFF0E2A33),
+    night: Color(0xFF2B0A12),
   );
 
   /// The bride's rose (JOURNEY_PROFILE.md §1).
@@ -221,7 +227,7 @@ class JourneyAccent {
 /// The app root provides the selected plan's profile; a flow that makes a
 /// plan (the welcome steps) provides the profile being chosen. Without a
 /// scope the groom's profile applies, which keeps the provider portal, the
-/// admin and the shared start screens on the app's teal.
+/// admin and the shared start screens on the app's burgundy (D180).
 class JourneyProfileScope extends InheritedWidget {
   const JourneyProfileScope({
     required this.profile,

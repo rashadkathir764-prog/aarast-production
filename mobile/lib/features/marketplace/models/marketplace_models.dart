@@ -1,3 +1,4 @@
+import '../../../core/maps/map_pin.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../onboarding/onboarding_api.dart' show WeddingLocationDraft;
@@ -190,6 +191,7 @@ class MarketplaceProvider {
     this.services = const [],
     this.serviceSummary,
     this.cardPhotoUrl,
+    this.cardPhotoUrls = const [],
     this.matchedCategory,
     this.createdAt,
   });
@@ -236,6 +238,8 @@ class MarketplaceProvider {
         MarketplaceProviderServiceSummary.fromJson,
       ),
       cardPhotoUrl: json['cardPhotoUrl']?.toString(),
+      // D179-3: an older server sends the one photo alone.
+      cardPhotoUrls: _cardPhotoUrls(json),
       matchedCategory: _mapOrNull(
         json['matchedCategory'],
         ProviderCategory.fromJson,
@@ -320,6 +324,10 @@ class MarketplaceProvider {
   /// outside the women's album, else his cover's small copy, else the
   /// cover; null with neither.
   final String? cardPhotoUrl;
+
+  /// D179-3: the card's photos for its dots and swipe (list rows only), at
+  /// most five, the first being [cardPhotoUrl]; empty with none.
+  final List<String> cardPhotoUrls;
 
   /// The asked category he was found under (list rows only), so a hall
   /// found under «تصوير» reads «تصوير»; null when no category was asked.
@@ -1248,6 +1256,7 @@ class ProviderDashboardProfile {
     this.logoThumbUrl,
     this.coverMediumUrl,
     this.address,
+    this.pin,
     this.createdAt,
     this.verifiedAt,
     this.featuredStartsAt,
@@ -1304,6 +1313,7 @@ class ProviderDashboardProfile {
       logoThumbUrl: json['logoThumbUrl']?.toString(),
       coverMediumUrl: json['coverMediumUrl']?.toString(),
       address: json['address']?.toString(),
+      pin: MapPin.tryFrom(json['latitude'], json['longitude']),
       createdAt: _dateOrNull(json['createdAt']),
       verifiedAt: _dateOrNull(json['verifiedAt']),
       featuredStartsAt: _dateOrNull(featured?['startsAt']),
@@ -1378,6 +1388,10 @@ class ProviderDashboardProfile {
 
   /// The shop's place, set after joining (p04 «مكان المحل»).
   final String? address;
+
+  /// D181: his place picked on the map (the server's latitude and
+  /// longitude, both or neither); customers open it from «افتح الخريطة».
+  final MapPin? pin;
 
   /// When the provider applied or the listing was made (p08 «أرسلته…»).
   final DateTime? createdAt;
@@ -1633,6 +1647,16 @@ String? _copyOrImage(String? copy, String? original) {
   if (made != null && made.isNotEmpty) return made;
   final own = original?.trim();
   return own == null || own.isEmpty ? null : own;
+}
+
+/// D179-3: a list row's photos; an older server sends the one photo alone.
+List<String> _cardPhotoUrls(Map<String, dynamic> json) {
+  final raw = json['cardPhotoUrls'];
+  final urls = raw is List ? raw : [json['cardPhotoUrl']];
+  return [
+    for (final url in urls)
+      if ((url?.toString().trim() ?? '').isNotEmpty) url.toString().trim(),
+  ];
 }
 
 T? _mapOrNull<T>(Object? value, T Function(Map<String, dynamic>) mapper) {

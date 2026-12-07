@@ -1,0 +1,2 @@
+Base: 05b3ca83c971e92d7b63d78769df9ad6a2433d62. Production: a3e6fe82d. Date: 2026-11-30.
+No test: text searches of the history and the code (read-only git commands from the main checkout). See result.txt.

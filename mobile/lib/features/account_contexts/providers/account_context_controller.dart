@@ -208,7 +208,10 @@ class AccountContextController extends ChangeNotifier {
     );
     final previousKey = previousContext?.contextKey;
     final persistedKey = _authStorage.readAccountContextKey();
-    final wasLoaded = _hasLoadedContexts;
+    // A read that found no path to open chose nothing: the next read is the
+    // first that can open the account's only plan by itself (NEW-959).
+    final wasLoaded =
+        _hasLoadedContexts && _contexts.any((context) => context.isAvailable);
     _refreshCount += 1;
     _errorMessage = null;
     _noticeMessage = null;

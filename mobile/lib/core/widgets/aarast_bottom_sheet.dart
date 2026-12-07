@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../theme/app_theme.dart';
 import 'release_field_focus.dart';
@@ -42,12 +45,57 @@ Future<T?> showAarastBottomSheet<T>({
     showDragHandle: showDragHandle,
     useRootNavigator: useRootNavigator,
     builder: (context) {
-      return Directionality(
-        textDirection: TextDirection.rtl,
-        child: Builder(builder: builder),
+      return _OpenSheetMark(
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Builder(builder: builder),
+        ),
       );
     },
   );
+}
+
+/// How many sheets are open now. A sheet opened from a plan tab is drawn in
+/// the tab's own navigator, under the shell's floating «+», so the «+» steps
+/// aside while one is open (seen on a phone, 2026-12-06: it covered
+/// «اختاري يومًا» in the postpone sheet).
+final ValueNotifier<int> aarastOpenSheets = ValueNotifier<int>(0);
+
+/// Counts its sheet in [aarastOpenSheets] for as long as it is shown. The
+/// count changes after the frame (open) and after the tree settles (close),
+/// so the shell it rebuilds is never mid-build.
+class _OpenSheetMark extends StatefulWidget {
+  const _OpenSheetMark({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_OpenSheetMark> createState() => _OpenSheetMarkState();
+}
+
+class _OpenSheetMarkState extends State<_OpenSheetMark> {
+  bool _counted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _counted = true;
+      aarastOpenSheets.value++;
+    });
+  }
+
+  @override
+  void dispose() {
+    if (_counted) {
+      scheduleMicrotask(() => aarastOpenSheets.value--);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class AarastBottomSheetHandle extends StatelessWidget {

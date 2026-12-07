@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/l10n/aarast_text.dart';
+import '../../../core/maps/map_pin.dart';
 import '../../../core/media/aarast_network_image.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/widgets/aarast_pressable.dart';
@@ -364,15 +365,22 @@ class ProviderDetailsView extends StatelessWidget {
     final day = eventDate;
     if (day == null || planDayIsPast(day, clock)) return null;
     // The reader's own booking holds him that day: theirs, in the good
-    // colour, whatever the day's count says.
+    // colour, whatever the day's count says. NEW-968: the day is the
+    // owner's «يوم عرسك», a participant's «يوم العرس».
+    final wedding = context.journeyProfile.wedding;
     final known = bookedByReader
-        ? aarastText.providersDayYours
-        : providerDayLine(day, provider.dayStatus, now: clock);
+        ? aarastText.providersDayYours(wedding)
+        : providerDayLine(
+            day,
+            provider.dayStatus,
+            now: clock,
+            wedding: wedding,
+          );
     final text =
         known ??
         (provider.isClaimed
-            ? aarastText.providersDayUnknown(context.gender)
-            : aarastText.providersDayUnknownCall(context.gender));
+            ? aarastText.providersDayUnknown(wedding, context.gender)
+            : aarastText.providersDayUnknownCall(wedding, context.gender));
     final color = known == null
         ? AarastV3Color.textMuted
         : bookedByReader
@@ -586,7 +594,18 @@ class _GalleryState extends State<_Gallery> {
                     itemBuilder: (context, index) => AarastNetworkImage(
                       photos[index],
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => ColoredBox(color: soft),
+                      // A photo that does not load says it is a photo, as
+                      // the data saver's box does, not an empty colour (seen
+                      // on a phone, 2026-12-06).
+                      errorBuilder: (_, _, _) => ColoredBox(
+                        key: const Key('provider-media-failed'),
+                        color: soft,
+                        child: Icon(
+                          LucideIcons.imageOff,
+                          size: AarastV3Icon.hero,
+                          color: context.accent.primary,
+                        ),
+                      ),
                     ),
                   ),
           ),
@@ -779,7 +798,12 @@ class _PriceLine extends StatelessWidget {
       );
     }
     return Text(
-      withinBudget ? aarastText.providersPriceWithinItem(price) : price,
+      withinBudget
+          ? aarastText.providersPriceWithinItem(
+              context.journeyProfile.wedding,
+              price,
+            )
+          : price,
       key: const ValueKey('provider-details-price'),
       style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
     );
@@ -882,10 +906,13 @@ class _OfferCard extends StatelessWidget {
                           ),
                         ),
                         if (offer.detail case final detail?)
+                          // Whole: the page is the only place the couple reads
+                          // what an offer holds, and its tap asks for a price
+                          // (or does nothing), so a cut line was lost
+                          // («… والإضاءة م…» at 320 and text 1.3, 2026-12-06).
+                          // The provider's fields bound its length.
                           Text(
                             detail,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
                             style: JourneyType.of(
                               JourneyType.small,
                               color: AarastV3Color.textMuted,
@@ -995,12 +1022,10 @@ class _LocationCard extends StatelessWidget {
   }
 }
 
-/// The phone's maps at his coordinates.
-Uri providerMapUri(double latitude, double longitude) => Uri.https(
-  'www.google.com',
-  '/maps/search/',
-  {'api': '1', 'query': '$latitude,$longitude'},
-);
+/// The phone's maps at his coordinates (D181): the one link to a picked
+/// place, the same an occasion's guests receive.
+Uri providerMapUri(double latitude, double longitude) =>
+    MapPin(latitude, longitude).mapUri;
 
 /// The summary (from six reviews up: the average and how the stars spread),
 /// the newest three, then «كل التقييمات (N)» and, past the first page,

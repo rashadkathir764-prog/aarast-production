@@ -111,17 +111,19 @@ test('the base file contains only generator and datasource while owner declarati
   // RA-AD-26: + AdminTrustedDevice (remembered admin browsers, kept by the server).
   // RA-OP-32: + ErasedAccount. RA-BE-152: + ProviderProfileChange and its status.
   // RA-OP-32: + ErasedPlan.
-  assert.equal(actualModels.length, 78);
-  assert.equal(new Set(actualModels).size, 78);
+  // D189: + ProviderOwnBooking, ProviderOwnPayment and ProviderReceiptProfile.
+  assert.equal(actualModels.length, 81);
+  assert.equal(new Set(actualModels).size, 81);
   // B5: + BudgetCategoryKind (the groom's mahr item, C1).
   // Home guidance: + BudgetItemSuggestion («ما أحتاجها» / «بعدين»).
   // D105: + EstimateCover. D107: + CostEntryKind.
   // Q-67 (D127): + ParticipantGender (how the plan speaks of a participant).
   // + PushDeliveryState (what became of a notification's push, honestly);
   // + EmailAuthChallenge (an email sign-in code, D139).
-  assert.equal(actualEnums.length, 65);
-  assert.equal(new Set(actualEnums).size, 65);
-  assert.equal(manifest.modelOrder.length, 78);
+  // D189: + ProviderOwnBookingPeriod and ProviderOwnBookingOccasion.
+  assert.equal(actualEnums.length, 67);
+  assert.equal(new Set(actualEnums).size, 67);
+  assert.equal(manifest.modelOrder.length, 81);
   assert.deepEqual([...manifest.modelOrder].sort(), [...actualModels].sort());
   assert.deepEqual(
     Object.keys(registry.owners).filter((owner) => registry.owners[owner].length > 0).sort(),
@@ -159,8 +161,8 @@ test('the canonical loader agrees with the exact manifest and combined current s
 
   assert.deepEqual(loaded.files.map((entry) => entry.file), [manifest.baseFile, ...manifest.owners.map((entry) => entry.file)]);
   assert.deepEqual(loaded.modelOrder, manifest.modelOrder);
-  assert.equal(declarations(loaded.combinedText, 'model').length, 78);
-  assert.equal(declarations(loaded.combinedText, 'enum').length, 65);
+  assert.equal(declarations(loaded.combinedText, 'model').length, 81);
+  assert.equal(declarations(loaded.combinedText, 'enum').length, 67);
 });
 
 test('the contributor migration rehearsal keeps migrations discoverable under the passed schema directory', () => {
@@ -193,6 +195,10 @@ test('active executable and documentation readers contain no retired single-file
     'docs/superpowers/plans/2026-08-12-modular-monolith-r1-platform-shared-kernel.md',
     'docs/superpowers/plans/2026-08-13-modular-monolith-r2-prisma-schema.md',
     'docs/superpowers/specs/2026-08-13-modular-monolith-r2-prisma-schema-design.md',
+    // The closure audit's fate-map row for the spec's line 531: it records
+    // that the single file was dissolved and how that was verified (owner,
+    // 2026-12-05). This one file only, not its folder.
+    'docs/closure/evidence/spec-fate-maps/prisma.md',
   ]);
   const stale: string[] = [];
 

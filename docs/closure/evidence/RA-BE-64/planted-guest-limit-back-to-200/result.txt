@@ -1,0 +1,47 @@
+== with the planted fault (2026-11-30)
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11169.3955
+
+✖ failing tests:
+
+test at test\local-plan-import.test.ts:35:22
+✖ the import takes as many guests as a plan holds, and bounded tasks and agreements (94.9977ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   'guests'
+  + ]
+  - []
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\local-plan-import.test.ts:63:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'guests' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+rc=1
+== after reverting the fault (git checkout -- backend/src/onboarding/dto/import-local-plan.dto.ts)
+✔ a local plan's fingerprint is its content, in any order, without its id (3.6359ms)
+✔ a replay is the same save only when the stored fingerprint says so (0.4251ms)
+✔ the import takes as many guests as a plan holds, and bounded tasks and agreements (407.2921ms)
+✔ the import's body is read up to its own limit for a signed-in JSON request (24.7291ms)
+✔ without a session, or not plain JSON, the request goes on to the default parser untouched (0.4781ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9105.9402
+rc=0

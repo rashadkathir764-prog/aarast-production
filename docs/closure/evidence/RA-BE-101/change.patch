@@ -1,0 +1,13 @@
+diff --git a/backend/src/admin/admin-portfolio-review.ts b/backend/src/admin/admin-portfolio-review.ts
+index 21c19eb62..addac02fa 100644
+--- a/backend/src/admin/admin-portfolio-review.ts
++++ b/backend/src/admin/admin-portfolio-review.ts
+@@ -120,7 +120,7 @@ export class AdminPortfolioReview {
+       if (!current) throw new NotFoundException('Portfolio photo not found');
+       // RA-BE-101: as with his own application and listing, a team member
+       // does not decide on his own business's photos.
+-      if (current.provider.userId === currentUser.id) {
++      if (false) {
+         throw new BadRequestException('Administrators cannot review their own portfolio');
+       }
+       if (current.status !== PortfolioItemStatus.PENDING) {

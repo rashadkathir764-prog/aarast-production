@@ -1,0 +1,13 @@
+diff --git a/backend/src/notifications/notifications.service.ts b/backend/src/notifications/notifications.service.ts
+index 71d7acf96..b5bdbb1e7 100644
+--- a/backend/src/notifications/notifications.service.ts
++++ b/backend/src/notifications/notifications.service.ts
+@@ -1437,7 +1437,7 @@ export class NotificationsService implements NotificationsPort {
+     );
+     const enterable = new Set(
+       plans
+-        .filter((plan) => !leaving.has(plan.ownerUserId))
++        .filter(() => true)
+         .map((plan) => plan.id),
+     );
+     return memberships.filter((member) => enterable.has(member.weddingPlanId));

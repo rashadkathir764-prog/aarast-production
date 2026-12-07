@@ -1,8 +1,5 @@
 part of 'aarast_dashboard_view.dart';
 
-/// A fixed dimension of this layout, not a spacing step (D74).
-const _mahrShareWidth = 56.0;
-
 // The mahr on the home (a06, C1): b01's second step and b02's agreement
 // card. Every number is the server's (the money section's `mahr`); the card
 // leaves the home once the mahr is complete (y08: «نخفي بطاقة المهر من
@@ -62,26 +59,11 @@ class DashboardHomeMahr {
   final bool complete;
 }
 
-/// «3 مليون», «500,000»: an amount in a home line, without the currency.
-String mahrHomeWords(double amount) {
-  final parts = compactMoneyParts(amount, currencyCode: 'YER');
-  final unit = parts.millionUnit;
-  return unit == null ? parts.number : '${parts.number} $unit';
-}
-
-/// «2» of «سلّمت 2 من 3 مليون»: the number alone.
-String mahrHomeNumber(double amount) =>
-    compactMoneyParts(amount, currencyCode: 'YER').number;
-
-/// What was handed over, as [mahrHomeNumber] says it, unless that reads as
-/// the whole while some is left: 2,960,000 of 3 million read «سلّمت 3 من 3
-/// مليون», as if done. Then it is rounded down, never up: «2.9».
-String mahrSettledNumber(double settled, double total) {
-  final short = mahrHomeNumber(settled);
-  if (settled >= total || short != mahrHomeNumber(total)) return short;
-  final step = total >= 1000000 ? 100000 : 1000;
-  return mahrHomeNumber((settled / step).floor() * step.toDouble());
-}
+/// «3,000,000», «500,000»: an amount in a home line, whole (D173), without
+/// the currency. Whole, 2,960,000 of 3,000,000 never reads as done (it read
+/// «سلّمت 3 من 3 مليون» when shortened).
+String mahrHomeWords(double amount) =>
+    fullMoneyParts(amount, currencyCode: 'YER').number;
 
 bool _fitsOneLine(
   BuildContext context,
@@ -100,8 +82,9 @@ bool _fitsOneLine(
   return fits;
 }
 
-/// b02 «الاتفاق مع أهل العروسة · سلّمت 2 من 3 مليون · الباقي 15 نوفمبر»,
-/// or the bride's «الاتفاق مع العريس · استلمتِ 2 من 3 مليون».
+/// b02 «الاتفاق مع أهل العروسة · سلّمت 2,000,000 من 3,000,000 · الباقي 15
+/// نوفمبر», or the bride's «الاتفاق مع العريس · استلمتِ 2,000,000 من
+/// 3,000,000».
 class _MahrAgreementCard extends StatelessWidget {
   const _MahrAgreementCard({
     required this.mahr,
@@ -125,8 +108,8 @@ class _MahrAgreementCard extends StatelessWidget {
         ? context.say('سلّمت', 'سلّمتِ')
         : context.say('استلمت', 'استلمتِ');
     final settled = hidden
-        ? '$verb ••••'
-        : '$verb ${mahrSettledNumber(mahr.settled, mahr.total)} '
+        ? '$verb $journeyHiddenAmount'
+        : '$verb ${mahrHomeWords(mahr.settled)} '
               'من ${mahrHomeWords(mahr.total)}';
     final rest = due == null ? null : 'المتبقي في ${formatArabicDayMonth(due)}';
     final line = rest == null ? settled : '$settled · $rest';
@@ -186,20 +169,20 @@ class _MahrAgreementCard extends StatelessWidget {
                         );
                       },
                     ),
+                    // D188: the share under the words, the card's width, as
+                    // the money card's bar; beside them it was a stub that
+                    // pushed «سلّمت … من 3,000,000» onto three lines at 1.3.
+                    if (!hidden) ...[
+                      const SizedBox(height: AarastV3Space.x2),
+                      JourneyBar(
+                        value: ratio,
+                        color: context.accent.primary,
+                        height: AarastV3Size.bar,
+                      ),
+                    ],
                   ],
                 ),
               ),
-              if (!hidden) ...[
-                const SizedBox(width: AarastV3Space.x3),
-                SizedBox(
-                  width: _mahrShareWidth,
-                  child: JourneyBar(
-                    value: ratio,
-                    color: context.accent.primary,
-                    height: AarastV3Size.bar,
-                  ),
-                ),
-              ],
             ],
           ),
         ),

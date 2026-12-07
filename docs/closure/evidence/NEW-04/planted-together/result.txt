@@ -1,0 +1,11 @@
+date: 2026-11-30, base 05b3ca83c
+fault: five faults planted together, each the old behaviour of a claimed fix or an unpinned rule: (1) SEC-01 the admin sign-in code counts in the public day (auth.service.ts:2423 always PUBLIC); (2) TEST-03 a wrong admin sign-in code is thrown inside its transaction (auth.service.ts:1471); (3) MONEY-12 the assistant's answer returned as the model wrote it (assistant.service.ts:344); (4) CODE-04 the money tab's due-soon filter drops the seventh day while the guarded line stays (money-picture.ts:196); (5) NEW-04 mutant 11 (quote-offer-acceptance.ts:103 never true)
+== with the planted fault(s): exit=1 ℹ tests 3351 ℹ pass 3321 ℹ fail 2
+   compile errors in the run: 0
+== reverted (the base), same worktree: exit=1 ℹ tests 3351 ℹ pass 3321 ℹ fail 2
+   compile errors in the run: 0
+== tests failing only with the fault(s):
+== tests failing on both (the worktree's environment, not the fault):
+  ✖ CLI is fixed, sanitized, and truthful for the live installed graph
+  ✖ live installed Prisma config merger is pinned, canonical, cycle-safe, and loadable
+worktree changed files after revert: 0

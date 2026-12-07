@@ -246,6 +246,21 @@ describe('secure admin browser session', () => {
     );
   });
 
+  // D160: the WhatsApp channel down on the server's side (its breaker open).
+  it('reads a WhatsApp channel outage as the unavailable code service', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(503, {
+        code: 'OTP_CHANNEL_UNAVAILABLE',
+        message: 'server words',
+        retryAfterSeconds: 30,
+      }),
+    );
+
+    await expect(startAdminLogin('+967700000002', 'secret')).rejects.toThrow(
+      'خدمة رمز التحقق غير متاحة الآن. أعد المحاولة بعد قليل.',
+    );
+  });
+
   it('does not mislabel a generic service outage as an OTP failure', async () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse(503, { message: 'Database unavailable' }),

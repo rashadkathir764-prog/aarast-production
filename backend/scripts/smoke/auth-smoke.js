@@ -16,7 +16,9 @@ const http = require('http');
 const BASE_URL = process.env.SMOKE_BASE_URL ?? 'http://127.0.0.1:3115';
 const timestamp = Date.now();
 const suffix = `${timestamp.toString().slice(-5)}${Math.floor(Math.random() * 90 + 10)}`;
-const TEST_PHONE = `+9671${suffix}`;
+// D158: an account opens with a mobile (Yemeni 7 and eight digits); a
+// +9671 landline is refused, as it should be.
+const TEST_PHONE = `+96773${suffix}`;
 const TEST_PASSWORD = 'SmokeTest123!';
 
 let passed = 0;

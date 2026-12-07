@@ -1,0 +1,59 @@
+registry items: 633 (files: 9); items with more than one phase: 28
+closed = أُصلحت وتحقق إصلاحها | مكررة | ثبت عدم صحتها | إيجابية; open = every other status
+
+phase | items | open | open critical | open high | prod live (قائمة في الإنتاج) | by status
+P-REG | 7 | 2 | 0 | 0 | 0 | ثبت عدم صحتها 3، مفتوحة ومؤكدة 2، أُصلحت وتحقق إصلاحها 2
+P-DEC | 53 | 52 | 0 | 6 | 21 | قرار ينتظر الاعتماد 33، مفتوحة ومؤكدة 7، أُصلحت جزئيًا 10، متطلب خارجي 1، مكررة 1، أُصلحت ولم يكتمل التحقق 1
+P-LIVE | 37 | 35 | 2 | 12 | 19 | أُصلحت جزئيًا 9، لم يُتحقق منها 1، أُصلحت ولم يكتمل التحقق 9، مكررة 2، مفتوحة ومؤكدة 13، متطلب خارجي 2، قرار ينتظر الاعتماد 1
+P-TEST | 56 | 50 | 2 | 7 | 5 | مفتوحة ومؤكدة 22، أُصلحت ولم يكتمل التحقق 13، أُصلحت وتحقق إصلاحها 5، أُصلحت جزئيًا 11، لم يُتحقق منها 4، مكررة 1
+P-ARCH | 26 | 25 | 0 | 4 | 12 | قرار ينتظر الاعتماد 2، مفتوحة ومؤكدة 20، مكررة 1، أُصلحت جزئيًا 3
+P-MONEY | 37 | 34 | 4 | 5 | 17 | أُصلحت جزئيًا 9، أُصلحت ولم يكتمل التحقق 8، قرار ينتظر الاعتماد 2، مكررة 2، أُصلحت وتحقق إصلاحها 1، مفتوحة ومؤكدة 15
+P-MOB | 69 | 60 | 4 | 8 | 33 | مفتوحة ومؤكدة 22، أُصلحت جزئيًا 16، أُصلحت ولم يكتمل التحقق 20، أُصلحت وتحقق إصلاحها 7، لم يُتحقق منها 2، مكررة 2
+P-UX | 123 | 105 | 0 | 4 | 43 | أُصلحت ولم يكتمل التحقق 27، أُصلحت جزئيًا 27، مفتوحة ومؤكدة 44، لم يُتحقق منها 6، أُصلحت وتحقق إصلاحها 15، قرار ينتظر الاعتماد 1، مكررة 3
+P-ADMIN | 16 | 16 | 0 | 1 | 11 | مفتوحة ومؤكدة 8، أُصلحت جزئيًا 5، أُصلحت ولم يكتمل التحقق 2، قرار ينتظر الاعتماد 1
+P-RELEASE | 78 | 54 | 2 | 7 | 39 | أُصلحت ولم يكتمل التحقق 7، مفتوحة ومؤكدة 28، أُصلحت جزئيًا 11، مكررة 8، أُصلحت وتحقق إصلاحها 16، متطلب خارجي 6، لم يُتحقق منها 1، قرار ينتظر الاعتماد 1
+P-OPS | 34 | 25 | 3 | 6 | 17 | مفتوحة ومؤكدة 9، أُصلحت جزئيًا 9، لم يُتحقق منها 1، أُصلحت ولم يكتمل التحقق 4، ثبت عدم صحتها 1، مكررة 6، أُصلحت وتحقق إصلاحها 2، متطلب خارجي 2
+P-HANDOVER | 40 | 36 | 1 | 1 | 0 | مفتوحة ومؤكدة 25، مكررة 3، أُصلحت جزئيًا 5، أُصلحت ولم يكتمل التحقق 3، متطلب خارجي 1، قرار ينتظر الاعتماد 2، أُصلحت وتحقق إصلاحها 1
+P-REVIEW | 85 | 15 | 0 | 0 | 0 | أُصلحت وتحقق إصلاحها 64، أُصلحت ولم يكتمل التحقق 15، ثبت عدم صحتها 4، مكررة 2
+
+open critical and high items per phase (id severity status prod)
+P-REG: -
+P-DEC: ARCH-01(H) ARCH-02(H) SEC-01(H) CODE-02(H) CODE-03(H) NEW-944(H)
+P-LIVE: RA-OP-02(H) RA-OP-14(H) NEW-501(C) NEW-513(H) SEC-01(H) NEW-12(C) NEW-101(H) NEW-929(H) NEW-935(H) NEW-937(H) NEW-938(H) NEW-942(H) NEW-944(H) REL-12(H)
+P-TEST: ARCH-03(H) RA-BE-63(H) RA-TS-20(H) TEST-01(C) TEST-04(H) TEST-06(H) MONEY-04(H) TEST-02(C) TEST-03(H)
+P-ARCH: ARCH-01(H) ARCH-02(H) CODE-02(H) CODE-03(H)
+P-MONEY: RA-BE-138(C) RA-MO-142(H) RA-MO-314(C) RA-MO-321(H) RA-MO-336(H) RA-MO-38(H) RA-MO-87(C) RA-MO-89(C) RA-MO-91(H)
+P-MOB: RA-MO-109(H) RA-MO-287(H) RA-MO-30(H) RA-MO-313(C) RA-MO-97(C) RA-MO-135(C) RA-MO-143(H) RA-MO-243(H) RA-MO-311(C) MOB-02(H) NEW-952(H) NEW-953(H)
+P-UX: RA-MO-04(H) RA-MO-168(H) RA-MO-322(H) RA-MO-96(H)
+P-ADMIN: RA-AD-21(H)
+P-RELEASE: RA-MO-101(H) RA-MO-337(H) RA-ST-01(C) RA-ST-07(H) REL-02(C) REL-04(H) REL-07(H) REL-11(H) REL-16(H)
+P-OPS: RA-BE-34(C) RA-OP-02(H) RA-OP-04(H) RA-OP-05(H) RA-OP-13(H) NEW-939(H) REL-01(C) REL-09(C) REL-10(H)
+P-HANDOVER: REL-08(C) DOC-03(H)
+P-REVIEW: -
+
+totals by status
+قرار ينتظر الاعتماد 36، مفتوحة ومؤكدة 208، مكررة 31، أُصلحت ولم يكتمل التحقق 108، أُصلحت جزئيًا 105، أُصلحت وتحقق إصلاحها 112، ثبت عدم صحتها 8، لم يُتحقق منها 14، متطلب خارجي 11
+totals by severity
+حرجة 34، عالية 85، متوسطة 262، منخفضة 252، غير محددة بعد 0
+open items: 482; open critical: 18; open high: 54
+production live (قائمة في الإنتاج): 210; لم يُتحقق منها: 192
+
+requirements: 485
+P-REG 6, P-DEC 50, P-LIVE 4, P-TEST 19, P-ARCH 94, P-MONEY 63, P-MOB 40, P-UX 143, P-ADMIN 25, P-RELEASE 28, P-OPS 7, P-HANDOVER 9, P-REVIEW 16
+
+decisions: 98
+P-REG 0: -
+P-DEC 14: DEC-45 DEC-53 DEC-63 DEC-66 DEC-68 DEC-70 DEC-71 DEC-72 DEC-73 DEC-74 DEC-79 DEC-84 DEC-96 DEC-97
+P-LIVE 13: DEC-11 DEC-13 DEC-15 DEC-26 DEC-35 DEC-36 DEC-37 DEC-38 DEC-85 DEC-86 DEC-95 DEC-96 DEC-98
+P-TEST 6: DEC-03 DEC-04 DEC-41 DEC-54 DEC-75 DEC-76
+P-ARCH 18: DEC-01 DEC-02 DEC-05 DEC-14 DEC-23 DEC-27 DEC-28 DEC-29 DEC-30 DEC-31 DEC-32 DEC-33 DEC-34 DEC-54 DEC-55 DEC-56 DEC-75 DEC-76
+P-MONEY 16: DEC-06 DEC-07 DEC-08 DEC-09 DEC-10 DEC-16 DEC-42 DEC-43 DEC-44 DEC-52 DEC-71 DEC-79 DEC-83 DEC-88 DEC-91 DEC-93
+P-MOB 12: DEC-23 DEC-40 DEC-46 DEC-47 DEC-48 DEC-49 DEC-50 DEC-51 DEC-77 DEC-86 DEC-89 DEC-91
+P-UX 15: DEC-19 DEC-20 DEC-21 DEC-22 DEC-57 DEC-58 DEC-59 DEC-63 DEC-68 DEC-69 DEC-78 DEC-81 DEC-82 DEC-83 DEC-84
+P-ADMIN 7: DEC-12 DEC-24 DEC-66 DEC-77 DEC-82 DEC-90 DEC-94
+P-RELEASE 18: DEC-11 DEC-18 DEC-23 DEC-26 DEC-37 DEC-38 DEC-39 DEC-40 DEC-60 DEC-64 DEC-65 DEC-67 DEC-73 DEC-80 DEC-86 DEC-87 DEC-92 DEC-97
+P-OPS 4: DEC-17 DEC-36 DEC-61 DEC-74
+P-HANDOVER 6: DEC-25 DEC-61 DEC-62 DEC-64 DEC-65 DEC-87
+P-REVIEW 0: -
+
+checks: ok

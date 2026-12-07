@@ -1,0 +1,41 @@
+✔ nothing the target does not know: the rollback is only code (179.7174ms)
+✔ migrations the target does not know that only add are named, and allowed (416.4719ms)
+✖ refuses a rollback over a migration that drops a column (410.2347ms)
+✔ refuses a rollback over a migration that adds an enum value (451.5586ms)
+✔ refuses a rollback over a migration that sets NOT NULL (390.9371ms)
+✔ refuses a rollback over a migration that adds a NOT NULL column with no default (394.9919ms)
+✔ refuses a rollback over a migration that renames (404.5446ms)
+✔ refuses a rollback over a migration that drops a table (even under a comment) (395.0036ms)
+✔ a column added with a default, or nullable, is an addition (372.3133ms)
+✔ a migration the current image cannot show is not guessed at (302.4284ms)
+✔ the real migrations of this repository are classified, not waved through (44.5856ms)
+✔ rollback.sh no longer claims the migrations only add, and checks before it starts anything (0.1263ms)
+✔ release_rollback_check exists in the shared library and is valid bash (17.3538ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3836.3361
+
+✖ failing tests:
+
+test at deploy\aws\rollback-contract.test.mjs:80:3
+✖ refuses a rollback over a migration that drops a column (410.2347ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to: 0
+      at TestContext.<anonymous> (file:///C:/Users/Rashad/AppData/Local/Temp/claude/8550c2c4edfde575/2054ecdc-bc30-4e3f-8bac-4553ec54de6b/scratchpad/wt-t8b/deploy/aws/rollback-contract.test.mjs:82:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

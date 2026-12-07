@@ -1,0 +1,16 @@
+== now, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/features/marketplace/provider_result_card_test.dart
+00:00 +16: All tests passed!
+00:00 +16: All tests passed!
+EXIT 0
+== route (b): fix parent 1faef4771, tests of fix cc13b22d3
+$ cd mobile && flutter test --no-pub -r expanded test/features/marketplace/provider_result_card_test.dart
+00:00 +8 -1: the photo and the room it takes the photo is never a strip: at least as tall as wide [E]
+00:00 +8 -2: the photo and the room it takes a photo is fitted from its top, where a face is [E]
+00:00 +8 -3: the photo and the room it takes the photo is as tall as the card: nothing blank under it [E]
+00:00 +9 -3: Some tests failed.
+  The test description was: the photo is as tall as the card: nothing blank under it
+
+00:00 +8 -3: the photo and the room it takes nothing overflows at 320 with the largest text
+00:00 +9 -3: Some tests failed.
+EXIT 1

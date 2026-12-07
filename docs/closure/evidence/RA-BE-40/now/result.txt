@@ -1,0 +1,7 @@
+== section-permission-refusal
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)

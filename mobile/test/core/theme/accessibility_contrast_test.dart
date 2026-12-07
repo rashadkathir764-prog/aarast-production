@@ -43,6 +43,42 @@ void main() {
     );
   });
 
+  // D187: the text that sits on a tint, measured with the palette.
+  test('text on a soft fill reads at 4.5:1 (D187)', () {
+    final pairs = <(String, Color, Color)>[
+      (
+        'danger on its soft fill',
+        AarastV3Color.danger,
+        AarastV3Color.dangerSoft,
+      ),
+      ('success on its soft fill', AarastV3Color.mint, AarastV3Color.mintSoft),
+      (
+        'burgundy on its icon tint',
+        AarastV3Color.primary,
+        AarastV3Color.primarySoft,
+      ),
+      (
+        'muted text on the icon tint',
+        AarastV3Color.textMuted,
+        AarastV3Color.primarySoft,
+      ),
+      (
+        'warning text on its soft fill',
+        AarastV3Color.amber,
+        AarastV3Color.amberSoft,
+      ),
+      ('ink on the saffron fill', AarastV3Color.ink, AarastV3Color.saffron),
+      (
+        'paper on the dark burgundy',
+        AarastV3Color.paper,
+        AarastV3Color.primaryDark,
+      ),
+    ];
+    for (final (name, text, fill) in pairs) {
+      expect(_contrast(text, fill), greaterThanOrEqualTo(4.5), reason: name);
+    }
+  });
+
   test('faint text stays a step lighter than muted text', () {
     expect(
       _luminance(AarastV3Color.textFaint),

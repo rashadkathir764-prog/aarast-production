@@ -1,0 +1,60 @@
+فحص إصدار Superpowers (المهمة 10 من المرحلة 0)
+==============================================
+
+الخلاصة للمالك
+--------------
+- يوجد إصداران من Superpowers على هذا الجهاز: 6.4.2 و7.0.2.
+- الإصدار 6.4.2 مثبّت من السوق (superpowers-marketplace) في مجلد cache. الإصدار 7.0.2 يأتي من مجلد مزامنة للإضافات (synced)، وليس من التثبيت المحلي. ربطه بحساب claude.ai استنتاج (انظر البند 2).
+- الجلسة الحالية تحمّل الإصدار 7.0.2 (من مجلد synced). الدليل ملاحظة من مخرجات أداة Skill في هذه الجلسة، وليس فحص ملف: المهارة superpowers:using-superpowers طبعت مسار "Base directory" داخل مجلد synced.
+- لماذا يعمل مع أن المشروع يعطّله: إعداد المشروع (false) يخص التثبيت من السوق فقط. الإصدار المزامن لا يظهر في installed_plugins.json، فلا يتأثر بهذا الإعداد. هذا استنتاج من الملفات وليس أمرًا مؤكدًا من Claude Code نفسه.
+- لم يُعدَّل أي شيء في الإضافة ولا في الإعدادات. الكتابة اقتصرت على ملفات هذا المجلد.
+- التوصية موجودة في آخر الملف (خيارات فقط، بدون تنفيذ).
+
+الحقائق الخام
+-------------
+
+1) الإصدارات ومصادرها
+- cache/superpowers-marketplace/superpowers/6.4.2/.claude-plugin/plugin.json: version 6.4.2.
+- installed_plugins.json، المفتاح "superpowers@superpowers-marketplace": scope user، installPath = cache\...\superpowers\6.4.2، version 6.4.2، installedAt 2026-09-26، آخر تحديث 2026-09-26.
+- known_marketplaces.json: superpowers-marketplace مصدره github obra/superpowers-marketplace، آخر تحديث 2026-09-26.
+- plugins/synced/<SYNC_ID>/<PLUGIN_ID>/.claude-plugin/plugin.json: version 7.0.2 (الاسم نفسه superpowers، المؤلف والرابط نفسهما).
+- لا يوجد في installed_plugins.json أي إدخال يشير إلى مسار synced. الإصدار 7.0.2 غير مسجل في سجل التثبيت.
+
+2) مصدر مجلد synced
+- ثلاثة ملفات .bucket-* فارغة (0 بايت) موجودة في جذر مجلد synced نفسه، وليست داخل مجلد <SYNC_ID>. أسماؤها تحمل معرّفات لم تُنشر هنا.
+- استنتاج: مجلد <SYNC_ID> مرتبط بمعرّف حساب أو منظمة. لم يُتحقق منه بملف صريح.
+- استنتاج: ملف .marketplaces.json فيه سجل مصدره "claudeai" باسم anthropic-plugin-directory، وهذا يدل على أن المزامنة تأتي من حساب claude.ai. ملف .marketplaces.json لا يذكر superpowers بالاسم، فربط 7.0.2 بالحساب استنتاج لا دليل مباشر.
+- ملف .last-complete-round فيه معرّف جولة مزامنة فقط، ولم يُنقل هنا.
+- ثلاثة ملفات .in_use بأحجام 47 و48 و48 بايت، ولم تُقرأ محتوياتها.
+
+3) enabledPlugins
+- C:/Users/Rashad/.claude/settings.json (المستخدم):
+  "superpowers@superpowers-marketplace": true
+- D:/projects/aarast/.claude/settings.json (المشروع):
+  "superpowers@superpowers-marketplace": false
+  وأيضًا "frontend-design@claude-plugins-official": false.
+- المفتاح نفسه في الملفين. إعداد المشروع يتجاوز إعداد المستخدم لهذا المفتاح (استنتاج من ترتيب الأولويات المعتاد في Claude Code، لم يُتحقق منه هنا).
+
+4) الفروق بين نسختي المهارات
+- عدد المهارات 15 في الاثنتين وأسماؤها متطابقة.
+- الملفات المتطابقة (SKILL.md): dispatching-parallel-agents، finishing-a-development-branch، receiving-code-review، test-driven-development، using-git-worktrees، using-superpowers، verification-before-completion، writing-plans.
+- الملفات المختلفة (7): brainstorming، diagnosing-superpowers، executing-plans، requesting-code-review، subagent-driven-development، systematic-debugging، writing-skills.
+- ملاحظات الإصدار 7.0.2 في RELEASE-NOTES.md (تاريخ 2026-11-03) تصف تغييرًا في سلوك brainstorming (عرض الخيارات مع توصية، وتقليل الأسئلة الزائدة).
+
+5) الإصدار المحمّل فعلًا
+- ملاحظة من مخرجات الجلسة وليست فحص ملف: استُدعيت المهارة superpowers:using-superpowers عبر أداة Skill، وطُبع المسار التالي:
+  C:\Users\Rashad\.claude\plugins\synced\<SYNC_ID>\<PLUGIN_ID>\skills\using-superpowers
+- هذا مسار مجلد synced، أي الإصدار 7.0.2. الدليل يخص تحميل هذه المهارة الواحدة فقط في هذه الجلسة، ولم يُفحص تحميل أي مهارة أخرى، ولم يُختبر أن مهارات 6.4.2 لا تُحمَّل في الجلسة نفسها.
+- ملاحظة: المهارة نفسها تقول إن من يعمل كوكيل فرعي يتجاهلها. تم تجاهل تعليماتها لأن هذه المهمة لا تحتاج إلى أي مهارة أخرى.
+
+6) ما لم يُفحص
+- لم يُفحص ما إذا كانت الجلسات الأخرى (مثل جلسات سطح المكتب أو الويب) تحمّل نفس الإصدار.
+- لم يُفحص كيف يضيف claude.ai الإضافات إلى synced، ولا خيارات إدارتها في حساب claude.ai.
+- لم تُشغَّل أي أداة من Claude Code لعرض قائمة الإضافات المحمّلة.
+
+التوصية لتوحيد الإصدارين (خيارات فقط، لم يُنفَّذ شيء)
+-----------------------------------------------------
+الخيار الأول: إلغاء مزامنة superpowers من حساب claude.ai إن كان ذلك ممكنًا، فيبقى 6.4.2 هو الإصدار الوحيد، ثم تُفعّل الإضافة في إعدادات المشروع إن أردت استعمالها هنا.
+الخيار الثاني: ترقية التثبيت المحلي إلى 7.0.2 ليصبح الإصدارين واحدًا، ثم تحديث مرجع الإعداد في المشروع بعد أن يوافق المالك على أن تغيّر سلوك brainstorming مقبول.
+الخيار الثالث: تعطيل superpowers كليًا عبر إعداد حساب claude.ai إن كان متاحًا. (استنتاج: إعداد المشروع الحالي لا يمنع النسخة المزامنة؛ انظر الخلاصة في أول الملف.)
+في كل الخيارات يلزم قرار من المالك قبل أي تغيير، وتُسجَّل النتيجة في DECISIONS_PENDING.md (المهمة 14).

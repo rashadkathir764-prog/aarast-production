@@ -1,0 +1,6 @@
+experiment: NEW-10__r5-tests-with-design-deleted
+date: 2026-11-30T06:45:22Z  worktree HEAD: 05b3ca83c971e92d7b63d78769df9ad6a2433d62 (detached, throwaway)
+applied: bash apply.sh (change.patch documents it) -> git status --short:
+   D docs/superpowers/specs/2026-08-20-modular-monolith-r5-identity-relocation-design.md
+command: cd backend && node --test -r ts-node/register test/architecture-r5-identity-relocation.test.ts test/architecture-r3-scope.test.ts 2>&1 | grep -E "^(✖|ℹ (tests|pass|fail|skipped) )" ; exit ${PIPESTATUS[0]}  -> exit=0
+reverted: bash revert.sh; git status --short is empty

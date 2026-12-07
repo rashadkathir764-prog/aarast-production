@@ -1,0 +1,178 @@
+base=c31f92d98 (= 2957ce4e5^) tests-from=2957ce4e5
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/invite-delivery.test.ts test/sharing-permission-ceiling.test.ts
+[33m[Nest] 21188  - [39m11/30/2026, 9:06:51 AM [33m   WARN[39m [38;5;3m[InvitationDeliveryService] [39mObject(2) {
+  event: [32m'invitation_delivery_failed'[39m,
+  outcome: [32m'rejected'[39m
+}
+[33m[Nest] 21188  - [39m11/30/2026, 9:06:51 AM [33m   WARN[39m [38;5;3m[InvitationDeliveryService] [39mObject(2) {
+  event: [32m'invitation_delivery_failed'[39m,
+  outcome: [32m'rejected'[39m
+}
+[33m[Nest] 21188  - [39m11/30/2026, 9:06:51 AM [33m   WARN[39m [38;5;3m[InvitationDeliveryService] [39mObject(2) {
+  event: [32m'invitation_delivery_failed'[39m,
+  outcome: [32m'uncertain'[39m
+}
+[33m[Nest] 21188  - [39m11/30/2026, 9:06:51 AM [33m   WARN[39m [38;5;3m[InvitationDeliveryService] [39mObject(2) {
+  event: [32m'invitation_delivery_failed'[39m,
+  outcome: [32m'uncertain'[39m
+}
+[33m[Nest] 21188  - [39m11/30/2026, 9:06:51 AM [33m   WARN[39m [38;5;3m[InvitationDeliveryService] [39mObject(2) {
+  event: [32m'invitation_delivery_failed'[39m,
+  outcome: [32m'uncertain'[39m
+}
+✔ Aarast sends an invite through only the hardened transient OpenWA route (15.1875ms)
+✔ invite delivery maps explicit OpenWA outcomes without false success (2.6858ms)
+✔ invite delivery records an unexpected failure without logging private fields (0.4453ms)
+✔ invite delivery records a bounded not-attempted outcome without private labels (0.2652ms)
+✖ an invite past the day's message budget is not sent and reads as not sent (RA-BE-34) (1.366ms)
+✔ invite delivery delegates the exact phone and message to the Identity port (0.2366ms)
+✔ invite delivery returns before token rendering and the port when delivery is unavailable (0.1188ms)
+✔ invite message is generic, private, and rejects an unsafe public origin (0.3354ms)
+✔ invite OTP is sent only when the bearer token and canonical phone match (1.2363ms)
+✔ invite deletion during OTP issuance returns the private not-found contract (0.444ms)
+✔ invite OTP verification stays bound to the exact private token (0.16ms)
+✔ accepted invite OTP is limited to legacy accounts missing a real app password (0.4212ms)
+✔ invite OTP never dispatches for declined, cancelled, or expired links (0.3983ms)
+[31m[Nest] 11904  - [39m11/30/2026, 9:06:51 AM [31m  ERROR[39m [38;5;3m[SharingService] [39mObject(1) {
+  event: [32m'invitation_delivery_persistence_failed'[39m
+}
+[31m[Nest] 11904  - [39m11/30/2026, 9:06:51 AM [31m  ERROR[39m [38;5;3m[SharingService] [39mObject(1) {
+  event: [32m'invitation_delivery_persistence_failed'[39m
+}
+✔ owner may delegate every non-owner role (1.089ms)
+✔ manager and helper cannot mint finance authority they do not own (0.5988ms)
+✔ manager may delegate an editor role inside the manager ceiling (0.1038ms)
+✔ explicit finance plus invite delegation may be passed on but not enlarged (0.2776ms)
+✔ viewer with invite delegation can only create another viewer (0.2115ms)
+✔ invite creation returns one raw bearer while storage and lists expose no raw token (5.0669ms)
+✔ invite notification failure rolls back the invite and token fingerprint (0.6373ms)
+✔ a failed final delivery write returns the raw link while the durable invite remains PENDING (1.8163ms)
+✔ a failed final reissue write preserves the rotated raw link and PENDING recovery state (1.5869ms)
+✔ invite creation persists UNCERTAIN without claiming delivery (0.7367ms)
+✔ invite creation persists UNAVAILABLE without claiming delivery (0.4377ms)
+✔ final delivery persistence does not hide Error (0.4392ms)
+✔ final delivery persistence does not hide PrismaClientKnownRequestError (0.3584ms)
+✔ invite creation fails closed when delegation is revoked before commit (0.2846ms)
+✔ invite target lookup prefers the exact canonical phone identity (0.4812ms)
+✖ RA-BE-33: an invite tells the inviter only what the inviter typed (4.709ms)
+✖ RA-BE-34: one sender gets a day's cap of invite messages; past it the invite stands with its link and nothing is sent (0.6366ms)
+✔ RA-BE-20: adding a participant by number says the same of every number and adds no one (0.5025ms)
+✔ invite creation retries a serialization abort without duplicating its notification (18.3327ms)
+✔ concurrent creates for the same target leave exactly one pending invite (0.8691ms)
+✔ reissue returns a stable 429 contract during the sixty-second delivery cooldown (0.5549ms)
+✔ reissuing a pending invite rotates the bearer atomically and invalidates the old token (0.8847ms)
+✔ concurrent reissues rotate once and throttle the losing request (0.627ms)
+✔ an old delivery completion cannot overwrite a newer rotated token attempt (1.2557ms)
+✔ cancelling during external delivery supersedes finalization and never re-presents the raw bearer (0.7772ms)
+✔ cancelling an invite claims only the still-pending row (0.3271ms)
+✔ cancelling loses safely when acceptance wins between read and claim (0.4646ms)
+✔ raw invite claims stay bound to the current token fingerprint (0.3897ms)
+✔ current-user invite context requires one live membership batch without rewriting accepted history (0.8333ms)
+✔ a lost invite-accept response can be retried without changing newer membership or duplicating notification (2.3723ms)
+✔ accepted invite contribution uses the persisted acceptance instant on the first write (0.2693ms)
+✔ decline is concurrent and lost-response idempotent only for the verified invitee (1.6382ms)
+✔ member removal locks pending invitations before the target member and revokes every live identity match (1.0981ms)
+✔ reissue rejects historical invitations and delegated authority above the inviter ceiling (1.9668ms)
+✔ reissue cannot raise a pending invite above a delegated inviter ceiling (0.5233ms)
+✔ invite create and reissue source contract stays transactional and authenticated (2.219ms)
+✔ direct member creation persists its notification in the same transaction (0.7048ms)
+✔ invite delivery migration preserves unknown historical outcomes (0.7122ms)
+✔ J2-05: a VIEWER invite that asks to manage tasks is refused with VIEWER_CANNOT_EDIT and stores nothing (0.2561ms)
+✔ J2-05: a VIEWER invite reminded with a manage right is refused, and a HELPER invite keeps its rights (0.899ms)
+✖ J2-11: inviting yourself, a member, the owner or a pending invitee is refused with a stable code (0.7238ms)
+✔ J2-13: a reminder near the end gives the invite its full time again (1.0027ms)
+✔ J2-02: the in-app notice opens the invite by id for the signed-in invitee, and the read says how it was opened (0.5892ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 52
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2407.1
+
+✖ failing tests:
+
+test at test\invite-delivery.test.ts:141:22
+✖ an invite past the day's message budget is not sent and reads as not sent (RA-BE-34) (1.366ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      channel: 'WHATSAPP',
+  +   status: 'DELIVERED'
+  -   status: 'UNAVAILABLE'
+    }
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\invite-delivery.test.ts:250:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { channel: 'WHATSAPP', status: 'DELIVERED' },
+    expected: { channel: 'WHATSAPP', status: 'UNAVAILABLE' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\sharing-permission-ceiling.test.ts:485:22
+✖ RA-BE-33: an invite tells the inviter only what the inviter typed (4.709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'المشارك' !== null
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\sharing-permission-ceiling.test.ts:731:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'المشارك',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\sharing-permission-ceiling.test.ts:508:22
+✖ RA-BE-34: one sender gets a day's cap of invite messages; past it the invite stands with its link and nothing is sent (0.6366ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== undefined
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\sharing-permission-ceiling.test.ts:773:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\sharing-permission-ceiling.test.ts:1315:22
+✖ J2-11: inviting yourself, a member, the owner or a pending invitee is refused with a stable code (0.7238ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'CANNOT_INVITE_SELF'
+  - 'INVITE_BY_PHONE'
+
+      at Object.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\sharing-permission-ceiling.test.ts:1906:12)
+      at expectedException (node:assert:578:17)
+      at expectsError (node:assert:703:21)
+      at strict.rejects (node:assert:769:3)
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\sharing-permission-ceiling.test.ts:1975:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'CANNOT_INVITE_SELF',
+    expected: 'INVITE_BY_PHONE',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+rc=1

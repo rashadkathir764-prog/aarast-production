@@ -1,0 +1,105 @@
+diff --git a/backend/scripts/smoke/round-recancel-probe-smoke.ts b/backend/scripts/smoke/round-recancel-probe-smoke.ts
+new file mode 100644
+index 00000000..e22d408d
+--- /dev/null
++++ b/backend/scripts/smoke/round-recancel-probe-smoke.ts
+@@ -0,0 +1,99 @@
++import "reflect-metadata";
++
++import assert from "node:assert/strict";
++import { PrismaClient } from "@prisma/client";
++import { BudgetCategoriesService } from "../../src/budget-categories/budget-categories.service";
++import { ContributorScopeService } from "../../src/modules/collaboration/internal/contributor-scope.service";
++import { PermissionService } from "../../src/modules/collaboration/internal/permission.service";
++import { WeddingCostsService } from "../../src/wedding-costs/wedding-costs.service";
++import { contributionHistoryService, ownerPorts } from "./support/owner-ports";
++
++// Review probe for 0d7826445 (MONEY-02), not a product test: once an
++// agreement can come back from CANCELLED, can the same shared member who
++// manages the money cancel it a second time?
++
++const { assertManagedSmokeEnvironment } = require("./smoke-utils.js");
++const { createPermissionRevocationFixture, withFixture } =
++  require("../../test/support/phase0-postgres-support.js");
++
++assertManagedSmokeEnvironment(process.env);
++
++const prisma = new PrismaClient();
++const permissions = new PermissionService(prisma as any, ownerPorts.plans);
++const contributionHistory = contributionHistoryService(prisma, permissions);
++const contributorScope = new ContributorScopeService(contributionHistory);
++const weddingCosts = new WeddingCostsService(
++  prisma as any,
++  permissions,
++  ownerPorts.providers,
++  ownerPorts.quotes,
++  contributorScope,
++  contributionHistory,
++);
++const budgetCategories = new BudgetCategoriesService(
++  prisma as any,
++  permissions,
++  contributorScope,
++  contributionHistory,
++);
++
++async function main(): Promise<void> {
++  await withFixture(
++    (environment: NodeJS.ProcessEnv) => createPermissionRevocationFixture(prisma, environment),
++    async (fixture: any) => {
++      await prisma.sharedMember.update({
++        where: { id: fixture.sharedMember.id },
++        data: { canViewMoney: true, canManageMoney: true },
++      });
++      const member = {
++        id: fixture.member.id,
++        name: fixture.member.name,
++        phone: fixture.member.phone,
++      } as any;
++      const category = await budgetCategories.create(member, fixture.plan.id, {
++        name: `Probe category ${fixture.scope}`,
++      });
++      const cost = await weddingCosts.createCost(member, fixture.plan.id, {
++        budgetCategoryId: category.id,
++        providerId: fixture.provider.id,
++        title: `Probe agreement ${fixture.scope}`,
++        totalAmount: "1000",
++      } as any);
++
++      const first = await weddingCosts.cancelCost(member, cost.id);
++      assert.equal(first.status, "CANCELLED");
++      console.log("STEP 1 - the member cancels the agreement: status CANCELLED");
++
++      // What 0d7826445 does when the same offer is asked to be booked again.
++      const reopened = await prisma.$transaction((tx) =>
++        ownerPorts.finance.reopenCostFromAcceptedOffer(tx as any, cost.id),
++      );
++      assert.equal(reopened.status, "OPEN");
++      console.log("STEP 2 - reopenCostFromAcceptedOffer brings it back: status OPEN");
++
++      try {
++        const second = await weddingCosts.cancelCost(member, cost.id);
++        console.log(`STEP 3 - the same member cancels it again: status ${second.status}`);
++        console.log("RESULT: no defect (the second cancellation went through)");
++      } catch (error: any) {
++        const status = typeof error?.getStatus === "function" ? error.getStatus() : "none";
++        console.log(
++          `STEP 3 - the same member cancels it again: refused, HTTP ${status}, ${error?.constructor?.name}: ${error?.message}`,
++        );
++        const after = await prisma.weddingCost.findUniqueOrThrow({
++          where: { id: cost.id },
++          select: { status: true },
++        });
++        console.log(`STEP 4 - the agreement after the refusal: status ${after.status}`);
++        console.log("RESULT: defect reproduced (the reopened agreement cannot be cancelled again by the member)");
++      }
++    },
++  );
++}
++
++main()
++  .catch((error) => {
++    console.error(error);
++    process.exitCode = 1;
++  })
++  .finally(() => prisma.$disconnect());

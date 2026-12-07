@@ -1,0 +1,6 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a-3 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's; backend/.env copied from the main tree, never printed, removed after)
+fault: a wrong admin sign-in code is thrown inside its transaction (auth.service.ts:1471 return { otpInvalid } -> throw this.otpInvalid()), a path the smoke does not count
+apply: the change in change.patch, then from backend/:
+npm run -s smoke:phase1-identity
+then: git checkout -- <the changed files> (revert) and npm run -s smoke:phase1-identity again
+the managed runner creates and drops its own database and bucket per run (run-isolated-smoke.js); runner: smoke.sh (scratchpad), logs kept there

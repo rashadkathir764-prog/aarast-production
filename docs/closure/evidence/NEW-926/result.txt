@@ -1,0 +1,18 @@
+== 05b3ca83c, probe B
+PROBE-926-B plan status ARCHIVED, owner reminders: ["FUNDING_EXPECTED:gift","FUNDING_EXPECTED:mahr-rest","LOAN_REPAYMENT_DUE_SOON:repayment-1","PAYMENT_SCHEDULE_DUE_SOON:schedule-1"]
+✔ PROBE-926-B: an ARCHIVED plan still gets the promised-money and loan reminders (4.7147ms)
+PROBE-926-B update refused: {"status":409,"code":"PLAN_ARCHIVED_READ_ONLY"}
+✔ PROBE-926-B: marking promised money received in an archived plan is refused (1.9419ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+exit=0
+== a3e6fe82d, probe B
+PROBE-926-B plan status ARCHIVED, owner reminders: ["FUNDING_EXPECTED:gift","FUNDING_EXPECTED:mahr-rest","LOAN_REPAYMENT_DUE_SOON:repayment-1","PAYMENT_SCHEDULE_DUE_SOON:schedule-1"]
+✔ PROBE-926-B: an ARCHIVED plan still gets the promised-money and loan reminders (4.6591ms)
+PROBE-926-B update refused: {"status":409,"code":"PLAN_ARCHIVED_READ_ONLY"}
+✔ PROBE-926-B: marking promised money received in an archived plan is refused (2.2218ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+exit=0

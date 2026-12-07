@@ -2,12 +2,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   assertEventFacts,
+  cleanEventPin,
   eventStartMinutes,
+  guestMapLink,
   parseEventDay,
+  pinDegrees,
   planDayText,
   PlanEventRuleViolation,
   suggestedEventTypes,
 } from '../src/modules/planning/domain/plan-event-rules';
+import { changesWhatGuestsWereTold } from '../src/modules/planning/infrastructure/plan-events.repository';
 
 // D65: the wedding's events (b12, b13) and the rules every write keeps.
 
@@ -95,4 +99,70 @@ test('a day orders by its times: الظهر, بعد العصر, بعد المغ�
   assert.equal(eventStartMinutes('EXACT', '16:30'), 16 * 60 + 30);
   // An event without a time comes last in its day.
   assert.ok(eventStartMinutes(null, null) > eventStartMinutes('AFTER_ISHA', null));
+});
+
+// D181 (L2): an occasion's place picked on the map is kept as two decimal
+// degrees, both or neither, inside the Earth's range; its guests receive the
+// one map link the phone builds too (`MapPin.mapLink`).
+test('a picked place: both coordinates or neither, inside the range', () => {
+  assert.deepEqual(cleanEventPin(' 15.369445 ', '44.191006'), {
+    latitude: '15.369445',
+    longitude: '44.191006',
+  });
+  assert.deepEqual(cleanEventPin(null, null), { latitude: null, longitude: null });
+  assert.deepEqual(cleanEventPin('', ' '), { latitude: null, longitude: null });
+  const refused = (latitude: string | null, longitude: string | null) => {
+    try {
+      cleanEventPin(latitude, longitude);
+      return null;
+    } catch (error) {
+      assert.ok(error instanceof PlanEventRuleViolation);
+      return error.code;
+    }
+  };
+  assert.equal(refused('15.3', null), 'EVENT_PIN_INVALID');
+  assert.equal(refused(null, '44.2'), 'EVENT_PIN_INVALID');
+  assert.equal(refused('90.5', '44.2'), 'EVENT_PIN_INVALID');
+  assert.equal(refused('15.3', '-180.01'), 'EVENT_PIN_INVALID');
+  assert.equal(refused('15,3', '44.2'), 'EVENT_PIN_INVALID');
+  assert.equal(refused('1e1', '44.2'), 'EVENT_PIN_INVALID');
+  assert.equal(refused('-90', '180'), null);
+});
+
+test('the guests receive the picked place\'s link, else the pasted one', () => {
+  assert.equal(pinDegrees('15.3694450'), '15.369445');
+  assert.equal(pinDegrees(44.2), '44.2');
+  assert.equal(pinDegrees('-0.0000001'), '0');
+  assert.equal(
+    guestMapLink({ latitude: '15.3694450', longitude: '44.1910060', mapUrl: 'https://maps.app.goo.gl/x' }),
+    'https://www.google.com/maps/search/?api=1&query=15.369445,44.191006',
+  );
+  assert.equal(
+    guestMapLink({ latitude: null, longitude: null, mapUrl: 'https://maps.app.goo.gl/x' }),
+    'https://maps.app.goo.gl/x',
+  );
+  assert.equal(guestMapLink({ latitude: null, longitude: null, mapUrl: null }), null);
+});
+
+test('moving the picked place is a change the guests are told of', () => {
+  const told = {
+    date: null,
+    timeSlot: null,
+    exactTime: null,
+    placeLabel: 'قاعة الندى',
+    mapUrl: null,
+    latitude: '15.3542',
+    longitude: '44.2067',
+  };
+  assert.equal(changesWhatGuestsWereTold(told, { ...told }), false);
+  // The database's Decimal reads back with its zeros: no change.
+  assert.equal(
+    changesWhatGuestsWereTold({ ...told, latitude: '15.3542000' }, { ...told }),
+    false,
+  );
+  assert.equal(changesWhatGuestsWereTold(told, { ...told, latitude: '15.36' }), true);
+  assert.equal(
+    changesWhatGuestsWereTold(told, { ...told, latitude: null, longitude: null }),
+    true,
+  );
 });

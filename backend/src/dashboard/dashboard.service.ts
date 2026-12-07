@@ -204,6 +204,8 @@ export class DashboardService {
               : null,
             // D114: the groom's mahr inside his budget, when he chose so.
             budgetIncludesMahr: context.plan.budgetIncludesMahr,
+            // D174-1: the money's horizons turn on the wedding day.
+            weddingDate: context.plan.weddingDate,
             scope: contributorIds
               ? { costIds: contributorIds.costIds, categoryIds: [] }
               : null,
@@ -277,6 +279,7 @@ export class DashboardService {
       total: guestCount,
       confirmed: confirmedGuests,
       pending: pendingGuests,
+      awaitingReply: awaitingReplyGuests,
       declined: declinedGuests,
       incomplete: incompleteGuestsCount,
     } = guestCounters;
@@ -413,8 +416,11 @@ export class DashboardService {
     // unless he counts it inside (D114: finance's figures then hold it).
     const remainingBudgetNumber = decimalOrNull(money?.budget.remaining);
     // D105: «over the budget» is by the expected cost (agreements and the
-    // estimates they have not settled), as in the money tab.
-    const expectedBudgetLeftNumber = decimalOrNull(money?.expected.budgetLeft);
+    // estimates they have not settled), as in the money tab. D170 (MODEL
+    // R4, B11): against the prep budget, the mahr never in it; unknown
+    // (null) while the mahr counts inside and is not agreed yet. The
+    // deprecated `budgetLeft` is read no more.
+    const expectedBudgetLeftNumber = decimalOrNull(money?.expected.prepLeft);
     const location = weddingLocationResponse(
       context.plan.location,
       context.plan.city,
@@ -547,6 +553,7 @@ export class DashboardService {
       guestCount,
       confirmedGuests,
       pendingGuests,
+      awaitingReplyGuests,
       declinedGuests,
       incompleteGuestsCount,
       providerCount,
@@ -632,6 +639,7 @@ export class DashboardService {
         total: guestCount,
         confirmed: confirmedGuests,
         pending: pendingGuests,
+        awaitingReply: awaitingReplyGuests,
         declined: declinedGuests,
         incompleteGuestsCount,
       },

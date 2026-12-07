@@ -1,0 +1,7 @@
+- The copy in sources/ and the last tracked spec (93d662ad^) are byte-identical:
+  db4232f9795b5211532c454f838996af7e50d5aefee13a20d5e3e513539845f4 for both; diff prints nothing; 657 lines each.
+- History of the spec file: added in d9e2191d (2026-09-13, "docs(architecture): requirement traceability matrix and tracked original target"),
+  deleted in 93d662ad (2026-11-01), copy added to docs/closure/sources in 0f3ab43b. No earlier commit holds it:
+  the text git can prove is the one tracked on 2026-09-13, not a copy taken on 2026-08-04.
+- admin-web/scripts/admin-boundaries.mjs:9 pins design sha256 7abc4aec...; it is not the hash of this spec (db4232f9...).
+Reading: option (a) restores a text whose provenance starts 2026-09-13; the appendix should say so in its first line.

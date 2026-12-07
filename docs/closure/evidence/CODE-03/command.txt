@@ -1,0 +1,4 @@
+worktree: <scratchpad>/wt-t7a-2 at 05b3ca83c (detached, prepared by the controller)
+change: change.patch (a comment line, no rule)
+from backend/: node scripts/architecture/r12b-planning-public-contracts-scan.cjs --check
+then: git checkout -- backend/src/tasks/dto/create-task.dto.ts and the same command again

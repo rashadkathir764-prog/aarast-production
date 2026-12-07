@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart b/mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart
+index 50760aff4..46816b24f 100644
+--- a/mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart
++++ b/mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart
+@@ -147,7 +147,7 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
+                 ?.amount,
+           )
+         : null;
+-    final budgetLeft = dashboardAmount(summary.budgetLeftForDisplay);
++    final budgetLeft = dashboardAmount(summary.remainingBudgetForDisplay);
+     // The budget's figures, then what was agreed and paid, and the mahr on
+     // its own line: the money tab's own writer, so the two never differ.
+     // [write] writes each amount, for the screen or for the screen reader.

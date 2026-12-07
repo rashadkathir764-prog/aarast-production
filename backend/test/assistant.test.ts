@@ -231,7 +231,7 @@ function serviceFor(options: {
     canManageProviders: () => true,
   };
   const ports = {
-    guests: { getPlanGuestCounters: async () => ({ total: 0, confirmed: 0, pending: 0, declined: 0, incomplete: 0 }) },
+    guests: { getPlanGuestCounters: async () => ({ total: 0, confirmed: 0, pending: 0, awaitingReply: 0, declined: 0, incomplete: 0 }) },
     tasks: {
       getPlanTaskDashboard: async () => ({ totalTasks: 0, completedTasks: 0, overdueTasks: 0 }),
       listUpcomingTasks: async () => options.openTasks ?? [],
@@ -422,6 +422,8 @@ test('the assistant reads the money the app shows: the budget is the wedding\'s,
       totalBudget: plan.estimatedBudget,
       // D114: the plan's own choice goes to finance with the budget.
       budgetIncludesMahr: false,
+      // D174-1: and its wedding day, for the money's two horizons.
+      weddingDate: null,
       scope: null,
       readerUserId: 'user-1',
       // The bride's mahr is her funding: only the owner's read carries it.
@@ -794,6 +796,11 @@ test('RA-BE-163: no ruling, no legal advice, no borrowing; «تقسيط» gone, 
   assert.match(ASSISTANT_SYSTEM_PROMPT, /لا تنصح بالاقتراض أو السلف أو التمويل أبدًا/);
   assert.doesNotMatch(ASSISTANT_SYSTEM_PROMPT, /تقسيط/);
   assert.match(ASSISTANT_SYSTEM_PROMPT, /لا تكتب كلمة «أقساط»/);
+});
+
+test('D173: the assistant writes every amount whole, never «مليون» or «ألف»', () => {
+  assert.match(ASSISTANT_SYSTEM_PROMPT, /اكتب كل مبلغ كاملًا بأرقامه وفاصل الآلاف، مثل 1,890,000/);
+  assert.match(ASSISTANT_SYSTEM_PROMPT, /ولا تختصره بكلمة «مليون» أو «ألف» ولا برقم عشري مثل 1\.9، ولا تقرّبه/);
 });
 
 test('RA-BE-164: the reader is addressed as who reads, not as whose plan it is', async () => {

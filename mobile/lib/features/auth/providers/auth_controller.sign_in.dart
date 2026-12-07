@@ -206,6 +206,44 @@ mixin _AuthSignIn on _AuthControllerCore {
     return admitted;
   }
 
+  /// The server signed [user] in and the phone keeps their tokens: the
+  /// phone's own steps (the cache's owner, the kept profile) come before
+  /// «داخل». False when a newer operation took over.
+  ///
+  /// NEW-954: a failed step left [user] in memory without its status, the
+  /// page saying «الخلل من عندنا», and the kept tokens entering on the next
+  /// start: a half sign-in. A failed step now undoes the sign-in on the
+  /// phone and with the server (as a sign-out does), then the failure is
+  /// said as before.
+  Future<bool> _bindSignedInUser(
+    SafeUser user,
+    int operation, {
+    bool sessionKept = true,
+  }) async {
+    _user = user;
+    _authRepository.bindClientSession(user.id);
+    try {
+      await _offlineSyncService?.ensureCacheOwner(user.id);
+      if (!_isCurrentSessionOperation(operation)) return false;
+      await _offlineSyncService?.cacheCurrentUser(user);
+    } catch (_) {
+      if (_isCurrentSessionOperation(operation)) {
+        _user = null;
+        _authRepository.bindClientSession(null);
+        if (sessionKept) {
+          try {
+            await _authRepository.logout();
+          } on Object {
+            // Local tokens are cleared before the server is told; the
+            // failure the person reads is the step's, not this.
+          }
+        }
+      }
+      rethrow;
+    }
+    return _isCurrentSessionOperation(operation);
+  }
+
   Future<bool> _enterWithAccountMethod(
     Future<AuthResponse?> Function() authenticate, {
     String? successLocation,
@@ -218,12 +256,7 @@ mixin _AuthSignIn on _AuthControllerCore {
     final completed = await _submit(() async {
       final response = await authenticate();
       if (response == null || !_isCurrentSessionOperation(operation)) return;
-      _user = response.user;
-      _authRepository.bindClientSession(response.user.id);
-      await _offlineSyncService?.ensureCacheOwner(response.user.id);
-      if (!_isCurrentSessionOperation(operation)) return;
-      await _offlineSyncService?.cacheCurrentUser(response.user);
-      if (!_isCurrentSessionOperation(operation)) return;
+      if (!await _bindSignedInUser(response.user, operation)) return;
       _status = AuthStatus.authenticated;
       _accountJustCreated = savesKeptPlan && !response.existingAccount;
       _signUpFoundAccount = false;
@@ -268,12 +301,7 @@ mixin _AuthSignIn on _AuthControllerCore {
         admit: _admitSession,
       );
       if (!_isCurrentSessionOperation(operation)) return;
-      _user = response.user;
-      _authRepository.bindClientSession(response.user.id);
-      await _offlineSyncService?.ensureCacheOwner(response.user.id);
-      if (!_isCurrentSessionOperation(operation)) return;
-      await _offlineSyncService?.cacheCurrentUser(response.user);
-      if (!_isCurrentSessionOperation(operation)) return;
+      if (!await _bindSignedInUser(response.user, operation)) return;
       _status = AuthStatus.authenticated;
       _accountJustCreated = false;
       _signUpFoundAccount = false;
@@ -325,12 +353,7 @@ mixin _AuthSignIn on _AuthControllerCore {
         admit: _admitSession,
       );
       if (!_isCurrentSessionOperation(operation)) return;
-      _user = response.user;
-      _authRepository.bindClientSession(response.user.id);
-      await _offlineSyncService?.ensureCacheOwner(response.user.id);
-      if (!_isCurrentSessionOperation(operation)) return;
-      await _offlineSyncService?.cacheCurrentUser(response.user);
-      if (!_isCurrentSessionOperation(operation)) return;
+      if (!await _bindSignedInUser(response.user, operation)) return;
       _status = AuthStatus.authenticated;
       // A number that already had an account signed in to it (D75).
       // Saved at once only when this new account was made to save the plan
@@ -590,13 +613,13 @@ mixin _AuthSignIn on _AuthControllerCore {
               admit: _admitSession,
             );
       if (!_isCurrentSessionOperation(operation)) return;
-      if (response.user != null) {
-        _user = response.user;
-        _authRepository.bindClientSession(response.user!.id);
-        await _offlineSyncService?.ensureCacheOwner(response.user!.id);
-        if (!_isCurrentSessionOperation(operation)) return;
-        await _offlineSyncService?.cacheCurrentUser(response.user!);
-        if (!_isCurrentSessionOperation(operation)) return;
+      if (response.user case final user?) {
+        final bound = await _bindSignedInUser(
+          user,
+          operation,
+          sessionKept: response.accessToken != null,
+        );
+        if (!bound) return;
       }
       if (response.accessToken != null) {
         _status = AuthStatus.authenticated;
@@ -798,6 +821,7 @@ mixin _AuthSignIn on _AuthControllerCore {
       'ACCOUNT_SIGN_IN_AGAIN' => text.accountConfirmNeeded,
       'ACCOUNT_CONFIRM_MISMATCH' => text.accountConfirmMismatch(gender),
       'AUTH_PROVIDER_UNAVAILABLE' => text.authProviderUnavailable(gender),
+      'OTP_CHANNEL_UNAVAILABLE' => text.otpChannelUnavailable(gender),
       'ACCOUNT_METHOD_ALREADY_LINKED' => text.accountMethodTaken,
       'PHONE_ALREADY_LINKED' => text.phoneAlreadyLinked(gender),
       'ADMIN_ACCOUNT_METHODS_REFUSED' => text.adminAccountMethodsRefused,

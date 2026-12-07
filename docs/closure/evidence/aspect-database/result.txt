@@ -1,0 +1,108 @@
+server_version: 16.14
+== migrate deploy: exit 0
+migrations applied: 156
+== migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema --exit-code: exit 0 (0 = no difference, 2 = difference)
+  No difference detected.
+
+  Loaded Prisma config from prisma.config.ts.
+== migrate diff --from-url <replayed db> --to-schema-datamodel prisma/schema --script --exit-code: exit 0
+  -- This is an empty migration.
+
+  Loaded Prisma config from prisma.config.ts.
+== foreign keys in the replayed database: 131 (CASCADE 58, RESTRICT 30, SET NULL 43)
+foreign keys with no index whose first column is the referencing column: 11
+  "Conversation"(createdByUserId) -> "User" ON DELETE SET NULL
+  "Conversation"(customerSideBlockedById) -> "User" ON DELETE SET NULL
+  "ConversationEvent"(actorUserId) -> "User" ON DELETE SET NULL
+  "ConversationReport"(reporterUserId) -> "User" ON DELETE CASCADE
+  "Guest"(groupId) -> "GuestGroup" ON DELETE SET NULL
+  "PlanInvite"(inviterUserId) -> "User" ON DELETE CASCADE
+  "Provider"(reviewedById) -> "User" ON DELETE SET NULL
+  "QuoteRequest"(cityId) -> "City" ON DELETE SET NULL
+  "QuoteRequest"(serviceId) -> "ProviderService" ON DELETE SET NULL
+  "ReviewReport"(reporterUserId) -> "User" ON DELETE CASCADE
+  "User"(activeWeddingPlanId) -> "WeddingPlan" ON DELETE SET NULL
+foreign keys whose referenced row deletion reaches money or audit tables (CASCADE / SET NULL into them):
+  "Booking"(providerId) -> "Provider" ON DELETE CASCADE
+  "Booking"(quoteOfferId) -> "QuoteOffer" ON DELETE SET NULL
+  "Booking"(quoteRequestId) -> "QuoteRequest" ON DELETE CASCADE
+  "Booking"(requestedByUserId) -> "User" ON DELETE SET NULL
+  "ContributorTenure"(actorUserId) -> "User" ON DELETE SET NULL
+  "ContributorTenure"(sharedMemberId) -> "SharedMember" ON DELETE SET NULL
+  "CostReceipt"(uploadedByUserId) -> "User" ON DELETE SET NULL
+  "LoanRepayment"(fundingSourceId) -> "FundingSource" ON DELETE CASCADE
+  "PaymentSchedule"(weddingCostId) -> "WeddingCost" ON DELETE CASCADE
+  "QuoteOffer"(providerId) -> "Provider" ON DELETE CASCADE
+  "QuoteOffer"(quoteRequestId) -> "QuoteRequest" ON DELETE CASCADE
+  "QuoteRequest"(cityId) -> "City" ON DELETE SET NULL
+  "QuoteRequest"(providerId) -> "Provider" ON DELETE CASCADE
+  "QuoteRequest"(serviceId) -> "ProviderService" ON DELETE SET NULL
+  "QuoteRequest"(userId) -> "User" ON DELETE CASCADE
+  "QuoteRequest"(weddingPlanId) -> "WeddingPlan" ON DELETE SET NULL
+  "WeddingCost"(providerId) -> "Provider" ON DELETE SET NULL
+  "WeddingCost"(quoteOfferId) -> "QuoteOffer" ON DELETE SET NULL
+indexes in the replayed database: 339 (partial 28, on expressions 7)
+CHECK constraints: 73
+user triggers: AccountDeletionReceipt.AccountDeletionReceipt_immutable_delete, AccountDeletionReceipt.AccountDeletionReceipt_immutable_update, AdminAuditLog.AdminAuditLog_append_only, BudgetCategory.BudgetCategory_money_budget_integrity, ContributionEvent.ContributionEvent_append_only, ContributorTenure.ContributorTenure_immutable_identity, CostPayment.CostPayment_append_only, CostPayment.CostPayment_entry_integrity, CostPayment.CostPayment_ledger_integrity, PaymentSchedule.PaymentSchedule_amount_at_write_integrity, PaymentSchedule.PaymentSchedule_cost_status_integrity, PaymentSchedule.PaymentSchedule_ledger_integrity, WeddingCost.WeddingCost_ledger_integrity, WeddingCost.WeddingCost_pending_schedule_integrity, WeddingPlan.WeddingPlan_money_budget_integrity
+money-named numeric columns: AssistantUsageDay.costMicroUsd bigint(64,0); BudgetCategory.allocatedAmount numeric(14,2); BudgetCategory.estimatedAmount numeric(14,2); CostPayment.amount numeric(14,2); FundingSource.amount numeric(14,2); LoanRepayment.amount numeric(14,2); PaymentSchedule.amount numeric(14,2); ProviderPackage.price numeric(14,2); ProviderService.basePrice numeric(14,2); QuoteOffer.amount numeric(14,2); QuoteOfferVersion.amount numeric(14,2); QuoteRequest.budgetMax numeric(14,2); QuoteRequest.budgetMin numeric(14,2); WeddingCost.paidAmount numeric(14,2); WeddingCost.totalAmount numeric(14,2); WeddingPlan.estimatedBudget numeric(14,2)
+float columns: AdministrativeLocality.latitude, AdministrativeLocality.longitude, District.latitude, District.longitude, Governorate.latitude, Governorate.longitude
+== writes tried (one transaction, rolled back): refused = the database stops it; ACCEPTED = nothing in the database stops it
+   [CORRECTION 2026-11-30: this section is superseded by result-v2.txt. In version 1 an ACCEPTED line only means no immediate constraint objected: the 8 deferred constraint triggers never ran, because the transaction ended in ROLLBACK and RELEASE SAVEPOINT does not run them. The "refused" lines below stay valid, they are immediate constraints.]
+  payment of a negative amount: refused (ERROR: new row for relation "CostPayment" violates check constraint "CostPayment_amount_positive")
+  paid above the total: refused (ERROR: new row for relation "WeddingCost" violates check constraint "WeddingCost_paid_within_total")
+  paid figure that disagrees with its ledger (ledger 400, figure set to 100): ACCEPTED   [CORRECTION 2026-11-30: wrong. Version 1 never reached COMMIT, so the deferred trigger WeddingCost_ledger_integrity did not run. With a real commit: refused at COMMIT, see result-v2.txt]
+  a payment that takes the ledger past the total (ledger 400 + 900 > total 1000), figure untouched: ACCEPTED   [CORRECTION 2026-11-30: wrong. With a real commit: refused at COMMIT by CostPayment_ledger_integrity, see result-v2.txt]
+  funding source of a negative amount: refused (ERROR: new row for relation "FundingSource" violates check constraint "FundingSource_amount_positive")
+  plan in an unsupported currency: refused (ERROR: new row for relation "WeddingPlan" violates check constraint "WeddingPlan_currency_supported")
+  edit a recorded payment: refused (ERROR: CostPayment is append-only)
+  delete a recorded payment: refused (ERROR: CostPayment is append-only)
+  delete a cost that has a payment: refused (update or delete on table "WeddingCost" violates foreign key constraint "CostPayment_weddingCostId_fkey" on table "CostPayment")
+  delete a plan that has money: refused (update or delete on table "WeddingPlan" violates foreign key constraint "BudgetCategory_weddingPlanId_fkey" on table "BudgetCategory")
+  delete a fresh audit row: refused (ERROR: AdminAuditLog is append-only)
+== EXPLAIN with enable_seqscan = off (empty tables: proves which index a plan can use, not timing)
+   verdicts: NO USABLE INDEX = a sequential scan even with it disabled; WHOLE INDEX READ = the index used does not lead with a column the query filters on (PostgreSQL 16 has no skip scan, so the whole index is read); index lookup = the leading column is filtered
+control: payments of one cost [index lookup] <- wedding-costs (CostPayment by weddingCostId)
+  Index Scan using "CostPayment_weddingCostId_paidAt_idx" on "CostPayment"  (cost=0.15..8.17 rows=1 width=40) | Index Cond: ("weddingCostId" = 'x'::text)
+control: costs of one plan [index lookup] <- finance (WeddingCost by weddingPlanId,status)
+  Index Scan using "WeddingCost_weddingPlanId_privateToUserId_idx" on "WeddingCost"  (cost=0.14..8.16 rows=1 width=32) | Index Cond: ("weddingPlanId" = 'x'::text) | Filter: (status = 'OPEN'::"WeddingCostStatus")
+control: contribution dedupe key (NEW-754) [index lookup] <- contribution-history (unique contributorTenureId,dedupeKey)
+  Index Scan using "ContributionEvent_contributorTenureId_section_entityType_action" on "ContributionEvent"  (cost=0.14..8.16 rows=1 width=32) | Index Cond: ("contributorTenureId" = 'x'::text) | Filter: (("dedupeKey")::text = 'k'::text)
+control: what an actor contributed in a plan (relation filters) [index lookup] <- src/modules/collaboration/infrastructure/sharing.repository.ts:388, contributor-scope.repository.ts:15
+  Unique  (cost=24.53..24.53 rows=1 width=32) | ->  Sort  (cost=24.53..24.53 rows=1 width=32) | Sort Key: "ContributionEvent"."entityId" | ->  Nested Loop  (cost=0.44..24.52 rows=1 width=32) | Join Filter: ("ContributionEvent"."contributorTenureId" = "ContributorTenure".id) | ->  Nested Loop  (cost=0.29..16.34 rows=1 width=64) | ->  Index Scan using "ContributorHistoryScope_weddingPlanId_key" on "ContributorHistoryScope"  (cost=0.15..8.17 rows=1 width=32) | Index Cond: ("weddingPlanId" = 'x'::text) | ->  Index Scan using "ContributionEvent_historyScopeId_section_capturedAt_idx" on "ContributionEvent"  (cost=0.14..8.16 rows=1 width=96) | Index Cond: ("historyScopeId" = "ContributorHistoryScope".id) | Filter: (("entityId" IS NOT NULL) AND ("entityType" = 'TASK'::"ContributionEntityType") AND (action = 'CREATED'::"ContributionAction")) | ->  Index Scan using "ContributorTenure_actorUserId_endedAt_joinedAt_idx" on "ContributorTenure"  (cost=0.14..8.16 rows=1 width=32) | Index Cond: ("actorUserId" = 'u'::text)
+FK action: guests of a deleted group (ON DELETE SET NULL) [WHOLE INDEX READ (Guest_weddingPlanId_groupId_idx leads with weddingPlanId)] <- DELETE /api/v1/guest-groups/:id (guests.service.ts:795)
+  Index Only Scan using "Guest_weddingPlanId_groupId_idx" on "Guest"  (cost=0.14..9.58 rows=1 width=4) | Index Cond: ("groupId" = 'x'::text)
+FK action: accounts whose active plan is purged (ON DELETE SET NULL) [NO USABLE INDEX] <- hourly plan purge (plan-deletion-purge.scheduler.ts:16)
+  Seq Scan on "User"  (cost=10000000000.00..10000000011.25 rows=1 width=4) | Filter: ("activeWeddingPlanId" = 'x'::text)
+FK action: requests naming a deleted service (ON DELETE SET NULL) [NO USABLE INDEX] <- a provider deletes a service
+  Seq Scan on "QuoteRequest"  (cost=10000000000.00..10000000011.62 rows=1 width=4) | Filter: ("serviceId" = 'x'::text)
+hourly booking reminders [WHOLE INDEX READ (Booking_providerId_eventDate_status_idx leads with providerId)] <- src/modules/marketplace/infrastructure/marketplace-booking.repository.ts:519 (booking-reminders.scheduler.ts:17, every hour)
+  Sort  (cost=10.55..10.55 rows=1 width=36) | Sort Key: "eventDate", id | ->  Index Scan using "Booking_providerId_eventDate_status_idx" on "Booking"  (cost=0.15..10.54 rows=1 width=36) | Index Cond: (("eventDate" >= now()) AND ("eventDate" <= (now() + '2 days'::interval)) AND (status = 'CONFIRMED'::"BookingStatus"))
+hourly booking auto-complete [WHOLE INDEX READ (Booking_providerId_eventDate_status_idx leads with providerId)] <- src/modules/marketplace/infrastructure/marketplace-booking.repository.ts:325 (bookings.service.ts:662)
+  Index Scan using "Booking_providerId_eventDate_status_idx" on "Booking"  (cost=0.15..10.06 rows=1 width=32) | Index Cond: (("eventDate" < (now() - '2 days'::interval)) AND (status = 'CONFIRMED'::"BookingStatus")) | Filter: (("completedAt" IS NULL) AND ("notHappenedAt" IS NULL))
+daily read-notification retention [WHOLE INDEX READ (Notification_userId_archivedAt_readAt_createdAt_idx leads with userId)] <- src/modules/notifications/infrastructure/notifications-retention.scheduler.ts:16
+  Bitmap Heap Scan on "Notification"  (cost=4.98..15.63 rows=37 width=32) | Recheck Cond: ("readAt" < (now() - '180 days'::interval)) | ->  Bitmap Index Scan on "Notification_userId_archivedAt_readAt_createdAt_idx"  (cost=0.00..4.97 rows=37 width=0) | Index Cond: ("readAt" < (now() - '180 days'::interval))
+otp cleanup [WHOLE INDEX READ (OtpCode_phone_purpose_expiresAt_idx leads with phone)] <- src/modules/identity/infrastructure/auth-cleanup.repository.ts:67
+  Bitmap Heap Scan on "OtpCode"  (cost=7.18..19.18 rows=133 width=32) | Recheck Cond: ("expiresAt" < now()) | ->  Bitmap Index Scan on "OtpCode_phone_purpose_expiresAt_idx"  (cost=0.00..7.15 rows=133 width=0) | Index Cond: ("expiresAt" < now())
+erasure: private costs of an account [WHOLE INDEX READ (WeddingCost_weddingPlanId_privateToUserId_idx leads with weddingPlanId)] <- src/modules/finance/infrastructure/finance-port.service.ts:135,154
+  Index Scan using "WeddingCost_weddingPlanId_privateToUserId_idx" on "WeddingCost"  (cost=0.14..13.35 rows=1 width=32) | Index Cond: ("privateToUserId" = 'x'::text)
+erasure: private tasks of an account [WHOLE INDEX READ (WeddingTask_weddingPlanId_privateToUserId_idx leads with weddingPlanId)] <- src/modules/tasks/infrastructure/tasks-port.service.ts:341
+  Index Scan using "WeddingTask_weddingPlanId_privateToUserId_idx" on "WeddingTask"  (cost=0.14..9.35 rows=1 width=32) | Index Cond: ("privateToUserId" = 'x'::text)
+erasure: invites an account sent [NO USABLE INDEX] <- src/modules/collaboration/infrastructure/collaboration-erasure.service.ts:79
+  Seq Scan on "PlanInvite"  (cost=10000000000.00..10000000012.50 rows=1 width=32) | Filter: ("inviterUserId" = 'x'::text)
+erasure: conversation events by actor [NO USABLE INDEX] <- src/modules/messaging/infrastructure/messaging-erasure.service.ts:82
+  Seq Scan on "ConversationEvent"  (cost=10000000000.00..10000000013.75 rows=2 width=32) | Filter: ("actorUserId" = 'x'::text)
+hourly scan start (CODE-01) [WHOLE INDEX READ (WeddingPlan_ownerUserId_status_idx leads with ownerUserId)] <- src/modules/planning/infrastructure/plan-read.service.ts:78
+  Bitmap Heap Scan on "WeddingPlan"  (cost=11.29..16.63 rows=2 width=32) | Recheck Cond: (status = ANY ('{PLANNING,ARCHIVED}'::"WeddingPlanStatus"[])) | ->  Bitmap Index Scan on "WeddingPlan_ownerUserId_status_idx"  (cost=0.00..11.29 rows=2 width=0) | Index Cond: (status = ANY ('{PLANNING,ARCHIVED}'::"WeddingPlanStatus"[]))
+expired pending offers of a conversation [index lookup] <- src/modules/marketplace/infrastructure/quote-read.service.ts:243
+  Limit  (cost=16.35..16.36 rows=1 width=40) | ->  Sort  (cost=16.35..16.36 rows=1 width=40) | Sort Key: o."validUntil" DESC | ->  Nested Loop  (cost=0.29..16.34 rows=1 width=40) | ->  Index Scan using "QuoteRequest_conversationId_createdAt_idx" on "QuoteRequest" r  (cost=0.14..8.16 rows=1 width=32) | Index Cond: ("conversationId" = 'x'::text) | ->  Index Scan using "QuoteOffer_quoteRequestId_status_idx" on "QuoteOffer" o  (cost=0.14..8.17 rows=1 width=72) | Index Cond: (("quoteRequestId" = r.id) AND (status = 'PENDING'::"QuoteOfferStatus")) | Filter: ("validUntil" <= now())
+readable bookings of a plan [WHOLE INDEX READ (Booking_providerId_eventDate_status_idx leads with providerId)] <- src/modules/marketplace/infrastructure/quote-read.service.ts:31
+  Nested Loop  (cost=7.29..20.67 rows=1 width=32) | Join Filter: (r.id = b."quoteRequestId") | ->  Index Scan using "QuoteRequest_weddingPlanId_idx" on "QuoteRequest" r  (cost=0.14..8.16 rows=1 width=32) | Index Cond: ("weddingPlanId" = 'x'::text) | ->  Bitmap Heap Scan on "Booking" b  (cost=7.14..12.48 rows=2 width=64) | Recheck Cond: (status = ANY ('{REQUESTED,CONFIRMED}'::"BookingStatus"[])) | ->  Bitmap Index Scan on "Booking_providerId_eventDate_status_idx"  (cost=0.00..7.14 rows=2 width=0) | Index Cond: (status = ANY ('{REQUESTED,CONFIRMED}'::"BookingStatus"[]))
+== timed: DELETE of one guest group (DELETE /api/v1/guest-groups/:id) with 200000 synthetic guests in 200 plans, then the same with an index on Guest(groupId)
+  as built by the migrations, a group of 1000 guests: Trigger for constraint Guest_groupId_fkey on GuestGroup: time=14.138 calls=1 | Trigger for constraint Guest_weddingPlanId_fkey on Guest: time=9.557 calls=1000 | Execution Time: 23.805 ms
+  as built by the migrations, an empty group: Trigger for constraint Guest_groupId_fkey: time=0.215 calls=1 | Execution Time: 0.251 ms
+  as built by the migrations (second run, warm cache), a group of 1000 guests: Trigger for constraint Guest_groupId_fkey on GuestGroup: time=10.955 calls=1 | Trigger for constraint Guest_weddingPlanId_fkey on Guest: time=9.330 calls=1000 | Execution Time: 20.357 ms
+  as built by the migrations (second run, warm cache), an empty group: Trigger for constraint Guest_groupId_fkey: time=0.158 calls=1 | Execution Time: 0.195 ms
+  with a probe index on Guest(groupId), a group of 1000 guests: Trigger for constraint Guest_groupId_fkey on GuestGroup: time=16.493 calls=1 | Trigger for constraint Guest_weddingPlanId_fkey on Guest: time=9.395 calls=1000 | Execution Time: 25.981 ms
+  with a probe index on Guest(groupId), an empty group: Trigger for constraint Guest_groupId_fkey: time=0.061 calls=1 | Execution Time: 0.100 ms
+dropped the throwaway databases aspect7_main and aspect7_shadow
+exit code: 0

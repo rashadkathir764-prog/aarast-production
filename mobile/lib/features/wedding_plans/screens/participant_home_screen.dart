@@ -16,7 +16,7 @@ import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/hijri_date.dart';
 import '../../../core/utils/name_letter.dart';
-import '../../../core/utils/money_formatters.dart' show compactMoneyParts;
+import '../../../core/utils/money_formatters.dart' show fullMoneyParts;
 import '../../../core/utils/plan_day.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
@@ -28,7 +28,6 @@ import '../../account_contexts/account_contexts_api.dart'
         AccountContextPersona,
         AccountContextRole;
 import '../../auth/auth_api.dart' show AuthController;
-import '../../sharing/sharing_api.dart' show participantRoleTag;
 import '../../tasks/tasks_api.dart'
     show TaskTimelineProvider, WeddingTask, taskCategoryIcon, taskWhenLabel;
 import '../../wedding_day/wedding_day_api.dart' show PlanEventsProvider;
@@ -232,10 +231,12 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
     final taskProvider = canTasks
         ? context.watch<TaskTimelineProvider?>()
         : null;
+    // The reader's own tasks; a partner is sent all the plan's.
     final tasks = [
       for (final task in taskProvider?.tasks ?? const <WeddingTask>[])
         if (task.weddingPlanId == widget.weddingPlanId &&
-            task.status != 'CANCELLED')
+            task.status != 'CANCELLED' &&
+            task.isParticipantOwnFor(user?.id))
           task,
     ];
     final open = tasks.where((task) => !task.isDone).toList()..sort(_byDue);
@@ -270,12 +271,13 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
         // B5: the role is said to the participant as who they are. D112
         // (Q-21): the plan's owner reading it in the memories is told the
         // plan's state instead («أنت مشارك» was said to them).
+        // NEW-963: the membership's one name, from the path, as the path
+        // choice, «خططك» and «حسابي» say it («أنت شريك» stood here). It
+        // needs no summary, so a viewer is never told a default first
+        // (NEW-966).
         roleTag: selected.isOwnerMemory
             ? 'في الذكريات'
-            : participantRoleTag(
-                role,
-                feminine: context.journeyProfile.feminine,
-              ),
+            : selected.memberYou(feminine: context.journeyProfile.feminine),
         voice: voice,
         unread: summary?.unreadNotificationsCount ?? 0,
         // As the owner's home: the bell's dot is the summary's count, so the
@@ -500,8 +502,8 @@ class _ParticipantHomeScreenState extends State<ParticipantHomeScreen> {
                 subtitle: unpaid == null
                     ? context.say('افتح المال', 'افتحي المال')
                     : hidden
-                    ? 'المتبقي للدفع ••••'
-                    : 'المتبقي للدفع ${compactMoneyParts(unpaid, currencyCode: summary.currency).plainText}',
+                    ? 'المتبقي للدفع $journeyHiddenAmount'
+                    : 'المتبقي للدفع ${fullMoneyParts(unpaid, currencyCode: summary.currency).plainText}',
                 trailing: const Icon(
                   LucideIcons.chevronLeft,
                   size: AarastV3Icon.md,

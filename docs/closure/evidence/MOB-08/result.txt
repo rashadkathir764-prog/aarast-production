@@ -1,0 +1,6 @@
+date 2026-11-30; base 05b3ca83c; fix commit c15095df4 (not an ancestor of a3e6fe82d)
+point 1, passes now: batch run (evidence/MOB-03) "00:07 +146: All tests passed!"; the file alone at 05b3ca83c: "00:00 +5: All tests passed!"
+point 2, route (b): at c15095df4^ with the test from c15095df4: "00:00 +4 -1: Some tests failed."
+  failing: "a change of a row whose older change waits goes after it [E]" (a test-level failure, not a compile failure)
+point 3: that test is the defect's own case (a newer edit must not be overwritten by an older queued edit of the same row).
+not run: the 503-then-edit path on a device

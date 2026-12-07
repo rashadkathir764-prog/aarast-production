@@ -1,0 +1,2 @@
+cd backend && node --test -r ts-node/register test/supported-currency.test.ts
+(كل أمر شُغّل على حدة بهذه الصيغة؛ والنتائج ملخصة في result.txt)

@@ -1,0 +1,5 @@
+Route (a), in the throwaway worktree wt-r6a at 05b3ca83c (cwd mobile/):
+sed -i 's/            !_accountWaitOver) {/            !_accountWaitOver \&\& false) {/' lib/core/push/push_lifecycle_bridge.dart   (no wait for the contexts: the old behaviour; see change.patch)
+flutter test test/core/push/push_lifecycle_bridge_test.dart
+git checkout -- lib
+flutter test test/core/push/push_lifecycle_bridge_test.dart

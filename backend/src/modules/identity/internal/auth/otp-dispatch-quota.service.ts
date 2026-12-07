@@ -22,10 +22,32 @@ import type { OtpCapacity } from '../../public/otp-capacity.port';
 import {
   consumeOtpDispatchQuotaAttempt,
   readOtpDispatchQuotaCount,
+  refundOtpDispatchQuota,
+  type OtpQuotaCharge,
   type OtpQuotaPolicy,
 } from '../../infrastructure/otp-dispatch-quota.repository';
 
 export const OTP_DISPATCH_NOW = Symbol('OTP_DISPATCH_NOW');
+
+/**
+ * D160 step 2: what one consume spent, to be given back if the message was
+ * never attempted. It refunds once, however many callers ask: the flag is
+ * set before the first await, so two refunds racing in one process cannot
+ * both pass it.
+ */
+export class OtpQuotaReceipt {
+  private used = false;
+
+  constructor(private readonly giveBack: () => Promise<void>) {}
+
+  /** True when this call gave the counts back; false if one already did. */
+  async refund(): Promise<boolean> {
+    if (this.used) return false;
+    this.used = true;
+    await this.giveBack();
+    return true;
+  }
+}
 
 /** The app-wide rolling-day quota every code counts against. */
 const GLOBAL_SCOPE = 'GLOBAL_DAY';
@@ -131,10 +153,15 @@ export class OtpDispatchQuotaService {
     phone: string,
     context: OtpDispatchContext = {},
     audience: OtpDispatchAudience = 'PUBLIC',
-  ): Promise<void> {
-    return this.consumePolicies(
+  ): Promise<OtpQuotaReceipt> {
+    const charges = await this.consumePolicies(
       this.policies(phone, context.ip, context.device, audience),
     );
+    return new OtpQuotaReceipt(() => this.refundCharges(charges));
+  }
+
+  private refundCharges(charges: readonly OtpQuotaCharge[]): Promise<void> {
+    return refundOtpDispatchQuota(this.prisma, charges, this.now());
   }
 
   /**
@@ -145,21 +172,21 @@ export class OtpDispatchQuotaService {
    * is sent), so its answer is the same for a registered address and any
    * other.
    */
-  consumeEmail(email: string, purpose: AccountEmailCodeUse, context: OtpDispatchContext): Promise<void> {
-    return this.consumePolicies([
+  async consumeEmail(email: string, purpose: AccountEmailCodeUse, context: OtpDispatchContext): Promise<void> {
+    await this.consumePolicies([
       ...this.emailRequestPolicies(email, purpose, context),
       this.emailServicePolicy(),
     ]);
   }
 
   /** The request's own allowances, spent whether or not a mail follows. */
-  consumeEmailRequest(email: string, purpose: AccountEmailCodeUse, context: OtpDispatchContext): Promise<void> {
-    return this.consumePolicies(this.emailRequestPolicies(email, purpose, context));
+  async consumeEmailRequest(email: string, purpose: AccountEmailCodeUse, context: OtpDispatchContext): Promise<void> {
+    await this.consumePolicies(this.emailRequestPolicies(email, purpose, context));
   }
 
   /** The service's day of mail, spent only by a mail that is sent. */
-  consumeEmailSend(): Promise<void> {
-    return this.consumePolicies([this.emailServicePolicy()]);
+  async consumeEmailSend(): Promise<void> {
+    await this.consumePolicies([this.emailServicePolicy()]);
   }
 
   /**
@@ -235,16 +262,15 @@ export class OtpDispatchQuotaService {
     };
   }
 
-  private async consumePolicies(policies: OtpQuotaPolicy[]): Promise<void> {
+  private async consumePolicies(policies: OtpQuotaPolicy[]): Promise<OtpQuotaCharge[]> {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
-        await consumeOtpDispatchQuotaAttempt(
+        return await consumeOtpDispatchQuotaAttempt(
           this.prisma,
           policies,
           this.now,
           OtpDispatchQuotaService.subjectHash,
         );
-        return;
       } catch (error) {
         if (error instanceof HttpException) throw error;
         if (
@@ -257,6 +283,7 @@ export class OtpDispatchQuotaService {
         throw otpDeliveryUnavailableError();
       }
     }
+    throw otpDeliveryUnavailableError();
   }
 
   /**

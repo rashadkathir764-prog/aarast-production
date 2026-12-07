@@ -1,0 +1,77 @@
+base=03d281141 (= cf2a6fd82^) tests-from=cf2a6fd82
+cmd: TS_NODE_TRANSPILE_ONLY=true npx vitest run src/layout/useQueueCounts.test.ts src/features/dashboard/DashboardPage.test.tsx
+
+ RUN  v4.1.12 C:/Users/Rashad/AppData/Local/Temp/claude/8550c2c4edfde575/2054ecdc-bc30-4e3f-8bac-4553ec54de6b/scratchpad/wt-r7b/admin-web
+
+ ❯ src/layout/useQueueCounts.test.ts (2 tests | 2 failed) 110ms
+     × counts the open chat reports and the reported assistant answers together 79ms
+     × hides the count it cannot read whole 29ms
+ ❯ src/features/dashboard/DashboardPage.test.tsx (7 tests | 1 failed) 276ms
+     × holds every open item past a hundred, the oldest included 114ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/layout/useQueueCounts.test.ts > useQueueCounts > counts the open chat reports and the reported assistant answers together
+AssertionError: expected 5 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 5
+
+ ❯ src/layout/useQueueCounts.test.ts:38:34
+     36|     // claims); the assistant answers wait in «البلاغات». This said 5,…
+     37|     // defect itself.
+     38|     expect(result.current.inbox).toBe(2);
+       |                                  ^
+     39|     expect(getAssistantReports).toHaveBeenCalledWith({ status: 'OPEN',…
+     40|     expect(getStats).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/layout/useQueueCounts.test.ts > useQueueCounts > hides the count it cannot read whole
+AssertionError: expected undefined to be 2 // Object.is equality
+
+- Expected:
+2
+
++ Received:
+undefined
+
+ ❯ src/layout/useQueueCounts.test.ts:52:34
+     50|     expect(result.current.reports).toBeUndefined();
+     51|     // The inbox does not hold the assistant answers, so it still read…
+     52|     expect(result.current.inbox).toBe(2);
+       |                                  ^
+     53|   });
+     54| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/features/dashboard/DashboardPage.test.tsx > DashboardPage (n01 الصندوق) > holds every open item past a hundred, the oldest included
+AssertionError: expected [ …(100) ] to have a length of 130 but got 100
+
+- Expected
++ Received
+
+- 130
++ 100
+
+ ❯ src/features/dashboard/DashboardPage.test.tsx:149:18
+    147|     const table = await screen.findByRole('table', { name: 'بنود الصند…
+    148|     const rows = within(table).getAllByRole('row').slice(1);
+    149|     expect(rows).toHaveLength(130);
+       |                  ^
+    150|     expect(rows[0]).toHaveTextContent('قديم');
+    151|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 6 passed (9)
+   Start at  09:07:50
+   Duration  1.63s (transform 204ms, setup 356ms, import 295ms, tests 386ms, environment 1.74s)
+
+rc=1

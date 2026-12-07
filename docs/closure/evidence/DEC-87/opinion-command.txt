@@ -1,0 +1,6 @@
+# DEC-87, independent opinion: the periods the decision did not match against the code, and what the page says stays after a member's account is deleted. Read-only reads of 05b3ca83c, 2026-11-30. The backups' 90 days live in the hosting setup and were not checked.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-87/opinion-command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-87/opinion-result.txt
+C=05b3ca83c
+git grep -n "READ_NOTIFICATION_RETENTION_DAYS = \|CHAT_MESSAGE_RETENTION_YEARS = \|FAILED_RETENTION_DAYS = \|ERASED_ACCOUNT_LIST_DAYS = \|EXPIRED_INVITE_RETENTION_DAYS = \|ADMIN_AUDIT_RETENTION_YEARS = " $C -- backend/src
+git show $C:deploy/public-site/privacy.html | grep -n '' | sed -n '145,151p;160,164p;194,196p'
+git show $C:docs/project/DECISIONS.md | grep -n "^| D124 " | cut -c1-12

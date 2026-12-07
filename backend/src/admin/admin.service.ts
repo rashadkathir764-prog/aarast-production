@@ -98,6 +98,8 @@ import {
 } from './admin-success-report';
 import { groupPrices } from '../modules/marketplace/public/market-prices';
 import { AdminListedProviderDto } from './dto/admin-listed-provider.dto';
+import type { AdminProviderCategoryDto } from './dto/admin-provider-category.dto';
+import { AdminProviderListing } from './admin-provider-listing';
 import { AdminServiceDto, AdminServiceQueryDto } from './dto/admin-service.dto';
 import { AdminConversationReportQueryDto, AdminConversationReportStatusDto } from './dto/admin-conversation-report.dto';
 import { authorizeAdminUserStatusChange } from './admin-user-status';
@@ -143,8 +145,10 @@ export class AdminService {
     this.portfolio = new AdminPortfolioReview({ prisma, owners, notifications });
     this.profileChanges = new AdminProfileChangeReview({ prisma, owners, notifications });
     this.userDetails = new AdminUserDetails({ prisma, owners });
+    this.listing = new AdminProviderListing({ prisma, owners, notifications });
   }
 
+  private readonly listing: AdminProviderListing;
   private readonly portfolio: AdminPortfolioReview;
   private readonly profileChanges: AdminProfileChangeReview;
   private readonly userDetails: AdminUserDetails;
@@ -752,45 +756,14 @@ export class AdminService {
     );
   }
 
-  /**
-   * Marks (or unmarks) that an admin checked the provider's documents. Only an
-   * ACTIVE listing can be verified; the badge is cleared freely.
-   */
-  async setProviderVerified(
-    currentUser: AuthenticatedUser,
-    id: string,
-    verified: boolean,
-  ) {
-    const provider = await runSerializableTransaction(this.prisma, async (tx) => {
-      const seed = await this.owners.marketplace.findProviderAccount(tx, id);
-      if (!seed) {
-        throw new NotFoundException('Provider not found');
-      }
-      if (seed.userId === currentUser.id) {
-        throw new BadRequestException('Provider owners cannot verify their own listing');
-      }
-      await this.lockProviderReviewUsersInTransaction(tx, currentUser, seed.userId);
-      const current =
-        await this.owners.marketplace.lockProviderForUpdateInTransaction(tx, id);
-      if (!current || current.userId !== seed.userId) {
-        throw new NotFoundException('Provider not found');
-      }
-      if (verified && current.status !== ProviderStatus.ACTIVE) {
-        throw new ConflictException('Only an active provider can be verified');
-      }
-      const before = await this.owners.marketplace.getProvider(tx, id);
-      const updated =
-        await this.owners.marketplace.recordProviderVerificationInTransaction(
-          tx,
-          id,
-          verified
-            ? { verifiedAt: new Date(), verifiedById: currentUser.id }
-            : { verifiedAt: null, verifiedById: null },
-        );
-      recordAdminAuditChange({ verified: Boolean(before?.verifiedAt) }, { verified: updated.verifiedAt !== null });
-      return this.owners.attachProviderDetail(tx, updated);
-    });
-    return toProviderResponse(provider);
+  /** The «موثّق» badge: only an ACTIVE listing is verified (admin-provider-listing.ts). */
+  async setProviderVerified(currentUser: AuthenticatedUser, id: string, verified: boolean) {
+    return this.listing.setVerified(currentUser, id, verified);
+  }
+
+  /** D157: «تغيير القسم» of an approved provider (admin-provider-listing.ts). */
+  async changeProviderCategory(currentUser: AuthenticatedUser, id: string, dto: AdminProviderCategoryDto) {
+    return this.listing.changeCategory(currentUser, id, dto);
   }
 
   async listCategories() {

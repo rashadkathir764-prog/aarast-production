@@ -1,0 +1,31 @@
+== erasure-keeps-others-records
+ℹ tests 7
+ℹ pass 7
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)
+
+== account-deletion
+ℹ tests 19
+ℹ pass 19
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)
+
+== erasure-ports
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)
+
+== private-media-opaque-key
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)

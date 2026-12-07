@@ -18,6 +18,7 @@ import {
   type TimelineSource,
   coverageOf,
   listObligations,
+  riyadhDay,
   weddingDuesByMonth,
 } from './money-timeline-policy';
 
@@ -54,16 +55,41 @@ export interface MoneyPlanCost {
   ownerMoney: boolean;
   estimateCover?: 'WHOLE' | 'PART' | null;
   estimatePart?: Amount | null;
+  /** D171: the mahr's deferred part and its day (the mahr agreement only). */
+  mahrDeferred?: { amount: Amount; dueDate: Date | null } | null;
+  /**
+   * A cancelled agreement counts nowhere but in what the owner's money paid
+   * on it before it was cancelled (MODEL R1, «منها على اتفاق ملغى»).
+   */
+  cancelled?: boolean;
+}
+
+/** A live payment (not reversed) on a live agreement, for «نفس المال؟» (R8). */
+export interface MoneyPlanPayment {
+  id: string;
+  weddingCostId: string;
+  amount: Amount;
+  paidAt: Date;
+  /** D174-6: answered «نفس المال»: this received source paid it. */
+  viaOwnerSourceId: string | null;
+  /** The day either answer was given; null: not asked yet. */
+  duplicateCheckedAt: Date | null;
 }
 
 export interface MoneyPlanSource extends TimelineSource {
   contributorName: string | null;
+  /** When received money arrived (R8 compares it with a payment's day). */
+  receivedAt?: Date | null;
 }
 
 export interface MoneyPlanInput {
   /** The start of today in Riyadh (D11). */
   today: Date;
   zero: Amount;
+  /** D174-1: the plan's wedding day, through the planning contract; null: none set (F7). */
+  weddingDate?: Date | null;
+  /** Live payments, for «نفس المال؟» (R8); missing: none answered or suspected. */
+  payments?: readonly MoneyPlanPayment[];
   /** The wedding budget (C1); null without one. */
   budget: Amount | null;
   /** The owner pays the mahr (the groom's plan): its estimate is his «if». */
@@ -78,8 +104,6 @@ export interface MoneyPlanInput {
   schedules: readonly TimelineSchedule[];
   /** The owner's sources of money; null for a reader who may not see them. */
   sources: readonly MoneyPlanSource[] | null;
-  /** «معك» (D104), from the same sources; null with them. */
-  cash: Amount | null;
 }
 
 /**
@@ -90,8 +114,16 @@ export interface MoneyPlanBudget {
   total: Amount | null;
   /** D114: the mahr counts against the budget (only where the owner pays it). */
   includesMahr: boolean;
+  /**
+   * D170 (MODEL R4): «ميزانية التجهيزات», never with the mahr. With the mahr
+   * inside the entered budget and no mahr agreed yet it is not known (null,
+   * «تُعرف بعد تحديد المهر»), never read as if the mahr were 0.
+   */
+  prepBudget: Amount | null;
+  /** «ميزانية الزواج»: the prep budget and the mahr; null while either is unknown. */
+  marriageBudget: Amount | null;
   allocated: Amount;
-  /** The budget less the allocations (and the mahr's expected cost, D114). */
+  /** «غير موزّع» (R5): the prep budget less the allocations; null while it is unknown. */
   unallocated: Amount | null;
   confirmedCost: Amount;
   paid: Amount;
@@ -110,18 +142,61 @@ export interface MoneyPlan {
   mahr: ExpectedTotals;
   budget: MoneyPlanBudget;
   /**
-   * The budget less the wedding items' expected cost, and the mahr's when
-   * it counts inside the budget (D114); null without one.
+   * Kept for apps before contract 2: the budget less the wedding items'
+   * expected cost, and the mahr's when it counts inside the budget (D114);
+   * null without one. `prepLeft` is the figure (D170).
    */
   budgetLeft: Amount | null;
-  outstanding: { total: Amount; owner: Amount; ownerMahr: Amount; others: Amount };
+  /** «تحت الميزانية بـ / فوقها بـ» (R4): the prep budget less the prep's expected cost. */
+  prepLeft: Amount | null;
+  outstanding: {
+    total: Amount;
+    /** «كل ما عليك»: his agreements' rest, the whole mahr with it. */
+    owner: Amount;
+    ownerMahr: Amount;
+    /** «عليك حتى العرس» (R2). */
+    ownerByWedding: Amount;
+    /** «عليك بعد العرس»: the rest of `owner`. */
+    ownerAfterWedding: Amount;
+    others: Amount;
+  };
   obligations: Obligation[];
   dues: DuesByMonth;
-  /** Null for anyone but the owner, and before any source is recorded. */
+  /**
+   * Null for anyone but the owner; and with no source recorded, while
+   * something is on him or nothing is recorded at all (MODEL R3).
+   */
   coverage: Coverage | null;
-  /** The estimates still expected that are his «if» (D103). */
+  /** X: the wedding items' estimates still expected, his «if» (R3). */
   estimateLeft: Amount;
   family: Contributor[] | null;
+  /** Every live agreement, the mahr's included (D59). */
+  costs: {
+    total: Amount;
+    paid: Amount;
+    /** «دفعت أنت»: his money, and payments answered «نفس المال» (R8). */
+    paidByOwner: Amount;
+    /** «دفع عنك غيرك». */
+    paidByOthers: Amount;
+    /** «منها على اتفاق ملغى» (R1). */
+    paidOnCancelled: Amount;
+    /** Each agreement's rest, never below zero. */
+    outstanding: Amount;
+    count: number;
+  };
+  /** The owner's money (R1, R2, R7); null for a reader who may not see the sources. */
+  funds: {
+    /** «معك» (D104): never below zero. */
+    cash: Amount;
+    /** «سجّلت دفعات أكثر مما وصلك بـ». */
+    unrecordedSpend: Amount;
+    /** «سُلف تردّها»: planned repayments and what has no plan yet. */
+    loanDebt: Amount;
+    /** «بلا مواعيد سداد», loan by loan. */
+    loanUnplanned: Array<{ sourceId: string; amount: Amount }>;
+  } | null;
+  /** «قد يكون مكررًا» (R8): asked once, until answered. */
+  duplicateSuspects: Array<{ sourceId: string; paymentId: string; amount: Amount }>;
 }
 
 export function composeMoneyPlan(input: MoneyPlanInput): MoneyPlan {
@@ -129,8 +204,11 @@ export function composeMoneyPlan(input: MoneyPlanInput): MoneyPlan {
   const mahrItemIds = new Set(
     input.items.filter((item) => item.kind === 'MAHR').map((item) => item.id),
   );
+  // A cancelled agreement counts nowhere but in what was paid on it (R1).
+  const liveCosts = input.costs.filter((cost) => cost.cancelled !== true);
+  const cancelledCosts = input.costs.filter((cost) => cost.cancelled === true);
   const costsByItem = new Map<string, MoneyPlanCost[]>();
-  for (const cost of input.costs) {
+  for (const cost of liveCosts) {
     costsByItem.set(cost.budgetCategoryId, [
       ...(costsByItem.get(cost.budgetCategoryId) ?? []),
       cost,
@@ -145,7 +223,7 @@ export function composeMoneyPlan(input: MoneyPlanInput): MoneyPlan {
   // A cost whose item this reader does not see (a contributor's own cost in
   // the owner's item) counts as agreed.
   const shown = new Set(input.items.map((item) => item.id));
-  const outside = input.costs
+  const outside = liveCosts
     .filter((cost) => !shown.has(cost.budgetCategoryId))
     .map((cost) =>
       expectedItem(
@@ -161,7 +239,7 @@ export function composeMoneyPlan(input: MoneyPlanInput): MoneyPlan {
   const wedding = sumExpected([...ofKind('WEDDING'), ...outside], zero);
   const mahr = sumExpected(ofKind('MAHR'), zero);
 
-  const timelineCosts: TimelineCost[] = input.costs.map((cost) => ({
+  const timelineCosts: TimelineCost[] = liveCosts.map((cost) => ({
     id: cost.id,
     budgetCategoryId: cost.budgetCategoryId,
     title: cost.title,
@@ -171,6 +249,7 @@ export function composeMoneyPlan(input: MoneyPlanInput): MoneyPlan {
     payerName: cost.payerName,
     ownerMoney: cost.ownerMoney,
     mahr: mahrItemIds.has(cost.budgetCategoryId),
+    mahrDeferred: cost.mahrDeferred ?? null,
   }));
   const obligations = listObligations({
     costs: timelineCosts,
@@ -178,7 +257,26 @@ export function composeMoneyPlan(input: MoneyPlanInput): MoneyPlan {
     sources: input.sources,
     today: input.today,
     zero,
+    weddingDate: input.weddingDate ?? null,
   });
+  // R8 (D174-6): a payment someone else made for him that he answered «نفس
+  // المال»: the money passed through his hands, so the payment is his.
+  const liveById = new Map(timelineCosts.map((cost) => [cost.id, cost]));
+  const payments = (input.payments ?? []).filter((payment) =>
+    liveById.has(payment.weddingCostId),
+  );
+  const throughOwner = new Map<string, Amount>();
+  for (const payment of payments) {
+    const cost = liveById.get(payment.weddingCostId) as TimelineCost;
+    if (payment.viaOwnerSourceId === null || cost.ownerMoney) continue;
+    throughOwner.set(cost.id, (throughOwner.get(cost.id) ?? zero).plus(payment.amount));
+  }
+  const paidByOwnerOf = (rows: readonly TimelineCost[]) =>
+    rows.reduce(
+      (sum, cost) =>
+        sum.plus(cost.ownerMoney ? cost.paid : (throughOwner.get(cost.id) ?? zero)),
+      zero,
+    );
   const owed = (rows: readonly TimelineCost[]) =>
     rows.reduce((sum, cost) => {
       const left = cost.totalAmount.minus(cost.paid);
@@ -192,20 +290,41 @@ export function composeMoneyPlan(input: MoneyPlanInput): MoneyPlan {
     rows.reduce((sum, cost) => sum.plus(of(cost)), zero);
   const budgetCost = sumOf(inBudget, (cost) => cost.totalAmount);
   const budgetPaid = sumOf(inBudget, (cost) => cost.paid);
-  const budgetPaidByOwner = sumOf(
-    inBudget.filter((cost) => cost.ownerMoney),
-    (cost) => cost.paid,
-  );
+  const budgetPaidByOwner = paidByOwnerOf(inBudget);
   const allocated = input.items.reduce(
     (sum, item) => sum.plus(item.allocatedAmount ?? zero),
     zero,
   );
   const mahrTaken = includesMahr ? mahr.expected : zero;
+  // D170 (MODEL R4): the prep budget never holds the mahr; while the mahr is
+  // inside the entered budget and not agreed yet, it is not known.
+  const mahrAgreements = timelineCosts.filter((cost) => cost.mahr);
+  const mahrTotal =
+    mahrAgreements.length > 0 ? sumOf(mahrAgreements, (cost) => cost.totalAmount) : null;
+  const entered = input.budget;
+  const prepBudget =
+    entered === null
+      ? null
+      : !includesMahr
+        ? entered
+        : mahrTotal !== null
+          ? entered.minus(mahrTotal)
+          : null;
+  const marriageBudget =
+    entered === null
+      ? null
+      : !input.mahrPays || includesMahr
+        ? entered
+        : mahrTotal !== null
+          ? entered.plus(mahrTotal)
+          : null;
   const budget: MoneyPlanBudget = {
     total: input.budget,
     includesMahr,
+    prepBudget,
+    marriageBudget,
     allocated,
-    unallocated: input.budget?.minus(allocated).minus(mahrTaken) ?? null,
+    unallocated: prepBudget?.minus(allocated) ?? null,
     confirmedCost: budgetCost,
     paid: budgetPaid,
     paidByOwner: budgetPaidByOwner,
@@ -214,37 +333,87 @@ export function composeMoneyPlan(input: MoneyPlanInput): MoneyPlan {
     count: timelineCosts.filter((cost) => !cost.mahr).length,
     remaining: input.budget?.minus(budgetCost) ?? null,
   };
+
+  // R1: «معك» and what was recorded beyond it; R2, R7: the loans to repay.
+  const sources = input.sources;
+  const received = (sources ?? []).filter((source) => source.status === 'RECEIVED');
+  const loanRepaid = received
+    .filter((source) => source.kind === 'LOAN')
+    .flatMap((source) => source.repayments)
+    .filter((repayment) => repayment.status === 'PAID')
+    .reduce((sum, repayment) => sum.plus(repayment.amount), zero);
+  const paidByOwner = paidByOwnerOf(timelineCosts);
+  const paidOnCancelled = cancelledCosts
+    .filter((cost) => cost.ownerMoney)
+    .reduce((sum, cost) => sum.plus(cost.paid), zero);
+  const inHand = received
+    .reduce((sum, source) => sum.plus(source.amount), zero)
+    .minus(paidByOwner)
+    .minus(paidOnCancelled)
+    .minus(loanRepaid);
+  const loanLines = obligations.filter((line) => line.fundingSourceId !== null);
+  const funds = sources
+    ? {
+        cash: inHand.gt(0) ? inHand : zero,
+        unrecordedSpend: inHand.lt(0) ? inHand.negated() : zero,
+        loanDebt: loanLines.reduce((sum, line) => sum.plus(line.amount), zero),
+        loanUnplanned: loanLines
+          .filter((line) => line.kind === 'LOAN_UNPLANNED')
+          .map((line) => ({ sourceId: line.fundingSourceId as string, amount: line.amount })),
+      }
+    : null;
+
+  // X: what is still only estimated on the wedding items (R3).
+  const estimateLeft = wedding.estimateLeft;
+  // MODEL R3: no verdict without a source while something is on him, nor
+  // when nothing is recorded at all; with nothing on him, «لا شيء عليك».
+  const owesSomething = obligations.some((line) => line.ownerMoney);
   const coverage =
-    input.sources && input.sources.length > 0 && input.cash
+    funds && sources && (sources.length > 0 || (liveCosts.length > 0 && !owesSomething))
       ? coverageOf({
-          cash: input.cash,
+          cash: funds.cash,
           obligations,
-          sources: input.sources,
+          sources,
           today: input.today,
+          weddingDate: input.weddingDate ?? null,
+          estimatesLeft: estimateLeft,
         })
       : null;
+
+  const ownerLines = obligations.filter(
+    (line) => line.ownerMoney && line.fundingSourceId === null,
+  );
+  const ownerByWedding = ownerLines
+    .filter((line) => line.horizon === 'BY_WEDDING')
+    .reduce((sum, line) => sum.plus(line.amount), zero);
+  const owner = owed(timelineCosts.filter((cost) => cost.ownerMoney));
+  const allPaid = sumOf(timelineCosts, (cost) => cost.paid);
   return {
     items,
     wedding,
     mahr,
     budget,
     budgetLeft: input.budget?.minus(wedding.expected).minus(mahrTaken) ?? null,
+    prepLeft: prepBudget?.minus(wedding.expected) ?? null,
     outstanding: {
       total: owed(timelineCosts),
-      owner: owed(timelineCosts.filter((cost) => cost.ownerMoney)),
+      owner,
       ownerMahr: owed(timelineCosts.filter((cost) => cost.ownerMoney && cost.mahr)),
+      ownerByWedding,
+      ownerAfterWedding: owner.minus(ownerByWedding),
       others: owed(timelineCosts.filter((cost) => !cost.ownerMoney)),
     },
     obligations,
     dues: weddingDuesByMonth(obligations, zero),
     coverage,
-    // Items not agreed yet are his until an agreement names someone else;
-    // the mahr's when he pays it.
-    estimateLeft: wedding.estimateLeft.plus(input.mahrPays ? mahr.estimateLeft : zero),
-    family: input.sources
+    estimateLeft,
+    family: sources
       ? familyContributions({
-          costs: timelineCosts,
-          sources: input.sources.map((source) => ({
+          costs: timelineCosts.map((cost) => ({
+            ...cost,
+            paidThroughOwner: throughOwner.get(cost.id) ?? null,
+          })),
+          sources: sources.map((source) => ({
             contributorName: source.contributorName,
             sourceName: source.sourceName,
             amount: source.amount,
@@ -254,5 +423,58 @@ export function composeMoneyPlan(input: MoneyPlanInput): MoneyPlan {
           zero,
         })
       : null,
+    costs: {
+      total: sumOf(timelineCosts, (cost) => cost.totalAmount),
+      paid: allPaid,
+      paidByOwner,
+      paidByOthers: allPaid.minus(paidByOwner),
+      paidOnCancelled,
+      outstanding: owed(timelineCosts),
+      count: timelineCosts.length,
+    },
+    funds,
+    duplicateSuspects: sources
+      ? duplicateSuspects(payments, liveById, sources, zero)
+      : [],
   };
+}
+
+const R8_DAYS = 3;
+
+/**
+ * R8 (D174-6): money he recorded as received from the family (support or a
+ * gift) that may be the same money as a payment someone else made for him:
+ * one source and one payment of the same amount, within three days. Matched
+ * by kind, not by name (names are free text). A payment already answered, or
+ * a source another payment was answered with, is not asked about again.
+ */
+function duplicateSuspects(
+  payments: readonly MoneyPlanPayment[],
+  costs: ReadonlyMap<string, TimelineCost>,
+  sources: readonly MoneyPlanSource[],
+  zero: Amount,
+): MoneyPlan['duplicateSuspects'] {
+  const answeredSources = new Set(
+    payments.map((payment) => payment.viaOwnerSourceId).filter((id) => id !== null),
+  );
+  const family = sources.filter(
+    (source) =>
+      source.status === 'RECEIVED' &&
+      (source.kind === 'FAMILY_SUPPORT' || source.kind === 'GIFT') &&
+      source.receivedAt != null &&
+      !answeredSources.has(source.id),
+  );
+  const dayNumber = (moment: Date) => Date.parse(`${riyadhDay(moment)}T00:00:00Z`) / 86_400_000;
+  const out: MoneyPlan['duplicateSuspects'] = [];
+  for (const payment of payments) {
+    if (payment.duplicateCheckedAt !== null || payment.viaOwnerSourceId !== null) continue;
+    if (costs.get(payment.weddingCostId)?.ownerMoney !== false) continue;
+    for (const source of family) {
+      if (!source.amount.eq(payment.amount)) continue;
+      const apart = Math.abs(dayNumber(payment.paidAt) - dayNumber(source.receivedAt as Date));
+      if (apart > R8_DAYS) continue;
+      out.push({ sourceId: source.id, paymentId: payment.id, amount: payment.amount.plus(zero) });
+    }
+  }
+  return out;
 }

@@ -709,9 +709,10 @@ test("money summary uses cost totals and the net append-only ledger exactly once
     },
     weddingCost: {
       findFirst: async () => ({ id: "cost-1" }),
-      // V1 checklist 4.10: the private-cost pre-filter finds none.
+      // V1 checklist 4.10: the private-cost pre-filter finds none; no
+      // agreement was cancelled (D174, MODEL R1).
       findMany: async ({ where }: any) =>
-        where?.privateToUserId
+        where?.privateToUserId || where?.status === "CANCELLED"
           ? []
           : [
               {

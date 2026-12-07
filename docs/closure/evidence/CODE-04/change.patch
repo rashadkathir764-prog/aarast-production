@@ -1,0 +1,14 @@
+diff --git a/backend/src/modules/finance/infrastructure/money-picture.ts b/backend/src/modules/finance/infrastructure/money-picture.ts
+index 76355cbad..aaa9642e7 100644
+--- a/backend/src/modules/finance/infrastructure/money-picture.ts
++++ b/backend/src/modules/finance/infrastructure/money-picture.ts
+@@ -182,7 +182,8 @@ export async function readMoneyPicture(
+     cash: fundingTotals ? new Prisma.Decimal(fundingTotals.availableCash) : null,
+   });
+   // CODE-04: the home's window, the seventh day whole (shared-kernel/time).
+-  const dueSoonEnd = paymentDueSoonEnd(today);
++  const dueSoonEnd = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
++  void paymentDueSoonEnd;
+   const pendingSchedules = schedules.filter(
+     (schedule) => schedule.status === PaymentScheduleStatus.PENDING,
+   );

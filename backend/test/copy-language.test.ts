@@ -5,6 +5,8 @@ import { test } from "node:test";
 import { PUSH_COPY } from "../src/shared-kernel/copy/push.ar";
 import { NEXT_STEP_COPY } from "../src/shared-kernel/copy/next-steps.ar";
 import { MONEY_WARNING_COPY } from "../src/shared-kernel/copy/money-warnings.ar";
+import { MONEY_RULE_COPY } from "../src/shared-kernel/copy/money-rules.ar";
+import { OWN_CALENDAR_COPY } from "../src/shared-kernel/copy/own-calendar.ar";
 import {
   ACCOUNT_EMAIL_CODE_USES,
   SIGN_IN_COPY,
@@ -35,8 +37,16 @@ const BANNED = [
  * word of the home's summary (the next steps, the setup chain, the money
  * warnings) moved to `next-steps.ar.ts` and `money-warnings.ar.ts`.
  * 954 to 953 on 2026-11-28: the plan's guest limit moved to `guests.ar.ts`.
+ * 953 to 952 on 2026-12-05 (D174 B1): six of the mahr's words moved to
+ * `money-rules.ar.ts`; the pure finance domain, which imports nothing, keeps
+ * the five refusals the deferred mahr and «نفس المال؟» added.
+ * 952 to 951 on 2026-12-06: the agreement's «changed before the delete»
+ * refusal moved to `money-rules.ar.ts`.
+ * 951 to 950 on 2026-12-06 (MONEY-09): the pure domain's refusal of a
+ * payment dated after today added one; the two «payment date changed
+ * elsewhere» refusals moved to `money-rules.ar.ts`.
  */
-const LITERALS_LEFT = 953;
+const LITERALS_LEFT = 950;
 
 /**
  * A sample argument for each kind a catalog line takes: a day's words, and
@@ -84,6 +94,8 @@ function catalogWords(): Array<[string, string]> {
   const words: Array<[string, string]> = [
     ...wordsOf("next", NEXT_STEP_COPY),
     ...wordsOf("moneyWarning", MONEY_WARNING_COPY),
+    ...wordsOf("moneyRule", MONEY_RULE_COPY),
+    ...wordsOf("ownCalendar", OWN_CALENDAR_COPY),
     ...signInWords(),
   ];
   for (const [key, value] of Object.entries(PUSH_COPY)) {

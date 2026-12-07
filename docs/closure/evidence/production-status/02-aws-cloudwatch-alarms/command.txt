@@ -1,0 +1,3 @@
+# Run 2026-11-29 ~22:35Z (UTC), PowerShell tool, read-only.
+# The aws-mcp server failed to connect this session (CONNECT_TIMEOUT), so the aws CLI was tried.
+aws cloudwatch describe-alarms --region eu-central-1 --query "MetricAlarms[].{Name:AlarmName,State:StateValue,Metric:MetricName,Actions:length(AlarmActions),Enabled:ActionsEnabled,Updated:StateUpdatedTimestamp}" --output json

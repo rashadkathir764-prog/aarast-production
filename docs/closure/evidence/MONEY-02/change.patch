@@ -1,0 +1,13 @@
+diff --git a/backend/src/marketplace/quote-offer-acceptance.ts b/backend/src/marketplace/quote-offer-acceptance.ts
+index 74a0cc9ce..d4640c98e 100644
+--- a/backend/src/marketplace/quote-offer-acceptance.ts
++++ b/backend/src/marketplace/quote-offer-acceptance.ts
+@@ -410,7 +410,7 @@ export async function writeAcceptedOfferAgreementInTransaction(
+     // booking fell through): the offer's one agreement comes back, or the
+     // booking would stand confirmed with nothing live in the money.
+     const cost =
+-      existing.status === WeddingCostStatus.CANCELLED
++      existing.status === WeddingCostStatus.CANCELLED && Number.isNaN(0)
+         ? await finance.reopenCostFromAcceptedOffer(tx, existing.id)
+         : existing;
+     return { cost, created: false, currency: null };

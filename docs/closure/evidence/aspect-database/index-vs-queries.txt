@@ -1,0 +1,133 @@
+files scanned: 672
+prisma model calls: 949
+NOT-COVERED: 69
+NOT-COVERED(OR): 9
+covered: 670
+dynamic-arg: 19
+dynamic-where: 155
+no-where: 15
+relation-only: 12
+
+== not covered by the leading column of any index declared in the schema (grouped; candidates for db-probe.js)
+AdminTrustedDevice where OR:expiresAt(range) OR:revokedAt(range)  <- src/modules/identity/infrastructure/auth-cleanup.repository.ts:78 deleteMany
+Booking where createdAt(range) status(eq)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:498 count
+Booking where status(eq) eventDate(range)  <- src/modules/marketplace/infrastructure/marketplace-booking.repository.ts:519 findMany
+Booking where status(eq) eventDate(range) OR:notHappenedAt(eq) OR:notHappenedReason(eq) quoteRequest(object)  <- src/modules/marketplace/infrastructure/provider-read.service.ts:143 findMany
+Booking where status(eq) eventDate(range) completedAt(eq) notHappenedAt(eq)  <- src/modules/marketplace/infrastructure/marketplace-booking.repository.ts:325 findMany
+Booking where status(eq) eventDate(range) quoteRequest(object)  <- src/modules/marketplace/infrastructure/marketplace-erasure.service.ts:150 count
+Booking where status(eq) quoteRequest(object)  <- src/modules/marketplace/infrastructure/quote-read.service.ts:31 findMany; src/modules/marketplace/infrastructure/quote-read.service.ts:157 findMany
+BookingChange where booking(object) requestedByUserId(eq)  <- src/modules/marketplace/infrastructure/marketplace-erasure.service.ts:291 updateMany
+ContributionEvent where contributorTenure(object) entityType(eq) action(eq) entityId(eq)  <- src/modules/collaboration/infrastructure/contributor-scope.repository.ts:60 findMany
+ContributionEvent where historyScope(object) contributorTenure(object) entityId(not) OR:<expr>(dynamic)  <- src/modules/collaboration/infrastructure/contributor-scope.repository.ts:34 findMany
+ContributionEvent where historyScope(object) contributorTenure(object) entityType(eq) action(eq) entityId(not)  <- src/modules/collaboration/infrastructure/contribution-history.repository.ts:171 findMany; src/modules/collaboration/infrastructure/contributor-scope.repository.ts:15 findMany; src/modules/collaboration/infrastructure/sharing.repository.ts:388 findMany
+ContributionEvent where historyScope(object) contributorTenure(object) section(eq) entityType(eq) entityId(eq) action(eq)  <- src/modules/collaboration/infrastructure/sharing.repository.ts:399 findFirst
+ContributorTenure where endedAt(eq) historyScope(object)  <- src/modules/collaboration/infrastructure/collaboration-erasure.service.ts:26 updateMany
+Conversation where createdByUserId(eq)  <- src/modules/messaging/infrastructure/messaging-erasure.service.ts:86 updateMany
+Conversation where customerSideBlockedById(eq)  <- src/modules/messaging/infrastructure/messaging-erasure.service.ts:90 updateMany
+ConversationEvent where actorUserId(eq)  <- src/modules/messaging/infrastructure/messaging-erasure.service.ts:82 updateMany
+ConversationReport where OR:reporterUserId(eq) OR:conversation(object) OR:conversation(object) OR:<expr>(dynamic)  <- src/modules/messaging/infrastructure/messaging-admin.service.ts:44 findMany
+ConversationReport where reporterUserId(eq)  <- src/modules/messaging/infrastructure/messaging-erasure.service.ts:79 deleteMany
+MediaUploadTicket where OR:status(eq) OR:expiresAt(range) OR:status(eq) OR:updatedAt(range) OR:status(eq) OR:consumedAt(eq) OR:verifiedAt(range) OR:status(eq) OR:updatedAt(range) OR:expiresAt(range)  <- src/modules/media/infrastructure/media-upload-ticket.service.ts:456 count
+Notification where OR:<expr>(dynamic) OR:<expr>(dynamic) OR:<expr>(dynamic)  <- src/modules/notifications/infrastructure/notifications-erasure.service.ts:15 findMany
+Notification where createdAt(eq)  <- src/modules/notifications/infrastructure/notifications-admin.service.ts:15 count
+Notification where createdAt(eq) archivedAt(not)  <- src/modules/notifications/infrastructure/notifications-admin.service.ts:19 count
+Notification where createdAt(eq) priority(eq)  <- src/modules/notifications/infrastructure/notifications-admin.service.ts:22 count; src/modules/notifications/infrastructure/notifications-admin.service.ts:25 count
+Notification where createdAt(eq) readAt(eq) archivedAt(eq)  <- src/modules/notifications/infrastructure/notifications-admin.service.ts:16 count
+Notification where readAt(range)  <- src/modules/notifications/infrastructure/notifications-retention.scheduler.ts:16 deleteMany
+OtpCode where expiresAt(range)  <- src/modules/identity/infrastructure/auth-cleanup.repository.ts:67 deleteMany
+OutboxEvent where OR:<expr>(dynamic) OR:<expr>(dynamic)  <- src/platform/outbox/outbox-purge.ts:18 deleteMany
+OutboxEvent where OR:status(eq) OR:processedAt(range) OR:status(eq) OR:updatedAt(range)  <- src/platform/outbox/outbox-cleanup.scheduler.ts:26 deleteMany
+PaymentSchedule where OR:<clauses>(dynamic)  <- src/modules/finance/infrastructure/finance-port.service.ts:801 findMany
+PlanInvite where OR:inviteeUserId(eq) OR:<expr>(dynamic)  <- src/modules/collaboration/infrastructure/sharing.repository.ts:115 findMany
+PlanInvite where deliveryAttemptedAt(range) OR:inviterUserId(eq) OR:weddingPlanId(eq)  <- src/modules/collaboration/infrastructure/sharing.repository.ts:356 count
+PlanInvite where inviterUserId(eq)  <- src/modules/collaboration/infrastructure/collaboration-erasure.service.ts:79 deleteMany
+Provider where createdAt(eq)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1024 count
+Provider where createdAt(eq) status(eq)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1025 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1028 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1031 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1034 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1037 count
+Provider where phone(eq)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:517 findFirst
+Provider where status(eq)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:207 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:208 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:209 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:210 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:213 count
+Provider where status(eq) resubmittedAt(not)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:214 count
+Provider where status(eq) services(relation)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:501 count
+ProviderReview where createdAt(eq)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1067 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1077 aggregate
+ProviderReview where createdAt(eq) status(eq)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1068 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1071 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1074 count
+ProviderService where createdAt(eq)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1055 count
+ProviderService where createdAt(eq) isActive(eq)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1056 count; src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:1057 count
+ProviderService where isActive(eq) basePrice(not)  <- src/modules/marketplace/infrastructure/market-prices.repository.ts:12 findMany
+PushInstallation where OR:<expr>(dynamic)  <- src/modules/notifications/infrastructure/push-delivery.service.ts:254 deleteMany
+QuoteOffer where quoteRequest(object) status(eq) validUntil(range)  <- src/modules/marketplace/infrastructure/quote-read.service.ts:243 findMany
+QuoteRequest where createdAt(range)  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:497 count
+RefreshToken where scope(eq) createdAt(range)  <- src/modules/identity/infrastructure/identity-admin.service.ts:192 groupBy
+ReviewReport where reporterUserId(eq)  <- src/modules/marketplace/infrastructure/marketplace-erasure.service.ts:202 deleteMany
+User where createdAt(eq)  <- src/modules/identity/infrastructure/identity-admin.service.ts:204 count
+User where createdAt(eq) role(eq)  <- src/modules/identity/infrastructure/identity-admin.service.ts:207 count; src/modules/identity/infrastructure/identity-admin.service.ts:208 count
+User where createdAt(eq) status(eq)  <- src/modules/identity/infrastructure/identity-admin.service.ts:205 count; src/modules/identity/infrastructure/identity-admin.service.ts:206 count
+User where deletionScheduledFor(not)  <- src/modules/identity/infrastructure/data-request.repository.ts:22 findMany
+User where id(not) OR:email(eq) OR:appEmail(eq)  <- src/modules/identity/infrastructure/profile-user.repository.ts:15 findFirst
+User where role(eq) adminRole(eq) status(eq)  <- src/modules/identity/infrastructure/identity-admin.service.ts:64 count
+WeddingCost where privateToUserId(eq)  <- src/modules/finance/infrastructure/finance-port.service.ts:135 findMany; src/modules/finance/infrastructure/finance-port.service.ts:154 deleteMany
+WeddingCost where status(not) privateToUserId(eq) budgetCategory(object)  <- src/modules/finance/infrastructure/finance-port.service.ts:173 groupBy
+WeddingPlan where createdAt(eq)  <- src/modules/planning/infrastructure/plan-read.service.ts:116 count
+WeddingPlan where status(eq)  <- src/modules/planning/infrastructure/plan-read.service.ts:78 findMany
+WeddingTask where privateToUserId(eq)  <- src/modules/tasks/infrastructure/tasks-port.service.ts:341 findMany
+
+== findMany with orderBy whose first sort column follows no index after the where keys (sorted in memory; harmless on per-plan sets)
+Governorate where[] orderBy sortOrder,nameAr  <- src/modules/catalog/infrastructure/administrative-catalog.repository.ts:9
+District where[governorateId] orderBy sortOrder,nameAr  <- src/modules/catalog/infrastructure/administrative-catalog.repository.ts:16
+ContributionEvent where[] orderBy capturedAt,id  <- src/modules/collaboration/infrastructure/contribution-history.repository.ts:218
+SharedMember where[userId] orderBy createdAt  <- src/modules/collaboration/infrastructure/sharing.repository.ts:25
+SharedMember where[weddingPlanId] orderBy createdAt  <- src/modules/collaboration/infrastructure/sharing.repository.ts:31
+SharedMember where[weddingPlanId] orderBy createdAt  <- src/modules/collaboration/infrastructure/sharing.repository.ts:44
+PlanInvite where[] orderBy createdAt  <- src/modules/collaboration/infrastructure/sharing.repository.ts:115
+BudgetCategory where[weddingPlanId] orderBy createdAt,id  <- src/modules/finance/infrastructure/budget-category.repository.ts:29
+BudgetCategory where[weddingPlanId,kind] orderBy createdAt,id  <- src/modules/finance/infrastructure/budget-category.repository.ts:260
+BudgetCategory where[weddingPlanId,kind] orderBy createdAt,id  <- src/modules/finance/infrastructure/budget-item-search.repository.ts:13
+BudgetCategory where[weddingPlanId] orderBy createdAt  <- src/modules/finance/infrastructure/finance-port.service.ts:218
+FundingSource where[weddingPlanId,status] orderBy expectedAt,id  <- src/modules/finance/infrastructure/finance-port.service.ts:770
+FundingSource where[weddingPlanId] orderBy createdAt  <- src/modules/finance/infrastructure/funding-sources.repository.ts:44
+BudgetCategory where[weddingPlanId] orderBy createdAt,id  <- src/modules/finance/infrastructure/money-summary.repository.ts:13
+PaymentSchedule where[] orderBy dueDate,createdAt  <- src/modules/finance/infrastructure/money-summary.repository.ts:64
+Guest where[weddingPlanId] orderBy name,id  <- src/modules/guests/infrastructure/guests-port.service.ts:17
+Guest where[weddingPlanId] orderBy createdAt,id  <- src/modules/guests/infrastructure/guests.repository.ts:24
+GuestEventInvite where[guestId] orderBy createdAt,planEventId  <- src/modules/guests/infrastructure/guests.repository.ts:310
+User where[] orderBy deletionPurgeAttempts,deletionScheduledFor,id  <- src/modules/identity/infrastructure/account-erasure.repository.ts:134
+User where[] orderBy createdAt  <- src/modules/identity/infrastructure/identity-admin.service.ts:134
+AssistantAnswerReport where[] orderBy createdAt,id  <- src/modules/identity/infrastructure/identity-admin.service.ts:220
+ProviderFeaturedPeriod where[startNoticeAt] orderBy startsAt,id  <- src/modules/marketplace/infrastructure/featured-period.repository.ts:261
+Provider where[] orderBy createdAt  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:302
+ProviderClaimRequest where[] orderBy createdAt,id  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:416
+ProviderService where[] orderBy createdAt,id  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:589
+Booking where[] orderBy eventDate,id  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:718
+ProviderReview where[] orderBy createdAt  <- src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:822
+Booking where[] orderBy eventDate,createdAt  <- src/modules/marketplace/infrastructure/marketplace-booking.repository.ts:452
+Booking where[status] orderBy eventDate,id  <- src/modules/marketplace/infrastructure/marketplace-booking.repository.ts:519
+ProviderService where[providerId,isActive] orderBy createdAt,id  <- src/modules/marketplace/infrastructure/marketplace-core.repository.ts:297
+ProviderService where[] orderBy basePrice,createdAt,id  <- src/modules/marketplace/infrastructure/marketplace-core.repository.ts:309
+ProviderPackage where[providerId,isActive] orderBy createdAt  <- src/modules/marketplace/infrastructure/marketplace-core.repository.ts:332
+ProviderReview where[providerId,status] orderBy createdAt  <- src/modules/marketplace/infrastructure/marketplace-core.repository.ts:340
+ProviderReview where[providerId,status] orderBy createdAt,id  <- src/modules/marketplace/infrastructure/marketplace-core.repository.ts:352
+FavoriteProvider where[userId] orderBy createdAt  <- src/modules/marketplace/infrastructure/marketplace-core.repository.ts:391
+QuoteRequest where[weddingPlanId] orderBy createdAt  <- src/modules/marketplace/infrastructure/marketplace-core.repository.ts:404
+QuoteRequest where[] orderBy createdAt  <- src/modules/marketplace/infrastructure/marketplace-core.repository.ts:416
+PortfolioItem where[] orderBy createdAt,providerId,sortOrder,id  <- src/modules/marketplace/infrastructure/portfolio.repository.ts:137
+ProviderService where[providerId] orderBy createdAt  <- src/modules/marketplace/infrastructure/provider-dashboard.repository.ts:166
+ProviderPackage where[providerId] orderBy createdAt  <- src/modules/marketplace/infrastructure/provider-dashboard.repository.ts:204
+QuoteRequest where[providerId] orderBy createdAt  <- src/modules/marketplace/infrastructure/provider-dashboard.repository.ts:224
+ProviderReview where[providerId] orderBy createdAt  <- src/modules/marketplace/infrastructure/provider-dashboard.repository.ts:313
+ProviderProfileChange where[] orderBy createdAt,id  <- src/modules/marketplace/infrastructure/provider-profile-change.repository.ts:101
+Booking where[status] orderBy eventDate,quoteRequestId  <- src/modules/marketplace/infrastructure/provider-read.service.ts:115
+PlanProviderLink where[] orderBy createdAt  <- src/modules/marketplace/infrastructure/provider-read.service.ts:184
+Booking where[status] orderBy eventDate,createdAt,id  <- src/modules/marketplace/infrastructure/quote-read.service.ts:31
+QuoteOffer where[] orderBy createdAt,id  <- src/modules/marketplace/infrastructure/quote-read.service.ts:213
+QuoteOffer where[status] orderBy validUntil,id  <- src/modules/marketplace/infrastructure/quote-read.service.ts:243
+Notification where[] orderBy createdAt,id  <- src/modules/notifications/infrastructure/notifications.repository.ts:57
+Notification where[] orderBy createdAt  <- src/modules/notifications/infrastructure/notifications.repository.ts:226
+PushInstallation where[userId,enabled] orderBy createdAt  <- src/modules/notifications/infrastructure/push-delivery.service.ts:191
+PlanEvent where[weddingPlanId] orderBy createdAt,id  <- src/modules/planning/infrastructure/plan-events.repository.ts:62
+PlanEvent where[weddingPlanId] orderBy createdAt,id  <- src/modules/planning/infrastructure/plan-read.service.ts:124
+WeddingPlan where[ownerUserId] orderBy createdAt  <- src/modules/planning/infrastructure/wedding-plan.repository.ts:74
+WeddingPlan where[] orderBy updatedAt,createdAt  <- src/modules/planning/infrastructure/wedding-plan.repository.ts:85
+WeddingTask where[] orderBy dueDate,createdAt  <- src/modules/tasks/infrastructure/task-work.repository.ts:102
+WeddingTask where[weddingPlanId] orderBy dueDate,createdAt,id  <- src/modules/tasks/infrastructure/tasks-port.service.ts:52
+WeddingTask where[weddingPlanId,status] orderBy dueDate,createdAt  <- src/modules/tasks/infrastructure/tasks-port.service.ts:80
+WeddingTask where[status] orderBy dueDate,createdAt,id  <- src/modules/tasks/infrastructure/tasks-port.service.ts:111
+WeddingTask where[weddingPlanId,status] orderBy dueDate,createdAt  <- src/modules/tasks/infrastructure/tasks-port.service.ts:164
+exit code: 0

@@ -1,0 +1,253 @@
+base=9db553efe (= d5a92c5b7^) tests-from=d5a92c5b7
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/erasure-keeps-others-records.test.ts test/account-deletion.test.ts test/erasure-ports.test.ts
+✖ application account deletion erases only the administrator's application identity (10.5287ms)
+✔ account deletion rolls back when durable media scheduling fails (1.0825ms)
+✔ account deletion clears plan children before plans and deletes the user last (1.253ms)
+✔ account deletion with no owned plans still erases account-level data (0.4257ms)
+✔ a partner's account deletion purges its private costs and tasks in the other plan (V1 4.10) (0.4574ms)
+✔ account deletion without a phone skips OTP cleanup (0.385ms)
+✔ account deletion disconnects live realtime sessions only after commit (0.3613ms)
+✖ RA-BE-178: deleting a provider account keeps its customers' conversations, requests and offers (0.7133ms)
+✔ B-33: a provider with a wedding still to do cannot delete his account, and nothing is erased (0.5413ms)
+✔ B-33: customers with an open request are told «أغلق حسابه» after the purge (0.5762ms)
+✔ Q-22: a member's request in another person's plan passes to that plan's owner, who is told (1.3363ms)
+✔ account deletion refreshes every surviving provider reviewed by the user (0.589ms)
+✔ account deletion retries a deadlock without changing its read-committed media snapshot (30.2267ms)
+✔ D63: the purge erases nothing when the account is NOT_YET (0.3328ms)
+✔ D63: the purge erases nothing when the account is TAKEN_BACK (0.0811ms)
+✔ D63: the purge erases nothing when the account is GONE (0.0535ms)
+✔ D63: after the purge the members of its plans and the providers of its requests are told (1.1579ms)
+✖ RA-BE-178: a member's messages outlive his account, with no author (5.6225ms)
+✖ RA-BE-178: a message whose sender was erased reads with no sender (0.7701ms)
+✖ RA-BE-178 (D112): a member's receipt on the owner's cost stays, from «عضو سابق» (0.5865ms)
+✖ RA-BE-178: the files of what stays are not deleted with their uploader (0.4614ms)
+✖ RA-BE-178: an erased provider's customers keep their conversations and requests (0.2519ms)
+✖ RA-BE-178: the erased listing stays as «مزود محذوف», read-only, with nothing of its own (0.3016ms)
+✔ RA-BE-178: an agreement keeps its amount and its offer when the provider goes (0.1249ms)
+✔ planning locks the owned plans first and deletes them last (1.4033ms)
+✖ marketplace lists, locks and deletes its rows in the account scope (0.438ms)
+✖ Q-22: marketplace hands the requests of another person's plan to its owner (0.2613ms)
+✔ Q-22: planning names the owner of each plan an erased account took part in (0.1943ms)
+✔ RA-BE-26: marketplace marks and clears the listings of an owner waiting out the deletion (0.1781ms)
+✖ messaging locks the owned conversations, lists their attachments, deletes them and erases a retained identity (0.2076ms)
+✔ notifications lists the owned notifications, deletes them, and owns the preference row (0.3292ms)
+✔ collaboration closes tenures, marks scopes deleted, removes members then invites, and detaches a retained identity (0.2808ms)
+✔ finance locks the plan costs in the money mutation order and purges the ledger payments-first (0.4564ms)
+✔ tasks and guests delete the plan rows (groups after guests) and tasks unassign a retained identity (0.345ms)
+✔ platform purges outbox events by aggregate and owns the idempotency key statements (0.4418ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 24
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3257.2867
+
+✖ failing tests:
+
+test at test\account-deletion.test.ts:396:22
+✖ application account deletion erases only the administrator's application identity (10.5287ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    ok(calls.includes("chatMessage.detachSender"))
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\account-deletion.test.ts:509:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\account-deletion.test.ts:529:22
+✖ RA-BE-178: deleting a provider account keeps its customers' conversations, requests and offers (0.7133ms)
+  AssertionError [ERR_ASSERTION]: FROM "Conversation" leaves his customers' rows
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\account-deletion.test.ts:709:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '\n        SELECT "id"\n        FROM "Conversation"\n        WHERE "accountRequesterUserId" = \n           OR "weddingPlanId" = ANY(::text[])\n           OR "providerId" = ANY(::text[])\n        ORDER BY "id" ASC\n        FOR UPDATE\n      ',
+    expected: /"providerId"/u,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at test\erasure-keeps-others-records.test.ts:23:22
+✖ RA-BE-178: a member's messages outlive his account, with no author (5.6225ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+        args: {
+  -       data: {
+  -         senderUserId: null
+  -       },
+          where: {
+            senderUserId: 'u1'
+          }
+        },
+        model: 'chatMessage',
+  +     op: 'deleteMany'
+  -     op: 'updateMany'
+      }
+    ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\erasure-keeps-others-records.test.ts:52:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { model: 'chatMessage', op: 'deleteMany', args: [Object] } ],
+    expected: [ { model: 'chatMessage', op: 'updateMany', args: [Object] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\erasure-keeps-others-records.test.ts:45:22
+✖ RA-BE-178: a message whose sender was erased reads with no sender (0.7701ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   id: null,
+  +   name: 'اسم null'
+  + }
+  - null
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\erasure-keeps-others-records.test.ts:77:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: null, name: 'اسم null' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\erasure-keeps-others-records.test.ts:56:22
+✖ RA-BE-178 (D112): a member's receipt on the owner's cost stays, from «عضو سابق» (0.5865ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+  +     uploadedByUserId: 'member-1'
+  +   },
+  +   {
+        weddingCost: {
+          privateToUserId: 'member-1'
+        }
+      }
+    ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\erasure-keeps-others-records.test.ts:100:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { uploadedByUserId: 'member-1' }, { weddingCost: [Object] } ],
+    expected: [ { weddingCost: [Object] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\erasure-keeps-others-records.test.ts:85:22
+✖ RA-BE-178: the files of what stays are not deleted with their uploader (0.4614ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+  -     OR: [
+  -       {
+  -         consumedByType: null
+  -       },
+  -       {
+  -         consumedByType: {
+  -           notIn: [
+  -             'CHAT_ATTACHMENT',
+  -             'COST_RECEIPT',
+  -             'GUEST_INVITATION_CARD'
+  -           ]
+  -         }
+  -       }
+  -     ],
+        status: {
+          not: 'DELETED'
+        },
+        userId: 'member-1'
+      }
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\erasure-keeps-others-records.test.ts:125:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { userId: 'member-1', status: [Object] } ],
+    expected: [ { userId: 'member-1', status: [Object], OR: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\erasure-keeps-others-records.test.ts:113:22
+✖ RA-BE-178: an erased provider's customers keep their conversations and requests (0.2519ms)
+  TypeError [Error]: scope.providerIds is not iterable
+      at MessagingErasureService.lockOwnedConversationIdsForUpdateInTransaction (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\messaging\infrastructure\messaging-erasure.service.ts:19:35)
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\erasure-keeps-others-records.test.ts:149:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\erasure-keeps-others-records.test.ts:129:22
+✖ RA-BE-178: the erased listing stays as «مزود محذوف», read-only, with nothing of its own (0.3016ms)
+  TypeError [Error]: (intermediate value).eraseProvidersInTransaction is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\erasure-keeps-others-records.test.ts:185:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\erasure-ports.test.ts:89:22
+✖ marketplace lists, locks and deletes its rows in the account scope (0.438ms)
+  TypeError [Error]: scope.providerIds is not iterable
+      at MarketplaceErasureService.lockOwnedQuoteRequestIdsForUpdateInTransaction (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\marketplace\infrastructure\marketplace-erasure.service.ts:199:35)
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\erasure-ports.test.ts:104:34)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\erasure-ports.test.ts:117:22
+✖ Q-22: marketplace hands the requests of another person's plan to its owner (0.2613ms)
+  TypeError [Error]: scope.providerIds is not iterable
+      at MarketplaceErasureService.lockMemberPlanQuoteRequestsForUpdateInTransaction (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\marketplace\infrastructure\marketplace-erasure.service.ts:223:35)
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\erasure-ports.test.ts:156:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\erasure-ports.test.ts:191:22
+✖ messaging locks the owned conversations, lists their attachments, deletes them and erases a retained identity (0.2076ms)
+  TypeError [Error]: scope.providerIds is not iterable
+      at MessagingErasureService.lockOwnedConversationIdsForUpdateInTransaction (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\messaging\infrastructure\messaging-erasure.service.ts:19:35)
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\erasure-ports.test.ts:225:34)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+rc=1

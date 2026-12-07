@@ -1,5 +1,7 @@
 # مصطلحات المال: معنى كل رقم، ومصدره، وطريقة حسابه
 
+> هذا وصف ما يفعله التطبيق اليوم. **النموذج المستهدف المعتمد** في [money/MODEL.md](money/MODEL.md) (D174)، ويحل محل هذا الملف عند بنائه.
+
 **مبدأ المصدر الواحد:**
 - الخادم يحسب كل أرقام المال في «صورة المال» (`MoneyPicture`)، ويقرؤها تبويب المال والرئيسية والمساعد معًا. لا يحسب الجوال رقمًا ماليًا بنفسه (C2).
 - **التعريف:** `backend/src/modules/finance/public/money-picture.ts`.
@@ -58,11 +60,10 @@
 
 ## ما يُختبر
 
-**`mobile/test/features/finance/money_terms_test.dart`** (بيانات ثابتة):
-- كل رقم في كرت الرئيسية وفي ملخص تبويب المال يأتي من الحقل المكتوب هنا، بالنموذج المشترك `moneyHeadline`.
-- يظهر «يكفي إن وصل الموعود» حين يكون الحكم `COVERED_IF_PLEDGES`.
-- جزء المهر يقول «خارج الميزانية» إلا مع `includesMahr`.
-- شريط تبويب المال معناه المدفوع من المتفق عليه.
-- شريط الرئيسية معناه المتفق عليه من الميزانية (`home_final_test.dart`).
+في الجوال (بيانات ثابتة):
+- `mobile/test/features/finance/money_terms_test.dart`: الباقي وجزء المهر منه وشريط تبويب المال (المدفوع من المتفق عليه) في ملخص تبويب المال، كل منها من حقله المكتوب هنا، بالنموذج `moneyHeadline`. كرت الرئيسية لا يقرأ هذا النموذج.
+- `mobile/test/features/finance/money_cover_tag_test.dart`: الحكم القصير الذي تقوله الرئيسية وتبويب المال (`moneyCoverTag`)، ومنه «يكفي إن وصل الموعود» حين يكون الحكم `COVERED_IF_PLEDGES`.
+- `mobile/test/features/finance/money_mahr_in_budget_test.dart`: جزء المهر يقول «خارج الميزانية» إلا مع `includesMahr`.
+- `mobile/test/features/wedding_plans/dashboard_money_card_figures_test.dart`: كرت الرئيسية يقول المتفق عليه من الميزانية («اتفقت على X»)، وبلا اتفاق يسمّي الميزانية وحدها.
 
 **في الخادم:** اختبارات `money-plan-policy` و`money-timeline-policy` تثبت المعادلات.

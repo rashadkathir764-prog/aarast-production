@@ -24,6 +24,7 @@ export 'models/provider_portfolio.dart'
         portfolioSocialLabel,
         portfolioSocialNetworks;
 export 'models/provider_board.dart' show ProviderBoardRow, buildProviderBoard;
+export 'models/provider_service_kind.dart' show providerServiceKind;
 export 'models/provider_budget_match_intent.dart'
     show ProviderBudgetMatchIntent, ProviderQuoteInitialContext;
 export 'providers/marketplace_provider.dart'

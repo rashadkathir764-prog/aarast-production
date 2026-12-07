@@ -1,0 +1,65 @@
++ C=05b3ca83c
++ git show 05b3ca83c:backend/src/notifications/notifications.service.ts
++ grep -n ''
++ sed -n '1139,1144p;1157,1160p'
+1139:        // Plan-level reminders: over-budget categories, loan repayments and
+1140:        // promised money (finance's rows, owner only), and the wedding
+1141:        // countdown. RA-BE-188: promised money is reminded the day before
+1142:        // and on the day, so it is read up to the end of tomorrow; like the
+1143:        // money left to pay (G15), the money left to arrive outlives the
+1144:        // wedding.
+1157:                this.finance.listDueExpectedFunding(tx, {
+1158:                  weddingPlanIds: planIds,
+1159:                  dueBefore: endOfTomorrow,
+1160:                }),
++ git show 05b3ca83c:backend/src/modules/finance/infrastructure/finance-port.service.ts
++ grep -n ''
++ sed -n 765,775p
+765:  async listDueExpectedFunding(
+766:    client: Prisma.TransactionClient,
+767:    query: { weddingPlanIds: readonly string[]; dueBefore: Date },
+768:  ): Promise<DueExpectedFunding[]> {
+769:    if (query.weddingPlanIds.length === 0) return [];
+770:    const sources = await client.fundingSource.findMany({
+771:      where: {
+772:        weddingPlanId: { in: [...query.weddingPlanIds] },
+773:        status: FundingSourceStatus.PLEDGED,
+774:        expectedAt: { not: null, lte: query.dueBefore },
+775:      },
++ git show 05b3ca83c:backend/src/money/funding-sources.service.ts
++ grep -n ''
++ sed -n '165,170p;303,308p;346,358p'
+165:  async update(
+166:    currentUser: AuthenticatedUser,
+167:    id: string,
+168:    dto: UpdateFundingSourceDto,
+169:  ): Promise<FundingSourceResponse> {
+170:    const updated = await this.withOwnedSource(currentUser, id, async (tx, source, access) => {
+303:      // G15: marking a repayment paid or unpaid is settling the debt, which
+304:      // an archived plan still allows; changing it is not.
+305:      {
+306:        settlement:
+307:          dto.amount === undefined && dto.dueDate === undefined && dto.note === undefined,
+308:      },
+346:    options?: { settlement?: boolean },
+347:  ): Promise<T> {
+348:    const existing = await runRetryableTransaction(this.prisma, (tx) =>
+349:      findFundingSource(tx, id),
+350:    );
+351:    if (!existing) throw new NotFoundException("Funding source not found");
+352:    return runSerializableTransaction(this.prisma, async (tx) => {
+353:      const access = await this.permissions.assertMoneyManageableInTransaction(
+354:        tx,
+355:        existing.weddingPlanId,
+356:        currentUser,
+357:        options,
+358:      );
++ grep -n PROBE docs/closure/evidence/NEW-926/result.txt
+2:PROBE-926-B plan status ARCHIVED, owner reminders: ["FUNDING_EXPECTED:gift","FUNDING_EXPECTED:mahr-rest","LOAN_REPAYMENT_DUE_SOON:repayment-1","PAYMENT_SCHEDULE_DUE_SOON:schedule-1"]
+3:✔ PROBE-926-B: an ARCHIVED plan still gets the promised-money and loan reminders (4.7147ms)
+4:PROBE-926-B update refused: {"status":409,"code":"PLAN_ARCHIVED_READ_ONLY"}
+5:✔ PROBE-926-B: marking promised money received in an archived plan is refused (1.9419ms)
+11:PROBE-926-B plan status ARCHIVED, owner reminders: ["FUNDING_EXPECTED:gift","FUNDING_EXPECTED:mahr-rest","LOAN_REPAYMENT_DUE_SOON:repayment-1","PAYMENT_SCHEDULE_DUE_SOON:schedule-1"]
+12:✔ PROBE-926-B: an ARCHIVED plan still gets the promised-money and loan reminders (4.6591ms)
+13:PROBE-926-B update refused: {"status":409,"code":"PLAN_ARCHIVED_READ_ONLY"}
+14:✔ PROBE-926-B: marking promised money received in an archived plan is refused (2.2218ms)

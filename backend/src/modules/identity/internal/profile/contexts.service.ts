@@ -9,6 +9,7 @@ import {
   Provider,
   ProviderStatus,
   SharedMember,
+  SharedMemberRole,
   WeddingPlan,
   WeddingPersona,
   WeddingPlanStatus,
@@ -72,6 +73,12 @@ export interface AvailableContext {
   providerId: string | null;
   membershipId: string | null;
   membershipAuthorityVersion: number | null;
+  /**
+   * NEW-963: the member's stored role (`SharedMember.role`) so the phone
+   * names the membership by it at every entry. Null for an owner or a
+   * provider context.
+   */
+  memberRole: SharedMemberRole | null;
   persona: WeddingPersona | null;
   /**
    * B5/D59: how the app speaks to this reader in this plan, resolved once
@@ -285,6 +292,7 @@ export class ContextsService {
       providerId: null,
       membershipId: sharedMember?.id ?? null,
       membershipAuthorityVersion: sharedMember?.authorityVersion ?? null,
+      memberRole: sharedMember?.role ?? null,
       persona: plan.persona,
       readerForm: readerAddressForm(reader, access),
       displayName: plan.title,
@@ -321,6 +329,7 @@ export class ContextsService {
       providerId: provider.id,
       membershipId: null,
       membershipAuthorityVersion: null,
+      memberRole: null,
       persona: null,
       readerForm: null,
       displayName: provider.businessName,

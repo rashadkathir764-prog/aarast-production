@@ -1,0 +1,4 @@
+=== node scripts/check-mobile-boundaries.mjs --strict
+R9 mobile boundary structural errors (1 records)
+R9-structural-violation: mobile/lib/features/guests/screens/guest_list_screen.dart
+=== exit 1

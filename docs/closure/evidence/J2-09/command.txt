@@ -1,0 +1,8 @@
+Date 2026-11-30, code 05b3ca83c, from backend/.
+
+1. node --test -r ts-node/register test/contribution-history-batch.test.ts test/contribution-history-freeze.test.ts
+   test/contribution-history-money-access.test.ts test/contribution-history-privacy.test.ts test/contribution-history-erasure.test.ts
+   test/wedding-plan-contribution-history.test.ts (one batch run of six files) -> result.txt: tests 20, pass 20, fail 0.
+2. npm run -s smoke:contributor-history (isolated database) -> result-smoke.txt: the lines about leaving and history (all PASS),
+   Overall Result PASS, Checks 28 passed, 0 failed.
+Not run: any screen. Whether the owner reads who left the plan on the phone needs a walk.

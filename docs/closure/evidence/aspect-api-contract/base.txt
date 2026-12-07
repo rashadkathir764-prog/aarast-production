@@ -1,0 +1,8 @@
+base commit of the checkout: 9fb9a7c306dc79e3a01f699c4f0ead9feecd787f
+product code base (main): 05b3ca83c
+production: a3e6fe82d
+branch: phase/audit-remediation-2026-11-29
+git diff --stat 05b3ca83c -- backend/src mobile/lib admin-web/src deploy/public-site scripts:
+(empty = product code identical to 05b3ca83c)
+node: v24.22.3
+files scanned: backend controllers 35, mobile dart 571, admin ts/tsx 67

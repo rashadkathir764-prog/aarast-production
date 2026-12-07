@@ -1,0 +1,12 @@
+date: 2026-11-30, base 05b3ca83c
+fault: mutant 10 of the test review: the quote presenter gives each offer's price whatever the reader may see (marketplace.presenter.ts:529 visibility.budget -> true); the argument is now required, so the old one-argument call cannot compile
+== with the planted fault
+test/marketplace-presenter.test.ts exit=1 tests 11 pass 10 fail 1
+  failed: ✖ Q-7: a quote read without the money carries no budget, price, line price or price change
+test/marketplace-my-quote-authorization.test.ts exit=0 tests 13 pass 13 fail 0
+test/contributor-money-marketplace-scope.test.ts exit=0 tests 8 pass 8 fail 0
+== fault reverted (the base), same worktree
+test/marketplace-presenter.test.ts exit=0 tests 11 pass 11 fail 0
+test/marketplace-my-quote-authorization.test.ts exit=0 tests 13 pass 13 fail 0
+test/contributor-money-marketplace-scope.test.ts exit=0 tests 8 pass 8 fail 0
+worktree changed files after revert: 0

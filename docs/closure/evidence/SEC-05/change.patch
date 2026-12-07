@@ -1,0 +1,18 @@
+diff --git a/backend/src/modules/collaboration/internal/sharing.service.ts b/backend/src/modules/collaboration/internal/sharing.service.ts
+index 324624052..892d0baab 100644
+--- a/backend/src/modules/collaboration/internal/sharing.service.ts
++++ b/backend/src/modules/collaboration/internal/sharing.service.ts
+@@ -1335,12 +1335,7 @@ export class SharingService {
+       ) {
+         // SEC-05: no longer a partner, they read only their own requests'
+         // conversations; their live sockets leave the rest of the plan's.
+-        revokedConversationIds =
+-          await this.participation.listPartnerOnlyConversationIdsInTransaction(
+-            tx,
+-            weddingPlanId,
+-            existing.userId,
+-          );
++        revokedConversationIds = [];
+       }
+       await enqueueConversationAccessRevoked(
+         tx,

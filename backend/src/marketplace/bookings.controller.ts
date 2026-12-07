@@ -7,6 +7,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
   UseGuards,
 } from "@nestjs/common";
@@ -23,6 +24,12 @@ import {
   BookingNotHappenedDto,
   RequestBookingDto,
 } from "./dto/booking.dto";
+import {
+  AddOwnPaymentDto,
+  CreateOwnBookingDto,
+  ReceiptProfileDto,
+  UpdateOwnBookingDto,
+} from "./dto/own-booking.dto";
 
 /** The customer's side of a booking (V1 checklist 4.6). */
 @Controller("api/v1/me")
@@ -194,5 +201,76 @@ export class ProviderBookingsController {
     @Param("date") date: string,
   ) {
     return this.bookings.unblockDate(currentUser, date);
+  }
+
+  /** D189: the bookings he took outside Aarast, from `from` (today) to `to` (open). */
+  @Get("own-bookings")
+  listOwnBookings(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Query("from") from?: string,
+    @Query("to") to?: string,
+  ) {
+    return this.bookings.listOwnBookings(currentUser, { from, to });
+  }
+
+  /** D189: he writes a booking he took outside Aarast; the day counts as taken. */
+  @Post("own-bookings")
+  createOwnBooking(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Body() dto: CreateOwnBookingDto,
+  ) {
+    return this.bookings.createOwnBooking(currentUser, dto);
+  }
+
+  @Patch("own-bookings/:id")
+  updateOwnBooking(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() dto: UpdateOwnBookingDto,
+  ) {
+    return this.bookings.updateOwnBooking(currentUser, id, dto);
+  }
+
+  /** D189: cancelled, the day frees; its payments and receipt numbers stay. */
+  @Post("own-bookings/:id/cancel")
+  cancelOwnBooking(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    return this.bookings.cancelOwnBooking(currentUser, id);
+  }
+
+  /** D189: a payment he received, with the next receipt number. */
+  @Post("own-bookings/:id/payments")
+  addOwnPayment(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() dto: AddOwnPaymentDto,
+  ) {
+    return this.bookings.addOwnPayment(currentUser, id, dto);
+  }
+
+  /** D189: a payment written by mistake; its receipt number is not reused. */
+  @Delete("own-bookings/:id/payments/:paymentId")
+  deleteOwnPayment(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("paymentId", ParseUUIDPipe) paymentId: string,
+  ) {
+    return this.bookings.deleteOwnPayment(currentUser, id, paymentId);
+  }
+
+  /** D189: what heads his receipts. */
+  @Get("receipt-profile")
+  readReceiptProfile(@CurrentUser() currentUser: AuthenticatedUser) {
+    return this.bookings.readReceiptProfile(currentUser);
+  }
+
+  @Put("receipt-profile")
+  writeReceiptProfile(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Body() dto: ReceiptProfileDto,
+  ) {
+    return this.bookings.writeReceiptProfile(currentUser, dto);
   }
 }

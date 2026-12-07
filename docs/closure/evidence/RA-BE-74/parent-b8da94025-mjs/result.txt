@@ -1,0 +1,37 @@
+base=104491984 (= b8da94025^) tests-from=b8da94025
+cmd: node --test deploy/public-site/rsvp-page.test.mjs
+✖ RA-BE-74: a reply to an event taken out of the invitation reloads it and says so (13.8909ms)
+✔ a link the server does not know is still a dead link (2.7948ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.139
+
+✖ failing tests:
+
+test at deploy\public-site\rsvp-page.test.mjs:113:1
+✖ RA-BE-74: a reply to an event taken out of the invitation reloads it and says so (13.8909ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      'GET /api/v1/public/rsvp/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      'POST /api/v1/public/rsvp/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+  -   'GET /api/v1/public/rsvp/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+    ]
+
+      at TestContext.<anonymous> (file:///C:/Users/Rashad/AppData/Local/Temp/claude/8550c2c4edfde575/2054ecdc-bc30-4e3f-8bac-4553ec54de6b/scratchpad/wt-r7b/deploy/public-site/rsvp-page.test.mjs:126:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'GET /api/v1/public/rsvp/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'POST /api/v1/public/rsvp/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' ],
+    expected: [ 'GET /api/v1/public/rsvp/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'POST /api/v1/public/rsvp/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'GET /api/v1/public/rsvp/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+rc=1

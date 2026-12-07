@@ -139,8 +139,10 @@ class _NameDateStep extends StatelessWidget {
               // than push the row past the screen.
               Flexible(
                 child: Text(
-                  '${arabicMonthName(months.first.month)} ${months.first.year}'
-                  ' – ${arabicMonthName(last.month)} ${last.year}',
+                  // It breaks at the dash, never between a month and its
+                  // year.
+                  '${arabicMonthName(months.first.month)} ${months.first.year}'
+                  ' – ${arabicMonthName(last.month)} ${last.year}',
                   textAlign: TextAlign.end,
                   style: JourneyType.of(
                     JourneyType.small,
@@ -259,6 +261,8 @@ class _MonthTile extends StatelessWidget {
     final last = HijriDate.fromGregorian(
       DateTime(month.year, month.month + 1, 0),
     );
+    // Its months are not bound with a no-break space: at 320 and text 1.3 a
+    // bound «جمادى الأولى» is wider than its tile and breaks inside a word.
     final hijri = first == null || last == null
         ? ''
         : first.month == last.month
@@ -638,23 +642,17 @@ class _ReadyStep extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                Stack(
-                  children: [
-                    const JourneySkyBand(ratio: AarastV3Media.slimBand),
-                    PositionedDirectional(
+                // D185: the night sky's band went from the way in; the back
+                // button stays in a plain header row, as on the questions.
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
                       top: AarastV3Space.x2,
-                      start: AarastV3Space.x3,
-                      child: SafeArea(
-                        bottom: false,
-                        child: JourneyRoundButton(
-                          icon: LucideIcons.arrowRight,
-                          tooltip: 'رجوع',
-                          onPressed: onBack,
-                          onArt: true,
-                        ),
-                      ),
+                      start: AarastV3Space.x4,
                     ),
-                  ],
+                    child: JourneyStepBar(onBack: onBack),
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -669,7 +667,8 @@ class _ReadyStep extends StatelessWidget {
                       Semantics(
                         header: true,
                         child: Text(
-                          'خطتك جاهزة يا $name',
+                          // «يا» goes down with the name, never ends a line.
+                          'خطتك جاهزة يا $name',
                           style: JourneyType.of(
                             JourneyType.hero,
                             weight: JourneyType.bold,

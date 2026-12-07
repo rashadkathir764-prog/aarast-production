@@ -15,6 +15,7 @@ import 'package:aarast_mobile/features/finance/providers/funding_provider.dart';
 import 'package:aarast_mobile/features/finance/screens/budget_category_details_screen.dart';
 import 'package:aarast_mobile/features/finance/screens/cost_form_screen.dart';
 import 'package:aarast_mobile/features/finance/screens/money_overview_screen.dart';
+import 'package:aarast_mobile/features/shell/widgets/plan_quick_add_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -278,7 +279,8 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 Future<void> _items(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
+  // Changed on purpose (EXPERIENCE §1): «البنود» is the third section.
+  await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
   await tester.pumpAndSettle();
 }
 
@@ -301,6 +303,44 @@ String _said(WidgetTester tester, Finder of) => [
 ].join(' ');
 
 void main() {
+  // EXPERIENCE §4, Q10 (B12): «أخفِ المبالغ» leaves no number on the items,
+  // their bars stop, the verdict word stays; the expense form's note on an
+  // open agreement hides its amount too.
+  testWidgets('hidden amounts: the items and the form say no number', (
+    tester,
+  ) async {
+    final provider = await tester.runAsync(_plan);
+    provider!.toggleAmountsVisibility();
+    await _open(tester, provider);
+    await _items(tester);
+    final hero = find.byKey(const ValueKey('money-items-budget'));
+    final said = _said(tester, hero);
+    expect(said, contains('•••••••'));
+    expect(said, isNot(contains('3,000,000')));
+    expect(said, contains('تحت الميزانية'));
+    for (final bar in tester.widgetList<JourneyBar>(find.byType(JourneyBar))) {
+      expect(bar.value, 0, reason: 'a bar shares what the figures hide');
+    }
+    expect(find.textContaining('1,200,000'), findsNothing);
+
+    await _open(
+      tester,
+      provider,
+      at: AppRouter.moneyCostCreate(
+        _planId,
+        categoryId: 'c-hall',
+        expense: true,
+      ),
+    );
+    await _show(tester, find.byKey(const Key('cost-total-amount')));
+    await tester.enterText(find.byKey(const Key('cost-total-amount')), '50000');
+    await tester.pump();
+    final guard = find.byKey(const ValueKey('cost-guard-open-agreement'));
+    await _show(tester, guard);
+    expect(_said(tester, guard), contains('•••••••'));
+    expect(_said(tester, guard), isNot(contains('800,000')));
+  });
+
   group('«البنود»', () {
     testWidgets('the budget against the items: agreed, estimates, free', (
       tester,
@@ -311,18 +351,17 @@ void main() {
 
       final box = find.byKey(const ValueKey('money-items-budget'));
       final said = _said(tester, box);
-      expect(said, contains('3\u{00a0}ملايين'));
-      expect(said, isNot(contains('3\u00a0مليون')));
-      // RA-MO-168 (2026-11-13): «1.6 مليون» beside «تقديرات 800,000» and
-      // «تحت الميزانية بـ650,000» did not add up to the 3 million; an
-      // amount the tenths would round is written in full on this card.
-      expect(said, contains('اتفاقات 1,550,000'));
-      expect(said, contains('تقديرات 800,000'));
-      expect(said, contains('متاح 650,000'));
-      // Changed on purpose (Rashad 2026-11-17): «تحت الميزانية بـ650,000»
-      // said «متاح 650,000» again, and the recorded-cost card said the
-      // summary's cost again; both are gone.
-      expect(said, isNot(contains('تحت الميزانية')));
+      expect(said, contains('3,000,000\u{00a0}ر.ي'));
+      expect(said, isNot(contains('مليون')));
+      expect(said, isNot(contains('ملايين')));
+      // RA-MO-168 (2026-11-13): every amount is written in full (D173), and
+      // they add up to the 3 million. Changed on purpose (D176, EXPERIENCE
+      // §3.3): the items hero, «ميزانية التجهيزات» with its state beside the
+      // figure and the columns paid · not paid yet · estimates left.
+      expect(said, contains('ميزانية التجهيزات'));
+      expect(said, contains('تحت الميزانية بـ650,000'));
+      expect(said, contains('تقديرات باقية 800,000'));
+      expect(said, contains('لم يُدفع بعد'));
       expect(find.byKey(const ValueKey('money-items-cost')), findsNothing);
       // What is unpriced is said once, over the rows that need it.
       final note = find.byKey(const ValueKey('money-items-cost-note'));
@@ -343,14 +382,19 @@ void main() {
       await _open(tester, provider!);
       await _items(tester);
 
+      // Changed on purpose (D176): the items hero says «فوقها بـ»; the line
+      // under «المال» is gone, the summary's hero says the same rule (D105).
       expect(
         _said(tester, find.byKey(const ValueKey('money-items-budget'))),
-        contains('فوق الميزانية بـ250,000'),
+        contains('فوقها بـ250,000'),
       );
-      // The line under «المال» holds the same rule (D105), not the
-      // agreements alone.
-      expect(find.text('فوق الميزانية'), findsOneWidget);
       expect(find.text('في حدود الميزانية'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('journey-tab-0')));
+      await tester.pumpAndSettle();
+      expect(
+        _said(tester, find.byKey(const ValueKey('money-summary-hero'))),
+        contains('فوق الميزانية 250,000'),
+      );
     });
 
     testWidgets('each item once: what is left, when, against its estimate', (
@@ -596,6 +640,53 @@ void main() {
   });
 
   group('an expense and an agreement (D105, D107)', () {
+    // D184 Q8, EXPERIENCE §2: «+» → مصروف → the item's chip → the amount →
+    // save; four taps after the «+», from the money tab, not the item page.
+    testWidgets('expense from plus in 4 taps', (tester) async {
+      final provider = await tester.runAsync(_plan);
+      final app = await _open(tester, provider!);
+      var changed = 0;
+      final flow = PlanQuickAddFlow(
+        planId: _planId,
+        tabIndex: 1,
+        canManageMoney: true,
+        onAddGuest: () {},
+        onFindProviders: () {},
+        onChanged: () async => changed += 1,
+      );
+      // The «+» itself.
+      final done = flow.open(tester.element(find.byType(MoneyOverviewScreen)));
+      await tester.pumpAndSettle();
+      // 1. «مصروف دفعته».
+      await tester.tap(find.byKey(const ValueKey('plan-quick-add-expense')));
+      await _settle(tester);
+      expect(find.text('مصروف بدون اتفاق'), findsOneWidget);
+      // 2. The item, from its chip.
+      await _show(tester, find.byKey(const ValueKey('cost-category-c-cake')));
+      await tester.tap(find.byKey(const ValueKey('cost-category-c-cake')));
+      await tester.pump();
+      // 3. The amount.
+      await _show(tester, find.byKey(const Key('cost-total-amount')));
+      await tester.enterText(
+        find.byKey(const Key('cost-total-amount')),
+        '120000',
+      );
+      await tester.pump();
+      // 4. Save.
+      await _show(tester, find.byKey(const ValueKey('cost-save')));
+      await tester.tap(find.byKey(const ValueKey('cost-save')));
+      await _settle(tester);
+      await done;
+
+      final expense = provider.costs.singleWhere((cost) => cost.isExpense);
+      expect(expense.entryKind, 'EXPENSE');
+      expect(expense.budgetCategoryId, 'c-cake');
+      expect(moneyValue(expense.paidAmount), 120000);
+      expect(moneyValue(expense.remainingAmount), 0);
+      expect(app.location, AppRouter.money(_planId));
+      expect(changed, 1);
+    });
+
     testWidgets('an expense where an agreement is open asks first', (
       tester,
     ) async {

@@ -333,6 +333,8 @@ export class MarketplacePresenter {
       priceOffers: readonly PricedOffer[];
       matchedCategoryId: string | null;
       cardPhotoUrl: string | null;
+      /** D179-3: the card's photos, at most five; absent reads as none. */
+      cardPhotoUrls?: readonly string[];
     },
   ) {
     const prices = listing.priceOffers.map((offer) => offer.price);
@@ -396,6 +398,7 @@ export class MarketplacePresenter {
           ? this.toCategoryResponse(matchedCategory)
           : null,
       cardPhotoUrl: listing.cardPhotoUrl,
+      cardPhotoUrls: [...(listing.cardPhotoUrls ?? (listing.cardPhotoUrl ? [listing.cardPhotoUrl] : []))],
     };
   }
 

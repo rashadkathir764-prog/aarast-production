@@ -73,6 +73,30 @@ describe('readProviderRows', () => {
     expect(rows[2].errors).toContain('اسم النشاط فارغ');
   });
 
+  // D158: every valid international number is a phone. Two countries'
+  // numbers may end in the same nine digits and still be two providers;
+  // one Yemeni number typed three ways is still one.
+  it('tells numbers of two countries apart, and one number typed three ways is one', () => {
+    const { rows } = readProviderRows(
+      parseCsv(
+        `${header}\nأ,+966501234567,,صنعاء,فنانون وزفة,,` +
+          `\nب,+971501234567,,صنعاء,فنانون وزفة,,` +
+          `\nج,777123456,,صنعاء,فنانون وزفة,,` +
+          `\nد,00967777123456,,صنعاء,فنانون وزفة,,` +
+          `\nه,0777123456,,صنعاء,فنانون وزفة,,`,
+      ),
+      cities,
+      categories,
+    );
+    expect(rows.map((row) => row.errors)).toEqual([
+      [],
+      [],
+      [],
+      ['الرقم مكرر في الصف 4'],
+      ['الرقم مكرر في الصف 4'],
+    ]);
+  });
+
   it('refuses a sheet without the required columns or with too many rows', () => {
     expect(readProviderRows(parseCsv('name,phone\nx,1'), cities, categories).error).toContain(
       'المدينة',

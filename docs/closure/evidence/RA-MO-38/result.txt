@@ -1,0 +1,23 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/features/finance/private_cost_test.dart: 5 نجح، 0 فشل، 0 تخطٍّ
+  test/features/finance/money_detail_screens_test.dart: 37 نجح، 0 فشل، 0 تخطٍّ
+  test/features/finance/next_payment_title_test.dart: 1 نجح، 0 فشل، 0 تخطٍّ
+  test/features/finance/funding_sources_test.dart: 21 نجح، 0 فشل، 0 تخطٍّ
+  test/features/guests/guest_details_screen_test.dart: 13 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-38a-53e516476:
+    base=d2b49872e fix=53e516476 src=53e516476
+    exit=1
+    +11 -3: test/features/finance/private_cost_test.dart: the next agreements arrive with the money, without a tap [E]
+    +12 -4: test/features/finance/private_cost_test.dart: «باقي البنود» loads the next agreements into the list [E]
+    +13 -5: test/features/finance/money_detail_screens_test.dart: money detail screens at narrow Arabic layout an agreement read from the phone's copy says it is old [E]
+    +22 -6: test/features/guests/guest_details_screen_test.dart: a guest the reader may not edit offers no edit, reply or invite [E]
+    +56 -6: Some tests failed.
+    +9 -1: test/features/finance/funding_sources_test.dart: FundingProvider RA-MO-38: a source saved before its list was read is saved, once [E]
+    +9 -2: test/features/finance/funding_sources_test.dart: FundingProvider RA-MO-38: a source saved while the list is read stays after its answer [E]
+    00:04 +56 -6: Some tests failed.
+[3] نتيجة الطريق (ب) RA-MO-38b-a78ce3125:
+    base=71deb06df fix=a78ce3125 src=a78ce3125
+    exit=1
+    +2 -1: an item whose agreements were cancelled is back as «ما انحجز» [E]
+    +3 -1: Some tests failed.
+    00:01 +3 -1: Some tests failed.

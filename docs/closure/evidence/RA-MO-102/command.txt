@@ -1,0 +1,8 @@
+Base: 05b3ca83c971e92d7b63d78769df9ad6a2433d62. Production: a3e6fe82d. Date: 2026-11-30.
+All commands ran in a detached throwaway worktree of the base, under mobile/.
+
+[1] planted fault (change.patch: beforeSendTransaction returns the trace always; DevicePreferences.storedCrashReports returns true always): flutter test --no-pub -r expanded test/core/diagnostics/sentry_log_sink_test.dart -> 2 fail.
+[2] after git checkout -f --detach 05b3ca83c: the same file -> 7 pass.
+Route (b) does not apply: the test calls beforeSendTransaction and storedCrashReports, new in the fix (compile error at the parent).
+Not run: the order in mobile/lib/main.dart (the switch is read before SentryFlutter.init) is not reachable by a unit test.
+[regen] 2026-11-30, correction round 1: change.patch was a zero-context diff that applied only with git apply --unidiff-zero. In a clean detached worktree at the base it was applied with --unidiff-zero and git diff -U0 was saved; the new change.patch (git diff -U3, blank context lines written as empty lines) was applied to a clean base with plain git apply and git diff -U0 was taken again: the two are byte-identical. git apply --check change.patch on the base now passes with no flag.

@@ -1,0 +1,4 @@
+- DECISIONS.md:133 (D88, standing) prescribes the user message «الخادم أقدم من التطبيق. هذي الشاشة تشتغل بعد ما يتحدّث الخادم».
+- The code no longer says it: api_client.dart:24-25 aarastServerOlderMessage = 'هذه الشاشة تعمل بعد تحديث عندنا، ولا يلزمك شيء.' The string is a Dart constant, not in a lib/l10n/parts/*.arb file (D129 asks every user string from the arb files).
+- one_word_for_one_thing_test.dart:63-66 still calls «الخادم» "the app's word (D88's own sentence)".
+Reading: a Q-32 decision line has to amend D88's quoted sentence, or the decision log keeps two answers.

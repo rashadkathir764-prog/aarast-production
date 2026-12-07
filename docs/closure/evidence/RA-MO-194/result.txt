@@ -1,0 +1,27 @@
+== probe «أنا» with no participants, no fault, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-194 test/features/tasks/task_message_after_save_test.dart
+00:00 +1: All tests passed!
+00:00 +1: All tests passed!
+EXIT 0
+== planted fault («أنا» waits for the participants list again)
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-194 test/features/tasks/task_message_after_save_test.dart
+Expected: <1>
+  Actual: <0>
+00:00 +0 -1: probe RA-MO-194: «أنا» saves before the participants load [E]
+00:00 +0 -1: Some tests failed.
+00:00 +0 -1: Some tests failed.
+EXIT 1
+== the helper-without-invites test, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/features/sharing/members_without_invites_test.dart
+00:00 +2: All tests passed!
+00:00 +2: All tests passed!
+EXIT 0
+== route (b): fix parent ac952ad08, tests of fix 3b51b7a1b
+$ cd mobile && flutter test --no-pub -r expanded test/features/sharing/members_without_invites_test.dart
+00:00 +0 -1: a reader who may not see the invites still gets the participants [E]
+00:00 +1 -1: Some tests failed.
+  test\features\sharing\members_without_invites_test.dart 20:33  main.<fn>
+
+00:00 +0 -1: any other failure of the invites is still a failed read
+00:00 +1 -1: Some tests failed.
+EXIT 1

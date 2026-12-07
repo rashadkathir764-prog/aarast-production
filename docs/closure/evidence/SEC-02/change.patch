@@ -1,0 +1,20 @@
+diff --git a/backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts b/backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts
+index b134b4d26..4544f3afe 100644
+--- a/backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts
++++ b/backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts
+@@ -15,14 +15,7 @@ export class CollaborationErasureService implements CollaborationErasurePort {
+     // removes them only for a plan whose erasure is due
+     // (20261129130000_contribution_history_erasure), while the scope still
+     // names the plan. The scope and the tenures stay, with no content.
+-    await tx.$queryRaw<Array<{ removed: number }>>(
+-      Prisma.sql`
+-        SELECT "aarast_erase_contribution_scope"("id") AS "removed"
+-        FROM "ContributorHistoryScope"
+-        WHERE "weddingPlanId" IN (${Prisma.join([...weddingPlanIds])})
+-        ORDER BY "id" ASC
+-      `,
+-    );
++    void Prisma;
+     await tx.contributorTenure.updateMany({
+       where: {
+         endedAt: null,

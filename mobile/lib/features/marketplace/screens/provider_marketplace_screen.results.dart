@@ -1,9 +1,9 @@
 part of 'provider_marketplace_screen.dart';
 
 /// «الدليل» (REFINEMENT_SPEC 2.7): the title and the tabs scroll away, the
-/// search and the categories stay, then the count line and either one shelf
-/// per category (browsing everything) or the rows (a category, a search, a
-/// money item, an order picked by hand).
+/// search and the categories stay, then the count line and one shelf per
+/// category (browsing everything), full-width cards (a category, D179), or
+/// the rows (a search, a money item, an order picked by hand).
 extension _DirectoryView on _ProviderMarketplaceScreenState {
   Widget _directoryTab(ProviderMarketplaceProvider provider, Widget top) {
     return RefreshIndicator(
@@ -58,7 +58,7 @@ extension _DirectoryView on _ProviderMarketplaceScreenState {
             icon: LucideIcons.heartOff,
             text: aarastText.providersFavoritesStale,
           )
-        : location != null && !location.hasRequiredLocation
+        : location != null && !location.hasRequiredLocation && _readerSetsPlan
         ? _LocationRow(onTap: _openLocationCompletion)
         : null;
     return [
@@ -125,15 +125,65 @@ extension _DirectoryView on _ProviderMarketplaceScreenState {
     }
     if (shown.isEmpty) return [box(_emptyState(provider))];
     if (provider.showsWholeDirectory && provider.shelves.isNotEmpty) {
+      final counts = provider.categoryCounts;
       return [
+        // D179-3: «التصنيفات», a tile for each category that opens someone.
+        SliverPadding(
+          padding: const EdgeInsets.only(bottom: AarastV3Space.x4),
+          sliver: SliverToBoxAdapter(
+            child: ProviderCategoryTiles(
+              tiles: [
+                for (final category in provider.categories)
+                  if (counts == null || counts.countFor(category.id) > 0)
+                    ProviderCategoryTile(
+                      id: category.id,
+                      name: providerKindName(context, category),
+                      count: counts?.countFor(category.id) ?? 0,
+                    ),
+              ],
+              onOpen: (id) => _showCategory(provider, id),
+            ),
+          ),
+        ),
         for (final shelf in provider.shelves)
           SliverToBoxAdapter(child: _shelfOf(provider, shelf)),
+      ];
+    }
+    final facts = [for (final item in shown) _facts(provider, item)];
+    // A chosen category (D179): its chips stay above, and each provider is
+    // the shelf's card at the page's full width, one under the other.
+    if (provider.showsOneCategory) {
+      return [
+        SliverPadding(
+          key: const ValueKey('providers-cards'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AarastV3Density.pageHorizontal,
+          ),
+          sliver: SliverList.separated(
+            itemCount: shown.length,
+            itemBuilder: (_, index) {
+              final item = shown[index];
+              return ProviderShelfCard(
+                key: Key('provider-marketplace-card-${item.id}'),
+                facts: facts[index],
+                boxed: true,
+                pictureRatio: providerCardPhotoRatio,
+                swipePhotos: true,
+                isFavorite: provider.favoriteProviderIds.contains(item.id),
+                onFavorite: () => _toggleFavorite(provider, item.id),
+                onOpen: () => _openProviderDetails(item.id),
+              );
+            },
+            separatorBuilder: (_, _) =>
+                const SizedBox(height: AarastV3Space.x3),
+          ),
+        ),
+        box(_loadMore(provider)),
       ];
     }
     // One height for the whole list, measured at the card's width: the
     // place line only when one of its rows has one, a second line for a
     // name, a price or a status only when one of them needs it.
-    final facts = [for (final item in shown) _facts(provider, item)];
     return [
       SliverLayoutBuilder(
         builder: (context, constraints) {
@@ -173,6 +223,7 @@ extension _DirectoryView on _ProviderMarketplaceScreenState {
     item,
     bridePlan: context.journeyProfile.isBride,
     now: appNow(),
+    wedding: context.journeyProfile.wedding,
     askedDay: provider.eventDate,
     budget: provider.budgetMatchIntent,
     // The phone's copy keeps the prices of the whole directory: inside a
@@ -203,6 +254,8 @@ extension _DirectoryView on _ProviderMarketplaceScreenState {
           ProviderShelfCard(
             key: ValueKey('provider-shelf-${item.id}'),
             facts: facts[index],
+            boxed: true,
+            pictureRatio: providerCardPhotoRatio,
             isFavorite: provider.favoriteProviderIds.contains(item.id),
             onFavorite: () => _toggleFavorite(provider, item.id),
             onOpen: () => _openProviderDetails(item.id),
@@ -343,7 +396,8 @@ Widget _rowCard({
 
 /// A category's shelf while browsing everything: its name with its count,
 /// «عرض الكل», and its first providers sideways, running to the screen's
-/// edges.
+/// edges, each card three quarters of the screen so the next one peeks
+/// (D179).
 class _Shelf extends StatelessWidget {
   const _Shelf({
     required this.title,
@@ -363,8 +417,11 @@ class _Shelf extends StatelessWidget {
   final VoidCallback onAll;
 
   @override
-  Widget build(BuildContext context) {
-    final width = providerShelfCardWidth(context);
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, box) => _build(context, box.maxWidth));
+
+  Widget _build(BuildContext context, double available) {
+    final width = providerShelfCardWidth(available);
     return Padding(
       padding: const EdgeInsets.only(bottom: AarastV3Space.x4),
       child: Column(
@@ -399,7 +456,11 @@ class _Shelf extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: providerShelfCardHeight(context, facts: facts),
+            height: providerShelfCardHeight(
+              context,
+              available: available,
+              facts: facts,
+            ),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(
@@ -408,8 +469,15 @@ class _Shelf extends StatelessWidget {
               itemCount: cards.length,
               separatorBuilder: (_, _) =>
                   const SizedBox(width: AarastV3Space.x3),
-              itemBuilder: (_, index) =>
-                  SizedBox(width: width, child: cards[index]),
+              // The shelf is its tallest card's height; a shorter card ends
+              // at its own content, the page under it (D179).
+              itemBuilder: (_, index) => SizedBox(
+                width: width,
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: cards[index],
+                ),
+              ),
             ),
           ),
         ],
@@ -532,8 +600,13 @@ class _LocationRow extends StatelessWidget {
           icon: LucideIcons.mapPin,
           color: context.accent.primary,
           soft: context.accent.primarySoft,
-          title: aarastText.providersLocationTitle,
-          subtitle: aarastText.providersLocationBody(context.gender),
+          title: aarastText.providersLocationTitle(
+            context.journeyProfile.wedding,
+          ),
+          subtitle: aarastText.providersLocationBody(
+            context.journeyProfile.wedding,
+            context.gender,
+          ),
           subtitleMaxLines: 2,
           onTap: onTap,
         ),

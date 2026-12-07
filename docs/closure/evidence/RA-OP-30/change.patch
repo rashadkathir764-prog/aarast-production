@@ -1,0 +1,13 @@
+diff --git a/mobile/android/app/build.gradle.kts b/mobile/android/app/build.gradle.kts
+index 16b07023..33c996a1 100644
+--- a/mobile/android/app/build.gradle.kts
++++ b/mobile/android/app/build.gradle.kts
+@@ -185,7 +185,7 @@ fun validateReleaseDartDefines(requireStoreObservability: Boolean) {
+                     "or fragment.",
+             )
+         }
+-        if (!originUri.host.equals(releaseInviteHost, ignoreCase = true)) {
++        if (false && !originUri.host.equals(releaseInviteHost, ignoreCase = true)) {
+             throw GradleException(
+                 "AARAST_INVITE_HOST must be the host of AARAST_PUBLIC_ORIGIN: " +
+                     "the server writes its links on $publicOrigin, and an app " +

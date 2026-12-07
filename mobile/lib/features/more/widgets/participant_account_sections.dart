@@ -28,16 +28,12 @@ import '../../sharing/sharing_api.dart' show PlanLeaveCoordinator;
 class ParticipantAccountSections extends StatefulWidget {
   const ParticipantAccountSections({
     required this.current,
-    this.roleLabel,
     this.recordedCount,
     super.key,
   });
 
   /// The participant's plan open now.
   final AccountContext current;
-
-  /// «مساعد», read from the open plan's home.
-  final String? roleLabel;
 
   /// How many things the participant recorded in the open plan.
   final int? recordedCount;
@@ -182,11 +178,11 @@ class _ParticipantAccountSectionsState
                 key: ValueKey('participant-plan-${path.contextKey}'),
                 path: path,
                 line: _helpedLine(path, reader),
+                // NEW-963: the membership's one name, as every entry says
+                // it; the open plan's read «شريك» or «مساعد» here.
                 tag: !path.isAvailable
                     ? 'في الذكريات'
-                    : path.contextKey == current.contextKey
-                    ? widget.roleLabel ?? reader.say('مشارك', 'مشاركة')
-                    : reader.say('مشارك', 'مشاركة'),
+                    : path.memberName(feminine: reader.feminine),
                 onTap: () => _open(path),
               ),
           ],

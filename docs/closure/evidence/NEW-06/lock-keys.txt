@@ -1,0 +1,20 @@
+$ (the test's own regex /pg_try_advisory_xact_lock\((\d+),\s*(\d+)\)/g over the five files it reads, then over every file in backend/src, at 05b3ca83c)
+read by the test: src/platform/idempotency/idempotency-cleanup.scheduler.ts -> 20260710:2
+read by the test: src/modules/identity/infrastructure/auth-cleanup.repository.ts -> 20260711:5 20260712:7 20260717:1
+read by the test: src/notifications/notifications.service.ts -> (no lock)
+read by the test: src/modules/media/infrastructure/media-upload-ticket.service.ts -> 20260711:4
+read by the test: src/platform/outbox/outbox-cleanup.scheduler.ts -> 20260711:6
+keys the test sees: 6 20260710:2 20260711:5 20260712:7 20260717:1 20260711:4 20260711:6
+every try-lock in backend/src:
+  src/modules/identity/infrastructure/auth-cleanup.repository.ts 20260711:5
+  src/modules/identity/infrastructure/auth-cleanup.repository.ts 20260712:7
+  src/modules/identity/infrastructure/auth-cleanup.repository.ts 20260717:1
+  src/modules/media/infrastructure/media-upload-ticket.service.ts 20260711:4
+  src/modules/notifications/infrastructure/notifications.repository.ts 20260711:3
+  src/modules/notifications/infrastructure/notifications.repository.ts 20260711:8
+  src/platform/idempotency/idempotency-cleanup.scheduler.ts 20260710:2
+  src/platform/outbox/outbox-cleanup.scheduler.ts 20260711:6
+distinct: 8 of 8
+try-locks the test never reads: 2
+  src/modules/notifications/infrastructure/notifications.repository.ts 20260711:3
+  src/modules/notifications/infrastructure/notifications.repository.ts 20260711:8

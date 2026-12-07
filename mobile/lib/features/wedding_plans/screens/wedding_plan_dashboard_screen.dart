@@ -392,6 +392,8 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
         sourcesCount: 0,
         ownerLeft: local.ownerOutstandingTotal.toDouble(),
         ownerMahrLeft: local.ownerMahrOutstandingTotal.toDouble(),
+        // D176 (B11): the phone's own money picture, the summary's hero.
+        money: local.money,
       );
     }
     if (_isLocalGuestPlan ||
@@ -434,6 +436,8 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
       ownerLeft: outstanding == null ? null : value(outstanding.owner),
       ownerMahrLeft: outstanding == null ? null : value(outstanding.ownerMahr),
       verdict: tag,
+      // D176 (B11): one source, money-summary; the card is its hero.
+      money: money,
     );
   }
 
@@ -485,6 +489,9 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
       return null;
     }
     final mahr = finance.summary.mahr;
+    // B5: recorded without a connection, it waits to be sent; the home does
+    // not ask for it again meanwhile.
+    if (mahr == null && finance.mahrWaitsOnPhone(planId)) return null;
     if (mahr == null) return DashboardHomeMahr.notRecorded(side);
     double value(String text) => double.tryParse(text) ?? 0;
     return DashboardHomeMahr(

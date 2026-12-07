@@ -1,0 +1,15 @@
+diff --git a/backend/src/platform/outbox/outbox.dispatcher.ts b/backend/src/platform/outbox/outbox.dispatcher.ts
+index f50847142..41ea90687 100644
+--- a/backend/src/platform/outbox/outbox.dispatcher.ts
++++ b/backend/src/platform/outbox/outbox.dispatcher.ts
+@@ -104,10 +104,6 @@ export class OutboxDispatcher {
+         await this.realtime.dispatchUserSessionsRevoked(userId);
+         // D112 (Q-11): the phones signed out with the sessions stop
+         // receiving the account's notifications (RA-BE-128).
+-        await this.pushDelivery?.releaseUserInstallations(
+-          userId,
+-          event.createdAt,
+-        );
+         return;
+       }
+       case OutboxEventTypes.pushInstallationsReleased: {

@@ -55,10 +55,10 @@ class AarastPlanNavigationBar extends StatelessWidget {
         .toDouble();
 
     // The bar speaks the app's own language: the shape of its sheets (white,
-    // 24 corners on top, a hairline edge, resting on the bottom edge) and the selected fill of
-    // its switchers (the plan's colour, white words). Every tab is the same
-    // width with its icon over its name; the chosen one is filled, so the row
-    // never jumps when a tab changes.
+    // 24 corners on top, a hairline edge, resting on the bottom edge). Every
+    // tab is the same width with its icon over its name; the chosen one has a
+    // soft pill behind its icon and its name in the plan's colour (D187), so
+    // the row never jumps when a tab changes.
     return Directionality(
       textDirection: TextDirection.rtl,
       child: DecoratedBox(
@@ -109,6 +109,9 @@ const _navigationHeight = AarastV3Size.navigationTab;
 /// What the bar grows by at the largest text size the app allows.
 const _navigationGrowth = 18.0;
 
+/// The chosen tab's pill behind its icon (Material 3's indicator width).
+const _pillWidth = AarastV3Space.x16;
+
 class _PlanNavigationItem extends StatelessWidget {
   const _PlanNavigationItem({
     required this.item,
@@ -126,9 +129,13 @@ class _PlanNavigationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = active
-        ? AarastV3Color.onPrimary
-        : AarastV3Color.textMuted;
+    // D187 (Rashad: «عدم الاتزان في شريط التنقل السفلي»): the chosen tab is
+    // its icon on a soft pill of the plan's colour and its name in that
+    // colour, not a whole block filled; the five keep one weight.
+    final foreground = active ? color : AarastV3Color.textMuted;
+    final motion = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppTheme.motionFast;
     final icon = Stack(
       clipBehavior: Clip.none,
       children: [
@@ -172,19 +179,28 @@ class _PlanNavigationItem extends StatelessWidget {
             : item.label,
         selected: active,
         borderRadius: BorderRadius.circular(AarastV3Radius.surface),
-        child: AnimatedContainer(
+        child: SizedBox(
           key: ValueKey('${item.label}-$active'),
-          duration: AppTheme.motionFast,
-          curve: AppTheme.motionCurve,
           height: double.infinity,
-          decoration: BoxDecoration(
-            color: active ? color : color.withValues(alpha: 0),
-            borderRadius: BorderRadius.circular(AarastV3Radius.surface),
-          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              icon,
+              AnimatedContainer(
+                key: active ? const Key('plan-nav-active-pill') : null,
+                duration: motion,
+                curve: AppTheme.motionCurve,
+                width: active ? _pillWidth : AarastV3Space.x8,
+                height: AarastV3Space.x8,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  // The plan's own soft colour (the icon tint, D187).
+                  color: active
+                      ? context.accent.primarySoft
+                      : AarastV3Color.paper,
+                  borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+                ),
+                child: icon,
+              ),
               const SizedBox(height: AarastV3Space.x1),
               // A tab name shrinks a little before it is ever cut, and keeps
               // air to the tab's edge so two names never touch (RA-MO-328).

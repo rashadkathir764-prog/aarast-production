@@ -107,6 +107,10 @@ model PlanEvent {
   // and an address (the wedding's moved here from the invitation card).
   mapUrl          String?
   address         String?
+  // D181: the place picked on the map, both or neither; its link reaches the
+  // guests before a pasted one (the provider's own pin is kept the same way).
+  latitude        Decimal?           @db.Decimal(10, 7)
+  longitude       Decimal?           @db.Decimal(10, 7)
   responsibleName String?
   note            String?
   // D116: raised when the day, the time, the place or the map link changes,

@@ -1,4 +1,5 @@
 import { Prisma, type PlanEventTimeSlot, type PlanEventType } from '@prisma/client';
+import { pinDegrees } from '../domain/plan-event-rules';
 
 // Planning-owned rows of the wedding's events (D65).
 
@@ -15,6 +16,8 @@ const planEventSelect = {
   placeLabel: true,
   mapUrl: true,
   address: true,
+  latitude: true,
+  longitude: true,
   responsibleName: true,
   note: true,
   version: true,
@@ -33,25 +36,42 @@ export interface PlanEventWrite {
   placeLabel: string | null;
   mapUrl: string | null;
   address: string | null;
+  /** D181: the place picked on the map, decimal degrees, both or neither. */
+  latitude: string | null;
+  longitude: string | null;
   responsibleName: string | null;
   note: string | null;
 }
 
+/** A coordinate as the row or a write holds it (a Decimal, or its text). */
+type Degrees = { toString(): string } | string | null;
+
+interface ToldFacts {
+  date: Date | null;
+  timeSlot: PlanEventTimeSlot | null;
+  exactTime: string | null;
+  placeLabel: string | null;
+  mapUrl: string | null;
+  latitude: Degrees;
+  longitude: Degrees;
+}
+
 /**
  * D116: what a guest was told of an occasion: its day, its time, its place
- * and its map link. A change to any of them raises the row's version.
+ * and its map link; D181: and its place picked on the map, read as its link
+ * reads it. A change to any of them raises the row's version.
  */
-export function changesWhatGuestsWereTold(
-  current: Pick<PlanEventRow, 'date' | 'timeSlot' | 'exactTime' | 'placeLabel' | 'mapUrl'>,
-  next: Pick<PlanEventWrite, 'date' | 'timeSlot' | 'exactTime' | 'placeLabel' | 'mapUrl'>,
-): boolean {
+export function changesWhatGuestsWereTold(current: ToldFacts, next: ToldFacts): boolean {
   const day = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
+  const degrees = (value: Degrees) => (value == null ? null : pinDegrees(value.toString()));
   return (
     day(current.date) !== day(next.date) ||
     current.timeSlot !== next.timeSlot ||
     (current.exactTime ?? null) !== (next.exactTime ?? null) ||
     (current.placeLabel ?? null) !== (next.placeLabel ?? null) ||
-    (current.mapUrl ?? null) !== (next.mapUrl ?? null)
+    (current.mapUrl ?? null) !== (next.mapUrl ?? null) ||
+    degrees(current.latitude) !== degrees(next.latitude) ||
+    degrees(current.longitude) !== degrees(next.longitude)
   );
 }
 

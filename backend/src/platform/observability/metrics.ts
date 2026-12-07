@@ -66,6 +66,27 @@ export const invitationDeliveryPersistenceFailuresTotal = new Counter({
   registers: [metricsRegistry],
 });
 
+/**
+ * D160 step 1 (openwa.md 4.9): every message through one WhatsApp channel,
+ * by what it was (AUTH_CODE, INVITE_LINK, SECURITY_NOTICE) and how it ended
+ * (DELIVERED, UNCERTAIN, REJECTED, NOT_ATTEMPTED, REFUSED by an open breaker).
+ * Closed enums only: never a number, a code or a message id.
+ */
+export const whatsappSendsTotal = new Counter({
+  name: "aarast_whatsapp_sends_total",
+  help: "WhatsApp channel messages by channel, message kind and outcome.",
+  labelNames: ["channel", "kind", "outcome"] as const,
+  registers: [metricsRegistry],
+});
+
+/** 0 up, 1 degraded, 2 failing: the state the alerts announce. */
+export const whatsappChannelState = new Gauge({
+  name: "aarast_whatsapp_channel_state",
+  help: "WhatsApp channel state: 0 up, 1 degraded, 2 failing (breaker not closed).",
+  labelNames: ["channel"] as const,
+  registers: [metricsRegistry],
+});
+
 export const otpVerificationsTotal = new Counter({
   name: "aarast_otp_verifications_total",
   help: "OTP verification attempts by outcome (success|failure|verified_then_rejected).",

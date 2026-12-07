@@ -1,0 +1,229 @@
+# Security and privacy audit: authorization, sharing, authentication, account deletion
+
+I read code only. I ran nothing and sent no requests. Every item below is either re-read by me (marked **[me]**) or taken from three read-only sub-audits I ran (marked **[sub]**, not re-read line by line). One sub-audit claim turned out false and is dropped (see the last section).
+
+## 1. Scope
+
+**Covered:**
+- Every `*.controller.ts` and its guards. There are 360 route decorators, the same count as the route rows in `docs/backend/API_CONTRACT.md`.
+- `JwtStrategy`, `JwtAuthGuard`, the admin guards, and `auth.service.ts`: OTP, email codes, Google, Apple, Firebase admin, refresh, logout, method link and unlink, phone change, admin MFA and reset.
+- `sharing.service.ts` and `permission.service.ts`.
+- Account erasure: `users.service.ts` `eraseDueAccount`, `erasure-graph.ts`, and the schema relations to `User`.
+- Object-level access in money, costs, guests, tasks, plans, marketplace, provider portal, conversations and their socket, notifications, push and media.
+- `main.ts`, CORS, the Caddyfile and compose ports, logging and error filter, admin-web token storage and CSP, mobile token storage.
+- Secret patterns in tracked files and in git history.
+
+**Not covered:**
+- Runtime behaviour: no requests were made. Every proposed check below is a request still to run.
+- Mobile clearing of cached plan data after removal or leave.
+- Reverse-proxy access logs, which may hold RSVP, invite and export tokens in URLs.
+- Dependency CVEs.
+- The content of the data export.
+- An admin-web page-by-page review.
+
+## 2. Findings
+
+| ID | Title | Status | Severity | Location |
+|---|---|---|---|---|
+| SEC-01 | Three networks can use up the whole app's WhatsApp codes for the day: phone sign-in and admin MFA stop for everyone | broken | high | `otp-dispatch-quota.service.ts` (GLOBAL_DAY policy), `runtime-environment.ts:26`, `deploy/aws/compose.yml:227` |
+| SEC-02 | Account or plan erasure keeps cost titles, amounts and task titles in contribution history forever | broken | high | `erasure-graph.ts:107-116`, `collaboration-erasure.service.ts:7-30`, `contribution-snapshot.builder.ts:134-147` |
+| SEC-03 | After a member's erasure, the plan owner's phone is shown to providers without his consent | broken | medium | `marketplace-erasure.service.ts:275-282`, `provider-dashboard.service.ts:2381,2398` |
+| SEC-04 | A cost's counterparty phone goes to members who may only view money | wrong-logic | medium | `wedding-cost.presenter.ts:80` |
+| SEC-05 | A partner demoted to a non-partner role keeps live chat rooms | broken | medium | `sharing.service.ts:1287-1329`, `conversations.gateway.ts:168-170` |
+| SEC-06 | A helper with the tasks right moves every open task in the plan, private ones included | wrong-logic | medium | `tasks.service.ts:271-283`, `task-work.repository.ts:313-320` |
+| SEC-07 | The guests right rewrites the wedding's address and map link, which the events route keeps for the edit-plan right | wrong-logic | medium | `guest-rsvp.service.ts:816-837` |
+| SEC-08 | An admin account falls to whoever holds the admin's WhatsApp | partial | medium | `auth.service.ts:3114-3140` (reset), `:1423-1500` (login) |
+| SEC-09 | Allocation errors let a non-partner money manager work out the owner's budget | broken | low | `budget-categories.service.ts:232-238,431-454` |
+| SEC-10 | Another account's private cost shows itself through a 409 | broken | low | `budget-category.repository.ts:103-105`, `budget-categories.service.ts:389-393` |
+| SEC-11 | A helper keeps edit and delete rights on a task once assigned to it or after completing it | unverified (rule) | low | `tasks.service.ts:995-1001` |
+| SEC-12 | Anyone can cancel a victim's pending code by asking for a new one | broken | low | `auth-otp.repository.ts:50-56`, `request-otp.dto.ts:10-15` |
+| SEC-13 | Settling a payment skips the deletion-pending read-only rule | wrong-logic | low | `permission.service.ts` `assertMoneyManageableInTransaction` (`if (!options?.settlement) assertWeddingPlanWritable`) |
+| SEC-14 | Two different 404 texts reveal whether a child id exists in another plan | partial | low | `tasks.service.ts:343-347`, `guests.service.ts:1334-1340`, `wedding-costs.service.ts:2267-2273` |
+
+### SEC-01 [me]
+**Evidence:**
+- `OTP_GLOBAL_DAILY_LIMIT: ${OTP_GLOBAL_DAILY_LIMIT:-150}` in `deploy/aws/compose.yml:227`.
+- Each address gets `addressDailyCeiling = 50`.
+- `policies()` always adds `{ scope: GLOBAL_SCOPE ... limit: this.globalDailyLimit() }`, and there is no exemption by purpose.
+- `startAdminLoginChallenge` calls `this.issueOtp(user.phone!, OtpPurpose.ADMIN_LOGIN, context)`, which consumes the same quota.
+- Public `POST /api/v1/auth/otp/request` takes any well-formed number for `LOGIN`.
+
+**Violated:** sign-in and admin MFA must stay available, and admins must not be lockable by strangers.
+
+**Root cause:** one shared global counter that unauthenticated callers can spend, set at 3 × the per-address ceiling.
+
+**Fix:** give admin purposes (and holders of a live session) their own allowance outside the public global counter. Make the global counter count only requests for numbers that have an account or a live invite, or raise it far above `n × address ceiling`.
+
+**Verify:** from 3 addresses send 50 × `POST /auth/otp/request {"phone":<random valid>,"purpose":"LOGIN"}` each. Then `POST /auth/admin/login` with valid credentials must still reach `mfaRequired:true` with a code sent. Today it should answer `OTP_LIMIT_SERVICE_DAY`.
+
+### SEC-02 [me]
+**Evidence:**
+- The comment at `erasure-graph.ts:108` says "Contribution history is retained independently from the live plan".
+- `markPlansDeletedInTransaction` only sets `status: DELETED` and `endedAt`.
+- The snapshot keeps `title`, `totalAmount`, `paidAmount`, `amount` for money items, and `title`, `dueDate` for tasks.
+- A grep finds no `contributionEvent.deleteMany` or `contributorHistoryScope.deleteMany` anywhere in `backend/src`.
+- `ContributionEvent` has `onDelete: Restrict` to the scope, and the scope's `weddingPlanId` is `SetNull`.
+
+**Violated:** D63 (deletion goes with privacy) and the rule that financial data is private.
+
+**Root cause:** the history was designed as an append-only audit with no erasure path.
+
+**Fix:** in `purgeErasedGraphInTransaction`, delete the events and tenures of the erased plans' scopes, and delete or blank the snapshots of the erased actor's events. Add an erasure test that counts `ContributionEvent` rows per erased plan.
+
+**Verify:** erase a plan or account that has costs, then `SELECT count(*) FROM "ContributionEvent" e JOIN "ContributorHistoryScope" s ON s.id=e."historyScopeId" WHERE s."weddingPlanId" IS NULL AND s.status='DELETED'` must be 0.
+
+### SEC-03 [me]
+**Evidence:**
+- `handOverQuoteRequestsInTransaction` sets `contactPhone: heir.contactPhone` (the owner's phone) and does not touch `shareContact`.
+- The provider view returns `contactPhone: quote.shareContact ? quote.contactPhone : null` and `phone: quote.shareContact ? contact.phone : null`.
+
+**Violated:** B-08, under which the phone reaches a provider only when its holder chose to share it.
+
+**Root cause:** the hand-over copies the member's consent onto the owner.
+
+**Fix:** set `shareContact: false` (and `shareBudget` as its owner decides) in the hand-over `updateMany`.
+
+**Verify:** a member sends a request with `shareContact:true`, then erases his account. The provider's `GET /api/v1/provider/me/quote-requests/:id` must return `contactPhone:null`.
+
+### SEC-04 [me]
+**Evidence:** `partyPhone: cost.partyPhone` is returned to every money reader. The port policy says "phones stay with the members who manage that section" (`collaboration-permission.port.ts:41-42`). Guests follow it (`phone: editable ? guest.phone : null`).
+
+**Root cause:** the presenter has no permission input.
+
+**Fix:** pass `canManageMoney` into the cost presenter and null the phone without it.
+
+**Verify:** a member with `canViewMoney:true, canManageMoney:false` calls `GET /api/v1/wedding-plans/P/costs`. Each `items[].partyPhone` must be null.
+
+### SEC-05 [me]
+**Evidence:**
+- Revocation happens only on `hadProviderConversationAccess && !keepsProviderConversationAccess`, so a change of role alone revokes nothing.
+- The gateway returns at once for a held room (`if (socket.rooms.has(room)) return ... joined: true`).
+- HTTP refuses the same member correctly (`memberReadsConversation`).
+
+**Effect:** the demoted member keeps receiving message bodies and 120-second attachment URLs until the socket drops. That happens at token expiry (15 minutes) or on refresh.
+
+**Fix:** compute "reads conversation X" before and after for every role or flag change, and call `revokeConversationAccess` for the difference.
+
+**Verify:** with the partner's socket joined to helper H's thread, PATCH the partner to `{role:"FAMILY"}`. H's next message must not arrive on that socket.
+
+### SEC-06 [me]
+**Evidence:** the only gate is `assertTaskManageableInTransaction`. The SQL is `WHERE "weddingPlanId" = ${weddingPlanId} AND "dueDate" >= ... AND "status" IN ('TODO','IN_PROGRESS')`, with no contributor or private filter.
+
+**Violated:** D52 (non-partners act on their own work) and V1 4.10 (another account's private task does not exist for them).
+
+**Fix:** limit this route to the owner and partners, or filter by `privateToUserId IS NULL OR = actor` plus the contributor scope.
+
+**Verify:** a FAMILY member with `canManageTasks` sends `POST /api/v1/wedding-plans/P/tasks/shift-due-dates {"days":730}`. It must get 403, or move only his own tasks.
+
+### SEC-07 [me]
+**Evidence:** after `assertGuestManageableInTransaction`, the service calls `this.plans.setWeddingEventPlace(tx, weddingPlanId, {...mapUrl...address})`. That changes the wedding event row, which `PATCH /events/:id` gates with the edit-plan right **[sub]**.
+
+**Fix:** require `canManagePlan` when the place changes, or keep the card's place apart from the event row.
+
+**Verify:** a member with `canManageGuests:true, canEditPlan:false` sends `PUT /api/v1/wedding-plans/P/guests/invitation-card {"mapUrl":"https://evil.example"}`. It must get 403.
+
+### SEC-08 [me]
+**Evidence:**
+- `requestAdminPasswordReset` proves the admin by a WhatsApp code to the phone alone.
+- Every admin login then needs password plus that same WhatsApp channel.
+- A reset revokes admin sessions, and trusted devices are bound to the password hash. Both are correct.
+
+**Root cause:** recovery and the second factor are the same factor, so one WhatsApp or SIM takeover gives the whole admin.
+
+**Fix:** a business decision for Rashad. Options: a second channel for reset (the linked admin email or Google), or a reset approved by another admin.
+
+**Verify:** a reset must require something other than the phone code.
+
+### SEC-09 [me]
+**Evidence:** allocation is checked against `plan.estimatedBudget` and the mahr's expected cost. The two 400 texts ("Set the general budget…", "cannot exceed the general budget") are answered to contributors, while `money-summary` hides `totalBudget` from them on purpose.
+
+**Fix:** for contributors, skip the plan-wide fit check, or answer one neutral refusal.
+
+**Verify:** a FINANCE_MANAGER makes repeated `PATCH /api/v1/budget-categories/X {"allocatedAmount":N}` calls. He must not be able to bracket the budget.
+
+### SEC-10 [me]
+**Evidence:** `tx.weddingCost.count({ where: { budgetCategoryId: id } })` has no privacy filter, and the list endpoint shows `costsCount:0` for the same item. The same pattern is in `money-budget` **[sub]**.
+
+**Fix:** count only costs the caller may see, and let the private costs move to "uncategorised", or keep the item for their owner.
+
+### SEC-11 [me]
+**Evidence:** `if (task.assigneeUserId === actorUserId) return;` and the `[CREATED, COMPLETED]` scope, with no tenure or time bound. Whether an assigned task is "own work" that its assignee may delete or reassign is a business rule for Rashad.
+
+### SEC-12 [me]
+**Evidence:** `replaceActive` consumes every active code for (phone, purpose) before creating a new one. Public `requestOtp` accepts `LOGIN` and `VERIFY_PHONE` for any number. The per-number cooldown (60 s) and ceiling (30 a day) bound it but do not stop a targeted lockout.
+
+**Fix:** keep the code the victim already holds valid alongside a new one, or bind `VERIFY_PHONE` codes to the requesting account.
+
+### SEC-13 [me, sub]
+**Evidence:** `settlement` bypasses `assertWeddingPlanWritable`, which includes `PLAN_DELETION_PENDING`. G15 allows settlement only for archived plans; Q-45 says a plan waiting out its deletion is read-only.
+
+**Fix:** with `settlement`, still refuse `isPlanDeletionPending`.
+
+### SEC-14 [sub]
+**Evidence:** an unknown id answers "Task/Guest/Wedding cost not found", while a real id from another plan answers "Wedding plan not found". Ids are cuid, so the impact is low.
+
+**Fix:** one 404 text, decided after the plan check.
+
+## 3. Checked and correct
+
+**Sessions and tokens:**
+- Each request re-reads the user and a live session row by `sid`, so revocation is immediate (`jwt.strategy.ts:44-57`, `jwt-session.repository.ts:43-61`).
+- Purpose-bound HKDF keys keep tokens of one purpose from passing as another. `resolveJwtSessionScope` rejects any `typ` and requires `sid` (`jwt-keys.ts:144-151`, `access-token-scope.ts:12-28`). Production refuses a weak `JWT_SECRET` (`jwt-secret.ts`).
+- The sub-audit claim that "the socket accepts a token without `sid`" is **false**: the handshake requires `resolveJwtSessionScope(...) === 'application'`, which needs a non-empty `sid` (`conversations.gateway.ts:85-92`).
+- Refresh tokens: opaque 256-bit, SHA-256 stored, rotated. Reuse after a 30-second grace revokes the family; a broken family revokes the scope and disconnects sockets (`auth.service.ts:1612-1745`).
+- Logout and logout-all revoke the sessions and disconnect sockets (`auth.service.ts:1816-1960`). Push tokens are released on logout **[sub]**.
+
+**Codes:**
+- WhatsApp codes: `randomInt` 6 digits, bcrypt-hashed, at most 5 attempts per code, consumed on success; failed attempts are committed (`auth-otp.repository.ts:62-126`).
+- Per number: 5 an hour per address, 30 a day overall, a 60-second cooldown. The verify routes are throttled.
+- Email codes: HMAC digest under their own key, 5 attempts, 10-minute life, 1-a-minute and per-day limits per mailbox (`account-methods.repository.ts:97-122`).
+
+**Google, Apple, admin sign-in:**
+- Google: `verifyIdToken` with the audience list (`account-provider.ts:330`).
+- Apple: the authorization code is redeemed server-side and its `id_token` is checked for RS256, issuer and audience (`apple-credential.ts:48-59`).
+- Admin Firebase: checks `sign_in_provider`, a single identity, and `auth_time` within 5 minutes (`admin-account-provider.ts:380-389`).
+- Admin routes: `AdminGuard` requires role ADMIN, `adminMfa` and admin scope. `AdminPermissionGuard` refuses when no permission is declared.
+- The admin refresh token is an httpOnly SameSite=strict cookie on a narrow path. Admin-web keeps the access token in memory only and has a strict CSP (`admin-web/nginx.conf:31`).
+- Mobile keeps its tokens in `FlutterSecureStorage` (`token_vault.dart`).
+
+**Sign-in methods (D139):**
+- Link or unlink needs a code to the account's number, or a sign-in within the last 10 minutes when it has none.
+- The last method cannot be removed. A removal ends the other sessions and the owner gets a notice (`auth.service.ts:553-594`).
+- A phone change needs the current number's code or the password, revokes all sessions and tells the old number (`auth.service.ts:2106-2219`).
+
+**Sharing:**
+- Invite tokens are 256-bit and SHA-256 stored. Invites are bound to `inviteeUserId` or the phone, cannot be accepted after revoke, decline, accept or expiry, and a reissue changes the hash (`sharing.service.ts:1758-1952,2030-2086`).
+- Adding a member directly and inviting by user id are refused. The reply does not reveal whether an account is behind the number.
+- A member cannot grant above his own rights. A partner role can be granted only by a partner. Cancelling an invite is limited to its inviter or the owner.
+- Updating or removing a member is limited to the owner, or to members the actor created.
+- `canManageMoney` always implies `canViewMoney` (`sharing.service.ts:2468-2506`).
+- Every write re-checks under row locks (user, plan, membership FOR SHARE) and every read through `liveAuthorizationFilter`, so a revoke is never beaten by a stale role (`permission.service.ts:590-700`).
+- Removal, leaving and losing the money right purge money notifications and revoke conversations and sockets (`sharing.service.ts:1307, 1430-1515`).
+
+**No cross-plan access found:**
+- Every child-id route in costs, payments, schedules, receipts, budget items, guests, groups, tasks, checklists, events, quotes, offers, bookings, conversations, attachments and notifications takes the plan id from the stored row and asserts on it before acting **[sub; I spot-checked funding sources, invite cancel and member update]**.
+- Funding sources and loans are owner-only (`funding-sources.service.ts:338-379`).
+- The admin's user page shows no money and no guests (`admin-user-details.ts:55-110`).
+
+**Erasure:**
+- It removes the user row (cascading sessions, notifications, push, memberships), idempotency keys, codes, email challenges, reviews, claims, and the media of avatars, receipts and chat attachments, and revokes Apple (`users.service.ts:316-610`, `erasure-graph.ts`).
+- Idempotency replays are removed (`users.service.ts:605`).
+
+**Platform:**
+- Errors return no internals; logs carry route templates only, with invite and export tokens redacted; Sentry is scrubbed (`global-exception.filter.ts`, `sanitize-request-target.ts`, `main.ts:44-55`).
+- CORS is closed in production unless configured. Helmet is on. `trust proxy 1` sits behind Caddy, and port 3000 is not published (`compose.yml:281-284`).
+- `/metrics` needs a token or answers 404.
+- Media: owner-bound keys used once, JPEG/PNG/WebP up to 10 MB checked by magic bytes, re-encoded by sharp so EXIF is stripped, signed URLs of 120 s for downloads and 300 s for uploads **[sub]**.
+- Public RSVP: 256-bit tokens stored hashed. The page carries no phones, no other guests and no money **[sub]**.
+
+**Secrets:**
+- No real secret in tracked files or in git history.
+- Pattern hits are a key-format check, a test fixture and PNG base64.
+- The root `docker-compose.yml:11,47,70,73,101,103,114` has hard-coded development-only values (`NODE_ENV: development`). Keep it out of every deployment.
+
+## Unverified (what would prove it)
+
+- Guest links during the owner's 30-day account-deletion wait: whether they should close is a policy question (`guest-rsvp.service.ts:1331-1340`).
+- Whether a pending plan or account deletion removes sockets that already joined: proof is a joined socket receiving a provider's message after the deletion request.
+- Whether the mobile app wipes its cached plan data after removal.
+- Proxy access logs holding RSVP, invite or export tokens in URLs.

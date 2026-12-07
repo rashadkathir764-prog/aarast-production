@@ -1,0 +1,15 @@
+== sharing-permission-ceiling
+ℹ tests 50
+ℹ pass 50
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)
+
+== sharing-reinvite-authority
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)

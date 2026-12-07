@@ -1,0 +1,102 @@
+base=2a581ffca (= 0042f91c8^) tests-from=0042f91c8
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/guest-rsvp.test.ts test/notification-logic.test.ts
+✔ the owner gets the guest's link and a WhatsApp text; only the hash is kept, and nothing is sent yet (3.6148ms)
+✔ D116: the link is the same on every send; replacing it is what retires the old one (2.6347ms)
+✔ D116: the last random link sent before stable links keeps opening until the link is replaced (0.821ms)
+✔ D116: the stable link is the guest's and its version's alone (0.3305ms)
+✔ D116: a send counts only once the person says it was sent (1.3505ms)
+✔ D116: only whoever may send to the guest settles their send (0.5685ms)
+✔ D116: an occasion added after the invitation is what the guest is told next, alone (0.7319ms)
+✔ D116: a changed occasion is told to the guests who hold the old one, and a confirmation before it asks again (1.8523ms)
+✔ D116: an invitation of its own for one occasion names that occasion, within the wedding (1.1558ms)
+✔ D116: the page drawn in a browser marks the link opened, once; the head a crawler reads does not (0.9156ms)
+✔ a contributor sends links only for the guests they added (0.3324ms)
+✔ the guest confirms with companions; the list updates and the owner is told (0.6189ms)
+✔ bad tokens, too many companions and archived plans are refused (0.6359ms)
+✔ the guest reads the events they are invited to and answers each one on its own (0.644ms)
+✔ a reply to an event taken out of the invitation is a conflict the page can reload from (0.5559ms)
+✖ the owner is told once per change of reply, never for the same reply again (5.4317ms)
+✖ RA-BE-174: the link closes seven days after the wedding, and a plan with no date keeps it (1.6728ms)
+✔ the card of an archived plan still reads; only writing it is refused (0.4605ms)
+✔ the card is saved once per plan, read by the guest, and spoken in the message (0.9672ms)
+✔ the bride's card speaks to women, and a map link must be HTTPS (0.4894ms)
+✔ D116: the card says what its picture is, a photo drawn in or a ready card shown whole (0.4836ms)
+✔ the card photo is the owner's verified upload, consumed by the card and released when replaced (0.3393ms)
+✔ the link origin must be HTTPS (0.1301ms)
+✔ the invitation link comes before every map link in the message (0.3572ms)
+✔ D116: a text too long for WhatsApp drops its map links, and says they are behind the link (0.2535ms)
+✔ the guest page and the crawler read the card photo through the link, never the bucket address (0.9048ms)
+✔ the owner's card carries a signed read of its photo (0.2408ms)
+✔ a photo that cannot be signed leaves the card readable and its save answered (0.1854ms)
+✔ a photo that cannot be signed is not offered to the guest's page or to the link's preview (0.4833ms)
+✔ a reminder to a guest who confirmed says the occasion and keeps the link, without asking for an answer (0.2756ms)
+✔ a crawler gets this invitation's head; an unknown, replaced or archived link gets none (0.7714ms)
+✔ the head escapes what the hosts typed and names the image only when there is one (0.1813ms)
+✔ the head route answers 204 for a dead link and HTML for a live one; the photo route redirects, uncached (0.757ms)
+✔ RA-BE-175: the guest's JSON (name, place) is never kept by a cache (0.1408ms)
+✔ RA-BE-173: the guest brings at most the companions the owner gave them, none by default (0.7421ms)
+✔ notification creation preserves priority, entity, and route metadata (1.916ms)
+✔ transaction-scoped notification creation reuses the caller transaction (0.2412ms)
+✔ the provider-message preferences of a recipient set are read by their owner, none for an empty set (0.6081ms)
+✔ disabled provider-message preference suppresses quote notifications and outbox work (0.2256ms)
+✔ notification dedupe returns the existing event (0.4067ms)
+✔ archive marks the notification read and removes it from the active inbox (0.8891ms)
+✔ notification inbox is paginated and reads never generate reminders (5.1787ms)
+✔ scheduled reminders respect notification and financial permissions (3.8782ms)
+✔ revoking financial access purges stored financial notifications atomically (1.8475ms)
+✖ RA-BE-174: a merged notice rewrites the one under its key, unread, without telling the phone again (0.5229ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 42
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2816.8626
+
+✖ failing tests:
+
+test at test\guest-rsvp.test.ts:506:22
+✖ the owner is told once per change of reply, never for the same reply again (5.4317ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - true
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:656:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:541:22
+✖ RA-BE-174: the link closes seven days after the wedding, and a plan with no date keeps it (1.6728ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (expired).
+      at async C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:703:5
+      at async on (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:691:7)
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:702:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test\notification-logic.test.ts:490:22
+✖ RA-BE-174: a merged notice rewrites the one under its key, unread, without telling the phone again (0.5229ms)
+  PrismaClientKnownRequestError: dedupe
+      at Object.create (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\notification-logic.test.ts:679:17)
+      at NotificationsRepository.createNotification (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\notifications\infrastructure\notifications.repository.ts:118:32)
+      at NotificationsService.createNotificationInTransaction (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\notifications\notifications.service.ts:400:43)
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\notification-logic.test.ts:714:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+rc=1

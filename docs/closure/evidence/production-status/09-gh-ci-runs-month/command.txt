@@ -1,0 +1,3 @@
+# Run 2026-11-29 ~22:41Z (UTC), Git Bash, read-only.
+gh run list --repo [owner]/aarast-production --limit 500 --created ">=2026-11-01" --json databaseId,name,event,createdAt,headBranch --jq 'group_by(.name) | map({name: .[0].name, count: length})'
+gh run list --repo [owner]/aarast-production --limit 500 --created ">=2026-11-23" --json name,createdAt --jq '[.[] | select(.name=="CI")] | length'

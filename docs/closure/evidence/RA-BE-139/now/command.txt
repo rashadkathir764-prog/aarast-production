@@ -1,0 +1,3 @@
+cd backend && node --test -r ts-node/register test/stored-permission-boundary.test.ts
+cd backend && node --test -r ts-node/register test/conversation-helper-threads.test.ts
+(كل أمر شُغّل على حدة بهذه الصيغة؛ والنتائج ملخصة في result.txt)

@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/finance/domain/payment-schedule-policy.ts b/backend/src/modules/finance/domain/payment-schedule-policy.ts
+index 24bda0bd8..f90db3239 100644
+--- a/backend/src/modules/finance/domain/payment-schedule-policy.ts
++++ b/backend/src/modules/finance/domain/payment-schedule-policy.ts
+@@ -36,7 +36,7 @@ export function scheduleAmountDue(
+ ): Amount {
+   const remaining = totalAmount.minus(paidAmount);
+   if (remaining.lte(0)) return remaining.mul(0);
+-  return amount.lt(remaining) ? amount : remaining;
++  return amount;
+ }
+
+ /** A schedule's amount, when it is paid. */

@@ -1,0 +1,100 @@
+diff --git a/mobile/lib/features/tasks/screens/task_details_screen.dart b/mobile/lib/features/tasks/screens/task_details_screen.dart
+index 03519c8b..303da182 100644
+--- a/mobile/lib/features/tasks/screens/task_details_screen.dart
++++ b/mobile/lib/features/tasks/screens/task_details_screen.dart
+@@ -378,5 +378,5 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
+                 // taken off (the code said «clearing it removes the
+                 // reminder» and nothing cleared it).
+-                if (task.reminderAt != null)
++                if (task.reminderAt != null && task.reminderAt == null)
+                   JourneyTextAction(
+                     key: const ValueKey('task-detail-reminder-remove'),
+diff --git a/mobile/lib/features/tasks/screens/task_details_screen.reminder.dart b/mobile/lib/features/tasks/screens/task_details_screen.reminder.dart
+index 97330b7a..1a491e65 100644
+--- a/mobile/lib/features/tasks/screens/task_details_screen.reminder.dart
++++ b/mobile/lib/features/tasks/screens/task_details_screen.reminder.dart
+@@ -7,11 +7,5 @@ String _reminderWords(DateTime at) {
+   final minute = local.minute.toString().padLeft(2, '0');
+   // RA-MO-187: 12:30 at noon was said «12:30 المساء».
+-  final half = local.hour < 12
+-      ? 'الصباح'
+-      : local.hour < 15
+-      ? 'الظهر'
+-      : local.hour < 18
+-      ? 'العصر'
+-      : 'المساء';
++  final half = local.hour < 12 ? 'الصباح' : 'المساء';
+   return '${formatArabicWeekdayDayMonth(local)} · $hour:$minute $half';
+ }
+diff --git a/mobile/test/features/tasks/task_reminder_push_moment_test.dart b/mobile/test/features/tasks/task_reminder_push_moment_test.dart
+index cd02821b..e84faaeb 100644
+--- a/mobile/test/features/tasks/task_reminder_push_moment_test.dart
++++ b/mobile/test/features/tasks/task_reminder_push_moment_test.dart
+@@ -36,4 +36,26 @@ void main() {
+   });
+
++  testWidgets('probe RA-MO-186: a reminder set can be taken off', (
++    tester,
++  ) async {
++    await _pump(tester, saves: true, reminderAt: DateTime(2030, 1, 13, 9));
++    final remove = find.byKey(const ValueKey('task-detail-reminder-remove'));
++    expect(remove, findsOneWidget);
++    await tester.tap(remove);
++    await tester.pumpAndSettle();
++    expect(_sent, hasLength(1));
++    expect(_sent.single.containsKey('reminderAt'), isTrue);
++    expect(_sent.single['reminderAt'], isNull);
++    expect(remove, findsNothing);
++  });
++
++  testWidgets('probe RA-MO-187: a reminder at noon is said at noon', (
++    tester,
++  ) async {
++    await _pump(tester, saves: true, reminderAt: DateTime(2030, 1, 13, 12, 30));
++    expect(find.textContaining('12:30 الظهر'), findsOneWidget);
++    expect(find.textContaining('12:30 المساء'), findsNothing);
++  });
++
+   testWidgets('a reminder that was not saved is not', (tester) async {
+     final push = await _pump(tester, saves: false);
+@@ -56,8 +78,12 @@ Future<void> _setReminder(WidgetTester tester) async {
+ }
+
++final _sent = <Map<String, dynamic>>[];
++
+ Future<PushNotificationsController> _pump(
+   WidgetTester tester, {
+   required bool saves,
++  DateTime? reminderAt,
+ }) async {
++  _sent.clear();
+   tester.view.devicePixelRatio = 1;
+   tester.view.physicalSize = const Size(390, 1400);
+@@ -79,4 +105,5 @@ Future<PushNotificationsController> _pump(
+     title: 'حجز القاعة',
+     dueDate: DateTime(2030, 1, 14),
++    reminderAt: reminderAt,
+     status: 'TODO',
+     priority: 'MEDIUM',
+@@ -136,7 +163,18 @@ class _OneTask extends TaskTimelineApi {
+   Future<WeddingTask> updateTask(String id, Map<String, dynamic> data) async {
+     if (!saves) throw const ApiException('لم نتمكن من حفظ التذكير');
+-    return task.copyWith(
+-      reminderAt: DateTime.parse(data['reminderAt'] as String),
+-    );
++    _sent.add(data);
++    final at = data['reminderAt'] as String?;
++    return at == null
++        ? WeddingTask(
++            id: task.id,
++            weddingPlanId: task.weddingPlanId,
++            title: task.title,
++            dueDate: task.dueDate,
++            status: task.status,
++            priority: task.priority,
++            createdAt: task.createdAt,
++            updatedAt: task.updatedAt,
++          )
++        : task.copyWith(reminderAt: DateTime.parse(at));
+   }
+ }

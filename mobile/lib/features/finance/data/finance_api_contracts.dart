@@ -10,11 +10,18 @@ class LocalFinancePlanContext {
     this.mahrTotal,
     this.mahrSettled,
     this.mahrDueDate,
+    this.mahrDeferred,
+    this.mahrDeferredDueDate,
     this.budgetIncludesMahr,
+    this.weddingDate,
   });
 
   final String? estimatedBudget;
   final String? currency;
+
+  /// D174-1: the plan's wedding day, the money's two horizons turn on it;
+  /// null: none set (one horizon, D186).
+  final DateTime? weddingDate;
 
   /// D114: the groom's answer while writing the budget in the plan's
   /// questions; the money tab's own save of the budget comes before it.
@@ -27,6 +34,10 @@ class LocalFinancePlanContext {
   final String? mahrTotal;
   final String? mahrSettled;
   final DateTime? mahrDueDate;
+
+  /// D171, D174-2 (B5): «منه مؤخّر» in a06, its amount and optional day.
+  final String? mahrDeferred;
+  final DateTime? mahrDeferredDueDate;
 
   /// GROOM, BRIDE or HELPER: whose side of the mahr it is and whose money
   /// pays (D59), as the server reads the plan's persona.

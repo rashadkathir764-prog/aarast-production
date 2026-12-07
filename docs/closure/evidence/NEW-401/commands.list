@@ -1,0 +1,4 @@
+cd backend && npm run -s architecture:r7
+cd backend && ARCHITECTURE_DEBUG=1 npm run -s architecture:r7
+cd backend && npm run -s architecture:r5
+cd backend && ARCHITECTURE_DEBUG=1 npm run -s architecture:r5

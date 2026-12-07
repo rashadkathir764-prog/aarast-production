@@ -1,0 +1,55 @@
+== GET /api/v1/auth/methods
+HTTP 200
+== GET /api/v1/auth/no-such-route-x (control)
+HTTP 404
+== GET /privacy
+HTTP 200
+marker "عند الدخول بـGoogle" (added by a7e43372d): 1
+old line "معلومات الحساب: رقم الهاتف، الاسم، والبريد" (removed by a7e43372d): 0
+== GET /delete-account.js
+HTTP 200
+served:     sha256 1386b144ad48fcd5…  6898 bytes
+7f05dd2d6:  sha256 5f773ed352f4790f…  6321 bytes
+a3e6fe82d:  sha256 1386b144ad48fcd5…  6898 bytes
+05b3ca83c:  sha256 1386b144ad48fcd5…  6898 bytes
+
+== repository
+7f05dd2d6 auth.controller.ts @Get("methods"): 0 (the route does not exist; the server answers 404 for unknown routes, as the control shows)
+a7e43372d auth.controller.ts:61: @Get("methods")
+a3e6fe82d auth.controller.ts:61: @Get("methods")
+deploy/public-site: no change from a3e6fe82d to 05b3ca83c
+/live and /ready: no version or contract field (health.controller.ts)
+
+== fix round 2, 2026-11-29T23:31:52Z: GET /api/v1/auth/methods with its body
+{"google":false,"apple":false,"email":false}
+HTTP 200
+-> the three D139 sign-in ways are deployed and switched off; phone sign-in is the only way in.
+
+== Release images runs (all of them since 2026-11-01)
+46210233327  7f05dd2d6  2026-11-29T01:14:26Z  success
+46255767991  a3e6fe82d  2026-11-29T11:08:42Z  failure
+46257733867  a3e6fe82d  2026-11-29T11:32:19Z  success
+(no run for any later commit)
+
+== deploy/aws/release.ps1
+:52 $info = & gh run view $Run --json workflowName,conclusion,headSha,headBranch
+:53 refuses a run that is not "Release images"
+:54 refuses a run whose conclusion is not success
+:55 refuses a run whose branch is not main
+
+== delete-account.js at the commits between
+a7e43372d and 8c31453c6: sha256 1386b144ad48fcd5… (the same as a3e6fe82d and main)
+backend/src and deploy/public-site: no change from a7e43372d to a3e6fe82d
+
+# Reading:
+#  - WHAT THE PUBLIC READS PROVE: the backend answers a route that exists only
+#    from a7e43372d on, and the public site serves a file that is the same from
+#    a7e43372d to main and different at 7f05dd2d6. So the live release is
+#    a7e43372d or later, not 7f05dd2d6. Nothing more.
+#  - WHY a3e6fe82d: the Release images history above has one successful run
+#    after 7f05dd2d6, a3e6fe82d's, and release.ps1 deploys nothing else. Since
+#    the backend and public site did not change from a7e43372d to a3e6fe82d,
+#    the risk list is the same for any of them.
+#  - FINAL CONFIRMATION, read-only on the host, by Rashad:
+#    `readlink -f /opt/aarast/current` and
+#    `SELECT migration_name FROM _prisma_migrations ORDER BY finished_at DESC LIMIT 5`.

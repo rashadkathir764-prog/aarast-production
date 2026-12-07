@@ -83,6 +83,7 @@ import {
   recordRsvpAnswer,
   replaceRsvpLink,
   sendEvents,
+  sentInvitations,
   settleGuestInvitationSend,
   storeRsvpLinkHash,
   type RsvpGuest,
@@ -546,15 +547,7 @@ export class GuestRsvpService {
         });
       }
       const sends = await listGuestInvitationSends(tx, [guest.id]);
-      const told = toldOccasions(
-        sends
-          .filter((row) => row.status === GuestInvitationSendStatus.SENT)
-          .map((row) => ({
-            kind: row.kind,
-            sentAt: row.settledAt ?? row.createdAt,
-            events: sendEvents(row),
-          })),
-      );
+      const told = toldOccasions(sentInvitations(sends));
       const standings = scope.map((occasion) => ({
         planEventId: occasion.id,
         standing: standingOf(occasion, told.get(occasion.id)),

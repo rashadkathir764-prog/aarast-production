@@ -1,0 +1,30 @@
+Read-only commands used for the Superpowers version check (Task 10, Phase 0). Nothing was edited.
+<SYNC_ID> and <PLUGIN_ID> stand for the two GUID-named folders under C:/Users/Rashad/.claude/plugins/synced/ (the full names are in the task brief). They are redacted here on purpose.
+
+1. Plugin registries and manifests
+   cat "C:/Users/Rashad/.claude/plugins/installed_plugins.json"
+   cat "C:/Users/Rashad/.claude/plugins/known_marketplaces.json"
+   cat "C:/Users/Rashad/.claude/plugins/cache/superpowers-marketplace/superpowers/6.4.2/.claude-plugin/plugin.json"
+   cat "C:/Users/Rashad/.claude/plugins/synced/<SYNC_ID>/<PLUGIN_ID>/.claude-plugin/plugin.json"
+   cat "C:/Users/Rashad/.claude/plugins/marketplaces/superpowers-marketplace/.claude-plugin/marketplace.json"
+
+2. Synced folder metadata. WARNING: the node filter below redacts only VALUES whose KEY name matches id/email/token/secret/account/org. Any other value prints as-is, e.g. the "etag" value and row "name"/"display_name"/"scope"/"source" values were printed in the run. Re-running this as written can print a server etag and similar values; do not paste its output into the repo without checking it.
+   ls -la "C:/Users/Rashad/.claude/plugins/synced/"
+   find "C:/Users/Rashad/.claude/plugins/synced/" -maxdepth 4 -not -path "*/skills/*"
+   cat "C:/Users/Rashad/.claude/plugins/synced/<SYNC_ID>/.last-complete-round"   (printed only as a round id; not copied here)
+   node -e 'const j=require(process.argv[1]); console.log(JSON.stringify(j,(k,v)=>(/id|email|token|secret|account|org|etag/i.test(k)?"<redacted>":v),2))' "<synced>/.marketplaces.json"   (adds etag to the filter; the earlier run did not have it, so the etag value was printed there)
+   ls -la "<synced>/<PLUGIN_ID>/.in_use"   (existence only; contents not read)
+
+3. enabledPlugins in both settings files (token-like strings masked)
+   grep -n -i -A12 '"enabledPlugins"' "C:/Users/Rashad/.claude/settings.json"
+   grep -n -i -A12 '"enabledPlugins"' "D:/projects/aarast/.claude/settings.json"
+
+4. Skill folders and content comparison between the two copies
+   ls "<synced>/<PLUGIN_ID>/skills"
+   ls "C:/Users/Rashad/.claude/plugins/cache/superpowers-marketplace/superpowers/6.4.2/skills"
+   diff -q "<synced>/<PLUGIN_ID>/skills/<name>/SKILL.md" "<cache>/skills/<name>/SKILL.md"   (for each skill name)
+   wc -l on using-superpowers/SKILL.md in both copies
+   grep -n "^## v" "<synced>/<PLUGIN_ID>/RELEASE-NOTES.md"
+
+5. Which copy the session loads
+   Invoked the skill superpowers:using-superpowers through the Skill tool. Its printed "Base directory" was the synced path ending in <PLUGIN_ID>\skills\using-superpowers.

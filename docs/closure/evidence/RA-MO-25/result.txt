@@ -1,0 +1,16 @@
+== 1) now, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/features/tasks/task_days_test.dart
+00:00 +6: All tests passed!
+00:00 +6: All tests passed!
+EXIT 0
+== route (b): fix parent f966dc209, tests of fix bdfd4ca71
+$ cd mobile && flutter test --no-pub -r expanded test/features/tasks/task_days_test.dart
+00:00 +0 -1: a task due on the 6th is late once the 7th begins in Sana'a [E]
+00:00 +0 -2: «اليوم» and «بكرة» follow the day in Sana'a [E]
+00:00 +0 -3: a week out is the week, counted from the day in Sana'a [E]
+00:00 +0 -3: Some tests failed.
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\features\tasks\task_days_test.dart 44:5        main.<fn>
+
+00:00 +0 -3: Some tests failed.
+EXIT 1

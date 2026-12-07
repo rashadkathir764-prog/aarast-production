@@ -1,0 +1,197 @@
+base=421805c11 (= ed0a8a23b^) tests-from=ed0a8a23b
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/assistant-model-client.test.ts test/assistant.test.ts
+✖ RA-BE-165: an overloaded API is asked once, not retried behind the reservation (965.6458ms)
+✖ RA-BE-165: a timeout is one attempt and may have been billed (720.5702ms)
+✖ RA-BE-165: a connection dropped after the request was sent may have been billed (359.9325ms)
+✖ RA-BE-165: a connection that never opened is busy, nothing was sent (479.9059ms)
+✖ an answer is read with its stop reason, model and usage (339.4034ms)
+[33m[Nest] 51884  - [39m11/30/2026, 9:05:38 AM [33m   WARN[39m [38;5;3m[AssistantService] [39m[33mAssistant monthly budget reached; questions are refused until next month[39m
+[31m[Nest] 51884  - [39m11/30/2026, 9:05:38 AM [31m  ERROR[39m [38;5;3m[AssistantService] [39m[31mAssistant model unavailable: AuthenticationError 401[39m
+[33m[Nest] 51884  - [39m11/30/2026, 9:05:38 AM [33m   WARN[39m [38;5;3m[AssistantService] [39m[33mAssistant monthly budget reached; questions are refused until next month[39m
+[31m[Nest] 51884  - [39m11/30/2026, 9:05:38 AM [31m  ERROR[39m [38;5;3m[AssistantService] [39m[31mAssistant model unavailable: APIConnectionTimeoutError[39m
+✔ a model call is priced by its tokens, rounded up to a micro-dollar (0.8715ms)
+✔ the configuration defaults, bounds and refuses an unpriced model (0.2222ms)
+✔ days are Yemen's calendar days (0.7709ms)
+✔ plan data cannot open or close an instruction block (0.7966ms)
+✔ hidden money and missing market prices are said, never guessed (0.2318ms)
+✔ market ranges come from the plan's own city only, matched loosely by name (2.7041ms)
+✔ money stays out of the request without money permission (0.7323ms)
+✔ the assistant reads the money the app shows: the budget is the wedding's, the mahr one total (D59, RA-BE-160) (1.7985ms)
+✔ the assistant says the mahr is inside the budget when the plan counts it there (D114) (0.6915ms)
+✔ a partner's assistant never reads the owner's funding (the bride's mahr included) (0.6487ms)
+✔ the cost is priced by the model that answered (a fallback may differ) (0.5375ms)
+✔ a declined request says so in Arabic and still counts (0.7043ms)
+✔ the monthly cap, the daily limit and a failing model refuse clearly (2.5712ms)
+✔ RA-ST-04: the plan's owner or partner reports an answer to the team (0.8711ms)
+✔ RA-ST-04: who may not ask may not report, and the open reports are bounded (1.554ms)
+✔ consent comes first, and a free question needs its text (0.2385ms)
+✔ RA-BE-161: the stored consent, with its date, opens the assistant (1.2947ms)
+✔ RA-BE-161: only who may ask records consent (0.1656ms)
+✔ RA-BE-161: a partner sends the plan's money only with the owner's stored consent (1.2743ms)
+✔ RA-BE-160: the model receives what the consent names, and never a name (0.7118ms)
+✔ quote prices reach the model only for a reader who may see money (0.8748ms)
+✖ RA-BE-165: each account has its own monthly cap, one dollar unless configured (4.6167ms)
+✔ RA-BE-165: a reader past their own month is refused, and the others go on (1.5283ms)
+✔ RA-BE-165: the budget check and the reservation are one step, before the model is asked (0.5802ms)
+✔ RA-BE-165: the reservation bounds what the request may cost (0.0957ms)
+✖ RA-BE-165: a call that may have been billed keeps its reserved cost; a refused call gives it back (1.1391ms)
+✔ RA-BE-163: an answer cut at the token limit says so (1.1902ms)
+✔ RA-BE-163: no ruling, no legal advice, no borrowing; «تقسيط» gone, «أقساط» banned (0.0995ms)
+✔ RA-BE-164: the reader is addressed as who reads, not as whose plan it is (1.0349ms)
+✔ RA-BE-162: an injection string stays one capped line of data (0.406ms)
+✔ RA-BE-166: the answer carries a server id, and a report must match it (0.9532ms)
+✔ RA-BE-166: a long answer is signed as the report carries it, cut to its bound (0.739ms)
+✔ RA-BE-161: the account takes its consent back without reading any plan (0.1766ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 31
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3263.8433
+
+✖ failing tests:
+
+test at test\assistant-model-client.test.ts:44:22
+✖ RA-BE-165: an overloaded API is asked once, not retried behind the reservation (965.6458ms)
+  AssertionError [ERR_ASSERTION]: status 429
+  + actual - expected
+
+  + 'UNAVAILABLE'
+  - 'BUSY'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\assistant-model-client.test.ts:57:14)
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'UNAVAILABLE',
+    expected: 'BUSY',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\assistant-model-client.test.ts:57:22
+✖ RA-BE-165: a timeout is one attempt and may have been billed (720.5702ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'UNAVAILABLE'
+  - 'UNANSWERED'
+        ^
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\assistant-model-client.test.ts:71:12)
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'UNAVAILABLE',
+    expected: 'UNANSWERED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\assistant-model-client.test.ts:69:22
+✖ RA-BE-165: a connection dropped after the request was sent may have been billed (359.9325ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'UNAVAILABLE'
+  - 'UNANSWERED'
+        ^
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\assistant-model-client.test.ts:82:12)
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'UNAVAILABLE',
+    expected: 'UNANSWERED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\assistant-model-client.test.ts:81:22
+✖ RA-BE-165: a connection that never opened is busy, nothing was sent (479.9059ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'UNAVAILABLE'
+  - 'BUSY'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\assistant-model-client.test.ts:97:10)
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'UNAVAILABLE',
+    expected: 'BUSY',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\assistant-model-client.test.ts:90:22
+✖ an answer is read with its stop reason, model and usage (339.4034ms)
+  Error: assistant model UNAVAILABLE: AuthenticationError 401
+      at ClaudeAssistantModel.ask (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\dashboard\assistant\assistant-model.client.ts:93:15)
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\assistant-model-client.test.ts:115:19)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    failure: 'UNAVAILABLE',
+    detail: 'AuthenticationError 401'
+  }
+
+test at test\assistant.test.ts:554:22
+✖ RA-BE-165: each account has its own monthly cap, one dollar unless configured (4.6167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 1000000n
+  - 2500000n
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\assistant.test.ts:692:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1000000n,
+    expected: 2500000n,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\assistant.test.ts:596:22
+✖ RA-BE-165: a call that may have been billed keeps its reserved cost; a refused call gives it back (1.1391ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'ASSISTANT_UNAVAILABLE'
+  - 'ASSISTANT_BUSY'
+               ^
+
+      at Object.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\assistant.test.ts:328:12)
+      at expectedException (node:assert:578:17)
+      at expectsError (node:assert:703:21)
+      at strict.rejects (node:assert:769:3)
+      at async rejectsWith (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\assistant.test.ts:325:3)
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\assistant.test.ts:750:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ASSISTANT_UNAVAILABLE',
+    expected: 'ASSISTANT_BUSY',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+rc=1

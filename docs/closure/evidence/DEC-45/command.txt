@@ -1,0 +1,8 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-45. Does linking an erased account by its old (secretless SHA-256) reference need the database, as the decision's basis says?
+run (from the repository root):
+git grep -n "contributorReference: event.contributorTenure.actorReference" 05b3ca83c -- backend/src
+git grep -n "contributorReference" 05b3ca83c -- mobile/lib admin-web/src
+git grep -n "userId: review.userId" 05b3ca83c -- backend/src
+git grep -n "SHA-256 reference\|createHash(\"sha256\")" 05b3ca83c -- backend/src/modules/collaboration/internal/contribution-history.service.ts
+read: contribution-history.service.ts:240-292 (the history page any reader of the plan's history gets), :415-450 (the references)

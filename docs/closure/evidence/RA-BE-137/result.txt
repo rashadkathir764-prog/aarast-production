@@ -1,0 +1,46 @@
+✔ the owner gets the guest's link and a WhatsApp text; only the hash is kept, and nothing is sent yet (2.6146ms)
+✔ D116: the link is the same on every send; replacing it is what retires the old one (1.9227ms)
+✔ D116: the last random link sent before stable links keeps opening until the link is replaced (0.5212ms)
+✔ D116: the stable link is the guest's and its version's alone (0.2125ms)
+✔ D116: a send counts only once the person says it was sent (0.826ms)
+✔ D116: only whoever may send to the guest settles their send (0.3971ms)
+✔ D116: an occasion added after the invitation is what the guest is told next, alone (0.4225ms)
+✔ D116: a changed occasion is told to the guests who hold the old one, and a confirmation before it asks again (1.373ms)
+✔ D116: an invitation of its own for one occasion names that occasion, within the wedding (0.6426ms)
+✔ D116: the page drawn in a browser marks the link opened, once; the head a crawler reads does not (0.5646ms)
+✔ a contributor sends links only for the guests they added (0.2069ms)
+✔ the guest confirms with companions; the list updates and the owner is told (0.481ms)
+✔ bad tokens, too many companions and archived plans are refused (0.384ms)
+✔ a plan pending deletion closes every guest link the way an archived plan does (0.3549ms)
+✔ the guest reads the events they are invited to and answers each one on its own (0.3685ms)
+✔ a reply to an event taken out of the invitation is a conflict the page can reload from (0.3454ms)
+✔ the owner is told once per change of reply, never for the same reply again (0.8228ms)
+✔ RA-BE-190: the replies of every guest in one hour are one notice for the plan (0.6805ms)
+✔ RA-BE-174: the link closes seven days after the wedding, and a plan with no date keeps it (0.5914ms)
+✔ a member with the guests right writes the card, not the wedding's place (0.2558ms)
+✔ the card of an archived plan still reads; only writing it is refused (0.1956ms)
+✔ the card is saved once per plan, read by the guest, and spoken in the message (0.4145ms)
+✔ the bride's card speaks to women, and a map link must be HTTPS (0.3235ms)
+✔ D116: the card says what its picture is, a photo drawn in or a ready card shown whole (0.1946ms)
+✔ the card photo is the owner's verified upload, consumed by the card and released when replaced (0.1925ms)
+✔ the link origin must be HTTPS (0.0789ms)
+✔ the invitation link comes before every map link in the message (0.2001ms)
+✔ D116: a text too long for WhatsApp drops its map links, and says they are behind the link (0.1659ms)
+✔ the guest page and the crawler read the card photo through the link, never the bucket address (0.6088ms)
+✔ the owner's card carries a signed read of its photo (0.1419ms)
+✔ a photo that cannot be signed leaves the card readable and its save answered (0.1313ms)
+✔ a photo that cannot be signed is not offered to the guest's page (the preview never names a photo) (0.3769ms)
+✔ a reminder to a guest who confirmed says the occasion and keeps the link, without asking for an answer (0.0869ms)
+✔ a crawler gets this invitation's head; an unknown, replaced or archived link gets none (0.4471ms)
+✔ the head escapes what the hosts typed and names the image only when there is one (0.1642ms)
+✔ the head route answers 204 for a dead link and HTML for a live one; the photo route redirects, uncached (0.4745ms)
+✔ RA-BE-175: the guest's JSON (name, place) is never kept by a cache (0.0814ms)
+✔ RA-BE-173: the guest brings at most the companions the owner gave them, none by default (0.4477ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2304.4904

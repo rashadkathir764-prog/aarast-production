@@ -46,6 +46,34 @@ function createHarness(startedAt = new Date('2026-07-12T12:00:00.000Z')) {
       return [{ count: next.count, windowStartedAt: next.windowStartedAt }];
     },
   };
+  // D160 step 2: the refund is one conditional UPDATE per counted row, as
+  // Postgres runs it: one less, only in the window that counted the send,
+  // never below zero.
+  const refundTx = {
+    $executeRawUnsafe: async (
+      _query: string,
+      scope: string,
+      subjectHash: string,
+      windowStartedAt: Date,
+    ) => {
+      const key = `${scope}:${subjectHash}`;
+      const existing = rows.get(key);
+      if (
+        !existing ||
+        existing.windowStartedAt.getTime() !== windowStartedAt.getTime() ||
+        existing.count <= 0
+      ) {
+        return 0;
+      }
+      // Yield as a database round trip would, so concurrent refunds interleave.
+      await new Promise((resolve) => setImmediate(resolve));
+      const now = rows.get(key)!;
+      if (now.count <= 0 || now.windowStartedAt.getTime() !== windowStartedAt.getTime()) return 0;
+      rows.set(key, { ...now, count: now.count - 1 });
+      return 1;
+    },
+  };
+  Object.assign(tx, refundTx);
   const prisma = {
     $transaction: async (operation: (client: typeof tx) => Promise<void>) => {
       const snapshot = new Map(rows);
@@ -595,4 +623,56 @@ test('RA-BE-140: the app-wide daily cap stays 150 by D92, and configurable', () 
   assert.equal(OtpDispatchQuotaService.addressTenMinuteCeiling, 10);
   assert.equal(OtpDispatchQuotaService.addressDailyCeiling, 50);
   assert.ok(OtpDispatchQuotaService.addressDailyShare < OtpDispatchQuotaService.addressDailyCeiling);
+});
+
+function globalDayCount(rows: Map<string, StoredQuota>): number {
+  const entry = [...rows].find(([key]) => key.startsWith('GLOBAL_DAY:'));
+  return entry?.[1].count ?? 0;
+}
+
+// D160 step 2 (openwa.md 4.5): a send that never left gives back what it
+// spent, so an outage of the channel does not use up the day.
+test('a send that was not attempted gives its quota back, once', async () => {
+  await withEnvironment({ NODE_ENV: 'test', OTP_GLOBAL_DAILY_LIMIT: '150' }, async () => {
+    const harness = createHarness();
+    const receipt = await harness.service.consume('+967777123456', { ip: '203.0.113.10' });
+    assert.equal(globalDayCount(harness.rows), 1);
+
+    const refunded = await Promise.all([receipt.refund(), receipt.refund()]);
+    assert.deepEqual(refunded.sort(), [false, true], 'one refund, however many callers');
+    assert.equal(globalDayCount(harness.rows), 0);
+    for (const [key, row] of harness.rows) {
+      assert.equal(row.count, 0, `${key.split(':')[0]} given back`);
+    }
+    // The number's minute was given back too: nothing reached it.
+    await assert.doesNotReject(() =>
+      harness.service.consume('+967777123456', { ip: '203.0.113.10' }),
+    );
+  });
+});
+
+test('concurrent refunds give back exactly what was spent, never more', async () => {
+  await withEnvironment({ NODE_ENV: 'test', OTP_GLOBAL_DAILY_LIMIT: '150' }, async () => {
+    const harness = createHarness();
+    const receipts = [];
+    for (let i = 0; i < 5; i += 1) {
+      receipts.push(await harness.service.consume(`+96777712345${i}`, { ip: `203.0.113.${i}` }));
+    }
+    assert.equal(globalDayCount(harness.rows), 5);
+    await Promise.all(receipts.flatMap((receipt) => [receipt.refund(), receipt.refund()]));
+    assert.equal(globalDayCount(harness.rows), 0);
+    for (const [, row] of harness.rows) assert.ok(row.count >= 0);
+  });
+});
+
+test('a refund after the window turned takes nothing from the new window', async () => {
+  await withEnvironment({ NODE_ENV: 'test', OTP_GLOBAL_DAILY_LIMIT: '150' }, async () => {
+    const harness = createHarness();
+    const late = await harness.service.consume('+967777123456', { ip: '203.0.113.10' });
+    harness.advance(25 * 60 * 60_000);
+    await harness.service.consume('+967777123457', { ip: '203.0.113.11' });
+    assert.equal(globalDayCount(harness.rows), 1);
+    await late.refund();
+    assert.equal(globalDayCount(harness.rows), 1, 'the new day keeps its count');
+  });
 });

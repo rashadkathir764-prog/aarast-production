@@ -1,0 +1,13 @@
+diff --git a/deploy/aws/host/migration-breaks-older-code.py b/deploy/aws/host/migration-breaks-older-code.py
+index 21dd37e3..7e757682 100644
+--- a/deploy/aws/host/migration-breaks-older-code.py
++++ b/deploy/aws/host/migration-breaks-older-code.py
+@@ -15,7 +15,7 @@ import re
+ import sys
+
+ CHECKS = [
+-    (r"\bDROP\s+COLUMN\b", "drops a column an older release still reads"),
++    (r"\bDROP\s+COLUMNX\b","drops a column an older release still reads"),
+     (r"\bDROP\s+TABLE\b", "drops a table an older release still reads"),
+     (r"\bDROP\s+TYPE\b", "drops a type an older release still uses"),
+     (r"\bRENAME\b", "renames something an older release reads by name"),

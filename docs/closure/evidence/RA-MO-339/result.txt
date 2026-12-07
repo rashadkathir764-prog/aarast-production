@@ -1,0 +1,28 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/features/shell/participant_shell_test.dart: 25 نجح، 0 فشل، 0 تخطٍّ
+  test/features/account_contexts/removed_plan_memory_test.dart: 5 نجح، 0 فشل، 0 تخطٍّ
+  test/features/account_contexts/wedding_plan_context_gate_test.dart: 14 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-339a-56641d5a2:
+    base=030a688ab fix=56641d5a2 src=56641d5a2
+    exit=1
+    +0 -1: the owner is named after the app is closed and opened again, once [E]
+    +3 -2: Some tests failed.
+    +3 -2: kept in the secure vault, not in the plain preferences [E]
+    00:00 +3 -2: Some tests failed.
+[3] نتيجة الطريق (ب) RA-MO-339b-55bfd1335:
+    base=462c028ae fix=55bfd1335 src=55bfd1335
+    exit=1
+      Compilation failed for testPath=test/features/account_contexts/wedding_plan_context_gate_test.dart: test/features/account_contexts/wedding_plan_context_gate_test.dart:246:31: Error: The method 'removedPlanPath' isn't defined for the type 'AccountContextController'.
+      Failed to load "test/features/account_contexts/wedding_plan_context_gate_test.dart":
+      test/features/account_contexts/wedding_plan_context_gate_test.dart:259:31: Error: The method 'removedPlanPath' isn't defined for the type 'AccountContextController'.
+    +0 -1: Some tests failed.
+    +0 -1: loading test/features/account_contexts/wedding_plan_context_gate_test.dart [E]
+    test/features/account_contexts/wedding_plan_context_gate_test.dart:246:31: Error: The method 'removedPlanPath' isn't defined for the type 'AccountContextController'.
+    test/features/account_contexts/wedding_plan_context_gate_test.dart:259:31: Error: The method 'removedPlanPath' isn't defined for the type 'AccountContextController'.
+    00:00 +0 -1: Some tests failed.
+[4] نتيجة الطريق (ب) RA-MO-339c-24d6e85d4:
+    base=6721b986e fix=24d6e85d4 src=24d6e85d4
+    exit=1
+    +0 -1: x06: the participant opens on their own home inside the five tabs [E]
+    +23 -1: Some tests failed.
+    00:03 +23 -1: Some tests failed.

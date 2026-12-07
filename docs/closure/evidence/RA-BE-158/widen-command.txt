@@ -1,0 +1,19 @@
+Date 2026-11-30, widening of RA-BE-158 (the invite-code verification route). Git Bash, node v24.22.3. Probe only: no product file was changed in the repository.
+
+Reading (backend/src/modules/identity/internal/auth/auth.service.ts, `verifyInviteOtp`, :2690-2860 at 05b3ca83c):
+  :2698-2713  the token and the phone must match a live invite (the same precondition as the request route).
+  :2715-2742  `accountSetupRequired` is computed from the account row and thrown as `inviteAccountSetupRequired()` when the call carries no name.
+  :2790-2799  the code is claimed only inside the transaction, after that throw; a wrong code there returns `otpInvalid`.
+  So a wrong code with no name answers 409 INVITE_ACCOUNT_SETUP_REQUIRED when the phone has no active account, and 400 OTP_INVALID_OR_EXPIRED when it has one.
+
+Probe (route b of the worktree rule, the probe is the only change): git worktree add --detach <scratch>/wt926 05b3ca83c, and the same at a3e6fe82d (<scratch>/wt926prod).
+  widen-change.patch appends one helper and one test, "PROBE-926-A", to backend/test/auth-registration-security.test.ts. It builds the real AuthService with that file's own harness,
+  makes a live invite for one phone, and calls `verifyInviteOtp` with a wrong code ("000000") and no name, once with no account and once with an active verified account. No code was requested.
+  The test phone is built in pieces so no phone-shaped string is written out.
+  git apply --check --unidiff-zero widen-change.patch -> OK at 05b3ca83c, and OK at a3e6fe82d. Then applied.
+  From <worktree>/backend (the throwaway worktree has no node_modules, so the main tree's are used, and types are not checked):
+    TS_NODE_TRANSPILE_ONLY=true NODE_PATH=<main>/backend/node_modules node -r <main>/backend/node_modules/ts-node/register --test --test-name-pattern="PROBE-926-A" test/auth-registration-security.test.ts
+  The result of both runs is in widen-result.txt (trailing spaces stripped, the empty lines and the lines about suites, cancelled, skipped, todo and duration left out).
+  Both worktrees were removed with git worktree remove --force after the capture.
+
+What was not run: no request to any server, no real code sent, no phone.

@@ -1,0 +1,4784 @@
+{
+ "S1": {
+  "engine": {
+   "budget": {
+    "total": null,
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": null,
+    "confirmedCost": "0",
+    "paid": "0",
+    "paidByOwner": "0",
+    "paidByOthers": "0",
+    "outstanding": "0",
+    "count": 0,
+    "remaining": null
+   },
+   "items": [],
+   "expected": {
+    "wedding": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "0",
+    "budgetLeft": null
+   },
+   "outstanding": {
+    "total": "0",
+    "owner": "0",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [],
+   "duesByMonth": {
+    "months": [],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": null,
+   "family": []
+  },
+  "phone": {
+   "funding": null,
+   "verdict": null,
+   "expected.budgetLeft": null,
+   "expected.total": "0",
+   "budget.remaining": null,
+   "budget.unallocated": null,
+   "outstanding.owner": "0",
+   "costs.total": "0.00",
+   "costs.paid": "0.00"
+  }
+ },
+ "S2": {
+  "engine": {
+   "budget": {
+    "total": "10000000",
+    "includesMahr": true,
+    "allocated": "0",
+    "unallocated": "10000000",
+    "confirmedCost": "0",
+    "paid": "0",
+    "paidByOwner": "0",
+    "paidByOthers": "0",
+    "outstanding": "0",
+    "count": 0,
+    "remaining": "10000000"
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": "3000000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "3000000",
+     "estimateLeft": "3000000",
+     "costKnown": true,
+     "overBudget": null
+    },
+    {
+     "id": "mahr",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "0",
+     "estimateLeft": "0",
+     "costKnown": false,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "0",
+     "estimateLeft": "3000000",
+     "expected": "3000000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 1
+    },
+    "total": "3000000",
+    "budgetLeft": "7000000"
+   },
+   "outstanding": {
+    "total": "0",
+    "owner": "0",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [],
+   "duesByMonth": {
+    "months": [],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "NOTHING_DUE",
+    "cash": "2000000",
+    "total": "0",
+    "undated": "0",
+    "lastDate": null,
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "2000000"
+    },
+    "withPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "2000000"
+    },
+    "steps": [],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "3000000",
+     "endAfter": "-1000000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "2000000.00",
+    "pledged": "0.00",
+    "spent": "0.00",
+    "availableCash": "2000000.00",
+    "shortfall": null,
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "nothingDue",
+   "expected.budgetLeft": "7000000",
+   "expected.total": "3000000",
+   "budget.remaining": "10000000",
+   "budget.unallocated": "10000000",
+   "outstanding.owner": "0",
+   "costs.total": "0.00",
+   "costs.paid": "0.00"
+  }
+ },
+ "S3": {
+  "engine": {
+   "budget": {
+    "total": "8000000",
+    "includesMahr": false,
+    "allocated": "7800000",
+    "unallocated": "200000",
+    "confirmedCost": "6530000",
+    "paid": "3790000",
+    "paidByOwner": "2890000",
+    "paidByOthers": "900000",
+    "outstanding": "2740000",
+    "count": 5,
+    "remaining": "1470000"
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": "2800000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "2750000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "gold",
+     "estimate": "2200000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "2150000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "photo",
+     "estimate": "650000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "620000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "kiswa",
+     "estimate": "700000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "680000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "suit",
+     "estimate": "350000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "330000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "food",
+     "estimate": "1100000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "1100000",
+     "estimateLeft": "1100000",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "mahr",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "2500000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "6530000",
+     "estimateLeft": "1100000",
+     "expected": "7630000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "2500000",
+     "estimateLeft": "0",
+     "expected": "2500000",
+     "unknownCount": 0
+    },
+    "total": "10130000",
+    "budgetLeft": "370000"
+   },
+   "outstanding": {
+    "total": "4140000",
+    "owner": "2890000",
+    "ownerMahr": "1400000",
+    "others": "1250000"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "suit-s0",
+     "weddingCostId": "suit",
+     "budgetCategoryId": "suit",
+     "fundingSourceId": null,
+     "title": "بدلة العريس",
+     "note": null,
+     "amount": "150000",
+     "scheduledAmount": "150000",
+     "paidTowards": "0",
+     "dueDate": "2026-12-01",
+     "isOverdue": true,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "gold-s0",
+     "weddingCostId": "gold",
+     "budgetCategoryId": "gold",
+     "fundingSourceId": null,
+     "title": "الشبكة",
+     "note": null,
+     "amount": "1250000",
+     "scheduledAmount": "1250000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-05",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "FAMILY",
+     "payerName": "الوالد",
+     "ownerMoney": false,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "photo-s0",
+     "weddingCostId": "photo",
+     "budgetCategoryId": "photo",
+     "fundingSourceId": null,
+     "title": "تصوير فيديو وفوتو",
+     "note": null,
+     "amount": "240000",
+     "scheduledAmount": "240000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-10",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "hall-s1",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "قاعة ليالي صنعاء",
+     "note": null,
+     "amount": "1100000",
+     "scheduledAmount": "1100000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-14",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "mahr-s0",
+     "weddingCostId": "mahr",
+     "budgetCategoryId": "mahr",
+     "fundingSourceId": null,
+     "title": "المهر",
+     "note": null,
+     "amount": "400000",
+     "scheduledAmount": "400000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-20",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": true
+    },
+    {
+     "kind": "UNDATED",
+     "id": "mahr",
+     "weddingCostId": "mahr",
+     "budgetCategoryId": "mahr",
+     "fundingSourceId": null,
+     "title": "المهر",
+     "note": null,
+     "amount": "1000000",
+     "scheduledAmount": "1000000",
+     "paidTowards": "0",
+     "dueDate": null,
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": true
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "2990000",
+      "ownerAmount": "1740000",
+      "count": 4
+     }
+    ],
+    "overdue": {
+     "amount": "150000",
+     "ownerAmount": "150000",
+     "count": 1
+    },
+    "undated": {
+     "amount": "1000000",
+     "ownerAmount": "1000000",
+     "count": 1
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "2110000",
+    "total": "2890000",
+    "undated": "1000000",
+    "lastDate": "2027-01-20",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": null,
+      "amount": "780000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "deepest": {
+      "date": null,
+      "amount": "780000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "end": "-780000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": null,
+      "amount": "380000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "deepest": {
+      "date": null,
+      "amount": "380000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "end": "-380000"
+    },
+    "steps": [
+     {
+      "kind": "DUE",
+      "id": "suit-s0",
+      "date": "2026-12-04",
+      "late": true,
+      "title": "بدلة العريس",
+      "note": null,
+      "amount": "150000",
+      "inflow": false,
+      "balance": "1960000"
+     },
+     {
+      "kind": "DUE",
+      "id": "photo-s0",
+      "date": "2027-01-10",
+      "late": false,
+      "title": "تصوير فيديو وفوتو",
+      "note": null,
+      "amount": "240000",
+      "inflow": false,
+      "balance": "1720000"
+     },
+     {
+      "kind": "PLEDGE",
+      "id": "uncle",
+      "date": "2027-01-10",
+      "late": false,
+      "title": "هدية الخال",
+      "note": null,
+      "amount": "400000",
+      "inflow": true,
+      "balance": "2120000"
+     },
+     {
+      "kind": "DUE",
+      "id": "hall-s1",
+      "date": "2027-01-14",
+      "late": false,
+      "title": "قاعة ليالي صنعاء",
+      "note": null,
+      "amount": "1100000",
+      "inflow": false,
+      "balance": "1020000"
+     },
+     {
+      "kind": "MAHR",
+      "id": "mahr-s0",
+      "date": "2027-01-20",
+      "late": false,
+      "title": "المهر",
+      "note": null,
+      "amount": "400000",
+      "inflow": false,
+      "balance": "620000"
+     },
+     {
+      "kind": "UNDATED",
+      "id": "mahr",
+      "date": null,
+      "late": false,
+      "title": "المهر",
+      "note": null,
+      "amount": "1000000",
+      "inflow": false,
+      "balance": "-380000"
+     }
+    ],
+    "pledgesCounted": [
+     {
+      "id": "uncle",
+      "sourceName": "هدية الخال",
+      "amount": "400000",
+      "expectedAt": "2027-01-10"
+     }
+    ],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "1100000",
+     "endAfter": "-1480000"
+    }
+   },
+   "family": [
+    {
+     "name": "أخي سالم",
+     "payer": null,
+     "gave": "1500000",
+     "promised": "0",
+     "paid": "0",
+     "left": "0",
+     "costsCount": 0
+    },
+    {
+     "name": "الوالد",
+     "payer": "FAMILY",
+     "gave": "0",
+     "promised": "0",
+     "paid": "900000",
+     "left": "1250000",
+     "costsCount": 1
+    },
+    {
+     "name": "هدية الخال",
+     "payer": null,
+     "gave": "0",
+     "promised": "400000",
+     "paid": "0",
+     "left": "0",
+     "costsCount": 0
+    }
+   ]
+  },
+  "phone": {
+   "funding": {
+    "received": "6100000.00",
+    "pledged": "400000.00",
+    "spent": "3990000.00",
+    "availableCash": "2110000.00",
+    "shortfall": "380000",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": "370000",
+   "expected.total": "10130000",
+   "budget.remaining": "1470000",
+   "budget.unallocated": "200000",
+   "outstanding.owner": "2890000",
+   "costs.total": "9030000.00",
+   "costs.paid": "4890000.00"
+  }
+ },
+ "S4a": {
+  "engine": {
+   "budget": {
+    "total": "5000000",
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": "5000000",
+    "confirmedCost": "0",
+    "paid": "0",
+    "paidByOwner": "0",
+    "paidByOthers": "0",
+    "outstanding": "0",
+    "count": 0,
+    "remaining": "5000000"
+   },
+   "items": [
+    {
+     "id": "mahr",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "3000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "3000000",
+     "estimateLeft": "0",
+     "expected": "3000000",
+     "unknownCount": 0
+    },
+    "total": "3000000",
+    "budgetLeft": "5000000"
+   },
+   "outstanding": {
+    "total": "1500000",
+    "owner": "1500000",
+    "ownerMahr": "1500000",
+    "others": "0"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "mahr-s0",
+     "weddingCostId": "mahr",
+     "budgetCategoryId": "mahr",
+     "fundingSourceId": null,
+     "title": "المهر",
+     "note": null,
+     "amount": "500000",
+     "scheduledAmount": "500000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-15",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": true
+    },
+    {
+     "kind": "UNDATED",
+     "id": "mahr",
+     "weddingCostId": "mahr",
+     "budgetCategoryId": "mahr",
+     "fundingSourceId": null,
+     "title": "المهر",
+     "note": null,
+     "amount": "1000000",
+     "scheduledAmount": "1000000",
+     "paidTowards": "0",
+     "dueDate": null,
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": true
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "500000",
+      "ownerAmount": "500000",
+      "count": 1
+     }
+    ],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "1000000",
+     "ownerAmount": "1000000",
+     "count": 1
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "500000",
+    "total": "1500000",
+    "undated": "1000000",
+    "lastDate": "2027-01-15",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": null,
+      "amount": "1000000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "deepest": {
+      "date": null,
+      "amount": "1000000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "end": "-1000000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": null,
+      "amount": "1000000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "deepest": {
+      "date": null,
+      "amount": "1000000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "end": "-1000000"
+    },
+    "steps": [
+     {
+      "kind": "MAHR",
+      "id": "mahr-s0",
+      "date": "2027-01-15",
+      "late": false,
+      "title": "المهر",
+      "note": null,
+      "amount": "500000",
+      "inflow": false,
+      "balance": "0"
+     },
+     {
+      "kind": "UNDATED",
+      "id": "mahr",
+      "date": null,
+      "late": false,
+      "title": "المهر",
+      "note": null,
+      "amount": "1000000",
+      "inflow": false,
+      "balance": "-1000000"
+     }
+    ],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "-1000000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "2000000.00",
+    "pledged": "0.00",
+    "spent": "1500000.00",
+    "availableCash": "500000.00",
+    "shortfall": "1000000",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": "5000000",
+   "expected.total": "3000000",
+   "budget.remaining": "5000000",
+   "budget.unallocated": "5000000",
+   "outstanding.owner": "1500000",
+   "costs.total": "3000000.00",
+   "costs.paid": "1500000.00"
+  }
+ },
+ "S4b": {
+  "engine": {
+   "budget": {
+    "total": "5000000",
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": "5000000",
+    "confirmedCost": "0",
+    "paid": "0",
+    "paidByOwner": "0",
+    "paidByOthers": "0",
+    "outstanding": "0",
+    "count": 0,
+    "remaining": "5000000"
+   },
+   "items": [
+    {
+     "id": "mahr",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "3000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "3000000",
+     "estimateLeft": "0",
+     "expected": "3000000",
+     "unknownCount": 0
+    },
+    "total": "3000000",
+    "budgetLeft": "5000000"
+   },
+   "outstanding": {
+    "total": "1500000",
+    "owner": "1500000",
+    "ownerMahr": "1500000",
+    "others": "0"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "mahr-s0",
+     "weddingCostId": "mahr",
+     "budgetCategoryId": "mahr",
+     "fundingSourceId": null,
+     "title": "المهر",
+     "note": null,
+     "amount": "500000",
+     "scheduledAmount": "500000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-15",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": true
+    },
+    {
+     "kind": "UNDATED",
+     "id": "mahr",
+     "weddingCostId": "mahr",
+     "budgetCategoryId": "mahr",
+     "fundingSourceId": null,
+     "title": "المهر",
+     "note": null,
+     "amount": "1000000",
+     "scheduledAmount": "1000000",
+     "paidTowards": "0",
+     "dueDate": null,
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": true
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "500000",
+      "ownerAmount": "500000",
+      "count": 1
+     }
+    ],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "1000000",
+     "ownerAmount": "1000000",
+     "count": 1
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "500000",
+    "total": "1500000",
+    "undated": "1000000",
+    "lastDate": "2027-01-15",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": null,
+      "amount": "1000000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "deepest": {
+      "date": null,
+      "amount": "1000000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "end": "-1000000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": null,
+      "amount": "1000000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "deepest": {
+      "date": null,
+      "amount": "1000000",
+      "title": "المهر",
+      "id": "mahr"
+     },
+     "end": "-1000000"
+    },
+    "steps": [
+     {
+      "kind": "MAHR",
+      "id": "mahr-s0",
+      "date": "2027-01-15",
+      "late": false,
+      "title": "المهر",
+      "note": null,
+      "amount": "500000",
+      "inflow": false,
+      "balance": "0"
+     },
+     {
+      "kind": "UNDATED",
+      "id": "mahr",
+      "date": null,
+      "late": false,
+      "title": "المهر",
+      "note": null,
+      "amount": "1000000",
+      "inflow": false,
+      "balance": "-1000000"
+     }
+    ],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "-1000000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "2000000.00",
+    "pledged": "0.00",
+    "spent": "1500000.00",
+    "availableCash": "500000.00",
+    "shortfall": "1000000",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": "5000000",
+   "expected.total": "3000000",
+   "budget.remaining": "5000000",
+   "budget.unallocated": "5000000",
+   "outstanding.owner": "1500000",
+   "costs.total": "3000000.00",
+   "costs.paid": "1500000.00"
+  }
+ },
+ "S5": {
+  "engine": {
+   "budget": {
+    "total": null,
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": null,
+    "confirmedCost": "2000000",
+    "paid": "1200000",
+    "paidByOwner": "1200000",
+    "paidByOthers": "0",
+    "outstanding": "800000",
+    "count": 1,
+    "remaining": null
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "2000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "2000000",
+     "estimateLeft": "0",
+     "expected": "2000000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "2000000",
+    "budgetLeft": null
+   },
+   "outstanding": {
+    "total": "800000",
+    "owner": "800000",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "hall-s1",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "القاعة",
+     "note": null,
+     "amount": "500000",
+     "scheduledAmount": "500000",
+     "paidTowards": "0",
+     "dueDate": "2026-11-20",
+     "isOverdue": true,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "hall-s2",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "القاعة",
+     "note": null,
+     "amount": "300000",
+     "scheduledAmount": "300000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-05",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "300000",
+      "ownerAmount": "300000",
+      "count": 1
+     }
+    ],
+    "overdue": {
+     "amount": "500000",
+     "ownerAmount": "500000",
+     "count": 1
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "0",
+    "total": "800000",
+    "undated": "0",
+    "lastDate": "2027-01-05",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": "2026-12-04",
+      "amount": "500000",
+      "title": "القاعة",
+      "id": "hall-s1"
+     },
+     "deepest": {
+      "date": "2027-01-05",
+      "amount": "800000",
+      "title": "القاعة",
+      "id": "hall-s2"
+     },
+     "end": "-800000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": "2026-12-04",
+      "amount": "500000",
+      "title": "القاعة",
+      "id": "hall-s1"
+     },
+     "deepest": {
+      "date": "2027-01-05",
+      "amount": "800000",
+      "title": "القاعة",
+      "id": "hall-s2"
+     },
+     "end": "-800000"
+    },
+    "steps": [
+     {
+      "kind": "DUE",
+      "id": "hall-s1",
+      "date": "2026-12-04",
+      "late": true,
+      "title": "القاعة",
+      "note": null,
+      "amount": "500000",
+      "inflow": false,
+      "balance": "-500000"
+     },
+     {
+      "kind": "DUE",
+      "id": "hall-s2",
+      "date": "2027-01-05",
+      "late": false,
+      "title": "القاعة",
+      "note": null,
+      "amount": "300000",
+      "inflow": false,
+      "balance": "-800000"
+     }
+    ],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "-800000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "1000000.00",
+    "pledged": "0.00",
+    "spent": "1200000.00",
+    "availableCash": "0.00",
+    "shortfall": "800000",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": null,
+   "expected.total": "2000000",
+   "budget.remaining": null,
+   "budget.unallocated": null,
+   "outstanding.owner": "800000",
+   "costs.total": "2000000.00",
+   "costs.paid": "1200000.00"
+  }
+ },
+ "S6": {
+  "engine": {
+   "budget": {
+    "total": null,
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": null,
+    "confirmedCost": "900000",
+    "paid": "300000",
+    "paidByOwner": "300000",
+    "paidByOthers": "0",
+    "outstanding": "600000",
+    "count": 1,
+    "remaining": null
+   },
+   "items": [
+    {
+     "id": "photo",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "900000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "900000",
+     "estimateLeft": "0",
+     "expected": "900000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "900000",
+    "budgetLeft": null
+   },
+   "outstanding": {
+    "total": "600000",
+    "owner": "600000",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [
+    {
+     "kind": "UNDATED",
+     "id": "photo",
+     "weddingCostId": "photo",
+     "budgetCategoryId": "photo",
+     "fundingSourceId": null,
+     "title": "التصوير",
+     "note": null,
+     "amount": "600000",
+     "scheduledAmount": "600000",
+     "paidTowards": "0",
+     "dueDate": null,
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "600000",
+     "ownerAmount": "600000",
+     "count": 1
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "200000",
+    "total": "600000",
+    "undated": "600000",
+    "lastDate": null,
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": null,
+      "amount": "400000",
+      "title": "التصوير",
+      "id": "photo"
+     },
+     "deepest": {
+      "date": null,
+      "amount": "400000",
+      "title": "التصوير",
+      "id": "photo"
+     },
+     "end": "-400000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": null,
+      "amount": "400000",
+      "title": "التصوير",
+      "id": "photo"
+     },
+     "deepest": {
+      "date": null,
+      "amount": "400000",
+      "title": "التصوير",
+      "id": "photo"
+     },
+     "end": "-400000"
+    },
+    "steps": [
+     {
+      "kind": "UNDATED",
+      "id": "photo",
+      "date": null,
+      "late": false,
+      "title": "التصوير",
+      "note": null,
+      "amount": "600000",
+      "inflow": false,
+      "balance": "-400000"
+     }
+    ],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "-400000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "500000.00",
+    "pledged": "0.00",
+    "spent": "300000.00",
+    "availableCash": "200000.00",
+    "shortfall": "400000",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": null,
+   "expected.total": "900000",
+   "budget.remaining": null,
+   "budget.unallocated": null,
+   "outstanding.owner": "600000",
+   "costs.total": "900000.00",
+   "costs.paid": "300000.00"
+  }
+ },
+ "S7": {
+  "engine": {
+   "budget": {
+    "total": "12300000",
+    "includesMahr": true,
+    "allocated": "9200000",
+    "unallocated": "100000",
+    "confirmedCost": "11670000",
+    "paid": "5750000",
+    "paidByOwner": "5750000",
+    "paidByOthers": "0",
+    "outstanding": "5920000",
+    "count": 4,
+    "remaining": "630000"
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": "3500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "3900000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": true
+    },
+    {
+     "id": "gold",
+     "estimate": "2500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "2450000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "photo",
+     "estimate": "800000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "800000",
+     "estimateLeft": "800000",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "kiswa",
+     "estimate": "900000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "870000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "food",
+     "estimate": "1500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "1450000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "mahr",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "3000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "8670000",
+     "estimateLeft": "800000",
+     "expected": "9470000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "3000000",
+     "estimateLeft": "0",
+     "expected": "3000000",
+     "unknownCount": 0
+    },
+    "total": "12470000",
+    "budgetLeft": "-170000"
+   },
+   "outstanding": {
+    "total": "5920000",
+    "owner": "4470000",
+    "ownerMahr": "2000000",
+    "others": "1450000"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "kiswa-s0",
+     "weddingCostId": "kiswa",
+     "budgetCategoryId": "kiswa",
+     "fundingSourceId": null,
+     "title": "كسوة العروس",
+     "note": null,
+     "amount": "570000",
+     "scheduledAmount": "570000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-08",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "hall-s0",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "قاعة الأفراح الكبرى",
+     "note": null,
+     "amount": "1900000",
+     "scheduledAmount": "1900000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-14",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "mahr-s0",
+     "weddingCostId": "mahr",
+     "budgetCategoryId": "mahr",
+     "fundingSourceId": null,
+     "title": "المهر",
+     "note": null,
+     "amount": "2000000",
+     "scheduledAmount": "2000000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-18",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": true
+    },
+    {
+     "kind": "DUE",
+     "id": "food-s0",
+     "weddingCostId": "food",
+     "budgetCategoryId": "food",
+     "fundingSourceId": null,
+     "title": "الوليمة",
+     "note": null,
+     "amount": "1450000",
+     "scheduledAmount": "1450000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-19",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "FAMILY",
+     "payerName": "الوالد",
+     "ownerMoney": false,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "5920000",
+      "ownerAmount": "4470000",
+      "count": 4
+     }
+    ],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "1350000",
+    "total": "4470000",
+    "undated": "0",
+    "lastDate": "2027-01-18",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": "2027-01-14",
+      "amount": "1120000",
+      "title": "قاعة الأفراح الكبرى",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-18",
+      "amount": "3120000",
+      "title": "المهر",
+      "id": "mahr-s0"
+     },
+     "end": "-3120000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": "2027-01-14",
+      "amount": "1120000",
+      "title": "قاعة الأفراح الكبرى",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-18",
+      "amount": "2520000",
+      "title": "المهر",
+      "id": "mahr-s0"
+     },
+     "end": "-2520000"
+    },
+    "steps": [
+     {
+      "kind": "DUE",
+      "id": "kiswa-s0",
+      "date": "2027-01-08",
+      "late": false,
+      "title": "كسوة العروس",
+      "note": null,
+      "amount": "570000",
+      "inflow": false,
+      "balance": "780000"
+     },
+     {
+      "kind": "DUE",
+      "id": "hall-s0",
+      "date": "2027-01-14",
+      "late": false,
+      "title": "قاعة الأفراح الكبرى",
+      "note": null,
+      "amount": "1900000",
+      "inflow": false,
+      "balance": "-1120000"
+     },
+     {
+      "kind": "PLEDGE",
+      "id": "uncle",
+      "date": "2027-01-16",
+      "late": false,
+      "title": "هدية العم",
+      "note": null,
+      "amount": "600000",
+      "inflow": true,
+      "balance": "-520000"
+     },
+     {
+      "kind": "MAHR",
+      "id": "mahr-s0",
+      "date": "2027-01-18",
+      "late": false,
+      "title": "المهر",
+      "note": null,
+      "amount": "2000000",
+      "inflow": false,
+      "balance": "-2520000"
+     }
+    ],
+    "pledgesCounted": [
+     {
+      "id": "uncle",
+      "sourceName": "هدية العم",
+      "amount": "600000",
+      "expectedAt": "2027-01-16"
+     }
+    ],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "800000",
+     "endAfter": "-3320000"
+    }
+   },
+   "family": [
+    {
+     "name": "أخي ناصر",
+     "payer": null,
+     "gave": "800000",
+     "promised": "0",
+     "paid": "0",
+     "left": "0",
+     "costsCount": 0
+    },
+    {
+     "name": "الوالد",
+     "payer": "FAMILY",
+     "gave": "0",
+     "promised": "0",
+     "paid": "0",
+     "left": "1450000",
+     "costsCount": 1
+    },
+    {
+     "name": "هدية العم",
+     "payer": null,
+     "gave": "0",
+     "promised": "600000",
+     "paid": "0",
+     "left": "0",
+     "costsCount": 0
+    }
+   ]
+  },
+  "phone": {
+   "funding": {
+    "received": "7100000.00",
+    "pledged": "600000.00",
+    "spent": "5750000.00",
+    "availableCash": "1350000.00",
+    "shortfall": "2520000",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": "-170000",
+   "expected.total": "12470000",
+   "budget.remaining": "630000",
+   "budget.unallocated": "100000",
+   "outstanding.owner": "4470000",
+   "costs.total": "11670000.00",
+   "costs.paid": "5750000.00"
+  }
+ },
+ "S7b": {
+  "engine": {
+   "budget": {
+    "total": "12300000",
+    "includesMahr": true,
+    "allocated": "9200000",
+    "unallocated": "100000",
+    "confirmedCost": "11670000",
+    "paid": "5750000",
+    "paidByOwner": "5750000",
+    "paidByOthers": "0",
+    "outstanding": "5920000",
+    "count": 4,
+    "remaining": "630000"
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": "3500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "3900000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": true
+    },
+    {
+     "id": "gold",
+     "estimate": "2500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "2450000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "photo",
+     "estimate": "800000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "800000",
+     "estimateLeft": "800000",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "kiswa",
+     "estimate": "900000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "870000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "food",
+     "estimate": "1500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "1450000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "mahr",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "3000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "8670000",
+     "estimateLeft": "800000",
+     "expected": "9470000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "3000000",
+     "estimateLeft": "0",
+     "expected": "3000000",
+     "unknownCount": 0
+    },
+    "total": "12470000",
+    "budgetLeft": "-170000"
+   },
+   "outstanding": {
+    "total": "5920000",
+    "owner": "4470000",
+    "ownerMahr": "2000000",
+    "others": "1450000"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "kiswa-s0",
+     "weddingCostId": "kiswa",
+     "budgetCategoryId": "kiswa",
+     "fundingSourceId": null,
+     "title": "كسوة العروس",
+     "note": null,
+     "amount": "570000",
+     "scheduledAmount": "570000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-08",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "hall-s0",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "قاعة الأفراح الكبرى",
+     "note": null,
+     "amount": "1900000",
+     "scheduledAmount": "1900000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-14",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "mahr-s0",
+     "weddingCostId": "mahr",
+     "budgetCategoryId": "mahr",
+     "fundingSourceId": null,
+     "title": "المهر",
+     "note": null,
+     "amount": "2000000",
+     "scheduledAmount": "2000000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-18",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": true
+    },
+    {
+     "kind": "DUE",
+     "id": "food-s0",
+     "weddingCostId": "food",
+     "budgetCategoryId": "food",
+     "fundingSourceId": null,
+     "title": "الوليمة",
+     "note": null,
+     "amount": "1450000",
+     "scheduledAmount": "1450000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-19",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "FAMILY",
+     "payerName": "الوالد",
+     "ownerMoney": false,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "5920000",
+      "ownerAmount": "4470000",
+      "count": 4
+     }
+    ],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "1350000",
+    "total": "4470000",
+    "undated": "0",
+    "lastDate": "2027-01-18",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": "2027-01-14",
+      "amount": "1120000",
+      "title": "قاعة الأفراح الكبرى",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-18",
+      "amount": "3120000",
+      "title": "المهر",
+      "id": "mahr-s0"
+     },
+     "end": "-3120000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": "2027-01-14",
+      "amount": "1120000",
+      "title": "قاعة الأفراح الكبرى",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-18",
+      "amount": "3120000",
+      "title": "المهر",
+      "id": "mahr-s0"
+     },
+     "end": "-3120000"
+    },
+    "steps": [
+     {
+      "kind": "DUE",
+      "id": "kiswa-s0",
+      "date": "2027-01-08",
+      "late": false,
+      "title": "كسوة العروس",
+      "note": null,
+      "amount": "570000",
+      "inflow": false,
+      "balance": "780000"
+     },
+     {
+      "kind": "DUE",
+      "id": "hall-s0",
+      "date": "2027-01-14",
+      "late": false,
+      "title": "قاعة الأفراح الكبرى",
+      "note": null,
+      "amount": "1900000",
+      "inflow": false,
+      "balance": "-1120000"
+     },
+     {
+      "kind": "MAHR",
+      "id": "mahr-s0",
+      "date": "2027-01-18",
+      "late": false,
+      "title": "المهر",
+      "note": null,
+      "amount": "2000000",
+      "inflow": false,
+      "balance": "-3120000"
+     }
+    ],
+    "pledgesCounted": [],
+    "pledgesIgnored": [
+     {
+      "id": "uncle",
+      "sourceName": "هدية العم",
+      "amount": "600000",
+      "expectedAt": null,
+      "reason": "NO_DATE"
+     }
+    ],
+    "estimates": {
+     "left": "800000",
+     "endAfter": "-3920000"
+    }
+   },
+   "family": [
+    {
+     "name": "أخي ناصر",
+     "payer": null,
+     "gave": "800000",
+     "promised": "0",
+     "paid": "0",
+     "left": "0",
+     "costsCount": 0
+    },
+    {
+     "name": "الوالد",
+     "payer": "FAMILY",
+     "gave": "0",
+     "promised": "0",
+     "paid": "0",
+     "left": "1450000",
+     "costsCount": 1
+    },
+    {
+     "name": "هدية العم",
+     "payer": null,
+     "gave": "0",
+     "promised": "600000",
+     "paid": "0",
+     "left": "0",
+     "costsCount": 0
+    }
+   ]
+  },
+  "phone": {
+   "funding": {
+    "received": "7100000.00",
+    "pledged": "600000.00",
+    "spent": "5750000.00",
+    "availableCash": "1350000.00",
+    "shortfall": "3120000",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": "-170000",
+   "expected.total": "12470000",
+   "budget.remaining": "630000",
+   "budget.unallocated": "100000",
+   "outstanding.owner": "4470000",
+   "costs.total": "11670000.00",
+   "costs.paid": "5750000.00"
+  }
+ },
+ "S7c": {
+  "engine": {
+   "budget": {
+    "total": "12300000",
+    "includesMahr": true,
+    "allocated": "9200000",
+    "unallocated": "100000",
+    "confirmedCost": "11670000",
+    "paid": "5750000",
+    "paidByOwner": "5750000",
+    "paidByOthers": "0",
+    "outstanding": "5920000",
+    "count": 4,
+    "remaining": "630000"
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": "3500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "3900000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": true
+    },
+    {
+     "id": "gold",
+     "estimate": "2500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "2450000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "photo",
+     "estimate": "800000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "800000",
+     "estimateLeft": "800000",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "kiswa",
+     "estimate": "900000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "870000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "food",
+     "estimate": "1500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "1450000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "mahr",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "3000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "8670000",
+     "estimateLeft": "800000",
+     "expected": "9470000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "3000000",
+     "estimateLeft": "0",
+     "expected": "3000000",
+     "unknownCount": 0
+    },
+    "total": "12470000",
+    "budgetLeft": "-170000"
+   },
+   "outstanding": {
+    "total": "5920000",
+    "owner": "4470000",
+    "ownerMahr": "2000000",
+    "others": "1450000"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "kiswa-s0",
+     "weddingCostId": "kiswa",
+     "budgetCategoryId": "kiswa",
+     "fundingSourceId": null,
+     "title": "كسوة العروس",
+     "note": null,
+     "amount": "570000",
+     "scheduledAmount": "570000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-08",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "hall-s0",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "قاعة الأفراح الكبرى",
+     "note": null,
+     "amount": "1900000",
+     "scheduledAmount": "1900000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-14",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "mahr-s0",
+     "weddingCostId": "mahr",
+     "budgetCategoryId": "mahr",
+     "fundingSourceId": null,
+     "title": "المهر",
+     "note": null,
+     "amount": "2000000",
+     "scheduledAmount": "2000000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-18",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": true
+    },
+    {
+     "kind": "DUE",
+     "id": "food-s0",
+     "weddingCostId": "food",
+     "budgetCategoryId": "food",
+     "fundingSourceId": null,
+     "title": "الوليمة",
+     "note": null,
+     "amount": "1450000",
+     "scheduledAmount": "1450000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-19",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "FAMILY",
+     "payerName": "الوالد",
+     "ownerMoney": false,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "5920000",
+      "ownerAmount": "4470000",
+      "count": 4
+     }
+    ],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "1350000",
+    "total": "4470000",
+    "undated": "0",
+    "lastDate": "2027-01-18",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": "2027-01-14",
+      "amount": "1120000",
+      "title": "قاعة الأفراح الكبرى",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-18",
+      "amount": "3120000",
+      "title": "المهر",
+      "id": "mahr-s0"
+     },
+     "end": "-3120000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": "2027-01-14",
+      "amount": "1120000",
+      "title": "قاعة الأفراح الكبرى",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-18",
+      "amount": "3120000",
+      "title": "المهر",
+      "id": "mahr-s0"
+     },
+     "end": "-3120000"
+    },
+    "steps": [
+     {
+      "kind": "DUE",
+      "id": "kiswa-s0",
+      "date": "2027-01-08",
+      "late": false,
+      "title": "كسوة العروس",
+      "note": null,
+      "amount": "570000",
+      "inflow": false,
+      "balance": "780000"
+     },
+     {
+      "kind": "DUE",
+      "id": "hall-s0",
+      "date": "2027-01-14",
+      "late": false,
+      "title": "قاعة الأفراح الكبرى",
+      "note": null,
+      "amount": "1900000",
+      "inflow": false,
+      "balance": "-1120000"
+     },
+     {
+      "kind": "MAHR",
+      "id": "mahr-s0",
+      "date": "2027-01-18",
+      "late": false,
+      "title": "المهر",
+      "note": null,
+      "amount": "2000000",
+      "inflow": false,
+      "balance": "-3120000"
+     }
+    ],
+    "pledgesCounted": [],
+    "pledgesIgnored": [
+     {
+      "id": "uncle",
+      "sourceName": "هدية العم",
+      "amount": "600000",
+      "expectedAt": "2026-11-20",
+      "reason": "LATE"
+     }
+    ],
+    "estimates": {
+     "left": "800000",
+     "endAfter": "-3920000"
+    }
+   },
+   "family": [
+    {
+     "name": "أخي ناصر",
+     "payer": null,
+     "gave": "800000",
+     "promised": "0",
+     "paid": "0",
+     "left": "0",
+     "costsCount": 0
+    },
+    {
+     "name": "الوالد",
+     "payer": "FAMILY",
+     "gave": "0",
+     "promised": "0",
+     "paid": "0",
+     "left": "1450000",
+     "costsCount": 1
+    },
+    {
+     "name": "هدية العم",
+     "payer": null,
+     "gave": "0",
+     "promised": "600000",
+     "paid": "0",
+     "left": "0",
+     "costsCount": 0
+    }
+   ]
+  },
+  "phone": {
+   "funding": {
+    "received": "7100000.00",
+    "pledged": "600000.00",
+    "spent": "5750000.00",
+    "availableCash": "1350000.00",
+    "shortfall": "3120000",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": "-170000",
+   "expected.total": "12470000",
+   "budget.remaining": "630000",
+   "budget.unallocated": "100000",
+   "outstanding.owner": "4470000",
+   "costs.total": "11670000.00",
+   "costs.paid": "5750000.00"
+  }
+ },
+ "S8": {
+  "engine": {
+   "budget": {
+    "total": null,
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": null,
+    "confirmedCost": "3500000",
+    "paid": "1500000",
+    "paidByOwner": "1000000",
+    "paidByOthers": "500000",
+    "outstanding": "2000000",
+    "count": 2,
+    "remaining": null
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "1500000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    },
+    {
+     "id": "gold",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "2000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "3500000",
+     "estimateLeft": "0",
+     "expected": "3500000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "3500000",
+    "budgetLeft": null
+   },
+   "outstanding": {
+    "total": "2000000",
+    "owner": "500000",
+    "ownerMahr": "0",
+    "others": "1500000"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "gold-s0",
+     "weddingCostId": "gold",
+     "budgetCategoryId": "gold",
+     "fundingSourceId": null,
+     "title": "الشبكة",
+     "note": null,
+     "amount": "1500000",
+     "scheduledAmount": "1500000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-10",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "FAMILY",
+     "payerName": "الوالد",
+     "ownerMoney": false,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "hall-s0",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "القاعة",
+     "note": null,
+     "amount": "500000",
+     "scheduledAmount": "500000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-12",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "2000000",
+      "ownerAmount": "500000",
+      "count": 2
+     }
+    ],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "COVERED",
+    "cash": "1300000",
+    "total": "500000",
+    "undated": "0",
+    "lastDate": "2027-01-12",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "800000"
+    },
+    "withPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "800000"
+    },
+    "steps": [
+     {
+      "kind": "DUE",
+      "id": "hall-s0",
+      "date": "2027-01-12",
+      "late": false,
+      "title": "القاعة",
+      "note": null,
+      "amount": "500000",
+      "inflow": false,
+      "balance": "800000"
+     }
+    ],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "800000"
+    }
+   },
+   "family": [
+    {
+     "name": "أخي علي",
+     "payer": null,
+     "gave": "1000000",
+     "promised": "0",
+     "paid": "0",
+     "left": "0",
+     "costsCount": 0
+    },
+    {
+     "name": "الوالد",
+     "payer": "FAMILY",
+     "gave": "300000",
+     "promised": "0",
+     "paid": "500000",
+     "left": "1500000",
+     "costsCount": 1
+    }
+   ]
+  },
+  "phone": {
+   "funding": {
+    "received": "2300000.00",
+    "pledged": "0.00",
+    "spent": "1000000.00",
+    "availableCash": "1300000.00",
+    "shortfall": null,
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "covered",
+   "expected.budgetLeft": null,
+   "expected.total": "3500000",
+   "budget.remaining": null,
+   "budget.unallocated": null,
+   "outstanding.owner": "500000",
+   "costs.total": "3500000.00",
+   "costs.paid": "1500000.00"
+  }
+ },
+ "S8b": {
+  "engine": {
+   "budget": {
+    "total": null,
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": null,
+    "confirmedCost": "2000000",
+    "paid": "500000",
+    "paidByOwner": "0",
+    "paidByOthers": "500000",
+    "outstanding": "1500000",
+    "count": 1,
+    "remaining": null
+   },
+   "items": [
+    {
+     "id": "gold",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "2000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "2000000",
+     "estimateLeft": "0",
+     "expected": "2000000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "2000000",
+    "budgetLeft": null
+   },
+   "outstanding": {
+    "total": "1500000",
+    "owner": "0",
+    "ownerMahr": "0",
+    "others": "1500000"
+   },
+   "obligations": [
+    {
+     "kind": "UNDATED",
+     "id": "gold",
+     "weddingCostId": "gold",
+     "budgetCategoryId": "gold",
+     "fundingSourceId": null,
+     "title": "الشبكة",
+     "note": null,
+     "amount": "1500000",
+     "scheduledAmount": "1500000",
+     "paidTowards": "0",
+     "dueDate": null,
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "FAMILY",
+     "payerName": "الوالد",
+     "ownerMoney": false,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "1500000",
+     "ownerAmount": "0",
+     "count": 1
+    }
+   },
+   "coverage": {
+    "verdict": "NOTHING_DUE",
+    "cash": "1500000",
+    "total": "0",
+    "undated": "0",
+    "lastDate": null,
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "1500000"
+    },
+    "withPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "1500000"
+    },
+    "steps": [],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "1500000"
+    }
+   },
+   "family": [
+    {
+     "name": "الوالد",
+     "payer": "FAMILY",
+     "gave": "500000",
+     "promised": "0",
+     "paid": "500000",
+     "left": "1500000",
+     "costsCount": 1
+    }
+   ]
+  },
+  "phone": {
+   "funding": {
+    "received": "1500000.00",
+    "pledged": "0.00",
+    "spent": "0.00",
+    "availableCash": "1500000.00",
+    "shortfall": null,
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "nothingDue",
+   "expected.budgetLeft": null,
+   "expected.total": "2000000",
+   "budget.remaining": null,
+   "budget.unallocated": null,
+   "outstanding.owner": "0",
+   "costs.total": "2000000.00",
+   "costs.paid": "500000.00"
+  }
+ },
+ "S9": {
+  "engine": {
+   "budget": {
+    "total": null,
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": null,
+    "confirmedCost": "2500000",
+    "paid": "0",
+    "paidByOwner": "0",
+    "paidByOthers": "0",
+    "outstanding": "2500000",
+    "count": 1,
+    "remaining": null
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "2500000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "2500000",
+     "estimateLeft": "0",
+     "expected": "2500000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "2500000",
+    "budgetLeft": null
+   },
+   "outstanding": {
+    "total": "2500000",
+    "owner": "2500000",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "hall-s0",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "القاعة",
+     "note": null,
+     "amount": "2500000",
+     "scheduledAmount": "2500000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-10",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "LOAN_REPAYMENT",
+     "id": "bank-r1",
+     "weddingCostId": null,
+     "budgetCategoryId": null,
+     "fundingSourceId": "bank",
+     "title": "سلفة البنك",
+     "note": null,
+     "amount": "200000",
+     "scheduledAmount": "200000",
+     "paidTowards": "0",
+     "dueDate": "2027-02-01",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": null,
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "LOAN_REPAYMENT",
+     "id": "bank-r2",
+     "weddingCostId": null,
+     "budgetCategoryId": null,
+     "fundingSourceId": "bank",
+     "title": "سلفة البنك",
+     "note": null,
+     "amount": "200000",
+     "scheduledAmount": "200000",
+     "paidTowards": "0",
+     "dueDate": "2027-03-01",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": null,
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "LOAN_UNPLANNED",
+     "id": "bank",
+     "weddingCostId": null,
+     "budgetCategoryId": null,
+     "fundingSourceId": "bank",
+     "title": "سلفة البنك",
+     "note": null,
+     "amount": "1400000",
+     "scheduledAmount": "1400000",
+     "paidTowards": "0",
+     "dueDate": null,
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": null,
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "2500000",
+      "ownerAmount": "2500000",
+      "count": 1
+     }
+    ],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "2300000",
+    "total": "4300000",
+    "undated": "1400000",
+    "lastDate": "2027-03-01",
+    "hasLoan": true,
+    "withoutPledges": {
+     "firstShort": {
+      "date": "2027-01-10",
+      "amount": "200000",
+      "title": "القاعة",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": null,
+      "amount": "2000000",
+      "title": "سلفة البنك",
+      "id": "bank"
+     },
+     "end": "-2000000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": "2027-06-01",
+      "amount": "600000",
+      "title": "سلفة صديق",
+      "id": "friend-r0"
+     },
+     "deepest": {
+      "date": null,
+      "amount": "2000000",
+      "title": "سلفة البنك",
+      "id": "bank"
+     },
+     "end": "-2000000"
+    },
+    "steps": [
+     {
+      "kind": "PLEDGE",
+      "id": "friend",
+      "date": "2027-01-05",
+      "late": false,
+      "title": "سلفة صديق",
+      "note": null,
+      "amount": "1000000",
+      "inflow": true,
+      "balance": "3300000"
+     },
+     {
+      "kind": "DUE",
+      "id": "hall-s0",
+      "date": "2027-01-10",
+      "late": false,
+      "title": "القاعة",
+      "note": null,
+      "amount": "2500000",
+      "inflow": false,
+      "balance": "800000"
+     },
+     {
+      "kind": "LOAN_REPAYMENT",
+      "id": "bank-r1",
+      "date": "2027-02-01",
+      "late": false,
+      "title": "سلفة البنك",
+      "note": null,
+      "amount": "200000",
+      "inflow": false,
+      "balance": "600000"
+     },
+     {
+      "kind": "LOAN_REPAYMENT",
+      "id": "bank-r2",
+      "date": "2027-03-01",
+      "late": false,
+      "title": "سلفة البنك",
+      "note": null,
+      "amount": "200000",
+      "inflow": false,
+      "balance": "400000"
+     },
+     {
+      "kind": "LOAN_REPAYMENT",
+      "id": "friend-r0",
+      "date": "2027-06-01",
+      "late": false,
+      "title": "سلفة صديق",
+      "note": null,
+      "amount": "1000000",
+      "inflow": false,
+      "balance": "-600000"
+     },
+     {
+      "kind": "LOAN_UNPLANNED",
+      "id": "bank",
+      "date": null,
+      "late": false,
+      "title": "سلفة البنك",
+      "note": null,
+      "amount": "1400000",
+      "inflow": false,
+      "balance": "-2000000"
+     }
+    ],
+    "pledgesCounted": [
+     {
+      "id": "friend",
+      "sourceName": "سلفة صديق",
+      "amount": "1000000",
+      "expectedAt": "2027-01-05"
+     }
+    ],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "-2000000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "2500000.00",
+    "pledged": "1000000.00",
+    "spent": "0.00",
+    "availableCash": "2300000.00",
+    "shortfall": "2000000",
+    "loanRepaid": "200000.00",
+    "loanOutstanding": "1800000.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": null,
+   "expected.total": "2500000",
+   "budget.remaining": null,
+   "budget.unallocated": null,
+   "outstanding.owner": "2500000",
+   "costs.total": "2500000.00",
+   "costs.paid": "0.00"
+  }
+ },
+ "S10": {
+  "engine": {
+   "budget": {
+    "total": "5000000",
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": "5000000",
+    "confirmedCost": "3200000",
+    "paid": "3200000",
+    "paidByOwner": "3200000",
+    "paidByOthers": "0",
+    "outstanding": "0",
+    "count": 1,
+    "remaining": "1800000"
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": "3000000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "3200000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    },
+    {
+     "id": "food",
+     "estimate": "2500000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "2500000",
+     "estimateLeft": "2500000",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "3200000",
+     "estimateLeft": "2500000",
+     "expected": "5700000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "5700000",
+    "budgetLeft": "-700000"
+   },
+   "outstanding": {
+    "total": "0",
+    "owner": "0",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [],
+   "duesByMonth": {
+    "months": [],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "NOTHING_DUE",
+    "cash": "800000",
+    "total": "0",
+    "undated": "0",
+    "lastDate": null,
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "800000"
+    },
+    "withPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "800000"
+    },
+    "steps": [],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "2500000",
+     "endAfter": "-1700000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "4000000.00",
+    "pledged": "0.00",
+    "spent": "3200000.00",
+    "availableCash": "800000.00",
+    "shortfall": null,
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "nothingDue",
+   "expected.budgetLeft": "-700000",
+   "expected.total": "5700000",
+   "budget.remaining": "1800000",
+   "budget.unallocated": "5000000",
+   "outstanding.owner": "0",
+   "costs.total": "3200000.00",
+   "costs.paid": "3200000.00"
+  }
+ },
+ "S10b": {
+  "engine": {
+   "budget": {
+    "total": "10000000",
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": "10000000",
+    "confirmedCost": "3000000",
+    "paid": "0",
+    "paidByOwner": "0",
+    "paidByOthers": "0",
+    "outstanding": "3000000",
+    "count": 1,
+    "remaining": "7000000"
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": "3000000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "3000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "3000000",
+     "estimateLeft": "0",
+     "expected": "3000000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "3000000",
+    "budgetLeft": "7000000"
+   },
+   "outstanding": {
+    "total": "3000000",
+    "owner": "3000000",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "hall-s0",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "القاعة",
+     "note": null,
+     "amount": "3000000",
+     "scheduledAmount": "3000000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-10",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "3000000",
+      "ownerAmount": "3000000",
+      "count": 1
+     }
+    ],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "1000000",
+    "total": "3000000",
+    "undated": "0",
+    "lastDate": "2027-01-10",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": "2027-01-10",
+      "amount": "2000000",
+      "title": "القاعة",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-10",
+      "amount": "2000000",
+      "title": "القاعة",
+      "id": "hall-s0"
+     },
+     "end": "-2000000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": "2027-01-10",
+      "amount": "2000000",
+      "title": "القاعة",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-10",
+      "amount": "2000000",
+      "title": "القاعة",
+      "id": "hall-s0"
+     },
+     "end": "-2000000"
+    },
+    "steps": [
+     {
+      "kind": "DUE",
+      "id": "hall-s0",
+      "date": "2027-01-10",
+      "late": false,
+      "title": "القاعة",
+      "note": null,
+      "amount": "3000000",
+      "inflow": false,
+      "balance": "-2000000"
+     }
+    ],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "-2000000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "1000000.00",
+    "pledged": "0.00",
+    "spent": "0.00",
+    "availableCash": "1000000.00",
+    "shortfall": "2000000",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": "7000000",
+   "expected.total": "3000000",
+   "budget.remaining": "7000000",
+   "budget.unallocated": "10000000",
+   "outstanding.owner": "3000000",
+   "costs.total": "3000000.00",
+   "costs.paid": "0.00"
+  }
+ },
+ "S11": {
+  "engine": {
+   "budget": {
+    "total": "5000000",
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": "5000000",
+    "confirmedCost": "1100000",
+    "paid": "1100000",
+    "paidByOwner": "1100000",
+    "paidByOthers": "0",
+    "outstanding": "0",
+    "count": 3,
+    "remaining": "3900000"
+   },
+   "items": [
+    {
+     "id": "kiswa",
+     "estimate": "1000000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "1000000",
+     "estimateLeft": "500000",
+     "costKnown": true,
+     "overBudget": null
+    },
+    {
+     "id": "decor",
+     "estimate": "800000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "600000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    },
+    {
+     "id": "music",
+     "estimate": "500000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "0",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "1100000",
+     "estimateLeft": "500000",
+     "expected": "1600000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "1600000",
+    "budgetLeft": "3400000"
+   },
+   "outstanding": {
+    "total": "0",
+    "owner": "0",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [],
+   "duesByMonth": {
+    "months": [],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "NOTHING_DUE",
+    "cash": "1900000",
+    "total": "0",
+    "undated": "0",
+    "lastDate": null,
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "1900000"
+    },
+    "withPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "1900000"
+    },
+    "steps": [],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "500000",
+     "endAfter": "1400000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "3000000.00",
+    "pledged": "0.00",
+    "spent": "1100000.00",
+    "availableCash": "1900000.00",
+    "shortfall": null,
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "nothingDue",
+   "expected.budgetLeft": "2900000",
+   "expected.total": "2100000",
+   "budget.remaining": "3900000",
+   "budget.unallocated": "5000000",
+   "outstanding.owner": "0",
+   "costs.total": "1100000.00",
+   "costs.paid": "1100000.00"
+  }
+ },
+ "S11b": {
+  "engine": {
+   "budget": {
+    "total": "5000000",
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": "5000000",
+    "confirmedCost": "650000",
+    "paid": "650000",
+    "paidByOwner": "650000",
+    "paidByOthers": "0",
+    "outstanding": "0",
+    "count": 3,
+    "remaining": "4350000"
+   },
+   "items": [
+    {
+     "id": "kiswa",
+     "estimate": "1000000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "650000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "650000",
+     "estimateLeft": "0",
+     "expected": "650000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "650000",
+    "budgetLeft": "4350000"
+   },
+   "outstanding": {
+    "total": "0",
+    "owner": "0",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [],
+   "duesByMonth": {
+    "months": [],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "NOTHING_DUE",
+    "cash": "2350000",
+    "total": "0",
+    "undated": "0",
+    "lastDate": null,
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "2350000"
+    },
+    "withPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "2350000"
+    },
+    "steps": [],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "2350000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "3000000.00",
+    "pledged": "0.00",
+    "spent": "650000.00",
+    "availableCash": "2350000.00",
+    "shortfall": null,
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "nothingDue",
+   "expected.budgetLeft": "4350000",
+   "expected.total": "650000",
+   "budget.remaining": "4350000",
+   "budget.unallocated": "5000000",
+   "outstanding.owner": "0",
+   "costs.total": "650000.00",
+   "costs.paid": "650000.00"
+  }
+ },
+ "S12": {
+  "engine": {
+   "budget": {
+    "total": "6000000",
+    "includesMahr": false,
+    "allocated": "3100000",
+    "unallocated": "2900000",
+    "confirmedCost": "0",
+    "paid": "0",
+    "paidByOwner": "0",
+    "paidByOthers": "0",
+    "outstanding": "0",
+    "count": 0,
+    "remaining": "6000000"
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": "3000000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "3000000",
+     "estimateLeft": "3000000",
+     "costKnown": true,
+     "overBudget": true
+    },
+    {
+     "id": "photo",
+     "estimate": "600000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "600000",
+     "estimateLeft": "600000",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "cake",
+     "estimate": "200000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "200000",
+     "estimateLeft": "200000",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "0",
+     "estimateLeft": "3800000",
+     "expected": "3800000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "3800000",
+    "budgetLeft": "2200000"
+   },
+   "outstanding": {
+    "total": "0",
+    "owner": "0",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [],
+   "duesByMonth": {
+    "months": [],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "NOTHING_DUE",
+    "cash": "1000000",
+    "total": "0",
+    "undated": "0",
+    "lastDate": null,
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "1000000"
+    },
+    "withPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "1000000"
+    },
+    "steps": [],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "3800000",
+     "endAfter": "-2800000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "1000000.00",
+    "pledged": "0.00",
+    "spent": "0.00",
+    "availableCash": "1000000.00",
+    "shortfall": null,
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "nothingDue",
+   "expected.budgetLeft": "2200000",
+   "expected.total": "3800000",
+   "budget.remaining": "6000000",
+   "budget.unallocated": "2900000",
+   "outstanding.owner": "0",
+   "costs.total": "0.00",
+   "costs.paid": "0.00"
+  }
+ },
+ "S13": {
+  "engine": {
+   "budget": {
+    "total": null,
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": null,
+    "confirmedCost": "120000",
+    "paid": "120000",
+    "paidByOwner": "120000",
+    "paidByOthers": "0",
+    "outstanding": "0",
+    "count": 1,
+    "remaining": null
+   },
+   "items": [
+    {
+     "id": "inv",
+     "estimate": "300000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "300000",
+     "estimateLeft": "180000",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "120000",
+     "estimateLeft": "180000",
+     "expected": "300000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "300000",
+    "budgetLeft": null
+   },
+   "outstanding": {
+    "total": "0",
+    "owner": "0",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [],
+   "duesByMonth": {
+    "months": [],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "NOTHING_DUE",
+    "cash": "380000",
+    "total": "0",
+    "undated": "0",
+    "lastDate": null,
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "380000"
+    },
+    "withPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "380000"
+    },
+    "steps": [],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "180000",
+     "endAfter": "200000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "500000.00",
+    "pledged": "0.00",
+    "spent": "120000.00",
+    "availableCash": "380000.00",
+    "shortfall": null,
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "nothingDue",
+   "expected.budgetLeft": null,
+   "expected.total": "300000",
+   "budget.remaining": null,
+   "budget.unallocated": null,
+   "outstanding.owner": "0",
+   "costs.total": "120000.00",
+   "costs.paid": "120000.00"
+  }
+ },
+ "S14": {
+  "engine": {
+   "budget": {
+    "total": null,
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": null,
+    "confirmedCost": "1500000",
+    "paid": "500000",
+    "paidByOwner": "500000",
+    "paidByOthers": "0",
+    "outstanding": "1000000",
+    "count": 1,
+    "remaining": null
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "1500000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    },
+    {
+     "id": "photo",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "0",
+     "estimateLeft": "0",
+     "costKnown": false,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "1500000",
+     "estimateLeft": "0",
+     "expected": "1500000",
+     "unknownCount": 1
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "1500000",
+    "budgetLeft": null
+   },
+   "outstanding": {
+    "total": "1000000",
+    "owner": "1000000",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [
+    {
+     "kind": "UNDATED",
+     "id": "hall",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "القاعة",
+     "note": null,
+     "amount": "1000000",
+     "scheduledAmount": "1000000",
+     "paidTowards": "0",
+     "dueDate": null,
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "1000000",
+     "ownerAmount": "1000000",
+     "count": 1
+    }
+   },
+   "coverage": {
+    "verdict": "COVERED",
+    "cash": "1500000",
+    "total": "1000000",
+    "undated": "1000000",
+    "lastDate": null,
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "500000"
+    },
+    "withPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "500000"
+    },
+    "steps": [
+     {
+      "kind": "UNDATED",
+      "id": "hall",
+      "date": null,
+      "late": false,
+      "title": "القاعة",
+      "note": null,
+      "amount": "1000000",
+      "inflow": false,
+      "balance": "500000"
+     }
+    ],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "500000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "2000000.00",
+    "pledged": "0.00",
+    "spent": "500000.00",
+    "availableCash": "1500000.00",
+    "shortfall": null,
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "covered",
+   "expected.budgetLeft": null,
+   "expected.total": "1500000",
+   "budget.remaining": null,
+   "budget.unallocated": null,
+   "outstanding.owner": "1000000",
+   "costs.total": "1500000.00",
+   "costs.paid": "500000.00"
+  }
+ },
+ "S15": {
+  "engine": {
+   "budget": {
+    "total": "2000000",
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": "2000000",
+    "confirmedCost": "900000",
+    "paid": "400000",
+    "paidByOwner": "400000",
+    "paidByOthers": "0",
+    "outstanding": "500000",
+    "count": 1,
+    "remaining": "1100000"
+   },
+   "items": [
+    {
+     "id": "dress",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "900000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "900000",
+     "estimateLeft": "0",
+     "expected": "900000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "900000",
+    "budgetLeft": "1100000"
+   },
+   "outstanding": {
+    "total": "500000",
+    "owner": "500000",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "dress-s0",
+     "weddingCostId": "dress",
+     "budgetCategoryId": "dress",
+     "fundingSourceId": null,
+     "title": "الفستان",
+     "note": null,
+     "amount": "500000",
+     "scheduledAmount": "500000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-12",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "BRIDE",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "500000",
+      "ownerAmount": "500000",
+      "count": 1
+     }
+    ],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "COVERED",
+    "cash": "1400000",
+    "total": "500000",
+    "undated": "0",
+    "lastDate": "2027-01-12",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "900000"
+    },
+    "withPledges": {
+     "firstShort": null,
+     "deepest": null,
+     "end": "1900000"
+    },
+    "steps": [
+     {
+      "kind": "DUE",
+      "id": "dress-s0",
+      "date": "2027-01-12",
+      "late": false,
+      "title": "الفستان",
+      "note": null,
+      "amount": "500000",
+      "inflow": false,
+      "balance": "900000"
+     },
+     {
+      "kind": "PLEDGE",
+      "id": "mahr2",
+      "date": "2027-01-15",
+      "late": false,
+      "title": "باقي المهر",
+      "note": null,
+      "amount": "1000000",
+      "inflow": true,
+      "balance": "1900000"
+     }
+    ],
+    "pledgesCounted": [
+     {
+      "id": "mahr2",
+      "sourceName": "باقي المهر",
+      "amount": "1000000",
+      "expectedAt": "2027-01-15"
+     }
+    ],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "1900000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "1800000.00",
+    "pledged": "1000000.00",
+    "spent": "400000.00",
+    "availableCash": "1400000.00",
+    "shortfall": null,
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "covered",
+   "expected.budgetLeft": "1100000",
+   "expected.total": "900000",
+   "budget.remaining": "1100000",
+   "budget.unallocated": "2000000",
+   "outstanding.owner": "500000",
+   "costs.total": "900000.00",
+   "costs.paid": "400000.00"
+  }
+ },
+ "S16": {
+  "engine": {
+   "budget": {
+    "total": "12300000",
+    "includesMahr": true,
+    "allocated": "9200000",
+    "unallocated": "100000",
+    "confirmedCost": "11670000",
+    "paid": "5750000",
+    "paidByOwner": "5750000",
+    "paidByOthers": "0",
+    "outstanding": "5920000",
+    "count": 4,
+    "remaining": "630000"
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": "3500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "3900000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": true
+    },
+    {
+     "id": "gold",
+     "estimate": "2500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "2450000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "photo",
+     "estimate": "800000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "800000",
+     "estimateLeft": "800000",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "kiswa",
+     "estimate": "900000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "870000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "food",
+     "estimate": "1500000",
+     "estimateSource": "ALLOCATION",
+     "expectedCost": "1450000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": false
+    },
+    {
+     "id": "mahr",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "3000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "8670000",
+     "estimateLeft": "800000",
+     "expected": "9470000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "3000000",
+     "estimateLeft": "0",
+     "expected": "3000000",
+     "unknownCount": 0
+    },
+    "total": "12470000",
+    "budgetLeft": "-170000"
+   },
+   "outstanding": {
+    "total": "5920000",
+    "owner": "4470000",
+    "ownerMahr": "2000000",
+    "others": "1450000"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "kiswa-s0",
+     "weddingCostId": "kiswa",
+     "budgetCategoryId": "kiswa",
+     "fundingSourceId": null,
+     "title": "كسوة العروس",
+     "note": null,
+     "amount": "570000",
+     "scheduledAmount": "570000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-08",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "hall-s0",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "قاعة الأفراح الكبرى",
+     "note": null,
+     "amount": "1900000",
+     "scheduledAmount": "1900000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-14",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "mahr-s0",
+     "weddingCostId": "mahr",
+     "budgetCategoryId": "mahr",
+     "fundingSourceId": null,
+     "title": "المهر",
+     "note": null,
+     "amount": "2000000",
+     "scheduledAmount": "2000000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-18",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": true
+    },
+    {
+     "kind": "DUE",
+     "id": "food-s0",
+     "weddingCostId": "food",
+     "budgetCategoryId": "food",
+     "fundingSourceId": null,
+     "title": "الوليمة",
+     "note": null,
+     "amount": "1450000",
+     "scheduledAmount": "1450000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-19",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "FAMILY",
+     "payerName": "الوالد",
+     "ownerMoney": false,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "5920000",
+      "ownerAmount": "4470000",
+      "count": 4
+     }
+    ],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "1350000",
+    "total": "4470000",
+    "undated": "0",
+    "lastDate": "2027-01-18",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": "2027-01-14",
+      "amount": "1120000",
+      "title": "قاعة الأفراح الكبرى",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-18",
+      "amount": "3120000",
+      "title": "المهر",
+      "id": "mahr-s0"
+     },
+     "end": "-3120000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": "2027-01-14",
+      "amount": "1120000",
+      "title": "قاعة الأفراح الكبرى",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-18",
+      "amount": "2520000",
+      "title": "المهر",
+      "id": "mahr-s0"
+     },
+     "end": "-2520000"
+    },
+    "steps": [
+     {
+      "kind": "DUE",
+      "id": "kiswa-s0",
+      "date": "2027-01-08",
+      "late": false,
+      "title": "كسوة العروس",
+      "note": null,
+      "amount": "570000",
+      "inflow": false,
+      "balance": "780000"
+     },
+     {
+      "kind": "DUE",
+      "id": "hall-s0",
+      "date": "2027-01-14",
+      "late": false,
+      "title": "قاعة الأفراح الكبرى",
+      "note": null,
+      "amount": "1900000",
+      "inflow": false,
+      "balance": "-1120000"
+     },
+     {
+      "kind": "PLEDGE",
+      "id": "uncle",
+      "date": "2027-01-16",
+      "late": false,
+      "title": "هدية العم",
+      "note": null,
+      "amount": "600000",
+      "inflow": true,
+      "balance": "-520000"
+     },
+     {
+      "kind": "MAHR",
+      "id": "mahr-s0",
+      "date": "2027-01-18",
+      "late": false,
+      "title": "المهر",
+      "note": null,
+      "amount": "2000000",
+      "inflow": false,
+      "balance": "-2520000"
+     }
+    ],
+    "pledgesCounted": [
+     {
+      "id": "uncle",
+      "sourceName": "هدية العم",
+      "amount": "600000",
+      "expectedAt": "2027-01-16"
+     }
+    ],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "800000",
+     "endAfter": "-3320000"
+    }
+   },
+   "family": [
+    {
+     "name": "أخي ناصر",
+     "payer": null,
+     "gave": "800000",
+     "promised": "0",
+     "paid": "0",
+     "left": "0",
+     "costsCount": 0
+    },
+    {
+     "name": "الوالد",
+     "payer": "FAMILY",
+     "gave": "0",
+     "promised": "0",
+     "paid": "0",
+     "left": "1450000",
+     "costsCount": 1
+    },
+    {
+     "name": "هدية العم",
+     "payer": null,
+     "gave": "0",
+     "promised": "600000",
+     "paid": "0",
+     "left": "0",
+     "costsCount": 0
+    }
+   ]
+  },
+  "phone": {
+   "funding": {
+    "received": "7100000.00",
+    "pledged": "600000.00",
+    "spent": "5750000.00",
+    "availableCash": "1350000.00",
+    "shortfall": "2520000",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": "-170000",
+   "expected.total": "12470000",
+   "budget.remaining": "630000",
+   "budget.unallocated": "100000",
+   "outstanding.owner": "4470000",
+   "costs.total": "11670000.00",
+   "costs.paid": "5750000.00"
+  }
+ },
+ "S17": {
+  "engine": {
+   "budget": {
+    "total": null,
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": null,
+    "confirmedCost": "2000000",
+    "paid": "1500000",
+    "paidByOwner": "1500000",
+    "paidByOthers": "0",
+    "outstanding": "500000",
+    "count": 1,
+    "remaining": null
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": null,
+     "estimateSource": null,
+     "expectedCost": "2000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "2000000",
+     "estimateLeft": "0",
+     "expected": "2000000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "2000000",
+    "budgetLeft": null
+   },
+   "outstanding": {
+    "total": "500000",
+    "owner": "500000",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "hall-s1",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "القاعة",
+     "note": null,
+     "amount": "200000",
+     "scheduledAmount": "200000",
+     "paidTowards": "0",
+     "dueDate": "2026-11-20",
+     "isOverdue": true,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    },
+    {
+     "kind": "DUE",
+     "id": "hall-s2",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "القاعة",
+     "note": null,
+     "amount": "300000",
+     "scheduledAmount": "300000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-05",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "300000",
+      "ownerAmount": "300000",
+      "count": 1
+     }
+    ],
+    "overdue": {
+     "amount": "200000",
+     "ownerAmount": "200000",
+     "count": 1
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "0",
+    "total": "500000",
+    "undated": "0",
+    "lastDate": "2027-01-05",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": "2026-12-04",
+      "amount": "200000",
+      "title": "القاعة",
+      "id": "hall-s1"
+     },
+     "deepest": {
+      "date": "2027-01-05",
+      "amount": "500000",
+      "title": "القاعة",
+      "id": "hall-s2"
+     },
+     "end": "-500000"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": "2026-12-04",
+      "amount": "200000",
+      "title": "القاعة",
+      "id": "hall-s1"
+     },
+     "deepest": {
+      "date": "2027-01-05",
+      "amount": "500000",
+      "title": "القاعة",
+      "id": "hall-s2"
+     },
+     "end": "-500000"
+    },
+    "steps": [
+     {
+      "kind": "DUE",
+      "id": "hall-s1",
+      "date": "2026-12-04",
+      "late": true,
+      "title": "القاعة",
+      "note": null,
+      "amount": "200000",
+      "inflow": false,
+      "balance": "-200000"
+     },
+     {
+      "kind": "DUE",
+      "id": "hall-s2",
+      "date": "2027-01-05",
+      "late": false,
+      "title": "القاعة",
+      "note": null,
+      "amount": "300000",
+      "inflow": false,
+      "balance": "-500000"
+     }
+    ],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "-500000"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "1000000.00",
+    "pledged": "0.00",
+    "spent": "1500000.00",
+    "availableCash": "0.00",
+    "shortfall": "500000",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": null,
+   "expected.total": "2000000",
+   "budget.remaining": null,
+   "budget.unallocated": null,
+   "outstanding.owner": "500000",
+   "costs.total": "2000000.00",
+   "costs.paid": "1500000.00"
+  }
+ },
+ "S18": {
+  "engine": {
+   "budget": {
+    "total": "2500000000",
+    "includesMahr": false,
+    "allocated": "0",
+    "unallocated": "2500000000",
+    "confirmedCost": "1250000000",
+    "paid": "400000000",
+    "paidByOwner": "400000000",
+    "paidByOthers": "0",
+    "outstanding": "850000000",
+    "count": 1,
+    "remaining": "1250000000"
+   },
+   "items": [
+    {
+     "id": "hall",
+     "estimate": "1250000000",
+     "estimateSource": "ESTIMATE",
+     "expectedCost": "1250000000",
+     "estimateLeft": "0",
+     "costKnown": true,
+     "overBudget": null
+    }
+   ],
+   "expected": {
+    "wedding": {
+     "agreed": "1250000000",
+     "estimateLeft": "0",
+     "expected": "1250000000",
+     "unknownCount": 0
+    },
+    "mahr": {
+     "agreed": "0",
+     "estimateLeft": "0",
+     "expected": "0",
+     "unknownCount": 0
+    },
+    "total": "1250000000",
+    "budgetLeft": "1250000000"
+   },
+   "outstanding": {
+    "total": "850000000",
+    "owner": "850000000",
+    "ownerMahr": "0",
+    "others": "0"
+   },
+   "obligations": [
+    {
+     "kind": "DUE",
+     "id": "hall-s0",
+     "weddingCostId": "hall",
+     "budgetCategoryId": "hall",
+     "fundingSourceId": null,
+     "title": "القاعة",
+     "note": null,
+     "amount": "850000000",
+     "scheduledAmount": "850000000",
+     "paidTowards": "0",
+     "dueDate": "2027-01-10",
+     "isOverdue": false,
+     "remindAt": null,
+     "rescheduledFrom": null,
+     "payer": "GROOM",
+     "payerName": null,
+     "ownerMoney": true,
+     "mahr": false
+    }
+   ],
+   "duesByMonth": {
+    "months": [
+     {
+      "month": "2027-01",
+      "amount": "850000000",
+      "ownerAmount": "850000000",
+      "count": 1
+     }
+    ],
+    "overdue": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    },
+    "undated": {
+     "amount": "0",
+     "ownerAmount": "0",
+     "count": 0
+    }
+   },
+   "coverage": {
+    "verdict": "SHORT",
+    "cash": "599999999",
+    "total": "850000000",
+    "undated": "0",
+    "lastDate": "2027-01-10",
+    "hasLoan": false,
+    "withoutPledges": {
+     "firstShort": {
+      "date": "2027-01-10",
+      "amount": "250000001",
+      "title": "القاعة",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-10",
+      "amount": "250000001",
+      "title": "القاعة",
+      "id": "hall-s0"
+     },
+     "end": "-250000001"
+    },
+    "withPledges": {
+     "firstShort": {
+      "date": "2027-01-10",
+      "amount": "250000001",
+      "title": "القاعة",
+      "id": "hall-s0"
+     },
+     "deepest": {
+      "date": "2027-01-10",
+      "amount": "250000001",
+      "title": "القاعة",
+      "id": "hall-s0"
+     },
+     "end": "-250000001"
+    },
+    "steps": [
+     {
+      "kind": "DUE",
+      "id": "hall-s0",
+      "date": "2027-01-10",
+      "late": false,
+      "title": "القاعة",
+      "note": null,
+      "amount": "850000000",
+      "inflow": false,
+      "balance": "-250000001"
+     }
+    ],
+    "pledgesCounted": [],
+    "pledgesIgnored": [],
+    "estimates": {
+     "left": "0",
+     "endAfter": "-250000001"
+    }
+   },
+   "family": []
+  },
+  "phone": {
+   "funding": {
+    "received": "999999999.00",
+    "pledged": "0.00",
+    "spent": "400000000.00",
+    "availableCash": "599999999.00",
+    "shortfall": "250000001",
+    "loanRepaid": "0.00",
+    "loanOutstanding": "0.00"
+   },
+   "verdict": "short",
+   "expected.budgetLeft": "1250000000",
+   "expected.total": "1250000000",
+   "budget.remaining": "1250000000",
+   "budget.unallocated": "2500000000",
+   "outstanding.owner": "850000000",
+   "costs.total": "1250000000.00",
+   "costs.paid": "400000000.00"
+  }
+ }
+}

@@ -1,0 +1,92 @@
+base=43a4c6fd7 (= ddd123a3c^) tests-from=ddd123a3c
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/stored-permission-boundary.test.ts
+✔ finance role cannot restore a stored money permission in conversations (1.0614ms)
+✔ RA-BE-73: a conversation's offer carries no extra's price to a reader without money (0.8893ms)
+✔ finance role is not a money-notification permission fallback (1.4061ms)
+✖ RA-BE-139: a helper reads and hears only the conversations of his own requests (3.1382ms)
+✖ RA-BE-139: the inbox lists a helper's own-request conversations, not the plan's (1.4784ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2656.8476
+
+✖ failing tests:
+
+test at test\stored-permission-boundary.test.ts:114:22
+✖ RA-BE-139: a helper reads and hears only the conversations of his own requests (3.1382ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\stored-permission-boundary.test.ts:177:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\stored-permission-boundary.test.ts:149:22
+✖ RA-BE-139: the inbox lists a helper's own-request conversations, not the plan's (1.4784ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      {
+        OR: [
+          {
+            providerId: {
+  ...
+          },
+  -       {
+  -         id: {
+  -           in: [
+  -             'conversation-own'
+  -           ]
+  -         },
+  -         scope: 'PLAN'
+  -       }
+        ]
+      },
+      {
+        AND: [
+          {
+  ...
+              },
+  -           {
+  -             id: {
+  -               in: [
+  -                 'conversation-own'
+  -               ]
+  -             },
+  -             scope: 'PLAN'
+  -           }
+            ]
+          }
+        ]
+      }
+    ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\stored-permission-boundary.test.ts:222:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { OR: [Array] }, { AND: [Array] } ],
+    expected: [ { OR: [Array] }, { AND: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+rc=1

@@ -1,0 +1,20 @@
+{
+  "tasksThisWeek": "{count, plural, =1{مهمة واحدة خلال أسبوع} =2{مهمتان خلال أسبوع} few{{count} مهام خلال أسبوع} many{{count} مهمة خلال أسبوع} other{{count} مهمة خلال أسبوع}}",
+  "@tasksThisWeek": {
+    "description": "The tasks tab's header line: how many open tasks fall within a week. The count opens the line alone, so two are «مهمتان», not the «مهمتين» that follows «من» (seen on a phone, 2026-12-06).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskStepExample": "{category, select, VENUE{مثلًا: زيارة القاعة قبل الحجز} GUESTS{مثلًا: جمع أرقام ضيوف العائلة} MONEY{مثلًا: تحديد أعلى مبلغ ممكن} PROVIDERS{مثلًا: سؤال المزوّد عن الأيام المتاحة} ATTIRE{مثلًا: أخذ المقاس عند الخياط} PHOTOGRAPHY{مثلًا: مشاهدة أعمال المصوّر السابقة} CATERING{مثلًا: تذوّق الأصناف قبل الاتفاق} DECOR{مثلًا: اختيار ألوان الزينة} DOCUMENTS{مثلًا: تصوير البطاقات الشخصية} other{خطوة صغيرة واحدة تقرّب إنجاز المهمة}}",
+  "@taskStepExample": {
+    "description": "The hint in a task's «أضف خطوة» field (features/tasks/widgets/task_checklist_section.dart). It follows the task's category so the example fits the task (Rashad 2026-12-06: a contract-papers task showed «اتصل بالقاعة»). Verbal nouns, so it reads the same for the groom and the bride. A general or unknown category gets no example, only what a step is.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  }
+}

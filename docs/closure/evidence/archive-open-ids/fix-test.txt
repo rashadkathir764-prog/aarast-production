@@ -1,0 +1,39 @@
+# Task 4b, 2026-11-30: the test first, then the fix. Git Bash, from cd /d/ && cd /d/projects/aarast. Base: branch HEAD 41b59c127.
+# The two new tests run the REAL evidence/archive-open-ids/command.txt through recheckArchive (registry-check.mjs): they copy it into a
+# temporary repository whose docs/archive/ holds the rows under test, and whose result.txt holds the ids that must come out open.
+#   tools/registry-check.test.mjs: "archive script: a closed verdict that names a remainder is open, in every phrasing found in the archive"
+#     (input tools/fixtures/archive-remainders.md: «المتبقي (لرشاد)», «لم تُبنَ», «لم يُلمس», «بلا اختبار», «لم يُشغَّل على جوال»,
+#      «بصراحة… ما زال», «قرار رشاد», «الباقي 4 …», «لم يُضف», «تنتظر إعادة الرسم», «قرار منتج لم أخترعه», a marker nobody reviewed,
+#      two rows pasted on one line, a decided question with no status column, a question no table classifies, a «ما صار» row, a prose id)
+#   tools/registry-check.test.mjs: "archive script: a reviewed exemption holds only for the exact text that was reviewed"
+#     (the real RA-MO-185 row stays closed by its fingerprint; RA-AD-03 with other text is open)
+
+== RED: command.txt as committed (blob e97832907375f75bb71cc6be154633cebf349f5d), the new tests added
+$ node docs/closure/tools/registry-check.test.mjs
+✖ archive script: a closed verdict that names a remainder is open, in every phrasing found in the archive
+  + 'evidence/archive-open-ids: only in result.txt: Q-901, Q-903, RA-FX-01, RA-FX-02, RA-FX-03, RA-FX-04, RA-FX-05, RA-FX-06, RA-FX-07, RA-FX-08, RA-FX-09, RA-FX-10, RA-FX-11, RA-FX-12, RA-FX-15, RA-FX-21, RA-FX-30'
+✖ archive script: a reviewed exemption holds only for the exact text that was reviewed
+  + 'evidence/archive-open-ids: only in result.txt: RA-AD-03'
+ℹ tests 72
+ℹ pass 70
+ℹ fail 2
+-> the failure is the defect itself: the stored script prints none of the rows that carry a remainder (RA-FX-01 is the
+   «المتبقي (لرشاد)» row of RA-OP-21), none of the rows of a table without a status column, and no prose id.
+
+== GREEN: command.txt with the corrected script (blob e158c17e4d9618a3b671eec95173d1ad661145d7)
+$ node docs/closure/tools/registry-check.test.mjs
+✔ archive script: a closed verdict that names a remainder is open, in every phrasing found in the archive
+✔ archive script: a reviewed exemption holds only for the exact text that was reviewed
+ℹ tests 72
+ℹ pass 72
+ℹ fail 0
+
+== the corrected extraction on the real archive
+$ python -I -X utf8 archive_open.py D:/projects/aarast        # the script text after "# ---- archive_open.py ----" in command.txt
+307 ids (302 from the pass + the 5 ruled); every id of the old result.txt is among them; 75 are new (missed-ids.txt)
+$ python -I -X utf8 archive_open.py D:/projects/aarast --detail     # decisions, counted
+264 closed, 136 closed (reviewed), 34 not an item, 297 open, 5 open (unclassified)
+result.txt was edited to the script's output (diff: identical) and:
+$ node docs/closure/tools/registry-check.mjs --recheck-archive
+archive recheck ran with python
+OK

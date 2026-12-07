@@ -1,0 +1,1 @@
+$ cd backend && node --test -r ts-node/register test/architecture-r12b-planning-public-contracts.test.ts 2>&1 | grep -E "^(✖|ℹ (tests|pass|fail|skipped) )|Error|ENOENT|report" | head -12 ; exit ${PIPESTATUS[0]} at base: not separately recorded (read-only grep or a step that only applies with the change)

@@ -6,6 +6,7 @@ import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../shared/models/contact_phone_draft.dart';
+import '../phone/phone_number_utils.dart';
 import '../phone/yemeni_phone_normalizer.dart';
 import '../widgets/aarast_bottom_sheet.dart';
 import '../widgets/aarast_phone_text.dart';
@@ -144,10 +145,14 @@ class ContactPickerService {
   /// RA-MO-216: the number of a contact to invite by: the first Yemeni
   /// mobile among its numbers, else the first. The first was always taken,
   /// so a contact whose first number is a landline was added «بدون رقم»
-  /// while their mobile sat on the same card.
+  /// while their mobile sat on the same card. D158: with no Yemeni mobile,
+  /// the first number written with its country code that can be sent.
   @visibleForTesting
-  static String preferredContactPhone(List<String> phones) =>
-      phones.firstWhere(isValidYemeniPhoneInput, orElse: () => phones.first);
+  static String preferredContactPhone(List<String> phones) => phones.firstWhere(
+    (phone) => PhoneNumberUtils.analyze(phone).isYemeniMobile,
+    orElse: () =>
+        phones.firstWhere(isValidYemeniPhoneInput, orElse: () => phones.first),
+  );
 
   static Future<String?> pickPhoneNumber(BuildContext context) async {
     final contact = await pickContact(context);

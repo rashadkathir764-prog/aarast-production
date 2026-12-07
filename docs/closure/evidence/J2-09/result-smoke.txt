@@ -1,0 +1,8 @@
+PASS - history response excludes phones, credentials, and raw invite tokens
+PASS - leave is successful and safe to replay with the same request id
+PASS - the plan disappears from contributor contexts after leave
+PASS - the plan disappears from shared plans after leave
+PASS - contributor account can log in after leaving one plan
+PASS - re-invitation preserves the earlier frozen history unchanged
+Overall Result: PASS
+Checks: 28 passed, 0 failed

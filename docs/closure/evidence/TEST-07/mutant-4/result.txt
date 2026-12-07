@@ -1,0 +1,8 @@
+date: 2026-11-30, base 05b3ca83c
+fault: mutant 4 of the test review: money-timeline-policy.ts:479 line.dueDate < today -> <= (a line due today reads late in the cover run)
+== with the planted fault
+test/money-tab-rules.test.ts exit=1 tests 32 pass 31 fail 1
+  failed: ✖ D102, D103: a payment due today is not overdue and not late; yesterday's is both
+== fault reverted (the base), same worktree
+test/money-tab-rules.test.ts exit=0 tests 32 pass 32 fail 0
+worktree changed files after revert: 0

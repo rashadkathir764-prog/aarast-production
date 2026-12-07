@@ -1,0 +1,3 @@
+# Run 2026-11-29 ~22:38Z (UTC), Git Bash, read-only.
+gh run list --repo [owner]/aarast-production --branch phase/audit-remediation-2026-11-29 --limit 3 --json databaseId,name,status,conclusion,headSha,createdAt,updatedAt,event
+gh run list --repo [owner]/aarast-production --branch main --limit 3 --json databaseId,headSha,conclusion,createdAt,event --jq '.[] | [.databaseId, .headSha[0:9], .conclusion, .createdAt, .event] | @tsv'

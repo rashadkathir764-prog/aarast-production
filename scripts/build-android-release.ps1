@@ -9,7 +9,8 @@
 # build.gradle.kts reads it. Every value below is required; a missing one
 # stops the script before Gradle starts, with its name.
 #
-#   AARAST_API_BASE_URL                 https://aarast-api.shadowgardn.com
+#   AARAST_API_BASE_URL                 https://aarast-api.shadowgardn.com (rk-server
+#                                       under Dokploy, D191)
 #   AARAST_INVITE_HOST                  aarast.shadowgardn.com
 #   AARAST_PUBLIC_ORIGIN                https://aarast.shadowgardn.com (the server's
 #                                       INVITE_PUBLIC_ORIGIN; its host must be
@@ -30,6 +31,13 @@
 #   AARAST_GOOGLE_SERVER_CLIENT_ID      the Web OAuth client id (D139). Without
 #                                       it the app hides «المتابعة باستخدام Google»
 #                                       even when the server has Google on.
+#   AARAST_MAP_TILE_URL                 the keyed tile address of the map
+#                                       provider (D181, D184), with {z}/{x}/{y}
+#                                       and the key inside, https only. Without
+#                                       it no map is offered: places keep their
+#                                       typed address and link.
+#   AARAST_MAP_ATTRIBUTION              the provider's credit line, e.g.
+#                                       © MapTiler © OpenStreetMap contributors
 #
 # Then it checks the bundle it built: who signed it (the SHA-256 that must
 # match assetlinks.json, or the Play App Signing one added beside it), and
@@ -82,8 +90,22 @@ try {
   } else {
     Write-Host 'No AARAST_GOOGLE_SERVER_CLIENT_ID: this build hides sign-in with Google.'
   }
+  if ($env:AARAST_MAP_TILE_URL) {
+    $optionalDefines += "--dart-define=AARAST_MAP_TILE_URL=$($env:AARAST_MAP_TILE_URL)"
+    if ($env:AARAST_MAP_ATTRIBUTION) {
+      $optionalDefines += "--dart-define=AARAST_MAP_ATTRIBUTION=$($env:AARAST_MAP_ATTRIBUTION)"
+    }
+  } else {
+    Write-Host 'No AARAST_MAP_TILE_URL: this build offers no map; places keep their typed address.'
+  }
 
+  # Smaller download: the Dart debug data leaves the bundle for a folder
+  # beside it, and names are obfuscated. That folder is what Sentry reads
+  # a crash with, so it is uploaded right after the build.
+  $symbols = Join-Path $mobile "build\app\outputs\symbols\$buildName+$buildNumber"
   flutter build appbundle --release @optionalDefines `
+    --obfuscate `
+    "--split-debug-info=$symbols" `
     --build-name=$buildName `
     --build-number=$buildNumber `
     "--dart-define=AARAST_API_BASE_URL=$($env:AARAST_API_BASE_URL)" `
@@ -100,6 +122,8 @@ try {
     "--dart-define=SENTRY_RELEASE=$releaseId" `
     "--dart-define=AARAST_BUILD_COMMIT=$releaseSha"
   if ($LASTEXITCODE -ne 0) { throw "flutter build appbundle failed ($LASTEXITCODE)." }
+  dart run sentry_dart_plugin "--sentry-define=symbols_path=$symbols"
+  if ($LASTEXITCODE -ne 0) { throw "Sentry symbols upload failed ($LASTEXITCODE): crashes of this build would be unreadable." }
 
   $bundle = Join-Path $mobile 'build\app\outputs\bundle\release\app-release.aab'
   if (-not (Test-Path $bundle)) { throw "No bundle at $bundle" }

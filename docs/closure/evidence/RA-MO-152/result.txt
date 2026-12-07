@@ -1,0 +1,18 @@
+== probe, no fault, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-152 test/prototype/now_account/now_account_test.dart
+00:00 +1: All tests passed!
+00:00 +1: All tests passed!
+EXIT 0
+== planted fault (a failed read counted as zero, silently), the probe
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-152 test/prototype/now_account/now_account_test.dart
+Expected: exactly one matching candidate
+  Actual: _TextContainingWidgetFinder:<Found 0 widgets with text containing لم نتمكن من قراءة مالك
+00:00 +0 -1: probe RA-MO-152: a failed money read is said before archiving [E]
+00:00 +0 -1: Some tests failed.
+00:00 +0 -1: Some tests failed.
+EXIT 1
+== the file's other tests on 05b3ca83c (the unmodified file)
+$ cd mobile && flutter test --no-pub -r expanded test/prototype/now_account/now_account_test.dart
+00:02 +20: All tests passed!
+00:02 +20: All tests passed!
+EXIT 0

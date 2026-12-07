@@ -1,0 +1,8 @@
+date: 2026-11-30, base 05b3ca83c
+fault: the summary tab's «متاح منها» is budget.remaining again (money_overview_screen.budget_figures.dart:50 the server's expected.budgetLeft never taken)
+== with the planted fault: exit=1; last line: +88 -1: Some tests failed.
+  failed: <scratchpad>/wt-t7a-2/mobile/test/features/finance/money_mahr_in_budget_test.dart: the budget's free part counts the estimates still open [E]
+  compile errors: 0
+== the base: exit=0; last line: +89: All tests passed!
+  compile errors: 0
+worktree changed files after revert: 0

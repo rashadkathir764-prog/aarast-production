@@ -1,0 +1,11 @@
+Date 2026-11-30, code 05b3ca83c, from backend/ (cd /d/ && cd /d/projects/aarast/backend).
+
+1. node --test -r ts-node/register test/finance-domain-policies.test.ts
+   -> result.txt: tests 11, pass 11, fail 0.
+2. Route (b), a detached throwaway worktree at 89d06315^ (1eee1a2e): the test file of 89d06315 copied in
+   (git checkout 89d06315 -- backend/test/finance-domain-policies.test.ts), then the same command as 1.
+   -> result-parent.txt: tests 11, pass 10, fail 1 (assertion: actual message lacks the sentence
+   «الباقي عليه 40.»). An assertion failure, not a compile failure. The worktree was restored to 05b3ca83c.
+3. npm run -s smoke:money-apis (isolated database, one run).
+   -> smoke-money-apis.txt keeps only the lines of Q-3, Q-4 and Q-25 and the end result
+   (Checks: 133 passed, 0 failed). The full log carries network addresses, so it is not kept.

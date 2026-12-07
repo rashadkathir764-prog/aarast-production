@@ -1,0 +1,36 @@
+✔ money validation accepts bounded amounts and rejects unsafe values (1.2627ms)
+✔ money-budget rejects ambiguous categories and impossible allocations before writing (0.7458ms)
+✔ money budget accepts an empty category list but still protects categories used by costs (3.404ms)
+✔ money budget delegates the Planning write through the same serializable transaction (0.3919ms)
+✔ strict finance dates reject impossible and ambiguous calendar input (0.3785ms)
+✔ quote service categories match budget categories logically and preserve the canonical fallback (0.5945ms)
+✔ an accepted quote offer cannot be linked to a second cost (0.3257ms)
+✔ a direct payment ignores reminder totals and cancels pending reminders when it settles the cost (0.9228ms)
+✔ a payment of exactly the fraction an old agreement still owes settles it (0.4488ms)
+✔ each payment reminder is bounded by the current remaining cost without reserving other reminders (0.5685ms)
+✔ money summary uses cost totals and the net append-only ledger exactly once (0.9645ms)
+✔ payment schedule warnings expose counts without adding overlapping reminder amounts (0.4491ms)
+✔ money access remains fail-closed when the plan is not visible (0.1873ms)
+✔ money summary fails closed if the plan disappears before its snapshot is read (0.145ms)
+✔ money-budget returns the summary committed by its own transaction without a second read (0.0954ms)
+✔ provider service prices fail at validation before Prisma can round or overflow (1.2538ms)
+✔ provider catalog prices stay optional while quote offers require positive money (2.2244ms)
+✔ required money preserves every current valid serialized form (0.6784ms)
+✔ Q-25: an amount a person sends is whole; a fraction is refused by its own code (0.9775ms)
+✔ a settling amount takes a whole amount, or exactly the fraction owed (0.2213ms)
+✔ required money rejects current invalid types with the exact field error (0.139ms)
+✔ required money rejects every invalid grammar boundary with the exact error (0.1842ms)
+✔ optional money returns null for absent and blank inputs without constructing Money (0.0873ms)
+✔ Money exposes an exact Prisma Decimal while retaining input representation (0.0681ms)
+✔ Money comparison returns exactly minus one zero or one and equality is decimal (0.0849ms)
+✔ Money addition and subtraction use exact decimal arithmetic (0.3651ms)
+✔ Money rejects negative subtraction with the exact result field error (0.1402ms)
+✔ Money rejects numeric(14,2) arithmetic overflow with the exact result field error (0.095ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6240.3995

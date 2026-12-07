@@ -99,10 +99,15 @@ content in the deployed environment before entering the links in a store.
 
 ## External assets still required
 
-- Reviewed 512×512 PNG store icon from the final brand assets.
-- Reviewed 1024×500 feature graphic.
+- 512×512 store icon: **drawn 2026-12-06** in the D180 burgundy,
+  `mobile/test/store/out/icon_512.png` (from `mobile/tool/brand/draw_icon.py`,
+  the same generator as the launcher icons). Awaits Rashad's look.
+- 1024×500 feature graphic: **drawn 2026-12-06**,
+  `mobile/test/store/out/feature_graphic.png` (the app's own wordmark,
+  `mobile/test/store/store_graphics_test.dart`). Awaits Rashad's look.
 - At least two phone screenshots from the exact release candidate; four to
-  eight Arabic RTL screenshots are recommended.
+  eight Arabic RTL screenshots are recommended. Not taken yet: they come from
+  the signed release build on a phone.
 - Optional promo video.
 
 These assets, final signing, console upload, and store approval remain external

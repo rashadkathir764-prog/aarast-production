@@ -1,3 +1,4 @@
+import 'package:aarast_mobile/core/maps/map_pin.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/features/marketplace/data/marketplace_api.dart';
 import 'package:aarast_mobile/features/marketplace/models/marketplace_models.dart';
@@ -113,6 +114,9 @@ class _Api extends ProviderDashboardApi {
     cityId: 'sanaa',
     phone: '+967771554220',
     description: 'تصوير أعراس',
+    // D181: a save that does not name his address or pin keeps them.
+    address: 'حدة، جوار جامع النور',
+    pin: MapPin(15.35, 44.2),
   );
 
   static const _service = MarketplaceService(
@@ -211,12 +215,17 @@ class _Api extends ProviderDashboardApi {
     String? description,
     String? logoUrl,
     String? coverUrl,
+    String? address,
+    bool setsPin = false,
+    MapPin? pin,
   }) async {
     profileEdits.add({
       'businessName': ?businessName,
       'phone': ?phone,
       'cityId': ?cityId,
       'description': ?description,
+      'address': ?address,
+      if (setsPin) 'pin': pin,
     });
     return _profile;
   }

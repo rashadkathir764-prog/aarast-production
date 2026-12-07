@@ -1,0 +1,16 @@
+date: 2026-11-30; base commit: 05b3ca83c; read-only git reads in the main checkout (D:/projects/aarast), no change made
+1. independent re-derivation with testchanges.mjs (this folder; written for this check, not the audit's script, which was not kept):
+     node testchanges.mjs D:/projects/aarast 05b3ca83c 2026-08-11 2026-09-24 > rederived-all.txt
+   rule: non-merge commits reachable from 05b3ca83c with author date 2026-08-11..2026-09-24; test files that already existed
+   (status M with --no-renames) under backend/test, backend/scripts/smoke, mobile/test (*_test.dart), admin-web/src (*.test.ts|tsx);
+   count the changed (+/-) lines carrying an assertion or expectation keyword (assert*, expect*, equal, match, throw(s), rejects, ok,
+   fail, toBe*, toEqual, toThrow*, toHave*, findsOneWidget ...); import and require lines excluded. Commit ids are cut to 12 hex.
+2. the audit's filter (pins of the architecture and of prisma-r2 are not behaviour):
+     grep -v -E "architecture|prisma-r2-manifest|prisma-r2-schema-scope" rederived-all.txt > rederived-behavior.txt
+3. the audit's own list, copied unchanged (byte-identical, cmp) from its scratch folder: audit-list-2026-11-29.txt
+4. comparison by (commit, file):
+     awk '{print substr($1,1,12)" "$4}' audit-list-2026-11-29.txt | sort > audit.pairs
+     awk '{print $1" "$4}' rederived-behavior.txt | sort > mine.pairs
+     comm -12 audit.pairs mine.pairs | wc -l ; comm -23 audit.pairs mine.pairs | wc -l ; comm -13 audit.pairs mine.pairs
+   and with the per-pair count: awk '{print substr($1,1,12)" "$4" "$3}' / awk '{print $1" "$4" "$3}', comm -12 | wc -l
+5. one sample read in full: git show -U0 fd0b28611 -- backend/test/marketplace-my-quote-authorization.test.ts

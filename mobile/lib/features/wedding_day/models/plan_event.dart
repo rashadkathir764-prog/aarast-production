@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/maps/map_pin.dart';
 import '../../../core/utils/plan_day.dart';
 
 /// D65: the kinds of the wedding's events (b12). WEDDING is the wedding
@@ -124,6 +125,7 @@ class PlanEvent {
     this.note,
     this.mapUrl,
     this.address,
+    this.pin,
     this.version = 1,
   });
 
@@ -145,6 +147,7 @@ class PlanEvent {
       note: text(json['note']),
       mapUrl: text(json['mapUrl']),
       address: text(json['address']),
+      pin: MapPin.tryFrom(json['latitude'], json['longitude']),
       version: int.tryParse(json['version']?.toString() ?? '') ?? 1,
     );
   }
@@ -169,6 +172,14 @@ class PlanEvent {
   /// D116: the occasion's own map link and address, for its guests.
   final String? mapUrl;
   final String? address;
+
+  /// D181: the place picked on the map (both coordinates or none).
+  final MapPin? pin;
+
+  /// D181: the map link its guests receive: the picked place's, else the
+  /// pasted one. The server's `guestMapLink` gives the same
+  /// (guest_invitation_fixtures.json «pinLinks»).
+  String? get guestMapLink => pin?.mapLink ?? mapUrl;
 
   /// D116: raised by the server when the day, the time, the place or the map
   /// link changes; a guest told or answering an older one is behind.

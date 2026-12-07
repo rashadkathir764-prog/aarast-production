@@ -1,0 +1,14 @@
+Date 2026-11-30, base 05b3ca83c (see base.txt), from backend/.
+
+1. node --test -r ts-node/register test/retention-periods.test.ts test/plan-deletion.test.ts
+   (one batch run of two files) -> result.txt: tests 10, pass 10, fail 0. These tests use a recording stand-in for the
+   database client, so they do not prove the database's own rule.
+2. A probe smoke on a real isolated database (a new file in the throwaway worktree, kept in change.patch as
+   backend/scripts/smoke/retention-audit-probe-smoke.ts): node scripts/smoke/run-isolated-smoke.js retention-audit-probe-smoke.ts.
+   It inserts audit rows 3 years, 2 years and 2 days, 1 year and 2 years minus a day old; checks the trigger refuses to delete the
+   young one and refuses any update; runs AdminAuditRetentionScheduler; checks the two older rows are gone and the two younger stay.
+   -> result-real-db.txt (a summary of the real output; the full output carries network addresses): PASS.
+3. Route (a), planted fault: change.patch (also adds the probe file) turns the trigger's two-year clause into `AND true`
+   in backend/prisma/migrations/20261125090000_retention_periods/migration.sql. Same probe ->
+   result-planted.txt: «Missing expected rejection» (a young row was deleted). Reverted; change.patch checked with git apply --check.
+Not run on a real database: the plan purge, the chat-message retention, the invitation, notification and outbox removals.

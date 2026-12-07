@@ -60,6 +60,14 @@ describe('audit words', () => {
       target: 'user',
     });
   });
+
+  // D157: the team moves an approved provider to another category.
+  it('names the change of a provider’s category', () => {
+    expect(auditActionWords('PATCH', '/admin/providers/:id/category')).toEqual({
+      label: 'غيّر قسم مزوّد',
+      target: 'provider',
+    });
+  });
 });
 
 describe('AuditLogsPage (a15)', () => {

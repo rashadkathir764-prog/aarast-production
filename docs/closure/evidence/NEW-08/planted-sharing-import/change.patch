@@ -1,0 +1,9 @@
+diff --git a/backend/src/sharing/planted-retired-root-import.ts b/backend/src/sharing/planted-retired-root-import.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/sharing/planted-retired-root-import.ts
+@@ -0,0 +1,4 @@
++// NEW-08 planted fault: a new file in the retired root src/sharing imports collaboration internals.
++import { SharingService } from '../modules/collaboration/internal/sharing.service';
++
++export const plantedRetiredRootImport = SharingService;

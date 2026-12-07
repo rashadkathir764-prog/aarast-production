@@ -1,0 +1,120 @@
+# path:line at a3e6fe82d (the live release). "files=0" = git grep found nothing.
+
+## MONEY-01
+backend/src/marketplace/marketplace.service.ts:609:    const offer = await this.findAccessibleQuoteOfferOrThrow(currentUser, id);   (accept)
+backend/src/marketplace/marketplace.service.ts:619:    await this.permissions.assertMoneyManageable(weddingPlanId, currentUser);  (accept asks the money right)
+backend/src/marketplace/marketplace.service.ts:676:  async rejectQuoteOffer(
+backend/src/marketplace/marketplace.service.ts:681:    await this.findAccessibleQuoteOfferOrThrow(currentUser, id);
+backend/src/marketplace/marketplace.service.ts:698:    return MarketplacePresenter.toQuoteOfferResponse(rejected);
+backend/src/marketplace/marketplace.presenter.ts:554:  static toQuoteOfferResponse(offer: QuoteOffer, showFinancials = true) {
+
+## SEC-02
+backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts:7:  async markPlansDeletedInTransaction(
+backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts:26:        status: ContributionScopeStatus.DELETED,
+backend/src/modules/identity/internal/profile/erasure-graph.ts:111:    await ports.collaborationErasure.markPlansDeletedInTransaction(
+ContributionScopeStatus.DELETED in backend/src: only collaboration-erasure.service.ts:26
+  (so DELETED is set only by the final erasure graph; a plan inside its 30-day grace keeps its history)
+contribution_history_erasure migrations at a3e6fe82d: 0
+
+## SEC-03
+backend/src/modules/marketplace/infrastructure/marketplace-erasure.service.ts:275:      await tx.quoteRequest.updateMany({
+backend/src/modules/marketplace/infrastructure/marketplace-erasure.service.ts:281:          contactNormalizedPhone: heir.contactPhone,
+backend/src/provider-dashboard/provider-dashboard.service.ts:2399:      contactPhone: quote.shareContact ? quote.contactPhone : null,
+
+## MONEY-02
+backend/src/marketplace/quote-offer-acceptance.ts:406:  const existing = await finance.findCostForAcceptedOffer(tx, input.quoteOfferId);
+backend/src/marketplace/quote-offer-acceptance.ts:407:  if (existing) return { cost: existing, created: false, currency: null };
+
+## SEC-04
+backend/src/modules/finance/public/wedding-cost.presenter.ts:80:    partyPhone: cost.partyPhone,
+backend/src/wedding-costs/wedding-costs.service.ts:471:          items: await this.presentCosts(tx, costs),
+backend/src/wedding-costs/wedding-costs.service.ts:518:        return this.presentCost(tx, cost);
+
+## SEC-01
+backend/src/modules/identity/internal/auth/auth.service.ts:486:    await this.otpDispatchQuota.consumeEmail(email, use, context);   (email codes: their own quotas)
+backend/src/modules/identity/internal/auth/auth.service.ts:1119:  async login(   (phone and password: no WhatsApp code)
+backend/src/modules/identity/internal/auth/auth.service.ts:1185:      return this.completeTrustedAdminLogin(user, device.id);   (admin on a trusted device: no code)
+backend/src/modules/identity/internal/auth/auth.service.ts:1187:    return this.startAdminLoginChallenge(user, context);
+backend/src/modules/identity/internal/auth/auth.service.ts:1336:      OtpPurpose.ADMIN_LOGIN,   (issueOtp call at 1335-1339)
+backend/src/modules/identity/internal/auth/auth.service.ts:2399:  private async issueOtp(
+backend/src/modules/identity/internal/auth/auth.service.ts:2417:      await this.otpDispatchQuota.consume(phone, context);
+backend/src/modules/identity/internal/auth/auth.service.ts:3122:      await this.otpDispatchQuota.consume(phone, context);   (admin password reset)
+backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts:32:const GLOBAL_WINDOW_MS = 24 * 60 * 60_000;
+backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts:341:        scope: GLOBAL_SCOPE,
+backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts:343:        limit: this.globalDailyLimit(),
+(no ADMIN_SIGN_IN scope in that file)
+backend/src/modules/identity/infrastructure/otp-dispatch-quota.repository.ts:60-67: the count and its window restart at the first code after windowMs has passed
+  (a 24-hour window that starts with a code, not a calendar day)
+backend/src/platform/config/runtime-environment.ts:26:  const limit = Number(environment.OTP_GLOBAL_DAILY_LIMIT ?? 150);
+deploy/aws/compose.yml:227:      OTP_GLOBAL_DAILY_LIMIT: ${OTP_GLOBAL_DAILY_LIMIT:-150}
+
+## CODE-08
+backend/src/modules/identity/infrastructure/otp-dispatch-quota.repository.ts:102:    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+
+## MONEY-10
+backend/src/modules/collaboration/internal/permission.service.ts:282:      if (!options?.settlement) assertWeddingPlanWritable(context.plan);
+
+## MONEY-12
+backend/src/dashboard/assistant/assistant.service.ts:341:      : reply.text;
+
+## CODE-04
+backend/src/modules/finance/infrastructure/money-picture.ts:183:  const dueSoonEnd = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+## SEC-07
+backend/src/guests/guest-rsvp.service.ts:816:      await this.permissions.assertGuestManageableInTransaction(
+backend/src/guests/guest-rsvp.service.ts:834:      await this.plans.setWeddingEventPlace(tx, weddingPlanId, {
+backend/src/modules/guests/domain/invitation-card.ts:171:    return new URL(value).protocol === 'https:';
+
+## SEC-05
+backend/src/modules/collaboration/internal/sharing.service.ts:1316:      if (hadProviderConversationAccess && !keepsProviderConversationAccess) {
+backend/src/modules/collaboration/internal/sharing.service.ts:1324:      } else if (gainsProviderConversationAccess) {
+listPartnerOnlyConversationIdsInTransaction in backend/src: files=0
+
+## CODE-11
+backend/src/notifications/notifications.controller.ts:31:    @Query("type") type?: NotificationType,
+
+## CODE-01
+backend/src/notifications/notifications.service.ts:861:        const plans = await this.plansWithNotifiedMembers(
+backend/src/notifications/notifications.service.ts:863:          await this.plans.listPlansInStatus(tx, [
+
+## CODE-09
+SharedMember @@index([userId]) in collaboration.prisma: 0
+
+## REL-03
+MIN_CLIENT_CONTRACT in deploy/aws/compose.yml: 0
+backend/src/platform/http/client-contract.ts:21:  const minimum = raw ? Number(raw) : 0;
+
+## MONEY-03 / MONEY-04 (app, with a server half)
+mobile/lib/features/finance/screens/money_overview_screen.items_view.dart:306:    final free = total > expected ? total - expected : 0;
+mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart:142:    final budgetLeft = dashboardAmount(summary.remainingBudgetForDisplay);
+mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart:198:    final mahrLeft = withMahr ? mahr.total - mahr.settled : 0.0;
+budgetLeft in backend/src/dashboard/dashboard.contracts.ts: 0
+
+## MOB-01, MOB-03..16 (app)
+mobile/lib/core/offline/offline_sync_service.dart:346:  /// D86: a change the server refused is dropped by the person: its row on
+mobile/lib/core/offline/offline_sync_service.dart:560:      final items = await database.pendingSyncItems();
+mobile/lib/core/offline/offline_sync_service.dart:1323:String _pendingChangeTitle(SyncQueueItem item) {
+recoverInterruptedSyncItems in mobile/lib: files=0
+
+## MOB-05 (app)
+mobile/lib/features/chat/data/chat_outbox.dart:69:  final SharedPreferences _preferences;
+mobile/lib/features/chat/data/chat_outbox.dart:114:    return _preferences.setString(
+mobile/android/app/src/main/AndroidManifest.xml:11:        android:allowBackup="false"
+
+## MOB-02 (app)
+"file is not a database" in mobile/lib/core/offline/local_database_mobile.dart: files=0
+
+## app contract number
+mobile/lib/core/network/api_contract.dart:8:const int apiContractVersion = 1;
+
+## identity code from the live release to main
+ .../otp-dispatch-quota.repository.ts               |  9 ++-
+ .../modules/identity/internal/auth/auth.service.ts |  9 ++-
+ .../internal/auth/otp-dispatch-quota.service.ts    | 64 +++++++++++++++++-----
+ 3 files changed, 66 insertions(+), 16 deletions(-)
+038424eae fix(backend): sign-ins at the same moment no longer refuse each other's code
+f8c3155d8 fix(backend): five rules the audit found unheld
+(so the wrong-code paths TEST-03's smoke proves on main are the live release's own code)
+
+# Every fix of the 27 ids is a commit after a3e6fe82d: all are still live.
+# The installed app's commit is not known; the app lines above are at a3e6fe82d.

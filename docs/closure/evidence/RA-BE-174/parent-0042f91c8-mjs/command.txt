@@ -1,0 +1,2 @@
+cmd: node --test deploy/public-site/rsvp-page.test.mjs
+(تشغيل واحد لعدة اختبارات من مُصلِح واحد؛ السطر أعلاه هو ما شُغّل حرفيًا)

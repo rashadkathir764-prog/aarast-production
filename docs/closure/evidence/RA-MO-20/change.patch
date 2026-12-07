@@ -1,0 +1,11 @@
+diff --git a/mobile/lib/core/utils/plan_day.dart b/mobile/lib/core/utils/plan_day.dart
+index 5f089b72..f9f8d5a2 100644
+--- a/mobile/lib/core/utils/plan_day.dart
++++ b/mobile/lib/core/utils/plan_day.dart
+@@ -46,5 +46,5 @@ DateTime sanaaClock({DateTime? now}) =>
+ /// from (`startOfRiyadhDay`), whatever zone the phone is set to.
+ DateTime sanaaToday({DateTime? now}) {
+-  final at = sanaaClock(now: now);
++  final at = now ?? appNow();
+   return DateTime(at.year, at.month, at.day);
+ }

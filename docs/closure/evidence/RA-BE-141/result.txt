@@ -1,0 +1,16 @@
+# RA-BE-141, 2026-11-30, base 05b3ca83c. Summary lines as printed (trailing spaces removed).
+== 1. now
+phone-change-proof.test.ts + auth-app-password-phone-proof.test.ts: tests 24, pass 24, fail 0
+smoke:phone-change: Overall Result: PASS; Checks: 16 passed, 0 failed (8 of the 16 shown)
+  PASS - the account's own number is refused
+  PASS - a wrong code changes nothing
+  PASS - the new number's code alone is refused
+  PASS - a wrong password is refused
+  PASS - the right code moves the account
+  PASS - every old session ends
+  PASS - the old number no longer signs in
+  PASS - the new number signs in with the same password
+== 2. planted fault (change.patch) in wt-t13c
+phone-change-proof.test.ts: tests 10, pass 9, fail 1
+  ✖ RA-BE-141: the new number's code alone moves nothing
+after revert: tests 10, pass 10, fail 0 (git status --short empty)

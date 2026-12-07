@@ -1,0 +1,84 @@
+diff --git a/mobile/lib/features/guests/providers/guests_provider.dart b/mobile/lib/features/guests/providers/guests_provider.dart
+index 03f6a79f..6e897a89 100644
+--- a/mobile/lib/features/guests/providers/guests_provider.dart
++++ b/mobile/lib/features/guests/providers/guests_provider.dart
+@@ -342,11 +342,6 @@ class GuestsProvider extends ChangeNotifier with SessionScopedNotifier {
+     } on ApiException catch (error) {
+       // RA-MO-215: already removed on another phone. That is what was
+       // asked for; it was shown as an error and the row stayed.
+-      if (error.statusCode == 404) {
+-        _guests = _guests.where((item) => item.id != guest.id).toList();
+-        _refreshSummary(guest.weddingPlanId);
+-        return true;
+-      }
+       // RA-MO-344: changed on another phone since this one read it: the
+       // guest stays, read again, and the delete is the person's to repeat.
+       _errorMessage = error.isChangedElsewhere
+diff --git a/mobile/lib/features/guests/screens/guest_details_screen.dart b/mobile/lib/features/guests/screens/guest_details_screen.dart
+index 7a799fab..41438238 100644
+--- a/mobile/lib/features/guests/screens/guest_details_screen.dart
++++ b/mobile/lib/features/guests/screens/guest_details_screen.dart
+@@ -128,7 +128,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
+       // RA-MO-213: read again on every open; the copy on the phone shows
+       // meanwhile. The page read only when it had no copy, so opened from
+       // «X أكّد حضوره» it showed the reply from before the notice.
+-      provider.loadGuests(widget.weddingPlanId);
++      if (_guest(provider) == null) provider.loadGuests(widget.weddingPlanId);
+       // D83: the events' names, for the guest's replies to them.
+       if (!_isLocalPlan) readPlanEventsOnce(context, widget.weddingPlanId);
+     });
+diff --git a/mobile/test/features/guests/guest_details_screen_test.dart b/mobile/test/features/guests/guest_details_screen_test.dart
+index cc71ff18..cf9fec6a 100644
+--- a/mobile/test/features/guests/guest_details_screen_test.dart
++++ b/mobile/test/features/guests/guest_details_screen_test.dart
+@@ -80,8 +80,21 @@ class _FakeGuestsApi extends GuestsApi {
+   /// What each save carried: the fields that were sent, and no others.
+   final sent = <Map<String, Object?>>[];
+
++  int reads = 0;
++  bool alreadyRemoved = false;
++
+   @override
+-  Future<List<Guest>> getGuests(String weddingPlanId) async => [guest];
++  Future<void> deleteGuest(String id) async {
++    if (alreadyRemoved) {
++      throw const ApiException('هذا الضيف غير موجود.', statusCode: 404);
++    }
++  }
++
++  @override
++  Future<List<Guest>> getGuests(String weddingPlanId) async {
++    reads += 1;
++    return [guest];
++  }
+
+   @override
+   Future<List<GuestGroup>> getGroups(String weddingPlanId) async => const [];
+@@ -425,6 +438,27 @@ void main() {
+     expect(tester.takeException(), isNull);
+   });
+
++  testWidgets('probe RA-MO-213: a guest held in memory is read again on open', (
++    tester,
++  ) async {
++    final api = await _pump(tester, _guest());
++    // One read primed the provider, one is the page's own.
++    expect(api.reads, 2);
++  });
++
++  test('probe RA-MO-215: deleting a guest removed elsewhere removes the row',
++      () async {
++    final api = _FakeGuestsApi(_guest());
++    final provider = GuestsProvider(api);
++    await provider.loadGuests(api.guest.weddingPlanId);
++    expect(provider.guests, hasLength(1));
++    api.alreadyRemoved = true;
++    final ok = await provider.deleteGuest(provider.guests.single);
++    expect(ok, isTrue);
++    expect(provider.guests, isEmpty);
++    expect(provider.errorMessage, isNull);
++  });
++
+   testWidgets('the guest menu edits or removes them', (tester) async {
+     await _pump(tester, _guest());
+     await tester.tap(find.byKey(const ValueKey('guest-menu')));

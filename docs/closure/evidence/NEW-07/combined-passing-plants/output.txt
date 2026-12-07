@@ -1,0 +1,48 @@
+=== cd backend && npm run -s check
+=== exit 0
+=== cd backend && npm run -s architecture
+PASS - published migrations: pinned=156, modified=0, missing=0, unpinned=0
+
+✔ no dependency violations found (722 modules, 3232 dependencies cruised)
+
+ownership check passed (0 records)
+PASS - architecture ports: forwardRef=0, globals=0, illegal future imports=0, Nest module cycles=0
+PASS - R3 contexts: contexts=13, duplicates=0/3, platform debts=0/6, retired edges=0/163, forwardRef=0, globals=0, cycles=0, illegal=0
+✔ R4 pins its immutable base and exact Planning ownership debt (3.3268ms)
+✔ R4 changed paths are sorted, unique, relative, and byte-exact (1.6971ms)
+✔ R3 accepts only the validated R4 phase handoff without mutating its receipt (2514.616ms)
+✔ R4-to-R9 snapshot paths stay inside the exact manifest fence with rename detection disabled (276.0764ms)
+✔ the strict ownership baseline is exactly R4 base minus one frozen debt (1464.7891ms)
+✔ strict R4 requires the complete Planning budget-write boundary (1.948ms)
+✔ strict R4 removes the Finance delegate and records the exact public contract (11.4486ms)
+✔ R4 owns one writer and exposes one singleton public useExisting alias (20431.4377ms)
+✔ R4 writer delegates one exact update and preserves the original error identity (0.6553ms)
+✔ R4 writer isolation rejects dependencies, nested transactions, remapped errors, and extra writes (1810.7994ms)
+✔ R4 writer accepts one infrastructure update and rejects an extra infrastructure write (606.796ms)
+✔ R4 module laws reject wrong internal ownership, duplicate registration, and useClass (1002.4644ms)
+✔ R4 module laws reject Finance imports of Planning internal sources (328.6528ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33479.0787
+PASS - R5 Identity relocation: stage=strict (closed), moves=44
+PASS - R6 Sharing OTP transport: stage=strict (closed), concrete-imports=0, transport-consumers=15
+PASS - R7 Collaboration relocation: stage=strict (closed), source=0, target=18, dependency=0, ownership=0/0
+PASS - R8 global removal: stage=strict (closed), globals=0, Prisma=27, missing=0, Realtime=2, duplicates=0, forwardRef=0, cycles=0, dependency=0, ownership=0/0
+PASS - R12A Backoffice/Catalog public contracts: stage=strict (closed), dependency=0, ownership=0/0
+PASS - R12B Planning public contracts: stage=strict (closed), dependency=0, documentation=activated, receipts=4, ownership=0/0, approvedSecurityPrerequisite=1
+PASS - R12C zero cross-context dependencies: stage=strict (closed), dependency=0, ownership=0/0
+=== exit 0
+=== cd backend && node --test -r ts-node/register $(ls test/architecture-*.test.ts) test/legacy-finance-removal.test.ts test/prisma-r2-manifest.test.ts 2>&1 | grep -E "^(✖|ℹ (tests|pass|fail|skipped) )" ; exit ${PIPESTATUS[0]}
+✖ R12B CLI is bounded to --check and hides diagnostics by default (21693.9558ms)
+ℹ tests 765
+ℹ pass 737
+ℹ fail 1
+ℹ skipped 27
+✖ failing tests:
+✖ R12B CLI is bounded to --check and hides diagnostics by default (21693.9558ms)
+=== exit 1

@@ -1,0 +1,68 @@
+المهمة 12أ، القسم الثاني (المواصفة والتصميم المتبقي وخرائط المصير). كل أمر شُغّل في 2026-11-30 من Git Bash بعد
+`cd /d/ && cd /d/projects/aarast`، على فرع phase/audit-remediation-2026-11-29 الذي كود منتجه مطابق لـ05b3ca83c.
+لم يُعدَّل أي ملف منتج. لم يُنشأ worktree. لم يُشغَّل flutter ولا رحلة ولا محاكٍ.
+
+A  بوابة المعمارية للخادم (12 خطوة):
+   cd backend && npm run architecture
+   النتيجة: exit 0. أسطرها: published migrations pinned=156 modified=0؛ no dependency violations found (714 modules, 3229 dependencies);
+   ownership check passed (0 records)؛ ports forwardRef=0 globals=0 cycles=0؛ R3 contexts=13 illegal=0؛ R4 tests 13 pass 13؛
+   R5 moves=44؛ R6 concrete-imports=0 transport-consumers=15؛ R7 source=0 target=18 ownership=0/0؛ R8 globals=0 Prisma=27 ownership=0/0؛
+   R12A وR12B وR12C stage=strict (closed) dependency=0 ownership=0/0.
+
+S  توليد الوثائق:
+   node scripts/docs-sync.mjs --check
+   النتيجة: OK — drift=0 errors=0 (check mode)، exit 0.
+
+V  فحص الوثائق:
+   node scripts/docs-verify.mjs
+   النتيجة: DRIFT — errors=4 warnings=10، exit 1. الأخطاء الأربعة في docs/closure/ (ملفات المرحلة صفر غير المحفوظة، حالة مؤقتة).
+
+P  ستة ملفات اختبار (المخطط والملكية والمنافذ):
+   cd backend && node --test -r ts-node/register test/prisma-dmmf-fingerprint.test.ts test/prisma-schema-files.test.ts
+     test/prisma-r2-manifest.test.ts test/architecture-r2-schema-layout.test.ts test/architecture-ownership.test.ts test/architecture-ports.test.ts
+   النتيجة: tests 117، pass 117، fail 0، exit 0.
+
+M  الجوال (حدود فقط، بلا flutter):
+   node scripts/check-mobile-boundaries.mjs --strict
+   النتيجة: strict R9 mobile boundary check passed (legal=278).
+
+W  لوحة الإدارة:
+   cd admin-web && node scripts/admin-boundaries.mjs --strict
+   النتيجة: Admin boundary scan passed (strict: api=0, auth=0, components=0, pages=0).
+   cd admin-web && npm test
+   النتيجة: Test Files 38 passed (38)، Tests 304 passed (304)، exit 0.
+
+K  أربعة ملفات اختبار سوق المزودين:
+   cd backend && node --test --test-concurrency=1 -r ts-node/register test/quote-offer-review-fixes.test.ts
+     test/provider-lifecycle-review-fixes.test.ts test/provider-portfolio.test.ts test/bookings-service.test.ts
+   النتيجة: tests 56، pass 56، fail 0، exit 0.
+
+O  فحص الملكية التقريبي (قراءة فقط): node docs/closure/evidence/spec-fate-maps/own-scan.cjs backend
+   النتيجة: كل وصول مفوّضات Prisma داخل infrastructure/ المالك: backoffice 2، catalog 62، collaboration 71، finance 121، guests 46،
+   identity 172، marketplace 331، media 20، messaging 48، notifications 60، planning 34، tasks 39، وplatform 28 داخل platform/ نفسها.
+   صفر وصول أجنبي. ولا وصول خارج infrastructure/ في أي وحدة.
+
+R  سجل الملكية مقابل جدول المواصفة (قراءة): node -e يقرأ backend/architecture/ownership-registry.json ويقارنه بقائمة نماذج المواصفة
+   (السطور 202-214) ← كل نموذج للمواصفة عند مالكه، ولا واحد منها عند غيره؛ 78 نموذجًا في السجل والمخطط.
+
+I  حاقنو PrismaService خارج infrastructure/ وplatform/ (بلا ملفات *.module.ts):
+   node -e (يقرأ git grep -l PrismaService -- src) ← 58 ملفًا: backoffice 8، finance 6، catalog 2، messaging 1، insights 3، guests 2،
+   marketplace 13، collaboration 4، identity 14، notifications 1، tasks 1، planning 3، media 0.
+
+N  أسماء المنافذ: git grep -l <الاسم> -- src (من backend). موجودة: UserReadPort 12، ActivePlanPort 4، PlanReadPort 22، FinancePort 21،
+   ProviderReadPort 16، QuoteReadPort 7، ConversationLifecyclePort 13، CatalogReadPort 13، CatalogAdminPort 3. غائبة (0): SessionAssertPort،
+   InviteOtpPort، SessionRevocationPort، AccountErasurePort، PlanAccessPort، PermissionReadPort، PermissionLockPort، ContributionRecorderPort،
+   ContributorScopePort، TaskReadPort، GuestReadPort، ModerationPort، NotificationWriterPort، MediaVerifyPort، listTasksDueBefore،
+   listSchedulesDueBefore، getPlanMoneySummary، assertLiveSession، revokeUserSessions، purgePlanMoneyNotifications،
+   lockMemberAndAssertPermissions، eraseForUser.
+
+F  خرائط المصير (الجداول في هذا المجلد): أعداد الملفات من git ls-files <مسار> | wc -l، وأعداد الأسطر من wc -l، وبحث الأسماء من git grep.
+   backend.md وprisma.md وmobile.md وadmin.md، وتحقق الأعداد:
+   for f in backend prisma mobile admin; do grep -c '^| [0-9]' $f.md; for s in "نُقل كما قيل" "باقٍ" "غائب" "بغير ما قيل"; do grep -c "| $s |" $f.md; done; done
+   النتيجة: backend 52 صفًا (21 و18 و0 و13)، prisma 6 (3 و0 و0 و3)، mobile 22 (13 و0 و3 و6)، admin 13 (10 و0 و1 و2).
+
+Q  قسمة أسئلة Q: انظر q-split.txt.
+T  مقابلة المصفوفة القديمة: rtm-2026-09-13.md. شمول الدراسة: study-coverage.md.
+
+سجل الأوامر الخام (النتائج الكاملة) نفّذه الوكيل في الجلسة ولم يُحفظ إلا ما في هذا الملف؛ كل أمر هنا قابل لإعادة التشغيل
+وتعيد نتيجته من الشجرة الحالية.

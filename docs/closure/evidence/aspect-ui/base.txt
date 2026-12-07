@@ -1,0 +1,10 @@
+branch of the checkout: phase/audit-remediation-2026-11-29 (product code equals 05b3ca83c)
+product code base (main): 05b3ca83c971e92d7b63d78769df9ad6a2433d62
+production: a3e6fe82d (an ancestor of 05b3ca83c; every mobile file named in fragments/aspect-ui.md is byte-identical in both: git diff --numstat a3e6fe82d 05b3ca83c -- <file> is empty)
+worktree: detached at 05b3ca83c, created by the controller under the session scratchpad (wt-t13e); clean before and after (git status --porcelain empty after the probes were removed)
+flutter: Flutter 3.41.7 (stable), Dart 3.11.5
+node: v24.22.3
+date: 2026-11-30
+probe files (change.patch adds both, they exist only in the throwaway worktree):
+  mobile/test/a11y_guidelines_probe_test.dart   the three framework guidelines on 12 screens (+4 negative controls)
+  mobile/test/route_contracts_probe_test.dart   the app's own answer for every route: screen contract and plan access

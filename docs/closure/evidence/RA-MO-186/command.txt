@@ -1,0 +1,8 @@
+Base: 05b3ca83c971e92d7b63d78769df9ad6a2433d62. Production: a3e6fe82d. Date: 2026-11-30.
+All commands ran in a detached throwaway worktree of the base, under mobile/.
+RA-MO-186 and RA-MO-187 were run together in one file; the same patch and result.txt are in both folders.
+
+[1] probes added to test/features/tasks/task_reminder_push_moment_test.dart (in change.patch): flutter test --no-pub -r expanded test/features/tasks/task_reminder_push_moment_test.dart -> 4 pass on the base (the two original tests and the two probes).
+[2] planted faults (change.patch: the remove-reminder button never shows; the time label says evening after noon): the same command -> the two probes fail.
+[3] the unmodified file on the base -> 2 pass.
+[regen] 2026-11-30, correction round 1: change.patch was a zero-context diff that applied only with git apply --unidiff-zero. In a clean detached worktree at the base it was applied with --unidiff-zero and git diff -U0 was saved; the new change.patch (git diff -U2, blank context lines written as empty lines; -U3 would end the file with an empty line) was applied to a clean base with plain git apply and git diff -U0 was taken again: the two are byte-identical. git apply --check change.patch on the base now passes with no flag. To get only the probes (no planted faults): git apply --include='mobile/test/*' change.patch.

@@ -1,0 +1,11 @@
++ C=05b3ca83c
++ git show 05b3ca83c:docs/archive/RELEASE_AUDIT.md
++ sed -n 1388p
++ grep -o $'\330\247\331\204\330\245\330\261\330\263\330\247\331\204 \330\247\331\204\330\252\331\204\331\202\330\247\330\246\331\212 \331\205\331\206 \330\247\331\204\330\256\330\247\330\257\331\205[^.]*'
+الإرسال التلقائي من الخادم لم يُبنَ:** قرار لرشاد
++ git grep -n 'whatsapp\|wa.me\|sms:' 05b3ca83c -- mobile/lib/core/phone/phone_message_links.dart
+05b3ca83c:mobile/lib/core/phone/phone_message_links.dart:8:/// is missing or its country cannot be told (wa.me needs it).
+05b3ca83c:mobile/lib/core/phone/phone_message_links.dart:13:/// usable number. `sms:<number>?body=` is read by Android and by iOS.
++ git grep -n -i 'task.*whatsapp\|whatsapp.*task\|sendTaskAssigned' 05b3ca83c -- backend/src
++ echo exit=1
+exit=1

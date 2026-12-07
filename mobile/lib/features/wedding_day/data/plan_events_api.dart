@@ -1,3 +1,4 @@
+import '../../../core/maps/map_pin.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/offline/offline_contract.dart';
 import '../../../core/offline/offline_sync_service.dart';
@@ -18,6 +19,7 @@ class PlanEventDraft {
     this.note,
     this.mapUrl,
     this.address,
+    this.pin,
     this.setsPlaceLinks = false,
   });
 
@@ -33,9 +35,12 @@ class PlanEventDraft {
   final String? mapUrl;
   final String? address;
 
+  /// D181: the place picked on the map, sent as its two coordinates.
+  final MapPin? pin;
+
   /// D116: this draft says the map link and the address (the sheet that
-  /// shows them); a draft from elsewhere (the card's venue) leaves them as
-  /// they are instead of clearing them.
+  /// shows them), and D181 the picked place; a draft from elsewhere (the
+  /// card's venue) leaves them as they are instead of clearing them.
   final bool setsPlaceLinks;
 
   Map<String, dynamic> toJson({required bool isMain}) {
@@ -53,7 +58,17 @@ class PlanEventDraft {
       'placeLabel': text(placeLabel),
       'responsibleName': text(responsibleName),
       'note': text(note),
-      if (setsPlaceLinks) ...{'mapUrl': text(mapUrl), 'address': text(address)},
+      if (setsPlaceLinks) ...{
+        'mapUrl': text(mapUrl),
+        'address': text(address),
+        // D181: named only with a pin. A server from before D181 refuses
+        // fields it does not know, so an occasion without one must still be
+        // creatable against it; taking a pin away is said by the edit.
+        if (pin case final pin?) ...{
+          'latitude': pin.latitudeText,
+          'longitude': pin.longitudeText,
+        },
+      },
     };
   }
 }
@@ -138,6 +153,7 @@ class PlanEventsApi {
       note: event.note,
       mapUrl: event.mapUrl,
       address: event.address,
+      pin: event.pin,
       setsPlaceLinks: true,
     ).toJson(isMain: event.isMain);
     final unsent = OfflineWrites.isLocalId(id);
@@ -145,6 +161,18 @@ class PlanEventsApi {
       for (final entry in payload.entries)
         if (unsent || entry.value != held[entry.key]) entry.key: entry.value,
     };
+    // D181: a pin taken away is not in the draft's fields; the edit says
+    // it is gone.
+    if (draft.setsPlaceLinks && draft.pin == null && event.pin != null) {
+      changes['latitude'] = null;
+      changes['longitude'] = null;
+    }
+    // D181: the two coordinates are one place; the server takes both or
+    // neither, so moving the pin along one line still sends the pair.
+    if (changes.containsKey('latitude') || changes.containsKey('longitude')) {
+      changes['latitude'] = payload['latitude'];
+      changes['longitude'] = payload['longitude'];
+    }
     if (!unsent && changes.isEmpty) return event;
     final cached =
         await _reads.cachedItem(OfflineTables.cachedPlanEvents, id) ??

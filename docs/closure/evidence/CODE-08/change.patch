@@ -1,0 +1,12 @@
+diff --git a/backend/src/modules/identity/infrastructure/otp-dispatch-quota.repository.ts b/backend/src/modules/identity/infrastructure/otp-dispatch-quota.repository.ts
+index a764d7cc2..71b092013 100644
+--- a/backend/src/modules/identity/infrastructure/otp-dispatch-quota.repository.ts
++++ b/backend/src/modules/identity/infrastructure/otp-dispatch-quota.repository.ts
+@@ -106,6 +106,6 @@ export function consumeOtpDispatchQuotaAttempt(
+     // Serializable failed them against each other instead: of twenty
+     // sign-ins at one moment, thirteen were told the code could not be sent
+     // (phase2-auth-lifecycle-concurrency smoke).
+-    { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
++    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+   );
+ }

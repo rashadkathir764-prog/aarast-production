@@ -1,0 +1,14 @@
+== now, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/features/wedding_day/plan_events_test.dart
+00:01 +17: All tests passed!
+00:01 +17: All tests passed!
+EXIT 0
+== route (b): fix parent 6816f97f2, tests of fix acb09816e
+$ cd mobile && flutter test --no-pub -r expanded test/features/wedding_day/plan_events_test.dart
+00:01 +11 -1: a plan with no day yet is told where its first is set [E]
+00:01 +12 -1: Some tests failed.
+  The test description was: a plan with no day yet is told where its first is set
+
+00:01 +11 -1: the wedding day opens «أجّل العرس», and the list follows it
+00:01 +12 -1: Some tests failed.
+EXIT 1

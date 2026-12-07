@@ -44,29 +44,32 @@ LocalFinancePlanContext _owner({bool? inside}) => LocalFinancePlanContext(
   budgetIncludesMahr: inside,
 );
 
-GuestOnboardingDraft _draft({bool? inside}) => GuestOnboardingDraft(
-  guestPlanId: _planId,
-  planName: 'عرسنا',
-  createdAt: DateTime.utc(2026, 11, 1),
-  isGuestPlan: true,
-  needsSync: true,
-  selectedPath: GuestOnboardingPath.weddingUser,
-  persona: GuestPersona.groom,
-  governorate: 'صنعاء',
-  city: 'صنعاء',
-  district: null,
-  neighborhood: null,
-  street: null,
-  addressNote: null,
-  weddingDate: appNow().add(const Duration(days: 120)),
-  weddingDateUnknown: false,
-  priorities: const [],
-  currency: 'YER',
-  estimatedBudget: '7000000',
-  selectedCategoryKeys: const [],
-  mahr: const DraftMahr(total: '2000000', settled: '500000'),
-  budgetIncludesMahr: inside,
-);
+GuestOnboardingDraft _draft({bool? inside, bool withMahr = true}) =>
+    GuestOnboardingDraft(
+      guestPlanId: _planId,
+      planName: 'عرسنا',
+      createdAt: DateTime.utc(2026, 11, 1),
+      isGuestPlan: true,
+      needsSync: true,
+      selectedPath: GuestOnboardingPath.weddingUser,
+      persona: GuestPersona.groom,
+      governorate: 'صنعاء',
+      city: 'صنعاء',
+      district: null,
+      neighborhood: null,
+      street: null,
+      addressNote: null,
+      weddingDate: appNow().add(const Duration(days: 120)),
+      weddingDateUnknown: false,
+      priorities: const [],
+      currency: 'YER',
+      estimatedBudget: '7000000',
+      selectedCategoryKeys: const [],
+      mahr: withMahr
+          ? const DraftMahr(total: '2000000', settled: '500000')
+          : null,
+      budgetIncludesMahr: inside,
+    );
 
 Map<String, Object?> _budget(MoneySummary summary) => {
   'includesMahr': summary.budget.includesMahr,
@@ -335,6 +338,44 @@ void main() {
         );
       },
     );
+
+    test('the mahr inside the budget and not agreed yet: over it is not known, '
+        'as the account says (B11, D170)', () async {
+      final offline = await _offline();
+      await offline.database.saveCachedItem(
+        table: OfflineTables.cachedCosts,
+        json: {
+          'id': 'hall',
+          'planId': _planId,
+          'weddingPlanId': _planId,
+          'title': 'القاعة',
+          'totalAmount': '8000000',
+          'paidAmount': '0',
+          'status': 'CONFIRMED',
+        },
+      );
+      final draft = _draft(inside: true, withMahr: false);
+      final summary = LocalGuestDashboardSummary.fromPlan(
+        draft,
+        metrics: await LocalDashboardMetrics.load(
+          database: offline.database,
+          planId: _planId,
+          persona: 'GROOM',
+          draft: draft,
+        ),
+      );
+      final dashboard = summary.toDashboardSummary();
+      // The prep budget is the 7,000,000 less a mahr not agreed yet: the
+      // account sends `prepLeft` null, no verdict and no warning. The phone
+      // read the old `budgetLeft` (7,000,000 less the hall) and said over.
+      expect(dashboard.moneySummary.budgetLeft, isNull);
+      expect(dashboard.budgetLeftForDisplay, isNull);
+      expect(dashboard.moneySummary.overBudget, isNull);
+      expect(
+        dashboard.financialWarnings.map((warning) => warning.type),
+        isNot(contains('BUDGET_EXCEEDED')),
+      );
+    });
   });
 
   group('the models and the writes', () {

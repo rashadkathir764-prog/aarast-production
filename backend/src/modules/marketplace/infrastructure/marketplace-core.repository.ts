@@ -170,12 +170,13 @@ export async function searchActiveProviders(
         select: { title: true, basePrice: true, currency: true, priceUpdatedAt: true, categoryId: true },
       },
       packages: LISTED_PACKAGES,
-      // The card's photo (`cardPhotoUrl`): never one of the women's album,
-      // which only a bride may see (B-16) and a list does not know its reader.
+      // The card's photos (`cardPhotoUrls`, D179-3): never one of the
+      // women's album, which only a bride may see (B-16) and a list does not
+      // know its reader. At most five (CARD_PHOTO_LIMIT).
       portfolioItems: {
         where: { status: PortfolioItemStatus.APPROVED, forWomen: false },
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],
-        take: 1,
+        take: 5,
         select: { imageUrl: true },
       },
       featuredPeriods: activeFeaturedPeriodInclude(now),

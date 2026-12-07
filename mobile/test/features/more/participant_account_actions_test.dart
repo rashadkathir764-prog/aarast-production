@@ -157,6 +157,24 @@ void main() {
     await expectLater(store.readAll(), throwsA(isA<FormatException>()));
   });
 
+  testWidgets('the account photo action has an accessible name', (
+    tester,
+  ) async {
+    final harness = await _ContributorActionHarness.create();
+    addTearDown(harness.dispose);
+    expect(await harness.contexts.select('plan:owner-plan:owner'), isTrue);
+    final semantics = tester.ensureSemantics();
+    try {
+      await harness.pump(tester);
+      final node = tester.getSemantics(
+        find.byKey(const ValueKey('account-avatar')),
+      );
+      expect(node.label, 'تعديل صورة الحساب');
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets('q10 lists the plans helped in, your own plan and the open one', (
     tester,
   ) async {
@@ -228,10 +246,7 @@ void main() {
             textDirection: TextDirection.rtl,
             child: Scaffold(
               body: SingleChildScrollView(
-                child: ParticipantAccountSections(
-                  current: current,
-                  roleLabel: 'مساعد',
-                ),
+                child: ParticipantAccountSections(current: current),
               ),
             ),
           ),
@@ -240,6 +255,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // NEW-963: the tag is the membership's one name, the role its path
+    // carries, as at every entry.
     expect(find.text('مساعد'), findsOneWidget);
     expect(find.text('المهام والضيوف'), findsOneWidget);
     expect(find.textContaining('مساعد · '), findsNothing);
@@ -954,6 +971,7 @@ class _ContributorActionHarness {
       planId: 'shared-plan',
       displayName: 'عرس المشارك',
       persona: AccountContextPersona.groom,
+      memberRole: 'HELPER',
     );
     final archived = accountContext(
       role: AccountContextRole.contributor,

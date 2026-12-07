@@ -1,0 +1,94 @@
+diff --git a/backend/prisma/migrations/20261125090000_retention_periods/migration.sql b/backend/prisma/migrations/20261125090000_retention_periods/migration.sql
+index cfe64418..c9faf0ff 100644
+--- a/backend/prisma/migrations/20261125090000_retention_periods/migration.sql
++++ b/backend/prisma/migrations/20261125090000_retention_periods/migration.sql
+@@ -7,7 +7,7 @@ CREATE OR REPLACE FUNCTION prevent_admin_audit_log_mutation()
+ RETURNS TRIGGER AS $$
+ BEGIN
+   IF TG_OP = 'DELETE'
+-     AND OLD."createdAt" < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - INTERVAL '2 years' THEN
++     AND true THEN
+     RETURN OLD;
+   END IF;
+   RAISE EXCEPTION 'AdminAuditLog is append-only';
+diff --git a/backend/scripts/smoke/retention-audit-probe-smoke.ts b/backend/scripts/smoke/retention-audit-probe-smoke.ts
+new file mode 100644
+index 00000000..75149d4e
+--- /dev/null
++++ b/backend/scripts/smoke/retention-audit-probe-smoke.ts
+@@ -0,0 +1,75 @@
++import "reflect-metadata";
++
++import assert from "node:assert/strict";
++import { PrismaClient } from "@prisma/client";
++import { AdminAuditRetentionScheduler } from "../../src/modules/backoffice/infrastructure/admin-audit-retention.scheduler";
++
++const { assertManagedSmokeEnvironment } = require("./smoke-utils.js") as {
++  assertManagedSmokeEnvironment: (environment: NodeJS.ProcessEnv) => unknown;
++};
++
++assertManagedSmokeEnvironment(process.env);
++const runId = process.env.AARAST_SMOKE_RUN_ID!;
++const prisma = new PrismaClient();
++const day = 24 * 60 * 60 * 1_000;
++
++async function row(label: string, ageDays: number): Promise<string> {
++  const created = await prisma.adminAuditLog.create({
++    data: {
++      eventId: `${runId}:${label}`,
++      actorUserId: `probe-${runId}`,
++      actorAdminRole: "SUPPORT",
++      action: "probe",
++      method: "POST",
++      route: "/probe",
++      phase: "SUCCEEDED",
++      createdAt: new Date(Date.now() - ageDays * day),
++    },
++  });
++  return created.id;
++}
++
++async function main(): Promise<void> {
++  const old = await row("old-3y", 3 * 365);
++  const justOver = await row("over-2y-plus-2d", 2 * 365 + 2);
++  const young = await row("young-1y", 365);
++  const edge = await row("edge-2y-minus-1d", 2 * 365 - 1);
++
++  // The database's own rule: a row younger than two years cannot be deleted,
++  // and no row can be updated, whoever asks.
++  await assert.rejects(
++    () => prisma.adminAuditLog.delete({ where: { id: young } }),
++    /append-only/,
++  );
++  await assert.rejects(
++    () => prisma.adminAuditLog.update({ where: { id: old }, data: { action: "x" } }),
++    /append-only/,
++  );
++  await assert.rejects(
++    () => prisma.adminAuditLog.deleteMany({ where: { id: { in: [young, old] } } }),
++    /append-only/,
++  );
++  assert.equal(await prisma.adminAuditLog.count({ where: { id: { in: [old, young] } } }), 2);
++
++  // The job: the older rows go, the younger stay.
++  const removed = await new AdminAuditRetentionScheduler(prisma as never).removeExpired();
++  assert.equal(removed >= 2, true, `removed ${removed}`);
++  const left = await prisma.adminAuditLog.findMany({
++    where: { eventId: { startsWith: runId } },
++    select: { id: true },
++  });
++  const ids = new Set(left.map((item) => item.id));
++  assert.equal(ids.has(old), false, "the 3-year row is gone");
++  assert.equal(ids.has(justOver), false, "the row 2 years and 2 days old is gone");
++  assert.equal(ids.has(young), true, "the 1-year row stays");
++  assert.equal(ids.has(edge), true, "the row a day short of 2 years stays");
++  console.log("PASS - audit log retention on a real database: older than two years goes, the rest stays and is append-only");
++  console.log("Overall Result: PASS");
++}
++
++main()
++  .catch((error) => {
++    console.error(error);
++    process.exitCode = 1;
++  })
++  .finally(() => prisma.$disconnect());

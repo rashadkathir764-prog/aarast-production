@@ -1,0 +1,10 @@
+date: 2026-11-30, base 05b3ca83c
+fault: a partner made a non-partner who keeps the provider right is revoked from no conversation (sharing.service.ts:1338 revokedConversationIds = []), the behaviour before f3de39a3d
+== with the planted fault
+test/sharing-membership-journey.test.ts exit=1 tests 14 pass 13 fail 1
+  failed: ✖ SEC-05: a partner made a helper who still manages providers leaves the live rooms of the plan's other conversations
+test/messaging-participation-port.test.ts exit=0 tests 8 pass 8 fail 0
+== fault reverted (the base), same worktree
+test/sharing-membership-journey.test.ts exit=0 tests 14 pass 14 fail 0
+test/messaging-participation-port.test.ts exit=0 tests 8 pass 8 fail 0
+worktree changed files after revert: 0

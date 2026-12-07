@@ -563,14 +563,14 @@ rewrite as permission to restore a removed live model.
 | `AssistantUsageDay` | 8 | `userId`, `updatedAt` |
 | `AssistantAnswerReport` | 10 | `id`, `answerId`, `reporterUserId`, `resolvedAt`, `createdAt` |
 | `WeddingPlan` | 38 | `id`, `ownerUserId`, `onboardingCompletedAt`, `importMigrationId`, `deletionRequestedAt`, `createdAt`, `updatedAt` |
-| `PlanEvent` | 18 | `id`, `weddingPlanId`, `createdAt`, `updatedAt` |
+| `PlanEvent` | 20 | `id`, `weddingPlanId`, `createdAt`, `updatedAt` |
 | `ErasedPlan` | 2 | `weddingPlanId`, `erasedAt` |
 | `BudgetCategory` | 14 | `id`, `weddingPlanId`, `createdAt`, `updatedAt` |
-| `WeddingCost` | 30 | `id`, `weddingPlanId`, `budgetCategoryId`, `providerId`, `quoteOfferId`, `privateToUserId`, `bookingFellThroughAt`, `createdAt` |
-| `CostPayment` | 17 | `id`, `weddingCostId`, `paidAt`, `paymentScheduleId`, `lowersScheduleId`, `reversalOfId`, `createdAt` |
+| `WeddingCost` | 32 | `id`, `weddingPlanId`, `budgetCategoryId`, `providerId`, `quoteOfferId`, `privateToUserId`, `bookingFellThroughAt`, `createdAt` |
+| `CostPayment` | 20 | `id`, `weddingCostId`, `paidAt`, `paymentScheduleId`, `lowersScheduleId`, `reversalOfId`, `viaOwnerSourceId`, `duplicateCheckedAt` |
 | `CostReceipt` | 11 | `id`, `weddingCostId`, `costPaymentId`, `uploadedByUserId`, `createdAt` |
 | `PaymentSchedule` | 16 | `id`, `weddingCostId`, `paidAt`, `cancelledByPaidInFullAt`, `remindAt`, `createdAt`, `updatedAt` |
-| `FundingSource` | 15 | `id`, `weddingPlanId`, `receivedAt`, `expectedAt`, `createdAt`, `updatedAt` |
+| `FundingSource` | 16 | `id`, `weddingPlanId`, `receivedAt`, `expectedAt`, `createdAt`, `updatedAt` |
 | `LoanRepayment` | 10 | `id`, `fundingSourceId`, `paidAt`, `createdAt`, `updatedAt` |
 | `WeddingTask` | 27 | `id`, `weddingPlanId`, `assigneeUserId`, `reminderAt`, `privateToUserId`, `linkedBudgetCategoryId`, `linkedCostId`, `linkedScheduleId` |
 | `WeddingTaskChecklistItem` | 8 | `id`, `taskId`, `createdAt`, `updatedAt` |
@@ -597,7 +597,7 @@ rewrite as permission to restore a removed live model.
 | `ReferenceCatalogItem` | 9 | `id`, `catalogId`, `createdAt`, `updatedAt` |
 | `ReferenceCatalogItemRevision` | 19 | `id`, `itemId`, `createdAt` |
 | `ProviderCategory` | 13 | `id`, `createdAt`, `updatedAt` |
-| `Provider` | 57 | `id`, `userId`, `cityId`, `primaryCategoryId`, `reviewedAt`, `reviewedById`, `resubmittedAt`, `reopenedAt` |
+| `Provider` | 60 | `id`, `userId`, `cityId`, `primaryCategoryId`, `reviewedAt`, `reviewedById`, `resubmittedAt`, `reopenedAt` |
 | `ProviderService` | 19 | `id`, `providerId`, `categoryId`, `priceUpdatedAt`, `cityId`, `createdAt`, `updatedAt` |
 | `ProviderServiceImage` | 7 | `id`, `serviceId`, `createdAt` |
 | `ProviderPackage` | 13 | `id`, `providerId`, `serviceId`, `createdAt`, `updatedAt` |
@@ -618,6 +618,9 @@ rewrite as permission to restore a removed live model.
 | `PortfolioItem` | 16 | `id`, `providerId`, `reviewedAt`, `reviewedById`, `createdAt`, `updatedAt` |
 | `ReviewReport` | 9 | `id`, `reviewId`, `reporterUserId`, `resolvedAt`, `createdAt`, `updatedAt` |
 | `ProviderProfileChange` | 15 | `id`, `providerId`, `cityId`, `primaryCategoryId`, `decidedAt`, `decidedById`, `createdAt`, `updatedAt` |
+| `ProviderOwnBooking` | 17 | `id`, `providerId`, `cancelledAt`, `createdAt`, `updatedAt` |
+| `ProviderOwnPayment` | 10 | `id`, `bookingId`, `providerId`, `deletedAt`, `createdAt` |
+| `ProviderReceiptProfile` | 9 | `providerId`, `updatedAt` |
 | `Conversation` | 27 | `id`, `weddingPlanId`, `accountRequesterUserId`, `providerId`, `createdByUserId`, `helperUserId`, `lastActivityAt`, `closedAt` |
 | `ConversationParticipant` | 11 | `id`, `conversationId`, `userId`, `joinedAt`, `revokedAt`, `lastReadAt`, `mutedAt`, `createdAt` |
 | `ConversationEvent` | 14 | `id`, `conversationId`, `quoteRequestId`, `quoteOfferId`, `actorUserId`, `occurredAt`, `createdAt` |
@@ -625,5 +628,5 @@ rewrite as permission to restore a removed live model.
 | `ChatAttachment` | 7 | `id`, `messageId`, `createdAt` |
 | `ConversationReport` | 11 | `id`, `conversationId`, `reporterUserId`, `closedAt`, `createdAt`, `updatedAt` |
 
-Total models: 78
+Total models: 81
 <!-- DOCS-SYNC:END -->

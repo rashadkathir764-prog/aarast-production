@@ -23,7 +23,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import '../../support/app_text_scale.dart';
-import '../../support/facts.dart';
 
 void main() {
   group('one money system cleanup', () {
@@ -98,18 +97,12 @@ void main() {
 
       // D102: what is left first, then the whole picture with the cost and
       // the budget.
-      expect(find.byKey(const ValueKey('money-share-hero')), findsOneWidget);
-      expect(find.byKey(const ValueKey('money-share-figure')), findsOneWidget);
-      // At 2.0 the whole picture is below the fold; it is reached by
-      // scrolling, and the menu is back at the top.
-      // Changed on purpose (Rashad 2026-11-17): the budget box carries the
-      // cost while no item has an estimate.
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('money-whole-budget')),
-        220,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.byKey(const ValueKey('money-whole-budget')), findsOneWidget);
+      // Changed on purpose (D176): the summary's hero is the compact money
+      // hero; «الصورة كاملة» and its budget box are gone (EXPERIENCE §3.1),
+      // the hero carries the budget.
+      expect(find.byKey(const ValueKey('money-summary-hero')), findsOneWidget);
+      expect(find.byKey(const ValueKey('money-hero-figure')), findsOneWidget);
+      expect(find.byKey(const ValueKey('money-whole-budget')), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
       await tester.pumpAndSettle();
@@ -159,8 +152,8 @@ void main() {
         _wrap(_FakeFinanceApi.budgetOnly(), textScale: 1.3),
       );
       await tester.pumpAndSettle();
-      // c01: the costs live under «البنود».
-      await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
+      // c01: the costs live under «البنود», the third section (EXPERIENCE §1).
+      await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
       await tester.pumpAndSettle();
 
       // c02: a budget item with no agreement yet waits at its estimate,
@@ -196,8 +189,8 @@ void main() {
       _setTallView(tester);
       await tester.pumpWidget(_wrap(_FakeFinanceApi.withCosts()));
       await tester.pumpAndSettle();
-      // c01: the costs live under «البنود».
-      await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
+      // c01: the costs live under «البنود», the third section (EXPERIENCE §1).
+      await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
       await tester.pumpAndSettle();
 
       expect(
@@ -244,10 +237,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // D102: a late due is the one loud card, above everything.
-      expect(find.byKey(const ValueKey('money-late-due')), findsOneWidget);
-      expect(find.textContaining('متأخرة'), findsOneWidget);
-      expect(find.byKey(const ValueKey('money-coming-dues')), findsNothing);
+      // Changed on purpose (EXPERIENCE §3.1, B6): a late due is a row's
+      // state at the head of «ادفع قريبًا», not a loud card.
+      expect(find.byKey(const ValueKey('money-late-due')), findsNothing);
+      final late = find.byKey(const ValueKey('money-due-schedule-overdue'));
+      expect(late, findsOneWidget);
+      expect(
+        find.descendant(of: late, matching: find.textContaining('متأخرة منذ')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -274,11 +272,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.byKey(const ValueKey('money-coming-due-schedule-upcoming')),
+        find.byKey(const ValueKey('money-due-schedule-upcoming')),
         findsOneWidget,
       );
-      // D114: the mahr's dates are among them.
-      expect(find.text('الدفعات القادمة'), findsOneWidget);
+      // D114: the mahr's dates are among them. Changed on purpose
+      // (EXPERIENCE §3.1): the list is «ادفع قريبًا».
+      expect(find.text('ادفع قريبًا'), findsOneWidget);
       expect(find.byKey(const ValueKey('money-late-due')), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -307,21 +306,22 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
+      // «الدفعات» is the second section (EXPERIENCE §1).
+      await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
       await tester.pumpAndSettle();
 
       // Changed on purpose (Rashad 2026-11-17): one coming payment, nothing
       // late: no total card saying the summary's figure again.
       expect(find.byKey(const ValueKey('money-due-total')), findsNothing);
       expect(find.text('تكلفة 1'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('money-due-swipe-schedule-upcoming')),
-        findsOneWidget,
-      );
-      // The main action in sight, beside the swipe.
+      // Changed on purpose (EXPERIENCE §2): the whole row is the one
+      // target that opens its payment; no swipe and no separate «سجّل».
+      final row = find.byKey(const ValueKey('money-due-schedule-upcoming'));
+      expect(row, findsOneWidget);
+      expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
       expect(
         find.byKey(const ValueKey('money-due-pay-schedule-upcoming')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(tester.takeException(), isNull);
     });
@@ -349,44 +349,49 @@ void main() {
           _wrap(_FakeFinanceApi.withCosts(dueSchedules: due)),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
+        // «الدفعات» is the second section (EXPERIENCE §1).
+        await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
         await tester.pumpAndSettle();
       }
 
-      await openPayments([schedule('late', -5), schedule('soon', 10)]);
-      expect(
-        find.textContaining(facts('دفعتان · منها متأخر 1,000')),
-        findsOneWidget,
-      );
+      // Changed on purpose (D176, EXPERIENCE §3.2): the hero says what is
+      // late beside what is on him; the late ones are their own group.
+      String heroWords() => tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byKey(const ValueKey('money-payments-hero')),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((text) => text.data ?? text.textSpan?.toPlainText() ?? '')
+          .join(' ');
+      await openPayments([schedule('is-late', -5), schedule('is-soon', 10)]);
+      expect(heroWords(), contains('متأخر 1,000'));
       // The late one in its own section; the coming one under its month.
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('money-due-late')),
-          matching: find.byKey(const ValueKey('money-due-pay-late')),
+          matching: find.byKey(const ValueKey('money-due-is-late')),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('money-due-late')),
-          matching: find.byKey(const ValueKey('money-due-pay-soon')),
+          matching: find.byKey(const ValueKey('money-due-is-soon')),
         ),
         findsNothing,
       );
       expect(find.text('المستحق عليك الحين'), findsNothing);
 
-      await openPayments([schedule('late', -5)]);
-      expect(
-        find.textContaining(facts('دفعة واحدة · منها متأخر 1,000')),
-        findsOneWidget,
-      );
+      await openPayments([schedule('is-late', -5)]);
+      expect(heroWords(), contains('متأخر 1,000'));
 
-      // Changed on purpose (Rashad 2026-11-17): with nothing late, one month
-      // and no payer picked, the total is the summary's figure again; the
-      // month's title says it.
-      await openPayments([schedule('soon', 10)]);
+      // With nothing late, no late group and nothing late in the hero.
+      await openPayments([schedule('is-soon', 10)]);
       expect(find.byKey(const ValueKey('money-due-total')), findsNothing);
       expect(find.byKey(const ValueKey('money-due-late')), findsNothing);
+      expect(heroWords(), isNot(contains('متأخر')));
       expect(tester.takeException(), isNull);
     });
 
@@ -434,14 +439,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Five over-limit items: three shown, the rest one tap away (D102).
-      expect(find.textContaining('فوق المخصص له'), findsNWidgets(3));
-      expect(find.text('الكل (5)'), findsOneWidget);
+      // Changed on purpose (EXPERIENCE §3.1, §3.3): an item over its share
+      // is said on its row in «البنود», not in a summary list with «الكل».
+      expect(find.textContaining('فوق المخصص له'), findsNothing);
+      expect(find.text('الكل (5)'), findsNothing);
       expect(find.textContaining('ثنتين'), findsNothing);
-      // RA-MO-40: «الملخص» says the budget in its own card; the line under
-      // «المال» is for the other tabs. Within the budget, said the same way
-      // to the owner and a participant.
-      expect(find.text('في حدود الميزانية'), findsNothing);
+      // Changed on purpose (D176): every section's hero says the budget, so
+      // the status line under «المال» is gone; nowhere is it said in the
+      // owner's words to a participant.
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey('money-tabs')),
@@ -449,8 +454,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('في حدود الميزانية'), findsOneWidget);
       expect(find.text('في حدود ميزانيتك'), findsNothing);
+      expect(find.text('ميزانية التجهيزات'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -495,10 +500,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // D103: the summary says the day it falls short (the server's).
+      // D103: the summary says it falls short (the server's); D176: the
+      // verdict beside the hero's figure.
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('money-cover')),
+          of: find.byKey(const ValueKey('money-hero-verdict')),
           matching: find.textContaining('ينقصك'),
         ),
         findsOneWidget,
@@ -553,12 +559,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final strip = find.byKey(
-        const ValueKey('money-coming-due-schedule-upcoming'),
-      );
+      final strip = find.byKey(const ValueKey('money-due-schedule-upcoming'));
       // Inside Arabic text the amount is in its plain form.
       final amount = keepCurrencyOnLine(
-        compactMoneyParts(1000, currencyCode: 'YER').plainText,
+        fullMoneyParts(1000, currencyCode: 'YER').plainText,
       );
       Finder amountInStrip() =>
           find.descendant(of: strip, matching: find.textContaining(amount));
@@ -585,14 +589,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // D114: the top card now reads the budget too, so the last section is
-      // built once scrolled to; every section on the way is drawn.
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('money-whole-picture')),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.byKey(const ValueKey('money-whole-picture')), findsOneWidget);
+      // Changed on purpose (EXPERIENCE §3.1): the summary ends with its
+      // lines (none here), not «الصورة كاملة»; every section on the way to
+      // its end is drawn.
+      expect(find.byKey(const ValueKey('money-summary-hero')), findsOneWidget);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -4000));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('money-whole-picture')), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -636,12 +639,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('money-share-hero')), findsNothing);
+      expect(find.byKey(const ValueKey('money-summary-hero')), findsNothing);
 
       expect(await tester.binding.handlePopRoute(), isTrue);
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('money-share-hero')),
+        find.byKey(const ValueKey('money-summary-hero')),
         findsOneWidget,
         reason: 'back on «الملخص», the tab money opened on',
       );

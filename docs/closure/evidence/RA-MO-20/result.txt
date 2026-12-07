@@ -1,0 +1,26 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/core/utils/plan_day_test.dart: 7 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-20-c4d3c9d02:
+    base=6c1e43dd4 fix=c4d3c9d02 src=c4d3c9d02
+    exit=1
+      Compilation failed for testPath=test/core/utils/plan_day_test.dart: test/core/utils/plan_day_test.dart:42:12: Error: Method not found: 'sanaaToday'.
+      Failed to load "test/core/utils/plan_day_test.dart":
+      test/core/utils/plan_day_test.dart:43:12: Error: Method not found: 'daysUntilPlanDay'.
+      test/core/utils/plan_day_test.dart:49:12: Error: Method not found: 'daysUntilPlanDay'.
+      test/core/utils/plan_day_test.dart:51:12: Error: Method not found: 'daysUntilPlanDay'.
+      test/core/utils/plan_day_test.dart:58:7: Error: Method not found: 'daysUntilPlanDay'.
+      test/core/utils/plan_day_test.dart:65:7: Error: Method not found: 'daysUntilPlanDay'.
+    +0 -1: Some tests failed.
+    +0 -1: loading test/core/utils/plan_day_test.dart [E]
+    test/core/utils/plan_day_test.dart:42:12: Error: Method not found: 'sanaaToday'.
+    test/core/utils/plan_day_test.dart:43:12: Error: Method not found: 'daysUntilPlanDay'.
+    test/core/utils/plan_day_test.dart:49:12: Error: Method not found: 'daysUntilPlanDay'.
+[3] نتيجة الطريق (أ): العيب المزروع يُفشل الاختبار، والتراجع يُنجحه:
+    exit=1
+    +4 -1: the days to the wedding count from today in Sana'a [E]
+    +4 -2: a day count is whole days, so no clock change makes one day none [E]
+    +5 -2: Some tests failed.
+    00:00 +5 -2: Some tests failed.
+    after revert dirty=0
+    restore exit=0
+    00:00 +7: All tests passed!

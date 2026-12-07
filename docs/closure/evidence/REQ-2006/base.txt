@@ -1,0 +1,2 @@
+05b3ca83c (detached worktree). Product code on the branch phase/audit-remediation-2026-11-29 at 41b59c127 is
+byte-identical to it: `git diff --stat 05b3ca83c HEAD -- backend mobile admin-web scripts .github deploy` prints nothing.

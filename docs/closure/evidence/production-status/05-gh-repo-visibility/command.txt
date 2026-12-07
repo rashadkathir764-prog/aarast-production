@@ -1,0 +1,5 @@
+# Run 2026-11-29 ~22:38Z to 22:45Z (UTC), Git Bash, read-only GitHub API calls.
+gh repo view [owner]/aarast-production --json visibility,isPrivate,createdAt,pushedAt
+MSYS_NO_PATHCONV=1 gh api repos/[owner]/aarast-production/branches/main --jq '{protected}'
+MSYS_NO_PATHCONV=1 gh api repos/[owner]/aarast-production/branches/main/protection
+MSYS_NO_PATHCONV=1 gh api repos/[owner]/aarast-production/rulesets

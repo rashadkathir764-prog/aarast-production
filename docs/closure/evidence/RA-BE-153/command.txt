@@ -1,0 +1,5 @@
+Date 2026-11-30, code 05b3ca83c, from backend/.
+
+1. node --test -r ts-node/register test/provider-push.test.ts -> result.txt: tests 8, pass 8, fail 0.
+2. Reading only: backend/src/push/push-notification.policy.ts:38 and :83 (QUOTE_REQUEST_EXPIRING and QUOTE_REQUEST_SUBMITTED are push types);
+   no server code sends WhatsApp or SMS to a provider (the only WhatsApp senders are the sign-in code and the participant invitation).

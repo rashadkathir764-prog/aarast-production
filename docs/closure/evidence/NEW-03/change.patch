@@ -1,0 +1,14 @@
+diff --git a/backend/scripts/smoke/booking-smoke.ts b/backend/scripts/smoke/booking-smoke.ts
+index 65bacef..d19ef45 100644
+--- a/backend/scripts/smoke/booking-smoke.ts
++++ b/backend/scripts/smoke/booking-smoke.ts
+@@ -11,6 +11,9 @@ import {
+ } from "@prisma/client";
+ import { BookingsService } from "../../src/marketplace/bookings.service";
+ import { bookingToday } from "../../src/marketplace/booking-policy";
++// NEW-03 planted fault: a refactor renamed a source export the smoke still imports.
++import { bookingTodayRenamedByRefactor } from "../../src/marketplace/booking-policy";
++const plantedSmokeBreak: number = bookingTodayRenamedByRefactor("not a date");
+ import { MarketplaceAdminService } from "../../src/modules/marketplace/internal/marketplace-admin.service";
+ import * as core from "../../src/modules/marketplace/infrastructure/marketplace-core.repository";
+ import * as dashboardStore from "../../src/modules/marketplace/infrastructure/provider-dashboard.repository";

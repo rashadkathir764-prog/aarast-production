@@ -1,0 +1,22 @@
+✔ managed smoke identity names every disposable resource with one run id (1.5211ms)
+✔ Riyadh smoke dates stay on the business day across a UTC date boundary (0.1171ms)
+✔ database guard accepts only the exact disposable smoke database (0.4598ms)
+✔ managed environment binds API, Prisma, MinIO, and Redis to isolated resources (0.869ms)
+✔ resource cleanup guard requires the exact current run resource (0.2144ms)
+✔ managed lifecycle cleans resources in reverse ownership order (0.2681ms)
+✔ managed lifecycle cleans every owned resource after a smoke failure (0.25ms)
+✔ cleanup failures fail the managed run instead of being hidden (0.2003ms)
+✔ only known internal or explicitly managed external scripts are accepted (0.5085ms)
+✔ contributor history upgrade smoke rehearses the legacy-to-target boundary (0.8944ms)
+✔ official mutating smoke and load commands use managed isolation (0.426ms)
+✔ isolation sources contain no permanent database fallback or destructive Prisma command (1.3679ms)
+✔ direct data-writing smoke entrypoints fail closed before creating fixtures (7.2758ms)
+✔ conversation fixture cleanup closes contribution history before deleting memberships (0.613ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 732.6088

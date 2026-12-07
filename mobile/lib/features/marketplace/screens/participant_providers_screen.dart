@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../wedding_plans/wedding_plans_api.dart' show PlanReadViewProvider;
@@ -75,8 +76,10 @@ class _ParticipantProvidersScreenState
               title: 'المزوّدون',
               status: factsLine([
                 if (title.isNotEmpty) title,
-                // B5: one neutral line, alike to him and her.
-                'للاطلاع فقط',
+                // NEW-963: the viewer's one name, the membership's word
+                // for it («تشاهد فقط», «تشاهدين فقط»); «للاطلاع فقط» was a
+                // second name for the same state.
+                aarastText.accountMemberName('viewer', context.gender),
               ]),
             ),
             const SizedBox(height: AarastV3Space.x3),
@@ -84,7 +87,10 @@ class _ParticipantProvidersScreenState
               key: const ValueKey('participant-providers-read-only'),
               text:
                   widget.memoryNote ??
-                  'المواعيد ومن حُجز. الأسعار والعروض عند ${widget.ownerWord}.',
+                  // NEW-967: what is read here is what was booked in the
+                  // app; a booking made outside it lives in the owner's
+                  // money (D52), so the note names where it is.
+                  'مواعيد من حُجز في اعّرست. الأسعار والعروض وما حُجز خارج اعّرست عند ${widget.ownerWord}.',
               icon: LucideIcons.eye,
               color: AarastV3Color.textMuted,
               soft: AarastV3Color.paper,

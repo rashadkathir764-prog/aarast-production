@@ -1,0 +1,5 @@
+date 2026-11-30; base 05b3ca83c; detached worktree wt-probe; fix commit cb11c1ac2
+fault 27: an untyped `apiClient.dio.get('/x')` appended to mobile/lib/features/finance/data/finance_api.costs.dart (change.patch)
+command: flutter test test/core/offline/offline_contract_test.dart   (from mobile/)
+planted result: exit 1, "00:00 +1 -1: Some tests failed."; message: 'finance/data/finance_api.costs.dart: 3 raw API calls, baseline 2; use OfflineReads/OfflineWrites'
+after revert: "00:00 +2: All tests passed!"

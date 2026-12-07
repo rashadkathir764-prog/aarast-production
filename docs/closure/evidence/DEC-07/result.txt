@@ -1,0 +1,5 @@
+date: 2026-11-30, base 05b3ca83c
+UAE/Oman UTC+4, 00:30 local: server now 2026-11-10T20:30:00.000Z, phone today 2026-11-11 -> paidAt 2026-11-11T00:00:00.000Z, end of Sanaa day 2026-11-10T21:00:00.000Z, rejected by (a) as written: true
+Malaysia UTC+8, 02:00 local: server now 2026-11-10T18:00:00.000Z, phone today 2026-11-11 -> paidAt 2026-11-11T00:00:00.000Z, end of Sanaa day 2026-11-10T21:00:00.000Z, rejected by (a) as written: true
+Sanaa UTC+3, 23:59 local: server now 2026-11-10T20:59:00.000Z, phone today 2026-11-10 -> paidAt 2026-11-10T00:00:00.000Z, end of Sanaa day 2026-11-10T21:00:00.000Z, rejected by (a) as written: false
+reading: a phone east of UTC+3 sends its own today, which is tomorrow in Sanaa for up to (offset - 3) hours after its midnight. The phone allows it (payment_entry_form.dart:184), the rule in (a) refuses it with a 4xx, and a queued change then waits until its owner deletes it. A margin of one day (or "not after the end of today in UTC+14") keeps the protection against real future dates without this refusal.

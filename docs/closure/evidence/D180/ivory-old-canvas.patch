@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/core/experience_v3/aarast_v3_foundations.dart b/mobile/lib/core/experience_v3/aarast_v3_foundations.dart
+index 6eb1cc5d2..043908a67 100644
+--- a/mobile/lib/core/experience_v3/aarast_v3_foundations.dart
++++ b/mobile/lib/core/experience_v3/aarast_v3_foundations.dart
+@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
+ abstract final class AarastV3Color {
+   // One very light ivory canvas for the whole app (D180); white cards read
+   // as the content.
+-  static const canvas = Color(0xFFFDFCF8);
++  static const canvas = Color(0xFFFFFEFD);
+   static const paper = Color(0xFFFFFFFF);
+   static const paperQuiet = Color(0xFFFEFDFA);
+   static const ink = Color(0xFF2D1A1E);

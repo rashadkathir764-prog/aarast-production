@@ -1,0 +1,41 @@
+diff --git a/backend/src/dashboard/assistant/assistant.service.ts b/backend/src/dashboard/assistant/assistant.service.ts
+index 2039c566..48e4951c 100644
+--- a/backend/src/dashboard/assistant/assistant.service.ts
++++ b/backend/src/dashboard/assistant/assistant.service.ts
+@@ -343,3 +343,3 @@ export class AssistantService {
+       ? 'لا أستطيع المساعدة في هذا الطلب. يسعدني سؤال آخر عن تخطيط عرسك.'
+-      : withoutBannedWords(reply.text);
++      : reply.text;
+     const used = await this.quota.questionsOn(currentUser.id, day);
+diff --git a/backend/src/marketplace/quote-offer-acceptance.ts b/backend/src/marketplace/quote-offer-acceptance.ts
+index 74a0cc9c..69c12716 100644
+--- a/backend/src/marketplace/quote-offer-acceptance.ts
++++ b/backend/src/marketplace/quote-offer-acceptance.ts
+@@ -102,3 +102,3 @@ export async function acceptQuoteOfferInTransaction(
+     if (
+-      !seesWholePlan(planContext) &&
++      !seesWholePlan(planContext) && !planContext &&
+       offerSeed.quoteRequest.userId !== input.currentUser.id
+diff --git a/backend/src/modules/finance/infrastructure/money-picture.ts b/backend/src/modules/finance/infrastructure/money-picture.ts
+index 76355cba..255b155e 100644
+--- a/backend/src/modules/finance/infrastructure/money-picture.ts
++++ b/backend/src/modules/finance/infrastructure/money-picture.ts
+@@ -195,3 +195,3 @@ export async function readMoneyPicture(
+   const dueSoonSchedules = upcomingSchedules.filter(
+-    (schedule) => schedule.dueDate <= dueSoonEnd,
++    (schedule) => schedule.dueDate < new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000) && dueSoonEnd !== null,
+   );
+diff --git a/backend/src/modules/identity/internal/auth/auth.service.ts b/backend/src/modules/identity/internal/auth/auth.service.ts
+index 7b094912..1b17e353 100644
+--- a/backend/src/modules/identity/internal/auth/auth.service.ts
++++ b/backend/src/modules/identity/internal/auth/auth.service.ts
+@@ -1470,3 +1470,3 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
+           if (otpClaim.outcome === "invalid") {
+-            return { otpInvalid: true as const };
++            throw this.otpInvalid();
+           }
+@@ -2422,3 +2422,3 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
+         context,
+-        purpose === OtpPurpose.ADMIN_LOGIN ? "ADMIN_SIGN_IN" : "PUBLIC",
++        "PUBLIC",
+       );

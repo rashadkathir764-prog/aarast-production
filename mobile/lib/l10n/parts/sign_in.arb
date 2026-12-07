@@ -1,4 +1,40 @@
 {
+  "phoneCountryPick": "دولة الرقم",
+  "@phoneCountryPick": {
+    "description": "D158: the title of the sheet that picks the phone number's country, opened from the «+967» beside the number. Neutral form."
+  },
+  "startupFailureTitle": "لم نتمكن من فتح التطبيق بأمان",
+  "@startupFailureTitle": {
+    "description": "RA-MO-97: the screen shown when the phone's secure store or offline database cannot be opened at start. Neutral form (no reader known yet)."
+  },
+  "startupFailureBody": "لم نحفظ شيئًا بلا حماية. أعد المحاولة، وتأكد أن قفل الشاشة مفعّل في الجوال.",
+  "@startupFailureBody": {
+    "description": "RA-MO-97: under startupFailureTitle. Neutral form."
+  },
+  "startupFailureRetry": "أعد المحاولة",
+  "@startupFailureRetry": {
+    "description": "RA-MO-97: the button that starts the app again."
+  },
+  "startupFailureReset": "ابدأ من جديد على هذا الجوال",
+  "@startupFailureReset": {
+    "description": "RA-MO-97: shown only when the secure store failed: erases what this phone keeps and starts again (the account's data stays on the server)."
+  },
+  "startupFailureResetTitle": "تبدأ من جديد على هذا الجوال؟",
+  "@startupFailureResetTitle": {
+    "description": "RA-MO-97: the confirmation before erasing what this phone keeps. Neutral form."
+  },
+  "startupFailureResetBody": "يُمسح من هذا الجوال ما لم يُرسل بعد، وتدخل بحسابك من جديد. ما في حسابك محفوظ.",
+  "@startupFailureResetBody": {
+    "description": "RA-MO-97: what starting over loses and keeps. Neutral form."
+  },
+  "startupFailureResetConfirm": "ابدأ من جديد",
+  "@startupFailureResetConfirm": {
+    "description": "RA-MO-97: confirms the erase."
+  },
+  "startupFailureResetCancel": "تراجع",
+  "@startupFailureResetCancel": {
+    "description": "RA-MO-97: closes the confirmation without erasing."
+  },
   "signInOr": "أو",
   "@signInOr": {
     "description": "The divider under the phone sign-in (features/auth/widgets/sign_in_alternatives.dart) before the Google and Apple circles and the email link (D139). Read by anyone signing in or saving a plan: a groom, a bride, a relative, a provider."
@@ -369,6 +405,16 @@
       }
     }
   },
+  "otpChannelUnavailable": "{gender, select, female{لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبيه بعد قليل.} other{لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبه بعد قليل.}}",
+  "@otpChannelUnavailable": {
+    "description": "Wherever a WhatsApp code is asked (sign-in, sign-up, password reset, phone change, a sign-in method's proof) when the server's WhatsApp channel is down on its side (OTP_CHANNEL_UNAVAILABLE, D160): nothing was sent or spent. One idea per sentence; it promises nothing about an earlier code, which is not guaranteed. Shown in the screen's existing error line.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
   "accountMethodTaken": "هذه الطريقة مربوطة بحساب آخر في اعّرست، فلا تُربط بهذا الحساب.",
   "@accountMethodTaken": {
     "description": "In «طرق الدخول» when the Google, Apple or email being added belongs to another account (409 ACCOUNT_METHOD_ALREADY_LINKED)."
@@ -638,6 +684,36 @@
       "side": {
         "type": "String",
         "description": "Whose plan is kept: bride, or groom."
+      }
+    }
+  },
+  "signOutOfAccount": "{gender, select, female{اخرجي من حسابك} other{اخرج من حسابك}}",
+  "@signOutOfAccount": {
+    "description": "The way out of the account: the row in «حسابي» (features/more/screens/more_screen.dart) and, for an account already in with no plan and no listing, the bottom button of the door «أهلًا بك» (features/welcome_gateway, NEW-957). Both open the sign-out sheet.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "providerJoiningAfterCode": "بعد الرمز: طلب الانضمام، {steps}.",
+  "@providerJoiningAfterCode": {
+    "description": "The line under the code field (features/auth/screens/otp_screen.dart) when the code opens a provider's sign-up: what follows it (NEW-965).",
+    "placeholders": {
+      "steps": {
+        "type": "String",
+        "description": "providerJoiningStepsCount: «5 خطوات»."
+      }
+    }
+  },
+  "providerJoiningStepsCount": "{count, plural, =1{خطوة واحدة} =2{خطوتان} few{{count} خطوات} many{{count} خطوة} other{{count} خطوة}}",
+  "@providerJoiningStepsCount": {
+    "description": "How many steps the provider's joining application asks (features/provider_portal/provider_joining_steps.dart), read from its own list; said on the sign-up and under the code (NEW-965).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "The application's steps."
       }
     }
   }

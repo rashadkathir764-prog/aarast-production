@@ -3,5 +3,25 @@
   "@accountRecordedNothing": {
     "description": "«حسابي» of a participant, under «اللي سجّلته», when the server counts nothing recorded by them in the open plan. It read «0 شي · تبقى باسمك», a zero promised to be kept.",
     "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
+  "accountMemberName": "{role, select, viewer{{gender, select, female{تشاهدين فقط} other{تشاهد فقط}}} family{من الأهل} helper{{gender, select, female{مساعدة} other{مساعد}}} contributor{{gender, select, female{مساهمة} other{مساهم}}} manager{{gender, select, female{مديرة} other{مدير}}} partner{{gender, select, female{شريكة} other{شريك}}} other{{gender, select, female{مشاركة} other{مشارك}}}}",
+  "@accountMemberName": {
+    "description": "NEW-963: the one name of a participant's membership, as a tag: on the path choice, in «خططك» and in «حسابي». The member's exact role the server keeps; from an older server without it, «مشارك» to whoever changes something in the plan and «تشاهد فقط» to whoever only follows it.",
+    "placeholders": {
+      "role": {"type": "String", "description": "viewer, family, helper, contributor, manager, partner (the groom or the bride), or other (any other member)."},
+      "gender": {"type": "String", "description": "The reader's form in that plan: female or male."}
+    }
+  },
+  "accountMemberYou": "{role, select, viewer{{gender, select, female{أنتِ تشاهدين فقط} other{أنت تشاهد فقط}}} family{{gender, select, female{أنتِ من الأهل} other{أنت من الأهل}}} helper{{gender, select, female{أنتِ مساعدة} other{أنت مساعد}}} contributor{{gender, select, female{أنتِ مساهمة} other{أنت مساهم}}} manager{{gender, select, female{أنتِ مديرة} other{أنت مدير}}} partner{{gender, select, female{أنتِ شريكة} other{أنت شريك}}} other{{gender, select, female{أنتِ مشاركة} other{أنت مشارك}}}}",
+  "@accountMemberYou": {
+    "description": "NEW-963: the same name said to the participant in a sentence: beside the plan's name on their home and its locked tabs, and as the line of the plan in «خططك».",
+    "placeholders": {
+      "role": {"type": "String", "description": "As accountMemberName."},
+      "gender": {"type": "String", "description": "The reader's form in that plan: female or male."}
+    }
+  },
+  "accountEditPhoto": "تعديل صورة الحساب",
+  "@accountEditPhoto": {
+    "description": "Accessible label and tooltip of the account photo edit button in More."
   }
 }

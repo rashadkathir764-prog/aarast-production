@@ -1,0 +1,6 @@
+Scratch copy (git archive 05b3ca83c deploy docs/handover backend/src .github scripts, extracted to a scratch folder), date 2026-11-30:
+1. node --test deploy/aws/release-contract.test.mjs            -> pass 19, fail 0
+2. delete the line "MIN_CLIENT_CONTRACT: ${MIN_CLIENT_CONTRACT:-0}" from the copy of deploy/aws/compose.yml (change.patch)
+   node --test deploy/aws/release-contract.test.mjs            -> pass 18, fail 1
+3. restore the copy; node --test deploy/aws/release-contract.test.mjs -> pass 19, fail 0
+No tracked file changed. A git worktree was refused by the permission system, so a scratch copy was used.

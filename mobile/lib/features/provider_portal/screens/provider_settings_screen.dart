@@ -107,6 +107,16 @@ class _ProviderSettingsScreenState extends State<ProviderSettingsScreen> {
             JourneyList(
               children: [
                 JourneyListRow(
+                  key: const Key('provider-settings-support'),
+                  icon: LucideIcons.lifeBuoy,
+                  color: AarastV3Color.textMuted,
+                  soft: AarastV3Color.line,
+                  title: words.supportTitle,
+                  subtitle: words.supportProviderSettingsSubtitle,
+                  onTap: () =>
+                      context.push(AppRouter.supportFromProviderSettings),
+                ),
+                JourneyListRow(
                   key: const Key('provider-exit-workspace-action'),
                   icon: LucideIcons.repeat,
                   color: AarastV3Color.primary,

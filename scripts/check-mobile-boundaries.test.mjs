@@ -1777,7 +1777,17 @@ const r19ProviderPortalApi = Object.freeze({
 // home reading the finance headline) went with it.
 // +1 (2026-11-28): a provider's page reads the plan's wedding day when it
 // is opened before the directory (wedding plans owner API).
-const r19LegalRecordCount = 278;
+// +2 (NEW-957, 2026-12-05): the door signs an account with no path out
+// through «حسابي»'s one sign-out (more owner API), which reads the account
+// (auth owner API). +2 (NEW-965): the provider's sign-up and code screen
+// count the joining steps from the provider portal owner API.
+// +1 (NEW-962, 2026-12-05): a task's page names the plan's owner to a
+// partner when no one was given the task (account contexts owner API:
+// AccountContext).
+// -2 (NEW-963, 2026-12-05): a membership has one name, from its path
+// (AccountContext.memberName), so the participant's home and its locked
+// tabs no longer read participantRoleTag from the sharing owner API.
+const r19LegalRecordCount = 281;
 const trackedOwnerApiContracts = [
   {
     area: 'features/account_contexts',
@@ -1894,6 +1904,9 @@ const trackedOwnerApiContracts = [
       },
       // G15: the archive sheet reads what is still owed.
       { uri: 'models/wedding_cost.dart', show: ['WeddingCost', 'moneyValue'] },
+      // D176 (B11): the home's money hero is the summary's, from one picture.
+      { uri: 'models/money_summary.dart', show: ['MoneySummary'] },
+      { uri: 'widgets/money_heroes.dart', show: ['moneySummaryHero'] },
       { uri: 'providers/finance_provider.dart', show: ['FinanceProvider'] },
       {
         uri: 'screens/budget_category_details_screen.dart',
@@ -2070,6 +2083,12 @@ const trackedOwnerApiContracts = [
         uri: 'models/provider_board.dart',
         show: ['ProviderBoardRow', 'buildProviderBoard'],
       },
+      // 2026-12-06: the provider application's examples follow the category,
+      // from the same reading of its name that picks the directory's icon.
+      {
+        uri: 'models/provider_service_kind.dart',
+        show: ['providerServiceKind'],
+      },
       {
         uri: 'models/provider_budget_match_intent.dart',
         show: ['ProviderBudgetMatchIntent', 'ProviderQuoteInitialContext'],
@@ -2125,7 +2144,11 @@ const trackedOwnerApiContracts = [
   {
     area: 'features/more',
     path: 'mobile/lib/features/more/more_api.dart',
-    exports: [{ uri: 'screens/more_screen.dart', show: ['MoreScreen'] }],
+    exports: [
+      { uri: 'screens/more_screen.dart', show: ['MoreScreen'] },
+      // NEW-957: the one sign-out, for «حسابي» and the door.
+      { uri: 'widgets/logout_sheet.dart', show: ['confirmSignOut'] },
+    ],
   },
   {
     area: 'features/notifications',
@@ -2204,10 +2227,21 @@ const trackedOwnerApiContracts = [
     area: 'features/provider_portal',
     path: 'mobile/lib/features/provider_portal/provider_portal_api.dart',
     exports: [
+      // NEW-965: the joining steps, counted where the sign-up promises them.
+      {
+        uri: 'provider_joining_steps.dart',
+        show: ['providerJoiningSteps', 'providerJoiningStepsCount'],
+      },
       { uri: 'data/provider_offer_queue.dart', show: ['ProviderOfferQueue'] },
+      // D189: his bookings taken outside Aarast, wired in the session.
+      { uri: 'data/provider_own_bookings.dart', show: ['ProviderOwnBookingsApi'] },
       {
         uri: 'providers/provider_dashboard_provider.dart',
         show: ['ProviderDashboardProvider'],
+      },
+      {
+        uri: 'providers/provider_own_bookings_provider.dart',
+        show: ['ProviderOwnBookingsProvider'],
       },
       {
         uri: 'screens/add_provider_package_screen.dart',
@@ -2307,12 +2341,9 @@ const trackedOwnerApiContracts = [
         // 2026-11-13 (RA-MO-277): +participantOwnRoleWord. «حسابي» said a
         // woman's own role in the third-person masculine («مساعد»); the
         // word said to the reader lives with the other role words.
-        show: [
-          'participantOwnRoleWord',
-          'participantPhone',
-          'participantRoleLabel',
-          'participantRoleTag',
-        ],
+        // NEW-963 (2026-12-05): -participantOwnRoleWord, -participantRoleTag.
+        // A membership has one name, from its path (AccountContext.memberName).
+        show: ['participantPhone', 'participantRoleLabel'],
       },
       {
         uri: 'models/plan_access_permissions.dart',
@@ -2433,6 +2464,12 @@ const trackedOwnerApiContracts = [
     area: 'features/wedding_plans',
     path: 'mobile/lib/features/wedding_plans/wedding_plans_api.dart',
     exports: [
+      // NEW-968: the plan's bookings, whoever asked, for a participant's
+      // directory.
+      {
+        uri: 'data/plan_bookings_lookup.dart',
+        show: ['PlanBookingDay', 'PlanBookingsLookup'],
+      },
       { uri: 'data/wedding_plans_api.dart', show: ['WeddingPlansApi'] },
       {
         uri: 'models/dashboard_summary.dart',
@@ -2668,8 +2705,10 @@ const trackedCollaborationBatchContracts = [
     source: 'mobile/lib/features/marketplace/screens/provider_marketplace_screen.dart',
     target: 'mobile/lib/features/wedding_plans/wedding_plans_api.dart',
     // D60: the board reads the server's «محجوز» from the plan's summary.
+    // NEW-968: a participant's directory reads the plan's own bookings.
     show: [
       'DashboardSummaryProvider',
+      'PlanBookingsLookup',
       'PlanReadBooking',
       'PlanReadViewProvider',
       'WeddingPlansProvider',
@@ -2809,8 +2848,8 @@ const trackedCollaborationBatchContracts = [
     source: 'mobile/lib/features/more/screens/more_screen.dart',
     target: 'mobile/lib/features/sharing/sharing_api.dart',
     // 2026-11-13 (RA-MO-277): the reader's own role word in place of the
-    // third-person label.
-    show: ['participantOwnRoleWord', 'participantPhone'],
+    // third-person label. NEW-963: the tag is the path's one name now.
+    show: ['participantPhone'],
   },
   {
     source: 'mobile/lib/features/more/screens/more_screen.dart',
@@ -2921,7 +2960,7 @@ const trackedCollaborationBatchContracts = [
   {
     source: 'mobile/lib/features/provider_portal/screens/provider_apply_screen.dart',
     target: 'mobile/lib/features/marketplace/marketplace_api.dart',
-    show: ['ProviderMarketplaceProvider'],
+    show: ['ProviderMarketplaceProvider', 'providerServiceKind'],
   },
   {
     source: 'mobile/lib/features/provider_portal/screens/provider_profile_tab.dart',
@@ -3145,10 +3184,12 @@ const trackedPlanningBatchContracts = [
   },
   // RA-MO-207: a participant's missing task asks their rights again, so a
   // task right taken away is said as such, not as a deleted task.
+  // NEW-962: a partner reading a task no one was given names the plan's
+  // owner (AccountContext.planOwnerWord), not him.
   {
     source: 'mobile/lib/features/tasks/screens/task_details_screen.dart',
     target: 'mobile/lib/features/account_contexts/account_contexts_api.dart',
-    show: ['AccountContextController', 'AccountContextRole'],
+    show: ['AccountContext', 'AccountContextController', 'AccountContextRole'],
   },
   {
     source: 'mobile/lib/features/tasks/screens/task_details_screen.dart',
@@ -3203,7 +3244,9 @@ const trackedPlanningBatchContracts = [
   {
     source: 'mobile/lib/features/wedding_plans/screens/my_wedding_plans_screen.dart',
     target: 'mobile/lib/features/account_contexts/account_contexts_api.dart',
-    show: ['AccountContextController', 'AccountContextRole'],
+    // NEW-963: +AccountContext. A plan helped in keeps its path, whose one
+    // name (memberName) «خططك» says as every entry does.
+    show: ['AccountContext', 'AccountContextController', 'AccountContextRole'],
   },
   {
     source: 'mobile/lib/features/wedding_plans/screens/plan_management_screen.dart',
@@ -3312,7 +3355,8 @@ const trackedPlanningBatchContracts = [
     // (mahrOnItsOwnWords) is the money tab's alone.
     source: 'mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart',
     target: 'mobile/lib/features/finance/finance_api.dart',
-    show: ['moneyBudgetCells'],
+    // D176 (B11): and the summary's hero is the home's money card.
+    show: ['MoneySummary', 'moneyBudgetCells', 'moneySummaryHero'],
   },
   {
     source: 'mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart',
@@ -3327,7 +3371,7 @@ const trackedShellEntryBatchContracts = [
   {
     source: 'mobile/lib/features/home/data/dashboard_summary_sources.dart',
     target: 'mobile/lib/features/finance/finance_api.dart',
-    show: ['LocalFinancePlanContext', 'localPlanMoneySummary'],
+    show: ['LocalFinancePlanContext', 'MoneySummary', 'localPlanMoneySummary'],
   },
   {
     source: 'mobile/lib/features/home/data/dashboard_summary_sources.dart',
@@ -3504,7 +3548,7 @@ const trackedShellEntryBatchContracts = [
       'MoneyInputFormatter',
       'formatMoneyInputValue',
       'mahrChoiceOnScreen',
-      'mahrWords',
+      // «mahrWords» left (2026-12-06): the ready line names the currency.
       'moneyStarterPlanItemNames',
       'pickMahrDueDate',
       'revealMahrChoice',
@@ -3514,6 +3558,12 @@ const trackedShellEntryBatchContracts = [
     source: 'mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.dart',
     target: 'mobile/lib/features/marketplace/marketplace_api.dart',
     show: ['MarketplaceApi'],
+  },
+  {
+    source: 'mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.dart',
+    target: 'mobile/lib/features/more/more_api.dart',
+    // NEW-957: an account already in with no path signs out from the door.
+    show: ['confirmSignOut'],
   },
   {
     source: 'mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.dart',
@@ -3815,7 +3865,13 @@ const trackedCompositionRootContracts = [
       },
       {
         target: 'mobile/lib/features/provider_portal/provider_portal_api.dart',
-        show: ['ProviderDashboardProvider', 'ProviderOfferQueue'],
+        // D189: his own bookings' API and state, made in the session.
+        show: [
+          'ProviderDashboardProvider',
+          'ProviderOfferQueue',
+          'ProviderOwnBookingsApi',
+          'ProviderOwnBookingsProvider',
+        ],
       },
       {
         target: 'mobile/lib/features/settings/settings_api.dart',
@@ -4173,9 +4229,18 @@ function assertTrackedPlanningBatch({
   // بالكامل»): a short figure always opens with its digits («1 مليون»، «2
   // مليون»). The word dual «مليونان» read wrong after every preposition
   // («اتفقت على مليونان»); the amounts themselves are unchanged.
+  // Re-pinned (2026-12-05, D173, Rashad: «ممنوع أي مكان يعرض أرقامًا ليست
+  // كاملة»): the short and the sum-safe ways are gone; the one formatter
+  // writes every amount whole (fullMoneyParts, formatFullMoney,
+  // fullMoneyFromText, formatMoneyNumber), and its parts class is MoneyParts.
+  // money_formatters_test proves the whole figures and the legacy fractions.
+  // Re-pinned (2026-12-06, seen on Rashad's phone): directionalText is an
+  // RTL isolate with its digits an LTR isolate, so an amount in Arabic text
+  // reads «100,000 ر.ي», not «ر.ي 100,000»; the figures are unchanged.
+  // notification_line_test proves the order laid out right to left.
   assert.equal(
     createHash('sha256').update(coreFormatterText).digest('hex'),
-    '0ec501c32d7750c65da0d73ebc6b3ef35c72a85bbeb433659026acf171940966',
+    'e972dfc8eec3c0a9c78909094a60d7ca215ac8f1049127c777b83e26706c5223',
     'Planning batch Core money formatter normalized hash mismatch',
   );
   const restoredFinanceFormatterText = coreFormatterText.replace(
@@ -4185,9 +4250,10 @@ function assertTrackedPlanningBatch({
   assert.notEqual(restoredFinanceFormatterText, coreFormatterText);
   assert.equal(
     createHash('sha256').update(restoredFinanceFormatterText).digest('hex'),
-    // Re-pinned with the one above (2026-11-18, 2026-11-26, 2026-11-28): the
-    // same file, read back under its old name.
-    'a8c3ceb94cf681aa19f4c6baa99c9d5e5cea7a71e85cba2afccf9e4c256df9e3',
+    // Re-pinned with the one above (2026-11-18, 2026-11-26, 2026-11-28,
+    // 2026-12-05 D173, 2026-12-06 the RTL amount): the same file, read back
+    // under its old name.
+    '56c181e3b224cff990aeeae27df7d0343b2cfc0919362fc4df7e468a202c9736',
     'Planning batch original Finance money formatter hash mismatch',
   );
 
@@ -4200,8 +4266,9 @@ function assertTrackedPlanningBatch({
     {
       source: 'mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart',
       uri: '../../../../core/utils/money_formatters.dart',
-      // Critique م2 (2026-11-16): figures read together are sum-safe.
-      show: ['compactMoneyParts', 'sumSafeMoneyParts'],
+      // Critique م2 (2026-11-16): figures read together add up; D173
+      // (2026-12-05): each is whole, so the one full way is all it takes.
+      show: ['fullMoneyParts'],
     },
     {
       source: 'mobile/test/features/finance/money_summary_contract_test.dart',
@@ -4240,9 +4307,12 @@ function assertTrackedPlanningBatch({
     repositoryRoot,
     'mobile/test/features/finance/money_summary_contract_test.dart',
   );
+  // Re-pinned (2026-12-05, D173): its money-formatting case now asserts the
+  // whole figures («1,500,000 ر.ي», «-10,500,000 ر.س») instead of the
+  // cancelled short ones; the parsing cases are unchanged.
   assert.equal(
     createHash('sha256').update(financeContractText).digest('hex'),
-    'a5432241e822c42614dfc3496e0361cab127456158576c7795fd4916e4989e66',
+    'c624bf230e7fdbbaf624be5b66fe9a773a6f1a5c5266036335890d6c9036f552',
     'Planning batch Finance contract assertions changed',
   );
 
@@ -4493,7 +4563,7 @@ test('tracked Collaboration batch rejects one unchanged internal import', () => 
   const files = trackedBatchFixture(trackedCollaborationBatchContracts, {
     'mobile/lib/features/provider_portal/screens/provider_apply_screen.dart': [
       "import '../../account_contexts/account_contexts_api.dart' show AccountContextController;",
-      "import '../../marketplace/marketplace_api.dart' show ProviderMarketplaceProvider;",
+      "import '../../marketplace/marketplace_api.dart' show ProviderMarketplaceProvider, providerServiceKind;",
       "import '../../auth/auth_api.dart' show AuthActionGuard, AuthController;",
       "import '../../auth/providers/auth_controller.dart';",
       '',

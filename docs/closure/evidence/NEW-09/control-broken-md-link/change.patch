@@ -1,0 +1,13 @@
+diff --git a/docs/backend/README.md b/docs/backend/README.md
+index 8f47a8e..155cf4e 100644
+--- a/docs/backend/README.md
++++ b/docs/backend/README.md
+@@ -2,6 +2,8 @@
+
+ Snapshot date: 2026-08-31
+
++NEW-09 control: see [the planner notes](./PLANTED_DOES_NOT_EXIST.md).
++
+ The backend is a NestJS + Prisma + PostgreSQL API. It is the source of truth for
+ account-backed wedding plans, financial records, permissions, provider
+ references, quote leads, provider dashboard behavior, admin operations, and

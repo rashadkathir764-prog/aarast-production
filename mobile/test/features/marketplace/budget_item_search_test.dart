@@ -113,6 +113,100 @@ void main() {
     expect(explored, 1);
   });
 
+  // NEW-968 (left by its fix): a participant who manages the providers but
+  // not the money cannot add the wedding's items; the empty board says
+  // where they come from without asking him to add them.
+  testWidgets('an empty board does not ask one without the money to add '
+      'items', (tester) async {
+    final helper = JourneyProfile.of(
+      planPersona: 'GROOM',
+      readerFeminine: false,
+      readerIsOwner: false,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: JourneyProfileScope(
+          profile: helper,
+          child: Scaffold(
+            body: ProviderBoardView(
+              rows: const [],
+              onOpen: (_) {},
+              onSearch: (_) {},
+              canAddItems: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.textContaining('أضف بنود'), findsNothing);
+    expect(
+      find.text(
+        'تظهر هنا خدمات العرس حين تُضاف بنودها في المال (القاعة، الضيافة، التصوير…)، أو ابحث في «الدليل».',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // NEW-968: a helper working on محمد's providers read «خدمات عرسك» and
+  // «أضف بنود عرسك»; the hall is named by the plan («القاعة» in a groom's
+  // plan), not by the reader.
+  testWidgets('NEW-968 the board speaks of the plan\'s wedding to a '
+      'participant', (tester) async {
+    Future<void> pumpBoard(
+      JourneyProfile profile,
+      List<ProviderBoardRow> rows,
+    ) => tester.pumpWidget(
+      MaterialApp(
+        home: JourneyProfileScope(
+          profile: profile,
+          child: Scaffold(
+            body: ProviderBoardView(
+              rows: rows,
+              onOpen: (_) {},
+              onSearch: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    const row = ProviderBoardRow(
+      key: 'hall',
+      title: 'القاعة',
+      stage: 0,
+      detail: 'ما بدأت',
+    );
+    final helper = JourneyProfile.of(
+      planPersona: 'GROOM',
+      readerFeminine: true,
+      readerIsOwner: false,
+    );
+
+    await pumpBoard(helper, const [row]);
+    expect(find.text('خدمات العرس'), findsOneWidget);
+    await pumpBoard(helper, const []);
+    expect(find.text('لا خدمات في الخطة بعد'), findsOneWidget);
+    expect(
+      find.text(
+        'أضيفي بنود العرس في المال (القاعة، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('عرسك'), findsNothing);
+    expect(find.textContaining('خطتك'), findsNothing);
+
+    // The owner's own words stay.
+    await pumpBoard(JourneyProfile.groom, const [row]);
+    expect(find.text('خدمات عرسك'), findsOneWidget);
+    await pumpBoard(JourneyProfile.bride, const []);
+    expect(find.text('لا خدمات في خطتك بعد'), findsOneWidget);
+    expect(
+      find.text(
+        'أضيفي بنود عرسك في المال (الصالة، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».',
+      ),
+      findsOneWidget,
+    );
+  });
+
   test('the row icons are pictures only, for the bride\'s items too', () {
     expect(providerServiceIcon('البخور'), LucideIcons.flame);
     expect(providerServiceIcon('المزينة والنقاشة'), LucideIcons.sparkles);

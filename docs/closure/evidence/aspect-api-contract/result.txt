@@ -1,0 +1,40 @@
+RESULT, aspects 3, 4, 5 (13b), base 05b3ca83c, production a3e6fe82d, 2026-11-30
+
+ASPECT 5, API CONTRACT
+  backend routes extracted ................. 360   (35 controller files)
+  docs/backend/API_CONTRACT.md table ....... 360   own vs doc: no difference either way, no duplicate method+path    (docs-table-compare.txt)
+  client call sites ........................ 359   mobile 255 + admin 82 + hand-added 22 (admin wrapper 11, mobile 4, public site 7)
+  matched (method and path) ................ 358
+  no route ................................. 1     the admin post(...) wrapper line itself (admin-methods.ts:58); its 8 callers are matched through manual-calls.json
+  method mismatch .......................... 0     (0 after hand-fixing 8 extractor artefacts; negative control proves a planted mismatch is reported)
+  method not inferred ...................... 0     (22 decided by reading the code, overrides.json)
+  routes with no caller .................... 29 = 6 not product + 10 in CODE-07 + 13 new (NEW-820)         (unused-routes.txt)
+  route shadowing .......................... 0     (8 param/literal pairs, all in one file with the literal first)   (route-shadowing.txt)
+  mobile request bodies vs DTO ............. 80 literal bodies checked, 80 ok; 68 built by helpers (keys swept, 4 checked by hand)    (bodies-mobile.txt)
+  admin request bodies vs DTO .............. 12 literal bodies ok, 6 empty {} to handlers without a DTO (harmless), 22 typed payloads not checked by script (2 by hand)   (bodies-admin.txt)
+  phone response keys ...................... 1669 reads, 653 distinct, 25 never named by the server: 11 local drafts/queue, 13 fallback aliases, 1 local-only (recentActivity)   (response-keys-mobile.txt)
+  admin type properties .................... 482 scanned, 0 unknown to the server   (response-keys-admin.txt)
+  chat socket (namespace /chat) ............ 8 server events all heard by the phone; 2 phone events have @SubscribeMessage handlers
+  API_CONTRACT.md identifiers .............. 457 camelCase identifiers in backticks, 0 unknown to the code   (doc-identifiers.txt)
+  scripts/docs-sync.mjs --check ............ OK, drift=0 errors=0          (docs-sync.txt)
+  scripts/docs-verify.mjs .................. OK, errors=0 warnings=10 (all warnings are other files' snapshot dates)   (docs-verify.txt)
+  negative control ......................... wrong method, wrong path, extra body key, missing required key: all reported   (negative-control.txt)
+  Not checked: field types and nullability in responses, status codes, error body shapes, live answers (no server was run).
+
+ASPECTS 3 AND 4, ONE SOURCE OF TRUTH AND CONSISTENCY
+  money figures ............................ 8 + 4 derived; server builds all in one place (money-picture.ts); phone recomputes for a local plan and in 21 fold sites   (money-inventory.txt)
+  Arabic strings 14+ chars ................. 5170 distinct; 560 in 2+ files; 109 in 2+ layers   (strings-duplicates.txt, text-inventory.txt)
+  guarded duplicates ....................... guest invitation text, money-plan sections (8), reminder schedule: server-written fixtures read by the phone
+  unguarded duplicates ..................... error text by code (57), starter catalogs (78 of 85/121 shared), assistant kinds (3 copies), count rule (2), phone-local money sections (6)
+  error codes mapped on the phone .......... 57; same text on the server 3; different text confirmed by hand 2   (code-text-parity.txt)
+  starter catalogs ......................... backend 85 literals, mobile 121, common 78   (catalog-drift.txt)
+  dialect words in user-facing literals .... backend 1, admin 0, mobile 0 shown, public site 21 lines in 5 files (same count at a3e6fe82d)   (lang-scan.txt)
+  Not checked: the screens (no Flutter, walks or emulator were run), so what a user sees was not compared; push text was read only in code.
+
+NEW items: NEW-820 .. NEW-827 in docs/closure/fragments/aspect-api-contract.md (8 items).
+Checks before the reply (final run):
+  node docs/closure/tools/registry-check.mjs --sources ............ OK
+  node scripts/docs-verify.mjs ..................................... errors=0
+  registry-check on a copy holding the fragment as registry/aspect-api-contract.md ... OK (the same copy with a planted bad severity fails)
+  gitleaks detect --no-git on the evidence folder and the fragment ... no leaks found
+  trailing spaces and blank last line in the files written ......... none

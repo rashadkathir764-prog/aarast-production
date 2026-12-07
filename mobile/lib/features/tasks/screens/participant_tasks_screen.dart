@@ -11,6 +11,7 @@ import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
+import '../../auth/auth_api.dart' show AuthController;
 import '../../wedding_plans/wedding_plans_api.dart'
     show
         PlanReadAssignee,
@@ -117,10 +118,13 @@ class _ParticipantTasksScreenState extends State<ParticipantTasksScreen> {
     final provider = widget.canManage
         ? context.watch<TaskTimelineProvider>()
         : null;
+    // A partner is sent every task of the plan; «لي» is his own.
+    final userId = context.watch<AuthController?>()?.user?.id;
     final mine = [
       for (final task in provider?.tasks ?? const <WeddingTask>[])
         if (task.weddingPlanId == widget.weddingPlanId &&
-            task.status != 'CANCELLED')
+            task.status != 'CANCELLED' &&
+            task.isParticipantOwnFor(userId))
           task,
     ];
     // Rashad 2026-11-18 («كل المسارات»): the owner's tasks hero here too,
@@ -384,7 +388,8 @@ class _MineRow extends StatelessWidget {
     final late = isTaskLate(task);
     final steps = task.checklist.isEmpty
         ? null
-        : 'الخطوات ${task.checklistDoneCount} من ${task.checklist.length}';
+        // D188: no-break spaces, so a wrapped line never leaves «3» alone.
+        : 'الخطوات ${task.checklistDoneCount} من ${task.checklist.length}';
     final meta = factsLine([taskWhenLabel(task), ?steps]);
     // RA-MO-361: the row's words join the pressable's own node, and the
     // circle stays a button of its own; the row's one label had hidden it.

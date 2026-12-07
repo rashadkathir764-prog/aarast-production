@@ -1,0 +1,13 @@
+date: 2026-11-30, base 05b3ca83c
+fault: the booking request no longer reopens the offer's cancelled agreement (quote-offer-acceptance.ts:413 condition made never true), the behaviour before 0d7826445
+== with the planted fault
+smoke:booking exit=1 passes=11 fails=0
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  from the log: + 'CANCELLED' - 'OPEN', at main (backend/scripts/smoke/booking-smoke.ts:337:12), the check assert.equal(liveAgain[0].status, "OPEN") after decline, cancel, request again and confirm
+  last: }
+  last: ERROR - node.exe exited with 1.
+== the base (no change)
+smoke:booking exit=0 passes=17 fails=0
+  last: PASS - a lowered number keeps the bookings; the database refuses 21
+  last: PASS - a suspension expires the open request, keeps the confirmed ones and tells both (a plan request its owner)
+worktree changed files after revert: 0

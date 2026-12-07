@@ -1,0 +1,29 @@
+✔ Nest resolves the OTP quota clock through an explicit provider token (6.2198ms)
+✔ OTP quota blocks an immediate resend and allows it after 60 seconds (3.593ms)
+✔ the minute between two codes is said as a minute (0.3252ms)
+✔ the hour limit names five codes and the minutes left (0.4844ms)
+✔ the day limit names ten codes and the hours left (0.7213ms)
+✔ Q-5: a stranger using up a number does not close its owner out (0.7102ms)
+✔ Q-5: the number keeps a ceiling across every address (0.8929ms)
+✔ OTP quota hashes every phone and IP subject before persistence (0.2264ms)
+✔ RA-BE-55: one IPv6 network is one sender: rotating addresses inside its /64 does not dodge the address limits (0.9579ms)
+✔ RA-BE-55: an IPv4 address written as IPv6 is the same address (1.0256ms)
+✔ OTP quota enforces the configured global daily safety ceiling (0.3164ms)
+✔ the administration's sign-in codes keep their own day (0.3264ms)
+✔ OTP quota rejects an invalid global ceiling instead of silently disabling it (0.191ms)
+✔ RA-BE-144: one phone behind a shared address spends only its share of it (0.6264ms)
+✔ RA-BE-144: the shared address keeps a ceiling across every phone id (0.755ms)
+✔ RA-BE-140: one phone has its own allowance across numbers and addresses (0.8864ms)
+✔ D139: a mailbox has its day per use, so deletion codes asked for an address never close its sign-in (0.4659ms)
+✔ D139: ten addresses spending their whole day leave the service's mail open for everyone (27.0633ms)
+✔ D139: an administration sign-in request spends no mail of the service until a mail is sent (0.5359ms)
+✔ D139: the service's day of mail refuses once it is spent, for everyone (14.1655ms)
+✔ RA-BE-140: the app-wide daily cap stays 150 by D92, and configurable (0.1229ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1878.3383

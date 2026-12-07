@@ -194,6 +194,8 @@ export class DataExportService {
           totalBudget: plan.estimatedBudget,
           // D114: the export reads the budget as the app shows it.
           budgetIncludesMahr: plan.budgetIncludesMahr,
+          // D174-1: and the money's horizons, by the wedding day.
+          weddingDate: plan.weddingDate,
           scope: null,
           readerUserId: userId,
           fundingVisible: true,

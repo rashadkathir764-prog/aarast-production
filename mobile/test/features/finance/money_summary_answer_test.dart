@@ -6,6 +6,7 @@ import 'package:aarast_mobile/core/offline/offline_tables.dart';
 import 'package:aarast_mobile/core/routing/app_router.dart';
 import 'package:aarast_mobile/core/theme/app_theme.dart';
 import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:aarast_mobile/core/widgets/aarast_pressable.dart';
 import 'package:aarast_mobile/features/finance/data/finance_api.dart';
 import 'package:aarast_mobile/features/finance/data/finance_local_data_source.dart';
 import 'package:aarast_mobile/features/finance/data/funding_api.dart';
@@ -251,23 +252,32 @@ Future<_Screen> _open(
   return _Screen(router);
 }
 
-/// The verdict as the reader gets it: the card's sentence, then what it
-/// rests on, which «كيف حسبناها؟» says (the card no longer repeats it, so
-/// it stays one height: Rashad, 2026-11-17).
-Future<String> _coverText(WidgetTester tester) async {
-  final cover = find.byKey(const ValueKey('money-cover'));
-  expect(cover, findsOneWidget);
-  String textsUnder(Finder parent) => tester
-      .widgetList<Text>(
-        find.descendant(of: parent, matching: find.byType(Text)),
-      )
-      .map((text) => text.data ?? text.textSpan?.toPlainText() ?? '')
-      .join(' ');
-  final card = textsUnder(cover);
-  // The verdict's tag opens «كيف حسبناها؟» (the home's hero, 2026-11-17).
-  tester.widget<JourneyHeroTag>(cover).onTap!();
+const _hero = ValueKey('money-summary-hero');
+
+String _textsUnder(WidgetTester tester, Finder parent) => tester
+    .widgetList<Text>(find.descendant(of: parent, matching: find.byType(Text)))
+    .map((text) => text.data ?? text.textSpan?.toPlainText() ?? '')
+    .join(' ');
+
+/// Opens «كيف حسبناها؟» from the summary's hero (D176: a tap on the hero
+/// opens it; it was the verdict's tag on the old green card).
+Future<void> _openHowCounted(WidgetTester tester) async {
+  await tester.tap(find.byKey(_hero));
   await tester.pumpAndSettle();
-  final sheet = textsUnder(find.byType(JourneySheetBody));
+  expect(find.byType(JourneySheetBody), findsOneWidget);
+}
+
+/// The verdict as the reader gets it: the hero's words, then what it rests
+/// on, which «كيف حسبناها؟» says.
+Future<String> _coverText(WidgetTester tester) async {
+  // The hero is the list's first child: back to the top.
+  await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+  await tester.pumpAndSettle();
+  final hero = find.byKey(_hero);
+  expect(hero, findsOneWidget);
+  final card = _textsUnder(tester, hero);
+  await _openHowCounted(tester);
+  final sheet = _textsUnder(tester, find.byType(JourneySheetBody));
   Navigator.of(tester.element(find.byType(JourneySheetBody))).pop();
   await tester.pumpAndSettle();
   return '$card $sheet';
@@ -360,58 +370,73 @@ void main() {
         final apis = await tester.runAsync(twoDips);
         await _open(tester, apis!);
 
-        // 800,000 hall + 350,000 photographer + 800,000 mahr: 1,950,000, a
-        // half rounded up. The home's hero (2026-11-17): the figure alone,
-        // «مليون ر.ي» beside it.
+        // 800,000 hall + 350,000 photographer + 800,000 mahr: 1,950,000,
+        // whole (D173; it read «2 مليون», a half rounded up). Changed on
+        // purpose (D176, D184 (5)): the compact hero writes the figure with
+        // its «ر.ي» under «عليك حتى العرس»; with no wedding day every date
+        // is before it (D186).
         expect(
           tester
-              .widget<Text>(find.byKey(const ValueKey('money-share-figure')))
+              .widget<Text>(find.byKey(const ValueKey('money-hero-figure')))
               .data,
-          '2',
+          '1,950,000 ر.ي',
         );
         expect(
           find.descendant(
-            of: find.byKey(const ValueKey('money-share-hero')),
-            matching: find.text('مليون ر.ي'),
+            of: find.byKey(_hero),
+            matching: find.text('عليك حتى العرس'),
           ),
           findsOneWidget,
         );
         expect(
-          [
-            tester
-                .widget<Text>(find.byKey(const ValueKey('money-share-figure')))
-                .data,
-            'مليون',
-          ].join(' '),
-          matches(RegExp(r'^2[\s\u00A0]مليون')),
+          find.descendant(
+            of: find.byKey(_hero),
+            matching: find.textContaining('مليون'),
+          ),
+          findsNothing,
+        );
+        // The verdict beside the figure: «ينقصك» with the whole amount.
+        expect(
+          _textsUnder(
+            tester,
+            find.byKey(const ValueKey('money-hero-verdict')),
+          ),
+          contains('ينقصك 1,450,000'),
+        );
+        // MODEL R3: «أول نقص» says that day's amount, not the whole gap.
+        await _scrollTo(tester, find.byKey(const ValueKey('money-line-cash')));
+        expect(
+          _textsUnder(tester, find.byKey(const ValueKey('money-line-cash'))),
+          contains('أول نقص 250,000'),
         );
         final cover = await _coverText(tester);
-        // D103: what is missing is the deepest fall (950,000), the home's
-        // shortfall, said from its first day; never the first day's 150,000.
-        expect(cover, contains('ينقصك 950,000'));
+        // D103: what is missing is the deepest fall, the home's shortfall,
+        // said from its first day; never the first day's own amount.
+        // Changed on purpose (D174-3): from the money in hand alone, the
+        // father's promise apart: 900 → 600 (late) → 100 (day 12) → −250
+        // (the photographer, day 25, the first day short) → −450 → −650 (the
+        // repayments) → −1,450 (the mahr, undated, before the wedding). It
+        // was 950,000 from the loan's day, the promise counted.
+        expect(cover, contains('ينقصك 1,450,000'));
         expect(cover, contains('يبدأ'));
-        expect(cover, contains('(سلفة من خالي)'));
-        // The verdict itself (the card), not the sheet's list of payments.
+        expect(cover, contains('(المصور)'));
+        // The verdict itself (the hero's), not the first day's amount.
         expect(
-          tester
-              .widgetList<Text>(
-                find.descendant(
-                  of: find.byKey(const ValueKey('money-cover')),
-                  matching: find.byType(Text),
-                ),
-              )
-              .map((text) => text.data ?? '')
-              .join(' '),
-          isNot(contains('150,000')),
+          _textsUnder(
+            tester,
+            find.byKey(const ValueKey('money-hero-verdict')),
+          ),
+          isNot(contains('250,000')),
         );
         expect(cover, contains('معك 900,000'));
         expect(cover, contains('800,000'));
-        expect(cover, contains('عليك بدون موعد'));
+        // MONEY_TERMS and the money reference say «بلا موعد» (2026-12-06).
+        expect(cover, contains('عليك بلا موعد'));
         final provider = tester
             .element(find.byType(MoneyOverviewScreen))
             .read<FinanceProvider>();
-        // The home's figure is the same 950,000.
-        expect(moneyValue(provider.summary.funding?.shortfall), 950000);
+        // The home's figure is the same 1,450,000.
+        expect(moneyValue(provider.summary.funding?.shortfall), 1450000);
         expect(tester.takeException(), isNull);
       },
     );
@@ -422,27 +447,30 @@ void main() {
       final apis = await tester.runAsync(twoDips);
       final screen = await _open(tester, apis!);
 
-      final late = find.byKey(const ValueKey('money-late-due'));
+      // Changed on purpose (EXPERIENCE §3.1, BUILD_PLAN B6 «overdue is a row
+      // state»): no loud red card; the late date leads «ادفع قريبًا», its
+      // state a colour, an icon and a word on its row.
+      expect(find.byKey(const ValueKey('money-late-due')), findsNothing);
+      final late = find.byKey(const ValueKey('money-due-s-late'));
       expect(late, findsOneWidget);
       expect(
         find.descendant(of: late, matching: find.textContaining('قاعة الريان')),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('money-late-move')), findsOneWidget);
-      // Above the share: the one loud card.
+      expect(
+        find.descendant(of: late, matching: find.textContaining('متأخرة منذ')),
+        findsOneWidget,
+      );
       expect(
         tester.getTopLeft(late).dy,
         lessThan(
-          tester.getTopLeft(find.byKey(const ValueKey('money-share-hero'))).dy,
+          tester.getTopLeft(find.byKey(const ValueKey('money-due-s-next'))).dy,
         ),
       );
-      // The late date is not repeated among the coming ones.
-      expect(
-        find.byKey(const ValueKey('money-coming-due-s-late')),
-        findsNothing,
-      );
 
-      await tester.tap(find.byKey(const ValueKey('money-late-pay')));
+      // The whole row is the one target (EXPERIENCE §2): it opens the
+      // payment filled with what the date asks.
+      await tester.tap(late);
       await tester.pumpAndSettle();
       expect(
         screen.location,
@@ -456,11 +484,8 @@ void main() {
       final apis = await tester.runAsync(twoDips);
       await _open(tester, apis!);
 
-      // The verdict's tag opens it (the home's hero, 2026-11-17).
-      tester
-          .widget<JourneyHeroTag>(find.byKey(const ValueKey('money-cover')))
-          .onTap!();
-      await tester.pumpAndSettle();
+      // Changed on purpose (D176): the hero itself opens it.
+      await _openHowCounted(tester);
       // His lines on their days, the father's promise among them, and the
       // undated mahr last: 7 steps.
       String step(int index) => tester
@@ -487,89 +512,93 @@ void main() {
     testWidgets('what needs him, apart from paying', (tester) async {
       final apis = await tester.runAsync(twoDips);
       await _open(tester, apis!);
-      await _scrollTo(
-        tester,
-        find.byKey(const ValueKey('money-needs-attention')),
-      );
+      final undated = find.byKey(const ValueKey('money-line-undated-k-mahr'));
+      await _scrollTo(tester, undated);
 
-      // D105, D109: 350,000 agreed for part of the 500,000 estimate, so
-      // 350,000 + (500,000 − 300,000) = 550,000 against 400,000 allocated.
-      expect(find.text('بند «التصوير» فوق المخصص له'), findsOneWidget);
-      expect(find.textContaining('بـ 150,000'), findsOneWidget);
-      // The mahr has no date.
-      expect(find.textContaining('المهر: 800,000'), findsOneWidget);
-      // The hall's 1,200,000 replaces its 1,300,000 estimate (WHOLE): not
-      // over its 1,200,000.
+      // The mahr has no date: its line asks for one.
+      expect(
+        find.descendant(of: undated, matching: find.text('المهر: بلا موعد')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: undated, matching: find.textContaining('800,000')),
+        findsOneWidget,
+      );
+      // Changed on purpose (EXPERIENCE §3.1, §3.3): an item over its
+      // allocation is said on its row in «البنود», not again in the summary.
+      expect(find.text('بند «التصوير» فوق المخصص له'), findsNothing);
       expect(find.textContaining('«القاعة» فوق'), findsNothing);
     });
 
-    // UX critique (m01_overview): the line under the figure rounded («من
-    // 2.4 مليون») what «الصورة كاملة» writes whole on the same screen.
-    testWidgets('«دفعت X من Y» is written sum-safe, never rounded', (
+    // UX critique (m01_overview): a figure rounded («من 2.4 مليون») beside
+    // one written whole. Changed on purpose (D168, D176): «دفعت X من Y» is
+    // gone; the hero's columns are the prep budget's, each whole.
+    testWidgets('the hero\'s columns are written whole, never rounded', (
       tester,
     ) async {
       final apis = await tester.runAsync(twoDips);
       await _open(tester, apis!);
 
-      // 1,200,000 + 350,000 + 800,000 agreed, 400,000 paid.
-      final line = tester
-          .widget<Text>(find.byKey(const ValueKey('money-share-paid')))
-          .data!;
-      expect(line, contains('400,000'));
-      expect(line, contains('2,350,000'));
-      expect(line, isNot(contains('2.4')));
+      // Budget 3,000,000; paid 400,000 on the hall; expected 1,200,000 +
+      // (350,000 + 500,000 − 300,000) = 1,750,000; free 1,250,000. The mahr
+      // is outside the budget (D170).
+      final columns = _textsUnder(
+        tester,
+        find.byKey(const ValueKey('money-hero-columns')),
+      );
+      expect(columns, contains('دُفع 400,000 ر.ي'));
+      expect(columns, contains('متاح منها 1,250,000 ر.ي'));
+      expect(columns, contains('الميزانية 3,000,000 ر.ي'));
+      expect(columns, isNot(contains('مليون')));
+      expect(find.byKey(const ValueKey('money-share-paid')), findsNothing);
     });
 
-    // UX critique: the rows of «يحتاج انتباهك» open where each is settled,
-    // and carry the chevron every row that opens something carries.
+    // UX critique: every summary line that opens something carries the
+    // chevron, in one slot, so the amounts stand on one edge (V11).
     testWidgets('a row that opens something shows it', (tester) async {
       final apis = await tester.runAsync(twoDips);
       await _open(tester, apis!);
-      final box = find.byKey(const ValueKey('money-needs-attention'));
+      final box = find.byKey(const ValueKey('money-summary-lines'));
       await _scrollTo(tester, box);
 
       final rows = find.descendant(
         of: box,
-        matching: find.byType(JourneyListRow),
+        matching: find.byType(AarastPressable),
       );
-      expect(rows, findsWidgets);
-      for (final row in tester.widgetList<JourneyListRow>(rows)) {
-        expect(row.onTap, isNotNull);
-        final end = row.trailing;
-        expect(end, isA<Icon>(), reason: row.title);
-        expect((end! as Icon).icon, LucideIcons.chevronLeft);
-      }
+      final chevrons = find.descendant(
+        of: box,
+        matching: find.byIcon(LucideIcons.chevronLeft),
+      );
+      expect(chevrons, findsWidgets);
+      expect(
+        tester.widgetList(chevrons).length,
+        tester
+            .widgetList<AarastPressable>(rows)
+            .where((row) => row.onTap != null)
+            .length,
+      );
     });
 
-    testWidgets('the whole picture: three figures, never added together', (
+    testWidgets('three figures on their own lines, never added together', (
       tester,
     ) async {
       final apis = await tester.runAsync(twoDips);
       await _open(tester, apis!);
-      final loans = find.byKey(const ValueKey('money-whole-loans'));
+      final loans = find.byKey(const ValueKey('money-line-loans'));
       await _scrollTo(tester, loans);
 
-      // Changed on purpose (Rashad 2026-11-17): all of it is on him, so the
-      // row «المتبقي على الاتفاقات كلها» would be the green card's figure a
-      // second time; it is left out.
+      // Changed on purpose (D168, EXPERIENCE §3.1): «الصورة كاملة» and
+      // «المتبقي على الاتفاقات كلها» are gone; the loans are a line apart
+      // from what is on him (D102).
       expect(find.byKey(const ValueKey('money-whole-left')), findsNothing);
+      expect(find.byKey(const ValueKey('money-whole-picture')), findsNothing);
       expect(
         find.descendant(of: loans, matching: find.textContaining('400,000')),
         findsOneWidget,
       );
-      // Hall 1,200,000 + photo 550,000 + mahr 800,000: 2,550,000, the
-      // expected cost (estimates are in it).
-      final cost = find.byKey(const ValueKey('money-whole-cost'));
-      expect(
-        find.descendant(
-          of: cost,
-          matching: find.textContaining('2.6\u00a0مليون'),
-        ),
-        findsOneWidget,
-      );
 
       // A row opens its tab from the top, not where the summary was.
-      await tester.tap(cost);
+      await tester.tap(loans);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('money-tabs')), findsOneWidget);
       expect(
@@ -584,13 +613,11 @@ void main() {
     testWidgets('the lead is split only when it has two parts', (tester) async {
       final both = await tester.runAsync(twoDips);
       await _open(tester, both!);
-      // Mahr 800,000; hall 800,000 left + photo 350,000: 1,150,000.
-      expect(find.textContaining(facts('للمهر 800,000')), findsOneWidget);
-      // Changed on purpose (critique م2, review 2026-11-23): the parts add
-      // up to the lead, so a part the tenths of a million would round is
-      // written whole; «1.2 مليون» was a rounded part («1.5» and «2» stood
-      // under a lead of «3.4»).
-      expect(find.textContaining(facts('لاتفاقاتك 1,150,000')), findsOneWidget);
+      // Changed on purpose (D176, D184 (5)): the hero is the approved card's
+      // content, and the mahr's and the agreements' parts are not in it; the
+      // mahr is its own row in «البنود».
+      expect(find.textContaining(facts('للمهر 800,000')), findsNothing);
+      expect(find.textContaining(facts('لاتفاقاتك 1,150,000')), findsNothing);
 
       final hallOnly = await tester.runAsync(
         () => _plan(costs: _hallCost, payments: _hallPaid, dates: _hallDates),
@@ -607,13 +634,12 @@ void main() {
     ) async {
       final apis = await tester.runAsync(twoDips);
       await _open(tester, apis!);
-      var loans = find.byKey(const ValueKey('money-whole-loans'));
+      // Changed on purpose (EXPERIENCE §3.1): the loans are the summary's
+      // line «سُلف تردّها», not a row of «الصورة كاملة».
+      var loans = find.byKey(const ValueKey('money-line-loans'));
       await _scrollTo(tester, loans);
       expect(
-        find.descendant(
-          of: loans,
-          matching: find.textContaining('دين عليك، من'),
-        ),
+        find.descendant(of: loans, matching: find.text('سُلف تردّها')),
         findsOneWidget,
       );
 
@@ -627,20 +653,19 @@ void main() {
           readerIsOwner: false,
         ),
       );
-      loans = find.byKey(const ValueKey('money-whole-loans'));
+      loans = find.byKey(const ValueKey('money-line-loans'));
       await _scrollTo(tester, loans);
       expect(
-        find.descendant(
-          of: loans,
-          matching: find.textContaining('دين على العريس، من'),
-        ),
+        find.descendant(of: loans, matching: find.text('سُلف يردّها العريس')),
         findsOneWidget,
       );
     });
 
-    // D103, D105: the verdict «يكفي ... ويبقى» is the money in hand alone;
-    // the estimates' «if» counts the dated promise too, and says so.
-    testWidgets('the estimates\' «if» names the promise it counts', (
+    // D103, D105: the verdict «يكفي ... ويبقى» is the money in hand alone.
+    // Changed on purpose (D174, MODEL R3): so is the estimates' «if» (Z), as
+    // «ينقصك» is; the promise is no part of it (it read «يبقى معك 400,000 إن
+    // وصل أبوي في موعده» and «ينقصك 100,000 حتى إن وصل أبوي»).
+    testWidgets('the estimates\' «if» is the money in hand\'s, as «ينقصك» is', (
       tester,
     ) async {
       // Cash 1,100,000 (1,500,000 − 400,000 paid); 800,000 due on day 12
@@ -687,27 +712,35 @@ void main() {
               ),
             )
             .map((text) => text.data ?? '')
-            .firstWhere((data) => data.contains('إن وصل'));
+            .firstWhere((data) => data.contains('بتقديراتك'));
         Navigator.of(tester.element(find.byType(JourneySheetBody))).pop();
         await tester.pumpAndSettle();
         return line;
       }
 
-      // The photographer at 500,000: 900,000 − 500,000.
+      // The photographer at 500,000: 300,000 − 500,000 by the wedding.
       await _open(tester, (await tester.runAsync(() => plan('500000')))!);
       // The card says «يكفي»; «ويبقى 300,000» is the sentence in «كيف
       // حسبناها؟» (Rashad, 2026-11-17).
       expect(find.text('يكفي'), findsOneWidget);
+      // MODEL R3 (Z): under «يكفي», the summary's own line says it too.
+      final estimates = find.byKey(const ValueKey('money-line-estimates'));
+      await _scrollTo(tester, estimates);
+      expect(
+        _textsUnder(tester, estimates),
+        allOf(contains('ينقصك بالتقديرات'), contains('200,000')),
+      );
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+      await tester.pumpAndSettle();
       var words = await ifLine();
-      expect(words, contains('يبقى معك 400,000'));
-      expect(words, contains('إن وصل أبوي ('));
-      expect(words, contains('في موعده'));
+      expect(words, contains('ينقصك 200,000'));
+      expect(words, isNot(contains('إن وصل')));
 
-      // At 1,000,000: short by 100,000 even with the promise.
-      await _open(tester, (await tester.runAsync(() => plan('1000000')))!);
+      // At 150,000 it fits: 300,000 − 150,000.
+      await _open(tester, (await tester.runAsync(() => plan('150000')))!);
       words = await ifLine();
-      expect(words, contains('ينقصك 100,000'));
-      expect(words, contains('حتى إن وصل أبوي ('));
+      expect(words, contains('يبقى معك 150,000'));
+      expect(words, isNot(contains('إن وصل')));
     });
 
     // RA-BE-115: the money in hand covers everything, so no «ينقصك» is
@@ -776,9 +809,18 @@ void main() {
       await _open(tester, apis!);
 
       final cover = await _coverText(tester);
+      // The hero's verdict, then the sheet's sentence.
+      expect(cover, contains('يكفي إن وصل الموعود'));
       expect(cover, contains('يكفي إن وصل موعود أبوي'));
       expect(cover, contains('بدونه ينقصك 300,000'));
       expect(cover, contains('(قاعة الريان)'));
+      // EXPERIENCE §3.1: the condition is its own line, by name.
+      final pledges = find.byKey(const ValueKey('money-line-pledges'));
+      await _scrollTo(tester, pledges);
+      expect(
+        _textsUnder(tester, pledges),
+        allOf(contains('يكفي مع الموعود'), contains('إن وصل موعود أبوي')),
+      );
     });
 
     testWidgets('covered: what is left after every date', (tester) async {
@@ -795,10 +837,12 @@ void main() {
       final cover = await _coverText(tester);
       // «معك» 1,600,000 (2,000,000 in, 400,000 paid), less 300,000 and
       // 500,000.
-      expect(cover, contains('معك 1.6\u00a0مليون'));
+      expect(cover, contains('معك 1,600,000\u{00a0}ر.ي'));
       expect(cover, contains('يكفي دفعاتك في مواعيدها'));
       expect(cover, contains('ويبقى 800,000'));
-      expect(find.byKey(const ValueKey('money-late-due')), findsOneWidget);
+      expect(cover, contains('يكفي'));
+      // Changed on purpose (EXPERIENCE §3.1): the late date is a row state.
+      expect(find.byKey(const ValueKey('money-due-s-late')), findsOneWidget);
     });
 
     testWidgets('nothing left on him', (tester) async {
@@ -815,8 +859,16 @@ void main() {
       );
       await _open(tester, apis!);
 
+      // D163: «لا شيء عليك» stands in the hero's figure.
+      expect(
+        find.descendant(
+          of: find.byKey(_hero),
+          matching: find.text('لا شيء عليك'),
+        ),
+        findsOneWidget,
+      );
       expect(await _coverText(tester), contains('لا شيء عليك، ومعك 300,000'));
-      expect(find.byKey(const ValueKey('money-late-due')), findsNothing);
+      expect(find.byKey(const ValueKey('money-due-s-late')), findsNothing);
       expect(find.byKey(const ValueKey('money-coming-dues')), findsNothing);
     });
 
@@ -829,19 +881,23 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('journey-tab-0')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('money-cover-unknown')), findsOneWidget);
-      expect(find.byKey(const ValueKey('money-cover')), findsNothing);
+      // No verdict: nothing is on him yet, so the hero claims nothing.
+      expect(find.byKey(const ValueKey('money-hero-verdict')), findsNothing);
       await _scrollTo(tester, find.byKey(const ValueKey('money-first-steps')));
       expect(find.byKey(const ValueKey('money-first-steps')), findsOneWidget);
-      // No source yet: «من وين» is its own page, not a tab.
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+      // Changed on purpose (D176): the old card's «هل يكفي مالك؟» tag is
+      // gone; with no budget the summary's line opens the budget (J4).
+      final noBudget = find.byKey(const ValueKey('money-line-no-budget'));
+      await _scrollTo(tester, noBudget);
+      await tester.tap(noBudget);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('money-cover-unknown')));
-      await tester.pumpAndSettle();
-      expect(screen.location, AppRouter.moneyFunding(_planId));
+      expect(screen.location, AppRouter.moneyBudget(_planId));
     });
 
-    testWidgets('more than three things to see: three, then «الكل»', (
+    // Changed on purpose (EXPERIENCE §3.1 item 4): «يحتاج انتباهك» and its
+    // «الكل» are gone; each line shows when it has something to say, and an
+    // item over its allocation is said in «البنود».
+    testWidgets('each thing to see is its own line', (
       tester,
     ) async {
       // No budget; the father's promise is late; two items over their
@@ -892,37 +948,20 @@ void main() {
         ),
       );
       await _open(tester, apis!);
-      await _scrollTo(
-        tester,
-        find.byKey(const ValueKey('money-needs-attention')),
-      );
+      final box = find.byKey(const ValueKey('money-summary-lines'));
+      await _scrollTo(tester, box);
 
-      final box = find.byKey(const ValueKey('money-needs-attention'));
-      Finder rows() => find.descendant(
-        of: box,
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget.key is ValueKey<String> &&
-              (widget.key! as ValueKey<String>).value.startsWith(
-                'money-attention-',
-              ),
-        ),
-      );
-      expect(rows(), findsNWidgets(3));
-      // The late promise leads.
-      expect(
-        find.byKey(const ValueKey('money-attention-pledge-f-father')),
-        findsOneWidget,
-      );
-      final all = find.descendant(of: box, matching: find.text('الكل (5)'));
-      expect(all, findsOneWidget);
-      await tester.tap(all);
-      await tester.pumpAndSettle();
-      expect(rows(), findsNWidgets(5));
-      expect(
-        find.byKey(const ValueKey('money-attention-no-budget')),
-        findsOneWidget,
-      );
+      for (final key in const [
+        'money-line-pledge-f-father',
+        'money-line-undated-k-mahr',
+        'money-line-no-budget',
+      ]) {
+        final line = find.byKey(ValueKey(key));
+        await _scrollTo(tester, line);
+        expect(line, findsOneWidget, reason: key);
+      }
+      expect(find.textContaining('فوق المخصص له'), findsNothing);
+      expect(find.text('الكل (5)'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -937,14 +976,21 @@ void main() {
       provider.toggleAmountsVisibility();
       await tester.pumpAndSettle();
 
+      // Changed on purpose (EXPERIENCE §4): the mark is «•••••••».
       expect(
         tester
-            .widget<Text>(find.byKey(const ValueKey('money-share-figure')))
+            .widget<Text>(find.byKey(const ValueKey('money-hero-figure')))
             .data,
-        '••••',
+        '•••••••',
       );
       expect(find.textContaining('950,000'), findsNothing);
       expect(find.textContaining('300,000'), findsNothing);
+      expect(find.textContaining('1,450,000'), findsNothing);
+      // Q10, D184 (1): the verdict keeps its word.
+      expect(
+        _textsUnder(tester, find.byKey(const ValueKey('money-hero-verdict'))),
+        contains('ينقصك'),
+      );
     });
 
     // RA-MO-320: every line of the sheet was rounded to a tenth of a million,
@@ -963,10 +1009,7 @@ void main() {
       );
       await _open(tester, apis!);
 
-      tester
-          .widget<JourneyHeroTag>(find.byKey(const ValueKey('money-cover')))
-          .onTap!();
-      await tester.pumpAndSettle();
+      await _openHowCounted(tester);
 
       final sheet = find.byType(JourneySheetBody);
       String textOf(Finder under) => tester

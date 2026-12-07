@@ -1,0 +1,14 @@
+== probe, no fault, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-146 test/features/wedding_plans/owner_dashboard_sharing_refresh_test.dart
+00:00 +1: All tests passed!
+00:00 +1: All tests passed!
+EXIT 0
+== planted fault (the old go in place of push), the probe
+$ cd mobile && flutter test --no-pub -r expanded --plain-name probe RA-MO-146 test/features/wedding_plans/owner_dashboard_sharing_refresh_test.dart
+The following GoError was thrown while handling a gesture:
+Expected: exactly one matching candidate
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type "WeddingPlanDashboardScreen": []>
+00:00 +0 -1: probe RA-MO-146: the home payment opens over the home [E]
+00:00 +0 -1: Some tests failed.
+00:00 +0 -1: Some tests failed.
+EXIT 1

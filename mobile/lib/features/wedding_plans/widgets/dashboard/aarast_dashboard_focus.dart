@@ -3,6 +3,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/experience_v3/aarast_journey_profile.dart';
 import '../../../../core/experience_v3/aarast_v3_content.dart';
+import '../../../../core/l10n/aarast_text.dart';
 import '../../../../core/utils/arabic_count.dart';
 import '../../models/dashboard_summary.dart';
 
@@ -53,6 +54,7 @@ AarastDashboardFocus resolveDashboardFocus(
   JourneyProfile profile = JourneyProfile.groom,
 }) {
   final say = profile.say;
+  final planGender = profile.feminine ? 'female' : 'male';
   final backendItem = summary.importantItems.firstOrNull;
   if (backendItem != null) {
     return AarastDashboardFocus(
@@ -217,20 +219,38 @@ AarastDashboardFocus resolveDashboardFocus(
     );
   }
 
-  if (summary.pendingGuests > 0 && summary.permissions.canManageGuests) {
+  // D116: waited on is who an invitation reached; the guests none reached
+  // are asked to be invited, not to be chased for a reply.
+  final waiting = summary.guestsAwaitingReply;
+  final notInvited = summary.guestsNotInvited;
+  if (waiting == 0 && notInvited > 0 && summary.permissions.canManageGuests) {
+    return AarastDashboardFocus(
+      eyebrow: aarastText.homeFocusNotInvitedEyebrow,
+      title: profile.feminine
+          ? aarastText.homeFocusNotInvitedTitleBride(notInvited)
+          : aarastText.homeFocusNotInvitedTitle(notInvited),
+      reason: aarastText.homeFocusNotInvitedReason(planGender),
+      actionLabel: aarastText.homeFocusOpenGuests(planGender),
+      icon: LucideIcons.send,
+      tone: AarastDashboardFocusTone.attention,
+      target: AarastDashboardFocusTarget.guests,
+    );
+  }
+
+  if (waiting > 0 && summary.permissions.canManageGuests) {
     return AarastDashboardFocus(
       eyebrow: 'بانتظار الرد',
-      title: summary.pendingGuests == 1
+      title: waiting == 1
           ? say('ضيف واحد لم يردّ', 'ضيفة واحدة لم تردّ')
           : say(
-              '${arabicCount(summary.pendingGuests, one: 'ضيف واحد', two: 'ضيفان', few: 'ضيوف', many: 'ضيفًا')} ${summary.pendingGuests == 2 ? 'لم يردّا' : 'لم يردّوا'}',
-              '${arabicCount(summary.pendingGuests, one: 'ضيفة واحدة', two: 'ضيفتان', few: 'ضيفات', many: 'ضيفة')} ${summary.pendingGuests == 2 ? 'لم تردّا' : 'لم يرددن'}',
+              '${arabicCount(waiting, one: 'ضيف واحد', two: 'ضيفان', few: 'ضيوف', many: 'ضيفًا')} ${waiting == 2 ? 'لم يردّا' : 'لم يردّوا'}',
+              '${arabicCount(waiting, one: 'ضيفة واحدة', two: 'ضيفتان', few: 'ضيفات', many: 'ضيفة')} ${waiting == 2 ? 'لم تردّا' : 'لم يرددن'}',
             ),
       reason: say(
         'حدّث ردودهم أولًا بأول ليبقى العدد صحيحًا.',
         'حدّثي ردودهن أولًا بأول ليبقى العدد صحيحًا.',
       ),
-      actionLabel: say('افتح الضيوف', 'افتحي الضيفات'),
+      actionLabel: aarastText.homeFocusOpenGuests(planGender),
       icon: LucideIcons.userCheck,
       tone: AarastDashboardFocusTone.attention,
       target: AarastDashboardFocusTarget.guests,

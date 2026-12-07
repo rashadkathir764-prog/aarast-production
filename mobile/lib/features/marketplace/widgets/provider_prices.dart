@@ -1,5 +1,4 @@
 import '../../../core/l10n/aarast_text.dart';
-import '../../../core/utils/compact_money_figure.dart';
 import '../../../core/utils/currency_label.dart';
 import '../../../core/utils/keep_currency_on_line.dart';
 import '../../../core/utils/money_formatters.dart'
@@ -119,31 +118,13 @@ String? providerPriceRange(
       : providerPriceText(span.min, span.max, span.currency);
 }
 
-/// His page's price line: «من 250,000 ر.ي», the amount whole; null when he
-/// published none.
+/// His price line, on his card and his page alike (D173, D179): «من
+/// 1,800,000 ر.ي», the amount whole; null when he published none.
 String? providerFromPriceFull(ProviderPriceSpan? span) => span == null
     ? null
     : aarastText.providersPriceFrom(
         providerPriceText(span.min, span.min, span.currency),
       );
-
-/// A card's price line (LANGUAGE.md §4.7: short in a summary when nothing
-/// is lost): «من 250 ألفًا», «من 2 مليون», «من 12.5 مليون», else whole
-/// («من 1,850,000 ر.ي»). The short figure names no currency, so it is the
-/// app's own alone: another one is written whole with its sign («من 15,000
-/// ر.س», not «من 15 ألفًا» among riyal rows). Null when he published none.
-String? providerFromPriceShort(ProviderPriceSpan? span) {
-  if (span == null) return null;
-  final value = span.min;
-  final whole = providerPriceText(value, value, span.currency);
-  final short =
-      currencyCodeFromDisplayInput(span.currency) == defaultCurrencyCode &&
-          value.abs() >= 10000 &&
-          shortensWithoutLoss(value)
-      ? compactMoneyFigure(value, currencyCode: span.currency)
-      : whole;
-  return aarastText.providersPriceFrom(short);
-}
 
 num? _amountOrNull(String? value) =>
     num.tryParse(value?.replaceAll(',', '').trim() ?? '');

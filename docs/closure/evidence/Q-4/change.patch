@@ -1,0 +1,13 @@
+diff --git a/backend/src/money/money-budget.service.ts b/backend/src/money/money-budget.service.ts
+index 5e9da07e..c6d6c6a9 100644
+--- a/backend/src/money/money-budget.service.ts
++++ b/backend/src/money/money-budget.service.ts
+@@ -139,7 +139,7 @@ export class MoneyBudgetService {
+         // permission check above, so the budget read here is the one this
+         // save would replace.
+         if (
+-          dto.expectedBudgetVersion &&
++          false &&
+           dto.expectedBudgetVersion !==
+             budgetVersionOf({
+               totalBudget: context.plan.estimatedBudget?.toString() ?? null,

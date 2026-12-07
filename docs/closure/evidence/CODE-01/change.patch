@@ -1,0 +1,13 @@
+diff --git a/backend/src/notifications/notifications.service.ts b/backend/src/notifications/notifications.service.ts
+index 71d7acf96..42bb1a36c 100644
+--- a/backend/src/notifications/notifications.service.ts
++++ b/backend/src/notifications/notifications.service.ts
+@@ -867,7 +867,7 @@ export class NotificationsService implements NotificationsPort {
+         // budget warnings stop with the wedding.
+         // CODE-01: the five-minute scan starts from the plans with a
+         // «ذكّرني» time due, so with none it locks no account and no plan.
+-        const seedPlans = onlyTaskReminderTimes
++        const seedPlans = onlyTaskReminderTimes && Number.isNaN(0)
+           ? (
+               await this.plans.getPlans(
+                 tx,

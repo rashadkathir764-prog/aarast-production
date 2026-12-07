@@ -1,0 +1,25 @@
+1. rederived-all.txt: 293 pairs (commit x file), 122 commits, 93 files, 2348 changed assertion lines
+2. rederived-behavior.txt: 100 pairs, 47 commits, 68 files, 538 changed assertion lines
+3. audit-list-2026-11-29.txt: 86 pairs, 42 commits, 58 files, 401 lines
+4. common pairs: 86 of 86; only in the audit list: 0; only in the re-derivation: 14; same line count in 80 of 86
+   only in the re-derivation (wider keyword list and test support files):
+     25121ef294ba backend/test/support/owner-ports.ts
+     25362b32554e mobile/test/features/marketplace/phase_b_provider_screens_test.dart
+     25362b32554e mobile/test/features/marketplace/provider_details_view_test.dart
+     25362b32554e mobile/test/features/marketplace/super5_providers_contract_test.dart
+     25362b32554e mobile/test/features/settings/settings_account_gate_test.dart
+     25362b32554e mobile/test/features/settings/user_settings_notification_contract_test.dart
+     25362b32554e mobile/test/features/support/support_screen_test.dart
+     25362b32554e mobile/test/offline/offline_sync_error_handling_test.dart
+     38ced0831875 backend/test/contribution-history-migration.test.ts
+     cf572127a0ed backend/test/dashboard-summary-presenter.test.ts
+     cf572127a0ed backend/test/notification-settings-truth.test.ts
+     e7f4bdd109f9 mobile/test/core/config/release_platform_config_test.dart
+     fd0b28611006 backend/test/support/owner-ports.ts
+     fd197a4d4d96 backend/test/support/isolated-dependency-surface.ts
+   => every one of the audit's 86 edits is found again; 86 is reproducible as a lower bound, and the exact number follows the keyword list (100 with this one).
+5. fd0b28611 (2026-09-17, refactor(marketplace): own only the marketplace tables ...) rewrites the expected scope query of
+   marketplace-my-quote-authorization.test.ts from weddingPlan: { is: ... } joins to weddingPlanId: { in: ownedPlanIds } and
+   weddingPlanId: { in: providerManagingPlanIds }, with new fixtures; the spec calls any such change a stop signal
+   (sources/2026-08-04-modular-monolith-architecture-design.txt:101-102).
+Classification of each edit (justified or not) is a later phase's work (P-TEST, decision q-3) and was not done here.

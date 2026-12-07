@@ -1,0 +1,7 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's)
+fault: a partner made a non-partner who keeps the provider right is revoked from no conversation (sharing.service.ts:1338 revokedConversationIds = []), the behaviour before f3de39a3d
+apply: the change in change.patch, then from backend/, one file at a time:
+node --test -r ts-node/register test/sharing-membership-journey.test.ts
+node --test -r ts-node/register test/messaging-participation-port.test.ts
+then: git checkout -- <the changed files> (revert) and the same commands again
+runner: plant.sh (scratchpad), which writes this folder; logs kept in the scratchpad

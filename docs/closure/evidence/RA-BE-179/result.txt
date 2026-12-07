@@ -1,0 +1,19 @@
+✔ Q-45: the owner deletes a plan; it waits 30 days, closed to its members (1.4679ms)
+✔ Q-45: an archived plan can be deleted too, and only by its owner (0.4525ms)
+✔ Q-45: a plan waiting out its deletion is read-only and closed to its members (0.3018ms)
+✔ Q-45: the 30 days are real: a plan taken back is as it was and never erased (0.63ms)
+✔ Q-45: after 30 days the plan is erased with everything in it, and nothing of the owner's account (0.7291ms)
+[32m[Nest] 37580  - [39m11/30/2026, 2:02:48 PM [32m    LOG[39m [38;5;3m[OutboxCleanupScheduler] [39m[32mRemoved 2 processed or failed outbox event(s)[39m
+✔ RA-BE-179: an invitation never accepted goes 90 days after it expired (0.8587ms)
+✔ RA-BE-179: a notification goes 180 days after it was read; an unread one stays (0.1261ms)
+✔ RA-BE-179: the audit log keeps two years, with a day's margin (0.1179ms)
+✔ RA-BE-179: a failed outbox event goes 30 days after its last attempt (0.7086ms)
+✔ RA-BE-179: chat messages go two years after the conversation's last activity, attachments scheduled first (0.3796ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2396.6836

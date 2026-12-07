@@ -1,0 +1,23 @@
+admin write calls with a literal body checked: 12  ok: 12  empty {} to a handler without a body DTO (harmless): 6  mismatches: 0  skipped: 22
+SKIPPED  admin-web/src/features/catalog/api.ts:240 POST /admin/services -> body is payload, (not a literal), DTO AdminServiceDto
+SKIPPED  admin-web/src/features/catalog/api.ts:247 PATCH /admin/services/:p -> body is payload, (not a literal), DTO AdminServiceDto
+SKIPPED  admin-web/src/features/catalog/api.ts:265 POST /admin/provider-categories -> body is payload, (not a literal), DTO AdminCategoryDto
+SKIPPED  admin-web/src/features/catalog/api.ts:272 PATCH /admin/provider-categories/:p -> body is payload, (not a literal), DTO AdminCategoryDto
+SKIPPED  admin-web/src/features/catalog/api.ts:289 POST /admin/cities -> body is payload, (not a literal), DTO AdminCityDto
+SKIPPED  admin-web/src/features/catalog/api.ts:296 PATCH /admin/cities/:p -> body is payload, (not a literal), DTO AdminCityDto
+SKIPPED  admin-web/src/features/catalog/api.ts:322 POST /admin/reference-catalogs/:p/items -> body is payload }, (not a literal), DTO AdminCatalogItemDto
+SKIPPED  admin-web/src/features/catalog/api.ts:333 PATCH /admin/reference-catalogs/:p/items/:p -> body is payload }, (not a literal), DTO AdminCatalogItemDto
+SKIPPED  admin-web/src/features/catalog/api.ts:344 POST /admin/reference-catalogs/:p/items/:p/publish -> body is revision ? { revision } : {} } (not a literal), DTO PublishCatalogItemDto
+SKIPPED  admin-web/src/features/catalog/api.ts:362 POST /admin/governorates -> body is payload, (not a literal), DTO AdminGovernorateDto
+SKIPPED  admin-web/src/features/catalog/api.ts:372 PATCH /admin/governorates/:p -> body is payload, (not a literal), DTO AdminGovernorateDto
+SKIPPED  admin-web/src/features/catalog/api.ts:394 POST /admin/governorates/:p/districts -> body is payload }, (not a literal), DTO AdminDistrictDto
+SKIPPED  admin-web/src/features/catalog/api.ts:404 PATCH /admin/districts/:p -> body is payload, (not a literal), DTO AdminDistrictDto
+SKIPPED  admin-web/src/features/catalog/api.ts:424 POST /admin/districts/:p/localities -> body is payload }, (not a literal), DTO AdminLocalityDto
+SKIPPED  admin-web/src/features/catalog/api.ts:434 PATCH /admin/localities/:p -> body is payload, (not a literal), DTO AdminLocalityDto
+SKIPPED  admin-web/src/features/moderation/api.ts:141 PATCH /admin/portfolio-items/:p/decision -> body is decision, (not a literal), DTO AdminPortfolioDecisionDto
+SKIPPED  admin-web/src/features/moderation/api.ts:202 PATCH /admin/assistant-reports/:p/resolve -> body is note === undefined ? { status  (not a literal), DTO null
+SKIPPED  admin-web/src/features/moderation/api.ts:213 PATCH /admin/conversation-reports/:p/status -> body is note === undefined ? { status  (not a literal), DTO AdminConversationReportStatusDto
+SKIPPED  admin-web/src/features/providers/api.ts:227 POST /admin/providers -> body is input, (not a literal), DTO AdminListedProviderDto
+SKIPPED  admin-web/src/features/providers/api.ts:400 POST /admin/providers/:p/featured-periods -> body is input, (not a literal), DTO AdminGrantFeaturedPeriodDto
+SKIPPED  admin-web/src/features/providers/api.ts:407 POST /admin/featured-periods/:p/end -> body is note ? { note } : {}, (not a literal), DTO AdminEndFeaturedPeriodDto
+SKIPPED  admin-web/src/features/providers/api.ts:453 PATCH /admin/provider-profile-changes/:p/decision -> body is decision, (not a literal), DTO AdminProfileChangeDecisionDto

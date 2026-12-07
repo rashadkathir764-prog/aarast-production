@@ -1,0 +1,12 @@
+WITH FAULT:
+✖ RA-BE-53: a reminder asks for no more than the agreement still owes (11.0344ms)
+✖ RA-BE-53: «the next payment» in the money picture asks for what is left (2.9482ms)
+ℹ pass 2
+ℹ fail 2
+✖ failing tests:
+✖ RA-BE-53: a reminder asks for no more than the agreement still owes (11.0344ms)
+✖ RA-BE-53: «the next payment» in the money picture asks for what is left (2.9482ms)
+
+REVERTED (worktree status: clean):
+ℹ pass 4
+ℹ fail 0

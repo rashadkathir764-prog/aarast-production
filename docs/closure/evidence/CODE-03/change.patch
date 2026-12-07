@@ -1,0 +1,11 @@
+diff --git a/backend/src/tasks/dto/create-task.dto.ts b/backend/src/tasks/dto/create-task.dto.ts
+index f137efc33..aa0cd471e 100644
+--- a/backend/src/tasks/dto/create-task.dto.ts
++++ b/backend/src/tasks/dto/create-task.dto.ts
+@@ -1,5 +1,6 @@
+ import { WeddingTaskPriority, WeddingTaskStatus } from '@prisma/client';
+ import { IsEnum, IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
++// a harmless comment: no rule changes
+
+ export class CreateTaskDto {
+   @IsString()

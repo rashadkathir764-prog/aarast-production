@@ -2181,15 +2181,24 @@ export class ProviderDashboardService {
     return trimmed || null;
   }
 
+  /**
+   * A pin's coordinate (D181): a decimal inside the Earth's range, ±90 for
+   * the latitude and ±180 for the longitude. Past it, the number check let a
+   * value reach the database (500 stored, 1000 a server error).
+   */
   private optionalSignedDecimal(
     value: string | null | undefined,
-    field: string,
+    field: 'latitude' | 'longitude',
   ): string | null {
     if (value === undefined || value === null) return null;
     const normalized = value.trim();
     if (!normalized) return null;
     if (!/^-?\d+(\.\d+)?$/.test(normalized)) {
       throw new BadRequestException(`${field} must be a valid decimal value`);
+    }
+    const limit = field === 'latitude' ? 90 : 180;
+    if (Math.abs(Number(normalized)) > limit) {
+      throw new BadRequestException(`${field} must be between -${limit} and ${limit}`);
     }
     return normalized;
   }

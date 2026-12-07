@@ -1,0 +1,9 @@
+# DEC-85, independent opinion: who sends the text, the page's own check, and links today's check accepts. Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-85/opinion-command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-85/opinion-result.txt
+C=05b3ca83c
+git grep -n "isAcceptableMapUrl\|isAcceptableEventMapUrl" $C -- backend/src
+git show $C:backend/src/modules/guests/domain/invitation-card.ts | grep -n '' | sed -n '167,175p'
+git show $C:backend/src/modules/planning/domain/plan-event-rules.ts | grep -n '' | sed -n '41,49p'
+git show $C:backend/src/guests/guest-rsvp.service.ts | grep -n '' | sed -n '470,472p'
+git show $C:deploy/public-site/rsvp.js | grep -n '' | sed -n '168,171p'
+node -e 'for (const v of ["https://maps.google.com@evil-site/x", "https://maps.google.com.evil.example/x", "https://www.google.com/url?q=https://evil.example/"]) { const u = new URL(v); console.log(v, "| hostname:", u.hostname, "| path:", u.pathname, "| accepted by the current check:", u.protocol === "https:"); }'

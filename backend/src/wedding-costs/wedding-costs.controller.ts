@@ -13,6 +13,7 @@ import { AuthenticatedUser } from "../modules/identity/public/identity-session.t
 import { CurrentUser } from "../modules/identity/public/current-user.decorator";
 import { JwtAuthGuard } from "../modules/identity/public/jwt-auth.guard";
 import { ExpectedReadDto } from "../shared-kernel/versioning/expected-read.dto";
+import { AnswerSameMoneyDto } from "./dto/answer-same-money.dto";
 import { CreateCostPaymentDto } from "./dto/create-cost-payment.dto";
 import { CreatePaymentScheduleDto } from "./dto/create-payment-schedule.dto";
 import { CreateWeddingCostDto } from "./dto/create-wedding-cost.dto";
@@ -148,6 +149,16 @@ export class CostPaymentsController {
     @Body() dto: ReverseCostPaymentDto,
   ) {
     return this.service.reversePayment(user, id, dto);
+  }
+
+  /** D174-6 (MODEL R8): the owner's «نفس المال أم مال آخر؟». */
+  @Patch(":id/same-money")
+  answerSameMoney(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("id") id: string,
+    @Body() dto: AnswerSameMoneyDto,
+  ) {
+    return this.service.answerSameMoney(user, id, dto);
   }
 }
 

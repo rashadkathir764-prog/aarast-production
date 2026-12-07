@@ -1,0 +1,141 @@
+base=299e9186a (= 0bf13651d^) tests-from=0bf13651d
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/provider-push.test.ts test/push-notifications.test.ts
+✖ a new request splits: the customer's acknowledgement stays in the inbox, the provider's notice pushes (2.9444ms)
+✖ an offer accepted or rejected pushes to the provider, never the customer's side of the same type (0.3996ms)
+✖ the provider's account approved or refused pushes; reviews and the other steps stay in the inbox (0.3652ms)
+✖ the provider's lock screen says what happened with no name, amount or customer (0.2761ms)
+✖ the service queues a phone push for the provider's notice and none for the customer's (2.3008ms)
+✖ push policy is limited to the notification types that wait on a person (4.4507ms)
+✔ an offer and a booking step are pushed with generic copy (0.5418ms)
+✔ runtime fails closed when push is enabled without a Firebase project (1.0344ms)
+✔ push copy remains generic and does not expose notification body data (0.1582ms)
+✔ disabled push delivery performs no database or Firebase work (0.2837ms)
+✔ registering a shared-device FID atomically moves it to the current account (1.3132ms)
+✔ delivery removes permanent invalid installations and retries transient failures (0.7991ms)
+✔ delivery disables push when every registered installation is permanently invalid (0.2524ms)
+✔ ended sessions release the registrations made before them; one made since stays (0.6164ms)
+✔ an overdue task and the wedding day have their own lock-screen words (0.4498ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 9
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2625.0314
+
+✖ failing tests:
+
+test at test\provider-push.test.ts:72:22
+✖ a new request splits: the customer's acknowledgement stays in the inbox, the provider's notice pushes (2.9444ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\provider-push.test.ts:92:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\provider-push.test.ts:78:22
+✖ an offer accepted or rejected pushes to the provider, never the customer's side of the same type (0.3996ms)
+  AssertionError [ERR_ASSERTION]: QUOTE_REQUEST_SUBMITTED/provider
+
+  false !== true
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\provider-push.test.ts:97:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\provider-push.test.ts:95:22
+✖ the provider's account approved or refused pushes; reviews and the other steps stay in the inbox (0.3652ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\provider-push.test.ts:117:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\provider-push.test.ts:113:22
+✖ the provider's lock screen says what happened with no name, amount or customer (0.2761ms)
+  Error: UnsupportedPushNotificationType
+      at pushNotificationCopy (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\push\push-notification.policy.ts:158:13)
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\provider-push.test.ts:146:38)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\provider-push.test.ts:161:22
+✖ the service queues a phone push for the provider's notice and none for the customer's (2.3008ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      'NOTIFICATION_CREATED',
+  -   'PUSH_NOTIFICATION_REQUESTED'
+    ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\provider-push.test.ts:188:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'NOTIFICATION_CREATED' ],
+    expected: [ 'NOTIFICATION_CREATED', 'PUSH_NOTIFICATION_REQUESTED' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\push-notifications.test.ts:15:22
+✖ push policy is limited to the notification types that wait on a person (4.4507ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\push-notifications.test.ts:34:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+rc=1

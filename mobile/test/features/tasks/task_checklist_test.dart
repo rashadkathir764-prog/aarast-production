@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  _exampleFollowsTheTask();
+
   test('a task parses its ordered checklist from the API', () {
     final task = WeddingTask.fromJson({
       'id': 'task-1',
@@ -288,5 +290,41 @@ class _ChecklistApi extends TaskTimelineApi {
     TaskChecklistItem item,
   ) async {
     _gate();
+  }
+}
+
+// Rashad 2026-12-06: a contract-papers task showed «مثلًا: اتصل بالقاعة».
+// The step's example follows the task's category; a general task gets no
+// example that could mislead.
+void _exampleFollowsTheTask() {
+  for (final (category, example) in [
+    ('DOCUMENTS', 'مثلًا: تصوير البطاقات الشخصية'),
+    ('VENUE', 'مثلًا: زيارة القاعة قبل الحجز'),
+    (null, 'خطوة صغيرة واحدة تقرّب إنجاز المهمة'),
+  ]) {
+    testWidgets('the step example fits a $category task', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: TaskChecklistSection(
+                  items: const [],
+                  saving: false,
+                  taskCategory: category,
+                  onAdd: (_) async => true,
+                  onToggle: (_, _) {},
+                  onRename: (_, _) {},
+                  onRemove: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text(example), findsOneWidget);
+      expect(find.textContaining('اتصل'), findsNothing);
+    });
   }
 }

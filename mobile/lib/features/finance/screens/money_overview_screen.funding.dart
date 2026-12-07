@@ -153,15 +153,23 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
     final coverage = summary.coverage;
     final estimates = moneyValue(coverage?.estimatesLeft);
     final afterEstimates = moneyValue(coverage?.endAfterEstimates);
-    final out = moneyValue(funding.spent) + moneyValue(funding.loanRepaid);
-    // RA-MO-171 (D86): the head and the sections under it read one list.
-    final head = funding.headOn(loaded.isEmpty ? null : sum(received));
-    final receivedTotal = head.received;
-    final cash = head.cash;
+    // EXPERIENCE §3.4, B9: «معك الآن» is the server's figure alone (C2), the
+    // cancelled agreements' payments and «نفس المال» in it; the phone's own
+    // sum of its list (`headOn`) is gone. Offline it is the last read, with
+    // «تغييرات بانتظار الاتصال» above (D86).
+    final receivedTotal = moneyValue(funding.received);
+    final cash = moneyValue(funding.availableCash);
+    final spent = moneyValue(funding.spent);
+    final paidOnCancelled = moneyValue(summary.costs.paidOnCancelled);
+    final repaid = moneyValue(funding.loanRepaid);
+    final unrecorded = moneyValue(funding.unrecordedSpend);
+    final suspects = context.journeyProfile.readerIsOwner
+        ? context.read<FinanceProvider>().suspectsToAsk(summary)
+        : const <MoneyDuplicateSuspect>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // «معك الحين» and how it came to be (D104).
+        // «معك الآن» and how it came to be (D104).
         JourneyBox(
           key: const ValueKey('money-cash-hero'),
           padding: const EdgeInsets.all(AarastV3Space.x4),
@@ -169,29 +177,66 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'معك الآن',
+                context.text.moneyCashNow(context.gender),
                 style: JourneyType.of(
                   JourneyType.small,
                   color: AarastV3Color.textMuted,
                 ),
               ),
-              Text(
-                money(cash),
-                key: const ValueKey('money-cash-figure'),
-                style: JourneyType.of(
-                  JourneyType.count,
-                  weight: JourneyType.bold,
-                  color: context.accent.primaryDark,
+              // D173: whole; it shrinks rather than be cut on a narrow
+              // phone (a ten-digit amount at 320 / 1.3).
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  money(cash),
+                  key: const ValueKey('money-cash-figure'),
+                  maxLines: 1,
+                  style: JourneyType.of(
+                    JourneyType.count,
+                    weight: JourneyType.bold,
+                    color: context.accent.primaryDark,
+                  ),
                 ),
               ),
+              // MODEL R1: «وصلك − دفعت أنت − سددت».
               Text(
-                'وصلك ${money(receivedTotal)} − ${context.say('صرفت', 'صرفتِ')} منه ${money(out)}',
+                [
+                  '${context.say('وصلك', 'وصلكِ')} ${money(receivedTotal)}',
+                  '${context.say('دفعت أنت', 'دفعتِ أنتِ')} ${money(spent)}',
+                  if (repaid > 0)
+                    '${context.say('سددت', 'سددتِ')} ${money(repaid)}',
+                ].join(' − '),
                 key: const ValueKey('money-cash-how'),
                 style: JourneyType.of(
                   JourneyType.small,
                   color: AarastV3Color.textMuted,
                 ),
               ),
+              // MODEL R1 (V2-5): of «دفعت أنت», what was paid on an
+              // agreement cancelled since and not taken back.
+              if (paidOnCancelled > 0)
+                Text(
+                  context.text.moneyPaidOnCancelled(money(paidOnCancelled)),
+                  key: const ValueKey('money-cash-on-cancelled'),
+                  style: JourneyType.of(
+                    JourneyType.small,
+                    color: AarastV3Color.textMuted,
+                  ),
+                ),
+              if (unrecorded > 0)
+                Text(
+                  context.text.moneyUnrecordedSpend(
+                    context.gender,
+                    money(unrecorded),
+                  ),
+                  key: const ValueKey('money-cash-unrecorded'),
+                  style: JourneyType.of(
+                    JourneyType.small,
+                    weight: JourneyType.bold,
+                    color: AarastV3Color.danger,
+                  ),
+                ),
               const SizedBox(height: AarastV3Space.x3),
               const Divider(
                 height: AarastV3Space.hair,
@@ -249,6 +294,21 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
             ],
           ),
         ),
+        // MODEL R8, Q11: each money that may be counted twice, asked once.
+        for (final suspect in suspects) ...[
+          const SizedBox(height: AarastV3Space.x3),
+          _SameMoneyQuestion(
+            key: ValueKey('money-same-money-${suspect.paymentId}'),
+            planId: widget.planId,
+            suspect: suspect,
+            source: loaded
+                .where((source) => source.id == suspect.sourceId)
+                .firstOrNull,
+            cash: cash,
+            currency: currency,
+            onAnswered: widget.onChanged,
+          ),
+        ],
         if (received.isNotEmpty) ...[
           JourneySectionTitle(
             'وصلك',
@@ -280,11 +340,16 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
                       else if (source.note?.trim().isNotEmpty == true)
                         source.note!.trim(),
                     ]),
-                    trailing: Text(
-                      money(source.amount),
-                      style: JourneyType.of(
-                        JourneyType.body,
-                        weight: JourneyType.bold,
+                    // A figure shrinks a little, never breaks (D118).
+                    trailing: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        money(source.amount),
+                        maxLines: 1,
+                        style: JourneyType.of(
+                          JourneyType.body,
+                          weight: JourneyType.bold,
+                        ),
                       ),
                     ),
                     onTap: () => _openSources(source.id),

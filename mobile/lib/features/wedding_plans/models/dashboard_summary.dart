@@ -59,6 +59,7 @@ class DashboardSummary {
     required this.guestCount,
     required this.confirmedGuests,
     this.pendingGuests = 0,
+    this.awaitingReplyGuests,
     this.declinedGuests = 0,
     this.incompleteGuestsCount = 0,
     required this.providerCount,
@@ -152,6 +153,9 @@ class DashboardSummary {
       pendingGuests:
           _intOrNull(json['pendingGuests']) ??
           _intOrZero(guestSummary['pending']),
+      awaitingReplyGuests:
+          _intOrNull(json['awaitingReplyGuests']) ??
+          _intOrNull(guestSummary['awaitingReply']),
       declinedGuests:
           _intOrNull(json['declinedGuests']) ??
           _intOrZero(guestSummary['declined']),
@@ -271,6 +275,18 @@ class DashboardSummary {
   final int guestCount;
   final int confirmedGuests;
   final int pendingGuests;
+
+  /// D116: of [pendingGuests], those an invitation reached («لم يردّوا»);
+  /// the rest have none yet («بلا دعوة»). Null from an older server, read
+  /// then as [pendingGuests], as before.
+  final int? awaitingReplyGuests;
+
+  /// «لم يردّوا»: who an invitation reached and did not answer.
+  int get guestsAwaitingReply =>
+      (awaitingReplyGuests ?? pendingGuests).clamp(0, pendingGuests);
+
+  /// «بلا دعوة»: the pending guests no invitation reached.
+  int get guestsNotInvited => pendingGuests - guestsAwaitingReply;
   final int declinedGuests;
   final int incompleteGuestsCount;
   final int providerCount;
@@ -345,6 +361,7 @@ class DashboardSummary {
     int? guestCount,
     int? confirmedGuests,
     int? pendingGuests,
+    int? awaitingReplyGuests,
     int? declinedGuests,
     int? incompleteGuestsCount,
   }) {
@@ -365,6 +382,7 @@ class DashboardSummary {
       guestCount: guestCount ?? this.guestCount,
       confirmedGuests: confirmedGuests ?? this.confirmedGuests,
       pendingGuests: pendingGuests ?? this.pendingGuests,
+      awaitingReplyGuests: awaitingReplyGuests ?? this.awaitingReplyGuests,
       declinedGuests: declinedGuests ?? this.declinedGuests,
       incompleteGuestsCount:
           incompleteGuestsCount ?? this.incompleteGuestsCount,
@@ -434,9 +452,11 @@ class DashboardSummary {
       moneySummary.remainingBudget ?? remainingBudget;
 
   /// «متاح منها»: by the current estimates, as the money tab says it; the
-  /// agreements alone from a server that does not send it yet.
-  String? get budgetLeftForDisplay =>
-      moneySummary.budgetLeft ?? remainingBudgetForDisplay;
+  /// agreements alone only from a server that does not send it yet. Sent as
+  /// null it is not known, and nothing is said.
+  String? get budgetLeftForDisplay => moneySummary.budgetLeftSent
+      ? moneySummary.budgetLeft
+      : moneySummary.budgetLeft ?? remainingBudgetForDisplay;
 
   WeddingPlan toWeddingPlan({String ownerUserId = ''}) {
     final now = appNow();
@@ -585,6 +605,7 @@ class DashboardMoneySummary {
     this.remainingBudget,
     this.budgetLeft,
     this.overBudget,
+    this.budgetLeftSent = false,
   });
 
   factory DashboardMoneySummary.fromJson(Map<String, dynamic> json) {
@@ -600,6 +621,7 @@ class DashboardMoneySummary {
       overBudget: json['overBudget'] is bool
           ? json['overBudget'] as bool
           : null,
+      budgetLeftSent: json.containsKey('budgetLeft'),
     );
   }
 
@@ -615,11 +637,17 @@ class DashboardMoneySummary {
   final String? outstanding;
   final String? remainingBudget;
 
-  /// MONEY_TERMS: what is left of the budget by the current estimates
-  /// (`expected.budgetLeft`), «متاح منها» on every screen. Null from a
-  /// server before it was sent.
+  /// MONEY_TERMS: what is left of the prep budget by the current estimates
+  /// (`expected.prepLeft`, D170, B11), «متاح منها» on every screen. Null
+  /// when it is not known (the mahr counted inside the budget and not
+  /// agreed yet), or from a server before it was sent ([budgetLeftSent]).
   final String? budgetLeft;
   final bool? overBudget;
+
+  /// The server sent [budgetLeft], even as null. Its null then means «not
+  /// known», and nothing stands in for it (review 2026-12-06: the budget
+  /// less the agreements took its place, the figure B11 removed).
+  final bool budgetLeftSent;
 }
 
 class DashboardNextPaymentSchedule {

@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/preferences/device_preferences.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
@@ -11,14 +12,18 @@ import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/hijri_date.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../marketplace/marketplace_api.dart' show MarketplaceBooking;
+import '../data/provider_own_bookings.dart';
 import '../providers/provider_dashboard_provider.dart';
+import '../providers/provider_own_bookings_provider.dart';
+import '../screens/provider_own_booking_screen.dart';
 import 'provider_calendar_parts.dart';
+import 'provider_own_booking_card.dart';
 import 'provider_request_parts.dart';
 
-/// p29: one day of his calendar in a journey sheet. The server keeps whole
-/// days (F9, F11), so the drawn periods, teams and «حجز من برا» are not
-/// here: the booking or the requests waiting on the day, each opening its
-/// case, and closing or opening the day.
+/// p29: one day of his calendar in a journey sheet: his own bookings
+/// (D189) with their money and receipts, Aarast's booking or the requests
+/// waiting on the day, each opening its case, «سجّل حجزًا» while the day
+/// has room, and closing or opening the day.
 Future<void> showProviderDaySheet(BuildContext context, DateTime day) {
   return showJourneySheet<void>(
     context: context,
@@ -34,12 +39,18 @@ class _ProviderDaySheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dashboard = context.watch<ProviderDashboardProvider>();
+    final ownBookings = context.watch<ProviderOwnBookingsProvider?>();
+    final own = ownBookings?.onDay(day) ?? const <ProviderOwnBooking>[];
     final showHijri = context.watch<DevicePreferences?>()?.showHijri ?? true;
-    final info = providerDayOf(day, dashboard);
+    final info = providerDayOf(day, dashboard, own: own.length);
     final hijri = showHijri ? HijriDate.fromGregorian(day) : null;
     final stateLine = switch (info.state) {
       ProviderDayState.booked =>
-        info.capacity > 1 ? 'اليوم ممتلئ' : 'عندك حجز مؤكد',
+        info.capacity > 1
+            ? 'اليوم ممتلئ'
+            : info.confirmed.isEmpty
+            ? aarastText.ownDayHasBooking
+            : 'عندك حجز مؤكد',
       ProviderDayState.room => 'باقي ${info.left} من ${info.capacity}',
       ProviderDayState.waiting =>
         info.asked.length == 1 ? 'طلب ينتظر تأكيدك' : 'طلبات تنتظر تأكيدك',
@@ -47,12 +58,42 @@ class _ProviderDaySheet extends StatelessWidget {
       ProviderDayState.free => 'متاح',
     };
     final bookings = [...info.confirmed, ...info.asked];
-    // A confirmed booking holds the day: the server refuses to close it.
-    final canClose = !info.closed && info.confirmed.isEmpty;
+    // A booking holds the day: the server refuses to close it.
+    final canClose = !info.closed && info.confirmed.isEmpty && own.isEmpty;
+    // D189: a day he can still take a booking on, from today on.
+    final canRecord =
+        ownBookings != null &&
+        dashboard.canUseProviderOperations &&
+        !info.closed &&
+        !info.takesNoMore &&
+        !day.isBefore(providerToday());
     return JourneySheetBody(
       title: formatArabicWeekdayDayMonth(day),
       subtitle: factsLine([?hijri?.dayAndMonth, stateLine]),
       children: [
+        for (final booking in own) ...[
+          ProviderOwnBookingCard(booking: booking),
+          const SizedBox(height: AarastV3Space.x3),
+        ],
+        if (canRecord && own.isEmpty && bookings.isEmpty) ...[
+          JourneyNote(
+            text: aarastText.ownEmptyDay,
+            icon: LucideIcons.calendarPlus,
+          ),
+          const SizedBox(height: AarastV3Space.x3),
+        ],
+        if (canRecord) ...[
+          JourneyButton(
+            key: const Key('provider-day-record'),
+            label: aarastText.ownAddBooking,
+            icon: LucideIcons.plus,
+            background: AarastV3Color.primary,
+            expand: true,
+            large: true,
+            onPressed: () => ProviderOwnBookingScreen.open(context, day: day),
+          ),
+          const SizedBox(height: AarastV3Space.x2),
+        ],
         if (bookings.isNotEmpty) ...[
           JourneyList(
             children: [

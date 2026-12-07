@@ -1,0 +1,9 @@
+# RA-BE-131, 2026-11-30, code 05b3ca83c
+erasure-keeps-others-records.test.ts + account-deletion.test.ts: tests 26, pass 26, fail 0, skipped 0
+  including "RA-BE-178: a member's messages outlive his account, with no author"
+  and "RA-BE-178 (D112): a member's receipt on the owner's cost stays, from «عضو سابق»"
+receipts: erasure-graph.ts:55-67, a receipt the member uploaded on another person's cost stays (detachReceiptUploaderInTransaction)
+messages: messaging-erasure.service.ts:74-77, the messages stay with no author
+invitations: collaboration-erasure.service.ts:79, tx.planInvite.deleteMany({ where: { inviterUserId: userId } }): the invitations the member sent still go with the account
+commits: a97de19d (2026-11-13, requests and bookings stay), d5a92c5b (2026-11-24, receipts and messages stay, RA-BE-178); both ancestors of a3e6fe82d
+-> two of the three remainders are gone; the member's sent invitations are still deleted. Rule A not applied: the item is not claimed fixed.

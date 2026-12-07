@@ -104,12 +104,17 @@ void main() {
     );
 
     expect(find.text('ألف مبروك يا رشاد'), findsOneWidget);
-    expect(find.text('1.9'), findsOneWidget);
-    expect(find.text('مليون ما زال عليك'), findsOneWidget);
+    // D173: every amount whole, never «1.9 مليون».
+    expect(find.text('1,900,000'), findsOneWidget);
+    expect(find.text('ر.ي ما زال عليك'), findsOneWidget);
     expect(find.text('بعد العرس'), findsOneWidget);
     expect(
-      find.text('سدّدت 2.3\u00a0مليون\u00a0ر.ي من 4.2\u00a0مليون\u00a0ر.ي'),
+      find.text('سدّدت 2,300,000\u{00a0}ر.ي من 4,200,000\u{00a0}ر.ي'),
       findsOneWidget,
+    );
+    expect(
+      find.text('سدّدت 2.3\u00a0مليون\u00a0ر.ي من 4.2\u00a0مليون\u00a0ر.ي'),
+      findsNothing,
     );
     // No payoff date is planned anywhere, so none is promised.
     expect(find.textContaining('تخلص منها'), findsNothing);

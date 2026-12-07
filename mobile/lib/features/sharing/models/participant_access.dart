@@ -6,7 +6,7 @@ import 'plan_role_permissions.dart';
 /// and the rafd book is not built.
 enum ParticipantPreset {
   helper('HELPER', 'مساعد', 'المهام والضيوف والمزوّدون'),
-  family('FAMILY', 'أهل', 'المهام والضيوف، ويرى المال إن سمحت'),
+  family('FAMILY', 'أهل', 'المهام والضيوف، ويرى المال إن سمحت'),
   viewer('VIEWER', 'مشاهد', 'يرى الخطة، ولا يعدّل شيئًا');
 
   const ParticipantPreset(this.role, this.label, this.description);
@@ -69,8 +69,9 @@ String participantSummary(PlanRolePermissions permissions) {
   ];
   final money = switch (permissions.moneyLevel) {
     MoneyLevel.manage => 'تسجيل في المال',
-    MoneyLevel.view => 'مع المال',
-    MoneyLevel.none => 'بدون المال',
+    // Bound, or «المال» falls alone on a narrow phone.
+    MoneyLevel.view => 'مع المال',
+    MoneyLevel.none => 'بدون المال',
   };
   if (sections.isEmpty) {
     // One name per role: the viewer is «يشوف بس» everywhere («متابعة بس»
@@ -110,29 +111,6 @@ String participantRoleLabel(String role) {
     _ => 'مشارك',
   };
 }
-
-/// «أنت مساعد» beside the plan's name on a participant's own screens; a
-/// bride's plan speaks to a woman («أنتِ مساعدة», q17). The role words are
-/// said about someone («يشوف بس» beside a name), so a sentence to the
-/// participant turns the same word to them: «أنت تشوف بس», «أنت من الأهل».
-String participantRoleTag(String? role, {bool feminine = false}) =>
-    '${feminine ? 'أنتِ' : 'أنت'} '
-    '${participantOwnRoleWord(role, feminine: feminine)}';
-
-/// The reader's own role as a short word, said to them as who they are:
-/// «مساعدة», «من الأهل», «تشوفين بس». «حسابي» showed a woman the
-/// third-person «مساعد» and «يشوف بس» (RA-MO-277); «تتابع بس» was a second
-/// name for «يشوف بس».
-String participantOwnRoleWord(String? role, {bool feminine = false}) =>
-    switch (role) {
-      'VIEWER' => feminine ? 'تشاهدين فقط' : 'تشاهد فقط',
-      'FAMILY' => 'من الأهل',
-      'HELPER' => feminine ? 'مساعدة' : 'مساعد',
-      'CONTRIBUTOR' => feminine ? 'مساهمة' : 'مساهم',
-      'MANAGER' => feminine ? 'مديرة' : 'مدير',
-      'GROOM' || 'BRIDE' => feminine ? 'شريكة' : 'شريك',
-      _ => feminine ? 'مشاركة' : 'مشارك',
-    };
 
 /// «لأمينة», «للوالد»: «ل» joined to a name, the article's alif dropped
 /// («لـالوالد» is not written).

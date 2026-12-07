@@ -1,0 +1,5 @@
+Route (b), in the throwaway worktree wt-r6a (cwd mobile/):
+git checkout -q -f --detach e565fd2d2^
+git checkout e565fd2d2 -- mobile/test/offline/sent_change_follow_up_test.dart
+flutter test test/offline/sent_change_follow_up_test.dart
+Then at 05b3ca83c: flutter test test/offline/sent_change_follow_up_test.dart

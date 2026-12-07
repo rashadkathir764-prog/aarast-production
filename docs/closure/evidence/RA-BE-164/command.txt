@@ -1,0 +1,8 @@
+Date 2026-11-30, base 05b3ca83c (see base.txt), from backend/.
+
+1. node --test -r ts-node/register test/assistant.test.ts -> result.txt: tests 34, pass 34, fail 0.
+2. Route (a), planted fault in a detached throwaway worktree: change.patch makes the assistant address the plan's persona
+   again (backend/src/dashboard/assistant/assistant.service.ts: readerAddressForm with no account persona and no member role).
+   Same command -> result-planted.txt: tests 34, pass 33, fail 1
+   («RA-BE-164: the reader is addressed as who reads, not as whose plan it is»). Reverted; change.patch checked with git apply --check.
+3. Not run: the real model (needs a key and the live service).

@@ -8,8 +8,8 @@ part of 'aarast_dashboard_view.dart';
 // plan holds (D113; Rashad 2026-11-27): the dues by month, the mahr's place
 // and who paid are the money tab's. Every number is a server field (C2).
 // «حط 450 ألف كل شهر» is dropped (b02 row).
-// Every figure is written one way, with its unit («3 مليون», «250 ألف»,
-// «0 ر.ي»), never the design's bare «5.4» beside a full figure (V-01).
+// Every figure is written one way, whole with its currency («2,500,000
+// ر.ي», «0 ر.ي»; D173), never the design's bare «5.4» (V-01).
 
 /// The owner's funding from the money section (`GET P/money-summary`):
 /// what is in hand, what is promised and the server's shortfall.
@@ -22,7 +22,13 @@ class DashboardHomeFunding {
     this.ownerLeft,
     this.ownerMahrLeft,
     this.verdict,
+    this.money,
   });
+
+  /// D176 (B11): the money tab's own picture; with it the card IS the
+  /// summary's hero, its figures, verdict and bar the same (J9). Null while
+  /// it is not read: the card then says only what it knows.
+  final MoneySummary? money;
 
   /// D102: what is on the owner, the money tab's «باقي عليك» (his share,
   /// the mahr with it); null from a server before D102.
@@ -101,6 +107,21 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
     final amountsHidden = widget.onToggleAmounts != null
         ? widget.amountsHidden
         : _localHidden;
+    // D163, D176, D184 (5): the home's money card is the summary's hero,
+    // «أخفِ» in its corner; the whole card opens the money tab.
+    if (widget.funding?.money case final money?) {
+      return moneySummaryHero(
+        context,
+        money,
+        key: const ValueKey('aarast-dashboard-money-card'),
+        hidden: amountsHidden,
+        onTap: widget.onTap,
+        corner: JourneyMoneyHideToggle(
+          hidden: amountsHidden,
+          onToggle: _toggleAmounts,
+        ),
+      );
+    }
     final summary = widget.summary;
     final currency = summary.currency;
     final agreed = dashboardAmount(summary.confirmedCostForDisplay) ?? 0;
@@ -114,13 +135,10 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
 
     // RA-MO-334: one writer for the whole card. Its figures are read
     // together and add up (the lead, what is in hand, what was agreed and
-    // paid), so each is shortened only when nothing is lost; the lead, alone
-    // on its line, names its currency. The rounding writer wrote «500,000
-    // ر.ي» over «500 ألف» and «1.3 مليون» over «1,250,000».
-    String amount(double value) =>
-        amountsHidden ? '••••' : _headlineFigure(value, currency);
+    // paid), so each is whole with its currency (D173).
     String figure(double value) =>
-        amountsHidden ? '••••' : _sumFigure(value, currency);
+        amountsHidden ? journeyHiddenAmount : _sumFigure(value, currency);
+    String amount(double value) => figure(value);
     String sumFigure(double value) => figure(value);
 
     final paidByOthers =
@@ -447,7 +465,7 @@ class _DashboardMoneyCardState extends State<_DashboardMoneyCard> {
               if (agreedAny) ...[
                 if (pieces.any((piece) => piece.$1 > 0)) ...[
                   const SizedBox(height: AarastV3Space.x2),
-                  _MoneySplitBar(pieces: pieces),
+                  _MoneySplitBar(pieces: pieces, hidden: amountsHidden),
                 ],
                 const SizedBox(height: AarastV3Space.x2),
                 ExcludeSemantics(

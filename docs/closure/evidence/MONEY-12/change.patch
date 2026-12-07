@@ -1,0 +1,13 @@
+diff --git a/backend/src/dashboard/assistant/assistant.service.ts b/backend/src/dashboard/assistant/assistant.service.ts
+index 2039c566c..48e4951c3 100644
+--- a/backend/src/dashboard/assistant/assistant.service.ts
++++ b/backend/src/dashboard/assistant/assistant.service.ts
+@@ -341,7 +341,7 @@ export class AssistantService {
+     const declined = reply.stopReason === 'refusal' || (reply.text.length === 0 && !truncated);
+     const answer = declined
+       ? 'لا أستطيع المساعدة في هذا الطلب. يسعدني سؤال آخر عن تخطيط عرسك.'
+-      : withoutBannedWords(reply.text);
++      : reply.text;
+     const used = await this.quota.questionsOn(currentUser.id, day);
+     return {
+       kind: input.kind,

@@ -1,0 +1,29 @@
+# ARCH-05 read-only measurement, base 05b3ca83c, date 2026-11-30, repo /d/projects/aarast (git reads of 05b3ca83c only)
+
+modules/*/public: files=119 lines=8112 exported-runtime-functions=114
+
+$ git show --format= -M --name-status 04d37391c | grep -E '^R100' | grep /public/ | grep -E 'wedding-location|wedding-cost.presenter|provider-access-policy'
+R100	backend/src/wedding-costs/wedding-cost.presenter.ts	backend/src/modules/finance/public/wedding-cost.presenter.ts
+R100	backend/src/provider-dashboard/provider-access-policy.ts	backend/src/modules/marketplace/public/provider-access-policy.ts
+R100	backend/src/wedding-plans/wedding-location.ts	backend/src/modules/planning/public/wedding-location.ts
+
+$ (public files other than *.module.ts that import ../infrastructure or ../internal)
+backend/src/modules/identity/public/user-lifecycle-lock.ts:7:} from "../infrastructure/user-lifecycle-lock.repository";
+backend/src/modules/marketplace/public/provider-review-rating.ts:8:} from "../infrastructure/provider-review-rating.repository";
+
+$ git show 05b3ca83c:backend/src/modules/marketplace/public/featured-placement.ts | grep -cE '^export (async )?function'
+17
+
+$ git grep -l -E "public/featured-placement['\"]" 05b3ca83c -- backend/src | sed 's#^05b3ca83c:##'
+backend/src/admin/admin-featured-placements.ts
+backend/src/admin/admin.presenter.ts
+backend/src/marketplace/featured-period-notices.service.ts
+backend/src/marketplace/marketplace.contracts.ts
+backend/src/marketplace/marketplace.presenter.ts
+backend/src/modules/marketplace/infrastructure/featured-period.repository.ts
+backend/src/modules/marketplace/infrastructure/marketplace-admin.repository.ts
+backend/src/modules/marketplace/infrastructure/marketplace-core.repository.ts
+backend/src/modules/marketplace/infrastructure/provider-read.service.ts
+backend/src/provider-dashboard/provider-dashboard.service.ts
+
+$ git show 05b3ca83c:ARCHITECTURE.md | grep -n 'PublicModule exports'

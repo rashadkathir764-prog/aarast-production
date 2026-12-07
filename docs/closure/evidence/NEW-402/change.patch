@@ -1,0 +1,70 @@
+diff --git a/backend/src/tasks/planted-legacy-root-file.ts b/backend/src/tasks/planted-legacy-root-file.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/tasks/planted-legacy-root-file.ts
+@@ -0,0 +1,2 @@
++// ARCH-01 planted fault: a new file in the legacy root src/tasks (fate map: DISSOLVE into modules/tasks).
++export const plantedLegacyRootFile = 1;
+diff --git a/backend/src/dashboard/planted-any-client.ts b/backend/src/dashboard/planted-any-client.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/dashboard/planted-any-client.ts
+@@ -0,0 +1,7 @@
++// ARCH-04 planted fault: insights reads planning's WeddingPlan through a client typed any.
++import { PrismaService } from '../platform/database/prisma.service';
++
++export async function plantedAnyClientRead(prisma: PrismaService): Promise<unknown> {
++  const db: any = prisma;
++  return db.weddingPlan.findMany();
++}
+diff --git a/backend/src/dashboard/planted-structural-client.ts b/backend/src/dashboard/planted-structural-client.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/dashboard/planted-structural-client.ts
+@@ -0,0 +1,9 @@
++// ARCH-04 planted fault: insights reads planning's WeddingPlan through a hand-written structural type.
++import { PrismaService } from '../platform/database/prisma.service';
++
++type PlanReader = { weddingPlan: { findMany(): Promise<unknown[]> } };
++
++export async function plantedStructuralClientRead(prisma: PrismaService): Promise<unknown> {
++  const db = prisma as unknown as PlanReader;
++  return db.weddingPlan.findMany();
++}
+diff --git a/backend/src/zz-unclassified/planted-deep-import.ts b/backend/src/zz-unclassified/planted-deep-import.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/zz-unclassified/planted-deep-import.ts
+@@ -0,0 +1,4 @@
++// NEW-07 planted fault: a new top-level folder that no context lists imports planning's persistence layer.
++import { listPlanEventRows } from '../modules/planning/infrastructure/plan-events.repository';
++
++export const plantedUnclassifiedDeepImport = listPlanEventRows;
+diff --git a/backend/src/debts/planted-retired-root-file.ts b/backend/src/debts/planted-retired-root-file.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/debts/planted-retired-root-file.ts
+@@ -0,0 +1,2 @@
++// NEW-08 planted fault: a new file in the retired root src/debts.
++export const plantedRetiredRootFile = 1;
+diff --git a/backend/src/expenses/planted-retired-root-file.ts b/backend/src/expenses/planted-retired-root-file.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/expenses/planted-retired-root-file.ts
+@@ -0,0 +1,2 @@
++// NEW-08 planted fault: a new file in the retired root src/expenses.
++export const plantedRetiredRootFile = 1;
+diff --git a/backend/src/financial-commitments/planted-retired-root-file.ts b/backend/src/financial-commitments/planted-retired-root-file.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/financial-commitments/planted-retired-root-file.ts
+@@ -0,0 +1,2 @@
++// NEW-08 planted fault: a new file in the retired root src/financial-commitments.
++export const plantedRetiredRootFile = 1;
+diff --git a/backend/src/installments/planted-retired-root-file.ts b/backend/src/installments/planted-retired-root-file.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/installments/planted-retired-root-file.ts
+@@ -0,0 +1,2 @@
++// NEW-08 planted fault: a new file in the retired root src/installments.
++export const plantedRetiredRootFile = 1;

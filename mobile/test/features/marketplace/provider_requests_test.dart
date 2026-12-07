@@ -560,6 +560,36 @@ void main() {
     expect(find.text('opened /providers/provider-q4/quote'), findsOneWidget);
   });
 
+  // A request sent today read «طلبت 6 ديسمبر» on a phone that same day
+  // (2026-12-06); the bookings page already said «اليوم».
+  testWidgets('a waiting request says «اليوم» and «أمس»', (tester) async {
+    pinAppClock(DateTime(2026, 12, 6, 12));
+    addTearDown(resetAppClock);
+    QuoteRequest sent(String id, DateTime at) {
+      final base = _waiting(id, 'مزود $id');
+      return QuoteRequest(
+        id: base.id,
+        providerId: base.providerId,
+        weddingPlanId: base.weddingPlanId,
+        status: base.status,
+        lifecycleStatus: base.lifecycleStatus,
+        provider: base.provider,
+        service: base.service,
+        createdAt: at,
+      );
+    }
+
+    await _pump(tester, [
+      sent('t', DateTime(2026, 12, 6, 9)),
+      sent('y', DateTime(2026, 12, 5, 20)),
+      sent('o', DateTime(2026, 11, 30, 9)),
+    ]);
+
+    expect(find.text('طلبت اليوم · ينتظر الرد'), findsOneWidget);
+    expect(find.text('طلبت أمس · ينتظر الرد'), findsOneWidget);
+    expect(find.text('طلبت 30 نوفمبر · ينتظر الرد'), findsOneWidget);
+  });
+
   testWidgets('the earlier list says who said no, and a request past its '
       'seven days has ended', (tester) async {
     QuoteRequest bare(
@@ -642,6 +672,31 @@ void main() {
       );
     },
   );
+
+  // NEW-968: a helper working on محمد's providers read «يوم عرسك» of a
+  // wedding that is not his.
+  testWidgets('NEW-968 a participant is told of the wedding\'s day, not '
+      '«يوم عرسك»', (tester) async {
+    final participant = JourneyProfile.of(
+      planPersona: 'GROOM',
+      readerFeminine: false,
+      readerIsOwner: false,
+    );
+    await _pump(tester, [
+      _offer('q1', 'ضوء صنعاء', '550000'),
+    ], profile: participant);
+    expect(
+      find.text(
+        'حين تختار، تطلب منهم حجز يوم العرس، وحين تطلب الحجز يدخل السعر في المال.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('عرسك'), findsNothing);
+
+    await _pump(tester, [_accepted()], profile: participant);
+    expect(find.text('بقي أن تطلب منهم حجز يوم العرس'), findsOneWidget);
+    expect(find.textContaining('عرسك'), findsNothing);
+  });
 
   testWidgets('the chosen provider: book, see the cost in money', (
     tester,

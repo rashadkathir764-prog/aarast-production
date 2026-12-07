@@ -1,0 +1,15 @@
+== payment-schedule-due
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)
+
+== money-tab-rules
+ℹ tests 32
+ℹ pass 32
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)

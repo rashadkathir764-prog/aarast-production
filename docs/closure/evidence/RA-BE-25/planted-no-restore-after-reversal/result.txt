@@ -1,0 +1,62 @@
+== with the planted fault (2026-11-30)
+ℹ duration_ms 11049.0419
+
+✖ failing tests:
+
+test at test\task-links.test.ts:249:22
+✖ RA-BE-25: money owed again brings back what paid in full cancelled, at most the balance, with its tasks (5.3541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   {
+  -     cancelledByPaidInFullAt: {
+  -       not: null
+  -     },
+  -     status: 'CANCELLED',
+  -     weddingCostId: 'cost-1'
+  -   }
+  - ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\task-links.test.ts:400:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { weddingCostId: 'cost-1', status: 'CANCELLED', cancelledByPaidInFullAt: [Object] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+rc=1
+== after reverting the fault (git checkout -- backend/src/wedding-costs/wedding-costs.service.ts)
+✔ RA-BE-67: an edit that sends the same status keeps the mark that a link closed the task (1.643ms)
+✔ RA-BE-68: a finished task reopened by hand is marked, an open one moved by hand is not (0.1519ms)
+✔ RA-BE-111: a task reopened by hand and then started keeps its mark, so the booking does not close it again (0.1288ms)
+✔ a settled link closes its open tasks and marks them closed by the link (0.3068ms)
+✔ an undone link reopens only what the link itself closed (0.2017ms)
+✔ a schedule that is gone takes its link off the tasks, which stay open (0.1963ms)
+✔ an item is booked by a confirmed booking filed under it (0.3779ms)
+✔ an item is booked by an agreement with someone outside (0.1138ms)
+✔ only the starter tasks that name a service wait on a money item (0.1482ms)
+✔ a task from a starter that names a service waits on that item (0.4311ms)
+✔ a task added after its item was booked is already finished (0.2093ms)
+✔ a link to another plan's item or payment is refused (0.6605ms)
+✔ a payment task keeps the agreement it opens and closes only with its payment (0.1156ms)
+✔ a reader who does not see the money gets no link to it (0.1673ms)
+✔ an agreement paid in full settles the payments still waiting (0.3173ms)
+✔ RA-BE-25: paid in full marks the reminders it cancels, so they can come back (0.2111ms)
+✔ RA-BE-25: money owed again brings back what paid in full cancelled, at most the balance, with its tasks (0.5829ms)
+✔ RA-BE-25: nothing comes back while the agreement is still paid in full or cancelled (0.1286ms)
+✔ moving an agreement between items settles both once (0.3376ms)
+✔ a booking moved closes or reopens the tasks of its item (0.3544ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11158.019
+rc=0

@@ -1,0 +1,24 @@
++ C=05b3ca83c
++ git show 05b3ca83c:deploy/aws/compose.yml
++ grep -n ''
++ sed -n 227p
+227:      OTP_GLOBAL_DAILY_LIMIT: ${OTP_GLOBAL_DAILY_LIMIT:-150}
++ git show 05b3ca83c:backend/src/platform/config/runtime-environment.ts
++ grep -n ''
++ sed -n 26,28p
+26:  const limit = Number(environment.OTP_GLOBAL_DAILY_LIMIT ?? 150);
+27:  if (!Number.isInteger(limit) || limit < 1 || limit > 10_000) {
+28:    throw new Error("OTP_GLOBAL_DAILY_LIMIT must be an integer from 1 to 10000");
++ git show 05b3ca83c:backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts
++ grep -n ''
++ sed -n '284,285p;296,299p'
+284:  static readonly deviceHourlyLimit = 10;
+285:  static readonly deviceDailyLimit = 20;
+296:  static readonly addressTenMinuteShare = 5;
+297:  static readonly addressDailyShare = 25;
+298:  static readonly addressTenMinuteCeiling = 10;
+299:  static readonly addressDailyCeiling = 50;
++ git show 05b3ca83c:docs/project/DECISIONS.md
++ grep -n ''
++ sed -n 129p
+129:| D92 | حدود رموز واتساب تبقى كما هي، ويُضاف تنبيه قبل حد التطبيق (J1-19، RA-BE-02). الحد اليومي للتطبيق كله (`OTP_GLOBAL_DAILY_LIMIT`، افتراضه 150) يحمي رقم واتساب من الحظر، فيبقى. `/ready` يقول حالته (`otpCapacity`: عادي، قرب الحد عند 80%، وصل الحد). وفحص AWS كل 5 دقائق يرسل بريد «aarast-whatsapp-codes-near-limit» من أول قراءة. حد العنوان الواحد (10 في 10 دقائق و50 في اليوم) يبقى، لأنه الحاجز الوحيد قبل أن يستنفد مصدر واحد رموز اليوم للجميع. خطره على شبكات الجوال المشتركة لا يظهر تحت حد 150: لكي يبلغ عنوان واحد 50 طلبًا حقيقيًا يلزم أن يأتي منه ثلث تسجيلات اليوم كلها. يُراجع قبل رفع حد التطبيق فوق 500، والدليل في جدول `OtpDispatchQuota` نفسه: صفوف `IP_DAY` التي بلغ عددها 50 هي العناوين التي رُدّت. بتوصية Claude في جولة الإغلاق (2026-11-07) |

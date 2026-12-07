@@ -209,6 +209,37 @@ const WORDING: Readonly<Record<string, Wording>> = {
     code: 'FINANCE_CATEGORY_IN_USE',
     ar: 'على البند اتفاقات، فلا يُحذف.',
   },
+  // D171, D174-2 (MODEL R6). The domain is pure (it imports nothing), so its
+  // refusals keep their words here; the mahr's other words moved to
+  // shared-kernel/copy/money-rules.ar.ts, so the Arabic left in the code
+  // still goes down.
+  'The deferred part must be greater than zero': {
+    code: 'FINANCE_MAHR_DEFERRED_NOT_POSITIVE',
+    ar: 'مؤخّر المهر يكون أكبر من صفر.',
+  },
+  'The deferred part cannot exceed what is left of the mahr': {
+    code: 'FINANCE_MAHR_DEFERRED_EXCEEDS_REST',
+    ar: 'مؤخّر المهر لا يزيد على ما بقي من المهر بعد المسلَّم منه.',
+  },
+  // MONEY-09: a payment is not dated after today (one day of margin for the
+  // phone's clock and time zone, in Sana'a time).
+  'A payment cannot be dated after today': {
+    code: 'FINANCE_PAYMENT_DATE_FUTURE',
+    ar: 'تاريخ الدفعة بعد اليوم.',
+  },
+  // D174-6 (MODEL R8).
+  'Only a payment someone else made for the owner can be his received money': {
+    code: 'FINANCE_SAME_MONEY_OWNER_PAYMENT',
+    ar: 'يُسأل «نفس المال؟» عن دفعة دفعها غير صاحب الخطة عنه، لا عن دفعة من ماله.',
+  },
+  'The same money needs the received money it came from': {
+    code: 'FINANCE_SAME_MONEY_SOURCE_REQUIRED',
+    ar: 'يلزم اختيار المال الواصل الذي دُفعت منه هذه الدفعة.',
+  },
+  'The same money is received family support or a gift of this plan': {
+    code: 'FINANCE_SAME_MONEY_SOURCE_KIND',
+    ar: 'المال المختار يكون دعمًا من الأهل أو رفدًا واصلًا، في الخطة نفسها.',
+  },
 };
 
 const POSITIVE = / must be greater than zero$/;

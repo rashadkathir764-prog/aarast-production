@@ -52,7 +52,5 @@ String _statusLine(
   // carries the late ones as its tag; the line says the week only.
   return week == 0
       ? 'لا مهام قادمة خلال أسبوع'
-      : '${_taskCountLabel(week)} خلال أسبوع';
+      : aarastText.tasksThisWeek(week);
 }
-
-String _taskCountLabel(int count) => taskCountLabel(count);

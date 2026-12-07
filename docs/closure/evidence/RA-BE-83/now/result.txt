@@ -1,0 +1,13 @@
+== smoke:onboarding-active-plan (ملخص)
+PASS - D107: an expense paid in full comes over as an expense
+PASS - D107, RA-BE-120: the expense settles its own amount of its item
+PASS - D106: a partial payment finds its date
+PASS - D106: a reminder day in range and the first day come over
+PASS - D106: a reminder day past the due day goes back to the default
+PASS - D108: the father is one person: promised, and still owes the lunch
+PASS - the money in comes over, a loan with the repayments that fit it
+PASS - D103: the coverage reads the imported money
+PASS - RA-MO-56: an imported task keeps who it is on
+PASS - RA-BE-113: a phone plan at every cap is saved (1.7s, HTTP 201)
+Overall Result: PASS
+Checks: 62 passed, 0 failed

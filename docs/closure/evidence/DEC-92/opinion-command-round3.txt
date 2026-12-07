@@ -1,0 +1,6 @@
+# DEC-92, independent opinion round 3: the probe result, and what happens to the code when the in-transaction check refuses today. Read-only reads of 05b3ca83c and of the probe's saved result, 2026-11-30. No request was sent to any server.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-92/opinion-command-round3.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-92/opinion-result-round3.txt
+C=05b3ca83c
+grep -n "PROBE-926-A wrong code\|^== " docs/closure/evidence/RA-BE-158/widen-result.txt
+git show $C:backend/src/modules/identity/internal/auth/auth.service.ts | grep -n '' | sed -n '2736,2742p;2790,2798p;2806,2812p;2884,2887p'
+git show $C:backend/src/modules/identity/infrastructure/auth-otp.repository.ts | grep -n "consumeIfActive\|consumedAt: now"

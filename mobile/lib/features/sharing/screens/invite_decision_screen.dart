@@ -58,6 +58,10 @@ final _privateInviteToken = RegExp(r'^[A-Za-z0-9_-]{43}$');
 /// The in-app notice carries the invite's id instead of the private token
 /// (J2-02): the signed-in invitee sees the invite straight away, read with
 /// the session; with no one signed in it asks to sign in and comes back.
+///
+/// An account without a number (Google, Apple) reads a private link with
+/// its own session too (NEW-942): the number is linked to it, never signed
+/// in as a second account.
 class InviteDecisionScreen extends StatefulWidget {
   const InviteDecisionScreen({required this.token, super.key});
 
@@ -119,6 +123,19 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
         _step = _InviteStep.closed;
         _closedReason = _ClosedReason.signInFirst;
       }
+      return;
+    }
+    // NEW-942 (D159): an account made with Google or Apple has no number.
+    // Proving the invited number here would sign the phone in as that
+    // number's account, or make one: a second account for the same person.
+    // Its own session reads the link instead; the server asks for the
+    // number (PHONE_REQUIRED), and it is linked to this account.
+    if (_sessionWithoutNumber) {
+      _readsWithSession = true;
+      _step = _InviteStep.invite;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadInvite();
+      });
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -185,6 +202,11 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
   /// so that answer goes straight to the closed step, before any code.
   void _closeIfNotForThisNumber(AuthController auth) {
     if (auth.errorCode != 'INVITE_NOT_FOUND_FOR_PHONE') return;
+    _showNotForThisNumber();
+  }
+
+  /// The closed step: the link does not open with this number.
+  void _showNotForThisNumber() {
     _resendTimer?.cancel();
     setState(() {
       _closedReason = _ClosedReason.notForThisNumber;
@@ -294,6 +316,50 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
       _step = _InviteStep.invite;
     });
     await provider.loadMyInvites(token: _token);
+    if (!mounted) return;
+    // A private link the account's number does not open says so in its
+    // closed step (J2-01), as before any code.
+    if (_isPrivateLink && provider.inviteNotFound) {
+      _showNotForThisNumber();
+      return;
+    }
+    if (provider.errorCode != 'PHONE_REQUIRED') return;
+    // D139 (4), NEW-942: a session without a number ties one by a WhatsApp
+    // code, then reads the same invite again with the same account.
+    final auth = context.read<AuthController>();
+    final linked = await auth.askToLinkPhone(
+      context.text.phoneRequiredInvite(context.gender),
+    );
+    if (!mounted) return;
+    if (linked) {
+      await _loadInvite();
+    } else if (_isPrivateLink && auth.errorCode == 'PHONE_IN_USE') {
+      // The number is another account's: this account cannot open the
+      // invite with it.
+      _showNotForThisNumber();
+    }
+  }
+
+  /// An account without a number: its own session reads a private link,
+  /// and the number is linked to it (NEW-942).
+  bool get _sessionWithoutNumber {
+    final auth = context.read<AuthController>();
+    return auth.status == AuthStatus.authenticated &&
+        (auth.user?.phone ?? '').trim().isEmpty;
+  }
+
+  /// The link was opened with a session without a number and is read with
+  /// it, never by proving a number on this page.
+  bool _readsWithSession = false;
+
+  /// «تغيير الرقم»: the sheet that ties a number again while the account
+  /// has none; otherwise the number step, as for any private link.
+  void _changeNumber() {
+    if (_readsWithSession && _sessionWithoutNumber) {
+      _loadInvite();
+      return;
+    }
+    _returnToPhone();
   }
 
   void _onOtpChanged(String value) {
@@ -447,7 +513,8 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
   void _handleBack() {
     switch (_step) {
       case _InviteStep.code:
-      case _InviteStep.closed when _isPrivateLink:
+      // A link read with the session has no number step to go back to.
+      case _InviteStep.closed when _isPrivateLink && !_readsWithSession:
         _returnToPhone();
       case _InviteStep.closed:
       case _InviteStep.phone:
@@ -516,7 +583,7 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
         backgroundColor: AarastV3Color.canvas,
         resizeToAvoidBottomInset: true,
         // A bride's plan speaks in her colour, and to the women she invites
-        // in their words (as participantRoleTag does, q17).
+        // in their words (q17).
         child: JourneyProfileScope(
           profile: invite == null ? JourneyProfile.groom : _ownerOf(invite),
           child: JourneyPage(
@@ -888,7 +955,7 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
           ),
           secondary: JourneyTextAction(
             label: 'تغيير الرقم',
-            onPressed: _returnToPhone,
+            onPressed: _changeNumber,
             color: context.accent.primaryDark,
           ),
         );

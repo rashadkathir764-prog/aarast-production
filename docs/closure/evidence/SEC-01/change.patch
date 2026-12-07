@@ -1,0 +1,11 @@
+diff --git a/backend/src/modules/identity/internal/auth/auth.service.ts b/backend/src/modules/identity/internal/auth/auth.service.ts
+index 7b094912..4839145d 100644
+--- a/backend/src/modules/identity/internal/auth/auth.service.ts
++++ b/backend/src/modules/identity/internal/auth/auth.service.ts
+@@ -2421,5 +2421,5 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
+         phone,
+         context,
+-        purpose === OtpPurpose.ADMIN_LOGIN ? "ADMIN_SIGN_IN" : "PUBLIC",
++        "PUBLIC",
+       );
+     }

@@ -1,0 +1,15 @@
+90:const IN_FLIGHT_WINDOW_MS = 120_000;
+92:const RESERVATION_TTL_HOURS = boundedHours(
+93:  'IDEMPOTENCY_RESERVATION_TTL_HOURS',
+98:const RESPONSE_TTL_HOURS = boundedHours(
+242:            expiresAt: hoursFromNow(RESERVATION_TTL_HOURS),
+330:          expiresAt: hoursFromNow(RESPONSE_TTL_HOURS),
+9:const CLEANUP_INTERVAL_MS = 60 * 60 * 1_000;
+11:const STALLED_RESERVATION_AGE_MS = 60 * 60 * 1_000;
+35:          completedAt: { not: null },
+49:            lt: new Date(now.getTime() - STALLED_RESERVATION_AGE_MS),
+16:19-  @@unique([userId, key])
+17:20-  @@index([createdAt])
+18:21-  @@index([expiresAt])
+test: an expired completed key can be safely reused (idempotency-interceptor.test.ts):
+560:test("an expired completed key can be safely reused", async () => {

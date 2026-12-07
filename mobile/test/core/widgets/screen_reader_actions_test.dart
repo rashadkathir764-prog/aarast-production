@@ -168,8 +168,8 @@ void main() {
             find.byKey(const ValueKey('aarast-dashboard-money-card')),
           )
           .label,
-      // D129: the shared money tool counts by Arabic's forms.
-      'المال، ميزانيتك 8 ملايين ريال يمني، '
+      // D173: the shared money tool says every amount whole.
+      'المال، ميزانيتك 8,000,000 ريال يمني، '
       'لم تسجّل اتفاقات بعد. حين تتفق مع مزوّد سجّله، فنخبرك بالمتبقي.',
     );
     expectEveryButtonActs();

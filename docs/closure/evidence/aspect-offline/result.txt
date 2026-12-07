@@ -1,0 +1,21 @@
+Results, 2026-11-30, product code 05b3ca83c (details in the files named).
+
+Aspect 12, offline and sync
+  stores holding a waiting write or a draft: 6 (inventory.md rows 1 to 6), plus the plaintext JSON fallback (row 7) and the "seen" ledgers (row 8, not writes);
+    17 entity types go through the SQLCipher queue
+  22 queued call sites and 47 serverOnly call sites in mobile/lib (inventory-counts.txt)
+  age limit on the phone queue: none (inventory-counts.txt: "none")
+  server key life: 168 hours after completion by default, 24 hours for an open reservation (idempotency-ttl.txt)
+  test backend/test/idempotency-interceptor.test.ts: tests 39, pass 39, fail 0 (idempotency-test.txt)
+  offline suites counted, not run: 30 files, 248 tests (offline-test-counts.txt)
+  new items: NEW-860, NEW-861, NEW-862 (fragments/aspect-offline.md)
+
+Aspect 9, performance
+  findMany calls in backend/src: 211; without take in their arguments: 172 (findmany.txt). Only 11 of the 172 were read by hand
+    (provider directory, notifications, conversations, admin search, quote reads); the count is a lead list, not a defect count.
+    The one read that grows with the whole catalog and is public is the provider directory (marketplace-core.repository.ts:102)
+  loops that await a database call: 7, all bounded by a small set (loops.txt)
+  admin-web/dist js+css gzip: 3144 + 50836 + 90870 + 5050 = 149900 bytes (perf-existing.txt)
+  mobile release apk (local build 2026-11-29): 99366391 bytes (perf-existing.txt)
+  load test wired into gates or CI: no (perf-existing.txt)
+  new items: NEW-863, NEW-864 (fragments/aspect-offline.md)

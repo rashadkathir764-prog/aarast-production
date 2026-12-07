@@ -1,0 +1,48 @@
++ C=05b3ca83c
++ grep -n 'PROBE-926-A wrong code\|^== ' docs/closure/evidence/RA-BE-158/widen-result.txt
+1:== 05b3ca83c, probe A
+2:PROBE-926-A wrong code, no account    => 409 INVITE_ACCOUNT_SETUP_REQUIRED
+3:PROBE-926-A wrong code, active account => 400 OTP_INVALID_OR_EXPIRED
+9:== a3e6fe82d, probe A
+10:PROBE-926-A wrong code, no account    => 409 INVITE_ACCOUNT_SETUP_REQUIRED
+11:PROBE-926-A wrong code, active account => 400 OTP_INVALID_OR_EXPIRED
++ git show 05b3ca83c:backend/src/modules/identity/internal/auth/auth.service.ts
++ grep -n ''
++ sed -n '2736,2742p;2790,2798p;2806,2812p;2884,2887p'
+2736:    if (
+2737:      accountSetupRequired &&
+2738:      (!hasAccountSetup ||
+2739:        (existingUser?.role === UserRole.ADMIN && password.length === 0))
+2740:    ) {
+2741:      throw this.inviteAccountSetupRequired();
+2742:    }
+2790:          const otpClaim = await this.claimOtpCodeInTransaction(tx, {
+2791:            phone,
+2792:            purpose: OtpPurpose.INVITE_ACCESS,
+2793:            planInviteId: invite.id,
+2794:            code,
+2795:            now,
+2796:          });
+2797:          if (otpClaim.outcome === "invalid") {
+2798:            return { otpInvalid: true as const };
+2806:          if (
+2807:            accountSetupRequired &&
+2808:            (!hasAccountSetup ||
+2809:              (user?.role === UserRole.ADMIN && !passwordHash))
+2810:          ) {
+2811:            return { error: this.inviteAccountSetupRequired() };
+2812:          }
+2884:    if ("error" in result) {
+2885:      otpVerificationsTotal.inc({ outcome: "verified_then_rejected" });
+2886:      throw result.error;
+2887:    }
++ git show 05b3ca83c:backend/src/modules/identity/infrastructure/auth-otp.repository.ts
++ grep -n 'consumeIfActive\|consumedAt: now'
+18:  consumeIfActive(client: Client, otpId: string, now: Date) {
+20:      where: { id: otpId, consumedAt: null }, data: { consumedAt: now },
+31:      data: { consumedAt: now },
+55:      data: { consumedAt: now },
+94:      if (!current.consumedAt) await this.consumeIfActive(tx, current.id, now);
+108:          ...(nextAttempts >= current.maxAttempts ? { consumedAt: now } : {}),
+119:      data: { consumedAt: now },
+124:      otp: { ...current, consumedAt: now, updatedAt: now },

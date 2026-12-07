@@ -8,7 +8,7 @@ import type { MarketplaceRelationsService } from "./marketplace-relations";
 import type { ProviderSearchWhere } from "./marketplace.contracts";
 import { MarketplacePresenter, MarketplaceQuery } from "./marketplace.presenter";
 import { providerCategoryIds } from "./provider-category-filter";
-import { cardPhotoUrl, matchedCategoryId, pricedOffersInScope } from "./provider-list-scope";
+import { cardPhotoUrl, cardPhotoUrls, matchedCategoryId, pricedOffersInScope } from "./provider-list-scope";
 import { PROVIDER_SORTS, type ProviderSort } from "./provider-ranking";
 
 // The customers' provider directory (D131, docs/project/PROVIDER_RANKING.md):
@@ -112,6 +112,7 @@ export async function readProviderDirectory(
         priceOffers: pricedOffersInScope(row, scope),
         matchedCategoryId: matchedCategoryId(row, scope),
         cardPhotoUrl: cardPhotoUrl(row),
+        cardPhotoUrls: cardPhotoUrls(row),
       },
     ]),
   );

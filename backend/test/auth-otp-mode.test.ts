@@ -12,6 +12,14 @@ import { getJwtSecret } from '../src/modules/identity/internal/auth/jwt-secret';
 import { OTP_DELIVERY_RESPONSE_BOUND_MS } from '../src/modules/identity/internal/auth/auth.service';
 import { validateRuntimeEnvironment } from '../src/platform/config/runtime-environment';
 import { otpDeliveryOutcomesTotal } from '../src/platform/observability/metrics';
+import {
+  DEFAULT_BREAKER_COOL_DOWN_MS,
+  DEFAULT_BREAKER_FAILURES_TO_OPEN,
+} from '../src/platform/otp-transport/channel-circuit-breaker';
+import {
+  openWaCircuitBreaker,
+  resetOpenWaChannelHealth,
+} from '../src/platform/otp-transport/openwa-channel-health';
 import { createStrongRuntimeJwtSecret } from './support/runtime-secrets';
 
 const safeOtpUnavailableMessage =
@@ -49,7 +57,7 @@ type StoredOtp = {
   createdAt: Date;
 };
 
-function createService(otpDispatchQuota?: { consume: (...args: any[]) => Promise<void> }) {
+function createService(otpDispatchQuota?: { consume: (...args: any[]) => Promise<unknown> }) {
   const otps: StoredOtp[] = [];
   let sequence = 0;
   const verifiedUser: any = {
@@ -683,6 +691,7 @@ test('OpenWA gateway failures without a definitive code keep the OTP active', as
 
 test('OpenWA definitive 5xx delivery failures consume the OTP and return 503', async () => {
   const originalFetch = globalThis.fetch;
+  resetOpenWaChannelHealth();
   await withEnv(
     {
       AUTH_OTP_MODE: 'openwa',
@@ -694,7 +703,16 @@ test('OpenWA definitive 5xx delivery failures consume the OTP and return 503', a
     async () => {
       try {
         const rejectedBefore = await otpDeliveryMetricValue(OtpPurpose.RESET_PASSWORD, 'rejected');
-        for (const code of ['NOT_ATTEMPTED', 'REJECTED']) {
+        const notAttemptedBefore = await otpDeliveryMetricValue(
+          OtpPurpose.RESET_PASSWORD,
+          'not_attempted',
+        );
+        // D160 step 2: REJECTED is the recipient's (a number without
+        // WhatsApp); NOT_ATTEMPTED is the channel's and says so instead.
+        for (const [code, refusal] of [
+          ['NOT_ATTEMPTED', isOtpChannelUnavailable],
+          ['REJECTED', isOtpDeliveryUnavailable],
+        ] as const) {
           globalThis.fetch = async () =>
             new Response(JSON.stringify({ code }), {
               status: 503,
@@ -707,7 +725,7 @@ test('OpenWA definitive 5xx delivery failures consume the OTP and return 503', a
                 phone: '777123456',
                 purpose: OtpPurpose.RESET_PASSWORD,
               }),
-            isOtpDeliveryUnavailable,
+            refusal,
           );
           const activeOtp = await (service as any).prisma.otpCode.findFirst({
             where: {
@@ -720,10 +738,15 @@ test('OpenWA definitive 5xx delivery failures consume the OTP and return 503', a
         }
         assert.equal(
           await otpDeliveryMetricValue(OtpPurpose.RESET_PASSWORD, 'rejected'),
-          rejectedBefore + 2,
+          rejectedBefore + 1,
+        );
+        assert.equal(
+          await otpDeliveryMetricValue(OtpPurpose.RESET_PASSWORD, 'not_attempted'),
+          notAttemptedBefore + 1,
         );
       } finally {
         globalThis.fetch = originalFetch;
+        resetOpenWaChannelHealth();
       }
     },
   );
@@ -1101,4 +1124,269 @@ test('Staging runtime rejects Production Firebase and the old shared OpenWA endp
     ...base,
     AUTH_OTP_MODE: 'whatsapp',
   }, getJwtSecret), /Staging OpenWA/);
+});
+
+// D160 step 2 (openwa.md 4.5): a channel that is down on our side spends
+// nothing of anyone's and ends nobody's code.
+// LANGUAGE.md: one idea per sentence; the server does not know the reader's
+// gender, so it asks nothing in the imperative.
+const channelUnavailableMessage =
+  'لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. يمكن طلبه بعد قليل.';
+
+function isOtpChannelUnavailable(error: any): boolean {
+  const response = error.getResponse?.();
+  return (
+    error.getStatus?.() === 503 &&
+    response?.statusCode === 503 &&
+    response?.code === 'OTP_CHANNEL_UNAVAILABLE' &&
+    response?.message === channelUnavailableMessage
+  );
+}
+
+/** A quota that counts what it spent and what it gave back. */
+function countingQuota() {
+  const ledger = { consumed: 0, refunded: 0 };
+  const quota = {
+    consume: async () => {
+      ledger.consumed += 1;
+      let used = false;
+      return {
+        refund: async () => {
+          if (used) return false;
+          used = true;
+          ledger.refunded += 1;
+          return true;
+        },
+      };
+    },
+  };
+  return { ledger, quota };
+}
+
+function openWaJson(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
+}
+
+const openWaDelivered = () =>
+  openWaJson(201, { messageId: 'wa-message-id', timestamp: 1706868000, deliveryStatus: 'DELIVERED' });
+
+function openWaFailsWith(code: string, syscall = 'connect') {
+  return () => {
+    throw Object.assign(new TypeError('fetch failed'), {
+      cause: Object.assign(new Error(`${syscall} ${code}`), { code, syscall }),
+    });
+  };
+}
+
+/** OpenWA's two routes: the readiness probe and the send. */
+function openWaRoutes(send: () => Response) {
+  const calls = { send: 0, ready: 0 };
+  const fetch = (async (url: string | URL) => {
+    if (String(url).endsWith('/otp-readiness')) {
+      calls.ready += 1;
+      return openWaJson(200, { ready: true, transientText: true });
+    }
+    calls.send += 1;
+    return send();
+  }) as unknown as typeof globalThis.fetch;
+  return { fetch, calls };
+}
+
+function countCreatedCodes(service: any) {
+  const counter = { created: 0 };
+  const create = service.prisma.otpCode.create;
+  service.prisma.otpCode.create = async (args: unknown) => {
+    counter.created += 1;
+    return create(args);
+  };
+  return counter;
+}
+
+test('D160: OpenWA unreachable spends no quota, keeps the earlier code, and answers the same for every number', async () => {
+  const originalFetch = globalThis.fetch;
+  resetOpenWaChannelHealth();
+  await withEnv(openWaTestEnvironment, async () => {
+    const { ledger, quota } = countingQuota();
+    const service = createService(quota);
+    try {
+      globalThis.fetch = openWaRoutes(openWaDelivered).fetch;
+      await service.requestOtp({ phone: '777123456', purpose: OtpPurpose.LOGIN });
+      const earlier = await findActiveOtp(service, OtpPurpose.LOGIN);
+      assert.ok(earlier, 'the first code was sent and is live');
+      const notAttemptedBefore = await otpDeliveryMetricValue(OtpPurpose.LOGIN, 'not_attempted');
+
+      globalThis.fetch = openWaRoutes(openWaFailsWith('ECONNREFUSED')).fetch;
+      let forRegistered: any;
+      await assert.rejects(
+        () => service.requestOtp({ phone: '777123456', purpose: OtpPurpose.LOGIN }),
+        (error: any) => {
+          forRegistered = error;
+          return isOtpChannelUnavailable(error);
+        },
+      );
+      assert.deepEqual(ledger, { consumed: 2, refunded: 1 }, 'the unsent code gave its quota back');
+      const stillActive = await findActiveOtp(service, OtpPurpose.LOGIN);
+      assert.equal(stillActive?.id, earlier.id, 'the code the person already holds still works');
+
+      let forStranger: any;
+      await assert.rejects(
+        () => service.requestOtp({ phone: '777000111', purpose: OtpPurpose.LOGIN }),
+        (error: any) => {
+          forStranger = error;
+          return isOtpChannelUnavailable(error);
+        },
+      );
+      assert.deepEqual(forStranger.getResponse(), forRegistered.getResponse());
+      assert.equal(
+        await otpDeliveryMetricValue(OtpPurpose.LOGIN, 'not_attempted'),
+        notAttemptedBefore + 2,
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+      resetOpenWaChannelHealth();
+    }
+  });
+});
+
+test('D160: after three channel failures the breaker refuses before any quota or code is touched', async () => {
+  const originalFetch = globalThis.fetch;
+  resetOpenWaChannelHealth();
+  await withEnv(openWaTestEnvironment, async () => {
+    const { ledger, quota } = countingQuota();
+    const service = createService(quota);
+    try {
+      globalThis.fetch = openWaRoutes(openWaDelivered).fetch;
+      await service.requestOtp({ phone: '777123456', purpose: OtpPurpose.LOGIN });
+      const earlier = await findActiveOtp(service, OtpPurpose.LOGIN);
+
+      const down = openWaRoutes(openWaFailsWith('ECONNREFUSED'));
+      globalThis.fetch = down.fetch;
+      for (let i = 0; i < DEFAULT_BREAKER_FAILURES_TO_OPEN; i += 1) {
+        await assert.rejects(
+          () => service.requestOtp({ phone: '777123456', purpose: OtpPurpose.LOGIN }),
+          isOtpChannelUnavailable,
+        );
+      }
+      assert.equal(openWaCircuitBreaker().state(), 'open');
+
+      const refusedBefore = await otpDeliveryMetricValue(OtpPurpose.LOGIN, 'circuit_open');
+      const spentBefore = { ...ledger };
+      const codes = countCreatedCodes(service);
+      await assert.rejects(
+        () => service.requestOtp({ phone: '777123456', purpose: OtpPurpose.LOGIN }),
+        (error: any) =>
+          isOtpChannelUnavailable(error) && error.getResponse().retryAfterSeconds > 0,
+      );
+      assert.deepEqual(ledger, spentBefore, 'no quota was asked for');
+      assert.equal(codes.created, 0, 'no code was made');
+      assert.equal(down.calls.send, DEFAULT_BREAKER_FAILURES_TO_OPEN, 'OpenWA was not asked again');
+      assert.equal(down.calls.ready, 0);
+      assert.equal((await findActiveOtp(service, OtpPurpose.LOGIN))?.id, earlier.id);
+      assert.equal(await otpDeliveryMetricValue(OtpPurpose.LOGIN, 'circuit_open'), refusedBefore + 1);
+    } finally {
+      globalThis.fetch = originalFetch;
+      resetOpenWaChannelHealth();
+    }
+  });
+});
+
+test('D160: after the cool-down one readiness probe and one message close the breaker', async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 5, 10) });
+  resetOpenWaChannelHealth();
+  await withEnv(openWaTestEnvironment, async () => {
+    const { quota } = countingQuota();
+    const service = createService(quota);
+    try {
+      globalThis.fetch = openWaRoutes(openWaFailsWith('ENOTFOUND', 'getaddrinfo')).fetch;
+      for (let i = 0; i < DEFAULT_BREAKER_FAILURES_TO_OPEN; i += 1) {
+        await assert.rejects(
+          () => service.requestOtp({ phone: '777123456', purpose: OtpPurpose.LOGIN }),
+          isOtpChannelUnavailable,
+        );
+      }
+      assert.equal(openWaCircuitBreaker().state(), 'open');
+
+      const back = openWaRoutes(openWaDelivered);
+      globalThis.fetch = back.fetch;
+      t.mock.timers.tick(DEFAULT_BREAKER_COOL_DOWN_MS);
+      const response = await service.requestOtp({ phone: '777123456', purpose: OtpPurpose.LOGIN });
+      assert.equal(response.deliveryStatus, 'DELIVERED');
+      assert.deepEqual(back.calls, { send: 1, ready: 1 });
+      assert.equal(openWaCircuitBreaker().state(), 'closed');
+    } finally {
+      globalThis.fetch = originalFetch;
+      t.mock.timers.reset();
+      resetOpenWaChannelHealth();
+    }
+  });
+});
+
+test('D160: a connection dropped after it opened stays uncertain as today: code kept, quota spent', async () => {
+  const originalFetch = globalThis.fetch;
+  resetOpenWaChannelHealth();
+  await withEnv(openWaTestEnvironment, async () => {
+    const { ledger, quota } = countingQuota();
+    const service = createService(quota);
+    try {
+      globalThis.fetch = openWaRoutes(openWaFailsWith('ECONNRESET', 'read')).fetch;
+      const response = await service.requestOtp({ phone: '777123456', purpose: OtpPurpose.LOGIN });
+      assert.equal(response.deliveryStatus, 'UNCERTAIN');
+      assert.match(response.message ?? '', /إذا وصلك الرمز/);
+      assert.deepEqual(ledger, { consumed: 1, refunded: 0 });
+      assert.ok(await findActiveOtp(service, OtpPurpose.LOGIN), 'the possibly sent code stays usable');
+    } finally {
+      globalThis.fetch = originalFetch;
+      resetOpenWaChannelHealth();
+    }
+  });
+});
+
+// Review fix: the withdrawal runs SERIALIZABLE; a serialization failure is
+// retried, so the earlier code is not left ended by a passing conflict.
+test('D160: a serialization conflict while withdrawing an unsent code is retried', async () => {
+  const originalFetch = globalThis.fetch;
+  resetOpenWaChannelHealth();
+  await withEnv(openWaTestEnvironment, async () => {
+    const { ledger, quota } = countingQuota();
+    const service = createService(quota) as any;
+    try {
+      globalThis.fetch = openWaRoutes(openWaDelivered).fetch;
+      await service.requestOtp({ phone: '777123456', purpose: OtpPurpose.LOGIN });
+      const earlier = await findActiveOtp(service, OtpPurpose.LOGIN);
+      assert.ok(earlier);
+
+      let sent = false;
+      const refused = openWaFailsWith('ECONNREFUSED');
+      globalThis.fetch = openWaRoutes(() => {
+        sent = true;
+        return refused();
+      }).fetch;
+      const transaction = service.prisma.$transaction;
+      let conflicts = 0;
+      service.prisma.$transaction = async (...args: unknown[]) => {
+        if (sent && conflicts === 0) {
+          conflicts += 1;
+          throw new Prisma.PrismaClientKnownRequestError('could not serialize access', {
+            code: 'P2034',
+            clientVersion: 'test',
+          });
+        }
+        return transaction(...args);
+      };
+      await assert.rejects(
+        () => service.requestOtp({ phone: '777123456', purpose: OtpPurpose.LOGIN }),
+        isOtpChannelUnavailable,
+      );
+      assert.equal(conflicts, 1);
+      assert.equal((await findActiveOtp(service, OtpPurpose.LOGIN))?.id, earlier.id);
+      assert.deepEqual(ledger, { consumed: 2, refunded: 1 });
+    } finally {
+      globalThis.fetch = originalFetch;
+      resetOpenWaChannelHealth();
+    }
+  });
 });

@@ -20,10 +20,11 @@ void main() {
 
     test('rejects invalid or duplicated country-code inputs', () {
       expect(() => normalizeYemeniPhone(''), throwsFormatException);
-      expect(
-        () => normalizeYemeniPhone('+966777758200'),
-        throwsFormatException,
-      );
+      // D158: «+966777758200» is a number written with Saudi Arabia's code,
+      // so the app sends it as typed; whether Saudi Arabia has it is the
+      // server's word (phone-numbers-international.test.ts). A length no
+      // country has is refused here.
+      expect(() => normalizeYemeniPhone('+96677'), throwsFormatException);
       expect(
         () => normalizeYemeniPhone('+967967777758200'),
         throwsFormatException,

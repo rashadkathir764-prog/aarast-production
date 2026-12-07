@@ -9,7 +9,13 @@ import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
+import '../../../core/l10n/aarast_text.dart';
+import '../data/provider_own_bookings.dart';
 import '../providers/provider_dashboard_provider.dart';
+import '../providers/provider_own_bookings_provider.dart';
+import '../widgets/provider_day_sheet.dart';
+import '../widgets/provider_own_booking_card.dart' show ownMoney;
+import '../widgets/provider_own_words.dart';
 import '../widgets/provider_request_parts.dart' show providerMoneyLabel;
 
 /// p47 «حساباتك» (B-18, D41): a month of his confirmed bookings and what
@@ -40,7 +46,10 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
 
   Future<void> _load() async {
     if (!mounted) return;
-    await context.read<ProviderDashboardProvider>().loadLedger(_month);
+    await Future.wait([
+      context.read<ProviderDashboardProvider>().loadLedger(_month),
+      ?context.read<ProviderOwnBookingsProvider?>()?.load(since: _month),
+    ]);
   }
 
   void _move(int months) {
@@ -53,6 +62,26 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
     final dashboard = context.watch<ProviderDashboardProvider>();
     final ledger = dashboard.ledgerOf(_month);
     final error = dashboard.ledgerError;
+    final text = aarastText;
+    // D189: his own account now leads it: the bookings he took outside
+    // Aarast and what he received on them. The couples' part stays theirs.
+    final own = context.watch<ProviderOwnBookingsProvider?>();
+    final ownAll = own?.bookings ?? const <ProviderOwnBooking>[];
+    bool inMonth(ProviderOwnBooking booking) =>
+        booking.eventDate.year == _month.year &&
+        booking.eventDate.month == _month.month;
+    final ownMonth = [
+      for (final booking in ownAll)
+        if (inMonth(booking)) booking,
+    ];
+    // Money still owed in the other months, so the month's rows are not
+    // said twice.
+    final owed = [
+      for (final booking in ownAll)
+        if (!inMonth(booking) && (booking.remaining ?? 0) > 0) booking,
+    ];
+    final received = ownMonth.fold(0, (sum, b) => sum + b.received);
+    final left = ownMonth.fold(0, (sum, b) => sum + (b.remaining ?? 0));
     return AarastScreenFrame(
       backgroundColor: AarastV3Color.canvas,
       child: RefreshIndicator(
@@ -61,11 +90,12 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
           padding: AarastV3Density.pageInsets,
           children: [
             JourneySubHeader(
-              // Critique ب5: what the couples recorded for him, which he does
-              // not correct; «حساباتك» claimed it was his own account.
-              title: 'ما سجّله العرسان لك',
-              subtitle:
-                  '${arabicMonthName(_month.month)} ${_month.year} · من حجوزاتك المؤكدة',
+              title: own == null ? 'ما سجّله العرسان لك' : text.ownLedgerTitle,
+              subtitle: own == null
+                  ? '${arabicMonthName(_month.month)} ${_month.year} · من حجوزاتك المؤكدة'
+                  : text.ownLedgerSub(
+                      '${arabicMonthName(_month.month)} ${_month.year}',
+                    ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -84,6 +114,57 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
                 ),
               ],
             ),
+            if (own != null) ...[
+              JourneySectionTitle(text.ownLedgerMine),
+              if (ownMonth.isEmpty)
+                JourneyBox(
+                  key: const Key('provider-ledger-own-empty'),
+                  child: Text(
+                    text.ownLedgerNoneMine,
+                    style: JourneyType.of(JourneyType.body),
+                  ),
+                )
+              else ...[
+                JourneyBox(
+                  key: const Key('provider-ledger-own-total'),
+                  color: AarastV3Color.primary,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _Figure(
+                          label: text.ownReceived,
+                          value: ownMoney(received),
+                          color: AarastV3Color.onPrimary,
+                        ),
+                      ),
+                      Expanded(
+                        child: _Figure(
+                          label: text.ownRemaining,
+                          value: ownMoney(left),
+                          color: AarastV3Color.brandAccentSoft,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AarastV3Space.x2),
+                JourneyList(
+                  children: [
+                    for (final booking in ownMonth) _ownRow(context, booking),
+                  ],
+                ),
+              ],
+              if (owed.isNotEmpty) ...[
+                JourneySectionTitle(text.ownLedgerOwed),
+                JourneyList(
+                  children: [
+                    for (final booking in owed)
+                      _ownRow(context, booking, owedLine: true),
+                  ],
+                ),
+              ],
+              JourneySectionTitle(text.ownLedgerCouples),
+            ],
             if (ledger == null && error == null)
               // Critique ط3: the kit's loading rows, not the old skeleton.
               const JourneyListState(
@@ -175,6 +256,30 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
       ),
     );
   }
+}
+
+Widget _ownRow(
+  BuildContext context,
+  ProviderOwnBooking booking, {
+  bool owedLine = false,
+}) {
+  final date = formatArabicWeekdayDayMonth(booking.eventDate);
+  final left = booking.remaining;
+  return JourneyListRow(
+    key: Key(
+      owedLine
+          ? 'provider-ledger-owed-${booking.id}'
+          : 'provider-ledger-own-${booking.id}',
+    ),
+    icon: LucideIcons.bookmark,
+    color: AarastV3Color.primary,
+    soft: AarastV3Color.primarySoft,
+    title: ownBookingTitle(booking),
+    subtitle: left == null
+        ? aarastText.ownLedgerNoPrice(date)
+        : aarastText.ownLedgerOwedRow(date, ownMoney(left)),
+    onTap: () => showProviderDaySheet(context, booking.eventDate),
+  );
 }
 
 class _Figure extends StatelessWidget {

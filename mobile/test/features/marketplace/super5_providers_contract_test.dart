@@ -228,9 +228,9 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('قاعة السلام'), findsOneWidget);
-      expect(find.text('\u0645\u0646\u00a0250,000 ر.ي'), findsNothing);
-      // 2026-11-26: a row's price is short when nothing is lost.
-      expect(find.text('من 250 ألفًا'), findsOneWidget);
+      // 2026-11-26, D173: a row's price is the whole amount.
+      expect(find.text('من 250,000\u{00a0}ر.ي'), findsOneWidget);
+      expect(find.textContaining('ألف'), findsNothing);
       expect(find.text('0.0 (0)'), findsNothing);
       expect(find.textContaining('قريب منك'), findsNothing);
       expect(find.textContaining('الأفضل'), findsNothing);
@@ -289,9 +289,9 @@ void main() {
       // Changed on purpose (2026-11-26, one row anatomy): the line under the
       // name is his city; the category is the list's chip or shelf. Where his
       // prices start, \u00ab\u0645\u0646 X\u00bb, not the range.
-      expect(find.text('\u0645\u0646\u00a0250,000\u00a0ر.ي'), findsNothing);
-      // ...prices start is said short when nothing is lost.
-      expect(find.text('من 250 ألفًا'), findsOneWidget);
+      // ...prices start is said whole (D173).
+      expect(find.text('من 250,000\u{00a0}ر.ي'), findsOneWidget);
+      expect(find.textContaining('ألف'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -439,14 +439,14 @@ void main() {
 
       // 2026-11-26: the item's line, «حسب بند الصالة: X».
       expect(find.textContaining('حسب بند الصالة'), findsOneWidget);
-      // 2026-11-26: a row's price is short when nothing is lost; the whole
-      // figure is not on it.
+      // 2026-11-26, D173: a row's price is the whole amount, never
+      // «من 450 ألفًا».
       await tester.scrollUntilVisible(
-        find.text('\u0645\u0646 450\u00a0\u0623\u0644\u0641\u064b\u0627'),
+        find.text('من 450,000\u{00a0}ر.ي'),
         320,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('\u0645\u0646\u00a0450,000 ر.ي'), findsNothing);
+      expect(find.textContaining('ألف'), findsNothing);
       expect(find.text('أعلى من بندك'), findsOneWidget);
       // Not in the prototype: a second list of services and its fallback
       // note.
@@ -766,6 +766,46 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(state.categoryId, 'cat-photo');
+    expect(tester.takeException(), isNull);
+  });
+
+  // The walks (2026-12-06) draw the app on a 390 surface inside a wider
+  // window: a shelf card sized from the window was wider than the shelf,
+  // its picture one pink block. A card is three quarters of its shelf.
+  testWidgets('a shelf card is sized from its shelf, not the window', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(640, 2400);
+    addTearDown(tester.view.reset);
+    await tester.binding.setSurfaceSize(const Size(392, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    MarketplaceProvider of(String id) => MarketplaceProvider(
+      id: id,
+      businessName: id,
+      ownerName: 'owner',
+      ratingAverage: 0,
+      ratingCount: 0,
+      primaryCategory: const ProviderCategory(id: 'cat-photo', nameAr: 'cat'),
+    );
+    final state = _FakeMarketplaceProvider(
+      providers: [for (var i = 0; i < 5; i++) of('photo-$i')],
+      categories: const [ProviderCategory(id: 'cat-photo', nameAr: 'التصوير')],
+    );
+    await _pumpMarketplace(tester, state, authenticated: true, embedded: true);
+
+    final shelf = tester.getSize(
+      find.byKey(const ValueKey('providers-shelf-cat-photo')),
+    );
+    final card = tester.getSize(
+      find.byKey(const ValueKey('provider-shelf-photo-0')),
+    );
+    // The case itself: the window reads wider than the shelf.
+    final window = MediaQuery.sizeOf(
+      tester.element(find.byKey(const ValueKey('providers-shelf-cat-photo'))),
+    );
+    expect(window.width, greaterThan(shelf.width + 100));
+    expect(card.width, closeTo(shelf.width * 0.75, 1));
     expect(tester.takeException(), isNull);
   });
 

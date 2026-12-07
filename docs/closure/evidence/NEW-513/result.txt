@@ -1,0 +1,37 @@
+=== Case A: a normal deploy of main after a3e6fe82d (release.ps1 extracts the tree, then deploy.sh makes <sha>-images)
+  ls -1dt (newest first):
+    05b3ca83c971e92d7b63d78769df9ad6a2433d62-images/  2026-11-30 20:01:30
+    05b3ca83c971e92d7b63d78769df9ad6a2433d62/  2026-11-30 20:00:00
+    a3e6fe82da7f20f54b38192b12210c52e412132f/  2026-11-29 11:40:00
+    7f05dd2d6aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/  2026-11-25 10:00:00
+  cleanup output:
+    docker image rm aarast-backend:a3e6fe82da7f20f54b38192b12210c52e412132f aarast-admin-web:a3e6fe82da7f20f54b38192b12210c52e412132f aarast-public-site:a3e6fe82da7f20f54b38192b12210c52e412132f aarast-openwa-link:a3e6fe82da7f20f54b38192b12210c52e412132f
+    docker image rm aarast-backend:7f05dd2d6aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa aarast-admin-web:7f05dd2d6aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa aarast-public-site:7f05dd2d6aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa aarast-openwa-link:7f05dd2d6aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  left after cleanup:
+    05b3ca83c971e92d7b63d78769df9ad6a2433d62-images/
+    05b3ca83c971e92d7b63d78769df9ad6a2433d62/
+  after the EXIT trap (rm -rf <new>-images):
+    05b3ca83c971e92d7b63d78769df9ad6a2433d62/
+  rollback.sh:27 test for target a3e6fe82da7f20f54b38192b12210c52e412132f:
+    FAIL: the tree of a3e6fe82da7f20f54b38192b12210c52e412132f is gone
+
+=== Case B: README step 4a WITH touch (failed main deploy; trees of main and a3e6fe82d left; deploy.sh a3e6fe82d)
+  ls -1dt (newest first):
+    a3e6fe82da7f20f54b38192b12210c52e412132f-images/  2026-11-30 20:31:00
+    a3e6fe82da7f20f54b38192b12210c52e412132f/  2026-11-30 20:30:00
+    05b3ca83c971e92d7b63d78769df9ad6a2433d62/  2026-11-30 20:00:00
+  cleanup output:
+    docker image rm aarast-backend:05b3ca83c971e92d7b63d78769df9ad6a2433d62 aarast-admin-web:05b3ca83c971e92d7b63d78769df9ad6a2433d62 aarast-public-site:05b3ca83c971e92d7b63d78769df9ad6a2433d62 aarast-openwa-link:05b3ca83c971e92d7b63d78769df9ad6a2433d62
+  left:
+    a3e6fe82da7f20f54b38192b12210c52e412132f/
+
+=== Case C: the same step 4a WITHOUT touch
+  ls -1dt (newest first):
+    a3e6fe82da7f20f54b38192b12210c52e412132f-images/  2026-11-30 20:31:00
+    05b3ca83c971e92d7b63d78769df9ad6a2433d62/  2026-11-30 20:00:00
+    a3e6fe82da7f20f54b38192b12210c52e412132f/  2026-11-29 11:40:00
+  cleanup output:
+    docker image rm aarast-backend:a3e6fe82da7f20f54b38192b12210c52e412132f aarast-admin-web:a3e6fe82da7f20f54b38192b12210c52e412132f aarast-public-site:a3e6fe82da7f20f54b38192b12210c52e412132f aarast-openwa-link:a3e6fe82da7f20f54b38192b12210c52e412132f
+  left:
+    05b3ca83c971e92d7b63d78769df9ad6a2433d62/
+    (current -> a3e6fe82da7f20f54b38192b12210c52e412132f after deploy.sh:40)

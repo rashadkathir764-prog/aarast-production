@@ -292,13 +292,20 @@ mixin _FinanceBudgetApi on _FinanceApiCore {
 
   /// D72: the owner's answer to the home suggesting an item: «ما أحتاجها»
   /// (`NOT_NEEDED`), «بعدين» (`LATER`), or null to suggest it again. The item
-  /// itself does not change. A plan kept on the phone gets no suggestions.
+  /// itself does not change. A plan kept on the phone keeps the answer on its
+  /// item, as the server does, and its money counts it (M32).
   Future<void> setBudgetItemSuggestion({
     required String weddingPlanId,
     required String categoryId,
     required String? choice,
   }) async {
-    if (FinanceLocalDataSource.isLocalGuestPlanId(weddingPlanId)) return;
+    if (FinanceLocalDataSource.isLocalGuestPlanId(weddingPlanId)) {
+      return _local.answerBudgetItem(
+        weddingPlanId: weddingPlanId,
+        categoryId: categoryId,
+        choice: choice,
+      );
+    }
     // RA-MO-158 (D85): the home's suggestions are worked out by the server,
     // so the answer does not wait on the phone; offline it says why.
     await OfflineWrites(_apiClient, _offline).serverOnly(

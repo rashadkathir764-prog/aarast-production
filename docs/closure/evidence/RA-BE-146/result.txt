@@ -1,0 +1,21 @@
+✔ nothing the target does not know: the rollback is only code (137.1313ms)
+✔ migrations the target does not know that only add are named, and allowed (373.5049ms)
+✔ refuses a rollback over a migration that drops a column (452.6672ms)
+✔ refuses a rollback over a migration that adds an enum value (455.7284ms)
+✔ refuses a rollback over a migration that sets NOT NULL (405.0885ms)
+✔ refuses a rollback over a migration that adds a NOT NULL column with no default (345.3947ms)
+✔ refuses a rollback over a migration that renames (376.1735ms)
+✔ refuses a rollback over a migration that drops a table (even under a comment) (403.6998ms)
+✔ a column added with a default, or nullable, is an addition (344.8578ms)
+✔ a migration the current image cannot show is not guessed at (290.2811ms)
+✔ the real migrations of this repository are classified, not waved through (35.9954ms)
+✔ rollback.sh no longer claims the migrations only add, and checks before it starts anything (0.1488ms)
+✔ release_rollback_check exists in the shared library and is valid bash (16.0836ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3694.507

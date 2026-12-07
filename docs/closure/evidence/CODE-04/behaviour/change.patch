@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/finance/infrastructure/money-picture.ts b/backend/src/modules/finance/infrastructure/money-picture.ts
+index 76355cbad..255b155e6 100644
+--- a/backend/src/modules/finance/infrastructure/money-picture.ts
++++ b/backend/src/modules/finance/infrastructure/money-picture.ts
+@@ -193,7 +193,7 @@ export async function readMoneyPicture(
+     (schedule) => schedule.dueDate >= today,
+   );
+   const dueSoonSchedules = upcomingSchedules.filter(
+-    (schedule) => schedule.dueDate <= dueSoonEnd,
++    (schedule) => schedule.dueDate < new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000) && dueSoonEnd !== null,
+   );
+
+   const categoryRows = categories.map((category) => {

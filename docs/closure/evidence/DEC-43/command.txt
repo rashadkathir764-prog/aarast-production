@@ -1,0 +1,6 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-43 and DEC-10. Does setting IDEMPOTENCY_TTL_HOURS on the live host reach the backend container?
+run (from the repository root):
+git grep -c "IDEMPOTENCY_TTL_HOURS" 05b3ca83c -- deploy/aws/compose.yml; echo "exit=$?"
+git grep -c "env_file" 05b3ca83c -- deploy/aws/compose.yml; echo "exit=$?"
+git grep -n "IDEMPOTENCY_TTL_HOURS" 05b3ca83c -- deploy backend/src/platform/idempotency/idempotency.interceptor.ts

@@ -1,0 +1,11 @@
+date: 2026-11-30, base 05b3ca83c
+fault: the guests right alone moves the wedding's address and map link again (guest-rsvp.service.ts:836 canManagePlan -> canManageGuests, which the caller already holds), the behaviour before f8c3155d8
+== with the planted fault
+test/guest-rsvp.test.ts exit=1 tests 38 pass 34 fail 4
+  failed: ✖ a member with the guests right writes the card, not the wedding's place
+  failed: ✖ the bride's card speaks to women, and a map link must be HTTPS
+  failed: ✖ the card is saved once per plan, read by the guest, and spoken in the message
+  failed: ✖ the invitation link comes before every map link in the message
+== fault reverted (the base), same worktree
+test/guest-rsvp.test.ts exit=0 tests 38 pass 38 fail 0
+worktree changed files after revert: 0

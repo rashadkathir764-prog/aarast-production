@@ -235,6 +235,7 @@ void main() {
           everything.items.single,
           bridePlan: false,
           now: DateTime(2026, 11, 28),
+          wedding: 'own',
           priceKnown: !everything.items.single.priceUnknownInCopy,
         ).price,
         isNull,

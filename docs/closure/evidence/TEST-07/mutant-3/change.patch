@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/finance/domain/money-timeline-policy.ts b/backend/src/modules/finance/domain/money-timeline-policy.ts
+index 3e44fbdf7..4aae25d3f 100644
+--- a/backend/src/modules/finance/domain/money-timeline-policy.ts
++++ b/backend/src/modules/finance/domain/money-timeline-policy.ts
+@@ -169,7 +169,7 @@ export function listObligations(input: {
+         scheduledAmount: schedule.amount.plus(schedule.partlyPaid),
+         paidTowards: schedule.partlyPaid,
+         dueDate: schedule.dueDate,
+-        isOverdue: schedule.dueDate < today,
++        isOverdue: schedule.dueDate <= today,
+         remindAt: schedule.remindAt,
+         rescheduledFrom: schedule.rescheduledFrom,
+         payer: cost.payer,

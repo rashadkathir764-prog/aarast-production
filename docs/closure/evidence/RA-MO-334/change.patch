@@ -1,0 +1,22 @@
+diff --git a/mobile/test/probe_ra_mo_334_test.dart b/mobile/test/probe_ra_mo_334_test.dart
+new file mode 100644
+index 00000000..faf0c1e0
+--- /dev/null
++++ b/mobile/test/probe_ra_mo_334_test.dart
+@@ -0,0 +1,16 @@
++import 'package:aarast_mobile/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++void main() {
++  // The standalone «اتفاق المهر» card writes «سلّمت <settled> من <total>»
++  // from these two: one figure with thousands' grouping, the other in words.
++  test('probe RA-MO-334: the agreement card says one amount in one format', () {
++    final settled = mahrSettledNumber(500000, 2000000);
++    final total = mahrHomeWords(2000000);
++    expect(
++      settled.contains(',') && total.contains('مليون'),
++      isFalse,
++      reason: 'the card reads «سلّمت $settled من $total»',
++    );
++  });
++}

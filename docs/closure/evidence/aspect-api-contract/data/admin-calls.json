@@ -1,0 +1,749 @@
+[
+ {
+  "file": "admin-web/src/features/audit/api.ts",
+  "line": 38,
+  "first": "`/admin/audit-logs${toQuery(params)}`",
+  "kind": "template",
+  "path": "/admin/audit-logs",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/auth/admin-methods.ts",
+  "line": 18,
+  "first": "'/api/v1/auth/admin/methods'",
+  "kind": "string",
+  "path": "/api/v1/auth/admin/methods",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/auth/admin-methods.ts",
+  "line": 22,
+  "first": "'/api/v1/auth/admin/methods/linked'",
+  "kind": "string",
+  "path": "/api/v1/auth/admin/methods/linked",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/auth/admin-methods.ts",
+  "line": 58,
+  "first": "`/api/v1/auth/admin${path}`",
+  "kind": "template",
+  "path": "/api/v1/auth/admin",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/auth/transport.ts",
+  "line": 71,
+  "first": "'/api/v1/auth/admin/login'",
+  "kind": "string",
+  "path": "/api/v1/auth/admin/login",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/auth/transport.ts",
+  "line": 106,
+  "first": "'/api/v1/auth/admin/login/complete'",
+  "kind": "string",
+  "path": "/api/v1/auth/admin/login/complete",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/auth/transport.ts",
+  "line": 122,
+  "first": "'/api/v1/auth/admin/password-reset/request'",
+  "kind": "string",
+  "path": "/api/v1/auth/admin/password-reset/request",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/auth/transport.ts",
+  "line": 161,
+  "first": "'/api/v1/auth/admin/password-reset/verify'",
+  "kind": "string",
+  "path": "/api/v1/auth/admin/password-reset/verify",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/auth/transport.ts",
+  "line": 183,
+  "first": "'/api/v1/auth/admin/password-reset/confirm'",
+  "kind": "string",
+  "path": "/api/v1/auth/admin/password-reset/confirm",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/auth/transport.ts",
+  "line": 213,
+  "first": "'/api/v1/auth/admin/logout'",
+  "kind": "string",
+  "path": "/api/v1/auth/admin/logout",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 234,
+  "first": "`/admin/services${toQuery(params)}`",
+  "kind": "template",
+  "path": "/admin/services",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 240,
+  "first": "'/admin/services'",
+  "kind": "string",
+  "path": "/admin/services",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 247,
+  "first": "`/admin/services/${id}`",
+  "kind": "template",
+  "path": "/admin/services/:p",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 254,
+  "first": "`/admin/services/${id}`",
+  "kind": "template",
+  "path": "/admin/services/:p",
+  "method": "DELETE",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 261,
+  "first": "'/admin/provider-categories'",
+  "kind": "string",
+  "path": "/admin/provider-categories",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 265,
+  "first": "'/admin/provider-categories'",
+  "kind": "string",
+  "path": "/admin/provider-categories",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 272,
+  "first": "`/admin/provider-categories/${id}`",
+  "kind": "template",
+  "path": "/admin/provider-categories/:p",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 279,
+  "first": "`/admin/provider-categories/${id}`",
+  "kind": "template",
+  "path": "/admin/provider-categories/:p",
+  "method": "DELETE",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 285,
+  "first": "'/admin/cities'",
+  "kind": "string",
+  "path": "/admin/cities",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 289,
+  "first": "'/admin/cities'",
+  "kind": "string",
+  "path": "/admin/cities",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 296,
+  "first": "`/admin/cities/${id}`",
+  "kind": "template",
+  "path": "/admin/cities/:p",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 303,
+  "first": "`/admin/cities/${id}`",
+  "kind": "template",
+  "path": "/admin/cities/:p",
+  "method": "DELETE",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 309,
+  "first": "'/admin/reference-catalogs'",
+  "kind": "string",
+  "path": "/admin/reference-catalogs",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 313,
+  "first": "`/admin/reference-catalogs/${encodeURIComponent(key)}`",
+  "kind": "template",
+  "path": "/admin/reference-catalogs/:p",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 322,
+  "first": "`/admin/reference-catalogs/${encodeURIComponent(catalogKey)}/items`",
+  "kind": "template",
+  "path": "/admin/reference-catalogs/:p/items",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 333,
+  "first": "`/admin/reference-catalogs/${encodeURIComponent(catalogKey)}/items/${id}`",
+  "kind": "template",
+  "path": "/admin/reference-catalogs/:p/items/:p",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 344,
+  "first": "`/admin/reference-catalogs/${encodeURIComponent(catalogKey)}/items/${id}/publish`",
+  "kind": "template",
+  "path": "/admin/reference-catalogs/:p/items/:p/publish",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 351,
+  "first": "`/admin/reference-catalogs/${encodeURIComponent(catalogKey)}/items/${id}`",
+  "kind": "template",
+  "path": "/admin/reference-catalogs/:p/items/:p",
+  "method": "DELETE",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 358,
+  "first": "'/admin/governorates'",
+  "kind": "string",
+  "path": "/admin/governorates",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 362,
+  "first": "'/admin/governorates'",
+  "kind": "string",
+  "path": "/admin/governorates",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 372,
+  "first": "`/admin/governorates/${id}`",
+  "kind": "template",
+  "path": "/admin/governorates/:p",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 379,
+  "first": "`/admin/governorates/${id}`",
+  "kind": "template",
+  "path": "/admin/governorates/:p",
+  "method": "DELETE",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 385,
+  "first": "`/admin/governorates/${governorateId}/districts`",
+  "kind": "template",
+  "path": "/admin/governorates/:p/districts",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 394,
+  "first": "`/admin/governorates/${governorateId}/districts`",
+  "kind": "template",
+  "path": "/admin/governorates/:p/districts",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 404,
+  "first": "`/admin/districts/${id}`",
+  "kind": "template",
+  "path": "/admin/districts/:p",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 411,
+  "first": "`/admin/districts/${id}`",
+  "kind": "template",
+  "path": "/admin/districts/:p",
+  "method": "DELETE",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 415,
+  "first": "`/admin/districts/${districtId}/localities`",
+  "kind": "template",
+  "path": "/admin/districts/:p/localities",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 424,
+  "first": "`/admin/districts/${districtId}/localities`",
+  "kind": "template",
+  "path": "/admin/districts/:p/localities",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 434,
+  "first": "`/admin/localities/${id}`",
+  "kind": "template",
+  "path": "/admin/localities/:p",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/catalog/api.ts",
+  "line": 441,
+  "first": "`/admin/localities/${id}`",
+  "kind": "template",
+  "path": "/admin/localities/:p",
+  "method": "DELETE",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/dashboard/api.ts",
+  "line": 58,
+  "first": "'/admin/dashboard/stats'",
+  "kind": "string",
+  "path": "/admin/dashboard/stats",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/dashboard/api.ts",
+  "line": 64,
+  "first": "`/admin/reports/overview${toQuery(params ?? {})}`",
+  "kind": "template",
+  "path": "/admin/reports/overview",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/dashboard/api.ts",
+  "line": 107,
+  "first": "'/admin/reports/success'",
+  "kind": "string",
+  "path": "/admin/reports/success",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 109,
+  "first": "`/admin/bookings${toQuery(params)}`",
+  "kind": "template",
+  "path": "/admin/bookings",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 113,
+  "first": "`/admin/bookings/${id}`",
+  "kind": "template",
+  "path": "/admin/bookings/:p",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 133,
+  "first": "`/admin/portfolio-items${toQuery(params)}`",
+  "kind": "template",
+  "path": "/admin/portfolio-items",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 141,
+  "first": "`/admin/portfolio-items/${id}/decision`",
+  "kind": "template",
+  "path": "/admin/portfolio-items/:p/decision",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 158,
+  "first": "`/admin/reviews${toQuery(params)}`",
+  "kind": "template",
+  "path": "/admin/reviews",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 164,
+  "first": "`/admin/reviews/${id}/status`",
+  "kind": "template",
+  "path": "/admin/reviews/:p/status",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 172,
+  "first": "`/admin/reviews/${id}/reply-status`",
+  "kind": "template",
+  "path": "/admin/reviews/:p/reply-status",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 179,
+  "first": "`/admin/reviews/${id}`",
+  "kind": "template",
+  "path": "/admin/reviews/:p",
+  "method": "DELETE",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 186,
+  "first": "`/admin/conversation-reports${toQuery(params)}`",
+  "kind": "template",
+  "path": "/admin/conversation-reports",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 195,
+  "first": "`/admin/assistant-reports${toQuery(params)}`",
+  "kind": "template",
+  "path": "/admin/assistant-reports",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 202,
+  "first": "`/admin/assistant-reports/${id}/resolve`",
+  "kind": "template",
+  "path": "/admin/assistant-reports/:p/resolve",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/moderation/api.ts",
+  "line": 213,
+  "first": "`/admin/conversation-reports/${id}/status`",
+  "kind": "template",
+  "path": "/admin/conversation-reports/:p/status",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 196,
+  "first": "`/admin/providers/applications${toQuery(params ?? {})}`",
+  "kind": "template",
+  "path": "/admin/providers/applications",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 202,
+  "first": "`/admin/providers/applications/${id}`",
+  "kind": "template",
+  "path": "/admin/providers/applications/:p",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 208,
+  "first": "`/admin/providers${toQuery(params ?? {})}`",
+  "kind": "template",
+  "path": "/admin/providers",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 227,
+  "first": "'/admin/providers'",
+  "kind": "string",
+  "path": "/admin/providers",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 234,
+  "first": "`/admin/providers/${id}`",
+  "kind": "template",
+  "path": "/admin/providers/:p",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 238,
+  "first": "`/admin/providers/${id}/approve`",
+  "kind": "template",
+  "path": "/admin/providers/:p/approve",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 248,
+  "first": "`/admin/providers/${id}/reject`",
+  "kind": "template",
+  "path": "/admin/providers/:p/reject",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 259,
+  "first": "`/admin/providers/${id}/request-changes`",
+  "kind": "template",
+  "path": "/admin/providers/:p/request-changes",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 272,
+  "first": "`/admin/providers/${id}/review-history`",
+  "kind": "template",
+  "path": "/admin/providers/:p/review-history",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 292,
+  "first": "`/admin/provider-claims${toQuery(params ?? {})}`",
+  "kind": "template",
+  "path": "/admin/provider-claims",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 298,
+  "first": "`/admin/provider-claims/${id}/approve`",
+  "kind": "template",
+  "path": "/admin/provider-claims/:p/approve",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 305,
+  "first": "`/admin/provider-claims/${id}/reject`",
+  "kind": "template",
+  "path": "/admin/provider-claims/:p/reject",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 315,
+  "first": "`/admin/providers/${id}/suspend`",
+  "kind": "template",
+  "path": "/admin/providers/:p/suspend",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 322,
+  "first": "`/admin/providers/${id}/activate`",
+  "kind": "template",
+  "path": "/admin/providers/:p/activate",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 332,
+  "first": "`/admin/providers/${id}/${verified ? 'verify' : 'unverify'}`",
+  "kind": "template",
+  "path": "/admin/providers/:p/:p",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 387,
+  "first": "`/admin/featured-periods${toQuery(params ?? {})}`",
+  "kind": "template",
+  "path": "/admin/featured-periods",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 393,
+  "first": "'/admin/featured-periods/summary'",
+  "kind": "string",
+  "path": "/admin/featured-periods/summary",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 400,
+  "first": "`/admin/providers/${providerId}/featured-periods`",
+  "kind": "template",
+  "path": "/admin/providers/:p/featured-periods",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 407,
+  "first": "`/admin/featured-periods/${id}/end`",
+  "kind": "template",
+  "path": "/admin/featured-periods/:p/end",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 445,
+  "first": "`/admin/provider-profile-changes${toQuery(params)}`",
+  "kind": "template",
+  "path": "/admin/provider-profile-changes",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/providers/api.ts",
+  "line": 453,
+  "first": "`/admin/provider-profile-changes/${id}/decision`",
+  "kind": "template",
+  "path": "/admin/provider-profile-changes/:p/decision",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/users/api.ts",
+  "line": 63,
+  "first": "`/admin/users${toQuery(params ?? {})}`",
+  "kind": "template",
+  "path": "/admin/users",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/users/api.ts",
+  "line": 67,
+  "first": "`/admin/users/${id}`",
+  "kind": "template",
+  "path": "/admin/users/:p",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/users/api.ts",
+  "line": 71,
+  "first": "`/admin/users/${id}/activate`",
+  "kind": "template",
+  "path": "/admin/users/:p/activate",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/users/api.ts",
+  "line": 108,
+  "first": "'/admin/data-requests'",
+  "kind": "string",
+  "path": "/admin/data-requests",
+  "method": "GET",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/users/api.ts",
+  "line": 113,
+  "first": "`/admin/data-requests/${encodeURIComponent(userId)}/restore`",
+  "kind": "template",
+  "path": "/admin/data-requests/:p/restore",
+  "method": "POST",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/features/users/api.ts",
+  "line": 121,
+  "first": "`/admin/users/${id}/disable`",
+  "kind": "template",
+  "path": "/admin/users/:p/disable",
+  "method": "PATCH",
+  "methodVar": null
+ },
+ {
+  "file": "admin-web/src/platform/api/client.ts",
+  "line": 93,
+  "first": "path: string",
+  "kind": "expr",
+  "path": null,
+  "method": "GET",
+  "methodVar": null
+ }
+]

@@ -1,0 +1,7 @@
+review of commit 91390f802 (planted fault 15 of the test review), 2026-11-30, base 05b3ca83c
+worktree: <scratchpad>/wt-t13e, detached at 05b3ca83c (backend/node_modules is a junction to the main tree's, removed after)
+fault: the durable code quota is spent in OpenWA mode only, so the official WhatsApp (Meta) channel sends codes with no allowance (change.patch, auth.service.ts:2416)
+apply: the change in change.patch, then from backend/ of the worktree:
+node --test -r ts-node/register test/auth-otp-mode.test.ts
+then: git checkout -- backend/src/modules/identity/internal/auth/auth.service.ts and the same command again
+result.txt: the failing test's line and node's summary lines (tests, pass, fail) of each run, with the exit code

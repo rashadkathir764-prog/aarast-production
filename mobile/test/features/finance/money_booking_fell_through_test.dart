@@ -147,8 +147,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // Changed on purpose (EXPERIENCE §3.1): «يحتاج انتباهك» is gone; the
+      // kept item is one of the summary's lines.
       final row = find.byKey(
-        const ValueKey('money-attention-fell-through-cost-noor'),
+        const ValueKey('money-line-fell-through-cost-noor'),
       );
       await tester.scrollUntilVisible(row, 200);
       expect(row, findsOneWidget);

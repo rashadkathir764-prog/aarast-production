@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/identity/internal/auth/auth.service.ts b/backend/src/modules/identity/internal/auth/auth.service.ts
+index 7b094912..6b707b4f 100644
+--- a/backend/src/modules/identity/internal/auth/auth.service.ts
++++ b/backend/src/modules/identity/internal/auth/auth.service.ts
+@@ -2413,7 +2413,7 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
+       otpDeliveryOutcomesTotal.inc({ purpose, outcome: "unavailable" });
+       throw error;
+     }
+-    if (mode !== "dev" && !quotaAlreadyConsumed) {
++    if (mode === "openwa" && !quotaAlreadyConsumed) {
+       // SEC-01: the administration's sign-in code, asked only after a
+       // correct password, counts in its own day: strangers spending the
+       // public day of codes no longer shut the admins out.

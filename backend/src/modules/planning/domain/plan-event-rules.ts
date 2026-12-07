@@ -48,6 +48,58 @@ export function isAcceptableEventMapUrl(value: string): boolean {
   }
 }
 
+/**
+ * D181: a place picked on the map, in decimal degrees, as the phone sends it
+ * (`MapPin.latitudeText`): both or neither, inside the Earth's range.
+ */
+export function cleanEventPin(
+  latitude: string | null | undefined,
+  longitude: string | null | undefined,
+): { latitude: string | null; longitude: string | null } {
+  const lat = cleanEventText(latitude);
+  const lng = cleanEventText(longitude);
+  if (lat === null && lng === null) return { latitude: null, longitude: null };
+  const degrees = (value: string | null, limit: number) =>
+    value !== null && /^-?\d{1,3}(\.\d{1,12})?$/.test(value) && Math.abs(Number(value)) <= limit;
+  if (!degrees(lat, 90) || !degrees(lng, 180)) {
+    throw new PlanEventRuleViolation(
+      'EVENT_PIN_INVALID',
+      'latitude and longitude go together, within ±90 and ±180',
+    );
+  }
+  return { latitude: lat, longitude: lng };
+}
+
+/**
+ * Six decimals (about 11 cm), trailing zeros dropped: what a link carries.
+ * The phone's `MapPin.degrees` writes the same (guest_invitation_fixtures).
+ */
+export function pinDegrees(value: string | number): string {
+  let text = Number(value).toFixed(6);
+  if (text.includes('.')) text = text.replace(/0+$/, '').replace(/\.$/, '');
+  return text === '-0' ? '0' : text;
+}
+
+/** D181: the link to a picked place every phone opens, with no key. */
+export function pinMapLink(latitude: string | number, longitude: string | number): string {
+  return `https://www.google.com/maps/search/?api=1&query=${pinDegrees(latitude)},${pinDegrees(longitude)}`;
+}
+
+/**
+ * D181: the map link an occasion's guests receive: its place picked on the
+ * map when there is one, else the link pasted for it (D116 keeps both).
+ */
+export function guestMapLink(event: {
+  latitude: { toString(): string } | string | null;
+  longitude: { toString(): string } | string | null;
+  mapUrl: string | null;
+}): string | null {
+  if (event.latitude != null && event.longitude != null) {
+    return pinMapLink(event.latitude.toString(), event.longitude.toString());
+  }
+  return event.mapUrl ?? null;
+}
+
 /** A plan holds at most this many events (a wedding has a handful). */
 export const PLAN_EVENTS_MAX = 30;
 
@@ -60,7 +112,8 @@ export type PlanEventRuleCode =
   | 'EVENT_EXACT_TIME_INVALID'
   | 'EVENT_DATE_INVALID'
   | 'EVENT_LIMIT_REACHED'
-  | 'EVENT_MAP_URL_INVALID';
+  | 'EVENT_MAP_URL_INVALID'
+  | 'EVENT_PIN_INVALID';
 
 export class PlanEventRuleViolation extends Error {
   constructor(

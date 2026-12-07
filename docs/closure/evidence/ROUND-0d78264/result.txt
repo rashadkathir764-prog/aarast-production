@@ -1,0 +1,7 @@
+Managed smoke run: smoke_20261130105612084_ab20d607
+Isolated database: aarast_smoke_20261130105612084_ab20d607
+STEP 1 - the member cancels the agreement: status CANCELLED
+STEP 2 - reopenCostFromAcceptedOffer brings it back: status OPEN
+STEP 3 - the same member cancels it again: refused, HTTP 409, ConflictException: Contribution dedupe key conflict
+STEP 4 - the agreement after the refusal: status OPEN
+RESULT: defect reproduced (the reopened agreement cannot be cancelled again by the member)

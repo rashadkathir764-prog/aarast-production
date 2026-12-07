@@ -387,3 +387,36 @@ test("RA-BE-152: an approved change's values and the new logo's smaller copies b
     logoMediumUrl: "https://media.example/provider-logo/u1/new-1080.webp",
   });
 });
+
+// D181 (L1 in the cloud-branch requirements map): a provider's pin is a
+// place on Earth. A latitude past ±90 or a longitude past ±180 passed the
+// number check and reached the database (Decimal(10,7): 500 was stored, and
+// 1000 failed there as a server error). Now it is refused as the request's
+// fault, and nothing is written.
+for (const [field, value] of [
+  ["latitude", "90.0000001"],
+  ["latitude", "-91"],
+  ["latitude", "500"],
+  ["longitude", "180.5"],
+  ["longitude", "-181"],
+  ["longitude", "1000"],
+] as const) {
+  test(`D181: a ${field} of ${value} is not a place and is refused`, async () => {
+    const { service, provider } = providerHarness();
+    await assert.rejects(
+      () => service.updateProfile(user, { [field]: value } as any),
+      (error: any) => error?.getStatus?.() === 400 && String(error.message).includes(field),
+    );
+    assert.equal(provider[field], null);
+  });
+}
+
+test("D181: a pin at the edges and inside them is kept", async () => {
+  const { service, provider } = providerHarness();
+  await service.updateProfile(user, { latitude: "15.3694", longitude: "44.1910" } as any);
+  assert.equal(provider.latitude, "15.3694");
+  assert.equal(provider.longitude, "44.1910");
+  await service.updateProfile(user, { latitude: "-90", longitude: "180" } as any);
+  assert.equal(provider.latitude, "-90");
+  assert.equal(provider.longitude, "180");
+});

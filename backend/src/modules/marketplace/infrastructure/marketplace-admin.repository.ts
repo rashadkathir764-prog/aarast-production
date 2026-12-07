@@ -489,6 +489,26 @@ export class MarketplaceAdminRepository implements MarketplaceAdminPort {
     });
   }
 
+  async hasPendingCategoryChangeInTransaction(
+    tx: Prisma.TransactionClient,
+    providerId: string,
+  ): Promise<boolean> {
+    const pending = await profileChangeStore.findPendingProfileChange(tx, providerId);
+    return pending?.primaryCategoryId != null;
+  }
+
+  async changeProviderCategoryInTransaction(
+    tx: Prisma.TransactionClient,
+    providerId: string,
+    categoryId: string,
+  ): Promise<AdminProviderDetailRow> {
+    return tx.provider.update({
+      where: { id: providerId },
+      data: profileChangeStore.categoryListingValues(categoryId),
+      include: providerDetailInclude,
+    });
+  }
+
   async getSuccessCounts(
     client: Prisma.TransactionClient,
     since: Date,

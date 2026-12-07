@@ -1,0 +1,17 @@
+diff --git a/backend/src/marketplace/marketplace-contributor-quote-scope.ts b/backend/src/marketplace/marketplace-contributor-quote-scope.ts
+index 2d2e60bac..3ba063d53 100644
+--- a/backend/src/marketplace/marketplace-contributor-quote-scope.ts
++++ b/backend/src/marketplace/marketplace-contributor-quote-scope.ts
+@@ -83,9 +83,9 @@ export function myQuoteVisibility(
+   quote: Pick<QuoteRequest, "weddingPlanId">,
+   moneyHiddenPlanIds: ReadonlySet<string>,
+ ): QuoteVisibility {
+-  return quote.weddingPlanId && moneyHiddenPlanIds.has(quote.weddingPlanId)
+-    ? { budget: false, contact: true }
+-    : FULL_QUOTE_VISIBILITY;
++  void quote;
++  void moneyHiddenPlanIds;
++  return FULL_QUOTE_VISIBILITY;
+ }
+
+ /** The quote requests the contributor created in the plan, by collaboration's contribution history. */

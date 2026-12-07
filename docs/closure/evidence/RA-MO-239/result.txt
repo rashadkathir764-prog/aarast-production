@@ -1,0 +1,10 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/offline/money_budget_sync_test.dart: 34 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-239-c4439dc9e:
+    base=6387df141 fix=c4439dc9e src=c4439dc9e
+    exit=1
+    +10 -1: an agreement edit sends the fields that changed [E]
+    +10 -2: moving a payment date sends its day, not its amount [E]
+    +10 -3: an agreement edit kept without a connection waits with its changes only, and the phone shows it whole [E]
+    +28 -3: Some tests failed.
+    00:00 +28 -3: Some tests failed.

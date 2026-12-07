@@ -73,10 +73,16 @@ import {
 } from "./otp-channel";
 import {
   type OtpDeliveryResult,
+  OtpDeliveryNotAttemptedError,
   OtpDeliveryUncertainError,
   otpValidMinutes,
 } from "../../../../platform/otp-transport/otp-delivery";
 import { OpenWaOtpChannel } from "../../../../platform/otp-transport/openwa-otp.channel";
+import type { BreakerAdmission } from "../../../../platform/otp-transport/channel-circuit-breaker";
+import {
+  openWaCircuitBreaker,
+  openWaDeliveryMonitor,
+} from "../../../../platform/otp-transport/openwa-channel-health";
 import { WhatsAppOtpChannel } from "../../../../platform/otp-transport/whatsapp-otp.channel";
 import {
   createOpaqueTokenValue,
@@ -95,10 +101,12 @@ import {
 } from "./login-throttle.service";
 import {
   OtpDispatchQuotaService,
+  type OtpQuotaReceipt,
 } from "./otp-dispatch-quota.service";
 import {
   authError,
   AuthErrorCode,
+  otpChannelUnavailableError,
   otpDeliveryUnavailableError,
 } from "../../public/auth-error";
 import {
@@ -242,7 +250,8 @@ export const OTP_DELIVERY_RESPONSE_BOUND_MS = 4_000;
 type SettledOtpDelivery =
   | { outcome: "sent"; result: OtpDeliveryResult }
   | { outcome: "uncertain" }
-  | { outcome: "rejected" };
+  | { outcome: "rejected" }
+  | { outcome: "not_attempted" };
 
 /** Turns a channel's attempt into an outcome; the returned promise never rejects. */
 function settleOtpDelivery(
@@ -253,8 +262,35 @@ function settleOtpDelivery(
     (error: unknown): SettledOtpDelivery =>
       error instanceof OtpDeliveryUncertainError
         ? { outcome: "uncertain" }
-        : { outcome: "rejected" },
+        : error instanceof OtpDeliveryNotAttemptedError
+          ? { outcome: "not_attempted" }
+          : { outcome: "rejected" },
   );
+}
+
+/**
+ * D160 step 2: what a code request has settled before its code exists, in
+ * this order: the channel, its breaker (a refusal there spends nothing and
+ * ends no code), then the quota, kept as a receipt to give back if the
+ * message is never attempted.
+ */
+interface OtpDispatch {
+  selection: OtpChannelSelection;
+  /** Through OpenWA: the channel with a breaker and a monitor. */
+  monitored: boolean;
+  /** Ends the breaker's admission; does nothing once an outcome was recorded. */
+  release: () => void;
+  quota: OtpQuotaReceipt | null;
+}
+
+/** The code just issued, and the live code it replaced (and when), if any. */
+interface IssuedOtpRecord {
+  otpId: string;
+  replacedOtpId: string | null;
+  phone: string;
+  purpose: OtpPurpose;
+  planInviteId: string | null;
+  replacedAt: Date;
 }
 
 /** The outcome if it settles within the bound, otherwise null. */
@@ -2221,7 +2257,10 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
   private async tellPreviousPhone(previousPhone: string): Promise<void> {
     if (this.getOtpMode() !== "openwa") return;
     try {
-      await this.transientDelivery.send({ phone: previousPhone, text: PHONE_CHANGED_NOTICE });
+      await this.transientDelivery.send(
+        { phone: previousPhone, text: PHONE_CHANGED_NOTICE },
+        "SECURITY_NOTICE",
+      );
     } catch (error) {
       this.logger.warn(
         `The old number was not told of a phone change (${
@@ -2388,7 +2427,7 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
       phone,
       OtpPurpose.INVITE_ACCESS,
       context,
-      false,
+      null,
       planInviteId,
       expectedTokenHash,
       allowAcceptedCredentialRecovery,
@@ -2396,101 +2435,174 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
     return response;
   }
 
+  /**
+   * D160 step 2: the channel, its breaker, then the quota. An open breaker
+   * refuses here, before any quota is spent or the number's live code is
+   * replaced, with the same answer for every number.
+   */
+  private async beginOtpDispatch(
+    mode: ReturnType<AuthService["getOtpMode"]>,
+    phone: string,
+    purpose: OtpPurpose,
+    context: OtpDispatchContext,
+  ): Promise<OtpDispatch> {
+    let selection: OtpChannelSelection;
+    let admission: BreakerAdmission | null = null;
+    const monitored = mode === "openwa";
+    try {
+      selection = this.requireOtpChannel(mode);
+      if (monitored) admission = await openWaCircuitBreaker().admit();
+    } catch {
+      otpDeliveryOutcomesTotal.inc({ purpose, outcome: "unavailable" });
+      throw otpDeliveryUnavailableError();
+    }
+    if (admission && !admission.admitted) {
+      otpDeliveryOutcomesTotal.inc({ purpose, outcome: "circuit_open" });
+      openWaDeliveryMonitor().record("AUTH_CODE", "REFUSED");
+      throw otpChannelUnavailableError(
+        Math.max(1, Math.ceil(admission.retryAfterMs / 1000)),
+      );
+    }
+    const release = admission?.admitted ? admission.release : () => undefined;
+    let quota: OtpQuotaReceipt | null = null;
+    if (mode !== "dev") {
+      try {
+        // SEC-01: the administration's sign-in code, asked only after a
+        // correct password, counts in its own day: strangers spending the
+        // public day of codes no longer shut the admins out.
+        quota =
+          (await this.otpDispatchQuota.consume(
+            phone,
+            context,
+            purpose === OtpPurpose.ADMIN_LOGIN ? "ADMIN_SIGN_IN" : "PUBLIC",
+          )) ?? null;
+      } catch (error) {
+        release();
+        throw error;
+      }
+    }
+    return { selection, monitored, release, quota };
+  }
+
   private async issueOtp(
     phone: string,
     purpose: OtpPurpose,
     context: OtpDispatchContext = {},
-    quotaAlreadyConsumed = false,
+    prepared: OtpDispatch | null = null,
     planInviteId: string | null = null,
     expectedInviteTokenHash: string | null = null,
     allowAcceptedCredentialRecovery = false,
   ): Promise<IssuedOtpResponse> {
-    const mode = this.getOtpMode();
-    let selection: OtpChannelSelection;
+    const dispatch =
+      prepared ??
+      (await this.beginOtpDispatch(this.getOtpMode(), phone, purpose, context));
+    let recordedInBackground = false;
     try {
-      selection = this.requireOtpChannel(mode);
-    } catch (error) {
-      otpDeliveryOutcomesTotal.inc({ purpose, outcome: "unavailable" });
-      throw error;
-    }
-    if (mode !== "dev" && !quotaAlreadyConsumed) {
-      // SEC-01: the administration's sign-in code, asked only after a
-      // correct password, counts in its own day: strangers spending the
-      // public day of codes no longer shut the admins out.
-      await this.otpDispatchQuota.consume(
-        phone,
-        context,
-        purpose === OtpPurpose.ADMIN_LOGIN ? "ADMIN_SIGN_IN" : "PUBLIC",
+      const code = dispatch.selection.generateCode();
+      const codeHash = await hashOtpCode(code);
+      const now = new Date();
+      const expiresAt = new Date(
+        now.getTime() + otpValidMinutes() * 60 * 1000,
       );
-    }
 
-    const code = selection.generateCode();
-    const codeHash = await hashOtpCode(code);
-    const now = new Date();
-    const expiresAt = new Date(
-      now.getTime() + otpValidMinutes() * 60 * 1000,
-    );
-
-    const otp = await this.replaceActiveOtp(
-      {
+      const { otp, replacedOtpId, replacedAt } = await this.replaceActiveOtp(
+        {
+          phone,
+          purpose,
+          codeHash,
+          expiresAt,
+          maxAttempts: this.getOtpMaxAttempts(),
+          planInviteId,
+        },
+        expectedInviteTokenHash,
+        allowAcceptedCredentialRecovery,
+      );
+      const issued: IssuedOtpRecord = {
+        otpId: otp.id,
+        replacedOtpId,
         phone,
         purpose,
-        codeHash,
-        expiresAt,
-        maxAttempts: this.getOtpMaxAttempts(),
         planInviteId,
-      },
-      expectedInviteTokenHash,
-      allowAcceptedCredentialRecovery,
-    );
+        replacedAt,
+      };
 
-    const delivery = settleOtpDelivery(
-      selection.channel.deliver(phone, code, purpose),
-    );
-    const settled = await withinOtpResponseBound(delivery);
-    if (settled === null) {
-      // The code is saved and may already be on its way: answer now and let
-      // the receipt be recorded exactly as if it had arrived in time.
-      this.recordLateOtpDelivery(delivery, otp.id, purpose);
-    } else {
-      await this.recordOtpDelivery(settled, otp.id, purpose);
-      if (settled.outcome === "rejected") throw otpDeliveryUnavailableError();
+      const delivery = settleOtpDelivery(
+        dispatch.selection.channel.deliver(phone, code, purpose),
+      );
+      const settled = await withinOtpResponseBound(delivery);
+      if (settled === null) {
+        // The code is saved and may already be on its way: answer now and let
+        // the receipt be recorded exactly as if it had arrived in time.
+        recordedInBackground = true;
+        this.recordLateOtpDelivery(delivery, dispatch, issued);
+      } else {
+        try {
+          await this.recordOtpDelivery(settled, dispatch, issued);
+        } catch (error) {
+          // Nothing was sent either way: the answer stays «unavailable».
+          if (settled.outcome !== "not_attempted") throw error;
+          this.logger.error(
+            `An unsent OTP could not be withdrawn or refunded (purpose ${purpose}): ${
+              error instanceof Error ? error.name : "unknown error"
+            }`,
+          );
+        }
+        if (settled.outcome === "rejected") throw otpDeliveryUnavailableError();
+        if (settled.outcome === "not_attempted") throw otpChannelUnavailableError();
+      }
+      const delivered: Omit<OtpDeliveryResult, "deliveryStatus"> & {
+        deliveryStatus: IssuedOtpResponse["deliveryStatus"];
+      } =
+        settled?.outcome === "sent"
+          ? settled.result
+          : {
+              delivery: "WHATSAPP" as const,
+              deliveryStatus: "UNCERTAIN" as const,
+              message: AuthService.otpDeliveryUncertainMessage,
+            };
+
+      return {
+        otpId: otp.id,
+        phone,
+        purpose,
+        expiresAt,
+        delivery: delivered.delivery,
+        deliveryStatus: delivered.deliveryStatus,
+        ...(delivered.echoCode ? { code: delivered.echoCode } : {}),
+        ...(delivered.message ? { message: delivered.message } : {}),
+      };
+    } finally {
+      if (!recordedInBackground) dispatch.release();
     }
-    const delivered: Omit<OtpDeliveryResult, "deliveryStatus"> & {
-      deliveryStatus: IssuedOtpResponse["deliveryStatus"];
-    } =
-      settled?.outcome === "sent"
-        ? settled.result
-        : {
-            delivery: "WHATSAPP" as const,
-            deliveryStatus: "UNCERTAIN" as const,
-            message: AuthService.otpDeliveryUncertainMessage,
-          };
-
-    return {
-      otpId: otp.id,
-      phone,
-      purpose,
-      expiresAt,
-      delivery: delivered.delivery,
-      deliveryStatus: delivered.deliveryStatus,
-      ...(delivered.echoCode ? { code: delivered.echoCode } : {}),
-      ...(delivered.message ? { message: delivered.message } : {}),
-    };
   }
 
   /**
    * The bookkeeping of one delivery outcome: an uncertain or sent code stays
-   * usable, a definitive rejection consumes it so it can never be verified.
+   * usable, a definitive rejection consumes it so it can never be verified,
+   * and a message never attempted (D160 step 2) withdraws its code, restores
+   * the code it replaced and gives the quota back.
    */
   private async recordOtpDelivery(
     settled: SettledOtpDelivery,
-    otpId: string,
-    purpose: OtpPurpose,
+    dispatch: OtpDispatch,
+    issued: IssuedOtpRecord,
   ): Promise<void> {
+    const { purpose } = issued;
+    const monitor = dispatch.monitored ? openWaDeliveryMonitor() : null;
+    if (settled.outcome === "not_attempted") {
+      otpDeliveryOutcomesTotal.inc({ purpose, outcome: "not_attempted" });
+      monitor?.record("AUTH_CODE", "NOT_ATTEMPTED");
+      try {
+        await this.withdrawUnsentOtp(issued);
+      } finally {
+        await dispatch.quota?.refund();
+      }
+      return;
+    }
     if (settled.outcome === "rejected") {
-      await this.otps.consumeIfActive(this.prisma, otpId, new Date());
+      await this.otps.consumeIfActive(this.prisma, issued.otpId, new Date());
       otpDeliveryOutcomesTotal.inc({ purpose, outcome: "rejected" });
+      monitor?.record("AUTH_CODE", "REJECTED");
       return;
     }
     const delivery =
@@ -2502,24 +2614,44 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
           ? settled.result.deliveryStatus.toLowerCase()
           : "uncertain",
     });
+    monitor?.record(
+      "AUTH_CODE",
+      settled.outcome === "sent" && settled.result.deliveryStatus === "DELIVERED"
+        ? "DELIVERED"
+        : "UNCERTAIN",
+    );
     otpRequestsTotal.inc({ delivery });
+  }
+
+  /**
+   * D160 step 2: the unsent code ends and the code it replaced holds again
+   * (D149, D161: an outage on our side ends nobody's code). Stamped after
+   * [replacedAt] so the two are never confused. SERIALIZABLE, retried on a
+   * serialization failure or deadlock like every such transaction here.
+   */
+  private async withdrawUnsentOtp(issued: IssuedOtpRecord): Promise<void> {
+    const now = new Date(Math.max(Date.now(), issued.replacedAt.getTime() + 1));
+    await runSerializableTransaction(this.prisma, (tx) =>
+      this.otps.withdrawUnsent(tx, { ...issued, now }),
+    );
   }
 
   private recordLateOtpDelivery(
     delivery: Promise<SettledOtpDelivery>,
-    otpId: string,
-    purpose: OtpPurpose,
+    dispatch: OtpDispatch,
+    issued: IssuedOtpRecord,
   ): void {
     const late: Promise<void> = delivery
-      .then((settled) => this.recordOtpDelivery(settled, otpId, purpose))
+      .then((settled) => this.recordOtpDelivery(settled, dispatch, issued))
       .catch((error: unknown) => {
         this.logger.error(
-          `A late OTP delivery outcome could not be recorded (purpose ${purpose}): ${
+          `A late OTP delivery outcome could not be recorded (purpose ${issued.purpose}): ${
             error instanceof Error ? error.name : "unknown error"
           }`,
         );
       })
       .finally(() => {
+        dispatch.release();
         this.lateOtpDeliveries.delete(late);
       });
     this.lateOtpDeliveries.add(late);
@@ -3123,19 +3255,27 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
     context: OtpDispatchContext = {},
   ): Promise<AdminPasswordResetPendingResponse> {
     const phone = PhoneNormalizer.normalizeRequired(dto.phone);
-    const mode = this.getOtpMode();
-    this.requireOtpChannel(mode);
-    if (mode !== "dev") {
-      await this.otpDispatchQuota.consume(phone, context);
-    }
+    // The breaker and the quota first, for every number alike (D160).
+    const dispatch = await this.beginOtpDispatch(
+      this.getOtpMode(),
+      phone,
+      OtpPurpose.ADMIN_RESET_PASSWORD,
+      context,
+    );
 
     const challengeToken = randomBytes(32).toString("hex");
     const subjectHash = LoginThrottleService.subjectHash(phone, "admin");
-    const candidate = await this.findUserByCanonicalPhone(
-      this.prisma,
-      phone,
-      PhoneNormalizer.lookupVariants(phone),
-    );
+    let candidate: Awaited<ReturnType<AuthService["findUserByCanonicalPhone"]>>;
+    try {
+      candidate = await this.findUserByCanonicalPhone(
+        this.prisma,
+        phone,
+        PhoneNormalizer.lookupVariants(phone),
+      );
+    } catch (error) {
+      dispatch.release();
+      throw error;
+    }
     const admin =
       candidate?.role === UserRole.ADMIN && candidate.status === "ACTIVE"
         ? candidate
@@ -3147,7 +3287,7 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
       phone,
       OtpPurpose.ADMIN_RESET_PASSWORD,
       context,
-      mode !== "dev",
+      dispatch,
     );
     const now = new Date();
     const expiresAt = new Date(
@@ -3500,11 +3640,11 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
     >,
     expectedInviteTokenHash: string | null = null,
     allowAcceptedCredentialRecovery = false,
-  ): Promise<OtpCode> {
+  ): Promise<{ otp: OtpCode; replacedOtpId: string | null; replacedAt: Date }> {
     for (let attempt = 0; attempt < 3; attempt++) {
       const now = new Date();
       try {
-        return await this.prisma.$transaction(
+        const { otp, replacedOtpId } = await this.prisma.$transaction(
           async (tx) => {
             if (data.planInviteId) {
               if (!expectedInviteTokenHash) {
@@ -3536,6 +3676,9 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
           },
           { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
         );
+        // The live code was ended at [now]: D160 step 2 restores it, by its
+        // id, if the new code's message is never attempted.
+        return { otp, replacedOtpId, replacedAt: now };
       } catch (error) {
         if (
           data.planInviteId &&

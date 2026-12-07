@@ -1,0 +1,2 @@
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/invite-delivery.test.ts test/sharing-permission-ceiling.test.ts
+(تشغيل واحد لعدة اختبارات من مُصلِح واحد؛ السطر أعلاه هو ما شُغّل حرفيًا)

@@ -37,6 +37,7 @@ import '../../support/preview_fonts.dart';
 import '../../support/app_route_table.dart';
 import '../../support/app_text_scale.dart';
 import '../../support/facts.dart';
+import 'package:aarast_mobile/core/utils/money_formatters.dart';
 
 // The start (D75, prototype a02 to a08): a door with one-tap ways in, one
 // question per screen, the plan kept on the phone, and the account asked
@@ -82,8 +83,13 @@ GoRouter _router({String initialLocation = '/welcome'}) => GoRouter(
 class _SignedIn extends AuthController {
   _SignedIn(super.authRepository);
 
+  bool loggedOut = false;
+
   @override
   AuthStatus get status => AuthStatus.authenticated;
+
+  @override
+  Future<void> logout() async => loggedOut = true;
 }
 
 /// RA-MO-337: the invites the server holds for the signed-in number.
@@ -400,6 +406,26 @@ void main() {
     expect(find.text('opened:/login'), findsOneWidget);
   });
 
+  // NEW-957: an account already in, with no plan and no listing, lands on
+  // the door. «تسجيل الدخول» led back to it; its way out is signing out,
+  // through the same sheet «حسابي» opens.
+  testWidgets('signed in, the door offers signing out, not signing in', (
+    tester,
+  ) async {
+    await _pump(tester, signedIn: true);
+    expect(find.byKey(const ValueKey('door-login')), findsNothing);
+    expect(find.text('تسجيل الدخول'), findsNothing);
+    expect(find.text('اخرج من حسابك'), findsOneWidget);
+    await _tapKey(tester, 'door-logout');
+    expect(find.text('تخرج من حسابك؟'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('account-logout-confirm')));
+    await tester.pumpAndSettle();
+    final auth =
+        tester.element(find.byType(Scaffold).first).read<AuthController>()
+            as _SignedIn;
+    expect(auth.loggedOut, isTrue);
+  });
+
   testWidgets('a02b: one tap on the groom or the bride opens the name', (
     tester,
   ) async {
@@ -472,7 +498,7 @@ void main() {
     await _tap(tester, 'التالي');
     expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
     await _tap(tester, 'لم نتفق بعد');
-    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
   });
 
   testWidgets('a05 «أكمل بدون ميزانية» goes on at once without a total', (
@@ -539,11 +565,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ثلاثة ملايين ر.ي'), findsOneWidget);
     expect(find.text('سلّمت منه'), findsOneWidget);
-    expect(find.text('المتبقي 1 مليون'), findsOneWidget);
+    expect(find.text('المتبقي 1,000,000'), findsOneWidget);
     expect(find.text('موعد تسليم المتبقي'), findsOneWidget);
     await _tap(tester, 'التالي');
     expect(
-      find.text(facts('الميزانية 7 ملايين · المهر 3 ملايين، الباقي 1 مليون')),
+      find.text(
+        facts(
+          'الميزانية ${_yer(7000000)} · المهر ${_yer(3000000)}، الباقي ${_yer(1000000)}',
+        ),
+      ),
       findsOneWidget,
     );
     await _tap(tester, 'افتح خطتك');
@@ -594,11 +624,11 @@ void main() {
       await typeMahr(tester);
       expect(find.text('المهر من الميزانية؟'), findsOneWidget);
       expect(
-        find.text('الميزانية 7 ملايين كلها للعرس، والمهر 2 مليون فوقها'),
+        find.text('الميزانية 7,000,000 كلها للعرس، والمهر 2,000,000 فوقها'),
         findsOneWidget,
       );
       expect(
-        find.text('من الميزانية 7 ملايين: 2 مليون للمهر، و5 ملايين للعرس'),
+        find.text('من الميزانية 7,000,000: 2,000,000 للمهر، و5,000,000 للعرس'),
         findsOneWidget,
       );
       await _tapKey(tester, 'mahr-budget-inside');
@@ -607,7 +637,8 @@ void main() {
       expect(
         find.text(
           facts(
-            'الميزانية 7 ملايين، تشمل المهر · المهر 2 مليون، الباقي 1.5 مليون',
+            'الميزانية ${_yer(7000000)}، تشمل المهر · المهر ${_yer(2000000)}، '
+            'الباقي ${_yer(1500000)}',
           ),
         ),
         findsOneWidget,
@@ -625,7 +656,9 @@ void main() {
 
       expect(
         find.text(
-          facts('الميزانية 7 ملايين · المهر 2 مليون، الباقي 1.5 مليون'),
+          facts(
+            'الميزانية ${_yer(7000000)} · المهر ${_yer(2000000)}، الباقي ${_yer(1500000)}',
+          ),
         ),
         findsOneWidget,
       );
@@ -679,7 +712,7 @@ void main() {
       await tester.tap(find.widgetWithText(JourneyButton, 'التالي'));
       await tester.pumpAndSettle();
       // Still on the step, the choice brought into view.
-      expect(find.text('خطتك جاهزة يا محمد'), findsNothing);
+      expect(find.text('خطتك جاهزة يا محمد'), findsNothing);
       expect(find.byKey(const ValueKey('mahr-total')), findsOneWidget);
       expect(shown(), isTrue);
       tester.view.resetViewInsets();
@@ -688,7 +721,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(JourneyButton, 'التالي'));
       await tester.pumpAndSettle();
-      expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+      expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
       await _tap(tester, 'افتح خطتك');
       expect(plans.request!.budgetIncludesMahr, isNull);
     });
@@ -705,7 +738,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(JourneyButton, 'التالي'));
       await tester.pumpAndSettle();
-      expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+      expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
     });
 
     testWidgets('a bride is never asked', (tester) async {
@@ -940,9 +973,9 @@ void main() {
     final storage = await _pump(tester, finance: finance);
     await _answerUpToReady(tester);
 
-    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
     expect(find.text(facts('عرس محمد · صنعاء')), findsOneWidget);
-    expect(find.text(facts('الميزانية 7 ملايين')), findsOneWidget);
+    expect(find.text(facts('الميزانية ${_yer(7000000)}')), findsOneWidget);
     expect(find.textContaining('بندًا لعرسك'), findsOneWidget);
     // This plan has no date yet (x01), so nothing claims to sit on one.
     expect(find.textContaining('مقترحة'), findsOneWidget);
@@ -1051,7 +1084,7 @@ void main() {
     // Pushed over «جاهزة»: back returns to it with every answer.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
   });
 
   testWidgets('signed in, «افتح خطتي» creates the plan on the server', (
@@ -1161,7 +1194,7 @@ void main() {
     await _pump(tester, signedInPlans: plans);
     await _answerUpToReady(tester);
     await _tap(tester, 'افتح خطتك');
-    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
+    expect(find.text('خطتك جاهزة يا محمد'), findsOneWidget);
     expect(find.text('تعذر إنشاء خطتك.'), findsOneWidget);
 
     // RA-BE-71: trying the same plan again is the same plan to the server.
@@ -1268,7 +1301,7 @@ void main() {
     expect(find.text('هل اتفقتم على المهر؟'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _tap(tester, 'لم نتفق بعد');
-    expect(find.text('خطتك جاهزة يا عبدالرحمن'), findsOneWidget);
+    expect(find.text('خطتك جاهزة يا عبدالرحمن'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1645,3 +1678,6 @@ class _NoRegistry implements PushInstallationRegistry {
     String? bearerToken,
   }) async {}
 }
+
+/// The ready screen's amounts name their currency (no field beside them).
+String _yer(num amount) => formatFullMoney(amount, currencyCode: 'YER');

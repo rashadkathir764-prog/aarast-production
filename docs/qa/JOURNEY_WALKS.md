@@ -11,7 +11,7 @@
 | العريس والعروسة | `groom_walk_test.dart`، `bride_walk_test.dart` |
 | المشاركون | `participant_saleh_walk_test.dart`، `participant_father_walk_test.dart` |
 | المزود | `provider_studio_walk_test.dart`، `provider_review_states_walk_test.dart` |
-| كل المسارات مباشرة | `route_sweep_walk_test.dart` |
+| كل المسارات مباشرة | `route_sweep_walk_test.dart` (العريس)، `route_sweep_bride_walk_test.dart` (العروسة: نفس المسارات في خطتها، رشاد 2026-12-06) |
 | من الطلبات إلى البند | `view_cost_from_requests_walk_test.dart` |
 | من العرض إلى الحجز | `offer_to_booking_walk_test.dart`، `offer_confirm_walk_test.dart` |
 | الحجز ينهي مهمته | `task_closed_by_booking_walk_test.dart` (بعد `offer_confirm` مباشرة) |
@@ -38,7 +38,7 @@
 ```
 
 - يحتاج Docker Desktop شغالًا (الحاوية `aarast-db`)، ويقول ذلك إن كان مطفأ.
-- كلمة سر التجربة في `scripts/walks/walk-pass.txt` (خارج git). المعرّفات تُكتب في `scripts/walks/sweep-ids.txt` تلقائيًا.
+- كلمة سر التجربة في `scripts/walks/walk-pass.txt` (خارج git). المعرّفات تُكتب في `scripts/walks/sweep-ids.txt` تلقائيًا، ومعرّفات خطة العروسة في `sweep-ids-bride.txt`.
 - تُولَّد التذكيرات بخدمة التنبيهات الحقيقية على قاعدة الرحلات المحلية بعد البذر؛ لا تنتظر الجولة موعد cron. اختبار التنبيهات يتحقق من فتح المال والمهام والرجوع بينها، إلى جانب العرض.
 - فشل أي رحلة يجعل المشغّل يخرج بالفشل بعد استعادة ملفات الإضافات؛ لا يكفي وجود تقرير قديم أو اكتمال البناء للحكم بالنجاح.
 - رحلة اسمها يبدأ بـ`offline_groom` تُشغَّل على منفذ مغلق (الخادم بعيد): شغّل `offline_prime` قبلها لتعبئة النسخة وتسجيل المبلغ ووحدته كما ظهرا فعلًا. بعد حجز جديد قد يتغير مبلغ البذر؛ المقارنة مع المعروض قبل الفصل، وتفشل إذا تغيّر المبلغ أو الوحدة أو غابت التهيئة.
@@ -67,8 +67,23 @@
      --dart-define=DEMO_PASSWORD=$env:DEMO_PASSWORD `
      --dart-define=AARAST_WALKS_DIR=$env:TEMP\aarast-walks
    ```
-   `route_sweep` يحتاج أيضًا `--dart-define=AARAST_SWEEP_IDS=planId=...,costId=...` من القاعدة.
+   `route_sweep` يحتاج أيضًا `--dart-define=AARAST_SWEEP_IDS=planId=...,costId=...` من القاعدة (`node scripts/walks/sweep-ids.cjs`)، و`route_sweep_bride` يحتاج `AARAST_SWEEP_IDS_BRIDE` (`node scripts/walks/sweep-ids.cjs 777000102`).
 6. **النتيجة:** في `AARAST_WALKS_DIR\<الرحلة>\`: صورة ونص لكل خطوة، و`report.json`.
+
+## المشي على أندرويد
+
+من `mobile/`، بعد تجهيز قاعدة وخادم محليين معزولين، شغّل الرحلة بأمر Flutter التالي للحصول على نتيجة الاختبار من التطبيق.
+
+```powershell
+flutter drive --no-pub --keep-app-running -d emulator-5560 `
+  --driver=integration_test/journeys/support/walk_driver.dart `
+  --target=integration_test/journeys/route_sweep_walk_test.dart `
+  --dart-define-from-file=$walkConfig
+```
+
+يمرر ملف تعريفات محلي خارج Git المتغيرات المذكورة أعلاه. من محاكي أندرويد يكون عنوان المضيف مثل `http://10.0.2.2:3116`، ومسار المخرجات داخل مساحة التطبيق، مثل `/data/user/0/com.aarast.aarast_mobile/cache/journey-walks`. تُقرأ الملفات من المحاكي باستخدام `adb exec-out run-as com.aarast.aarast_mobile`. شغّل الرحلات الواحدة تلو الأخرى على المحاكي.
+
+يستلم المشغّل نتيجة `integration_test` من التطبيق ويعيد رمز خروج غير صفري عند فشل اختبار أو خطوة. على هذا المحاكي أخفق `flutter test -d` في اشتراك قناة مقارنة الصور قبل تسليم النتيجة إلى المضيف، حتى عندما انتهت خطوات الرحلة. ما زالت اختبارات الصور المرجعية تُشغَّل ببوابة الجوال على ويندوز.
 
 ## تحذيرات
 

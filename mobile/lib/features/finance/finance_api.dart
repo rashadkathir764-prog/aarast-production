@@ -8,6 +8,9 @@ export 'models/budget_category.dart' show BudgetCategory;
 export 'models/cost_draft_intent.dart' show CostDraftIntent;
 export 'models/money_starter_catalog.dart' show moneyStarterPlanItemNames;
 export 'models/wedding_cost.dart' show WeddingCost, moneyValue;
+// D176 (B11): the home's money hero is the summary's, from the one picture.
+export 'models/money_summary.dart' show MoneySummary;
+export 'widgets/money_heroes.dart' show moneySummaryHero;
 export 'providers/finance_provider.dart' show FinanceProvider;
 export 'screens/budget_category_details_screen.dart'
     show BudgetCategoryDetailsScreen;

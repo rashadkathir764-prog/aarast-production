@@ -42,7 +42,13 @@ void main() {
       addTearDown(harness.dispose);
       await _pumpProduct(tester, harness.app);
 
-      expect(find.byKey(const ValueKey('money-cover-unknown')), findsOneWidget);
+      // Changed on purpose (D176, MODEL R3): the hero's verdict asks where
+      // the money comes from; it claims no cover.
+      expect(
+        find.text('سجّل من أين مالك لنعرف إن كان يكفي'),
+        findsOneWidget,
+      );
+      expect(find.text('يكفي'), findsNothing);
       expect(find.textContaining('يغطون'), findsNothing);
       expect(find.textContaining(' معك '), findsNothing);
     });
@@ -57,31 +63,22 @@ void main() {
       await _pumpProduct(tester, harness.app);
 
       expect(find.byType(MoneyOverviewScreen), findsOneWidget);
-      // D102: what is on him first, then his coming dues.
-      expect(find.byKey(const ValueKey('money-share-hero')), findsOneWidget);
-      const dueKey = ValueKey('money-coming-due-schedule-1');
+      // D102: what is on him first (D176: the hero), then his coming dues.
+      expect(find.byKey(const ValueKey('money-summary-hero')), findsOneWidget);
+      const dueKey = ValueKey('money-due-schedule-1');
       await tester.scrollUntilVisible(
         find.byKey(dueKey),
         220,
         scrollable: find.byType(Scrollable).first,
       );
       // An undated rest is not a coming due.
-      expect(
-        find.byKey(const ValueKey('money-coming-due-cost-1')),
-        findsNothing,
-      );
-      // The whole picture opens «البنود», where the costs live (c01); its
-      // budget box carries the cost while no item has an estimate.
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('money-whole-budget')),
-        220,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('money-whole-budget')),
-      );
+      expect(find.byKey(const ValueKey('money-due-cost-1')), findsNothing);
+      // Changed on purpose (EXPERIENCE §3.1): «الصورة كاملة» is gone; the
+      // costs live in «البنود» (c01), the third section.
+      expect(find.byKey(const ValueKey('money-whole-budget')), findsNothing);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('money-whole-budget')));
+      await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('money-item-category-1')),
@@ -142,7 +139,7 @@ void main() {
       await tester.pumpAndSettle();
       harness.router.pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
+      await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
       await tester.pumpAndSettle();
       // D102: an item opens its page; its agreement is one press on.
       const itemKey = ValueKey('money-item-category-1');
@@ -943,7 +940,7 @@ void main() {
       addTearDown(harness.dispose);
       await _pumpProduct(tester, harness.app);
 
-      await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
+      await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
       await tester.pumpAndSettle();
       expect(find.text('القاعات'), findsWidgets);
       expect(find.text('حجز القاعة'), findsNothing);
@@ -965,7 +962,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
+      await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
       await tester.pumpAndSettle();
       expect(market.loads, 1);
       expect(find.text('وصلك عرض'), findsOneWidget);
@@ -1010,7 +1007,7 @@ void main() {
 
       expect(harness.provider.canManageMoney, isTrue);
       expect(harness.provider.canManageBudget, isFalse);
-      await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
+      await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('money-empty-add-cost')), findsNothing);
     });
@@ -1050,7 +1047,7 @@ void main() {
           findsNothing,
         );
         // c01: the costs live under «البنود».
-        await tester.tap(find.byKey(const ValueKey('journey-tab-1')));
+        await tester.tap(find.byKey(const ValueKey('journey-tab-2')));
         await tester.pumpAndSettle();
         expect(find.text('القاعات'), findsWidgets);
         expect(

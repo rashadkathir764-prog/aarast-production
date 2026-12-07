@@ -16,18 +16,25 @@ const _deepest = MoneyCoverageShort(
 
 String _money(Object? value) => '«$value»';
 
+// Changed on purpose (D174-3): «ينقصك» is the money in hand's walk through
+// the wedding (`withoutPledges`); it was the walk with the promised money.
 MoneyCoverage _verdict(
   MoneyCoverageVerdict verdict, {
-  MoneyCoverageRun withPledges = const MoneyCoverageRun(),
-}) => MoneyCoverage(verdict: verdict, withPledges: withPledges);
+  MoneyCoverageRun inHand = const MoneyCoverageRun(),
+}) => MoneyCoverage(verdict: verdict, withoutPledges: inHand);
 
 void main() {
-  test('each of the four verdicts has its own tag', () {
+  test('each of the verdicts has its own tag', () {
     expect(moneyCoverTag(_verdict(MoneyCoverageVerdict.nothingDue), _money), (
       ok: true,
       conditional: false,
       words: 'يكفي',
     ));
+    // D174 (MODEL R3): nothing before the wedding: the money suffices until it.
+    expect(
+      moneyCoverTag(_verdict(MoneyCoverageVerdict.nothingDueByWedding), _money),
+      (ok: true, conditional: false, words: 'يكفي'),
+    );
     expect(moneyCoverTag(_verdict(MoneyCoverageVerdict.covered), _money), (
       ok: true,
       conditional: false,
@@ -41,10 +48,7 @@ void main() {
       moneyCoverTag(
         _verdict(
           MoneyCoverageVerdict.short,
-          withPledges: const MoneyCoverageRun(
-            firstShort: _short,
-            deepest: _deepest,
-          ),
+          inHand: const MoneyCoverageRun(firstShort: _short, deepest: _deepest),
         ),
         _money,
       ),
@@ -58,7 +62,7 @@ void main() {
       moneyCoverTag(
         _verdict(
           MoneyCoverageVerdict.short,
-          withPledges: const MoneyCoverageRun(firstShort: _short),
+          inHand: const MoneyCoverageRun(firstShort: _short),
         ),
         _money,
       ).words,
@@ -76,9 +80,13 @@ void main() {
   });
 
   test('«أخفِ المبالغ» hides the tag\'s figure, and only then', () {
-    expect(moneyCoverFigure('250000', currency: 'YER', hidden: true), '••••');
+    // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+    expect(
+      moneyCoverFigure('250000', currency: 'YER', hidden: true),
+      '•••••••',
+    );
     final shown = moneyCoverFigure('250000', currency: 'YER', hidden: false);
-    expect(shown, isNot('••••'));
+    expect(shown, isNot('•••••••'));
     expect(shown, contains('250'));
   });
 }

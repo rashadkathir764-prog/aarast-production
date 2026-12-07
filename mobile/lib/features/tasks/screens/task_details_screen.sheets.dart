@@ -1,7 +1,13 @@
 part of 'task_details_screen.dart';
 
-/// A fixed dimension of this layout, not a spacing step (D74).
+/// A fixed dimension of this layout, not a spacing step (D74), measured at
+/// text size 1; it grows with the reader's text size, so the words in it stay
+/// whole (NEW-970: «المسؤو / ل» at 1.3).
 const _taskSheetLabelWidth = 64.0;
+
+/// The contact card's width, at text size 1, from which «واتساب» and «رسالة
+/// نصية» sit side by side whole; under it they go one under the other.
+const _sendSideBySide = 260.0;
 
 class _Fact extends StatelessWidget {
   const _Fact({required this.icon, required this.label, required this.value});
@@ -20,7 +26,7 @@ class _Fact extends StatelessWidget {
           Icon(icon, size: AarastV3Icon.md, color: context.accent.primary),
           const SizedBox(width: AarastV3Space.x2),
           SizedBox(
-            width: _taskSheetLabelWidth,
+            width: MediaQuery.textScalerOf(context).scale(_taskSheetLabelWidth),
             child: Text(
               label,
               style: JourneyType.of(
@@ -96,21 +102,37 @@ class _ContactCard extends StatelessWidget {
       IconData icon,
       String how,
       VoidCallback onPressed,
-    ) => Expanded(
-      child: Semantics(
-        button: true,
-        label: '$send المهمة لـ$name $how',
-        onTap: onPressed,
-        excludeSemantics: true,
-        child: JourneyButton.outline(
-          key: ValueKey(key),
-          label: label,
-          icon: icon,
-          expand: true,
-          onPressed: onPressed,
-        ),
+    ) => Semantics(
+      button: true,
+      label: '$send المهمة لـ$name $how',
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: JourneyButton.outline(
+        key: ValueKey(key),
+        label: label,
+        icon: icon,
+        expand: true,
+        onPressed: onPressed,
       ),
     );
+    final buttons = [
+      if (onWhatsApp case final onWhatsApp?)
+        sendButton(
+          'task-contact-whatsapp',
+          'واتساب',
+          LucideIcons.messageCircle,
+          'على واتساب',
+          onWhatsApp,
+        ),
+      if (onSms case final onSms?)
+        sendButton(
+          'task-contact-sms',
+          'رسالة نصية',
+          LucideIcons.messageSquare,
+          'برسالة نصية',
+          onSms,
+        ),
+    ];
     return JourneyBox(
       key: const ValueKey('task-contact'),
       padding: const EdgeInsets.all(AarastV3Space.x3),
@@ -118,29 +140,35 @@ class _ContactCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _contactRow(context),
-          if (onWhatsApp != null || onSms != null) ...[
+          if (buttons.isNotEmpty) ...[
             const SizedBox(height: AarastV3Space.x3),
-            Row(
-              children: [
-                if (onWhatsApp case final onWhatsApp?)
-                  sendButton(
-                    'task-contact-whatsapp',
-                    'واتساب',
-                    LucideIcons.messageCircle,
-                    'على واتساب',
-                    onWhatsApp,
-                  ),
-                if (onWhatsApp != null && onSms != null)
-                  const SizedBox(width: AarastV3Space.x2),
-                if (onSms case final onSms?)
-                  sendButton(
-                    'task-contact-sms',
-                    'رسالة نصية',
-                    LucideIcons.messageSquare,
-                    'برسالة نصية',
-                    onSms,
-                  ),
-              ],
+            // Side by side while each keeps its word whole; on a narrow
+            // phone at a large text «واتساب» broke inside the word, so the
+            // two go one under the other.
+            LayoutBuilder(
+              builder: (context, box) {
+                final scale = MediaQuery.textScalerOf(context).scale(1);
+                if (buttons.length == 1 ||
+                    box.maxWidth / scale >= _sendSideBySide) {
+                  return Row(
+                    children: [
+                      for (final (i, button) in buttons.indexed) ...[
+                        if (i > 0) const SizedBox(width: AarastV3Space.x2),
+                        Expanded(child: button),
+                      ],
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, button) in buttons.indexed) ...[
+                      if (i > 0) const SizedBox(height: AarastV3Space.x2),
+                      button,
+                    ],
+                  ],
+                );
+              },
             ),
           ],
         ],
@@ -151,9 +179,11 @@ class _ContactCard extends StatelessWidget {
   Widget _contactRow(BuildContext context) {
     return Row(
       children: [
+        // D188: the same soft face as the task rows above it.
         JourneyAvatar(
           letter: nameLetter(name),
-          color: context.accent.primary,
+          color: context.accent.primarySoft,
+          letterColor: context.accent.primary,
           size: AarastV3Size.mark,
         ),
         const SizedBox(width: AarastV3Space.x3),

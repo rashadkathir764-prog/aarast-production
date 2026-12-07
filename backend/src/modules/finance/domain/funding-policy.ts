@@ -106,6 +106,36 @@ export function expectedFundingReminder(
   return null;
 }
 
+/**
+ * D174-6 (MODEL R8, Q11 in D184): «نفس المال أم مال آخر؟». The question is
+ * about a live payment someone else made for the owner (his own money never
+ * passed through anyone's hands twice). SAME names the money he received it
+ * from: family support or a gift that arrived, in the same plan; OTHER names
+ * none. The answer is the owner's (funding is his private picture).
+ */
+export function sameMoneyAnswerViolation(input: {
+  answer: 'SAME' | 'OTHER';
+  payment: { entryType: 'PAYMENT' | 'REVERSAL'; reversed: boolean; ownerMoney: boolean };
+  /** The source SAME names; null when none was named or it is not in the plan. */
+  source: { kind: FundingSourceKind; status: FundingSourceStatus } | null;
+  sourceNamed: boolean;
+}): FinanceViolation | null {
+  const { payment } = input;
+  if (payment.entryType !== 'PAYMENT' || payment.reversed || payment.ownerMoney) {
+    return conflict('Only a payment someone else made for the owner can be his received money');
+  }
+  if (input.answer === 'OTHER') return null;
+  if (!input.sourceNamed) {
+    return invalid('The same money needs the received money it came from');
+  }
+  const source = input.source;
+  return source &&
+    source.status === 'RECEIVED' &&
+    (source.kind === 'FAMILY_SUPPORT' || source.kind === 'GIFT')
+    ? null
+    : invalid('The same money is received family support or a gift of this plan');
+}
+
 /** A paid repayment is only reopened, never edited or cancelled directly. */
 /**
  * RA-BE-27: a paid repayment is deleted as it is edited or cancelled: marked

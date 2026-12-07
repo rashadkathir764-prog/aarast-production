@@ -181,9 +181,11 @@ Future<void> _shot(
   Widget home,
   TaskTimelineProvider provider, {
   double h = 844,
+  double w = 390,
+  double text = 1,
   Future<void> Function()? act,
 }) async {
-  tester.view.physicalSize = Size(390 * 2, h * 2);
+  tester.view.physicalSize = Size(w * 2, h * 2);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -198,7 +200,10 @@ Future<void> _shot(
         // Keep the real view size: a bare MediaQueryData has size zero, which
         // collapses widths that read MediaQuery.sizeOf.
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          data: MediaQuery.of(context).copyWith(
+            disableAnimations: true,
+            textScaler: TextScaler.linear(text),
+          ),
           child: child!,
         ),
         home: Scaffold(body: SafeArea(child: home)),
@@ -208,6 +213,7 @@ Future<void> _shot(
   await tester.pump(const Duration(milliseconds: 600));
   if (act != null) await act();
   await tester.pump(const Duration(seconds: 1));
+  expect(tester.takeException(), isNull, reason: name);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('out/$name.png'),
@@ -234,6 +240,18 @@ void main() {
       const TaskTimelineScreen(weddingPlanId: _plan),
       await _provider(_activeTasks),
       h: 1900,
+    );
+  });
+
+  // The widest common phone: nothing stretched or left floating.
+  testWidgets('t02 tasks active at 420', (tester) async {
+    await _shot(
+      tester,
+      't02_tasks_active_420',
+      const TaskTimelineScreen(weddingPlanId: _plan),
+      await _provider(_activeTasks),
+      h: 1900,
+      w: 420,
     );
   });
 
@@ -322,6 +340,19 @@ void main() {
   });
 
   // d04: a task opens on its own screen; its menu (x16) holds the actions.
+  // The narrowest phone with large text: nothing cut, nothing crowded.
+  testWidgets('t02 tasks active at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      't02_tasks_active_320_13',
+      const TaskTimelineScreen(weddingPlanId: _plan),
+      await _provider(_activeTasks),
+      h: 2400,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
   testWidgets('t05 task details and menu', (tester) async {
     final task = _activeTasks.firstWhere((t) => t.id == 't4');
     await _shot(
@@ -373,6 +404,45 @@ void main() {
       const CreateTaskScreen(weddingPlanId: _plan),
       await _provider(_activeTasks),
       h: 1300,
+    );
+  });
+
+  testWidgets('t05 task details at 320 and text 1.3', (tester) async {
+    final task = _activeTasks.firstWhere((t) => t.id == 't4');
+    await _shot(
+      tester,
+      't05_task_details_320_13',
+      TaskDetailsScreen(
+        weddingPlanId: _plan,
+        taskId: task.id,
+        initialTask: task,
+      ),
+      await _provider(_activeTasks),
+      h: 1300,
+      w: 320,
+      text: 1.3,
+      act: () async {
+        // «واتساب» broke inside the word side by side: one under the other.
+        final whatsApp = tester.getRect(
+          find.byKey(const ValueKey('task-contact-whatsapp')),
+        );
+        final sms = tester.getRect(
+          find.byKey(const ValueKey('task-contact-sms')),
+        );
+        expect(sms.top, greaterThanOrEqualTo(whatsApp.bottom));
+      },
+    );
+  });
+
+  testWidgets('t07 create task at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      't07_create_task_320_13',
+      const CreateTaskScreen(weddingPlanId: _plan),
+      await _provider(_activeTasks),
+      h: 1800,
+      w: 320,
+      text: 1.3,
     );
   });
 

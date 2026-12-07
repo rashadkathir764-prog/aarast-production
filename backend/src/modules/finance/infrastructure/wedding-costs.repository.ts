@@ -3,6 +3,9 @@ import { CostPaymentType, PaymentScheduleStatus, Prisma, WeddingCostStatus, type
 import type { PrismaService } from '../../../platform/database/prisma.service';
 import { weddingCostResponseInclude } from '../public/wedding-cost.presenter';
 import { likePatternContaining } from '../../../shared-kernel/text/arabic-search';
+import { sameMoneyAnswerViolation } from '../domain/funding-policy';
+import { paidFromOwnerMoney } from '../domain/payer-policy';
+import { raiseFinanceViolation } from '../internal/finance-violation.http';
 
 type Client = Prisma.TransactionClient | PrismaService;
 
@@ -314,4 +317,85 @@ export async function lockPaymentSchedule(tx: Prisma.TransactionClient, id: stri
     Prisma.sql`SELECT "id" FROM "PaymentSchedule" WHERE "id" = ${id} FOR UPDATE`,
   );
   if (rows.length === 0) throw new NotFoundException('Payment schedule not found');
+}
+
+/** D174-6: the owner's answer to «نفس المال أم مال آخر؟», as it is kept on a payment. */
+export interface SameMoneyAnswer {
+  paymentId: string;
+  answer: 'SAME' | 'OTHER';
+  /** SAME: the received money it was. */
+  viaOwnerSourceId: string | null;
+  /** When the answer was given; the question is not asked again. */
+  duplicateCheckedAt: Date;
+}
+
+/**
+ * D174-6 (MODEL R8, Q11 in D184): keeps the owner's answer on one payment of
+ * his plan, after the finance rule (`sameMoneyAnswerViolation`): SAME names
+ * the received family support or gift it was, OTHER names none. The same
+ * answer again changes nothing (its first day stays); another answer
+ * replaces it. The caller has locked the payment and checked that the reader
+ * is the plan's owner (funding is his private picture).
+ */
+export async function recordSameMoneyAnswer(
+  tx: Prisma.TransactionClient,
+  input: {
+    paymentId: string;
+    weddingPlanId: string;
+    persona: string | null;
+    answer: 'SAME' | 'OTHER';
+    sourceId: string | null | undefined;
+    answeredAt: Date;
+  },
+): Promise<SameMoneyAnswer> {
+  const payment = await tx.costPayment.findUnique({
+    where: { id: input.paymentId },
+    select: {
+      id: true,
+      entryType: true,
+      viaOwnerSourceId: true,
+      duplicateCheckedAt: true,
+      reversedBy: { select: { id: true } },
+      weddingCost: { select: { weddingPlanId: true, status: true, payer: true } },
+    },
+  });
+  if (!payment || payment.weddingCost.weddingPlanId !== input.weddingPlanId) {
+    throw new NotFoundException('Cost payment not found');
+  }
+  const sourceId = input.answer === 'SAME' ? (input.sourceId ?? null) : null;
+  const source = sourceId
+    ? await tx.fundingSource.findFirst({
+        where: { id: sourceId, weddingPlanId: input.weddingPlanId },
+        select: { kind: true, status: true },
+      })
+    : null;
+  raiseFinanceViolation(
+    sameMoneyAnswerViolation({
+      answer: input.answer,
+      payment: {
+        entryType: payment.entryType,
+        reversed:
+          payment.reversedBy !== null ||
+          payment.weddingCost.status === WeddingCostStatus.CANCELLED,
+        ownerMoney: paidFromOwnerMoney(payment.weddingCost.payer, input.persona),
+      },
+      source,
+      sourceNamed: sourceId !== null,
+    }),
+  );
+  const answered = (viaOwnerSourceId: string | null, duplicateCheckedAt: Date) => ({
+    paymentId: payment.id,
+    answer: viaOwnerSourceId === null ? ('OTHER' as const) : ('SAME' as const),
+    viaOwnerSourceId,
+    duplicateCheckedAt,
+  });
+  if (payment.duplicateCheckedAt !== null && payment.viaOwnerSourceId === sourceId) {
+    return answered(payment.viaOwnerSourceId, payment.duplicateCheckedAt);
+  }
+  const saved = await tx.costPayment.update({
+    where: { id: payment.id },
+    data: { viaOwnerSourceId: sourceId, duplicateCheckedAt: input.answeredAt },
+    select: { viaOwnerSourceId: true, duplicateCheckedAt: true },
+  });
+  return answered(saved.viaOwnerSourceId, saved.duplicateCheckedAt as Date);
 }

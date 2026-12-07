@@ -1,0 +1,7 @@
+date: 2026-11-30, base 05b3ca83c
+fault: the items tab works out «متاح منها» in Dart again (money_overview_screen.items_view.dart:315 the budget less wedding.expected plus the mahr, the server's budgetLeft ignored)
+== with the planted fault: exit=0; last line: +89: All tests passed!
+  compile errors: 0
+== the base: exit=0; last line: +89: All tests passed!
+  compile errors: 0
+worktree changed files after revert: 0

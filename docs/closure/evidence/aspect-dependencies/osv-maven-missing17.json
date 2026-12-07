@@ -1,0 +1,104 @@
+[
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.collection:collection-jvm",
+  "version": "1.4.2",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.navigationevent:navigationevent-android",
+  "version": "1.0.2",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.compose.runtime:runtime-annotation-android",
+  "version": "1.9.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore-preferences-android",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore-android",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore-core-android",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "org.jetbrains.kotlin:kotlin-android-extensions-runtime",
+  "version": "1.9.22",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore-core-okio-jvm",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "com.squareup.okio:okio-jvm",
+  "version": "3.4.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.datastore:datastore-preferences-core-android",
+  "version": "1.1.7",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "io.flutter:flutter_embedding_release",
+  "version": "1.0.0-59aa584fdf100e6c78c785d8a5b565d1de4b48ab",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.print:print",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.vectordrawable:vectordrawable-animated",
+  "version": "1.1.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "io.sentry:sentry-android-replay",
+  "version": "8.49.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.legacy:legacy-support-core-ui",
+  "version": "1.0.0",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.transition:transition",
+  "version": "1.4.1",
+  "vulns": []
+ },
+ {
+  "ecosystem": "Maven",
+  "name": "androidx.sqlite:sqlite-android",
+  "version": "2.5.2",
+  "vulns": []
+ }
+]

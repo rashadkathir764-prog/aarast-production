@@ -1,0 +1,251 @@
+@Tags(['golden'])
+library;
+
+// TEMPORARY (D164 + D177 evidence, not committed under test/): the home's
+// count card and «أسبوع العرس», and the guests tab, at 320, 360 and 400 with
+// the text at 1.3, before and after. Run with D177_PHASE=before on the old
+// code and D177_PHASE=after on the new one:
+//   flutter test test/d177_capture_test.dart --update-goldens
+
+import 'dart:io';
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:aarast_mobile/features/guests/data/guests_api.dart';
+import 'package:aarast_mobile/features/guests/models/guest.dart';
+import 'package:aarast_mobile/features/guests/providers/guests_provider.dart';
+import 'package:aarast_mobile/features/guests/screens/guest_list_screen.dart';
+import 'package:aarast_mobile/features/wedding_day/data/plan_events_api.dart';
+import 'package:aarast_mobile/features/wedding_day/models/plan_event.dart';
+import 'package:aarast_mobile/features/wedding_day/providers/plan_events_provider.dart';
+import 'package:aarast_mobile/features/wedding_plans/models/dashboard_summary.dart';
+import 'package:aarast_mobile/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import 'support/preview_fonts.dart';
+
+final _phase = Platform.environment['D177_PHASE'] ?? 'after';
+const _plan = 'plan-1';
+
+DashboardSummary _summary(DateTime date, int days) => DashboardSummary.fromJson({
+  'planId': _plan,
+  'title': 'عرس محمد',
+  'city': 'صنعاء',
+  'currency': 'YER',
+  'status': 'PLANNING',
+  'progressPercentage': 40,
+  'weddingDate': date.toIso8601String().substring(0, 10),
+  'daysRemaining': days,
+  'totalTasks': 20,
+  'completedTasks': 12,
+  'overdueTasks': 1,
+  'todayTasks': 0,
+  'guestCount': 124,
+  'venueSecured': true,
+  'confirmedGuests': 86,
+  'providerCount': 0,
+  'quoteRequestsCount': 0,
+  'unreadNotificationsCount': 0,
+  'nextBestActions': const [],
+  'permissions': {
+    'isOwner': true,
+    'canViewMoney': false,
+    'canManageTasks': true,
+    'canManageMoney': false,
+    'canManagePlan': true,
+  },
+});
+
+GuestToldOccasion _told() => GuestToldOccasion(
+  planEventId: 'wedding-1',
+  version: 1,
+  at: DateTime(2026, 11, 2),
+);
+
+Guest _guest(
+  String id,
+  String name, {
+  String status = 'INVITED',
+  String? group,
+  String? phone,
+  bool told = true,
+}) => Guest(
+  id: id,
+  weddingPlanId: _plan,
+  name: name,
+  phone: phone,
+  side: 'GROOM',
+  status: status,
+  attendanceStatus: switch (status) {
+    'CONFIRMED' => 'CONFIRMED',
+    'DECLINED' => 'DECLINED',
+    _ => 'PENDING',
+  },
+  invitationStatus: told ? 'SENT' : 'NOT_SENT',
+  seatsCount: 1,
+  groupId: group,
+  told: told ? [_told()] : const [],
+  createdAt: DateTime(2026, 10, 1),
+  updatedAt: DateTime(2026, 10, 1),
+);
+
+final _guests = [
+  _guest(
+    'a',
+    'أحمد محمد الحيمي',
+    status: 'CONFIRMED',
+    group: 'friends',
+    phone: '0771234567',
+  ),
+  _guest('b', 'خالد علي المقطري', group: 'work', phone: '0733112233'),
+  _guest('c', 'صالح عبدالله عبيد', group: 'family', phone: '0770987654'),
+  _guest(
+    'd',
+    'فيصل أحمد باوزير',
+    status: 'DECLINED',
+    group: 'family',
+    phone: '0711445566',
+  ),
+  _guest('e', 'محمد سعيد الشرفي', phone: '0700111222', told: false),
+];
+
+const _groups = [
+  GuestGroup(id: 'friends', weddingPlanId: _plan, name: 'الأصدقاء'),
+  GuestGroup(id: 'work', weddingPlanId: _plan, name: 'زملاء العمل'),
+  GuestGroup(id: 'family', weddingPlanId: _plan, name: 'الأهل'),
+];
+
+class _Api extends GuestsApi {
+  _Api() : super(ApiClient(tokenProvider: () async => null));
+
+  @override
+  Future<List<Guest>> getGuests(String weddingPlanId) async => _guests;
+
+  @override
+  Future<List<GuestGroup>> getGroups(String weddingPlanId) async => _groups;
+
+  @override
+  Future<GuestSummary> getSummary({
+    required String weddingPlanId,
+    List<Guest>? localGuests,
+    List<GuestGroup>? localGroups,
+  }) async => GuestSummary.fromGuests(
+    weddingPlanId: weddingPlanId,
+    guests: _guests,
+    groups: _groups,
+  );
+}
+
+/// The plan's occasions: the wedding alone, the id the guests were told of.
+class _Events extends PlanEventsProvider {
+  _Events()
+    : super(api: PlanEventsApi(ApiClient(tokenProvider: () async => null)));
+
+  @override
+  PlanEventsView? viewOf(String weddingPlanId) => PlanEventsView(
+    weddingPlanId: weddingPlanId,
+    canEdit: true,
+    items: const [PlanEvent(id: 'wedding-1', type: PlanEventType.wedding)],
+    suggestions: const [],
+  );
+
+  @override
+  Future<void> load(String weddingPlanId) async {}
+}
+
+void _phone(WidgetTester tester, double width, double height) {
+  tester.view.physicalSize = Size(width, height);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+  addTearDown(() {
+    tester.view.reset();
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+}
+
+Widget _app(Widget body) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: AppTheme.light(),
+  home: Directionality(
+    textDirection: TextDirection.rtl,
+    child: JourneyProfileScope(profile: JourneyProfile.groom, child: body),
+  ),
+);
+
+void main() {
+  setUpAll(loadPreviewAppFonts);
+  final today = DateTime(2026, 12, 4, 9);
+  setUpAll(() => pinAppClock(today));
+  tearDownAll(resetAppClock);
+
+  for (final width in [320.0, 360.0, 400.0]) {
+    for (final days in [48, 5]) {
+      if (days == 5 && width != 360) continue;
+      testWidgets('home ${width.toInt()} at 1.3, $days days', (tester) async {
+        _phone(tester, width, 760);
+        final date = DateTime(2026, 12, 4).add(Duration(days: days));
+        await tester.pumpWidget(
+          _app(
+            Scaffold(
+              backgroundColor: AarastV3Color.canvas,
+              body: AarastDashboardView(
+                summary: _summary(date, days),
+                userName: 'محمد',
+                bottomPadding: 24,
+                now: today,
+                onNotifications: () {},
+                onProfile: () {},
+                onOpenPlan: () {},
+                onOpenMoney: () {},
+                onOpenTasks: () {},
+                onOpenProviders: () {},
+                onOpenGuests: () {},
+                onOpenSharing: () {},
+                onOpenNextStep: () {},
+                onOpenImportantItem: (_) {},
+                onOpenWeek: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'd177/home_${width.toInt()}_d${days}_$_phase.png',
+          ),
+        );
+      });
+    }
+
+    testWidgets('guests ${width.toInt()} at 1.3', (tester) async {
+      _phone(tester, width, 1700);
+      final api = _Api();
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<GuestsApi>.value(value: api),
+            ChangeNotifierProvider<GuestsProvider>(
+              create: (_) => GuestsProvider(api),
+            ),
+            ChangeNotifierProvider<PlanEventsProvider>(
+              create: (_) => _Events(),
+            ),
+          ],
+          child: _app(
+            const GuestListScreen(weddingPlanId: _plan, showHeaderAdd: false),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('d177/guests_${width.toInt()}_$_phase.png'),
+      );
+    });
+  }
+}

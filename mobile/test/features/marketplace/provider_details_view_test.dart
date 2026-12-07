@@ -1,8 +1,11 @@
+import 'package:aarast_mobile/core/maps/map_pin.dart';
 import 'package:aarast_mobile/core/theme/app_theme.dart';
 import 'package:aarast_mobile/features/marketplace/models/marketplace_models.dart';
 import 'package:aarast_mobile/features/marketplace/models/provider_portfolio.dart';
 import 'package:aarast_mobile/features/marketplace/widgets/provider_details_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../support/app_text_scale.dart';
 
@@ -195,6 +198,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // D181 (L1): the place he picked on the map opens outside the app from
+  // «افتح الخريطة», under the address card kept as it was; with no place
+  // picked the card says the address alone.
+  testWidgets('his picked place opens the phone\'s map at it', (tester) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final opened = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'launch') {
+            opened.add((call.arguments as Map)['url'] as String);
+          }
+          return true;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+    final location = find.byKey(const ValueKey('provider-details-location'));
+    final map = find.byKey(const ValueKey('provider-details-map'));
+
+    await _pumpView(tester, provider: _provider(address: 'حدة'));
+    await tester.scrollUntilVisible(location, 300, scrollable: _page);
+    expect(map, findsNothing);
+
+    await _pumpView(
+      tester,
+      provider: _provider(address: 'حدة', latitude: 15.3542, longitude: 44.2067),
+    );
+    await tester.scrollUntilVisible(location, 300, scrollable: _page);
+    expect(
+      find.descendant(of: location, matching: find.text('صنعاء، حدة')),
+      findsOneWidget,
+    );
+    await tester.tap(map);
+    await tester.pumpAndSettle();
+    expect(opened, [const MapPin(15.3542, 44.2067).mapLink]);
+  });
+
   // The real app read «صنعاء، حدة، صنعاء»: the city from his record, then
   // an address that names it again.
   testWidgets('the city is not said twice when his address names it', (
@@ -236,6 +277,41 @@ void main() {
     expect(find.text('تصوير بالدرون'), findsOneWidget);
     // The service's row and the page's price line both say it.
     expect(find.text('السعر عند الطلب'), findsNWidgets(2));
+  });
+
+  // The page is the only place an offer's description is read: its tap asks
+  // for a price, so a cut line was lost (2026-12-06).
+  testWidgets('an offer\'s description is read whole at 320 and 1.3', (
+    tester,
+  ) async {
+    const about =
+        'من المغرب حتى منتصف الليل، الكوشة والإضاءة معها، وضيافة القهوة '
+        'والحلويات للضيوف، ومكان مستقل للنساء بمدخله.';
+    await _pumpView(
+      tester,
+      width: 320,
+      textScale: 1.3,
+      packages: const [],
+      services: const [
+        MarketplaceService(
+          id: 'service-hall',
+          providerId: 'provider-1',
+          title: 'القاعة الكبرى ليلة كاملة',
+          description: about,
+          isActive: true,
+          basePrice: '1800000',
+          currency: 'YER',
+        ),
+      ],
+    );
+
+    final cut = tester
+        .renderObjectList<RenderParagraph>(find.byType(RichText))
+        .where((paragraph) => paragraph.didExceedMaxLines)
+        .map((paragraph) => paragraph.text.toPlainText())
+        .where((text) => text.contains('المغرب'));
+    expect(cut, isEmpty);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the heart on the photos saves him', (tester) async {
@@ -470,6 +546,8 @@ MarketplaceProvider _provider({
   String? address = 'حدة',
   String? coverUrl = 'https://img.test/cover.jpg',
   String? logoUrl,
+  double? latitude,
+  double? longitude,
 }) => MarketplaceProvider(
   id: 'provider-1',
   businessName: 'استوديو ضوء صنعاء',
@@ -478,6 +556,8 @@ MarketplaceProvider _provider({
   ratingCount: 63,
   city: const MarketplaceCity(id: 'city-sanaa', nameAr: 'صنعاء'),
   address: address,
+  latitude: latitude,
+  longitude: longitude,
   coverUrl: coverUrl,
   logoUrl: logoUrl,
   verifiedAt: DateTime(2026, 9, 1),

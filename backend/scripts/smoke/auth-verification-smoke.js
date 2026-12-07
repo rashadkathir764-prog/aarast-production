@@ -105,7 +105,8 @@ async function run() {
   check('verified registration returns refresh token', typeof completed.body?.refreshToken === 'string');
   check('created user is phone verified', Boolean(completed.body?.user?.phoneVerifiedAt));
 
-  const concurrentPhone = `+9676${suffix}`;
+  // D158: a Yemeni mobile (7 and eight digits), not the first phone's.
+  const concurrentPhone = `+9677${String((Number(suffix) + 1) % 100000000).padStart(8, '0')}`;
   const concurrentDetails = { ...details, phone: concurrentPhone };
   const concurrentPending = await request(
     'POST',

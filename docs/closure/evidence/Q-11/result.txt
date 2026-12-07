@@ -1,0 +1,10 @@
+date: 2026-11-30, base 05b3ca83c
+fault: ending an account's sessions no longer lets go of its phones' push registrations (outbox.dispatcher.ts:107-110 releaseUserInstallations removed), the behaviour before 199e8d50e
+== with the planted fault
+test/outbox-logic.test.ts exit=1 tests 28 pass 27 fail 1
+  failed: ✖ ending an account's sessions releases its push registrations made before then
+test/push-notifications.test.ts exit=0 tests 18 pass 18 fail 0
+== fault reverted (the base), same worktree
+test/outbox-logic.test.ts exit=0 tests 28 pass 28 fail 0
+test/push-notifications.test.ts exit=0 tests 18 pass 18 fail 0
+worktree changed files after revert: 0

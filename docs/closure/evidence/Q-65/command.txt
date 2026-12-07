@@ -1,0 +1,6 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a-2 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's)
+fault: a member with the providers right and without the money right asks for a booking again (bookings.service.ts:192 canManageMoney -> canManageProviders), the behaviour before abe7413d0
+apply: the change in change.patch, then from backend/, one file at a time:
+node --test -r ts-node/register test/bookings-service.test.ts
+then: git checkout -- <the changed files> (revert) and the same commands again
+runner: plant.sh (scratchpad), which writes this folder; logs kept in the scratchpad

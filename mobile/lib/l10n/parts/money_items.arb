@@ -1,4 +1,6 @@
 {
+  "moneyNothingDueByWedding": "لا شيء عليك حتى العرس",
+  "@moneyNothingDueByWedding": {"description": "D174 (docs/project/money/MODEL.md R3): the money's verdict NOTHING_DUE_BY_WEDDING: nothing is on the owner before the wedding day, something is after it (the deferred mahr, a loan's repayment). The same words in both forms."},
   "budgetItemNotNeeded": "لا أحتاجه",
   "@budgetItemNotNeeded": {"description": "D72: answer on an essential money item's screen while it has no agreement (ESSENTIAL_MISSING): the plan does not need it. Sends NOT_NEEDED; the home stops suggesting the item until it is taken back here."},
   "budgetItemLater": "لاحقًا",

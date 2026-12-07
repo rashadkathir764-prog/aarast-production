@@ -1,0 +1,26 @@
+== now, on 05b3ca83c: the two files
+$ cd mobile && flutter test --no-pub -r expanded test/core/push/push_unavailable_test.dart test/features/wedding_plans/push_off_card_test.dart
+00:01 +12: All tests passed!
+00:01 +12: All tests passed!
+EXIT 0
+== route (b): fix parent ea107933a, tests of fix 07077f887
+$ cd mobile && flutter test --no-pub -r expanded test/core/push/push_unavailable_test.dart test/features/wedding_plans/push_off_card_test.dart
+test/core/push/push_unavailable_test.dart:83:20: Error: Undefined name 'PlayServicesCheck'.
+test/core/push/push_unavailable_test.dart:43:17: Error: The getter 'unavailableOnThisPhone' isn't defined for the type 'PushNotificationsController'.
+test/core/push/push_unavailable_test.dart:47:17: Error: The getter 'unavailableOnThisPhone' isn't defined for the type 'PushNotificationsController'.
+test/core/push/push_unavailable_test.dart:57:17: Error: The getter 'unavailableOnThisPhone' isn't defined for the type 'PushNotificationsController'.
+test/core/push/push_unavailable_test.dart:61:17: Error: The getter 'unavailableOnThisPhone' isn't defined for the type 'PushNotificationsController'.
+00:00 +0 -2: Some tests failed.
+EXIT 1
+== planted fault (a phone with no Google services is not known to have no push)
+$ cd mobile && flutter test --no-pub -r expanded test/core/push/push_unavailable_test.dart test/features/wedding_plans/push_off_card_test.dart
+00:00 +0 -1: <wt>/mobile/test/core/push/push_unavailable_test.dart: a phone without Google services is known to have no push [E]
+00:00 +4 -2: <wt>/mobile/test/features/wedding_plans/push_off_card_test.dart: a phone with no Google services says alerts stay in the app [E]
+00:00 +10 -2: Some tests failed.
+00:00 +10 -2: Some tests failed.
+EXIT 1
+== remainder: local notifications for «ذكّرني» (a reminder rings only as a server push)
+$ git grep -c zonedSchedule 05b3ca83c -- mobile/lib mobile/pubspec.yaml
+exit 1 (1 = no match: no scheduled local notification exists)
+$ git grep -n "flutter_local_notifications" 05b3ca83c -- mobile/pubspec.yaml
+mobile/pubspec.yaml:58:  flutter_local_notifications: 22.3.3

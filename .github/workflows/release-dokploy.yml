@@ -1,0 +1,107 @@
+name: Release to Dokploy
+
+# D191: production runs on Rashad's rk-server under Dokploy, linked to GitHub
+# and deployed automatically from main. The server builds nothing: after CI
+# passes on a push to main, this job builds the three application images from
+# that exact commit, scans them, pushes them to this repository's private
+# ghcr.io packages and commits their digests to deploy/dokploy/release.env.
+# Dokploy watches only that file, pulls each image by digest and starts it
+# (docs/deployment/README.md, «Dokploy»). Secrets never leave the server:
+# they stay in Dokploy's environment, and this job touches none of them.
+#
+# Rollback: revert the release.env commit; Dokploy redeploys the older
+# digests (a migration the older release cannot live with still needs the
+# rules in docs/handover/OPERATIONS.md).
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-dokploy
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      API_BASE_URL: https://aarast-api.shadowgardn.com
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Build the three images from the commit CI passed
+        env:
+          AARAST_LEGAL_ENTITY: ${{ vars.AARAST_LEGAL_ENTITY }}
+          AARAST_SUPPORT_EMAIL: ${{ vars.AARAST_SUPPORT_EMAIL }}
+          AARAST_SUPPORT_WHATSAPP: ${{ vars.AARAST_SUPPORT_WHATSAPP }}
+          AARAST_GOVERNING_LAW: ${{ vars.AARAST_GOVERNING_LAW }}
+        run: |
+          docker build --tag "aarast-backend:${SHA}" --build-arg AARAST_GIT_REVISION="${SHA}" backend
+          docker build --tag "aarast-admin-web:${SHA}" --build-arg AARAST_GIT_REVISION="${SHA}" --build-arg VITE_API_BASE_URL="${API_BASE_URL}" admin-web
+          docker build --tag "aarast-public-site:${SHA}" --build-arg AARAST_GIT_REVISION="${SHA}" --build-arg AARAST_LEGAL_ENTITY="$AARAST_LEGAL_ENTITY" --build-arg AARAST_SUPPORT_EMAIL="$AARAST_SUPPORT_EMAIL" --build-arg AARAST_SUPPORT_WHATSAPP="$AARAST_SUPPORT_WHATSAPP" --build-arg AARAST_GOVERNING_LAW="$AARAST_GOVERNING_LAW" deploy/public-site
+      - name: The public pages carry the owner's details, not placeholders
+        run: |
+          mkdir -p "${RUNNER_TEMP}/site"
+          id=$(docker create "aarast-public-site:${SHA}")
+          for page in support terms privacy; do
+            docker cp "${id}:/usr/share/nginx/html/${page}.html" "${RUNNER_TEMP}/site/${page}.html"
+          done
+          docker rm "${id}"
+          node deploy/public-site/render-contact.mjs check "${RUNNER_TEMP}/site"
+      - name: Reject HIGH or CRITICAL vulnerabilities
+        run: |
+          # The same two the CI candidate scan and the AWS release reject on.
+          for image in aarast-backend aarast-admin-web; do
+            docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock \
+              aquasec/trivy:0.70.0@sha256:be1190afcb28352bfddc4ddeb71470835d16462af68d310f9f4bca710961a41e \
+              image --exit-code 1 --severity HIGH,CRITICAL "${image}:${SHA}"
+          done
+      - name: Push to ghcr.io and record each digest
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          owner=$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+          release="${RUNNER_TEMP}/release.env"
+          printf 'AARAST_GIT_REVISION=%s\n' "$SHA" > "$release"
+          for pair in BACKEND:aarast-backend ADMIN_WEB:aarast-admin-web PUBLIC_SITE:aarast-public-site; do
+            key=${pair%%:*}; image=${pair#*:}
+            remote="ghcr.io/${owner}/${image}"
+            docker tag "${image}:${SHA}" "${remote}:${SHA}"
+            docker push "${remote}:${SHA}"
+            digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${remote}:${SHA}" | grep "^${remote}@sha256:" | head -1)
+            case "$digest" in "${remote}@sha256:"*) ;; *) echo "no digest for ${remote}" >&2; exit 1 ;; esac
+            printf 'AARAST_%s_IMAGE_ID=%s\n' "$key" "$digest" >> "$release"
+          done
+          docker logout ghcr.io
+          cat "$release"
+      - name: Commit release.env to main (Dokploy deploys it)
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+          cp "${RUNNER_TEMP}/release.env" deploy/dokploy/release.env
+          node --test deploy/dokploy/scripts/verify-backup-restore.test.mjs
+          git add deploy/dokploy/release.env
+          if git diff --cached --quiet; then echo "release.env unchanged"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "release: ${SHA} to Dokploy (D191)"
+          for attempt in 1 2 3; do
+            git push origin main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1

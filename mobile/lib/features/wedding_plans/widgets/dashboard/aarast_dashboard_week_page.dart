@@ -66,14 +66,14 @@ class _WeekCard extends StatelessWidget {
       tag = 'بعد ${arabicDays(days - weddingWeekDays)}';
       final first = week.first;
       final firstLine =
-          '${first.nameIn(profile, view.items)}، '
+          '${first.nameIn(profile, view.items)} يوم '
           '${formatArabicWeekdayDayMonth(first.date!)}';
       // One event is named alone: «مناسبة واحدة · أولها الزفاف» counted one
       // thing and called it the first of them (the real app's own data).
       line = week.length == 1
           ? firstLine
           : '${arabicCount(week.length, one: 'مناسبة واحدة', two: 'مناسبتان', few: 'مناسبات', many: 'مناسبة')}'
-                ' · أولها $firstLine';
+                '، أولها $firstLine';
     } else if (tonight != null) {
       // As the program's own row says it: the wedding itself is a day.
       tag = tonight.isMain || days <= 0 ? 'اليوم' : 'الليلة';
@@ -86,9 +86,14 @@ class _WeekCard extends StatelessWidget {
       line = 'انتهت مناسبات الأسبوع';
     }
 
+    // D166: white with a border before its week, as the cards around it;
+    // the plan's soft colour once the week has come.
+    final open = days <= weddingWeekDays;
     return JourneyBox(
       key: const ValueKey('aarast-dashboard-week-card'),
-      color: accent.primarySoft,
+      color: open ? accent.primarySoft : AarastV3Color.paper,
+      borderColor: open ? null : AarastV3Color.line,
+      borderWidth: AarastV3Space.hair,
       padding: EdgeInsets.zero,
       child: AarastPressable(
         onTap: onTap,
@@ -101,7 +106,9 @@ class _WeekCard extends StatelessWidget {
               JourneyIconTile(
                 icon: LucideIcons.calendarHeart,
                 color: accent.primary,
-                soft: AarastV3Color.paper,
+                // On the white card the tile takes the soft colour, as the
+                // next step's does (the approved home, D166).
+                soft: open ? AarastV3Color.paper : accent.primarySoft,
                 size: AarastV3Size.mark,
               ),
               const SizedBox(width: AarastV3Space.x3),

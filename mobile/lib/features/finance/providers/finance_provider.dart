@@ -1,5 +1,7 @@
 import '../../../core/experience_v3/aarast_journey_profile.dart'
     show ReaderVoice;
+import '../../../core/experience_v3/aarast_journey_money_hero.dart'
+    show journeyHiddenAmount;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -16,8 +18,10 @@ import '../models/budget_category.dart';
 import '../models/money_summary.dart';
 import '../models/wedding_cost.dart';
 
-/// What an amount reads as while «أخفِ المبالغ» is on (G17).
-const hiddenMoneyText = '••••';
+/// What an amount reads as while «أخفِ المبالغ» is on (G17). Changed on
+/// purpose (EXPERIENCE §4, B12): the hero's one mark «•••••••» everywhere;
+/// every screen took its own «••••» before.
+const hiddenMoneyText = journeyHiddenAmount;
 
 class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
   FinanceProvider(
@@ -526,24 +530,46 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
 
   /// a06 (b01's mahr step): records the plan's mahr on the server, then
   /// reads the money again (the groom's agreement is a new item with its
-  /// payment and its date; the bride's is in «من وين»).
+  /// payment and its date; the bride's is in «من وين»). B5: without a
+  /// connection it waits on the phone, and [mahrKeptOnPhone] says so.
   Future<bool> recordMahr({
     required String planId,
     required String total,
     required String settled,
     DateTime? remainingDueDate,
+    String? deferredAmount,
+    DateTime? deferredDueDate,
   }) {
+    mahrKeptOnPhone = false;
     return _submit(
       planId,
-      () => _api.recordMahr(
-        planId,
-        total: total,
-        settled: settled,
-        remainingDueDate: remainingDueDate,
-      ),
+      () async {
+        final summary = await _api.recordMahr(
+          planId,
+          total: total,
+          settled: settled,
+          remainingDueDate: remainingDueDate,
+          deferredAmount: deferredAmount,
+          deferredDueDate: deferredDueDate,
+        );
+        mahrKeptOnPhone = summary == null;
+      },
       refresh: () => _reloadData(planId),
     );
   }
+
+  /// The last [recordMahr] was kept on the phone, to be sent (D85, B5).
+  bool mahrKeptOnPhone = false;
+
+  /// B5: [planId]'s mahr waits on the phone to be sent. The money read does
+  /// not hold it yet; the screens do not offer to record it again meanwhile
+  /// (a second record was refused by the server and stopped the queue).
+  bool mahrWaitsOnPhone(String planId) => _api.mahrWaitsOnPhone(planId);
+
+  /// MODEL R8, Q11: [summary]'s «نفس المال؟» questions less those answered
+  /// on the phone and waiting to be sent: asked once.
+  List<MoneyDuplicateSuspect> suspectsToAsk(MoneySummary summary) =>
+      _api.suspectsToAsk(summary);
 
   Future<String?> createCategory({
     required String planId,
@@ -813,6 +839,26 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
       cost.weddingPlanId,
       () => _api.reversePayment(payment: payment, cost: cost, reason: reason),
       refresh: () => _reloadCost(cost),
+      settlement: true,
+    );
+  }
+
+  /// D174-6 (MODEL R8), Q11: «نفس المال أم مال آخر؟», answered once; the
+  /// money is read again, so «معك» follows the server (C2).
+  Future<bool> answerSameMoney({
+    required String planId,
+    required MoneyDuplicateSuspect suspect,
+    required bool same,
+  }) {
+    return _submit(
+      planId,
+      () => _api.answerSameMoney(
+        paymentId: suspect.paymentId,
+        planId: planId,
+        same: same,
+        sourceId: suspect.sourceId,
+      ),
+      refresh: () => _reloadData(planId),
       settlement: true,
     );
   }

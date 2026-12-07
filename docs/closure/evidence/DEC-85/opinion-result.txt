@@ -1,0 +1,49 @@
++ C=05b3ca83c
++ git grep -n 'isAcceptableMapUrl\|isAcceptableEventMapUrl' 05b3ca83c -- backend/src
+05b3ca83c:backend/src/guests/guest-rsvp.service.ts:60:  isAcceptableMapUrl,
+05b3ca83c:backend/src/guests/guest-rsvp.service.ts:843:      if (next.mapUrl && !isAcceptableMapUrl(next.mapUrl)) {
+05b3ca83c:backend/src/modules/guests/domain/invitation-card.ts:168:export function isAcceptableMapUrl(value: string): boolean {
+05b3ca83c:backend/src/modules/planning/domain/plan-event-rules.ts:42:export function isAcceptableEventMapUrl(value: string): boolean {
+05b3ca83c:backend/src/wedding-plans/plan-events.service.ts:24:  isAcceptableEventMapUrl,
+05b3ca83c:backend/src/wedding-plans/plan-events.service.ts:275:    if (data.mapUrl && !isAcceptableEventMapUrl(data.mapUrl)) {
++ git show 05b3ca83c:backend/src/modules/guests/domain/invitation-card.ts
++ grep -n ''
++ sed -n 167,175p
+167:/** A map link the page may open: HTTPS, and short enough to be a link. */
+168:export function isAcceptableMapUrl(value: string): boolean {
+169:  if (value.length > INVITATION_CARD_LIMITS.mapUrl) return false;
+170:  try {
+171:    return new URL(value).protocol === 'https:';
+172:  } catch {
+173:    return false;
+174:  }
+175:}
++ git show 05b3ca83c:backend/src/modules/planning/domain/plan-event-rules.ts
++ grep -n ''
++ sed -n 41,49p
+41:/** D116: a map link a guest may open: a whole HTTPS link. */
+42:export function isAcceptableEventMapUrl(value: string): boolean {
+43:  if (value.length > PLAN_EVENT_MAP_URL_MAX) return false;
+44:  try {
+45:    return new URL(value).protocol === 'https:';
+46:  } catch {
+47:    return false;
+48:  }
+49:}
++ git show 05b3ca83c:backend/src/guests/guest-rsvp.service.ts
++ grep -n ''
++ sed -n 470,472p
+470: * The WhatsApp text the plan owner sends; the link is the guest's own. One
+471: * source for the words (D83): the app sends what the server built, and its
+472: * preview is held to the same words by guest_invitation_fixtures.json.
++ git show 05b3ca83c:deploy/public-site/rsvp.js
++ grep -n ''
++ sed -n 168,171p
+168:  /** Only a link the server accepted (HTTPS) is opened or shown. */
+169:  function secureLink(value) {
+170:    return typeof value === "string" && /^https:/.test(value) ? value : "";
+171:  }
++ node -e 'for (const v of ["https://maps.google.com@evil-site/x", "https://maps.google.com.evil.example/x", "https://www.google.com/url?q=https://evil.example/"]) { const u = new URL(v); console.log(v, "| hostname:", u.hostname, "| path:", u.pathname, "| accepted by the current check:", u.protocol === "https:"); }'
+https://maps.google.com@evil-site/x | hostname: evil-site | path: /x | accepted by the current check: true
+https://maps.google.com.evil.example/x | hostname: maps.google.com.evil.example | path: /x | accepted by the current check: true
+https://www.google.com/url?q=https://evil.example/ | hostname: www.google.com | path: /url | accepted by the current check: true

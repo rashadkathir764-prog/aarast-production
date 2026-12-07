@@ -19,6 +19,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import {
+  Prisma,
   QuoteRequestStatus,
   SharedMemberRole,
   WeddingPlanStatus,
@@ -593,3 +594,138 @@ test("Q-7: «طلباتي» hides the money of a plan the member does not read t
   assert.deepEqual(myQuoteVisibility({ weddingPlanId: ownedPlanId }, hidden), { budget: true, contact: true });
   assert.deepEqual(myQuoteVisibility({ weddingPlanId: null }, hidden), { budget: true, contact: true });
 });
+
+// TEST-02: the visibility object alone proves nothing; «طلباتي» is read here
+// through the service and the presenter together, so a service that passes a
+// full visibility to the presenter whatever the reader's money right fails.
+async function readMyQuotesAs(reader: "HELPER_WITHOUT_MONEY" | "HELPER_WITH_MONEY" | "OWNER") {
+  const readerId = reader === "OWNER" ? ownerId : contributorAId;
+  const city = { id: "city-1", nameAr: "صنعاء", nameEn: "Sanaa", countryCode: "YE", isActive: true, sortOrder: 1 };
+  const category = { id: "cat-1", nameAr: "القاعات", nameEn: "Venues", slug: "venues", icon: null, showForGroom: true, showForBride: true, isActive: true, sortOrder: 1 };
+  const plan = { id: planId, ownerUserId: ownerId, title: "الخطة", city: null, weddingDate: null, status: WeddingPlanStatus.PLANNING, currency: "YER" };
+  const offer = (status: string) => ({
+    id: `offer-${status}`,
+    quoteRequestId: quoteId,
+    providerId,
+    title: "باقة",
+    message: null,
+    amount: new Prisma.Decimal("750000"),
+    currency: "YER",
+    validUntil: null,
+    status,
+    currentVersionNo: 2,
+    versionChanges: [{ field: "amount", from: "800000", to: "750000" }],
+    lines: [{ label: "تصوير", kind: "EXTRA", amount: "50000" }],
+    revisedAt: null,
+    withdrawnAt: null,
+    withdrawnReason: null,
+    deliveryDays: null,
+    rejectReason: null,
+    rejectMessage: null,
+    createdAt: new Date("2026-11-01T00:00:00.000Z"),
+    updatedAt: new Date("2026-11-01T00:00:00.000Z"),
+  });
+  const quote = {
+    id: quoteId,
+    // The helper asked for the offer in the plan; the owner reads the same request.
+    userId: reader === "OWNER" ? ownerId : contributorAId,
+    weddingPlanId: planId,
+    providerId,
+    provider: {
+      id: providerId,
+      userId: providerUserId,
+      businessName: "قاعة الفرح",
+      phone: null,
+      whatsapp: null,
+      logoUrl: null,
+      logoThumbUrl: null,
+      status: "ACTIVE",
+      ratingAverage: new Prisma.Decimal("4.5"),
+      ratingCount: 3,
+      cityId: city.id,
+      primaryCategoryId: category.id,
+    },
+    serviceId: null,
+    service: null,
+    eventDate: null,
+    location: null,
+    cityId: city.id,
+    guestCount: 300,
+    contactName: "المساعد",
+    contactPhone: "777000000",
+    contactNormalizedPhone: "967777000000",
+    message: null,
+    budgetMin: new Prisma.Decimal("500000"),
+    budgetMax: new Prisma.Decimal("900000"),
+    shareBudget: true,
+    shareContact: false,
+    status: QuoteRequestStatus.ACCEPTED,
+    conversationId,
+    offers: [offer("ACCEPTED"), offer("PENDING")],
+    providerLinks: [],
+    booking: null,
+    acceptedAt: null,
+    rejectedAt: null,
+    cancelledAt: null,
+    createdAt: new Date("2026-11-01T00:00:00.000Z"),
+    updatedAt: new Date("2026-11-01T00:00:00.000Z"),
+  };
+  const memberships =
+    reader === "OWNER"
+      ? []
+      : [{ weddingPlanId: planId, userId: contributorAId, canManageProviders: true, canViewMoney: reader === "HELPER_WITH_MONEY" }];
+  const tx = {
+    contributionEvent: { findMany: async () => [{ entityId: quoteId }] },
+    weddingPlan: {
+      findMany: async ({ where }: { where: any }) =>
+        where.ownerUserId !== undefined
+          ? (where.ownerUserId === ownerId && reader === "OWNER" ? [{ id: planId }] : [])
+          : (where.id.in.includes(planId) ? [plan] : []),
+    },
+    sharedMember: { findMany: async () => memberships },
+    quoteRequest: { findMany: async () => [quote] },
+    city: { findMany: async () => [city] },
+    providerCategory: { findMany: async () => [category] },
+    weddingCost: { findMany: async () => [{ id: "cost-1", quoteOfferId: "offer-ACCEPTED", payments: [] }] },
+  };
+  const service = marketplaceService(
+    { $transaction: async (operation: (client: typeof tx) => unknown) => operation(tx) } as any,
+    {} as any,
+    {} as any, lifecycle, new FinancePortService(catalogWithoutMoneyLinks),
+  );
+  const [read] = await service.findMyQuoteRequests(currentUser(readerId));
+  assert.equal(read.id, quoteId);
+  return read;
+}
+
+test("TEST-02 (Q-7): «طلباتي» read by a helper without the money right carries no budget, price, line price or price change", async () => {
+  const read = await readMyQuotesAs("HELPER_WITHOUT_MONEY");
+  assert.equal(read.budgetMin, null);
+  assert.equal(read.budgetMax, null);
+  assert.equal(read.costSuggestion.quotedAmount, null);
+  assert.equal(read.costSuggestion.currency, null);
+  assert.equal(read.offers.length, 2);
+  for (const offer of read.offers) {
+    assert.equal(offer.amount, null);
+    assert.equal(offer.currency, null);
+    assert.deepEqual(offer.lines, [{ label: "تصوير", kind: "EXTRA", amount: null }]);
+    assert.equal(/750000|800000/.test(JSON.stringify(offer.changes)), false);
+  }
+  assert.equal(/500000|900000|750000|800000|50000/.test(JSON.stringify(read)), false);
+  // The contact the helper typed stays theirs.
+  assert.equal(read.contactPhone, "777000000");
+});
+
+for (const reader of ["OWNER", "HELPER_WITH_MONEY"] as const) {
+  test(`TEST-02 (Q-7): «طلباتي» read by ${reader === "OWNER" ? "the plan owner" : "a helper with the money right"} carries the budget and the prices`, async () => {
+    const read = await readMyQuotesAs(reader);
+    assert.equal(read.budgetMin, "500000");
+    assert.equal(read.budgetMax, "900000");
+    assert.equal(read.costSuggestion.quotedAmount, "750000");
+    for (const offer of read.offers) {
+      assert.equal(offer.amount, "750000");
+      assert.equal(offer.currency, "YER");
+      assert.equal(offer.lines[0].amount, "50000");
+    }
+  });
+}

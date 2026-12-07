@@ -1,0 +1,6 @@
+cd /d/ && cd /d/projects/aarast/admin-web
+npx vitest run
+npx tsc -b
+node --test scripts/admin-boundaries.contract.mjs scripts/audit-words.contract.mjs scripts/sticky-menu.contract.mjs
+(read-only code reading of admin-web/src, backend/src/admin, backend/src/catalogs, backend/src/modules/backoffice, backend/src/modules/identity/api/auth.controller.ts)
+git show a3e6fe82d:<path> for the production comparison

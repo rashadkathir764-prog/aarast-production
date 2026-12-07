@@ -1,0 +1,12 @@
+diff --git a/backend/src/guests/rsvp-preview.ts b/backend/src/guests/rsvp-preview.ts
+index 00d9c020..ac9de867 100644
+--- a/backend/src/guests/rsvp-preview.ts
++++ b/backend/src/guests/rsvp-preview.ts
+@@ -31,7 +31,6 @@ function meta(attribute: "property" | "name", key: string, value: string): strin
+
+ export function renderRsvpPreviewHead(preview: RsvpPreview): string {
+   return [
+-    meta("property", "og:title", preview.title),
+     meta("property", "og:description", preview.description),
+     meta("property", "og:url", preview.url),
+     ...(preview.image

@@ -252,11 +252,11 @@ void main() {
 
       expect(find.text('المهر من الميزانية؟'), findsOneWidget);
       expect(
-        find.text('الميزانية 7 ملايين كلها للعرس، والمهر 2 مليون فوقها'),
+        find.text('الميزانية 7,000,000 كلها للعرس، والمهر 2,000,000 فوقها'),
         findsOneWidget,
       );
       expect(
-        find.text('من الميزانية 7 ملايين: 2 مليون للمهر، و5 ملايين للعرس'),
+        find.text('من الميزانية 7,000,000: 2,000,000 للمهر، و5,000,000 للعرس'),
         findsOneWidget,
       );
       expect(
@@ -291,7 +291,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text('من الميزانية 8 ملايين: 2 مليون للمهر، و6 ملايين للعرس'),
+        find.text('من الميزانية 8,000,000: 2,000,000 للمهر، و6,000,000 للعرس'),
         findsOneWidget,
       );
     });

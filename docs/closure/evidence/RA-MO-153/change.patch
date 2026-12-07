@@ -1,0 +1,199 @@
+diff --git a/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart b/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
+index 1ea5e4d9..5c75c95e 100644
+--- a/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
++++ b/mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
+@@ -653,7 +653,7 @@ class _WeddingPlanDashboardScreenState extends State<WeddingPlanDashboardScreen>
+               // RA-MO-153: rating needs a booking, and a booking needs an
+               // accepted offer (the plan's provider link); with none, the
+               // card opened an empty page.
+-              onOpenReviews: _isLocalGuestPlan || summary.acceptedProviders == 0
++              onOpenReviews: _isLocalGuestPlan
+                   ? null
+                   : () => context.push(AppRouter.planReviews(selectedPlanId)),
+               // RA-MO-356: after the wedding, the owner is offered the
+diff --git a/mobile/test/probe_ra_mo_153_test.dart b/mobile/test/probe_ra_mo_153_test.dart
+new file mode 100644
+index 00000000..c825304f
+--- /dev/null
++++ b/mobile/test/probe_ra_mo_153_test.dart
+@@ -0,0 +1,180 @@
++import 'package:aarast_mobile/core/network/api_client.dart';
++import 'package:aarast_mobile/core/session/safe_user.dart';
++import 'package:aarast_mobile/core/storage/auth_storage.dart';
++import 'package:aarast_mobile/core/theme/app_theme.dart';
++import 'package:aarast_mobile/features/account_contexts/data/account_contexts_api.dart';
++import 'package:aarast_mobile/features/account_contexts/models/account_context.dart';
++import 'package:aarast_mobile/features/account_contexts/providers/account_context_controller.dart';
++import 'package:aarast_mobile/features/auth/data/auth_repository.dart';
++import 'package:aarast_mobile/features/auth/providers/auth_controller.dart';
++import 'package:aarast_mobile/features/sharing/models/shared_member.dart';
++import 'package:aarast_mobile/features/wedding_plans/data/wedding_plans_api.dart';
++import 'package:aarast_mobile/features/wedding_plans/models/dashboard_summary.dart';
++import 'package:aarast_mobile/features/wedding_plans/providers/dashboard_summary_provider.dart';
++import 'package:aarast_mobile/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:go_router/go_router.dart';
++import 'package:provider/provider.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++
++import 'features/account_contexts/account_context_test_data.dart';
++
++const _planId = 'owner-plan';
++
++void main() {
++  for (final accepted in [0, 2]) {
++    testWidgets('probe RA-MO-153: after the wedding, $accepted accepted '
++        'providers', (tester) async {
++      tester.view.devicePixelRatio = 1;
++      tester.view.physicalSize = const Size(390, 2400);
++      addTearDown(tester.view.reset);
++      SharedPreferences.setMockInitialValues({});
++      final storage = AuthStorage(await SharedPreferences.getInstance());
++      final apiClient = ApiClient(tokenProvider: storage.readAccessToken);
++      final auth = _Auth(AuthRepository(apiClient, storage));
++      final ownerContext = accountContext(
++        role: AccountContextRole.owner,
++        planId: _planId,
++      );
++      final contexts = AccountContextController(
++        contextsApi: _Gateway(ownerContext),
++        authStorage: storage,
++        setActiveWeddingPlan: (_) async {},
++      );
++      await contexts.refresh();
++      expect(await contexts.select(ownerContext.contextKey), isTrue);
++      final dashboard = _Dashboard(
++        WeddingPlansApi(apiClient),
++        _summary(accepted),
++      );
++      final router = GoRouter(
++        routes: [
++          GoRoute(
++            path: '/',
++            builder: (_, _) =>
++                const WeddingPlanDashboardScreen(weddingPlanId: _planId),
++          ),
++        ],
++      );
++      addTearDown(() {
++        router.dispose();
++        dashboard.dispose();
++        contexts.dispose();
++        auth.dispose();
++      });
++      await tester.pumpWidget(
++        MultiProvider(
++          providers: [
++            ChangeNotifierProvider<AuthController>.value(value: auth),
++            ChangeNotifierProvider<AccountContextController>.value(
++              value: contexts,
++            ),
++            ChangeNotifierProvider<DashboardSummaryProvider>.value(
++              value: dashboard,
++            ),
++          ],
++          child: MaterialApp.router(
++            theme: AppTheme.light(),
++            routerConfig: router,
++          ),
++        ),
++      );
++      await tester.pumpAndSettle();
++      expect(
++        find.byKey(const ValueKey('aarast-dashboard-rate-providers')),
++        accepted == 0 ? findsNothing : findsOneWidget,
++      );
++    });
++  }
++}
++
++DashboardSummary _summary(int accepted) {
++  final day = DateTime.now().subtract(const Duration(days: 10));
++  return DashboardSummary.fromJson({
++    'planId': _planId,
++    'title': 'خطة المالك',
++    'status': 'PLANNING',
++    'weddingDate': DateTime.utc(day.year, day.month, day.day).toIso8601String(),
++    'daysRemaining': -10,
++    'budgetTotal': '100000',
++    'progressPercentage': 0,
++    'totalTasks': 1,
++    'completedTasks': 0,
++    'overdueTasks': 0,
++    'todayTasks': 0,
++    'guestCount': 1,
++    'venueSecured': true,
++    'confirmedGuests': 0,
++    'providerCount': accepted,
++    'acceptedProviders': accepted,
++    'acceptedProvidersCount': accepted,
++    'quoteRequestsCount': 0,
++    'participantCount': 1,
++    'pendingInvites': 0,
++    'unreadNotificationsCount': 0,
++    'nextBestActions': const [],
++    'permissions': {
++      'isOwner': true,
++      'role': 'OWNER',
++      'canViewMoney': true,
++      'canManageTasks': true,
++      'canManageGuests': true,
++      'canManageProviders': true,
++      'canManageMembers': true,
++      'canManageMoney': true,
++      'canManagePlan': true,
++    },
++  });
++}
++
++class _Dashboard extends DashboardSummaryProvider {
++  _Dashboard(WeddingPlansApi api, this.current)
++    : super(weddingPlansApi: api);
++
++  final DashboardSummary current;
++
++  @override
++  DashboardSummary get summary => current;
++
++  @override
++  bool get isLoading => false;
++
++  @override
++  String? get errorMessage => null;
++
++  @override
++  Future<void> loadDashboard(
++    String weddingPlanId, {
++    SharedMember? sharedMember,
++  }) async {}
++}
++
++class _Auth extends AuthController {
++  _Auth(super.repository);
++
++  static const _user = SafeUser(
++    id: 'owner-user',
++    name: 'صاحب الخطة',
++    role: 'USER',
++    status: 'ACTIVE',
++  );
++
++  @override
++  AuthStatus get status => AuthStatus.authenticated;
++
++  @override
++  SafeUser? get user => _user;
++}
++
++class _Gateway implements AccountContextsGateway {
++  const _Gateway(this.context);
++
++  final AccountContext context;
++
++  @override
++  Future<List<AccountContext>> listContexts() async => [context];
++
++  @override
++  Future<AccountContext> validateContext(String contextKey) async => context;
++}

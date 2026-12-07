@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/finance/public/wedding-cost.presenter.ts b/backend/src/modules/finance/public/wedding-cost.presenter.ts
+index f12d8b2d7..3ec6e32da 100644
+--- a/backend/src/modules/finance/public/wedding-cost.presenter.ts
++++ b/backend/src/modules/finance/public/wedding-cost.presenter.ts
+@@ -84,7 +84,7 @@ export function toWeddingCostResponse(
+     quoteOfferId: cost.quoteOfferId,
+     title: cost.title,
+     partyName: cost.partyName,
+-    partyPhone: showPartyPhone ? cost.partyPhone : null,
++    partyPhone: showPartyPhone || true ? cost.partyPhone : null,
+     totalAmount: cost.totalAmount.toString(),
+     paidAmount: cost.paidAmount.toString(),
+     remainingAmount: cost.totalAmount.minus(cost.paidAmount).toString(),

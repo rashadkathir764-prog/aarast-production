@@ -1,0 +1,42 @@
+✖ WeddingCostAggregate: positive amounts and the paid <= total invariant (3.5594ms)
+✔ WeddingCostAggregate: status derivation and payability (0.193ms)
+✔ WeddingCostAggregate: taking an expense's payment back takes the expense back (0.0855ms)
+✔ WeddingCostAggregate: one reversal per payment, and ledger-backed deletion/cancellation (0.1395ms)
+✔ PaymentSchedulePolicy: independent cap against the outstanding amount; full payment cancels pending schedules (0.1119ms)
+✔ BudgetAllocationPolicy: allocations never substitute the general budget (0.1066ms)
+✔ the Finance domain is pure: no framework, no runtime Prisma, no persistence (6.158ms)
+✔ G22: every money rule a person can hit has a code and an Arabic reason (4.3857ms)
+✔ G22: the HTTP error carries the code, the Arabic reason and the rule (0.4313ms)
+✔ D112 Q-2: a promised loan is not paid back, and a loan paid back in part does not go back to promised (0.1609ms)
+✔ G16: a source with a paid repayment is not deleted; planned ones go with it (0.0842ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1585.9438
+
+✖ failing tests:
+
+test at test\finance-domain-policies.test.ts:20:22
+✖ WeddingCostAggregate: positive amounts and the paid <= total invariant (3.5594ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'الدفعة أكبر من الباقي على الاتفاق.'
+  - 'الدفعة أكبر من الباقي على الاتفاق. الباقي عليه 40.'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\finance-domain-policies.test.ts:71:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'الدفعة أكبر من الباقي على الاتفاق.',
+    expected: 'الدفعة أكبر من الباقي على الاتفاق. الباقي عليه 40.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

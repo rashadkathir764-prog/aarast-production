@@ -1,0 +1,6 @@
+# Run 2026-11-29 ~22:41Z (UTC), Git Bash, read-only.
+MSYS_NO_PATHCONV=1 gh api repos/[owner]/aarast-production/actions/runs/46210233327/artifacts --jq '.artifacts[]|{name,size_in_bytes,expired,expires_at}'
+MSYS_NO_PATHCONV=1 gh api repos/[owner]/aarast-production/actions/runs/46257733867/artifacts --jq '.artifacts[]|{name,size_in_bytes,expired,expires_at}'
+MSYS_NO_PATHCONV=1 gh api --paginate "repos/[owner]/aarast-production/actions/artifacts?per_page=100" --jq '.artifacts[]|select(.expired==false)|.size_in_bytes' | awk '{s+=$1; n++} END {printf "live_count=%d live_MB=%.1f\n", n, s/1048576}'
+MSYS_NO_PATHCONV=1 gh api repos/[owner]/aarast-production/actions/cache/usage
+grep -n -A4 "upload-artifact" .github/workflows/ci.yml .github/workflows/release-images.yml

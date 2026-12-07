@@ -204,7 +204,7 @@ release_rollback_check() {
   {
     echo "FAIL: this rollback is refused. The database has changes the older release breaks on:"
     printf '  %s\n' "$reasons"
-    echo "Roll forward with a fix on top of the newer release, or restore the pre-deploy dump of the newer release (restore.sh; the data written since is lost)."
+    echo "Roll forward with a fix on top of the newer release. restore.sh is not a way back for code (it is for corrupted data only, and the data written since the deploy is exported first: docs/handover/OPERATIONS.md)."
   } >&2
   return 1
 }
@@ -254,4 +254,32 @@ release_wait_healthy() {
     dc logs --tail 60 backend
     return 1
   fi
+}
+
+# NEW-513 (D143): keeps the releases it is told to keep, by name, and removes
+# the tree and the images of every other release folder. Never by age: the
+# temporary <sha>-images folder deploy.sh makes is newer than every tree and
+# used to take the previous release's place. Those folders belong to deploy.sh's
+# EXIT trap and are left alone. deploy.sh calls this only after the new release
+# is healthy; with nothing to keep it deletes nothing.
+# Usage: release_prune_releases <releases-dir> <keep-sha>... (empty ones are skipped)
+release_prune_releases() {
+  local dir=$1 sha keep=0 entry name
+  shift
+  for sha in "$@"; do
+    [ -z "$sha" ] || keep=$((keep + 1))
+  done
+  [ "$keep" -gt 0 ] || { echo "FAIL: no release to keep was named, so nothing is pruned" >&2; return 1; }
+  for entry in "$dir"/*/; do
+    [ -d "$entry" ] || continue
+    name=$(basename "$entry")
+    case "$name" in *-images) continue ;; esac
+    for sha in "$@"; do
+      [ "$sha" != "$name" ] || continue 2
+    done
+    rm -rf "${dir:?}/$name"
+    docker image rm "aarast-backend:$name" "aarast-admin-web:$name" \
+      "aarast-public-site:$name" "aarast-openwa-link:$name" >/dev/null 2>&1 || true
+    echo "pruned release $name"
+  done
 }

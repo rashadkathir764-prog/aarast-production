@@ -1,0 +1,21 @@
+== probes 186 and 187, no fault, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/features/tasks/task_reminder_push_moment_test.dart
+00:01 +4: All tests passed!
+00:01 +4: All tests passed!
+EXIT 0
+== planted faults (no remove button; noon read as evening), the file with both probes
+$ cd mobile && flutter test --no-pub -r expanded test/features/tasks/task_reminder_push_moment_test.dart
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'task-detail-reminder-remove'>]: []>
+00:01 +1 -1: probe RA-MO-186: a reminder set can be taken off [E]
+Expected: exactly one matching candidate
+  Actual: _TextContainingWidgetFinder:<Found 0 widgets with text containing 12:30 الظهر: []>
+00:01 +1 -2: probe RA-MO-187: a reminder at noon is said at noon [E]
+00:01 +2 -2: Some tests failed.
+00:01 +2 -2: Some tests failed.
+EXIT 1
+== after the revert, on 05b3ca83c: the unmodified file (two original tests)
+$ cd mobile && flutter test --no-pub -r expanded test/features/tasks/task_reminder_push_moment_test.dart
+00:01 +2: All tests passed!
+00:01 +2: All tests passed!
+EXIT 0

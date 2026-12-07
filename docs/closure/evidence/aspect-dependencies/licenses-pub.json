@@ -1,0 +1,1086 @@
+[
+ {
+  "name": "_flutterfire_internals",
+  "version": "1.3.75",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "ansicolor",
+  "version": "2.0.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "Apache-2.0"
+ },
+ {
+  "name": "args",
+  "version": "2.7.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "async",
+  "version": "2.13.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "boolean_selector",
+  "version": "2.1.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "characters",
+  "version": "1.4.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "clock",
+  "version": "1.1.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "Apache-2.0"
+ },
+ {
+  "name": "code_assets",
+  "version": "1.2.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "collection",
+  "version": "1.19.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "convert",
+  "version": "3.1.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "cross_file",
+  "version": "0.3.5+4",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "crypto",
+  "version": "3.0.7",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "dbus",
+  "version": "0.8.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "AGPL"
+ },
+ {
+  "name": "dio",
+  "version": "5.10.0",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "dio_web_adapter",
+  "version": "2.2.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "fake_async",
+  "version": "1.3.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "Apache-2.0"
+ },
+ {
+  "name": "ffi",
+  "version": "2.2.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "ffi_leak_tracker",
+  "version": "0.1.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "file",
+  "version": "7.0.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "file_selector_linux",
+  "version": "0.9.4",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "file_selector_macos",
+  "version": "0.9.5",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "file_selector_platform_interface",
+  "version": "2.7.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "file_selector_windows",
+  "version": "0.9.3+5",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "firebase_app_installations",
+  "version": "0.4.2+6",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "firebase_app_installations_platform_interface",
+  "version": "0.1.4+74",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "firebase_app_installations_web",
+  "version": "0.1.7+11",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "firebase_core",
+  "version": "4.12.1",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "firebase_core_platform_interface",
+  "version": "8.0.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "firebase_core_web",
+  "version": "3.9.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "firebase_messaging",
+  "version": "16.4.3",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "firebase_messaging_platform_interface",
+  "version": "4.9.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "firebase_messaging_web",
+  "version": "4.2.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "fixnum",
+  "version": "1.1.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter",
+  "version": "0.0.0",
+  "license": "Flutter SDK (BSD-3)",
+  "src": "sdk"
+ },
+ {
+  "name": "flutter_animate",
+  "version": "4.5.2",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_contacts",
+  "version": "2.1.0",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "flutter_driver",
+  "version": "0.0.0",
+  "license": "Flutter SDK (BSD-3)",
+  "src": "sdk"
+ },
+ {
+  "name": "flutter_lints",
+  "version": "6.0.0",
+  "dep": "direct dev",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_local_notifications",
+  "version": "22.3.3",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_local_notifications_linux",
+  "version": "8.0.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_local_notifications_platform_interface",
+  "version": "12.2.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_local_notifications_web",
+  "version": "1.0.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_local_notifications_windows",
+  "version": "3.1.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_localizations",
+  "version": "0.0.0",
+  "license": "Flutter SDK (BSD-3)",
+  "src": "sdk"
+ },
+ {
+  "name": "flutter_plugin_android_lifecycle",
+  "version": "2.0.35",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_secure_storage",
+  "version": "10.3.1",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_secure_storage_darwin",
+  "version": "0.3.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_secure_storage_linux",
+  "version": "3.0.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_secure_storage_platform_interface",
+  "version": "2.0.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_secure_storage_web",
+  "version": "2.1.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_secure_storage_windows",
+  "version": "4.2.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_shaders",
+  "version": "0.1.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "flutter_test",
+  "version": "0.0.0",
+  "license": "Flutter SDK (BSD-3)",
+  "src": "sdk"
+ },
+ {
+  "name": "flutter_web_plugins",
+  "version": "0.0.0",
+  "license": "Flutter SDK (BSD-3)",
+  "src": "sdk"
+ },
+ {
+  "name": "fuchsia_remote_debug_protocol",
+  "version": "0.0.0",
+  "license": "Flutter SDK (BSD-3)",
+  "src": "sdk"
+ },
+ {
+  "name": "glob",
+  "version": "2.1.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "globbing",
+  "version": "1.0.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "go_router",
+  "version": "17.3.0",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "google_identity_services_web",
+  "version": "0.3.3+1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "google_sign_in",
+  "version": "7.2.0",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "google_sign_in_android",
+  "version": "7.2.11",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "google_sign_in_ios",
+  "version": "6.3.8",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "google_sign_in_platform_interface",
+  "version": "3.1.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "google_sign_in_web",
+  "version": "1.1.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "hooks",
+  "version": "2.0.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "http",
+  "version": "1.6.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "http_parser",
+  "version": "4.1.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "image_picker",
+  "version": "1.2.3",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "Apache-2.0"
+ },
+ {
+  "name": "image_picker_android",
+  "version": "0.8.13+17",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "Apache-2.0"
+ },
+ {
+  "name": "image_picker_for_web",
+  "version": "3.1.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "image_picker_ios",
+  "version": "0.8.13+6",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "Apache-2.0"
+ },
+ {
+  "name": "image_picker_linux",
+  "version": "0.2.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "image_picker_macos",
+  "version": "0.2.2+1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "image_picker_platform_interface",
+  "version": "2.11.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "image_picker_windows",
+  "version": "0.2.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "injector",
+  "version": "3.0.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "Apache-2.0"
+ },
+ {
+  "name": "integration_test",
+  "version": "0.0.0",
+  "license": "Flutter SDK (BSD-3)",
+  "src": "sdk"
+ },
+ {
+  "name": "intl",
+  "version": "0.20.2",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "jni",
+  "version": "0.14.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "js",
+  "version": "0.6.7",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "leak_tracker",
+  "version": "11.0.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "leak_tracker_flutter_testing",
+  "version": "3.0.10",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "leak_tracker_testing",
+  "version": "3.0.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "lints",
+  "version": "6.1.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "logging",
+  "version": "1.3.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "lucide_icons",
+  "version": "0.257.0",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "ISC"
+ },
+ {
+  "name": "matcher",
+  "version": "0.12.19",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "material_color_utilities",
+  "version": "0.13.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "Apache-2.0"
+ },
+ {
+  "name": "meta",
+  "version": "1.17.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "mime",
+  "version": "2.0.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "nested",
+  "version": "1.0.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "objective_c",
+  "version": "9.4.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "package_config",
+  "version": "2.2.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "package_info_plus",
+  "version": "10.2.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "package_info_plus_platform_interface",
+  "version": "4.1.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "path",
+  "version": "1.9.1",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "path_provider",
+  "version": "2.1.6",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "path_provider_android",
+  "version": "2.2.23",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "path_provider_foundation",
+  "version": "2.6.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "path_provider_linux",
+  "version": "2.2.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "path_provider_platform_interface",
+  "version": "2.1.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "path_provider_windows",
+  "version": "2.3.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "petitparser",
+  "version": "7.0.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "platform",
+  "version": "3.1.6",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "plugin_platform_interface",
+  "version": "2.1.8",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "process",
+  "version": "5.0.5",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "properties",
+  "version": "2.1.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "provider",
+  "version": "6.1.5+1",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "pub_semver",
+  "version": "2.2.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "record_use",
+  "version": "0.6.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "sentry",
+  "version": "9.25.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "sentry_dart_plugin",
+  "version": "3.4.0",
+  "dep": "direct dev",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "sentry_flutter",
+  "version": "9.25.0",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "shared_preferences",
+  "version": "2.5.5",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "shared_preferences_android",
+  "version": "2.4.23",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "shared_preferences_foundation",
+  "version": "2.5.6",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "shared_preferences_linux",
+  "version": "2.4.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "shared_preferences_platform_interface",
+  "version": "2.4.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "shared_preferences_web",
+  "version": "2.4.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "shared_preferences_windows",
+  "version": "2.4.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "sign_in_with_apple",
+  "version": "8.1.0",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "sign_in_with_apple_platform_interface",
+  "version": "2.0.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "sign_in_with_apple_web",
+  "version": "3.0.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "sky_engine",
+  "version": "0.0.0",
+  "license": "Flutter SDK (BSD-3)",
+  "src": "sdk"
+ },
+ {
+  "name": "socket_io_client",
+  "version": "2.0.3+1",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "socket_io_common",
+  "version": "2.0.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "source_span",
+  "version": "1.10.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "sqflite_common",
+  "version": "2.5.8",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-2"
+ },
+ {
+  "name": "sqflite_sqlcipher",
+  "version": "3.4.0",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "stack_trace",
+  "version": "1.12.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "stream_channel",
+  "version": "2.1.4",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "string_scanner",
+  "version": "1.4.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "sync_http",
+  "version": "0.3.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "synchronized",
+  "version": "3.4.0+1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "system_info2",
+  "version": "4.1.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "term_glyph",
+  "version": "1.2.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "test_api",
+  "version": "0.7.10",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "timezone",
+  "version": "0.11.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-2"
+ },
+ {
+  "name": "typed_data",
+  "version": "1.4.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "url_launcher",
+  "version": "6.3.3",
+  "dep": "direct main",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "url_launcher_android",
+  "version": "6.3.30",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "url_launcher_ios",
+  "version": "6.4.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "url_launcher_linux",
+  "version": "3.2.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "url_launcher_macos",
+  "version": "3.2.6",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "url_launcher_platform_interface",
+  "version": "2.3.2",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "url_launcher_web",
+  "version": "2.4.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "url_launcher_windows",
+  "version": "3.1.6",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "uuid",
+  "version": "4.6.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "vector_math",
+  "version": "2.2.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "vm_service",
+  "version": "15.2.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "web",
+  "version": "1.1.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "webdriver",
+  "version": "3.1.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "Apache-2.0"
+ },
+ {
+  "name": "win32",
+  "version": "6.3.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "xdg_directories",
+  "version": "1.1.0",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "BSD-3"
+ },
+ {
+  "name": "xml",
+  "version": "7.0.1",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "MIT"
+ },
+ {
+  "name": "yaml",
+  "version": "3.1.3",
+  "dep": "transitive",
+  "file": "LICENSE",
+  "license": "MIT"
+ }
+]

@@ -10,6 +10,7 @@ import {
 } from "../src/marketplace/provider-directory";
 import {
   cardPhotoUrl,
+  cardPhotoUrls,
   lowestRialPrice,
   matchedCategoryId,
   pricedOffersInScope,
@@ -141,6 +142,23 @@ test("the card's photo is his first work photo, else the cover's small copy, els
   assert.equal(cardPhotoUrl({ portfolioItems: [], coverThumbUrl: "cover-480.webp", coverUrl: "cover.jpg" }), "cover-480.webp");
   assert.equal(cardPhotoUrl({ portfolioItems: [], coverThumbUrl: null, coverUrl: "cover.jpg" }), "cover.jpg");
   assert.equal(cardPhotoUrl({ portfolioItems: [], coverThumbUrl: null, coverUrl: null }), null);
+});
+
+// D179-3 (P3): the card's photos, for the dots and the swipe: his approved
+// work photos in their order, at most five (the repository reads only
+// those outside the women's album); with none, the cover alone; none at all
+// is an empty list.
+test("the card's photos are his work photos, at most five, else the cover", () => {
+  const works = ["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg"].map((imageUrl) => ({ imageUrl }));
+  assert.deepEqual(
+    cardPhotoUrls({ portfolioItems: works, coverThumbUrl: "cover-480.webp", coverUrl: "cover.jpg" }),
+    ["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg"],
+  );
+  assert.deepEqual(
+    cardPhotoUrls({ portfolioItems: [], coverThumbUrl: "cover-480.webp", coverUrl: "cover.jpg" }),
+    ["cover-480.webp"],
+  );
+  assert.deepEqual(cardPhotoUrls({ portfolioItems: [], coverThumbUrl: null, coverUrl: null }), []);
 });
 
 // ── A small database the list's own queries run against ────────────────────
@@ -326,6 +344,14 @@ test("«أخفِ المشغولين» on a coming day leaves out the busy and sa
       where.providerId.in.filter((id: string) => id === "hall-a").map((providerId: string) => ({ providerId })),
   };
   client.booking = { groupBy: async () => [] };
+  // D189: the photographer wrote a booking of his own on that day: his one
+  // seat is taken, so he is busy as with a confirmed booking.
+  client.providerOwnBooking = {
+    groupBy: async ({ where }: Row) =>
+      where.providerId.in
+        .filter((id: string) => id === "photographer")
+        .map((providerId: string) => ({ providerId, _count: { _all: 1 } })),
+  };
   const realFindMany = client.provider.findMany;
   client.provider.findMany = async (args: Row) =>
     args.select?.dailyBookingCapacity
@@ -333,6 +359,7 @@ test("«أخفِ المشغولين» on a coming day leaves out the busy and sa
       : realFindMany(args);
   const answer = await readProviderDirectory(client, relations, { eventDate: "2027-02-18", hideBusy: "true" }, NOW);
   assert.equal(answer.hideBusyApplied, true);
-  assert.equal(answer.total, 4);
+  assert.equal(answer.total, 3);
   assert.equal(answer.items.some((item: Row) => item.id === "hall-a"), false);
+  assert.equal(answer.items.some((item: Row) => item.id === "photographer"), false);
 });

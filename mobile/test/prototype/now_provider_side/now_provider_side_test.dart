@@ -34,6 +34,7 @@ import 'package:aarast_mobile/features/provider_portal/screens/provider_apply_sc
 import 'package:aarast_mobile/features/provider_portal/screens/provider_offer_screen.dart';
 import 'package:aarast_mobile/features/provider_portal/screens/provider_portal_screen.dart';
 import 'package:aarast_mobile/features/provider_portal/screens/provider_services_screen.dart';
+import 'package:aarast_mobile/features/provider_portal/screens/provider_share_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,7 +50,11 @@ import '../../support/sign_in_harness.dart'
 
 const _sanaa = MarketplaceCity(id: 'city-sanaa', nameAr: 'صنعاء');
 const _aden = MarketplaceCity(id: 'city-aden', nameAr: 'عدن');
-const _photo = ProviderCategory(id: 'cat-photo', nameAr: 'تصوير');
+const _photo = ProviderCategory(
+  id: 'cat-photo',
+  nameAr: 'تصوير',
+  slug: 'photography',
+);
 const _halls = ProviderCategory(id: 'cat-hall', nameAr: 'قاعات');
 const _band = ProviderCategory(id: 'cat-band', nameAr: 'فرق وفنانين');
 
@@ -539,9 +544,11 @@ Future<void> _shot(
   Widget home,
   List<SingleChildWidget> providers, {
   double h = 844,
+  double w = 390,
+  double text = 1,
   Future<void> Function()? act,
 }) async {
-  tester.view.physicalSize = Size(390 * 2, h * 2);
+  tester.view.physicalSize = Size(w * 2, h * 2);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -557,7 +564,10 @@ Future<void> _shot(
         // and widgets sized from it collapse.
         home: Builder(
           builder: (context) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            data: MediaQuery.of(context).copyWith(
+              disableAnimations: true,
+              textScaler: TextScaler.linear(text),
+            ),
             child: home,
           ),
         ),
@@ -568,6 +578,7 @@ Future<void> _shot(
   await tester.pump(const Duration(milliseconds: 600));
   if (act != null) await act();
   await tester.pump(const Duration(seconds: 1));
+  expect(tester.takeException(), isNull, reason: name);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('out/$name.png'),
@@ -762,6 +773,97 @@ void main() {
     );
   });
 
+  // The narrowest phone with large text: nothing cut, nothing crowded.
+  testWidgets('home active at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'v08_home_320_13',
+      const ProviderPortalScreen(),
+      await _session(_DashApi()),
+      h: 2400,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
+  testWidgets('requests at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'v10_requests_320_13',
+      const ProviderPortalScreen(),
+      await _session(_DashApi()),
+      h: 2400,
+      w: 320,
+      text: 1.3,
+      act: () => _tab(tester, 'الطلبات'),
+    );
+  });
+
+  testWidgets('offer page at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'v11_offer_320_13',
+      const ProviderOfferScreen(quoteId: 'q1'),
+      await _session(_DashApi()),
+      h: 1600,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
+  testWidgets('services at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'v12_services_320_13',
+      ProviderServicesScreen(now: DateTime(2026, 10, 25)),
+      await _session(_DashApi()),
+      h: 1500,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
+  testWidgets('messages at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'v14_messages_320_13',
+      const ProviderPortalScreen(),
+      await _session(_DashApi()),
+      h: 1300,
+      w: 320,
+      text: 1.3,
+      act: () async {
+        await _tab(tester, 'الرسائل');
+        await tester.pump(const Duration(milliseconds: 600));
+      },
+    );
+  });
+
+  testWidgets('profile at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'v15_profile_320_13',
+      const ProviderPortalScreen(),
+      await _session(_DashApi()),
+      h: 2300,
+      w: 320,
+      text: 1.3,
+      act: () => _tab(tester, 'ملفي'),
+    );
+  });
+
+  testWidgets('apply form at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'v02_apply_320_13',
+      const ProviderApplyScreen(),
+      await _session(_DashApi(hasProfile: false)),
+      h: 2000,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
   // The offer is its own page now (p17, D37).
   testWidgets('offer page', (tester) async {
     await _shot(
@@ -838,6 +940,17 @@ void main() {
       tester,
       'v17_add_package',
       const AddProviderPackageScreen(),
+      await _session(_DashApi()),
+      h: 1100,
+    );
+  });
+
+  // D188: «مشاركة ملفك», its «إرسال في واتساب» in the provider's burgundy.
+  testWidgets('share card', (tester) async {
+    await _shot(
+      tester,
+      'v19_share',
+      const ProviderShareScreen(),
       await _session(_DashApi()),
       h: 1100,
     );

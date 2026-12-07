@@ -1,6 +1,6 @@
 // The admin desk kit: the
 // page head, buttons, panels, tables, tags and stats every admin page uses.
-import { type ButtonHTMLAttributes, type ReactNode, useState } from 'react';
+import { type ButtonHTMLAttributes, type ReactNode, useEffect, useRef, useState } from 'react';
 import { EyeOff, type LucideIcon } from 'lucide-react';
 import { Pagination } from './Pagination';
 
@@ -267,8 +267,25 @@ export function DeskNote({ children, tone }: { children: ReactNode; tone?: 'cora
  * deleted), and one that does not load is drawn the same, hidden from
  * assistive technology: the card's words say what it is.
  */
-export function DeskPhotoImage({ src, alt }: { src: string | null; alt: string }) {
+export function DeskPhotoImage({
+  src,
+  alt,
+  onBroken,
+}: {
+  src: string | null;
+  alt: string;
+  /** Told when the image does not load, so a page can hold what needs it seen. */
+  onBroken?: () => void;
+}) {
   const [broken, setBroken] = useState(false);
+  // Said once the empty frame is drawn: an image that failed before the page
+  // settled (a dead host fails at once) was otherwise not told.
+  // The page's callback changes each render; it is told once per failure.
+  const tell = useRef(onBroken);
+  tell.current = onBroken;
+  useEffect(() => {
+    if (broken) tell.current?.();
+  }, [broken]);
   if (!src || broken) {
     return (
       <span className="desk-photo__image desk-photo__image--empty" aria-hidden="true">
@@ -277,7 +294,9 @@ export function DeskPhotoImage({ src, alt }: { src: string | null; alt: string }
     );
   }
   return (
-    <img className="desk-photo__image" src={src} alt={alt} loading="lazy" onError={() => setBroken(true)} />
+    <img className="desk-photo__image" src={src} alt={alt} loading="lazy"
+      onError={() => setBroken(true)}
+    />
   );
 }
 

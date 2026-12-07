@@ -1,0 +1,7 @@
+# RA-BE-131, 2026-11-30. The archive row's remainder: «ما زال يُحذف مع الحساب: إيصالاته التي رفعها في خطة غيره، ورسائله في الدردشة، ودعواته».
+cd /d/ && cd /d/projects/aarast/backend
+node --test -r ts-node/register test/erasure-keeps-others-records.test.ts test/account-deletion.test.ts
+# Read on the branch checkout (no product-code difference from 05b3ca83c): erasure-graph.ts lines 40-114 opened in the editor's
+# reader, and:
+grep -n "receipt\|Receipt\|deleteMany\|message\|Message\|invit\|Invit" src/modules/messaging/infrastructure/messaging-erasure.service.ts src/modules/collaboration/infrastructure/collaboration-erasure.service.ts
+git merge-base --is-ancestor d5a92c5b a3e6fe82d; git merge-base --is-ancestor a97de19d a3e6fe82d

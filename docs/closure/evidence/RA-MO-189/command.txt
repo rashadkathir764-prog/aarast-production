@@ -1,0 +1,2 @@
+Base: 05b3ca83c971e92d7b63d78769df9ad6a2433d62. Production: a3e6fe82d. Date: 2026-11-30.
+No test can run: the screen the defect lived on (wedding_moment_screen.dart) was deleted in a34fb22f, an ancestor of a3e6fe82d. The git commands and their output are in result.txt (run from the main checkout, read-only git commands).

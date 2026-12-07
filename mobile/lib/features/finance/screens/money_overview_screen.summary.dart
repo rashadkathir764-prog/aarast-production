@@ -6,39 +6,6 @@ part of 'money_overview_screen.dart';
 // «ناقصك» is the server's shortfall, which already counts what was
 // pledged.
 
-/// [_figure], but shortened only when shortening loses nothing: a card that
-/// states a difference between its figures (RA-MO-168: «ميزانية 7.1 مليون»
-/// over «بنود العرس 7 مليون، تحت الميزانية بـ50,000») writes an amount the
-/// tenths of a million would round in full, so its sums add up on screen.
-String _exactFigure(BuildContext context, Object? value, String currency) {
-  final amount = moneyValue(value);
-  final hundredThousands = amount / 100000;
-  if (amount.abs() < 1000000 ||
-      hundredThousands == hundredThousands.roundToDouble()) {
-    return _figure(context, value, currency);
-  }
-  final hidden = context.select<FinanceProvider?, bool>(
-    (provider) => provider?.amountsHidden ?? false,
-  );
-  if (hidden) return '••••';
-  return keepCurrencyOnLine(
-    '${formatMoneyInputValue(amount.round())} ${currencyLabelAr(currency)}',
-  );
-}
-
-/// One record's amount (a payment, a date to pay, a mahr): whole, never
-/// rounded (critique م1, م3); the same amount reads the same in the list and
-/// on its own page.
-String _fullFigure(BuildContext context, Object? value, String currency) {
-  final hidden = context.select<FinanceProvider?, bool>(
-    (provider) => provider?.amountsHidden ?? false,
-  );
-  if (hidden) return '••••';
-  return keepCurrencyOnLine(
-    fullMoneyParts(moneyValue(value), currencyCode: currency).plainText,
-  );
-}
-
 /// A hidden-aware [moneyCoverFigure] for the money tab's verdict tags.
 String _coverFigure(BuildContext context, Object? value, String currency) =>
     moneyCoverFigure(
@@ -49,14 +16,17 @@ String _coverFigure(BuildContext context, Object? value, String currency) =>
       ),
     );
 
+/// Every amount of the money tab, whole (D173, critique م1, م3): a record,
+/// a headline and figures that add up alike; the same amount reads the same
+/// in the list and on its own page. «أخفِ المبالغ» hides it.
 String _amount(BuildContext context, Object? value, String currency) {
   final hidden = context.select<FinanceProvider?, bool>(
     (provider) => provider?.amountsHidden ?? false,
   );
-  if (hidden) return '••••';
+  if (hidden) return journeyHiddenAmount;
   // Plain, not left-to-right isolated: inside Arabic text the isolated form
-  // reads backwards («ر.ي مليون 2.6»).
-  return compactMoneyParts(moneyValue(value), currencyCode: currency).plainText;
+  // reads backwards («ر.ي 2,500,000»).
+  return fullMoneyParts(moneyValue(value), currencyCode: currency).plainText;
 }
 
 /// The status line under «المال»: one true state, never a reassurance the

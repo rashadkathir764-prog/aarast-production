@@ -1,0 +1,44 @@
+DEC-95..DEC-98: independent opinion, 2026-12-05
+Reviewer: a fresh agent (opus, high effort), read-only. It was given the four questions and the code
+locations, not the coordinator's recommendations; it did not open DECISIONS_PENDING.md, the studies,
+or any .env file, ran no test and changed no file.
+
+Note: it read the working tree, which held uncommitted OpenWA/OTP changes, so its auth.service.ts line
+numbers are shifted against d0b572397. The coordinator re-read every disputed line at d0b572397:
+  git show d0b572397:backend/src/modules/identity/internal/auth/auth.service.ts | grep -n \
+    "ACCOUNT_LAST_METHOD\|PHONE_IN_USE\|accountMethodConflict\|createAuthResponse(user, false, tx)\|async verifyOtp"
+    -> 569 ACCOUNT_LAST_METHOD, 767 methodOfAnotherAccount, 2346 PHONE_IN_USE (definition 2334-2349),
+       2567 verifyOtp, 2647 LOGIN session
+  ... | sed -n '680,695p'     -> 685 assertPhoneFree, 693 P2002 -> phoneInUse (the number-linking path)
+  ... | sed -n '540,590p'     -> removeAccountMethod: proof by phone code, unlink, revokeOtherActiveSessions
+  requestAdminPasswordReset   -> issueOtp for every well-formed phone ("independent of account existence")
+  grep -n D81 docs/project/DECISIONS.md -> line 80: invites sent automatically from the Aarast number
+
+Files the reviewer read:
+  docs/project/DECISIONS.md (D146, D149, D158-D161; lines 74, 80, 107, 129)
+  backend/src/modules/collaboration/internal/sharing.service.ts (274, 480-659, 780-903, 1709-1910)
+  backend/src/modules/collaboration/internal/invitation-delivery.service.ts
+  backend/src/modules/collaboration/infrastructure/sharing.repository.ts:353-362
+  backend/src/modules/identity/internal/identity-transient-delivery.adapter.ts
+  backend/src/platform/otp-transport/openwa-transient-text.ts
+  backend/src/modules/identity/internal/auth/otp-dispatch-quota.service.ts
+  backend/src/platform/config/runtime-environment.ts:24-39
+  backend/src/modules/identity/internal/auth/account-sign-in-policy.ts
+  backend/src/modules/identity/internal/auth/auth.service.ts (330-934, 2096-2215, 2360-2820, 3215-3324, 3630-3690)
+  backend/src/modules/identity/infrastructure/auth-otp.repository.ts
+  backend/src/modules/identity/public/auth-error.ts
+  backend/prisma/schema/identity.prisma:342-361
+  backend/src/modules/identity/internal/auth/otp-channel.ts:27
+  backend/src/platform/otp-transport/otp-delivery.ts:42-48
+  backend/src/modules/identity/internal/profile/account-deletion.service.ts (40-99, 400-461)
+  backend/src/modules/identity/internal/profile/users.service.ts:316-376
+  backend/src/modules/identity/infrastructure/identity-admin.service.ts (function list)
+  backend/src/shared-kernel/copy/sign-in.ar.ts (search only)
+  mobile/lib/features/sharing/widgets/add_participant_sheet.dart:255-334
+  mobile/lib/features/sharing/widgets/invite_link_copy.dart
+  mobile/lib/features/sharing/models/invite_share_content.dart
+  mobile/lib/features/sharing/utils/ask_on_whatsapp.dart
+  mobile/lib/features/auth/screens/otp_screen.dart:140-155
+  mobile/lib/features/auth/providers/auth_controller.sign_in.dart:150-174
+  searches for existingAccount and deliveryStatus in mobile/lib
+Commands: git diff --stat; git diff on auth-otp.repository.ts; sed -n on DECISIONS.md; grep on the modules.

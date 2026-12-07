@@ -1,0 +1,14 @@
+review of commit 0d7826445 (MONEY-02), 2026-11-30, base 05b3ca83c
+worktree: <scratchpad>/wt-t13e, detached at 05b3ca83c (backend/node_modules is a junction to the main tree's; backend/.env copied from the main tree, never printed, removed after)
+change: change.patch adds one throwaway probe, backend/scripts/smoke/round-recancel-probe-smoke.ts (no product file changed)
+the probe, on the fixture of phase2-money-authorization-concurrency-smoke (createPermissionRevocationFixture):
+  1. the shared member (MANAGER, given canViewMoney and canManageMoney) creates an agreement and cancels it with WeddingCostsService.cancelCost
+  2. FinancePort.reopenCostFromAcceptedOffer (the function 0d7826445 added) reopens it, as a second booking request of the same offer does
+  3. the same member cancels it again with WeddingCostsService.cancelCost
+run, from backend/ of the worktree:
+node scripts/smoke/run-isolated-smoke.js round-recancel-probe-smoke.ts
+the managed runner creates and drops its own database, redis slot and bucket per run
+result.txt: the runner's run lines and the probe's own lines, filtered from the full log with
+grep -E "^(Managed smoke run|Isolated database|STEP|RESULT)"
+the runner exited 0 (the probe reports the refusal instead of throwing)
+after: the probe file, the junction and .env were removed; git status of the worktree shows only its untracked a11y probe

@@ -1,0 +1,16 @@
+== 05b3ca83c, probe A
+PROBE-926-A wrong code, no account    => 409 INVITE_ACCOUNT_SETUP_REQUIRED
+PROBE-926-A wrong code, active account => 400 OTP_INVALID_OR_EXPIRED
+✔ PROBE-926-A: a wrong code already tells whether the invited phone has an active account (8.3929ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+exit=0
+== a3e6fe82d, probe A
+PROBE-926-A wrong code, no account    => 409 INVITE_ACCOUNT_SETUP_REQUIRED
+PROBE-926-A wrong code, active account => 400 OTP_INVALID_OR_EXPIRED
+✔ PROBE-926-A: a wrong code already tells whether the invited phone has an active account (8.3489ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+exit=0

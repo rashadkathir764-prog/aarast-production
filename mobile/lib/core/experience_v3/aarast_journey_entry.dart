@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import '../l10n/aarast_text.dart';
+import '../phone/phone_countries.dart';
 import '../widgets/aarast_pressable.dart';
 import 'aarast_journey.dart';
-import 'aarast_journey_art.dart';
 import 'aarast_journey_profile.dart';
 import 'aarast_journey_sheet.dart';
 import 'aarast_v3_foundations.dart';
@@ -22,11 +24,6 @@ const _personaCard = AarastV3Size.personaCard;
 
 /// The width of the picture on a person's card.
 const _personaPictureWidth = AarastV3Size.personaPicture;
-
-/// How much taller the sky is drawn than its band: the band shows the lights
-/// and fireworks, and its cut falls in the sky's solid floor (from 80% of
-/// its height), so no seam shows.
-const _skyOverdraw = 1.25;
 
 /// The thickness of the questions' progress track.
 const _stepTrack = 8.0;
@@ -222,9 +219,15 @@ class JourneyDoor extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: AarastV3Size.door),
           padding: const EdgeInsets.all(AarastV3Space.x4),
+          // D180: on the very light ivory a white door keeps its edge by
+          // the hairline the home's cards have.
           decoration: BoxDecoration(
             color: AarastV3Color.paper,
             borderRadius: BorderRadius.circular(AarastV3Radius.card),
+            border: Border.all(
+              color: AarastV3Color.line,
+              width: AarastV3Space.hair,
+            ),
           ),
           child: Row(
             children: [
@@ -367,37 +370,6 @@ class JourneyPersonaCard extends StatelessWidget {
   }
 }
 
-/// The wedding sky over the top of a screen, its lights and fireworks
-/// only, melting into the page (no gradient, D3).
-class JourneySkyBand extends StatelessWidget {
-  const JourneySkyBand({this.ratio = AarastV3Media.band, super.key});
-
-  /// The band's width over its height ([AarastV3Media.band] or
-  /// [AarastV3Media.slimBand]); the sky is drawn taller and cut at it, so the
-  /// band shows the lights and the fireworks, not the empty night under them.
-  final double ratio;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final height = constraints.maxWidth / ratio;
-        return SizedBox(
-          height: height,
-          child: ClipRect(
-            child: OverflowBox(
-              alignment: Alignment.topCenter,
-              minHeight: height * _skyOverdraw,
-              maxHeight: height * _skyOverdraw,
-              child: const JourneyWeddingSky(base: AarastV3Color.canvas),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
 /// A saved/routed number uses the same local display as a number just typed.
 /// Run this before building the field, rather than changing its caller's
 /// controller while a widget is building. Invalid/foreign input remains visible
@@ -448,16 +420,135 @@ class JourneyPhoneField extends StatefulWidget {
 class _JourneyPhoneFieldState extends State<JourneyPhoneField> {
   final _focus = FocusNode();
 
+  /// D158: what is typed after the country's code; [widget.controller]
+  /// holds the whole value the screens read (a Yemeni number as typed, any
+  /// other with «+» and its code).
+  final _local = TextEditingController();
+  PhoneCountry _country = yemenPhoneCountry;
+  bool _syncing = false;
+
   @override
   void initState() {
     super.initState();
     _focus.addListener(_repaint);
+    _readWhole();
+    widget.controller.addListener(_onWhole);
+    _local.addListener(_onLocal);
+  }
+
+  @override
+  void didUpdateWidget(covariant JourneyPhoneField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onWhole);
+      widget.controller.addListener(_onWhole);
+      _readWhole();
+    }
   }
 
   void _repaint() => setState(() {});
 
+  /// The whole value split into its country and what follows the code; a
+  /// number with a code the list does not have stays whole in the field.
+  void _readWhole() {
+    final whole = widget.controller.text.trim();
+    var country = yemenPhoneCountry;
+    var local = whole;
+    final international = RegExp(r'^(?:\+|00)').firstMatch(whole);
+    if (international != null) {
+      final digits = whole
+          .substring(international.end)
+          .replaceAll(RegExp(r'[\s\-]'), '');
+      final known = phoneCountryOf(digits);
+      if (known != null) {
+        country = known;
+        local = digits.substring(known.dialCode.length);
+      }
+    }
+    _syncing = true;
+    _country = country;
+    if (_local.text != local) _local.text = local;
+    _syncing = false;
+  }
+
+  void _onWhole() {
+    if (_syncing || widget.controller.text == _wholeOf(_local.text)) return;
+    setState(_readWhole);
+  }
+
+  /// Yemen's number as typed; another country's with «+» and its code; a
+  /// number typed with its own «+code» as typed.
+  String _wholeOf(String local) {
+    final typed = local.trim();
+    if (_country == yemenPhoneCountry ||
+        typed.isEmpty ||
+        typed.startsWith('+') ||
+        typed.startsWith('00')) {
+      return local;
+    }
+    final digits = typed
+        .replaceAll(RegExp(r'\s'), '')
+        .replaceFirst(RegExp(r'^0+'), '');
+    return '+${_country.dialCode}$digits';
+  }
+
+  void _onLocal() {
+    if (_syncing) return;
+    final local = _local.value;
+    final whole = _wholeOf(local.text);
+    // The caret stays where the person put it: the same place when the
+    // whole is what was typed (Yemen), else after the same digits.
+    final selection = whole == local.text
+        ? local.selection
+        : TextSelection.collapsed(
+            offset:
+                whole.length -
+                local.text
+                    .substring(local.selection.end.clamp(0, local.text.length))
+                    .replaceAll(RegExp(r'\s'), '')
+                    .length,
+          );
+    if (widget.controller.text == whole &&
+        widget.controller.selection == selection) {
+      return;
+    }
+    _syncing = true;
+    widget.controller.value = TextEditingValue(
+      text: whole,
+      selection: selection,
+    );
+    _syncing = false;
+  }
+
+  Future<void> _pickCountry() async {
+    final picked = await showJourneySheet<PhoneCountry>(
+      context: context,
+      builder: (sheetContext) => JourneySheetBody(
+        title: aarastText.phoneCountryPick,
+        children: [
+          for (final country in phoneCountries) ...[
+            JourneyOption(
+              key: ValueKey('journey-phone-country-${country.dialCode}'),
+              title: country.name,
+              subtitle: '+${country.dialCode}',
+              selected: country == _country,
+              onTap: () => Navigator.of(sheetContext).pop(country),
+            ),
+            const SizedBox(height: AarastV3Space.x2),
+          ],
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _country = picked);
+    _onLocal();
+    widget.onChanged?.call(widget.controller.text);
+  }
+
   @override
   void dispose() {
+    widget.controller.removeListener(_onWhole);
+    _local.dispose();
     _focus
       ..removeListener(_repaint)
       ..dispose();
@@ -471,8 +562,18 @@ class _JourneyPhoneFieldState extends State<JourneyPhoneField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // One field to a screen reader: «رقم جوالك، +967» and what is typed.
-        MergeSemantics(
+        // D158: the number field named by its label and its country
+        // («اليمن +967»). One node the box's height (NEW-949: two nodes
+        // inside it were 22 points high); picking another country is the
+        // node's named action, as the code's tap is on screen.
+        Semantics(
+          container: true,
+          customSemanticsActions: widget.enabled
+              ? {
+                  CustomSemanticsAction(label: aarastText.phoneCountryPick):
+                      _pickCountry,
+                }
+              : null,
           child: JourneyFieldBox(
             focused: focused,
             error: error != null,
@@ -481,72 +582,113 @@ class _JourneyPhoneFieldState extends State<JourneyPhoneField> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                JourneyFieldLabel(widget.label),
+                ExcludeSemantics(child: JourneyFieldLabel(widget.label)),
                 Directionality(
                   textDirection: TextDirection.ltr,
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.only(right: AarastV3Space.x3),
-                        margin: const EdgeInsets.only(right: AarastV3Space.x3),
-                        decoration: const BoxDecoration(
-                          border: Border(
-                            right: BorderSide(color: AarastV3Color.line),
+                      // D158: the country's code, Yemen first; a tap picks
+                      // another country.
+                      Semantics(
+                        label: '${_country.name} +${_country.dialCode}',
+                        excludeSemantics: true,
+                        child: AarastPressable(
+                          key: const ValueKey('journey-phone-country'),
+                          onTap: widget.enabled ? _pickCountry : null,
+                          borderRadius: BorderRadius.circular(
+                            AarastV3Radius.control,
                           ),
-                        ),
-                        child: Text(
-                          '+967',
-                          style: JourneyType.of(
-                            JourneyType.lead,
-                            weight: JourneyType.bold,
-                            color: AarastV3Color.textMuted,
+                          // The field's own height (56) holds; the code and
+                          // its arrow are the tap, and a screen reader has
+                          // its own action above.
+                          child: Container(
+                            padding: const EdgeInsets.only(
+                              right: AarastV3Space.x2,
+                            ),
+                            margin: const EdgeInsets.only(
+                              right: AarastV3Space.x3,
+                            ),
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                right: BorderSide(color: AarastV3Color.line),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '+${_country.dialCode}',
+                                  style: JourneyType.of(
+                                    JourneyType.lead,
+                                    weight: JourneyType.bold,
+                                    color: AarastV3Color.textMuted,
+                                  ),
+                                ),
+                                const SizedBox(width: AarastV3Space.x1),
+                                const Icon(
+                                  LucideIcons.chevronDown,
+                                  size: AarastV3Icon.sm,
+                                  color: AarastV3Color.textMuted,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                       Expanded(
-                        child: TextField(
-                          key: const ValueKey('journey-phone-input'),
-                          controller: widget.controller,
-                          focusNode: _focus,
-                          autofocus: widget.autofocus,
-                          enabled: widget.enabled,
-                          keyboardType: TextInputType.phone,
-                          textInputAction: TextInputAction.done,
-                          autofillHints: const [AutofillHints.telephoneNumber],
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'[0-9٠-٩+ ]'),
-                            ),
-                            // The code goes before the length is cut: a long
-                            // pasted «00 967 777 123 456» kept its code and
-                            // lost its last digit.
-                            const _CountryCodeFormatter(),
-                            LengthLimitingTextInputFormatter(16),
-                            const _PhoneGroupsFormatter(),
-                          ],
-                          onChanged: widget.onChanged,
-                          onSubmitted: widget.onSubmitted,
-                          cursorColor: context.accent.primary,
-                          style: JourneyType.of(
-                            JourneyType.lead,
-                            weight: JourneyType.bold,
-                            height: AarastV3Field.valueHeight,
-                          ),
-                          decoration: InputDecoration(
-                            isDense: true,
-                            filled: false,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            disabledBorder: InputBorder.none,
-                            errorBorder: InputBorder.none,
-                            focusedErrorBorder: InputBorder.none,
-                            contentPadding: EdgeInsets.zero,
-                            hintText: '7XX XXX XXX',
-                            hintStyle: JourneyType.of(
+                        child: Semantics(
+                          label: widget.label,
+                          child: TextField(
+                            key: const ValueKey('journey-phone-input'),
+                            controller: _local,
+                            focusNode: _focus,
+                            autofocus: widget.autofocus,
+                            enabled: widget.enabled,
+                            keyboardType: TextInputType.phone,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [
+                              AutofillHints.telephoneNumber,
+                            ],
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9٠-٩+ ]'),
+                              ),
+                              // The code goes before the length is cut: a long
+                              // pasted «00 967 777 123 456» kept its code and
+                              // lost its last digit.
+                              const _CountryCodeFormatter(),
+                              const _PhoneLengthFormatter(),
+                              const _PhoneGroupsFormatter(),
+                            ],
+                            // The screens read the whole number, code and all.
+                            onChanged: (local) =>
+                                widget.onChanged?.call(_wholeOf(local)),
+                            onSubmitted: (local) =>
+                                widget.onSubmitted?.call(_wholeOf(local)),
+                            cursorColor: context.accent.primary,
+                            style: JourneyType.of(
                               JourneyType.lead,
-                              color: AarastV3Color.textFaint,
+                              weight: JourneyType.bold,
                               height: AarastV3Field.valueHeight,
+                            ),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              filled: false,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              disabledBorder: InputBorder.none,
+                              errorBorder: InputBorder.none,
+                              focusedErrorBorder: InputBorder.none,
+                              contentPadding: EdgeInsets.zero,
+                              hintText: _country == yemenPhoneCountry
+                                  ? '7XX XXX XXX'
+                                  : null,
+                              hintStyle: JourneyType.of(
+                                JourneyType.lead,
+                                color: AarastV3Color.textFaint,
+                                height: AarastV3Field.valueHeight,
+                              ),
                             ),
                           ),
                         ),
@@ -878,6 +1020,37 @@ class _CountryCodeFormatter extends TextInputFormatter {
       text: local,
       selection: TextSelection.collapsed(offset: local.length),
     );
+  }
+}
+
+/// D158: the longest number of any country, «00» and fifteen digits, with
+/// the spaces it is read out in. Spaces do not count: a cut at 16
+/// characters took the last digit of «00966 50 123 4567». A longer paste
+/// keeps its first seventeen signs.
+class _PhoneLengthFormatter extends TextInputFormatter {
+  const _PhoneLengthFormatter();
+
+  static const _maxSigns = 17;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = newValue.text;
+    var signs = 0;
+    for (var i = 0; i < text.length; i++) {
+      if (text[i] == ' ') continue;
+      signs++;
+      if (signs > _maxSigns) {
+        final kept = text.substring(0, i);
+        return TextEditingValue(
+          text: kept,
+          selection: TextSelection.collapsed(offset: kept.length),
+        );
+      }
+    }
+    return newValue;
   }
 }
 

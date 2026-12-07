@@ -1,0 +1,39 @@
+2026-11-29T20:24:40Z	CI	push	main	05b3ca83c
+2026-11-29T20:24:36Z	CI	push	phase/audit-remediation-2026-11-29	05b3ca83c
+2026-11-29T20:23:28Z	CI	push	main	48701da0c
+2026-11-29T19:57:10Z	CI	push	phase/audit-remediation-2026-11-29	48701da0c
+2026-11-29T16:33:04Z	CI	push	phase/audit-remediation-2026-11-29	3d109ffa5
+2026-11-29T15:42:03Z	CI	push	main	4cca54b76
+2026-11-29T15:41:58Z	CI	push	phase/audit-remediation-2026-11-29	4cca54b76
+2026-11-29T14:59:02Z	CI	push	phase/audit-remediation-2026-11-29	2b8f600f9
+2026-11-29T11:32:19Z	Release images	workflow_dispatch	main	a3e6fe82d
+2026-11-29T11:08:42Z	Release images	workflow_dispatch	main	a3e6fe82d
+2026-11-29T11:08:30Z	CI	push	main	a3e6fe82d
+2026-11-29T11:08:26Z	CI	push	phase/product-refinement-2026-11-26	a3e6fe82d
+2026-11-29T11:07:31Z	CI	push	main	8c31453c6
+2026-11-29T10:44:01Z	CI	push	phase/product-refinement-2026-11-26	8c31453c6
+2026-11-29T10:19:54Z	CI	push	phase/product-refinement-2026-11-26	a7e43372d
+2026-11-29T05:22:46Z	CI	push	phase/product-refinement-2026-11-26	6f4c04efd
+2026-11-29T01:28:00Z	CI	push	phase/product-refinement-2026-11-26	73bade1b3
+2026-11-29T01:14:26Z	Release images	workflow_dispatch	main	7f05dd2d6
+2026-11-29T01:11:45Z	CI	push	main	7f05dd2d6
+2026-11-29T00:29:40Z	CI	push	phase/product-refinement-2026-11-26	7f05dd2d6
+
+== ancestry
+6ddc5fa58 in 2b8f600f9: yes
+f8c3155d8 in 2b8f600f9: yes
+f3de39a3d in 2b8f600f9: no
+038424eae in 2b8f600f9: no
+
+== remote branches holding 6ddc5fa58
+origin/HEAD -> origin/main
+origin/main
+origin/phase/audit-remediation-2026-11-29
+
+# Reading:
+#  - batch 1 (6ddc5fa58 .. f8c3155d8, 4c402c0a6, 2b8f600f9) first reached the public repository at 14:59Z;
+#  - batch 2 (f3de39a3d, ae7815d4e, f0fab894b, 038424eae, 3d109ffa5) at 16:33Z;
+#  - the repository was private by about 22:40Z (05-gh-repo-visibility), after 21:00Z by the owner's date.
+#  Window in public: batch 1 about 6 to 7.7 hours, batch 2 about 4.5 to 6 hours.
+#  A push to a branch that starts no CI would not show here; none is known.
+#  The release images of a3e6fe82d (11:32Z) are the live release (17-live-release-markers).

@@ -1,0 +1,614 @@
+architecture coverage check, phase 0 task 16, 2026-11-30
+The commands are in command.txt; the script is coverage.mjs in this folder (a byte-equal copy of the run script).
+Two passes. Pass 1 maps items only to the 46 steps and the mobile and admin steps. Pass 2 adds the X steps that
+MASTER_PLAN.md adds for what pass 1 left without a step. Both outputs below are the script's stdout, unedited.
+Re-run in fix round 1 (2026-11-30): the script now also matches its step catalog with the step index in
+MASTER_PLAN.md section 5.5 (id, phase, action), and maps the two acyclicity laws (A4, B5) to P0.1 as well.
+
+=== pass 1: node docs/closure/evidence/architecture-coverage/coverage.mjs --without-added   (exit 1) — first 19 lines
+architecture coverage, base 05b3ca83c, mode without-added (46 + mobile + admin steps)
+steps: P0 9, M 13, C 4, D 2, S 17, F 1, total 46; mobile 14, admin 6, added 0
+old roots (17): admin budget-categories catalogs conversations dashboard guests marketplace media money notifications onboarding provider-dashboard push tasks timeline wedding-costs wedding-plans; plus application-composition (A5, DEC-31)
+fate-map rows: backend 52, prisma 6, mobile 22, admin 13
+laws: A 4, I 7, T 1, P 1, U 1, B 10, E 8, R 8 (A dependency laws, I binding invariants, T test policy, P public/full, U unit of work, B 2026-09-01 binding target, E retirement rules, R stop rules)
+BIG scope: tracked code files (\.(ts|tsx|js|mjs|cjs|dart|prisma|kt|kts|sh|ps1|py|swift|cpp|h|c|gradle|css|sql)$) outside docs/, lines = newline count at 05b3ca83c
+BIG excluded (above 700, not in scope): .json 8, docs/ 9, .arb 2, .pbxproj 1, .lock 1
+plan index (MASTER_PLAN.md 5.5): 72 rows; catalog 66 steps
+
+summary (kind: total, mapped, without a step)
+ROOT: 229, 229, 0
+BIG: 196, 76, 120
+FATE: 93, 93, 0
+LAW: 40, 40, 0
+ALL: 558, 438, 120
+checks: ok
+
+items per step
+P0.1=9 P0.2=4 P0.3=1 P0.4=3 P0.5a=1 P0.5b=4 P0.5c=4 P0.6=1 P0.7=8 M1=9 M2=8 M3=13 M4=15 M5=26 M6=12 M7=14 M8=17 M9=30 M10a=24 M10b=29 M11=22 M12=40 C1=1 C2=1 C3=1 C4=1 D1=3 D2=3 S1=2 S2=3 S3=2 S4=2 S5=2 S6=2 S7=3 S8=2 S9=4 S10=1 S11=2 S12=4 S13a=2 S13b=2 S13c=2 S14=3 S15=2 F=33 MB0=14 MB1=1 MB2=2 MB3a=4 MB3b=4 MB3c=4 MB4a=9 MB4b=7 MB4c=12 MB4d=7 MB4e=9 MB5=3 MB6=1 MB7=2 AD0=8 AD1=1 AD2=1 AD3=1 AD4=2 AD5=3
+=== the rest of pass 1 is its "without a step" list (120 BIG lines) and the full item list. The 120 are exactly the
+=== items that pass 2 maps to X1..X6 (X1=1, X2=39, X3=32, X4=45, X5=2, X6=1, total 120); every other item maps
+=== to the same step in both passes. Re-run the pass-1 command to see the list itself.
+
+=== pass 2: node docs/closure/evidence/architecture-coverage/coverage.mjs   (exit 0) — full output
+architecture coverage, base 05b3ca83c, mode full (46 + mobile + admin + added X steps)
+steps: P0 9, M 13, C 4, D 2, S 17, F 1, total 46; mobile 14, admin 6, added 6
+old roots (17): admin budget-categories catalogs conversations dashboard guests marketplace media money notifications onboarding provider-dashboard push tasks timeline wedding-costs wedding-plans; plus application-composition (A5, DEC-31)
+fate-map rows: backend 52, prisma 6, mobile 22, admin 13
+laws: A 4, I 7, T 1, P 1, U 1, B 10, E 8, R 8 (A dependency laws, I binding invariants, T test policy, P public/full, U unit of work, B 2026-09-01 binding target, E retirement rules, R stop rules)
+BIG scope: tracked code files (\.(ts|tsx|js|mjs|cjs|dart|prisma|kt|kts|sh|ps1|py|swift|cpp|h|c|gradle|css|sql)$) outside docs/, lines = newline count at 05b3ca83c
+BIG excluded (above 700, not in scope): .json 8, docs/ 9, .arb 2, .pbxproj 1, .lock 1
+plan index (MASTER_PLAN.md 5.5): 72 rows; catalog 72 steps
+
+summary (kind: total, mapped, without a step)
+ROOT: 229, 229, 0
+BIG: 196, 196, 0
+FATE: 93, 93, 0
+LAW: 40, 40, 0
+ALL: 558, 558, 0
+checks: ok
+
+items per step
+P0.1=9 P0.2=4 P0.3=1 P0.4=3 P0.5a=1 P0.5b=4 P0.5c=4 P0.6=1 P0.7=8 M1=9 M2=8 M3=13 M4=15 M5=26 M6=12 M7=14 M8=17 M9=30 M10a=24 M10b=29 M11=22 M12=40 C1=1 C2=1 C3=1 C4=1 D1=3 D2=3 S1=2 S2=3 S3=2 S4=2 S5=2 S6=2 S7=3 S8=2 S9=4 S10=1 S11=2 S12=4 S13a=2 S13b=2 S13c=2 S14=3 S15=2 F=33 MB0=14 MB1=1 MB2=2 MB3a=4 MB3b=4 MB3c=4 MB4a=9 MB4b=7 MB4c=12 MB4d=7 MB4e=9 MB5=3 MB6=1 MB7=2 AD0=8 AD1=1 AD2=1 AD3=1 AD4=2 AD5=3 X1=1 X2=39 X3=32 X4=45 X5=2 X6=1
+
+without a step
+none
+
+every item and its step
+ROOT admin/admin-audit.controller.ts -> M12
+ROOT admin/admin-audit.interceptor.ts -> M12
+ROOT admin/admin-audit.service.ts -> M12
+ROOT admin/admin-bookings.ts -> M12
+ROOT admin/admin-data-requests.ts -> M12
+ROOT admin/admin-featured-placements.ts -> M12
+ROOT admin/admin-mutation-executor.ts -> M12
+ROOT admin/admin-owners.ts -> M12
+ROOT admin/admin-pagination.ts -> M12
+ROOT admin/admin-portfolio-review.ts -> M12
+ROOT admin/admin-profile-change-review.ts -> M12
+ROOT admin/admin-provider-claims.ts -> M12
+ROOT admin/admin-provider-review-lock.ts -> M12
+ROOT admin/admin-success-report.ts -> M12
+ROOT admin/admin-user-details.ts -> M12
+ROOT admin/admin-user-status.ts -> M12
+ROOT admin/admin.controller.ts -> M12
+ROOT admin/admin.presenter.ts -> M12
+ROOT admin/admin.service.ts -> M12
+ROOT admin/dto/admin-assistant-report.dto.ts -> M12
+ROOT admin/dto/admin-audit-query.dto.ts -> M12
+ROOT admin/dto/admin-booking.dto.ts -> M12
+ROOT admin/dto/admin-catalog.dto.ts -> M12
+ROOT admin/dto/admin-claim-request.dto.ts -> M12
+ROOT admin/dto/admin-conversation-report.dto.ts -> M12
+ROOT admin/dto/admin-featured-period.dto.ts -> M12
+ROOT admin/dto/admin-listed-provider.dto.ts -> M12
+ROOT admin/dto/admin-portfolio.dto.ts -> M12
+ROOT admin/dto/admin-profile-change.dto.ts -> M12
+ROOT admin/dto/admin-provider-query.dto.ts -> M12
+ROOT admin/dto/admin-report.dto.ts -> M12
+ROOT admin/dto/admin-request-changes.dto.ts -> M12
+ROOT admin/dto/admin-review-action.dto.ts -> M12
+ROOT admin/dto/admin-review.dto.ts -> M12
+ROOT admin/dto/admin-service.dto.ts -> M12
+ROOT admin/dto/admin-user-disable.dto.ts -> M12
+ROOT admin/provider-admin-lifecycle.ts -> M12
+ROOT admin/provider-status-notification.ts -> M12
+ROOT budget-categories/budget-categories.controller.ts -> M9
+ROOT budget-categories/budget-categories.service.ts -> M9
+ROOT budget-categories/dto/create-budget-category.dto.ts -> M9
+ROOT budget-categories/dto/set-budget-item-suggestion.dto.ts -> M9
+ROOT budget-categories/dto/update-budget-category.dto.ts -> M9
+ROOT catalogs/administrative-catalog.service.ts -> M2
+ROOT catalogs/catalogs.controller.ts -> M2
+ROOT catalogs/dto/admin-reference-catalog.dto.ts -> M2
+ROOT catalogs/dto/catalog-bootstrap-query.dto.ts -> M2
+ROOT catalogs/reference-catalog.defaults.ts -> M2
+ROOT catalogs/reference-catalog.service.ts -> M2
+ROOT conversations/chat-notifications.ts -> M7
+ROOT conversations/conversation-lifecycle.ts -> M7
+ROOT conversations/conversation-policy.ts -> M7
+ROOT conversations/conversation-realtime.module.ts -> M7
+ROOT conversations/conversation-realtime.publisher.ts -> M7
+ROOT conversations/conversation-relations.ts -> M7
+ROOT conversations/conversation-rooms.ts -> M7
+ROOT conversations/conversations.controller.ts -> M7
+ROOT conversations/conversations.gateway.ts -> M7
+ROOT conversations/conversations.service.ts -> M7
+ROOT conversations/dto/conversation-action.dto.ts -> M7
+ROOT conversations/dto/send-message.dto.ts -> M7
+ROOT dashboard/assistant/assistant-answer-id.ts -> M5
+ROOT dashboard/assistant/assistant-config.ts -> M5
+ROOT dashboard/assistant/assistant-model.client.ts -> M5
+ROOT dashboard/assistant/assistant-pricing.ts -> M5
+ROOT dashboard/assistant/assistant-runtime.ts -> M5
+ROOT dashboard/assistant/assistant.controller.ts -> M5
+ROOT dashboard/assistant/assistant.prompt.ts -> M5
+ROOT dashboard/assistant/assistant.service.ts -> M5
+ROOT dashboard/assistant/dto/ask-assistant.dto.ts -> M5
+ROOT dashboard/assistant/dto/report-assistant-answer.dto.ts -> M5
+ROOT dashboard/dashboard-contributor-scope.ts -> M5
+ROOT dashboard/dashboard-next-steps.ts -> M5
+ROOT dashboard/dashboard-priority.ts -> M5
+ROOT dashboard/dashboard-setup.contracts.ts -> M5
+ROOT dashboard/dashboard-summary.presenter.ts -> M5
+ROOT dashboard/dashboard.contracts.ts -> M5
+ROOT dashboard/dashboard.controller.ts -> M5
+ROOT dashboard/dashboard.service.ts -> M5
+ROOT dashboard/insights-read-ports.ts -> M5
+ROOT dashboard/plan-essentials.ts -> M5
+ROOT dashboard/plan-read-view.ts -> M5
+ROOT guests/dto/bulk-guests.dto.ts -> M4
+ROOT guests/dto/create-guest-group.dto.ts -> M4
+ROOT guests/dto/create-guest-with-events.dto.ts -> M4
+ROOT guests/dto/create-guest.dto.ts -> M4
+ROOT guests/dto/set-invitation-card.dto.ts -> M4
+ROOT guests/dto/update-guest-group.dto.ts -> M4
+ROOT guests/dto/update-guest.dto.ts -> M4
+ROOT guests/guest-rsvp.controller.ts -> M4
+ROOT guests/guest-rsvp.service.ts -> M4
+ROOT guests/guests.controller.ts -> M4
+ROOT guests/guests.service.ts -> M4
+ROOT guests/rsvp-preview.ts -> M4
+ROOT guests/rsvp-throttle.ts -> M4
+ROOT marketplace/booking-aftercare.ts -> M10a
+ROOT marketplace/booking-notifications.ts -> M10a
+ROOT marketplace/booking-policy.ts -> M10a
+ROOT marketplace/booking-reminders.scheduler.ts -> M10a
+ROOT marketplace/bookings.controller.ts -> M10a
+ROOT marketplace/bookings.service.ts -> M10a
+ROOT marketplace/conversation-push-window.ts -> M10b
+ROOT marketplace/dto/accept-quote-offer.dto.ts -> M10a
+ROOT marketplace/dto/booking.dto.ts -> M10a
+ROOT marketplace/dto/create-plan-quote-request.dto.ts -> M10a
+ROOT marketplace/dto/create-provider-review.dto.ts -> M10b
+ROOT marketplace/dto/create-quote-request.dto.ts -> M10a
+ROOT marketplace/dto/list-provider-reviews-query.dto.ts -> M10b
+ROOT marketplace/dto/list-providers-query.dto.ts -> M10b
+ROOT marketplace/dto/list-services-query.dto.ts -> M10b
+ROOT marketplace/dto/provider-details-query.dto.ts -> M10b
+ROOT marketplace/dto/reject-quote-offer.dto.ts -> M10a
+ROOT marketplace/dto/report-provider-review.dto.ts -> M10b
+ROOT marketplace/dto/update-provider-review.dto.ts -> M10b
+ROOT marketplace/featured-period-notices.scheduler.ts -> M10b
+ROOT marketplace/featured-period-notices.service.ts -> M10b
+ROOT marketplace/marketplace-contributor-quote-scope.ts -> M10b
+ROOT marketplace/marketplace-relations.ts -> M10b
+ROOT marketplace/marketplace-write-locks.ts -> M10b
+ROOT marketplace/marketplace.contracts.ts -> M10b
+ROOT marketplace/marketplace.controller.ts -> M10b
+ROOT marketplace/marketplace.presenter.ts -> M10b
+ROOT marketplace/marketplace.service.ts -> M10b
+ROOT marketplace/provider-booking-money.ts -> M10a
+ROOT marketplace/provider-category-filter.ts -> M10b
+ROOT marketplace/provider-day-availability.ts -> M10b
+ROOT marketplace/provider-directory.ts -> M10b
+ROOT marketplace/provider-list-scope.ts -> M10b
+ROOT marketplace/provider-ranking.ts -> M10b
+ROOT marketplace/provider-responsiveness.ts -> M10b
+ROOT marketplace/provider-review-page.ts -> M10b
+ROOT marketplace/quote-lifecycle.ts -> M10a
+ROOT marketplace/quote-notifications.ts -> M10a
+ROOT marketplace/quote-offer-acceptance.ts -> M10a
+ROOT marketplace/quote-offer-currency.ts -> M10a
+ROOT marketplace/quote-offer-expiry.ts -> M10a
+ROOT marketplace/quote-offer-rejection.ts -> M10a
+ROOT marketplace/quote-request-cancellation.ts -> M10a
+ROOT marketplace/quote-request-creation.ts -> M10a
+ROOT marketplace/quote-request-expiry.scheduler.ts -> M10a
+ROOT marketplace/quote-request-expiry.service.ts -> M10a
+ROOT marketplace/review-notifications.ts -> M10b
+ROOT marketplace/yemen-administrative.presenter.ts -> M10b
+ROOT media/dto/create-media-upload.dto.ts -> M1
+ROOT media/dto/verify-media-upload.dto.ts -> M1
+ROOT media/media-image-sanitizer.ts -> M1
+ROOT media/media-storage.service.ts -> M1
+ROOT media/media-upload-cleanup.scheduler.ts -> M1
+ROOT media/media-upload-policy.ts -> M1
+ROOT media/media.controller.ts -> M1
+ROOT money/dto/funding-source.dto.ts -> M9
+ROOT money/dto/record-mahr.dto.ts -> M9
+ROOT money/dto/replace-money-budget.dto.ts -> M9
+ROOT money/funding-sources.controller.ts -> M9
+ROOT money/funding-sources.service.ts -> M9
+ROOT money/money-budget.service.ts -> M9
+ROOT money/money-summary.controller.ts -> M9
+ROOT money/money-summary.service.ts -> M9
+ROOT notifications/notification-preferences.ts -> M6
+ROOT notifications/notification-reminders.scheduler.ts -> M6
+ROOT notifications/notifications.controller.ts -> M6
+ROOT notifications/notifications.service.ts -> M6
+ROOT notifications/plan-reminders.ts -> M6
+ROOT onboarding/dto/complete-onboarding.dto.ts -> M8
+ROOT onboarding/dto/import-local-guest.dto.ts -> M8
+ROOT onboarding/dto/import-local-plan.dto.ts -> M8
+ROOT onboarding/dto/import-local-task.dto.ts -> M8
+ROOT onboarding/onboarding.controller.ts -> M8
+ROOT onboarding/onboarding.service.ts -> M8
+ROOT provider-dashboard/dto/apply-provider.dto.ts -> M11
+ROOT provider-dashboard/dto/create-provider-package.dto.ts -> M11
+ROOT provider-dashboard/dto/create-provider-service.dto.ts -> M11
+ROOT provider-dashboard/dto/create-quote-offer.dto.ts -> M11
+ROOT provider-dashboard/dto/reply-to-review.dto.ts -> M11
+ROOT provider-dashboard/dto/resubmit-application.dto.ts -> M11
+ROOT provider-dashboard/dto/update-provider-package.dto.ts -> M11
+ROOT provider-dashboard/dto/update-provider-portfolio.dto.ts -> M11
+ROOT provider-dashboard/dto/update-provider-profile.dto.ts -> M11
+ROOT provider-dashboard/dto/update-provider-quote-status.dto.ts -> M11
+ROOT provider-dashboard/dto/update-provider-service.dto.ts -> M11
+ROOT provider-dashboard/dto/update-quote-offer.dto.ts -> M11
+ROOT provider-dashboard/dto/upsert-service-image.dto.ts -> M11
+ROOT provider-dashboard/dto/withdraw-quote-offer.dto.ts -> M11
+ROOT provider-dashboard/provider-dashboard.controller.ts -> M11
+ROOT provider-dashboard/provider-dashboard.service.ts -> M11
+ROOT provider-dashboard/provider-mutation-locks.ts -> M11
+ROOT provider-dashboard/provider-portfolio.ts -> M11
+ROOT provider-dashboard/provider-profile-change.ts -> M11
+ROOT provider-dashboard/provider-stats.ts -> M11
+ROOT push/dto/push-installation.dto.ts -> M6
+ROOT push/firebase-push.client.ts -> M6
+ROOT push/push-notification.policy.ts -> M6
+ROOT push/push.controller.ts -> M6
+ROOT tasks/dto/assign-task.dto.ts -> M3
+ROOT tasks/dto/create-checklist-item.dto.ts -> M3
+ROOT tasks/dto/create-plan-task.dto.ts -> M3
+ROOT tasks/dto/create-task.dto.ts -> M3
+ROOT tasks/dto/shift-task-dates.dto.ts -> M3
+ROOT tasks/dto/update-checklist-item.dto.ts -> M3
+ROOT tasks/dto/update-task.dto.ts -> M3
+ROOT tasks/task-starter-services.ts -> M3
+ROOT tasks/task-status-patch.ts -> M3
+ROOT tasks/tasks.controller.ts -> M3
+ROOT tasks/tasks.service.ts -> M3
+ROOT timeline/timeline.controller.ts -> M5
+ROOT timeline/timeline.service.ts -> M5
+ROOT wedding-costs/cost-receipts.controller.ts -> M9
+ROOT wedding-costs/cost-receipts.service.ts -> M9
+ROOT wedding-costs/dto/create-cost-payment.dto.ts -> M9
+ROOT wedding-costs/dto/create-cost-receipt.dto.ts -> M9
+ROOT wedding-costs/dto/create-payment-schedule.dto.ts -> M9
+ROOT wedding-costs/dto/create-wedding-cost.dto.ts -> M9
+ROOT wedding-costs/dto/list-cost-payments-query.dto.ts -> M9
+ROOT wedding-costs/dto/list-costs-query.dto.ts -> M9
+ROOT wedding-costs/dto/pay-payment-schedule.dto.ts -> M9
+ROOT wedding-costs/dto/reverse-cost-payment.dto.ts -> M9
+ROOT wedding-costs/dto/update-payment-schedule.dto.ts -> M9
+ROOT wedding-costs/dto/update-wedding-cost.dto.ts -> M9
+ROOT wedding-costs/wedding-costs.controller.ts -> M9
+ROOT wedding-costs/wedding-costs.service.ts -> M9
+ROOT wedding-plans/dto/create-wedding-plan.dto.ts -> M8
+ROOT wedding-plans/dto/update-wedding-plan.dto.ts -> M8
+ROOT wedding-plans/plan-deletion-notices.ts -> M8
+ROOT wedding-plans/plan-deletion.service.ts -> M8
+ROOT wedding-plans/plan-events.controller.ts -> M8
+ROOT wedding-plans/plan-events.service.ts -> M8
+ROOT wedding-plans/wedding-plans.controller.ts -> M8
+ROOT wedding-plans/wedding-plans.service.ts -> M8
+ROOT application-composition/application-outbox-runtime.module.ts -> P0.1
+BIG 903 admin-web/scripts/admin-boundaries.contract.mjs -> X3
+BIG 951 admin-web/scripts/admin-boundaries.mjs -> X3
+BIG 983 admin-web/scripts/admin-runtime-smoke.mjs -> X3
+BIG 861 admin-web/src/features/providers/ProviderPages.test.tsx -> AD4
+BIG 1314 admin-web/src/styles/desk.css -> AD4
+BIG 752 backend/prisma/demo-seed/market-data.ts -> X1
+BIG 800 backend/prisma/migrations/20260714190000_unify_money_domain/migration.sql -> X6
+BIG 2109 backend/scripts/architecture/ownership-scan.cjs -> X3
+BIG 966 backend/scripts/architecture/ports-scan.cjs -> X3
+BIG 791 backend/scripts/architecture/r1-baseline-relocation.cjs -> X3
+BIG 1438 backend/scripts/architecture/r12b-planning-public-contracts-scan.cjs -> X3
+BIG 1117 backend/scripts/architecture/r12c-zero-cross-context-dependencies-scan.cjs -> X3
+BIG 2469 backend/scripts/architecture/r3-context-scan.cjs -> X3
+BIG 827 backend/scripts/architecture/r3-scope.cjs -> X3
+BIG 1448 backend/scripts/architecture/r5-identity-scan.cjs -> X3
+BIG 964 backend/scripts/architecture/r6-sharing-otp-transport-scan.cjs -> X3
+BIG 3316 backend/scripts/architecture/r7-collaboration-relocation-scan.cjs -> X3
+BIG 1865 backend/scripts/architecture/r8-global-module-removal-scan.cjs -> X3
+BIG 1138 backend/scripts/security/prisma-config-merge-security.cjs -> X3
+BIG 1636 backend/scripts/smoke/account-deletion-smoke.ts -> X3
+BIG 998 backend/scripts/smoke/contributor-history-migration-smoke.js -> X3
+BIG 1159 backend/scripts/smoke/conversation-unification-smoke.js -> X3
+BIG 817 backend/scripts/smoke/marketplace-smoke.js -> X3
+BIG 1029 backend/scripts/smoke/money-apis-smoke.js -> X3
+BIG 1127 backend/scripts/smoke/phase0-source-guard.js -> X3
+BIG 950 backend/scripts/smoke/phase1-identity-smoke.ts -> X3
+BIG 874 backend/scripts/smoke/phase2-auth-lifecycle-concurrency-smoke.ts -> X3
+BIG 948 backend/scripts/smoke/phase2-conversation-revocation-smoke.ts -> X3
+BIG 1063 backend/scripts/smoke/phase2-money-authorization-concurrency-smoke.ts -> X3
+BIG 704 backend/scripts/smoke/phase2-sharing-permission-concurrency-smoke.ts -> X3
+BIG 961 backend/scripts/smoke/phase2-task-guest-permission-concurrency-smoke.ts -> X3
+BIG 820 backend/scripts/smoke/provider-dashboard-smoke.js -> X3
+BIG 821 backend/scripts/smoke/provider-lifecycle-smoke.ts -> X3
+BIG 888 backend/scripts/smoke/run-isolated-smoke.js -> X3
+BIG 807 backend/src/admin/admin-mutation-executor.ts -> S9
+BIG 1249 backend/src/admin/admin.service.ts -> S9
+BIG 1439 backend/src/conversations/conversations.service.ts -> S4
+BIG 844 backend/src/dashboard/dashboard-next-steps.ts -> S3
+BIG 1425 backend/src/guests/guest-rsvp.service.ts -> S2
+BIG 1691 backend/src/guests/guests.service.ts -> S2
+BIG 1084 backend/src/marketplace/bookings.service.ts -> S7
+BIG 1023 backend/src/marketplace/marketplace.service.ts -> S7
+BIG 734 backend/src/modules/collaboration/internal/permission.service.ts -> S15
+BIG 2865 backend/src/modules/collaboration/internal/sharing.service.ts -> S12
+BIG 1075 backend/src/modules/finance/infrastructure/finance-port.service.ts -> S10
+BIG 3625 backend/src/modules/identity/internal/auth/auth.service.ts -> S13a,S13b,S13c
+BIG 833 backend/src/modules/identity/internal/profile/users.service.ts -> S14
+BIG 1108 backend/src/modules/marketplace/infrastructure/marketplace-admin.repository.ts -> S9
+BIG 2324 backend/src/notifications/notifications.service.ts -> S5
+BIG 2466 backend/src/provider-dashboard/provider-dashboard.service.ts -> S8
+BIG 1362 backend/src/tasks/tasks.service.ts -> S1
+BIG 2655 backend/src/wedding-costs/wedding-costs.service.ts -> S11
+BIG 1498 backend/src/wedding-plans/wedding-plans.service.ts -> S6
+BIG 1080 backend/test/account-deletion.test.ts -> X2
+BIG 1845 backend/test/architecture-ownership.test.ts -> X2
+BIG 1369 backend/test/architecture-ports.test.ts -> X2
+BIG 713 backend/test/architecture-r1-baseline-relocation.test.ts -> X2
+BIG 822 backend/test/architecture-r12a-backoffice-catalog-public-contracts.test.ts -> X2
+BIG 1509 backend/test/architecture-r12b-planning-public-contracts.test.ts -> X2
+BIG 879 backend/test/architecture-r12c-zero-cross-context-dependencies.test.ts -> X2
+BIG 2269 backend/test/architecture-r3-contexts.test.ts -> X2
+BIG 1186 backend/test/architecture-r3-scope.test.ts -> X2
+BIG 721 backend/test/architecture-r4-planning-finance-boundary.test.ts -> X2
+BIG 1676 backend/test/architecture-r5-identity-relocation.test.ts -> X2
+BIG 1196 backend/test/architecture-r6-sharing-otp-transport.test.ts -> X2
+BIG 4936 backend/test/architecture-r7-collaboration-relocation.test.ts -> X2
+BIG 2102 backend/test/architecture-r8-global-module-removal.test.ts -> X2
+BIG 821 backend/test/archived-plan-lifecycle.test.ts -> X2
+BIG 949 backend/test/assistant.test.ts -> X2
+BIG 1104 backend/test/auth-otp-mode.test.ts -> X2
+BIG 1148 backend/test/auth-refresh-wiring.test.ts -> X2
+BIG 1734 backend/test/auth-registration-security.test.ts -> X2
+BIG 889 backend/test/bookings-service.test.ts -> X2
+BIG 747 backend/test/contexts.test.ts -> X2
+BIG 807 backend/test/contributor-task-guest-scope.test.ts -> X2
+BIG 766 backend/test/dashboard-summary-presenter.test.ts -> X2
+BIG 956 backend/test/financial-integrity.test.ts -> X2
+BIG 1301 backend/test/guest-rsvp.test.ts -> X2
+BIG 1464 backend/test/idempotency-interceptor.test.ts -> X2
+BIG 854 backend/test/notification-logic.test.ts -> X2
+BIG 782 backend/test/notification-mutation-atomicity.test.ts -> X2
+BIG 711 backend/test/notification-push-state.test.ts -> X2
+BIG 777 backend/test/outbox-logic.test.ts -> X2
+BIG 915 backend/test/phase0-guards.test.ts -> X2
+BIG 1087 backend/test/prisma-config-merge-security.test.ts -> X2
+BIG 949 backend/test/provider-lifecycle-review-fixes.test.ts -> X2
+BIG 775 backend/test/provider-notification-visibility.test.ts -> X2
+BIG 1036 backend/test/provider-status-access.test.ts -> X2
+BIG 808 backend/test/push-notifications.test.ts -> X2
+BIG 1488 backend/test/quote-provider-notifications.test.ts -> X2
+BIG 2414 backend/test/sharing-permission-ceiling.test.ts -> X2
+BIG 767 backend/test/support/owner-ports.ts -> X2
+BIG 2297 deploy/public-site/qrcode-generator.js -> X5
+BIG 751 deploy/public-site/rsvp-page.test.mjs -> X5
+BIG 786 mobile/integration_test/journeys/support/journey_harness.dart -> X4
+BIG 832 mobile/integration_test/journeys/support/owner_walk.dart -> X4
+BIG 956 mobile/lib/app.dart -> MB3c
+BIG 2632 mobile/lib/core/experience_v3/aarast_journey.dart -> MB3a
+BIG 932 mobile/lib/core/experience_v3/aarast_journey_entry.dart -> MB3a
+BIG 972 mobile/lib/core/experience_v3/aarast_v3_adaptive.dart -> MB3a
+BIG 1105 mobile/lib/core/experience_v3/aarast_v3_composition.dart -> MB3a
+BIG 1263 mobile/lib/core/network/api_client.dart -> MB3b
+BIG 745 mobile/lib/core/offline/local_database_json.dart -> MB3b
+BIG 1099 mobile/lib/core/offline/local_database_mobile.dart -> MB3b
+BIG 1424 mobile/lib/core/offline/offline_sync_service.dart -> MB3b
+BIG 722 mobile/lib/core/routing/app_router.dart -> MB3c
+BIG 909 mobile/lib/features/account_contexts/providers/account_context_controller.dart -> MB4a
+BIG 1104 mobile/lib/features/auth/data/auth_repository.dart -> MB4a
+BIG 851 mobile/lib/features/auth/providers/auth_controller.sign_in.dart -> MB4a
+BIG 713 mobile/lib/features/auth/screens/reset_password_screen.dart -> MB4a
+BIG 903 mobile/lib/features/chat/providers/chat_provider.dart -> MB4d
+BIG 1497 mobile/lib/features/chat/screens/chat_screen.dart -> MB4d
+BIG 704 mobile/lib/features/finance/models/money_summary.dart -> MB4b
+BIG 1350 mobile/lib/features/finance/providers/finance_provider.dart -> MB4b
+BIG 937 mobile/lib/features/finance/screens/cost_form_screen.dart -> MB4b
+BIG 890 mobile/lib/features/finance/screens/money_overview_screen.answer.dart -> MB4b
+BIG 796 mobile/lib/features/finance/screens/money_overview_screen.dart -> MB4b
+BIG 707 mobile/lib/features/finance/screens/money_overview_screen.items.dart -> MB4b
+BIG 842 mobile/lib/features/finance/screens/money_overview_screen.payments.dart -> MB4b
+BIG 731 mobile/lib/features/guests/data/guests_api.dart -> MB4e
+BIG 817 mobile/lib/features/guests/screens/guest_details_screen.dart -> MB4e
+BIG 923 mobile/lib/features/guests/screens/guest_list_screen.dart -> MB4e
+BIG 908 mobile/lib/features/home/data/dashboard_summary_sources.dart -> MB4e
+BIG 1626 mobile/lib/features/marketplace/data/marketplace_api.dart -> MB4c
+BIG 1668 mobile/lib/features/marketplace/models/marketplace_models.dart -> MB4c
+BIG 810 mobile/lib/features/marketplace/screens/provider_marketplace_screen.dart -> MB4c
+BIG 773 mobile/lib/features/marketplace/screens/provider_requests_screen.cards.dart -> MB4c
+BIG 746 mobile/lib/features/marketplace/screens/provider_requests_screen.dart -> MB4c
+BIG 726 mobile/lib/features/marketplace/screens/provider_reviews_screen.dart -> MB4c
+BIG 1026 mobile/lib/features/marketplace/screens/quote_request_screen.dart -> MB4c
+BIG 1350 mobile/lib/features/marketplace/widgets/provider_details_view.dart -> MB4c
+BIG 1341 mobile/lib/features/marketplace/widgets/provider_result_card.dart -> MB4c
+BIG 955 mobile/lib/features/notifications/screens/notifications_screen.dart -> MB4d
+BIG 2552 mobile/lib/features/onboarding/data/yemen_administrative_fallback.dart -> MB4a
+BIG 864 mobile/lib/features/onboarding/screens/local_plan_migration_screen.dart -> MB4a
+BIG 1781 mobile/lib/features/provider_portal/providers/provider_dashboard_provider.dart -> MB4c
+BIG 810 mobile/lib/features/provider_portal/screens/provider_apply_screen.dart -> MB4c
+BIG 767 mobile/lib/features/provider_portal/widgets/provider_request_parts.dart -> MB4c
+BIG 783 mobile/lib/features/sharing/providers/sharing_provider.dart -> MB4d
+BIG 936 mobile/lib/features/sharing/screens/invite_decision_screen.dart -> MB4d
+BIG 1079 mobile/lib/features/sharing/screens/sharing_screen.dart -> MB4d
+BIG 1005 mobile/lib/features/tasks/data/task_timeline_api.dart -> MB4e
+BIG 847 mobile/lib/features/tasks/providers/task_timeline_provider.dart -> MB4e
+BIG 825 mobile/lib/features/wedding_plans/models/dashboard_summary.dart -> MB4e
+BIG 920 mobile/lib/features/wedding_plans/screens/plan_assistant_screen.dart -> MB4e
+BIG 823 mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart -> MB4e
+BIG 1043 mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.dart -> MB4a
+BIG 884 mobile/lib/features/welcome_gateway/screens/smart_welcome_screen.plan.dart -> MB4a
+BIG 2148 mobile/lib/l10n/generated/app_text.dart -> MB5
+BIG 1834 mobile/lib/l10n/generated/app_text_ar.dart -> MB5
+BIG 964 mobile/lib/main.dart -> MB3c
+BIG 901 mobile/test/features/account_contexts/account_context_controller_test.dart -> X4
+BIG 752 mobile/test/features/auth/account_sign_in_entry_test.dart -> X4
+BIG 872 mobile/test/features/auth/auth_journey_honesty_test.dart -> X4
+BIG 2141 mobile/test/features/chat/chat_provider_reliability_test.dart -> X4
+BIG 1032 mobile/test/features/finance/finance_duplication_cleanup_test.dart -> X4
+BIG 1001 mobile/test/features/finance/funding_sources_test.dart -> X4
+BIG 1157 mobile/test/features/finance/mahr_money_test.dart -> X4
+BIG 1502 mobile/test/features/finance/money_detail_screens_test.dart -> X4
+BIG 766 mobile/test/features/finance/money_items_tab_test.dart -> X4
+BIG 713 mobile/test/features/finance/money_mahr_in_budget_test.dart -> X4
+BIG 705 mobile/test/features/finance/money_payments_tab_test.dart -> X4
+BIG 1705 mobile/test/features/finance/money_product_journey_320_test.dart -> X4
+BIG 990 mobile/test/features/finance/money_summary_answer_test.dart -> X4
+BIG 701 mobile/test/features/home/local_guest_dashboard_test.dart -> X4
+BIG 1002 mobile/test/features/marketplace/phase_b_provider_screens_test.dart -> X4
+BIG 1274 mobile/test/features/marketplace/provider_requests_test.dart -> X4
+BIG 1540 mobile/test/features/marketplace/providers_board_tab_test.dart -> X4
+BIG 733 mobile/test/features/marketplace/quote_request_screen_test.dart -> X4
+BIG 1380 mobile/test/features/marketplace/super5_providers_contract_test.dart -> X4
+BIG 1300 mobile/test/features/more/participant_account_actions_test.dart -> X4
+BIG 872 mobile/test/features/onboarding/local_plan_migration_screen_test.dart -> X4
+BIG 773 mobile/test/features/onboarding/local_plan_migration_test.dart -> X4
+BIG 924 mobile/test/features/provider_portal/provider_audit_fixes_test.dart -> X4
+BIG 890 mobile/test/features/provider_portal/provider_join_test.dart -> X4
+BIG 1088 mobile/test/features/provider_portal/provider_profile_test.dart -> X4
+BIG 1126 mobile/test/features/provider_portal/provider_requests_test.dart -> X4
+BIG 1186 mobile/test/features/provider_portal/provider_review_states_test.dart -> X4
+BIG 727 mobile/test/features/secondary_screens_320_test.dart -> X4
+BIG 1838 mobile/test/features/sharing/invite_access_screen_test.dart -> X4
+BIG 988 mobile/test/features/sharing/phase_c_sharing_screens_test.dart -> X4
+BIG 1386 mobile/test/features/shell/participant_shell_test.dart -> X4
+BIG 1307 mobile/test/features/tasks/super3_tasks_contract_test.dart -> X4
+BIG 995 mobile/test/features/wedding_plans/dashboard_money_card_figures_test.dart -> X4
+BIG 934 mobile/test/features/wedding_plans/plan_assistant_test.dart -> X4
+BIG 1647 mobile/test/features/welcome_gateway/smart_welcome_screen_test.dart -> X4
+BIG 2194 mobile/test/offline/money_budget_sync_test.dart -> X4
+BIG 1564 mobile/test/prototype/final_providers/final_providers_test.dart -> X4
+BIG 968 mobile/test/prototype/now_account/now_account_test.dart -> X4
+BIG 1122 mobile/test/prototype/now_home/now_home_test.dart -> X4
+BIG 717 mobile/test/prototype/now_money/now_money_test.dart -> X4
+BIG 1152 mobile/test/prototype/now_participants/now_participants_test.dart -> X4
+BIG 855 mobile/test/prototype/now_provider_side/now_provider_side_test.dart -> X4
+BIG 1220 mobile/test/prototype/now_providers/now_providers_test.dart -> X4
+BIG 1716 scripts/check-mobile-boundaries.mjs -> X3
+BIG 4834 scripts/check-mobile-boundaries.test.mjs -> X3
+FATE backend:471#1 main.ts -> F
+FATE backend:472#1 app.module.ts -> F
+FATE backend:473#1 health.controller.ts + health/ -> F
+FATE backend:477#1 common/config/* -> F
+FATE backend:478#1 common/filters, common/http, common/pagination -> F
+FATE backend:479#1 common/idempotency/* -> F
+FATE backend:480#1 common/observability/* -> F
+FATE backend:481#1 common/redis/* -> F
+FATE backend:482#1 common/prisma/serializable-transaction.ts -> F
+FATE backend:483#1 common/validation/money.ts -> F
+FATE backend:484#1 common/phone/phone-normalizer.ts -> F
+FATE backend:485#1 common/privacy/review-identity.ts -> F
+FATE backend:486#1 common/time/business-day.ts -> F
+FATE backend:487#1 common/admin/admin-permissions.ts -> F
+FATE backend:488#1 common/ (المجلد) -> F
+FATE backend:489#1 prisma/prisma.{module,service}.ts -> F
+FATE backend:490#1 outbox/* (7) -> F
+FATE backend:491#1 auth/auth.service.ts -> S13a,S13b,S13c
+FATE backend:492#1 auth/auth.controller.ts + auth/dto/* -> F
+FATE backend:493#1 auth/jwt-*.ts والحراس وcurrent-user.decorator.ts وsafe-user.ts -> F
+FATE backend:494#1 auth/login-throttle*, otp-dispatch-quota*, auth-challenge-cleanup.sche -> D1
+FATE backend:495#1 auth/auth-error.ts, refresh-token-policy.ts, jwt-secret.ts, otp-channe -> D1
+FATE backend:496#1 auth/openwa-otp-config.ts, openwa-transient-text.ts, whatsapp-otp-conf -> F
+FATE backend:497#1 users/users.service.ts -> S14
+FATE backend:498#1 users/* الباقي -> C1
+FATE backend:499#1 me/me.controller.ts -> F
+FATE backend:500#1 contexts/* -> S14
+FATE backend:501#1 wedding-plans/wedding-plans.service.ts -> S6
+FATE backend:502#1 wedding-plans/* الباقي -> M8
+FATE backend:503#1 onboarding/* -> M8
+FATE backend:504#1 money/*, budget-categories/*, wedding-costs/* -> M9,S11
+FATE backend:505#1 sharing/sharing.service.ts -> S12
+FATE backend:506#1 sharing/permission.service.ts, plan-permissions.ts -> D2,S15
+FATE backend:507#1 sharing/invitation-delivery.service.ts -> S12
+FATE backend:508#1 sharing/invite-access.service.ts + dto (6) -> S12
+FATE backend:509#1 contribution-history/* (7) -> D2
+FATE backend:510#1 tasks/* -> M3,S1
+FATE backend:511#1 guests/* -> M4,S2
+FATE backend:512#1 marketplace/quote-*.ts (7) -> M10a
+FATE backend:513#1 marketplace/quote-cost-category.ts -> F
+FATE backend:514#1 marketplace/yemen-administrative.presenter.ts -> M10b
+FATE backend:515#1 marketplace/marketplace.service.ts وغيرها -> M10b,S7,C2
+FATE backend:516#1 provider-dashboard/* (14) -> M11,S8
+FATE backend:517#1 conversations/* (11) -> M7,S4
+FATE backend:518#1 notifications/* (4) -> M6,S5
+FATE backend:519#1 push/* (7) -> M6
+FATE backend:520#1 media/* (9) -> M1
+FATE backend:521#1 dashboard/* (8) -> M5,S3
+FATE backend:522#1 timeline/* (3) -> M5
+FATE backend:523#1 admin/* (25) -> M12,S9,C3
+FATE backend:524#1 prisma/seed.ts -> P0.1
+FATE backend:526-527#1 ملفات غير مذكورة -> M2,P0.1
+FATE prisma:531#1 prisma/schema.prisma (ملف واحد) -> F
+FATE prisma:531-533#1 ملف لكل مالك يطابق سجل الملكية، و13 ملفًا (12 مالكًا وplatform.prisma) -> F
+FATE prisma:535-536#1 prisma.config.ts -> F
+FATE prisma:537-540#1 فرق migrate diff فارغ، وprisma/migrations/ (75) بلا مساس، وصفر ترحيل ج -> P0.1
+FATE prisma:195-197#1 عدد النماذج 48 -> P0.1
+FATE prisma:541#1 prisma/seed.ts -> P0.1
+FATE mobile:549#1 core/** -> MB0
+FATE mobile:549#2 core/utils/phone_normalizer.dart -> MB0
+FATE mobile:550#1 features/auth/utils/yemeni_phone_normalizer.dart -> MB0
+FATE mobile:551#1 shared/models/quote_finance_context.dart -> MB2
+FATE mobile:551#2 shared/models/contact_phone_draft.dart وshared/widgets/contact_phone_f -> MB0
+FATE mobile:552#1 كل features/<f>/ -> MB0
+FATE mobile:553#1 features/marketplace/ -> MB0
+FATE mobile:553#2 marketplace_provider.dart (1,514) -> MB0
+FATE mobile:554#1 invite_decision_screen.dart (1,835) -> MB4d
+FATE mobile:554#2 finance_api.dart (1,727) -> MB0
+FATE mobile:554#3 plan_management_screen.dart (1,497) -> MB0
+FATE mobile:554#4 contributor_workspace_view.dart (1,178) -> MB2
+FATE mobile:554#5 task_timeline_screen.dart (1,114) -> MB0
+FATE mobile:554#6 auth_controller.dart (1,068) -> MB4a
+FATE mobile:554#7 app_router.dart (1,064) -> MB3c
+FATE mobile:554#8 هدف الحجم: الملفات المعدلة 700 سطر على الأكثر -> MB5
+FATE mobile:555#1 mobile/test/**, integration_test/** -> MB6
+FATE mobile:556#1 pubspec.yaml والتبعيات -> MB0
+FATE mobile:558-562#1 scripts/check-mobile-boundaries.mjs (أ): الاستيراد بين الميزات عبر الج -> MB0
+FATE mobile:558-562#2 (ب): core/ لا يستورد features/ -> MB0
+FATE mobile:558-562#3 (ج): قائمة اعتماديات معلنة لكل ميزة في ARCHITECTURE.md -> MB1
+FATE mobile:562#1 تشغيله في وظيفة الجوال بـCI -> MB0
+FATE admin:568#1 api/client.ts (+اختباره) -> AD0
+FATE admin:569#1 api/admin.ts -> AD0
+FATE admin:570#1 api/auth.ts (+اختباره) -> AD1
+FATE admin:571#1 auth/* (9) + LoginPage -> AD0
+FATE admin:572#1 components/* (24) -> AD2
+FATE admin:572#2 ErrorBoundary -> AD0
+FATE admin:573#1 layout/* (3) -> AD0
+FATE admin:574#1 pages/* -> AD0
+FATE admin:574#2 ميزة notifications في اللوحة -> AD3
+FATE admin:575#1 App.tsx, main.tsx, styles/, test/setup.ts -> AD0
+FATE admin:577#1 كل الملفات تحت admin-web/src/ -> AD0
+FATE admin:577-578#1 مسارات اللوحة بلا تغيير، وADMIN_ROUTES.md يتجدد مطابقًا -> AD5
+FATE admin:578#1 حدود اللوحة -> AD5
+LAW A1 2026-08-04:150 Import law -> P0.4
+LAW A2 2026-08-04:153 Ownership law -> P0.5b
+LAW A3 2026-08-04:157 Purity law -> D1,D2
+LAW A4 2026-08-04:160 Acyclicity law -> P0.7,P0.1
+LAW I1 2026-08-04:92 HTTP routes, methods, auth flags identical -> F
+LAW I2 2026-08-04:93 Database schema identical, zero new migrations -> F
+LAW I3 2026-08-04:94 Response shapes, error codes, Arabic messages identical -> F
+LAW I4 2026-08-04:95 Mobile route paths identical -> MB7
+LAW I5 2026-08-04:96 Admin route paths identical -> AD5
+LAW I6 2026-08-04:97 Transaction boundaries and isolation levels identical -> P0.7
+LAW I7 2026-08-04:98 Deployment artifacts identical -> F
+LAW T1 2026-08-04:100 Test-change policy (strict) -> P0.2,P0.6
+LAW P1 2026-08-04:163 Public/Full module pattern -> C4
+LAW U1 2026-08-04:181 Transaction propagation (UnitOfWork) -> P0.7
+LAW B1 2026-09-01:38 Every Prisma table has exactly one owning bounded context. -> P0.5b
+LAW B2 2026-09-01:39 Cross-context access uses owner public contracts only. -> P0.4
+LAW B3 2026-09-01:40 Prisma access resides inside the owner context's `infrastructure/` pat -> F
+LAW B4 2026-09-01:41 Finance domain policy remains pure and free from framework and Prisma  -> M9
+LAW B5 2026-09-01:42 Backend module and dependency graphs remain acyclic. -> P0.7,P0.1
+LAW B6 2026-09-01:43 `forwardRef()` and project-owned `@Global()` counts remain zero. -> P0.7
+LAW B7 2026-09-01:44 Dependency and ownership boundaries are enforced by machine gates. -> P0.5b
+LAW B8 2026-09-01:45 Routes, methods, auth flags, DTOs, response shapes, errors, Arabic cop -> F
+LAW B9 2026-09-01:48 Existing tests remain behavior oracles and are not weakened to make a  -> P0.2
+LAW B10 2026-09-01:50 Baselines shrink only by exact reviewed deletion and disappear only at -> P0.5c
+LAW E1 2026-09-01:170 Name the exact records and occurrences it owns before source edits. -> P0.5a
+LAW E2 2026-09-01:171 Add RED scanner or contract coverage for every intended boundary. -> P0.5b
+LAW E3 2026-09-01:172 Route foreign access through the owner public contract. -> P0.4
+LAW E4 2026-09-01:173 Move Prisma access into the owner's `infrastructure/` path. -> M1,M2,M3,M4,M5,M6,M7,M8,M9,M10a,M10b,M11,M12
+LAW E5 2026-09-01:174 Delete only the approved baseline entries; never regenerate the baseli -> P0.5c
+LAW E6 2026-09-01:175 Stop on unrelated additions, count increases, or scanner ambiguity. -> P0.7
+LAW E7 2026-09-01:176 Preserve transaction scope, lock order, errors, routes, DTOs, and Arab -> P0.7
+LAW E8 2026-09-01:177 Recompute both context and reason projections after exact subtraction. -> P0.5c
+LAW R1 2026-09-01:220 repository identity, base commit, or approved source hash drifts; -> P0.7
+LAW R2 2026-09-01:221 a changed path falls outside the phase fence; -> P0.3
+LAW R3 2026-09-01:222 a baseline count grows, is regenerated, or loses exact subtraction evi -> P0.5c
+LAW R4 2026-09-01:223 routes, schema, migrations, errors, permissions, transaction semantics -> P0.2
+LAW R5 2026-09-01:225 a test is weakened, skipped, or deleted to make relocation pass; -> P0.2
+LAW R6 2026-09-01:226 a future phase is implemented before its design and plan are approved; -> P0.1
+LAW R7 2026-09-01:227 a runtime or real-phone gate fails in a behavior-affecting phase; -> F,MB7
+LAW R8 2026-09-01:228 a report confuses local proof with push, merge, deployment, provider d -> F

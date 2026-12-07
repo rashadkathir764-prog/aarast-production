@@ -51,6 +51,23 @@ String arabicMonthInYear(DateTime month, {required int thisYear}) =>
 String formatArabicDayMonth(DateTime date) =>
     '${date.day} ${_arabicMonths[date.month - 1]}';
 
+/// When something happened, as a person says it: «اليوم», «أمس», or
+/// «21 يناير» further back. [at] is turned to the phone's day; [now] is the
+/// app's clock. One implementation for every «طلبت … / وصلت … / ألغاه …».
+/// It names a past moment: a server clock a little ahead of the phone's
+/// still reads «اليوم».
+String arabicWhenDay(DateTime at, DateTime now) {
+  final local = at.toLocal();
+  final days = DateTime.utc(
+    now.year,
+    now.month,
+    now.day,
+  ).difference(DateTime.utc(local.year, local.month, local.day)).inDays;
+  if (days <= 0) return 'اليوم';
+  if (days == 1) return 'أمس';
+  return formatArabicDayMonth(local);
+}
+
 /// «الخميس».
 String formatArabicWeekday(DateTime date) => _arabicWeekdays[date.weekday - 1];
 

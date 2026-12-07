@@ -98,6 +98,59 @@ function npmRun(cwd: string, script: string): { status: number | null; output: s
   return { status: result.status, output: `${result.stdout}${result.stderr}` };
 }
 
+// The overlay against the immutable base grows with every legitimate change,
+// so its bound is the repository's own size, never a fixed row count: rows
+// beyond the base tree plus the current tree are malformed output.
+test('the working-tree inventory is bounded by the repository, not by a fixed row count', () => {
+  const sha = 'a'.repeat(40);
+  const names = (prefix: string, count: number) => Array.from({ length: count }, (_, index) => `${prefix}/${index}.md`);
+  const fakeGit = (tracked: string[], untracked: string[], baseFiles: string[], currentFiles: string[]) =>
+    (_command: string, args: string[]) => {
+      if (args[0] === 'diff') return tracked.map((entry) => `${entry}\u0000`).join('');
+      if (args[0] === 'ls-files' && args.includes('--others')) return untracked.map((entry) => `${entry}\u0000`).join('');
+      if (args[0] === 'ls-files') return currentFiles.map((entry) => `${entry}\u0000`).join('');
+      if (args[0] === 'ls-tree') return baseFiles.map((entry) => `${entry}\u0000`).join('');
+      throw new Error(`unexpected git ${args.join(' ')}`);
+    };
+  const base = names('base', 10);
+  const added = names('docs/closure/evidence', 5000);
+
+  // A legitimate overlay larger than any fixed constant passes in full.
+  const rows = identity.workingTreeInventory('/repo', sha, fakeGit(
+    added.flatMap((entry) => ['A', entry]), ['scratch.txt'], base, [...base, ...added],
+  ));
+  assert.equal(rows.length, 5001);
+  assert.deepEqual(rows[0], { status: '??', path: 'docs/closure/evidence/0.md' });
+
+  // A row that names a file neither tree holds is malformed output, caught by
+  // name whatever the count: a modified or deleted row must be a base file, an
+  // added row a current file that the base does not have, an untracked row a
+  // file outside the index.
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    ['M', 'ghost/1.md'], [], base, base,
+  )), /not in the base tree: ghost\/1\.md/u);
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    ['D', 'ghost/2.md'], [], base, base,
+  )), /not in the base tree: ghost\/2\.md/u);
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    ['A', 'ghost/3.md'], [], base, base,
+  )), /not in the current tree: ghost\/3\.md/u);
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    ['A', 'base/0.md'], [], base, base,
+  )), /already in the base tree: base\/0\.md/u);
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    [], ['base/1.md'], base, base,
+  )), /untracked row is in the index: base\/1\.md/u);
+
+  // Every row is still a safe, unique repository path.
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(['A', '../escape.md'], [], base, base)), /unsafe/u);
+  // A file removed from the index but still on disk is one deleted row and one
+  // untracked row for the same path: one path, two statuses, refused.
+  assert.throws(() => identity.workingTreeInventory('/repo', sha, fakeGit(
+    ['D', 'base/2.md'], ['base/2.md'], base, base.filter((entry) => entry !== 'base/2.md'),
+  )), /duplicated/u);
+});
+
 describe('governance portability', () => {
   let scratch = '';
   let clone = '';

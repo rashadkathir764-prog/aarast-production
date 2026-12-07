@@ -45,6 +45,17 @@ final _brideMahr = MoneyMahrSummary(
   nextDueAt: DateTime(2026, 11, 15),
 );
 
+/// All the summary's hero says, as one line.
+String _heroSaid(WidgetTester tester) => [
+  for (final text in tester.widgetList<RichText>(
+    find.descendant(
+      of: find.byKey(const ValueKey('money-summary-hero')),
+      matching: find.byType(RichText),
+    ),
+  ))
+    text.text.toPlainText(),
+].join(' ');
+
 Future<_Api> _pumpMoney(
   WidgetTester tester, {
   required JourneyProfile profile,
@@ -82,12 +93,13 @@ Future<_Api> _pumpMoney(
 }
 
 void main() {
-  test('mahrWords says amounts the one way (D136: the digits lead)', () {
-    expect(mahrWords(1000000), '1 مليون');
-    expect(mahrWords(2000000), '2 مليون');
-    expect(mahrWords(3000000), '3 ملايين');
-    expect(mahrWords(15000000), '15 مليونًا');
-    expect(mahrWords(1500000), '1.5 مليون');
+  test('mahrWords says amounts the one way (D173: whole)', () {
+    expect(mahrWords(1000000), '1,000,000');
+    expect(mahrWords(2000000), '2,000,000');
+    expect(mahrWords(3000000), '3,000,000');
+    expect(mahrWords(15000000), '15,000,000');
+    expect(mahrWords(1500000), '1,500,000');
+    expect(mahrWords(1250000), '1,250,000');
   });
 
   group('c01 the mahr beside the wedding', () {
@@ -105,12 +117,13 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('money-mahr-card')), findsNothing);
-      // D114: his share holds the mahr, never called the wedding's.
-      expect(find.text('المتبقي عليك'), findsOneWidget);
-      // All that is left on him is the mahr: said once, not its figure
-      // under the same figure.
-      expect(find.text(facts('كله للمهر')), findsOneWidget);
-      expect(find.byKey(const ValueKey('money-whole-budget')), findsOneWidget);
+      // D114: his share holds the mahr, never called the wedding's. Changed
+      // on purpose (D184 (5)): the hero's title is «عليك حتى العرس», and
+      // its parts («كله للمهر») are not in the approved card (D176).
+      expect(find.text('عليك حتى العرس'), findsOneWidget);
+      expect(find.text(facts('كله للمهر')), findsNothing);
+      // The prep budget, never with the mahr (D170), in the hero.
+      expect(_heroSaid(tester), contains('الميزانية 7,000,000'));
       expect(tester.takeException(), isNull);
     });
 
@@ -125,14 +138,15 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('money-mahr-card')), findsNothing);
-      expect(find.text('المتبقي عليكِ'), findsOneWidget);
+      expect(find.text('عليكِ حتى العرس'), findsOneWidget);
       // Her mahr is money coming in: not a part of what is on her.
       expect(find.textContaining('للمهر'), findsNothing);
-      // D59: what is left on the hall is her father's, said as his.
+      // D59: what is left on the hall is her father's, said as his: the
+      // summary's «على غيركِ» line (EXPERIENCE §3.1).
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('money-whole-left')),
-          matching: find.textContaining(facts('على الوالد')),
+          of: find.byKey(const ValueKey('money-line-others')),
+          matching: find.textContaining('الوالد'),
         ),
         findsOneWidget,
       );
@@ -150,26 +164,26 @@ void main() {
         mahr: _groomMahr,
       );
 
-      // On him: the mahr's 1 million, not the father's 1.2 on the hall. The
-      // home's hero (2026-11-17): the figure alone, its unit beside it.
+      // On him: the mahr's 1 million, not the father's 1.2 on the hall,
+      // whole (D173), with its unit (D176's compact hero).
       expect(
         tester
-            .widget<Text>(find.byKey(const ValueKey('money-share-figure')))
+            .widget<Text>(find.byKey(const ValueKey('money-hero-figure')))
             .data,
-        '1',
+        '1,000,000\u{00a0}ر.ي',
       );
+      // Changed on purpose (EXPERIENCE §3.1): «المتبقي على الاتفاقات كلها»
+      // (2,200,000) is gone; what is on the father is its own line.
+      expect(find.textContaining('2,200,000\u{00a0}ر.ي'), findsNothing);
+      final others = find.byKey(const ValueKey('money-line-others'));
       expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('money-share-hero')),
-          matching: find.text('مليون ر.ي'),
-        ),
+        find.descendant(of: others, matching: find.textContaining('الوالد')),
         findsOneWidget,
       );
-      expect(find.textContaining('2.2\u00a0مليون'), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('money-whole-left')),
-          matching: find.textContaining(facts('على الوالد')),
+          of: others,
+          matching: find.textContaining('1,200,000'),
         ),
         findsOneWidget,
       );
@@ -191,10 +205,13 @@ void main() {
         mahr: _groomMahr,
       );
 
-      // D114: everything left, the mahr with it: not «العرس».
-      expect(find.text('المتبقي للدفع'), findsOneWidget);
-      expect(find.textContaining(facts('على العريس')), findsWidgets);
-      expect(find.textContaining(facts('على الوالد')), findsWidgets);
+      // D114: the groom's, the mahr with it: not «العرس». Changed on
+      // purpose (EXPERIENCE §3.1 roles): «على العريس حتى العرس» leads.
+      expect(find.text('على العريس حتى العرس'), findsOneWidget);
+      // The groom is named by the hero's own title (D176), in a line of
+      // its own, not a « · » line.
+      expect(find.textContaining('على العريس'), findsWidgets);
+      expect(find.textContaining('على الوالد'), findsWidgets);
       expect(find.text('المتبقي عليكِ'), findsNothing);
       expect(find.textContaining('دفعتِ'), findsNothing);
       // Only the owner records the mahr.
@@ -238,14 +255,13 @@ void main() {
         mahr: _groomMahr,
       );
 
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('money-whole-budget')),
-          matching: find.textContaining('5.4\u00a0مليون'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('للمهر'), findsOneWidget);
+      // Changed on purpose (D170, D176): the summary's hero holds the prep
+      // budget and its items, never the mahr; the marriage's whole cost
+      // (5,400,000) is not a summary figure any more, and the mahr is its own
+      // row in «البنود».
+      expect(find.textContaining('5,400,000'), findsNothing);
+      expect(_heroSaid(tester), contains('متاح منها 4,600,000'));
+      expect(find.textContaining('للمهر'), findsNothing);
     });
 
     testWidgets(
@@ -262,14 +278,10 @@ void main() {
           mahr: _groomMahr,
         );
 
-        expect(
-          find.descendant(
-            of: find.byKey(const ValueKey('money-whole-budget')),
-            matching: find.textContaining('5.4\u00a0مليون'),
-          ),
-          findsOneWidget,
-        );
-        expect(find.textContaining(facts('على العريس')), findsWidgets);
+        // Changed on purpose (D170, D176): as for the groom himself.
+        expect(find.textContaining('5,400,000'), findsNothing);
+        expect(_heroSaid(tester), contains('متاح منها 4,600,000'));
+        expect(find.textContaining('على العريس'), findsWidgets);
       },
     );
 
@@ -277,13 +289,9 @@ void main() {
       tester,
     ) async {
       await _pumpMoney(tester, profile: JourneyProfile.groom, persona: 'GROOM');
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('money-whole-budget')),
-          matching: find.textContaining('2.4\u00a0مليون'),
-        ),
-        findsOneWidget,
-      );
+      // Changed on purpose (D176): the hero's free part, 7,000,000 less the
+      // 2,400,000 agreed on the items.
+      expect(_heroSaid(tester), contains('متاح منها 4,600,000'));
       expect(find.textContaining('للمهر'), findsNothing);
     });
 
@@ -296,13 +304,8 @@ void main() {
         persona: 'BRIDE',
         mahr: _brideMahr,
       );
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('money-whole-budget')),
-          matching: find.textContaining('2.4\u00a0مليون'),
-        ),
-        findsOneWidget,
-      );
+      // Changed on purpose (D176): her mahr is not in the prep cost.
+      expect(_heroSaid(tester), contains('متاح منها 4,600,000'));
       expect(find.textContaining('للمهر'), findsNothing);
     });
 
@@ -469,9 +472,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Her voice: what she spent of what reached her.
+    // Changed on purpose (EXPERIENCE §3.4, MODEL R1): «وصلكِ − دفعتِ أنتِ».
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('money-cash-how'))).data,
-      contains('صرفتِ منه 1.2\u00a0مليون'),
+      contains('دفعتِ أنتِ 1,200,000\u{00a0}ر.ي'),
     );
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('money-cash-figure'))).data,
@@ -519,14 +523,84 @@ void main() {
       );
       await tester.pumpAndSettle();
       // D75: the amount in words and the rest share one row.
-      expect(find.text('المتبقي 1 مليون'), findsOneWidget);
+      expect(find.text('المتبقي 1,000,000'), findsOneWidget);
       expect(find.text('موعد تسليم المتبقي'), findsOneWidget);
 
       await tester.tap(find.text('حفظ المهر'));
       await tester.pumpAndSettle();
 
       expect(api.recorded, [(total: '3000000', settled: '2000000')]);
+      expect(api.deferredSent.single.amount, isNull);
       expect(find.text('الرئيسية'), findsOneWidget);
+    });
+
+    Future<void> type(WidgetTester tester, String key, String value) async {
+      final field = find.byKey(ValueKey(key));
+      await tester.ensureVisible(field);
+      await tester.enterText(
+        find.descendant(of: field, matching: find.byType(EditableText)),
+        value,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    // BUILD_PLAN B5 (D171, D174-2): «منه مؤخّر» with no day.
+    testWidgets('mahr form saves the deferred part', (tester) async {
+      final api = await _pumpMahr(tester, JourneyProfile.groom);
+      await type(tester, 'mahr-total', '2500000');
+      await type(tester, 'mahr-settled', '1100000');
+      await type(tester, 'mahr-deferred', '1000000');
+      // The rest of the advance, the deferred part apart.
+      expect(find.text('باقي المقدّم 400,000'), findsOneWidget);
+      expect(find.text('موعد تسليم باقي المقدّم'), findsOneWidget);
+      expect(find.text('موعد المؤخّر'), findsOneWidget);
+      expect(find.text('بلا موعد، أو اختر اليوم'), findsOneWidget);
+
+      await tester.tap(find.text('حفظ المهر'));
+      await tester.pumpAndSettle();
+      expect(api.recorded, [(total: '2500000', settled: '1100000')]);
+      expect(api.deferredSent.single.amount, '1000000');
+      expect(api.deferredSent.single.dueDate, isNull);
+    });
+
+    testWidgets('a deferred part over what is left is refused before sending', (
+      tester,
+    ) async {
+      final api = await _pumpMahr(tester, JourneyProfile.groom);
+      await type(tester, 'mahr-total', '2500000');
+      await type(tester, 'mahr-settled', '1100000');
+      await type(tester, 'mahr-deferred', '2000000');
+      await tester.tap(find.text('حفظ المهر'));
+      await tester.pumpAndSettle();
+      expect(find.text('أكثر من الباقي من المهر'), findsOneWidget);
+      expect(api.recorded, isEmpty);
+    });
+
+    // B5 (D85): without a connection the mahr waits on the phone, said so.
+    testWidgets('mahr saves offline', (tester) async {
+      final api = _Api()..keptOnPhone = true;
+      await _pumpMahr(tester, JourneyProfile.groom, withApi: api);
+      await type(tester, 'mahr-total', '2500000');
+      await tester.tap(find.text('حفظ المهر'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        find.text('حُفظ على الجوال، ويُرسل حين يعود الاتصال.'),
+        findsOneWidget,
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      expect(api.recorded, [(total: '2500000', settled: '0')]);
+      expect(find.text('الرئيسية'), findsOneWidget);
+    });
+
+    testWidgets('mahr form at 320 / 1.3', (tester) async {
+      await _pumpMahr(tester, JourneyProfile.bride, width: 320, textScale: 1.3);
+      await type(tester, 'mahr-total', '2500000');
+      await type(tester, 'mahr-settled', '1100000');
+      await type(tester, 'mahr-deferred', '1000000');
+      expect(find.text('موعد استلام باقي المقدّم'), findsOneWidget);
+      expect(find.text('بلا موعد، أو اختاري اليوم'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     // RA-MO-334: the field's suffix says «ر.ي» and the words under it said
@@ -809,11 +883,13 @@ class _KeptItemApi extends _Api {
   }
 
   @override
-  Future<MoneySummary> recordMahr(
+  Future<MoneySummary?> recordMahr(
     String planId, {
     required String total,
     required String settled,
     DateTime? remainingDueDate,
+    String? deferredAmount,
+    DateTime? deferredDueDate,
   }) async {
     readsAtRefusal = summaryReads;
     throw const ApiException(
@@ -830,8 +906,10 @@ Future<_Api> _pumpMahr(
   _Api? withApi,
   String planId = 'plan-1',
   GuestOnboardingStorage? draft,
+  double width = 390,
+  double textScale = 1,
 }) async {
-  tester.view.physicalSize = const Size(390, 1400);
+  tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final api = withApi ?? _Api();
@@ -859,8 +937,12 @@ Future<_Api> _pumpMahr(
       ],
       child: MaterialApp.router(
         routerConfig: router,
-        builder: (context, child) =>
-            JourneyProfileScope(profile: profile, child: child!),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: JourneyProfileScope(profile: profile, child: child!),
+        ),
       ),
     ),
   );
@@ -1026,15 +1108,25 @@ class _Api extends FinanceApi {
   );
 
   @override
-  Future<MoneySummary> recordMahr(
+  Future<MoneySummary?> recordMahr(
     String planId, {
     required String total,
     required String settled,
     DateTime? remainingDueDate,
+    String? deferredAmount,
+    DateTime? deferredDueDate,
   }) async {
     recorded.add((total: total, settled: settled));
+    deferredSent.add((amount: deferredAmount, dueDate: deferredDueDate));
+    if (keptOnPhone) return null;
     return getMoneySummary(planId);
   }
+
+  /// B5: the deferred part each record sent.
+  final deferredSent = <({String? amount, DateTime? dueDate})>[];
+
+  /// B5: the record waits on the phone (no connection).
+  bool keptOnPhone = false;
 
   @override
   Future<List<BudgetCategory>> getBudgetCategories(String planId) async => [

@@ -25,6 +25,7 @@ import { AdminPermission } from '../modules/backoffice/domain/admin-permissions'
 import { AdminService } from './admin.service';
 import { AdminCategoryDto, AdminCityDto } from './dto/admin-catalog.dto';
 import { AdminListedProviderDto } from './dto/admin-listed-provider.dto';
+import { AdminProviderCategoryDto } from './dto/admin-provider-category.dto';
 import { AdminProviderQueryDto } from './dto/admin-provider-query.dto';
 import { AdminReportQueryDto } from './dto/admin-report.dto';
 import {
@@ -222,6 +223,18 @@ export class AdminController {
     @Param('id') id: string,
   ) {
     return this.adminService.setProviderVerified(currentUser, id, false);
+  }
+
+  // D157: an approved provider moves to another category with a written
+  // reason; the audit log keeps it with the category before and after.
+  @Patch('providers/:id/category')
+  @RequireAdminPermission(AdminPermission.PROVIDERS_WRITE)
+  changeProviderCategory(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: AdminProviderCategoryDto,
+  ) {
+    return this.adminService.changeProviderCategory(currentUser, id, dto);
   }
 
   // V1 checklist 4.18: a listing for a provider without an account yet.

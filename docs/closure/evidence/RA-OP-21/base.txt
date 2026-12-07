@@ -1,0 +1,4 @@
+base: 05b3ca83c (main), throwaway detached worktree wt-t13c in the session scratchpad; the branch checkout at 41b59c127 has no product-code difference from 05b3ca83c (git diff --stat 05b3ca83c HEAD -- deploy backend mobile admin-web scripts .github: empty)
+production: a3e6fe82d
+fix commits: 7c705807 (2026-11-24, the pages' tokens and the deletion and contact path), 3434fb98 (2026-11-25, the deletion page without the app, Q-52); both are ancestors of a3e6fe82d (git merge-base --is-ancestor)
+date: 2026-11-30

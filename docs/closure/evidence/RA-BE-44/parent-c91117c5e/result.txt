@@ -1,0 +1,52 @@
+base=ea28321e5 (= c91117c5e^) tests-from=c91117c5e
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/dashboard-summary-presenter.test.ts
+✔ dashboard extraction keeps service wiring, import compatibility and size boundary (2.3805ms)
+✔ dashboard maps a payment schedule to the canonical due-money contract (0.5443ms)
+✔ dashboard important items use WeddingCost routes and preserve priority (1.1247ms)
+✔ dashboard next step: a reader who cannot record money only reads the payment (0.1459ms)
+✔ dashboard setup actions and provider preview keep current product wording (0.2341ms)
+✔ dashboard provider card describes a plan link without claiming proximity (0.0925ms)
+✔ dashboard money warnings distinguish budget, overdue and due-soon states (0.2856ms)
+✔ dashboard provider and notification helpers preserve public contracts (0.1882ms)
+✔ dashboard numeric and date helpers keep exact behavior (0.1454ms)
+✖ RA-BE-44: a provider card never falls back to a service photo nobody reviewed (2.8612ms)
+✔ dashboard money totals are exact decimal sums, never float accumulations (0.6584ms)
+✔ dashboard next step: a new plan without its mahr asks for the mahr first (0.2978ms)
+✔ dashboard next step: with the mahr recorded and no agreement, the first agreement comes first (0.1155ms)
+✔ dashboard next step: with agreements and no guests, the guests come first (0.0921ms)
+✔ dashboard next step: a reader who cannot manage money gets neither money step (0.0493ms)
+✔ dashboard next step: an unknown or inapplicable money fact asks for nothing (0.0747ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 269.6841
+
+✖ failing tests:
+
+test at test\dashboard-summary-presenter.test.ts:325:22
+✖ RA-BE-44: a provider card never falls back to a service photo nobody reviewed (2.8612ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'https://cdn.example.test/service.webp'
+  - null
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\dashboard-summary-presenter.test.ts:404:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'https://cdn.example.test/service.webp',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+rc=1

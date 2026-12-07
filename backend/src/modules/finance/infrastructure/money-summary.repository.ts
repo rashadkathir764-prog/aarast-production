@@ -39,6 +39,9 @@ export function loadMoneySummaryRows(
         estimateCover: true,
         estimatePart: true,
         bookingFellThroughAt: true,
+        // D171 (MODEL R6): the mahr's deferred part and its day.
+        mahrDeferredAmount: true,
+        mahrDeferredDueDate: true,
       },
     }),
     tx.costPayment.findMany({
@@ -59,6 +62,10 @@ export function loadMoneySummaryRows(
         // D106: a partial payment of a date, and whether it was reversed.
         lowersScheduleId: true,
         reversalOfId: true,
+        // D174-6 (MODEL R8): its day, and the owner's «نفس المال؟».
+        paidAt: true,
+        viaOwnerSourceId: true,
+        duplicateCheckedAt: true,
       },
     }),
     tx.paymentSchedule.findMany({
@@ -75,6 +82,26 @@ export function loadMoneySummaryRows(
         weddingCost: { select: { budgetCategoryId: true } },
       },
       orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
+    }),
+    // MODEL R1: a cancelled agreement counts only in what was paid on it and
+    // never reversed («منها على اتفاق ملغى»).
+    tx.weddingCost.findMany({
+      where: {
+        weddingPlanId,
+        ...(contributionScope
+          ? { id: { in: [...contributionScope.costIds] } }
+          : {}),
+        status: WeddingCostStatus.CANCELLED,
+      },
+      select: {
+        id: true,
+        budgetCategoryId: true,
+        title: true,
+        totalAmount: true,
+        payer: true,
+        payerName: true,
+        payments: { select: { amount: true, entryType: true } },
+      },
     }),
   ]);
 }

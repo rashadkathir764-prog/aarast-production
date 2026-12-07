@@ -1,0 +1,17 @@
+== api_client.dart:1076
+      'PROVIDER_SERVICE_REQUIRED' => 'اكتب خدمتك وسعرها قبل الإرسال.',
+== test names in test/core/copy and test/core/l10n
+40:  test('no string the person reads speaks in officialese', () {
+52:  test('no arb part fails in the dialect', () {
+61:  test('the dialect failure lines still in the code only go down', () {
+23:  test('no arb part carries a dialect word', () {
+36:  test('the dialect words still typed in the code only go down', () {
+24:  test('the phone is «الجوال» in every string the person reads', () {
+46:  test('no instalment word, singular or plural, in any string', () {
+66:  test('the server is «الخادم» in every string the person reads', () {
+86:  test('no arb part calls a notification «تنبيه»', () {
+98:  test('«تنبيه» still typed in the code only goes down', () {
+52:  test('app_ar.arb is the join of lib/l10n/parts', () {
+62:  test('every word keeps the language\'s rules', () {
+99:  test('a word that takes the reader\'s form names both', () {
+112:  test('the Arabic words still typed in the code only go down', () {

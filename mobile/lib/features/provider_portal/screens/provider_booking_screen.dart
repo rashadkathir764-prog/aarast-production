@@ -13,6 +13,7 @@ import '../../../core/widgets/aarast_ui.dart';
 import '../../marketplace/marketplace_api.dart'
     show MarketplaceBooking, QuoteRequest;
 import '../providers/provider_dashboard_provider.dart';
+import '../providers/provider_own_bookings_provider.dart';
 import '../widgets/provider_booking_aftercare.dart';
 import '../widgets/provider_booking_sheets.dart';
 import '../widgets/provider_calendar_parts.dart';
@@ -284,11 +285,14 @@ class ProviderBookingEndedScreen extends StatelessWidget {
     final reason = booking.note?.trim() ?? '';
     final day = booking.eventDate;
     final today = providerToday();
-    final info = providerDayOf(day, dashboard);
+    final own =
+        context.watch<ProviderOwnBookingsProvider?>()?.onDay(day).length ?? 0;
+    final info = providerDayOf(day, dashboard, own: own);
     // Said only while true: a day ahead that nothing holds now.
     final freed =
         !day.isBefore(today) &&
         info.confirmed.isEmpty &&
+        info.own == 0 &&
         !info.closed &&
         info.asked.isEmpty;
     return AarastScreenFrame(

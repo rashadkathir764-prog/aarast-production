@@ -1,0 +1,17 @@
+== probe: the defect's own case (fraction in the phone's ledger), on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/probe_ra_mo_95_test.dart
+00:00 +0 -1: RA-MO-95 probe: 0.80 paid as 0.70 then 0.10 is paid in full [E]
+  Expected: 'PAID'
+    Actual: 'PARTIALLY_PAID'
+            Expected: PAID
+              Actual: PARTIALLY_PA ...
+00:00 +0 -2: RA-MO-95 probe: the data layer refuses an amount with a fraction [E]
+  Expected: false
+    Actual: <true>
+00:00 +1 -2: Some tests failed.
+EXIT 1
+== the whole-amount formatter test, on 05b3ca83c
+$ cd mobile && flutter test --no-pub -r expanded test/features/finance/money_input_formatter_test.dart
+00:00 +7: All tests passed!
+00:00 +7: All tests passed!
+EXIT 0

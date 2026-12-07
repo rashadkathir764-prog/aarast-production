@@ -1,0 +1,40 @@
+الثغرات
+- npm audit للخادم (471 حزمة: 316 للإنتاج) واللوحة (255 حزمة: 60 للإنتاج): 0 ثغرة، كاملة ولما يُشحن، وأعيد تشغيله اليوم: "found 0 vulnerabilities" للاثنين.
+- OSV: npm 703 استعلامًا و0 إصابة، وpub 148 و0، وmaven 142 و0 (142 إحداثية فريدة في releaseRuntimeClasspath: 125 في osv-maven.json، والـ17 الناقصة التي فاتت القراءة الأولى لأنها على أسطر `\---` فحُصت لاحقًا في osv-maven-missing17.json، 0 إصابة). الضابط الإيجابي (osv-control.txt) أعاد lodash 4.17.20 وhttp 0.12.0 وjackson-databind 2.9.0 بإصابات، فالاستعلام يعمل.
+- لا ثغرة عالية أو حرجة، فلا حكم استعمال مسار.
+- لا package-lock.json ولا package.json ولا .npmrc في جذر المستودع، فلا npm audit للجذر.
+التراخيص
+- npm الخادم: لا GPL ولا AGPL. LGPL-3.0-or-later فقط في @img/sharp-libvips-* و@img/sharp-win32-* (اختيارية، ربط ديناميكي، في صورة الخادم على linuxmusl، لا تُوزَّع على المستخدمين). و pause@0.0.1 بلا حقل ترخيص (يأتي من passport، للإنتاج).
+- npm اللوحة: لا مقيِّد. CC-BY-4.0 لـcaniuse-lite (تطوير فقط).
+- pub: dbus 0.8.1 وُسم AGPL في licenses-pub.json، وملف LICENSE في المخبأ MPL 2.0: وسم خاطئ من الأداة. dbus تبعية غير مباشرة لإضافات لينكس (connectivity_plus وfile_picker وflutter_local_notifications_linux وbonsoir_linux) ولا تدخل APK أندرويد. MPL ترخيص على مستوى الملف ولا يقيّد تطبيقًا مغلقًا.
+- Maven: قُرئ ترخيص 5 من 142، و137 لم يُتحقق منها (انظر قسم تراخيص أندرويد أدناه، وبند NEW-846).
+سلسلة التوريد
+- كل uses: في ci.yml وrelease-images.yml (26 موضعًا) مثبت ببصمة 40 حرفًا. والسطر نفسه في a3e6fe82d.
+- الصور: كل FROM وimage: خارجي في Dockerfiles وcompose للنشر مثبت @sha256. غير مثبت: docker-compose.yml في الجذر (postgres:16-alpine وredis:7-alpine، للتطوير المحلي)، وdeploy/openwa-otp-lab/docker-compose.yml (postgres وredis وaarast/openwa-otp بوسم، مختبر).
+- trivy وSBOM في ci.yml بصورة مثبتة بالبصمة، وتفشل على HIGH وCRITICAL. npm audit --audit-level=high في CI وفي gates --full.
+- gradle-wrapper.properties: distributionUrl عبر https لـ gradle-8.14-all.zip، بلا distributionSha256Sum (وكذلك في a3e6fe82d).
+- لا verification-metadata.xml، ولا dependencyLocking.
+- مصادر Gradle: google() وmavenCentral() وgradlePluginPortal() فقط، بلا http ولا mavenLocal.
+- lock-integrity: npm كله lockfileVersion 3 وكل حزمة بـintegrity وresolved من سجل npm؛ pub: 148 حزمة hosted كلها بـsha256.
+- dependabot.yml: npm للخادم واللوحة وpub وactions وdocker لـbackend وadmin-web فقط، وكلها open-pull-requests-limit 0. بلا gradle ولا deploy/*.
+الأدوات
+- trivy: غير مثبت على الجهاز كملف تنفيذي، فشُغّل من صورة Docker المحلية المثبتة بالبصمة (انظر قسم Trivy أدناه).
+- osv-scanner: غير موجود (استُعمل api.osv.dev مباشرة).
+- gitleaks: موجود في WinGet Links.
+تراخيص أندرويد (licenses-maven-summary.txt)
+- 142 مكتبة في releaseRuntimeClasspath. وُجد POM في ذاكرة Gradle لـ5 فقط: Apache 2.0 لاثنتين (androidx.credentials)، وAndroid Software Development Kit License لثلاث (play-services-auth وplay-services-identity-credentials وgoogleid).
+- 137 مكتبة: لم يُتحقق منها (ذاكرة Gradle تحمل الـaar/jar بلا POM لها؛ التنزيل من google وmavenCentral خدمة خارجية غير مسموحة هنا).
+- لا GPL ولا AGPL ولا «بلا ترخيص» بين الـ5 المقروءة.
+Trivy 0.70.0 (trivy-summary.txt)
+- fs --scanners vuln: backend/package-lock.json و admin-web/package-lock.json و mobile/pubspec.lock: 0 ثغرة.
+- config على Dockerfile الخادم: 0. على Dockerfile اللوحة: DS-0002 (يعمل كجذر). على deploy/: 11 نتيجة عالية.
+  - حكم: AWS-0028 إيجابي كاذب (server.yaml:202 فيه HttpTokens: required). AWS-0087 وAWS-0093 مقصودان (server.yaml:44-49 يعلّق أن سياسة الدلو وحدها تفتح أربع بادئات عامة). AWS-0132 وAWS-0095 تشفير بمفتاح مُدار من AWS لا بمفتاح عميل: لا تمس الأمن فعليًا. DS-0002 حقيقي لأربع صور نشر بلا USER: admin-web وpublic-site وmedia وopenwa-link، ولا user: في deploy/aws/compose.yml، ولصورتي staging (staging/public-site وstaging/openwa:15 بـUSER root صريح) (NEW-844).
+- trivy image على الصور المحلية (staging بُنيت 2026-10-03، وci-check في 2026-11-12). حزم Node فيها أقدم من القفل الحالي، أما حزم ألباين فقاعدتها هي نفسها اليوم (انظر الحكم على الموقع العام أدناه):
+  - aarast-backend:ci-check: HIGH واحدة effect@3.21.0، والقفل الحالي وقفل الإنتاج على 3.22.1.
+  - aarast-staging-backend: CRITICAL واحدة (proxy-addr 2.0.7) و17 HIGH في Node، والقفل الحالي وقفل الإنتاج على إصدارات مصححة (proxy-addr 2.0.8، multer 2.5.0، sharp 0.35.5)؛ و3 HIGH في ألباين (musl وzlib).
+  - aarast-staging-admin: 3 HIGH في ألباين. aarast-admin-web:ci-check: 0.
+  - aarast-staging-invite (الموقع العام): CRITICAL واحدة (brotli-libs) و40 HIGH في حزم ألباين (curl وlibexpat وlibxml2 وpcre2 وغيرها)، وهي في صورة الموقع العام. وقاعدتها nginx:1.31.3-alpine@sha256:7068961d... هي نفسها في deploy/public-site/Dockerfile:14 اليوم وفي deploy/staging/public-site/Dockerfile:17 عند 4d53267ef، ولا apk upgrade في ملف الموقع العام (بخلاف backend/Dockerfile:58 وadmin-web/Dockerfile:43 وmedia/Dockerfile:20 و:26)، فبناء اليوم يعيد الحزم نفسها (استنتاج من الملفات لا من تشغيل). وهذه الصورة لا يفحصها trivy في CI ولا في release-images (NEW-845).
+- لم تُنزَّل صورة القاعدة الحالية ولم تُفحص، فالحكم على ألباين في الموقع العام من الملفات.
+- إذن تنزيل قاعدة الثغرات: الضابط 7 وخطة المرحلة صفر 0.3 اللذان اعتمدهما صاحب المشروع؛ ولم يُرسل شيء من المستودع.
+pause@0.0.1
+- الحزمة: .npmignore وHistory.md وMakefile وReadme.md وindex.js وpackage.json؛ لا LICENSE ولا حقل license. Readme.md:6-8 فيه «The MIT License».

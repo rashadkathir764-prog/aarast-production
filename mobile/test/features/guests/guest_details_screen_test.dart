@@ -253,7 +253,9 @@ void main() {
     expect(find.text('ليلى سالم'), findsOneWidget);
     // Changed on purpose (UX critique): the answer is said once, on its
     // chip in «الرد»; the tag over the page said it a second time.
-    expect(find.text('لم يردّ'), findsOneWidget);
+    // Changed on purpose (D177, G8): the row says «لم يردّ بعد», and the
+    // choice here says the same (D22).
+    expect(find.text('لم يردّ بعد'), findsOneWidget);
     expect(find.byKey(const ValueKey('guest-reply-tag')), findsNothing);
     expect(find.byKey(const ValueKey('guest-call')), findsOneWidget);
     expect(find.byKey(const ValueKey('guest-whatsapp')), findsOneWidget);
@@ -385,6 +387,16 @@ void main() {
     await _pump(tester, _guest(phone: null));
     expect(find.byKey(const ValueKey('guest-send-invitation')), findsNothing);
     expect(find.textContaining('أضف رقمه'), findsOneWidget);
+  });
+
+  // The line asking for the number was plain text: the reader had to find
+  // «تعديل» under «⋯» (seen on a phone, 2026-12-06). It opens the form.
+  testWidgets('asking for the number opens the guest\'s form', (tester) async {
+    await _pump(tester, _guest(phone: null));
+    await tester.tap(find.byKey(const ValueKey('guest-add-phone')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('guest-form-save')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a phone-only plan shows no invitation', (tester) async {

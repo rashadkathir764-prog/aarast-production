@@ -267,8 +267,12 @@ class AppTheme {
       popupMenuTheme: PopupMenuThemeData(
         color: surfaceRaised,
         surfaceTintColor: Colors.transparent,
-        elevation: 6,
-        shadowColor: const Color(0x1F171922),
+        // M3 lifts a menu to level 2 (3dp), not 6. (The grey ring around a
+        // menu in the golden pictures is flutter_test drawing shadows as
+        // solid outlines, not what the phone shows.)
+        elevation: 3,
+        // The ink (D187) at 12%: a warm shadow, not the old cool grey.
+        shadowColor: AarastV3Color.ink.withValues(alpha: 0.12),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusSurface),
           side: const BorderSide(color: AarastSemanticTokens.border),
@@ -379,7 +383,7 @@ class AppTheme {
         backgroundColor: surfaceRaised,
         surfaceTintColor: Colors.transparent,
         elevation: 6,
-        shadowColor: Color(0x1A2D1A1E),
+        shadowColor: Color(0x1A241116),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(radiusXl)),
           side: BorderSide(color: border),
@@ -390,7 +394,7 @@ class AppTheme {
         rangePickerBackgroundColor: surfaceRaised,
         rangePickerSurfaceTintColor: Colors.transparent,
         rangePickerElevation: 6,
-        rangePickerShadowColor: Color(0x1A2D1A1E),
+        rangePickerShadowColor: Color(0x1A241116),
         rangePickerShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(radiusXl)),
           side: BorderSide(color: border),
@@ -430,15 +434,21 @@ class AppTheme {
         ),
       ),
       switchTheme: SwitchThemeData(
+        // Rashad 2026-12-06: off read as on (a dark track, a white thumb).
+        // Off is the kit's JourneyToggle: a light track, an edge, a grey
+        // thumb; on is the plan's colour.
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return surfaceRaised;
-          return surfaceRaised;
+          return AarastV3Color.fieldEdge;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return primary;
-          return textDisabled;
+          return AarastV3Color.paper;
         }),
-        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.transparent;
+          return AarastV3Color.fieldEdge;
+        }),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: primary,

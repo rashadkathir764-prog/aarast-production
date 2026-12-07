@@ -1,0 +1,3 @@
+commit under review: 0d78264456671fe47eee93b49a5d4be650221f09 (parent 0043ffd3ae1141e39d955ae0164f45a4092e7aba)
+probe run at: 05b3ca83c (main), detached throwaway worktree, isolated PostgreSQL
+comparison at the parent: 0d7826445^ has no path out of CANCELLED (independent check, 2026-11-30)

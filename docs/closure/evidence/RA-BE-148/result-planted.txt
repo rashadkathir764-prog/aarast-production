@@ -1,0 +1,75 @@
+✔ a phone id is read from its header, and anything else counts as none (0.4963ms)
+✔ the code requests hand the phone id to the limits beside the address (0.5152ms)
+[32m[Nest] 51052  - [39m11/30/2026, 2:04:41 PM [32m    LOG[39m [38;5;3m[LoginThrottleCleanupScheduler] [39m[32mRemoved 4 expired login throttle row(s)[39m
+✖ login attempts are stored under a one-way account hash (3.0988ms)
+✔ application attempts never lock the administrator realm (0.5978ms)
+✔ one replica cleans expired and inactive throttle windows (0.9814ms)
+✔ cleanup skips safely when another replica owns the lock (0.1171ms)
+✔ the fifth admitted attempt locks every server replica for fifteen minutes (0.4246ms)
+✔ successful authentication clears the durable attempt window (0.1955ms)
+✖ RA-BE-148: a stranger failing on a number does not lock its owner's phone (0.4032ms)
+✖ RA-BE-148: rotating phone ids stops at the number's ceiling (0.1797ms)
+✔ RA-BE-148: the administrator realm is not split by phone ids (0.1874ms)
+✔ RA-BE-148: a success clears that phone's window and the number's (0.1417ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 9
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2973.3305
+
+✖ failing tests:
+
+test at test\login-throttle.test.ts:53:22
+✖ login attempts are stored under a one-way account hash (3.0988ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 2
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\login-throttle.test.ts:69:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\login-throttle.test.ts:132:22
+✖ RA-BE-148: a stranger failing on a number does not lock its owner's phone (0.4032ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection.
+  Actual message: "Too many failed login attempts. Try again later."
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\login-throttle.test.ts:188:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: HttpException: Too many failed login attempts. Try again later.
+        at LoginThrottleService.tooMany (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\src\modules\identity\internal\auth\login-throttle.service.ts:124:12)
+        at LoginThrottleService.reserveAttempt (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\src\modules\identity\internal\auth\login-throttle.service.ts:77:60)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\login-throttle.test.ts:188:3)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at test\login-throttle.test.ts:142:22
+✖ RA-BE-148: rotating phone ids stops at the number's ceiling (0.1797ms)
+  HttpException: Too many failed login attempts. Try again later.
+      at LoginThrottleService.tooMany (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\src\modules\identity\internal\auth\login-throttle.service.ts:124:12)
+      at LoginThrottleService.reserveAttempt (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\src\modules\identity\internal\auth\login-throttle.service.ts:77:60)
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-t8b\backend\test\login-throttle.test.ts:197:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    response: 'Too many failed login attempts. Try again later.',
+    status: 429,
+    options: undefined
+  }

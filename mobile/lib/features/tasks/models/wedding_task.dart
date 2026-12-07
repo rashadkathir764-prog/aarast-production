@@ -23,6 +23,7 @@ class WeddingTask {
     this.responsibleSource,
     this.checklist = const [],
     this.isPrivate = false,
+    this.isMine,
     this.reminderAt,
     this.linkedBudgetCategoryId,
     this.linkedCostId,
@@ -71,6 +72,10 @@ class WeddingTask {
             TaskChecklistItem.fromJson(Map<String, dynamic>.from(item)),
       ],
       isPrivate: json['isPrivate'] == true,
+      isMine: switch (json['isMine']) {
+        final bool value => value,
+        _ => null,
+      },
       reminderAt: _dateTimeOrNull(json['reminderAt']),
       linkedBudgetCategoryId: json['linkedBudgetCategoryId']?.toString(),
       linkedCostId: json['linkedCostId']?.toString(),
@@ -102,6 +107,11 @@ class WeddingTask {
 
   /// V1 checklist 4.10: kept to its account; no one else in the plan sees it.
   final bool isPrivate;
+
+  /// The server's word that the task is the reader's own: given to
+  /// them, kept to them, or added or finished by them as a member. Null from
+  /// a server that does not say it.
+  final bool? isMine;
 
   /// G36 «ذكّرني»: when the server reminds of this task, beside its due date.
   final DateTime? reminderAt;
@@ -143,6 +153,20 @@ class WeddingTask {
       return true;
     }
     return responsibleLabel == 'أنا';
+  }
+
+  /// A participant's own task, for «لي» and «بقية مهامك». A
+  /// partner reads every task of the plan, so a task with no one named is
+  /// not theirs as it is the owner's ([isMineFor]); the server says which
+  /// are. A server that does not say it: only a task given to the reader.
+  bool isParticipantOwnFor(String? userId) {
+    final own = isMine;
+    if (own != null) return own;
+    final assigneeId = assigneeUserId?.trim();
+    return userId != null &&
+        assigneeId != null &&
+        assigneeId.isNotEmpty &&
+        assigneeId == userId;
   }
 
   String get responsibleLabel {
@@ -205,6 +229,7 @@ class WeddingTask {
       updatedAt: updatedAt ?? this.updatedAt,
       checklist: checklist ?? this.checklist,
       isPrivate: isPrivate ?? this.isPrivate,
+      isMine: isMine,
       description: identical(description, _unchanged)
           ? this.description
           : description as String?,

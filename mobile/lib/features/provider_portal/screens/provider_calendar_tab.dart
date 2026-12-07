@@ -8,14 +8,16 @@ import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../providers/provider_dashboard_provider.dart';
+import '../providers/provider_own_bookings_provider.dart';
 import '../widgets/provider_calendar_parts.dart';
 import '../widgets/provider_day_sheet.dart';
 
 /// p28 «التقويم»: his month at day level. A day is booked, waiting for his
 /// confirmation, closed or free (F9, F11); the drawn «باقي N», the teams
 /// and the freshness note need a capacity the server does not hold (D-2,
-/// B-20, B-25), and «حجز من برا» has no endpoint. A day opens p29; «أقفل
-/// أيام» picks free days and closes them together.
+/// B-20, B-25). His bookings taken outside Aarast (D189) take their days
+/// like confirmed ones. A day opens p29; «أقفل أيام» picks free days and
+/// closes them together.
 class ProviderCalendarTab extends StatefulWidget {
   const ProviderCalendarTab({super.key});
 
@@ -35,8 +37,31 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
   static const _monthsAhead = 36;
 
   @override
+  void initState() {
+    super.initState();
+    // D189: his own bookings take their days beside Aarast's.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<ProviderOwnBookingsProvider?>()?.load();
+    });
+  }
+
+  Future<void> _refresh(ProviderDashboardProvider dashboard) async {
+    await Future.wait([
+      dashboard.loadDashboard(),
+      ?context.read<ProviderOwnBookingsProvider?>()?.load(),
+    ]);
+  }
+
+  ProviderDay _dayOf(
+    DateTime day,
+    ProviderDashboardProvider dashboard,
+    ProviderOwnBookingsProvider? own,
+  ) => providerDayOf(day, dashboard, own: own?.onDay(day).length ?? 0);
+
+  @override
   Widget build(BuildContext context) {
     final dashboard = context.watch<ProviderDashboardProvider>();
+    final own = context.watch<ProviderOwnBookingsProvider?>();
     final showHijri = context.watch<DevicePreferences?>()?.showHijri ?? true;
     final today = providerToday();
     final first = DateTime(today.year, today.month);
@@ -48,7 +73,7 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
         Expanded(
           child: RefreshIndicator(
             color: AarastV3Color.primary,
-            onRefresh: dashboard.loadDashboard,
+            onRefresh: () => _refresh(dashboard),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(
@@ -62,7 +87,13 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                   title: 'التقويم',
                   status: picking != null
                       ? 'اختر الأيام التي تغلقها'
-                      : factsLine([providerMonthLabel(_month), ?hijri]),
+                      // The two calendars a line each: beside the arrows
+                      // they never fit one line on a phone, and joined by
+                      // «·» the dot hung at the first line's end.
+                      : [
+                          factsLine([providerMonthLabel(_month)]),
+                          if (hijri != null) factsLine([hijri]),
+                        ].join('\n'),
                   actions: [
                     JourneyRoundButton(
                       key: const Key('provider-calendar-previous'),
@@ -89,7 +120,7 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                   _MonthHero(
                     month: _month,
                     today: today,
-                    dayOf: (day) => providerDayOf(day, dashboard),
+                    dayOf: (day) => _dayOf(day, dashboard, own),
                   ),
                   const SizedBox(height: AarastV3Space.x3),
                 ],
@@ -107,9 +138,9 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                 ProviderMonthGrid(
                   month: _month,
                   today: today,
-                  dayOf: (day) => providerDayOf(day, dashboard),
+                  dayOf: (day) => _dayOf(day, dashboard, own),
                   selected: picking ?? const {},
-                  onDay: (day) => _onDay(day, dashboard),
+                  onDay: (day) => _onDay(day, dashboard, own),
                 ),
                 const SizedBox(height: AarastV3Space.x2),
                 ProviderCalendarLegend(
@@ -186,15 +217,19 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
   void _move(int months) =>
       setState(() => _month = DateTime(_month.year, _month.month + months));
 
-  void _onDay(DateTime day, ProviderDashboardProvider dashboard) {
+  void _onDay(
+    DateTime day,
+    ProviderDashboardProvider dashboard,
+    ProviderOwnBookingsProvider? own,
+  ) {
     final picking = _picking;
     if (picking == null) {
       showProviderDaySheet(context, day);
       return;
     }
-    // Only a day he can close: not closed already, no confirmed booking.
-    final info = providerDayOf(day, dashboard);
-    if (info.closed || info.confirmed.isNotEmpty) return;
+    // Only a day he can close: not closed already, no booking holding it.
+    final info = _dayOf(day, dashboard, own);
+    if (info.closed || info.confirmed.isNotEmpty || info.own > 0) return;
     setState(() {
       final picked = picking.where((d) => providerSameDay(d, day));
       if (picked.isEmpty) {
@@ -254,7 +289,7 @@ class _MonthHero extends StatelessWidget {
     for (var date = 1; date <= count; date++) {
       final day = DateTime(month.year, month.month, date);
       final info = dayOf(day);
-      weddings += info.confirmed.length;
+      weddings += info.confirmed.length + info.own;
       asked += info.asked.length;
       if (!day.isBefore(today) && info.state == ProviderDayState.free) free++;
     }

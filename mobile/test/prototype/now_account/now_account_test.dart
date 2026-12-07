@@ -67,10 +67,12 @@ Future<void> _shot(
   String name,
   Widget home, {
   double h = 844,
+  double w = 390,
+  double text = 1,
   List<SingleChildWidget> providers = const [],
   Future<void> Function()? act,
 }) async {
-  tester.view.physicalSize = Size(390 * 2, h * 2);
+  tester.view.physicalSize = Size(w * 2, h * 2);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   final app = MaterialApp(
@@ -81,9 +83,10 @@ Future<void> _shot(
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: MediaQuery(
       data: MediaQueryData(
-        size: Size(390, h),
+        size: Size(w, h),
         devicePixelRatio: 2,
         disableAnimations: true,
+        textScaler: TextScaler.linear(text),
       ),
       child: home,
     ),
@@ -95,6 +98,7 @@ Future<void> _shot(
   await tester.pump(const Duration(milliseconds: 600));
   if (act != null) await act();
   await tester.pump(const Duration(seconds: 1));
+  expect(tester.takeException(), isNull, reason: name);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('out/$name.png'),
@@ -567,6 +571,69 @@ void main() {
     );
   });
 
+  // The narrowest phone with large text: nothing cut, nothing crowded.
+  testWidgets('a01 more at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'a01_more_320_13',
+      const MoreScreen(),
+      h: 1500,
+      w: 320,
+      text: 1.3,
+      providers: await moreProviders(),
+    );
+  });
+
+  testWidgets('a05 settings at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'a05_settings_320_13',
+      const SettingsScreen(),
+      h: 1800,
+      w: 320,
+      text: 1.3,
+      providers: await settingsProviders(),
+    );
+  });
+
+  testWidgets('a13 plan center at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'a13_plan_center_320_13',
+      const PlanCenterScreen(weddingPlanId: _planId),
+      h: 2300,
+      w: 320,
+      text: 1.3,
+      providers: await planProviders(),
+    );
+  });
+
+  testWidgets('a16 sharing at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'a16_sharing_320_13',
+      const SharingScreen(weddingPlanId: _planId),
+      h: 1800,
+      w: 320,
+      text: 1.3,
+      providers: await sharingProviders(
+        _SharingApi(members: _members, invites: [_invite()]),
+      ),
+    );
+  });
+
+  testWidgets('a18 add member at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'a18_add_member_320_13',
+      const SharingScreen(weddingPlanId: _planId, startAdding: true),
+      h: 1600,
+      w: 320,
+      text: 1.3,
+      providers: await sharingProviders(_SharingApi()),
+    );
+  });
+
   testWidgets('a17 sharing empty', (tester) async {
     await _shot(
       tester,
@@ -636,6 +703,42 @@ void main() {
     expect(
       find.textContaining('دفعة التصوير', findRichText: true),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('a21 history at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'a21_history_320_13',
+      const ContributionHistoryScreen(weddingPlanId: _planId),
+      h: 1800,
+      w: 320,
+      text: 1.3,
+      providers: [
+        ChangeNotifierProvider<SharingProvider>.value(
+          value: SharingProvider(_SharingApi(history: true, members: _members)),
+        ),
+        ChangeNotifierProvider<ContributionHistoryProvider>.value(
+          value: ContributionHistoryProvider(
+            _SharingApi(history: true, members: _members),
+          ),
+        ),
+      ],
+    );
+  });
+
+  testWidgets('a11 my plans at 320 and text 1.3', (tester) async {
+    final now = appNow();
+    await _shot(
+      tester,
+      'a11_my_plans_320_13',
+      const MyWeddingPlansScreen(),
+      h: 1300,
+      w: 320,
+      text: 1.3,
+      providers: await planProviders(
+        weddingDate: DateTime(now.year, now.month, now.day + 88),
+      ),
     );
   });
 

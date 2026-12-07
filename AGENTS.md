@@ -16,7 +16,7 @@ For every AI agent working on Aarast (Flutter app in `mobile/`, NestJS + Prisma 
 - Touch only what the task needs. Never remove a function while simplifying: check its callers first.
 - No new audit, redesign, roadmap, screen or feature unless the owner asks for it.
 - Do not invent a business rule (money, permission, sensitive operation). Write the question under «ينتظر رشاد» in `STATUS.md` and go on with what does not depend on it.
-- No new plan, report, inventory or log files. Progress replaces the matching lines in `STATUS.md` (it stays under 60 lines). A decision is one line in `DECISIONS.md`.
+- No new plan, report, inventory or log files. Progress replaces the matching lines in `STATUS.md` (it stays under 60 lines). A decision is one line in `DECISIONS.md`. Two exceptions. Until the closure program ends (D155): its registry, plans and evidence live in `docs/closure/`, then the folder moves to `docs/archive/`. And the money reference folder `docs/project/money/` (D175), which is updated in place and never duplicated.
 
 ## Done means
 
@@ -28,10 +28,10 @@ Green tests, a green build or green CI are no verdict on experience or looks.
 
 ## Screens
 
-- The look is «فيروز» and it is approved. No new palette, identity or visual direction.
+- The identity is burgundy and a very light ivory (D180). Burgundy is the groom's colour and the colour of the start screens, the participant, the provider and the admin. The bride keeps her rose. One ivory background runs through the whole app. The green «فيروز» is removed. D180 is built in the code (2026-12-06); its final values are D187, set in the tokens only. No other palette, identity or visual direction.
 - Keep the approved screen's anatomy and add only the correct logic (D133). Show the change as a side-by-side picture at phone size (before | after).
 - The owner approves that picture before a visual change is built further.
-- Fill the card in `.claude/skills/aarast-screen/SKILL.md` before touching a screen. It is the only design guide here: no other design skill and no design subagent.
+- Fill the card in `.claude/skills/aarast-screen/SKILL.md` before touching a screen. Anthropic's official design, UI/UX and mobile skills are used on every screen with it (owner, 2026-12-06); other design skills and design subagents only where he allows them, as in the money review (D175).
 - References: `docs/frontend/DESIGN_SYSTEM.md`, copy in `docs/project/LANGUAGE.md`, money figures in `docs/project/MONEY_TERMS.md`.
 
 ## Checks
@@ -47,7 +47,7 @@ Details in `docs/qa/README.md`. Never weaken, skip or remove a gate, a test or a
 
 ## Git
 
-- The work is on the branch named in `STATUS.md`. Do not create a branch or a worktree. No merge into `main`, no push of `main` and no deploy without the owner's explicit word.
+- The work is on the branch named in `STATUS.md`. Do not create a branch. A git worktree is allowed for isolated work (owner, 2026-11-30); a throwaway one is detached and removed once its evidence is saved under docs/closure/evidence/. No merge into `main`, no push of `main` and no deploy without the owner's explicit word.
 - Commit or push only when the owner asks, and only after the gates of the touched area pass.
 - Never reset, clean, stash or check out over uncommitted work.
 - At the start of a session run `git status` and `git branch -a --no-merged main`. If anything other than the branch in `STATUS.md` shows up, tell the owner before working.
@@ -59,7 +59,7 @@ Details in `docs/qa/README.md`. Never weaken, skip or remove a gate, a test or a
 - Backend code that crosses a context uses only the owning context's public contract: no foreign Prisma access, no deep import, no `forwardRef()`, no project-owned `@Global()`. Prisma access for a context lives in its own `infrastructure/`.
 - Mobile: no new boundary-baseline entry and no cross-area `part`.
 - Published migrations are never edited.
-- The 2026-08 and 2026-09 files under `docs/superpowers/` are fixtures pinned by the architecture gates. Do not read them for direction and do not delete them.
+- The 2026-08 and 2026-09 files under `docs/superpowers/` are fixtures pinned by the architecture gates. Do not read them for direction and do not delete them. Their copies in `docs/closure/sources/` are read as evidence, never as direction (D155); the original architecture spec is the binding reference (D154).
 
 ## Product limits
 

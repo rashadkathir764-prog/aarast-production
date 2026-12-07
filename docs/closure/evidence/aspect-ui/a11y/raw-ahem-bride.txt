@@ -1,0 +1,145 @@
+A11Y|320x800@1.3-ahem-bride|control: textFaint 12.5 on canvas (4.5:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|control: textFaint 12.5 on canvas (4.5:1 by tokens)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|control: textFaint 12.5 on canvas (4.5:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|control: textMuted 12.5 on canvas (6.4:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|control: textMuted 12.5 on canvas (6.4:1 by tokens)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|control: textMuted 12.5 on canvas (6.4:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|control: ink 14.5 on paper (16:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|control: ink 14.5 on paper (16:1 by tokens)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|control: ink 14.5 on paper (16:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|control: light-grey 12.5 on paper (about 2:1, a real failure)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|control: light-grey 12.5 on paper (about 2:1, a real failure)|textContrastGuideline|FAIL|SemanticsNode#4(Rect.fromLTRB(30.0, 389.0, 290.0, 411.0), label: "نص تجربة للتباين", textDirection: rtl): Expected contrast ratio of at least 4.5 but found 2.18 for a font size of 12.5. The computed colors was: light - Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), dark - Color(alpha: 1.0000, red: 0.6706, green: 0.6941, blue: 0.6863, colorSpace: ColorSpace.sRGB) See also: https://www.w3.org/TR/UNDERSTANDING-WCAG20/visual-audio-contrast-contrast.html
+A11Y|320x800@1.3-ahem-bride|control: light-grey 12.5 on paper (about 2:1, a real failure)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|sign-in (LoginScreen)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|sign-in (LoginScreen)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|sign-in (LoginScreen)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|register (RegisterScreen)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|register (RegisterScreen)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|register (RegisterScreen)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|home (AarastDashboardView in PlanShellChrome)|androidTapTargetGuideline|FAIL|SemanticsNode#9(Rect.fromLTRB(106.3, 121.1, 272.0, 159.1), actions: [tap], flags: [isButton], label: "مرحلتك التجهيز. اعرضي المراحل", textDirection: rtl): expected tap target size of at least Size(48.0, 48.0), but found Size(165.8, 38.0) See also: https://support.google.com/accessibility/android/answer/7101858?hl=en
+A11Y|320x800@1.3-ahem-bride|home (AarastDashboardView in PlanShellChrome)|textContrastGuideline|FAIL|SemanticsNode#18(Rect.fromLTRB(253.2, 734.6, 310.0, 796.0), actions: [tap], flags: [isSelected, isButton, hasEnabledState, isEnabled, isFocusable, hasSelectedState], label: "الرئيسية", textDirection: rtl): Expected contrast ratio of at least 4.5 but found 4.11 for a font size of 12.5. The computed colors was: light - Color(alpha: 1.0000, red: 0.9647, green: 0.9216, blue: 0.9294, colorSpace: ColorSpace.sRGB), dark - Color(alpha: 1.0000, red: 0.7059, green: 0.3255, blue: 0.4157, colorSpace: ColorSpace.sRGB) See also: https://www.w3.org/TR/UNDERSTANDING-WCAG20/visual-audio-contrast-contrast.html
+A11Y|320x800@1.3-ahem-bride|home (AarastDashboardView in PlanShellChrome)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|money overview (MoneyOverviewScreen)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|money overview (MoneyOverviewScreen)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|money overview (MoneyOverviewScreen)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|money budget (MoneyBudgetScreen)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|money budget (MoneyBudgetScreen)|textContrastGuideline|FAIL|SemanticsNode#18(Rect.fromLTRB(16.0, 514.9, 304.0, 575.0), tags: [RenderViewport.twoPane], label: "اضغطي أي بند وغيّري رقمه، والاحتياط يتعدّل وحده.", textDirection: rtl, indexInParent: 4): Expected contrast ratio of at least 4.5 but found 4.33 for a font size of 12.5. The computed colors was: light - Color(alpha: 1.0000, red: 0.9490, green: 0.9569, blue: 0.9529, colorSpace: ColorSpace.sRGB), dark - Color(alpha: 1.0000, red: 0.7059, green: 0.3255, blue: 0.4157, colorSpace: ColorSpace.sRGB) See also: https://www.w3.org/TR/UNDERSTANDING-WCAG20/visual-audio-contrast-contrast.html
+A11Y|320x800@1.3-ahem-bride|money budget (MoneyBudgetScreen)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|guests (GuestListScreen)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|guests (GuestListScreen)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|guests (GuestListScreen)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|tasks (TaskTimelineScreen)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|tasks (TaskTimelineScreen)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|tasks (TaskTimelineScreen)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|create task (CreateTaskScreen)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|create task (CreateTaskScreen)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|create task (CreateTaskScreen)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|more (MoreScreen)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|more (MoreScreen)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|more (MoreScreen)|labeledTapTargetGuideline|FAIL|SemanticsNode#7(Rect.fromLTRB(216.0, 59.5, 272.0, 115.5), actions: [focus, tap], flags: [isButton, hasEnabledState, isEnabled, isFocusable]): expected tappable node to have semantic label, but none was found.
+A11Y|320x800@1.3-ahem-bride|settings (SettingsScreen, signed in)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|settings (SettingsScreen, signed in)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|settings (SettingsScreen, signed in)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|support (SupportScreen)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|support (SupportScreen)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|support (SupportScreen)|labeledTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|my plans (MyWeddingPlansScreen)|androidTapTargetGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|my plans (MyWeddingPlansScreen)|textContrastGuideline|PASS|
+A11Y|320x800@1.3-ahem-bride|my plans (MyWeddingPlansScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|control: textFaint 12.5 on canvas (4.5:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|control: textFaint 12.5 on canvas (4.5:1 by tokens)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|control: textFaint 12.5 on canvas (4.5:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|control: textMuted 12.5 on canvas (6.4:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|control: textMuted 12.5 on canvas (6.4:1 by tokens)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|control: textMuted 12.5 on canvas (6.4:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|control: ink 14.5 on paper (16:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|control: ink 14.5 on paper (16:1 by tokens)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|control: ink 14.5 on paper (16:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|control: light-grey 12.5 on paper (about 2:1, a real failure)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|control: light-grey 12.5 on paper (about 2:1, a real failure)|textContrastGuideline|FAIL|SemanticsNode#4(Rect.fromLTRB(50.0, 389.0, 310.0, 411.0), label: "نص تجربة للتباين", textDirection: rtl): Expected contrast ratio of at least 4.5 but found 2.18 for a font size of 12.5. The computed colors was: light - Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), dark - Color(alpha: 1.0000, red: 0.6706, green: 0.6941, blue: 0.6863, colorSpace: ColorSpace.sRGB) See also: https://www.w3.org/TR/UNDERSTANDING-WCAG20/visual-audio-contrast-contrast.html
+A11Y|360x800@1.3-ahem-bride|control: light-grey 12.5 on paper (about 2:1, a real failure)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|sign-in (LoginScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|sign-in (LoginScreen)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|sign-in (LoginScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|register (RegisterScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|register (RegisterScreen)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|register (RegisterScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|home (AarastDashboardView in PlanShellChrome)|androidTapTargetGuideline|FAIL|SemanticsNode#9(Rect.fromLTRB(146.3, 122.5, 312.0, 160.5), actions: [tap], flags: [isButton], label: "مرحلتك التجهيز. اعرضي المراحل", textDirection: rtl): expected tap target size of at least Size(48.0, 48.0), but found Size(165.8, 38.0) See also: https://support.google.com/accessibility/android/answer/7101858?hl=en
+A11Y|360x800@1.3-ahem-bride|home (AarastDashboardView in PlanShellChrome)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|home (AarastDashboardView in PlanShellChrome)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|money overview (MoneyOverviewScreen)|androidTapTargetGuideline|FAIL|SemanticsNode#16(Rect.fromLTRB(48.8, 103.8, 312.0, 141.8), actions: [tap], flags: [isButton], label: "سجّلي من أين مالك لنعرف إن كان يكفي", textDirection: rtl): expected tap target size of at least Size(48.0, 48.0), but found Size(263.3, 38.0) See also: https://support.google.com/accessibility/android/answer/7101858?hl=en
+A11Y|360x800@1.3-ahem-bride|money overview (MoneyOverviewScreen)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|money overview (MoneyOverviewScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|money budget (MoneyBudgetScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|money budget (MoneyBudgetScreen)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|money budget (MoneyBudgetScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|guests (GuestListScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|guests (GuestListScreen)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|guests (GuestListScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|tasks (TaskTimelineScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|tasks (TaskTimelineScreen)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|tasks (TaskTimelineScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|create task (CreateTaskScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|create task (CreateTaskScreen)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|create task (CreateTaskScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|more (MoreScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|more (MoreScreen)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|more (MoreScreen)|labeledTapTargetGuideline|FAIL|SemanticsNode#7(Rect.fromLTRB(256.0, 32.0, 312.0, 88.0), actions: [focus, tap], flags: [isButton, hasEnabledState, isEnabled, isFocusable]): expected tappable node to have semantic label, but none was found.
+A11Y|360x800@1.3-ahem-bride|settings (SettingsScreen, signed in)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|settings (SettingsScreen, signed in)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|settings (SettingsScreen, signed in)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|support (SupportScreen)|PUMP|EXCEPTION|A RenderFlex overflowed by 21 pixels on the right.
+A11Y|360x800@1.3-ahem-bride|support (SupportScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|support (SupportScreen)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|support (SupportScreen)|labeledTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|my plans (MyWeddingPlansScreen)|androidTapTargetGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|my plans (MyWeddingPlansScreen)|textContrastGuideline|PASS|
+A11Y|360x800@1.3-ahem-bride|my plans (MyWeddingPlansScreen)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|control: textFaint 12.5 on canvas (4.5:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|control: textFaint 12.5 on canvas (4.5:1 by tokens)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|control: textFaint 12.5 on canvas (4.5:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|control: textMuted 12.5 on canvas (6.4:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|control: textMuted 12.5 on canvas (6.4:1 by tokens)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|control: textMuted 12.5 on canvas (6.4:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|control: ink 14.5 on paper (16:1 by tokens)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|control: ink 14.5 on paper (16:1 by tokens)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|control: ink 14.5 on paper (16:1 by tokens)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|control: light-grey 12.5 on paper (about 2:1, a real failure)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|control: light-grey 12.5 on paper (about 2:1, a real failure)|textContrastGuideline|FAIL|SemanticsNode#4(Rect.fromLTRB(80.0, 439.0, 340.0, 461.0), label: "نص تجربة للتباين", textDirection: rtl): Expected contrast ratio of at least 4.5 but found 2.18 for a font size of 12.5. The computed colors was: light - Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), dark - Color(alpha: 1.0000, red: 0.6706, green: 0.6941, blue: 0.6863, colorSpace: ColorSpace.sRGB) See also: https://www.w3.org/TR/UNDERSTANDING-WCAG20/visual-audio-contrast-contrast.html
+A11Y|420x900@1.3-ahem-bride|control: light-grey 12.5 on paper (about 2:1, a real failure)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|sign-in (LoginScreen)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|sign-in (LoginScreen)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|sign-in (LoginScreen)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|register (RegisterScreen)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|register (RegisterScreen)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|register (RegisterScreen)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|home (AarastDashboardView in PlanShellChrome)|androidTapTargetGuideline|FAIL|SemanticsNode#9(Rect.fromLTRB(206.3, 97.0, 372.0, 135.0), actions: [tap], flags: [isButton], label: "مرحلتك التجهيز. اعرضي المراحل", textDirection: rtl): expected tap target size of at least Size(48.0, 48.0), but found Size(165.8, 38.0) See also: https://support.google.com/accessibility/android/answer/7101858?hl=en
+A11Y|420x900@1.3-ahem-bride|home (AarastDashboardView in PlanShellChrome)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|home (AarastDashboardView in PlanShellChrome)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|money overview (MoneyOverviewScreen)|androidTapTargetGuideline|FAIL|SemanticsNode#16(Rect.fromLTRB(108.8, 107.2, 372.0, 145.2), actions: [tap], flags: [isButton], label: "سجّلي من أين مالك لنعرف إن كان يكفي", textDirection: rtl): expected tap target size of at least Size(48.0, 48.0), but found Size(263.3, 38.0) See also: https://support.google.com/accessibility/android/answer/7101858?hl=en
+A11Y|420x900@1.3-ahem-bride|money overview (MoneyOverviewScreen)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|money overview (MoneyOverviewScreen)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|money budget (MoneyBudgetScreen)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|money budget (MoneyBudgetScreen)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|money budget (MoneyBudgetScreen)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|guests (GuestListScreen)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|guests (GuestListScreen)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|guests (GuestListScreen)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|tasks (TaskTimelineScreen)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|tasks (TaskTimelineScreen)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|tasks (TaskTimelineScreen)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|create task (CreateTaskScreen)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|create task (CreateTaskScreen)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|create task (CreateTaskScreen)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|more (MoreScreen)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|more (MoreScreen)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|more (MoreScreen)|labeledTapTargetGuideline|FAIL|SemanticsNode#7(Rect.fromLTRB(316.0, 32.0, 372.0, 88.0), actions: [focus, tap], flags: [isButton, hasEnabledState, isEnabled, isFocusable]): expected tappable node to have semantic label, but none was found.
+A11Y|420x900@1.3-ahem-bride|settings (SettingsScreen, signed in)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|settings (SettingsScreen, signed in)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|settings (SettingsScreen, signed in)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|support (SupportScreen)|androidTapTargetGuideline|FAIL|SemanticsNode#18(Rect.fromLTRB(198.0, 0.0, 388.0, 40.0), actions: [tap], flags: [isButton, hasEnabledState, isEnabled, isFocusable], label: "الخصوصية", textDirection: rtl): expected tap target size of at least Size(48.0, 48.0), but found Size(190.0, 40.0) See also: https://support.google.com/accessibility/android/answer/7101858?hl=en SemanticsNode#19(Rect.fromLTRB(0.0, 0.0, 190.0, 40.0), actions: [tap], flags: [isButton, hasEnabledState, isEnabled, isFocusable], label: "الشروط", textDirection: rtl): expected tap target size of at least Size(48.0, 48.0), but found Size(190.0, 40.0) See also: https://support.google.com/accessibility/android/answer/7101858?hl=en
+A11Y|420x900@1.3-ahem-bride|support (SupportScreen)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|support (SupportScreen)|labeledTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|my plans (MyWeddingPlansScreen)|androidTapTargetGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|my plans (MyWeddingPlansScreen)|textContrastGuideline|PASS|
+A11Y|420x900@1.3-ahem-bride|my plans (MyWeddingPlansScreen)|labeledTapTargetGuideline|PASS|

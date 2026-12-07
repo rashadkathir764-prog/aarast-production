@@ -1,0 +1,10 @@
+aws: [ERROR]: Your session has expired. Please reauthenticate using 'aws login'.
+exit 255
+
+# Not worked around (no re-login, no other credentials). Status: not verified.
+# The alarms the repository defines (deploy/aws/uptime.yaml): aarast-api-down,
+# aarast-whatsapp-codes-down, aarast-whatsapp-codes-near-limit, aarast-disk-low,
+# aarast-cpu-credits-low, aarast-host-system-check-failed,
+# aarast-host-instance-check-failed, aarast-direct-ip-down. Whether they exist
+# in the account, their state, and whether the e-mail subscription of their SNS
+# topic is confirmed: not verified.

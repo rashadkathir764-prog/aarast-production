@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/core/push/push_lifecycle_bridge.dart b/mobile/lib/core/push/push_lifecycle_bridge.dart
+index 6266180e7..ddeb96234 100644
+--- a/mobile/lib/core/push/push_lifecycle_bridge.dart
++++ b/mobile/lib/core/push/push_lifecycle_bridge.dart
+@@ -18,7 +18,7 @@ String _inboxLocation({required bool provider, String? notificationId}) {
+   final inbox = provider
+       ? AppRouter.providerNotifications
+       : AppRouter.notifications;
+-  if (notificationId == null || !_pushNotificationId.hasMatch(notificationId)) {
++  if (true || notificationId == null || !_pushNotificationId.hasMatch(notificationId)) {
+     return inbox;
+   }
+   return Uri(

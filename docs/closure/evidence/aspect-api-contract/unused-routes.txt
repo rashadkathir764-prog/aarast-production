@@ -1,0 +1,38 @@
+SERVER ROUTES WITH NO CALLER IN THE PHONE, THE ADMIN PANEL OR THE PUBLIC SITE
+Base 05b3ca83c; production a3e6fe82d has each handler (git show a3e6fe82d:<file> | grep "<handler>(" , all 13 handlers below found, 12 distinct names because findOne is in two files).
+Source: routes-compare.txt, section UNUSED BACKEND ROUTES: 29 of 360 routes. Checked by hand against grep over mobile/lib, admin-web/src, deploy/public-site.
+A caller was searched in three forms: a string literal, a wrapper in admin-methods.ts, and a path built from another path (plan_events_api.dart:157,178).
+
+Not product routes (6): GET /health, /live, /ready, /ready/core (platform/health/health.controller.ts), GET /metrics (observability),
+  GET /api/v1/data-exports/:token (identity/api/data-exports.controller.ts:17; the phone opens the link the server returns, settings_api.dart:128-134).
+  GET /live is also called by the phone's reachability probe (api_client.dart:233-263), but with no /api/v1 prefix, so it was not in the literal scan.
+
+Already in the registry as dead endpoints (CODE-07 "Dead endpoints and dead code"): 10
+  GET /api/v1/me                                          modules/identity/api/me.controller.ts:10
+  GET /api/v1/me/quote-requests/:id                       marketplace/marketplace.controller.ts:196
+  PATCH /api/v1/me/quote-requests/:id/cancel              marketplace/marketplace.controller.ts:204
+  GET /api/v1/services/:id                                marketplace/marketplace.controller.ts:175
+  POST /api/v1/wedding-plans/:weddingPlanId/guests/bulk   guests/guests.controller.ts:71
+  POST /api/v1/wedding-plans/:weddingPlanId/tasks/shift-due-dates   tasks/tasks.controller.ts:50
+  POST /api/v1/auth/logout-all                            modules/identity/api/auth.controller.ts:406
+  POST /api/v1/provider/me/services/:id/images            provider-dashboard/provider-dashboard.controller.ts:146
+  PATCH /api/v1/provider/me/services/:serviceId/images/:imageId   provider-dashboard.controller.ts:159
+  DELETE /api/v1/provider/me/services/:serviceId/images/:imageId  provider-dashboard.controller.ts:174
+
+NOT in the registry (13) -> NEW-820:
+   1 GET    /api/v1/conversations/:id/messages                      conversations/conversations.controller.ts:40   (the phone reads /timeline)
+   2 DELETE /api/v1/wedding-plans/:weddingPlanId/assistant/consent  dashboard/assistant/assistant.controller.ts:55    (the phone withdraws by /api/v1/me/assistant/consent, plan_assistant_api.dart:59-65)
+   3 GET    /api/v1/guests/:id                                      guests/guests.controller.ts:117
+   4 PATCH  /api/v1/reviews/:id                                     marketplace/marketplace.controller.ts:218       (RA-BE-45 is a defect in deleteReview of the next route)
+   5 DELETE /api/v1/reviews/:id                                     marketplace/marketplace.controller.ts:227
+   6 POST   /api/v1/wedding-plans/:weddingPlanId/members            modules/collaboration/api/sharing.controller.ts:67 (a privacy item in the archive says the phone does not use createMember)
+   7 GET    /api/v1/users/me/deletion                               modules/identity/api/account-deletion-status.controller.ts:49
+   8 GET    /api/v1/provider/me/services/:id                        provider-dashboard/provider-dashboard.controller.ts:187
+   9 DELETE /api/v1/provider/me/services/:id                        provider-dashboard.controller.ts:204
+  10 DELETE /api/v1/provider/me/packages/:id                        provider-dashboard.controller.ts:234
+  11 GET    /api/v1/provider/me/quote-requests/:id                  provider-dashboard.controller.ts:247
+  12 GET    /api/v1/tasks/:id                                       tasks/tasks.controller.ts:74
+  13 GET    /api/v1/wedding-plans                                   wedding-plans/wedding-plans.controller.ts:35 (findAccessible; the phone lists by /my)
+
+Admin-web client functions with no caller (admin-web/src/features/*/api.ts, grep -w over src without tests): deleteService, getReportOverview.
+  Both are already named by CODE-07 (admin.controller.ts:75-79 with dashboard/api.ts:61-65; admin.controller.ts:274-281 with catalog/api.ts:253).

@@ -28,7 +28,6 @@ import '../../wedding_plans/wedding_plans_api.dart'
     show DashboardSummaryProvider, WeddingPlansProvider;
 import '../data/finance_local_data_source.dart';
 import '../models/funding_source.dart';
-import '../models/money_headline.dart';
 import '../models/money_payer_words.dart';
 import '../models/money_share_text.dart';
 import '../models/money_summary.dart';
@@ -38,21 +37,26 @@ import '../providers/finance_provider.dart';
 import '../providers/funding_provider.dart';
 import '../widgets/funding_widgets.dart'
     show fundingKindChoice, fundingKindIcon;
-import '../widgets/due_date_sheets.dart';
-import '../widgets/money_budget_words.dart';
 import '../widgets/money_cover_words.dart';
-import '../widgets/money_input_formatter.dart' show formatMoneyInputValue;
+import '../widgets/money_heroes.dart';
 import '../widgets/money_widgets.dart';
 import 'money_item_market.dart';
 
 part 'money_overview_screen.answer.dart';
-part 'money_overview_screen.budget_figures.dart';
 part 'money_overview_screen.funding.dart';
 part 'money_overview_screen.items.dart';
 part 'money_overview_screen.items_view.dart';
 part 'money_overview_screen.payments.dart';
 part 'money_overview_screen.pieces.dart';
+part 'money_overview_screen.rows.dart';
+part 'money_overview_screen.same_money.dart';
 part 'money_overview_screen.summary.dart';
+
+/// The four sections in the approved order (EXPERIENCE §1, D172-2).
+const _summaryTabIndex = 0;
+const _paymentsTabIndex = 1;
+const _itemsTabIndex = 2;
+const _sourcesTabIndex = 3;
 
 /// c01 to c05 «المال»: the one way into money, on four tabs. The summary,
 /// the items (every agreement and the items not booked yet), the payments
@@ -143,8 +147,8 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
       final hasFunding = provider.summary.funding != null;
       final tabs = [
         'الملخص',
-        'البنود',
         'الدفعات',
+        'البنود',
         // «من وين» is the owner's: only the owner receives funding.
         if (hasFunding) 'من أين',
       ];
@@ -169,9 +173,9 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
           children: [
             _MoneyHeader(
               summary: provider.summary,
-              // RA-MO-40: «الملخص» says the budget and the cover itself,
-              // once each; the line is for the other tabs.
-              showStatus: tab != 0,
+              // D176: every section's hero says the budget and the cover;
+              // the header is «المال», «أخفِ» and «⋯» alone.
+              showStatus: false,
               canManage: provider.canManageBudget,
               // RA-MO-42: the plan's summary is its owner's to send.
               onShare:
@@ -249,8 +253,8 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
               const SizedBox(height: AarastV3Space.x3),
             ],
             ...switch (tab) {
-              0 => _summaryTab(provider),
-              1 => [
+              _summaryTabIndex => _summaryTab(provider),
+              _itemsTabIndex => [
                 if (_mahrToRecord(context, provider)) ...[
                   _RecordMahrEntry(onTap: _openMahr),
                   const SizedBox(height: AarastV3Space.x3),
@@ -266,7 +270,7 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
                   ),
                 ),
               ],
-              2 => [
+              _paymentsTabIndex => [
                 _MoneyPaymentsTab(
                   planId: widget.weddingPlanId,
                   provider: provider,
@@ -328,15 +332,7 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
     final profile = context.journeyProfile;
     final owner = profile.readerIsOwner;
     final manage = provider.canManageMoney;
-    final dues = _weddingDues(summary);
-    final late = [
-      for (final line in dues)
-        if (line.isOverdue) line,
-    ];
-    final coming = [
-      for (final line in dues)
-        if (!line.isOverdue) line,
-    ];
+    final soon = _paySoon(summary, owner: owner);
     final estimated = summary.categories.any(
       (category) => category.estimate != null,
     );
@@ -348,27 +344,23 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
     // agreement what is left of them is said where it belongs: the sources
     // in the green card's line, the estimates in «يحتاج انتباهك».
     final firstSteps = owner && manage && !agreed;
+    // «من أين» is a tab once the owner's funding is read; before, its page.
+    final VoidCallback onSources = summary.funding == null
+        ? () => context.push(AppRouter.moneyFunding(widget.weddingPlanId))
+        : () => _openTab(_sourcesTabIndex);
     return [
-      // 1. Late: the one loud card, above everything (D102).
-      if (late.isNotEmpty && manage) ...[
-        _LateDueCard(
-          line: late.first,
-          others: late.length - 1,
-          currency: currency,
-          onPay: () => _payDue(late.first),
-          onMove: () => _moveDue(late.first),
+      // 1. The hero (D176): on him up to the wedding, the verdict, the
+      // budget; its tap opens «كيف حسبناها؟».
+      if (!firstSteps || summary.hasAnyData)
+        moneySummaryHero(
+          context,
+          summary,
+          hidden: provider.amountsHidden,
+          onTap: summary.coverage == null
+              ? null
+              : () => _showHowCounted(summary),
+          onSources: owner && manage ? onSources : null,
         ),
-        const SizedBox(height: AarastV3Space.x3),
-      ],
-      // 2. What is on the owner, and whether the money covers it in time.
-      _ShareHero(
-        summary: summary,
-        onHowCounted: () => _showHowCounted(summary),
-        // «من وين» is a tab once a source exists; before, its own page.
-        onSources: summary.funding == null
-            ? () => context.push(AppRouter.moneyFunding(widget.weddingPlanId))
-            : () => _openTab(3),
-      ),
       if (_mahrToRecord(context, provider)) ...[
         const SizedBox(height: AarastV3Space.x3),
         _RecordMahrEntry(onTap: _openMahr),
@@ -380,46 +372,54 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
           estimated: estimated,
           sourced: sourced,
           agreed: agreed,
-          onItems: () => _openTab(1),
+          onItems: () => _openTab(_itemsTabIndex),
           onSources: () =>
               context.push(AppRouter.moneyFunding(widget.weddingPlanId)),
           onAgreement: () =>
               context.push(AppRouter.moneyCostCreate(widget.weddingPlanId)),
         ),
       ],
-      // 4. The wedding's coming dues; loans are not wedding dues.
-      if (coming.isNotEmpty) ...[
-        const SizedBox(height: AarastV3Space.x5),
-        _ComingDues(
-          lines: coming.take(3).toList(),
-          currency: currency,
-          onAll: () => _openTab(2),
-          onOpen: (line) => manage ? _payDue(line) : _openDue(line),
+      // 2. «ادفع قريبًا»: the next three dates, the overdue first as the
+      // row's state (J7: the verdict and these in the first screen).
+      if (soon.isNotEmpty) ...[
+        const SizedBox(height: AarastV3Space.x3),
+        JourneySectionTitle(
+          owner
+              ? context.text.moneyPaySoon(context.gender)
+              : context.text.moneyPaySoonPlain,
+          key: const ValueKey('money-pay-soon'),
+          action: context.text.moneyAllPayments,
+          onAction: () => _openTab(_paymentsTabIndex),
         ),
-      ],
-      // 5. What needs the owner, apart from paying.
-      // While the first steps show, «قدّر تكلفة البنود» is one of them; the
-      // same ask is not said again here.
-      if (manage &&
-          [
-            for (final item in _attention(summary))
-              if (!(firstSteps && item.key == 'no-estimate')) item,
-          ].isNotEmpty) ...[
-        const SizedBox(height: AarastV3Space.x5),
-        _NeedsAttention(
-          items: [
-            for (final item in _attention(summary))
-              if (!(firstSteps && item.key == 'no-estimate')) item,
+        _MoneyLines(
+          key: const ValueKey('money-coming-dues'),
+          children: [
+            for (final line in soon)
+              _DueRow(
+                line: line,
+                currency: currency,
+                onTap: () => manage ? _payDue(line) : _openDue(line),
+              ),
           ],
         ),
       ],
-      // 6. The whole picture.
-      const SizedBox(height: AarastV3Space.x5),
-      _WholePicture(
+      // 3. One line for each thing that is true (EXPERIENCE §3.1 item 4).
+      const SizedBox(height: AarastV3Space.x4),
+      _SummaryLines(
         summary: summary,
-        onPayments: () => _openTab(2),
-        onSources: summary.funding == null ? null : () => _openTab(3),
-        onItems: () => _openTab(1),
+        canManage: manage,
+        onSources: summary.funding == null && !(owner && manage)
+            ? null
+            : onSources,
+        onPayments: () => _openTab(_paymentsTabIndex),
+        onItems: () => _openTab(_itemsTabIndex),
+        onBudget: () =>
+            context.push(AppRouter.moneyBudget(widget.weddingPlanId)),
+        onHowCounted: () => _showHowCounted(summary),
+        onDue: _openDue,
+        onCost: (costId) => context.push(
+          AppRouter.moneyCostDetails(widget.weddingPlanId, costId),
+        ),
       ),
     ];
   }
@@ -460,119 +460,6 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
       context: context,
       builder: (_) => _HowWeCountedSheet(summary: summary, coverage: coverage),
     );
-  }
-
-  /// D102 «يحتاج انتباهك»: what is waiting for the owner besides paying,
-  /// each with where it is settled.
-  List<
-    ({
-      String key,
-      IconData icon,
-      Color color,
-      Color soft,
-      String title,
-      String sub,
-      VoidCallback? onTap,
-    })
-  >
-  _attention(MoneySummary summary) {
-    final currency = summary.currency;
-    String money(Object? value) => _figure(context, value, currency);
-    final expected = summary.expected;
-    final coverage = summary.coverage;
-    return [
-      for (final pledge
-          in coverage?.pledgesIgnored ?? const <MoneyCoveragePledge>[])
-        if (pledge.leftOut == MoneyPledgeLeftOut.late)
-          (
-            key: 'pledge-${pledge.id}',
-            icon: LucideIcons.hourglass,
-            color: AarastV3Color.lilac,
-            soft: AarastV3Color.lilacSoft,
-            title: 'موعود ${pledge.sourceName} تأخر',
-            sub: factsLine([
-              if (pledge.expectedAt case final day?)
-                'كان موعده ${_dayWords(day)}',
-              '${money(pledge.amount)} · وصل؟',
-            ]),
-            onTap: () => _openTab(3),
-          ),
-      if (expected?.budgetLeft case final left?)
-        if (moneyValue(left) < 0)
-          (
-            key: 'over-budget',
-            icon: LucideIcons.alertTriangle,
-            color: AarastV3Color.danger,
-            soft: AarastV3Color.dangerSoft,
-            title: 'تكلفة العرس المتوقعة فوق الميزانية',
-            sub: 'بـ ${money(-moneyValue(left))}، من الاتفاقات والتقديرات',
-            onTap: () => _openTab(1),
-          ),
-      // Keyed by place: two warnings can name one item.
-      for (final (index, exceeded) in summary.exceededCategories.indexed)
-        (
-          key: 'item-over-$index',
-          icon: LucideIcons.alertTriangle,
-          color: AarastV3Color.danger,
-          soft: AarastV3Color.dangerSoft,
-          title: 'بند «${exceeded.name}» فوق المخصص له',
-          sub: exceeded.overrun == null
-              ? 'من المتوقع له'
-              : 'بـ ${money(exceeded.overrun)}',
-          onTap: () => _openTab(1),
-        ),
-      for (final line in summary.obligations)
-        if (line.kind == MoneyObligationKind.undated && line.ownerMoney)
-          (
-            key: 'undated-${line.id}',
-            icon: LucideIcons.calendarX,
-            color: AarastV3Color.amber,
-            soft: AarastV3Color.amberSoft,
-            title: '${line.title}: ${money(line.amount)} بدون موعد',
-            sub: context.say('حدد له موعدًا', 'حددي له موعدًا'),
-            onTap: () => _openDue(line),
-          ),
-      // RA-BE-138 (Q-34 (ب)): the provider declined or cancelled; the
-      // agreement stays and its page deletes or cancels it.
-      for (final item in summary.bookingFellThrough)
-        (
-          key: 'fell-through-${item.weddingCostId}',
-          icon: LucideIcons.calendarOff,
-          color: AarastV3Color.danger,
-          soft: AarastV3Color.dangerSoft,
-          title: 'أُلغي حجز «${item.title}» وبنده باقٍ',
-          sub:
-              '${money(item.amount)} في «اتفقت على» · ${context.say('احذف البند؟', 'احذفي البند؟')}',
-          onTap: () => context.push(
-            AppRouter.moneyCostDetails(
-              widget.weddingPlanId,
-              item.weddingCostId,
-            ),
-          ),
-        ),
-      if (summary.budget.total == null)
-        (
-          key: 'no-budget',
-          icon: LucideIcons.wallet,
-          color: context.accent.primary,
-          soft: context.accent.primarySoft,
-          title: context.say('لم تحدد ميزانية', 'لم تحددي ميزانية'),
-          sub: 'نقارن بها التكلفة المتوقعة',
-          onTap: () =>
-              context.push(AppRouter.moneyBudget(widget.weddingPlanId)),
-        ),
-      if ((expected?.wedding.unknownCount ?? 0) > 0 && summary.costs.count > 0)
-        (
-          key: 'no-estimate',
-          icon: LucideIcons.tag,
-          color: AarastV3Color.amber,
-          soft: AarastV3Color.amberSoft,
-          title:
-              '${arabicCount(expected!.wedding.unknownCount, one: 'بند واحد', two: 'بندان', few: 'بنود', many: 'بندًا')} بدون تقدير',
-          sub: 'فالتكلفة المسجّلة ليست نهائية',
-          onTap: () => _openTab(1),
-        ),
-    ];
   }
 
   /// Why the money is read-only here, and who can open it.
@@ -635,6 +522,8 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
   bool _mahrToRecord(BuildContext context, FinanceProvider provider) {
     if (!provider.hasLoadedMoney ||
         provider.summary.mahr != null ||
+        // B5: recorded without a connection, it waits to be sent.
+        provider.mahrWaitsOnPhone(widget.weddingPlanId) ||
         !provider.canManageMoney ||
         !context.journeyProfile.readerIsOwner ||
         FinanceLocalDataSource.isLocalGuestPlanId(widget.weddingPlanId)) {
@@ -655,67 +544,6 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
     if (summary?.planId != widget.weddingPlanId) return null;
     final date = summary?.weddingDate;
     return date == null ? null : DateUtils.dateOnly(date);
-  }
-
-  /// A date and its agreement, read by id when they are not loaded yet.
-  Future<(PaymentSchedule, WeddingCost)?> _dateOf(MoneyObligation line) async {
-    final costId = line.weddingCostId;
-    if (costId == null) return null;
-    final provider = context.read<FinanceProvider>();
-    if (provider.scheduleById(line.id) == null) {
-      await provider.loadCostDetails(costId);
-    }
-    final schedule = provider.scheduleById(line.id);
-    final cost = provider.costById(costId);
-    if (schedule == null || cost == null) {
-      if (mounted) {
-        AarastToast.showError(
-          context,
-          provider.loadErrorMessage ?? 'لم نتمكن من تحميل هذا الموعد',
-        );
-      }
-      return null;
-    }
-    return (schedule, cost);
-  }
-
-  /// D106 «اتفقتوا على موعد ثاني؟».
-  Future<void> _moveDue(MoneyObligation line) async {
-    if (line.kind != MoneyObligationKind.due || line.dueDate == null) {
-      _openDue(line);
-      return;
-    }
-    final date = await _dateOf(line);
-    if (date == null || !mounted) return;
-    final (schedule, cost) = date;
-    final provider = context.read<FinanceProvider>();
-    final moved = await showJourneySheet<bool>(
-      context: context,
-      builder: (_) => MoveDueDateSheet(
-        title: line.title,
-        dueDate: line.dueDate!,
-        firstDue: line.rescheduledFrom,
-        party: cost.partyLabel,
-        weddingDate: _weddingDay(context),
-        onSave: (day) async {
-          final ok = await provider.moveSchedule(
-            schedule: schedule,
-            cost: cost,
-            dueDate: day,
-          );
-          if (!ok && mounted) {
-            AarastToast.showError(
-              context,
-              provider.errorMessage ?? 'لم يُحفظ الموعد',
-            );
-          }
-          return ok;
-        },
-      ),
-    );
-    if (moved == true && mounted) {
-      AarastToast.showSuccess(context, provider.savedMessage('تغيّر الموعد'));
-    }
   }
 
   /// The plan's name for a shared summary; a generic one for a guest.
@@ -764,7 +592,7 @@ class _MoneyOverviewScreenState extends State<MoneyOverviewScreen> {
         finance.loadedPlanId != widget.weddingPlanId) {
       return;
     }
-    _opening = _isEmpty(finance) ? 1 : 0;
+    _opening = _isEmpty(finance) ? _itemsTabIndex : _summaryTabIndex;
   }
 }
 

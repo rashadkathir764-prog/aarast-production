@@ -11,7 +11,11 @@ export interface LockedWeddingPlanRow {
   id: string;
 }
 
-/** One of the plan's events (D65) as other contexts read it (D83: guests). */
+/**
+ * One of the plan's events (D65) as other contexts read it (D83: guests).
+ * D181: its `mapUrl` is the link its guests receive: the place picked on the
+ * map when there is one, else the link pasted for it.
+ */
 export type ReadablePlanEvent = Pick<
   PlanEvent,
   | 'id'

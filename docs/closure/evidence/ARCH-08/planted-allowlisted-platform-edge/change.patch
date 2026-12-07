@@ -1,0 +1,12 @@
+diff --git a/backend/src/platform/health/readiness.service.ts b/backend/src/platform/health/readiness.service.ts
+index 2005fa11..dbba8f9c 100644
+--- a/backend/src/platform/health/readiness.service.ts
++++ b/backend/src/platform/health/readiness.service.ts
+@@ -14,4 +14,7 @@ import {
+   type OtpCapacityReadinessPort,
+ } from './otp-capacity-readiness.port';
++// ARCH-08 planted fault: an edge listed in TRANSITIONAL_PLATFORM_BUSINESS_DEBT (ports-scan.cjs:34).
++import { MediaStorageService } from '../../media/media-storage.service';
++export const plantedAllowlistedPlatformEdge = MediaStorageService;
+
+ export type DependencyState = 'up' | 'down' | 'disabled';

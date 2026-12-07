@@ -1,0 +1,417 @@
+base=294dcc5ed (= 491a05cc1^) tests-from=491a05cc1
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/guest-rsvp.test.ts
+✖ the owner gets the guest's link and a WhatsApp text; only the hash is kept, and nothing is sent yet (6.0827ms)
+✖ D116: the link is the same on every send; replacing it is what retires the old one (0.8261ms)
+✖ D116: the last random link sent before stable links keeps opening until the link is replaced (0.4761ms)
+✖ D116: the stable link is the guest's and its version's alone (0.1355ms)
+✖ D116: a send counts only once the person says it was sent (0.3614ms)
+✖ D116: only whoever may send to the guest settles their send (0.5827ms)
+✖ D116: an occasion added after the invitation is what the guest is told next, alone (1.003ms)
+✖ D116: a changed occasion is told to the guests who hold the old one, and a confirmation before it asks again (0.3303ms)
+✖ D116: an invitation of its own for one occasion names that occasion, within the wedding (0.6823ms)
+✖ D116: the page drawn in a browser marks the link opened, once; the head a crawler reads does not (0.5793ms)
+✔ a contributor sends links only for the guests they added (0.6579ms)
+✖ the guest confirms with companions; the list updates and the owner is told (0.3008ms)
+✔ bad tokens, too many companions and archived plans are refused (0.4543ms)
+✖ the guest reads the events they are invited to and answers each one on its own (0.2849ms)
+✖ a reply to an event taken out of the invitation is a conflict the page can reload from (0.6199ms)
+✖ the owner is told once per change of reply, never for the same reply again (0.2355ms)
+✔ the card of an archived plan still reads; only writing it is refused (0.2775ms)
+✖ the card is saved once per plan, read by the guest, and spoken in the message (0.5365ms)
+✖ the bride's card speaks to women, and a map link must be HTTPS (0.227ms)
+✖ D116: the card says what its picture is, a photo drawn in or a ready card shown whole (0.1989ms)
+✔ the card photo is the owner's verified upload, consumed by the card and released when replaced (0.2968ms)
+✔ the link origin must be HTTPS (0.1276ms)
+✖ the invitation link comes before every map link in the message (0.4199ms)
+✖ D116: a text too long for WhatsApp drops its map links, and says they are behind the link (0.3962ms)
+✖ the guest page and the crawler read the card photo through the link, never the bucket address (0.3035ms)
+✔ the owner's card carries a signed read of its photo (0.1867ms)
+✔ a photo that cannot be signed leaves the card readable and its save answered (0.1385ms)
+✖ a photo that cannot be signed is not offered to the guest's page or to the link's preview (0.2445ms)
+✖ a reminder to a guest who confirmed says the occasion and keeps the link, without asking for an answer (0.2562ms)
+✖ a crawler gets this invitation's head; an unknown, replaced or archived link gets none (1.4015ms)
+✔ the head escapes what the hosts typed and names the image only when there is one (0.192ms)
+✖ the head route answers 204 for a dead link and HTML for a live one; the photo route redirects, uncached (0.5444ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 8
+ℹ fail 24
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1846.9445
+
+✖ failing tests:
+
+test at test\guest-rsvp.test.ts:246:22
+✖ the owner gets the guest's link and a WhatsApp text; only the hash is kept, and nothing is sent yet (6.0827ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + null
+  - 'cc1af6f629c5a45f68238f43067c5e1429dbad6db50458b90274067a2602329e'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:297:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'cc1af6f629c5a45f68238f43067c5e1429dbad6db50458b90274067a2602329e',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:267:22
+✖ D116: the link is the same on every send; replacing it is what retires the old one (0.8261ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'https://3-121-198-183.sslip.io/rsvp/K-81KH6iO7K0HMtuP97Pby-jx3VfqHbGqTnSfYx28cI'
+  - 'https://3-121-198-183.sslip.io/rsvp/Rs_sjs13lr1bgGmCM4sFi_0jp6r6KMRBZ8D90WWMKuA'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:318:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'https://3-121-198-183.sslip.io/rsvp/K-81KH6iO7K0HMtuP97Pby-jx3VfqHbGqTnSfYx28cI',
+    expected: 'https://3-121-198-183.sslip.io/rsvp/Rs_sjs13lr1bgGmCM4sFi_0jp6r6KMRBZ8D90WWMKuA',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:280:22
+✖ D116: the last random link sent before stable links keeps opening until the link is replaced (0.4761ms)
+  NotFoundException: This invitation link is not valid
+      at GuestRsvpService.linkNotFound (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:841:12)
+      at isolationLevel (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:380:32) {
+    response: { statusCode: 404, code: 'RSVP_LINK_NOT_FOUND', message: 'This invitation link is not valid' },
+    status: 404,
+    options: {}
+  }
+
+test at test\guest-rsvp.test.ts:292:22
+✖ D116: the stable link is the guest's and its version's alone (0.1355ms)
+  TypeError [Error]: (0 , guest_rsvp_service_1.rsvpLinkToken) is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:347:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\guest-rsvp.test.ts:302:22
+✖ D116: a send counts only once the person says it was sent (0.3614ms)
+  TypeError [Error]: rsvp.settleInvitationSend is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:367:30)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\guest-rsvp.test.ts:318:22
+✖ D116: only whoever may send to the guest settles their send (0.5827ms)
+  TypeError [Error]: service(...).settleInvitationSend is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:388:17)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\guest-rsvp.test.ts:324:22
+✖ D116: an occasion added after the invitation is what the guest is told next, alone (1.003ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - [
+  -   {
+  -     planEventId: 'event-wedding',
+  -     version: 1
+  -   }
+  - ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:402:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [ { planEventId: 'event-wedding', version: 1 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:347:22
+✖ D116: a changed occasion is told to the guests who hold the old one, and a confirmation before it asks again (0.3303ms)
+  TypeError [Error]: rsvp.settleInvitationSend is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:426:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\guest-rsvp.test.ts:374:22
+✖ D116: an invitation of its own for one occasion names that occasion, within the wedding (0.6823ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'INVITATION'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:461:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'INVITATION',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:387:22
+✖ D116: the page drawn in a browser marks the link opened, once; the head a crawler reads does not (0.5793ms)
+  NotFoundException: This invitation link is not valid
+      at GuestRsvpService.linkNotFound (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:841:12)
+      at isolationLevel (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:380:32) {
+    response: { statusCode: 404, code: 'RSVP_LINK_NOT_FOUND', message: 'This invitation link is not valid' },
+    status: 404,
+    options: {}
+  }
+
+test at test\guest-rsvp.test.ts:407:22
+✖ the guest confirms with companions; the list updates and the owner is told (0.3008ms)
+  NotFoundException: This invitation link is not valid
+      at GuestRsvpService.linkNotFound (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:841:12)
+      at isolationLevel (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:380:32) {
+    response: { statusCode: 404, code: 'RSVP_LINK_NOT_FOUND', message: 'This invitation link is not valid' },
+    status: 404,
+    options: {}
+  }
+
+test at test\guest-rsvp.test.ts:446:22
+✖ the guest reads the events they are invited to and answers each one on its own (0.2849ms)
+  NotFoundException: This invitation link is not valid
+      at GuestRsvpService.linkNotFound (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:841:12)
+      at isolationLevel (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:380:32) {
+    response: { statusCode: 404, code: 'RSVP_LINK_NOT_FOUND', message: 'This invitation link is not valid' },
+    status: 404,
+    options: {}
+  }
+
+test at test\guest-rsvp.test.ts:478:22
+✖ a reply to an event taken out of the invitation is a conflict the page can reload from (0.6199ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  404 !== 409
+
+      at Object.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:606:12)
+      at expectedException (node:assert:578:17)
+      at expectsError (node:assert:703:21)
+      at strict.rejects (node:assert:769:3)
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:605:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:492:22
+✖ the owner is told once per change of reply, never for the same reply again (0.2355ms)
+  NotFoundException: This invitation link is not valid
+      at GuestRsvpService.linkNotFound (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:841:12)
+      at C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:580:30 {
+    response: { statusCode: 404, code: 'RSVP_LINK_NOT_FOUND', message: 'This invitation link is not valid' },
+    status: 404,
+    options: {}
+  }
+
+test at test\guest-rsvp.test.ts:519:22
+✖ the card is saved once per plan, read by the guest, and spoken in the message (0.5365ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      address: null,
+      freeText: null,
+      hostLine: null,
+      mapUrl: null,
+  -   photoKind: 'PHOTO',
+      photoReadUrl: null,
+      photoUrl: null,
+      updatedAt: null,
+      weddingPlanId: 'plan-1'
+    }
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:662:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { weddingPlanId: 'plan-1', hostLine: null, freeText: null, photoUrl: null, mapUrl: null, address: null, photoReadUrl: null, updatedAt: null },
+    expected: { weddingPlanId: 'plan-1', hostLine: null, freeText: null, photoUrl: null, photoKind: 'PHOTO', photoReadUrl: null, mapUrl: null, address: null, updatedAt: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:572:22
+✖ the bride's card speaks to women, and a map link must be HTTPS (0.227ms)
+  NotFoundException: This invitation link is not valid
+      at GuestRsvpService.linkNotFound (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:841:12)
+      at isolationLevel (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:380:32) {
+    response: { statusCode: 404, code: 'RSVP_LINK_NOT_FOUND', message: 'This invitation link is not valid' },
+    status: 404,
+    options: {}
+  }
+
+test at test\guest-rsvp.test.ts:581:22
+✖ D116: the card says what its picture is, a photo drawn in or a ready card shown whole (0.1989ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'CARD'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:737:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'CARD',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:626:22
+✖ the invitation link comes before every map link in the message (0.4199ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      'https://3-121-198-183.sslip.io/rsvp/_BTALIVJuwFiBK0FPbbcEFbPmozh2sg_cCkuO7YH5aM',
+      'https://maps.app.goo.gl/abc',
+  -   'https://maps.app.goo.gl/lunch'
+    ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:797:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'https://3-121-198-183.sslip.io/rsvp/_BTALIVJuwFiBK0FPbbcEFbPmozh2sg_cCkuO7YH5aM', 'https://maps.app.goo.gl/abc' ],
+    expected: [ 'https://3-121-198-183.sslip.io/rsvp/_BTALIVJuwFiBK0FPbbcEFbPmozh2sg_cCkuO7YH5aM', 'https://maps.app.goo.gl/abc', 'https://maps.app.goo.gl/lunch' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:643:22
+✖ D116: a text too long for WhatsApp drops its map links, and says they are behind the link (0.3962ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ومواقع الخريطة في الرابط\./. Input:
+
+  'أهلًا ياسر 🌸\n' +
+    'يسعدنا دعوتك لحضور عرس رضوان.\n' +
+    'نرجو تأكيد حضورك من الرابط:\n' +
+    'https://x/rsvp/t'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:826:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'أهلًا ياسر 🌸\nيسعدنا دعوتك لحضور عرس رضوان.\nنرجو تأكيد حضورك من الرابط:\nhttps://x/rsvp/t',
+    expected: /ومواقع الخريطة في الرابط\./,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:665:22
+✖ the guest page and the crawler read the card photo through the link, never the bucket address (0.3035ms)
+  NotFoundException: This invitation link is not valid
+      at GuestRsvpService.linkNotFound (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:841:12)
+      at isolationLevel (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:380:32) {
+    response: { statusCode: 404, code: 'RSVP_LINK_NOT_FOUND', message: 'This invitation link is not valid' },
+    status: 404,
+    options: {}
+  }
+
+test at test\guest-rsvp.test.ts:711:22
+✖ a photo that cannot be signed is not offered to the guest's page or to the link's preview (0.2445ms)
+  NotFoundException: This invitation link is not valid
+      at GuestRsvpService.linkNotFound (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:841:12)
+      at isolationLevel (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:380:32) {
+    response: { statusCode: 404, code: 'RSVP_LINK_NOT_FOUND', message: 'This invitation link is not valid' },
+    status: 404,
+    options: {}
+  }
+
+test at test\guest-rsvp.test.ts:727:22
+✖ a reminder to a guest who confirmed says the occasion and keeps the link, without asking for an answer (0.2562ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'أهلًا مراد 🌸\n' +
+  +   'يسعدنا دعوتك لحضور عرس أحمد.\n' +
+  +   'نرجو تأكيد حضورك من الرابط:\n' +
+  +   'https://x/rsvp/t'
+  - 'أهلًا مراد\n' +
+  -   'نذكرك بعرس أحمد.\n' +
+  -   'ننتظرك. ولو تغيّر شي، هذا رابطك:\n' +
+  -   'https://x/rsvp/t\n' +
+  -   '\n' +
+  -   'الموعد: 18/2/2027'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:940:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'أهلًا مراد 🌸\nيسعدنا دعوتك لحضور عرس أحمد.\nنرجو تأكيد حضورك من الرابط:\nhttps://x/rsvp/t',
+    expected: 'أهلًا مراد\nنذكرك بعرس أحمد.\nننتظرك. ولو تغيّر شي، هذا رابطك:\nhttps://x/rsvp/t\n\nالموعد: 18/2/2027',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:754:22
+✖ a crawler gets this invitation's head; an unknown, replaced or archived link gets none (1.4015ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    ok(preview)
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:963:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:814:22
+✖ the head route answers 204 for a dead link and HTML for a live one; the photo route redirects, uncached (0.5444ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  204 !== 200
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:1037:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 204,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+rc=1

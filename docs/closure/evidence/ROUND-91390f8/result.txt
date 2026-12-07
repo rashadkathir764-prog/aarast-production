@@ -1,0 +1,11 @@
+== with the planted fault (change.patch applied), 2026-11-30, base 05b3ca83c
+✖ Meta WhatsApp mode consumes the durable quota before delivering a code (47.9023ms)
+ℹ tests 27
+ℹ pass 26
+ℹ fail 1
+exit=1
+== after git checkout of auth.service.ts (the fault removed)
+ℹ tests 27
+ℹ pass 27
+ℹ fail 0
+exit=0

@@ -1,0 +1,12 @@
+== aws ec2 describe-instances --region eu-central-1 --query Reservations[].Instances[].InstanceType --output json
+aws: [ERROR]: Your session has expired. Please reauthenticate using 'aws login'.
+exit 255
+== aws sns list-topics --region eu-central-1 --output json
+aws: [ERROR]: Your session has expired. Please reauthenticate using 'aws login'.
+exit 255
+== aws s3 ls
+aws: [ERROR]: Your session has expired. Please reauthenticate using 'aws login'.
+exit 255
+
+# Not worked around. Instance type, SNS subscriptions and the backup list in S3:
+# not verified.

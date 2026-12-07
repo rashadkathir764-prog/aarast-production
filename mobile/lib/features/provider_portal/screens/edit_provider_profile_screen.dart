@@ -11,6 +11,10 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/aarast_form_draft_binding.dart';
 import '../../../core/forms/aarast_form_draft_store.dart';
 import '../../../core/forms/aarast_form_success.dart';
+import '../../../core/l10n/aarast_text.dart';
+import '../../../core/maps/map_pin.dart';
+import '../../../core/maps/map_pin_field.dart';
+import '../../../core/maps/map_tiles.dart';
 import '../../../core/phone/phone_number_utils.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/theme/app_theme.dart';
@@ -35,7 +39,12 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
   final _businessNameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _addressController = TextEditingController();
   String? _cityId;
+
+  /// D181: his place on the map, as the server holds it until he moves or
+  /// removes it.
+  MapPin? _pin;
   bool _didPopulate = false;
   AarastFormDraftBinding? _draft;
 
@@ -59,6 +68,7 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
     _businessNameController.dispose();
     _phoneController.dispose();
     _descriptionController.dispose();
+    _addressController.dispose();
     super.dispose();
   }
 
@@ -185,6 +195,30 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
                   ),
                   if (profile.pendingChange?.cityId != null)
                     _UnderReviewLine(live: profile.city?.nameAr),
+                  const SizedBox(height: AarastV3Field.gap),
+                  // D181: his place, typed and on the map; both change at
+                  // once for the customers (RA-BE-152 holds neither).
+                  JourneyTextField(
+                    key: const ValueKey('provider-profile-address'),
+                    controller: _addressController,
+                    label: aarastText.providerAddressLabel,
+                    hint: aarastText.providerAddressHint,
+                    icon: LucideIcons.navigation,
+                    textInputAction: TextInputAction.done,
+                    maxLength: providerAddressMax,
+                  ),
+                  if (AarastMapTiles.isOn) ...[
+                    const SizedBox(height: AarastV3Space.x2),
+                    MapPinField(
+                      pin: _pin,
+                      helper: aarastText.providerPinHelper,
+                      enabled: !dashboard.isSubmitting,
+                      onChanged: (pin) {
+                        setState(() => _pin = pin);
+                        _draft?.changed();
+                      },
+                    ),
+                  ],
                   const SizedBox(height: AarastV3Space.x2),
                   AarastDisclosureCard(
                     title: 'نبذة النشاط',
@@ -238,6 +272,8 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
         profile.phone ??
         '';
     _descriptionController.text = profile.description ?? '';
+    _addressController.text = profile.address ?? '';
+    _pin = profile.pin;
     _cityId = waiting?.cityId ?? profile.cityId;
     _didPopulate = true;
   }
@@ -258,11 +294,22 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
         'businessName': _businessNameController,
         'phone': _phoneController,
         'description': _descriptionController,
+        'address': _addressController,
       },
-      readExtras: () => {'cityId': _cityId},
+      readExtras: () => {
+        'cityId': _cityId,
+        // D181: the pin he moved and did not save yet, or none.
+        'pinLatitude': _pin?.latitudeText,
+        'pinLongitude': _pin?.longitudeText,
+      },
       restoreExtras: (data) {
         if (!mounted) return;
-        setState(() => _cityId = data['cityId']?.toString());
+        setState(() {
+          _cityId = data['cityId']?.toString();
+          if (data.containsKey('pinLatitude')) {
+            _pin = MapPin.tryFrom(data['pinLatitude'], data['pinLongitude']);
+          }
+        });
       },
       onStatusChanged: () {
         if (mounted) setState(() {});
@@ -285,6 +332,9 @@ class _EditProviderProfileScreenState extends State<EditProviderProfileScreen> {
       phone: _phoneController.text,
       cityId: _cityId!,
       description: _descriptionController.text,
+      address: _addressController.text,
+      updatesPin: true,
+      pin: _pin,
     );
 
     if (!mounted) return;

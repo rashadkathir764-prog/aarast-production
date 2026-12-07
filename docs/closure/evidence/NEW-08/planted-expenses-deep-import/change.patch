@@ -1,0 +1,9 @@
+diff --git a/backend/src/expenses/planted-retired-root-import.ts b/backend/src/expenses/planted-retired-root-import.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/expenses/planted-retired-root-import.ts
+@@ -0,0 +1,4 @@
++// NEW-08 planted fault: a new file in the retired finance root src/expenses imports planning's persistence layer.
++import { listPlanEventRows } from '../modules/planning/infrastructure/plan-events.repository';
++
++export const plantedRetiredFinanceRootImport = listPlanEventRows;

@@ -374,7 +374,8 @@ class _SharingScreenState extends State<SharingScreen>
     final header = JourneySubHeader(
       title: 'المشاركون',
       subtitle: ready && pending.isNotEmpty
-          ? 'من معك، ومن لم ينضم بعد'
+          // Bound, or «بعد» falls alone on a narrow phone.
+          ? 'من معك، ومن لم ينضم بعد'
           : 'من يساعدك في عرسك',
       onBack: () =>
           context.canPop() ? context.pop() : context.go(AppRouter.more),
@@ -605,7 +606,7 @@ class _SharingScreenState extends State<SharingScreen>
             // start again (`reissueInvite`); «من يوم الدعوة» was untrue.
             ? 'الرابط يعمل 7 أيام من آخر إرسال. '
                   '${context.say('حين ترسل', 'حين ترسلين')} له رابطًا جديدًا، '
-                  'يتوقف القديم.'
+                  'يتوقف القديم.'
             : participantReadingNote(context),
       ),
       JourneySectionTitle(
@@ -938,14 +939,7 @@ String _deliveryLine(PlanInvite invite, JourneyProfile profile) {
 
 String _dayWord(DateTime? at) {
   if (at == null) return 'على واتساب';
-  final local = at.toLocal();
-  final now = appNow();
-  final day = DateTime(local.year, local.month, local.day);
-  final today = DateTime(now.year, now.month, now.day);
-  final days = today.difference(day).inDays;
-  if (days <= 0) return 'اليوم';
-  if (days == 1) return 'أمس';
-  return formatArabicDayMonth(local);
+  return arabicWhenDay(at, appNow());
 }
 
 /// J2-13: the state word of an invite that is no longer waiting; null for

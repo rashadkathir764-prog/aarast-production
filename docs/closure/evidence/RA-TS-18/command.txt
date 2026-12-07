@@ -1,0 +1,8 @@
+Date 2026-11-30, code 05b3ca83c, from backend/.
+
+1. node --test -r ts-node/register test/smoke-isolation.test.ts -> result.txt: tests 14, pass 14, fail 0.
+2. npm run -s smoke:assistant (isolated database; it uses availablePortForLater, backend/scripts/smoke/run-isolated-smoke.js:305)
+   -> result-smoke.txt (the end lines of the real output): Overall Result PASS, Checks 46 passed, 0 failed.
+Not done: a planted fault. The original collision happened only when an outgoing connection was given the stand-in's port
+in the minutes between reserving it and listening; it cannot be produced on demand. No test reads the port range (grep of
+backend/test/smoke-isolation.test.ts finds no mention of availablePortForLater, 20000 or 30000), and the fix commit dde773d2 added none.

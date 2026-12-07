@@ -5,6 +5,9 @@ import type {
   GuestStatus,
   Prisma,
 } from '@prisma/client';
+import type { OccasionCounts, OccasionVersion } from '../domain/guest-invitations';
+
+export type { OccasionCounts, OccasionVersion };
 
 export const GUESTS_PORT = Symbol('GUESTS_PORT');
 
@@ -29,6 +32,11 @@ export interface PlanGuestCounters {
   total: number;
   confirmed: number;
   pending: number;
+  /**
+   * D116: of `pending`, the guests an invitation reached (a send said
+   * sent). The rest are «بلا دعوة»; the home said «لم يردّوا» of them too.
+   */
+  awaitingReply: number;
   declined: number;
   incomplete: number;
 }
@@ -50,6 +58,17 @@ export interface GuestsPort {
     client: Prisma.TransactionClient,
     weddingPlanId: string,
   ): Promise<ReadableGuest[]>;
+  /**
+   * D116, NEW-969: the plan's guests where they stand with [wedding] (its
+   * row and version), counted as the guests tab counts that occasion: who
+   * confirmed, declined, waits, holds an older day, or was never told. Only
+   * counts: no guest, phone or send reaches the caller.
+   */
+  countWeddingGuests(
+    client: Prisma.TransactionClient,
+    weddingPlanId: string,
+    wedding: OccasionVersion,
+  ): Promise<OccasionCounts>;
   /** RA-BE-176: the plan's guests among these ids, by name (the history names them live). */
   listGuestNames(
     client: Prisma.TransactionClient,

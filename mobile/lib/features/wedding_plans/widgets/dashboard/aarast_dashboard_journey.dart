@@ -111,6 +111,7 @@ class _JourneyHomeHeader extends StatelessWidget {
                 child: JourneyAvatar(
                   letter: name.isEmpty ? '' : name.characters.first,
                   color: context.accent.primarySoft,
+                  letterColor: context.accent.primary,
                   size: AarastV3Size.mark,
                 ),
               ),
@@ -210,9 +211,10 @@ class _JourneyHomeHero extends StatelessWidget {
       semanticLabel: semanticLabel,
       onTap: onTap,
       // Critique ر4: the five bars had no names. The moment's tag opens
-      // them, with what moves the plan from one to the next. Within the
-      // hero's share for its tag, a long moment («أسبوع العرس») wraps rather
-      // than leave the pill.
+      // them, with what moves the plan from one to the next. D164: it sits
+      // in the bars' row at every width and text size, the bars taking the
+      // rest; a long moment («أسبوع العرس») wraps rather than leave the pill.
+      tagPlacement: JourneyHeroTagPlacement.footer,
       tag: JourneyHeroTag(
         key: const ValueKey('aarast-dashboard-moment-tag'),
         label: _homeMoments[moment],
@@ -287,7 +289,8 @@ class DashboardAfterWedding {
   final num loansLeft; // D86: the loans within [left] («مع السلف»).
 }
 
-/// b07's hero: «1.9 مليون باقي عليك», the share paid and «سددت … من …».
+/// b07's hero: «1,900,000 ر.ي ما زال عليك», the share paid and «سددت … من
+/// …».
 /// «تخلص منها في يونيو» is left out: no payoff date is planned anywhere.
 class _AfterWeddingHero extends StatelessWidget {
   const _AfterWeddingHero({
@@ -306,10 +309,11 @@ class _AfterWeddingHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Critique م2: left, paid and the total are read together and add up.
-    final left = sumSafeMoneyParts(debt.left, currencyCode: currency);
-    final paid = sumSafeMoneyParts(debt.paid, currencyCode: currency);
-    final total = sumSafeMoneyParts(debt.total, currencyCode: currency);
+    // Critique م2: left, paid and the total are read together and add up;
+    // each whole (D173).
+    final left = fullMoneyParts(debt.left, currencyCode: currency);
+    final paid = fullMoneyParts(debt.paid, currencyCode: currency);
+    final total = fullMoneyParts(debt.total, currencyCode: currency);
     final share = debt.total <= 0 ? 0.0 : (debt.paid / debt.total).clamp(0, 1);
     final filled = (share * 5).round();
     return AarastPressable(
@@ -340,10 +344,10 @@ class _AfterWeddingHero extends StatelessWidget {
                   LayoutBuilder(
                     builder: (context, row) => Row(
                       children: [
-                        // Under a million the figure is written in full
-                        // («500,000»): at the count's size it pushed the row
-                        // past a narrow phone (RA-MO-138). It keeps to under
-                        // half the row and shrinks to fit.
+                        // The figure is written in full (D173, «2,500,000»):
+                        // at the count's size it pushed the row past a narrow
+                        // phone (RA-MO-138). It keeps to under half the row
+                        // and shrinks to fit.
                         ConstrainedBox(
                           constraints: BoxConstraints(
                             maxWidth: row.maxWidth * 0.45,
@@ -352,7 +356,7 @@ class _AfterWeddingHero extends StatelessWidget {
                             fit: BoxFit.scaleDown,
                             alignment: AlignmentDirectional.centerStart,
                             child: Text(
-                              hidden ? '••••' : left.number,
+                              hidden ? journeyHiddenAmount : left.number,
                               maxLines: 1,
                               style: JourneyType.of(
                                 JourneyType.count,
@@ -368,7 +372,7 @@ class _AfterWeddingHero extends StatelessWidget {
                           child: Text(
                             hidden
                                 ? 'المتبقي عليك'
-                                : '${left.millionUnit ?? left.currency} ما زال عليك${debt.loansLeft > 0 ? ' مع السُّلف' : ''}',
+                                : '${left.currency} ما زال عليك${debt.loansLeft > 0 ? ' مع السُّلف' : ''}',
                             style: JourneyType.of(
                               JourneyType.lead,
                               weight: JourneyType.bold,

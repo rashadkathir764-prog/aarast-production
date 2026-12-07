@@ -128,7 +128,7 @@ export default function App() {
           path="providers/:id"
           element={
             <RequireAdminPermission permission={AdminPermission.PROVIDERS_READ}>
-              <ProviderDetailsPage />
+              <ProviderDetailsPage getCategories={getCategories} />
             </RequireAdminPermission>
           }
         />

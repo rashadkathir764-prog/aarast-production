@@ -1,0 +1,18 @@
+date: 2026-11-30
+checkout branch: phase/audit-remediation-2026-11-29
+checkout HEAD: 70a50a90f
+product code base (main): 05b3ca83c
+diff of backend/ between 05b3ca83c and HEAD (empty means the same code):
+migration folders at 05b3ca83c: 156
+production commit: a3e6fe82d
+migration folders at a3e6fe82d: 153
+migration folders at 05b3ca83c and not at a3e6fe82d:
+backend/prisma/migrations/20261129130000_contribution_history_erasure
+backend/prisma/migrations/20261129140000_shared_member_user_index
+backend/prisma/migrations/20261129150000_task_reminder_time_index
+a3e6fe82d has the CostPayment append-only ledger migration: 1
+a3e6fe82d paid figure column (finance.prisma):118: paidAmount Decimal @default(0) @db.Decimal(14, 2)
+a3e6fe82d money picture sums the ledger (money-picture.ts):73: const netPaidByCost = new Map<string, Prisma.Decimal>();
+a3e6fe82d payment adds to the stored figure (wedding-costs.service.ts):902: const paidAmount = cost.paidAmount.plus(amount);
+database image (the digest production pins): postgres@sha256:16bc17c64a573ef34162af9298258d1aec548232985b33ed7b1eac33ba35c229, PostgreSQL 16.14
+prisma CLI: 6.19.3

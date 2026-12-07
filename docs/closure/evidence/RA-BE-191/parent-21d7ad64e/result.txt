@@ -1,0 +1,144 @@
+base=261f74dfa (= 21d7ad64e^) tests-from=21d7ad64e
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/media-image-variants.test.ts
+✖ an image over 12 megapixels is refused (1106.921ms)
+✖ sharp runs one job at a time (10.0215ms)
+✖ a failed job does not stop the next one (1.3199ms)
+✖ the copies fit 480 and 1080 pixels, WebP, never enlarged (14.9804ms)
+✖ a copy's address is the image's own with its size (0.1271ms)
+✖ a verified cover is kept with its two copies beside it (40.5987ms)
+✖ a cover verified before the copies existed gets them when verified again (7.0455ms)
+✔ a service image has no copies (14.3318ms)
+✖ a deleted cover takes its copies with it (0.3221ms)
+✖ the marketplace sends the copies with the provider (0.5804ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 1
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2234.6147
+
+✖ failing tests:
+
+test at test\media-image-variants.test.ts:19:22
+✖ an image over 12 megapixels is refused (1106.921ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (BadRequestException).
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:32:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test\media-image-variants.test.ts:26:22
+✖ sharp runs one job at a time (10.0215ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'resetPeak')
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:43:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\media-image-variants.test.ts:38:22
+✖ a failed job does not stop the next one (1.3199ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'run')
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:56:29)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\media-image-variants.test.ts:46:22
+✖ the copies fit 480 and 1080 pixels, WebP, never enlarged (14.9804ms)
+  TypeError [Error]: (0 , media_image_sanitizer_1.createImageVariants) is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:65:45)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\media-image-variants.test.ts:58:22
+✖ a copy's address is the image's own with its size (0.1271ms)
+  TypeError [Error]: (0 , media_storage_port_1.imageVariantUrls) is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:79:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\media-image-variants.test.ts:137:22
+✖ a verified cover is kept with its two copies beside it (40.5987ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - '480,1080'
+
+      at C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:185:12
+      at async withBucket (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:152:12)
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:181:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '480,1080',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\media-image-variants.test.ts:160:22
+✖ a cover verified before the copies existed gets them when verified again (7.0455ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - '480,1080'
+
+      at C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:208:12
+      at async withBucket (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:152:12)
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:205:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '480,1080',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\media-image-variants.test.ts:193:22
+✖ a deleted cover takes its copies with it (0.3221ms)
+  TypeError [Error]: (0 , media_storage_port_1.imageVariantKey) is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:242:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\media-image-variants.test.ts:219:22
+✖ the marketplace sends the copies with the provider (0.5804ms)
+  AssertionError [ERR_ASSERTION]: logoThumbUrl
+  + actual - expected
+
+  + undefined
+  - 'https://media.example.test/provider-logo/u1/a-480.webp'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\media-image-variants.test.ts:290:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'https://media.example.test/provider-logo/u1/a-480.webp',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+rc=1

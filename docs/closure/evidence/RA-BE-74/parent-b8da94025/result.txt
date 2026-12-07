@@ -1,0 +1,81 @@
+base=104491984 (= b8da94025^) tests-from=b8da94025
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/guest-rsvp.test.ts
+✔ the owner gets a personal link and a WhatsApp message; only the hash is stored (1.7702ms)
+✔ a new link replaces the old one (1.0657ms)
+✔ a contributor sends links only for the guests they added (0.3397ms)
+✔ the guest confirms with companions; the list updates and the owner is told (0.7632ms)
+✔ bad tokens, too many companions and archived plans are refused (0.4396ms)
+✔ the guest reads the events they are invited to and answers each one on its own (0.9286ms)
+✖ a reply to an event taken out of the invitation is a conflict the page can reload from (3.2051ms)
+✖ the owner is told once per change of reply, never for the same reply again (0.7753ms)
+✖ the card of an archived plan still reads; only writing it is refused (0.4756ms)
+✔ the card is saved once per plan, read by the guest, and spoken in the message (0.5941ms)
+✔ the bride's card speaks to women, and a map link must be HTTPS (0.2769ms)
+✔ the card photo is the owner's verified upload, consumed by the card and released when replaced (0.2442ms)
+✔ the link origin must be HTTPS (0.1175ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 10
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 745.8761
+
+✖ failing tests:
+
+test at test\guest-rsvp.test.ts:261:22
+✖ a reply to an event taken out of the invitation is a conflict the page can reload from (3.2051ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  404 !== 409
+
+      at Object.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:321:12)
+      at expectedException (node:assert:578:17)
+      at expectsError (node:assert:703:21)
+      at strict.rejects (node:assert:769:3)
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:320:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:275:22
+✖ the owner is told once per change of reply, never for the same reply again (0.7753ms)
+  AssertionError [ERR_ASSERTION]: the same reply again tells nothing new
+
+  2 !== 1
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:341:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\guest-rsvp.test.ts:294:22
+✖ the card of an archived plan still reads; only writing it is refused (0.4756ms)
+  ConflictException: Archived wedding plans are read-only
+      at assertWeddingPlanWritable (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\modules\collaboration\public\collaboration-permission.port.ts:125:11)
+      at Object.assertGuestManageableInTransaction (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:149:32)
+      at isolationLevel (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:364:32)
+      at Object.$transaction (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:131:75)
+      at runRetryableTransaction (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\platform\database\serializable-transaction.ts:32:27)
+      at GuestRsvpService.getInvitationCard (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\guests\guest-rsvp.service.ts:361:35)
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\guest-rsvp.test.ts:362:32)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    response: { code: 'PLAN_ARCHIVED_READ_ONLY', message: 'Archived wedding plans are read-only' },
+    status: 409,
+    options: {}
+  }
+rc=1

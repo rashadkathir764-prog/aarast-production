@@ -21,7 +21,7 @@ import '../../../core/utils/name_letter.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../account_contexts/account_contexts_api.dart'
-    show AccountContextController, AccountContextRole;
+    show AccountContext, AccountContextController, AccountContextRole;
 import '../../auth/auth_api.dart' show AuthActionGuard, AuthController;
 import '../../finance/finance_api.dart' show FinanceProvider;
 import '../../sharing/sharing_api.dart' show SharedMember, SharingProvider;
@@ -220,7 +220,8 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                             key: const ValueKey('task-detail-done'),
                             label: 'أنجزتها',
                             icon: LucideIcons.check,
-                            background: AarastV3Color.mint,
+                            // D180 (4): no green button; the plan's colour,
+                            // green stays the done mark's (D187 success).
                             expand: true,
                             large: true,
                             loading: provider.isSubmitting,
@@ -258,9 +259,36 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     );
   }
 
+  /// The selected path when a participant reads this plan; null for its
+  /// owner and for a plan kept on this phone only.
+  AccountContext? _participantReader() {
+    final selected = context
+        .watch<AccountContextController?>()
+        ?.selectedContext;
+    if (selected == null ||
+        selected.weddingPlanId != widget.weddingPlanId ||
+        selected.role == AccountContextRole.owner) {
+      return null;
+    }
+    return selected;
+  }
+
   Widget _details(TaskTimelineProvider provider, WeddingTask task) {
     final late = isTaskLate(task);
-    final mine = task.isMineFor(context.watch<AuthController?>()?.user?.id);
+    final userId = context.watch<AuthController?>()?.user?.id;
+    // NEW-962: a task with no one named is the owner's own, so the owner's
+    // rule ([WeddingTask.isMineFor]) told a partner «أنت» for it. A
+    // participant reads whose a task is from the server, and such a task
+    // names the plan's owner («العريس»، «العروس»).
+    final participant = _participantReader();
+    final mine = participant == null
+        ? task.isMineFor(userId)
+        : task.isParticipantOwnFor(userId);
+    // Mine to no account: no one is named on it.
+    final ownersOwn = participant != null && !mine && task.isMineFor(null);
+    final responsible = ownersOwn
+        ? participant.planOwnerWord
+        : task.responsibleLabel;
     final due = task.dueDate;
     // D11, RA-MO-25: whole days past, today counted in Sana'a.
     final lateDays = due == null ? 0 : -daysUntilPlanDay(due);
@@ -305,7 +333,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                 soft: AarastV3Color.dangerSoft,
               ),
             JourneyTag(
-              label: mine ? 'لك' : arabicFor(task.responsibleLabel),
+              label: mine ? 'لك' : arabicFor(responsible),
               color: context.accent.primary,
               soft: context.accent.primarySoft,
             ),
@@ -339,6 +367,8 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                 label: 'المسؤول',
                 value: mine
                     ? context.say('أنت', 'أنتِ')
+                    : ownersOwn
+                    ? responsible
                     : task.directionalResponsibleLabel,
               ),
               if (task.reminderAt != null)
@@ -370,6 +400,9 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                   label: task.reminderAt == null
                       ? context.say('ذكّرني في وقت', 'ذكّرني في وقت')
                       : context.say('غيّر التذكير', 'غيّري التذكير'),
+                  // In the plan's colour, as the app's other text actions:
+                  // grey, it read as a note under the facts (2026-12-06).
+                  color: context.accent.primary,
                   onPressed: provider.isSubmitting
                       ? null
                       : () => _pickReminder(provider, task),
@@ -423,6 +456,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           items: steps,
           saving: provider.isSavingChecklist,
           errorMessage: provider.checklistErrorFor(task.id),
+          taskCategory: task.taskCategory,
           onAdd: (title) => provider.addChecklistItem(task, title),
           onToggle: (item, done) =>
               provider.updateChecklistItem(task, item, isDone: done),
@@ -463,7 +497,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                     smsMessageUri(phone, _message(task)),
                   ),
           ),
-        ] else if (!mine && !task.hasResponsibleParticipant) ...[
+        ] else if (!mine && !ownersOwn && !task.hasResponsibleParticipant) ...[
           // A member's number is their account's; a named person's is
           // written in «لمين؟», where «أضف رقمه» leads.
           const SizedBox(height: AarastV3Space.x2),

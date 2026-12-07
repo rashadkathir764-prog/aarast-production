@@ -1,0 +1,7 @@
+probe (no product change): a throwaway script outside the repository calls the filter the fix added, on seven phrasings
+file: <scratchpad>/t7a-msc/banned-probe.ts
+  import { withoutBannedWords } from '<repo>/backend/src/shared-kernel/copy/banned-words.ar';
+  for (const s of ['ادفع قسطًا كل شهر', 'قسطك الأول', 'قسطه الأخير', 'على قسطين', 'أقساطك ثلاثة', 'بالأقساط', 'القسط'])
+    console.log(JSON.stringify(s), '->', JSON.stringify(withoutBannedWords(s)));
+run from backend/ (main tree, product code identical to 05b3ca83c):
+TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register <scratchpad>/t7a-msc/banned-probe.ts

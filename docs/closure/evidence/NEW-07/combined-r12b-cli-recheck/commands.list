@@ -1,0 +1,2 @@
+cd backend && node --test -r ts-node/register --test-name-pattern="R12B CLI is bounded" test/architecture-r12b-planning-public-contracts.test.ts 2>&1 | grep -vE "^# Subtest|^\s*$" | tail -40 ; exit ${PIPESTATUS[0]}
+cd backend && node scripts/architecture/r12b-planning-public-contracts-scan.cjs --check ; echo "scanner exit=$?"

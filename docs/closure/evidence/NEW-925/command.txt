@@ -1,0 +1,28 @@
+فحص NEW-925 (المهمة 17، جولة التصحيح 2)، 2026-11-30. Git Bash، node v24.22.3.
+
+السكربت: docs/closure/evidence/NEW-925/check.mjs (قراءة وحدها، لا يكتب). يقرأ LIVE_RISKS.md ومجلد السجل، ويقارن:
+  (1) درجة كل معرف في جدولي المخاطر (بسطر عناوينهما: «المعرف» و«الخطورة») وفي سطر «- **الخطورة:**» من كل قسم «### <المعرفات>: ...»
+      بسطر «الخطورة» في السجل. والصف الذي فيه درجات معدودة («2 متوسطة و4 منخفضة») يُقارن بعدّ درجات معرفاته في السجل.
+  (2) حالة الإنتاج في جدول «المعرف ← حالة الإنتاج» بسطر «حالة الإنتاج» في السجل.
+  (3) درجة كل بند «مكررة» بدرجة البند في سطر «مكرر من»: المخالفة أن يكون المكرر أخطر من أصله (المكرر الأخف لا يضر، لأن الأصل يحكم).
+يطبع سطرًا لكل مخالفة، ثم «mismatches=N». الخروج 0 إذا كان N صفرًا، وإلا 1.
+
+التشغيل الأول، على نسخ HEAD (af0d36de0) من الملفين، مستخرجة بـgit show إلى مجلد مؤقت خارج المستودع (<scratch>)، قراءة فقط:
+   cd /d/ && cd /d/projects/aarast
+   mkdir -p <scratch>/registry
+   git show HEAD:docs/closure/LIVE_RISKS.md > <scratch>/LIVE_RISKS.md
+   for f in $(git ls-tree --name-only HEAD docs/closure/registry/); do git show HEAD:$f > <scratch>/registry/$(basename $f); done
+   node docs/closure/evidence/NEW-925/check.mjs <scratch>/LIVE_RISKS.md <scratch>/registry 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/NEW-925/result-head.txt
+   الخروج 1، mismatches=31.
+
+التشغيل الثاني، على شجرة العمل بعد تصحيحات المهمة 17:
+   node docs/closure/evidence/NEW-925/check.mjs docs/closure/LIVE_RISKS.md docs/closure/registry 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/NEW-925/result.txt
+   الخروج 1، mismatches=5 (بعد جولة التصحيح 3؛ وكانت 19 بعد الجولة 2). صُحّح 26 من 31.
+   الخمسة الباقية متروكة للمنسّق بقاعدة جولة 3: لـREL-03 وMOB-05 (جدولًا وقسمًا) أساس مكتوب بوقائع في LIVE_RISKS.md
+   ولا سطر أساس لدرجتهما في السجل؛ ولدرجة المكرر RA-MO-41 («2» في الأرشيف) لا أساس يرفع أصله RA-MO-179 («3»). فالبند يبقى مفتوحًا.
+
+التشغيل الثالث، على شجرة العمل بعد حكم المنسّق في الخمسة (2026-11-30): REL-03 رُفع في LIVE_RISKS.md إلى «عالية» (جدولًا وقسمًا)،
+   وMOB-05 خُفض في السجل إلى «منخفضة» بأساس LIVE_RISKS.md المكتوب، وRA-MO-179 رُفع في السجل إلى «متوسطة» كمكرره RA-MO-41،
+   وفقرة قسم MOB-03..MOB-16 في LIVE_RISKS.md صارت تذكر درجات السجل (5 متوسطة و1 منخفضة). الأمر نفسه بلا sed:
+   node docs/closure/evidence/NEW-925/check.mjs docs/closure/LIVE_RISKS.md docs/closure/registry
+   الخروج 0، mismatches=0. والمخرج في result.txt (كُتب بأداة Write من المخرج نفسه).

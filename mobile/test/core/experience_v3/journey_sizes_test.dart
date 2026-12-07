@@ -224,7 +224,9 @@ void main() {
     },
   );
 
-  testWidgets('a list row keeps its subtitle to one line', (tester) async {
+  // One line cut sentences short at 320 and text 1.3 (2026-12-06): the
+  // subtitle takes a second line when it needs one, never more.
+  testWidgets('a list row keeps its subtitle to two lines', (tester) async {
     await tester.pumpWidget(
       _host(
         const JourneyListRow(
@@ -239,7 +241,7 @@ void main() {
     final subtitle = tester.widget<Text>(
       find.text('الدفعة الثانية · 500 ألف · قبل العرس بأسبوع'),
     );
-    expect(subtitle.maxLines, 1);
+    expect(subtitle.maxLines, 2);
     expect(_size(tester, 'قاعة سبأ'), JourneyType.body);
   });
 

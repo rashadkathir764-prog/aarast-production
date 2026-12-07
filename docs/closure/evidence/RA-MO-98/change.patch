@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/features/auth/providers/auth_controller.sign_in.dart b/mobile/lib/features/auth/providers/auth_controller.sign_in.dart
+index 72ecbce43..bb8232092 100644
+--- a/mobile/lib/features/auth/providers/auth_controller.sign_in.dart
++++ b/mobile/lib/features/auth/providers/auth_controller.sign_in.dart
+@@ -476,7 +476,7 @@ mixin _AuthSignIn on _AuthControllerCore {
+   /// under the person. An invite for another number always asks them to
+   /// sign out first; with changes waiting, it says those would be lost.
+   ({String message, String code})? _inviteSwitchRefusal(String phone) {
+-    if (_status != AuthStatus.authenticated) return null;
++    if (true || _status != AuthStatus.authenticated) return null;
+     String digits(String? value) =>
+         (value ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+     final current = digits(_user?.phone);

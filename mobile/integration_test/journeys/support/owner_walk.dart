@@ -10,6 +10,7 @@
 // so the seed stays as it was and the walk can be rerun.
 import 'package:aarast_mobile/core/utils/arabic_date_formatter.dart';
 import 'package:aarast_mobile/core/utils/plan_day.dart';
+import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'journey_harness.dart';
@@ -144,22 +145,25 @@ const groomPersona = OwnerPersona(
   loanSource: 'خالي أحمد',
   lateTask: 'حدد موعد عقد القران',
   guestFamily: 'آل الحمدي',
-  agreed: '4.9 مليون',
-  // D59: of the 4.6 million paid, his father paid 1.3 (the hall and the
-  // lunch): «صرفت منها 3.3»، and «معك» is 7.5 received less his 3.3.
-  paid: '3.3 مليون',
-  // 7.9 agreed with the mahr, 3 of it on his father: 4.9 his, 3.3 paid.
-  left: '1.6 مليون',
-  // 7.9 agreed, 4.6 paid (3.3 his, 1.3 his father's).
-  wholeLeft: '3.3 مليون',
-  inHand: '4.2',
-  promised: '1.2',
-  fundingAmounts: ['4.5 مليون', '2.4 مليون', '600,000'],
+  // D173: every figure whole, as the seed holds it (demo-seed/plan-data.ts).
+  agreed: '4,900,000',
+  // D59: of the 4,600,000 paid, his father paid 1,300,000 (the hall and the
+  // lunch): «صرفت منها 3,300,000»، and «معك» is 7,500,000 received less his
+  // 3,300,000.
+  paid: '3,300,000',
+  // 7,900,000 agreed with the mahr, 3,000,000 of it on his father:
+  // 4,900,000 his, 3,300,000 paid.
+  left: '1,600,000',
+  // 7,900,000 agreed, 4,600,000 paid (3,300,000 his, 1,300,000 his
+  // father's).
+  wholeLeft: '3,300,000',
+  inHand: '4,200,000',
+  promised: '1,200,000',
+  fundingAmounts: ['4,500,000', '2,400,000', '600,000'],
   familyPayer: 'الوالد',
   mahr: MahrWalkWords(
     homeCard: 'الاتفاق مع أهل العروس',
-    // D129: the shared money tool counts by Arabic's forms.
-    homeLine: 'سلّمت 2 من 3 ملايين · المتبقي في',
+    homeLine: 'سلّمت 2,000,000 من 3,000,000 · المتبقي في',
     moneyTitle: 'فين تروح الفلوس',
     moneyCard: 'الاتفاق مع أهل العروس',
     itemsSection: 'الاتفاق مع أهل العروس',
@@ -189,20 +193,23 @@ const bridePersona = OwnerPersona(
   loanSource: 'خالي أحمد',
   lateTask: 'حددي موعد عقد القران',
   guestFamily: 'آل السقاف',
-  agreed: '4.9 مليون',
-  // D59: her father paid 1.3 of the 2.6: «صرفتِ منها 1.3»، «معك» 4.5 − 1.3.
-  paid: '1.3 مليون',
-  // 4.9 agreed, 3 of it on her father: 1.9 hers, 1.3 paid.
+  agreed: '4,900,000',
+  // D59: her father paid 1,300,000 of the 2,600,000: «صرفتِ منها
+  // 1,300,000»، «معك» 4,500,000 − 1,300,000.
+  paid: '1,300,000',
+  // 4,900,000 agreed, 3,000,000 of it on her father: 1,900,000 hers,
+  // 1,300,000 paid.
   left: '600,000',
-  // 4.9 agreed, 2.6 paid (1.3 hers, 1.3 her father's).
-  wholeLeft: '2.3 مليون',
-  inHand: '3.2',
-  promised: '2.2',
+  // 4,900,000 agreed, 2,600,000 paid (1,300,000 hers, 1,300,000 her
+  // father's).
+  wholeLeft: '2,300,000',
+  inHand: '3,200,000',
+  promised: '2,200,000',
   fundingAmounts: ['900,000', '600,000'],
   familyPayer: 'أبوي',
   mahr: MahrWalkWords(
     homeCard: 'الاتفاق مع العريس',
-    homeLine: 'استلمتِ 2 من 3 ملايين · المتبقي في',
+    homeLine: 'استلمتِ 2,000,000 من 3,000,000 · المتبقي في',
     moneyTitle: 'المهر وعرسك',
     moneyCard: 'المهر يوصلك',
     itemsSection: 'المهر يصلك من العريس',
@@ -259,15 +266,16 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     walk.expectSee('أهلًا ${p.firstName}');
     walk.expectSee(p.planName);
     walk.expectSee('21 يناير', why: 'موعد العرس في البيانات');
-    walk.expectSee('معك ${p.inHand}', why: 'معك ${p.inHand} مليون');
-    walk.expectSee('موعود ${p.promised}', why: 'موعود ${p.promised} مليون');
-    // RA-MO-53 (D102, D103): the home says what «الملخص» says.
-    // D114, D113: «باقي عليك» and the money tab's verdict as a tag.
-    walk.expectSee(p.say('المتبقي عليك', 'المتبقي عليكِ'));
+    // D176 (B6-B11): the home's money card is the summary's compact hero:
+    // what is on the owner up to the wedding, the verdict, the budget.
+    walk.expectSee(p.say('عليك حتى العرس', 'عليكِ حتى العرس'));
+    walk.expectSee('${p.left} ر.ي', why: 'نصيبه حتى العرس، الرقم نفسه في الملخص');
     walk.expectSee('يكفي', why: 'حكم المال نفسه في الرئيسية');
+    walk.expectSee('الميزانية 7,000,000 ر.ي', why: 'ميزانية التجهيزات في البيانات');
     walk.expectNotSee('فلوسك والموعود', why: 'كلام ما يقوله تبويب المال');
     walk.expectSee('من 20 مهمة');
-    walk.expectSee(p.say('أكدوا من 124', 'أكدن من 124'));
+    // D188: the home tile writes the shadda and the plan's gender.
+    walk.expectSee(p.say('أكّدوا من 124', 'أكّدن من 124'));
     walk.expectSee('86');
     walk.expectSee(p.say('20 لم يردّوا', '20 لم يرددن'));
     // The providers' tile: its number, then «محجوز». An essential's line
@@ -344,72 +352,50 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     await walk.tab('المال');
     // D103-D105: the owner's own share first, then whether the money in
     // hand covers each due on its day, then the promise left out of it.
-    // D114: his share holds the mahr, «باقي عليك», never «من العرس».
-    walk.expectSee(p.say('المتبقي عليك', 'المتبقي عليكِ'));
-    // Rashad 2026-11-17: the home's hero; the figure is drawn big on its
-    // own («1.6») with its unit beside it («مليون ر.ي»).
+    // D176 (B6): the hero says what is on the owner up to the wedding (the
+    // mahr's rest in it), whole (D173), with the verdict beside it.
+    walk.expectSee(p.say('عليك حتى العرس', 'عليكِ حتى العرس'));
+    walk.expectSee('${p.left} ر.ي', why: 'نصيب صاحب الخطة رقم واحد أول الملخص');
+    walk.expectSee('يكفي', why: 'الحكم بجانب الرقم');
+    // D104: «معك الآن» is what reached the owner less what the owner paid.
+    walk.expectSee(p.say('معك الآن', 'معكِ الآن'));
+    walk.expectSee('${p.inHand} ر.ي', why: 'معك = وصلك − صرفت');
+    // The hero opens how it counted: from what is in hand, due by due.
+    if (!await walk.tapKey('money-hero-figure', wait: 2)) return;
+    walk.expectSee('كيف حسبناها؟');
     walk.expectSee(
-      p.left.split(' ').first,
-      why: 'نصيب صاحب الخطة رقم واحد أول الملخص',
-    );
-    // His share splits into the mahr's rest and his agreements; hers is
-    // one part, said once.
-    if (p.bride) {
-      walk.expectNotSee('اتفاقاتك', why: 'جزء واحد ما يتكرر تحت الرقم');
-    } else {
-      walk.expectSee('للمهر 1 مليون');
-      walk.expectSee('لاتفاقاتك 600,000');
-    }
-    // 2026-11-17: the card says the verdict as a tag; the sentence and what
-    // it rests on are in «كيف حسبناها؟».
-    walk.expectSee('يكفي', why: 'الحكم تحت الرقم مباشرة');
-    // The verdict is the hero's saffron tag, and it opens how it counted.
-    if (!await walk.tapKey('money-cover', wait: 2)) return;
-    walk.expectSee('معك ${p.inHand} مليون');
-    walk.expectSee(
-      'يكفي دفعاتك وسداد السُّلفة في مواعيدها',
-      why: 'التغطية بالمواعيد، والسلفة منها (D103، D104)',
-    );
-    walk.expectSee(
-      'موعود ${p.fundingNames.last}',
-      why: 'الوعد بلا موعد ما ينحسب في التغطية',
+      'بدأنا مما معك الآن، ثم مررنا على ما عليك بمواعيده.',
+      why: 'التغطية بالمواعيد (D103)',
     );
     await walk.back();
-    // His mahr's rest is a due on him; hers is money coming to her.
-    if (p.bride) {
-      walk.expectNotSee('الباقي يوم العقد', why: 'مهرها يوصلها، مش دفعة عليها');
-    } else {
-      walk.expectSee('الباقي يوم العقد', why: 'باقي المهر من دفعاته الجاية');
-    }
   });
 
   await walk.step('c01_money_whole', 'المال: الصورة كاملة', () async {
     // The summary's last part is under the fold on a short window (the
     // Windows walk's; the Linux box's taller one drew it without a scroll).
-    if (!walk.sees('المتبقي على الاتفاقات كلها')) {
+    if (!walk.sees(p.say('سُلف تردّها', 'سُلف تردّينها'))) {
       await walk.scroll(pixels: 1500);
     }
-    walk.expectSee('المتبقي على الاتفاقات كلها');
-    walk.expectSee(p.wholeLeft, why: 'الباقي على كل الاتفاقات، عليه وعلى أهله');
-    // D59: what the family pays is theirs, not the owner's.
-    walk.expectSee(
-      'على ${p.familyPayer} 1.7 مليون',
-      why: 'باقي الأهل على القاعة والغداء',
-    );
+    // D59: what the family pays is theirs, not the owner's, on its own line.
+    walk.expectSee(p.say('على غيرك', 'على غيركِ'));
+    walk.expectSee('1,700,000 ر.ي', why: 'باقي الأهل على القاعة والغداء');
+    walk.expectSee(p.familyPayer, why: 'من عليه الباقي بالاسم');
     // RA-MO-71: the loans in the owner's words.
     walk.expectSee(p.say('سُلف تردّها', 'سُلف تردّينها'));
-    walk.expectSee(p.say('دين عليك،', 'دين عليكِ،'), why: 'السلفة دين عليه');
-    // 2026-11-17: with estimates, the expected cost has its row by name.
-    walk.expectSee('التكلفة المتوقعة');
+    walk.expectSee('600,000 ر.ي', why: 'السلفة دين عليه');
     await walk.scroll(pixels: -1500);
   });
 
   await walk.step('c02_money_items', 'المال: البنود والميزانية', () async {
     await walk.tapText('البنود', wait: 2.5);
     // D105, D109: the budget against the items' agreements and estimates.
-    walk.expectSee('ميزانية العرس');
-    walk.expectSee('اتفاقات ${p.agreed}', why: 'اتفاقات العرس بدون المهر');
-    walk.expectSee('بقدر الميزانية', why: 'الاتفاقات والتقديرات = 7 مليون');
+    // D176 (B8): the items hero, the prep budget against the expected cost.
+    walk.expectSee('ميزانية التجهيزات');
+    walk.expectSee('7,000,000 ر.ي', why: 'ميزانية التجهيزات في البيانات');
+    walk.expectSee('بقدر الميزانية', why: 'الاتفاقات والتقديرات = 7,000,000');
+    // Agreed 4,900,000 (without the mahr), paid 2,600,000 of it.
+    walk.expectSee('لم يُدفع بعد 2,300,000 ر.ي', why: 'اتفاقات ${p.agreed} − دُفع');
+    walk.expectSee('تقديرات باقية 2,100,000 ر.ي', why: 'التكلفة المتوقعة');
     // B5: the mahr is its own section, outside the budget.
     if (!walk.sees(p.mahr.itemsSection)) await walk.scroll(pixels: 1200);
     walk.expectSee(p.mahr.itemsSection, why: 'قسم المهر في c02');
@@ -429,33 +415,63 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     }
     walk.expectSee(p.hallProvider);
     walk.expectSee('المخصص له');
-    walk.expectSee('500,000', why: 'المدفوع للقاعة 500 ألف');
+    walk.expectSee('500,000', why: 'المدفوع للقاعة 500,000');
     // A record page writes its amounts whole (critique م1).
-    walk.expectSee('1,500,000', why: 'باقي القاعة مليون ونص');
+    walk.expectSee('1,500,000', why: 'باقي القاعة 1,500,000');
     walk.expectSee('المستحق عليه', why: 'دفعات البند الجاية في صفحته');
   });
   await walk.back();
 
   await walk.step('c03_money_payments', 'المال: الدفعات', () async {
     await walk.tapText('الدفعات', wait: 2.5);
-    walk.expectSee('الكل ${p.wholeLeft}');
+    // D176 (B7): the payments hero, his up to the wedding, what he paid and
+    // what is on others; the filter chips under it (by payer).
+    walk.expectSee(p.say('عليك حتى العرس', 'عليكِ حتى العرس'));
+    walk.expectSee('${p.left} ر.ي', why: 'الرقم نفسه في الملخص والرئيسية');
     walk.expectSee(
-      '${p.say('عليك', 'عليكِ')} ${p.left}',
-      why: 'فرز الدفعات: عليه وعلى أهله',
+      '${p.say('على غيرك', 'على غيركِ')} 1,700,000 ر.ي',
+      why: 'باقي الأهل، والكل ${p.wholeLeft} = ${p.left} + 1,700,000',
     );
-    walk.expectSee('على ${p.familyPayer} 1.7 مليون');
+    walk.expectSee('الكل');
+    walk.expectSee('على ${p.familyPayer}', why: 'فرز الدفعات: عليه وعلى أهله');
     walk.expectSee('500,000', why: 'دفعة القاعة الجاية');
+    // The summary shows only the first three dues. Check the actual
+    // outstanding mahr schedule in the full list, regardless of its rank.
+    if (p.bride) {
+      expect(find.text('المهر'), findsNothing, reason: 'المهر مصدر للعروس');
+    } else {
+      final mahr = find.byKey(
+        const ValueKey('money-due-demo_sched_groom-mahr-rest'),
+      );
+      if (mahr.evaluate().isEmpty) await walk.scroll(pixels: 480);
+      expect(mahr, findsOneWidget, reason: 'باقي المهر من دفعات العريس');
+      expect(
+        find.descendant(of: mahr, matching: find.text('المهر')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: mahr, matching: find.textContaining(mahrRestDay)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: mahr, matching: find.textContaining('1,000,000')),
+        findsOneWidget,
+      );
+    }
     // D104: the loan is paid back apart from the wedding's dues.
-    if (!walk.sees('سداد ${p.loanSource}')) await walk.scroll(pixels: 1500);
-    walk.expectSee('سداد ${p.loanSource}');
+    if (!walk.sees('سداد السلف')) await walk.scroll(pixels: 1500);
+    walk.expectSee('سداد السلف');
+    walk.expectSee(p.loanSource);
     walk.expectSee('وليس من تكاليف العرس', why: 'السلفة مش من دفعات العرس');
     await walk.scroll(pixels: -3000);
   });
 
   await walk.step('w20_payers', 'مين دفع ايش', () async {
-    // G14: each payer's agreements and payments, from the server.
-    // The chip «مين دفع» (2026-11-17), its page titled «مين دفع ايش».
-    if (!await walk.tapKey('money-payers', wait: 3)) return;
+    // G14: each payer's agreements and payments, from the server. D176: its
+    // door is the family's row in «من أين» (the chip «مين دفع» is gone).
+    await walk.tapText('من أين', wait: 2.5);
+    if (!walk.sees('مساهمات الأهل')) await walk.scroll(pixels: 900);
+    if (!await walk.tapKey('money-family-0', wait: 3)) return;
     walk.expectSee('الكل');
     walk.expectSee('أنا', why: 'صاحب الخطة يقرأ نفسه «أنا»');
     walk.expectSee(p.familyPayer);
@@ -468,8 +484,15 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
 
   await walk.step('c06_pay_sheet', 'فتح «سجّل» على دفعة (بدون حفظ)', () async {
     // The first due by its date is the rest of the outfit, 100 thousand
-    // (1 December); the hall's second payment is the day after.
-    if (!await walk.tapText(p.say('سجّل', 'سجّلي'), wait: 3)) return;
+    // (1 December). D176: the due's row in «الدفعات» opens its pay sheet.
+    await walk.tab('المال');
+    await walk.tapText('الدفعات', wait: 2.5);
+    if (!await walk.tapText(
+      p.say('بدلة العريس', 'فستان الزفة'),
+      wait: 3,
+    )) {
+      return;
+    }
     walk.expectSee(p.say('دفعة بدلة العريس', 'دفعة فستان الزفة'));
     walk.expectSee('100,000', why: 'الدفعة المستحقة بمبلغها');
     walk.expectSee('حفظ الدفعة');
@@ -480,11 +503,11 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     await walk.tab('المال');
     await walk.tapText('من أين', wait: 2.5);
     // D104: «معك» is what reached the owner less what the owner paid.
-    walk.expectSee('معك الآن');
+    walk.expectSee(p.say('معك الآن', 'معكِ الآن'));
     walk.expectSee(
       // The amount only: the currency sits after a no-break space.
-      '${p.say('صرفت', 'صرفتِ')} منه ${p.paid}',
-      why: 'معك = وصلك − صرفت',
+      '${p.say('دفعت أنت', 'دفعتِ أنتِ')} ${p.paid}',
+      why: 'معك = وصلك − دفعت أنت',
     );
     for (final name in p.fundingNames) {
       if (!walk.sees(name)) await walk.scroll(pixels: 300);
@@ -507,7 +530,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     // family paid the shops, each under the person who gave it.
     if (!walk.sees('مساهمات الأهل')) await walk.scroll(pixels: 600);
     walk.expectSee('مساهمات الأهل');
-    walk.expectSee('مدفوع للمحلات 1.3 مليون', why: 'دفع الأهل للمحلات');
+    walk.expectSee('مدفوع للمحلات 1,300,000', why: 'دفع الأهل للمحلات');
     await walk.scroll(pixels: -2000);
   });
 
@@ -521,7 +544,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     if (!walk.expectSee('سُلفة ${p.loanSource}', why: 'شاشة السلفة c13')) {
       return;
     }
-    walk.expectSee('150,000', why: 'قسط السداد 150 ألف');
+    walk.expectSee('150,000', why: 'قسط السداد 150,000');
     walk.expectSee('1 فبراير', why: 'السداد يبدأ فبراير');
     walk.expectSee('مايو', why: 'أربع أقساط تخلص في مايو');
   });
@@ -554,21 +577,23 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
   // ----------------------------------------------------------- guests
   await walk.step('e01_guests', '${p.guestsTab}: القائمة والأرقام', () async {
     await walk.tab(p.guestsTab);
+    await walk.waitFor(
+      find.byKey(const ValueKey('guests-summary')),
+      seconds: 12,
+    );
     walk.expectSee('124');
     walk.expectSee('86');
     walk.expectSee(p.say('20 لم يردّوا', '20 لم يرددن'));
     walk.expectSee(p.guestFamily);
   });
 
+  // D177: «الأشخاص» is the tab's own list, with a chip per answer; the
+  // «كل الضيوف» door is gone.
   await walk.step('e01_guests_all', 'كل ${p.guestsTab}', () async {
-    if (!await walk.tapText('كل ${p.guestsTab}', required: false, wait: 3)) {
-      await walk.tapText('كل الضيوف', wait: 3);
-    }
-    walk.expectSee('الكل 124');
-    walk.expectSee(p.say('أكدوا 86', 'أكدن 86'));
-    walk.expectSee(p.say('اعتذروا 18', 'اعتذرن 18'));
+    walk.expectSee('الكل (124)');
+    walk.expectSee(p.say('أكدوا الحضور (86)', 'أكدن الحضور (86)'));
+    walk.expectSee(p.say('اعتذروا (18)', 'اعتذرن (18)'));
   });
-  await walk.back();
 
   // D83: the lunch is one of the plan's events (b12); a guest is invited
   // to it from the guest form, and their reply to it reads in their
@@ -576,8 +601,10 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
   final planId = _sweepPlanId();
   if (!p.bride && planId != null) {
     await walk.step('e06_lunch_event', 'أضف الغداء لمناسبات العرس', () async {
-      // No button leads to b12 before the wedding week: the direct route.
-      await walk.goTo('/wedding-plans/$planId/events');
+      // NEW-971: the way a person comes to the occasions, the guests tab's
+      // «المناسبات» card (D116, D177), not a typed address.
+      await walk.goTo('/wedding-plans/$planId/guests');
+      if (!await walk.tapKey('guests-occasions-door', wait: 3)) return;
       if (await walk.tapKey(
         'plan-event-suggest-LUNCH',
         required: false,
@@ -671,7 +698,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
       if (!await walk.tapText('قارن', wait: 3.5)) return;
       walk.expectSee('ضوء صنعاء');
       walk.expectSee('550,000');
-      walk.expectSee('480,000', why: 'عرض عدسة سبأ 480 ألف');
+      walk.expectSee('480,000', why: 'عرض عدسة سبأ 480,000');
     });
     await walk.back();
   }
@@ -687,17 +714,27 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
   await walk.step('f02_prov_explore', 'المزوّدون: الدليل', () async {
     await walk.tab('المزوّدون');
     await walk.tapText('الدليل', wait: 3.5);
-    walk.expectSee('استوديو ضوء صنعاء');
-    if (!walk.sees('قاعة سبأ')) await walk.scroll(pixels: 700);
+    // D179: a shelf of big cards per category, the next card peeking; the
+    // photographers' shelf is under the halls'.
     walk.expectSee('قاعة سبأ', why: 'مزود نشط وموثّق في البيانات');
-    // The hall this plan booked itself fills its own day: its row says it
+    if (!walk.sees('استوديو ضوء صنعاء')) await walk.scroll(pixels: 500);
+    walk.expectSee('استوديو ضوء صنعاء');
+    // The hall this plan booked itself fills its own day: its card says it
     // is theirs. It read «محجوز يوم عرسك», as if someone else had taken it.
+    // A shelf scrolls sideways, so the way to every hall is the category's
+    // chip, which lists them as full-width cards (D179-5).
+    await walk.scroll(pixels: -500);
+    await walk.tapText('${p.hallItem.substring(2)} (', wait: 3);
     if (!walk.sees(p.hallProvider)) await walk.scroll(pixels: 400);
     walk.expectSee(p.hallProvider);
     walk.expectSee(
       'محجوز لك يوم عرسك',
       why: 'المزوّد الذي حجزته الخطة نفسها يُقال إنه محجوز لها',
     );
+    // The next step opens the studio: a person reaches it by the
+    // photographers' chip, in the same row as the halls'.
+    await walk.scroll(pixels: -800);
+    await walk.tapText('تصوير (', wait: 2.5);
   });
 
   await walk.step('f03_prov_page', 'صفحة مزود: استوديو ضوء صنعاء', () async {
@@ -794,7 +831,9 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
   await accountRow('q10_account_plans', 'خططك', 'account-plans', [
     p.planName,
     p.otherPlanName,
-    p.say('أنت مشارك', 'أنتِ مشاركة'),
+    // NEW-963: the membership's exact role (he is Salma's partner, she is
+    // family in Mohammed's plan), not «مشارك».
+    p.say('أنت شريك', 'أنتِ من الأهل'),
   ]);
   await accountRow('g03_postpone', 'تأجيل العرس', 'account-postpone', [
     p.say('أجّل العرس', 'أجّلي العرس'),

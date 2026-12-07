@@ -1,0 +1,9 @@
+# DEC-88, independent opinion: what the app already does with a departing member's pending invitations (leave, removal, account disabled), and whether deleting an accepted invitation touches the invitee's membership. Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-88/opinion-command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-88/opinion-result.txt
+C=05b3ca83c
+git show $C:backend/src/modules/collaboration/internal/sharing.service.ts | grep -n '' | sed -n '1421,1424p;1445,1449p;1618,1625p'
+git show $C:backend/src/modules/collaboration/infrastructure/sharing.repository.ts | grep -n '' | sed -n '282,288p;301,316p'
+git show $C:backend/src/admin/admin.service.ts | grep -n '' | sed -n '925,935p'
+git show $C:backend/src/modules/collaboration/infrastructure/permission.repository.ts | grep -n '' | sed -n '166,177p'
+git grep -n "PlanInvite\b\|PlanInvite?\|PlanInvite\[\]\|planInviteId" $C -- backend/prisma/schema
+git show $C:backend/src/modules/identity/internal/auth/auth.service.ts | grep -n '' | sed -n '3521,3530p'

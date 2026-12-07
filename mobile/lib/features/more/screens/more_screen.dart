@@ -8,7 +8,6 @@ import '../../../core/media/aarast_network_image.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/l10n/aarast_text.dart';
 import '../../../core/phone/phone_number_utils.dart';
-import '../../../core/offline/offline_sync_service.dart';
 import '../../../core/preferences/device_preferences.dart';
 import '../../../core/push/push_notifications_controller.dart';
 import '../../../core/routing/app_router.dart';
@@ -23,8 +22,7 @@ import '../../auth/auth_api.dart'
     show AuthActionGuard, AuthController, AuthStatus;
 import '../../settings/settings_api.dart'
     show showChangePhoneSheet, showSetPasswordSheet;
-import '../../sharing/sharing_api.dart'
-    show participantOwnRoleWord, participantPhone;
+import '../../sharing/sharing_api.dart' show participantPhone;
 import '../widgets/logout_sheet.dart';
 import '../widgets/participant_account_sections.dart';
 import '../../wedding_plans/wedding_plans_api.dart'
@@ -96,12 +94,6 @@ class _MoreScreenState extends State<MoreScreen> {
           if (participant)
             ParticipantAccountSections(
               current: selected,
-              roleLabel: plan?.permissions.role == null
-                  ? null
-                  : participantOwnRoleWord(
-                      plan!.permissions.role,
-                      feminine: context.journeyProfile.feminine,
-                    ),
               recordedCount: plan?.contributionHistory.values.fold<int>(
                 0,
                 (total, count) => total + count,
@@ -329,9 +321,10 @@ class _MoreScreenState extends State<MoreScreen> {
                 _Row(
                   key: const ValueKey('account-logout'),
                   icon: LucideIcons.logOut,
-                  title: context.say('اخرج من حسابك', 'اخرجي من حسابك'),
+                  title: context.text.signOutOfAccount(context.gender),
                   color: AarastV3Color.danger,
-                  onTap: () => _logout(context),
+                  // Deleting the account (w05, D63) is under «الخصوصية».
+                  onTap: () => confirmSignOut(context),
                 ),
               ],
             ),
@@ -339,27 +332,6 @@ class _MoreScreenState extends State<MoreScreen> {
         ],
       ),
     );
-  }
-
-  /// g11 «الخروج»: out of this phone; changes not yet sent are named first,
-  /// because signing out wipes them from this phone (C59). Deleting the
-  /// account (w05, D63) is under «الخصوصية».
-  static Future<void> _logout(BuildContext context) async {
-    OfflineSyncService? sync;
-    try {
-      sync = context.read<OfflineSyncService>();
-    } on ProviderNotFoundException {
-      sync = null;
-    }
-    final signOut = await showJourneySheet<bool>(
-      context: context,
-      builder: (sheetContext) => LogoutSheet(
-        sync: sync,
-        hasPhone: context.read<AuthController>().user?.phone != null,
-      ),
-    );
-    if (!context.mounted || signOut != true) return;
-    await context.read<AuthController>().logout();
   }
 
   Future<void> _changeAvatar(BuildContext context) async {
@@ -522,6 +494,7 @@ class _ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final letter = name.trim().isEmpty ? '' : name.trim().characters.first;
+    final avatarAction = context.text.accountEditPhoto;
     final url = avatarUrl;
     // g02: a 54 avatar, 14 from a 19 bold name over a 14 muted phone.
     final Widget avatar = SizedBox.square(
@@ -535,14 +508,18 @@ class _ProfileCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => JourneyAvatar(
                   letter: letter,
-                  color: AarastV3Color.saffron,
+                  color: context.accent.primarySoft,
+                  letterColor: context.accent.primary,
                   size: AarastV3Size.markLarge,
                 ),
               ),
             )
+          // D188: the same person as on the home's header, the plan's soft
+          // colour, not saffron.
           : JourneyAvatar(
               letter: letter,
-              color: AarastV3Color.saffron,
+              color: context.accent.primarySoft,
+              letterColor: context.accent.primary,
               size: AarastV3Size.markLarge,
             ),
     );
@@ -553,10 +530,12 @@ class _ProfileCard extends StatelessWidget {
           onEditAvatar == null
               ? avatar
               : Tooltip(
-                  message: 'تعديل صورة الحساب',
+                  message: avatarAction,
+                  excludeFromSemantics: true,
                   child: AarastPressable(
                     key: const ValueKey('account-avatar'),
                     onTap: onEditAvatar,
+                    semanticLabel: avatarAction,
                     borderRadius: BorderRadius.circular(AarastV3Radius.pill),
                     child: avatar,
                   ),

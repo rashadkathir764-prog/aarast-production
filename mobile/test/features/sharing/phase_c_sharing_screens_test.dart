@@ -63,13 +63,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('المشاركون'), findsOneWidget);
-      expect(find.text('من معك، ومن لم ينضم بعد'), findsOneWidget);
+      expect(find.text('من معك، ومن لم ينضم بعد'), findsOneWidget);
       expect(find.text('أمينة'), findsOneWidget);
       // The line is built from the stored flags: no section, money seen.
       expect(find.text('مشاهد'), findsWidgets);
       // Changed on purpose (critique ش1): said without a verb, right under a
       // man's name or a woman's.
-      expect(find.text('مع المال'), findsOneWidget);
+      expect(find.text('مع المال'), findsOneWidget);
       // Changed on purpose (critique ش2): no «معك» badge; «ينتظرون» says
       // who waits, and the member row keeps its arrow.
       expect(find.text('معك'), findsNothing);
@@ -548,7 +548,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('من يساعدك في عرسك'), findsOneWidget);
-      expect(find.text('المهام والضيوف · بدون المال'), findsOneWidget);
+      expect(find.text('المهام والضيوف · بدون المال'), findsOneWidget);
       expect(find.text('معك'), findsNothing);
       expect(find.text('ينتظرون'), findsNothing);
       // D80: what every participant reads, and what stays the owner's.

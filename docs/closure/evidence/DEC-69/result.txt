@@ -1,0 +1,4 @@
+- Services carry a stamp: priceStampForNewService(...) in marketplace-admin.repository.ts:635 and provider-dashboard.repository.ts:145; provider-list-scope.ts:92 passes service.priceUpdatedAt.
+- Packages do not: provider-list-scope.ts:98 pushes package offers with priceUpdatedAt: null.
+- latestPriceUpdate (provider_trust_signals.dart:14) takes the newest stamp over services only.
+Reading: when the price a customer reads («من X») comes from a package, the line would date a different price. Option (c) must date the shown price itself, and say nothing when that price has no stamp.

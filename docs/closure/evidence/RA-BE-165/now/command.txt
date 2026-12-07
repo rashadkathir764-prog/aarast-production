@@ -1,0 +1,3 @@
+cd backend && node --test -r ts-node/register test/assistant.test.ts
+cd backend && node --test -r ts-node/register test/assistant-model-client.test.ts
+(كل أمر شُغّل على حدة بهذه الصيغة؛ والنتائج ملخصة في result.txt)

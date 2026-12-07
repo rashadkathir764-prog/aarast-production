@@ -649,6 +649,72 @@ void main() {
     expect(find.text('أهلًا محمد'), findsOneWidget);
   });
 
+  // The narrowest phone with large text: nothing cut, nothing crowded.
+  testWidgets('home active at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'home_active_320_13',
+      shell(
+        dash(
+          _active,
+          now,
+          events: weekEvents,
+          assistant: PlanAssistantEntry(
+            weddingPlanId: _planId,
+            api: _FakeAssistantApi(),
+          ),
+        ),
+        stage: 'التخطيط',
+      ),
+      h: 1500,
+      w: 320,
+      textScale: 1.3,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  // The widest common phone: nothing stretched or left floating.
+  testWidgets('home active at 420', (tester) async {
+    await _shot(
+      tester,
+      'home_active_420',
+      shell(
+        dash(
+          _active,
+          now,
+          events: weekEvents,
+          assistant: PlanAssistantEntry(
+            weddingPlanId: _planId,
+            api: _FakeAssistantApi(),
+          ),
+        ),
+        stage: 'التخطيط',
+      ),
+      h: 1000,
+      w: 420,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('home week at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'home_week_320_13',
+      shell(
+        dash(
+          _stage(2, _wedding),
+          DateTime(2027, 1, 19, 10),
+          events: weekEvents,
+        ),
+        stage: 'الأسبوع الأخير',
+      ),
+      h: 1500,
+      w: 320,
+      textScale: 1.3,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('home day', (tester) async {
     await _shot(
       tester,
@@ -967,6 +1033,57 @@ void main() {
       ]),
       h: 1200,
     );
+  });
+
+  testWidgets('notifications at 320 and text 1.3', (tester) async {
+    await _shot(
+      tester,
+      'notifications_320_13',
+      const NotificationsScreen(),
+      providers: await notifProviders([
+        _n(
+          'n1',
+          'QUOTE_OFFER_RECEIVED',
+          'وصلك عرض سعر',
+          'استوديو ضوء صنعاء أرسل عرض سعر للتصوير.',
+          hoursAgo: 1,
+          unread: true,
+          priority: 'HIGH',
+        ),
+        _n(
+          'n2',
+          'PAYMENT_SCHEDULE_DUE_SOON',
+          'موعد دفع قريب',
+          'دفعة القاعة 500,000 ر.ي تستحق قريباً.',
+          hoursAgo: 3,
+          unread: true,
+        ),
+        _n(
+          'n4',
+          'BOOKING_UPDATED',
+          'تحديث على حجز',
+          'قاعة سبأ أكدت الحجز.',
+          hoursAgo: 30,
+        ),
+      ]),
+      h: 1200,
+      w: 320,
+      textScale: 1.3,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('assistant start at 320 and text 1.3', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await _shot(
+      tester,
+      'assistant_320_13',
+      PlanAssistantScreen(weddingPlanId: _planId, api: _FakeAssistantApi()),
+      h: 1300,
+      w: 320,
+      textScale: 1.3,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('notifications empty', (tester) async {

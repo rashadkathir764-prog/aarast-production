@@ -1,0 +1,16 @@
+diff --git a/backend/src/modules/marketplace/infrastructure/marketplace-admin.repository.ts b/backend/src/modules/marketplace/infrastructure/marketplace-admin.repository.ts
+index c6b7e125f..f484746be 100644
+--- a/backend/src/modules/marketplace/infrastructure/marketplace-admin.repository.ts
++++ b/backend/src/modules/marketplace/infrastructure/marketplace-admin.repository.ts
+@@ -682,10 +682,7 @@ export class MarketplaceAdminRepository implements MarketplaceAdminPort {
+           quoteRequestId: booking.quoteRequestId,
+           providerId,
+           eventDate: booking.eventDate,
+-          customerUserId: await addressee(
+-            booking.quoteRequest.weddingPlanId,
+-            booking.quoteRequest.userId,
+-          ),
++          customerUserId: (void addressee, booking.quoteRequest.userId),
+           weddingPlanId: booking.quoteRequest.weddingPlanId,
+           providerName: provider.businessName,
+           confirmed,

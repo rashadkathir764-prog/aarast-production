@@ -1,0 +1,29 @@
++ C=05b3ca83c
++ git show 05b3ca83c:docs/project/DECISIONS.md
++ grep -n ''
++ sed -n 116p
++ grep -o '(Q-3)[^(]*'
+(Q-3) دفعة موعد من الطابور صار مبلغها أكبر مما بقي: تُرفض ويُسأل صاحبها، ويُعرض عليه تسجيل ما بقي.
++ git show 05b3ca83c:docs/archive/DESIGN_STATUS.md
++ grep -n ''
++ sed -n 164p
+164:| Q-3 | دفعة طابور أكبر مما بقي: تُرفض ويُعرض الباقي | خادم (والجوال يعرض جملته كما هي) | **نُفّذ.** رفض الخادم صار يقول كم الباقي: «الدفعة أكبر من الباقي على الاتفاق. الباقي عليه 20,000.»، وشاشة التغييرات المنتظرة تعرض جملة الخادم العربية كما هي («الخادم رفضه: …») مع «احذفه». **قراري وسببه:** الباقي يُعرض ولا يُسجَّل بضغطة؛ زر «سجّل الباقي» كان سيكتب مبلغًا لم يكتبه صاحبه (هو دفع 50,000 لا 20,000)، والأغلب أن الدفعة نفسها سجّلها عضو آخر قبله. الدليل: `finance-domain-policies.test.ts` (فشل قبل التنفيذ) وفحص `smoke:money-apis`. **ناقص:** لم يُجرَّب المسار كله على جوال (دفعة بدون نت ثم رفض ثم قراءة السبب) |
++ git show 05b3ca83c:backend/src/modules/finance/domain/finance-violation.ts
++ grep -n ''
++ sed -n 29,31p
+29:  'Payment amount cannot exceed the remaining cost': {
+30:    code: 'FINANCE_PAYMENT_EXCEEDS_REMAINING',
+31:    ar: 'الدفعة أكبر من الباقي على الاتفاق.',
++ git show 05b3ca83c:backend/src/modules/finance/domain/wedding-cost-aggregate.ts
++ grep -n ''
++ sed -n 38,45p
+38:  // the amount is never cut to fit, its owner reads what is left and
+39:  // records what was really paid.
+40:  return remaining.gt(0)
+41:    ? {
+42:        ...violation,
+43:        userMessage: `${violation.userMessage} الباقي عليه ${amountWords(remaining)}.`,
+44:      }
+45:    : violation;
++ git grep -n FINANCE_PAYMENT_EXCEEDS_REMAINING 05b3ca83c -- backend/src mobile/lib
+05b3ca83c:backend/src/modules/finance/domain/finance-violation.ts:30:    code: 'FINANCE_PAYMENT_EXCEEDS_REMAINING',

@@ -1,0 +1,623 @@
+// Direction A, «كشف مسطّح» (flat statement): the money summary's answer is
+// set as type straight on the canvas; the sections below it are one paper
+// sheet of plain rows, split by space, a title and hairlines.
+// Prototype only. Numbers are the brief's, hard-coded.
+//   flutter test test/prototype/money_v3/dir_a_test.dart --update-goldens
+@Tags(['golden'])
+library;
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:aarast_mobile/core/utils/keep_currency_on_line.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:lucide_icons/lucide_icons.dart';
+
+import '../../support/app_text_scale.dart';
+import '../../support/preview_fonts.dart';
+
+// ---------- words and numbers ----------
+
+bool _hide = false;
+final _fmt = NumberFormat('#,##0', 'en');
+String money(num x) => keepCurrencyOnLine(_hide ? '••••••• ر.ي' : '${_fmt.format(x)} ر.ي');
+const _months = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+];
+final _today = DateTime(2026, 12, 4);
+String day(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+int _days(DateTime d) => d.difference(_today).inDays;
+String inDays(int n) => n == 1
+    ? 'غدًا'
+    : n == 2
+    ? 'بعد يومين'
+    : n <= 10
+    ? 'بعد $n أيام'
+    : 'بعد $n يومًا';
+String lateDays(int n) => n == 1
+    ? 'متأخرة يومًا'
+    : n == 2
+    ? 'متأخرة يومين'
+    : n <= 10
+    ? 'متأخرة $n أيام'
+    : 'متأخرة $n يومًا';
+
+TextStyle _t(double size, {bool bold = false, Color color = AarastV3Color.ink, double? height}) => JourneyType.of(
+  size,
+  weight: bold ? JourneyType.bold : FontWeight.w400,
+  color: color,
+  height: height ?? AarastV3Line.normal,
+);
+
+const _tnum = [FontFeature.tabularFigures()];
+const _accent = AarastV3Color.primary;
+const _muted = AarastV3Color.textMuted;
+const _pad = AarastV3Space.x4;
+
+/// True when a label and its amount no longer share a line: a 320 phone at
+/// text 1.3 moves the amount under its label instead of squeezing either.
+bool _stack(BuildContext context, double width, num amount, double size, {double label = 110}) {
+  final scaler = MediaQuery.textScalerOf(context);
+  final painter = TextPainter(
+    text: TextSpan(text: money(amount), style: _t(size, bold: true)),
+    textDirection: TextDirection.rtl,
+    textScaler: scaler,
+  )..layout();
+  return width - painter.width - AarastV3Space.x3 < scaler.scale(label);
+}
+
+Widget _amount(num x, {double size = JourneyType.body, Color color = AarastV3Color.ink}) => Text(
+  money(x),
+  maxLines: 1,
+  softWrap: false,
+  textDirection: TextDirection.rtl,
+  style: _t(size, bold: true, color: color).copyWith(fontFeatures: _tnum),
+);
+
+// ---------- the model the screen draws ----------
+
+class Pay {
+  const Pay(this.title, this.amount, this.date, {this.late = false, this.by});
+  final String title;
+  final num amount;
+  final DateTime date;
+  final bool late;
+  final String? by;
+}
+
+class Groom {
+  const Groom({
+    required this.key,
+    required this.short,
+    required this.answer,
+    required this.answerNote,
+    this.condition,
+    required this.cash,
+    required this.owed,
+    this.after,
+    required this.payments,
+    required this.budget,
+    required this.budgetExpected,
+    required this.budgetNote,
+    required this.mahr,
+    required this.weddingBudget,
+    required this.others,
+  });
+  final String key;
+  final bool short;
+  final num answer;
+  final String answerNote;
+  final String? condition;
+  final num cash;
+  final num owed;
+  final (String, num)? after;
+  final List<Pay> payments;
+  final num budget;
+  final num budgetExpected;
+  final String? budgetNote;
+  final num mahr;
+  final num weddingBudget;
+  final List<Pay> others;
+}
+
+Groom omar() => Groom(
+  key: 'omar',
+  short: true,
+  answer: 3120000,
+  answerNote: 'أول نقص ${day(DateTime(2027, 1, 14))}، عند دفعة القاعة',
+  condition: 'إن وصل موعود العم ${money(600000)} في ${day(DateTime(2027, 1, 16))}، ينقصك ${money(2520000)}',
+  cash: 1350000,
+  owed: 4470000,
+  payments: [
+    Pay('كسوة العروس', 570000, DateTime(2027, 1, 8)),
+    Pay('قاعة الأفراح الكبرى', 1900000, DateTime(2027, 1, 14)),
+    Pay('المهر، باقي المقدّم', 2000000, DateTime(2027, 1, 18)),
+  ],
+  budget: 9300000,
+  budgetExpected: 9470000,
+  budgetNote: 'منها تقديرك للتصوير ${money(800000)}، ولم تتفق عليه بعد',
+  mahr: 3000000,
+  weddingBudget: 12300000,
+  others: [Pay('الوليمة', 1450000, DateTime(2027, 1, 19), by: 'الوالد')],
+);
+
+Groom mohammed() => Groom(
+  key: 'mohammed',
+  short: false,
+  answer: 220000,
+  answerNote: 'يبقى معك بعد آخر دفعة قبل العرس',
+  condition: 'ولا يعتمد على هدية الخال الموعودة ${money(400000)}',
+  cash: 2110000,
+  owed: 1890000,
+  after: ('مؤخّر المهر، بلا موعد', 1000000),
+  payments: [
+    Pay('بدلة العريس', 150000, DateTime(2026, 12, 1), late: true),
+    Pay('التصوير', 240000, DateTime(2027, 1, 10)),
+    Pay('قاعة ليالي صنعاء', 1100000, DateTime(2027, 1, 14)),
+    Pay('المهر، باقي المقدّم', 400000, DateTime(2027, 1, 20)),
+  ],
+  budget: 8000000,
+  budgetExpected: 7630000,
+  budgetNote: null,
+  mahr: 2500000,
+  weddingBudget: 10500000,
+  others: [Pay('الشبكة', 1250000, DateTime(2027, 1, 5), by: 'الوالد')],
+);
+
+// ---------- top bar and tabs ----------
+
+class _TopBar extends StatelessWidget {
+  const _TopBar();
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: AarastV3Size.touch,
+    child: Row(
+      children: [
+        Expanded(child: Text('المال', style: _t(JourneyType.hero, bold: true))),
+        SizedBox(
+          height: AarastV3Size.touch,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(_hide ? LucideIcons.eye : LucideIcons.eyeOff, size: AarastV3Icon.md, color: _accent),
+                const SizedBox(width: AarastV3Space.x2),
+                Text(_hide ? 'أظهِر' : 'أخفِ', style: _t(JourneyType.small, bold: true, color: _accent)),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(
+          width: AarastV3Size.touch,
+          height: AarastV3Size.touch,
+          child: Icon(LucideIcons.moreVertical, size: AarastV3Icon.md, color: AarastV3Color.ink),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Four text tabs on one hairline; the chosen one is ink and stands on a
+/// 2-point teal rule. No pill, no box: the page under it is the tab's body.
+class _Tabs extends StatelessWidget {
+  const _Tabs();
+  static const labels = ['الملخص', 'الدفعات', 'البنود', 'من أين'];
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: AarastV3Color.lineStrong)),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (var i = 0; i < labels.length; i++)
+          IntrinsicWidth(
+            child: SizedBox(
+              height: AarastV3Size.touch,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x1),
+                      child: Center(
+                        child: Text(
+                          labels[i],
+                          maxLines: 1,
+                          softWrap: false,
+                          style: _t(JourneyType.body, bold: true, color: i == 0 ? AarastV3Color.ink : _muted),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: i == 0 ? _accent : Colors.transparent,
+                      borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+// ---------- the answer ----------
+
+class _Answer extends StatelessWidget {
+  const _Answer(this.g);
+  final Groom g;
+  @override
+  Widget build(BuildContext context) {
+    final tone = g.short ? AarastV3Color.danger : AarastV3Color.mint;
+    final status = g.short ? 'ينقصك حتى العرس' : 'يكفي حتى العرس';
+    const how = 'كيف حسبناها؟';
+    final link = SizedBox(
+      height: AarastV3Size.touch,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(how, style: _t(JourneyType.small, bold: true, color: _accent)),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scaler = MediaQuery.textScalerOf(context);
+        double width(String s, TextStyle st) => (TextPainter(
+          text: TextSpan(text: s, style: st),
+          textDirection: TextDirection.rtl,
+          textScaler: scaler,
+        )..layout()).width;
+        final linkBeside =
+            AarastV3Icon.md +
+                AarastV3Space.x2 +
+                width(status, _t(JourneyType.pageTitle, bold: true)) +
+                AarastV3Space.x6 +
+                width(how, _t(JourneyType.small, bold: true)) <=
+            box.maxWidth;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(g.short ? LucideIcons.alertCircle : LucideIcons.checkCircle2, size: AarastV3Icon.md, color: tone),
+                const SizedBox(width: AarastV3Space.x2),
+                Expanded(
+                  child: Text(status, style: _t(JourneyType.pageTitle, bold: true, color: tone)),
+                ),
+                if (linkBeside) link,
+              ],
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: _amount(g.answer, size: JourneyType.count),
+            ),
+            const SizedBox(height: AarastV3Space.x1),
+            Text(g.answerNote, style: _t(JourneyType.body, color: _muted)),
+            if (g.condition != null) ...[
+              const SizedBox(height: AarastV3Space.x4),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(width: 2, color: AarastV3Color.saffron),
+                    const SizedBox(width: AarastV3Space.x3),
+                    Expanded(
+                      child: Text(g.condition!, style: _t(JourneyType.body, color: AarastV3Color.ink)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (!linkBeside) link,
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A label and its amount on one line; the amount moves under the label
+/// when the line cannot hold both whole.
+class _Fact extends StatelessWidget {
+  const _Fact(this.label, this.amount, {this.sub, this.big = false});
+  final String label;
+  final String? sub;
+  final num amount;
+  final bool big;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final label = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(this.label, style: _t(JourneyType.body, color: big ? AarastV3Color.ink : _muted)),
+          if (sub != null) Text(sub!, style: _t(JourneyType.small, color: _muted)),
+        ],
+      );
+      final amt = _amount(amount, size: big ? JourneyType.lead : JourneyType.body);
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AarastV3Size.touch),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x2),
+          child: _stack(context, box.maxWidth, amount, big ? JourneyType.lead : JourneyType.body)
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [label, amt])
+              : Row(
+                  children: [
+                    Expanded(child: label),
+                    const SizedBox(width: AarastV3Space.x3),
+                    amt,
+                  ],
+                ),
+        ),
+      );
+    },
+  );
+}
+
+class _Hair extends StatelessWidget {
+  const _Hair({this.indent = 0, this.color = AarastV3Color.line});
+  final double indent;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsetsDirectional.only(start: indent),
+    child: Container(height: 1, color: color),
+  );
+}
+
+// ---------- the sheet ----------
+
+Widget _sectionTitle(String title, {String? link}) => SizedBox(
+  height: AarastV3Size.touch,
+  child: Row(
+    children: [
+      Expanded(child: Text(title, style: _t(JourneyType.lead, bold: true))),
+      if (link != null) Text(link, style: _t(JourneyType.small, bold: true, color: _accent)),
+    ],
+  ),
+);
+
+/// A dated row: the day leads, then what and when, then the amount at the
+/// one amount edge. A late payment says so in a word, an icon and colour.
+class _PayRow extends StatelessWidget {
+  const _PayRow(this.p);
+  final Pay p;
+  static const dateWidth = 44.0;
+  @override
+  Widget build(BuildContext context) {
+    final tone = p.late ? AarastV3Color.danger : AarastV3Color.ink;
+    final date = SizedBox(
+      width: dateWidth,
+      child: Column(
+        children: [
+          Text(
+            '${p.date.day}',
+            style: _t(JourneyType.pageTitle, bold: true, color: tone, height: AarastV3Line.tight),
+          ),
+          Text(_months[p.date.month - 1], maxLines: 1, style: _t(JourneyType.caption, color: p.late ? tone : _muted)),
+        ],
+      ),
+    );
+    final n = _days(p.date);
+    final when = p.late
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(LucideIcons.alertCircle, size: AarastV3Icon.sm, color: AarastV3Color.danger),
+              const SizedBox(width: AarastV3Space.x1),
+              Flexible(
+                child: Text(lateDays(-n), style: _t(JourneyType.small, bold: true, color: AarastV3Color.danger)),
+              ),
+            ],
+          )
+        : Text(p.by != null ? 'يدفعها ${p.by} · ${inDays(n)}' : inDays(n), style: _t(JourneyType.small, color: _muted));
+    return LayoutBuilder(
+      builder: (context, box) {
+        final stacked = _stack(context, box.maxWidth - dateWidth - AarastV3Space.x3, p.amount, JourneyType.body);
+        final text = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(p.title, style: _t(JourneyType.body, bold: true)),
+            when,
+            if (stacked) ...[const SizedBox(height: AarastV3Space.x1), _amount(p.amount)],
+          ],
+        );
+        return ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AarastV3Size.row + AarastV3Space.x2),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x3),
+            child: Row(
+              children: [
+                date,
+                const SizedBox(width: AarastV3Space.x3),
+                Expanded(child: text),
+                if (!stacked) ...[const SizedBox(width: AarastV3Space.x3), _amount(p.amount)],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Budget extends StatelessWidget {
+  const _Budget(this.g);
+  final Groom g;
+  @override
+  Widget build(BuildContext context) {
+    final over = g.budgetExpected - g.budget;
+    final tone = over > 0 ? AarastV3Color.danger : AarastV3Color.mint;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionTitle('ميزانية التجهيزات', link: 'التفاصيل'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(
+                over > 0 ? LucideIcons.alertCircle : LucideIcons.checkCircle2,
+                size: AarastV3Icon.sm,
+                color: tone,
+              ),
+            ),
+            const SizedBox(width: AarastV3Space.x2),
+            Expanded(
+              child: Text(
+                over > 0 ? 'فوقها بـ${money(over)} بالتقديرات الحالية' : 'باقٍ منها ${money(-over)}',
+                style: _t(JourneyType.body, bold: true, color: tone),
+              ),
+            ),
+          ],
+        ),
+        if (g.budgetNote != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: AarastV3Icon.sm + AarastV3Space.x2),
+            child: Text(g.budgetNote!, style: _t(JourneyType.small, color: _muted)),
+          ),
+        const SizedBox(height: AarastV3Space.x1),
+        _Fact('المتوقع حتى الآن', g.budgetExpected),
+        const _Hair(),
+        _Fact('الميزانية', g.budget),
+        const _Hair(),
+        _Fact('المهر، خارج هذه الميزانية', g.mahr),
+      ],
+    );
+  }
+}
+
+class _Sheet extends StatelessWidget {
+  const _Sheet(this.g);
+  final Groom g;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(_pad, AarastV3Space.x2, _pad, AarastV3Space.x4),
+    decoration: BoxDecoration(color: AarastV3Color.paper, borderRadius: BorderRadius.circular(AarastV3Radius.card)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionTitle('دفعاتك القادمة', link: 'كلها'),
+        for (var i = 0; i < g.payments.length; i++) ...[
+          if (i > 0) const _Hair(indent: _PayRow.dateWidth + AarastV3Space.x3),
+          _PayRow(g.payments[i]),
+        ],
+        const SizedBox(height: AarastV3Space.x4),
+        const _Hair(),
+        const SizedBox(height: AarastV3Space.x2),
+        _Budget(g),
+        const SizedBox(height: AarastV3Space.x4),
+        const _Hair(),
+        const SizedBox(height: AarastV3Space.x2),
+        _sectionTitle('على غيرك'),
+        for (final p in g.others) _PayRow(p),
+      ],
+    ),
+  );
+}
+
+List<Widget> summary(Groom g) => [
+  const _TopBar(),
+  const SizedBox(height: AarastV3Space.x2),
+  const _Tabs(),
+  const SizedBox(height: AarastV3Space.x6),
+  _Answer(g),
+  const SizedBox(height: AarastV3Space.x4),
+  const _Hair(color: AarastV3Color.lineStrong),
+  _Fact('معك الآن', g.cash, big: true),
+  const _Hair(color: AarastV3Color.lineStrong),
+  _Fact('عليك حتى العرس', g.owed, big: true),
+  if (g.after != null) ...[
+    const _Hair(color: AarastV3Color.lineStrong),
+    _Fact('بعد العرس', g.after!.$2, sub: g.after!.$1),
+  ],
+  const SizedBox(height: AarastV3Space.x6),
+  _Sheet(g),
+];
+
+// ---------- the shot ----------
+
+Future<void> _shot(
+  WidgetTester tester,
+  String name,
+  List<Widget> children, {
+  double? h,
+  double w = 400,
+  double scale = 1.15,
+}) async {
+  final key = GlobalKey();
+  Future<void> pump(double height) async {
+    tester.view.physicalSize = Size(w * 2, height * 2);
+    tester.view.devicePixelRatio = 2;
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            backgroundColor: AarastV3Color.canvas,
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(_pad, AarastV3Space.x3, _pad, AarastV3Space.x8),
+              child: Column(key: key, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  addTearDown(tester.view.reset);
+  tester.platformDispatcher.textScaleFactorTestValue = appTextScaler(scale).scale(1);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  await pump(h ?? 4000);
+  if (h == null) {
+    final content = key.currentContext!.size!.height;
+    await pump(content + AarastV3Space.x3 + AarastV3Space.x8);
+  }
+  final error = tester.takeException();
+  if (error != null) debugPrint('EXCEPTION $name: $error');
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/$name.png'));
+}
+
+void main() {
+  setUpAll(() async {
+    pinAppClock(DateTime(2026, 12, 4, 12));
+    await loadPreviewAppFonts();
+  });
+  setUp(() => _hide = false);
+
+  testWidgets('omar 400', (t) => _shot(t, 'dir_a_omar_400', summary(omar())));
+  testWidgets('mohammed 400', (t) => _shot(t, 'dir_a_mohammed_400', summary(mohammed())));
+  testWidgets('omar first screen', (t) => _shot(t, 'dir_a_omar_first_400', summary(omar()), h: 860));
+  testWidgets('mohammed 320', (t) => _shot(t, 'dir_a_mohammed_320', summary(mohammed()), w: 320, scale: 1.3));
+  testWidgets('mohammed hidden', (t) async {
+    _hide = true;
+    await _shot(t, 'dir_a_mohammed_hidden_400', summary(mohammed()));
+  });
+}

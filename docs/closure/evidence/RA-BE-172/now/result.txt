@@ -1,0 +1,7 @@
+== rsvp-link-throttle
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+ℹ skipped 0
+rc=0
+(الخرج الكامل: 0 سطر فشل)

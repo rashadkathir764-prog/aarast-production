@@ -61,7 +61,16 @@ void main() {
       ]),
       '777 123 456',
     );
-    // None is a Yemeni mobile: the first stands, and is told as it is.
+    // D158: no Yemeni mobile, a number of another country written with its
+    // code is taken before a landline.
+    expect(
+      ContactPickerService.preferredContactPhone([
+        '01 234 567',
+        '+966501234567',
+      ]),
+      '+966501234567',
+    );
+    // None can be sent: the first stands, and is told as it is.
     expect(
       ContactPickerService.preferredContactPhone(['01 234 567', '02 333 444']),
       '01 234 567',

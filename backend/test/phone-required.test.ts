@@ -49,7 +49,7 @@ function refusedForPhone(message: string) {
   };
 }
 
-function sharingWith(transactions: { count: number }) {
+function sharingWith(transactions: { count: number }, lookups = { count: 0 }) {
   const invite = {
     id: "invite-1",
     weddingPlanId: "plan-1",
@@ -66,7 +66,12 @@ function sharingWith(transactions: { count: number }) {
     expiresAt: new Date(Date.now() + 86_400_000),
   };
   const prisma = {
-    planInvite: { findUnique: async () => invite },
+    planInvite: {
+      findUnique: async () => {
+        lookups.count += 1;
+        return invite;
+      },
+    },
     $transaction: async () => {
       transactions.count += 1;
       throw new Error(REACHED_THE_WRITE);
@@ -91,6 +96,39 @@ test("D139: accepting an invitation without a verified number answers PHONE_REQU
   await assert.rejects(sharing.acceptInvite(account(true), "invite-token"), new RegExp(REACHED_THE_WRITE));
   assert.equal(transactions.count, 1);
 });
+
+// NEW-942: a WhatsApp invite opened by an account without a number (Google,
+// Apple) is read and refused with that account's own session, so the number
+// it was sent to is linked to it, not signed in as a second account. The
+// read and the refusal answered «not found» here, which left the link no way
+// but proving the number and entering (or creating) the number's account.
+// The answer comes before the invite is looked up: it says nothing of the
+// invite, its plan, or whether the link is live.
+for (const step of ["read", "decline", "accept"] as const) {
+  test(`NEW-942: ${step} of an invite without a verified number answers PHONE_REQUIRED before any lookup`, async () => {
+    const transactions = { count: 0 };
+    const lookups = { count: 0 };
+    const sharing = sharingWith(transactions, lookups);
+    const run = (user: ReturnType<typeof account>) =>
+      step === "read"
+        ? sharing.getInviteForCurrentUser(user, "invite-token")
+        : step === "decline"
+          ? sharing.declineInvite(user, "invite-token")
+          : sharing.acceptInvite(user, "invite-token");
+
+    await assert.rejects(run(account(false)), (error: any) => {
+      refusedForPhone(SIGN_IN_COPY.phoneRequired.invite)(error);
+      assert.doesNotMatch(JSON.stringify(error.getResponse()), /plan-1|invite-1|owner-1/);
+      return true;
+    });
+    assert.equal(lookups.count, 0, "the invite is not looked up");
+    assert.equal(transactions.count, 0, "nothing is written");
+
+    // With its number linked, the same session reads the invite sent to it.
+    await run(account(true)).catch(() => undefined);
+    assert.ok(lookups.count > 0, "the linked account goes on to the invite");
+  });
+}
 
 test("D139: a quote request without a verified number answers PHONE_REQUIRED before it is sent", async () => {
   const transactions = { count: 0 };

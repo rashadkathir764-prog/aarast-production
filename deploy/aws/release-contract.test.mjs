@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -367,4 +367,96 @@ test('the AWS PowerShell scripts parse', () => {
     { encoding: 'utf8' });
     assert.equal(run.status, 0, `${script}.ps1: ${run.stdout}${run.stderr}`);
   }
+});
+
+// NEW-513 (D143): deploy.sh used to keep "the two newest" folders of
+// /opt/aarast/releases by mtime, and the temporary <sha>-images folder took one
+// of the two places, so the release rollback.sh returns to was deleted after
+// every good deploy. The live release and the previous one are kept by name,
+// and only once the new release is healthy. Evidence: docs/closure/evidence/NEW-513/.
+const A = 'a'.repeat(40);
+const B = 'b'.repeat(40);
+const C = 'c'.repeat(40);
+
+/**
+ * Runs release_prune_releases on a fake releases folder holding [trees] (name
+ * to mtime in ISO) and the temporary <sha>-images folders in [images], with a
+ * fake `docker` that only logs. Returns the folders left and the docker calls.
+ */
+function prune({ trees, images = {}, keep }) {
+  const dir = mkdtempSync(join(tmpdir(), 'aarast-prune-'));
+  const slash = (path) => path.replace(/\\/g, '/');
+  try {
+    mkdirSync(join(dir, 'bin'));
+    const releases = join(dir, 'releases');
+    mkdirSync(releases);
+    for (const [name, when] of Object.entries({ ...trees, ...images })) {
+      mkdirSync(join(releases, name, 'deploy/aws/host'), { recursive: true });
+      writeFileSync(join(releases, name, 'deploy/aws/host/deploy.sh'), '');
+      utimesSync(join(releases, name), new Date(when), new Date(when));
+    }
+    writeFileSync(join(dir, 'bin', 'docker'), `#!/bin/bash\necho "docker $*" >>"${slash(join(dir, 'calls'))}"\nexit 0\n`);
+    chmodSync(join(dir, 'bin', 'docker'), 0o755);
+    const run = spawnSync('bash', ['-c', `set -euo pipefail
+. "${slash(join(root, 'deploy/aws/host/release-lib.sh'))}"
+release_prune_releases "${slash(releases)}" "$@"`, 'prune', ...keep], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${join(dir, 'bin')}${process.platform === 'win32' ? ';' : ':'}${process.env.PATH}` },
+    });
+    let calls = '';
+    try { calls = readFileSync(join(dir, 'calls'), 'utf8'); } catch { /* no docker call */ }
+    return { status: run.status, output: run.stdout + run.stderr, left: readdirSync(releases).sort(), calls };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('NEW-513: after a good deploy the live release and the previous one stay, by name, whatever the dates say', () => {
+  // The order the real sequence gives: the old trees, the new tree extracted by
+  // release.ps1, then deploy.sh makes <new>-images, newer than every tree.
+  const run = prune({
+    trees: { [A]: '2026-11-25T10:00:00Z', [B]: '2026-11-29T11:40:00Z', [C]: '2026-11-30T20:00:00Z' },
+    images: { [`${C}-images`]: '2026-11-30T20:01:30Z' },
+    keep: [C, B],
+  });
+  assert.equal(run.status, 0, run.output);
+  assert.deepEqual(run.left.filter((name) => !name.endsWith('-images')), [B, C].sort(), 'the previous release keeps its tree');
+  assert.match(run.calls, new RegExp(`docker image rm aarast-backend:${A} aarast-admin-web:${A} aarast-public-site:${A} aarast-openwa-link:${A}`));
+  assert.doesNotMatch(run.calls, new RegExp(`:${B}|:${C}`), 'the images of the kept releases are not removed');
+  assert.ok(run.left.includes(`${C}-images`), 'the temporary folder is the EXIT trap\'s, not the pruning\'s');
+});
+
+test('NEW-513: a kept release survives even when it is the oldest folder', () => {
+  const run = prune({
+    trees: { [B]: '2026-11-01T00:00:00Z', [C]: '2026-11-30T20:00:00Z', [A]: '2026-11-29T00:00:00Z' },
+    keep: [C, B],
+  });
+  assert.equal(run.status, 0, run.output);
+  assert.deepEqual(run.left, [B, C].sort());
+});
+
+test('NEW-513: a first deploy has no previous release and keeps only the new one', () => {
+  const run = prune({ trees: { [A]: '2026-11-25T10:00:00Z', [C]: '2026-11-30T20:00:00Z' }, keep: [C, '']});
+  assert.equal(run.status, 0, run.output);
+  assert.deepEqual(run.left, [C]);
+  assert.doesNotMatch(run.calls, new RegExp(`:${C}`));
+});
+
+test('NEW-513: with nothing named to keep, nothing is deleted', () => {
+  const run = prune({ trees: { [A]: '2026-11-25T10:00:00Z', [C]: '2026-11-30T20:00:00Z' }, keep: [] });
+  assert.notEqual(run.status, 0, run.output);
+  assert.deepEqual(run.left, [A, C].sort());
+  assert.equal(run.calls, '');
+});
+
+test('NEW-513: deploy.sh prunes only after the release is healthy, and a failed release deletes nothing', () => {
+  const deploy = read('deploy/aws/host/deploy.sh');
+  assert.doesNotMatch(deploy, /ls -1dt/, 'no keeping by modification time');
+  assert.equal([...deploy.matchAll(/release_prune_releases/g)].length, 1, 'one pruning call');
+  const healthy = deploy.indexOf('release_wait_healthy');
+  const failed = deploy.indexOf('exit 1', healthy);
+  const pruned = deploy.indexOf('release_prune_releases');
+  assert.ok(healthy > 0 && failed > healthy, 'the unhealthy path exits');
+  assert.ok(pruned > failed, 'the pruning comes after the unhealthy path has exited');
+  assert.ok(deploy.indexOf('docker builder prune') > failed, 'so does the builder cache cleanup');
+  assert.match(deploy, /release_prune_releases \/opt\/aarast\/releases "\$release" "\$keep_previous"/);
+  assert.match(deploy, /keep_previous=\$\(cat \/opt\/aarast\/previous-release/, 'the previous one is the one rollback.sh reads');
 });

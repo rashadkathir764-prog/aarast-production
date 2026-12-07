@@ -1,0 +1,11 @@
+date read: 2026-11-30
+run 46284640623: conclusion failure, created 2026-11-29T16:33:04Z, head 3d109ffa5 (an ancestor of the fix 48701da0c, three commits before it; the smoke file is the same at both: the fix is the first commit after it to change it)
+failed job: backend-e2e, step «Run all managed smoke suites»
+log lines (2026-11-29T16:37:15Z):
+  FAIL - pay versus total update serializes to one committed action and one rejection
+  FAIL - balance race state matches the action that committed first
+  Balance race diagnostics: statuses=200,201 total=100 paid=100 schedule=PAID
+  Checks: 27 passed, 2 failed
+  RESULT smoke:financial-ledger-concurrency FAIL (1)
+reading: the pre-fix smoke failed when the total change reached the database first (both requests answered 2xx, the date paid the 100 left), which is the order the fix 48701da0c now runs on its own every time.
+git show --stat 48701da0c: backend/scripts/smoke/financial-ledger-concurrency-smoke.js | 44 +++++++++++++++++++++++++++++++++++++------ (the same smoke)

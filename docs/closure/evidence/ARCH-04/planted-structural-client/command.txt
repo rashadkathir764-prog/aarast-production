@@ -1,0 +1,7 @@
+date: 2026-11-30; base commit: 05b3ca83c; detached throwaway worktree <wt:...> prepared by the controller (clean at 05b3ca83c, no branch; backend/node_modules is a link to the main checkout)
+change: ARCH-04 planted fault: insights reads planning's WeddingPlan through a hand-written structural type.
+driver that ran: bash run-exp.sh <wt> <this folder> arch   (a copy of the driver is docs/closure/evidence/ARCH-01/run-exp.sh)
+  1. apply: git apply change.patch
+  2. cd backend && for s in architecture:imports architecture:ownership architecture:ports architecture:r3 architecture:r4 architecture:r5 architecture:r6 architecture:r7 architecture:r8 architecture:r12a architecture:r12b architecture:r12c; do npm run -s $s; done   (every step of npm run architecture, run separately, exit code of each kept)
+  last: git apply -R change.patch, then git status --short (empty = reverted)
+full output: output.txt; exit codes: result.txt

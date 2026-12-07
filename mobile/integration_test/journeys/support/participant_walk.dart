@@ -56,16 +56,17 @@ const viewerFather = ParticipantPersona(
 /// The owner's money as the owner sees it (the seed's figures, D103 to
 /// D105); none of it may reach a participant without the money right.
 const _privateMoney = [
-  '4.9 مليون',
-  '2.6 مليون',
-  // The budget as the app writes it since D129; «7 مليون» matched nothing
-  // any more, so this line guarded nothing.
-  '7 ملايين',
-  '1.6 مليون',
-  '3.3 مليون',
+  // D173: the app writes every amount whole; a short form here would match
+  // nothing and so guard nothing (as «7 مليون» once did after D129).
+  '4,900,000',
+  '2,600,000',
+  // The budget.
+  '7,000,000',
+  '1,600,000',
+  '3,300,000',
   'باقي عليك',
-  'معك 4.2',
-  'موعود 1.2',
+  'معك 4,200,000',
+  'موعود 1,200,000',
   'مدخراتي',
   'خالي أحمد',
   '500,000',
@@ -172,7 +173,8 @@ Future<void> runParticipantWalk(
     if (p.managesGuests) {
       // D80: the helper reads every guest of the plan; he edits, and reads
       // the number of, only the guests he added.
-      // The header counts the guests («124 ضيف»), as the owner's list.
+      // This tab fetches the guest summary only when it is opened.
+      await walk.waitFor(find.textContaining('124 ضيف'), seconds: 12);
       walk.expectSee('124 ضيف', why: 'عدد ضيوف الخطة كلها (D80)');
       walk.expectSee('أكدوا من 124');
       walk.expectSee('أرقام البقية عند العريس', why: 'يقال له لمن الأرقام');
@@ -180,7 +182,8 @@ Future<void> runParticipantWalk(
       if (find.byKey(const ValueKey('guests-add')).evaluate().isEmpty) {
         walk.fail('ما فيه زر إضافة ضيف، والمساعد له حق الضيوف');
       }
-      await walk.tapKey('guest-group-all');
+      // D177: «الأشخاص» is the tab's own list (the «حسب المجموعة» door is
+      // gone), and the search sits in the header.
       // RA-MO-16: the list is built as it scrolls; a person finds a name
       // among a hundred with «دوّر», as the owner's walk does.
       if (await walk.searchGuest(_groomGuestName)) {
@@ -217,6 +220,10 @@ Future<void> runParticipantWalk(
   await walk.step('q16_providers', 'المزوّدون', () async {
     await walk.tab('المزوّدون');
     if (p.managesProviders) {
+      // The directory is the landing tab. Check the participant's bookings
+      // in the plan's requests rather than matching a vendor in the directory.
+      if (!await walk.tapText('طلباتي', wait: 3)) return;
+      await walk.waitFor(find.textContaining('قاعة سبأ'), seconds: 12);
       walk.expectNotSee(
         'ما طلبت من أحد بعد',
         why: 'الخطة فيها قاعة وضيافة محجوزة، والمساعد له حق المزودين',
@@ -231,8 +238,10 @@ Future<void> runParticipantWalk(
     } else {
       // q16: the plan's bookings by day and status, no price.
       walk.expectNotSee('الطلبات والعروض خاصة');
-      walk.expectSee('للاطلاع فقط');
-      walk.expectSee('الأسعار والعروض عند العريس');
+      // NEW-963: the viewer's one name; NEW-967: what was booked outside
+      // the app stays with the owner.
+      walk.expectSee('تشاهد فقط');
+      walk.expectSee('الأسعار والعروض وما حُجز خارج اعّرست عند العريس');
       walk.expectSee('قاعة سبأ', why: 'القاعة المحجوزة');
       walk.expectSee('محجوز');
     }

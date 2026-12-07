@@ -1,0 +1,265 @@
+@Tags(['golden'])
+library;
+
+// TEMPORARY (D181 evidence, not committed under test/): the provider's
+// profile edit before (HEAD's screen, copied into d181_before_edit_profile.dart)
+// and after (the typed address and the map field), and the new map picker,
+// at 320, 360 and 400 with the text at 1.3:
+//   flutter test test/d181_capture_test.dart --update-goldens
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/maps/map_pin.dart';
+import 'package:aarast_mobile/core/maps/map_pin_picker.dart';
+import 'package:aarast_mobile/core/maps/map_tiles.dart';
+import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/features/marketplace/data/marketplace_api.dart';
+import 'package:aarast_mobile/features/marketplace/models/marketplace_models.dart';
+import 'package:aarast_mobile/features/marketplace/providers/marketplace_provider.dart';
+import 'package:aarast_mobile/features/provider_portal/providers/provider_dashboard_provider.dart';
+import 'package:aarast_mobile/features/provider_portal/screens/edit_provider_profile_screen.dart';
+import 'package:aarast_mobile/features/wedding_day/data/plan_events_api.dart';
+import 'package:aarast_mobile/features/wedding_day/models/plan_event.dart';
+import 'package:aarast_mobile/features/wedding_day/providers/plan_events_provider.dart';
+import 'package:aarast_mobile/features/wedding_day/widgets/plan_event_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'd181_before_edit_profile.dart' as before;
+import 'support/fake_map_tiles.dart';
+import 'support/preview_fonts.dart';
+
+class _Api extends ProviderDashboardApi {
+  _Api({this.pin}) : super(ApiClient(tokenProvider: () async => null));
+
+  final MapPin? pin;
+
+  @override
+  Future<ProviderDashboardProfile?> cachedProfile() async => null;
+
+  @override
+  Future<ProviderDashboardProfile> getProfile() async =>
+      ProviderDashboardProfile(
+        id: 'provider-1',
+        businessName: 'قاعة الندى',
+        status: 'ACTIVE',
+        ratingAverage: 0,
+        ratingCount: 0,
+        cityId: 'city-sanaa',
+        phone: '<test phone>',
+        address: 'شارع تعز، جوار جامع النور',
+        description: 'قاعة أعراس تتسع لخمسمئة ضيف.',
+        pin: pin,
+      );
+
+  @override
+  Future<List<MarketplaceService>> getServices() async => const [];
+
+  @override
+  Future<ProviderDashboardSummary> getSummary() async =>
+      ProviderDashboardSummary.empty();
+
+  @override
+  Future<List<ProviderPackage>> getPackages() async => const [];
+
+  @override
+  Future<List<QuoteRequest>> getQuoteRequests() async => const [];
+
+  @override
+  Future<List<ProviderReview>> getReviews() async => const [];
+
+  @override
+  Future<List<MarketplaceBooking>> getBookings() async => const [];
+
+  @override
+  Future<List<DateTime>> getBlockedDates() async => const [];
+}
+
+class _Cities extends MarketplaceApi {
+  _Cities() : super(ApiClient(tokenProvider: () async => null));
+
+  @override
+  Future<List<MarketplaceCity>> getCities() async => const [
+    MarketplaceCity(id: 'city-sanaa', nameAr: 'صنعاء'),
+  ];
+
+  @override
+  Future<List<ProviderCategory>> getCategories() async => const [
+    ProviderCategory(id: 'halls', nameAr: 'قاعات'),
+  ];
+}
+
+void _phone(WidgetTester tester, double width, double height) {
+  tester.view.physicalSize = Size(width, height);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+  addTearDown(() {
+    tester.view.reset();
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+}
+
+Future<void> _pumpEdit(WidgetTester tester, Widget screen, _Api api) async {
+  SharedPreferences.setMockInitialValues({});
+  final dashboard = ProviderDashboardProvider(api);
+  await dashboard.loadDashboard();
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<ProviderDashboardProvider>.value(
+          value: dashboard,
+        ),
+        ChangeNotifierProvider<ProviderMarketplaceProvider>(
+          create: (_) => ProviderMarketplaceProvider(_Cities()),
+        ),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: screen,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(loadPreviewAppFonts);
+  tearDown(AarastMapTiles.resetForTest);
+
+  void tilesOn() {
+    AarastMapTiles.urlOverride = 'https://tiles.example.test/{z}/{x}/{y}.png';
+    AarastMapTiles.attributionOverride =
+        '© MapTiler © OpenStreetMap contributors';
+    AarastMapTiles.tileProviderOverride = FakeMapTiles();
+  }
+
+  for (final width in [320.0, 360.0, 400.0]) {
+    final w = width.toInt();
+
+    testWidgets('edit before $w', (tester) async {
+      _phone(tester, width, 1500);
+      await _pumpEdit(tester, const before.EditProviderProfileScreen(), _Api());
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('d181/edit_${w}_before.png'),
+      );
+    });
+
+    testWidgets('edit after $w, map and pin', (tester) async {
+      tilesOn();
+      _phone(tester, width, 1500);
+      await _pumpEdit(
+        tester,
+        const EditProviderProfileScreen(),
+        _Api(pin: const MapPin(15.3542, 44.2067)),
+      );
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('d181/edit_${w}_after.png'),
+      );
+    });
+
+    testWidgets('edit after $w, map, no pin yet', (tester) async {
+      tilesOn();
+      _phone(tester, width, 1500);
+      await _pumpEdit(tester, const EditProviderProfileScreen(), _Api());
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('d181/edit_${w}_after_nopin.png'),
+      );
+    });
+
+    testWidgets('edit after $w, no map in the build', (tester) async {
+      _phone(tester, width, 1500);
+      await _pumpEdit(tester, const EditProviderProfileScreen(), _Api());
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('d181/edit_${w}_after_nomap.png'),
+      );
+    });
+
+    // b13: no tiles is the sheet as it was (the map field is not built);
+    // with tiles, no place yet, and a place picked.
+    for (final (phase, tiles, pin) in [
+      ('before', false, null),
+      ('after_nopin', true, null),
+      ('after', true, const MapPin(15.3542, 44.2067)),
+    ]) {
+      testWidgets('event sheet $w $phase', (tester) async {
+        if (tiles) tilesOn();
+        _phone(tester, width, 1500);
+        final event = PlanEvent(
+          id: 'maqeel',
+          type: PlanEventType.maqeel,
+          date: DateTime(2027, 1, 20),
+          slot: PlanEventSlot.afterDhuhr,
+          placeLabel: 'بيت الوالد',
+          mapUrl: 'https://maps.app.goo.gl/abc',
+          address: 'شارع تعز، جوار جامع النور',
+          pin: pin,
+        );
+        final events = PlanEventsProvider(
+          api: PlanEventsApi(ApiClient(tokenProvider: () async => null)),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            locale: const Locale('ar'),
+            supportedLocales: const [Locale('ar')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: JourneyProfileScope(
+              profile: JourneyProfile.groom,
+              child: Scaffold(
+                backgroundColor: AarastV3Color.canvas,
+                body: SingleChildScrollView(
+                  child: PlanEventSheet(
+                    weddingPlanId: 'plan-1',
+                    provider: events,
+                    type: PlanEventType.maqeel,
+                    event: event,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('d181/event_${w}_$phase.png'),
+        );
+      });
+    }
+
+    testWidgets('picker $w', (tester) async {
+      tilesOn();
+      _phone(tester, width, 760);
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: const JourneyProfileScope(
+            profile: JourneyProfile.groom,
+            child: MapPinPickerScreen(initial: MapPin(15.3542, 44.2067)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('d181/picker_$w.png'),
+      );
+    });
+  }
+}

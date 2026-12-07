@@ -1,0 +1,13 @@
+diff --git a/backend/src/guests/guest-rsvp.service.ts b/backend/src/guests/guest-rsvp.service.ts
+index 7e54ceaf4..14c7ff56c 100644
+--- a/backend/src/guests/guest-rsvp.service.ts
++++ b/backend/src/guests/guest-rsvp.service.ts
+@@ -833,7 +833,7 @@ export class GuestRsvpService {
+       const placeChanged =
+         (input.mapUrl !== undefined && next.mapUrl !== (before?.mapUrl ?? null)) ||
+         (input.address !== undefined && next.address !== (before?.address ?? null));
+-      if (placeChanged && !this.permissions.canManagePlan(context)) {
++      if (placeChanged && !this.permissions.canManageGuests(context)) {
+         throw new ForbiddenException({
+           statusCode: 403,
+           code: "INVITATION_CARD_PLACE_NEEDS_PLAN_RIGHT",

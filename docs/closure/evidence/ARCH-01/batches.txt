@@ -1,0 +1,75 @@
+# t8-architecture experiment batches, 2026-11-30, base 05b3ca83c, three controller-prepared detached worktrees (wt-t8, wt-t8b, wt-t8c)
+# each line: experiment: steps that failed (arch mode) or command -> exit (cmd mode) | revert check
+# batches A, B, C ran with the first version of the driver (arch mode only, no apply.sh / commands.list support).
+# While they ran the driver file was edited; three in-flight runs (NEW-07 control, NEW-08 users, NEW-08 expenses) finished their twelve steps
+# but stopped before the revert. They were reverted by hand (git apply -R change.patch; git status --short empty) and re-run cleanly in batches D and E.
+# NEW-08 debts was re-run in batch F to add the legacy-finance-removal test. From batch D on, the driver is the copy saved as run-exp.sh.
+
+## batch A (wt-t8)
+ARCH-01__planted-legacy-root-file: steps that failed: none | reverted: git apply -R change.patch; git status --short is empty
+ARCH-04__planted-any-client: steps that failed: none | reverted: git apply -R change.patch; git status --short is empty
+ARCH-04__planted-structural-client: steps that failed: none | reverted: git apply -R change.patch; git status --short is empty
+ARCH-04__control-typed-client: steps that failed: architecture:ownership | reverted: git apply -R change.patch; git status --short is empty
+NEW-07__planted-unclassified-folder-import: steps that failed: none | reverted: git apply -R change.patch; git status --short is empty
+NEW-07__control-context-root-import: steps that failed: architecture:imports architecture:ports architecture:r3 | => npm run architecture (the && chain of the same steps) would exit non-zero
+
+## batch B (wt-t8c)
+NEW-08__plain-sharing: steps that failed: architecture:r7 | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__plain-auth: steps that failed: architecture:r5 | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__plain-common: steps that failed: architecture:ports architecture:r3 | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__plain-outbox: steps that failed: architecture:ports architecture:r3 | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__plain-debts: steps that failed: none | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__plain-users: steps that failed: architecture:r5 | => npm run architecture (the && chain of the same steps) would exit non-zero
+
+## batch C (wt-t8b)
+NEW-08__plain-contexts: steps that failed: architecture:r5 | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__plain-contribution-history: steps that failed: architecture:r7 | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__plain-expenses: steps that failed: none | => npm run architecture (the && chain of the same steps) would exit 0
+
+## batch D (wt-t8)
+NEW-07__control-context-root-import: steps that failed: architecture:imports architecture:ports architecture:r3  | reverted: git apply -R change.patch; git status --short is empty
+NEW-07__planted-unclassified-folder-prisma: steps that failed: architecture:ownership  | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__plain-users: steps that failed: architecture:r5  | reverted: git apply -R change.patch; git status --short is empty
+NEW-06__planted-duplicate-lock-in-repository: command: cd backend && node --test -r ts-node/register test/scheduler-lock.test.ts  -> exit=0  | reverted: git apply -R change.patch; git status --short is empty
+NEW-06__control-duplicate-lock-in-read-file: command: cd backend && node --test -r ts-node/register test/scheduler-lock.test.ts  -> exit=1  | reverted: git apply -R change.patch; git status --short is empty
+ARCH-07__planted-undeclared-feature-edge: command: node scripts/check-mobile-boundaries.mjs --strict  -> exit=0  | reverted: git apply -R change.patch; git status --short is empty
+ARCH-07__control-import-without-show: command: node scripts/check-mobile-boundaries.mjs --strict  -> exit=1  | reverted: git apply -R change.patch; git status --short is empty
+
+## batch E (wt-t8b)
+NEW-08__plain-expenses: steps that failed: none command: cd backend && node --test -r ts-node/register test/legacy-finance-removal.test.ts  -> exit=0  | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__plain-me: steps that failed: architecture:r5  | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__plain-financial-commitments: steps that failed: none command: cd backend && node --test -r ts-node/register test/legacy-finance-removal.test.ts  -> exit=0  | reverted: git apply -R change.patch; git status --short is empty
+NEW-03__planted-smoke-type-error: command: cd backend && npm run -s check  -> exit=0 command: cd backend && npx tsc -p tsconfig.json --noEmit --listFilesOnly | grep -c "scripts/smoke/" ; true  -> exit=0 command: cd backend && npx tsc --noEmit --pretty false --strict --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata --skipLibCheck --module commonjs --target ES2021 --moduleResolution node scripts/smoke/booking-smoke.ts  -> exit=2 command: cd backend && node scripts/smoke/phase0-source-guard.js  -> exit=0 command: cd backend && grep -rlE "(require\(|from ).*booking-smoke" test ; echo "test files that load booking-smoke: $(grep -rlE '(require\(|from ).*booking-smoke' test | wc -l)"  -> exit=0 command: cd backend && node --test -r ts-node/register test/bookings-service.test.ts  -> exit=0 command: cd backend && npm run -s architecture:imports  -> exit=0  | reverted: git apply -R change.patch; git status --short is empty
+
+## batch F (wt-t8c)
+NEW-08__plain-installments: steps that failed: none command: cd backend && node --test -r ts-node/register test/legacy-finance-removal.test.ts  -> exit=0  | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__plain-debts: steps that failed: none command: cd backend && node --test -r ts-node/register test/legacy-finance-removal.test.ts  -> exit=0  | reverted: git apply -R change.patch; git status --short is empty
+NEW-08__planted-sharing-import: steps that failed: architecture:r7  | reverted: git apply -R change.patch; git status --short is empty
+NEW-09__planted-dead-code-paths: command: node scripts/docs-verify.mjs  -> exit=0  | reverted: git apply -R change.patch; git status --short is empty
+NEW-09__control-broken-md-link: command: node scripts/docs-verify.mjs  -> exit=1  | reverted: git apply -R change.patch; git status --short is empty
+
+## batch G (wt-t8)
+NEW-401__retired-root-reason: command: cd backend && npm run -s architecture:r7  -> exit=2 command: cd backend && ARCHITECTURE_DEBUG=1 npm run -s architecture:r7  -> exit=2 command: cd backend && npm run -s architecture:r5  -> exit=2 command: cd backend && ARCHITECTURE_DEBUG=1 npm run -s architecture:r5  -> exit=2  | reverted: git apply -R change.patch; git status --short is empty
+ARCH-08__mobile-baseline-missing: command: node scripts/check-mobile-boundaries.mjs --strict  -> exit=2  | reverted: bash revert.sh; git status --short is empty
+BASE__clean-worktree: command: node scripts/docs-verify.mjs  -> exit=0 command: cd backend && npx tsc --noEmit --pretty false --strict --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata --skipLibCheck --module commonjs --target ES2021 --moduleResolution node scripts/smoke/booking-smoke.ts  -> exit=0 command: cd backend && npx tsc -p tsconfig.json --noEmit --listFilesOnly | grep -c "scripts/smoke/" ; true  -> exit=0 command: node scripts/check-mobile-boundaries.mjs --strict  -> exit=0  | reverted: bash revert.sh; git status --short is empty
+
+## batch H (wt-t8b)
+ARCH-05__planted-public-imports-infrastructure: steps that failed: none  | reverted: git apply -R change.patch; git status --short is empty
+ARCH-08__planted-allowlisted-platform-edge: steps that failed: architecture:imports architecture:r3  | reverted: git apply -R change.patch; git status --short is empty
+NEW-10__deleted-r5-design: steps that failed: none  | reverted: bash revert.sh; git status --short is empty
+NEW-10__deleted-r12b-report: steps that failed: none  | reverted: bash revert.sh; git status --short is empty
+NEW-10__control-r8-design-byte: steps that failed: architecture:r3 architecture:r4 architecture:r7 architecture:r8  | reverted: git apply -R change.patch; git status --short is empty
+NEW-10__tests-with-both-deleted: command: cd backend && node --test -r ts-node/register test/architecture-r5-identity-relocation.test.ts test/architecture-r12b-planning-public-contracts.test.ts test/architecture-r3-scope.test.ts 2>&1 | grep -E "^(✖|ℹ (tests|pass|fail|skipped) )" ; exit ${PIPESTATUS[0]}  -> exit=1  | reverted: bash revert.sh; git status --short is empty
+
+## batch I (wt-t8)
+NEW-08__planted-expenses-deep-import: command: cd backend && for s in architecture:imports architecture:ownership architecture:ports architecture:r3 architecture:r4 architecture:r5 architecture:r6 architecture:r7 architecture:r8 architecture:r12a architecture:r12b architecture:r12c; do npm run -s $s; done   (each step of npm run architecture, run separately)
+NEW-08__planted-expenses-deep-import: steps that failed: none
+NEW-08__planted-expenses-deep-import: command: cd backend && node --test -r ts-node/register test/legacy-finance-removal.test.ts  -> exit=0
+
+## batch J (wt-t8)
+NEW-10__r12b-test-with-report-deleted: exit=1 | reverted: bash revert.sh; git status --short is empty
+NEW-10__r5-tests-with-design-deleted: exit=0 | reverted: bash revert.sh; git status --short is empty
+
+
+## batch K (wt-t8c)
+COMBINED__passing-plants-vs-architecture-tests: see evidence/NEW-07/combined-passing-plants/result.txt

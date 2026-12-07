@@ -248,9 +248,10 @@ test("the owner's money summary weighs funding against confirmed costs", async (
     weddingCost: {
       // RA-BE-23: the currency lock asks whether any agreement exists.
       findFirst: async () => ({ id: "cost-1" }),
-      // V1 checklist 4.10: the private-cost pre-filter finds none.
+      // V1 checklist 4.10: the private-cost pre-filter finds none; no
+      // agreement was cancelled (D174, MODEL R1).
       findMany: async ({ where }: any) =>
-        where?.privateToUserId
+        where?.privateToUserId || where?.status === "CANCELLED"
           ? []
           : [
               { id: "cost-1", budgetCategoryId: "cat-1", totalAmount: new Prisma.Decimal("400000"), title: "القاعة" },
@@ -291,9 +292,15 @@ test("the owner's money summary weighs funding against confirmed costs", async (
   assert.equal(summary.funding?.availableCash, "50000");
   // D103: on the owner, the hall's 250,000 left and the whole loan (its
   // late 50,000 counted today, and the 150,000 with no plan); the father's
-  // promise has no day, so it is not counted. 50,000 in hand: 400,000 short.
+  // promise has no day, so it is not counted.
   assert.equal(summary.coverage?.total, "450000");
-  assert.equal(summary.funding?.shortfall, "400000");
+  // Changed on purpose (D174, MODEL R3 L3, R7): the loan's 150,000 with no
+  // repayment day is a debt after the wedding with no day, in no walk (its
+  // own line, `funding.loanUnplanned`). 50,000 in hand: 250,000 short (it
+  // was 400,000).
+  assert.equal(summary.funding?.shortfall, "250000");
+  assert.equal(summary.funding?.loanDebt, "200000");
+  assert.deepEqual(summary.funding?.loanUnplanned.map((loan) => loan.amount), ["150000"]);
   assert.equal(summary.funding?.loanOutstanding, "200000");
   assert.equal(summary.funding?.overdueLoanRepayments, 1);
   assert.deepEqual(

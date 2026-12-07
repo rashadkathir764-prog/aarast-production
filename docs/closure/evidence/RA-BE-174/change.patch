@@ -1,0 +1,13 @@
+diff --git a/backend/src/guests/guest-rsvp.service.ts b/backend/src/guests/guest-rsvp.service.ts
+index 7e54ceaf4..d287ff73f 100644
+--- a/backend/src/guests/guest-rsvp.service.ts
++++ b/backend/src/guests/guest-rsvp.service.ts
+@@ -1330,7 +1330,7 @@ export class GuestRsvpService {
+     weddingPlanId: string,
+   ): Promise<WeddingPlan> {
+     const plan = await this.livePlan(tx, weddingPlanId);
+-    if (rsvpLinkClosed(plan.weddingDate, new Date())) {
++    if (false) {
+       throw new GoneException({
+         statusCode: 410,
+         code: "RSVP_LINK_EXPIRED",

@@ -36,7 +36,7 @@ void main() {
       await walk.step('o02_money', 'المال من نسخة الجوال', () async {
         await walk.tab('المال');
         // The summary's first figure, read from the phone's copy.
-        walk.expectSee('المتبقي عليك', why: 'الملخص من نسخة الجوال');
+        walk.expectSee('عليك حتى العرس', why: 'الملخص من نسخة الجوال (D176)');
         // A prior booking walk changes the seed's 1.6. Preserve the exact
         // figure AND unit that offline_prime actually displayed online.
         await walk.expectRememberedMoneyHero();

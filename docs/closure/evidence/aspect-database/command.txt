@@ -1,0 +1,74 @@
+Aspect 7 (database and data integrity), agent 13a-db, 2026-11-30.
+Read-only on the repository. No product code, schema or migration changed; no flutter, no walks, no production, no commit.
+Product code read from the checkout at D:/projects/aarast (backend/ equals 05b3ca83c; see base.txt).
+
+1. Static inventory (no database). Scripts in this folder; scratch output in the session scratchpad t13db/.
+   cd /d/ && cd /d/projects/aarast/backend
+   node ../docs/closure/evidence/aspect-database/schema-inventory.js D:/projects/aarast/backend <scratch>/schema.json 2>&1 | sed 's/[[:space:]]*$//' > schema-inventory.txt
+   node ../docs/closure/evidence/aspect-database/query-inventory.js D:/projects/aarast/backend <scratch>/schema.json <scratch>/index-vs-queries.tsv 2>&1 | sed 's/[[:space:]]*$//' > index-vs-queries.txt
+   sed 's/[[:space:]]*$//' <scratch>/index-vs-queries.tsv > index-vs-queries.tsv
+   schema-inventory: every relation with its onDelete/onUpdate, every declared index, id-like columns with no foreign key.
+   query-inventory: every Prisma model call in backend/src (TypeScript compiler API), its where/orderBy keys, matched to the
+   leading column of the indexes the schema declares. index-vs-queries.tsv is the table (one row per call: file, line, model,
+   operation, where keys, orderBy, coverage). The schema does not declare the 28 partial and 7 expression indexes the
+   migrations create, so its NOT-COVERED lines are candidates; step 2 decides them on the real database.
+
+2. Database probe on an isolated PostgreSQL started for this probe and stopped after it (no shared or dev database used):
+   docker run -d --name aspect7-t13db-pg -e POSTGRES_HOST_AUTH_METHOD=trust -p <loopback only>:5499:5432 \
+     postgres@sha256:16bc17c64a573ef34162af9298258d1aec548232985b33ed7b1eac33ba35c229
+   cd /d/ && cd /d/projects/aarast/backend
+   PROBE_PG_URL=<the container's local URL, from the environment, never printed> \
+     node ../docs/closure/evidence/aspect-database/db-probe.js D:/projects/aarast/backend 2>&1 | sed 's/[[:space:]]*$//' > result.txt
+   docker stop aspect7-t13db-pg && docker rm aspect7-t13db-pg
+   What db-probe.js does, in order:
+   a. CREATE DATABASE aspect7_main and aspect7_shadow.
+   b. prisma migrate deploy on aspect7_main (every migration of 05b3ca83c). prisma.config.ts loads backend/.env when it exists;
+      the probe passes DATABASE_URL explicitly and reads the applied count from aspect7_main itself (156), which shows deploy
+      ran there and not on another database.
+   c. prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema --shadow-database-url <shadow> --exit-code
+      and prisma migrate diff --from-url <aspect7_main> --to-schema-datamodel prisma/schema --script --exit-code.
+   d. Catalog reads: foreign keys with their ON DELETE action and whether any index leads with the referencing column;
+      the CASCADE / SET NULL keys into money, booking and audit tables; index, CHECK and trigger counts; the type of every
+      money-named numeric column; every float column.
+   e. Writes tried in one transaction that is rolled back (synthetic rows only): negative payment, paid above total,
+      a paid figure that disagrees with the ledger, a payment that takes the ledger past the total, negative funding source,
+      unsupported currency, edit and delete of a recorded payment, delete of a cost with a payment, delete of a plan with money,
+      delete of a fresh audit row.
+   f. EXPLAIN with SET LOCAL enable_seqscan = off on the candidates from step 1 and on controls (empty tables: this shows which
+      index a plan can use, not timing). The verdict names a whole-index read when the index used does not lead with a column
+      the query filters on (PostgreSQL 16 has no skip scan).
+   g. Timed: EXPLAIN (ANALYZE) of DELETE of one guest group with 200000 synthetic guests in 200 plans, with the foreign key as
+      built by the migrations and again with a probe index on Guest(groupId); rolled back.
+   h. DROP DATABASE both (last line of result.txt before the exit code).
+
+3. Readings with no script (file and line in each item and in row.md): transaction isolation and retry
+   (backend/src/platform/database/serializable-transaction.ts), money writes (backend/src/wedding-costs/wedding-costs.service.ts),
+   money kernel and currency list (backend/src/shared-kernel/money/), the money picture (backend/src/modules/finance/infrastructure/money-picture.ts),
+   Number(/parseFloat/toNumber() over backend/src:
+   grep -rn "toNumber()\|parseFloat(\|Number(" --include=*.ts backend/src | grep -iE "amount|total|paid|price|budget|money|sum|cost"
+   Correction round 1: this filter keeps only lines that name a money word, so it missed two Number( sites on amounts:
+   backend/src/wedding-plans/wedding-plans.service.ts:1161 and backend/src/modules/marketplace/public/quote-offer-versions.ts:73
+   (both "Number(x) <= 0" after a text-pattern check; the stored value is the text). Eight sites in all.
+
+4. Correction round 1 (2026-11-30), after the independent review of step 2e. Step 2e (db-probe.js) tried each write between
+   SAVEPOINT and RELEASE SAVEPOINT inside a transaction that ended in ROLLBACK. The eight deferred constraint triggers of the
+   database (DEFERRABLE INITIALLY DEFERRED, for example WeddingCost_ledger_integrity and CostPayment_ledger_integrity in
+   backend/prisma/migrations/20260714190000_unify_money_domain/migration.sql:463-471) run at COMMIT or at SET CONSTRAINTS ... IMMEDIATE,
+   not at RELEASE SAVEPOINT, so every ACCEPTED line of result.txt is void (NEW-810 is "ثبت عدم صحتها"). The refused lines stay valid.
+   db-probe-v2.js replaces step 2e: each attempt runs in its own transaction that is really committed, after a committed fixture.
+   Same isolated database recipe, a new container started and removed by this round, the same pinned digest (PostgreSQL 16.14):
+   docker run -d --name aspect7-fix1-pg -e POSTGRES_HOST_AUTH_METHOD=trust -p <loopback only>:5498:5432 \
+     postgres@sha256:16bc17c64a573ef34162af9298258d1aec548232985b33ed7b1eac33ba35c229
+   cd /d/ && cd /d/projects/aarast/backend
+   PROBE_PRISMA_CONFIG=<scratch>/prisma.config.ts PROBE_PG_URL=<the container's local URL, from the environment, never printed> \
+     node ../docs/closure/evidence/aspect-database/db-probe-v2.js D:/projects/aarast/backend 2>&1 | sed 's/[[:space:]]*$//' > result-v2.txt
+   docker stop aspect7-fix1-pg && docker rm aspect7-fix1-pg
+   <scratch>/prisma.config.ts is a copy of the project's config without the lines that load backend/.env (schema and migrations paths only),
+   passed with --config, so no .env is read. No development or production database was used. After the removal,
+   docker ps -a | grep -c "aspect7\|review7" gave 0; no other container was touched.
+   Also changed in v2: the deferrable triggers are listed from pg_trigger (8); a method check shows the old method next to SET CONSTRAINTS ALL IMMEDIATE;
+   more attempts (a payment without the figure, status PAID against the ledger, the control, edit of a fresh audit row); the timed section
+   starts with SET CONSTRAINTS ALL IMMEDIATE (it stays rolled back on purpose: it measures timing).
+   result.txt keeps the version 1 output, with the two ACCEPTED lines and the section header marked CORRECTION.
+   result-v2.txt was edited after capture in two ways only: the local setup path was masked, and a last line with the
+   probe's exit code was appended. The probe output itself is unchanged (independent re-run on 2026-11-30 matched).

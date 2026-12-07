@@ -24,6 +24,12 @@ export interface MoneyPictureQuery {
    * pays the mahr; omitted is false (the mahr outside the budget, C1).
    */
   budgetIncludesMahr?: boolean;
+  /**
+   * D174-1: the plan's wedding day, as the caller read the plan through the
+   * planning contract (`PlanReadPort`). Omitted or null: none set, and the
+   * money has one horizon (F7).
+   */
+  weddingDate?: Date | null;
   /** A contributor's own costs and items; null reads the whole plan. */
   scope: {
     costIds: readonly string[];
@@ -53,8 +59,15 @@ export interface MoneyPicture {
     total: string | null;
     /** D114: the mahr counts against the budget (only on a plan that pays it). */
     includesMahr: boolean;
+    /**
+     * D170 (MODEL R4): «ميزانية التجهيزات», never with the mahr; null without
+     * a budget, and while the mahr inside it is not agreed yet.
+     */
+    prepBudget: string | null;
+    /** «ميزانية الزواج»: the prep budget and the mahr; null while either is unknown. */
+    marriageBudget: string | null;
     allocated: string;
-    /** The budget less the allocations, and the mahr's expected cost when inside. */
+    /** «غير موزّع» (R5): the prep budget less the allocations; null while it is unknown. */
     unallocated: string | null;
     /** The wedding agreements, and the mahr's when inside (D114). */
     confirmedCost: string;
@@ -66,14 +79,20 @@ export interface MoneyPicture {
     outstanding: string;
     /** The wedding agreements, never the mahr's, in both modes (RA-MO-147). */
     count: number;
+    /** @deprecated Kept for apps before contract 2: `expected.prepLeft` is the figure. */
     remaining: string | null;
   };
-  /** Every agreement, the mahr's included. */
+  /** Every live agreement, the mahr's included. */
   costs: {
     total: string;
     paid: string;
+    /** «دفعت أنت»: his money, and payments he answered «نفس المال» (R8). */
     paidByOwner: string;
+    /** «دفع عنك غيرك». */
     paidByOthers: string;
+    /** «منها على اتفاق ملغى» (R1): his money paid on agreements cancelled since. */
+    paidOnCancelled: string;
+    /** Each agreement's rest, never below zero. */
     outstanding: string;
     count: number;
   };
@@ -129,18 +148,25 @@ export interface MoneyPicture {
     /** The whole wedding, the mahr with it. */
     total: string;
     /**
-     * The budget less the wedding items' expected cost, and the mahr's when
-     * it counts inside the budget (D114); null without a budget.
+     * @deprecated Kept for apps before contract 2: the budget less the
+     * wedding items' expected cost, and the mahr's when it counts inside the
+     * budget (D114); null without a budget. `prepLeft` is the figure (D170).
      */
     budgetLeft: string | null;
+    /** «تحت الميزانية بـ / فوقها بـ» (R4): the prep budget less its expected cost. */
+    prepLeft: string | null;
   };
-  /** D102: what is left to pay, and on whom. */
+  /** D102, D174-1: what is left to pay, and on whom. */
   outstanding: {
     total: string;
-    /** On the owner (D59): his agreements, shared ones, and the mahr he pays. */
+    /** «كل ما عليك» (D59): his agreements, shared ones, and the whole mahr he pays. */
     owner: string;
     /** Of `owner`, the mahr. */
     ownerMahr: string;
+    /** «عليك حتى العرس» (R2). */
+    ownerByWedding: string;
+    /** «عليك بعد العرس»: the rest of `owner` (the deferred mahr after it or with no day). */
+    ownerAfterWedding: string;
     /** On the family and the other side. */
     others: string;
   };
@@ -181,15 +207,24 @@ export interface MoneyPicture {
     total: string;
     received: string;
     pledged: string;
-    /** What the owner's own money paid on agreements («صرفت»). */
+    /** What the owner's own money paid on agreements («صرفت»), `costs.paidByOwner`. */
     spent: string;
-    /** D104: received − spent − loanRepaid, never below zero. */
-    availableCash: string;
     /**
-     * D103: what is needed beyond his money (and promised money with a day
-     * to come) for everything on him to be paid on its day; null when it is.
+     * D104, MODEL R1: received − what his money paid (cancelled agreements
+     * included) − loanRepaid, never below zero.
+     */
+    availableCash: string;
+    /** R1: «سجّلت دفعات أكثر مما وصلك بـ»: what «معك» would be below zero. */
+    unrecordedSpend: string;
+    /**
+     * D174-3 (contract 2): what the money in hand lacks by the wedding day,
+     * promised money apart (the coverage's `shortfall`); null when it covers.
      */
     shortfall: string | null;
+    /** R2, R7: «سُلف تردّها»: planned repayments and what has no plan yet. */
+    loanDebt: string;
+    /** R7: «بلا مواعيد سداد», loan by loan (in no walk). */
+    loanUnplanned: Array<{ sourceId: string; amount: string }>;
     loanTotal: string;
     loanRepaid: string;
     loanOutstanding: string;
@@ -213,6 +248,12 @@ export interface MoneyPicture {
     count: number | null;
     amount: string | null;
   }>;
+  /**
+   * D174-6 (MODEL R8): «قد يكون مكررًا»: a payment someone else made for the
+   * owner and family money he recorded as received, of one amount within
+   * three days, until he answers «نفس المال؟». Empty for anyone else.
+   */
+  duplicateSuspects: Array<{ sourceId: string; paymentId: string; amount: string }>;
   /**
    * RA-BE-138 (Q-34 (ب)): the reader's agreements whose booking the
    * provider declined or cancelled. They stay in what was agreed and are
@@ -242,8 +283,11 @@ export interface MoneyBucket {
 }
 
 export interface MoneyObligation {
-  kind: 'DUE' | 'UNDATED' | 'LOAN_REPAYMENT' | 'LOAN_UNPLANNED';
-  /** The date (DUE), the agreement (UNDATED), the repayment, or the loan. */
+  kind: 'DUE' | 'UNDATED' | 'MAHR_DEFERRED' | 'LOAN_REPAYMENT' | 'LOAN_UNPLANNED';
+  /**
+   * The date (DUE), the agreement (UNDATED), the agreement with `-deferred`
+   * (MAHR_DEFERRED, D171), the repayment, or the loan.
+   */
   id: string;
   weddingCostId: string | null;
   budgetCategoryId: string | null;
@@ -264,13 +308,31 @@ export interface MoneyObligation {
   payerName: string | null;
   ownerMoney: boolean;
   mahr: boolean;
+  /**
+   * D174-1: BY_WEDDING (on or before the wedding day, a late line today, or
+   * an agreement's undated rest), AFTER_WEDDING, or UNDATED_AFTER_WEDDING
+   * (the undated deferred mahr, a loan with no repayment days: in no walk).
+   */
+  horizon: 'BY_WEDDING' | 'AFTER_WEDDING' | 'UNDATED_AFTER_WEDDING';
 }
 
+export type MoneyCoverageStepKind =
+  | 'DUE'
+  | 'MAHR'
+  | 'UNDATED'
+  | 'MAHR_DEFERRED'
+  | 'LOAN_REPAYMENT'
+  | 'LOAN_UNPLANNED'
+  | 'PLEDGE';
+
 export interface MoneyCoverageShort {
+  /** Null: an agreement's undated rest, «قبل العرس». */
   date: Date | null;
   amount: string;
   title: string;
   id: string;
+  /** The line's kind (what makes it short: a payment, the deferred mahr, a loan's repayment). */
+  kind: MoneyCoverageStepKind;
 }
 
 export interface MoneyCoverageRun {
@@ -291,21 +353,45 @@ export interface MoneyCoveragePledge {
 
 export interface MoneyCoverage {
   /**
-   * D103: NOTHING_DUE; COVERED (everything on its day, by `lastDate`);
-   * COVERED_IF_PLEDGES (only if the promised money arrives on its day;
-   * without it, `withoutPledges.firstShort`); SHORT (`withPledges.firstShort`,
-   * and `withPledges.deepest` is what is needed beyond it).
+   * MODEL R3 (D174, contract 2), the first that holds: NOTHING_DUE (nothing
+   * on him, no loan to repay); NOTHING_DUE_BY_WEDDING (nothing before the
+   * wedding, something after it); COVERED (the money in hand pays everything
+   * on its day through the wedding); COVERED_IF_PLEDGES (only if the promised
+   * money arrives on its day); SHORT.
    */
-  verdict: 'NOTHING_DUE' | 'COVERED' | 'COVERED_IF_PLEDGES' | 'SHORT';
+  verdict:
+    | 'NOTHING_DUE'
+    | 'NOTHING_DUE_BY_WEDDING'
+    | 'COVERED'
+    | 'COVERED_IF_PLEDGES'
+    | 'SHORT';
   cash: string;
+  /** Everything on him: his agreements, the whole mahr, his loans. */
   total: string;
+  /** The agreements' undated rest on him, taken at the end of the wedding day. */
   undated: string;
   lastDate: Date | null;
   hasLoan: boolean;
+  /**
+   * Horizon A (D174-1): the money in hand through the wedding day. Its
+   * `firstShort` is «أول نقص»: its day (null: «قبل العرس») and what the
+   * money lacks at the end of that day.
+   */
   withoutPledges: MoneyCoverageRun;
+  /** Horizon A with the promised money that has a day still to come. */
   withPledges: MoneyCoverageRun;
+  /** Horizon B: the money in hand on through the lines after the wedding. */
+  afterWedding: MoneyCoverageRun;
+  /** D174-3: «ينقصك», the money in hand only; with SHORT and COVERED_IF_PLEDGES. */
+  shortfall: string | null;
+  /** With SHORT: what it would lack if the promised money came on its day. */
+  shortfallIfPledges: string | null;
+  /** «وبعد العرس يصير النقص»: the deepest point after the wedding when deeper than before it. */
+  afterWeddingShortfall: MoneyCoverageShort | null;
+  /** «يبقى معك بعد آخر دفعة قبل العرس»: with COVERED only. */
+  endBeforeWedding: string | null;
   steps: Array<{
-    kind: 'DUE' | 'MAHR' | 'UNDATED' | 'LOAN_REPAYMENT' | 'LOAN_UNPLANNED' | 'PLEDGE';
+    kind: MoneyCoverageStepKind;
     id: string;
     date: Date | null;
     late: boolean;
@@ -317,5 +403,10 @@ export interface MoneyCoverage {
   }>;
   pledgesCounted: MoneyCoveragePledge[];
   pledgesIgnored: Array<MoneyCoveragePledge & { reason: 'NO_DATE' | 'LATE' }>;
-  estimates: { left: string; endAfter: string };
+  /**
+   * MODEL R3: the wedding items' estimates still expected (X), what the money
+   * in hand would lack by the wedding if they were agreed (Z), and what
+   * would be left after them.
+   */
+  estimates: { left: string; shortfall: string; endAfter: string };
 }

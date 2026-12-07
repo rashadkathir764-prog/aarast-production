@@ -1,0 +1,56 @@
+# ARCH-10 read-only measurement, base 05b3ca83c, date 2026-11-30, repo /d/projects/aarast (git reads of 05b3ca83c only)
+
+$ git show 05b3ca83c:backend/src/modules/identity/infrastructure/identity-admin.service.ts | sed -n 165,180p
+  async searchAccountIds(
+    client: Prisma.TransactionClient,
+    search: string,
+    fields: readonly AccountSearchField[],
+  ): Promise<string[]> {
+    if (fields.length === 0) return [];
+    const named = fields.includes('name')
+      ? await namedAccountIds(client, search)
+      : [];
+    if (!fields.includes('phone')) return named;
+    const rows = await client.user.findMany({
+      where: { OR: [{ id: { in: named } }, { phone: textMatch(search) }] },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
+  }
+
+$ git show 05b3ca83c:backend/src/modules/identity/infrastructure/identity-admin.service.ts | sed -n 264,275p
+async function namedAccountIds(
+  client: Prisma.TransactionClient,
+  search: string,
+): Promise<string[]> {
+  const key = arabicSearchKey(search);
+  if (key.length === 0) return [];
+  const pattern = likePatternContaining(key);
+  const rows = await client.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT u."id" FROM "User" u
+    WHERE "aarast_search_fold"(u."name") LIKE ${pattern}`);
+  return rows.map((row) => row.id);
+}
+
+$ git show 05b3ca83c:backend/src/admin/admin.service.ts | sed -n 1123,1133p
+  /** The accounts identity matches for a search text; null without one. */
+  private async textSearch(
+    tx: Prisma.TransactionClient,
+    text: string | null,
+    fields: readonly AccountSearchField[],
+  ): Promise<AdminTextSearch | null> {
+    if (!text) return null;
+    return {
+      text,
+      userIds: await this.owners.accounts.searchAccountIds(tx, text, fields),
+    };
+
+$ git grep -n 'filter.search.userIds' 05b3ca83c -- backend/src | sed 's#^05b3ca83c:##'
+backend/src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:296:          { userId: { in: [...filter.search.userIds] } },
+backend/src/modules/marketplace/infrastructure/marketplace-admin.repository.ts:814:          { userId: { in: [...filter.search.userIds] } },
+
+$ git diff --stat a3e6fe82d 05b3ca83c -- backend/src/modules/identity/infrastructure/identity-admin.service.ts backend/src/admin/admin.service.ts backend/src/modules/marketplace/infrastructure/marketplace-admin.repository.ts; echo "(empty = identical at the production commit a3e6fe82d)"
+(empty = identical at the production commit a3e6fe82d)
+
+$ cd backend && node -p "require('@prisma/client/package.json').version"
+6.19.3

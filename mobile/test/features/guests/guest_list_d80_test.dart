@@ -165,17 +165,18 @@ void main() {
     expect(find.byKey(const ValueKey('guests-helper-note')), findsOneWidget);
     expect(find.textContaining('عند العريس'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('guest-group-all')));
-    await tester.pumpAndSettle();
-
+    // Changed on purpose (D177): the people are listed on the tab itself,
+    // no family to open first.
     expect(find.text('سالم'), findsOneWidget);
     expect(find.text('خالد'), findsOneWidget);
     expect(find.text('ناصر'), findsOneWidget);
     // Name, reply and companions for the groom's guest.
-    expect(find.text('أكّد مع 2'), findsOneWidget);
+    // Changed on purpose (D177, G8): the drawing's state words.
+    expect(find.text('أكّد الحضور مع 2'), findsOneWidget);
     // His guests' numbers are his, not missing.
     expect(find.textContaining('بدون رقم ·'), findsNothing);
-    expect(find.text('بدون رقم 0'), findsOneWidget);
+    // Changed on purpose (D177, G8): a chip's count in brackets.
+    expect(find.text('بدون رقم (0)'), findsOneWidget);
     expect(find.textContaining('بدون رقم'), findsOneWidget);
     // The helper's own guest opens; the groom's guests are plain rows.
     expect(_pressableAround('سالم'), findsOneWidget);

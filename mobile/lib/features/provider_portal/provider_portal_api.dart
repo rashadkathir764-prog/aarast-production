@@ -1,7 +1,12 @@
 // Owner-controlled public API. Cross-feature consumers import this library.
+export 'provider_joining_steps.dart'
+    show providerJoiningSteps, providerJoiningStepsCount;
 export 'data/provider_offer_queue.dart' show ProviderOfferQueue;
+export 'data/provider_own_bookings.dart' show ProviderOwnBookingsApi;
 export 'providers/provider_dashboard_provider.dart'
     show ProviderDashboardProvider;
+export 'providers/provider_own_bookings_provider.dart'
+    show ProviderOwnBookingsProvider;
 export 'screens/add_provider_package_screen.dart' show AddProviderPackageScreen;
 export 'screens/add_provider_service_screen.dart' show AddProviderServiceScreen;
 export 'screens/edit_provider_profile_screen.dart'

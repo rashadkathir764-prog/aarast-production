@@ -1,0 +1,4 @@
+date: 2026-11-30
+exit=1 tests 1 pass 0 fail 1
+AssertionError [ERR_ASSERTION]: in no gate: contributor-history-migration-smoke.js, contributor-history-smoke.js, guest-phone-migration-smoke.js, reference-catalog-smoke.js, schema-equivalence-smoke.js
+on 05b3ca83c the same test passes: test/smoke-suites-wired.test.ts exit=0 tests 1 pass 1 fail 0 (batch run of the named tests, scratchpad unit1.txt)

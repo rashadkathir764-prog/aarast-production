@@ -59,12 +59,15 @@ Resources:
                   StringEquals:
                     cloudwatch:namespace: Aarast/Uptime
 
-  # Reads /ready from outside the host every five minutes and records five
+  # Reads /ready from outside the host every five minutes and records six
   # numbers: Api (database, Redis and media answer), WhatsApp (OpenWA can send
   # a code), WhatsAppCapacity (the daily code limit is not near, RA-BE-02),
-  # Disk (the host's disk is not nearly full, RA-OP-06) and DirectIp (the
-  # address the app uses answers over valid TLS, RA-OP-06). An unreachable API
-  # counts against the first two only.
+  # Disk (the host's disk is not nearly full, RA-OP-06), DirectIp (the
+  # address the app uses answers over valid TLS, RA-OP-06) and
+  # WhatsAppDelivery (the messages sent are going through, D160). An
+  # unreachable API counts against the first two only. Its log (CloudWatch
+  # Logs, /aws/lambda/aarast-uptime-probe, kept until deleted) also keeps
+  # the WhatsApp counts by kind and outcome, numbers only.
   Probe:
     Type: AWS::Lambda::Function
     Properties:
@@ -114,11 +117,39 @@ Resources:
             const whatsappCapacity =
               capacity === 'near_limit' || capacity === 'down' ? 0 : 1;
             const disk = checks.disk?.status === 'low' ? 0 : 1;
+            // D160: the messages that do go through (breaker, half an hour
+            // of counts), read the same way: no field, no warning.
+            const delivery = checks.whatsappDelivery?.status;
+            const whatsappDelivery =
+              delivery === 'degraded' || delivery === 'failing' ? 0 : 1;
             // fetch rejects an invalid or expired certificate, so a missed
             // renewal of the IP certificate reads as unreachable here.
             const directIp =
               direct && direct.database?.status === 'up' ? 1 : 0;
-            console.log(JSON.stringify({ api, whatsapp, whatsappCapacity, disk, directIp }));
+            console.log(JSON.stringify({ api, whatsapp, whatsappCapacity, disk, directIp, whatsappDelivery }));
+            // D160 step 1: the counts that last. The host's container logs
+            // rotate and the backend's counts end with its process, so this
+            // function's own log keeps, per reading, the five whole minutes
+            // before it by kind and outcome (they add up across readings).
+            // Known names and numbers only: nothing else /ready grows leaks.
+            const kinds = ['AUTH_CODE', 'INVITE_LINK', 'SECURITY_NOTICE'];
+            const outcomes = ['DELIVERED', 'UNCERTAIN', 'REJECTED', 'NOT_ATTEMPTED', 'REFUSED'];
+            const counted = checks.whatsappDelivery?.previousFiveMinutes;
+            const number = (value) => (Number.isFinite(value) ? value : 0);
+            console.log(JSON.stringify({
+              whatsappSends: counted && typeof counted === 'object'
+                ? Object.fromEntries(kinds.map((kind) => [kind, Object.fromEntries(
+                    outcomes.map((outcome) => [outcome, number(counted[kind]?.[outcome])]),
+                  )]))
+                : null,
+              whatsappMinutesSinceDelivered: Number.isFinite(checks.whatsappDelivery?.minutesSinceLastDelivered)
+                ? checks.whatsappDelivery.minutesSinceLastDelivered
+                : null,
+              whatsappStatus: ['up', 'degraded', 'failing', 'disabled'].includes(delivery) ? delivery : null,
+              whatsappBreaker: ['closed', 'open', 'half_open'].includes(checks.whatsappDelivery?.breaker)
+                ? checks.whatsappDelivery.breaker
+                : null,
+            }));
             await client.send(
               new PutMetricDataCommand({
                 Namespace: 'Aarast/Uptime',
@@ -128,6 +159,7 @@ Resources:
                   { MetricName: 'WhatsAppCapacity', Value: whatsappCapacity },
                   { MetricName: 'Disk', Value: disk },
                   { MetricName: 'DirectIp', Value: directIp },
+                  { MetricName: 'WhatsAppDelivery', Value: whatsappDelivery },
                 ],
               }),
             );
@@ -194,6 +226,34 @@ Resources:
         day turns; raise the limit in the host env file if the demand is real.
       Namespace: Aarast/Uptime
       MetricName: WhatsAppCapacity
+      Statistic: Minimum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Topic]
+      OKActions: [!Ref Topic]
+
+  # D160 step 1 (openwa.md 4.9): the backend already judges half an hour of
+  # sends and its breaker, and the status /ready gives is its announced
+  # state, which changes at most once in ten minutes (the counts and the
+  # breaker may flap inside that span; /ready shows them as `observed`). So
+  # one reading is enough: one mail when it starts, one when it clears
+  # (OKActions), never one per message.
+  WhatsAppDeliveryFailing:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: aarast-whatsapp-delivery-failing
+      AlarmDescription: >-
+        WhatsApp messages are not going through: the OpenWA breaker is open
+        (codes answer "temporarily unavailable" and spend nothing), or in the
+        last 30 minutes at least 10 sends had none delivered or over 5%
+        failed, or there were sends and nothing delivered for 30 minutes.
+        /ready with the operator token gives the counts; the probe's log
+        keeps them. See OPENWA_HOST_RECOVERY.md.
+      Namespace: Aarast/Uptime
+      MetricName: WhatsAppDelivery
       Statistic: Minimum
       Period: 300
       EvaluationPeriods: 1

@@ -43,10 +43,14 @@
       }
     }
   },
-  "providersHeaderBrowse": "{gender, select, female{ابحثي عن مزوّدي عرسك} other{ابحث عن مزوّدي عرسك}}",
+  "providersHeaderBrowse": "{wedding, select, own{{gender, select, female{ابحثي عن مزوّدي عرسك} other{ابحث عن مزوّدي عرسك}}} other{{gender, select, female{ابحثي عن مزوّدي العرس} other{ابحث عن مزوّدي العرس}}}}",
   "@providersHeaderBrowse": {
     "description": "Status line beside the title when the tab is the directory alone (no plan or no account yet).",
     "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      },
       "gender": {
         "type": "String",
         "description": "The reader's form: female or male."
@@ -84,6 +88,10 @@
   "providersChipAll": "الكل",
   "@providersChipAll": {
     "description": "First category chip: every kind of provider."
+  },
+  "providersCategoriesTitle": "التصنيفات",
+  "@providersCategoriesTitle": {
+    "description": "D179-3: the title over the category tiles on the directory's «الكل» page. Neutral form."
   },
   "providersChipWithCount": "{name} ({count})",
   "@providersChipWithCount": {
@@ -197,13 +205,25 @@
   "@providersFilterAllCities": {
     "description": "City choice: no city filter."
   },
-  "providersFilterHideBusy": "إخفاء المحجوزين يوم عرسك",
+  "providersFilterHideBusy": "{wedding, select, own{إخفاء المحجوزين يوم عرسك} other{إخفاء المحجوزين يوم العرس}}",
   "@providersFilterHideBusy": {
-    "description": "Switch in the filter sheet, only with a wedding day still to come: leaves out those known to take nothing that day."
+    "description": "Switch in the filter sheet, only with a wedding day still to come: leaves out those known to take nothing that day.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader (NEW-968): own for its owner («يوم عرسك»), other for a participant («يوم العرس»)."
+      }
+    }
   },
-  "providersFilterHideBusyHelp": "نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.",
+  "providersFilterHideBusyHelp": "{wedding, select, own{نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.} other{نخفي من أغلق يوم العرس أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.}}",
   "@providersFilterHideBusyHelp": {
-    "description": "Line under the hide-busy switch: what it hides, and that the rest are not known to be free."
+    "description": "Line under the hide-busy switch: what it hides, and that the rest are not known to be free.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersFilterHideBusy)."
+      }
+    }
   },
   "providersFilterShow": "{count, plural, =0{لا مزوّدين بهذه التصفية} =1{عرض مزوّد واحد} =2{عرض المزوّدَين} few{عرض {count} مزوّدين} many{عرض {count} مزوّدًا} other{عرض {count} مزوّد}}",
   "@providersFilterShow": {
@@ -265,7 +285,7 @@
   },
   "providersPriceFrom": "من {amount}",
   "@providersPriceFrom": {
-    "description": "A provider's price line: where his published prices (services and packages, inside the asked category) start. «من 250 ألفًا» on a card, «من 250,000 ر.ي» on his page.",
+    "description": "A provider's price line: where his published prices (services and packages, inside the asked category) start, whole on his card and his page alike (D173): «من 250,000 ر.ي».",
     "placeholders": {
       "amount": {
         "type": "String",
@@ -277,45 +297,83 @@
   "@providersPriceOnRequest": {
     "description": "In place of the price line when the provider published no price."
   },
-  "providersDayClosed": "مغلق يوم عرسك",
+  "providersDayClosed": "{wedding, select, own{مغلق يوم عرسك} other{مغلق يوم العرس}}",
   "@providersDayClosed": {
-    "description": "A card's status line and the page's day line: the provider closed the plan's wedding day in his calendar (dayStatus CLOSED)."
+    "description": "A card's status line and the page's day line: the provider closed the plan's wedding day in his calendar (dayStatus CLOSED).",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader (NEW-968): own for its owner («يوم عرسك»), other for a participant («يوم العرس»)."
+      }
+    }
   },
-  "providersDayYours": "محجوز لك يوم عرسك",
+  "providersDayYours": "{wedding, select, own{محجوز لك يوم عرسك} other{محجوز للخطة يوم العرس}}",
   "@providersDayYours": {
-    "description": "A card's status line and the page's day line when the reader's own confirmed booking holds the provider on the plan's wedding day: said as theirs, in the good colour, instead of «محجوز يوم عرسك» (the day's count includes their booking). Unvocalised «لك» reads for him and for her."
+    "description": "A card's status line and the page's day line when the reader's own confirmed booking holds the provider on the plan's wedding day: said as theirs, in the good colour, instead of «محجوز يوم عرسك» (the day's count includes their booking). Unvocalised «لك» reads for him and for her. A participant booked him for the plan, not for himself: «محجوز للخطة».",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
   },
-  "providersDayFull": "محجوز يوم عرسك",
+  "providersDayFull": "{wedding, select, own{محجوز يوم عرسك} other{محجوز يوم العرس}}",
   "@providersDayFull": {
-    "description": "A card's status line and the page's day line: Aarast's confirmed bookings filled the provider's own daily number that day (dayStatus FULL)."
+    "description": "A card's status line and the page's day line: Aarast's confirmed bookings filled the provider's own daily number that day (dayStatus FULL).",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
   },
-  "providersDayUnknown": "{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه في الطلب} other{لا نعرف تقويمه ليوم عرسك، اسأله في الطلب}}",
+  "providersDayUnknown": "{wedding, select, own{{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه في الطلب} other{لا نعرف تقويمه ليوم عرسك، اسأله في الطلب}}} other{{gender, select, female{لا نعرف تقويمه ليوم العرس، اسأليه في الطلب} other{لا نعرف تقويمه ليوم العرس، اسأله في الطلب}}}}",
   "@providersDayUnknown": {
     "description": "The page's day line when nothing is known of the wedding day in his calendar (never «free»).",
     "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      },
       "gender": {
         "type": "String",
         "description": "The reader's form: female or male."
       }
     }
   },
-  "providersDayUnknownCall": "{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم عرسك، اسأله حين تتصل به}}",
+  "providersDayUnknownCall": "{wedding, select, own{{gender, select, female{لا نعرف تقويمه ليوم عرسك، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم عرسك، اسأله حين تتصل به}}} other{{gender, select, female{لا نعرف تقويمه ليوم العرس، اسأليه حين تتصلين به} other{لا نعرف تقويمه ليوم العرس، اسأله حين تتصل به}}}}",
   "@providersDayUnknownCall": {
     "description": "The same for a listing its owner has not claimed: it takes no request, so the day is asked on the phone.",
     "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      },
       "gender": {
         "type": "String",
         "description": "The reader's form: female or male."
       }
     }
   },
-  "providersDayClosedReason": "أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.",
+  "providersDayClosedReason": "{wedding, select, own{أغلق يوم عرسك في تقويمه، فلا يستقبل طلبًا لهذا اليوم.} other{أغلق يوم العرس في تقويمه، فلا يستقبل طلبًا لهذا اليوم.}}",
   "@providersDayClosedReason": {
-    "description": "Over the disabled «اطلب عرض سعر» on a provider's page when he closed the wedding day."
+    "description": "Over the disabled «اطلب عرض سعر» on a provider's page when he closed the wedding day.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
   },
-  "providersDayFullReason": "امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.",
+  "providersDayFullReason": "{wedding, select, own{امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.} other{امتلأ يوم العرس بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.}}",
   "@providersDayFullReason": {
-    "description": "Over the disabled «اطلب عرض سعر» when Aarast's bookings filled his day."
+    "description": "Over the disabled «اطلب عرض سعر» when Aarast's bookings filled his day.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
   },
   "providersUnclaimedLine": "لا يستقبل طلبات العروض بعد",
   "@providersUnclaimedLine": {
@@ -403,13 +461,25 @@
       }
     }
   },
-  "providersBudgetWithin": "ضمن بندك",
+  "providersBudgetWithin": "{wedding, select, own{ضمن بندك} other{ضمن بند العرس}}",
   "@providersBudgetWithin": {
-    "description": "A card's status line when the list came from a money item: his lowest price in riyals does not pass the item's amount (the rule his page reads too, priceFitsItem)."
+    "description": "A card's status line when the list came from a money item: his lowest price in riyals does not pass the item's amount (the rule his page reads too, priceFitsItem). NEW-968: the owner's item to the owner, the wedding's to a participant.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
   },
-  "providersBudgetAbove": "أعلى من بندك",
+  "providersBudgetAbove": "{wedding, select, own{أعلى من بندك} other{أعلى من بند العرس}}",
   "@providersBudgetAbove": {
-    "description": "The same: his lowest price is over the item's amount."
+    "description": "The same: his lowest price is over the item's amount.",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersBudgetWithin."
+      }
+    }
   },
   "providersBudgetLine": "حسب بند {item}",
   "@providersBudgetLine": {
@@ -523,14 +593,24 @@
   "@providersLoadMoreFailed": {
     "description": "Under the list when the next page could not be read."
   },
-  "providersLocationTitle": "أين عرسك؟",
+  "providersLocationTitle": "{wedding, select, own{أين عرسك؟} other{أين العرس؟}}",
   "@providersLocationTitle": {
-    "description": "Row above the list when the plan's place is incomplete: opens the plan's details."
-  },
-  "providersLocationBody": "{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينتك.} other{أكمل مكان العرس لنعرض مزوّدي مدينتك.}}",
-  "@providersLocationBody": {
-    "description": "Line under providersLocationTitle.",
+    "description": "Row above the list when the plan's place is incomplete: opens the plan's details.",
     "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "Whose wedding the plan is to the reader: own or other (see providersDayClosed)."
+      }
+    }
+  },
+  "providersLocationBody": "{wedding, select, own{{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينتك.} other{أكمل مكان العرس لنعرض مزوّدي مدينتك.}}} other{{gender, select, female{أكملي مكان العرس لنعرض مزوّدي مدينة العرس.} other{أكمل مكان العرس لنعرض مزوّدي مدينة العرس.}}}}",
+  "@providersLocationBody": {
+    "description": "Line under providersLocationTitle, to whoever sets the plan's details (NEW-968: the city is the wedding's to a participant).",
+    "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersLocationTitle."
+      },
       "gender": {
         "type": "String",
         "description": "The reader's form: female or male."
@@ -853,13 +933,121 @@
   "@providersListSeparator": {
     "description": "Joins a package's lines into one natural line («مصوران، فيلم 10 دقائق») and a city with an address («صنعاء، شارع حدة»), never a chain of dots."
   },
-  "providersPriceWithinItem": "{price} · ضمن بندك",
+  "providersPriceWithinItem": "{wedding, select, own{{price} · ضمن بندك} other{{price} · ضمن بند العرس}}",
   "@providersPriceWithinItem": {
     "description": "The page's price line when his lowest riyal price fits the plan's item for his kind.",
     "placeholders": {
+      "wedding": {
+        "type": "String",
+        "description": "own or other, as providersBudgetWithin."
+      },
       "price": {
         "type": "String",
         "description": "providersPriceFrom, already in words."
+      }
+    }
+  },
+  "providersBoardTitle": "{wedding, select, own{خدمات عرسك} other{خدمات العرس}}",
+  "@providersBoardTitle": {
+    "description": "f01, the title over the plan's services on «طلباتي». NEW-968: the owner's wedding to the owner, the wedding to a participant.",
+    "placeholders": {
+      "wedding": {"type": "String", "description": "own or other, as providersDayClosed."}
+    }
+  },
+  "providersBoardStages": "طلب · عرض · طلب حجز · محجوز",
+  "@providersBoardStages": {
+    "description": "f01, beside «خدمات عرسك»: what the four bars of each service row stand for, in order. The no-break spaces keep «طلب حجز» whole and each dot with the stage before it, so the line breaks only between stages (a break left «محجوز» alone, walks 2026-12-06)."
+  },
+  "providersBoardEmptyTitle": "{wedding, select, own{لا خدمات في خطتك بعد} other{لا خدمات في الخطة بعد}}",
+  "@providersBoardEmptyTitle": {
+    "description": "f01 with no service yet.",
+    "placeholders": {
+      "wedding": {"type": "String", "description": "own or other, as providersDayClosed."}
+    }
+  },
+  "providersBoardEmptyHelp": "{wedding, select, own{{gender, select, female{أضيفي بنود عرسك في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».} other{أضف بنود عرسك في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».}}} other{{gender, select, female{أضيفي بنود العرس في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».} other{أضف بنود العرس في المال ({venue}، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».}}}}",
+  "@providersBoardEmptyHelp": {
+    "description": "Under providersBoardEmptyTitle: where the services come from.",
+    "placeholders": {
+      "wedding": {"type": "String", "description": "own or other, as providersDayClosed."},
+      "gender": {"type": "String", "description": "The reader's form: female or male."},
+      "venue": {"type": "String", "description": "providersVenueItem: the hall as the plan names it."}
+    }
+  },
+  "providersBoardEmptyHelpReader": "{gender, select, female{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحثي في «الدليل».} other{تظهر هنا خدمات العرس حين تُضاف بنودها في المال ({venue}، الضيافة، التصوير…)، أو ابحث في «الدليل».}}",
+  "@providersBoardEmptyHelpReader": {
+    "description": "NEW-968: providersBoardEmptyHelp for a participant who manages the providers but not the money: where the services come from, without asking him to add the items he cannot add.",
+    "placeholders": {
+      "gender": {"type": "String", "description": "The reader's form: female or male."},
+      "venue": {"type": "String", "description": "providersVenueItem: the hall as the plan names it."}
+    }
+  },
+  "providersVenueItem": "{plan, select, bride{الصالة} other{القاعة}}",
+  "@providersVenueItem": {
+    "description": "The hall as a plan's item: «القاعة» in a groom's plan, «الصالة» in a bride's (LANGUAGE.md: by the plan's side, not the reader).",
+    "placeholders": {
+      "plan": {"type": "String", "description": "Whose plan it is: bride or groom."}
+    }
+  },
+  "providersChosenAskDay": "{wedding, select, own{{gender, select, female{بقي أن تطلبي منهم حجز يوم عرسك} other{بقي أن تطلب منهم حجز يوم عرسك}}} other{{gender, select, female{بقي أن تطلبي منهم حجز يوم العرس} other{بقي أن تطلب منهم حجز يوم العرس}}}}",
+  "@providersChosenAskDay": {
+    "description": "f04, the chosen offer before its booking is asked for.",
+    "placeholders": {
+      "wedding": {"type": "String", "description": "own or other, as providersDayClosed."},
+      "gender": {"type": "String", "description": "The reader's form: female or male."}
+    }
+  },
+  "providersChooseNote": "{wedding, select, own{{gender, select, female{حين تختارين، تطلبين منهم حجز يوم عرسك، وحين تطلبين الحجز يدخل السعر في المال.} other{حين تختار، تطلب منهم حجز يوم عرسك، وحين تطلب الحجز يدخل السعر في المال.}}} other{{gender, select, female{حين تختارين، تطلبين منهم حجز يوم العرس، وحين تطلبين الحجز يدخل السعر في المال.} other{حين تختار، تطلب منهم حجز يوم العرس، وحين تطلب الحجز يدخل السعر في المال.}}}}",
+  "@providersChooseNote": {
+    "description": "f04, under the offers before one is chosen: what choosing does.",
+    "placeholders": {
+      "wedding": {"type": "String", "description": "own or other, as providersDayClosed."},
+      "gender": {"type": "String", "description": "The reader's form: female or male."}
+    }
+  },
+  "providersFirstHalls": "{wedding, select, own{{plan, select, bride{صالات لعرسك} other{قاعات لعرسك}}} other{{plan, select, bride{صالات للعرس} other{قاعات للعرس}}}}",
+  "@providersFirstHalls": {
+    "description": "x22, the way to the halls. The hall named by the plan's side; the wedding the owner's to the owner, the wedding to a participant (NEW-968).",
+    "placeholders": {
+      "wedding": {"type": "String", "description": "own or other, as providersDayClosed."},
+      "plan": {"type": "String", "description": "Whose plan it is: bride or groom."}
+    }
+  },
+  "providersFirstHallsAll": "{plan, select, bride{كل الصالات في الدليل} other{كل القاعات في الدليل}}",
+  "@providersFirstHallsAll": {
+    "description": "x22, under providersFirstHalls when the plan has no city and no item amount.",
+    "placeholders": {
+      "plan": {"type": "String", "description": "Whose plan it is: bride or groom."}
+    }
+  },
+  "providersFirstHallsCity": "في {city}",
+  "@providersFirstHallsCity": {
+    "description": "x22, under providersFirstHalls, after providersBudgetWithin when the item fits: the plan's city.",
+    "placeholders": {
+      "city": {"type": "String", "description": "The plan's city."}
+    }
+  },
+  "providerServiceNameExample": "{kind, select, hall{مثلًا: قاعة الأفراح لليلة كاملة} food{مثلًا: وجبة عشاء للضيوف} photo{مثلًا: صور وفيديو للزفاف} decor{مثلًا: تنسيق الكوشة والورد} music{مثلًا: فرقة شعبية للزفة} attire{مثلًا: تفصيل فستان الزفاف} beauty{مثلًا: مكياج العروس وتسريحتها} qat{مثلًا: قات المقيل للضيوف} perfume{مثلًا: بخور وعطور العرس} henna{مثلًا: نقش الحناء للعروس} other{مثلًا: اسم الخدمة كما يعرفه الناس}}",
+  "@providerServiceNameExample": {
+    "description": "The hint in «اسم الخدمة» in the provider application (provider_apply_screen.dart). It follows the chosen category (providerServiceKind in provider_board_view.dart), so a hall is not told «صور وفيديو للزفاف» (Rashad 2026-12-06: examples must fit the screen).",
+    "placeholders": {
+      "kind": {"type": "String"}
+    }
+  },
+  "providerServiceIncludesExample": "{kind, select, hall{مثلًا: تتسع لـ500 ضيف مع الإضاءة والصوت} food{مثلًا: ثلاثة أصناف رئيسية مع الحلى} photo{مثلًا: 300 صورة معدّلة وفيلم 10 دقائق} decor{مثلًا: كوشة كاملة مع ورد الطاولات} music{مثلًا: ثلاث ساعات مع المعدات} attire{مثلًا: القياس والتعديل حتى يوم العرس} beauty{مثلًا: مكياج وتسريحة وبروفة قبلها} qat{مثلًا: التوصيل إلى المقيل} perfume{مثلًا: مبخرة لكل مجلس} henna{مثلًا: نقش اليدين والقدمين} other{مثلًا: ما يحصل عليه العميل بهذا السعر}}",
+  "@providerServiceIncludesExample": {
+    "description": "The hint in «ما تشمله» in the provider application, by the chosen category like providerServiceNameExample.",
+    "placeholders": {
+      "kind": {"type": "String"}
+    }
+  },
+  "providerOfferLineLabel": "{kind, select, included{ما يشمله السعر} excluded{ما لا يشمله السعر} extra{اسم الإضافة} other{تفصيل العرض}}",
+  "@providerOfferLineLabel": {
+    "description": "Label for the current detail in the provider offer editor.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "description": "Whether the line is included, excluded, or an extra."
       }
     }
   }

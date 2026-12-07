@@ -22,8 +22,8 @@ typedef MoneyBudgetCell = ({
 /// is), then what was agreed and what was paid, in the reader's words (D59).
 /// [mahrInside]: the groom's mahr inside what he agreed, said under it
 /// (D79); [mahrInBudget]: whether the budget holds it (D114). A mahr outside
-/// the budget is said so on its line, or «اتفقت على 2 مليون منها المهر 2
-/// مليون» over a budget still all free read as wrong arithmetic. [figure]
+/// the budget is said so on its line, or «اتفقت على 2,000,000 منها المهر
+/// 2,000,000» over a budget still all free read as wrong arithmetic. [figure]
 /// writes the amounts inside a line under a figure.
 List<MoneyBudgetCell> moneyBudgetCells(
   BuildContext context, {
@@ -112,8 +112,9 @@ List<MoneyBudgetCell> moneyBudgetCells(
 }
 
 /// The groom's mahr on its own line when the budget does not hold it:
-/// «المهر 2 مليون، برّا الميزانية. سلّمت 500 ألف وباقي 1.5 مليون.» With no
-/// budget typed there is nothing for it to be outside of: «المهر 2 مليون.»
+/// «المهر 2,000,000 ر.ي، برّا الميزانية. سلّمت 500,000 ر.ي وباقي 1,500,000
+/// ر.ي.» With no budget typed there is nothing for it to be outside of:
+/// «المهر 2,000,000 ر.ي.»
 String mahrOnItsOwnWords(
   BuildContext context, {
   required num total,

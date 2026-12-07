@@ -1,0 +1,111 @@
+diff --git a/mobile/lib/features/chat/widgets/conversation_list_view.dart b/mobile/lib/features/chat/widgets/conversation_list_view.dart
+index b58d4e57..713be2fa 100644
+--- a/mobile/lib/features/chat/widgets/conversation_list_view.dart
++++ b/mobile/lib/features/chat/widgets/conversation_list_view.dart
+@@ -123,5 +123,5 @@ class _ConversationListViewState extends State<ConversationListView> {
+           else ...[
+             // D87 (RA-MO-260): a copy on the phone is shown as what it is.
+-            if (chat.isStale) ...[
++            if (false) ...[
+               // A text written now waits on the phone and goes later (G38).
+               JourneyListNotice(
+diff --git a/mobile/lib/features/marketplace/screens/provider_requests_screen.dart b/mobile/lib/features/marketplace/screens/provider_requests_screen.dart
+index 3271bac8..960aaeef 100644
+--- a/mobile/lib/features/marketplace/screens/provider_requests_screen.dart
++++ b/mobile/lib/features/marketplace/screens/provider_requests_screen.dart
+@@ -272,5 +272,5 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
+                   // D87 (RA-MO-260): the offers compared here may be an
+                   // old copy; the person is told before choosing.
+-                  if (quotes.isNotEmpty && marketplace.quoteRequestsStale) ...[
++                  if (false) ...[
+                     JourneyListNotice(offline: true, onRetry: _load),
+                     const SizedBox(height: AarastV3Space.x2),
+diff --git a/mobile/test/features/chat/chat_provider_reliability_test.dart b/mobile/test/features/chat/chat_provider_reliability_test.dart
+index d08eb28b..7832a337 100644
+--- a/mobile/test/features/chat/chat_provider_reliability_test.dart
++++ b/mobile/test/features/chat/chat_provider_reliability_test.dart
+@@ -663,4 +663,31 @@ void main() {
+   });
+
++  testWidgets('probe RA-MO-260: a conversation list that is a copy says so', (
++    tester,
++  ) async {
++    final chat = _StaleChat(
++      api: _FakeChatApi(conversations: [_conversation()]),
++      realtime: _FakeRealtimeClient(storage),
++      authStorage: storage,
++    );
++    await chat.initialize();
++    addTearDown(chat.dispose);
++
++    await tester.pumpWidget(
++      ChangeNotifierProvider<ChatProvider>.value(
++        value: chat,
++        child: MaterialApp(
++          theme: AppTheme.light(),
++          home: const Scaffold(
++            body: ConversationListView(embedded: true, planId: 'plan-1'),
++          ),
++        ),
++      ),
++    );
++    await tester.pumpAndSettle();
++
++    expect(find.byType(JourneyListNotice), findsOneWidget);
++  });
++
+   // UX critique: the empty list said where conversations come from with
+   // no way there; it now opens «استكشف».
+@@ -1844,4 +1871,15 @@ class _OfflineChatApi extends _FakeChatApi {
+ }
+
++class _StaleChat extends ChatProvider {
++  _StaleChat({
++    required super.api,
++    required super.realtime,
++    required super.authStorage,
++  });
++
++  @override
++  bool get isStale => true;
++}
++
+ class _FakeChatApi extends ChatApi {
+   _FakeChatApi({
+diff --git a/mobile/test/features/marketplace/provider_requests_test.dart b/mobile/test/features/marketplace/provider_requests_test.dart
+index 5b06e3c7..78d918d2 100644
+--- a/mobile/test/features/marketplace/provider_requests_test.dart
++++ b/mobile/test/features/marketplace/provider_requests_test.dart
+@@ -2,5 +2,5 @@ import 'dart:async';
+
+ import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart'
+-    show JourneyProfile, JourneyProfileScope;
++    show JourneyListNotice, JourneyProfile, JourneyProfileScope;
+ import 'package:aarast_mobile/core/network/api_client.dart';
+ import 'package:aarast_mobile/core/utils/app_clock.dart';
+@@ -317,4 +317,16 @@ void main() {
+   });
+
++  testWidgets('probe RA-MO-260: offers that are a copy say so', (tester) async {
++    final copy = _Marketplace([
++      _offer('q1', 'ضوء صنعاء', '550000'),
++      _offer('q2', 'عدسة سبأ', '480000'),
++    ])..stale = true;
++    await _pump(tester, const [], marketplace: copy);
++    await tester.pumpAndSettle();
++
++    expect(find.byKey(const ValueKey('requests-offer-q1')), findsOneWidget);
++    expect(find.byType(JourneyListNotice), findsOneWidget);
++  });
++
+   testWidgets('f04 two offers side by side; choosing one asks for the booking', (
+     tester,
+@@ -1073,4 +1085,8 @@ class _Marketplace extends ProviderMarketplaceProvider {
+   int _failLoads;
+   String? _loadError;
++  bool stale = false;
++
++  @override
++  bool get quoteRequestsStale => stale;
+   final acceptedQuoteIds = <String>[];
+   final rejectedQuoteIds = <String>[];

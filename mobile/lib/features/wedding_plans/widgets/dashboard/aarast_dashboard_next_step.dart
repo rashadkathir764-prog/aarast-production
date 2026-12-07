@@ -51,9 +51,9 @@ class _JourneyNextStep extends StatelessWidget {
       final value = dashboardAmount(due.amount);
       dueAmount = amountsHidden || value == null
           ? null
-          // Never rounded at a loss (critique م1, ب2): shortened only when
-          // the figure stays whole, the money tab's rule.
-          : sumSafeMoneyParts(value, currencyCode: currency).plainText;
+          // Never rounded (critique م1, ب2): whole, the money tab's rule
+          // (D173).
+          : fullMoneyParts(value, currencyCode: currency).plainText;
       reason = formatArabicWeekdayDayMonth(due.dueDate);
       action = context.say('سجّل الدفعة', 'سجّلي الدفعة');
       icon = LucideIcons.calendarClock;
@@ -63,9 +63,9 @@ class _JourneyNextStep extends StatelessWidget {
       final value = dashboardAmount(focus.item?.amount);
       dueAmount = amountsHidden || value == null
           ? null
-          // Never rounded at a loss (critique م1, ب2): shortened only when
-          // the figure stays whole, the money tab's rule.
-          : sumSafeMoneyParts(value, currencyCode: currency).plainText;
+          // Never rounded (critique م1, ب2): whole, the money tab's rule
+          // (D173).
+          : fullMoneyParts(value, currencyCode: currency).plainText;
       reason = focus.reason;
       action = focus.actionLabel;
       icon = focus.icon;
@@ -97,31 +97,40 @@ class _JourneyNextStep extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: JourneyType.of(
-            JourneyType.caption,
+            JourneyType.small,
             weight: JourneyType.bold,
             color: accent,
           ),
         ),
-        Text(
-          title,
-          style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
-        ),
-        Text.rich(
-          TextSpan(
-            children: [
-              if (dueAmount != null) ...[
-                TextSpan(
-                  text: keepCurrencyOnLine(dueAmount),
-                  style: JourneyType.of(
-                    JourneyType.small,
-                    weight: JourneyType.bold,
-                  ),
+        // Rashad 2026-12-06: the amount is read with the title, at its end
+        // and as bold as it, not as the first words of the small line.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: JourneyType.of(
+                  JourneyType.lead,
+                  weight: JourneyType.bold,
                 ),
-                const TextSpan(text: ' · '),
-              ],
-              TextSpan(text: reason),
+              ),
+            ),
+            if (dueAmount != null) ...[
+              const SizedBox(width: AarastV3Space.x2),
+              Text(
+                keepCurrencyOnLine(dueAmount),
+                style: JourneyType.of(
+                  JourneyType.lead,
+                  weight: JourneyType.bold,
+                ),
+              ),
             ],
-          ),
+          ],
+        ),
+        Text(
+          reason,
           // RA-MO-328: it wraps; at 320 and 1.3 two lines cut the reason.
           style: JourneyType.of(
             JourneyType.small,

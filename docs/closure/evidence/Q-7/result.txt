@@ -1,0 +1,10 @@
+date: 2026-11-30, base 05b3ca83c
+fault: a quote request of a plan shows its money to every requester again (marketplace-contributor-quote-scope.ts:86 myQuoteVisibility always FULL_QUOTE_VISIBILITY), the behaviour before 2440c1241
+== with the planted fault
+test/marketplace-my-quote-authorization.test.ts exit=1 tests 13 pass 12 fail 1
+  failed: ✖ Q-7: «طلباتي» hides the money of a plan the member does not read the money of, and of no other
+test/marketplace-presenter.test.ts exit=0 tests 11 pass 11 fail 0
+== fault reverted (the base), same worktree
+test/marketplace-my-quote-authorization.test.ts exit=0 tests 13 pass 13 fail 0
+test/marketplace-presenter.test.ts exit=0 tests 11 pass 11 fail 0
+worktree changed files after revert: 0

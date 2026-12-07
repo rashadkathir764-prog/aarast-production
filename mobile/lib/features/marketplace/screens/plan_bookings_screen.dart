@@ -194,18 +194,6 @@ int _byState(QuoteRequest a, QuoteRequest b) {
 String _serviceName(QuoteRequest quote) =>
     quote.service?.category?.nameAr ?? quote.service?.title ?? '';
 
-/// «أمس», «اليوم», or «15 أكتوبر».
-String _dayWord(DateTime at, DateTime now) {
-  final local = at.toLocal();
-  final days = DateTime.utc(
-    now.year,
-    now.month,
-    now.day,
-  ).difference(DateTime.utc(local.year, local.month, local.day)).inDays;
-  if (days == 0) return 'اليوم';
-  if (days == 1) return 'أمس';
-  return formatArabicDayMonth(local);
-}
 
 class _BookingCard extends StatelessWidget {
   const _BookingCard({
@@ -264,7 +252,7 @@ class _BookingCard extends StatelessWidget {
       'REQUESTED' =>
         booking.createdAt == null
             ? context.say('طلبت الحجز', 'طلبتِ الحجز')
-            : '${context.say('طلبت', 'طلبتِ')} ${_dayWord(booking.createdAt!, now)}',
+            : '${context.say('طلبت', 'طلبتِ')} ${arabicWhenDay(booking.createdAt!, now)}',
       'DECLINED' => reason == null ? 'اعتذر عن الموعد' : 'اعتذر: $reason',
       'COMPLETED' => 'كان يوم ${formatArabicDayMonth(booking.eventDate)}',
       // B-22: the provider reported it; his own absence leaves the review
@@ -390,7 +378,7 @@ class _BookingCard extends StatelessWidget {
   String _cancelledLine(MarketplaceBooking booking, JourneyProfile profile) {
     final when = booking.cancelledAt == null
         ? null
-        : _dayWord(booking.cancelledAt!, now);
+        : arabicWhenDay(booking.cancelledAt!, now);
     final who = booking.cancelledBy == 'PROVIDER'
         ? 'ألغاه المزوّد'
         : profile.say('ألغيته أنت', 'ألغيتِه أنتِ');

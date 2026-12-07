@@ -1,0 +1,14 @@
+[1] نتيجة التشغيل المجمّع: 102 ملفًا، 1209 اختبارًا نجح، 0 فشل، 0 تخطٍّ، EXIT 0.
+  test/features/auth/auth_error_contract_test.dart: 6 نجح، 0 فشل، 0 تخطٍّ
+  test/core/network/api_client_error_test.dart: 20 نجح، 0 فشل، 0 تخطٍّ
+[2] نتيجة الطريق (ب) RA-MO-116-4ddbd396a:
+    base=37acc60dc fix=4ddbd396a src=4ddbd396a
+    exit=1
+    +0 -1: test/features/auth/auth_error_contract_test.dart: invalid login stays private and offers safe recovery paths [E]
+    +0 -2: test/features/auth/auth_error_contract_test.dart: verified-phone guidance is not collapsed into wrong password [E]
+    +12 -5: test/core/network/api_client_error_test.dart: ApiException backend error copy untyped English auth validation copy is replaced by Arabic [E]
+    +12 -6: test/core/network/api_client_error_test.dart: ApiException backend error copy post-proof missing account guidance is always Arabic [E]
+    +18 -6: Some tests failed.
+    +3 -3: test/features/auth/auth_error_contract_test.dart: OTP errors distinguish retry from safe post-proof registration [E]
+    +8 -4: test/core/network/api_client_error_test.dart: ApiException backend error copy 401 keeps the typed server code and hides credential details [E]
+    00:00 +18 -6: Some tests failed.

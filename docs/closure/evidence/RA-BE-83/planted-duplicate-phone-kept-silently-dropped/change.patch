@@ -1,0 +1,13 @@
+diff --git a/backend/src/wedding-plans/wedding-plans.service.ts b/backend/src/wedding-plans/wedding-plans.service.ts
+index 8504fdde5..8d34b6515 100644
+--- a/backend/src/wedding-plans/wedding-plans.service.ts
++++ b/backend/src/wedding-plans/wedding-plans.service.ts
+@@ -872,7 +872,7 @@ export class WeddingPlansService {
+       if (givenPhone && sharesWith === undefined) {
+         nameByPhone.set(givenPhone, name);
+       }
+-      const phone = sharesWith === undefined ? givenPhone : null;
++      const phone = givenPhone;
+       const notes = this.optionalText(guest.notes ?? undefined);
+       const sharedNote =
+         sharesWith === undefined

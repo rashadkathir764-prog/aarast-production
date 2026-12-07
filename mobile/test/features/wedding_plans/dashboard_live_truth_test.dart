@@ -1,3 +1,4 @@
+import 'package:aarast_mobile/core/experience_v3/aarast_v3_foundations.dart';
 import 'package:aarast_mobile/core/utils/keep_currency_on_line.dart';
 import 'package:aarast_mobile/features/wedding_plans/models/dashboard_summary.dart';
 import 'package:aarast_mobile/features/wedding_plans/widgets/dashboard/aarast_dashboard_view.dart';
@@ -163,10 +164,12 @@ void main() {
     expect(find.text('المتبقي عليك'), findsOneWidget);
     expect(find.textContaining('باقي تدفع'), findsNothing);
     // RA-MO-334: one money format in the card: the lead was «500,000 ر.ي»
-    // over «اتفقت على 900 ألف»; it is «500 ألف ر.ي» (see
-    // dashboard_money_card_figures_test).
-    expect(find.text('500\u00a0ألف\u00a0ر.ي'), findsOneWidget);
-    // V-01: the far side writes every figure short, with its unit.
+    // over «اتفقت على 900 ألف»; D173: every figure whole, «500,000 ر.ي»
+    // (see dashboard_money_card_figures_test).
+    expect(find.text('500,000\u{00a0}ر.ي'), findsOneWidget);
+    expect(find.textContaining('ألف'), findsNothing);
+    expect(find.text('500\u00a0ألف\u00a0ر.ي'), findsNothing);
+    // V-01: the far side writes every figure the one way, with its unit.
     // Changed on purpose (D113, Rashad 2026-11-27): the card is one height
     // and keeps one row of two figures, the budget's first; what was paid
     // is the money tab's.
@@ -190,10 +193,25 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('••••'), findsOneWidget);
+    // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
+    expect(find.text('•••••••'), findsOneWidget);
     // D113: the one row's figures are hidden with the lead.
-    expect(find.text('الميزانية ••••'), findsOneWidget);
+    expect(find.text('الميزانية •••••••'), findsOneWidget);
     expect(find.textContaining('دفعت'), findsNothing);
+    expect(find.text('500,000\u{00a0}ر.ي'), findsNothing);
+    // B12 (review 2026-12-06): the bar hides its share with the figures, a
+    // grey track as the summary's hero draws; its split told how much of the
+    // budget was used while every figure was hidden.
+    final barColors = tester
+        .widgetList<ColoredBox>(
+          find.descendant(
+            of: find.byKey(const ValueKey('dashboard-money-bar')),
+            matching: find.byType(ColoredBox),
+          ),
+        )
+        .map((box) => box.color)
+        .toList();
+    expect(barColors, [AarastV3Color.line]);
     expect(find.text('500\u00a0ألف\u00a0ر.ي'), findsNothing);
     expect(
       tester
@@ -274,13 +292,10 @@ void main() {
     expect(find.text('القاعة'), findsOneWidget);
     // Whole, as it is written: the figure with its currency kept on its
     // line, then the reason.
-    expect(
-      find.text(
-        '${keepCurrencyOnLine('500,000 ر.ي')} · موعدها بعد 5 أيام',
-        findRichText: true,
-      ),
-      findsOneWidget,
-    );
+    // Rashad 2026-12-06: the amount sits beside the title, the reason
+    // alone on its line.
+    expect(find.text(keepCurrencyOnLine('500,000 ر.ي')), findsOneWidget);
+    expect(find.text('موعدها بعد 5 أيام'), findsOneWidget);
     // Changed on purpose (Rashad's phone 2026-11-17): the next step is the
     // app's list row with an arrow; its action is heard, not drawn.
     expect(find.bySemanticsLabel(RegExp('سجّل الدفعة')), findsOneWidget);

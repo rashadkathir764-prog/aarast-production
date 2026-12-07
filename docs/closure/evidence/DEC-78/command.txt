@@ -1,0 +1,6 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-78 (2). Does a standing decision line still put «الخادم» in front of the user?
+run (from the repository root):
+  git show 05b3ca83c:docs/project/DECISIONS.md | grep -n "^| D88"
+  git show 05b3ca83c:mobile/lib/core/network/api_client.dart | sed -n 24,26p
+  git show 05b3ca83c:mobile/test/core/copy/one_word_for_one_thing_test.dart | sed -n 63,66p

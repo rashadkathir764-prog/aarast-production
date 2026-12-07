@@ -1,0 +1,101 @@
+base=4e3bd1461 (= 6325b3066^) tests-from=6325b3066
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/sharing-permission-ceiling.test.ts
+[31m[Nest] 30468  - [39m11/30/2026, 9:06:35 AM [31m  ERROR[39m [38;5;3m[SharingService] [39mObject(1) {
+  event: [32m'invitation_delivery_persistence_failed'[39m
+}
+[31m[Nest] 30468  - [39m11/30/2026, 9:06:35 AM [31m  ERROR[39m [38;5;3m[SharingService] [39mObject(1) {
+  event: [32m'invitation_delivery_persistence_failed'[39m
+}
+✔ owner may delegate every non-owner role (0.7242ms)
+✔ manager and helper cannot mint finance authority they do not own (0.4759ms)
+✔ manager may delegate an editor role inside the manager ceiling (0.0805ms)
+✔ explicit finance plus invite delegation may be passed on but not enlarged (0.1312ms)
+✔ viewer with invite delegation can only create another viewer (0.1309ms)
+✖ invite creation returns one raw bearer while storage and lists expose no raw token (6.7517ms)
+✔ invite notification failure rolls back the invite and token fingerprint (0.5693ms)
+✔ a failed final delivery write returns the raw link while the durable invite remains PENDING (1.4803ms)
+✔ a failed final reissue write preserves the rotated raw link and PENDING recovery state (1.1978ms)
+✔ invite creation persists UNCERTAIN without claiming delivery (0.5617ms)
+✔ invite creation persists UNAVAILABLE without claiming delivery (0.4034ms)
+✔ final delivery persistence does not hide Error (0.3782ms)
+✔ final delivery persistence does not hide PrismaClientKnownRequestError (0.3084ms)
+✔ invite creation fails closed when delegation is revoked before commit (0.2293ms)
+✔ invite target lookup prefers the exact canonical phone identity (0.3854ms)
+✖ RA-BE-20: adding a participant by number says the same of every number and adds no one (0.8073ms)
+✔ invite creation retries a serialization abort without duplicating its notification (28.8936ms)
+✔ concurrent creates for the same target leave exactly one pending invite (0.6981ms)
+✔ reissue returns a stable 429 contract during the sixty-second delivery cooldown (0.5127ms)
+✔ reissuing a pending invite rotates the bearer atomically and invalidates the old token (0.787ms)
+✔ concurrent reissues rotate once and throttle the losing request (0.4846ms)
+✔ an old delivery completion cannot overwrite a newer rotated token attempt (1.0002ms)
+✔ cancelling during external delivery supersedes finalization and never re-presents the raw bearer (0.5428ms)
+✔ cancelling an invite claims only the still-pending row (0.2964ms)
+✔ cancelling loses safely when acceptance wins between read and claim (0.4124ms)
+✔ raw invite claims stay bound to the current token fingerprint (0.4765ms)
+✔ current-user invite context requires one live membership batch without rewriting accepted history (0.5824ms)
+✔ a lost invite-accept response can be retried without changing newer membership or duplicating notification (1.7395ms)
+✔ accepted invite contribution uses the persisted acceptance instant on the first write (0.1659ms)
+✔ decline is concurrent and lost-response idempotent only for the verified invitee (1.0915ms)
+✔ member removal locks pending invitations before the target member and revokes every live identity match (0.8541ms)
+✔ reissue rejects historical invitations and delegated authority above the inviter ceiling (1.3335ms)
+✔ reissue cannot raise a pending invite above a delegated inviter ceiling (0.3569ms)
+✔ invite create and reissue source contract stays transactional and authenticated (2.1756ms)
+✔ direct member creation persists its notification in the same transaction (0.5636ms)
+✔ invite delivery migration preserves unknown historical outcomes (0.6486ms)
+✔ J2-05: a VIEWER invite that asks to manage tasks is refused with VIEWER_CANNOT_EDIT and stores nothing (0.2011ms)
+✔ J2-05: a VIEWER invite reminded with a manage right is refused, and a HELPER invite keeps its rights (0.6787ms)
+✔ J2-11: inviting yourself, a member, the owner or a pending invitee is refused with a stable code (0.8279ms)
+✔ J2-13: a reminder near the end gives the invite its full time again (0.7519ms)
+✔ J2-02: the in-app notice opens the invite by id for the signed-in invitee, and the read says how it was opened (0.6081ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 39
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2863.7758
+
+✖ failing tests:
+
+test at test\sharing-permission-ceiling.test.ts:363:22
+✖ invite creation returns one raw bearer while storage and lists expose no raw token (6.7517ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   id: 'target-1',
+  +   name: 'المشارك',
+  +   phone: '[phone]'
+  + }
+  - null
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\sharing-permission-ceiling.test.ts:520:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'target-1', name: 'المشارك', phone: '[phone]' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\sharing-permission-ceiling.test.ts:481:22
+✖ RA-BE-20: adding a participant by number says the same of every number and adds no one (0.8073ms)
+  AssertionError [ERR_ASSERTION]: TypeError: Cannot read properties of undefined (reading 'findUnique')
+      at Object.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\sharing-permission-ceiling.test.ts:1819:12)
+      at expectedException (node:assert:578:17)
+      at expectsError (node:assert:703:21)
+      at strict.rejects (node:assert:769:3)
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\sharing-permission-ceiling.test.ts:710:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+rc=1

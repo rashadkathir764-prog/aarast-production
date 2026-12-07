@@ -18,6 +18,7 @@ import '../../marketplace/marketplace_api.dart'
     show ProviderMarketplaceProvider;
 import '../data/provider_approval_ledger.dart';
 import '../providers/provider_dashboard_provider.dart';
+import '../providers/provider_own_bookings_provider.dart';
 import '../widgets/provider_join_parts.dart'
     show providerDecisionNoticeLine, providerPickOption;
 import '../widgets/provider_joining_service_sheet.dart';
@@ -202,7 +203,7 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
             errorMessage: _stepError,
             onRefresh: _refreshStep,
             onReopen: _reopen,
-            onSupport: () => context.push(AppRouter.support),
+            onSupport: () => context.push(AppRouter.supportFromProviderPortal),
             onAccount: () => context.push(AppRouter.more),
           );
         case 'SUSPENDED':
@@ -211,7 +212,7 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
             upcoming: dashboard.upcomingConfirmed,
             bookingsKnown: !dashboard.bookingsLoadFailed,
             onRefresh: dashboard.loadDashboard,
-            onSupport: () => context.push(AppRouter.support),
+            onSupport: () => context.push(AppRouter.supportFromProviderPortal),
             onAccount: () => context.push(AppRouter.more),
           );
         case 'ACTIVE' when _welcome == null:
@@ -437,6 +438,8 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
     final dashboard = context.read<ProviderDashboardProvider>();
     await dashboard.loadDashboard();
     if (!mounted || !dashboard.canUseProviderOperations) return;
+    // D189: home's due payments and weddings read his own bookings too.
+    unawaited(context.read<ProviderOwnBookingsProvider?>()?.load());
     await context.read<ChatProvider>().initialize();
   }
 
@@ -487,7 +490,7 @@ class _ProviderOperationsUnavailable extends StatelessWidget {
             background: AarastV3Color.primarySoft,
             foreground: AarastV3Color.primary,
             expand: true,
-            onPressed: () => context.push(AppRouter.support),
+            onPressed: () => context.push(AppRouter.supportFromProviderPortal),
           ),
         ],
       ),

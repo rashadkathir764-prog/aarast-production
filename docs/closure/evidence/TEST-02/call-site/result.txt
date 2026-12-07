@@ -1,0 +1,13 @@
+date: 2026-11-30, base 05b3ca83c
+fault: «طلباتي» passes full visibility to the presenter at its call site (marketplace.service.ts:720), while myQuoteVisibility itself stays right
+== with the planted fault
+test/marketplace-my-quote-authorization.test.ts exit=0 tests 13 pass 13 fail 0
+test/marketplace-presenter.test.ts exit=0 tests 11 pass 11 fail 0
+test/contributor-money-marketplace-scope.test.ts exit=0 tests 8 pass 8 fail 0
+test/quote-provider-notifications.test.ts exit=0 tests 17 pass 17 fail 0
+== fault reverted (the base), same worktree
+test/marketplace-my-quote-authorization.test.ts exit=0 tests 13 pass 13 fail 0
+test/marketplace-presenter.test.ts exit=0 tests 11 pass 11 fail 0
+test/contributor-money-marketplace-scope.test.ts exit=0 tests 8 pass 8 fail 0
+test/quote-provider-notifications.test.ts exit=0 tests 17 pass 17 fail 0
+worktree changed files after revert: 0

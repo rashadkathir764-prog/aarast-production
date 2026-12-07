@@ -1,0 +1,206 @@
+base=ed0a8a23b (= e524ebd48^) tests-from=e524ebd48
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/idempotency-interceptor.test.ts
+✔ concurrent same-key requests execute the mutation exactly once (112.4225ms)
+✔ a later retry after completion replays instead of re-executing (0.6128ms)
+✔ a replay restores the original HTTP status code with the response body (0.3159ms)
+✔ a replay restores safe representation headers but never session headers (0.4061ms)
+✔ signed upload presign responses bypass replay storage and stay fresh (0.2023ms)
+✔ one-time invite bearer responses bypass replay storage and are never persisted (0.1887ms)
+✔ RA-BE-159: the assistant's generated answer is never stored for replay (0.1793ms)
+✔ expired signed URLs in durable mutation replays are never returned stale (0.4393ms)
+✔ canonical request fingerprints ignore JSON and query key ordering (0.7913ms)
+✔ reusing a live key for a different body is rejected with 409 (0.7436ms)
+✔ reusing a key for a different concrete route target is rejected (0.2622ms)
+✔ an expired completed key can be safely reused (0.3182ms)
+✔ a completed response receives a finite replay expiry (0.2153ms)
+✔ a validation 4xx releases the reservation for a corrected retry (0.4156ms)
+✖ an unknown handler error releases the reservation: the answer was a 500, not a 2xx (3.8442ms)
+✖ a 5xx handler error releases the reservation for a fresh retry (0.8883ms)
+✖ RA-BE-143: a 4xx raised inside the transaction releases the reservation (0.8012ms)
+✖ RA-BE-167: the 31st message in a minute takes a 429, and the same id after the window is sent (1.726ms)
+✖ a response that is not a 2xx is never stored for replay (0.4085ms)
+✔ Prisma P2034 rollback releases the reservation for a safe retry (0.2396ms)
+✖ a Prisma transaction API failure releases the reservation (0.3002ms)
+✔ requests without a key or user, and non-mutating methods, are passed through (0.1167ms)
+✔ unsafe client ids are ignored instead of stored as idempotency keys (0.0653ms)
+✔ idempotency rows store route templates instead of invite bearer tokens (0.2525ms)
+✔ a handler still returns its response when its reservation row vanished mid-flight (0.1763ms)
+✔ a response-store failure retains the reservation instead of risking duplicate work (0.2134ms)
+✔ an expired in-flight reservation is never deleted or re-executed (0.4494ms)
+✔ an in-flight owner that never completes fails with a retryable 503 (3283.5654ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 22
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4695.4385
+
+✖ failing tests:
+
+test at test\idempotency-interceptor.test.ts:409:22
+✖ an unknown handler error releases the reservation: the answer was a 500, not a 2xx (3.8442ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   completedAt: null,
+  +   createdAt: 2026-11-30T06:05:25.422Z,
+  +   expiresAt: 2026-12-01T06:05:25.422Z,
+  +   id: 'reservation-1',
+  +   key: 'req-unknown-error',
+  +   method: 'POST',
+  +   path: '/api/v1/wedding-plans/:weddingPlanId/costs',
+  +   requestHash: '32f4ac2d83e3319966768b84a06ecffbebc7382ea823bf79a06d3ec7a669a0e1',
+  +   response: null,
+  +   userId: 'u1'
+  + }
+  - undefined
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\idempotency-interceptor.test.ts:648:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'reservation-1', userId: 'u1', key: 'req-unknown-error', method: 'POST', path: '/api/v1/wedding-plans/:weddingPlanId/costs', requestHash: '32f4ac2d83e3319966768b84a06ecffbebc7382ea823bf79a06d3ec7a669a0e1', response: null, completedAt: null, expiresAt: 2026-12-01T06:05:25.422Z, createdAt: 2026-11-30T06:05:25.422Z },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\idempotency-interceptor.test.ts:426:22
+✖ a 5xx handler error releases the reservation for a fresh retry (0.8883ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   completedAt: null,
+  +   createdAt: 2026-11-30T06:05:25.426Z,
+  +   expiresAt: 2026-12-01T06:05:25.426Z,
+  +   id: 'reservation-1',
+  +   key: 'req-5xx-error',
+  +   method: 'POST',
+  +   path: '/api/v1/wedding-plans/:weddingPlanId/costs',
+  +   requestHash: '32f4ac2d83e3319966768b84a06ecffbebc7382ea823bf79a06d3ec7a669a0e1',
+  +   response: null,
+  +   userId: 'u1'
+  + }
+  - undefined
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\idempotency-interceptor.test.ts:674:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'reservation-1', userId: 'u1', key: 'req-5xx-error', method: 'POST', path: '/api/v1/wedding-plans/:weddingPlanId/costs', requestHash: '32f4ac2d83e3319966768b84a06ecffbebc7382ea823bf79a06d3ec7a669a0e1', response: null, completedAt: null, expiresAt: 2026-12-01T06:05:25.426Z, createdAt: 2026-11-30T06:05:25.426Z },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\idempotency-interceptor.test.ts:432:22
+✖ RA-BE-143: a 4xx raised inside the transaction releases the reservation (0.8012ms)
+  ServiceUnavailableException: A request with this idempotency key is still in progress.
+      at IdempotencyInterceptor.acquire (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\platform\idempotency\idempotency.interceptor.ts:261:11) {
+    response: { message: 'A request with this idempotency key is still in progress.', error: 'Service Unavailable', statusCode: 503 },
+    status: 503,
+    options: {}
+  }
+
+test at test\idempotency-interceptor.test.ts:456:22
+✖ RA-BE-167: the 31st message in a minute takes a 429, and the same id after the window is sent (1.726ms)
+  AssertionError [ERR_ASSERTION]: the 429 kept no reservation
+  + actual - expected
+
+  + {
+  +   completedAt: null,
+  +   createdAt: 2026-11-30T06:05:25.429Z,
+  +   expiresAt: 2026-12-01T06:05:25.428Z,
+  +   id: 'reservation-31',
+  +   key: 'message-key-31',
+  +   method: 'POST',
+  +   path: '/api/v1/conversations/:conversationId/messages',
+  +   requestHash: '3a0c526b06a5e27ae5f527930011afbb0176a4157d007565c4a5f2a578ff18f4',
+  +   response: null,
+  +   userId: 'u1'
+  + }
+  - undefined
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\idempotency-interceptor.test.ts:754:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'reservation-31', userId: 'u1', key: 'message-key-31', method: 'POST', path: '/api/v1/conversations/:conversationId/messages', requestHash: '3a0c526b06a5e27ae5f527930011afbb0176a4157d007565c4a5f2a578ff18f4', response: null, completedAt: null, expiresAt: 2026-12-01T06:05:25.428Z, createdAt: 2026-11-30T06:05:25.429Z },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\idempotency-interceptor.test.ts:489:22
+✖ a response that is not a 2xx is never stored for replay (0.4085ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   completedAt: 2026-11-30T06:05:25.429Z,
+  +   createdAt: 2026-11-30T06:05:25.429Z,
+  +   expiresAt: 2026-12-07T06:05:25.429Z,
+  +   id: 'reservation-1',
+  +   key: 'req-non-2xx',
+  +   method: 'POST',
+  +   path: '/api/v1/wedding-plans/:weddingPlanId/costs',
+  +   requestHash: '32f4ac2d83e3319966768b84a06ecffbebc7382ea823bf79a06d3ec7a669a0e1',
+  +   response: {
+  +     __aarastIdempotencyResponseV1: true,
+  +     body: {
+  +       refused: 1
+  +     },
+  +     statusCode: 409
+  +   },
+  +   userId: 'u1'
+  + }
+  - undefined
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\idempotency-interceptor.test.ts:782:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'reservation-1', userId: 'u1', key: 'req-non-2xx', method: 'POST', path: '/api/v1/wedding-plans/:weddingPlanId/costs', requestHash: '32f4ac2d83e3319966768b84a06ecffbebc7382ea823bf79a06d3ec7a669a0e1', response: { __aarastIdempotencyResponseV1: true, body: [Object], statusCode: 409 }, completedAt: 2026-11-30T06:05:25.429Z, expiresAt: 2026-12-07T06:05:25.429Z, createdAt: 2026-11-30T06:05:25.429Z },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\idempotency-interceptor.test.ts:520:22
+✖ a Prisma transaction API failure releases the reservation (0.3002ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   completedAt: null,
+  +   createdAt: 2026-11-30T06:05:25.430Z,
+  +   expiresAt: 2026-12-01T06:05:25.430Z,
+  +   id: 'reservation-1',
+  +   key: 'req-prisma-transaction-api',
+  +   method: 'POST',
+  +   path: '/api/v1/wedding-plans/:weddingPlanId/costs',
+  +   requestHash: '32f4ac2d83e3319966768b84a06ecffbebc7382ea823bf79a06d3ec7a669a0e1',
+  +   response: null,
+  +   userId: 'u1'
+  + }
+  - undefined
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\idempotency-interceptor.test.ts:829:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'reservation-1', userId: 'u1', key: 'req-prisma-transaction-api', method: 'POST', path: '/api/v1/wedding-plans/:weddingPlanId/costs', requestHash: '32f4ac2d83e3319966768b84a06ecffbebc7382ea823bf79a06d3ec7a669a0e1', response: null, completedAt: null, expiresAt: 2026-12-01T06:05:25.430Z, createdAt: 2026-11-30T06:05:25.430Z },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+rc=1

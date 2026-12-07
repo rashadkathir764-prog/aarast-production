@@ -99,7 +99,10 @@ enum JourneySection {
 }
 
 /// A white rounded surface. [borderColor] draws a 2px outline (selection or
-/// warning), never a shadow.
+/// warning), never a shadow. A white box with no outline of its own that
+/// sits on the canvas takes the hairline [AarastV3Color.line] (D180: white
+/// on the light ivory would melt into it); one inside another white box
+/// does not, so a card never draws a frame within a frame.
 class JourneyBox extends StatelessWidget {
   const JourneyBox({
     required this.child,
@@ -138,16 +141,48 @@ class JourneyBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
+    final onCanvas = !JourneyPaperScope.isOnPaper(context);
+    final edge =
+        borderColor == null && onCanvas && color == AarastV3Color.paper;
+    final Widget content = Padding(padding: padding, child: child);
+    final box = DecoratedBox(
       decoration: decorationOf(
         color: color,
         radius: radius,
         borderColor: borderColor,
         borderWidth: borderWidth,
       ),
-      child: Padding(padding: padding, child: child),
+      // The hairline is drawn in front, so a white child that fills the
+      // box (a JourneyList in a JourneyBox) cannot paint over it.
+      child: edge
+          ? DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(
+                  color: AarastV3Color.line,
+                  width: AarastV3Space.hair,
+                ),
+              ),
+              child: content,
+            )
+          : content,
     );
+    return color == AarastV3Color.paper ? JourneyPaperScope(child: box) : box;
   }
+}
+
+/// Marks what lies on a white surface, so a white [JourneyBox] inside it
+/// takes no second hairline. A white surface drawn without [JourneyBox]
+/// wraps its content in this too.
+class JourneyPaperScope extends InheritedWidget {
+  const JourneyPaperScope({required super.child, super.key});
+
+  static bool isOnPaper(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<JourneyPaperScope>() != null;
+
+  @override
+  bool updateShouldNotify(JourneyPaperScope oldWidget) => false;
 }
 
 /// A square icon on a soft fill.
@@ -406,6 +441,7 @@ class JourneyChip extends StatelessWidget {
     this.selectedColor,
     this.fontSize = JourneyType.small,
     this.large = false,
+    this.dot,
     super.key,
   });
 
@@ -413,6 +449,10 @@ class JourneyChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
   final IconData? icon;
+
+  /// A small round mark of this colour before the label: the colour of the
+  /// state the chip narrows to (D177).
+  final Color? dot;
 
   /// The selected fill; the plan's colour when null.
   final Color? selectedColor;
@@ -474,6 +514,24 @@ class JourneyChip extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, size: AarastV3Icon.sm, color: fg),
+            const SizedBox(width: AarastV3Space.x1),
+          ],
+          if (dot case final mark?) ...[
+            Container(
+              width: AarastV3Space.x2,
+              height: AarastV3Space.x2,
+              decoration: BoxDecoration(
+                color: mark,
+                shape: BoxShape.circle,
+                // On a chosen chip's fill the mark keeps a white edge.
+                border: selected
+                    ? Border.all(
+                        color: AarastV3Color.paper,
+                        width: AarastV3Space.hair,
+                      )
+                    : null,
+              ),
+            ),
             const SizedBox(width: AarastV3Space.x1),
           ],
           Flexible(
@@ -768,6 +826,14 @@ class JourneyRoundButton extends StatelessWidget {
                   color: onArt
                       ? AarastV3Color.paper.withValues(alpha: 0.2)
                       : AarastV3Color.paper,
+                  // D180: a white disc vanishes on the light ivory and inside
+                  // a white card; the hairline keeps it a button.
+                  border: onArt
+                      ? null
+                      : Border.all(
+                          color: AarastV3Color.line,
+                          width: AarastV3Space.hair,
+                        ),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -1177,7 +1243,9 @@ class JourneyEndRow extends StatelessWidget {
   }
 }
 
-/// A row in a white list: icon tile, title, one-line subtitle, trailing.
+/// A row in a white list: icon tile, title, subtitle, trailing. The subtitle
+/// takes a second line only when it needs one: one line cut sentences short
+/// at 320 and text 1.3 («اتفاقك مع أهل العروس، …», 2026-12-06).
 class JourneyListRow extends StatelessWidget {
   const JourneyListRow({
     required this.icon,
@@ -1189,7 +1257,7 @@ class JourneyListRow extends StatelessWidget {
     this.trailingIsAction = false,
     this.onTap,
     this.iconSize = AarastV3Size.mark,
-    this.subtitleMaxLines = 1,
+    this.subtitleMaxLines = 2,
     super.key,
   });
 
@@ -1276,7 +1344,9 @@ class JourneyListRow extends StatelessWidget {
   }
 }
 
-/// A white card holding rows, with hairline dividers between them.
+/// A white card holding rows, with hairline dividers between them. Like
+/// [JourneyBox], it takes the hairline edge on the canvas and none inside
+/// another white surface.
 class JourneyList extends StatelessWidget {
   const JourneyList({required this.children, this.dividers = true, super.key});
 
@@ -1285,11 +1355,8 @@ class JourneyList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AarastV3Color.paper,
-        borderRadius: BorderRadius.circular(AarastV3Radius.card),
-      ),
+    return JourneyBox(
+      padding: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x1),
         child: Column(
@@ -1738,12 +1805,18 @@ class JourneyAvatar extends StatelessWidget {
     required this.letter,
     required this.color,
     this.size = AarastV3Size.markSmall,
+    this.letterColor,
     super.key,
   });
 
   final String letter;
   final Color color;
   final double size;
+
+  /// The letter's own colour on a soft fill (a row of a long list, where a
+  /// solid circle on every row outweighs the titles); null picks white or
+  /// ink by contrast.
+  final Color? letterColor;
 
   /// The colours people in one list take in turn (g01, x07, x20); the
   /// second is the plan's own colour.
@@ -1776,7 +1849,7 @@ class JourneyAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = onFill(color);
+    final ink = letterColor ?? onFill(color);
     final shown = letter.trim();
     return ExcludeSemantics(
       child: Container(
@@ -1787,13 +1860,23 @@ class JourneyAvatar extends StatelessWidget {
         // RA-MO-27: no name, no made-up letter; a person instead.
         child: shown.isEmpty
             ? Icon(LucideIcons.user, size: size * 0.5, color: ink)
-            : Text(
-                shown,
-                textScaler: TextScaler.noScaling,
-                style: JourneyType.of(
-                  size * 0.45,
-                  weight: JourneyType.bold,
-                  color: ink,
+            // Two letters (D177: «أ م») stay on one line inside the circle,
+            // smaller if they must; one letter is drawn as before.
+            : Padding(
+                padding: const EdgeInsets.all(AarastV3Space.x1),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    shown,
+                    maxLines: 1,
+                    softWrap: false,
+                    textScaler: TextScaler.noScaling,
+                    style: JourneyType.of(
+                      size * 0.45,
+                      weight: JourneyType.bold,
+                      color: ink,
+                    ),
+                  ),
                 ),
               ),
       ),

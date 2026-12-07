@@ -1,0 +1,8 @@
+# DEC-05, added item CODE-03: the SHA-256 pins in the R12B and R12C files. Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-05/command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-05/result.txt
+# The planted-comment run (exit=2, then exit=0) is not repeated here: it is in docs/closure/evidence/CODE-03/ (2026-11-30).
+C=05b3ca83c
+for f in r12b-planning-public-contracts r12c-zero-cross-context-dependencies; do echo "$f"; git show $C:backend/architecture/$f.json | grep -c '"sha256"'; git show $C:backend/architecture/$f.json | grep -o -E '\b[0-9a-f]{64}\b' | wc -l; done
+git show $C:backend/src/tasks/dto/create-plan-task.dto.ts | grep -n '' | sed -n '20p'
+git show $C:backend/src/wedding-plans/wedding-plans.service.ts | grep -n '' | sed -n '821,847p' | grep withinLength
+grep -n "exit=" docs/closure/evidence/CODE-03/result.txt

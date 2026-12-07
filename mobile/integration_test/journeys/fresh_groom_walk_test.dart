@@ -89,8 +89,9 @@ void main() {
         await walk.tapText('لا، المهر وحده', wait: 1);
         await walk.tapText('التالي');
         walk.expectSee('خطتك جاهزة', why: 'المهر وصّل لشاشة «جاهزة»');
-        walk.expectSee('5 ملايين', why: 'الميزانية التي كُتبت تظهر');
-        walk.expectSee('المهر 2 مليون', why: 'المهر الذي كُتب يظهر');
+        // D173: the amounts as typed, whole.
+        walk.expectSee('الميزانية 5,000,000', why: 'الميزانية التي كُتبت تظهر');
+        walk.expectSee('المهر 2,000,000', why: 'المهر الذي كُتب يظهر');
       });
 
       await walk.step('a08_ready', 'خطتك جاهزة', () async {
@@ -178,11 +179,11 @@ void main() {
 
       await walk.step('c01_money', 'المال قبل أي شيء', () async {
         await walk.tab('المال');
-        walk.expectSee('2 مليون', why: 'المهر وصل الخادم');
+        walk.expectSee('2,000,000', why: 'المهر وصل الخادم');
         // D109: the budget heads «البنود»; on «الملخص» it is in the whole
         // picture at the bottom, out of the list's built rows.
         await walk.tapText('البنود', wait: 2.5);
-        walk.expectSee('5 ملايين', why: 'الميزانية وصلت الخادم (C2)');
+        walk.expectSee('5,000,000', why: 'الميزانية وصلت الخادم (C2)');
       });
 
       await walk.step('c10_add_cost', 'سجّل اتفاقًا: القاعة', () async {
@@ -219,7 +220,7 @@ void main() {
         // The row carries the item's name, and opens the item's page.
         walk.expectSee('قاعة أو مخدرة الرجال');
         walk.expectSee(
-          '1 مليون',
+          '1,000,000',
           why: 'الاتفاق الجديد ظهر بمبلغه، لا اسم البند فقط',
         );
       });
@@ -249,8 +250,10 @@ void main() {
         await walk.tab('المال');
         await walk.tapText('الملخص', required: false);
         walk.note(walk.visibleTexts().take(24).join(' · '));
-        // D59: what is left on him is the agreement less what he paid.
-        walk.expectSee('المتبقي عليك');
+        // D59: what is left on him is the agreement less what he paid; the
+        // approved card names it «عليك حتى العرس» (D176, D184 (5)).
+        walk.expectSee('عليك حتى العرس');
+        walk.expectSee('2,750,000', why: 'مهر 2,000,000 وباقي القاعة 750,000');
         walk.expectSee('750,000', why: 'الباقي عليه نزل بالدفعة كاملة');
       });
 
@@ -300,17 +303,21 @@ void main() {
         walk.note(walk.visibleTexts().take(30).join(' · '));
         // D135: the card is one height, so «اتفقت على» and «دفعت» live in
         // the money tab. The home knows the payment by what is left on him:
-        // the mahr's 2 millions and the hall's 750 thousand after the 250.
+        // the mahr's 2,000,000 and the hall's 750,000 after the 250,000.
         walk.expectSee(
           '2,750,000',
           why:
-              'الرئيسية تعرف الاتفاق والدفعة: مهر 2 مليون وباقي القاعة 750 ألف',
+              'الرئيسية تعرف الاتفاق والدفعة: مهر 2,000,000 وباقي القاعة 750,000',
         );
         walk.expectSee('متاح منها 4', why: 'الاتفاق نزل من الميزانية (R1)');
-        // The lead says it holds the mahr («منها المهر»), as it does with
-        // the budget holding it (2026-11-18).
-        walk.expectSee('منها المهر', why: 'المجموع يقول إنه مع المهر (D79)');
+        // The home's card is the money summary's hero (D176, D184 (5)); its
+        // «منها المهر» line belonged to the card before it, and is kept only
+        // where the money tab cannot be read.
+        walk.expectSee('عليك حتى العرس', why: 'كرت المال المعتمد في الرئيسية');
         walk.expectNotSee('ابدأ قائمة الضيوف', why: 'أضفنا ضيفًا (R1)');
+        // D116: the guest got no invitation, so nobody is waited on.
+        walk.expectSee('1 بلا دعوة', why: 'الضيف لم تصله دعوة، كما في الضيوف');
+        walk.expectNotSee('لم يردّوا', why: 'لا أحد وصلته دعوة لينتظر ردّه');
       });
 
       await walk.finish();

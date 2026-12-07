@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { OtpDeliveryUncertainError } from '../src/platform/otp-transport/otp-delivery';
+import {
+  OtpDeliveryNotAttemptedError,
+  OtpDeliveryUncertainError,
+} from '../src/platform/otp-transport/otp-delivery';
 import { OpenWaOtpChannel } from '../src/platform/otp-transport/openwa-otp.channel';
 import { loadOpenWaOtpConfig } from '../src/platform/otp-transport/openwa-otp-config';
 import { OpenWaTransientDeliveryRejectedError } from '../src/platform/otp-transport/openwa-transient-text';
@@ -57,6 +60,28 @@ test('OpenWA OTP uses only the transient route and never echoes the code', async
   assert.equal(body.chatId, '967777123456@c.us');
   assert.match(body.text, /654321/);
   assert.equal('code' in result, false);
+});
+
+// D158: a code goes to a number of any country, the shortest valid E.164
+// mobile (seven digits, Tokelau's +690 7290) included; eight was the floor.
+test('OpenWA OTP reaches the shortest valid international mobile', async () => {
+  const chatIds: string[] = [];
+  const channel = new OpenWaOtpChannel(config, async (_url, init) => {
+    chatIds.push(JSON.parse(init?.body as string).chatId);
+    return new Response(
+      JSON.stringify({
+        messageId: 'wa-message-id',
+        timestamp: 1706868000,
+        deliveryStatus: 'DELIVERED',
+      }),
+      { status: 201, headers: { 'content-type': 'application/json' } },
+    );
+  });
+
+  await channel.deliver('+6907290', '654321', 'LOGIN');
+  await channel.deliver('+966512345678', '654321', 'LOGIN');
+  assert.deepEqual(chatIds, ['6907290@c.us', '966512345678@c.us']);
+  await assert.rejects(channel.deliver('+690729', '654321', 'LOGIN'));
 });
 
 // RA-MO-360: the text said «لا تشارك» (the groom's word to a bride too), not
@@ -180,35 +205,55 @@ test('OpenWA OTP keeps explicit and unknown 5xx outcomes plus transport breaks a
 });
 
 test('OpenWA OTP treats only explicit definitive 5xx outcomes as rejected', async () => {
-  for (const payload of [{ code: 'NOT_ATTEMPTED' }, { code: 'REJECTED' }]) {
-    const channel = new OpenWaOtpChannel(
-      config,
-      async () =>
-        new Response(JSON.stringify(payload), {
-          status: 503,
-          headers: { 'content-type': 'application/json' },
-        }),
-    );
-    await assert.rejects(
-      () => channel.deliver('+967777123456', '654321', 'REGISTER'),
-      (error: unknown) =>
-        error instanceof OpenWaTransientDeliveryRejectedError &&
-        /HTTP 503/.test(error.message),
-    );
-  }
+  const answer = (payload: unknown) => async () =>
+    new Response(JSON.stringify(payload), {
+      status: 503,
+      headers: { 'content-type': 'application/json' },
+    });
+  await assert.rejects(
+    () =>
+      new OpenWaOtpChannel(config, answer({ code: 'REJECTED' })).deliver(
+        '+967777123456',
+        '654321',
+        'REGISTER',
+      ),
+    (error: unknown) =>
+      error instanceof OpenWaTransientDeliveryRejectedError &&
+      /HTTP 503/.test(error.message),
+  );
+  // D160 step 2: nothing left, so the code is withdrawn, not ended as sent.
+  await assert.rejects(
+    () =>
+      new OpenWaOtpChannel(config, answer({ code: 'NOT_ATTEMPTED' })).deliver(
+        '+967777123456',
+        '654321',
+        'REGISTER',
+      ),
+    (error: unknown) => error instanceof OtpDeliveryNotAttemptedError,
+  );
 });
 
 test('OpenWA OTP keeps definitive provider 4xx failures distinct', async () => {
   const channel = new OpenWaOtpChannel(
     config,
-    async () => new Response('', { status: 401 }),
+    async () => new Response('', { status: 400 }),
   );
   await assert.rejects(
     () => channel.deliver('+967777123456', '654321', 'REGISTER'),
     (error: unknown) =>
       error instanceof Error &&
       !(error instanceof OtpDeliveryUncertainError) &&
-      /HTTP 401/.test(error.message),
+      /HTTP 400/.test(error.message),
+  );
+  // D160 step 2: a refused credential (401) sent nothing: not attempted.
+  await assert.rejects(
+    () =>
+      new OpenWaOtpChannel(config, async () => new Response('', { status: 401 })).deliver(
+        '+967777123456',
+        '654321',
+        'REGISTER',
+      ),
+    (error: unknown) => error instanceof OtpDeliveryNotAttemptedError,
   );
 });
 
@@ -299,6 +344,36 @@ test('runtime rejects a malformed OTP global safety ceiling before boot', () => 
         OTP_GLOBAL_DAILY_LIMIT: '0',
       }, getJwtSecret),
     /OTP_GLOBAL_DAILY_LIMIT/,
+  );
+});
+
+// D160 step 2: a malformed breaker setting stops the boot, never the codes.
+test('runtime rejects a malformed OpenWA breaker setting before boot', () => {
+  const base = {
+    NODE_ENV: 'test',
+    DATABASE_URL: 'postgresql://example',
+    JWT_SECRET: strongRuntimeJwtSecret,
+    AUTH_OTP_MODE: 'openwa',
+    OPENWA_BASE_URL: 'http://openwa:3000',
+    OPENWA_SESSION_ID: 'aarast-otp',
+    OPENWA_API_KEY: 'a-secure-openwa-api-key-for-tests-only',
+  };
+  assert.doesNotThrow(() => validateRuntimeEnvironment(base, getJwtSecret));
+  assert.throws(
+    () =>
+      validateRuntimeEnvironment(
+        { ...base, OPENWA_BREAKER_FAILURES_TO_OPEN: '0' },
+        getJwtSecret,
+      ),
+    /OPENWA_BREAKER_FAILURES_TO_OPEN/,
+  );
+  assert.throws(
+    () =>
+      validateRuntimeEnvironment(
+        { ...base, OPENWA_BREAKER_COOL_DOWN_MS: 'soon' },
+        getJwtSecret,
+      ),
+    /OPENWA_BREAKER_COOL_DOWN_MS/,
   );
 });
 

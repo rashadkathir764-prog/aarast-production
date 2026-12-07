@@ -134,6 +134,11 @@ model WeddingCost {
   // from was declined or cancelled by the provider. The agreement stays and
   // is named in «يحتاج انتباهك»; a new request or a confirmation clears it.
   bookingFellThroughAt DateTime?
+  // D171, D174-2 (MODEL R6): on the groom's mahr agreement only, the part
+  // agreed as مؤخّر and its one optional day. Payments settle the advance
+  // first; null on every other agreement and on a mahr with no deferred part.
+  mahrDeferredAmount  Decimal?       @db.Decimal(14, 2)
+  mahrDeferredDueDate DateTime?
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
   weddingPlan      WeddingPlan       @relation(fields: [weddingPlanId], references: [id], onDelete: Restrict)
@@ -165,8 +170,16 @@ model CostPayment {
   // gives the amount back.
   lowersScheduleId  String?
   reversalOfId      String?          @unique
+  // D174-6 (MODEL R8, Q11 in D184): the owner's answer to «نفس المال أم مال
+  // آخر؟» on a payment someone else made for him that looks like money he
+  // also recorded as received. SAME names that source: the money passed
+  // through his hands, so the payment is his. Either answer sets the day it
+  // was given, and the question is not asked again.
+  viaOwnerSourceId   String?
+  duplicateCheckedAt DateTime?
   createdAt         DateTime         @default(now())
   weddingCost       WeddingCost      @relation(fields: [weddingCostId], references: [id], onDelete: Restrict)
+  viaOwnerSource    FundingSource?   @relation("CostPaymentViaOwnerSource", fields: [viaOwnerSourceId], references: [id], onDelete: SetNull)
   paymentSchedule   PaymentSchedule? @relation("CostPaymentSchedule", fields: [paymentScheduleId, weddingCostId], references: [id, weddingCostId], onDelete: Restrict, map: "CostPayment_schedule_same_cost_fkey")
   lowersSchedule    PaymentSchedule? @relation("CostPaymentLowersSchedule", fields: [lowersScheduleId, weddingCostId], references: [id, weddingCostId], onDelete: Restrict, map: "CostPayment_lowers_schedule_same_cost_fkey")
   reversalOf        CostPayment?     @relation("CostPaymentReversal", fields: [reversalOfId, weddingCostId], references: [id, weddingCostId], onDelete: Restrict, map: "CostPayment_reversal_same_cost_fkey")
@@ -178,6 +191,7 @@ model CostPayment {
   @@index([weddingCostId, paidAt])
   @@index([paymentScheduleId])
   @@index([lowersScheduleId])
+  @@index([viaOwnerSourceId])
 }
 
 /// A photo of a receipt kept with a cost, or with one of its payments (V1
@@ -252,6 +266,8 @@ model FundingSource {
   updatedAt       DateTime            @updatedAt
   weddingPlan     WeddingPlan         @relation(fields: [weddingPlanId], references: [id], onDelete: Restrict)
   repayments      LoanRepayment[]
+  // D174-6: payments the owner answered were this money («نفس المال»).
+  paymentsViaOwner CostPayment[]      @relation("CostPaymentViaOwnerSource")
 
   @@unique([id, weddingPlanId])
   @@index([weddingPlanId, kind])

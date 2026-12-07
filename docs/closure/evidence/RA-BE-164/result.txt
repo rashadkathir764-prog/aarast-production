@@ -1,0 +1,48 @@
+[33m[Nest] 41128  - [39m11/30/2026, 2:02:40 PM [33m   WARN[39m [38;5;3m[AssistantService] [39m[33mAssistant monthly budget reached; questions are refused until next month[39m
+[31m[Nest] 41128  - [39m11/30/2026, 2:02:40 PM [31m  ERROR[39m [38;5;3m[AssistantService] [39m[31mAssistant model unavailable: AuthenticationError 401[39m
+[33m[Nest] 41128  - [39m11/30/2026, 2:02:40 PM [33m   WARN[39m [38;5;3m[AssistantService] [39m[33mAssistant monthly budget reached; questions are refused until next month[39m
+[33m[Nest] 41128  - [39m11/30/2026, 2:02:40 PM [33m   WARN[39m [38;5;3m[AssistantService] [39m[33mAssistant model gave no answer: APIConnectionTimeoutError; its reserved cost is kept[39m
+[33m[Nest] 41128  - [39m11/30/2026, 2:02:40 PM [33m   WARN[39m [38;5;3m[AssistantService] [39m[33mAssistant model gave no answer: APIConnectionError UND_ERR_SOCKET; its reserved cost is kept[39m
+[33m[Nest] 41128  - [39m11/30/2026, 2:02:40 PM [33m   WARN[39m [38;5;3m[AssistantService] [39m[33mAssistant model busy: RateLimitError[39m
+✔ a model call is priced by its tokens, rounded up to a micro-dollar (0.6102ms)
+✔ the configuration defaults, bounds and refuses an unpriced model (0.1429ms)
+✔ days are Yemen's calendar days (0.6036ms)
+✔ plan data cannot open or close an instruction block (0.4986ms)
+✔ hidden money and missing market prices are said, never guessed (0.1781ms)
+✔ market ranges come from the plan's own city only, matched loosely by name (2.015ms)
+✔ money stays out of the request without money permission (0.4332ms)
+✔ the assistant reads the money the app shows: the budget is the wedding's, the mahr one total (D59, RA-BE-160) (1.12ms)
+✔ the assistant says the mahr is inside the budget when the plan counts it there (D114) (0.5133ms)
+✔ a partner's assistant never reads the owner's funding (the bride's mahr included) (0.4799ms)
+✔ the cost is priced by the model that answered (a fallback may differ) (0.3685ms)
+✔ a declined request says so in Arabic and still counts (0.3454ms)
+✔ the monthly cap, the daily limit and a failing model refuse clearly (1.9128ms)
+✔ RA-ST-04: the plan's owner or partner reports an answer to the team (0.6848ms)
+✔ RA-ST-04: who may not ask may not report, and the open reports are bounded (0.5751ms)
+✔ consent comes first, and a free question needs its text (0.1399ms)
+✔ RA-BE-161: the stored consent, with its date, opens the assistant (0.7511ms)
+✔ RA-BE-161: only who may ask records consent (0.1149ms)
+✔ RA-BE-161: a partner sends the plan's money only with the owner's stored consent (0.7198ms)
+✔ RA-BE-160: the model receives what the consent names, and never a name (0.3951ms)
+✔ quote prices reach the model only for a reader who may see money (0.5756ms)
+✔ RA-BE-165: each account has its own monthly cap, one dollar unless configured (0.0641ms)
+✔ RA-BE-165: a reader past their own month is refused, and the others go on (0.7121ms)
+✔ RA-BE-165: the budget check and the reservation are one step, before the model is asked (0.3654ms)
+✔ RA-BE-165: the reservation bounds what the request may cost (0.0734ms)
+✔ RA-BE-165: a call that may have been billed keeps its reserved cost; a refused call gives it back (1.0963ms)
+✔ RA-BE-163: an answer cut at the token limit says so (0.6346ms)
+✔ RA-BE-163: no ruling, no legal advice, no borrowing; «تقسيط» gone, «أقساط» banned (0.0659ms)
+✔ RA-BE-164: the reader is addressed as who reads, not as whose plan it is (0.7058ms)
+✔ RA-BE-162: an injection string stays one capped line of data (0.2212ms)
+✔ RA-BE-166: the answer carries a server id, and a report must match it (0.556ms)
+✔ RA-BE-166: a long answer is signed as the report carries it, cut to its bound (0.4613ms)
+✔ RA-BE-161: the account takes its consent back without reading any plan (0.106ms)
+✔ the assistant's answer never says «أقساط» or «قسط» (0.0527ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2258.2238

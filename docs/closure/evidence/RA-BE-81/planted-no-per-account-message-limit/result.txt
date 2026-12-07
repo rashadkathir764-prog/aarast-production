@@ -1,0 +1,24 @@
+== with the planted fault (2026-11-30)
+-- failed checks:
+-- tail:
+[32m[Nest] 35184  - [39m11/30/2026, 9:44:56 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mPOST /api/v1/conversations/:id/messages 201 83.5ms reqId=0c017e66-520e-4e5f-92c7-6c8e12603370[39m
+[32m[Nest] 35184  - [39m11/30/2026, 9:44:56 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mPOST /api/v1/conversations/:id/messages 201 81.8ms reqId=efb492f0-2bc6-4e7a-aa8f-ee18216c2b06[39m
+[32m[Nest] 35184  - [39m11/30/2026, 9:44:56 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mPOST /api/v1/conversations/:id/messages 201 96.4ms reqId=6d215dad-03e6-473b-8381-000e80257bc8[39m
+[32m[Nest] 35184  - [39m11/30/2026, 9:44:56 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mPOST /api/v1/conversations/:id/messages 201 90.9ms reqId=a96b1535-970b-4487-838f-1fb378fefa35[39m
+ERROR - An account past 30 messages a minute is answered 429 MESSAGE_RATE_LIMITED (never limited)
+CLEANUP - isolated fixture cleanup completed after failure
+RESULT - 142 passed, 1 failed
+ERROR - node.exe exited with 1.
+rc=1
+== after reverting the fault (git checkout -- backend/src/conversations/conversations.service.ts)
+-- failed checks:
+-- tail:
+PASS - SUSPENDED provider inbox hides the provider CHAT notification
+[33m[Nest] 36580  - [39m11/30/2026, 9:45:27 AM [33m   WARN[39m [38;5;3m[HTTP] [39m[33mGET /api/v1/notifications/:id -> 403 type=ForbiddenException[39m
+[32m[Nest] 36580  - [39m11/30/2026, 9:45:27 AM [32m    LOG[39m [38;5;3m[HTTP] [39m[32mGET /api/v1/notifications/:id 403 11.3ms reqId=8bc6fb87-3421-4015-b4ef-73db098720b3[39m
+PASS - SUSPENDED provider cannot open the hidden CHAT notification
+EVIDENCE - {"primaryPlanId":"cmx2wlqhl000dv8841v00hmb6","primaryProviderId":"cecc4891-e3a3-4379-a680-153f1e0f66aa","primaryConversationId":"conv_24282dfc1c9f4fdc90f5419d3a3fd4d3","helperConversationId":"conv_472a2d2d94ff47468b0639142d602d76","primaryQuoteIds":["5afc92e3-ebc1-4795-8d41-b00683787738","6d5b19a2-7b01-4ac5-93aa-84f51dca817b"],"acceptedOfferId":"e757fc7e-0413-42a0-8db2-8be651330bb7","weddingCostId":"cmx2wltei005zv884tsco7hi9","secondPlanConversationId":"conv_326f4c6a41934c2483febf4357b503b5","accountConversationId":"conv_ce39de9a135a491381267094821e99b1","lateLinkedConversationId":"conv_9db0b6032d7543559d3c28bc45d516ba"}
+PASS - Fixture cleanup restores tracked row counts
+CLEANUP - restored counts {"users":0,"plans":0,"providers":0,"services":0,"conversations":0,"participants":0,"events":0,"messages":0,"quotes":0,"offers":0,"links":0,"costs":0,"notifications":0,"outbox":0}
+RESULT - 148 passed, 0 failed
+rc=0

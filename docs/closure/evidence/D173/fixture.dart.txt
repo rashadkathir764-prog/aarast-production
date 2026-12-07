@@ -1,0 +1,358 @@
+// Two grooms for the money tab before|after (D167-D172), with no two figures
+// equal that mean different things. Today 2026-12-04, wedding 2027-01-21.
+//  m: Mohammed, budget 8,000,000 without the mahr; mahr 2,500,000 of which
+//     1,000,000 deferred (مؤخّر) with no date; one overdue; the father pays
+//     the gold; the feast is an estimate only.
+//  o: Omar, budget 12,300,000 with the mahr 3,000,000 inside; the hall over
+//     its estimate; over budget; short on 14 January; nothing overdue.
+import 'package:aarast_mobile/core/offline/local_database_json.dart';
+import 'package:aarast_mobile/core/offline/offline_tables.dart';
+import 'package:aarast_mobile/features/finance/data/finance_api_contracts.dart';
+import 'package:aarast_mobile/features/finance/data/finance_local_data_source.dart';
+import 'package:aarast_mobile/features/finance/models/money_summary.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final today = DateTime(2026, 12, 4, 12);
+
+class Groom {
+  Groom({
+    required this.key,
+    required this.plan,
+    required this.name,
+    required this.budget,
+    required this.includesMahr,
+    required this.cats,
+    required this.costs,
+    required this.pays,
+    required this.schedules,
+    required this.sources,
+    this.deferred = 0,
+    this.mahrTotal = 0,
+  });
+  final String key;
+  final String plan;
+  final String name;
+  final int budget;
+  final bool includesMahr;
+  final List<Map<String, dynamic>> cats;
+  final List<Map<String, dynamic>> costs;
+  final List<Map<String, dynamic>> pays;
+  final List<Map<String, dynamic>> schedules;
+  final List<Map<String, dynamic>> sources;
+
+  /// The mahr's deferred part with no date (D171): in the app today it is an
+  /// undated remainder of the mahr; after D171 it is its own line.
+  final int deferred;
+  final int mahrTotal;
+
+  /// D171: the mahr agreement without its deferred part.
+  List<Map<String, dynamic>> costsAfter() => [
+    for (final c in costs)
+      if (c['budgetCategoryId'] == 'cat-mahr' && deferred > 0)
+        {
+          ...c,
+          'totalAmount': '${int.parse(c['totalAmount']) - deferred}',
+          'remainingAmount': '${int.parse(c['remainingAmount']) - deferred}',
+        }
+      else
+        c,
+  ];
+}
+
+Map<String, dynamic> cat(String plan, String id, String name, String? alloc,
+        {String kind = 'WEDDING'}) =>
+    {
+      'id': id,
+      'weddingPlanId': plan,
+      'name': name,
+      'kind': kind,
+      'allocatedAmount': alloc,
+      'estimatedAmount': null,
+      'createdAt': '2026-08-01T09:00:00.000Z',
+      'updatedAt': '2026-11-20T09:00:00.000Z',
+    };
+
+Map<String, dynamic> cost(
+  String plan,
+  String id,
+  String cat,
+  String catName,
+  String title,
+  int total,
+  int paid,
+  int payments, {
+  String payer = 'GROOM',
+  String? payerName,
+  String? provider,
+  String? party,
+  String date = '2026-09-01',
+}) => {
+  'id': id,
+  'weddingPlanId': plan,
+  'budgetCategoryId': cat,
+  'categoryName': catName,
+  'title': title,
+  'totalAmount': '$total',
+  'paidAmount': '$paid',
+  'remainingAmount': '${total - paid}',
+  'status': paid >= total ? 'PAID' : (paid > 0 ? 'PARTIALLY_PAID' : 'OPEN'),
+  'providerId': provider == null ? null : 'prov-$id',
+  'providerName': provider,
+  'partyName': party,
+  'partyPhone': null,
+  'payer': payer,
+  'payerName': payerName,
+  'note': null,
+  'estimateCover': 'WHOLE',
+  'agreementDate': date,
+  'paymentsCount': payments,
+  'createdAt': '${date}T09:00:00.000Z',
+  'updatedAt': '2026-11-20T09:00:00.000Z',
+};
+
+Map<String, dynamic> pay(String plan, String id, String cost, String title,
+        int amount, String at, String method,
+        {String? note, String? schedule}) =>
+    {
+      'id': id,
+      'weddingPlanId': plan,
+      'costId': cost,
+      'costTitle': title,
+      'amount': '$amount',
+      'paidAt': '${at}T09:00:00.000Z',
+      'method': method,
+      'note': note,
+      'entryType': 'PAYMENT',
+      'lowersScheduleId': schedule,
+      'reversible': true,
+      'createdAt': '${at}T09:00:00.000Z',
+      'updatedAt': '${at}T09:00:00.000Z',
+    };
+
+Map<String, dynamic> sch(String plan, String id, String cost, String title,
+        int amount, String due,
+        {String status = 'PENDING', String? note}) =>
+    {
+      'id': id,
+      'weddingPlanId': plan,
+      'costId': cost,
+      'costTitle': title,
+      'amount': '$amount',
+      'dueDate': due,
+      'status': status,
+      'isOverdue': status == 'PENDING' && due.compareTo('2026-12-04') < 0,
+      'note': note,
+      'createdAt': '2026-08-10T09:00:00.000Z',
+      'updatedAt': '2026-11-20T09:00:00.000Z',
+    };
+
+Map<String, dynamic> src(String plan, String id, String kind, String name,
+        int amount, String status,
+        {String? who, String? at}) =>
+    {
+      'id': id,
+      'weddingPlanId': plan,
+      'kind': kind,
+      'sourceName': name,
+      'contributorName': who,
+      'amount': '$amount',
+      'status': status,
+      if (status == 'RECEIVED') 'receivedAt': at ?? '2026-07-01',
+      if (status != 'RECEIVED') 'expectedAt': at,
+    };
+
+const _m = 'plan-mohammed';
+final mohammed = Groom(
+  key: 'm',
+  plan: _m,
+  name: 'محمد',
+  budget: 8000000,
+  includesMahr: false,
+  deferred: 1000000,
+  mahrTotal: 2500000,
+  cats: [
+    cat(_m, 'cat-hall', 'القاعة', '2800000'),
+    cat(_m, 'cat-gold', 'الذهب والشبكة', '2200000'),
+    cat(_m, 'cat-photo', 'التصوير', '650000'),
+    cat(_m, 'cat-kiswa', 'الكسوة', '700000'),
+    cat(_m, 'cat-suit', 'ملابس العريس', '350000'),
+    cat(_m, 'cat-food', 'الوليمة والذبائح', '1100000'),
+    cat(_m, 'cat-mahr', 'المهر', null, kind: 'MAHR'),
+  ],
+  costs: [
+    cost(_m, 'cost-hall', 'cat-hall', 'القاعة', 'قاعة ليالي صنعاء', 2750000,
+        1650000, 2, provider: 'قاعة ليالي صنعاء', date: '2026-08-10'),
+    cost(_m, 'cost-gold', 'cat-gold', 'الذهب والشبكة', 'الشبكة', 2150000,
+        900000, 1, payer: 'FAMILY', payerName: 'الوالد', date: '2026-09-20'),
+    cost(_m, 'cost-photo', 'cat-photo', 'التصوير', 'تصوير فيديو وفوتو',
+        620000, 380000, 1, party: 'استوديو الضوء', date: '2026-09-01'),
+    cost(_m, 'cost-kiswa', 'cat-kiswa', 'الكسوة', 'كسوة العروس', 680000,
+        680000, 1, date: '2026-10-05'),
+    cost(_m, 'cost-suit', 'cat-suit', 'ملابس العريس', 'بدلة العريس', 330000,
+        180000, 1, party: 'خياط الأمانة', date: '2026-11-01'),
+    cost(_m, 'cost-mahr', 'cat-mahr', 'المهر', 'المهر', 2500000, 1100000, 1,
+        date: '2026-07-15'),
+  ],
+  pays: [
+    pay(_m, 'pay-suit-1', 'cost-suit', 'بدلة العريس', 180000, '2026-11-01',
+        'كاش', note: 'العربون'),
+    pay(_m, 'pay-hall-2', 'cost-hall', 'قاعة ليالي صنعاء', 450000,
+        '2026-10-15', 'تحويل بنكي',
+        note: 'الدفعة الثانية', schedule: 'sch-hall-2'),
+    pay(_m, 'pay-kiswa-1', 'cost-kiswa', 'كسوة العروس', 680000, '2026-10-05',
+        'كاش'),
+    pay(_m, 'pay-gold-1', 'cost-gold', 'الشبكة', 900000, '2026-09-20', 'كاش'),
+    pay(_m, 'pay-photo-1', 'cost-photo', 'تصوير فيديو وفوتو', 380000,
+        '2026-09-01', 'كاش'),
+    pay(_m, 'pay-hall-1', 'cost-hall', 'قاعة ليالي صنعاء', 1200000,
+        '2026-08-10', 'تحويل بنكي', note: 'العربون'),
+    pay(_m, 'pay-mahr-1', 'cost-mahr', 'المهر', 1100000, '2026-07-15', 'كاش',
+        note: 'من المقدّم'),
+  ],
+  schedules: [
+    sch(_m, 'sch-suit-2', 'cost-suit', 'بدلة العريس', 150000, '2026-12-01',
+        note: 'الباقي عند الاستلام'),
+    sch(_m, 'sch-hall-2', 'cost-hall', 'قاعة ليالي صنعاء', 450000,
+        '2026-10-15', status: 'PAID', note: 'الدفعة الثانية'),
+    sch(_m, 'sch-gold-2', 'cost-gold', 'الشبكة', 1250000, '2027-01-05',
+        note: 'الباقي قبل الملكة'),
+    sch(_m, 'sch-photo-2', 'cost-photo', 'تصوير فيديو وفوتو', 240000,
+        '2027-01-10', note: 'الباقي قبل العرس'),
+    sch(_m, 'sch-hall-3', 'cost-hall', 'قاعة ليالي صنعاء', 1100000,
+        '2027-01-14', note: 'آخر دفعة قبل العرس بأسبوع'),
+    sch(_m, 'sch-mahr-2', 'cost-mahr', 'المهر', 400000, '2027-01-20',
+        note: 'باقي المقدّم يوم العقد'),
+  ],
+  sources: [
+    src(_m, 'src-savings', 'SAVINGS', 'مدخراتي', 4600000, 'RECEIVED'),
+    src(_m, 'src-brother', 'FAMILY_SUPPORT', 'أخي سالم', 1500000, 'RECEIVED',
+        who: 'سالم', at: '2026-10-01'),
+    src(_m, 'src-uncle', 'GIFT', 'هدية الخال', 400000, 'PLEDGED',
+        who: 'الخال', at: '2027-01-10'),
+  ],
+);
+
+const _o = 'plan-omar';
+final omar = Groom(
+  key: 'o',
+  plan: _o,
+  name: 'عمر',
+  budget: 12300000,
+  includesMahr: true,
+  mahrTotal: 3000000,
+  cats: [
+    cat(_o, 'cat-hall', 'القاعة', '3500000'),
+    cat(_o, 'cat-gold', 'الذهب والشبكة', '2500000'),
+    cat(_o, 'cat-photo', 'التصوير', '800000'),
+    cat(_o, 'cat-kiswa', 'الكسوة', '900000'),
+    cat(_o, 'cat-food', 'الوليمة والذبائح', '1500000'),
+    cat(_o, 'cat-mahr', 'المهر', null, kind: 'MAHR'),
+  ],
+  costs: [
+    cost(_o, 'cost-hall', 'cat-hall', 'القاعة', 'قاعة الأفراح الكبرى',
+        3900000, 2000000, 1, provider: 'قاعة الأفراح الكبرى',
+        date: '2026-08-20'),
+    cost(_o, 'cost-gold', 'cat-gold', 'الذهب والشبكة', 'الشبكة', 2450000,
+        2450000, 1, date: '2026-09-25'),
+    cost(_o, 'cost-kiswa', 'cat-kiswa', 'الكسوة', 'كسوة العروس', 870000,
+        300000, 1, date: '2026-10-12'),
+    cost(_o, 'cost-food', 'cat-food', 'الوليمة والذبائح', 'الوليمة', 1450000,
+        0, 0, payer: 'FAMILY', payerName: 'الوالد', date: '2026-11-02'),
+    cost(_o, 'cost-mahr', 'cat-mahr', 'المهر', 'المهر', 3000000, 1000000, 1,
+        date: '2026-07-20'),
+  ],
+  pays: [
+    pay(_o, 'pay-kiswa-1', 'cost-kiswa', 'كسوة العروس', 300000, '2026-10-12',
+        'كاش', note: 'العربون'),
+    pay(_o, 'pay-gold-1', 'cost-gold', 'الشبكة', 2450000, '2026-09-25',
+        'كاش'),
+    pay(_o, 'pay-hall-1', 'cost-hall', 'قاعة الأفراح الكبرى', 2000000,
+        '2026-08-20', 'تحويل بنكي', note: 'العربون'),
+    pay(_o, 'pay-mahr-1', 'cost-mahr', 'المهر', 1000000, '2026-07-20', 'كاش'),
+  ],
+  schedules: [
+    sch(_o, 'sch-kiswa-2', 'cost-kiswa', 'كسوة العروس', 570000, '2027-01-08',
+        note: 'الباقي عند الاستلام'),
+    sch(_o, 'sch-hall-2', 'cost-hall', 'قاعة الأفراح الكبرى', 1900000,
+        '2027-01-14', note: 'الباقي قبل العرس بأسبوع'),
+    sch(_o, 'sch-mahr-2', 'cost-mahr', 'المهر', 2000000, '2027-01-18',
+        note: 'باقي المهر يوم العقد'),
+    sch(_o, 'sch-food-1', 'cost-food', 'الوليمة', 1450000, '2027-01-19',
+        note: 'كاملة قبل العرس'),
+  ],
+  sources: [
+    src(_o, 'src-savings', 'SAVINGS', 'مدخراتي', 6300000, 'RECEIVED'),
+    src(_o, 'src-brother', 'FAMILY_SUPPORT', 'أخي ناصر', 800000, 'RECEIVED',
+        who: 'ناصر', at: '2026-10-20'),
+    src(_o, 'src-uncle', 'GIFT', 'هدية العم', 600000, 'PLEDGED',
+        who: 'العم', at: '2027-01-16'),
+  ],
+);
+
+/// The server's summary, worked out as the server does (the phone's copy is
+/// parity-tested against it). [after]: the mahr without its deferred part.
+Future<MoneySummary> summaryOf(Groom g, {bool after = false}) async {
+  SharedPreferences.setMockInitialValues({});
+  final db = JsonLocalDatabase(await SharedPreferences.getInstance());
+  await db.initialize();
+  Future<void> put(String table, List<Map<String, dynamic>> rows) async {
+    for (final row in rows) {
+      await db.saveCachedItem(table: table, json: row);
+    }
+  }
+
+  final costs = after ? g.costsAfter() : g.costs;
+  await put(OfflineTables.cachedBudgetCategories, g.cats);
+  await put(OfflineTables.cachedCosts, costs);
+  await put(OfflineTables.cachedCostPayments, g.pays);
+  await put(OfflineTables.cachedPaymentSchedules, g.schedules);
+  await put(OfflineTables.cachedFundingSources, g.sources);
+  final local = await localPlanMoneySummary(
+    db,
+    g.plan,
+    plan: LocalFinancePlanContext(
+      estimatedBudget: '${g.budget}',
+      currency: 'YER',
+      persona: 'GROOM',
+      budgetIncludesMahr: g.includesMahr,
+    ),
+  );
+  final groups = <String, List<Map<String, dynamic>>>{};
+  for (final c in costs) {
+    groups.putIfAbsent('${c['payer']}|${c['payerName'] ?? ''}', () => []).add(c);
+  }
+  final payers = [
+    for (final grp in groups.values)
+      MoneyPayerSummary.fromJson({
+        'payer': grp.first['payer'],
+        'payerName': grp.first['payerName'],
+        'ownerMoney': grp.first['payer'] == 'GROOM',
+        'agreed':
+            '${grp.fold<int>(0, (s, c) => s + int.parse(c['totalAmount']))}',
+        'paid': '${grp.fold<int>(0, (s, c) => s + int.parse(c['paidAmount']))}',
+        'outstanding':
+            '${grp.fold<int>(0, (s, c) => s + int.parse(c['remainingAmount']))}',
+        'costsCount': grp.length,
+      }),
+  ];
+  return MoneySummary(
+    planId: local.planId,
+    currency: local.currency,
+    currencyLocked: true,
+    budget: local.budget,
+    costs: local.costs,
+    paymentSchedules: local.paymentSchedules,
+    categories: local.categories,
+    warnings: local.warnings,
+    permissions: local.permissions,
+    funding: local.funding,
+    mahr: local.mahr,
+    payers: payers,
+    expected: local.expected,
+    outstanding: local.outstanding,
+    obligations: local.obligations,
+    duesByMonth: local.duesByMonth,
+    coverage: local.coverage,
+    family: local.family,
+  );
+}

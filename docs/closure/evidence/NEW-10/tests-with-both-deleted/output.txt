@@ -1,0 +1,9 @@
+=== cd backend && node --test -r ts-node/register test/architecture-r5-identity-relocation.test.ts test/architecture-r12b-planning-public-contracts.test.ts test/architecture-r3-scope.test.ts 2>&1 | grep -E "^(✖|ℹ (tests|pass|fail|skipped) )" ; exit ${PIPESTATUS[0]}
+✖ test\architecture-r12b-planning-public-contracts.test.ts (1279.3536ms)
+ℹ tests 58
+ℹ pass 57
+ℹ fail 1
+ℹ skipped 0
+✖ failing tests:
+✖ test\architecture-r12b-planning-public-contracts.test.ts (1279.3536ms)
+=== exit 1

@@ -1,0 +1,184 @@
+Migration rehearsal, containment step 2, 2026-11-30. Outputs as printed; <loopback>:<port> replaces the local address.
+Synthetic data only. Local Docker on the developer machine, not the production host.
+
+== 1. a3e6fe82d schema under the role split (log-01)
+postgres-roles (least-privilege.sql of a3e6fe82d): CREATE ROLE x2, ALTER ROLE, ALTER DATABASE, ALTER SCHEMA, REVOKE/GRANT ..., ALTER DEFAULT PRIVILEGES x8; exit 0
+Database identity check passed.
+Datasource "db": PostgreSQL database "aarast", schema "public" at "<loopback>:<port>"
+153 migrations found in prisma/migrations
+All migrations have been successfully applied.
+migrate deploy exit=0 wall_ms=6005
+_prisma_migrations: applied 153, unfinished 0. Owner of SharedMember, WeddingTask, ContributorHistoryScope, ContributionEvent: aarast_migrator.
+
+== 2. Seed as aarast_runtime (seed.sql)
+first attempt: psql:<stdin>:28: ERROR:  permission denied to create temporary tables in database "aarast"   (nothing written)
+second attempt (no temp tables): seed exit=0 ms=6736
+
+state before (log-03):
+ scopes 2052 | plans 2012 | users 6002 | tenures 6171 | events_total 33620 | shared_members 30180 | tasks 100600 | tasks_with_reminder 40240
+  status  | plan_gone |    kind    | scopes | events
+ ACTIVE   | f         | due        |      2 |     60
+ ACTIVE   | f         | grace      |      5 |    150
+ ACTIVE   | f         | live       |   2000 |  30010
+ ACTIVE   | f         | ownerdue   |      1 |     30
+ ACTIVE   | f         | ownergrace |      1 |     30
+ ARCHIVED | f         | arch       |      3 |     90
+ DELETED  | t         | accdel     |     10 |   1000
+ DELETED  | t         | del        |     30 |   2250
+ erased_member_events_in_live_scopes | 10
+ ContributionEvent_append_only | O
+
+== 3. The owner's read-only count, BEFORE (production-count.sql; log-04; the runtime role gets the same numbers)
+ events_in_deleted_scopes               3250
+ events_in_other_scopes                 30370
+ deleted_scopes_with_events             40
+ deleted_scopes_whose_plan_still_exists 0
+
+== 4. main's three migrations (log-05)
+baseline, before: runtime DELETE -> ERROR:  ContributionEvent is append-only (old trigger, line 3 at RAISE)
+postgres-roles again (the next deploy runs it before migrate): exit 0
+migrate status: Following migrations have not yet been applied: 20261129130000_contribution_history_erasure 20261129140000_shared_member_user_index 20261129150000_task_reminder_time_index
+Database identity check passed.
+156 migrations found in prisma/migrations
+Applying migration `20261129130000_contribution_history_erasure`
+Applying migration `20261129140000_shared_member_user_index`
+Applying migration `20261129150000_task_reminder_time_index`
+All migrations have been successfully applied.
+migrate deploy exit=0 wall_ms=1222
+
+== 5. Checks after (log-06, log-07)
+               migration_name                | started | finished | not_rolled_back | applied_steps_count | no_error_log | duration_ms
+ 20261129130000_contribution_history_erasure | t       | t        | t               |                   1 | t            |          57
+ 20261129140000_shared_member_user_index     | t       | t        | t               |                   1 | t            |          44
+ 20261129150000_task_reminder_time_index     | t       | t        | t               |                   1 | t            |          61
+ applied_total 156 | not_clean 0
+  status  |    kind    | scopes | events
+ ACTIVE   | due        |      2 |     60
+ ACTIVE   | grace      |      5 |    150
+ ACTIVE   | live       |   2000 |  30010
+ ACTIVE   | ownerdue   |      1 |     30
+ ACTIVE   | ownergrace |      1 |     30
+ ARCHIVED | arch       |      3 |     90
+ DELETED  | accdel     |     10 |      0
+ DELETED  | del        |     30 |      0
+ erased_member_events_in_live_scopes | 10
+ deleted_scopes 40 | tenures_of_deleted_scopes 130 | tenures_total 6171      (scopes and tenures stay, events go)
+ ContributionEvent_append_only | O                                          (enabled again)
+                routine                |      owner      | security_definer |                                 acl                                  | runtime_can_execute | public_has_grant
+ reject_contribution_event_mutation()  | aarast_migrator | f                | {aarast_migrator=X/aarast_migrator,aarast_runtime=X/aarast_migrator} | t                   | f
+ aarast_erase_contribution_scope(text) | aarast_migrator | t                | {aarast_migrator=X/aarast_migrator,aarast_runtime=X/aarast_migrator} | t                   | f
+   (postgres-roles ran BEFORE the migration created the eraser, so the runtime's EXECUTE came from the default privileges,
+    and REVOKE ALL ... FROM PUBLIC did not remove it)
+ "SharedMember_userId_idx"    | valid t | ready t | CREATE INDEX "SharedMember_userId_idx" ON public."SharedMember" USING btree ("userId")
+ "WeddingTask_reminderAt_idx" | valid t | ready t | CREATE INDEX "WeddingTask_reminderAt_idx" ON public."WeddingTask" USING btree ("reminderAt")
+ every table, index and sequence in public: owner aarast_migrator (419)
+The owner's count AFTER:
+ events_in_deleted_scopes               0
+ events_in_other_scopes                 30370    (unchanged)
+ deleted_scopes_with_events             0
+ deleted_scopes_whose_plan_still_exists 0
+
+== 6. Probes as the runtime role (log-08, log-09) and the migrator (log-10)
+P1  DELETE live event                      ERROR:  ContributionEvent is append-only  (reject_contribution_event_mutation() line 17)
+P2  UPDATE live event                      ERROR:  ContributionEvent is append-only  (line 7)
+P3  DELETE event of a due plan             ERROR:  ContributionEvent is append-only  (line 17)
+P4  ALTER TABLE ... DISABLE TRIGGER        ERROR:  must be owner of table ContributionEvent
+P5  eraser, live plan                      ERROR:  ContributionEvent is append-only: scope syn-s-syn-p-live-0002 is not being erased
+P6  eraser, plan in its 30-day grace       ERROR:  ... scope syn-s-syn-p-grace-1 is not being erased
+P7  eraser, owner account in grace         ERROR:  ... scope syn-s-syn-p-ownergrace-1 is not being erased
+P8  eraser, ARCHIVED scope                 ERROR:  ... scope syn-s-syn-p-arch-1 is not being erased
+P9  eraser, DELETED scope, plan row gone   ERROR:  ... scope syn-s-syn-p-del-01 is not being erased
+P10 eraser, unknown scope id               ERROR:  ... scope syn-s-no-such-scope is not being erased
+P11 eraser, plan whose 30 days are over    removed 30
+P12 eraser, owner account deletion due     removed 30
+P13 main's erasure sequence on due-2 (eraser first, then markPlansDeleted and the plan rows): removed 30, COMMIT
+P15 call the trigger function directly     ERROR:  trigger functions can only be called as triggers
+P16 events left: arch-1 30, grace-1 30, live-0001 17, live-0002 17, ownergrace-1 30; due-1, due-2, ownerdue-1: none
+    scopes: due-1 ACTIVE (plan kept), due-2 DELETED (plan gone), ownerdue-1 ACTIVE (plan kept)
+P17 runtime CREATE FUNCTION pg_temp.aarast_erase_contribution_scope  ERROR:  permission denied to create temporary tables in database "aarast"
+P18 runtime CREATE FUNCTION public....                               ERROR:  permission denied for schema public
+P19 migrator (the eraser's owner) direct DELETE                      ERROR:  ContributionEvent is append-only (line 17)
+
+== 7. Failure case (a): re-run (log-11)
+No pending migrations to apply.
+migrate deploy exit=0 wall_ms=3442
+_prisma_migrations: 156 rows, 156 distinct names
+
+== 8. Rollback guard 05b3ca83c -> a3e6fe82d (log-12)
+applied (rollback.sh's own query, from the rehearsal database): 156 names
+3 migrations the target release does not know: 20261129130000_contribution_history_erasure 20261129140000_shared_member_user_index 20261129150000_task_reminder_time_index
+migration-breaks-older-code.py exit=0
+all of them only add (new tables, nullable or defaulted columns, indexes): the older code runs on the database as it is
+rollback-check exit=0
+direct run of migration-breaks-older-code.py on the three files: no output, guard exit=0
+
+after it, the a3e6fe82d code's own final erasure on the migrated database (old-code-probe.sql, log-13):
+P20 COMMIT; events_left_in_the_erased_scope 15
+P21 eraser on that scope: ERROR:  ContributionEvent is append-only: scope syn-s-syn-p-live-2000 is not being erased
+migrate deploy (main) again: No pending migrations to apply.
+count: events_in_deleted_scopes 15 | events_in_other_scopes 30265 | deleted_scopes_with_events 1 | deleted_scopes_whose_plan_still_exists 0
+=> under the old code a plan erased after the rollback keeps its history again, and nothing in main removes it later.
+
+== 9. Failure case (b): 20261129130000 fails mid-way (aarast_fail, ContributionEvent owned by aarast_owner) (log-14..16)
+Applying migration `20261129130000_contribution_history_erasure`
+Error: ERROR: current transaction is aborted, commands ignored until end of transaction block
+   0: schema_commands::commands::apply_migrations::Applying migration
+           with migration_name="20261129130000_contribution_history_erasure"
+             at schema-engine\commands\src\commands\apply_migrations.rs:95
+   1: schema_core::state::ApplyMigrations
+             at schema-engine\core\src\state.rs:260
+migrate deploy exit=1 wall_ms=2410
+state left:
+               migration_name                | started | finished | rolled_back | applied_steps_count | logs_head
+ 20261129120000_account_method_proof         | t       | t        | f           |                   1 |
+ 20261129130000_contribution_history_erasure | t       | f        | f           |                   0 |          (logs empty)
+ eraser_exists 0 | trigger_function_is_the_new_one f | ContributionEvent_append_only O
+ events_in_deleted_scopes 3250 | events_total 33620 | new_indexes 0 | sessions_left_in_aborted_transaction 0
+postgres server log:
+ ERROR:  must be owner of table ContributionEvent
+ STATEMENT:  -- SEC-02 (audit 2026-11-29, D63): ... (the whole migration script)
+ ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ STATEMENT:  UPDATE "_prisma_migrations" SET "logs" = $1 WHERE "id" = $2
+=> the real cause is only in the Postgres log: Prisma's own output and the logs column do not carry it
+   (Prisma writes the error on the same connection, inside the aborted BEGIN block, and that write fails too).
+
+retry main's migrate, nothing resolved (log-17):
+ Error: P3009
+ migrate found failed migrations in the target database, new migrations will not be applied. ...
+ The `20261129130000_contribution_history_erasure` migration started at 2026-11-30 00:00:28.579769 UTC failed
+ migrate deploy exit=1
+a3e6fe82d's own migrate (worktree back to 153 folders) (log-18):
+ Error: P3009  (same message)   migrate deploy exit=1
+prisma migrate resolve --rolled-back 20261129130000_contribution_history_erasure (log-19):
+ Migration 20261129130000_contribution_history_erasure marked as rolled back.   exit=0
+a3e6fe82d's migrate after the resolve (log-20):
+ No pending migrations to apply.   migrate deploy exit=0
+fix (postgres-roles gives the table back), then main's migrate (log-21):
+ Applying migration `20261129130000_contribution_history_erasure` / `..._shared_member_user_index` / `..._task_reminder_time_index`
+ All migrations have been successfully applied.   migrate deploy exit=0 wall_ms=3352
+ 20261129130000_contribution_history_erasure | finished f | rolled_back t |
+ 20261129130000_contribution_history_erasure | finished t | rolled_back f | 101 ms
+ 20261129140000_shared_member_user_index     | finished t | rolled_back f | 159 ms
+ 20261129150000_task_reminder_time_index     | finished t | rolled_back f | 174 ms
+ count: 0 | 30370 | 0 | 0 ; trigger O ; runtime EXECUTE on the eraser t
+
+== 10. Failure case (c): docker compose v5.7.1, `up -d --remove-orphans --quiet-pull` with a failing migrate (log-22)
+R1 a3e6fe82d, migrate exit 0: up exit=0; backend running (container ee7c0477befc)
+R2 05b3ca83c, migrate exit 1:
+ Container ...-migrate-1 Recreate / Recreated
+ Container ...-backend-1 Recreate / Recreated
+ Container ...-migrate-1 Starting / Started / Waiting
+ Container ...-migrate-1 Error service "migrate" didn't complete successfully: exit 1
+ Container ...-backend-1 not started: condition "service_completed_successfully" of service "migrate" not met
+ up exit=1
+ backend-1 aarast-migreh-app:05b3ca83c created Created ; migrate-1 exited (1) ; old backend container still exists? False
+events (seconds from R2's start):
+ +0 create migrate (new) ; destroy migrate (old) ; create backend (new) ; kill backend (old, ee7c0477befc)
+ +3 kill backend (old) ; +4 stop, die, destroy backend (old) ; +4 start migrate (new) ; +10 die migrate (new)
+=> the running backend is stopped and removed BEFORE the new migrate starts; when migrate fails nothing serves.
+
+== 11. Not run
+smoke:account-deletion, smoke:booking: not run. run-isolated-smoke.js creates its database, bucket and Redis keys on the
+ developer's own Postgres, MinIO and Redis (this task forbids touching them), runs the checkout's code (not 05b3ca83c) and
+ connects as one role, so it would not test the role split either.
+restore-drill.sh on the production copy: containment step 3, the owner's decision.

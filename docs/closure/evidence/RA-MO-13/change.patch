@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/core/routing/aarast_back_button_dispatcher.dart b/mobile/lib/core/routing/aarast_back_button_dispatcher.dart
+index 0d1c02f53..62ca16c8b 100644
+--- a/mobile/lib/core/routing/aarast_back_button_dispatcher.dart
++++ b/mobile/lib/core/routing/aarast_back_button_dispatcher.dart
+@@ -320,7 +320,7 @@ class AarastBackButtonDispatcher extends RootBackButtonDispatcher {
+     // in-route shells do, RootTabBackScope).
+     final leavingPlan = _planOfTab(_currentLocation);
+     final nextPlan = _planOfTab(next);
+-    if (leavingPlan != null && leavingPlan == nextPlan) {
++    if (false && leavingPlan != null && leavingPlan == nextPlan) {
+       final first = _firstTabOf(nextPlan!);
+       final firstOnTop =
+           _history.isNotEmpty &&

@@ -1,0 +1,9 @@
+cd backend && node --test -r ts-node/register test/task-links.test.ts
+cd backend && node --test -r ts-node/register test/financial-integrity.test.ts
+cd backend && node --test -r ts-node/register test/admin-own-listing.test.ts
+cd backend && node --test -r ts-node/register test/notification-mutation-atomicity.test.ts
+cd backend && node --test -r ts-node/register test/notification-contributor-scope.test.ts
+cd backend && node --test -r ts-node/register test/erasure-ports.test.ts
+cd backend && node --test -r ts-node/register test/featured-placement.test.ts
+cd backend && node --test -r ts-node/register test/insights-owner-ports.test.ts
+(كل أمر شُغّل على حدة بهذه الصيغة؛ والنتائج ملخصة في result.txt)

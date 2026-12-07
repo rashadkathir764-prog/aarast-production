@@ -2,17 +2,19 @@ part of 'provider_details_screen.dart';
 
 /// Why no request can be sent for the plan's wedding day, from the page's
 /// own `dayStatus` (the server refuses it too, 409
-/// PROVIDER_DAY_UNAVAILABLE); null when nothing stops it.
+/// PROVIDER_DAY_UNAVAILABLE); null when nothing stops it. [wedding]: the
+/// reader's [JourneyProfile.wedding] (NEW-968).
 String? _dayBlock(
   ProviderMarketplaceProvider state,
-  MarketplaceProvider provider,
-) {
+  MarketplaceProvider provider, {
+  required String wedding,
+}) {
   final day = state.eventDate;
   if (day == null || planDayIsPast(day, appNow())) return null;
   // The day is full with the reader's own booking: nothing to refuse, the
   // footer says where that booking stands.
   if (state.providersBookedByReader.contains(provider.id)) return null;
-  return providerFooterDayBlock(provider.dayStatus);
+  return providerFooterDayBlock(provider.dayStatus, wedding: wedding);
 }
 
 /// What the page reads for its view, beside the screen's own loading.
@@ -37,10 +39,16 @@ extension _ProviderPageReads on _ProviderDetailsScreenState {
     String? planId,
   ) {
     final finance = context.read<FinanceProvider?>();
-    if (planId == null || finance?.loadedPlanId != planId) return false;
+    // NEW-968 (D52): the item's amount is weighed only for a reader who sees
+    // the plan's money.
+    if (planId == null ||
+        finance?.loadedPlanId != planId ||
+        !finance!.canViewMoney) {
+      return false;
+    }
     // G40: the item his offers land in, as the server lists it.
     final item = budgetItemForCategories(
-      finance!.categories,
+      finance.categories,
       (item) => finance.providerCategoryIdsFor(item.id),
       [
         provider.primaryCategory?.id ?? provider.primaryCategoryId,
@@ -59,10 +67,14 @@ extension _ProviderPageReads on _ProviderDetailsScreenState {
   }
 }
 
-/// The footer's reason for a closed or a full day; null otherwise.
-String? providerFooterDayBlock(ProviderDayStatus? status) => switch (status) {
-  ProviderDayStatus.closed => aarastText.providersDayClosedReason,
-  ProviderDayStatus.full => aarastText.providersDayFullReason,
+/// The footer's reason for a closed or a full day; null otherwise. The day
+/// is the owner's «يوم عرسك», a participant's «يوم العرس» ([wedding]).
+String? providerFooterDayBlock(
+  ProviderDayStatus? status, {
+  required String wedding,
+}) => switch (status) {
+  ProviderDayStatus.closed => aarastText.providersDayClosedReason(wedding),
+  ProviderDayStatus.full => aarastText.providersDayFullReason(wedding),
   null => null,
 };
 
@@ -111,7 +123,13 @@ extension _ProviderQuoteFooter on _ProviderDetailsScreenState {
           final asksNew = providerFooterAsksForNewQuote(latest);
           // A day he cannot take stops a new request only; a request under
           // way stays open to follow.
-          reason = asksNew ? _dayBlock(marketplace, provider) : null;
+          reason = asksNew
+              ? _dayBlock(
+                  marketplace,
+                  provider,
+                  wedding: context.journeyProfile.wedding,
+                )
+              : null;
           main = JourneyButton(
             key: const Key('provider-details-quote'),
             label: _primaryQuoteActionLabel(latest, gender),

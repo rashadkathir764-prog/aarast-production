@@ -68,8 +68,16 @@ extension _CreateTaskWho on _CreateTaskScreenState {
         !choices.any((choice) => choice.$1 == '$_memberPrefix$assignee')) {
       choices.add(('$_memberPrefix$assignee', _assigneeName ?? 'عضو مشارك'));
     }
+    // A name typed on an older task that is now a member's name reads as the
+    // same person twice («الوالد» «الوالد»); the member is offered, the name
+    // only on the task that already holds it.
+    final memberNames = {
+      for (final choice in choices.skip(1)) choice.$2.trim(),
+    };
     for (final name in _knownPeople(provider).keys) {
-      choices.add(('$_namePrefix$name', name));
+      final key = '$_namePrefix$name';
+      if (memberNames.contains(name) && _who != key) continue;
+      choices.add((key, name));
     }
     return choices;
   }

@@ -121,6 +121,7 @@ class DashboardSummaryProvider extends ChangeNotifier
     required int pending,
     required int declined,
     required int incomplete,
+    int? awaitingReply,
   }) {
     final current = _summary;
     if (current == null || current.planId != weddingPlanId) return;
@@ -129,6 +130,7 @@ class DashboardSummaryProvider extends ChangeNotifier
       guestCount: safeTotal,
       confirmedGuests: confirmed.clamp(0, safeTotal),
       pendingGuests: pending.clamp(0, safeTotal),
+      awaitingReplyGuests: awaitingReply?.clamp(0, pending.clamp(0, safeTotal)),
       declinedGuests: declined.clamp(0, safeTotal),
       incompleteGuestsCount: incomplete.clamp(0, safeTotal),
     );

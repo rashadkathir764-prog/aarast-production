@@ -261,6 +261,21 @@ export class MarketplaceAdminService implements MarketplaceAdminPort {
     );
   }
 
+  async hasPendingCategoryChangeInTransaction(
+    tx: Prisma.TransactionClient,
+    providerId: string,
+  ): Promise<boolean> {
+    return this.repository.hasPendingCategoryChangeInTransaction(tx, providerId);
+  }
+
+  async changeProviderCategoryInTransaction(
+    tx: Prisma.TransactionClient,
+    providerId: string,
+    categoryId: string,
+  ): Promise<AdminProviderDetailRow> {
+    return this.repository.changeProviderCategoryInTransaction(tx, providerId, categoryId);
+  }
+
   async getSuccessCounts(
     client: Prisma.TransactionClient,
     since: Date,

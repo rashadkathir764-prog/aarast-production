@@ -2,20 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../models/provider_board.dart';
+import '../models/provider_service_kind.dart';
+import 'provider_result_card.dart' show planSideOf;
 
 /// f01 «خدمات عرسك»: every service of the wedding and how far it got, with
-/// the one next step on each row.
+/// the one next step on each row. The wedding is the owner's «عرسك» and a
+/// participant's «العرس» (NEW-968).
 class ProviderBoardView extends StatelessWidget {
   const ProviderBoardView({
     required this.rows,
     required this.onOpen,
     required this.onSearch,
     this.onExplore,
+    this.canAddItems = true,
     super.key,
   });
 
   final List<ProviderBoardRow> rows;
+
+  /// Whether the reader adds the wedding's items in the money. One who
+  /// manages the providers but not the money is told where the services
+  /// come from, never asked to add them (NEW-968).
+  final bool canAddItems;
   final ValueChanged<ProviderBoardRow> onOpen;
   final ValueChanged<ProviderBoardRow> onSearch;
 
@@ -24,6 +34,7 @@ class ProviderBoardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wedding = context.journeyProfile.wedding;
     if (rows.isEmpty) {
       return JourneyBox(
         key: const ValueKey('provider-board-empty'),
@@ -31,15 +42,21 @@ class ProviderBoardView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'لا خدمات في خطتك بعد',
+              aarastText.providersBoardEmptyTitle(wedding),
               style: JourneyType.of(JourneyType.lead, weight: JourneyType.bold),
             ),
             const SizedBox(height: AarastV3Space.x1),
             Text(
-              context.say(
-                'أضف بنود عرسك في المال (القاعة، الضيافة، التصوير…) فتظهر هنا، أو ابحث في «الدليل».',
-                'أضيفي بنود عرسك في المال (الصالة، الضيافة، التصوير…) فتظهر هنا، أو ابحثي في «الدليل».',
-              ),
+              canAddItems
+                  ? aarastText.providersBoardEmptyHelp(
+                      wedding,
+                      context.gender,
+                      aarastText.providersVenueItem(planSideOf(context)),
+                    )
+                  : aarastText.providersBoardEmptyHelpReader(
+                      context.gender,
+                      aarastText.providersVenueItem(planSideOf(context)),
+                    ),
               style: JourneyType.of(
                 JourneyType.body,
                 color: AarastV3Color.textMuted,
@@ -73,18 +90,19 @@ class ProviderBoardView extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Expanded(
-                child: Text(
-                  'خدمات عرسك',
-                  style: JourneyType.of(
-                    JourneyType.lead,
-                    weight: JourneyType.bold,
-                  ),
+              Text(
+                aarastText.providersBoardTitle(wedding),
+                style: JourneyType.of(
+                  JourneyType.lead,
+                  weight: JourneyType.bold,
                 ),
               ),
-              Flexible(
+              const SizedBox(width: AarastV3Space.x3),
+              // The bars' key takes what the title leaves, and breaks only
+              // between stages: half the row left «محجوز» alone on a line.
+              Expanded(
                 child: Text(
-                  'طلب · عرض · طلب حجز · محجوز',
+                  aarastText.providersBoardStages,
                   textAlign: TextAlign.end,
                   style: JourneyType.of(
                     JourneyType.small,
@@ -117,44 +135,20 @@ class ProviderBoardView extends StatelessWidget {
 /// The picture beside a service's name. Only a picture: which providers an
 /// item searches and where an offer is filed come from the server (G40,
 /// `providerCategoryIds`), never from these words.
-IconData providerServiceIcon(String name) {
-  final source = _iconKey(name);
-  if (source.isEmpty) return LucideIcons.store;
-  for (final (words, icon) in _serviceIcons) {
-    if (words.any((word) => source.contains(_iconKey(word)))) return icon;
-  }
-  return LucideIcons.store;
-}
-
-const _serviceIcons = <(List<String>, IconData)>[
-  (['صالة', 'صالات', 'قاعة', 'قاعات', 'hall', 'venue'], LucideIcons.building2),
-  (
-    ['غداء', 'عشاء', 'ضيافة', 'بوفيه', 'تموين', 'وجبات', 'ماء', 'cater'],
-    LucideIcons.utensils,
-  ),
-  (['تصوير', 'مصور', 'فيديو', 'كاميرا', 'photo', 'video'], LucideIcons.camera),
-  (['كوشة', 'ديكور', 'ورد', 'زفة', 'decor'], LucideIcons.flower2),
-  (
-    ['فنان', 'فرقة', 'منشد', 'مزمار', 'مبرع', 'ديجي', 'dj', 'music', 'ترفيه'],
-    LucideIcons.music,
-  ),
-  (['فستان', 'أزياء', 'ملابس', 'ملبوسات', 'بدلة', 'dress'], LucideIcons.shirt),
-  (
-    ['صالون', 'مكياج', 'تجميل', 'كوافير', 'beauty', 'salon'],
-    LucideIcons.scissors,
-  ),
-  (['قات', 'مقوت', 'qat'], LucideIcons.leaf),
-  (['بخور', 'عطور', 'عطر', 'perfume'], LucideIcons.flame),
-  (['نقش', 'نقاش', 'حناء', 'مزين', 'henna'], LucideIcons.sparkles),
-];
-
-String _iconKey(String value) => value
-    .trim()
-    .toLowerCase()
-    .replaceAll(RegExp('[أإآ]'), 'ا')
-    .replaceAll('ة', 'ه')
-    .replaceAll('ى', 'ي')
-    .replaceAll(RegExp(r'[ً-ْـ]'), '');
+IconData providerServiceIcon(String name) =>
+    switch (providerServiceKind(name)) {
+      'hall' => LucideIcons.building2,
+      'food' => LucideIcons.utensils,
+      'photo' => LucideIcons.camera,
+      'decor' => LucideIcons.flower2,
+      'music' => LucideIcons.music,
+      'attire' => LucideIcons.shirt,
+      'beauty' => LucideIcons.scissors,
+      'qat' => LucideIcons.leaf,
+      'perfume' => LucideIcons.flame,
+      'henna' => LucideIcons.sparkles,
+      _ => LucideIcons.store,
+    };
 
 class _BoardRow extends StatelessWidget {
   const _BoardRow({
@@ -309,10 +303,11 @@ class _SoftAction extends StatelessWidget {
         borderRadius: BorderRadius.circular(AarastV3Radius.control),
         child: Padding(
           padding: AarastV3Density.chipInsets,
+          // It wraps, never cut: «افتح العرض» read «افتح الـ…» at 320 and
+          // text 1.3 (D118: an action's words wrap at a row's end).
           child: Text(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: JourneyType.of(
               JourneyType.body,
               weight: JourneyType.bold,

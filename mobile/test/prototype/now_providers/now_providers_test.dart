@@ -212,7 +212,7 @@ const _loc = WeddingLocationDraft(
 /// Today on the phone, as a day: offers end relative to it.
 final _today = DateUtils.dateOnly(appNow());
 
-QuoteRequest _received() => QuoteRequest(
+QuoteRequest _received({String? offerMessage}) => QuoteRequest(
   id: 'q-light',
   providerId: 'p-light',
   weddingPlanId: 'plan-1',
@@ -231,7 +231,7 @@ QuoteRequest _received() => QuoteRequest(
       title: 'صور وفيديو',
       amount: '550000',
       currency: 'YER',
-      message: 'مصورين اثنين، فيلم 10 دقائق، وألبوم مطبوع.',
+      message: offerMessage ?? 'مصورين اثنين، فيلم 10 دقائق، وألبوم مطبوع.',
       // Relative to the phone's day: the screens read the wall clock, so a
       // fixed date expired the offer on 26 October 2026 and broke the walk.
       validUntil: _today.add(const Duration(days: 1)),
@@ -319,6 +319,8 @@ MarketplaceBooking _booking(
   String? note,
   String? cancelledBy,
   DateTime? day,
+  DateTime? deliveredAt,
+  String? deliveryLink,
 }) => MarketplaceBooking(
   id: 'b-$quoteId',
   quoteRequestId: quoteId,
@@ -328,6 +330,9 @@ MarketplaceBooking _booking(
   lifecycleStatus: lifecycle ?? status,
   note: note,
   cancelledBy: cancelledBy,
+  completedAt: deliveredAt,
+  deliveredAt: deliveredAt,
+  deliveryLink: deliveryLink,
 );
 
 // ------------------------------------------------------------------ fakes
@@ -477,6 +482,10 @@ class _LoadedFinance extends FinanceProvider {
   bool get isLoading => false;
   @override
   bool get canManageMoney => true;
+  // The owner sees the money he manages (NEW-968: the item's verdict needs
+  // it).
+  @override
+  bool get canViewMoney => true;
   @override
   List<BudgetCategory> get categories => const [
     BudgetCategory(
@@ -776,9 +785,11 @@ Future<void> _shot(
   Widget home,
   List<SingleChildWidget> providers, {
   double h = 844,
+  double w = 390,
+  double text = 1,
   Future<void> Function()? act,
 }) async {
-  tester.view.physicalSize = Size(390 * 2, h * 2);
+  tester.view.physicalSize = Size(w * 2, h * 2);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -794,7 +805,10 @@ Future<void> _shot(
         // and widgets sized from it (the board's «محجوز» tag) collapse.
         home: Builder(
           builder: (context) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            data: MediaQuery.of(context).copyWith(
+              disableAnimations: true,
+              textScaler: TextScaler.linear(text),
+            ),
             child: home,
           ),
         ),
@@ -805,6 +819,7 @@ Future<void> _shot(
   await tester.pump(const Duration(milliseconds: 600));
   if (act != null) await act();
   await tester.pump(const Duration(seconds: 1));
+  expect(tester.takeException(), isNull, reason: name);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('out/$name.png'),
@@ -943,6 +958,41 @@ void main() {
       ),
       await _session(m),
       h: 1100,
+    );
+  });
+
+  // Walk offer_to_booking (2026-12-06): one offer saying more pushed its
+  // «اختر هذا» lower than its neighbour's; side by side they share a line.
+  testWidgets('compared offers keep their choices on one line', (tester) async {
+    final m = _Market(
+      list: _allProviders,
+      quotes: [
+        _received(
+          offerMessage:
+              'مصورين اثنين، فيلم 10 دقائق، وألبوم مطبوع، وصور قبل العرس '
+              'في مكان تختارونه، ونسخة رقمية كاملة بعد أسبوعين.',
+        ),
+        _receivedLens(),
+      ],
+    );
+    await _shot(
+      tester,
+      'compare_offers_uneven',
+      const ProviderRequestsScreen(
+        weddingPlanId: 'plan-1',
+        itemKey: 'item-photo',
+      ),
+      await _session(m),
+      h: 1100,
+      act: () async {
+        final light = tester.getTopLeft(
+          find.byKey(const ValueKey('requests-choose-q-light')),
+        );
+        final ward = tester.getTopLeft(
+          find.byKey(const ValueKey('requests-choose-q-ward')),
+        );
+        expect(light.dy, ward.dy);
+      },
     );
   });
 
@@ -1089,6 +1139,38 @@ void main() {
     );
   });
 
+  // B-23: the photos are delivered; «استلمت» is in the plan's colour (D180).
+  testWidgets('delivered, waiting for the customer', (tester) async {
+    final m = _Market(
+      list: _allProviders,
+      quotes: [
+        _accepted(
+          'q-saba',
+          _saba,
+          '1500000',
+          booking: _booking(
+            'q-saba',
+            'p-saba',
+            'CONFIRMED',
+            lifecycle: 'COMPLETED',
+            deliveredAt: DateTime(2027, 2, 1),
+            deliveryLink: 'https://photos.example.com/wedding',
+          ),
+        ),
+      ],
+    );
+    await _shot(
+      tester,
+      'delivered_row',
+      const ProviderRequestsScreen(
+        weddingPlanId: 'plan-1',
+        itemKey: 'item-hall',
+      ),
+      await _session(m),
+      h: 900,
+    );
+  });
+
   testWidgets('provider details', (tester) async {
     final m = _Market(list: _allProviders, quotes: [_received()]);
     await _shot(
@@ -1169,6 +1251,47 @@ void main() {
       const ConversationListView(),
       await _session(m, chatEmpty: true),
       h: 844,
+    );
+  });
+
+  // The narrowest phone with large text: nothing cut, nothing crowded.
+  testWidgets('quote request at 320 and text 1.3', (tester) async {
+    final m = _Market(list: _allProviders);
+    await _shot(
+      tester,
+      'quote_form_320_13',
+      const QuoteRequestScreen(providerId: 'p-afrah'),
+      await _session(m),
+      h: 1400,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
+  testWidgets('board at 320 and text 1.3', (tester) async {
+    final m = _Market(list: _allProviders, quotes: [_received()]);
+    await _shot(
+      tester,
+      'board_320_13',
+      _market,
+      await _session(m),
+      h: 1500,
+      w: 320,
+      text: 1.3,
+    );
+  });
+
+  testWidgets('chat thread at 320 and text 1.3', (tester) async {
+    final m = _Market();
+    final providers = await _session(m);
+    await _shot(
+      tester,
+      'chat_320_13',
+      const _ChatHost(),
+      providers,
+      h: 1000,
+      w: 320,
+      text: 1.3,
     );
   });
 

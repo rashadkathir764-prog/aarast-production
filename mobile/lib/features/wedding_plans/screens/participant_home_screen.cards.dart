@@ -14,7 +14,9 @@ class _Greeting extends StatelessWidget {
 
   final String name;
   final String planTitle;
-  final String roleTag;
+
+  /// Null while the role is not known yet (NEW-966): nothing is said of it.
+  final String? roleTag;
   final _PlanVoice voice;
   final int unread;
   final VoidCallback onNotifications;
@@ -55,19 +57,22 @@ class _Greeting extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     if (planTitle.isNotEmpty)
+                      // No «·» after it: the tag is its own pill, and on a
+                      // narrow phone it goes under, leaving the dot hanging.
                       Text(
-                        '$planTitle ·',
+                        planTitle,
                         style: JourneyType.of(
                           JourneyType.small,
                           color: AarastV3Color.textMuted,
                         ),
                       ),
-                    JourneyTag(
-                      key: const ValueKey('participant-role-tag'),
-                      label: roleTag,
-                      color: voice.accent,
-                      soft: voice.soft,
-                    ),
+                    if (roleTag case final tag?)
+                      JourneyTag(
+                        key: const ValueKey('participant-role-tag'),
+                        label: tag,
+                        color: voice.accent,
+                        soft: voice.soft,
+                      ),
                   ],
                 ),
               ],

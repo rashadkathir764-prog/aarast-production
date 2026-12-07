@@ -1,0 +1,15 @@
+cd /d/ && cd /d/projects/aarast
+bash docs/closure/evidence/aspect-complexity/run-all.sh <work-dir-outside-repo> 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | sed 's/[[:space:]]*$//' > docs/closure/evidence/aspect-complexity/result.txt
+
+Tools (all deterministic, read-only on the repository):
+- scripts/ts-metrics.cjs: TypeScript compiler API 5.9.3 (backend/node_modules). Per function: cyclomatic (1 + if/for/while/do/case/catch/ternary/&&/||/??), cognitive (Sonar-style: nesting-weighted control flow, one increment per logical-operator sequence, else-if flat), length, max nesting. Nested functions and callbacks are measured on their own. Class data: methods per class, constructor parameters.
+- scripts/summarize.cjs: distributions, top 20 by cognitive, top 5 by cyclomatic and length.
+- dependency-cruiser 18.1.0: backend with backend/.dependency-cruiser.cjs (the gate's own config); admin-web with scripts/dc-admin-config.cjs (no-circular only; the repository has no admin config) using the backend binary.
+- scripts/analyze-graph.cjs: reads the dependency-cruiser json. Edges, fan-in/out, file cycles (Tarjan), area (context/feature) matrix and cycles, area instability, layer classification by file name and folder.
+- scripts/dart-metrics.cjs: Dart has no analyzer API offline here, so a brace matcher finds function bodies. Heuristic: block-bodied functions only (arrow functions are not counted), ternary detected by spaced '?', class data in its output is not meaningful (ignore it).
+- scripts/dart-graph.cjs: import/export graph for mobile/lib, part files merged into their owner library, cycles at library, area and feature level, layer classification by folder.
+- jscpd 4.0.5 installed in the work dir (npm install jscpd@4.0.5): two sensitivities, --min-lines 10 --min-tokens 80 and --min-lines 6 --min-tokens 50. Tests and generated files excluded.
+- duplication-sizes.txt (2026-11-30, quality-metrics study fix round): the same jscpd 4.0.5 at --min-lines 10 --min-tokens 80 on each part, with `--reporters json --output <scratchpad dir>` and WITHOUT --silent; the clone sizes were read from the json report (lines per clone = end.line - start.line + 1) and counted over 25 and 25-or-more.
+- dart analyze --no-fatal-warnings lib (mobile): result "No issues found!".
+
+Not run: flutter test, flutter pub get, any change to product code, lock files or the work tree.

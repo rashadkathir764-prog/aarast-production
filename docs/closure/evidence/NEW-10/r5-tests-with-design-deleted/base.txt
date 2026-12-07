@@ -1,0 +1,1 @@
+$ the same three test files at base: part of the clean base run of the 25 architecture test files and prisma-r2-manifest (evidence/TEST-12/output.txt): tests 762, pass 735, fail 0, skipped 27

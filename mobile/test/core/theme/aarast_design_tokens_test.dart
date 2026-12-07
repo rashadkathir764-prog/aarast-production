@@ -15,18 +15,21 @@ double _contrastRatio(Color foreground, Color background) {
 void main() {
   group('Aarast V3 design tokens', () {
     test('define the active mobile palette', () {
-      expect(AarastSemanticTokens.canvas, const Color(0xFFF2F4F3));
+      // Changed on purpose (D180): burgundy on a very light ivory, warm
+      // neutrals, in place of the teal on green-grey. Final values D187
+      // (2026-12-06): the text, the dark burgundy, its icon tint and the line.
+      expect(AarastSemanticTokens.canvas, const Color(0xFFFDFCF8));
       expect(AarastSemanticTokens.surface, const Color(0xFFFFFFFF));
       expect(AarastSemanticTokens.surfaceRaised, const Color(0xFFFFFFFF));
-      expect(AarastSemanticTokens.surfaceMuted, const Color(0xFFF7F8F8));
-      expect(AarastSemanticTokens.textPrimary, const Color(0xFF13211F));
-      expect(AarastSemanticTokens.textSecondary, const Color(0xFF55625E));
-      expect(AarastSemanticTokens.textDisabled, const Color(0xFF66726F));
-      expect(AarastSemanticTokens.border, const Color(0xFFE2E7E5));
-      expect(AarastSemanticTokens.borderStrong, const Color(0xFFC9D1CE));
-      expect(AarastSemanticTokens.brand, const Color(0xFF0B6E69));
-      expect(AarastSemanticTokens.brandDeep, const Color(0xFF064B47));
-      expect(AarastSemanticTokens.brandMuted, const Color(0xFFDCEFEC));
+      expect(AarastSemanticTokens.surfaceMuted, const Color(0xFFFEFDFA));
+      expect(AarastSemanticTokens.textPrimary, const Color(0xFF241116));
+      expect(AarastSemanticTokens.textSecondary, const Color(0xFF645458));
+      expect(AarastSemanticTokens.textDisabled, const Color(0xFF766A6D));
+      expect(AarastSemanticTokens.border, const Color(0xFFE3DAD3));
+      expect(AarastSemanticTokens.borderStrong, const Color(0xFFD6CCC3));
+      expect(AarastSemanticTokens.brand, const Color(0xFF800020));
+      expect(AarastSemanticTokens.brandDeep, const Color(0xFF590016));
+      expect(AarastSemanticTokens.brandMuted, const Color(0xFFFBE8EF));
       expect(AarastSemanticTokens.onBrand, const Color(0xFFFFFFFF));
       expect(AarastSemanticTokens.brandAccent, const Color(0xFF9A5F0E));
       expect(

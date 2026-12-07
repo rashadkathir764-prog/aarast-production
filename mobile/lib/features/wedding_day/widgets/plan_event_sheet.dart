@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
+import '../../../core/maps/map_pin.dart';
+import '../../../core/maps/map_pin_field.dart';
+import '../../../core/maps/map_tiles.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
@@ -75,6 +79,10 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
     text: widget.event?.address ?? '',
   );
   String? _mapError;
+
+  /// D181: the place picked on the map; its link reaches the guests before
+  /// the pasted one (D116 keeps the link and the address).
+  late MapPin? _pin = widget.event?.pin;
   late DateTime? _date = widget.event?.date;
   late PlanEventSlot? _slot = widget.event?.slot;
   late String? _exactTime = widget.event?.exactTime;
@@ -182,6 +190,7 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
           note: _note.text,
           mapUrl: _mapUrl.text,
           address: _address.text,
+          pin: _pin,
           setsPlaceLinks: true,
         ),
       );
@@ -393,15 +402,27 @@ class _PlanEventSheetState extends State<PlanEventSheet> {
           maxLength: 120,
         ),
         const SizedBox(height: AarastV3Space.x2),
+        // D181: the place picked on the map, when the build has one (D184).
+        if (AarastMapTiles.isOn) ...[
+          MapPinField(
+            pin: _pin,
+            helper: aarastText.eventPinHelper,
+            enabled: !_saving,
+            onChanged: (pin) => setState(() => _pin = pin),
+          ),
+          const SizedBox(height: AarastV3Space.x2),
+        ],
         // D116: each occasion's own map link and address reach its guests,
         // in their message and on their page.
         JourneyTextField(
           key: const ValueKey('event-map-url'),
           label: 'رابط الموقع على الخريطة (اختياري)',
           hint: 'https://maps.app.goo.gl/…',
-          helper: _mapError == null
-              ? 'من «مشاركة» في تطبيق الخرائط. يصل الضيوف مع الدعوة.'
-              : null,
+          helper: _mapError != null
+              ? null
+              : _pin != null
+              ? aarastText.eventMapUrlBehindPin
+              : 'من «مشاركة» في تطبيق الخرائط. يصل الضيوف مع الدعوة.',
           errorText: _mapError,
           controller: _mapUrl,
           icon: LucideIcons.map,

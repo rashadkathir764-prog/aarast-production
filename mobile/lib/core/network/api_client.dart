@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 
 import '../config/api_config.dart';
 import '../diagnostics/app_logger.dart';
+import '../l10n/aarast_text.dart';
 import '../utils/app_clock.dart';
 import 'api_contract.dart';
 import 'client_device_id.dart';
@@ -106,6 +107,10 @@ class ApiClient {
             options.headers['Authorization'] = 'Bearer $token';
           }
           _logRequest(options);
+          _reachability?.noteSent(
+            options,
+            usualWait: dio.options.receiveTimeout,
+          );
           handler.next(options);
         },
         onResponse: (response, handler) {
@@ -1183,6 +1188,10 @@ class ApiException implements Exception {
       // RA-MO-116, 117: the app's dialect, no technical word.
       'INVALID_CREDENTIALS' => 'الرقم أو كلمة المرور غير صحيحة.',
       'OTP_DELIVERY_UNAVAILABLE' => aarastOtpDeliveryUnavailableMessage,
+      // D160: the server's WhatsApp channel is down; nothing was sent.
+      'OTP_CHANNEL_UNAVAILABLE' => aarastText.otpChannelUnavailable(
+        voiceGender,
+      ),
       'PHONE_VERIFICATION_REQUIRED' => 'حساب التطبيق يحتاج تأكيد رقم الجوال.',
       'ACCOUNT_ALREADY_EXISTS' => ReaderVoice.say(
         'لهذا الرقم حساب من قبل. سجّل الدخول، أو استرجع كلمة المرور.',

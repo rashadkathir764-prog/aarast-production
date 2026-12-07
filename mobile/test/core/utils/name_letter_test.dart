@@ -18,4 +18,16 @@ void main() {
     expect(nameLetter('الشيخ'), 'ا');
     expect(nameLetter('عبدالله الحمدي'), 'ع');
   });
+
+  test(
+    'D177: a guest shows two letters, the family\'s without its article',
+    () {
+      expect(nameInitials('أحمد محمد الحيمي'), 'أ م');
+      expect(nameInitials('محمد سعيد الشرفي'), 'م س');
+      expect(nameInitials('أحمد الحمدي'), 'أ ح');
+      expect(nameInitials('الحاج محمد علي'), 'م ع');
+      expect(nameInitials('الياس'), 'ا');
+      expect(nameInitials(''), '؟');
+    },
+  );
 }

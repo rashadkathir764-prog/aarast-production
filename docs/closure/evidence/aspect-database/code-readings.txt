@@ -1,0 +1,24 @@
+$ grep -rn "toNumber()\|parseFloat(\|Number(" --include=*.ts backend/src | grep -iE "amount|total|paid|price|budget|money|sum|cost"
+backend/src/admin/admin-success-report.ts:73:      (group.byPlan.get(row.weddingPlanId) ?? 0) + Number(row.total),
+backend/src/dashboard/assistant/assistant-config.ts:48:      positiveNumber(env.AARAST_ASSISTANT_MONTHLY_BUDGET_USD, DEFAULT_MONTHLY_BUDGET_USD),
+backend/src/marketplace/marketplace.service.ts:424:      Number(budgetMin) > Number(budgetMax)
+backend/src/marketplace/provider-booking-money.ts:90:  const year = Number(match[1]);
+backend/src/marketplace/provider-booking-money.ts:91:  const index = Number(match[2]) - 1;
+backend/src/marketplace/provider-list-scope.ts:108:    const price = Number(offer.price);
+backend/src/modules/finance/domain/money-timeline-policy.ts:506:      return Number(a.line.inflow) - Number(b.line.inflow) || a.index - b.index;
+backend/src/provider-dashboard/provider-dashboard.service.ts:406:    if (basePrice === null || Number(basePrice) <= 0) {
+backend/src/provider-dashboard/provider-dashboard.service.ts:2152:    if (Number(amount) <= 0) {
+backend/src/wedding-costs/wedding-costs.service.ts:2590:    const year = Number(match[1]);
+backend/src/wedding-costs/wedding-costs.service.ts:2591:    const month = Number(match[2]);
+backend/src/wedding-costs/wedding-costs.service.ts:2592:    const day = Number(match[3]);
+$ grep -rn "toNumber()\|parseFloat(" --include=*.ts backend/src | wc -l
+0
+$ grep -rn "TransactionIsolationLevel\.\(Serializable\|RepeatableRead\|ReadCommitted\)" backend/src --include=*.ts | sed 's/.*TransactionIsolationLevel\.\([A-Za-z]*\).*/\1/' | sort | uniq -c   (runSerializableTransaction sets Serializable inside the helper: one of the 5)
+      5 ReadCommitted
+     40 RepeatableRead
+      5 Serializable
+$ grep -c "runSerializableTransaction(" backend/src/wedding-costs/wedding-costs.service.ts backend/src/money/funding-sources.service.ts backend/src/money/money-budget.service.ts backend/src/budget-categories/budget-categories.service.ts
+backend/src/wedding-costs/wedding-costs.service.ts:11
+backend/src/money/funding-sources.service.ts:2
+backend/src/money/money-budget.service.ts:2
+backend/src/budget-categories/budget-categories.service.ts:4

@@ -1,0 +1,13 @@
+diff --git a/backend/src/marketplace/bookings.service.ts b/backend/src/marketplace/bookings.service.ts
+index 6f205b7ee..40d842150 100644
+--- a/backend/src/marketplace/bookings.service.ts
++++ b/backend/src/marketplace/bookings.service.ts
+@@ -189,7 +189,7 @@ export class BookingsService {
+       const context = await this.assertCustomerAccess(tx, quote, currentUser);
+       // Q-65 (أ), D127: the request puts the offer's agreement in the plan's
+       // money (Q-55), so it takes the money right as well as the providers'.
+-      if (context && !this.permissions.canManageMoney(context)) {
++      if (context && !this.permissions.canManageProviders(context)) {
+         throw new ForbiddenException({
+           statusCode: 403,
+           code: "BOOKING_NEEDS_MONEY_RIGHT",

@@ -1,0 +1,13 @@
+date: 2026-11-30, base 05b3ca83c
+fault: mutant 13 of the test review: a wrong code on the first number's link is thrown inside its transaction (auth.service.ts:683 return false -> throw this.otpInvalid())
+== with the planted fault
+smoke:phase1-identity exit=1 passes=0 fails=0
+  from the log: "wrong codes on the first number are counted" / "0 !== 4" (the check added by 91390f802 for planted fault 13)
+  last:
+  last: ERROR - node.exe exited with 1.
+== the base (no change)
+smoke:phase1-identity exit=1 passes=2 fails=0
+  from the log: "Expected values to be strictly equal: undefined !== 400", the 20-at-once wrong-code race (backend/scripts/smoke/phase1-identity-smoke.ts:318); the machine was under heavy load (request times of 2.5 to 3.9 s in the log). Re-run later on the same base: PASS, see base-rerun/ (NEW-302)
+  last:
+  last: ERROR - node.exe exited with 1.
+worktree changed files after revert: 0

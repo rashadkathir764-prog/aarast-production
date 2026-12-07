@@ -1,0 +1,32 @@
+All commands run on 2026-11-30 from Git Bash. The product checkout is read only; the probes run in the detached worktree at 05b3ca83c.
+
+A. Read-only inventory (repo root = the main checkout)
+  cd /d/ && cd /d/projects/aarast
+  node docs/closure/evidence/aspect-ui/scripts/inventory.mjs . <scratch>/out          routes, screens, states, overlays   -> data/*.tsv, data/summary.json
+  node docs/closure/evidence/aspect-ui/scripts/contrast-tokens.mjs .                  WCAG ratio of the colour tokens      -> data/contrast-tokens.tsv
+  node docs/closure/evidence/aspect-ui/scripts/build-inventory-md.mjs data            the tables of inventory.md
+  every output is captured through: | sed 's/[[:space:]]*$//'
+
+B. Framework accessibility guidelines (worktree, flutter lock respected, no walks, no emulator)
+  cd <wt-t13e>/mobile && flutter pub get --offline          (once; pubspec.lock unchanged)
+  T=test/a11y_guidelines_probe_test.dart
+  flutter test $T --reporter expanded                                                       run main:             320x800, 360x800, 420x900 at text 1.3, the app's fonts
+  flutter test $T --reporter expanded --dart-define=A11Y_FONTS=0                            run ahem:             same sizes, the test font (solid glyphs, exact colours)
+  flutter test $T --reporter expanded --dart-define=A11Y_FONTS=0 --dart-define=A11Y_BRIDE=1 run ahem-bride:      same, the bride's rose accent
+  flutter test $T --reporter expanded --dart-define=A11Y_BRIDE=1                            run main-bride:       the app's fonts, rose accent
+  flutter test $T --reporter expanded --dart-define=A11Y_SIZES=390x844,800x1280             run extra-390-tablet: 390 and a tablet at 1.3
+  flutter test $T --reporter expanded --dart-define=A11Y_SIZES=360x800 --dart-define=A11Y_SCALE=1.0   run extra-scale1
+  flutter test $T --reporter expanded --dart-define=A11Y_SIZES=360x800 --dart-define=A11Y_SCALE=2.0   run extra-scale2
+  flutter test $T --reporter expanded --dart-define=A11Y_SIZES=360x2400                     run tall:             a tall window, so the lower part of each screen is built
+  node docs/closure/evidence/aspect-ui/scripts/a11y-summary.mjs a11y/results.tsv <run>=a11y/raw-<run>.txt ...
+  node docs/closure/evidence/aspect-ui/scripts/a11y-matrix.mjs a11y/results.tsv           the per-screen matrices of a11y-matrix.md
+
+C. The app's own answer for every route (checks the node ports in inventory.mjs)
+  node ... routes.tsv | cut -f1 > route-paths.txt                       90 paths
+  flutter test test/route_contracts_probe_test.dart --reporter expanded --dart-define=ROUTE_PATHS_FILE=<route-paths.txt>
+  node docs/closure/evidence/aspect-ui/scripts/port-check.mjs data/routes.tsv data/route-contracts.txt
+
+D. Patch check
+  git -C <wt> add -N <the two probe files> && git -C <wt> diff > change.patch && git -C <wt> reset -q && rm <the two probe files>
+  git -C <wt> status --porcelain                      (empty)
+  git -C <wt> apply --check change.patch              (OK on 05b3ca83c)

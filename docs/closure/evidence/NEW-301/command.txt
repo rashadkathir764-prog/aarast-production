@@ -1,0 +1,6 @@
+worktree: <scratchpad>/wt-t7a-2 at 05b3ca83c (detached, prepared by the controller)
+probe: a new test file only (no product change), backend/test/zz-probe-new301.test.ts = change.patch, with the OTP quota service and the same in-memory quota store as test/otp-dispatch-quota.test.ts; the test number is built from parts at run time, so no number is written whole
+the paths inside change.patch are relative to backend/, so apply it from the repository root with the directory flag:
+  git apply --directory=backend change.patch
+then from backend/: node --test -r ts-node/register test/zz-probe-new301.test.ts
+then: the probe file is removed

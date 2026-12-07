@@ -1,0 +1,11 @@
+diff --git a/mobile/lib/features/finance/widgets/money_cover_words.dart b/mobile/lib/features/finance/widgets/money_cover_words.dart
+index cbc733d7..ea80a5ca 100644
+--- a/mobile/lib/features/finance/widgets/money_cover_words.dart
++++ b/mobile/lib/features/finance/widgets/money_cover_words.dart
+@@ -61,5 +61,5 @@ String moneyCoverFigure(
+   required String currency,
+   required bool hidden,
+-}) => hidden
++}) => false
+     ? '••••'
+     : compactMoneyFigure(moneyValue(value), currencyCode: currency);

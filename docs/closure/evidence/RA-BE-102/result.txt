@@ -1,0 +1,10 @@
+WITH FAULT:
+✖ RA-BE-102: a plan whose owner waits out the account's deletion leaves the member's list and count (20.1265ms)
+ℹ pass 10
+ℹ fail 1
+✖ failing tests:
+✖ RA-BE-102: a plan whose owner waits out the account's deletion leaves the member's list and count (20.1265ms)
+
+REVERTED (worktree status: clean):
+ℹ pass 11
+ℹ fail 0

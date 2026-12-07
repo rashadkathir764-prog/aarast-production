@@ -914,12 +914,14 @@ async function run() {
       tabSummary.body?.outstanding?.owner === '1300' && tabSummary.body?.outstanding?.others === '900');
     const coverage = tabSummary.body?.coverage;
     // On him: the hall's 600 (day 40), the loan's 200 (day 60), the lunch's
-    // 700 (no day), the loan's 100 with no plan: 1,600. The father's 800 comes
-    // on day 20. 450 + 800 − 600 − 200 − 700 − 100 = −350.
+    // 700 (no day), the loan's 100 with no plan: 1,600. D174 B2: a loan with
+    // no repayment days enters no walk, and «ينقصك» is from the money in hand
+    // only, the promise a condition. With the father's 800 (day 20):
+    // 450 + 800 − 600 − 200 − 700 = −250; without it: 450 − 1,500 = −1,050.
     check('D103: the coverage walks his money on its days, the promise on its day',
       coverage?.verdict === 'SHORT' && coverage?.cash === '450' && coverage?.total === '1600'
-        && coverage?.pledgesCounted?.length === 1 && coverage?.withPledges?.deepest?.amount === '350'
-        && coverage?.steps?.[0]?.kind === 'PLEDGE' && tabSummary.body?.funding?.shortfall === '350');
+        && coverage?.pledgesCounted?.length === 1 && coverage?.withPledges?.deepest?.amount === '250'
+        && coverage?.steps?.[0]?.kind === 'PLEDGE' && tabSummary.body?.funding?.shortfall === '1050');
     check('D103: the photographer the father pays is not on him',
       !coverage?.steps?.some((step) => step.title === 'Photo'));
     check('D108: the father is one person: gave, promised, still owes',

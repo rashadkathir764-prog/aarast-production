@@ -3,6 +3,7 @@ import '../../../core/experience_v3/aarast_journey_profile.dart'
 import 'dart:convert';
 import 'dart:math';
 
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/offline/cache_policy.dart';
 import '../../../core/offline/offline_contract.dart';
@@ -137,32 +138,92 @@ class FinanceApi extends _FinanceApiCore
   /// once; the server files it as the groom's agreement with the bride's
   /// family or the bride's money coming in (C1) and answers with the
   /// summary. A plan kept on the phone carries it in its draft instead.
-  Future<MoneySummary> recordMahr(
+  ///
+  /// Changed on purpose (BUILD_PLAN B5, D85): without a connection the mahr
+  /// is kept on the phone and sent with the first answer, under the request
+  /// id of its first try (it was refused before, RA-MO-173); null then. With
+  /// [deferredAmount], its deferred part and optional day (D171).
+  Future<MoneySummary?> recordMahr(
     String planId, {
     required String total,
     required String settled,
     DateTime? remainingDueDate,
+    String? deferredAmount,
+    DateTime? deferredDueDate,
   }) async {
-    // A write is sent once with its request id (retries reconcile). The
-    // server files it and answers with the whole money picture, so it does
-    // not wait on the phone; without the network the failure says why
-    // (RA-MO-173, D85).
-    final json = await OfflineWrites(_apiClient, _offline).serverOnly(
-      reason: 'المهر يُحسب مع مالك كله، فيحتاج اتصالًا.',
+    final payload = <String, dynamic>{
+      'total': total,
+      'settled': settled,
+      if (remainingDueDate != null)
+        'remainingDueDate': planDayToJson(remainingDueDate),
+      if (deferredAmount != null)
+        'deferred': {
+          'amount': deferredAmount,
+          'dueDate': deferredDueDate == null
+              ? null
+              : planDayToJson(deferredDueDate),
+        },
+    };
+    final localId = _mahrLocalId(planId);
+    final endpoint = '/api/v1/wedding-plans/$planId/mahr';
+    final localJson = {'id': localId, 'weddingPlanId': planId, ...payload};
+    // B5 (review 2026-12-06): a mahr already waits on the phone. A second
+    // POST under a new request id was refused by the server once the first
+    // landed («المهر مسجّل», 409) and stopped the queue, the correction lost.
+    // The waiting one takes the new amounts while it was never sent; once it
+    // may be on the server, the new one is refused here instead.
+    final database = _offline?.database;
+    if (database != null && mahrWaitsOnPhone(planId)) {
+      final rewritten = await database.rewriteUnsentSyncItem(
+        entityType: 'mahr',
+        operation: 'create',
+        localEntityId: localId,
+        planId: planId,
+        endpoint: endpoint,
+        payload: payload,
+      );
+      if (!rewritten) {
+        throw ApiException(aarastText.mahrStillWaiting(voiceGender));
+      }
+      await database.setMeta('mahr-pending:$planId', jsonEncode(localJson));
+      await _offline?.refreshStatus();
+      return null;
+    }
+    final json = await OfflineWrites(_apiClient, _offline).queued(
+      entityType: 'mahr',
+      operation: 'create',
       method: 'POST',
-      path: '/api/v1/wedding-plans/$planId/mahr',
-      body: {
-        'total': total,
-        'settled': settled,
-        if (remainingDueDate != null)
-          'remainingDueDate': planDayToJson(remainingDueDate),
-      },
-      clientRequestId: _uuidV4(),
+      endpoint: endpoint,
+      payload: payload,
+      localJson: localJson,
+      metaKey: 'mahr-pending:$planId',
+      planId: planId,
+      localEntityId: localId,
     );
+    if (json['id'] == localId) return null;
     final summary = MoneySummary.fromJson(json);
     await _cacheSummary(summary, planId);
     return summary;
   }
+
+  static String _mahrLocalId(String planId) => 'mahr:$planId';
+
+  /// B5: the plan's mahr was recorded without a connection and still waits
+  /// to be sent. The money read from the phone does not hold it yet, so the
+  /// screens stop offering to record it again.
+  bool mahrWaitsOnPhone(String planId) =>
+      _offline?.hasPendingEntity('mahr', _mahrLocalId(planId)) ?? false;
+
+  /// MODEL R8, Q11: the «نفس المال؟» questions still to put. One answered
+  /// without a connection waits on the phone ([answerSameMoney] queues it
+  /// under the payment's id) while the server's last answer still carries
+  /// it; it is not asked again meanwhile (review 2026-12-06).
+  List<MoneyDuplicateSuspect> suspectsToAsk(MoneySummary summary) => [
+    for (final suspect in summary.duplicateSuspects)
+      if (!(_offline?.hasPendingEntity('cost_payment', suspect.paymentId) ??
+          false))
+        suspect,
+  ];
 }
 
 // The state FinanceApi's constructor provides and the infrastructure every

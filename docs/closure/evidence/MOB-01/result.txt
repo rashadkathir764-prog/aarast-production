@@ -1,0 +1,9 @@
+date 2026-11-30; base 05b3ca83c (mobile/lib identical to the phase branch); fix commit e565fd2d2 (not an ancestor of a3e6fe82d)
+point 1, passes now: flutter test test/offline/sent_change_follow_up_test.dart at 05b3ca83c -> "00:00 +10: All tests passed!"
+point 2, route (b): at e565fd2d2^ with the test from e565fd2d2 -> exit 1, "00:00 +8 -2: Some tests failed."
+  failing: "a change left on the wire when the app stopped killed before the add left: sent once on the next start [E]"
+  failing: "a change left on the wire when the app stopped killed after the server kept the add: still one guest [E]"
+  (a runtime failure, not a compile failure: both tests ran against the old code)
+point 3: the two failing tests are the defect's own path (a row left `sent` after a kill is never sent again / shown twice).
+code: mobile/lib/core/offline/local_database_mobile.dart:553-564, mobile/lib/core/offline/offline_sync_service.dart:599-610
+not run: real SQLCipher on a device

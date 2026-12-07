@@ -1,0 +1,15 @@
+$ cd backend && npm run -s check: at base passes too (same tsconfig include, src/**/*.ts only); the planted file is outside it
+
+$ cd backend && npx tsc -p tsconfig.json --noEmit --listFilesOnly | grep -c "scripts/smoke/" ; true  (clean worktree)
+command: cd backend && npx tsc -p tsconfig.json --noEmit --listFilesOnly | grep -c "scripts/smoke/" ; true  -> exit=0
+
+$ cd backend && npx tsc --noEmit --pretty false --strict --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata --skipLibCheck --module commonjs --target ES2021 --moduleResolution node scripts/smoke/booking-smoke.ts  (clean worktree at 05b3ca83c)
+command: cd backend && npx tsc --noEmit --pretty false --strict --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata --skipLibCheck --module commonjs --target ES2021 --moduleResolution node scripts/smoke/booking-smoke.ts  -> exit=0
+
+$ cd backend && node scripts/smoke/phase0-source-guard.js at base: not separately recorded (read-only grep or a step that only applies with the change)
+
+$ cd backend && grep -rlE "(require\(|from ).*booking-smoke" test ; echo "test files that load booking-smoke: $(grep -rlE '(require\(|from ).*booking-smoke' test | wc -l)" at base: not separately recorded (read-only grep or a step that only applies with the change)
+
+$ cd backend && node --test -r ts-node/register test/bookings-service.test.ts at base: not separately recorded (read-only grep or a step that only applies with the change)
+
+$ cd backend && npm run -s architecture:imports at base: PASS (see the base chain above or evidence/ARCH-01/base-architecture.txt)

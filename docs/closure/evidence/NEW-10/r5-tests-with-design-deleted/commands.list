@@ -1,0 +1,1 @@
+cd backend && node --test -r ts-node/register test/architecture-r5-identity-relocation.test.ts test/architecture-r3-scope.test.ts 2>&1 | grep -E "^(✖|ℹ (tests|pass|fail|skipped) )" ; exit ${PIPESTATUS[0]}

@@ -1,0 +1,6 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a-2 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's)
+fault: an archived plan reports every write right again (collaboration-permission.port.ts:159 writable forced true), the behaviour before 74b6fdb29
+apply: the change in change.patch, then from backend/, one file at a time:
+node --test -r ts-node/register test/plan-permissions.test.ts
+then: git checkout -- <the changed files> (revert) and the same commands again
+runner: plant.sh (scratchpad), which writes this folder; logs kept in the scratchpad

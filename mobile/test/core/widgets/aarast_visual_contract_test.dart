@@ -378,6 +378,10 @@ void main() {
         'lib/features/provider_portal/screens/provider_booking_screen.dart',
         // p47 (B-18).
         'lib/features/provider_portal/screens/provider_ledger_screen.dart',
+        // D189: his own bookings, their receipt and its header.
+        'lib/features/provider_portal/screens/provider_own_booking_screen.dart',
+        'lib/features/provider_portal/screens/provider_receipt_screen.dart',
+        'lib/features/provider_portal/screens/provider_receipt_settings_screen.dart',
         'lib/features/provider_portal/screens/provider_notifications_screen.dart',
         'lib/features/provider_portal/screens/provider_offer_screen.dart',
         'lib/features/provider_portal/screens/provider_services_screen.dart',

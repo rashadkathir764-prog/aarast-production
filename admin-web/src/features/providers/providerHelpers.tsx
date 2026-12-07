@@ -59,6 +59,13 @@ const PROVIDER_ERROR_MESSAGES: Record<string, string> = {
   FEATURED_PERIOD_TOO_LONG: 'الظهور المميز سنة على الأكثر. سجّل سنة، وجدّدها لاحقًا.',
   FEATURED_PERIOD_INVALID: 'يجب أن يكون آخر يوم بعد يوم البداية، وألا يكون قد مضى.',
   FEATURED_PERIOD_FINISHED: 'انتهى هذا الظهور أو أُوقف من قبل. حدّث الصفحة.',
+  // D157: what a change of an approved provider's category may do.
+  PROVIDER_CATEGORY_CHANGE_PENDING: 'له طلب تغيير قسم ينتظر في «تعديلات الملفات». احسمه هناك أولًا.',
+  PROVIDER_CATEGORY_UNCHANGED: 'هو في هذا القسم الآن. اختر قسمًا آخر.',
+  PROVIDER_CATEGORY_UNAVAILABLE: 'هذا القسم لم يعد مفعّلًا. حدّث الصفحة واختر قسمًا آخر.',
+  PROVIDER_CATEGORY_NOT_APPROVED: 'ملفه ليس معتمدًا الآن، فلا يتغير قسمه من هنا. حدّث الصفحة.',
+  PROVIDER_CATEGORY_REASON_REQUIRED: 'اكتب السبب في 10 أحرف على الأقل.',
+  PROVIDER_OWN_LISTING: 'هذا ملفك أنت، فلا تغيّره بنفسك. يغيّره زميل لك.',
 };
 
 export function providerErrorMessage(error: unknown, fallback = 'لم نتمكن من تنفيذ الطلب.'): string {
@@ -83,6 +90,8 @@ export function providerActionVisibility(
     requestChanges: ['PENDING', 'NEEDS_CHANGES'].includes(status),
     reject: ['PENDING', 'NEEDS_CHANGES'].includes(status),
     suspend: status === 'ACTIVE',
+    // D157: past review only; an application moves its own category.
+    changeCategory: ['ACTIVE', 'SUSPENDED'].includes(status),
   };
 }
 

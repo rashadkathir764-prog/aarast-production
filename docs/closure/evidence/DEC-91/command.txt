@@ -1,0 +1,8 @@
+# DEC-91 (NEW-750): the D112 Q-3 line and the code that does not offer «record the rest». Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-91/command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-91/result.txt
+C=05b3ca83c
+git show $C:docs/project/DECISIONS.md | grep -n '' | sed -n '116p' | grep -o '(Q-3)[^(]*'
+git show $C:docs/archive/DESIGN_STATUS.md | grep -n '' | sed -n '164p'
+git show $C:backend/src/modules/finance/domain/finance-violation.ts | grep -n '' | sed -n '29,31p'
+git show $C:backend/src/modules/finance/domain/wedding-cost-aggregate.ts | grep -n '' | sed -n '38,45p'
+git grep -n "FINANCE_PAYMENT_EXCEEDS_REMAINING" $C -- backend/src mobile/lib

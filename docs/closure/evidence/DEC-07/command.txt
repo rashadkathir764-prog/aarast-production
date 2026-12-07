@@ -1,0 +1,12 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-07. Does option (a) as written ("reject after the end of today in Sanaa") refuse a payment the phone allows?
+read:
+  mobile/lib/features/finance/data/finance_api.dart:531-535 (_dateOnly: the phone's local calendar date, yyyy-MM-dd)
+  mobile/lib/features/finance/data/finance_api.payments.dart:155 ('paidAt': _dateOnly(paidAt))
+  mobile/lib/features/finance/widgets/payment_entry_form.dart:184 (lastDate: the phone's own today)
+  backend/src/wedding-costs/wedding-costs.service.ts:2599-2603 (optionalDate -> requiredDate: "2026-11-11" is 2026-11-11T00:00Z)
+run (from the repository root):
+node -e '
+const sanaaEndOfDay = (now) => { const s = new Date(now.getTime() + 3*3600e3); return new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate()+1) - 3*3600e3); };
+const cases = [["UAE/Oman UTC+4, 00:30 local", "2026-11-10T20:30:00Z", 4], ["Malaysia UTC+8, 02:00 local", "2026-11-10T18:00:00Z", 8], ["Sanaa UTC+3, 23:59 local", "2026-11-10T20:59:00Z", 3]];
+for (const [label, iso, off] of cases) { const now = new Date(iso); const local = new Date(now.getTime()+off*3600e3); const dateOnly = local.toISOString().slice(0,10); const paidAt = new Date(dateOnly); const end = sanaaEndOfDay(now); console.log(`${label}: server now ${now.toISOString()}, phone today ${dateOnly} -> paidAt ${paidAt.toISOString()}, end of Sanaa day ${end.toISOString()}, rejected by (a) as written: ${paidAt > end}`); }'

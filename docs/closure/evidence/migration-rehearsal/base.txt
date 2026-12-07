@@ -1,0 +1,33 @@
+live release (what the database is on before the deploy)
+  a3e6fe82da7f20f54b38192b12210c52e412132f   a3e6fe82d   docs(status): sign-in merged, OpenWA back, the release is next
+next deploy (main)
+  05b3ca83c971e92d7b63d78769df9ad6a2433d62   05b3ca83c
+
+migrations 05b3ca83c adds over a3e6fe82d
+  $ git diff --name-status a3e6fe82d 05b3ca83c -- backend/prisma/migrations
+  A	backend/prisma/migrations/20261129130000_contribution_history_erasure/migration.sql
+  A	backend/prisma/migrations/20261129140000_shared_member_user_index/migration.sql
+  A	backend/prisma/migrations/20261129150000_task_reminder_time_index/migration.sql
+
+the three files as applied (git blob = git hash-object of the extracted copy; sha256)
+  20261129130000_contribution_history_erasure  blob 3d64a98c1c990e3f233eb4106400de3a9df9653f  sha256 29ffa63eda14263c607fd9207175019fd1fbc0c4f9b8d10a0c1552e92ee34b7a
+  20261129140000_shared_member_user_index      blob 5daefe402603109080b531d6ff63383aa90812c6  sha256 14f50af602bd12af88301300a550dcf39c8d4e4438c54296a9fcf689142a6d66
+  20261129150000_task_reminder_time_index      blob c320a20895e4453768b8f8da68668f79e3422c00  sha256 c7f53d967ff096a7346e4ee48176b504181cb6e091f5f06abe7d8f08fd4267a7
+
+the same between the two commits (so the rehearsal used one copy)
+  deploy/dokploy/postgres/least-privilege.sql   no diff a3e6fe82d..05b3ca83c
+  deploy/aws/host/release-lib.sh                blob b400c8c78627416d9a10a45171cc113ca70e464b at both
+  deploy/aws/host/migration-breaks-older-code.py blob 21dd37e361be5f817a4081b20a57ed9d1898dfdd at both
+  backend/scripts/prod/assert-database-identity.cjs  no diff
+  prisma / @prisma/engines                      6.19.3 in both package-lock.json files
+  deploy/aws/compose.yml                        only diff: MIN_CLIENT_CONTRACT added to the backend service (no database service changed)
+
+tools used on the rehearsal machine
+  postgres image   postgres:16-alpine@sha256:16bc17c64a573ef34162af9298258d1aec548232985b33ed7b1eac33ba35c229 (the digest pinned in deploy/aws/compose.yml)
+  server           PostgreSQL 16.14 on x86_64-pc-linux-musl
+  prisma CLI       6.19.3 (Windows build of the same version; production runs it inside the Linux backend image)
+  node             v24.22.3
+  docker compose   v5.7.1 (the host's version is not pinned: server.yaml installs docker-compose-plugin from the Docker apt repository)
+  python           3.12.10
+
+date  2026-11-30

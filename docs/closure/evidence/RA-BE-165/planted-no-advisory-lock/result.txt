@@ -1,0 +1,64 @@
+== with the planted fault (2026-11-30)
+[32m[Nest] 44476  - [39m11/30/2026, 9:21:43 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/mute, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 44476  - [39m11/30/2026, 9:21:43 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/block, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 44476  - [39m11/30/2026, 9:21:43 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/report, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 44476  - [39m11/30/2026, 9:21:43 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mQuoteRequestConversationsController {/api/v1/quote-requests}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 44476  - [39m11/30/2026, 9:21:43 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/quote-requests/:quoteRequestId/conversation, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 44476  - [39m11/30/2026, 9:21:43 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mMediaController {/api/v1/media/uploads}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 44476  - [39m11/30/2026, 9:21:43 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/media/uploads/presign, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 44476  - [39m11/30/2026, 9:21:43 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/media/uploads/verify, POST} route[39m[38;5;3m +0ms[39m
+[33m[Nest] 44476  - [39m11/30/2026, 9:21:43 AM [33m   WARN[39m [38;5;3m[PushNotifications] [39m[33mPush notifications disabled on this server: every push is recorded as DISABLED[39m
+[32m[Nest] 44476  - [39m11/30/2026, 9:21:43 AM [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 44476  - [39m11/30/2026, 9:21:43 AM [32m    LOG[39m [38;5;3m[Bootstrap] [39m[32mAarast API listening on :53491 (env=development)[39m
+PASS - an answer reported twice is kept once
+PASS - the team reads what was asked, the answer and why; the reporter stays unnamed
+PASS - «تمت المراجعة» moves it to the reviewed list once; again is 404
+PASS - a reviewed report leaves 90 days after its review; open ones stay
+PASS - an admin without the reports permission cannot resolve one
+PASS - an account holds at most 20 open reports
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+7 !== 5
+
+    at main (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\scripts\smoke\assistant-report-smoke.ts:184:12) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 7,
+  expected: 5,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+ERROR - node.exe exited with 1.
+rc=1
+== after reverting the fault (git checkout -- backend/src/modules/identity/infrastructure/assistant-quota.service.ts)
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAdminAuditController {/admin/audit-logs}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/admin/audit-logs, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mConversationsController {/api/v1/conversations}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/messages, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/quote-requests, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/timeline, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/messages, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/attachments/:attachmentId/download, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/read, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/mute, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/block, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/conversations/:id/report, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mQuoteRequestConversationsController {/api/v1/quote-requests}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/quote-requests/:quoteRequestId/conversation, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mMediaController {/api/v1/media/uploads}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/media/uploads/presign, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/media/uploads/verify, POST} route[39m[38;5;3m +0ms[39m
+[33m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [33m   WARN[39m [38;5;3m[PushNotifications] [39m[33mPush notifications disabled on this server: every push is recorded as DISABLED[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 34068  - [39m11/30/2026, 9:22:17 AM [32m    LOG[39m [38;5;3m[Bootstrap] [39m[32mAarast API listening on :62605 (env=development)[39m
+PASS - an answer reported twice is kept once
+PASS - the team reads what was asked, the answer and why; the reporter stays unnamed
+PASS - «تمت المراجعة» moves it to the reviewed list once; again is 404
+PASS - a reviewed report leaves 90 days after its review; open ones stay
+PASS - an admin without the reports permission cannot resolve one
+PASS - an account holds at most 20 open reports
+PASS - the reservation holds the account's cap under concurrency; a timeout keeps its cost
+PASS - the reports leave with the account
+rc=0

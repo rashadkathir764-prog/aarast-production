@@ -1,0 +1,3 @@
+Base: 05b3ca83c971e92d7b63d78769df9ad6a2433d62. Production: a3e6fe82d. Date: 2026-11-30.
+Run together with RA-MO-186 in one file: the same change.patch and result.txt are copied here. The commands are in RA-MO-186/command.txt.
+[regen] 2026-11-30, correction round 1: change.patch is regenerated as in RA-MO-186 (git diff -U2 from the zero-context file; the -U0 diffs before and after are byte-identical); git apply --check change.patch on the base passes with no flag.

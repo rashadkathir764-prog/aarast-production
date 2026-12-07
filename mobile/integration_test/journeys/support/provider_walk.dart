@@ -3,6 +3,7 @@
 // unsent), the calendar, a booking, messages, profile, services, settings and
 // logout; then the three accounts under review (PENDING, NEEDS_CHANGES,
 // REJECTED) one after the other in the same app, signing out between them.
+import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'journey_harness.dart';
@@ -95,6 +96,24 @@ Future<void> runStudioWalk(WidgetTester tester) async {
   await walk.step('p17_offer', 'شاشة العرض (بدون إرسال)', () async {
     if (!await walk.tapKey('provider-request-offer', wait: 3.5)) return;
     walk.expectSee('سلمى');
+    walk.expectSee('ما يشمله السعر');
+    await walk.capture('p17_offer_entry');
+    final price = find.byKey(const ValueKey('provider-offer-amount'));
+    final message = find.byKey(const ValueKey('provider-offer-message'));
+    await tester.enterText(price, '500000');
+    await tester.enterText(message, 'تصوير ليلة الزفاف');
+    if (!await walk.tapKey('provider-offer-line-kind-EXTRA')) return;
+    final extra = find.byKey(const ValueKey('provider-offer-line-amount'));
+    expect(extra, findsOneWidget);
+    await tester.enterText(extra, '90000');
+    if (!await walk.tapKey('provider-offer-line-kind-INCLUDED')) return;
+    expect(extra, findsNothing);
+    if (!await walk.tapKey('provider-offer-preview')) return;
+    expect(find.byKey(const ValueKey('provider-offer-submit')), findsOneWidget);
+    walk.expectSee('500,000');
+    walk.expectNotSee('90,000');
+    await walk.capture('p17_offer_preview');
+    await walk.back();
   });
   await walk.back();
 
@@ -155,6 +174,19 @@ Future<void> runStudioWalk(WidgetTester tester) async {
   await walk.step('p40_settings', 'الإعدادات', () async {
     await walk.tab('ملفي');
     if (!await walk.tapText('الإعدادات', wait: 3)) return;
+    walk.expectSee('تسجيل الخروج');
+  });
+
+  await walk.step('p40_support', 'المساعدة من إعدادات المزوّد', () async {
+    if (!await walk.tapKey('provider-settings-support', wait: 2)) return;
+    walk.expectSee('كيف أرد على طلب عرض سعر؟');
+    walk.expectNotSee('ماذا يحدث إن أجّلت العرس؟');
+    walk.expectSee('الخصوصية');
+    walk.expectSee('الشروط');
+  });
+  await walk.step('p40_support_back', 'الرجوع إلى إعدادات المزوّد', () async {
+    await walk.back();
+    walk.expectSee('الإعدادات');
     walk.expectSee('تسجيل الخروج');
   });
 

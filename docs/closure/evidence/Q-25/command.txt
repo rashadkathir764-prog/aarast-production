@@ -1,0 +1,11 @@
+Date 2026-11-30, base 05b3ca83c (see base.txt), from backend/.
+
+1. node --test -r ts-node/register test/shared-kernel-money.test.ts test/financial-integrity.test.ts test/provider-price-validation.test.ts
+   (one batch run of three files) -> result.txt: tests 28, pass 28, fail 0.
+2. Route (a), planted fault in a detached throwaway worktree: change.patch makes `wholeAmount`
+   (backend/src/shared-kernel/money/money.ts) accept fractions (`if (false && !money.toDecimal().isInteger())`).
+   Same command as 1 -> result-planted.txt: tests 28, pass 23, fail 5, among them
+   «Q-25: an amount a person sends is whole; a fraction is refused by its own code».
+   Reverted afterwards; change.patch checked with git apply --check in the worktree.
+3. The isolated smoke is in ../Q-3/smoke-money-apis.txt (the line «D112 Q-25: an amount with a fraction is refused...» PASS).
+4. Not run: flutter test for mobile/test/features/marketplace/provider_dashboard_resilience_test.dart (flutter is not allowed in this task).

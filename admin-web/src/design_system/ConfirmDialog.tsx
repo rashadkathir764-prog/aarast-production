@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { isTopWindow } from './DeskModal';
+import { characterCount } from '../platform/i18n/characterCount';
 
 type TriggerProps = {
   onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
@@ -47,6 +48,17 @@ type ConfirmDialogProps = NoteProps & {
   initialNote?: string;
   /** Words for a refused action; the error's own message by default. */
   describeError?: (error: unknown) => string;
+  /**
+   * The shortest note the server takes, trimmed and counted as the reader
+   * sees it (D157: a category change's reason); 1 by default.
+   */
+  noteMinLength?: number;
+  /** Controls the action needs besides the note (D157: the new category), above it. */
+  fields?: ReactNode;
+  /** True while those controls are not filled: the action waits. */
+  confirmBlocked?: boolean;
+  /** Called each time the dialog opens, so the page can start its controls afresh. */
+  onOpen?: () => void;
 };
 
 export function ConfirmDialog({
@@ -63,6 +75,10 @@ export function ConfirmDialog({
   noteRequired = true,
   initialNote = '',
   describeError,
+  noteMinLength = 1,
+  fields,
+  confirmBlocked = false,
+  onOpen,
 }: ConfirmDialogProps) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
@@ -142,10 +158,12 @@ export function ConfirmDialog({
     setError(null);
   }
 
-  const noteMissing = needsNote && noteRequired && !note.trim();
+  const noteMissing =
+    needsNote && noteRequired && characterCount(note.trim()) < Math.max(1, noteMinLength);
+  const waiting = noteMissing || confirmBlocked;
 
   async function submit() {
-    if (noteMissing) return;
+    if (waiting) return;
     setIsSubmitting(true);
     setError(null);
     try {
@@ -170,6 +188,7 @@ export function ConfirmDialog({
     setError(null);
     setNote(initialNote);
     setOpen(true);
+    onOpen?.();
   }
 
   function handleFallbackTriggerKeyDown(event: ReactKeyboardEvent<HTMLSpanElement>) {
@@ -235,6 +254,7 @@ export function ConfirmDialog({
                     </ul>
                   ) : null}
                 </div>
+                {fields}
                 {needsNote ? (
                   <label className="desk-dialog__note">
                     <span>{noteLabel}</span>
@@ -256,7 +276,7 @@ export function ConfirmDialog({
                     className={`desk-btn desk-btn--${confirmTone}`}
                     type="button"
                     onClick={submit}
-                    disabled={isSubmitting || noteMissing}
+                    disabled={isSubmitting || waiting}
                   >
                     <span>{isSubmitting ? 'لحظة…' : confirmLabel}</span>
                   </button>

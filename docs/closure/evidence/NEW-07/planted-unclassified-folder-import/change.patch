@@ -1,0 +1,9 @@
+diff --git a/backend/src/zz-unclassified/planted-deep-import.ts b/backend/src/zz-unclassified/planted-deep-import.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/zz-unclassified/planted-deep-import.ts
+@@ -0,0 +1,4 @@
++// NEW-07 planted fault: a new top-level folder that no context lists imports planning's persistence layer.
++import { listPlanEventRows } from '../modules/planning/infrastructure/plan-events.repository';
++
++export const plantedUnclassifiedDeepImport = listPlanEventRows;

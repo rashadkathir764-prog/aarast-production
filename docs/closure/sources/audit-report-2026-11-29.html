@@ -1,0 +1,377 @@
+<title>تدقيق أعرست 2026-11-29</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one reading column; a verdict strip first, then the eighteen reports as open/closed sections. */
+:root {
+  --bg: #f6f8f8; --surface: #ffffff; --fg: #14211f; --muted: #52625f; --line: #dbe3e1;
+  --accent: #0f7d74; --accent-soft: #e2f2ef;
+  --crit: #b3261e; --crit-soft: #fbe9e7; --high: #b35400; --high-soft: #fdf0e3;
+  --med: #8a6d00; --med-soft: #fbf5dc; --low: #5c6b68; --low-soft: #eef2f1;
+  --done: #1d7a3e; --done-soft: #e5f4ea; --owner: #1f5fa8; --owner-soft: #e6eef9;
+  --font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1615; --surface: #172120; --fg: #e4edeb; --muted: #9db0ac; --line: #2a3836;
+  --accent: #4fc2b6; --accent-soft: #1b3330;
+  --crit: #ff8a80; --crit-soft: #3a1d1b; --high: #ffb066; --high-soft: #3a2714;
+  --med: #e8cf6a; --med-soft: #33300f; --low: #a9b8b5; --low-soft: #222c2b;
+  --done: #7ed69a; --done-soft: #173323; --owner: #8cb8f2; --owner-soft: #172840; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1615; --surface: #172120; --fg: #e4edeb; --muted: #9db0ac; --line: #2a3836;
+  --accent: #4fc2b6; --accent-soft: #1b3330;
+  --crit: #ff8a80; --crit-soft: #3a1d1b; --high: #ffb066; --high-soft: #3a2714;
+  --med: #e8cf6a; --med-soft: #33300f; --low: #a9b8b5; --low-soft: #222c2b;
+  --done: #7ed69a; --done-soft: #173323; --owner: #8cb8f2; --owner-soft: #172840; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15.5px; line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px }
+main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px }
+header h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 6px; text-wrap: balance }
+header p { margin: 0; color: var(--muted) }
+h2 { font-size: 1.25rem; margin: 0 }
+h3 { font-size: 1.05rem; margin: 18px 0 6px }
+p, li { max-width: 70ch }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px }
+.verdict { border-inline-start: 4px solid var(--accent) }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px }
+.stat b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; line-height: 1.2 }
+.stat span { color: var(--muted); font-size: .9rem }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 20px }
+details > summary { cursor: pointer; padding: 14px 0; font-weight: 600; font-size: 1.08rem; list-style: none; display: flex; gap: 10px; align-items: baseline }
+details > summary::-webkit-details-marker { display: none }
+details > summary::before { content: "◂"; color: var(--accent); transition: transform .15s }
+details[open] > summary::before { transform: rotate(-90deg) }
+details[open] { padding-bottom: 16px }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px }
+.num { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 500 }
+.tbl { overflow-x: auto; margin-block: 8px }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .93rem }
+th, td { text-align: start; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line) }
+th { color: var(--muted); font-weight: 600; white-space: nowrap }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .86em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere }
+.chip { display: inline-block; font-size: .78rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap }
+.crit { color: var(--crit); background: var(--crit-soft) } .high { color: var(--high); background: var(--high-soft) }
+.med { color: var(--med); background: var(--med-soft) } .low { color: var(--low); background: var(--low-soft) }
+.done { color: var(--done); background: var(--done-soft) } .owner { color: var(--owner); background: var(--owner-soft) }
+.todo { color: var(--low); background: var(--low-soft) } .ok { color: var(--accent); background: var(--accent-soft) }
+ul { padding-inline-start: 20px; margin: 6px 0 }
+li { margin: 4px 0 }
+.note { color: var(--muted); font-size: .92rem }
+.qa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px }
+.qa div { border-bottom: 1px dashed var(--line); padding-bottom: 8px }
+.qa b { display: block }
+@media (prefers-reduced-motion: reduce) { details > summary::before { transition: none } }
+</style>
+
+<main dir="rtl" lang="ar">
+<header>
+  <h1>تدقيق أعرست قبل التسليم والنشر</h1>
+  <p>2026-11-29 · الفرع <code>phase/audit-remediation-2026-11-29</code> من <code>main</code> عند <code>a3e6fe82d</code> · تدقيق مستقل بثمانية وكلاء جدد لا يرى أيٌّ منهم استنتاجات الآخر، ثم تحقق بإعادة الإنتاج، ثم إصلاح بالاختبار قبل الحفظ.</p>
+</header>
+
+<section class="card verdict">
+  <h2>الحكم باختصار</h2>
+  <p>المشروع منتج حقيقي يعمل، وأساسه المالي متين أكثر مما توقعت: قيود قاعدة البيانات تحمي المبالغ، والمعاملات والأقفال مرتبة، والصلاحيات تُفحص من جديد داخل كل معاملة. لكنه <b>ليس جاهزًا للإطلاق العام بعد</b>، و<b>ليس جاهزًا للتسليم لفريق آخر بعد</b>. الأسباب ليست في الكود وحده: رموز الدخول تمر من خادم شخصي بقناة غير رسمية، ولا نطاق يملكه المشروع، والحسابات ومفتاح التوقيع لم تُنقل. وفي الكود وُجدت ثغرات خصوصية ومال حقيقية، أُصلح أخطرها في هذا الفرع بالاختبارات.</p>
+  <div class="grid" style="margin-top:12px">
+    <div class="stat"><b>8</b><span>أبعاد فُحصت باستقلال</span></div>
+    <div class="stat"><b>142</b><span>نتيجة سجّلها الوكلاء</span></div>
+    <div class="stat"><b>32</b><span>نتيجة أُصلحت في هذا الفرع</span></div>
+    <div class="stat"><b>6</b><span>مجموعات قرارات وحسابات تنتظرك (القسم ١٧)</span></div>
+  </div>
+  <p class="note">كل إصلاح له اختبار يفشل على الكود القديم وينجح على الجديد، وما يمس قاعدة البيانات ثبت على PostgreSQL حقيقية، وما يمس قاعدة الجوال المشفرة ثبت على محاكي أندرويد.</p>
+</section>
+
+<details open>
+  <summary><span class="num">١</span> أجوبة الأسئلة الاثنين والعشرين</summary>
+  <div class="qa">
+    <div><b>هل يحقق المشروع ما طلبه صاحبه؟</b>نعم في جوهره: «نظام مالي وتشغيلي للزواج» للعريس والعروسة كلٌّ بخطته أو معًا، مع المشاركين بصلاحيات، والمال والمهام والضيوف والمزوّدين والحجوزات، ويعمل جزئيًا بلا اتصال. المساعد الذكي موجود ومطفأ حتى يوضع مفتاحه.</div>
+    <div><b>هل كل المتطلبات المعتمدة مكتملة؟</b>المعتمد للإصدار الأول مكتمل وظيفيًا، إلا ما ينتظر إعدادًا منك (Google والبريد في الإنتاج) وما أجّلته قرارات (دفتر الرفد D66، الوضع الليلي D6). التفصيل في القسم ٣.</div>
+    <div><b>هل نفّذ الوكلاء السابقون ما طُلب منهم؟</b>في المنتج نعم غالبًا. في إعادة الهيكلة لا كاملًا: نُفّذت الحدود والملكية والفحوص، وتُرك «حلّ المجلدات القديمة وتقسيم الخدمات الكبيرة» بقرار من الوكيل نفسه، سمّاه «class C» ولم يعتمده أحد.</div>
+    <div><b>هل التزموا بالمواصفة المعمارية؟</b>في القوانين الأربعة نعم (لا وصول لجدول غيرك، لا دورات، لا forwardRef، لا ‎@Global، نقاء domain). في خريطة مصير الملفات لا: 17 مجلدًا قديمًا فيها نحو 46 ألف سطر باقية، والخدمات الكبيرة كبرت بدل أن تُقسَّم (<code>auth.service.ts</code> من 2,504 إلى 3,618 سطرًا).</div>
+    <div><b>هل توجد حلول ترقيعية أو تجاوزات؟</b>نعم: فحوص تثبّت بصمة ملفات المصدر نفسها، فدفعت التحقق من صحة البيانات إلى خارج DTO؛ وتعريف «الوحدة = المجلد القديم + الجديد» جُعل دائمًا دون موافقة؛ واختبارات قديمة عُدّلت توقعاتها في نافذة إعادة الهيكلة (86 تعديلًا في 58 ملفًا) خلافًا لقاعدة المواصفة.</div>
+    <div><b>هل الكود نظيف ومتقن؟</b>متقن في المال والصلاحيات والعمل بلا اتصال، ومرهق في البنية: سياق واحد في مجلدين باسمين، وخدمات من آلاف الأسطر، ونقاط اتصال ميتة، وقاعدة «اليوم بتوقيت صنعاء» مكتوبة عشر مرات.</div>
+    <div><b>هل منطق الأعمال صحيح؟</b>صحيح في القواعد الكبرى، ووُجدت أخطاء محددة أُصلحت: سعر يصل لمن لا يرى المال، وحجز مؤكد بلا اتفاق حي في المال، و«متاح منها» برقمين، و«منها المهر» أكبر من الرقم الذي هو جزء منه.</div>
+    <div><b>هل الاختبارات موثوقة؟</b>أغلبها نعم: أرقام المال محسوبة يدويًا لا من الكود نفسه، ولا اختبار متخطى. لكن وُجدت ثغرات: سبع مجموعات لا يشغّلها أحد (رُبطت الآن)، وقاعدة الجوال المشفرة لا تُختبر آليًا، وحكم «يكفي إن وصل الموعود» لا يختبره شيء.</div>
+    <div><b>هل توجد اختبارات خضراء بمنطق خاطئ؟</b>نعم: اختبار يقول إن شاشتي المال لا تقولان شيئين مختلفين وهو يختبر نموذجًا لا تستعمله الرئيسية؛ واختبارات بطاقة الرئيسية تحقن الحكم بكلمة لا ينتجها الكود أصلًا؛ واختبار معماري يثبّت بصمة ملف حي (أُصلح).</div>
+    <div><b>هل الواجهة متقنة بالكامل؟</b>الشكل المعتمد «فيروز» متسق ومقاساته منتظمة. في الكود: نحو 8,700 سطر فيها كلمات عربية خارج مصدر النصوص الواحد، و49 سطرًا تركّب «·» بيدها، وشجرة المسارات موصوفة في خمسة أماكن.</div>
+    <div><b>هل الواجهة بمستوى التطبيقات العالمية؟</b>قريبة في الشاشات التي مرت بجولات الإتقان (الرئيسية، الدخول، المزوّدون)، وغير مثبتة في الباقي. لم يُجرَّب أي شيء على جوال حقيقي منذ 2026-11-25، وهذا شرط قبل الحكم.</div>
+    <div><b>هل الوثائق صحيحة ونظيفة؟</b>لا كاملًا: كثير منها سجلات عمل لا وثائق، و<code>STATUS.md</code> طابور شخصي، وأرقام قديمة في الدستور المعماري، ودليل التشغيل من الصفر لم يكن موجودًا (كُتب الآن <code>docs/SETUP.md</code>).</div>
+    <div><b>هل توجد ملفات شخصية أو وكلاء يجب حذفهم؟</b>الوكيل المخصص «يونس» حُذف سابقًا. حُذف الآن تقرير وكيل في <code>.superpowers/</code>. يبقى <code>AGENTS.md</code> و<code>CLAUDE.md</code> و<code>.claude/skills/aarast-screen</code>: مفيدة هندسيًا لكنها مكتوبة لوكيل ولك، وتُعاد كتابتها كدليل مساهمة محايد عند التسليم.</div>
+    <div><b>ماذا ينقص المشروع؟</b>للإطلاق: قناة رموز رسمية، ونطاق، وتتبع أعطال، ونسخ احتياطي مُجرَّب، وتجربة على جوال حقيقي، وأوراق Google Play. للتسليم: نقل الحسابات والمفتاح، وتشغيل النشر من غير جهازك، وإكمال إعادة الهيكلة أو اعتماد تركها.</div>
+    <div><b>هل المستودع جاهز للتسليم؟</b>لا. أقرب بكثير مما كان صباح اليوم (الإعدادات موثقة ومحروسة، ودليل التشغيل موجود)، لكن سكربتات النشر تعمل على جهازك وحدك، والحسابات شخصية.</div>
+    <div><b>هل المشروع جاهز للنشر؟</b>للتجربة المغلقة نعم بعد نشر هذا الفرع. للإطلاق العام لا، للأسباب في القسم ١٥.</div>
+    <div><b>أفضل ترتيب للمعالجة؟</b>في القسم ١٧: ما يحتاجك أولًا (القناة والنطاق والحسابات)، ثم التجربة على الجوال، ثم ما بقي في الكود بحسب الخطورة.</div>
+  </div>
+</details>
+
+<details>
+  <summary><span class="num">٢</span> جرد المشروع</summary>
+  <div class="tbl"><table>
+    <tr><th>الجزء</th><th>ما فيه</th></tr>
+    <tr><td>الخادم (NestJS + Prisma + PostgreSQL)</td><td>670 ملفًا في <code>backend/src</code>؛ 13 وحدة؛ 78 جدولًا، لكل جدول مالك واحد؛ 154 ترحيلًا (منها ترحيل اليوم)؛ 360 نقطة اتصال، 53 منها بلا تسجيل دخول (الدخول والصفحات العامة وردود الضيوف وحذف الحساب العام)</td></tr>
+    <tr><td>الجوال (Flutter)</td><td>578 ملفًا في <code>mobile/lib</code>؛ 20 قسمًا؛ 91 مسارًا و90 شاشة؛ قاعدة محلية مشفرة (SQLCipher) وطابور تغييرات بلا اتصال</td></tr>
+    <tr><td>لوحة الإدارة (React)</td><td>109 ملفات؛ 7 أقسام؛ 28 مسارًا</td></tr>
+    <tr><td>الاختبارات</td><td>279 ملفًا للخادم، و87 اختبار دخان على قاعدة حقيقية، و489 للجوال، و38 للإدارة، و297 صورة مرجعية، و17 رحلة على التطبيق الحقيقي</td></tr>
+    <tr><td>الفحوص</td><td>31 فحصًا في <code>scripts/gates.mjs</code> (35 بعد ربط مجموعات اليوم)، و13 وظيفة في CI</td></tr>
+    <tr><td>الإنتاج</td><td>AWS فرانكفورت، خادم صغير واحد؛ <code>/live</code> و<code>/ready/core</code> و<code>/ready</code> كلها 200 اليوم؛ رموز واتساب من OpenWA على خادم شخصي</td></tr>
+    <tr><td>الوثائق</td><td>97 ملف Markdown؛ صُنّفت كلها في القسم ٩</td></tr>
+  </table></div>
+</details>
+
+<details>
+  <summary><span class="num">٣</span> مصفوفة المتطلبات</summary>
+  <p class="note">المصدر: طلبك الأصلي، ثم القرارات السارية (D1–D140) وهي تغلب الدراسة حيث تختلفان، ثم الدراسة. منشور فيسبوك وتعليقاته لم يقرأها أحد: فيسبوك يمنع الفتح الآلي والدراسة نفسها تقول ذلك.</p>
+  <div class="tbl"><table>
+    <tr><th>المتطلب</th><th>المصدر</th><th>الحالة</th><th>ملاحظة</th></tr>
+    <tr><td>عريس وعروسة، لحالهم أو معًا أو بالمشاركة</td><td>الطلب، D43، D75</td><td><span class="chip ok">يعمل</span></td><td>خطة لكل واحد، ومسار العروسة، ومشاركون بأدوار وصلاحيات</td></tr>
+    <tr><td>القاعة والفستان والتصوير والذهب والشقة وشهر العسل</td><td>الطلب</td><td><span class="chip ok">يعمل</span></td><td>بنود المال الجاهزة والمزوّدون والمهام</td></tr>
+    <tr><td>المصاريف والديون والدفعات (تتبع فقط)</td><td>الطلب، القانون</td><td><span class="chip ok">يعمل</span></td><td>الاتفاقات والدفعات والسلف كمصدر مال؛ لا دفع داخل التطبيق</td></tr>
+    <tr><td>«الأقساط»</td><td>الدراسة</td><td><span class="chip low">ساقط بقرار</span></td><td>الكلمة ممنوعة، والتقسيط يحتاج شريكًا مرخصًا</td></tr>
+    <tr><td>كم صرفت، وكم باقٍ، وماذا ينقص</td><td>الطلب، C2، D59</td><td><span class="chip done">أُصلح اليوم</span></td><td>«متاح منها» و«منها المهر» رقم الخادم الواحد</td></tr>
+    <tr><td>المهام قبل الزفاف</td><td>الطلب</td><td><span class="chip ok">يعمل</span></td><td>المهام والخطوة التالية وأسبوع العرس</td></tr>
+    <tr><td>ربط المستخدمين بالمزوّدين</td><td>الطلب، الدراسة</td><td><span class="chip done">أُصلح اليوم</span></td><td>طلب، عرض، محادثة، حجز، تقييم؛ إعادة الحجز صارت تعيد الاتفاق</td></tr>
+    <tr><td>الخصوصية بين الأطراف</td><td>الطلب، D52، D80</td><td><span class="chip done">أُصلح اليوم</span></td><td>ثلاث ثغرات أُغلقت: السعر عند الرفض، ورقم الطرف، وعنوان العرس</td></tr>
+    <tr><td>يعمل في اليمن بلا اتصال جزئيًا، وعبر واتساب</td><td>الطلب، D85</td><td><span class="chip done">أُصلح اليوم</span></td><td>ستة أعطال في الطابور أُصلحت؛ رموز واتساب قناة مؤقتة</td></tr>
+    <tr><td>المساعد الذكي</td><td>الطلب، الدراسة</td><td><span class="chip owner">يحتاج مفتاحك</span></td><td>موجود ومطفأ حتى مفتاح Anthropic</td></tr>
+    <tr><td>بيانات السوق ونموذج البيع (الظهور المميز)</td><td>الطلب، D51</td><td><span class="chip ok">جزئيًا</span></td><td>الظهور المميز يُفعَّل يدويًا؛ تحليلات السوق المجهولة غير مبنية (مستقبلية في الدراسة)</td></tr>
+    <tr><td>دفتر الرفد، والوضع الليلي</td><td>D66، D6</td><td><span class="chip low">مؤجل بقرار</span></td><td>للنسخة 1.1</td></tr>
+    <tr><td>دخول Google والبريد وApple</td><td>D139</td><td><span class="chip owner">يحتاج إعدادك</span></td><td>الكود جاهز ومحروس؛ القيم في SSM بسكربتك</td></tr>
+  </table></div>
+</details>
+
+<details>
+  <summary><span class="num">٤</span> مطابقة المعمارية (R0–R10 ثم R11 وR12)</summary>
+  <ul>
+    <li><span class="chip ok">سليم</span> لكل جدول مالك واحد (78 من 78)، ولا وصول لجدول غيرك خارج طبقة infrastructure، ولا دورات (فحص 670 ملفًا)، و<code>forwardRef</code> صفر، و<code>@Global</code> صفر، وطبقة domain نقية.</li>
+    <li><span class="chip high">عالٍ</span> <b>خريطة مصير الملفات لم تُنفَّذ</b>: 17 مجلدًا قديمًا (نحو 46.5 ألف سطر) باقية، و24 من 33 متحكمًا فيها. صنّفها الوكيل «class C» وجعل تعريف «الوحدة = المجلد القديم + الجديد» دائمًا في <code>ARCHITECTURE.md</code>، دون سطر موافقة منك.</li>
+    <li><span class="chip high">عالٍ</span> <b>قاعدة «تعديل مسارات الاستيراد فقط» كُسرت</b>: 86 تعديلًا على توقعات اختبارات قائمة في 58 ملفًا بين 2026-08-11 و2026-09-24.</li>
+    <li><span class="chip high">عالٍ</span> <b>سجل الانحرافات حُذف</b>: 15 انحرافًا «مقبولًا» كُتبت ثم أُزيلت، ولا سطر في القرارات لأي منها.</li>
+    <li><span class="chip med">متوسط</span> فحص الملكية لا يرى الوصول عبر متغير من النوع <code>any</code>، والطبقة public تحمل منطقًا لا عقودًا فقط، وفحوص المراحل المغلقة (18 ألف سطر) تثبّت بصمات ملفات.</li>
+    <li><span class="chip done">أُصلح اليوم</span> اختبار R12B كان يثبّت بصمة ملف حي؛ صار يقرأ الملف من حفظ الإغلاق.</li>
+  </ul>
+  <p><b>القرار المطلوب منك:</b> إكمال الخريطة (نقل كل سياق إلى مجلد واحد وتقسيم الخدمات، على مراحل بفحص لكل مرحلة)، أو اعتماد المجلدات القديمة بسطر قرار وفحص يمنع إضافة ملفات جديدة إليها. توصيتي: الإكمال، سياقًا سياقًا، بعد الإطلاق المغلق.</p>
+</details>
+
+<details>
+  <summary><span class="num">٥</span> جودة الكود</summary>
+  <ul>
+    <li><span class="chip high">عالٍ</span> فحص التذكيرات يقفل كل المستخدمين والخطط في معاملة واحدة كل خمس دقائق، ولا فهرس على مواعيد المهام: يكفي اليوم ويتعطل مع النمو (<code>notifications.service.ts</code>).</li>
+    <li><span class="chip high">عالٍ</span> خدمات من آلاف الأسطر تخلط مسؤوليات كثيرة (<code>auth.service.ts</code> 3,618 سطرًا، و<code>sharing.service.ts</code> 2,852، و<code>wedding-costs.service.ts</code> 2,641).</li>
+    <li><span class="chip done">أُصلح اليوم</span> «قريبًا» للمواعيد كانت بنافذتين بين الرئيسية والمال.</li>
+    <li><span class="chip med">متوسط</span> نقاط اتصال ميتة لا يستدعيها التطبيق ولا اللوحة (مثل <code>GET /api/v1/me</code> و<code>POST /guests/bulk</code> وتقرير <code>/admin/reports/overview</code> بسلسلته).</li>
+    <li><span class="chip med">متوسط</span> حصة رموز اليوم العامة صف واحد بعزل SERIALIZABLE: طلبات متزامنة كثيرة تفشل بـ«التوصيل غير متاح».</li>
+    <li><span class="chip med">متوسط</span> لا فهرس على <code>SharedMember.userId</code>، وهو في كل قراءة إشعارات.</li>
+    <li><span class="chip med">متوسط</span> معامل نوع غير صالح في الاستعلام (<code>?type=FOO</code>) يعطي 500 بدل 400.</li>
+    <li><span class="chip low">منخفض</span> قفل صف المزوّد مكتوب سبع مرات، وصفحة سجل الإدارة تطلب كل اسم بطلب منفصل.</li>
+  </ul>
+</details>
+
+<details>
+  <summary><span class="num">٦</span> منطق الأعمال</summary>
+  <ul>
+    <li><span class="chip ok">سليم</span> المبالغ موجبة، والمدفوع لا يتجاوز الإجمالي، والدفعة تُعكس مرة واحدة، والجداول تذكير لا حجز، والمخصصات لا تتجاوز الميزانية: كلها قيود في قاعدة البيانات وتحت أقفال، وDecimal من أولها لآخرها.</li>
+    <li><span class="chip done">أُصلح اليوم</span> <span class="chip crit">حرج</span> رفض العرض كان يعيد سعره لعضو لا يرى المال.</li>
+    <li><span class="chip done">أُصلح اليوم</span> <span class="chip crit">حرج</span> إعادة حجز العرض بعد إلغاء اتفاقه تركت حجزًا مؤكدًا بلا اتفاق حي، فالمال ينقص بسعر الحجز.</li>
+    <li><span class="chip done">أُصلح اليوم</span> «منها المهر» و«متاح منها».</li>
+    <li><span class="chip done">أُصلح اليوم</span> دفعة «تسوية» كانت تمر إلى خطة تنتظر الحذف.</li>
+    <li><span class="chip done">أُصلح اليوم</span> جواب المساعد قد يقول «أقساط».</li>
+    <li><span class="chip med">متوسط</span> قاعدتان في الخادم لمبلغ الموعد المستحق، والجوال يحسب أكثر من 15 رقمًا ماليًا بنفسه خلافًا لـC2.</li>
+    <li><span class="chip med">متوسط</span> إعادة إرسال دفعة بعد أكثر من 7 أيام من ضياع جوابها قد تسجلها مرتين (مدة حفظ الرد 168 ساعة).</li>
+    <li><span class="chip owner">قرار</span> Q-24 (نصيب صاحب الخطة من اتفاق مشترك) مكتوب كقرار ولم يُبنَ؛ ورفض دفعة بتاريخ مستقبلي موجود في الجوال وحده.</li>
+  </ul>
+</details>
+
+<details>
+  <summary><span class="num">٧</span> سلامة الاختبارات</summary>
+  <ul>
+    <li><span class="chip ok">سليم</span> لا اختبار متخطى ولا <code>.only</code>، ولا <code>|| true</code> في CI، وأرقام المال محسوبة يدويًا، وتطابق الجوال مع الخادم يقارن كل مفتاح.</li>
+    <li><span class="chip done">أُصلح اليوم</span> خمس مجموعات لا يشغّلها شيء رُبطت بالفحص الكامل وCI، مع حارس يفشل إن تُركت مجموعة جديدة.</li>
+    <li><span class="chip done">أُصلح اليوم</span> اختبار «طلباتي» لا يتحقق من إخفاء السعر؛ اختبارات بطاقة المهر كانت تمرر أرقامًا لا ينتجها الخادم.</li>
+    <li><span class="chip done">أُصلح</span> حكم «يكفي إن وصل الموعود» صار مثبتًا بأحكامه الأربعة، وإخفاء رقمه قاعدة واحدة للرئيسية وتبويب المال. بقي غير مختبر: أن الرئيسية تمرر مفتاح الإخفاء نفسه.</li>
+    <li><span class="chip done">أُصلح جزئيًا</span> عدّاد الرمز الخاطئ مثبت على قاعدة حقيقية لخمسة مسارات: الدخول، والتسجيل، واستعادة كلمة المرور، وحذف الحساب من الموقع، وربط أول رقم. والباقي (تحدي المدير، والدعوة، وتغيير الرقم) يحتاج تجهيزًا أكبر.</li>
+    <li><span class="chip done">أُصلح</span> فحص سباق «الدفع مقابل تعديل الإجمالي» كان يتوقع رفض الدفع كما قبل القاعدة RA-BE-53، فيفشل كلما سبق التعديل. صار يقبل الترتيبين بحالة دقيقة لكل منهما، ويُثبت الترتيب الثاني وحده في كل تشغيل.</li>
+    <li><span class="chip med">متوسط</span> الصور المرجعية تُعاد رسمها في حفظ التغيير نفسه، ولا يشغّلها CI.</li>
+  </ul>
+  <p class="note">اقترح وكيل الاختبارات 30 خطأً متعمدًا لزرعها، وتوقّع أن يمر عشرة منها دون أن يسقط أي اختبار. زرعتُ هذه العشرة بيدي ثم أرجعتها: سبعة يلتقطها الآن اختبار كُتب لها (3 و4: موعد اليوم يُحسب متأخرًا؛ 13: الرمز الخاطئ عند ربط أول رقم لا يُحسب؛ 15: قناة واتساب الرسمية بلا حصة رموز؛ 27: طلب مباشر للخادم يفلت من عقد العمل بلا اتصال؛ 28: «يكفي» مجردة مكان «يكفي إن وصل الموعود»؛ 29: رقم الحكم يظهر مع «أخفِ المبالغ»). والعاشر (10، السعر) أُصلح قبلها. يبقى اثنان: 11، ويحجبه فحص يسبقه في المسار نفسه؛ و22، لأن القاعدة المشفرة لا يشغّلها فحص آلي. والعشرون التي توقّع التقاطها لم تُزرع بعد.</p>
+</details>
+
+<details>
+  <summary><span class="num">٨</span> جودة الواجهة تقنيًا</summary>
+  <ul>
+    <li><span class="chip done">أُصلح اليوم</span> <span class="chip crit">حرج</span> تغيير محفوظ بلا اتصال يعلق في «أُرسل» ولا يُرسل أبدًا.</li>
+    <li><span class="chip done">أُصلح اليوم</span> ضياع مفتاح القاعدة المشفرة يوقف التطبيق على الجوال نهائيًا (ثبت على المحاكي).</li>
+    <li><span class="chip done">أُصلح اليوم</span> شاشة الخطأ بعد تبديل الحساب، وإشعار المزوّد، وحذف ما بُني على تغيير مرفوض، وتعديل قديم يكتب فوق أحدث، ومهلة رفع الصور، وعناوين التغييرات المنتظرة.</li>
+    <li><span class="chip med">متوسط</span> الرسائل وعروض المزوّد المكتوبة بلا اتصال محفوظة نصًا مكشوفًا في <code>SharedPreferences</code>؛ الحل نقلها إلى القاعدة المشفرة.</li>
+    <li><span class="chip med">متوسط</span> شجرة المسارات موصوفة في خمسة أماكن، و<code>provider_dashboard_provider.dart</code> 1,781 سطرًا لكل البوابة.</li>
+    <li><span class="chip med">متوسط</span> نحو 8,700 سطر عربي في الكود خارج مصدر النصوص (الحد يُخفض كلما نُقل شيء).</li>
+  </ul>
+</details>
+
+<details>
+  <summary><span class="num">٩</span> الواجهة وتجربة المستخدم والرحلات</summary>
+  <p>الحكم بالعين والتجربة يحتاج جوالًا حقيقيًا، والجوالان غير موصولين منذ 2026-11-25. ما ثبت: الرحلات السبع عشرة على التطبيق الحقيقي (ويندوز ضد خادم محلي)، وشاشة الدخول بصورها المعتمدة، والرئيسية المعتمدة. ما لم يثبت: الإشعارات عبر Firebase، والجوال الحقيقي، ولوحة الإدارة بالعين. العيوب المعروفة باقية لجولة الواجهة: «1 مليون» بجانب «600,000»، و«86/124»، وأسطر «·» المركبة يدويًا، وصيغ مذكرة في رسائل خطأ.</p>
+  <p><span class="chip done">تحقق</span> الرحلات السبع عشرة على هذا الفرع بعد كل الإصلاحات ناجحة كلها، ومعها العمل بلا اتصال واستئنافه، والمرور على كل المسارات، وحساب جديد من الصفر.</p>
+</details>
+
+<details>
+  <summary><span class="num">١٠</span> الوثائق</summary>
+  <ul>
+    <li><span class="chip done">أُصلح اليوم</span> دليل التشغيل من الصفر (<code>docs/SETUP.md</code>)، وقائمة الإعدادات الكاملة (<code>handover/ENVIRONMENT.md</code>)، والحسابات الناقصة (<code>handover/ACCOUNTS.md</code>)، وإحالات إلى قائمة تحقق محذوفة.</li>
+    <li><span class="chip high">عالٍ</span> <code>STATUS.md</code> طابور شخصي («ينتظر رشاد»)، وهو «المصدر الواحد»؛ يُعاد كتابته محايدًا عند التسليم.</li>
+    <li><span class="chip high">عالٍ</span> أرقام الأخطاء والقرارات في الكود (1,670 RA و691 Q) معرّفة في الأرشيف وحده، و13 قرارًا مذكورًا في الكود غير موجود في القرارات.</li>
+    <li><span class="chip med">متوسط</span> «الدستور المعماري» يقول 52 جدولًا و76 ترحيلًا (الصحيح 78 و154)، ووثائق كثيرة فيها سجلات تحقق يومية.</li>
+    <li><span class="chip med">متوسط</span> نحو 40 ملفًا تذكر نطاقك الشخصي، وعنوان خادمك الشخصي واسم المستخدم فيه مكتوبان في سكربت النشر.</li>
+  </ul>
+</details>
+
+<details>
+  <summary><span class="num">١١</span> حصر الوكلاء والأدوات الشخصية</summary>
+  <div class="tbl"><table>
+    <tr><th>الملف</th><th>ما هو</th><th>هل يعتمد عليه شيء</th><th>الحكم</th></tr>
+    <tr><td><code>~/.claude/agents/younes.md</code></td><td>الوكيل «يونس»</td><td>لا</td><td><span class="chip done">محذوف سابقًا</span></td></tr>
+    <tr><td><code>.superpowers/sdd/…/batch-7-report.md</code></td><td>تقرير وكيل فرعي</td><td>لا</td><td><span class="chip done">حُذف اليوم</span></td></tr>
+    <tr><td><code>docs/qa/mobile-test-baseline-linux.txt</code></td><td>قائمة فارغة</td><td>لا</td><td><span class="chip done">حُذف اليوم</span></td></tr>
+    <tr><td><code>AGENTS.md</code>، <code>CLAUDE.md</code></td><td>قواعد الوكيل</td><td>لا يقرؤها أي فحص</td><td><span class="chip todo">تُحوَّل إلى CONTRIBUTING.md عند التسليم</span></td></tr>
+    <tr><td><code>.claude/skills/aarast-screen</code></td><td>بطاقة مراجعة الشاشات</td><td>لا</td><td><span class="chip todo">تُدمج في DESIGN_SYSTEM.md عند التسليم</span></td></tr>
+    <tr><td>ملفات R5 وR8 في <code>docs/superpowers</code></td><td>مواصفات مراحل</td><td>نعم: فحوص R8 تثبّت بصمتها</td><td><span class="chip low">تبقى حتى تُتقاعد تلك الفحوص</span></td></tr>
+    <tr><td>فروع الوكلاء على GitHub (4)</td><td>جلسات قديمة</td><td>لا، كلها داخل main</td><td><span class="chip owner">تُحذف بكلمتك</span></td></tr>
+  </table></div>
+  <p class="note">ملاحظة: إضافة superpowers ما زالت تعمل في الجلسات مع أنها معطّلة للمشروع في <code>.claude/settings.json</code>، لأنها مفعّلة في إعداداتك العامة.</p>
+</details>
+
+<details>
+  <summary><span class="num">١٢</span> الأمان والخصوصية</summary>
+  <ul>
+    <li><span class="chip ok">سليم</span> لا سر في أي حفظ عبر تاريخ Git كله (1,793 حفظًا، أُعيد الفحص بلا قوائم الاستثناء)؛ الجلسات تُفحص مع كل طلب؛ رموز التحقق مجزّأة بـbcrypt بخمس محاولات؛ Google وApple يُتحقق منهما بالجمهور والمُصدِر؛ لا وصول عبر الخطط بمعرّف خاطئ.</li>
+    <li><span class="chip done">أُصلح اليوم</span> <span class="chip high">عالٍ</span> حذف الحساب يترك سجل مساهمات الخطة بعناوين المبالغ إلى الأبد (ترحيل جديد، ثبت على قاعدة حقيقية).</li>
+    <li><span class="chip done">أُصلح اليوم</span> <span class="chip high">عالٍ</span> غرباء يستهلكون رموز اليوم فيُقفل دخول المدير معهم.</li>
+    <li><span class="chip done">أُصلح اليوم</span> رقم صاحب الخطة يصل المزوّد بعد حذف حساب عضو؛ رقم الطرف لمن يرى المال فقط؛ صلاحية الضيوف تغيّر عنوان العرس.</li>
+    <li><span class="chip high">عالٍ</span> استهلاك حصة الرموز العامة ما زال ممكنًا من شبكات قليلة: علاجه قناة رسمية أو حد أكبر أو تحقق إضافي (قرارك).</li>
+    <li><span class="chip med">متوسط</span> شريك نُزّلت رتبته يبقى في غرف المحادثة الحية حتى ينقطع اتصاله (حتى 15 دقيقة).</li>
+    <li><span class="chip owner">قرار</span> إعادة تعيين كلمة مرور المدير ورمز دخوله على قناة واتساب نفسها: من يملك رقم المدير يملك اللوحة.</li>
+  </ul>
+</details>
+
+<details>
+  <summary><span class="num">١٣</span> الوظائف والمتطلبات الناقصة</summary>
+  <ul>
+    <li>تحليلات السوق المجهولة الهوية (الدراسة: مستقبلية).</li>
+    <li>دفتر الرفد (D66) والوضع الليلي (D6): للنسخة 1.1.</li>
+    <li>نصيب صاحب الخطة من اتفاق مشترك (Q-24): مكتوب ولم يُبنَ.</li>
+    <li>صفحة تراخيص الخطوط داخل التطبيق: الخطّان بترخيص OFL يشترط إرفاق نصه، ولا يُعرض.</li>
+    <li>إلغاء رفع الصورة: المهلة أُضيفت، وزر الإلغاء لا.</li>
+  </ul>
+</details>
+
+<details>
+  <summary><span class="num">١٤</span> الدين التقني وأسبابه الجذرية</summary>
+  <div class="tbl"><table>
+    <tr><th>الدين</th><th>السبب الجذري</th></tr>
+    <tr><td>مجلدات قديمة وخدمات ضخمة</td><td>الوكيل قرر ترك الخريطة وسمّاه «مسجلًا»، والفحوص لا تفرض حجم الملف ولا المكان</td></tr>
+    <tr><td>فحوص تثبّت بصمات الملفات</td><td>إثبات «لم يتغير شيء» بالبايت بدل السلوك؛ بقيت بعد إغلاق المراحل</td></tr>
+    <tr><td>أرقام مالية تُحسب في الجوال</td><td>حقول ناقصة في صورة المال التي يرسلها الخادم</td></tr>
+    <tr><td>مجموعات اختبار لا يشغّلها أحد</td><td>لا قاعدة تُلزم كل مجموعة بفحص (أُضيفت اليوم)</td></tr>
+    <tr><td>وثائق بسجلات وأرقام قديمة</td><td>الوكلاء كتبوا الأدلة في الوثائق بدل الفحوص</td></tr>
+    <tr><td>تشغيل يعتمد عليك شخصيًا</td><td>استضافة مؤقتة على حساباتك وجهازك صارت دائمة</td></tr>
+  </table></div>
+</details>
+
+<details>
+  <summary><span class="num">١٥</span> جاهزية التسليم والنشر</summary>
+  <h3>يمنع التسليم</h3>
+  <ul>
+    <li>سكربتات النشر والاستعادة تعمل على جهاز ويندوز واحد (مسار <code>aws.exe</code> ثابت، واسم خادم SSH شخصي).</li>
+    <li>نسخة Google Play تُبنى على جهاز واحد، ولا وظيفة CI تبنيها.</li>
+    <li>الحسابات (AWS، GitHub، Firebase) ومفتاح التوقيع غير منقولة، ولا نسخة احتياطية موثقة للمفتاح.</li>
+    <li>خريطة إعادة الهيكلة: تُكمل أو تُعتمد.</li>
+  </ul>
+  <h3>يمنع الإطلاق العام</h3>
+  <ul>
+    <li>رموز واتساب من خادم شخصي بقناة غير رسمية، بلا بديل (الدخول بالبريد يعمل حين يُضبط SMTP).</li>
+    <li>لا نطاق يملكه المشروع: التطبيق مربوط بعنوان IP بشهادة قصيرة، وروابط التطبيق مسجّلة لحزمة نسخة التجربة فقط.</li>
+    <li>Sentry غير مضبوط، والسجلات لا تُحفظ خارج الخادم.</li>
+    <li>تنبيهات الأعطال لم تُجرَّب، والاسترجاع الكامل ونقل الخادم لم يُجرَّبا.</li>
+    <li>لا تجربة على جوال حقيقي، ومنها وصول الإشعارات.</li>
+    <li>أوراق Google Play: نموذج سلامة البيانات قبل D139، وحساب تجربة للمراجع، والصور.</li>
+  </ul>
+  <h3>يمكن أن ينتظر</h3>
+  <ul><li>iOS، وتقاعد فحوص المراحل القديمة، وتقسيم الخدمات الكبيرة إن اعتُمد تركها مؤقتًا.</li></ul>
+</details>
+
+<details>
+  <summary><span class="num">١٦</span> سجل المخاطر</summary>
+  <div class="tbl"><table>
+    <tr><th>الخطر</th><th>الأثر</th><th>الاحتمال</th><th>العلاج</th></tr>
+    <tr><td>توقف OpenWA أو حظر الرقم</td><td>لا أحد يدخل</td><td>عالٍ</td><td>قناة Meta رسمية، والبريد بديلًا</td></tr>
+    <tr><td>ضياع جهازك أو حسابك</td><td>لا تحديث للتطبيق ولا استعادة للخادم</td><td>متوسط</td><td>نقل الحسابات وحفظ المفتاح في مكانين</td></tr>
+    <tr><td>تغيّر عنوان IP</td><td>كل التطبيقات المثبتة تتوقف</td><td>متوسط</td><td>نطاق قبل نشر Play</td></tr>
+    <tr><td>نمو المستخدمين</td><td>فحص التذكيرات يقفل القاعدة</td><td>منخفض الآن</td><td>فحص التذكيرات من الصفوف المستحقة وحدها</td></tr>
+    <tr><td>عطل غير مرئي</td><td>لا نعرف بالعطل</td><td>عالٍ</td><td>Sentry وسجلات خارج الخادم</td></tr>
+  </table></div>
+</details>
+
+<details>
+  <summary><span class="num">١٧</span> خطة المعالجة بالترتيب</summary>
+  <h3>ما يحتاجك أولًا</h3>
+  <ul>
+    <li>نشر <code>main</code>: «Release images» منه، ثم <code>pwsh -File D:\projects\aarast\deploy\aws\go-live.ps1 -Run &lt;رقم بناء الصور الجديد&gt;</code>. فيه ثلاثة ترحيلات جديدة: محو سجل الخطط الممحوّة (<code>20261129130000</code>) وفهرسان (<code>20261129140000</code> و<code>20261129150000</code>). ثم نسخة APK جديدة، لأن طابوري الجوال تغيّر مكانهما.</li>
+    <li>شراء نطاق، وحساب Google Play، وقناة رموز رسمية (Meta WhatsApp Cloud API) أو SMTP للبريد بديلًا.</li>
+    <li>حساب Sentry، وتأكيد اشتراك تنبيهات AWS.</li>
+    <li>وصل الجوالين لتجربة الإشعارات والتطبيق الحقيقي.</li>
+    <li>قرارات: خريطة إعادة الهيكلة، وQ-24، وحد الرموز العامة، واستعادة كلمة مرور المدير.</li>
+    <li>مصدر الصور الثلاث في شاشة البداية وحقوقها.</li>
+  </ul>
+  <h3>ما أكمله أنا بعدها في الكود</h3>
+  <ul>
+    <li><span class="chip done">تم</span> طابورا الرسائل والعروض في مخزن الجوال الآمن، وفهرس المشاركين، وحصة الرموز لا ترفض الدخول المتزامن، وفحص «ذكّرني» كل خمس دقائق من الصفوف المستحقة، والشريك المخفّض يخرج حيًّا من المحادثات، ونوع إشعار مجهول يُرد بـ400، وزرع العشرة المتوقع نجاتها.</li>
+    <li>زرع العشرين الباقية من الأخطاء الثلاثين، وعدّاد الرمز لمسارات المدير والدعوة وتغيير الرقم.</li>
+    <li>فحص التذكيرات كل ساعة من الصفوف المستحقة كما صار فحص الخمس دقائق.</li>
+    <li>مع جولة المال وأنت ترى الشاشات: صورة المال تحمل كل رقم يعرضه الجوال، وتوحيد قاعدتي مبلغ الموعد (واحدة تحسب كل موعد وحده، وأخرى تجعل المواعيد معًا لا تتجاوز الباقي؛ توحيدهما يغيّر أرقام شاشة الاتفاق).</li>
+    <li>البحث في لوحة الإدارة يبني قائمة معرفات بلا حد؛ لا يظهر بحجم اليوم.</li>
+    <li>إزالة نقاط الاتصال الميتة، وصفحة التراخيص.</li>
+    <li>عند التسليم: CONTRIBUTING.md محايد مكان قواعد الوكيل، وSTATUS محايد، ومعجم الأرقام.</li>
+  </ul>
+</details>
+
+<details>
+  <summary><span class="num">١٨</span> ما أُصلح اليوم (الحفظات)</summary>
+  <div class="tbl"><table>
+    <tr><th>الحفظ</th><th>ما يُصلحه</th></tr>
+    <tr><td><code>6ddc5fa58</code></td><td>سعر العرض عند الرفض لا يصل لمن لا يرى المال</td></tr>
+    <tr><td><code>e565fd2d2</code></td><td>التغيير العالق في «أُرسل» يُرسل</td></tr>
+    <tr><td><code>4fca1c205</code></td><td>مفتاح «إجبار التحديث» يصل للخادم؛ ملف الإعدادات كامل ومحروس؛ دليل التشغيل</td></tr>
+    <tr><td><code>0043ffd3a</code></td><td>سجل مساهمات الخطة يُمحى معها؛ إذن الرقم لا ينتقل</td></tr>
+    <tr><td><code>0d7826445</code></td><td>إعادة الحجز تعيد الاتفاق إلى المال</td></tr>
+    <tr><td><code>6b6da09d6</code></td><td>رقم الطرف لمن يدير المال</td></tr>
+    <tr><td><code>32707c9f8</code></td><td>«متاح منها» و«منها المهر» رقم واحد</td></tr>
+    <tr><td><code>c15095df4</code></td><td>ستة أعطال في الجوال</td></tr>
+    <tr><td><code>d433b4998</code></td><td>ضياع مفتاح القاعدة المشفرة لا يوقف التطبيق</td></tr>
+    <tr><td><code>f8c3155d8</code></td><td>حصة رموز المدير، والتسوية، وكلمات المساعد، ونافذة «قريبًا»، وعنوان العرس</td></tr>
+    <tr><td><code>4c402c0a6</code></td><td>خمس مجموعات اختبار تعمل في الفحص وCI؛ وثائق التسليم؛ حذف ملفات الوكلاء</td></tr>
+    <tr><th colspan="2">الجولة الثانية، بعد الدمج الأول في <code>main</code></th></tr>
+    <tr><td><code>f3de39a3d</code></td><td>الشريك المخفّض يخرج حيًّا من محادثات لم يعد يقرؤها؛ فهرس مشاركات الشخص؛ نوع إشعار مجهول يُرد بـ400</td></tr>
+    <tr><td><code>ae7815d4e</code></td><td>فحص «ذكّرني» كل خمس دقائق لا يقفل إلا خطط التذكيرات المستحقة، مع فهرس لوقت التذكير</td></tr>
+    <tr><td><code>f0fab894b</code></td><td>الرسائل والعروض المنتظرة في مخزن الجوال الآمن، وما بقي مكشوفًا من النسخة القديمة يُنقل ويُحذف</td></tr>
+    <tr><td><code>038424eae</code></td><td>الدخول المتزامن: 13 من 20 كانوا يُرفضون على قاعدة حقيقية، والآن لا أحد، والحدود باقية</td></tr>
+    <tr><td><code>3d109ffa5</code></td><td>الرمز الخاطئ يُحسب في أربعة مسارات على قاعدة حقيقية</td></tr>
+    <tr><td><code>cb11c1ac2</code> و<code>91390f802</code></td><td>اختبارات للأخطاء المزروعة السبعة التي كانت تمر؛ الرئيسية تخفي رقم الحكم بقاعدة تبويب المال</td></tr>
+    <tr><td><code>48701da0c</code></td><td>فحص سباق الدفع والإجمالي يقرأ القاعدة RA-BE-53 بدل أن يفشل حين يسبق التعديل</td></tr>
+  </table></div>
+</details>
+
+<details>
+  <summary><span class="num">١٩</span> شروط القبول النهائية</summary>
+  <ul>
+    <li><span class="chip done">تحقق</span> الفحص الكامل الصارم على ويندوز (<code>node scripts/gates.mjs --full --strict</code>): 35 ناجحًا من 35. وCI على الفرع (التشغيل 46275793487): الوظائف الثلاث عشرة كلها ناجحة.</li>
+    <li><span class="chip done">تحقق</span> الرحلات السبع عشرة على التطبيق الحقيقي (ويندوز ضد خادم محلي) ناجحة كلها على هذا الفرع، من <code>groom</code> حتى <code>fresh_groom</code>.</li>
+    <li><span class="chip done">تحقق</span> الجولة الثانية (حتى <code>48701da0c</code>، وهو الآن <code>main</code>): الفحص الكامل الصارم 35 من 35، وCI بالتشغيل 46303731389 ناجح بوظائفه الثلاث عشرة. ونجحت الرحلات بعد إصلاح الطابورين. <b>ملاحظة لم تُعرف علتها:</b> في التشغيل المتتالي علِق المرور على المسارات عند شاشة التقييمات (المسار 54) حتى انتهت المهلة. أُعيد وحده فمر بمساراته الثلاثة والستين في 4:27، ثم نجحت رحلتا العريس والعروسة بعد تغيير الرئيسية.</li>
+    <li>نشر الفرع، و<code>/ready</code> = 200 مع <code>openwa: up</code>.</li>
+    <li>تجربة على جوالين حقيقيين: الدخول، والإشعارات (التطبيق مغلق، وفي الليل، وقناة مقفلة)، وبلا اتصال ثم عودته.</li>
+    <li>قناة رموز رسمية، ونطاق، وSentry، واسترجاع مُجرَّب، قبل الإطلاق العام.</li>
+  </ul>
+</details>
+
+<p class="note">طريقة العمل: ثمانية وكلاء جدد فحصوا المعمارية والمال والأمان والاختبارات وكود الخادم وكود الجوال والوثائق والجاهزية، كلٌّ بالكود والمصادر وحدها. كل نتيجة أُصلحت تحققت منها بنفسي باختبار يفشل على الكود القديم أولًا. ما لم أتحقق منه بيدي مكتوب هنا على أنه نتيجة وكيل.</p>
+</main>

@@ -165,7 +165,9 @@ class LocalPushSystemNotifications implements PushSystemNotifications {
             channelId,
             _channelNames[channelId]!,
             icon: 'ic_stat_aarast',
-            color: const Color(0xFF4C7180),
+            // The app's burgundy (D180), as `notification_accent` in the
+            // Android colours.
+            color: const Color(0xFF800020),
             importance: Importance.high,
             priority: Priority.high,
             visibility: NotificationVisibility.private,

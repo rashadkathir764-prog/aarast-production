@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { AuthSessionScope, OtpPurpose } from '@prisma/client';
 import * as bcryptjs from 'bcryptjs';
 import { authService } from './support/owner-ports';
+import { resetOpenWaChannelHealth } from '../src/platform/otp-transport/openwa-channel-health';
 
 type StoredUser = ReturnType<typeof userFixture>;
 
@@ -583,7 +584,58 @@ test('one admin recovery challenge succeeds at most once under concurrency', asy
 test('a definitive transport failure is identical for admin and unknown phones', async () => {
   const originalFetch = globalThis.fetch;
   await withOtpEnv('openwa', async () => {
+    // A definitive rejection of the message (a 4xx that is not our
+    // credential, or OpenWA's explicit REJECTED).
+    for (const answer of [
+      () => new Response('', { status: 400 }),
+      () =>
+        new Response(JSON.stringify({ code: 'REJECTED' }), {
+          status: 503,
+          headers: { 'content-type': 'application/json' },
+        }),
+    ]) {
+      globalThis.fetch = async () => answer();
+      resetOpenWaChannelHealth();
+      const answers: unknown[] = [];
+      try {
+        for (const candidate of [userFixture(), null]) {
+          const harness = createHarness(candidate);
+          await assert.rejects(
+            () =>
+              harness.service.requestAdminPasswordReset({
+                phone: '777123456',
+              }),
+            (error: any) => {
+              answers.push(error.getResponse?.());
+              return (
+                error.getStatus?.() === 503 &&
+                error.getResponse?.().code === 'OTP_DELIVERY_UNAVAILABLE'
+              );
+            },
+          );
+          assert.equal(harness.resetChallenges.length, 0);
+          assert.equal(
+            harness.otps.filter((otp) => otp.consumedAt === null).length,
+            0,
+          );
+        }
+        assert.deepEqual(answers[0], answers[1]);
+      } finally {
+        globalThis.fetch = originalFetch;
+        resetOpenWaChannelHealth();
+      }
+    }
+  });
+});
+
+test('D160: a channel down on our side is identical for admin and unknown phones', async () => {
+  const originalFetch = globalThis.fetch;
+  await withOtpEnv('openwa', async () => {
+    // D160 step 2: OpenWA refusing our credential sent nothing; the answer
+    // says the channel is down, and it is the same for every number.
     globalThis.fetch = async () => new Response('', { status: 401 });
+    resetOpenWaChannelHealth();
+    const answers: unknown[] = [];
     try {
       for (const candidate of [userFixture(), null]) {
         const harness = createHarness(candidate);
@@ -592,9 +644,13 @@ test('a definitive transport failure is identical for admin and unknown phones',
             harness.service.requestAdminPasswordReset({
               phone: '777123456',
             }),
-          (error: any) =>
-            error.getStatus?.() === 503 &&
-            error.getResponse?.().code === 'OTP_DELIVERY_UNAVAILABLE',
+          (error: any) => {
+            answers.push(error.getResponse?.());
+            return (
+              error.getStatus?.() === 503 &&
+              error.getResponse?.().code === 'OTP_CHANNEL_UNAVAILABLE'
+            );
+          },
         );
         assert.equal(harness.resetChallenges.length, 0);
         assert.equal(
@@ -602,8 +658,10 @@ test('a definitive transport failure is identical for admin and unknown phones',
           0,
         );
       }
+      assert.deepEqual(answers[0], answers[1]);
     } finally {
       globalThis.fetch = originalFetch;
+      resetOpenWaChannelHealth();
     }
   });
 });

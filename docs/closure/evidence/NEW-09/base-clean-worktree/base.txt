@@ -1,0 +1,13 @@
+$ node scripts/docs-verify.mjs  (clean worktree at 05b3ca83c, BASE run, evidence/NEW-09/base-clean-worktree)
+OK — errors=0 warnings=9
+command: node scripts/docs-verify.mjs  -> exit=0
+
+$ cd backend && npx tsc --noEmit --pretty false --strict --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata --skipLibCheck --module commonjs --target ES2021 --moduleResolution node scripts/smoke/booking-smoke.ts  (clean worktree at 05b3ca83c)
+command: cd backend && npx tsc --noEmit --pretty false --strict --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata --skipLibCheck --module commonjs --target ES2021 --moduleResolution node scripts/smoke/booking-smoke.ts  -> exit=0
+
+$ cd backend && npx tsc -p tsconfig.json --noEmit --listFilesOnly | grep -c "scripts/smoke/" ; true  (clean worktree)
+command: cd backend && npx tsc -p tsconfig.json --noEmit --listFilesOnly | grep -c "scripts/smoke/" ; true  -> exit=0
+
+$ node scripts/check-mobile-boundaries.mjs --strict   (main checkout; mobile/ and scripts/ identical to 05b3ca83c)
+strict R9 mobile boundary check passed (legal=278)
+exit=0

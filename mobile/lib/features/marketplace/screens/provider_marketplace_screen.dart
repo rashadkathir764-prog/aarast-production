@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/l10n/aarast_text.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/root_tab_back_scope.dart';
 import '../../../core/utils/app_clock.dart';
@@ -25,6 +26,7 @@ import '../../onboarding/onboarding_api.dart'
 import '../../wedding_plans/wedding_plans_api.dart'
     show
         DashboardSummaryProvider,
+        PlanBookingsLookup,
         PlanReadBooking,
         PlanReadViewProvider,
         WeddingPlansProvider;
@@ -36,6 +38,7 @@ import '../models/provider_board.dart';
 import '../models/provider_portfolio.dart' show PublicPortfolioPhoto;
 import '../models/provider_shelves.dart' show ProviderShelf;
 import '../widgets/provider_board_view.dart';
+import '../widgets/provider_category_tiles.dart';
 import '../widgets/provider_hard_case_card.dart';
 import '../widgets/provider_prices.dart';
 import '../models/provider_budget_match_intent.dart';
@@ -360,7 +363,10 @@ class _ProviderMarketplaceScreenState extends State<ProviderMarketplaceScreen> {
                 ? aarastText.providersHeaderNothingAsked(gender)
                 : planMode
                 ? _boardStatus(board)
-                : aarastText.providersHeaderBrowse(gender),
+                : aarastText.providersHeaderBrowse(
+                    context.journeyProfile.wedding,
+                    gender,
+                  ),
             onStatusTap:
                 !quiet &&
                     planMode &&

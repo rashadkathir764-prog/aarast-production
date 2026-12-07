@@ -35,6 +35,9 @@ class SecureTokenVault implements TokenVault {
 
   final FlutterSecureStorage _storage;
 
+  /// RA-MO-97: «ابدأ من جديد» when the store cannot be read at start.
+  static Future<void> eraseAll() => _defaultStorage.deleteAll();
+
   @override
   Future<String?> read() async {
     try {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/l10n/aarast_text.dart';
@@ -8,6 +9,28 @@ import '../../../core/offline/side_outboxes.dart';
 import '../../../core/offline/sync_status.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/widgets/aarast_ui.dart';
+import '../../auth/auth_api.dart' show AuthController;
+
+/// g11 «الخروج»: out of this phone; changes not yet sent are named first,
+/// because signing out wipes them from this phone (C59). The one way out:
+/// «حسابي» and, for an account with no path, the door (NEW-957).
+Future<void> confirmSignOut(BuildContext context) async {
+  OfflineSyncService? sync;
+  try {
+    sync = context.read<OfflineSyncService>();
+  } on ProviderNotFoundException {
+    sync = null;
+  }
+  final signOut = await showJourneySheet<bool>(
+    context: context,
+    builder: (sheetContext) => LogoutSheet(
+      sync: sync,
+      hasPhone: context.read<AuthController>().user?.phone != null,
+    ),
+  );
+  if (!context.mounted || signOut != true) return;
+  await context.read<AuthController>().logout();
+}
 
 /// g11 «الخروج»: out of this phone, and «رجوع»; changes not yet sent are
 /// named first (C59). Pops true to sign out, or null for «رجوع». The

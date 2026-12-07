@@ -1,0 +1,4 @@
+- Models have their own folder (mobile/lib/features/finance/models); data/ holds the API clients and the local data sources.
+- Under screens/ only: guests_api.dart 4, finance_local_data_source.dart 4, provider_text_limits.dart 5, and one or two each of settings_api, marketplace_api, plan_assistant_api, cost_receipts_api and others.
+- guest_details_screen.dart:623 and :674 call the API from the screen: context.read<GuestsApi>() and replaceInvitationLink(guest.id), next to context.read<GuestsProvider>() at :624.
+Reading: a screen-to-data import is mostly a call to the network that skips the provider, where the offline contract (D85: OfflineReads/OfflineWrites, readCachedFirst) lives. Text limits are constants and can be allowed by name.

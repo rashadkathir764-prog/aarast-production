@@ -1,0 +1,18 @@
++ C=05b3ca83c
++ git grep -l B-43 05b3ca83c -- backend/src admin-web/src mobile/lib
++ wc -l
+33
++ git grep -l B-43 05b3ca83c -- backend admin-web mobile ':!backend/src' ':!admin-web/src' ':!mobile/lib'
++ wc -l
+23
++ git grep -n -B2 -A2 B-43 05b3ca83c -- backend/src admin-web/src mobile/lib
++ grep -i DECISIONS
+05b3ca83c:admin-web/src/features/providers/FeaturedPlacementsPage.tsx-3-// differences from the drawing (recorded in docs/project/DECISIONS.md with
++ git merge-base --is-ancestor 597e8564 05b3ca83c
++ echo '597e8564 ancestor of base: exit=0'
+597e8564 ancestor of base: exit=0
++ git show 597e8564:docs/superpowers/plans/2026-10-25-provider-backend-changes.md
++ grep -n ''
++ sed -n 487p
++ cut -c1-200
+487:- **B-43:** ايش تعطي «الاحترافية» زيادة على «المميزة»؟ في النسخة الأولى باقة مدفوعة وحدة «مميز» (D51)، لأن الإحصائ

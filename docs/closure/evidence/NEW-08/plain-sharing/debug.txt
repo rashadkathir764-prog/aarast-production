@@ -1,0 +1,2 @@
+superseded on 2026-11-30 by the t8-architecture re-verification: this file was left by an earlier run that stopped before writing its fragment, and its content is not relied on.
+The reason behind R7's exit 2 is in docs/closure/evidence/NEW-401/output.txt (ARCHITECTURE_DEBUG=1): 'R7 legacy root still exists: backend/src/sharing'.

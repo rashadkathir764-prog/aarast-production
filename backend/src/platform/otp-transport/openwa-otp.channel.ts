@@ -1,4 +1,5 @@
 import {
+  OtpDeliveryNotAttemptedError,
   OtpDeliveryResult,
   OtpDeliveryUncertainError,
   otpMinutesWords,
@@ -7,6 +8,7 @@ import {
 import { SIGN_IN_COPY } from '../../shared-kernel/copy/sign-in.ar';
 import { loadOpenWaOtpConfig, OpenWaOtpConfig } from './openwa-otp-config';
 import {
+  OpenWaTransientDeliveryNotAttemptedError,
   OpenWaTransientDeliveryUncertainError,
   sendOpenWaTransientText,
 } from './openwa-transient-text';
@@ -80,6 +82,9 @@ export class OpenWaOtpChannel {
     } catch (error) {
       if (error instanceof OpenWaTransientDeliveryUncertainError) {
         throw new OtpDeliveryUncertainError();
+      }
+      if (error instanceof OpenWaTransientDeliveryNotAttemptedError) {
+        throw new OtpDeliveryNotAttemptedError();
       }
       throw error;
     }

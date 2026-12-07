@@ -1,0 +1,32 @@
+# ARCH-12 read-only measurement, base 05b3ca83c, date 2026-11-30, repo /d/projects/aarast (git reads of 05b3ca83c only)
+
+$ git show 05b3ca83c:backend/architecture/ownership-registry.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('identity:',r.owners.identity.filter(m=>/Assistant/.test(m)).join(','),'| insights:',JSON.stringify(r.owners.insights))})"
+identity: AssistantUsageDay,AssistantAnswerReport | insights: []
+
+$ git ls-tree --name-only 05b3ca83c backend/src/dashboard/assistant/
+backend/src/dashboard/assistant/assistant-answer-id.ts
+backend/src/dashboard/assistant/assistant-config.ts
+backend/src/dashboard/assistant/assistant-model.client.ts
+backend/src/dashboard/assistant/assistant-pricing.ts
+backend/src/dashboard/assistant/assistant-runtime.ts
+backend/src/dashboard/assistant/assistant.controller.ts
+backend/src/dashboard/assistant/assistant.prompt.ts
+backend/src/dashboard/assistant/assistant.service.ts
+backend/src/dashboard/assistant/dto
+
+$ grep -n 'insights' docs/closure/sources/2026-08-04-modular-monolith-architecture-design.txt | head -3
+128:    ├── insights/            (owns no tables; read composition only)
+215:| insights | (none — read composition over ports only) |
+323:  - `FinancePort.getPlanMoneySummary(planId)` — for insights.
+
+$ git log --format='%h %ad %s' --date=short -S AssistantUsageDay -- backend/architecture/ownership-registry.json | tail -1
+ddfd58920 2026-10-16 feat(assistant): the planning assistant on the Claude API (V1 4.12, server)
+
+$ git log --format='%h %ad %s' --date=short -S AssistantAnswerReport -- backend/architecture/ownership-registry.json | tail -1
+44e6e345f 2026-11-07 feat(backend): an assistant answer can be reported to the team (RA-ST-04, D95)
+
+$ git show 05b3ca83c:docs/project/DECISIONS.md | grep -n 'AssistantAnswerReport' | cut -c1-12
+126:| D95 |
+
+$ git show 05b3ca83c:docs/project/DECISIONS.md | grep -c 'AssistantUsageDay'
+0

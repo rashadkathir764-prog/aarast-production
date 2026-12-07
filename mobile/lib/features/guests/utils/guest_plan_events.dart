@@ -230,7 +230,9 @@ InvitationOccasionText occasionText(
         ? event.placeLabel
         : (event.isMain ? fallbackPlace : null),
     address: event.address,
-    mapUrl: event.mapUrl,
+    // D181: the place picked on the map before a pasted link, as the server
+    // writes the text it sends.
+    mapUrl: event.guestMapLink,
   );
 }
 

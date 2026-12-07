@@ -92,6 +92,29 @@ exhaustion remains HTTP `429`, and an explicitly uncertain delivery keeps the
 issued code active and follows the separate `200` notice contract documented
 below.
 
+D160 step 2: when the WhatsApp channel is down on the server's side the
+answer is HTTP `503` with its own code, the same for every phone:
+
+```json
+{
+  "statusCode": 503,
+  "code": "OTP_CHANNEL_UNAVAILABLE",
+  "message": "لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. يمكن طلبه بعد قليل.",
+  "retryAfterSeconds": 30
+}
+```
+
+It is returned when the OpenWA circuit breaker is open (before any quota is
+spent or any code replaced; `retryAfterSeconds` is the rest of its cool-down)
+and when a send was certainly not attempted (the connection to OpenWA never
+opened, OpenWA answered `NOT_ATTEMPTED`, or it refused our credential with
+`401`/`403`); then the new code is withdrawn, the code it replaced holds again
+while it is unexpired and unused, and the quota is given back.
+`retryAfterSeconds` is absent in that second case. It is a separate code
+because `OTP_DELIVERY_UNAVAILABLE`'s words («خدمة إرسال رمز التحقق غير متاحة»)
+were wrong for an outage that is ours, not the number's; builds installed
+before it know no such code and show their generic error, which stays true.
+
 D112 (Q-14): a code-quota `429` says which limit was reached and how long is
 left: `{ statusCode: 429, code, message, retryAfterSeconds }`. `code` is one
 of `OTP_LIMIT_COOLDOWN` (a minute between two codes), `OTP_LIMIT_PHONE_HOUR`
@@ -373,6 +396,8 @@ Requires JWT. Returns the safe current user object without `passwordHash`.
 
 A definitive WhatsApp delivery failure returns the same
 `503`/`OTP_DELIVERY_UNAVAILABLE` contract for every phone and leaves no usable
+challenge; a channel down on the server's side (D160) returns the same
+`503`/`OTP_CHANNEL_UNAVAILABLE` for every phone, also with no usable
 challenge. This preserves honest transport feedback without disclosing
 administrator account existence through body or timing.
 
@@ -674,8 +699,14 @@ OpenWA delivery has an explicit acknowledgement contract. Success requires a
 acknowledgement. A send result or server-side `SENT` acknowledgement is not
 delivery success. HTTP `408`, `425`, and `499` remain transport-uncertain. A
 503 is definitive only when its safe body code is
-`NOT_ATTEMPTED` or `REJECTED`; those outcomes invalidate the newly created code
-and return the generic unavailable response. `DELIVERY_UNCERTAIN`, an unknown or
+`NOT_ATTEMPTED` or `REJECTED`. `REJECTED` (and any other 4xx except `401` and
+`403`) invalidates the newly created code and returns the generic
+`OTP_DELIVERY_UNAVAILABLE` response. `NOT_ATTEMPTED`, a refused credential
+(`401`/`403`) and a connection that never opened (refused, unresolved,
+unreachable, connect timeout) sent nothing (D160 step 2): the new code is
+withdrawn, the code it replaced holds again while unexpired and unused, the
+quota is given back, and the answer is `OTP_CHANNEL_UNAVAILABLE`.
+`DELIVERY_UNCERTAIN`, an unknown or
 malformed 5xx, a timeout/transport break, or a 2xx acknowledgement missing the
 required fields may occur after WhatsApp accepted the message. In those cases
 the code remains active and the request returns `200`, `delivery: "WHATSAPP"`,
@@ -745,6 +776,12 @@ and adds:
   contexts; both are `null` for owner and provider contexts. They bind a
   durable self-leave request to the membership the user actually chose to
   leave, so a delayed replay cannot remove a later re-invited membership.
+- `memberRole` (NEW-963, additive): the member's stored `SharedMember.role`
+  (`GROOM`, `BRIDE`, `FAMILY`, `VIEWER`, `EDITOR`, `FINANCE_MANAGER`,
+  `HELPER`, `CONTRIBUTOR`, `MANAGER`) for contributor contexts; `null` for
+  owner and provider contexts. The phone names the membership by it at every
+  entry; a client of an older server that sends no `memberRole` names it
+  from `permissions`.
 
 `permissions` remains for compatibility and route-specific client decisions.
 For an archived plan, readable historical permissions remain truthful while
@@ -770,6 +807,7 @@ Owner example:
   "providerId": null,
   "membershipId": null,
   "membershipAuthorityVersion": null,
+  "memberRole": null,
   "persona": "GROOM",
   "readerForm": "MASCULINE",
   "displayName": "خطة زفاف محمد",
@@ -806,6 +844,7 @@ Contributor example:
   "providerId": null,
   "membershipId": "member-clx456-user-7",
   "membershipAuthorityVersion": 7,
+  "memberRole": "HELPER",
   "persona": "BRIDE",
   "readerForm": "MASCULINE",
   "displayName": "خطة زفاف أحمد",
@@ -842,6 +881,7 @@ Provider example:
   "providerId": "7c5301cb-0194-4f44-bb62-18dc9025bb52",
   "membershipId": null,
   "membershipAuthorityVersion": null,
+  "memberRole": null,
   "persona": null,
   "readerForm": null,
   "displayName": "قاعة السعادة",
@@ -1017,8 +1057,10 @@ Protected routes:
 Onboarding completion creates real server-owned plan data, selected budget categories, and active-plan state for an authenticated user. Guest-first mobile drafts remain a mobile/local strategy until the user reaches an account gate.
 
 `POST /api/v1/onboarding/complete` and `POST /api/v1/onboarding/import-local`
-take an optional `mahr` (a06, B5): `{ total, settled?, remainingDueDate? }`
-(amounts as money strings or numbers, the day as `YYYY-MM-DD`). It is
+take an optional `mahr` (a06, B5): `{ total, settled?, remainingDueDate?,
+deferred?: { amount, dueDate? } }` (amounts as money strings or numbers, the
+day as `YYYY-MM-DD`; `deferred` is the مؤخّر part, D171, D174 B5, with the
+same rules as the mahr route below). It is
 recorded in the new plan's money in the same transaction, exactly as
 `POST /api/v1/wedding-plans/:planId/mahr` records it (below); a helper's plan answers
 `409 MAHR_NOT_FOR_PLAN`. Completing onboarding for a helper's plan never
@@ -1041,6 +1083,10 @@ The dashboard summary powers the mobile Home / Today Center. Existing count and 
 - `currency`: the WeddingPlan currency used by every money figure; clients must
   not hardcode YER.
 - `incompleteGuestsCount`: persisted guests missing basic planning contact/name fields.
+- `awaitingReplyGuests` (and `guestSummary.awaitingReply`): of `pendingGuests`,
+  those an invitation reached (a send marked sent that named an occasion, the
+  guest's `told`, D116). The others have no invitation yet («بلا دعوة»), so
+  the home says «لم يردّوا» of these only.
 - `quoteStatusBreakdown`: `pending`, `offered`, `accepted`, and `rejectedClosed` counts.
 - `acceptedProvidersCount`: stable alias for accepted/active `PlanProviderLink` count.
 - `financialWarnings`: simple computable warnings such as budget exceeded or a payment schedule due soon.
@@ -1163,6 +1209,8 @@ note, invitation link, offer or message can reach a reader through it):
     "confirmed": 86,
     "pending": 20,
     "declined": 18,
+    "unanswered": 14,
+    "notTold": 6,
     "items": [{ "id": "…", "name": "عبدالله الحمدي", "attendanceStatus": "CONFIRMED" }]
   },
   "bookings": {
@@ -1186,7 +1234,15 @@ note, invitation link, offer or message can reach a reader through it):
   shows) or `PERSON` (the name the owner typed); `null` when nobody is named.
   No user id is returned.
 - `guests`: every guest by name and reply (`attendanceStatus`), counted the
-  same way; never a phone.
+  same way; never a phone. `pending` counts every guest without a reply and
+  stays for the phones that read it. NEW-969 (D116) splits it the way the
+  owner's guests tab counts the wedding: `unanswered` were told of it by a
+  send the owner said was sent (of its current day, time and place or of an
+  older one) and did not answer, the owner's «لم يردّوا»; `notTold` were
+  never told of it, «بلا دعوة». `unanswered + notTold = pending`. Only
+  counts: which guest was told, and any send's text or link, stay with the
+  members who manage guests. A phone that finds neither field (an older
+  server, or its kept copy) says `pending` as before.
 - `bookings`: the plan's live bookings (`REQUESTED` or `CONFIRMED`) by day,
   whoever made them; no amount or offer (q16).
 
@@ -1536,6 +1592,7 @@ Protected routes:
 - `GET /api/v1/wedding-plans/:weddingPlanId/cost-payments`
 - `GET /api/v1/cost-payments/:id`
 - `POST /api/v1/cost-payments/:id/reverse`
+- `PATCH /api/v1/cost-payments/:id/same-money`
 
 Create request:
 
@@ -1563,6 +1620,25 @@ Payments are an append-only ledger. Reversal request:
 Reversal creates one immutable `REVERSAL` row and retains the original payment.
 Retries and concurrent submissions return the same single reversal rather than
 duplicating it. There is no payment DELETE route.
+
+**«نفس المال أم مال آخر؟» (D174-6, docs/project/money/MODEL.md R8, Q11 in
+D184).** The money summary lists in `duplicateSuspects` a payment someone
+else made for the owner (its agreement's payer is not his money, D59) that
+has the amount of family support or a gift he recorded as received within
+three days. The owner answers once:
+`PATCH /api/v1/cost-payments/:id/same-money` `{ "answer": "SAME" | "OTHER",
+"sourceId"?: string }`. `SAME` names the received `FAMILY_SUPPORT` or `GIFT`
+source of the same plan the payment was made from: the payment then counts
+as the owner's (it leaves «معك» and `costs.paidByOwner` holds it, not
+`paidByOthers`). `OTHER` names none. Either answer keeps the day it was
+given and the payment is not suspected again; the same answer again
+changes nothing, another replaces it. Answer: `{ paymentId, answer,
+viaOwnerSourceId, duplicateCheckedAt }`. Funding is the owner's private
+picture: anyone else gets `404`. `409 FINANCE_SAME_MONEY_OWNER_PAYMENT` for a
+payment of the owner's own money, a reversed one or a reversal; `400
+FINANCE_SAME_MONEY_SOURCE_REQUIRED` for `SAME` without a source; `400
+FINANCE_SAME_MONEY_SOURCE_KIND` for a source that is not received family
+support or a gift of the plan.
 
 ## Cost Receipts
 
@@ -1657,6 +1733,9 @@ The response is one nested contract with no legacy aliases:
   "currency": "YER",
   "budget": {
     "total": "1500000.00",
+    "includesMahr": false,
+    "prepBudget": "1500000.00",
+    "marriageBudget": "4500000.00",
     "allocated": "900000.00",
     "unallocated": "600000.00",
     "confirmedCost": "700000.00",
@@ -1672,6 +1751,7 @@ The response is one nested contract with no legacy aliases:
     "paid": "250000.00",
     "paidByOwner": "150000.00",
     "paidByOthers": "100000.00",
+    "paidOnCancelled": "0.00",
     "outstanding": "450000.00",
     "count": 3
   },
@@ -1705,6 +1785,90 @@ The response is one nested contract with no legacy aliases:
       "providerCategoryIds": ["provider_category_id"]
     }
   ],
+  "expected": {
+    "wedding": { "agreed": "700000.00", "estimateLeft": "200000.00", "expected": "900000.00", "unknownCount": 1 },
+    "mahr": { "agreed": "3000000.00", "estimateLeft": "0.00", "expected": "3000000.00", "unknownCount": 0 },
+    "total": "3900000.00",
+    "budgetLeft": "600000.00",
+    "prepLeft": "600000.00"
+  },
+  "outstanding": {
+    "total": "1450000.00",
+    "owner": "1350000.00",
+    "ownerMahr": "1000000.00",
+    "ownerByWedding": "850000.00",
+    "ownerAfterWedding": "500000.00",
+    "others": "100000.00"
+  },
+  "obligations": [
+    {
+      "kind": "DUE",
+      "id": "schedule_id",
+      "weddingCostId": "cost_id",
+      "budgetCategoryId": "category_id",
+      "fundingSourceId": null,
+      "title": "القاعة",
+      "note": null,
+      "amount": "100000.00",
+      "scheduledAmount": "100000.00",
+      "paidTowards": "0.00",
+      "dueDate": "2026-12-15T00:00:00.000Z",
+      "isOverdue": false,
+      "remindAt": null,
+      "rescheduledFrom": null,
+      "payer": "GROOM",
+      "payerName": null,
+      "ownerMoney": true,
+      "mahr": false,
+      "horizon": "BY_WEDDING"
+    },
+    {
+      "kind": "MAHR_DEFERRED",
+      "id": "mahr_cost_id-deferred",
+      "weddingCostId": "mahr_cost_id",
+      "budgetCategoryId": "mahr_category_id",
+      "fundingSourceId": null,
+      "title": "مؤخّر المهر",
+      "note": null,
+      "amount": "500000.00",
+      "scheduledAmount": "500000.00",
+      "paidTowards": "0.00",
+      "dueDate": null,
+      "isOverdue": false,
+      "remindAt": null,
+      "rescheduledFrom": null,
+      "payer": "GROOM",
+      "payerName": null,
+      "ownerMoney": true,
+      "mahr": true,
+      "horizon": "UNDATED_AFTER_WEDDING"
+    }
+  ],
+  "coverage": {
+    "verdict": "COVERED_IF_PLEDGES",
+    "cash": "600000.00",
+    "total": "1350000.00",
+    "undated": "250000.00",
+    "lastDate": "2027-01-10T00:00:00.000Z",
+    "hasLoan": false,
+    "withoutPledges": {
+      "firstShort": { "date": "2027-01-10T00:00:00.000Z", "amount": "250000.00", "title": "المهر", "id": "schedule_id_2", "kind": "MAHR" },
+      "deepest": null,
+      "end": "-250000.00"
+    },
+    "withPledges": { "firstShort": null, "deepest": null, "end": "50000.00" },
+    "afterWedding": { "firstShort": null, "deepest": null, "end": "50000.00" },
+    "shortfall": "250000.00",
+    "shortfallIfPledges": null,
+    "afterWeddingShortfall": null,
+    "endBeforeWedding": null,
+    "steps": [],
+    "pledgesCounted": [
+      { "id": "source_id", "sourceName": "الوالد", "amount": "300000.00", "expectedAt": "2026-12-20T00:00:00.000Z" }
+    ],
+    "pledgesIgnored": [],
+    "estimates": { "left": "200000.00", "shortfall": "450000.00", "endAfter": "-450000.00" }
+  },
   "warnings": [],
   "permissions": {
     "canViewMoney": true,
@@ -1716,8 +1880,30 @@ The response is one nested contract with no legacy aliases:
     "settled": "2000000.00",
     "remaining": "1000000.00",
     "nextDueAt": "2026-11-15T00:00:00.000Z",
-    "complete": false
+    "complete": false,
+    "deferred": { "amount": "500000.00", "dueDate": null }
   },
+  "funding": {
+    "total": "1150000.00",
+    "received": "850000.00",
+    "pledged": "300000.00",
+    "spent": "150000.00",
+    "availableCash": "600000.00",
+    "unrecordedSpend": "0.00",
+    "shortfall": "250000.00",
+    "loanDebt": "100000.00",
+    "loanUnplanned": [],
+    "loanTotal": "200000.00",
+    "loanRepaid": "100000.00",
+    "loanOutstanding": "100000.00",
+    "overdueLoanRepayments": 0,
+    "overduePledges": 0,
+    "nextLoanRepayment": null,
+    "sourcesCount": 3
+  },
+  "duplicateSuspects": [
+    { "sourceId": "source_id_2", "paymentId": "payment_id", "amount": "100000.00" }
+  ],
   "payers": [
     {
       "payer": "GROOM",
@@ -1773,7 +1959,12 @@ agreed and what is left (`outstanding`) count every payment, whoever made it.
 - `POST /api/v1/wedding-plans/:planId/mahr` (`money-summary.recordMahr`)
 
 a06 «اتفقتوا على المهر؟» for a plan that exists: `{ total, settled?,
-remainingDueDate? }`. Only the plan owner records it (a member, even with
+remainingDueDate?, deferred?: { amount, dueDate? } }`. `deferred` (D171,
+D174-2, MODEL R6) is the part agreed as مؤخّر with its one optional day; it
+is above zero and within what was not handed over (`400
+FINANCE_MAHR_DEFERRED_NOT_POSITIVE`, `400 FINANCE_MAHR_DEFERRED_EXCEEDS_REST`,
+the reason in Arabic), and `remainingDueDate` is then the day of the rest of
+the advance (`total − settled − deferred`). Only the plan owner records it (a member, even with
 money rights, gets `404`), once while it is recorded (`409
 MAHR_ALREADY_RECORDED`, then it is edited through the ordinary cost, payment,
 schedule or funding routes). D59: the groom's mahr is recorded while the MAHR
@@ -1789,7 +1980,10 @@ summary built in the same transaction.
   wedding budget (it never holds an allocation: `PATCH` with an allocation is
   `400 MAHR_OUTSIDE_BUDGET`, and the database refuses it too), with one
   agreement «المهر» with «أهل العروسة» (`payer: GROOM`), the handed-over part
-  as a payment and the rest as a payment schedule on its day. An item the
+  as a payment and the rest of the advance as a payment schedule on its day;
+  the deferred part is kept on that agreement (`mahrDeferredAmount`,
+  `mahrDeferredDueDate`): payments settle the advance first, and the dates
+  are the advance's. An item the
   plan already named «المهر» becomes that item with the agreements already in
   it (its allocation dropped; D59, no longer refused); when it holds a live
   agreement, that agreement is the mahr and no second one is added (RA-BE-18:
@@ -1799,7 +1993,8 @@ summary built in the same transaction.
   the MAHR item: `PATCH /api/v1/costs/:id` with such a `budgetCategoryId` is
   `409` (D59).
 - **Bride (RECEIVES):** funding sources `kind: "MAHR"`: «المهر من العريس»
-  `RECEIVED` and «باقي المهر» `PLEDGED` with `expectedAt` (the rest's day).
+  `RECEIVED` and «باقي المهر» `PLEDGED` with `expectedAt` (the rest's day),
+  and the deferred part «مؤخّر المهر» `PLEDGED` on its own day.
   Funding stays the owner's private picture (below). D59: only a bride's plan
   creates `MAHR` funding (`400` elsewhere), and a source never changes to or
   from `MAHR` (`409`).
@@ -1863,19 +2058,79 @@ below its scheduled repayments (`400`).
 Privacy: funding is the plan owner's private money picture. A member, even
 with money rights, gets an empty list from `GET` and `404` from every write.
 The owner's `money-summary` adds `funding` (`total`, `received`, `pledged`,
-`spent` = what the owner's own money paid (`costs.paidByOwner`, c05 «صرفت»),
-`availableCash` = received − spent, never below 0 («معك»: a payment someone
-else made for the owner never leaves the owner's hands, D59; an owner who
-paid more than he recorded as received holds nothing, RA-BE-17),
-`shortfall` = what is left to pay less what is in hand less what is promised
-(the same, while he holds money, as every agreement less what others paid
-for the owner less every source; null once covered; paid + in hand +
-promised + shortfall make up every agreement), loan totals,
-`overdueLoanRepayments`, `overduePledges` (promises past their day),
-`nextLoanRepayment`) and
-the warnings `FUNDING_SHORTFALL` and `LOAN_REPAYMENT_OVERDUE`; a member's
-summary has `funding: null`. Account erasure deletes the plan's funding
-sources and, by cascade, their repayments.
+`spent` = what the owner's own money paid, on agreements cancelled since too
+(`costs.paidByOwner` + `costs.paidOnCancelled`, «دفعت أنت», MODEL R1 V2-5),
+`availableCash` = received − spent − loanRepaid, never below 0 («معك»:
+a payment someone else made for the owner never leaves the owner's hands,
+D59, unless he answered «نفس المال», D174-6; an owner who paid more than he
+recorded as received holds nothing, RA-BE-17), `unrecordedSpend` = what it
+would be below 0 («سجّلت دفعات أكثر مما وصلك بـ», MODEL R1), `shortfall` =
+(contract 2, D174-3) `coverage.shortfall`: what the money in hand lacks by
+the wedding day, said with `SHORT` and `COVERED_IF_PLEDGES`, null otherwise
+(promised money is a condition, never in this figure), `loanDebt` = the
+received loans' planned repayments and what has no repayment plan yet
+(«سُلف تردّها», never added to what is on him), `loanUnplanned` = `[{
+sourceId, amount }]` per loan with no repayment plan («بلا مواعيد سداد», in
+no walk), loan totals, `overdueLoanRepayments`, `overduePledges` (promises
+past their day), `nextLoanRepayment`) and
+the warnings `FUNDING_SHORTFALL` (its amount `funding.shortfall`) and
+`LOAN_REPAYMENT_OVERDUE`; a member's summary has `funding: null`. Account
+erasure deletes the plan's funding sources and, by cascade, their repayments.
+
+**Contract 2: the money with two horizons (D174, docs/project/money/MODEL.md,
+BUILD_PLAN B2-B3).** The plan's wedding day (read from planning through
+`PlanReadPort`, `MoneyPictureQuery.weddingDate`) splits what is on the owner:
+
+- `obligations[].horizon`: `BY_WEDDING` (dated on or before the wedding day,
+  a late line counted today, or an agreement's undated rest),
+  `AFTER_WEDDING`, or `UNDATED_AFTER_WEDDING` (a debt after the wedding with
+  no day: the undated deferred mahr, a loan with no repayment plan; it enters
+  no walk). A new kind `MAHR_DEFERRED` is the mahr's deferred part (its id is
+  the agreement's with `-deferred`); payments settle the advance first.
+  Pending dates above what an agreement still owes come off the earliest
+  first (MODEL R2, L5), here and in the home's pending payments.
+- `outstanding.ownerByWedding` («عليك حتى العرس») and
+  `outstanding.ownerAfterWedding` («عليك بعد العرس»); `outstanding.owner`
+  stays «كل ما عليك».
+- `coverage.verdict` adds `NOTHING_DUE_BY_WEDDING` and follows MODEL R3's
+  order; `coverage` is present with `NOTHING_DUE` when nothing is on the
+  owner even before a source is recorded, and null with no source while
+  something is on him. `withoutPledges` and `withPledges` are the walk
+  through the wedding day (horizon A) without and with the promised money
+  that has a day to come; `afterWedding` goes on after it (horizon B). A
+  run's `firstShort` is «أول نقص»: its day (null: an undated rest, «قبل
+  العرس») and what the money lacks at the end of that day; each short names
+  its line's `kind`. New: `shortfall` (the money in hand's, as
+  `funding.shortfall`), `shortfallIfPledges` (with `SHORT`),
+  `afterWeddingShortfall` (the deepest point after the wedding when deeper
+  than before it, cumulative, with its day and line), `endBeforeWedding`
+  («يبقى معك بعد آخر دفعة قبل العرس», with `COVERED`), and
+  `estimates.shortfall` (Z: what the money in hand would lack by the wedding
+  if the wedding items' estimates left, `estimates.left`, were agreed;
+  `estimates.left` no longer holds the mahr's estimate). With no wedding day,
+  or one already passed, there is one horizon: every dated line is before it
+  (D186).
+- `budget.prepBudget` («ميزانية التجهيزات», never with the mahr; null while
+  the mahr inside the entered budget is not agreed, D170),
+  `budget.marriageBudget` («ميزانية الزواج»), `budget.unallocated` = the prep
+  budget less the allocations (null while it is unknown), `expected.prepLeft`
+  (the prep budget less the prep's expected cost; the `BUDGET_EXCEEDED`
+  warning reads it). `budget.remaining` and `expected.budgetLeft` stay for
+  apps before contract 2 and are deprecated.
+- `costs.paidOnCancelled`; `costs.paidByOwner` holds the payments answered
+  «نفس المال»; `costs.outstanding` is each agreement's rest, never below 0.
+- `duplicateSuspects`: `[{ sourceId, paymentId, amount }]` (owner only; see
+  «نفس المال أم مال آخر؟» under Cost Payments).
+- `mahr.deferred`: the groom's deferred part as agreed, `{ amount, dueDate }`,
+  or null.
+
+An app built before contract 2 reads `funding.shortfall` with its old
+meaning and drops the new verdict. **Owner deploy step:** once the app that
+sends `X-Aarast-Contract: 2` is in the store, set `MIN_CLIENT_CONTRACT=2` on
+the live server, so older apps are told to update (`426
+APP_UPDATE_REQUIRED`) instead of reading the new figures with the old words.
+The server's default stays 0 until then (`MONEY_HORIZONS_CLIENT_CONTRACT`,
+`backend/src/platform/http/client-contract.ts`).
 
 G40 (D57): every `categories[]` row carries `providerCategoryIds`, the active
 directory categories whose accepted offers are filed under that item, by the
@@ -1902,16 +2157,10 @@ Protected routes:
 - `PATCH /api/v1/tasks/:id/assign`
 - `PATCH /api/v1/tasks/:id`
 - `DELETE /api/v1/tasks/:id`
-- `POST /api/v1/wedding-plans/:weddingPlanId/tasks/shift-due-dates` `{ days }`
-  (V1 checklist 4.13, the plan's owner or partner, who see every task,
-  `-730..730`, not `0`): the wedding
-  moved, so the plan's `TODO`/`IN_PROGRESS` tasks with a due date move by
-  `days` (due date and reminder together, one statement); done, cancelled
-  and undated tasks keep theirs. Returns `{ shifted }`. The app offers it
-  right after the owner changes the wedding date; payment schedules and
-  bookings never move on their own. The move is relative, so the app sends
-  one `X-Client-Request-Id` for every try of one move, and a retry after a
-  lost answer is answered with the first answer (RA-BE-71).
+- There is no stand-alone route that shifts a plan's task dates (D148: the
+  former `POST .../tasks/shift-due-dates` was removed; it moved tasks private
+  to another account). A postponed wedding moves its open tasks inside
+  `PATCH /api/v1/wedding-plans/:id` with `moveOpenTasks: true`.
 
 Create request:
 
@@ -2003,6 +2252,16 @@ and must not be faked by clients.
 
 `responsiblePhone` is returned only to the plan owner or a member who can
 manage tasks. Read-only plan members receive `null` for that field.
+
+Every task response (list, detail, create, update, assign) carries `isMine`:
+`true` when the task is the reader's own — assigned to them, private
+to them, or one they created or completed as a plan member (the same
+`ContributionEvent` evidence that scopes a contributor's list). A partner reads
+every task of the plan, so the participant screens build «لي» from this field.
+The owner's own additions are not contribution events, so for the owner it is
+true only for tasks assigned or private to them; the owner's screens keep their
+own rule. The field is additive: an older app ignores it, so no
+`MIN_CLIENT_CONTRACT` change.
 
 ## Planning Assistant
 
@@ -2234,9 +2493,12 @@ through the same hardened OpenWA `send-transient-text` transport used by the
 temporary MVP OTP channel. The message is generic and contains only the private
 HTTPS invitation link; plan title, inviter identity, permissions, and phone are
 not included. The create response reports `delivery.status` as `DELIVERED` only
-after the device-delivery acknowledgement above. `DELIVERY_UNCERTAIN`, transport
-failures, and missing/unknown acknowledgements map to `UNCERTAIN`; explicit
-`NOT_ATTEMPTED`/`REJECTED` outcomes map to `UNAVAILABLE`. Neither outcome
+after the device-delivery acknowledgement above. `DELIVERY_UNCERTAIN`, a
+connection broken after it opened, and missing/unknown acknowledgements map to
+`UNCERTAIN`; explicit `NOT_ATTEMPTED`/`REJECTED` outcomes, a connection that
+never opened (refused, unresolved, unreachable), and an open OpenWA circuit
+breaker map to `UNAVAILABLE` (D160 step 2; when nothing was attempted the
+invite message's budget is given back). Neither outcome
 deletes the pending invite or falsely reports that WhatsApp succeeded.
 
 Invite messages leave from the number that sends the sign-in codes, so they
@@ -2497,9 +2759,9 @@ timeline; reading, changing, assigning or editing its checklist by id is
 /api/v1/tasks/:id` with `isPrivate: false` shares it; a shared task never
 becomes private (`400 TASK_PRIVACY_AT_CREATION_ONLY`). A private task is
 assigned only to its own account (`400 TASK_PRIVATE_ASSIGNMENT`), reminds
-only that account, and writes no contribution-history event. Moving the
-plan's task dates moves private tasks too, but `shifted` counts only the
-tasks the caller sees. `GET .../tasks/summary` gains `canKeepPrivateTask`.
+only that account, and writes no contribution-history event. A postponed
+wedding (`moveOpenTasks`) moves the plan's open task dates, private tasks
+included. `GET .../tasks/summary` gains `canKeepPrivateTask`.
 Deleting an account deletes its private costs (with their payments,
 schedules and receipts) and private tasks in other plans.
 
@@ -2863,6 +3125,10 @@ Every item also carries (2026-11-26):
 - `cardPhotoUrl`: his first approved portfolio photo outside the women's
   album, else his cover's 480px copy, else the cover; `null` with neither. A
   women's-album photo is never in the list.
+- `cardPhotoUrls` (D179-3, 2026-12-06): the card's photos for its dots and
+  swipe, his approved portfolio photos outside the women's album in their
+  order, at most five; with none, the one `cardPhotoUrl` gives; `[]` with
+  neither. Additive: an older app reads `cardPhotoUrl` alone.
 
 `GET /api/v1/providers/:id/reviews` (2026-11-26) takes `page` and `limit`
 (digits; `limit` 10 by default, at most 50). With either, it answers one page
@@ -3683,14 +3949,22 @@ member with `canEditPlan`, changes them on a plan that is not archived.
   `NASHMA`; a helper's plan both) and `AQD`, `LUNCH`, `DINNER` the plan has
   not added, then `CUSTOM`.
 - `PlanEvent`: `{ id, type, title, date: "YYYY-MM-DD"|null, timeSlot,
-  exactTime: "HH:mm"|null, placeLabel, responsibleName, note, isMain }`.
+  exactTime: "HH:mm"|null, placeLabel, mapUrl, address, latitude, longitude,
+  responsibleName, note, isMain, version }`. D116: `mapUrl` (a pasted https
+  link) and `address` are the occasion's own, for its guests. D181:
+  `latitude` and `longitude` are its place picked on the map, decimal degrees
+  as text (six decimals at most), both or neither; when they are there the
+  guests' text and page carry that place's link
+  (`https://www.google.com/maps/search/?api=1&query=<lat>,<lng>`) instead of
+  `mapUrl`, which is kept. Moving or removing the place raises `version`.
   `type` is one of `WEDDING SAMRA MAQEEL HAFLA NASHMA AQD LUNCH DINNER
   CUSTOM`; `timeSlot` one of `DUHA DHUHR AFTER_DHUHR AFTER_ASR
   AFTER_MAGHRIB AFTER_ISHA EXACT` (b13's times plus «الظهر», C8). The labels
   are the phone's (the bride's wedding is «الزفة»).
 - `POST /api/v1/wedding-plans/:weddingPlanId/events` `{ type, title?, date?,
-  timeSlot?, exactTime?, placeLabel? (120), responsibleName? (60), note?
-  (120) }` → `201 PlanEvent`. Every kind but `CUSTOM` is once per plan; the
+  timeSlot?, exactTime?, placeLabel? (120), mapUrl? (500), address? (160),
+  latitude?, longitude?, responsibleName? (60), note? (120) }` →
+  `201 PlanEvent`. Every kind but `CUSTOM` is once per plan; the
   wedding's first details are saved by posting `WEDDING` once.
 - `PATCH /api/v1/wedding-plans/:weddingPlanId/events/:eventId` (the same
   fields) → `PlanEvent`. An absent field keeps its value, `null` clears it;
@@ -3701,7 +3975,9 @@ member with `canEditPlan`, changes them on a plan that is not archived.
   `409 EVENT_LIMIT_REACHED` (30 events), `400 EVENT_CUSTOM_TITLE_REQUIRED`,
   `400 EVENT_WEDDING_DATE_IS_PLAN_DATE` (its day moves with «أجّل العرس»),
   `400 EVENT_EXACT_TIME_REQUIRED`, `400 EVENT_EXACT_TIME_INVALID`,
-  `400 EVENT_DATE_INVALID`, `409 PLAN_ARCHIVED_READ_ONLY`, `404` for a
+  `400 EVENT_DATE_INVALID`, `400 EVENT_MAP_URL_INVALID`, `400
+  EVENT_PIN_INVALID` (one coordinate without the other, past ±90 / ±180, or
+  not a decimal), `409 PLAN_ARCHIVED_READ_ONLY`, `404` for a
   reader who may not edit or a stranger.
 
 ## Provider Portfolio («معرض الشغل», B-16, D62)
@@ -3809,6 +4085,24 @@ approved photos; the women's album «حفلات النساء» is read by a brid
   «ما وافقنا على تعديل ملفك · تعديل … ما نزل، وملفك باقي مثل ما كان. السبب:
   …». Audited with the reason and the state before and after (codes and
   ids only, never the typed name).
+- `PATCH /admin/providers/:id/category` (`PROVIDERS_WRITE`, D157) `{
+  categoryId, reason }`: the team moves an approved provider to another
+  category. `reason` is at least 10 characters once trimmed and at most
+  2000, counted as the reader sees them (`400
+  PROVIDER_CATEGORY_REASON_REQUIRED` when shorter). Only `ACTIVE` or
+  `SUSPENDED` (`409 PROVIDER_CATEGORY_NOT_APPROVED` for an application or a
+  refused one); the same category is `409 PROVIDER_CATEGORY_UNCHANGED`; a
+  category that is not there or not active `422
+  PROVIDER_CATEGORY_UNAVAILABLE`; a `PENDING` profile change that asks for
+  a category is decided first (`409 PROVIDER_CATEGORY_CHANGE_PENDING`); an
+  administrator's own listing is `400 PROVIDER_OWN_LISTING`. Writes
+  `primaryCategoryId` only, as an approved request does: his services stay
+  in their categories. The provider with an account is told
+  (`PROVIDER_PROFILE_CHANGE_REVIEWED`, opens his profile: «غيّرنا فئة
+  نشاطك», naming the new category; the reason stays in the audit log).
+  Returns the provider
+  as `GET /admin/providers/:id`. Audited with the reason and `{ categoryId
+  }` before and after.
 
 ## Quote Conversations And Media
 
@@ -4063,6 +4357,8 @@ returns the admin refresh token.
 - `PATCH /admin/providers/:id/activate`
 - `PATCH /admin/providers/:id/verify`
 - `PATCH /admin/providers/:id/unverify`
+- `PATCH /admin/providers/:id/category` (D157; see Provider profile changes
+  after approval)
 - `GET /admin/providers`
 - `GET /admin/providers/:id`
 - `GET /admin/services`
@@ -4311,6 +4607,7 @@ configuration, and smoke checks.
 | GET | `/admin/providers/:id` | `admin.getProvider` | 🔒 |
 | PATCH | `/admin/providers/:id/activate` | `admin.activateProvider` | 🔒 |
 | PATCH | `/admin/providers/:id/approve` | `admin.approveProvider` | 🔒 |
+| PATCH | `/admin/providers/:id/category` | `admin.changeProviderCategory` | 🔒 |
 | POST | `/admin/providers/:id/featured-periods` | `admin.grantFeaturedPeriod` | 🔒 |
 | PATCH | `/admin/providers/:id/reject` | `admin.rejectProvider` | 🔒 |
 | PATCH | `/admin/providers/:id/request-changes` | `admin.requestProviderChanges` | 🔒 |
@@ -4405,6 +4702,7 @@ configuration, and smoke checks.
 | GET | `/api/v1/conversations/:id/timeline` | `conversations.timeline` | 🔒 |
 | GET | `/api/v1/cost-payments/:id` | `wedding-costs.get` | 🔒 |
 | POST | `/api/v1/cost-payments/:id/reverse` | `wedding-costs.reverse` | 🔒 |
+| PATCH | `/api/v1/cost-payments/:id/same-money` | `wedding-costs.answerSameMoney` | 🔒 |
 | GET | `/api/v1/costs/:costId/receipts` | `cost-receipts.list` | 🔒 |
 | POST | `/api/v1/costs/:costId/receipts` | `cost-receipts.add` | 🔒 |
 | DELETE | `/api/v1/costs/:costId/receipts/:receiptId` | `cost-receipts.remove` | 🔒 |
@@ -4488,6 +4786,12 @@ configuration, and smoke checks.
 | POST | `/api/v1/provider/me/bookings/:id/not-happened` | `bookings.notHappened` | 🔒 |
 | GET | `/api/v1/provider/me/claim` | `provider-dashboard.getClaim` | 🔒 |
 | GET | `/api/v1/provider/me/ledger` | `bookings.ledger` | 🔒 |
+| GET | `/api/v1/provider/me/own-bookings` | `bookings.listOwnBookings` | 🔒 |
+| POST | `/api/v1/provider/me/own-bookings` | `bookings.createOwnBooking` | 🔒 |
+| PATCH | `/api/v1/provider/me/own-bookings/:id` | `bookings.updateOwnBooking` | 🔒 |
+| POST | `/api/v1/provider/me/own-bookings/:id/cancel` | `bookings.cancelOwnBooking` | 🔒 |
+| POST | `/api/v1/provider/me/own-bookings/:id/payments` | `bookings.addOwnPayment` | 🔒 |
+| DELETE | `/api/v1/provider/me/own-bookings/:id/payments/:paymentId` | `bookings.deleteOwnPayment` | 🔒 |
 | GET | `/api/v1/provider/me/packages` | `provider-dashboard.findPackages` | 🔒 |
 | POST | `/api/v1/provider/me/packages` | `provider-dashboard.createPackage` | 🔒 |
 | DELETE | `/api/v1/provider/me/packages/:id` | `provider-dashboard.deactivatePackage` | 🔒 |
@@ -4503,6 +4807,8 @@ configuration, and smoke checks.
 | GET | `/api/v1/provider/me/quote-requests/:id` | `provider-dashboard.findQuoteRequest` | 🔒 |
 | POST | `/api/v1/provider/me/quote-requests/:id/offers` | `provider-dashboard.createQuoteOffer` | 🔒 |
 | PATCH | `/api/v1/provider/me/quote-requests/:id/status` | `provider-dashboard.updateQuoteRequestStatus` | 🔒 |
+| GET | `/api/v1/provider/me/receipt-profile` | `bookings.readReceiptProfile` | 🔒 |
+| PUT | `/api/v1/provider/me/receipt-profile` | `bookings.writeReceiptProfile` | 🔒 |
 | GET | `/api/v1/provider/me/reviews` | `provider-dashboard.findReviews` | 🔒 |
 | POST | `/api/v1/provider/me/reviews/:id/reply` | `provider-dashboard.replyToReview` | 🔒 |
 | GET | `/api/v1/provider/me/services` | `provider-dashboard.findServices` | 🔒 |
@@ -4616,7 +4922,6 @@ configuration, and smoke checks.
 | POST | `/api/v1/wedding-plans/:weddingPlanId/quote-requests` | `marketplace.createQuoteRequest` | 🔒 |
 | GET | `/api/v1/wedding-plans/:weddingPlanId/tasks` | `tasks.findForPlan` | 🔒 |
 | POST | `/api/v1/wedding-plans/:weddingPlanId/tasks` | `tasks.create` | 🔒 |
-| POST | `/api/v1/wedding-plans/:weddingPlanId/tasks/shift-due-dates` | `tasks.shiftDueDates` | 🔒 |
 | GET | `/api/v1/wedding-plans/:weddingPlanId/tasks/summary` | `tasks.summary` | 🔒 |
 | GET | `/api/v1/wedding-plans/:weddingPlanId/timeline` | `timeline.getForPlan` | 🔒 |
 | GET | `/api/v1/wedding-plans/active` | `wedding-plans.findActive` | 🔒 |

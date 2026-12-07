@@ -1,0 +1,13 @@
+diff --git a/deploy/public-site/rsvp.js b/deploy/public-site/rsvp.js
+index 58bddd595..5053946ad 100644
+--- a/deploy/public-site/rsvp.js
++++ b/deploy/public-site/rsvp.js
+@@ -543,7 +543,7 @@
+       if (response.status === 409 && (await refusalCode(response)) === "RSVP_EVENT_NOT_INVITED") {
+         return load(INVITATION_CHANGED);
+       }
+-      if (response.status === 429) throw new Error("rate");
++      if (response.status === 0) throw new Error("rate");
+       if (!response.ok) throw new Error(String(response.status));
+       render(await response.json());
+     } catch (error) {

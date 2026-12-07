@@ -1,0 +1,73 @@
++ C=05b3ca83c
++ grep -n -A6 '^### REQ-0048' docs/closure/requirements/owner.md
+496:### REQ-0048: نموذج البيع في النسخة الأولى
+497-- الجزء: رؤية المنتج ونطاقه
+498-- المتطلب: نموذج البيع في النسخة الأولى هو الباقات والظهور المميز وحدهما، بتفعيل يدوي من الإدارة؛ وكتالوج المحلات، وجدول ليلة العرس المباشر، والموظفون، وترويج الليالي الفارغة، والرسائل الصوتية بعد النسخة الأولى.
+499-- التاريخ: 2026-10-24 (الرسائل: 4)
+500-- المصدر: رسائل المالك 1eed7b43-65efe218، 802847e0-cd4f814d، 802847e0-0e1339f7، 802847e0-ffc55f2b
+501-- حالة المتطلب: قائم
+502-- القرار: D51، D96، D42؛ الباقات بلا قرار
++ git show 05b3ca83c:docs/project/PROVIDER_JOURNEY.md
++ grep -n ''
++ sed -n 329p
+329:7. **الباقات والظهور المميز في النسخة الأولى** (قرار رشاد 2026-10-22): مجاني ومميز واحترافي، والمزود يدفع لصاحب المشروع برا التطبيق، والأدمن يفعّل الباقة يدويًا (شاشة الأدمن `a17_plans`). التطبيق ما يستلم ولا يحوّل فلوس، والعرسان يشوفون «مميز» بوضوح.
++ git show 05b3ca83c:admin-web/src/features/providers/FeaturedPlacementsPage.tsx
++ grep -n ''
++ sed -n '1,10p;159,160p'
+1:// a17 «الباقات والظهور المميز»: the provider pays outside the app and an
+2:// administrator records the days of his featured placement here. The
+3:// differences from the drawing (recorded in docs/project/DECISIONS.md with
+4:// B-43): one paid plan, «مميز», since nothing in the app would make «احترافي» differ;
+5:// the «الدفع» column is the administrator's note on how he paid (no amount,
+6:// no «ينتظر الدفع»: a placement exists only once it is recorded); «خلص ·
+7:// ذكّره» is «خلص» because the hourly job tells the provider at the end; and
+8:// the form, «وقّفه», «ألغه» and «جدّد» are not drawn. The table lists the
+9:// running and booked placements, the finished ones behind «اللي خلصت»; a
+10:// running one on a provider customers cannot find reads «مو ظاهر للعرسان».
+159:        title="الباقات والظهور المميز"
+160:        sub="المزوّد يدفع لكم خارج التطبيق، وأنتم تفعّلون الباقة من هنا"
++ git show 05b3ca83c:admin-web/src/layout/adminNavigation.ts
++ grep -n ''
++ sed -n 167p
+167:        label: 'الباقات والظهور المميز',
++ git show 05b3ca83c:backend/prisma/schema/marketplace.prisma
++ grep -n ''
++ sed -n '212,222p;570,577p'
+212:model ProviderPackage {
+213:  id          String           @id @default(uuid())
+214:  providerId  String
+215:  serviceId   String?
+216:  title       String
+217:  description String?          @db.Text
+218:  price       Decimal?         @db.Decimal(14, 2)
+219:  currency    String           @default("YER")
+220:  items       Json?
+221:  isActive    Boolean          @default(true)
+222:  createdAt   DateTime         @default(now())
+570:model ProviderFeaturedPeriod {
+571:  id             String    @id @default(uuid())
+572:  providerId     String
+573:  startsAt       DateTime
+574:  endsAt         DateTime
+575:  note           String?   @db.Text
+576:  grantedById    String
+577:  createdAt      DateTime  @default(now())
++ git grep -n '^| D51 \|^| D96 \|^| D42 ' 05b3ca83c -- docs/project/DECISIONS.md
+05b3ca83c:docs/project/DECISIONS.md:23:| D51 | الظهور المميز يُدفع خارج التطبيق وتفعّله الإدارة يدويًا، وعند العرسان يظهر أنه مدفوع |
+05b3ca83c:docs/project/DECISIONS.md:125:| D96 | الظهور المميز لا يُعرض للبيع داخل التطبيق (RA-ST-06، سياسة الدفع في Play، القسم 4: لا يقود التطبيق المستخدم إلى طريقة دفع غير فوترة Google Play). سطر «ظهور عادي · تبي تطلع أول؟ كلّم فريق اعّرست» وصف «الظهور المميز» الذي يفتح الدعم حُذفا؛ الصف يظهر للمزود فقط وظهوره مسجّل (جارٍ أو قادم) معلومةً بلا إجراء. البيع نفسه يبقى بيد الفريق مباشرة مع المزود خارج التطبيق (D51 كما هو)، والعرسان يرون «مميز» وتفسيره «دفع عشان يطلع أول». إقرار الإعلانات في Play «لا»: لا شبكة إعلانات، والظهور المدفوع مستثنى من تعريف Google، ونص المتجر يقول ذلك بدل «لا نعرض إعلانات» وحدها. بتوصية Claude في جولة الإغلاق (2026-11-07) |
+05b3ca83c:docs/project/DECISIONS.md:144:| D42 | كتالوج المحلات بعد الإصدار الأول |
++ git grep -n B-43 05b3ca83c -- docs/project/DECISIONS.md
++ echo exit=1
+exit=1
++ git grep -n B-43 05b3ca83c -- docs/backend
+05b3ca83c:docs/backend/API_CONTRACT.md:3257:Featured placement (B-43, D41, D51, D54): the provider pays the owner outside the
+05b3ca83c:docs/backend/API_CONTRACT.md:4057:  `POST /admin/featured-periods/:id/end` (featured placement, B-43; see
+05b3ca83c:docs/backend/DATABASE.md:28:| Provider | Represents a vendor or business that offers wedding-related services. It has no featured flag: «مميز» is a `ProviderFeaturedPeriod` covering now (B-43; migration `20261025220000_add_provider_featured_periods` dropped `Provider.isFeatured`, which no back-office path ever wrote). RA-BE-178: when its owner's account is erased the row stays (`erasedAt`, migration `20261125060000_erasure_keeps_others_records`), named «مزود محذوف» and emptied of its contact, pictures, services, packages, works, reviews and days, so its customers keep their conversations (closed), requests, offers, bookings and the agreements made from them; open requests expire, pending offers are withdrawn, unconfirmed bookings expire, and the back office no longer lists or acts on it. |
+05b3ca83c:docs/backend/DATABASE.md:47:| ProviderFeaturedPeriod | A featured placement the back office recorded by hand after the provider paid outside the app (B-43, D41, D51): `providerId` (cascades with the provider), `startsAt`, `endsAt` (the start of the day after the last day covered, Sana'a time; a CHECK keeps `endsAt > startsAt`), the administrator's `note` (how he paid; no amount, no payment status), `grantedById` and `createdAt`, `endedAt`/`endedById`/`endNote` when an administrator stopped it early or cancelled it before its start, and `startNoticeAt`/`endingNoticeAt`/`endNoticeAt` so the hourly job tells the provider once that a booked placement started, that it ends within the week and that it ended (D54; `startNoticeAt` is set at the grant when it starts at once). Featured = a row with `startsAt <= now < endsAt` and no `endedAt` on a provider the placement rule holds for (listed: `ACTIVE` with an active service, and claimed), read at request time. One provider's rows that nobody ended never overlap: checked under the provider's row lock, and enforced by the exclusion constraint `ProviderFeaturedPeriod_no_overlap` (`EXCLUDE USING gist ("providerId" WITH =, tsrange("startsAt", "endsAt") WITH &&) WHERE ("endedAt" IS NULL)`, extension `btree_gist`, migration `20261026000000_featured_placement_review_fixes`; Prisma does not model it). `grantedById` and `endedById` are plain ids. |
++ git grep -n $'\330\247\330\255\330\252\330\261\330\247\331\201\331\212' 05b3ca83c -- backend/src mobile/lib admin-web/src
+05b3ca83c:admin-web/src/features/providers/FeaturedPlacementsPage.test.tsx:122:  it('draws the counts, the placements and the note as a17, with no money and no «احترافي»', async () => {
+05b3ca83c:admin-web/src/features/providers/FeaturedPlacementsPage.test.tsx:139:    expect(screen.queryByText('احترافي')).not.toBeInTheDocument();
+05b3ca83c:admin-web/src/features/providers/FeaturedPlacementsPage.tsx:4:// B-43): one paid plan, «مميز», since nothing in the app would make «احترافي» differ;
++ git grep -n -i $'\330\250\330\247\331\202\330\251\\|\330\250\330\247\331\202\330\247\330\252' 05b3ca83c -- docs/project/DECISIONS.md
++ echo exit=1
+exit=1

@@ -1,0 +1,659 @@
+base=a78ce3125 (= d2b49872e^) tests-from=d2b49872e
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/admin-own-listing.test.ts test/notification-mutation-atomicity.test.ts test/notification-contributor-scope.test.ts test/task-links.test.ts test/financial-integrity.test.ts test/erasure-ports.test.ts test/featured-placement.test.ts test/insights-owner-ports.test.ts
+✖ RA-BE-101: a team member does not decide on his own business's photos (4.6924ms)
+✖ RA-BE-101: every review moderation asks whose listing it is first (2.3887ms)
+✔ planning locks the owned plans first and deletes them last (2.0145ms)
+✔ marketplace lists, locks and deletes its rows in the account scope (0.6874ms)
+✖ RA-BE-26: marketplace marks and clears the listings of an owner waiting out the deletion (0.3302ms)
+✔ messaging locks the owned conversations, lists their attachments, deletes them and erases a retained identity (6.8372ms)
+✔ notifications lists the owned notifications, deletes them, and owns the preference row (0.395ms)
+✔ collaboration closes tenures, marks scopes deleted, removes members then invites, and detaches a retained identity (0.2937ms)
+✔ finance locks the plan costs in the money mutation order and purges the ledger payments-first (0.3583ms)
+✔ tasks and guests delete the plan rows (groups after guests) and tasks unassign a retained identity (0.1983ms)
+✔ platform purges outbox events by aggregate and owns the idempotency key statements (0.4659ms)
+✔ placements are bought by Yemen calendar days (1.787ms)
+✔ a period is active, booked, over or ended by an administrator (0.3181ms)
+✔ the customers' list puts the featured first and cuts pages across both groups (1.6868ms)
+✔ only an administrator who may still write providers records a placement (1.8495ms)
+✔ a placement needs a claimed, active provider, starts now or later and covers a year at most (2.7151ms)
+✔ the database refusing an overlap reads as the same 409 (0.7025ms)
+✔ a recorded placement keeps who and the note, no amount, and tells the provider (0.9984ms)
+✔ a17 says «مو ظاهر للعرسان» instead of «شغّال» when the rule does not hold (0.531ms)
+✔ a run of back-to-back renewals ends where its last period ends (0.436ms)
+✔ the hourly job tells a booked start once, warns only a run longer than a week, and stays silent inside a run (5.0961ms)
+✔ the provider reads where his run of renewals really ends (0.7059ms)
+✔ a17's counts follow the placement rule in a fixed number of reads (0.5641ms)
+✔ the list never badges a row of the regular group (an unclaimed listing with a period) (0.4104ms)
+✔ what the hourly job says is true for where the provider stands (0.2429ms)
+✔ an administrator stops an active placement or cancels a booked one; one that is over stays over (0.8605ms)
+✔ money validation accepts bounded amounts and rejects unsafe values (2.1649ms)
+✔ money-budget rejects ambiguous categories and impossible allocations before writing (1.1939ms)
+✔ money budget accepts an empty category list but still protects categories used by costs (3.9666ms)
+✔ money budget delegates the Planning write through the same serializable transaction (0.4986ms)
+✔ strict finance dates reject impossible and ambiguous calendar input (0.4767ms)
+✔ quote service categories match budget categories logically and preserve the canonical fallback (0.9013ms)
+✔ an accepted quote offer cannot be linked to a second cost (0.4202ms)
+✖ a direct payment ignores reminder totals and cancels pending reminders when it settles the cost (7.5074ms)
+✔ each payment reminder is bounded by the current remaining cost without reserving other reminders (1.5914ms)
+✔ money summary uses cost totals and the net append-only ledger exactly once (1.2514ms)
+✔ payment schedule warnings expose counts without adding overlapping reminder amounts (1.0343ms)
+✔ money access remains fail-closed when the plan is not visible (0.3602ms)
+✔ money summary fails closed if the plan disappears before its snapshot is read (0.2074ms)
+✔ money-budget returns the summary committed by its own transaction without a second read (0.1644ms)
+✔ finance serves a plan's money picture and pending schedules, narrowed to a contributor's costs (2.6083ms)
+✔ tasks serves the upcoming tasks, the plan dashboard counters and the dated open tasks in the reader's scope (0.5798ms)
+✔ guests serves the plan dashboard counters, narrowed to a contributor's guests (0.235ms)
+✖ marketplace serves the home counters, the active plan provider links and the plan quote counters (4.3343ms)
+✔ collaboration counts a plan's members and live invitations in the reader's scope (0.3105ms)
+✔ notifications serves the plan dashboard preview under the reader's visibility (1.4472ms)
+✔ finance answers whether a venue agreement is recorded, narrowed to a contributor's costs (0.661ms)
+✔ marketplace lists the categories of a plan's confirmed bookings, once each (0.2473ms)
+✔ direct task notification reads reject a stale row outside the contributor live scope (3.0231ms)
+✔ direct payment notification reads reject a schedule whose cost is outside contributor scope (0.4953ms)
+✔ direct reads accept qualifying contributions from a previous tenure when membership and permission are current (0.6829ms)
+✔ direct notification mutations reject stale task rows before writing (0.4889ms)
+✔ list visibility carries live task and qualifying cost scope into the database predicate (2.1069ms)
+✔ scheduled reminders target only each contributor's current task or qualifying cost (5.3489ms)
+✔ immediate task-due notifications use the same contributor scope as the scheduler (2.2073ms)
+✔ provider quote updates fall back to the plan owner after requester provider permission is revoked (0.4479ms)
+✔ financial mark-read rechecks live money access inside the transaction (2.6685ms)
+✔ provider suspension committed before archive wins without a notification write (1.2048ms)
+✔ plan-scoped mark-all fails closed when membership was revoked (1.4553ms)
+✔ plan participant generation re-reads membership after lifecycle locks (2.1087ms)
+✔ scheduler re-reads recipients after member revocation (3.7946ms)
+✔ list and unread count include defensive live task and money predicates (1.6355ms)
+✖ RA-BE-102: a plan whose owner waits out the account's deletion leaves the member's list and count (5.6826ms)
+✔ a plan-invite notification remains mutable before membership exists (0.9031ms)
+✔ scheduler re-reads task and schedule lifecycle rows after locking (1.6029ms)
+✔ notifyTaskDue re-reads the locked task instead of trusting its argument (0.5545ms)
+✔ notifyTaskDue stops before reading the task when the locked plan is archived (0.315ms)
+✖ RA-BE-67: an edit that sends the same status keeps the mark that a link closed the task (6.6935ms)
+✖ RA-BE-68: a finished task reopened by hand is marked, an open one moved by hand is not (0.8263ms)
+✖ a settled link closes its open tasks and marks them closed by the link (0.9857ms)
+✖ an undone link reopens only what the link itself closed (0.611ms)
+✔ a schedule that is gone takes its link off the tasks, which stay open (0.2579ms)
+✔ an item is booked by a confirmed booking filed under it (0.3801ms)
+✔ an item is booked by an agreement with someone outside (0.1283ms)
+✔ only the starter tasks that name a service wait on a money item (0.0946ms)
+✔ a task from a starter that names a service waits on that item (0.4469ms)
+✔ a task added after its item was booked is already finished (0.4018ms)
+✔ a link to another plan's item or payment is refused (0.7682ms)
+✔ a payment task keeps the agreement it opens and closes only with its payment (0.1763ms)
+✔ a reader who does not see the money gets no link to it (0.1904ms)
+✔ an agreement paid in full settles the payments still waiting (0.3235ms)
+✖ RA-BE-25: paid in full marks the reminders it cancels, so they can come back (2.506ms)
+✖ RA-BE-25: money owed again brings back what paid in full cancelled, at most the balance, with its tasks (0.3362ms)
+✖ RA-BE-25: nothing comes back while the agreement is still paid in full or cancelled (0.1896ms)
+✔ moving an agreement between items settles both once (0.3053ms)
+✔ a booking moved closes or reopens the tasks of its item (0.4208ms)
+ℹ tests 86
+ℹ suites 0
+ℹ pass 73
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3753.7495
+
+✖ failing tests:
+
+test at test\admin-own-listing.test.ts:12:22
+✖ RA-BE-101: a team member does not decide on his own business's photos (4.6924ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /cannot review their own portfolio/. Input:
+
+  'ConflictException: This photo was already decided'
+
+      at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\admin-own-listing.test.ts:34:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ConflictException: This photo was already decided
+        at C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\admin\admin-portfolio-review.ts:140:15
+        at async runRetryableTransaction (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\platform\database\serializable-transaction.ts:32:14)
+        at async AdminPortfolioReview.decide (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\src\admin\admin-portfolio-review.ts:118:21)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\admin-own-listing.test.ts:34:3)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+    expected: /cannot review their own portfolio/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test\admin-own-listing.test.ts:35:22
+✖ RA-BE-101: every review moderation asks whose listing it is first (2.3887ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /private async moderateReview\([\s\S]*?findReviewProviderId[\s\S]*?this\.assertNotOwnListing\(tx, currentUser, providerId\)[\s\S]*?setReviewStatusInTransaction/. Input:
+
+  'import {\n' +
+    '  BadRequestException,\n' +
+    '  ConflictException,\n' +
+    '  NotFoundException,\n' +
+    "} from '@nestjs/common';\n" +
+    'import {\n' +
+    '  ConversationReportStatus,\n' +
+    '  Prisma,\n' +
+    '  type ProviderCategory,\n' +
+    '  ReviewStatus,\n' +
+    "} from '@prisma/client';\n" +
+    "import { AuthenticatedUser } from '../modules/identity/public/identity-session.types';\n" +
+    "import { AdminPermission } from '../modules/backoffice/domain/admin-permissions';\n" +
+    "import { optionalMoneyAmount } from '../shared-kernel/money/money';\n" +
+    "import { PhoneNormalizer } from '../shared-kernel/phone/phone-normalizer';\n" +
+    'import {\n' +
+    '  lockProviderRatingRows,\n' +
+    '  refreshProviderRating,\n' +
+    "} from '../modules/marketplace/public/provider-review-rating';\n" +
+    "import type { AdminReviewRow } from '../modules/marketplace/public/marketplace-admin.port';\n" +
+    "import { PrismaService } from '../platform/database/prisma.service';\n" +
+    "import { runAuthorizedAdminMutation } from '../modules/backoffice/public/admin-mutation-gate';\n" +
+    "import { AdminOwners } from './admin-owners';\n" +
+    'import {\n' +
+    '  toAdminAssistantAnswerReport,\n' +
+    '  toAdminReviewResponse,\n' +
+    '  toAdminServiceResponse,\n' +
+    '  toCategoryAdminResponse,\n' +
+    '  toCityResponse,\n' +
+    '  toProviderResponse,\n' +
+    "} from './admin.presenter';\n" +
+    'import {\n' +
+    '  AdminCategoryDto,\n' +
+    '  AdminCityDto,\n' +
+    "} from './dto/admin-catalog.dto';\n" +
+    "import { AdminConversationReportStatusDto } from './dto/admin-conversation-report.dto';\n" +
+    "import { AdminListedProviderDto } from './dto/admin-listed-provider.dto';\n" +
+    "import { AdminReviewStatusDto } from './dto/admin-review.dto';\n" +
+    "import { AdminServiceDto } from './dto/admin-service.dto';\n" +
+    '\n' +
+    'export class AdminMutationExecutor {\n' +
+    '  constructor(\n' +
+    '    private readonly prisma: PrismaService,\n' +
+    '    private readonly owners: AdminOwners,\n' +
+    '  ) {}\n' +
+    '\n' +
+    '  /**\n' +
+    '   * Lists a provider who has no account yet (V1 checklist 4.18). It is\n' +
+    '   * ACTIVE at once; its owner claims it by signing in with the same phone,\n' +
+    '   * so a phone already on another provider is refused.\n' +
+    '   */\n' +
+    '  async createListedProvider(\n' +
+    '    currentUser: AuthenticatedUser,\n' +
+    '    dto: AdminListedProviderDto,\n' +
+    '  ) {\n' +
+    '    const phone = PhoneNormalizer.normalizeRequired(dto.phone);\n' +
+    "    const whatsapp = PhoneNormalizer.normalizeOptional(dto.whatsapp, 'whatsapp');\n" +
+    '    const provider = await runAuthorizedAdminMutation(\n' +
+    '      this.prisma,\n' +
+    '      this.owners.accounts,\n' +
+    '      currentUser,\n' +
+    '      AdminPermission.PROVIDERS_WRITE,\n' +
+    '      async (tx) => {\n' +
+    "        const cityId = this.requiredText(dto.cityId, 'cityId');\n" +
+    "        const categoryId = this.requiredText(dto.categoryId, 'categoryId');\n" +
+    '        await this.lockCityForShare(tx, cityId);\n' +
+    '        await this.lockCategoryForShare(tx, categoryId);\n' +
+    '        if (\n' +
+    '          await this.owners.marketplace.hasProviderWithPhone(\n' +
+    '            tx,\n' +
+    '            PhoneNormalizer.lookupVariants(phone),\n' +
+    '          )\n' +
+    '        ) {\n' +
+    '          throw new ConflictException({\n' +
+    '            statusCode: 409,\n' +
+    "            code: 'PROVIDER_PHONE_TAKEN',\n" +
+    "            message: 'A provider already uses this phone',\n" +
+    '          });\n' +
+    '        }\n' +
+    '        const created =\n' +
+    '          await this.owners.marketplace.createListedProviderInTransaction(tx, {\n' +
+    "            businessName: this.requiredText(dto.businessName, 'businessName'),\n" +
+    '            phone,\n' +
+    '            whatsapp,\n' +
+    '            cityId,\n' +
+    '            primaryCategoryId: categoryId,\n' +
+    '            description: this.optionalText(dto.description),\n' +
+    '            address: this.optionalText(dto.address),\n' +
+    '            reviewedAt: new Date(),\n' +
+    '            reviewedById: currentUser.id,\n' +
+    '          });\n' +
+    '        return this.owners.attachProviderDetail(tx, created);\n' +
+    '      },\n' +
+    '    );\n' +
+    '    return toProviderResponse(provider);\n' +
+    '  }\n' +
+    '\n' +
+    '  async createService(\n' +
+    '    currentUser: AuthenticatedUser,\n' +
+    '    dto: AdminServiceDto,\n' +
+    '  ) {\n' +
+    '    const service = await runAuthorizedAdminMutation(\n' +
+    '      this.prisma,\n' +
+    '      this.owners.accounts,\n' +
+    '      currentUser,\n' +
+    '      AdminPermission.SERVICES_WRITE,\n' +
+    '      async (tx) => {\n' +
+    "        const providerId = this.requiredText(dto.providerId, 'providerId');\n" +
+    "        const categoryId = this.requiredText(dto.categoryId, 'categoryId');\n" +
+    '        await this.lockProvider(tx, providerId);\n' +
+    '        await this.lockCategoryForShare(tx, categoryId);\n' +
+    '        if (dto.cityId) {\n' +
+    '          await this.lockCityForShare(tx, dto.cityId);\n' +
+    '        }\n' +
+    '        const created = await this.owners.marketplace.createServiceInTransaction(tx, {\n' +
+    '          providerId,\n' +
+    '          categoryId,\n' +
+    "          title: this.requiredText(dto.title, 'title'),\n" +
+    '          description: this.optionalText(dto.description),\n' +
+    "          basePrice: optionalMoneyAmount(dto.basePrice, 'basePrice'),\n" +
+    '          priceUnit: this.optionalText(dto.priceUnit),\n' +
+    "          currency: this.optionalText(dto.currency) ?? 'YER',\n" +
+    '          cityId: this.optionalText(dto.cityId),\n' +
+    '          isActive: dto.isActive ?? true,\n' +
+    '        });\n' +
+    '        const [attached] = await this.owners.attachServices(tx, [created]);\n' +
+    '        return attached!;\n' +
+    '      },\n' +
+    '    );\n' +
+    '\n' +
+    '    return toAdminServiceResponse(service);\n' +
+    '  }\n' +
+    '\n' +
+    '  async updateService(\n' +
+    '    currentUser: AuthenticatedUser,\n' +
+    '    id: string,\n' +
+    '    dto: AdminServiceDto,\n' +
+    '  ) {\n' +
+    '    const service = await runAuthorizedAdminMutation(\n' +
+    '      this.prisma,\n' +
+    '      this.owners.accounts,\n' +
+    '      currentUser,\n' +
+    '      AdminPermission.SERVICES_WRITE,\n' +
+    '      async (tx) => {\n' +
+    '        const seedProviderId =\n' +
+    '          await this.owners.marketplace.findServiceProviderId(tx, id);\n' +
+    '        if (!seedProviderId) {\n' +
+    "          throw new NotFoundException('Provider service not found');\n" +
+    '        }\n' +
+    '        await this.lockProvider(tx, seedProviderId);\n' +
+    '        const requestedProviderId =\n' +
+    '          dto.providerId !== undefined\n' +
+    "            ? this.requiredText(dto.providerId, 'providerId')\n" +
+    '            : undefined;\n' +
+    '        if (\n' +
+    '          requestedProviderId !== undefined &&\n' +
+    '          requestedProviderId !== seedProviderId\n' +
+    '        ) {\n' +
+    '          throw new BadRequestException(\n' +
+    "            'providerId cannot be changed after a service is created',\n" +
+    '          );\n' +
+    '        }\n' +
+    '        const categoryId =\n' +
+    '          dto.categoryId !== undefined\n' +
+    "            ? this.requiredText(dto.categoryId, 'categoryId')\n" +
+    '            : undefined;\n' +
+    '        if (categoryId !== undefined) {\n' +
+    '          await this.lockCategoryForShare(tx, categoryId);\n' +
+    '        }\n' +
+    '        if (dto.cityId) {\n' +
+    '          await this.lockCityForShare(tx, dto.cityId);\n' +
+    '        }\n' +
+    '        await this.lockService(tx, id, seedProviderId);\n' +
+    '        const basePrice =\n' +
+    '          dto.basePrice !== undefined\n' +
+    "            ? optionalMoneyAmount(dto.basePrice, 'basePrice')\n" +
+    '            : undefined;\n' +
+    '        const updated = await this.owners.marketplace.updateServiceInTransaction(tx, id, {\n' +
+    '          ...(categoryId !== undefined ? { categoryId } : {}),\n' +
+    '          ...(dto.title !== undefined\n' +
+    "            ? { title: this.requiredText(dto.title, 'title') }\n" +
+    '            : {}),\n' +
+    '          ...(dto.description !== undefined\n' +
+    '            ? { description: this.optionalText(dto.description) }\n' +
+    '            : {}),\n' +
+    '          ...(dto.basePrice !== undefined ? { basePrice } : {}),\n' +
+    '          ...(dto.priceUnit !== undefined\n' +
+    '            ? { priceUnit: this.optionalText(dto.priceUnit) }\n' +
+    '            : {}),\n' +
+    '          ...(dto.currency !== undefined\n' +
+    "            ? { currency: this.requiredText(dto.currency, 'currency') }\n" +
+    '            : {}),\n' +
+    '          ...(dto.cityId !== undefined\n' +
+    '            ? { cityId: this.optionalText(dto.cityId) }\n' +
+    '            : {}),\n' +
+    '          ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),\n' +
+    '        });\n' +
+    '        const [attached] = await this.owners.attachServices(tx, [updated]);\n' +
+    '        return attached!;\n' +
+    '      },\n' +
+    '    );\n' +
+    '\n' +
+    '    return toAdminServiceResponse(service);\n' +
+    '  }\n' +
+    '\n' +
+    '  async deleteService(currentUser: AuthenticatedUser, id: string) {\n' +
+    '    const service = await runAuthorizedAdminMutation(\n' +
+    '      this.prisma,\n' +
+    '      this.owners.accounts,\n' +
+    '      currentUser,\n' +
+    '      AdminPermission.SERVICES_WRITE,\n' +
+    '      async (tx) => {\n' +
+    '        const seedProviderId =\n' +
+    '          await this.owners.marketplace.findServiceProviderId(tx, id);\n' +
+    '        if (!seedProviderId) {\n' +
+    "          throw new NotFoundException('Provider service not found');\n" +
+    '        }\n' +
+    '        await this.lockProvider(tx, seedProviderId);\n' +
+    '        await this.lockService(tx, id, seedProviderId);\n' +
+    '        const updated = await this.owners.marketplace.updateServiceInTransaction(tx, id, {\n' +
+    '          isActive: false,\n' +
+    '        });\n' +
+    '        const [attached] = await this.owners.attachServices(tx, [updated]);\n' +
+    '        return attached!;\n' +
+    '      },\n' +
+    '    );\n' +
+    '\n' +
+    '    return { ...toAdminServiceResponse(service), deleted: false };\n' +
+    '  }\n' +
+    '\n' +
+    '  async updateReviewStatus(\n' +
+    '    currentUser: AuthenticatedUser,\n' +
+    '    id: string,\n' +
+    '    dto: AdminReviewStatusDto,\n' +
+    '  ) {\n' +
+    '    return runAuthorizedAdminMutation(\n' +
+    '      this.prisma,\n' +
+    '      this.owners.accounts,\n' +
+    '      currentUser,\n' +
+    '      AdminPermission.REVIEWS_WRITE,\n' +
+    '      async (tx) => {\n' +
+    '        const review = await this.moderateReview(tx, id, () =>\n' +
+    '          this.parseReviewStatus(dto.status),\n' +
+    '        );\n' +
+    '        return toAdminReviewResponse(review);\n' +
+    '      },\n' +
+    '    );\n' +
+    '  }\n' +
+    '\n' +
+    '  /**\n' +
+    "   * B-09 (a10): the team hides the provider's reply like a review, or shows\n" +
+    '   * it again. A reply is PUBLISHED or HIDDEN; the rating does not change.\n' +
+    '   */\n' +
+    '  async updateReviewReplyStatus(\n' +
+    '    currentUser: AuthenticatedUser,\n' +
+    '    id: string,\n' +
+    '    dto: AdminReviewStatusDto,\n' +
+    '  ) {\n' +
+    '    return runAuthorizedAdminMutation(\n' +
+    '      this.prisma,\n' +
+    '      this.owners.accounts,\n' +
+    '      currentUser,\n' +
+    '      AdminPermission.REVIEWS_WRITE,\n' +
+    '      async (tx) => {\n' +
+    '        const providerId = await this.owners.marketplace.findReviewProviderId(tx, id);\n' +
+    '        if (\n' +
+    '          !providerId ||\n' +
+    '          !(await this.owners.marketplace.lockReviewForUpdateInTransaction(tx, id, providerId))\n' +
+    '        ) {\n' +
+    "          throw new NotFoundException('Review not found');\n" +
+    '        }\n' +
+    '        const status = this.parseReviewStatus(dto.status);\n' +
+    '        if (status !== ReviewStatus.PUBLISHED && status !== ReviewStatus.HIDDEN) {\n' +
+    "          throw new BadRequestException('reply status is PUBLISHED or HIDDEN');\n" +
+    '        }\n' +
+    '        const review = await this.owners.marketplace.setReviewReplyStatusInTransaction(\n' +
+    '          tx,\n' +
+    '          id,\n' +
+    '          status,\n' +
+    '        );\n' +
+    '        if (!review) {\n' +
+    '          throw new NotF'... 13586 more characters
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\admin-own-listing.test.ts:45:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "import {\n  BadRequestException,\n  ConflictException,\n  NotFoundException,\n} from '@nestjs/common';\nimport {\n  ConversationReportStatus,\n  Prisma,\n  type ProviderCategory,\n  ReviewStatus,\n} from '@prisma/client';\nimport { AuthenticatedUser } from '../modules/identity/public/identity-session.types';\nimport { AdminPermission } from '../modules/backoffice/domain/admin-permissions';\nimport { optionalMoneyAmount } from '../shared-kernel/money/money';\nimport { PhoneNormalizer } from '../shared-kernel/phone/phone-normalizer';\nimport {\n  lockProviderRatingRows,\n  refreshProviderRating,\n} from '../modules/marketplace/public/provider-review-rating';\nimport type { AdminReviewRow } from '../modules/marketplace/public/marketplace-admin.port';\nimport { PrismaService } from '../platform/database/prisma.service';\nimport { runAuthorizedAdminMutation } from '../modules/backoffice/public/admin-mutation-gate';\nimport { AdminOwners } from './admin-owners';\nimport {\n  toAdminAssistantAnswerReport,\n  toAdminReviewResponse,\n  toAdminServiceResponse,\n  toCategoryAdminResponse,\n  toCityResponse,\n  toProviderResponse,\n} from './admin.presenter';\nimport {\n  AdminCategoryDto,\n  AdminCityDto,\n} from './dto/admin-catalog.dto';\nimport { AdminConversationReportStatusDto } from './dto/admin-conversation-report.dto';\nimport { AdminListedProviderDto } from './dto/admin-listed-provider.dto';\nimport { AdminReviewStatusDto } from './dto/admin-review.dto';\nimport { AdminServiceDto } from './dto/admin-service.dto';\n\nexport class AdminMutationExecutor {\n  constructor(\n    private readonly prisma: PrismaService,\n    private readonly owners: AdminOwners,\n  ) {}\n\n  /**\n   * Lists a provider who has no account yet (V1 checklist 4.18). It is\n   * ACTIVE at once; its owner claims it by signing in with the same phone,\n   * so a phone already on another provider is refused.\n   */\n  async createListedProvider(\n    currentUser: AuthenticatedUser,\n    dto: AdminListedProviderDto,\n  ) {\n    const phone = PhoneNormalizer.normalizeRequired(dto.phone);\n    const whatsapp = PhoneNormalizer.normalizeOptional(dto.whatsapp, 'whatsapp');\n    const provider = await runAuthorizedAdminMutation(\n      this.prisma,\n      this.owners.accounts,\n      currentUser,\n      AdminPermission.PROVIDERS_WRITE,\n      async (tx) => {\n        const cityId = this.requiredText(dto.cityId, 'cityId');\n        const categoryId = this.requiredText(dto.categoryId, 'categoryId');\n        await this.lockCityForShare(tx, cityId);\n        await this.lockCategoryForShare(tx, categoryId);\n        if (\n          await this.owners.marketplace.hasProviderWithPhone(\n            tx,\n            PhoneNormalizer.lookupVariants(phone),\n          )\n        ) {\n          throw new ConflictException({\n            statusCode: 409,\n            code: 'PROVIDER_PHONE_TAKEN',\n            message: 'A provider already uses this phone',\n          });\n        }\n        const created =\n          await this.owners.marketplace.createListedProviderInTransaction(tx, {\n            businessName: this.requiredText(dto.businessName, 'businessName'),\n            phone,\n            whatsapp,\n            cityId,\n            primaryCategoryId: categoryId,\n            description: this.optionalText(dto.description),\n            address: this.optionalText(dto.address),\n            reviewedAt: new Date(),\n            reviewedById: currentUser.id,\n          });\n        return this.owners.attachProviderDetail(tx, created);\n      },\n    );\n    return toProviderResponse(provider);\n  }\n\n  async createService(\n    currentUser: AuthenticatedUser,\n    dto: AdminServiceDto,\n  ) {\n    const service = await runAuthorizedAdminMutation(\n      this.prisma,\n      this.owners.accounts,\n      currentUser,\n      AdminPermission.SERVICES_WRITE,\n      async (tx) => {\n        const providerId = this.requiredText(dto.providerId, 'providerId');\n        const categoryId = this.requiredText(dto.categoryId, 'categoryId');\n        await this.lockProvider(tx, providerId);\n        await this.lockCategoryForShare(tx, categoryId);\n        if (dto.cityId) {\n          await this.lockCityForShare(tx, dto.cityId);\n        }\n        const created = await this.owners.marketplace.createServiceInTransaction(tx, {\n          providerId,\n          categoryId,\n          title: this.requiredText(dto.title, 'title'),\n          description: this.optionalText(dto.description),\n          basePrice: optionalMoneyAmount(dto.basePrice, 'basePrice'),\n          priceUnit: this.optionalText(dto.priceUnit),\n          currency: this.optionalText(dto.currency) ?? 'YER',\n          cityId: this.optionalText(dto.cityId),\n          isActive: dto.isActive ?? true,\n        });\n        const [attached] = await this.owners.attachServices(tx, [created]);\n        return attached!;\n      },\n    );\n\n    return toAdminServiceResponse(service);\n  }\n\n  async updateService(\n    currentUser: AuthenticatedUser,\n    id: string,\n    dto: AdminServiceDto,\n  ) {\n    const service = await runAuthorizedAdminMutation(\n      this.prisma,\n      this.owners.accounts,\n      currentUser,\n      AdminPermission.SERVICES_WRITE,\n      async (tx) => {\n        const seedProviderId =\n          await this.owners.marketplace.findServiceProviderId(tx, id);\n        if (!seedProviderId) {\n          throw new NotFoundException('Provider service not found');\n        }\n        await this.lockProvider(tx, seedProviderId);\n        const requestedProviderId =\n          dto.providerId !== undefined\n            ? this.requiredText(dto.providerId, 'providerId')\n            : undefined;\n        if (\n          requestedProviderId !== undefined &&\n          requestedProviderId !== seedProviderId\n        ) {\n          throw new BadRequestException(\n            'providerId cannot be changed after a service is created',\n          );\n        }\n        const categoryId =\n          dto.categoryId !== undefined\n            ? this.requiredText(dto.categoryId, 'categoryId')\n            : undefined;\n        if (categoryId !== undefined) {\n          await this.lockCategoryForShare(tx, categoryId);\n        }\n        if (dto.cityId) {\n          await this.lockCityForShare(tx, dto.cityId);\n        }\n        await this.lockService(tx, id, seedProviderId);\n        const basePrice =\n          dto.basePrice !== undefined\n            ? optionalMoneyAmount(dto.basePrice, 'basePrice')\n            : undefined;\n        const updated = await this.owners.marketplace.updateServiceInTransaction(tx, id, {\n          ...(categoryId !== undefined ? { categoryId } : {}),\n          ...(dto.title !== undefined\n            ? { title: this.requiredText(dto.title, 'title') }\n            : {}),\n          ...(dto.description !== undefined\n            ? { description: this.optionalText(dto.description) }\n            : {}),\n          ...(dto.basePrice !== undefined ? { basePrice } : {}),\n          ...(dto.priceUnit !== undefined\n            ? { priceUnit: this.optionalText(dto.priceUnit) }\n            : {}),\n          ...(dto.currency !== undefined\n            ? { currency: this.requiredText(dto.currency, 'currency') }\n            : {}),\n          ...(dto.cityId !== undefined\n            ? { cityId: this.optionalText(dto.cityId) }\n            : {}),\n          ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),\n        });\n        const [attached] = await this.owners.attachServices(tx, [updated]);\n        return attached!;\n      },\n    );\n\n    return toAdminServiceResponse(service);\n  }\n\n  async deleteService(currentUser: AuthenticatedUser, id: string) {\n    const service = await runAuthorizedAdminMutation(\n      this.prisma,\n      this.owners.accounts,\n      currentUser,\n      AdminPermission.SERVICES_WRITE,\n      async (tx) => {\n        const seedProviderId =\n          await this.owners.marketplace.findServiceProviderId(tx, id);\n        if (!seedProviderId) {\n          throw new NotFoundException('Provider service not found');\n        }\n        await this.lockProvider(tx, seedProviderId);\n        await this.lockService(tx, id, seedProviderId);\n        const updated = await this.owners.marketplace.updateServiceInTransaction(tx, id, {\n          isActive: false,\n        });\n        const [attached] = await this.owners.attachServices(tx, [updated]);\n        return attached!;\n      },\n    );\n\n    return { ...toAdminServiceResponse(service), deleted: false };\n  }\n\n  async updateReviewStatus(\n    currentUser: AuthenticatedUser,\n    id: string,\n    dto: AdminReviewStatusDto,\n  ) {\n    return runAuthorizedAdminMutation(\n      this.prisma,\n      this.owners.accounts,\n      currentUser,\n      AdminPermission.REVIEWS_WRITE,\n      async (tx) => {\n        const review = await this.moderateReview(tx, id, () =>\n          this.parseReviewStatus(dto.status),\n        );\n        return toAdminReviewResponse(review);\n      },\n    );\n  }\n\n  /**\n   * B-09 (a10): the team hides the provider's reply like a review, or shows\n   * it again. A reply is PUBLISHED or HIDDEN; the rating does not change.\n   */\n  async updateReviewReplyStatus(\n    currentUser: AuthenticatedUser,\n    id: string,\n    dto: AdminReviewStatusDto,\n  ) {\n    return runAuthorizedAdminMutation(\n      this.prisma,\n      this.owners.accounts,\n      currentUser,\n      AdminPermission.REVIEWS_WRITE,\n      async (tx) => {\n        const providerId = await this.owners.marketplace.findReviewProviderId(tx, id);\n        if (\n          !providerId ||\n          !(await this.owners.marketplace.lockReviewForUpdateInTransaction(tx, id, providerId))\n        ) {\n          throw new NotFoundException('Review not found');\n        }\n        const status = this.parseReviewStatus(dto.status);\n        if (status !== ReviewStatus.PUBLISHED && status !== ReviewStatus.HIDDEN) {\n          throw new BadRequestException('reply status is PUBLISHED or HIDDEN');\n        }\n        const review = await this.owners.marketplace.setReviewReplyStatusInTransaction(\n          tx,\n          id,\n          status,\n        );\n        if (!review) {\n          throw new NotF"... 13586 more characters,
+    expected: /private async moderateReview\([\s\S]*?findReviewProviderId[\s\S]*?this\.assertNotOwnListing\(tx, currentUser, providerId\)[\s\S]*?setReviewStatusInTransaction/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\erasure-ports.test.ts:119:22
+✖ RA-BE-26: marketplace marks and clears the listings of an owner waiting out the deletion (0.3302ms)
+  TypeError [Error]: service.markOwnerLeavingInTransaction is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\erasure-ports.test.ts:134:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\financial-integrity.test.ts:298:22
+✖ a direct payment ignores reminder totals and cancels pending reminders when it settles the cost (7.5074ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    ok(reminderUpdates[0]?.data?.cancelledByPaidInFullAt instanceof Date)
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\financial-integrity.test.ts:498:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\insights-owner-ports.test.ts:135:22
+✖ marketplace serves the home counters, the active plan provider links and the plan quote counters (4.3343ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      [
+        'provider.count',
+        {
+          where: {
+  ...
+              {
+  -             ownerLeavingAt: null
+  -           },
+  -           {
+                userId: {
+                  not: null
+                }
+              },
+              {
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\insights-owner-ports.test.ts:198:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'provider.count', [Object] ], [ 'favoriteProvider.count', [Object] ], [ 'planProviderLink.count', [Object] ], [ 'planProviderLink.findMany', [Object] ], [ 'quoteRequest.count', [Object] ], [ 'quoteRequest.count', [Object] ], [ 'quoteRequest.count', [Object] ], [ 'quoteRequest.count', [Object] ], [ 'quoteRequest.count', [Object] ], [ 'quoteRequest.count', [Object] ] ],
+    expected: [ [ 'provider.count', [Object] ], [ 'favoriteProvider.count', [Object] ], [ 'planProviderLink.count', [Object] ], [ 'planProviderLink.findMany', [Object] ], [ 'quoteRequest.count', [Object] ], [ 'quoteRequest.count', [Object] ], [ 'quoteRequest.count', [Object] ], [ 'quoteRequest.count', [Object] ], [ 'quoteRequest.count', [Object] ], [ 'quoteRequest.count', [Object] ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\notification-mutation-atomicity.test.ts:395:22
+✖ RA-BE-102: a plan whose owner waits out the account's deletion leaves the member's list and count (5.6826ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    ok(!JSON.stringify(where).includes(`"weddingPlanId":{"in":["${planId}"]}`))
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\notification-mutation-atomicity.test.ts:505:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\task-links.test.ts:31:22
+✖ RA-BE-67: an edit that sends the same status keeps the mark that a link closed the task (6.6935ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      autoClosedAt: null,
+  -   reopenedByHandAt: 2027-01-01T10:00:00.000Z,
+      status: 'TODO'
+    }
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\task-links.test.ts:38:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { status: 'TODO', autoClosedAt: null },
+    expected: { status: 'TODO', autoClosedAt: null, reopenedByHandAt: 2027-01-01T10:00:00.000Z },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\task-links.test.ts:46:22
+✖ RA-BE-68: a finished task reopened by hand is marked, an open one moved by hand is not (0.8263ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 2027-01-01T10:00:00.000Z
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\task-links.test.ts:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 2027-01-01T10:00:00.000Z,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\task-links.test.ts:52:22
+✖ a settled link closes its open tasks and marks them closed by the link (0.9857ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      {
+        data: {
+          autoClosedAt: 2027-01-01T10:00:00.000Z,
+          status: 'DONE'
+  ...
+          linkedBudgetCategoryId: 'item-photo',
+  -       reopenedByHandAt: null,
+          status: {
+            in: [
+              'TODO',
+              'IN_PROGRESS'
+            ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\task-links.test.ts:69:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { where: [Object], data: [Object] } ],
+    expected: [ { where: [Object], data: [Object] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\task-links.test.ts:68:22
+✖ an undone link reopens only what the link itself closed (0.611ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      {
+        data: {
+          autoClosedAt: null,
+          status: 'TODO'
+  ...
+      },
+  -   {
+  -     data: {
+  -       reopenedByHandAt: null
+  -     },
+  -     where: {
+  -       linkedScheduleId: 'schedule-1',
+  -       reopenedByHandAt: {
+  -         not: null
+  -       },
+  -       weddingPlanId: 'plan-1'
+  -     }
+  -   }
+    ]
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\task-links.test.ts:93:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { where: [Object], data: [Object] } ],
+    expected: [ { where: [Object], data: [Object] }, { where: [Object], data: [Object] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\task-links.test.ts:224:22
+✖ RA-BE-25: paid in full marks the reminders it cancels, so they can come back (2.506ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    ok(updates[0].data.cancelledByPaidInFullAt instanceof Date)
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\task-links.test.ts:358:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\task-links.test.ts:241:22
+✖ RA-BE-25: money owed again brings back what paid in full cancelled, at most the balance, with its tasks (0.3362ms)
+  TypeError [Error]: service.restoreSchedulesWhenOwedAgain is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\task-links.test.ts:381:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\task-links.test.ts:274:22
+✖ RA-BE-25: nothing comes back while the agreement is still paid in full or cancelled (0.1896ms)
+  TypeError [Error]: service.restoreSchedulesWhenOwedAgain is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\task-links.test.ts:418:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+rc=1

@@ -1,0 +1,131 @@
+Results, 2026-11-30, on 05b3ca83c (see command.txt).
+
+B1. tests 128, pass 128, fail 0, exit 0. Among them:
+   ✔ D103: the shortfall is what is on the groom, in time: not the father's share, not a promise with no day
+   ✔ D103: enough in total but late: the shortfall is on the day it falls
+   ✔ D103: the deepest dip is what is needed, not the first one
+   ✔ D102, D103: a payment due today is not overdue and not late; yesterday's is both
+   ✔ D103: on one day, what goes out is counted before what comes in
+   ✔ D103: a pledge with no day, or one whose day passed, is not counted
+   ✔ D103: the family's share is not on the owner; the mahr and his loans are
+   ✔ D103: a promised loan, when counted, brings its repayments with it
+   ✔ D103: one verdict: nothing due, covered, covered if the promise comes, short
+   ✔ RA-BE-115: a shortfall is said only with the verdict that the money falls short
+   ✔ D104: what he repaid on a loan leaves his hands
+   ✔ D104: repayments never take «معك» below zero
+   ✔ D105: an agreement for the whole item replaces its estimate, cheaper or dearer
+   ✔ D105: an agreement for a part keeps the rest of the estimate, with no double count
+   ✔ D105: an agreement written before D105 (no choice) settles the whole item
+   ✔ D105: an item's cost is unknown until an estimate or a whole agreement covers it
+   ✔ D105: an item expected over its allocation alerts before its agreements pass it
+   ✔ RA-BE-112: an item the owner does not need expects nothing beyond what was agreed in it
+   ✔ D106: a date lowered by a partial payment says what was paid towards it
+   ✔ D106: a date with a reminder day of its own is reminded on that day, not the default week
+   ✔ D106: a moved due day or a chosen reminder day reminds again; an untouched date keeps its key
+   ✔ D107: an expense is a part of the estimate at its own value
+   ✔ WeddingCostAggregate: taking an expense's payment back takes the expense back
+   ✔ D108: one line per person: what they gave, promised, paid for him, still owe
+   ✔ D108: names match after folding spaces and case, nothing else
+   ✔ D108: family support and gifts are from the one they were recorded as
+   ✔ D109: without an estimate the allocation stands in; the owner's estimate wins
+   ✔ D112 Q-2: a promised loan is not paid back, and a loan paid back in part does not go back to promised
+   ✔ D114 off/on (13 tests), D114 (Q-4): the budget version changes with the choice
+
+B2. tests 233, pass 233, fail 0, exit 0. Among them:
+   ✔ Q-55: asking for the booking writes the offer's agreement in the money, once
+   ✔ Q-55: an agreement an older acceptance already wrote is left as it is
+   ✔ Q-65: a member without the money right cannot ask for the booking
+   ✔ Q-5: a stranger using up a number does not close its owner out
+   ✔ Q-5: the number keeps a ceiling across every address
+   ✔ a save made from an older read of the budget is refused, and writes nothing   (Q-4)
+   ✔ Q-73: unverified providers come after verified ones, each band in today's order
+   ✔ Q-59: an application with fewer than three work photos is refused before anything is read or written
+   ✔ Q-59: a profile is approved only with three work photos the team did not refuse
+   ✔ Q-60: the team's answer to a claim and to his photos reaches the phone
+   ✔ Q-60: the lock screen says which decision came, never the name, the reason or a figure
+   ✔ Q-60: the new pushes go on the messages channel and wait out the quiet hours
+   ✔ the henna night and «الصبحية» are named by their kind in any plan   (Q-58; plan-event-rules asserts HENNA/SUBHIYA offered to the bride and helper, never the groom)
+   ✔ Q-25: an amount a person sends is whole; a fraction is refused by its own code
+   ✔ Q-67: the owner gives a member their gender without touching a right
+   ✔ Q-67: the gender the owner gives a participant is kept on the invite and the member
+   ✔ Q-67: an app from before sends no gender, and the participant has none
+
+B3. tests 196, pass 196, fail 0, exit 0. Among them:
+   ✔ D139 (2): a Google sign-in whose verified Gmail belongs to an account is not merged into a new one
+   ✔ D139 (5): Google is not linked to an account with a number without the number's code, and is not even checked
+   ✔ D139: an Apple link keeps its credential and tells the owner
+   ✔ D139: an old session of an account without a number must confirm first
+   ✔ D139: confirming by the account's own Google renews this session only
+   ✔ D139: accepting an invitation without a verified number answers PHONE_REQUIRED, not «not found»
+   ✔ D139: a quote request without a verified number answers PHONE_REQUIRED before it is sent
+   ✔ Google is verified directly: a token for this app passes, with its subject and Gmail
+   ✔ a first password needs the code sent to the account's current number   (D125)
+   ✔ D116: the link is the same on every send; replacing it is what retires the old one
+   ✔ D116: the stable link is the guest's and its version's alone
+   ✔ D116: a send counts only once the person says it was sent
+   ✔ D116: a changed occasion is told to the guests who hold the old one, and a confirmation before it asks again
+   ✔ D116: the page drawn in a browser marks the link opened, once; the head a crawler reads does not
+   ✔ D116: the card says what its picture is, a photo drawn in or a ready card shown whole
+   ✔ the invitation link comes before every map link in the message   (D115)
+   ✔ the guest page and the crawler read the card photo through the link, never the bucket address   (D115)
+   ✔ home next step: the groom without his mahr is asked for it first; only the owner records the mahr   (D130)
+   ✔ 2.1 (2): in the wedding's last week an unconfirmed booking is the next step   (D130)
+   ✔ a server without Firebase records DISABLED instead of finishing as if sent   (D132)
+   ✔ the wedding week's urgent news comes through the night: 8 days before held, 7 through, the day through   (D132)
+   ✔ the guests' replies push at most once every three hours per plan   (D132)
+   ✔ a count agrees with its noun by its last two digits; every catalog word keeps the language's rules;
+     the Arabic still typed outside the catalog only goes down   (D129, copy-language.test.ts)
+
+B4. tests 18, pass 18, fail 0, exit 0. Among them:
+   ✔ a verified Google identity opens the MFA challenge of an explicitly linked administrator only   (D139 (8))
+
+B5. tests 132, pass 132, fail 0, exit 0. Among them:
+   ✔ RA-BE-160: the model receives what the consent names, and never a name   (Q-41)
+   ✔ RA-BE-161: a partner sends the plan's money only with the owner's stored consent   (Q-41)
+   ✔ RA-BE-165: each account has its own monthly cap, one dollar unless configured   (Q-41)
+   ✔ RA-BE-139: a helper's thread is read by him, the owner and a partner, and not by another helper   (Q-33)
+   ✔ Q-50: a report is not closed without the reason its reporter is told
+   ✔ Q-45: the owner deletes a plan; it waits 30 days, closed to its members
+   ✔ Q-45: after 30 days the plan is erased with everything in it, and nothing of the owner's account
+   ✔ RA-BE-179: a notification goes 180 days after it was read; an unread one stays   (Q-45)
+   ✔ RA-OP-32: the re-deletion list forgets an id after 120 days, past every backup   (Q-45)
+   ✔ RA-BE-152: an approved provider's new name and logo wait for the team; his description goes live   (Q-39)
+   ✔ RA-BE-188: promised money is reminded the day before and on the day, one key per source and day   (Q-40)
+   ✔ moving the wedding moves only the events dated from today in Sana'a   (Q-46)
+   ✔ «تأجل وما حددنا موعد» clears the day and moves nothing   (Q-47)
+   ✔ the window is 30 days, and a conversation without a stop always notifies   (Q-42)
+   ✔ only the deletion's own code proves the number; a wrong one counts   (Q-52)
+   (Q-36 is in B2: «a new provider with a full profile is not buried under an old one with no reviews, and the lift ends»)
+
+P2. tests 11, pass 11, fail 0 ("the command renders the pages, and the release check fails until every value is set").
+
+S1. "Overall Result: PASS", "Checks: 133 passed, 0 failed", exit 0. Among them:
+   PASS - D112 Q-1: groom or bride is fixed by the first money recorded
+   PASS - D112 Q-2: a promised loan takes a planned repayment and refuses a paid one, in Arabic
+   PASS - D112 Q-3: the refusal says what is left on the agreement
+   PASS - D112 Q-4: a save from an older read is refused in Arabic and changes nothing
+   PASS - D112 Q-25: an amount with a fraction is refused, in Arabic, by its own code
+   PASS - D102: what is left is said on whom; the wedding dues by month leave the loan out
+   PASS - D103: the coverage walks his money on its days, the promise on its day
+   PASS - D104: «معك» is received less his payments less his loan repayments
+   PASS - D105: the early warning is the expected cost, before any agreement
+   PASS - D106: paying less than a date asks lowers the date by it, in one go
+   PASS - D106: reversing the partial payment gives the date its amount back
+   PASS - D106: the reminder day is between today and the due day
+   PASS - D106: moving back to its first day is not a reschedule, and the reminder goes back to the default
+   PASS - D107: an expense paid in part is refused, in Arabic; an expense's amount is its payment
+   PASS - D108: the father is one person: gave, promised, still owes
+   PASS - D109: a budget saved by a phone that sends no estimate keeps the estimates
+
+P1. tests 24, pass 24, fail 0 (Q-69 is asserted in public-site.test.mjs at line 124).
+
+R1. Searches:
+   «تنبيه» in mobile/lib Dart strings (comments excluded): 0 lines. In arb, backend copy, admin-web: 0.
+   «مليونان/ألفان»: only mobile/lib/core/utils/amount_words.dart:33,40 (the spelled-out amount under amount fields,
+     not the short amount); the short writer money_formatters.dart:50 has no dual form.
+   «متاح» as an availability word: none in marketplace code (one error text «هذه الخدمة غير متاحة» only).
+   refs/proposals: 5 refs (home-D130, providers-D131, settings-D132, working-2026-11-26, working-2026-11-27);
+     docs/project/research/competitive/apps: 10 entries.
+   git worktree list: 14 worktrees, 12 detached (several in use by other phase-0 tasks), one on codex/account-sign-in.
+   FINANCE_PAYMENT_EXCEEDS_REMAINING in mobile/lib: 0 (no «record what is left» offer; see NEW-750).
+   one_dialect_test.dart:20 `_dialectLeftInCode = 6` (D138's six words).

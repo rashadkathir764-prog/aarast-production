@@ -1,0 +1,1 @@
+from C:/Users/Rashad/AppData/Local/Temp/claude/8550c2c4edfde575/2054ecdc-bc30-4e3f-8bac-4553ec54de6b/scratchpad/wt-r7b/backend: node --test -r ts-node/register test/provider-chat-logic.test.ts test/conversation-lifecycle-locks.test.ts

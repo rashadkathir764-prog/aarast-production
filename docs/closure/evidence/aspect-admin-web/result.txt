@@ -1,0 +1,9 @@
+vitest run (admin-web):   Test Files 38 passed (38) / Tests 304 passed (304) / Duration 7.34s
+   (stderr shows React render stack traces inside tests that expect an error; no failure)
+tsc -b:                   exit 0, no output
+node --test (architecture contracts): tests 41, pass 41, fail 0
+production comparison at a3e6fe82d:
+   backend/src/admin/admin-audit.interceptor.ts line 65 route.startsWith('/admin') present -> NEW-890 present
+   backend/src/modules/identity/api/auth.controller.ts: admin/methods/remove (251), admin/password-reset/confirm (341) present
+   admin-web RequireAdminPermission.tsx: silent Navigate to "/" present (line 15) -> NEW-892 present
+   no AdminMethodsPage test at a3e6fe82d -> NEW-891 present

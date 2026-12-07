@@ -1,0 +1,24 @@
+# jscpd 4.0.5 clone sizes, 10 lines and 80 tokens, tree 05b3ca83c, 2026-11-30, json reporter without --silent
+## backend
+tr: warning: an unescaped backslash at end of string is not portable
+copies=21 over25=8 sizes=58,46,42,41,37,34,30,29,25,25,23,22,19,19,17,17,16,15,15,13,11
+34 backend/src/modules/collaboration/api/dto/create-shared-member.dto.ts:25 <> backend/src/modules/collaboration/api/dto/update-shared-member.dto.ts:15
+37 backend/src/modules/collaboration/api/dto/create-plan-invite.dto.ts:42 <> backend/src/modules/collaboration/api/dto/update-shared-member.dto.ts:13
+29 backend/src/tasks/dto/create-plan-task.dto.ts:24 <> backend/src/tasks/dto/update-task.dto.ts:22
+42 backend/src/onboarding/dto/import-local-task.dto.ts:4 <> backend/src/tasks/dto/create-task.dto.ts:4
+30 backend/src/onboarding/dto/complete-onboarding.dto.ts:54 <> backend/src/wedding-plans/dto/create-wedding-plan.dto.ts:21
+58 backend/src/marketplace/dto/create-plan-quote-request.dto.ts:17 <> backend/src/marketplace/dto/create-quote-request.dto.ts:16
+41 backend/src/guests/dto/update-guest.dto.ts:41 <> backend/src/onboarding/dto/import-local-guest.dto.ts:21
+46 backend/src/guests/dto/create-guest.dto.ts:18 <> backend/src/onboarding/dto/import-local-guest.dto.ts:18
+## admin-web
+tr: warning: an unescaped backslash at end of string is not portable
+copies=8 over25=2 sizes=28,27,21,19,17,16,13,11
+28 admin-web/src/features/catalog/CategoriesPage.tsx:244 <> admin-web/src/features/catalog/CitiesPage.tsx:168
+27 admin-web/src/features/catalog/CategoriesPage.tsx:232 <> admin-web/src/features/catalog/CitiesPage.tsx:156
+## mobile
+tr: warning: an unescaped backslash at end of string is not portable
+copies=33 over25=4 sizes=45,36,32,28,24,23,23,23,23,22,22,22,21,21,21,21,20,20,19,18,18,17,17,17,17,16,15,14,14,14,12,12,11
+28 mobile/lib/features/sharing/models/shared_member.dart:381 <> mobile/lib/features/sharing/models/shared_member.dart:345
+32 mobile/lib/features/provider_portal/screens/add_provider_package_screen.dart:273 <> mobile/lib/features/provider_portal/screens/add_provider_service_screen.dart:334
+36 mobile/lib/features/finance/widgets/payment_schedule_sheet.dart:311 <> mobile/lib/features/provider_portal/screens/provider_apply_screen.steps.dart:93
+45 mobile/lib/features/finance/data/finance_api.budget.dart:249 <> mobile/lib/features/finance/data/finance_api.budget.dart:187

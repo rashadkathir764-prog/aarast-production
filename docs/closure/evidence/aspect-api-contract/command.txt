@@ -1,0 +1,45 @@
+All commands run from Git Bash, from the repo root, on 2026-11-30, reading product code at 05b3ca83c (the checkout's product code equals it).
+  cd /d/ && cd /d/projects/aarast
+
+Reproduce everything (read-only; output captured with trailing spaces stripped):
+  bash docs/closure/evidence/aspect-api-contract/scripts/run-all.sh
+    extract-backend.mjs      360 routes from @Controller/@Get/@Post/@Patch/@Put/@Delete (backend/src/**/*.controller.ts)
+    extract-mobile.mjs       every string literal starting with /api/v1 in mobile/lib, with the HTTP method read from the call around it
+    extract-admin.mjs        every apiRequest(...) call in admin-web/src (not tests)
+    compare-doc-table.mjs    own route list vs the docs-sync table in docs/backend/API_CONTRACT.md
+    compare-routes.mjs       client calls (mobile, admin, public site) vs backend routes, both directions   [ALL=1 prints the matched rows]
+    shadow-check.mjs         a parameter route declared before a more specific literal route of the same depth
+    check-bodies.mjs         mobile request bodies written as a map literal vs the backend DTO class (ValidationPipe is whitelist + forbidNonWhitelisted)
+    check-admin-bodies.mjs   the same for admin-web
+    response-keys.mjs        keys the phone reads from responses that backend/src and the Prisma schema never name
+    admin-keys.mjs           the same for admin-web api types
+    doc-identifiers.mjs      camelCase identifiers in API_CONTRACT.md that no source names
+    dup-strings.mjs          Arabic strings of 14+ characters present in more than one file or layer
+    lang-scan.mjs            words banned by LANGUAGE.md in user-facing literals, by layer
+    catalog-drift.mjs        backend default catalogs vs mobile starter catalogs
+    code-text-parity.mjs     error codes mapped on the phone vs the server text
+    node scripts/docs-sync.mjs --check        -> docs-sync.txt
+    node scripts/docs-verify.mjs              -> docs-verify.txt
+
+Negative control (proves the comparers fail on planted errors; a throwaway tree outside the repo):
+  bash docs/closure/evidence/aspect-api-contract/scripts/negative-control.sh <work-dir> "$PWD/docs/closure/evidence/aspect-api-contract/scripts" > negative-control.txt
+
+Counts quoted in the fragment:
+  public-site dialect lines:
+    R='الحين|ما عاد|قبل ما|متى ما|بعد ما|مرة ثانية|ما يعرض|ما يشتغل|من النت|تشتي|هذي|تنفتح|جاية|ما تقدر|اللي'
+    grep -cE "$R" deploy/public-site/{rsvp.js,invite.js,invite.html,rsvp.html,support.html}     -> 9 1 7 1 3 (same at a3e6fe82d: git show a3e6fe82d:deploy/public-site/<file> | grep -cE "$R")
+  fold sites on money in the phone:
+    grep -rn "fold<num>\|fold<double>\|fold(0" mobile/lib/features/finance mobile/lib/features/wedding_plans/widgets/dashboard | wc -l     -> 21
+  money-plan fixtures keys:
+    node -e "const j=require('./mobile/test/fixtures/money_plan_fixtures.json');console.log(Object.keys(j.scenarios[0].answer).join(','))"
+      -> items,budget,expected,outstanding,obligations,duesByMonth,coverage,family
+  handlers present in production (NEW-820):
+    git show a3e6fe82d:<controller file> | grep "<handler>("   for the 11 handlers in unused-routes.txt
+  product code unchanged:
+    git diff --stat 05b3ca83c -- backend/src mobile/lib admin-web/src deploy/public-site     -> empty
+
+Checks before the reply:
+  node docs/closure/tools/registry-check.mjs --sources
+  node scripts/docs-verify.mjs
+  grep -rn "[[:space:]]$" docs/closure/evidence/aspect-api-contract docs/closure/fragments/aspect-api-contract.md     -> no line
+Not run (not allowed or out of scope): flutter commands, walks, emulator, any server, any production or AWS access.

@@ -96,9 +96,9 @@ $env:SENTRY_RELEASE = $releaseId
 flutter build appbundle --release `
   --build-name=$buildName `
   --build-number=$buildNumber `
-  --dart-define=AARAST_API_BASE_URL=https://aarast-api.shadowgardn.com `
-  --dart-define=AARAST_INVITE_HOST=aarast.shadowgardn.com `
-  --dart-define=AARAST_PUBLIC_ORIGIN=https://aarast.shadowgardn.com `
+  --dart-define=AARAST_API_BASE_URL=https://3.121.198.183 `
+  --dart-define=AARAST_INVITE_HOST=3.121.198.183 `
+  --dart-define=AARAST_PUBLIC_ORIGIN=https://3.121.198.183 `
   --dart-define=AARAST_SUPPORT_WHATSAPP=$env:AARAST_SUPPORT_WHATSAPP `
   --dart-define=AARAST_FIREBASE_API_KEY=$env:AARAST_FIREBASE_API_KEY `
   --dart-define=AARAST_FIREBASE_APP_ID=$env:AARAST_FIREBASE_APP_ID `
@@ -109,6 +109,11 @@ flutter build appbundle --release `
   --dart-define=AARAST_SENTRY_TRACES_SAMPLE_RATE=0.1 `
   --dart-define=SENTRY_RELEASE=$releaseId
 ```
+
+The production server is the AWS host on its Elastic IP. The
+`shadowgardn.com` names still point to the old server on rk-server, whose API
+name answers 502 (NEW-961, D162), so a build made on them never reaches
+production. They come back here only after their DNS records point to AWS.
 
 Every Android release names `AARAST_INVITE_HOST` (RA-MO-01): the public site
 host that serves the invite links, `assetlinks.json` and the privacy, terms and

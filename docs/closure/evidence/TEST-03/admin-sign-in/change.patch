@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/identity/internal/auth/auth.service.ts b/backend/src/modules/identity/internal/auth/auth.service.ts
+index 7b094912e..42a09ed16 100644
+--- a/backend/src/modules/identity/internal/auth/auth.service.ts
++++ b/backend/src/modules/identity/internal/auth/auth.service.ts
+@@ -1468,7 +1468,7 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
+             now,
+           });
+           if (otpClaim.outcome === "invalid") {
+-            return { otpInvalid: true as const };
++            throw this.otpInvalid();
+           }
+
+           const consumedChallenge = await this.challenges.consumeAdminLogin(

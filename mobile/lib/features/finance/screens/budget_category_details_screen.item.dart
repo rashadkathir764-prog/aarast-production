@@ -326,11 +326,17 @@ class _AgreementRow extends StatelessWidget {
           'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: profile.readerIsOwner)}',
         left <= 0 ? 'خالص' : 'المتبقي ${money(left)}',
       ]),
-      subtitleMaxLines: 2,
-      trailing: Text(
-        money(cost.totalAmount),
-        textAlign: TextAlign.end,
-        style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
+      // Three: at 320 and text 1.3 the second line cut «المتبقي 450,0…».
+      subtitleMaxLines: 3,
+      // A figure shrinks a little, never breaks (D118).
+      trailing: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          money(cost.totalAmount),
+          maxLines: 1,
+          textAlign: TextAlign.end,
+          style: JourneyType.of(JourneyType.body, weight: JourneyType.bold),
+        ),
       ),
       onTap: onTap,
     );
@@ -356,7 +362,7 @@ class _DueRow extends StatelessWidget {
     final late = line.isOverdue;
     final days = day == null ? null : daysUntilPlanDay(day);
     final when = day == null
-        ? 'بدون موعد'
+        ? 'بلا موعد'
         : late
         ? 'متأخرة ${arabicDays(-days!)}'
         : days == 0
@@ -383,13 +389,17 @@ class _DueRow extends StatelessWidget {
           'دُفع ${money(line.paidTowards)} من ${money(line.scheduledAmount)}',
       ]),
       subtitleMaxLines: 2,
-      trailing: Text(
-        money(line.amount),
-        textAlign: TextAlign.end,
-        style: JourneyType.of(
-          JourneyType.body,
-          weight: JourneyType.bold,
-          color: late ? AarastV3Color.danger : AarastV3Color.ink,
+      trailing: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          money(line.amount),
+          maxLines: 1,
+          textAlign: TextAlign.end,
+          style: JourneyType.of(
+            JourneyType.body,
+            weight: JourneyType.bold,
+            color: late ? AarastV3Color.danger : AarastV3Color.ink,
+          ),
         ),
       ),
       onTap: onTap,
@@ -425,14 +435,20 @@ class _PaidRow extends StatelessWidget {
         ?payment.costTitle,
         if (reversed) 'عُكست',
       ]),
-      trailing: Text(
-        money(payment.amount),
-        textAlign: TextAlign.end,
-        style: JourneyType.of(
-          JourneyType.body,
-          weight: JourneyType.bold,
-          color: reversed ? AarastV3Color.textFaint : AarastV3Color.ink,
-        ).copyWith(decoration: reversed ? TextDecoration.lineThrough : null),
+      // The agreement it paid and «عُكست» were cut by «…» on a narrow phone.
+      subtitleMaxLines: 2,
+      trailing: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          money(payment.amount),
+          maxLines: 1,
+          textAlign: TextAlign.end,
+          style: JourneyType.of(
+            JourneyType.body,
+            weight: JourneyType.bold,
+            color: reversed ? AarastV3Color.textFaint : AarastV3Color.ink,
+          ).copyWith(decoration: reversed ? TextDecoration.lineThrough : null),
+        ),
       ),
       onTap: onTap,
     );
@@ -600,8 +616,12 @@ class _EstimateSheetState extends State<_EstimateSheet> {
     final value = _value;
     final typed = _controller.text.trim().isNotEmpty;
     final currency = currencyLabelAr(widget.currency);
-    String plain(num amount) => keepCurrencyOnLine(
-      fullMoneyParts(amount, currencyCode: widget.currency).plainText,
+    // EXPERIENCE §4 (B12): the sheet's lines hide their amounts too.
+    String plain(num amount) => shownMoney(
+      context,
+      keepCurrencyOnLine(
+        fullMoneyParts(amount, currencyCode: widget.currency).plainText,
+      ),
     );
     final budget = widget.budget == null ? null : moneyValue(widget.budget);
     final others = widget.othersExpected;

@@ -1,0 +1,29 @@
+fatal: Not a valid object name 948deb28
+---
+0
++ codex/account-sign-in
+  main
+* phase/audit-remediation-2026-11-29
+  phase/branch-fixes-2026-11-16
+  phase/field-notes-2026-11-15
+  phase/guest-occasions
+  phase/pre-release-audit
+  phase/product-refinement-2026-11-26
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/ccr-4726748a-8lm5a4
+  remotes/origin/ccr-81980812-ul0dd5
+  remotes/origin/claude/design-critique-2026-11-14
+  remotes/origin/claude/user-flow-logic-i0ps0l
+  remotes/origin/main
+  remotes/origin/phase/audit-remediation-2026-11-29
+  remotes/origin/phase/branch-fixes-2026-11-16
+  remotes/origin/phase/field-notes-2026-11-15
+  remotes/origin/phase/guest-occasions
+  remotes/origin/phase/pre-release-audit
+  remotes/origin/phase/product-refinement-2026-11-26
+
+[جولة التصحيح 2] نتيجة الأمرين:
+--- git reflog --all | grep -c 948deb2
+0
+--- git fsck --lost-found --no-progress | grep -c 948deb2
+0

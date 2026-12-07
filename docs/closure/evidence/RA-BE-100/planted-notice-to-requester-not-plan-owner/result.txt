@@ -1,0 +1,32 @@
+== with the planted fault (2026-11-30)
+-- failed checks:
+-- tail:
+- 'cmx2weq880002v8ege826vytk'
+          ^
+
+    at main (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\scripts\smoke\booking-smoke.ts:461:12) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'cmx2weq7o0000v8egomw0b754',
+  expected: 'cmx2weq880002v8ege826vytk',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+ERROR - node.exe exited with 1.
+rc=1
+== after reverting the fault (git checkout -- backend/src/modules/marketplace/infrastructure/marketplace-admin.repository.ts)
+-- failed checks:
+-- tail:
+PASS - a blocked day refuses requests until it is unblocked
+PASS - a confirmed booking is reminded a week before, on both sides
+PASS - provider stats: views add up per day, with requests, offers and bookings
+PASS - a cancelled booking frees the provider's day
+PASS - a plan lists its bookings with the provider's name, to its people only
+PASS - a plan's booking request writes the offer's agreement in its money, once
+PASS - booking an offer again brings its cancelled agreement back into the money
+PASS - a booking asked again carries no change left waiting from before
+PASS - once «تم» is said on the day, the booking is neither cancelled nor moved
+PASS - a two-wedding day: three racing confirmations, exactly two win
+PASS - a lowered number keeps the bookings; the database refuses 21
+PASS - a suspension expires the open request, keeps the confirmed ones and tells both (a plan request its owner)
+rc=0

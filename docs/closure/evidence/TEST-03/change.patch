@@ -1,0 +1,13 @@
+diff --git a/backend/src/modules/identity/internal/auth/auth.service.ts b/backend/src/modules/identity/internal/auth/auth.service.ts
+index 7b094912e..317b0b0cb 100644
+--- a/backend/src/modules/identity/internal/auth/auth.service.ts
++++ b/backend/src/modules/identity/internal/auth/auth.service.ts
+@@ -680,7 +680,7 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
+         const claim = await this.claimOtpCodeInTransaction(tx, {
+           phone, purpose: OtpPurpose.VERIFY_PHONE, code, now,
+         });
+-        if (claim.outcome === "invalid") return false;
++        if (claim.outcome === "invalid") throw this.otpInvalid();
+         // RA-BE-21: said only now, to whoever holds the number.
+         await this.assertPhoneFree(tx, user.id, phone);
+         const result = await this.users.changePhone(tx, user.id, phone, now);

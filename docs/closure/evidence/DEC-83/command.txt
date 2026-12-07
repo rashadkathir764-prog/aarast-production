@@ -1,0 +1,5 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-83 option (c). What figure does «منها المهر X» sit under on the home money card?
+run (from the repository root):
+  git show 05b3ca83c:mobile/lib/features/wedding_plans/widgets/dashboard/aarast_dashboard_money_card.dart | sed -n 160,215p
+  git show 05b3ca83c:mobile/lib/features/finance/widgets/money_budget_words.dart | sed -n 20,46p

@@ -1,0 +1,72 @@
+queued call sites (.queued( in mobile/lib): 22
+serverOnly call sites (.serverOnly( in mobile/lib): 47
+queue entity types (entityType: ' literals), by count:
+     12 entityType: 'payment_schedule'
+     11 entityType: 'task'
+      9 entityType: 'cost'
+      7 entityType: 'budget_category'
+      5 entityType: 'guest'
+      5 entityType: 'funding_source'
+      4 entityType: 'notification'
+      4 entityType: 'cost_payment'
+      3 entityType: 'plan_event'
+      3 entityType: 'guest_group'
+      2 entityType: 'wedding_plan'
+      2 entityType: 'conversation'
+      1 entityType: 'user_settings'
+      1 entityType: 'user_privacy'
+      1 entityType: 'money_budget'
+      1 entityType: 'guest_invitation_card'
+      1 entityType: 'favorite_provider'
+plan-scoped queue entity types in offline_tables.dart:
+  static const planScopedQueueEntityTypes = {
+    'wedding_plan',
+    'plan_member',
+    'guest',
+    'guest_group',
+    'guest_invitation_card',
+    'plan_event',
+    'funding_source',
+    'task',
+    'budget_category',
+    'money_budget',
+    'cost',
+    'cost_payment',
+    'payment_schedule',
+    'booking',
+    'quote_request',
+  };
+stores that keep a waiting write or a draft (files naming SealedQueueStore, SensitiveValueVault or SharedPreferences):
+mobile/lib/core/forms/aarast_form_draft_store.dart
+mobile/lib/core/network/client_device_id.dart
+mobile/lib/core/offline/local_database.dart
+mobile/lib/core/offline/local_database_factory_stub.dart
+mobile/lib/core/offline/local_database_json.dart
+mobile/lib/core/offline/local_database_mobile.dart
+mobile/lib/core/offline/pending_plan_cleanup.dart
+mobile/lib/core/preferences/device_preferences.dart
+mobile/lib/core/push/push_notifications_controller.dart
+mobile/lib/core/security/app_lock_controller.dart
+mobile/lib/core/storage/auth_storage.dart
+mobile/lib/core/storage/sealed_queue_store.dart
+mobile/lib/core/storage/sensitive_value_vault.dart
+mobile/lib/core/storage/token_vault.dart
+mobile/lib/features/chat/data/chat_outbox.dart
+mobile/lib/features/marketplace/data/booking_moment_ledger.dart
+mobile/lib/features/marketplace/screens/provider_marketplace_screen.dart
+mobile/lib/features/onboarding/data/guest_onboarding_storage.dart
+mobile/lib/features/provider_portal/data/provider_approval_ledger.dart
+mobile/lib/features/provider_portal/data/provider_changes_ledger.dart
+mobile/lib/features/provider_portal/data/provider_offer_queue.dart
+mobile/lib/features/provider_portal/screens/provider_apply_screen.dart
+mobile/lib/features/provider_portal/screens/provider_changes_screen.dart
+mobile/lib/features/provider_portal/screens/provider_portal_screen.dart
+mobile/lib/features/wedding_plans/data/mahr_moment_ledger.dart
+mobile/lib/features/wedding_plans/screens/wedding_plan_dashboard_screen.dart
+mobile/lib/main.dart
+age limit on the phone queue (any Duration(days / inDays / createdAt.isBefore under core/offline):
+none
+retry budget: SyncQueueItem.maxAutoRetries
+82:  static const maxAutoRetries = 5;
+isNotNow statuses:
+986:      const {401, 408, 429, 502, 503, 504}.contains(statusCode);

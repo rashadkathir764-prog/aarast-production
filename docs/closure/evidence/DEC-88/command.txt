@@ -1,0 +1,7 @@
+# DEC-88 (RA-BE-131): a member's pending invitations in another person's plan after his account is erased. Read-only reads of 05b3ca83c, 2026-11-30.
+# Run from the repository root with: bash -x docs/closure/evidence/DEC-88/command.txt 2>&1 | sed 's/[[:space:]]*$//' > docs/closure/evidence/DEC-88/result.txt
+C=05b3ca83c
+git show $C:backend/src/modules/collaboration/infrastructure/collaboration-erasure.service.ts | grep -n '' | sed -n '69,84p'
+git show $C:backend/prisma/schema/collaboration.prisma | grep -n '' | sed -n '205,235p'
+git show $C:docs/project/DECISIONS.md | grep -n '' | sed -n '116p' | grep -o '(Q-22)[^(]*'
+git show $C:backend/src/modules/identity/internal/profile/erasure-graph.ts | grep -n '' | sed -n '55,67p'

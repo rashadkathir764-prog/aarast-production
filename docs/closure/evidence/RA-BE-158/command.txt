@@ -1,0 +1,8 @@
+Date 2026-11-30, base 05b3ca83c (see base.txt), from backend/.
+
+1. node --test -r ts-node/register test/plan-money-visibility.test.ts -> result.txt: tests 3, pass 3, fail 0.
+2. Route (a), planted fault in a detached throwaway worktree: change.patch restores the old default in
+   `toResponse` (backend/src/wedding-plans/wedding-plans.service.ts: `reader === undefined ||` shows money when no reader is named).
+   Same command -> result-planted.txt: tests 3, pass 2, fail 1 («RA-BE-158: with no reader named, the plan answer hides its money»).
+   Reverted; change.patch checked with git apply --check.
+3. Reading only: backend/src/modules/collaboration/internal/invite-access.service.ts:73 and :92 still return accountSetupRequired.

@@ -1,0 +1,48 @@
+NEW-952 (false «لا نستطيع الوصول الآن · تأخر الرد» banner) and NEW-953 (return to the start screen after sign-in or sign-up until the app is killed).
+Owner's report from his phone on the live server, 2026-12-05. Branch phase/audit-remediation-2026-11-29 at b129426e1.
+
+1. The live server (read-only, from the workstation):
+   curl -s -o /dev/null -w "%{http_code} ... total=%{time_total}" https://<production direct IP>/live   x8 -> 200, 0.64-0.86 s (first 2.34 s incl. TLS)
+   curl -s https://<production direct IP>/ready -> status ready; database, redis, media, openwa up
+   curl https://aarast-api.shadowgardn.com/live x6 -> 502 (old server, D162; see NEW-961)
+   release bundle mobile/build/app/outputs/bundle/release/aarast-1.0.0-8-05b3ca83.aab, base/lib/arm64-v8a/libapp.so:
+     the only API origin embedded is the production direct IP (not the old domain).
+   «فشل جلب البيانات» (owner's words): not found in mobile/lib, backend/src, admin-web/src, mobile/android, docs,
+   the app's 148 Dart packages, Flutter localizations, or git history (git log --all -S). Source unknown.
+
+2. NEW-952, investigated in a detached throwaway worktree (removed after this record; its five files were byte-identical
+   to the main tree before removal, cmp):
+   red:   flutter test test/core/offline/offline_reachability_test.dart
+          «one slow request is not the server out of reach»  Expected: not SyncState:<SyncState.offline> Actual: SyncState:<SyncState.offline>
+          «an answer after the failure does not leave the app offline»  same message
+   fix:   server_reachability.dart (answers counted, noteSent stamps the count on the request, observe ignores a failure
+          when the server answered after the request left), api_client.dart (one line: noteSent before handler.next),
+          offline_sync_service.dart (noteNetworkFailure does nothing while the tracker says reachable)
+   green: test/core/network and test/core/offline: All tests passed.
+   guard: server_reachability_test.dart «a failure counts only when nothing answered since it left» (written after the fix)
+
+3. NEW-953, on the Android emulator aarast_api36 against a local API and the isolated walks database (never the live server):
+   tried without a loop: fresh groom sign-in; sign-out then sign-in (same and other account); new account through a plan;
+   existing number on register; phone plan then sign-in; provider after a switch; background during the code step;
+   GPRS/EDGE throttle.
+   loop reproduced: an account read with no path signs in -> start screen; «تسجيل الدخول» returns to it; a plan added on
+   the server -> still the start screen, also after background/resume (before-43-plan-exists-still-start-screen.png);
+   only force-stop and reopen enters.
+   red:   test/features/account_contexts/account_context_entry_gate_no_path_reentry_test.dart
+          «entering the account again after a read that found no path asks the server again»  Expected: <2> Actual: <1>
+   fix 1: account_context_entry_gate.dart: an entry that finds no path asks the server again before the start screen.
+   after: the same account enters its plan without a restart (after-51-enters-plan-without-restart.png); an account with
+          no plan stays on the start screen with two reads in all; a single-plan account opens home; groom after sign-out
+          sees the chooser.
+   The trigger on a real account with a plan: test/features/account_contexts/account_contexts_api_test.dart
+          «an empty kept copy is not served when the server is out of reach»: first read [] kept, second read times out
+          -> listContexts returned the empty copy (red: Expected: throws <Instance of 'ApiException'>, Actual: a list).
+   fix 2: offline_contract.dart blobList(emptyCopyIsUnknown:), used by account_contexts_api.dart only; an empty copy of
+          the paths is not an answer, so the gate shows the failure and retries. Other lists keep RA-MO-203.
+   green: flutter test --no-pub test/features/account_contexts/ test/core/offline/ test/core/network/ -> +230 All tests passed
+          guard «a kept copy with paths is still served when out of reach» passes before and after.
+
+4. Gate: node scripts/gates.mjs --quick --only mobile (see the commit message for its result).
+
+Not run: the owner's phone on Yemen mobile data (the acceptance walk for both items); the exact trigger on his phone
+was not reproduced; the journey walks (walks.ps1).

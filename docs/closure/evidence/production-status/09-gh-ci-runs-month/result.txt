@@ -1,0 +1,12 @@
+== runs since 2026-11-01
+[{"count":259,"name":"CI"},{"count":3,"name":"Release images"}]
+
+== CI runs since 2026-11-23 (7 days)
+45
+
+# ESTIMATES, at 77-78 minutes per CI run as measured on two runs (07-gh-ci-job-minutes):
+#   November: 259 x ~78 = ~20,000 minutes. These ran on a PUBLIC repository, so they were free and not billed.
+#   last 7 days: 45 x ~78 = ~3,500 minutes: the rate that matters now.
+#   The Free plan's 2,000 minutes a month cover all private repositories of the account together,
+#   about 25 CI runs, about 12 changes pushed to the branch and then to main.
+# Older runs may have had fewer or shorter jobs; this is an estimate, not a bill.

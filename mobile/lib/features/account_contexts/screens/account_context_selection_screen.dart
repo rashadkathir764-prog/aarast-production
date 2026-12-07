@@ -135,7 +135,8 @@ class _AccountContextSelectionScreenState
 
 /// One path: a letter in the plan's colour, its name, what it is to you,
 /// and a tag. Contexts carry no relation («أخوك») and no participant role,
-/// so the line says what is known.
+/// so the line says what is known, and the tag is the membership's one
+/// name ([AccountContext.memberName], NEW-963).
 class _PathCard extends StatelessWidget {
   const _PathCard({
     required this.path,
@@ -155,14 +156,6 @@ class _PathCard extends StatelessWidget {
     final bride = path.persona == AccountContextPersona.bride;
     // A participant who edits nothing («يشوف بس») is not helping: he
     // follows the plan.
-    final rights = path.permissions;
-    final edits =
-        rights.canEditPlan ||
-        rights.canManageTasks ||
-        rights.canManageGuests ||
-        rights.canManageProviders ||
-        rights.canManageMoney ||
-        rights.canInviteMembers;
     final (Color color, String tag, String line) = switch (path.role) {
       AccountContextRole.owner => (
         AarastV3Color.brandAccentStrong,
@@ -171,8 +164,8 @@ class _PathCard extends StatelessWidget {
       ),
       AccountContextRole.contributor => (
         bride ? AarastV3Color.rose : AarastV3Color.primary,
-        context.say('مشارك', 'مشاركة'),
-        edits
+        path.memberName(feminine: context.journeyProfile.feminine),
+        path.changesPlan
             ? context.say('تساعد فيها', 'تساعدين فيها')
             : context.say('تتابعها', 'تتابعينها'),
       ),

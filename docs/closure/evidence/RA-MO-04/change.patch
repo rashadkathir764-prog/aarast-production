@@ -1,0 +1,16 @@
+diff --git a/mobile/lib/core/routing/root_tab_back_scope.dart b/mobile/lib/core/routing/root_tab_back_scope.dart
+index 011cd369..d4cc9192 100644
+--- a/mobile/lib/core/routing/root_tab_back_scope.dart
++++ b/mobile/lib/core/routing/root_tab_back_scope.dart
+@@ -38,5 +38,10 @@ class _RootTabBackScopeState extends State<RootTabBackScope> {
+   bool _rebuildScheduled = false;
+
+-  _TabBackStepState? get _activeStep => _steps[widget.activeIndex];
++  _TabBackStepState? get _activeStep {
++    for (final step in _steps.values) {
++      if (step.widget.nested) return step;
++    }
++    return _steps[widget.activeIndex];
++  }
+
+   bool get _activeTabIsNested => _activeStep?.widget.nested ?? false;

@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/features/finance/widgets/money_cover_words.dart b/mobile/lib/features/finance/widgets/money_cover_words.dart
+index cbc733d70..f7e28474b 100644
+--- a/mobile/lib/features/finance/widgets/money_cover_words.dart
++++ b/mobile/lib/features/finance/widgets/money_cover_words.dart
+@@ -73,7 +73,7 @@ MoneyCoverTag moneyCoverTag(
+     case MoneyCoverageVerdict.covered:
+       return (ok: true, conditional: false, words: 'يكفي');
+     case MoneyCoverageVerdict.coveredIfPledges:
+-      return (ok: true, conditional: true, words: 'يكفي إن وصل الموعود');
++      return (ok: true, conditional: true, words: 'يكفي');
+     case MoneyCoverageVerdict.short:
+       final run = coverage.withPledges;
+       final deepest = run.deepest ?? run.firstShort!;

@@ -13,6 +13,7 @@ import {
   type SentInvitation,
   toldOccasions,
 } from "../src/modules/guests/domain/guest-invitations";
+import { guestMapLink } from "../src/modules/planning/domain/plan-event-rules";
 
 // D116: where a guest stands with each occasion, the counts, what a send
 // names and the WhatsApp text, for fixed cases, as the server works them
@@ -261,6 +262,21 @@ const messageCases: MessageCase[] = [
   },
 ];
 
+// D181: the link an occasion's guests receive: its place picked on the map
+// (the database's decimals, zeros kept) before a pasted link. The phone's
+// `PlanEvent.guestMapLink` must build the same.
+const pinLinkCases = [
+  { name: "a picked place", latitude: "15.3694450", longitude: "44.1910060", mapUrl: null },
+  {
+    name: "a picked place before a pasted link",
+    latitude: "-0.0000001",
+    longitude: "-179.5000000",
+    mapUrl: "https://maps.app.goo.gl/x",
+  },
+  { name: "a pasted link alone", latitude: null, longitude: null, mapUrl: "https://maps.app.goo.gl/x" },
+  { name: "nothing", latitude: null, longitude: null, mapUrl: null },
+];
+
 function serialisedInput(input: RsvpMessageInput) {
   return {
     ...input,
@@ -291,6 +307,7 @@ function fixtures() {
       input: serialisedInput(entry.input),
       text: buildRsvpMessage(entry.input),
     })),
+    pinLinks: pinLinkCases.map((entry) => ({ ...entry, link: guestMapLink(entry) })),
   };
 }
 

@@ -1,0 +1,65 @@
+base=39ad3c331 (= a49c2e536^) tests-from=a49c2e536
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/payment-schedule-due.test.ts
+✖ RA-BE-53: a reminder asks for no more than the agreement still owes (0.4872ms)
+✖ RA-BE-53: a reminder inside what is left asks for its own amount (0.0916ms)
+✖ RA-BE-53: nothing is asked of an agreement paid in full (0.0811ms)
+✖ RA-BE-53: «the next payment» in the money picture asks for what is left (3.3767ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 467.7644
+
+✖ failing tests:
+
+test at test\payment-schedule-due.test.ts:12:22
+✖ RA-BE-53: a reminder asks for no more than the agreement still owes (0.4872ms)
+  TypeError [Error]: (0 , payment_schedule_policy_1.scheduleAmountDue) is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\payment-schedule-due.test.ts:15:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test\payment-schedule-due.test.ts:15:22
+✖ RA-BE-53: a reminder inside what is left asks for its own amount (0.0916ms)
+  TypeError [Error]: (0 , payment_schedule_policy_1.scheduleAmountDue) is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\payment-schedule-due.test.ts:19:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test\payment-schedule-due.test.ts:19:22
+✖ RA-BE-53: nothing is asked of an agreement paid in full (0.0811ms)
+  TypeError [Error]: (0 , payment_schedule_policy_1.scheduleAmountDue) is not a function
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\payment-schedule-due.test.ts:24:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test\payment-schedule-due.test.ts:22:22
+✖ RA-BE-53: «the next payment» in the money picture asks for what is left (3.3767ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  '500000' !== '200000'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\payment-schedule-due.test.ts:80:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '500000',
+    expected: '200000',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+rc=1

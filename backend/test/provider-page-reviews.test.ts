@@ -37,7 +37,14 @@ test("the page's day is read exactly as the list's: a malformed one is a 400, a 
   );
 });
 
-function detailsDatabase(options: { closed?: boolean; confirmed?: number; capacity?: number }) {
+function detailsDatabase(options: {
+  closed?: boolean;
+  confirmed?: number;
+  /** D189: his own bookings not cancelled on the day. */
+  own?: number;
+  capacity?: number;
+}) {
+  const ownAsked: any[] = [];
   const providerRow = {
     id: PROVIDER, userId: "owner", cityId: "c1", primaryCategoryId: null, businessName: "قاعة الريان",
     ownerName: null, phone: "777", whatsapp: null, email: null, description: null, address: null,
@@ -50,6 +57,7 @@ function detailsDatabase(options: { closed?: boolean; confirmed?: number; capaci
   const asked: string[] = [];
   return {
     asked,
+    ownAsked,
     prisma: {
       $queryRaw: async () => [],
       provider: {
@@ -66,6 +74,14 @@ function detailsDatabase(options: { closed?: boolean; confirmed?: number; capaci
       booking: {
         groupBy: async () =>
           options.confirmed ? [{ providerId: PROVIDER, _count: { _all: options.confirmed } }] : [],
+      },
+      providerOwnBooking: {
+        groupBy: async (args: any) => {
+          ownAsked.push(args);
+          return options.own
+            ? [{ providerId: PROVIDER, _count: { _all: options.own }, clientName: "عميل خاص" }]
+            : [];
+        },
       },
     },
   };
@@ -87,6 +103,17 @@ test("the provider's page says CLOSED or FULL for the asked day, with the list's
   const open = await service(detailsDatabase({ confirmed: 1, capacity: 2 }).prisma)
     .findProvider(PROVIDER, { eventDate: "2027-02-18" });
   assert.equal(open.dayStatus, null, "a seat left is no proof he is free: nothing is said");
+
+  // D189: a booking he wrote in his own calendar fills the day as a
+  // confirmed one does; the couple read only that the day is full, never
+  // whose booking it is.
+  const own = detailsDatabase({ confirmed: 1, own: 1, capacity: 2 });
+  const ownFull = await service(own.prisma).findProvider(PROVIDER, { eventDate: "2027-02-18" });
+  assert.equal(ownFull.dayStatus, "FULL");
+  assert.deepEqual(own.ownAsked.map((args) => args.by), [["providerId"]]);
+  assert.equal(own.ownAsked[0].where.cancelledAt, null, "a cancelled one frees its seat");
+  assert.equal(own.ownAsked[0].select, undefined, "only a count is read");
+  assert.doesNotMatch(JSON.stringify(ownFull), /عميل خاص/);
 
   const noDay = detailsDatabase({ closed: true });
   assert.equal((await service(noDay.prisma).findProvider(PROVIDER)).dayStatus, null);

@@ -1,0 +1,4 @@
+cd backend && node --test -r ts-node/register test/idempotency-interceptor.test.ts
+cd backend && node --test -r ts-node/register test/scheduler-lock.test.ts
+node --test deploy/monitoring/monitoring-config.test.mjs
+(كل أمر شُغّل على حدة بهذه الصيغة؛ والنتائج ملخصة في result.txt)

@@ -12,8 +12,9 @@ export type ProviderDayUnavailable = "CLOSED" | "FULL";
  * RA-BE-150 (Q-36): the one reading of «is this provider free that day».
  * The caller holds the provider's row lock, so the count and the write it
  * guards cannot interleave with another decision for him. Every confirmed
- * booking counts toward the day's seats whoever asked (RA-BE-154); the
- * seats are per day.
+ * booking counts toward the day's seats whoever asked (RA-BE-154), and so
+ * does each booking he wrote in his own calendar and has not cancelled
+ * (D189); the seats are per day.
  */
 export async function providerDayUnavailable(
   tx: Tx,

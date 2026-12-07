@@ -1,0 +1,6 @@
+date: 2026-11-30, base 05b3ca83c (product code unchanged on the branch)
+purpose: independent opinion, DEC-69. Does every price the provider page shows carry the date it was last changed?
+run (from the repository root):
+  git grep -n "priceUpdatedAt" 05b3ca83c -- backend/src
+  git show 05b3ca83c:backend/src/marketplace/provider-list-scope.ts | sed -n 85,100p
+  git show 05b3ca83c:mobile/lib/features/marketplace/widgets/provider_trust_signals.dart | sed -n 8,50p

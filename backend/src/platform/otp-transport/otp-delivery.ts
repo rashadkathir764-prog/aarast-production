@@ -23,6 +23,18 @@ export class OtpDeliveryUncertainError extends Error {
 }
 
 /**
+ * D160 step 2: the channel certainly sent nothing (it could not be reached,
+ * or said NOT_ATTEMPTED). The caller withdraws the new code, gives back the
+ * quota and restores the code it replaced.
+ */
+export class OtpDeliveryNotAttemptedError extends Error {
+  constructor() {
+    super('OTP delivery was not attempted');
+    this.name = 'OtpDeliveryNotAttemptedError';
+  }
+}
+
+/**
  * How long a code lives, in whole minutes: the one reading of
  * `OTP_EXPIRES_MINUTES` (default 5, at most 60), shared by the identity
  * module that stores the expiry and the channel that tells the person.

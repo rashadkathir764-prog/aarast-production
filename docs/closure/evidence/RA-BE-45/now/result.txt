@@ -1,0 +1,13 @@
+== smoke:review-reply (ملخص)
+PASS - a new review tells the provider «4 نجوم من …», opening p27
+PASS - only his own review, once; a second reply is 409 REVIEW_ALREADY_REPLIED
+PASS - the reviewer is told and the notice opens the provider's page
+PASS - customers read the reply; a replied review keeps its words (409 REVIEW_HAS_REPLY)
+PASS - two replies at once: one lands, one is refused
+PASS - the moderation team hides and shows a reply; customers stop and start reading it
+PASS - a review without a reply has no reply to hide
+PASS - «مبلّغ عنها» lists the reported reviews, five reasons, and counts all six
+PASS - «خلّه» and «أخفِ» both answer the reports; the list empties
+PASS - a hidden review cannot be reported (404)
+PASS - a hidden review stays hidden: its author can neither delete it nor write another
+PASS - a later report brings a kept review back to «مبلّغ عنها»

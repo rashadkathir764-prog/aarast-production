@@ -1,0 +1,1 @@
+(same planted fault serves RA-BE-79: provider-chat-logic's CONVERSATION_BLOCKED_BY_OTHER test; copied from RA-BE-169 evidence)

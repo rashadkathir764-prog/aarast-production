@@ -1,0 +1,13 @@
+diff --git a/mobile/lib/features/marketplace/screens/quote_request_screen.dart b/mobile/lib/features/marketplace/screens/quote_request_screen.dart
+index 2171d6012..4308428b2 100644
+--- a/mobile/lib/features/marketplace/screens/quote_request_screen.dart
++++ b/mobile/lib/features/marketplace/screens/quote_request_screen.dart
+@@ -79,7 +79,7 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
+   bool? _shareContactChoice;
+
+   bool get _shareContact =>
+-      _shareContactChoice ?? !context.journeyProfile.isBride;
++      _shareContactChoice ?? true;
+   String? _guestError;
+   bool _didApplyInitialPlanContext = false;
+   final Set<String> _routeLaunchesInFlight = <String>{};

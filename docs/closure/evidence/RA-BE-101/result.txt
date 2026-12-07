@@ -1,0 +1,10 @@
+WITH FAULT:
+✖ RA-BE-101: a team member does not decide on his own business's photos (5.183ms)
+ℹ pass 1
+ℹ fail 1
+✖ failing tests:
+✖ RA-BE-101: a team member does not decide on his own business's photos (5.183ms)
+
+REVERTED (worktree status: clean):
+ℹ pass 2
+ℹ fail 0

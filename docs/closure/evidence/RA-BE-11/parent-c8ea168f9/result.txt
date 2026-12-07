@@ -1,0 +1,123 @@
+base=7bd66e7de (= c8ea168f9^) tests-from=c8ea168f9
+cmd: TS_NODE_TRANSPILE_ONLY=true node --test -r ts-node/register test/privacy-contract.test.ts
+✔ review identity uses an allowlist that excludes contact details (0.9767ms)
+✔ public review identity uses an administrator application name (0.1022ms)
+✔ D63 (w40): a reviewer who keeps the first name only is read by it; moderation reads the whole name (0.1617ms)
+✔ Sentry receives a synthetic error without the original sensitive message (2.8148ms)
+✖ no route looks an account up by its phone (1.3797ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3101.2797
+
+✖ failing tests:
+
+test at test\privacy-contract.test.ts:60:22
+✖ no route looks an account up by its phone (1.3797ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /@Get\(["']lookup["']\)/. Input:
+
+  'import {\n' +
+    '  Body,\n' +
+    '  Controller,\n' +
+    '  Get,\n' +
+    '  HttpCode,\n' +
+    '  HttpStatus,\n' +
+    '  Patch,\n' +
+    '  Post,\n' +
+    '  Query,\n' +
+    '  UseGuards,\n' +
+    '} from "@nestjs/common";\n' +
+    'import { Throttle } from "@nestjs/throttler";\n' +
+    'import { AuthenticatedUser } from "../public/identity-session.types";\n' +
+    'import { CurrentUser } from "../public/current-user.decorator";\n' +
+    'import { JwtAuthGuard } from "../public/jwt-auth.guard";\n' +
+    'import { UpdateProfileDto } from "./user-dto/update-profile.dto";\n' +
+    'import { UpdateSettingsDto } from "./user-dto/update-settings.dto";\n' +
+    'import { UserLookupDto } from "./user-dto/user-lookup.dto";\n' +
+    'import { UpdatePrivacyDto } from "./user-dto/privacy.dto";\n' +
+    'import { UsersService } from "../internal/profile/users.service";\n' +
+    'import { DataExportService } from "../internal/profile/data-export.service";\n' +
+    '\n' +
+    '@Controller("api/v1/users")\n' +
+    '@UseGuards(JwtAuthGuard)\n' +
+    'export class UsersController {\n' +
+    '  constructor(\n' +
+    '    private readonly usersService: UsersService,\n' +
+    '    private readonly dataExports: DataExportService,\n' +
+    '  ) {}\n' +
+    '\n' +
+    '  @Patch("me")\n' +
+    '  updateMe(\n' +
+    '    @CurrentUser() currentUser: AuthenticatedUser,\n' +
+    '    @Body() dto: UpdateProfileDto,\n' +
+    '  ) {\n' +
+    '    return this.usersService.updateMe(currentUser, dto);\n' +
+    '  }\n' +
+    '\n' +
+    "  // D63 (w40): a one-time link to the account's own data.\n" +
+    '  @Post("me/exports")\n' +
+    '  @HttpCode(HttpStatus.CREATED)\n' +
+    '  @Throttle({ default: { limit: 5, ttl: 60_000 } })\n' +
+    '  createExport(@CurrentUser() currentUser: AuthenticatedUser) {\n' +
+    '    return this.dataExports.create(currentUser);\n' +
+    '  }\n' +
+    '\n' +
+    '  @Get("me/privacy")\n' +
+    '  getPrivacy(@CurrentUser() currentUser: AuthenticatedUser) {\n' +
+    '    return this.usersService.getPrivacy(currentUser);\n' +
+    '  }\n' +
+    '\n' +
+    '  @Patch("me/privacy")\n' +
+    '  updatePrivacy(\n' +
+    '    @CurrentUser() currentUser: AuthenticatedUser,\n' +
+    '    @Body() dto: UpdatePrivacyDto,\n' +
+    '  ) {\n' +
+    '    return this.usersService.updatePrivacy(currentUser, dto);\n' +
+    '  }\n' +
+    '\n' +
+    '  @Get("lookup")\n' +
+    '  @Throttle({ default: { limit: 15, ttl: 60_000 } })\n' +
+    '  lookupByPhone(\n' +
+    '    @CurrentUser() currentUser: AuthenticatedUser,\n' +
+    '    @Query() query: UserLookupDto,\n' +
+    '  ) {\n' +
+    '    return this.usersService.lookupByPhone(\n' +
+    '      currentUser,\n' +
+    '      query.weddingPlanId,\n' +
+    '      query.phone,\n' +
+    '    );\n' +
+    '  }\n' +
+    '\n' +
+    '  @Get("me/settings")\n' +
+    '  getSettings(@CurrentUser() currentUser: AuthenticatedUser) {\n' +
+    '    return this.usersService.getSettings(currentUser);\n' +
+    '  }\n' +
+    '\n' +
+    '  @Patch("me/settings")\n' +
+    '  updateSettings(\n' +
+    '    @CurrentUser() currentUser: AuthenticatedUser,\n' +
+    '    @Body() dto: UpdateSettingsDto,\n' +
+    '  ) {\n' +
+    '    return this.usersService.updateSettings(currentUser, dto);\n' +
+    '  }\n' +
+    '}\n'
+
+      at TestContext.<anonymous> (C:\Users\Rashad\AppData\Local\Temp\claude\8550c2c4edfde575\2054ecdc-bc30-4e3f-8bac-4553ec54de6b\scratchpad\wt-r7b\backend\test\privacy-contract.test.ts:82:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `import {\n  Body,\n  Controller,\n  Get,\n  HttpCode,\n  HttpStatus,\n  Patch,\n  Post,\n  Query,\n  UseGuards,\n} from "@nestjs/common";\nimport { Throttle } from "@nestjs/throttler";\nimport { AuthenticatedUser } from "../public/identity-session.types";\nimport { CurrentUser } from "../public/current-user.decorator";\nimport { JwtAuthGuard } from "../public/jwt-auth.guard";\nimport { UpdateProfileDto } from "./user-dto/update-profile.dto";\nimport { UpdateSettingsDto } from "./user-dto/update-settings.dto";\nimport { UserLookupDto } from "./user-dto/user-lookup.dto";\nimport { UpdatePrivacyDto } from "./user-dto/privacy.dto";\nimport { UsersService } from "../internal/profile/users.service";\nimport { DataExportService } from "../internal/profile/data-export.service";\n\n@Controller("api/v1/users")\n@UseGuards(JwtAuthGuard)\nexport class UsersController {\n  constructor(\n    private readonly usersService: UsersService,\n    private readonly dataExports: DataExportService,\n  ) {}\n\n  @Patch("me")\n  updateMe(\n    @CurrentUser() currentUser: AuthenticatedUser,\n    @Body() dto: UpdateProfileDto,\n  ) {\n    return this.usersService.updateMe(currentUser, dto);\n  }\n\n  // D63 (w40): a one-time link to the account's own data.\n  @Post("me/exports")\n  @HttpCode(HttpStatus.CREATED)\n  @Throttle({ default: { limit: 5, ttl: 60_000 } })\n  createExport(@CurrentUser() currentUser: AuthenticatedUser) {\n    return this.dataExports.create(currentUser);\n  }\n\n  @Get("me/privacy")\n  getPrivacy(@CurrentUser() currentUser: AuthenticatedUser) {\n    return this.usersService.getPrivacy(currentUser);\n  }\n\n  @Patch("me/privacy")\n  updatePrivacy(\n    @CurrentUser() currentUser: AuthenticatedUser,\n    @Body() dto: UpdatePrivacyDto,\n  ) {\n    return this.usersService.updatePrivacy(currentUser, dto);\n  }\n\n  @Get("lookup")\n  @Throttle({ default: { limit: 15, ttl: 60_000 } })\n  lookupByPhone(\n    @CurrentUser() currentUser: AuthenticatedUser,\n    @Query() query: UserLookupDto,\n  ) {\n    return this.usersService.lookupByPhone(\n      currentUser,\n      query.weddingPlanId,\n      query.phone,\n    );\n  }\n\n  @Get("me/settings")\n  getSettings(@CurrentUser() currentUser: AuthenticatedUser) {\n    return this.usersService.getSettings(currentUser);\n  }\n\n  @Patch("me/settings")\n  updateSettings(\n    @CurrentUser() currentUser: AuthenticatedUser,\n    @Body() dto: UpdateSettingsDto,\n  ) {\n    return this.usersService.updateSettings(currentUser, dto);\n  }\n}\n`,
+    expected: /@Get\(["']lookup["']\)/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+rc=1

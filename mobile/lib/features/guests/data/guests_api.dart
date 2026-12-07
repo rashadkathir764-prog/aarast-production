@@ -58,6 +58,19 @@ class GuestsApi {
     return items.map(Guest.fromJson).toList();
   }
 
+  /// NEW-955: when [weddingPlanId]'s list last came from the server, kept
+  /// on the phone so a restart without a connection still knows it.
+  Future<DateTime?> guestsReadAt(String weddingPlanId) async {
+    final json = await _reads.cachedBlob(_readAtKey(weddingPlanId));
+    return DateTime.tryParse(json?['at']?.toString() ?? '');
+  }
+
+  /// NEW-955: the list just came from the server at [at].
+  Future<void> noteGuestsRead(String weddingPlanId, DateTime at) =>
+      _reads.putBlob(_readAtKey(weddingPlanId), {'at': at.toIso8601String()});
+
+  String _readAtKey(String weddingPlanId) => 'guests-read-at:$weddingPlanId';
+
   /// The phone's copy alone (D85: shown before the server is asked).
   Future<List<Guest>> cachedGuests(String weddingPlanId) async {
     final rows = await _reads.cachedList(

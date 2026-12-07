@@ -1,0 +1,16 @@
+diff --git a/backend/src/modules/marketplace/infrastructure/marketplace-booking.repository.ts b/backend/src/modules/marketplace/infrastructure/marketplace-booking.repository.ts
+index c19386642..94d73ca48 100644
+--- a/backend/src/modules/marketplace/infrastructure/marketplace-booking.repository.ts
++++ b/backend/src/modules/marketplace/infrastructure/marketplace-booking.repository.ts
+@@ -504,10 +504,7 @@ export async function hasCompletedBookingWith(
+       // B-22: a wedding the provider reported «ما صار» is not reviewed,
+       // unless the provider's reason is its own absence (RA-BE-46): «ما
+       // حضرنا» closed the review of exactly that.
+-      OR: [
+-        { notHappenedAt: null },
+-        { notHappenedReason: 'WE_DID_NOT_ATTEND' },
+-      ],
++      OR: [{ notHappenedAt: null }],
+       quoteRequestId: { in: quotes.map((quote) => quote.id) },
+     },
+   });

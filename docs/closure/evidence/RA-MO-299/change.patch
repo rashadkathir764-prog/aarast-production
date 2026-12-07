@@ -1,0 +1,45 @@
+diff --git a/mobile/lib/features/provider_portal/providers/provider_dashboard_provider.dart b/mobile/lib/features/provider_portal/providers/provider_dashboard_provider.dart
+index a27334a4..9b175236 100644
+--- a/mobile/lib/features/provider_portal/providers/provider_dashboard_provider.dart
++++ b/mobile/lib/features/provider_portal/providers/provider_dashboard_provider.dart
+@@ -593,6 +593,5 @@ class ProviderDashboardProvider extends ChangeNotifier
+       // which the network layer had already put into Arabic, so the «ما في
+       // ملف مزود» state never showed.
+-      if ((!profileRead && error.statusCode == 404) ||
+-          _isMissingProviderProfile(error.message)) {
++      if (_isMissingProviderProfile(error.message)) {
+         _profile = null;
+         _hasProviderProfile = false;
+diff --git a/mobile/test/features/marketplace/provider_dashboard_resilience_test.dart b/mobile/test/features/marketplace/provider_dashboard_resilience_test.dart
+index 674c48cf..098a5b4f 100644
+--- a/mobile/test/features/marketplace/provider_dashboard_resilience_test.dart
++++ b/mobile/test/features/marketplace/provider_dashboard_resilience_test.dart
+@@ -9,4 +9,16 @@ import 'package:flutter_test/flutter_test.dart';
+
+ void main() {
++  test('probe RA-MO-299: a 404 on the profile is no provider profile', () async {
++    final api = _ProviderDashboardApiFake(status: 'ACTIVE')..noProfile = true;
++    final dashboard = ProviderDashboardProvider(api);
++
++    await dashboard.loadDashboard();
++
++    expect(dashboard.hasProviderProfile, isFalse);
++    expect(dashboard.profile, isNull);
++    // «ما في ملف مزود» is a state, not an error the person is shown.
++    expect(dashboard.errorMessage, isNull);
++  });
++
+   test(
+     'non-active provider keeps profile and skips active-only endpoints',
+@@ -133,6 +145,11 @@ class _ProviderDashboardApiFake extends ProviderDashboardApi {
+   int operationalCalls = 0;
+
++  bool noProfile = false;
++
+   @override
+   Future<ProviderDashboardProfile> getProfile() async {
++    if (noProfile) {
++      throw const ApiException('ما لقينا هذا الملف.', statusCode: 404);
++    }
+     return ProviderDashboardProfile(
+       id: 'provider-1',

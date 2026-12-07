@@ -113,9 +113,16 @@ test("preserves valid non-Yemen international numbers", () => {
     "+12025550123",
   );
   assert.equal(
-    PhoneNormalizer.normalizeRequired("0044 20 7946 0958"),
+    PhoneNormalizer.normalizeRequired("0044 7911 123456"),
+    "+447911123456",
+  );
+  // D158: a fixed line is kept as a contact; a WhatsApp code cannot reach
+  // it, so it opens no account.
+  assert.equal(
+    PhoneNormalizer.normalizeOptional("0044 20 7946 0958"),
     "+442079460958",
   );
+  assert.throws(() => PhoneNormalizer.normalizeRequired("0044 20 7946 0958"));
 });
 
 test("provides legacy lookup variants for normalized Yemen phones", () => {

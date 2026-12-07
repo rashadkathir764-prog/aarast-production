@@ -1310,8 +1310,10 @@ void main() {
       act: (tester) async {
         await tester.tap(find.byKey(const ValueKey('category-chip-cat-halls')));
         await _settle(tester);
+        // The list is dragged by its first card: D179's full-width cards
+        // leave the third (h-rayyan) below the first screen, unbuilt.
         await tester.drag(
-          find.byKey(const Key('provider-marketplace-card-h-rayyan')),
+          find.byKey(const Key('provider-marketplace-card-h-saba')),
           const Offset(0, -300),
         );
         await _settle(tester);
@@ -1543,8 +1545,10 @@ void main() {
         double bottomOf(Finder finder) => tester.getRect(finder).bottom;
         // The app starts under the phone's status bar (32 of the 800).
         rest = bottomOf(find.byKey(const ValueKey('providers-controls'))) - 32;
+        // The list is dragged by its first card: D179's full-width cards
+        // leave the third (h-rayyan) below the first screen, unbuilt.
         await tester.drag(
-          find.byKey(const Key('provider-marketplace-card-h-rayyan')),
+          find.byKey(const Key('provider-marketplace-card-h-saba')),
           const Offset(0, -400),
         );
         await _settle(tester);

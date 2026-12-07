@@ -1,0 +1,7 @@
+date 2026-11-30; base 05b3ca83c; fix commit c15095df4 (not an ancestor of a3e6fe82d)
+point 1: batch run (evidence/MOB-03) "00:07 +146: All tests passed!"; the file alone after the revert: "00:01 +14: All tests passed!"
+point 2, route (a): old behaviour planted (change.patch: the tap is claimed at once without waiting for the account's contexts):
+  "00:01 +12 -2: Some tests failed." failing: "a provider tap waits for the account's contexts [E]" (Actual: ['/notifications']) and "a tap whose contexts never come opens the inbox in the end [E]"
+  (route (b) is not usable: the test does not compile at c15095df4^)
+point 3: "a provider tap waits for the account's contexts" is the defect's own case (a provider's tap must reach his inbox, not /notifications).
+not run: a real push on a device

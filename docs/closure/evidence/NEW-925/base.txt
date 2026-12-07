@@ -1,0 +1,5 @@
+الفرع: phase/audit-remediation-2026-11-29
+الحفظ: af0d36de0d43a231ae881e19f797bf432ec7d1ed (HEAD)، وشجرة العمل فيها تعديلات المرحلة صفر غير المحفوظة في docs/closure/.
+result-head.txt: نسخ HEAD من docs/closure/LIVE_RISKS.md وdocs/closure/registry/*.md.
+result.txt: شجرة العمل يوم 2026-11-30 بعد تصحيحات المهمة 17 (جولتا التصحيح 1 و2).
+node: v24.22.3

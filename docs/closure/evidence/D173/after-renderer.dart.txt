@@ -1,0 +1,1792 @@
+// AFTER: the money tab as D167-D172 decided it, drawn with the app's own
+// parts (JourneyBox, JourneyTabSwitch, JourneyListRow...) and fed by the same
+// server summary as BEFORE (fixture.dart), with the mahr's deferred part on
+// its own line (D171). Every amount is written in full.
+//   flutter test test/prototype/money_v2/after_test.dart --update-goldens
+@Tags(['golden'])
+library;
+
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
+import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/core/utils/app_clock.dart';
+import 'package:aarast_mobile/core/utils/keep_currency_on_line.dart';
+import 'package:aarast_mobile/features/finance/models/money_plan.dart';
+import 'package:aarast_mobile/features/finance/models/money_summary.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:lucide_icons/lucide_icons.dart';
+
+import '../../support/app_text_scale.dart';
+import '../../support/preview_fonts.dart';
+import 'fixture.dart';
+
+// ---------- words and numbers ----------
+
+bool _hide = false;
+final _fmt = NumberFormat('#,##0', 'en');
+num _v(Object? x) => x == null ? 0 : num.tryParse('$x') ?? 0;
+String money(Object? x) =>
+    keepCurrencyOnLine(_hide ? '••••••• ر.ي' : '${_fmt.format(_v(x).round())} ر.ي');
+const _months = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس',
+  'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+String day(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+String monthOf(DateTime d) => '${_months[d.month - 1]} ${d.year}';
+int _days(DateTime d) =>
+    DateTime(d.year, d.month, d.day).difference(DateTime(2026, 12, 4)).inDays;
+String inDays(int n) => n == 1
+    ? 'غدًا'
+    : n == 2
+    ? 'بعد يومين'
+    : n <= 10
+    ? 'بعد $n أيام'
+    : 'بعد $n يومًا';
+String lateDays(int n) => n == 1
+    ? 'متأخرة يومًا'
+    : n == 2
+    ? 'متأخرة يومين'
+    : n <= 10
+    ? 'متأخرة $n أيام'
+    : 'متأخرة $n يومًا';
+
+TextStyle _t(
+  double size, {
+  bool bold = false,
+  Color color = AarastV3Color.ink,
+}) => JourneyType.of(
+  size,
+  weight: bold ? JourneyType.bold : FontWeight.w400,
+  color: color,
+);
+
+const _gap = SizedBox(height: AarastV3Space.x3);
+const _gapSection = SizedBox(height: AarastV3Space.x6);
+const _accent = AarastV3Color.primary;
+
+// ---------- shared parts ----------
+
+Widget _amountText(Object? x, {double size = JourneyType.body, Color? color}) =>
+    Text(
+      money(x),
+      maxLines: 1,
+      softWrap: false,
+      style: _t(size, bold: true, color: color ?? AarastV3Color.ink),
+    );
+
+Widget _bigAmount(Object? x, {double size = JourneyType.count, Color? color}) =>
+    FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: _amountText(x, size: size, color: color),
+    );
+
+class _Header extends StatelessWidget {
+  const _Header(this.tab);
+  final int tab;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        height: AarastV3Size.touch,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'المال',
+                style: _t(JourneyType.hero, bold: true),
+              ),
+            ),
+            Container(
+              height: AarastV3Size.touch,
+              padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
+              decoration: BoxDecoration(
+                color: AarastV3Color.paper,
+                borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _hide ? LucideIcons.eye : LucideIcons.eyeOff,
+                    size: AarastV3Icon.md,
+                    color: _accent,
+                  ),
+                  const SizedBox(width: AarastV3Space.x2),
+                  Text(
+                    _hide ? 'أظهِر' : 'أخفِ',
+                    style: _t(JourneyType.small, bold: true, color: _accent),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AarastV3Space.x2),
+            Container(
+              width: AarastV3Size.touch,
+              height: AarastV3Size.touch,
+              decoration: const BoxDecoration(
+                color: AarastV3Color.paper,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(LucideIcons.moreHorizontal, size: 22),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: AarastV3Space.x3),
+      JourneyTabSwitch(
+        labels: const ['الملخص', 'البنود', 'الدفعات', 'من أين'],
+        selected: tab,
+        onSelected: (_) {},
+      ),
+      const SizedBox(height: AarastV3Space.x3),
+    ],
+  );
+}
+
+class _SubHeader extends StatelessWidget {
+  const _SubHeader(this.title, {this.subtitle, this.more = false});
+  final String title;
+  final String? subtitle;
+  final bool more;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AarastV3Space.x4),
+    child: Row(
+      children: [
+        Container(
+          width: AarastV3Size.touch,
+          height: AarastV3Size.touch,
+          decoration: const BoxDecoration(
+            color: AarastV3Color.paper,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(LucideIcons.arrowRight, size: 22),
+        ),
+        const SizedBox(width: AarastV3Space.x3),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: _t(JourneyType.pageTitle, bold: true)),
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+                ),
+            ],
+          ),
+        ),
+        if (more)
+          Container(
+            width: AarastV3Size.touch,
+            height: AarastV3Size.touch,
+            decoration: const BoxDecoration(
+              color: AarastV3Color.paper,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(LucideIcons.moreHorizontal, size: 22),
+          ),
+      ],
+    ),
+  );
+}
+
+/// A section's title with what it adds up to at the far end (a month's dues).
+Widget _sectionTitle(String title, {String? end, Color? color, String? link}) =>
+    Padding(
+      padding: EdgeInsets.zero,
+      child: SizedBox(
+        height: AarastV3Size.touch,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: _t(JourneyType.lead, bold: true, color: color ?? AarastV3Color.ink),
+              ),
+            ),
+            if (end != null)
+              Text(
+                end,
+                style: _t(
+                  JourneyType.small,
+                  bold: true,
+                  color: color ?? AarastV3Color.textMuted,
+                ),
+              ),
+            if (link != null)
+              Text(link, style: _t(JourneyType.small, bold: true, color: _accent)),
+          ],
+        ),
+      ),
+    );
+
+/// One row: tile, title, one or two lines, and the end (an amount, maybe an
+/// action under it). 64 high, 72 with an action.
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.title,
+    this.sub,
+    this.subColor,
+    this.sub2,
+    this.sub2Color,
+    this.sub3,
+    this.icon,
+    this.tint = _accent,
+    this.soft = AarastV3Color.primarySoft,
+    this.amount,
+    this.amountLabel,
+    this.action,
+    this.amountColor,
+    this.chevron = false,
+    this.quiet = false,
+  });
+  final String title;
+  final String? sub;
+  final Color? subColor;
+  final String? sub2;
+  final Color? sub2Color;
+  final String? sub3;
+  final IconData? icon;
+  final Color tint;
+  final Color soft;
+  final Object? amount;
+  final String? amountLabel;
+  final String? action;
+  final Color? amountColor;
+  final bool chevron;
+  final bool quiet;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => box.maxWidth < 300 && amount != null
+        ? _narrow(context)
+        : _wide(context),
+  );
+
+  /// Under 300 inside the card (a 320 phone, text 1.3) the amount goes
+  /// under the title, whole, instead of squeezing the title into pieces.
+  Widget _narrow(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x3),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (icon != null) ...[
+          JourneyIconTile(icon: icon!, color: tint, soft: soft, size: 32),
+          const SizedBox(width: AarastV3Space.x3),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, maxLines: 2, style: _t(JourneyType.body, bold: !quiet)),
+              if (sub != null)
+                Text(sub!, style: _t(JourneyType.small, color: subColor ?? AarastV3Color.textMuted, bold: subColor != null)),
+              if (sub2 != null)
+                Text(sub2!, style: _t(JourneyType.small, color: sub2Color ?? AarastV3Color.textMuted, bold: sub2Color != null)),
+              const SizedBox(height: AarastV3Space.x1),
+              Row(
+                children: [
+                  if (amountLabel != null) ...[
+                    Text('$amountLabel ', style: _t(JourneyType.small, bold: true, color: _accent)),
+                  ],
+                  Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: _amountText(amount, color: amountColor))),
+                  const Spacer(),
+                  if (action != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AarastV3Color.primarySoft,
+                        borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+                      ),
+                      child: Text(action!, style: _t(JourneyType.small, bold: true, color: _accent)),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (chevron) const Icon(LucideIcons.chevronLeft, size: 20, color: AarastV3Color.textMuted),
+      ],
+    ),
+  );
+
+  Widget _wide(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(
+      minHeight: action == null ? AarastV3Size.row + 8 : 72,
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x3),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            JourneyIconTile(icon: icon!, color: tint, soft: soft),
+            const SizedBox(width: AarastV3Space.x3),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: _t(
+                    JourneyType.body,
+                    bold: !quiet,
+                    color: quiet ? AarastV3Color.textMuted : AarastV3Color.ink,
+                  ),
+                ),
+                if (sub != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    sub!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: _t(
+                      JourneyType.small,
+                      color: subColor ?? AarastV3Color.textMuted,
+                      bold: subColor != null,
+                    ),
+                  ),
+                ],
+                if (sub3 != null)
+                  Text(
+                    sub3!,
+                    style: _t(JourneyType.small, bold: true, color: AarastV3Color.danger),
+                  ),
+                if (sub2 != null)
+                  Text(
+                    sub2!,
+                    maxLines: 2,
+                    style: _t(
+                      JourneyType.small,
+                      color: sub2Color ?? AarastV3Color.textMuted,
+                      bold: sub2Color != null,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (amount != null || amountLabel != null) ...[
+            const SizedBox(width: AarastV3Space.x2),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * .42,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (amountLabel != null)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          amountLabel!,
+                          style: _t(JourneyType.small, bold: true, color: _accent),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(LucideIcons.pencil, size: 14, color: _accent),
+                      ],
+                    ),
+                  if (amount != null)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: _amountText(amount, color: amountColor),
+                    ),
+                  if (action != null)
+                    Container(
+                      margin: const EdgeInsets.only(top: AarastV3Space.x1),
+                      padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AarastV3Color.primarySoft,
+                        borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+                      ),
+                      child: Text(
+                        action!,
+                        style: _t(JourneyType.small, bold: true, color: _accent),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          if (chevron) ...[
+            const SizedBox(width: AarastV3Space.x2),
+            const Icon(LucideIcons.chevronLeft, size: 20, color: AarastV3Color.textMuted),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+Widget _list(List<Widget> rows) => JourneyBox(
+  padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
+  child: Column(
+    children: [
+      for (var i = 0; i < rows.length; i++) ...[
+        if (i > 0) const Divider(height: 1, color: AarastV3Color.line),
+        rows[i],
+      ],
+    ],
+  ),
+);
+
+/// The one verdict style (D168): icon and words in the status colour.
+Widget _verdictLine(MoneyCoverage? c, {required bool noSources}) {
+  if (noSources) {
+    return Row(
+      children: [
+        const Icon(LucideIcons.info, size: 18, color: _accent),
+        const SizedBox(width: AarastV3Space.x2),
+        Expanded(
+          child: Text(
+            'سجّل من أين مالك لنعرف إن كان يكفي',
+            style: _t(JourneyType.body, bold: true, color: _accent),
+          ),
+        ),
+        const Icon(LucideIcons.chevronLeft, size: 18, color: _accent),
+      ],
+    );
+  }
+  final (IconData icon, Color color, String words, String? sub) = switch (c?.verdict) {
+    MoneyCoverageVerdict.short => (
+      LucideIcons.alertCircle,
+      AarastV3Color.danger,
+      'ينقصك ${money(c!.shortfall?.amount)} لتدفع كل شيء في موعده',
+      c.withPledges.firstShort == null
+          ? null
+          : 'أول دفعة لا يغطيها مالك: ${c.withPledges.firstShort!.title}، ${c.withPledges.firstShort!.date == null ? 'بلا موعد' : day(c.withPledges.firstShort!.date!)}',
+    ),
+    MoneyCoverageVerdict.coveredIfPledges => (
+      LucideIcons.clock,
+      AarastV3Color.lilac,
+      'يكفي إن وصل الموعود',
+      'ويبقى معك ${money(c!.withPledges.end)} بعد السداد',
+    ),
+    MoneyCoverageVerdict.nothingDue => (
+      LucideIcons.checkCircle2,
+      AarastV3Color.mint,
+      'لا شيء عليك',
+      null,
+    ),
+    _ => (
+      LucideIcons.checkCircle2,
+      AarastV3Color.mint,
+      'يكفي، ويبقى معك ${money(c?.withoutPledges.end)} بعد السداد',
+      null,
+    ),
+  };
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(icon, size: 18, color: color),
+          ),
+          const SizedBox(width: AarastV3Space.x2),
+          Expanded(
+            child: Text(words, style: _t(JourneyType.body, bold: true, color: color)),
+          ),
+        ],
+      ),
+      if (sub != null)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 26, top: 2),
+          child: Text(sub, style: _t(JourneyType.small, color: AarastV3Color.textMuted)),
+        ),
+      Padding(
+        padding: const EdgeInsetsDirectional.only(start: 26, top: AarastV3Space.x1),
+        child: Text(
+          'كيف حسبناها؟',
+          style: _t(JourneyType.small, bold: true, color: _accent),
+        ),
+      ),
+    ],
+  );
+}
+
+// ---------- the groom's figures, from the server summary ----------
+
+class _F {
+  _F(this.g, this.s, {this.noSources = false});
+  final Groom g;
+  final MoneySummary s;
+  final bool noSources;
+
+  num get owner => _v(s.outstanding?.owner);
+  num get ownerMahr => _v(s.outstanding?.ownerMahr);
+  num get others => _v(s.outstanding?.others);
+  num get cash => _v(s.coverage?.cash ?? s.funding?.availableCash);
+  num get budgetLeft => _v(s.expected?.budgetLeft);
+  num get prepBudget => g.includesMahr ? g.budget - g.mahrTotal : g.budget;
+  num get agreedPrep => _v(s.expected?.wedding.agreed);
+  num get estimateLeft => _v(s.expected?.wedding.estimateLeft);
+  num get spent => _v(s.funding?.spent);
+
+  List<MoneyObligation> get overdue =>
+      s.obligations.where((o) => o.isOverdue).toList();
+  List<MoneyObligation> get due => s.obligations
+      .where((o) => !o.isOverdue && o.dueDate != null)
+      .toList()
+    ..sort((a, b) => a.dueDate!.compareTo(b.dueDate!));
+  List<MoneyObligation> get myDue => due.where((o) => o.ownerMoney).toList();
+  List<MoneyCategorySummary> get items =>
+      s.categories.where((c) => !c.isMahr).toList();
+  List<MoneyCategorySummary> get unagreed =>
+      items.where((c) => c.costsCount == 0).toList();
+
+  Map<String, dynamic>? costOf(String catId) {
+    for (final c in g.costs) {
+      if (c['budgetCategoryId'] == catId) return c;
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? nextOf(String costId) {
+    final rows = g.schedules
+        .where((x) => x['costId'] == costId && x['status'] == 'PENDING')
+        .toList()
+      ..sort((a, b) => '${a['dueDate']}'.compareTo('${b['dueDate']}'));
+    return rows.isEmpty ? null : rows.first;
+  }
+}
+
+IconData _iconOf(String catId) => switch (catId) {
+  'cat-hall' => LucideIcons.building,
+  'cat-gold' => LucideIcons.gem,
+  'cat-photo' => LucideIcons.camera,
+  'cat-kiswa' => LucideIcons.shirt,
+  'cat-suit' => LucideIcons.shirt,
+  'cat-food' => LucideIcons.utensils,
+  _ => LucideIcons.heartHandshake,
+};
+
+String _whose(MoneyObligation o) => o.ownerMoney ? 'عليك' : 'على ${o.payerName ?? 'غيرك'}';
+
+// ---------- 1. the summary ----------
+
+List<Widget> summary(_F f) {
+  final od = f.overdue;
+  final first = od.isEmpty ? null : od.first;
+  final agreements = f.owner - f.ownerMahr;
+  return [
+    const _Header(0),
+    if (first != null) ...[
+      JourneyBox(
+        color: AarastV3Color.dangerSoft,
+        borderColor: AarastV3Color.danger.withValues(alpha: .35),
+        borderWidth: 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(LucideIcons.alertCircle, size: 16, color: AarastV3Color.danger),
+                const SizedBox(width: AarastV3Space.x1),
+                Text(
+                  lateDays(-_days(first.dueDate!)),
+                  style: _t(JourneyType.small, bold: true, color: AarastV3Color.danger),
+                ),
+              ],
+            ),
+            const SizedBox(height: AarastV3Space.x2),
+            JourneyEndRow(
+              start: Text(first.title, style: _t(JourneyType.lead, bold: true)),
+              end: _amountText(first.amount, size: JourneyType.lead),
+              share: JourneyEndRow.amountShare,
+            ),
+            const SizedBox(height: AarastV3Space.x1),
+            Text(
+              'كان موعدها ${day(first.dueDate!)} · ${_whose(first)}',
+              style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+            ),
+            const SizedBox(height: AarastV3Space.x3),
+            Row(
+              children: [
+                Expanded(
+                  child: JourneyButton(
+                    label: 'سجّل الدفعة',
+                    background: AarastV3Color.danger,
+                    onPressed: () {},
+                    expand: true,
+                  ),
+                ),
+                const SizedBox(width: AarastV3Space.x2),
+                JourneyTextAction(label: 'موعد آخر', onPressed: () {}, color: AarastV3Color.ink),
+              ],
+            ),
+            if (od.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(top: AarastV3Space.x2),
+                child: Text(
+                  'و${od.length - 1} غيرها متأخرة',
+                  style: _t(JourneyType.small, bold: true, color: AarastV3Color.danger),
+                ),
+              ),
+          ],
+        ),
+      ),
+      _gap,
+    ],
+    // The answer: what is on him, what he has, is it enough (one card).
+    JourneyBox(
+      padding: const EdgeInsets.all(AarastV3Space.x5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: AarastV3Color.saffron,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: AarastV3Space.x2),
+              Text(
+                'المتبقي عليك',
+                style: _t(JourneyType.lead, bold: true, color: AarastV3Color.textMuted),
+              ),
+            ],
+          ),
+          const SizedBox(height: AarastV3Space.x1),
+          f.owner == 0
+              ? Text('لا شيء عليك', style: _t(JourneyType.count, bold: true, color: AarastV3Color.mint))
+              : _bigAmount(f.owner),
+          if (f.owner > 0)
+            Text(
+              f.ownerMahr > 0
+                  ? (f.g.deferred > 0
+                        ? 'مقدّم المهر ${money(f.ownerMahr)} · الاتفاقات ${money(agreements)}'
+                        : 'المهر ${money(f.ownerMahr)} · الاتفاقات ${money(agreements)}')
+                  : 'كلها اتفاقات',
+              style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+            ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: AarastV3Space.x4),
+            child: Divider(height: 1, color: AarastV3Color.line),
+          ),
+          if (!f.noSources) ...[
+            JourneyEndRow(
+              start: Text('معك الآن', style: _t(JourneyType.body, color: AarastV3Color.textMuted)),
+              end: FittedBox(fit: BoxFit.scaleDown, child: _amountText(f.cash, size: JourneyType.pageTitle)),
+              share: JourneyEndRow.amountShare,
+            ),
+            const SizedBox(height: AarastV3Space.x2),
+          ],
+          _verdictLine(f.s.coverage, noSources: f.noSources),
+        ],
+      ),
+    ),
+    _gapSection,
+    _sectionTitle('دفعاتك القادمة', link: 'كلها'),
+    _list([
+      for (final o in f.myDue.take(3))
+        _Row(
+          icon: LucideIcons.calendarClock,
+          title: o.title,
+          sub: '${day(o.dueDate!)} · ${inDays(_days(o.dueDate!))}',
+          amount: o.amount,
+        ),
+    ]),
+    _gap,
+    _list([
+      _Row(
+        icon: LucideIcons.wallet,
+        title: 'ميزانية التجهيزات',
+        sub: f.budgetLeft < 0
+            ? 'فوقها بـ ${money(-f.budgetLeft)}'
+            : 'متاح منها ${money(f.budgetLeft)}',
+        subColor: f.budgetLeft < 0 ? AarastV3Color.danger : null,
+        amount: f.prepBudget,
+        chevron: true,
+      ),
+    ]),
+    _gap,
+    _list([
+      if (f.others > 0)
+        _Row(
+          icon: LucideIcons.users,
+          tint: AarastV3Color.textMuted,
+          soft: AarastV3Color.canvas,
+          title: 'على غيرك',
+          sub: [
+            for (final o in f.s.obligations.where((o) => !o.ownerMoney))
+              '${o.payerName} · ${o.title}',
+          ].join('، '),
+          amount: f.others,
+          chevron: true,
+        ),
+      if (f.g.deferred > 0)
+        _Row(
+          icon: LucideIcons.heartHandshake,
+          tint: AarastV3Color.textMuted,
+          soft: AarastV3Color.canvas,
+          title: 'مؤخّر المهر',
+          sub: 'بلا موعد، خارج الحساب',
+          amount: f.g.deferred,
+          chevron: true,
+        ),
+      if (f.estimateLeft > 0)
+        _Row(
+          icon: LucideIcons.pencil,
+          tint: AarastV3Color.textMuted,
+          soft: AarastV3Color.canvas,
+          title: 'بنود لم تتفق عليها',
+          sub: '${f.unagreed.map((c) => c.name).join('، ')} · بتقديرك',
+          amount: f.estimateLeft,
+          chevron: true,
+        ),
+    ]),
+  ];
+}
+
+// ---------- 2. payments ----------
+
+Widget _payControls({required bool done, String payer = 'الكل'}) => Padding(
+  padding: const EdgeInsets.only(bottom: AarastV3Space.x2),
+  child: Wrap(
+    spacing: AarastV3Space.x2,
+    runSpacing: AarastV3Space.x2,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      JourneyChip(label: 'المستحقة', selected: !done, onTap: () {}),
+      JourneyChip(label: 'المدفوعة', selected: done, onTap: () {}),
+      Container(
+        height: AarastV3Size.chip,
+        padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x3),
+        decoration: BoxDecoration(
+          color: payer == 'الكل' ? AarastV3Color.paper : AarastV3Color.primarySoft,
+          borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+          border: Border.all(color: AarastV3Color.line),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(LucideIcons.users, size: 16, color: AarastV3Color.textMuted),
+            const SizedBox(width: AarastV3Space.x1),
+            Text('من يدفع: $payer', style: _t(JourneyType.small, bold: true)),
+            const SizedBox(width: AarastV3Space.x1),
+            const Icon(LucideIcons.chevronDown, size: 16, color: AarastV3Color.textMuted),
+          ],
+        ),
+      ),
+    ],
+  ),
+);
+
+List<Widget> payments(_F f) {
+  final byMonth = <String, List<MoneyObligation>>{};
+  for (final o in f.due) {
+    byMonth.putIfAbsent(monthOf(o.dueDate!), () => []).add(o);
+  }
+  final undated = f.s.obligations.where((o) => o.dueDate == null).toList();
+  return [
+    const _Header(2),
+    _payControls(done: false),
+    if (f.overdue.isNotEmpty) ...[
+      _sectionTitle(
+        'متأخرة',
+        end: money(f.overdue.fold<num>(0, (s, o) => s + _v(o.amount))),
+        color: AarastV3Color.danger,
+      ),
+      _list([
+        for (final o in f.overdue)
+          _Row(
+            title: o.title,
+            sub: '${lateDays(-_days(o.dueDate!))} · كان موعدها ${day(o.dueDate!)}',
+            subColor: AarastV3Color.danger,
+            amount: o.amount,
+            amountColor: AarastV3Color.danger,
+            action: 'سجّل',
+          ),
+      ]),
+      _gap,
+    ],
+    for (final e in byMonth.entries) ...[
+      _sectionTitle(
+        e.key,
+        end: money(e.value.fold<num>(0, (s, o) => s + _v(o.amount))),
+      ),
+      _list([
+        for (final o in e.value)
+          _Row(
+            title: o.title,
+            sub: '${day(o.dueDate!)} · ${inDays(_days(o.dueDate!))}',
+            sub2: o.ownerMoney ? null : _whose(o),
+            amount: o.amount,
+            action: 'سجّل',
+          ),
+      ]),
+      _gap,
+    ],
+    if (undated.isNotEmpty) ...[
+      _sectionTitle('بلا موعد'),
+      _list([
+        for (final o in undated)
+          _Row(title: o.title, sub: 'حدّد له موعدًا', amount: o.amount, action: 'سجّل'),
+      ]),
+      _gap,
+    ],
+    if (f.g.deferred > 0)
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x1),
+        child: Text(
+          'مؤخّر المهر ${money(f.g.deferred)} بلا موعد، فليس من المستحقة.',
+          style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+        ),
+      ),
+  ];
+}
+
+const _methodWords = {'كاش': 'كاش', 'تحويل بنكي': 'تحويل'};
+
+List<Widget> paid(_F f, {String? payer}) {
+  final costById = {for (final c in f.g.costs) c['id']: c};
+  final rows = [
+    for (final p in f.g.pays)
+      if (payer == null || (costById[p['costId']]?['payerName'] ?? 'أنت') == payer) p,
+  ]..sort((a, b) => '${b['paidAt']}'.compareTo('${a['paidAt']}'));
+  final byMonth = <String, List<Map<String, dynamic>>>{};
+  for (final p in rows) {
+    byMonth.putIfAbsent(monthOf(DateTime.parse(p['paidAt'])), () => []).add(p);
+  }
+  return [
+    const _Header(2),
+    _payControls(done: true, payer: payer ?? 'الكل'),
+    for (final e in byMonth.entries) ...[
+      _sectionTitle(e.key, end: money(e.value.fold<num>(0, (s, p) => s + _v(p['amount'])))),
+      _list([
+        for (final p in e.value)
+          () {
+            final c = costById[p['costId']]!;
+            final who = c['payer'] == 'GROOM' ? 'دفعتها أنت' : 'دفعها ${c['payerName']}';
+            return _Row(
+              icon: LucideIcons.checkCircle2,
+              tint: AarastV3Color.mint,
+              soft: AarastV3Color.mintSoft,
+              title: p['note'] == null ? '${p['costTitle']}' : '${p['costTitle']} · ${p['note']}',
+              sub: '${day(DateTime.parse(p['paidAt']))} · $who · ${_methodWords[p['method']] ?? p['method']}',
+              amount: p['amount'],
+            );
+          }(),
+      ]),
+      _gap,
+    ],
+  ];
+}
+
+/// The payer choice opened from «من يدفع» (replaces the «من دفع» page).
+Widget payerSheet(_F f) {
+  final ps = f.s.payers;
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Center(
+        child: Container(
+          width: 40,
+          height: 4,
+          margin: const EdgeInsets.only(bottom: AarastV3Space.x4),
+          decoration: BoxDecoration(
+            color: AarastV3Color.lineStrong,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      ),
+      Text('من يدفع', style: _t(JourneyType.pageTitle, bold: true)),
+      const SizedBox(height: AarastV3Space.x2),
+      _Row(title: 'الكل', sub: '${ps.fold<int>(0, (s, p) => s + p.costsCount)} اتفاقات', icon: LucideIcons.check),
+      for (final p in ps)
+        _Row(
+          title: p.ownerMoney ? 'أنت' : (p.payerName ?? ''),
+          sub: 'دفع ${money(p.paid)} · باقي ${money(p.outstanding)}',
+          icon: LucideIcons.users,
+          tint: AarastV3Color.textMuted,
+          soft: AarastV3Color.canvas,
+        ),
+    ],
+  );
+}
+
+// ---------- 3. items ----------
+
+Widget budgetCard(_F f, {bool mahrUnknown = false}) => JourneyBox(
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (f.g.includesMahr) ...[
+        Text(
+          mahrUnknown
+              ? 'ميزانية الزواج ${money(f.g.budget)} · تشمل المهر'
+              : 'ميزانية الزواج ${money(f.g.budget)} · منها المهر ${money(f.g.mahrTotal)}',
+          style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+        ),
+        const SizedBox(height: AarastV3Space.x2),
+      ],
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              'ميزانية التجهيزات',
+              style: _t(JourneyType.body, color: AarastV3Color.textMuted),
+            ),
+          ),
+          Text('عدّلها', style: _t(JourneyType.small, bold: true, color: _accent)),
+        ],
+      ),
+      if (mahrUnknown) ...[
+        const SizedBox(height: AarastV3Space.x2),
+        Text(
+          'تُعرف بعد تحديد المهر',
+          style: _t(JourneyType.lead, bold: true),
+        ),
+        const SizedBox(height: AarastV3Space.x1),
+        Text(
+          'حدّد المهر',
+          style: _t(JourneyType.small, bold: true, color: _accent),
+        ),
+      ] else ...[
+        _bigAmount(f.prepBudget, size: JourneyType.hero),
+        const SizedBox(height: AarastV3Space.x3),
+        JourneyBar(
+          value: (f.agreedPrep + f.estimateLeft) / f.prepBudget > 1
+              ? 1
+              : (f.agreedPrep + f.estimateLeft) / f.prepBudget,
+          color: f.budgetLeft < 0 ? AarastV3Color.danger : _accent,
+        ),
+        const SizedBox(height: AarastV3Space.x2),
+        Text(
+          f.estimateLeft > 0
+              ? 'اتفقت على ${money(f.agreedPrep)} · وتقديرك لما بقي ${money(f.estimateLeft)}'
+              : 'اتفقت على ${money(f.agreedPrep)}',
+          style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+        ),
+        const SizedBox(height: AarastV3Space.x1),
+        Text(
+          f.budgetLeft < 0
+              ? 'فوق الميزانية بـ ${money(-f.budgetLeft)}'
+              : 'متاح منها ${money(f.budgetLeft)}',
+          style: _t(
+            JourneyType.body,
+            bold: true,
+            color: f.budgetLeft < 0 ? AarastV3Color.danger : AarastV3Color.mint,
+          ),
+        ),
+      ],
+    ],
+  ),
+);
+
+Widget mahrCard(_F f) {
+  final c = f.costOf('cat-mahr')!;
+  final total = _v(c['totalAmount']);
+  final paidV = _v(c['paidAmount']);
+  final front = total - f.g.deferred;
+  final next = f.nextOf('cost-mahr');
+  return JourneyBox(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const JourneyIconTile(
+              icon: LucideIcons.heartHandshake,
+              color: _accent,
+              soft: AarastV3Color.primarySoft,
+            ),
+            const SizedBox(width: AarastV3Space.x3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('المهر', style: _t(JourneyType.body, bold: true)),
+                  Text(
+                    f.g.includesMahr ? 'داخل ميزانية الزواج' : 'خارج ميزانية التجهيزات',
+                    style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            _amountText(total),
+          ],
+        ),
+        const SizedBox(height: AarastV3Space.x3),
+        if (f.g.deferred > 0)
+          Text(
+            'المقدّم ${money(front)}',
+            style: _t(JourneyType.small, bold: true),
+          ),
+        const SizedBox(height: AarastV3Space.x1),
+        JourneyBar(value: paidV / front, color: _accent),
+        const SizedBox(height: AarastV3Space.x2),
+        Text(
+          'سلّمت ${money(paidV)} · باقي ${money(front - paidV)}${next == null ? '' : ' يوم ${day(DateTime.parse(next['dueDate']))}'}',
+          style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+        ),
+        if (f.g.deferred > 0) ...[
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: AarastV3Space.x3),
+            child: Divider(height: 1, color: AarastV3Color.line),
+          ),
+          JourneyEndRow(
+            start: Text(
+              'المؤخّر · بلا موعد',
+              style: _t(JourneyType.small, bold: true),
+            ),
+            end: _amountText(f.g.deferred, size: JourneyType.small),
+            share: JourneyEndRow.amountShare,
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+List<Widget> items(_F f) => [
+  const _Header(1),
+  budgetCard(f),
+  _gapSection,
+  _sectionTitle('بنود التجهيزات', end: '${f.items.length} بنود'),
+  _list([
+    for (final c in f.items)
+      () {
+        final cost = f.costOf(c.categoryId);
+        if (cost == null) {
+          return _Row(
+            icon: _iconOf(c.categoryId),
+            title: c.name,
+            sub: 'لم تتفق بعد',
+            amountLabel: 'تقديرك',
+            amount: c.estimate ?? c.allocatedAmount,
+          );
+        }
+        final left = _v(cost['remainingAmount']);
+        final next = f.nextOf(cost['id']);
+        final over = _v(cost['totalAmount']) - _v(c.allocatedAmount);
+        final who = cost['payer'] == 'GROOM' ? null : 'على ${cost['payerName']}';
+        final late = next != null && next['isOverdue'] == true;
+        final status = <String>[
+          if (left == 0) 'خالص',
+          if (left > 0) 'باقي ${money(left)}',
+          if (late) 'متأخرة',
+          if (!late && next != null) 'القادمة ${day(DateTime.parse(next['dueDate']))}',
+        ];
+        return _Row(
+          icon: _iconOf(c.categoryId),
+          title: c.name,
+          sub: [
+            (cost['providerName'] ?? cost['partyName'] ?? cost['title']) as String,
+            ?who,
+          ].join(' · '),
+          sub2: status.join(' · '),
+          sub2Color: late ? AarastV3Color.danger : (left == 0 ? AarastV3Color.mint : null),
+          sub3: over > 0 ? 'فوق تقديرك بـ ${money(over)}' : null,
+          amount: cost['totalAmount'],
+        );
+      }(),
+  ]),
+  _gapSection,
+  _sectionTitle('المهر'),
+  mahrCard(f),
+  _gapSection,
+  JourneyBox(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('أضف بندًا', style: _t(JourneyType.lead, bold: true)),
+        const SizedBox(height: AarastV3Space.x3),
+        Wrap(
+          spacing: AarastV3Space.x2,
+          runSpacing: AarastV3Space.x2,
+          children: [
+            JourneyChip(label: 'مخدرة الرجال', icon: LucideIcons.building, onTap: () {}),
+            JourneyChip(label: 'الحلويات والضيافة', icon: LucideIcons.utensils, onTap: () {}),
+            JourneyChip(label: 'بند آخر', icon: LucideIcons.plus, onTap: () {}),
+          ],
+        ),
+      ],
+    ),
+  ),
+];
+
+/// D169: «تقديرك» is edited in its row (a sheet), not on a distribution page.
+Widget estimateSheet(_F f) {
+  final food = f.items.firstWhere((c) => c.categoryId == 'cat-food');
+  final est = _v(food.estimate ?? food.allocatedAmount);
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Center(
+        child: Container(
+          width: 40,
+          height: 4,
+          margin: const EdgeInsets.only(bottom: AarastV3Space.x4),
+          decoration: BoxDecoration(
+            color: AarastV3Color.lineStrong,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      ),
+      Text('كم تتوقع الوليمة والذبائح؟', style: _t(JourneyType.pageTitle, bold: true)),
+      const SizedBox(height: AarastV3Space.x1),
+      Text(
+        'تقدير حتى تتفق مع أحد. الاتفاق يحل محله.',
+        style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+      ),
+      const SizedBox(height: AarastV3Space.x4),
+      Container(
+        height: AarastV3Size.fieldAmount,
+        padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
+        decoration: BoxDecoration(
+          color: AarastV3Color.paper,
+          borderRadius: BorderRadius.circular(AarastV3Radius.control),
+          border: Border.all(color: _accent, width: 2),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                _fmt.format(est),
+                style: _t(JourneyType.hero, bold: true),
+              ),
+            ),
+            Text('ر.ي', style: _t(JourneyType.lead, color: AarastV3Color.textMuted)),
+          ],
+        ),
+      ),
+      const SizedBox(height: AarastV3Space.x2),
+      Text(
+        'يبقى متاح من الميزانية ${money(f.budgetLeft)}',
+        style: _t(JourneyType.small, bold: true, color: AarastV3Color.mint),
+      ),
+      const SizedBox(height: AarastV3Space.x4),
+      JourneyButton(label: 'احفظ التقدير', onPressed: () {}, expand: true),
+    ],
+  );
+}
+
+// ---------- 4. من أين ----------
+
+List<Widget> sources(_F f) {
+  final rec = f.g.sources.where((x) => x['status'] == 'RECEIVED').toList();
+  final pl = f.g.sources.where((x) => x['status'] == 'PLEDGED').toList();
+  final family = f.g.costs.where((c) => c['payer'] == 'FAMILY').toList();
+  num sum(List<Map<String, dynamic>> r, String k) => r.fold<num>(0, (s, x) => s + _v(x[k]));
+  return [
+    const _Header(3),
+    JourneyBox(
+      padding: const EdgeInsets.all(AarastV3Space.x5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('معك الآن', style: _t(JourneyType.lead, bold: true, color: AarastV3Color.textMuted)),
+          const SizedBox(height: AarastV3Space.x1),
+          _bigAmount(f.cash),
+          Text(
+            'وصلك ${money(sum(rec, 'amount'))} − دفعت منه ${money(f.spent)}',
+            style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+          ),
+        ],
+      ),
+    ),
+    _gapSection,
+    _sectionTitle('وصلك', end: money(sum(rec, 'amount'))),
+    _list([
+      for (final x in rec)
+        _Row(
+          icon: x['kind'] == 'SAVINGS' ? LucideIcons.piggyBank : LucideIcons.heartHandshake,
+          title: x['sourceName'],
+          sub: x['kind'] == 'SAVINGS' ? null : 'دعم من الأهل',
+          amount: x['amount'],
+        ),
+    ]),
+    if (pl.isNotEmpty) ...[
+      _gapSection,
+      _sectionTitle('موعود', end: money(sum(pl, 'amount'))),
+      _list([
+        for (final x in pl)
+          _Row(
+            icon: LucideIcons.gift,
+            tint: AarastV3Color.lilac,
+            soft: AarastV3Color.lilacSoft,
+            title: x['sourceName'],
+            sub: 'موعده ${day(DateTime.parse(x['expectedAt']))}',
+            amount: x['amount'],
+            action: 'وصل؟',
+          ),
+      ]),
+    ],
+    if (family.isNotEmpty) ...[
+      _gapSection,
+      _sectionTitle('تكفّل الأهل', end: money(sum(family, 'totalAmount'))),
+      _list([
+        for (final c in family)
+          _Row(
+            icon: LucideIcons.users,
+            title: '${c['payerName']} · ${c['title']}',
+            sub: 'دفع للمحل ${money(c['paidAmount'])} · باقي عليه ${money(c['remainingAmount'])}',
+            amount: c['totalAmount'],
+          ),
+      ]),
+      const SizedBox(height: AarastV3Space.x1),
+      Text(
+        'يدفعونه للمحلات مباشرة، فلا يمر بمالك.',
+        style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+      ),
+    ],
+    _gapSection,
+    Center(
+      child: Text('+ أضف مصدرًا', style: _t(JourneyType.lead, bold: true, color: _accent)),
+    ),
+  ];
+}
+
+// ---------- pushed screens ----------
+
+List<Widget> categoryHall(_F f) {
+  final c = f.costOf('cat-hall')!;
+  final cat = f.items.firstWhere((x) => x.categoryId == 'cat-hall');
+  final total = _v(c['totalAmount']);
+  final paidV = _v(c['paidAmount']);
+  final over = total - _v(cat.allocatedAmount);
+  final pays = f.g.pays.where((p) => p['costId'] == c['id']).toList();
+  final next = f.g.schedules
+      .where((x) => x['costId'] == c['id'] && x['status'] == 'PENDING')
+      .toList();
+  return [
+    const _SubHeader('القاعة', subtitle: 'اتفاق واحد', more: true),
+    JourneyBox(
+      padding: const EdgeInsets.all(AarastV3Space.x5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('اتفقت', style: _t(JourneyType.body, color: AarastV3Color.textMuted)),
+          _bigAmount(total, size: JourneyType.hero),
+          const SizedBox(height: AarastV3Space.x3),
+          JourneyBar(value: paidV / total, color: _accent),
+          const SizedBox(height: AarastV3Space.x2),
+          Text(
+            'دفعت ${money(paidV)} · الباقي ${money(total - paidV)}',
+            style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+          ),
+          if (over > 0)
+            Text(
+              'فوق تقديرك ${money(cat.allocatedAmount)} بـ ${money(over)}',
+              style: _t(JourneyType.small, bold: true, color: AarastV3Color.danger),
+            ),
+          const SizedBox(height: AarastV3Space.x4),
+          JourneyButton(label: 'سجّل دفعة', onPressed: () {}, expand: true),
+        ],
+      ),
+    ),
+    _gapSection,
+    _sectionTitle('الاتفاق', link: 'اتفاق آخر'),
+    _list([
+      _Row(
+        icon: LucideIcons.pencil,
+        title: c['title'],
+        sub: 'من ${day(DateTime.parse(c['agreementDate']))}',
+        amount: total,
+      ),
+    ]),
+    if (next.isNotEmpty) ...[
+      _gapSection,
+      _sectionTitle('المستحق عليه', end: money(total - paidV)),
+      _list([
+        for (final x in next)
+          _Row(
+            icon: LucideIcons.calendarClock,
+            title: '${x['note'] ?? x['costTitle']}',
+            sub: '${day(DateTime.parse(x['dueDate']))} · ${inDays(_days(DateTime.parse(x['dueDate'])))}',
+            amount: x['amount'],
+            action: 'سجّل',
+          ),
+      ]),
+    ],
+    _gapSection,
+    _sectionTitle('المدفوع', end: money(paidV)),
+    _list([
+      for (final p in pays)
+        _Row(
+          icon: LucideIcons.checkCircle2,
+          tint: AarastV3Color.mint,
+          soft: AarastV3Color.mintSoft,
+          title: '${p['note'] ?? 'دفعة'}',
+          sub: day(DateTime.parse(p['paidAt'])),
+          amount: p['amount'],
+        ),
+    ]),
+  ];
+}
+
+List<Widget> categoryFood(_F f) {
+  final cat = f.items.firstWhere((x) => x.categoryId == 'cat-food');
+  return [
+    const _SubHeader('الوليمة والذبائح', subtitle: 'لم تتفق بعد', more: true),
+    JourneyBox(
+      padding: const EdgeInsets.all(AarastV3Space.x5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text('تقديرك', style: _t(JourneyType.body, color: AarastV3Color.textMuted)),
+              ),
+              Text('عدّله', style: _t(JourneyType.small, bold: true, color: _accent)),
+            ],
+          ),
+          _bigAmount(cat.estimate ?? cat.allocatedAmount, size: JourneyType.hero),
+          const SizedBox(height: AarastV3Space.x2),
+          Text(
+            'تقدير حتى تتفق مع أحد. ويُحسب من ميزانية التجهيزات الآن.',
+            style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+          ),
+          const SizedBox(height: AarastV3Space.x4),
+          JourneyButton(label: 'سجّل اتفاقًا', onPressed: () {}, expand: true),
+        ],
+      ),
+    ),
+    _gapSection,
+    JourneyBox(
+      child: Row(
+        children: [
+          const JourneyIconTile(icon: LucideIcons.utensils, color: _accent, soft: AarastV3Color.primarySoft),
+          const SizedBox(width: AarastV3Space.x3),
+          Expanded(
+            child: Text(
+              'مزوّدو الولائم في صنعاء',
+              style: _t(JourneyType.body, bold: true, color: _accent),
+            ),
+          ),
+        ],
+      ),
+    ),
+  ];
+}
+
+Widget _field(String label, String value, {String? end, bool strong = false, IconData? icon}) =>
+    Container(
+      constraints: const BoxConstraints(minHeight: AarastV3Size.field),
+      padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4, vertical: AarastV3Space.x2),
+      decoration: BoxDecoration(
+        color: AarastV3Color.paper,
+        borderRadius: BorderRadius.circular(AarastV3Radius.control),
+        border: Border.all(color: AarastV3Color.fieldEdge),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: _t(JourneyType.small, color: AarastV3Color.textMuted)),
+                Text(value, style: _t(strong ? JourneyType.pageTitle : JourneyType.lead, bold: true)),
+              ],
+            ),
+          ),
+          if (end != null) Text(end, style: _t(JourneyType.lead, color: AarastV3Color.textMuted)),
+          if (icon != null) Icon(icon, size: 22, color: AarastV3Color.textMuted),
+        ],
+      ),
+    );
+
+List<Widget> budgetForm(_F f) => [
+  const _SubHeader('الميزانية'),
+  _field('كم ميزانيتك؟', _fmt.format(f.g.budget), end: 'ر.ي', strong: true),
+  _gapSection,
+  Text('المبلغ الذي كتبته يشمل المهر؟', style: _t(JourneyType.lead, bold: true)),
+  const SizedBox(height: AarastV3Space.x2),
+  Wrap(
+    spacing: AarastV3Space.x2,
+    children: [
+      JourneyChip(label: 'نعم، يشمل المهر', selected: f.g.includesMahr, onTap: () {}),
+      JourneyChip(label: 'لا، للتجهيزات فقط', selected: !f.g.includesMahr, onTap: () {}),
+    ],
+  ),
+  _gapSection,
+  JourneyBox(
+    color: AarastV3Color.paperQuiet,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (k, v, b) in [
+          ('ميزانية التجهيزات', f.prepBudget, false),
+          ('المهر', f.g.mahrTotal, false),
+          ('ميزانية الزواج', f.prepBudget + f.g.mahrTotal, true),
+        ]) ...[
+          if (b) const Divider(height: AarastV3Space.x4, color: AarastV3Color.line),
+          JourneyEndRow(
+            start: Text(k, style: _t(JourneyType.body, bold: b)),
+            end: _amountText(v),
+            share: JourneyEndRow.amountShare,
+          ),
+          const SizedBox(height: AarastV3Space.x2),
+        ],
+        Text(
+          f.g.includesMahr
+              ? 'إن تغيّر المهر تبقى ميزانية الزواج وتتغير التجهيزات.'
+              : 'إن تغيّر المهر تبقى التجهيزات وتتغير ميزانية الزواج.',
+          style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+        ),
+      ],
+    ),
+  ),
+  const SizedBox(height: AarastV3Space.x8),
+  JourneyButton(label: 'احفظ الميزانية', onPressed: () {}, expand: true),
+];
+
+List<Widget> mahrForm(_F f) {
+  final c = f.costOf('cat-mahr')!;
+  final total = f.g.mahrTotal;
+  final front = total - f.g.deferred;
+  final next = f.nextOf('cost-mahr');
+  return [
+    const _SubHeader('المهر', subtitle: 'ما تسلّمه لأهل العروس'),
+    _field('المهر كله', _fmt.format(total), end: 'ر.ي', strong: true),
+    _gap,
+    Row(
+      children: [
+        Expanded(child: _field('المقدّم', _fmt.format(front), end: 'ر.ي')),
+        const SizedBox(width: AarastV3Space.x2),
+        Expanded(child: _field('المؤخّر', _fmt.format(f.g.deferred), end: 'ر.ي')),
+      ],
+    ),
+    const SizedBox(height: AarastV3Space.x2),
+    Text(
+      'المؤخّر بلا موعد لا يدخل في «المتبقي عليك» ولا في حكم الكفاية.',
+      style: _t(JourneyType.small, color: AarastV3Color.textMuted),
+    ),
+    _gapSection,
+    Text('المقدّم', style: _t(JourneyType.lead, bold: true)),
+    const SizedBox(height: AarastV3Space.x2),
+    _field('سلّمت منه', _fmt.format(_v(c['paidAmount'])), end: 'ر.ي'),
+    _gap,
+    _field('موعد تسليم الباقي', next == null ? 'اختر اليوم' : '${day(DateTime.parse(next['dueDate']))} 2027', icon: LucideIcons.calendarClock),
+    _gapSection,
+    Text('المؤخّر', style: _t(JourneyType.lead, bold: true)),
+    const SizedBox(height: AarastV3Space.x2),
+    Wrap(
+      spacing: AarastV3Space.x2,
+      children: [
+        JourneyChip(label: 'بلا موعد', selected: true, onTap: () {}),
+        JourneyChip(label: 'له موعد', onTap: () {}),
+      ],
+    ),
+    _gapSection,
+    Text('من يدفعه؟', style: _t(JourneyType.lead, bold: true)),
+    const SizedBox(height: AarastV3Space.x2),
+    Wrap(
+      spacing: AarastV3Space.x2,
+      children: [
+        JourneyChip(label: 'أنا', selected: true, onTap: () {}),
+        JourneyChip(label: 'الأهل', onTap: () {}),
+      ],
+    ),
+    const SizedBox(height: AarastV3Space.x8),
+    JourneyButton(label: 'احفظ المهر', onPressed: () {}, expand: true),
+  ];
+}
+
+// ---------- the home's money card (D163) ----------
+
+Widget _legend(Color? dot, String label, Object value) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (dot != null) ...[
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+          const SizedBox(width: AarastV3Space.x1),
+        ],
+        Text(label, style: _t(JourneyType.small, color: AarastV3Color.textMuted)),
+      ],
+    ),
+    _amountText(value),
+  ],
+);
+
+Widget _twoBar(num a, num b, {num rest = 0}) {
+  final total = a + b + rest;
+  int part(num x) => total == 0 ? 0 : (x / total * 1000).round();
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(3),
+    child: SizedBox(
+      height: 6,
+      child: Row(
+        children: [
+          if (a > 0) Expanded(flex: part(a), child: const ColoredBox(color: _accent)),
+          if (a > 0 && b > 0) const SizedBox(width: 3),
+          if (b > 0) Expanded(flex: part(b), child: const ColoredBox(color: AarastV3Color.saffron)),
+          if (rest > 0) ...[
+            const SizedBox(width: 3),
+            Expanded(flex: part(rest), child: const ColoredBox(color: AarastV3Color.line)),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+Widget _homeTop(Object amount, Widget verdict, {bool verdictBelow = false}) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    Row(
+      children: [
+        Container(width: 8, height: 8, decoration: const BoxDecoration(color: AarastV3Color.saffron, shape: BoxShape.circle)),
+        const SizedBox(width: AarastV3Space.x2),
+        Expanded(child: Text('المتبقي عليك', style: _t(JourneyType.lead, bold: true, color: AarastV3Color.textMuted))),
+        const Icon(LucideIcons.eyeOff, size: 18, color: _accent),
+        const SizedBox(width: AarastV3Space.x1),
+        Text('أخفِ', style: _t(JourneyType.small, bold: true, color: _accent)),
+      ],
+    ),
+    const SizedBox(height: AarastV3Space.x2),
+    if (verdictBelow) ...[
+      _bigAmount(amount),
+      verdict,
+    ] else
+      Row(
+        children: [
+          Expanded(child: _bigAmount(amount)),
+          verdict,
+        ],
+      ),
+    const SizedBox(height: AarastV3Space.x3),
+  ],
+);
+
+Widget _homeVerdict(String words, Color color, IconData icon) => Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Text(words, style: _t(JourneyType.body, bold: true, color: color)),
+    const SizedBox(width: AarastV3Space.x1),
+    Icon(icon, size: 18, color: color),
+  ],
+);
+
+/// BEFORE (the approved D166 card as built from today's fields, D163):
+/// «المتبقي عليك» is the groom's (the mahr with it); the bar and «دفعت»
+/// are the budget's, whoever paid.
+Widget homeBefore(_F f) {
+  final b = f.s.budget;
+  final paidB = _v(b.paid);
+  final committed = _v(f.s.expected?.wedding.expected) + (f.g.includesMahr ? _v(f.s.expected?.mahr.expected) : 0);
+  final c = f.s.coverage;
+  final verdict = c?.verdict == MoneyCoverageVerdict.short
+      ? _homeVerdict('ينقصك ${money(c!.shortfall?.amount)}', AarastV3Color.danger, LucideIcons.alertCircle)
+      : _homeVerdict('يكفي', AarastV3Color.mint, LucideIcons.check);
+  return JourneyBox(
+    padding: const EdgeInsets.all(AarastV3Space.x5),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _homeTop(f.owner, verdict, verdictBelow: c?.verdict == MoneyCoverageVerdict.short),
+        _twoBar(paidB, committed - paidB, rest: f.budgetLeft > 0 ? f.budgetLeft : 0),
+        const SizedBox(height: AarastV3Space.x3),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _legend(_accent, 'دفعت', paidB),
+            _legend(AarastV3Color.line, 'متاح منها', f.budgetLeft),
+            _legend(null, 'الميزانية', f.g.budget),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+/// AFTER: one scope on the card, the groom's. The bar is what he paid and
+/// what is left on him; the budget is one line under it.
+Widget homeAfter(_F f) {
+  final c = f.s.coverage;
+  final verdict = switch (c?.verdict) {
+    MoneyCoverageVerdict.short => _homeVerdict('ينقصك ${money(c!.shortfall?.amount)}', AarastV3Color.danger, LucideIcons.alertCircle),
+    MoneyCoverageVerdict.coveredIfPledges => _homeVerdict('يكفي إن وصل الموعود', AarastV3Color.lilac, LucideIcons.clock),
+    _ => _homeVerdict('يكفي', AarastV3Color.mint, LucideIcons.check),
+  };
+  return JourneyBox(
+    padding: const EdgeInsets.all(AarastV3Space.x5),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _homeTop(f.owner, verdict, verdictBelow: c?.verdict == MoneyCoverageVerdict.short),
+        _twoBar(f.spent, f.owner),
+        const SizedBox(height: AarastV3Space.x3),
+        Row(
+          children: [
+            Expanded(child: _legend(_accent, 'دفعت', f.spent)),
+            _legend(null, 'عليك كلها', f.spent + f.owner),
+          ],
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: AarastV3Space.x3),
+          child: Divider(height: 1, color: AarastV3Color.line),
+        ),
+        Text(
+          f.budgetLeft < 0
+              ? 'التجهيزات ${money(f.prepBudget)} · فوقها بـ ${money(-f.budgetLeft)}'
+              : 'التجهيزات ${money(f.prepBudget)} · متاح منها ${money(f.budgetLeft)}',
+          style: _t(
+            JourneyType.small,
+            bold: f.budgetLeft < 0,
+            color: f.budgetLeft < 0 ? AarastV3Color.danger : AarastV3Color.textMuted,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// ---------- the shot ----------
+
+Future<void> _shot(
+  WidgetTester tester,
+  String name,
+  List<Widget> children, {
+  double h = 880,
+  double w = 400,
+  double scale = 1.15,
+  Widget? sheet,
+}) async {
+  tester.view.physicalSize = Size(w * 2, h * 2);
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+  tester.platformDispatcher.textScaleFactorTestValue = appTextScaler(scale).scale(1);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          backgroundColor: AarastV3Color.canvas,
+          body: Stack(
+            children: [
+              ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AarastV3Space.x4,
+                  AarastV3Space.x3,
+                  AarastV3Space.x4,
+                  AarastV3Space.x8,
+                ),
+                children: children,
+              ),
+              if (sheet != null) ...[
+                const Positioned.fill(child: ColoredBox(color: Color(0x66000000))),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                    decoration: const BoxDecoration(
+                      color: AarastV3Color.paper,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(AarastV3Radius.sheet)),
+                    ),
+                    child: sheet,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 300));
+  final error = tester.takeException();
+  if (error != null) debugPrint('EXCEPTION $name: $error');
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/$name.png'));
+}
+
+final _sum = <String, MoneySummary>{};
+
+Future<_F> _f(WidgetTester t, Groom g, {bool noSources = false}) async {
+  _sum[g.key] ??= (await t.runAsync(() => summaryOf(g, after: true)))!;
+  return _F(g, _sum[g.key]!, noSources: noSources);
+}
+
+void main() {
+  setUpAll(() async {
+    pinAppClock(today);
+    await loadPreviewAppFonts();
+  });
+  setUp(() => _hide = false);
+
+  for (final g in [mohammed, omar]) {
+    final k = g.key;
+    testWidgets('$k summary', (t) async {
+      final f = await _f(t, g);
+      final c = f.s.coverage;
+      debugPrint('AFTER $k verdict=${c?.verdict} owner=${f.owner} mahr=${f.ownerMahr} cash=${f.cash} '
+          'end=${c?.withoutPledges.end} short=${c?.shortfall?.amount} first=${c?.withPledges.firstShort?.title}@${c?.withPledges.firstShort?.date} '
+          'spent=${f.spent} budgetLeft=${f.budgetLeft} others=${f.others} estLeft=${f.estimateLeft}');
+      await _shot(t, '${k}_a_summary', summary(f), h: 1500);
+    });
+    testWidgets('$k items', (t) async => _shot(t, '${k}_a_items', items(await _f(t, g)), h: 1700));
+    testWidgets('$k payments', (t) async => _shot(t, '${k}_a_payments', payments(await _f(t, g)), h: 1500));
+    testWidgets('$k paid', (t) async => _shot(t, '${k}_a_paid', paid(await _f(t, g)), h: 1500));
+    testWidgets('$k sources', (t) async => _shot(t, '${k}_a_sources', sources(await _f(t, g)), h: 1500));
+    testWidgets('$k cat hall', (t) async => _shot(t, '${k}_a_cat_hall', categoryHall(await _f(t, g)), h: 1300));
+    testWidgets('$k budget', (t) async => _shot(t, '${k}_a_budget', budgetForm(await _f(t, g)), h: 1000));
+    testWidgets('$k home', (t) async {
+      final f = await _f(t, g);
+      await _shot(t, '${k}_a_home', [homeAfter(f)], h: 330);
+      final before = (await t.runAsync(() => summaryOf(g)))!;
+      await _shot(t, '${k}_b_home', [homeBefore(_F(g, before))], h: 300);
+    });
+  }
+  testWidgets('m paid by father', (t) async => _shot(t, 'm_a_paid_father', paid(await _f(t, mohammed), payer: 'الوالد'), h: 700));
+  testWidgets('m payer sheet', (t) async {
+    final f = await _f(t, mohammed);
+    await _shot(t, 'm_a_payer_sheet', payments(f), sheet: payerSheet(f));
+  });
+  testWidgets('m estimate sheet', (t) async {
+    final f = await _f(t, mohammed);
+    await _shot(t, 'm_a_estimate_sheet', items(f), sheet: estimateSheet(f));
+  });
+  testWidgets('m cat food', (t) async => _shot(t, 'm_a_cat_food', categoryFood(await _f(t, mohammed)), h: 800));
+  testWidgets('m mahr', (t) async => _shot(t, 'm_a_mahr', mahrForm(await _f(t, mohammed)), h: 1250));
+  testWidgets('m summary first screen', (t) async => _shot(t, 'm_a_summary_screen', summary(await _f(t, mohammed))));
+  testWidgets('m summary 320', (t) async {
+    await _shot(t, 'm_a_summary_320', summary(await _f(t, mohammed)), h: 1300, w: 320, scale: 1.3);
+  });
+  testWidgets('m payments 320', (t) async {
+    await _shot(t, 'm_a_payments_320', payments(await _f(t, mohammed)), h: 1300, w: 320, scale: 1.3);
+  });
+  testWidgets('m hidden', (t) async {
+    final f = await _f(t, mohammed);
+    _hide = true;
+    await _shot(t, 'm_a_hidden', summary(f));
+  });
+  testWidgets('m no sources', (t) async {
+    final f = await _f(t, mohammed, noSources: true);
+    await _shot(t, 'm_a_nosources', summary(f).take(3).toList(), h: 640);
+  });
+  testWidgets('o mahr unknown', (t) async {
+    final f = await _f(t, omar);
+    await _shot(t, 'o_a_mahr_unknown', [budgetCard(f, mahrUnknown: true)], h: 260);
+  });
+}

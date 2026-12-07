@@ -156,6 +156,7 @@ List<RouteBase> _planShellRoutes() => [
           return FundingSourcesScreen(
             weddingPlanId: state.pathParameters['id'] ?? '',
             openSourceId: state.uri.queryParameters['source'],
+            addSource: state.uri.queryParameters['add'] == '1',
           );
         },
       ),

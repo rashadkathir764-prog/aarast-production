@@ -1,0 +1,7 @@
+files with a colloquial word in deploy/public-site (grep -c per file, words: اللي|بعد ما|ما يعرض|الحين|تشتي|كمان|جرّب مرة|لحالي|قبل ما):
+deploy/public-site/invite.html:7
+deploy/public-site/rsvp.html:1
+deploy/public-site/rsvp.js:6
+test that pins the colloquial wording:
+99:assert.match(inviteHtml, /الرابط ما يعرض اسم الخطة ولا بيانات المشاركين لأي
+103:// app's Sana'ani too, to no gender («عبر», «تحقق من رقم هاتفك», «للاطلاع»,

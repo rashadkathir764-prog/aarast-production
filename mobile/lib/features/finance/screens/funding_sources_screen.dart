@@ -25,10 +25,15 @@ class FundingSourcesScreen extends StatefulWidget {
   const FundingSourcesScreen({
     required this.weddingPlanId,
     this.openSourceId,
+    this.addSource = false,
     super.key,
   });
 
   final String weddingPlanId;
+
+  /// The «+»'s «مال وصلك أو موعود» (EXPERIENCE §1): the new-source sheet
+  /// opens once the sources are read.
+  final bool addSource;
 
   /// A source tapped elsewhere («من وين» on the money tab): it opens as its
   /// own row would, once the sources are read.
@@ -59,7 +64,9 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
     final funding = context.read<FundingProvider>();
     await funding.load(widget.weddingPlanId);
     final id = widget.openSourceId;
-    if (!mounted || id == null || _openedRequested) return;
+    if (!mounted || (id == null && !widget.addSource) || _openedRequested) {
+      return;
+    }
     _openedRequested = true;
     // RA-MO-310: a link with `?source=` opened the source's sheet even for a
     // plan in the memories, whose rows open nothing (D112, Q-21); the save
@@ -69,6 +76,7 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
         finance.ownerReadsOnly) {
       return;
     }
+    if (id == null) return _openSourceSheet();
     final source = funding.sourceById(id);
     if (source != null) await _openSource(source);
   }
@@ -168,17 +176,26 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
                     : context.accent.primarySoft,
                 title: source.sourceName,
                 subtitle: source.isLoan
-                    ? 'سُلفة · المتبقي ${_plain(source.loanLeft)}'
+                    ? 'سُلفة، المتبقي ${_plain(source.loanLeft)}'
                     : FundingKind.label(source.kind, context.journeyProfile),
+                // A loan's «المتبقي» is a figure: never cut by «…». It wraps
+                // at its spaces beside a long name at 320 and text 1.3.
+                subtitleMaxLines: 3,
                 trailing: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      _plain(source.amount),
-                      style: JourneyType.of(
-                        JourneyType.body,
-                        weight: JourneyType.bold,
+                    // A figure shrinks a little, never breaks («ر» over
+                    // «ي» at 320 and text 1.3, D118).
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _plain(source.amount),
+                        maxLines: 1,
+                        style: JourneyType.of(
+                          JourneyType.body,
+                          weight: JourneyType.bold,
+                        ),
                       ),
                     ),
                     const SizedBox(height: AarastV3Space.x1),
@@ -516,7 +533,7 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
         answer == PledgeAnswer.arrived
             ? 'صار معك'
             : source.isMahr
-            ? 'بقي من مهرك، بدون موعد'
+            ? 'بقي من مهرك، بلا موعد'
             : 'حُذف من الموعود',
       );
       unawaited(_refreshMoneySummary());

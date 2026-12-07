@@ -1,0 +1,17 @@
+== backend (672 files)
+  العروسة [قاموس (§6: العروس)]: 8  e.g. backend/src/catalogs/reference-catalog.defaults.ts:87, backend/src/catalogs/reference-catalog.defaults.ts:91, backend/src/catalogs/reference-catalog.defaults.ts:124
+  اللي [عامية (§6)]: 1  e.g. backend/src/catalogs/reference-catalog.defaults.ts:271
+  أقساط [ممنوعة في الواجهة (AGENTS.md)]: 1  e.g. backend/src/dashboard/assistant/assistant.prompt.ts:93
+  قسط [قريبة من أقساط]: 1  e.g. backend/src/shared-kernel/copy/banned-words.ar.ts:16
+  Arabic-Indic digits in Arabic literals: 1  e.g. backend/src/platform/observability/sentry-scrub.ts:29
+== mobile (578 files)
+  العروسة [قاموس (§6: العروس)]: 6  e.g. mobile/lib/core/utils/name_letter.dart:6, mobile/lib/features/finance/models/money_starter_catalog.dart:417, mobile/lib/features/finance/models/money_starter_catalog.dart:525
+  اللي [عامية (§6)]: 2  e.g. mobile/lib/l10n/app_ar.arb:5, mobile/lib/l10n/parts/account.arb:4
+  Arabic-Indic digits in Arabic literals: 5  e.g. mobile/lib/core/experience_v3/aarast_journey_entry.dart:518, mobile/lib/core/experience_v3/aarast_journey_entry.dart:867, mobile/lib/core/experience_v3/aarast_journey_entry.dart:914
+== admin (67 files)
+  Arabic-Indic digits in Arabic literals: 0
+== public-site (12 files)
+  هذي [عامية (§6)]: 2  e.g. deploy/public-site/rsvp.js:119, deploy/public-site/rsvp.js:409
+  النت [عامية (§6)]: 3  e.g. deploy/public-site/rsvp.js:127, deploy/public-site/rsvp.js:128, deploy/public-site/rsvp.js:129
+  تشتي [عامية (§6)]: 1  e.g. deploy/public-site/rsvp.js:249
+  Arabic-Indic digits in Arabic literals: 0

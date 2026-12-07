@@ -1,0 +1,97 @@
++ C=05b3ca83c
++ git show 05b3ca83c:docs/project/DECISIONS.md
++ grep -n ''
++ sed -n 116p
++ grep -o '(Q-12)[^(]*'
+(Q-12) أرقام اليمن والخليج
++ git show 05b3ca83c:docs/archive/DESIGN_STATUS.md
++ grep -n ''
++ sed -n 183p
+183:| Q-12 | أرقام اليمن والخليج | خادم وجوال | **الخطوة الأولى نُفّذت (الرسالة).** رقم مكتوب برمز دولة أخرى (`+966…`، `00971…`) صار يُقال له «نقبل الأرقام اليمنية بس حاليًا.» بدل «رقم الجوال غير صحيح»، في كل خانات الدخول والتسجيل والدعوة وإضافة المشارك وطلب العرض؛ الرقم الخاطئ فعلًا يبقى «غير صحيح». الدليل: `yemeni_phone_input_error_test.dart`. **لم يبدأ: قبول أرقام الخليج نفسها.** هذا تغيير في هوية الحساب: معرّف الرقم في الخادم يمني في كل مكان، ورمز واتساب يُرسل من رقم واحد لم يُجرَّب على أرقام خارج اليمن، وخانات الجوال كلها تفترض `+967`. يحتاج شريحة مستقلة بترحيل وتجربة حقيقية على رقم خليجي، ولا أنفّذه دون قناة واتساب مجرَّبة |
++ git show 05b3ca83c:backend/src/shared-kernel/phone/phone-normalizer.ts
++ grep -n ''
++ sed -n '19,43p;62,76p;100,117p'
+19:    const compact = this.toAsciiDigits(raw).replace(/[\s\-()]/g, '');
+20:    if (!/^(?:\+|00)?[0-9]+$/.test(compact)) {
+21:      throw this.invalidPhone(field);
+22:    }
+23:
+24:    const digits = compact.replace(/^(?:\+|00)/, '');
+25:    const yemeniLocal = this.yemeniLocalDigits(compact, digits);
+26:    if (yemeniLocal) {
+27:      return `+967${yemeniLocal}`;
+28:    }
+29:
+30:    if (this.looksLikeMalformedYemeniNumber(compact, digits)) {
+31:      throw this.invalidPhone(field);
+32:    }
+33:
+34:    if (digits.length < 7 || digits.length > 15) {
+35:      throw this.invalidPhone(field);
+36:    }
+37:
+38:    if (compact.startsWith('+') || compact.startsWith('00')) {
+39:      return `+${digits}`;
+40:    }
+41:
+42:    return digits;
+43:  }
+62:  static lookupVariants(value: string): string[] {
+63:    const normalized = this.normalizeRequired(value);
+64:    const variants = new Set<string>([normalized]);
+65:
+66:    if (normalized.startsWith('+967')) {
+67:      const local = normalized.slice(4);
+68:      variants.add(`00967${local}`);
+69:      variants.add(`967${local}`);
+70:      variants.add(`0${local}`);
+71:      variants.add(local);
+72:    } else if (normalized.startsWith('+')) {
+73:      const digits = normalized.slice(1);
+74:      variants.add(`00${digits}`);
+75:      variants.add(digits);
+76:    }
+100:  private static yemeniLocalDigits(
+101:    compact: string,
+102:    digits: string,
+103:  ): string | null {
+104:    let local: string | null = null;
+105:
+106:    if (compact.startsWith('+967') || compact.startsWith('00967')) {
+107:      local = digits.slice(3);
+108:    } else if (digits.startsWith('967')) {
+109:      local = digits.slice(3);
+110:    } else if (digits.length === 10 && digits.startsWith('0')) {
+111:      local = digits.slice(1);
+112:    } else if (digits.length === 9) {
+113:      local = digits;
+114:    }
+115:
+116:    return local?.length === 8 || local?.length === 9 ? local : null;
+117:  }
++ git show 05b3ca83c:mobile/lib/core/phone/yemeni_phone_normalizer.dart
++ grep -n ''
++ sed -n 40,56p
+40:
+41:/// D112 (Q-12), the first step: why a typed number that is not a Yemeni
+42:/// mobile is not taken. A number written with another country's code (the
+43:/// groom working in Riyadh) is a right number the app does not take yet,
+44:/// and is told so; «رقم الجوال غير صحيح» was said to it. Anything else is a
+45:/// wrong number. Taking the Gulf's numbers themselves waits for the server
+46:/// and the WhatsApp sender.
+47:String yemeniPhoneRefusal(String input) {
+48:  final compact = PhoneNumberUtils.toAsciiDigits(
+49:    input,
+50:  ).replaceAll(RegExp(r'[\s\-\(\)]'), '');
+51:  final abroad = RegExp(r'^(?:\+|00)(\d{8,15})$').firstMatch(compact);
+52:  return abroad != null && !abroad.group(1)!.startsWith('967')
+53:      ? 'نقبل الأرقام اليمنية فقط حاليًا.'
+54:      : 'رقم الجوال غير صحيح';
+55:}
++ git show 05b3ca83c:backend/prisma/schema/identity.prisma
++ grep -n ''
++ sed -n 73p
+73:  phone                        String?                       @unique
++ git grep -l '+966\|00966\|+971' 05b3ca83c -- backend/test
++ echo exit=1
+exit=1

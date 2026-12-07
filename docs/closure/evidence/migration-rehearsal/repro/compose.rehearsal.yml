@@ -1,0 +1,86 @@
+# Migration rehearsal (containment step 2): the postgres, wal-archive-init and
+# postgres-roles services of deploy/aws/compose.yml at a3e6fe82d, copied with
+# the same image digest, command flags, memory limit and role SQL. Only
+# differences: a loopback port for the host-side prisma CLI, and the role SQL
+# path points at the a3e6fe82d worktree (ROLES_SQL).
+name: aarast-migreh-${REHEARSAL_ID:?REHEARSAL_ID is required}
+
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:16bc17c64a573ef34162af9298258d1aec548232985b33ed7b1eac33ba35c229
+    restart: "no"
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - max_connections=40
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_timeout=300
+      - -c
+      - "archive_command=( [ ! -f /wal-archive/%f ] && cp %p /wal-archive/%f.partial && mv /wal-archive/%f.partial /wal-archive/%f ) || cmp -s %p /wal-archive/%f"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_OWNER_USER:?POSTGRES_OWNER_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?POSTGRES_OWNER_PASSWORD is required}
+    depends_on:
+      wal-archive-init:
+        condition: service_completed_successfully
+    # The run wrote the IPv4 loopback address here literally; this copy reads
+    # it from REHEARSAL_BIND so the closure folder holds no address.
+    ports:
+      - "${REHEARSAL_BIND:?REHEARSAL_BIND is required}:${REHEARSAL_PORT:?REHEARSAL_PORT is required}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - postgres_wal:/wal-archive
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    mem_limit: 384m
+    networks: [internal]
+
+  wal-archive-init:
+    image: postgres:16-alpine@sha256:16bc17c64a573ef34162af9298258d1aec548232985b33ed7b1eac33ba35c229
+    restart: "no"
+    entrypoint: ["sh", "-ec"]
+    command: ["chown 70:70 /wal-archive && chmod 0700 /wal-archive"]
+    volumes:
+      - postgres_wal:/wal-archive
+    mem_limit: 32m
+    networks: [internal]
+
+  postgres-roles:
+    image: postgres:16-alpine@sha256:16bc17c64a573ef34162af9298258d1aec548232985b33ed7b1eac33ba35c229
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_OWNER_USER: ${POSTGRES_OWNER_USER}
+      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD}
+      AARAST_DB_MIGRATOR_USER: ${AARAST_DB_MIGRATOR_USER:?AARAST_DB_MIGRATOR_USER is required}
+      AARAST_DB_MIGRATOR_PASSWORD: ${AARAST_DB_MIGRATOR_PASSWORD:?AARAST_DB_MIGRATOR_PASSWORD is required}
+      AARAST_DB_RUNTIME_USER: ${AARAST_DB_RUNTIME_USER:?AARAST_DB_RUNTIME_USER is required}
+      AARAST_DB_RUNTIME_PASSWORD: ${AARAST_DB_RUNTIME_PASSWORD:?AARAST_DB_RUNTIME_PASSWORD is required}
+      PGPASSWORD: ${POSTGRES_OWNER_PASSWORD}
+    volumes:
+      - ${ROLES_SQL:?ROLES_SQL is required}:/opt/aarast/postgres/least-privilege.sql:ro
+    command:
+      - psql
+      - --host=postgres
+      - --username=${POSTGRES_OWNER_USER}
+      - --dbname=${POSTGRES_DB}
+      - --file=/opt/aarast/postgres/least-privilege.sql
+    networks: [internal]
+
+networks:
+  internal: {}
+
+volumes:
+  postgres_data: {}
+  postgres_wal: {}

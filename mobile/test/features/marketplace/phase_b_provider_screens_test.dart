@@ -204,9 +204,12 @@ void main() {
         final account = await _authenticatedPlanContext();
         addTearDown(account.controller.dispose);
 
-        for (final (allocated, shown) in [
-          ('500000', true),
-          ('400000', false),
+        for (final (allocated, seesMoney, shown) in [
+          ('500000', true, true),
+          ('400000', true, false),
+          // NEW-968 (D52): the item's amount is weighed only for a reader
+          // who sees the plan's money.
+          ('500000', false, false),
         ]) {
           final money = _PlanMoney(
             BudgetCategory(
@@ -215,6 +218,7 @@ void main() {
               name: 'قاعة أو مخدرة الرجال',
               allocatedAmount: allocated,
             ),
+            seesMoney: seesMoney,
           );
           await tester.pumpWidget(
             MultiProvider(
@@ -249,7 +253,7 @@ void main() {
           expect(
             find.textContaining('ضمن بندك'),
             shown ? findsOneWidget : findsNothing,
-            reason: 'item $allocated',
+            reason: 'item $allocated, sees the money: $seesMoney',
           );
         }
       },
@@ -833,10 +837,16 @@ class _RiyalMarketplace extends _FakeMarketplaceProvider {
 
 /// The plan's money, already loaded with one item.
 class _PlanMoney extends FinanceProvider {
-  _PlanMoney(this.item)
+  _PlanMoney(this.item, {this.seesMoney = true})
     : super(FinanceApi(ApiClient(tokenProvider: () async => 'test-token')));
 
   final BudgetCategory item;
+
+  /// The reader's right to see the plan's money (the owner's unless said).
+  final bool seesMoney;
+
+  @override
+  bool get canViewMoney => seesMoney;
 
   @override
   String? get loadedPlanId => 'plan-1';

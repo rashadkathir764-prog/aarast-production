@@ -1,0 +1,13 @@
+backend: lockfileVersion=3 packages=471 link=0 missingIntegrityOrResolved=0 nonRegistry=0
+admin-web: lockfileVersion=3 packages=255 link=0 missingIntegrityOrResolved=0 nonRegistry=0
+pub: packages=0 {} hostedWithoutSha256=0
+packages 156 {"hosted https://pub.dev":148,"sdk ":8} hostedNoSha [] sdk [
+  'flutter',
+  'flutter_driver',
+  'flutter_localizations',
+  'flutter_test',
+  'flutter_web_plugins',
+  'fuchsia_remote_debug_protocol',
+  'integration_test',
+  'sky_engine'
+]

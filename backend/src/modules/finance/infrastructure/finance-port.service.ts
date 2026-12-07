@@ -26,8 +26,10 @@ import {
   type CatalogReadPort,
 } from '../../catalog/public/catalog-read.port';
 import { isVenueBudgetCategoryName } from '../domain/cost-category-matching';
-import { deriveCostStatus } from '../domain/wedding-cost-aggregate';
+import { deriveCostStatus, paymentDateViolation } from '../domain/wedding-cost-aggregate';
+import { raiseFinanceViolation } from '../internal/finance-violation.http';
 import { estimateCoverOf, expectedItem } from '../domain/expected-cost-policy';
+import { openScheduleAmounts } from '../domain/money-timeline-policy';
 import { parseMahrAgreement } from '../public/mahr-agreement';
 import { deletePlanFundingSources } from './funding-sources.repository';
 import { recordPlanMahrInTransaction } from './mahr.repository';
@@ -227,6 +229,12 @@ export class FinancePortService implements FinancePort {
     costs: readonly ImportedCostInput[],
   ): Promise<void> {
     if (costs.length === 0) return;
+    // MONEY-09: a plan kept on the phone brings its payments dated today or
+    // before, as every other way money is recorded (review 2026-12-06).
+    // Checked before any write, in memory: no statement per agreement.
+    costs
+      .flatMap((cost) => cost.payments)
+      .forEach((payment) => raiseFinanceViolation(paymentDateViolation(payment.paidAt)));
     // The import validated paid <= total before calling the port.
     //
     // RA-BE-63: each agreement is written as it happened. A reminder is
@@ -384,6 +392,18 @@ export class FinancePortService implements FinancePort {
     persona: string | null,
     sources: readonly ImportedFundingSourceInput[],
   ): Promise<void> {
+    // MONEY-09: money received and a repayment marked paid are dated today
+    // or before, on a plan brought from the phone too (review 2026-12-06).
+    for (const source of sources) {
+      if (source.status === FundingSourceStatus.RECEIVED && source.receivedAt) {
+        raiseFinanceViolation(paymentDateViolation(source.receivedAt));
+      }
+      for (const repayment of source.repayments) {
+        if (repayment.status === LoanRepaymentStatus.PAID && repayment.paidAt) {
+          raiseFinanceViolation(paymentDateViolation(repayment.paidAt));
+        }
+      }
+    }
     // RA-BE-113: two statements whatever their number, the ids made here.
     const rows = sources.map((source) => {
       // The mahr is money coming in on the bride's plan only; on another
@@ -575,29 +595,40 @@ export class FinancePortService implements FinancePort {
       },
       include: {
         weddingCost: {
-          select: { title: true, totalAmount: true, paidAmount: true },
+          select: {
+            title: true,
+            totalAmount: true,
+            paidAmount: true,
+            // D171: the mahr's dates are its advance's.
+            mahrDeferredAmount: true,
+          },
         },
       },
       orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
     });
-    // RA-BE-53, as the money tab reads it (`openScheduleAmounts`): the dates
-    // of one agreement share what it still owes, the earliest first, and a
-    // date left with nothing is no payment to make. Each date used to take
-    // the agreement's whole rest on its own: 300 thousand left over two
-    // dates of 500 read as two payments of 300 on the home, and one in the
-    // money tab.
-    const room = new Map<string, Prisma.Decimal>();
+    // RA-BE-53, the money tab's one rule (`openScheduleAmounts`): the dates
+    // of one agreement share what it still owes, and a date left with
+    // nothing is no payment to make. D174 (MODEL R2, L5): what was paid
+    // settles the earliest dates first, so an excess comes off them.
+    const byCost = new Map<string, typeof schedules>();
+    for (const schedule of schedules) {
+      byCost.set(schedule.weddingCostId, [...(byCost.get(schedule.weddingCostId) ?? []), schedule]);
+    }
+    const openAmounts = new Map<string, Prisma.Decimal>();
+    for (const rows of byCost.values()) {
+      const { totalAmount, paidAmount, mahrDeferredAmount } = rows[0].weddingCost;
+      const deferred = Prisma.Decimal.min(mahrDeferredAmount ?? 0, totalAmount);
+      for (const [id, amount] of openScheduleAmounts(
+        { totalAmount: totalAmount.minus(deferred), paid: paidAmount },
+        rows,
+      )) {
+        openAmounts.set(id, amount);
+      }
+    }
     const open: PendingPaymentSchedule[] = [];
     for (const { weddingCost, ...schedule } of schedules) {
-      const left =
-        room.get(schedule.weddingCostId) ??
-        Prisma.Decimal.max(
-          weddingCost.totalAmount.minus(weddingCost.paidAmount),
-          0,
-        );
-      const amount = Prisma.Decimal.min(schedule.amount, left);
-      room.set(schedule.weddingCostId, left.minus(amount));
-      if (amount.lte(0)) continue;
+      const amount = openAmounts.get(schedule.id);
+      if (!amount || amount.lte(0)) continue;
       open.push({
         ...schedule,
         amount,

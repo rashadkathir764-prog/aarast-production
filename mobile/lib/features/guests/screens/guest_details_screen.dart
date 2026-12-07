@@ -255,13 +255,21 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
         : guest.isDeclined
         ? 'DECLINED'
         : 'INVITED';
+    final facts = factsLine([
+      guestGroupLabel(guest, provider.groups),
+      // A side only when one was chosen (RA-MO-61: «غير محدد» on every
+      // guest without one; the server's default is OTHER).
+      if (guest.side == 'GROOM' || guest.side == 'BRIDE')
+        guestSideLabel(guest.side),
+    ]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
           child: JourneyAvatar(
             letter: nameLetter(name),
-            color: context.accent.primary,
+            color: context.accent.primarySoft,
+            letterColor: context.accent.primary,
             size: AarastV3Size.markLarge,
           ),
         ),
@@ -274,22 +282,29 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
             weight: JourneyType.bold,
           ),
         ),
-        Text(
-          factsLine([
-            guestGroupLabel(guest, provider.groups),
-            // A side only when one was chosen (RA-MO-61: «غير محدد» on every
-            // guest without one; the server's default is OTHER).
-            if (guest.side == 'GROOM' || guest.side == 'BRIDE')
-              guestSideLabel(guest.side),
-            if (phone != null && phone.trim().isNotEmpty)
-              PhoneNumberUtils.directionalDisplay(phone) ?? phone,
-          ]),
-          textAlign: TextAlign.center,
-          style: JourneyType.of(
-            JourneyType.body,
-            color: AarastV3Color.textMuted,
+        if (facts.isNotEmpty)
+          Text(
+            facts,
+            textAlign: TextAlign.center,
+            style: JourneyType.of(
+              JourneyType.body,
+              color: AarastV3Color.textMuted,
+            ),
           ),
-        ),
+        // The number on its own line, whole and left to right: after the
+        // facts it went to the next line on a narrow phone and left their
+        // «·» hanging at the end of the first (as the list's rows, D177).
+        if (phone != null && phone.trim().isNotEmpty)
+          Text(
+            PhoneNumberUtils.directionalDisplay(phone) ?? phone,
+            key: const ValueKey('guest-details-phone'),
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.ltr,
+            style: JourneyType.of(
+              JourneyType.body,
+              color: AarastV3Color.textMuted,
+            ),
+          ),
         // The answer is said once, in «الرد» below, where it is also changed
         // («لم يردّ» stood here and on the chip under it: UX critique).
         if (guest.hasPhone) ...[
@@ -313,8 +328,10 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
                   key: const ValueKey('guest-whatsapp'),
                   label: 'واتساب',
                   icon: LucideIcons.messageCircle,
-                  background: AarastV3Color.mintSoft,
-                  foreground: AarastV3Color.mint,
+                  // D180/D188: no green in the identity; the provider page's
+                  // «واتساب» is the same plain button.
+                  background: AarastV3Color.paper,
+                  foreground: AarastV3Color.ink,
                   expand: true,
                   onPressed: whatsAppChatUri(phone) == null
                       ? null
@@ -336,6 +353,9 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
+          // D188: the chosen answer is not touched, so it has no 48 band;
+          // centred, it stands on the same line as the two beside it.
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             for (final (value, label) in [
               ('CONFIRMED', context.planWord('أكّد', 'أكّدت')),
@@ -472,17 +492,21 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
               ),
             )
           else if (!guest.hasPhone && guest.editable)
-            Padding(
-              padding: const EdgeInsets.only(top: AarastV3Space.x1),
-              child: Text(
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              // It asks for the number, so it opens where the number goes:
+              // a plain line sent the reader to look for «تعديل» under «⋯»
+              // (seen on a phone, 2026-12-06).
+              child: JourneyTextAction(
+                key: const ValueKey('guest-add-phone'),
                 // The reader adds; the guest is the plan's.
-                '${context.say('أضف', 'أضيفي')} '
-                '${context.planWord('رقمه لتصله', 'رقمها لتصلها')} '
-                'الدعوة على واتساب.',
-                style: JourneyType.of(
-                  JourneyType.small,
-                  color: AarastV3Color.brandAccentStrong,
-                ),
+                label:
+                    '${context.say('أضف', 'أضيفي')} '
+                    '${context.planWord('رقمه لتصله', 'رقمها لتصلها')} '
+                    'الدعوة على واتساب',
+                icon: LucideIcons.phone,
+                color: context.accent.primary,
+                onPressed: () => _edit(provider, guest),
               ),
             ),
         ],

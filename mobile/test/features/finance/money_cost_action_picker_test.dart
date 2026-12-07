@@ -83,7 +83,9 @@ void main() {
 
     await tester.tap(find.text('فتح'));
     await tester.pumpAndSettle();
-    expect(find.text('بقي عليه مبلغ'), findsOneWidget);
+    // Changed on purpose (EXPERIENCE §4, B12): the line stays, its number
+    // is the one mark.
+    expect(find.text('المتبقي •••••••'), findsOneWidget);
     expect(find.textContaining('750'), findsNothing);
   });
 

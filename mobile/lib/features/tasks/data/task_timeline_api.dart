@@ -257,6 +257,8 @@ class TaskTimelineApi {
         'weddingPlanId': weddingPlanId,
         ...payload,
         ...localResponsibility,
+        // The reader added it: their own, as the server will say.
+        'isMine': true,
         'createdAt': now.toIso8601String(),
         'updatedAt': now.toIso8601String(),
       };
@@ -893,6 +895,7 @@ class TaskTimelineApi {
       'updatedAt': task.updatedAt.toIso8601String(),
       'checklist': [for (final item in task.checklist) item.toJson()],
       if (task.isPrivate) 'isPrivate': true,
+      'isMine': ?task.isMine,
       if (task.linkedBudgetCategoryId != null)
         'linkedBudgetCategoryId': task.linkedBudgetCategoryId,
       if (task.linkedCostId != null) 'linkedCostId': task.linkedCostId,

@@ -1,0 +1,5 @@
+worktree: git worktree add --detach <scratchpad>/wt-t7a-3 05b3ca83c (prepared by the controller; backend/node_modules links to the main tree's; backend/.env copied from the main tree, never printed, removed after)
+fault: none: the pay-versus-total race smoke as it stands
+from backend/ (no change):
+npm run -s smoke:financial-ledger-concurrency
+the managed runner creates and drops its own database and bucket per run (run-isolated-smoke.js); runner: smoke.sh (scratchpad), logs kept there

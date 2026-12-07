@@ -89,15 +89,20 @@ jobs:
       - name: Push to ghcr.io and record each digest
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
         run: |
           owner=$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
-          # The server code is private: a package anyone can read stops the
-          # release before and after each push. A public package cannot be
-          # made private again; its owner deletes it in the browser. Checked
-          # as an anonymous reader would see it, so no package permission is
-          # needed. The first names (aarast-backend...) were made public once
-          # and are not used again.
+          # A package linked to this repository takes the repository's
+          # visibility. The repository is public (Rashad, 2026-12-07: its code
+          # is open anyway, and the images hold no secret), so the packages are
+          # public and the server pulls them without a registry login. If the
+          # repository turns private, a package anyone can read stops the
+          # release before and after each push: a public package cannot be
+          # made private again; its owner deletes it in the browser. Checked as
+          # an anonymous reader would see it, so no package permission is
+          # needed.
           readable_by_anyone() {
+            [ "$REPOSITORY_PRIVATE" = true ] || return 1
             token=$(curl -fsS "https://ghcr.io/token?scope=repository:${owner}/$1:pull" | jq -r '.token // empty') || return 1
             [ -n "$token" ] || return 1
             code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${token}" "https://ghcr.io/v2/${owner}/$1/tags/list")
@@ -107,7 +112,7 @@ jobs:
           for triple in $images; do
             package=${triple##*:}
             if readable_by_anyone "$package"; then
-              echo "ghcr.io/${owner}/${package} is PUBLIC: delete it in the package settings, then run again." >&2
+              echo "ghcr.io/${owner}/${package} is PUBLIC while the repository is private: delete it in the package settings, then run again." >&2
               exit 1
             fi
           done

@@ -4,7 +4,7 @@ Production moves to Rashad's own server (rk-server) under Dokploy, linked to Git
 
 ## Dokploy (D191)
 
-How a release reaches the server: a merge into `main` runs CI; when CI passes, `.github/workflows/release-dokploy.yml` builds the backend, admin and public-site images from that commit, scans them, pushes them to the repository's private `ghcr.io` packages, and commits their digests to `deploy/dokploy/release.env`. Dokploy watches that file only, pulls each image by digest and starts it. The server builds nothing, and its secrets never leave Dokploy. Rollback: revert the `release.env` commit.
+How a release reaches the server: a merge into `main` runs CI; when CI passes, `.github/workflows/release-dokploy.yml` builds the backend, admin and public-site images from that commit, scans them, pushes them to the repository's private `ghcr.io` packages, and commits their digests to `deploy/dokploy/release.env`. Dokploy watches that file only, pulls each image by digest and starts it. The server builds nothing, and its secrets never leave Dokploy. Rollback: revert the `release.env` commit. The three packages must stay private: each image carries the repository as its source label, so it is linked before its first publish, and the job stops before and after each push when a package is public. The first run (2026-12-07) left `aarast-backend` public and was refused at the manifest; a public package cannot become private again, so its owner deletes it in the package settings. The workflow stays disabled (`gh workflow enable release-dokploy.yml`) until that deletion.
 
 One-time setup on rk-server (by Rashad or the person he trusts; the agent cannot write on the server):
 

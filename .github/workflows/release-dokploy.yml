@@ -50,10 +50,14 @@ jobs:
           AARAST_SUPPORT_EMAIL: ${{ vars.AARAST_SUPPORT_EMAIL }}
           AARAST_SUPPORT_WHATSAPP: ${{ vars.AARAST_SUPPORT_WHATSAPP }}
           AARAST_GOVERNING_LAW: ${{ vars.AARAST_GOVERNING_LAW }}
+        # The source label links each package to this private repository
+        # before its first publish, so the workflow may write it and it
+        # inherits the repository's access (GitHub's container registry docs).
         run: |
-          docker build --tag "aarast-backend:${SHA}" --build-arg AARAST_GIT_REVISION="${SHA}" backend
-          docker build --tag "aarast-admin-web:${SHA}" --build-arg AARAST_GIT_REVISION="${SHA}" --build-arg VITE_API_BASE_URL="${API_BASE_URL}" admin-web
-          docker build --tag "aarast-public-site:${SHA}" --build-arg AARAST_GIT_REVISION="${SHA}" --build-arg AARAST_LEGAL_ENTITY="$AARAST_LEGAL_ENTITY" --build-arg AARAST_SUPPORT_EMAIL="$AARAST_SUPPORT_EMAIL" --build-arg AARAST_SUPPORT_WHATSAPP="$AARAST_SUPPORT_WHATSAPP" --build-arg AARAST_GOVERNING_LAW="$AARAST_GOVERNING_LAW" deploy/public-site
+          source="org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          docker build --label "$source" --tag "aarast-backend:${SHA}" --build-arg AARAST_GIT_REVISION="${SHA}" backend
+          docker build --label "$source" --tag "aarast-admin-web:${SHA}" --build-arg AARAST_GIT_REVISION="${SHA}" --build-arg VITE_API_BASE_URL="${API_BASE_URL}" admin-web
+          docker build --label "$source" --tag "aarast-public-site:${SHA}" --build-arg AARAST_GIT_REVISION="${SHA}" --build-arg AARAST_LEGAL_ENTITY="$AARAST_LEGAL_ENTITY" --build-arg AARAST_SUPPORT_EMAIL="$AARAST_SUPPORT_EMAIL" --build-arg AARAST_SUPPORT_WHATSAPP="$AARAST_SUPPORT_WHATSAPP" --build-arg AARAST_GOVERNING_LAW="$AARAST_GOVERNING_LAW" deploy/public-site
       - name: The public pages carry the owner's details, not placeholders
         run: |
           mkdir -p "${RUNNER_TEMP}/site"
@@ -74,8 +78,21 @@ jobs:
       - name: Push to ghcr.io and record each digest
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           owner=$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          # The server code is private: a package that is (or became) public
+          # stops the release before and after each push. A public package
+          # cannot be made private again; its owner deletes it in the browser.
+          visibility() {
+            gh api "users/${owner}/packages/container/$1" --jq .visibility 2>/dev/null || echo absent
+          }
+          for image in aarast-backend aarast-admin-web aarast-public-site; do
+            if [ "$(visibility "$image")" = public ]; then
+              echo "ghcr.io/${owner}/${image} is PUBLIC: delete it in the package settings, then run again." >&2
+              exit 1
+            fi
+          done
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
           release="${RUNNER_TEMP}/release.env"
           printf 'AARAST_GIT_REVISION=%s\n' "$SHA" > "$release"
@@ -84,6 +101,10 @@ jobs:
             remote="ghcr.io/${owner}/${image}"
             docker tag "${image}:${SHA}" "${remote}:${SHA}"
             docker push "${remote}:${SHA}"
+            if [ "$(visibility "$image")" != private ]; then
+              echo "${remote} is not private after the push: release stopped, nothing deployed." >&2
+              exit 1
+            fi
             digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${remote}:${SHA}" | grep "^${remote}@sha256:" | head -1)
             case "$digest" in "${remote}@sha256:"*) ;; *) echo "no digest for ${remote}" >&2; exit 1 ;; esac
             printf 'AARAST_%s_IMAGE_ID=%s\n' "$key" "$digest" >> "$release"

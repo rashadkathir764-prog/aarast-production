@@ -440,8 +440,10 @@ networks:
   aarast_otp_transport:
     external: true
     name: ${OPENWA_DOCKER_NETWORK:-aarast_otp_staging_transport}
+  # Created by this stack under its explicit name, so the server needs no
+  # manual `docker network create`; the monitoring stack joins it as external.
   aarast_monitoring:
-    external: true
+    driver: bridge
     name: ${AARAST_MONITORING_NETWORK:?AARAST_MONITORING_NETWORK is required}
   # Dokploy's Traefik reaches the four public services on its own network.
   dokploy_network:

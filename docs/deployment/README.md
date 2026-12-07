@@ -10,10 +10,10 @@ One-time setup on rk-server (by Rashad or the person he trusts; the agent cannot
 
 1. DNS: `aarast-api`, `aarast-admin`, `aarast` and `aarast-media` `.shadowgardn.com` already resolve to `81.17.102.27` (checked 2026-12-07); nothing to change.
 2. Keep the running OpenWA: the containers `aarast-full-staging-openwa-test-release-openwa-1` and `...-openwa-credential-rotator-1`, the folders `/var/lib/aarast-full-staging-openwa-test` and `/var/lib/aarast-staging-test/cutover-625c6569`, and the network `aarast_full_staging_openwa_test_release_transport`. Everything else of the old Aarast copy can go.
-3. `docker network create aarast-monitoring` once (the backend joins it for metrics).
+3. Nothing: the stack creates the `aarast-monitoring` network itself; the monitoring stack joins it.
 4. Dokploy → Settings → Registry: `ghcr.io`, the GitHub user name, and a classic token with `read:packages` only.
 5. Dokploy → a project → Create Service → Compose, source GitHub, repository `aarast-production`, branch `main`, compose path `./deploy/dokploy/docker-compose.yml`. Auto Deploy on, and Watch Paths `deploy/dokploy/release.env`, so only a release deploys.
-6. Its Environment: every value of `deploy/dokploy/.env.example`, with real secrets of its own (new strong passwords; nothing is reused from AWS). Not the image ids: they come from `release.env`.
+6. Its Environment: `node deploy/dokploy/scripts/generate-env.mjs <file outside the repository>` writes every value of `deploy/dokploy/.env.example` with new strong secrets (nothing reused from AWS) and prints names only; paste the file's content, and keep the file private. It refuses to overwrite: new secrets would lock the backend out of a deployed database. Not the image ids: they come from `release.env`. Created on 2026-12-07 as `D:\projects\aarast-backups\dokploy\production.env`; the project «Aarast» and its Compose service (steps 5 and 7) exist.
 7. Advanced → Command: `compose -p aarast -f ./deploy/dokploy/docker-compose.yml --env-file ./deploy/dokploy/.env --env-file ./deploy/dokploy/release.env up -d --remove-orphans`. Dokploy writes its environment to `.env` beside the compose file; if the first deploy says an `AARAST_*_IMAGE_ID` is required, the `.env` is elsewhere and this path is the one to fix.
 8. Domains are in the compose labels (Traefik on `dokploy-network`, Let's Encrypt), not in Dokploy's Domains tab: add none there.
 9. Deploy once, then check `https://aarast-api.shadowgardn.com/ready`, and create the first administrator (below, «Admin accounts»).

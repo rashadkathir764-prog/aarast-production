@@ -3,7 +3,7 @@
 // unsent), the calendar, a booking, messages, profile, services, settings and
 // logout; then the three accounts under review (PENDING, NEEDS_CHANGES,
 // REJECTED) one after the other in the same app, signing out between them.
-import 'package:flutter/foundation.dart' show ValueKey;
+import 'package:flutter/foundation.dart' show Key, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'journey_harness.dart';
@@ -291,6 +291,31 @@ Future<void> runReviewStatesWalk(WidgetTester tester) async {
     walk.expectSee('تعديل طلبك');
     walk.expectNotSee('الرد الآن', why: 'المزود غير المعتمد ما يستقبل طلبات');
   });
+  // D189 (7): a provider waiting for review still records his outside
+  // bookings; closing days stays the market's.
+  await walk.step(
+    'p08_own_records',
+    'بانتظار المراجعة: يفتح حجوزاته',
+    () async {
+      if (!await walk.tapKey('provider-own-records-entry', wait: 4)) return;
+      if (!await walk.waitFor(
+        find.byKey(const Key('provider-calendar-back')),
+      )) {
+        walk.fail('ما فتح زر «حجوزاتي» التقويم');
+        return;
+      }
+      if (find
+          .byKey(const Key('provider-calendar-close-days'))
+          .evaluate()
+          .isNotEmpty) {
+        walk.fail('إغلاق الأيام ظهر لمزود غير معتمد');
+      }
+      if (!await walk.tapKey('provider-calendar-back', wait: 3)) return;
+      if (!await walk.waitFor(walk.text('قيد المراجعة'), seconds: 8)) {
+        walk.fail('ما رجع لشاشة المراجعة');
+      }
+    },
+  );
   await signOutFromReview('p08_logout');
 
   await walk.signIn('777000204');
@@ -316,6 +341,12 @@ Future<void> runReviewStatesWalk(WidgetTester tester) async {
     // No gender is kept for a provider, so the buttons address nobody.
     walk.expectSee('تعديل الملف وإعادة التقديم', why: 'زر إعادة الفتح محايد');
     walk.expectSee('التواصل مع الدعم', why: 'زر الدعم محايد');
+    if (find
+        .byKey(const Key('provider-own-records-entry'))
+        .evaluate()
+        .isNotEmpty) {
+      walk.fail('المرفوض ما يسجّل حجوزات، والزر ظاهر له');
+    }
   });
   await signOutFromReview('p11_logout');
 

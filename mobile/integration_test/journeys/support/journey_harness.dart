@@ -283,6 +283,20 @@ class JourneyWalk {
     expectSee(expected[1]);
   }
 
+  /// A money hero's column: its [label] over its [value] (2026-12-08),
+  /// each its own text, inside one hero's columns.
+  bool expectColumn(String label, String value, {String? why}) {
+    final columns = find.byKey(const ValueKey('money-hero-columns'));
+    bool inColumns(Finder text) =>
+        find.descendant(of: columns, matching: text).evaluate().isNotEmpty;
+    // The value as it starts: «4» for a figure the walk knows only roughly.
+    if (inColumns(text(label)) && inColumns(text(value))) {
+      return true;
+    }
+    fail('ما يظهر «$label» فوق «$value»${why == null ? '' : ' ($why)'}');
+    return false;
+  }
+
   /// The user must see [value] on this screen.
   bool expectSee(String value, {String? why}) {
     if (sees(value)) return true;

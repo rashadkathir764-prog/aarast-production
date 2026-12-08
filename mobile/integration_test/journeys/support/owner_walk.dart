@@ -269,9 +269,16 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     // D176 (B6-B11): the home's money card is the summary's compact hero:
     // what is on the owner up to the wedding, the verdict, the budget.
     walk.expectSee(p.say('عليك حتى العرس', 'عليكِ حتى العرس'));
-    walk.expectSee('${p.left} ر.ي', why: 'نصيبه حتى العرس، الرقم نفسه في الملخص');
+    walk.expectSee(
+      '${p.left} ر.ي',
+      why: 'نصيبه حتى العرس، الرقم نفسه في الملخص',
+    );
     walk.expectSee('يكفي', why: 'حكم المال نفسه في الرئيسية');
-    walk.expectSee('الميزانية 7,000,000 ر.ي', why: 'ميزانية التجهيزات في البيانات');
+    walk.expectColumn(
+      'الميزانية',
+      '7,000,000 ر.ي',
+      why: 'ميزانية التجهيزات في البيانات',
+    );
     walk.expectNotSee('فلوسك والموعود', why: 'كلام ما يقوله تبويب المال');
     walk.expectSee('من 20 مهمة');
     // D188: the home tile writes the shadda and the plan's gender.
@@ -394,8 +401,16 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     walk.expectSee('7,000,000 ر.ي', why: 'ميزانية التجهيزات في البيانات');
     walk.expectSee('بقدر الميزانية', why: 'الاتفاقات والتقديرات = 7,000,000');
     // Agreed 4,900,000 (without the mahr), paid 2,600,000 of it.
-    walk.expectSee('لم يُدفع بعد 2,300,000 ر.ي', why: 'اتفاقات ${p.agreed} − دُفع');
-    walk.expectSee('تقديرات باقية 2,100,000 ر.ي', why: 'التكلفة المتوقعة');
+    walk.expectColumn(
+      'لم يُدفع بعد',
+      '2,300,000 ر.ي',
+      why: 'اتفاقات ${p.agreed} − دُفع',
+    );
+    walk.expectColumn(
+      'تقديرات باقية',
+      '2,100,000 ر.ي',
+      why: 'التكلفة المتوقعة',
+    );
     // B5: the mahr is its own section, outside the budget.
     if (!walk.sees(p.mahr.itemsSection)) await walk.scroll(pixels: 1200);
     walk.expectSee(p.mahr.itemsSection, why: 'قسم المهر في c02');
@@ -428,8 +443,9 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     // what is on others; the filter chips under it (by payer).
     walk.expectSee(p.say('عليك حتى العرس', 'عليكِ حتى العرس'));
     walk.expectSee('${p.left} ر.ي', why: 'الرقم نفسه في الملخص والرئيسية');
-    walk.expectSee(
-      '${p.say('على غيرك', 'على غيركِ')} 1,700,000 ر.ي',
+    walk.expectColumn(
+      p.say('على غيرك', 'على غيركِ'),
+      '1,700,000 ر.ي',
       why: 'باقي الأهل، والكل ${p.wholeLeft} = ${p.left} + 1,700,000',
     );
     walk.expectSee('الكل');
@@ -493,10 +509,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     // (1 December). D176: the due's row in «الدفعات» opens its pay sheet.
     await walk.tab('المال');
     await walk.tapText('الدفعات', wait: 2.5);
-    if (!await walk.tapText(
-      p.say('بدلة العريس', 'فستان الزفة'),
-      wait: 3,
-    )) {
+    if (!await walk.tapText(p.say('بدلة العريس', 'فستان الزفة'), wait: 3)) {
       return;
     }
     walk.expectSee(p.say('دفعة بدلة العريس', 'دفعة فستان الزفة'));

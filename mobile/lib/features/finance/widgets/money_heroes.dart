@@ -29,8 +29,7 @@ num? moneyPrepBudget(MoneySummary summary) {
 }
 
 /// The prep items' expected cost (agreed plus the estimates left).
-num moneyPrepExpected(MoneySummary summary) =>
-    summary.expected == null
+num moneyPrepExpected(MoneySummary summary) => summary.expected == null
     ? summary.weddingAgreed
     : moneyValue(summary.expected!.wedding.expected);
 
@@ -51,8 +50,7 @@ num moneyOwnerOverdue(MoneySummary summary) => summary.obligations
     .fold<num>(0, (sum, line) => sum + moneyValue(line.amount));
 
 /// «العريس» or «العروس», for a member who reads someone else's plan.
-String _ownerName(BuildContext context) =>
-    context.planWord('العريس', 'العروس');
+String _ownerName(BuildContext context) => context.planWord('العريس', 'العروس');
 
 /// The home's and the summary's hero (EXPERIENCE §3.0): what is on the
 /// owner up to the wedding, the verdict beside it, and the prep budget's
@@ -90,9 +88,7 @@ JourneyMoneyHero moneySummaryHero(
         icon: LucideIcons.piggyBank,
       );
       tap = onSources;
-    } else if (owner &&
-        onHimAll <= 0 &&
-        moneyValue(summary.costs.total) > 0) {
+    } else if (owner && onHimAll <= 0 && moneyValue(summary.costs.total) > 0) {
       words = text.moneyNothingOnYou(gender);
     }
   } else {
@@ -163,6 +159,7 @@ JourneyMoneyHero moneySummaryHero(
           label: text.moneyColumnPaid,
           value: paid,
           dot: JourneyMoneyTone.paid,
+          optional: true,
         ),
         JourneyMoneyColumn(
           label: context.journeyProfile.readerIsOwner
@@ -174,6 +171,9 @@ JourneyMoneyHero moneySummaryHero(
     );
   }
   final expected = moneyPrepExpected(summary);
+  final estimates = summary.expected == null
+      ? 0
+      : moneyValue(summary.expected!.wedding.estimateLeft);
   final free = summary.expected?.prepLeft == null
       ? prep - expected
       : moneyValue(summary.expected!.prepLeft);
@@ -181,16 +181,25 @@ JourneyMoneyHero moneySummaryHero(
   return (
     over
         ? [JourneyMoneyPart(prep, JourneyMoneyTone.over)]
+        // The items' colours for the same money (2026-12-08): saffron is
+        // agreed and not paid, the soft shade the estimates left, the grey
+        // track what is free; the estimates once read as dues here and as
+        // «متاح» by their colour.
         : [
             JourneyMoneyPart(paid, JourneyMoneyTone.paid),
-            JourneyMoneyPart(expected - paid, JourneyMoneyTone.owed),
-            JourneyMoneyPart(free, JourneyMoneyTone.free),
+            JourneyMoneyPart(
+              expected - paid - estimates,
+              JourneyMoneyTone.owed,
+            ),
+            JourneyMoneyPart(estimates, JourneyMoneyTone.free),
+            JourneyMoneyPart(free, JourneyMoneyTone.track),
           ],
     [
       JourneyMoneyColumn(
         label: text.moneyColumnPaid,
         value: paid,
         dot: JourneyMoneyTone.paid,
+        optional: true,
       ),
       if (over)
         JourneyMoneyColumn(
@@ -203,7 +212,7 @@ JourneyMoneyHero moneySummaryHero(
         JourneyMoneyColumn(
           label: text.moneyColumnFree,
           value: free,
-          dot: JourneyMoneyTone.free,
+          dot: JourneyMoneyTone.track,
         ),
       JourneyMoneyColumn(label: text.moneyColumnBudget, value: prep),
     ],
@@ -263,17 +272,20 @@ JourneyMoneyHero moneyPaymentsHero(
             : text.moneyColumnPaidBy(_ownerName(context)),
         value: paid,
         dot: JourneyMoneyTone.paid,
+        optional: true,
       ),
       JourneyMoneyColumn(
         label: text.moneyColumnAfterWedding,
         value: after,
         dot: JourneyMoneyTone.free,
+        optional: true,
       ),
       JourneyMoneyColumn(
         label: owner
             ? text.moneyColumnOnOthers(gender)
             : text.moneyColumnOnOthersOf(_ownerName(context)),
         value: others,
+        optional: true,
       ),
     ],
     hidden: hidden,
@@ -307,16 +319,19 @@ JourneyMoneyHero moneyItemsHero(
       label: text.moneyColumnPaid,
       value: paid,
       dot: JourneyMoneyTone.paid,
+      optional: true,
     ),
     JourneyMoneyColumn(
       label: text.moneyColumnUnpaid,
       value: unpaid,
       dot: JourneyMoneyTone.owed,
+      optional: true,
     ),
     JourneyMoneyColumn(
       label: text.moneyColumnEstimates,
       value: estimates,
       dot: JourneyMoneyTone.free,
+      optional: true,
     ),
   ];
   if (prep == null) {

@@ -172,7 +172,14 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
         // «معك الآن» and how it came to be (D104).
         JourneyBox(
           key: const ValueKey('money-cash-hero'),
-          padding: const EdgeInsets.all(AarastV3Space.x4),
+          // As the other money heroes (Rashad 2026-12-08: «حجم كرت الهيرو
+          // حق من وين كبير»): their inset and figure, no rule inside.
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AarastV3Space.x4,
+            AarastV3Space.x2,
+            AarastV3Space.x4,
+            AarastV3Space.x3,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -180,7 +187,9 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
                 context.text.moneyCashNow(context.gender),
                 style: JourneyType.of(
                   JourneyType.small,
+                  weight: JourneyType.bold,
                   color: AarastV3Color.textMuted,
+                  height: AarastV3Line.tight,
                 ),
               ),
               // D173: whole; it shrinks rather than be cut on a narrow
@@ -193,9 +202,9 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
                   key: const ValueKey('money-cash-figure'),
                   maxLines: 1,
                   style: JourneyType.of(
-                    JourneyType.count,
+                    JourneyType.pageTitle,
                     weight: JourneyType.bold,
-                    color: context.accent.primaryDark,
+                    color: AarastV3Color.ink,
                   ),
                 ),
               ),
@@ -237,12 +246,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
                     color: AarastV3Color.danger,
                   ),
                 ),
-              const SizedBox(height: AarastV3Space.x3),
-              const Divider(
-                height: AarastV3Space.hair,
-                color: AarastV3Color.line,
-              ),
-              const SizedBox(height: AarastV3Space.x3),
+              const SizedBox(height: AarastV3Space.x2),
               Wrap(
                 spacing: AarastV3Space.x3,
                 runSpacing: AarastV3Space.x1,
@@ -269,7 +273,7 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
               // card). Only the estimates' «if» stays when it is a shortfall
               // (D105): a warning, not an explanation.
               if (coverage != null) ...[
-                const SizedBox(height: AarastV3Space.x3),
+                const SizedBox(height: AarastV3Space.x2),
                 _CoverTag(
                   key: const ValueKey('money-sources-cover'),
                   tag: moneyCoverTag(

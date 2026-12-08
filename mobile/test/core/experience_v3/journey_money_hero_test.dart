@@ -221,7 +221,8 @@ void main() {
     );
     expect(find.textContaining('4,470,000'), findsNothing);
     expect(find.textContaining('3,120,000'), findsNothing);
-    expect(find.text(journeyHiddenAmount), findsOneWidget);
+    // The figure and each column's value, each its own text (2026-12-08).
+    expect(find.text(journeyHiddenAmount), findsWidgets);
     expect(find.textContaining('ينقصك'), findsOneWidget);
   });
 
@@ -240,7 +241,9 @@ void main() {
       width: 400,
       scale: 1.15,
     );
-    expect(find.textContaining('بعد العرس —'), findsOneWidget);
-    expect(find.textContaining('بعد العرس 0'), findsNothing);
+    // The label over its value (2026-12-08).
+    expect(find.text('بعد العرس'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+    expect(find.textContaining('0 ر.ي'), findsNothing);
   });
 }

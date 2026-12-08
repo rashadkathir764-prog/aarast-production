@@ -18,8 +18,9 @@ import 'aarast_v3_foundations.dart';
 // 2. the whole figure (D173: never shortened), with the verdict (icon, word,
 //    amount) beside it, under it only when it does not fit;
 // 3. the bar, 6 high, its parts 2 apart (MODEL §5);
-// 4. one line of the columns, «دُفع X · متاح منها Y · الميزانية Z», each
-//    value bold with its dot; a second line only on the narrowest phone.
+// 4. the columns side by side, «دُفع» «متاح منها» «الميزانية», each label
+//    over its value bold with its dot (2026-12-08); an optional one at zero
+//    is left out.
 //
 // It knows nothing of money's meaning: the caller says every figure, tone and
 // word. With [JourneyMoneyHero.hidden] every amount is the mark, the bar is a
@@ -83,12 +84,16 @@ class JourneyMoneyColumn {
     required this.value,
     this.dot,
     this.danger = false,
+    this.optional = false,
   });
 
   final String label;
   final num? value;
   final JourneyMoneyTone? dot;
   final bool danger;
+
+  /// Left out at zero: a figure that only says nothing happened yet.
+  final bool optional;
 }
 
 /// The mark every hidden amount is written with (EXPERIENCE §4).
@@ -152,7 +157,9 @@ class JourneyMoneyHero extends StatelessWidget {
   String _verdictText(JourneyMoneyVerdict v, String Function(num) write) {
     final amount = v.amount;
     if (amount == null) return v.words;
-    return v.joined ? '${v.words}${write(amount)}' : '${v.words} ${write(amount)}';
+    return v.joined
+        ? '${v.words}${write(amount)}'
+        : '${v.words} ${write(amount)}';
   }
 
   @override
@@ -166,11 +173,17 @@ class JourneyMoneyHero extends StatelessWidget {
       JourneyMoneyTone.track => AarastV3Color.line,
     };
     final shownFigure = words ?? _money(figure ?? 0);
+    // «دُفع 0 ر.ي» says nothing the bar does not: an optional column at
+    // zero is left out (Rashad 2026-12-08).
+    final shownColumns = [
+      for (final column in columns)
+        if (!(column.optional && column.value == 0)) column,
+    ];
     final semantic = [
       title,
       words ?? _spoken(figure ?? 0),
       if (verdict case final v?) _verdictText(v, _spoken),
-      for (final column in columns)
+      for (final column in shownColumns)
         '${column.label} ${column.value == null ? context.text.moneyUnknownSpoken : _spoken(column.value!)}',
       ?tapHint,
     ].join('، ');
@@ -235,17 +248,16 @@ class JourneyMoneyHero extends StatelessWidget {
             hidden: hidden,
           ),
         ],
-        if (columns.isNotEmpty) ...[
+        if (shownColumns.isNotEmpty) ...[
           const SizedBox(height: AarastV3Space.x1),
           _Columns(
             key: const ValueKey('money-hero-columns'),
             columns: [
-              for (final (index, column) in columns.indexed)
+              for (final column in shownColumns)
                 _Column(
                   column: column,
                   figure: column.value == null ? '—' : _money(column.value!),
                   dot: column.dot == null ? null : tone(column.dot!),
-                  last: index == columns.length - 1,
                 ),
             ],
           ),
@@ -259,8 +271,7 @@ class JourneyMoneyHero extends StatelessWidget {
     final titleLine =
         MediaQuery.textScalerOf(context).scale(JourneyType.small) *
         AarastV3Line.tight;
-    final cornerTop =
-        AarastV3Space.x2 + titleLine / 2 - AarastV3Size.touch / 2;
+    final cornerTop = AarastV3Space.x2 + titleLine / 2 - AarastV3Size.touch / 2;
     final card = DecoratedBox(
       decoration: JourneyBox.decorationOf(
         borderColor: AarastV3Color.line,
@@ -362,11 +373,8 @@ class _FigureLine extends StatelessWidget {
         final verdictPainter = painted(verdict.text, verdictStyle);
         final verdictWidth = verdictPainter.width + iconRoom;
         verdictPainter.dispose();
-        Widget mark() => Icon(
-          verdict.icon,
-          size: AarastV3Icon.sm,
-          color: verdict.color,
-        );
+        Widget mark() =>
+            Icon(verdict.icon, size: AarastV3Icon.sm, color: verdict.color);
         if (verdictWidth * _verdictMinScale <= beside) {
           return Row(
             children: [
@@ -537,162 +545,87 @@ class _Bar extends StatelessWidget {
   }
 }
 
-/// A line of columns shrinks to the caption's size at most (V12); past it,
-/// the next column takes the next line.
-const double _columnsMinScale = _verdictMinScale;
-
-/// The columns, one line while they fit (shrunk a little if they must,
-/// D173: the font shrinks, the amount is never cut), a second line only on
-/// the narrowest phone at a large text.
+/// The columns side by side, each its own equal share of the card: the label
+/// over the value, so a long amount never pushes its neighbour to a new line
+/// (Rashad 2026-12-08: «ازدحام… اذا ازداد المبالغ»). An amount too wide for
+/// its share shrinks, whole (D173), never cut.
 class _Columns extends StatelessWidget {
   const _Columns({required this.columns, super.key});
 
   final List<_Column> columns;
 
   @override
-  Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final room = constraints.maxWidth;
-        // « · » only between two columns of one line.
-        _Column on(int index, {required bool lastOnLine}) {
-          final column = columns[index];
-          return _Column(
-            column: column.column,
-            figure: column.figure,
-            dot: column.dot,
-            last: lastOnLine,
-          );
-        }
-
-        double widthOf(int index, {required bool lastOnLine}) =>
-            on(index, lastOnLine: lastOnLine).naturalWidth(scaler, direction);
-        // Greedy: as many columns on a line as fit at the smallest scale.
-        final lines = <List<int>>[];
-        var current = <int>[];
-        var width = 0.0;
-        for (var index = 0; index < columns.length; index++) {
-          final next =
-              (current.isEmpty
-                  ? 0
-                  : width -
-                        widthOf(current.last, lastOnLine: true) +
-                        widthOf(current.last, lastOnLine: false) +
-                        AarastV3Space.x1) +
-              widthOf(index, lastOnLine: true);
-          if (current.isNotEmpty && next * _columnsMinScale > room) {
-            lines.add(current);
-            current = [index];
-            width = widthOf(index, lastOnLine: true);
-          } else {
-            current.add(index);
-            width = next;
-          }
-        }
-        if (current.isNotEmpty) lines.add(current);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final line in lines)
-              line.length == 1 &&
-                      widthOf(line.single, lastOnLine: true) *
-                              _columnsMinScale >
-                          room
-                  // Alone and still too wide: its amount drops under its
-                  // words, whole.
-                  ? on(line.single, lastOnLine: true).wrapping()
-                  : FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final (place, index) in line.indexed) ...[
-                            if (place > 0)
-                              const SizedBox(width: AarastV3Space.x1),
-                            on(index, lastOnLine: place == line.length - 1),
-                          ],
-                        ],
-                      ),
-                    ),
-          ],
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final (index, column) in columns.indexed) ...[
+        if (index > 0) const SizedBox(width: AarastV3Space.x3),
+        Expanded(child: column),
+      ],
+    ],
+  );
 }
 
-/// One column: its dot, its label, its value bold; « · » after it but the
-/// last.
+/// One column: its dot and label, muted, then its value bold under them.
 class _Column extends StatelessWidget {
   const _Column({
     required this.column,
     required this.figure,
     required this.dot,
-    required this.last,
   });
 
   final JourneyMoneyColumn column;
   final String figure;
   final Color? dot;
-  final bool last;
-
-  TextStyle get _muted => JourneyType.of(
-    JourneyType.small,
-    color: column.danger ? AarastV3Color.danger : AarastV3Color.textMuted,
-    height: AarastV3Line.tight,
-  );
-
-  TextSpan get _span => TextSpan(
-    children: [
-      TextSpan(text: '${column.label} '),
-      TextSpan(
-        text: figure,
-        style: _muted.copyWith(
-          fontWeight: JourneyType.bold,
-          color: column.danger ? AarastV3Color.danger : AarastV3Color.ink,
-        ),
-      ),
-      if (!last) const TextSpan(text: ' ·'),
-    ],
-    style: _muted,
-  );
-
-  /// Its width on one line, the dot with it.
-  double naturalWidth(TextScaler scaler, TextDirection direction) {
-    final painter = TextPainter(
-      text: _span,
-      textDirection: direction,
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width + (dot == null ? 0 : AarastV3Size.dot + AarastV3Space.x1);
-  }
-
-  Widget _row({required bool wraps}) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      if (dot case final dot?) ...[
-        _Dot(dot),
-        const SizedBox(width: AarastV3Space.x1),
-      ],
-      if (wraps)
-        Flexible(child: Text.rich(_span))
-      else
-        Text.rich(_span, maxLines: 1, softWrap: false),
-    ],
-  );
-
-  /// Alone on a line too narrow for it: the amount drops under its words,
-  /// whole (D173; its currency is kept on its line).
-  Widget wrapping() => _row(wraps: true);
 
   @override
-  Widget build(BuildContext context) => _row(wraps: false);
+  Widget build(BuildContext context) {
+    final danger = column.danger;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            if (dot case final dot?) ...[
+              _Dot(dot),
+              const SizedBox(width: AarastV3Space.x1),
+            ],
+            Flexible(
+              child: Text(
+                column.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: JourneyType.of(
+                  JourneyType.caption,
+                  color: danger
+                      ? AarastV3Color.danger
+                      : AarastV3Color.textMuted,
+                  height: AarastV3Line.tight,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AarastV3Space.half),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            figure,
+            maxLines: 1,
+            softWrap: false,
+            style: JourneyType.of(
+              JourneyType.small,
+              weight: JourneyType.bold,
+              color: danger ? AarastV3Color.danger : AarastV3Color.ink,
+              height: AarastV3Line.tight,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// «أخفِ» or «أظهر» with its eye, in the 48 target D74 asks for: the home

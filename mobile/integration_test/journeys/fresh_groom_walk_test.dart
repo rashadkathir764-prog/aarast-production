@@ -319,7 +319,11 @@ void main() {
           why:
               'الرئيسية تعرف الاتفاق والدفعة: مهر 2,000,000 وباقي القاعة 750,000',
         );
-        walk.expectSee('متاح منها 4', why: 'الاتفاق نزل من الميزانية (R1)');
+        walk.expectColumn(
+          'متاح منها',
+          '4',
+          why: 'الاتفاق نزل من الميزانية (R1)',
+        );
         // The home's card is the money summary's hero (D176, D184 (5)); its
         // «منها المهر» line belonged to the card before it, and is kept only
         // where the money tab cannot be read.

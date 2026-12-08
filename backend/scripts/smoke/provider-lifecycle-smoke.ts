@@ -207,14 +207,13 @@ async function main(): Promise<void> {
       "POST",
       "/api/v1/provider/apply",
       joinerToken,
-      application(joiner.phone, [{ title: "زفة", basePrice: "500", currency: "USD" }], joinerPhotos),
+      application(joiner.phone, [{ title: "زفة", basePrice: "500", currency: "EUR" }], joinerPhotos),
     ),
-    422,
-    "apply with a service priced in dollars",
-    "PROVIDER_JOINING_CURRENCY",
+    400,
+    "apply with a service priced outside YER, SAR and USD (D195)",
   );
   assert.equal(await prisma.provider.count({ where: { userId: joiner.id } }), 0);
-  pass("joining without a priced service, or priced in another currency than YER, is refused with 422 and writes nothing");
+  pass("joining without a priced service is refused with 422, priced outside the three currencies with 400, and writes nothing (D195)");
 
   const pricedService = [
     { title: "مزمار الليلة", basePrice: "150000", description: "مزمار وطبلين" },
@@ -385,11 +384,10 @@ async function main(): Promise<void> {
   );
   expect(
     await call("PATCH", `/api/v1/provider/me/services/${serviceId}`, joinerToken, {
-      currency: "USD",
+      currency: "EUR",
     }),
-    422,
-    "price the joining service in dollars",
-    "PROVIDER_JOINING_CURRENCY",
+    400,
+    "price the joining service outside YER, SAR and USD (D195)",
   );
   const fixedService = expect(
     await call("PATCH", `/api/v1/provider/me/services/${serviceId}`, joinerToken, {
@@ -399,7 +397,7 @@ async function main(): Promise<void> {
     "fix the joining service's price",
   );
   assert.equal(fixedService.basePrice, "180000");
-  pass("before approval only the joining service's name, price and words change, in YER");
+  pass("before approval only the joining service's name, price and words change, in one of the three currencies");
 
   // Finding 8: the team switches the joining service off; the provider is
   // not stuck, he adds another one and sends the profile back.

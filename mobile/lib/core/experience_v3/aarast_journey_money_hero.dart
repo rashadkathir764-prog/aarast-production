@@ -591,17 +591,23 @@ class _Column extends StatelessWidget {
               _Dot(dot),
               const SizedBox(width: AarastV3Space.x1),
             ],
+            // Like its figure, the label shrinks where room is short and is
+            // never cut: «لم يُد…» at 320 with large text said nothing.
             Flexible(
-              child: Text(
-                column.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: JourneyType.of(
-                  JourneyType.caption,
-                  color: danger
-                      ? AarastV3Color.danger
-                      : AarastV3Color.textMuted,
-                  height: AarastV3Line.tight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  column.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: JourneyType.of(
+                    JourneyType.caption,
+                    color: danger
+                        ? AarastV3Color.danger
+                        : AarastV3Color.textMuted,
+                    height: AarastV3Line.tight,
+                  ),
                 ),
               ),
             ),

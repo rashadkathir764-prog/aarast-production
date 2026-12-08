@@ -279,6 +279,13 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
       '7,000,000 ر.ي',
       why: 'ميزانية التجهيزات في البيانات',
     );
+    // D199: the saffron part is named: agreed 2,300,000 not paid and
+    // estimates 2,100,000 left, of the budget's 7,000,000.
+    walk.expectColumn(
+      'لم يُدفع',
+      '4,400,000 ر.ي',
+      why: 'الجزء الزعفراني مسمّى تحت الشريط',
+    );
     walk.expectNotSee('فلوسك والموعود', why: 'كلام ما يقوله تبويب المال');
     walk.expectSee('من 20 مهمة');
     // D188: the home tile writes the shadda and the plan's gender.

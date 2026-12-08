@@ -471,6 +471,12 @@ abstract class AppText {
   /// **'متاح منها'**
   String get moneyColumnFree;
 
+  /// A column of the summary's and the home's bar (MODEL §5): what the wedding's items still cost by the current plan, agreed or estimated, not paid yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُدفع'**
+  String get moneyColumnLeftToPay;
+
   /// A column of the payments hero and a row of the summary: what is left on the agreements someone else pays (the family and others).
   ///
   /// In ar, this message translates to:
@@ -662,6 +668,18 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'على {name} حتى العرس'**
   String moneyOwedByWeddingOn(String name);
+
+  /// The payments page's total, everyone together.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع كله'**
+  String get moneyPaidAll;
+
+  /// The payments page's total when it holds the mahr the groom paid, which the money hero's «دُفع» (the wedding's items) does not.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع كله، مع المهر'**
+  String get moneyPaidAllWithMahr;
 
   /// MODEL R1 (V2-5), dictionary paid_on_cancelled: under «وصلك − دفعت أنت − سددت», what of «دفعت أنت» was paid on an agreement cancelled and not taken back.
   ///

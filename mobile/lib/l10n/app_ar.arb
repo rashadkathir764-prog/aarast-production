@@ -452,6 +452,10 @@
   "@moneyColumnFree": {
     "description": "A column of the summary's and the home's money hero: what is left of the prep budget after the expected cost (expected.prepLeft)."
   },
+  "moneyColumnLeftToPay": "لم يُدفع",
+  "@moneyColumnLeftToPay": {
+    "description": "A column of the summary's and the home's bar (MODEL §5): what the wedding's items still cost by the current plan, agreed or estimated, not paid yet."
+  },
   "moneyColumnOnOthers": "{gender, select, female{على غيركِ} other{على غيرك}}",
   "@moneyColumnOnOthers": {
     "description": "A column of the payments hero and a row of the summary: what is left on the agreements someone else pays (the family and others).",
@@ -737,6 +741,14 @@
         "description": "«العريس» or «العروس»."
       }
     }
+  },
+  "moneyPaidAll": "المدفوع كله",
+  "@moneyPaidAll": {
+    "description": "The payments page's total, everyone together."
+  },
+  "moneyPaidAllWithMahr": "المدفوع كله، مع المهر",
+  "@moneyPaidAllWithMahr": {
+    "description": "The payments page's total when it holds the mahr the groom paid, which the money hero's «دُفع» (the wedding's items) does not."
   },
   "moneyPaidOnCancelled": "منها على اتفاق ملغى {amount}",
   "@moneyPaidOnCancelled": {

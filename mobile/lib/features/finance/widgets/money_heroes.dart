@@ -171,29 +171,24 @@ JourneyMoneyHero moneySummaryHero(
     );
   }
   final expected = moneyPrepExpected(summary);
-  final estimates = summary.expected == null
-      ? 0
-      : moneyValue(summary.expected!.wedding.estimateLeft);
   final free = summary.expected?.prepLeft == null
       ? prep - expected
       : moneyValue(summary.expected!.prepLeft);
   final over = free < 0;
+  // What the items still cost by the current plan, agreed or estimated
+  // (D199): the overview's one figure for it; the items hero splits it.
+  final leftToPay = expected - paid;
   return (
     over
         ? [JourneyMoneyPart(prep, JourneyMoneyTone.over)]
-        // The items' colours for the same money (2026-12-08): saffron is
-        // agreed and not paid, the soft shade the estimates left, the grey
-        // track what is free; the estimates once read as dues here and as
-        // «متاح» by their colour.
         : [
             JourneyMoneyPart(paid, JourneyMoneyTone.paid),
-            JourneyMoneyPart(
-              expected - paid - estimates,
-              JourneyMoneyTone.owed,
-            ),
-            JourneyMoneyPart(estimates, JourneyMoneyTone.free),
+            JourneyMoneyPart(leftToPay, JourneyMoneyTone.owed),
             JourneyMoneyPart(free, JourneyMoneyTone.track),
           ],
+    // MODEL §5, D199: every coloured part is named under it, at most four
+    // short columns, so none is cut at 320 with large text. The bar named
+    // two of its parts, and half of a budget read as nothing.
     [
       JourneyMoneyColumn(
         label: text.moneyColumnPaid,
@@ -208,12 +203,20 @@ JourneyMoneyHero moneySummaryHero(
           dot: JourneyMoneyTone.over,
           danger: true,
         )
-      else
+      else ...[
+        JourneyMoneyColumn(
+          label: text.moneyColumnLeftToPay,
+          value: leftToPay,
+          dot: JourneyMoneyTone.owed,
+          optional: true,
+        ),
         JourneyMoneyColumn(
           label: text.moneyColumnFree,
           value: free,
           dot: JourneyMoneyTone.track,
+          optional: true,
         ),
+      ],
       JourneyMoneyColumn(label: text.moneyColumnBudget, value: prep),
     ],
   );

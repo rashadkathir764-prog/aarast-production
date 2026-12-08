@@ -752,7 +752,10 @@ void main() {
       expect(find.text('العريس'), findsWidgets);
       // Changed on purpose (Rashad 2026-11-17): «اللي انحسب دفعه» was hard
       // to read, beside a «ك» that meant nothing.
-      expect(find.text('المدفوع كله'), findsOneWidget);
+      // Changed on purpose (2026-12-08): the list holds the mahr he paid,
+      // which the money hero's «دُفع» (the wedding's items) does not, so
+      // the total says so.
+      expect(find.text('المدفوع كله، مع المهر'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('payer-payment-hall-paid')),
         findsOneWidget,

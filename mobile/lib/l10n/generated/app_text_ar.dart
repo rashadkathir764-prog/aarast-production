@@ -433,6 +433,9 @@ class AppTextAr extends AppText {
   String get moneyColumnFree => 'متاح منها';
 
   @override
+  String get moneyColumnLeftToPay => 'لم يُدفع';
+
+  @override
   String moneyColumnOnOthers(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'على غيركِ',
@@ -629,6 +632,12 @@ class AppTextAr extends AppText {
   String moneyOwedByWeddingOn(String name) {
     return 'على $name حتى العرس';
   }
+
+  @override
+  String get moneyPaidAll => 'المدفوع كله';
+
+  @override
+  String get moneyPaidAllWithMahr => 'المدفوع كله، مع المهر';
 
   @override
   String moneyPaidOnCancelled(String amount) {

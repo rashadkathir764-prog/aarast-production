@@ -86,8 +86,9 @@ const _dataFiles = {
 /// parts/support.arb, and the account photo's label from account.arb.
 /// 2026-12-08 (D194): the sign-up password's words in parts/sign_in.arb;
 /// (D195) the fixed «الأسعار بالريال اليمني» lines gave way to the
-/// currency chips.
-const _literalsLeft = 7060;
+/// currency chips. (D199) The payments page's «المدفوع كله» in
+/// money_tab.arb.
+const _literalsLeft = 7059;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

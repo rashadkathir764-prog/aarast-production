@@ -192,6 +192,36 @@ Future<void> runStudioWalk(WidgetTester tester) async {
   });
   await walk.back();
 
+  // D189 (8, 11): he chooses two periods in «ملفي»; a booking from outside
+  // then asks its period, takes the morning and leaves the evening his, and
+  // the form asks the day the deposit came.
+  await walk.step('p35_by_period', 'يعمل بفترتين في اليوم', () async {
+    await walk.tab('ملفي');
+    walk.expectSee('تعمل بفترتين في اليوم');
+    walk.expectSee('اليوم كله فترة واحدة');
+    if (!await walk.tapKey('provider-me-by-period-switch', wait: 3)) return;
+    walk.expectSee('صباحية وليلية، ولكل فترة عددها');
+  });
+  await walk.step('p28_own_morning', 'حجز صباحي يترك المساء', () async {
+    await walk.tab('التقويم');
+    if (!await walk.tapKey('provider-calendar-next', wait: 2)) return;
+    if (!await walk.tapKey('provider-calendar-day-15', wait: 2.5)) return;
+    if (!await walk.tapKey('provider-day-record', wait: 3)) return;
+    walk.expectNotSee('عصرية');
+    await walk.enterField('اسم العميل', 'أبو فهد الصباحي');
+    await walk.enterField('السعر المتفق', '800000');
+    await walk.enterField('العربون المستلم', '200000');
+    walk.expectSee('يوم استلام العربون');
+    if (!await walk.tapKey('own-booking-save', wait: 2)) return;
+    walk.expectSee('اختر الفترة: صباحية أو ليلية.');
+    if (!await walk.tapKey('own-period-morning')) return;
+    if (!await walk.tapKey('own-booking-save', wait: 4)) return;
+    walk.expectSee('أبو فهد الصباحي');
+    walk.expectSee('الصباح محجوز، والمساء متاح');
+    walk.expectSee('سجّل حجزًا', why: 'المساء ما زال له');
+  });
+  await walk.back();
+
   await walk.step('p39_performance', 'أداؤك', () async {
     await walk.tab('ملفي');
     if (!await walk.tapText('أداؤك', wait: 3)) return;

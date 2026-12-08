@@ -1,5 +1,6 @@
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -152,9 +153,7 @@ Future<double> _height(
           textDirection: TextDirection.rtl,
           child: Scaffold(
             body: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AarastV3Space.x4,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x4),
               child: Align(
                 alignment: Alignment.topCenter,
                 child: KeyedSubtree(key: const ValueKey('hero'), child: hero),
@@ -193,6 +192,59 @@ void main() {
     expect(tallest - shortest, lessThanOrEqualTo(1), reason: '$heights');
   });
 
+  // Rashad, 2026-12-08: «المتاح والميزانية بيزحموا إذا كبرت المبالغ». Four
+  // columns in the hundreds of millions on the narrowest phone, large text:
+  // nothing overflows, each figure stays whole, and the hero keeps its size.
+  testWidgets('four columns of hundreds of millions fit at 320 / 1.3', (
+    tester,
+  ) async {
+    final height = await _height(
+      tester,
+      const JourneyMoneyHero(
+        title: 'عليك حتى العرس',
+        figure: 987654321,
+        currency: 'YER',
+        parts: [
+          JourneyMoneyPart(450000000, JourneyMoneyTone.paid),
+          JourneyMoneyPart(537654321, JourneyMoneyTone.owed),
+        ],
+        columns: [
+          JourneyMoneyColumn(
+            label: 'دُفع',
+            value: 450000000,
+            dot: JourneyMoneyTone.paid,
+          ),
+          JourneyMoneyColumn(
+            label: 'لم يُدفع بعد',
+            value: 537654321,
+            dot: JourneyMoneyTone.owed,
+          ),
+          JourneyMoneyColumn(
+            label: 'تقديرات باقية',
+            value: 123456789,
+            dot: JourneyMoneyTone.free,
+          ),
+          JourneyMoneyColumn(label: 'الميزانية', value: 999999999),
+        ],
+      ),
+      width: 320,
+      scale: 1.3,
+    );
+    expect(height, lessThanOrEqualTo(150));
+    for (final figure in [
+      '450,000,000',
+      '537,654,321',
+      '123,456,789',
+      '999,999,999',
+    ]) {
+      final text = find.textContaining(figure);
+      expect(text, findsOneWidget, reason: figure);
+      // Whole: the row gives the figure the width it needs (it only scales).
+      final painted = tester.renderObject<RenderParagraph>(text);
+      expect(painted.didExceedMaxLines, isFalse, reason: figure);
+    }
+  });
+
   testWidgets('at most 150 at 320 / 1.3, every figure whole', (tester) async {
     for (final entry in _heroes.entries) {
       final height = await _height(
@@ -202,10 +254,12 @@ void main() {
         scale: 1.3,
       );
       expect(height, lessThanOrEqualTo(150), reason: entry.key);
-      expect(find.text('4,470,000 ر.ي').evaluate().length +
-          find.text('9,300,000 ر.ي').evaluate().length,
-          greaterThanOrEqualTo(1),
-          reason: entry.key);
+      expect(
+        find.text('4,470,000 ر.ي').evaluate().length +
+            find.text('9,300,000 ر.ي').evaluate().length,
+        greaterThanOrEqualTo(1),
+        reason: entry.key,
+      );
       expect(find.textContaining('مليون'), findsNothing);
     }
   });
@@ -234,9 +288,7 @@ void main() {
         figure: 2500000,
         currency: 'YER',
         parts: [],
-        columns: [
-          JourneyMoneyColumn(label: 'بعد العرس', value: null),
-        ],
+        columns: [JourneyMoneyColumn(label: 'بعد العرس', value: null)],
       ),
       width: 400,
       scale: 1.15,

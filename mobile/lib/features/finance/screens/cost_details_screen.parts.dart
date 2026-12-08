@@ -30,7 +30,7 @@ class _CostAgreementCard extends StatelessWidget {
     final line = factsLine([
       if (cost.agreementDate != null)
         formatArabicWeekdayDayMonth(cost.agreementDate!),
-      if (cost.quoteOfferId != null) 'من عرض مقبول في اعّرست',
+      if (cost.quoteOfferId != null) 'من عرض مقبول في أعرست',
       if (cost.isCancelled) 'ملغي',
     ]);
     return JourneyBox(

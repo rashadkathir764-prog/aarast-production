@@ -219,7 +219,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
                     const JourneyNote(
                       key: ValueKey('provider-apply-existing-account'),
                       text:
-                          'لهذا الرقم حساب في اعّرست. دخلت بالحساب نفسه، وطلب الانضمام كمزوّد يُكمَل منه.',
+                          'لهذا الرقم حساب في أعرست. دخلت بالحساب نفسه، وطلب الانضمام كمزوّد يُكمَل منه.',
                       icon: LucideIcons.info,
                       tone: JourneyNoteTone.paper,
                     ),

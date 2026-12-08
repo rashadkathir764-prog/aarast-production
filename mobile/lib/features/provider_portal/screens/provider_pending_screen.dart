@@ -70,7 +70,7 @@ class ProviderPendingScreen extends StatelessWidget {
                         ),
                         ProviderFactRow(
                           icon: LucideIcons.phone,
-                          text: 'قد يتصل بك فريق اعّرست ليتأكد من البيانات',
+                          text: 'قد يتصل بك فريق أعرست ليتأكد من البيانات',
                         ),
                       ],
                     ),

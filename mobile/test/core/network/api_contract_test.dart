@@ -58,7 +58,7 @@ void main() {
     appUpdateRequired.value = true;
     await tester.pump();
     expect(find.text('the app'), findsNothing);
-    expect(find.text('حدّث اعّرست'), findsOneWidget);
+    expect(find.text('حدّث أعرست'), findsOneWidget);
     expect(find.byKey(const Key('app-update-open-store')), findsOneWidget);
   });
 }

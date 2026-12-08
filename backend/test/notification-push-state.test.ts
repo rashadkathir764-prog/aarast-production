@@ -435,12 +435,12 @@ test("the new pushes have a channel and generic words: no name, amount or count 
     assert.ok(pushAndroidChannelId(type), type);
     const copy = pushNotificationCopy(type, data);
     assert.equal(copy.title, title, type);
-    assert.match(copy.body, /في اعّرست/u);
+    assert.match(copy.body, /في أعرست/u);
     assert.doesNotMatch(copy.title + copy.body, /\d/u, type);
     // The new words are plain Modern Standard Arabic, no request formula.
     assert.doesNotMatch(copy.title + copy.body, /يرجى|تعذّر|اللي|الحين|ايش|عشان/u, type);
   }
-  assert.equal(pushNotificationCopy(NotificationType.GUEST_RESPONDED).body, "وصلت ردود جديدة على دعوتك، والتفاصيل في اعّرست.");
+  assert.equal(pushNotificationCopy(NotificationType.GUEST_RESPONDED).body, "وصلت ردود جديدة على دعوتك، والتفاصيل في أعرست.");
 });
 
 // ── Who hears a provider's news about a plan ──────────────────────────

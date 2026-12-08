@@ -80,7 +80,7 @@ class ProviderClaimScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AarastV3Space.x1),
                 Text(
-                  'فريق اعّرست أضافه من الدليل. استلمه وأكمله.',
+                  'فريق أعرست أضافه من الدليل. استلمه وأكمله.',
                   textAlign: TextAlign.center,
                   style: JourneyType.of(
                     JourneyType.body,
@@ -225,7 +225,7 @@ class ProviderClaimPendingScreen extends StatelessWidget {
                         ),
                         ProviderFactRow(
                           icon: LucideIcons.phone,
-                          text: 'قد يتصل بك فريق اعّرست ليتأكد أنك صاحبه',
+                          text: 'قد يتصل بك فريق أعرست ليتأكد أنك صاحبه',
                         ),
                       ],
                     ),

@@ -67,7 +67,7 @@ void main() {
     expect(find.text('فحص الاتصال'), findsOneWidget);
     expect(find.textContaining('نسخة تطوير'), findsOneWidget);
     // Changed on purpose (Q-32, critique ع3): the app's name, not «الخادم».
-    expect(find.textContaining('عنوان اعّرست: 127.0.0.1'), findsOneWidget);
+    expect(find.textContaining('عنوان أعرست: 127.0.0.1'), findsOneWidget);
     expect(find.textContaining('تأخر الرد'), findsOneWidget);
     expect(find.text('افحص الآن'), findsOneWidget);
   });
@@ -80,7 +80,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.probes, 1);
-    expect(find.textContaining('اعّرست ردّ الآن'), findsOneWidget);
+    expect(find.textContaining('أعرست ردّ الآن'), findsOneWidget);
   });
 
   testWidgets('a probe that fails names the measured cause', (tester) async {

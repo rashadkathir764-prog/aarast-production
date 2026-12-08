@@ -75,8 +75,8 @@ export function Sidebar({
       aria-label="التنقل الرئيسي"
     >
       <div className="desk-side__brand">
-        <span className="desk-wordmark" aria-label="اعّرست">
-          اعّرست<span className="desk-wordmark__dot" aria-hidden="true" />
+        <span className="desk-wordmark" aria-label="أعرست">
+          أعرست<span className="desk-wordmark__dot" aria-hidden="true" />
         </span>
         <span className="desk-side__product">لوحة الإدارة</span>
         <button

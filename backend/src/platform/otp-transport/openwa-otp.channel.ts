@@ -36,7 +36,7 @@ const ACTION_BY_PURPOSE: Readonly<Record<string, string>> = {
 function otpText(code: string, purpose: string): string {
   const action = ACTION_BY_PURPOSE[purpose] ?? 'للتحقق من رقمك';
   return (
-    `رمز اعّرست ${action}: ${code}\n` +
+    `رمز أعرست ${action}: ${code}\n` +
     `صالح ${otpMinutesWords(otpValidMinutes())}. لا تعطيه لأحد.`
   );
 }

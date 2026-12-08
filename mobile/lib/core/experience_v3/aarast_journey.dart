@@ -1729,7 +1729,7 @@ class _SelectionMark extends StatelessWidget {
   }
 }
 
-/// The wordmark: اعّرست with its saffron dot.
+/// The wordmark: أعرست with its saffron dot.
 class JourneyWordmark extends StatelessWidget {
   const JourneyWordmark({
     this.size = AarastV3Icon.feature,
@@ -1746,14 +1746,14 @@ class JourneyWordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = this.color ?? context.accent.primary;
     return Semantics(
-      label: 'اعّرست',
+      label: 'أعرست',
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'اعّرست',
+            'أعرست',
             textScaler: TextScaler.noScaling,
             style: JourneyType.of(
               size,

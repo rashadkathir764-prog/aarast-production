@@ -287,7 +287,7 @@
       }
     }
   },
-  "authLinkFromEmail": "{gender, select, female{البريد {email} مسجّل في حساب في اعّرست. ادخلي به برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{البريد {email} مسجّل في حساب في اعّرست. ادخل به برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}",
+  "authLinkFromEmail": "{gender, select, female{البريد {email} مسجّل في حساب في أعرست. ادخلي به برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{البريد {email} مسجّل في حساب في أعرست. ادخل به برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}",
   "@authLinkFromEmail": {
     "description": "Under the sign-in when Google's address already belongs to an account made with email (409 AUTH_LINK_FROM_EMAIL, D139: no automatic merge). The button under it is authLinkFromEmailAction.",
     "placeholders": {
@@ -305,7 +305,7 @@
       }
     }
   },
-  "authLinkFromEmailUnknown": "{gender, select, female{بريد حساب {provider} هذا مسجّل في حساب في اعّرست. ادخلي بالبريد نفسه برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{بريد حساب {provider} هذا مسجّل في حساب في اعّرست. ادخل بالبريد نفسه برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}",
+  "authLinkFromEmailUnknown": "{gender, select, female{بريد حساب {provider} هذا مسجّل في حساب في أعرست. ادخلي بالبريد نفسه برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{بريد حساب {provider} هذا مسجّل في حساب في أعرست. ادخل بالبريد نفسه برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}",
   "@authLinkFromEmailUnknown": {
     "description": "As authLinkFromEmail, when Google did not hand the phone the address.",
     "placeholders": {
@@ -385,7 +385,7 @@
       }
     }
   },
-  "accountConfirmMismatch": "{gender, select, female{هذا ليس الحساب المربوط بحسابك في اعّرست. اختاري الحساب نفسه، أو طريقة أخرى.} other{هذا ليس الحساب المربوط بحسابك في اعّرست. اختر الحساب نفسه، أو طريقة أخرى.}}",
+  "accountConfirmMismatch": "{gender, select, female{هذا ليس الحساب المربوط بحسابك في أعرست. اختاري الحساب نفسه، أو طريقة أخرى.} other{هذا ليس الحساب المربوط بحسابك في أعرست. اختر الحساب نفسه، أو طريقة أخرى.}}",
   "@accountConfirmMismatch": {
     "description": "In the confirmation step when the Google, Apple or email chosen is not the one tied to this account (403 ACCOUNT_CONFIRM_MISMATCH); nothing changed.",
     "placeholders": {
@@ -415,7 +415,7 @@
       }
     }
   },
-  "accountMethodTaken": "هذه الطريقة مربوطة بحساب آخر في اعّرست، فلا تُربط بهذا الحساب.",
+  "accountMethodTaken": "هذه الطريقة مربوطة بحساب آخر في أعرست، فلا تُربط بهذا الحساب.",
   "@accountMethodTaken": {
     "description": "In «طرق الدخول» when the Google, Apple or email being added belongs to another account (409 ACCOUNT_METHOD_ALREADY_LINKED)."
   },

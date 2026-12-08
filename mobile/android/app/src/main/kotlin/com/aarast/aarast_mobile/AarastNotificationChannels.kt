@@ -12,7 +12,7 @@ import android.os.Build
  * quiet «رسائل», «مهام وتذكيرات» or «المال» alone. The push gateway
  * names these ids (`push-notification.policy.ts`).
  *
- * The one old channel («رسائل ومهام اعّرست», `aarast_updates`) is carried
+ * The one old channel («رسائل ومهام أعرست», `aarast_updates`) is carried
  * over once: what the person did to it (muting it, lowering it) is kept
  * on the new ones, then it is removed so it is not left in the settings.
  *

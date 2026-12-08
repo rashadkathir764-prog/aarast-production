@@ -90,7 +90,7 @@ class _ParticipantProvidersScreenState
                   // NEW-967: what is read here is what was booked in the
                   // app; a booking made outside it lives in the owner's
                   // money (D52), so the note names where it is.
-                  'مواعيد من حُجز في اعّرست. الأسعار والعروض وما حُجز خارج اعّرست عند ${widget.ownerWord}.',
+                  'مواعيد من حُجز في أعرست. الأسعار والعروض وما حُجز خارج أعرست عند ${widget.ownerWord}.',
               icon: LucideIcons.eye,
               color: AarastV3Color.textMuted,
               soft: AarastV3Color.paper,

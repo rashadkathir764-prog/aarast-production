@@ -2344,7 +2344,7 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
       throw new ForbiddenException({
         statusCode: 403,
         code: "ADMIN_PHONE_CHANGE_REFUSED",
-        message: "رقم حساب الإدارة يتغيّر عند فريق اعّرست، لا من التطبيق.",
+        message: "رقم حساب الإدارة يتغيّر عند فريق أعرست، لا من التطبيق.",
       });
     }
   }

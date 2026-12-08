@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The provider status this phone last saw, so p10 «مبروك، صرت في اعّرست»
+/// The provider status this phone last saw, so p10 «مبروك، صرت في أعرست»
 /// shows once, right after a review or a claim this phone waited for. The
 /// server keeps no acknowledgement.
 class ProviderApprovalLedger {

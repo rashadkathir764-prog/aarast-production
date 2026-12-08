@@ -97,7 +97,7 @@
       }
     }
   },
-  "phoneSettingsByHand": "{gender, select, female{لم تُفتح الإعدادات. افتحيها بنفسك: الإعدادات، ثم التطبيقات، ثم اعّرست، ثم الإشعارات.} other{لم تُفتح الإعدادات. افتحها بنفسك: الإعدادات، ثم التطبيقات، ثم اعّرست، ثم الإشعارات.}}",
+  "phoneSettingsByHand": "{gender, select, female{لم تُفتح الإعدادات. افتحيها بنفسك: الإعدادات، ثم التطبيقات، ثم أعرست، ثم الإشعارات.} other{لم تُفتح الإعدادات. افتحها بنفسك: الإعدادات، ثم التطبيقات، ثم أعرست، ثم الإشعارات.}}",
   "@phoneSettingsByHand": {
     "description": "Line under the phone section when the phone would not open its settings from the app: the path to take by hand.",
     "placeholders": {
@@ -349,7 +349,7 @@
   "@coverageSignInMethods": {
     "description": "Coverage phrase after «تصلك دائمًا:», on the couple's and the provider's pages: ACCOUNT_SIGN_IN_CHANGED (D139 (5): Google, Apple, the email or a number tied to the account or untied, sent to its owner whatever the switches say)."
   },
-  "coverageAppNews": "أخبار اعّرست",
+  "coverageAppNews": "أخبار أعرست",
   "@coverageAppNews": {
     "description": "Words of SYNC_REQUIRED and GENERAL, types no server writer makes today; kept so every type has words, and not shown."
   },

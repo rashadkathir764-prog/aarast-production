@@ -5,7 +5,7 @@ import type { ProviderReadPort } from './provider-read.port';
 /**
  * D60, one definition of «محجوز»: a service of the plan is booked when the
  * provider CONFIRMED a booking for it, or when its cost is recorded with a
- * party outside اعّرست. An accepted offer without a booking is «اخترت X ·
+ * party outside أعرست. An accepted offer without a booking is «اخترت X ·
  * اطلب الحجز», never booked.
  *
  * A service is the money item its booked offer was filed under; a booked

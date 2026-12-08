@@ -102,7 +102,7 @@ class _AddProviderServiceScreenState extends State<AddProviderServiceScreen> {
                     icon: LucideIcons.fileClock,
                     title: 'تُضاف الخدمات بعد الموافقة',
                     message:
-                        'فريق اعّرست يراجع ملفك أولًا، وبعد الموافقة تضيف خدماتك من هنا.',
+                        'فريق أعرست يراجع ملفك أولًا، وبعد الموافقة تضيف خدماتك من هنا.',
                     action: FilledButton.icon(
                       onPressed: () => context.go(AppRouter.providerDashboard),
                       icon: const Icon(LucideIcons.layoutDashboard),

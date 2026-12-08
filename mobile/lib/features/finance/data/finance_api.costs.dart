@@ -514,8 +514,8 @@ mixin _FinanceCostsApi on _FinanceApiCore {
         _nullableTrimmed(partyName) != null) {
       throw ApiException(
         ReaderVoice.say(
-          'اختر مزوّدًا من اعّرست أو جهة خارجية، وليس كليهما.',
-          'اختاري مزوّدًا من اعّرست أو جهة خارجية، وليس كليهما.',
+          'اختر مزوّدًا من أعرست أو جهة خارجية، وليس كليهما.',
+          'اختاري مزوّدًا من أعرست أو جهة خارجية، وليس كليهما.',
         ),
       );
     }

@@ -133,9 +133,10 @@ test('OpenWA OTP text names the action, the five minutes and speaks to both gend
     assert.ok(text.includes('654321'), purpose);
     assert.ok(text.includes(action), `${purpose}: ${text}`);
     assert.ok(text.includes('5 دقائق'), `${purpose}: ${text}`);
-    assert.ok(text.includes('اعّرست'), purpose);
+    assert.ok(text.includes('أعرست'), purpose);
     // The masculine «لا تشارك» of the old text; the neutral «لا تعطيه لأحد».
-    assert.doesNotMatch(text, /تشارك|أعرست/, purpose);
+    // And the name as written before D196.
+    assert.doesNotMatch(text, /تشارك|اعّرست/, purpose);
     assert.ok(text.includes('لا تعطيه لأحد'), `${purpose}: ${text}`);
     seen.add(text);
   }

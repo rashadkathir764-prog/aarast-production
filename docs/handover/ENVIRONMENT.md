@@ -1,4 +1,4 @@
-# إعدادات اعّرست (أسماء فقط)
+# إعدادات أعرست (أسماء فقط)
 
 آخر تحديث: 29 نوفمبر 2026 · للمشغّل التقني
 
@@ -71,5 +71,5 @@
 | `AARAST_ENVIRONMENT` | اسم البيئة في التطبيق (`production` لنسخة المتجر) |
 | `AARAST_SUPPORT_WHATSAPP` | رقم واتساب فريق الدعم بالصيغة الدولية (`+<رمز الدولة><الرقم>`، أرقام فقط)، يظهر في «المساعدة». رقم الفريق الحقيقي من صاحب المشروع؛ نسخة المتجر (`bundleRelease`) تفشل بدونه أو مع مثال التوثيق (RA-ST-09) |
 | `AARAST_ANDROID_APPLICATION_ID` | معرّف التطبيق (الافتراضي `com.aarast.aarast_mobile`) |
-| `AARAST_ANDROID_APP_LABEL` | اسم التطبيق تحت الأيقونة (الافتراضي "اعّرست") |
+| `AARAST_ANDROID_APP_LABEL` | اسم التطبيق تحت الأيقونة (الافتراضي "أعرست") |
 | `AARAST_ANDROID_STORE_FILE` / `AARAST_ANDROID_STORE_PASSWORD` / `AARAST_ANDROID_KEY_ALIAS` / `AARAST_ANDROID_KEY_PASSWORD` | مفتاح توقيع التطبيق |

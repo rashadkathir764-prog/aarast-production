@@ -40,7 +40,7 @@ class ProviderBoardRow {
   final int waitingOffers;
   final List<QuoteRequest> quotes;
 
-  /// Booked directly with someone outside اعّرست, recorded in the money tab.
+  /// Booked directly with someone outside أعرست, recorded in the money tab.
   final bool outside;
 
   bool get booked => stage == 4;
@@ -253,7 +253,7 @@ ProviderBoardRow _row({
       );
     }
     if (outsideParty != null) {
-      return make(4, '$outsideParty · خارج اعّرست', outside: true);
+      return make(4, '$outsideParty · خارج أعرست', outside: true);
     }
     // Booked on the server through a request this phone has not read yet.
     return make(4, 'محجوز');

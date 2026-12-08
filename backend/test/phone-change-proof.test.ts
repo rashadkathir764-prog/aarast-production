@@ -310,7 +310,7 @@ test("RA-BE-141: after the move the old number is told, without the new one", as
   await withOtpMode("openwa", () => moveWithCodes(h));
   assert.equal(h.notices.length, 1);
   assert.equal(h.notices[0].phone, CURRENT_PHONE);
-  assert.match(h.notices[0].text, /^تغيّر رقم حسابك في اعّرست/);
+  assert.match(h.notices[0].text, /^تغيّر رقم حسابك في أعرست/);
   const digits = NEW_PHONE.replace(/\D/g, "");
   for (const part of [NEW_PHONE, digits, digits.slice(-9), digits.slice(-4)]) {
     assert.equal(h.notices[0].text.includes(part), false, `the notice must not carry ${part}`);

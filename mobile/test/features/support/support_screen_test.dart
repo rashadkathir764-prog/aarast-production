@@ -96,7 +96,7 @@ void main() {
       final answer = find.bySemanticsLabel(RegExp('يسجّل ما دفعته'));
       expect(answer, findsNothing);
       expect(find.textContaining('يسجّل ما دفعته'), findsNothing);
-      await tester.tap(find.text('هل يحوّل اعّرست المال؟'));
+      await tester.tap(find.text('هل يحوّل أعرست المال؟'));
       await tester.pumpAndSettle();
       expect(find.textContaining('يسجّل ما دفعته'), findsOneWidget);
       expect(answer, findsOneWidget);

@@ -171,7 +171,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ProviderApprovedScreen), findsOneWidget);
-      expect(find.text('مبروك، أصبحت في اعّرست'), findsOneWidget);
+      expect(find.text('مبروك، أصبحت في أعرست'), findsOneWidget);
       expect(find.text('العرسان في صنعاء يرونك من الآن.'), findsOneWidget);
       // The photos are the first step: a profile went live with none.
       expect(find.text('أربع خطوات أولى'), findsOneWidget);

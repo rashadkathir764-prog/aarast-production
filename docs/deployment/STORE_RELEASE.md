@@ -156,7 +156,7 @@ the Android application ID and launcher label may be overridden explicitly:
 
 ```powershell
 $env:AARAST_ANDROID_APPLICATION_ID = 'com.aarast.aarast_mobile.qa'
-$env:AARAST_ANDROID_APP_LABEL = 'اعّرست QA'
+$env:AARAST_ANDROID_APP_LABEL = 'أعرست QA'
 flutter build apk --release `
   --dart-define=AARAST_API_BASE_URL=https://your-staging-api.example `
   --dart-define=AARAST_INVITE_HOST=your-staging-site.example `

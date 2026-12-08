@@ -28,23 +28,37 @@ void main() {
           textDirection: TextDirection.rtl,
           child: Material(
             color: AarastV3Color.primary,
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const JourneyWordmark(size: 132, color: AarastV3Color.paper),
-                  const SizedBox(height: AarastV3Space.x6),
-                  Text(
-                    'عرسك كله في مكان واحد',
-                    textScaler: TextScaler.noScaling,
-                    textAlign: TextAlign.center,
-                    style: JourneyType.of(
-                      40,
-                      weight: JourneyType.bold,
-                      color: AarastV3Color.paper.withValues(alpha: 0.86),
+            // The groom's home hero ground (JourneyHero): primaryDark in the
+            // top corner at the reading end, opening to primary.
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.topEnd,
+                  end: AlignmentDirectional.bottomStart,
+                  colors: [AarastV3Color.primaryDark, AarastV3Color.primary],
+                ),
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const JourneyWordmark(
+                      size: 132,
+                      color: AarastV3Color.paper,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AarastV3Space.x6),
+                    Text(
+                      'عرسك كله في مكان واحد',
+                      textScaler: TextScaler.noScaling,
+                      textAlign: TextAlign.center,
+                      style: JourneyType.of(
+                        40,
+                        weight: JourneyType.bold,
+                        color: AarastV3Color.paper.withValues(alpha: 0.86),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

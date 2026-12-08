@@ -31,9 +31,10 @@ const R7_NORMALIZED_INVITATION_DELIVERY_HASH =
 // the inviter and the wedding. The live file is the same transport with that
 // text, so its identity is this hash; the historical R7 one stays as it was.
 // D129 (2026-11-28): the same text in plain Arabic («تُفتح»، «فقط»), its
-// transport untouched.
+// transport untouched. D196 (2026-12-08): the app's name in it is «أعرست»;
+// one word of the text, the transport untouched.
 const R7_LIVE_NORMALIZED_INVITATION_DELIVERY_HASH =
-  '4bc5df8d9daf29fb7d4eed9a8ca25df35f592ca5d7da1680cca49e4dfa92f56d';
+  '1c5c621173eeb8f6230cff6f76752403e13d4454c305b49b8bfe81e617829d29';
 const R7_INVITATION_DELIVERY_FROM =
   'backend/src/sharing/invitation-delivery.service.ts';
 const R7_INVITATION_DELIVERY_TO =

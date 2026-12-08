@@ -41,7 +41,7 @@ class MarketplaceApi {
   static const _reviewReachesProvider =
       'تقييمك يُنشر عند المزوّد فورًا، فيحتاج إلى الاتصال.';
   static const _reportReachesTeam =
-      'البلاغ يصل إلى فريق اعّرست، فيحتاج إلى الاتصال.';
+      'البلاغ يصل إلى فريق أعرست، فيحتاج إلى الاتصال.';
 
   /// RA-ST-05 (D94): reports a published review to the moderation team.
   Future<void> reportReview(String reviewId, String reason) async {
@@ -1391,7 +1391,7 @@ class ProviderDashboardApi {
   /// change waiting for the team; returns the profile as it stays.
   Future<ProviderDashboardProfile> withdrawProfileChange() async {
     final json = await _writes.serverOnly(
-      reason: 'سحب التعديل يصل إلى فريق اعّرست، فيحتاج إلى الاتصال.',
+      reason: 'سحب التعديل يصل إلى فريق أعرست، فيحتاج إلى الاتصال.',
       method: 'DELETE',
       path: '/api/v1/provider/me/profile/pending-change',
     );

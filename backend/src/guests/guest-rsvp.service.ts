@@ -710,7 +710,7 @@ export class GuestRsvpService {
     const { plan, context } = found;
     // RA-OP-29 (Q-44): the preview stays in the message after the link is
     // archived or replaced and cannot be taken back, so it carries only the
-    // two names (the title) and اعّرست's own mark: never the card's photo,
+    // two names (the title) and أعرست's own mark: never the card's photo,
     // the day or the place.
     return {
       title: invitationLine(

@@ -369,10 +369,10 @@ export function LoginPage() {
   // fields and buttons. The old maroon frame and its slogan panel are gone.
   return (
     <main className="desk-gate">
-      <section className="desk-panel desk-gate__card" aria-label="تسجيل دخول إدارة اعّرست">
+      <section className="desk-panel desk-gate__card" aria-label="تسجيل دخول إدارة أعرست">
         <div className="desk-gate__brand">
           <span className="desk-wordmark">
-            اعّرست
+            أعرست
             <span className="desk-wordmark__dot" />
           </span>
           <span>لوحة الإدارة</span>

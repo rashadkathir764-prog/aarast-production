@@ -87,7 +87,7 @@ class SharingApi {
   }) async {
     final normalizedPhone = _normalizePhone(phone);
     final json = await _writes.serverOnly(
-      reason: 'الدعوة تُرسل من رقم اعّرست، فتحتاج اتصالًا.',
+      reason: 'الدعوة تُرسل من رقم أعرست، فتحتاج اتصالًا.',
       method: 'POST',
       path: '/api/v1/wedding-plans/$weddingPlanId/invites',
       body: {
@@ -135,7 +135,7 @@ class SharingApi {
     ParticipantGender? gender,
   }) async {
     final json = await _writes.serverOnly(
-      reason: 'التذكير يُرسل من رقم اعّرست، فيحتاج اتصالًا.',
+      reason: 'التذكير يُرسل من رقم أعرست، فيحتاج اتصالًا.',
       method: 'POST',
       path: '/api/v1/wedding-plans/$weddingPlanId/invites/$inviteId/reissue',
       body: {

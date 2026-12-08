@@ -1821,7 +1821,7 @@ abstract class AppText {
   /// Over the disabled «اطلب عرض سعر» when Aarast's bookings filled his day.
   ///
   /// In ar, this message translates to:
-  /// **'{wedding, select, own{امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.} other{امتلأ يوم العرس بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.}}'**
+  /// **'{wedding, select, own{امتلأ يوم عرسك بحجوزاته في أعرست، فلا يستقبل طلبًا لهذا اليوم.} other{امتلأ يوم العرس بحجوزاته في أعرست، فلا يستقبل طلبًا لهذا اليوم.}}'**
   String providersDayFullReason(String wedding);
 
   /// The page's day line when nothing is known of the wedding day in his calendar (never «free»).
@@ -1869,7 +1869,7 @@ abstract class AppText {
   /// Line under providersEmptyDirectoryTitle.
   ///
   /// In ar, this message translates to:
-  /// **'يظهر المزوّدون هنا بعد أن يسجّلوا ويعتمدهم فريق اعّرست.'**
+  /// **'يظهر المزوّدون هنا بعد أن يسجّلوا ويعتمدهم فريق أعرست.'**
   String get providersEmptyDirectoryBody;
 
   /// The directory with no filter has nobody.
@@ -1947,7 +1947,7 @@ abstract class AppText {
   /// The sheet a tap on «مميز» opens: what the badge means.
   ///
   /// In ar, this message translates to:
-  /// **'دفع هذا المزوّد ليظهر أولًا. ليس ترشيحًا من اعّرست.'**
+  /// **'دفع هذا المزوّد ليظهر أولًا. ليس ترشيحًا من أعرست.'**
   String get providersFeaturedWhy;
 
   /// City choice: no city filter.
@@ -1989,7 +1989,7 @@ abstract class AppText {
   /// Line under the hide-busy switch: what it hides, and that the rest are not known to be free.
   ///
   /// In ar, this message translates to:
-  /// **'{wedding, select, own{نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.} other{نخفي من أغلق يوم العرس أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.}}'**
+  /// **'{wedding, select, own{نخفي من أغلق يوم عرسك أو امتلأ بحجوزات أعرست. ومن يبقى قد يكون محجوزًا خارج أعرست.} other{نخفي من أغلق يوم العرس أو امتلأ بحجوزات أعرست. ومن يبقى قد يكون محجوزًا خارج أعرست.}}'**
   String providersFilterHideBusyHelp(String wedding);
 
   /// Line under providersFilterMissTitle.
@@ -2277,7 +2277,7 @@ abstract class AppText {
   /// A review's author when no name is sent.
   ///
   /// In ar, this message translates to:
-  /// **'من اعّرست'**
+  /// **'من أعرست'**
   String get providersReviewerFallback;
 
   /// Under the newest three reviews: shows the rest on the page.
@@ -2397,7 +2397,7 @@ abstract class AppText {
   /// First step of «الأنسب» in «كيف نرتّب؟».
   ///
   /// In ar, this message translates to:
-  /// **'الموثّقون أولًا: راجع فريق اعّرست وثائقهم.'**
+  /// **'الموثّقون أولًا: راجع فريق أعرست وثائقهم.'**
   String get providersSortHowBest1;
 
   /// Second step of «الأنسب»: the paid placement, marked on the card.
@@ -2613,7 +2613,7 @@ abstract class AppText {
   /// Words of SYNC_REQUIRED and GENERAL, types no server writer makes today; kept so every type has words, and not shown.
   ///
   /// In ar, this message translates to:
-  /// **'أخبار اعّرست'**
+  /// **'أخبار أعرست'**
   String get coverageAppNews;
 
   /// Coverage phrase after «يشمل» (accusative), for the couple's side: BOOKING_NEWS, every booking notice but the day's reminder.
@@ -2859,7 +2859,7 @@ abstract class AppText {
   /// Line under the phone section when the phone would not open its settings from the app: the path to take by hand.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{لم تُفتح الإعدادات. افتحيها بنفسك: الإعدادات، ثم التطبيقات، ثم اعّرست، ثم الإشعارات.} other{لم تُفتح الإعدادات. افتحها بنفسك: الإعدادات، ثم التطبيقات، ثم اعّرست، ثم الإشعارات.}}'**
+  /// **'{gender, select, female{لم تُفتح الإعدادات. افتحيها بنفسك: الإعدادات، ثم التطبيقات، ثم أعرست، ثم الإشعارات.} other{لم تُفتح الإعدادات. افتحها بنفسك: الإعدادات، ثم التطبيقات، ثم أعرست، ثم الإشعارات.}}'**
   String phoneSettingsByHand(String gender);
 
   /// The phone section's line when one or two of the app's notification channels are off in the phone while the rest work; the button under it is phoneOpenChannel.
@@ -3105,7 +3105,7 @@ abstract class AppText {
   /// In the confirmation step when the Google, Apple or email chosen is not the one tied to this account (403 ACCOUNT_CONFIRM_MISMATCH); nothing changed.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{هذا ليس الحساب المربوط بحسابك في اعّرست. اختاري الحساب نفسه، أو طريقة أخرى.} other{هذا ليس الحساب المربوط بحسابك في اعّرست. اختر الحساب نفسه، أو طريقة أخرى.}}'**
+  /// **'{gender, select, female{هذا ليس الحساب المربوط بحسابك في أعرست. اختاري الحساب نفسه، أو طريقة أخرى.} other{هذا ليس الحساب المربوط بحسابك في أعرست. اختر الحساب نفسه، أو طريقة أخرى.}}'**
   String accountConfirmMismatch(String gender);
 
   /// When a change to the account's ways in (or a first number) was refused until the account is confirmed as its holder's (403 ACCOUNT_SIGN_IN_AGAIN: an account without a number whose session is not recent). The confirmation step (accountConfirmTitle) opens in the same sheet; nothing asks the reader to sign out.
@@ -3135,7 +3135,7 @@ abstract class AppText {
   /// In «طرق الدخول» when the Google, Apple or email being added belongs to another account (409 ACCOUNT_METHOD_ALREADY_LINKED).
   ///
   /// In ar, this message translates to:
-  /// **'هذه الطريقة مربوطة بحساب آخر في اعّرست، فلا تُربط بهذا الحساب.'**
+  /// **'هذه الطريقة مربوطة بحساب آخر في أعرست، فلا تُربط بهذا الحساب.'**
   String get accountMethodTaken;
 
   /// In «طرق الدخول» when the account is an administrator's (403 ADMIN_ACCOUNT_METHODS_REFUSED, D139 (8)).
@@ -3153,7 +3153,7 @@ abstract class AppText {
   /// Under the sign-in when Google's address already belongs to an account made with email (409 AUTH_LINK_FROM_EMAIL, D139: no automatic merge). The button under it is authLinkFromEmailAction.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{البريد {email} مسجّل في حساب في اعّرست. ادخلي به برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{البريد {email} مسجّل في حساب في اعّرست. ادخل به برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}'**
+  /// **'{gender, select, female{البريد {email} مسجّل في حساب في أعرست. ادخلي به برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{البريد {email} مسجّل في حساب في أعرست. ادخل به برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}'**
   String authLinkFromEmail(String gender, String email, String provider);
 
   /// The button under authLinkFromEmail: opens the email code screen with Google's address filled in.
@@ -3165,7 +3165,7 @@ abstract class AppText {
   /// As authLinkFromEmail, when Google did not hand the phone the address.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{بريد حساب {provider} هذا مسجّل في حساب في اعّرست. ادخلي بالبريد نفسه برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{بريد حساب {provider} هذا مسجّل في حساب في اعّرست. ادخل بالبريد نفسه برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}'**
+  /// **'{gender, select, female{بريد حساب {provider} هذا مسجّل في حساب في أعرست. ادخلي بالبريد نفسه برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{بريد حساب {provider} هذا مسجّل في حساب في أعرست. ادخل بالبريد نفسه برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}'**
   String authLinkFromEmailUnknown(String gender, String provider);
 
   /// When the server cannot check Google or Apple now (AUTH_PROVIDER_UNAVAILABLE).
@@ -3711,13 +3711,13 @@ abstract class AppText {
   /// Answer in the role-specific FAQ on the support screen: OwnerTransfer.
   ///
   /// In ar, this message translates to:
-  /// **'{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}'**
+  /// **'{gender, select, female{لا. أعرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. أعرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}'**
   String supportOwnerTransferAnswer(String gender);
 
   /// Question in the role-specific FAQ on the support screen: OwnerTransfer.
   ///
   /// In ar, this message translates to:
-  /// **'هل يحوّل اعّرست المال؟'**
+  /// **'هل يحوّل أعرست المال؟'**
   String get supportOwnerTransferQuestion;
 
   /// Answer in the role-specific FAQ on the support screen: ParticipantLeave.
@@ -3789,7 +3789,7 @@ abstract class AppText {
   /// Question in the role-specific FAQ on the support screen: ProviderReceiveMoney.
   ///
   /// In ar, this message translates to:
-  /// **'هل أستلم المال عبر اعّرست؟'**
+  /// **'هل أستلم المال عبر أعرست؟'**
   String get supportProviderReceiveMoneyQuestion;
 
   /// Answer in the role-specific FAQ on the support screen: ProviderRevise.
@@ -3813,7 +3813,7 @@ abstract class AppText {
   /// Answer in the role-specific FAQ on the support screen: ProviderTrack.
   ///
   /// In ar, this message translates to:
-  /// **'بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.'**
+  /// **'بعد إرسال الطلب تظهر حالته عند فتح أعرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.'**
   String get supportProviderTrackAnswer;
 
   /// Question in the role-specific FAQ on the support screen: ProviderTrack.

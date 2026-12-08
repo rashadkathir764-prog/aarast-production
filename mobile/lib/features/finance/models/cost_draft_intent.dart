@@ -29,8 +29,8 @@ class CostDraftIntent {
   final String? currency;
   final String? note;
 
-  /// Opens «مع مين؟» on someone outside اعّرست before a name is typed
-  /// (x22 «حجزت برا اعّرست»).
+  /// Opens «مع مين؟» on someone outside أعرست before a name is typed
+  /// (x22 «حجزت برا أعرست»).
   final bool outsideParty;
 
   /// Optional convenience used by the form to offer creating the first

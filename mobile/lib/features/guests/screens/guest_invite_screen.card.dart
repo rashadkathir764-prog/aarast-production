@@ -329,7 +329,7 @@ Future<_PhotoChoice?> _showPhotoSheet(
                 color: AarastV3Color.danger,
                 soft: AarastV3Color.dangerSoft,
                 title: context.say('احذف الصورة', 'احذفي الصورة'),
-                subtitle: 'تُرسل البطاقة التي يرسمها اعّرست بلا صورة',
+                subtitle: 'تُرسل البطاقة التي يرسمها أعرست بلا صورة',
                 onTap: () =>
                     Navigator.of(sheetContext).pop(_PhotoChoice.remove),
               ),

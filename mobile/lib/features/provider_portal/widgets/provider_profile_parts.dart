@@ -248,7 +248,7 @@ class ProviderReviewCard extends StatelessWidget {
     final name = review.userName?.trim().isNotEmpty == true
         ? review.userName!.trim()
         // RA-MO-303: the reviewer may be a bride.
-        : 'من عملاء اعّرست';
+        : 'من عملاء أعرست';
     final comment = review.comment?.trim() ?? '';
     final written = review.createdAt;
     final rating = review.rating.clamp(0, 5);
@@ -330,7 +330,7 @@ class ProviderReviewReplyBox extends StatelessWidget {
         children: [
           Text(
             reply.isHidden
-                ? 'ردك · فريق اعّرست أخفاه، فلا يراه العرسان'
+                ? 'ردك · فريق أعرست أخفاه، فلا يراه العرسان'
                 : 'ردك · يراه الجميع تحت التقييم',
             style: JourneyType.of(
               JourneyType.small,

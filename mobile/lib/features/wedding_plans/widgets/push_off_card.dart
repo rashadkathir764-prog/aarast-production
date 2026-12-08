@@ -82,7 +82,7 @@ class _PushOffCardState extends State<PushOffCard> with WidgetsBindingObserver {
       AarastToast.showInfo(
         context,
         '${context.say('فعّلها', 'فعّليها')} من إعدادات الجوال › التطبيقات › '
-        'اعّرست › الإشعارات.',
+        'أعرست › الإشعارات.',
       );
     }
   }
@@ -130,7 +130,7 @@ class _PushOffCardState extends State<PushOffCard> with WidgetsBindingObserver {
                 Text(
                   unavailable
                       ? 'جوالك لا يدعم إشعارات الجوال (خدمات جوجل)، '
-                            'فإشعاراتك تظهر داخل اعّرست.'
+                            'فإشعاراتك تظهر داخل أعرست.'
                       : 'لن يصلك موعد دفعة ولا ردّ مزوّد. '
                             '${context.say('فعّلها', 'فعّليها')} من إعدادات الجوال.',
                   style: JourneyType.of(

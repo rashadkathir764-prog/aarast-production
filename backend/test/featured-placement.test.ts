@@ -557,7 +557,7 @@ test('what the hourly job says is true for where the provider stands', () => {
   assert.ok(started.body.includes('يظهر ملفك أولًا مع المميزين'));
   assert.ok(noticeMessage('started', '2026-12-31', false)!.body.includes('لا يظهر للعرسان'));
   // RA-BE-32 (D96): this asked the ending notice to say «لو تبي تجدده كلّم
-  // فريق اعّرست», a sale outside Google Play's billing, and the ended one
+  // فريق أعرست», a sale outside Google Play's billing, and the ended one
   // «لو تبي ترجع مميز»; the phone and the admin's words had dropped both.
   // The days are said, and nothing is sold.
   const ending = noticeMessage('ending', '2026-12-31', true)!;
@@ -598,7 +598,7 @@ test('an administrator stops an active placement or cancels a booked one; one th
   // The note is added to the standard sentence, never instead of it.
   assert.equal(
     active.notices[0].body,
-    'من اليوم يظهر ملفك ظهورًا عاديًا. إن كان عندك سؤال فتواصل مع فريق اعّرست.\nملاحظة الفريق: طلب يوقفها',
+    'من اليوم يظهر ملفك ظهورًا عاديًا. إن كان عندك سؤال فتواصل مع فريق أعرست.\nملاحظة الفريق: طلب يوقفها',
   );
   assert.equal(stopped.providerShown, true);
 

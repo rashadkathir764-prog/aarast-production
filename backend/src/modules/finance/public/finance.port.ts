@@ -465,7 +465,7 @@ export interface FinancePort {
     at: Date | null,
   ): Promise<number>;
   /**
-   * D60: the plan's wedding items booked with someone outside اعّرست: a
+   * D60: the plan's wedding items booked with someone outside أعرست: a
    * live cost with a named party and no provider or offer. `costIds` narrows
    * to the reader's costs (null: the whole plan).
    */

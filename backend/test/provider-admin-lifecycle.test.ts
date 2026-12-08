@@ -72,16 +72,16 @@ test('the review team can rewrite its notes while the provider is fixing (B-01)'
 
 test('a refusal without a reason tells the provider to fix and apply again (B-02)', () => {
   const result = switchProviderStatusNotification(
-    'استديو اعّرست',
+    'استديو أعرست',
     ProviderStatus.REJECTED,
     null,
   );
-  assert.equal(result.body, 'عدّل ملف استديو اعّرست وقدّمه من جديد من حسابك.');
+  assert.equal(result.body, 'عدّل ملف استديو أعرست وقدّمه من جديد من حسابك.');
 });
 
 test('provider lifecycle notification preserves the administration note', () => {
   const result = switchProviderStatusNotification(
-    'استديو اعّرست',
+    'استديو أعرست',
     ProviderStatus.NEEDS_CHANGES,
     'أكمل صور الهوية التجارية.',
   );
@@ -92,12 +92,12 @@ test('provider lifecycle notification preserves the administration note', () => 
   assert.equal(result.title, 'ملفك يحتاج تعديلًا');
   assert.equal(
     result.body,
-    'عدّل ملف استديو اعّرست وفق ملاحظات فريق اعّرست، ثم أرسل التعديل.\nملاحظة الفريق: أكمل صور الهوية التجارية.',
+    'عدّل ملف استديو أعرست وفق ملاحظات فريق أعرست، ثم أرسل التعديل.\nملاحظة الفريق: أكمل صور الهوية التجارية.',
   );
 });
 
 test('a suspension says what stops and what stays (B-38)', () => {
-  const result = switchProviderStatusNotification('استديو اعّرست', ProviderStatus.SUSPENDED, null);
+  const result = switchProviderStatusNotification('استديو أعرست', ProviderStatus.SUSPENDED, null);
   assert.equal(result.type, 'PROVIDER_SUSPENDED');
   assert.match(result.body, /لا تُلغى الحجوزات المؤكدة/u);
   assert.doesNotMatch(result.body, /حتى تعيد الإدارة/u);

@@ -91,7 +91,7 @@ class _ProviderReviewScreenState extends State<ProviderReviewScreen> {
               section: JourneySection.home,
               emptyIcon: LucideIcons.star,
               emptyTitle: 'لم نجد التقييم',
-              emptyMessage: 'ربما حُذف أو أخفاه فريق اعّرست.',
+              emptyMessage: 'ربما حُذف أو أخفاه فريق أعرست.',
               onRetry: _ensureLoaded,
             )
           else ...[

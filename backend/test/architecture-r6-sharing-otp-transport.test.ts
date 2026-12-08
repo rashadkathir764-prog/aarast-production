@@ -223,7 +223,7 @@ test('R6 preserves immutable invitation delivery and accepts only the exact R7 s
     historicalSha256: 'ed781aba1ee34ae413ac86951a5c962465af581fe96848c0e5343996de8e32e1',
     normalizedSha256: '36c16edbbb8bd647bddae34f1e4d2377fa5b13c708695bce831781f4ad05612c',
     // RA-BE-156 (Q-37, D124): the opened invitation text; D129: in plain Arabic.
-    liveNormalizedSha256: '4bc5df8d9daf29fb7d4eed9a8ca25df35f592ca5d7da1680cca49e4dfa92f56d',
+    liveNormalizedSha256: '1c5c621173eeb8f6230cff6f76752403e13d4454c305b49b8bfe81e617829d29',
   });
   assert.throws(() => verify({
     historicalSource: historicalSource.replace('not_attempted', 'changed'),

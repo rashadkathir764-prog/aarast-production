@@ -141,7 +141,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('بلّغ عن التقييم'), findsOne);
     expect(
-      find.text('فريق اعّرست يراجعه. التقييم يبقى ظاهرًا حتى يقرر.'),
+      find.text('فريق أعرست يراجعه. التقييم يبقى ظاهرًا حتى يقرر.'),
       findsOne,
     );
 
@@ -168,7 +168,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(reportApi.reports, ['review-1:ما اشتغلنا معه أصلًا']);
-    expect(find.text('وصل بلاغك، وسيراجعه فريق اعّرست.'), findsOne);
+    expect(find.text('وصل بلاغك، وسيراجعه فريق أعرست.'), findsOne);
     expect(find.text('بلّغ عن التقييم'), findsNothing);
   });
 
@@ -187,7 +187,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(reportApi.reports, isEmpty);
-    expect(find.text('وصل بلاغك، وسيراجعه فريق اعّرست.'), findsNothing);
+    expect(find.text('وصل بلاغك، وسيراجعه فريق أعرست.'), findsNothing);
     expect(find.textContaining('ما تقدر تبلّغ'), findsOne);
   });
 
@@ -222,7 +222,7 @@ void main() {
       ),
     ]);
     expect(find.text('التقييم'), findsOne);
-    expect(find.text('ردك · فريق اعّرست أخفاه، فلا يراه العرسان'), findsOne);
+    expect(find.text('ردك · فريق أعرست أخفاه، فلا يراه العرسان'), findsOne);
     expect(find.byKey(const Key('provider-review-reply-field')), findsNothing);
   });
 }

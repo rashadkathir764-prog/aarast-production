@@ -1538,9 +1538,9 @@ class AppTextAr extends AppText {
   @override
   String providersDayFullReason(String wedding) {
     String _temp0 = intl.Intl.selectLogic(wedding, {
-      'own': 'امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.',
+      'own': 'امتلأ يوم عرسك بحجوزاته في أعرست، فلا يستقبل طلبًا لهذا اليوم.',
       'other':
-          'امتلأ يوم العرس بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.',
+          'امتلأ يوم العرس بحجوزاته في أعرست، فلا يستقبل طلبًا لهذا اليوم.',
     });
     return '$_temp0';
   }
@@ -1603,7 +1603,7 @@ class AppTextAr extends AppText {
 
   @override
   String get providersEmptyDirectoryBody =>
-      'يظهر المزوّدون هنا بعد أن يسجّلوا ويعتمدهم فريق اعّرست.';
+      'يظهر المزوّدون هنا بعد أن يسجّلوا ويعتمدهم فريق أعرست.';
 
   @override
   String get providersEmptyDirectoryTitle => 'لا مزوّدين في الدليل بعد';
@@ -1656,7 +1656,7 @@ class AppTextAr extends AppText {
 
   @override
   String get providersFeaturedWhy =>
-      'دفع هذا المزوّد ليظهر أولًا. ليس ترشيحًا من اعّرست.';
+      'دفع هذا المزوّد ليظهر أولًا. ليس ترشيحًا من أعرست.';
 
   @override
   String get providersFilterAllCities => 'كل المدن';
@@ -1694,9 +1694,9 @@ class AppTextAr extends AppText {
   String providersFilterHideBusyHelp(String wedding) {
     String _temp0 = intl.Intl.selectLogic(wedding, {
       'own':
-          'نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.',
+          'نخفي من أغلق يوم عرسك أو امتلأ بحجوزات أعرست. ومن يبقى قد يكون محجوزًا خارج أعرست.',
       'other':
-          'نخفي من أغلق يوم العرس أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.',
+          'نخفي من أغلق يوم العرس أو امتلأ بحجوزات أعرست. ومن يبقى قد يكون محجوزًا خارج أعرست.',
     });
     return '$_temp0';
   }
@@ -2044,7 +2044,7 @@ class AppTextAr extends AppText {
   }
 
   @override
-  String get providersReviewerFallback => 'من اعّرست';
+  String get providersReviewerFallback => 'من أعرست';
 
   @override
   String providersReviewsAll(int count) {
@@ -2126,7 +2126,7 @@ class AppTextAr extends AppText {
 
   @override
   String get providersSortHowBest1 =>
-      'الموثّقون أولًا: راجع فريق اعّرست وثائقهم.';
+      'الموثّقون أولًا: راجع فريق أعرست وثائقهم.';
 
   @override
   String get providersSortHowBest2 =>
@@ -2289,7 +2289,7 @@ class AppTextAr extends AppText {
   }
 
   @override
-  String get coverageAppNews => 'أخبار اعّرست';
+  String get coverageAppNews => 'أخبار أعرست';
 
   @override
   String get coverageBookingNews => 'تغيّر الحجز أو إلغاءه';
@@ -2458,9 +2458,9 @@ class AppTextAr extends AppText {
   String phoneSettingsByHand(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
-          'لم تُفتح الإعدادات. افتحيها بنفسك: الإعدادات، ثم التطبيقات، ثم اعّرست، ثم الإشعارات.',
+          'لم تُفتح الإعدادات. افتحيها بنفسك: الإعدادات، ثم التطبيقات، ثم أعرست، ثم الإشعارات.',
       'other':
-          'لم تُفتح الإعدادات. افتحها بنفسك: الإعدادات، ثم التطبيقات، ثم اعّرست، ثم الإشعارات.',
+          'لم تُفتح الإعدادات. افتحها بنفسك: الإعدادات، ثم التطبيقات، ثم أعرست، ثم الإشعارات.',
     });
     return '$_temp0';
   }
@@ -2677,9 +2677,9 @@ class AppTextAr extends AppText {
   String accountConfirmMismatch(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
-          'هذا ليس الحساب المربوط بحسابك في اعّرست. اختاري الحساب نفسه، أو طريقة أخرى.',
+          'هذا ليس الحساب المربوط بحسابك في أعرست. اختاري الحساب نفسه، أو طريقة أخرى.',
       'other':
-          'هذا ليس الحساب المربوط بحسابك في اعّرست. اختر الحساب نفسه، أو طريقة أخرى.',
+          'هذا ليس الحساب المربوط بحسابك في أعرست. اختر الحساب نفسه، أو طريقة أخرى.',
     });
     return '$_temp0';
   }
@@ -2715,7 +2715,7 @@ class AppTextAr extends AppText {
 
   @override
   String get accountMethodTaken =>
-      'هذه الطريقة مربوطة بحساب آخر في اعّرست، فلا تُربط بهذا الحساب.';
+      'هذه الطريقة مربوطة بحساب آخر في أعرست، فلا تُربط بهذا الحساب.';
 
   @override
   String get adminAccountMethodsRefused =>
@@ -2736,9 +2736,9 @@ class AppTextAr extends AppText {
   String authLinkFromEmail(String gender, String email, String provider) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
-          'البريد $email مسجّل في حساب في اعّرست. ادخلي به برمز يصل إليه، ثم اربطي $provider من «حسابي ← طرق الدخول».',
+          'البريد $email مسجّل في حساب في أعرست. ادخلي به برمز يصل إليه، ثم اربطي $provider من «حسابي ← طرق الدخول».',
       'other':
-          'البريد $email مسجّل في حساب في اعّرست. ادخل به برمز يصل إليه، ثم اربط $provider من «حسابي ← طرق الدخول».',
+          'البريد $email مسجّل في حساب في أعرست. ادخل به برمز يصل إليه، ثم اربط $provider من «حسابي ← طرق الدخول».',
     });
     return '$_temp0';
   }
@@ -2750,9 +2750,9 @@ class AppTextAr extends AppText {
   String authLinkFromEmailUnknown(String gender, String provider) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
-          'بريد حساب $provider هذا مسجّل في حساب في اعّرست. ادخلي بالبريد نفسه برمز يصل إليه، ثم اربطي $provider من «حسابي ← طرق الدخول».',
+          'بريد حساب $provider هذا مسجّل في حساب في أعرست. ادخلي بالبريد نفسه برمز يصل إليه، ثم اربطي $provider من «حسابي ← طرق الدخول».',
       'other':
-          'بريد حساب $provider هذا مسجّل في حساب في اعّرست. ادخل بالبريد نفسه برمز يصل إليه، ثم اربط $provider من «حسابي ← طرق الدخول».',
+          'بريد حساب $provider هذا مسجّل في حساب في أعرست. ادخل بالبريد نفسه برمز يصل إليه، ثم اربط $provider من «حسابي ← طرق الدخول».',
     });
     return '$_temp0';
   }
@@ -3379,15 +3379,15 @@ class AppTextAr extends AppText {
   String supportOwnerTransferAnswer(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female':
-          'لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.',
+          'لا. أعرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.',
       'other':
-          'لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.',
+          'لا. أعرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.',
     });
     return '$_temp0';
   }
 
   @override
-  String get supportOwnerTransferQuestion => 'هل يحوّل اعّرست المال؟';
+  String get supportOwnerTransferQuestion => 'هل يحوّل أعرست المال؟';
 
   @override
   String supportParticipantLeaveAnswer(String gender) {
@@ -3438,8 +3438,7 @@ class AppTextAr extends AppText {
       'يدفع العميل لك مباشرة خارج التطبيق.';
 
   @override
-  String get supportProviderReceiveMoneyQuestion =>
-      'هل أستلم المال عبر اعّرست؟';
+  String get supportProviderReceiveMoneyQuestion => 'هل أستلم المال عبر أعرست؟';
 
   @override
   String get supportProviderReviseAnswer =>
@@ -3454,7 +3453,7 @@ class AppTextAr extends AppText {
 
   @override
   String get supportProviderTrackAnswer =>
-      'بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.';
+      'بعد إرسال الطلب تظهر حالته عند فتح أعرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.';
 
   @override
   String get supportProviderTrackQuestion => 'كيف أتابع طلب الانضمام؟';

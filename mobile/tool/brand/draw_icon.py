@@ -10,9 +10,10 @@ Writes every Android and iOS size the native assets test expects.
 """
 import os
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 BRAND = (128, 0, 32)        # D180 burgundy #800020 (AarastV3Color.primary)
+BRAND_DARK = (89, 0, 22)    # #590016 (AarastV3Color.primaryDark)
 SAFFRON = (242, 169, 59)    # the wordmark dot
 WHITE = (255, 255, 255)
 
@@ -30,10 +31,24 @@ def _glyph(ch, size):
     return im.crop(im.getbbox())
 
 
-def mark(size, bg=True, scale=1.0):
-    """The mark on a square of [size] px; [scale] shrinks it inside the square."""
+def hero_gradient(width, height):
+    """The home hero's ground (JourneyHero, D45): primaryDark at the top-left
+    corner (topEnd in RTL) to primary at the bottom-right, along the diagonal."""
+    down = Image.linear_gradient('L').resize((width, height))        # 0 top → 255 bottom
+    across = Image.linear_gradient('L').rotate(90).resize((width, height))  # 0 left → 255 right
+    t = ImageChops.add(down, across, scale=2)                        # 0 top-left → 255 bottom-right
+    dark = Image.new('RGBA', (width, height), BRAND_DARK + (255,))
+    return Image.composite(Image.new('RGBA', (width, height), BRAND + (255,)), dark, t)
+
+
+def mark(size, bg=True, scale=1.0, gradient=False):
+    """The mark on a square of [size] px; [scale] shrinks it inside the square.
+    [gradient] lays it on the home hero's gradient instead of flat burgundy."""
     s = WORK
-    img = Image.new('RGBA', (s, s), BRAND + (255,) if bg else (0, 0, 0, 0))
+    if bg and gradient:
+        img = hero_gradient(s, s)
+    else:
+        img = Image.new('RGBA', (s, s), BRAND + (255,) if bg else (0, 0, 0, 0))
     ain = _glyph('ع', int(s * 0.62 * scale))
     x = (s - ain.width) // 2 + int(s * 0.035 * scale)
     y = (s - ain.height) // 2
@@ -61,7 +76,18 @@ def _round(img):
     return out
 
 
+def store_icon():
+    # Google Play's 512×512 store icon: full bleed, Play rounds it itself. On
+    # the home hero's gradient (Rashad, 2026-12-08: the store's burgundy is the
+    # groom's home card).
+    _save(mark(512, gradient=True), os.path.join(ROOT, 'test', 'store', 'out', 'icon_512.png'))
+
+
 def main():
+    if '--store-only' in os.sys.argv:
+        store_icon()
+        print('store icon written')
+        return
     for folder, px in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
         icon = mark(px)
         _save(icon, os.path.join(RES, 'mipmap-' + folder, 'ic_launcher.png'))
@@ -85,8 +111,7 @@ def main():
     }
     for name, px in ios.items():
         _save(mark(px), os.path.join(IOS, 'AppIcon.appiconset', name))
-    # Google Play's 512×512 store icon: full bleed, Play rounds it itself.
-    _save(mark(512), os.path.join(ROOT, 'test', 'store', 'out', 'icon_512.png'))
+    store_icon()
     print('icons written')
 
 

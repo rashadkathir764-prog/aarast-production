@@ -37,7 +37,7 @@ export function providerPhotosRequired(): UnprocessableEntityException {
     // An app from before Q-59 shows the server's words as they come and has
     // no photos step: it is told, in Arabic, what to do. The admin desk
     // reads the code and says its own words.
-    message: `نحتاج ${APPLICATION_MIN_PHOTOS} صور من أعمالك مع الطلب. تحديث اعّرست من المتجر يتيح إضافتها.`,
+    message: `نحتاج ${APPLICATION_MIN_PHOTOS} صور من أعمالك مع الطلب. تحديث أعرست من المتجر يتيح إضافتها.`,
   });
 }
 

@@ -10,7 +10,7 @@ import '../widgets/provider_join_parts.dart';
 /// The first steps p10 offers, each opening its place.
 enum ProviderFirstStep { photos, calendar, services, notifications }
 
-/// p10 «مبروك، صرت في اعّرست»: shown once, when a profile this phone waited
+/// p10 «مبروك، صرت في أعرست»: shown once, when a profile this phone waited
 /// for is approved or a listing was claimed here.
 ///
 /// «وثّق ملفك» is replaced by «أضف خدماتك وأسعارك», since there is no
@@ -48,7 +48,7 @@ class ProviderApprovedScreen extends StatelessWidget {
                   icon: LucideIcons.partyPopper,
                   color: AarastV3Color.mint,
                   soft: AarastV3Color.mintSoft,
-                  title: 'مبروك، أصبحت في اعّرست',
+                  title: 'مبروك، أصبحت في أعرست',
                   message: city.isEmpty
                       ? 'العرسان يرونك من الآن.'
                       : 'العرسان في $city يرونك من الآن.',
@@ -74,7 +74,7 @@ class ProviderApprovedScreen extends StatelessWidget {
                       soft: AarastV3Color.primarySoft,
                       title: 'تحديث تقويمك',
                       subtitle:
-                          'الليالي المحجوزة خارج اعّرست، لئلا يُحجز يوم مرتين',
+                          'الليالي المحجوزة خارج أعرست، لئلا يُحجز يوم مرتين',
                       onTap: () => onStep(ProviderFirstStep.calendar),
                     ),
                     JourneyListRow(

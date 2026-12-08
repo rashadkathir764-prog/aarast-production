@@ -8,7 +8,7 @@ export function NotFoundPage() {
       <section className="desk-panel desk-gate__card">
         <div className="desk-gate__brand">
           <span className="desk-wordmark">
-            اعّرست
+            أعرست
             <span className="desk-wordmark__dot" />
           </span>
           <span>لوحة الإدارة</span>

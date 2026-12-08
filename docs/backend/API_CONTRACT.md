@@ -325,7 +325,7 @@ it, and its refreshes keep that end (RA-AD-26).
   (`USER_SESSIONS_REVOKED`), returning `{ changed: true, phone }`; a wrong
   code is the usual OTP failure and changes nothing. RA-BE-141: after the
   move, with `AUTH_OTP_MODE=openwa`, the number the account left gets one
-  WhatsApp message «رقم حسابك في اعّرست تغيّر…» that names no new number
+  WhatsApp message «رقم حسابك في أعرست تغيّر…» that names no new number
   (on the WhatsApp messages' daily budget, RA-BE-34); a message that fails is
   logged and the move stands. An administrator's phone
   is the admin account's second factor and recovery: both steps answer `403
@@ -1133,7 +1133,7 @@ The dashboard summary powers the mobile Home / Today Center. Existing count and 
 - `bookedServices` (D60, the one «محجوز»): `{ count, budgetCategoryIds,
   quoteRequestIds }`. A service is booked when its provider `CONFIRMED` a
   booking (a past day included), or when its money item has a live cost with
-  a named party and no provider or offer (booked outside اعّرست; the mahr is
+  a named party and no provider or offer (booked outside أعرست; the mahr is
   never one). A booked offer counts once under the money item its cost was
   filed in; one without an item (or whose cost is another account's private
   one) counts once by its request (`quoteRequestIds`). An accepted offer

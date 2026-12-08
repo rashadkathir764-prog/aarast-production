@@ -33,11 +33,11 @@
       }
     }
   },
-  "supportOwnerTransferQuestion": "هل يحوّل اعّرست المال؟",
+  "supportOwnerTransferQuestion": "هل يحوّل أعرست المال؟",
   "@supportOwnerTransferQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: OwnerTransfer."
   },
-  "supportOwnerTransferAnswer": "{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}",
+  "supportOwnerTransferAnswer": "{gender, select, female{لا. أعرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. أعرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}",
   "@supportOwnerTransferAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerTransfer.",
     "placeholders": {
@@ -79,7 +79,7 @@
   "@supportProviderTrackQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: ProviderTrack."
   },
-  "supportProviderTrackAnswer": "بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.",
+  "supportProviderTrackAnswer": "بعد إرسال الطلب تظهر حالته عند فتح أعرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.",
   "@supportProviderTrackAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: ProviderTrack."
   },
@@ -107,7 +107,7 @@
   "@supportProviderReviseAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: ProviderRevise."
   },
-  "supportProviderReceiveMoneyQuestion": "هل أستلم المال عبر اعّرست؟",
+  "supportProviderReceiveMoneyQuestion": "هل أستلم المال عبر أعرست؟",
   "@supportProviderReceiveMoneyQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: ProviderReceiveMoney."
   },

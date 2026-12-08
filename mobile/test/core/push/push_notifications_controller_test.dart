@@ -49,7 +49,7 @@ void main() {
 
     const chatPush = PushForegroundNotification(
       title: 'رسالة جديدة',
-      message: 'وصلتك رسالة في اعّرست.',
+      message: 'وصلتك رسالة في أعرست.',
       notificationId: 'n-1',
       type: 'CHAT_MESSAGE_RECEIVED',
       androidChannelId: 'aarast_messages',
@@ -272,7 +272,7 @@ void main() {
       final received = controller.foregroundNotifications.first;
       gateway.foreground.add(
         const PushForegroundNotification(
-          title: 'اعّرست',
+          title: 'أعرست',
           message: 'لديك تحديث جديد.',
         ),
       );
@@ -281,7 +281,7 @@ void main() {
         received,
         completion(
           isA<PushForegroundNotification>()
-              .having((value) => value.title, 'title', 'اعّرست')
+              .having((value) => value.title, 'title', 'أعرست')
               .having((value) => value.message, 'message', 'لديك تحديث جديد.'),
         ),
       );
@@ -317,7 +317,7 @@ void main() {
     expect(registry.registeredFids, ['fid-1']);
 
     gateway.foreground.add(
-      const PushForegroundNotification(title: 'اعّرست', message: 'جديد'),
+      const PushForegroundNotification(title: 'أعرست', message: 'جديد'),
     );
     await expectLater(
       received,

@@ -26,7 +26,7 @@ export interface ApplicationAvatarSource extends ApplicationNameSource {
 export function applicationDisplayName(user: ApplicationNameSource): string {
   if (user.role !== UserRole.ADMIN) return user.name;
   const appName = user.appName?.trim();
-  return appName || "مستخدم اعّرست";
+  return appName || "مستخدم أعرست";
 }
 
 export function applicationDisplayAvatar(

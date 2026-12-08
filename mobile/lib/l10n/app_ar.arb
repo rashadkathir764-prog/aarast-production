@@ -1912,7 +1912,7 @@
       }
     }
   },
-  "providersDayFullReason": "{wedding, select, own{امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.} other{امتلأ يوم العرس بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.}}",
+  "providersDayFullReason": "{wedding, select, own{امتلأ يوم عرسك بحجوزاته في أعرست، فلا يستقبل طلبًا لهذا اليوم.} other{امتلأ يوم العرس بحجوزاته في أعرست، فلا يستقبل طلبًا لهذا اليوم.}}",
   "@providersDayFullReason": {
     "description": "Over the disabled «اطلب عرض سعر» when Aarast's bookings filled his day.",
     "placeholders": {
@@ -1976,7 +1976,7 @@
   "@providersDetailsStale": {
     "description": "Line at the top of a provider's page when it or one of its sections could not be refreshed."
   },
-  "providersEmptyDirectoryBody": "يظهر المزوّدون هنا بعد أن يسجّلوا ويعتمدهم فريق اعّرست.",
+  "providersEmptyDirectoryBody": "يظهر المزوّدون هنا بعد أن يسجّلوا ويعتمدهم فريق أعرست.",
   "@providersEmptyDirectoryBody": {
     "description": "Line under providersEmptyDirectoryTitle."
   },
@@ -2040,7 +2040,7 @@
   "@providersFeaturedSpoken": {
     "description": "What a screen reader says for the «مميز» badge, which opens its explanation."
   },
-  "providersFeaturedWhy": "دفع هذا المزوّد ليظهر أولًا. ليس ترشيحًا من اعّرست.",
+  "providersFeaturedWhy": "دفع هذا المزوّد ليظهر أولًا. ليس ترشيحًا من أعرست.",
   "@providersFeaturedWhy": {
     "description": "The sheet a tap on «مميز» opens: what the badge means."
   },
@@ -2080,7 +2080,7 @@
       }
     }
   },
-  "providersFilterHideBusyHelp": "{wedding, select, own{نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.} other{نخفي من أغلق يوم العرس أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.}}",
+  "providersFilterHideBusyHelp": "{wedding, select, own{نخفي من أغلق يوم عرسك أو امتلأ بحجوزات أعرست. ومن يبقى قد يكون محجوزًا خارج أعرست.} other{نخفي من أغلق يوم العرس أو امتلأ بحجوزات أعرست. ومن يبقى قد يكون محجوزًا خارج أعرست.}}",
   "@providersFilterHideBusyHelp": {
     "description": "Line under the hide-busy switch: what it hides, and that the rest are not known to be free.",
     "placeholders": {
@@ -2492,7 +2492,7 @@
       }
     }
   },
-  "providersReviewerFallback": "من اعّرست",
+  "providersReviewerFallback": "من أعرست",
   "@providersReviewerFallback": {
     "description": "A review's author when no name is sent."
   },
@@ -2608,7 +2608,7 @@
   "@providersSortHow": {
     "description": "Link in the sort sheet that opens, in place, how each order works."
   },
-  "providersSortHowBest1": "الموثّقون أولًا: راجع فريق اعّرست وثائقهم.",
+  "providersSortHowBest1": "الموثّقون أولًا: راجع فريق أعرست وثائقهم.",
   "@providersSortHowBest1": {
     "description": "First step of «الأنسب» in «كيف نرتّب؟»."
   },
@@ -2816,7 +2816,7 @@
       }
     }
   },
-  "coverageAppNews": "أخبار اعّرست",
+  "coverageAppNews": "أخبار أعرست",
   "@coverageAppNews": {
     "description": "Words of SYNC_REQUIRED and GENERAL, types no server writer makes today; kept so every type has words, and not shown."
   },
@@ -3060,7 +3060,7 @@
   "@phoneSectionTitle": {
     "description": "Title of the first section of the notification settings (couple's and provider's pages, features/settings/widgets/notification_settings_parts.dart): what this phone does with notifications, apart from the account's choices below it."
   },
-  "phoneSettingsByHand": "{gender, select, female{لم تُفتح الإعدادات. افتحيها بنفسك: الإعدادات، ثم التطبيقات، ثم اعّرست، ثم الإشعارات.} other{لم تُفتح الإعدادات. افتحها بنفسك: الإعدادات، ثم التطبيقات، ثم اعّرست، ثم الإشعارات.}}",
+  "phoneSettingsByHand": "{gender, select, female{لم تُفتح الإعدادات. افتحيها بنفسك: الإعدادات، ثم التطبيقات، ثم أعرست، ثم الإشعارات.} other{لم تُفتح الإعدادات. افتحها بنفسك: الإعدادات، ثم التطبيقات، ثم أعرست، ثم الإشعارات.}}",
   "@phoneSettingsByHand": {
     "description": "Line under the phone section when the phone would not open its settings from the app: the path to take by hand.",
     "placeholders": {
@@ -3338,7 +3338,7 @@
       }
     }
   },
-  "accountConfirmMismatch": "{gender, select, female{هذا ليس الحساب المربوط بحسابك في اعّرست. اختاري الحساب نفسه، أو طريقة أخرى.} other{هذا ليس الحساب المربوط بحسابك في اعّرست. اختر الحساب نفسه، أو طريقة أخرى.}}",
+  "accountConfirmMismatch": "{gender, select, female{هذا ليس الحساب المربوط بحسابك في أعرست. اختاري الحساب نفسه، أو طريقة أخرى.} other{هذا ليس الحساب المربوط بحسابك في أعرست. اختر الحساب نفسه، أو طريقة أخرى.}}",
   "@accountConfirmMismatch": {
     "description": "In the confirmation step when the Google, Apple or email chosen is not the one tied to this account (403 ACCOUNT_CONFIRM_MISMATCH); nothing changed.",
     "placeholders": {
@@ -3376,7 +3376,7 @@
       }
     }
   },
-  "accountMethodTaken": "هذه الطريقة مربوطة بحساب آخر في اعّرست، فلا تُربط بهذا الحساب.",
+  "accountMethodTaken": "هذه الطريقة مربوطة بحساب آخر في أعرست، فلا تُربط بهذا الحساب.",
   "@accountMethodTaken": {
     "description": "In «طرق الدخول» when the Google, Apple or email being added belongs to another account (409 ACCOUNT_METHOD_ALREADY_LINKED)."
   },
@@ -3394,7 +3394,7 @@
       }
     }
   },
-  "authLinkFromEmail": "{gender, select, female{البريد {email} مسجّل في حساب في اعّرست. ادخلي به برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{البريد {email} مسجّل في حساب في اعّرست. ادخل به برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}",
+  "authLinkFromEmail": "{gender, select, female{البريد {email} مسجّل في حساب في أعرست. ادخلي به برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{البريد {email} مسجّل في حساب في أعرست. ادخل به برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}",
   "@authLinkFromEmail": {
     "description": "Under the sign-in when Google's address already belongs to an account made with email (409 AUTH_LINK_FROM_EMAIL, D139: no automatic merge). The button under it is authLinkFromEmailAction.",
     "placeholders": {
@@ -3416,7 +3416,7 @@
   "@authLinkFromEmailAction": {
     "description": "The button under authLinkFromEmail: opens the email code screen with Google's address filled in."
   },
-  "authLinkFromEmailUnknown": "{gender, select, female{بريد حساب {provider} هذا مسجّل في حساب في اعّرست. ادخلي بالبريد نفسه برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{بريد حساب {provider} هذا مسجّل في حساب في اعّرست. ادخل بالبريد نفسه برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}",
+  "authLinkFromEmailUnknown": "{gender, select, female{بريد حساب {provider} هذا مسجّل في حساب في أعرست. ادخلي بالبريد نفسه برمز يصل إليه، ثم اربطي {provider} من «حسابي ← طرق الدخول».} other{بريد حساب {provider} هذا مسجّل في حساب في أعرست. ادخل بالبريد نفسه برمز يصل إليه، ثم اربط {provider} من «حسابي ← طرق الدخول».}}",
   "@authLinkFromEmailUnknown": {
     "description": "As authLinkFromEmail, when Google did not hand the phone the address.",
     "placeholders": {
@@ -4128,7 +4128,7 @@
   "@supportOwnerQuoteQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: OwnerQuote."
   },
-  "supportOwnerTransferAnswer": "{gender, select, female{لا. اعّرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. اعّرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}",
+  "supportOwnerTransferAnswer": "{gender, select, female{لا. أعرست يسجّل ما دفعتِه وما بقي عليكِ فقط، والمال تدفعينه أنتِ للمزوّد مباشرة.} other{لا. أعرست يسجّل ما دفعته وما بقي عليك فقط، والمال تدفعه أنت للمزوّد مباشرة.}}",
   "@supportOwnerTransferAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: OwnerTransfer.",
     "placeholders": {
@@ -4138,7 +4138,7 @@
       }
     }
   },
-  "supportOwnerTransferQuestion": "هل يحوّل اعّرست المال؟",
+  "supportOwnerTransferQuestion": "هل يحوّل أعرست المال؟",
   "@supportOwnerTransferQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: OwnerTransfer."
   },
@@ -4192,7 +4192,7 @@
   "@supportProviderReceiveMoneyAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: ProviderReceiveMoney."
   },
-  "supportProviderReceiveMoneyQuestion": "هل أستلم المال عبر اعّرست؟",
+  "supportProviderReceiveMoneyQuestion": "هل أستلم المال عبر أعرست؟",
   "@supportProviderReceiveMoneyQuestion": {
     "description": "Question in the role-specific FAQ on the support screen: ProviderReceiveMoney."
   },
@@ -4208,7 +4208,7 @@
   "@supportProviderSettingsSubtitle": {
     "description": "Summary of the help entry in provider settings."
   },
-  "supportProviderTrackAnswer": "بعد إرسال الطلب تظهر حالته عند فتح اعّرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.",
+  "supportProviderTrackAnswer": "بعد إرسال الطلب تظهر حالته عند فتح أعرست. إذا احتاج إلى تعديل، تظهر ملاحظات المراجعة في شاشة طلبك نفسها.",
   "@supportProviderTrackAnswer": {
     "description": "Answer in the role-specific FAQ on the support screen: ProviderTrack."
   },

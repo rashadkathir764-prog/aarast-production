@@ -37,7 +37,7 @@ export const ACCOUNT_EMAIL_CODE_USES = Object.keys(EMAIL_CODE_USES) as AccountEm
 
 export const SIGN_IN_COPY = {
   /** The name a new account takes until its owner gives one. */
-  defaultAccountName: 'مستخدم اعّرست',
+  defaultAccountName: 'مستخدم أعرست',
 
   /** Google or Apple refused the credential, or it did not pass the check. */
   providerRejected: 'لم نتمكن من التحقق من تسجيل الدخول. المحاولة مجددًا تنجح غالبًا.',
@@ -45,7 +45,7 @@ export const SIGN_IN_COPY = {
   providerUnavailable: 'طريقة الدخول هذه غير متاحة الآن.',
   /** The mailbox Google verified already belongs to an account (D139: no automatic merge). */
   linkFromEmail:
-    'هذا البريد مرتبط بحساب في اعّرست، فالدخول إليه يكون بالبريد، ثم يُربط Google من «حسابي».',
+    'هذا البريد مرتبط بحساب في أعرست، فالدخول إليه يكون بالبريد، ثم يُربط Google من «حسابي».',
 
   /** No mail can be sent from this server now. */
   emailUnavailable: 'لم نتمكن من إرسال الرمز بالبريد الآن.',
@@ -59,11 +59,11 @@ export const SIGN_IN_COPY = {
   },
   email: {
     /** The mail's subject. */
-    subject: (use: AccountEmailCodeUse): string => `اعّرست · رمز ${EMAIL_CODE_USES[use]}`,
+    subject: (use: AccountEmailCodeUse): string => `أعرست · رمز ${EMAIL_CODE_USES[use]}`,
     /** The mail's text: the code, how long it lasts, and that nobody asks for it. */
     body: (use: AccountEmailCodeUse, code: string): string =>
-      `رمز ${EMAIL_CODE_USES[use]} في اعّرست: ${code}\n` +
-      'الرمز صالح 10 دقائق، ولا يطلبه منك أحد من فريق اعّرست.',
+      `رمز ${EMAIL_CODE_USES[use]} في أعرست: ${code}\n` +
+      'الرمز صالح 10 دقائق، ولا يطلبه منك أحد من فريق أعرست.',
   },
 
   /**
@@ -76,7 +76,7 @@ export const SIGN_IN_COPY = {
   /** An administrator's application identity keeps its methods with the administration. */
   adminMethodsRefused: 'طرق دخول حساب الإدارة تُدار من لوحة الإدارة، لا من التطبيق.',
   /** The method belongs to another account. */
-  methodOfAnotherAccount: 'طريقة الدخول هذه مرتبطة بحساب آخر في اعّرست.',
+  methodOfAnotherAccount: 'طريقة الدخول هذه مرتبطة بحساب آخر في أعرست.',
   /** The account already holds another method of the same kind. */
   methodKindTaken: 'بالحساب طريقة دخول من النوع نفسه، وتُفك أولًا قبل ربط غيرها.',
   /** The account already has its number; it changes by the phone change. */
@@ -96,7 +96,7 @@ export const SIGN_IN_COPY = {
 
   /**
    * What a WhatsApp code that proves a method linked or removed is for, in
-   * the code's message (`openwa-otp.channel.ts`): «رمز اعّرست لتغيير …».
+   * the code's message (`openwa-otp.channel.ts`): «رمز أعرست لتغيير …».
    */
   methodCodeAction: {
     account: 'لتغيير طرق دخول حسابك',

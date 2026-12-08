@@ -49,7 +49,7 @@ test('a confirmed booking books its item, an outside party books its own, an acc
         { id: 'c-food', quoteOfferId: 'o-food', budgetCategoryId: 'item-food' },
         { id: 'c-studio', quoteOfferId: 'o-studio', budgetCategoryId: 'item-photo' },
       ],
-      // The band was agreed outside اعّرست; the hall's item also has one.
+      // The band was agreed outside أعرست; the hall's item also has one.
       outside: ['item-band', 'item-hall'],
     }),
     'plan-1',

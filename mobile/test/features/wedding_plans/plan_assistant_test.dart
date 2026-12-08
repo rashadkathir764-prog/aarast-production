@@ -71,7 +71,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     // b11: the header and the three drawn questions.
-    expect(find.text('اسأل اعّرست'), findsOneWidget);
+    expect(find.text('اسأل أعرست'), findsOneWidget);
     expect(find.text('ماذا نسيت؟'), findsOneWidget);
     expect(find.text('أين أوفّر؟'), findsOneWidget);
     expect(find.text('اكتب رسالة تفاوض'), findsOneWidget);
@@ -165,7 +165,7 @@ void main() {
       'question and says why', (tester) async {
     final api = _FakeAssistantApi(
       consentFailure: const ApiException(
-        'تعذر الاتصال. الموافقة تُحفظ عند اعّرست، فتحتاج اتصالًا.',
+        'تعذر الاتصال. الموافقة تُحفظ عند أعرست، فتحتاج اتصالًا.',
         isNetworkFailure: true,
       ),
     );
@@ -185,7 +185,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.asked, isEmpty);
     expect(
-      find.text('تعذر الاتصال. الموافقة تُحفظ عند اعّرست، فتحتاج اتصالًا.'),
+      find.text('تعذر الاتصال. الموافقة تُحفظ عند أعرست، فتحتاج اتصالًا.'),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('assistant-answer')), findsNothing);
@@ -326,7 +326,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('الإبلاغ عن الإجابة'), findsWidgets);
     expect(
-      find.text('فريق اعّرست يقرأ الإجابة وسببك، ويحسّن المساعد.'),
+      find.text('فريق أعرست يقرأ الإجابة وسببك، ويحسّن المساعد.'),
       findsOneWidget,
     );
 
@@ -353,7 +353,7 @@ void main() {
         'معلومة خاطئة أو مضرّة',
       ],
     ]);
-    expect(find.text('وصل بلاغك، وسيراجعه فريق اعّرست.'), findsOneWidget);
+    expect(find.text('وصل بلاغك، وسيراجعه فريق أعرست.'), findsOneWidget);
     // Once per answer: the action becomes the fact.
     expect(find.byKey(const ValueKey('assistant-report')), findsNothing);
     expect(find.byKey(const ValueKey('assistant-reported')), findsOneWidget);

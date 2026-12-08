@@ -196,7 +196,7 @@ void main() {
 
       expect(rows.map((row) => row.title), ['القاعة', 'التصوير', 'القات']);
       expect(rows[0].stage, 4);
-      expect(rows[0].detail, 'قاعة سبأ · خارج اعّرست');
+      expect(rows[0].detail, 'قاعة سبأ · خارج أعرست');
       expect(rows[1].stage, 2);
       expect(rows[1].detail, 'وصلك عرضان');
       expect(rows[1].waitingOffers, 2);

@@ -115,8 +115,8 @@ String providerShareText(ProviderDashboardProfile profile) {
     kind.isEmpty ? name : '$name · $kind',
     if (profile.ratingCount > 0)
       '★ ${providerRatingLabel(profile.ratingAverage, profile.ratingCount)}',
-    if (profile.verifiedAt != null) 'موثّق في اعّرست',
-    'اطلب عرضك من تطبيق اعّرست، ابحث باسم «$name».',
+    if (profile.verifiedAt != null) 'موثّق في أعرست',
+    'اطلب عرضك من تطبيق أعرست، ابحث باسم «$name».',
   ].join('\n');
 }
 
@@ -234,7 +234,7 @@ class ProviderShareCard extends StatelessWidget {
                       if (profile.verifiedAt != null)
                         const JourneyTag(
                           key: Key('provider-share-verified'),
-                          label: 'موثّق في اعّرست',
+                          label: 'موثّق في أعرست',
                           color: AarastV3Color.primaryDark,
                           soft: AarastV3Color.paper,
                         ),
@@ -262,7 +262,7 @@ class ProviderShareCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'اطلب عرضك من اعّرست',
+                              'اطلب عرضك من أعرست',
                               style: JourneyType.of(
                                 JourneyType.body,
                                 weight: JourneyType.bold,

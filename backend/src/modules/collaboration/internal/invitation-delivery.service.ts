@@ -113,7 +113,7 @@ export function buildInvitationMessage(
   const plan = cleanLabel(sender.planTitle, maxPlanTitleLength) ?? 'عرس';
   return [
     'السلام عليكم 👋',
-    `وصلتك دعوة ${inviter ? `من ${inviter} ` : ''}للمشاركة في ${plan} على اعّرست.`,
+    `وصلتك دعوة ${inviter ? `من ${inviter} ` : ''}للمشاركة في ${plan} على أعرست.`,
     'الدعوة تُفتح من الرابط، بعد أن نتأكد من رقم جوالك:',
     link,
     'الرابط خاص بجوالك فقط.',

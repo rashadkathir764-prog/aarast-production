@@ -183,7 +183,7 @@ void main() {
       // does not read (D52). The note says so instead of «everyone booked».
       expect(
         find.text(
-          'مواعيد من حُجز في اعّرست. الأسعار والعروض وما حُجز خارج اعّرست عند العريس.',
+          'مواعيد من حُجز في أعرست. الأسعار والعروض وما حُجز خارج أعرست عند العريس.',
         ),
         findsOneWidget,
       );

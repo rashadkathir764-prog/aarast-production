@@ -85,7 +85,7 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
         bottom: Center(
           child: JourneyTextAction(
             key: const Key('provider-register-login'),
-            label: 'عندك حساب في اعّرست؟ تسجيل الدخول',
+            label: 'عندك حساب في أعرست؟ تسجيل الدخول',
             onPressed: auth.isSubmitting ? null : _login,
             color: context.accent.primaryDark,
           ),
@@ -94,7 +94,7 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
           JourneyStepBar(onBack: _back),
           const JourneyEntryQuestion(
             question: 'استقبال طلبات العرسان',
-            help: 'مكان لنشاطك في اعّرست، تصلك منه طلبات عروض الأسعار.',
+            help: 'مكان لنشاطك في أعرست، تصلك منه طلبات عروض الأسعار.',
           ),
           const SizedBox(height: AarastV3Space.x5),
           JourneyTextField(

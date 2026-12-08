@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../experience_v3/aarast_v3_foundations.dart';
 
-/// نافذة حوار موحّدة لهوية اعّرست.
+/// نافذة حوار موحّدة لهوية أعرست.
 ///
 /// تبقي سلوك Material المجرّب مع لوحة المفاتيح وإمكانية الوصول، بينما تمنع
 /// الشاشات من إنشاء حوارات بألوان ومسافات وأشكال مختلفة.

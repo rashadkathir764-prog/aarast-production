@@ -23,8 +23,8 @@ class PlanAssistantApi {
       'plan-assistant-status:$weddingPlanId';
 
   static const _reportReachesTeam =
-      'البلاغ يصل إلى فريق اعّرست، فيحتاج اتصالًا.';
-  static const _consentIsKept = 'الموافقة تُحفظ عند اعّرست، فتحتاج اتصالًا.';
+      'البلاغ يصل إلى فريق أعرست، فيحتاج اتصالًا.';
+  static const _consentIsKept = 'الموافقة تُحفظ عند أعرست، فتحتاج اتصالًا.';
 
   static String _consentPath(String weddingPlanId) =>
       '/api/v1/wedding-plans/$weddingPlanId/assistant/consent';

@@ -1218,8 +1218,8 @@ class ApiException implements Exception {
         'لا دعوة سارية لهذا الرقم. تحقّقي من الرقم، أو اطلبي دعوة جديدة.',
       ),
       'INVITE_ACCOUNT_SETUP_REQUIRED' => ReaderVoice.say(
-        'هذه أول مرة تدخل اعّرست: اكتب اسمك، والرمز نفسه ينشئ حسابك.',
-        'هذه أول مرة تدخلين اعّرست: اكتبي اسمك، والرمز نفسه ينشئ حسابك.',
+        'هذه أول مرة تدخل أعرست: اكتب اسمك، والرمز نفسه ينشئ حسابك.',
+        'هذه أول مرة تدخلين أعرست: اكتبي اسمك، والرمز نفسه ينشئ حسابك.',
       ),
       'ADMIN_APP_PASSWORD_REQUIRED' => adminAppPasswordRequiredMessage,
       // J2-11: sharing refusals, each said as what happened.
@@ -1269,4 +1269,4 @@ class ApiException implements Exception {
 /// by number and code (its app account needs a password, which no screen
 /// takes), so a sign-up or an invite stops here and says what is left.
 const adminAppPasswordRequiredMessage =
-    'هذا الرقم لحساب إدارة في اعّرست، ولا يُنشأ له حساب في التطبيق من هنا. الحل رقم آخر، أو التواصل مع الدعم.';
+    'هذا الرقم لحساب إدارة في أعرست، ولا يُنشأ له حساب في التطبيق من هنا. الحل رقم آخر، أو التواصل مع الدعم.';

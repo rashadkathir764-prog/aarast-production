@@ -1197,7 +1197,7 @@ void main() {
 
     // p02: «لو هذا أول دخول» was put to everyone; the name waits for the
     // server's word that this number is new.
-    expect(find.text('لو هذا أول دخول في اعّرست'), findsNothing);
+    expect(find.text('لو هذا أول دخول في أعرست'), findsNothing);
     expect(
       find.byKey(const ValueKey('invite-account-name-field')),
       findsNothing,
@@ -1214,7 +1214,7 @@ void main() {
       find.byKey(const ValueKey('invite-account-name-field')),
       findsOneWidget,
     );
-    expect(find.text('الاسم مطلوب لأول دخول في اعّرست'), findsOneWidget);
+    expect(find.text('الاسم مطلوب لأول دخول في أعرست'), findsOneWidget);
     for (final gendered in ['اكتب', 'تدخل']) {
       expect(find.textContaining(gendered), findsNothing, reason: gendered);
     }
@@ -1244,7 +1244,7 @@ void main() {
     // same page as the number, and nothing asks for a password.
     expect(harness.repository.inviteRequestCalls, 1);
     expect(find.byKey(const Key('invite-otp-field')), findsNothing);
-    expect(find.text('الاسم مطلوب لأول دخول في اعّرست'), findsOneWidget);
+    expect(find.text('الاسم مطلوب لأول دخول في أعرست'), findsOneWidget);
     expect(find.text('التالي'), findsOneWidget);
     expect(find.textContaining('كلمة المرور'), findsNothing);
 

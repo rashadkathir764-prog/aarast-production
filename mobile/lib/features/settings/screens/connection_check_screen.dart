@@ -61,13 +61,13 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
       'تقرير فحص الاتصال · ${_time(appNow())}',
       BuildInfo.label,
       'البيئة: ${BuildInfo.environment}',
-      'عنوان اعّرست: ${_serverHost()}',
+      'عنوان أعرست: ${_serverHost()}',
     ];
     if (_probed) {
       final failure = _probeFailure;
       lines.add(
         failure == null
-            ? 'الفحص: اعّرست رد ✓'
+            ? 'الفحص: أعرست رد ✓'
             : 'الفحص: ${reachabilityCauseLabel(failure.cause)} (${failure.cause.name}) ${failure.detail ?? ''}'
                   .trim(),
       );
@@ -80,7 +80,7 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
       );
     }
     final reached = reachability?.lastReachedAt;
-    if (reached != null) lines.add('آخر رد من اعّرست: ${_time(reached)}');
+    if (reached != null) lines.add('آخر رد من أعرست: ${_time(reached)}');
     for (final event in _recentFailures(context)) {
       final a = event.attributes;
       lines.add(
@@ -125,12 +125,12 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
               children: [
                 _line(LucideIcons.package, BuildInfo.label),
                 const SizedBox(height: AarastV3Space.x1),
-                _line(LucideIcons.server, 'عنوان اعّرست: ${_serverHost()}'),
+                _line(LucideIcons.server, 'عنوان أعرست: ${_serverHost()}'),
                 if (reached != null) ...[
                   const SizedBox(height: AarastV3Space.x1),
                   _line(
                     LucideIcons.checkCircle2,
-                    'آخر رد من اعّرست: ${_time(reached)}',
+                    'آخر رد من أعرست: ${_time(reached)}',
                     color: AarastV3Color.mint,
                   ),
                 ],
@@ -164,7 +164,7 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
             JourneyNote(
               key: const ValueKey('connection-probe-result'),
               text: _probeFailure == null
-                  ? 'اعّرست ردّ الآن (${_time(_probedAt!)}). إن بقيت لافتة «بلا اتصال»، فإغلاق التطبيق وفتحه يزيلها.'
+                  ? 'أعرست ردّ الآن (${_time(_probedAt!)}). إن بقيت لافتة «بلا اتصال»، فإغلاق التطبيق وفتحه يزيلها.'
                   : '${reachabilityCauseLabel(_probeFailure!.cause)}. ${reachabilityCauseAdvice(_probeFailure!.cause)}',
               icon: _probeFailure == null
                   ? LucideIcons.checkCircle2

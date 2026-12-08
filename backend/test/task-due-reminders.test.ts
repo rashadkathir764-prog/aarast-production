@@ -57,7 +57,7 @@ test("the phone text says the real distance: بعد أسبوع, غدًا, الي
   for (const [daysUntil, words] of expected) {
     const copy = pushNotificationCopy(NotificationType.TASK_DUE_SOON, { daysUntil });
     assert.match(copy.body, new RegExp(words, "u"), String(daysUntil));
-    assert.match(copy.body, /في اعّرست/u);
+    assert.match(copy.body, /في أعرست/u);
     // B5: no title of the task, no imperative in either gender.
     assert.equal(copy.body.includes("القاعة"), false);
   }

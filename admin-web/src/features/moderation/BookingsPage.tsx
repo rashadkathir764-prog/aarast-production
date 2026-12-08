@@ -1,7 +1,7 @@
 // a12 «الحجوزات», read only (B-40). The drawn «الخلافات» card and its
 // actions are the «ما صار» reports of B-22, which are not built, so the page
 // lists the bookings with their filters and opens one: the day, the two
-// sides, who ended it and why. No amount, offer or payment is shown: اعّرست
+// sides, who ended it and why. No amount, offer or payment is shown: أعرست
 // keeps no money, and the customer's money is his.
 import { useCallback, useEffect, useState } from 'react';
 import { getBooking, getBookings, type AdminBooking } from './api';
@@ -148,7 +148,7 @@ export function BookingsPage() {
     <section>
       <DeskHeader
         title="الحجوزات"
-        sub="اعّرست لا يمسك أموالًا: نرى الحجز ومن أنهاه ولماذا، دون مبالغ"
+        sub="أعرست لا يمسك أموالًا: نرى الحجز ومن أنهاه ولماذا، دون مبالغ"
         actions={
           filtered ? (
             <DeskButton tone="soft" onClick={() => filter(NO_FILTERS)}>

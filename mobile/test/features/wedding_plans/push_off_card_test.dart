@@ -88,7 +88,7 @@ void main() {
     expect(find.byKey(const ValueKey('push-off-card')), findsOneWidget);
     expect(find.text('إشعارات الجوال لا تعمل هنا'), findsOneWidget);
     expect(find.textContaining('جوالك لا يدعم إشعارات الجوال'), findsOneWidget);
-    expect(find.textContaining('داخل اعّرست'), findsOneWidget);
+    expect(find.textContaining('داخل أعرست'), findsOneWidget);
     expect(find.byKey(const ValueKey('push-off-open')), findsNothing);
     expect(find.text('الإشعارات مغلقة'), findsNothing);
     // «لاحقًا» puts it away like the other card.

@@ -127,7 +127,7 @@ async function summaryOf(fixture: Fixture) {
             },
           ];
         }
-        // The band was agreed with a party outside اعّرست.
+        // The band was agreed with a party outside أعرست.
         if ('partyName' in where) {
           return [{ budgetCategoryId: 'item-band', partyName: 'فرقة الأفراح' }];
         }

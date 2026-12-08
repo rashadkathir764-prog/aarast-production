@@ -130,13 +130,13 @@ ReachabilityCause? _classifyError(Object? error) {
 String reachabilityCauseLabel(ReachabilityCause cause) => switch (cause) {
   ReachabilityCause.noNetwork => 'لا اتصال في الجوال الآن',
   // Q-32, critique ع3: the app's name, never «الخادم».
-  ReachabilityCause.dns => 'لم نجد عنوان اعّرست على هذه الشبكة',
+  ReachabilityCause.dns => 'لم نجد عنوان أعرست على هذه الشبكة',
   ReachabilityCause.tls => 'لم يكتمل الاتصال الآمن',
-  ReachabilityCause.refused => 'اعّرست لا يرد الآن',
+  ReachabilityCause.refused => 'أعرست لا يرد الآن',
   ReachabilityCause.timeout => 'تأخر الرد',
   ReachabilityCause.interrupted => 'انقطع الاتصال قبل أن يكتمل',
   ReachabilityCause.serverError => 'الخلل من عندنا',
-  ReachabilityCause.unknown => 'لم نتمكن من الوصول إلى اعّرست',
+  ReachabilityCause.unknown => 'لم نتمكن من الوصول إلى أعرست',
 };
 
 /// What to do about it.

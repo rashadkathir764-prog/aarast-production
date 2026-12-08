@@ -13,7 +13,7 @@ import '../../auth/auth_api.dart' show AuthController, AuthStatus;
 
 /// The message the participant sends the groom or the bride to be added.
 const fromFamilyAskMessage =
-    'مرحبًا، أريد المساعدة في ترتيب العرس. هل تضيفونني في اعّرست من «المشاركين» وترسلون لي رابط الدعوة؟';
+    'مرحبًا، أريد المساعدة في ترتيب العرس. هل تضيفونني في أعرست من «المشاركين» وترسلون لي رابط الدعوة؟';
 
 /// The private token inside an invite link, or the token itself when only it
 /// was pasted; null when the text holds no invite.

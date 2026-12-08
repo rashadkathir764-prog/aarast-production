@@ -1175,7 +1175,7 @@ test("a crawler gets this invitation's head; an unknown, replaced or archived li
   assert.equal(preview.title, "يتشرف أبو أحمد بدعوتكم لحضور عرس أحمد");
   assert.equal(preview.url, `https://3.121.198.183/rsvp/${token}`);
   // RA-OP-29 (Q-44): the message keeps the preview after the link is
-  // archived, so it holds the names and اعّرست's mark and nothing else: not
+  // archived, so it holds the names and أعرست's mark and nothing else: not
   // the card's photo, not the day, not the place.
   assert.equal(preview.description, "ننتظر تأكيد حضورك من الرابط.");
   assert.doesNotMatch(preview.description, /18\/2\/2027|قاعة سبأ/);

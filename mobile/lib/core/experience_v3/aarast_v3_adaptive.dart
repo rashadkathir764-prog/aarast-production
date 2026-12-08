@@ -82,7 +82,7 @@ const _protectedStates = {
 abstract final class AarastV3ScreenCatalog {
   static const startup = AarastV3ScreenContract(
     id: 'startup',
-    location: 'فتح اعّرست',
+    location: 'فتح أعرست',
     purpose: 'نعيد الدخول والمكان الذي كنت فيه بأمان',
     archetype: AarastV3ScreenArchetype.utility,
     states: _protectedStates,
@@ -342,7 +342,7 @@ abstract final class AarastV3ScreenCatalog {
 
   static const unmapped = AarastV3ScreenContract(
     id: 'unmapped',
-    location: 'اعّرست',
+    location: 'أعرست',
     purpose: 'مكان بلا تصنيف، يحتاج إلى مراجعة قبل الإطلاق',
     archetype: AarastV3ScreenArchetype.utility,
     states: _protectedStates,

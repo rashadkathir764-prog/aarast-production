@@ -133,7 +133,7 @@ class _AarastAppState extends State<AarastApp> {
     return AarastSystemUiScope(
       child: AarastBuildErrorBoundary(
         child: MaterialApp.router(
-          title: 'اعّرست',
+          title: 'أعرست',
           debugShowCheckedModeBanner: false,
           locale: const Locale('ar'),
           supportedLocales: const [Locale('ar')],

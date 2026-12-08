@@ -88,7 +88,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.textContaining('لحساب إدارة في اعّرست'), findsOneWidget);
+      expect(find.textContaining('لحساب إدارة في أعرست'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('otp-admin-change-number')),
         findsOneWidget,
@@ -329,7 +329,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(
-      find.textContaining('ليس لهذا الرقم حساب في اعّرست'),
+      find.textContaining('ليس لهذا الرقم حساب في أعرست'),
       findsOneWidget,
     );
     expect(find.text('ابدأ من هنا'), findsOneWidget);

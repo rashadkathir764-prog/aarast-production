@@ -27,7 +27,7 @@ const config = {
   apiKey: 'a-secure-openwa-api-key-for-tests-only',
   timeoutMs: 2_000,
 };
-const input = { phone: '+967777123456', text: 'رمز اعّرست: 654321' };
+const input = { phone: '+967777123456', text: 'رمز أعرست: 654321' };
 
 /** What undici throws when the request never reached a listening socket. */
 function fetchFailed(cause: unknown): typeof fetch {

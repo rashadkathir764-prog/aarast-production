@@ -200,7 +200,7 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
               JourneyStartWay(
                 key: const ValueKey('providers-first-outside'),
                 icon: LucideIcons.checkCircle2,
-                title: context.say('حجزت خارج اعّرست', 'حجزتِ خارج اعّرست'),
+                title: context.say('حجزت خارج أعرست', 'حجزتِ خارج أعرست'),
                 subtitle: context.say(
                   'سجّله هنا ليدخل خطتك',
                   'سجّليه هنا ليدخل خطتك',

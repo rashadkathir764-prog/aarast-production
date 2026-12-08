@@ -96,7 +96,7 @@ class _AddProviderPackageScreenState extends State<AddProviderPackageScreen> {
                     icon: LucideIcons.fileClock,
                     title: 'تُضاف الباقات بعد الموافقة',
                     message:
-                        'فريق اعّرست يراجع ملفك أولًا، وبعد الموافقة تضيف باقاتك من هنا.',
+                        'فريق أعرست يراجع ملفك أولًا، وبعد الموافقة تضيف باقاتك من هنا.',
                     action: FilledButton.icon(
                       onPressed: () => context.go(AppRouter.providerDashboard),
                       icon: const Icon(LucideIcons.layoutDashboard),

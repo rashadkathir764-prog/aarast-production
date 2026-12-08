@@ -317,7 +317,7 @@ class DashboardSummary {
   final bool venueSecured;
 
   /// D60, «محجوز»: the plan's booked services by the server's one rule (a
-  /// confirmed booking, or a cost with someone outside اعّرست). The home
+  /// confirmed booking, or a cost with someone outside أعرست). The home
   /// tile and the providers board both read it.
   final DashboardBookedServices bookedServices;
 

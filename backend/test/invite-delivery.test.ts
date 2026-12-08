@@ -290,7 +290,7 @@ test("invite delivery delegates the exact phone and message to the Identity port
       phone: "+967777123456",
       text: [
         "السلام عليكم 👋",
-        "وصلتك دعوة من رشاد للمشاركة في عرس سارة على اعّرست.",
+        "وصلتك دعوة من رشاد للمشاركة في عرس سارة على أعرست.",
         "الدعوة تُفتح من الرابط، بعد أن نتأكد من رقم جوالك:",
         `https://aarast.shadowgardn.com/invites/${TEST_INVITE_TOKEN}`,
         "الرابط خاص بجوالك فقط.",
@@ -327,11 +327,11 @@ test("invite message is private, in one neutral Yemeni voice, and rejects an uns
   const message = buildInvitationMessage(token, TEST_SENDER);
   assert.match(message, /من رقم جوالك/);
   assert.doesNotMatch(message, /\+967|777123456/);
-  // The brand is «اعّرست», never «أعرست»; no formal Arabic («لديك»,
+  // The brand is «أعرست» (D196); no formal Arabic («لديك»,
   // «تحقق»), and no word that speaks to a man or a woman only (the one
   // invited may be either, and has no account to say which).
-  assert.match(message, /اعّرست/);
-  assert.doesNotMatch(message, /أعرست|لديك|تحقق|هاتف|لا تشاركه|افتح|افتحي/);
+  assert.match(message, /أعرست/);
+  assert.doesNotMatch(message, /لديك|تحقق|هاتف|لا تشاركه|افتح|افتحي/);
   assert.throws(
     () =>
       buildInvitationMessage(token, TEST_SENDER, {
@@ -348,7 +348,7 @@ test("the invite names only a clean first name and plan title, never a link some
     planTitle: "اضغط www.evil.example الآن",
   });
   assert.doesNotMatch(spoofed, /evil/);
-  assert.match(spoofed, /للمشاركة في عرس على اعّرست/);
+  assert.match(spoofed, /للمشاركة في عرس على أعرست/);
   const longTitle = buildInvitationMessage(token, {
     inviterName: "  رشاد   الأهدل ",
     planTitle: `عرس ${"س".repeat(200)}`,

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>اعّرست</string>
+	<string>أعرست</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>اعّرست</string>
+	<string>أعرست</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -27,13 +27,13 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>يحتاج اعّرست إلى الكاميرا لتحديث صورة حسابك عند اختيار التقاط صورة جديدة.</string>
+	<string>يحتاج أعرست إلى الكاميرا لتحديث صورة حسابك عند اختيار التقاط صورة جديدة.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>يستخدم اعّرست جهات الاتصال فقط عندما تختار إضافة ضيف أو مشارك منها، ولا يرفع دفتر العناوين كاملًا.</string>
+	<string>يستخدم أعرست جهات الاتصال فقط عندما تختار إضافة ضيف أو مشارك منها، ولا يرفع دفتر العناوين كاملًا.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>يحتاج اعّرست إلى معرض الصور لاختيار صورة حسابك.</string>
+	<string>يحتاج أعرست إلى معرض الصور لاختيار صورة حسابك.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>قد يحتاج اعّرست إلى حفظ الصور التي تختارها أو تلتقطها لحسابك.</string>
+	<string>قد يحتاج أعرست إلى حفظ الصور التي تختارها أو تلتقطها لحسابك.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

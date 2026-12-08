@@ -12,7 +12,7 @@ export interface PushCopy {
   body: string;
 }
 
-const inApp = 'والتفاصيل في اعّرست.';
+const inApp = 'والتفاصيل في أعرست.';
 
 export const PUSH_COPY = {
   taskAssigned: { title: 'مهمة جديدة', body: `أُسندت إليك مهمة جديدة، ${inApp}` },
@@ -25,14 +25,14 @@ export const PUSH_COPY = {
         : `موعد إحدى مهامك ${when}، ${inApp}`,
   }),
   taskOverdue: { title: 'مهمة متأخرة', body: `فات موعد إحدى مهامك، ${inApp}` },
-  chatMessage: { title: 'رسالة جديدة', body: 'وصلتك رسالة في اعّرست.' },
-  weddingDay: { title: 'اليوم عرسك', body: 'ألف مبروك، وبرنامج اليوم في اعّرست.' },
-  weddingNear: { title: 'عرسك يقترب', body: 'ما بقي قبله تجده في اعّرست.' },
+  chatMessage: { title: 'رسالة جديدة', body: 'وصلتك رسالة في أعرست.' },
+  weddingDay: { title: 'اليوم عرسك', body: 'ألف مبروك، وبرنامج اليوم في أعرست.' },
+  weddingNear: { title: 'عرسك يقترب', body: 'ما بقي قبله تجده في أعرست.' },
   offerReceived: { title: 'وصلك عرض', body: `وصلك عرض سعر جديد، ${inApp}` },
-  offerRevised: { title: 'عُدّل عرض', body: 'وصلت نسخة جديدة من عرض، وما تغيّر فيها في اعّرست.' },
+  offerRevised: { title: 'عُدّل عرض', body: 'وصلت نسخة جديدة من عرض، وما تغيّر فيها في أعرست.' },
   requestExpiringForProvider: {
     title: 'طلب ينتهي غدًا',
-    body: 'طلب لم يُرد عليه بعد ينتهي غدًا، والرد عليه في اعّرست.',
+    body: 'طلب لم يُرد عليه بعد ينتهي غدًا، والرد عليه في أعرست.',
   },
   bookingRequested: { title: 'طلب حجز جديد', body: `وصلك طلب حجز، ${inApp}` },
   paymentDueSoon: { title: 'دفعة يقترب موعدها', body: `اقترب موعد إحدى الدفعات، ${inApp}` },
@@ -48,10 +48,10 @@ export const PUSH_COPY = {
   bookingUpdated: { title: 'جديد على حجز', body: `تغيّر شيء في أحد الحجوزات، ${inApp}` },
   requestForProvider: {
     title: 'وصلك طلب جديد',
-    body: 'يمكن الرد عليه بعرض أو الاعتذار عنه في اعّرست.',
+    body: 'يمكن الرد عليه بعرض أو الاعتذار عنه في أعرست.',
   },
-  offerAcceptedForProvider: { title: 'قُبل عرضك', body: 'التفاصيل في اعّرست.' },
-  offerDeclinedForProvider: { title: 'لم يُقبل عرضك', body: 'التفاصيل في اعّرست.' },
+  offerAcceptedForProvider: { title: 'قُبل عرضك', body: 'التفاصيل في أعرست.' },
+  offerDeclinedForProvider: { title: 'لم يُقبل عرضك', body: 'التفاصيل في أعرست.' },
   offerWithdrawn: { title: 'سُحب عرض', body: `سحب أحد المزوّدين عرضه، ${inApp}` },
   requestExpired: {
     title: 'انتهى طلب دون رد',
@@ -72,18 +72,18 @@ export const PUSH_COPY = {
     title: 'اعتُمد ملفك',
     body: `صار ملفك ظاهرًا للعرسان، ${inApp}`,
   },
-  providerRejected: { title: 'لم يُعتمد ملفك', body: 'التفاصيل في اعّرست.' },
+  providerRejected: { title: 'لم يُعتمد ملفك', body: 'التفاصيل في أعرست.' },
   providerNeedsChanges: {
     title: 'ملاحظة على ملفك',
-    body: 'يحتاج ملفك تعديلًا، والملاحظة في اعّرست.',
+    body: 'يحتاج ملفك تعديلًا، والملاحظة في أعرست.',
   },
   providerSuspended: {
     title: 'أُوقف ملفك',
     body: `ملفك لا يظهر للعرسان الآن، ${inApp}`,
   },
-  claimRefused: { title: 'لم يُقبل استلام الملف', body: 'السبب في اعّرست.' },
-  claimAccepted: { title: 'قُبل استلامك للملف', body: 'صار الملف لك، ويمكن إكماله في اعّرست.' },
-  portfolioPhotoRefused: { title: 'لم تُقبل صورة من معرضك', body: 'السبب في اعّرست.' },
-  portfolioPhotoAccepted: { title: 'قُبلت صورة من معرضك', body: 'التفاصيل في اعّرست.' },
-  reportClosed: { title: 'رُوجع بلاغك', body: 'ما تم فيه تجده في اعّرست.' },
+  claimRefused: { title: 'لم يُقبل استلام الملف', body: 'السبب في أعرست.' },
+  claimAccepted: { title: 'قُبل استلامك للملف', body: 'صار الملف لك، ويمكن إكماله في أعرست.' },
+  portfolioPhotoRefused: { title: 'لم تُقبل صورة من معرضك', body: 'السبب في أعرست.' },
+  portfolioPhotoAccepted: { title: 'قُبلت صورة من معرضك', body: 'التفاصيل في أعرست.' },
+  reportClosed: { title: 'رُوجع بلاغك', body: 'ما تم فيه تجده في أعرست.' },
 } as const;

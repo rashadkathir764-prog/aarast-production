@@ -583,7 +583,7 @@ void main() {
     );
     expect(find.text('قاعات لعرسك'), findsOneWidget);
     expect(find.text('ضمن بندك في صنعاء'), findsOneWidget);
-    expect(find.text('حجزت خارج اعّرست'), findsOneWidget);
+    expect(find.text('حجزت خارج أعرست'), findsOneWidget);
     // 2026-11-26: «استكشف» is «الدليل».
     expect(find.text('تصفّح الدليل'), findsOneWidget);
     // Nothing knows which halls are free on a day, and an empty board or
@@ -728,7 +728,7 @@ void main() {
   });
 
   // RA-MO-19: a plan without an account opens «طلباتي» on x22 at once, and
-  // x22 read money that nothing had loaded there: «حجزت برا اعّرست» (it
+  // x22 read money that nothing had loaded there: «حجزت برا أعرست» (it
   // needs the money rights) and «على قد بندك» were left out without a word.
   testWidgets('x22 without an account reads the plan money first', (
     tester,
@@ -755,11 +755,11 @@ void main() {
 
     expect(finance.loads, [_phonePlanId]);
     expect(find.text('نبدأ بالقاعة'), findsOneWidget);
-    expect(find.text('حجزت خارج اعّرست'), findsOneWidget);
+    expect(find.text('حجزت خارج أعرست'), findsOneWidget);
     expect(find.textContaining('ضمن بندك'), findsOneWidget);
   });
 
-  testWidgets('x22 «حجزت برا اعّرست» opens the agreement on someone outside', (
+  testWidgets('x22 «حجزت برا أعرست» opens the agreement on someone outside', (
     tester,
   ) async {
     await _pump(
@@ -769,7 +769,7 @@ void main() {
       finance: _LoadedFinance(),
     );
 
-    await tester.tap(find.text('حجزت خارج اعّرست'));
+    await tester.tap(find.text('حجزت خارج أعرست'));
     await tester.pumpAndSettle();
     expect(find.text('cost outside true'), findsOneWidget);
   });
@@ -824,7 +824,7 @@ void main() {
     );
 
     expect(find.text('نبدأ بالقاعة'), findsNothing);
-    expect(find.text('قاعة سبأ · خارج اعّرست'), findsOneWidget);
+    expect(find.text('قاعة سبأ · خارج أعرست'), findsOneWidget);
   });
 
   testWidgets('the mahr agreed with the bride\'s family is no service row', (
@@ -861,7 +861,7 @@ void main() {
 
     await _pump(tester, _FakeMarketplaceProvider(), finance: finance);
 
-    expect(find.text('أهل العروسة · خارج اعّرست'), findsNothing);
+    expect(find.text('أهل العروسة · خارج أعرست'), findsNothing);
     expect(find.text('المهر'), findsNothing);
   });
 

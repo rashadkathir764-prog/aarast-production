@@ -951,6 +951,6 @@ test('the assistant\'s answer never says «أقساط» or «قسط»', () => {
   );
   assert.equal(withoutBannedWords('للأقساط موعد، وأقساطك ثلاثة.'), 'للدفعات موعد، ودفعاتك ثلاثة.');
   // Words of the root that are not the banned word keep their meaning.
-  assert.equal(withoutBannedWords('اعّرست لا يقدم التقسيط.'), 'اعّرست لا يقدم التقسيط.');
+  assert.equal(withoutBannedWords('أعرست لا يقدم التقسيط.'), 'أعرست لا يقدم التقسيط.');
   assert.equal(withoutBannedWords('خطة عرس بلا مشاكل'), 'خطة عرس بلا مشاكل');
 });

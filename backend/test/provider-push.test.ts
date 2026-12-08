@@ -186,37 +186,37 @@ test("Q-60: the lock screen says which decision came, never the name, the reason
       NotificationType.PROVIDER_NEEDS_CHANGES,
       { providerStatus: "NEEDS_CHANGES", reviewNote: "غيّر الاسم يا خالد" },
       "ملاحظة على ملفك",
-      "يحتاج ملفك تعديلًا، والملاحظة في اعّرست.",
+      "يحتاج ملفك تعديلًا، والملاحظة في أعرست.",
     ],
     [
       NotificationType.PROVIDER_SUSPENDED,
       { providerStatus: "SUSPENDED", reviewNote: "بلاغات من 3 عرسان" },
       "أُوقف ملفك",
-      "ملفك لا يظهر للعرسان الآن، والتفاصيل في اعّرست.",
+      "ملفك لا يظهر للعرسان الآن، والتفاصيل في أعرست.",
     ],
     [
       NotificationType.PROVIDER_CLAIM_DECIDED,
       { claimStatus: "APPROVED" },
       "قُبل استلامك للملف",
-      "صار الملف لك، ويمكن إكماله في اعّرست.",
+      "صار الملف لك، ويمكن إكماله في أعرست.",
     ],
     [
       NotificationType.PROVIDER_CLAIM_DECIDED,
       { claimStatus: "REJECTED" },
       "لم يُقبل استلام الملف",
-      "السبب في اعّرست.",
+      "السبب في أعرست.",
     ],
     [
       NotificationType.PORTFOLIO_REVIEWED,
       { decision: "APPROVED" },
       "قُبلت صورة من معرضك",
-      "التفاصيل في اعّرست.",
+      "التفاصيل في أعرست.",
     ],
     [
       NotificationType.PORTFOLIO_REVIEWED,
       { decision: "REJECTED" },
       "لم تُقبل صورة من معرضك",
-      "السبب في اعّرست.",
+      "السبب في أعرست.",
     ],
   ];
   for (const [type, data, title, body] of cases) {
@@ -252,7 +252,7 @@ test("the provider's lock screen says what happened with no name, amount or cust
   for (const [type, data, title] of cases) {
     const copy = pushNotificationCopy(type, data);
     assert.equal(copy.title, title, type);
-    assert.match(copy.body, /في اعّرست/u, type);
+    assert.match(copy.body, /في أعرست/u, type);
     for (const words of [copy.title, copy.body]) {
       assert.doesNotMatch(words, /\d|خالد|سبأ/u, type);
     }

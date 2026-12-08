@@ -441,7 +441,7 @@ async function main(): Promise<void> {
     where: { userId: ownerB.id, entityId: short.id, title: "أوقفنا ظهورك المميز" },
   });
   // The note is added to the standard sentence, never instead of it.
-  assert.equal(stopNotice?.body, "من اليوم يظهر ملفك ظهورًا عاديًا. إن كان عندك سؤال فتواصل مع فريق اعّرست.\nملاحظة الفريق: طلب يوقفها");
+  assert.equal(stopNotice?.body, "من اليوم يظهر ملفك ظهورًا عاديًا. إن كان عندك سؤال فتواصل مع فريق أعرست.\nملاحظة الفريق: طلب يوقفها");
   const afterStop = expect(await list(), 200, "the list after stopping");
   // Only A's placement (booked, now started) still runs.
   assert.deepEqual(

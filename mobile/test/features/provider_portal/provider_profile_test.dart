@@ -649,7 +649,7 @@ void main() {
         ),
       );
       // RA-MO-303 (2026-11-13): the reviewer may be a bride.
-      expect(find.text('من عملاء اعّرست'), findsOneWidget);
+      expect(find.text('من عملاء أعرست'), findsOneWidget);
       expect(find.bySemanticsLabel('5 من 5'), findsOneWidget);
       expect(find.textContaining('«'), findsNothing);
     });
@@ -942,7 +942,7 @@ void main() {
       await tester.tap(find.byKey(const Key('provider-share-whatsapp')));
       await tester.pumpAndSettle();
       expect(sent.single, contains('استوديو ضوء صنعاء · تصوير · صنعاء'));
-      expect(sent.single, contains('موثّق في اعّرست'));
+      expect(sent.single, contains('موثّق في أعرست'));
       expect(sent.single, contains('ابحث باسم «استوديو ضوء صنعاء»'));
     });
 

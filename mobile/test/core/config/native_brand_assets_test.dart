@@ -73,7 +73,7 @@ void main() {
     ).readAsStringSync();
 
     expect(manifest, contains('android:roundIcon="@mipmap/ic_launcher_round"'));
-    // The launch is the name «اعّرست» on the opening's night (D123), the
+    // The launch is the name «أعرست» on the opening's night (D123), the
     // same on Android 12+ (light and dark) and before it.
     expect(launchBackground, contains('@drawable/splash_wordmark'));
     expect(android12Style, contains('@drawable/splash_wordmark'));
@@ -87,7 +87,7 @@ void main() {
       contains('android:windowSplashScreenBackground'),
     );
     // The launch is the opening's night, the page after it carries on from
-    // it (D0 amended 2026-11-23, D122); the name «اعّرست» is on it (D123).
+    // it (D0 amended 2026-11-23, D122); the name «أعرست» is on it (D123).
     // Changed on purpose (D180): the burgundy night #2B0A12, not the teal.
     expect(colors, contains('<color name="splash_color">#2B0A12</color>'));
     expect(storyboard, contains('image="LaunchImage"'));
@@ -137,7 +137,7 @@ void main() {
       expect(activity, matches(RegExp('"$id",\\s*"$name"')), reason: id);
     }
     // The one old channel is carried over (the person's own importance) and
-    // then removed, so «رسائل ومهام اعّرست» does not stay in the settings.
+    // then removed, so «رسائل ومهام أعرست» does not stay in the settings.
     expect(activity, contains('deleteNotificationChannel(oldChannelId)'));
     expect(activity, contains('getNotificationChannel(oldChannelId)'));
     expect(notificationIcon, contains('M12,2.4L14.15,9.85'));

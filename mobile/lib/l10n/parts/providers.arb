@@ -173,7 +173,7 @@
   "@providersSortHow": {
     "description": "Link in the sort sheet that opens, in place, how each order works."
   },
-  "providersSortHowBest1": "الموثّقون أولًا: راجع فريق اعّرست وثائقهم.",
+  "providersSortHowBest1": "الموثّقون أولًا: راجع فريق أعرست وثائقهم.",
   "@providersSortHowBest1": {
     "description": "First step of «الأنسب» in «كيف نرتّب؟»."
   },
@@ -215,7 +215,7 @@
       }
     }
   },
-  "providersFilterHideBusyHelp": "{wedding, select, own{نخفي من أغلق يوم عرسك أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.} other{نخفي من أغلق يوم العرس أو امتلأ بحجوزات اعّرست. ومن يبقى قد يكون محجوزًا خارج اعّرست.}}",
+  "providersFilterHideBusyHelp": "{wedding, select, own{نخفي من أغلق يوم عرسك أو امتلأ بحجوزات أعرست. ومن يبقى قد يكون محجوزًا خارج أعرست.} other{نخفي من أغلق يوم العرس أو امتلأ بحجوزات أعرست. ومن يبقى قد يكون محجوزًا خارج أعرست.}}",
   "@providersFilterHideBusyHelp": {
     "description": "Line under the hide-busy switch: what it hides, and that the rest are not known to be free.",
     "placeholders": {
@@ -365,7 +365,7 @@
       }
     }
   },
-  "providersDayFullReason": "{wedding, select, own{امتلأ يوم عرسك بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.} other{امتلأ يوم العرس بحجوزاته في اعّرست، فلا يستقبل طلبًا لهذا اليوم.}}",
+  "providersDayFullReason": "{wedding, select, own{امتلأ يوم عرسك بحجوزاته في أعرست، فلا يستقبل طلبًا لهذا اليوم.} other{امتلأ يوم العرس بحجوزاته في أعرست، فلا يستقبل طلبًا لهذا اليوم.}}",
   "@providersDayFullReason": {
     "description": "Over the disabled «اطلب عرض سعر» when Aarast's bookings filled his day.",
     "placeholders": {
@@ -393,7 +393,7 @@
   "@providersFeatured": {
     "description": "The badge at the start of a card's picture: a paid placement (B-43). Renaming it «إعلان» waits for the owner."
   },
-  "providersFeaturedWhy": "دفع هذا المزوّد ليظهر أولًا. ليس ترشيحًا من اعّرست.",
+  "providersFeaturedWhy": "دفع هذا المزوّد ليظهر أولًا. ليس ترشيحًا من أعرست.",
   "@providersFeaturedWhy": {
     "description": "The sheet a tap on «مميز» opens: what the badge means."
   },
@@ -513,7 +513,7 @@
   "@providersEmptyDirectoryTitle": {
     "description": "The directory with no filter has nobody."
   },
-  "providersEmptyDirectoryBody": "يظهر المزوّدون هنا بعد أن يسجّلوا ويعتمدهم فريق اعّرست.",
+  "providersEmptyDirectoryBody": "يظهر المزوّدون هنا بعد أن يسجّلوا ويعتمدهم فريق أعرست.",
   "@providersEmptyDirectoryBody": {
     "description": "Line under providersEmptyDirectoryTitle."
   },
@@ -799,7 +799,7 @@
   "@providersReviewsMore": {
     "description": "Under the shown reviews: reads the next page of them."
   },
-  "providersReviewerFallback": "من اعّرست",
+  "providersReviewerFallback": "من أعرست",
   "@providersReviewerFallback": {
     "description": "A review's author when no name is sent."
   },

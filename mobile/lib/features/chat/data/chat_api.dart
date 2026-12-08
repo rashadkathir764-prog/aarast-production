@@ -198,7 +198,7 @@ class ChatApi {
 
   Future<void> report(String conversationId, String reason) async {
     await _writes.serverOnly(
-      reason: 'البلاغ يصل فريق اعّرست، فيحتاج اتصالًا.',
+      reason: 'البلاغ يصل فريق أعرست، فيحتاج اتصالًا.',
       method: 'POST',
       path: '/api/v1/conversations/$conversationId/report',
       body: {'reason': reason},

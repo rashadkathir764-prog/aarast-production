@@ -40,7 +40,7 @@ enum _ClosedReason { notForThisNumber, signInFirst }
 /// The message that asks the plan's owner for a new invite, when this one
 /// does not open with the proven number.
 const _askNewInviteMessage =
-    'مرحبًا، دعوة اعّرست لم تُفتح معي. هل ترسلون لي دعوة جديدة على رقمي؟';
+    'مرحبًا، دعوة أعرست لم تُفتح معي. هل ترسلون لي دعوة جديدة على رقمي؟';
 
 /// The private token a WhatsApp link carries; anything else in the route is
 /// an invite's id, from the in-app notice (`/invites/<inviteId>`).
@@ -215,7 +215,7 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
   }
 
   /// Said to whoever was invited, a man or a woman alike.
-  static const _nameRequired = 'الاسم مطلوب لأول دخول في اعّرست';
+  static const _nameRequired = 'الاسم مطلوب لأول دخول في أعرست';
 
   /// The same number however it is typed (spaces, +967).
   static bool _sameNumber(String typed, String? sent) {
@@ -631,7 +631,7 @@ class _InviteDecisionScreenState extends State<InviteDecisionScreen> {
           controller: _nameController,
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.name],
-          helper: 'أول دخول لرقمك في اعّرست',
+          helper: 'أول دخول لرقمك في أعرست',
           helperColor: AarastV3Color.textMuted,
           errorText: _nameError,
           onChanged: (_) {

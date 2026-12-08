@@ -9,7 +9,7 @@ local tests are not evidence that a production release or public domain is live.
 ## App name (max 30)
 
 ```text
-اعّرست — تخطيط عرسك
+أعرست — تخطيط عرسك
 ```
 
 ## Short description (max 80)
@@ -21,7 +21,7 @@ local tests are not evidence that a production release or public domain is live.
 ## Full description (max 4000)
 
 ```text
-اعّرست تطبيق يمني لتخطيط الأعراس بواجهة عربية واضحة. يساعدك على تنظيم المال،
+أعرست تطبيق يمني لتخطيط الأعراس بواجهة عربية واضحة. يساعدك على تنظيم المال،
 المهام، المدعوين، المشاركة، والتواصل مع مزوّدي الخدمات ضمن خطة عرس واحدة.
 
 • الميزانية والتكاليف
@@ -73,7 +73,7 @@ local tests are not evidence that a production release or public domain is live.
   come up first; that is paid placement, which Google's ads declaration
   excludes ("isn't meant to cover … paid product placement"), and the app
   labels it for the couples («مميز» → «هذا المزود دفع عشان يطلع أول. مو ترشيح
-  من اعّرست.»). The listing text says so rather than "no ads" alone.
+  من أعرست.»). The listing text says so rather than "no ads" alone.
 - **In-app purchases: none.** The placement is sold by the team directly to
   the business, outside the app. The app never invites paying for it (Play
   payments policy, section 4: an app may not lead users to a payment method

@@ -10,11 +10,11 @@ export interface RsvpPreview {
   description: string;
   /** The link itself, on the public origin. */
   url: string;
-  /** اعّرست's own mark. RA-OP-29: never the invitation card's photo. */
+  /** أعرست's own mark. RA-OP-29: never the invitation card's photo. */
   image: { url: string; type: string | null } | null;
 }
 
-/** The public site's copy of اعّرست's launcher icon (deploy/public-site). */
+/** The public site's copy of أعرست's launcher icon (deploy/public-site). */
 export const RSVP_PREVIEW_LOGO_PATH = "/rsvp-preview.png";
 
 function escapeAttribute(value: string): string {

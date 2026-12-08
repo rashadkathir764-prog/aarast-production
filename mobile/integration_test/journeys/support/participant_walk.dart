@@ -241,7 +241,7 @@ Future<void> runParticipantWalk(
       // NEW-963: the viewer's one name; NEW-967: what was booked outside
       // the app stays with the owner.
       walk.expectSee('تشاهد فقط');
-      walk.expectSee('الأسعار والعروض وما حُجز خارج اعّرست عند العريس');
+      walk.expectSee('الأسعار والعروض وما حُجز خارج أعرست عند العريس');
       walk.expectSee('قاعة سبأ', why: 'القاعة المحجوزة');
       walk.expectSee('محجوز');
     }

@@ -37,7 +37,7 @@ String bookingDayLabel(DateTime day, {bool showHijri = true}) {
 }
 
 /// f05 «نطلب الحجز؟»: the day, the place, the three steps, and that no
-/// money moves through اعّرست. Returns the day to request, or null.
+/// money moves through أعرست. Returns the day to request, or null.
 class BookingRequestSheet extends StatefulWidget {
   const BookingRequestSheet({
     required this.quote,
@@ -213,8 +213,8 @@ class _BookingRequestSheetState extends State<BookingRequestSheet> {
         JourneyNote(
           key: const ValueKey('booking-no-payment'),
           text: context.say(
-            'لا دفع داخل اعّرست. العربون تتفق عليه معهم مباشرة وتسجّله في المال.',
-            'لا دفع داخل اعّرست. العربون تتفقين عليه معهم مباشرة وتسجّلينه في المال.',
+            'لا دفع داخل أعرست. العربون تتفق عليه معهم مباشرة وتسجّله في المال.',
+            'لا دفع داخل أعرست. العربون تتفقين عليه معهم مباشرة وتسجّلينه في المال.',
           ),
           icon: LucideIcons.info,
           color: AarastV3Color.brandAccentStrong,

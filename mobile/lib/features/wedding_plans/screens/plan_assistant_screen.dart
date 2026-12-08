@@ -16,7 +16,7 @@ import '../../../core/widgets/aarast_ui.dart'
 import '../data/plan_assistant_api.dart';
 import '../models/plan_assistant.dart';
 
-/// b11 «اسأل اعّرست»: the owner or partner asks about their own plan and
+/// b11 «اسأل أعرست»: the owner or partner asks about their own plan and
 /// reads the answer under the question. w36 asks once before the first
 /// question; w37 says why no answer came (today's questions are used up,
 /// or there is no connection). Nothing is kept on the phone; the consent is
@@ -248,7 +248,7 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
     final reason = await showReportReasonSheet(
       context,
       title: 'الإبلاغ عن الإجابة',
-      note: 'فريق اعّرست يقرأ الإجابة وسببك، ويحسّن المساعد.',
+      note: 'فريق أعرست يقرأ الإجابة وسببك، ويحسّن المساعد.',
       reasons: const ['كلام مسيء', 'معلومة خاطئة أو مضرّة'],
       keyPrefix: 'assistant-report',
     );
@@ -264,7 +264,7 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
       );
       if (!mounted) return;
       setState(() => exchange.reported = true);
-      AarastToast.showSuccess(context, 'وصل بلاغك، وسيراجعه فريق اعّرست.');
+      AarastToast.showSuccess(context, 'وصل بلاغك، وسيراجعه فريق أعرست.');
     } on ApiException catch (error) {
       if (!mounted) return;
       AarastToast.showError(
@@ -316,7 +316,7 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
               padding: AarastV3Density.pageInsets,
               children: [
                 JourneySubHeader(
-                  title: context.say('اسأل اعّرست', 'اسألي اعّرست'),
+                  title: context.say('اسأل أعرست', 'اسألي أعرست'),
                   // Its halves break at the comma: «أسعارًا» fell alone.
                   subtitle: context.say(
                     'يجيبك من خطتك أنت، ولا يخترع أسعارًا',

@@ -55,7 +55,7 @@ test("RA-BE-187: the lock screen tells a money reminder with no name or amount",
   ];
   for (const [type, copy] of copies) {
     // B5: it points to the app, in neither reader's gender.
-    assert.match(copy.body, /في اعّرست/u, type);
+    assert.match(copy.body, /في أعرست/u, type);
     for (const words of [copy.title, copy.body]) {
       assert.doesNotMatch(words, /\d/u, type);
       for (const name of ["القاعة", "العم", "باقي المهر", "مهر"]) {

@@ -52,6 +52,6 @@ String taskShareText(
   }
   lines
     ..add('')
-    ..add('— من تطبيق اعّرست');
+    ..add('— من تطبيق أعرست');
   return lines.join('\n');
 }

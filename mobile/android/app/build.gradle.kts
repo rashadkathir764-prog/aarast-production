@@ -291,7 +291,7 @@ if (!androidApplicationIdPattern.matches(releaseApplicationId)) {
 val releaseAppLabel = System.getenv("AARAST_ANDROID_APP_LABEL")
     ?.trim()
     ?.takeIf(String::isNotEmpty)
-    ?: "اعّرست"
+    ?: "أعرست"
 if (releaseAppLabel.length > 40 || releaseAppLabel.any(Character::isISOControl)) {
     throw GradleException(
         "AARAST_ANDROID_APP_LABEL must be 1-40 visible characters.",

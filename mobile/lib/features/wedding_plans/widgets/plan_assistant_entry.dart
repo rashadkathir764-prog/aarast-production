@@ -11,7 +11,7 @@ import '../../../core/widgets/aarast_pressable.dart';
 import '../data/plan_assistant_api.dart';
 import '../models/plan_assistant.dart';
 
-/// The way into b11 «اسأل اعّرست» on the plan's home (V1 checklist 4.12),
+/// The way into b11 «اسأل أعرست» on the plan's home (V1 checklist 4.12),
 /// a journey row. Shown only when the assistant is set up and the reader is
 /// the plan's owner or partner; otherwise it takes no space.
 class PlanAssistantEntry extends StatefulWidget {
@@ -90,7 +90,7 @@ class _PlanAssistantEntryState extends State<PlanAssistantEntry> {
   Widget build(BuildContext context) {
     final status = _status;
     if (status == null || !status.available) return const SizedBox.shrink();
-    final label = context.say('اسأل اعّرست عن عرسك', 'اسألي اعّرست عن عرسك');
+    final label = context.say('اسأل أعرست عن عرسك', 'اسألي أعرست عن عرسك');
     void open() => context.push(AppRouter.planAssistant(widget.weddingPlanId));
     // The home's field under the greeting: it reads as a place to ask, in
     // one 48 line, and opens b11.

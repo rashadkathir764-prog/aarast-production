@@ -11,7 +11,7 @@ class AppTheme {
 
   static const textFontFamily = AarastV3Type.bodyFamily;
 
-  /// وجه اعّرست الحديث للعناوين — IBM Plex Sans Arabic.
+  /// وجه أعرست الحديث للعناوين — IBM Plex Sans Arabic.
   static const displayFontFamily = AarastV3Type.displayFamily;
 
   // Modern semantic roles for all new and migrated UI.

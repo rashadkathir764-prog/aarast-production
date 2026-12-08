@@ -275,7 +275,7 @@ void main() {
           (_) => {
             ..._dashboardSummaryJson(),
             'weddingDate': '2026-08-09T18:30:00.000Z',
-            'location': {'city': 'صنعاء', 'venue': 'قاعة اعّرست'},
+            'location': {'city': 'صنعاء', 'venue': 'قاعة أعرست'},
             'planProviders': [
               {
                 'id': 'plan-provider-1',
@@ -321,7 +321,7 @@ void main() {
 
         // D11: the stored date is read as its day in Sana'a (21:30 on the 9th).
         expect(summary.weddingDate, DateTime(2026, 8, 9));
-        expect(summary.location?['venue'], 'قاعة اعّرست');
+        expect(summary.location?['venue'], 'قاعة أعرست');
         expect(summary.planProviders.single.businessName, 'استديو النور');
         expect(summary.permissions.canManageTasks, isTrue);
         expect(offline.state.name, 'offline');

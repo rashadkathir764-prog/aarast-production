@@ -32,7 +32,7 @@ export function switchProviderStatusNotification(
         type: NotificationType.PROVIDER_NEEDS_CHANGES,
         title: 'ملفك يحتاج تعديلًا',
         body: withTeamNote(
-          `عدّل ${profile} وفق ملاحظات فريق اعّرست، ثم أرسل التعديل.`,
+          `عدّل ${profile} وفق ملاحظات فريق أعرست، ثم أرسل التعديل.`,
           reviewNote,
         ),
       };
@@ -50,7 +50,7 @@ export function switchProviderStatusNotification(
         type: NotificationType.PROVIDER_SUSPENDED,
         title: 'أوقفنا ملفك',
         body: withTeamNote(
-          `لا يظهر ${profile} للعرسان ولا يستقبل طلبات، ولا تُلغى الحجوزات المؤكدة. إن كان عندك سؤال فتواصل مع فريق اعّرست.`,
+          `لا يظهر ${profile} للعرسان ولا يستقبل طلبات، ولا تُلغى الحجوزات المؤكدة. إن كان عندك سؤال فتواصل مع فريق أعرست.`,
           reviewNote,
         ),
       };

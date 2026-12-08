@@ -13,7 +13,7 @@ import '../../../core/widgets/aarast_ui.dart';
 import '../../onboarding/onboarding_api.dart' show GuestOnboardingStorage;
 import '../providers/auth_controller.dart';
 
-/// The opening (2.01). The phone shows the name «اعّرست» on the night while
+/// The opening (2.01). The phone shows the name «أعرست» on the night while
 /// the app starts (D123); this page carries on from that same frame:
 /// - the first open on this phone is the welcome: the name glides from the
 ///   centre to its place and grows, the fireworks come in behind it and the

@@ -311,7 +311,7 @@ class FirebasePushMessagingGateway implements PushMessagingGateway {
         : message.collapseKey?.trim();
     return PushForegroundNotification(
       title: title.isEmpty ? 'إشعار جديد' : title,
-      message: body.isEmpty ? 'لديك تحديث جديد في اعّرست.' : body,
+      message: body.isEmpty ? 'لديك تحديث جديد في أعرست.' : body,
       notificationId: id == null || id.isEmpty ? null : id,
       type: message.data['type']?.toString(),
       androidChannelId: android?.channelId,

@@ -1,4 +1,4 @@
-# Aarast / اعّرست
+# Aarast / أعرست
 
 A Yemen-first wedding planning app: wedding money, tasks, guests, family sharing, and a provider marketplace. The app tracks money and never moves it.
 

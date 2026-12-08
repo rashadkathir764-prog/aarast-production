@@ -345,7 +345,7 @@ void main() {
 
     expect(find.text('وجدنا ملفًا برقمك نفسه'), findsOneWidget);
     expect(
-      find.text('فريق اعّرست أضافه من الدليل. استلمه وأكمله.'),
+      find.text('فريق أعرست أضافه من الدليل. استلمه وأكمله.'),
       findsOneWidget,
     );
     expect(find.text('الفنان علي'), findsOneWidget);

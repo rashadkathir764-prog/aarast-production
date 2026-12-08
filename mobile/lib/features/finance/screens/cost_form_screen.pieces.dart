@@ -136,7 +136,7 @@ class _PartySection extends StatelessWidget {
           runSpacing: 8,
           children: [
             // Each chip says who the agreement is with, under «مع مين؟»:
-            // «من اعّرست / برا اعّرست / بدون» named a place, not a party.
+            // «من أعرست / برا أعرست / بدون» named a place, not a party.
             for (final (value, label) in const [
               (_PartyKind.provider, 'مزوّد من التطبيق'),
               (_PartyKind.external, 'مزوّد من خارجه'),
@@ -161,7 +161,7 @@ class _PartySection extends StatelessWidget {
               soft: AarastV3Color.cobaltSoft,
               title:
                   providerName ?? context.say('اختر المزوّد', 'اختاري المزوّد'),
-              subtitle: providerName == null ? 'من دليل اعّرست' : 'من اعّرست',
+              subtitle: providerName == null ? 'من دليل أعرست' : 'من أعرست',
               trailing: Text(
                 providerName == null ? context.say('اختر', 'اختاري') : 'تغيير',
                 style: JourneyType.of(
@@ -433,7 +433,7 @@ class _ProviderPickerState extends State<_ProviderPicker> {
                 color: AarastV3Color.cobalt,
                 soft: AarastV3Color.cobaltSoft,
                 title: provider.businessName,
-                subtitle: provider.city?.nameAr ?? 'من اعّرست',
+                subtitle: provider.city?.nameAr ?? 'من أعرست',
                 onTap: () => Navigator.pop(context, provider),
               ),
           ],

@@ -200,7 +200,7 @@ test("Q-50: the notice reaches the phone on the messages channel, held through t
   assert.equal(pushNotBefore(type, aden("12:00")), null);
   assert.deepEqual(pushNotificationCopy(type), {
     title: "رُوجع بلاغك",
-    body: "ما تم فيه تجده في اعّرست.",
+    body: "ما تم فيه تجده في أعرست.",
   });
   assert.deepEqual([...NOTIFICATION_ROUTES.CONVERSATION_REPORT_CLOSED], ["/conversations/:conversationId"]);
 });

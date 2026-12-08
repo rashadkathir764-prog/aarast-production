@@ -160,6 +160,6 @@ void main() {
 
     expect(manifest, contains('android:allowBackup="false"'));
     expect(info, contains('<key>NSContactsUsageDescription</key>'));
-    expect(info, contains('<string>اعّرست</string>'));
+    expect(info, contains('<string>أعرست</string>'));
   });
 }

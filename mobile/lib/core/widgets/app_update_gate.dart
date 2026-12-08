@@ -51,7 +51,7 @@ class AppUpdateRequiredScreen extends StatelessWidget {
           ),
           const SizedBox(height: AarastV3Space.x4),
           Text(
-            context.say('حدّث اعّرست', 'حدّثي اعّرست'),
+            context.say('حدّث أعرست', 'حدّثي أعرست'),
             textAlign: TextAlign.center,
             style: JourneyType.of(
               JourneyType.pageTitle,

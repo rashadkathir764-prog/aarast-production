@@ -141,7 +141,7 @@ class _MahrMomentScreenState extends State<MahrMomentScreen> {
   }
 }
 
-/// «يوم الخطوبة» from the payment's note, else its day «15 نوفمبر».
+/// «عند الاتفاق» from the payment's note, else its day «15 نوفمبر».
 String _name(String? note, DateTime? day) {
   final text = note?.trim() ?? '';
   if (text.isNotEmpty) return text;

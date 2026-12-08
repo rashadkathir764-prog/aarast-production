@@ -260,7 +260,7 @@ function groomMahrItem(): ItemSpec {
       payer: CostPayer.GROOM,
       agreementDate: day('2026-08-01'),
       payments: [
-        { key: 'mahr-engagement', amount: MAHR_HANDED, paidAt: day('2026-08-01'), method: 'نقدًا', note: 'يوم الخطوبة' },
+        { key: 'mahr-engagement', amount: MAHR_HANDED, paidAt: day('2026-08-01'), method: 'نقدًا', note: 'عند الاتفاق' },
       ],
       schedules: [
         { key: 'mahr-rest', amount: MAHR_TOTAL - MAHR_HANDED, dueDate: mahrRestDay(), paid: false, note: 'الباقي يوم العقد' },
@@ -279,7 +279,7 @@ function brideMahrFunding(): FundingSpec[] {
       amount: MAHR_HANDED,
       status: FundingSourceStatus.RECEIVED,
       receivedAt: day('2026-08-01'),
-      note: 'استلمه الوالد يوم الخطوبة · للتجهيز',
+      note: 'استلمه الوالد عند الاتفاق',
     },
     {
       key: 'mahr-rest',

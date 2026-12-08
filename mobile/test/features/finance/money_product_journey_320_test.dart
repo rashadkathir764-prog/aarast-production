@@ -44,10 +44,7 @@ void main() {
 
       // Changed on purpose (D176, MODEL R3): the hero's verdict asks where
       // the money comes from; it claims no cover.
-      expect(
-        find.text('سجّل من أين مالك لنعرف إن كان يكفي'),
-        findsOneWidget,
-      );
+      expect(find.text('سجّل من أين مالك لنعرف إن كان يكفي'), findsOneWidget);
       expect(find.text('يكفي'), findsNothing);
       expect(find.textContaining('يغطون'), findsNothing);
       expect(find.textContaining(' معك '), findsNothing);
@@ -944,6 +941,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('القاعات'), findsWidgets);
       expect(find.text('حجز القاعة'), findsNothing);
+    });
+
+    // The 2026-12-09 walk at 320 / 1.3: last on the line, the remaining
+    // figure was the part the third line cut («المتبقي 1,500,00…»).
+    testWidgets('an agreement row says what is left before anything else', (
+      tester,
+    ) async {
+      final harness = _MoneyProductHarness.owner(
+        initialLocation: AppRouter.moneyCategoryDetails(_planId, 'category-1'),
+      );
+      addTearDown(harness.dispose);
+      await _pumpProduct(tester, harness.app);
+
+      // The figure keeps its own direction marks, so the line is read by
+      // what it starts with and what it holds.
+      final line = find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            (widget.data?.startsWith('المتبقي') ?? false) &&
+            widget.data!.contains('400,000'),
+      );
+      expect(line, findsOneWidget);
     });
 
     // R16: money and the providers tab tell the same story.

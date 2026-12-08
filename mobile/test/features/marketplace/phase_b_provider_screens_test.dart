@@ -590,8 +590,9 @@ void main() {
       expect(find.text('أنسب لك'), findsNothing);
       expect(find.text('اطلب عرض سعر'), findsOneWidget);
       // 2026-11-26: the unclaimed line's MSA (one constant, the cards'
-      // and the comparison's).
-      expect(find.text('لا يستقبل طلبات العروض بعد'), findsOneWidget);
+      // and the comparison's). 2026-12-09: «العروض» went, its two lines
+      // cut it at 320 and text 1.3 («لا يستقبل طلبات العر…»).
+      expect(find.text('لا يستقبل طلبات بعد'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

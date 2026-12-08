@@ -25,7 +25,7 @@ import 'provider_prices.dart';
 //   2. the city, with the category he was found under when it is not his
 //   3. «★ 4.8 (63)», or «جديد» (no review, under 30 days), or «لا تقييمات بعد»
 //   4. «من X», or «السعر عند الطلب»
-//   5. one status at most: «لا يستقبل طلبات العروض بعد», «مغلق يوم عرسك»,
+//   5. one status at most: «لا يستقبل طلبات بعد», «مغلق يوم عرسك»,
 //      «محجوز يوم عرسك», or how his price stands against the plan's item.
 // The row's heart sits at its end, off the picture (the first proposal: a
 // heart on a 4:3 thumbnail crowded it); a card's heart sits on its picture.

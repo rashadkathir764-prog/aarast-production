@@ -92,7 +92,9 @@ try {
       "--dart-define=DEMO_PASSWORD=$pass" `
       "--dart-define=AARAST_WALKS_DIR=$dir" `
       "--dart-define=AARAST_SWEEP_IDS=$ids" `
-      "--dart-define=AARAST_SWEEP_IDS_BRIDE=$brideIds" *> $out
+      "--dart-define=AARAST_SWEEP_IDS_BRIDE=$brideIds" `
+      "--dart-define=AARAST_WALK_WIDTH=$env:AARAST_WALK_WIDTH" `
+      "--dart-define=AARAST_WALK_TEXT_SCALE=$env:AARAST_WALK_TEXT_SCALE" *> $out
     $walkExit = $LASTEXITCODE
     if ($walkExit -ne 0) { $failedWalks += "$walk (exit $walkExit)" }
     (Get-Content $out -Encoding utf8 | Select-String -Pattern 'All tests passed|Some tests failed|Build process failed|Error:' | Select-Object -Last 2 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(120, $_.Line.Length)) })

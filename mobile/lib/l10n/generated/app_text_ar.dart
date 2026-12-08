@@ -2275,7 +2275,7 @@ class AppTextAr extends AppText {
   }
 
   @override
-  String get providersUnclaimedLine => 'لا يستقبل طلبات العروض بعد';
+  String get providersUnclaimedLine => 'لا يستقبل طلبات بعد';
 
   @override
   String providersVenueItem(String plan) {

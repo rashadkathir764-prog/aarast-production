@@ -26,7 +26,7 @@ import '../../support/preview_fonts.dart';
 //   تقييمات بعد» (it used to be «جديد» forever);
 // - the day's status is «مغلق يوم عرسك» / «محجوز يوم عرسك», a line with its
 //   mark, not «محجوز يوم 21» in a tag;
-// - an unclaimed listing's line is «لا يستقبل طلبات العروض بعد».
+// - an unclaimed listing's line is «لا يستقبل طلبات بعد».
 //
 // Changed again on purpose (2026-11-26, the merge of the two proposals,
 // docs/project/refinement/COMPARISON.md «صف القائمة»): the picture is 112

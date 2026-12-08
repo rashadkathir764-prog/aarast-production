@@ -33,6 +33,47 @@ void main() {
     expect(outer.split(' ').length, 3, reason: 'a break after each dot');
   });
 
+  // The 2026-12-09 walk at 320 / 1.3: «المتبقي 1,500,000 ر.ي» glued whole
+  // was wider than the row's words, and a word wider than its line breaks
+  // at any letter: «لمتبقي 1,500,000» with «ر.ي» on the next line. The
+  // amount is already one piece; the label may break before it.
+  test('a fact holding an amount may break before it, never inside it', () {
+    const amount = '1,500,000$_nbر.ي';
+    expect(
+      factsLine(['المتبقي $amount', 'من 10 سبتمبر']),
+      'المتبقي $amount$_nb· من${_nb}10$_nbسبتمبر',
+    );
+    // The label's own words stay together; the one break is before it.
+    expect(factsLine(['المتبقي عليك $amount']), 'المتبقي$_nbعليك $amount');
+  });
+
+  testWidgets('drawn narrow, an amount stays whole on its line', (
+    tester,
+  ) async {
+    const amount = '1,500,000$_nbر.ي';
+    final line = factsLine(['المتبقي $amount', 'من 10 سبتمبر']);
+    final painter = TextPainter(
+      text: TextSpan(text: line, style: const TextStyle(fontSize: 16)),
+      textDirection: TextDirection.rtl,
+      // The test font draws every letter 16 wide: the amount and its dot
+      // (15) fit, the label with them (23) does not.
+    )..layout(maxWidth: 260);
+    final at = line.indexOf(amount);
+    final first = painter.getLineBoundary(TextPosition(offset: at));
+    expect(
+      first.end >= at + amount.length,
+      isTrue,
+      reason: 'the amount broke: «${line.substring(first.start, first.end)}»',
+    );
+    expect(
+      painter.getLineBoundary(const TextPosition(offset: 0)).end >
+          'المتبقي'.length,
+      isTrue,
+      reason: 'the label broke inside itself',
+    );
+    painter.dispose();
+  });
+
   test('empty facts are left out, and one fact has no dot', () {
     expect(factsLine(['', '  ', 'عليك']), 'عليك');
     expect(factsLine(const []), '');

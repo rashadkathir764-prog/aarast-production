@@ -2807,7 +2807,7 @@
       }
     }
   },
-  "providersUnclaimedLine": "لا يستقبل طلبات العروض بعد",
+  "providersUnclaimedLine": "لا يستقبل طلبات بعد",
   "@providersUnclaimedLine": {
     "description": "A card's status line for a listing its owner has not claimed: it takes no quote request in the app."
   },

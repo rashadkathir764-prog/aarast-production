@@ -2649,7 +2649,7 @@ abstract class AppText {
   /// A card's status line for a listing its owner has not claimed: it takes no quote request in the app.
   ///
   /// In ar, this message translates to:
-  /// **'لا يستقبل طلبات العروض بعد'**
+  /// **'لا يستقبل طلبات بعد'**
   String get providersUnclaimedLine;
 
   /// The hall as a plan's item: «القاعة» in a groom's plan, «الصالة» in a bride's (LANGUAGE.md: by the plan's side, not the reader).

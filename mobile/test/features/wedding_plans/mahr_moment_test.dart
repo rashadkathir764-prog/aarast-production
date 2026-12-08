@@ -79,7 +79,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('يوم الخطوبة'), findsOneWidget);
+    expect(find.text('عند الاتفاق'), findsOneWidget);
     // Whole and with the plan's currency, as every amount (D173).
     expect(find.text('2,000,000 ر.ي'), findsOneWidget);
     expect(find.text('الباقي · يوم العقد'), findsOneWidget);
@@ -215,7 +215,7 @@ class _Finance extends FinanceApi {
       costId: 'cost-mahr',
       amount: '2000000',
       paidAt: DateTime(2026, 6, 10),
-      note: 'يوم الخطوبة',
+      note: 'عند الاتفاق',
     ),
     CostPayment(
       id: 'p0',

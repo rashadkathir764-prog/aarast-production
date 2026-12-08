@@ -13,7 +13,7 @@ String providerJoiningStepsCount(BuildContext context) =>
 /// promised four while the application asked five).
 const List<({String label, String line})> providerJoiningSteps = [
   (label: 'نشاطك', line: 'النشاط ونوعه'),
-  (label: 'أين', line: 'مكان العمل'),
+  (label: 'مكانك', line: 'مكان العمل'),
   (label: 'صورك', line: 'صور من شغلك'),
   (label: 'خدمتك', line: 'الخدمة وسعرها'),
   (label: 'أرسل', line: 'معاينة الإعلان وإرساله، ثم المراجعة'),

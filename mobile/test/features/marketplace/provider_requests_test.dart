@@ -710,7 +710,7 @@ void main() {
     expect(paid, findsOneWidget);
     expect(
       tester.widget<Text>(paid).data,
-      startsWith(facts('لم يُدفع شيء بعد · المتبقي 550,000')),
+      startsWith(facts('لم يُدفع شيء بعد · المتبقي 550,000\u{a0}ر.ي')),
     );
     await tester.tap(find.byKey(const ValueKey('requests-book-q1')));
     await tester.pumpAndSettle();

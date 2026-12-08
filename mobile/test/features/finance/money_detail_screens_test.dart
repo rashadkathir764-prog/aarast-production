@@ -535,9 +535,10 @@ void main() {
           readerIsOwner: false,
         ),
       );
-      // The rest and its figure are one fact, held together by no-break
-      // spaces: the space after «عليه» is part of what tells it from «عليها».
-      expect(find.textContaining('${facts('المتبقي عليه')}\u{a0}'), findsOneWidget);
+      // The rest and its figure are one fact: its label held together, a
+      // break allowed only before the figure (2026-12-09). The space after
+      // «عليه» is part of what tells it from «عليها».
+      expect(find.textContaining('${facts('المتبقي عليه')} '), findsOneWidget);
       expect(find.textContaining('المتبقي عليك'), findsNothing);
       expect(find.textContaining(facts('المتبقي عليك')), findsNothing);
     });
@@ -606,7 +607,7 @@ void main() {
           readerIsOwner: false,
         ),
       );
-      expect(find.textContaining('${facts('المتبقي عليها')}\u{a0}'), findsOneWidget);
+      expect(find.textContaining('${facts('المتبقي عليها')} '), findsOneWidget);
     });
 
     // D59: an agreement the family pays is not the owner's to owe.
@@ -625,7 +626,10 @@ void main() {
           readerIsOwner: true,
         ),
       );
-      expect(find.textContaining('المتبقي على الوالد '), findsOneWidget);
+      expect(
+        find.textContaining('${facts('المتبقي على الوالد')} '),
+        findsOneWidget,
+      );
       expect(find.textContaining('المتبقي عليك'), findsNothing);
       expect(find.textContaining(facts('المتبقي عليك')), findsNothing);
     });
@@ -641,7 +645,7 @@ void main() {
         ),
         profile: JourneyProfile.bride,
       );
-      expect(find.textContaining('${facts('المتبقي عليكِ')}\u{a0}'), findsOneWidget);
+      expect(find.textContaining('${facts('المتبقي عليكِ')} '), findsOneWidget);
     });
 
     testWidgets('«أخفِ المبالغ» hides what the payment form offers', (

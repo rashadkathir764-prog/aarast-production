@@ -317,6 +317,11 @@ class _AgreementRow extends StatelessWidget {
       soft: context.accent.primarySoft,
       title: cost.partyLabel ?? cost.title,
       subtitle: factsLine([
+        // The figure first: last, a longer line cut it «المتبقي 1,500,00…»
+        // at 320 and text 1.3 even on three lines (2026-12-09 walk), and a
+        // cut amount says a wrong one (D173). What a cut may take now is
+        // the day or the payer, both named again on the agreement itself.
+        left <= 0 ? 'خالص' : 'المتبقي ${money(left)}',
         // V1 checklist 4.10: only the reader sees it.
         if (cost.isPrivate) 'خاص بك',
         if (cost.isExpense) 'مصروف',
@@ -324,9 +329,7 @@ class _AgreementRow extends StatelessWidget {
           '${cost.isExpense ? 'دُفع' : 'من'} ${formatArabicDayMonth(day)}',
         if (group != null && !group.ownerMoney)
           'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: profile.readerIsOwner)}',
-        left <= 0 ? 'خالص' : 'المتبقي ${money(left)}',
       ]),
-      // Three: at 320 and text 1.3 the second line cut «المتبقي 450,0…».
       subtitleMaxLines: 3,
       // A figure shrinks a little, never breaks (D118).
       trailing: FittedBox(
@@ -359,8 +362,11 @@ class _DueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final day = line.dueDate;
-    final late = line.isOverdue;
     final days = day == null ? null : daysUntilPlanDay(day);
+    // A day already gone is late even before the server says so (a kept
+    // copy, a line read before its day turned): it never reads
+    // «بعد -138 يومًا».
+    final late = line.isOverdue || (days != null && days < 0);
     final when = day == null
         ? 'بلا موعد'
         : late

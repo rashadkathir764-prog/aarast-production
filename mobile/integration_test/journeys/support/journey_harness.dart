@@ -41,6 +41,18 @@ const devOtpCode = '123456';
 /// The phone the designs are drawn for.
 const phoneSurface = Size(390, 844);
 
+/// A narrower phone or a larger text for one run (AGENTS.md: every screen
+/// works at 320 and 420 and at 1.3), passed by walks.ps1 from
+/// AARAST_WALK_WIDTH and AARAST_WALK_TEXT_SCALE. Empty keeps [phoneSurface]
+/// and the machine's own text size.
+const _walkWidth = String.fromEnvironment('AARAST_WALK_WIDTH');
+const _walkTextScale = String.fromEnvironment('AARAST_WALK_TEXT_SCALE');
+
+Size get walkSurface {
+  final width = double.tryParse(_walkWidth);
+  return width == null ? phoneSurface : Size(width, phoneSurface.height);
+}
+
 enum StepResult { pass, fail }
 
 class WalkStep {
@@ -114,7 +126,11 @@ class JourneyWalk {
         print('WALK $journey secure storage not cleared: $error');
       }
     }
-    await tester.binding.setSurfaceSize(phoneSurface);
+    await tester.binding.setSurfaceSize(walkSurface);
+    final textScale = double.tryParse(_walkTextScale);
+    if (textScale != null) {
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    }
     _errorWidgetBuilder = ErrorWidget.builder;
     _flutterErrorHandler = FlutterError.onError;
     await app.main();
@@ -806,6 +822,7 @@ class JourneyWalk {
     await tester.pumpWidget(const SizedBox.shrink());
     if (_errorWidgetBuilder != null) ErrorWidget.builder = _errorWidgetBuilder!;
     FlutterError.onError = _flutterErrorHandler;
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
     // ignore: avoid_print
     print(
       'WALK $journey DONE ${steps.length - failed.length}/${steps.length} '

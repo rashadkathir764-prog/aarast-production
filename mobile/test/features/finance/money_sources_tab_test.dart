@@ -345,9 +345,7 @@ void main() {
   // and «وصلك − دفعت أنت − سددت» under it did not add up to it.
   testWidgets('a cancelled agreement\'s payment is in «دفعت أنت», said '
       'apart, and «معك» adds up', (tester) async {
-    final providers = await tester.runAsync(
-      () => _plan(cancelledPaid: true),
-    );
+    final providers = await tester.runAsync(() => _plan(cancelledPaid: true));
     await _open(tester, providers!);
 
     final hero = find.byKey(const ValueKey('money-cash-hero'));
@@ -415,10 +413,11 @@ void main() {
     await _show(tester, father);
     final said = _said(tester, father);
     expect(said, contains('أبوي'));
-    expect(said, contains(facts('وصلك 500,000')));
-    expect(said, contains(facts('مدفوع للمحلات 100,000')));
-    expect(said, contains(facts('المتبقي 250,000')));
-    expect(said, contains(facts('موعود 300,000')));
+    // Each label held together, the line free to break before its figure.
+    expect(said, contains(facts('وصلك 500,000\u{a0}ر.ي')));
+    expect(said, contains(facts('مدفوع للمحلات 100,000\u{a0}ر.ي')));
+    expect(said, contains(facts('المتبقي 250,000\u{a0}ر.ي')));
+    expect(said, contains(facts('موعود 300,000\u{a0}ر.ي')));
     expect(said, contains('600,000')); // 500,000 + 100,000 to date
     // The uncle only promised: that is his figure, not «0».
     final uncle = find.byKey(const ValueKey('money-family-1'));
@@ -507,9 +506,7 @@ void main() {
   // MODEL R8, Q11 (D184): «نفس المال أم مال آخر؟» is asked once; «نفس
   // المال» makes the payment his (it leaves «معك»), and it is not asked again.
   testWidgets('the same money is asked once and answered', (tester) async {
-    final providers = await tester.runAsync(
-      () => _plan(withSuspect: true),
-    );
+    final providers = await tester.runAsync(() => _plan(withSuspect: true));
     await _open(tester, providers!);
     final hero = find.byKey(const ValueKey('money-cash-hero'));
     // 1,800,000 + the aunt's 100,000 − 400,000 − 200,000.
@@ -524,7 +521,10 @@ void main() {
       find.byKey(const ValueKey('money-same-money-yes-p-photo')),
     );
     await _settle(tester);
-    expect(find.byKey(const ValueKey('money-same-money-p-photo')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('money-same-money-p-photo')),
+      findsNothing,
+    );
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
     await tester.pumpAndSettle();
     // The aunt's money went on the photographer: «معك» is 1,200,000 again.
@@ -532,15 +532,11 @@ void main() {
   });
 
   testWidgets('«مال آخر» is never asked again', (tester) async {
-    final providers = await tester.runAsync(
-      () => _plan(withSuspect: true),
-    );
+    final providers = await tester.runAsync(() => _plan(withSuspect: true));
     await _open(tester, providers!);
     final question = find.byKey(const ValueKey('money-same-money-p-photo'));
     await _show(tester, question);
-    await tester.tap(
-      find.byKey(const ValueKey('money-same-money-no-p-photo')),
-    );
+    await tester.tap(find.byKey(const ValueKey('money-same-money-no-p-photo')));
     await _settle(tester);
     expect(question, findsNothing);
     final hero = find.byKey(const ValueKey('money-cash-hero'));

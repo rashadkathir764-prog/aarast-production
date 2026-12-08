@@ -7,9 +7,11 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/utils/amount_words.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/currency_label.dart';
+import '../../../core/utils/money_formatters.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../finance/finance_api.dart'
-    show FinanceProvider, FundingProvider, formatMoneyInputValue, moneyValue;
+    show FinanceProvider, FundingProvider, moneyValue;
 
 /// y08: the mahr is complete. Shown once per phone, from the home, when the
 /// owner's mahr card leaves it («نخفي بطاقة المهر من الرئيسية، وتلقاها في
@@ -61,8 +63,9 @@ class _MahrMomentScreenState extends State<MahrMomentScreen> {
     // The bride receives her mahr (her plan's funding); the groom pays it.
     final receives = mahr?.side.name == 'receives';
     final total = moneyValue(mahr?.total ?? '0');
+    final currency = finance?.summary.currency;
     String shown(Object? amount) {
-      final text = _amount(moneyValue(amount));
+      final text = _amount(moneyValue(amount), currency);
       return finance?.shownAmount(text) ?? text;
     }
 
@@ -108,7 +111,7 @@ class _MahrMomentScreenState extends State<MahrMomentScreen> {
         title: receives ? 'استلمتِ المهر كاملًا' : 'سلّمت المهر كاملًا',
         subtitle: [
           if (total > 0 && finance?.amountsHidden != true)
-            '${amountInWords(total.round())}، وصلت كلها.',
+            '${_inWords(total.round(), currency)}، وصلت كلها.',
           'اكتمل هذا الجزء من عرسك، ألف مبروك.',
         ].join('\n'),
         body: Column(
@@ -145,5 +148,18 @@ String _name(String? note, DateTime? day) {
   return day == null ? 'دفعة' : formatArabicDayMonth(day);
 }
 
-/// «2,000,000»: the PNG's grouped amount, without the currency.
-String _amount(num value) => formatMoneyInputValue(value.round());
+/// The currency as the sentence says it: «ثلاثة ملايين ريال» for either
+/// riyal (D195), «… دولار» for a plan in dollars, never «ريال» for dollars.
+String _inWords(int amount, String? currency) {
+  final code = currencyCodeFromDisplayInput(currency);
+  return code == 'USD'
+      ? amountInWords(amount, currency: currencyLabelAr(code))
+      : amountInWords(amount);
+}
+
+/// «2,000,000 ر.ي», whole and in the plan's currency, as every amount is
+/// written (D173); the y08 PNG's bare figure came before it.
+String _amount(num value, String? currency) => fullMoneyParts(
+  value.round(),
+  currencyCode: currencyCodeFromDisplayInput(currency),
+).plainText;

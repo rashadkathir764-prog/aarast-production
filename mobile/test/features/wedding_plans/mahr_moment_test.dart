@@ -80,11 +80,12 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('يوم الخطوبة'), findsOneWidget);
-    expect(find.text('2,000,000'), findsOneWidget);
+    // Whole and with the plan's currency, as every amount (D173).
+    expect(find.text('2,000,000 ر.ي'), findsOneWidget);
     expect(find.text('الباقي · يوم العقد'), findsOneWidget);
-    expect(find.text('1,000,000'), findsOneWidget);
+    expect(find.text('1,000,000 ر.ي'), findsOneWidget);
     // A reversed payment is not part of what was handed over.
-    expect(find.text('500,000'), findsNothing);
+    expect(find.textContaining('500,000'), findsNothing);
     expect(
       find.text('نخفي بطاقة المهر من الرئيسية، وتجدها في المال.'),
       findsOneWidget,
@@ -105,21 +106,41 @@ void main() {
 
     await _pump(tester, finance);
 
-    expect(find.text('2,000,000'), findsNothing);
+    expect(find.textContaining('2,000,000'), findsNothing);
     // Changed on purpose (EXPERIENCE §4, B12): the one mark «•••••••».
     expect(find.text('•••••••'), findsNWidgets(2));
     expect(find.textContaining('مليون'), findsNothing);
     expect(find.textContaining('ملايين'), findsNothing);
     expect(find.text('اكتمل هذا الجزء من عرسك، ألف مبروك.'), findsOneWidget);
   });
+
+  testWidgets('a plan in dollars says its mahr in dollars (D195)', (
+    tester,
+  ) async {
+    final finance = FinanceProvider(_Finance(currency: 'USD'));
+    await finance.loadMoney('plan-1');
+
+    await _pump(tester, finance);
+
+    expect(
+      find.textContaining('ثلاثة ملايين دولار، وصلت كلها.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('ريال'), findsNothing);
+    expect(find.text('2,000,000 دولار'), findsOneWidget);
+  });
 }
 
 class _Finance extends FinanceApi {
-  _Finance() : super(ApiClient(tokenProvider: () async => null));
+  _Finance({this.currency = 'YER'})
+    : super(ApiClient(tokenProvider: () async => null));
+
+  final String currency;
 
   @override
   Future<MoneySummary> getMoneySummary(String planId) async => MoneySummary(
     planId: 'plan-1',
+    currency: currency,
     categories: const [
       MoneyCategorySummary(categoryId: 'mahr', name: 'المهر', isMahr: true),
     ],

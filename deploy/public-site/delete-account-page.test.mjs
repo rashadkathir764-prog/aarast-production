@@ -125,7 +125,7 @@ test("each refusal is said in words, and nothing is sent for a malformed number 
   assert.equal(requests.length, 2);
   assert.match(status.textContent, /6 أرقام/);
   at("deletion-code").value = "123456";
-  for (const expected of [/الرمز غير صحيح أو انتهى/, /لا حساب في اعّرست/, /حجوزات قادمة/, /لم نتمكن من الوصول/]) {
+  for (const expected of [/الرمز غير صحيح أو انتهى/, /لا حساب في أعرست/, /حجوزات قادمة/, /لم نتمكن من الوصول/]) {
     await at("deletion-confirm").fire("click");
     await settle();
     assert.match(status.textContent, expected);

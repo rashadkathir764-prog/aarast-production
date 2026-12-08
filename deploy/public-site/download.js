@@ -41,7 +41,7 @@
     var svg = svgElement("svg", {
       viewBox: "0 0 " + size + " " + size,
       role: "img",
-      "aria-label": "رمز QR لصفحة تحميل اعّرست",
+      "aria-label": "رمز QR لصفحة تحميل أعرست",
       "shape-rendering": "crispEdges",
     });
     svg.appendChild(svgElement("rect", { width: size, height: size, fill: "#ffffff" }));

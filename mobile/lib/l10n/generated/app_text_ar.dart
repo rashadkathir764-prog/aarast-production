@@ -835,6 +835,22 @@ class AppTextAr extends AppText {
   String get ownBooked => 'محجوز';
 
   @override
+  String get ownBookingCurrencyLocked =>
+      'على الحجز دفعات مسجلة، فلا تتغير عملته.';
+
+  @override
+  String get ownByPeriodOff => 'اليوم كله فترة واحدة';
+
+  @override
+  String get ownByPeriodOn => 'صباحية وليلية، ولكل فترة عددها';
+
+  @override
+  String get ownByPeriodSaveFailed => 'لم نتمكن من حفظ اختيارك. أعد المحاولة.';
+
+  @override
+  String get ownByPeriodTitle => 'تعمل بفترتين في اليوم';
+
+  @override
   String get ownByYou => 'سجّلته أنت';
 
   @override
@@ -853,7 +869,22 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String get ownCancelledBadge => 'ملغى';
+
+  @override
+  String get ownCancelledNote =>
+      'ألغيت هذا الحجز. يبقى في سجلك بإيصالاته، ويومه متاح.';
+
+  @override
   String get ownDayHasBooking => 'عندك حجز';
+
+  @override
+  String ownDayPeriods(String morning, String evening) {
+    return 'الصباح $morning، والمساء $evening';
+  }
+
+  @override
+  String get ownDeletedPayments => 'دفعات حذفتها';
 
   @override
   String get ownEdit => 'عدّل';
@@ -904,6 +935,9 @@ class AppTextAr extends AppText {
 
   @override
   String get ownFieldDeposit => 'العربون المستلم';
+
+  @override
+  String get ownFieldDepositDay => 'يوم استلام العربون';
 
   @override
   String get ownFieldFirstNo => 'أول رقم للسندات';
@@ -988,6 +1022,9 @@ class AppTextAr extends AppText {
   String get ownLedgerCouples => 'ما سجّله العرسان لك';
 
   @override
+  String get ownLedgerEachCurrency => 'كل عملة على حدة، لا تُجمع ولا تُحوَّل.';
+
+  @override
   String get ownLedgerMine => 'حجوزاتك من خارج التطبيق';
 
   @override
@@ -1013,6 +1050,12 @@ class AppTextAr extends AppText {
 
   @override
   String get ownLedgerTitle => 'حساباتك';
+
+  @override
+  String get ownLoadFailed => 'لم نتمكن من قراءة حجوزاتك.';
+
+  @override
+  String get ownLoadOffline => 'لا اتصال الآن، فلم نقرأ حجوزاتك.';
 
   @override
   String get ownMakeReceipt => 'أنشئ سندًا';
@@ -1082,6 +1125,9 @@ class AppTextAr extends AppText {
   String get ownPeriodMorning => 'صباحية';
 
   @override
+  String get ownPeriodRequired => 'اختر الفترة: صباحية أو ليلية.';
+
+  @override
   String get ownPickDay => 'اختر يومًا';
 
   @override
@@ -1130,10 +1176,18 @@ class AppTextAr extends AppText {
   String get ownReceiptNoPhone => 'لا جوال للعميل. أضفه من «عدّل» لترسل السند.';
 
   @override
+  String get ownReceiptProfileFailed =>
+      'لم نتمكن من قراءة ترويسة إيصالاتك، فلا يُحفظ شيء قبل قراءتها.';
+
+  @override
   String get ownReceiptQuestion => 'ماذا يظهر في رأس سندك؟';
 
   @override
   String get ownReceiptReceiver => 'المستلم';
+
+  @override
+  String get ownReceiptRemovedNote =>
+      'حذفت هذه الدفعة. يبقى إيصالها للاطلاع، ورقمه لا يُعطى لغيرها.';
 
   @override
   String ownReceiptRow(String no, String date) {
@@ -1195,6 +1249,9 @@ class AppTextAr extends AppText {
   String get ownRemovedPayment => 'حُذفت الدفعة.';
 
   @override
+  String get ownRetry => 'أعد المحاولة';
+
+  @override
   String get ownSave => 'احفظ الحجز';
 
   @override
@@ -1205,6 +1262,20 @@ class AppTextAr extends AppText {
 
   @override
   String get ownSavedReceipt => 'حُفظت بيانات السند.';
+
+  @override
+  String get ownSlotFree => 'متاح';
+
+  @override
+  String get ownSlotFull => 'ممتلئ';
+
+  @override
+  String ownSlotLeft(int count) {
+    return 'باقي $count';
+  }
+
+  @override
+  String get ownSlotTaken => 'محجوز';
 
   @override
   String get ownWhatsApp => 'راسله واتساب';
@@ -1284,6 +1355,9 @@ class AppTextAr extends AppText {
     });
     return '$_temp0';
   }
+
+  @override
+  String get providerPriceCurrency => 'عملة السعر';
 
   @override
   String providerServiceIncludesExample(String kind) {
@@ -2969,7 +3043,22 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String get phoneCountryNone => 'لا توجد دولة بهذا الاسم أو المفتاح.';
+
+  @override
   String get phoneCountryPick => 'دولة الرقم';
+
+  @override
+  String phoneCountrySearch(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ابحثي عن دولتك',
+      'other': 'ابحث عن دولتك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneCountrySearchHint => 'الاسم أو المفتاح';
 
   @override
   String phoneInUse(String gender) {
@@ -3178,6 +3267,39 @@ class AppTextAr extends AppText {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'اخرجي من حسابك',
       'other': 'اخرج من حسابك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String signUpPasswordEmpty(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'اختاري كلمة مرور',
+      'other': 'اختر كلمة مرور',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String signUpPasswordHelp(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': '8 أحرف أو أكثر، وبها تدخلين مع رقمك',
+      'other': '8 أحرف أو أكثر، وبها تدخل مع رقمك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get signUpPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get signUpPasswordLong => 'كلمة المرور طويلة جدًّا، وتحتاج إلى اختصار';
+
+  @override
+  String signUpPasswordShort(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'قصيرة. اجعليها 8 أحرف أو أكثر',
+      'other': 'قصيرة. اجعلها 8 أحرف أو أكثر',
     });
     return '$_temp0';
   }

@@ -61,6 +61,7 @@ void main() {
     final saved = await controller.register(
       name: 'صالح',
       phone: '+967777123456',
+      password: 'secret-pass',
       phoneProof: controller.phoneProofFor('+967777123456'),
     );
 
@@ -79,6 +80,7 @@ void main() {
         registration: const PendingRegistration(
           name: 'مستخدم',
           phone: '+967777123456',
+          password: 'secret-pass',
         ),
       );
       addTearDown(router.dispose);
@@ -112,6 +114,7 @@ void main() {
         registration: const PendingRegistration(
           name: 'مستخدم',
           phone: '+967777123456',
+          password: 'secret-pass',
         ),
       );
       addTearDown(router.dispose);
@@ -123,7 +126,7 @@ void main() {
 
       expect(
         find.text(
-          'لهذا الرقم حساب من قبل. الدخول إليه برمز واتساب من «تسجيل الدخول».',
+          'لهذا الرقم حساب من قبل. ادخل إليه بكلمة المرور، أو من «نسيت كلمة المرور؟».',
         ),
         findsOneWidget,
       );
@@ -191,6 +194,7 @@ void main() {
       registration: const PendingRegistration(
         name: 'مستخدم',
         phone: '+967777123456',
+        password: 'secret-pass',
       ),
     );
     addTearDown(router.dispose);
@@ -224,6 +228,7 @@ void main() {
       registration: const PendingRegistration(
         name: 'مستخدم',
         phone: '+967777123456',
+        password: 'secret-pass',
       ),
     );
     addTearDown(router.dispose);
@@ -270,15 +275,13 @@ void main() {
 
     await _pump(tester, controller: controller, router: router);
     await tester.pumpAndSettle();
-    // D75: sign-in is by code first; the password (and its recovery) is
-    // the second way.
+    // D194: sign-in is the number and its password, so its recovery is on
+    // the screen from the start, with no mode to switch first.
+    expect(find.byKey(const ValueKey('login-mode')), findsNothing);
     expect(
       find.byKey(const ValueKey('login-forgot-password-action')),
-      findsNothing,
+      findsOneWidget,
     );
-    await tester.ensureVisible(find.byKey(const ValueKey('login-mode')));
-    await tester.tap(find.byKey(const ValueKey('login-mode')));
-    await tester.pumpAndSettle();
     final resetAction = find.byKey(
       const ValueKey('login-forgot-password-action'),
     );
@@ -357,6 +360,7 @@ void main() {
         registration: const PendingRegistration(
           name: 'مستخدم',
           phone: '+967777123456',
+          password: 'secret-pass',
         ),
         successLocation: '/invites/$token',
       );
@@ -390,6 +394,7 @@ void main() {
         registration: const PendingRegistration(
           name: 'مستخدم',
           phone: '+967777123456',
+          password: 'secret-pass',
         ),
         successLocation: '/home',
       );
@@ -598,6 +603,7 @@ class _RecoveryRepository extends AuthRepository {
   Future<AuthResponse> register({
     required String name,
     required String phone,
+    required String password,
     String? otpCode,
     String? phoneProof,
     SessionAdmission? admit,

@@ -437,9 +437,13 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
   Future<void> _initializePortal() async {
     final dashboard = context.read<ProviderDashboardProvider>();
     await dashboard.loadDashboard();
-    if (!mounted || !dashboard.canUseProviderOperations) return;
-    // D189: home's due payments and weddings read his own bookings too.
-    unawaited(context.read<ProviderOwnBookingsProvider?>()?.load());
+    if (!mounted) return;
+    // D189: home's due payments and weddings read his own bookings too, and
+    // he keeps them outside the market's states (canKeepOwnRecords).
+    if (dashboard.canKeepOwnRecords) {
+      unawaited(context.read<ProviderOwnBookingsProvider?>()?.load());
+    }
+    if (!dashboard.canUseProviderOperations) return;
     await context.read<ChatProvider>().initialize();
   }
 

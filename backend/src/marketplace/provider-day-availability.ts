@@ -1,7 +1,14 @@
 import { BadRequestException, ConflictException } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import * as bookings from "../modules/marketplace/infrastructure/marketplace-booking.repository";
-import { bookingDay, bookingDayFull, bookingToday, parseBookingDate } from "./booking-policy";
+import {
+  bookingDay,
+  bookingDayFull,
+  bookingToday,
+  parseBookingDate,
+  seatsTaken,
+  type SeatPeriod,
+} from "./booking-policy";
 
 type Tx = Prisma.TransactionClient;
 
@@ -14,20 +21,28 @@ export type ProviderDayUnavailable = "CLOSED" | "FULL";
  * guards cannot interleave with another decision for him. Every confirmed
  * booking counts toward the day's seats whoever asked (RA-BE-154), and so
  * does each booking he wrote in his own calendar and has not cancelled
- * (D189); the seats are per day.
+ * (D189). The seats are per day, or per period for a provider who works in
+ * two (D189, owner 2026-12-08): a booking in [period] needs a seat in it;
+ * one without (every couple's) needs one in both.
  */
 export async function providerDayUnavailable(
   tx: Tx,
   providerId: string,
   day: Date,
   exceptBookingId?: string,
+  period: SeatPeriod | null = null,
 ): Promise<ProviderDayUnavailable | null> {
   if (await bookings.isProviderDateBlocked(tx, providerId, day)) return "CLOSED";
-  const [taken, capacity] = await Promise.all([
-    bookings.countConfirmedBookingsOn(tx, providerId, day, exceptBookingId),
-    bookings.findProviderDailyCapacity(tx, providerId),
+  const [seats, rule] = await Promise.all([
+    bookings.countDaySeats(tx, providerId, day, exceptBookingId),
+    bookings.findProviderSeatRule(tx, providerId),
   ]);
-  return bookingDayFull(taken, capacity) ? "FULL" : null;
+  return bookingDayFull(seatsTaken(seats, rule.byPeriod, period), rule.capacity) ? "FULL" : null;
+}
+
+/** D189: whether he works in two periods (morning, evening), under his lock. */
+export async function providerWorksByPeriod(tx: Tx, providerId: string): Promise<boolean> {
+  return (await bookings.findProviderSeatRule(tx, providerId)).byPeriod;
 }
 
 /**

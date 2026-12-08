@@ -41,9 +41,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  /// D75: the number and a WhatsApp code; a password only for those who
-  /// set one.
-  bool _withPassword = false;
+  // D194: the number and its password, always. A WhatsApp code is for
+  // signing up and for a forgotten password only, so a sign-in sends none
+  // (unless the server asks to prove the number, PHONE_VERIFICATION_REQUIRED).
 
   /// After a submit showed errors, fields re-check as they are edited.
   bool _submitAttempted = false;
@@ -107,7 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   String? get _passwordError {
-    if (!_submitAttempted || !_withPassword) return null;
+    if (!_submitAttempted) return null;
     return _passwordController.text.isEmpty ? 'كلمة المرور مطلوبة' : null;
   }
 
@@ -158,9 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     'طال الغياب، فأغلقنا الدخول للأمان. بعد الدخول تعود إلى مكانك.',
                     'طال الغياب، فأغلقنا الدخول للأمان. بعد الدخول تعودين إلى مكانك.',
                   )
-                : _withPassword
-                ? 'برقم جوالك وكلمة المرور.'
-                : 'برقم جوالك نفسه، ونرسل رمزًا على واتساب.',
+                : 'برقم جوالك وكلمة المرور.',
           ),
           if (pending > 0) ...[
             const SizedBox(height: AarastV3Space.x4),
@@ -184,40 +182,24 @@ class _LoginScreenState extends State<LoginScreen> {
             controller: _phoneController,
             errorText: _phoneError,
             onChanged: _edited,
-            onSubmitted: (_) => _withPassword ? null : _requestLoginOtp(),
           ),
-          if (_withPassword) ...[
-            const SizedBox(height: AarastV3Field.gap),
-            JourneyTextField(
-              key: const ValueKey('login-password'),
-              label: 'كلمة المرور',
-              controller: _passwordController,
-              obscureText: true,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.password],
-              errorText: _passwordError,
-              onChanged: _edited,
-              onSubmitted: (_) => _submit(),
-            ),
-          ],
-          Wrap(
-            spacing: AarastV3Space.x2,
-            children: [
-              JourneyTextAction(
-                key: const ValueKey('login-mode'),
-                label: _withPassword
-                    ? 'الدخول برمز واتساب'
-                    : 'الدخول بكلمة المرور',
-                color: AarastV3Color.primaryDark,
-                onPressed: auth.isSubmitting ? null : _switchMode,
-              ),
-              if (_withPassword)
-                JourneyTextAction(
-                  key: const ValueKey('login-forgot-password-action'),
-                  label: 'نسيت كلمة المرور؟',
-                  onPressed: _openResetPassword,
-                ),
-            ],
+          const SizedBox(height: AarastV3Field.gap),
+          JourneyTextField(
+            key: const ValueKey('login-password'),
+            label: 'كلمة المرور',
+            controller: _passwordController,
+            obscureText: true,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.password],
+            errorText: _passwordError,
+            onChanged: _edited,
+            onSubmitted: (_) => _submit(),
+          ),
+          JourneyTextAction(
+            key: const ValueKey('login-forgot-password-action'),
+            label: 'نسيت كلمة المرور؟',
+            color: AarastV3Color.primaryDark,
+            onPressed: auth.isSubmitting ? null : _openResetPassword,
           ),
           const SizedBox(height: AarastV3Space.x3),
           if (error != null) ...[
@@ -239,13 +221,11 @@ class _LoginScreenState extends State<LoginScreen> {
           KeepVisibleWhileTyping(
             child: JourneyButton(
               key: const ValueKey('login-submit'),
-              label: _withPassword
-                  ? 'تسجيل الدخول'
-                  : context.say('أرسل الرمز', 'أرسلي الرمز'),
+              label: 'تسجيل الدخول',
               expand: true,
               large: true,
               loading: auth.isSubmitting,
-              onPressed: _withPassword ? _submit : _requestLoginOtp,
+              onPressed: _submit,
             ),
           ),
           SignInAlternatives(
@@ -257,14 +237,6 @@ class _LoginScreenState extends State<LoginScreen> {
         ],
       ),
     );
-  }
-
-  void _switchMode() {
-    context.read<AuthController>().clearError();
-    setState(() {
-      _withPassword = !_withPassword;
-      _submitAttempted = false;
-    });
   }
 
   /// No account: the door, where a plan is made or a service offered.

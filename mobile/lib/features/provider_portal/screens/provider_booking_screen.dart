@@ -286,7 +286,7 @@ class ProviderBookingEndedScreen extends StatelessWidget {
     final day = booking.eventDate;
     final today = providerToday();
     final own =
-        context.watch<ProviderOwnBookingsProvider?>()?.onDay(day).length ?? 0;
+        context.watch<ProviderOwnBookingsProvider?>()?.onDay(day) ?? const [];
     final info = providerDayOf(day, dashboard, own: own);
     // Said only while true: a day ahead that nothing holds now.
     final freed =

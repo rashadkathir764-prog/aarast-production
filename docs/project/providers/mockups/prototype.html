@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أعرست: نموذج تفاعلي للمزوّد (P10)</title>
+<style>
+@font-face { font-family: Tajawal; src: url("../../../../mobile/assets/fonts/Tajawal-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: Plex; src: url("../../../../mobile/assets/fonts/IBMPlexSansArabic-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: Plex; src: url("../../../../mobile/assets/fonts/IBMPlexSansArabic-Bold.ttf"); font-weight: 700; }
+:root { --canvas:#FDFCF8; --paper:#FFF; --text:#241116; --muted:#645458; --faint:#766A6D; --line:#E3DAD3; --edge:#8E8279;
+  --primary:#800020; --primary-dark:#590016; --primary-soft:#FBE8EF; --accent:#FBDFA6; --on-muted:#EFDCE1;
+  --mint:#25774F; --mint-soft:#DDF1E6; --amber:#9A5F0E; --amber-soft:#FCEFD8; --danger:#B8432A; --danger-soft:#FCE9E4; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #EFEAE4; font-family: Plex, sans-serif; color: var(--text); display: flex; gap: 32px; justify-content: center; align-items: flex-start; padding: 28px 16px; flex-wrap: wrap; }
+.phone { width: 360px; height: 740px; background: var(--canvas); border-radius: 28px; border: 1px solid #D9D0C8; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+.scroll { flex: 1; overflow-y: auto; padding: 16px; }
+.guide { width: 320px; font-size: 14px; line-height: 1.8; color: var(--muted); }
+.guide h1 { font-family: Tajawal; font-size: 20px; color: var(--text); margin-bottom: 8px; }
+.guide ol { padding-right: 18px; margin: 8px 0 16px; }
+.guide .log { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px; font-size: 12px; min-height: 80px; }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; min-height: 44px; }
+.top h2 { font-family: Tajawal; font-size: 19px; }
+.top small { color: var(--muted); font-size: 13px; display: block; }
+.top .who { flex: 1; }
+button { font-family: Plex; cursor: pointer; }
+.iconbtn { width: 44px; height: 44px; border: 0; background: none; font-size: 22px; color: var(--text); }
+.hero { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; border-radius: 24px; padding: 18px 20px; margin-bottom: 20px; }
+.hero .k { color: var(--on-muted); font-size: 13px; }
+.hero h3 { font-family: Tajawal; font-size: 20px; margin-top: 4px; }
+.hero .fig { font-family: Tajawal; font-size: 24px; color: var(--accent); margin-top: 6px; }
+.sec { font-family: Tajawal; font-size: 16px; margin: 4px 2px 8px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; margin-bottom: 16px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 60px; width: 100%; background: none; border: 0; text-align: right; color: inherit; }
+.row + .row { border-top: 1px solid var(--line); }
+.row .t { flex: 1; } .row b { display: block; font-size: 15px; } .row span { color: var(--muted); font-size: 13px; }
+.amt { font-family: Tajawal; font-size: 15px; white-space: nowrap; }
+.void { text-decoration: line-through; color: var(--faint) !important; }
+.empty { padding: 20px 14px; color: var(--muted); font-size: 14px; text-align: center; }
+.sum { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 14px 6px; }
+.sum div + div { border-right: 1px solid var(--line); }
+.sum small { display: block; color: var(--muted); font-size: 12px; } .sum strong { font-family: Tajawal; font-size: 17px; }
+.btns { display: flex; gap: 8px; margin-bottom: 14px; }
+.btn { flex: 1; min-height: 48px; border-radius: 12px; border: 0; font-weight: 700; font-size: 14px; }
+.btn.p { background: var(--primary); color: #fff; } .btn.s { background: var(--primary-soft); color: var(--primary); }
+.btn.g { background: none; color: var(--danger); border: 1px solid var(--line); } .btn.d { background: var(--danger); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+.fab { position: absolute; left: 16px; bottom: 16px; width: 56px; height: 56px; border-radius: 18px; border: 0; background: var(--primary); color: #fff; font-size: 28px; }
+.field { display: block; margin-bottom: 12px; }
+.field span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.field input, .field select { width: 100%; min-height: 48px; border: 1px solid var(--edge); border-radius: 12px; padding: 0 12px; font-family: Plex; font-size: 15px; background: var(--paper); color: var(--text); }
+.err { color: var(--danger); font-size: 13px; margin: -6px 4px 12px; min-height: 1em; }
+.note { font-size: 12px; color: var(--muted); line-height: 1.6; margin: -6px 4px 14px; }
+.dim { position: absolute; inset: 0; background: rgba(36,17,22,.45); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--paper); border-radius: 24px 24px 0 0; padding: 20px 16px; }
+.sheet h3 { font-family: Tajawal; font-size: 19px; margin-bottom: 6px; } .sheet p { color: var(--muted); font-size: 14px; margin-bottom: 12px; line-height: 1.7; }
+.calc { background: var(--canvas); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; }
+.calc div { display: flex; justify-content: space-between; padding: 3px 0; }
+.receipt { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+.receipt .head { text-align: center; border-bottom: 1px dashed var(--line); padding-bottom: 10px; margin-bottom: 10px; }
+.receipt .head b { font-family: Tajawal; font-size: 17px; display: block; } .receipt .head span { color: var(--muted); font-size: 12px; }
+.receipt .big { text-align: center; font-family: Tajawal; font-size: 28px; color: var(--primary); margin: 6px 0; }
+.receipt .lines div { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
+.receipt .lines em { font-style: normal; color: var(--muted); }
+.badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--danger-soft); color: var(--danger); margin-bottom: 8px; }
+.toast { position: absolute; right: 16px; left: 16px; bottom: 84px; background: var(--text); color: #fff; border-radius: 12px; padding: 12px 14px; font-size: 13px; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="phone" id="phone"></div>
+<aside class="guide">
+  <h1>نموذج تفاعلي (P10)</h1>
+  <p>هاتف واحد بحالة حقيقية. الحساب نفسه في <code>OPERATING_MODEL.md</code> القسم 6. لا خادم: كل شيء في الصفحة ويضيع عند إعادة تحميلها.</p>
+  <ol>
+    <li><b>ر1:</b> «+» ثم سجّل حجزًا بعربون، وشاهد سنده.</li>
+    <li>جرّب «احفظ» مع «انقطاع النت» مفعّلًا ثم أعد المحاولة: لا حجز مكرر.</li>
+    <li><b>ر6:</b> من الحجز افتح السند وألغِه بسبب، ثم سجّل دفعة صحيحة.</li>
+    <li><b>ر5:</b> ألغِ الحجز واختر كم تحتفظ به.</li>
+  </ol>
+  <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="offline"> انقطاع النت عند الحفظ القادم</label>
+  <div class="log" id="log">سجل ما يصل «الخادم» يظهر هنا.</div>
+</aside>
+<script>
+const fmt = n => n.toLocaleString('en-US');
+const S = { bookings: [], receiptNo: 16, refundNo: 0, seen: new Set(), view: { name: 'home' }, toast: '' };
+const phone = document.getElementById('phone');
+const log = m => { const l = document.getElementById('log'); l.innerHTML = '• ' + m + '<br>' + (l.dataset.used ? l.innerHTML : ''); l.dataset.used = 1; };
+
+// The model's numbers, one place (OPERATING_MODEL 6)
+function money(b) {
+  const live = b.entries.filter(e => !e.voided);
+  const received = live.filter(e => e.kind === 'pay').reduce((s, e) => s + e.amount, 0)
+                 - live.filter(e => e.kind === 'refund').reduce((s, e) => s + e.amount, 0);
+  const value = b.cancelled ? received : b.price;          // cancel settlement: value becomes what he kept
+  return { received, left: Math.max(value - received, 0), value };
+}
+
+// A fake server with idempotency: the same request id never writes twice
+function server(requestId, write) {
+  if (document.getElementById('offline').checked) {
+    document.getElementById('offline').checked = false;
+    if (!S.seen.has(requestId)) { S.seen.add(requestId); write(); log('الخادم حفظ (' + requestId + ') لكن الرد لم يصل الجوال'); }
+    throw new Error('offline');
+  }
+  if (S.seen.has(requestId)) { log('الخادم: الطلب ' + requestId + ' وصل من قبل، لم يُكتب مرتين'); return; }
+  S.seen.add(requestId); write(); log('الخادم حفظ (' + requestId + ')');
+}
+const rid = () => 'r' + Math.random().toString(36).slice(2, 7);
+
+function go(view) { S.view = view; S.toast = ''; render(); }
+
+function render() {
+  const v = S.view;
+  phone.innerHTML = { home, form, booking, receipt }[v.name](v);
+  if (v.sheet) phone.insertAdjacentHTML('beforeend', '<div class="dim"></div>' + v.sheet(v));
+  if (S.toast) phone.insertAdjacentHTML('beforeend', `<div class="toast" role="status">${S.toast}</div>`);
+}
+
+function home() {
+  const live = S.bookings.filter(b => !b.cancelled), gone = S.bookings.filter(b => b.cancelled);
+  const tonight = live[0];
+  const rows = list => list.map(b => { const m = money(b);
+    return `<button class="row" onclick="go({name:'booking',id:${b.id}})"><div class="t"><b>${b.client}</b><span>${b.day}، ${b.period}${b.cancelled ? ' · ملغى' : ''}</span></div><div class="amt">${b.cancelled ? 'احتفظت ' + fmt(m.received) : 'باقي ' + fmt(m.left)} ر.ي</div></button>`; }).join('');
+  return `<div class="scroll">
+    <div class="top"><div class="who"><h2>قاعة الياسمين</h2><small>قاعات · صنعاء</small></div></div>
+    ${tonight ? `<div class="hero"><div class="k">${tonight.day}، ${tonight.period}</div><h3>عرس ${tonight.client}</h3><div class="fig">${fmt(money(tonight).left)} <small style="font-size:14px;color:var(--on-muted)">ر.ي باقي عليهم</small></div></div>`
+              : `<div class="hero"><div class="k">لا حجوزات قادمة</div><h3>سجّل أول حجز من «+»</h3></div>`}
+    <div class="sec">الحجوزات</div><div class="card">${rows(live) || '<div class="empty">لا حجوزات بعد.</div>'}</div>
+    ${gone.length ? `<div class="sec">الملغاة</div><div class="card">${rows(gone)}</div>` : ''}
+  </div><button class="fab" aria-label="حجز جديد" onclick="go({name:'form',req:rid()})">+</button>`;
+}
+
+function form(v) {
+  return `<div class="scroll">
+    <div class="top"><button class="iconbtn" aria-label="رجوع" onclick="go({name:'home'})">›</button><div class="who"><h2>حجز جديد</h2></div></div>
+    <label class="field"><span>العميل</span><input id="f-client" value="${v.client ?? 'آل سالم'}"></label>
+    <label class="field"><span>اليوم</span><input id="f-day" value="${v.day ?? 'الخميس 10 ديسمبر'}"></label>
+    <label class="field"><span>الفترة</span><select id="f-period"><option>مسائية</option><option>صباحية</option><option>عصرية</option><option>يوم كامل</option></select></label>
+    <label class="field"><span>السعر (ر.ي)</span><input id="f-price" inputmode="numeric" value="${v.price ?? 500000}"></label>
+    <label class="field"><span>عربون استلمته الآن (ر.ي)</span><input id="f-dep" inputmode="numeric" value="${v.dep ?? 100000}"></label>
+    <div class="err" id="f-err">${v.err ?? ''}</div>
+    <button class="btn p" style="width:100%" onclick="saveBooking('${v.req}')">احفظ الحجز</button>
+  </div>`;
+}
+
+function saveBooking(req) {
+  const client = document.getElementById('f-client').value.trim(), day = document.getElementById('f-day').value.trim();
+  const period = document.getElementById('f-period').value, price = +document.getElementById('f-price').value || 0, dep = +document.getElementById('f-dep').value || 0;
+  const keep = { name: 'form', req, client, day, price, dep };
+  if (S.seen.has(req)) {   // the server already has it: return what it saved
+    log('الخادم: الطلب ' + req + ' وصل من قبل، رجع الحجز نفسه ولم يُكتب مرتين');
+    return finishBooking(req);
+  }
+  if (!client) return go({ ...keep, err: 'اكتب اسم العميل.' });
+  if (dep > price) return go({ ...keep, err: 'العربون أكثر من السعر.' });
+  if (S.bookings.some(b => !b.cancelled && b.day === day && (b.period === period || b.period === 'يوم كامل' || period === 'يوم كامل')))
+    return go({ ...keep, err: 'القاعة محجوزة في هذا اليوم والفترة.' });
+  try {
+    server(req, () => { const id = S.bookings.length + 1;
+      const b = { id, req, client, day, period, price, cancelled: false, entries: [] };
+      if (dep) b.entries.push({ kind: 'pay', amount: dep, no: ++S.receiptNo, voided: null, snap: null });
+      S.bookings.push(b); if (dep) snapshot(b, b.entries[0]); });
+  } catch { return go({ ...keep, err: 'ما انحفظ بعد: انقطع الاتصال. أعد المحاولة، ولن يتكرر الحجز.' }); }
+  finishBooking(req);
+}
+
+function finishBooking(req) {
+  const b = S.bookings.find(x => x.req === req);
+  S.view = { name: 'booking', id: b.id }; S.toast = b.entries.length ? `انحفظ الحجز، وسند ${b.entries[0].no} جاهز.` : 'انحفظ الحجز.'; render();
+}
+
+// The receipt is frozen at issue (OPERATING_MODEL 7)
+function snapshot(b, e) { const m = money(b); e.snap = { client: b.client, day: b.day, price: b.price, left: m.left, amount: e.amount, kind: e.kind }; }
+
+function booking(v) {
+  const b = S.bookings.find(x => x.id === v.id), m = money(b);
+  const rows = b.entries.map((e, i) => `<button class="row" onclick="go({name:'receipt',id:${b.id},i:${i}})"><div class="t"><b class="${e.voided ? 'void' : ''}">${e.kind === 'refund' ? 'سند استرداد ' + e.no : 'سند ' + e.no}</b><span>${e.voided ? 'ملغى: ' + e.voided : (e.kind === 'refund' ? 'رددته للعميل' : 'دفعة')}</span></div><div class="amt ${e.voided ? 'void' : ''}">${fmt(e.amount)} ر.ي</div></button>`).join('');
+  return `<div class="scroll">
+    <div class="top"><button class="iconbtn" aria-label="رجوع" onclick="go({name:'home'})">›</button><div class="who"><h2>${b.client}</h2><small>${b.day}، ${b.period}${b.cancelled ? ' · ملغى' : ''}</small></div></div>
+    <div class="card"><div class="sum"><div><small>${b.cancelled ? 'احتفظت' : 'السعر'}</small><strong>${fmt(m.value)}</strong></div><div><small>استلمت</small><strong style="color:var(--mint)">${fmt(m.received)}</strong></div><div><small>باقي</small><strong>${fmt(m.left)}</strong></div></div></div>
+    ${b.cancelled ? '<p class="note">ملغى: القاعة حرة، ولا باقٍ ولا تذكير. السندات باقية.</p>' :
+      `<div class="btns"><button class="btn p" onclick="go({name:'booking',id:${b.id},req:rid(),sheet:paySheet})">سجّل دفعة</button></div>`}
+    <div class="sec">الدفعات والسندات</div><div class="card">${rows || '<div class="empty">لا دفعات بعد.</div>'}</div>
+    ${b.cancelled ? '' : `<button class="btn g" style="width:100%" onclick="go({name:'booking',id:${b.id},req:rid(),sheet:cancelSheet})">ألغِ الحجز</button>`}
+  </div>`;
+}
+
+function paySheet(v) { const b = S.bookings.find(x => x.id === v.id), m = money(b);
+  return `<div class="sheet"><h3>سجّل دفعة من ${b.client}</h3><p>الباقي ${fmt(m.left)} ر.ي.</p>
+    <label class="field"><span>المبلغ (ر.ي)</span><input id="p-amt" inputmode="numeric" value="${v.amt ?? Math.min(100000, m.left)}"></label>
+    <div class="err">${v.err ?? ''}</div>
+    <div class="btns"><button class="btn s" onclick="go({name:'booking',id:${b.id}})">رجوع</button><button class="btn p" onclick="pay(${b.id},'${v.req}')">سجّل</button></div></div>`; }
+
+function pay(id, req) {
+  const b = S.bookings.find(x => x.id === id), amt = +document.getElementById('p-amt').value || 0, m = money(b);
+  const keep = { name: 'booking', id, req, sheet: paySheet, amt };
+  if (S.seen.has(req)) { log('الخادم: الطلب ' + req + ' وصل من قبل، لم تُكتب الدفعة مرتين'); S.view = { name: 'booking', id }; S.toast = 'الدفعة محفوظة من قبل.'; return render(); }
+  if (amt <= 0) return go({ ...keep, err: 'اكتب مبلغًا.' });
+  if (amt > m.left) return go({ ...keep, err: 'أكثر من الباقي (' + fmt(m.left) + ').' });
+  try { server(req, () => { const e = { kind: 'pay', amount: amt, no: ++S.receiptNo, voided: null }; b.entries.push(e); snapshot(b, e); }); }
+  catch { return go({ ...keep, err: 'ما انحفظت بعد: انقطع الاتصال. أعد المحاولة، ولن تتكرر.' }); }
+  S.view = { name: 'booking', id }; S.toast = `انحفظت الدفعة، وسند ${b.entries.at(-1).no} جاهز.`; render();
+}
+
+function cancelSheet(v) { const b = S.bookings.find(x => x.id === v.id), m = money(b), keepAmt = v.keepAmt ?? m.received;
+  return `<div class="sheet"><h3>ألغِ حجز ${b.client}</h3><p>استلمت منهم ${fmt(m.received)} ر.ي. اكتب كم تحتفظ به، والباقي يُسجَّل مردودًا بسند استرداد.</p>
+    <label class="field"><span>تحتفظ بـ (ر.ي)</span><input id="c-keep" inputmode="numeric" value="${keepAmt}" oninput="this.closest('.sheet').querySelector('#c-ref').textContent=(${m.received}-(+this.value||0)).toLocaleString('en-US')"></label>
+    <div class="calc"><div><span>تردّ لهم</span><span><b id="c-ref">${fmt(m.received - keepAmt)}</b> ر.ي</span></div><div><span>يصير الحجز</span><span>ملغى، القاعة حرة، باقي 0</span></div></div>
+    <div class="err">${v.err ?? ''}</div>
+    <div class="btns"><button class="btn s" onclick="go({name:'booking',id:${b.id}})">رجوع</button><button class="btn d" onclick="cancelB(${b.id},'${v.req}')">ألغِ الحجز</button></div></div>`; }
+
+function cancelB(id, req) {
+  const b = S.bookings.find(x => x.id === id), m = money(b), keepAmt = +document.getElementById('c-keep').value || 0;
+  if (S.seen.has(req)) { log('الخادم: الطلب ' + req + ' وصل من قبل، لم يُلغَ مرتين'); S.view = { name: 'booking', id }; S.toast = 'الحجز ملغى من قبل.'; return render(); }
+  if (keepAmt < 0 || keepAmt > m.received) return go({ name: 'booking', id, req, sheet: cancelSheet, keepAmt, err: 'من 0 إلى ' + fmt(m.received) + '.' });
+  try { server(req, () => { const refund = m.received - keepAmt;
+    if (refund > 0) { const e = { kind: 'refund', amount: refund, no: ++S.refundNo, voided: null }; b.entries.push(e); }
+    b.cancelled = true; b.entries.filter(e => e.kind === 'refund').forEach(e => snapshot(b, e)); }); }
+  catch { return go({ name: 'booking', id, req, sheet: cancelSheet, keepAmt, err: 'ما انحفظ الإلغاء: انقطع الاتصال. أعد المحاولة.' }); }
+  S.view = { name: 'booking', id }; S.toast = 'أُلغي الحجز، والقاعة حرة.'; render();
+}
+
+function receipt(v) { const b = S.bookings.find(x => x.id === v.id), e = b.entries[v.i], s = e.snap;
+  return `<div class="scroll">
+    <div class="top"><button class="iconbtn" aria-label="رجوع" onclick="go({name:'booking',id:${b.id}})">›</button><div class="who"><h2>${e.kind === 'refund' ? 'سند استرداد' : 'سند قبض'} ${e.no}</h2><small>كما صدر</small></div></div>
+    <div class="receipt">${e.voided ? `<span class="badge">ملغى: ${e.voided}</span>` : ''}
+      <div class="head"><b>قاعة الياسمين</b><span>صنعاء · 777 000 000</span></div>
+      <div style="text-align:center;font-size:13px;color:var(--muted)">${e.kind === 'refund' ? 'رددنا إلى' : 'استلمنا من'} ${s.client}</div>
+      <div class="big ${e.voided ? 'void' : ''}">${fmt(s.amount)} ر.ي</div>
+      <div class="lines"><div><em>عن</em><span>${s.day}</span></div><div><em>السعر</em><span>${fmt(s.price)} ر.ي</span></div><div><em>الباقي بعد هذا السند</em><span>${fmt(s.left)} ر.ي</span></div></div>
+    </div>
+    ${e.voided ? '' : `<div class="btns"><button class="btn p">واتساب</button><button class="btn s">PDF</button></div>
+      <label class="field"><span>سبب الإلغاء</span><input id="v-why" value="المبلغ خطأ"></label>
+      <button class="btn g" style="width:100%" onclick="voidR(${b.id},${v.i})">ألغِ السند</button>`}
+  </div>`; }
+
+function voidR(id, i) { const b = S.bookings.find(x => x.id === id), why = document.getElementById('v-why').value.trim();
+  if (!why) return; b.entries[i].voided = why; log('عكس قيد السند ' + b.entries[i].no + ' بسبب: ' + why + ' (لا حذف)');
+  S.view = { name: 'booking', id }; S.toast = `أُلغي السند ${b.entries[i].no}. رقمه لا يُعطى لغيره.`; render(); }
+
+render();
+</script>
+</body>
+</html>

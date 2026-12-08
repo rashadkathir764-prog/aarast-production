@@ -271,11 +271,8 @@ class _ProviderRequestsTabState extends State<ProviderRequestsTab> {
           askedDay,
           dashboard,
           own:
-              context
-                  .watch<ProviderOwnBookingsProvider?>()
-                  ?.onDay(askedDay)
-                  .length ??
-              0,
+              context.watch<ProviderOwnBookingsProvider?>()?.onDay(askedDay) ??
+              const [],
         ).takesNoMore;
     return ProviderRequestCard(
       quote: quote,

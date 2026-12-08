@@ -51,9 +51,10 @@ void main() {
 
       expect(success, isFalse);
       expect(harness.controller.errorCode, 'PHONE_VERIFICATION_REQUIRED');
-      // The sign-in screen's own button name (RA-MO-117: the message
-      // named «الدخول برمز تحقق», a button no screen has).
-      expect(harness.controller.errorMessage, contains('الدخول برمز واتساب'));
+      // D194: no button is named (sign-in by code is gone, RA-MO-117 named
+      // one no screen had); the code confirms the number once.
+      expect(harness.controller.errorMessage, contains('مرة واحدة'));
+      expect(harness.controller.errorMessage, isNot(contains('الدخول برمز')));
       expect(harness.controller.errorMessage, isNot(contains('غير صحيحة')));
     },
   );
@@ -82,26 +83,29 @@ void main() {
 
   // D160 step 2: the channel is down on the server's side; nothing was
   // sent, so the words say so and never blame the number.
-  test('a WhatsApp channel outage says nothing was sent, not the number', () async {
-    final harness = await _AuthHarness.create();
-    harness.repository.loginFailure = const ApiException(
-      'temporarily unavailable',
-      statusCode: 503,
-      serverCode: 'OTP_CHANNEL_UNAVAILABLE',
-    );
+  test(
+    'a WhatsApp channel outage says nothing was sent, not the number',
+    () async {
+      final harness = await _AuthHarness.create();
+      harness.repository.loginFailure = const ApiException(
+        'temporarily unavailable',
+        statusCode: 503,
+        serverCode: 'OTP_CHANNEL_UNAVAILABLE',
+      );
 
-    final success = await harness.controller.login(
-      phone: '777123456',
-      password: 'correct-password',
-    );
+      final success = await harness.controller.login(
+        phone: '777123456',
+        password: 'correct-password',
+      );
 
-    expect(success, isFalse);
-    expect(harness.controller.errorCode, 'OTP_CHANNEL_UNAVAILABLE');
-    expect(
-      harness.controller.errorMessage,
-      'لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبه بعد قليل.',
-    );
-  });
+      expect(success, isFalse);
+      expect(harness.controller.errorCode, 'OTP_CHANNEL_UNAVAILABLE');
+      expect(
+        harness.controller.errorMessage,
+        'لم يُرسل الرمز. رسائل واتساب متوقفة عندنا الآن. اطلبه بعد قليل.',
+      );
+    },
+  );
 
   test(
     'registration conflict is translated after phone ownership proof',
@@ -116,6 +120,7 @@ void main() {
       final success = await harness.controller.register(
         name: 'مستخدم',
         phone: '777123456',
+        password: 'secret-pass',
         otpCode: '123456',
       );
 
@@ -142,6 +147,7 @@ void main() {
       final success = await harness.controller.register(
         name: 'مشرف يستخدم التطبيق',
         phone: '777123456',
+        password: 'secret-pass',
         otpCode: '123456',
       );
 
@@ -239,6 +245,7 @@ class _FailingAuthRepository extends AuthRepository {
   Future<AuthResponse> register({
     required String name,
     required String phone,
+    required String password,
     String? otpCode,
     String? phoneProof,
     SessionAdmission? admit,

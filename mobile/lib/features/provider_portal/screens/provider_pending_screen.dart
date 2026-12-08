@@ -5,6 +5,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../marketplace/marketplace_api.dart' show ProviderDashboardProfile;
 import '../widgets/provider_join_parts.dart';
+import 'provider_calendar_tab.dart' show ProviderOwnRecordsEntry;
 
 /// p08 «طلبك قيد المراجعة»: what happens while the team reviews.
 ///
@@ -85,6 +86,8 @@ class ProviderPendingScreen extends StatelessWidget {
                     expand: true,
                     onPressed: () => _preview(context, kind),
                   ),
+                  // D189: his outside bookings do not wait for the review.
+                  const ProviderOwnRecordsEntry(),
                 ],
               ),
             ),

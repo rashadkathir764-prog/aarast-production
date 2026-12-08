@@ -21,8 +21,8 @@ void main() {
 
   // D7, D118: the journey field holds its label inside the box, at the one
   // field height (56);
-  // actions stay one comfortable touch target (48 to 56 px). D75: the
-  // number and a WhatsApp code come first; a password is the second way.
+  // actions stay one comfortable touch target (48 to 56 px). D194: the
+  // number and its password, always; no mode to switch, no code to send.
   testWidgets('the sign-in screen keeps its fields and actions to size', (
     tester,
   ) async {
@@ -32,23 +32,18 @@ void main() {
 
     await _pumpLogin(tester);
 
-    expect(
-      find.text('برقم جوالك نفسه، ونرسل رمزًا على واتساب.'),
-      findsOneWidget,
-    );
-    expect(find.byType(TextField), findsOneWidget);
-    expect(find.byKey(const ValueKey('login-password')), findsNothing);
-    expect(
-      find.byKey(const ValueKey('login-forgot-password-action')),
-      findsNothing,
-    );
+    expect(find.text('برقم جوالك وكلمة المرور.'), findsOneWidget);
+    expect(find.text('برقم جوالك نفسه، ونرسل رمزًا على واتساب.'), findsNothing);
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('login-phone')), findsOneWidget);
+    expect(find.byKey(const ValueKey('login-password')), findsOneWidget);
     _expectFieldsToSize(tester);
 
-    final codeActions = {
-      'send the code': find.byKey(const ValueKey('login-submit')),
+    final actions = {
+      'sign in': find.byKey(const ValueKey('login-submit')),
       'no account': find.byKey(const ValueKey('login-register-action')),
     };
-    for (final MapEntry(key: label, value: action) in codeActions.entries) {
+    for (final MapEntry(key: label, value: action) in actions.entries) {
       expect(action, findsOneWidget);
       expect(
         tester.getSize(action).height,
@@ -59,34 +54,21 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('login-submit')),
-        matching: find.text('أرسل الرمز'),
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('ليس عندك حساب؟ ابدأ من هنا'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('login-mode')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('برقم جوالك وكلمة المرور.'), findsOneWidget);
-    expect(find.byType(TextField), findsNWidgets(2));
-    _expectFieldsToSize(tester);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('login-submit')),
         matching: find.text('تسجيل الدخول'),
       ),
       findsOneWidget,
     );
-    expect(
-      tester.getSize(find.byKey(const ValueKey('login-submit'))).height,
-      inInclusiveRange(48, 56),
-    );
+    expect(find.text('أرسل الرمز'), findsNothing);
+    expect(find.text('ليس عندك حساب؟ ابدأ من هنا'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('login-forgot-password-action')),
       findsOneWidget,
     );
-    expect(find.text('الدخول برمز واتساب'), findsOneWidget);
+    expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
+    // The old switch between a code and a password is gone (D194).
+    expect(find.byKey(const ValueKey('login-mode')), findsNothing);
+    expect(find.text('الدخول برمز واتساب'), findsNothing);
+    expect(find.text('الدخول بكلمة المرور'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -99,16 +81,26 @@ void main() {
 
       await _pumpLogin(tester, textScale: textScale);
 
-      // The same screen greets a provider, who has no wedding plan.
-      expect(find.text('تسجيل الدخول'), findsOneWidget);
+      // The same screen greets a provider, who has no wedding plan. The
+      // title and the button both read «تسجيل الدخول» (D194).
+      expect(find.text('تسجيل الدخول'), findsNWidgets(2));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('login-submit')),
+          matching: find.text('تسجيل الدخول'),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('خطتك'), findsNothing);
-      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byType(TextField), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('login-mode')), findsNothing);
       expect(tester.takeException(), isNull);
 
       for (final key in [
+        'login-password',
+        'login-forgot-password-action',
         'login-submit',
         'login-register-action',
-        'login-mode',
       ]) {
         final action = find.byKey(ValueKey(key));
         await tester.ensureVisible(action);
@@ -116,15 +108,6 @@ void main() {
         expect(action, findsOneWidget);
         expect(tester.takeException(), isNull);
       }
-
-      await tester.tap(find.byKey(const ValueKey('login-mode')));
-      await tester.pumpAndSettle();
-      expect(find.byType(TextField), findsNWidgets(2));
-      final forgot = find.byKey(const ValueKey('login-forgot-password-action'));
-      await tester.ensureVisible(forgot);
-      await tester.pumpAndSettle();
-      expect(forgot, findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
   }
 

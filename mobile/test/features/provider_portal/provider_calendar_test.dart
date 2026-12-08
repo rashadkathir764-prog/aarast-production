@@ -161,12 +161,14 @@ void main() {
       expect(find.text('فيه فرق فاضية'), findsNothing);
     });
 
-    testWidgets('the month before this one is not offered', (tester) async {
+    testWidgets('D189 (9): past months are his record and open', (
+      tester,
+    ) async {
       await _pump(tester, _api());
       final previous = tester.widget<JourneyRoundButton>(
         find.byKey(const Key('provider-calendar-previous')),
       );
-      expect(previous.onPressed, isNull);
+      expect(previous.onPressed, isNotNull);
     });
 
     testWidgets('«أقفل أيام» closes the days picked, together', (tester) async {

@@ -10,6 +10,10 @@ import 'package:integration_test/integration_test.dart';
 
 import 'support/journey_harness.dart';
 
+/// The new account's password (D194): a throwaway account on the walks'
+/// own local database, made fresh by each run.
+const _walkPassword = 'walk-groom-2026';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -101,10 +105,16 @@ void main() {
       });
 
       await walk.step('a08b_register', 'إنشاء الحساب', () async {
-        // D75: the name comes from the plan; only the number is asked.
+        // D75: the name comes from the plan; the number and, since D194, a
+        // password are asked. The number comes first, the password under it.
         final fields = find.byType(EditableText).evaluate().length;
         walk.note('حقول التسجيل: $fields');
-        await fillNth(fields - 1, phone);
+        await fillNth(0, phone);
+        await tester.enterText(
+          find.byKey(const ValueKey('register-password')),
+          _walkPassword,
+        );
+        await tester.pump(const Duration(milliseconds: 200));
         await walk.tapKey('register-submit', wait: 5);
       });
 

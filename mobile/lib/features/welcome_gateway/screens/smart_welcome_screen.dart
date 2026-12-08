@@ -18,6 +18,7 @@ import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/currency_label.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/hijri_date.dart';
 import '../../../core/utils/money_formatters.dart';
@@ -95,6 +96,10 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
 
   final _nameController = TextEditingController();
   final _budgetController = TextEditingController();
+
+  /// D195: the plan's one currency, asked with its budget; every amount of
+  /// the plan is in it, and it is fixed once money is recorded.
+  String _currency = 'YER';
   // a06: the mahr, what was handed over or received, the rest's day.
   final _mahrTotalController = TextEditingController();
   final _mahrSettledController = TextEditingController();
@@ -349,7 +354,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
       weddingDate: _dateUnknown ? null : _date,
       weddingDateUnknown: _dateUnknown,
       priorities: const [],
-      currency: 'YER',
+      currency: _currency,
       estimatedBudget: _budgetSkipped ? null : _budget?.toString(),
       budgetSkipped: _budgetSkipped,
       selectedCategoryKeys: const [],
@@ -578,6 +583,10 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
       _date = dayPassed ? null : kept;
       _dateUnknown = draft.weddingDateUnknown;
       _city = draft.city;
+      _currency = switch (draft.currency?.trim().toUpperCase()) {
+        final code? when code == 'SAR' || code == 'USD' => code,
+        _ => 'YER',
+      };
       _budgetSkipped = draft.budgetSkipped;
       final mahr = draft.mahr;
       if (mahr != null) {
@@ -616,7 +625,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
       persona: _persona,
       location: _location,
       weddingDate: _dateUnknown ? null : _date,
-      currency: 'YER',
+      currency: _currency,
       estimatedBudget: _budgetSkipped ? null : _budget?.toString(),
       startingItemNames: _catalogs().items,
       mahr: _mahr,
@@ -700,7 +709,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
       await _maybeRead<FinanceApi>()?.replaceMoneyBudget(
         planId: planId,
         totalBudget: draft.estimatedBudget,
-        currency: 'YER',
+        currency: draft.currency ?? 'YER',
         // D114: the plan's money reads it from the budget it keeps.
         budgetIncludesMahr: draft.budgetIncludesMahr,
         categories: [
@@ -776,7 +785,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
       // a time with no zone was read in the server's own zone.
       weddingDate: _dateUnknown || _date == null ? null : planDayToJson(_date!),
       estimatedBudget: _budgetSkipped ? null : _budget?.toString(),
-      currency: 'YER',
+      currency: _currency,
       selectedCategories: _catalogs().items,
       mahr: _mahr?.toRequestJson(),
       budgetIncludesMahr: _budgetIncludesMahr,
@@ -923,6 +932,11 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
         }),
         onMoreCities: _pickOtherCity,
         onBudgetChanged: () => setState(() => _budgetSkipped = false),
+        currency: _currency,
+        onCurrency: (code) {
+          setState(() => _currency = code);
+          _keepProgress(_step);
+        },
         missing: switch ((_city == null, _budget == null)) {
           (true, true) => context.say(
             'اختر المدينة واكتب الميزانية',
@@ -953,6 +967,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
         deferredDueDate: _mahrDeferredDueDate,
         onPickDeferredDueDate: _pickMahrDeferredDueDate,
         deferredError: _mahrDeferredError,
+        currency: _currency,
         remindsOfRest:
             _persona != GuestPersona.bride &&
             _mahrDueDate != null &&
@@ -1021,7 +1036,7 @@ class _SmartWelcomeScreenState extends State<SmartWelcomeScreen>
   /// 6,000,000» read bare, seen on a phone, 2026-12-06).
   String? _readyMoneyLine() {
     String mahrWords(num amount) =>
-        formatFullMoney(amount, currencyCode: 'YER');
+        formatFullMoney(amount, currencyCode: _currency);
     final parts = <String>[];
     final budget = _budgetSkipped ? null : _budget;
     if (budget != null) {

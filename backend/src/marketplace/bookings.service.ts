@@ -43,7 +43,9 @@ import {
 import * as bookings from "../modules/marketplace/infrastructure/marketplace-booking.repository";
 import * as dashboardStore from "../modules/marketplace/infrastructure/provider-dashboard.repository";
 import { isPlanItemBooked } from "../modules/marketplace/public/plan-booked-services";
-import { assertProviderOperational } from "../modules/marketplace/public/provider-access-policy";
+import {
+  assertProviderOperational,
+} from "../modules/marketplace/public/provider-access-policy";
 import {
   PROVIDER_READ_PORT,
   type ProviderReadPort,
@@ -88,6 +90,7 @@ import type {
   UpdateOwnBookingDto,
 } from "./dto/own-booking.dto";
 import * as ownBookings from "./provider-own-bookings";
+import { assertProviderKeepsOwnRecords } from "./provider-own-booking-policy";
 import {
   type AftercareViolation,
   autoCompleteBefore,
@@ -537,8 +540,11 @@ export class BookingsService {
 
   // ── His own calendar (D189) ──────────────────────────────────────────
 
-  /** The bookings he took outside Aarast, not cancelled, by day. */
-  async listOwnBookings(currentUser: AuthenticatedUser, range: { from?: string; to?: string }) {
+  /** The bookings he took outside Aarast by day; cancelled ones when asked. */
+  async listOwnBookings(
+    currentUser: AuthenticatedUser,
+    range: { from?: string; to?: string; cancelled?: string },
+  ) {
     return runRetryableTransaction(
       this.prisma,
       async (tx) => {
@@ -549,9 +555,21 @@ export class BookingsService {
     );
   }
 
+  /** One booking of his, a cancelled one too. */
+  async readOwnBooking(currentUser: AuthenticatedUser, id: string) {
+    return runRetryableTransaction(
+      this.prisma,
+      async (tx) => {
+        const provider = await this.ownedProvider(tx, currentUser);
+        return ownBookings.readOwnBooking(tx, provider.id, id);
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
   createOwnBooking(currentUser: AuthenticatedUser, dto: CreateOwnBookingDto) {
     return this.inOwnCalendar(currentUser, (tx, provider) =>
-      ownBookings.createOwnBooking(tx, provider.id, dto),
+      ownBookings.createOwnBooking(tx, provider, dto),
     );
   }
 
@@ -569,7 +587,7 @@ export class BookingsService {
 
   addOwnPayment(currentUser: AuthenticatedUser, id: string, dto: AddOwnPaymentDto) {
     return this.inOwnCalendar(currentUser, (tx, provider) =>
-      ownBookings.addOwnPayment(tx, provider.id, id, dto),
+      ownBookings.addOwnPayment(tx, provider, id, dto),
     );
   }
 
@@ -595,7 +613,8 @@ export class BookingsService {
 
   /**
    * D189: a write to his own calendar, as closing a day is (B-42): his
-   * provider, under his row lock, operational. The lock makes the day's
+   * provider, under his row lock, active or suspended (a stop in the
+   * marketplace never locks his own records). The lock makes the day's
    * seats and the receipt numbers one reading.
    */
   private inOwnCalendar<T>(
@@ -604,7 +623,7 @@ export class BookingsService {
   ): Promise<T> {
     return runSerializableTransaction(this.prisma, async (tx) => {
       const provider = await this.ownedProvider(tx, currentUser);
-      assertProviderOperational(await lockMarketplaceProvider(tx, provider.id, "UPDATE"));
+      assertProviderKeepsOwnRecords(await lockMarketplaceProvider(tx, provider.id, "UPDATE"));
       return write(tx, provider);
     });
   }

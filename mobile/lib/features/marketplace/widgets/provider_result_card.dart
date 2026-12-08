@@ -8,7 +8,6 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/l10n/aarast_text.dart';
 import '../../../core/media/aarast_network_image.dart';
 import '../../../core/preferences/device_preferences.dart';
-import '../../../core/utils/currency_label.dart' show defaultCurrencyCode;
 import '../../../core/widgets/aarast_pressable.dart';
 import '../models/marketplace_models.dart';
 import '../models/provider_budget_match_intent.dart';
@@ -282,8 +281,9 @@ ProviderStatusLine? _status(
     );
   }
   if (budget == null || !budget.hasBudget || prices == null) return null;
-  // A price in another currency is not compared with the item in riyals.
-  if (prices.currency != defaultCurrencyCode) return null;
+  // D195: a price in another currency than the plan's is not weighed
+  // against its item; nothing is converted.
+  if (!budget.sameCurrency(prices.currency)) return null;
   // One rule with his page (`priceFitsItem`): the row said «ضمن بندك» of a
   // price up to a fifth over the item, and «أقل من بندك» where the page
   // said «ضمن بندك» of the same provider.

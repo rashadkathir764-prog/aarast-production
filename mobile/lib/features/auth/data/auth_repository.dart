@@ -329,6 +329,7 @@ class AuthRepository implements SessionAuthTeardownPort {
   Future<AuthResponse> register({
     required String name,
     required String phone,
+    required String password,
     String? otpCode,
     String? phoneProof,
     SessionAdmission? admit,
@@ -338,6 +339,8 @@ class AuthRepository implements SessionAuthTeardownPort {
       body: {
         'name': name,
         'phone': normalizeYemeniPhone(phone),
+        // D194: the account is signed in to with this password.
+        'password': password,
         if (phoneProof != null)
           'phoneProof': phoneProof
         else

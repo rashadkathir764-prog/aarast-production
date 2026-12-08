@@ -879,6 +879,36 @@ abstract class AppText {
   /// **'محجوز'**
   String get ownBooked;
 
+  /// D195 (3): under the currency chips of his own booking when it has payments; the currency cannot change then (the server's OWN_BOOKING_CURRENCY_LOCKED).
+  ///
+  /// In ar, this message translates to:
+  /// **'على الحجز دفعات مسجلة، فلا تتغير عملته.'**
+  String get ownBookingCurrencyLocked;
+
+  /// D189 (8): profile row line when he works whole days.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم كله فترة واحدة'**
+  String get ownByPeriodOff;
+
+  /// D189 (8): profile row line when he works by period.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحية وليلية، ولكل فترة عددها'**
+  String get ownByPeriodOn;
+
+  /// D189 (8): the period choice was not saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من حفظ اختيارك. أعد المحاولة.'**
+  String get ownByPeriodSaveFailed;
+
+  /// D189 (8): profile row title; he chooses to work each day in a morning and an evening.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعمل بفترتين في اليوم'**
+  String get ownByPeriodTitle;
+
   /// D189: under an own booking's title: he wrote it, it did not come through Aarast.
   ///
   /// In ar, this message translates to:
@@ -909,11 +939,35 @@ abstract class AppText {
   /// **'تلغي حجز {name}؟'**
   String ownCancelTitle(String name);
 
+  /// D189 (2): ledger row and booking card, a booking he cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get ownCancelledBadge;
+
+  /// D189 (2): a cancelled booking opened from his ledger; read-only.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغيت هذا الحجز. يبقى في سجلك بإيصالاته، ويومه متاح.'**
+  String get ownCancelledNote;
+
   /// D189: the day sheet's state line when his own booking holds the day.
   ///
   /// In ar, this message translates to:
   /// **'عندك حجز'**
   String get ownDayHasBooking;
+
+  /// D189 (8): the day sheet's state line when he works by period.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصباح {morning}، والمساء {evening}'**
+  String ownDayPeriods(String morning, String evening);
+
+  /// D189 (3): booking card, the payments he removed; their receipts stay readable and their numbers are not reused.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعات حذفتها'**
+  String get ownDeletedPayments;
 
   /// D189: card action.
   ///
@@ -1010,6 +1064,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'العربون المستلم'**
   String get ownFieldDeposit;
+
+  /// D189 (11): new own booking, the day the deposit came in; its receipt carries it.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم استلام العربون'**
+  String get ownFieldDepositDay;
 
   /// D189: where receipt numbering starts.
   ///
@@ -1155,6 +1215,12 @@ abstract class AppText {
   /// **'ما سجّله العرسان لك'**
   String get ownLedgerCouples;
 
+  /// D195 (3): under his own month's totals when his bookings are in more than one currency; each currency's total stands alone.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل عملة على حدة، لا تُجمع ولا تُحوَّل.'**
+  String get ownLedgerEachCurrency;
+
   /// D189: the ledger section of his own bookings in the month.
   ///
   /// In ar, this message translates to:
@@ -1196,6 +1262,18 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'حساباتك'**
   String get ownLedgerTitle;
+
+  /// D189 (1): calendar and ledger, his own bookings could not be read; never shown as an empty day.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من قراءة حجوزاتك.'**
+  String get ownLoadFailed;
+
+  /// D189 (1): calendar and ledger, his own bookings could not be read for no network.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا اتصال الآن، فلم نقرأ حجوزاتك.'**
+  String get ownLoadOffline;
 
   /// D189: card action: a receipt for a payment.
   ///
@@ -1317,6 +1395,12 @@ abstract class AppText {
   /// **'صباحية'**
   String get ownPeriodMorning;
 
+  /// D189: under the period chips when he works by period and chose none.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الفترة: صباحية أو ليلية.'**
+  String get ownPeriodRequired;
+
   /// D189: an empty day picker.
   ///
   /// In ar, this message translates to:
@@ -1392,6 +1476,12 @@ abstract class AppText {
   /// **'لا جوال للعميل. أضفه من «عدّل» لترسل السند.'**
   String get ownReceiptNoPhone;
 
+  /// D189 (5): receipt header settings, the read failed; saving is held so an empty form never overwrites it.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من قراءة ترويسة إيصالاتك، فلا يُحفظ شيء قبل قراءتها.'**
+  String get ownReceiptProfileFailed;
+
   /// D189: the receipt settings' prompt.
   ///
   /// In ar, this message translates to:
@@ -1403,6 +1493,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'المستلم'**
   String get ownReceiptReceiver;
+
+  /// D189 (3): the receipt of a payment he removed, opened from his record.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذفت هذه الدفعة. يبقى إيصالها للاطلاع، ورقمه لا يُعطى لغيرها.'**
+  String get ownReceiptRemovedNote;
 
   /// D189: one payment in the receipt picker.
   ///
@@ -1506,6 +1602,12 @@ abstract class AppText {
   /// **'حُذفت الدفعة.'**
   String get ownRemovedPayment;
 
+  /// D189 (1): button under a failed read of his bookings or receipt header.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد المحاولة'**
+  String get ownRetry;
+
   /// D189: the form's button.
   ///
   /// In ar, this message translates to:
@@ -1529,6 +1631,30 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'حُفظت بيانات السند.'**
   String get ownSavedReceipt;
+
+  /// D189 (8): a free period.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح'**
+  String get ownSlotFree;
+
+  /// D189 (8): a period with no place left, when he takes more than one a day.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممتلئ'**
+  String get ownSlotFull;
+
+  /// D189 (8): places left in a period.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {count}'**
+  String ownSlotLeft(int count);
+
+  /// D189 (8): a period taken, when he takes one a day.
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز'**
+  String get ownSlotTaken;
 
   /// D189: card action: open a WhatsApp chat with the client.
   ///
@@ -1643,6 +1769,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'{kind, select, included{ما يشمله السعر} excluded{ما لا يشمله السعر} extra{اسم الإضافة} other{تفصيل العرض}}'**
   String providerOfferLineLabel(String kind);
+
+  /// D195: above the three currency chips under a provider's price (a service, a package, the joining service, an own booking). The price is kept in that currency, never converted. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملة السعر'**
+  String get providerPriceCurrency;
 
   /// The hint in «ما تشمله» in the provider application, by the chosen category like providerServiceNameExample.
   ///
@@ -3378,11 +3510,29 @@ abstract class AppText {
   /// **'{gender, select, female{لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبيه هنا، وإلا فاطلبي رمزًا جديدًا بعد دقيقة.} other{لم نتأكد من وصول الرمز على واتساب. إن وصلك فاكتبه هنا، وإلا فاطلب رمزًا جديدًا بعد دقيقة.}}'**
   String phoneCodeUncertain(String gender);
 
+  /// D158: shown in the phone country sheet when the search finds no country. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد دولة بهذا الاسم أو المفتاح.'**
+  String get phoneCountryNone;
+
   /// D158: the title of the sheet that picks the phone number's country, opened from the «+967» beside the number. Neutral form.
   ///
   /// In ar, this message translates to:
   /// **'دولة الرقم'**
   String get phoneCountryPick;
+
+  /// D158: the search field at the top of the phone country sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{ابحثي عن دولتك} other{ابحث عن دولتك}}'**
+  String phoneCountrySearch(String gender);
+
+  /// D158: the hint inside phoneCountrySearch: a country is found by its Arabic name or its calling code. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم أو المفتاح'**
+  String get phoneCountrySearchHint;
 
   /// When a number being added to an account belongs to another account (409 PHONE_IN_USE).
   ///
@@ -3545,6 +3695,36 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'{gender, select, female{اخرجي من حسابك} other{اخرج من حسابك}}'**
   String signOutOfAccount(String gender);
+
+  /// D194: the sign-up password field's error when it is left empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{اختاري كلمة مرور} other{اختر كلمة مرور}}'**
+  String signUpPasswordEmpty(String gender);
+
+  /// D194: under signUpPasswordLabel: the length the server takes and what the password is for.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{8 أحرف أو أكثر، وبها تدخلين مع رقمك} other{8 أحرف أو أكثر، وبها تدخل مع رقمك}}'**
+  String signUpPasswordHelp(String gender);
+
+  /// D194: the password field on the sign-up screens; the account is signed in to with the number and this password. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get signUpPasswordLabel;
+
+  /// D194: the sign-up password field's error past the server's 72 bytes. Neutral form.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور طويلة جدًّا، وتحتاج إلى اختصار'**
+  String get signUpPasswordLong;
+
+  /// D194: the sign-up password field's error when it has fewer than 8 characters.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{قصيرة. اجعليها 8 أحرف أو أكثر} other{قصيرة. اجعلها 8 أحرف أو أكثر}}'**
+  String signUpPasswordShort(String gender);
 
   /// RA-MO-97: under startupFailureTitle. Neutral form.
   ///

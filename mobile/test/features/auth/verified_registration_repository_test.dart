@@ -34,6 +34,7 @@ void main() {
     final completed = await repository.register(
       name: 'مستخدم جديد',
       phone: '777123456',
+      password: 'secret-pass',
       otpCode: '123456',
     );
 
@@ -59,6 +60,7 @@ void main() {
       await repository.register(
         name: 'سلمى',
         phone: '777123456',
+        password: 'secret-pass',
         phoneProof: 'proof-token',
       );
 
@@ -68,33 +70,33 @@ void main() {
     },
   );
 
-  test(
-    'D75: sign-up sends the name, number and code only, no password',
-    () async {
-      SharedPreferences.setMockInitialValues({});
-      final storage = AuthStorage(await SharedPreferences.getInstance());
-      final api = ApiClient(tokenProvider: storage.readAccessToken);
-      final adapter = _RegistrationAdapter();
-      api.dio.httpClientAdapter = adapter;
-      final repository = AuthRepository(api, storage);
+  test('D194: the code request carries no password; the sign-up sends it '
+      'with the code', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = AuthStorage(await SharedPreferences.getInstance());
+    final api = ApiClient(tokenProvider: storage.readAccessToken);
+    final adapter = _RegistrationAdapter();
+    api.dio.httpClientAdapter = adapter;
+    final repository = AuthRepository(api, storage);
 
-      await repository.startRegistration(name: 'سلمى', phone: '777123456');
-      await repository.register(
-        name: 'سلمى',
-        phone: '777123456',
-        otpCode: '123456',
-      );
+    await repository.startRegistration(name: 'سلمى', phone: '777123456');
+    await repository.register(
+      name: 'سلمى',
+      phone: '777123456',
+      password: 'secret-pass',
+      otpCode: '123456',
+    );
 
-      expect(
-        Map<String, Object?>.from(adapter.requests.first.data as Map).keys,
-        unorderedEquals(['name', 'phone']),
-      );
-      expect(
-        Map<String, Object?>.from(adapter.requests.last.data as Map).keys,
-        unorderedEquals(['name', 'phone', 'otpCode']),
-      );
-    },
-  );
+    expect(
+      Map<String, Object?>.from(adapter.requests.first.data as Map).keys,
+      unorderedEquals(['name', 'phone']),
+    );
+    expect(
+      Map<String, Object?>.from(adapter.requests.last.data as Map).keys,
+      unorderedEquals(['name', 'phone', 'password', 'otpCode']),
+    );
+    expect(adapter.requests.last.data['password'], 'secret-pass');
+  });
 
   test('D75: a sign-up code for a number with an account says so', () async {
     SharedPreferences.setMockInitialValues({});
@@ -107,6 +109,7 @@ void main() {
     final completed = await repository.register(
       name: 'سلمى',
       phone: '777123456',
+      password: 'secret-pass',
       otpCode: '123456',
     );
 

@@ -262,7 +262,11 @@ test('his own bookings need a session, and what he writes is checked before the 
 
   const token = app.tokenFor({ id: 'provider-user' });
   assert.equal((await app.request('GET', `${path}?from=${day}&to=${day}`, { token })).status, 200);
-  assert.deepEqual(called('listOwnBookings')[0].args[1], { from: day, to: day });
+  assert.deepEqual(called('listOwnBookings')[0].args[1], { from: day, to: day, cancelled: undefined });
+  assert.equal((await app.request('GET', `${path}?cancelled=include`, { token })).status, 200);
+  assert.deepEqual(called('listOwnBookings')[1].args[1], { from: undefined, to: undefined, cancelled: 'include' });
+  assert.equal((await app.request('GET', `${path}/not-a-uuid`, { token })).status, 400);
+  assert.equal(called('readOwnBooking').length, 0);
 
   for (const bad of [
     {},
@@ -281,6 +285,9 @@ test('his own bookings need a session, and what he writes is checked before the 
     { ...good, price: 1000.5 },
     { ...good, price: '1000' },
     { ...good, deposit: -1 },
+    { ...good, currency: 'EUR' },
+    { ...good, currency: 'usd' },
+    { ...good, currency: null },
     { ...good, nextDueAmount: 0 },
     { ...good, note: 'م'.repeat(501) },
     { ...good, extra: 1 },
@@ -296,6 +303,7 @@ test('his own bookings need a session, and what he writes is checked before the 
     occasion: 'MILKA',
     clientPhone: '+967 ٧٧٧ 123',
     price: 500000,
+    currency: 'USD',
     deposit: 100000,
     depositPaidOn: day,
     nextDueAmount: 150000,
@@ -307,7 +315,14 @@ test('his own bookings need a session, and what he writes is checked before the 
 
   // A change: only what is sent; null clears an optional field, never the name or the day.
   assert.equal((await app.request('PATCH', `${path}/not-a-uuid`, { token, body: { note: null } })).status, 400);
-  for (const bad of [{ clientName: null }, { eventDate: null }, { deposit: 100 }, { price: -5 }]) {
+  for (const bad of [
+    { clientName: null },
+    { eventDate: null },
+    { deposit: 100 },
+    { price: -5 },
+    { currency: 'EUR' },
+    { currency: null },
+  ]) {
     assert.equal((await app.request('PATCH', `${path}/${UUID}`, { token, body: bad })).status, 400, JSON.stringify(bad));
   }
   assert.equal((await app.request('PATCH', `${path}/${UUID}`, { token, body: { price: null, clientPhone: null } })).status, 200);

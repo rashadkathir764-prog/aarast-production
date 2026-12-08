@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/l10n/aarast_text.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/phone/phone_links.dart';
 import '../../../core/utils/amount_words.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
@@ -45,6 +46,9 @@ class ProviderReceiptScreen extends StatefulWidget {
 }
 
 class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
+  /// D189 (6): one removal however often it is resent.
+  final _removeRequestId = ApiClient.newClientRequestId();
+
   @override
   void initState() {
     super.initState();
@@ -52,37 +56,75 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
     if (own.receipt == null) own.loadReceipt();
   }
 
-  /// What the client had paid after this payment: the payments up to and
-  /// with its number.
+  /// D189 (4): the receipt as it was issued; null for one issued before
+  /// receipts were kept, read from the booking as it stands.
+  ProviderOwnReceiptCopy? get _copy => widget.payment.receipt;
+
+  /// What the client had paid after this payment: the live payments up to
+  /// and with its number (a receipt issued before copies were kept).
   int get _paidByThen => [
     for (final payment in widget.booking.payments)
       if (payment.receiptNo <= widget.payment.receiptNo) payment.amount,
   ].fold(0, (sum, amount) => sum + amount);
 
+  int? get _price => _copy == null ? widget.booking.price : _copy!.price;
+
   int? get _leftAfter {
+    if (_copy case final copy?) return copy.remainingAfter;
     final price = widget.booking.price;
     if (price == null) return null;
     final left = price - _paidByThen;
     return left < 0 ? 0 : left;
   }
 
+  String get _clientName => _copy?.clientName ?? widget.booking.clientName;
+
   String get _forLine => aarastText.ownReceiptForLine(
-    ownOccasionWord(widget.booking.occasion),
-    formatArabicDate(widget.booking.eventDate),
+    ownOccasionWord(_copy?.occasion ?? widget.booking.occasion),
+    formatArabicDate(_copy?.eventDate ?? widget.booking.eventDate),
   );
 
   String get _words => amountInWords(
     widget.payment.amount,
-    currency: currencySpokenLabelAr(defaultCurrencyCode),
+    currency: currencySpokenLabelAr(widget.payment.currency),
   );
+
+  /// An amount in the currency the money came in (D195 (3)).
+  String _money(int amount) => ownMoney(amount, widget.payment.currency);
+
+  /// His header: as issued, or his settings now for an older receipt.
+  ({
+    String? business,
+    String? phone,
+    String? address,
+    String? registration,
+    String? footer,
+  })
+  _header(ProviderReceiptProfile? profile) => _copy == null
+      ? (
+          business: profile?.businessName,
+          phone: profile?.phone,
+          address: profile?.address,
+          registration: profile?.registration,
+          footer: profile?.footer,
+        )
+      : (
+          business: _copy!.businessName,
+          phone: _copy!.phone,
+          address: _copy!.address,
+          registration: _copy!.registration,
+          footer: _copy!.footer,
+        );
 
   @override
   Widget build(BuildContext context) {
-    final receipt = context.watch<ProviderOwnBookingsProvider>().receipt;
+    final profile = context.watch<ProviderOwnBookingsProvider>().receipt;
+    final receipt = _header(profile);
     final text = aarastText;
-    final business = receipt?.businessName;
-    final contact = [?receipt?.address, ?receipt?.phone].join(' · ');
+    final business = receipt.business;
+    final contact = [?receipt.address, ?receipt.phone].join(' · ');
     final left = _leftAfter;
+    final removed = widget.payment.deletedAt != null;
     final canSend = whatsAppChatUri(widget.booking.clientPhone) != null;
     return AarastScreenFrame(
       backgroundColor: AarastV3Color.canvas,
@@ -97,7 +139,7 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
         children: [
           JourneySubHeader(
             title: text.ownReceiptTitle,
-            subtitle: widget.booking.clientName,
+            subtitle: _clientName,
             onBack: () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(height: AarastV3Space.x3),
@@ -128,10 +170,10 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
                     ),
                   ),
                 ],
-                if (receipt?.registration != null) ...[
+                if (receipt.registration case final registration?) ...[
                   const SizedBox(height: AarastV3Space.half),
                   Text(
-                    receipt!.registration!,
+                    registration,
                     style: JourneyType.of(
                       JourneyType.small,
                       color: AarastV3Color.textMuted,
@@ -170,7 +212,7 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
                   ],
                 ),
                 const SizedBox(height: AarastV3Space.x2),
-                _line(text.ownReceiptFrom, widget.booking.clientName),
+                _line(text.ownReceiptFrom, _clientName),
                 const SizedBox(height: AarastV3Space.x3),
                 JourneyBox(
                   color: AarastV3Color.primarySoft,
@@ -179,7 +221,7 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
                   child: Column(
                     children: [
                       Text(
-                        ownMoney(widget.payment.amount),
+                        _money(widget.payment.amount),
                         key: const Key('own-receipt-amount'),
                         style: JourneyType.of(
                           JourneyType.count,
@@ -198,10 +240,10 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
                 ),
                 const SizedBox(height: AarastV3Space.x2),
                 _line(text.ownReceiptFor, _forLine),
-                if (widget.booking.price != null)
-                  _line(text.ownFieldPrice, ownMoney(widget.booking.price!)),
+                if (_price case final price?)
+                  _line(text.ownFieldPrice, _money(price)),
                 if (left != null)
-                  _line(text.ownReceiptLeft, ownMoney(left), strong: true),
+                  _line(text.ownReceiptLeft, _money(left), strong: true),
                 const SizedBox(height: AarastV3Space.x6),
                 Row(
                   children: [
@@ -210,10 +252,10 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
                     Expanded(child: _signature(text.ownReceiptStamp)),
                   ],
                 ),
-                if (receipt?.footer != null) ...[
+                if (receipt.footer case final footer?) ...[
                   const SizedBox(height: AarastV3Space.x4),
                   Text(
-                    receipt!.footer!,
+                    footer,
                     textAlign: TextAlign.center,
                     style: JourneyType.of(
                       JourneyType.caption,
@@ -227,7 +269,17 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
           const SizedBox(height: AarastV3Space.x3),
           if (!canSend)
             JourneyNote(text: text.ownReceiptNoPhone, icon: LucideIcons.phone),
-          if (business == null || receipt?.phone == null)
+          if (removed) ...[
+            JourneyNote(
+              key: const Key('own-receipt-removed'),
+              text: text.ownReceiptRemovedNote,
+              icon: LucideIcons.trash2,
+              color: AarastV3Color.danger,
+              soft: AarastV3Color.dangerSoft,
+            ),
+            const SizedBox(height: AarastV3Space.x2),
+          ],
+          if (business == null || receipt.phone == null)
             Center(
               child: JourneyTextAction(
                 key: const Key('own-receipt-setup'),
@@ -239,15 +291,16 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
             ),
           // A payment written by mistake leaves the money here; its number
           // stays spent so a sent receipt never names another payment.
-          Center(
-            child: JourneyTextAction(
-              key: const Key('own-receipt-remove'),
-              label: text.ownRemovePayment,
-              icon: LucideIcons.trash2,
-              color: AarastV3Color.danger,
-              onPressed: _remove,
+          if (!removed)
+            Center(
+              child: JourneyTextAction(
+                key: const Key('own-receipt-remove'),
+                label: text.ownRemovePayment,
+                icon: LucideIcons.trash2,
+                color: AarastV3Color.danger,
+                onPressed: _remove,
+              ),
             ),
-          ),
           const SizedBox(height: AarastV3Space.x6),
         ],
       ),
@@ -304,7 +357,7 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
     final sure = await showJourneySheet<bool>(
       context: context,
       builder: (sheetContext) => JourneySheetBody(
-        title: text.ownRemovePaymentTitle(ownMoney(widget.payment.amount)),
+        title: text.ownRemovePaymentTitle(_money(widget.payment.amount)),
         subtitle: text.ownRemovePaymentBody('${widget.payment.receiptNo}'),
         children: [
           JourneyButton(
@@ -319,7 +372,11 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
       ),
     );
     if (sure != true || !mounted) return;
-    final saved = await own.removePayment(widget.booking.id, widget.payment.id);
+    final saved = await own.removePayment(
+      widget.booking.id,
+      widget.payment.id,
+      requestId: _removeRequestId,
+    );
     if (!mounted) return;
     if (saved == null) {
       AarastToast.showError(context, own.errorMessage ?? text.ownSaveFailed);
@@ -335,19 +392,21 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
       AarastToast.showInfo(context, aarastText.ownReceiptNoPhone);
       return;
     }
-    final receipt = context.read<ProviderOwnBookingsProvider>().receipt;
+    final receipt = _header(
+      context.read<ProviderOwnBookingsProvider>().receipt,
+    );
     final left = _leftAfter;
     final message = aarastText.ownReceiptMessage(
       '${widget.payment.receiptNo}',
-      receipt?.businessName ?? '',
-      widget.booking.clientName,
-      ownMoney(widget.payment.amount),
+      receipt.business ?? '',
+      _clientName,
+      _money(widget.payment.amount),
       _words,
       _forLine,
-      left == null ? '-' : ownMoney(left),
+      left == null ? '-' : _money(left),
       formatArabicDate(widget.payment.paidOn),
     );
-    final footer = receipt?.footer;
+    final footer = receipt.footer;
     final uri = chat.replace(
       queryParameters: {
         'text': footer == null ? message : '$message\n\n$footer',

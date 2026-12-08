@@ -7,6 +7,8 @@ import '../../../core/utils/hijri_date.dart';
 import '../../../core/widgets/aarast_pressable.dart';
 import '../../marketplace/marketplace_api.dart'
     show MarketplaceBooking, QuoteRequest;
+import '../data/provider_own_bookings.dart'
+    show ProviderOwnBooking, ProviderOwnPeriod;
 import '../providers/provider_dashboard_provider.dart';
 
 /// A fixed dimension of this layout, not a spacing step (D74).
@@ -41,6 +43,9 @@ class ProviderDay {
     required this.closed,
     this.capacity = 1,
     this.own = 0,
+    this.byPeriod = false,
+    this.ownMorning = 0,
+    this.ownEvening = 0,
   });
 
   final DateTime day;
@@ -52,24 +57,55 @@ class ProviderDay {
   final int capacity;
 
   /// D189: his bookings taken outside Aarast on the day; they take places
-  /// like confirmed ones.
+  /// like confirmed ones. All of them, whatever their period.
   final int own;
+
+  /// He works the day in two periods, morning and evening, each holding
+  /// [capacity] (his own choice in his profile).
+  final bool byPeriod;
+
+  /// Of [own], the ones held in the morning or the evening only.
+  final int ownMorning;
+  final int ownEvening;
 
   int get _taken => confirmed.length + own;
 
+  /// What holds both periods: an Aarast booking, and his own booking that
+  /// names no period.
+  int get _whole => confirmed.length + own - ownMorning - ownEvening;
+
+  int _leftOf(int taken) => capacity - taken < 0 ? 0 : capacity - taken;
+
+  /// Places left in the morning and in the evening, when he works by period.
+  int get leftMorning => _leftOf(_whole + ownMorning);
+  int get leftEvening => _leftOf(_whole + ownEvening);
+
   /// Places left for another confirmation (never below zero: a number he
-  /// lowered under the day's bookings keeps them).
-  int get left => capacity - _taken < 0 ? 0 : capacity - _taken;
+  /// lowered under the day's bookings keeps them). By period, an Aarast
+  /// booking holds the whole day, so the busier period decides.
+  int get left => byPeriod
+      ? (leftMorning < leftEvening ? leftMorning : leftEvening)
+      : _leftOf(_taken);
+
+  /// What the calendar says is left: by period, the places of both periods
+  /// (a morning taken of one each leaves «باقي 1»).
+  int get placesLeft => byPeriod ? leftMorning + leftEvening : left;
+
+  /// Room for one more of his own bookings, in one period at least.
+  bool get hasRoom => byPeriod ? leftMorning > 0 || leftEvening > 0 : left > 0;
 
   /// RA-BE-150 (Q-36): he takes nothing more on this day, because he closed
   /// it or his daily number is confirmed. No offer, «رد سريع» or written,
   /// is made for it; he answers such a request by declining.
   bool get takesNoMore => closed || (_taken > 0 && left == 0);
 
+  /// Full: by period, both periods are full.
+  bool get _full => _taken > 0 && !hasRoom;
+
   /// A full day first, then a request to answer, then a day with room, then
   /// a closed day: a closed day with a request still shows the request,
   /// which waits for his answer either way.
-  ProviderDayState get state => _taken > 0 && left == 0
+  ProviderDayState get state => _full
       ? ProviderDayState.booked
       : asked.isNotEmpty
       ? ProviderDayState.waiting
@@ -107,7 +143,7 @@ List<MarketplaceBooking> providerOpenBookings(
 ProviderDay providerDayOf(
   DateTime day,
   ProviderDashboardProvider dashboard, {
-  int own = 0,
+  List<ProviderOwnBooking> own = const [],
 }) {
   final open = providerOpenBookings(dashboard);
   return ProviderDay(
@@ -126,7 +162,10 @@ ProviderDay providerDayOf(
       (closed) => providerSameDay(closed, day),
     ),
     capacity: dashboard.profile?.dailyBookingCapacity ?? 1,
-    own: own,
+    own: own.length,
+    byPeriod: dashboard.profile?.bookingByPeriod ?? false,
+    ownMorning: own.where((b) => b.period == ProviderOwnPeriod.morning).length,
+    ownEvening: own.where((b) => b.period == ProviderOwnPeriod.evening).length,
   );
 }
 
@@ -289,7 +328,7 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = day.state;
     var (fg, bg) = providerDayColors(state);
-    var word = providerDayWord(state, left: day.left);
+    var word = providerDayWord(state, left: day.placesLeft);
     if (selected) {
       (fg, bg) = (AarastV3Color.onPrimary, AarastV3Color.primary);
       word = 'تغلقه';
@@ -345,15 +384,14 @@ class _DayCell extends StatelessWidget {
     return Padding(
       key: Key('provider-calendar-day-$number'),
       padding: const EdgeInsets.all(AarastV3Space.x1),
-      child: past
-          ? Semantics(label: label, excludeSemantics: true, child: cell)
-          : AarastPressable(
-              onTap: onTap,
-              semanticLabel: label,
-              selected: selected,
-              borderRadius: BorderRadius.circular(AarastV3Radius.control),
-              child: cell,
-            ),
+      // D189 (9): a past day opens too: he records a wedding he took there.
+      child: AarastPressable(
+        onTap: onTap,
+        semanticLabel: label,
+        selected: selected,
+        borderRadius: BorderRadius.circular(AarastV3Radius.control),
+        child: cell,
+      ),
     );
   }
 }

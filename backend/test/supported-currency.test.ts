@@ -58,6 +58,8 @@ test("RA-BE-149: every request form that takes a currency checks it against the 
       "AdminServiceDto",
       "ApplyProviderServiceDto",
       "CompleteOnboardingDto",
+      // A provider's own booking keeps its own currency (D195).
+      "CreateOwnBookingDto",
       "CreateProviderPackageDto",
       "CreateProviderServiceDto",
       "CreateQuoteOfferDto",
@@ -65,6 +67,7 @@ test("RA-BE-149: every request form that takes a currency checks it against the 
       // The phone's local plan, sent as onboarding's form (it extends it).
       "ImportLocalPlanDto",
       "ReplaceMoneyBudgetDto",
+      "UpdateOwnBookingDto",
       "UpdateProviderPackageDto",
       "UpdateProviderServiceDto",
       "UpdateQuoteOfferDto",

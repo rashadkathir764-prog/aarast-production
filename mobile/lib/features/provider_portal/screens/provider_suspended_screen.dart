@@ -9,6 +9,7 @@ import '../../../core/widgets/aarast_ui.dart';
 import '../../marketplace/marketplace_api.dart'
     show MarketplaceBooking, ProviderDashboardProfile;
 import '../widgets/provider_join_parts.dart';
+import 'provider_calendar_tab.dart' show ProviderOwnRecordsEntry;
 
 /// p12 «حسابك موقوف مؤقتًا»: since when, why, and the confirmed bookings
 /// that go on. The count is the upcoming CONFIRMED bookings from the
@@ -172,6 +173,8 @@ class ProviderSuspendedScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                  // D189: his outside bookings stay his in this state.
+                  const ProviderOwnRecordsEntry(),
                 ],
               ),
             ),

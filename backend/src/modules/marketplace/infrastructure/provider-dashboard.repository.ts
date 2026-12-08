@@ -41,6 +41,7 @@ export interface ProviderProfileChanges {
   coverThumbUrl?: string | null;
   coverMediumUrl?: string | null;
   dailyBookingCapacity?: number;
+  bookingByPeriod?: boolean;
 }
 
 export interface ServiceFields {

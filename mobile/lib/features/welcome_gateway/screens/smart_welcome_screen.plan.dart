@@ -468,7 +468,13 @@ class _PlaceBudgetStep extends StatelessWidget {
     required this.onNext,
     required this.onSkipBudget,
     required this.onBack,
+    required this.currency,
+    required this.onCurrency,
   });
+
+  /// D195: the plan's one currency, under its budget.
+  final String currency;
+  final ValueChanged<String> onCurrency;
 
   final List<String> cities;
   final String? city;
@@ -549,17 +555,23 @@ class _PlaceBudgetStep extends StatelessWidget {
           // Said as an example, as the budget screens say it: a bare figure
           // read as a budget already written, under a greyed «التالي».
           hint: 'مثلًا: 7,000,000',
-          suffix: 'ر.ي',
+          suffix: currencyLabelAr(currency),
           keyboardType: TextInputType.number,
           textDirection: TextDirection.ltr,
           textAlign: TextAlign.right,
-          // Whole riyals, grouped as typed: 7,000,000.
+          // Whole amounts, grouped as typed: 7,000,000.
           inputFormatters: const [MoneyInputFormatter()],
           helper: amount == null || amount <= 0
               ? null
-              : amountInWords(amount, currency: 'ر.ي'),
+              : amountInWords(amount, currency: currencyLabelAr(currency)),
           helperColor: context.accent.primaryDark,
           onChanged: (_) => onBudgetChanged(),
+        ),
+        const SizedBox(height: AarastV3Space.x3),
+        JourneyCurrencyChoice(
+          keyPrefix: 'welcome-currency',
+          value: currency,
+          onChanged: onCurrency,
         ),
         const SizedBox(height: AarastV3Space.x3),
         JourneyNote(

@@ -84,7 +84,10 @@ const _dataFiles = {
 /// (arabicWhenDay); the bookings' and the sharing's copies left.
 /// 2026-12-07 (D190): Codex's help screen took its words from
 /// parts/support.arb, and the account photo's label from account.arb.
-const _literalsLeft = 7072;
+/// 2026-12-08 (D194): the sign-up password's words in parts/sign_in.arb;
+/// (D195) the fixed «الأسعار بالريال اليمني» lines gave way to the
+/// currency chips.
+const _literalsLeft = 7060;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

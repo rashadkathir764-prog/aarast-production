@@ -328,10 +328,12 @@ mixin _AuthSignIn on _AuthControllerCore {
   }
 
   /// [otpCode] is the sign-up code; or [phoneProof], what a sign-in code
-  /// for this number proved (D75), so no second code is sent.
+  /// for this number proved (D75), so no second code is sent. [password]
+  /// is the one the account is signed in to with (D194).
   Future<bool> register({
     required String name,
     required String phone,
+    required String password,
     String? otpCode,
     String? phoneProof,
     String? resumeInviteToken,
@@ -348,6 +350,7 @@ mixin _AuthSignIn on _AuthControllerCore {
       final response = await _authRepository.register(
         name: name.trim(),
         phone: phone.trim(),
+        password: password,
         otpCode: otpCode,
         phoneProof: phoneProof,
         admit: _admitSession,
@@ -835,15 +838,14 @@ mixin _AuthSignIn on _AuthControllerCore {
     return switch (code) {
       'INVALID_CREDENTIALS' => _safeLoginFailureMessage,
       'OTP_DELIVERY_UNAVAILABLE' => aarastOtpDeliveryUnavailableMessage,
+      // D194: no sign-in by code is offered any more; the sign-in screen
+      // sends the one confirming code itself on this answer.
       'PHONE_VERIFICATION_REQUIRED' =>
-        // The button's own name on the sign-in screen («الدخول برمز
-        // تحقق», which this said before, is on no screen).
-        ReaderVoice.say(
-          'حساب التطبيق يحتاج تأكيد رقم الجوال. استعمل «الدخول برمز واتساب» وأكمل.',
-          'حساب التطبيق يحتاج تأكيد رقم الجوال. استعملي «الدخول برمز واتساب» وأكملي.',
-        ),
-      'ACCOUNT_ALREADY_EXISTS' =>
-        'لهذا الرقم حساب من قبل. الدخول إليه برمز واتساب من «تسجيل الدخول».',
+        'حساب التطبيق يحتاج تأكيد رقم الجوال مرة واحدة برمز على واتساب.',
+      'ACCOUNT_ALREADY_EXISTS' => ReaderVoice.say(
+        'لهذا الرقم حساب من قبل. ادخل إليه بكلمة المرور، أو من «نسيت كلمة المرور؟».',
+        'لهذا الرقم حساب من قبل. ادخلي إليه بكلمة المرور، أو من «نسيت كلمة المرور؟».',
+      ),
       'ADMIN_APP_PASSWORD_ALREADY_SET' => ReaderVoice.say(
         'حساب التطبيق لهذا الرقم جاهز من قبل. سجّل الدخول، أو استرجع كلمة مرور التطبيق.',
         'حساب التطبيق لهذا الرقم جاهز من قبل. سجّلي الدخول، أو استرجعي كلمة مرور التطبيق.',

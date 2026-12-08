@@ -42,31 +42,57 @@ class _ProviderDaySheet extends StatelessWidget {
     final ownBookings = context.watch<ProviderOwnBookingsProvider?>();
     final own = ownBookings?.onDay(day) ?? const <ProviderOwnBooking>[];
     final showHijri = context.watch<DevicePreferences?>()?.showHijri ?? true;
-    final info = providerDayOf(day, dashboard, own: own.length);
+    final info = providerDayOf(day, dashboard, own: own);
     final hijri = showHijri ? HijriDate.fromGregorian(day) : null;
-    final stateLine = switch (info.state) {
-      ProviderDayState.booked =>
-        info.capacity > 1
-            ? 'اليوم ممتلئ'
-            : info.confirmed.isEmpty
-            ? aarastText.ownDayHasBooking
-            : 'عندك حجز مؤكد',
-      ProviderDayState.room => 'باقي ${info.left} من ${info.capacity}',
-      ProviderDayState.waiting =>
-        info.asked.length == 1 ? 'طلب ينتظر تأكيدك' : 'طلبات تنتظر تأكيدك',
-      ProviderDayState.closed => 'أغلقته في تقويمك',
-      ProviderDayState.free => 'متاح',
-    };
+    String periodWord(int left) => left == 0
+        ? (info.capacity > 1 ? aarastText.ownSlotFull : aarastText.ownSlotTaken)
+        : info.capacity > 1
+        ? aarastText.ownSlotLeft(left)
+        : aarastText.ownSlotFree;
+    // By period, a day that holds something says each period.
+    final periodsLine =
+        info.byPeriod &&
+            (info.state == ProviderDayState.booked ||
+                info.state == ProviderDayState.room)
+        ? aarastText.ownDayPeriods(
+            periodWord(info.leftMorning),
+            periodWord(info.leftEvening),
+          )
+        : null;
+    final stateLine =
+        periodsLine ??
+        switch (info.state) {
+          ProviderDayState.booked =>
+            info.capacity > 1
+                ? 'اليوم ممتلئ'
+                : info.confirmed.isEmpty
+                ? aarastText.ownDayHasBooking
+                : 'عندك حجز مؤكد',
+          ProviderDayState.room => 'باقي ${info.left} من ${info.capacity}',
+          ProviderDayState.waiting =>
+            info.asked.length == 1 ? 'طلب ينتظر تأكيدك' : 'طلبات تنتظر تأكيدك',
+          ProviderDayState.closed => 'أغلقته في تقويمك',
+          ProviderDayState.free => 'متاح',
+        };
     final bookings = [...info.confirmed, ...info.asked];
-    // A booking holds the day: the server refuses to close it.
-    final canClose = !info.closed && info.confirmed.isEmpty && own.isEmpty;
-    // D189: a day he can still take a booking on, from today on.
+    final past = day.isBefore(providerToday());
+    // A booking holds the day: the server refuses to close it, and a past
+    // day is not closed.
+    // Closing a day is the market's: only an active profile does it.
+    final operating = dashboard.canUseProviderOperations;
+    final canClose =
+        operating &&
+        !past &&
+        !info.closed &&
+        info.confirmed.isEmpty &&
+        own.isEmpty;
+    // D189 (9): a day he can take a booking on, a past one too: a wedding he
+    // took before he had the app is his record.
     final canRecord =
         ownBookings != null &&
-        dashboard.canUseProviderOperations &&
+        dashboard.canKeepOwnRecords &&
         !info.closed &&
-        !info.takesNoMore &&
-        !day.isBefore(providerToday());
+        info.hasRoom;
     return JourneySheetBody(
       title: formatArabicWeekdayDayMonth(day),
       subtitle: factsLine([?hijri?.dayAndMonth, stateLine]),
@@ -103,7 +129,7 @@ class _ProviderDaySheet extends StatelessWidget {
           ),
           const SizedBox(height: AarastV3Space.x3),
         ],
-        if (info.closed)
+        if (info.closed && operating)
           JourneyButton(
             key: const Key('provider-day-open'),
             label: 'فتح اليوم',

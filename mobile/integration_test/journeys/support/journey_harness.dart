@@ -675,13 +675,23 @@ class JourneyWalk {
       fail('ما وصلنا لشاشة الدخول من الترحيب');
       return;
     }
-    // D75: the screen opens on the WhatsApp code; the seeded accounts use
-    // their password, which needs no code sent.
-    await tapKey('login-mode', wait: 1);
-    final fields = find.byType(EditableText);
-    await tester.enterText(fields.at(0), phone);
+    // D194: sign-in is the number and its password, always; no code is
+    // sent unless the server asks to prove the number.
+    final phoneField = find.descendant(
+      of: find.byKey(const ValueKey('login-phone')),
+      matching: find.byType(EditableText),
+    );
+    final passwordField = find.descendant(
+      of: find.byKey(const ValueKey('login-password')),
+      matching: find.byType(EditableText),
+    );
+    if (phoneField.evaluate().isEmpty || passwordField.evaluate().isEmpty) {
+      fail('شاشة الدخول بلا حقل الجوال أو كلمة المرور');
+      return;
+    }
+    await tester.enterText(phoneField, phone);
     await tester.pump(const Duration(milliseconds: 150));
-    await tester.enterText(fields.at(1), demoPassword);
+    await tester.enterText(passwordField, demoPassword);
     await tester.pump(const Duration(milliseconds: 150));
     await tapKey('login-submit', wait: 4);
     // A second factor when the API asks for it.

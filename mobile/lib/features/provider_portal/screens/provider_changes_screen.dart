@@ -15,6 +15,7 @@ import '../widgets/provider_join_parts.dart';
 import '../widgets/provider_photo_upload.dart'
     show providerApplicationMinPhotos;
 import '../widgets/provider_request_parts.dart' show providerMoneyLabel;
+import 'provider_calendar_tab.dart' show ProviderOwnRecordsEntry;
 
 /// p09 «يحتاج تعديل بسيط»: the review team asked for changes (B-01).
 ///
@@ -400,6 +401,8 @@ class _ProviderChangesScreenState extends State<ProviderChangesScreen> {
                       soft: AarastV3Color.dangerSoft,
                     ),
                   ],
+                  // D189: his outside bookings stay his in this state.
+                  const ProviderOwnRecordsEntry(),
                 ],
               ),
             ),

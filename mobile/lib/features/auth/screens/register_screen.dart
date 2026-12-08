@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/widgets/aarast_ui.dart' show AarastScreenFrame;
 import '../../../core/phone/yemeni_phone_normalizer.dart';
 import '../../../core/routing/app_router.dart';
@@ -12,6 +13,8 @@ import '../../../core/utils/facts_line.dart';
 import '../../onboarding/onboarding_api.dart'
     show GuestOnboardingDraft, GuestOnboardingStorage;
 import '../models/pending_registration.dart';
+import '../utils/application_password_policy.dart';
+import '../widgets/sign_up_password_field.dart';
 import '../providers/auth_controller.dart';
 import '../widgets/keep_visible_while_typing.dart';
 import '../widgets/sign_in_alternatives.dart';
@@ -34,6 +37,9 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
+
+  /// D194: the account is signed in to with the number and this password.
+  final _passwordController = TextEditingController();
 
   /// After a send showed errors, each field re-checks as it is edited.
   bool _submitAttempted = false;
@@ -87,6 +93,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _passwordController.dispose();
     _phoneController.dispose();
     super.dispose();
   }
@@ -103,6 +110,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return yemeniPhoneInputError(
       _phoneController.text,
       empty: context.say('اكتب رقم جوالك', 'اكتبي رقم جوالك'),
+    );
+  }
+
+  String? get _passwordError {
+    if (!_submitAttempted) return null;
+    return newApplicationPasswordError(
+      _passwordController.text,
+      context.gender,
     );
   }
 
@@ -190,7 +205,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     'بحسابك لا تضيع، وتفتحها من أي جوال.',
                     'بحسابك لا تضيع، وتفتحينها من أي جوال.',
                   )
-                : 'برقم جوالك ورمز على واتساب.',
+                // D194: the code on WhatsApp proves the number once (the
+                // note under the fields); the password is how one signs in.
+                : 'برقم جوالك وكلمة مرور.',
           ),
           if (keptPlan != null) ...[
             const SizedBox(height: AarastV3Space.x5),
@@ -210,6 +227,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
           JourneyPhoneField(
             controller: _phoneController,
             errorText: _phoneError,
+            onChanged: (_) => _edited(),
+          ),
+          const SizedBox(height: AarastV3Field.gap),
+          SignUpPasswordField(
+            key: const ValueKey('register-password'),
+            controller: _passwordController,
+            errorText: _passwordError,
             onChanged: (_) => _edited(),
             onSubmitted: (_) => _submit(),
           ),
@@ -286,9 +310,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     // The keyboard's «done» keeps the button's guard: one request at a time.
     if (auth.isSubmitting) return;
     if (!_submitAttempted) setState(() => _submitAttempted = true);
-    if (_nameError != null || _phoneError != null) return;
+    if (_nameError != null || _phoneError != null || _passwordError != null) {
+      return;
+    }
 
     final name = _nameController.text.trim();
+    final password = _passwordController.text;
     final normalizedPhone = normalizeYemeniPhone(_phoneController.text);
     // The number was just proven by a sign-in code (D75): no second code.
     final proof = auth.phoneProofFor(normalizedPhone);
@@ -297,6 +324,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       await auth.register(
         name: name,
         phone: normalizedPhone,
+        password: password,
         phoneProof: proof,
         successLocation: _safeResumeLocation(context),
         savesKeptPlan: _keptPlan != null,
@@ -316,7 +344,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         purpose: 'REGISTER',
         otpNoticeMessage: otp.noticeMessage,
         successLocation: _safeResumeLocation(context),
-        registration: PendingRegistration(name: name, phone: normalizedPhone),
+        registration: PendingRegistration(
+          name: name,
+          phone: normalizedPhone,
+          password: password,
+        ),
       ),
     );
   }

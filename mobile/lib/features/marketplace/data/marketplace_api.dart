@@ -1264,6 +1264,7 @@ class ProviderDashboardApi {
     required String serviceTitle,
     required String servicePrice,
     required List<String> portfolioKeys,
+    String serviceCurrency = 'YER',
     String? serviceDescription,
     String? description,
   }) async {
@@ -1279,7 +1280,8 @@ class ProviderDashboardApi {
         {
           'title': serviceTitle.trim(),
           'basePrice': servicePrice.trim(),
-          'currency': 'YER',
+          // D195: one of the three, the one the provider picked.
+          'currency': serviceCurrency,
           if (serviceDescription != null &&
               serviceDescription.trim().isNotEmpty)
             'description': serviceDescription.trim(),
@@ -1325,12 +1327,21 @@ class ProviderDashboardApi {
   }
 
   /// B-20: how many weddings he takes on one day (1 to 20).
-  Future<ProviderDashboardProfile> updateDailyBookingCapacity(
-    int capacity,
+  Future<ProviderDashboardProfile> updateDailyBookingCapacity(int capacity) =>
+      _updateDayRule({'dailyBookingCapacity': capacity});
+
+  /// D189 (8): whether he works in two periods, morning and evening.
+  Future<ProviderDashboardProfile> updateBookingByPeriod(bool byPeriod) =>
+      _updateDayRule({'bookingByPeriod': byPeriod});
+
+  /// How his days take bookings: one write of his profile.
+  Future<ProviderDashboardProfile> _updateDayRule(
+    Map<String, Object> rule,
   ) async {
-    final json = await _apiClient.patchJson('/api/v1/provider/me/profile', {
-      'dailyBookingCapacity': capacity,
-    });
+    final json = await _apiClient.patchJson(
+      '/api/v1/provider/me/profile',
+      rule,
+    );
     return ProviderDashboardProfile.fromJson(json);
   }
 

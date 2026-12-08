@@ -4,12 +4,15 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/widgets/aarast_ui.dart' show AarastScreenFrame;
 import '../../../core/phone/yemeni_phone_normalizer.dart';
 import '../../../core/routing/app_router.dart';
 import '../../provider_portal/provider_portal_api.dart'
     show providerJoiningSteps, providerJoiningStepsCount;
 import '../models/pending_registration.dart';
+import '../utils/application_password_policy.dart';
+import '../widgets/sign_up_password_field.dart';
 import '../providers/auth_controller.dart';
 import '../widgets/keep_visible_while_typing.dart';
 import '../widgets/sign_in_alternatives.dart';
@@ -39,6 +42,9 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
 
+  /// D194: the account is signed in to with the number and this password.
+  final _passwordController = TextEditingController();
+
   /// After a press showed errors, each field re-checks as it is edited.
   bool _submitAttempted = false;
 
@@ -52,7 +58,16 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
+    _passwordController.dispose();
     super.dispose();
+  }
+
+  String? get _passwordError {
+    if (!_submitAttempted) return null;
+    return newApplicationPasswordError(
+      _passwordController.text,
+      context.gender,
+    );
   }
 
   String? get _nameError {
@@ -114,6 +129,13 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
             key: const Key('provider-register-phone'),
             controller: _phoneController,
             errorText: _phoneError,
+            onChanged: _edited,
+          ),
+          const SizedBox(height: AarastV3Field.gap),
+          SignUpPasswordField(
+            key: const Key('provider-register-password'),
+            controller: _passwordController,
+            errorText: _passwordError,
             onChanged: _edited,
             onSubmitted: (_) => _submit(),
           ),
@@ -180,9 +202,12 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
 
   Future<void> _submit() async {
     setState(() => _submitAttempted = true);
-    if (_nameError != null || _phoneError != null) return;
+    if (_nameError != null || _phoneError != null || _passwordError != null) {
+      return;
+    }
     final auth = context.read<AuthController>();
     final name = _nameController.text.trim();
+    final password = _passwordController.text;
     final phone = normalizeYemeniPhone(_phoneController.text);
     // The number was just proven by a sign-in code (D75): no second code.
     final proof = auth.phoneProofFor(phone);
@@ -190,6 +215,7 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
       await auth.register(
         name: name,
         phone: phone,
+        password: password,
         phoneProof: proof,
         successLocation: _resumeLocation(),
       );
@@ -204,7 +230,11 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
         purpose: 'REGISTER',
         otpNoticeMessage: otp.noticeMessage,
         successLocation: _resumeLocation(),
-        registration: PendingRegistration(name: name, phone: phone),
+        registration: PendingRegistration(
+          name: name,
+          phone: phone,
+          password: password,
+        ),
       ),
     );
   }

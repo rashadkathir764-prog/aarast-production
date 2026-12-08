@@ -192,10 +192,16 @@ void main() {
         find.byKey(const ValueKey('journey-phone-input')),
         '777123456',
       );
-      final submitted = _phoneField(tester).onSubmitted!;
-      submitted('777 123 456');
+      // D194: the password is the last field; its «done» sends.
+      final password = find.descendant(
+        of: find.byKey(const ValueKey('register-password')),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(password, 'long-enough');
+      final submitted = tester.widget<TextField>(password).onSubmitted!;
+      submitted('long-enough');
       await tester.pump();
-      submitted('777 123 456');
+      submitted('long-enough');
       await tester.pump();
 
       expect(repository.startCalls, 1);
@@ -203,27 +209,22 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('sign-in sends one code request while one is in flight', (
-      tester,
-    ) async {
+    testWidgets('D194: the sign-in phone field\'s done sends no code and no '
+        'sign-in', (tester) async {
       final (auth, repository) = await _setup();
-      final hold = Completer<void>();
-      repository.hold = hold;
       await _pumpScreen(tester, auth: auth, child: const LoginScreen());
 
-      await tester.enterText(
-        find.byKey(const ValueKey('journey-phone-input')),
-        '777123456',
-      );
-      final submitted = _phoneField(tester).onSubmitted!;
-      submitted('777 123 456');
+      final phone = find.byKey(const ValueKey('journey-phone-input'));
+      await tester.enterText(phone, '777123456');
+      await tester.showKeyboard(phone);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
-      submitted('777 123 456');
-      await tester.pump();
-
-      expect(repository.requestOtpCalls, 1);
-      hold.complete();
+      // Whatever the field does with its done, it asks the server nothing.
+      _phoneField(tester).onSubmitted?.call('777 123 456');
       await tester.pumpAndSettle();
+
+      expect(repository.requestOtpCalls, 0);
+      expect(repository.loginCalls, 0);
     });
 
     testWidgets('a password sign-in sends one request while one is in flight', (
@@ -236,9 +237,8 @@ void main() {
       addTearDown(router.dispose);
       await _pumpRouter(tester, auth: auth, router: router);
 
-      await tester.ensureVisible(find.byKey(const ValueKey('login-mode')));
-      await tester.tap(find.byKey(const ValueKey('login-mode')));
-      await tester.pumpAndSettle();
+      // D194: the password field is on the sign-in screen from the start.
+      expect(find.byKey(const ValueKey('login-mode')), findsNothing);
       await tester.enterText(
         find.byKey(const ValueKey('journey-phone-input')),
         '777123456',
@@ -247,6 +247,7 @@ void main() {
         of: find.byKey(const ValueKey('login-password')),
         matching: find.byType(TextField),
       );
+      await tester.ensureVisible(passwordField);
       await tester.enterText(passwordField, 'secret-pass');
       final submitted = tester.widget<TextField>(passwordField).onSubmitted!;
       submitted('secret-pass');
@@ -255,6 +256,7 @@ void main() {
       await tester.pump();
 
       expect(repository.loginCalls, 1);
+      expect(repository.requestOtpCalls, 0);
       hold.complete();
       await tester.pumpAndSettle();
     });
@@ -362,6 +364,7 @@ void main() {
         registration: const PendingRegistration(
           name: 'مستخدم',
           phone: '+967777123456',
+          password: 'secret-pass',
         ),
         successLocation: '/home',
       );
@@ -392,6 +395,7 @@ void main() {
         registration: const PendingRegistration(
           name: 'مستخدم',
           phone: '+967777123456',
+          password: 'secret-pass',
         ),
         successLocation: '/home',
       );
@@ -413,6 +417,7 @@ void main() {
         registration: const PendingRegistration(
           name: 'مستخدم',
           phone: '+967777123456',
+          password: 'secret-pass',
         ),
         successLocation: '/home',
       );
@@ -436,6 +441,7 @@ void main() {
       final ok = await auth.register(
         name: 'مستخدم',
         phone: '+967777123456',
+        password: 'secret-pass',
         otpCode: '123456',
       );
       expect(ok, isFalse);
@@ -454,6 +460,7 @@ void main() {
         registration: const PendingRegistration(
           name: 'مستخدم',
           phone: '+967777123456',
+          password: 'secret-pass',
         ),
       );
       addTearDown(router.dispose);
@@ -500,6 +507,13 @@ void main() {
 
         await _pumpRouter(tester, auth: auth, router: router);
         await tester.enterText(find.byType(TextField).first, 'مستخدم');
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(const ValueKey('register-password')),
+            matching: find.byType(TextField),
+          ),
+          'long-enough',
+        );
         final submit = find.byKey(const ValueKey('register-submit'));
         await tester.ensureVisible(submit);
         await tester.tap(submit);
@@ -519,7 +533,9 @@ void main() {
       tester,
     ) async {
       final (auth, repository) = await _setup();
-      repository.requestOtpOffline = true;
+      // D194: sign-in sends the number and its password, so the lost line
+      // is met by the password sign-in, not by a code request.
+      repository.loginOffline = true;
       await _pumpScreen(
         tester,
         auth: auth,
@@ -531,8 +547,20 @@ void main() {
         find.byKey(const ValueKey('journey-phone-input')),
         '777123456',
       );
-      await tester.tap(find.byKey(const ValueKey('login-submit')));
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('login-password')),
+          matching: find.byType(TextField),
+        ),
+        'secret-pass',
+      );
+      final submit = find.byKey(const ValueKey('login-submit'));
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
       await tester.pumpAndSettle();
+
+      expect(repository.loginCalls, 1);
+      expect(repository.requestOtpCalls, 0);
 
       expect(
         // The app cannot tell a cut line from a server it cannot reach, so
@@ -761,6 +789,7 @@ class _JourneyRepository extends AuthRepository {
   /// Holds the next code request (or password sign-in) in flight.
   Completer<void>? hold;
   bool requestOtpOffline = false;
+  bool loginOffline = false;
   int requestOtpCalls = 0;
   int startCalls = 0;
   int loginCalls = 0;
@@ -784,6 +813,7 @@ class _JourneyRepository extends AuthRepository {
   }) async {
     loginCalls += 1;
     await hold?.future;
+    if (loginOffline) throw _offline;
     throw const ApiException('nope', statusCode: 401);
   }
 
@@ -833,6 +863,7 @@ class _JourneyRepository extends AuthRepository {
   Future<AuthResponse> register({
     required String name,
     required String phone,
+    required String password,
     String? otpCode,
     String? phoneProof,
     SessionAdmission? admit,

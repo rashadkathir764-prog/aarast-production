@@ -356,21 +356,13 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
                   ),
                 )
               else
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final (code, label) in weddingCurrencyOptions)
-                      JourneyChip(
-                        label: label,
-                        selected: _currency == code,
-                        onTap: () {
-                          setSheetState(() {});
-                          setState(() => _currency = code);
-                          _draft?.changed();
-                        },
-                      ),
-                  ],
+                JourneyCurrencyChoice(
+                  value: _currency,
+                  onChanged: (code) {
+                    setSheetState(() {});
+                    setState(() => _currency = code);
+                    _draft?.changed();
+                  },
                 ),
               if (_asked) ...[
                 const SizedBox(height: AarastV3Space.x4),

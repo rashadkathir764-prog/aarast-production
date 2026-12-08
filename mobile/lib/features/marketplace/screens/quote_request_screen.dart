@@ -472,6 +472,7 @@ class _QuoteRequestScreenState extends State<QuoteRequestScreen> {
       budgetCategoryName: item.name,
       allocatedAmount: item.allocatedAmount,
       providerCategoryIds: finance.providerCategoryIdsFor(item.id),
+      currency: finance.summary.currency,
     );
     return intent.hasBudget ? intent : null;
   }

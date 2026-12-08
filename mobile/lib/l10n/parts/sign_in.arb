@@ -3,6 +3,58 @@
   "@phoneCountryPick": {
     "description": "D158: the title of the sheet that picks the phone number's country, opened from the «+967» beside the number. Neutral form."
   },
+  "signUpPasswordLabel": "كلمة المرور",
+  "@signUpPasswordLabel": {
+    "description": "D194: the password field on the sign-up screens; the account is signed in to with the number and this password. Neutral form."
+  },
+  "signUpPasswordHelp": "{gender, select, female{8 أحرف أو أكثر، وبها تدخلين مع رقمك} other{8 أحرف أو أكثر، وبها تدخل مع رقمك}}",
+  "@signUpPasswordHelp": {
+    "description": "D194: under signUpPasswordLabel: the length the server takes and what the password is for.",
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "signUpPasswordEmpty": "{gender, select, female{اختاري كلمة مرور} other{اختر كلمة مرور}}",
+  "@signUpPasswordEmpty": {
+    "description": "D194: the sign-up password field's error when it is left empty.",
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "signUpPasswordShort": "{gender, select, female{قصيرة. اجعليها 8 أحرف أو أكثر} other{قصيرة. اجعلها 8 أحرف أو أكثر}}",
+  "@signUpPasswordShort": {
+    "description": "D194: the sign-up password field's error when it has fewer than 8 characters.",
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "signUpPasswordLong": "كلمة المرور طويلة جدًّا، وتحتاج إلى اختصار",
+  "@signUpPasswordLong": {
+    "description": "D194: the sign-up password field's error past the server's 72 bytes. Neutral form."
+  },
+  "phoneCountrySearch":"{gender, select, female{ابحثي عن دولتك} other{ابحث عن دولتك}}",
+  "@phoneCountrySearch": {
+    "description": "D158: the search field at the top of the phone country sheet.",
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneCountrySearchHint": "الاسم أو المفتاح",
+  "@phoneCountrySearchHint": {
+    "description": "D158: the hint inside phoneCountrySearch: a country is found by its Arabic name or its calling code. Neutral form."
+  },
+  "phoneCountryNone": "لا توجد دولة بهذا الاسم أو المفتاح.",
+  "@phoneCountryNone": {
+    "description": "D158: shown in the phone country sheet when the search finds no country. Neutral form."
+  },
   "startupFailureTitle": "لم نتمكن من فتح التطبيق بأمان",
   "@startupFailureTitle": {
     "description": "RA-MO-97: the screen shown when the phone's secure store or offline database cannot be opened at start. Neutral form (no reader known yet)."

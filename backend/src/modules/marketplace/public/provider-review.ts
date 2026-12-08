@@ -5,7 +5,10 @@ import {
   ProviderStatus,
 } from '@prisma/client';
 
-/** The joining service is priced in Yemeni riyals (D48). */
+/**
+ * A joining service left without a currency is in Yemeni riyals (D48); it
+ * may be in any of the product's three (D195).
+ */
 export const JOINING_SERVICE_CURRENCY = 'YER';
 
 /**
@@ -41,12 +44,12 @@ export function providerPhotosRequired(): UnprocessableEntityException {
   });
 }
 
-/** The joining service is priced in another currency than YER (D48). */
+/** The joining service is priced in a currency the product has not (D195). */
 export function joiningCurrencyRequired(): UnprocessableEntityException {
   return new UnprocessableEntityException({
     statusCode: 422,
     code: 'PROVIDER_JOINING_CURRENCY',
-    message: `The joining service is priced in ${JOINING_SERVICE_CURRENCY}`,
+    message: 'The joining service is priced in YER, SAR or USD',
   });
 }
 

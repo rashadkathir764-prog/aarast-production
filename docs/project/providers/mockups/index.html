@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أعرست: المزوّد، المرحلة الأولى (موك أب)</title>
+<style>
+@font-face { font-family: Tajawal; src: url("../../../../mobile/assets/fonts/Tajawal-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: Tajawal; src: url("../../../../mobile/assets/fonts/Tajawal-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: Plex; src: url("../../../../mobile/assets/fonts/IBMPlexSansArabic-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: Plex; src: url("../../../../mobile/assets/fonts/IBMPlexSansArabic-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: Plex; src: url("../../../../mobile/assets/fonts/IBMPlexSansArabic-Bold.ttf"); font-weight: 700; }
+/* D187 tokens, copied from mobile/lib/core/experience_v3/aarast_v3_foundations.dart */
+:root {
+  --canvas:#FDFCF8; --paper:#FFFFFF; --text:#241116; --muted:#645458; --faint:#766A6D;
+  --line:#E3DAD3; --primary:#800020; --primary-dark:#590016; --primary-soft:#FBE8EF;
+  --on-primary-muted:#EFDCE1; --accent:#FBDFA6; --mint:#25774F; --mint-soft:#DDF1E6;
+  --amber:#9A5F0E; --amber-soft:#FCEFD8; --danger:#B8432A; --danger-soft:#FCE9E4;
+  --cobalt:#2F6E9E; --cobalt-soft:#E0EEF8;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: #EFEAE4; font-family: Plex, sans-serif; color: var(--text); padding: 32px 24px 48px; }
+header.page { max-width: 1180px; margin: 0 auto 28px; }
+header.page h1 { font-family: Tajawal; font-weight: 700; font-size: 24px; }
+header.page p { color: var(--muted); font-size: 14px; margin-top: 6px; line-height: 1.7; max-width: 760px; }
+.board { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+figure { width: 360px; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.6; }
+figcaption b { color: var(--text); display: block; font-size: 14px; margin-bottom: 2px; }
+.phone { width: 360px; height: 740px; background: var(--canvas); border-radius: 28px; overflow: hidden; position: relative; border: 1px solid #D9D0C8; display: flex; flex-direction: column; }
+.scroll { flex: 1; overflow: hidden; padding: 16px 16px 0; }
+/* header row, as in the app */
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.mark { width: 44px; height: 44px; border-radius: 12px; background: var(--primary); color: #fff; font-family: Tajawal; font-weight: 700; font-size: 20px; display: grid; place-items: center; }
+.top .who { flex: 1; }
+.top h2 { font-family: Tajawal; font-weight: 700; font-size: 19px; }
+.top small { color: var(--muted); font-size: 13px; }
+.bell { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); display: grid; place-items: center; }
+.back { width: 44px; height: 44px; display: grid; place-items: center; }
+/* burgundy hero, kept */
+.hero { background: radial-gradient(circle at 0% 100%, transparent 38px, rgba(255,255,255,.07) 39px, transparent 40px, transparent 66px, rgba(255,255,255,.07) 67px, transparent 68px, transparent 94px, rgba(255,255,255,.07) 95px, transparent 96px), linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; border-radius: 24px; padding: 18px 20px; margin-bottom: 20px; }
+.hero .k { color: var(--on-primary-muted); font-size: 13px; }
+.hero h3 { font-family: Tajawal; font-weight: 700; font-size: 20px; margin: 4px 0 2px; }
+.hero .fig { font-family: Tajawal; font-weight: 700; font-size: 26px; color: var(--accent); margin-top: 8px; }
+.hero .fig span { font-size: 14px; color: var(--on-primary-muted); font-weight: 400; }
+/* sections */
+.sec { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 2px 8px; }
+.sec h4 { font-family: Tajawal; font-weight: 700; font-size: 16px; }
+.sec a { color: var(--primary); font-size: 13px; font-weight: 500; text-decoration: none; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; margin-bottom: 16px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 64px; }
+.row + .row { border-top: 1px solid var(--line); }
+.ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.ic svg { width: 20px; height: 20px; }
+.row .t { flex: 1; min-width: 0; }
+.row .t b { font-weight: 700; font-size: 15px; display: block; }
+.row .t span { color: var(--muted); font-size: 13px; }
+.amt { font-family: Tajawal; font-weight: 700; font-size: 15px; white-space: nowrap; }
+.tag { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; }
+.late { color: var(--danger); background: var(--danger-soft); }
+.due { color: var(--amber); background: var(--amber-soft); }
+.ok { color: var(--mint); background: var(--mint-soft); }
+.void { color: var(--faint); text-decoration: line-through; }
+/* banner for review / suspension */
+.banner { background: var(--amber-soft); color: var(--amber); border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.6; margin-bottom: 16px; }
+.banner b { display: block; font-size: 14px; color: #6E430A; }
+/* money summary */
+.sum { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; padding: 14px 8px; }
+.sum div + div { border-right: 1px solid var(--line); }
+.sum small { color: var(--muted); font-size: 12px; display: block; }
+.sum strong { font-family: Tajawal; font-size: 17px; }
+/* buttons */
+.btns { display: flex; gap: 8px; margin-bottom: 16px; }
+.btn { flex: 1; min-height: 48px; border-radius: 12px; border: 0; font-family: Plex; font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+.btn.p { background: var(--primary); color: #fff; }
+.btn.s { background: var(--primary-soft); color: var(--primary); }
+.btn.g { background: transparent; color: var(--danger); border: 1px solid var(--line); }
+/* bottom tabs, proposed */
+.tabs { display: flex; border-top: 1px solid var(--line); background: var(--paper); padding: 6px 4px 10px; }
+.tabs div { flex: 1; text-align: center; font-size: 11px; color: var(--muted); display: grid; justify-items: center; gap: 2px; }
+.tabs div.on { color: var(--primary); font-weight: 700; }
+.tabs div.on i { background: var(--primary-soft); }
+.tabs i { width: 48px; height: 28px; border-radius: 999px; display: grid; place-items: center; }
+.tabs svg { width: 20px; height: 20px; }
+.fab { position: absolute; left: 16px; bottom: 76px; width: 56px; height: 56px; border-radius: 18px; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 28px; }
+/* sheet */
+.dim { position: absolute; inset: 0; background: rgba(36,17,22,.45); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--paper); border-radius: 24px 24px 0 0; padding: 20px 16px 20px; }
+.sheet h3 { font-family: Tajawal; font-size: 19px; margin-bottom: 6px; }
+.sheet p { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 14px; }
+.field { border: 1px solid #8E8279; border-radius: 12px; padding: 10px 14px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; min-height: 52px; }
+.field label { color: var(--muted); font-size: 12px; display: block; }
+.field strong { font-family: Tajawal; font-size: 18px; }
+.hint { color: var(--muted); font-size: 12px; margin: 0 4px 14px; line-height: 1.6; }
+.calc { background: var(--canvas); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px; }
+.calc div { display: flex; justify-content: space-between; padding: 3px 0; }
+.calc div:last-child { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 6px; font-weight: 700; }
+/* receipt */
+.receipt { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 16px; position: relative; }
+.receipt .head { text-align: center; border-bottom: 1px dashed var(--line); padding-bottom: 12px; margin-bottom: 12px; }
+.receipt .head b { font-family: Tajawal; font-size: 17px; display: block; }
+.receipt .head span { color: var(--muted); font-size: 12px; }
+.receipt .no { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.receipt .big { text-align: center; font-family: Tajawal; font-weight: 700; font-size: 28px; color: var(--primary); margin: 8px 0 2px; }
+.receipt .words { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.receipt dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 13px; }
+.receipt dt { color: var(--muted); }
+.receipt dd { text-align: left; font-weight: 500; }
+.stamp { margin-top: 12px; font-size: 11px; color: var(--faint); text-align: center; line-height: 1.6; }
+/* per-currency ledger */
+.cur { padding: 14px; }
+.cur .h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.cur .h b { font-family: Tajawal; font-size: 16px; }
+.cur .h span { font-size: 12px; color: var(--muted); }
+.line2 { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; }
+.line2 + .line2 { border-top: 1px solid var(--line); }
+.line2 em { font-style: normal; color: var(--muted); }
+.note { font-size: 12px; color: var(--muted); line-height: 1.6; margin: -6px 4px 16px; }
+.day { display: grid; grid-template-columns: 84px 1fr 1fr; gap: 6px; padding: 10px 14px; align-items: center; font-size: 13px; }
+.day + .day { border-top: 1px solid var(--line); }
+.day b { font-family: Tajawal; font-size: 14px; }
+.slot { border-radius: 8px; padding: 6px 8px; font-size: 12px; text-align: center; }
+.slot.free { border: 1px dashed var(--line); color: var(--faint); }
+.slot.busy { background: var(--primary-soft); color: var(--primary); font-weight: 500; }
+.day b { white-space: nowrap; }
+.colh { display: grid; grid-template-columns: 84px 1fr 1fr; gap: 6px; padding: 10px 14px 0; font-size: 12px; color: var(--muted); text-align: center; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>المزوّد في المرحلة الأولى: ست شاشات بحجم الجوال</h1>
+  <p>موك أب للدراسة D197، لا كود. الهيكل والألوان والخطوط من التطبيق نفسه كما اعتُمد (D133، D187): رأس الاسم، والكرت العنابي، وصفوف في كروت بيضاء. المضاف هو المنطق وحده. الأسماء والمبالغ أمثلة. كل شاشة مكتوب تحتها ما تحله من <code>CURRENT_STATE_AUDIT.md</code>.</p>
+</header>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1.4 5-1.4 5 0s-5 1.6-5 3 5 1.4 5 0"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10l8-6 8 6v10H4z"/></symbol>
+  <symbol id="inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></symbol>
+  <symbol id="wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2"/></symbol>
+  <symbol id="shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></symbol>
+</svg>
+
+<div class="board">
+
+<!-- 1. Today -->
+<figure>
+<div class="phone">
+  <div class="scroll">
+    <div class="top"><div class="mark">ق</div><div class="who"><h2>قاعة الياسمين</h2><small>قاعات · صنعاء</small></div><div class="bell"><svg width="20" height="20"><use href="#bell"/></svg></div></div>
+    <div class="hero">
+      <div class="k">الليلة، مسائية</div>
+      <h3>عرس آل الحكيمي</h3>
+      <div class="fig">400,000 <span>ر.ي باقي عليهم</span></div>
+    </div>
+    <div class="sec"><h4>دفعات حان موعدها</h4></div>
+    <div class="card">
+      <div class="row"><div class="ic" style="background:var(--danger-soft);color:var(--danger)"><svg><use href="#coin"/></svg></div><div class="t"><b>آل سالم</b><span>تأخرت منذ يومين</span></div><div class="amt">200,000 ر.ي</div></div>
+      <div class="row"><div class="ic" style="background:var(--amber-soft);color:var(--amber)"><svg><use href="#coin"/></svg></div><div class="t"><b>آل العبسي</b><span>موعدها الخميس</span></div><div class="amt">150,000 ر.ي</div></div>
+    </div>
+    <div class="sec"><h4>هذا الأسبوع</h4><a href="#">الجدول</a></div>
+    <div class="card">
+      <div class="row"><div class="ic" style="background:var(--primary-soft);color:var(--primary)"><svg><use href="#cal"/></svg></div><div class="t"><b>الخميس 10 ديسمبر</b><span>القاعة الكبرى، مسائية · آل العبسي</span></div></div>
+      <div class="row"><div class="ic" style="background:var(--primary-soft);color:var(--primary)"><svg><use href="#cal"/></svg></div><div class="t"><b>الجمعة 11 ديسمبر</b><span>القاعة الصغرى، صباحية · ملكة آل نعمان</span></div></div>
+    </div>
+  </div>
+  <div class="fab">+</div>
+  <div class="tabs">
+    <div class="on"><i><svg><use href="#home"/></svg></i>اليوم</div>
+    <div><i><svg><use href="#inbox"/></svg></i>الطلبات</div>
+    <div><i><svg><use href="#cal"/></svg></i>الجدول</div>
+    <div><i><svg><use href="#wallet"/></svg></i>المال</div>
+    <div><i><svg><use href="#shop"/></svg></i>منشأتي</div>
+  </div>
+</div>
+<figcaption><b>1. اليوم</b>الكرت العنابي يقول ما عنده الليلة وكم باقٍ. المتأخر أحمر والمستحق كهرماني بلون واحد في كل التطبيق. القاعة والفترة على كل حجز. التبويبات الخمسة مقترحة وتحتاج صورة قبل | بعد.</figcaption>
+</figure>
+
+<!-- 2. Week grid -->
+<figure>
+<div class="phone">
+  <div class="scroll">
+    <div class="top"><div class="who"><h2>الجدول</h2><small>ديسمبر 2026 · جمادى الآخرة 1448</small></div></div>
+    <div class="btns"><div class="btn s">الشهر</div><div class="btn p">الأسبوع</div></div>
+    <div class="card">
+      <div class="colh"><span></span><span>القاعة الكبرى</span><span>القاعة الصغرى</span></div>
+      <div class="day"><b>الثلاثاء 8</b><div class="slot busy">مسائية · الحكيمي</div><div class="slot free">حرة</div></div>
+      <div class="day"><b>الأربعاء 9</b><div class="slot free">حرة</div><div class="slot free">حرة</div></div>
+      <div class="day"><b>الخميس 10</b><div class="slot busy">مسائية · العبسي</div><div class="slot busy">مسائية · سالم</div></div>
+      <div class="day"><b>الجمعة 11</b><div class="slot free">حرة</div><div class="slot busy">صباحية · نعمان</div></div>
+      <div class="day"><b>السبت 12</b><div class="slot free">حرة</div><div class="slot free">حرة</div></div>
+    </div>
+    <p class="note">لمس خانة حرة يفتح «حجز جديد» على القاعة والفترة نفسها. الأسهم ترجع إلى الأسابيع الماضية لتصحيح حجز أو دفعة.</p>
+  </div>
+  <div class="tabs">
+    <div><i><svg><use href="#home"/></svg></i>اليوم</div>
+    <div><i><svg><use href="#inbox"/></svg></i>الطلبات</div>
+    <div class="on"><i><svg><use href="#cal"/></svg></i>الجدول</div>
+    <div><i><svg><use href="#wallet"/></svg></i>المال</div>
+    <div><i><svg><use href="#shop"/></svg></i>منشأتي</div>
+  </div>
+</div>
+<figcaption><b>2. الجدول بالموارد</b>يظهر فقط لمن أضاف قاعات. مزوّد بلا موارد يبقى على التقويم الحالي كما هو. يحل العيبين 8 (الفترة لا تُحترم) و9 (لا ماضي).</figcaption>
+</figure>
+
+<!-- 3. Booking -->
+<figure>
+<div class="phone">
+  <div class="scroll">
+    <div class="top"><div class="back"><svg width="22" height="22"><use href="#back"/></svg></div><div class="who"><h2>آل سالم</h2><small>الخميس 10 ديسمبر · القاعة الصغرى، مسائية</small></div></div>
+    <div class="card"><div class="sum">
+      <div><small>السعر</small><strong>500,000</strong></div>
+      <div><small>استلمت</small><strong style="color:var(--mint)">100,000</strong></div>
+      <div><small>باقي</small><strong>400,000</strong></div>
+    </div></div>
+    <p class="note">بالريال اليمني. الدفعة القادمة 200,000، تأخرت منذ يومين.</p>
+    <div class="btns"><div class="btn p">سجّل دفعة</div><div class="btn s">انقل</div></div>
+    <div class="sec"><h4>الدفعات والسندات</h4></div>
+    <div class="card">
+      <div class="row"><div class="ic" style="background:var(--mint-soft);color:var(--mint)"><svg><use href="#doc"/></svg></div><div class="t"><b>سند 17</b><span>عربون · 2 نوفمبر</span></div><div class="amt">100,000 ر.ي</div></div>
+      <div class="row"><div class="ic" style="background:var(--canvas);color:var(--faint)"><svg><use href="#doc"/></svg></div><div class="t"><b class="void">سند 16</b><span>ملغى: المبلغ خطأ · 2 نوفمبر</span></div><div class="amt void">10,000 ر.ي</div></div>
+    </div>
+    <div class="sec"><h4>ما تغيّر</h4></div>
+    <div class="card">
+      <div class="row"><div class="t"><span>2 نوفمبر: ألغيت سند 16 وسجلت سند 17<br>28 أكتوبر: نقلت الحجز من الأربعاء 9</span></div></div>
+    </div>
+    <div class="btns"><div class="btn g">ألغِ الحجز</div></div>
+  </div>
+</div>
+<figcaption><b>3. صفحة الحجز</b>الرقم الواحد بعملته، والسند الملغى باقٍ بسببه ولا يُحذف (العيبان 3 و6). «ما تغيّر» هو سجل النشاط. «سجّل دفعة» يرسل معرّفًا ثابتًا فلا يتكرر عند إعادة المحاولة.</figcaption>
+</figure>
+
+<!-- 4. Cancel settlement -->
+<figure>
+<div class="phone">
+  <div class="scroll" style="opacity:.6">
+    <div class="top"><div class="back"><svg width="22" height="22"><use href="#back"/></svg></div><div class="who"><h2>آل سالم</h2><small>الخميس 10 ديسمبر · القاعة الصغرى، مسائية</small></div></div>
+    <div class="card"><div class="sum"><div><small>السعر</small><strong>500,000</strong></div><div><small>استلمت</small><strong>100,000</strong></div><div><small>باقي</small><strong>400,000</strong></div></div></div>
+  </div>
+  <div class="dim"></div>
+  <div class="sheet">
+    <h3>ألغِ حجز آل سالم</h3>
+    <p>استلمت منهم 100,000 ر.ي. اكتب كم تحتفظ به، والباقي يُسجّل مردودًا بسند استرداد.</p>
+    <div class="field"><div><label>تحتفظ بـ</label><strong>60,000</strong></div><span style="color:var(--muted)">ر.ي</span></div>
+    <div class="hint">من 0 إلى 100,000.</div>
+    <div class="calc">
+      <div><span>تردّ لهم</span><span>40,000 ر.ي، سند استرداد 1</span></div>
+      <div><span>يصير الحجز</span><span>ملغى، القاعة حرة، باقي 0</span></div>
+    </div>
+    <div class="btns"><div class="btn s">رجوع</div><div class="btn p" style="background:var(--danger)">ألغِ الحجز</div></div>
+  </div>
+</div>
+<figcaption><b>4. تسوية الإلغاء</b>لا دَين على حجز ملغى ولا تذكير بعده، والمال المستلم لا يختفي (العيب 2). الحجز الملغى يبقى في «الملغاة» بسنداته.</figcaption>
+</figure>
+
+<!-- 5. Receipt -->
+<figure>
+<div class="phone">
+  <div class="scroll">
+    <div class="top"><div class="back"><svg width="22" height="22"><use href="#back"/></svg></div><div class="who"><h2>سند قبض 17</h2><small>كما صدر في 2 نوفمبر</small></div></div>
+    <div class="receipt">
+      <div class="head"><b>قاعة الياسمين</b><span>صنعاء، شارع حدة · 777 000 000 · سجل 12345</span></div>
+      <div class="no"><span>رقم 17</span><span>2 نوفمبر 2026</span></div>
+      <div style="font-size:13px;color:var(--muted);text-align:center">استلمنا من آل سالم</div>
+      <div class="big">100,000 ر.ي</div>
+      <div class="words">مئة ألف ريال يمني<br>عربون حجز القاعة الصغرى، 10 ديسمبر</div>
+      <dl>
+        <dt>السعر</dt><dd>500,000 ر.ي</dd>
+        <dt>الباقي بعد هذا السند</dt><dd>400,000 ر.ي</dd>
+      </dl>
+      <div class="stamp">يبقى هذا السند كما صدر، ولو تغيّر رقمك أو سعر الحجز بعده.</div>
+    </div>
+    <div class="btns"><div class="btn p">واتساب</div><div class="btn s">PDF</div><div class="btn s">صورة</div></div>
+    <div class="btns"><div class="btn g">ألغِ السند</div></div>
+  </div>
+</div>
+<figcaption><b>5. السند الثابت</b>يُرسم من نسخته وقت الإصدار لا من البيانات الحالية (العيب 4)، فيبقى الرأس والباقي كما كانا. الإلغاء بسبب، ولا حذف.</figcaption>
+</figure>
+
+<!-- 6. Money + pending review -->
+<figure>
+<div class="phone">
+  <div class="scroll">
+    <div class="top"><div class="who"><h2>المال</h2><small>ديسمبر 2026</small></div></div>
+    <div class="banner"><b>حسابك قيد المراجعة</b>لن يظهر في السوق حتى نقبله، وأدوات عملك كلها تعمل الآن.</div>
+    <div class="card cur">
+      <div class="h"><b>بالريال اليمني</b><span>12 حجزًا</span></div>
+      <div class="line2"><em>استلمت</em><b>1,350,000</b></div>
+      <div class="line2"><em>رددت</em><b>40,000</b></div>
+      <div class="line2"><em>باقي على العملاء</em><b>2,100,000</b></div>
+      <div class="line2"><em>منها متأخر</em><b style="color:var(--danger)">200,000</b></div>
+    </div>
+    <div class="card cur">
+      <div class="h"><b>بالدولار</b><span>حجز واحد</span></div>
+      <div class="line2"><em>استلمت</em><b>500</b></div>
+      <div class="line2"><em>باقي على العملاء</em><b>1,000</b></div>
+    </div>
+    <p class="note">كل عملة وحدها، ولا تُجمع. «استلمت» ليس ربحًا. «باقي على العملاء» يشمل كل الأشهر، لا هذا الشهر فقط.</p>
+  </div>
+  <div class="tabs">
+    <div><i><svg><use href="#home"/></svg></i>اليوم</div>
+    <div><i><svg><use href="#inbox"/></svg></i>الطلبات</div>
+    <div><i><svg><use href="#cal"/></svg></i>الجدول</div>
+    <div class="on"><i><svg><use href="#wallet"/></svg></i>المال</div>
+    <div><i><svg><use href="#shop"/></svg></i>منشأتي</div>
+  </div>
+</div>
+<figcaption><b>6. المال، ومزوّد قيد المراجعة</b>الشريط يخبره بحالته ولا يحجب عمله (ب1). كل عملة في كرتها، والباقي بلا حد السنة (العيب 10).</figcaption>
+</figure>
+
+</div>
+</body>
+</html>

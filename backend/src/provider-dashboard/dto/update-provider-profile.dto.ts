@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsEmail,
   IsInt,
   IsOptional,
@@ -89,4 +90,12 @@ export class UpdateProviderProfileDto {
   @Max(20)
   @IsOptional()
   dailyBookingCapacity?: number;
+
+  /**
+   * D189 (owner, 2026-12-08): he works in two periods, morning and evening,
+   * each holding dailyBookingCapacity seats; off, the whole day is one.
+   */
+  @IsBoolean()
+  @IsOptional()
+  bookingByPeriod?: boolean;
 }

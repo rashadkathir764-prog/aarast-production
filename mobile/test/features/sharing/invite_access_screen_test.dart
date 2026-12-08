@@ -107,6 +107,7 @@ void main() {
         await invalidHarness.controller.register(
           name: 'أحمد',
           phone: '777123456',
+          password: 'secret-pass',
           otpCode: '123456',
           resumeInviteToken: 'not-a-private-token',
         ),
@@ -121,6 +122,7 @@ void main() {
         await validHarness.controller.register(
           name: 'أحمد',
           phone: '777123456',
+          password: 'secret-pass',
           otpCode: '123456',
           resumeInviteToken: token,
         ),
@@ -940,6 +942,7 @@ void main() {
       await harness.controller.register(
         name: 'أحمد',
         phone: '777123456',
+        password: 'secret-pass',
         otpCode: '123456',
         resumeInviteToken: token,
       ),
@@ -1808,6 +1811,7 @@ class _FakeAuthRepository extends AuthRepository {
   Future<AuthResponse> register({
     required String name,
     required String phone,
+    required String password,
     String? otpCode,
     String? phoneProof,
     SessionAdmission? admit,

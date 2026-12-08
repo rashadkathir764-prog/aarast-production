@@ -597,7 +597,7 @@ rewrite as permission to restore a removed live model.
 | `ReferenceCatalogItem` | 9 | `id`, `catalogId`, `createdAt`, `updatedAt` |
 | `ReferenceCatalogItemRevision` | 19 | `id`, `itemId`, `createdAt` |
 | `ProviderCategory` | 13 | `id`, `createdAt`, `updatedAt` |
-| `Provider` | 60 | `id`, `userId`, `cityId`, `primaryCategoryId`, `reviewedAt`, `reviewedById`, `resubmittedAt`, `reopenedAt` |
+| `Provider` | 61 | `id`, `userId`, `cityId`, `primaryCategoryId`, `reviewedAt`, `reviewedById`, `resubmittedAt`, `reopenedAt` |
 | `ProviderService` | 19 | `id`, `providerId`, `categoryId`, `priceUpdatedAt`, `cityId`, `createdAt`, `updatedAt` |
 | `ProviderServiceImage` | 7 | `id`, `serviceId`, `createdAt` |
 | `ProviderPackage` | 13 | `id`, `providerId`, `serviceId`, `createdAt`, `updatedAt` |
@@ -618,8 +618,8 @@ rewrite as permission to restore a removed live model.
 | `PortfolioItem` | 16 | `id`, `providerId`, `reviewedAt`, `reviewedById`, `createdAt`, `updatedAt` |
 | `ReviewReport` | 9 | `id`, `reviewId`, `reporterUserId`, `resolvedAt`, `createdAt`, `updatedAt` |
 | `ProviderProfileChange` | 15 | `id`, `providerId`, `cityId`, `primaryCategoryId`, `decidedAt`, `decidedById`, `createdAt`, `updatedAt` |
-| `ProviderOwnBooking` | 17 | `id`, `providerId`, `cancelledAt`, `createdAt`, `updatedAt` |
-| `ProviderOwnPayment` | 10 | `id`, `bookingId`, `providerId`, `deletedAt`, `createdAt` |
+| `ProviderOwnBooking` | 18 | `id`, `providerId`, `cancelledAt`, `createdAt`, `updatedAt` |
+| `ProviderOwnPayment` | 12 | `id`, `bookingId`, `providerId`, `deletedAt`, `createdAt` |
 | `ProviderReceiptProfile` | 9 | `providerId`, `updatedAt` |
 | `Conversation` | 27 | `id`, `weddingPlanId`, `accountRequesterUserId`, `providerId`, `createdByUserId`, `helperUserId`, `lastActivityAt`, `closedAt` |
 | `ConversationParticipant` | 11 | `id`, `conversationId`, `userId`, `joinedAt`, `revokedAt`, `lastReadAt`, `mutedAt`, `createdAt` |

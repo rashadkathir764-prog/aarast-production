@@ -9,6 +9,15 @@ const weddingCurrencyOptions = <(String, String)>[
   ('USD', 'دولار أمريكي'),
 ];
 
+/// D195: [raw] when it is one of the product's three currencies, else
+/// [fallback] (a kept draft from before, or a value the app does not know).
+String knownCurrencyOr(Object? raw, String fallback) {
+  final code = raw?.toString().trim().toUpperCase();
+  return weddingCurrencyOptions.any((option) => option.$1 == code)
+      ? code!
+      : fallback;
+}
+
 String currencyLabelAr(String? code) {
   final normalized = code?.trim().toUpperCase();
   return switch (normalized) {

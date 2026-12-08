@@ -161,6 +161,9 @@
     "20261129150000_task_reminder_time_index": "c2eab86c3892dd4c9a9d5e9a127193a340ef83ccc978fb99cfdca3f7bbf4e56c",
     "20261205120000_plan_event_pin": "eaf3f30f4d5e21a576d7f607f53da99065728c94b2540d9383f229acc5920ca3",
     "20261205130000_mahr_deferred_and_same_money": "e08a507c5988e2c824d0270f3b565b1dba14753beb5b3cc465064fee3fec7e66",
-    "20261206140000_provider_own_bookings": "18b12b4554be68eb1307505e400d4f1574e286f16243e60b34ded7c6eb67b2f5"
+    "20261206140000_provider_own_bookings": "18b12b4554be68eb1307505e400d4f1574e286f16243e60b34ded7c6eb67b2f5",
+    "20261208120000_provider_own_booking_currency": "2edf6e0dc70da8452215d2ebdc78d70395fae5cbfe66060eab512772ea444af0",
+    "20261208150000_provider_own_payment_receipt": "cd58d50cdf4efd22a176b0ba1e894fb78a8991d249b66b81722bf37ac584e23b",
+    "20261208170000_provider_booking_by_period": "d2fbda5ea4b0294cd31721b6b37ae3179a3d1ccd05835b249e3c7ac54abd60ff"
   }
 }

@@ -4788,6 +4788,7 @@ configuration, and smoke checks.
 | GET | `/api/v1/provider/me/ledger` | `bookings.ledger` | 🔒 |
 | GET | `/api/v1/provider/me/own-bookings` | `bookings.listOwnBookings` | 🔒 |
 | POST | `/api/v1/provider/me/own-bookings` | `bookings.createOwnBooking` | 🔒 |
+| GET | `/api/v1/provider/me/own-bookings/:id` | `bookings.readOwnBooking` | 🔒 |
 | PATCH | `/api/v1/provider/me/own-bookings/:id` | `bookings.updateOwnBooking` | 🔒 |
 | POST | `/api/v1/provider/me/own-bookings/:id/cancel` | `bookings.cancelOwnBooking` | 🔒 |
 | POST | `/api/v1/provider/me/own-bookings/:id/payments` | `bookings.addOwnPayment` | 🔒 |

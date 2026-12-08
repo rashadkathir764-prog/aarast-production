@@ -7,11 +7,20 @@ class ProviderBudgetMatchIntent {
     required this.budgetCategoryName,
     required this.allocatedAmount,
     this.providerCategoryIds = const [],
+    this.currency = 'YER',
   });
 
   final String budgetCategoryName;
   final String? allocatedAmount;
   final List<String> providerCategoryIds;
+
+  /// The plan's currency (D195): a price is weighed against the item only
+  /// in it, never converted.
+  final String currency;
+
+  /// Whether a price in [priceCurrency] can be weighed against the item.
+  bool sameCurrency(String? priceCurrency) =>
+      (priceCurrency ?? 'YER').toUpperCase() == currency.toUpperCase();
 
   double get allocatedValue => _moneyValue(allocatedAmount);
   bool get hasBudget => allocatedValue > 0;

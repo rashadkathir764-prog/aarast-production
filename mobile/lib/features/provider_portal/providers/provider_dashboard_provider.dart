@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/diagnostics/app_logger.dart' show appDebugNote;
 import '../../../core/maps/map_pin.dart';
 import '../../../core/network/api_client.dart';
@@ -457,6 +458,15 @@ class ProviderDashboardProvider extends ChangeNotifier
   bool get canUseProviderOperations =>
       profile?.status.toUpperCase() == 'ACTIVE' && !_operationsAccessDenied;
 
+  /// D189 (owner, 2026-12-08): his bookings from outside Aarast are his
+  /// business tool, apart from the market: he keeps them while he waits for
+  /// review, fixes what was sent back, or is suspended. A refused one not.
+  bool get canKeepOwnRecords => switch (profile?.status.toUpperCase()) {
+    'ACTIVE' => !_operationsAccessDenied,
+    'PENDING' || 'NEEDS_CHANGES' || 'SUSPENDED' => true,
+    _ => false,
+  };
+
   /// The server's provider access policy: a suspended or rejected profile is
   /// read-only, so its details, logo and cover cannot be changed.
   bool get canManageProviderProfile {
@@ -817,6 +827,7 @@ class ProviderDashboardProvider extends ChangeNotifier
     required String serviceTitle,
     required String servicePrice,
     required List<String> photoKeys,
+    String serviceCurrency = 'YER',
     String? serviceDescription,
     String? address,
   }) async {
@@ -832,6 +843,7 @@ class ProviderDashboardProvider extends ChangeNotifier
         categoryIds: [categoryId],
         serviceTitle: serviceTitle,
         servicePrice: servicePrice,
+        serviceCurrency: serviceCurrency,
         serviceDescription: serviceDescription,
         portfolioKeys: photoKeys,
       );
@@ -1664,6 +1676,12 @@ class ProviderDashboardProvider extends ChangeNotifier
 
   /// B-20: how many weddings he takes on one day (1 to 20). A lower number
   /// keeps the bookings he has; the calendar reads it at once.
+  /// D189 (8): he works each day in two periods, morning and evening.
+  Future<bool> updateBookingByPeriod(bool byPeriod) => _lifecycleStep(
+    () => _api.updateBookingByPeriod(byPeriod),
+    fallback: aarastText.ownByPeriodSaveFailed,
+  );
+
   Future<bool> updateDailyCapacity(int capacity) => _lifecycleStep(
     () => _api.updateDailyBookingCapacity(capacity),
     fallback: 'لم نتمكن من حفظ العدد. أعد المحاولة.',

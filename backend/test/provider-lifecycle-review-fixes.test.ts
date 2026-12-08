@@ -338,7 +338,7 @@ test('a provider whose joining service the team switched off adds a new one befo
   );
 });
 
-test('the joining service is edited by its name, price and words only, in YER (finding 12)', async () => {
+test('the joining service is edited by its name, price and words only, in one of the three currencies (finding 12, D195)', async () => {
   const dashboard = dashboardFor(ProviderStatus.NEEDS_CHANGES);
   await rejectsWith(
     () => dashboard.updateService(providerUser, serviceId, { priceUnit: 'لليلة' }),
@@ -346,10 +346,14 @@ test('the joining service is edited by its name, price and words only, in YER (f
     'PROVIDER_JOINING_SERVICE_ONLY',
   );
   await rejectsWith(
-    () => dashboard.updateService(providerUser, serviceId, { currency: 'USD' }),
+    () => dashboard.updateService(providerUser, serviceId, { currency: 'EUR' }),
     422,
     'PROVIDER_JOINING_CURRENCY',
   );
+  const inDollars = await dashboard.updateService(providerUser, serviceId, {
+    currency: 'usd',
+  });
+  assert.equal(inDollars.currency, 'USD');
   const kept = await dashboard.updateService(providerUser, serviceId, {
     title: 'تصوير الزفة',
     currency: 'yer',
@@ -363,7 +367,7 @@ test('the joining service is edited by its name, price and words only, in YER (f
         categoryId,
         title: 'تصوير',
         basePrice: '1000',
-        currency: 'SAR',
+        currency: 'EUR',
       }),
     422,
     'PROVIDER_JOINING_CURRENCY',
@@ -381,7 +385,7 @@ test('the joining service is edited by its name, price and words only, in YER (f
   );
 });
 
-test('joining in another currency than YER is refused before anything is written (finding 12)', async () => {
+test('joining in a currency the product has not is refused before anything is written (finding 12, D195)', async () => {
   const dashboard = dashboardFor(ProviderStatus.PENDING);
   await rejectsWith(
     () =>
@@ -390,7 +394,7 @@ test('joining in another currency than YER is refused before anything is written
         phone: '+967700000002',
         cityId: city.id,
         categoryIds: [categoryId],
-        services: [{ title: 'تصوير', basePrice: '150000', currency: 'USD' }],
+        services: [{ title: 'تصوير', basePrice: '150000', currency: 'EUR' }],
       }),
     422,
     'PROVIDER_JOINING_CURRENCY',

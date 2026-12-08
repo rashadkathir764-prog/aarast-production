@@ -390,9 +390,74 @@ TextEditingValue journeyPhoneInitialValue(String? initialPhone) {
   );
 }
 
-/// «رقم جوالك»: the Yemeni code, then the number, left to right as it is
-/// read and dialled. The app takes Yemeni numbers today, so the code is
-/// fixed, not a picker.
+/// D158: the phone field's country list, every country, with a search
+/// by name or code at its top; the rows are built as they come into view.
+class _PhoneCountrySheet extends StatefulWidget {
+  const _PhoneCountrySheet({required this.current});
+
+  final PhoneCountry current;
+
+  @override
+  State<_PhoneCountrySheet> createState() => _PhoneCountrySheetState();
+}
+
+class _PhoneCountrySheetState extends State<_PhoneCountrySheet> {
+  final _query = TextEditingController();
+  List<PhoneCountry> _shown = phoneCountries;
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return JourneySheetBody(
+      title: aarastText.phoneCountryPick,
+      itemCount: _shown.length,
+      itemBuilder: _row,
+      children: [
+        JourneyTextField(
+          key: const ValueKey('journey-phone-country-search'),
+          label: context.text.phoneCountrySearch(context.gender),
+          hint: aarastText.phoneCountrySearchHint,
+          icon: LucideIcons.search,
+          controller: _query,
+          textInputAction: TextInputAction.search,
+          onChanged: (text) =>
+              setState(() => _shown = searchPhoneCountries(text)),
+        ),
+        const SizedBox(height: AarastV3Space.x3),
+        if (_shown.isEmpty)
+          Text(
+            aarastText.phoneCountryNone,
+            style: JourneyType.of(
+              JourneyType.body,
+              color: AarastV3Color.textMuted,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _row(BuildContext sheetContext, int index) {
+    final country = _shown[index];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AarastV3Space.x2),
+      child: JourneyOption(
+        key: ValueKey('journey-phone-country-${country.iso}'),
+        title: country.name,
+        subtitle: '+${country.dialCode}',
+        selected: country == widget.current,
+        onTap: () => Navigator.of(sheetContext).pop(country),
+      ),
+    );
+  }
+}
+
+/// «رقم جوالك»: the country's code, then the number, left to right as it is
+/// read and dialled; the code opens the country list (D158).
 class JourneyPhoneField extends StatefulWidget {
   const JourneyPhoneField({
     required this.controller,
@@ -523,21 +588,7 @@ class _JourneyPhoneFieldState extends State<JourneyPhoneField> {
   Future<void> _pickCountry() async {
     final picked = await showJourneySheet<PhoneCountry>(
       context: context,
-      builder: (sheetContext) => JourneySheetBody(
-        title: aarastText.phoneCountryPick,
-        children: [
-          for (final country in phoneCountries) ...[
-            JourneyOption(
-              key: ValueKey('journey-phone-country-${country.dialCode}'),
-              title: country.name,
-              subtitle: '+${country.dialCode}',
-              selected: country == _country,
-              onTap: () => Navigator.of(sheetContext).pop(country),
-            ),
-            const SizedBox(height: AarastV3Space.x2),
-          ],
-        ],
-      ),
+      builder: (sheetContext) => _PhoneCountrySheet(current: _country),
     );
     if (picked == null || !mounted) return;
     setState(() => _country = picked);

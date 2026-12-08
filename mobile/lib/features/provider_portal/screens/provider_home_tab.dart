@@ -87,6 +87,9 @@ class ProviderHomeTab extends StatelessWidget {
                 (context.watch<ProviderOwnBookingsProvider?>()?.bookings ??
                         const [])
                     .isEmpty &&
+                // D189 (1): his bookings not read are not «none yet».
+                context.watch<ProviderOwnBookingsProvider?>()?.loadError ==
+                    null &&
                 dashboard.errorMessage == null &&
                 !dashboard.isOffline)
               ProviderFirstSteps(
@@ -223,7 +226,7 @@ class ProviderHomeTab extends StatelessWidget {
       title: booking.clientName,
       subtitle: amount == null
           ? when
-          : aarastText.ownHomeDueRow(ownMoney(amount), when),
+          : aarastText.ownHomeDueRow(ownMoney(amount, booking.currency), when),
       onTap: () => showProviderDaySheet(context, booking.eventDate),
     );
   }

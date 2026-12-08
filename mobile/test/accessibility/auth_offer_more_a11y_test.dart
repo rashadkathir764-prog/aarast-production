@@ -80,7 +80,11 @@ void main() {
           scale,
         );
         // NEW-965: the steps' count read from the application's own list.
-        expect(find.text('بعد رمز واتساب، 5 خطوات'), findsOneWidget);
+        // D194 added the password field above them; built when scrolled to.
+        expect(
+          find.text('بعد رمز واتساب، 5 خطوات', skipOffstage: false),
+          findsOneWidget,
+        );
         expect(failures, isEmpty, reason: failures.join('\n'));
       } finally {
         semantics.dispose();

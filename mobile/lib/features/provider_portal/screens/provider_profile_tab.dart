@@ -15,6 +15,7 @@ import '../../marketplace/marketplace_api.dart'
     show ProviderDashboardProfile, providerRespondsLabel;
 import '../providers/provider_dashboard_provider.dart';
 import '../providers/provider_own_bookings_provider.dart';
+import '../widgets/provider_by_period_row.dart';
 import '../widgets/provider_join_parts.dart';
 import 'provider_receipt_settings_screen.dart';
 import '../widgets/provider_profile_parts.dart';
@@ -313,6 +314,8 @@ class _ProviderProfileTabState extends State<ProviderProfileTab> {
                 ),
               ),
             ),
+            // D189 (8): his own choice to work each day in two periods.
+            ProviderByPeriodRow(byPeriod: profile.bookingByPeriod),
             // B-43: the placement the team recorded, and until when; not
             // drawn on p35 (handoff design differences). Shown only while one
             // is recorded, and it leads nowhere: the app never invites paying

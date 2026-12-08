@@ -6,11 +6,13 @@ import 'package:provider/provider.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
 import '../../../core/l10n/aarast_text.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/currency_label.dart';
 import '../../../core/utils/plan_day.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../data/provider_own_bookings.dart';
+import '../providers/provider_dashboard_provider.dart';
 import '../providers/provider_own_bookings_provider.dart';
 import '../widgets/provider_own_words.dart';
 
@@ -45,6 +47,9 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
     text: widget.booking?.price?.toString(),
   );
   final _deposit = TextEditingController();
+
+  /// D189 (11): the day the deposit came in, today unless he picks another.
+  DateTime _depositOn = sanaaToday();
   late final _nextDue = TextEditingController(
     text: widget.booking?.nextDueAmount?.toString(),
   );
@@ -52,8 +57,18 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
   late ProviderOwnOccasion _occasion =
       widget.booking?.occasion ?? ProviderOwnOccasion.wedding;
   late ProviderOwnPeriod? _period = widget.booking?.period;
+
+  /// He works by period and saved without one.
+  bool _periodMissing = false;
   late String? _time = widget.booking?.startTime;
   late DateTime? _nextDueDate = widget.booking?.nextDueDate;
+
+  /// D189 (6): one booking or change however often the form resends it.
+  final _requestId = ApiClient.newClientRequestId();
+
+  /// D195 (3): the booking's currency; fixed once a payment is recorded.
+  late String _currency = widget.booking?.currency ?? defaultCurrencyCode;
+  bool get _currencyLocked => widget.booking?.payments.isNotEmpty ?? false;
 
   /// The wedding's day; editing may move it (the server checks the new day).
   late DateTime _day = widget.day;
@@ -79,7 +94,7 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
   Widget build(BuildContext context) {
     final own = context.watch<ProviderOwnBookingsProvider>();
     final text = aarastText;
-    final currency = currencyLabelAr(defaultCurrencyCode);
+    final currency = currencyLabelAr(_currency);
     return AarastScreenFrame(
       backgroundColor: AarastV3Color.canvas,
       resizeToAvoidBottomInset: true,
@@ -173,19 +188,32 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
                   spacing: AarastV3Space.x2,
                   runSpacing: AarastV3Space.x2,
                   children: [
-                    for (final period in ProviderOwnPeriod.values)
+                    // Morning and evening only (owner, 2026-12-08); an old
+                    // afternoon booking keeps its word until he changes it.
+                    for (final period in [
+                      ProviderOwnPeriod.morning,
+                      ProviderOwnPeriod.evening,
+                      if (widget.booking?.period == ProviderOwnPeriod.afternoon)
+                        ProviderOwnPeriod.afternoon,
+                    ])
                       JourneyChip(
                         key: Key('own-period-${period.name}'),
                         label: ownPeriodWord(period),
                         large: true,
                         selected: _period == period,
                         // A second tap takes the period away.
-                        onTap: () => setState(
-                          () => _period = _period == period ? null : period,
-                        ),
+                        onTap: () => setState(() {
+                          _period = _period == period ? null : period;
+                          _periodMissing = false;
+                        }),
                       ),
                   ],
                 ),
+                if (_periodMissing)
+                  JourneyFieldError(
+                    text.ownPeriodRequired,
+                    key: const Key('own-period-required'),
+                  ),
                 const SizedBox(height: AarastV3Field.gap),
                 JourneyPickerField(
                   key: const Key('own-booking-time'),
@@ -207,6 +235,26 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
                   icon: LucideIcons.wallet,
                   currency: currency,
                 ),
+                const SizedBox(height: AarastV3Field.gap),
+                JourneyCurrencyChoice(
+                  keyPrefix: 'provider-own-booking-currency',
+                  label: text.providerPriceCurrency,
+                  value: _currency,
+                  onChanged: own.isSubmitting || _currencyLocked
+                      ? null
+                      : (code) => setState(() => _currency = code),
+                ),
+                if (_currencyLocked) ...[
+                  const SizedBox(height: AarastV3Space.x2),
+                  Text(
+                    text.ownBookingCurrencyLocked,
+                    key: const ValueKey('provider-own-booking-currency-locked'),
+                    style: JourneyType.of(
+                      JourneyType.small,
+                      color: AarastV3Color.textMuted,
+                    ),
+                  ),
+                ],
                 if (!_editing) ...[
                   const SizedBox(height: AarastV3Field.gap),
                   _amountField(
@@ -220,6 +268,26 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
                       return price != null && amount != null && amount > price
                           ? text.ownErrorDepositOver
                           : null;
+                    },
+                  ),
+                  // D189 (11): a deposit taken before the app is recorded on
+                  // its own day, which its receipt carries.
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _deposit,
+                    builder: (context, value, _) {
+                      if ((typedWhole(value.text) ?? 0) <= 0) {
+                        return const SizedBox.shrink();
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.only(top: AarastV3Field.gap),
+                        child: JourneyPickerField(
+                          key: const Key('own-booking-deposit-day'),
+                          label: text.ownFieldDepositDay,
+                          icon: LucideIcons.calendar,
+                          value: formatArabicDayMonth(_depositOn),
+                          onTap: _pickDepositDay,
+                        ),
+                      );
                     },
                   ),
                 ],
@@ -330,7 +398,7 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _nextDueDate ?? today,
-      firstDate: today.subtract(const Duration(days: 365)),
+      firstDate: ownBookingsRecordStart,
       lastDate: addPlanDays(today, 3650),
       locale: const Locale('ar'),
     );
@@ -338,13 +406,28 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
     setState(() => _nextDueDate = picked);
   }
 
+  Future<void> _pickDepositDay() async {
+    releaseFieldFocus();
+    final today = sanaaToday();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _depositOn,
+      firstDate: ownBookingsRecordStart,
+      lastDate: today,
+      locale: const Locale('ar'),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _depositOn = picked);
+  }
+
   Future<void> _pickDay() async {
     releaseFieldFocus();
     final today = sanaaToday();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _day.isBefore(today) ? today : _day,
-      firstDate: today,
+      initialDate: _day,
+      // D189 (9): a wedding he took before he had the app is his record.
+      firstDate: ownBookingsRecordStart,
       lastDate: addPlanDays(today, 730),
       locale: const Locale('ar'),
     );
@@ -353,7 +436,17 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
   }
 
   Future<void> _save() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final byPeriod =
+        context.read<ProviderDashboardProvider?>()?.profile?.bookingByPeriod ??
+        false;
+    final periodMissing =
+        byPeriod &&
+        _period != ProviderOwnPeriod.morning &&
+        _period != ProviderOwnPeriod.evening;
+    setState(() => _periodMissing = periodMissing);
+    if (!(_formKey.currentState?.validate() ?? false) || periodMissing) {
+      return;
+    }
     releaseFieldFocus();
     final own = context.read<ProviderOwnBookingsProvider>();
     final draft = ProviderOwnBookingDraft(
@@ -364,14 +457,16 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
       period: _period,
       startTime: _time,
       price: typedWhole(_price.text),
+      currency: _currency,
       deposit: typedWhole(_deposit.text),
+      depositPaidOn: _depositOn,
       nextDueAmount: typedWhole(_nextDue.text),
       nextDueDate: typedWhole(_nextDue.text) == null ? null : _nextDueDate,
       note: _note.text,
     );
     final saved = _editing
-        ? await own.update(widget.booking!.id, draft)
-        : await own.create(draft);
+        ? await own.update(widget.booking!.id, draft, requestId: _requestId)
+        : await own.create(draft, requestId: _requestId);
     if (!mounted || saved == null) return;
     Navigator.of(context).pop(saved);
   }

@@ -30,6 +30,11 @@ void main() {
     await walk.step('registration', 'إنشاء حساب مزوّد برقم جديد', () async {
       await tester.enterText(find.byType(EditableText).at(0), 'مزوّد تجربة');
       await tester.enterText(find.byType(EditableText).at(1), phone);
+      // D194: a new account sets its password at sign-up.
+      await tester.enterText(
+        find.byKey(const Key('provider-register-password')),
+        'walk-provider-2026',
+      );
       await walk.tapKey('provider-register-submit', wait: 4);
     });
 

@@ -203,14 +203,27 @@ export class ProviderBookingsController {
     return this.bookings.unblockDate(currentUser, date);
   }
 
-  /** D189: the bookings he took outside Aarast, from `from` (today) to `to` (open). */
+  /**
+   * D189: the bookings he took outside Aarast, from `from` (today) to `to`
+   * (open); `cancelled=include` adds the cancelled ones, for the money they kept.
+   */
   @Get("own-bookings")
   listOwnBookings(
     @CurrentUser() currentUser: AuthenticatedUser,
     @Query("from") from?: string,
     @Query("to") to?: string,
+    @Query("cancelled") cancelled?: string,
   ) {
-    return this.bookings.listOwnBookings(currentUser, { from, to });
+    return this.bookings.listOwnBookings(currentUser, { from, to, cancelled });
+  }
+
+  /** D189: one booking of his, a cancelled one too, with its receipts. */
+  @Get("own-bookings/:id")
+  readOwnBooking(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    return this.bookings.readOwnBooking(currentUser, id);
   }
 
   /** D189: he writes a booking he took outside Aarast; the day counts as taken. */

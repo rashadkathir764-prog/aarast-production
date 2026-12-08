@@ -60,6 +60,7 @@ import {
 import { isQuoteOfferExpired } from '../marketplace/quote-offer-expiry';
 import { settleConversationPush } from '../marketplace/conversation-push-window';
 import { quoteOfferCurrencyMismatch } from '../marketplace/quote-offer-currency';
+import { SUPPORTED_CURRENCIES } from '../shared-kernel/money/currency';
 import {
   parseQuoteOfferLines,
   quoteOfferChanges,
@@ -409,10 +410,15 @@ export class ProviderDashboardService {
     return basePrice;
   }
 
-  /** A joining service is priced in YER (D48); left out, it is YER. */
+  /**
+   * A joining service is priced in one of the product's currencies (D195,
+   * which widened D48's YER); left out, it is YER.
+   */
   private joiningCurrency(value: string | null | undefined): string {
     const currency = value?.trim().toUpperCase() || JOINING_SERVICE_CURRENCY;
-    if (currency !== JOINING_SERVICE_CURRENCY) throw joiningCurrencyRequired();
+    if (!(SUPPORTED_CURRENCIES as readonly string[]).includes(currency)) {
+      throw joiningCurrencyRequired();
+    }
     return currency;
   }
 
@@ -814,6 +820,7 @@ export class ProviderDashboardService {
         ...(dto.dailyBookingCapacity !== undefined
           ? { dailyBookingCapacity: this.dailyCapacity(dto.dailyBookingCapacity) }
           : {}),
+        ...(dto.bookingByPeriod !== undefined ? { bookingByPeriod: dto.bookingByPeriod } : {}),
         }),
       );
     });
@@ -2286,6 +2293,8 @@ export class ProviderDashboardService {
       ratingCount: provider.ratingCount,
       // B-20: confirmed bookings he takes on one day.
       dailyBookingCapacity: provider.dailyBookingCapacity,
+      // D189: he works in two periods, morning and evening.
+      bookingByPeriod: provider.bookingByPeriod,
       // B-16 (p35 «معرض الشغل»): his photos (refused ones aside), those
       // waiting for review, and the networks he linked.
       portfolio: {

@@ -33,9 +33,10 @@ void main() {
     );
     expect(find.text('الاسم'), findsOneWidget);
     expect(find.text('رقم جوالك'), findsOneWidget);
-    // D75: the account is the number and a WhatsApp code; no password.
-    expect(find.byType(TextField), findsNWidgets(2));
-    expect(find.textContaining('كلمة المرور'), findsNothing);
+    // D194: the account is the number, proven once by a WhatsApp code, and
+    // the password it is entered with.
+    expect(find.byType(TextField), findsNWidgets(3));
+    expect(find.byKey(const Key('provider-register-password')), findsOneWidget);
     // NEW-965: the joining steps that follow the code are the application's
     // own five (its «الخطوة 1 من 5»), the photos among them.
     expect(find.text('بعد رمز واتساب، 5 خطوات'), findsOneWidget);
@@ -48,6 +49,11 @@ void main() {
     ]) {
       expect(find.text(step), findsOneWidget);
     }
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('provider-register-submit')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.widgetWithText(JourneyButton, 'أرسل الرمز'), findsOneWidget);
     // Nothing about the business is asked here any more.
     expect(find.text('المدينة'), findsNothing);
@@ -61,13 +67,14 @@ void main() {
     final repository = await _repository();
     await _pump(tester, repository);
 
-    await tester.tap(find.byKey(const Key('provider-register-submit')));
+    await _submit(tester);
     await tester.pumpAndSettle();
 
     // Changed on purpose (UX critique): «مطلوب» was a form's word; the
     // field says what to do.
     expect(find.text('اكتب اسمك'), findsOneWidget);
     expect(find.text('اكتب رقم جوالك'), findsOneWidget);
+    expect(find.text('اختر كلمة مرور'), findsOneWidget);
     expect(repository.starts, isEmpty);
 
     await tester.enterText(
@@ -86,7 +93,7 @@ void main() {
     final router = await _pump(tester, repository);
 
     await _fill(tester);
-    await tester.tap(find.byKey(const Key('provider-register-submit')));
+    await _submit(tester);
     await tester.pumpAndSettle();
 
     expect(repository.starts, [
@@ -97,6 +104,8 @@ void main() {
     expect(args.purpose, 'REGISTER');
     expect(args.successLocation, AppRouter.providerApply);
     expect(args.registration?.name, 'علي الشامي');
+    // D194: the password goes with the code, never with the code request.
+    expect(args.registration?.password, 'long-enough');
   });
 
   testWidgets('a provider page that sent the person here is kept', (
@@ -110,7 +119,7 @@ void main() {
     );
 
     await _fill(tester);
-    await tester.tap(find.byKey(const Key('provider-register-submit')));
+    await _submit(tester);
     await tester.pumpAndSettle();
 
     final args = router.state.extra! as OtpScreenArgs;
@@ -126,7 +135,7 @@ void main() {
     await _pump(tester, repository);
 
     await _fill(tester, phone: '12345');
-    await tester.tap(find.byKey(const Key('provider-register-submit')));
+    await _submit(tester);
     await tester.pumpAndSettle();
     expect(find.text('رقم الجوال غير صحيح'), findsOneWidget);
     expect(repository.starts, isEmpty);
@@ -137,7 +146,7 @@ void main() {
     await _pump(tester, repository);
 
     await _fill(tester);
-    await tester.tap(find.byKey(const Key('provider-register-submit')));
+    await _submit(tester);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('provider-register-error')), findsOneWidget);
@@ -168,7 +177,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.byKey(const Key('provider-register-submit')));
+    await _submit(tester);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
@@ -222,6 +231,16 @@ void main() {
   });
 }
 
+/// The main button sits under the fields, in the page's scroll (D139).
+Future<void> _submit(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.byKey(const Key('provider-register-submit')),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.tap(find.byKey(const Key('provider-register-submit')));
+}
+
 Future<void> _fill(WidgetTester tester, {String phone = '773210455'}) async {
   await tester.enterText(
     find.byKey(const Key('provider-register-name')).first,
@@ -230,6 +249,13 @@ Future<void> _fill(WidgetTester tester, {String phone = '773210455'}) async {
   await tester.enterText(
     find.byKey(const Key('provider-register-phone')).first,
     phone,
+  );
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const Key('provider-register-password')),
+      matching: find.byType(TextField),
+    ),
+    'long-enough',
   );
   await tester.pumpAndSettle();
 }

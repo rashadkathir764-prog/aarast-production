@@ -8,29 +8,39 @@ import { Prisma, ProviderOwnBookingOccasion, ProviderOwnBookingPeriod } from '@p
 
 type Tx = Prisma.TransactionClient;
 
-const livePayments = {
-  where: { deletedAt: null },
+// Every payment, a deleted one too: the response keeps the live ones as its
+// payments and a deleted one's receipt readable apart.
+const allPayments = {
   orderBy: [{ receiptNo: 'asc' as const }],
 };
 
 export function findOwnBooking(tx: Tx, providerId: string, id: string) {
   return tx.providerOwnBooking.findFirst({
     where: { id, providerId },
-    include: { payments: livePayments },
+    include: { payments: allPayments },
   });
 }
 
 export type OwnBookingRow = NonNullable<Awaited<ReturnType<typeof findOwnBooking>>>;
 
-/** His bookings not cancelled whose day falls in [from, until] (no upper bound without one). */
-export function listOwnBookings(tx: Tx, providerId: string, from: Date, until: Date | null) {
+/**
+ * His bookings whose day falls in [from, until] (no upper bound without one);
+ * cancelled ones too when [withCancelled], for the money they kept.
+ */
+export function listOwnBookings(
+  tx: Tx,
+  providerId: string,
+  from: Date,
+  until: Date | null,
+  withCancelled = false,
+) {
   return tx.providerOwnBooking.findMany({
     where: {
       providerId,
-      cancelledAt: null,
+      ...(withCancelled ? {} : { cancelledAt: null }),
       eventDate: until ? { gte: from, lte: until } : { gte: from },
     },
-    include: { payments: livePayments },
+    include: { payments: allPayments },
     orderBy: [{ eventDate: 'asc' }, { createdAt: 'asc' }],
   });
 }
@@ -44,6 +54,7 @@ export interface OwnBookingData {
   clientName?: string;
   clientPhone?: string | null;
   price?: string | null;
+  currency?: string;
   nextDueAmount?: string | null;
   nextDueDate?: Date | null;
   note?: string | null;
@@ -57,7 +68,7 @@ export function createOwnBooking(
 ) {
   return tx.providerOwnBooking.create({
     data: { ...data, providerId },
-    include: { payments: livePayments },
+    include: { payments: allPayments },
   });
 }
 
@@ -89,7 +100,15 @@ export async function findLastReceiptNo(tx: Tx, providerId: string): Promise<num
 
 export function createOwnPayment(
   tx: Tx,
-  data: { bookingId: string; providerId: string; amount: string; paidOn: Date; receiptNo: number },
+  data: {
+    bookingId: string;
+    providerId: string;
+    amount: string;
+    paidOn: Date;
+    receiptNo: number;
+    currency: string;
+    receipt: Prisma.InputJsonValue;
+  },
 ) {
   return tx.providerOwnPayment.create({ data });
 }

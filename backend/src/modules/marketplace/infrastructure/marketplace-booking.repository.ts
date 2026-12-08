@@ -1,5 +1,11 @@
 import { BookingParty, BookingStatus, Prisma } from '@prisma/client';
-import { bookingDayFull } from '../../../marketplace/booking-policy';
+import {
+  addOwnSeat,
+  bookingDayFull,
+  noSeats,
+  seatsTaken,
+  type DaySeats,
+} from '../../../marketplace/booking-policy';
 
 // Marketplace-owned booking and calendar rows (V1 checklist 4.6). Every read
 // and write takes the caller's transaction so availability checks and the
@@ -108,11 +114,50 @@ export async function countConfirmedBookingsOn(
 
 /** The provider's seats per day (B-20), read under his row lock. */
 export async function findProviderDailyCapacity(tx: Tx, providerId: string): Promise<number> {
+  return (await findProviderSeatRule(tx, providerId)).capacity;
+}
+
+/**
+ * His seats (B-20) and whether he works in two periods (D189), read under
+ * his row lock.
+ */
+export async function findProviderSeatRule(
+  tx: Tx,
+  providerId: string,
+): Promise<{ capacity: number; byPeriod: boolean }> {
   const row = await tx.provider.findUnique({
     where: { id: providerId },
-    select: { dailyBookingCapacity: true },
+    select: { dailyBookingCapacity: true, bookingByPeriod: true },
   });
-  return row?.dailyBookingCapacity ?? 1;
+  return { capacity: row?.dailyBookingCapacity ?? 1, byPeriod: row?.bookingByPeriod ?? false };
+}
+
+/**
+ * The other bookings holding the provider's seats on that day, by what they
+ * hold (D189 periods): Aarast's confirmed ones and his own not cancelled.
+ * The id left out is either kind's (a booking being moved onto the day).
+ */
+export async function countDaySeats(
+  tx: Tx,
+  providerId: string,
+  day: Date,
+  exceptBookingId?: string,
+): Promise<DaySeats> {
+  const except = exceptBookingId ? { id: { not: exceptBookingId } } : {};
+  const [aarast, own] = await Promise.all([
+    tx.booking.count({
+      where: { providerId, eventDate: day, status: BookingStatus.CONFIRMED, ...except },
+    }),
+    tx.providerOwnBooking.groupBy({
+      by: ['period'],
+      where: { providerId, eventDate: day, ...activeOwnBooking, ...except },
+      _count: { _all: true },
+    }),
+  ]);
+  const seats = noSeats();
+  seats.aarast = aarast;
+  for (const group of own) addOwnSeat(seats, group.period, group._count._all);
+  return seats;
 }
 
 /**
@@ -155,26 +200,34 @@ export async function listProvidersDayStatus(
       _count: { _all: true },
     }),
     client.providerOwnBooking.groupBy({
-      by: ['providerId'],
+      by: ['providerId', 'period'],
       where: { providerId: { in: ids }, eventDate: day, ...activeOwnBooking },
       _count: { _all: true },
     }),
     client.provider.findMany({
       where: { id: { in: ids } },
-      select: { id: true, dailyBookingCapacity: true },
+      select: { id: true, dailyBookingCapacity: true, bookingByPeriod: true },
     }),
   ]);
   const status = new Map<string, "CLOSED" | "FULL">(
     closed.map((row) => [row.providerId, "CLOSED" as const]),
   );
-  const taken = new Map(confirmed.map((row) => [row.providerId, row._count._all]));
-  for (const row of own) {
-    taken.set(row.providerId, (taken.get(row.providerId) ?? 0) + row._count._all);
-  }
+  // D189: a couple's booking takes the whole day, so the day is full when
+  // the busier of his periods is (or the day, for one who works it as one).
+  const seats = new Map<string, DaySeats>();
+  const of = (id: string) => {
+    const known = seats.get(id);
+    if (known) return known;
+    const fresh = noSeats();
+    seats.set(id, fresh);
+    return fresh;
+  };
+  for (const row of confirmed) of(row.providerId).aarast = row._count._all;
+  for (const row of own) addOwnSeat(of(row.providerId), row.period, row._count._all);
   for (const row of capacities) {
     if (
       !status.has(row.id) &&
-      bookingDayFull(taken.get(row.id) ?? 0, row.dailyBookingCapacity)
+      bookingDayFull(seatsTaken(seats.get(row.id) ?? noSeats(), row.bookingByPeriod), row.dailyBookingCapacity)
     ) {
       status.set(row.id, "FULL");
     }

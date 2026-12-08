@@ -3,6 +3,8 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/widgets/aarast_ui.dart' show AarastScreenFrame;
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/preferences/device_preferences.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/facts_line.dart';
@@ -11,6 +13,7 @@ import '../providers/provider_dashboard_provider.dart';
 import '../providers/provider_own_bookings_provider.dart';
 import '../widgets/provider_calendar_parts.dart';
 import '../widgets/provider_day_sheet.dart';
+import '../widgets/provider_own_booking_card.dart' show ProviderOwnLoadNote;
 
 /// p28 «التقويم»: his month at day level. A day is booked, waiting for his
 /// confirmation, closed or free (F9, F11); the drawn «باقي N», the teams
@@ -19,7 +22,11 @@ import '../widgets/provider_day_sheet.dart';
 /// like confirmed ones. A day opens p29; «أقفل أيام» picks free days and
 /// closes them together.
 class ProviderCalendarTab extends StatefulWidget {
-  const ProviderCalendarTab({super.key});
+  const ProviderCalendarTab({this.onBack, super.key});
+
+  /// Opened on its own (D189: his own bookings while the market is closed
+  /// to him), it leads with a way back.
+  final VoidCallback? onBack;
 
   @override
   State<ProviderCalendarTab> createState() => _ProviderCalendarTabState();
@@ -32,8 +39,8 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
   Set<DateTime>? _picking;
   bool _closing = false;
 
-  /// He looks from this month on: the server keeps no past booking in the
-  /// list (F10) and a past day cannot be closed.
+  /// He looks back as far as he likes: his own bookings of past days are
+  /// his record (D189 (9)); a past day still cannot be closed.
   static const _monthsAhead = 36;
 
   @override
@@ -56,7 +63,7 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
     DateTime day,
     ProviderDashboardProvider dashboard,
     ProviderOwnBookingsProvider? own,
-  ) => providerDayOf(day, dashboard, own: own?.onDay(day).length ?? 0);
+  ) => providerDayOf(day, dashboard, own: own?.onDay(day) ?? const []);
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +71,6 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
     final own = context.watch<ProviderOwnBookingsProvider?>();
     final showHijri = context.watch<DevicePreferences?>()?.showHijri ?? true;
     final today = providerToday();
-    final first = DateTime(today.year, today.month);
     final last = DateTime(today.year, today.month + _monthsAhead);
     final hijri = showHijri ? providerHijriMonthsLabel(_month) : null;
     final picking = _picking;
@@ -95,11 +101,18 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                           if (hijri != null) factsLine([hijri]),
                         ].join('\n'),
                   actions: [
+                    if (widget.onBack != null)
+                      JourneyRoundButton(
+                        key: const Key('provider-calendar-back'),
+                        icon: LucideIcons.arrowRight,
+                        tooltip: aarastText.providersBack,
+                        onPressed: widget.onBack,
+                      ),
                     JourneyRoundButton(
                       key: const Key('provider-calendar-previous'),
                       icon: LucideIcons.chevronRight,
                       tooltip: 'الشهر السابق',
-                      onPressed: _month.isAfter(first) ? () => _move(-1) : null,
+                      onPressed: () => _move(-1),
                     ),
                     JourneyRoundButton(
                       key: const Key('provider-calendar-next'),
@@ -135,6 +148,9 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                   ),
                   const SizedBox(height: AarastV3Space.x2),
                 ],
+                // D189 (1): his bookings not read: the grid's free days may
+                // be his, so it says so before it is read as free.
+                const ProviderOwnLoadNote(),
                 ProviderMonthGrid(
                   month: _month,
                   today: today,
@@ -169,7 +185,10 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
             AarastV3Space.x5,
             AarastV3Space.x3 + MediaQuery.paddingOf(context).bottom,
           ),
-          child: picking == null
+          // Closing days is the market's: only an active profile does it.
+          child: !dashboard.canUseProviderOperations
+              ? const SizedBox.shrink()
+              : picking == null
               ? JourneyButton(
                   key: const Key('provider-calendar-close-days'),
                   label: 'أغلق أيامًا',
@@ -227,7 +246,9 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
       showProviderDaySheet(context, day);
       return;
     }
-    // Only a day he can close: not closed already, no booking holding it.
+    // Only a day he can close: from today, not closed already, no booking
+    // holding it.
+    if (day.isBefore(providerToday())) return;
     final info = _dayOf(day, dashboard, own);
     if (info.closed || info.confirmed.isNotEmpty || info.own > 0) return;
     setState(() {
@@ -342,6 +363,51 @@ class _MonthHero extends StatelessWidget {
         if (weddings > 2) '$weddings $title' else title,
         subtitle,
       ].join('، '),
+    );
+  }
+}
+
+/// D189 (owner, 2026-12-08): his calendar on its own, for a profile the
+/// market is closed to (in review, sent back, suspended): he records the
+/// bookings he takes outside Aarast, their payments and receipts.
+class ProviderOwnCalendarScreen extends StatelessWidget {
+  const ProviderOwnCalendarScreen({super.key});
+
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => const ProviderOwnCalendarScreen()),
+  );
+
+  @override
+  Widget build(BuildContext context) => AarastScreenFrame(
+    backgroundColor: AarastV3Color.canvas,
+    child: ProviderCalendarTab(onBack: () => Navigator.of(context).maybePop()),
+  );
+}
+
+/// The way to [ProviderOwnCalendarScreen] from a state screen, when his
+/// state lets him keep his own records.
+class ProviderOwnRecordsEntry extends StatelessWidget {
+  const ProviderOwnRecordsEntry({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dashboard = context.watch<ProviderDashboardProvider?>();
+    if (dashboard == null ||
+        !dashboard.canKeepOwnRecords ||
+        context.watch<ProviderOwnBookingsProvider?>() == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: AarastV3Space.x2),
+      child: JourneyButton(
+        key: const Key('provider-own-records-entry'),
+        label: aarastText.ownLedgerMine,
+        icon: LucideIcons.calendarCheck,
+        background: AarastV3Color.paper,
+        foreground: AarastV3Color.primary,
+        expand: true,
+        onPressed: () => ProviderOwnCalendarScreen.open(context),
+      ),
     );
   }
 }

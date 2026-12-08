@@ -7,6 +7,7 @@ import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
+import '../../../core/utils/currency_label.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../../core/l10n/aarast_text.dart';
@@ -14,7 +15,8 @@ import '../data/provider_own_bookings.dart';
 import '../providers/provider_dashboard_provider.dart';
 import '../providers/provider_own_bookings_provider.dart';
 import '../widgets/provider_day_sheet.dart';
-import '../widgets/provider_own_booking_card.dart' show ownMoney;
+import '../widgets/provider_own_booking_card.dart'
+    show ProviderOwnLoadNote, ownMoney, showProviderOwnBookingSheet;
 import '../widgets/provider_own_words.dart';
 import '../widgets/provider_request_parts.dart' show providerMoneyLabel;
 
@@ -48,7 +50,7 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
     if (!mounted) return;
     await Future.wait([
       context.read<ProviderDashboardProvider>().loadLedger(_month),
-      ?context.read<ProviderOwnBookingsProvider?>()?.load(since: _month),
+      ?context.read<ProviderOwnBookingsProvider?>()?.load(),
     ]);
   }
 
@@ -66,7 +68,9 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
     // D189: his own account now leads it: the bookings he took outside
     // Aarast and what he received on them. The couples' part stays theirs.
     final own = context.watch<ProviderOwnBookingsProvider?>();
-    final ownAll = own?.bookings ?? const <ProviderOwnBooking>[];
+    // D189 (2): his whole record: money received on a cancelled booking is
+    // still money he received, and nothing more is owed on it.
+    final ownAll = own?.record ?? const <ProviderOwnBooking>[];
     bool inMonth(ProviderOwnBooking booking) =>
         booking.eventDate.year == _month.year &&
         booking.eventDate.month == _month.month;
@@ -80,8 +84,9 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
       for (final booking in ownAll)
         if (!inMonth(booking) && (booking.remaining ?? 0) > 0) booking,
     ];
-    final received = ownMonth.fold(0, (sum, b) => sum + b.received);
-    final left = ownMonth.fold(0, (sum, b) => sum + (b.remaining ?? 0));
+    // D195 (3): each currency's received and left stand alone, never summed
+    // across currencies nor converted.
+    final ownTotals = ownTotalsByCurrency(ownMonth);
     return AarastScreenFrame(
       backgroundColor: AarastV3Color.canvas,
       child: RefreshIndicator(
@@ -116,7 +121,10 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
             ),
             if (own != null) ...[
               JourneySectionTitle(text.ownLedgerMine),
-              if (ownMonth.isEmpty)
+              if (own.loadError != null && !own.hasLoaded)
+                // D189 (1): not read is not «nothing this month».
+                const ProviderOwnLoadNote()
+              else if (ownMonth.isEmpty)
                 JourneyBox(
                   key: const Key('provider-ledger-own-empty'),
                   child: Text(
@@ -125,29 +133,48 @@ class _ProviderLedgerScreenState extends State<ProviderLedgerScreen> {
                   ),
                 )
               else ...[
-                JourneyBox(
+                Column(
                   key: const Key('provider-ledger-own-total'),
-                  color: AarastV3Color.primary,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _Figure(
-                          label: text.ownReceived,
-                          value: ownMoney(received),
-                          color: AarastV3Color.onPrimary,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final total in ownTotals) ...[
+                      JourneyBox(
+                        key: Key('provider-ledger-own-total-${total.currency}'),
+                        color: AarastV3Color.primary,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _Figure(
+                                label: text.ownReceived,
+                                value: ownMoney(total.received, total.currency),
+                                color: AarastV3Color.onPrimary,
+                              ),
+                            ),
+                            Expanded(
+                              child: _Figure(
+                                label: text.ownRemaining,
+                                value: ownMoney(total.left, total.currency),
+                                color: AarastV3Color.brandAccentSoft,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Expanded(
-                        child: _Figure(
-                          label: text.ownRemaining,
-                          value: ownMoney(left),
-                          color: AarastV3Color.brandAccentSoft,
-                        ),
-                      ),
+                      const SizedBox(height: AarastV3Space.x2),
                     ],
-                  ),
+                  ],
                 ),
-                const SizedBox(height: AarastV3Space.x2),
+                if (ownTotals.length > 1) ...[
+                  Text(
+                    text.ownLedgerEachCurrency,
+                    key: const Key('provider-ledger-own-each-currency'),
+                    style: JourneyType.of(
+                      JourneyType.caption,
+                      color: AarastV3Color.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: AarastV3Space.x2),
+                ],
                 JourneyList(
                   children: [
                     for (final booking in ownMonth) _ownRow(context, booking),
@@ -275,11 +302,46 @@ Widget _ownRow(
     color: AarastV3Color.primary,
     soft: AarastV3Color.primarySoft,
     title: ownBookingTitle(booking),
-    subtitle: left == null
+    subtitle: booking.isCancelled
+        ? '${aarastText.ownCancelledBadge} · $date'
+        : left == null
         ? aarastText.ownLedgerNoPrice(date)
-        : aarastText.ownLedgerOwedRow(date, ownMoney(left)),
-    onTap: () => showProviderDaySheet(context, booking.eventDate),
+        : aarastText.ownLedgerOwedRow(date, ownMoney(left, booking.currency)),
+    // A cancelled booking left its day: it opens alone, to read.
+    onTap: () => booking.isCancelled
+        ? showProviderOwnBookingSheet(context, booking.id)
+        : showProviderDaySheet(context, booking.eventDate),
   );
+}
+
+/// D195 (3): what he received and what is left on [bookings], one total per
+/// currency (the product's order: rials, Saudi rials, dollars, then any
+/// other), never one figure across two currencies.
+List<({String currency, int received, int left})> ownTotalsByCurrency(
+  Iterable<ProviderOwnBooking> bookings,
+) {
+  final received = <String, int>{};
+  final left = <String, int>{};
+  for (final booking in bookings) {
+    final code = booking.currency;
+    received[code] = (received[code] ?? 0) + booking.received;
+    left[code] = (left[code] ?? 0) + (booking.remaining ?? 0);
+  }
+  final order = [for (final (code, _) in weddingCurrencyOptions) code];
+  int rank(String code) {
+    final at = order.indexOf(code);
+    return at < 0 ? order.length : at;
+  }
+
+  final codes = received.keys.toList()
+    ..sort((a, b) {
+      final byRank = rank(a).compareTo(rank(b));
+      return byRank != 0 ? byRank : a.compareTo(b);
+    });
+  return [
+    for (final code in codes)
+      (currency: code, received: received[code]!, left: left[code]!),
+  ];
 }
 
 class _Figure extends StatelessWidget {

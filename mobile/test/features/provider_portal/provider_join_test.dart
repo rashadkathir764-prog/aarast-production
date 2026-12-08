@@ -126,6 +126,7 @@ void main() {
     expect(harness.api.services, [
       ('صور وفيديو للزفاف', '550000', '300 صورة معدّلة وفيلم 10 دقايق'),
     ]);
+    expect(harness.api.currencies, ['YER']);
     expect(harness.api.photos, [
       [
         'provider-portfolio/user-1/1.jpg',
@@ -472,9 +473,29 @@ void main() {
     await _service(tester, about: 'مصوّرين، 300 صورة معدّلة وفيلم 10 دقايق');
     expect(tester.takeException(), isNull);
   });
+
+  // D195: the joining price is in the currency he picks, kept as it is.
+  testWidgets('a joining price in dollars is shown and sent in dollars', (
+    tester,
+  ) async {
+    final harness = await _Harness.pump(tester);
+    await _business(tester);
+    await _where(tester, address: 'شارع الزبيري');
+    await _photos(tester);
+    await _service(tester, currency: 'USD');
+
+    expect(find.text('من 550,000 دولار'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('provider-apply-send')));
+    await tester.pumpAndSettle();
+    expect(harness.api.currencies, ['USD']);
+  });
 }
 
-Future<void> _service(WidgetTester tester, {String? about}) async {
+Future<void> _service(
+  WidgetTester tester, {
+  String? about,
+  String? currency,
+}) async {
   await tester.enterText(
     find.byKey(const Key('provider-apply-service')).first,
     'صور وفيديو للزفاف',
@@ -488,6 +509,12 @@ Future<void> _service(WidgetTester tester, {String? about}) async {
       find.byKey(const Key('provider-apply-service-about')).first,
       about,
     );
+  }
+  if (currency != null) {
+    final chip = find.byKey(ValueKey('provider-apply-currency-$currency'));
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
   }
   await tester.tap(find.byKey(const ValueKey('provider-apply-next')));
   await tester.pumpAndSettle();
@@ -775,6 +802,9 @@ class _JoinApi extends ProviderDashboardApi {
   String providerId = 'provider-1';
   final applications = <(String, String, String, String)>[];
   final services = <(String, String, String?)>[];
+
+  /// The joining service's currency each application carried (D195).
+  final currencies = <String>[];
   final addresses = <String>[];
   final claims = <String>[];
 
@@ -852,9 +882,11 @@ class _JoinApi extends ProviderDashboardApi {
     required String serviceTitle,
     required String servicePrice,
     required List<String> portfolioKeys,
+    String serviceCurrency = 'YER',
     String? serviceDescription,
     String? description,
   }) async {
+    currencies.add(serviceCurrency);
     if (refusePhotos) {
       throw const ApiException(
         'At least 3 work photos are required before review',

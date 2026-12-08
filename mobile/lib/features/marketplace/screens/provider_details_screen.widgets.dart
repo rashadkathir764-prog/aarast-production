@@ -61,8 +61,10 @@ extension _ProviderPageReads on _ProviderDetailsScreenState {
       services,
       context.read<ProviderMarketplaceProvider>().packagesFor(provider.id),
     );
+    // D195: weighed only in the plan's own currency, never converted.
+    final planCurrency = finance.summary.currency;
     return span != null &&
-        span.currency == defaultCurrencyCode &&
+        span.currency.toUpperCase() == planCurrency.toUpperCase() &&
         priceFitsItem(span.min, allocated);
   }
 }

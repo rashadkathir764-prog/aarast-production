@@ -191,6 +191,7 @@ class _OtpScreenState extends State<OtpScreen> {
         : await auth.register(
             name: registration.name,
             phone: registration.phone,
+            password: registration.password,
             otpCode: code,
             resumeInviteToken: _privateInviteTokenFromLocation(
               widget.successLocation,
@@ -346,14 +347,6 @@ class _OtpScreenState extends State<OtpScreen> {
   /// الرقم» and «تغيير الرقم» stood on the same screen while saving a plan).
   static const _changeLabel = 'تغيير الرقم';
 
-  /// The kept plan's owner: the colour and voice of every line here.
-  /// «عرس سلمى» → «سلمى»: the owner's name the kept plan carries.
-  String? get _keptPlanOwnerName {
-    final title = _keptPlan?.planName?.trim() ?? '';
-    final name = title.startsWith('عرس ') ? title.substring(4).trim() : '';
-    return name.isEmpty ? null : name;
-  }
-
   bool get _forProvider =>
       widget.successLocation?.startsWith('/provider/') == true;
 
@@ -464,24 +457,11 @@ class _OtpScreenState extends State<OtpScreen> {
                         loading: auth.isSubmitting,
                         onPressed: auth.isSubmitting
                             ? null
-                            : () async {
-                                // A plan on this phone is saved with this number
-                                // at once: the code just proved it (D75).
-                                final name = _keptPlanOwnerName;
-                                final proof = auth.phoneProofFor(phone);
-                                if (!_forProvider &&
-                                    name != null &&
-                                    proof != null) {
-                                  await auth.register(
-                                    name: name,
-                                    phone: phone,
-                                    phoneProof: proof,
-                                    successLocation: widget.successLocation,
-                                    savesKeptPlan: true,
-                                  );
-                                  return;
-                                }
+                            : () {
                                 auth.clearError();
+                                // D194: the account still needs its password,
+                                // chosen on the sign-up screen; the code just
+                                // proved the number, so none is sent again.
                                 // A plan on this phone is saved with the number,
                                 // never replaced by a new one.
                                 context.go(

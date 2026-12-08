@@ -79,7 +79,7 @@ function detailsDatabase(options: {
         groupBy: async (args: any) => {
           ownAsked.push(args);
           return options.own
-            ? [{ providerId: PROVIDER, _count: { _all: options.own }, clientName: "عميل خاص" }]
+            ? [{ providerId: PROVIDER, period: null, _count: { _all: options.own }, clientName: "عميل خاص" }]
             : [];
         },
       },
@@ -110,7 +110,8 @@ test("the provider's page says CLOSED or FULL for the asked day, with the list's
   const own = detailsDatabase({ confirmed: 1, own: 1, capacity: 2 });
   const ownFull = await service(own.prisma).findProvider(PROVIDER, { eventDate: "2027-02-18" });
   assert.equal(ownFull.dayStatus, "FULL");
-  assert.deepEqual(own.ownAsked.map((args) => args.by), [["providerId"]]);
+  // D189 (8): grouped by period too, for one who works in two periods.
+  assert.deepEqual(own.ownAsked.map((args) => args.by), [["providerId", "period"]]);
   assert.equal(own.ownAsked[0].where.cancelledAt, null, "a cancelled one frees its seat");
   assert.equal(own.ownAsked[0].select, undefined, "only a count is read");
   assert.doesNotMatch(JSON.stringify(ownFull), /عميل خاص/);

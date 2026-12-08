@@ -138,6 +138,38 @@ Future<void> runStudioWalk(WidgetTester tester) async {
     walk.expectSee('مغلق');
   });
 
+  // D189 (2, 9): a wedding he took last month, recorded on its past day,
+  // then cancelled: it leaves the calendar and stays in his ledger with the
+  // money he received on it.
+  await walk.step('p28_own_past', 'حجز من الخارج على يوم مضى', () async {
+    if (!await walk.tapKey('provider-calendar-previous')) return;
+    if (!await walk.tapKey('provider-calendar-day-3', wait: 2.5)) return;
+    if (!await walk.tapKey('provider-day-record', wait: 3)) return;
+    await walk.enterField('اسم العميل', 'أبو سالم الماضي');
+    await walk.enterField('السعر المتفق', '900000');
+    await walk.enterField('العربون المستلم', '100000');
+    if (!await walk.tapKey('own-booking-save', wait: 4)) return;
+    walk.expectSee('أبو سالم الماضي');
+    walk.expectSee('100,000');
+  });
+  await walk.step('p28_own_cancel', 'إلغاء الحجز من الخارج', () async {
+    if (!await walk.tapKey('own-booking-cancel')) return;
+    if (!await walk.tapKey('own-booking-cancel-confirm', wait: 3)) return;
+    walk.expectNotSee('أبو سالم الماضي');
+  });
+  await walk.back();
+  await walk.step('p47_own_cancelled', 'الملغى باقٍ في حساباتك', () async {
+    await walk.tab('ملفي');
+    if (!await walk.tapText('ما سجّله العرسان لك', wait: 3)) return;
+    if (!await walk.tapKey('provider-ledger-previous', wait: 3)) return;
+    walk.expectSee('ملغى');
+    walk.expectSee('100,000');
+    if (!await walk.tapText('أبو سالم الماضي', wait: 3)) return;
+    walk.expectSee('ألغيت هذا الحجز. يبقى في سجلك بإيصالاته، ويومه متاح.');
+  });
+  await walk.back();
+  await walk.back();
+
   await walk.step('p33_chats', 'الرسائل', () async {
     await walk.tab('الرسائل');
     walk.expectSee('فهد ع.');

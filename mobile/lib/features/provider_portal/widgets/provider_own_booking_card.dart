@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
 import '../../../core/l10n/aarast_text.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/phone/phone_links.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/currency_label.dart';
@@ -20,9 +21,9 @@ import '../screens/provider_own_booking_screen.dart';
 import '../screens/provider_receipt_screen.dart';
 import 'provider_own_words.dart';
 
-/// «1,200,000 ر.ي».
-String ownMoney(int amount) =>
-    formatFullMoney(amount, currencyCode: defaultCurrencyCode);
+/// «1,200,000 ر.ي», in the booking's [currency] (D195 (3)).
+String ownMoney(int amount, String currency) =>
+    formatFullMoney(amount, currencyCode: currency);
 
 /// D189: his own booking in the day sheet: who and when, the money (price,
 /// received, left), the next payment, and what he does with it.
@@ -38,6 +39,9 @@ class ProviderOwnBookingCard extends StatelessWidget {
     final remaining = booking.remaining;
     final dueDate = booking.nextDueDate;
     final dueLate = dueDate != null && dueDate.isBefore(sanaaToday());
+    // D189 (2): a cancelled booking stays on his record to read, with its
+    // receipts; nothing more is written on it but the removal of a payment.
+    final cancelled = booking.isCancelled;
     return JourneyBox(
       key: Key('own-booking-${booking.id}'),
       borderColor: AarastV3Color.line,
@@ -76,12 +80,26 @@ class ProviderOwnBookingCard extends StatelessWidget {
                 ),
               ),
               JourneyTag(
-                label: text.ownBooked,
-                color: AarastV3Color.primary,
-                soft: AarastV3Color.primarySoft,
+                label: cancelled ? text.ownCancelledBadge : text.ownBooked,
+                color: cancelled
+                    ? AarastV3Color.textMuted
+                    : AarastV3Color.primary,
+                soft: cancelled
+                    ? AarastV3Color.line
+                    : AarastV3Color.primarySoft,
               ),
             ],
           ),
+          if (cancelled) ...[
+            const SizedBox(height: AarastV3Space.x3),
+            JourneyNote(
+              key: const Key('own-booking-cancelled'),
+              text: text.ownCancelledNote,
+              icon: LucideIcons.archive,
+              color: AarastV3Color.textMuted,
+              soft: AarastV3Color.line,
+            ),
+          ],
           if (price != null || booking.received > 0) ...[
             const SizedBox(height: AarastV3Space.x3),
             const Divider(
@@ -92,14 +110,23 @@ class ProviderOwnBookingCard extends StatelessWidget {
             Row(
               children: [
                 if (price != null)
-                  _MoneyColumn(label: text.ownPrice, amount: price),
+                  _MoneyColumn(
+                    label: text.ownPrice,
+                    amount: price,
+                    currency: booking.currency,
+                  ),
                 _MoneyColumn(
                   label: text.ownReceived,
                   amount: booking.received,
+                  currency: booking.currency,
                   color: AarastV3Color.mint,
                 ),
                 if (remaining != null)
-                  _MoneyColumn(label: text.ownRemaining, amount: remaining),
+                  _MoneyColumn(
+                    label: text.ownRemaining,
+                    amount: remaining,
+                    currency: booking.currency,
+                  ),
               ],
             ),
             if (price != null && price > 0) ...[
@@ -110,7 +137,7 @@ class ProviderOwnBookingCard extends StatelessWidget {
               ),
             ],
           ],
-          if (booking.nextDueAmount != null) ...[
+          if (booking.nextDueAmount != null && !cancelled) ...[
             const SizedBox(height: AarastV3Space.x3),
             JourneyNote(
               key: const Key('own-booking-next-due'),
@@ -120,7 +147,9 @@ class ProviderOwnBookingCard extends StatelessWidget {
                   ? AarastV3Color.dangerSoft
                   : AarastV3Color.amberSoft,
               text: [
-                text.ownNextDueLine(ownMoney(booking.nextDueAmount!)),
+                text.ownNextDueLine(
+                  ownMoney(booking.nextDueAmount!, booking.currency),
+                ),
                 if (dueDate != null) formatArabicDayMonth(dueDate),
               ].join(' · '),
             ),
@@ -136,29 +165,37 @@ class ProviderOwnBookingCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AarastV3Space.x4),
-          Row(
-            children: [
-              Expanded(
-                child: JourneyButton(
-                  key: const Key('own-booking-pay'),
-                  label: text.ownRecordPayment,
-                  onPressed: () => _recordPayment(context),
-                  background: AarastV3Color.primary,
-                  expand: true,
+          if (cancelled)
+            JourneyButton.outline(
+              key: const Key('own-booking-receipt'),
+              label: text.ownMakeReceipt,
+              onPressed: () => _makeReceipt(context),
+              expand: true,
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: JourneyButton(
+                    key: const Key('own-booking-pay'),
+                    label: text.ownRecordPayment,
+                    onPressed: () => _recordPayment(context),
+                    background: AarastV3Color.primary,
+                    expand: true,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AarastV3Space.x2),
-              Expanded(
-                child: JourneyButton.outline(
-                  key: const Key('own-booking-receipt'),
-                  label: text.ownMakeReceipt,
-                  onPressed: () => _makeReceipt(context),
-                  expand: true,
+                const SizedBox(width: AarastV3Space.x2),
+                Expanded(
+                  child: JourneyButton.outline(
+                    key: const Key('own-booking-receipt'),
+                    label: text.ownMakeReceipt,
+                    onPressed: () => _makeReceipt(context),
+                    expand: true,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          if (whatsAppChatUri(booking.clientPhone) != null) ...[
+              ],
+            ),
+          if (!cancelled && whatsAppChatUri(booking.clientPhone) != null) ...[
             const SizedBox(height: AarastV3Space.x2),
             JourneyButton.outline(
               key: const Key('own-booking-whatsapp'),
@@ -168,31 +205,33 @@ class ProviderOwnBookingCard extends StatelessWidget {
               expand: true,
             ),
           ],
-          const SizedBox(height: AarastV3Space.x2),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              JourneyTextAction(
-                key: const Key('own-booking-edit'),
-                label: text.ownEdit,
-                icon: LucideIcons.pencil,
-                color: AarastV3Color.primary,
-                onPressed: () => ProviderOwnBookingScreen.open(
-                  context,
-                  day: booking.eventDate,
-                  booking: booking,
+          if (!cancelled) ...[
+            const SizedBox(height: AarastV3Space.x2),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                JourneyTextAction(
+                  key: const Key('own-booking-edit'),
+                  label: text.ownEdit,
+                  icon: LucideIcons.pencil,
+                  color: AarastV3Color.primary,
+                  onPressed: () => ProviderOwnBookingScreen.open(
+                    context,
+                    day: booking.eventDate,
+                    booking: booking,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AarastV3Space.x6),
-              JourneyTextAction(
-                key: const Key('own-booking-cancel'),
-                label: text.ownCancel,
-                icon: LucideIcons.x,
-                color: AarastV3Color.danger,
-                onPressed: () => _cancel(context),
-              ),
-            ],
-          ),
+                const SizedBox(width: AarastV3Space.x6),
+                JourneyTextAction(
+                  key: const Key('own-booking-cancel'),
+                  label: text.ownCancel,
+                  icon: LucideIcons.x,
+                  color: AarastV3Color.danger,
+                  onPressed: () => _cancel(context),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -217,11 +256,13 @@ class ProviderOwnBookingCard extends StatelessWidget {
 
   Future<void> _makeReceipt(BuildContext context) async {
     final payments = booking.payments;
-    if (payments.isEmpty) {
+    // D189 (3): a removed payment's receipt stays readable.
+    final removed = booking.deletedPayments;
+    if (payments.isEmpty && removed.isEmpty) {
       AarastToast.showInfo(context, aarastText.ownNoPaymentYet);
       return;
     }
-    if (payments.length == 1) {
+    if (payments.length == 1 && removed.isEmpty) {
       await ProviderReceiptScreen.open(
         context,
         booking: booking,
@@ -234,23 +275,22 @@ class ProviderOwnBookingCard extends StatelessWidget {
       builder: (sheetContext) => JourneySheetBody(
         title: aarastText.ownPickReceipt,
         children: [
-          JourneyList(
-            children: [
-              for (final payment in payments.reversed)
-                JourneyListRow(
-                  key: Key('own-receipt-${payment.id}'),
-                  icon: LucideIcons.receipt,
-                  color: AarastV3Color.primary,
-                  soft: AarastV3Color.primarySoft,
-                  title: ownMoney(payment.amount),
-                  subtitle: aarastText.ownReceiptRow(
-                    '${payment.receiptNo}',
-                    formatArabicDayMonth(payment.paidOn),
-                  ),
-                  onTap: () => Navigator.of(sheetContext).pop(payment),
-                ),
-            ],
-          ),
+          if (payments.isNotEmpty)
+            JourneyList(
+              children: [
+                for (final payment in payments.reversed)
+                  _receiptRow(sheetContext, payment),
+              ],
+            ),
+          if (removed.isNotEmpty) ...[
+            JourneySectionTitle(aarastText.ownDeletedPayments),
+            JourneyList(
+              children: [
+                for (final payment in removed.reversed)
+                  _receiptRow(sheetContext, payment, removed: true),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -261,6 +301,23 @@ class ProviderOwnBookingCard extends StatelessWidget {
       payment: picked,
     );
   }
+
+  Widget _receiptRow(
+    BuildContext sheetContext,
+    ProviderOwnPayment payment, {
+    bool removed = false,
+  }) => JourneyListRow(
+    key: Key('own-receipt-${payment.id}'),
+    icon: removed ? LucideIcons.trash2 : LucideIcons.receipt,
+    color: removed ? AarastV3Color.textMuted : AarastV3Color.primary,
+    soft: removed ? AarastV3Color.line : AarastV3Color.primarySoft,
+    title: ownMoney(payment.amount, payment.currency),
+    subtitle: aarastText.ownReceiptRow(
+      '${payment.receiptNo}',
+      formatArabicDayMonth(payment.paidOn),
+    ),
+    onTap: () => Navigator.of(sheetContext).pop(payment),
+  );
 
   Future<void> _whatsApp(BuildContext context) async {
     final uri = whatsAppChatUri(booking.clientPhone);
@@ -291,7 +348,12 @@ class ProviderOwnBookingCard extends StatelessWidget {
       ),
     );
     if (sure != true || !context.mounted) return;
-    final done = await own.cancel(booking.id);
+    // A booking is cancelled once: a resend after a dropped connection is
+    // answered with the first answer.
+    final done = await own.cancel(
+      booking.id,
+      requestId: 'own-booking-cancel-${booking.id}',
+    );
     if (!context.mounted) return;
     if (!done) {
       AarastToast.showError(
@@ -303,10 +365,18 @@ class ProviderOwnBookingCard extends StatelessWidget {
 }
 
 class _MoneyColumn extends StatelessWidget {
-  const _MoneyColumn({required this.label, required this.amount, this.color});
+  const _MoneyColumn({
+    required this.label,
+    required this.amount,
+    required this.currency,
+    this.color,
+  });
 
   final String label;
   final int amount;
+
+  /// D195 (3): the booking's currency, named with every figure.
+  final String currency;
   final Color? color;
 
   @override
@@ -325,7 +395,7 @@ class _MoneyColumn extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              formatMoneyNumber(amount),
+              ownMoney(amount, currency),
               style: JourneyType.of(
                 JourneyType.lead,
                 weight: JourneyType.bold,
@@ -350,6 +420,8 @@ class _PaymentSheet extends StatefulWidget {
 }
 
 class _PaymentSheetState extends State<_PaymentSheet> {
+  /// D189 (6): one payment however often the sheet resends it.
+  final _requestId = ApiClient.newClientRequestId();
   late final _amount = TextEditingController(
     text: widget.booking.nextDueAmount?.toString(),
   );
@@ -377,7 +449,9 @@ class _PaymentSheetState extends State<_PaymentSheet> {
     final left = widget.booking.remaining;
     return JourneySheetBody(
       title: text.ownPaymentTitle(widget.booking.clientName),
-      subtitle: left == null ? null : text.ownPaymentLeft(ownMoney(left)),
+      subtitle: left == null
+          ? null
+          : text.ownPaymentLeft(ownMoney(left, widget.booking.currency)),
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -387,7 +461,7 @@ class _PaymentSheetState extends State<_PaymentSheet> {
               controller: _amount,
               label: text.ownPaymentAmount,
               icon: LucideIcons.coins,
-              suffix: currencyLabelAr(defaultCurrencyCode),
+              suffix: currencyLabelAr(widget.booking.currency),
               keyboardType: TextInputType.number,
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.right,
@@ -440,7 +514,8 @@ class _PaymentSheetState extends State<_PaymentSheet> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _paidOn,
-      firstDate: today.subtract(const Duration(days: 730)),
+      // D189 (9): money he received long ago is his to record.
+      firstDate: ownBookingsRecordStart,
       lastDate: today,
       locale: const Locale('ar'),
     );
@@ -459,8 +534,67 @@ class _PaymentSheetState extends State<_PaymentSheet> {
       widget.booking.id,
       amount: typedWhole(_amount.text)!,
       paidOn: _paidOn,
+      requestId: _requestId,
     );
     if (!mounted || saved == null) return;
     Navigator.of(context).pop(saved);
   }
+}
+
+/// D189 (1): his bookings could not be read. Said where they would show,
+/// with a retry, so a failure never reads as a free day or «no booking».
+class ProviderOwnLoadNote extends StatelessWidget {
+  const ProviderOwnLoadNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final own = context.watch<ProviderOwnBookingsProvider?>();
+    final error = own?.loadError;
+    if (own == null || error == null) return const SizedBox.shrink();
+    return Column(
+      key: const Key('provider-own-load-error'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        JourneyNote(
+          text: error,
+          icon: LucideIcons.alertTriangle,
+          color: AarastV3Color.danger,
+          soft: AarastV3Color.dangerSoft,
+        ),
+        const SizedBox(height: AarastV3Space.x2),
+        JourneyButton(
+          key: const Key('provider-own-load-retry'),
+          label: aarastText.ownRetry,
+          icon: LucideIcons.refreshCw,
+          background: AarastV3Color.paper,
+          foreground: AarastV3Color.primary,
+          expand: true,
+          onPressed: own.load,
+        ),
+      ],
+    );
+  }
+}
+
+/// D189 (2): one booking of his, alone in a sheet: a cancelled one, whose
+/// day no longer holds it. It follows the provider, so a removed payment
+/// shows at once.
+Future<void> showProviderOwnBookingSheet(BuildContext context, String id) {
+  final own = context.read<ProviderOwnBookingsProvider>();
+  return showJourneySheet<void>(
+    context: context,
+    builder: (_) => ChangeNotifierProvider.value(
+      value: own,
+      child: Consumer<ProviderOwnBookingsProvider>(
+        builder: (context, own, _) {
+          final booking = own.byId(id);
+          if (booking == null) return const SizedBox.shrink();
+          return JourneySheetBody(
+            title: formatArabicWeekdayDayMonth(booking.eventDate),
+            children: [ProviderOwnBookingCard(booking: booking)],
+          );
+        },
+      ),
+    ),
+  );
 }

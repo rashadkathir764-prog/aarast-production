@@ -81,6 +81,7 @@ Future<Widget> _otpScreen() async {
       registration: const PendingRegistration(
         name: 'محمد',
         phone: '+967777123456',
+        password: 'secret-pass',
       ),
     ),
   );

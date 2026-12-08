@@ -46,13 +46,15 @@ class _ProviderReceiptSettingsScreenState
     super.initState();
     final own = context.read<ProviderOwnBookingsProvider>();
     _fill(own.receipt);
-    own.loadReceipt().then((_) {
-      // Unread (no network, no copy): he still writes it; the server keeps
-      // the numbering rule.
-      if (mounted && _filledFrom == null) {
-        _fill(own.receipt ?? const ProviderReceiptProfile());
-      }
-    });
+    _read();
+  }
+
+  /// D189 (5): an unread header is never written over from an empty form:
+  /// the form waits for the read, and a failed read says so with a retry.
+  Future<void> _read() async {
+    final own = context.read<ProviderOwnBookingsProvider>();
+    await own.loadReceipt();
+    if (mounted && _filledFrom == null) _fill(own.receipt);
   }
 
   void _fill(ProviderReceiptProfile? profile) {
@@ -115,7 +117,25 @@ class _ProviderReceiptSettingsScreenState
               icon: LucideIcons.receipt,
             ),
             const SizedBox(height: AarastV3Space.x2),
-            if (_filledFrom == null)
+            if (_filledFrom == null && own.receiptLoadFailed) ...[
+              JourneyNote(
+                key: const Key('own-receipt-settings-error'),
+                text: text.ownReceiptProfileFailed,
+                icon: LucideIcons.alertTriangle,
+                color: AarastV3Color.danger,
+                soft: AarastV3Color.dangerSoft,
+              ),
+              const SizedBox(height: AarastV3Space.x2),
+              JourneyButton(
+                key: const Key('own-receipt-settings-retry'),
+                label: text.ownRetry,
+                icon: LucideIcons.refreshCw,
+                background: AarastV3Color.paper,
+                foreground: AarastV3Color.primary,
+                expand: true,
+                onPressed: _read,
+              ),
+            ] else if (_filledFrom == null)
               AarastSkeleton.form(fields: 4, inline: true)
             else ...[
               AarastV3FormSurface(

@@ -1262,6 +1262,7 @@ class ProviderDashboardProfile {
     this.featuredStartsAt,
     this.featuredEndsAt,
     this.dailyBookingCapacity = 1,
+    this.bookingByPeriod = false,
     this.portfolioPhotos = 0,
     this.portfolioPending = 0,
     this.socialNetworks = const [],
@@ -1321,6 +1322,7 @@ class ProviderDashboardProfile {
       dailyBookingCapacity: _intOrZero(json['dailyBookingCapacity']) < 1
           ? 1
           : _intOrZero(json['dailyBookingCapacity']),
+      bookingByPeriod: json['bookingByPeriod'] == true,
       portfolioPhotos: _intOrZero(portfolio['photos']),
       portfolioPending: _intOrZero(portfolio['pending']),
       socialNetworks: [
@@ -1409,6 +1411,10 @@ class ProviderDashboardProfile {
   /// B-20: the weddings he takes on one day (1 to 20); a day with that many
   /// confirmed bookings is full.
   final int dailyBookingCapacity;
+
+  /// D189 (owner, 2026-12-08): he works in two periods, morning and evening,
+  /// each holding [dailyBookingCapacity] seats; off, the whole day is one.
+  final bool bookingByPeriod;
 
   /// B-16 (p35 «معرض الشغل»): his portfolio photos, refused ones aside;
   /// those still waiting for review; the networks he linked

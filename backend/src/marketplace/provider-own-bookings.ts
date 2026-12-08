@@ -12,14 +12,17 @@ import type {
 } from "./dto/own-booking.dto";
 import {
   nextDueMet,
+  nextDueOverRemaining,
   nextReceiptNo,
   normalizedPhone,
   optionalText,
+  ownCurrencyChangeRefused,
   paidOverPrice,
+  receiptAsIssued,
   toOwnBookingResponse,
   type OwnBookingResponse,
 } from "./provider-own-booking-policy";
-import { providerDayUnavailable } from "./provider-day-availability";
+import { providerDayUnavailable, providerWorksByPeriod } from "./provider-day-availability";
 
 // D189: the provider's own calendar, orchestrated inside the caller's
 // transaction. Every write here runs after the caller took the provider's
@@ -68,16 +71,13 @@ function receivedOn(value: string | null | undefined, field: string): Date {
   return day;
 }
 
-/** The booking's day: a real day from today on (Yemen's). */
+/**
+ * The booking's day: any real day. A wedding he worked last week is written
+ * after it (owner, 2026-12-08: the D189 defects); a past day holds no seat
+ * anyone could still take, and a closed or full day refuses it as any day.
+ */
 function bookableDay(value: string): Date {
-  const day = parseBookingDate(value, null);
-  if (day === "DATE_IN_PAST") {
-    ownBookingError("BAD_REQUEST", "OWN_BOOKING_DATE_IN_PAST", OWN_CALENDAR_COPY.dayInPast);
-  }
-  if (typeof day === "string") {
-    ownBookingError("BAD_REQUEST", "OWN_BOOKING_INVALID_DATE", "eventDate is YYYY-MM-DD");
-  }
-  return day;
+  return anyDay(value, "eventDate");
 }
 
 function clientName(value: string): string {
@@ -104,13 +104,40 @@ function paidOverPriceError(): never {
   );
 }
 
-/** The day must have a seat for him: not closed, not full (B-20, D189). */
-async function assertDayFree(tx: Tx, providerId: string, day: Date, exceptId?: string) {
-  const why = await providerDayUnavailable(tx, providerId, day, exceptId);
+function nextDueOverRemainingError(): never {
+  ownBookingError(
+    "BAD_REQUEST",
+    "OWN_BOOKING_NEXT_DUE_OVER_REMAINING",
+    OWN_CALENDAR_COPY.nextDueOverRemaining,
+  );
+}
+
+/**
+ * The day must have a seat for him: not closed, not full (B-20, D189). One
+ * who works in two periods names the period, and it needs a seat in it: a
+ * morning booking and an evening one share a day (owner, 2026-12-08). An
+ * old «AFTERNOON» one holds the whole day.
+ */
+async function assertDayFree(
+  tx: Tx,
+  providerId: string,
+  day: Date,
+  period: ProviderOwnBookingPeriod | null,
+  exceptId?: string,
+) {
+  const byPeriod = await providerWorksByPeriod(tx, providerId);
+  if (byPeriod && period !== "MORNING" && period !== "EVENING") {
+    ownBookingError("BAD_REQUEST", "OWN_BOOKING_PERIOD_REQUIRED", OWN_CALENDAR_COPY.periodRequired);
+  }
+  const seat = byPeriod ? (period as "MORNING" | "EVENING") : null;
+  const why = await providerDayUnavailable(tx, providerId, day, exceptId, seat);
   if (why === "CLOSED") {
     ownBookingError("CONFLICT", "OWN_BOOKING_DAY_CLOSED", OWN_CALENDAR_COPY.dayClosed);
   }
   if (why === "FULL") {
+    if (byPeriod) {
+      ownBookingError("CONFLICT", "OWN_BOOKING_PERIOD_FULL", OWN_CALENDAR_COPY.periodFull);
+    }
     ownBookingError("CONFLICT", "OWN_BOOKING_DAY_FULL", OWN_CALENDAR_COPY.dayFull);
   }
 }
@@ -128,36 +155,85 @@ async function liveBooking(tx: Tx, providerId: string, id: string) {
   return row;
 }
 
-async function issueReceiptNo(tx: Tx, providerId: string): Promise<number> {
-  const [last, profile] = await Promise.all([
-    ownBookings.findLastReceiptNo(tx, providerId),
-    ownBookings.findReceiptProfile(tx, providerId),
-  ]);
-  return nextReceiptNo(last, profile?.firstReceiptNo ?? 1);
+type ReceiptProvider = { id: string; businessName: string; phone: string | null };
+
+/**
+ * One payment he received: the next receipt number, the booking's currency
+ * now, and the receipt as it is issued (its header and what was left after
+ * it), kept with the payment for every later resend.
+ */
+async function issuePayment(
+  tx: Tx,
+  provider: ReceiptProvider,
+  booking: ReceiptBooking & { id: string },
+  payment: { amount: Prisma.Decimal; paidOn: Date; receivedAfter: Prisma.Decimal },
+) {
+  const header = await readReceiptProfile(tx, provider);
+  await ownBookings.createOwnPayment(tx, {
+    bookingId: booking.id,
+    providerId: provider.id,
+    amount: payment.amount.toString(),
+    paidOn: payment.paidOn,
+    receiptNo: header.nextReceiptNo,
+    currency: booking.currency,
+    receipt: receiptAsIssued(
+      {
+        businessName: header.businessName,
+        phone: header.phone,
+        address: header.address,
+        registration: header.registration,
+        footer: header.footer,
+      },
+      booking,
+      payment.receivedAfter,
+    ),
+  });
 }
 
-/** His bookings not cancelled from [from] (today when absent) through [to] (open when absent). */
+type ReceiptBooking = Parameters<typeof receiptAsIssued>[1];
+
+/**
+ * His bookings from [from] (today when absent) through [to] (open when
+ * absent); not cancelled, unless [cancelled] is `include` (his ledger, for
+ * the money a cancelled booking kept).
+ */
 export async function listOwnBookings(
   tx: Tx,
   providerId: string,
-  range: { from?: string; to?: string },
+  range: { from?: string; to?: string; cancelled?: string },
 ): Promise<OwnBookingResponse[]> {
   const from = range.from?.trim() ? anyDay(range.from.trim(), "from") : bookingToday();
   const to = range.to?.trim() ? anyDay(range.to.trim(), "to") : null;
-  const rows = await ownBookings.listOwnBookings(tx, providerId, from, to);
+  const rows = await ownBookings.listOwnBookings(
+    tx,
+    providerId,
+    from,
+    to,
+    range.cancelled === "include",
+  );
   return rows.map(toOwnBookingResponse);
+}
+
+/** One booking of his, a cancelled one too: its payments and receipts stay readable. */
+export function readOwnBooking(tx: Tx, providerId: string, id: string) {
+  return readBooking(tx, providerId, id);
 }
 
 export async function createOwnBooking(
   tx: Tx,
-  providerId: string,
+  provider: ReceiptProvider,
   dto: CreateOwnBookingDto,
 ): Promise<OwnBookingResponse> {
+  const providerId = provider.id;
   const eventDate = bookableDay(dto.eventDate);
   const price = optionalMoney(dto.price, "price");
   const deposit = optionalMoney(dto.deposit, "deposit");
   const paidOn = receivedOn(dto.depositPaidOn, "depositPaidOn");
   if (deposit && paidOverPrice(price, deposit)) paidOverPriceError();
+  const nextDueAmount = optionalMoney(dto.nextDueAmount, "nextDueAmount");
+  if (nextDueOverRemaining(price, deposit ?? new Prisma.Decimal(0), nextDueAmount)) {
+    nextDueOverRemainingError();
+  }
   const data = {
     eventDate,
     period: (dto.period ?? null) as ProviderOwnBookingPeriod | null,
@@ -166,19 +242,18 @@ export async function createOwnBooking(
     clientName: clientName(dto.clientName),
     clientPhone: normalizedPhone(dto.clientPhone),
     price: price?.toString() ?? null,
-    nextDueAmount: optionalMoney(dto.nextDueAmount, "nextDueAmount")?.toString() ?? null,
+    currency: dto.currency ?? "YER",
+    nextDueAmount: nextDueAmount?.toString() ?? null,
     nextDueDate: optionalDay(dto.nextDueDate, "nextDueDate"),
     note: optionalText(dto.note),
   };
-  await assertDayFree(tx, providerId, eventDate);
+  await assertDayFree(tx, providerId, eventDate, data.period);
   const booking = await ownBookings.createOwnBooking(tx, providerId, data);
   if (deposit && deposit.greaterThan(0)) {
-    await ownBookings.createOwnPayment(tx, {
-      bookingId: booking.id,
-      providerId,
-      amount: deposit.toString(),
+    await issuePayment(tx, provider, booking, {
+      amount: deposit,
       paidOn,
-      receiptNo: await issueReceiptNo(tx, providerId),
+      receivedAfter: deposit,
     });
   }
   return readBooking(tx, providerId, booking.id);
@@ -187,7 +262,8 @@ export async function createOwnBooking(
 /**
  * A change to one of his bookings. A new day is checked as a new booking's
  * is (from today on, open, a seat left without counting itself); a price
- * under what he already received is refused.
+ * under what he already received is refused, and so is another currency
+ * once a payment is recorded on it (D195 (3)).
  */
 export async function updateOwnBooking(
   tx: Tx,
@@ -199,26 +275,36 @@ export async function updateOwnBooking(
   const data: ownBookings.OwnBookingData = {};
   if (dto.eventDate !== undefined) {
     const day = anyDay(dto.eventDate, "eventDate");
-    if (day.getTime() !== existing.eventDate.getTime()) {
-      data.eventDate = bookableDay(dto.eventDate);
-      await assertDayFree(tx, providerId, data.eventDate, existing.id);
-    }
+    if (day.getTime() !== existing.eventDate.getTime()) data.eventDate = bookableDay(dto.eventDate);
   }
   if (dto.period !== undefined) data.period = (dto.period ?? null) as ProviderOwnBookingPeriod | null;
+  // A new day or period is checked as a new booking's, without counting
+  // itself: the old seat is let go only with the move that takes the new.
+  const period = data.period !== undefined ? data.period : existing.period;
+  if (data.eventDate !== undefined || (data.period !== undefined && data.period !== existing.period)) {
+    await assertDayFree(tx, providerId, data.eventDate ?? existing.eventDate, period, existing.id);
+  }
   if (dto.startTime !== undefined) data.startTime = dto.startTime ?? null;
   if (dto.occasion !== undefined) data.occasion = dto.occasion as ProviderOwnBookingOccasion;
   if (dto.clientName !== undefined) data.clientName = clientName(dto.clientName);
   if (dto.clientPhone !== undefined) data.clientPhone = normalizedPhone(dto.clientPhone);
-  if (dto.price !== undefined) {
-    const price = optionalMoney(dto.price, "price");
-    if (paidOverPrice(price, await ownBookings.sumOwnPayments(tx, existing.id))) {
-      paidOverPriceError();
-    }
-    data.price = price?.toString() ?? null;
+  const price = dto.price !== undefined ? optionalMoney(dto.price, "price") : existing.price;
+  const nextDueAmount =
+    dto.nextDueAmount !== undefined
+      ? optionalMoney(dto.nextDueAmount, "nextDueAmount")
+      : existing.nextDueAmount;
+  if (dto.price !== undefined || dto.nextDueAmount !== undefined) {
+    const received = await ownBookings.sumOwnPayments(tx, existing.id);
+    if (dto.price !== undefined && paidOverPrice(price, received)) paidOverPriceError();
+    if (nextDueOverRemaining(price, received, nextDueAmount)) nextDueOverRemainingError();
   }
-  if (dto.nextDueAmount !== undefined) {
-    data.nextDueAmount = optionalMoney(dto.nextDueAmount, "nextDueAmount")?.toString() ?? null;
+  if (dto.price !== undefined) data.price = price?.toString() ?? null;
+  const livePayments = existing.payments.filter((payment) => payment.deletedAt === null).length;
+  if (ownCurrencyChangeRefused(existing.currency, dto.currency, livePayments)) {
+    ownBookingError("CONFLICT", "OWN_BOOKING_CURRENCY_LOCKED", OWN_CALENDAR_COPY.currencyLocked);
   }
+  if (dto.currency !== undefined) data.currency = dto.currency;
+  if (dto.nextDueAmount !== undefined) data.nextDueAmount = nextDueAmount?.toString() ?? null;
   if (dto.nextDueDate !== undefined) data.nextDueDate = optionalDay(dto.nextDueDate, "nextDueDate");
   if (dto.note !== undefined) data.note = optionalText(dto.note);
   const moved = await ownBookings.updateOwnBooking(tx, providerId, existing.id, data);
@@ -247,39 +333,50 @@ export async function cancelOwnBooking(
  */
 export async function addOwnPayment(
   tx: Tx,
-  providerId: string,
+  provider: ReceiptProvider,
   id: string,
   dto: AddOwnPaymentDto,
 ): Promise<OwnBookingResponse> {
+  const providerId = provider.id;
   const existing = await liveBooking(tx, providerId, id);
   const amount = money(dto.amount, "amount");
   const paidOn = receivedOn(dto.paidOn, "paidOn");
   const received = await ownBookings.sumOwnPayments(tx, existing.id);
   if (paidOverPrice(existing.price, received.plus(amount))) paidOverPriceError();
-  await ownBookings.createOwnPayment(tx, {
-    bookingId: existing.id,
-    providerId,
-    amount: amount.toString(),
+  await issuePayment(tx, provider, existing, {
+    amount,
     paidOn,
-    receiptNo: await issueReceiptNo(tx, providerId),
+    receivedAfter: received.plus(amount),
   });
-  if (nextDueMet(existing.nextDueAmount, amount)) {
+  const left = existing.price?.minus(received.plus(amount)) ?? null;
+  if (nextDueMet(existing.nextDueAmount, amount) || (left !== null && left.lessThanOrEqualTo(0))) {
     await ownBookings.updateOwnBooking(tx, providerId, existing.id, {
       nextDueAmount: null,
       nextDueDate: null,
+    });
+  } else if (nextDueOverRemaining(existing.price, received.plus(amount), existing.nextDueAmount)) {
+    // A smaller payment leaves the next one as he wrote it, but never over
+    // what is now left: it becomes the rest, on the day he wrote.
+    await ownBookings.updateOwnBooking(tx, providerId, existing.id, {
+      nextDueAmount: left!.toString(),
     });
   }
   return readBooking(tx, providerId, existing.id);
 }
 
-/** A payment written by mistake leaves the booking; its receipt number is never reused. */
+/**
+ * A payment written by mistake leaves the booking; its receipt number is
+ * never reused. A cancelled booking's too: a wrong entry stays wrong after
+ * the booking is cancelled.
+ */
 export async function deleteOwnPayment(
   tx: Tx,
   providerId: string,
   id: string,
   paymentId: string,
 ): Promise<OwnBookingResponse> {
-  const existing = await liveBooking(tx, providerId, id);
+  const existing = await ownBookings.findOwnBooking(tx, providerId, id);
+  if (!existing) notFound();
   const removed = await ownBookings.deleteOwnPayment(
     tx,
     providerId,
@@ -296,8 +393,6 @@ export async function deleteOwnPayment(
   }
   return readBooking(tx, providerId, existing.id);
 }
-
-type ReceiptProvider = { id: string; businessName: string; phone: string | null };
 
 /** What heads his receipts; his listing's name and phone where he wrote none. */
 export async function readReceiptProfile(tx: Tx, provider: ReceiptProvider) {

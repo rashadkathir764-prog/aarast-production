@@ -11,6 +11,7 @@ import '../../../core/forms/aarast_form_draft_binding.dart';
 import '../../../core/forms/aarast_form_draft_store.dart';
 import '../../../core/forms/aarast_form_success.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/theme/app_theme.dart';
@@ -41,6 +42,9 @@ class _AddProviderServiceScreenState extends State<AddProviderServiceScreen> {
   final _priceUnitController = TextEditingController();
   String? _categoryId;
   String? _cityId;
+
+  /// D195: the price is in the currency he picks, never converted.
+  String _currency = defaultCurrencyCode;
   AarastFormDraftBinding? _draft;
 
   @override
@@ -179,10 +183,18 @@ class _AddProviderServiceScreenState extends State<AddProviderServiceScreen> {
                         textDirection: TextDirection.ltr,
                         textAlign: TextAlign.right,
                         label: 'السعر من',
-                        suffix: currencyLabelAr(defaultCurrencyCode),
-                        // Why the currency is fixed.
-                        helper: 'الأسعار بالريال اليمني',
+                        suffix: currencyLabelAr(_currency),
                         icon: LucideIcons.wallet,
+                      ),
+                      const SizedBox(height: AarastV3Space.x3),
+                      JourneyCurrencyChoice(
+                        keyPrefix: 'provider-service-currency',
+                        label: aarastText.providerPriceCurrency,
+                        value: _currency,
+                        onChanged: (code) {
+                          setState(() => _currency = code);
+                          _draft?.changed();
+                        },
                       ),
                     ],
                   ),
@@ -295,12 +307,18 @@ class _AddProviderServiceScreenState extends State<AddProviderServiceScreen> {
         'basePrice': _basePriceController,
         'priceUnit': _priceUnitController,
       },
-      readExtras: () => {'categoryId': _categoryId, 'cityId': _cityId},
+      // D195: the price's currency is kept with the price.
+      readExtras: () => {
+        'categoryId': _categoryId,
+        'cityId': _cityId,
+        'currency': _currency,
+      },
       restoreExtras: (data) {
         if (!mounted) return;
         setState(() {
           _categoryId = data['categoryId']?.toString();
           _cityId = data['cityId']?.toString();
+          _currency = knownCurrencyOr(data['currency'], _currency);
         });
       },
       onStatusChanged: () {
@@ -318,7 +336,7 @@ class _AddProviderServiceScreenState extends State<AddProviderServiceScreen> {
       description: _descriptionController.text,
       basePrice: typedAmount(_basePriceController.text),
       priceUnit: _priceUnitController.text,
-      currency: defaultCurrencyCode,
+      currency: _currency,
       cityId: _cityId,
     );
 

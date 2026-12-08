@@ -142,6 +142,7 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
             budgetCategoryName: hall.name,
             allocatedAmount: hall.allocatedAmount,
             providerCategoryIds: finance!.providerCategoryIdsFor(hall.id),
+            currency: finance.summary.currency,
           );
     final city =
         [_weddingLocation?.cityOrDistrict, _weddingLocation?.governorate]
@@ -320,14 +321,14 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
     _selectTab(ProvidersTab.directory);
     if (row.providerCategoryIds.isEmpty) return;
     final itemId = row.budgetCategoryId;
-    final item = itemId == null
-        ? null
-        : context.read<FinanceProvider?>()?.categoryById(itemId);
+    final finance = context.read<FinanceProvider?>();
+    final item = itemId == null ? null : finance?.categoryById(itemId);
     await marketplace.applyBudgetMatchIntent(
       ProviderBudgetMatchIntent(
         budgetCategoryName: row.title,
         allocatedAmount: item?.allocatedAmount,
         providerCategoryIds: row.providerCategoryIds,
+        currency: finance?.summary.currency ?? 'YER',
       ),
     );
     // A new search starts at its top, not where an earlier browse left it.

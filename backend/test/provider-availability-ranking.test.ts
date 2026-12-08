@@ -41,10 +41,12 @@ function fakeTx(options: {
   const capacity = options.capacity ?? {};
   const counted = (taken: Record<string, number>) => ({
     count: async ({ where }: any) => taken[where.providerId] ?? 0,
+    // A list (`in`), or one provider by period (D189 (8)); a period of null
+    // is a booking that holds the whole day.
     groupBy: async ({ where }: any) =>
-      where.providerId.in
+      (typeof where.providerId === "string" ? [where.providerId] : where.providerId.in)
         .filter((id: string) => (taken[id] ?? 0) > 0)
-        .map((providerId: string) => ({ providerId, _count: { _all: taken[providerId] } })),
+        .map((providerId: string) => ({ providerId, period: null, _count: { _all: taken[providerId] } })),
   });
   return {
     providerBlockedDate: {

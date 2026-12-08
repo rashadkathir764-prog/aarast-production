@@ -10,6 +10,7 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
+import { SUPPORTED_CURRENCIES, SupportedCurrency } from '../../shared-kernel/money/currency';
 import { MaxCharacters } from '../../shared-kernel/text/text-length';
 import {
   OWN_BOOKING_MAX_AMOUNT,
@@ -25,6 +26,7 @@ import {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const presentOrAbsent = (_: object, value: unknown) => value !== undefined;
+type SupportedCurrencyCode = (typeof SUPPORTED_CURRENCIES)[number];
 
 /** A booking he took outside Aarast; a deposit records its first payment. */
 export class CreateOwnBookingDto {
@@ -61,6 +63,11 @@ export class CreateOwnBookingDto {
   @Min(1)
   @Max(OWN_BOOKING_MAX_AMOUNT)
   price?: number | null;
+
+  /** D195 (3): the booking's currency, its payments' too; YER when absent. */
+  @ValidateIf(presentOrAbsent)
+  @SupportedCurrency()
+  currency?: SupportedCurrencyCode;
 
   @IsOptional()
   @IsInt()
@@ -127,6 +134,11 @@ export class UpdateOwnBookingDto {
   @Min(1)
   @Max(OWN_BOOKING_MAX_AMOUNT)
   price?: number | null;
+
+  /** D195 (3): changes only while no payment is recorded on the booking. */
+  @ValidateIf(presentOrAbsent)
+  @SupportedCurrency()
+  currency?: SupportedCurrencyCode;
 
   @IsOptional()
   @IsInt()

@@ -1,4 +1,8 @@
 {
+  "providerPriceCurrency": "عملة السعر",
+  "@providerPriceCurrency": {
+    "description": "D195: above the three currency chips under a provider's price (a service, a package, the joining service, an own booking). The price is kept in that currency, never converted. Neutral form."
+  },
   "providersTitle": "المزوّدون",
   "@providersTitle": {
     "description": "Title of the providers tab (features/marketplace/screens/provider_marketplace_screen.dart), over its four tabs; scrolls away with them on the directory."

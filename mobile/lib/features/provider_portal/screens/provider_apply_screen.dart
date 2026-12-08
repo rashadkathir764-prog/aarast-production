@@ -18,6 +18,7 @@ import '../../../core/push/push_notifications_controller.dart'
 import '../../../core/push/push_permission_moment.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/arabic_count.dart';
+import '../../../core/utils/currency_label.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../account_contexts/account_contexts_api.dart'
@@ -75,6 +76,9 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
   final _serviceAboutController = TextEditingController();
   String? _cityId;
   String? _categoryId;
+
+  /// D195: the joining service's price is in the currency he picks.
+  String _currency = 'YER';
 
   /// p05: the photos uploaded so far, in his order.
   final _photos = <MediaUploadTicket>[];
@@ -456,7 +460,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
         key: const Key('provider-apply-price'),
         label: 'السعر',
         controller: _priceController,
-        suffix: 'ر.ي',
+        suffix: currencyLabelAr(_currency),
         keyboardType: TextInputType.number,
         inputFormatters: [LatinDigitsFormatter()],
         textInputAction: TextInputAction.next,
@@ -477,12 +481,14 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
         maxLength: providerDescriptionMax,
       ),
       const SizedBox(height: AarastV3Space.x2),
-      Text(
-        'الأسعار بالريال اليمني.',
-        style: JourneyType.of(
-          JourneyType.small,
-          color: AarastV3Color.textMuted,
-        ),
+      JourneyCurrencyChoice(
+        keyPrefix: 'provider-apply-currency',
+        label: aarastText.providerPriceCurrency,
+        value: _currency,
+        onChanged: (code) {
+          setState(() => _currency = code);
+          _draft?.changed();
+        },
       ),
     ];
   }
@@ -504,7 +510,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
           category: _categoryName(marketplace),
           city: _cityName(marketplace),
         ),
-        priceTag: 'من ${providerMoneyLabel(_priceController.text, 'YER')}',
+        priceTag: 'من ${providerMoneyLabel(_priceController.text, _currency)}',
       ),
       const SizedBox(height: AarastV3Space.x3),
       JourneyBox(
@@ -699,6 +705,7 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
       categoryId: _categoryId!,
       serviceTitle: _serviceController.text.trim(),
       servicePrice: _priceController.text.trim(),
+      serviceCurrency: _currency,
       photoKeys: [for (final photo in _photos) photo.key],
       serviceDescription: _serviceAboutController.text,
       address: _addressController.text,
@@ -801,12 +808,18 @@ class _ProviderApplyScreenState extends State<ProviderApplyScreen> {
         'servicePrice': _priceController,
         'serviceAbout': _serviceAboutController,
       },
-      readExtras: () => {'cityId': _cityId, 'categoryId': _categoryId},
+      // D195: the service price's currency is kept with the price.
+      readExtras: () => {
+        'cityId': _cityId,
+        'categoryId': _categoryId,
+        'currency': _currency,
+      },
       restoreExtras: (data) {
         if (!mounted) return;
         setState(() {
           _cityId = data['cityId']?.toString();
           _categoryId = data['categoryId']?.toString();
+          _currency = knownCurrencyOr(data['currency'], _currency);
         });
       },
     );

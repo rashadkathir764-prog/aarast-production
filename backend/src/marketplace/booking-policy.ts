@@ -129,6 +129,50 @@ export function bookingDayFull(taken: number, capacity: number): boolean {
   return taken >= capacity;
 }
 
+/**
+ * D189 (owner, 2026-12-08): the seats a day's bookings hold. An Aarast
+ * booking names no period, so it holds the whole day; so does his own
+ * booking without a period (and an old «AFTERNOON» one). His own morning or
+ * evening booking holds its period only.
+ */
+export type DaySeats = {
+  aarast: number;
+  ownWhole: number;
+  ownMorning: number;
+  ownEvening: number;
+};
+
+export type SeatPeriod = "MORNING" | "EVENING";
+
+/**
+ * The seats taken against a new booking (B-20, D189). A provider who works
+ * the whole day as one counts every booking. One who works in two periods
+ * (`byPeriod`) holds `capacity` seats in each: a booking in a period counts
+ * that period; one that takes the whole day (no period) counts the busier.
+ */
+export function seatsTaken(
+  seats: DaySeats,
+  byPeriod: boolean,
+  period: SeatPeriod | null = null,
+): number {
+  const whole = seats.aarast + seats.ownWhole;
+  if (!byPeriod) return whole + seats.ownMorning + seats.ownEvening;
+  const morning = whole + seats.ownMorning;
+  const evening = whole + seats.ownEvening;
+  if (period === "MORNING") return morning;
+  if (period === "EVENING") return evening;
+  return Math.max(morning, evening);
+}
+
+/** Adds one own booking of [period] to [seats]. */
+export function addOwnSeat(seats: DaySeats, period: string | null, count = 1): void {
+  if (period === "MORNING") seats.ownMorning += count;
+  else if (period === "EVENING") seats.ownEvening += count;
+  else seats.ownWhole += count;
+}
+
+export const noSeats = (): DaySeats => ({ aarast: 0, ownWhole: 0, ownMorning: 0, ownEvening: 0 });
+
 /** B-20: the provider's capacity, 1 to 20 confirmed bookings a day. */
 export const DAILY_BOOKING_CAPACITY_MIN = 1;
 export const DAILY_BOOKING_CAPACITY_MAX = 20;

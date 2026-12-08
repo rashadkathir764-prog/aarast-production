@@ -50,7 +50,8 @@ function fakeDatabase() {
   const withPayments = (row: any) => ({
     ...row,
     payments: ownPayments
-      .filter((payment) => payment.bookingId === row.id && payment.deletedAt === null)
+      // As the repository reads them: deleted ones too, so they stay on the record.
+      .filter((payment) => payment.bookingId === row.id)
       .sort((a, b) => a.receiptNo - b.receiptNo),
   });
 
@@ -196,15 +197,20 @@ function fakeDatabase() {
     providerOwnBooking: {
       count: async ({ where }: any) =>
         [...ownBookings.values()].filter((row) => ownMatches(row, where)).length,
-      groupBy: async ({ where }: any) => {
-        const days = new Map<string, any>();
+      groupBy: async ({ by, where }: any) => {
+        // As Prisma groups: one row per distinct value of the `by` fields.
+        const groups = new Map<string, any>();
         for (const row of [...ownBookings.values()].filter((row) => ownMatches(row, where))) {
-          const key = dayKey(row.eventDate);
-          const group = days.get(key) ?? { eventDate: row.eventDate, _count: { _all: 0 } };
+          const keyOf = (field: string) =>
+            row[field] instanceof Date ? dayKey(row[field]) : String(row[field] ?? null);
+          const key = by.map(keyOf).join("|");
+          const group =
+            groups.get(key) ??
+            Object.fromEntries([...by.map((field: string) => [field, row[field] ?? null]), ["_count", { _all: 0 }]]);
           group._count._all += 1;
-          days.set(key, group);
+          groups.set(key, group);
         }
-        return [...days.values()];
+        return [...groups.values()];
       },
       findFirst: async ({ where }: any) => {
         const row = ownBookings.get(where.id);
@@ -224,6 +230,7 @@ function fakeDatabase() {
           occasion: "WEDDING",
           clientPhone: null,
           price: null,
+          currency: "YER",
           nextDueAmount: null,
           nextDueDate: null,
           note: null,
@@ -1129,6 +1136,45 @@ test("D189: what he received never goes over the agreed price", async () => {
   assert.equal((await bookings.updateOwnBooking(providerUser, booking.id, { price: null })).price, null);
 });
 
+test("D189: the next payment he writes is never over what is left of the price", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+  await rejects(
+    bookings.createOwnBooking(providerUser, ownBooking({ price: 100000, deposit: 30000, nextDueAmount: 70001 })),
+    "OWN_BOOKING_NEXT_DUE_OVER_REMAINING",
+  );
+  assert.equal(db.ownBookings.size, 0, "nothing written");
+
+  const booking = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({ price: 100000, deposit: 30000, nextDueAmount: 70000 }),
+  );
+  assert.equal(booking.nextDueAmount, 70000, "all that is left is a next payment");
+  await rejects(
+    bookings.updateOwnBooking(providerUser, booking.id, { nextDueAmount: 80000 }),
+    "OWN_BOOKING_NEXT_DUE_OVER_REMAINING",
+  );
+  // A lower price that leaves less than the next payment he wrote is refused too.
+  await rejects(
+    bookings.updateOwnBooking(providerUser, booking.id, { price: 90000 }),
+    "OWN_BOOKING_NEXT_DUE_OVER_REMAINING",
+  );
+  assert.equal((await bookings.updateOwnBooking(providerUser, booking.id, { price: 120000 })).nextDueAmount, 70000);
+
+  // Payments under it leave it, but never over what is now left: 120,000
+  // less 30,000 and 60,000 leaves 30,000, so the next payment is 30,000.
+  const paid = await bookings.addOwnPayment(providerUser, booking.id, { amount: 60000 });
+  assert.equal(paid.remaining, 30000);
+  assert.equal(paid.nextDueAmount, 30000);
+
+  // Without a price nothing is «left», so any next payment stands.
+  const open = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({ eventDate: "2027-02-21", nextDueAmount: 500000 }),
+  );
+  assert.equal(open.nextDueAmount, 500000);
+});
+
 test("D189: money is received today or before, never on a day to come (MONEY-09)", async () => {
   const db = fakeDatabase();
   const bookings = service(db);
@@ -1152,6 +1198,46 @@ test("D189: money is received today or before, never on a day to come (MONEY-09)
   assert.equal(past.payments[0].paidOn, "2026-01-05");
 });
 
+test("D195 (3): his booking keeps the currency he picked, and it changes only before a payment", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+
+  const rials = await bookings.createOwnBooking(providerUser, ownBooking({ price: 100000 }));
+  assert.equal(rials.currency, "YER", "rials when he picks none");
+
+  const dollars = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({ eventDate: "2027-02-21", price: 2000, currency: "USD", deposit: 500 }),
+  );
+  assert.equal(dollars.currency, "USD");
+  assert.equal(db.ownBookings.get(dollars.id).currency, "USD", "written with the booking");
+  assert.equal(dollars.received, 500);
+  const paid = await bookings.addOwnPayment(providerUser, dollars.id, { amount: 300 });
+  assert.equal(paid.currency, "USD", "its payments are in its currency");
+  assert.deepEqual((await bookings.listOwnBookings(providerUser, { from: "2027-01-01" })).map((row) => row.currency), [
+    "YER",
+    "USD",
+  ]);
+
+  // No payment yet: he may correct it.
+  assert.equal((await bookings.updateOwnBooking(providerUser, rials.id, { currency: "SAR" })).currency, "SAR");
+  // A payment recorded fixes it; the same currency sent again is no change.
+  await rejects(
+    bookings.updateOwnBooking(providerUser, dollars.id, { currency: "YER" }),
+    "OWN_BOOKING_CURRENCY_LOCKED",
+  );
+  assert.equal(db.ownBookings.get(dollars.id).currency, "USD", "nothing written");
+  assert.equal(
+    (await bookings.updateOwnBooking(providerUser, dollars.id, { currency: "USD", note: "x" })).note,
+    "x",
+  );
+  // Its payments deleted as wrong entries, it is free again.
+  for (const payment of paid.payments) {
+    await bookings.deleteOwnPayment(providerUser, dollars.id, payment.id);
+  }
+  assert.equal((await bookings.updateOwnBooking(providerUser, dollars.id, { currency: "SAR" })).currency, "SAR");
+});
+
 test("D189: a day he closed or filled refuses his own booking; a cancelled one frees it", async () => {
   const db = fakeDatabase();
   const bookings = service(db);
@@ -1161,10 +1247,9 @@ test("D189: a day he closed or filled refuses his own booking; a cancelled one f
     bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2027-02-18" })),
     "OWN_BOOKING_DAY_CLOSED",
   );
-  await rejects(
-    bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2020-01-01" })),
-    "OWN_BOOKING_DATE_IN_PAST",
-  );
+  // A day already gone is his to record (owner 2026-12-08): weddings he took before the app.
+  const past = await bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2020-01-01" }));
+  assert.equal(past.eventDate, "2020-01-01");
 
   const first = await bookings.createOwnBooking(providerUser, ownBooking());
   await rejects(bookings.createOwnBooking(providerUser, ownBooking()), "OWN_BOOKING_DAY_FULL");
@@ -1203,6 +1288,113 @@ test("D189: a day he closed or filled refuses his own booking; a cancelled one f
   );
   await bookings.cancelOwnBooking(providerUser, other.id);
   await bookings.blockDate(providerUser, "2027-02-20");
+});
+
+test("D189: one who works in two periods takes a morning and an evening booking on one day", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+  db.providers.get("provider-1").bookingByPeriod = true;
+
+  // A period is named: morning or evening.
+  await rejects(bookings.createOwnBooking(providerUser, ownBooking()), "OWN_BOOKING_PERIOD_REQUIRED");
+  const morning = await bookings.createOwnBooking(providerUser, ownBooking({ period: "MORNING", occasion: "MILKA" }));
+  await rejects(
+    bookings.createOwnBooking(providerUser, ownBooking({ period: "MORNING" })),
+    "OWN_BOOKING_PERIOD_FULL",
+  );
+  const evening = await bookings.createOwnBooking(providerUser, ownBooking({ period: "EVENING" }));
+  await rejects(
+    bookings.createOwnBooking(providerUser, ownBooking({ period: "EVENING" })),
+    "OWN_BOOKING_PERIOD_FULL",
+  );
+  // Moving the morning one to the evening is refused, and the morning stays his.
+  await rejects(
+    bookings.updateOwnBooking(providerUser, morning.id, { period: "EVENING" }),
+    "OWN_BOOKING_PERIOD_FULL",
+  );
+  assert.equal((await bookings.readOwnBooking(providerUser, morning.id)).period, "MORNING");
+  // A cancelled evening frees the evening, not the morning.
+  await bookings.cancelOwnBooking(providerUser, evening.id);
+  assert.equal((await bookings.updateOwnBooking(providerUser, morning.id, { period: "EVENING" })).period, "EVENING");
+  await bookings.createOwnBooking(providerUser, ownBooking({ period: "MORNING" }));
+
+  // Working the day as one again, the day holds one booking.
+  db.providers.get("provider-1").bookingByPeriod = false;
+  await rejects(
+    bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2027-02-20" })),
+    "OWN_BOOKING_DAY_FULL",
+  );
+});
+
+test("D189: a cancelled booking stays on his record with its receipts, and a payment entered by mistake can still be removed", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+
+  const booking = await bookings.createOwnBooking(providerUser, ownBooking({ price: 9000, deposit: 1000 }));
+  const second = await bookings.addOwnPayment(providerUser, booking.id, { amount: 500 });
+  await bookings.cancelOwnBooking(providerUser, booking.id);
+
+  // Hidden from the working calendar, kept when he asks for his whole record.
+  assert.deepEqual(await bookings.listOwnBookings(providerUser, {}), []);
+  const kept = await bookings.listOwnBookings(providerUser, { cancelled: "include" });
+  assert.equal(kept.length, 1);
+  assert.ok(kept[0].cancelledAt);
+  assert.equal(kept[0].received, 1500);
+  const read = await bookings.readOwnBooking(providerUser, booking.id);
+  assert.deepEqual(read.payments.map((p: any) => p.receiptNo), [1, 2]);
+
+  // The client got his money back for the second one: he removes it.
+  const after = await bookings.deleteOwnPayment(providerUser, booking.id, second.payments[1].id);
+  assert.equal(after.received, 1000);
+  assert.deepEqual(after.payments.map((p: any) => p.receiptNo), [1]);
+  assert.deepEqual(after.deletedPayments.map((p: any) => p.receiptNo), [2]);
+  assert.ok(after.deletedPayments[0].deletedAt);
+
+  const stranger = { id: "provider-user-2" } as any;
+  db.providers.set("provider-2", { id: "provider-2", userId: "provider-user-2", status: "ACTIVE", businessName: "x" });
+  await rejects(bookings.readOwnBooking(stranger, booking.id), "OWN_BOOKING_NOT_FOUND");
+});
+
+test("D189: a receipt reads as it was issued, whatever changes after", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+  await bookings.writeReceiptProfile(providerUser, { phone: "777123456", footer: "شكرًا لكم" });
+
+  const booking = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({ price: 9000, deposit: 1000, currency: "YER", clientPhone: "711000000" }),
+  );
+  const first = booking.payments[0];
+  assert.equal(first.currency, "YER");
+  const issuedThen = first.receipt as any;
+  for (const [field, value] of Object.entries({
+    businessName: "الفنان علي",
+    phone: "777123456",
+    footer: "شكرًا لكم",
+    clientName: "أبو سالم",
+    clientPhone: "711000000",
+    eventDate: "2027-02-20",
+    price: 9000,
+    remainingAfter: 8000,
+    currency: "YER",
+  })) {
+    assert.equal(issuedThen[field], value, field);
+  }
+
+  // He removes the deposit, changes the price, the currency and his header.
+  await bookings.deleteOwnPayment(providerUser, booking.id, first.id);
+  await bookings.updateOwnBooking(providerUser, booking.id, { price: 500, currency: "USD", clientName: "غيره" });
+  await bookings.writeReceiptProfile(providerUser, { phone: "700000000", footer: "تغيّر" });
+
+  const now = await bookings.readOwnBooking(providerUser, booking.id);
+  const issued = now.deletedPayments[0] as any;
+  assert.equal(issued.currency, "YER", "the money was received in rials");
+  assert.equal(issued.receipt.price, 9000);
+  assert.equal(issued.receipt.remainingAfter, 8000);
+  assert.equal(issued.receipt.clientName, "أبو سالم");
+  assert.equal(issued.receipt.phone, "777123456");
+  assert.equal(issued.receipt.footer, "شكرًا لكم");
+  assert.equal(now.currency, "USD");
 });
 
 test("D189: his own booking fills the day for couples as a confirmed one, and they never read his client", async () => {
@@ -1274,10 +1466,21 @@ test("D189: another provider's booking is not found, and a suspended one writes 
   const theirs = await bookings.createOwnBooking(other, ownBooking({ deposit: 1000 }));
   assert.equal(theirs.payments[0].receiptNo, 1);
 
-  db.providers.get("provider-1").status = "SUSPENDED";
-  await rejects(bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2027-03-03" })), "PROVIDER_NOT_ACTIVE");
-  await rejects(bookings.addOwnPayment(providerUser, mine.id, { amount: 1 }), "PROVIDER_NOT_ACTIVE");
-  await rejects(bookings.writeReceiptProfile(providerUser, { footer: "x" }), "PROVIDER_NOT_ACTIVE");
+  // His own records are his business tool, apart from the market (owner 2026-12-08): he keeps
+  // them while suspended, waiting for review or fixing what was sent back. A refused one does not.
+  let received = 1000;
+  for (const status of ["SUSPENDED", "PENDING", "NEEDS_CHANGES"]) {
+    db.providers.get("provider-1").status = status;
+    const paid = await bookings.addOwnPayment(providerUser, mine.id, { amount: 1 });
+    assert.equal(paid.received, ++received, status);
+    await bookings.writeReceiptProfile(providerUser, { footer: "x" });
+  }
+  for (const status of ["REJECTED"]) {
+    db.providers.get("provider-1").status = status;
+    await rejects(bookings.createOwnBooking(providerUser, ownBooking({ eventDate: "2027-03-03" })), "PROVIDER_NOT_ACTIVE");
+    await rejects(bookings.addOwnPayment(providerUser, mine.id, { amount: 1 }), "PROVIDER_NOT_ACTIVE");
+    await rejects(bookings.writeReceiptProfile(providerUser, { footer: "x" }), "PROVIDER_NOT_ACTIVE");
+  }
 });
 
 test("D189: his receipts' header and numbering: the first number holds until a receipt is issued, and none is reused", async () => {

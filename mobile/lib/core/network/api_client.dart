@@ -1119,7 +1119,9 @@ class ApiException implements Exception {
       ),
       'PROVIDER_REVIEW_CHANGED' =>
         'غيّر فريق المراجعة ملاحظاته قبل أن يصله تعديلك. الملاحظات الجديدة في الأسفل، والإرسال بعد تعديلها.',
-      'PROVIDER_JOINING_CURRENCY' => 'سعر خدمتك يكون بالريال اليمني.',
+      // D195: any of the three; the server names only a fourth.
+      'PROVIDER_JOINING_CURRENCY' =>
+        'سعر خدمتك يكون بالريال اليمني أو السعودي أو بالدولار.',
       // V1 checklist 4.10: private costs and tasks.
       'COST_PRIVACY_NOT_ALLOWED' =>
         'التكلفة الخاصة متاحة لصاحب الخطة والشريك فقط.',

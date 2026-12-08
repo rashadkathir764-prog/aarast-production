@@ -1,5 +1,6 @@
 import 'package:aarast_mobile/app.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
+import 'package:aarast_mobile/core/phone/yemeni_phone_normalizer.dart';
 import 'package:aarast_mobile/core/storage/auth_storage.dart';
 import 'package:aarast_mobile/core/theme/app_theme.dart';
 import 'package:aarast_mobile/features/auth/data/auth_repository.dart';
@@ -63,29 +64,49 @@ void main() {
     },
   );
 
-  testWidgets('D75: sign-in by default sends a LOGIN code without a password', (
-    tester,
-  ) async {
-    final harness = await _LoginHarness.create(
-      loginErrorCode: 'INVALID_CREDENTIALS',
-    );
-    final router = _router();
-    addTearDown(router.dispose);
+  testWidgets(
+    'D194: sign-in by default sends no code; it sends the phone and password',
+    (tester) async {
+      final harness = await _LoginHarness.create(
+        loginErrorCode: 'INVALID_CREDENTIALS',
+      );
+      final router = _router();
+      addTearDown(router.dispose);
 
-    await _pump(tester, harness.controller, router);
-    expect(find.byKey(const ValueKey('login-password')), findsNothing);
-    final submit = find.byKey(const ValueKey('login-submit'));
-    await tester.ensureVisible(submit);
-    await tester.tap(submit);
-    await tester.pumpAndSettle();
+      await _pump(tester, harness.controller, router);
+      // No mode to choose: the password field is there from the start.
+      expect(find.byKey(const ValueKey('login-mode')), findsNothing);
+      expect(find.byKey(const ValueKey('login-password')), findsOneWidget);
 
-    expect(harness.repository.loginCalls, 0);
-    expect(harness.repository.otpCalls, 1);
-    expect(harness.repository.lastOtpPurpose, 'LOGIN');
-    expect(harness.repository.lastOtpPhone, '+967777123456');
-    expect(router.state.uri.path, '/otp');
-    expect(find.byType(OtpScreen), findsOneWidget);
-  });
+      // An empty password is refused on the phone; nothing is sent.
+      final submit = find.byKey(const ValueKey('login-submit'));
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(harness.repository.loginCalls, 0);
+      expect(harness.repository.otpCalls, 0);
+      expect(find.text('كلمة المرور مطلوبة'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('login-password')),
+        'some-pass',
+      );
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+
+      expect(harness.repository.loginCalls, 1);
+      // The repository normalises the number on its way to the server.
+      expect(
+        normalizeYemeniPhone(harness.repository.lastLoginPhone!),
+        '+967777123456',
+      );
+      expect(harness.repository.lastLoginPassword, 'some-pass');
+      expect(harness.repository.otpCalls, 0);
+      expect(router.state.uri.path, '/login');
+      expect(find.byType(OtpScreen), findsNothing);
+    },
+  );
 
   testWidgets('wrong password never requests OTP or reveals account state', (
     tester,
@@ -115,13 +136,13 @@ void main() {
   });
 }
 
-/// D75: sign-in starts with a WhatsApp code; the password is the second
-/// way, behind «الدخول بكلمة المرور».
+/// D194: sign-in is the number and its password, always; there is no mode
+/// to switch, so the password field is already on the screen.
 Future<void> _usePassword(WidgetTester tester) async {
-  final mode = find.byKey(const ValueKey('login-mode'));
-  await tester.ensureVisible(mode);
-  await tester.tap(mode);
-  await tester.pumpAndSettle();
+  expect(find.byKey(const ValueKey('login-mode')), findsNothing);
+  final password = find.byKey(const ValueKey('login-password'));
+  await tester.ensureVisible(password);
+  expect(password, findsOneWidget);
 }
 
 Future<void> _pump(
@@ -217,6 +238,8 @@ class _LegacyLoginRepository extends AuthRepository {
   String? lastOtpPhone;
   String? lastOtpPurpose;
   String? lastVerifyPurpose;
+  String? lastLoginPhone;
+  String? lastLoginPassword;
 
   @override
   Future<AuthResponse> login({
@@ -225,6 +248,8 @@ class _LegacyLoginRepository extends AuthRepository {
     SessionAdmission? admit,
   }) async {
     loginCalls += 1;
+    lastLoginPhone = phone;
+    lastLoginPassword = password;
     throw ApiException(
       'backend login error',
       statusCode: 401,

@@ -131,6 +131,9 @@ model Provider {
   ratingCount       Int                      @default(0)
   // B-20: confirmed bookings he takes on one day, 1 to 20 (a CHECK in the migration).
   dailyBookingCapacity Int                   @default(1)
+  // D189 (owner, 2026-12-08): he works in two periods, morning and evening,
+  // each holding dailyBookingCapacity seats; off, the whole day is one.
+  bookingByPeriod   Boolean                  @default(false)
   // B-16: { tiktok?, instagram?, facebook? }, each an https profile URL on its own host.
   socialLinks       Json?
   // RA-BE-26 (D63): when the owner asked for the account's deletion; set and
@@ -705,6 +708,9 @@ model ProviderOwnBooking {
   clientName    String
   clientPhone   String?
   price         Decimal?                   @db.Decimal(14, 2)
+  // D195 (3): the currency he picked; its payments are in it. Fixed once a
+  // payment is recorded.
+  currency      String                     @default("YER")
   nextDueAmount Decimal?                   @db.Decimal(14, 2)
   nextDueDate   DateTime?                  @db.Date
   note          String?                    @db.Text
@@ -727,6 +733,13 @@ model ProviderOwnPayment {
   amount     Decimal            @db.Decimal(14, 2)
   paidOn     DateTime           @db.Date
   receiptNo  Int
+  // The booking's currency when the payment was recorded: a receipt names
+  // it for good, a deleted one too, whatever the booking becomes after.
+  currency   String
+  // The receipt as it was issued (header, client, day, price, what was left
+  // after it), so a later resend reads the same receipt. Null on a payment
+  // recorded before receipts were kept as issued.
+  receipt    Json?
   deletedAt  DateTime?
   createdAt  DateTime           @default(now())
   booking    ProviderOwnBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)

@@ -57,6 +57,7 @@ void main() {
     final entered = await harness.controller.register(
       name: 'صالح',
       phone: '+967700000001',
+      password: 'secret-pass',
       otpCode: '123456',
     );
 
@@ -177,6 +178,7 @@ class _Repository extends AuthRepository {
   Future<AuthResponse> register({
     required String name,
     required String phone,
+    required String password,
     String? otpCode,
     String? phoneProof,
     SessionAdmission? admit,

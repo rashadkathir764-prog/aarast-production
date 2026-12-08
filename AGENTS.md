@@ -16,7 +16,7 @@ For every AI agent working on Aarast (Flutter app in `mobile/`, NestJS + Prisma 
 - Touch only what the task needs. Never remove a function while simplifying: check its callers first.
 - No new audit, redesign, roadmap, screen or feature unless the owner asks for it.
 - Do not invent a business rule (money, permission, sensitive operation). Write the question under «ينتظر رشاد» in `STATUS.md` and go on with what does not depend on it.
-- No new plan, report, inventory or log files. Progress replaces the matching lines in `STATUS.md` (it stays under 60 lines). A decision is one line in `DECISIONS.md`. Two exceptions. Until the closure program ends (D155): its registry, plans and evidence live in `docs/closure/`, then the folder moves to `docs/archive/`. And the money reference folder `docs/project/money/` (D175), which is updated in place and never duplicated.
+- No new plan, report, inventory or log files. Progress replaces the matching lines in `STATUS.md` (it stays under 60 lines). A decision is one line in `DECISIONS.md`. Three exceptions. Until the closure program ends (D155): its registry, plans and evidence live in `docs/closure/`, then the folder moves to `docs/archive/`. The money reference folder `docs/project/money/` (D175), and the provider ecosystem folder `docs/project/providers/` (D197), each updated in place and never duplicated.
 
 ## Done means
 
@@ -47,7 +47,7 @@ Details in `docs/qa/README.md`. Never weaken, skip or remove a gate, a test or a
 
 ## Git
 
-- The work is on the branch named in `STATUS.md`. Do not create a branch. A git worktree is allowed for isolated work (owner, 2026-11-30); a throwaway one is detached and removed once its evidence is saved under docs/closure/evidence/. No merge into `main`, no push of `main` and no deploy without the owner's explicit word.
+- The work is on the branch named in `STATUS.md`. Do not create a branch unless the owner asks for one (D198); then it is not merged without his word. A git worktree is allowed for isolated work (owner, 2026-11-30); a throwaway one is detached and removed once its evidence is saved under docs/closure/evidence/. No merge into `main`, no push of `main` and no deploy without the owner's explicit word.
 - Commit or push only when the owner asks, and only after the gates of the touched area pass.
 - Never reset, clean, stash or check out over uncommitted work.
 - At the start of a session run `git status` and `git branch -a --no-merged main`. If anything other than the branch in `STATUS.md` shows up, tell the owner before working.

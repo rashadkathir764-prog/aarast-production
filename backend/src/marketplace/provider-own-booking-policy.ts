@@ -1,4 +1,5 @@
-import { Prisma } from "@prisma/client";
+import { ForbiddenException } from "@nestjs/common";
+import { Prisma, ProviderStatus } from "@prisma/client";
 
 // D189: the provider's own calendar, pure rules only. A booking he took
 // outside Aarast, written by him; the payments he received on it, each with a
@@ -44,6 +45,19 @@ export function nextDueMet(nextDueAmount: Prisma.Decimal | null, paid: Prisma.De
   return nextDueAmount !== null && nextDueAmount.lessThanOrEqualTo(paid);
 }
 
+/**
+ * Whether the next due amount he writes is more than is left of the agreed
+ * [price] after [received] (none agreed or none written: never). A next
+ * payment over what is left can never be paid without paying over the price.
+ */
+export function nextDueOverRemaining(
+  price: Prisma.Decimal | null,
+  received: Prisma.Decimal,
+  nextDueAmount: Prisma.Decimal | null,
+): boolean {
+  return price !== null && nextDueAmount !== null && nextDueAmount.greaterThan(price.minus(received));
+}
+
 /** Whether [received] would be over the agreed [price] (none agreed: never). */
 export function paidOverPrice(price: Prisma.Decimal | null, received: Prisma.Decimal): boolean {
   return price !== null && received.greaterThan(price);
@@ -51,6 +65,47 @@ export function paidOverPrice(price: Prisma.Decimal | null, received: Prisma.Dec
 
 const day = (value: Date) => value.toISOString().slice(0, 10);
 const amount = (value: Prisma.Decimal) => value.toNumber();
+
+/** What heads his receipts at the moment one is issued. */
+export type ReceiptHeader = {
+  businessName: string | null;
+  phone: string | null;
+  address: string | null;
+  registration: string | null;
+  footer: string | null;
+};
+
+/**
+ * A receipt as it was issued: its header, the client, the occasion's day,
+ * the agreed price and what was left after this payment, in the booking's
+ * currency then. A later resend reads this, never the booking as it is now.
+ */
+export function receiptAsIssued(
+  header: ReceiptHeader,
+  booking: {
+    clientName: string;
+    clientPhone: string | null;
+    occasion: string;
+    eventDate: Date;
+    price: Prisma.Decimal | null;
+    currency: string;
+  },
+  receivedAfter: Prisma.Decimal,
+) {
+  const left = booking.price?.minus(receivedAfter) ?? null;
+  return {
+    ...header,
+    clientName: booking.clientName,
+    clientPhone: booking.clientPhone,
+    occasion: booking.occasion,
+    eventDate: day(booking.eventDate),
+    price: booking.price ? amount(booking.price) : null,
+    remainingAfter: left === null ? null : Math.max(amount(left), 0),
+    currency: booking.currency,
+  };
+}
+
+export type ReceiptAsIssued = ReturnType<typeof receiptAsIssued>;
 
 type OwnBookingRow = {
   id: string;
@@ -61,6 +116,7 @@ type OwnBookingRow = {
   clientName: string;
   clientPhone: string | null;
   price: Prisma.Decimal | null;
+  currency: string;
   nextDueAmount: Prisma.Decimal | null;
   nextDueDate: Date | null;
   note: string | null;
@@ -71,15 +127,49 @@ type OwnBookingRow = {
     amount: Prisma.Decimal;
     paidOn: Date;
     receiptNo: number;
+    currency: string;
+    receipt: Prisma.JsonValue | null;
+    deletedAt: Date | null;
     createdAt: Date;
   }>;
 };
 
+function toPaymentResponse(payment: OwnBookingRow["payments"][number]) {
+  return {
+    id: payment.id,
+    amount: amount(payment.amount),
+    paidOn: day(payment.paidOn),
+    receiptNo: payment.receiptNo,
+    currency: payment.currency,
+    receipt: (payment.receipt ?? null) as ReceiptAsIssued | null,
+    createdAt: payment.createdAt.toISOString(),
+  };
+}
+
 export type OwnBookingResponse = ReturnType<typeof toOwnBookingResponse>;
 
-/** His booking as the provider's calendar reads it; amounts as plain numbers. */
+/**
+ * D195 (3): a booking's currency changes only while no payment is recorded
+ * on it: a receipt already issued names its currency.
+ */
+export function ownCurrencyChangeRefused(
+  current: string,
+  next: string | undefined,
+  livePayments: number,
+): boolean {
+  return next !== undefined && next !== current && livePayments > 0;
+}
+
+/**
+ * His booking as the provider's calendar reads it; amounts as plain numbers,
+ * all in the booking's [currency] (D195 (3)). [payments] are the live ones,
+ * as before; a payment deleted as a wrong entry is in [deletedPayments] with
+ * its own currency and receipt, so its sent receipt can still be read.
+ */
 export function toOwnBookingResponse(row: OwnBookingRow) {
-  const received = row.payments.reduce(
+  const live = row.payments.filter((payment) => payment.deletedAt === null);
+  const deleted = row.payments.filter((payment) => payment.deletedAt !== null);
+  const received = live.reduce(
     (total, payment) => total.plus(payment.amount),
     new Prisma.Decimal(0),
   );
@@ -92,6 +182,7 @@ export function toOwnBookingResponse(row: OwnBookingRow) {
     clientName: row.clientName,
     clientPhone: row.clientPhone,
     price: row.price ? amount(row.price) : null,
+    currency: row.currency,
     received: amount(received),
     remaining: row.price ? amount(row.price.minus(received)) : null,
     nextDueAmount: row.nextDueAmount ? amount(row.nextDueAmount) : null,
@@ -99,14 +190,38 @@ export function toOwnBookingResponse(row: OwnBookingRow) {
     note: row.note,
     cancelledAt: row.cancelledAt ? row.cancelledAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
-    payments: [...row.payments]
+    payments: [...live].sort((a, b) => a.receiptNo - b.receiptNo).map(toPaymentResponse),
+    deletedPayments: [...deleted]
       .sort((a, b) => a.receiptNo - b.receiptNo)
       .map((payment) => ({
-        id: payment.id,
-        amount: amount(payment.amount),
-        paidOn: day(payment.paidOn),
-        receiptNo: payment.receiptNo,
-        createdAt: payment.createdAt.toISOString(),
+        ...toPaymentResponse(payment),
+        deletedAt: payment.deletedAt!.toISOString(),
       })),
   };
+}
+
+/**
+ * D189 (owner, 2026-12-08): his own records (the bookings he took outside
+ * Aarast, their payments and receipts) are his business tool, apart from
+ * the marketplace: he keeps them while he waits for review, while he fixes
+ * what the team sent back, and while he is suspended (a stop in the
+ * marketplace never locks what he owes or is owed). A refused account
+ * writes none. The refusal is the marketplace's own («PROVIDER_NOT_ACTIVE»).
+ */
+const KEEPS_OWN_RECORDS: ReadonlySet<ProviderStatus> = new Set([
+  ProviderStatus.ACTIVE,
+  ProviderStatus.PENDING,
+  ProviderStatus.NEEDS_CHANGES,
+  ProviderStatus.SUSPENDED,
+]);
+
+export function assertProviderKeepsOwnRecords(
+  provider: { status: ProviderStatus } | null | undefined,
+): void {
+  if (!provider || !KEEPS_OWN_RECORDS.has(provider.status)) {
+    throw new ForbiddenException({
+      code: "PROVIDER_NOT_ACTIVE",
+      message: "The provider account is not active",
+    });
+  }
 }

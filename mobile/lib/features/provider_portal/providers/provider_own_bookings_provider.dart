@@ -14,19 +14,42 @@ class ProviderOwnBookingsProvider extends ChangeNotifier
 
   final ProviderOwnBookingsApi _api;
 
-  List<ProviderOwnBooking> _bookings = const [];
+  /// His whole record: live bookings and cancelled ones.
+  List<ProviderOwnBooking> _record = const [];
   ProviderReceiptProfile? _receipt;
   bool _isSubmitting = false;
   String? _errorMessage;
+  bool _loaded = false;
+  String? _loadError;
+  bool _receiptLoadFailed = false;
 
-  List<ProviderOwnBooking> get bookings => _bookings;
+  /// The bookings that hold their day: cancelled ones left out.
+  List<ProviderOwnBooking> get bookings => [
+    for (final booking in _record)
+      if (!booking.isCancelled) booking,
+  ];
+
+  /// Everything he recorded, cancelled bookings too: the money received on
+  /// a cancelled booking is still money he received.
+  List<ProviderOwnBooking> get record => _record;
   ProviderReceiptProfile? get receipt => _receipt;
   bool get isSubmitting => _isSubmitting;
   String? get errorMessage => _errorMessage;
 
+  /// Whether his bookings were read at least once.
+  bool get hasLoaded => _loaded;
+
+  /// Why the last read failed, in his words; null after a good read. A
+  /// failure never reads as «no booking».
+  String? get loadError => _loadError;
+
+  /// The header of his receipts could not be read: nothing may be written
+  /// over it from an empty form.
+  bool get receiptLoadFailed => _receiptLoadFailed;
+
   /// His bookings on [day], in the order he took them.
   List<ProviderOwnBooking> onDay(DateTime day) => [
-    for (final booking in _bookings)
+    for (final booking in bookings)
       if (booking.eventDate.year == day.year &&
           booking.eventDate.month == day.month &&
           booking.eventDate.day == day.day)
@@ -34,77 +57,105 @@ class ProviderOwnBookingsProvider extends ChangeNotifier
   ];
 
   ProviderOwnBooking? byId(String id) {
-    for (final booking in _bookings) {
+    for (final booking in _record) {
       if (booking.id == id) return booking;
     }
     return null;
   }
 
-  /// The oldest month read so far; a later read never reads less.
-  DateTime? _since;
-
-  /// Reads his bookings, from [since] when an older month is asked (his
-  /// ledger paging back); a failure keeps what the phone showed.
-  Future<void> load({DateTime? since}) async {
-    final start = [
-      ownBookingsDefaultSince(),
-      ?_since,
-      ?since,
-    ].reduce((a, b) => a.isBefore(b) ? a : b);
+  /// Reads his whole record. A failure keeps what the phone showed and
+  /// says so through [loadError].
+  Future<void> load() async {
     try {
-      _bookings = await _api.list(since: start);
-      _since = start;
-      notifyListeners();
+      _record = await _api.list();
+      _loaded = true;
+      _loadError = null;
+    } on ApiException catch (error) {
+      _loadError = ownLoadErrorMessage(error);
     } on Object catch (error) {
       appDebugNote('Own bookings not loaded: $error');
+      _loadError = aarastText.ownLoadFailed;
     }
+    notifyListeners();
   }
 
   Future<void> loadReceipt() async {
     try {
       _receipt = await _api.receiptProfile();
-      notifyListeners();
+      _receiptLoadFailed = false;
     } on Object catch (error) {
       appDebugNote('Receipt profile not loaded: $error');
+      _receiptLoadFailed = true;
     }
+    notifyListeners();
   }
 
-  Future<ProviderOwnBooking?> create(ProviderOwnBookingDraft draft) =>
-      _write(() => _api.create(draft, reason: aarastText.ownNeedsNet));
+  // D189 (6): every write carries the [requestId] of the form or sheet it
+  // came from, so a resend after a dropped connection is answered with the
+  // first answer, never a second booking or receipt.
+
+  Future<ProviderOwnBooking?> create(
+    ProviderOwnBookingDraft draft, {
+    String? requestId,
+  }) => _write(
+    () => _api.create(
+      draft,
+      reason: aarastText.ownNeedsNet,
+      clientRequestId: requestId,
+    ),
+  );
 
   Future<ProviderOwnBooking?> update(
     String id,
-    ProviderOwnBookingDraft draft,
-  ) => _write(() => _api.update(id, draft, reason: aarastText.ownNeedsNet));
+    ProviderOwnBookingDraft draft, {
+    String? requestId,
+  }) => _write(
+    () => _api.update(
+      id,
+      draft,
+      reason: aarastText.ownNeedsNet,
+      clientRequestId: requestId,
+    ),
+  );
 
   Future<ProviderOwnBooking?> addPayment(
     String id, {
     required int amount,
     required DateTime paidOn,
+    String? requestId,
   }) => _write(
     () => _api.addPayment(
       id,
       amount: amount,
       paidOn: paidOn,
       reason: aarastText.ownNeedsNet,
+      clientRequestId: requestId,
     ),
   );
 
-  Future<ProviderOwnBooking?> removePayment(String id, String paymentId) =>
-      _write(
-        () => _api.removePayment(id, paymentId, reason: aarastText.ownNeedsNet),
-      );
+  Future<ProviderOwnBooking?> removePayment(
+    String id,
+    String paymentId, {
+    String? requestId,
+  }) => _write(
+    () => _api.removePayment(
+      id,
+      paymentId,
+      reason: aarastText.ownNeedsNet,
+      clientRequestId: requestId,
+    ),
+  );
 
-  Future<bool> cancel(String id) async {
-    final done = await _run(() async {
-      await _api.cancel(id, reason: aarastText.ownNeedsNet);
-      _bookings = [
-        for (final booking in _bookings)
-          if (booking.id != id) booking,
-      ];
-    });
-    return done;
-  }
+  /// Cancels it: it leaves the calendar and stays on his record.
+  Future<bool> cancel(String id, {String? requestId}) async =>
+      await _write(
+        () => _api.cancel(
+          id,
+          reason: aarastText.ownNeedsNet,
+          clientRequestId: requestId,
+        ),
+      ) !=
+      null;
 
   Future<bool> saveReceipt(ProviderReceiptProfile profile) => _run(() async {
     _receipt = await _api.saveReceiptProfile(
@@ -120,8 +171,8 @@ class ProviderOwnBookingsProvider extends ChangeNotifier
     await _run(() async {
       final booking = await send();
       saved = booking;
-      _bookings = [
-        for (final kept in _bookings)
+      _record = [
+        for (final kept in _record)
           if (kept.id != booking.id) kept,
         booking,
       ]..sort((a, b) => a.eventDate.compareTo(b.eventDate));
@@ -150,6 +201,11 @@ class ProviderOwnBookingsProvider extends ChangeNotifier
     }
   }
 }
+
+/// Why his bookings could not be read, in his words.
+String ownLoadErrorMessage(ApiException error) => error.isNetworkFailure
+    ? aarastText.ownLoadOffline
+    : aarastText.ownLoadFailed;
 
 /// The server's refusals of his own bookings, in his words.
 String ownBookingErrorMessage(ApiException error) {

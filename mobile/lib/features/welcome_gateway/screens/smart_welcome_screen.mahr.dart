@@ -29,6 +29,7 @@ class _MahrStep extends StatelessWidget {
     required this.deferredDueDate,
     required this.onPickDeferredDueDate,
     required this.deferredError,
+    required this.currency,
   });
 
   /// D171, D174-2 (B5): «منه مؤخّر» and its optional day.
@@ -36,6 +37,9 @@ class _MahrStep extends StatelessWidget {
   final DateTime? deferredDueDate;
   final VoidCallback onPickDeferredDueDate;
   final String? deferredError;
+
+  /// D195: the plan's currency, chosen with its budget.
+  final String currency;
 
   final bool bride;
   final TextEditingController totalController;
@@ -116,6 +120,7 @@ class _MahrStep extends StatelessWidget {
           deferredDueDate: deferredDueDate,
           onPickDeferredDueDate: onPickDeferredDueDate,
           deferredError: deferredError,
+          currency: currency,
         ),
         // A reminder needs a day to remind of, and an account to send
         // it to: before the account it is a promise kept on saving.
@@ -143,6 +148,7 @@ class _MahrStep extends StatelessWidget {
             mahr: MahrFields.amountOf(totalController),
             asksBeforeGoingOn: choiceAsked,
             onChanged: onInside,
+            currency: currency,
           ),
         ],
         ..._missingLine(

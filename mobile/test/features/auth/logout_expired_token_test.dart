@@ -84,22 +84,24 @@ void main() {
   // NEW-960: the trade waits a second and a half, a sign-out's own budget,
   // not the server's. Missing it on a slow network said «تأخر الرد» to the
   // whole app, as if the server were out of reach.
-  test('a trade past its short wait does not say the server is out of reach',
-      () async {
-    final reachability = ServerReachability();
-    final said = <bool>[];
-    reachability.addListener(() => said.add(reachability.reachable));
+  test(
+    'a trade past its short wait does not say the server is out of reach',
+    () async {
+      final reachability = ServerReachability();
+      final said = <bool>[];
+      reachability.addListener(() => said.add(reachability.reachable));
 
-    final adapter = await _signOut(
-      _token(_now.subtract(const Duration(minutes: 40))),
-      refreshTimesOut: true,
-      reachability: reachability,
-    );
+      final adapter = await _signOut(
+        _token(_now.subtract(const Duration(minutes: 40))),
+        refreshTimesOut: true,
+        reachability: reachability,
+      );
 
-    expect(adapter.paths, ['/api/v1/auth/refresh', '/api/v1/auth/logout']);
-    expect(said, isNot(contains(false)));
-    expect(reachability.reachable, isTrue);
-  });
+      expect(adapter.paths, ['/api/v1/auth/refresh', '/api/v1/auth/logout']);
+      expect(said, isNot(contains(false)));
+      expect(reachability.reachable, isTrue);
+    },
+  );
 }
 
 Future<_Adapter> _signOut(

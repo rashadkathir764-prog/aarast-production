@@ -157,7 +157,9 @@ void main() {
     asked.clear();
     final before = server.requests;
     sync.didChangeAppLifecycleState(AppLifecycleState.resumed);
-    await Future<void>.delayed(const Duration(milliseconds: 5));
+    // Waits for the try itself, not a guessed 5ms: a slow runner missed it.
+    // The next wait is 40ms, far longer than one 10ms poll.
+    await _until(() async => server.requests > before && asked.isNotEmpty);
 
     expect(server.requests, before + 1);
     expect(asked, [0], reason: 'the wait is the first one again');

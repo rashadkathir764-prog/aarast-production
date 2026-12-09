@@ -113,19 +113,16 @@ class ProviderBoardView extends StatelessWidget {
             ],
           ),
         ),
-        JourneyBox(
-          padding: EdgeInsets.zero,
-          child: JourneyList(
-            children: [
-              for (final row in rows)
-                _BoardRow(
-                  key: ValueKey('provider-board-${row.key}'),
-                  row: row,
-                  onOpen: () => onOpen(row),
-                  onSearch: () => onSearch(row),
-                ),
-            ],
-          ),
+        JourneyList(
+          children: [
+            for (final row in rows)
+              _BoardRow(
+                key: ValueKey('provider-board-${row.key}'),
+                row: row,
+                onOpen: () => onOpen(row),
+                onSearch: () => onSearch(row),
+              ),
+          ],
         ),
       ],
     );

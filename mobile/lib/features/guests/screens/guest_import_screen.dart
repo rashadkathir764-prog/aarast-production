@@ -285,28 +285,25 @@ class _GuestImportScreenState extends State<GuestImportScreen> {
         if (candidates.isNotEmpty) ...[
           const SizedBox(height: AarastV3Space.x2),
           const JourneySectionTitle('فهمناها هكذا'),
-          JourneyBox(
-            padding: EdgeInsets.zero,
-            child: JourneyList(
-              children: [
-                for (var i = 0; i < candidates.length; i++)
-                  _CandidateRow(
-                    key: ValueKey('import-line-$i'),
-                    candidate: candidates[i],
-                    anotherPerson: _anotherPerson.contains(
-                      _nameKey(candidates[i]),
-                    ),
-                    onTap: candidates[i].sameName == null
-                        ? null
-                        : () => setState(() {
-                            final key = _nameKey(candidates[i]);
-                            if (!_anotherPerson.remove(key)) {
-                              _anotherPerson.add(key);
-                            }
-                          }),
+          JourneyList(
+            children: [
+              for (var i = 0; i < candidates.length; i++)
+                _CandidateRow(
+                  key: ValueKey('import-line-$i'),
+                  candidate: candidates[i],
+                  anotherPerson: _anotherPerson.contains(
+                    _nameKey(candidates[i]),
                   ),
-              ],
-            ),
+                  onTap: candidates[i].sameName == null
+                      ? null
+                      : () => setState(() {
+                          final key = _nameKey(candidates[i]);
+                          if (!_anotherPerson.remove(key)) {
+                            _anotherPerson.add(key);
+                          }
+                        }),
+                ),
+            ],
           ),
         ],
         _groupChoice(groups),

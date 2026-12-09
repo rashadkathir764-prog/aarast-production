@@ -374,59 +374,53 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
                   if (waiting.isNotEmpty) ...[
                     const SizedBox(height: AarastV3Space.x1),
                     const JourneySectionTitle('ينتظرون ردهم'),
-                    JourneyBox(
-                      padding: EdgeInsets.zero,
-                      child: JourneyList(
-                        children: [
-                          for (final quote in waiting)
-                            JourneyListRow(
-                              key: ValueKey('requests-waiting-${quote.id}'),
-                              icon: LucideIcons.hourglass,
-                              color: context.accent.primary,
-                              soft: context.accent.primarySoft,
-                              title: quoteProviderName(quote),
-                              subtitle: quote.createdAt == null
-                                  ? 'ينتظر الرد'
-                                  // «طلبت اليوم» for one sent today, as the
-                                  // bookings page says it (2026-12-06).
-                                  : '${context.say('طلبت', 'طلبتِ')} ${arabicWhenDay(quote.createdAt!, appNow())} · ينتظر الرد',
-                              onTap: () => _openChat(quote),
-                            ),
-                        ],
-                      ),
+                    JourneyList(
+                      children: [
+                        for (final quote in waiting)
+                          JourneyListRow(
+                            key: ValueKey('requests-waiting-${quote.id}'),
+                            icon: LucideIcons.hourglass,
+                            color: context.accent.primary,
+                            soft: context.accent.primarySoft,
+                            title: quoteProviderName(quote),
+                            subtitle: quote.createdAt == null
+                                ? 'ينتظر الرد'
+                                // «طلبت اليوم» for one sent today, as the
+                                // bookings page says it (2026-12-06).
+                                : '${context.say('طلبت', 'طلبتِ')} ${arabicWhenDay(quote.createdAt!, appNow())} · ينتظر الرد',
+                            onTap: () => _openChat(quote),
+                          ),
+                      ],
                     ),
                   ],
                   if (earlier.isNotEmpty) ...[
                     const SizedBox(height: AarastV3Space.x1),
                     const JourneySectionTitle('السابقة'),
-                    JourneyBox(
-                      padding: EdgeInsets.zero,
-                      child: JourneyList(
-                        children: [
-                          for (final quote in earlier)
-                            JourneyListRow(
-                              key: ValueKey('requests-earlier-${quote.id}'),
-                              icon: LucideIcons.archive,
-                              color: AarastV3Color.textMuted,
-                              soft: AarastV3Color.canvas,
-                              title: quoteProviderName(quote),
-                              subtitle: switch (quote.lifecycleStatus) {
-                                // Who said no: an offer he rejected, or
-                                // their apology (as the chat says it).
-                                'REJECTED' when quote.rejectedByCustomer =>
-                                  context.say(
-                                    'اعتذرت عن عرضهم',
-                                    'اعتذرتِ عن عرضهم',
-                                  ),
-                                'REJECTED' => 'اعتذروا عن الطلب',
-                                // B-04.
-                                'EXPIRED' => 'لم يردّوا خلال 7 أيام',
-                                _ => 'أُلغي الطلب',
-                              },
-                              onTap: () => _openChat(quote),
-                            ),
-                        ],
-                      ),
+                    JourneyList(
+                      children: [
+                        for (final quote in earlier)
+                          JourneyListRow(
+                            key: ValueKey('requests-earlier-${quote.id}'),
+                            icon: LucideIcons.archive,
+                            color: AarastV3Color.textMuted,
+                            soft: AarastV3Color.canvas,
+                            title: quoteProviderName(quote),
+                            subtitle: switch (quote.lifecycleStatus) {
+                              // Who said no: an offer he rejected, or
+                              // their apology (as the chat says it).
+                              'REJECTED' when quote.rejectedByCustomer =>
+                                context.say(
+                                  'اعتذرت عن عرضهم',
+                                  'اعتذرتِ عن عرضهم',
+                                ),
+                              'REJECTED' => 'اعتذروا عن الطلب',
+                              // B-04.
+                              'EXPIRED' => 'لم يردّوا خلال 7 أيام',
+                              _ => 'أُلغي الطلب',
+                            },
+                            onTap: () => _openChat(quote),
+                          ),
+                      ],
                     ),
                   ],
                 ],

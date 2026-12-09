@@ -348,79 +348,75 @@ class _CostFacts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final party = cost.partyLabel;
-    return JourneyBox(
-      padding: EdgeInsets.zero,
-      child: JourneyList(
-        children: [
+    return JourneyList(
+      children: [
+        JourneyListRow(
+          icon: LucideIcons.tags,
+          color: context.accent.primary,
+          soft: context.accent.primarySoft,
+          title: categoryName ?? 'بدون بند',
+          subtitle: 'البند',
+        ),
+        if (party != null)
           JourneyListRow(
-            icon: LucideIcons.tags,
-            color: context.accent.primary,
-            soft: context.accent.primarySoft,
-            title: categoryName ?? 'بدون بند',
-            subtitle: 'البند',
+            icon: cost.providerId == null
+                ? LucideIcons.user
+                : LucideIcons.store,
+            color: AarastV3Color.cobalt,
+            soft: AarastV3Color.cobaltSoft,
+            title: party,
+            subtitle: cost.providerId == null ? 'الجهة' : 'المزوّد',
+            trailing: cost.providerId == null
+                ? null
+                : const Icon(
+                    LucideIcons.chevronLeft,
+                    size: AarastV3Icon.md,
+                    color: AarastV3Color.textFaint,
+                  ),
+            onTap: cost.providerId == null
+                ? null
+                : () =>
+                      context.push(AppRouter.providerDetails(cost.providerId!)),
           ),
-          if (party != null)
-            JourneyListRow(
-              icon: cost.providerId == null
-                  ? LucideIcons.user
-                  : LucideIcons.store,
-              color: AarastV3Color.cobalt,
-              soft: AarastV3Color.cobaltSoft,
-              title: party,
-              subtitle: cost.providerId == null ? 'الجهة' : 'المزوّد',
-              trailing: cost.providerId == null
-                  ? null
-                  : const Icon(
-                      LucideIcons.chevronLeft,
-                      size: AarastV3Icon.md,
-                      color: AarastV3Color.textFaint,
-                    ),
-              onTap: cost.providerId == null
-                  ? null
-                  : () => context.push(
-                      AppRouter.providerDetails(cost.providerId!),
-                    ),
+        if (cost.quoteOfferId != null)
+          JourneyListRow(
+            key: const ValueKey('cost-booking-link'),
+            icon: LucideIcons.messageCircle,
+            color: AarastV3Color.cobalt,
+            soft: AarastV3Color.cobaltSoft,
+            title: 'الحجز والمحادثة',
+            subtitle: 'العرض المقبول',
+            trailing: const Icon(
+              LucideIcons.chevronLeft,
+              size: AarastV3Icon.md,
+              color: AarastV3Color.textFaint,
             ),
-          if (cost.quoteOfferId != null)
-            JourneyListRow(
-              key: const ValueKey('cost-booking-link'),
-              icon: LucideIcons.messageCircle,
-              color: AarastV3Color.cobalt,
-              soft: AarastV3Color.cobaltSoft,
-              title: 'الحجز والمحادثة',
-              subtitle: 'العرض المقبول',
-              trailing: const Icon(
-                LucideIcons.chevronLeft,
-                size: AarastV3Icon.md,
-                color: AarastV3Color.textFaint,
-              ),
-              onTap: () => context.push(
-                AppRouter.providerRequests(
-                  cost.weddingPlanId,
-                  itemKey: cost.budgetCategoryId,
-                ),
+            onTap: () => context.push(
+              AppRouter.providerRequests(
+                cost.weddingPlanId,
+                itemKey: cost.budgetCategoryId,
               ),
             ),
-          if (cost.partyPhone != null)
-            JourneyListRow(
-              icon: LucideIcons.phone,
-              color: AarastV3Color.cobalt,
-              soft: AarastV3Color.cobaltSoft,
-              title:
-                  PhoneNumberUtils.directionalDisplay(cost.partyPhone) ??
-                  cost.partyPhone!,
-              subtitle: 'رقم التواصل',
-            ),
-          if (cost.note != null)
-            JourneyListRow(
-              icon: LucideIcons.fileText,
-              color: AarastV3Color.textMuted,
-              soft: AarastV3Color.line,
-              title: cost.note!,
-              subtitle: 'ملاحظة',
-            ),
-        ],
-      ),
+          ),
+        if (cost.partyPhone != null)
+          JourneyListRow(
+            icon: LucideIcons.phone,
+            color: AarastV3Color.cobalt,
+            soft: AarastV3Color.cobaltSoft,
+            title:
+                PhoneNumberUtils.directionalDisplay(cost.partyPhone) ??
+                cost.partyPhone!,
+            subtitle: 'رقم التواصل',
+          ),
+        if (cost.note != null)
+          JourneyListRow(
+            icon: LucideIcons.fileText,
+            color: AarastV3Color.textMuted,
+            soft: AarastV3Color.line,
+            title: cost.note!,
+            subtitle: 'ملاحظة',
+          ),
+      ],
     );
   }
 }

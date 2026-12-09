@@ -422,22 +422,19 @@ class _ProviderPickerState extends State<_ProviderPicker> {
         emptyTitle: 'لم نجد أحدًا بهذا الاسم',
       );
     } else {
-      list = JourneyBox(
-        padding: EdgeInsets.zero,
-        child: JourneyList(
-          children: [
-            for (final provider in _providers)
-              JourneyListRow(
-                key: ValueKey('cost-provider-option-${provider.id}'),
-                icon: LucideIcons.store,
-                color: AarastV3Color.cobalt,
-                soft: AarastV3Color.cobaltSoft,
-                title: provider.businessName,
-                subtitle: provider.city?.nameAr ?? 'من أعرست',
-                onTap: () => Navigator.pop(context, provider),
-              ),
-          ],
-        ),
+      list = JourneyList(
+        children: [
+          for (final provider in _providers)
+            JourneyListRow(
+              key: ValueKey('cost-provider-option-${provider.id}'),
+              icon: LucideIcons.store,
+              color: AarastV3Color.cobalt,
+              soft: AarastV3Color.cobaltSoft,
+              title: provider.businessName,
+              subtitle: provider.city?.nameAr ?? 'من أعرست',
+              onTap: () => Navigator.pop(context, provider),
+            ),
+        ],
       );
     }
     return JourneySheetBody(

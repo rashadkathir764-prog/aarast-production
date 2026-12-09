@@ -229,44 +229,40 @@ class _PayerPaymentsScreenState extends State<PayerPaymentsScreen> {
                   emptyTitle: 'لا دفعات بعد',
                 )
               else ...[
-                JourneyBox(
-                  padding: EdgeInsets.zero,
-                  child: JourneyList(
-                    children: [
-                      for (final payment in payments)
-                        JourneyListRow(
-                          key: ValueKey('payer-payment-${payment.id}'),
-                          icon: LucideIcons.receipt,
-                          color: context.accent.primary,
-                          soft: context.accent.primarySoft,
-                          title:
-                              payment.providerName ??
-                              payment.costTitle ??
-                              finance.costById(payment.costId)?.title ??
-                              'دفعة',
-                          subtitle: factsLine([
-                            if (payment.note?.trim().isNotEmpty == true)
-                              payment.note!.trim(),
-                            formatArabicDayMonth(payment.paidAt),
-                            if (finance.costById(payment.costId)
-                                case final cost?)
-                              payerLabel(
-                                cost.payer,
-                                cost.payerName,
-                                bridePlan: profile.isBride,
-                                owner: owner,
-                              ),
-                          ]),
-                          trailing: Text(
-                            amount(payment.amount),
-                            style: JourneyType.of(
-                              JourneyType.lead,
-                              weight: JourneyType.bold,
+                JourneyList(
+                  children: [
+                    for (final payment in payments)
+                      JourneyListRow(
+                        key: ValueKey('payer-payment-${payment.id}'),
+                        icon: LucideIcons.receipt,
+                        color: context.accent.primary,
+                        soft: context.accent.primarySoft,
+                        title:
+                            payment.providerName ??
+                            payment.costTitle ??
+                            finance.costById(payment.costId)?.title ??
+                            'دفعة',
+                        subtitle: factsLine([
+                          if (payment.note?.trim().isNotEmpty == true)
+                            payment.note!.trim(),
+                          formatArabicDayMonth(payment.paidAt),
+                          if (finance.costById(payment.costId) case final cost?)
+                            payerLabel(
+                              cost.payer,
+                              cost.payerName,
+                              bridePlan: profile.isBride,
+                              owner: owner,
                             ),
+                        ]),
+                        trailing: Text(
+                          amount(payment.amount),
+                          style: JourneyType.of(
+                            JourneyType.lead,
+                            weight: JourneyType.bold,
                           ),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
                 if (stillComing) ...[
                   const SizedBox(height: AarastV3Space.x3),

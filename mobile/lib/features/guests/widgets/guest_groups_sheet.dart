@@ -107,48 +107,43 @@ class _GuestGroupsSheetState extends State<GuestGroupsSheet> {
           '${GuestWords.of(context).yourGuests}: '
           '${context.planWord('الأهل، الأصدقاء، زملاء العمل…', 'الأهل، الصديقات، زميلات العمل…')}',
       children: [
-        JourneyBox(
-          padding: EdgeInsets.zero,
-          child: JourneyList(
-            children: [
-              for (final group in widget.groups)
-                JourneyListRow(
-                  key: ValueKey('guest-group-${group.id}'),
-                  icon: LucideIcons.users,
-                  color: context.accent.primary,
-                  soft: context.accent.primarySoft,
-                  title: group.name,
-                  subtitle: count(widget.guestCounts[group.id] ?? 0),
-                  // D80: another's group is read, not renamed or removed.
-                  onTap: widget.saving || !group.editable
-                      ? null
-                      : () => _rename(group),
-                  // RA-MO-361: the bin is its own button beside the row's.
-                  trailingIsAction: true,
-                  trailing: group.editable
-                      ? IconButton(
-                          tooltip:
-                              '${context.say('احذف', 'احذفي')} مجموعة ${group.name}',
-                          onPressed: widget.saving
-                              ? null
-                              : () => _delete(group),
-                          icon: const Icon(
-                            LucideIcons.trash2,
-                            size: AarastV3Icon.md,
-                            color: AarastV3Color.textFaint,
-                          ),
-                        )
-                      : null,
-                ),
+        JourneyList(
+          children: [
+            for (final group in widget.groups)
               JourneyListRow(
-                icon: LucideIcons.userX,
-                color: AarastV3Color.textFaint,
-                soft: AarastV3Color.line,
-                title: 'بدون مجموعة',
-                subtitle: count(widget.ungroupedCount),
+                key: ValueKey('guest-group-${group.id}'),
+                icon: LucideIcons.users,
+                color: context.accent.primary,
+                soft: context.accent.primarySoft,
+                title: group.name,
+                subtitle: count(widget.guestCounts[group.id] ?? 0),
+                // D80: another's group is read, not renamed or removed.
+                onTap: widget.saving || !group.editable
+                    ? null
+                    : () => _rename(group),
+                // RA-MO-361: the bin is its own button beside the row's.
+                trailingIsAction: true,
+                trailing: group.editable
+                    ? IconButton(
+                        tooltip:
+                            '${context.say('احذف', 'احذفي')} مجموعة ${group.name}',
+                        onPressed: widget.saving ? null : () => _delete(group),
+                        icon: const Icon(
+                          LucideIcons.trash2,
+                          size: AarastV3Icon.md,
+                          color: AarastV3Color.textFaint,
+                        ),
+                      )
+                    : null,
               ),
-            ],
-          ),
+            JourneyListRow(
+              icon: LucideIcons.userX,
+              color: AarastV3Color.textFaint,
+              soft: AarastV3Color.line,
+              title: 'بدون مجموعة',
+              subtitle: count(widget.ungroupedCount),
+            ),
+          ],
         ),
         const SizedBox(height: AarastV3Space.x3),
         Row(

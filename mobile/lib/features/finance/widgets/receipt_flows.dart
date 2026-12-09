@@ -23,31 +23,27 @@ Future<XFile?> pickReceiptImage(BuildContext context) async {
     builder: (sheetContext) => JourneySheetBody(
       title: null,
       children: [
-        JourneyBox(
-          padding: EdgeInsets.zero,
-          child: JourneyList(
-            children: [
-              JourneyListRow(
-                key: const ValueKey('receipt-source-camera'),
-                icon: LucideIcons.camera,
-                color: context.accent.primary,
-                soft: context.accent.primarySoft,
-                title: context.say('صوّر الإيصال', 'صوّري الإيصال'),
-                subtitle: 'بالكاميرا الآن',
-                onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
-              ),
-              JourneyListRow(
-                key: const ValueKey('receipt-source-gallery'),
-                icon: LucideIcons.image,
-                color: context.accent.primary,
-                soft: context.accent.primarySoft,
-                title: context.say('اختر من الصور', 'اختاري من الصور'),
-                subtitle: 'صورة محفوظة في جوالك',
-                onTap: () =>
-                    Navigator.of(sheetContext).pop(ImageSource.gallery),
-              ),
-            ],
-          ),
+        JourneyList(
+          children: [
+            JourneyListRow(
+              key: const ValueKey('receipt-source-camera'),
+              icon: LucideIcons.camera,
+              color: context.accent.primary,
+              soft: context.accent.primarySoft,
+              title: context.say('صوّر الإيصال', 'صوّري الإيصال'),
+              subtitle: 'بالكاميرا الآن',
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+            ),
+            JourneyListRow(
+              key: const ValueKey('receipt-source-gallery'),
+              icon: LucideIcons.image,
+              color: context.accent.primary,
+              soft: context.accent.primarySoft,
+              title: context.say('اختر من الصور', 'اختاري من الصور'),
+              subtitle: 'صورة محفوظة في جوالك',
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
+            ),
+          ],
         ),
       ],
     ),

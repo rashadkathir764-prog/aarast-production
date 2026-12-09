@@ -56,47 +56,44 @@ class _JourneySuggestions extends StatelessWidget {
         JourneySectionTitle(
           context.say('ما لم تتفق عليه بعد', 'ما لم تتفقي عليه بعد'),
         ),
-        JourneyBox(
-          padding: EdgeInsets.zero,
-          child: JourneyList(
-            children: [
-              for (final item in suggestions)
-                JourneyListRow(
-                  key: ValueKey('aarast-dashboard-suggestion-${item.key}'),
-                  icon: _icon(item.key),
-                  color: context.accent.primary,
-                  soft: context.accent.primarySoft,
-                  title: _title(context, item.key),
-                  subtitle: context.say(
-                    'لم تتفق مع أحد بعد',
-                    'لم تتفقي مع أحد بعد',
-                  ),
-                  // RA-MO-361: «⋯» is a button of its own beside the row's,
-                  // with its own tap: the row's one label hid it, and its
-                  // label hid the IconButton's tap.
-                  trailingIsAction: true,
-                  trailing: Semantics(
-                    container: true,
-                    button: true,
-                    label: 'خيارات ${_title(context, item.key)}',
-                    onTap: () => _answer(context, item),
-                    excludeSemantics: true,
-                    child: IconButton(
-                      key: ValueKey(
-                        'aarast-dashboard-suggestion-${item.key}-more',
-                      ),
-                      onPressed: () => _answer(context, item),
-                      icon: const Icon(
-                        LucideIcons.moreHorizontal,
-                        size: AarastV3Icon.md,
-                        color: AarastV3Color.textMuted,
-                      ),
+        JourneyList(
+          children: [
+            for (final item in suggestions)
+              JourneyListRow(
+                key: ValueKey('aarast-dashboard-suggestion-${item.key}'),
+                icon: _icon(item.key),
+                color: context.accent.primary,
+                soft: context.accent.primarySoft,
+                title: _title(context, item.key),
+                subtitle: context.say(
+                  'لم تتفق مع أحد بعد',
+                  'لم تتفقي مع أحد بعد',
+                ),
+                // RA-MO-361: «⋯» is a button of its own beside the row's,
+                // with its own tap: the row's one label hid it, and its
+                // label hid the IconButton's tap.
+                trailingIsAction: true,
+                trailing: Semantics(
+                  container: true,
+                  button: true,
+                  label: 'خيارات ${_title(context, item.key)}',
+                  onTap: () => _answer(context, item),
+                  excludeSemantics: true,
+                  child: IconButton(
+                    key: ValueKey(
+                      'aarast-dashboard-suggestion-${item.key}-more',
+                    ),
+                    onPressed: () => _answer(context, item),
+                    icon: const Icon(
+                      LucideIcons.moreHorizontal,
+                      size: AarastV3Icon.md,
+                      color: AarastV3Color.textMuted,
                     ),
                   ),
-                  onTap: () => onOpen(item),
                 ),
-            ],
-          ),
+                onTap: () => onOpen(item),
+              ),
+          ],
         ),
       ],
     );

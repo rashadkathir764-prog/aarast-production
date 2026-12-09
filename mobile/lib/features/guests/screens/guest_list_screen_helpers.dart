@@ -511,30 +511,27 @@ class _GroupsTab extends StatelessWidget {
             onPressed: onManage,
           ),
         ),
-        JourneyBox(
-          padding: EdgeInsets.zero,
-          child: JourneyList(
-            children: [
+        JourneyList(
+          children: [
+            _GroupRow(
+              key: const ValueKey('guest-group-all'),
+              name: GuestWords.of(context).allGuests,
+              guests: invited,
+              isConfirmed: isConfirmed,
+              icon: LucideIcons.users,
+              onTap: () => onOpen(_allGroups),
+            ),
+            ...groups,
+            if (ungrouped.isNotEmpty && groups.isNotEmpty)
               _GroupRow(
-                key: const ValueKey('guest-group-all'),
-                name: GuestWords.of(context).allGuests,
-                guests: invited,
+                key: const ValueKey('guest-group-none'),
+                name: guestNoGroupLabel,
+                guests: ungrouped,
                 isConfirmed: isConfirmed,
-                icon: LucideIcons.users,
-                onTap: () => onOpen(_allGroups),
+                icon: LucideIcons.userX,
+                onTap: () => onOpen(_noGroup),
               ),
-              ...groups,
-              if (ungrouped.isNotEmpty && groups.isNotEmpty)
-                _GroupRow(
-                  key: const ValueKey('guest-group-none'),
-                  name: guestNoGroupLabel,
-                  guests: ungrouped,
-                  isConfirmed: isConfirmed,
-                  icon: LucideIcons.userX,
-                  onTap: () => onOpen(_noGroup),
-                ),
-            ],
-          ),
+          ],
         ),
       ],
     );

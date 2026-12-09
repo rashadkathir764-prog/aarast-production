@@ -131,29 +131,26 @@ class _ConversationListViewState extends State<ConversationListView> {
               ),
               const SizedBox(height: AarastV3Space.x2),
             ],
-            JourneyBox(
-              padding: EdgeInsets.zero,
-              child: JourneyList(
-                children: [
-                  for (final conversation in shown)
-                    _ConversationRow(
-                      key: ValueKey('conversation-${conversation.id}'),
-                      conversation: conversation,
-                      icon:
-                          widget.iconFor?.call(
-                            conversation.latestQuoteRequest?.service?.title,
-                          ) ??
-                          LucideIcons.store,
-                      when: _whenLabel(
-                        conversation.lastMessage?.createdAt ??
-                            conversation.lastActivityAt,
-                        now,
-                      ),
-                      onTap: () =>
-                          context.push(AppRouter.conversation(conversation.id)),
+            JourneyList(
+              children: [
+                for (final conversation in shown)
+                  _ConversationRow(
+                    key: ValueKey('conversation-${conversation.id}'),
+                    conversation: conversation,
+                    icon:
+                        widget.iconFor?.call(
+                          conversation.latestQuoteRequest?.service?.title,
+                        ) ??
+                        LucideIcons.store,
+                    when: _whenLabel(
+                      conversation.lastMessage?.createdAt ??
+                          conversation.lastActivityAt,
+                      now,
                     ),
-                ],
-              ),
+                    onTap: () =>
+                        context.push(AppRouter.conversation(conversation.id)),
+                  ),
+              ],
             ),
           ],
           if (chat.canLoadMoreConversations)

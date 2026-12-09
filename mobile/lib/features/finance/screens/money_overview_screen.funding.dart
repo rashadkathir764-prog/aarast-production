@@ -319,47 +319,45 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
             action: money(sum(received)),
             actionColor: AarastV3Color.textMuted,
           ),
-          JourneyBox(
+          JourneyList(
             key: const ValueKey('money-sources-received'),
-            padding: EdgeInsets.zero,
-            child: JourneyList(
-              children: [
-                for (final source in received)
-                  JourneyListRow(
-                    key: ValueKey('money-source-${source.id}'),
-                    icon: fundingKindIcon(source.kind),
-                    color: context.accent.primary,
-                    soft: context.accent.primarySoft,
-                    title: source.sourceName,
-                    subtitle: factsLine([
-                      // Its kind, unless its name already says it.
-                      if (fundingKindChoice(
-                            source.kind,
-                            context.journeyProfile,
-                          ) !=
-                          source.sourceName.trim())
-                        fundingKindChoice(source.kind, context.journeyProfile),
-                      if (source.isLoan)
-                        context.say('تردّها', 'تردّينها')
-                      else if (source.note?.trim().isNotEmpty == true)
-                        source.note!.trim(),
-                    ]),
-                    // A figure shrinks a little, never breaks (D118).
-                    trailing: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        money(source.amount),
-                        maxLines: 1,
-                        style: JourneyType.of(
-                          JourneyType.body,
-                          weight: JourneyType.bold,
-                        ),
+
+            children: [
+              for (final source in received)
+                JourneyListRow(
+                  key: ValueKey('money-source-${source.id}'),
+                  icon: fundingKindIcon(source.kind),
+                  color: context.accent.primary,
+                  soft: context.accent.primarySoft,
+                  title: source.sourceName,
+                  subtitle: factsLine([
+                    // Its kind, unless its name already says it.
+                    if (fundingKindChoice(
+                          source.kind,
+                          context.journeyProfile,
+                        ) !=
+                        source.sourceName.trim())
+                      fundingKindChoice(source.kind, context.journeyProfile),
+                    if (source.isLoan)
+                      context.say('تردّها', 'تردّينها')
+                    else if (source.note?.trim().isNotEmpty == true)
+                      source.note!.trim(),
+                  ]),
+                  // A figure shrinks a little, never breaks (D118).
+                  trailing: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      money(source.amount),
+                      maxLines: 1,
+                      style: JourneyType.of(
+                        JourneyType.body,
+                        weight: JourneyType.bold,
                       ),
                     ),
-                    onTap: () => _openSources(source.id),
                   ),
-              ],
-            ),
+                  onTap: () => _openSources(source.id),
+                ),
+            ],
           ),
         ],
         if (pledged.isNotEmpty) ...[
@@ -368,22 +366,20 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
             action: money(sum(pledged)),
             actionColor: AarastV3Color.textMuted,
           ),
-          JourneyBox(
+          JourneyList(
             key: const ValueKey('money-sources-pledged'),
-            padding: EdgeInsets.zero,
-            child: JourneyList(
-              children: [
-                for (final source in pledged)
-                  _PledgeRow(
-                    key: ValueKey('money-source-${source.id}'),
-                    source: source,
-                    amount: money(source.amount),
-                    currency: currency,
-                    onOpen: () => _openSources(source.id),
-                    onArrived: () => _arrived(source),
-                  ),
-              ],
-            ),
+
+            children: [
+              for (final source in pledged)
+                _PledgeRow(
+                  key: ValueKey('money-source-${source.id}'),
+                  source: source,
+                  amount: money(source.amount),
+                  currency: currency,
+                  onOpen: () => _openSources(source.id),
+                  onArrived: () => _arrived(source),
+                ),
+            ],
           ),
         ],
         ..._family(context, family, currency),
@@ -481,15 +477,13 @@ class _MoneyFundingTabState extends State<_MoneyFundingTab> {
     final profile = context.journeyProfile;
     return [
       const JourneySectionTitle('مساهمات الأهل'),
-      JourneyBox(
+      JourneyList(
         key: const ValueKey('money-family'),
-        padding: EdgeInsets.zero,
-        child: JourneyList(
-          children: [
-            for (final (index, person) in family.indexed)
-              _personRow(context, index, person, money, profile),
-          ],
-        ),
+
+        children: [
+          for (final (index, person) in family.indexed)
+            _personRow(context, index, person, money, profile),
+        ],
       ),
       Padding(
         padding: const EdgeInsets.only(top: AarastV3Space.x2),

@@ -264,25 +264,19 @@ class _BudgetCategoryDetailsScreenState
                   ? () => _addCost(category)
                   : null,
             ),
-            JourneyBox(
-              padding: EdgeInsets.zero,
-              child: JourneyList(
-                children: [
-                  for (final cost in costs)
-                    _AgreementRow(
-                      key: ValueKey('category-cost-${cost.id}'),
-                      cost: cost,
-                      summary: summary,
-                      money: money,
-                      onTap: () => context.push(
-                        AppRouter.moneyCostDetails(
-                          widget.weddingPlanId,
-                          cost.id,
-                        ),
-                      ),
+            JourneyList(
+              children: [
+                for (final cost in costs)
+                  _AgreementRow(
+                    key: ValueKey('category-cost-${cost.id}'),
+                    cost: cost,
+                    summary: summary,
+                    money: money,
+                    onTap: () => context.push(
+                      AppRouter.moneyCostDetails(widget.weddingPlanId, cost.id),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ],
           if (dues.isNotEmpty) ...[
@@ -293,20 +287,18 @@ class _BudgetCategoryDetailsScreenState
               ),
               actionColor: AarastV3Color.textMuted,
             ),
-            JourneyBox(
+            JourneyList(
               key: const ValueKey('item-dues'),
-              padding: EdgeInsets.zero,
-              child: JourneyList(
-                children: [
-                  for (final line in dues)
-                    _DueRow(
-                      key: ValueKey('item-due-${line.id}'),
-                      line: line,
-                      money: money,
-                      onTap: () => _openDue(line, canManage),
-                    ),
-                ],
-              ),
+
+              children: [
+                for (final line in dues)
+                  _DueRow(
+                    key: ValueKey('item-due-${line.id}'),
+                    line: line,
+                    money: money,
+                    onTap: () => _openDue(line, canManage),
+                  ),
+              ],
             ),
           ],
           if (payments.isNotEmpty) ...[
@@ -322,26 +314,24 @@ class _BudgetCategoryDetailsScreenState
               action: money(item?.paid ?? category.paid),
               actionColor: AarastV3Color.textMuted,
             ),
-            JourneyBox(
+            JourneyList(
               key: const ValueKey('item-payments'),
-              padding: EdgeInsets.zero,
-              child: JourneyList(
-                children: [
-                  for (final payment in payments)
-                    _PaidRow(
-                      key: ValueKey('item-payment-${payment.id}'),
-                      payment: payment,
-                      money: money,
-                      onTap: () => context.push(
-                        AppRouter.moneyPaymentDetails(
-                          widget.weddingPlanId,
-                          payment.id,
-                          costId: payment.costId,
-                        ),
+
+              children: [
+                for (final payment in payments)
+                  _PaidRow(
+                    key: ValueKey('item-payment-${payment.id}'),
+                    payment: payment,
+                    money: money,
+                    onTap: () => context.push(
+                      AppRouter.moneyPaymentDetails(
+                        widget.weddingPlanId,
+                        payment.id,
+                        costId: payment.costId,
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ],
         ],

@@ -417,42 +417,39 @@ class _PendingChangesSheet extends StatelessWidget {
                 style: JourneyType.of(JourneyType.body),
               )
             else if (changes.isNotEmpty)
-              JourneyBox(
-                padding: EdgeInsets.zero,
-                child: JourneyList(
-                  children: [
-                    for (final change in changes)
-                      _PendingChangeRow(
-                        change: change,
-                        now: now,
-                        // D86: a refused change is the person's to drop,
-                        // and dropping it cannot be undone: asked first.
-                        onDiscard: change.blocked
-                            ? () async {
-                                final sure = await _confirmDiscard(
-                                  context,
-                                  change.title,
-                                );
-                                if (!sure) return;
-                                await service.discardBlockedChange(change.id);
-                                if (context.mounted) {
-                                  Navigator.of(context).pop();
-                                }
+              JourneyList(
+                children: [
+                  for (final change in changes)
+                    _PendingChangeRow(
+                      change: change,
+                      now: now,
+                      // D86: a refused change is the person's to drop,
+                      // and dropping it cannot be undone: asked first.
+                      onDiscard: change.blocked
+                          ? () async {
+                              final sure = await _confirmDiscard(
+                                context,
+                                change.title,
+                              );
+                              if (!sure) return;
+                              await service.discardBlockedChange(change.id);
+                              if (context.mounted) {
+                                Navigator.of(context).pop();
                               }
-                            : null,
-                        // D127 (Q-70): where it has a screen, the thing
-                        // itself opens, to be fixed and sent again.
-                        onOpen: switch (screens[change.id]) {
-                          final screen? when change.blocked => () {
-                            final router = GoRouter.of(context);
-                            Navigator.of(context).pop();
-                            router.push(screen);
-                          },
-                          _ => null,
+                            }
+                          : null,
+                      // D127 (Q-70): where it has a screen, the thing
+                      // itself opens, to be fixed and sent again.
+                      onOpen: switch (screens[change.id]) {
+                        final screen? when change.blocked => () {
+                          final router = GoRouter.of(context);
+                          Navigator.of(context).pop();
+                          router.push(screen);
                         },
-                      ),
-                  ],
-                ),
+                        _ => null,
+                      },
+                    ),
+                ],
               ),
           ],
         );

@@ -317,20 +317,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ...staleNotice,
         for (final group in groups) ...[
           JourneySectionTitle(group.$1),
-          JourneyBox(
-            padding: EdgeInsets.zero,
-            child: JourneyList(
-              children: [
-                for (final notification in group.$2)
-                  _NotificationRow(
-                    notification: notification,
-                    now: now,
-                    planName: _planNameOf(notification),
-                    onTap: () => _openNotification(provider, notification),
-                    onArchive: () => _archive(provider, notification),
-                  ),
-              ],
-            ),
+          JourneyList(
+            children: [
+              for (final notification in group.$2)
+                _NotificationRow(
+                  notification: notification,
+                  now: now,
+                  planName: _planNameOf(notification),
+                  onTap: () => _openNotification(provider, notification),
+                  onArchive: () => _archive(provider, notification),
+                ),
+            ],
           ),
           const SizedBox(height: AarastV3Space.x3),
         ],

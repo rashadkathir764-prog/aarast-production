@@ -323,29 +323,26 @@ class _JourneyAfterwards extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const JourneySectionTitle('بعدها'),
-        JourneyBox(
-          padding: EdgeInsets.zero,
-          child: JourneyList(
-            children: [
-              for (final item in items)
-                JourneyListRow(
-                  icon: _iconForItem(item.type),
-                  color: context.accent.primary,
-                  soft: context.accent.primarySoft,
-                  title: item.title,
-                  subtitle: item.subtitle,
-                  subtitleColor: _dashboardItemOverdue(item, now: now)
-                      ? AarastV3Color.danger
-                      : AarastV3Color.textMuted,
-                  trailing: const Icon(
-                    LucideIcons.chevronLeft,
-                    size: AarastV3Icon.md,
-                    color: AarastV3Color.textFaint,
-                  ),
-                  onTap: () => onOpen(item),
+        JourneyList(
+          children: [
+            for (final item in items)
+              JourneyListRow(
+                icon: _iconForItem(item.type),
+                color: context.accent.primary,
+                soft: context.accent.primarySoft,
+                title: item.title,
+                subtitle: item.subtitle,
+                subtitleColor: _dashboardItemOverdue(item, now: now)
+                    ? AarastV3Color.danger
+                    : AarastV3Color.textMuted,
+                trailing: const Icon(
+                  LucideIcons.chevronLeft,
+                  size: AarastV3Icon.md,
+                  color: AarastV3Color.textFaint,
                 ),
-            ],
-          ),
+                onTap: () => onOpen(item),
+              ),
+          ],
         ),
       ],
     );

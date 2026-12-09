@@ -57,52 +57,48 @@ class _TaskLinkSheet extends StatelessWidget {
       title: 'أين تنتهي المهمة؟',
       subtitle: 'تنتهي وحدها حين يُحجز البند أو تُسجَّل الدفعة',
       children: [
-        JourneyBox(
-          padding: EdgeInsets.zero,
-          child: JourneyList(
-            children: [
-              if (linked)
-                JourneyListRow(
-                  key: const ValueKey('task-link-none'),
-                  icon: LucideIcons.unlink,
-                  color: AarastV3Color.textMuted,
-                  soft: AarastV3Color.line,
-                  title: 'بدون ربط',
-                  subtitle: 'تبقى المهمة وحدها',
-                  onTap: () =>
-                      choose((budgetCategoryId: null, scheduleId: null)),
-                ),
-              for (final item in items)
-                JourneyListRow(
-                  key: ValueKey('task-link-item-${item.categoryId}'),
-                  icon: LucideIcons.tags,
-                  color: context.accent.primary,
-                  soft: context.accent.primarySoft,
-                  title: item.name,
-                  subtitle: 'بند',
-                  onTap: () => choose((
-                    budgetCategoryId: item.categoryId,
-                    scheduleId: null,
-                  )),
-                ),
-              for (final payment in payments)
-                JourneyListRow(
-                  key: ValueKey('task-link-schedule-${payment.id}'),
-                  icon: LucideIcons.calendarClock,
-                  color: AarastV3Color.cobalt,
-                  soft: AarastV3Color.cobaltSoft,
-                  title: factsLine([
-                    payment.note?.trim().isNotEmpty == true
-                        ? payment.note!.trim()
-                        : payment.costTitle ?? 'دفعة',
-                    formatArabicDayMonth(payment.dueDate),
-                  ]),
-                  subtitle: 'دفعة',
-                  onTap: () =>
-                      choose((budgetCategoryId: null, scheduleId: payment.id)),
-                ),
-            ],
-          ),
+        JourneyList(
+          children: [
+            if (linked)
+              JourneyListRow(
+                key: const ValueKey('task-link-none'),
+                icon: LucideIcons.unlink,
+                color: AarastV3Color.textMuted,
+                soft: AarastV3Color.line,
+                title: 'بدون ربط',
+                subtitle: 'تبقى المهمة وحدها',
+                onTap: () => choose((budgetCategoryId: null, scheduleId: null)),
+              ),
+            for (final item in items)
+              JourneyListRow(
+                key: ValueKey('task-link-item-${item.categoryId}'),
+                icon: LucideIcons.tags,
+                color: context.accent.primary,
+                soft: context.accent.primarySoft,
+                title: item.name,
+                subtitle: 'بند',
+                onTap: () => choose((
+                  budgetCategoryId: item.categoryId,
+                  scheduleId: null,
+                )),
+              ),
+            for (final payment in payments)
+              JourneyListRow(
+                key: ValueKey('task-link-schedule-${payment.id}'),
+                icon: LucideIcons.calendarClock,
+                color: AarastV3Color.cobalt,
+                soft: AarastV3Color.cobaltSoft,
+                title: factsLine([
+                  payment.note?.trim().isNotEmpty == true
+                      ? payment.note!.trim()
+                      : payment.costTitle ?? 'دفعة',
+                  formatArabicDayMonth(payment.dueDate),
+                ]),
+                subtitle: 'دفعة',
+                onTap: () =>
+                    choose((budgetCategoryId: null, scheduleId: payment.id)),
+              ),
+          ],
         ),
       ],
     );

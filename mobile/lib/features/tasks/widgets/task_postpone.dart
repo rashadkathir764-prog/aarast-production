@@ -57,39 +57,33 @@ class TaskPostponeSheet extends StatelessWidget {
     return JourneySheetBody(
       title: context.say('إلى متى تؤجلها؟', 'إلى متى تؤجلينها؟'),
       children: [
-        JourneyBox(
-          padding: EdgeInsets.zero,
-          child: JourneyList(
-            children: [
-              for (final (label, date) in options)
-                JourneyListRow(
-                  key: ValueKey('task-postpone-$label'),
-                  icon: LucideIcons.calendarClock,
-                  color: context.accent.primary,
-                  soft: context.accent.primarySoft,
-                  title: label,
-                  subtitle: formatArabicWeekdayDayMonth(date),
-                  onTap: () => Navigator.pop(context, date),
-                ),
+        JourneyList(
+          children: [
+            for (final (label, date) in options)
               JourneyListRow(
-                key: const ValueKey('task-postpone-pick'),
-                icon: LucideIcons.calendarDays,
+                key: ValueKey('task-postpone-$label'),
+                icon: LucideIcons.calendarClock,
                 color: context.accent.primary,
                 soft: context.accent.primarySoft,
-                title: context.say('اختر يومًا', 'اختاري يومًا'),
-                subtitle: 'من التقويم',
-                onTap: () async {
-                  final date = await pickTaskDate(
-                    context,
-                    initial: task.dueDate,
-                  );
-                  if (date != null && context.mounted) {
-                    Navigator.pop(context, date);
-                  }
-                },
+                title: label,
+                subtitle: formatArabicWeekdayDayMonth(date),
+                onTap: () => Navigator.pop(context, date),
               ),
-            ],
-          ),
+            JourneyListRow(
+              key: const ValueKey('task-postpone-pick'),
+              icon: LucideIcons.calendarDays,
+              color: context.accent.primary,
+              soft: context.accent.primarySoft,
+              title: context.say('اختر يومًا', 'اختاري يومًا'),
+              subtitle: 'من التقويم',
+              onTap: () async {
+                final date = await pickTaskDate(context, initial: task.dueDate);
+                if (date != null && context.mounted) {
+                  Navigator.pop(context, date);
+                }
+              },
+            ),
+          ],
         ),
       ],
     );

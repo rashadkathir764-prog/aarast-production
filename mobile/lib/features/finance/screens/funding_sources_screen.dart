@@ -160,52 +160,49 @@ class _FundingSourcesScreenState extends State<FundingSourcesScreen> {
         onRetry: _load,
       );
     } else {
-      list = JourneyBox(
-        padding: EdgeInsets.zero,
-        child: JourneyList(
-          children: [
-            for (final source in sources)
-              JourneyListRow(
-                key: ValueKey('funding-row-${source.id}'),
-                icon: fundingKindIcon(source.kind),
-                color: source.isPledged
-                    ? AarastV3Color.lilac
-                    : context.accent.primary,
-                soft: source.isPledged
-                    ? AarastV3Color.lilacSoft
-                    : context.accent.primarySoft,
-                title: source.sourceName,
-                subtitle: source.isLoan
-                    ? 'سُلفة، المتبقي ${_plain(source.loanLeft)}'
-                    : FundingKind.label(source.kind, context.journeyProfile),
-                // A loan's «المتبقي» is a figure: never cut by «…». It wraps
-                // at its spaces beside a long name at 320 and text 1.3.
-                subtitleMaxLines: 3,
-                trailing: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    // A figure shrinks a little, never breaks («ر» over
-                    // «ي» at 320 and text 1.3, D118).
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        _plain(source.amount),
-                        maxLines: 1,
-                        style: JourneyType.of(
-                          JourneyType.body,
-                          weight: JourneyType.bold,
-                        ),
+      list = JourneyList(
+        children: [
+          for (final source in sources)
+            JourneyListRow(
+              key: ValueKey('funding-row-${source.id}'),
+              icon: fundingKindIcon(source.kind),
+              color: source.isPledged
+                  ? AarastV3Color.lilac
+                  : context.accent.primary,
+              soft: source.isPledged
+                  ? AarastV3Color.lilacSoft
+                  : context.accent.primarySoft,
+              title: source.sourceName,
+              subtitle: source.isLoan
+                  ? 'سُلفة، المتبقي ${_plain(source.loanLeft)}'
+                  : FundingKind.label(source.kind, context.journeyProfile),
+              // A loan's «المتبقي» is a figure: never cut by «…». It wraps
+              // at its spaces beside a long name at 320 and text 1.3.
+              subtitleMaxLines: 3,
+              trailing: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  // A figure shrinks a little, never breaks («ر» over
+                  // «ي» at 320 and text 1.3, D118).
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _plain(source.amount),
+                      maxLines: 1,
+                      style: JourneyType.of(
+                        JourneyType.body,
+                        weight: JourneyType.bold,
                       ),
                     ),
-                    const SizedBox(height: AarastV3Space.x1),
-                    fundingStateTag(source),
-                  ],
-                ),
-                onTap: readsOnly ? null : () => _openSource(source),
+                  ),
+                  const SizedBox(height: AarastV3Space.x1),
+                  fundingStateTag(source),
+                ],
               ),
-          ],
-        ),
+              onTap: readsOnly ? null : () => _openSource(source),
+            ),
+        ],
       );
     }
 

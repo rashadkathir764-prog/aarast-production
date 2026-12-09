@@ -464,7 +464,9 @@ class _GuestFormSheetState extends State<GuestFormSheet> {
               if (widget.onAddEvent case final addEvent?)
                 JourneyChip(
                   key: const ValueKey('guest-form-add-event'),
-                  label: '+ مناسبة',
+                  // UX-006: the plus is the chip's icon, as «جديدة» beside it.
+                  label: 'مناسبة',
+                  icon: LucideIcons.plus,
                   selected: false,
                   onTap: () async {
                     final event = await addEvent();
@@ -550,40 +552,46 @@ class _GuestFormSheetState extends State<GuestFormSheet> {
           ),
           const SizedBox(height: AarastV3Space.x3),
         ],
-        Row(
-          children: [
-            Expanded(
-              child: JourneyButton(
-                key: const ValueKey('guest-form-save'),
-                // Critique ض8, ع1: «حفظ + الاسم»; one word for an edit.
-                label: _editing
-                    ? 'حفظ التعديلات'
-                    : context.planWord('حفظ الضيف', 'حفظ الضيفة'),
-                background: context.accent.primary,
-                expand: true,
-                large: true,
-                onPressed: _submit,
-              ),
-            ),
-            if (!_editing) ...[
-              const SizedBox(width: AarastV3Space.x2),
-              // The two share the row evenly: the second took its whole
-              // width first and broke «حفظ الضيف» onto two lines.
+        // UX-006: when one label takes two lines (320, text 1.3) the two
+        // buttons keep one height, as a pair.
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Expanded(
                 child: JourneyButton(
-                  key: const ValueKey('guest-form-save-next'),
-                  label:
-                      'حفظ و${context.say('أضف', 'أضيفي')} '
-                      '${context.planWord('التالي', 'التالية')}',
-                  background: context.accent.primarySoft,
-                  foreground: context.accent.primary,
-                  large: true,
+                  key: const ValueKey('guest-form-save'),
+                  // Critique ض8, ع1: «حفظ + الاسم»; one word for an edit.
+                  label: _editing
+                      ? 'حفظ التعديلات'
+                      : context.planWord('حفظ الضيف', 'حفظ الضيفة'),
+                  background: context.accent.primary,
                   expand: true,
-                  onPressed: () => _submit(addAnother: true),
+                  large: true,
+                  onPressed: _submit,
                 ),
               ),
+              if (!_editing) ...[
+                const SizedBox(width: AarastV3Space.x2),
+                // The two share the row evenly: the second took its whole
+                // width first and broke «حفظ الضيف» onto two lines.
+                Expanded(
+                  child: JourneyButton(
+                    key: const ValueKey('guest-form-save-next'),
+                    // UX-006: one form with its neighbour («حفظ الضيف»), not
+                    // a noun joined to an order («حفظ وأضف»).
+                    label:
+                        'حفظ وإضافة ${context.planWord('التالي', 'التالية')}',
+                    background: context.accent.primarySoft,
+                    foreground: context.accent.primary,
+                    large: true,
+                    expand: true,
+                    onPressed: () => _submit(addAnother: true),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ],
     );
@@ -631,7 +639,7 @@ class GuestFormResult {
   /// D83: the plan's events beyond the wedding the guest is invited to.
   final List<String> eventIds;
 
-  /// «حفظ وأضف التالي»: open the form again once this one is saved.
+  /// «حفظ وإضافة التالي»: open the form again once this one is saved.
   final bool addAnother;
 }
 

@@ -36,6 +36,53 @@ void main() {
     expect(result!.addAnother, isFalse);
   });
 
+  // UX-006: at 320 and text 1.3 «حفظ وإضافة التالي» takes two lines; the
+  // two buttons keep one height, and the add-event chip carries its plus as
+  // an icon, as «جديدة».
+  testWidgets('the two save buttons keep one height at 320 and 1.3', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 1400);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      Provider<AarastFormDraftStore?>.value(
+        value: null,
+        child: MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(1.3)),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: child!,
+            ),
+          ),
+          home: JourneyProfileScope(
+            profile: JourneyProfile.groom,
+            child: const Scaffold(
+              body: SingleChildScrollView(
+                child: GuestFormSheet(
+                  existingGuests: [],
+                  groups: [],
+                  blockDuplicatePhone: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final save = tester.getSize(find.byKey(const ValueKey('guest-form-save')));
+    final next = tester.getSize(
+      find.byKey(const ValueKey('guest-form-save-next')),
+    );
+    expect(save.height, next.height);
+    expect(find.text('حفظ وإضافة التالي'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   // Critique ط4 (2026-11-18): a save that failed was a passing message after
   // the sheet had closed. The sheet says why by its button, and stays.
   testWidgets('a failed save says why by the save button', (tester) async {

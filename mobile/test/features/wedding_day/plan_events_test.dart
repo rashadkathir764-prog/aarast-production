@@ -313,7 +313,7 @@ void main() {
 
     expect(find.text('مناسبات عرسك'), findsOneWidget);
     expect(
-      find.text('ما كان في آخر أسبوع قبل العرس يظهر في برنامجه'),
+      find.text('مناسبات الأسبوع الأخير تظهر في برنامج أسبوع العرس'),
       findsOneWidget,
     );
     expect(find.text('السمرة'), findsOneWidget);

@@ -83,7 +83,7 @@ class _PlanEventsScreenState extends State<PlanEventsScreen> {
             title: 'مناسبات عرسك',
             // RA-MO-209: only the last week's events make its program; an
             // earlier one (a ملكة a month before) is kept here alone.
-            subtitle: 'ما كان في آخر أسبوع قبل العرس يظهر في برنامجه',
+            subtitle: 'مناسبات الأسبوع الأخير تظهر في برنامج أسبوع العرس',
             onBack: () => context.popOrGo(
               AppRouter.weddingPlanDashboard(widget.weddingPlanId),
             ),

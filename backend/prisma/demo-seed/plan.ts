@@ -391,6 +391,7 @@ function permissionFlags(member: MemberSpec) {
     canManageProviders: member.canManageProviders,
     canInviteMembers: member.canInviteMembers,
     canManageMoney: member.canManageMoney,
+    gender: member.gender ?? null,
   };
 }
 

@@ -168,7 +168,7 @@ class MahrFields extends StatelessWidget {
           JourneyTextField(
             key: const ValueKey('mahr-deferred'),
             label: text.mahrDeferredLabel,
-            helper: text.mahrDeferredHelper,
+            helper: text.mahrDeferredHelper(context.gender),
             // A fixed explanation, muted like the others: in the plan's bold
             // burgundy it read as an error under an empty field (2026-12-06).
             helperColor: AarastV3Color.textMuted,

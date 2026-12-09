@@ -257,11 +257,18 @@ class _PayerPaymentsScreenState extends State<PayerPaymentsScreen> {
                                 owner: owner,
                               ),
                           ]),
-                          trailing: Text(
-                            amount(payment.amount),
-                            style: JourneyType.of(
-                              JourneyType.lead,
-                              weight: JourneyType.bold,
+                          // D118: a figure at a row's end is fitted whole,
+                          // never broken («2,000,000 ر.» then «ي» at 320).
+                          trailing: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Text(
+                              amount(payment.amount),
+                              maxLines: 1,
+                              style: JourneyType.of(
+                                JourneyType.lead,
+                                weight: JourneyType.bold,
+                              ),
                             ),
                           ),
                         ),

@@ -7,6 +7,7 @@ import {
   FundingSourceKind,
   FundingSourceStatus,
   GuestSide,
+  ParticipantGender,
   SharedMemberRole,
   WeddingPersona,
   WeddingTaskPriority,
@@ -114,6 +115,8 @@ export interface MemberSpec {
   canManageProviders: boolean;
   canInviteMembers: boolean;
   canManageMoney: boolean;
+  /** How the plan speaks of them, as the owner sets it («نورة أضافت»). */
+  gender?: ParticipantGender;
 }
 
 export interface PlanSpec {
@@ -596,12 +599,12 @@ export const BRIDE_PLAN: PlanSpec = {
   ],
   members: [
     {
-      account: 'helperNora', role: SharedMemberRole.HELPER,
+      account: 'helperNora', role: SharedMemberRole.HELPER, gender: ParticipantGender.FEMALE,
       canViewMoney: false, canEditPlan: false, canManageTasks: true, canManageGuests: true,
       canManageProviders: true, canInviteMembers: false, canManageMoney: false,
     },
     {
-      account: 'viewerMother', role: SharedMemberRole.VIEWER,
+      account: 'viewerMother', role: SharedMemberRole.VIEWER, gender: ParticipantGender.FEMALE,
       canViewMoney: false, canEditPlan: false, canManageTasks: false, canManageGuests: false,
       canManageProviders: false, canInviteMembers: false, canManageMoney: false,
     },

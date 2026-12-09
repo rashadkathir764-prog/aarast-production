@@ -550,40 +550,72 @@ class _GuestFormSheetState extends State<GuestFormSheet> {
           ),
           const SizedBox(height: AarastV3Space.x3),
         ],
-        Row(
-          children: [
-            Expanded(
-              child: JourneyButton(
-                key: const ValueKey('guest-form-save'),
-                // Critique ض8, ع1: «حفظ + الاسم»; one word for an edit.
-                label: _editing
-                    ? 'حفظ التعديلات'
-                    : context.planWord('حفظ الضيف', 'حفظ الضيفة'),
-                background: context.accent.primary,
-                expand: true,
-                large: true,
-                onPressed: _submit,
-              ),
-            ),
-            if (!_editing) ...[
-              const SizedBox(width: AarastV3Space.x2),
-              // The two share the row evenly: the second took its whole
-              // width first and broke «حفظ الضيف» onto two lines.
-              Expanded(
-                child: JourneyButton(
-                  key: const ValueKey('guest-form-save-next'),
-                  label:
-                      'حفظ و${context.say('أضف', 'أضيفي')} '
-                      '${context.planWord('التالي', 'التالية')}',
-                  background: context.accent.primarySoft,
-                  foreground: context.accent.primary,
-                  large: true,
-                  expand: true,
-                  onPressed: () => _submit(addAnother: true),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final save = JourneyButton(
+              key: const ValueKey('guest-form-save'),
+              // Critique ض8, ع1: «حفظ + الاسم»; one word for an edit.
+              label: _editing
+                  ? 'حفظ التعديلات'
+                  : context.planWord('حفظ الضيف', 'حفظ الضيفة'),
+              background: context.accent.primary,
+              expand: true,
+              large: true,
+              onPressed: _submit,
+            );
+            if (_editing) return save;
+            final nextLabel =
+                'حفظ و${context.say('أضف', 'أضيفي')} '
+                '${context.planWord('التالي', 'التالية')}';
+            final next = JourneyButton(
+              key: const ValueKey('guest-form-save-next'),
+              label: nextLabel,
+              background: context.accent.primarySoft,
+              foreground: context.accent.primary,
+              large: true,
+              expand: true,
+              onPressed: () => _submit(addAnother: true),
+            );
+            // The two share the row evenly (the second took its whole width
+            // first and broke «حفظ الضيف»), unless the second's words do not
+            // fit half the row in two lines: at 320 with text 1.3 it read
+            // «حفظ وأضيفي التا…» (route sweep 2026-12-09); then it goes
+            // under the first, whole.
+            final half =
+                (constraints.maxWidth - AarastV3Space.x2) / 2 -
+                2 * AarastV3Space.x4;
+            final painter = TextPainter(
+              text: TextSpan(
+                text: nextLabel,
+                style: JourneyType.of(
+                  JourneyType.lead,
+                  weight: JourneyType.bold,
+                  height: AarastV3Line.tight,
                 ),
               ),
-            ],
-          ],
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 2,
+            )..layout(maxWidth: half);
+            final fits = !painter.didExceedMaxLines;
+            painter.dispose();
+            if (!fits) {
+              return Column(
+                children: [
+                  save,
+                  const SizedBox(height: AarastV3Space.x2),
+                  next,
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: save),
+                const SizedBox(width: AarastV3Space.x2),
+                Expanded(child: next),
+              ],
+            );
+          },
         ),
       ],
     );

@@ -310,8 +310,11 @@
   "@quickAddSourceHint": {"description": "Under the «+» sheet's money-in row."},
   "mahrDeferredLabel": "منه مؤخّر",
   "@mahrDeferredLabel": {"description": "a06 (B5, D171): the field of the mahr's deferred part."},
-  "mahrDeferredHelper": "ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.",
-  "@mahrDeferredHelper": {"description": "Under the deferred part's field: what it is, and that it may stay empty."},
+  "mahrDeferredHelper": "{gender, select, female{ما يُسلَّم بعد العرس. اتركيه فارغًا إن لم يكن.} other{ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.}}",
+  "@mahrDeferredHelper": {
+    "description": "Under the deferred part's field: what it is, and that it may stay empty, in the reader's form (the bride read «اتركه», route sweep 2026-12-09).",
+    "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
+  },
   "mahrDeferredDueLabel": "موعد المؤخّر",
   "@mahrDeferredDueLabel": {"description": "The deferred part's optional day."},
   "mahrDeferredNoDay": "{gender, select, female{بلا موعد، أو اختاري اليوم} other{بلا موعد، أو اختر اليوم}}",

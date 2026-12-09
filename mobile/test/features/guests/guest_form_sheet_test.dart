@@ -295,6 +295,67 @@ void main() {
 
     expect(await store.read(scope), isNull);
   });
+  // Route sweep 2026-12-09: at 320 with text 1.3 the bride's second save
+  // read «حفظ وأضيفي التا…». It goes under the first, whole; where its
+  // words fit half the row, the two still share it.
+  Future<(Rect, Rect)> saves(
+    WidgetTester tester,
+    double width,
+    double scale,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = Size(width, 1600);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      Provider<AarastFormDraftStore?>.value(
+        value: null,
+        child: MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: child!,
+            ),
+          ),
+          home: JourneyProfileScope(
+            profile: JourneyProfile.bride,
+            child: const Scaffold(
+              body: SingleChildScrollView(
+                child: GuestFormSheet(
+                  existingGuests: [],
+                  groups: [],
+                  blockDuplicatePhone: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return (
+      tester.getRect(find.byKey(const ValueKey('guest-form-save'))),
+      tester.getRect(find.byKey(const ValueKey('guest-form-save-next'))),
+    );
+  }
+
+  testWidgets('the second save goes under the first when it does not fit', (
+    tester,
+  ) async {
+    final (save, next) = await saves(tester, 320, 1.3);
+    expect(next.top, greaterThanOrEqualTo(save.bottom));
+    expect(find.text('حفظ وأضيفي التالية'), findsOneWidget);
+  });
+
+  // Wide enough for the test font, whose every letter is a full square.
+  testWidgets('when the words fit, the two saves share the row', (
+    tester,
+  ) async {
+    final (save, next) = await saves(tester, 900, 1.0);
+    expect(next.top, save.top);
+  });
 }
 
 class _Vault implements SensitiveValueVault {

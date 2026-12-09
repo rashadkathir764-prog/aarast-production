@@ -369,9 +369,15 @@
   "@mahrDeferredDueLabel": {
     "description": "The deferred part's optional day."
   },
-  "mahrDeferredHelper": "ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.",
+  "mahrDeferredHelper": "{gender, select, female{ما يُسلَّم بعد العرس. اتركيه فارغًا إن لم يكن.} other{ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.}}",
   "@mahrDeferredHelper": {
-    "description": "Under the deferred part's field: what it is, and that it may stay empty."
+    "description": "Under the deferred part's field: what it is, and that it may stay empty, in the reader's form (the bride read «اتركه», route sweep 2026-12-09).",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
   },
   "mahrDeferredLabel": "منه مؤخّر",
   "@mahrDeferredLabel": {

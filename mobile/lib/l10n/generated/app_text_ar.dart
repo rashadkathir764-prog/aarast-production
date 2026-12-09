@@ -373,8 +373,13 @@ class AppTextAr extends AppText {
   String get mahrDeferredDueLabel => 'موعد المؤخّر';
 
   @override
-  String get mahrDeferredHelper =>
-      'ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.';
+  String mahrDeferredHelper(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'ما يُسلَّم بعد العرس. اتركيه فارغًا إن لم يكن.',
+      'other': 'ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get mahrDeferredLabel => 'منه مؤخّر';

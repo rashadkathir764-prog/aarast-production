@@ -387,11 +387,11 @@ abstract class AppText {
   /// **'موعد المؤخّر'**
   String get mahrDeferredDueLabel;
 
-  /// Under the deferred part's field: what it is, and that it may stay empty.
+  /// Under the deferred part's field: what it is, and that it may stay empty, in the reader's form (the bride read «اتركه», route sweep 2026-12-09).
   ///
   /// In ar, this message translates to:
-  /// **'ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.'**
-  String get mahrDeferredHelper;
+  /// **'{gender, select, female{ما يُسلَّم بعد العرس. اتركيه فارغًا إن لم يكن.} other{ما يُسلَّم بعد العرس. اتركه فارغًا إن لم يكن.}}'**
+  String mahrDeferredHelper(String gender);
 
   /// a06 (B5, D171): the field of the mahr's deferred part.
   ///

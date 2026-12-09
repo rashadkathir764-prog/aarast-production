@@ -494,8 +494,9 @@ class _ItemMarketRow extends StatelessWidget {
         subtitle: started
             ? context.say('افتح الطلبات والعروض', 'افتحي الطلبات والعروض')
             : context.say(
-                'اطلب عروض أسعار لـ$itemName وقارن',
-                'اطلبي عروض أسعار لـ$itemName وقارني',
+                // «للبخور», not «لالبخور» (route sweep 2026-12-09).
+                'اطلب عروض أسعار ${arabicFor(itemName)} وقارن',
+                'اطلبي عروض أسعار ${arabicFor(itemName)} وقارني',
               ),
         subtitleMaxLines: 2,
         trailing: const Icon(

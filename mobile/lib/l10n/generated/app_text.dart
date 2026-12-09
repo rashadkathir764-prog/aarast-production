@@ -2766,12 +2766,6 @@ abstract class AppText {
   /// **'نخبرك بكل جديد'**
   String get pushPermissionProviderTitle;
 
-  /// An hour of the day in Sana'a, said as people say it: «9 مساءً». other is midnight.
-  ///
-  /// In ar, this message translates to:
-  /// **'{period, select, morning{{hour} صباحًا} noon{{hour} ظهرًا} evening{{hour} مساءً} other{منتصف الليل}}'**
-  String clockHour(String period, int hour);
-
   /// Faint line under the switches: the notices no switch governs, from the server's preferenceCoverage.always.
   ///
   /// In ar, this message translates to:

@@ -2935,20 +2935,6 @@
   "@pushPermissionProviderTitle": {
     "description": "Title of the permission sheet for a provider, after his application or claim is sent. Providers are addressed neutrally (D70)."
   },
-  "clockHour": "{period, select, morning{{hour} صباحًا} noon{{hour} ظهرًا} evening{{hour} مساءً} other{منتصف الليل}}",
-  "@clockHour": {
-    "description": "An hour of the day in Sana'a, said as people say it: «9 مساءً». other is midnight.",
-    "placeholders": {
-      "period": {
-        "type": "String",
-        "description": "morning (1-11), noon (12-16), evening (17-23) or midnight (0)."
-      },
-      "hour": {
-        "type": "int",
-        "description": "The hour on a 12-hour clock."
-      }
-    }
-  },
   "coverageAlways": "تصلك دائمًا: {parts}.",
   "@coverageAlways": {
     "description": "Faint line under the switches: the notices no switch governs, from the server's preferenceCoverage.always.",
@@ -3113,11 +3099,11 @@
     "placeholders": {
       "start": {
         "type": "String",
-        "description": "clockHour of the start."
+        "description": "The start hour, said by arabicClock: «9 مساءً»."
       },
       "end": {
         "type": "String",
-        "description": "clockHour of the end."
+        "description": "The end hour, said by arabicClock: «9 صباحًا»."
       }
     }
   },
@@ -3127,11 +3113,11 @@
     "placeholders": {
       "start": {
         "type": "String",
-        "description": "clockHour of the start."
+        "description": "The start hour, said by arabicClock: «9 مساءً»."
       },
       "end": {
         "type": "String",
-        "description": "clockHour of the end."
+        "description": "The end hour, said by arabicClock: «9 صباحًا»."
       }
     }
   },

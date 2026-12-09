@@ -88,7 +88,7 @@ const _dataFiles = {
 /// (D195) the fixed «الأسعار بالريال اليمني» lines gave way to the
 /// currency chips. (D199) The payments page's «المدفوع كله» in
 /// money_tab.arb.
-const _literalsLeft = 7054;
+const _literalsLeft = 7050;
 
 void main() {
   test('app_ar.arb is the join of lib/l10n/parts', () {

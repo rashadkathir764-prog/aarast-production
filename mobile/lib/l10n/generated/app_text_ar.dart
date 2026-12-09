@@ -2414,17 +2414,6 @@ class AppTextAr extends AppText {
   String get pushPermissionProviderTitle => 'نخبرك بكل جديد';
 
   @override
-  String clockHour(String period, int hour) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'morning': '$hour صباحًا',
-      'noon': '$hour ظهرًا',
-      'evening': '$hour مساءً',
-      'other': 'منتصف الليل',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String coverageAlways(String parts) {
     return 'تصلك دائمًا: $parts.';
   }

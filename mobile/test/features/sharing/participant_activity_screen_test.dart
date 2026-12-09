@@ -160,10 +160,14 @@ void main() {
     expect(activityLine(assigned, self: true), 'أُسندت إليك «استلم البدلة»');
   });
 
-  test('the hour is said in one set of spoken words', () {
-    expect(historyClock(DateTime(2026, 8, 2, 10, 20)), '10:20 الصباح');
-    expect(historyClock(DateTime(2026, 8, 2, 16)), '4:00 العصر');
-    expect(historyClock(DateTime(2026, 8, 2, 19, 45)), '7:45 المساء');
+  // Changed on purpose (NEW-993): the log reads the app's one set of hour
+  // words, the provider's and the reminders'; it read «12:00 الليل».
+  test('the hour is said in the app\'s one set of words', () {
+    expect(historyClock(DateTime(2026, 8, 2, 10, 20)), '10:20 صباحًا');
+    expect(historyClock(DateTime(2026, 8, 2, 16)), '4 عصرًا');
+    expect(historyClock(DateTime(2026, 8, 2, 19, 45)), '7:45 مساءً');
+    expect(historyClock(DateTime(2026, 8, 2)), 'منتصف الليل');
+    expect(historyClock(DateTime(2026, 8, 2, 1, 15)), '1:15 ليلًا');
   });
 
   testWidgets('a partner bride\'s rows read in the feminine', (tester) async {

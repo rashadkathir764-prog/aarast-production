@@ -1,3 +1,4 @@
+import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/l10n/aarast_text.dart';
 import '../models/reminder_schedule.dart';
 
@@ -81,8 +82,8 @@ ReminderTimingLines reminderTimingLines(
 /// what comes through in its last week.
 String nightLine(ReminderSchedule schedule, {required bool weddingNews}) {
   final words = aarastText;
-  final start = _clock(words, schedule.quietStartHour);
-  final end = _clock(words, schedule.quietEndHour);
+  final start = _clock(schedule.quietStartHour);
+  final end = _clock(schedule.quietEndHour);
   final messagesThrough = schedule.quietAlwaysThrough.containsAll(const {
     'CHAT_MESSAGE_RECEIVED',
     'BOOKING_REQUESTED',
@@ -119,15 +120,7 @@ String _span(AppText words, int days) => switch (days) {
   _ => words.timingDays(days),
 };
 
-/// A Sana'a hour as people say it: 21 «9 مساءً», 9 «9 صباحًا».
-String _clock(AppText words, int hour) {
-  final h = hour % 24;
-  if (h == 0) return words.clockHour('midnight', 12);
-  final twelve = h > 12 ? h - 12 : h;
-  final period = h < 12
-      ? 'morning'
-      : h < 17
-      ? 'noon'
-      : 'evening';
-  return words.clockHour(period, twelve);
-}
+/// A Sana'a hour as people say it: 21 «9 مساءً», 9 «9 صباحًا», in the
+/// app's one set of words (NEW-993: 4 read «4 ظهرًا» here, «4 عصرًا» on
+/// the provider's screens).
+String _clock(int hour) => arabicClock(DateTime(2000, 1, 1, hour % 24));

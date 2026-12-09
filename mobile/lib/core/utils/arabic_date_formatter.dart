@@ -68,6 +68,26 @@ String arabicWhenDay(DateTime at, DateTime now) {
   return formatArabicDayMonth(local);
 }
 
+/// NEW-993: an hour as people say it, one set of words for the whole app:
+/// «10 صباحًا», «4:30 عصرًا», «9 مساءً», «1:15 ليلًا», and midnight itself
+/// «منتصف الليل». The minutes show only when they are not on the hour.
+String arabicClock(DateTime at) {
+  final hour = at.hour;
+  if (hour == 0 && at.minute == 0) return 'منتصف الليل';
+  final part = switch (hour) {
+    < 4 => 'ليلًا',
+    < 12 => 'صباحًا',
+    < 15 => 'ظهرًا',
+    < 18 => 'عصرًا',
+    _ => 'مساءً',
+  };
+  final twelve = hour % 12 == 0 ? 12 : hour % 12;
+  final minute = at.minute == 0
+      ? ''
+      : ':${at.minute.toString().padLeft(2, '0')}';
+  return '$twelve$minute $part';
+}
+
 /// «الخميس».
 String formatArabicWeekday(DateTime date) => _arabicWeekdays[date.weekday - 1];
 

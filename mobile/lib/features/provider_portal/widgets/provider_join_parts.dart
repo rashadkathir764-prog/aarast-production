@@ -336,19 +336,7 @@ String providerMomentLabel(DateTime at, {DateTime? now}) {
     1 => 'أمس',
     _ => formatArabicDayMonth(local),
   };
-  final hour = local.hour;
-  final part = switch (hour) {
-    < 4 => 'ليلًا',
-    < 12 => 'صباحًا',
-    < 15 => 'ظهرًا',
-    < 18 => 'عصرًا',
-    _ => 'مساءً',
-  };
-  final twelve = hour % 12 == 0 ? 12 : hour % 12;
-  final minute = local.minute == 0
-      ? ''
-      : ':${local.minute.toString().padLeft(2, '0')}';
-  return '$dayLabel $twelve$minute $part';
+  return '$dayLabel ${arabicClock(local)}';
 }
 
 /// «من أمس»: the day a state began, without the hour.

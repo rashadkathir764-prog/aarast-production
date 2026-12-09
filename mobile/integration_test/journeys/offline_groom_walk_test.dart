@@ -31,6 +31,11 @@ void main() {
         );
         walk.expectNotSee('أعد المحاولة');
         walk.expectNotSee('أعد المحاولة');
+        // The money card reads the phone's copy of the money tab, as online
+        // (D85, D176): its lead, not the budget's cells alone.
+        await walk.waitFor(walk.text('عليك حتى العرس'), seconds: 10);
+        walk.expectSee('عليك حتى العرس', why: 'بطاقة المال من نسخة الجوال');
+        await walk.capture('o01_home_money');
       });
 
       await walk.step('o02_money', 'المال من نسخة الجوال', () async {

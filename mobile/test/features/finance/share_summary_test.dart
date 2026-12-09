@@ -364,7 +364,9 @@ void main() {
           'expected': '3250000',
         },
         'total': '3250000',
+        // The server sends both since D170; the figure is `prepLeft`.
         'budgetLeft': '-250000',
+        'prepLeft': '-250000',
       },
     });
     final text = moneyShareText(
@@ -380,5 +382,38 @@ void main() {
     expect(text, contains('• فوق الميزانية بـ 250,000'));
     // Never «1.45 million left» from the agreements alone.
     expect(text, isNot(contains('المتبقي من الميزانية')));
+  });
+
+  // D170, D199-4 (review 2026-12-09): the groom's budget holds the mahr and
+  // the mahr is not agreed yet. What is left is not known, as the money tab
+  // says («تُعرف بعد تحديد المهر»); the old `budgetLeft` counted the mahr as
+  // nothing and shared the whole budget as left.
+  test('a mahr inside the budget and not agreed leaves what is left unknown', () {
+    final summary = MoneySummary.fromJson({
+      'planId': 'plan-1',
+      'currency': 'YER',
+      'budget': {
+        'total': '7000000',
+        'remaining': '7000000',
+        'confirmedCost': '0',
+        'paid': '0',
+        'outstanding': '0',
+        'count': 0,
+        'includesMahr': true,
+      },
+      'expected': {
+        'wedding': {'agreed': '0', 'estimateLeft': '0', 'expected': '0'},
+        'total': '0',
+        'budgetLeft': '7000000',
+        'prepLeft': null,
+      },
+    });
+    final text = moneyShareText(
+      summary,
+      planTitle: 'عرس أحمد',
+      hideAmounts: false,
+    );
+    expect(text, isNot(contains('المتبقي من الميزانية: 7,000,000')));
+    expect(text, contains('• المتبقي من الميزانية: تُعرف بعد تحديد المهر'));
   });
 }

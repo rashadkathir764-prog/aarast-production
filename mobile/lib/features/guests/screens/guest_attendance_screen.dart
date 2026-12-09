@@ -203,7 +203,10 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
     // D2 of the closing round: a guest no invitation reached has not been
     // asked yet; «لم يردّوا بعد» counted them, as the guests tab does not.
     final notSent = _guests
-        .where((guest) => guest.isPending && !guest.everTold)
+        .where(
+          (guest) =>
+              guest.isPending && !guest.toldOfWedding(widget.weddingPlanId),
+        )
         .length
         .clamp(0, summary.pending);
     final unanswered = summary.pending - notSent;

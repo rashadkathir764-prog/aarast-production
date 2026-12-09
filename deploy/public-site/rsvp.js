@@ -548,8 +548,15 @@
       });
       if (response.status === 404) return showInvalid();
       if (response.status === 410) return showEnded();
-      if (response.status === 409 && (await refusalCode(response)) === "RSVP_EVENT_NOT_INVITED") {
-        return load(INVITATION_CHANGED);
+      // The invitation changed under the open page: an occasion taken out
+      // (409), or fewer companions allowed than the page offered (400).
+      // Sending the same reply again would be refused again, so the page
+      // reads the invitation as it is now and says why.
+      if (response.status === 409 || response.status === 400) {
+        const code = await refusalCode(response);
+        if (code === "RSVP_EVENT_NOT_INVITED" || code === "RSVP_INVALID_COMPANIONS") {
+          return load(INVITATION_CHANGED);
+        }
       }
       if (response.status === 429) throw new Error("rate");
       if (!response.ok) throw new Error(String(response.status));

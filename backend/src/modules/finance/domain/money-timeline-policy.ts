@@ -173,6 +173,37 @@ export function openScheduleAmounts(
 }
 
 /**
+ * D171 (MODEL R6): the part of an agreement its dates are for. On the mahr
+ * the deferred part is apart (it has its own one day), so the dates are the
+ * advance's: the mahr less its deferred part. Any other agreement (no
+ * deferred part): its whole amount.
+ */
+export function scheduledPartOf(
+  totalAmount: Amount,
+  deferredAmount: Amount | null | undefined,
+): Amount {
+  if (!deferredAmount || !deferredAmount.gt(0)) return totalAmount;
+  return totalAmount.minus(lesser(deferredAmount, totalAmount));
+}
+
+/**
+ * The one rule for what each pending date of one agreement asks for now
+ * (D174, MODEL R2, critique L5; D171): `openScheduleAmounts` over ALL the
+ * agreement's pending dates, against the advance on the mahr. The money tab,
+ * the home, the reminders, the schedule answers, paying a date and the money
+ * picture all read it; a date left with 0 is no payment to make.
+ */
+export function openAmountsOfAgreement(
+  cost: { totalAmount: Amount; paid: Amount; mahrDeferredAmount?: Amount | null },
+  schedules: readonly Pick<TimelineSchedule, 'id' | 'amount' | 'dueDate' | 'status' | 'createdAt'>[],
+): Map<string, Amount> {
+  return openScheduleAmounts(
+    { totalAmount: scheduledPartOf(cost.totalAmount, cost.mahrDeferredAmount), paid: cost.paid },
+    schedules,
+  );
+}
+
+/**
  * Everything still to pay, one line each: every pending date (its open part),
  * the undated rest of each agreement, the mahr's deferred part (D171), and
  * (for the owner, whose loans they are) each planned loan repayment and the
@@ -203,14 +234,15 @@ export function listObligations(input: {
     const schedules = schedulesByCost.get(cost.id) ?? [];
     // D171 (MODEL R6): the deferred part is apart; payments settle the
     // advance first, and the dates are the advance's.
-    const deferredAgreed =
-      cost.mahr && cost.mahrDeferred && cost.mahrDeferred.amount.gt(0)
-        ? lesser(cost.mahrDeferred.amount, cost.totalAmount)
-        : ZERO;
-    const advance = cost.totalAmount.minus(deferredAgreed);
+    const mahrDeferredAmount = cost.mahr ? (cost.mahrDeferred?.amount ?? null) : null;
+    const advance = scheduledPartOf(cost.totalAmount, mahrDeferredAmount);
+    const deferredAgreed = cost.totalAmount.minus(advance);
     const paidBeyondAdvance = greater(cost.paid.minus(advance), ZERO);
     const deferredLeft = greater(deferredAgreed.minus(paidBeyondAdvance), ZERO);
-    const open = openScheduleAmounts({ totalAmount: advance, paid: cost.paid }, schedules);
+    const open = openAmountsOfAgreement(
+      { totalAmount: cost.totalAmount, paid: cost.paid, mahrDeferredAmount },
+      schedules,
+    );
     const base = {
       weddingCostId: cost.id,
       budgetCategoryId: cost.budgetCategoryId,

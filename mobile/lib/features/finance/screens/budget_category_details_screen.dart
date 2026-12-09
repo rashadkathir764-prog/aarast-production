@@ -206,7 +206,9 @@ class _BudgetCategoryDetailsScreenState
                   : null,
               // D105: the whole wedding against the budget, as «البنود»
               // says it; an item over its share is not the total over.
-              totalOver: switch (summary.expected?.budgetLeft) {
+              // D170: `prepLeft`, the money tab's figure; unknown while the
+              // mahr is inside and not agreed, and then not said.
+              totalOver: switch (summary.expected?.prepLeft) {
                 final left? when moneyValue(left) < 0 => _plain(
                   -moneyValue(left),
                   currency,

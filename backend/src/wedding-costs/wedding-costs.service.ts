@@ -97,7 +97,7 @@ import {
   totalAmountViolation,
 } from "../modules/finance/domain/wedding-cost-aggregate";
 import {
-  scheduleAmountDue,
+  coveredScheduleViolation,
   remindDayViolation,
   scheduleAmountViolation,
   scheduledPaymentViolation,
@@ -132,6 +132,7 @@ import {
   lockCostPayment,
   lockPaymentSchedule,
   readBudgetCategoryKinds,
+  readOpenScheduleAmounts,
   findWeddingCostIdsMatchingSearch,
   recordSameMoneyAnswer,
   type SameMoneyAnswer,
@@ -246,8 +247,11 @@ export interface PaymentScheduleResponse {
   /** The amount as the person wrote it. */
   amount: string;
   /**
-   * RA-BE-53: what a pending schedule asks for now, at most what its cost
-   * still owes; what paying it records. "0" once it is paid or cancelled.
+   * RA-BE-53, D174, D171: what a pending schedule asks for now, its open
+   * part (`openAmountsOfAgreement`: what its agreement's pending dates ask
+   * beyond what it still owes comes off the earliest; on the mahr only the
+   * advance counts); what paying it records. "0" once it is paid or
+   * cancelled, or while what was paid already covers it.
    */
   amountDue: string;
   /**
@@ -1373,7 +1377,10 @@ export class WeddingCostsService {
           include: scheduleInclude,
           orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
         });
-        return this.presentSchedules(tx, schedules);
+        // D174, D171: a date what was paid already covers is no payment due.
+        return (await this.presentSchedules(tx, schedules)).filter(
+          (schedule) => schedule.amountDue !== "0",
+        );
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
@@ -1680,14 +1687,14 @@ export class WeddingCostsService {
         throw financeConflict("Payment schedule already has an active payment");
       }
       this.assertCostPayable(cost.status);
-      // RA-BE-53: the reminder pays what it asks for now (its amount, or what
-      // the cost still owes if a straight payment left less); paying its
-      // whole amount over the remaining was refused and the reminder stuck.
-      const due = scheduleAmountDue(
-        schedule.amount,
-        cost.totalAmount,
-        cost.paidAmount,
-      );
+      // RA-BE-53, D174, D171: the date pays its open part, read against all
+      // its agreement's pending dates under the cost's lock (what was paid
+      // straight on it settles the earliest dates; on the mahr only the
+      // advance counts). A date already covered records nothing.
+      const due =
+        (await readOpenScheduleAmounts(tx, [cost])).get(schedule.id) ??
+        new Prisma.Decimal(0);
+      raiseFinanceViolation(coveredScheduleViolation(due));
       raiseFinanceViolation(
         scheduledPaymentViolation(due, cost.totalAmount, cost.paidAmount),
       );
@@ -2477,12 +2484,22 @@ export class WeddingCostsService {
       client,
       schedules.map((schedule) => schedule.weddingCost.providerId),
     );
+    // D174, D171: a pending date's amountDue is its open part, read against
+    // ALL its agreement's pending dates (the money tab's one rule).
+    const open = await readOpenScheduleAmounts(client, [
+      ...new Map(
+        schedules
+          .filter((schedule) => schedule.status === PaymentScheduleStatus.PENDING)
+          .map((schedule) => [schedule.weddingCostId, schedule.weddingCost]),
+      ).values(),
+    ]);
     return schedules.map((schedule) =>
       this.scheduleResponse(
         schedule,
         schedule.weddingCost.providerId === null
           ? null
           : (names.get(schedule.weddingCost.providerId) ?? null),
+        open.get(schedule.id) ?? null,
       ),
     );
   }
@@ -2527,6 +2544,7 @@ export class WeddingCostsService {
   private scheduleResponse(
     schedule: ScheduleWithDetails,
     providerName: string | null,
+    openAmount: Prisma.Decimal | null,
   ): PaymentScheduleResponse {
     return {
       id: schedule.id,
@@ -2540,12 +2558,8 @@ export class WeddingCostsService {
       costTitle: schedule.weddingCost.title,
       amount: schedule.amount.toString(),
       amountDue:
-        schedule.status === PaymentScheduleStatus.PENDING
-          ? scheduleAmountDue(
-              schedule.amount,
-              schedule.weddingCost.totalAmount,
-              schedule.weddingCost.paidAmount,
-            ).toString()
+        schedule.status === PaymentScheduleStatus.PENDING && openAmount?.gt(0)
+          ? openAmount.toString()
           : "0",
       costRemainingAmount: Prisma.Decimal.max(
         schedule.weddingCost.totalAmount.minus(schedule.weddingCost.paidAmount),

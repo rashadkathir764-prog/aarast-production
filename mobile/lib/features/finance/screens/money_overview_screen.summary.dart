@@ -56,13 +56,18 @@ String? _moneyStatusLine(MoneySummary summary, JourneyProfile profile) {
   final short = funding != null && funding.shortfall != null;
   // D105: the budget is held against the expected cost (agreements and
   // what is still an estimate), as «البنود» and «يحتاج انتباهك» say it.
-  final left = summary.expected?.budgetLeft ?? summary.budget.remaining;
-  final over = moneyValue(left) < 0;
+  // D170: `prepLeft`, as the hero says it. While the mahr is inside the
+  // budget and not agreed it is not known, so the budget is neither over
+  // nor «within» (a server before D170 sends neither: its remainder).
+  final expected = summary.expected;
+  final left = expected == null ? summary.budget.remaining : expected.prepLeft;
+  final over = left != null && moneyValue(left) < 0;
   // RA-MO-182: the shortfall counts the mahr and the loans' repayments too,
   // not the agreements alone; neutral for a participant who reads it.
   if (over && short) return 'فوق الميزانية، والمال لا يكفي المتبقي للدفع';
   if (short) return 'المال لا يكفي المتبقي للدفع';
   if (over) return 'فوق الميزانية';
+  if (left == null) return null;
   // Rashad 2026-11-17: «في حدود الميزانية» with 11 of 13 items unpriced
   // reassured on nothing. It is said once most of the items are counted.
   final unknown = summary.expected?.wedding.unknownCount ?? 0;

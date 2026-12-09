@@ -628,6 +628,7 @@ test("each payment reminder is bounded by the current remaining cost without res
   };
   let aggregateCalls = 0;
   let createCalls = 0;
+  const schedules: any[] = [];
   const tx = {
     $queryRaw: async () => [{ id: cost.id }],
     weddingCost: {
@@ -642,7 +643,7 @@ test("each payment reminder is bounded by the current remaining cost without res
       },
       create: async ({ data }: any) => {
         createCalls += 1;
-        return {
+        const schedule = {
           id: `schedule-${createCalls}`,
           ...data,
           paidAt: null,
@@ -651,7 +652,11 @@ test("each payment reminder is bounded by the current remaining cost without res
           updatedAt: now,
           weddingCost: cost,
         };
+        schedules.push(schedule);
+        return schedule;
       },
+      // D174: the answer's amountDue is read against the agreement's dates.
+      findMany: async () => schedules,
     },
   };
   const prisma = {
@@ -673,6 +678,7 @@ test("each payment reminder is bounded by the current remaining cost without res
     { amount: "200", dueDate: "2026-08-01" },
   );
   assert.equal(created.amount, "200");
+  assert.equal(created.amountDue, "200");
   assert.equal(aggregateCalls, 0);
   assert.equal(createCalls, 1);
 
@@ -791,7 +797,22 @@ test("payment schedule warnings expose counts without adding overlapping reminde
     // RA-BE-23: the currency lock asks whether any agreement or source exists.
     fundingSource: { findFirst: async () => null, findMany: async () => [] },
     budgetCategory: { findMany: async () => [] },
-    weddingCost: { findFirst: async () => null, findMany: async () => [] },
+    weddingCost: {
+      findFirst: async () => null,
+      // D174: a date is counted only for what it still asks of its
+      // agreement: 700 + 700 against 1,000 owed, the earliest asks 300.
+      findMany: async ({ where }: any) =>
+        where?.privateToUserId || where?.status === "CANCELLED"
+          ? []
+          : [
+              {
+                id: "cost-1",
+                budgetCategoryId: "cat-1",
+                totalAmount: new Prisma.Decimal("1000"),
+                title: "القاعة",
+              },
+            ],
+    },
     costPayment: { findMany: async () => [] },
     paymentSchedule: {
       findMany: async () => [

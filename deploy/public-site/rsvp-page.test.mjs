@@ -220,6 +220,24 @@ test("RA-BE-74: a reply to an event taken out of the invitation reloads it and s
   assert.match(page.element("rsvp-status").textContent, /سجّلنا حضورك/);
 });
 
+test("a reply with more companions than the owner now allows reloads the invitation and says so", async () => {
+  const page = await openPage([
+    [200, { ...invitation([lunch]), maxCompanions: 2 }],
+    [400, { statusCode: 400, code: "RSVP_INVALID_COMPANIONS", message: "Companions must be between 0 and 0" }],
+    [200, { ...invitation([lunch]), maxCompanions: 0 }],
+  ]);
+  page.element("rsvp-companions").find("+2").click();
+  page.element("rsvp-yes").click();
+  await settle();
+
+  // Not «try again» forever: the page reads the invitation as it is now.
+  assert.deepEqual(page.requests, [`GET ${endpoint}`, `POST ${endpoint}`, `GET ${endpoint}`]);
+  assert.equal(page.element("rsvp-companions").hidden, true);
+  assert.equal(page.element("rsvp-notice").hidden, false);
+  assert.equal(page.element("rsvp-notice").textContent, "تغيّرت دعوتك قبل ما يوصل ردك، وهذي هي الحين.");
+  assert.doesNotMatch(page.element("rsvp-status").textContent, /ما وصل ردك/);
+});
+
 // 6a: the bucket keeps the photo private; the page reads it through this
 // link's own route on its own origin (the server may name another host of
 // the same site), and loads nothing else.

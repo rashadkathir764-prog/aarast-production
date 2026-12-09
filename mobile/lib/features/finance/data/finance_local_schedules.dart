@@ -3,20 +3,33 @@ part of 'finance_local_data_source.dart';
 /// The phone's copy of an agreement's payment reminders, kept in step with
 /// what the server does to them when the agreement's money changes.
 extension _LocalSchedules on FinanceLocalDataSource {
-  /// RA-BE-53: after a payment kept on the phone, each pending reminder of
-  /// the agreement asks for at most what is now left, as the server reads it.
+  /// RA-BE-53, D174 (MODEL R2, L5): after a payment kept on the phone, the
+  /// agreement's pending reminders together ask for what is now left, and
+  /// what was paid beyond them comes off the earliest first, as the server
+  /// reads them (`openAmountsOfAgreement`): one figure for each date on
+  /// every screen (review 2026-12-09).
   Future<void> _refreshScheduleDues(String costId, String remaining) async {
     final schedules = await _offline?.database.readCachedList(
       table: OfflineTables.cachedPaymentSchedules,
     );
-    for (final schedule in schedules ?? const <Map<String, dynamic>>[]) {
-      if (schedule['costId']?.toString() != costId ||
-          schedule['status']?.toString() != 'PENDING') {
-        continue;
-      }
-      final due = PaymentSchedule.fromJson(
-        schedule,
-      ).withRemaining(remaining).amountDue;
+    final pending = [
+      for (final schedule in schedules ?? const <Map<String, dynamic>>[])
+        if (schedule['costId']?.toString() == costId &&
+            schedule['status']?.toString() == 'PENDING')
+          schedule,
+    ]..sort(_earliestFirst);
+    final owed = FinanceMoneyRules.value(remaining);
+    var excess =
+        pending.fold<num>(
+          0,
+          (sum, schedule) => sum + FinanceMoneyRules.value(schedule['amount']),
+        ) -
+        (owed > 0 ? owed : 0);
+    for (final schedule in pending) {
+      final own = FinanceMoneyRules.value(schedule['amount']);
+      final cut = excess > 0 ? (excess < own ? excess : own) : 0;
+      excess -= cut;
+      final due = FinanceMoneyRules.asMoney(own - cut) ?? '0';
       if (due == schedule['amountDue']?.toString() &&
           remaining == schedule['costRemainingAmount']?.toString()) {
         continue;
@@ -27,6 +40,15 @@ extension _LocalSchedules on FinanceLocalDataSource {
         'costRemainingAmount': remaining,
       }, dirty: true);
     }
+  }
+
+  static int _earliestFirst(Map<String, dynamic> a, Map<String, dynamic> b) {
+    int compare(String key) =>
+        (a[key]?.toString() ?? '').compareTo(b[key]?.toString() ?? '');
+    final byDay = compare('dueDate');
+    if (byDay != 0) return byDay;
+    final byMade = compare('createdAt');
+    return byMade != 0 ? byMade : compare('id');
   }
 
   /// R4: an agreement paid in full cancels its pending reminders, marked as

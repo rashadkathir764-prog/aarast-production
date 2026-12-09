@@ -126,10 +126,16 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
 
   /// The earlier send, prepared and never answered: was it sent?
   Future<void> _answerEarlier({required bool sent}) async {
-    final earlier = widget.turns[_index].guest.lastSend!;
+    final turn = widget.turns[_index];
+    final earlier = turn.guest.lastSend!;
     if (!await _settle(earlier.id, sent: sent) || !mounted) return;
-    if (sent) {
-      // It reached them: this round has nothing more for them.
+    // It reached them: this round has nothing more for them, when it said
+    // what this turn says (the same kind, about the same occasions). An
+    // earlier reminder sent does not tell them the wedding moved.
+    final same =
+        earlier.kind == turn.kind.wire &&
+        earlier.planEventId == turn.planEventId;
+    if (sent && same) {
       _next(sent: false);
     } else {
       setState(() => _phase = _Phase.ready);
@@ -259,15 +265,21 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
     ),
   ];
 
+  static String _kindWords(InvitationSendKind kind) => switch (kind) {
+    InvitationSendKind.invitation => 'دعوة',
+    InvitationSendKind.addition => 'مناسبة إضافية',
+    InvitationSendKind.change => 'تغيير في الموعد أو المكان',
+    InvitationSendKind.reminder => 'تذكير',
+  };
+
   List<Widget> _turnParts(BuildContext context) {
     final turn = widget.turns[_index];
     final guest = turn.guest;
-    final kindWords = switch (turn.kind) {
-      InvitationSendKind.invitation => 'دعوة',
-      InvitationSendKind.addition => 'مناسبة إضافية',
-      InvitationSendKind.change => 'تغيير في الموعد أو المكان',
-      InvitationSendKind.reminder => 'تذكير',
-    };
+    final kindWords = _kindWords(turn.kind);
+    final earlierWords = _kindWords(
+      InvitationSendKind.fromWire(guest.lastSend?.kind) ??
+          InvitationSendKind.invitation,
+    );
     return [
       Text(
         guest.name,
@@ -286,8 +298,8 @@ class _InvitationQueueSheetState extends State<InvitationQueueSheet> {
         JourneyNote(
           key: const ValueKey('queue-earlier'),
           text: context.say(
-            'جهّزنا دعوة لـ${guest.name} من قبل، ولم تقل إنها أُرسلت. هل أُرسلت؟',
-            'جهّزنا دعوة لـ${guest.name} من قبل، ولم تقولي إنها أُرسلت. هل أُرسلت؟',
+            'جهّزنا رسالة $earlierWords لـ${guest.name} من قبل، ولم تقل إنها أُرسلت. هل أُرسلت؟',
+            'جهّزنا رسالة $earlierWords لـ${guest.name} من قبل، ولم تقولي إنها أُرسلت. هل أُرسلت؟',
           ),
           icon: LucideIcons.helpCircle,
         ),

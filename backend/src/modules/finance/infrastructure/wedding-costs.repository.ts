@@ -4,6 +4,7 @@ import type { PrismaService } from '../../../platform/database/prisma.service';
 import { weddingCostResponseInclude } from '../public/wedding-cost.presenter';
 import { likePatternContaining } from '../../../shared-kernel/text/arabic-search';
 import { sameMoneyAnswerViolation } from '../domain/funding-policy';
+import { openAmountsOfAgreement } from '../domain/money-timeline-policy';
 import { paidFromOwnerMoney } from '../domain/payer-policy';
 import { raiseFinanceViolation } from '../internal/finance-violation.http';
 
@@ -219,6 +220,52 @@ export function insertPaymentSchedule(client: Client, args: { data: ScheduleData
 export function listPaymentSchedules<T extends ScheduleReadArgs>(client: Client, args: T): Promise<Prisma.PaymentScheduleGetPayload<T>[]>;
 export function listPaymentSchedules(client: Client, args: ScheduleReadArgs) {
   return client.paymentSchedule.findMany(args as Prisma.PaymentScheduleFindManyArgs);
+}
+
+/** An agreement as the open-amount rule reads it (D174, D171). */
+export interface OpenScheduleCost {
+  id: string;
+  totalAmount: Prisma.Decimal;
+  paidAmount: Prisma.Decimal;
+  mahrDeferredAmount?: Prisma.Decimal | null;
+}
+
+/**
+ * D174 (MODEL R2, L5), D171: the open part of every pending date of these
+ * agreements, by date id (`openAmountsOfAgreement`). It reads ALL their
+ * pending dates, so a reader holding only some of them (a reminder window,
+ * one date) still cuts the excess off the earliest. A date left with 0 asks
+ * for nothing.
+ */
+export async function readOpenScheduleAmounts(
+  client: Client,
+  costs: readonly OpenScheduleCost[],
+): Promise<Map<string, Prisma.Decimal>> {
+  const open = new Map<string, Prisma.Decimal>();
+  const byId = new Map(costs.map((cost) => [cost.id, cost]));
+  if (byId.size === 0) return open;
+  const pending = await client.paymentSchedule.findMany({
+    where: {
+      weddingCostId: { in: [...byId.keys()].sort() },
+      status: PaymentScheduleStatus.PENDING,
+    },
+    select: { id: true, weddingCostId: true, amount: true, dueDate: true, status: true, createdAt: true },
+  });
+  const byCost = new Map<string, typeof pending>();
+  for (const schedule of pending) {
+    byCost.set(schedule.weddingCostId, [...(byCost.get(schedule.weddingCostId) ?? []), schedule]);
+  }
+  for (const [costId, schedules] of byCost) {
+    const cost = byId.get(costId);
+    if (!cost) continue;
+    for (const [id, amount] of openAmountsOfAgreement(
+      { totalAmount: cost.totalAmount, paid: cost.paidAmount, mahrDeferredAmount: cost.mahrDeferredAmount },
+      schedules,
+    )) {
+      open.set(id, amount);
+    }
+  }
+  return open;
 }
 
 export function findPaymentSchedule<T extends { where: { id: string }; include?: typeof scheduleInclude }>(client: Client, args: T): Promise<Prisma.PaymentScheduleGetPayload<T> | null>;

@@ -727,8 +727,8 @@ export class WeddingPlansService {
       )
         // RA-BE-63: a reminder is capped by what is left only when it is
         // written; a payment made straight on the agreement afterwards may
-        // leave it above what is left, and it asks for the lesser
-        // (scheduleAmountDue). The import takes the phone's plan in that
+        // leave it above what is left, and it asks for its open part
+        // (openAmountsOfAgreement). The import takes the phone's plan in that
         // state, as the account does. A fully paid agreement keeps no pending
         // reminder (a full payment cancels them, R4).
         .filter(() => remainingAmount.gt(0));

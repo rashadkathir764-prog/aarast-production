@@ -30,6 +30,16 @@ export interface SentInvitation {
   events: ReadonlyArray<{ planEventId: string; version: number }>;
 }
 
+/**
+ * D116: the id the plan's wedding row is known by (fixed by the plan's id
+ * since 20261209130000_wedding_event_fixed_id), so a count «about the
+ * wedding» reads what the guest was told of the wedding alone, not of any
+ * occasion (review 2026-12-09).
+ */
+export function weddingOccasionId(weddingPlanId: string): string {
+  return `wedding_${weddingPlanId}`;
+}
+
 /** What the guest was told of one occasion: the last version and when. */
 export interface ToldOccasion {
   version: number;

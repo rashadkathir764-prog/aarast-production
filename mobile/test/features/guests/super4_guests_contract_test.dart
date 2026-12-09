@@ -75,6 +75,59 @@ void main() {
     expect(summary.confirmedSeatsCount, 3);
     expect(summary.bySideForSuper['groom'], 1);
     expect(summary.bySideForSuper['bride'], 1);
+
+    // Review 2026-12-09: he answered by link «لحالي»; his seats stay as the
+    // owner set them, and he comes alone. One person, not three.
+    final alone = GuestSummary.fromGuests(
+      weddingPlanId: _localPlanId,
+      guests: [
+        _guest(
+          id: 'confirmed',
+          name: 'محمد علي',
+          phone: '+967777123456',
+          side: 'GROOM',
+          status: 'CONFIRMED',
+          attendanceStatus: 'CONFIRMED',
+          seatsCount: 3,
+          companionsCount: 0,
+        ),
+      ],
+    );
+    expect(alone.confirmedSeatsCount, 1);
+  });
+
+  // Review 2026-12-09: «لم يردّوا» on the wedding counts the guests its own
+  // invitation reached; one sent the lunch alone is not waited on for it.
+  test('who has not answered the wedding is who was told of it', () {
+    final summary = GuestSummary.fromGuests(
+      weddingPlanId: _localPlanId,
+      guests: [
+        _guest(
+          id: 'told',
+          name: 'صالح',
+          told: [
+            GuestToldOccasion(
+              planEventId: 'wedding_$_localPlanId',
+              version: 1,
+              at: DateTime(2026, 11, 1),
+            ),
+          ],
+        ),
+        _guest(
+          id: 'lunch-only',
+          name: 'مها',
+          told: [
+            GuestToldOccasion(
+              planEventId: 'lunch',
+              version: 1,
+              at: DateTime(2026, 11, 1),
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(summary.pending, 2);
+    expect(summary.awaitingReply, 1);
   });
 
   test('guests added in the same instant on a phone plan all stay', () async {
@@ -369,8 +422,10 @@ Guest _guest({
   String attendanceStatus = 'PENDING',
   int seatsCount = 1,
   int companionsCount = 0,
+  List<GuestToldOccasion> told = const [],
 }) {
   return Guest(
+    told: told,
     id: id,
     weddingPlanId: _localPlanId,
     name: name,

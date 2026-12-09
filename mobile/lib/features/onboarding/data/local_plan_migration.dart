@@ -26,9 +26,15 @@ class LocalPlanSnapshot {
     this.fundingSources = const [],
     this.budgetTotal,
     this.budgetIncludesMahr,
+    this.budgetCurrency,
   });
 
   final GuestOnboardingDraft draft;
+
+  /// D195: the currency the plan's money holds it in now (changed in the
+  /// money's budget sheet, not in the draft), else null and the draft's
+  /// currency stands.
+  final String? budgetCurrency;
 
   /// D114: the groom's answer as the plan's money holds it now (its own
   /// budget save), else null and the draft's answer stands.
@@ -164,6 +170,9 @@ class LocalPlanMigrationService {
       budgetIncludesMahr: planId == null
           ? null
           : await financeApi.localBudgetIncludesMahr(planId),
+      budgetCurrency: planId == null
+          ? null
+          : await financeApi.localBudgetCurrency(planId),
     );
   }
 
@@ -269,7 +278,10 @@ class LocalPlanMigrationService {
       if (draft.persona == GuestPersona.groom &&
           (snapshot.budgetIncludesMahr ?? draft.budgetIncludesMahr) == true)
         'budgetIncludesMahr': true,
-      'currency': draft.currency ?? 'YER',
+      // D195: the currency the plan's money shows now, as the budget above;
+      // the account takes every amount in it, so it must be the one they
+      // were written in.
+      'currency': snapshot.budgetCurrency ?? draft.currency ?? 'YER',
       // The items as they are in the plan's money now (added, renamed or
       // removed there), not the list the plan started with.
       if (_itemNames(snapshot, costs).isNotEmpty)

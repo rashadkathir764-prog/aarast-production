@@ -19,6 +19,7 @@ import { readsPlanSections } from "../src/modules/collaboration/public/collabora
 import { GuestsPortService } from "../src/modules/guests/infrastructure/guests-port.service";
 import { QuoteReadService } from "../src/modules/marketplace/infrastructure/quote-read.service";
 import { PlanReadService } from "../src/modules/planning/infrastructure/plan-read.service";
+import { createWeddingPlan } from "../src/modules/planning/infrastructure/wedding-plan.repository";
 import { TasksPortService } from "../src/modules/tasks/infrastructure/tasks-port.service";
 
 // D52: reading is separate from editing. Every member of a plan, in every
@@ -548,4 +549,32 @@ test("the owners read only what the view may show", async () => {
   assert.equal(JSON.stringify(seen.bookings.select).includes("note"), false);
   assert.equal(JSON.stringify(seen.bookings.select).includes("Phone"), false);
   assert.equal(JSON.stringify(seen.bookings.select).includes("budget"), false);
+});
+
+// D116 (review 2026-12-09): a new plan's wedding row is made at the id the
+// phone and the server fall back to, so what a guest was told of the wedding
+// matches before the phone has read the plan's occasions.
+test("a new plan's wedding row is made at wedding_<plan>", async () => {
+  const made: Array<{ model: string; data: Record<string, unknown> }> = [];
+  const tx = {
+    weddingPlan: {
+      create: async ({ data }: { data: Record<string, unknown> }) => {
+        made.push({ model: "weddingPlan", data });
+        return { id: "plan-new", ...data };
+      },
+    },
+    planEvent: {
+      create: async ({ data }: { data: Record<string, unknown> }) => {
+        made.push({ model: "planEvent", data });
+        return data;
+      },
+    },
+  };
+  const plan = await createWeddingPlan(tx as never, { ownerUserId: "u1", title: "عرس" } as never);
+  assert.equal(plan.id, "plan-new");
+  assert.equal("events" in made[0].data, false, "no wedding row with a generated id");
+  assert.deepEqual(made[1], {
+    model: "planEvent",
+    data: { id: "wedding_plan-new", weddingPlanId: "plan-new", type: "WEDDING" },
+  });
 });

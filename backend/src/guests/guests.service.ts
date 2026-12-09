@@ -99,7 +99,7 @@ import {
   listGuestInvitationSends,
   sentInvitations,
 } from '../modules/guests/infrastructure/guest-rsvp.repository';
-import { toldOccasions } from '../modules/guests/domain/guest-invitations';
+import { toldOccasions, weddingOccasionId } from '../modules/guests/domain/guest-invitations';
 import {
   assertFieldsUnchangedSince,
   checkableFields,
@@ -876,8 +876,10 @@ export class GuestsService {
           pendingIds.length === 0
             ? new Map<string, GuestSendRecord>()
             : await this.sendRecords(tx, pendingIds);
-        const awaitingReply = [...records.values()].filter(
-          (record) => record.told.length > 0,
+        // Of the wedding alone, as the tab counts it (review 2026-12-09).
+        const wedding = weddingOccasionId(context.plan.id);
+        const awaitingReply = [...records.values()].filter((record) =>
+          record.told.some((told) => told.planEventId === wedding),
         ).length;
         const byEvent =
           guests.length === 0

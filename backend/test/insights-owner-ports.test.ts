@@ -233,11 +233,14 @@ test('tasks serves the upcoming tasks, the plan dashboard counters and the dated
 test('guests serves the plan dashboard counters, narrowed to a contributor\'s guests', async () => {
   const { client, calls } = recorder({
     'guest.count': 2,
-    // D116: guest-1 was told of an occasion; guest-2's send named none.
+    // D116: guest-1 was told of the wedding; guest-2's send named none;
+    // guest-3 was sent the lunch alone, and has not been asked to the
+    // wedding (review 2026-12-09: «لم يردّوا» is the wedding's, as the tab).
     'guestInvitationSend.findMany': [
-      { guestId: 'guest-1', events: [{ planEventId: 'event-1', version: 1 }] },
-      { guestId: 'guest-1', events: [{ planEventId: 'event-1', version: 2 }] },
+      { guestId: 'guest-1', events: [{ planEventId: 'wedding_plan-1', version: 1 }] },
+      { guestId: 'guest-1', events: [{ planEventId: 'wedding_plan-1', version: 2 }] },
       { guestId: 'guest-2', events: [] },
+      { guestId: 'guest-3', events: [{ planEventId: 'lunch-1', version: 1 }] },
     ],
   });
   const counters = await new GuestsPortService().getPlanGuestCounters(client, 'plan-1', ['guest-1']);

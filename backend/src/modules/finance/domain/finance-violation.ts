@@ -17,6 +17,9 @@ interface Wording {
   ar: string;
 }
 
+/** A date paid, or covered by what was paid on its agreement (D174). */
+const SCHEDULE_PAID_AR = 'الموعد مدفوع من قبل.';
+
 const WORDING: Readonly<Record<string, Wording>> = {
   'initialPaymentAmount cannot exceed totalAmount': {
     code: 'FINANCE_INITIAL_PAYMENT_EXCEEDS_TOTAL',
@@ -194,7 +197,13 @@ const WORDING: Readonly<Record<string, Wording>> = {
   },
   'Payment schedule already has an active payment': {
     code: 'FINANCE_SCHEDULE_ALREADY_PAID',
-    ar: 'الموعد مدفوع من قبل.',
+    ar: SCHEDULE_PAID_AR,
+  },
+  // D174, D171: what was paid on the agreement settles its earliest dates;
+  // to the person the date is paid. Its own code tells the two apart.
+  'The payment date is already covered by what was paid on the agreement': {
+    code: 'FINANCE_SCHEDULE_COVERED',
+    ar: SCHEDULE_PAID_AR,
   },
   'Currency cannot be changed after the first cost is created': {
     code: 'FINANCE_CURRENCY_LOCKED',

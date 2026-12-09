@@ -17,7 +17,6 @@ import {
   mahrSideOf,
 } from '../domain/mahr-policy';
 import { paidFromOwnerMoney } from '../domain/payer-policy';
-import { scheduleAmountDue } from '../domain/payment-schedule-policy';
 import { paymentDueSoonEnd } from '../../../shared-kernel/time/business-day';
 import { listOthersPrivateCostIds } from './cost-privacy.repository';
 import {
@@ -219,8 +218,19 @@ export async function readMoneyPicture(
   const fundingTotals = fundingSources ? summarizeFunding(fundingSources, { today }) : null;
   // CODE-04: the home's window, the seventh day whole (shared-kernel/time).
   const dueSoonEnd = paymentDueSoonEnd(today);
+  // D174 (MODEL R2, L5), D171: each pending date's open part, as the money
+  // tab says it (`openAmountsOfAgreement`, through the plan's obligations):
+  // the excess comes off the earliest dates, the mahr's dates are its
+  // advance's. A date left with nothing is no payment: it is not `next`, not
+  // counted as late or soon, and not the mahr's next day.
+  const openDates = new Map(
+    plan.obligations
+      .filter((line) => line.kind === 'DUE')
+      .map((line) => [line.id, line.amount]),
+  );
   const pendingSchedules = schedules.filter(
-    (schedule) => schedule.status === PaymentScheduleStatus.PENDING,
+    (schedule) =>
+      schedule.status === PaymentScheduleStatus.PENDING && openDates.has(schedule.id),
   );
   const overdueSchedules = pendingSchedules.filter(
     (schedule) => schedule.dueDate < today,
@@ -349,13 +359,10 @@ export async function readMoneyPicture(
   }
 
   const next = pendingSchedules[0] ?? null;
-  // RA-BE-53: «the next payment» asks for what its cost still owes, at most.
+  // RA-BE-53, D174: «the next payment» asks for its open part.
   const costById = new Map(costs.map((cost) => [cost.id, cost]));
   const nextCost = next ? costById.get(next.weddingCostId) : undefined;
-  const nextAmountDue =
-    next && nextCost
-      ? scheduleAmountDue(next.amount, nextCost.totalAmount, paidOf(nextCost))
-      : (next?.amount ?? null);
+  const nextAmountDue = next ? (openDates.get(next.id) ?? null) : null;
   const mahr = summarizeMahr({
     side: mahrSideOf(query.persona),
     costs: costs.filter((cost) => mahrCategoryIds.has(cost.budgetCategoryId)),

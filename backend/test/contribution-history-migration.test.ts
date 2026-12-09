@@ -186,6 +186,8 @@ test("create persists plan, ACTIVE history scope, and active selection in one tr
         return plan;
       },
     },
+    // D116: the plan's wedding row, made with it (`wedding_<plan>`).
+    planEvent: { create: async () => ({}) },
     contributorHistoryScope: {
       create: async (mutation: Record<string, unknown>) => {
         operations.push("scope:create");

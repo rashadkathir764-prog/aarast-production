@@ -239,6 +239,40 @@ void main() {
     expect(results, [0]);
   });
 
+  // Review 2026-12-09: a reminder prepared from the guest's page and never
+  // answered; then the wedding moved and the round tells of the change. That
+  // the reminder went does not tell them of the change: the turn goes on.
+  testWidgets('an earlier send of another kind, sent, leaves this turn to do', (
+    tester,
+  ) async {
+    final earlier = GuestLastSend(
+      id: 'old-reminder',
+      kind: 'REMINDER',
+      status: 'PREPARED',
+      createdAt: DateTime(2026, 11, 1),
+    );
+    final (:api, :results) = await _pump(tester, [
+      (
+        guest: _guest('a', 'ياسر', lastSend: earlier),
+        kind: InvitationSendKind.change,
+        planEventId: null,
+      ),
+    ]);
+
+    expect(
+      find.textContaining('جهّزنا رسالة تذكير لـياسر'),
+      findsOneWidget,
+    );
+    await _tap(tester, 'queue-earlier-sent');
+    expect(api.settled, [('old-reminder', true)]);
+    expect(_current(tester), 'ياسر');
+    expect(find.byKey(const ValueKey('queue-earlier')), findsNothing);
+    expect(find.byKey(const ValueKey('queue-open-text')), findsOneWidget);
+
+    await _tap(tester, 'queue-stop');
+    expect(results, [0]);
+  });
+
   testWidgets('an earlier send that did not go is settled, then sent again', (
     tester,
   ) async {

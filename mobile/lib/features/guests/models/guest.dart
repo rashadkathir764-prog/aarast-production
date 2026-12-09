@@ -241,6 +241,13 @@ class Guest {
   /// `invitationStatus` column is kept for older app versions only.
   bool get everTold => told.isNotEmpty;
 
+  /// D116: whether the wedding's own invitation reached this guest (its row
+  /// is `wedding_<plan>`). «لم يردّوا» on the wedding counts these alone, as
+  /// the guests tab and a helper's view do; a guest sent the lunch alone has
+  /// not been asked to the wedding (review 2026-12-09).
+  bool toldOfWedding(String weddingPlanId) =>
+      told.any((occasion) => occasion.planEventId == 'wedding_$weddingPlanId');
+
   bool get isConfirmed =>
       attendanceStatus == 'CONFIRMED' || status == 'CONFIRMED';
 
@@ -532,18 +539,18 @@ class GuestSummary {
     for (final guest in guests) {
       if (guest.isConfirmed) {
         confirmed++;
-        // RA-MO-59: a confirmed guest and who comes with them: the form's
-        // seats, or the reply's companions (a reply by link writes only
-        // those), whichever says more.
-        final withCompanions = 1 + guest.companionsCount;
-        confirmedSeats += guest.seatsCount > withCompanions
-            ? guest.seatsCount
-            : withCompanions;
+        // RA-MO-59, D200 (review 2026-12-09): a confirmed guest and who
+        // comes with them. The seats are the most the owner allowed (the
+        // form writes them as the companions and one); the companions are
+        // the latest word (a reply by link writes only those), so a guest
+        // who answers with fewer is counted as fewer. The guests tab counts
+        // the same people (`OccasionCounts.people`).
+        confirmedSeats += 1 + guest.companionsCount;
       } else if (guest.isDeclined) {
         declined++;
       } else {
         pending++;
-        if (guest.everTold) awaitingReply++;
+        if (guest.toldOfWedding(weddingPlanId)) awaitingReply++;
       }
       if (guest.missesPhone) missingPhone++;
       if (guest.name.trim().isEmpty) missingName++;

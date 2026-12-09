@@ -167,6 +167,7 @@
     "20261208170000_provider_booking_by_period": "d2fbda5ea4b0294cd31721b6b37ae3179a3d1ccd05835b249e3c7ac54abd60ff",
     "20261209100000_provider_own_payment_due_trace": "654269b84534d7b8a5dd4d1f84e70be0459cddaacf03a1141dd551c1ece6b273",
     "20261209110000_payment_schedule_amount_before_cap": "c8812a8e78383968104c319a6dbb88f7030cad3517e22b96859d82705287c7d0",
-    "20261209120000_search_functions_schema_qualified": "742f4b2b87113baeef519e906569d789fd52f044166daf2773a2c1ba504171cd"
+    "20261209120000_search_functions_schema_qualified": "742f4b2b87113baeef519e906569d789fd52f044166daf2773a2c1ba504171cd",
+    "20261209130000_wedding_event_fixed_id": "17fc5c3948c18edee88a6d4cd41f5f9857b093bcc07e15430c6662ac89d4695b"
   }
 }

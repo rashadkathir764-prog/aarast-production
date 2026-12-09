@@ -52,7 +52,8 @@ function recorder() {
     }),
     weddingTask: delegate('weddingTask', { findMany: [{ id: 'task-1', weddingPlanId: 'plan-1' }], findUnique: { id: 'task-1', weddingPlanId: 'plan-1' }, findFirst: { id: 'task-1' } }),
     // RA-BE-53: a due schedule is read against what its cost still owes.
-    paymentSchedule: delegate('paymentSchedule', { findMany: [{ id: 'schedule-1', amount: new Prisma.Decimal('100'), weddingCost: { weddingPlanId: 'plan-1', totalAmount: new Prisma.Decimal('1000'), paidAmount: new Prisma.Decimal('0') } }], findFirst: { id: 'schedule-1' } }),
+    // D174: and against the agreement's other pending dates.
+    paymentSchedule: delegate('paymentSchedule', { findMany: [{ id: 'schedule-1', weddingCostId: 'cost-1', amount: new Prisma.Decimal('100'), dueDate: new Date('2026-09-20T00:00:00.000Z'), status: PaymentScheduleStatus.PENDING, createdAt: new Date('2026-09-01T00:00:00.000Z'), weddingCost: { weddingPlanId: 'plan-1', totalAmount: new Prisma.Decimal('1000'), paidAmount: new Prisma.Decimal('0'), mahrDeferredAmount: null } }], findFirst: { id: 'schedule-1' } }),
     provider: delegate('provider', { findUnique: { id: 'provider-1', userId: 'user-1' } }),
     conversation: delegate('conversation', { findUnique: { providerId: 'provider-1' } }),
   } as unknown as Prisma.TransactionClient;
@@ -197,10 +198,19 @@ test('finance serves the due schedules, the schedules of contributed costs, the 
   });
   // V1 checklist 4.10: a private cost reminds only its account. RA-BE-53:
   // the cost's total and paid come too, so a reminder names what is due.
-  const include = { weddingCost: { select: { weddingPlanId: true, title: true, partyName: true, providerId: true, privateToUserId: true, totalAmount: true, paidAmount: true } } };
+  // D171: and the mahr's deferred part, whose dates are the advance's.
+  const include = { weddingCost: { select: { weddingPlanId: true, title: true, partyName: true, providerId: true, privateToUserId: true, totalAmount: true, paidAmount: true, mahrDeferredAmount: true } } };
+  // D174: a due date's open part is read against ALL its agreement's
+  // pending dates, the ones outside the window too.
+  const agreementDates = ['paymentSchedule.findMany', {
+    where: { weddingCostId: { in: ['cost-1'] }, status: PaymentScheduleStatus.PENDING },
+    select: { id: true, weddingCostId: true, amount: true, dueDate: true, status: true, createdAt: true },
+  }];
   assert.deepEqual(calls, [
     ['paymentSchedule.findMany', { where: dueWhere(), include }],
+    agreementDates,
     ['paymentSchedule.findMany', { where: dueWhere(['schedule-1']), include }],
+    agreementDates,
     ['paymentSchedule.findMany', {
       where: {
         OR: [{ dueDate: { lte: before } }, { remindAt: { lte: before } }],
@@ -209,6 +219,7 @@ test('finance serves the due schedules, the schedules of contributed costs, the 
       },
       include,
     }],
+    agreementDates,
     ['paymentSchedule.findMany', { where: { OR: [{ weddingCost: { weddingPlanId: 'plan-1', id: { in: ['cost-1'] } } }] }, select: { id: true, weddingCost: { select: { weddingPlanId: true } } } }],
     ['paymentSchedule.findFirst', { where: { id: 'schedule-1', weddingCost: { weddingPlanId: 'plan-1', id: { in: ['cost-1'] } } }, select: { id: true } }],
     ['$queryRaw', { sql: 'SELECT "id" FROM "WeddingCost" WHERE "id" = ANY(?::text[]) ORDER BY "id" ASC FOR SHARE', values: [['cost-1', 'cost-2']] }],

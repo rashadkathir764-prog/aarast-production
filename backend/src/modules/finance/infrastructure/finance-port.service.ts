@@ -29,7 +29,7 @@ import { isVenueBudgetCategoryName } from '../domain/cost-category-matching';
 import { deriveCostStatus, paymentDateViolation } from '../domain/wedding-cost-aggregate';
 import { raiseFinanceViolation } from '../internal/finance-violation.http';
 import { estimateCoverOf, expectedItem } from '../domain/expected-cost-policy';
-import { openScheduleAmounts } from '../domain/money-timeline-policy';
+import { openAmountsOfAgreement } from '../domain/money-timeline-policy';
 import { parseMahrAgreement } from '../public/mahr-agreement';
 import { deletePlanFundingSources } from './funding-sources.repository';
 import { recordPlanMahrInTransaction } from './mahr.repository';
@@ -63,17 +63,7 @@ import {
   weddingCostResponseInclude,
   type WeddingCostWithDetails,
 } from '../public/wedding-cost.presenter';
-import { scheduleAmountDue } from '../domain/payment-schedule-policy';
-
-// RA-BE-53: a pending schedule leaves finance asking for what its cost still
-// owes, at most, so the dashboard, its money items and the reminders name the
-// payment that is actually due.
-function amountDueOf(
-  amount: Prisma.Decimal,
-  cost: { totalAmount: Prisma.Decimal; paidAmount: Prisma.Decimal },
-): Prisma.Decimal {
-  return scheduleAmountDue(amount, cost.totalAmount, cost.paidAmount);
-}
+import { readOpenScheduleAmounts } from './wedding-costs.repository';
 
 /** A row id made before its write, in the schema's own form (a cuid). */
 function newRowId(): string {
@@ -606,7 +596,7 @@ export class FinancePortService implements FinancePort {
       },
       orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
     });
-    // RA-BE-53, the money tab's one rule (`openScheduleAmounts`): the dates
+    // RA-BE-53, the money tab's one rule (`openAmountsOfAgreement`): the dates
     // of one agreement share what it still owes, and a date left with
     // nothing is no payment to make. D174 (MODEL R2, L5): what was paid
     // settles the earliest dates first, so an excess comes off them.
@@ -617,9 +607,8 @@ export class FinancePortService implements FinancePort {
     const openAmounts = new Map<string, Prisma.Decimal>();
     for (const rows of byCost.values()) {
       const { totalAmount, paidAmount, mahrDeferredAmount } = rows[0].weddingCost;
-      const deferred = Prisma.Decimal.min(mahrDeferredAmount ?? 0, totalAmount);
-      for (const [id, amount] of openScheduleAmounts(
-        { totalAmount: totalAmount.minus(deferred), paid: paidAmount },
+      for (const [id, amount] of openAmountsOfAgreement(
+        { totalAmount, paid: paidAmount, mahrDeferredAmount },
         rows,
       )) {
         openAmounts.set(id, amount);
@@ -673,17 +662,32 @@ export class FinancePortService implements FinancePort {
             privateToUserId: true,
             totalAmount: true,
             paidAmount: true,
+            // D171: the mahr's dates are its advance's.
+            mahrDeferredAmount: true,
           },
         },
       },
     });
-    return schedules.map(({ weddingCost, ...schedule }) => {
-      const { totalAmount, paidAmount, ...cost } = weddingCost;
-      return {
-        ...schedule,
-        amount: amountDueOf(schedule.amount, { totalAmount, paidAmount }),
-        weddingCost: cost,
-      };
+    // D174 (MODEL R2, L5), the money tab's one rule: a reminder names the
+    // date's open part, read against ALL the agreement's pending dates (the
+    // window holds only some), and a date left with nothing is not reminded.
+    const open = await readOpenScheduleAmounts(
+      client,
+      [
+        ...new Map(
+          schedules.map(({ weddingCostId, weddingCost }) => [
+            weddingCostId,
+            { id: weddingCostId, ...weddingCost },
+          ]),
+        ).values(),
+      ],
+    );
+    return schedules.flatMap(({ weddingCost, ...schedule }) => {
+      const amount = open.get(schedule.id);
+      if (!amount || amount.lte(0)) return [];
+      const { totalAmount: _total, paidAmount: _paid, mahrDeferredAmount: _deferred, ...cost } =
+        weddingCost;
+      return [{ ...schedule, amount, weddingCost: cost }];
     });
   }
 

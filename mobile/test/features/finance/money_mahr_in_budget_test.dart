@@ -82,6 +82,8 @@ MoneySummary ownerPlan({required bool inside, int estimateLeft = 0}) {
       mahr: const MoneyExpectedTotals(agreed: '2000000', expected: '2000000'),
       total: '${2000000 + estimateLeft}',
       budgetLeft: '$budgetLeft',
+      // D170: the server sends both; the mahr agreed, they are equal.
+      prepLeft: '$budgetLeft',
     ),
     outstanding: const MoneyOutstanding(
       total: '1500000',

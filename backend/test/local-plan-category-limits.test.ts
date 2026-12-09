@@ -81,6 +81,8 @@ function serviceRecordingItems() {
         ...data,
       }),
     },
+    // D116: the plan's wedding row, made with it (`wedding_<plan>`).
+    planEvent: { create: async () => ({}) },
   };
   const prisma = {
     $transaction: async (work: (client: unknown) => Promise<unknown>) => work(tx),

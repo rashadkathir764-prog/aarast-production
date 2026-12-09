@@ -248,6 +248,9 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
   }
 
   Widget _details(GuestsProvider provider, Guest guest) {
+    final wedding = _occasions(guest).firstOrNull;
+    final weddingConfirmedOld =
+        wedding?.standing == OccasionStanding.confirmedOld;
     final phone = guest.phone;
     final name = guest.name.trim();
     final status = guest.isConfirmed
@@ -367,13 +370,31 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
                 label: label,
                 selected: status == value,
                 selectedColor: context.accent.primary,
+                // D116, D200 (review 2026-12-09): a confirmation of the
+                // wedding before its day, time or place changed is taken
+                // again here when the guest says they still come; it
+                // records the wedding as it is now.
                 onTap:
-                    !guest.editable || provider.isSubmitting || status == value
+                    !guest.editable ||
+                        provider.isSubmitting ||
+                        (status == value &&
+                            !(value == 'CONFIRMED' && weddingConfirmedOld))
                     ? null
                     : () => _setReply(provider, guest, value),
               ),
           ],
         ),
+        if (weddingConfirmedOld) ...[
+          const SizedBox(height: AarastV3Space.x1),
+          Text(
+            _standingLine(context, wedding!),
+            key: const ValueKey('guest-wedding-standing'),
+            style: JourneyType.of(
+              JourneyType.small,
+              color: AarastV3Color.textMuted,
+            ),
+          ),
+        ],
         if (guest.isConfirmed && guest.companionsCount > 0) ...[
           const SizedBox(height: AarastV3Space.x1),
           Text(

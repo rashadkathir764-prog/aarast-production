@@ -400,7 +400,34 @@ class JourneyWalk {
     if (find.byKey(const ValueKey('guests-add')).evaluate().isNotEmpty) {
       return tapKey('guests-add', wait: wait);
     }
+    // D187: the floating «+» steps aside while the page is read downwards
+    // and takes no touch then; a tap at its place lands on what lies under
+    // it (the tabs at 320). A person scrolls up a little and it comes back.
+    for (var i = 0; i < 3 && _quickAddAside; i++) {
+      final scrollables = find.byType(Scrollable).hitTestable();
+      if (scrollables.evaluate().isEmpty) break;
+      await tester.drag(
+        scrollables.first,
+        const Offset(0, 120),
+        warnIfMissed: false,
+      );
+      await settle(seconds: 0.6);
+    }
+    if (_quickAddAside) {
+      fail('زر الإضافة العائم ما رجع بعد التمرير لفوق');
+      return false;
+    }
     return tapKey('aarast-quick-action', wait: wait);
+  }
+
+  /// Whether the floating «+» is stepped aside (it ignores touches then).
+  bool get _quickAddAside {
+    final button = find.byKey(const ValueKey('aarast-quick-action'));
+    if (button.evaluate().isEmpty) return false;
+    return find
+        .ancestor(of: button, matching: find.byType(IgnorePointer))
+        .evaluate()
+        .any((element) => (element.widget as IgnorePointer).ignoring);
   }
 
   /// Finds a guest the way a person finds one among a hundred: «دوّر» and

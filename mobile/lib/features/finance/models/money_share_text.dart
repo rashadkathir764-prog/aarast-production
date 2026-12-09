@@ -1,3 +1,4 @@
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/utils/money_formatters.dart';
 import 'money_summary.dart';
 import 'wedding_cost.dart' show moneyValue;
@@ -40,7 +41,13 @@ String moneyShareText(
   final costWords = inside
       ? 'التكلفة المتوقعة مع المهر'
       : 'تكلفة العرس المتوقعة';
-  final left = summary.expected?.budgetLeft ?? budget.remaining;
+  // D170, D199-4: what is left is `prepLeft`, as the money tab says it; it
+  // is not known while the mahr is inside the budget and not agreed, and
+  // the summary says so rather than leaving the mahr out. A server before
+  // D170 sends neither, and the budget's own remainder stands.
+  final expectedLeft = summary.expected;
+  final left = expectedLeft == null ? budget.remaining : expectedLeft.prepLeft;
+  final leftUnknown = expectedLeft != null && left == null && inside;
   final owner = bridePlan ? 'العروس' : 'العريس';
   final lines = <String>['ملخص ميزانية «${planTitle.trim()}»', ''];
 
@@ -77,11 +84,13 @@ String moneyShareText(
       lines.add('• منه ما دفعه غير $owner: ${money(budget.paidByOthers)}');
     }
     lines.add('• المتبقي على الاتفاقات: ${money(budget.outstanding)}');
-    if (summary.hasBudget && left != null) {
+    if (summary.hasBudget && (left != null || leftUnknown)) {
       lines.add(
-        moneyValue(left) < 0
+        left != null && moneyValue(left) < 0
             ? '• فوق الميزانية بـ ${money(-moneyValue(left))}'
-            : '• المتبقي من الميزانية: ${money(left)}',
+            // Unknown: the money tab's own words (moneyPrepUnknown).
+            : '• المتبقي من الميزانية: '
+                  '${left == null ? aarastText.moneyPrepUnknown : money(left)}',
       );
     }
   }

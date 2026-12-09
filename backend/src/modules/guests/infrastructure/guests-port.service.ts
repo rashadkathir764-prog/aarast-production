@@ -8,6 +8,7 @@ import {
   occasionCounts,
   occasionStanding,
   toldOccasions,
+  weddingOccasionId,
   type OccasionCounts,
   type OccasionVersion,
 } from '../domain/guest-invitations';
@@ -115,8 +116,14 @@ export class GuestsPortService implements GuestsPort {
         select: { guestId: true, events: true },
       }),
     ]);
+    // Review 2026-12-09: «لم يردّوا» is about the wedding, as the guests tab
+    // and a helper's view count it: a guest sent the lunch alone has not
+    // been asked to the wedding yet.
+    const wedding = weddingOccasionId(weddingPlanId);
     const told = new Set(
-      sent.filter((row) => sendEvents(row).length > 0).map((row) => row.guestId),
+      sent
+        .filter((row) => sendEvents(row).some((event) => event.planEventId === wedding))
+        .map((row) => row.guestId),
     );
     return { total, confirmed, pending, awaitingReply: told.size, declined, incomplete };
   }

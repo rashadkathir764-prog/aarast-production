@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:aarast_mobile/core/maps/map_pin.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/network/server_reachability.dart';
 import 'package:aarast_mobile/core/offline/local_database_json.dart';
@@ -95,4 +96,60 @@ void main() {
       );
     },
   );
+
+  // Review 2026-12-09 (D181): a pin taken away with no network was sent as
+  // gone, and the phone's copy kept it, so the sheet, the week and the
+  // invitation's text showed the old place until the server answered.
+  test('a pin taken away offline is gone from the copy too', () async {
+    SharedPreferences.setMockInitialValues({});
+    final database = JsonLocalDatabase(await SharedPreferences.getInstance());
+    await database.initialize();
+    final reachability = ServerReachability();
+    final client = ApiClient(
+      tokenProvider: () async => 'token',
+      reachability: reachability,
+    );
+    client.dio.httpClientAdapter = _Down();
+    final offline = OfflineSyncService(
+      database: database,
+      apiClient: client,
+      reachability: reachability,
+    );
+    await offline.ensureCacheOwner('user-1');
+    await database.setMeta(
+      'plan-events:plan-1',
+      jsonEncode({
+        'weddingPlanId': 'plan-1',
+        'canEdit': true,
+        'items': [
+          {
+            'id': 'lunch',
+            'type': 'LUNCH',
+            'weddingPlanId': 'plan-1',
+          },
+        ],
+        'suggestions': <String>[],
+      }),
+    );
+    final api = PlanEventsApi(client, offline: offline);
+    // The pin was put from this phone (kept in its copy of the row)...
+    final placed = (await api.cachedView('plan-1'))!.items.single;
+    await api.update(
+      'plan-1',
+      placed,
+      const PlanEventDraft(pin: MapPin(15.3542, 44.2067), setsPlaceLinks: true),
+    );
+    final lunch = (await api.cachedView('plan-1'))!.items.single;
+    expect(lunch.pin, isNotNull);
+
+    // ...and taken away again, still with no network.
+    await api.update(
+      'plan-1',
+      lunch,
+      const PlanEventDraft(setsPlaceLinks: true),
+    );
+
+    final after = (await api.cachedView('plan-1'))!.items.single;
+    expect(after.pin, isNull);
+  });
 }

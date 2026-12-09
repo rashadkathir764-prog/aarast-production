@@ -177,7 +177,9 @@ class PlanEventsApi {
     final cached =
         await _reads.cachedItem(OfflineTables.cachedPlanEvents, id) ??
         {'id': id, 'weddingPlanId': weddingPlanId, 'type': event.type.wire};
-    final localJson = {...cached, ...payload, 'id': id};
+    // The copy shows what is sent: a pin taken away is only in [changes]
+    // (null coordinates), not in the draft's fields.
+    final localJson = {...cached, ...payload, ...changes, 'id': id};
     final json = await _writes.queued(
       entityType: 'plan_event',
       operation: 'update',

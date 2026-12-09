@@ -301,6 +301,25 @@ void main() {
     final snapshot = await service.loadSnapshot();
 
     expect(service.buildImportPayload(snapshot!)['estimatedBudget'], '1500000');
+    expect(service.buildImportPayload(snapshot)['currency'], 'YER');
+  });
+
+  // D195 (review 2026-12-09): the currency is changed in the money's budget
+  // sheet too. The import sent the draft's, so a plan whose money was all in
+  // riyals of Saudi Arabia reached the account in Yemeni riyals, the same
+  // figures in another money, and the first agreement locked it there.
+  test('the import carries the currency the plan\'s money holds now', () async {
+    final service = await buildService();
+    await service.database!.setMeta(
+      'money_budget:$guestPlanId',
+      jsonEncode({'totalBudget': '60000', 'currency': 'SAR'}),
+    );
+    final snapshot = await service.loadSnapshot();
+
+    final payload = service.buildImportPayload(snapshot!);
+
+    expect(payload['currency'], 'SAR');
+    expect(payload['estimatedBudget'], '60000');
   });
 
   // The server refuses a field it does not declare (`forbidNonWhitelisted`),

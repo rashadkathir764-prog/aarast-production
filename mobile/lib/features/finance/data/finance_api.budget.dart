@@ -379,6 +379,15 @@ mixin _FinanceBudgetApi on _FinanceApiCore {
     return text == null || text.isEmpty ? null : text;
   }
 
+  /// D195: the currency a plan kept on the phone holds its money in (its own
+  /// budget save); null when that save never named one, and the plan's
+  /// first choice stands.
+  Future<String?> localBudgetCurrency(String planId) async {
+    final currency = (await _local.readBudget(planId))?['currency'];
+    final text = currency?.toString().trim();
+    return text == null || text.isEmpty ? null : text;
+  }
+
   /// D114: the groom's answer as a plan kept on the phone holds it in its
   /// money (its own budget save); null when that save never named it.
   Future<bool?> localBudgetIncludesMahr(String planId) async {

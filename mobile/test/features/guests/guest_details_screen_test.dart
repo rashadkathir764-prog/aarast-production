@@ -29,9 +29,11 @@ Guest _guest({
   List<GuestEventReply> events = const [],
   DateTime? linkOpenedAt,
   int companions = 0,
+  int? weddingAnsweredVersion,
 }) {
   final now = DateTime.utc(2026, 10, 15);
   return Guest(
+    weddingAnsweredVersion: weddingAnsweredVersion,
     editable: editable,
     id: id,
     weddingPlanId: planId,
@@ -157,9 +159,12 @@ class _FakeGuestsApi extends GuestsApi {
   }
 }
 
-/// The plan's occasions: the wedding and a lunch.
+/// The plan's occasions: the wedding (at [weddingVersion]) and a lunch.
 class _Events extends PlanEventsApi {
-  _Events() : super(ApiClient(tokenProvider: () async => null));
+  _Events({this.weddingVersion = 1})
+    : super(ApiClient(tokenProvider: () async => null));
+
+  final int weddingVersion;
 
   @override
   Future<PlanEventsView> list(String weddingPlanId) async =>
@@ -168,7 +173,12 @@ class _Events extends PlanEventsApi {
         'canEdit': true,
         'party': 'GROOM',
         'items': [
-          {'id': null, 'type': 'WEDDING', 'isMain': true},
+          {
+            'id': null,
+            'type': 'WEDDING',
+            'isMain': true,
+            'version': weddingVersion,
+          },
           {'id': 'lunch', 'type': 'LUNCH', 'date': '2027-01-20'},
         ],
         'suggestions': const [],
@@ -179,6 +189,7 @@ Future<_FakeGuestsApi> _pump(
   WidgetTester tester,
   Guest guest, {
   bool withEvents = false,
+  int weddingVersion = 1,
   JourneyProfile profile = JourneyProfile.groom,
 }) async {
   tester.view.devicePixelRatio = 1;
@@ -194,7 +205,9 @@ Future<_FakeGuestsApi> _pump(
         ChangeNotifierProvider<GuestsProvider>.value(value: provider),
         if (withEvents)
           ChangeNotifierProvider<PlanEventsProvider>(
-            create: (_) => PlanEventsProvider(api: _Events()),
+            create: (_) => PlanEventsProvider(
+              api: _Events(weddingVersion: weddingVersion),
+            ),
           ),
       ],
       child: MaterialApp(
@@ -284,6 +297,57 @@ void main() {
     expect(api.updates, ['CONFIRMED']);
     expect(find.text('أكّد'), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  // D116, D200 (review 2026-12-09): the wedding moved after the guest
+  // confirmed. The page says so, as it does for every other occasion, and
+  // the owner records the guest's new «yes» (it was refused as the chosen
+  // chip, and the guest stayed among those told of the change).
+  testWidgets('a wedding confirmed before it moved is said, and confirmed '
+      'again by hand', (tester) async {
+    final api = await _pump(
+      tester,
+      _guest(
+        status: 'CONFIRMED',
+        attendanceStatus: 'CONFIRMED',
+        told: _toldWedding,
+        weddingAnsweredVersion: 1,
+      ),
+      withEvents: true,
+      weddingVersion: 2,
+    );
+
+    expect(
+      find.byKey(const ValueKey('guest-wedding-standing')),
+      findsOneWidget,
+    );
+    expect(find.text('أكّد قبل تغيّر الموعد أو المكان'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('guest-reply-CONFIRMED')));
+    await tester.pumpAndSettle();
+    expect(api.updates, ['CONFIRMED']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a wedding confirmed as it is now takes no second tap', (
+    tester,
+  ) async {
+    final api = await _pump(
+      tester,
+      _guest(
+        status: 'CONFIRMED',
+        attendanceStatus: 'CONFIRMED',
+        told: _toldWedding,
+        weddingAnsweredVersion: 2,
+      ),
+      withEvents: true,
+      weddingVersion: 2,
+    );
+
+    expect(find.byKey(const ValueKey('guest-wedding-standing')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('guest-reply-CONFIRMED')));
+    await tester.pumpAndSettle();
+    expect(api.updates, isEmpty);
   });
 
   testWidgets('an uninvited guest offers to send the invitation', (

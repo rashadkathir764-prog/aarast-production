@@ -51,12 +51,22 @@ export interface WeddingPlanUpdateData {
   budgetIncludesMahr?: boolean;
 }
 
-export function createWeddingPlan(tx: Prisma.TransactionClient, data: WeddingPlanCreateData) {
+export async function createWeddingPlan(tx: Prisma.TransactionClient, data: WeddingPlanCreateData) {
   // D116: every plan has its wedding row from the start; its day stays the
-  // plan's, and the row holds the time, the place and its version.
-  return tx.weddingPlan.create({
-    data: { ...data, events: { create: { type: 'WEDDING' } } },
+  // plan's, and the row holds the time, the place and its version. Its id
+  // is `wedding_<plan>`, the one every other maker of the row and the phone
+  // use, so what a guest was told of the wedding matches before the phone
+  // has read the plan's occasions.
+  const plan = await tx.weddingPlan.create({ data: { ...data } });
+  await tx.planEvent.create({
+    data: { id: weddingEventId(plan.id), weddingPlanId: plan.id, type: 'WEDDING' },
   });
+  return plan;
+}
+
+/** D116: the wedding row's id, fixed by the plan's. */
+export function weddingEventId(weddingPlanId: string): string {
+  return `wedding_${weddingPlanId}`;
 }
 
 export function updateWeddingPlan(

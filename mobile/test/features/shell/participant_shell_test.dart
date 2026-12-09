@@ -430,7 +430,8 @@ void main() {
 
     expect(find.text('جهّز البدلة'), findsWidgets);
     expect(find.text('أنت'), findsOneWidget);
-    expect(find.text('لك'), findsOneWidget);
+    // NEW-988: «المسؤول: أنت» says it once; no «لك» tag above it.
+    expect(find.text('لك'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

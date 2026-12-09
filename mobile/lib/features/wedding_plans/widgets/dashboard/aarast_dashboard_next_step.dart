@@ -44,7 +44,7 @@ class _JourneyNextStep extends StatelessWidget {
           ? 'غدًا'
           : days == 0
           ? 'اليوم'
-          : 'متأخرة ${arabicDays(-days)}';
+          : overdueSince(-days);
       if (days > 2) daysLeft = days;
       eyebrow = when == null ? 'الخطوة التالية' : 'الخطوة التالية · $when';
       title = due.title;

@@ -221,11 +221,6 @@
     "description": "Under «قد يكون مكررًا»: where the question is answered.",
     "placeholders": {"gender": {"type": "String", "description": "The reader's form: female or male."}}
   },
-  "moneyLateSince": "متأخرة منذ {day}",
-  "@moneyLateSince": {
-    "description": "EXPERIENCE §3.1: the state of an overdue date in the summary and the payments lists (a row state, never a card).",
-    "placeholders": {"day": {"type": "String", "description": "The date it was due, «1 ديسمبر»."}}
-  },
   "moneyPledgeLate": "موعود {name} تأخر",
   "@moneyPledgeLate": {
     "description": "A summary row: promised money whose day has passed and that was not recorded as received.",

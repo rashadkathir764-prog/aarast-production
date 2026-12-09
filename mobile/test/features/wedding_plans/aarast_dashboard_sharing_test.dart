@@ -241,7 +241,7 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('aarast-home-today')), findsOneWidget);
-    expect(find.text('دفعة متأخرة 3 أيام'), findsOneWidget);
+    expect(find.text('دفعة متأخرة منذ 3 أيام'), findsOneWidget); // D204
     expect(find.text('دفعة اليوم'), findsNothing);
     // One payment, written whole (RA-MO-334), and it opens its recording.
     expect(find.textContaining('1,250,000'), findsOneWidget);

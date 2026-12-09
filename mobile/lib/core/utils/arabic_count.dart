@@ -65,6 +65,12 @@ String arabicDays(int count) => arabicCount(
   other: 'يوم',
 );
 
+/// «متأخرة منذ 8 أيام»: how every row and tag says a date has passed
+/// (D204). [days] is how many whole days ago it fell; under one it is plain
+/// «متأخرة». The date itself stays in the item's page, under «الموعد».
+String overdueSince(int days) =>
+    days < 1 ? 'متأخرة' : 'متأخرة منذ ${arabicDays(days)}';
+
 /// The day word beside digits a screen draws itself («55» over «يومًا على
 /// عرسك»): the same forms as [arabicDays], so the drawn count and the spoken
 /// one read alike.

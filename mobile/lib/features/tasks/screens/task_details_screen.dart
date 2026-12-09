@@ -14,7 +14,6 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/plan_day.dart';
-import '../../../core/utils/arabic_for.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/name_letter.dart';
@@ -328,15 +327,11 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
               )
             else if (late)
               JourneyTag(
-                label: 'متأخرة ${arabicDays(lateDays)}',
+                label: overdueSince(lateDays),
                 color: AarastV3Color.danger,
                 soft: AarastV3Color.dangerSoft,
               ),
-            JourneyTag(
-              label: mine ? 'لك' : arabicFor(responsible),
-              color: context.accent.primary,
-              soft: context.accent.primarySoft,
-            ),
+            // NEW-988: who carries it is said once, in «المسؤول» below.
             if (task.isPrivate)
               const JourneyTag(
                 label: 'لا يراها غيرك',

@@ -370,7 +370,7 @@ class _DueRow extends StatelessWidget {
     final when = day == null
         ? 'بلا موعد'
         : late
-        ? 'متأخرة ${arabicDays(-days!)}'
+        ? overdueSince(-(days ?? 0))
         : days == 0
         ? 'اليوم'
         : days == 1

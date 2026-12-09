@@ -294,7 +294,7 @@ void main() {
       tester.getTopLeft(overdue).dy,
       lessThan(tester.getTopLeft(month).dy),
     );
-    expect(find.textContaining('كان موعدها'), findsOneWidget);
+    expect(find.textContaining('متأخرة منذ'), findsOneWidget); // D204
     expect(tester.takeException(), isNull);
   });
 
@@ -459,8 +459,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('تذوّق الضيافة'), findsOneWidget);
-    expect(find.text('متأخرة 3 أيام'), findsOneWidget);
-    expect(find.text('لصالح'), findsOneWidget);
+    expect(find.text('متأخرة منذ 3 أيام'), findsOneWidget); // D204
+    // NEW-988: the name in «المسؤول» and on the contact card, no tag.
+    expect(find.text('صالح'), findsNWidgets(2));
+    expect(find.text('لصالح'), findsNothing);
     expect(find.textContaining('كان '), findsOneWidget);
     expect(find.byKey(const ValueKey('task-contact')), findsOneWidget);
     expect(find.text('خطوات صغيرة'), findsOneWidget);
@@ -514,7 +516,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('لليلى'), findsOneWidget);
+      expect(find.text('ليلى'), findsNWidgets(2)); // «المسؤول», contact
+      expect(find.text('لليلى'), findsNothing);
       expect(find.text('عضو مشارك'), findsNothing);
       expect(find.byKey(const ValueKey('task-contact-call')), findsOneWidget);
       expect(tester.takeException(), isNull);

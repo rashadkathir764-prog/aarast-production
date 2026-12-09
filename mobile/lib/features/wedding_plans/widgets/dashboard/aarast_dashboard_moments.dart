@@ -209,10 +209,10 @@ class _TodayDue extends StatelessWidget {
   }
 }
 
-/// «دفعة اليوم», «دفعة غدًا», «دفعة بعد 3 أيام», «دفعة متأخرة 3 أيام».
+/// «دفعة اليوم», «دفعة غدًا», «دفعة بعد 3 أيام», «دفعة متأخرة منذ 3 أيام».
 String _paymentWhen(int days) {
   String count(int n) => arabicDays(n);
-  if (days < 0) return 'دفعة متأخرة ${count(-days)}';
+  if (days < 0) return 'دفعة ${overdueSince(-days)}';
   return switch (days) {
     0 => 'دفعة اليوم',
     1 => 'دفعة غدًا',

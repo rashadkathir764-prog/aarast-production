@@ -247,7 +247,7 @@ class _DueRow extends StatelessWidget {
       subs: [
         if (late)
           _sub(
-            context.text.moneyLateSince(formatArabicDayMonth(day)),
+            overdueSince(-daysUntilPlanDay(day)), // D204
             color: AarastV3Color.danger,
             icon: LucideIcons.alertCircle,
             bold: true,

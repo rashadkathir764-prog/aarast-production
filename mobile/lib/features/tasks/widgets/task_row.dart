@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/utils/plan_day.dart';
+import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../../core/utils/name_letter.dart';
@@ -12,7 +13,7 @@ import '../models/wedding_task.dart';
 import '../utils/task_display.dart';
 
 /// When a task is due, the way people say it: «اليوم», «بكرة», «السبت»,
-/// «15 نوفمبر», or «كان موعدها 10 أكتوبر» once it is late.
+/// «15 نوفمبر», or «متأخرة منذ 3 أيام» once it is late (D204).
 String taskWhenLabel(WeddingTask task, {DateTime? now}) {
   if (task.status == 'CANCELLED') return 'ملغية';
   if (task.isDone) return 'منجزة';
@@ -20,7 +21,7 @@ String taskWhenLabel(WeddingTask task, {DateTime? now}) {
   if (due == null) return 'بدون موعد';
   // D11, RA-MO-25: whole days from today in Sana'a.
   final days = daysUntilPlanDay(due, now: now);
-  if (days < 0) return 'كان موعدها ${formatArabicDayMonth(due)}';
+  if (days < 0) return overdueSince(-days); // D204
   if (days == 0) return 'اليوم';
   if (days == 1) return 'غدًا';
   if (days < 7) return formatArabicWeekday(due);

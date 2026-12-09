@@ -590,7 +590,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
   await walk.step('w26_overdue_task', 'فتح المهمة المتأخرة', () async {
     if (!await walk.tapText(p.lateTask, wait: 3)) return;
     walk.expectSee(p.lateTask);
-    walk.expectSee('متأخرة 7 أيام', why: 'موعدها قبل أسبوع في البيانات');
+    walk.expectSee('متأخرة منذ 7 أيام', why: 'موعدها قبل أسبوع في البيانات');
     walk.expectSee('1 من 3');
   });
   await walk.back();

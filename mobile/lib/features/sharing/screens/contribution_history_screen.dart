@@ -219,8 +219,19 @@ class _ContributionHistoryScreenState extends State<ContributionHistoryScreen> {
       for (var i = 0; i < _actors.length; i++)
         _actors[i].userId: JourneyAvatar.paletteAt(context, i),
     };
+    // UX-002: the rows come in the order they were recorded (the paging
+    // order), and each is said under the day it was done. A row done offline
+    // and recorded weeks later came first, under its old day, above the days
+    // after it. They are read by the day they were done, newest first.
+    final byDay = [...rows]
+      ..sort((a, b) {
+        final byTime = _when(b.event).compareTo(_when(a.event));
+        if (byTime != 0) return byTime;
+        final byRecord = b.event.capturedAt.compareTo(a.event.capturedAt);
+        return byRecord != 0 ? byRecord : b.event.id.compareTo(a.event.id);
+      });
     final days = <DateTime, List<ContributionActivity>>{};
-    for (final row in rows) {
+    for (final row in byDay) {
       final at = _when(row.event);
       days.putIfAbsent(DateTime(at.year, at.month, at.day), () => []).add(row);
     }

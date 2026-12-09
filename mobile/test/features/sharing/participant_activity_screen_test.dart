@@ -39,6 +39,22 @@ void main() {
     },
   );
 
+  // UX-002: the server pages by when a row was recorded; a row recorded
+  // late (an action done offline, synced weeks after) came first under its
+  // old day, above the days after it. The days read newest first.
+  testWidgets('a row recorded late sits under its own day, newest day first', (
+    tester,
+  ) async {
+    final api = _Api(owner: true, syncedLate: true);
+    await _pump(tester, api);
+
+    final november = tester.getTopLeft(find.text('19 نوفمبر'));
+    final september = tester.getTopLeft(find.text('20 سبتمبر'));
+    expect(november.dy, lessThan(september.dy), reason: 'newest day first');
+    final late = tester.getTopLeft(find.textContaining('حدد موعد العرس'));
+    expect(late.dy, greaterThan(september.dy), reason: 'under its own day');
+  });
+
   testWidgets('a filter asks the server for that section only', (tester) async {
     final api = _Api(owner: true);
     await _pump(tester, api);
@@ -282,10 +298,15 @@ Future<void> _pump(WidgetTester tester, _Api api) async {
 typedef _Request = ({String? section, String? contributorUserId, int offset});
 
 class _Api extends SharingApi {
-  _Api({required this.owner, this.partnerBride = false, this.salehGender})
-    : super(ApiClient(tokenProvider: () async => null));
+  _Api({
+    required this.owner,
+    this.partnerBride = false,
+    this.salehGender,
+    this.syncedLate = false,
+  }) : super(ApiClient(tokenProvider: () async => null));
 
   final bool owner;
+  final bool syncedLate;
   final bool partnerBride;
   final ParticipantGender? salehGender;
   final List<_Request> requests = [];
@@ -335,6 +356,21 @@ class _Api extends SharingApi {
       offset: offset,
     ));
     final events = switch (contributorUserId) {
+      // The server's order: the row recorded last comes first.
+      'user-saleh' when syncedLate => [
+        _json(
+          'e-synced',
+          at: '2026-09-20T09:00:00.000Z',
+          captured: '2026-11-20T09:00:00.000Z',
+          snapshot: {'title': 'حدد موعد العرس'},
+        ),
+        _json(
+          'e-november',
+          at: '2026-11-19T09:00:00.000Z',
+          snapshot: {'title': 'اطبع الكروت'},
+        ),
+      ],
+      'user-father' when syncedLate => <Map<String, dynamic>>[],
       'user-saleh' => [
         _json(
           'e-saleh',
@@ -418,6 +454,7 @@ SharedMember _member(
 Map<String, dynamic> _json(
   String id, {
   required String at,
+  String? captured,
   String section = 'TASKS',
   String entityType = 'TASK',
   String action = 'CREATED',
@@ -428,7 +465,7 @@ Map<String, dynamic> _json(
   'entityType': entityType,
   'action': action,
   'occurredAt': at,
-  'capturedAt': at,
+  'capturedAt': captured ?? at,
   'snapshot': snapshot,
 };
 

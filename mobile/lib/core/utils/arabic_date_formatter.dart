@@ -68,6 +68,24 @@ String arabicWhenDay(DateTime at, DateTime now) {
   return formatArabicDayMonth(local);
 }
 
+/// «10:20 الصباح», «4:00 العصر», «8:00 المساء», «2:00 الليل»: a time as a
+/// person says it, on a twelve-hour clock. The one clock the app shows (a
+/// chat, a log, a reminder, the last send); [at] is read as given, so a
+/// server time is turned to the phone's first.
+String formatArabicClock(DateTime at) {
+  final hour = at.hour;
+  final part = switch (hour) {
+    < 4 => 'الليل',
+    < 12 => 'الصباح',
+    < 15 => 'الظهر',
+    < 18 => 'العصر',
+    _ => 'المساء',
+  };
+  final twelve = hour % 12 == 0 ? 12 : hour % 12;
+  final minute = at.minute.toString().padLeft(2, '0');
+  return '$twelve:$minute $part';
+}
+
 /// «الخميس».
 String formatArabicWeekday(DateTime date) => _arabicWeekdays[date.weekday - 1];
 

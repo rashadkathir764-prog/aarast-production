@@ -794,7 +794,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('10:40'), findsOneWidget);
+    expect(find.text('10:40 الصباح'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('أمس'), findsOneWidget);
     expect(find.text('12 أكتوبر'), findsOneWidget);

@@ -7,6 +7,7 @@ import '../experience_v3/aarast_v3.dart';
 import '../network/server_reachability.dart';
 import '../routing/app_router.dart';
 import '../theme/app_theme.dart';
+import '../utils/arabic_date_formatter.dart';
 import '../utils/app_clock.dart';
 import '../utils/arabic_count.dart';
 import '../widgets/aarast_loading_state.dart' show AarastInlineSpinner;
@@ -689,8 +690,4 @@ OfflineSyncService? _maybeSyncService(BuildContext context) {
   }
 }
 
-String _shortTime(DateTime value) {
-  final hour = value.hour.toString().padLeft(2, '0');
-  final minute = value.minute.toString().padLeft(2, '0');
-  return '$hour:$minute';
-}
+String _shortTime(DateTime value) => formatArabicClock(value.toLocal());

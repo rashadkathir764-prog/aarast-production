@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../core/media/aarast_network_image.dart';
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/media/media_upload_api.dart';
+import '../../../core/utils/arabic_date_formatter.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/money_formatters.dart' show fullMoneyFromText;
@@ -596,13 +597,8 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 }
 
-/// «10:12».
-String _clock(DateTime at) {
-  final local = at.toLocal();
-  final hour = local.hour.toString().padLeft(2, '0');
-  final minute = local.minute.toString().padLeft(2, '0');
-  return '$hour:$minute';
-}
+/// «10:12 الصباح», the app's one clock.
+String _clock(DateTime at) => formatArabicClock(at.toLocal());
 
 /// The customer's own messages sit on the reading side in cobalt (f06); the
 /// provider's sit on the far side in teal (p34). Theirs are white.

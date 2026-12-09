@@ -178,17 +178,13 @@ class _ConversationListViewState extends State<ConversationListView> {
   }
 }
 
-/// «10:40» today, «أمس», the weekday within a week, else «12 أكتوبر».
+/// «10:40 الصباح» today, «أمس», the weekday within a week, else «12 أكتوبر».
 String _whenLabel(DateTime at, DateTime now) {
   final local = at.toLocal();
   final day = DateTime(local.year, local.month, local.day);
   final today = DateTime(now.year, now.month, now.day);
   final days = today.difference(day).inDays;
-  if (days <= 0) {
-    final hour = local.hour.toString().padLeft(2, '0');
-    final minute = local.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
+  if (days <= 0) return formatArabicClock(local);
   if (days == 1) return 'أمس';
   if (days < 7) return formatArabicWeekday(local);
   return formatArabicDayMonth(local);

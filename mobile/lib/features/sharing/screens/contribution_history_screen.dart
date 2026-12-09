@@ -311,22 +311,9 @@ String _dayLabel(DateTime day) {
   return formatArabicDayMonth(day);
 }
 
-/// «10:20 الصبح», «4:00 العصر», «7:45 المسا»: one set of spoken words, the
-/// same as the provider's join screen («مساءً» sat beside «الصبح»).
+/// The app's one clock ([formatArabicClock]).
 @visibleForTesting
-String historyClock(DateTime at) {
-  final hour = at.hour;
-  final part = switch (hour) {
-    < 4 => 'الليل',
-    < 12 => 'الصباح',
-    < 15 => 'الظهر',
-    < 18 => 'العصر',
-    _ => 'المساء',
-  };
-  final twelve = hour % 12 == 0 ? 12 : hour % 12;
-  final minute = at.minute.toString().padLeft(2, '0');
-  return '$twelve:$minute $part';
-}
+String historyClock(DateTime at) => formatArabicClock(at);
 
 class _ActivityRow extends StatelessWidget {
   const _ActivityRow({required this.activity, required this.color});

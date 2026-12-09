@@ -3,17 +3,8 @@ part of 'task_details_screen.dart';
 /// A reminder's day and time in the app's words.
 String _reminderWords(DateTime at) {
   final local = at.toLocal();
-  final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
-  final minute = local.minute.toString().padLeft(2, '0');
-  // RA-MO-187: 12:30 at noon was said «12:30 المساء».
-  final half = local.hour < 12
-      ? 'الصباح'
-      : local.hour < 15
-      ? 'الظهر'
-      : local.hour < 18
-      ? 'العصر'
-      : 'المساء';
-  return '${formatArabicWeekdayDayMonth(local)} · $hour:$minute $half';
+  // RA-MO-187 (12:30 at noon said «المساء») holds in the one clock.
+  return '${formatArabicWeekdayDayMonth(local)} · ${formatArabicClock(local)}';
 }
 
 /// G36: the task's reminder, set, moved and taken off from the page.

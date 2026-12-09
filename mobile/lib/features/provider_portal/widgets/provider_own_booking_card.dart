@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
-import '../../../core/forms/latin_digits_formatter.dart';
+import '../../finance/finance_api.dart'
+    show MoneyInputFormatter, formatMoneyInputValue;
 import '../../../core/l10n/aarast_text.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/phone/phone_links.dart';
@@ -429,7 +429,7 @@ class _PaymentSheetState extends State<_PaymentSheet> {
   /// D189 (6): one payment however often the sheet resends it.
   final _requestId = ApiClient.newClientRequestId();
   late final _amount = TextEditingController(
-    text: widget.booking.nextDueAmount?.toString(),
+    text: formatMoneyInputValue(widget.booking.nextDueAmount),
   );
   DateTime _paidOn = sanaaToday();
   String? _amountError;
@@ -472,10 +472,7 @@ class _PaymentSheetState extends State<_PaymentSheet> {
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.right,
               autofocus: true,
-              inputFormatters: [
-                const LatinDigitsFormatter(),
-                LengthLimitingTextInputFormatter(12),
-              ],
+              inputFormatters: const [MoneyInputFormatter()],
               errorText: _amountError,
               onChanged: (_) {
                 if (_amountError != null) setState(() => _amountError = null);

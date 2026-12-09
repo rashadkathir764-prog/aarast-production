@@ -316,6 +316,19 @@ void main() {
       '400000',
     );
     await tester.pumpAndSettle();
+    // An amount reads grouped as he types it, as the couple's fields do
+    // (walk audit_provider_money read «100000», 2026-12-10).
+    String typed(String key) => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .controller
+        .text;
+    expect(typed('own-booking-price'), '1,200,000');
+    expect(typed('own-booking-deposit'), '400,000');
     await tester.tap(find.byKey(const Key('own-booking-save')));
     await tester.pumpAndSettle();
 
@@ -347,6 +360,8 @@ void main() {
       ),
       '300000',
     );
+    await tester.pump();
+    expect(typed('own-payment-amount'), '300,000');
     await tester.tap(find.byKey(const Key('own-payment-save')));
     await tester.pumpAndSettle();
     expect(find.byType(ProviderReceiptScreen), findsOneWidget);

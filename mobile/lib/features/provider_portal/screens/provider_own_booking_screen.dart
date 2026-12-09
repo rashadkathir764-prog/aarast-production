@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
+import '../../finance/finance_api.dart'
+    show MoneyInputFormatter, formatMoneyInputValue;
 import '../../../core/l10n/aarast_text.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/arabic_date_formatter.dart';
@@ -44,14 +46,14 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
   late final _name = TextEditingController(text: widget.booking?.clientName);
   late final _phone = TextEditingController(text: widget.booking?.clientPhone);
   late final _price = TextEditingController(
-    text: widget.booking?.price?.toString(),
+    text: formatMoneyInputValue(widget.booking?.price),
   );
   final _deposit = TextEditingController();
 
   /// D189 (11): the day the deposit came in, today unless he picks another.
   DateTime _depositOn = sanaaToday();
   late final _nextDue = TextEditingController(
-    text: widget.booking?.nextDueAmount?.toString(),
+    text: formatMoneyInputValue(widget.booking?.nextDueAmount),
   );
   late final _note = TextEditingController(text: widget.booking?.note);
   late ProviderOwnOccasion _occasion =
@@ -360,10 +362,9 @@ class _ProviderOwnBookingScreenState extends State<ProviderOwnBookingScreen> {
       keyboardType: TextInputType.number,
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.right,
-      inputFormatters: [
-        const LatinDigitsFormatter(),
-        LengthLimitingTextInputFormatter(12),
-      ],
+      // Grouped as typed, Arabic digits read, twelve digits at most: the
+      // couple's own amount field (D112).
+      inputFormatters: const [MoneyInputFormatter()],
       validator: (value) {
         final raw = value?.trim() ?? '';
         if (raw.isEmpty) return null;

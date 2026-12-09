@@ -6,6 +6,8 @@ import '../../../core/l10n/aarast_text.dart';
 import '../../../core/utils/currency_label.dart';
 import '../data/provider_text_limits.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
+import '../../finance/finance_api.dart'
+    show MoneyInputFormatter, formatMoneyInputValue;
 
 /// What the provider wrote for the service he joins with.
 typedef ProviderJoiningServiceInput = ({
@@ -67,7 +69,9 @@ class _JoiningServiceSheet extends StatefulWidget {
 
 class _JoiningServiceSheetState extends State<_JoiningServiceSheet> {
   late final _title = TextEditingController(text: widget.title ?? '');
-  late final _price = TextEditingController(text: _wholeAmount(widget.price));
+  late final _price = TextEditingController(
+    text: formatMoneyInputValue(_wholeAmount(widget.price)),
+  );
   late final _about = TextEditingController(text: widget.about ?? '');
   late String _currency = knownCurrencyOr(widget.currency, defaultCurrencyCode);
   bool _attempted = false;
@@ -90,7 +94,7 @@ class _JoiningServiceSheetState extends State<_JoiningServiceSheet> {
 
   bool get _valid =>
       _title.text.trim().length >= 2 &&
-      (int.tryParse(_price.text.trim()) ?? 0) > 0;
+      (int.tryParse(typedAmount(_price.text)) ?? 0) > 0;
 
   Future<void> _save() async {
     if (!_valid) {
@@ -103,7 +107,7 @@ class _JoiningServiceSheetState extends State<_JoiningServiceSheet> {
     });
     final error = await widget.onSave((
       title: _title.text.trim(),
-      price: _price.text.trim(),
+      price: typedAmount(_price.text),
       currency: _currency,
       about: _about.text.trim(),
     ));
@@ -154,9 +158,10 @@ class _JoiningServiceSheetState extends State<_JoiningServiceSheet> {
           controller: _price,
           suffix: currencyLabelAr(_currency),
           keyboardType: TextInputType.number,
-          inputFormatters: [LatinDigitsFormatter()],
+          inputFormatters: const [MoneyInputFormatter()],
           textInputAction: TextInputAction.next,
-          errorText: _attempted && (int.tryParse(_price.text.trim()) ?? 0) <= 0
+          errorText:
+              _attempted && (int.tryParse(typedAmount(_price.text)) ?? 0) <= 0
               ? 'اكتب سعر خدمتك'
               : null,
           onChanged: (_) {
@@ -168,7 +173,9 @@ class _JoiningServiceSheetState extends State<_JoiningServiceSheet> {
           keyPrefix: 'provider-service-sheet-currency',
           label: aarastText.providerPriceCurrency,
           value: _currency,
-          onChanged: _saving ? null : (code) => setState(() => _currency = code),
+          onChanged: _saving
+              ? null
+              : (code) => setState(() => _currency = code),
         ),
         const SizedBox(height: AarastV3Space.x2),
         JourneyTextField(

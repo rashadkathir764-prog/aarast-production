@@ -549,6 +549,9 @@ void main() {
   ) async {
     final provider = PlanEventsProvider(api: _Api(_view(weddingDay: null)));
     await _pump(tester, provider);
+    // Its day, not «اليوم» (today), is what is not set yet.
+    expect(find.textContaining('يومها لم يُحدَّد بعد'), findsWidgets);
+    expect(find.textContaining('اليوم لم يُحدَّد'), findsNothing);
 
     await tester.tap(find.byTooltip('تعديل الزفاف'));
     await tester.pumpAndSettle();

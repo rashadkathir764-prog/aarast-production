@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
+import '../../finance/finance_api.dart'
+    show MoneyInputFormatter, formatMoneyInputValue;
 import '../../../core/utils/currency_label.dart';
 import '../../marketplace/marketplace_api.dart'
     show MarketplaceService, ProviderPackage;
@@ -52,7 +54,12 @@ class _ListingSheetState extends State<_ListingSheet> {
     text: widget.service?.title ?? widget.package!.title,
   );
   late final _price = TextEditingController(
-    text: widget.service?.basePrice ?? widget.package!.price ?? '',
+    // The stored «350000.00» as he reads it, grouped and whole.
+    text: formatMoneyInputValue(
+      (widget.service?.basePrice ?? widget.package!.price ?? '')
+          .split('.')
+          .first,
+    ),
   );
   late final _includes = TextEditingController(
     text: widget.service?.description ?? widget.package!.description ?? '',
@@ -178,6 +185,7 @@ class _ListingSheetState extends State<_ListingSheet> {
             key: const Key('provider-listing-price'),
             label: _isService ? 'السعر من' : 'السعر',
             controller: _price,
+            inputFormatters: const [MoneyInputFormatter()],
             keyboardType: TextInputType.number,
             suffix: currencyLabelAr(_currency),
             errorText: _priceError,

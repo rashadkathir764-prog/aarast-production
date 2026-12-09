@@ -11,6 +11,7 @@ import '../../../core/forms/aarast_form_draft_binding.dart';
 import '../../../core/forms/aarast_form_draft_store.dart';
 import '../../../core/forms/aarast_form_success.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
+import '../../finance/finance_api.dart' show MoneyInputFormatter;
 import '../../../core/l10n/aarast_text.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
@@ -152,6 +153,8 @@ class _AddProviderPackageScreenState extends State<AddProviderPackageScreen> {
                         controller: _priceController,
                         validator: (value) =>
                             providerListingPriceError(value ?? ''),
+                        // Grouped as typed, as every amount in the app.
+                        inputFormatters: const [MoneyInputFormatter()],
                         keyboardType: TextInputType.number,
                         textDirection: TextDirection.ltr,
                         textAlign: TextAlign.right,

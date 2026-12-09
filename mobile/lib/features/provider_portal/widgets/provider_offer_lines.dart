@@ -3,6 +3,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
+import '../../finance/finance_api.dart' show MoneyInputFormatter;
 import '../../../core/l10n/aarast_text.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/facts_line.dart';
@@ -168,6 +169,7 @@ class ProviderOfferLinesEditorState extends State<ProviderOfferLinesEditor> {
                   key: const Key('provider-offer-line-amount'),
                   label: 'سعرها',
                   controller: _amount,
+                  inputFormatters: const [MoneyInputFormatter()],
                   keyboardType: TextInputType.number,
                 ),
               ),

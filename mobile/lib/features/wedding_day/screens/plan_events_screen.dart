@@ -165,7 +165,8 @@ class _EventCard extends StatelessWidget {
     final (color, soft) = event.type.colors(context.accent);
     final date = event.date;
     final when = factsLine([
-      date == null ? 'اليوم لم يُحدَّد' : formatArabicWeekdayDayMonth(date),
+      // «اليوم» alone read as «today»: it is the event's day that is unset.
+      date == null ? 'يومها لم يُحدَّد بعد' : formatArabicWeekdayDayMonth(date),
       ?event.timeLabel,
     ]);
     final tag = event.isMain ? 'المناسبة الرئيسية' : event.note;

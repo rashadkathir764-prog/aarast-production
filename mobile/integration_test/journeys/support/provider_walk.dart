@@ -211,6 +211,10 @@ Future<void> runStudioWalk(WidgetTester tester) async {
     await walk.enterField('اسم العميل', 'أبو فهد الصباحي');
     await walk.enterField('السعر المتفق', '800000');
     await walk.enterField('العربون المستلم', '200000');
+    // The amounts read grouped as typed, as the couple's fields do.
+    walk.expectSee('800,000');
+    walk.expectSee('200,000');
+    await walk.capture('p28_own_form');
     walk.expectSee('يوم استلام العربون');
     if (!await walk.tapKey('own-booking-save', wait: 2)) return;
     walk.expectSee('اختر الفترة: صباحية أو ليلية.');

@@ -711,9 +711,21 @@ void main() {
         ),
         '12,5x',
       );
-      await tester.tap(find.byKey(const Key('provider-listing-save')));
-      await tester.pumpAndSettle();
-      expect(find.text('اكتب المبلغ بالأرقام فقط.'), findsOneWidget);
+      await tester.pump();
+      // A letter never enters an amount: the field keeps the digits,
+      // grouped as the couple's amount fields are (D112, RA-MO-301).
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: find.byKey(const Key('provider-listing-price')),
+                matching: find.byType(TextField),
+              ),
+            )
+            .controller!
+            .text,
+        '125',
+      );
       expect(api.updated, isEmpty);
 
       await tester.enterText(

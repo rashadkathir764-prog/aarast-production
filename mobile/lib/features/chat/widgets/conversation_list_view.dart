@@ -35,7 +35,7 @@ class ConversationListView extends StatefulWidget {
 
   /// The icon of the service a conversation is about; the providers tab
   /// owns that map. A store when not given.
-  final IconData Function(String? serviceTitle)? iconFor;
+  final IconData Function(String? serviceTitle, String providerName)? iconFor;
 
   /// The clock for «أمس» and the weekday; tests pin it.
   final DateTime? now;
@@ -140,6 +140,7 @@ class _ConversationListViewState extends State<ConversationListView> {
                     icon:
                         widget.iconFor?.call(
                           conversation.latestQuoteRequest?.service?.title,
+                          conversation.provider.businessName,
                         ) ??
                         LucideIcons.store,
                     when: _whenLabel(

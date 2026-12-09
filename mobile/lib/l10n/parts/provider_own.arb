@@ -237,6 +237,8 @@
   "@ownLedgerOwedRow": {"description": "D189: an owed booking's line.", "placeholders": {"date": {"type": "String"}, "left": {"type": "String"}}},
   "ownLedgerNoPrice": "{date} · بلا سعر مسجّل",
   "@ownLedgerNoPrice": {"description": "D189: an own booking without a price.", "placeholders": {"date": {"type": "String"}}},
+  "ownHomeNext": "أقرب عرس مؤكد",
+  "@ownHomeNext": {"description": "NEW-991: home section under an empty week: his next confirmed wedding after it, from Aarast or his own book."},
   "ownHomeDue": "دفعات حان موعدها",
   "@ownHomeDue": {"description": "D189: home section of his clients' payments due within three days or late."},
   "ownHomeDueRow": "{amount} · {when}",

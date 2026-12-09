@@ -147,6 +147,16 @@ IconData providerServiceIcon(String name) =>
       _ => LucideIcons.store,
     };
 
+/// NEW-986: a conversation's icon, from the service asked for, else from
+/// the provider's own name («قاعة سبأ»); every row read as a shop before,
+/// and the conversations route drew no icon of its own.
+IconData providerConversationIcon(String? serviceTitle, String providerName) {
+  final title = serviceTitle ?? '';
+  return providerServiceIcon(
+    providerServiceKind(title) == 'other' ? providerName : title,
+  );
+}
+
 class _BoardRow extends StatelessWidget {
   const _BoardRow({
     required this.row,

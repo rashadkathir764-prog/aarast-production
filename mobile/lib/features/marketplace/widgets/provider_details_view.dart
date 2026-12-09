@@ -131,6 +131,17 @@ class ProviderDetailsView extends StatelessWidget {
       for (final item in packages)
         if (item.isActive) item,
     ];
+    // NEW-985: a service he also offers as a package of the same name was
+    // read twice, under «الباقات» and again under «الخدمات»; it is said once,
+    // as the package.
+    final asPackage = {
+      for (final item in activePackages)
+        if (item.serviceId case final id?) (id, item.title.trim()),
+    };
+    final ownServices = [
+      for (final service in services)
+        if (!asPackage.contains((service.id, service.title.trim()))) service,
+    ];
     // An unclaimed listing takes no request, so «السعر عند الطلب» would
     // promise one; without a price it says none.
     final price = providerFromPriceFull(
@@ -177,11 +188,11 @@ class ProviderDetailsView extends StatelessWidget {
             longitude: provider.longitude,
           ),
         ],
-      if (services.isNotEmpty)
+      if (ownServices.isNotEmpty)
         ProviderPageSection.services: [
           _OfferCard(
             offers: [
-              for (final service in services)
+              for (final service in ownServices)
                 (
                   key: service.id,
                   title: service.title,

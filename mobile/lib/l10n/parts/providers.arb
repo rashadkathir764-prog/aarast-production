@@ -93,10 +93,6 @@
   "@providersChipAll": {
     "description": "First category chip: every kind of provider."
   },
-  "providersCategoriesTitle": "التصنيفات",
-  "@providersCategoriesTitle": {
-    "description": "D179-3: the title over the category tiles on the directory's «الكل» page. Neutral form."
-  },
   "providersChipWithCount": "{name} ({count})",
   "@providersChipWithCount": {
     "description": "A category chip with how many providers it opens under the filter, from the server's category counts: «تصوير (12)». A chip whose count is zero is not shown.",
@@ -864,6 +860,16 @@
   "providersOpenOffer": "{gender, select, female{افتحي العرض} other{افتح العرض}}",
   "@providersOpenOffer": {
     "description": "The main button when he answered with an offer.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
+  },
+  "providersOpenBooking": "{gender, select, female{افتحي الحجز} other{افتح الحجز}}",
+  "@providersOpenBooking": {
+    "description": "NEW-985: the main button on a provider the plan has booked for its wedding day: opens the booking, not a new request.",
     "placeholders": {
       "gender": {
         "type": "String",

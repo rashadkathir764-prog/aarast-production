@@ -754,6 +754,9 @@ void main() {
         reason: kind,
       );
     }
+    // NEW-984: the chips and the shelves name each category; no third
+    // «التصنيفات» section between them.
+    expect(find.text('التصنيفات'), findsNothing);
     // A shelf card, not a row.
     expect(find.byKey(const ValueKey('provider-shelf-photo-0')), findsOne);
     expect(

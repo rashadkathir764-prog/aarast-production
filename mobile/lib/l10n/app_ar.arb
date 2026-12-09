@@ -634,16 +634,6 @@
       }
     }
   },
-  "moneyLateSince": "متأخرة منذ {day}",
-  "@moneyLateSince": {
-    "description": "EXPERIENCE §3.1: the state of an overdue date in the summary and the payments lists (a row state, never a card).",
-    "placeholders": {
-      "day": {
-        "type": "String",
-        "description": "The date it was due, «1 ديسمبر»."
-      }
-    }
-  },
   "moneyLeftAfterLast": "{gender, select, female{يبقى معكِ {amount} بعد آخر دفعة قبل العرس} other{يبقى معك {amount} بعد آخر دفعة قبل العرس}}",
   "@moneyLeftAfterLast": {
     "description": "MODEL R3 COVERED: under «معك الآن», what is left after the last date before the wedding (endBeforeWedding).",
@@ -1275,6 +1265,10 @@
       }
     }
   },
+  "ownHomeNext": "أقرب عرس مؤكد",
+  "@ownHomeNext": {
+    "description": "NEW-991: home section under an empty week: his next confirmed wedding after it, from Aarast or his own book."
+  },
   "ownLedgerCouples": "ما سجّله العرسان لك",
   "@ownLedgerCouples": {
     "description": "D189: the ledger section of Aarast bookings as couples recorded them."
@@ -1903,10 +1897,6 @@
   "@providersCallFailed": {
     "description": "Toast when the phone could not start the call."
   },
-  "providersCategoriesTitle": "التصنيفات",
-  "@providersCategoriesTitle": {
-    "description": "D179-3: the title over the category tiles on the directory's «الكل» page. Neutral form."
-  },
   "providersChipAll": "الكل",
   "@providersChipAll": {
     "description": "First category chip: every kind of provider."
@@ -2400,6 +2390,16 @@
   "providersNoReviews": "لا تقييمات بعد",
   "@providersNoReviews": {
     "description": "In place of the rating: a provider with no review, listed 30 days or more."
+  },
+  "providersOpenBooking": "{gender, select, female{افتحي الحجز} other{افتح الحجز}}",
+  "@providersOpenBooking": {
+    "description": "NEW-985: the main button on a provider the plan has booked for its wedding day: opens the booking, not a new request.",
+    "placeholders": {
+      "gender": {
+        "type": "String",
+        "description": "The reader's form: female or male."
+      }
+    }
   },
   "providersOpenDetails": "صفحة {name}",
   "@providersOpenDetails": {

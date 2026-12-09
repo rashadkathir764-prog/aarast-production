@@ -86,6 +86,26 @@ String? providerFooterDayBlock(
 /// with the reason over it. An unclaimed listing takes no request (w33):
 /// «اتصل» and «واتساب», with why.
 extension _ProviderQuoteFooter on _ProviderDetailsScreenState {
+  /// NEW-985: the booking the plan holds with him: the request it came
+  /// from when the reader asked it, else the plan's bookings.
+  void _openBooking(ProviderMarketplaceProvider marketplace, String planId) {
+    final quotes = marketplace.quotesForProviderInScope(
+      widget.providerId,
+      weddingPlanId: planId,
+    );
+    for (final quote in quotes) {
+      if (quote.booking?.isConfirmed ?? false) {
+        if (!_returnQuoteToMarketplace(
+          ProviderMarketplaceRouteResult.focusQuote(quote.id),
+        )) {
+          _pushOnce(AppRouter.planProviders(planId, quoteId: quote.id));
+        }
+        return;
+      }
+    }
+    _pushOnce(AppRouter.planBookings(planId));
+  }
+
   Widget _quoteFooter(String? selectedPlanId) {
     return Consumer<ProviderMarketplaceProvider>(
       builder: (context, marketplace, _) {
@@ -112,6 +132,18 @@ extension _ProviderQuoteFooter on _ProviderDetailsScreenState {
               phoneCallUri(provider.phone),
               aarastText.providersCallFailed,
             ),
+          );
+        } else if (selectedPlanId != null &&
+            marketplace.providersBookedByReader.contains(provider.id)) {
+          // NEW-985: the plan holds him on its day; «اطلب عرضًا جديدًا»
+          // asked again for what is already booked.
+          reason = null;
+          main = JourneyButton(
+            key: const Key('provider-details-open-booking'),
+            label: aarastText.providersOpenBooking(gender),
+            large: true,
+            expand: true,
+            onPressed: () => _openBooking(marketplace, selectedPlanId),
           );
         } else {
           final quotes = marketplace.quotesForProviderInScope(

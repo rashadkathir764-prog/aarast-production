@@ -592,6 +592,17 @@ void main() {
     expect(find.byKey(const Key('provider-home-own-own-1')), findsOneWidget);
   });
 
+  // NEW-991: an empty week said «لا عرس مؤكد» and nothing more.
+  testWidgets('an empty week shows his next confirmed wedding after it', (
+    tester,
+  ) async {
+    final api = OwnApi()..seed(day: _today.add(const Duration(days: 20)));
+    await pumpWith(tester, api, ProviderHomeTab(onOpenTab: (_) {}));
+    expect(find.text('لا عرس مؤكد عندك هذا الأسبوع.'), findsOneWidget);
+    expect(find.text('أقرب عرس مؤكد'), findsOneWidget);
+    expect(find.byKey(const Key('provider-home-own-own-1')), findsOneWidget);
+  });
+
   testWidgets('a payment written by mistake is removed from its receipt', (
     tester,
   ) async {

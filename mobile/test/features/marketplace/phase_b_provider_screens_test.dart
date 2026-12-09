@@ -315,6 +315,57 @@ void main() {
       }
     });
 
+    // NEW-985: a provider the plan holds on its day: the footer opens the
+    // booking, never «اطلب عرضًا جديدًا» for what is already booked.
+    testWidgets('a booked provider: «افتح الحجز» opens the plan\'s bookings', (
+      tester,
+    ) async {
+      _setTallView(tester);
+      final marketplace = _BookedByPlan(quotes: [_quote(status: 'CANCELLED')]);
+      final account = await _authenticatedPlanContext();
+      addTearDown(account.controller.dispose);
+      final router = GoRouter(
+        initialLocation: '/providers/$_providerId',
+        routes: [
+          GoRoute(
+            path: appRoute('/providers/:id'),
+            builder: (_, _) => const ProviderDetailsScreen(
+              providerId: _providerId,
+              weddingPlanId: 'plan-1',
+            ),
+          ),
+        ],
+        errorBuilder: (_, state) => Scaffold(body: Text('opened ${state.uri}')),
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthStorage>.value(value: account.authStorage),
+            ChangeNotifierProvider<AccountContextController>.value(
+              value: account.controller,
+            ),
+            ChangeNotifierProvider<ProviderMarketplaceProvider>.value(
+              value: marketplace,
+            ),
+          ],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('افتح الحجز'), findsOneWidget);
+      expect(find.text('اطلب عرضًا جديدًا'), findsNothing);
+      await tester.tap(find.byKey(const Key('provider-details-open-booking')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('opened /wedding-plans/plan-1/providers/bookings'),
+        findsOneWidget,
+      );
+    });
+
     // RA-MO-251 (batch 7): on a request that ran past its days the footer
     // said «اطلب عرض جديد», and the tap opened that dead request.
     testWidgets('a request past its days: the tap asks for a new one', (
@@ -782,6 +833,14 @@ class _TwoSaved extends _FakeMarketplaceProvider {
 
   @override
   List<ProviderPackage> packagesFor(String id) => [_package()];
+}
+
+/// NEW-985: the plan holds this provider on its wedding day.
+class _BookedByPlan extends _FakeMarketplaceProvider {
+  _BookedByPlan({super.quotes});
+
+  @override
+  Set<String> get providersBookedByReader => const {_providerId};
 }
 
 /// The page answered the wedding day: Aarast's bookings filled it.

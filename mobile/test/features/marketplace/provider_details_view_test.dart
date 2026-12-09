@@ -85,6 +85,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('NEW-985: a service he offers as its own package is said '
+      'once, as the package', (tester) async {
+    await _pumpView(
+      tester,
+      packages: const [
+        ProviderPackage(
+          id: 'package-photos',
+          providerId: 'provider-1',
+          serviceId: 'service-photos',
+          title: 'تصوير صور',
+          price: '450000',
+          currency: 'YER',
+          isActive: true,
+        ),
+      ],
+      services: [_photoService('service-photos', '450000', _now)],
+    );
+
+    expect(find.text('الباقات'), findsOneWidget);
+    expect(find.text('تصوير صور'), findsOneWidget);
+    expect(find.text('الخدمات'), findsNothing);
+  });
+
   testWidgets('D88: a provider with a logo and no cover shows the logo, as '
       'the list does', (tester) async {
     await _pumpView(
@@ -224,7 +247,11 @@ void main() {
 
     await _pumpView(
       tester,
-      provider: _provider(address: 'حدة', latitude: 15.3542, longitude: 44.2067),
+      provider: _provider(
+        address: 'حدة',
+        latitude: 15.3542,
+        longitude: 44.2067,
+      ),
     );
     await tester.scrollUntilVisible(location, 300, scrollable: _page);
     expect(

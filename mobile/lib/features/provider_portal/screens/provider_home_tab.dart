@@ -161,6 +161,20 @@ class ProviderHomeTab extends StatelessWidget {
       for (final booking in ownWeek)
         (booking.eventDate, _ownWeekRow(context, booking)),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
+    // NEW-991: an empty week said only «لا عرس مؤكد»; the next wedding
+    // after it, his own or through Aarast, is what he plans for.
+    final weekEnd = addPlanDays(today, 7);
+    final later = <(DateTime, Widget)>[
+      for (final booking in dashboard.bookings)
+        if (booking.isConfirmed && !booking.eventDate.isBefore(weekEnd))
+          (
+            booking.eventDate,
+            _weekRow(context, booking, _quoteFor(dashboard, booking)),
+          ),
+      for (final booking in own)
+        if (!booking.eventDate.isBefore(weekEnd))
+          (booking.eventDate, _ownWeekRow(context, booking)),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
     return [
       _WaitingHero(waiting: waiting, onAnswer: () => onOpenTab(1)),
       for (final booking in asked) ...[
@@ -193,6 +207,10 @@ class ProviderHomeTab extends StatelessWidget {
         )
       else
         JourneyList(children: [for (final row in weekRows) row.$2]),
+      if (weekRows.isEmpty && later.isNotEmpty) ...[
+        JourneySectionTitle(aarastText.ownHomeNext),
+        JourneyList(children: [later.first.$2]),
+      ],
     ];
   }
 

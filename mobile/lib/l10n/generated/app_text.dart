@@ -603,12 +603,6 @@ abstract class AppText {
   /// **'إن وصل موعود {names} في موعده'**
   String moneyIfPledgeArrives(String names);
 
-  /// EXPERIENCE §3.1: the state of an overdue date in the summary and the payments lists (a row state, never a card).
-  ///
-  /// In ar, this message translates to:
-  /// **'متأخرة منذ {day}'**
-  String moneyLateSince(String day);
-
   /// MODEL R3 COVERED: under «معك الآن», what is left after the last date before the wedding (endBeforeWedding).
   ///
   /// In ar, this message translates to:
@@ -1226,6 +1220,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'تأخرت منذ {date}'**
   String ownHomeLate(String date);
+
+  /// NEW-991: home section under an empty week: his next confirmed wedding after it, from Aarast or his own book.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقرب عرس مؤكد'**
+  String get ownHomeNext;
 
   /// D189: the ledger section of Aarast bookings as couples recorded them.
   ///
@@ -1890,12 +1890,6 @@ abstract class AppText {
   /// **'لم نتمكن من الاتصال من هذا الجوال.'**
   String get providersCallFailed;
 
-  /// D179-3: the title over the category tiles on the directory's «الكل» page. Neutral form.
-  ///
-  /// In ar, this message translates to:
-  /// **'التصنيفات'**
-  String get providersCategoriesTitle;
-
   /// First category chip: every kind of provider.
   ///
   /// In ar, this message translates to:
@@ -2297,6 +2291,12 @@ abstract class AppText {
   /// In ar, this message translates to:
   /// **'لا تقييمات بعد'**
   String get providersNoReviews;
+
+  /// NEW-985: the main button on a provider the plan has booked for its wedding day: opens the booking, not a new request.
+  ///
+  /// In ar, this message translates to:
+  /// **'{gender, select, female{افتحي الحجز} other{افتح الحجز}}'**
+  String providersOpenBooking(String gender);
 
   /// What a screen reader says a card opens.
   ///

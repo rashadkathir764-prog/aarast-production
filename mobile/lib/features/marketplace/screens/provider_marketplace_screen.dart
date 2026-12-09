@@ -38,7 +38,6 @@ import '../models/provider_board.dart';
 import '../models/provider_portfolio.dart' show PublicPortfolioPhoto;
 import '../models/provider_shelves.dart' show ProviderShelf;
 import '../widgets/provider_board_view.dart';
-import '../widgets/provider_category_tiles.dart';
 import '../widgets/provider_hard_case_card.dart';
 import '../widgets/provider_prices.dart';
 import '../models/provider_budget_match_intent.dart';
@@ -51,8 +50,6 @@ part 'provider_marketplace_screen.participant.dart';
 part 'provider_marketplace_screen.tabs.dart';
 
 /// f08: a conversation shows the icon of the service it is about.
-IconData _conversationIcon(String? serviceTitle) =>
-    providerServiceIcon(serviceTitle ?? '');
 
 /// The four tabs of «المزوّدون», in the order they are drawn.
 enum ProvidersTab { directory, requests, chats, favorites }
@@ -310,7 +307,7 @@ class _ProviderMarketplaceScreenState extends State<ProviderMarketplaceScreen> {
                       _ => ConversationListView(
                         embedded: true,
                         onExplore: () => _selectTab(ProvidersTab.directory),
-                        iconFor: _conversationIcon,
+                        iconFor: providerConversationIcon,
                         planId: _conversationsPlanId(context),
                       ),
                     },

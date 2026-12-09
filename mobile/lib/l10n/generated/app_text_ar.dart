@@ -553,11 +553,6 @@ class AppTextAr extends AppText {
   }
 
   @override
-  String moneyLateSince(String day) {
-    return 'متأخرة منذ $day';
-  }
-
-  @override
   String moneyLeftAfterLast(String gender, String amount) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'female': 'يبقى معكِ $amount بعد آخر دفعة قبل العرس',
@@ -1026,6 +1021,9 @@ class AppTextAr extends AppText {
   String ownHomeLate(String date) {
     return 'تأخرت منذ $date';
   }
+
+  @override
+  String get ownHomeNext => 'أقرب عرس مؤكد';
 
   @override
   String get ownLedgerCouples => 'ما سجّله العرسان لك';
@@ -1507,9 +1505,6 @@ class AppTextAr extends AppText {
   String get providersCallFailed => 'لم نتمكن من الاتصال من هذا الجوال.';
 
   @override
-  String get providersCategoriesTitle => 'التصنيفات';
-
-  @override
   String get providersChipAll => 'الكل';
 
   @override
@@ -1961,6 +1956,15 @@ class AppTextAr extends AppText {
 
   @override
   String get providersNoReviews => 'لا تقييمات بعد';
+
+  @override
+  String providersOpenBooking(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'افتحي الحجز',
+      'other': 'افتح الحجز',
+    });
+    return '$_temp0';
+  }
 
   @override
   String providersOpenDetails(String name) {

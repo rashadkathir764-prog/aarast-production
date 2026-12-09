@@ -785,7 +785,7 @@ void main() {
             body: ConversationListView(
               embedded: true,
               now: now,
-              iconFor: (title) =>
+              iconFor: (title, _) =>
                   title == null ? LucideIcons.store : LucideIcons.camera,
             ),
           ),

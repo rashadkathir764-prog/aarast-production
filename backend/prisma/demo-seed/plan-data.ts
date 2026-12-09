@@ -403,7 +403,7 @@ export const GROOM_PLAN: PlanSpec = {
       ],
     },
     { key: 'pick-photographer', title: 'اختر المصور', done: false, dueDate: inDays(3), priority: WeddingTaskPriority.HIGH, linkedItem: 'photo' },
-    { key: 'hall-payment', title: 'ادفع دفعة القاعة', done: false, dueDate: inDays(2), description: '500,000 ر.ي', priority: WeddingTaskPriority.HIGH, linkedPayment: { cost: 'hall', schedule: 'hall-s2' } },
+    { key: 'hall-payment', title: 'ادفع دفعة القاعة', done: false, dueDate: inDays(2), description: 'خذ السند من مدير القاعة', priority: WeddingTaskPriority.HIGH, linkedPayment: { cost: 'hall', schedule: 'hall-s2' } },
     { key: 'lunch', title: 'رتّب الغداء', done: false, dueDate: inDays(3), assignee: 'helperSaleh', description: 'أبو علي' },
     { key: 'dowry-rest', title: 'سلّم باقي المهر', done: false, dueDate: inDays(21), description: 'لأهل العروسة', priority: WeddingTaskPriority.HIGH, linkedPayment: { cost: 'mahr', schedule: 'mahr-rest' } },
     {
@@ -540,7 +540,7 @@ export const BRIDE_PLAN: PlanSpec = {
       ],
     },
     { key: 'pick-photographer', title: 'اختاري المصورة', done: false, dueDate: inDays(3), priority: WeddingTaskPriority.HIGH, linkedItem: 'photo' },
-    { key: 'hall-payment', title: 'ادفعي دفعة الصالة', done: false, dueDate: inDays(2), description: '500,000 ر.ي', priority: WeddingTaskPriority.HIGH, linkedPayment: { cost: 'hall', schedule: 'hall-s2' } },
+    { key: 'hall-payment', title: 'ادفعي دفعة الصالة', done: false, dueDate: inDays(2), description: 'خذي السند من إدارة الصالة', priority: WeddingTaskPriority.HIGH, linkedPayment: { cost: 'hall', schedule: 'hall-s2' } },
     { key: 'lunch', title: 'رتّبي الغداء', done: false, dueDate: inDays(3), assignee: 'helperNora', description: 'أم فدوى' },
     { key: 'dowry-rest', title: 'استلمي باقي المهر', done: false, dueDate: inDays(21), description: 'من أهل العريس' },
     {

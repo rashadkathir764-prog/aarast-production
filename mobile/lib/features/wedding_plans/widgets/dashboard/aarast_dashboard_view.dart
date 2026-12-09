@@ -260,6 +260,8 @@ class AarastDashboardView extends StatelessWidget {
                         text:
                             'لم نتمكن من قراءة مالك الآن، فلا نعرف المتبقي عليك.',
                       ),
+                      // UX-007: the same retry as the planning home's, in
+                      // the note's colour with its icon.
                       if (onRetryMoney case final retry?)
                         Align(
                           alignment: AlignmentDirectional.centerStart,
@@ -268,6 +270,8 @@ class AarastDashboardView extends StatelessWidget {
                               'أعد المحاولة',
                               'أعيدي المحاولة',
                             ),
+                            icon: LucideIcons.refreshCw,
+                            color: AarastV3Color.brandAccentStrong,
                             onPressed: retry,
                           ),
                         ),
@@ -436,6 +440,7 @@ class AarastDashboardView extends StatelessWidget {
                       _JourneyAfterwards(
                         items: afterwards,
                         onOpen: onOpenImportantItem,
+                        now: now ?? appNow(),
                       ),
                     ],
                     if (mahr case final mahr?

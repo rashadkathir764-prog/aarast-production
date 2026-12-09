@@ -306,10 +306,15 @@ class _ArchPainter extends CustomPainter {
 
 /// «بعدها»: the server's other important items, after the next step.
 class _JourneyAfterwards extends StatelessWidget {
-  const _JourneyAfterwards({required this.items, required this.onOpen});
+  const _JourneyAfterwards({
+    required this.items,
+    required this.onOpen,
+    required this.now,
+  });
 
   final List<DashboardImportantItem> items;
   final ValueChanged<DashboardImportantItem> onOpen;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
@@ -329,6 +334,9 @@ class _JourneyAfterwards extends StatelessWidget {
                   soft: context.accent.primarySoft,
                   title: item.title,
                   subtitle: item.subtitle,
+                  subtitleColor: _dashboardItemOverdue(item, now: now)
+                      ? AarastV3Color.danger
+                      : AarastV3Color.textMuted,
                   trailing: const Icon(
                     LucideIcons.chevronLeft,
                     size: AarastV3Icon.md,
@@ -357,4 +365,15 @@ class _JourneyAfterwards extends StatelessWidget {
     if (t.contains('GUEST')) return LucideIcons.users;
     return LucideIcons.sparkles;
   }
+}
+
+/// UX-004: a server item whose day has passed, by today in Sana'a as the
+/// server counts (D11). Its line is said in [AarastV3Color.danger], as the
+/// money and the tasks say an overdue line; the words say it too.
+bool _dashboardItemOverdue(
+  DashboardImportantItem? item, {
+  required DateTime now,
+}) {
+  final due = item?.dueDate;
+  return due != null && daysUntilPlanDay(due, now: now) < 0;
 }

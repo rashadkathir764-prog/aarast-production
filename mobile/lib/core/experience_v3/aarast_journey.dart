@@ -1258,11 +1258,17 @@ class JourneyListRow extends StatelessWidget {
     this.onTap,
     this.iconSize = AarastV3Size.mark,
     this.subtitleMaxLines = 2,
+    this.subtitleColor = AarastV3Color.textMuted,
     super.key,
   });
 
   /// A line that names several things (the plan's items) may take more.
   final int subtitleMaxLines;
+
+  /// A status the subtitle carries (UX-004): an overdue line in
+  /// [AarastV3Color.danger], as the money and the tasks say it. Its words
+  /// carry the status too, never the colour alone.
+  final Color subtitleColor;
 
   /// [trailing] holds a control of its own (a «⋯», a switch, a button): on a
   /// row with [onTap] a screen reader reaches it as a node of its own under
@@ -1316,7 +1322,7 @@ class JourneyListRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: JourneyType.of(
                         JourneyType.small,
-                        color: AarastV3Color.textMuted,
+                        color: subtitleColor,
                       ),
                     ),
                   ],

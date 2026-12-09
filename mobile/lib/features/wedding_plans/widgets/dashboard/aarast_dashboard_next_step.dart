@@ -70,6 +70,11 @@ class _JourneyNextStep extends StatelessWidget {
       action = focus.actionLabel;
       icon = focus.icon;
     }
+    // UX-004: an overdue step says so in the colour the money and the tasks
+    // give an overdue line, not the grey of a plain reason.
+    final overdue = due != null
+        ? daysUntilPlanDay(due.dueDate, now: now) < 0
+        : _dashboardItemOverdue(focus.item, now: now);
     final urgent = focus.tone == AarastDashboardFocusTone.urgent;
     final accent = urgent || due != null
         ? AarastV3Color.brandAccentStrong
@@ -134,7 +139,7 @@ class _JourneyNextStep extends StatelessWidget {
           // RA-MO-328: it wraps; at 320 and 1.3 two lines cut the reason.
           style: JourneyType.of(
             JourneyType.small,
-            color: AarastV3Color.textMuted,
+            color: overdue ? AarastV3Color.danger : AarastV3Color.textMuted,
           ),
         ),
       ],

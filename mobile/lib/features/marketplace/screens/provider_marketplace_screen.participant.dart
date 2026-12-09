@@ -88,6 +88,7 @@ extension _ParticipantPlan on _ProviderMarketplaceScreenState {
       planBooked: booked,
       planWaiting: bookings.length - booked,
       reader: context.journeyProfile,
+      services: _serverServices(),
     );
   }
 

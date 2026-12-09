@@ -308,9 +308,10 @@ String participantBoardStatus(
   required int planBooked,
   required int planWaiting,
   JourneyProfile reader = JourneyProfile.groom,
+  ({int booked, int total})? services,
 }) {
   if (planBooked == 0 && planWaiting == 0) {
-    return providerBoardStatus(rows, reader: reader);
+    return providerBoardStatus(rows, reader: reader, services: services);
   }
   final offers = rows.fold<int>(0, (sum, row) => sum + row.waitingOffers);
   return factsLine([
@@ -328,16 +329,23 @@ String participantBoardStatus(
 }
 
 /// The tab's status line: «محجوز 3 · عرضين ينتظرونك».
+///
+/// D205 (NEW-981): with [services], the server's count of the plan's items
+/// that take a provider, «محجوز 4 من 7» is the home's number; the rows also
+/// hold items no provider serves and requests outside the money.
 String providerBoardStatus(
   List<ProviderBoardRow> rows, {
   JourneyProfile reader = JourneyProfile.groom,
+  ({int booked, int total})? services,
 }) {
-  final booked = rows.where((row) => row.booked).length;
+  final (booked, ofAll) = services != null && services.total > 0
+      ? (services.booked, services.total)
+      : (rows.where((row) => row.booked).length, rows.length);
   final waiting = rows.fold<int>(0, (sum, row) => sum + row.waitingOffers);
   final parts = <String>[
     // Rashad 2026-11-18: «محجوز 1» said one of how many? The rows are the
     // plan's services; «محجوز 1 من 5» says what is left.
-    if (booked > 0) 'محجوز $booked من ${rows.length}',
+    if (booked > 0) 'محجوز $booked من $ofAll',
     if (waiting > 0)
       arabicCount(
         waiting,

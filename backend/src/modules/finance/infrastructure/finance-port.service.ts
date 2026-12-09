@@ -20,6 +20,7 @@ import {
   OTHER_BUDGET_CATEGORY_NAME,
 } from '../domain/cost-category-matching';
 import { listPlanItemsForProviderSearch } from './budget-item-search.repository';
+import { budgetItemSearchCategories } from '../public/provider-category-budget-item';
 import { isPlanCurrencyLocked } from './budget-category.repository';
 import {
   CATALOG_READ_PORT,
@@ -987,6 +988,27 @@ export class FinancePortService implements FinancePort {
         items: catalogItems,
       })?.id ?? null
     );
+  }
+
+  async listProviderItemIds(
+    client: Prisma.TransactionClient,
+    weddingPlanId: string,
+    planPersona: string | null,
+  ): Promise<string[]> {
+    const [items, providerCategories, catalogItems] = await Promise.all([
+      listPlanItemsForProviderSearch(client, weddingPlanId),
+      this.catalog.listActiveCategories(client),
+      this.catalog.listMoneyCatalogItems(client),
+    ]);
+    const searched = budgetItemSearchCategories(
+      items,
+      providerCategories,
+      planPersona,
+      catalogItems,
+    );
+    return items
+      .filter((item) => (searched.get(item.id)?.length ?? 0) > 0)
+      .map((item) => item.id);
   }
 
   async isPlanItem(

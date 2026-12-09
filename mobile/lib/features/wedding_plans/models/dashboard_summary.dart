@@ -99,6 +99,7 @@ class DashboardSummary {
     this.bookedServices = DashboardBookedServices.none,
     this.essentials = const [],
     this.budgetItemsCount,
+    this.providerItems,
     this.budgetIncludesMahr = false,
     this.providerAgreementsCount,
   });
@@ -227,6 +228,7 @@ class DashboardSummary {
       contributionHistory: _intMapOrEmpty(json['contributionHistory']),
       venueSecured: json['venueSecured'] == true,
       persona: json['persona']?.toString(),
+      providerItems: DashboardProviderItems.fromJson(json['providerItems']),
       budgetItemsCount: json['budgetItemsCount'] is num
           ? (json['budgetItemsCount'] as num).toInt()
           : null,
@@ -331,6 +333,11 @@ class DashboardSummary {
   /// before the server sends it.
   final int? budgetItemsCount;
 
+  /// D205 (NEW-981): the plan's items that take a provider and how many are
+  /// booked, the home's «4 من 7»; null without money rights or from an
+  /// older server.
+  final DashboardProviderItems? providerItems;
+
   /// D114: the budget figures ([budgetTotal], `moneySummary.remainingBudget`
   /// and `overBudget`) hold the groom's mahr inside the budget. False on a
   /// plan that receives it, without money rights, and from an older server.
@@ -423,6 +430,7 @@ class DashboardSummary {
       bookedServices: bookedServices,
       essentials: essentials,
       budgetItemsCount: budgetItemsCount,
+      providerItems: providerItems,
       budgetIncludesMahr: budgetIncludesMahr,
       providerAgreementsCount: providerAgreementsCount,
     );
@@ -559,6 +567,23 @@ class DashboardEssential {
   bool get isSettled =>
       status == DashboardEssentialStatus.booked ||
       status == DashboardEssentialStatus.agreed;
+}
+
+/// D205 (NEW-981, Rashad: «الخدمة بند مال يأخذ مزوّدًا فقط»): of the
+/// plan's items that take a provider, how many are booked (D60).
+class DashboardProviderItems {
+  const DashboardProviderItems({required this.booked, required this.total});
+
+  static DashboardProviderItems? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final booked = json['booked'];
+    final total = json['total'];
+    if (booked is! num || total is! num) return null;
+    return DashboardProviderItems(booked: booked.toInt(), total: total.toInt());
+  }
+
+  final int booked;
+  final int total;
 }
 
 class DashboardBookedServices {

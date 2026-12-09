@@ -394,6 +394,25 @@ export class DashboardService {
       : null;
     // A contributor's picture holds their own costs, never the plan's items.
     const planItems = money && seesWholePlan(context) ? money.categories : null;
+    // D205 (NEW-981): a service is a money item that takes a provider; the
+    // home says how many of them are booked, «4 من 7», as the board does.
+    const providerItemIds = planItems
+      ? new Set(
+          await this.owners.finance.listProviderItemIds(
+            tx,
+            weddingPlanId,
+            context.plan.persona,
+          ),
+        )
+      : null;
+    const providerItems = providerItemIds
+      ? {
+          total: providerItemIds.size,
+          booked: bookedServices.budgetCategoryIds.filter((id) =>
+            providerItemIds.has(id),
+          ).length,
+        }
+      : null;
     const effectiveDuePaymentSchedulesCount = canViewMoney
       ? actionableSchedules.length
       : null;
@@ -606,6 +625,7 @@ export class DashboardService {
       budgetItemsCount: planItems
         ? planItems.filter((category) => category.kind !== "MAHR").length
         : null,
+      providerItems,
       // D59: beside the closed summary contract (R12B), whose money paid.
       paidByOwner: moneyOrNull(paidByOwnerNumber),
       paidByOthers: moneyOrNull(paidByOthersNumber),

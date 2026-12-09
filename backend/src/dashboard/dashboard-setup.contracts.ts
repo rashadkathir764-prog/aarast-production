@@ -80,6 +80,13 @@ export interface DashboardSetupFacts {
    * the plan's items.
    */
   budgetItemsCount: number | null;
+  /**
+   * D205 (NEW-981, Rashad 2026-12-09: «الخدمة بند مال يأخذ مزوّدًا فقط»):
+   * the plan's items that take a provider and how many of them are booked
+   * (D60), for the home's «4 من 7»; null for a reader who does not see the
+   * plan's items.
+   */
+  providerItems: { booked: number; total: number } | null;
   /** The next steps, first one first (J1-04: one ordered source). */
   importantItems: DashboardNextStepResponse[];
   nextBestActions: DashboardNextStepResponse[];

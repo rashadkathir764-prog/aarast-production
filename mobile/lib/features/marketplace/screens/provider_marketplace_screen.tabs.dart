@@ -49,6 +49,18 @@ extension _ProviderTabs on _ProviderMarketplaceScreenState {
     );
   }
 
+  /// D205 (NEW-981): the server's count of the plan's items that take a
+  /// provider, the home's «4 من 7»; null until the plan's summary is read.
+  ({int booked, int total})? _serverServices() {
+    final planId = _weddingLocationPlanId;
+    final summary = context.watch<DashboardSummaryProvider?>()?.summary;
+    if (planId == null || summary == null || summary.planId != planId) {
+      return null;
+    }
+    final items = summary.providerItems;
+    return items == null ? null : (booked: items.booked, total: items.total);
+  }
+
   /// The board reads the plan's money items; load them once if the money
   /// tab has not.
   void _ensureMoneyLoaded() {

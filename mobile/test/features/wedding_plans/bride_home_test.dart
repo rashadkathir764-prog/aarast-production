@@ -25,9 +25,11 @@ DashboardSummary _summary({
   Map<String, String> costs = const {},
   // D59: whose money paid, beside `moneySummary` as the server sends it.
   Map<String, String> paidBy = const {},
+  Map<String, int>? providerItems,
 }) {
   return DashboardSummary.fromJson({
     ...paidBy,
+    'providerItems': ?providerItems,
     'planId': 'plan-1',
     'title': 'عرس سلمى',
     'city': 'صنعاء',
@@ -276,6 +278,43 @@ void main() {
     expect(find.text('الضيفات'), findsOneWidget);
     expect(find.text('أكّدن من 124'), findsOneWidget);
     expect(find.text('20 لم يرددن'), findsOneWidget);
+  });
+
+  // D205 (NEW-981, Rashad: «الخدمة بند مال يأخذ مزوّدًا فقط»): the tile
+  // said «4 محجوز» over an empty arc; it says booked of the items that take
+  // a provider, its arc filled as the tasks' and the guests'.
+  testWidgets('NEW-981: the providers tile says booked of the services', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _summary(
+        budget: '7000000',
+        providerItems: const {'booked': 4, 'total': 7},
+      ),
+      JourneyProfile.groom,
+    );
+    final tile = find.byKey(const ValueKey('aarast-dashboard-tile-providers'));
+    expect(
+      find.descendant(of: tile, matching: find.text('محجوز من 7')),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: tile, matching: find.text('4')), findsOneWidget);
+    final arch = tester.widget<CustomPaint>(
+      find.descendant(of: tile, matching: find.byType(CustomPaint)).first,
+    );
+    expect((arch.painter as dynamic).value, closeTo(4 / 7, 1e-9));
+  });
+
+  testWidgets('NEW-981: from an older server the tile keeps its count', (
+    tester,
+  ) async {
+    await _pump(tester, _summary(budget: '7000000'), JourneyProfile.groom);
+    final tile = find.byKey(const ValueKey('aarast-dashboard-tile-providers'));
+    expect(
+      find.descendant(of: tile, matching: find.textContaining('من 7')),
+      findsNothing,
+    );
   });
 
   testWidgets('the groom keeps his teal and his words', (tester) async {

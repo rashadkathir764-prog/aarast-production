@@ -19,6 +19,9 @@ class _JourneyHomeTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = summary;
+    // The word after a count of three and more, alike for few and many.
+    const late = 'متأخرة';
+    const today = 'اليوم';
     final tasksNote = s.overdueTasks > 0
         ? (
             // Counted, not «1 متأخرة», in the tasks screen's own words.
@@ -26,8 +29,8 @@ class _JourneyHomeTiles extends StatelessWidget {
               s.overdueTasks,
               one: 'واحدة متأخرة',
               two: 'اثنتان متأخرتان',
-              few: 'متأخرة',
-              many: 'متأخرة',
+              few: late,
+              many: late,
             ),
             AarastV3Color.danger,
           )
@@ -37,8 +40,8 @@ class _JourneyHomeTiles extends StatelessWidget {
               s.todayTasks,
               one: 'واحدة اليوم',
               two: 'اثنتان اليوم',
-              few: 'اليوم',
-              many: 'اليوم',
+              few: today,
+              many: today,
             ),
             context.accent.primary,
           )
@@ -57,6 +60,11 @@ class _JourneyHomeTiles extends StatelessWidget {
             context.accent.primary,
           )
         : null;
+    // D205: a plan whose items take no provider keeps the bare count.
+    final services = switch (s.providerItems) {
+      final items? when items.total > 0 => items,
+      _ => null,
+    };
     final providersNote = s.receivedQuotes > 0
         ? (
             arabicCount(
@@ -133,15 +141,21 @@ class _JourneyHomeTiles extends StatelessWidget {
                 color: context.accent.primary,
                 soft: context.accent.primarySoft,
                 // D60: the server's one count, the board's «محجوز N» too.
-                value: s.bookedServices.count,
+                // D205 (NEW-981): of the items that take a provider, «4 من
+                // 7» with its arc, as the tasks and the guests say theirs.
+                value: services?.booked ?? s.bookedServices.count,
                 // Its two neighbours say «لا مهام بعد» and «لا ضيوف بعد» at
                 // zero; this one left a bare «0 محجوز», a number that looks
                 // like data and tells nothing.
-                of: s.bookedServices.count == 0
+                of: (services?.booked ?? s.bookedServices.count) == 0
                     ? context.say('لم تحجز أحدًا بعد', 'لم تحجزي أحدًا بعد')
-                    : 'محجوز',
+                    : services == null
+                    ? 'محجوز'
+                    : 'محجوز من ${services.total}',
                 note: providersNote,
-                progress: null,
+                progress: services == null
+                    ? null
+                    : services.booked / services.total,
                 onTap: onOpenProviders,
               ),
             ),

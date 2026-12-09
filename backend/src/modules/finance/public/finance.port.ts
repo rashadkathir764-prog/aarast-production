@@ -421,6 +421,15 @@ export interface FinancePort {
     serviceName: string,
     planPersona: string | null,
   ): Promise<string | null>;
+  /**
+   * D205 (NEW-981): the plan's wedding items that take a provider: those
+   * «ابحث» searches (G40), by the rule acceptance files an offer with.
+   */
+  listProviderItemIds(
+    client: Prisma.TransactionClient,
+    weddingPlanId: string,
+    planPersona: string | null,
+  ): Promise<string[]>;
   /** R4: whether the item is this plan's. */
   isPlanItem(
     client: Prisma.TransactionClient,

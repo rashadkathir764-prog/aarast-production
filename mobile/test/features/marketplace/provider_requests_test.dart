@@ -206,6 +206,12 @@ void main() {
       // Changed on purpose (Rashad 2026-11-18): booked of the plan's three
       // services, so the line says what is left.
       expect(providerBoardStatus(rows), facts('محجوز 1 من 3 · عرضان ينتظرانك'));
+      // D205 (NEW-981): the server's items that take a provider are the
+      // home's «1 من 2» (القات has no provider here); the tab says the same.
+      expect(
+        providerBoardStatus(rows, services: (booked: 1, total: 2)),
+        facts('محجوز 1 من 2 · عرضان ينتظرانك'),
+      );
     });
 
     // RA-MO-338 (Q-51 (أ), D80): a participant who works on the plan's

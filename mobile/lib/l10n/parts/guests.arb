@@ -1,4 +1,14 @@
 {
+  "guestsPeopleCount": "{count, plural, =1{شخص واحد} =2{شخصان} few{{count} أشخاص} many{{count} شخصًا} other{{count} شخص}}",
+  "@guestsPeopleCount": {
+    "description": "RA-MO-220, D200: who comes, counted in people where no seat is held: the attendance screen and, on the groom's plan, the guests summary («مع المرافقين: 3 أشخاص»). The bride's plan counts seats.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "The confirmed guests with who comes with them."
+      }
+    }
+  },
   "guestsTabPeople": "الأشخاص ({count})",
   "@guestsTabPeople": {
     "description": "D177: the first of the guests tab's two tabs (features/guests/screens/guest_list_screen.dart), the guests of the occasion followed as one list. Neutral word, read by groom, bride or a helper.",

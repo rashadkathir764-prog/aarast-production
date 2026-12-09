@@ -159,6 +159,12 @@ abstract class AppText {
   /// **'{plan, select, bride{العرس، غداء أو حفلة} other{العرس، غداء أو سمرة}}'**
   String guestsOccasionsDoorLine(String plan);
 
+  /// RA-MO-220, D200: who comes, counted in people where no seat is held: the attendance screen and, on the groom's plan, the guests summary («مع المرافقين: 3 أشخاص»). The bride's plan counts seats.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{شخص واحد} =2{شخصان} few{{count} أشخاص} many{{count} شخصًا} other{{count} شخص}}'**
+  String guestsPeopleCount(int count);
+
   /// UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكدوا» under it; it read «86/124» while every other share said «من».
   ///
   /// In ar, this message translates to:

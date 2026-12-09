@@ -9,6 +9,7 @@ import android.os.Build
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -78,6 +79,22 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /**
+     * Rashad (2026-12-09, 1.0.0 (11) from Play): after Google's account
+     * chooser closed, every page was drawn in its top half, as if the
+     * keyboard were still up. A window that comes back to the front (after
+     * the chooser, a share, the phone's settings) asks Android for its real
+     * insets and size again, so Flutter never keeps the ones it had while
+     * another window covered it.
+     */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) return
+        val root = window.decorView
+        ViewCompat.requestApplyInsets(root)
+        root.requestLayout()
     }
 
     /** Google Play services, installed and on. */

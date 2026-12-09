@@ -4,10 +4,10 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/pop_or_go.dart';
 import '../../../core/offline/offline_contract.dart' show OfflineReads;
-import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/facts_line.dart';
 import '../../../core/widgets/aarast_ui.dart';
 import '../../auth/auth_api.dart' show AuthActionGuard;
@@ -250,7 +250,7 @@ class _GuestAttendanceScreenState extends State<GuestAttendanceScreen> {
             if (summary.confirmed > 0 && _people != null) ...[
               const SizedBox(height: AarastV3Space.x1),
               Text(
-                '${words.withCompanions}: ${arabicCount(_people!, one: 'شخص واحد', two: 'شخصان', few: 'أشخاص', many: 'شخصًا', other: 'شخص')}',
+                '${words.withCompanions}: ${context.text.guestsPeopleCount(_people!)}',
                 key: const ValueKey('guest-attendance-people'),
                 style: JourneyType.of(
                   JourneyType.body,

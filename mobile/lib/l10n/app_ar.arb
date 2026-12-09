@@ -94,6 +94,16 @@
       }
     }
   },
+  "guestsPeopleCount": "{count, plural, =1{شخص واحد} =2{شخصان} few{{count} أشخاص} many{{count} شخصًا} other{{count} شخص}}",
+  "@guestsPeopleCount": {
+    "description": "RA-MO-220, D200: who comes, counted in people where no seat is held: the attendance screen and, on the groom's plan, the guests summary («مع المرافقين: 3 أشخاص»). The bride's plan counts seats.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "The confirmed guests with who comes with them."
+      }
+    }
+  },
   "guestsShareOf": "{part} من {whole}",
   "@guestsShareOf": {
     "description": "UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكدوا» under it; it read «86/124» while every other share said «من».",

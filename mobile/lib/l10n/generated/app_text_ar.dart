@@ -142,6 +142,20 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String guestsPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص',
+      many: '$count شخصًا',
+      few: '$count أشخاص',
+      two: 'شخصان',
+      one: 'شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String guestsShareOf(int part, int whole) {
     return '$part من $whole';
   }

@@ -80,6 +80,11 @@ class AuthController extends _AuthControllerCore
 
   bool get isSubmitting => _isSubmitting;
 
+  /// The work in flight is Google's, Apple's or the mail code's own sign-in
+  /// ([SignInAlternatives] shows its spinner): a screen's main button waits
+  /// greyed, never spinning as if it were its own (Rashad, 2026-12-09).
+  bool get isSubmittingAccountMethod => _isSubmitting && _accountMethodInFlight;
+
   String? get errorMessage => _errorMessage;
 
   String? get errorCode => _errorCode;
@@ -294,6 +299,7 @@ abstract class _AuthControllerCore extends ChangeNotifier {
   AuthStatus _status = AuthStatus.checking;
   SafeUser? _user;
   bool _isSubmitting = false;
+  bool _accountMethodInFlight = false;
   String? _errorMessage;
   String? _errorCode;
   OtpRequestResult? _otpRequest;

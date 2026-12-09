@@ -51,10 +51,28 @@ class AuthRepository implements SessionAuthTeardownPort {
   /// ([NativeAccountProvider.visible]).
   Future<AccountOptions> accountSignInOptions() async {
     final options = await _apiClient.getJson('/api/v1/auth/methods');
-    return _native.visible((
+    final server = (
       google: options['google'] == true,
       apple: options['apple'] == true,
       email: options['email'] == true,
+    );
+    await _authStorage.rememberSignInMethodsOn([
+      if (server.google) 'google',
+      if (server.apple) 'apple',
+      if (server.email) 'email',
+    ]);
+    return _native.visible(server);
+  }
+
+  /// The ways the server last said it has on, as this phone shows them;
+  /// null before any answer. Shown at once while the server is asked again.
+  AccountOptions? knownAccountSignInOptions() {
+    final on = _authStorage.readSignInMethodsOn();
+    if (on == null) return null;
+    return _native.visible((
+      google: on.contains('google'),
+      apple: on.contains('apple'),
+      email: on.contains('email'),
     ));
   }
 

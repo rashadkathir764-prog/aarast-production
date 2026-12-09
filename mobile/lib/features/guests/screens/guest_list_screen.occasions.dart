@@ -158,10 +158,12 @@ class _OccasionSummaryCard extends StatelessWidget {
             const SizedBox(height: AarastV3Space.x1),
           ],
           // RA-MO-59: the hall counts seats, the confirmed with who
-          // comes with them; the occasion's own number.
+          // comes with them; the occasion's own number. D200: seats are
+          // the bride's women's wedding only; the groom's side counts people.
           if (counts.companions > 0) ...[
             Text(
-              '${words.withCompanions}: ${arabicSeats(counts.people)}',
+              '${words.withCompanions}: '
+              '${words.profile.plan(context.text.guestsPeopleCount(counts.people), arabicSeats(counts.people))}',
               key: const ValueKey('guests-summary-seats'),
               style: JourneyType.of(JourneyType.small, color: soft),
             ),

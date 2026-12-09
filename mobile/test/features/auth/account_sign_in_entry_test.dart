@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:aarast_mobile/core/l10n/aarast_text.dart';
+import 'package:aarast_mobile/core/experience_v3/aarast_journey.dart'
+    show JourneyButton;
+import 'package:aarast_mobile/core/widgets/aarast_loading_state.dart'
+    show AarastInlineSpinner;
 import 'package:aarast_mobile/features/auth/widgets/provider_continue_button.dart';
 import 'package:aarast_mobile/core/network/server_reachability.dart';
 import 'package:provider/provider.dart';
@@ -72,6 +76,38 @@ void main() {
   setUpAll(loadPreviewAppFonts);
 
   group('which ways show', () {
+    // Rashad (2026-12-09): Google and the mail came a moment after the
+    // page. The server's last answer shows in the page's first frame; its
+    // fresh answer then replaces it.
+    testWidgets('the ways the server last said show at once, then its answer', (
+      tester,
+    ) async {
+      final server = ScriptedServer({
+        'GET /api/v1/auth/methods': (_) =>
+            methodsOn(apple: false, email: false),
+      });
+      final harness = await SignInHarness.create(
+        server: server,
+        native: FakeNativeAccounts(),
+        preferences: {
+          'aarast_sign_in_methods_on': ['google', 'email'],
+        },
+      );
+      await pumpPhone(
+        tester,
+        const LoginScreen(),
+        providers: harness.providers,
+        settle: false,
+      );
+      expect(_semantics(_google), findsOneWidget);
+      expect(find.text(_email), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(_semantics(_google), findsOneWidget);
+      expect(find.text(_email), findsNothing, reason: 'the server said off');
+      expect(harness.storage.readSignInMethodsOn(), ['google']);
+    });
+
     testWidgets('Android: Google and the email, never Apple, nothing greyed', (
       tester,
     ) async {
@@ -471,6 +507,21 @@ void main() {
             .dx,
         lessThan(tester.getRect(google).center.dx),
       );
+      // The page's own button waits greyed: Google's wait is not its own
+      // (Rashad, 2026-12-09: «أرسل الرمز» spun beside Google's).
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('login-submit')),
+          matching: find.byType(AarastInlineSpinner),
+        ),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<JourneyButton>(find.byKey(const ValueKey('login-submit')))
+            .onPressed,
+        isNull,
+      );
 
       window.complete(null);
       await tester.pumpAndSettle();
@@ -700,6 +751,33 @@ void main() {
       expect(
         googleFailureKind(GoogleSignInExceptionCode.userMismatch, null),
         NativeSignInFailureKind.failed,
+      );
+    });
+
+    // A Play build whose signing key Google does not know: the account is
+    // chosen, then Android's credential manager says «cancelled» with
+    // Google's own refusal inside. It was read as the person closing the
+    // window, and the button did nothing (Rashad, 1.0.0 (11), 2026-12-09).
+    test("Google's refusal said as a cancel is not the person closing it", () {
+      expect(
+        googleCancelHidesRefusal('activity is cancelled by the user.'),
+        isFalse,
+      );
+      expect(googleCancelHidesRefusal('[16] Cancelled by user.'), isFalse);
+      expect(googleCancelHidesRefusal(null), isFalse);
+      for (final said in [
+        '[16] Account reauth failed.',
+        '[10] Developer error',
+        '[28444] Developer console is not set up correctly.',
+      ]) {
+        expect(googleCancelHidesRefusal(said), isTrue, reason: said);
+      }
+      expect(
+        googleFailureKind(
+          GoogleSignInExceptionCode.canceled,
+          '[16] Account reauth failed.',
+        ),
+        NativeSignInFailureKind.notConfigured,
       );
     });
 

@@ -56,7 +56,12 @@ void main() {
 
       await walk.step('o04_guests', 'الضيوف: القائمة والزر موجودان', () async {
         await walk.tab('الضيوف');
+        // The family lies further down the list (D177: the people list
+        // first): the walk scrolls to it as a person would, as e01 does.
+        final family = walk.text('آل الحمدي');
+        if (family.evaluate().isEmpty) await walk.scrollTo(family);
         walk.expectSee('آل الحمدي', why: 'العائلات من نسخة الجوال');
+        await walk.scrollTo(walk.text('الكل (124)'));
         if (!walk.seesAddGuest) walk.fail('زر إضافة الضيف اختفى بدون خادم');
       });
 

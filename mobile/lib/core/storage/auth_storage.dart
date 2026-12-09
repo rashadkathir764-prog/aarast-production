@@ -69,6 +69,18 @@ class AuthStorage {
 
   String? readSignInMethod() => _preferences.getString(_signInMethodKey);
 
+  static const _signInMethodsOnKey = 'aarast_sign_in_methods_on';
+
+  /// D139: the ways in the server last said it has on (`google`, `apple`,
+  /// `email`), so the sign-in shows them at once and reads the server's
+  /// answer behind them (Rashad, 2026-12-09: they came a moment late). Not
+  /// the account's: the server's, and nothing personal.
+  Future<void> rememberSignInMethodsOn(List<String> methods) =>
+      _preferences.setStringList(_signInMethodsOnKey, methods);
+
+  List<String>? readSignInMethodsOn() =>
+      _preferences.getStringList(_signInMethodsOnKey);
+
   /// When provided (production wiring in main.dart), the access token lives
   /// in the OS keystore. Without it (widget tests), the legacy
   /// SharedPreferences location is used so tests need no platform channels.

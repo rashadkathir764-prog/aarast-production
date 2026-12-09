@@ -13,7 +13,7 @@ import {
   verifiedGmailMailbox,
 } from '../src/modules/identity/internal/auth/account-sign-in-policy';
 import { appleSignInEnabled, sealAppleCredential, openAppleCredential, redeemAppleAuthorization } from '../src/platform/account-credentials/apple-credential';
-import { accountEmailEnabled, sendAccountEmailCode } from '../src/modules/identity/internal/auth/account-email-transport';
+import { accountEmailEnabled, emailDeliveryOutcome, resetAccountEmailHealth, sendAccountEmailCode } from '../src/modules/identity/internal/auth/account-email-transport';
 import { accountProviders, verifyAccountProvider } from '../src/modules/identity/internal/auth/account-provider';
 import { SIGN_IN_COPY } from '../src/shared-kernel/copy/sign-in.ar';
 
@@ -245,6 +245,39 @@ test('invalid SMTP configuration disables email and returns a generic error with
   );
   process.env.AUTH_EMAIL_SMTP_URL = 'smtps://localhost:465';
   assert.equal(accountEmailEnabled(), true);
+});
+
+// Rashad (2026-12-09): the mail login was refused, the code «may still
+// arrive» was said, and the person waited for a mail that could never come.
+// A refusal before the mail was handed over is said as one, and the email
+// way hides until the mail server takes the server's login again.
+test('a mail server that refuses before the mail is handed over is no «maybe»', () => {
+  for (const code of ['EAUTH', 'ECONNECTION', 'EDNS', 'ETLS', 'EENVELOPE']) {
+    assert.equal(emailDeliveryOutcome({ code }), 'REFUSED', code);
+  }
+  assert.equal(emailDeliveryOutcome({ code: 'ETIMEDOUT' }), 'UNCERTAIN');
+  assert.equal(emailDeliveryOutcome({ code: 'ESOCKET' }), 'UNCERTAIN');
+  // nodemailer says a refused connection as a socket error at «CONN».
+  assert.equal(emailDeliveryOutcome({ code: 'ESOCKET', command: 'CONN' }), 'REFUSED');
+  assert.equal(emailDeliveryOutcome({ code: 'ETIMEDOUT', command: 'CONN' }), 'REFUSED');
+  assert.equal(emailDeliveryOutcome({ code: 'ETIMEDOUT', command: 'DATA' }), 'UNCERTAIN');
+  assert.equal(emailDeliveryOutcome(new Error('late')), 'UNCERTAIN');
+});
+
+test('a refused mail says so, and the email way hides until the mail works', async (t) => {
+  withEnvironment(t, {
+    // A closed port: nothing listens, the connection is refused at once.
+    AUTH_EMAIL_SMTP_URL: 'smtp://127.0.0.1:9',
+    AUTH_EMAIL_FROM: 'Aarast <no-reply@aarast.test>',
+  });
+  resetAccountEmailHealth();
+  t.after(resetAccountEmailHealth);
+  assert.equal(accountEmailEnabled(), true);
+  await assert.rejects(
+    sendAccountEmailCode('user@aarast.test', '123456', 'login'),
+    (error: any) => error.getResponse().code === 'AUTH_EMAIL_UNAVAILABLE',
+  );
+  assert.equal(accountEmailEnabled(), false, 'the way hides after the refusal');
 });
 
 test('email challenges are canonical and separated by operation and authenticated account', (t) => {

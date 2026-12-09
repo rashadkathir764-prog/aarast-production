@@ -164,8 +164,8 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
                   : context.say('أرسل الرمز', 'أرسلي الرمز'),
               expand: true,
               large: true,
-              loading: auth.isSubmitting,
-              onPressed: _submit,
+              loading: auth.isSubmitting && !auth.isSubmittingAccountMethod,
+              onPressed: auth.isSubmittingAccountMethod ? null : _submit,
             ),
           ),
           // D139: the provider's account by Google, Apple or email; the

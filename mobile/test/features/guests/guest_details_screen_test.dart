@@ -1,3 +1,4 @@
+import 'package:aarast_mobile/core/experience_v3/aarast_journey_profile.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/features/guests/data/guests_api.dart';
 import 'package:aarast_mobile/features/guests/models/guest.dart';
@@ -27,6 +28,7 @@ Guest _guest({
   List<GuestToldOccasion> told = const [],
   List<GuestEventReply> events = const [],
   DateTime? linkOpenedAt,
+  int companions = 0,
 }) {
   final now = DateTime.utc(2026, 10, 15);
   return Guest(
@@ -39,7 +41,8 @@ Guest _guest({
     status: status,
     attendanceStatus: attendanceStatus,
     invitationStatus: invitationStatus,
-    seatsCount: 1,
+    seatsCount: 1 + companions,
+    companionsCount: companions,
     createdAt: now,
     updatedAt: now,
     told: told,
@@ -176,6 +179,7 @@ Future<_FakeGuestsApi> _pump(
   WidgetTester tester,
   Guest guest, {
   bool withEvents = false,
+  JourneyProfile profile = JourneyProfile.groom,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(320, 900);
@@ -198,7 +202,7 @@ Future<_FakeGuestsApi> _pump(
           data: MediaQuery.of(context).copyWith(textScaler: appTextScaler(1.3)),
           child: Directionality(
             textDirection: TextDirection.rtl,
-            child: child!,
+            child: JourneyProfileScope(profile: profile, child: child!),
           ),
         ),
         home: GuestDetailsScreen(
@@ -231,6 +235,21 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  // D200 (Rashad 2026-12-09, picture approved): seats are the bride's
+  // women's wedding only; the groom's guest shows who comes with him alone.
+  testWidgets("seats show on the bride's plan only", (tester) async {
+    final confirmed = _guest(
+      status: 'CONFIRMED',
+      attendanceStatus: 'CONFIRMED',
+      companions: 2,
+    );
+    await _pump(tester, confirmed);
+    expect(find.textContaining('معه 2'), findsOneWidget);
+    expect(find.textContaining('مقاعد'), findsNothing);
+    await _pump(tester, confirmed, profile: JourneyProfile.bride);
+    expect(find.textContaining('معها 2 · 3 مقاعد'), findsOneWidget);
+  });
 
   // RA-MO-61: «غير محدد» stood under every guest whose side was not chosen.
   testWidgets('a side shows only when one was chosen', (tester) async {

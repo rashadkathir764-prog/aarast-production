@@ -78,6 +78,10 @@ class _SignInAlternativesState extends State<SignInAlternatives> {
   @override
   void initState() {
     super.initState();
+    // The server's last answer shows at once; its fresh answer replaces it
+    // (Rashad, 2026-12-09: Google and the mail came a moment after the
+    // page). A failed read still hides them, as before.
+    _options = context.read<AuthController>().knownAccountSignInOptions;
     _read(widget.options);
   }
 
@@ -156,6 +160,9 @@ class _SignInAlternativesState extends State<SignInAlternatives> {
   Future<void> _signIn(String provider) async {
     final auth = context.read<AuthController>();
     if (auth.isSubmitting) return;
+    // The keyboard goes before Google's or Apple's window covers the page:
+    // closed under it, Android never told the page it had gone.
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _pending = provider);
     await auth.signInWithAccountProvider(
       provider,

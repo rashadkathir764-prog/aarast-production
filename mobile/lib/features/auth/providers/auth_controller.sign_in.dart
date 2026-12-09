@@ -6,6 +6,10 @@ mixin _AuthSignIn on _AuthControllerCore {
   Future<AccountOptions> accountSignInOptions() =>
       _authRepository.accountSignInOptions();
 
+  /// The ways in the server last said, shown before its fresh answer.
+  AccountOptions? get knownAccountSignInOptions =>
+      _authRepository.knownAccountSignInOptions();
+
   /// A code to [email] (to sign in, or with [link] to add it to this
   /// account): true when the mail server took it, false when it could not
   /// say, null when it was not sent ([errorMessage] says why).
@@ -253,20 +257,26 @@ mixin _AuthSignIn on _AuthControllerCore {
     AppLogger.global?.startSessionCorrelation();
     final operation = ++_sessionOperationGeneration;
     var entered = false;
-    final completed = await _submit(() async {
-      final response = await authenticate();
-      if (response == null || !_isCurrentSessionOperation(operation)) return;
-      if (!await _bindSignedInUser(response.user, operation)) return;
-      _status = AuthStatus.authenticated;
-      _accountJustCreated = savesKeptPlan && !response.existingAccount;
-      _signUpFoundAccount = false;
-      _signUpFoundAccountNoticePending = false;
-      _loginRequestedAfterLogout = false;
-      _clearPendingInviteResume();
-      _queueAuthenticatedEntry(successLocation);
-      unawaited(_offlineSyncService?.syncPendingChanges());
-      entered = true;
-    }, measuredCause: true);
+    _accountMethodInFlight = true;
+    final bool completed;
+    try {
+      completed = await _submit(() async {
+        final response = await authenticate();
+        if (response == null || !_isCurrentSessionOperation(operation)) return;
+        if (!await _bindSignedInUser(response.user, operation)) return;
+        _status = AuthStatus.authenticated;
+        _accountJustCreated = savesKeptPlan && !response.existingAccount;
+        _signUpFoundAccount = false;
+        _signUpFoundAccountNoticePending = false;
+        _loginRequestedAfterLogout = false;
+        _clearPendingInviteResume();
+        _queueAuthenticatedEntry(successLocation);
+        unawaited(_offlineSyncService?.syncPendingChanges());
+        entered = true;
+      }, measuredCause: true);
+    } finally {
+      _accountMethodInFlight = false;
+    }
     return completed && entered && _isCurrentSessionOperation(operation);
   }
 

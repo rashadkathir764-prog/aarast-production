@@ -224,8 +224,10 @@ class _LoginScreenState extends State<LoginScreen> {
               label: 'تسجيل الدخول',
               expand: true,
               large: true,
-              loading: auth.isSubmitting,
-              onPressed: _submit,
+              // Its own press only: Google's or the mail's sign-in leaves
+              // it still, never spinning (Rashad, 2026-12-09).
+              loading: auth.isSubmitting && !auth.isSubmittingAccountMethod,
+              onPressed: auth.isSubmittingAccountMethod ? null : _submit,
             ),
           ),
           SignInAlternatives(

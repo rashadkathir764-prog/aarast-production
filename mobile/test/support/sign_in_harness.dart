@@ -268,6 +268,7 @@ Future<void> pumpPhone(
   double width = 320,
   double height = 760,
   double textScale = 1.3,
+  bool settle = true,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, height);
@@ -290,5 +291,5 @@ Future<void> pumpPhone(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }

@@ -50,11 +50,15 @@ enum NativeSignInFailureKind {
 /// it is never said as «الخلل من عندنا». [code] is the library's own code,
 /// for the app's log; it carries nothing personal.
 class NativeSignInFailure implements Exception {
-  const NativeSignInFailure(this.provider, this.kind, this.code);
+  const NativeSignInFailure(this.provider, this.kind, this.code, [this.detail]);
 
   final String provider;
   final NativeSignInFailureKind kind;
   final String code;
+
+  /// The library's own words, for the app's log (Google's error text,
+  /// never the person's account).
+  final String? detail;
 
   @override
   String toString() => 'NativeSignInFailure($provider, $code)';
@@ -109,7 +113,14 @@ class NativeAccountProvider {
         level: AppLogLevel.warning,
         reason: failure.kind.name,
         source: 'NativeAccountProvider.choose',
-        attributes: {'provider': provider, 'code': failure.code},
+        attributes: {
+          'provider': provider,
+          'code': failure.code,
+          if (failure.detail != null)
+            'detail': failure.detail!.length > 120
+                ? failure.detail!.substring(0, 120)
+                : failure.detail!,
+        },
       );
       rethrow;
     }
@@ -171,11 +182,15 @@ class NativeAccountProvider {
       );
     } on GoogleSignInException catch (error) {
       _googleInitialization = null;
-      if (error.code == GoogleSignInExceptionCode.canceled) return null;
+      if (error.code == GoogleSignInExceptionCode.canceled &&
+          !googleCancelHidesRefusal(error.description)) {
+        return null;
+      }
       throw NativeSignInFailure(
         'google',
         googleFailureKind(error.code, error.description),
         error.code.name,
+        error.description,
       );
     } on PlatformException catch (error) {
       _googleInitialization = null;
@@ -241,6 +256,8 @@ NativeSignInFailureKind googleFailureKind(
 ) {
   final said = description ?? '';
   return switch (code) {
+    // Only a cancel that hides Google's refusal reaches here.
+    GoogleSignInExceptionCode.canceled ||
     GoogleSignInExceptionCode.clientConfigurationError =>
       NativeSignInFailureKind.notConfigured,
     GoogleSignInExceptionCode.providerConfigurationError
@@ -260,6 +277,22 @@ NativeSignInFailureKind googleFailureKind(
       NativeSignInFailureKind.offline,
     _ => NativeSignInFailureKind.failed,
   };
+}
+
+/// Android's credential manager says some of Google's refusals as the person
+/// cancelling: a build whose signing key is not registered with Google shows
+/// the chooser, takes the account, then answers «cancelled» with Google's own
+/// status inside (`[16] Account reauth failed`, `[10]` developer error,
+/// `[28444]` console). Read as a close, the button did nothing (1.0.0 (11)
+/// from Play, 2026-12-09). The person's own close says «cancelled by the
+/// user» (with or without `[16]`) and stays silent.
+@visibleForTesting
+bool googleCancelHidesRefusal(String? description) {
+  final said = (description ?? '').toLowerCase();
+  return said.contains('reauth') ||
+      said.contains('[10]') ||
+      said.contains('28444') ||
+      said.contains('developer');
 }
 
 /// Apple's code as the reader is told it.

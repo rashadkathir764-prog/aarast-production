@@ -7,6 +7,7 @@ import {
   Injectable,
   Logger,
   OnModuleDestroy,
+  OnModuleInit,
   HttpException,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -118,7 +119,7 @@ import {
 } from "../../../../platform/outbox/realtime-revocation";
 import { AccountMethodsRepository, type AccountMethod, type AdminAccountMethod } from "../../infrastructure/account-methods.repository";
 import type { AccountProviderDto } from "../../api/auth-dto/account-methods.dto";
-import { accountEmailEnabled, accountEmailUnavailable, sendAccountEmailCode } from "./account-email-transport";
+import { accountEmailEnabled, accountEmailUnavailable, checkAccountEmailTransport, sendAccountEmailCode } from "./account-email-transport";
 import { accountProviders, verifyAccountProvider } from "./account-provider";
 import { adminFirebaseOptions, invalidAdminMethod, verifyAdminFederatedCredential } from "./admin-account-provider";
 import { canStartAccountSession, emailCodeDigest, emailCodeKey, emailCodeSecret, normalizeSignInEmail } from "./account-sign-in-policy";
@@ -351,7 +352,7 @@ function signInMethodCount(user: User): number {
 }
 
 @Injectable()
-export class AuthService implements IdentityAuthPort, OnModuleDestroy {
+export class AuthService implements IdentityAuthPort, OnModuleInit, OnModuleDestroy {
   private readonly accountMethods = new AccountMethodsRepository();
   private readonly users = new AuthUserRepository();
   private readonly otps = new AuthOtpRepository();
@@ -398,6 +399,11 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
    * before the database connection closes. Each one is bounded by its
    * channel's own request timeout.
    */
+  /** The mail server's login is checked once at start: a refusal hides the email way. */
+  onModuleInit(): void {
+    void checkAccountEmailTransport();
+  }
+
   async onModuleDestroy(): Promise<void> {
     await Promise.allSettled([...this.lateOtpDeliveries]);
   }

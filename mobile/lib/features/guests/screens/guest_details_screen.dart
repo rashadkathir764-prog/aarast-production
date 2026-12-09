@@ -378,7 +378,10 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
           const SizedBox(height: AarastV3Space.x1),
           Text(
             // RA-MO-236: the guest is the plan's side, not the reader.
-            '${context.planWord('معه', 'معها')} ${guest.companionsCount} · ${arabicSeats(guest.seatsCount)}',
+            // D200 (Rashad 2026-12-09, picture approved): seats are the
+            // bride's women's wedding only; the groom's guest has none.
+            '${context.planWord('معه', 'معها')} ${guest.companionsCount}'
+            '${context.planWord('', ' · ${arabicSeats(guest.seatsCount)}')}',
             style: JourneyType.of(
               JourneyType.small,
               color: AarastV3Color.textMuted,

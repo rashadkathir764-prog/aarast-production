@@ -128,8 +128,11 @@ void main() {
     expect(find.text('ضيفان'), findsOneWidget);
     // One confirmed: «أكد», the verb agreeing with one (2026-11-17).
     expect(find.text('أكد من 2'), findsOneWidget);
-    // RA-MO-59: the occasion's card keeps the seats with companions.
-    expect(find.text('مع المرافقين: 3 مقاعد'), findsOneWidget);
+    // RA-MO-59: the occasion's card counts who comes with companions.
+    // Changed on purpose (D200, Rashad 2026-12-09): seats are the bride's
+    // women's wedding only, so the groom's plan counts people.
+    expect(find.text('مع المرافقين: 3 أشخاص'), findsOneWidget);
+    expect(find.textContaining('مقاعد'), findsNothing);
     expect(
       tester
           .widget<Text>(find.byKey(const ValueKey('guests-summary-parts')))

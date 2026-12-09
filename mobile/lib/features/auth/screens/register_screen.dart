@@ -269,8 +269,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   : context.say('أرسل الرمز', 'أرسلي الرمز'),
               expand: true,
               large: true,
-              loading: auth.isSubmitting,
-              onPressed: _submit,
+              loading: auth.isSubmitting && !auth.isSubmittingAccountMethod,
+              onPressed: auth.isSubmittingAccountMethod ? null : _submit,
             ),
           ),
           // D139: the same account by Google, Apple or email; the plan kept

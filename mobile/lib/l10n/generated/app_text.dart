@@ -123,6 +123,12 @@ abstract class AppText {
   /// **'المجموعة: {name}'**
   String guestRowGroup(String name);
 
+  /// NEW-992: who comes with a confirmed guest, on the guest's page (features/guests/screens/guest_details_screen.dart) before the seats, and after an occasion's answer. The guest is the plan's side: the bride's guests are women whoever reads (D43). It read «معه 1» before.
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan, select, bride{{count, plural, =1{معها مرافقة واحدة} =2{معها مرافقتان} few{معها {count} مرافقات} other{معها {count} مرافقة}}} other{{count, plural, =1{معه مرافق واحد} =2{معه مرافقان} few{معه {count} مرافقين} many{معه {count} مرافقًا} other{معه {count} مرافق}}}}'**
+  String guestWithCompanions(String plan, int count);
+
   /// D177 (G8, the approved drawing): the filter chip in the guests tab that narrows the list to who confirmed, followed by its count «(1)», and the same words in «لا أحد تحت «أكّدوا الحضور»». The bride's guests are women whoever reads (D43).
   ///
   /// In ar, this message translates to:

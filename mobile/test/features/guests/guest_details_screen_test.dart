@@ -27,6 +27,7 @@ Guest _guest({
   List<GuestToldOccasion> told = const [],
   List<GuestEventReply> events = const [],
   DateTime? linkOpenedAt,
+  int companionsCount = 0,
 }) {
   final now = DateTime.utc(2026, 10, 15);
   return Guest(
@@ -40,6 +41,7 @@ Guest _guest({
     attendanceStatus: attendanceStatus,
     invitationStatus: invitationStatus,
     seatsCount: 1,
+    companionsCount: companionsCount,
     createdAt: now,
     updatedAt: now,
     told: told,
@@ -231,6 +233,31 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  // NEW-992: «معه 1 · مقعد واحد» counted the companion as a bare digit and
+  // the seats without them; the list counts this guest as two seats.
+  testWidgets('who comes with a guest is counted in words and in seats', (
+    tester,
+  ) async {
+    final confirmed = _guest(
+      status: 'CONFIRMED',
+      attendanceStatus: 'CONFIRMED',
+      companionsCount: 1,
+    );
+    expect(confirmed.confirmedSeats, 2);
+    await _pump(tester, confirmed);
+    expect(find.textContaining('معه 1'), findsNothing);
+    expect(find.text('معه مرافق واحد · مقعدان'), findsOneWidget);
+    await _pump(
+      tester,
+      _guest(
+        status: 'CONFIRMED',
+        attendanceStatus: 'CONFIRMED',
+        companionsCount: 3,
+      ),
+    );
+    expect(find.text('معه 3 مرافقين · 4 مقاعد'), findsOneWidget);
+  });
 
   // RA-MO-61: «غير محدد» stood under every guest whose side was not chosen.
   testWidgets('a side shows only when one was chosen', (tester) async {

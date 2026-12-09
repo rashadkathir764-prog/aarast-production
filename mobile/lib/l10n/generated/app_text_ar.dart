@@ -106,6 +106,32 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String guestWithCompanions(String plan, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'معها $count مرافقة',
+      few: 'معها $count مرافقات',
+      two: 'معها مرافقتان',
+      one: 'معها مرافقة واحدة',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'معه $count مرافق',
+      many: 'معه $count مرافقًا',
+      few: 'معه $count مرافقين',
+      two: 'معه مرافقان',
+      one: 'معه مرافق واحد',
+    );
+    String _temp2 = intl.Intl.selectLogic(plan, {
+      'bride': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
   String guestsConfirmedPresence(String plan) {
     String _temp0 = intl.Intl.selectLogic(plan, {
       'bride': 'أكّدن الحضور',

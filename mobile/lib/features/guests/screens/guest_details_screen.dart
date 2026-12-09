@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/aarast_form_draft_store.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/network/api_client.dart' show ApiException;
 import '../../../core/offline/offline_contract.dart' show OfflineWrites;
 import '../../../core/phone/phone_links.dart';
@@ -371,7 +372,9 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
           const SizedBox(height: AarastV3Space.x1),
           Text(
             // RA-MO-236: the guest is the plan's side, not the reader.
-            '${context.planWord('معه', 'معها')} ${guest.companionsCount} · ${arabicSeats(guest.seatsCount)}',
+            // NEW-992: the companions counted in words, and the seats the
+            // list counts for this guest.
+            '${context.text.guestWithCompanions(context.planWord('groom', 'bride'), guest.companionsCount)} · ${arabicSeats(guest.confirmedSeats)}',
             style: JourneyType.of(
               JourneyType.small,
               color: AarastV3Color.textMuted,
@@ -585,7 +588,7 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
   String _standingLine(BuildContext context, GuestOccasion entry) {
     final plan = context.planWord;
     final with_ = entry.invite.companionsCount > 0
-        ? ' · ${plan('معه', 'معها')} ${entry.invite.companionsCount}'
+        ? ' · ${context.text.guestWithCompanions(plan('groom', 'bride'), entry.invite.companionsCount)}'
         : '';
     return switch (entry.standing) {
       OccasionStanding.confirmed => '${plan('أكّد', 'أكّدت')}$with_',

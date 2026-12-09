@@ -207,6 +207,13 @@ class Guest {
   final String status;
   final int seatsCount;
   final int companionsCount;
+
+  /// RA-MO-59, NEW-992: the seats a confirmed guest takes, the form's seats
+  /// or the guest with the reply's companions (a reply by link writes only
+  /// those), whichever says more. The list's count and the guest's page read
+  /// this one number.
+  int get confirmedSeats =>
+      seatsCount > 1 + companionsCount ? seatsCount : 1 + companionsCount;
   final String invitationStatus;
   final String attendanceStatus;
   final String? notes;
@@ -532,13 +539,7 @@ class GuestSummary {
     for (final guest in guests) {
       if (guest.isConfirmed) {
         confirmed++;
-        // RA-MO-59: a confirmed guest and who comes with them: the form's
-        // seats, or the reply's companions (a reply by link writes only
-        // those), whichever says more.
-        final withCompanions = 1 + guest.companionsCount;
-        confirmedSeats += guest.seatsCount > withCompanions
-            ? guest.seatsCount
-            : withCompanions;
+        confirmedSeats += guest.confirmedSeats;
       } else if (guest.isDeclined) {
         declined++;
       } else {

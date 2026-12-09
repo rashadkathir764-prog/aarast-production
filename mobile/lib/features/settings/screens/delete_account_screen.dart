@@ -239,7 +239,11 @@ class _Effects extends StatelessWidget {
             icon: LucideIcons.trash2,
             text: impact.ownedPlans.isEmpty
                 ? 'يُحذف حسابك وبياناتك كلها'
-                : 'تُحذف خطتك ومالك ومهامك وضيوفك كلها',
+                // NEW-994: her guests are women (D43); it read «وضيوفك».
+                : context.say(
+                    'تُحذف خطتك ومالك ومهامك وضيوفك كلها',
+                    'تُحذف خطتك ومالك ومهامك وضيفاتك كلها',
+                  ),
           ),
           if (names.isNotEmpty)
             _Effect(

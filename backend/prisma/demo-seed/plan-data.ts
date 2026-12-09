@@ -7,6 +7,7 @@ import {
   FundingSourceKind,
   FundingSourceStatus,
   GuestSide,
+  ParticipantGender,
   SharedMemberRole,
   WeddingPersona,
   WeddingTaskPriority,
@@ -114,6 +115,8 @@ export interface MemberSpec {
   canManageProviders: boolean;
   canInviteMembers: boolean;
   canManageMoney: boolean;
+  /** How the app speaks of them, set by the owner when they are added (Q-67). */
+  gender: ParticipantGender;
 }
 
 export interface PlanSpec {
@@ -473,17 +476,17 @@ export const GROOM_PLAN: PlanSpec = {
   ],
   members: [
     {
-      account: 'helperSaleh', role: SharedMemberRole.HELPER,
+      account: 'helperSaleh', role: SharedMemberRole.HELPER, gender: ParticipantGender.MALE,
       canViewMoney: false, canEditPlan: false, canManageTasks: true, canManageGuests: true,
       canManageProviders: true, canInviteMembers: false, canManageMoney: false,
     },
     {
-      account: 'viewerFather', role: SharedMemberRole.VIEWER,
+      account: 'viewerFather', role: SharedMemberRole.VIEWER, gender: ParticipantGender.MALE,
       canViewMoney: false, canEditPlan: false, canManageTasks: false, canManageGuests: false,
       canManageProviders: false, canInviteMembers: false, canManageMoney: false,
     },
     {
-      account: 'bride', role: SharedMemberRole.FAMILY,
+      account: 'bride', role: SharedMemberRole.FAMILY, gender: ParticipantGender.FEMALE,
       canViewMoney: false, canEditPlan: false, canManageTasks: true, canManageGuests: true,
       canManageProviders: false, canInviteMembers: false, canManageMoney: false,
     },
@@ -596,17 +599,17 @@ export const BRIDE_PLAN: PlanSpec = {
   ],
   members: [
     {
-      account: 'helperNora', role: SharedMemberRole.HELPER,
+      account: 'helperNora', role: SharedMemberRole.HELPER, gender: ParticipantGender.FEMALE,
       canViewMoney: false, canEditPlan: false, canManageTasks: true, canManageGuests: true,
       canManageProviders: true, canInviteMembers: false, canManageMoney: false,
     },
     {
-      account: 'viewerMother', role: SharedMemberRole.VIEWER,
+      account: 'viewerMother', role: SharedMemberRole.VIEWER, gender: ParticipantGender.FEMALE,
       canViewMoney: false, canEditPlan: false, canManageTasks: false, canManageGuests: false,
       canManageProviders: false, canInviteMembers: false, canManageMoney: false,
     },
     {
-      account: 'groom', role: SharedMemberRole.GROOM,
+      account: 'groom', role: SharedMemberRole.GROOM, gender: ParticipantGender.MALE,
       canViewMoney: true, canEditPlan: true, canManageTasks: true, canManageGuests: true,
       canManageProviders: true, canInviteMembers: false, canManageMoney: true,
     },

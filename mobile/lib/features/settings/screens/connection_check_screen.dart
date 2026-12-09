@@ -61,7 +61,7 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
       'تقرير فحص الاتصال · ${_time(appNow())}',
       BuildInfo.label,
       'البيئة: ${BuildInfo.environment}',
-      'عنوان أعرست: ${_serverHost()}',
+      _hostLine(),
     ];
     if (_probed) {
       final failure = _probeFailure;
@@ -125,7 +125,7 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
               children: [
                 _line(LucideIcons.package, BuildInfo.label),
                 const SizedBox(height: AarastV3Space.x1),
-                _line(LucideIcons.server, 'عنوان أعرست: ${_serverHost()}'),
+                _line(LucideIcons.server, _hostLine()),
                 if (reached != null) ...[
                   const SizedBox(height: AarastV3Space.x1),
                   _line(
@@ -242,6 +242,9 @@ class _ConnectionCheckScreenState extends State<ConnectionCheckScreen> {
       ),
     ],
   );
+
+  /// The server's address as the screen and the report both write it.
+  static String _hostLine() => 'عنوان أعرست: ${_serverHost()}';
 
   static String _serverHost() {
     final uri = Uri.tryParse(ApiConfig.baseUrl);

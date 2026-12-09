@@ -355,8 +355,8 @@ async function seedMembers(prisma: PrismaClient, planKey: string, spec: PlanSpec
     const flags = permissionFlags(member);
     const sharedMember = await prisma.sharedMember.upsert({
       where: { id },
-      create: { id, weddingPlanId: planKey, userId: memberUserId, role: member.role, ...flags },
-      update: { role: member.role, ...flags },
+      create: { id, weddingPlanId: planKey, userId: memberUserId, role: member.role, gender: member.gender, ...flags },
+      update: { role: member.role, gender: member.gender, ...flags },
     });
     // A participant opens straight into the plan that was shared with them.
     if (member.account !== 'groom' && member.account !== 'bride') {

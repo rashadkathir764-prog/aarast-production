@@ -1,3 +1,4 @@
+import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:aarast_mobile/core/diagnostics/crash_report_switch.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/offline/local_database_json.dart';
@@ -62,6 +63,28 @@ void main() {
 
       expect(find.text('متأكد يا محمد؟'), findsOneWidget);
       expect(find.text('تُحذف خطتك ومالك ومهامك وضيوفك كلها'), findsOneWidget);
+      // NEW-994: the bride's guests are women (D43).
+      await tester.pumpWidget(
+        world.app(
+          JourneyProfileScope(
+            profile: JourneyProfile.bride,
+            child: DeleteAccountScreen(downloadOpener: (_) async => true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('تُحذف خطتك ومالك ومهامك وضيفاتك كلها'), findsOneWidget);
+      await tester.pumpWidget(
+        world.app(
+          DeleteAccountScreen(
+            downloadOpener: (link) async {
+              opened.add(link);
+              return true;
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
       expect(
         find.text('صالح والوالد يخرجون من الخطة، ويصلهم إشعار'),
         findsOneWidget,

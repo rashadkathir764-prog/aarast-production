@@ -332,6 +332,7 @@ class _ActivityRow extends StatelessWidget {
       event,
       self: self,
       feminine: actor?.feminine ?? false,
+      brideGuests: context.journeyProfile.isBride,
       shownAmount: context.watch<FinanceProvider?>()?.shownAmount ?? _asIs,
     );
     final at = _when(event);
@@ -417,13 +418,15 @@ IconData _icon(ContributionHistoryEvent event) {
 
 /// What a row says after the name, from the frozen snapshot: «سجّل دفعة
 /// الغداء 200,000 ر.ي», «خلّص «استلم البدلة»». [self] speaks to the reader
-/// («سجّلت»); [feminine] speaks of a woman («العروسة سجّلت»).
+/// («سجّلت»); [feminine] speaks of a woman («العروسة سجّلت»); [brideGuests]
+/// names a guest of the bride's plan «الضيفة».
 @visibleForTesting
 /// [shownAmount] applies «أخفِ المبالغ» (G17) to the amount in the line.
 String activityLine(
   ContributionHistoryEvent event, {
   required bool self,
   bool feminine = false,
+  bool brideGuests = false,
   String Function(String text) shownAmount = _asIs,
 }) {
   final s = event.snapshot;
@@ -451,14 +454,16 @@ String activityLine(
           ),
         )
       : null;
-  String verb(String he, String she, String you) =>
-      self ? you : (feminine ? she : he);
+  // The reader's own form is the woman's unless it differs («أضفت»).
+  String verb(String he, String she, [String? you]) =>
+      self ? (you ?? she) : (feminine ? she : he);
   final isTask = event.entityType.startsWith('TASK');
   final shownTitle = title == null ? null : (isTask ? '«$title»' : title);
   final kind = switch (event.entityType) {
     'TASK' => 'مهمة',
     'TASK_CHECKLIST_ITEM' => 'بند',
-    'GUEST' => 'الضيف',
+    // NEW-994: the bride's guests are women (D43): «أضافت الضيفة أسماء».
+    'GUEST' => brideGuests ? 'الضيفة' : 'الضيف',
     'GUEST_GROUP' => 'مجموعة',
     'COST_PAYMENT' => 'دفعة',
     'PAYMENT_SCHEDULE' => 'موعد دفعة',
@@ -479,27 +484,25 @@ String activityLine(
     return parts.join(' ');
   }
 
+  final done = verb('أنجز', 'أنجزت');
   return switch (event.action) {
-    'COMPLETED' when shownTitle != null =>
-      '${verb('أنجز', 'أنجزت', 'أنجزت')} $shownTitle',
-    'COMPLETED' => withTitle(verb('أنجز', 'أنجزت', 'أنجزت')),
+    'COMPLETED' when shownTitle != null => '$done $shownTitle',
+    'COMPLETED' => withTitle(done),
     'CREATED' => withTitle(verb('أضاف', 'أضافت', 'أضفت')),
-    'UPDATED' => withTitle(verb('عدّل', 'عدّلت', 'عدّلت')),
-    'DELETED' => withTitle(verb('حذف', 'حذفت', 'حذفت')),
+    'UPDATED' => withTitle(verb('عدّل', 'عدّلت')),
+    'DELETED' => withTitle(verb('حذف', 'حذفت')),
     // «تكلّف بـ مهمة» read as a form; the task is now on them.
     'ASSIGNED' => [
       verb('أُسندت إليه', 'أُسندت إليها', 'أُسندت إليك'),
       shownTitle ?? noun ?? 'مهمة',
     ].join(' '),
-    'UNASSIGNED' => withTitle(verb('ترك', 'تركت', 'تركت')),
+    'UNASSIGNED' => withTitle(verb('ترك', 'تركت')),
     'REOPENED' => withTitle(verb('أعاد فتح', 'أعادت فتح', 'أعدت فتح')),
-    'STATUS_CHANGED' => withTitle(
-      verb('غيّر حالة', 'غيّرت حالة', 'غيّرت حالة'),
-    ),
-    'PAYMENT_RECORDED' => withTitle(verb('سجّل', 'سجّلت', 'سجّلت')),
-    'PAYMENT_REVERSED' => withTitle(verb('عكس', 'عكست', 'عكست')),
+    'STATUS_CHANGED' => withTitle(verb('غيّر حالة', 'غيّرت حالة')),
+    'PAYMENT_RECORDED' => withTitle(verb('سجّل', 'سجّلت')),
+    'PAYMENT_REVERSED' => withTitle(verb('عكس', 'عكست')),
     'INVITED' => withTitle(verb('دعا', 'دعت', 'دعوت')),
-    'MEMBER_LEFT' => verb('خرج من الخطة', 'خرجت من الخطة', 'خرجت من الخطة'),
+    'MEMBER_LEFT' => verb('خرج من الخطة', 'خرجت من الخطة'),
     // RA-MO-272: the owner took a right away. The entry stands under the
     // participant, who did nothing, and it read as a bare «أنت سجّلت». The
     // line says what changed, in words that fit a man or a woman.
@@ -510,7 +513,7 @@ String activityLine(
       'MONEY' => 'بلا صلاحية المال من الآن',
       _ => 'تغيّرت الصلاحيات',
     },
-    _ => withTitle(verb('سجّل', 'سجّلت', 'سجّلت')),
+    _ => withTitle(verb('سجّل', 'سجّلت')),
   };
 }
 

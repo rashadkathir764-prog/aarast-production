@@ -224,6 +224,12 @@ void main() {
       'subjectName': 'سالم',
     });
     expect(activityLine(live, self: false), 'أضاف الضيف سالم');
+    // NEW-994: in the bride's plan a woman added a woman guest; it read
+    // «نورة أضاف الضيف أسماء».
+    expect(
+      activityLine(live, self: false, feminine: true, brideGuests: true),
+      'أضافت الضيفة سالم',
+    );
     final gone = ContributionHistoryEvent.fromJson({
       ..._json(
         'g2',

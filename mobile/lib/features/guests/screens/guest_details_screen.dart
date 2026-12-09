@@ -309,36 +309,29 @@ class _GuestDetailsScreenState extends State<GuestDetailsScreen> {
         // («لم يردّ» stood here and on the chip under it: UX critique).
         if (guest.hasPhone) ...[
           const SizedBox(height: AarastV3Space.x4),
-          Row(
-            children: [
-              Expanded(
-                child: JourneyButton(
-                  key: const ValueKey('guest-call'),
-                  label: context.say('اتصل', 'اتصلي'),
-                  icon: LucideIcons.phone,
-                  background: AarastV3Color.paper,
-                  foreground: AarastV3Color.ink,
-                  expand: true,
-                  onPressed: () => _launch(phoneCallUri(phone)),
-                ),
-              ),
-              const SizedBox(width: AarastV3Space.x2),
-              Expanded(
-                child: JourneyButton(
-                  key: const ValueKey('guest-whatsapp'),
-                  label: 'واتساب',
-                  icon: LucideIcons.messageCircle,
-                  // D180/D188: no green in the identity; the provider page's
-                  // «واتساب» is the same plain button.
-                  background: AarastV3Color.paper,
-                  foreground: AarastV3Color.ink,
-                  expand: true,
-                  onPressed: whatsAppChatUri(phone) == null
-                      ? null
-                      : () => _launch(whatsAppChatUri(phone)),
-                ),
-              ),
-            ],
+          JourneyButtonPair(
+            start: JourneyButton(
+              key: const ValueKey('guest-call'),
+              label: context.say('اتصل', 'اتصلي'),
+              icon: LucideIcons.phone,
+              background: AarastV3Color.paper,
+              foreground: AarastV3Color.ink,
+              expand: true,
+              onPressed: () => _launch(phoneCallUri(phone)),
+            ),
+            end: JourneyButton(
+              key: const ValueKey('guest-whatsapp'),
+              label: 'واتساب',
+              icon: LucideIcons.messageCircle,
+              // D180/D188: no green in the identity; the provider page's
+              // «واتساب» is the same plain button.
+              background: AarastV3Color.paper,
+              foreground: AarastV3Color.ink,
+              expand: true,
+              onPressed: whatsAppChatUri(phone) == null
+                  ? null
+                  : () => _launch(whatsAppChatUri(phone)),
+            ),
           ),
         ],
         // With other occasions below, this answer is the wedding's and says

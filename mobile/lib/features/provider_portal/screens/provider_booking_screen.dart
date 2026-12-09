@@ -161,40 +161,35 @@ class ProviderBookingScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AarastV3Space.x3),
-          Row(
-            children: [
-              Expanded(
-                child: JourneyButton(
-                  key: const Key('provider-booking-chat'),
-                  label: 'المحادثة',
-                  icon: LucideIcons.messageCircle,
-                  background: AarastV3Color.primarySoft,
-                  foreground: AarastV3Color.primary,
-                  expand: true,
-                  onPressed: () =>
-                      context.push(AppRouter.quoteConversation(quote.id)),
-                ),
+          // A day that passed cannot be cancelled on the server.
+          if (done)
+            _chat(context)
+          else
+            JourneyButtonPair(
+              start: _chat(context),
+              end: JourneyButton(
+                key: Key('provider-booking-cancel-${booking.id}'),
+                label: 'إلغاء الحجز',
+                background: AarastV3Color.paper,
+                foreground: AarastV3Color.danger,
+                expand: true,
+                onPressed: () => _cancel(context),
               ),
-              // A day that passed cannot be cancelled on the server.
-              if (!done) ...[
-                const SizedBox(width: AarastV3Space.x2),
-                Expanded(
-                  child: JourneyButton(
-                    key: Key('provider-booking-cancel-${booking.id}'),
-                    label: 'إلغاء الحجز',
-                    background: AarastV3Color.paper,
-                    foreground: AarastV3Color.danger,
-                    expand: true,
-                    onPressed: () => _cancel(context),
-                  ),
-                ),
-              ],
-            ],
-          ),
+            ),
         ],
       ),
     );
   }
+
+  JourneyButton _chat(BuildContext context) => JourneyButton(
+    key: const Key('provider-booking-chat'),
+    label: 'المحادثة',
+    icon: LucideIcons.messageCircle,
+    background: AarastV3Color.primarySoft,
+    foreground: AarastV3Color.primary,
+    expand: true,
+    onPressed: () => context.push(AppRouter.quoteConversation(quote.id)),
+  );
 
   Future<void> _cancel(BuildContext context) async {
     final cancelled = await showProviderCancelSheet(

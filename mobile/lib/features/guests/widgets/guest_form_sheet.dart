@@ -552,50 +552,40 @@ class _GuestFormSheetState extends State<GuestFormSheet> {
           ),
           const SizedBox(height: AarastV3Space.x3),
         ],
-        // UX-006: when one label takes two lines (320, text 1.3) the two
-        // buttons keep one height, as a pair.
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: JourneyButton(
-                  key: const ValueKey('guest-form-save'),
-                  // Critique ض8, ع1: «حفظ + الاسم»; one word for an edit.
-                  label: _editing
-                      ? 'حفظ التعديلات'
-                      : context.planWord('حفظ الضيف', 'حفظ الضيفة'),
-                  background: context.accent.primary,
-                  expand: true,
-                  large: true,
-                  onPressed: _submit,
-                ),
-              ),
-              if (!_editing) ...[
-                const SizedBox(width: AarastV3Space.x2),
-                // The two share the row evenly: the second took its whole
-                // width first and broke «حفظ الضيف» onto two lines.
-                Expanded(
-                  child: JourneyButton(
-                    key: const ValueKey('guest-form-save-next'),
-                    // UX-006: one form with its neighbour («حفظ الضيف»), not
-                    // a noun joined to an order («حفظ وأضف»).
-                    label:
-                        'حفظ وإضافة ${context.planWord('التالي', 'التالية')}',
-                    background: context.accent.primarySoft,
-                    foreground: context.accent.primary,
-                    large: true,
-                    expand: true,
-                    onPressed: () => _submit(addAnother: true),
-                  ),
-                ),
-              ],
-            ],
+        // D203: one line each; side by side while both fit, stacked with
+        // «حفظ» on top when not (320, text 1.3).
+        if (_editing)
+          _saveButton()
+        else
+          JourneyButtonPair(
+            start: _saveButton(),
+            end: JourneyButton(
+              key: const ValueKey('guest-form-save-next'),
+              // UX-006: one form with its neighbour («حفظ الضيف»), not a
+              // noun joined to an order («حفظ وأضف»).
+              label: 'حفظ وإضافة ${context.planWord('التالي', 'التالية')}',
+              background: context.accent.primarySoft,
+              foreground: context.accent.primary,
+              large: true,
+              expand: true,
+              onPressed: () => _submit(addAnother: true),
+            ),
           ),
-        ),
       ],
     );
   }
+
+  JourneyButton _saveButton() => JourneyButton(
+    key: const ValueKey('guest-form-save'),
+    // Critique ض8, ع1: «حفظ + الاسم»; one word for an edit.
+    label: _editing
+        ? 'حفظ التعديلات'
+        : context.planWord('حفظ الضيف', 'حفظ الضيفة'),
+    background: context.accent.primary,
+    expand: true,
+    large: true,
+    onPressed: _submit,
+  );
 
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.only(

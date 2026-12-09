@@ -408,19 +408,12 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
     String person,
     String selfLetter,
   ) {
-    // RA-MO-367: the box is the JourneyBox's surface around a lazy list.
-    return DecoratedSliver(
-      decoration: JourneyBox.decorationOf(),
-      sliver: SliverList.separated(
-        itemCount: tasks.length,
-        separatorBuilder: (context, index) => const Divider(
-          height: AarastV3Space.hair,
-          indent: 16,
-          endIndent: 16,
-          color: AarastV3Color.line,
-        ),
-        itemBuilder: (context, index) =>
-            _swipeable(provider, tasks[index], person, selfLetter),
+    // RA-MO-367: built lazily; D202: each task on its own card.
+    return SliverList.builder(
+      itemCount: tasks.length,
+      itemBuilder: (context, index) => JourneyListCard(
+        first: index == 0,
+        child: _swipeable(provider, tasks[index], person, selfLetter),
       ),
     );
   }

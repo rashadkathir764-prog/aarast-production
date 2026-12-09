@@ -83,21 +83,16 @@ class _PlanTasks extends StatelessWidget {
           ),
         for (final entry in groups.entries) ...[
           TaskGroupTitle(group: entry.key, count: entry.value.length),
-          JourneyBox(
-            padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x1),
-            child: Column(
-              children: [
-                for (final (index, task) in entry.value.indexed) ...[
-                  if (index > 0) const _RowDivider(),
-                  _PlanRow(
-                    key: ValueKey('participant-plan-task-${task.id}'),
-                    task: task,
-                    read: byTask[task.id]!,
-                    ownerWord: ownerWord,
-                  ),
-                ],
-              ],
-            ),
+          JourneyList(
+            children: [
+              for (final task in entry.value)
+                _PlanRow(
+                  key: ValueKey('participant-plan-task-${task.id}'),
+                  task: task,
+                  read: byTask[task.id]!,
+                  ownerWord: ownerWord,
+                ),
+            ],
           ),
         ],
       ],

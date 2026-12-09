@@ -15,26 +15,15 @@ class PlanReadBookingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return JourneyBox(
+    return JourneyList(
       key: const ValueKey('plan-read-bookings'),
-      padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x1),
-      child: Column(
-        children: [
-          for (final (index, booking) in bookings.indexed) ...[
-            if (index > 0)
-              const Divider(
-                height: AarastV3Space.hair,
-                indent: 76,
-                endIndent: 14,
-                color: AarastV3Color.line,
-              ),
-            _BookingLine(
-              key: ValueKey('plan-read-booking-${booking.id}'),
-              booking: booking,
-            ),
-          ],
-        ],
-      ),
+      children: [
+        for (final booking in bookings)
+          _BookingLine(
+            key: ValueKey('plan-read-booking-${booking.id}'),
+            booking: booking,
+          ),
+      ],
     );
   }
 }

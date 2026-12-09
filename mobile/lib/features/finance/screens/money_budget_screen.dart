@@ -209,7 +209,6 @@ class _MoneyBudgetScreenState extends State<MoneyBudgetScreen> {
                   )
                 else
                   JourneyList(
-                    dividers: false,
                     children: [
                       for (final row in _rows)
                         _AllocationRow(

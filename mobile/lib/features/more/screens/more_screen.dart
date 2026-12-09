@@ -116,7 +116,6 @@ class _MoreScreenState extends State<MoreScreen> {
               plan?.permissions.isOwner == true) ...[
             const _GroupTitle('عرسي'),
             JourneyList(
-              dividers: false,
               children: [
                 _Row(
                   key: const ValueKey('account-wedding-date'),
@@ -158,7 +157,6 @@ class _MoreScreenState extends State<MoreScreen> {
           if (preferences != null) ...[
             const _GroupTitle('شكل التطبيق'),
             JourneyList(
-              dividers: false,
               children: [
                 _Row(
                   key: const ValueKey('account-hijri'),
@@ -186,7 +184,6 @@ class _MoreScreenState extends State<MoreScreen> {
           ],
           const _GroupTitle('الأمان والخصوصية'),
           JourneyList(
-            dividers: false,
             children: [
               if (preferences != null)
                 _Row(
@@ -269,7 +266,6 @@ class _MoreScreenState extends State<MoreScreen> {
           ),
           const _GroupTitle('الحساب'),
           JourneyList(
-            dividers: false,
             children: [
               if (hasAccount)
                 _Row(
@@ -314,7 +310,6 @@ class _MoreScreenState extends State<MoreScreen> {
           if (hasAccount) ...[
             const SizedBox(height: AarastV3Space.x4),
             JourneyList(
-              dividers: false,
               children: [
                 // p13: «الخروج» sat red under «اطلع من الخطة» with the same
                 // door; it says which way out it is.

@@ -147,7 +147,7 @@ class _MoneyLine extends StatelessWidget {
   }
 }
 
-/// Rows on one white card, a hairline between them.
+/// Rows, each on its own card (D202), and the footer as the last card.
 class _MoneyLines extends StatelessWidget {
   const _MoneyLines({required this.children, this.footer, super.key});
 
@@ -155,35 +155,8 @@ class _MoneyLines extends StatelessWidget {
   final Widget? footer;
 
   @override
-  Widget build(BuildContext context) {
-    return JourneyBox(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var index = 0; index < children.length; index++) ...[
-            if (index > 0)
-              const Divider(
-                height: AarastV3Space.hair,
-                indent: AarastV3Space.x4,
-                endIndent: AarastV3Space.x4,
-                color: AarastV3Color.line,
-              ),
-            children[index],
-          ],
-          if (footer case final footer?) ...[
-            const Divider(
-              height: AarastV3Space.hair,
-              indent: AarastV3Space.x4,
-              endIndent: AarastV3Space.x4,
-              color: AarastV3Color.line,
-            ),
-            footer,
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      JourneyList(children: [...children, ?footer]);
 }
 
 /// A date's day over its month («8 / يناير»), or «بلا موعد».
@@ -226,7 +199,9 @@ class _DateStamp extends StatelessWidget {
                   softWrap: false,
                   style: JourneyType.of(
                     JourneyType.small,
-                    color: late ? AarastV3Color.danger : AarastV3Color.textMuted,
+                    color: late
+                        ? AarastV3Color.danger
+                        : AarastV3Color.textMuted,
                   ),
                 ),
               ],

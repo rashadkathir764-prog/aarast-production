@@ -115,9 +115,8 @@ class _ParticipantGuestsScreenState extends State<ParticipantGuestsScreen> {
           // page's list, so only the guests on screen are built and laid out
           // (one box holding all of them built up to 5000 rows at once).
           for (final (index, guest) in view.guests.indexed)
-            _GuestSlice(
+            JourneyListCard(
               first: index == 0,
-              last: index == view.guests.length - 1,
               child: _GuestLine(
                 key: ValueKey('participant-guest-${guest.id}'),
                 guest: guest,
@@ -221,60 +220,9 @@ class _ReadGuestsHero extends StatelessWidget {
   }
 }
 
-/// One row's share of the guests' box: the box's fill, its rounded top on
-/// the first row and bottom on the last, a line between rows.
-class _GuestSlice extends StatelessWidget {
-  const _GuestSlice({
-    required this.first,
-    required this.last,
-    required this.child,
-  });
-
-  final bool first;
-  final bool last;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    const radius = Radius.circular(AarastV3Radius.card);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AarastV3Color.paper,
-        borderRadius: BorderRadius.vertical(
-          top: first ? radius : Radius.zero,
-          bottom: last ? radius : Radius.zero,
-        ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(
-          top: first ? AarastV3Space.x1 : 0,
-          bottom: last ? AarastV3Space.x1 : 0,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!first)
-              const Divider(
-                height: AarastV3Space.hair,
-                indent: 58,
-                endIndent: 14,
-                color: AarastV3Color.line,
-              ),
-            child,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// One guest: the letter, the name and the reply.
 class _GuestLine extends StatelessWidget {
-  const _GuestLine({
-    required this.guest,
-    required this.voice,
-    super.key,
-  });
+  const _GuestLine({required this.guest, required this.voice, super.key});
 
   final PlanReadGuest guest;
 

@@ -271,25 +271,20 @@ class _ParticipantTasksScreenState extends State<ParticipantTasksScreen> {
         ),
       ],
       const JourneySectionTitle('لك'),
-      JourneyBox(
-        padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x1),
-        child: Column(
-          children: [
-            for (final (index, task) in [...open, ...done].indexed) ...[
-              if (index > 0) const _RowDivider(),
-              _MineRow(
-                key: ValueKey('participant-task-${task.id}'),
-                task: task,
-                busy: provider.isSubmitting,
-                onToggle: () => unawaited(_toggle(provider, task)),
-                onOpen: () => context.push(
-                  AppRouter.taskDetails(widget.weddingPlanId, task.id),
-                  extra: task,
-                ),
+      JourneyList(
+        children: [
+          for (final task in [...open, ...done])
+            _MineRow(
+              key: ValueKey('participant-task-${task.id}'),
+              task: task,
+              busy: provider.isSubmitting,
+              onToggle: () => unawaited(_toggle(provider, task)),
+              onOpen: () => context.push(
+                AppRouter.taskDetails(widget.weddingPlanId, task.id),
+                extra: task,
               ),
-            ],
-          ],
-        ),
+            ),
+        ],
       ),
       const SizedBox(height: AarastV3Space.x3),
       Padding(
@@ -318,18 +313,6 @@ int _byDue(WeddingTask a, WeddingTask b) {
   if (first == null) return 1;
   if (second == null) return -1;
   return first.compareTo(second);
-}
-
-class _RowDivider extends StatelessWidget {
-  const _RowDivider();
-
-  @override
-  Widget build(BuildContext context) => const Divider(
-    height: AarastV3Space.hair,
-    indent: 62,
-    endIndent: 14,
-    color: AarastV3Color.line,
-  );
 }
 
 /// The circle of a task: green with a tick once done. A button only on the

@@ -367,8 +367,7 @@ extension _DirectoryView on _ProviderMarketplaceScreenState {
   }
 }
 
-/// [count] rows in one paper card with a hairline between them
-/// (REFINEMENT_SPEC 2.6: like things are rows in one card), drawn lazily.
+/// [count] rows, each on its own card (D202), drawn lazily.
 Widget _rowCard({
   required Key key,
   required int count,
@@ -378,19 +377,10 @@ Widget _rowCard({
   padding: const EdgeInsets.symmetric(
     horizontal: AarastV3Density.pageHorizontal,
   ),
-  sliver: DecoratedSliver(
-    decoration: JourneyBox.decorationOf(),
-    sliver: SliverList.separated(
-      itemCount: count,
-      itemBuilder: (_, index) => row(index),
-      separatorBuilder: (_, _) => const Divider(
-        height: AarastV3Size.line,
-        thickness: AarastV3Size.line,
-        indent: AarastV3Space.x4,
-        endIndent: AarastV3Space.x4,
-        color: AarastV3Color.line,
-      ),
-    ),
+  sliver: SliverList.builder(
+    itemCount: count,
+    itemBuilder: (_, index) =>
+        JourneyListCard(first: index == 0, child: row(index)),
   ),
 );
 

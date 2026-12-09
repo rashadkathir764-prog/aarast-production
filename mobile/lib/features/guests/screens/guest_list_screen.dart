@@ -761,39 +761,19 @@ class _GuestListScreenState extends State<GuestListScreen> {
     ]);
   }
 
-  /// One guest row as its slice of the list's card: the card's paper, its
-  /// corners on the first and last row, and a line between rows.
+  /// One guest row on its own card (D202).
   Widget _guestRowAt(GuestsProvider provider, _ListPart part, int index) {
     final guest = part.rows[index];
-    const corner = Radius.circular(AarastV3Radius.card);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AarastV3Color.paper,
-        borderRadius: BorderRadius.vertical(
-          top: index == 0 ? corner : Radius.zero,
-          bottom: index == part.rows.length - 1 ? corner : Radius.zero,
+    return JourneyListCard(
+      first: index == 0,
+      child: GuestRow(
+        guest: guest,
+        groupLabel: guestGroupLine(guest, provider.groups),
+        reply: part.replyOf?.call(guest),
+        isDuplicate: part.duplicates.contains(guest.id),
+        onOpen: () => context.push(
+          AppRouter.guestDetails(widget.weddingPlanId, guest.id),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (index > 0)
-            const Divider(
-              height: AarastV3Space.hair,
-              indent: 16,
-              endIndent: 16,
-              color: AarastV3Color.line,
-            ),
-          GuestRow(
-            guest: guest,
-            groupLabel: guestGroupLine(guest, provider.groups),
-            reply: part.replyOf?.call(guest),
-            isDuplicate: part.duplicates.contains(guest.id),
-            onOpen: () => context.push(
-              AppRouter.guestDetails(widget.weddingPlanId, guest.id),
-            ),
-          ),
-        ],
       ),
     );
   }

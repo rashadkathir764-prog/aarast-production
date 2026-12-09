@@ -7,6 +7,8 @@ import 'package:aarast_mobile/features/guests/widgets/guest_form_sheet.dart';
 import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/preview_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -36,52 +38,72 @@ void main() {
     expect(result!.addAnother, isFalse);
   });
 
-  // UX-006: at 320 and text 1.3 «حفظ وإضافة التالي» takes two lines; the
-  // two buttons keep one height, and the add-event chip carries its plus as
-  // an icon, as «جديدة».
-  testWidgets('the two save buttons keep one height at 320 and 1.3', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(320, 1400);
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      Provider<AarastFormDraftStore?>.value(
-        value: null,
-        child: MaterialApp(
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: const TextScaler.linear(1.3)),
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: child!,
+  // D203: at 320 and text 1.3 «حفظ وإضافة التالي» would take two lines
+  // beside «حفظ الضيف»; the pair stacks instead, each on one line.
+  testWidgets(
+    'the two save buttons stack at 320 and 1.3, one line each (D203)',
+    (tester) async {
+      // The app's own Tajawal, so a label's width is the device's.
+      await loadPreviewAppFonts();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 1400);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        Provider<AarastFormDraftStore?>.value(
+          value: null,
+          child: MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(1.3)),
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: child!,
+              ),
             ),
-          ),
-          home: JourneyProfileScope(
-            profile: JourneyProfile.groom,
-            child: const Scaffold(
-              body: SingleChildScrollView(
-                child: GuestFormSheet(
-                  existingGuests: [],
-                  groups: [],
-                  blockDuplicatePhone: true,
+            home: JourneyProfileScope(
+              profile: JourneyProfile.groom,
+              child: const Scaffold(
+                body: SingleChildScrollView(
+                  child: GuestFormSheet(
+                    existingGuests: [],
+                    groups: [],
+                    blockDuplicatePhone: true,
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final save = tester.getSize(find.byKey(const ValueKey('guest-form-save')));
-    final next = tester.getSize(
-      find.byKey(const ValueKey('guest-form-save-next')),
-    );
-    expect(save.height, next.height);
-    expect(find.text('حفظ وإضافة التالي'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      );
+      await tester.pumpAndSettle();
+      final save = tester.getSize(
+        find.byKey(const ValueKey('guest-form-save')),
+      );
+      final next = tester.getSize(
+        find.byKey(const ValueKey('guest-form-save-next')),
+      );
+      expect(save.height, next.height);
+      // One line each: the longer label stands as tall as the short one.
+      expect(
+        tester.getSize(find.text('حفظ وإضافة التالي')).height,
+        tester.getSize(find.text('حفظ الضيف')).height,
+      );
+      // Stacked, «حفظ الضيف» on top, each the full width.
+      expect(
+        tester
+            .getTopLeft(find.byKey(const ValueKey('guest-form-save-next')))
+            .dy,
+        greaterThan(
+          tester
+              .getBottomLeft(find.byKey(const ValueKey('guest-form-save')))
+              .dy,
+        ),
+      );
+      expect(save.width, next.width);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   // Critique ط4 (2026-11-18): a save that failed was a passing message after
   // the sheet had closed. The sheet says why by its button, and stays.

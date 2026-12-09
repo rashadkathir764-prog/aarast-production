@@ -197,36 +197,29 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                   expand: true,
                   onPressed: () => setState(() => _picking = {}),
                 )
-              : Row(
-                  children: [
-                    Expanded(
-                      child: JourneyButton(
-                        key: const Key('provider-calendar-close-picked'),
-                        label: picking.isEmpty
-                            ? 'أغلق'
-                            : 'أغلق ${arabicDays(picking.length)}',
-                        icon: LucideIcons.calendarX,
-                        expand: true,
-                        loading: _closing,
-                        onPressed: picking.isEmpty
-                            ? null
-                            : () => _closePicked(dashboard),
-                      ),
-                    ),
-                    const SizedBox(width: AarastV3Space.x2),
-                    Expanded(
-                      child: JourneyButton(
-                        key: const Key('provider-calendar-cancel-pick'),
-                        label: 'إلغاء',
-                        background: AarastV3Color.paper,
-                        foreground: AarastV3Color.textMuted,
-                        expand: true,
-                        onPressed: _closing
-                            ? null
-                            : () => setState(() => _picking = null),
-                      ),
-                    ),
-                  ],
+              : JourneyButtonPair(
+                  start: JourneyButton(
+                    key: const Key('provider-calendar-close-picked'),
+                    label: picking.isEmpty
+                        ? 'أغلق'
+                        : 'أغلق ${arabicDays(picking.length)}',
+                    icon: LucideIcons.calendarX,
+                    expand: true,
+                    loading: _closing,
+                    onPressed: picking.isEmpty
+                        ? null
+                        : () => _closePicked(dashboard),
+                  ),
+                  end: JourneyButton(
+                    key: const Key('provider-calendar-cancel-pick'),
+                    label: 'إلغاء',
+                    background: AarastV3Color.paper,
+                    foreground: AarastV3Color.textMuted,
+                    expand: true,
+                    onPressed: _closing
+                        ? null
+                        : () => setState(() => _picking = null),
+                  ),
                 ),
         ),
       ],

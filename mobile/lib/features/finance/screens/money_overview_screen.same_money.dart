@@ -62,8 +62,7 @@ class _SameMoneyQuestionState extends State<_SameMoneyQuestion> {
     final gender = context.gender;
     String money(Object? value) => _figure(context, value, widget.currency);
     final amount = moneyValue(widget.suspect.amount);
-    final name =
-        widget.source?.contributorName?.trim().isNotEmpty == true
+    final name = widget.source?.contributorName?.trim().isNotEmpty == true
         ? widget.source!.contributorName!.trim()
         : widget.source?.sourceName ?? '';
     // «يصير معك» if it is the same money: the phone's own figure, the
@@ -113,28 +112,17 @@ class _SameMoneyQuestionState extends State<_SameMoneyQuestion> {
             ),
           ),
           const SizedBox(height: AarastV3Space.x3),
-          Row(
-            children: [
-              Expanded(
-                child: JourneyButton(
-                  key: ValueKey(
-                    'money-same-money-yes-${widget.suspect.paymentId}',
-                  ),
-                  label: text.moneySameMoneyYes,
-                  onPressed: _busy ? null : () => _answer(same: true),
-                ),
-              ),
-              const SizedBox(width: AarastV3Space.x3),
-              Expanded(
-                child: JourneyButton.outline(
-                  key: ValueKey(
-                    'money-same-money-no-${widget.suspect.paymentId}',
-                  ),
-                  label: text.moneySameMoneyNo,
-                  onPressed: _busy ? null : () => _answer(same: false),
-                ),
-              ),
-            ],
+          JourneyButtonPair(
+            start: JourneyButton(
+              key: ValueKey('money-same-money-yes-${widget.suspect.paymentId}'),
+              label: text.moneySameMoneyYes,
+              onPressed: _busy ? null : () => _answer(same: true),
+            ),
+            end: JourneyButton.outline(
+              key: ValueKey('money-same-money-no-${widget.suspect.paymentId}'),
+              label: text.moneySameMoneyNo,
+              onPressed: _busy ? null : () => _answer(same: false),
+            ),
           ),
         ],
       ),

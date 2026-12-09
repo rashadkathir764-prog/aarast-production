@@ -55,28 +55,21 @@ class ProviderBookingAftercare extends StatelessWidget {
               if (change.note case final note?)
                 Text('«$note»', style: JourneyType.of(JourneyType.small)),
               const SizedBox(height: AarastV3Space.x2),
-              Row(
-                children: [
-                  Expanded(
-                    child: JourneyButton(
-                      key: const Key('provider-booking-change-accept'),
-                      label: 'تثبيت الموعد الجديد',
-                      expand: true,
-                      onPressed: () => _decideChange(context, accept: true),
-                    ),
-                  ),
-                  const SizedBox(width: AarastV3Space.x2),
-                  Expanded(
-                    child: JourneyButton(
-                      key: const Key('provider-booking-change-decline'),
-                      label: 'لا أستطيع',
-                      background: AarastV3Color.paper,
-                      foreground: AarastV3Color.danger,
-                      expand: true,
-                      onPressed: () => _decideChange(context, accept: false),
-                    ),
-                  ),
-                ],
+              JourneyButtonPair(
+                start: JourneyButton(
+                  key: const Key('provider-booking-change-accept'),
+                  label: 'تثبيت الموعد الجديد',
+                  expand: true,
+                  onPressed: () => _decideChange(context, accept: true),
+                ),
+                end: JourneyButton(
+                  key: const Key('provider-booking-change-decline'),
+                  label: 'لا أستطيع',
+                  background: AarastV3Color.paper,
+                  foreground: AarastV3Color.danger,
+                  expand: true,
+                  onPressed: () => _decideChange(context, accept: false),
+                ),
               ),
             ],
           ),
@@ -102,29 +95,22 @@ class ProviderBookingAftercare extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AarastV3Space.x2),
-              Row(
-                children: [
-                  Expanded(
-                    child: JourneyButton(
-                      key: const Key('provider-booking-complete'),
-                      label: 'تم',
-                      icon: LucideIcons.checkCircle,
-                      expand: true,
-                      onPressed: () => _outcome(context, happened: true),
-                    ),
-                  ),
-                  const SizedBox(width: AarastV3Space.x2),
-                  Expanded(
-                    child: JourneyButton(
-                      key: const Key('provider-booking-not-happened'),
-                      label: 'لم يتم',
-                      background: AarastV3Color.paper,
-                      foreground: AarastV3Color.ink,
-                      expand: true,
-                      onPressed: () => _outcome(context, happened: false),
-                    ),
-                  ),
-                ],
+              JourneyButtonPair(
+                start: JourneyButton(
+                  key: const Key('provider-booking-complete'),
+                  label: 'تم',
+                  icon: LucideIcons.checkCircle,
+                  expand: true,
+                  onPressed: () => _outcome(context, happened: true),
+                ),
+                end: JourneyButton(
+                  key: const Key('provider-booking-not-happened'),
+                  label: 'لم يتم',
+                  background: AarastV3Color.paper,
+                  foreground: AarastV3Color.ink,
+                  expand: true,
+                  onPressed: () => _outcome(context, happened: false),
+                ),
               ),
             ],
           ),

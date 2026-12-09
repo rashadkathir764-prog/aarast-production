@@ -393,37 +393,30 @@ class _Answered extends StatelessWidget {
             ),
           if (canChange) ...[
             const SizedBox(height: AarastV3Space.x3),
-            Row(
-              children: [
-                Expanded(
-                  child: JourneyButton(
-                    key: Key('provider-offer-open-${quote.id}'),
-                    label: renew ? 'تجديد العرض' : 'تعديل العرض',
-                    icon: renew ? LucideIcons.refreshCw : LucideIcons.pencil,
-                    background: AarastV3Color.primarySoft,
-                    foreground: AarastV3Color.primary,
-                    expand: true,
-                    onPressed: () =>
-                        context.push(AppRouter.providerRequestOffer(quote.id)),
-                  ),
+            JourneyButtonPair(
+              start: JourneyButton(
+                key: Key('provider-offer-open-${quote.id}'),
+                label: renew ? 'تجديد العرض' : 'تعديل العرض',
+                icon: renew ? LucideIcons.refreshCw : LucideIcons.pencil,
+                background: AarastV3Color.primarySoft,
+                foreground: AarastV3Color.primary,
+                expand: true,
+                onPressed: () =>
+                    context.push(AppRouter.providerRequestOffer(quote.id)),
+              ),
+              // B-03: an offer the customer has not decided on.
+              end: JourneyButton(
+                key: Key('provider-offer-withdraw-${quote.id}'),
+                label: 'سحب العرض',
+                background: AarastV3Color.paper,
+                foreground: AarastV3Color.danger,
+                expand: true,
+                onPressed: () => showProviderWithdrawSheet(
+                  context,
+                  quote: quote,
+                  offerId: (quote.pendingOffer ?? quote.expiredOffer)!.id,
                 ),
-                const SizedBox(width: AarastV3Space.x2),
-                // B-03: an offer the customer has not decided on.
-                Expanded(
-                  child: JourneyButton(
-                    key: Key('provider-offer-withdraw-${quote.id}'),
-                    label: 'سحب العرض',
-                    background: AarastV3Color.paper,
-                    foreground: AarastV3Color.danger,
-                    expand: true,
-                    onPressed: () => showProviderWithdrawSheet(
-                      context,
-                      quote: quote,
-                      offerId: (quote.pendingOffer ?? quote.expiredOffer)!.id,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
             const SizedBox(height: AarastV3Space.x3),
             JourneyNote(

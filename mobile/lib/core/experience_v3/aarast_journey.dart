@@ -349,6 +349,74 @@ class JourneyButton extends StatelessWidget {
   }
 }
 
+/// Two buttons as one pair (D203). Side by side, sharing the width evenly,
+/// while each label fits its half on one line; otherwise stacked, [start] on
+/// top, each the full width on one line. So a pair never grows to two-line
+/// buttons on a narrow screen or a large text. Both buttons pass
+/// `expand: true`.
+class JourneyButtonPair extends StatelessWidget {
+  const JourneyButtonPair({required this.start, required this.end, super.key});
+
+  /// The first button: the right one in a row, the top one when stacked.
+  final JourneyButton start;
+  final JourneyButton end;
+
+  static const _gap = AarastV3Space.x2;
+
+  /// The width [button] needs to keep its label on one line.
+  static double _oneLineWidth(BuildContext context, JourneyButton button) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: button.label,
+        style: JourneyType.of(
+          button.large ? JourneyType.lead : JourneyType.body,
+          weight: JourneyType.bold,
+          height: AarastV3Line.tight,
+        ),
+      ),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final mark = button.loading || button.icon != null || button.leading != null
+        ? AarastV3Icon.md + AarastV3Space.x2
+        : 0.0;
+    final width = painter.width + mark + 2 * AarastV3Space.x4;
+    painter.dispose();
+    return width;
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final half = (constraints.maxWidth - _gap) / 2;
+      final fits =
+          _oneLineWidth(context, start) <= half &&
+          _oneLineWidth(context, end) <= half;
+      if (fits) {
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: start),
+              const SizedBox(width: _gap),
+              Expanded(child: end),
+            ],
+          ),
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          start,
+          const SizedBox(height: _gap),
+          end,
+        ],
+      );
+    },
+  );
+}
+
 /// A plain text action, for "skip" lines and secondary links.
 class JourneyTextAction extends StatelessWidget {
   const JourneyTextAction({
@@ -1350,35 +1418,44 @@ class JourneyListRow extends StatelessWidget {
   }
 }
 
-/// A white card holding rows, with hairline dividers between them. Like
-/// [JourneyBox], it takes the hairline edge on the canvas and none inside
-/// another white surface.
+/// Rows, each on its own white card (D202, Rashad 2026-12-09: «كل كرت أو صف
+/// يصبح كرتًا لحاله» in all of Aarast). On the canvas a card takes the
+/// hairline edge like [JourneyBox]; inside another white surface it draws
+/// the hairline itself, so the cards still read apart.
 class JourneyList extends StatelessWidget {
-  const JourneyList({required this.children, this.dividers = true, super.key});
+  const JourneyList({required this.children, super.key});
 
   final List<Widget> children;
-  final bool dividers;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < children.length; i++)
+        JourneyListCard(first: i == 0, child: children[i]),
+    ],
+  );
+}
+
+/// One row on its own card, with the gap above it unless it is [first]: the
+/// piece [JourneyList] is made of, and what a lazily built list (a
+/// `SliverList`) builds for each row so it reads like any other list (D202).
+class JourneyListCard extends StatelessWidget {
+  const JourneyListCard({required this.child, this.first = false, super.key});
+
+  final Widget child;
+  final bool first;
 
   @override
   Widget build(BuildContext context) {
-    return JourneyBox(
-      padding: EdgeInsets.zero,
-      child: Padding(
+    final onPaper = JourneyPaperScope.isOnPaper(context);
+    return Padding(
+      padding: EdgeInsets.only(top: first ? 0 : AarastV3Space.x2),
+      child: JourneyBox(
         padding: const EdgeInsets.symmetric(vertical: AarastV3Space.x1),
-        child: Column(
-          children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0 && dividers)
-                const Divider(
-                  height: AarastV3Space.hair,
-                  indent: 70,
-                  endIndent: 14,
-                  color: AarastV3Color.line,
-                ),
-              children[i],
-            ],
-          ],
-        ),
+        borderColor: onPaper ? AarastV3Color.line : null,
+        borderWidth: AarastV3Space.hair,
+        child: child,
       ),
     );
   }

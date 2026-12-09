@@ -281,23 +281,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
         ),
     ];
 
-    Widget listOf(List<Widget> rows) => JourneyBox(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          for (var index = 0; index < rows.length; index++) ...[
-            if (index > 0)
-              const Divider(
-                height: AarastV3Space.hair,
-                indent: 16,
-                endIndent: 16,
-                color: AarastV3Color.line,
-              ),
-            rows[index],
-          ],
-        ],
-      ),
-    );
+    Widget listOf(List<Widget> rows) => JourneyList(children: rows);
 
     // Rashad 2026-11-17: the chips «الكل · اتفقت · ما اتفقت» split the list
     // the same way its two titles do, so they are gone; both groups show.

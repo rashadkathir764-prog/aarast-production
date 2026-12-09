@@ -173,27 +173,20 @@ class ProviderOwnBookingCard extends StatelessWidget {
               expand: true,
             )
           else
-            Row(
-              children: [
-                Expanded(
-                  child: JourneyButton(
-                    key: const Key('own-booking-pay'),
-                    label: text.ownRecordPayment,
-                    onPressed: () => _recordPayment(context),
-                    background: AarastV3Color.primary,
-                    expand: true,
-                  ),
-                ),
-                const SizedBox(width: AarastV3Space.x2),
-                Expanded(
-                  child: JourneyButton.outline(
-                    key: const Key('own-booking-receipt'),
-                    label: text.ownMakeReceipt,
-                    onPressed: () => _makeReceipt(context),
-                    expand: true,
-                  ),
-                ),
-              ],
+            JourneyButtonPair(
+              start: JourneyButton(
+                key: const Key('own-booking-pay'),
+                label: text.ownRecordPayment,
+                onPressed: () => _recordPayment(context),
+                background: AarastV3Color.primary,
+                expand: true,
+              ),
+              end: JourneyButton.outline(
+                key: const Key('own-booking-receipt'),
+                label: text.ownMakeReceipt,
+                onPressed: () => _makeReceipt(context),
+                expand: true,
+              ),
             ),
           if (!cancelled && whatsAppChatUri(booking.clientPhone) != null) ...[
             const SizedBox(height: AarastV3Space.x2),

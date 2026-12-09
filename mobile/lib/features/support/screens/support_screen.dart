@@ -58,7 +58,7 @@ class SupportScreen extends StatelessWidget {
             _WhatsAppCard(uri: whatsApp),
           ],
           const JourneySectionTitle('أسئلة شائعة'),
-          JourneyList(dividers: false, children: questions),
+          JourneyList(children: questions),
           const SizedBox(height: AarastV3Space.x3),
           Row(
             children: [

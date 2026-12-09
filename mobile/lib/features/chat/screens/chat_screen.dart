@@ -939,29 +939,22 @@ class _OfferCard extends StatelessWidget {
                   onAccept != null &&
                   onCompare != null) ...[
                 const SizedBox(height: AarastV3Space.x3),
-                Row(
-                  children: [
-                    Expanded(
-                      child: JourneyButton(
-                        key: const Key('chat-offer-accept'),
-                        label: context.say('اقبل العرض', 'اقبلي العرض'),
-                        background: context.accent.primary,
-                        expand: true,
-                        onPressed: onAccept,
-                      ),
-                    ),
-                    const SizedBox(width: AarastV3Space.x2),
-                    Expanded(
-                      child: JourneyButton(
-                        key: const Key('chat-offer-compare'),
-                        label: context.say('قارن', 'قارني'),
-                        background: context.accent.primarySoft,
-                        foreground: context.accent.primary,
-                        expand: true,
-                        onPressed: onCompare,
-                      ),
-                    ),
-                  ],
+                JourneyButtonPair(
+                  start: JourneyButton(
+                    key: const Key('chat-offer-accept'),
+                    label: context.say('اقبل العرض', 'اقبلي العرض'),
+                    background: context.accent.primary,
+                    expand: true,
+                    onPressed: onAccept,
+                  ),
+                  end: JourneyButton(
+                    key: const Key('chat-offer-compare'),
+                    label: context.say('قارن', 'قارني'),
+                    background: context.accent.primarySoft,
+                    foreground: context.accent.primary,
+                    expand: true,
+                    onPressed: onCompare,
+                  ),
                 ),
               ],
             ],

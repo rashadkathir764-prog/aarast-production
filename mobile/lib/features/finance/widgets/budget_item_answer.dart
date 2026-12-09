@@ -139,26 +139,19 @@ class _BudgetItemAnswerState extends State<BudgetItemAnswer> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         JourneySectionTitle(text.budgetItemQuestion(gender)),
-        Row(
-          children: [
-            Expanded(
-              child: JourneyButton.outline(
-                key: const ValueKey('item-essential-later'),
-                label: text.budgetItemLater,
-                expand: true,
-                onPressed: _busy ? null : () => _send('LATER'),
-              ),
-            ),
-            const SizedBox(width: AarastV3Space.x3),
-            Expanded(
-              child: JourneyButton.outline(
-                key: const ValueKey('item-essential-not-needed'),
-                label: text.budgetItemNotNeeded,
-                expand: true,
-                onPressed: _busy ? null : () => _send('NOT_NEEDED'),
-              ),
-            ),
-          ],
+        JourneyButtonPair(
+          start: JourneyButton.outline(
+            key: const ValueKey('item-essential-later'),
+            label: text.budgetItemLater,
+            expand: true,
+            onPressed: _busy ? null : () => _send('LATER'),
+          ),
+          end: JourneyButton.outline(
+            key: const ValueKey('item-essential-not-needed'),
+            label: text.budgetItemNotNeeded,
+            expand: true,
+            onPressed: _busy ? null : () => _send('NOT_NEEDED'),
+          ),
         ),
       ],
     );

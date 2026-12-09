@@ -1227,6 +1227,18 @@ abstract class AppText {
   /// **'أقرب عرس مؤكد'**
   String get ownHomeNext;
 
+  /// NEW-991: home section of his last 30 days (the summary's stats, p39).
+  ///
+  /// In ar, this message translates to:
+  /// **'أداؤك في آخر 30 يومًا'**
+  String get ownHomePerformance;
+
+  /// NEW-991: the home's performance row: requests he received and offers accepted in the window.
+  ///
+  /// In ar, this message translates to:
+  /// **'{requests, plural, =0{لا طلبات} =1{طلب واحد} =2{طلبان} few{{requests} طلبات} many{{requests} طلبًا} other{{requests} طلب}} · {accepted, plural, =0{لا عرض مقبول بعد} =1{عرض واحد مقبول} =2{عرضان مقبولان} few{{accepted} عروض مقبولة} many{{accepted} عرضًا مقبولًا} other{{accepted} عرض مقبول}}'**
+  String ownHomePerformanceLine(int requests, int accepted);
+
   /// D189: the ledger section of Aarast bookings as couples recorded them.
   ///
   /// In ar, this message translates to:

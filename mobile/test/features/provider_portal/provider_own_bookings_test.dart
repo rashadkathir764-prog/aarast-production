@@ -1,3 +1,4 @@
+import 'package:aarast_mobile/core/l10n/aarast_text.dart';
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/core/theme/app_theme.dart';
 import 'package:aarast_mobile/features/marketplace/models/marketplace_models.dart';
@@ -380,11 +381,16 @@ void main() {
     expect(api.savedReceipt?.businessName, 'استوديو لمسة');
   });
 
-  Future<void> pumpWith(WidgetTester tester, OwnApi api, Widget child) async {
+  Future<void> pumpWith(
+    WidgetTester tester,
+    OwnApi api,
+    Widget child, {
+    CalendarApi? portal,
+  }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(420, 1400);
     addTearDown(tester.view.reset);
-    final dashboard = ProviderDashboardProvider(CalendarApi());
+    final dashboard = ProviderDashboardProvider(portal ?? CalendarApi());
     await dashboard.loadDashboard();
     final own = ProviderOwnBookingsProvider(api);
     await own.load();
@@ -601,6 +607,28 @@ void main() {
     expect(find.text('لا عرس مؤكد عندك هذا الأسبوع.'), findsOneWidget);
     expect(find.text('أقرب عرس مؤكد'), findsOneWidget);
     expect(find.byKey(const Key('provider-home-own-own-1')), findsOneWidget);
+  });
+
+  // NEW-991: his last 30 days on his home, from the summary «أداؤك» reads.
+  testWidgets('home shows his last 30 days and opens «أداؤك»', (tester) async {
+    final api = OwnApi()..seed(day: _today.add(const Duration(days: 2)));
+    await pumpWith(
+      tester,
+      api,
+      ProviderHomeTab(onOpenTab: (_) {}),
+      portal: _StatsApi(),
+    );
+    expect(find.text('أداؤك في آخر 30 يومًا'), findsOneWidget);
+    expect(find.text('27 طلبًا · 9 عروض مقبولة'), findsOneWidget);
+  });
+
+  test('NEW-991: the performance line counts in Arabic, never «1 قبلوا»', () {
+    expect(aarastText.ownHomePerformanceLine(6, 1), '6 طلبات · عرض واحد مقبول');
+    expect(aarastText.ownHomePerformanceLine(1, 2), 'طلب واحد · عرضان مقبولان');
+    expect(
+      aarastText.ownHomePerformanceLine(0, 0),
+      'لا طلبات · لا عرض مقبول بعد',
+    );
   });
 
   testWidgets('a payment written by mistake is removed from its receipt', (
@@ -1028,4 +1056,22 @@ void main() {
       expect(find.byKey(const Key('provider-own-records-entry')), findsNothing);
     });
   });
+}
+
+/// NEW-991: a summary with his last 30 days.
+class _StatsApi extends CalendarApi {
+  @override
+  Future<ProviderDashboardSummary> getSummary() async =>
+      ProviderDashboardSummary.fromJson({
+        'stats': {
+          'windowDays': 30,
+          'profileViews': 14,
+          'quoteRequests': 27,
+          'offersAccepted': 9,
+          'offersDecided': 27,
+          'acceptanceRate': 33,
+          'upcomingBookings': 5,
+          'completedBookings': 2,
+        },
+      });
 }

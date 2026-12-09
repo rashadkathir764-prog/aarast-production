@@ -1026,6 +1026,34 @@ class AppTextAr extends AppText {
   String get ownHomeNext => 'أقرب عرس مؤكد';
 
   @override
+  String get ownHomePerformance => 'أداؤك في آخر 30 يومًا';
+
+  @override
+  String ownHomePerformanceLine(int requests, int accepted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      requests,
+      locale: localeName,
+      other: '$requests طلب',
+      many: '$requests طلبًا',
+      few: '$requests طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+      zero: 'لا طلبات',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      accepted,
+      locale: localeName,
+      other: '$accepted عرض مقبول',
+      many: '$accepted عرضًا مقبولًا',
+      few: '$accepted عروض مقبولة',
+      two: 'عرضان مقبولان',
+      one: 'عرض واحد مقبول',
+      zero: 'لا عرض مقبول بعد',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
   String get ownLedgerCouples => 'ما سجّله العرسان لك';
 
   @override

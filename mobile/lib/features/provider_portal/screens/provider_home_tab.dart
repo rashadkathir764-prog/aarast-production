@@ -211,6 +211,27 @@ class ProviderHomeTab extends StatelessWidget {
         JourneySectionTitle(aarastText.ownHomeNext),
         JourneyList(children: [later.first.$2]),
       ],
+      // NEW-991: his last 30 days, the summary's own figures (p39), one
+      // card that opens «أداؤك».
+      if (dashboard.summary.stats case final stats?) ...[
+        const SizedBox(height: AarastV3Space.x4),
+        JourneyList(
+          children: [
+            JourneyListRow(
+              key: const Key('provider-home-performance'),
+              icon: LucideIcons.barChart3,
+              color: AarastV3Color.primary,
+              soft: AarastV3Color.primarySoft,
+              title: aarastText.ownHomePerformance,
+              subtitle: aarastText.ownHomePerformanceLine(
+                stats.quoteRequests,
+                stats.offersAccepted,
+              ),
+              onTap: () => context.push(AppRouter.providerPerformance),
+            ),
+          ],
+        ),
+      ],
     ];
   }
 

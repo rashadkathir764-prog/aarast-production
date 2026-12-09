@@ -189,8 +189,15 @@ async function seedProvider(
     verifiedAt: spec.verified ? inDays(-14) : null,
     verifiedById: spec.verified ? reviewer : null,
     dailyBookingCapacity: spec.dailyBookingCapacity ?? 1,
+    // D189 (8): one period a day; the provider walk turns two on itself, and
+    // a second run read the form's period question it does not answer.
+    bookingByPeriod: false,
   };
   await prisma.provider.upsert({ where: { id }, create: { id, ...data }, update: data });
+  // D189: the seed writes no booking from outside the app; the provider walk
+  // records and cancels its own, so each run starts from none (a second run
+  // read the first run's «أبو سالم الماضي» twice in his ledger).
+  await prisma.providerOwnBooking.deleteMany({ where: { providerId: id } });
 
   // B-43: the placement Nadia recorded after he paid outside the app,
   // rewritten whole on every run like the review history.

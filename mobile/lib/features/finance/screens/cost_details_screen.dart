@@ -177,7 +177,7 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
             .schedulesForCost(cost.id)
             .where((schedule) => schedule.isPending)
             .toList()
-          ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+          ..sort(PaymentSchedule.earliestFirst);
     if (pending.isEmpty) {
       return (
         context.say('سجّل دفعة', 'سجّلي دفعة'),
@@ -232,7 +232,7 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
             .schedulesForCost(cost.id)
             .where((schedule) => schedule.isPending)
             .toList()
-          ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+          ..sort(PaymentSchedule.earliestFirst);
 
     var number = 0;
     final entries = <_TimelineEntry>[

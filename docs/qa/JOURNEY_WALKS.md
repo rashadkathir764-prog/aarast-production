@@ -17,6 +17,7 @@
 | الحجز ينهي مهمته | `task_closed_by_booking_walk_test.dart` (بعد `offer_confirm` مباشرة) |
 | تنبيه العرض قبل فتح المزودين | `notification_open_walk_test.dart` |
 | عريس جديد يحفظ فعلًا | `fresh_groom_walk_test.dart` |
+| خطة على الجوال بلا حساب: دفعة ثم موعدان، وكل موعد بما بقي عليه (D174) | `local_plan_money_walk_test.dart` (لا تكتب في الخادم) |
 | بدون خادم ثم رجوعه (D85) | `offline_prime_walk_test.dart` ثم `offline_groom_walk_test.dart` ثم `offline_resume_walk_test.dart` |
 
 رحلة العريس والعروسة فيها خطوة `b04_week_card` (D134): بطاقة «أسبوع العرس» تحت «الخطوة الجاية» تفتح شاشتها وفيها «برنامج الأسبوع»، ثم ترجع للرئيسية.

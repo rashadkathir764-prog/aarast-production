@@ -549,7 +549,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
         widget.provider.dueSchedules
             .where((schedule) => schedule.costId == cost.id)
             .toList()
-          ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+          ..sort(PaymentSchedule.earliestFirst);
     if (due.isNotEmpty) return due.first.dueDate;
     // The mahr's rest is usually weeks away, past the due list's 30 days:
     // the summary names its day.

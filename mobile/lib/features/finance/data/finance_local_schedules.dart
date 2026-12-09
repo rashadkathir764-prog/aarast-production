@@ -12,12 +12,18 @@ extension _LocalSchedules on FinanceLocalDataSource {
     final schedules = await _offline?.database.readCachedList(
       table: OfflineTables.cachedPaymentSchedules,
     );
-    final pending = [
-      for (final schedule in schedules ?? const <Map<String, dynamic>>[])
-        if (schedule['costId']?.toString() == costId &&
-            schedule['status']?.toString() == 'PENDING')
-          schedule,
-    ]..sort(_earliestFirst);
+    final pending =
+        [
+          for (final schedule in schedules ?? const <Map<String, dynamic>>[])
+            if (schedule['costId']?.toString() == costId &&
+                schedule['status']?.toString() == 'PENDING')
+              schedule,
+        ]..sort(
+          (a, b) => PaymentSchedule.earliestFirst(
+            PaymentSchedule.fromJson(a),
+            PaymentSchedule.fromJson(b),
+          ),
+        );
     final owed = FinanceMoneyRules.value(remaining);
     var excess =
         pending.fold<num>(
@@ -42,13 +48,31 @@ extension _LocalSchedules on FinanceLocalDataSource {
     }
   }
 
-  static int _earliestFirst(Map<String, dynamic> a, Map<String, dynamic> b) {
-    int compare(String key) =>
-        (a[key]?.toString() ?? '').compareTo(b[key]?.toString() ?? '');
-    final byDay = compare('dueDate');
-    if (byDay != 0) return byDay;
-    final byMade = compare('createdAt');
-    return byMade != 0 ? byMade : compare('id');
+  /// D174: a date added or changed changes what each pending date of the
+  /// agreement asks for (what was paid comes off the earliest), as the
+  /// server reads them at once; the copy then holds that figure, not the
+  /// one the date had before (walk local_plan_money, 2026-12-09).
+  Future<PaymentSchedule> _scheduleAfterDues(
+    WeddingCost cost,
+    Map<String, dynamic> saved,
+  ) async {
+    await _refreshScheduleDues(cost.id, cost.remainingAmount);
+    final now = await _read(
+      OfflineTables.cachedPaymentSchedules,
+      saved['id'].toString(),
+    );
+    return PaymentSchedule.fromJson(now ?? saved);
+  }
+
+  /// The same for [costId] read from the copy, after one of its dates is
+  /// deleted.
+  Future<void> _refreshDuesOf(String costId) async {
+    final cost = await _read(OfflineTables.cachedCosts, costId);
+    if (cost == null) return;
+    await _refreshScheduleDues(
+      costId,
+      WeddingCost.fromJson(cost).remainingAmount,
+    );
   }
 
   /// R4: an agreement paid in full cancels its pending reminders, marked as

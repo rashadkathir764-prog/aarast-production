@@ -489,7 +489,7 @@ List<PaymentSchedule> _dueSchedules(List<Map<String, dynamic>> items) {
             (schedule.isOverdue || !schedule.dueDate.isAfter(end)),
       )
       .toList()
-    ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+    ..sort(PaymentSchedule.earliestFirst);
 }
 
 bool _isServerCategoryId(String? value) {

@@ -194,12 +194,19 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
   List<PaymentSchedule> schedulesForCost(String costId) =>
       List.unmodifiable(_schedulesByCost[costId] ?? const []);
 
+  /// The earliest due date of [costId] in the due list, in the money rule's
+  /// order (`PaymentSchedule.earliestFirst`, D174).
+  PaymentSchedule? nextDueOf(String costId) => ([
+    for (final schedule in _dueSchedules)
+      if (schedule.costId == costId && schedule.isPending) schedule,
+  ]..sort(PaymentSchedule.earliestFirst)).firstOrNull;
+
   /// The earliest date still waiting on this agreement.
   PaymentSchedule? nextPendingSchedule(String costId) {
     final pending = [
       for (final schedule in schedulesForCost(costId))
         if (schedule.isPending) schedule,
-    ]..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+    ]..sort(PaymentSchedule.earliestFirst);
     return pending.firstOrNull;
   }
 
@@ -1320,8 +1327,7 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
         return right.compareTo(left);
       });
     _payments = [..._payments]..sort((a, b) => b.paidAt.compareTo(a.paidAt));
-    _dueSchedules = [..._dueSchedules]
-      ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+    _dueSchedules = [..._dueSchedules]..sort(PaymentSchedule.earliestFirst);
   }
 
   void clearMessages() {

@@ -131,13 +131,7 @@ class _BookingMomentScreenState extends State<BookingMomentScreen> {
     final cost = money?.costs
         .where((cost) => offerId != null && cost.quoteOfferId == offerId)
         .firstOrNull;
-    final schedule = cost == null
-        ? null
-        : (money!.dueSchedules
-                  .where((item) => item.costId == cost.id && item.isPending)
-                  .toList()
-                ..sort((a, b) => a.dueDate.compareTo(b.dueDate)))
-              .firstOrNull;
+    final schedule = cost == null ? null : money!.nextDueOf(cost.id);
 
     final service = quote.service?.category?.nameAr ?? quote.service?.title;
     final offer = quote.acceptedOffer;

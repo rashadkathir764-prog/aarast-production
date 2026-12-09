@@ -242,6 +242,7 @@ mixin _FinanceSchedulesApi on _FinanceApiCore {
         table: OfflineTables.cachedPaymentSchedules,
         id: schedule.id,
       );
+      await _local.refreshScheduleDuesOf(schedule.costId);
       return;
     }
     if (schedule.id.startsWith('local-')) {
@@ -249,6 +250,7 @@ mixin _FinanceSchedulesApi on _FinanceApiCore {
         table: OfflineTables.cachedPaymentSchedules,
         id: schedule.id,
       );
+      await _local.refreshScheduleDuesOf(schedule.costId);
       await _queue(
         entityType: 'payment_schedule',
         operation: 'delete',

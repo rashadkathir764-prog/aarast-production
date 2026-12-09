@@ -302,6 +302,20 @@ class PaymentSchedule {
   /// show for it: the server's figure, else its own amount.
   String get dueAmount => amountDue ?? amount;
 
+  /// The one order of an agreement's dates, the server's (`openScheduleAmounts`,
+  /// D174): by day, then the one made first, then by id. What was paid on
+  /// the agreement comes off the dates in this order, so the screens number
+  /// and pick «the next» by it too; two dates on one day once read in any
+  /// order (walk local_plan_money, 2026-12-09).
+  static int earliestFirst(PaymentSchedule a, PaymentSchedule b) {
+    final byDay = a.dueDate.compareTo(b.dueDate);
+    if (byDay != 0) return byDay;
+    final made = (a.createdAt ?? DateTime(0)).compareTo(
+      b.createdAt ?? DateTime(0),
+    );
+    return made != 0 ? made : a.id.compareTo(b.id);
+  }
+
   /// This reminder asking for at most what its agreement still owes, as the
   /// server reads it (`scheduleAmountDue`), for the copy kept on the phone.
   PaymentSchedule withRemaining(String remainingAmount) {

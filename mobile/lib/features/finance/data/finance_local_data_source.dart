@@ -411,7 +411,7 @@ class FinanceLocalDataSource {
       'updatedAt': now.toIso8601String(),
     };
     await _save(OfflineTables.cachedPaymentSchedules, json, dirty: true);
-    return PaymentSchedule.fromJson(json);
+    return _scheduleAfterDues(currentCost, json);
   }
 
   Future<PaymentSchedule> updateSchedule({
@@ -472,8 +472,12 @@ class FinanceLocalDataSource {
       'updatedAt': appNow().toIso8601String(),
     };
     await _save(OfflineTables.cachedPaymentSchedules, json, dirty: true);
-    return PaymentSchedule.fromJson(json);
+    return _scheduleAfterDues(currentCost, json);
   }
+
+  /// After a date of [costId] is deleted, the dates left ask for what is
+  /// owed among themselves (D174, `_refreshDuesOf`).
+  Future<void> refreshScheduleDuesOf(String costId) => _refreshDuesOf(costId);
 
   Future<CostPayment> paySchedule({
     required PaymentSchedule schedule,

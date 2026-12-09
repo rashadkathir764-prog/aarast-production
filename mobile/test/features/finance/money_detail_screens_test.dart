@@ -380,6 +380,40 @@ void main() {
       );
     });
 
+    // Walk local_plan_money 2026-12-10: dates of 600,000 and 400,000, with
+    // 300,000 paid off the first, read 300,000 and 400,000 = the 700,000
+    // left, yet the note said they asked 300,000 more: it summed the dates'
+    // own amounts, not what each still asks (D174).
+    testWidgets('the dates are over the rest by what they still ask', (
+      tester,
+    ) async {
+      await _pumpMoneyScreen(
+        tester,
+        const CostDetailsScreen(weddingPlanId: 'plan-1', costId: 'cost-1'),
+        api: _MoneyDetailsApi(scheduleAmount: '900', scheduleAmountDue: '300'),
+      );
+      expect(
+        find.byKey(const ValueKey('cost-schedules-over-remaining')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('dates asking more than the rest still say by how much', (
+      tester,
+    ) async {
+      await _pumpMoneyScreen(
+        tester,
+        const CostDetailsScreen(weddingPlanId: 'plan-1', costId: 'cost-1'),
+        api: _MoneyDetailsApi(scheduleAmount: '900'),
+      );
+      final note = find.byKey(const ValueKey('cost-schedules-over-remaining'));
+      await tester.scrollUntilVisible(note, 240);
+      expect(
+        find.descendant(of: note, matching: find.textContaining('100')),
+        findsWidgets,
+      );
+    });
+
     testWidgets('removing a date asks once more, then deletes it', (
       tester,
     ) async {

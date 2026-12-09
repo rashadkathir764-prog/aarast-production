@@ -145,6 +145,11 @@ void main() {
             'أقدم موعد ما زال يطلب 600,000 والباقي على الاتفاق 700,000',
           );
         }
+        // 300,000 + 400,000 is exactly the 700,000 left: no «over» note
+        // (it once summed the dates' own 600,000 + 400,000).
+        if (walk.sees('أكثر من المتبقي')) {
+          walk.fail('تحذير «أكثر من المتبقي» والمواعيد تساوي المتبقي');
+        }
       });
 
       await walk.finish();

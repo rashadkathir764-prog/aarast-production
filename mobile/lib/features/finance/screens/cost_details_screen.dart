@@ -205,9 +205,11 @@ class _CostDetailsScreenState extends State<CostDetailsScreen> {
     List<PaymentSchedule> pending,
     WeddingCost cost,
   ) {
+    // What each date still asks, as its row reads it: what was paid on the
+    // agreement has come off the earliest dates already (D174).
     final scheduled = pending.fold<double>(
       0,
-      (sum, schedule) => sum + moneyValue(schedule.amount),
+      (sum, schedule) => sum + moneyValue(schedule.dueAmount),
     );
     final over = scheduled - moneyValue(cost.remainingAmount);
     return over > 0.009 ? over : null;

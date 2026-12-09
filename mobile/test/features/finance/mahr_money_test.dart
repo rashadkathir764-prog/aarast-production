@@ -347,7 +347,7 @@ void main() {
       expect(
         find.descendant(
           of: section,
-          matching: find.textContaining('المتبقي 15 نوفمبر'),
+          matching: find.textContaining('المتبقي يوم 15 نوفمبر'),
         ),
         findsOneWidget,
       );
@@ -387,7 +387,7 @@ void main() {
       expect(
         find.descendant(
           of: row,
-          matching: find.textContaining('المتبقي 15 نوفمبر'),
+          matching: find.textContaining('المتبقي يوم 15 نوفمبر'),
         ),
         findsOneWidget,
       );

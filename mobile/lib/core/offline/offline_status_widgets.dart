@@ -147,11 +147,13 @@ class OfflineStatusBanner extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // RA-MO-23: two lines, so the half that says what
-                          // the phone keeps is never the half cut off.
+                          // RA-MO-23: the half that says what the phone keeps
+                          // is never the half cut off; at 320 with text 1.3
+                          // and the waiting count, two lines cut it (walk
+                          // offline_groom o07, 2026-12-10).
                           Text(
                             label,
-                            maxLines: 2,
+                            maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.labelMedium
                                 ?.copyWith(

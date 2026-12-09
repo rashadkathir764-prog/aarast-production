@@ -234,7 +234,7 @@ class _MoneyItemsTabState extends State<_MoneyItemsTab> {
     }
 
     String? mahrDue(DateTime? day) =>
-        day == null ? null : 'المتبقي ${formatArabicDayMonth(day)}';
+        day == null ? null : 'المتبقي يوم ${formatArabicDayMonth(day)}';
     final mahrRows = <Widget>[
       for (final cost in mahrCosts)
         _MoneyItemRow(

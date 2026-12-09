@@ -325,10 +325,13 @@ class _AgreementRow extends StatelessWidget {
         // V1 checklist 4.10: only the reader sees it.
         if (cost.isPrivate) 'خاص بك',
         if (cost.isExpense) 'مصروف',
-        if (cost.agreementDate case final day?)
-          '${cost.isExpense ? 'دُفع' : 'من'} ${formatArabicDayMonth(day)}',
+        // Who owes it before its day: a cut took «على الوالد», named nowhere
+        // else on this page, while the day is on the agreement (walk groom
+        // c07, 2026-12-10).
         if (group != null && !group.ownerMoney)
           'على ${payerLabel(group.payer, group.payerName, bridePlan: profile.isBride, owner: profile.readerIsOwner)}',
+        if (cost.agreementDate case final day?)
+          '${cost.isExpense ? 'دُفع' : 'من'} ${formatArabicDayMonth(day)}',
       ]),
       subtitleMaxLines: 3,
       // A figure shrinks a little, never breaks (D118).

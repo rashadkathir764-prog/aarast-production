@@ -49,28 +49,31 @@ class _WeekCard extends StatelessWidget {
     String? tag;
     var warm = false;
     final String line;
+    final addLine = context.say('سجّل مناسبات أسبوعك', 'سجّلي مناسبات أسبوعك');
+    // How far the week still is, said the same in each state before it.
+    final weekIn = days > weddingWeekDays
+        ? 'بعد ${arabicDays(days - weddingWeekDays)}'
+        : null;
     if (view == null) {
       // Not read yet: the door stays, and promises nothing it cannot name.
-      tag = days > weddingWeekDays
-          ? 'بعد ${arabicDays(days - weddingWeekDays)}'
-          : null;
+      tag = weekIn;
       line = 'برنامج الليالي والمناسبات';
     } else if (week.isEmpty) {
-      tag = days > weddingWeekDays
-          ? 'بعد ${arabicDays(days - weddingWeekDays)}'
-          : null;
-      line = view.canEdit
-          ? context.say('سجّل مناسبات أسبوعك', 'سجّلي مناسبات أسبوعك')
-          : 'لا مناسبات مسجّلة';
+      tag = weekIn;
+      line = view.canEdit ? addLine : 'لا مناسبات مسجّلة';
     } else if (days > weddingWeekDays) {
-      tag = 'بعد ${arabicDays(days - weddingWeekDays)}';
+      tag = weekIn;
       final first = week.first;
       final firstLine =
           '${first.nameIn(profile, view.items)} يوم '
           '${formatArabicWeekdayDayMonth(first.date!)}';
       // One event is named alone: «مناسبة واحدة · أولها الزفاف» counted one
       // thing and called it the first of them (the real app's own data).
-      line = week.length == 1
+      line = week.length == 1 && first.isMain && view.canEdit
+          // NEW-987: the wedding alone repeated the hero's date above; the
+          // card asks an editor for the week's other nights instead.
+          ? addLine
+          : week.length == 1
           ? firstLine
           : '${arabicCount(week.length, one: 'مناسبة واحدة', two: 'مناسبتان', few: 'مناسبات', many: 'مناسبة')}'
                 '، أولها $firstLine';

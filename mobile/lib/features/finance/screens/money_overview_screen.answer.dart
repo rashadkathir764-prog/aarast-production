@@ -17,10 +17,10 @@ String _spokenMoney(String text, String currency) =>
 
 String _dayWords(DateTime day) => formatArabicDayMonth(day);
 
-/// «بعد 5 أيام», «بكرة», «اليوم», «متأخرة 3 أيام».
+/// «بعد 5 أيام», «غدًا», «اليوم», «متأخرة منذ 3 أيام».
 String _whenWords(DateTime day) {
   final days = daysUntilPlanDay(day);
-  if (days < 0) return 'متأخرة ${arabicDays(-days)}';
+  if (days < 0) return overdueSince(-days);
   if (days == 0) return 'اليوم';
   if (days == 1) return 'غدًا';
   return 'بعد ${arabicDays(days)}';
@@ -96,7 +96,10 @@ class _SummaryLines extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = _rows(context);
     if (rows.isEmpty) return const SizedBox.shrink();
-    return _MoneyLines(key: const ValueKey('money-summary-lines'), children: rows);
+    return _MoneyLines(
+      key: const ValueKey('money-summary-lines'),
+      children: rows,
+    );
   }
 
   List<Widget> _rows(BuildContext context) {
@@ -114,14 +117,15 @@ class _SummaryLines extends StatelessWidget {
       for (final pledge in coverage?.pledgesCounted ?? const [])
         '${pledge.sourceName}${pledge.expectedAt == null ? '' : ' (${_dayWords(pledge.expectedAt!)})'}',
     ].join(' و');
-    final firstOtherDue = [
-      for (final line in summary.obligations)
-        if (!line.ownerMoney && !line.isLoan) line,
-    ]..sort(
-        (a, b) => (a.dueDate ?? DateTime(9999)).compareTo(
-          b.dueDate ?? DateTime(9999),
-        ),
-      );
+    final firstOtherDue =
+        [
+          for (final line in summary.obligations)
+            if (!line.ownerMoney && !line.isLoan) line,
+        ]..sort(
+          (a, b) => (a.dueDate ?? DateTime(9999)).compareTo(
+            b.dueDate ?? DateTime(9999),
+          ),
+        );
     final unplanned = funding == null
         ? 0
         : funding.loanUnplanned.fold<num>(
@@ -229,7 +233,10 @@ class _SummaryLines extends StatelessWidget {
           amount: money(coverage.shortfallIfEstimates),
           subs: [
             _sub(
-              text.moneyIfEstimatesAgreed(gender, money(coverage.estimatesLeft)),
+              text.moneyIfEstimatesAgreed(
+                gender,
+                money(coverage.estimatesLeft),
+              ),
               icon: LucideIcons.calculator,
             ),
           ],
@@ -250,26 +257,29 @@ class _SummaryLines extends StatelessWidget {
           key: const ValueKey('money-line-others'),
           title: text.moneyColumnOnOthers(gender),
           amount: money(outstanding!.others),
-          // Who: every payer with something left; then the next of theirs.
+          // Who: every payer with something left; then the next of theirs
+          // on its own line (NEW-983: «الوالد · قاعة سبأ · 14 ديسمبر» read
+          // three facts on one line, two dots).
           subs: [
             _sub(
-              factsLine([
-                [
-                  for (final group in summary.payers)
-                    if (!group.ownerMoney && moneyValue(group.outstanding) > 0)
-                      payerLabel(
-                        group.payer,
-                        group.payerName,
-                        bridePlan: profile.isBride,
-                        owner: true,
-                      ),
-                ].join('، '),
-                if (firstOtherDue.firstOrNull case final line?) ...[
+              [
+                for (final group in summary.payers)
+                  if (!group.ownerMoney && moneyValue(group.outstanding) > 0)
+                    payerLabel(
+                      group.payer,
+                      group.payerName,
+                      bridePlan: profile.isBride,
+                      owner: true,
+                    ),
+              ].join('، '),
+            ),
+            if (firstOtherDue.firstOrNull case final line?)
+              _sub(
+                factsLine([
                   line.title,
                   if (line.dueDate != null) _dayWords(line.dueDate!),
-                ],
-              ]),
-            ),
+                ]),
+              ),
           ],
           onTap: onPayments,
         )

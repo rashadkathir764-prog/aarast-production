@@ -247,6 +247,31 @@ void main() {
       tester,
       now: DateTime.utc(2027, 1, 1, 9),
       events: _events([
+        {'id': 's', 'type': 'SAMRA', 'date': '2027-01-17'},
+      ]),
+      onOpenWeek: () {},
+    );
+
+    final card = find.byKey(_weekCard);
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.textContaining('يوم الأحد 17 يناير'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.textContaining('أولها')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('NEW-987: the wedding alone asks for the week\'s other nights, '
+      'not the hero\'s date again', (tester) async {
+    await _pump(
+      tester,
+      now: DateTime.utc(2027, 1, 1, 9),
+      events: _events([
         {'id': 'w', 'type': 'WEDDING', 'date': '2027-01-21'},
       ]),
       onOpenWeek: () {},
@@ -254,11 +279,11 @@ void main() {
 
     final card = find.byKey(_weekCard);
     expect(
-      find.descendant(of: card, matching: find.text('الزفاف يوم الخميس 21 يناير')),
+      find.descendant(of: card, matching: find.text('سجّل مناسبات أسبوعك')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.textContaining('أولها')),
+      find.descendant(of: card, matching: find.textContaining('21 يناير')),
       findsNothing,
     );
   });

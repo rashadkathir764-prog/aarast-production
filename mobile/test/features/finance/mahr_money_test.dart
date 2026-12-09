@@ -176,8 +176,9 @@ void main() {
       // (2,200,000) is gone; what is on the father is its own line.
       expect(find.textContaining('2,200,000\u{00a0}ر.ي'), findsNothing);
       final others = find.byKey(const ValueKey('money-line-others'));
+      // NEW-983: who on one line, the next payment of theirs on another.
       expect(
-        find.descendant(of: others, matching: find.textContaining('الوالد')),
+        find.descendant(of: others, matching: find.text('الوالد')),
         findsOneWidget,
       );
       expect(

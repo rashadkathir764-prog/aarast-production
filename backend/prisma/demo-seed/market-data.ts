@@ -348,7 +348,7 @@ export const PROVIDERS: readonly ProviderSpec[] = [
         daysAgo: 1,
         notes: [
           { field: ProviderReviewField.DESCRIPTION, note: 'اكتب وش تبيع بالضبط: تفصيل أو جاهز، وللعريس بس أو للأهل كمان.' },
-          { field: ProviderReviewField.SERVICE, note: 'اكتب ايش يشمل سعر الثوب: القماش والتفصيل والتسليم.' },
+          { field: ProviderReviewField.SERVICE, note: 'اكتب إيش يشمل سعر الثوب: القماش والتفصيل والتسليم.' },
         ],
       },
     ],
@@ -399,7 +399,7 @@ export const PROVIDERS: readonly ProviderSpec[] = [
       {
         kind: ProviderReviewEventKind.REJECTED,
         daysAgo: 3,
-        notes: [{ field: ProviderReviewField.GENERAL, note: 'ما وضّحتي وين تشتغلين ولا ايش تشمل التسريحة. وضّحيها وقدّمي من جديد.' }],
+        notes: [{ field: ProviderReviewField.GENERAL, note: 'ما وضّحتي وين تشتغلين ولا إيش تشمل التسريحة. وضّحيها وقدّمي من جديد.' }],
       },
     ],
     services: [

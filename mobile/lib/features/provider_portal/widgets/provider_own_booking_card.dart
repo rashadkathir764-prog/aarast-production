@@ -381,29 +381,35 @@ class _MoneyColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A gap on each side: each figure fits its column whole, and at 320
+    // with text 1.3 three of them touched («800,000ر.ي100,000», route
+    // walk provider_studio 2026-12-09).
     return Expanded(
-      child: Column(
-        children: [
-          Text(
-            label,
-            style: JourneyType.of(
-              JourneyType.small,
-              color: AarastV3Color.textMuted,
-            ),
-          ),
-          const SizedBox(height: AarastV3Space.half),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              ownMoney(amount, currency),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x1),
+        child: Column(
+          children: [
+            Text(
+              label,
               style: JourneyType.of(
-                JourneyType.lead,
-                weight: JourneyType.bold,
-                color: color ?? AarastV3Color.ink,
+                JourneyType.small,
+                color: AarastV3Color.textMuted,
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: AarastV3Space.half),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                ownMoney(amount, currency),
+                style: JourneyType.of(
+                  JourneyType.lead,
+                  weight: JourneyType.bold,
+                  color: color ?? AarastV3Color.ink,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -177,12 +177,20 @@ export const noSeats = (): DaySeats => ({ aarast: 0, ownWhole: 0, ownMorning: 0,
 export const DAILY_BOOKING_CAPACITY_MIN = 1;
 export const DAILY_BOOKING_CAPACITY_MAX = 20;
 
+/**
+ * B-22: days after the day the provider may still say what happened; past
+ * them a booking with no word completes by itself (`booking-aftercare.ts`).
+ */
+export const BOOKING_OUTCOME_WINDOW_DAYS = 2;
+
 export function bookingLifecycle(
   status: BookingStatus,
   eventDate: Date,
   now: Date = new Date(),
   /** B-22: the provider reported «ما صار». */
   notHappenedAt: Date | null = null,
+  /** B-22: the provider said «تم», or the window closed with no word. */
+  completedAt: Date | null = null,
 ): BookingLifecycle {
   if (status === BookingStatus.CONFIRMED && notHappenedAt) return "NOT_HAPPENED";
   // RA-MO-263: a request whose day passed unanswered is over (it can no
@@ -193,11 +201,15 @@ export function bookingLifecycle(
   ) {
     return "EXPIRED";
   }
-  if (
-    status === BookingStatus.CONFIRMED &&
-    eventDate.getTime() < bookingToday(now).getTime()
-  ) {
-    return "COMPLETED";
+  // D61, B-22: one window for «تم» and «ما صار». Completed once he said
+  // «تم», or once the window closed with no word; while it is open the
+  // booking stays confirmed, so it never reads completed and then turns
+  // into «لم يتم» (review, 2026-12-09).
+  if (status === BookingStatus.CONFIRMED) {
+    if (completedAt) return "COMPLETED";
+    const windowClosedBefore =
+      bookingToday(now).getTime() - BOOKING_OUTCOME_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+    if (bookingDay(eventDate).getTime() < windowClosedBefore) return "COMPLETED";
   }
   return status;
 }
@@ -250,6 +262,7 @@ export function toBookingResponse(booking: BookingRow, now: Date = new Date()) {
       booking.eventDate,
       now,
       booking.notHappenedAt ?? null,
+      booking.completedAt ?? null,
     ),
     cancelledBy: booking.cancelledBy,
     note: booking.note,

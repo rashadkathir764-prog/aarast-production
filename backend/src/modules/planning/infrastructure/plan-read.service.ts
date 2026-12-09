@@ -158,17 +158,22 @@ export class PlanReadService implements PlanReadPort {
     await ensureWeddingEventRow(tx, weddingPlanId);
     const wedding = await tx.planEvent.findFirst({
       where: { weddingPlanId, type: 'WEDDING' },
-      select: { id: true, mapUrl: true },
+      select: { id: true, mapUrl: true, address: true },
     });
     if (!wedding) return;
+    // D116, D200: a new map link or written address is a change guests
+    // who said they were coming confirm again.
     const mapChanged =
       place.mapUrl !== undefined && (place.mapUrl ?? null) !== (wedding.mapUrl ?? null);
+    const addressChanged =
+      place.address !== undefined &&
+      (place.address?.trim() || null) !== (wedding.address?.trim() || null);
     await tx.planEvent.update({
       where: { id: wedding.id },
       data: {
         ...(place.mapUrl !== undefined ? { mapUrl: place.mapUrl } : {}),
         ...(place.address !== undefined ? { address: place.address } : {}),
-        ...(mapChanged ? { version: { increment: 1 } } : {}),
+        ...(mapChanged || addressChanged ? { version: { increment: 1 } } : {}),
       },
     });
   }

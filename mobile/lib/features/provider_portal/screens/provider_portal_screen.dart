@@ -419,12 +419,14 @@ class _ProviderPortalScreenState extends State<ProviderPortalScreen> {
       context,
       title: service?.title,
       price: service?.basePrice,
+      currency: service?.currency,
       about: service?.description,
       note: notes['SERVICE'],
       onSave: (input) async {
         final saved = await dashboard.saveJoiningService(
           title: input.title,
           price: input.price,
+          currency: input.currency,
           about: input.about,
         );
         return saved

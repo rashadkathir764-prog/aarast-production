@@ -37,6 +37,9 @@ export function PhotosPage() {
   // A photo the reviewer could not see is not approved: «سليمة» said yes to
   // an empty frame (seen in the browser, 2026-12-06). Refusing stays open.
   const [unseen, setUnseen] = useState<ReadonlySet<string>>(new Set());
+  // And one still loading is not seen either: «سليمة» waits for the image
+  // to be drawn, not only for it not to have failed (review, 2026-12-09).
+  const [drawn, setDrawn] = useState<ReadonlySet<string>>(new Set());
 
   const load = useCallback(async () => {
     setError(null);
@@ -101,15 +104,19 @@ export function PhotosPage() {
         <>
           <ul className="desk-photos" aria-label="صور تحتاج مراجعة">
             {result.items.map((photo) => {
-              const notSeen = !photo.imageUrl || unseen.has(photo.id);
+              const broken = !photo.imageUrl || unseen.has(photo.id);
+              const notSeen = broken || !drawn.has(photo.id);
               return (
               <li key={photo.id} className="desk-photo">
                 <DeskPhotoImage
                   src={photo.imageUrl}
                   alt={`صورة من معرض ${photo.provider.businessName}`}
                   onBroken={() => setUnseen((ids) => new Set(ids).add(photo.id))}
+                  onLoaded={() =>
+                    setDrawn((ids) => (ids.has(photo.id) ? ids : new Set(ids).add(photo.id)))
+                  }
                 />
-                {notSeen ? (
+                {broken ? (
                   <DeskNote tone="coral">لم تظهر الصورة. أعد فتح الصفحة قبل أن تقبلها.</DeskNote>
                 ) : null}
                 <strong>

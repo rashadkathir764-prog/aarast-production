@@ -43,6 +43,12 @@ export class RsvpAnswerDto {
   @IsString()
   @MaxLength(64)
   planEventId?: string;
+
+  /** D200: the occasion's version the page showed (its `version`). */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  seenVersion?: number;
 }
 
 export class InvitationLinkDto {
@@ -159,6 +165,7 @@ export class PublicRsvpController {
       dto.attendance,
       dto.companionsCount,
       dto.planEventId?.trim() || undefined,
+      dto.seenVersion,
     );
   }
 

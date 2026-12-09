@@ -1506,6 +1506,18 @@ abstract class AppText {
   /// **'ماذا يظهر في رأس سندك؟'**
   String get ownReceiptQuestion;
 
+  /// D189 (4): last line of an old receipt's WhatsApp message, read from the booking now (review, 2026-12-09).
+  ///
+  /// In ar, this message translates to:
+  /// **'(نسخة معادة من سجل الحجز)'**
+  String get ownReceiptRebuiltLine;
+
+  /// D189 (4): a receipt issued before receipts were kept as issued; it is read from the booking as it stands, so it may differ from the one sent (review, 2026-12-09).
+  ///
+  /// In ar, this message translates to:
+  /// **'سند قديم: تفاصيله من الحجز كما هو الآن، وقد تختلف عمّا أرسلته وقتها.'**
+  String get ownReceiptRebuiltNote;
+
   /// D189: the receipt's signature line.
   ///
   /// In ar, this message translates to:
@@ -2565,7 +2577,7 @@ abstract class AppText {
   /// How «الأقل سعرًا» orders, in «كيف نرتّب؟».
   ///
   /// In ar, this message translates to:
-  /// **'«الأقل سعرًا»: بأقل سعر في القسم المختار، ومن لم ينشر سعرًا يأتي بعدهم.'**
+  /// **'«الأقل سعرًا»: بأقل سعر بالريال اليمني في القسم المختار، ومن لم ينشر سعرًا بالريال اليمني يأتي بعدهم.'**
   String get providersSortHowPrice;
 
   /// How «الأعلى تقييمًا» orders, in «كيف نرتّب؟».

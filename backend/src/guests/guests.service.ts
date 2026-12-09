@@ -501,6 +501,24 @@ export class GuestsService {
           excludeGuestId: current.id,
         });
 
+        // D200 (3): seats are the women's wedding's, the bride's plan: there
+        // a guest's companions fit in their seats, as the guest's own reply
+        // is held (`rsvpCompanionsAllowed`). The organizer's edit was not.
+        if (context.plan.persona === "BRIDE") {
+          const seats = dto.seatsCount ?? current.seatsCount;
+          const companions = dto.companionsCount ?? current.companionsCount;
+          if (
+            (dto.seatsCount !== undefined || dto.companionsCount !== undefined) &&
+            companions > Math.max(0, seats - 1)
+          ) {
+            throw new BadRequestException({
+              statusCode: 400,
+              code: "GUEST_COMPANIONS_OVER_SEATS",
+              message: GUEST_COPY.companionsOverSeats,
+            });
+          }
+        }
+
         // D116: an answer the owner records is to each occasion as it is now.
         const weddingAnswered =
           dto.status !== undefined || dto.attendanceStatus !== undefined;

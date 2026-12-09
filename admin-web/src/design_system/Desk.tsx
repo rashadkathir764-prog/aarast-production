@@ -271,11 +271,17 @@ export function DeskPhotoImage({
   src,
   alt,
   onBroken,
+  onLoaded,
 }: {
   src: string | null;
   alt: string;
   /** Told when the image does not load, so a page can hold what needs it seen. */
   onBroken?: () => void;
+  /**
+   * Told once the image is drawn: a decision that needs it seen waits for
+   * this, not only for the absence of a failure (review, 2026-12-09).
+   */
+  onLoaded?: () => void;
 }) {
   const [broken, setBroken] = useState(false);
   // Said once the empty frame is drawn: an image that failed before the page
@@ -296,6 +302,7 @@ export function DeskPhotoImage({
   return (
     <img className="desk-photo__image" src={src} alt={alt} loading="lazy"
       onError={() => setBroken(true)}
+      onLoad={() => onLoaded?.()}
     />
   );
 }

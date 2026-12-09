@@ -80,6 +80,66 @@ describe('a12 bookings (B-40)', () => {
     expect(getBooking).toHaveBeenCalledWith('booking-2');
   });
 
+  // Review 2026-12-09: «ما صار» crashed the table (no label, `.tone` of
+  // undefined), and a request whose day passed unanswered was blamed on a
+  // suspension.
+  it('reads «لم يتمّ» with its reason, and an unanswered past request as such', async () => {
+    const notHappened = booking({
+      id: 'booking-3',
+      lifecycleStatus: 'NOT_HAPPENED',
+      notHappenedAt: '2027-01-22T10:00:00.000Z',
+      // The server stores one of four codes (Booking_notHappenedReason_check).
+      notHappenedReason: 'FORCE_MAJEURE',
+      customer: { userId: 'user-3', name: 'سالم باوزير', weddingPlanId: null },
+    });
+    vi.mocked(getBookings).mockResolvedValue(
+      page([
+        notHappened,
+        booking({
+          id: 'booking-4',
+          status: 'REQUESTED',
+          lifecycleStatus: 'EXPIRED',
+          confirmedAt: null,
+          customer: { userId: 'user-4', name: 'علي الكثيري', weddingPlanId: null },
+        }),
+      ]),
+    );
+    render(
+      <MemoryRouter>
+        <BookingsPage />
+      </MemoryRouter>,
+    );
+    const table = await screen.findByRole('table');
+    expect(await within(table).findByText('لم يتمّ')).toBeInTheDocument();
+    expect(within(table).getByText('مرّ يومه ولم يردّ المزوّد')).toBeInTheDocument();
+    expect(within(table).queryByText('انتهى مع إيقاف المزوّد')).toBeNull();
+
+    vi.mocked(getBooking).mockResolvedValue(notHappened);
+    fireEvent.click(screen.getByText('سالم باوزير'));
+    expect(await screen.findByText('السبب: ظرف قاهر')).toBeInTheDocument();
+    expect(screen.queryByText(/FORCE_MAJEURE/)).toBeNull();
+  });
+
+  it('never lets a late answer reopen a booking he closed', async () => {
+    vi.mocked(getBookings).mockResolvedValue(page([booking()]));
+    let answer: (value: AdminBooking) => void = () => {};
+    vi.mocked(getBooking).mockImplementation(
+      () => new Promise<AdminBooking>((resolve) => (answer = resolve)),
+    );
+    render(
+      <MemoryRouter>
+        <BookingsPage />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByText('محمد الحمدي'));
+    fireEvent.click(await screen.findByRole('button', { name: 'أغلق' }));
+    answer(booking({ note: 'جاء متأخرًا' }));
+    await waitFor(() => expect(getBooking).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.queryByRole('button', { name: 'أغلق' })).toBeNull();
+    expect(screen.queryByText('السبب: «جاء متأخرًا»')).toBeNull();
+  });
+
   it('filters by status and day range on the server', async () => {
     vi.mocked(getBookings).mockResolvedValue(page([booking()]));
     render(

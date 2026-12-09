@@ -212,9 +212,20 @@ class JourneyWalk {
     _current = step;
     try {
       await body();
-    } on Object catch (error) {
+    } on Object catch (error, stack) {
       step.result = StepResult.fail;
       step.problems.add('توقف الخطوة: ${_short(error)}');
+      // «Bad state: No element» alone named no line (2026-12-09): the
+      // frames that are the walk's or the app's own say where it threw.
+      final frames = stack.toString().split('\n');
+      final mine = frames.where(
+        (line) =>
+            line.contains('aarast_mobile/') ||
+            line.contains('integration_test/journeys'),
+      );
+      final own = (mine.isEmpty ? frames : mine).take(8);
+      // ignore: avoid_print
+      print('WALK $journey $id STACK\n${own.join('\n')}');
     }
     if (screenshot) {
       try {
@@ -527,6 +538,10 @@ class JourneyWalk {
     await settle(seconds: 0.8);
   }
 
+  /// Scrolls until [finder] is built: what a narrow phone puts under its
+  /// edge, a person scrolls to.
+  Future<void> scrollTo(Finder finder) => _scrollUntilVisible(finder);
+
   /// Looks up the page first (a header scrolled away), then down.
   Future<void> _scrollUntilVisible(Finder finder) async {
     for (final dy in [450.0, -350.0]) {
@@ -571,6 +586,9 @@ class JourneyWalk {
       ),
       matching: find.byType(EditableText),
     );
+    // Under the edge of a narrow phone (320, text 1.3) a lazy form has not
+    // built it yet: the walk scrolls to it as a person would.
+    if (field.evaluate().isEmpty) await _scrollUntilVisible(field);
     // A field that is not on the screen is a failed step. It was typed into
     // the first field that was, and the step passed on the wrong input.
     if (field.evaluate().isEmpty) {
@@ -578,6 +596,11 @@ class JourneyWalk {
       return;
     }
     final target = field.first;
+    // Built under the edge is not on screen: a tap there landed on
+    // something else, and the form lost the field before the typing
+    // (2026-12-09, «العربون المستلم» at 320). It is brought into view first.
+    await tester.ensureVisible(target);
+    await tester.pump(const Duration(milliseconds: 150));
     await tester.tap(target, warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 150));
     await tester.enterText(target, value);

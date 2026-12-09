@@ -245,6 +245,7 @@ export class AdminService {
     return this.listProvidersByDefaultStatuses(
       query,
       providerApplicationDefaultStatuses,
+      true,
     );
   }
 
@@ -262,6 +263,8 @@ export class AdminService {
   private async listProvidersByDefaultStatuses(
     query: AdminProviderQueryDto,
     defaultStatuses: readonly ProviderStatus[],
+    /** The review queue: oldest waiting first (review, 2026-12-09). */
+    queueOrder = false,
   ) {
     const pagination = parseAdminPagination(query.page, query.limit);
     const status = this.parseProviderStatus(query.status);
@@ -281,6 +284,7 @@ export class AdminService {
           categoryId: query.categoryId || null,
           search,
           resubmitted,
+          queueOrder,
         },
         { skip: pagination.skip, take: pagination.limit },
       );

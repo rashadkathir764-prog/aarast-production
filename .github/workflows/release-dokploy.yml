@@ -46,6 +46,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # The whole history: the release asks whether its commit is on
+          # main, and whether release.env already holds a newer one.
+          fetch-depth: 0
       - name: Only a commit that CI passed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -86,6 +89,37 @@ jobs:
               aquasec/trivy:0.70.0@sha256:be1190afcb28352bfddc4ddeb71470835d16462af68d310f9f4bca710961a41e \
               image --exit-code 1 --severity HIGH,CRITICAL "${image}:${SHA}"
           done
+      - name: Restore drill, the live schema migrated by this release
+        # Review 2026-12-09: the drill script was never run by a release. A
+        # scratch database takes the schema of the release running now (the
+        # backend main's release.env names), is dumped, and the drill
+        # restores that dump and runs this release's migrations on it twice.
+        # Nothing is pushed if it fails. It proves the migrations on the live
+        # schema, not on its data: a copy of production stays a step of its
+        # own before a release that changes data (STATUS «ينتظر رشاد»).
+        run: |
+          git fetch origin main
+          live=$(git show origin/main:deploy/dokploy/release.env | sed -n 's/^AARAST_BACKEND_IMAGE_ID=//p')
+          case "$live" in *@sha256:*) ;; *) echo "no live backend image in main's release.env" >&2; exit 1 ;; esac
+          pg="postgres@sha256:16bc17c64a573ef34162af9298258d1aec548232985b33ed7b1eac33ba35c229"
+          net="aarast-drill-$$"; db="aarast-drill-db-$$"
+          trap 'docker rm -f "$db" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null 2>&1 || true' EXIT
+          docker network create --internal "$net" >/dev/null
+          docker run -d --name "$db" --network "$net" --network-alias db \
+            -e POSTGRES_PASSWORD=drill_only -e POSTGRES_DB=live_schema "$pg" >/dev/null
+          for i in $(seq 1 30); do
+            docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d live_schema >/dev/null 2>&1 && break
+            [ "$i" -lt 30 ] || { echo "scratch PostgreSQL never became ready" >&2; exit 1; }
+            sleep 1
+          done
+          docker run --rm --network "$net" \
+            -e DATABASE_URL="postgresql://postgres:drill_only@db:5432/live_schema?schema=public" \
+            --entrypoint sh "$live" -ec './node_modules/.bin/prisma migrate deploy'
+          docker exec "$db" pg_dump -U postgres -Fc live_schema > "${RUNNER_TEMP}/live-schema.dump"
+          AARAST_VERIFY_BACKEND_IMAGE=$(docker image inspect --format '{{.Id}}' "aarast-backend:${SHA}") \
+          AARAST_VERIFY_GIT_REVISION="$SHA" \
+          AARAST_VERIFY_POSTGRES_IMAGE="$pg" \
+            sh deploy/dokploy/scripts/verify-backup-restore.sh "${RUNNER_TEMP}/live-schema.dump"
       - name: Push to ghcr.io and record each digest
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -137,6 +171,17 @@ jobs:
       - name: Commit release.env to main (Dokploy deploys it)
         run: |
           git fetch origin main
+          # Review 2026-12-09: only a commit on main is released, and an
+          # older run that finishes late never writes over a newer release
+          # (a retry, or two pushes whose runs crossed).
+          git merge-base --is-ancestor "$SHA" origin/main || { echo "$SHA is not on main: nothing released" >&2; exit 1; }
+          newer_is_live() {
+            live=$(git show origin/main:deploy/dokploy/release.env | sed -n 's/^AARAST_GIT_REVISION=//p')
+            [ -n "$live" ] && [ "$live" != "$SHA" ] || return 1
+            git cat-file -e "${live}^{commit}" 2>/dev/null || { echo "release.env names $live, unknown here: stopped" >&2; exit 1; }
+            git merge-base --is-ancestor "$SHA" "$live"
+          }
+          if newer_is_live; then echo "release.env already holds a newer release than $SHA: nothing written"; exit 0; fi
           git checkout -B main origin/main
           cp "${RUNNER_TEMP}/release.env" deploy/dokploy/release.env
           node --test deploy/dokploy/scripts/verify-backup-restore.test.mjs
@@ -146,6 +191,8 @@ jobs:
             commit -m "release: ${SHA} to Dokploy (D191)"
           for attempt in 1 2 3; do
             git push origin main && exit 0
-            git pull --rebase origin main
+            git fetch origin main
+            if newer_is_live; then echo "a newer release landed meanwhile: nothing written"; exit 0; fi
+            git rebase origin/main
           done
           exit 1

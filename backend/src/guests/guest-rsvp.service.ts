@@ -145,6 +145,8 @@ export interface WeddingMoment {
   address: string | null;
   /** D116: the guest said they were coming before the day, time or place changed. */
   needsReconfirm: boolean;
+  /** D200: what the page shows; a reply sends it back as `seenVersion`. */
+  version: number;
 }
 
 /** D83: one event beyond the wedding, as the invited guest reads it. */
@@ -162,6 +164,8 @@ export interface PublicEventInvitation {
   companionsCount: number;
   respondedAt: Date | null;
   needsReconfirm: boolean;
+  /** D200: what the page shows; a reply sends it back as `seenVersion`. */
+  version: number;
 }
 
 export interface PublicInvitation {
@@ -255,6 +259,14 @@ interface GuestOccasion {
   companionsCount: number;
   respondedAt: Date | null;
   answeredVersion: number | null;
+}
+
+/**
+ * D200: the version a reply answers: the one the guest's page showed, never
+ * past the occasion's own; without it, the occasion as it is now.
+ */
+function answeredVersion(current: number, seen: number | undefined): number {
+  return seen === undefined ? current : Math.min(seen, current);
 }
 
 /** Where the guest stands with [occasion], given what they were told of it. */
@@ -876,6 +888,13 @@ export class GuestRsvpService {
     attendance: "CONFIRMED" | "DECLINED",
     companionsCount: number | undefined,
     planEventId?: string,
+    /**
+     * D200: the version of the occasion the guest's page showed. A reply
+     * from a page opened before a change is kept, as an answer to what it
+     * showed: confirmed, it reads «أكّد الموعد القديم». Absent (a page from
+     * before D200), the reply answers the occasion as it is now.
+     */
+    seenVersion?: number,
   ): Promise<PublicInvitation> {
     const hash = this.hashOrThrow(token);
     const companions = attendance === "DECLINED" ? 0 : (companionsCount ?? 0);
@@ -903,9 +922,13 @@ export class GuestRsvpService {
           confirmed,
           companions,
           respondedAt,
-          version: events.find((event) => event.id === planEventId)?.version ?? 1,
+          version: answeredVersion(
+            events.find((event) => event.id === planEventId)?.version ?? 1,
+            seenVersion,
+          ),
         });
       }
+      const weddingAnswered = answeredVersion(wedding?.version ?? 1, seenVersion);
       const updated = await recordRsvpAnswer(tx, guest.id, {
         attendanceStatus: confirmed
           ? GuestAttendanceStatus.CONFIRMED
@@ -917,13 +940,13 @@ export class GuestRsvpService {
           guest.invitationStatus === GuestInvitationStatus.NOT_SENT
             ? GuestInvitationStatus.SENT
             : guest.invitationStatus,
-        weddingAnsweredVersion: wedding?.version ?? 1,
+        weddingAnsweredVersion: weddingAnswered,
       });
       // A guest confirming the wedding as it is now, after a change, is a
       // new answer even with the same figures.
       const reconfirmed =
         confirmed &&
-        (guest.weddingAnsweredVersion ?? wedding?.version ?? 1) < (wedding?.version ?? 1);
+        (guest.weddingAnsweredVersion ?? weddingAnswered) < weddingAnswered;
       if (replyChanged(guest, updated) || reconfirmed) {
         await this.notifyOwnerOfReply(tx, plan, guest, {
           confirmed,
@@ -1388,6 +1411,7 @@ export class GuestRsvpService {
         mapUrl: wedding.mapUrl,
         address: wedding.address,
         needsReconfirm: this.needsReconfirm(wedding),
+        version: wedding.version,
       },
       card: context.card
         ? {
@@ -1410,6 +1434,7 @@ export class GuestRsvpService {
         companionsCount: occasion.companionsCount,
         respondedAt: occasion.respondedAt,
         needsReconfirm: this.needsReconfirm(occasion),
+        version: occasion.version,
       })),
       persona:
         plan.persona === "BRIDE" ? "BRIDE" : plan.persona === "GROOM" ? "GROOM" : null,

@@ -610,7 +610,13 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     walk.expectSee('124');
     walk.expectSee('86');
     walk.expectSee(p.say('20 لم يردّوا', '20 لم يرددن'));
+    // At 320 and text 1.3 the family lies further down the list: the walk
+    // scrolls to it as a person would, then back to the list's chips.
+    final family = walk.text(p.guestFamily);
+    if (family.evaluate().isEmpty) await walk.scrollTo(family);
     walk.expectSee(p.guestFamily);
+    await walk.scrollTo(walk.text('الكل (124)'));
+    walk.expectSee('الكل (124)', why: 'رجعت الرحلة إلى رقاقات القائمة');
   });
 
   // D177: «الأشخاص» is the tab's own list, with a chip per answer; the

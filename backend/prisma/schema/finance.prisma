@@ -228,6 +228,10 @@ model PaymentSchedule {
   // reminder; it comes back when money is owed again (a reversed payment,
   // a raised total). A reminder cancelled by hand has none.
   cancelledByPaidInFullAt DateTime?
+  // What the reminder asked for before it was cut to the agreement's
+  // balance (a restore, a reversed part payment); null when not cut. Money
+  // owed again raises it back towards this (review, 2026-12-09).
+  amountBeforeCap         Decimal?              @db.Decimal(14, 2)
   // D106: the day to remind on, apart from the due day (null: the default
   // window before it), and the first due day when the date was moved.
   remindAt                DateTime?

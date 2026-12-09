@@ -97,10 +97,27 @@ dump_sql() {
   esac
 }
 
+# Review 2026-12-09, found by this drill: a backup taken before migration
+# 20261209120000 holds two search functions that call aarast_search_fold by
+# its bare name, and a dump empties search_path, so the two indexes built
+# over them cannot be created while restoring. They are held back here and
+# restored from the same backup after the first migration pass, which names
+# the schema in those functions. A newer backup restores them the same way.
+DEFERRED_INDEXES='Provider_search_text_trgm_idx|ProviderService_search_text_trgm_idx'
+DEFERRED_SQL="$(mktemp)"
+trap 'rm -f "$DEFERRED_SQL"; cleanup' EXIT INT TERM
+CUSTOM_FORMAT=false
+
 if docker exec "$CONTAINER" pg_restore --list /backup/input >/dev/null 2>&1; then
+  CUSTOM_FORMAT=true
   echo "Restoring custom-format backup..."
+  docker exec -e DEFERRED="$DEFERRED_INDEXES" "$CONTAINER" sh -ec '
+    pg_restore --list /backup/input > /tmp/toc
+    grep -E " INDEX public ($DEFERRED) " /tmp/toc > /tmp/toc.deferred || true
+    grep -v -E " INDEX public ($DEFERRED) " /tmp/toc > /tmp/toc.now'
   docker exec "$CONTAINER" pg_restore \
     --exit-on-error --no-owner --no-privileges \
+    -L /tmp/toc.now \
     -U postgres -d "$DATABASE" /backup/input
 else
   echo "Restoring plain SQL backup..."
@@ -123,9 +140,23 @@ else
       docker exec "$CONTAINER" psql -U postgres -d "$DATABASE" \
         -v ON_ERROR_STOP=1 -qc "CREATE ROLE \"$role\";" 2>/dev/null || true
     done
-  dump_sql | docker exec -i "$CONTAINER" \
+  dump_sql | grep -E "^CREATE INDEX \"?($DEFERRED_INDEXES)\"? " > "$DEFERRED_SQL" || true
+  dump_sql | grep -v -E "^CREATE INDEX \"?($DEFERRED_INDEXES)\"? " | docker exec -i "$CONTAINER" \
     psql -U postgres -d "$DATABASE" -v ON_ERROR_STOP=1 -q
 fi
+
+restore_deferred_indexes() {
+  if [ "$CUSTOM_FORMAT" = true ]; then
+    if docker exec "$CONTAINER" test -s /tmp/toc.deferred; then
+      docker exec "$CONTAINER" pg_restore \
+        --exit-on-error --no-owner --no-privileges \
+        -L /tmp/toc.deferred \
+        -U postgres -d "$DATABASE" /backup/input
+    fi
+  elif [ -s "$DEFERRED_SQL" ]; then
+    docker exec -i "$CONTAINER" psql -U postgres -d "$DATABASE" -v ON_ERROR_STOP=1 -q < "$DEFERRED_SQL"
+  fi
+}
 
 DATABASE_URL="postgresql://postgres:$PASSWORD@db:5432/$DATABASE?schema=public"
 
@@ -138,6 +169,8 @@ run_candidate_migrations() {
 
 echo "Running candidate migrations..."
 run_candidate_migrations
+echo "Restoring the search indexes held back..."
+restore_deferred_indexes
 echo "Re-running migrations to prove a clean second pass..."
 run_candidate_migrations
 
@@ -239,6 +272,15 @@ SELECT
 
 [ "$RESULT" = "t|t|t|t|t|t|t|t|t|t|t|t|t|t|t|t|t|t|t|t|t|t|t|t" ] || {
   echo "FAIL: restored database failed canonical schema postconditions"
+  exit 1
+}
+
+SEARCH_INDEXES=$(docker exec "$CONTAINER" psql -U postgres -d "$DATABASE" -Atc "
+SELECT count(*) FROM pg_indexes
+WHERE schemaname = 'public'
+  AND indexname IN ('Provider_search_text_trgm_idx', 'ProviderService_search_text_trgm_idx');")
+[ "$SEARCH_INDEXES" = 2 ] || {
+  echo "FAIL: the restored database lacks its search indexes"
   exit 1
 }
 

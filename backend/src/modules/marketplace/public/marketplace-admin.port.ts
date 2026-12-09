@@ -168,6 +168,12 @@ export interface AdminProviderFilter {
   search: AdminTextSearch | null;
   /** True: only providers that sent the profile back after changes (B-01); false: only the others. */
   resubmitted: boolean | null;
+  /**
+   * The review queue's order: oldest waiting first, a profile sent back
+   * counted from when it came back, then by id (review, 2026-12-09).
+   * Otherwise the newest first.
+   */
+  queueOrder?: boolean;
 }
 
 export interface AdminServiceFilter {
@@ -343,7 +349,11 @@ export interface CatalogUsage {
 /** a12 (B-40): the filters of the back office's bookings list. */
 export interface AdminBookingFilter {
   providerId: string | null;
-  status: BookingStatus | null;
+  /**
+   * The status as the desk reads it (the row's `lifecycleStatus`), so a
+   * filter finds what the table shows (review, 2026-12-09).
+   */
+  status: BookingStatus | 'COMPLETED' | 'NOT_HAPPENED' | null;
   /** The booked day, inclusive. */
   from: Date | null;
   to: Date | null;

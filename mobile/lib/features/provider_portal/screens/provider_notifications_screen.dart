@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -84,6 +86,17 @@ class _ProviderNotificationsScreenState
   void dispose() {
     _shownOn?.inboxClosed();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant ProviderNotificationsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Review 2026-12-09: a second push tapped while the inbox is on the
+    // screen names another notice; it opens as the first one did.
+    final id = widget.openNotificationId;
+    if (id == null || id == oldWidget.openNotificationId) return;
+    _requestedNoticeOpened = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
   Future<void> _load() async {
@@ -247,10 +260,22 @@ class _ProviderNotificationsScreenState
   ) async {
     final target = resolveNotificationRouteTarget(notice);
     if (target == null || !isSafeNotificationRouteTarget(target)) return;
-    if (notice.isUnread) await notices.markRead(notice);
-    if (!mounted) return;
-    await context.push(target);
+    // Review 2026-12-09 (as RA-MO-150 in the couple's inbox): a second tap
+    // while one opens pushed the page twice, and the page waited on being
+    // marked read (two trips to the server). It opens at once, held until
+    // closed; marked read beside it, a failure leaves it unread.
+    if (_opening) return;
+    _opening = true;
+    if (notice.isUnread) unawaited(notices.markRead(notice));
+    try {
+      await context.push(target);
+    } finally {
+      _opening = false;
+    }
   }
+
+  /// A notice is opening.
+  bool _opening = false;
 }
 
 /// How one notice reads (prototype p42): an icon on its colour, a title

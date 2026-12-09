@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -34,7 +35,24 @@ class OfflineReads {
   /// Called by every path that serves the phone's copy instead of the
   /// server's answer, inside this contract and in the data files that keep
   /// a queue of their own.
-  static void noteCopyServed() => copiesServed++;
+  static void noteCopyServed() {
+    copiesServed++;
+    final mine = Zone.current[_servedHereKey];
+    if (mine is _ServedCount) mine.count++;
+  }
+
+  static final Object _servedHereKey = Object();
+
+  /// [read] run on its own: how many copies stood in for the server inside
+  /// it, and not in another screen's read meanwhile, which the shared count
+  /// mixed in (review, 2026-12-09).
+  static Future<(T, int)> countCopiesServed<T>(Future<T> Function() read) {
+    final mine = _ServedCount();
+    return runZoned(
+      () async => (await read(), mine.count),
+      zoneValues: {_servedHereKey: mine},
+    );
+  }
 
   /// A list the server returns as a JSON array (or under [itemsKey] in an
   /// object), kept in [table], scoped by [parentColumn]/[parentId].
@@ -694,4 +712,8 @@ class OfflineWrites {
       );
     }
   }
+}
+
+class _ServedCount {
+  int count = 0;
 }

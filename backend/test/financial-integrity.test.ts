@@ -955,3 +955,62 @@ test("money-budget returns the summary committed by its own transaction without 
   assert.equal(response.summary, committedSummary);
   assert.equal(secondSummaryReads, 0);
 });
+
+// Review 2026-12-09 (Codex 04): a reminder of 80, cancelled when the
+// agreement was paid in full, came back cut to 30 when 30 was reversed, and
+// stayed 30 after 70 more was reversed and 100 was owed: the 80 was kept
+// nowhere. It keeps what it asked while cut, and comes back to it.
+test("a reminder cut to the balance comes back to what it asked when more is owed", async () => {
+  const reminder: any = {
+    id: "reminder-1",
+    weddingCostId: "cost-1",
+    amount: new Prisma.Decimal("80"),
+    amountBeforeCap: null,
+    status: PaymentScheduleStatus.CANCELLED,
+    cancelledByPaidInFullAt: new Date("2026-07-14T12:00:00.000Z"),
+    weddingCost: { weddingPlanId: "plan-1" },
+  };
+  const matches = (where: any) =>
+    where.status === reminder.status &&
+    (where.cancelledByPaidInFullAt === undefined || reminder.cancelledByPaidInFullAt !== null) &&
+    (where.amountBeforeCap === undefined || reminder.amountBeforeCap !== null);
+  const tx: any = {
+    paymentSchedule: {
+      findMany: async (args: any) => (matches(args.where) ? [{ ...reminder }] : []),
+      update: async (args: any) => {
+        Object.assign(reminder, args.data);
+        return { ...reminder };
+      },
+    },
+  };
+  const service: any = new WeddingCostsService(
+    {} as any,
+    {} as any,
+    new ProviderReadService(),
+    new QuoteReadService(),
+  );
+  const owed = (left: string) =>
+    service.restoreSchedulesWhenOwedAgain(
+      tx,
+      "cost-1",
+      WeddingCostStatus.PARTIALLY_PAID,
+      new Prisma.Decimal(left),
+    );
+
+  await owed("30");
+  assert.equal(reminder.status, PaymentScheduleStatus.PENDING);
+  assert.equal(reminder.amount.toString(), "30");
+  assert.equal(reminder.amountBeforeCap?.toString(), "80");
+
+  // Less owed (a lowered total) never lowers it further here.
+  await owed("20");
+  assert.equal(reminder.amount.toString(), "30");
+
+  await owed("50");
+  assert.equal(reminder.amount.toString(), "50");
+  assert.equal(reminder.amountBeforeCap?.toString(), "80");
+
+  await owed("100");
+  assert.equal(reminder.amount.toString(), "80");
+  assert.equal(reminder.amountBeforeCap, null, "back to what it asked, nothing kept");
+});

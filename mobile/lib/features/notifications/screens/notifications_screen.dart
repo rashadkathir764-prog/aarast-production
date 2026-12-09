@@ -110,7 +110,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   void didUpdateWidget(covariant NotificationsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.weddingPlanId != widget.weddingPlanId) {
+    // Review 2026-12-09: a second push tapped while the inbox is on the
+    // screen names another notice; it opens as the first one did.
+    final newNotice =
+        widget.openNotificationId != null &&
+        widget.openNotificationId != oldWidget.openNotificationId;
+    if (newNotice) _requestedNotificationOpened = false;
+    if (oldWidget.weddingPlanId != widget.weddingPlanId || newNotice) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _load();

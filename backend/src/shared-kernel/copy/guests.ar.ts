@@ -20,4 +20,6 @@ export const GUEST_COPY = {
    * the right to edit the plan, not the guests' right alone.
    */
   cardPlaceNeedsPlanRight: 'مكان العرس يغيّره من يعدّل بيانات الخطة. بقية البطاقة محفوظة كما هي.',
+  /** D200: the bride's guest brings at most her seats less her own. */
+  companionsOverSeats: 'عدد المرافقين أكبر من المقاعد المخصّصة للضيفة.',
 } as const;

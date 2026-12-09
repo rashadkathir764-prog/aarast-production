@@ -740,6 +740,16 @@ model ProviderOwnPayment {
   // after it), so a later resend reads the same receipt. Null on a payment
   // recorded before receipts were kept as issued.
   receipt    Json?
+  // What this payment did to the booking's next due (met it, or lowered it
+  // to what was left): the due before and after it. A payment deleted as a
+  // mistake gives the due back while the booking still holds what it left;
+  // a due he wrote again since stays his. False on a payment that touched
+  // none, and on one recorded before this was kept.
+  dueChanged      Boolean   @default(false)
+  dueBeforeAmount Decimal?  @db.Decimal(14, 2)
+  dueBeforeDate   DateTime? @db.Date
+  dueAfterAmount  Decimal?  @db.Decimal(14, 2)
+  dueAfterDate    DateTime? @db.Date
   deletedAt  DateTime?
   createdAt  DateTime           @default(now())
   booking    ProviderOwnBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)

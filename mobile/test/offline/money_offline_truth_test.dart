@@ -285,6 +285,17 @@ void main() {
       final offlineRead = await finance.getMoneySummary('plan-a');
       expect(offlineRead.costs.paid, '1000000');
       expect(await finance.pendingMoneyChangeCount('plan-a'), 1);
+      // The mahr waiting on the phone is a money change too (review,
+      // 2026-12-09).
+      await database.enqueueSync(
+        entityType: 'mahr',
+        operation: 'save',
+        endpoint: '/api/v1/wedding-plans/plan-a/mahr',
+        method: 'PUT',
+        payload: {'amount': '500000'},
+        planId: 'plan-a',
+      );
+      expect(await finance.pendingMoneyChangeCount('plan-a'), 2);
     },
   );
 

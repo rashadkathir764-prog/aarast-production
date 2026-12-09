@@ -72,6 +72,23 @@ void main() {
     },
   );
 
+  // Review 2026-12-09: the sheet wrote «ر.ي» after any price and the save
+  // sent no currency, so a service priced in dollars read as riyals.
+  test('joining service: the currency he picked is the one saved', () async {
+    final api = _Api(status: 'NEEDS_CHANGES');
+    final dashboard = ProviderDashboardProvider(api);
+    await dashboard.loadDashboard();
+
+    final saved = await dashboard.saveJoiningService(
+      title: 'تصوير كامل',
+      price: '900',
+      currency: 'USD',
+    );
+
+    expect(saved, isTrue);
+    expect(api.serviceCurrencies, ['USD']);
+  });
+
   test('joining service: still unread, nothing is sent', () async {
     final api = _Api(status: 'NEEDS_CHANGES')..failServiceReads = 2;
     final dashboard = ProviderDashboardProvider(api);
@@ -124,6 +141,7 @@ class _Api extends ProviderDashboardApi {
   final serviceKeys = <String>[];
   final packageKeys = <String>[];
   final serviceEdits = <String>[];
+  final serviceCurrencies = <String?>[];
 
   static const _service = MarketplaceService(
     id: 'service-1',
@@ -236,6 +254,7 @@ class _Api extends ProviderDashboardApi {
     bool? isActive,
   }) async {
     serviceEdits.add(serviceId);
+    serviceCurrencies.add(currency);
     return _service;
   }
 }

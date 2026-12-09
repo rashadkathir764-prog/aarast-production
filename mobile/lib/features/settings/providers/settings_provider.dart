@@ -67,11 +67,17 @@ class SettingsProvider extends ChangeNotifier with SessionScopedNotifier {
     describe: (error) => '',
   );
 
+  /// Raised by every save: a read asked before it answers with the old
+  /// values, and is not taken over the saved ones (review, 2026-12-09).
+  int _saves = 0;
+
   Future<void> _loadSettings() async {
+    final saves = _saves;
     await readCachedFirst<UserSettings>(
       cached: _api.cachedSettings,
       remote: _api.getSettings,
       apply: (settings) {
+        if (saves != _saves) return;
         _settings = settings;
         _draft = settings;
       },
@@ -99,6 +105,7 @@ class SettingsProvider extends ChangeNotifier with SessionScopedNotifier {
     if (!hasChanges) return true;
 
     _isSubmitting = true;
+    _saves++;
     notifyListeners();
 
     try {

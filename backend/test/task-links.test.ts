@@ -377,9 +377,11 @@ test("RA-BE-25: money owed again brings back what paid in full cancelled, at mos
     paymentSchedule: {
       findMany: async (args: any) => {
         reads.push(args.where);
+        // No pending reminder was cut before; two that paying cancelled.
+        if (args.where.status !== "CANCELLED") return [];
         return [
-          { id: "small", amount: new Prisma.Decimal("20"), weddingCost: { weddingPlanId: "plan-1" } },
-          { id: "large", amount: new Prisma.Decimal("80"), weddingCost: { weddingPlanId: "plan-1" } },
+          { id: "small", amount: new Prisma.Decimal("20"), amountBeforeCap: null, weddingCost: { weddingPlanId: "plan-1" } },
+          { id: "large", amount: new Prisma.Decimal("80"), amountBeforeCap: null, weddingCost: { weddingPlanId: "plan-1" } },
         ];
       },
       update: async (args: any) => {
@@ -399,12 +401,20 @@ test("RA-BE-25: money owed again brings back what paid in full cancelled, at mos
   // Only what paying in full cancelled: a reminder cancelled by hand stays.
   assert.deepEqual(reads, [
     { weddingCostId: "cost-1", status: "CANCELLED", cancelledByPaidInFullAt: { not: null } },
+    // Review 2026-12-09: and the pending ones cut before, to raise them.
+    { weddingCostId: "cost-1", status: "PENDING", amountBeforeCap: { not: null } },
   ]);
+  // The large one comes back at the balance and keeps what it asked.
   assert.deepEqual(
-    writes.map((write) => [write.where.id, write.data.status, write.data.amount?.toString() ?? null]),
+    writes.map((write) => [
+      write.where.id,
+      write.data.status,
+      write.data.amount?.toString() ?? null,
+      write.data.amountBeforeCap?.toString() ?? null,
+    ]),
     [
-      ["small", "PENDING", null],
-      ["large", "PENDING", "50"],
+      ["small", "PENDING", "20", null],
+      ["large", "PENDING", "50", "80"],
     ],
   );
   assert.ok(writes.every((write) => write.data.cancelledByPaidInFullAt === null));

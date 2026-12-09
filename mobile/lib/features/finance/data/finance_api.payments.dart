@@ -215,7 +215,10 @@ mixin _FinancePaymentsApi on _FinanceApiCore {
     final mutation = _mutation(
       'PATCH',
       '/api/v1/cost-payments/$paymentId/same-money',
-      {'answer': same ? 'SAME' : 'OTHER', 'sourceId': ?(same ? sourceId : null)},
+      {
+        'answer': same ? 'SAME' : 'OTHER',
+        'sourceId': ?(same ? sourceId : null),
+      },
     );
     try {
       await mutation.send();

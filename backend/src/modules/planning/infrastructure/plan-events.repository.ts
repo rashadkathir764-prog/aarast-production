@@ -51,6 +51,7 @@ interface ToldFacts {
   timeSlot: PlanEventTimeSlot | null;
   exactTime: string | null;
   placeLabel: string | null;
+  address: string | null;
   mapUrl: string | null;
   latitude: Degrees;
   longitude: Degrees;
@@ -59,7 +60,8 @@ interface ToldFacts {
 /**
  * D116: what a guest was told of an occasion: its day, its time, its place
  * and its map link; D181: and its place picked on the map, read as its link
- * reads it. A change to any of them raises the row's version.
+ * reads it. D200 (owner, 2026-12-09): and its written address. A change
+ * to any of them raises the row's version.
  */
 export function changesWhatGuestsWereTold(current: ToldFacts, next: ToldFacts): boolean {
   const day = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
@@ -69,6 +71,7 @@ export function changesWhatGuestsWereTold(current: ToldFacts, next: ToldFacts): 
     current.timeSlot !== next.timeSlot ||
     (current.exactTime ?? null) !== (next.exactTime ?? null) ||
     (current.placeLabel ?? null) !== (next.placeLabel ?? null) ||
+    (current.address?.trim() || null) !== (next.address?.trim() || null) ||
     (current.mapUrl ?? null) !== (next.mapUrl ?? null) ||
     degrees(current.latitude) !== degrees(next.latitude) ||
     degrees(current.longitude) !== degrees(next.longitude)

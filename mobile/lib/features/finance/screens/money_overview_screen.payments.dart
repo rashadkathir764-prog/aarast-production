@@ -172,14 +172,15 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
       for (final line in shown)
         if (line.dueDate != null && !line.isOverdue && !after(line)) line,
     ]..sort((a, b) => a.dueDate!.compareTo(b.dueDate!));
-    final afterWedding = [
-      for (final line in shown)
-        if (after(line)) line,
-    ]..sort(
-        (a, b) => (a.dueDate ?? DateTime(9999)).compareTo(
-          b.dueDate ?? DateTime(9999),
-        ),
-      );
+    final afterWedding =
+        [
+          for (final line in shown)
+            if (after(line)) line,
+        ]..sort(
+          (a, b) => (a.dueDate ?? DateTime(9999)).compareTo(
+            b.dueDate ?? DateTime(9999),
+          ),
+        );
     final undated = [
       for (final line in shown)
         if (line.dueDate == null && !after(line)) line,
@@ -219,8 +220,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
                 stamp: stamp,
                 // A date opens its payment; anything else its agreement.
                 onTap:
-                    widget.onPay != null &&
-                        line.kind == MoneyObligationKind.due
+                    widget.onPay != null && line.kind == MoneyObligationKind.due
                     ? () => widget.onPay!(line)
                     : () => widget.onOpen(line),
               ),
@@ -408,8 +408,7 @@ class _MoneyPaymentsTabState extends State<_MoneyPaymentsTab> {
             subs: [
               _sub(
                 arabicCount(
-                  provider.summary.paymentSchedules.paidCount >
-                          payments.length
+                  provider.summary.paymentSchedules.paidCount > payments.length
                       ? provider.summary.paymentSchedules.paidCount
                       : payments.length,
                   one: 'دفعة واحدة',

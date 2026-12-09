@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
+import '../../../core/utils/currency_label.dart';
 import '../data/provider_text_limits.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
 
@@ -9,6 +11,7 @@ import '../../../core/forms/latin_digits_formatter.dart';
 typedef ProviderJoiningServiceInput = ({
   String title,
   String price,
+  String currency,
   String about,
 });
 
@@ -20,6 +23,7 @@ Future<void> showProviderJoiningServiceSheet(
   BuildContext context, {
   required String? title,
   required String? price,
+  required String? currency,
   required String? about,
   required String? note,
   required Future<String?> Function(ProviderJoiningServiceInput input) onSave,
@@ -29,6 +33,7 @@ Future<void> showProviderJoiningServiceSheet(
     builder: (_) => _JoiningServiceSheet(
       title: title,
       price: price,
+      currency: currency,
       about: about,
       note: note,
       onSave: onSave,
@@ -40,6 +45,7 @@ class _JoiningServiceSheet extends StatefulWidget {
   const _JoiningServiceSheet({
     required this.title,
     required this.price,
+    required this.currency,
     required this.about,
     required this.note,
     required this.onSave,
@@ -47,6 +53,10 @@ class _JoiningServiceSheet extends StatefulWidget {
 
   final String? title;
   final String? price;
+
+  /// The service's stored currency: a price kept in dollars is shown and
+  /// saved in dollars, never relabelled «ر.ي» (review, 2026-12-09).
+  final String? currency;
   final String? about;
   final String? note;
   final Future<String?> Function(ProviderJoiningServiceInput input) onSave;
@@ -59,6 +69,7 @@ class _JoiningServiceSheetState extends State<_JoiningServiceSheet> {
   late final _title = TextEditingController(text: widget.title ?? '');
   late final _price = TextEditingController(text: _wholeAmount(widget.price));
   late final _about = TextEditingController(text: widget.about ?? '');
+  late String _currency = knownCurrencyOr(widget.currency, defaultCurrencyCode);
   bool _attempted = false;
   bool _saving = false;
   String? _error;
@@ -93,6 +104,7 @@ class _JoiningServiceSheetState extends State<_JoiningServiceSheet> {
     final error = await widget.onSave((
       title: _title.text.trim(),
       price: _price.text.trim(),
+      currency: _currency,
       about: _about.text.trim(),
     ));
     if (!mounted) return;
@@ -140,7 +152,7 @@ class _JoiningServiceSheetState extends State<_JoiningServiceSheet> {
           key: const Key('provider-service-sheet-price'),
           label: 'السعر',
           controller: _price,
-          suffix: 'ر.ي',
+          suffix: currencyLabelAr(_currency),
           keyboardType: TextInputType.number,
           inputFormatters: [LatinDigitsFormatter()],
           textInputAction: TextInputAction.next,
@@ -150,6 +162,13 @@ class _JoiningServiceSheetState extends State<_JoiningServiceSheet> {
           onChanged: (_) {
             if (_attempted) setState(() {});
           },
+        ),
+        const SizedBox(height: AarastV3Space.x2),
+        JourneyCurrencyChoice(
+          keyPrefix: 'provider-service-sheet-currency',
+          label: aarastText.providerPriceCurrency,
+          value: _currency,
+          onChanged: _saving ? null : (code) => setState(() => _currency = code),
         ),
         const SizedBox(height: AarastV3Space.x2),
         JourneyTextField(

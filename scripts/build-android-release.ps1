@@ -77,6 +77,16 @@ Push-Location $mobile
 try {
   $releaseSha = (git rev-parse --short HEAD).Trim()
   if ((git status --porcelain).Length -gt 0) { throw 'Uncommitted changes: build a release from a clean main only.' }
+  # Review 2026-12-09: the message said «main only» and nothing checked it;
+  # a bundle built from a branch, or from a main behind GitHub's, went to
+  # the store as if it were the release.
+  $branch = (git rev-parse --abbrev-ref HEAD).Trim()
+  if ($branch -ne 'main') { throw "On branch '$branch': build a release from main only." }
+  git fetch --quiet origin main
+  if ($LASTEXITCODE -ne 0) { throw 'Could not read origin/main: build a release once GitHub answers.' }
+  $head = (git rev-parse HEAD).Trim()
+  $remote = (git rev-parse origin/main).Trim()
+  if ($head -ne $remote) { throw "main is $head and origin/main is ${remote}: build the main GitHub holds (pull or push first)." }
   $versionMatch = [regex]::Match((Get-Content pubspec.yaml -Raw), '(?m)^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)\s*$')
   if (-not $versionMatch.Success) { throw 'Invalid pubspec version.' }
   $buildName = $versionMatch.Groups[1].Value
@@ -139,6 +149,9 @@ try {
   Write-Host ''
   Write-Host "Upload to Play Console (Closed testing): $bundle"
   Write-Host "Version $buildName ($buildNumber), commit $releaseSha"
+  # The bundle's own fingerprint: what was uploaded is told from any other
+  # file by it, and it is kept with the release's notes.
+  Write-Host "Bundle SHA-256: $((Get-FileHash -Algorithm SHA256 $bundle).Hash.ToLowerInvariant())"
 } finally {
   Pop-Location
 }

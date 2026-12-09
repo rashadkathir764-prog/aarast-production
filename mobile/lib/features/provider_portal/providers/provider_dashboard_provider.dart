@@ -11,6 +11,7 @@ import '../../../core/offline/offline_contract.dart';
 import '../../../core/phone/yemeni_phone_normalizer.dart';
 import '../../../core/session/session_scoped_change_notifier.dart';
 import '../../../core/utils/app_clock.dart';
+import '../../../core/utils/currency_label.dart';
 import '../../marketplace/marketplace_api.dart'
     show
         MarketplaceBooking,
@@ -301,6 +302,7 @@ class ProviderDashboardProvider extends ChangeNotifier
   Future<bool> saveJoiningService({
     required String title,
     required String price,
+    String currency = defaultCurrencyCode,
     String? about,
   }) async {
     if (_isSubmitting) return false;
@@ -326,6 +328,7 @@ class ProviderDashboardProvider extends ChangeNotifier
           serviceId: current.id,
           title: title,
           basePrice: price,
+          currency: currency,
           description: about ?? '',
         );
       } else {
@@ -333,6 +336,7 @@ class ProviderDashboardProvider extends ChangeNotifier
           'title': title,
           'categoryId': categoryId,
           'basePrice': price,
+          'currency': currency,
           'about': about,
         };
         await _api.createService(
@@ -340,7 +344,7 @@ class ProviderDashboardProvider extends ChangeNotifier
           categoryId: categoryId!,
           clientRequestId: _createAttempts.keyFor('joining-service', body),
           basePrice: price,
-          currency: 'YER',
+          currency: currency,
           description: about,
         );
         _createAttempts.done('joining-service');

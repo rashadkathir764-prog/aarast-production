@@ -1169,11 +1169,10 @@ export class WeddingCostsService {
           where: { id: payment.lowersScheduleId },
         });
         if (lowered && lowered.status === PaymentScheduleStatus.PENDING) {
-          const restored = lowered.amount.plus(payment.amount);
-          const left = cost.totalAmount.minus(paidAmount);
+          const restored = askedAmount(lowered).plus(payment.amount);
           await updatePaymentSchedule(tx, {
             where: { id: lowered.id },
-            data: { amount: restored.lt(left) ? restored : left },
+            data: cappedTo(restored, cost.totalAmount.minus(paidAmount)),
           });
         }
       }
@@ -1454,7 +1453,8 @@ export class WeddingCostsService {
       const updated = await updatePaymentSchedule(tx, {
         where: { id },
         data: {
-          ...(amount === undefined ? {} : { amount }),
+          // He wrote what the date asks for: nothing older is kept.
+          ...(amount === undefined ? {} : { amount, amountBeforeCap: null }),
           ...(moved
             ? {
                 dueDate,
@@ -1707,10 +1707,10 @@ export class WeddingCostsService {
       // A paid schedule is the record of its payment: the ledger holds the
       // two equal (`CostPayment_entry_integrity`), so a schedule paid for
       // less than it asked takes the amount paid.
-      if (!due.equals(schedule.amount)) {
+      if (!due.equals(schedule.amount) || schedule.amountBeforeCap !== null) {
         await updatePaymentSchedule(tx, {
           where: { id },
-          data: { amount: due },
+          data: { amount: due, amountBeforeCap: null },
         });
       }
       const payment = await insertCostPayment(tx, {
@@ -1801,7 +1801,12 @@ export class WeddingCostsService {
     context: Awaited<ReturnType<PermissionService["assertMoneyManageableInTransaction"]>>,
     input: {
       cost: Awaited<ReturnType<WeddingCostsService["lockCost"]>>;
-      schedule: { id: string; note: string | null };
+      schedule: {
+        id: string;
+        note: string | null;
+        amount: Prisma.Decimal;
+        amountBeforeCap: Prisma.Decimal | null;
+      };
       due: Prisma.Decimal;
       paid: Prisma.Decimal;
       paidAt: Date;
@@ -1820,9 +1825,13 @@ export class WeddingCostsService {
       },
       include: paymentInclude,
     });
+    // What the date asks for drops by what was paid, and so does what it
+    // asked before it was cut to the balance (review, 2026-12-09).
+    const asked = askedAmount(schedule).minus(paid);
+    const left = due.minus(paid);
     const lowered = await updatePaymentSchedule(tx, {
       where: { id: schedule.id },
-      data: { amount: due.minus(paid) },
+      data: { amount: left, amountBeforeCap: asked.gt(left) ? asked : null },
       include: scheduleInclude,
     });
     const paidAmount = cost.paidAmount.plus(paid);
@@ -2059,7 +2068,9 @@ export class WeddingCostsService {
    * come back, with their tasks, once money is owed on it again (a payment
    * reversed, the total raised). A pending reminder is never more than what
    * is left (`PaymentSchedule_amount_at_write_integrity`), so one larger than
-   * the new balance comes back at the balance.
+   * the new balance comes back at the balance, and keeps what it asked
+   * (`amountBeforeCap`): a later reversal raises it back towards that, and
+   * the reminder is never left at the smaller cut (review, 2026-12-09).
    */
   private async restoreSchedulesWhenOwedAgain(
     tx: Tx,
@@ -2083,6 +2094,19 @@ export class WeddingCostsService {
       orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
       include: scheduleInclude,
     });
+    const cut = await listPaymentSchedules(tx, {
+      where: {
+        weddingCostId: costId,
+        status: PaymentScheduleStatus.PENDING,
+        amountBeforeCap: { not: null },
+      },
+      select: { id: true, amount: true, amountBeforeCap: true },
+    });
+    for (const schedule of cut) {
+      const raised = cappedTo(askedAmount(schedule), remaining);
+      if (!raised.amount.gt(schedule.amount)) continue;
+      await updatePaymentSchedule(tx, { where: { id: schedule.id }, data: raised });
+    }
     for (const schedule of restored) {
       await updatePaymentSchedule(tx, {
         where: { id: schedule.id },
@@ -2090,7 +2114,7 @@ export class WeddingCostsService {
           status: PaymentScheduleStatus.PENDING,
           paidAt: null,
           cancelledByPaidInFullAt: null,
-          ...(schedule.amount.gt(remaining) ? { amount: remaining } : {}),
+          ...cappedTo(askedAmount(schedule), remaining),
         },
       });
       await this.tasks?.syncLinkedTasks(
@@ -2682,6 +2706,24 @@ export class WeddingCostsService {
 }
 
 /** The account reading through this context (the owner or the member). */
+/** What a reminder asks for, before it was cut to the agreement's balance. */
+function askedAmount(schedule: {
+  amount: Prisma.Decimal;
+  amountBeforeCap: Prisma.Decimal | null;
+}): Prisma.Decimal {
+  return schedule.amountBeforeCap ?? schedule.amount;
+}
+
+/**
+ * A pending reminder asking for [asked], never above [remaining]
+ * (`PaymentSchedule_amount_at_write_integrity`); what it asked is kept while
+ * it is cut, so the money owed again brings it back.
+ */
+function cappedTo(asked: Prisma.Decimal, remaining: Prisma.Decimal) {
+  const amount = asked.gt(remaining) ? remaining : asked;
+  return { amount, amountBeforeCap: asked.gt(amount) ? asked : null };
+}
+
 function readerUserId(context: PlanAccessContext): string {
   return context.sharedMember?.userId ?? context.plan.ownerUserId;
 }

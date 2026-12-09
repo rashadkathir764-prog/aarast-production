@@ -49,7 +49,20 @@ test('B-22: «تم» or «ما صار» from the day to two days after, once', (
     bookingLifecycle('CONFIRMED', day('2026-11-08'), now, now),
     'NOT_HAPPENED',
   );
-  assert.equal(bookingLifecycle('CONFIRMED', day('2026-11-08'), now, null), 'COMPLETED');
+  // D61 (review 2026-12-09): while «ما صار» may still be said, a confirmed
+  // booking reads confirmed, never completed then «لم يتم». It completes
+  // once «تم» is said, or the day after the window closes.
+  assert.equal(bookingLifecycle('CONFIRMED', day('2026-11-08'), now, null), 'CONFIRMED');
+  assert.equal(
+    bookingLifecycle('CONFIRMED', day('2026-11-08'), now, null, now),
+    'COMPLETED',
+  );
+  assert.equal(bookingLifecycle('CONFIRMED', day('2026-11-07'), now, null), 'COMPLETED');
+  // Every day the window refuses as TOO_LATE reads completed, and no other.
+  for (const date of ['2026-11-06', '2026-11-07', '2026-11-08', '2026-11-09', '2026-11-10']) {
+    const late = outcomeViolation(confirmed(date), now) === 'TOO_LATE';
+    assert.equal(bookingLifecycle('CONFIRMED', day(date), now, null) === 'COMPLETED', late, date);
+  }
 });
 
 test('B-23: the offer\'s days set the due day; delivery and its confirmation once each', () => {

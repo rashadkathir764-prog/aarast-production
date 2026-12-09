@@ -154,6 +154,29 @@ void main() {
     });
   });
 
+  // Review 2026-12-09: a service kept in dollars opened as «ر.ي» and was
+  // saved with no currency; it opens and stays in dollars.
+  testWidgets('waiting for review, a service in dollars is edited in dollars', (
+    tester,
+  ) async {
+    final api = _Api(
+      status: 'PENDING',
+      service: _joiningService(price: '900', currency: 'USD'),
+    );
+    await _pumpPortal(tester, api);
+    await tester.tap(find.byKey(const Key('provider-pending-edit')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('provider-pending-edit-option-service')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('دولار'), findsOneWidget);
+    expect(find.text('ر.ي'), findsNothing);
+    await tester.tap(find.byKey(const Key('provider-service-sheet-save')));
+    await tester.pumpAndSettle();
+    expect(api.serviceUpdateCurrencies, ['USD']);
+  });
+
   group('p10 approved', () {
     testWidgets('welcomes once after the review this phone waited for', (
       tester,
@@ -926,12 +949,13 @@ MarketplaceService _joiningService({
   String title = 'صور وفيديو',
   String id = 'service-1',
   bool active = true,
+  String currency = 'YER',
 }) => MarketplaceService.fromJson({
   'id': id,
   'providerId': 'provider-1',
   'title': title,
   'basePrice': price,
-  'currency': 'YER',
+  'currency': currency,
   'isActive': active,
   'isFeatured': false,
 });
@@ -1012,6 +1036,7 @@ class _Api extends ProviderDashboardApi {
   int resubmits = 0;
   int reopens = 0;
   final serviceUpdates = <(String, String?)>[];
+  final serviceUpdateCurrencies = <String?>[];
 
   @override
   Future<ProviderDashboardProfile> getProfile() async {
@@ -1133,7 +1158,11 @@ class _Api extends ProviderDashboardApi {
       throw const ApiException('offline', statusCode: 503);
     }
     serviceUpdates.add((title ?? '', basePrice));
-    service = _joiningService(price: basePrice ?? '550000');
+    serviceUpdateCurrencies.add(currency);
+    service = _joiningService(
+      price: basePrice ?? '550000',
+      currency: currency ?? 'YER',
+    );
     return service!;
   }
 

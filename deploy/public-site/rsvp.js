@@ -446,6 +446,7 @@
     const sendEvent = (attendance) =>
       send(attendance, {
         planEventId: event.id,
+        seenVersion: event.version,
         companions: picked,
         buttons: [eventYes, eventNo],
         statusLine: eventStatus,
@@ -459,10 +460,14 @@
    * [message]: a line about why the page was drawn again; none clears it.
    * Returns the block of the occasion `?e=` names, or null.
    */
+  /** D200: the wedding's version as this page shows it. */
+  let weddingVersion;
+
   function render(invitation, message) {
     persona =
       invitation.persona === "BRIDE" ? "BRIDE" : invitation.persona === "GROOM" ? "GROOM" : null;
     retry.hidden = true;
+    weddingVersion = invitation.wedding ? invitation.wedding.version : undefined;
     renderCard(invitation);
     renderWeddingAnswer(invitation);
     const blocks = renderEvents(invitation);
@@ -532,6 +537,9 @@
     const body = { attendance };
     if (attendance === "CONFIRMED") body.companionsCount = options.companions;
     if (options.planEventId) body.planEventId = options.planEventId;
+    // D200: the version this page showed; a reply from a page opened before
+    // a change is kept as an answer to what it showed.
+    if (Number.isInteger(options.seenVersion)) body.seenVersion = options.seenVersion;
     try {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -556,7 +564,12 @@
   }
 
   const weddingReply = (attendance) =>
-    send(attendance, { companions, buttons: [yes, no], statusLine: status });
+    send(attendance, {
+      companions,
+      seenVersion: weddingVersion,
+      buttons: [yes, no],
+      statusLine: status,
+    });
   yes.addEventListener("click", () => weddingReply("CONFIRMED"));
   no.addEventListener("click", () => weddingReply("DECLINED"));
   retry.addEventListener("click", () => {

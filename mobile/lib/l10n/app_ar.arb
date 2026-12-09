@@ -1527,6 +1527,14 @@
   "@ownReceiptQuestion": {
     "description": "D189: the receipt settings' prompt."
   },
+  "ownReceiptRebuiltLine": "(نسخة معادة من سجل الحجز)",
+  "@ownReceiptRebuiltLine": {
+    "description": "D189 (4): last line of an old receipt's WhatsApp message, read from the booking now (review, 2026-12-09)."
+  },
+  "ownReceiptRebuiltNote": "سند قديم: تفاصيله من الحجز كما هو الآن، وقد تختلف عمّا أرسلته وقتها.",
+  "@ownReceiptRebuiltNote": {
+    "description": "D189 (4): a receipt issued before receipts were kept as issued; it is read from the booking as it stands, so it may differ from the one sent (review, 2026-12-09)."
+  },
   "ownReceiptReceiver": "المستلم",
   "@ownReceiptReceiver": {
     "description": "D189: the receipt's signature line."
@@ -2733,7 +2741,7 @@
   "@providersSortHowBest3": {
     "description": "Third step of «الأنسب»: the quality score (rating, work photos and a published price, answering)."
   },
-  "providersSortHowPrice": "«الأقل سعرًا»: بأقل سعر في القسم المختار، ومن لم ينشر سعرًا يأتي بعدهم.",
+  "providersSortHowPrice": "«الأقل سعرًا»: بأقل سعر بالريال اليمني في القسم المختار، ومن لم ينشر سعرًا بالريال اليمني يأتي بعدهم.",
   "@providersSortHowPrice": {
     "description": "How «الأقل سعرًا» orders, in «كيف نرتّب؟»."
   },

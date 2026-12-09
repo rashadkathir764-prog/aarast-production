@@ -12,6 +12,7 @@ import {
   suggestedEventTypes,
 } from '../src/modules/planning/domain/plan-event-rules';
 import { changesWhatGuestsWereTold } from '../src/modules/planning/infrastructure/plan-events.repository';
+import { PlanReadService } from '../src/modules/planning/infrastructure/plan-read.service';
 
 // D65: the wedding's events (b12, b13) and the rules every write keeps.
 
@@ -150,6 +151,7 @@ test('moving the picked place is a change the guests are told of', () => {
     timeSlot: null,
     exactTime: null,
     placeLabel: 'قاعة الندى',
+    address: null as string | null,
     mapUrl: null,
     latitude: '15.3542',
     longitude: '44.2067',
@@ -165,4 +167,47 @@ test('moving the picked place is a change the guests are told of', () => {
     changesWhatGuestsWereTold(told, { ...told, latitude: null, longitude: null }),
     true,
   );
+});
+
+// D200 (owner, 2026-12-09): the written address is what guests were told
+// too; a new one asks those who said they were coming to confirm again.
+test('D200: a new written address is a change; spaces alone are not', async () => {
+  const told = {
+    date: null,
+    timeSlot: null,
+    exactTime: null,
+    placeLabel: 'قاعة الندى',
+    address: 'شارع تعز' as string | null,
+    mapUrl: null,
+    latitude: null,
+    longitude: null,
+  };
+  assert.equal(changesWhatGuestsWereTold(told, { ...told, address: 'شارع الستين' }), true);
+  assert.equal(changesWhatGuestsWereTold(told, { ...told, address: null }), true);
+  assert.equal(changesWhatGuestsWereTold(told, { ...told, address: ' شارع تعز ' }), false);
+  assert.equal(
+    changesWhatGuestsWereTold({ ...told, address: null }, { ...told, address: '  ' }),
+    false,
+  );
+
+  // The card's address is the wedding row's (D116): the real write raises
+  // its version for a new address, and not for the same one.
+  const row = { id: 'wedding_plan-1', mapUrl: null, address: 'شارع تعز' as string | null };
+  const updates: any[] = [];
+  const tx: any = {
+    $executeRaw: async () => 0,
+    planEvent: {
+      findFirst: async () => ({ ...row }),
+      update: async (args: any) => {
+        updates.push(args.data);
+        if (args.data.address !== undefined) row.address = args.data.address;
+        return row;
+      },
+    },
+  };
+  const plans = new PlanReadService();
+  await plans.setWeddingEventPlace(tx, 'plan-1', { address: 'شارع تعز' });
+  await plans.setWeddingEventPlace(tx, 'plan-1', { address: 'شارع الستين' });
+  assert.equal(updates[0].version, undefined);
+  assert.deepEqual(updates[1].version, { increment: 1 });
 });

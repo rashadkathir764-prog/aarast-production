@@ -226,7 +226,9 @@ class _DateStamp extends StatelessWidget {
                   softWrap: false,
                   style: JourneyType.of(
                     JourneyType.small,
-                    color: late ? AarastV3Color.danger : AarastV3Color.textMuted,
+                    color: late
+                        ? AarastV3Color.danger
+                        : AarastV3Color.textMuted,
                   ),
                 ),
               ],

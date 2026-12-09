@@ -79,8 +79,12 @@ export type AdminBooking = {
   id: string;
   eventDate: string;
   status: 'REQUESTED' | 'CONFIRMED' | 'DECLINED' | 'CANCELLED' | 'EXPIRED';
-  /** CONFIRMED whose day passed reads COMPLETED. */
-  lifecycleStatus: AdminBooking['status'] | 'COMPLETED';
+  /**
+   * CONFIRMED whose day passed reads COMPLETED, or NOT_HAPPENED when the
+   * provider reported «ما صار» (B-22); REQUESTED whose day passed unanswered
+   * reads EXPIRED.
+   */
+  lifecycleStatus: AdminBooking['status'] | 'COMPLETED' | 'NOT_HAPPENED';
   provider: { id: string; businessName: string; status: string };
   customer: { userId: string; name: string | null; weddingPlanId: string | null };
   quoteRequestId: string;
@@ -93,6 +97,8 @@ export type AdminBooking = {
   declinedAt: string | null;
   cancelledAt: string | null;
   expiredAt: string | null;
+  notHappenedAt?: string | null;
+  notHappenedReason?: string | null;
   updatedAt: string;
 };
 

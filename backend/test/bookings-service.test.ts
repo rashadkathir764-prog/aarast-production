@@ -285,9 +285,16 @@ function fakeDatabase() {
           id: `payment-${++sequence}`,
           deletedAt: null,
           createdAt: new Date(Date.now() + sequence),
+          dueChanged: false,
+          dueBeforeAmount: null,
+          dueBeforeDate: null,
+          dueAfterAmount: null,
+          dueAfterDate: null,
           ...data,
           amount: new Prisma.Decimal(data.amount),
         };
+        row.dueBeforeAmount = decimalOrNull(row.dueBeforeAmount);
+        row.dueAfterAmount = decimalOrNull(row.dueAfterAmount);
         ownPayments.push(row);
         return row;
       },
@@ -1236,6 +1243,90 @@ test("D195 (3): his booking keeps the currency he picked, and it changes only be
     await bookings.deleteOwnPayment(providerUser, dollars.id, payment.id);
   }
   assert.equal((await bookings.updateOwnBooking(providerUser, dollars.id, { currency: "SAR" })).currency, "SAR");
+});
+
+test("D189: a payment deleted as a mistake gives back the due it met, its day too", async () => {
+  const db = fakeDatabase();
+  const bookings = service(db);
+
+  // 100,000 due on Thursday; he records it on the booking by mistake.
+  const booking = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({ price: 500000, nextDueAmount: 100000, nextDueDate: "2027-01-14" }),
+  );
+  const met = await bookings.addOwnPayment(providerUser, booking.id, { amount: 100000 });
+  assert.equal(met.nextDueAmount, null);
+  assert.equal(met.nextDueDate, null);
+  const wrong = met.payments[met.payments.length - 1];
+  const undone = await bookings.deleteOwnPayment(providerUser, booking.id, wrong.id);
+  assert.equal(undone.remaining, 500000, "the amount is back in the rest");
+  assert.equal(undone.nextDueAmount, 100000, "and the due with it");
+  assert.equal(undone.nextDueDate, "2027-01-14", "on the day he was owed it");
+
+  // A smaller payment that lowered the due to the rest gives it back whole.
+  const tight = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({
+      eventDate: "2027-03-01",
+      price: 300000,
+      deposit: 100000,
+      nextDueAmount: 200000,
+      nextDueDate: "2027-02-01",
+    }),
+  );
+  const lowered = await bookings.addOwnPayment(providerUser, tight.id, { amount: 150000 });
+  assert.equal(lowered.nextDueAmount, 50000);
+  const back = await bookings.deleteOwnPayment(providerUser, tight.id, lowered.payments[lowered.payments.length - 1].id);
+  assert.equal(back.nextDueAmount, 200000);
+  assert.equal(back.nextDueDate, "2027-02-01");
+
+  // Two wrong entries, the older deleted first: the first due comes back
+  // whole once both are gone, not what the second one met.
+  const twice = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({
+      eventDate: "2027-03-04",
+      price: 300000,
+      deposit: 100000,
+      nextDueAmount: 200000,
+      nextDueDate: "2027-02-01",
+    }),
+  );
+  const first = await bookings.addOwnPayment(providerUser, twice.id, { amount: 150000 });
+  assert.equal(first.nextDueAmount, 50000);
+  const second = await bookings.addOwnPayment(providerUser, twice.id, { amount: 50000 });
+  assert.equal(second.nextDueAmount, null);
+  const firstId = first.payments[first.payments.length - 1].id;
+  const secondId = second.payments[second.payments.length - 1].id;
+  const halfway = await bookings.deleteOwnPayment(providerUser, twice.id, firstId);
+  assert.equal(halfway.nextDueAmount, null, "the later payment still met it");
+  const whole = await bookings.deleteOwnPayment(providerUser, twice.id, secondId);
+  assert.equal(whole.nextDueAmount, 200000);
+  assert.equal(whole.nextDueDate, "2027-02-01");
+
+  // A due he wrote again after the payment is his: deleting it leaves his.
+  const again = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({ eventDate: "2027-03-02", price: 500000, nextDueAmount: 100000, nextDueDate: "2027-01-14" }),
+  );
+  const paid = await bookings.addOwnPayment(providerUser, again.id, { amount: 100000 });
+  await bookings.updateOwnBooking(providerUser, again.id, {
+    nextDueAmount: 50000,
+    nextDueDate: "2027-02-10",
+  });
+  const kept = await bookings.deleteOwnPayment(providerUser, again.id, paid.payments[paid.payments.length - 1].id);
+  assert.equal(kept.nextDueAmount, 50000);
+  assert.equal(kept.nextDueDate, "2027-02-10");
+
+  // A payment that touched no due gives nothing back.
+  const plain = await bookings.createOwnBooking(
+    providerUser,
+    ownBooking({ eventDate: "2027-03-03", price: 500000 }),
+  );
+  const loose = await bookings.addOwnPayment(providerUser, plain.id, { amount: 1000 });
+  const none = await bookings.deleteOwnPayment(providerUser, plain.id, loose.payments[loose.payments.length - 1].id);
+  assert.equal(none.nextDueAmount, null);
+  assert.equal(none.nextDueDate, null);
 });
 
 test("D189: a day he closed or filled refuses his own booking; a cancelled one frees it", async () => {

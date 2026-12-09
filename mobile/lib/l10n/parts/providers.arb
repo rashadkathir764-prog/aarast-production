@@ -193,7 +193,7 @@
   "@providersSortHowRating": {
     "description": "How «الأعلى تقييمًا» orders, in «كيف نرتّب؟»."
   },
-  "providersSortHowPrice": "«الأقل سعرًا»: بأقل سعر في القسم المختار، ومن لم ينشر سعرًا يأتي بعدهم.",
+  "providersSortHowPrice": "«الأقل سعرًا»: بأقل سعر بالريال اليمني في القسم المختار، ومن لم ينشر سعرًا بالريال اليمني يأتي بعدهم.",
   "@providersSortHowPrice": {
     "description": "How «الأقل سعرًا» orders, in «كيف نرتّب؟»."
   },

@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  _staleRefusalTests();
   group('AuthController session establishment guard', () {
     late _CollectingLogSink logSink;
 
@@ -318,6 +319,32 @@ void main() {
   });
 }
 
+// Review 2026-12-09: a refusal answered to the session he had left ended
+// the one he had signed in to since.
+void _staleRefusalTests() {
+  test('a refusal for a session he left does not end the new one', () async {
+    final harness = await _AuthHarness.authenticated();
+    addTearDown(harness.dispose);
+    final held = Completer<SafeUser>();
+    harness.repository.meHeld = held;
+    final refreshing = harness.controller.refreshCurrentUser();
+
+    await harness.controller.logout();
+    expect(
+      await harness.controller.login(
+        phone: '+967700000001',
+        password: 'secret',
+        successLocation: '/after-login',
+      ),
+      isTrue,
+    );
+    held.completeError(const ApiException('expired', statusCode: 401));
+    await refreshing;
+
+    expect(harness.controller.status, AuthStatus.authenticated);
+  });
+}
+
 class _CollectingLogSink implements AppLogSink {
   final List<AppLogEvent> events = [];
 
@@ -468,8 +495,11 @@ class _ControlledAuthRepository extends AuthRepository {
     return hasRestoredSession ? 'restored-access-token' : null;
   }
 
+  /// When set, `me` waits on it (a read the next session outlives).
+  Completer<SafeUser>? meHeld;
+
   @override
-  Future<SafeUser> me() async => _user;
+  Future<SafeUser> me() async => meHeld?.future ?? _user;
 
   @override
   Future<void> confirmPhoneChange(

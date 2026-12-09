@@ -61,6 +61,21 @@ void main() {
     expect(api.opened, ['n1']);
   });
 
+  // Review 2026-12-09: a second push tapped while the inbox was on the
+  // screen did nothing: the screen had opened its one notice already.
+  testWidgets('a second push tap on the open inbox opens that notice', (
+    tester,
+  ) async {
+    final api = _Api(failWrites: true);
+    await _pump(tester, api);
+    expect(find.text('opened tasks'), findsNothing);
+
+    _router.go(appRoute('/notifications?open=n1'));
+    await tester.pumpAndSettle();
+    expect(find.text('opened tasks'), findsOneWidget);
+    expect(api.opened, ['n1']);
+  });
+
   // The notice was looked for in the first page alone: an older one, or one
   // pushed out by twenty newer, opened nothing.
   testWidgets('a push tap for a notice past the first page opens it', (
@@ -282,6 +297,9 @@ void main() {
   });
 }
 
+/// The router of the last [_pump], to send a second push tap.
+late GoRouter _router;
+
 Future<AccountContextController> _pump(
   WidgetTester tester,
   _Api api, {
@@ -322,9 +340,9 @@ Future<AccountContextController> _pump(
     routes: [
       GoRoute(
         path: appRoute('/notifications'),
-        builder: (_, _) => NotificationsScreen(
+        builder: (_, state) => NotificationsScreen(
           weddingPlanId: accountWide ? null : _planId,
-          openNotificationId: openId,
+          openNotificationId: state.uri.queryParameters['open'] ?? openId,
         ),
       ),
       GoRoute(
@@ -339,6 +357,7 @@ Future<AccountContextController> _pump(
     ],
   );
   addTearDown(router.dispose);
+  _router = router;
   await tester.pumpWidget(
     MultiProvider(
       providers: [

@@ -541,21 +541,17 @@ class FinanceProvider extends ChangeNotifier with SessionScopedNotifier {
     DateTime? deferredDueDate,
   }) {
     mahrKeptOnPhone = false;
-    return _submit(
-      planId,
-      () async {
-        final summary = await _api.recordMahr(
-          planId,
-          total: total,
-          settled: settled,
-          remainingDueDate: remainingDueDate,
-          deferredAmount: deferredAmount,
-          deferredDueDate: deferredDueDate,
-        );
-        mahrKeptOnPhone = summary == null;
-      },
-      refresh: () => _reloadData(planId),
-    );
+    return _submit(planId, () async {
+      final summary = await _api.recordMahr(
+        planId,
+        total: total,
+        settled: settled,
+        remainingDueDate: remainingDueDate,
+        deferredAmount: deferredAmount,
+        deferredDueDate: deferredDueDate,
+      );
+      mahrKeptOnPhone = summary == null;
+    }, refresh: () => _reloadData(planId));
   }
 
   /// The last [recordMahr] was kept on the phone, to be sent (D85, B5).

@@ -23,7 +23,10 @@ export class CompleteRegistrationDto {
   @MaxLength(40)
   phone!: string;
 
-  // Sign-up is phone + code; a password can be added later (POST /auth/password).
+  // D194: the app's sign-up sends it, always (phone + one code, then the
+  // password one signs in with). Optional here only for the older apps that
+  // sign up with the code alone, until MIN_CLIENT_CONTRACT is raised; an
+  // account made without one sets it through «نسيت كلمة المرور».
   @IsOptional()
   @IsString()
   @NewPasswordLength()

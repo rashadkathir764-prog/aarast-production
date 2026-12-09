@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aarast_mobile/core/network/api_client.dart';
 import 'package:aarast_mobile/features/notifications/data/notifications_api.dart';
 import 'package:aarast_mobile/features/notifications/models/aarast_notification.dart';
@@ -42,6 +44,36 @@ void main() {
       expect(api.requestedPages, [1, 2]);
     },
   );
+
+  // Review 2026-12-09: a pull to refresh while the next page was on its way
+  // put the old next page after the new list.
+  test('a next page asked before a refresh is dropped', () async {
+    final api = _PagedNotificationsApi()..holdNextPage = true;
+    final provider = NotificationsProvider(api);
+    await provider.loadNotifications(weddingPlanId: 'plan-1');
+
+    final more = provider.loadMore(weddingPlanId: 'plan-1');
+    await provider.loadNotifications(weddingPlanId: 'plan-1');
+    api.releaseNextPage();
+    await more;
+
+    expect(provider.notifications.map((item) => item.id), ['n-1', 'n-2']);
+    expect(provider.hasMore, true);
+  });
+
+  // Review 2026-12-09: offline, the answer to «read» is the phone's stub,
+  // which emptied the notification's title and words.
+  test('a notification read offline keeps its title and words', () async {
+    final api = _PagedNotificationsApi();
+    final provider = NotificationsProvider(api);
+    await provider.loadNotifications(weddingPlanId: 'plan-1');
+
+    expect(await provider.markRead(provider.notifications.first), isTrue);
+    final read = provider.notifications.first;
+    expect(read.title, 'n-1');
+    expect(read.body, 'body');
+    expect(read.readAt, isNotNull);
+  });
 }
 
 class _NotificationsApiClient extends ApiClient {
@@ -77,6 +109,18 @@ class _PagedNotificationsApi extends NotificationsApi {
   _PagedNotificationsApi() : super(ApiClient(tokenProvider: () async => null));
 
   final List<int> requestedPages = [];
+  bool holdNextPage = false;
+  final _held = Completer<void>();
+  void releaseNextPage() => _held.complete();
+
+  @override
+  Future<AarastNotification> markRead(String id) async {
+    // As the queued write answers offline: its local stub.
+    return AarastNotification.fromJson({
+      'id': id,
+      'readAt': '2026-07-12T00:00:00.000Z',
+    });
+  }
 
   @override
   Future<NotificationsPage> getNotifications({
@@ -85,6 +129,7 @@ class _PagedNotificationsApi extends NotificationsApi {
     int limit = 20,
   }) async {
     requestedPages.add(page);
+    if (page != 1 && holdNextPage) await _held.future;
     if (page == 1) {
       return NotificationsPage(
         items: [_notification('n-1'), _notification('n-2')],

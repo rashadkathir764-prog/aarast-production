@@ -178,6 +178,19 @@ test('restore verifier supports current backup formats and migration rehearsal',
   assert.match(source, /prisma migrate status/);
 });
 
+// Review 2026-12-09: a backup from before 20261209120000 failed to restore
+// (the search indexes call a function by its bare name). The drill restores
+// them after the first migration pass, in both formats, and checks them.
+test('restore verifier holds the search indexes back until the migrations ran', () => {
+  assert.match(source, /DEFERRED_INDEXES='Provider_search_text_trgm_idx\|ProviderService_search_text_trgm_idx'/);
+  assert.match(source, /-L \/tmp\/toc\.now/);
+  assert.match(source, /grep -v -E "\^CREATE INDEX/);
+  const firstPass = source.indexOf('run_candidate_migrations\necho "Restoring the search indexes held back..."');
+  assert.ok(firstPass > 0, 'the held-back indexes come right after the first migration pass');
+  assert.ok(source.indexOf('restore_deferred_indexes\n') > firstPass);
+  assert.match(source, /the restored database lacks its search indexes/);
+});
+
 test('restore verifier enforces the canonical money schema', () => {
   for (const required of [
     'WeddingCost',

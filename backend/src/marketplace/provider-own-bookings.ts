@@ -167,9 +167,19 @@ async function issuePayment(
   provider: ReceiptProvider,
   booking: ReceiptBooking & { id: string },
   payment: { amount: Prisma.Decimal; paidOn: Date; receivedAfter: Prisma.Decimal },
+  due?: DueChange,
 ) {
   const header = await readReceiptProfile(tx, provider);
   await ownBookings.createOwnPayment(tx, {
+    ...(due
+      ? {
+          dueChanged: true,
+          dueBeforeAmount: due.before.amount?.toString() ?? null,
+          dueBeforeDate: due.before.date,
+          dueAfterAmount: due.after.amount?.toString() ?? null,
+          dueAfterDate: due.after.date,
+        }
+      : {}),
     bookingId: booking.id,
     providerId: provider.id,
     amount: payment.amount.toString(),
@@ -191,6 +201,26 @@ async function issuePayment(
 }
 
 type ReceiptBooking = Parameters<typeof receiptAsIssued>[1];
+
+/** A booking's next due: how much, on which day. */
+interface Due {
+  amount: Prisma.Decimal | null;
+  date: Date | null;
+}
+
+/** What a payment did to the next due: it was [before], it became [after]. */
+interface DueChange {
+  before: Due;
+  after: Due;
+}
+
+function sameDue(a: Due, b: Due): boolean {
+  const amounts =
+    a.amount === null || b.amount === null
+      ? a.amount === b.amount
+      : a.amount.equals(b.amount);
+  return amounts && (a.date?.getTime() ?? null) === (b.date?.getTime() ?? null);
+}
 
 /**
  * His bookings from [from] (today when absent) through [to] (open when
@@ -343,25 +373,83 @@ export async function addOwnPayment(
   const paidOn = receivedOn(dto.paidOn, "paidOn");
   const received = await ownBookings.sumOwnPayments(tx, existing.id);
   if (paidOverPrice(existing.price, received.plus(amount))) paidOverPriceError();
-  await issuePayment(tx, provider, existing, {
-    amount,
-    paidOn,
-    receivedAfter: received.plus(amount),
-  });
+  const before: Due = { amount: existing.nextDueAmount, date: existing.nextDueDate };
   const left = existing.price?.minus(received.plus(amount)) ?? null;
+  let after = before;
   if (nextDueMet(existing.nextDueAmount, amount) || (left !== null && left.lessThanOrEqualTo(0))) {
-    await ownBookings.updateOwnBooking(tx, providerId, existing.id, {
-      nextDueAmount: null,
-      nextDueDate: null,
-    });
+    after = { amount: null, date: null };
   } else if (nextDueOverRemaining(existing.price, received.plus(amount), existing.nextDueAmount)) {
     // A smaller payment leaves the next one as he wrote it, but never over
     // what is now left: it becomes the rest, on the day he wrote.
+    after = { amount: left, date: existing.nextDueDate };
+  }
+  const changed = !sameDue(before, after);
+  // The payment keeps what it did to the due, so its deletion as a mistake
+  // gives the due back (review, 2026-12-09).
+  await issuePayment(
+    tx,
+    provider,
+    existing,
+    { amount, paidOn, receivedAfter: received.plus(amount) },
+    changed ? { before, after } : undefined,
+  );
+  if (changed) {
     await ownBookings.updateOwnBooking(tx, providerId, existing.id, {
-      nextDueAmount: left!.toString(),
+      nextDueAmount: after.amount?.toString() ?? null,
+      nextDueDate: after.date,
     });
   }
   return readBooking(tx, providerId, existing.id);
+}
+
+/**
+ * A payment deleted as a mistake gives back the due it met or lowered: the
+ * amount returns to the rest, and the day he was owed it returns with it.
+ * Only while the booking still holds the due the payment left; a due he
+ * wrote again since is his and stays. Never over what is left now.
+ */
+async function giveDueBack(
+  tx: Tx,
+  providerId: string,
+  booking: ownBookings.OwnBookingRow,
+  paymentId: string,
+) {
+  const payment = booking.payments.find((row) => row.id === paymentId);
+  if (!payment?.dueChanged) return;
+  const now: Due = { amount: booking.nextDueAmount, date: booking.nextDueDate };
+  if (!sameDue(now, dueAfter(payment))) return;
+  // Back through his payments, newest first: each deleted one that left the
+  // due as it now stands gives back the due before it, so two wrong entries
+  // deleted in either order give back the first due (review, 2026-12-09).
+  // A live payment that left it so still holds it.
+  let restored = dueBefore(payment);
+  const earlier = booking.payments
+    .filter((row) => row.dueChanged && row.receiptNo < payment.receiptNo)
+    .sort((a, b) => b.receiptNo - a.receiptNo);
+  for (const row of earlier) {
+    if (!sameDue(restored, dueAfter(row))) continue;
+    if (row.deletedAt === null) break;
+    restored = dueBefore(row);
+  }
+  const received = await ownBookings.sumOwnPayments(tx, booking.id);
+  let amount = restored.amount;
+  if (nextDueOverRemaining(booking.price, received, amount)) {
+    amount = booking.price!.minus(received);
+  }
+  await ownBookings.updateOwnBooking(tx, providerId, booking.id, {
+    nextDueAmount: amount?.toString() ?? null,
+    nextDueDate: restored.date,
+  });
+}
+
+type TracedPayment = ownBookings.OwnBookingRow["payments"][number];
+
+function dueBefore(payment: TracedPayment): Due {
+  return { amount: payment.dueBeforeAmount, date: payment.dueBeforeDate };
+}
+
+function dueAfter(payment: TracedPayment): Due {
+  return { amount: payment.dueAfterAmount, date: payment.dueAfterDate };
 }
 
 /**
@@ -391,6 +479,7 @@ export async function deleteOwnPayment(
       message: OWN_CALENDAR_COPY.paymentNotFound,
     });
   }
+  await giveDueBack(tx, providerId, existing, paymentId);
   return readBooking(tx, providerId, existing.id);
 }
 

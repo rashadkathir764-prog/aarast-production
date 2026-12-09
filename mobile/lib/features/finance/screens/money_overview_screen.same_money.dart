@@ -62,8 +62,7 @@ class _SameMoneyQuestionState extends State<_SameMoneyQuestion> {
     final gender = context.gender;
     String money(Object? value) => _figure(context, value, widget.currency);
     final amount = moneyValue(widget.suspect.amount);
-    final name =
-        widget.source?.contributorName?.trim().isNotEmpty == true
+    final name = widget.source?.contributorName?.trim().isNotEmpty == true
         ? widget.source!.contributorName!.trim()
         : widget.source?.sourceName ?? '';
     // «يصير معك» if it is the same money: the phone's own figure, the

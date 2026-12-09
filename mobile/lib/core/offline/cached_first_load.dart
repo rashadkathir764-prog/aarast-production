@@ -24,14 +24,16 @@ Future<void> readCachedFirst<T>({
 }) async {
   var remoteDone = false;
   // D87: the contract serves the phone's copy without failing; a copy
-  // served while the server was asked means the answer is that copy.
-  final served = OfflineReads.copiesServed;
-  late final Future<T> answer;
+  // served inside this read means the answer is that copy. Counted for
+  // this read alone: another screen's copy meanwhile is not this one's.
+  late final Future<(T, int)> answer;
   try {
-    answer = remote().whenComplete(() => remoteDone = true);
+    answer = OfflineReads.countCopiesServed(
+      remote,
+    ).whenComplete(() => remoteDone = true);
   } on Object catch (error) {
     // A remote that fails before it is even asynchronous.
-    answer = Future<T>.error(error);
+    answer = Future<(T, int)>.error(error);
     remoteDone = true;
   }
   // The copy never surfaces as an unhandled error while it is awaited.
@@ -53,9 +55,9 @@ Future<void> readCachedFirst<T>({
     }
   }
   try {
-    final fresh = await answer;
+    final (fresh, served) = await answer;
     apply(fresh);
-    state(loading: false, stale: OfflineReads.copiesServed > served);
+    state(loading: false, stale: served > 0);
   } on Object catch (error) {
     if (hasCopy) {
       // The server failed before the copy was read: the copy shows now.

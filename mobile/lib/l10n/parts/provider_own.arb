@@ -262,5 +262,9 @@
   "ownDeletedPayments": "دفعات حذفتها",
   "@ownDeletedPayments": {"description": "D189 (3): booking card, the payments he removed; their receipts stay readable and their numbers are not reused."},
   "ownReceiptRemovedNote": "حذفت هذه الدفعة. يبقى إيصالها للاطلاع، ورقمه لا يُعطى لغيرها.",
-  "@ownReceiptRemovedNote": {"description": "D189 (3): the receipt of a payment he removed, opened from his record."}
+  "@ownReceiptRemovedNote": {"description": "D189 (3): the receipt of a payment he removed, opened from his record."},
+  "ownReceiptRebuiltNote": "سند قديم: تفاصيله من الحجز كما هو الآن، وقد تختلف عمّا أرسلته وقتها.",
+  "@ownReceiptRebuiltNote": {"description": "D189 (4): a receipt issued before receipts were kept as issued; it is read from the booking as it stands, so it may differ from the one sent (review, 2026-12-09)."},
+  "ownReceiptRebuiltLine": "(نسخة معادة من سجل الحجز)",
+  "@ownReceiptRebuiltLine": {"description": "D189 (4): last line of an old receipt's WhatsApp message, read from the booking now (review, 2026-12-09)."}
 }

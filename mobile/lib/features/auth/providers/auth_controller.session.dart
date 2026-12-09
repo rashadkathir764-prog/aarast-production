@@ -139,6 +139,9 @@ mixin _AuthSession on _AuthControllerCore {
       }
       notifyListeners();
     } on ApiException catch (error) {
+      // Review 2026-12-09: a refusal for the account he has since left (or
+      // signed in again) is not his session now; it ended the new one.
+      if (!_isCurrentSessionOperation(operation)) return;
       if (error.isUnauthorized) {
         await handleSessionExpired();
       }

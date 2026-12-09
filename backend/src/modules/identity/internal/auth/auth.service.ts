@@ -970,8 +970,8 @@ export class AuthService implements IdentityAuthPort, OnModuleDestroy {
     const countOtp = (outcome: "success" | "failure" | "verified_then_rejected") => {
       if (otpCode !== null) otpVerificationsTotal.inc({ outcome });
     };
-    // Sign-up is phone + code; the password is optional and can be added
-    // later through POST /auth/password.
+    // D194: the app's sign-up always sends the password; none is only an
+    // older app's code-only sign-up, kept until MIN_CLIENT_CONTRACT is raised.
     const passwordHash =
       dto.password == null ? null : await hashPassword(dto.password);
 

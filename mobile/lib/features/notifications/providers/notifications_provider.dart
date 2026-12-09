@@ -120,6 +120,10 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
   int _page = 0;
   bool _hasMore = false;
 
+  /// Raised by every first-page read: a next page asked before it is
+  /// dropped, not added after the new list (review, 2026-12-09).
+  int _listRead = 0;
+
   bool get isLoading => _isLoading;
   bool get isSubmitting => _isSubmitting;
   bool get isLoadingMore => _isLoadingMore;
@@ -136,6 +140,7 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
   /// answer replaces it.
   Future<void> loadNotifications({String? weddingPlanId}) async {
     _listedPlanId = weddingPlanId;
+    _listRead++;
     await readCachedFirst<NotificationsPage>(
       cached: () => _api.cachedNotifications(weddingPlanId: weddingPlanId),
       remote: () async {
@@ -171,6 +176,7 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
 
   Future<void> loadMore({String? weddingPlanId}) async {
     if (_isLoading || _isLoadingMore || !_hasMore) return;
+    final read = _listRead;
     _isLoadingMore = true;
     _errorMessage = null;
     notifyListeners();
@@ -180,6 +186,7 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
         weddingPlanId: weddingPlanId,
         page: _page + 1,
       );
+      if (read != _listRead) return;
       final existingIds = _notifications.map((item) => item.id).toSet();
       _notifications = [
         ..._notifications,
@@ -188,9 +195,9 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
       _page = result.page;
       _hasMore = result.hasMore;
     } on ApiException catch (error) {
-      _errorMessage = error.message;
+      if (read == _listRead) _errorMessage = error.message;
     } catch (_) {
-      _errorMessage = 'لم نتمكن من تحميل إشعارات أخرى.';
+      if (read == _listRead) _errorMessage = 'لم نتمكن من تحميل إشعارات أخرى.';
     } finally {
       _isLoadingMore = false;
       notifyListeners();
@@ -226,7 +233,9 @@ class NotificationsProvider extends ChangeNotifier with SessionScopedNotifier {
 
     try {
       final updated = await _api.markRead(notification.id);
-      _replace(updated);
+      // Offline the answer is the phone's stub (an id and a time): only the
+      // time is taken, so the title and words stay (review, 2026-12-09).
+      _replace(notification.copyWith(readAt: updated.readAt ?? appNow()));
       await _refreshUnreadCount();
       return true;
     } on ApiException catch (error) {

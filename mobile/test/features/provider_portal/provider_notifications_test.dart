@@ -131,6 +131,9 @@ RequestsApi _requests() {
   );
 }
 
+/// The router of the last [_pump], to send a second push tap.
+late GoRouter _router;
+
 Future<_NoticesApi> _pump(
   WidgetTester tester,
   List<AarastNotification> items, {
@@ -153,8 +156,9 @@ Future<_NoticesApi> _pump(
       GoRoute(path: '/', builder: (_, _) => const SizedBox()),
       GoRoute(
         path: '/notices',
-        builder: (_, _) =>
-            ProviderNotificationsScreen(openNotificationId: openId),
+        builder: (_, state) => ProviderNotificationsScreen(
+          openNotificationId: state.uri.queryParameters['open'] ?? openId,
+        ),
       ),
       GoRoute(
         path: appRoute('/provider/requests/:id'),
@@ -186,6 +190,7 @@ Future<_NoticesApi> _pump(
     ],
   );
   addTearDown(router.dispose);
+  _router = router;
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -285,6 +290,36 @@ void main() {
     ], openId: 'n3');
     expect(api.read, ['n3']);
     expect(find.text('طلب quote-3'), findsOne);
+  });
+
+  // Review 2026-12-09: a second push tapped while his inbox was on the
+  // screen did nothing: the screen had opened its one notice already.
+  testWidgets('a second push tap on his open inbox opens that notice', (
+    tester,
+  ) async {
+    final api = await _pump(tester, [
+      _notice('n2', 'BOOKING_REQUESTED', quoteId: 'quote-2'),
+      _notice('n3', 'BOOKING_REQUESTED', quoteId: 'quote-3'),
+    ]);
+    _router.go('/notices?open=n3');
+    await tester.pumpAndSettle();
+    expect(api.read, ['n3']);
+    expect(find.text('طلب quote-3'), findsOne);
+  });
+
+  // Review 2026-12-09: a second tap while one opened pushed the page twice.
+  testWidgets('a double tap on a notice opens its page once', (tester) async {
+    await _pump(tester, [
+      _notice('n2', 'BOOKING_REQUESTED', quoteId: 'quote-2'),
+    ]);
+    final row = find.byKey(const Key('provider-notice-n2'));
+    await tester.tap(row);
+    await tester.tap(row, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('طلب quote-2'), findsOne);
+    _router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('provider-notice-n2')), findsOne);
   });
 
   testWidgets('a push tap for a notice gone says so, on his inbox', (

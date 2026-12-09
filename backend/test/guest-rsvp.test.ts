@@ -264,7 +264,13 @@ function service(
     // D116: the wedding's map link and address are its row's.
     setWeddingEventPlace: async (_tx: unknown, _plan: string, place: any) => {
       const wedding = db.events.find((event) => event.type === "WEDDING")!;
-      if (place.mapUrl !== undefined && place.mapUrl !== wedding.mapUrl) wedding.version += 1;
+      // As the real one (D200): a new link or a new written address.
+      const newAddress =
+        place.address !== undefined &&
+        (place.address?.trim() || null) !== (wedding.address?.trim() || null);
+      if ((place.mapUrl !== undefined && place.mapUrl !== wedding.mapUrl) || newAddress) {
+        wedding.version += 1;
+      }
       if (place.mapUrl !== undefined) wedding.mapUrl = place.mapUrl;
       if (place.address !== undefined) wedding.address = place.address;
     },
@@ -487,6 +493,38 @@ test("D116: a changed occasion is told to the guests who hold the old one, and a
   assert.equal(db.notifications.length, before + 1);
 });
 
+// D200 (owner, 2026-12-09): a guest whose page was opened before the
+// occasion changed taps «حاضر»: the reply is kept, as an answer to the old
+// time, and the page says to confirm again; a newer page answers it now.
+test("D200: a reply from a page that showed the old time is kept as an answer to it", async () => {
+  const db = fakeDatabase();
+  const rsvp = service(db);
+  const token = tokenOf((await rsvp.createInvitationLink(owner, "guest-1")).url);
+  const lunch = db.events.find((event) => event.id === "event-lunch")!;
+  const wedding = db.events.find((event) => event.type === "WEDDING")!;
+  lunch.version = 2;
+  wedding.version = 3;
+
+  const stale = await rsvp.respond(token, "CONFIRMED", 1, "event-lunch", 1);
+  assert.equal(stale.events[0].attendanceStatus, "CONFIRMED", "the reply is kept");
+  assert.equal(stale.events[0].needsReconfirm, true);
+  assert.equal(db.eventInvites[0].answeredVersion, 1);
+
+  const staleWedding = await rsvp.respond(token, "CONFIRMED", 1, undefined, 2);
+  assert.equal(staleWedding.wedding?.needsReconfirm, true);
+  assert.equal(db.guests.get("guest-1").weddingAnsweredVersion, 2);
+
+  // A page that saw the change answers it; a version past it is the one now.
+  const fresh = await rsvp.respond(token, "CONFIRMED", 1, "event-lunch", 2);
+  assert.equal(fresh.events[0].needsReconfirm, false);
+  const ahead = await rsvp.respond(token, "CONFIRMED", 1, undefined, 9);
+  assert.equal(ahead.wedding?.needsReconfirm, false);
+  assert.equal(db.guests.get("guest-1").weddingAnsweredVersion, 3);
+  // A page from before D200 sends none: the occasion as it is now.
+  await rsvp.respond(token, "CONFIRMED", 1, "event-lunch");
+  assert.equal(db.eventInvites[0].answeredVersion, 2);
+});
+
 test("D116: an invitation of its own for one occasion names that occasion, within the wedding", async () => {
   const db = fakeDatabase();
   const rsvp = service(db);
@@ -633,6 +671,7 @@ test("the guest reads the events they are invited to and answers each one on its
     mapUrl: null,
     address: null,
     needsReconfirm: false,
+    version: 1,
   });
   assert.equal(view.events[0].timeLabel, "الظهر");
   assert.equal(view.hostPhrase, null);
@@ -902,7 +941,8 @@ test("the card is saved once per plan, read by the guest, and spoken in the mess
   const kept = await rsvp.setInvitationCard(owner, "plan-1", { address: "شارع تعز، جوار الجامع" });
   assert.equal(kept.hostLine, "عبدالرحمن الحمدي");
   assert.equal(kept.address, "شارع تعز، جوار الجامع");
-  assert.equal(wedding.version, 2, "an address alone changes nothing a guest was told");
+  // D200 (owner, 2026-12-09): the written address is what guests were told.
+  assert.equal(wedding.version, 3, "a new address asks for a new confirmation");
   assert.equal((await rsvp.getInvitationCard(owner, "plan-1")).address, "شارع تعز، جوار الجامع");
 
   const link = await rsvp.createInvitationLink(owner, "guest-1");

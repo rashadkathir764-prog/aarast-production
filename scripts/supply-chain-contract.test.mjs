@@ -96,3 +96,28 @@ test("CI runs the mobile tests in UTC, Asia/Aden and America/Los_Angeles", () =>
   assert.match(job, /TZ: \$\{\{ matrix\.tz \}\}/);
   assert.match(job, /flutter test --exclude-tags golden/);
 });
+
+// Review 2026-12-09: a release wrote release.env for any commit it was given,
+// even one older than the release already live, and the restore drill was
+// never run by a release.
+test("the Dokploy release writes only a commit on main, never over a newer one, after the drill", async () => {
+  const release = await readFile(
+    new URL("../.github/workflows/release-dokploy.yml", import.meta.url),
+    "utf8",
+  );
+  assert.match(release, /fetch-depth: 0/);
+  assert.match(release, /merge-base --is-ancestor "\$SHA" origin\/main/);
+  assert.match(release, /newer_is_live\(\)/);
+  assert.match(release, /git merge-base --is-ancestor "\$SHA" "\$live"/);
+  // Checked again after a lost race, before it rebases and pushes.
+  assert.ok(
+    release.indexOf("if newer_is_live; then echo \"a newer release landed meanwhile") <
+      release.indexOf("git rebase origin/main"),
+  );
+  const drill = release.indexOf("verify-backup-restore.sh \"${RUNNER_TEMP}/live-schema.dump\"");
+  assert.ok(drill > 0, "the release runs the restore drill");
+  assert.ok(drill < release.indexOf("docker push"), "the drill runs before anything is pushed");
+  for (const ref of [...release.matchAll(/^\s*-\s+uses:\s+([^#\s]+)/gm)].map(([, ref]) => ref)) {
+    assert.match(ref, /@[0-9a-f]{40}$/, `mutable GitHub Action reference: ${ref}`);
+  }
+});

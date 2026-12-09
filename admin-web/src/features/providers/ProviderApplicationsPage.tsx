@@ -3,7 +3,7 @@
 // the review's own state: a profile sent back after changes (B-01, B-02) or
 // the team's note. The server lists the newest first, so the page reads the
 // whole queue (up to a thousand) and puts the oldest first (A-06, RA-AD-07).
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   getProviderApplications,
@@ -27,7 +27,7 @@ import { PROMISE, spanWords } from '../../platform/i18n/deskTime';
 
 /** After «أُعيد إرساله» the dual is accusative («مرتين»); the count is above 1. */
 const TIMES = { one: 'مرة واحدة', two: 'مرتين', few: 'مرات', many: 'مرة', hundred: 'مرة' };
-import { everyPage } from '../../platform/api/query';
+import type { Paginated } from '../../platform/api/query';
 
 type Queue = 'NEW' | 'RESUBMITTED' | 'NEEDS_CHANGES' | 'REJECTED';
 
@@ -84,38 +84,25 @@ export function ProviderApplicationsPage({ getStats }: ProviderApplicationsPageP
   const navigate = useNavigate();
   const [queue, setQueue] = useState<Queue>('NEW');
   const [page, setPage] = useState(1);
-  // RA-AD-07: the whole queue, oldest first; the pages are cut from it.
-  const [queueRows, setQueueRows] = useState<{ items: ProviderApplication[]; total: number } | null>(null);
+  // RA-AD-07: oldest first. The server orders the queue and cuts its pages
+  // (review, 2026-12-09): the desk read the newest thousand and sorted
+  // them, so the oldest past them were never shown.
+  const [result, setResult] = useState<Paginated<ProviderApplication> | null>(null);
   const [stats, setStats] = useState<ApplicationCounts | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const asked = useRef(0);
   const load = useCallback(async () => {
+    const mine = ++asked.current;
     setError(null);
     try {
-      // The server lists the newest first, and «الأقدم أول» also counts a
-      // profile from when it came back: only the whole queue sorts right.
-      const all = await everyPage((page, limit) =>
-        getProviderApplications({ ...QUERIES[queue], page, limit }),
-      );
-      const since = (provider: ProviderApplication) =>
-        new Date(provider.resubmittedAt ?? provider.createdAt).getTime();
-      setQueueRows({ items: [...all.items].sort((a, b) => since(a) - since(b)), total: all.total });
+      const next = await getProviderApplications({ ...QUERIES[queue], page, limit: LIMIT });
+      if (mine === asked.current) setResult(next);
     } catch (value) {
+      if (mine !== asked.current) return;
       setError(value instanceof Error ? value.message : 'لم نتمكن من تحميل الطلبات.');
     }
-  }, [queue]);
-
-  const result = useMemo(() => {
-    if (!queueRows) return null;
-    const totalPages = Math.max(1, Math.ceil(queueRows.items.length / LIMIT));
-    return {
-      items: queueRows.items.slice((page - 1) * LIMIT, page * LIMIT),
-      page,
-      limit: LIMIT,
-      total: queueRows.total,
-      totalPages,
-    };
-  }, [queueRows, page]);
+  }, [queue, page]);
 
   useEffect(() => {
     void load();
@@ -128,7 +115,7 @@ export function ProviderApplicationsPage({ getStats }: ProviderApplicationsPageP
   function pick(next: Queue) {
     setQueue(next);
     setPage(1);
-    setQueueRows(null);
+    setResult(null);
   }
 
   const tabs: Array<{ queue: Queue; label: string; tone: 'teal' | 'soft' | 'sky' }> = [

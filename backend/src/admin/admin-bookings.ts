@@ -26,7 +26,7 @@ function parseDay(value: string | undefined, field: string): Date | null {
 
 export function adminBookingFilter(query: AdminBookingQueryDto): AdminBookingFilter {
   const status = query.status?.trim().toUpperCase() || null;
-  if (status && !(status in BookingStatus)) {
+  if (status && !(status in BookingStatus) && status !== 'COMPLETED' && status !== 'NOT_HAPPENED') {
     throw new BadRequestException('booking status is not supported');
   }
   const from = parseDay(query.from, 'from');
@@ -36,7 +36,12 @@ export function adminBookingFilter(query: AdminBookingQueryDto): AdminBookingFil
   }
   return {
     providerId: query.providerId?.trim() || null,
-    status: status ? BookingStatus[status as keyof typeof BookingStatus] : null,
+    status:
+      status === 'COMPLETED' || status === 'NOT_HAPPENED'
+        ? status
+        : status
+          ? BookingStatus[status as keyof typeof BookingStatus]
+          : null,
     from,
     to,
   };
@@ -68,6 +73,9 @@ export function toAdminBookingResponse(booking: AdminBookingRow) {
     declinedAt: booking.declinedAt,
     cancelledAt: booking.cancelledAt,
     expiredAt: booking.expiredAt,
+    // B-22: the provider's «ما صار» and its reason, which the desk reviews.
+    notHappenedAt: booking.notHappenedAt,
+    notHappenedReason: booking.notHappenedReason,
     updatedAt: booking.updatedAt,
   };
 }

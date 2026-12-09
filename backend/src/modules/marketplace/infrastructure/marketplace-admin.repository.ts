@@ -19,6 +19,7 @@ import type {
   BookingNoticeAddressee,
 } from '../public/marketplace-admin.port';
 import {
+  BOOKING_OUTCOME_WINDOW_DAYS,
   type BookingLifecycle,
   bookingLifecycle,
   bookingToday,
@@ -135,9 +136,77 @@ type ReviewAdminCondition =
       OR: Array<FoldedMatch | AccountMatch>;
     };
 
-/** a12 (B-40): what a booking is to the people (COMPLETED once its day passed). */
+/** One condition on a booking's own columns (the ownership scan reads it). */
+type BookingLeafCondition =
+  | { providerId: string }
+  | { status: BookingStatus }
+  | { notHappenedAt: null }
+  | { notHappenedAt: { not: null } }
+  | { completedAt: null }
+  | { completedAt: { not: null } }
+  | { eventDate: { lt: Date } }
+  | { eventDate: { gte?: Date; lte?: Date } };
+
+type BookingAdminCondition =
+  | BookingLeafCondition
+  | { OR: Array<BookingLeafCondition | { AND: BookingLeafCondition[] }> };
+
+/**
+ * The bookings whose `bookingLifecycle` is [status], as conditions that all
+ * hold: the desk's filter finds what its table shows (review, 2026-12-09).
+ * Must read as `bookingLifecycle` does.
+ */
+export function lifecycleWhere(
+  status: BookingStatus | 'COMPLETED' | 'NOT_HAPPENED',
+  now: Date,
+): BookingAdminCondition[] {
+  const today = bookingToday(now);
+  const windowClosedBefore = new Date(
+    today.getTime() - BOOKING_OUTCOME_WINDOW_DAYS * 24 * 60 * 60 * 1000,
+  );
+  switch (status) {
+    case 'NOT_HAPPENED':
+      return [{ status: BookingStatus.CONFIRMED }, { notHappenedAt: { not: null } }];
+    case 'COMPLETED':
+      return [
+        { status: BookingStatus.CONFIRMED },
+        { notHappenedAt: null },
+        { OR: [{ completedAt: { not: null } }, { eventDate: { lt: windowClosedBefore } }] },
+      ];
+    case BookingStatus.CONFIRMED:
+      return [
+        { status: BookingStatus.CONFIRMED },
+        { notHappenedAt: null },
+        { completedAt: null },
+        { eventDate: { gte: windowClosedBefore } },
+      ];
+    case BookingStatus.REQUESTED:
+      return [{ status: BookingStatus.REQUESTED }, { eventDate: { gte: today } }];
+    case BookingStatus.EXPIRED:
+      return [
+        {
+          OR: [
+            { status: BookingStatus.EXPIRED },
+            { AND: [{ status: BookingStatus.REQUESTED }, { eventDate: { lt: today } }] },
+          ],
+        },
+      ];
+    default:
+      return [{ status }];
+  }
+}
+
+/**
+ * a12 (B-40): what a booking is to the people (COMPLETED once «تم» was said
+ * or the outcome window closed; B-22).
+ */
 function withLifecycle<
-  T extends { status: BookingStatus; eventDate: Date; notHappenedAt?: Date | null },
+  T extends {
+    status: BookingStatus;
+    eventDate: Date;
+    notHappenedAt?: Date | null;
+    completedAt?: Date | null;
+  },
 >(booking: T): T & { lifecycleStatus: BookingLifecycle } {
   return {
     ...booking,
@@ -146,6 +215,7 @@ function withLifecycle<
       booking.eventDate,
       new Date(),
       booking.notHappenedAt ?? null,
+      booking.completedAt ?? null,
     ),
   };
 }
@@ -299,10 +369,32 @@ export class MarketplaceAdminRepository implements MarketplaceAdminPort {
     }
     const where = { AND: and };
     const total = await client.provider.count({ where });
+    if (filter.queueOrder) {
+      // The order is «since when he waits»: the send back, or the first
+      // send. Prisma orders by one column, so the queue's ids are ordered
+      // here and the page read by them.
+      const waiting = await client.provider.findMany({
+        where,
+        select: { id: true, createdAt: true, resubmittedAt: true },
+      });
+      const since = (row: { createdAt: Date; resubmittedAt: Date | null }) =>
+        (row.resubmittedAt ?? row.createdAt).getTime();
+      const ids = waiting
+        .sort((a, b) => since(a) - since(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+        .slice(page.skip, page.skip + page.take)
+        .map((row) => row.id);
+      const rows = await client.provider.findMany({
+        where: { id: { in: ids } },
+        include: providerCounts,
+      });
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      return { total, items: ids.flatMap((id) => byId.get(id) ?? []) };
+    }
     const items = await client.provider.findMany({
       where,
       include: providerCounts,
-      orderBy: [{ createdAt: 'desc' }],
+      // The id makes the order total, so pages never overlap.
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       skip: page.skip,
       take: page.take,
     });
@@ -728,19 +820,14 @@ export class MarketplaceAdminRepository implements MarketplaceAdminPort {
             ...(filter.to ? { lte: filter.to } : {}),
           }
         : null;
-    const total = await client.booking.count({
-      where: {
-        ...(filter.providerId ? { providerId: filter.providerId } : {}),
-        ...(filter.status ? { status: filter.status } : {}),
-        ...(eventDate ? { eventDate } : {}),
-      },
-    });
+    const and: BookingAdminCondition[] = [];
+    if (filter.providerId) and.push({ providerId: filter.providerId });
+    if (eventDate) and.push({ eventDate });
+    if (filter.status) and.push(...lifecycleWhere(filter.status, new Date()));
+    const where = { AND: and };
+    const total = await client.booking.count({ where });
     const items = await client.booking.findMany({
-      where: {
-        ...(filter.providerId ? { providerId: filter.providerId } : {}),
-        ...(filter.status ? { status: filter.status } : {}),
-        ...(eventDate ? { eventDate } : {}),
-      },
+      where,
       include: {
         provider: { select: { id: true, businessName: true, status: true } },
         quoteRequest: {

@@ -120,6 +120,9 @@ class FinanceApi extends _FinanceApiCore
       'budget_category',
       'money_budget',
       'funding_source',
+      // The mahr waits on the phone like any money change (review,
+      // 2026-12-09): it was left out of the count beside the numbers.
+      'mahr',
     };
     final items = [
       ...await database.pendingSyncItems(),

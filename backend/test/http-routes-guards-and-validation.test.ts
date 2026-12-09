@@ -142,6 +142,10 @@ test('a guest\'s answer is checked before the service sees it', async () => {
     { attendance: 'CONFIRMED', companionsCount: 1000 },
     { attendance: 'CONFIRMED', planEventId: 'x'.repeat(65) },
     { attendance: 'CONFIRMED', guestId: 'someone-else' },
+    // D200: the version the page showed is a whole number from 1.
+    { attendance: 'CONFIRMED', seenVersion: 0 },
+    { attendance: 'CONFIRMED', seenVersion: 1.5 },
+    { attendance: 'CONFIRMED', seenVersion: '2' },
   ]) {
     const response = await answer(bad);
     assert.equal(response.status, 400, JSON.stringify(bad));
@@ -150,7 +154,10 @@ test('a guest\'s answer is checked before the service sees it', async () => {
 
   const ok = await answer({ attendance: 'CONFIRMED', companionsCount: 2, planEventId: ' ev-1 ' });
   assert.equal(ok.status, 201);
-  assert.deepEqual(called('respond').map((call) => call.args), [['link-token-1', 'CONFIRMED', 2, 'ev-1']]);
+  assert.deepEqual(called('respond').map((call) => call.args), [['link-token-1', 'CONFIRMED', 2, 'ev-1', undefined]]);
+  const seen = await answer({ attendance: 'CONFIRMED', companionsCount: 0, seenVersion: 3 });
+  assert.equal(seen.status, 201);
+  assert.deepEqual(called('respond')[1].args, ['link-token-1', 'CONFIRMED', 0, undefined, 3]);
 });
 
 // ---------------------------------------------------------------- invitation links

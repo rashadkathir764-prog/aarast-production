@@ -35,6 +35,12 @@ function renderPage() {
   );
 }
 
+/** The images arrive, as they do in the browser: «سليمة» waits for this. */
+async function drawImages() {
+  await screen.findAllByRole('img');
+  for (const image of screen.getAllByRole('img')) fireEvent.load(image);
+}
+
 describe('n07 photos waiting for review (B-16)', () => {
   beforeEach(() => {
     permissions = ['PROVIDERS_READ', 'REVIEWS_WRITE'];
@@ -56,6 +62,7 @@ describe('n07 photos waiting for review (B-16)', () => {
     expect(getPortfolioPhotos).toHaveBeenCalledWith({ status: 'PENDING', page: 1, limit: 24 });
     expect(screen.getByText('للعرائس فقط · أكّد المزوّد: بلا وجوه')).toBeInTheDocument();
 
+    await drawImages();
     const first = screen.getByText('استوديو ضوء صنعاء · الزفة').closest('li')!;
     fireEvent.click(within(first).getByRole('button', { name: 'سليمة' }));
     await waitFor(() => expect(decidePortfolioPhoto).toHaveBeenCalledWith('photo-1', { decision: 'APPROVE' }));
@@ -81,6 +88,7 @@ describe('n07 photos waiting for review (B-16)', () => {
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: 'الصفحة التالية' }));
     const last = (await screen.findByText('استوديو ضوء صنعاء · الأخيرة')).closest('li')!;
+    await drawImages();
     fireEvent.click(within(last).getByRole('button', { name: 'سليمة' }));
 
     expect(await screen.findByText('استوديو ضوء صنعاء · ألبوم 0')).toBeInTheDocument();
@@ -93,6 +101,7 @@ describe('n07 photos waiting for review (B-16)', () => {
     vi.mocked(getPortfolioPhotos).mockResolvedValue(page([photo()]) as never);
     vi.mocked(decidePortfolioPhoto).mockRejectedValueOnce(new Error('لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.'));
     renderPage();
+    await drawImages();
     fireEvent.click(await screen.findByRole('button', { name: 'سليمة' }));
     expect(await screen.findByText('لم يكمل الخادم الطلب. أعد المحاولة بعد قليل.')).toBeInTheDocument();
 
@@ -107,6 +116,7 @@ describe('n07 photos waiting for review (B-16)', () => {
       page([photo({ id: 'photo-2', album: 'حفلات النساء', forWomen: true, noFaces: true })]) as never,
     );
     renderPage();
+    await drawImages();
     fireEvent.click(await screen.findByRole('button', { name: 'سليمة' }));
     expect(decidePortfolioPhoto).not.toHaveBeenCalled();
     fireEvent.click(await screen.findByRole('button', { name: 'سليمة، بلا وجوه' }));
@@ -153,6 +163,18 @@ describe('n07 photos waiting for review (B-16)', () => {
     for (const button of screen.getAllByRole('button', { name: 'سليمة' })) expect(button).toBeDisabled();
     expect(screen.getAllByText('لم تظهر الصورة. أعد فتح الصفحة قبل أن تقبلها.')).toHaveLength(2);
     for (const button of screen.getAllByRole('button', { name: 'احذف' })) expect(button).toBeEnabled();
+  });
+
+  // Review 2026-12-09: «سليمة» was open while the image was still on its
+  // way (a slow line, or a lazy image not yet scrolled to).
+  it('holds «سليمة» until the image is drawn, with no failure note meanwhile', async () => {
+    vi.mocked(getPortfolioPhotos).mockResolvedValue(page([photo()]) as never);
+    renderPage();
+    const approve = await screen.findByRole('button', { name: 'سليمة' });
+    expect(approve).toBeDisabled();
+    expect(screen.queryByText('لم تظهر الصورة. أعد فتح الصفحة قبل أن تقبلها.')).toBeNull();
+    await drawImages();
+    expect(screen.getByRole('button', { name: 'سليمة' })).toBeEnabled();
   });
 
   it('says when nothing waits', async () => {

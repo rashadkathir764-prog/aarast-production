@@ -87,6 +87,7 @@ function database(options: { groupInPlan?: boolean } = {}) {
       },
     },
     guestEventInvite: { findMany: async () => [] },
+    guestInvitationSend: { findMany: async () => [] },
   };
   tx.$transaction = async (operation: (client: any) => Promise<unknown>) => operation(tx);
   return { tx, writes };
@@ -159,4 +160,44 @@ test("RA-BE-82: a group that is not the plan's is refused with its code", async 
     refusedWith(400, "GUEST_GROUP_NOT_IN_PLAN"),
   );
   assert.deepEqual(db.writes, []);
+});
+
+// D200 (3), review 2026-12-09: on the bride's plan seats are counted, and a
+// guest's own reply keeps her companions within them; the organizer's edit
+// let more companions than seats through. The groom's plan has no seats.
+test("D200: on the bride's plan the companions fit the seats; on the groom's no seats are asked", async () => {
+  const bride = { ...ownerContext, plan: { ...ownerContext.plan, persona: "BRIDE" } };
+  const groom = { ...ownerContext, plan: { ...ownerContext.plan, persona: "GROOM" } };
+  const withContext = (context: unknown) => {
+    const db = database();
+    const guests = new (GuestsService as any)(
+      db.tx,
+      {
+        assertPlanReadableInTransaction: async () => context,
+        assertGuestManageableInTransaction: async () => context,
+        canManageGuests: () => true,
+      },
+      { recordForContextInTransaction: async () => undefined },
+      { qualifyingEntityIdsInTransaction: async () => [] },
+      { listPlanEvents: async () => [] },
+    ) as GuestsService;
+    return { db, guests };
+  };
+
+  const onBride = withContext(bride);
+  await assert.rejects(
+    onBride.guests.update(owner, existingGuest.id, { companionsCount: 2 } as any),
+    refusedWith(400, "GUEST_COMPANIONS_OVER_SEATS"),
+  );
+  await assert.rejects(
+    onBride.guests.update(owner, existingGuest.id, { seatsCount: 2, companionsCount: 3 } as any),
+    refusedWith(400, "GUEST_COMPANIONS_OVER_SEATS"),
+  );
+  assert.deepEqual(onBride.db.writes, []);
+  await onBride.guests.update(owner, existingGuest.id, { seatsCount: 3, companionsCount: 2 } as any);
+  assert.deepEqual(onBride.db.writes, ["guest.update"]);
+
+  const onGroom = withContext(groom);
+  await onGroom.guests.update(owner, existingGuest.id, { companionsCount: 2 } as any);
+  assert.deepEqual(onGroom.db.writes, ["guest.update"]);
 });

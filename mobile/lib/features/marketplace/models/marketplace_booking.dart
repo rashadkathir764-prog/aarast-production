@@ -353,6 +353,8 @@ String bookingStatusLabel(
       forProvider ? 'طلب حجز بانتظار ردّك' : 'بانتظار تأكيد المزوّد',
     'CONFIRMED' => 'محجوز',
     'COMPLETED' => 'تمّ',
+    // B-22: the provider reported «ما صار»; never the raw status.
+    'NOT_HAPPENED' => 'لم يتمّ',
     'DECLINED' => forProvider ? 'اعتذرت عنه' : 'اعتذر المزوّد',
     'CANCELLED' =>
       booking.cancelledBy == 'PROVIDER'

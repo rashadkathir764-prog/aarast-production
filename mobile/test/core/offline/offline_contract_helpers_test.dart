@@ -631,6 +631,29 @@ void main() {
       expect(states.last, 'false/true/null');
     });
 
+    // Review 2026-12-09: the count was shared, so another screen's copy
+    // served meanwhile marked a fresh answer here as old.
+    test('a copy served in another read meanwhile is not this one', () async {
+      final states = <String>[];
+      final other = Future<void>.delayed(
+        const Duration(milliseconds: 5),
+        OfflineReads.noteCopyServed,
+      );
+      await readCachedFirst<List<String>>(
+        cached: () async => ['copy'],
+        remote: () async {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          return ['fresh'];
+        },
+        apply: (_) {},
+        state: ({required loading, required stale, error}) =>
+            states.add('$loading/$stale/$error'),
+        describe: (e) => 'x',
+      );
+      await other;
+      expect(states.last, 'false/false/null');
+    });
+
     test('with no copy it loads, and a failure is the only error', () async {
       final states = <String>[];
       await readCachedFirst<List<String>>(

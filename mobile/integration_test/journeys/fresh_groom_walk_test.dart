@@ -208,17 +208,23 @@ void main() {
 
       await walk.step('c10_save_cost', 'احفظ الاتفاق', () async {
         final title = find.byKey(const ValueKey('cost-title'));
+        // At 320 and text 1.3 the name lies under the item's chips.
+        if (title.evaluate().isEmpty) await walk.scrollTo(title);
         if (title.evaluate().isEmpty) {
           walk.fail('ما فيه حقل اسم الاتفاق');
           return;
         }
         await walk.tapText('قاعة أو مخدرة الرجال', wait: 1);
-        // «بكم اتفقت؟» comes first, then the name.
-        await fillNth(0, '1000000');
-        await tester.enterText(
-          find.descendant(of: title, matching: find.byType(EditableText)).first,
-          'قاعة التجربة',
-        );
+        // Each field by its own label: at 320 and text 1.3 the first field
+        // built is not always «بكم اتفقت؟».
+        await walk.enterField('بكم اتفقت؟', '1000000');
+        // The name by its key: its label is copy, and copy changes.
+        final name = find
+            .descendant(of: title, matching: find.byType(EditableText))
+            .first;
+        await tester.ensureVisible(name);
+        await tester.pump(const Duration(milliseconds: 150));
+        await tester.enterText(name, 'قاعة التجربة');
         await tester.pump(const Duration(milliseconds: 200));
         await walk.tapKey('cost-save', wait: 5);
         walk.note(walk.visibleTexts().take(20).join(' · '));

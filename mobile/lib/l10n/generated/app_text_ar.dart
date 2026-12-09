@@ -1192,6 +1192,13 @@ class AppTextAr extends AppText {
   String get ownReceiptQuestion => 'ماذا يظهر في رأس سندك؟';
 
   @override
+  String get ownReceiptRebuiltLine => '(نسخة معادة من سجل الحجز)';
+
+  @override
+  String get ownReceiptRebuiltNote =>
+      'سند قديم: تفاصيله من الحجز كما هو الآن، وقد تختلف عمّا أرسلته وقتها.';
+
+  @override
   String get ownReceiptReceiver => 'المستلم';
 
   @override
@@ -2221,7 +2228,7 @@ class AppTextAr extends AppText {
 
   @override
   String get providersSortHowPrice =>
-      '«الأقل سعرًا»: بأقل سعر في القسم المختار، ومن لم ينشر سعرًا يأتي بعدهم.';
+      '«الأقل سعرًا»: بأقل سعر بالريال اليمني في القسم المختار، ومن لم ينشر سعرًا بالريال اليمني يأتي بعدهم.';
 
   @override
   String get providersSortHowRating =>

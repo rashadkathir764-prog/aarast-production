@@ -27,9 +27,19 @@ import { likePatternContaining } from "../../../shared-kernel/text/arabic-search
 
 type Client = Prisma.TransactionClient;
 
+/**
+ * A package shown to couples: active, and its service active too, or tied
+ * to none. A paused service takes its packages with it and brings them back
+ * when it returns (owner, 2026-12-09).
+ */
+const SHOWN_PACKAGE = {
+  isActive: true,
+  OR: [{ serviceId: null }, { service: { isActive: true } }],
+} satisfies Prisma.ProviderPackageWhereInput;
+
 /** A listed provider's active priced packages, each with its service's category (provider-list-scope.ts). */
 const LISTED_PACKAGES = {
-  where: { isActive: true, price: { not: null } },
+  where: { ...SHOWN_PACKAGE, price: { not: null } },
   select: { price: true, currency: true, service: { select: { categoryId: true } } },
 } satisfies Prisma.Provider$packagesArgs;
 
@@ -331,7 +341,7 @@ export function findActiveService(client: Client, id: string) {
 
 export function listActiveProviderPackages(client: Client, providerId: string) {
   return client.providerPackage.findMany({
-    where: { providerId, isActive: true },
+    where: { providerId, ...SHOWN_PACKAGE },
     include: { service: true },
     orderBy: { createdAt: "desc" },
   });

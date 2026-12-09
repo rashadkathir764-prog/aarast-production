@@ -96,7 +96,10 @@ class _SummaryLines extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = _rows(context);
     if (rows.isEmpty) return const SizedBox.shrink();
-    return _MoneyLines(key: const ValueKey('money-summary-lines'), children: rows);
+    return _MoneyLines(
+      key: const ValueKey('money-summary-lines'),
+      children: rows,
+    );
   }
 
   List<Widget> _rows(BuildContext context) {
@@ -114,14 +117,15 @@ class _SummaryLines extends StatelessWidget {
       for (final pledge in coverage?.pledgesCounted ?? const [])
         '${pledge.sourceName}${pledge.expectedAt == null ? '' : ' (${_dayWords(pledge.expectedAt!)})'}',
     ].join(' و');
-    final firstOtherDue = [
-      for (final line in summary.obligations)
-        if (!line.ownerMoney && !line.isLoan) line,
-    ]..sort(
-        (a, b) => (a.dueDate ?? DateTime(9999)).compareTo(
-          b.dueDate ?? DateTime(9999),
-        ),
-      );
+    final firstOtherDue =
+        [
+          for (final line in summary.obligations)
+            if (!line.ownerMoney && !line.isLoan) line,
+        ]..sort(
+          (a, b) => (a.dueDate ?? DateTime(9999)).compareTo(
+            b.dueDate ?? DateTime(9999),
+          ),
+        );
     final unplanned = funding == null
         ? 0
         : funding.loanUnplanned.fold<num>(
@@ -229,7 +233,10 @@ class _SummaryLines extends StatelessWidget {
           amount: money(coverage.shortfallIfEstimates),
           subs: [
             _sub(
-              text.moneyIfEstimatesAgreed(gender, money(coverage.estimatesLeft)),
+              text.moneyIfEstimatesAgreed(
+                gender,
+                money(coverage.estimatesLeft),
+              ),
               icon: LucideIcons.calculator,
             ),
           ],

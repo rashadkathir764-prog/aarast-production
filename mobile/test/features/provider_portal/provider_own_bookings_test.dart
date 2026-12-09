@@ -513,6 +513,39 @@ void main() {
       expect(find.textContaining('1,000,000'), findsOneWidget);
       expect(find.textContaining('2,000,000'), findsNothing);
       expect(find.textContaining('600,000'), findsOneWidget);
+      // As issued: nothing says it was rebuilt.
+      expect(find.byKey(const Key('own-receipt-rebuilt')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'D189 (4): a receipt issued before copies were kept says it reads the booking now',
+    (tester) async {
+      final api = OwnApi()..seed(day: _nextDay(10), price: 2000000);
+      final booking = ProviderOwnBooking.fromJson(api._withMoney(api.rows[0]));
+      expect(booking.payments.single.receipt, isNull);
+      await pumpWith(
+        tester,
+        api,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => ProviderReceiptScreen.open(
+              context,
+              booking: booking,
+              payment: booking.payments.single,
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      // He is told it may differ from the one he sent, not shown it as that.
+      await tester.ensureVisible(find.byKey(const Key('own-receipt-rebuilt')));
+      expect(
+        find.textContaining('وقد تختلف عمّا أرسلته وقتها'),
+        findsOneWidget,
+      );
     },
   );
 

@@ -1,5 +1,7 @@
 import { BookingStatus } from "@prisma/client";
-import { bookingDay, bookingToday } from "./booking-policy";
+import { BOOKING_OUTCOME_WINDOW_DAYS, bookingDay, bookingToday } from "./booking-policy";
+
+export { BOOKING_OUTCOME_WINDOW_DAYS };
 
 // G25 (owner-vision audit 2026-10-27): what follows a confirmed booking.
 // B-22: from the day to two days after, the provider says «تم» or «ما
@@ -11,11 +13,6 @@ import { bookingDay, bookingToday } from "./booking-policy";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * B-22: days after the day the provider may still say what happened; past
- * them a booking with no word completes by itself.
- */
-export const BOOKING_OUTCOME_WINDOW_DAYS = 2;
 
 export const BOOKING_NOT_HAPPENED_REASONS = [
   "CUSTOMER_NO_SHOW",

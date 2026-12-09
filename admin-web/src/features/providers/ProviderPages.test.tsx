@@ -145,9 +145,10 @@ describe('a03 طلبات الانضمام', () => {
   it('opens on the new ones, oldest first, with the two-day promise in coral', async () => {
     vi.mocked(getProviderApplications).mockResolvedValue(
       paged(
+        // The server's queue order: oldest waiting first.
         [
-          provider({ id: 'young', businessName: 'كوافيرة أم ريان', status: 'PENDING', createdAt: ago(5) }),
           provider({ id: 'old', businessName: 'استوديو ضوء صنعاء', status: 'PENDING', ownerName: 'علي الشامي', createdAt: ago(49) }),
+          provider({ id: 'young', businessName: 'كوافيرة أم ريان', status: 'PENDING', createdAt: ago(5) }),
         ],
         100,
       ),
@@ -173,17 +174,19 @@ describe('a03 طلبات الانضمام', () => {
     expect(screen.getByText('الأقدم أولًا · نعد المزوّد بالرد خلال يومين')).toBeVisible();
   });
 
-  // RA-AD-07: «الأقدم أول» was sorted inside one page while the server lists
-  // newest first, so past 100 the oldest sat on page 2.
-  it('puts the oldest of the whole queue first, past a hundred', async () => {
-    const newest = Array.from({ length: 100 }, (_, index) =>
-      provider({ id: `n${index}`, businessName: `جديد ${index}`, status: 'PENDING', createdAt: ago(2) }),
-    );
-    const oldest = Array.from({ length: 30 }, (_, index) =>
+  // RA-AD-07, review 2026-12-09: the server orders the whole queue, oldest
+  // waiting first, and cuts its pages; the desk shows each page as it comes
+  // and asks the next one only when it is opened (it read the newest
+  // thousand and sorted them, so the oldest past them were never shown).
+  it("shows the server's queue a page at a time, past a hundred", async () => {
+    const oldest = Array.from({ length: 100 }, (_, index) =>
       provider({ id: `o${index}`, businessName: `قديم ${index}`, status: 'PENDING', createdAt: ago(90) }),
     );
+    const newest = Array.from({ length: 30 }, (_, index) =>
+      provider({ id: `n${index}`, businessName: `جديد ${index}`, status: 'PENDING', createdAt: ago(2) }),
+    );
     vi.mocked(getProviderApplications).mockImplementation(async (params) => ({
-      items: params?.page === 1 ? newest : params?.page === 2 ? oldest : [],
+      items: params?.page === 2 ? newest : oldest,
       page: params?.page ?? 1,
       limit: 100,
       total: 130,
@@ -191,10 +194,13 @@ describe('a03 طلبات الانضمام', () => {
     }));
     renderAt('/a', '/a', <ProviderApplicationsPage getStats={getStats} />);
     await screen.findByText('قديم 0');
-    const rows = screen.getAllByRole('row').slice(1);
-    expect(rows[0]).toHaveTextContent('قديم');
-    expect(rows).toHaveLength(100);
-    expect(getProviderApplications).toHaveBeenCalledWith(
+    expect(screen.getAllByRole('row').slice(1)).toHaveLength(100);
+    expect(getProviderApplications).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'الصفحة التالية' }));
+    await screen.findByText('جديد 0');
+    expect(screen.getAllByRole('row').slice(1)).toHaveLength(30);
+    expect(getProviderApplications).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 2, limit: 100 }),
     );
   });

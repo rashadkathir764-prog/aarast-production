@@ -92,6 +92,7 @@ async function openPage(
     ]),
   );
   const requests = [];
+  const sent = [];
   const beacons = [];
   const answerTo = (reply) => {
     if (reply === "network") throw new TypeError("Failed to fetch");
@@ -111,12 +112,13 @@ async function openPage(
         return answerTo(opened());
       }
       requests.push(line);
+      if (options.body) sent.push(JSON.parse(options.body));
       return answerTo(replies.shift());
     },
   });
   vm.runInContext(script, context);
   await settle();
-  return { element: (id) => elements.get(id), requests, beacons };
+  return { element: (id) => elements.get(id), requests, sent, beacons };
 }
 
 async function settle() {
@@ -166,6 +168,30 @@ const lunch = {
 };
 
 const samra = { ...lunch, id: "event-samra", label: "السمرة", timeLabel: "بعد العشاء" };
+
+// D200 (owner, 2026-12-09): a reply from a page opened before a change is
+// kept as an answer to what that page showed, so each reply says which
+// version of the occasion the guest saw.
+test("D200: each reply sends the version of the occasion the page showed", async () => {
+  const shown = invitation([{ ...lunch, version: 3 }]);
+  shown.wedding.version = 2;
+  const page = await openPage([
+    [200, shown],
+    [200, shown],
+    [200, shown],
+  ]);
+  page.element("rsvp-yes").click();
+  await settle();
+  page.element("rsvp-events-list").find("حاضر").click();
+  await settle();
+
+  assert.equal(page.sent[0].seenVersion, 2);
+  assert.equal(page.sent[0].planEventId, undefined);
+  assert.deepEqual(
+    { planEventId: page.sent[1].planEventId, seenVersion: page.sent[1].seenVersion },
+    { planEventId: "event-lunch", seenVersion: 3 },
+  );
+});
 
 test("RA-BE-74: a reply to an event taken out of the invitation reloads it and says so", async () => {
   const page = await openPage([

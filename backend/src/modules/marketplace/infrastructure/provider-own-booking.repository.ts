@@ -108,6 +108,11 @@ export function createOwnPayment(
     receiptNo: number;
     currency: string;
     receipt: Prisma.InputJsonValue;
+    dueChanged?: boolean;
+    dueBeforeAmount?: string | null;
+    dueBeforeDate?: Date | null;
+    dueAfterAmount?: string | null;
+    dueAfterDate?: Date | null;
   },
 ) {
   return tx.providerOwnPayment.create({ data });

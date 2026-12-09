@@ -569,7 +569,7 @@ rewrite as permission to restore a removed live model.
 | `WeddingCost` | 32 | `id`, `weddingPlanId`, `budgetCategoryId`, `providerId`, `quoteOfferId`, `privateToUserId`, `bookingFellThroughAt`, `createdAt` |
 | `CostPayment` | 20 | `id`, `weddingCostId`, `paidAt`, `paymentScheduleId`, `lowersScheduleId`, `reversalOfId`, `viaOwnerSourceId`, `duplicateCheckedAt` |
 | `CostReceipt` | 11 | `id`, `weddingCostId`, `costPaymentId`, `uploadedByUserId`, `createdAt` |
-| `PaymentSchedule` | 16 | `id`, `weddingCostId`, `paidAt`, `cancelledByPaidInFullAt`, `remindAt`, `createdAt`, `updatedAt` |
+| `PaymentSchedule` | 17 | `id`, `weddingCostId`, `paidAt`, `cancelledByPaidInFullAt`, `remindAt`, `createdAt`, `updatedAt` |
 | `FundingSource` | 16 | `id`, `weddingPlanId`, `receivedAt`, `expectedAt`, `createdAt`, `updatedAt` |
 | `LoanRepayment` | 10 | `id`, `fundingSourceId`, `paidAt`, `createdAt`, `updatedAt` |
 | `WeddingTask` | 27 | `id`, `weddingPlanId`, `assigneeUserId`, `reminderAt`, `privateToUserId`, `linkedBudgetCategoryId`, `linkedCostId`, `linkedScheduleId` |
@@ -619,7 +619,7 @@ rewrite as permission to restore a removed live model.
 | `ReviewReport` | 9 | `id`, `reviewId`, `reporterUserId`, `resolvedAt`, `createdAt`, `updatedAt` |
 | `ProviderProfileChange` | 15 | `id`, `providerId`, `cityId`, `primaryCategoryId`, `decidedAt`, `decidedById`, `createdAt`, `updatedAt` |
 | `ProviderOwnBooking` | 18 | `id`, `providerId`, `cancelledAt`, `createdAt`, `updatedAt` |
-| `ProviderOwnPayment` | 12 | `id`, `bookingId`, `providerId`, `deletedAt`, `createdAt` |
+| `ProviderOwnPayment` | 17 | `id`, `bookingId`, `providerId`, `deletedAt`, `createdAt` |
 | `ProviderReceiptProfile` | 9 | `providerId`, `updatedAt` |
 | `Conversation` | 27 | `id`, `weddingPlanId`, `accountRequesterUserId`, `providerId`, `createdByUserId`, `helperUserId`, `lastActivityAt`, `closedAt` |
 | `ConversationParticipant` | 11 | `id`, `conversationId`, `userId`, `joinedAt`, `revokedAt`, `lastReadAt`, `mutedAt`, `createdAt` |

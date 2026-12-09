@@ -269,6 +269,16 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
           const SizedBox(height: AarastV3Space.x3),
           if (!canSend)
             JourneyNote(text: text.ownReceiptNoPhone, icon: LucideIcons.phone),
+          // Issued before receipts were kept as issued: what it shows is the
+          // booking now, and he is told so rather than shown it as the copy.
+          if (_copy == null) ...[
+            JourneyNote(
+              key: const Key('own-receipt-rebuilt'),
+              text: text.ownReceiptRebuiltNote,
+              icon: LucideIcons.history,
+            ),
+            const SizedBox(height: AarastV3Space.x2),
+          ],
           if (removed) ...[
             JourneyNote(
               key: const Key('own-receipt-removed'),
@@ -407,10 +417,13 @@ class _ProviderReceiptScreenState extends State<ProviderReceiptScreen> {
       formatArabicDate(widget.payment.paidOn),
     );
     final footer = receipt.footer;
+    // An old receipt read from the booking now says so to the client too,
+    // not only on his screen (review, 2026-12-09).
+    final body = _copy == null
+        ? '$message\n${aarastText.ownReceiptRebuiltLine}'
+        : message;
     final uri = chat.replace(
-      queryParameters: {
-        'text': footer == null ? message : '$message\n\n$footer',
-      },
+      queryParameters: {'text': footer == null ? body : '$body\n\n$footer'},
     );
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!opened && mounted) {

@@ -115,7 +115,16 @@ void main() {
     expect(phone.text, '777');
     expect(name.text, isEmpty);
 
-    await expectLater(walk.enterField('البريد', 'a@b.c'), throwsStateError);
+    // Awaited in place, not inside expectLater: the walk scrolls to look
+    // for the field first (2026-12-09), and a drag inside expectLater is a
+    // guarded call conflict.
+    Object? missing;
+    try {
+      await walk.enterField('البريد', 'a@b.c');
+    } on StateError catch (error) {
+      missing = error;
+    }
+    expect(missing, isA<StateError>());
     expect(name.text, isEmpty);
     expect(phone.text, '777');
   });

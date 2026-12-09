@@ -203,6 +203,37 @@ void main() {
     );
   });
 
+  testWidgets(
+    'days run newest first by when it happened, not when it was recorded',
+    (tester) async {
+      // The server pages by capture time; a change made offline is captured
+      // later than it happened. Seen in the demo: 20 Nov, 21 Sep, 10 Nov.
+      final api = _OccurredHistoryApi();
+      final provider = ContributionHistoryProvider(api);
+      addTearDown(provider.dispose);
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<SharingProvider>.value(
+              value: SharingProvider(api),
+            ),
+            ChangeNotifierProvider<ContributionHistoryProvider>.value(
+              value: provider,
+            ),
+          ],
+          child: const MaterialApp(
+            home: ContributionHistoryScreen(weddingPlanId: 'plan-days'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('20 نوفمبر'), lessThan(top('10 نوفمبر')));
+      expect(top('10 نوفمبر'), lessThan(top('21 سبتمبر')));
+    },
+  );
+
   test(
     'overlapping history pages fail visibly instead of truncating rows',
     () async {
@@ -346,6 +377,32 @@ class _PagedHistoryApi extends SharingApi {
       'historyCoverageStartsAt': '2026-08-02T09:00:00.000Z',
       'total': 3,
       'events': rows,
+    });
+  }
+}
+
+class _OccurredHistoryApi extends _PagedHistoryApi {
+  @override
+  Future<ContributionHistoryResponse> getContributionHistory(
+    String weddingPlanId, {
+    int limit = 100,
+    int offset = 0,
+    String? section,
+    String? contributorUserId,
+  }) async {
+    Map<String, dynamic> row(String id, String occurred, String captured) => {
+      ..._eventJson(id, 'مهمة $id'),
+      'occurredAt': occurred,
+      'capturedAt': captured,
+    };
+    return ContributionHistoryResponse.fromJson({
+      'historyCoverageStartsAt': '2026-09-01T09:00:00.000Z',
+      'total': 3,
+      'events': [
+        row('a', '2026-11-20T09:00:00.000Z', '2026-11-22T09:00:00.000Z'),
+        row('b', '2026-09-21T09:00:00.000Z', '2026-11-21T09:00:00.000Z'),
+        row('c', '2026-11-10T09:00:00.000Z', '2026-11-11T09:00:00.000Z'),
+      ],
     });
   }
 }

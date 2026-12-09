@@ -219,8 +219,19 @@ class _ContributionHistoryScreenState extends State<ContributionHistoryScreen> {
       for (var i = 0; i < _actors.length; i++)
         _actors[i].userId: JourneyAvatar.paletteAt(context, i),
     };
+    // The server pages by when a change was recorded; a change made offline
+    // is recorded after it happened. Each row sits under the day it
+    // happened, so the days run newest first by that, not by arrival.
+    // Rows of one moment keep the server's order (Dart's sort is unstable).
+    final arrival = Map<ContributionActivity, int>.identity()
+      ..addAll({for (var i = 0; i < rows.length; i++) rows[i]: i});
+    final ordered = [...rows]
+      ..sort((a, b) {
+        final byTime = _when(b.event).compareTo(_when(a.event));
+        return byTime != 0 ? byTime : arrival[a]!.compareTo(arrival[b]!);
+      });
     final days = <DateTime, List<ContributionActivity>>{};
-    for (final row in rows) {
+    for (final row in ordered) {
       final at = _when(row.event);
       days.putIfAbsent(DateTime(at.year, at.month, at.day), () => []).add(row);
     }

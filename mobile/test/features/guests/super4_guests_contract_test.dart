@@ -126,8 +126,8 @@ void main() {
     // Changed on purpose (critique ض2, 2026-11-17): the line says how many;
     // the card says who confirmed and who no invitation reached.
     expect(find.text('ضيفان'), findsOneWidget);
-    // One confirmed: «أكد», the verb agreeing with one (2026-11-17).
-    expect(find.text('أكد من 2'), findsOneWidget);
+    // One confirmed: «أكّد», the verb agreeing with one (2026-11-17).
+    expect(find.text('أكّد من 2'), findsOneWidget);
     // RA-MO-59: the occasion's card keeps the seats with companions.
     expect(find.text('مع المرافقين: 3 مقاعد'), findsOneWidget);
     expect(
@@ -140,7 +140,7 @@ void main() {
   });
 
   // R10: nobody confirmed yet is not a number worth saying.
-  testWidgets('the status line skips «0 أكدوا»', (tester) async {
+  testWidgets('the status line skips «0 أكّدوا»', (tester) async {
     _setPhoneView(tester, height: 900);
     final harness = await _createHarness();
     await harness.api.createGuest(
@@ -156,9 +156,9 @@ void main() {
 
     // RA-MO-219: no invitation went yet.
     expect(find.text('ضيف واحد'), findsOneWidget);
-    // The guard itself: no «0 أكد» said as a status, and the one guest is
+    // The guard itself: no «0 أكّد» said as a status, and the one guest is
     // «1 بلا دعوة» under the hero.
-    expect(find.textContaining('0 أكد'), findsNothing);
+    expect(find.textContaining('0 أكّد'), findsNothing);
     expect(
       tester
           .widget<Text>(find.byKey(const ValueKey('guests-summary-parts')))

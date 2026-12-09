@@ -123,7 +123,7 @@ class _OccasionSummaryCard extends StatelessWidget {
       // its words stay as the app counts them, wrapping in their pill.
       tagPlacement: JourneyHeroTagPlacement.beside,
       figure: '${counts.confirmed}',
-      // «1 أكد من 4», the verb agreeing with its count.
+      // «1 أكّد من 4», the verb agreeing with its count.
       title: '${words.confirmedOf(counts.confirmed)} من $invited',
       subtitle: showLabel ? label : 'كم سيحضر؟',
       onTap: onTap,
@@ -169,7 +169,7 @@ class _OccasionSummaryCard extends StatelessWidget {
           ],
           if (counts.confirmedOld > 0) ...[
             Text(
-              '${counts.confirmedOld} ${words.profile.plan('أكدوا', 'أكّدن')} '
+              '${counts.confirmedOld} ${words.profile.plan('أكّدوا', 'أكّدن')} '
               'قبل تغيّر الموعد أو المكان',
               key: const ValueKey('guests-summary-old'),
               style: JourneyType.of(JourneyType.small, color: soft),

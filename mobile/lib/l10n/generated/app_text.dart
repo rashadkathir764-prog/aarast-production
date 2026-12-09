@@ -123,10 +123,10 @@ abstract class AppText {
   /// **'المجموعة: {name}'**
   String guestRowGroup(String name);
 
-  /// D177 (G8, the approved drawing): the filter chip in the guests tab that narrows the list to who confirmed, followed by its count «(1)», and the same words in «لا أحد تحت «أكدوا الحضور»». The bride's guests are women whoever reads (D43).
+  /// D177 (G8, the approved drawing): the filter chip in the guests tab that narrows the list to who confirmed, followed by its count «(1)», and the same words in «لا أحد تحت «أكّدوا الحضور»». The bride's guests are women whoever reads (D43).
   ///
   /// In ar, this message translates to:
-  /// **'{plan, select, bride{أكدن الحضور} other{أكدوا الحضور}}'**
+  /// **'{plan, select, bride{أكّدن الحضور} other{أكّدوا الحضور}}'**
   String guestsConfirmedPresence(String plan);
 
   /// D177: the link at the top of the groups tab that opens the groups sheet (add, rename, delete a group). Addressed to the reader in their gender.
@@ -159,7 +159,7 @@ abstract class AppText {
   /// **'{plan, select, bride{العرس، غداء أو حفلة} other{العرس، غداء أو سمرة}}'**
   String guestsOccasionsDoorLine(String plan);
 
-  /// UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكدوا» under it; it read «86/124» while every other share said «من».
+  /// UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكّدوا» under it; it read «86/124» while every other share said «من».
   ///
   /// In ar, this message translates to:
   /// **'{part} من {whole}'**

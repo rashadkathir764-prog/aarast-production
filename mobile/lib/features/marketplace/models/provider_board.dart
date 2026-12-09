@@ -24,7 +24,7 @@ class ProviderBoardRow {
   final String title;
   final int stage;
 
-  /// Who and where: «قاعة سبأ · أكدوا 21 يناير», «طلبت من اثنين · ينتظر
+  /// Who and where: «قاعة سبأ · أكّدوا 21 يناير», «طلبت من اثنين · ينتظر
   /// الرد».
   final String detail;
   final String? budgetCategoryId;
@@ -246,10 +246,10 @@ ProviderBoardRow _row({
       final day = confirmed.booking!.eventDate;
       // The provider confirmed, not the reader: the line is the same for the
       // groom and the bride, in the words the booking's own screen uses
-      // («أكدوا 21 يناير»). It read «أكّدي» to the bride, an order to her.
+      // («أكّدوا 21 يناير»). It read «أكّدي» to the bride, an order to her.
       return make(
         4,
-        '${_providerName(confirmed)} · أكدوا ${formatArabicDayMonth(day)}',
+        '${_providerName(confirmed)} · أكّدوا ${formatArabicDayMonth(day)}',
       );
     }
     if (outsideParty != null) {

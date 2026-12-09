@@ -242,9 +242,9 @@ void main() {
 
     // The wedding: Yasser comes, Murad is silent, Fahd was never told.
     expect(find.byKey(const ValueKey('guests-occasions')), findsOneWidget);
-    expect(find.text('أكد من 3'), findsOneWidget);
+    expect(find.text('أكّد من 3'), findsOneWidget);
     // Changed on purpose (critique ض1, review 2026-11-23): the verb agrees
-    // with its count, «1 لم يردّ», as «اعتذر» and «أكد» already did.
+    // with its count, «1 لم يردّ», as «اعتذر» and «أكّد» already did.
     expect(_parts(tester), facts('1 لم يردّ · 1 بلا دعوة'));
     // Who was never told comes first.
     expect(find.byKey(const ValueKey('guests-send-new')), findsOneWidget);
@@ -261,7 +261,7 @@ void main() {
 
     // The lunch: only Yasser is invited, and he has not answered it.
     await _tap(tester, 'guests-occasion-lunch');
-    expect(find.text('أكدوا من 1'), findsOneWidget);
+    expect(find.text('أكّدوا من 1'), findsOneWidget);
     // The verb agrees with its count (see above).
     expect(_parts(tester), facts('1 لم يردّ'));
     expect(find.byKey(const ValueKey('guests-send-new')), findsNothing);
@@ -299,7 +299,7 @@ void main() {
     await _pump(tester, withEvents: false);
 
     expect(find.byKey(const ValueKey('guests-occasions')), findsNothing);
-    expect(find.text('أكد من 3'), findsOneWidget);
+    expect(find.text('أكّد من 3'), findsOneWidget);
     // The doors never hide.
     expect(find.byKey(const ValueKey('guests-invite-card')), findsOneWidget);
     expect(find.byKey(const ValueKey('guests-occasions-door')), findsOneWidget);
@@ -434,7 +434,7 @@ void main() {
     });
     expect(find.text('ضيوف الغداء'), findsNothing);
     // The lunch now counts both.
-    expect(find.text('أكدوا من 2'), findsOneWidget);
+    expect(find.text('أكّدوا من 2'), findsOneWidget);
     // Changed on purpose (D177, UI-02): the groups tab, «0 من 2».
     await _tap(tester, 'guests-tab-groups');
     expect(_inFamily('0 من 2'), findsOneWidget);

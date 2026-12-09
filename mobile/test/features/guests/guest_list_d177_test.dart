@@ -646,7 +646,7 @@ void main() {
       expect(
         find.descendant(
           of: _key('guest-filter-confirmed'),
-          matching: find.text('أكدن الحضور (1)'),
+          matching: find.text('أكّدن الحضور (1)'),
         ),
         findsOneWidget,
       );
@@ -668,7 +668,7 @@ void main() {
       await _pump(tester);
       final chips = {
         'all': ('الكل (5)', null),
-        'confirmed': ('أكدوا الحضور (1)', AarastV3Color.mint),
+        'confirmed': ('أكّدوا الحضور (1)', AarastV3Color.mint),
         'pending': ('لم يردّوا (2)', AarastV3Color.amber),
         'notTold': ('بلا دعوة (1)', AarastV3Color.danger),
         'declined': ('اعتذروا (1)', AarastV3Color.textMuted),

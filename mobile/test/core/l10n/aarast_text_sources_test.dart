@@ -55,7 +55,7 @@ const _dataFiles = {
 /// the code with them.
 /// 2026-12-05 (D177): the guests tab's new words went to parts/guests.arb,
 /// and the occasions door's changing line left the code. Then the rows'
-/// states (G8): «أكدوا الحضور» went to parts/guests.arb, the row's spoken
+/// states (G8): «أكّدوا الحضور» went to parts/guests.arb, the row's spoken
 /// line is joined once, and «بدون مجموعة» is one constant on the list.
 /// 2026-12-05 (NEW-963): a membership's one name moved to account.arb
 /// (`accountMemberName`, `accountMemberYou`), and the role words each entry

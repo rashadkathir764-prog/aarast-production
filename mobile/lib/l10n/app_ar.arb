@@ -52,9 +52,9 @@
       }
     }
   },
-  "guestsConfirmedPresence": "{plan, select, bride{أكدن الحضور} other{أكدوا الحضور}}",
+  "guestsConfirmedPresence": "{plan, select, bride{أكّدن الحضور} other{أكّدوا الحضور}}",
   "@guestsConfirmedPresence": {
-    "description": "D177 (G8, the approved drawing): the filter chip in the guests tab that narrows the list to who confirmed, followed by its count «(1)», and the same words in «لا أحد تحت «أكدوا الحضور»». The bride's guests are women whoever reads (D43).",
+    "description": "D177 (G8, the approved drawing): the filter chip in the guests tab that narrows the list to who confirmed, followed by its count «(1)», and the same words in «لا أحد تحت «أكّدوا الحضور»». The bride's guests are women whoever reads (D43).",
     "placeholders": {
       "plan": {
         "type": "String",
@@ -96,7 +96,7 @@
   },
   "guestsShareOf": "{part} من {whole}",
   "@guestsShareOf": {
-    "description": "UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكدوا» under it; it read «86/124» while every other share said «من».",
+    "description": "UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكّدوا» under it; it read «86/124» while every other share said «من».",
     "placeholders": {
       "part": {
         "type": "int",

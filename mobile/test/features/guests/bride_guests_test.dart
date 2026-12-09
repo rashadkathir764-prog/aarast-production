@@ -15,7 +15,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // The bride's guests (bride_profile/out e01, e04, e07): her guests are
-// women, so «الضيفات», «مدعوة», «أكدن», «لم يرددن», and her invitation is
+// women, so «الضيفات», «مدعوة», «أكّدن», «لم يرددن», and her invitation is
 // sent by a woman to her women guests (JOURNEY_PROFILE.md).
 
 Guest _guest(
@@ -100,11 +100,11 @@ void main() {
     const her = GuestWords(JourneyProfile.bride);
     const his = GuestWords(JourneyProfile.groom);
     expect(her.guests, 'الضيفات');
-    expect(her.confirmed, 'أكدن');
+    expect(her.confirmed, 'أكّدن');
     expect(her.pending, 'لم يرددن');
     expect(her.count(1), 'ضيفة واحدة');
     expect(his.guests, 'الضيوف');
-    expect(his.confirmed, 'أكدوا');
+    expect(his.confirmed, 'أكّدوا');
     expect(his.count(1), 'ضيف واحد');
     final pending = _guest('g', 'هدى', 'INVITED');
     // Changed on purpose (D177, G8): the drawing's «لم يرد بعد».
@@ -128,7 +128,7 @@ void main() {
     expect(invitationHostPhrase('  ', bride: true), isNull);
   });
 
-  testWidgets('e01: her list is «الضيفات» with «مدعوة · أكدن · لم يرددن»', (
+  testWidgets('e01: her list is «الضيفات» with «مدعوة · أكّدن · لم يرددن»', (
     tester,
   ) async {
     await _pumpList(tester, JourneyProfile.bride);
@@ -138,8 +138,8 @@ void main() {
     // Changed on purpose (critique ض2, 2026-11-17): the line says how many;
     // who confirmed is the card's under it.
     expect(find.text('ضيفتان'), findsOneWidget);
-    // One confirmed: «أكدت», the verb agreeing with one (2026-11-17).
-    expect(find.text('أكدت من 2'), findsOneWidget);
+    // One confirmed: «أكّدت», the verb agreeing with one (2026-11-17).
+    expect(find.text('أكّدت من 2'), findsOneWidget);
     expect(find.text('الضيوف'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -261,7 +261,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the groom keeps «الضيوف» and «أكدوا»', (tester) async {
+  testWidgets('the groom keeps «الضيوف» and «أكّدوا»', (tester) async {
     await _pumpList(tester, JourneyProfile.groom);
 
     expect(find.text('الضيوف'), findsOneWidget);

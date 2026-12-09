@@ -617,7 +617,7 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
   // «كل الضيوف» door is gone.
   await walk.step('e01_guests_all', 'كل ${p.guestsTab}', () async {
     walk.expectSee('الكل (124)');
-    walk.expectSee(p.say('أكدوا الحضور (86)', 'أكدن الحضور (86)'));
+    walk.expectSee(p.say('أكّدوا الحضور (86)', 'أكّدن الحضور (86)'));
     walk.expectSee(p.say('اعتذروا (18)', 'اعتذرن (18)'));
   });
 
@@ -706,8 +706,8 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
       );
     }
     if (p.bride) {
-      // The provider confirmed: «أكدوا», never «أكّدي» said to her.
-      walk.expectSee('صالة الياسمين · أكدوا', why: 'البيانات: الصالة محجوزة');
+      // The provider confirmed: «أكّدوا», never «أكّدي» said to her.
+      walk.expectSee('صالة الياسمين · أكّدوا', why: 'البيانات: الصالة محجوزة');
       walk.expectNotSee('أكّدي', why: 'المزوّد هو الذي أكّد، لا العروسة');
       walk.expectNotSee('اطلب الحجز', why: 'كلام مذكّر للعروسة');
       walk.expectNotSee('اخترت ضيافة', why: 'البيانات: الضيافة محجوزة لها');

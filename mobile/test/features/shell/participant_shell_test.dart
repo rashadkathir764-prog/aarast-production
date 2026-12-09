@@ -491,7 +491,7 @@ void main() {
       // Changed on purpose (Rashad 2026-11-18): the header counts the
       // guests; the owner's guests hero says who confirmed, once.
       expect(find.text('3 ضيوف'), findsOneWidget);
-      expect(find.text('أكد من 3'), findsOneWidget);
+      expect(find.text('أكّد من 3'), findsOneWidget);
       expect(find.text(facts('1 لم يؤكد بعد · 1 اعتذر')), findsOneWidget);
       expect(find.text('عبدالله الحمدي'), findsOneWidget);
       expect(find.text('أكّد'), findsOneWidget);

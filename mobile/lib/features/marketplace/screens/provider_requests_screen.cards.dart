@@ -394,7 +394,7 @@ class _ChosenCard extends StatelessWidget {
       'CONFIRMED' when change != null && change.isDeclined =>
         'لا يناسبهم ${formatArabicDayMonth(change.toDate)}${change.declineReason == null ? '' : ': ${change.declineReason}'} · الحجز باقٍ في ${formatArabicDayMonth(booking!.eventDate)}',
       'CONFIRMED' =>
-        'أكدوا ${formatArabicDayMonth(booking!.eventDate)} · نذكّركم قبله بأسبوع وبيوم',
+        'أكّدوا ${formatArabicDayMonth(booking!.eventDate)} · نذكّركم قبله بأسبوع وبيوم',
       _ when booking?.isUnansweredPast == true =>
         'مرّ يوم الحجز ولم يردّوا، فانتهى الطلب',
       'REQUESTED' =>

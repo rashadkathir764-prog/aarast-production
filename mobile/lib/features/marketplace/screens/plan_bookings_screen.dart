@@ -194,7 +194,6 @@ int _byState(QuoteRequest a, QuoteRequest b) {
 String _serviceName(QuoteRequest quote) =>
     quote.service?.category?.nameAr ?? quote.service?.title ?? '';
 
-
 class _BookingCard extends StatelessWidget {
   const _BookingCard({
     required this.quote,
@@ -355,7 +354,7 @@ class _BookingCard extends StatelessWidget {
     );
   }
 
-  /// «أكدوا 15 أكتوبر · نذكّركم قبل بأسبوع وبيوم», with only the reminders
+  /// «أكّدوا 15 أكتوبر · نذكّركم قبل بأسبوع وبيوم», with only the reminders
   /// still ahead (the server sends them seven days and one day before).
   String _confirmedLine(MarketplaceBooking booking) {
     final day = booking.eventDate;
@@ -370,8 +369,8 @@ class _BookingCard extends StatelessWidget {
         ? 'نذكّركم قبله بيوم'
         : null;
     final confirmed = booking.confirmedAt == null
-        ? 'أكدوا'
-        : 'أكدوا ${formatArabicDayMonth(booking.confirmedAt!.toLocal())}';
+        ? 'أكّدوا'
+        : 'أكّدوا ${formatArabicDayMonth(booking.confirmedAt!.toLocal())}';
     return factsLine([confirmed, ?reminder]);
   }
 

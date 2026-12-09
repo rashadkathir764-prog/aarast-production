@@ -19,7 +19,7 @@ String guestSideLabel(String side) {
 
 /// The guest words of the open plan, each in one place: the groom's guests
 /// are men and the bride's are women (JOURNEY_PROFILE.md: «ضيوف، مدعو،
-/// أكدوا» become «ضيفات، مدعوة، أكدن»).
+/// أكّدوا» become «ضيفات، مدعوة، أكّدن»).
 class GuestWords {
   const GuestWords(this.profile);
 
@@ -48,8 +48,8 @@ class GuestWords {
   /// «مدعو» / «مدعوة» after a count.
   String get invited => _say('مدعو', 'مدعوة');
 
-  /// «أكدوا» / «أكدن».
-  String get confirmed => _say('أكدوا', 'أكدن');
+  /// «أكّدوا» / «أكّدن».
+  String get confirmed => _say('أكّدوا', 'أكّدن');
 
   /// «لم يردّوا» / «لم يرددن».
   String get pending => _say('لم يردّوا', 'لم يرددن');
@@ -71,8 +71,9 @@ class GuestWords {
   String get noneAdded => profile.say('لم تضف أحدًا بعد', 'لم تضيفي أحدًا بعد');
 
   /// Critique ض1: the word after a count agrees with it. One guest
-  /// «أكد», more «أكدوا» (the plan's side for her guests).
-  String confirmedOf(int count) => count == 1 ? _say('أكد', 'أكدت') : confirmed;
+  /// «أكّد», more «أكّدوا» (the plan's side for her guests).
+  String confirmedOf(int count) =>
+      count == 1 ? _say('أكّد', 'أكّدت') : confirmed;
 
   /// «اعتذر» for one, «اعتذروا» for more (critique ض1).
   String declinedOf(int count) =>

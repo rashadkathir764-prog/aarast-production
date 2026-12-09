@@ -28,7 +28,7 @@ void main() {
     expect(api.summaryCalls, ['plan-1']);
     expect(find.text('كم سيحضر؟'), findsOneWidget);
     expect(find.text('من ردود ضيوفك'), findsOneWidget);
-    expect(find.text('62 أكدوا من 124'), findsOneWidget);
+    expect(find.text('62 أكّدوا من 124'), findsOneWidget);
     expect(find.text('62 لم يردّوا بعد'), findsOneWidget);
     expect(
       find.text('الأرقام هنا من ردود ضيوفك فقط. لا نخمّن عدد الحضور من عندنا.'),
@@ -50,7 +50,7 @@ void main() {
     )..guests = [_guest('g1', 'INVITED', invitation: 'SENT')];
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
-    expect(find.text('80 أكدوا من 124'), findsOneWidget);
+    expect(find.text('80 أكّدوا من 124'), findsOneWidget);
     expect(find.text(facts('30 لم يردّوا بعد · 14 اعتذروا')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('guest-attendance-no-guess')),
@@ -169,9 +169,9 @@ void main() {
       find.byKey(const ValueKey('guest-attendance-event-event-lunch')),
       findsOneWidget,
     );
-    expect(find.text('1 أكدوا من 3'), findsOneWidget);
+    expect(find.text('1 أكّدوا من 3'), findsOneWidget);
     // Changed on purpose (critique ض1, 2026-11-18): one guest «اعتذر»,
-    // as one «أكد»; «1 اعتذروا» did not agree with its count.
+    // as one «أكّد»; «1 اعتذروا» did not agree with its count.
     expect(find.text(facts('1 بلا دعوة · 1 اعتذر')), findsOneWidget);
   });
 
@@ -191,7 +191,7 @@ void main() {
     final api = _FakeGuestsApi(_summary(confirmed: 2, pending: 8));
     await _pump(tester, api, '/wedding-plans/local-guest-1/guests/attendance');
 
-    expect(find.text('2 أكدوا من 10'), findsOneWidget);
+    expect(find.text('2 أكّدوا من 10'), findsOneWidget);
     expect(find.text('ذكّر من لم يردّوا'), findsNothing);
   });
 
@@ -200,11 +200,11 @@ void main() {
       ..fails = true;
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
-    expect(find.text('62 أكدوا من 124'), findsNothing);
+    expect(find.text('62 أكّدوا من 124'), findsNothing);
     api.fails = false;
     await tester.tap(find.text('أعد المحاولة'));
     await tester.pumpAndSettle();
-    expect(find.text('62 أكدوا من 124'), findsOneWidget);
+    expect(find.text('62 أكّدوا من 124'), findsOneWidget);
   });
 
   // RA-MO-220: offline the summary is the server's last copy, older than a
@@ -218,7 +218,7 @@ void main() {
       ..servesCopy = true;
     await _pump(tester, api, '/wedding-plans/plan-1/guests/attendance');
 
-    expect(find.text('2 أكدوا من 2'), findsOneWidget);
+    expect(find.text('2 أكّدوا من 2'), findsOneWidget);
     expect(find.text('مع المرافقين: شخصان'), findsOneWidget);
   });
 
@@ -231,7 +231,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(GuestAttendanceScreen), findsOneWidget);
-    expect(find.text('1 أكدوا من 2'), findsOneWidget);
+    expect(find.text('1 أكّدوا من 2'), findsOneWidget);
   });
 }
 

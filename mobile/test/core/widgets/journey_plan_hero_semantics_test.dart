@@ -20,9 +20,9 @@ void main() {
               profile: JourneyProfile.groom,
               child: JourneyPlanHero(
                 figure: '5',
-                title: 'أكدوا من 9',
+                title: 'أكّدوا من 9',
                 subtitle: '4 ما ردّوا',
-                semanticLabel: '5 أكدوا من 9، 4 ما ردّوا',
+                semanticLabel: '5 أكّدوا من 9، 4 ما ردّوا',
                 onTap: () => opened++,
                 tag: JourneyHeroTag(
                   key: const ValueKey('send-tag'),
@@ -37,9 +37,9 @@ void main() {
     );
 
     // Read once: its words are not a second node.
-    expect(find.bySemanticsLabel('5 أكدوا من 9، 4 ما ردّوا'), findsOneWidget);
+    expect(find.bySemanticsLabel('5 أكّدوا من 9، 4 ما ردّوا'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^5\$')), findsNothing);
-    expect(find.bySemanticsLabel('أكدوا من 9'), findsNothing);
+    expect(find.bySemanticsLabel('أكّدوا من 9'), findsNothing);
 
     // The tag is its own button, and its tap is its own.
     expect(
@@ -55,7 +55,7 @@ void main() {
     expect(sent, 1);
     expect(opened, 0);
 
-    tester.semantics.tap(find.semantics.byLabel('5 أكدوا من 9، 4 ما ردّوا'));
+    tester.semantics.tap(find.semantics.byLabel('5 أكّدوا من 9، 4 ما ردّوا'));
     await tester.pump();
     expect(opened, 1);
     semantics.dispose();

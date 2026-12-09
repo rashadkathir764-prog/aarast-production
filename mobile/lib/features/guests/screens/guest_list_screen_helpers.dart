@@ -208,7 +208,7 @@ class _GroupRow extends StatelessWidget {
     final words = GuestWords.of(context);
     return Semantics(
       button: true,
-      label: '$name، ${words.profile.plan('أكد', 'أكّدت')} $yes من $all',
+      label: '$name، ${words.profile.plan('أكّد', 'أكّدت')} $yes من $all',
       onTap: onTap,
       excludeSemantics: true,
       child: AarastPressable(

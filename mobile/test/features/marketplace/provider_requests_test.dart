@@ -276,7 +276,7 @@ void main() {
       );
       final photo = rows.firstWhere((row) => row.key == 'photo');
       expect(photo.stage, 4);
-      expect(photo.detail, startsWith('ضوء صنعاء · أكدوا '));
+      expect(photo.detail, startsWith('ضوء صنعاء · أكّدوا '));
       // The provider confirmed, not the reader: the bride reads the same
       // line. It read «أكّدي» to her, an order, and `startsWith('… أكّد')`
       // passed on it.

@@ -618,7 +618,7 @@ void main() {
     },
   );
 
-  // A guest marked «أكد» on the phone reaches the account as a reply, the
+  // A guest marked «أكّد» on the phone reaches the account as a reply, the
   // column the guest list and the home read, not only as the old `status`.
   test('the import carries each guest\'s reply and invitation', () async {
     final service = await buildService();

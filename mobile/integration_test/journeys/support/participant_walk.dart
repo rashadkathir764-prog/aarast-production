@@ -176,7 +176,7 @@ Future<void> runParticipantWalk(
       // This tab fetches the guest summary only when it is opened.
       await walk.waitFor(find.textContaining('124 ضيف'), seconds: 12);
       walk.expectSee('124 ضيف', why: 'عدد ضيوف الخطة كلها (D80)');
-      walk.expectSee('أكدوا من 124');
+      walk.expectSee('أكّدوا من 124');
       walk.expectSee('أرقام البقية عند العريس', why: 'يقال له لمن الأرقام');
       walk.expectNotSee(' 4 مقعد', why: 'العدد 3–10 جمعه «مقاعد»');
       if (find.byKey(const ValueKey('guests-add')).evaluate().isEmpty) {
@@ -206,7 +206,7 @@ Future<void> runParticipantWalk(
       // D52: the plan's guests by name and reply, never their phones.
       walk.expectNotSee('ليست عندك صلاحية');
       walk.expectSee('124 ضيف', why: 'عدد الضيوف كله');
-      walk.expectSee('أكدوا من 124');
+      walk.expectSee('أكّدوا من 124');
       walk.expectSee('كل الضيوف');
       walk.expectSee('أرقام الجوالات والإضافة والتعديل عند العريس');
       for (final phone in _guestPhones) {

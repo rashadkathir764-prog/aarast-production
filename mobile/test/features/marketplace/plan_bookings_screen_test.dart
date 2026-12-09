@@ -158,7 +158,7 @@ void main() {
     expect(find.text('الحجوزات'), findsOneWidget);
     expect(find.text('محجوز'), findsOneWidget);
     expect(
-      find.text(facts('أكدوا 15 أكتوبر · نذكّركم قبله بأسبوع وبيوم')),
+      find.text(facts('أكّدوا 15 أكتوبر · نذكّركم قبله بأسبوع وبيوم')),
       findsOneWidget,
     );
     expect(find.text('ينتظر تأكيدهم'), findsOneWidget);

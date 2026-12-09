@@ -246,8 +246,8 @@ String _heroTitle(WidgetTester tester, Finder hero) => tester
 
 void main() {
   for (final (profile, title, parts) in [
-    (JourneyProfile.groom, 'أكد من 7', '3 لم يردّوا · 1 اعتذر · 2 بلا دعوة'),
-    (JourneyProfile.bride, 'أكدت من 7', '3 لم يرددن · 1 اعتذرت · 2 بلا دعوة'),
+    (JourneyProfile.groom, 'أكّد من 7', '3 لم يردّوا · 1 اعتذر · 2 بلا دعوة'),
+    (JourneyProfile.bride, 'أكّدت من 7', '3 لم يرددن · 1 اعتذرت · 2 بلا دعوة'),
   ]) {
     testWidgets(
       'NEW-969: the owner and a participant read the same guests in the same '

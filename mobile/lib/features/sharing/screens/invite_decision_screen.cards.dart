@@ -17,8 +17,9 @@ class _InviteRights extends StatelessWidget {
         : invite.canViewMoney
         ? 'المال: مشاهدة فقط'
         : null;
-    // A bride's guests are «الضيفات» (B5).
-    final guests = context.say('الضيوف', 'الضيفات');
+    // A bride's guests are «الضيفات» (B5, D43), by the plan's side: a man
+    // invited to her plan read «الضيوف» (NEW-995).
+    final guests = JourneyProfile.fromPersona(invite.planPersona).guestsSection;
     final rows = <(IconData, String, bool)>[
       (LucideIcons.calendarDays, 'موعد العرس', true),
       invite.canManageTasks

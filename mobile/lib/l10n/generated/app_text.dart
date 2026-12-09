@@ -117,6 +117,18 @@ abstract class AppText {
   /// **'{gender, select, female{لم تسجّلي شيئًا بعد} other{لم تسجّل شيئًا بعد}}'**
   String accountRecordedNothing(String gender);
 
+  /// D80, said to the plan's owner on the participants screen and when one is added (features/sharing/widgets/participant_access_editor.dart): what every participant reads, where they edit, and what stays the owner's. NEW-995: the bride's guests are women (D43); it read «الضيوف … أضافهم» to her.
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan, select, bride{كل مشارك يرى أسماء الضيفات والمهام والحجوزات، ويعدّل فقط في القسم الذي {gender, select, female{تفتحينه} other{تفتحه}} له. أرقام جوالات الضيفات لك ولمن أضافهن، ومصادر مالك وسُلفك تبقى لك.} other{كل مشارك يرى أسماء الضيوف والمهام والحجوزات، ويعدّل فقط في القسم الذي {gender, select, female{تفتحينه} other{تفتحه}} له. أرقام جوالات الضيوف لك ولمن أضافهم، ومصادر مالك وسُلفك تبقى لك.}}'**
+  String sharingReadingNote(String plan, String gender);
+
+  /// A participant's role beside their name in the owner's list of participants and on their page (features/sharing/models/participant_access.dart, participantRoleLabel). NEW-996: said in the participant's own gender, which the owner set when adding them (Q-67): «نورة · مساعدة», «الوالدة · مشاهدة»; they read «مساعد» and «مشاهد».
+  ///
+  /// In ar, this message translates to:
+  /// **'{role, select, HELPER{{gender, select, female{مساعدة} other{مساعد}}} FAMILY{أهل} VIEWER{{gender, select, female{مشاهدة} other{مشاهد}}} OWNER{{gender, select, female{صاحبة الخطة} other{صاحب الخطة}}} GROOM{شريك} BRIDE{شريكة} MANAGER{{gender, select, female{مديرة} other{مدير}}} CONTRIBUTOR{{gender, select, female{مساهمة} other{مساهم}}} other{{gender, select, female{مشاركة} other{مشارك}}}}'**
+  String sharingRoleName(String role, String gender);
+
   /// D177: the line under a guest's name in the guests list (features/guests/widgets/guest_row.dart), the guest's group, followed by the number. A guest in no group reads «بدون مجموعة» instead.
   ///
   /// In ar, this message translates to:

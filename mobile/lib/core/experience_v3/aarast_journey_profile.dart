@@ -89,6 +89,10 @@ class JourneyProfile {
   /// «ضيوف», his «القاعة») or the bride's.
   String plan(String groom, String bride) => isBride ? bride : groom;
 
+  /// NEW-995: the guests' section by the plan's side, as its tab names it:
+  /// «الضيوف», «الضيفات» (D43). Every list of a plan's sections reads it.
+  String get guestsSection => plan('الضيوف', 'الضيفات');
+
   /// What the plan's owner did with the money, said to this reader (D59):
   /// to the owner in their own form («دفعت», «دفعتِ»), to anyone else with
   /// the owner named («العريس دفع», «العروسة دفعت»), never as if the reader

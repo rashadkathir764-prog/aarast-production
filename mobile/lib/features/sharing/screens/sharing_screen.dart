@@ -683,8 +683,15 @@ class _MemberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = member.user?.name;
-    final role = participantRoleLabel(member.role);
-    final rights = participantSummary(member.toPermissions());
+    final role = participantRoleLabel(
+      member.role,
+      feminine: member.speaksFeminine,
+    );
+    final rights = participantSummary(
+      member.toPermissions(),
+      plan: context.journeyProfile,
+      feminine: member.speaksFeminine,
+    );
     // «يشوف بس · يشوف بس» (a16): the rights line says nothing new when it
     // repeats the role word.
     final summary = rights == role ? null : rights;
@@ -1025,7 +1032,7 @@ class _PresetCard extends StatelessWidget {
       key: ValueKey('sharing-preset-${preset.role}'),
       onTap: onTap,
       semanticLabel:
-          '${context.say('أضف', 'أضيفي')} ${preset.label}، ${preset.description}',
+          '${context.say('أضف', 'أضيفي')} ${preset.label}، ${preset.describe(context.journeyProfile)}',
       borderRadius: BorderRadius.circular(AarastV3Radius.card),
       child: JourneyBox(
         radius: 18,
@@ -1046,7 +1053,7 @@ class _PresetCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    preset.description,
+                    preset.describe(context.journeyProfile),
                     style: JourneyType.of(
                       JourneyType.small,
                       color: AarastV3Color.textMuted,

@@ -122,8 +122,8 @@ class _EditSharedMemberScreenState extends State<EditSharedMemberScreen> {
       subtitle: member == null
           ? null
           : hasName && phone != null
-          ? '${participantRoleLabel(member.role)} · $phone'
-          : participantRoleLabel(member.role),
+          ? '${participantRoleLabel(member.role, feminine: member.speaksFeminine)} · $phone'
+          : participantRoleLabel(member.role, feminine: member.speaksFeminine),
       onBack: _backAsked,
     );
     if (!_isCheckingAccess &&

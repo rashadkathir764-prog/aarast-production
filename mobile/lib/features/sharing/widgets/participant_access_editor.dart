@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
+import '../../../core/l10n/aarast_text.dart';
 import '../models/participant_access.dart';
 import '../models/plan_role_permissions.dart';
 import '../models/shared_member.dart' show ParticipantGender;
 
 /// D80, said to the plan's owner: what every participant reads, where they
 /// edit, and what stays the owner's.
-String participantReadingNote(BuildContext context) =>
-    'كل مشارك يرى أسماء الضيوف والمهام والحجوزات، ويعدّل فقط في القسم الذي '
-    '${context.say('تفتحه', 'تفتحينه')} له. أرقام جوالات الضيوف لك ولمن '
-    'أضافهم، ومصادر مالك وسُلفك تبقى لك.';
+/// NEW-995: in the bride's plan its guests are women (D43).
+String participantReadingNote(BuildContext context) => context.text
+    .sharingReadingNote(context.planWord('groom', 'bride'), context.gender);
 
 /// g06's ready roles and per-section levels, shared by adding a participant
 /// and editing one. Tasks, guests and providers are «يشوف / يعدّل»: every

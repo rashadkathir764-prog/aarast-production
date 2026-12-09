@@ -1,3 +1,6 @@
+import '../../../core/experience_v3/aarast_journey_profile.dart'
+    show JourneyProfile;
+import '../../../core/l10n/aarast_text.dart';
 import '../../../core/phone/phone_number_utils.dart';
 import 'plan_role_permissions.dart';
 
@@ -5,15 +8,22 @@ import 'plan_role_permissions.dart';
 /// «العروسة» and «كاتب الرفد» are not offered: the partner role sees money
 /// and the rafd book is not built.
 enum ParticipantPreset {
-  helper('HELPER', 'مساعد', 'المهام والضيوف والمزوّدون'),
-  family('FAMILY', 'أهل', 'المهام والضيوف، ويرى المال إن سمحت'),
-  viewer('VIEWER', 'مشاهد', 'يرى الخطة، ولا يعدّل شيئًا');
+  helper('HELPER', 'مساعد'),
+  family('FAMILY', 'أهل'),
+  viewer('VIEWER', 'مشاهد');
 
-  const ParticipantPreset(this.role, this.label, this.description);
+  const ParticipantPreset(this.role, this.label);
 
   final String role;
   final String label;
-  final String description;
+
+  /// What the role opens, with the guests' section named by the plan's side
+  /// (NEW-995: the bride read «المهام والضيوف»).
+  String describe(JourneyProfile plan) => switch (this) {
+    helper => 'المهام و${plan.guestsSection} والمزوّدون',
+    family => 'المهام و${plan.guestsSection}، ويرى المال إن سمحت',
+    viewer => 'يرى الخطة، ولا يعدّل شيئًا',
+  };
 
   /// The flags the server gives this role by default.
   PlanRolePermissions get permissions => PlanRolePermissions.forRole(role);
@@ -61,10 +71,14 @@ extension ParticipantLevels on PlanRolePermissions {
 /// (g01): «المهام والضيوف · بدون المال». Critique ش1: said without a verb,
 /// so it reads right under «أم العريس» as under «أخو العريس» (it was «يساعد…
 /// يشوف المال» for everyone).
-String participantSummary(PlanRolePermissions permissions) {
+String participantSummary(
+  PlanRolePermissions permissions, {
+  JourneyProfile plan = JourneyProfile.groom,
+  bool feminine = false,
+}) {
   final sections = [
     if (permissions.canManageTasks) 'المهام',
-    if (permissions.canManageGuests) 'الضيوف',
+    if (permissions.canManageGuests) plan.guestsSection,
     if (permissions.canManageProviders) 'المزوّدون',
   ];
   final money = switch (permissions.moneyLevel) {
@@ -77,7 +91,7 @@ String participantSummary(PlanRolePermissions permissions) {
     // One name per role: the viewer is «يشوف بس» everywhere («متابعة بس»
     // stood beside it).
     return permissions.moneyLevel == MoneyLevel.none
-        ? ParticipantPreset.viewer.label
+        ? participantRoleLabel('VIEWER', feminine: feminine)
         : money;
   }
   return '${sections.join(' و')} · $money';
@@ -98,19 +112,9 @@ String participantRoleDuty(String? role) => switch (role) {
 };
 
 /// The role word beside a participant's name.
-String participantRoleLabel(String role) {
-  final preset = ParticipantPreset.ofRole(role);
-  if (preset != null) return preset.label;
-  return switch (role) {
-    'OWNER' => 'صاحب الخطة',
-    'GROOM' => 'شريك',
-    // «العروسة · شريك» said a woman in the masculine.
-    'BRIDE' => 'شريكة',
-    'MANAGER' => 'مدير',
-    'CONTRIBUTOR' => 'مساهم',
-    _ => 'مشارك',
-  };
-}
+String participantRoleLabel(String role, {bool feminine = false}) =>
+    // NEW-996: in the participant's own gender (Q-67): «نورة · مساعدة».
+    aarastText.sharingRoleName(role, readerGender(feminine: feminine));
 
 /// «لأمينة», «للوالد»: «ل» joined to a name, the article's alif dropped
 /// («لـالوالد» is not written).

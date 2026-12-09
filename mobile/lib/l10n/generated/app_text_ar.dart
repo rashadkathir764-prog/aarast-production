@@ -101,6 +101,65 @@ class AppTextAr extends AppText {
   }
 
   @override
+  String sharingReadingNote(String plan, String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'تفتحينه',
+      'other': 'تفتحه',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'تفتحينه',
+      'other': 'تفتحه',
+    });
+    String _temp2 = intl.Intl.selectLogic(plan, {
+      'bride':
+          'كل مشارك يرى أسماء الضيفات والمهام والحجوزات، ويعدّل فقط في القسم الذي $_temp0 له. أرقام جوالات الضيفات لك ولمن أضافهن، ومصادر مالك وسُلفك تبقى لك.',
+      'other':
+          'كل مشارك يرى أسماء الضيوف والمهام والحجوزات، ويعدّل فقط في القسم الذي $_temp1 له. أرقام جوالات الضيوف لك ولمن أضافهم، ومصادر مالك وسُلفك تبقى لك.',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String sharingRoleName(String role, String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'female': 'مساعدة',
+      'other': 'مساعد',
+    });
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'female': 'مشاهدة',
+      'other': 'مشاهد',
+    });
+    String _temp2 = intl.Intl.selectLogic(gender, {
+      'female': 'صاحبة الخطة',
+      'other': 'صاحب الخطة',
+    });
+    String _temp3 = intl.Intl.selectLogic(gender, {
+      'female': 'مديرة',
+      'other': 'مدير',
+    });
+    String _temp4 = intl.Intl.selectLogic(gender, {
+      'female': 'مساهمة',
+      'other': 'مساهم',
+    });
+    String _temp5 = intl.Intl.selectLogic(gender, {
+      'female': 'مشاركة',
+      'other': 'مشارك',
+    });
+    String _temp6 = intl.Intl.selectLogic(role, {
+      'HELPER': '$_temp0',
+      'FAMILY': 'أهل',
+      'VIEWER': '$_temp1',
+      'OWNER': '$_temp2',
+      'GROOM': 'شريك',
+      'BRIDE': 'شريكة',
+      'MANAGER': '$_temp3',
+      'CONTRIBUTOR': '$_temp4',
+      'other': '$_temp5',
+    });
+    return '$_temp6';
+  }
+
+  @override
   String guestRowGroup(String name) {
     return 'المجموعة: $name';
   }

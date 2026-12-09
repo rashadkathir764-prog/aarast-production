@@ -288,16 +288,25 @@ class _ParticipantAccountSectionsState
 /// said again here (RA-MO-131).
 String _helpedLine(AccountContext path, JourneyProfile reader) {
   if (!path.isAvailable) return 'العرس تم';
-  final sections = _openSections(path.permissions);
+  final sections = _openSections(
+    path.permissions,
+    JourneyProfile.fromPersona(
+      path.persona == AccountContextPersona.bride ? 'BRIDE' : 'GROOM',
+    ),
+  );
   // One name for the viewer: «يشوف بس», said to him («تتابع» was a second).
   return sections.isEmpty
       ? reader.say('ترى الخطة فقط', 'ترين الخطة فقط')
       : sections.join(' و');
 }
 
-List<String> _openSections(AccountContextPermissions permissions) => [
+List<String> _openSections(
+  AccountContextPermissions permissions,
+  JourneyProfile plan,
+) => [
   if (permissions.canManageTasks) 'المهام',
-  if (permissions.canManageGuests) 'الضيوف',
+  // NEW-995: by the plan's side, as its tab names it.
+  if (permissions.canManageGuests) plan.guestsSection,
   if (permissions.canManageProviders) 'المزوّدون',
   if (permissions.canViewMoney) 'المال',
 ];

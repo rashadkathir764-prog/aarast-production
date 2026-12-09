@@ -33,11 +33,12 @@ class ContributionHistoryScreen extends StatefulWidget {
       _ContributionHistoryScreenState();
 }
 
-const _filters = <(String label, String? section)>[
+/// NEW-995: the guests' chip is named by the plan's side, as its tab.
+List<(String label, String? section)> _filters(JourneyProfile plan) => [
   ('الكل', null),
   ('المال', 'MONEY'),
   ('المهام', 'TASKS'),
-  ('الضيوف', 'GUESTS'),
+  (plan.guestsSection, 'GUESTS'),
 ];
 
 class _ContributionHistoryScreenState extends State<ContributionHistoryScreen> {
@@ -146,7 +147,9 @@ class _ContributionHistoryScreenState extends State<ContributionHistoryScreen> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  for (final (label, section) in _filters)
+                  for (final (label, section) in _filters(
+                    context.journeyProfile,
+                  ))
                     if (section != 'MONEY' || _seesMoney) ...[
                       JourneyChip(
                         key: ValueKey('history-filter-${section ?? 'ALL'}'),

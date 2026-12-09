@@ -23,5 +23,33 @@
   "accountEditPhoto": "تعديل صورة الحساب",
   "@accountEditPhoto": {
     "description": "Accessible label and tooltip of the account photo edit button in More."
+  },
+  "sharingReadingNote": "{plan, select, bride{كل مشارك يرى أسماء الضيفات والمهام والحجوزات، ويعدّل فقط في القسم الذي {gender, select, female{تفتحينه} other{تفتحه}} له. أرقام جوالات الضيفات لك ولمن أضافهن، ومصادر مالك وسُلفك تبقى لك.} other{كل مشارك يرى أسماء الضيوف والمهام والحجوزات، ويعدّل فقط في القسم الذي {gender, select, female{تفتحينه} other{تفتحه}} له. أرقام جوالات الضيوف لك ولمن أضافهم، ومصادر مالك وسُلفك تبقى لك.}}",
+  "@sharingReadingNote": {
+    "description": "D80, said to the plan's owner on the participants screen and when one is added (features/sharing/widgets/participant_access_editor.dart): what every participant reads, where they edit, and what stays the owner's. NEW-995: the bride's guests are women (D43); it read «الضيوف … أضافهم» to her.",
+    "placeholders": {
+      "plan": {
+        "type": "String",
+        "description": "Whose plan: bride or groom."
+      },
+      "gender": {
+        "type": "String",
+        "description": "female for a woman reader, else male."
+      }
+    }
+  },
+  "sharingRoleName": "{role, select, HELPER{{gender, select, female{مساعدة} other{مساعد}}} FAMILY{أهل} VIEWER{{gender, select, female{مشاهدة} other{مشاهد}}} OWNER{{gender, select, female{صاحبة الخطة} other{صاحب الخطة}}} GROOM{شريك} BRIDE{شريكة} MANAGER{{gender, select, female{مديرة} other{مدير}}} CONTRIBUTOR{{gender, select, female{مساهمة} other{مساهم}}} other{{gender, select, female{مشاركة} other{مشارك}}}}",
+  "@sharingRoleName": {
+    "description": "A participant's role beside their name in the owner's list of participants and on their page (features/sharing/models/participant_access.dart, participantRoleLabel). NEW-996: said in the participant's own gender, which the owner set when adding them (Q-67): «نورة · مساعدة», «الوالدة · مشاهدة»; they read «مساعد» and «مشاهد».",
+    "placeholders": {
+      "role": {
+        "type": "String",
+        "description": "The server's role: HELPER, FAMILY, VIEWER, OWNER, GROOM, BRIDE, MANAGER, CONTRIBUTOR."
+      },
+      "gender": {
+        "type": "String",
+        "description": "female for a woman participant, else male."
+      }
+    }
   }
 }

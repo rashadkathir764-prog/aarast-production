@@ -73,21 +73,21 @@ Feature code uses `AarastV3Color` roles or `context.accent`, never a hex value.
 | `canvas` | `#FDFCF8` | Screen background, the very light ivory (D180) |
 | `paper` | `#FFFFFF` | Cards |
 | `paperQuiet` | `#FEFDFA` | Quiet fills |
-| `ink` / `text` | `#2D1A1E` / `#352D30` | Main text |
-| `textMuted` | `#6F6467` | Secondary text |
+| `ink` / `text` | `#241116` | Main text (17.5:1 on the canvas, D187) |
+| `textMuted` | `#645458` | Secondary text (6.9:1, D187) |
 | `textFaint` | `#766A6D` | Hints only (4.5:1 on the canvas, D124) |
-| `line` / `lineStrong` | `#EAE3DC` / `#D6CCC3` | Dividers and fills |
+| `line` / `lineStrong` | `#E3DAD3` / `#D6CCC3` | Card edges, dividers and fills (D187) |
 | `fieldEdge` | `#8E8279` | The edge of a field only (3:1 on paper and canvas, RA-MO-367) |
 | `primary` | `#800020` | The identity (burgundy, D180), main actions |
-| `primaryDark` | `#5A0015` | The countdown card's deep end |
-| `primarySoft` | `#F2E2E1` | Soft fills |
+| `primaryDark` | `#590016` | The countdown card's deep end (D187) |
+| `primarySoft` | `#FBE8EF` | The light burgundy behind an icon, soft fills (D187) |
 | `brandAccentStrong` | `#9A5F0E` | Saffron as text: attention and waiting |
 | `brandAccentSoft` | `#FCEFD8` | Saffron fill |
 | `saffron` | `#F2A93B` | Decoration only, never text on paper |
 | `cobalt` | `#2F6E9E` | Money and event categories only, never a tab |
 | `lilac` | `#6A4FA3` | Tentative states such as promised money, never a tab |
 | `mint` | `#25774F` | Done, good |
-| `danger` | `#B8432A` | Overdue, short, destructive |
+| `danger` / `dangerSoft` | `#B8432A` / `#FCE9E4` | Overdue, short, destructive (4.6:1 on its fill, D187) |
 | `rose` | `#B4536A` | The bride's identity |
 
 One colour per plan (D68): every tab and its actions take the plan's colour,

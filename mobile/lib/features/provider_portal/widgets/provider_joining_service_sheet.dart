@@ -6,8 +6,7 @@ import '../../../core/l10n/aarast_text.dart';
 import '../../../core/utils/currency_label.dart';
 import '../data/provider_text_limits.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
-import '../../finance/finance_api.dart'
-    show MoneyInputFormatter, formatMoneyInputValue;
+import '../../../core/forms/money_input_formatter.dart';
 
 /// What the provider wrote for the service he joins with.
 typedef ProviderJoiningServiceInput = ({

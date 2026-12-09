@@ -5,8 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
 import '../../../core/forms/latin_digits_formatter.dart';
-import '../../finance/finance_api.dart'
-    show MoneyInputFormatter, formatMoneyInputValue;
+import '../../../core/forms/money_input_formatter.dart';
 import '../../../core/l10n/aarast_text.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/arabic_date_formatter.dart';

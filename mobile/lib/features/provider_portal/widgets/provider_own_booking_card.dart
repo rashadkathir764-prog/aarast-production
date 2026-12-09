@@ -4,8 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/experience_v3/aarast_v3.dart';
-import '../../finance/finance_api.dart'
-    show MoneyInputFormatter, formatMoneyInputValue;
+import '../../../core/forms/money_input_formatter.dart';
 import '../../../core/l10n/aarast_text.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/phone/phone_links.dart';

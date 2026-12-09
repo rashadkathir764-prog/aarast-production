@@ -42,12 +42,14 @@ write_aarast_backend_media_policy "$AARAST_MEDIA_BUCKET" "$POLICY_FILE"
 mc alias set root http://media:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"
 mc mb --ignore-existing "root/$AARAST_MEDIA_BUCKET"
 
-# Reset anonymous access before applying the exact four public prefixes.
+# Reset anonymous access before applying the exact five public prefixes.
 mc anonymous set none "root/$AARAST_MEDIA_BUCKET"
 mc anonymous set download "root/$AARAST_MEDIA_BUCKET/user-avatar"
 mc anonymous set download "root/$AARAST_MEDIA_BUCKET/provider-logo"
 mc anonymous set download "root/$AARAST_MEDIA_BUCKET/provider-cover"
 mc anonymous set download "root/$AARAST_MEDIA_BUCKET/service-image"
+# D62: work photos are public like service images; listed only after review.
+mc anonymous set download "root/$AARAST_MEDIA_BUCKET/provider-portfolio"
 mc anonymous set none "root/$AARAST_MEDIA_BUCKET/chat-image"
 
 if mc admin user svcacct info \

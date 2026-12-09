@@ -55,7 +55,7 @@ One-time setup on rk-server (by Rashad or the person he trusts; the agent cannot
 
 ## Media
 
-Chat images stay private and open only through short signed links. Anonymous reads are limited to the public prefixes: `user-avatar/`, `provider-logo/`, `provider-cover/` and `service-image/`. The guest invitation card photo (`guest-invitation-card/`) is private too: the guest reads it through `GET /api/v1/public/rsvp/:token/card-photo`, a redirect to a short signed link, and the plan's members through the card's `photoReadUrl`.
+Chat images stay private and open only through short signed links. Anonymous reads are limited to the public prefixes: `user-avatar/`, `provider-logo/`, `provider-cover/`, `service-image/` and `provider-portfolio/` (D62: a work photo is listed only after review). The guest invitation card photo (`guest-invitation-card/`) is private too: the guest reads it through `GET /api/v1/public/rsvp/:token/card-photo`, a redirect to a short signed link, and the plan's members through the card's `photoReadUrl`.
 
 ## Guest RSVP
 

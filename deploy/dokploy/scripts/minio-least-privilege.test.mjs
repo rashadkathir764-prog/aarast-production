@@ -108,6 +108,13 @@ test('initializer is idempotent and keeps chat media private', () => {
   assert.match(initScript, /provider-logo/);
   assert.match(initScript, /provider-cover/);
   assert.match(initScript, /service-image/);
+  // D62: a work photo is public like a service image; the admin reviews it
+  // by its address before it is listed. Left closed, every photo in the
+  // review queue read «لم تظهر الصورة» on production (2026-12-10).
+  assert.match(
+    initScript,
+    /mc anonymous set download "root\/\$AARAST_MEDIA_BUCKET\/provider-portfolio"/,
+  );
   assert.match(initScript, /mc anonymous set none[^]*chat-image/);
 });
 

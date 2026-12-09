@@ -254,7 +254,12 @@ class _QuestionState extends State<_Question> {
       child: Padding(
         padding: AarastV3Density.chipInsets,
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          // Closed, the question sits on its icon's middle, as every list
+          // row does; it stood at the top with an empty line under it.
+          // Open, the answer runs down from the top.
+          crossAxisAlignment: _open
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
             JourneyIconTile(
               icon: LucideIcons.helpCircle,
@@ -290,7 +295,7 @@ class _QuestionState extends State<_Question> {
             ),
             const SizedBox(width: AarastV3Space.x2),
             Padding(
-              padding: const EdgeInsets.only(top: AarastV3Space.x2),
+              padding: EdgeInsets.only(top: _open ? AarastV3Space.x2 : 0),
               child: Icon(
                 _open ? LucideIcons.chevronDown : LucideIcons.chevronLeft,
                 size: AarastV3Icon.md,

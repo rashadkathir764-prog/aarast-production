@@ -3,6 +3,7 @@ import 'package:aarast_mobile/core/theme/app_theme.dart';
 import 'package:aarast_mobile/features/account_contexts/account_contexts_api.dart';
 import 'package:aarast_mobile/features/support/screens/support_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -90,6 +91,17 @@ void main() {
     expect(find.byKey(const Key('support-privacy-link')), findsOneWidget);
     expect(find.byKey(const Key('support-terms-link')), findsOneWidget);
     expect(find.textContaining('قناة الدعم ستظهر هنا'), findsNothing);
+    // A closed question sits on its icon's middle; it stood at the top
+    // with an empty line under it (walk 2026-12-09).
+    final question = find.text('هل يحوّل أعرست المال؟');
+    final icon = find.descendant(
+      of: find.ancestor(of: question, matching: find.byType(Row)).first,
+      matching: find.byIcon(LucideIcons.helpCircle),
+    );
+    expect(
+      (tester.getCenter(question).dy - tester.getCenter(icon).dy).abs(),
+      lessThan(1),
+    );
 
     final semantics = tester.ensureSemantics();
     try {

@@ -506,7 +506,9 @@ class _CostFormScreenState extends State<CostFormScreen> {
                 ),
                 // An expense is paid the day it is recorded: no plan.
                 if (!_editing && !_expense) ...[
-                  const SizedBox(height: AarastV3Space.x2),
+                  // «كيف ستدفع؟» is a section like «مع من؟»: the same gap
+                  // above it, not one that leaves it on the field.
+                  const SizedBox(height: AarastV3Space.x4),
                   _PlanSection(
                     plan: _plan,
                     onPlan: (plan) => _mutateDraft(() {

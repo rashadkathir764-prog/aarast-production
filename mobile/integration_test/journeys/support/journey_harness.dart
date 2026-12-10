@@ -527,17 +527,30 @@ class JourneyWalk {
     await settle(seconds: 0.8);
   }
 
+  /// Brings [value] into the built list (a lazy list builds only what is near
+  /// the screen), as a person scrolls to read it.
+  Future<void> reveal(String value) async {
+    final finder = text(value);
+    if (finder.evaluate().isEmpty) await _scrollUntilVisible(finder);
+  }
+
   /// Looks up the page first (a header scrolled away), then down.
   Future<void> _scrollUntilVisible(Finder finder) async {
     for (final dy in [450.0, -350.0]) {
       for (var i = 0; i < 7 && finder.evaluate().isEmpty; i++) {
-        final scrollables = find.byType(Scrollable).hitTestable();
+        // A vertical list: the first scrollable was often a row of chips or
+        // tabs, which a vertical drag does not move (walks at 320).
+        final scrollables = find
+            .byWidgetPredicate(
+              (widget) =>
+                  widget is Scrollable &&
+                  axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
+            )
+            .hitTestable();
         if (scrollables.evaluate().isEmpty) return;
-        await tester.drag(
-          scrollables.first,
-          Offset(0, dy),
-          warnIfMissed: false,
-        );
+        // The last one is the open sheet's own list; dragging the page's
+        // list from a sheet's edge pulled the sheet down and closed it.
+        await tester.drag(scrollables.last, Offset(0, dy), warnIfMissed: false);
         await settle(seconds: 0.4);
       }
     }
@@ -571,6 +584,9 @@ class JourneyWalk {
       ),
       matching: find.byType(EditableText),
     );
+    // A field under the screen's edge (a long form at 320) is scrolled to,
+    // as a person scrolls to it.
+    if (field.evaluate().isEmpty) await _scrollUntilVisible(field);
     // A field that is not on the screen is a failed step. It was typed into
     // the first field that was, and the step passed on the wrong input.
     if (field.evaluate().isEmpty) {
@@ -578,6 +594,8 @@ class JourneyWalk {
       return;
     }
     final target = field.first;
+    await tester.ensureVisible(target);
+    await tester.pump(const Duration(milliseconds: 150));
     await tester.tap(target, warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 150));
     await tester.enterText(target, value);

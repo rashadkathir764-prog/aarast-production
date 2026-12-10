@@ -30,6 +30,13 @@ String taskWhenLabel(WeddingTask task, {DateTime? now}) {
 
 /// d01: one task: the circle that finishes it, the title, when and who,
 /// its steps, and the responsible person's letter.
+/// «أنجزتها» in the reader's gender: the row's button and the list's swipe.
+String taskDoneWord(BuildContext context) => context.say('أنجزتها', 'أنجزتِها');
+
+/// «أجّلها» in the reader's gender: the row's button and the list's swipe.
+String taskPostponeWord(BuildContext context) =>
+    context.say('أجّلها', 'أجّليها');
+
 class TaskRow extends StatelessWidget {
   const TaskRow({
     required this.task,
@@ -177,14 +184,14 @@ class TaskRow extends StatelessWidget {
                             if (onToggle != null)
                               JourneyChip(
                                 key: ValueKey('task-finish-${task.id}'),
-                                label: context.say('أنجزتها', 'أنجزتِها'),
+                                label: taskDoneWord(context),
                                 icon: LucideIcons.check,
                                 selected: false,
                                 onTap: busy ? null : onToggle,
                               ),
                             JourneyChip(
                               key: ValueKey('task-postpone-${task.id}'),
-                              label: context.say('أجّلها', 'أجّليها'),
+                              label: taskPostponeWord(context),
                               icon: LucideIcons.calendarClock,
                               selected: false,
                               onTap: busy ? null : onPostpone,

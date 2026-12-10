@@ -14,6 +14,14 @@ import '../providers/provider_dashboard_provider.dart';
 /// A fixed dimension of this layout, not a spacing step (D74).
 const _calendarDayHeight = AarastV3Size.calendarDay;
 
+/// The legend's small day: the same fill and outline as the cells, so a
+/// glance matches a day to its word.
+const _legendSwatch = 16.0;
+
+/// How a past day is drawn: still its state, dimmed, so last month's
+/// bookings read as bookings and not as free days.
+const _pastOpacity = 0.55;
+
 /// What one day holds in the provider's calendar (p28), at day level: he
 /// takes his daily number of weddings (B-20, one by default) and closes
 /// whole days (F11); no team and no period.
@@ -204,6 +212,17 @@ String? providerHijriMonthsLabel(DateTime month) {
       'و${last.monthName}\u00A0${last.year}';
 }
 
+/// The outline of a day's state: each state is drawn by its own colour, not
+/// by a pale fill alone, which read as one colour on the ivory (owner,
+/// 2026-12-09). A free day takes the card's hairline; a closed day none.
+Color? providerDayOutline(ProviderDayState state) => switch (state) {
+  ProviderDayState.booked => AarastV3Color.danger,
+  ProviderDayState.room => AarastV3Color.mint,
+  ProviderDayState.waiting => AarastV3Color.brandAccentStrong,
+  ProviderDayState.closed => null,
+  ProviderDayState.free => AarastV3Color.line,
+};
+
 /// The colours of a day's state (prototype p28: coral full, saffron
 /// waiting, grey closed, white free).
 (Color, Color) providerDayColors(ProviderDayState state) => switch (state) {
@@ -213,7 +232,7 @@ String? providerHijriMonthsLabel(DateTime month) {
     AarastV3Color.brandAccentStrong,
     AarastV3Color.brandAccentSoft,
   ),
-  ProviderDayState.closed => (AarastV3Color.textFaint, AarastV3Color.line),
+  ProviderDayState.closed => (AarastV3Color.textMuted, AarastV3Color.line),
   ProviderDayState.free => (AarastV3Color.ink, AarastV3Color.paper),
 };
 
@@ -328,12 +347,18 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = day.state;
     var (fg, bg) = providerDayColors(state);
+    Color? outline = providerDayOutline(state);
     var word = providerDayWord(state, left: day.placesLeft);
+    // A past day keeps its state's colour (a booking stays a booking) and is
+    // dimmed whole; a past free day is no card at all, only its number.
+    final faded = past && !selected;
     if (selected) {
       (fg, bg) = (AarastV3Color.onPrimary, AarastV3Color.primary);
+      outline = null;
       word = 'تغلقه';
-    } else if (past) {
-      fg = AarastV3Color.textFaint;
+    } else if (past && state == ProviderDayState.free) {
+      (fg, bg) = (AarastV3Color.textFaint, Colors.transparent);
+      outline = null;
     }
     final number = day.day.day;
     final label = [
@@ -351,7 +376,14 @@ class _DayCell extends StatelessWidget {
                 color: AarastV3Color.primary,
                 width: AarastV3Size.lineStrong,
               )
-            : null,
+            : outline == null
+            ? null
+            : Border.all(
+                color: outline,
+                width: state == ProviderDayState.free
+                    ? AarastV3Size.line
+                    : AarastV3Size.lineStrong,
+              ),
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -390,13 +422,14 @@ class _DayCell extends StatelessWidget {
         semanticLabel: label,
         selected: selected,
         borderRadius: BorderRadius.circular(AarastV3Radius.control),
-        child: cell,
+        child: faded ? Opacity(opacity: _pastOpacity, child: cell) : cell,
       ),
     );
   }
 }
 
-/// The calendar's legend: a 10-point dot and its word per state shown.
+/// The calendar's legend: a small day in the state's fill and outline, and
+/// its word, per state shown.
 class ProviderCalendarLegend extends StatelessWidget {
   const ProviderCalendarLegend({this.capacity = 1, super.key});
 
@@ -420,11 +453,18 @@ class ProviderCalendarLegend extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: AarastV3Size.dot,
-                height: AarastV3Size.dot,
+                width: _legendSwatch,
+                height: _legendSwatch,
                 decoration: BoxDecoration(
-                  color: providerDayColors(state).$1,
-                  shape: BoxShape.circle,
+                  color: providerDayColors(state).$2,
+                  borderRadius: BorderRadius.circular(AarastV3Radius.xs),
+                  border: Border.all(
+                    // A closed day has no outline: its swatch keeps the
+                    // card's hairline, as the cell reads on the page.
+                    color:
+                        providerDayOutline(state) ?? AarastV3Color.lineStrong,
+                    width: AarastV3Size.lineStrong,
+                  ),
                 ),
               ),
               const SizedBox(width: AarastV3Space.x1),

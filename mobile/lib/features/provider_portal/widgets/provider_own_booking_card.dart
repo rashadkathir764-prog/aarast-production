@@ -374,29 +374,34 @@ class _MoneyColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A figure scales down to its column; the margin keeps three figures
+    // from touching at 320 («ر.ي100,000»).
     return Expanded(
-      child: Column(
-        children: [
-          Text(
-            label,
-            style: JourneyType.of(
-              JourneyType.small,
-              color: AarastV3Color.textMuted,
-            ),
-          ),
-          const SizedBox(height: AarastV3Space.half),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              ownMoney(amount, currency),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AarastV3Space.x1),
+        child: Column(
+          children: [
+            Text(
+              label,
               style: JourneyType.of(
-                JourneyType.lead,
-                weight: JourneyType.bold,
-                color: color ?? AarastV3Color.ink,
+                JourneyType.small,
+                color: AarastV3Color.textMuted,
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: AarastV3Space.half),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                ownMoney(amount, currency),
+                style: JourneyType.of(
+                  JourneyType.lead,
+                  weight: JourneyType.bold,
+                  color: color ?? AarastV3Color.ink,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -409,17 +409,19 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
     String selfLetter,
   ) {
     // RA-MO-367: built lazily; D202: each task on its own card.
+    // The swipe slides the whole card, so its colour shows behind the card
+    // in the card's shape, not inside it.
     return SliverList.builder(
       itemCount: tasks.length,
-      itemBuilder: (context, index) => JourneyListCard(
-        first: index == 0,
+      itemBuilder: (context, index) => Padding(
+        padding: EdgeInsets.only(top: index == 0 ? 0 : AarastV3Space.x2),
         child: _swipeable(provider, tasks[index], person, selfLetter),
       ),
     );
   }
 
-  /// Open tasks finish with a swipe; the row stays until the provider moves
-  /// it to «خلصت».
+  /// Open tasks finish or move with a swipe; the row stays until the
+  /// provider moves it to «خلصت» or to its new day.
   Widget _swipeable(
     TaskTimelineProvider provider,
     WeddingTask task,
@@ -445,37 +447,28 @@ class _TaskTimelineScreenState extends State<TaskTimelineScreen> {
           ? () => _postpone(provider, task)
           : null,
     );
-    if (!open) return row;
-    return Dismissible(
-      key: ValueKey('task-swipe-${task.id}'),
-      direction: DismissDirection.startToEnd,
-      confirmDismiss: (_) async {
+    final card = JourneyListCard(first: true, child: row);
+    if (!open) return card;
+    // Owner 2026-12-09: a task is finished or moved with a swipe; both stay
+    // in the row (the circle, «أجّلها» on a late one) and in its page.
+    return AarastV3SwipeActions(
+      itemKey: ValueKey('task-swipe-${task.id}'),
+      radius: AarastV3Radius.card,
+      primaryLabel: taskDoneWord(context),
+      primaryIcon: LucideIcons.check,
+      onPrimary: () async {
         // The circle waits while a save runs; the swipe waits with it.
-        if (provider.isSubmitting) return false;
-        unawaited(_finish(provider, task));
-        return false;
+        if (provider.isSubmitting) return;
+        await _finish(provider, task);
       },
-      background: Container(
-        color: AarastV3Color.mint,
-        alignment: AlignmentDirectional.centerStart,
-        padding: const EdgeInsetsDirectional.only(start: AarastV3Space.x5),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(LucideIcons.check, color: AarastV3Color.onPrimary),
-            const SizedBox(width: AarastV3Space.x2),
-            Text(
-              'أنجزتها',
-              style: JourneyType.of(
-                JourneyType.lead,
-                weight: JourneyType.bold,
-                color: AarastV3Color.onPrimary,
-              ),
-            ),
-          ],
-        ),
-      ),
-      child: row,
+      secondaryLabel: taskPostponeWord(context),
+      secondaryIcon: LucideIcons.calendarClock,
+      secondaryColor: AarastV3Color.brandAccentStrong,
+      onSecondary: () async {
+        if (provider.isSubmitting) return;
+        await _postpone(provider, task);
+      },
+      child: card,
     );
   }
 

@@ -209,7 +209,7 @@ class AppTextAr extends AppText {
   }
 
   @override
-  String get guestsInviteCardLine => 'تعديل التصميم والنص';
+  String get guestsInviteCardLine => 'التصميم والنص';
 
   @override
   String get guestsInviteCardReady => 'جاهزة';
@@ -220,16 +220,42 @@ class AppTextAr extends AppText {
   @override
   String guestsOccasionsDoorLine(String plan) {
     String _temp0 = intl.Intl.selectLogic(plan, {
-      'bride': 'العرس، غداء أو حفلة',
-      'other': 'العرس، غداء أو سمرة',
+      'bride': 'العرس والحفلة',
+      'other': 'العرس والسمرة',
     });
     return '$_temp0';
   }
 
   @override
+  String get guestsReplySaveFailed => 'لم نتمكن من حفظ الرد';
+
+  @override
+  String get guestsReplyUndoFailed => 'لم نتمكن من إرجاع الرد كما كان';
+
+  @override
   String guestsShareOf(int part, int whole) {
     return '$part من $whole';
   }
+
+  @override
+  String guestsSwipeReply(String plan, String answer) {
+    String _temp0 = intl.Intl.selectLogic(answer, {
+      'CONFIRMED': 'أكّدت',
+      'other': 'اعتذرت',
+    });
+    String _temp1 = intl.Intl.selectLogic(answer, {
+      'CONFIRMED': 'أكّد',
+      'other': 'اعتذر',
+    });
+    String _temp2 = intl.Intl.selectLogic(plan, {
+      'bride': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String get guestsSwipeUndo => 'تراجع';
 
   @override
   String guestsTabGroups(int count) {

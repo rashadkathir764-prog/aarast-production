@@ -610,12 +610,15 @@ Future<void> runOwnerWalk(WidgetTester tester, OwnerPersona p) async {
     walk.expectSee('124');
     walk.expectSee('86');
     walk.expectSee(p.say('20 لم يردّوا', '20 لم يرددن'));
+    // A row under the edge at 320 is not built until it is scrolled to.
+    await walk.reveal(p.guestFamily);
     walk.expectSee(p.guestFamily);
   });
 
   // D177: «الأشخاص» is the tab's own list, with a chip per answer; the
   // «كل الضيوف» door is gone.
   await walk.step('e01_guests_all', 'كل ${p.guestsTab}', () async {
+    await walk.reveal('الكل (124)');
     walk.expectSee('الكل (124)');
     walk.expectSee(p.say('أكّدوا الحضور (86)', 'أكّدن الحضور (86)'));
     walk.expectSee(p.say('اعتذروا (18)', 'اعتذرن (18)'));

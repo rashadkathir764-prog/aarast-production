@@ -305,7 +305,7 @@ void main() {
     expect(find.byKey(const ValueKey('guests-occasions-door')), findsOneWidget);
     // Changed on purpose (D177): the occasions' line is fixed, «العرس، غداء
     // أو سمرة», with the plan's own word.
-    expect(find.text('العرس، غداء أو سمرة'), findsOneWidget);
+    expect(find.text('العرس والسمرة'), findsOneWidget);
   });
 
   // RA-MO-324 (D55): the plan's own words, and the reader's own form. In her
@@ -314,10 +314,10 @@ void main() {
     await _pump(tester, withEvents: false, profile: JourneyProfile.bride);
 
     // Changed on purpose (D177): the two cards' lines are fixed; hers keeps
-    // her plan's word, and the card's line («تعديل التصميم والنص») names no
+    // her plan's word, and the card's line («التصميم والنص») names no
     // one, so it has no form to get wrong.
-    expect(find.text('العرس، غداء أو حفلة'), findsOneWidget);
-    expect(find.text('تعديل التصميم والنص'), findsOneWidget);
+    expect(find.text('العرس والحفلة'), findsOneWidget);
+    expect(find.text('التصميم والنص'), findsOneWidget);
     expect(find.textContaining('سمرة'), findsNothing);
   });
 
@@ -326,7 +326,7 @@ void main() {
 
     // Changed on purpose (D177): the occasions' line is fixed, whatever
     // the plan holds («العرس ومناسبة أخرى، …» before).
-    expect(find.text('العرس، غداء أو سمرة'), findsOneWidget);
+    expect(find.text('العرس والسمرة'), findsOneWidget);
     await _tap(tester, 'guests-invite-card');
     expect(
       find.text('card /wedding-plans/plan-1/guests/invite'),

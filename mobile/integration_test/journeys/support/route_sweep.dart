@@ -111,24 +111,24 @@ Future<void> runRouteSweep(
   await walk.signIn(phone, pickContext: plan);
 
   for (final route in _routes) {
-        await walk.step(route, 'يفتح $route', () async {
-          final location = _fill(route, ids);
-          GoRouter.of(find.byType(Navigator).evaluate().first).go(location);
-          await walk.settle(seconds: 3);
+    await walk.step(route, 'يفتح $route', () async {
+      final location = _fill(route, ids);
+      GoRouter.of(find.byType(Navigator).evaluate().first).go(location);
+      await walk.settle(seconds: 3);
 
-          final errorPage = find.byWidgetPredicate(
-            (widget) => widget.runtimeType.toString() == 'RouterErrorScreen',
-          );
-          if (errorPage.evaluate().isNotEmpty) walk.fail('صفحة الخطأ');
-          if (find.byType(ErrorWidget).evaluate().isNotEmpty) {
-            walk.fail('خطأ بناء في الشاشة');
-          }
-          final readable = walk.visibleTexts();
-          if (readable.isEmpty) walk.fail('شاشة بلا أي نص');
-          if (readable.length < 3) {
-            walk.note('نص قليل: ${readable.join(' · ')}');
-          }
-        });
+      final errorPage = find.byWidgetPredicate(
+        (widget) => widget.runtimeType.toString() == 'RouterErrorScreen',
+      );
+      if (errorPage.evaluate().isNotEmpty) walk.fail('صفحة الخطأ');
+      if (find.byType(ErrorWidget).evaluate().isNotEmpty) {
+        walk.fail('خطأ بناء في الشاشة');
+      }
+      final readable = walk.visibleTexts();
+      if (readable.isEmpty) walk.fail('شاشة بلا أي نص');
+      if (readable.length < 3) {
+        walk.note('نص قليل: ${readable.join(' · ')}');
+      }
+    });
   }
   await walk.finish();
 }

@@ -197,6 +197,7 @@ Future<void> runStudioWalk(WidgetTester tester) async {
   // the form asks the day the deposit came.
   await walk.step('p35_by_period', 'يعمل بفترتين في اليوم', () async {
     await walk.tab('ملفي');
+    await walk.reveal('اليوم كله فترة واحدة');
     walk.expectSee('تعمل بفترتين في اليوم');
     walk.expectSee('اليوم كله فترة واحدة');
     if (!await walk.tapKey('provider-me-by-period-switch', wait: 3)) return;

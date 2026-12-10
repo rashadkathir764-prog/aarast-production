@@ -1,5 +1,5 @@
-import 'package:aarast_mobile/core/experience_v3/aarast_v3.dart';
 import 'package:aarast_mobile/core/theme/app_theme.dart';
+import 'package:aarast_mobile/core/widgets/aarast_pressable.dart';
 import 'package:aarast_mobile/features/provider_portal/providers/provider_dashboard_provider.dart';
 import 'package:aarast_mobile/features/provider_portal/screens/provider_portal_tabs.dart';
 import 'package:aarast_mobile/features/provider_portal/screens/provider_services_screen.dart';
@@ -165,10 +165,43 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _api());
-      final previous = tester.widget<JourneyRoundButton>(
+      final previous = tester.widget<AarastPressable>(
         find.byKey(const Key('provider-calendar-previous')),
       );
-      expect(previous.onPressed, isNotNull);
+      expect(previous.onTap, isNotNull);
+    });
+
+    testWidgets('owner 2026-12-09: a swipe turns the month, the bar names it', (
+      tester,
+    ) async {
+      await _pump(tester, _api());
+      final bar = find.byKey(const Key('provider-calendar-month'));
+      expect(
+        find.descendant(
+          of: bar,
+          matching: find.text(facts(providerMonthLabel(_today))),
+        ),
+        findsOne,
+      );
+      // In Arabic the next month lies to the left: a finger drawn right.
+      await tester.fling(_cell(15), const Offset(300, 0), 1200);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: bar,
+          matching: find.text(facts(providerMonthLabel(_next))),
+        ),
+        findsOne,
+      );
+      await tester.fling(_cell(15), const Offset(-300, 0), 1200);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: bar,
+          matching: find.text(facts(providerMonthLabel(_today))),
+        ),
+        findsOne,
+      );
     });
 
     testWidgets('«أقفل أيام» closes the days picked, together', (tester) async {

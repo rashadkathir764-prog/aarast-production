@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'aarast_journey.dart' show JourneyType;
 import 'aarast_journey_profile.dart';
 import 'aarast_v3_foundations.dart';
 
@@ -356,8 +360,13 @@ class AarastV3SwipeActions extends StatelessWidget {
     this.onSecondary,
     this.primaryColor = AarastV3Color.mint,
     this.secondaryColor = AarastV3Color.primary,
+    this.radius = AarastV3Radius.surface,
     super.key,
   });
+
+  /// The corners of the card it slides, so the colour behind takes its
+  /// shape.
+  final double radius;
 
   final Key itemKey;
   final Widget child;
@@ -372,40 +381,51 @@ class AarastV3SwipeActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AarastV3Radius.surface),
-      child: Dismissible(
-        key: itemKey,
-        direction: onSecondary == null
-            ? DismissDirection.startToEnd
-            : DismissDirection.horizontal,
-        dismissThresholds: const <DismissDirection, double>{
-          DismissDirection.startToEnd: .32,
-          DismissDirection.endToStart: .32,
-        },
-        confirmDismiss: (direction) async {
-          if (direction == DismissDirection.startToEnd) {
-            await onPrimary();
-          } else {
-            await onSecondary?.call();
-          }
-          return false;
-        },
-        background: _AarastV3SwipeCue(
-          alignment: AlignmentDirectional.centerStart,
-          label: primaryLabel,
-          icon: primaryIcon,
-          color: primaryColor,
+    final secondary = onSecondary;
+    // The swipe's actions are the row's for a screen reader too.
+    return Semantics(
+      customSemanticsActions: {
+        CustomSemanticsAction(label: primaryLabel): () =>
+            unawaited(onPrimary()),
+        if (secondary != null)
+          CustomSemanticsAction(label: secondaryLabel ?? ''): () =>
+              unawaited(secondary()),
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: Dismissible(
+          key: itemKey,
+          direction: onSecondary == null
+              ? DismissDirection.startToEnd
+              : DismissDirection.horizontal,
+          dismissThresholds: const <DismissDirection, double>{
+            DismissDirection.startToEnd: .32,
+            DismissDirection.endToStart: .32,
+          },
+          confirmDismiss: (direction) async {
+            if (direction == DismissDirection.startToEnd) {
+              await onPrimary();
+            } else {
+              await onSecondary?.call();
+            }
+            return false;
+          },
+          background: _AarastV3SwipeCue(
+            alignment: AlignmentDirectional.centerStart,
+            label: primaryLabel,
+            icon: primaryIcon,
+            color: primaryColor,
+          ),
+          secondaryBackground: onSecondary == null
+              ? null
+              : _AarastV3SwipeCue(
+                  alignment: AlignmentDirectional.centerEnd,
+                  label: secondaryLabel ?? '',
+                  icon: secondaryIcon ?? LucideIcons.pencil,
+                  color: secondaryColor,
+                ),
+          child: child,
         ),
-        secondaryBackground: onSecondary == null
-            ? null
-            : _AarastV3SwipeCue(
-                alignment: AlignmentDirectional.centerEnd,
-                label: secondaryLabel ?? '',
-                icon: secondaryIcon ?? LucideIcons.pencil,
-                color: secondaryColor,
-              ),
-        child: child,
       ),
     );
   }
@@ -435,13 +455,14 @@ class _AarastV3SwipeCue extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: AarastV3Icon.md, color: Colors.white),
+              Icon(icon, size: AarastV3Icon.md, color: AarastV3Color.onPrimary),
               const SizedBox(width: AarastV3Space.x2),
               Text(
                 label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
+                style: JourneyType.of(
+                  JourneyType.body,
+                  weight: JourneyType.bold,
+                  color: AarastV3Color.onPrimary,
                 ),
               ),
             ],

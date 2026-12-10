@@ -33,6 +33,7 @@ import '../utils/guest_list_index.dart';
 import '../utils/guest_plan_events.dart';
 import '../widgets/guest_form_sheet.dart';
 import '../widgets/guest_groups_sheet.dart';
+import '../widgets/guest_reply_swipe.dart';
 import '../widgets/guest_row.dart';
 import '../widgets/guest_search_field.dart';
 import '../widgets/occasion_invitees_sheet.dart';
@@ -764,8 +765,8 @@ class _GuestListScreenState extends State<GuestListScreen> {
   /// One guest row on its own card (D202).
   Widget _guestRowAt(GuestsProvider provider, _ListPart part, int index) {
     final guest = part.rows[index];
-    return JourneyListCard(
-      first: index == 0,
+    final card = JourneyListCard(
+      first: true,
       child: GuestRow(
         guest: guest,
         groupLabel: guestGroupLine(guest, provider.groups),
@@ -774,6 +775,18 @@ class _GuestListScreenState extends State<GuestListScreen> {
         onOpen: () => context.push(
           AppRouter.guestDetails(widget.weddingPlanId, guest.id),
         ),
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.only(top: index == 0 ? 0 : AarastV3Space.x2),
+      child: GuestReplySwipe(
+        guest: guest,
+        onSaved: () => publishGuestPlanPulse(
+          context,
+          weddingPlanId: widget.weddingPlanId,
+          summary: provider.summary,
+        ),
+        child: card,
       ),
     );
   }

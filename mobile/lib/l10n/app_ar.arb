@@ -114,7 +114,7 @@
       }
     }
   },
-  "guestsInviteCardLine": "تعديل التصميم والنص",
+  "guestsInviteCardLine": "التصميم والنص",
   "@guestsInviteCardLine": {
     "description": "D177: under «بطاقة الدعوة» on its small card in the guests tab; the card opens the invitation's design and text. Neutral form."
   },
@@ -126,7 +126,7 @@
   "@guestsInvitesNeedInternet": {
     "description": "NEW-956: the guests tab's offline card when the shell's status line is up (it already says what is kept on the phone). Neutral form."
   },
-  "guestsOccasionsDoorLine": "{plan, select, bride{العرس، غداء أو حفلة} other{العرس، غداء أو سمرة}}",
+  "guestsOccasionsDoorLine": "{plan, select, bride{العرس والحفلة} other{العرس والسمرة}}",
   "@guestsOccasionsDoorLine": {
     "description": "D177 (Rashad: a fixed line): under «المناسبات» on its small card in the guests tab, what the occasions are. The example is the plan's own word (D43, D68): the bride's plan says «حفلة», the groom's «سمرة».",
     "placeholders": {
@@ -135,6 +135,14 @@
         "description": "Whose plan: bride or groom."
       }
     }
+  },
+  "guestsReplySaveFailed": "لم نتمكن من حفظ الرد",
+  "@guestsReplySaveFailed": {
+    "description": "A guest's reply set by a swipe was not saved."
+  },
+  "guestsReplyUndoFailed": "لم نتمكن من إرجاع الرد كما كان",
+  "@guestsReplyUndoFailed": {
+    "description": "The swipe's «تراجع» failed: the new answer stays."
   },
   "guestsShareOf": "{part} من {whole}",
   "@guestsShareOf": {
@@ -149,6 +157,22 @@
         "description": "How many the group has in the occasion followed."
       }
     }
+  },
+  "guestsSwipeReply": "{plan, select, bride{{answer, select, CONFIRMED{أكّدت} other{اعتذرت}}} other{{answer, select, CONFIRMED{أكّد} other{اعتذر}}}}",
+  "@guestsSwipeReply": {
+    "description": "Owner 2026-12-09: the word a guest row's swipe shows behind it and in the toast after it (features/guests/widgets/guest_reply_swipe.dart): the guest confirmed or declined, in the plan's guests' gender.",
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "guestsSwipeUndo": "تراجع",
+  "@guestsSwipeUndo": {
+    "description": "The toast's action after a swipe set a guest's reply: puts the answer back."
   },
   "guestsTabGroups": "المجموعات ({count})",
   "@guestsTabGroups": {

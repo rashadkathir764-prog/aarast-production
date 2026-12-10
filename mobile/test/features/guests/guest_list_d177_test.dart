@@ -293,8 +293,8 @@ void main() {
       expect(occasions.height, card.height);
       // «المناسبات» first, on the reading side.
       expect(occasions.left, greaterThan(card.right));
-      expect(find.text('العرس، غداء أو سمرة'), findsOneWidget);
-      expect(find.text('تعديل التصميم والنص'), findsOneWidget);
+      expect(find.text('العرس والسمرة'), findsOneWidget);
+      expect(find.text('التصميم والنص'), findsOneWidget);
       expect(
         _rect(tester, _key('guests-send-all-options')).top,
         greaterThanOrEqualTo(card.bottom),
@@ -422,7 +422,7 @@ void main() {
 
     testWidgets("a bride's occasions keep her plan's word", (tester) async {
       await _pump(tester, profile: JourneyProfile.bride);
-      expect(find.text('العرس، غداء أو حفلة'), findsOneWidget);
+      expect(find.text('العرس والحفلة'), findsOneWidget);
       expect(find.textContaining('سمرة'), findsNothing);
     });
   });

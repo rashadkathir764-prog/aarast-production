@@ -308,13 +308,16 @@ class _InvitationDoorsState extends State<_InvitationDoors> {
             ],
           );
         }
+        final lines = [occasions, card].every(
+          (door) => door.subtitleWidth(context) <= _DoorCard.titleRoom(half),
+        );
         return IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: occasions),
+              Expanded(child: lines ? occasions : occasions.short()),
               const SizedBox(width: AarastV3Space.x3),
-              Expanded(child: card),
+              Expanded(child: lines ? card : card.short()),
             ],
           ),
         );
@@ -399,8 +402,25 @@ class _DoorCard extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     this.badge,
+    this.showSubtitle = true,
     super.key,
   });
+
+  /// Owner 2026-12-09: two lines under a title made the pair tall. The
+  /// line shows when both cards keep it on one line; a narrow screen keeps
+  /// the titles alone (a screen reader still hears it).
+  final bool showSubtitle;
+
+  /// The same card without its line.
+  _DoorCard short() => _DoorCard(
+    icon: icon,
+    title: title,
+    subtitle: subtitle,
+    onTap: onTap,
+    badge: badge,
+    showSubtitle: false,
+    key: key,
+  );
 
   final IconData icon;
   final String title;
@@ -421,10 +441,20 @@ class _DoorCard extends StatelessWidget {
       AarastV3Space.x2 -
       AarastV3Space.hair * 2;
 
+  static TextStyle get _subtitleStyle =>
+      JourneyType.of(JourneyType.small, color: AarastV3Color.textMuted);
+
+  /// The line's width on one line at this screen's text size.
+  double subtitleWidth(BuildContext context) =>
+      _widthOf(context, subtitle, _subtitleStyle);
+
   /// The title's width on one line at this screen's text size.
-  double titleWidth(BuildContext context) {
+  double titleWidth(BuildContext context) =>
+      _widthOf(context, title, _titleStyle);
+
+  double _widthOf(BuildContext context, String text, TextStyle style) {
     final painter = TextPainter(
-      text: TextSpan(text: title, style: _titleStyle),
+      text: TextSpan(text: text, style: style),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
@@ -495,13 +525,8 @@ class _DoorCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(title, style: _titleStyle),
-                  Text(
-                    subtitle,
-                    style: JourneyType.of(
-                      JourneyType.small,
-                      color: AarastV3Color.textMuted,
-                    ),
-                  ),
+                  if (showSubtitle)
+                    Text(subtitle, maxLines: 1, style: _subtitleStyle),
                 ],
               ),
             ),

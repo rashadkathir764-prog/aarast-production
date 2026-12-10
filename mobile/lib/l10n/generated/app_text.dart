@@ -156,7 +156,7 @@ abstract class AppText {
   /// D177: under «بطاقة الدعوة» on its small card in the guests tab; the card opens the invitation's design and text. Neutral form.
   ///
   /// In ar, this message translates to:
-  /// **'تعديل التصميم والنص'**
+  /// **'التصميم والنص'**
   String get guestsInviteCardLine;
 
   /// G5 (D184 (3)): on the lower edge of the «بطاقة الدعوة» small card in the guests tab, with a check, once the card's text is whole (who invites, the wedding's day and place); the default design counts. The card is feminine (بطاقة). Neutral form.
@@ -174,14 +174,38 @@ abstract class AppText {
   /// D177 (Rashad: a fixed line): under «المناسبات» on its small card in the guests tab, what the occasions are. The example is the plan's own word (D43, D68): the bride's plan says «حفلة», the groom's «سمرة».
   ///
   /// In ar, this message translates to:
-  /// **'{plan, select, bride{العرس، غداء أو حفلة} other{العرس، غداء أو سمرة}}'**
+  /// **'{plan, select, bride{العرس والحفلة} other{العرس والسمرة}}'**
   String guestsOccasionsDoorLine(String plan);
+
+  /// A guest's reply set by a swipe was not saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من حفظ الرد'**
+  String get guestsReplySaveFailed;
+
+  /// The swipe's «تراجع» failed: the new answer stays.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من إرجاع الرد كما كان'**
+  String get guestsReplyUndoFailed;
 
   /// UI-02: a group's share confirmed in the guests tab's groups (features/guests/screens/guest_list_screen_helpers.dart), «86 من 124» with «أكّدوا» under it; it read «86/124» while every other share said «من».
   ///
   /// In ar, this message translates to:
   /// **'{part} من {whole}'**
   String guestsShareOf(int part, int whole);
+
+  /// Owner 2026-12-09: the word a guest row's swipe shows behind it and in the toast after it (features/guests/widgets/guest_reply_swipe.dart): the guest confirmed or declined, in the plan's guests' gender.
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan, select, bride{{answer, select, CONFIRMED{أكّدت} other{اعتذرت}}} other{{answer, select, CONFIRMED{أكّد} other{اعتذر}}}}'**
+  String guestsSwipeReply(String plan, String answer);
+
+  /// The toast's action after a swipe set a guest's reply: puts the answer back.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get guestsSwipeUndo;
 
   /// D177: the second tab of the guests tab, the groups with each one's share confirmed; it took the place of the section «حسب المجموعة».
   ///

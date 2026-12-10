@@ -8,6 +8,7 @@ import '../../../core/l10n/aarast_text.dart';
 import '../../../core/preferences/device_preferences.dart';
 import '../../../core/utils/arabic_count.dart';
 import '../../../core/utils/facts_line.dart';
+import '../../../core/widgets/aarast_pressable.dart';
 import '../../../core/widgets/aarast_toast.dart';
 import '../providers/provider_dashboard_provider.dart';
 import '../providers/provider_own_bookings_provider.dart';
@@ -91,15 +92,10 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
               children: [
                 JourneyTabHeader(
                   title: 'التقويم',
-                  status: picking != null
-                      ? 'اختر الأيام التي تغلقها'
-                      // The two calendars a line each: beside the arrows
-                      // they never fit one line on a phone, and joined by
-                      // «·» the dot hung at the first line's end.
-                      : [
-                          factsLine([providerMonthLabel(_month)]),
-                          if (hijri != null) factsLine([hijri]),
-                        ].join('\n'),
+                  // The month is named under the hero, in its own bar (owner,
+                  // 2026-12-09): beside round arrows the two calendars broke
+                  // over three lines at 320.
+                  status: picking != null ? 'اختر الأيام التي تغلقها' : '',
                   actions: [
                     if (widget.onBack != null)
                       JourneyRoundButton(
@@ -108,18 +104,6 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                         tooltip: aarastText.providersBack,
                         onPressed: widget.onBack,
                       ),
-                    JourneyRoundButton(
-                      key: const Key('provider-calendar-previous'),
-                      icon: LucideIcons.chevronRight,
-                      tooltip: 'الشهر السابق',
-                      onPressed: () => _move(-1),
-                    ),
-                    JourneyRoundButton(
-                      key: const Key('provider-calendar-next'),
-                      icon: LucideIcons.chevronLeft,
-                      tooltip: 'الشهر التالي',
-                      onPressed: _month.isBefore(last) ? () => _move(1) : null,
-                    ),
                   ],
                 ),
                 // While picking, the grid comes up to the header: the
@@ -137,26 +121,59 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
                   ),
                   const SizedBox(height: AarastV3Space.x3),
                 ],
-                if (picking != null) ...[
-                  Text(
-                    providerMonthLabel(_month),
-                    style: JourneyType.of(
-                      JourneyType.small,
-                      weight: JourneyType.bold,
-                      color: AarastV3Color.textMuted,
-                    ),
-                  ),
-                  const SizedBox(height: AarastV3Space.x2),
-                ],
+                _MonthBar(
+                  month: _month,
+                  hijri: hijri,
+                  onPrevious: () => _move(-1),
+                  onNext: _month.isBefore(last) ? () => _move(1) : null,
+                ),
+                const SizedBox(height: AarastV3Space.x2),
                 // D189 (1): his bookings not read: the grid's free days may
                 // be his, so it says so before it is read as free.
                 const ProviderOwnLoadNote(),
-                ProviderMonthGrid(
-                  month: _month,
-                  today: today,
-                  dayOf: (day) => _dayOf(day, dashboard, own),
-                  selected: picking ?? const {},
-                  onDay: (day) => _onDay(day, dashboard, own),
+                // Owner 2026-12-09: a month is turned by swiping, as a
+                // page. In Arabic the next month lies to the left, so a
+                // finger drawn to the right brings it in.
+                GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onHorizontalDragEnd: (details) {
+                    final speed = details.primaryVelocity ?? 0;
+                    if (speed.abs() < _swipeSpeed) return;
+                    if (speed > 0 && _month.isBefore(last)) _move(1);
+                    if (speed < 0) _move(-1);
+                  },
+                  child: AnimatedSwitcher(
+                    duration: AarastV3Motion.standard,
+                    transitionBuilder: (child, animation) {
+                      final incoming =
+                          child.key == ValueKey(_month.toIso8601String());
+                      final from = incoming
+                          ? Offset(_direction > 0 ? -0.12 : 0.12, 0)
+                          : Offset.zero;
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween(
+                            begin: from,
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      );
+                    },
+                    layoutBuilder: (current, previous) => Stack(
+                      alignment: Alignment.topCenter,
+                      children: [...previous, ?current],
+                    ),
+                    child: ProviderMonthGrid(
+                      key: ValueKey(_month.toIso8601String()),
+                      month: _month,
+                      today: today,
+                      dayOf: (day) => _dayOf(day, dashboard, own),
+                      selected: picking ?? const {},
+                      onDay: (day) => _onDay(day, dashboard, own),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: AarastV3Space.x2),
                 ProviderCalendarLegend(
@@ -226,8 +243,16 @@ class _ProviderCalendarTabState extends State<ProviderCalendarTab> {
     );
   }
 
-  void _move(int months) =>
-      setState(() => _month = DateTime(_month.year, _month.month + months));
+  /// Which way the last turn went: the new month slides in from its side.
+  int _direction = 1;
+
+  /// A flick, not a slow drag that began as a scroll.
+  static const _swipeSpeed = 250.0;
+
+  void _move(int months) => setState(() {
+    _direction = months;
+    _month = DateTime(_month.year, _month.month + months);
+  });
 
   void _onDay(
     DateTime day,
@@ -401,6 +426,84 @@ class ProviderOwnRecordsEntry extends StatelessWidget {
         expand: true,
         onPressed: () => ProviderOwnCalendarScreen.open(context),
       ),
+    );
+  }
+}
+
+/// The month shown, under the hero (owner, 2026-12-09): its Gregorian name
+/// and the Hijri months it crosses, centred between two quiet arrows. The
+/// arrows stay for a person who does not swipe and for a screen reader.
+class _MonthBar extends StatelessWidget {
+  const _MonthBar({
+    required this.month,
+    required this.hijri,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  final DateTime month;
+  final String? hijri;
+  final VoidCallback onPrevious;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget arrow(Key key, IconData icon, String tip, VoidCallback? onTap) =>
+        AarastPressable(
+          key: key,
+          onTap: onTap,
+          semanticLabel: tip,
+          borderRadius: BorderRadius.circular(AarastV3Radius.pill),
+          child: SizedBox.square(
+            dimension: AarastV3Size.touch,
+            child: Icon(
+              icon,
+              size: AarastV3Icon.md,
+              color: onTap == null
+                  ? AarastV3Color.lineStrong
+                  : AarastV3Color.primary,
+            ),
+          ),
+        );
+    return Row(
+      key: const Key('provider-calendar-month'),
+      children: [
+        arrow(
+          const Key('provider-calendar-previous'),
+          LucideIcons.chevronRight,
+          'الشهر السابق',
+          onPrevious,
+        ),
+        Expanded(
+          child: Column(
+            children: [
+              Text(
+                factsLine([providerMonthLabel(month)]),
+                textAlign: TextAlign.center,
+                style: JourneyType.of(
+                  JourneyType.lead,
+                  weight: JourneyType.bold,
+                ),
+              ),
+              if (hijri case final hijri?)
+                Text(
+                  factsLine([hijri]),
+                  textAlign: TextAlign.center,
+                  style: JourneyType.of(
+                    JourneyType.small,
+                    color: AarastV3Color.textMuted,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        arrow(
+          const Key('provider-calendar-next'),
+          LucideIcons.chevronLeft,
+          'الشهر التالي',
+          onNext,
+        ),
+      ],
     );
   }
 }
